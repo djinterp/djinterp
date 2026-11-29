@@ -16,13 +16,16 @@
 # putenv; or snprintf, which MSVC accepts.
 #   A call MSVC never compiles is allowed: in a branch of #if, #ifdef or
 # #ifndef that excludes MSVC (on _MSC_VER, D_ENV_COMPILER_MSVC_FAMILY or
-# D_ENV_CRT_MSVC) or Windows (_WIN32, _WIN64, D_ENV_IS_OS_WINDOWS), or that
-# holds only on a system MSVC does not build for (__linux__, __APPLE__,
-# D_ENV_IS_OS_POSIX and their kin), and in every branch after one MSVC
+# D_ENV_CRT_MSVC) or Windows (_WIN32, _WIN64, D_ENV_IS_OS_WINDOWS, and
+# filesys's D_CFG_FILE_HAS_WIN32), or that holds only on a system MSVC does
+# not build for (__linux__, __APPLE__, D_ENV_IS_OS_POSIX and their kin,
+# filesys's D_CFG_FILE_HAS_POSIX and the gates it alone resolves: the read
+# hint and the pipes' close-on-exec), and in every branch after one MSVC
 # always takes. A file the build compiles only off Windows, with no such
 # condition in it, keeps its line on the list. So is a call in the files that
-# make the portable forms (EXEMPT): calling the runtime is what they are for,
-# and they say so to MSVC themselves.
+# make the portable forms (EXEMPT), each of which keeps its own runtime calls
+# from MSVC's /sdl build; filesys is checked like any other code, since what
+# it keeps from MSVC it keeps behind the conditions above.
 #   Comments, strings and member calls (x.read(), p->close()) are not calls
 # of the runtime and are not counted.
 #   The tree still has calls, until each lane replaces its own. --known
@@ -45,7 +48,7 @@
 # path:      /scripts/ci/check_crt_calls.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-#                                                            revised: 2026.11.26
+#                                                            revised: 2026.11.28
 #*******************************************************************************
 import argparse
 import os
@@ -94,12 +97,6 @@ EXEMPT = {
     'src/djinterp/c/dstdlib.c',
 }
 EXEMPT_DIRS = (
-    'src/djinterp/c/filesys/',
-    'inc/djinterp/c/filesys/',
-    # re_std wraps the runtime itself, and its harnesses compare against it
-    'inc/re_std/',
-    'src/re_std/',
-    'tests/re_std/',
     # bitwisedom's platform checks build against the platform alone
     'tests/djinterp/tools/bitwisedom/platform/',
 )
@@ -115,6 +112,11 @@ NOT_MSVC = re.compile(
     r'__FreeBSD__|__NetBSD__|__OpenBSD__|__EMSCRIPTEN__|__wasi__)\s*\)?'
     r'|\(?\s*(?:D_ENV_IS_OS_POSIX|D_ENV_IS_OS_UNIX|D_ENV_IS_OS_LINUX|'
     r'D_ENV_IS_OS_APPLE|D_ENV_IS_OS_BSD|D_ENV_IS_OS_WASM)\s*\)?'
+    # filesys: POSIX's API, Windows' absent, and the gates resolved from them
+    r'|D_CFG_IS_ON\s*\(\s*D_CFG_FILE_HAS_POSIX\s*\)'
+    r'|!\s*D_CFG_IS_ON\s*\(\s*D_CFG_FILE_HAS_WIN32\s*\)'
+    r'|D_CFG_IS_OFF\s*\(\s*D_CFG_FILE_HAS_WIN32\s*\)'
+    r'|\(\s*D_INTERNAL_FILE_(?:READ_HINT|PIPE_CLOEXEC)\s*==\s*1\s*\)'
     r')\s*$')
 # a condition that holds only on MSVC, or only on Windows
 ONLY_MSVC = re.compile(
@@ -122,6 +124,8 @@ ONLY_MSVC = re.compile(
     r'defined\s*\(?\s*(?:_MSC_VER|_WIN32|_WIN64)\s*\)?'
     r'|\(?\s*(?:D_ENV_COMPILER_MSVC_FAMILY|D_ENV_CRT_MSVC|'
     r'D_ENV_IS_OS_WINDOWS)\s*\)?'
+    # filesys: Windows' API, which every Windows build has
+    r'|D_CFG_IS_ON\s*\(\s*D_CFG_FILE_HAS_WIN32\s*\)'
     r')\s*$')
 
 

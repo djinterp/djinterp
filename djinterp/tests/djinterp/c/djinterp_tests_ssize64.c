@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/djinterp_tests_ssize64.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.11.11
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTING_CORE_
@@ -237,7 +237,7 @@ bool d_tests_djinterp_index_convert_fast(
         all_assertions_passed = false;
     }
 
-    result = d_index_convert_fast(-large_size, large_size);
+    result = d_index_convert_fast(-(dj_index)large_size, large_size);
     if (!D_TEST_CHECK_MSG(_suite,
                           "Negative index equal to size converts to 0",
                           result == 0,
@@ -592,7 +592,7 @@ bool d_tests_djinterp_index_is_valid(
         all_assertions_passed = false;
     }
 
-    result = d_index_is_valid(-large_size, large_size);
+    result = d_index_is_valid(-(dj_index)large_size, large_size);
     if (!D_TEST_CHECK_MSG(_suite,
                           "Negative size equal to array size is valid",
                           result == true,

@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/c/filesys/file_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.10.21
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*
@@ -47,14 +47,12 @@ TABLE OF CONTENTS
 =================
 1.  PLATFORM SUPPORT
     ----------------
-    1.  MSVC deprecation warnings
-         1.  _CRT_SECURE_NO_WARNINGS
-    2.  Windows headers
+    1.  Windows headers
          1.  FSCTL_GET_REPARSE_POINT
          2.  MAXIMUM_REPARSE_DATA_BUFFER_SIZE
          3.  SYMBOLIC_LINK_FLAG_DIRECTORY
          4.  SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE
-    3.  POSIX headers
+    2.  POSIX headers
 2.  LANGUAGE SUPPORT
     ----------------
     1.  Linkage
@@ -141,19 +139,7 @@ TABLE OF CONTENTS
 // here behind the detected backend so that no module repeats the platform gate.
 
 
-// 1.1    MSVC deprecation warnings
-//------------------------------------------------------------------------------
-// 1.1.1
-// _CRT_SECURE_NO_WARNINGS
-//   macro: silences MSVC's deprecation of the ISO calls this library wraps;
-// the warning fires on the very calls the wrappers exist to make safe.
-#if ( (defined(D_ENV_CRT_MSVC))           &&                                   \
-      (D_ENV_CRT_MSVC)                    &&                                   \
-      (!defined(_CRT_SECURE_NO_WARNINGS)) )
-    #define _CRT_SECURE_NO_WARNINGS 1
-#endif
-
-// 1.2    Windows headers
+// 1.1    Windows headers
 //------------------------------------------------------------------------------
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
     #ifndef WIN32_LEAN_AND_MEAN
@@ -170,7 +156,7 @@ TABLE OF CONTENTS
     #include <direct.h>     // _mkdir, _rmdir, _getcwd, _chdir
     #include <share.h>      // _SH_* sharing modes, for _fsopen
 
-    // 1.2.1
+    // 1.1.1
     // FSCTL_GET_REPARSE_POINT
     //   constant: the reparse-point ioctl, for SDKs whose <winioctl.h>
     // predates it.
@@ -178,14 +164,14 @@ TABLE OF CONTENTS
         #define FSCTL_GET_REPARSE_POINT 0x000900A8
     #endif  // FSCTL_GET_REPARSE_POINT
 
-    // 1.2.2
+    // 1.1.2
     // MAXIMUM_REPARSE_DATA_BUFFER_SIZE
     //   constant: the largest reparse-point buffer, for SDKs that omit it.
     #ifndef MAXIMUM_REPARSE_DATA_BUFFER_SIZE
         #define MAXIMUM_REPARSE_DATA_BUFFER_SIZE (16 * 1024)
     #endif  // MAXIMUM_REPARSE_DATA_BUFFER_SIZE
 
-    // 1.2.3
+    // 1.1.3
     // SYMBOLIC_LINK_FLAG_DIRECTORY
     //   constant: CreateSymbolicLink's directory-link flag, for SDKs that
     // omit it.
@@ -193,7 +179,7 @@ TABLE OF CONTENTS
         #define SYMBOLIC_LINK_FLAG_DIRECTORY 0x1
     #endif  // SYMBOLIC_LINK_FLAG_DIRECTORY
 
-    // 1.2.4
+    // 1.1.4
     // SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE
     //   constant: CreateSymbolicLink's Developer Mode flag, for SDKs that
     // predate Windows 10 1703.
@@ -202,7 +188,7 @@ TABLE OF CONTENTS
     #endif  // SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE
 #endif  // D_CFG_FILE_HAS_WIN32
 
-// 1.3    POSIX headers
+// 1.2    POSIX headers
 //------------------------------------------------------------------------------
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
     // posix

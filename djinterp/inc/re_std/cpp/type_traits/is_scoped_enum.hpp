@@ -23,7 +23,7 @@
 * path:      /inc/re_std/cpp/type_traits/is_scoped_enum.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*
@@ -59,6 +59,9 @@ TABLE OF CONTENTS
 // 0.  RE_STD_HAS_IS_SCOPED_ENUM  (intrinsic detection)
 //==============================================================================
 
+// the intrinsic only where the compiler says it has it: MSVC has none (its
+// std::is_scoped_enum is built from is_enum and is_convertible), nor has a
+// GCC or Clang too old for __has_builtin, so the portable form is the rest's
 #ifndef RE_STD_HAS_IS_SCOPED_ENUM
     #if defined(__has_builtin)
         #if __has_builtin(__is_scoped_enum)
@@ -66,11 +69,6 @@ TABLE OF CONTENTS
         #else
             #define RE_STD_HAS_IS_SCOPED_ENUM  0
         #endif
-    #elif ( defined(RE_STD_COMPILER_GCC)   ||                                  \
-            defined(RE_STD_COMPILER_CLANG) ||                                  \
-            defined(RE_STD_COMPILER_MSVC)  ||                                  \
-            defined(RE_STD_COMPILER_INTEL) )
-        #define RE_STD_HAS_IS_SCOPED_ENUM      1
     #else
         #define RE_STD_HAS_IS_SCOPED_ENUM      0
     #endif

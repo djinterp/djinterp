@@ -7,16 +7,35 @@
 * path:      /tests/djinterp/c/dstring_tests_register.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 #include "./dstring_tests.h"  // corresponding header
 
 // std
-#include <stdio.h>   // sprintf
 #include <string.h>  // strcmp, strlen
 // re_std
 #include "../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
 
+
+/*
+d_tests_dstring_three_digits
+  Writes _n, below 1000, into _out as "%03lu" writes it - three digits - with
+a terminator, and returns 3. By hand rather than through sprintf, which MSVC
+deprecates (C4996), an error under /sdl.
+*/
+static size_t
+d_tests_dstring_three_digits(
+    char*  _out,
+    size_t _n
+)
+{
+    _out[0] = (char)('0' + (int)((_n / 100u) % 10u));
+    _out[1] = (char)('0' + (int)((_n / 10u) % 10u));
+    _out[2] = (char)('0' + (int)(_n % 10u));
+    _out[3] = '\0';
+
+    return 3u;
+}
 
 /*
 d_tests_dstring_tokenize_updates_size
@@ -117,7 +136,7 @@ d_tests_dstring_split_growth(void)
     struct dj_string*  s;
     struct dj_string** tokens;
     char               text[1000 * 5 + 1];
-    char               expect[24];  // any unsigned long, as %03lu writes it
+    char               expect[4];  // three digits and their terminator
     size_t             count;
     size_t             i;
     size_t             at;
@@ -126,7 +145,10 @@ d_tests_dstring_split_growth(void)
 
     for (i = 0; i < 1000u; i++)
     {
-        at += (size_t)sprintf(text + at, "%03lu;", (unsigned long)i);
+        at += d_tests_dstring_three_digits(text + at,
+                                           i);
+        text[at++] = ';';
+        text[at]   = '\0';
     }
 
     s = d_string_new_from_cstr(text);
@@ -137,7 +159,8 @@ d_tests_dstring_split_growth(void)
 
     for (i = 0; i < count; i++)
     {
-        sprintf(expect, "%03lu", (unsigned long)i);
+        (void)d_tests_dstring_three_digits(expect,
+                                           i);
         D_TEST_REQUIRE(strcmp(d_string_cstr(tokens[i]), expect) == 0);
     }
 

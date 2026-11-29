@@ -31,7 +31,7 @@
 # path:      /build/cmake/config/testing/djinterp/c/modules/parse/log/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-#                                                            revised: 2026.11.25
+#                                                            revised: 2026.11.28
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -115,6 +115,7 @@ set(_sources
     "${_c}/filesys/file_io.c"
     "${_c}/filesys/file_seek.c"
     "${_c}/filesys/file_stat.c"
+    "${_c}/filesys/file_path.c"
     "${_c}/text/ostream_format.c"
     "${_c}/memory/mem_source.c"
     "${_c}/memory/mem_common.c"

@@ -52,7 +52,7 @@
 * path:      /tests/djinterp/cpp/filesys/file_stream_tests_sa.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*
@@ -358,13 +358,15 @@ void d_tests_file_print(
 //   function: a distinct filename per call, in the working directory, for a
 // group that needs a real file. Standard C throughout - no platform call -
 // so the test keeps the header's no-OS discipline. The caller remove()s it.
+// The names are this suite's own: ctest runs file_tests_sa
+// beside it, in the same directory.
 static
 const char* d_tests_file_scratch(void)
 {
     static char buf[64];
     static int  seq = 0;
 
-    (void)snprintf(buf, sizeof(buf), "djinterp_ftest_%d.tmp", seq);
+    (void)snprintf(buf, sizeof(buf), "djinterp_ftest_stream_%d.tmp", seq);
     ++seq;
 
     return buf;

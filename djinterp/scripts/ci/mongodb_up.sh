@@ -9,6 +9,10 @@
 # password. It waits until the set's member is its primary, and prints the
 # two connection strings the harnesses read. A workflow's service container
 # cannot be given mongod's --replSet, so the containers are started here.
+#   The strings are all it writes to its standard output, which a workflow
+# appends to $GITHUB_ENV, where any other line is refused: Docker's and the
+# shell's own output, rs.initiate's answer among them, goes to the standard
+# error.
 #   The member's host is 127.0.0.1:27017, which is the member itself inside
 # its container and the published port outside it, so that the server and
 # the harness both reach it by the one name. The shell is the image's
@@ -21,9 +25,12 @@
 # path:      /scripts/ci/mongodb_up.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-#                                                            revised: 2026.10.28
+#                                                            revised: 2026.11.27
 #*******************************************************************************
 set -u
+
+# the connection strings on 3, the script's standard output; all else on 2
+exec 3>&1 1>&2
 
 tag="${1:?usage: scripts/ci/mongodb_up.sh <tag>}"
 
@@ -57,5 +64,5 @@ shell djinterp_rs \
 wait_for djinterp_rs "db.isMaster().ismaster" true || exit 1
 wait_for djinterp_alone "db.adminCommand({ping: 1}).ok" 1 || exit 1
 
-echo "DJINTERP_TEST_MONGODB_URI=mongodb://127.0.0.1:27017/?replicaSet=rs0"
-echo "DJINTERP_TEST_MONGODB_STANDALONE_URI=mongodb://127.0.0.1:27018/"
+echo "DJINTERP_TEST_MONGODB_URI=mongodb://127.0.0.1:27017/?replicaSet=rs0" >&3
+echo "DJINTERP_TEST_MONGODB_STANDALONE_URI=mongodb://127.0.0.1:27018/" >&3

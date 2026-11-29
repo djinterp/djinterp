@@ -17,7 +17,7 @@
 * path:      /src/djinterp/c/filesys/file_temp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_temp.h"  // corresponding header
 // std
@@ -242,12 +242,29 @@ char* d_internal_temp_suffix(
 
 /*
 d_internal_temp_anonymous
-  tmpfile; errno is the platform's.
+  tmpfile; errno is the platform's. Microsoft's runtime makes the same file
+through tmpfile_s, since it deprecates tmpfile (C4996), which /sdl makes an
+error.
 */
 static
 FILE* d_internal_temp_anonymous(void)
 {
+#if D_ENV_COMPILER_MSVC_FAMILY
+    FILE*         stream = NULL;
+    const errno_t code   = tmpfile_s(&stream);
+
+    // tmpfile_s answers with the reason rather than in errno alone
+    if (code != 0)
+    {
+        D_INTERNAL_FILE_SET_ERR((int)code);
+
+        return NULL;
+    }
+
+    return stream;
+#else
     return tmpfile();
+#endif  // D_ENV_COMPILER_MSVC_FAMILY
 }
 
 #else
@@ -625,6 +642,48 @@ char* d_internal_temp_dir_find(
     const char* found = NULL;
 
 #if D_CFG_IS_ON(D_CFG_FILE_TEMP_HONOUR_ENV)
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
+    {
+        // TMPDIR is the POSIX spelling; TMP and TEMP are what Windows sets.
+        // Windows reads them into the buffer itself, in the code page getenv
+        // answers in: MSVC deprecates getenv (C4996), which /sdl makes an
+        // error. A buffer past a DWORD is offered as MAXDWORD.
+        static const char* const names[] = { "TMPDIR", "TMP", "TEMP" };
+        const size_t             count   = sizeof(names) / sizeof(names[0]);
+        const DWORD              size    =
+            (_bufsize > (size_t)MAXDWORD) ? MAXDWORD
+                                          : (DWORD)_bufsize;
+
+        for (size_t i = 0; i < count; ++i)
+        {
+            const DWORD n = GetEnvironmentVariableA(names[i],
+                                                    _buf,
+                                                    size);
+
+            // zero: the variable is unset or empty, and says nothing
+            if (n == 0)
+            {
+                continue;
+            }
+
+            // a value past the buffer is the size it needed
+            if (n >= size)
+            {
+                D_INTERNAL_FILE_FAIL(ERANGE,
+                                     "d_dir_temp",
+                                     NULL,
+                                     "temp directory does not fit the buffer",
+                                     NULL);
+            }
+
+            // no trailing separator, but the root's
+            (void)d_internal_temp_trim(_buf,
+                                       (size_t)n);
+
+            return _buf;
+        }
+    }
+#else
     // TMPDIR is the POSIX spelling; TMP and TEMP are what Windows sets
     found = getenv("TMPDIR");
 
@@ -640,7 +699,8 @@ char* d_internal_temp_dir_find(
     {
         found = getenv("TEMP");
     }
-#endif
+#endif  // D_CFG_FILE_HAS_WIN32
+#endif  // D_CFG_FILE_TEMP_HONOUR_ENV
 
     // with nothing from the environment, ask the platform
     if ( (!found) ||

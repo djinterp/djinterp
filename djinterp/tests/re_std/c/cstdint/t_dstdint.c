@@ -48,13 +48,13 @@
 * path:      /tests/re_std/c/cstdint/t_dstdint.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 // std
 #include <limits.h>  // CHAR_BIT
 #include <stddef.h>  // size_t, NULL
 #ifndef T_DSTDINT_FREESTANDING
-    #include <stdio.h>   // printf, sprintf, sscanf
+    #include <stdio.h>   // printf, sprintf, sscanf, sprintf_s, sscanf_s
     #include <string.h>  // strcmp
 #endif  // T_DSTDINT_FREESTANDING
 // re_std
@@ -277,6 +277,26 @@ t_digits_for(
 
 
 /*
+T_SPRINTF, T_SSCANF
+  The runtime's own sprintf and sscanf, which the formats are checked against,
+each with one value. Microsoft's runtime is given sprintf_s, which takes the
+buffer's size, and sscanf_s, which takes the same arguments when the one
+conversion is an integer's: it deprecates sprintf and sscanf (C4996), which
+/sdl makes an error.
+*/
+#if defined(_MSC_VER)
+    #define T_SPRINTF(_text, _format, _value)                                 \
+        sprintf_s((_text), sizeof(_text), (_format), (_value))
+    #define T_SSCANF(_text, _format, _value)                                  \
+        sscanf_s((_text), (_format), (_value))
+#else
+    #define T_SPRINTF(_text, _format, _value)                                 \
+        sprintf((_text), (_format), (_value))
+    #define T_SSCANF(_text, _format, _value)                                  \
+        sscanf((_text), (_format), (_value))
+#endif  // _MSC_VER
+
+/*
 T_PRINTF
   Prints the limits of the family whose formats end in `_sfx` - its types `_s`
 and `_u`, its limits `_smin`, `_smax` and `_umax` - with each of its printf
@@ -292,19 +312,19 @@ formats, and compares each result with the digits for the family's width.
                                                                               \
         if (digits != NULL)                                                   \
         {                                                                     \
-            sprintf(text, "%" PRId##_sfx, (_s)(_smin));                       \
+            T_SPRINTF(text, "%" PRId##_sfx, (_s)(_smin));                     \
             t_check_text("PRId" #_sfx " " #_smin, text, digits->smin);        \
-            sprintf(text, "%" PRId##_sfx, (_s)(_smax));                       \
+            T_SPRINTF(text, "%" PRId##_sfx, (_s)(_smax));                     \
             t_check_text("PRId" #_sfx " " #_smax, text, digits->smax);        \
-            sprintf(text, "%" PRIi##_sfx, (_s)(_smin));                       \
+            T_SPRINTF(text, "%" PRIi##_sfx, (_s)(_smin));                     \
             t_check_text("PRIi" #_sfx " " #_smin, text, digits->smin);        \
-            sprintf(text, "%" PRIu##_sfx, (_u)(_umax));                       \
+            T_SPRINTF(text, "%" PRIu##_sfx, (_u)(_umax));                     \
             t_check_text("PRIu" #_sfx " " #_umax, text, digits->umax);        \
-            sprintf(text, "%" PRIo##_sfx, (_u)(_umax));                       \
+            T_SPRINTF(text, "%" PRIo##_sfx, (_u)(_umax));                     \
             t_check_text("PRIo" #_sfx " " #_umax, text, digits->omax);        \
-            sprintf(text, "%" PRIx##_sfx, (_u)(_umax));                       \
+            T_SPRINTF(text, "%" PRIx##_sfx, (_u)(_umax));                     \
             t_check_text("PRIx" #_sfx " " #_umax, text, digits->xmax);        \
-            sprintf(text, "%" PRIX##_sfx, (_u)(_umax));                       \
+            T_SPRINTF(text, "%" PRIX##_sfx, (_u)(_umax));                     \
             t_check_text("PRIX" #_sfx " " #_umax, text,                       \
                          digits->xmax_upper);                                 \
         }                                                                     \
@@ -326,19 +346,19 @@ the digits spell.
         if (digits != NULL)                                                   \
         {                                                                     \
             t_check("SCNd" #_sfx " " #_smin,                                  \
-                    (sscanf(digits->smin, "%" SCNd##_sfx, &value) == 1) &&    \
+                    (T_SSCANF(digits->smin, "%" SCNd##_sfx, &value) == 1) &&  \
                     (value == (_s)(_smin)));                                  \
             t_check("SCNi" #_sfx " " #_smax,                                  \
-                    (sscanf(digits->smax, "%" SCNi##_sfx, &value) == 1) &&    \
+                    (T_SSCANF(digits->smax, "%" SCNi##_sfx, &value) == 1) &&  \
                     (value == (_s)(_smax)));                                  \
             t_check("SCNu" #_sfx " " #_umax,                                  \
-                    (sscanf(digits->umax, "%" SCNu##_sfx, &uvalue) == 1) &&   \
+                    (T_SSCANF(digits->umax, "%" SCNu##_sfx, &uvalue) == 1) && \
                     (uvalue == (_u)(_umax)));                                 \
             t_check("SCNo" #_sfx " " #_umax,                                  \
-                    (sscanf(digits->omax, "%" SCNo##_sfx, &uvalue) == 1) &&   \
+                    (T_SSCANF(digits->omax, "%" SCNo##_sfx, &uvalue) == 1) && \
                     (uvalue == (_u)(_umax)));                                 \
             t_check("SCNx" #_sfx " " #_umax,                                  \
-                    (sscanf(digits->xmax, "%" SCNx##_sfx, &uvalue) == 1) &&   \
+                    (T_SSCANF(digits->xmax, "%" SCNx##_sfx, &uvalue) == 1) && \
                     (uvalue == (_u)(_umax)));                                 \
         }                                                                     \
     } while (0)

@@ -59,7 +59,6 @@ tests/dawk/rules.c	1
 tests/dawk/test_dext.c	2
 tests/djinterp/c/dio_tests_scanf.c	1
 tests/djinterp/c/dstring_tests_capacity.c	1
-tests/djinterp/c/dstring_tests_register.c	2
 tests/djinterp/c/filesys/file_tests_temp.c	1
 tests/djinterp/c/filesys/file_tests_util.c	1
 tests/djinterp/c/filesys/t_file_width.c	2
