@@ -179,9 +179,9 @@ d_tests_group(
         const double    t   = d_tests_value(&_refs[i].t);
         int             form = 0;
 
-        D_TESTS_EXPECT(d_tests_same_d(d_math_d_wrap_pi(x), p),
+        D_TESTS_EXPECT(d_tests_same_d(d_math_wrap_pi(x), p),
                        "wrap_pi correctly rounded at a reference", x);
-        D_TESTS_EXPECT(d_tests_same_d(d_math_d_wrap_two_pi(x), t),
+        D_TESTS_EXPECT(d_tests_same_d(d_math_wrap_two_pi(x), t),
                        "wrap_two_pi correctly rounded at a reference", x);
 
         for (form = 0; form < 2; ++form)
@@ -195,13 +195,13 @@ d_tests_group(
             }
 
             D_TESTS_EXPECT(d_tests_same_d(
-                               d_internal_math_d_wrap_fixed(x, upper), want),
+                               d_internal_math_wrap_fixed(x, upper), want),
                            "the wraps' fixed path, at every argument it "
                            "takes", x);
 #if !D_MATH_DBL_EVAL_WIDE
             {
-                const struct dj_internal_math_d_wrap_result one =
-                    d_internal_math_d_wrap_pair(x, upper);
+                const struct dj_internal_math_wrap_result one =
+                    d_internal_math_wrap_pair(x, upper);
 
                 D_TESTS_EXPECT( (!one.decided) ||
                                 (d_tests_same_d(one.value, want)),
@@ -222,7 +222,7 @@ d_tests_group(
             const double rh = d_tests_value(&_refs[i].rh);
             const double rl = d_tests_value(&_refs[i].rl);
             int          q  = -1;
-            const struct dj_math_dd r = d_math_d_reduce_half_pi(x, &q);
+            const struct dj_math_dd r = d_math_reduce_half_pi(x, &q);
             // the pairs' difference, each part's exact where they agree
             const double d  = (r.high - rh) + (r.low - rl);
             const double ad = (d < 0.0) ? -d : d;
@@ -284,8 +284,8 @@ d_tests_wraps_random(
         for (form = 0; form < 2; ++form)
         {
             const bool   upper = (form == 1);
-            const double got   = upper ? d_math_d_wrap_two_pi(x)
-                                       : d_math_d_wrap_pi(x);
+            const double got   = upper ? d_math_wrap_two_pi(x)
+                                       : d_math_wrap_pi(x);
 
             if (!d_tests_fixed_takes(x, upper))
             {
@@ -295,11 +295,11 @@ d_tests_wraps_random(
             }
 
             D_TESTS_EXPECT(d_tests_same_d(
-                               got, d_internal_math_d_wrap_fixed(x, upper)),
+                               got, d_internal_math_wrap_fixed(x, upper)),
                            "a wrap is its fixed path's value", x);
             ++taken;
 #if !D_MATH_DBL_EVAL_WIDE
-            pair += d_internal_math_d_wrap_pair(x, upper).decided ? 1 : 0;
+            pair += d_internal_math_wrap_pair(x, upper).decided ? 1 : 0;
 #endif  // !D_MATH_DBL_EVAL_WIDE
         }
     }
@@ -329,10 +329,10 @@ d_tests_reduce_paths(
     {
         volatile double x_v = d_tests_log_uniform(-1.0, 31.0);
         const double    x   = x_v;
-        const struct dj_internal_math_d_angle a =
-            d_internal_math_d_reduce_pair(x);
-        const struct dj_internal_math_d_angle b =
-            d_internal_math_d_reduce_far(x);
+        const struct dj_internal_math_angle a =
+            d_internal_math_reduce_pair(x);
+        const struct dj_internal_math_angle b =
+            d_internal_math_reduce_far(x);
         const double ar = (b.r.high < 0.0) ? -b.r.high : b.r.high;
 
         if (a.quadrant == b.quadrant)
@@ -371,11 +371,11 @@ d_tests_degrees_one(
     const double f = g_fmod(_x, 360.0);
     const double w = (f < 0.0) ? (f + 360.0) : f;
 
-    D_TESTS_EXPECT(d_tests_same_d(d_math_d_wrap_180(_x),
+    D_TESTS_EXPECT(d_tests_same_d(d_math_wrap_180(_x),
                                   (r == -180.0) ? 180.0 : r),
                    "wrap_180 is the remainder by 360, -180 taken as 180",
                    _x);
-    D_TESTS_EXPECT(d_tests_same_d(d_math_d_wrap_360(_x),
+    D_TESTS_EXPECT(d_tests_same_d(d_math_wrap_360(_x),
                                   (w == 360.0) ? 0.0 : w),
                    "wrap_360 is the angle in [0, 360), rounded once", _x);
 
@@ -446,50 +446,50 @@ d_tests_specials(void)
     const double    above = nextafter(g_pi_d, 4.0);
     const double    above2 = nextafter(g_two_pi_d, 7.0);
 
-    D_TESTS_EXPECT( (isnan(d_math_d_wrap_pi(nan_))) &&
-                    (isnan(d_math_d_wrap_pi(inf))) &&
-                    (isnan(d_math_d_wrap_pi(-inf))) &&
-                    (isnan(d_math_d_wrap_two_pi(nan_))) &&
-                    (isnan(d_math_d_wrap_two_pi(inf))) &&
-                    (isnan(d_math_d_wrap_two_pi(-inf))) &&
-                    (isnan(d_math_d_wrap_180(nan_))) &&
-                    (isnan(d_math_d_wrap_180(inf))) &&
-                    (isnan(d_math_d_wrap_360(-inf))),
+    D_TESTS_EXPECT( (isnan(d_math_wrap_pi(nan_))) &&
+                    (isnan(d_math_wrap_pi(inf))) &&
+                    (isnan(d_math_wrap_pi(-inf))) &&
+                    (isnan(d_math_wrap_two_pi(nan_))) &&
+                    (isnan(d_math_wrap_two_pi(inf))) &&
+                    (isnan(d_math_wrap_two_pi(-inf))) &&
+                    (isnan(d_math_wrap_180(nan_))) &&
+                    (isnan(d_math_wrap_180(inf))) &&
+                    (isnan(d_math_wrap_360(-inf))),
                     "NaN and the infinities give NaN", 0);
-    D_TESTS_EXPECT( (d_tests_same_d(d_math_d_wrap_pi(0.0), 0.0)) &&
-                    (d_tests_same_d(d_math_d_wrap_pi(-0.0), -0.0)) &&
-                    (d_tests_same_d(d_math_d_wrap_two_pi(0.0), 0.0)) &&
-                    (d_tests_same_d(d_math_d_wrap_two_pi(-0.0), -0.0)) &&
-                    (d_tests_same_d(d_math_d_wrap_180(-0.0), -0.0)) &&
-                    (d_tests_same_d(d_math_d_wrap_360(0.0), 0.0)),
+    D_TESTS_EXPECT( (d_tests_same_d(d_math_wrap_pi(0.0), 0.0)) &&
+                    (d_tests_same_d(d_math_wrap_pi(-0.0), -0.0)) &&
+                    (d_tests_same_d(d_math_wrap_two_pi(0.0), 0.0)) &&
+                    (d_tests_same_d(d_math_wrap_two_pi(-0.0), -0.0)) &&
+                    (d_tests_same_d(d_math_wrap_180(-0.0), -0.0)) &&
+                    (d_tests_same_d(d_math_wrap_360(0.0), 0.0)),
                     "a zero's sign is kept", 0);
-    D_TESTS_EXPECT( (d_tests_same_d(d_math_d_wrap_pi(g_pi_d), g_pi_d)) &&
-                    (d_tests_same_d(d_math_d_wrap_pi(-g_pi_d), -g_pi_d)) &&
-                    (d_math_d_wrap_pi(above) < 0.0) &&
-                    (d_math_d_wrap_pi(-above) > 0.0) &&
-                    (d_tests_same_d(d_math_d_wrap_two_pi(g_two_pi_d),
+    D_TESTS_EXPECT( (d_tests_same_d(d_math_wrap_pi(g_pi_d), g_pi_d)) &&
+                    (d_tests_same_d(d_math_wrap_pi(-g_pi_d), -g_pi_d)) &&
+                    (d_math_wrap_pi(above) < 0.0) &&
+                    (d_math_wrap_pi(-above) > 0.0) &&
+                    (d_tests_same_d(d_math_wrap_two_pi(g_two_pi_d),
                                     g_two_pi_d)) &&
-                    (d_math_d_wrap_two_pi(above2) < 1.0e-15) &&
-                    (d_tests_same_d(d_math_d_wrap_two_pi(-least),
+                    (d_math_wrap_two_pi(above2) < 1.0e-15) &&
+                    (d_tests_same_d(d_math_wrap_two_pi(-least),
                                     g_two_pi_d)) &&
-                    (d_tests_same_d(d_math_d_wrap_two_pi(-1.0e-300),
+                    (d_tests_same_d(d_math_wrap_two_pi(-1.0e-300),
                                     g_two_pi_d)),
                     "the turns' ends, and x just below 0", 0);
-    D_TESTS_EXPECT( (d_tests_same_d(d_math_d_wrap_180(-180.0), 180.0)) &&
-                    (d_tests_same_d(d_math_d_wrap_180(540.0), 180.0)) &&
-                    (d_tests_same_d(d_math_d_wrap_180(-540.0), 180.0)) &&
-                    (d_tests_same_d(d_math_d_wrap_360(-1.0e-300), 0.0)) &&
-                    (d_tests_same_d(d_math_d_wrap_360(-360.0), -0.0)) &&
-                    (d_tests_same_d(d_math_d_wrap_360(370.0), 10.0)),
+    D_TESTS_EXPECT( (d_tests_same_d(d_math_wrap_180(-180.0), 180.0)) &&
+                    (d_tests_same_d(d_math_wrap_180(540.0), 180.0)) &&
+                    (d_tests_same_d(d_math_wrap_180(-540.0), 180.0)) &&
+                    (d_tests_same_d(d_math_wrap_360(-1.0e-300), 0.0)) &&
+                    (d_tests_same_d(d_math_wrap_360(-360.0), -0.0)) &&
+                    (d_tests_same_d(d_math_wrap_360(370.0), 10.0)),
                     "the degree wraps' ends", 0);
 #if !D_MATH_DBL_EVAL_WIDE
     {
         int q1 = -1;
         int q2 = -1;
         int q3 = -1;
-        const struct dj_math_dd a = d_math_d_reduce_half_pi(nan_, &q1);
-        const struct dj_math_dd b = d_math_d_reduce_half_pi(-inf, &q2);
-        const struct dj_math_dd c = d_math_d_reduce_half_pi(0.75, &q3);
+        const struct dj_math_dd a = d_math_reduce_half_pi(nan_, &q1);
+        const struct dj_math_dd b = d_math_reduce_half_pi(-inf, &q2);
+        const struct dj_math_dd c = d_math_reduce_half_pi(0.75, &q3);
 
         D_TESTS_EXPECT( (isnan(a.high)) && (q1 == 0) &&
                         (isnan(b.high)) && (q2 == 0) &&
@@ -508,12 +508,12 @@ d_tests_specials(void)
 // the wraps as constant expressions: by the pair path, by the far pair
 // path, by the fixed path (a hard argument, which the pair path declines),
 // and in degrees
-static constexpr double g_cwrap_pair  = d_math_d_wrap_pi(1000.0);
-static constexpr double g_cwrap_far   = d_math_d_wrap_two_pi(-1.0e22);
+static constexpr double g_cwrap_pair  = d_math_wrap_pi(1000.0);
+static constexpr double g_cwrap_far   = d_math_wrap_two_pi(-1.0e22);
 static constexpr double g_cwrap_hard  =
-    d_math_d_wrap_pi(1297464926182694.5);
-static constexpr double g_cwrap_180   = d_math_d_wrap_180(-5400.5);
-static constexpr double g_cwrap_360   = d_math_d_wrap_360(-1.0e-300);
+    d_math_wrap_pi(1297464926182694.5);
+static constexpr double g_cwrap_180   = d_math_wrap_180(-5400.5);
+static constexpr double g_cwrap_360   = d_math_wrap_360(-1.0e-300);
 
 #if !D_MATH_DBL_EVAL_WIDE
 // dj_tests_reduced
@@ -531,7 +531,7 @@ d_tests_reduce_c(
 )
 {
     int               q = 0;
-    const dj_math_dd  r = d_math_d_reduce_half_pi(_x, &q);
+    const dj_math_dd  r = d_math_reduce_half_pi(_x, &q);
     dj_tests_reduced  result = { 0.0, 0.0, 0 };
 
     result.high     = r.high;
@@ -557,11 +557,11 @@ d_tests_constant_evaluation(void)
     volatile double deg  = -5400.5;
     volatile double tiny = -1.0e-300;
 
-    D_TESTS_EXPECT( (d_tests_same_d(g_cwrap_pair, d_math_d_wrap_pi(pair))) &&
-                    (d_tests_same_d(g_cwrap_far, d_math_d_wrap_two_pi(far))) &&
-                    (d_tests_same_d(g_cwrap_hard, d_math_d_wrap_pi(hard))) &&
-                    (d_tests_same_d(g_cwrap_180, d_math_d_wrap_180(deg))) &&
-                    (d_tests_same_d(g_cwrap_360, d_math_d_wrap_360(tiny))),
+    D_TESTS_EXPECT( (d_tests_same_d(g_cwrap_pair, d_math_wrap_pi(pair))) &&
+                    (d_tests_same_d(g_cwrap_far, d_math_wrap_two_pi(far))) &&
+                    (d_tests_same_d(g_cwrap_hard, d_math_wrap_pi(hard))) &&
+                    (d_tests_same_d(g_cwrap_180, d_math_wrap_180(deg))) &&
+                    (d_tests_same_d(g_cwrap_360, d_math_wrap_360(tiny))),
                     "constant evaluation agrees with the run time: the "
                     "wraps, through each path", 0);
 #if !D_MATH_DBL_EVAL_WIDE

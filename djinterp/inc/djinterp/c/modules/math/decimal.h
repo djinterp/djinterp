@@ -1015,14 +1015,14 @@ d_math_decimal_to_d(
     else
     {
         const double word  =
-            d_internal_math_d_pow2((int)D_INTERNAL_RATIONAL_WORD_BITS);
+            d_internal_math_pow2((int)D_INTERNAL_RATIONAL_WORD_BITS);
         const double high  = (double)bits.mantissa.hi;
         const double low   = (double)bits.mantissa.lo;
         const double upper = high * word;
         const double whole = upper + low;
-        const double unit  = whole * d_internal_math_d_pow2(1 - DBL_MANT_DIG);
+        const double unit  = whole * d_internal_math_pow2(1 - DBL_MANT_DIG);
 
-        value = unit * d_internal_math_d_pow2((int)bits.exponent - 1);
+        value = unit * d_internal_math_pow2((int)bits.exponent - 1);
     }
 
     *_out = (negative) ? -value : value;

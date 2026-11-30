@@ -26,7 +26,7 @@
 * HOW TO USE
 * ----------
 *   Include it from C or C++; it includes its four parts. A vector is the
-* caller's array and its count: d_vec_d_add, _dot, _cross, _norm, _normalize,
+* caller's array and its count: d_vec_add, _dot, _cross, _norm, _normalize,
 * _lerp and the rest, with _f and _ld beside them; linear_algebra/vector.hpp is
 * its C++ face.
 *

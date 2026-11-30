@@ -230,7 +230,7 @@ NS_INTERNAL
     template<>
     struct linalg_c_acc<double>
     {
-        typedef struct dj_internal_vec_d_acc type;
+        typedef struct dj_internal_vec_acc type;
     };
 
     template<>
@@ -3227,7 +3227,7 @@ NS_INTERNAL
 
             to_doubles(a, _a, 4);
             to_doubles(b, _b, 4);
-            d_quat_d_slerp_c(r, a, b, traits::to_double(_t));
+            d_quat_slerp_c(r, a, b, traits::to_double(_t));
             from_doubles(_out, r, 4);
         }
 
@@ -3244,7 +3244,7 @@ NS_INTERNAL
             double r[4] = { 0.0, 0.0, 0.0, 0.0 };
 
             to_doubles(q, _q, 4);
-            d_quat_d_exp_c(r, q);
+            d_quat_exp_c(r, q);
             from_doubles(_out, r, 4);
         }
 
@@ -3255,7 +3255,7 @@ NS_INTERNAL
             double r[4] = { 0.0, 0.0, 0.0, 0.0 };
 
             to_doubles(q, _q, 4);
-            d_quat_d_log_c(r, q);
+            d_quat_log_c(r, q);
             from_doubles(_out, r, 4);
         }
 
@@ -3266,7 +3266,7 @@ NS_INTERNAL
             double r[4] = { 0.0, 0.0, 0.0, 0.0 };
 
             to_doubles(q, _q, 4);
-            d_quat_d_sqrt_c(r, q);
+            d_quat_sqrt_c(r, q);
             from_doubles(_out, r, 4);
         }
 
@@ -3277,7 +3277,7 @@ NS_INTERNAL
             double r[4] = { 0.0, 0.0, 0.0, 0.0 };
 
             to_doubles(q, _q, 4);
-            d_quat_d_pow_c(r, q, traits::to_double(_p));
+            d_quat_pow_c(r, q, traits::to_double(_p));
             from_doubles(_out, r, 4);
         }
 
@@ -3590,7 +3590,7 @@ NS_INTERNAL
     inline D_CONSTEXPR_CPP14 double
     sqrt_c(double _x) D_NOEXCEPT
     {
-        return (_x <= 0.0) ? 0.0 : d_math_d_sqrt_c(_x);
+        return (_x <= 0.0) ? 0.0 : d_math_sqrt_c(_x);
     }
 
     // acos_c
@@ -3599,7 +3599,7 @@ NS_INTERNAL
     inline D_CONSTEXPR_CPP14 double
     acos_c(double _x) D_NOEXCEPT
     {
-        return d_math_d_acos_c( (_x < -1.0) ? -1.0 :
+        return d_math_acos_c( (_x < -1.0) ? -1.0 :
                                 (_x >  1.0) ?  1.0 : _x );
     }
 

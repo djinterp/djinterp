@@ -70,8 +70,9 @@ TABLE OF CONTENTS
 //==============================================================================
 // 5.  ONE NAME FOR EVERY FAMILY (C++)
 //==============================================================================
-// C++ only: the kernels above under one name each, chosen by argument type,
-// so a C++ template serves float, double and long double alike.
+// C++ only: the float and long double kernels above under the double
+// kernels' plain names, chosen by argument type, so a C++ template serves
+// float, double and long double alike.
 
 
 D_MATH_FN float
@@ -184,118 +185,6 @@ d_math_expm1(
 )
 {
     return d_math_f_expm1(_x);
-}
-
-D_MATH_FN double
-d_math_exp_c(
-    double _x
-)
-{
-    return d_math_d_exp_c(_x);
-}
-
-D_MATH_FN_RT double
-d_math_exp(
-    double _x
-)
-{
-    return d_math_d_exp(_x);
-}
-
-D_MATH_FN double
-d_math_log_c(
-    double _x
-)
-{
-    return d_math_d_log_c(_x);
-}
-
-D_MATH_FN_RT double
-d_math_log(
-    double _x
-)
-{
-    return d_math_d_log(_x);
-}
-
-D_MATH_FN double
-d_math_exp2_c(
-    double _x
-)
-{
-    return d_math_d_exp2_c(_x);
-}
-
-D_MATH_FN_RT double
-d_math_exp2(
-    double _x
-)
-{
-    return d_math_d_exp2(_x);
-}
-
-D_MATH_FN double
-d_math_log2_c(
-    double _x
-)
-{
-    return d_math_d_log2_c(_x);
-}
-
-D_MATH_FN_RT double
-d_math_log2(
-    double _x
-)
-{
-    return d_math_d_log2(_x);
-}
-
-D_MATH_FN double
-d_math_log10_c(
-    double _x
-)
-{
-    return d_math_d_log10_c(_x);
-}
-
-D_MATH_FN_RT double
-d_math_log10(
-    double _x
-)
-{
-    return d_math_d_log10(_x);
-}
-
-D_MATH_FN double
-d_math_log1p_c(
-    double _x
-)
-{
-    return d_math_d_log1p_c(_x);
-}
-
-D_MATH_FN_RT double
-d_math_log1p(
-    double _x
-)
-{
-    return d_math_d_log1p(_x);
-}
-
-D_MATH_FN double
-d_math_expm1_c(
-    double _x
-)
-{
-    return d_math_d_expm1_c(_x);
-}
-
-D_MATH_FN_RT double
-d_math_expm1(
-    double _x
-)
-{
-    return d_math_d_expm1(_x);
 }
 
 D_MATH_FN long double

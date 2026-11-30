@@ -302,21 +302,21 @@ d_tests_sign_and_scale_d(double _x, double _y, int _n)
     double m1 = 0.0;
     double m2 = 0.0;
 
-    D_TESTS_EXPECT(d_tests_same_d(d_math_d_abs_c(_x), g_fabs(_x)) &&
-                   d_tests_same_d(d_math_d_abs(_x), g_fabs(_x)),
+    D_TESTS_EXPECT(d_tests_same_d(d_math_abs_c(_x), g_fabs(_x)) &&
+                   d_tests_same_d(d_math_abs(_x), g_fabs(_x)),
                    "d abs is fabs", _x);
-    D_TESTS_EXPECT(d_tests_same_d(d_math_d_copysign_c(_x, _y),
+    D_TESTS_EXPECT(d_tests_same_d(d_math_copysign_c(_x, _y),
                                   g_copysign(_x, _y)) &&
-                   d_tests_same_d(d_math_d_copysign(_x, _y),
+                   d_tests_same_d(d_math_copysign(_x, _y),
                                   g_copysign(_x, _y)),
                    "d copysign is copysign", _x);
-    D_TESTS_EXPECT( (d_math_d_is_finite_c(_x) == (isfinite(_x) != 0)) &&
-                    (d_math_d_is_finite(_x) == (isfinite(_x) != 0)),
+    D_TESTS_EXPECT( (d_math_is_finite_c(_x) == (isfinite(_x) != 0)) &&
+                    (d_math_is_finite(_x) == (isfinite(_x) != 0)),
                     "d is_finite is isfinite", _x);
-    D_TESTS_EXPECT(d_tests_same_d(d_math_d_ldexp_c(_x, _n), g_ldexp(_x, _n)) &&
-                   d_tests_same_d(d_math_d_ldexp(_x, _n), g_ldexp(_x, _n)),
+    D_TESTS_EXPECT(d_tests_same_d(d_math_ldexp_c(_x, _n), g_ldexp(_x, _n)) &&
+                   d_tests_same_d(d_math_ldexp(_x, _n), g_ldexp(_x, _n)),
                    "d ldexp is ldexp", _x);
-    m1 = d_math_d_frexp_c(_x, &e1);
+    m1 = d_math_frexp_c(_x, &e1);
     m2 = g_frexp(_x, &e2);
     D_TESTS_EXPECT(d_tests_same_d(m1, m2) &&
                    ( (e1 == e2) || (!isfinite(_x)) ),
@@ -386,22 +386,22 @@ d_tests_scale(int _emin, int _emax, int _p)
 static void
 d_tests_extremes_d(double _x, double _y)
 {
-    D_TESTS_EXPECT(d_tests_same_d(d_math_d_min(_x, _y),
+    D_TESTS_EXPECT(d_tests_same_d(d_math_min(_x, _y),
                                   d_tests_ref_min(_x, _y, false)) &&
-                   d_tests_same_d(d_math_d_max(_x, _y),
+                   d_tests_same_d(d_math_max(_x, _y),
                                   d_tests_ref_max(_x, _y, false)),
                    "d min and max are IEEE 754-2019's", _x);
-    D_TESTS_EXPECT(d_tests_same_d(d_math_d_min_num(_x, _y),
+    D_TESTS_EXPECT(d_tests_same_d(d_math_min_num(_x, _y),
                                   d_tests_ref_min(_x, _y, true)) &&
-                   d_tests_same_d(d_math_d_max_num(_x, _y),
+                   d_tests_same_d(d_math_max_num(_x, _y),
                                   d_tests_ref_max(_x, _y, true)),
                    "d min_num and max_num are IEEE 754-2019's", _x);
 #if D_TESTS_HAVE_C23_MINIMUM
-    D_TESTS_EXPECT(d_tests_same_d(d_math_d_min(_x, _y), g_fminimum(_x, _y)) &&
-                   d_tests_same_d(d_math_d_max(_x, _y), g_fmaximum(_x, _y)) &&
-                   d_tests_same_d(d_math_d_min_num(_x, _y),
+    D_TESTS_EXPECT(d_tests_same_d(d_math_min(_x, _y), g_fminimum(_x, _y)) &&
+                   d_tests_same_d(d_math_max(_x, _y), g_fmaximum(_x, _y)) &&
+                   d_tests_same_d(d_math_min_num(_x, _y),
                                   g_fminimum_num(_x, _y)) &&
-                   d_tests_same_d(d_math_d_max_num(_x, _y),
+                   d_tests_same_d(d_math_max_num(_x, _y),
                                   g_fmaximum_num(_x, _y)),
                    "d min, max, min_num and max_num are C23's", _x);
 #endif
@@ -411,7 +411,7 @@ d_tests_extremes_d(double _x, double _y)
         const double hi = (_x < _y) ? _y : _x;
         const double z  = d_tests_pattern_d();
 
-        D_TESTS_EXPECT(d_tests_same_d(d_math_d_clamp(z, lo, hi),
+        D_TESTS_EXPECT(d_tests_same_d(d_math_clamp(z, lo, hi),
                                       d_tests_ref_min(
                                           d_tests_ref_max(z, lo, false),
                                           hi, false)),
@@ -427,12 +427,12 @@ d_tests_extremes_d(double _x, double _y)
 static void
 d_tests_lerp_d(double _a, double _b, double _t)
 {
-    const double v = d_math_d_lerp(_a, _b, _t);
+    const double v = d_math_lerp(_a, _b, _t);
 
-    D_TESTS_EXPECT(d_tests_same_d(d_math_d_lerp(_a, _b, 0.0), _a) &&
-                   d_tests_same_d(d_math_d_lerp(_a, _b, 1.0), _b),
+    D_TESTS_EXPECT(d_tests_same_d(d_math_lerp(_a, _b, 0.0), _a) &&
+                   d_tests_same_d(d_math_lerp(_a, _b, 1.0), _b),
                    "d lerp is _a at 0 and _b at 1", _a);
-    D_TESTS_EXPECT(d_math_d_lerp(_a, _a, _t) == _a,
+    D_TESTS_EXPECT(d_math_lerp(_a, _a, _t) == _a,
                    "d lerp of an equal pair is it", _a);
 
     if ( (_t >= 0.0) &&
@@ -444,8 +444,8 @@ d_tests_lerp_d(double _a, double _b, double _t)
 
         D_TESTS_EXPECT( (v >= lo) && (v <= hi), "d lerp stays in [_a, _b]",
                         _t);
-        D_TESTS_EXPECT( (_a < _b) ? (d_math_d_lerp(_a, _b, u) >= v)
-                                  : (d_math_d_lerp(_a, _b, u) <= v),
+        D_TESTS_EXPECT( (_a < _b) ? (d_math_lerp(_a, _b, u) >= v)
+                                  : (d_math_lerp(_a, _b, u) <= v),
                         "d lerp is monotonic", _t);
     }
 
@@ -551,44 +551,44 @@ d_tests_specials(void)
     }
 
     // the zeros: -0 below +0, either order, every family
-    D_TESTS_EXPECT( (signbit(d_math_d_min(0.0, -0.0)) != 0) &&
-                    (signbit(d_math_d_min(-0.0, 0.0)) != 0) &&
-                    (signbit(d_math_d_max(0.0, -0.0)) == 0) &&
-                    (signbit(d_math_d_max(-0.0, 0.0)) == 0) &&
+    D_TESTS_EXPECT( (signbit(d_math_min(0.0, -0.0)) != 0) &&
+                    (signbit(d_math_min(-0.0, 0.0)) != 0) &&
+                    (signbit(d_math_max(0.0, -0.0)) == 0) &&
+                    (signbit(d_math_max(-0.0, 0.0)) == 0) &&
                     (signbit(d_math_f_min(0.0f, -0.0f)) != 0) &&
                     (signbit(d_math_ld_max(-0.0L, 0.0L)) == 0) &&
                     (signbit(d_math_ld_min_num(0.0L, -0.0L)) != 0),
                     "-0 is less than +0", 0);
 
     // a NaN: kept by min, max and clamp, passed over by min_num and max_num
-    D_TESTS_EXPECT( (isnan(d_math_d_min(nan_d, 1.0))) &&
-                    (isnan(d_math_d_max(1.0, nan_d))) &&
-                    (d_math_d_min_num(nan_d, 1.0) == 1.0) &&
-                    (d_math_d_max_num(1.0, nan_d) == 1.0) &&
-                    (isnan(d_math_d_min_num(nan_d, nan_d))) &&
-                    (isnan(d_math_d_clamp(nan_d, 0.0, 1.0))) &&
-                    (isnan(d_math_d_clamp(0.5, nan_d, 1.0))) &&
+    D_TESTS_EXPECT( (isnan(d_math_min(nan_d, 1.0))) &&
+                    (isnan(d_math_max(1.0, nan_d))) &&
+                    (d_math_min_num(nan_d, 1.0) == 1.0) &&
+                    (d_math_max_num(1.0, nan_d) == 1.0) &&
+                    (isnan(d_math_min_num(nan_d, nan_d))) &&
+                    (isnan(d_math_clamp(nan_d, 0.0, 1.0))) &&
+                    (isnan(d_math_clamp(0.5, nan_d, 1.0))) &&
                     (isnan(d_math_f_clamp(0.5f, 0.0f, (float)NAN))),
                     "a NaN is kept, or passed over by the _num pair", 0);
 
     // clamp's edges: a zero's sign, and a _lo above _hi giving _hi
-    D_TESTS_EXPECT( (signbit(d_math_d_clamp(-0.0, 0.0, 1.0)) == 0) &&
-                    (signbit(d_math_d_clamp(0.0, -1.0, -0.0)) != 0) &&
-                    (d_math_d_clamp(0.5, 2.0, 1.0) == 1.0) &&
-                    (d_math_d_clamp(-inf_d, -1.0, 1.0) == -1.0) &&
+    D_TESTS_EXPECT( (signbit(d_math_clamp(-0.0, 0.0, 1.0)) == 0) &&
+                    (signbit(d_math_clamp(0.0, -1.0, -0.0)) != 0) &&
+                    (d_math_clamp(0.5, 2.0, 1.0) == 1.0) &&
+                    (d_math_clamp(-inf_d, -1.0, 1.0) == -1.0) &&
                     (d_math_ld_clamp(3.0L, 1.0L, 2.0L) == 2.0L),
                     "clamp's edges", 0);
 
     // lerp: a NaN in any gives NaN; some exact values (a constant cast, so
     // that where double is evaluated wider it is compared as a double)
-    D_TESTS_EXPECT( (isnan(d_math_d_lerp(nan_d, 1.0, 0.5))) &&
-                    (isnan(d_math_d_lerp(0.0, nan_d, 0.5))) &&
-                    (isnan(d_math_d_lerp(0.0, 1.0, nan_d))) &&
-                    (isnan(d_math_d_lerp(1.0, 2.0, nan_d))) &&
-                    (d_math_d_lerp(1.0, 3.0, 0.5) == 2.0) &&
-                    (d_math_d_lerp(0.1, 0.3, 1.0) == (double)0.3) &&
-                    (d_math_d_lerp(-1.0, 1.0, 0.25) == -0.5) &&
-                    (d_math_d_lerp(1.0, 2.0, 2.0) == 3.0) &&
+    D_TESTS_EXPECT( (isnan(d_math_lerp(nan_d, 1.0, 0.5))) &&
+                    (isnan(d_math_lerp(0.0, nan_d, 0.5))) &&
+                    (isnan(d_math_lerp(0.0, 1.0, nan_d))) &&
+                    (isnan(d_math_lerp(1.0, 2.0, nan_d))) &&
+                    (d_math_lerp(1.0, 3.0, 0.5) == 2.0) &&
+                    (d_math_lerp(0.1, 0.3, 1.0) == (double)0.3) &&
+                    (d_math_lerp(-1.0, 1.0, 0.25) == -0.5) &&
+                    (d_math_lerp(1.0, 2.0, 2.0) == 3.0) &&
                     (d_math_f_lerp(2.0f, 4.0f, 0.5f) == 3.0f) &&
                     (d_math_ld_lerp(2.0L, 4.0L, 0.25L) == 2.5L),
                     "lerp's NaN and exact values", 0);
@@ -596,28 +596,28 @@ d_tests_specials(void)
     // abs and copysign read a NaN's sign where the compiler lets a constant
     // expression see it (GCC and Clang)
 #if defined(__GNUC__)
-    D_TESTS_EXPECT( (signbit(d_math_d_abs_c(-nan_d)) == 0) &&
-                    (signbit(d_math_d_copysign_c(nan_d, -1.0)) != 0) &&
-                    (signbit(d_math_d_copysign_c(2.0, -nan_d)) != 0) &&
+    D_TESTS_EXPECT( (signbit(d_math_abs_c(-nan_d)) == 0) &&
+                    (signbit(d_math_copysign_c(nan_d, -1.0)) != 0) &&
+                    (signbit(d_math_copysign_c(2.0, -nan_d)) != 0) &&
                     (signbit(d_math_f_abs_c(-(float)NAN)) == 0),
                     "a NaN's sign", 0);
 #endif
 
     // frexp's exponent at a zero, an infinity and NaN: 0
-    (void)d_math_d_frexp_c(inf_d, &e);
+    (void)d_math_frexp_c(inf_d, &e);
     D_TESTS_EXPECT(e == 0, "frexp_c(inf) gives exponent 0", 0);
     e = 7;
-    (void)d_math_d_frexp_c(0.0, &e);
+    (void)d_math_frexp_c(0.0, &e);
     D_TESTS_EXPECT(e == 0, "frexp_c(0) gives exponent 0", 0);
 
     // ldexp: the edges of the subnormals, where two roundings would err
-    D_TESTS_EXPECT( (d_math_d_ldexp_c(1.0, -1074) == tiny_d) &&
-                    (d_math_d_ldexp_c(1.0, -1075) == 0.0) &&
-                    (d_math_d_ldexp_c(1.5, -1075) == tiny_d) &&
-                    (d_math_d_ldexp_c(1.0000000000000002, -1075) == tiny_d) &&
-                    (d_math_d_ldexp_c(DBL_MAX, -2098) == tiny_d) &&
-                    (d_math_d_ldexp_c(tiny_d, 2097) == ldexp(1.0, 1023)) &&
-                    (isinf(d_math_d_ldexp_c(1.0, 1024))) &&
+    D_TESTS_EXPECT( (d_math_ldexp_c(1.0, -1074) == tiny_d) &&
+                    (d_math_ldexp_c(1.0, -1075) == 0.0) &&
+                    (d_math_ldexp_c(1.5, -1075) == tiny_d) &&
+                    (d_math_ldexp_c(1.0000000000000002, -1075) == tiny_d) &&
+                    (d_math_ldexp_c(DBL_MAX, -2098) == tiny_d) &&
+                    (d_math_ldexp_c(tiny_d, 2097) == ldexp(1.0, 1023)) &&
+                    (isinf(d_math_ldexp_c(1.0, 1024))) &&
                     (d_math_f_ldexp_c(1.0f, -149) == FLT_MIN * FLT_EPSILON),
                     "ldexp at the subnormal edge and overflow", 0);
 
@@ -637,19 +637,19 @@ d_tests_overloads(void)
     D_TESTS_EXPECT( (d_tests_same_f(d_math_min(1.0f, -2.0f),
                                     d_math_f_min(1.0f, -2.0f))) &&
                     (d_tests_same_d(d_math_max_num(1.0, 2.0),
-                                    d_math_d_max_num(1.0, 2.0))) &&
+                                    d_math_max_num(1.0, 2.0))) &&
                     (d_tests_same_ld(d_math_clamp(5.0L, 0.0L, 1.0L),
                                      d_math_ld_clamp(5.0L, 0.0L, 1.0L))) &&
                     (d_tests_same_d(d_math_lerp(1.0, 2.0, 0.25),
-                                    d_math_d_lerp(1.0, 2.0, 0.25))) &&
-                    (d_tests_same_d(d_math_abs(-3.0), d_math_d_abs(-3.0))) &&
+                                    d_math_lerp(1.0, 2.0, 0.25))) &&
+                    (d_tests_same_d(d_math_abs(-3.0), d_math_abs(-3.0))) &&
                     (d_tests_same_f(d_math_copysign_c(2.0f, -1.0f),
                                     d_math_f_copysign_c(2.0f, -1.0f))) &&
                     (d_math_is_finite(1.0L)) &&
                     (d_tests_same_d(d_math_ldexp(3.0, 4),
-                                    d_math_d_ldexp(3.0, 4))) &&
+                                    d_math_ldexp(3.0, 4))) &&
                     (d_tests_same_d(d_math_frexp_c(12.0, &e1),
-                                    d_math_d_frexp(12.0, &e2))) &&
+                                    d_math_frexp(12.0, &e2))) &&
                     (e1 == e2),
                     "the C++ overloads are the families' functions", 0);
 
@@ -662,10 +662,10 @@ d_tests_overloads(void)
       (__cplusplus >= 201402L) )
 
 // from C++14, the helpers are constant expressions, every family
-static constexpr double      g_cmin_d   = d_math_d_min(0.0, -0.0);
-static constexpr double      g_cmax_d   = d_math_d_max(-0.0, 0.0);
-static constexpr double      g_clerp_d  = d_math_d_lerp(0.1, 0.3, 0.7);
-static constexpr double      g_cldexp_d = d_math_d_ldexp_c(1.5, -1075);
+static constexpr double      g_cmin_d   = d_math_min(0.0, -0.0);
+static constexpr double      g_cmax_d   = d_math_max(-0.0, 0.0);
+static constexpr double      g_clerp_d  = d_math_lerp(0.1, 0.3, 0.7);
+static constexpr double      g_cldexp_d = d_math_ldexp_c(1.5, -1075);
 static constexpr float       g_cclamp_f = d_math_f_clamp(9.0f, -1.0f, 1.0f);
 static constexpr long double g_cabs_ld  = d_math_ld_abs_c(-2.5L);
 
@@ -675,28 +675,28 @@ d_tests_exponent_of(double _x)
 {
     int e = 0;
 
-    d_math_d_frexp_c(_x, &e);
+    d_math_frexp_c(_x, &e);
 
     return e;
 }
 
-static_assert(d_math_d_min(1.0, 2.0) == 1.0, "min is a constant");
-static_assert(d_math_d_max_num(1.0, (double)NAN) == 1.0,
+static_assert(d_math_min(1.0, 2.0) == 1.0, "min is a constant");
+static_assert(d_math_max_num(1.0, (double)NAN) == 1.0,
               "max_num passes a NaN over, as a constant");
-static_assert(d_math_d_clamp(5.0, 0.0, 1.0) == 1.0, "clamp is a constant");
-static_assert(d_math_d_lerp(1.0, 3.0, 0.5) == 2.0, "lerp is a constant");
-static_assert(d_math_d_ldexp_c(1.0, -1074) == DBL_MIN * DBL_EPSILON,
+static_assert(d_math_clamp(5.0, 0.0, 1.0) == 1.0, "clamp is a constant");
+static_assert(d_math_lerp(1.0, 3.0, 0.5) == 2.0, "lerp is a constant");
+static_assert(d_math_ldexp_c(1.0, -1074) == DBL_MIN * DBL_EPSILON,
               "ldexp_c reaches the least subnormal, as a constant");
 static_assert(d_tests_exponent_of(12.0) == 4, "frexp_c is a constant");
 static_assert(d_tests_exponent_of(DBL_MIN * DBL_EPSILON) == -1073,
               "frexp_c of the least subnormal");
-static_assert(!d_math_d_is_finite_c((double)HUGE_VAL),
+static_assert(!d_math_is_finite_c((double)HUGE_VAL),
               "is_finite_c is a constant");
 static_assert(d_math_min(2.0f, 1.0f) == 1.0f, "the C++ overloads");
 #if defined(__GNUC__)
-static_assert(d_math_d_copysign_c(1.0, d_math_d_min(0.0, -0.0)) == -1.0,
+static_assert(d_math_copysign_c(1.0, d_math_min(0.0, -0.0)) == -1.0,
               "min of the zeros is -0, as a constant");
-static_assert(d_math_d_copysign_c(1.0, d_math_d_max(-0.0, 0.0)) == 1.0,
+static_assert(d_math_copysign_c(1.0, d_math_max(-0.0, 0.0)) == 1.0,
               "max of the zeros is +0, as a constant");
 #endif
 
@@ -714,10 +714,10 @@ d_tests_constant_evaluation(void)
     volatile float       big = 9.0f;
     volatile long double neg = -2.5L;
 
-    D_TESTS_EXPECT( (d_tests_same_d(g_cmin_d, d_math_d_min(z, -z))) &&
-                    (d_tests_same_d(g_cmax_d, d_math_d_max(-z, z))) &&
-                    (d_tests_same_d(g_clerp_d, d_math_d_lerp(a, 0.3, t))) &&
-                    (d_tests_same_d(g_cldexp_d, d_math_d_ldexp_c(x, -1075))) &&
+    D_TESTS_EXPECT( (d_tests_same_d(g_cmin_d, d_math_min(z, -z))) &&
+                    (d_tests_same_d(g_cmax_d, d_math_max(-z, z))) &&
+                    (d_tests_same_d(g_clerp_d, d_math_lerp(a, 0.3, t))) &&
+                    (d_tests_same_d(g_cldexp_d, d_math_ldexp_c(x, -1075))) &&
                     (d_tests_same_f(g_cclamp_f,
                                     d_math_f_clamp(big, -1.0f, 1.0f))) &&
                     (d_tests_same_ld(g_cabs_ld, d_math_ld_abs_c(neg))),

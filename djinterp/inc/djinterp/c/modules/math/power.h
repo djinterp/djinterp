@@ -22,11 +22,11 @@
 *
 * HOW TO USE
 * ----------
-*   Include it from C or C++. d_math_d_cbrt, _pow and _hypot call the C
-* library; their _c forms compute the same in pure arithmetic, cbrt_c and
-* hypot_c correctly rounded. Each name comes for each family, _f, _d and _ld
-* after d_math_, as d_math_d_sqrt; in C++ the family's own name, d_math_sqrt,
-* is overloaded on the three.
+*   Include it from C or C++. d_math_cbrt, _pow and _hypot call the C library;
+* their _c forms compute the same in pure arithmetic, cbrt_c and hypot_c
+* correctly rounded. Each name comes for each family, _f, _d and _ld after
+* d_math_, as d_math_sqrt; in C++ the family's own name, d_math_sqrt, is
+* overloaded on the three.
 *
 * OPTIONS
 * -------
@@ -1484,13 +1484,13 @@ d_math_f_hypot(
 // 3.1    Internal helpers
 //------------------------------------------------------------------------------
 
-// d_internal_math_d_cbrt_unit
+// d_internal_math_cbrt_unit
 //   the correctly rounded cube root of _m in [1, 8): Newton's, in long
 // double (section 1.3), rounded to the family, then the last bit settled -
 // up while the root lies past the midpoint above, down while it lies short of
 // the one below, the gap below a power of 2 being half the gap above.
 D_MATH_FN double
-d_internal_math_d_cbrt_unit(
+d_internal_math_cbrt_unit(
     double _m
 )
 {
@@ -1500,8 +1500,8 @@ d_internal_math_d_cbrt_unit(
 
     for (tries = 0; tries < 3; ++tries)
     {
-        const struct dj_internal_math_d_binade b =
-            d_internal_math_d_binade_of(root);
+        const struct dj_internal_math_binade b =
+            d_internal_math_binade_of(root);
         // half the gap above root, and half the gap below it
         const long double above = (long double)(b.power * DBL_EPSILON) / 2.0L;
         const long double below = (root == b.power) ? (above / 2.0L)
@@ -1509,13 +1509,13 @@ d_internal_math_d_cbrt_unit(
 
         if (d_internal_math_ld_cube_sign(m, (long double)root, above) < 0)
         {
-            root = d_math_d_next_up(root);
+            root = d_math_next_up(root);
         }
         else if (d_internal_math_ld_cube_sign(m,
                                               (long double)root,
                                               -below) > 0)
         {
-            root = d_math_d_next_down(root);
+            root = d_math_next_down(root);
         }
         else
         {
@@ -1526,7 +1526,7 @@ d_internal_math_d_cbrt_unit(
     return root;
 }
 
-// d_internal_math_d_hypot_settle
+// d_internal_math_hypot_settle
 //   the correctly rounded root of (_a^2 + _b^2) 2^(-2 _s), _a and _b the
 // larger and the smaller scaled by 2^_s so that _a lies in [1, 2), from the
 // candidate _t, a value of the family within a few last places of the root:
@@ -1536,7 +1536,7 @@ d_internal_math_d_cbrt_unit(
 // of it - and on a midpoint to the even neighbour (section 1.8). +inf on
 // or past the largest finite value's midpoint above.
 D_MATH_FN double
-d_internal_math_d_hypot_settle(
+d_internal_math_hypot_settle(
     long double _a,
     long double _b,
     long double _t,
@@ -1575,10 +1575,10 @@ d_internal_math_d_hypot_settle(
             // past the midpoint above, or on it from an odd t
             if (t == DBL_MAX)
             {
-                return d_internal_math_d_infinity();
+                return d_internal_math_infinity();
             }
 
-            t = d_math_d_next_up(t);
+            t = d_math_next_up(t);
 
             if (above == 0)
             {
@@ -1598,7 +1598,7 @@ d_internal_math_d_hypot_settle(
                  ( (below == 0) && odd ) )
             {
                 // short of the midpoint below, or on it from an odd t
-                t = d_math_d_next_down(t);
+                t = d_math_next_down(t);
 
                 if (below == 0)
                 {
@@ -1625,7 +1625,7 @@ d_internal_math_d_hypot_settle(
 // and before, cbrt is cbrt_c.
 
 D_MATH_FN double
-d_math_d_cbrt_c(
+d_math_cbrt_c(
     double _x
 )
 {
@@ -1644,18 +1644,18 @@ d_math_d_cbrt_c(
         // a subnormal is first scaled into the normal range, by a cube
         const int lift = (a < DBL_MIN) ? (3 * ((DBL_MANT_DIG + 2) / 3)) : 0;
         const double value =
-            (lift > 0) ? (a * d_internal_math_d_pow2(lift)) : a;
+            (lift > 0) ? (a * d_internal_math_pow2(lift)) : a;
         // value = M 2^E with M in [1, 2), and E = 3q + j with j in 0 to 2
-        const struct dj_internal_math_d_binade b =
-            d_internal_math_d_binade_of(value);
+        const struct dj_internal_math_binade b =
+            d_internal_math_binade_of(value);
         const int q = (b.exponent >= 0) ? (b.exponent / 3)
                                         : -((2 - b.exponent) / 3);
         const double m =
-            (value / b.power) * d_internal_math_d_pow2(b.exponent - (3 * q));
+            (value / b.power) * d_internal_math_pow2(b.exponent - (3 * q));
         // the root of m, in [1, 2], times 2^q: a normal value, exactly
         const double root =
-            d_internal_math_d_cbrt_unit(m) *
-            d_internal_math_d_pow2(q - (lift / 3));
+            d_internal_math_cbrt_unit(m) *
+            d_internal_math_pow2(q - (lift / 3));
 
         if (negative)
         {
@@ -1667,7 +1667,7 @@ d_math_d_cbrt_c(
 }
 
 D_MATH_FN_RT double
-d_math_d_cbrt(
+d_math_cbrt(
     double _x
 )
 {
@@ -1675,7 +1675,7 @@ d_math_d_cbrt(
     return std::cbrt(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no cbrt: the pure-arithmetic form serves
-    return d_math_d_cbrt_c(_x);
+    return d_math_cbrt_c(_x);
 #else
     return cbrt(_x);
 #endif
@@ -1699,14 +1699,14 @@ d_math_d_cbrt(
 // is the C library's.
 
 D_MATH_FN double
-d_math_d_pow_c(
+d_math_pow_c(
     double _x,
     double _y
 )
 {
     const long double y   = (long double)_y;
     const bool        odd = d_internal_math_ld_is_odd(y);
-    const double inf = d_internal_math_d_infinity();
+    const double inf = d_internal_math_infinity();
 
     // x^+-0 = 1 and 1^y = 1, NaN or not
     if ( (_y == (double)0) ||
@@ -1731,7 +1731,7 @@ d_math_d_pow_c(
     // kept only by an odd y
     if (_x == (double)0)
     {
-        const bool minus = odd && d_internal_math_d_negative(_x);
+        const bool minus = odd && d_internal_math_negative(_x);
 
         if (_y < (double)0)
         {
@@ -1779,7 +1779,7 @@ d_math_d_pow_c(
     if ( (_x < (double)0) &&
          !d_internal_math_ld_is_integer(y) )
     {
-        return d_internal_math_d_nan();
+        return d_internal_math_nan();
     }
 
     {
@@ -1787,7 +1787,7 @@ d_math_d_pow_c(
         const long double a = (long double)at;
         // |x| = m 2^e, m in [1/sqrt(2), sqrt(2)], exactly
         const struct dj_internal_math_ld_log_arg arg =
-            d_internal_math_d_log_arg_of(at);
+            d_internal_math_log_arg_of(at);
         // 2^v is +inf from v = top and below half the least subnormal from
         // v = bottom; past reach, either way, in v or in log's units
         const long double top    = (long double)(DBL_MAX_EXP + 1);
@@ -1807,7 +1807,7 @@ d_math_d_pow_c(
         }
         else if (_y == (double)0.5)
         {
-            r = d_math_d_sqrt_c(at);
+            r = d_math_sqrt_c(at);
         }
         else if (arg.m == 1.0L)
         {
@@ -1834,7 +1834,7 @@ d_math_d_pow_c(
                 }
                 else
                 {
-                    r = d_internal_math_d_exp_scale(
+                    r = d_internal_math_exp_scale(
                         d_internal_math_ld_exp2_pair_split_of(v));
                 }
             }
@@ -1851,7 +1851,7 @@ d_math_d_pow_c(
             split.y    = quotient;
             split.y_lo = ((1.0L - p.high) - p.low) / arg.m;
             split.k    = -arg.exponent;
-            r          = d_internal_math_d_exp_scale(split);
+            r          = d_internal_math_exp_scale(split);
         }
         else
         {
@@ -1860,7 +1860,7 @@ d_math_d_pow_c(
 
             if (exact.exact)
             {
-                r = d_internal_math_d_exp_scale(exact.value);
+                r = d_internal_math_exp_scale(exact.value);
             }
             else
             {
@@ -1895,7 +1895,7 @@ d_math_d_pow_c(
                     }
                     else
                     {
-                        r = d_internal_math_d_exp_scale(
+                        r = d_internal_math_exp_scale(
                             d_internal_math_ld_exp_pair_split_of(w));
                     }
                 }
@@ -1913,7 +1913,7 @@ d_math_d_pow_c(
 }
 
 D_MATH_FN_RT double
-d_math_d_pow(
+d_math_pow(
     double _x,
     double _y
 )
@@ -1941,7 +1941,7 @@ d_math_d_pow(
 // the C library's; C++ has it from C++11, and before, hypot is hypot_c.
 
 D_MATH_FN double
-d_math_d_hypot_c(
+d_math_hypot_c(
     double _x,
     double _y
 )
@@ -1952,7 +1952,7 @@ d_math_d_hypot_c(
          (_y > DBL_MAX)  ||
          (_y < -DBL_MAX) )
     {
-        return d_internal_math_d_infinity();
+        return d_internal_math_infinity();
     }
 
     // NaN otherwise gives NaN: the argument itself, as in pow_c
@@ -1982,9 +1982,9 @@ d_math_d_hypot_c(
             // a = M 2^E, M in [1, 2), a subnormal lifted into the normal
             // range first; 2^s takes a into [1, 2), and b with it, exactly
             const int lift = (a < DBL_MIN) ? DBL_MANT_DIG : 0;
-            const struct dj_internal_math_d_binade e =
-                d_internal_math_d_binade_of(
-                    (lift > 0) ? (a * d_internal_math_d_pow2(lift)) : a);
+            const struct dj_internal_math_binade e =
+                d_internal_math_binade_of(
+                    (lift > 0) ? (a * d_internal_math_pow2(lift)) : a);
             const int s = lift - e.exponent;
             const long double sa = d_internal_math_ld_scale((long double)a, s);
             const long double sb = d_internal_math_ld_scale((long double)b, s);
@@ -2009,7 +2009,7 @@ d_math_d_hypot_c(
                     top ? DBL_MAX
                         : (double)d_internal_math_ld_scale(root, -s);
 
-                return d_internal_math_d_hypot_settle(
+                return d_internal_math_hypot_settle(
                     sa, sb, (long double)t, s);
             }
         }
@@ -2017,7 +2017,7 @@ d_math_d_hypot_c(
 }
 
 D_MATH_FN_RT double
-d_math_d_hypot(
+d_math_hypot(
     double _x,
     double _y
 )
@@ -2026,7 +2026,7 @@ d_math_d_hypot(
     return std::hypot(_x, _y);
 #elif defined(__cplusplus)
     // C++ before C++11 has no hypot: the pure-arithmetic form serves
-    return d_math_d_hypot_c(_x, _y);
+    return d_math_hypot_c(_x, _y);
 #else
     return hypot(_x, _y);
 #endif
@@ -2594,8 +2594,9 @@ d_math_ld_hypot(
 //==============================================================================
 // 5.  ONE NAME FOR EVERY FAMILY (C++)
 //==============================================================================
-// C++ only: the kernels above under one name each, chosen by argument type,
-// so a C++ template serves float, double and long double alike.
+// C++ only: the float and long double kernels above under the double
+// kernels' plain names, chosen by argument type, so a C++ template serves
+// float, double and long double alike.
 
 
 D_MATH_FN float
@@ -2648,58 +2649,6 @@ d_math_hypot(
 )
 {
     return d_math_f_hypot(_x, _y);
-}
-
-D_MATH_FN double
-d_math_cbrt_c(
-    double _x
-)
-{
-    return d_math_d_cbrt_c(_x);
-}
-
-D_MATH_FN_RT double
-d_math_cbrt(
-    double _x
-)
-{
-    return d_math_d_cbrt(_x);
-}
-
-D_MATH_FN double
-d_math_pow_c(
-    double _x,
-    double _y
-)
-{
-    return d_math_d_pow_c(_x, _y);
-}
-
-D_MATH_FN_RT double
-d_math_pow(
-    double _x,
-    double _y
-)
-{
-    return d_math_d_pow(_x, _y);
-}
-
-D_MATH_FN double
-d_math_hypot_c(
-    double _x,
-    double _y
-)
-{
-    return d_math_d_hypot_c(_x, _y);
-}
-
-D_MATH_FN_RT double
-d_math_hypot(
-    double _x,
-    double _y
-)
-{
-    return d_math_d_hypot(_x, _y);
 }
 
 D_MATH_FN long double

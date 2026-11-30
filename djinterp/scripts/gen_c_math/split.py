@@ -38,7 +38,7 @@ SPLITS = {
          "the double family's LU, QR, SVD, symmetric eigensolver and Cholesky"),
         ("decomp_d_eigen_c.h", r"^// 2\.3    ",
          "the double family's general eigensolver, its _c forms"),
-        ("decomp_d_eigen.h", r"^// d_internal_decomp_d_rotation_of$",
+        ("decomp_d_eigen.h", r"^// d_internal_decomp_rotation_of$",
          "the double family's general eigensolver, its plain forms"),
         ("decomp_ld.h", r"^// 3\.  THE LONG DOUBLE",
          "the long double family's LU, QR, SVD, symmetric eigensolver and "

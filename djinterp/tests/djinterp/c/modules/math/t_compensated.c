@@ -154,7 +154,7 @@ struct dj_tests_count
     long fast_nearest;
 };
 
-#define D_TESTS_COMPENSATED_FAMILY(T, S, FREXP, NEXT, P, UW, MINV, MAXV,      \
+#define D_TESTS_COMPENSATED_FAMILY(T, S, I, FREXP, NEXT, P, UW, MINV, MAXV,   \
                                    MAXEXP, WIDE)                               \
 /* x 2^-e as an integer, exact: e at or below x's lowest bit */                \
 static struct dj_tests_big                                                     \
@@ -268,7 +268,7 @@ d_tests_dot_##S(struct dj_tests_count* _count)                                 \
             b[i] = d_tests_entry_##S();                                        \
         }                                                                      \
         a[n - 1u] = (level == 0) ? d_tests_entry_##S()                         \
-                    : d_tests_cancel_##S(d_vec_##S##_dot_fast(a, b, n - 1u),   \
+                    : d_tests_cancel_##S(d_vec##I##dot_fast(a, b, n - 1u),     \
                                          level);                               \
         b[n - 1u] = (level == 0) ? d_tests_entry_##S() : (T)1;                 \
         for (i = 0u; i < n; ++i)                                               \
@@ -284,10 +284,10 @@ d_tests_dot_##S(struct dj_tests_count* _count)                                 \
             x = d_tests_big_add(x, p);                                         \
             s = d_tests_big_add(s, d_tests_big_abs(p));                        \
         }                                                                      \
-        ok = d_tests_within_##S(d_vec_##S##_dot(a, b, n), x, s, ea + eb, n,    \
+        ok = d_tests_within_##S(d_vec##I##dot(a, b, n), x, s, ea + eb, n,      \
                                 &near);                                        \
         D_TESTS_EXPECT(ok, #S " dot: Dot2's rounding of a near value");        \
-        (void)d_tests_within_##S(d_vec_##S##_dot_fast(a, b, n), x, s, ea + eb, \
+        (void)d_tests_within_##S(d_vec##I##dot_fast(a, b, n), x, s, ea + eb,   \
                                  n, &fast_near);                               \
         _count->cases        += 1;                                             \
         _count->nearest      += near ? 1 : 0;                                  \
@@ -315,7 +315,7 @@ d_tests_sum_##S(struct dj_tests_count* _count)                                 \
             a[i] = d_tests_entry_##S();                                        \
         }                                                                      \
         a[n - 1u] = (level == 0) ? d_tests_entry_##S()                         \
-                    : d_tests_cancel_##S(d_vec_##S##_sum_fast(a, n - 1u),      \
+                    : d_tests_cancel_##S(d_vec##I##sum_fast(a, n - 1u),        \
                                          level);                               \
         for (i = 0u; i < n; ++i)                                               \
         {                                                                      \
@@ -327,9 +327,9 @@ d_tests_sum_##S(struct dj_tests_count* _count)                                 \
             x = d_tests_big_add(x, t);                                         \
             s = d_tests_big_add(s, d_tests_big_abs(t));                        \
         }                                                                      \
-        ok = d_tests_within_##S(d_vec_##S##_sum(a, n), x, s, ea, n, &near);    \
+        ok = d_tests_within_##S(d_vec##I##sum(a, n), x, s, ea, n, &near);      \
         D_TESTS_EXPECT(ok, #S " sum: Sum2's rounding of a near value");        \
-        (void)d_tests_within_##S(d_vec_##S##_sum_fast(a, n), x, s, ea, n,      \
+        (void)d_tests_within_##S(d_vec##I##sum_fast(a, n), x, s, ea, n,        \
                                  &fast_near);                                  \
         _count->cases        += 1;                                             \
         _count->nearest      += near ? 1 : 0;                                  \
@@ -357,8 +357,8 @@ d_tests_cross_##S(struct dj_tests_count* _count)                               \
             b[k] = (level == 0) ? e : (T)((long double)a[k] * 3.0L +           \
                                           ldexpl((long double)e, -shift));     \
         }                                                                      \
-        d_vec_##S##_cross(c, a, b);                                            \
-        d_vec_##S##_cross_fast(cf, a, b);                                      \
+        d_vec##I##cross(c, a, b);                                              \
+        d_vec##I##cross_fast(cf, a, b);                                        \
         for (k = 0u; k < 3u; ++k)                                              \
         {                                                                      \
             const size_t i = (k + 1u) % 3u, j = (k + 2u) % 3u;                 \
@@ -395,25 +395,25 @@ static void                                                                    \
 d_tests_edges_##S(void)                                                        \
 {                                                                              \
     const T one  = (T)1;                                                       \
-    const T tiny = MINV * (T)((T)1 / d_internal_math_##S##_pow2(P - 1));       \
-    const T big  = d_internal_math_##S##_pow2((MAXEXP / 2) + 4);               \
+    const T tiny = MINV * (T)((T)1 / d_internal_math##I##pow2(P - 1));         \
+    const T big  = d_internal_math##I##pow2((MAXEXP / 2) + 4);                 \
     T       out[3], want[3];                                                   \
     /* a sum the naive formula overflows */                                    \
     {                                                                          \
         const T a[3] = { MAXV, MAXV, -MAXV };                                  \
         const T b[3] = { one, one, one };                                      \
-        D_TESTS_EXPECT( (d_vec_##S##_dot(a, b, 3u) == MAXV) &&                 \
-                        (d_vec_##S##_sum(a, 3u) == MAXV) &&                    \
+        D_TESTS_EXPECT( (d_vec##I##dot(a, b, 3u) == MAXV) &&                   \
+                        (d_vec##I##sum(a, 3u) == MAXV) &&                      \
                         (g_fuses ||                                            \
-                         (d_vec_##S##_dot_fast(a, b, 3u) > MAXV)),             \
+                         (d_vec##I##dot_fast(a, b, 3u) > MAXV)),               \
                         #S " a sum the formula overflows: MAX");               \
     }                                                                          \
     /* products past the range, cancelling exactly: +0, the formula NaN */     \
     {                                                                          \
         const T a[2] = { big * (T)3, big };                                    \
         const T b[2] = { big, -(big * (T)3) };                                 \
-        const T d    = d_vec_##S##_dot(a, b, 2u);                              \
-        const T f    = d_vec_##S##_dot_fast(a, b, 2u);                         \
+        const T d    = d_vec##I##dot(a, b, 2u);                                \
+        const T f    = d_vec##I##dot_fast(a, b, 2u);                           \
         /* the formula's, which follows a build that fuses (S415) */          \
         D_TESTS_EXPECT( (d == (T)0) && (!signbit(d)) && (g_fuses || (f != f)), \
                         #S " products past the range, cancelling: +0");        \
@@ -422,20 +422,20 @@ d_tests_edges_##S(void)                                                        \
     /* below the midpoint between tiny and 2 tiny, which the low part's  */    \
     /* sign takes to tiny; the formula's rounding takes it to 2 tiny     */    \
     {                                                                          \
-        const T p20  = d_internal_math_##S##_pow2(20);                         \
-        const T p10  = d_internal_math_##S##_pow2(10);                         \
+        const T p20  = d_internal_math##I##pow2(20);                           \
+        const T p10  = d_internal_math##I##pow2(10);                           \
         const T a[2] = { (T)1.5 / p20, -((T)1 / (p20 * p20)) };                \
         const T b[2] = { tiny * p20, tiny * p10 };                             \
-        D_TESTS_EXPECT( (d_vec_##S##_dot(a, b, 2u) == tiny) &&                 \
-                        (d_vec_##S##_dot_fast(a, b, 2u) == tiny * (T)2),       \
+        D_TESTS_EXPECT( (d_vec##I##dot(a, b, 2u) == tiny) &&                   \
+                        (d_vec##I##dot_fast(a, b, 2u) == tiny * (T)2),         \
                         #S " a subnormal sum below the midpoint: tiny");       \
     }                                                                          \
     /* a cross product's signed zero: the formula's */                         \
     {                                                                          \
         const T a[3] = { (T)2, -(T)0, (T)0 };                                  \
         const T b[3] = { (T)3, one, one };                                     \
-        d_vec_##S##_cross(out, a, b);                                          \
-        d_vec_##S##_cross_fast(want, a, b);                                    \
+        d_vec##I##cross(out, a, b);                                            \
+        d_vec##I##cross_fast(want, a, b);                                      \
         D_TESTS_EXPECT( (out[0] == want[0]) &&                                 \
                         ((signbit(out[0]) != 0) ==                             \
                          (signbit(want[0]) != 0)) &&                           \
@@ -449,12 +449,12 @@ d_tests_edges_##S(void)                                                        \
         const T a[3] = { inf, one, (T)2 };                                     \
         const T b[3] = { one, (T)0, inf };                                     \
         const T z[3] = { (T)0, one, one };                                     \
-        const T d    = d_vec_##S##_dot(a, b, 3u);                              \
-        D_TESTS_EXPECT( (d == d_vec_##S##_dot_fast(a, b, 3u)) &&               \
-                        (d_vec_##S##_dot(a, z, 3u) !=                          \
-                         d_vec_##S##_dot(a, z, 3u)) &&                         \
-                        (d_vec_##S##_sum(a, 3u) == inf) &&                     \
-                        (d_mat_##S##_trace(a, 1u) == inf),                     \
+        const T d    = d_vec##I##dot(a, b, 3u);                                \
+        D_TESTS_EXPECT( (d == d_vec##I##dot_fast(a, b, 3u)) &&                 \
+                        (d_vec##I##dot(a, z, 3u) !=                            \
+                         d_vec##I##dot(a, z, 3u)) &&                           \
+                        (d_vec##I##sum(a, 3u) == inf) &&                       \
+                        (d_mat##I##trace(a, 1u) == inf),                       \
                         #S " NaNs and infinities as the formula gives them");  \
     }                                                                          \
     return;                                                                    \
@@ -472,7 +472,7 @@ d_tests_products_##S(void)                                                     \
         const size_t r = (size_t)(trial % 5) + 1u;                             \
         const size_t c = (size_t)((trial / 5) % 5) + 1u;                       \
         const size_t q = (size_t)((trial / 25) % 5) + 1u;                      \
-        const T      far = d_internal_math_##S##_pow2((MAXEXP / 2) + 8);       \
+        const T      far = d_internal_math##I##pow2((MAXEXP / 2) + 8);         \
         T            a[25], b[25], v[5], out[25], w[5], col[5], diag[5];       \
         size_t       i = 0u, j = 0u;                                           \
         bool         same = true;                                              \
@@ -492,7 +492,7 @@ d_tests_products_##S(void)                                                     \
                 a[j] = a[j] * far;                                             \
             }                                                                  \
         }                                                                      \
-        d_mat_##S##_multiply(out, a, b, r, c, q);                              \
+        d_mat##I##multiply(out, a, b, r, c, q);                                \
         for (i = 0u; i < r; ++i)                                               \
         {                                                                      \
             for (j = 0u; j < q; ++j)                                           \
@@ -503,23 +503,23 @@ d_tests_products_##S(void)                                                     \
                     col[k] = b[(k * q) + j];                                   \
                 }                                                              \
                 same = same && (out[(i * q) + j] ==                            \
-                                d_vec_##S##_dot(a + (i * c), col, c));         \
+                                d_vec##I##dot(a + (i * c), col, c));           \
             }                                                                  \
         }                                                                      \
         D_TESTS_EXPECT(same, #S " multiply: each entry its row's and "         \
                              "column's dot");                                  \
-        d_mat_##S##_multiply_vector(w, a, v, r, c);                            \
+        d_mat##I##multiply_vector(w, a, v, r, c);                              \
         same = true;                                                           \
         for (i = 0u; i < r; ++i)                                               \
         {                                                                      \
-            same = same && (w[i] == d_vec_##S##_dot(a + (i * c), v, c));       \
+            same = same && (w[i] == d_vec##I##dot(a + (i * c), v, c));         \
         }                                                                      \
         D_TESTS_EXPECT(same, #S " multiply_vector: each entry a row's dot");   \
         for (i = 0u; i < r; ++i)                                               \
         {                                                                      \
             diag[i] = a[(i * r) + i];                                          \
         }                                                                      \
-        D_TESTS_EXPECT(d_mat_##S##_trace(a, r) == d_vec_##S##_sum(diag, r),    \
+        D_TESTS_EXPECT(d_mat##I##trace(a, r) == d_vec##I##sum(diag, r),        \
                        #S " trace: the diagonal's sum");                       \
     }                                                                          \
     return;                                                                    \
@@ -564,8 +564,8 @@ d_tests_solve_##S(long* _well, long* _exact, long* _fast_exact,                \
             b[i]    = d_tests_value_##S(&sys->b[i]);                           \
             want[i] = d_tests_value_##S(&sys->x[i]);                           \
         }                                                                      \
-        D_TESTS_EXPECT( (d_mat_##S##_solve(x, scratch, pivots, a, b, n, 1u)) &&\
-                        (d_mat_##S##_solve_fast(xf, sf, a, b, n, 1u)),         \
+        D_TESTS_EXPECT( (d_mat##I##solve(x, scratch, pivots, a, b, n, 1u)) &&  \
+                        (d_mat##I##solve_fast(xf, sf, a, b, n, 1u)),           \
                         #S " solve: a system the references hold, solved");    \
         for (i = 0u; i < n; ++i)                                               \
         {                                                                      \
@@ -587,9 +587,9 @@ d_tests_solve_##S(long* _well, long* _exact, long* _fast_exact,                \
         {                                                                      \
             x[i] = b[i];                                                       \
         }                                                                      \
-        d_internal_mat_##S##_lu_solve(x, 1u, scratch, pivots, n);              \
+        d_internal_mat##I##lu_solve(x, 1u, scratch, pivots, n);                \
         D_TESTS_EXPECT( (WIDE) ||                                              \
-                        (d_vec_##S##_equal(x, xf, n)),                         \
+                        (d_vec##I##equal(x, xf, n)),                           \
                        #S " solve: the factors kept give solve_fast's bits");  \
     }                                                                          \
     return;                                                                    \
@@ -621,14 +621,14 @@ d_tests_family_##S(void)                                                       \
     return;                                                                    \
 }
 
-D_TESTS_COMPENSATED_FAMILY(float, f, frexpf, nextafterf, FLT_MANT_DIG, 53,
+D_TESTS_COMPENSATED_FAMILY(float, f, _f_, frexpf, nextafterf, FLT_MANT_DIG, 53,
                            FLT_MIN, FLT_MAX, FLT_MAX_EXP, D_MATH_FLT_EVAL_WIDE)
-D_TESTS_COMPENSATED_FAMILY(double, d, frexp, nextafter, DBL_MANT_DIG, 53,
+D_TESTS_COMPENSATED_FAMILY(double, d, _, frexp, nextafter, DBL_MANT_DIG, 53,
                            DBL_MIN, DBL_MAX, DBL_MAX_EXP, D_MATH_DBL_EVAL_WIDE)
 #if (LDBL_MANT_DIG == 64)
-D_TESTS_COMPENSATED_FAMILY(long double, ld, frexpl, nextafterl, LDBL_MANT_DIG,
-                           LDBL_MANT_DIG, LDBL_MIN, LDBL_MAX, LDBL_MAX_EXP,
-                           D_MATH_LDBL_EVAL_WIDE)
+D_TESTS_COMPENSATED_FAMILY(long double, ld, _ld_, frexpl, nextafterl,
+                           LDBL_MANT_DIG, LDBL_MANT_DIG, LDBL_MIN, LDBL_MAX,
+                           LDBL_MAX_EXP, D_MATH_LDBL_EVAL_WIDE)
 #endif  // (LDBL_MANT_DIG == 64)
 
 // D_TESTS_COMPENSATED_COMPLEX
@@ -636,7 +636,7 @@ D_TESTS_COMPENSATED_FAMILY(long double, ld, frexpl, nextafterl, LDBL_MANT_DIG,
 // products against exact arithmetic and against vec.h's dot of the parts,
 // the refined complex solve on math_tests_csolve_refs.h's systems, and the
 // edges - on the family's helpers above.
-#define D_TESTS_COMPENSATED_COMPLEX(T, S, P, MINV, MAXV, MAXEXP, WIDE)         \
+#define D_TESTS_COMPENSATED_COMPLEX(T, S, I, P, MINV, MAXV, MAXEXP, WIDE)      \
 /* whether _x and _y are the same value: equal, of one sign, or both NaN */    \
 static bool                                                                    \
 d_tests_bits_##S(T _x, T _y)                                                   \
@@ -682,7 +682,7 @@ d_tests_centry_##S(void)                                                       \
 {                                                                              \
     const T re = d_tests_entry_##S();                                          \
     const T im = d_tests_entry_##S();                                          \
-    return d_cplx_##S##_make(re, im);                                          \
+    return d_cplx##I##make(re, im);                                            \
 }                                                                              \
                                                                                \
 /* part _p of the dot of _a and _b, n entries, as real arrays: the real */     \
@@ -726,14 +726,14 @@ d_tests_cdot_##S(struct dj_tests_count* _count)                                \
         if (level != 0)                                                        \
         {                                                                      \
             T re = (T)0;                                                       \
-            d_cmat_##S##_multiply_fast(&partial, a, b, 1u, n - 1u, 1u);        \
+            d_cmat##I##multiply_fast(&partial, a, b, 1u, n - 1u, 1u);          \
             re        = d_tests_cancel_##S(partial.part[0], level);            \
-            a[n - 1u] = d_cplx_##S##_make(re,                                  \
+            a[n - 1u] = d_cplx##I##make(re,                                    \
                             d_tests_cancel_##S(partial.part[1], level));       \
-            b[n - 1u] = d_cplx_##S##_make((T)1, (T)0);                         \
+            b[n - 1u] = d_cplx##I##make((T)1, (T)0);                           \
         }                                                                      \
-        d_cmat_##S##_multiply(&c, a, b, 1u, n, 1u);                            \
-        d_cmat_##S##_multiply_fast(&cf, a, b, 1u, n, 1u);                      \
+        d_cmat##I##multiply(&c, a, b, 1u, n, 1u);                              \
+        d_cmat##I##multiply_fast(&cf, a, b, 1u, n, 1u);                        \
         for (p = 0; p < 2; ++p)                                                \
         {                                                                      \
             struct dj_tests_big x, s;                                          \
@@ -768,7 +768,7 @@ d_tests_cproducts_##S(void)                                                    \
         const size_t r   = (size_t)(trial % 5) + 1u;                           \
         const size_t c   = (size_t)((trial / 5) % 5) + 1u;                     \
         const size_t q   = (size_t)((trial / 25) % 5) + 1u;                    \
-        const T      far = d_internal_math_##S##_pow2((MAXEXP / 2) + 8);       \
+        const T      far = d_internal_math##I##pow2((MAXEXP / 2) + 8);         \
         struct dj_cplx_##S a[25], b[25], out[25], fast[25], col[5];            \
         T      u[10], v[10];                                                   \
         size_t i = 0u, j = 0u, k = 0u;                                         \
@@ -780,28 +780,28 @@ d_tests_cproducts_##S(void)                                                    \
         }                                                                      \
         for (j = 0u; ((trial % 10) == 0) && (j < c); ++j)                      \
         {                                                                      \
-            a[j] = d_cplx_##S##_make(a[j].part[0] * far,                       \
+            a[j] = d_cplx##I##make(a[j].part[0] * far,                         \
                                      a[j].part[1] * far);                      \
         }                                                                      \
-        d_cmat_##S##_multiply(out, a, b, r, c, q);                             \
-        d_cmat_##S##_multiply_fast(fast, a, b, r, c, q);                       \
+        d_cmat##I##multiply(out, a, b, r, c, q);                               \
+        d_cmat##I##multiply_fast(fast, a, b, r, c, q);                         \
         for (i = 0u; i < r; ++i)                                               \
         {                                                                      \
             for (j = 0u; j < q; ++j)                                           \
             {                                                                  \
-                struct dj_cplx_##S sum = d_cplx_##S##_make((T)0, (T)0);        \
+                struct dj_cplx_##S sum = d_cplx##I##make((T)0, (T)0);          \
                 int p = 0;                                                     \
                 for (k = 0u; k < c; ++k)                                       \
                 {                                                              \
                     col[k] = b[(k * q) + j];                                   \
-                    sum = d_cplx_##S##_add(sum, d_cplx_##S##_mul(              \
+                    sum = d_cplx##I##add(sum, d_cplx##I##mul(                  \
                                                     a[(i * c) + k], col[k]));  \
                 }                                                              \
                 for (p = 0; p < 2; ++p)                                        \
                 {                                                              \
                     d_tests_parts_##S(a + (i * c), col, c, p, u, v);           \
                     same = same && d_tests_bits_##S(out[(i * q) + j].part[p],  \
-                                                    d_vec_##S##_dot(u, v,      \
+                                                    d_vec##I##dot(u, v,        \
                                                                     2u * c));  \
                     fast_same = fast_same &&                                   \
                                 d_tests_bits_##S(fast[(i * q) + j].part[p],    \
@@ -821,7 +821,7 @@ d_tests_cproducts_##S(void)                                                    \
 static struct dj_cplx_##S                                                      \
 d_tests_cvalue_##S(const struct dj_tests_solve_value* _v)                      \
 {                                                                              \
-    return d_cplx_##S##_make(d_tests_value_##S(&_v[0]),                        \
+    return d_cplx##I##make(d_tests_value_##S(&_v[0]),                          \
                              d_tests_value_##S(&_v[1]));                       \
 }                                                                              \
                                                                                \
@@ -857,9 +857,9 @@ d_tests_csolve_##S(long* _well, long* _exact, long* _fast_exact,               \
             b[i]    = d_tests_cvalue_##S(sys->b[i]);                           \
             want[i] = d_tests_cvalue_##S(sys->x[i]);                           \
         }                                                                      \
-        D_TESTS_EXPECT( (d_cmat_##S##_solve(x, scratch, pivots, a, b, n,       \
+        D_TESTS_EXPECT( (d_cmat##I##solve(x, scratch, pivots, a, b, n,         \
                                             1u)) &&                            \
-                        (d_cmat_##S##_solve_fast(xf, sf, a, b, n, 1u)),        \
+                        (d_cmat##I##solve_fast(xf, sf, a, b, n, 1u)),          \
                         #S " complex solve: a system the references hold, "    \
                            "solved");                                          \
         for (i = 0u; i < n; ++i)                                               \
@@ -880,7 +880,7 @@ d_tests_csolve_##S(long* _well, long* _exact, long* _fast_exact,               \
         }                                                                      \
         /* the kept factors give solve_fast's first solution, where the */     \
         /* family is evaluated in its own type                          */     \
-        d_cmat_##S##_lu_solve(scratch, pivots, n, b, xc);                      \
+        d_cmat##I##lu_solve(scratch, pivots, n, b, xc);                        \
         for (i = 0u; i < n; ++i)                                               \
         {                                                                      \
             first = first && d_tests_bits_##S(xc[i].part[0], xf[i].part[0]) && \
@@ -900,33 +900,33 @@ d_tests_csolve_##S(long* _well, long* _exact, long* _fast_exact,               \
 static void                                                                    \
 d_tests_cedges_##S(void)                                                       \
 {                                                                              \
-    const T tiny = MINV * (T)((T)1 / d_internal_math_##S##_pow2(P - 1));       \
-    const T big  = d_internal_math_##S##_pow2((MAXEXP / 2) + 4);               \
-    const T p20  = d_internal_math_##S##_pow2(20);                             \
-    const T p10  = d_internal_math_##S##_pow2(10);                             \
+    const T tiny = MINV * (T)((T)1 / d_internal_math##I##pow2(P - 1));         \
+    const T big  = d_internal_math##I##pow2((MAXEXP / 2) + 4);                 \
+    const T p20  = d_internal_math##I##pow2(20);                               \
+    const T p10  = d_internal_math##I##pow2(10);                               \
     const T inf  = MAXV * (T)2;                                                \
     struct dj_cplx_##S out, fast;                                              \
     {                                                                          \
         const struct dj_cplx_##S a[3] = {                                      \
-            d_cplx_##S##_make(MAXV, (T)0), d_cplx_##S##_make(MAXV, (T)0),      \
-            d_cplx_##S##_make(-MAXV, (T)0) };                                  \
+            d_cplx##I##make(MAXV, (T)0), d_cplx##I##make(MAXV, (T)0),          \
+            d_cplx##I##make(-MAXV, (T)0) };                                    \
         const struct dj_cplx_##S b[3] = {                                      \
-            d_cplx_##S##_make((T)1, (T)0), d_cplx_##S##_make((T)1, (T)0),      \
-            d_cplx_##S##_make((T)1, (T)0) };                                   \
-        d_cmat_##S##_multiply(&out, a, b, 1u, 3u, 1u);                         \
-        d_cmat_##S##_multiply_fast(&fast, a, b, 1u, 3u, 1u);                   \
+            d_cplx##I##make((T)1, (T)0), d_cplx##I##make((T)1, (T)0),          \
+            d_cplx##I##make((T)1, (T)0) };                                     \
+        d_cmat##I##multiply(&out, a, b, 1u, 3u, 1u);                           \
+        d_cmat##I##multiply_fast(&fast, a, b, 1u, 3u, 1u);                     \
         D_TESTS_EXPECT( (out.part[0] == MAXV) && (out.part[1] == (T)0) &&      \
                         ((WIDE) || g_fuses || (fast.part[0] == inf)),          \
                         #S " a complex sum the formula overflows: MAX");       \
     }                                                                          \
     {                                                                          \
         const struct dj_cplx_##S a[2] = {                                      \
-            d_cplx_##S##_make(big * (T)3, big),                                \
-            d_cplx_##S##_make((T)0, (T)0) };                                   \
+            d_cplx##I##make(big * (T)3, big),                                  \
+            d_cplx##I##make((T)0, (T)0) };                                     \
         const struct dj_cplx_##S b[2] = {                                      \
-            d_cplx_##S##_make(big, big * (T)3),                                \
-            d_cplx_##S##_make((T)1, (T)1) };                                   \
-        d_cmat_##S##_multiply(&out, a, b, 1u, 2u, 1u);                         \
+            d_cplx##I##make(big, big * (T)3),                                  \
+            d_cplx##I##make((T)1, (T)1) };                                     \
+        d_cmat##I##multiply(&out, a, b, 1u, 2u, 1u);                           \
         D_TESTS_EXPECT( (out.part[0] == (T)0) && (!signbit(out.part[0])) &&    \
                         (out.part[1] == inf),                                  \
                         #S " complex products past the range: the real part "  \
@@ -934,13 +934,13 @@ d_tests_cedges_##S(void)                                                       \
     }                                                                          \
     {                                                                          \
         const struct dj_cplx_##S a[2] = {                                      \
-            d_cplx_##S##_make((T)1.5 / p20, (T)0),                             \
-            d_cplx_##S##_make(-((T)1 / (p20 * p20)), (T)0) };                  \
+            d_cplx##I##make((T)1.5 / p20, (T)0),                               \
+            d_cplx##I##make(-((T)1 / (p20 * p20)), (T)0) };                    \
         const struct dj_cplx_##S b[2] = {                                      \
-            d_cplx_##S##_make(tiny * p20, (T)0),                               \
-            d_cplx_##S##_make(tiny * p10, (T)0) };                             \
-        d_cmat_##S##_multiply(&out, a, b, 1u, 2u, 1u);                         \
-        d_cmat_##S##_multiply_fast(&fast, a, b, 1u, 2u, 1u);                   \
+            d_cplx##I##make(tiny * p20, (T)0),                                 \
+            d_cplx##I##make(tiny * p10, (T)0) };                               \
+        d_cmat##I##multiply(&out, a, b, 1u, 2u, 1u);                           \
+        d_cmat##I##multiply_fast(&fast, a, b, 1u, 2u, 1u);                     \
         D_TESTS_EXPECT( (out.part[0] == tiny) &&                               \
                         (fast.part[0] == tiny * (T)2) &&                       \
                         (out.part[1] == (T)0) && (!signbit(out.part[1])),      \
@@ -948,10 +948,10 @@ d_tests_cedges_##S(void)                                                       \
                            "tiny");                                            \
     }                                                                          \
     {                                                                          \
-        const struct dj_cplx_##S a = d_cplx_##S##_make(-(T)0, (T)0);           \
-        const struct dj_cplx_##S b = d_cplx_##S##_make((T)1, (T)0);            \
-        d_cmat_##S##_multiply(&out, &a, &b, 1u, 1u, 1u);                       \
-        d_cmat_##S##_multiply_fast(&fast, &a, &b, 1u, 1u, 1u);                 \
+        const struct dj_cplx_##S a = d_cplx##I##make(-(T)0, (T)0);             \
+        const struct dj_cplx_##S b = d_cplx##I##make((T)1, (T)0);              \
+        d_cmat##I##multiply(&out, &a, &b, 1u, 1u, 1u);                         \
+        d_cmat##I##multiply_fast(&fast, &a, &b, 1u, 1u, 1u);                   \
         D_TESTS_EXPECT( (out.part[0] == (T)0) && (!signbit(out.part[0])) &&    \
                         (fast.part[0] == (T)0) && (!signbit(fast.part[0])),    \
                         #S " a complex zero operand: +0, as the formula "      \
@@ -959,11 +959,11 @@ d_tests_cedges_##S(void)                                                       \
     }                                                                          \
     {                                                                          \
         const struct dj_cplx_##S a[2] = {                                      \
-            d_cplx_##S##_make(inf, (T)1), d_cplx_##S##_make((T)2, (T)0) };     \
+            d_cplx##I##make(inf, (T)1), d_cplx##I##make((T)2, (T)0) };         \
         const struct dj_cplx_##S b[2] = {                                      \
-            d_cplx_##S##_make((T)1, (T)0), d_cplx_##S##_make(inf, (T)1) };     \
-        d_cmat_##S##_multiply(&out, a, b, 1u, 2u, 1u);                         \
-        d_cmat_##S##_multiply_fast(&fast, a, b, 1u, 2u, 1u);                   \
+            d_cplx##I##make((T)1, (T)0), d_cplx##I##make(inf, (T)1) };         \
+        d_cmat##I##multiply(&out, a, b, 1u, 2u, 1u);                           \
+        d_cmat##I##multiply_fast(&fast, a, b, 1u, 2u, 1u);                     \
         D_TESTS_EXPECT( (d_tests_bits_##S(out.part[0], fast.part[0])) &&       \
                         (d_tests_bits_##S(out.part[1], fast.part[1])),         \
                         #S " complex NaNs and infinities as the formula "      \
@@ -971,14 +971,14 @@ d_tests_cedges_##S(void)                                                       \
     }                                                                          \
     {                                                                          \
         const struct dj_cplx_##S a[4] = {                                      \
-            d_cplx_##S##_make((T)2, (T)1), d_cplx_##S##_make((T)1, (T)0),      \
-            d_cplx_##S##_make((T)0, (T)1), d_cplx_##S##_make((T)3, (T)-1) };   \
+            d_cplx##I##make((T)2, (T)1), d_cplx##I##make((T)1, (T)0),          \
+            d_cplx##I##make((T)0, (T)1), d_cplx##I##make((T)3, (T)-1) };       \
         const struct dj_cplx_##S b[2] = {                                      \
-            d_cplx_##S##_make(inf, (T)0), d_cplx_##S##_make((T)1, (T)0) };     \
+            d_cplx##I##make(inf, (T)0), d_cplx##I##make((T)1, (T)0) };         \
         struct dj_cplx_##S x[2], xf[2], scratch[12], sf[4];                    \
         size_t pivots[2];                                                      \
-        bool   same = d_cmat_##S##_solve(x, scratch, pivots, a, b, 2u, 1u) &&  \
-                      d_cmat_##S##_solve_fast(xf, sf, a, b, 2u, 1u);           \
+        bool   same = d_cmat##I##solve(x, scratch, pivots, a, b, 2u, 1u) &&    \
+                      d_cmat##I##solve_fast(xf, sf, a, b, 2u, 1u);             \
         size_t i = 0u;                                                         \
         for (i = 0u; i < 2u; ++i)                                              \
         {                                                                      \
@@ -1011,13 +1011,13 @@ d_tests_complex_##S(void)                                                      \
     return;                                                                    \
 }
 
-D_TESTS_COMPENSATED_COMPLEX(float, f, FLT_MANT_DIG, FLT_MIN, FLT_MAX,
+D_TESTS_COMPENSATED_COMPLEX(float, f, _f_, FLT_MANT_DIG, FLT_MIN, FLT_MAX,
                             FLT_MAX_EXP, D_MATH_FLT_EVAL_WIDE)
-D_TESTS_COMPENSATED_COMPLEX(double, d, DBL_MANT_DIG, DBL_MIN, DBL_MAX,
+D_TESTS_COMPENSATED_COMPLEX(double, d, _, DBL_MANT_DIG, DBL_MIN, DBL_MAX,
                             DBL_MAX_EXP, D_MATH_DBL_EVAL_WIDE)
 #if (LDBL_MANT_DIG == 64)
-D_TESTS_COMPENSATED_COMPLEX(long double, ld, LDBL_MANT_DIG, LDBL_MIN, LDBL_MAX,
-                            LDBL_MAX_EXP, D_MATH_LDBL_EVAL_WIDE)
+D_TESTS_COMPENSATED_COMPLEX(long double, ld, _ld_, LDBL_MANT_DIG, LDBL_MIN,
+                            LDBL_MAX, LDBL_MAX_EXP, D_MATH_LDBL_EVAL_WIDE)
 #endif  // (LDBL_MANT_DIG == 64)
 
 int

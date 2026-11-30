@@ -35,13 +35,13 @@ VEC_SHARED = r"""
 // d_internal_vec_d2_two_sum
 //   _a + _b exactly, as high + low: Knuth's two-sum, which needs no order
 // between the operands' magnitudes.
-D_MATH_FN struct dj_internal_math_d_pair
+D_MATH_FN struct dj_internal_math_pair
 d_internal_vec_d2_two_sum(
     double _a,
     double _b
 )
 {
-    struct dj_internal_math_d_pair result = { 0.0, 0.0 };
+    struct dj_internal_math_pair result = { 0.0, 0.0 };
     const double                   high   = _a + _b;
     const double                   a_part = high - _b;
     const double                   b_part = high - a_part;
@@ -60,13 +60,13 @@ d_internal_vec_d2_two_sum(
 // factor is 0 or within 2^(EMIN/2 + P) to 2^(EMAX/2 - P) in magnitude, as
 // the kernels scale them, so that nothing overflows and the low part is
 // exact.
-D_MATH_FN struct dj_internal_math_d_pair
+D_MATH_FN struct dj_internal_math_pair
 d_internal_vec_d2_product(
     double _a,
     double _b
 )
 {
-    struct dj_internal_math_d_pair result = { 0.0, 0.0 };
+    struct dj_internal_math_pair result = { 0.0, 0.0 };
 
 #if D_MATH_DBL_FMA
     if (D_MATH_RUN_TIME())
@@ -78,7 +78,7 @@ d_internal_vec_d2_product(
     }
 #endif  // D_MATH_DBL_FMA
 
-    const double                   split  = d_internal_math_d_veltkamp();
+    const double                   split  = d_internal_math_veltkamp();
     const double                   ta     = split * _a;
     const double                   a_hi   = ta - (ta - _a);
     const double                   a_lo   = _a - a_hi;
@@ -98,13 +98,13 @@ d_internal_vec_d2_product(
 // d_internal_vec_d2_short
 //   _a * _b as high + low where the product is exact in double, as a
 // product of two floats is (24 and 24 bits of 53): the product and 0.
-D_MATH_FN struct dj_internal_math_d_pair
+D_MATH_FN struct dj_internal_math_pair
 d_internal_vec_d2_short(
     double _a,
     double _b
 )
 {
-    struct dj_internal_math_d_pair result = { 0.0, 0.0 };
+    struct dj_internal_math_pair result = { 0.0, 0.0 };
 
     result.high = _a * _b;
 
@@ -127,18 +127,18 @@ d_internal_vec_d2_scale(
     // whole steps up while more than one is left
     while (left > (DBL_MAX_EXP - 1))
     {
-        value = value * d_internal_math_d_pow2(DBL_MAX_EXP - 1);
+        value = value * d_internal_math_pow2(DBL_MAX_EXP - 1);
         left  = left - (DBL_MAX_EXP - 1);
     }
 
     // whole steps down while more than one is left
     while (left < (DBL_MIN_EXP - 1))
     {
-        value = value * d_internal_math_d_pow2(DBL_MIN_EXP - 1);
+        value = value * d_internal_math_pow2(DBL_MIN_EXP - 1);
         left  = left - (DBL_MIN_EXP - 1);
     }
 
-    return value * d_internal_math_d_pow2(left);
+    return value * d_internal_math_pow2(left);
 }
 
 #endif  // !D_MATH_DBL_EVAL_WIDE
@@ -313,7 +313,7 @@ d_internal_vec_@S@_exponent_of(
 }
 
 """
-VEC_WORK = r"""// d_internal_vec_@S@_@WS@_reach
+VEC_WORK = r"""// d_internal_vec_@S@_in_@WS@_reach
 //   of the _n entries _v[i _stride]: 2 where one is a NaN or an infinity;
 // else 1 where one is not 0 and lies outside about 2^(EMIN/2 + P) to
 // 2^(EMAX/2 - P) in @W@'s terms, where Dekker's products of two such entries
@@ -321,7 +321,7 @@ VEC_WORK = r"""// d_internal_vec_@S@_@WS@_reach
 // 2^(EMIN + 2P + 1) to (1 - 2^-P) 2^(EMAX - 2P), bounds the range's own
 // constants make with no power to build - else 0.
 D_MATH_FN int
-d_internal_vec_@S@_@WS@_reach(
+d_internal_vec_@S@_in_@WS@_reach(
     const @T@* _v,
     size_t     _stride,
     size_t     _n
@@ -356,7 +356,7 @@ d_internal_vec_@S@_@WS@_reach(
     return reach;
 }
 
-// d_internal_vec_@S@_@WS@_sum_of
+// d_internal_vec_@S@_in_@WS@_sum_of
 //   _c + sum_i _a[i _sa] (_x[i _sx] + _t[i _st]) as a pair of @W@, the
 // products negated where _minus and _t none but where _tailed, every entry finite:
 // _a's entries first times 2^-_ka, _x's and _t's times 2^-_kx and _c times
@@ -366,7 +366,7 @@ d_internal_vec_@S@_@WS@_reach(
 // and Oishi's Dot2, the sum as accurate as one in twice @W@'s precision
 // rounded once. An exact zero is +0.
 D_MATH_FN struct @WPAIR@
-d_internal_vec_@S@_@WS@_sum_of(
+d_internal_vec_@S@_in_@WS@_sum_of(
     @T@        _c,
     bool       _minus,
     const @T@* _a,
@@ -442,7 +442,7 @@ d_internal_vec_@S@_@WS@_sum_of(
 }
 
 @ROUND@
-// d_internal_vec_@S@_@WS@_dot
+// d_internal_vec_@S@_in_@WS@_dot
 //   _c + sum_i _a[i _sa] (_x[i _sx] + _t[i _st]), the products negated where
 // _minus and _t none but where _tailed, rounded once to @T@ from Dot2's pair: as
 // they are where every entry lies where Dekker's products are exact and _c
@@ -451,7 +451,7 @@ d_internal_vec_@S@_@WS@_sum_of(
 // products' sum lies below half its rounding. Where an operand has a NaN or
 // an infinity, the formula as written (d_internal_vec_@S@_naive).
 D_MATH_FN @T@
-d_internal_vec_@S@_@WS@_dot(
+d_internal_vec_@S@_in_@WS@_dot(
     @T@        _c,
     bool       _minus,
     const @T@* _a,
@@ -464,9 +464,9 @@ d_internal_vec_@S@_@WS@_dot(
     size_t     _n
 )
 {
-    const int ra = d_internal_vec_@S@_@WS@_reach(_a, _sa, _n);
-    const int rx = d_internal_vec_@S@_@WS@_reach(_x, _sx, _n);
-    const int rt = d_internal_vec_@S@_@WS@_reach(_t, _st, _tailed ? _n : 0u);
+    const int ra = d_internal_vec_@S@_in_@WS@_reach(_a, _sa, _n);
+    const int rx = d_internal_vec_@S@_in_@WS@_reach(_x, _sx, _n);
+    const int rt = d_internal_vec_@S@_in_@WS@_reach(_t, _st, _tailed ? _n : 0u);
     const @T@ ac = (_c < (@T@)0) ? -_c : _c;
 
     // a NaN or an infinity: the formula as written
@@ -480,8 +480,8 @@ d_internal_vec_@S@_@WS@_dot(
     if ( (ra == 0) && (rx == 0) && (rt == 0) &&
          ((@W@)ac <= (@WMAX@ / (@W@)4)) )
     {
-        return d_internal_vec_@S@_@WS@_round(
-            d_internal_vec_@S@_@WS@_sum_of(_c, _minus, _a, _sa, _x, _sx, _t,
+        return d_internal_vec_@S@_in_@WS@_round(
+            d_internal_vec_@S@_in_@WS@_sum_of(_c, _minus, _a, _sa, _x, _sx, _t,
                                            _st, _tailed, _n, 0, 0),
             0);
     }
@@ -522,14 +522,14 @@ d_internal_vec_@S@_@WS@_dot(
             return _c;
         }
 
-        return d_internal_vec_@S@_@WS@_round(
-            d_internal_vec_@S@_@WS@_sum_of(_c, _minus, _a, _sa, _x, _sx, _t,
+        return d_internal_vec_@S@_in_@WS@_round(
+            d_internal_vec_@S@_in_@WS@_sum_of(_c, _minus, _a, _sa, _x, _sx, _t,
                                            _st, _tailed, _n, ka, kx),
             ka + kx);
     }
 }
 
-// d_internal_vec_@S@_@WS@_sum
+// d_internal_vec_@S@_in_@WS@_sum
 //   sum_i _a[i _sa], rounded once to @T@ from Sum2's pair - Ogita, Rump and
 // Oishi's: each term into the running sum by a two-sum, the errors summed
 // apart and added last, the pair renormalized - as accurate as the sum in
@@ -539,7 +539,7 @@ d_internal_vec_@S@_@WS@_dot(
 // sum back. An exact zero is +0; where a term is a NaN or an infinity, the
 // terms summed as written (d_internal_vec_@S@_naive_sum).
 D_MATH_FN @T@
-d_internal_vec_@S@_@WS@_sum(
+d_internal_vec_@S@_in_@WS@_sum(
     const @T@* _a,
     size_t     _sa,
     size_t     _n
@@ -553,7 +553,7 @@ d_internal_vec_@S@_@WS@_sum(
     size_t         i       = 0u;
 
     // a NaN or an infinity: the terms as written
-    if (d_internal_vec_@S@_@WS@_reach(_a, _sa, _n) == 2)
+    if (d_internal_vec_@S@_in_@WS@_reach(_a, _sa, _n) == 2)
     {
         return d_internal_vec_@S@_naive_sum(_a, _sa, _n);
     }
@@ -603,12 +603,12 @@ d_internal_vec_@S@_@WS@_sum(
         return (@T@)0;
     }
 
-    return d_internal_vec_@S@_@WS@_round(result, k);
+    return d_internal_vec_@S@_in_@WS@_round(result, k);
 }
 
 @ADD_PAIR@
 """
-VEC_ROUND_SAME = r"""// d_internal_vec_@S@_@WS@_round
+VEC_ROUND_SAME = r"""// d_internal_vec_@S@_in_@WS@_round
 //   (_p.high + _p.low) 2^_k rounded once to @T@, _p a renormalized pair -
 // its high part the sum rounded: the high part scaled, exact where the
 // result is normal and an infinity past the range, as the sum's rounding
@@ -616,7 +616,7 @@ VEC_ROUND_SAME = r"""// d_internal_vec_@S@_@WS@_round
 // scaled high part lay exactly between two subnormals, the low part's sign
 // decides.
 D_MATH_FN @T@
-d_internal_vec_@S@_@WS@_round(
+d_internal_vec_@S@_in_@WS@_round(
     struct @WPAIR@ _p,
     int            _k
 )
@@ -658,7 +658,7 @@ d_internal_vec_@S@_@WS@_round(
     return value;
 }
 """
-VEC_ROUND_WIDE = r"""// d_internal_vec_@S@_@WS@_round
+VEC_ROUND_WIDE = r"""// d_internal_vec_@S@_in_@WS@_round
 //   (_p.high + _p.low) 2^_k rounded once to @T@, _p a renormalized pair of
 // @W@: scaled, exactly in @W@'s wider range, then rounded as elementary.h's
 // d_internal_math_@S@_round_pair rounds a kernel's pair - the high part
@@ -667,7 +667,7 @@ VEC_ROUND_WIDE = r"""// d_internal_vec_@S@_@WS@_round
 // part, the sum rounded to @W@ rather than to long double, lies on one
 // only where it is the sum's own rounding or the sum is the midpoint.
 D_MATH_FN @T@
-d_internal_vec_@S@_@WS@_round(
+d_internal_vec_@S@_in_@WS@_round(
     struct @WPAIR@ _p,
     int            _k
 )
@@ -681,12 +681,12 @@ d_internal_vec_@S@_@WS@_round(
                                           (long double)low);
 }
 """
-VEC_ADD_PAIR_SAME = r"""// d_internal_vec_@S@_@WS@_add_pair
+VEC_ADD_PAIR_SAME = r"""// d_internal_vec_@S@_in_@WS@_add_pair
 //   *_x + *_tail += _d, the pair renormalized: its high part the sum rounded
 // once and its low part the rest, by two-sums - exact but for the rest's
 // own rounding.
 D_MATH_FN void
-d_internal_vec_@S@_@WS@_add_pair(
+d_internal_vec_@S@_in_@WS@_add_pair(
     @T@* _x,
     @T@* _tail,
     @T@  _d
@@ -701,11 +701,11 @@ d_internal_vec_@S@_@WS@_add_pair(
     return;
 }
 """
-VEC_ADD_PAIR_WIDE = r"""// d_internal_vec_@S@_@WS@_add_pair
+VEC_ADD_PAIR_WIDE = r"""// d_internal_vec_@S@_in_@WS@_add_pair
 //   *_x + *_tail += _d in @W@'s pairs, then *_x the sum rounded once to @T@
-// (d_internal_vec_@S@_@WS@_round) and *_tail the rest, rounded to @T@.
+// (d_internal_vec_@S@_in_@WS@_round) and *_tail the rest, rounded to @T@.
 D_MATH_FN void
-d_internal_vec_@S@_@WS@_add_pair(
+d_internal_vec_@S@_in_@WS@_add_pair(
     @T@* _x,
     @T@* _tail,
     @T@  _d
@@ -713,7 +713,7 @@ d_internal_vec_@S@_@WS@_add_pair(
 {
     const struct @WPAIR@ s    = @TWOSUM@((@W@)*_x, (@W@)_d);
     const struct @WPAIR@ p    = @TWOSUM@(s.high, s.low + (@W@)*_tail);
-    const @T@            high = d_internal_vec_@S@_@WS@_round(p, 0);
+    const @T@            high = d_internal_vec_@S@_in_@WS@_round(p, 0);
 
     *_x    = high;
     *_tail = (@T@)((p.high - (@W@)high) + p.low);
@@ -734,7 +734,7 @@ d_internal_vec_@S@_reach(
 )
 {
 @DISPATCH{@
-    return d_internal_vec_@S@_@WS@_reach(_v, _stride, _n);
+    return d_internal_vec_@S@_in_@WS@_reach(_v, _stride, _n);
 @}DISPATCH@
 }
 
@@ -757,7 +757,7 @@ d_internal_vec_@S@_dot2(
 )
 {
 @DISPATCH{@
-    return d_internal_vec_@S@_@WS@_dot(_c, _minus, _a, _sa, _x, _sx, _t, _st, _tailed, _n);
+    return d_internal_vec_@S@_in_@WS@_dot(_c, _minus, _a, _sa, _x, _sx, _t, _st, _tailed, _n);
 @}DISPATCH@
 }
 
@@ -776,9 +776,9 @@ d_internal_vec_@S@_dot2_direct(
 )
 {
 @DISPATCH{@
-    const struct @WPAIR@ sum = d_internal_vec_@S@_@WS@_sum_of((@T@)0, _minus, _a, _sa, _x, _sx, _x, _sx, false, _n, 0, 0);
+    const struct @WPAIR@ sum = d_internal_vec_@S@_in_@WS@_sum_of((@T@)0, _minus, _a, _sa, _x, _sx, _x, _sx, false, _n, 0, 0);
 
-    return d_internal_vec_@S@_@WS@_round(sum, 0);
+    return d_internal_vec_@S@_in_@WS@_round(sum, 0);
 @}DISPATCH@
 }
 
@@ -793,7 +793,7 @@ d_internal_vec_@S@_sum2(
 )
 {
 @DISPATCH{@
-    return d_internal_vec_@S@_@WS@_sum(_a, _sa, _n);
+    return d_internal_vec_@S@_in_@WS@_sum(_a, _sa, _n);
 @}DISPATCH@
 }
 
@@ -808,7 +808,7 @@ d_internal_vec_@S@_add_pair(
 )
 {
 @DISPATCH{@
-    d_internal_vec_@S@_@WS@_add_pair(_x, _tail, _d);
+    d_internal_vec_@S@_in_@WS@_add_pair(_x, _tail, _d);
 @}DISPATCH@
 
     return;
@@ -899,7 +899,7 @@ d_internal_vec_@S@_acc_round(
         return (@T@)0;
     }
 
-    return d_internal_vec_@S@_@WS@_round(sum, _k);
+    return d_internal_vec_@S@_in_@WS@_round(sum, _k);
 @}DISPATCH@
 }
 
@@ -970,9 +970,9 @@ d_internal_vec_@S@_dot2_scaled(
 )
 {
 @DISPATCH{@
-    const struct @WPAIR@ sum = d_internal_vec_@S@_@WS@_sum_of((@T@)0, false, _a, _sa, _x, _sx, _x, _sx, false, _n, _ka, _kx);
+    const struct @WPAIR@ sum = d_internal_vec_@S@_in_@WS@_sum_of((@T@)0, false, _a, _sa, _x, _sx, _x, _sx, false, _n, _ka, _kx);
 
-    return d_internal_vec_@S@_@WS@_round(sum, 0);
+    return d_internal_vec_@S@_in_@WS@_round(sum, 0);
 @}DISPATCH@
 }
 
@@ -1091,7 +1091,7 @@ def vec_work(suffix):
             product = {"d2": "d_internal_vec_d2_product",
                        "ld": "d_internal_math_ld_product_exact"}[ws]
         for key, value in (
-            ("@WPAIR@", {"d2": "dj_internal_math_d_pair",
+            ("@WPAIR@", {"d2": "dj_internal_math_pair",
                          "ld": "dj_internal_math_ld_pair"}[ws]),
             ("@PRODUCT@", product),
             ("@TWOSUM@", {"d2": "d_internal_vec_d2_two_sum",
@@ -1125,7 +1125,7 @@ def vec_kernels(suffix, ctype):
         stmts = text[i + len("@DISPATCH{@\n"):j].splitlines()
 
         def fill(ws):
-            pair = {"d2": "dj_internal_math_d_pair",
+            pair = {"d2": "dj_internal_math_pair",
                     "ld": "dj_internal_math_ld_pair"}[ws]
             wtype = {"d2": "double", "ld": "long double"}[ws]
             if suffix == "f":

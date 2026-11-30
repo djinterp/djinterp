@@ -2,7 +2,7 @@
 
 One module of scripts/gen_c_math_float.py, which runs them all; see it."""
 
-from .common import (CORE, ROOT, align_params, no_contract, os)
+from .common import (CORE, ROOT, align_params, no_contract, os, plain_double)
 from .float_order import (float_order, interval_float)
 from .elementary import (elementary)
 from .exponential import (exponential)
@@ -57,7 +57,9 @@ def outputs():
     """{file: text}: every header the script writes, the largest in parts."""
     files = {}
     for name, make in OUTPUTS.items():
-        text = align_params(no_contract(make()))
+        # the double family's plain names in text built outside instantiate
+        # too (S518), before the parameter lists are aligned
+        text = align_params(no_contract(plain_double(make())))
         if name in SPLITS:
             files.update(split_header(name, text, SPLITS[name]))
         else:

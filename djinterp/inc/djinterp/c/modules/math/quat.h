@@ -85,7 +85,7 @@
 * HOW TO USE
 * ----------
 *   Include it from C or C++; it includes its five parts. A quaternion is the
-* caller's array [x, y, z, w]: d_quat_d_multiply, _inverse, _from_axis_angle,
+* caller's array [x, y, z, w]: d_quat_multiply, _inverse, _from_axis_angle,
 * _rotate, _slerp, _exp, _log and the rest, with _f and _ld beside them;
 * quaternion.hpp is its C++ face.
 *

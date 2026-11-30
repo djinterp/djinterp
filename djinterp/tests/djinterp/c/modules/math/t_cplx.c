@@ -191,7 +191,7 @@ struct dj_tests_result
 // tables of pointers, each compiled once on its own: called directly, every
 // kernel would be inlined into one function, which compilers optimize in
 // time far past the sum of its parts'.
-#define D_TESTS_CPLX_CALL(T, S)                                                \
+#define D_TESTS_CPLX_CALL(T, S, I)                                             \
 typedef struct dj_cplx_##S (*d_tests_unary_##S)(struct dj_cplx_##S);           \
 typedef struct dj_cplx_##S (*d_tests_binary_##S)(struct dj_cplx_##S,           \
                                                  struct dj_cplx_##S);          \
@@ -201,56 +201,56 @@ typedef T (*d_tests_real_##S)(struct dj_cplx_##S);                             \
                                                                                \
 static const d_tests_unary_##S g_pure_##S[D_TESTS_POW] =                       \
 {                                                                              \
-    d_cplx_##S##_exp_c,   d_cplx_##S##_log_c,   d_cplx_##S##_sqrt_c,           \
-    d_cplx_##S##_sin_c,   d_cplx_##S##_cos_c,   d_cplx_##S##_tan_c,            \
-    d_cplx_##S##_asin_c,  d_cplx_##S##_acos_c,  d_cplx_##S##_atan_c,           \
-    d_cplx_##S##_sinh_c,  d_cplx_##S##_cosh_c,  d_cplx_##S##_tanh_c,           \
-    d_cplx_##S##_asinh_c, d_cplx_##S##_acosh_c, d_cplx_##S##_atanh_c,          \
-    d_cplx_##S##_exp2_c,  d_cplx_##S##_log2_c,  d_cplx_##S##_log10_c,          \
-    d_cplx_##S##_log1p_c, d_cplx_##S##_expm1_c                                 \
+    d_cplx##I##exp_c,   d_cplx##I##log_c,   d_cplx##I##sqrt_c,                 \
+    d_cplx##I##sin_c,   d_cplx##I##cos_c,   d_cplx##I##tan_c,                  \
+    d_cplx##I##asin_c,  d_cplx##I##acos_c,  d_cplx##I##atan_c,                 \
+    d_cplx##I##sinh_c,  d_cplx##I##cosh_c,  d_cplx##I##tanh_c,                 \
+    d_cplx##I##asinh_c, d_cplx##I##acosh_c, d_cplx##I##atanh_c,                \
+    d_cplx##I##exp2_c,  d_cplx##I##log2_c,  d_cplx##I##log10_c,                \
+    d_cplx##I##log1p_c, d_cplx##I##expm1_c                                     \
 };                                                                             \
                                                                                \
 static const d_tests_unary_##S g_plain_##S[D_TESTS_POW] =                      \
 {                                                                              \
-    d_cplx_##S##_exp,   d_cplx_##S##_log,   d_cplx_##S##_sqrt,                 \
-    d_cplx_##S##_sin,   d_cplx_##S##_cos,   d_cplx_##S##_tan,                  \
-    d_cplx_##S##_asin,  d_cplx_##S##_acos,  d_cplx_##S##_atan,                 \
-    d_cplx_##S##_sinh,  d_cplx_##S##_cosh,  d_cplx_##S##_tanh,                 \
-    d_cplx_##S##_asinh, d_cplx_##S##_acosh, d_cplx_##S##_atanh,                \
-    d_cplx_##S##_exp2,  d_cplx_##S##_log2,  d_cplx_##S##_log10,                \
-    d_cplx_##S##_log1p, d_cplx_##S##_expm1                                     \
+    d_cplx##I##exp,   d_cplx##I##log,   d_cplx##I##sqrt,                       \
+    d_cplx##I##sin,   d_cplx##I##cos,   d_cplx##I##tan,                        \
+    d_cplx##I##asin,  d_cplx##I##acos,  d_cplx##I##atan,                       \
+    d_cplx##I##sinh,  d_cplx##I##cosh,  d_cplx##I##tanh,                       \
+    d_cplx##I##asinh, d_cplx##I##acosh, d_cplx##I##atanh,                      \
+    d_cplx##I##exp2,  d_cplx##I##log2,  d_cplx##I##log10,                      \
+    d_cplx##I##log1p, d_cplx##I##expm1                                         \
 };                                                                             \
                                                                                \
 /* pow_c, pow, mul, div, add, sub */                                          \
 static const d_tests_binary_##S g_binary_##S[6] =                              \
 {                                                                              \
-    d_cplx_##S##_pow_c, d_cplx_##S##_pow, d_cplx_##S##_mul,                    \
-    d_cplx_##S##_div,   d_cplx_##S##_add, d_cplx_##S##_sub                     \
+    d_cplx##I##pow_c, d_cplx##I##pow, d_cplx##I##mul,                          \
+    d_cplx##I##div,   d_cplx##I##add, d_cplx##I##sub                           \
 };                                                                             \
                                                                                \
 /* add_real, sub_real, mul_real, div_real; real_sub, real_div */              \
 static const d_tests_mixed_##S g_mixed_##S[4] =                                \
 {                                                                              \
-    d_cplx_##S##_add_real, d_cplx_##S##_sub_real,                              \
-    d_cplx_##S##_mul_real, d_cplx_##S##_div_real                               \
+    d_cplx##I##add_real, d_cplx##I##sub_real,                                  \
+    d_cplx##I##mul_real, d_cplx##I##div_real                                   \
 };                                                                             \
                                                                                \
 static const d_tests_left_##S g_left_##S[2] =                                  \
 {                                                                              \
-    d_cplx_##S##_real_sub, d_cplx_##S##_real_div                               \
+    d_cplx##I##real_sub, d_cplx##I##real_div                                   \
 };                                                                             \
                                                                                \
 /* abs_c, abs, arg_c, arg */                                                  \
 static const d_tests_real_##S g_real_##S[4] =                                  \
 {                                                                              \
-    d_cplx_##S##_abs_c, d_cplx_##S##_abs,                                      \
-    d_cplx_##S##_arg_c, d_cplx_##S##_arg                                       \
+    d_cplx##I##abs_c, d_cplx##I##abs,                                          \
+    d_cplx##I##arg_c, d_cplx##I##arg                                           \
 };                                                                             \
                                                                                \
 /* conj, proj, neg */                                                         \
 static const d_tests_unary_##S g_other_##S[3] =                                \
 {                                                                              \
-    d_cplx_##S##_conj, d_cplx_##S##_proj, d_cplx_##S##_neg                     \
+    d_cplx##I##conj, d_cplx##I##proj, d_cplx##I##neg                           \
 };                                                                             \
                                                                                \
 static struct dj_tests_result                                                  \
@@ -260,8 +260,8 @@ d_tests_call_##S(                                                              \
     const long double* _in                                                     \
 )                                                                              \
 {                                                                              \
-    const struct dj_cplx_##S z = d_cplx_##S##_make((T)_in[0], (T)_in[1]);      \
-    const struct dj_cplx_##S w = d_cplx_##S##_make((T)_in[2], (T)_in[3]);      \
+    const struct dj_cplx_##S z = d_cplx##I##make((T)_in[0], (T)_in[1]);        \
+    const struct dj_cplx_##S w = d_cplx##I##make((T)_in[2], (T)_in[3]);        \
     const T                  x = (T)_in[2];                                    \
     volatile struct dj_cplx_##S r = { { (T)0, (T)0 } };                        \
     volatile T              v = (T)0;                                          \
@@ -279,7 +279,7 @@ d_tests_call_##S(                                                              \
     else if (_op <= D_TESTS_ARG)                                               \
     {                                                                          \
         v   = g_real_##S[((_op == D_TESTS_ARG) ? 2 : 0) + (_pure ? 0 : 1)](z); \
-        out = d_cplx_##S##_make(v, (T)0);                                      \
+        out = d_cplx##I##make(v, (T)0);                                        \
     }                                                                          \
     else if (_op <= D_TESTS_SUB)                                               \
     {                                                                          \
@@ -313,9 +313,9 @@ d_tests_call_##S(                                                              \
     return result;                                                             \
 }
 
-D_TESTS_CPLX_CALL(float, f)
-D_TESTS_CPLX_CALL(double, d)
-D_TESTS_CPLX_CALL(long double, ld)
+D_TESTS_CPLX_CALL(float, f, _f_)
+D_TESTS_CPLX_CALL(double, d, _)
+D_TESTS_CPLX_CALL(long double, ld, _ld_)
 
 // d_tests_call
 //   the operation _op of the family _family (0 float, 1 double, 2 long
@@ -420,8 +420,8 @@ d_tests_steps(
         const double a = (double)_a;
         const double b = (double)_b;
 
-        return d_tests_clamp((a <= b) ? d_math_d_steps(a, b)
-                                      : d_math_d_steps(b, a));
+        return d_tests_clamp((a <= b) ? d_math_steps(a, b)
+                                      : d_math_steps(b, a));
     }
 
     return d_tests_clamp((_a <= _b) ? d_math_ld_steps(_a, _b)
@@ -2412,7 +2412,7 @@ d_tests_exact_values(void)
 // D_TESTS_REAL_OF
 //   stamps d_tests_real_of_<S>: the real function of the family in the form
 // _pure of one of the five, at _x rounded to the family, widened.
-#define D_TESTS_REAL_OF(T, S)                                                  \
+#define D_TESTS_REAL_OF(T, S, I)                                               \
 static long double                                                             \
 d_tests_real_of_##S(                                                           \
     int         _op,                                                           \
@@ -2426,28 +2426,28 @@ d_tests_real_of_##S(                                                           \
     switch (_op)                                                               \
     {                                                                          \
     case D_TESTS_EXP2:                                                         \
-        r = _pure ? d_math_##S##_exp2_c(x) : d_math_##S##_exp2(x);             \
+        r = _pure ? d_math##I##exp2_c(x) : d_math##I##exp2(x);                 \
         break;                                                                 \
     case D_TESTS_LOG2:                                                         \
-        r = _pure ? d_math_##S##_log2_c(x) : d_math_##S##_log2(x);             \
+        r = _pure ? d_math##I##log2_c(x) : d_math##I##log2(x);                 \
         break;                                                                 \
     case D_TESTS_LOG10:                                                        \
-        r = _pure ? d_math_##S##_log10_c(x) : d_math_##S##_log10(x);           \
+        r = _pure ? d_math##I##log10_c(x) : d_math##I##log10(x);               \
         break;                                                                 \
     case D_TESTS_LOG1P:                                                        \
-        r = _pure ? d_math_##S##_log1p_c(x) : d_math_##S##_log1p(x);           \
+        r = _pure ? d_math##I##log1p_c(x) : d_math##I##log1p(x);               \
         break;                                                                 \
     default:                                                                   \
-        r = _pure ? d_math_##S##_expm1_c(x) : d_math_##S##_expm1(x);           \
+        r = _pure ? d_math##I##expm1_c(x) : d_math##I##expm1(x);               \
         break;                                                                 \
     }                                                                          \
                                                                                \
     return (long double)r;                                                     \
 }
 
-D_TESTS_REAL_OF(float, f)
-D_TESTS_REAL_OF(double, d)
-D_TESTS_REAL_OF(long double, ld)
+D_TESTS_REAL_OF(float, f, _f_)
+D_TESTS_REAL_OF(double, d, _)
+D_TESTS_REAL_OF(long double, ld, _ld_)
 
 // d_tests_real_of
 //   the real function of one of the five, as d_tests_real_of_<S>.
@@ -2746,15 +2746,15 @@ d_tests_infinities(void)
         // equality is the parts': a NaN equals nothing, -0 equals +0
         const long double nan = d_internal_math_ld_nan();
 
-        D_TESTS_EXPECT( (!d_cplx_d_equal(d_cplx_d_make((double)nan, 0.0),
-                                         d_cplx_d_make((double)nan, 0.0))) &&
+        D_TESTS_EXPECT( (!d_cplx_equal(d_cplx_make((double)nan, 0.0),
+                                       d_cplx_make((double)nan, 0.0))) &&
                         (d_cplx_f_equal(d_cplx_f_make(0.0f, -0.0f),
                                         d_cplx_f_make(-0.0f, 0.0f))) &&
                         (!d_cplx_ld_equal(d_cplx_ld_make(1.0L, 2.0L),
                                           d_cplx_ld_make(1.0L, -2.0L))),
                         "equality of the parts" );
-        D_TESTS_EXPECT( (d_cplx_d_real(d_cplx_d_make(1.5, -2.5)) == 1.5) &&
-                        (d_cplx_d_imag(d_cplx_d_make(1.5, -2.5)) == -2.5),
+        D_TESTS_EXPECT( (d_cplx_real(d_cplx_make(1.5, -2.5)) == 1.5) &&
+                        (d_cplx_imag(d_cplx_make(1.5, -2.5)) == -2.5),
                         "the parts read back" );
     }
 
@@ -2914,10 +2914,10 @@ static void
 d_tests_complex(void)
 {
     const struct dj_cplx_f  f = d_cplx_f_make(1.5f, -0.0f);
-    const struct dj_cplx_d  d = d_cplx_d_make(-2.25, 3.0);
+    const struct dj_cplx_d  d = d_cplx_make(-2.25, 3.0);
     const struct dj_cplx_ld l = d_cplx_ld_make(0.125L, -7.0L);
     const float _Complex        fc = d_cplx_f_to_complex(f);
-    const double _Complex       dc = d_cplx_d_to_complex(d);
+    const double _Complex       dc = d_cplx_to_complex(d);
     const long double _Complex  lc = d_cplx_ld_to_complex(l);
     float       fp[2] = { 0.0f, 0.0f };
     double      dp[2] = { 0.0, 0.0 };
@@ -2936,7 +2936,7 @@ d_tests_complex(void)
                     "to _Complex, the real part first" );
     D_TESTS_EXPECT( (d_tests_same(d_cplx_f_from_complex(fc).part[1],
                                   -0.0L)) &&
-                    (d_cplx_d_equal(d_cplx_d_from_complex(dc), d)) &&
+                    (d_cplx_equal(d_cplx_from_complex(dc), d)) &&
                     (d_cplx_ld_equal(d_cplx_ld_from_complex(lc), l)),
                     "from _Complex, the parts kept" );
 
@@ -2958,26 +2958,26 @@ static void
 d_tests_overloads(void)
 {
     const struct dj_cplx_f  f = d_cplx_f_make(0.75f, -1.25f);
-    const struct dj_cplx_d  d = d_cplx_d_make(0.75, -1.25);
+    const struct dj_cplx_d  d = d_cplx_make(0.75, -1.25);
     const struct dj_cplx_ld l = d_cplx_ld_make(0.75L, -1.25L);
 
     D_TESTS_EXPECT( (d_cplx_f_equal(d_cplx_exp(f), d_cplx_f_exp(f))) &&
-                    (d_cplx_d_equal(d_cplx_exp_c(d), d_cplx_d_exp_c(d))) &&
+                    (d_cplx_equal(d_cplx_exp_c(d), d_cplx_exp_c(d))) &&
                     (d_cplx_ld_equal(d_cplx_log(l), d_cplx_ld_log(l))) &&
                     (d_cplx_f_equal(d_cplx_atanh_c(f),
                                     d_cplx_f_atanh_c(f))) &&
-                    (d_cplx_d_equal(d_cplx_mul(d, d), d_cplx_d_mul(d, d))) &&
+                    (d_cplx_equal(d_cplx_mul(d, d), d_cplx_mul(d, d))) &&
                     (d_cplx_ld_equal(d_cplx_pow_c(l, l),
                                      d_cplx_ld_pow_c(l, l))) &&
                     (d_cplx_abs(f) == d_cplx_f_abs(f)) &&
                     (d_cplx_arg_c(l) == d_cplx_ld_arg_c(l)) &&
                     (d_cplx_f_equal(d_cplx_exp2(f), d_cplx_f_exp2(f))) &&
-                    (d_cplx_d_equal(d_cplx_log2_c(d),
-                                    d_cplx_d_log2_c(d))) &&
+                    (d_cplx_equal(d_cplx_log2_c(d),
+                                  d_cplx_log2_c(d))) &&
                     (d_cplx_ld_equal(d_cplx_log10(l), d_cplx_ld_log10(l))) &&
                     (d_cplx_f_equal(d_cplx_log1p_c(f),
                                     d_cplx_f_log1p_c(f))) &&
-                    (d_cplx_d_equal(d_cplx_expm1(d), d_cplx_d_expm1(d))),
+                    (d_cplx_equal(d_cplx_expm1(d), d_cplx_expm1(d))),
                     "the C++ overloads are the families' functions" );
 
     return;
@@ -2993,28 +2993,28 @@ d_tests_overloads(void)
 // constant expression, pow_c's at a whole exponent of each sign too, and
 // d_tests_constant_<S>, which compares each with the run time's result at
 // the same point, read through volatiles.
-#define D_TESTS_CPLX_CONSTANT(T, S, X, Y, U, V)                                \
-static constexpr struct dj_cplx_##S g_cz_##S = d_cplx_##S##_make(X, Y);        \
-static constexpr struct dj_cplx_##S g_cw_##S = d_cplx_##S##_make(U, V);        \
+#define D_TESTS_CPLX_CONSTANT(T, S, I, X, Y, U, V)                             \
+static constexpr struct dj_cplx_##S g_cz_##S = d_cplx##I##make(X, Y);          \
+static constexpr struct dj_cplx_##S g_cw_##S = d_cplx##I##make(U, V);          \
 static constexpr struct dj_cplx_##S g_cr_##S[] =                               \
 {                                                                              \
-    d_cplx_##S##_exp_c(g_cz_##S),   d_cplx_##S##_log_c(g_cz_##S),              \
-    d_cplx_##S##_sqrt_c(g_cz_##S),  d_cplx_##S##_sin_c(g_cz_##S),              \
-    d_cplx_##S##_cos_c(g_cz_##S),   d_cplx_##S##_tan_c(g_cz_##S),              \
-    d_cplx_##S##_asin_c(g_cz_##S),  d_cplx_##S##_acos_c(g_cz_##S),             \
-    d_cplx_##S##_atan_c(g_cz_##S),  d_cplx_##S##_sinh_c(g_cz_##S),             \
-    d_cplx_##S##_cosh_c(g_cz_##S),  d_cplx_##S##_tanh_c(g_cz_##S),             \
-    d_cplx_##S##_asinh_c(g_cz_##S), d_cplx_##S##_acosh_c(g_cz_##S),            \
-    d_cplx_##S##_atanh_c(g_cz_##S), d_cplx_##S##_exp2_c(g_cz_##S),             \
-    d_cplx_##S##_log2_c(g_cz_##S),  d_cplx_##S##_log10_c(g_cz_##S),            \
-    d_cplx_##S##_log1p_c(g_cz_##S), d_cplx_##S##_expm1_c(g_cz_##S),            \
-    d_cplx_##S##_pow_c(g_cz_##S, g_cw_##S),                                    \
-    d_cplx_##S##_pow_c(g_cz_##S, d_cplx_##S##_make((T)7, (T)0)),               \
-    d_cplx_##S##_pow_c(g_cz_##S, d_cplx_##S##_make((T)-3, (T)0)),              \
-    d_cplx_##S##_mul(g_cz_##S, g_cw_##S),                                      \
-    d_cplx_##S##_div(g_cz_##S, g_cw_##S),                                      \
-    d_cplx_##S##_make(d_cplx_##S##_abs_c(g_cz_##S),                            \
-                      d_cplx_##S##_arg_c(g_cz_##S))                            \
+    d_cplx##I##exp_c(g_cz_##S),   d_cplx##I##log_c(g_cz_##S),                  \
+    d_cplx##I##sqrt_c(g_cz_##S),  d_cplx##I##sin_c(g_cz_##S),                  \
+    d_cplx##I##cos_c(g_cz_##S),   d_cplx##I##tan_c(g_cz_##S),                  \
+    d_cplx##I##asin_c(g_cz_##S),  d_cplx##I##acos_c(g_cz_##S),                 \
+    d_cplx##I##atan_c(g_cz_##S),  d_cplx##I##sinh_c(g_cz_##S),                 \
+    d_cplx##I##cosh_c(g_cz_##S),  d_cplx##I##tanh_c(g_cz_##S),                 \
+    d_cplx##I##asinh_c(g_cz_##S), d_cplx##I##acosh_c(g_cz_##S),                \
+    d_cplx##I##atanh_c(g_cz_##S), d_cplx##I##exp2_c(g_cz_##S),                 \
+    d_cplx##I##log2_c(g_cz_##S),  d_cplx##I##log10_c(g_cz_##S),                \
+    d_cplx##I##log1p_c(g_cz_##S), d_cplx##I##expm1_c(g_cz_##S),                \
+    d_cplx##I##pow_c(g_cz_##S, g_cw_##S),                                      \
+    d_cplx##I##pow_c(g_cz_##S, d_cplx##I##make((T)7, (T)0)),                   \
+    d_cplx##I##pow_c(g_cz_##S, d_cplx##I##make((T)-3, (T)0)),                  \
+    d_cplx##I##mul(g_cz_##S, g_cw_##S),                                        \
+    d_cplx##I##div(g_cz_##S, g_cw_##S),                                        \
+    d_cplx##I##make(d_cplx##I##abs_c(g_cz_##S),                                \
+                      d_cplx##I##arg_c(g_cz_##S))                              \
 };                                                                             \
                                                                                \
 static void                                                                    \
@@ -3024,25 +3024,25 @@ d_tests_constant_##S(void)                                                     \
     volatile T               y = Y;                                            \
     volatile T               u = U;                                            \
     volatile T               v = V;                                            \
-    const struct dj_cplx_##S z = d_cplx_##S##_make(x, y);                      \
-    const struct dj_cplx_##S w = d_cplx_##S##_make(u, v);                      \
+    const struct dj_cplx_##S z = d_cplx##I##make(x, y);                        \
+    const struct dj_cplx_##S w = d_cplx##I##make(u, v);                        \
     const struct dj_cplx_##S r[] =                                             \
     {                                                                          \
-        d_cplx_##S##_exp_c(z),   d_cplx_##S##_log_c(z),                        \
-        d_cplx_##S##_sqrt_c(z),  d_cplx_##S##_sin_c(z),                        \
-        d_cplx_##S##_cos_c(z),   d_cplx_##S##_tan_c(z),                        \
-        d_cplx_##S##_asin_c(z),  d_cplx_##S##_acos_c(z),                       \
-        d_cplx_##S##_atan_c(z),  d_cplx_##S##_sinh_c(z),                       \
-        d_cplx_##S##_cosh_c(z),  d_cplx_##S##_tanh_c(z),                       \
-        d_cplx_##S##_asinh_c(z), d_cplx_##S##_acosh_c(z),                      \
-        d_cplx_##S##_atanh_c(z), d_cplx_##S##_exp2_c(z),                       \
-        d_cplx_##S##_log2_c(z),  d_cplx_##S##_log10_c(z),                      \
-        d_cplx_##S##_log1p_c(z), d_cplx_##S##_expm1_c(z),                      \
-        d_cplx_##S##_pow_c(z, w),                                              \
-        d_cplx_##S##_pow_c(z, d_cplx_##S##_make((T)7, (T)0)),                  \
-        d_cplx_##S##_pow_c(z, d_cplx_##S##_make((T)-3, (T)0)),                 \
-        d_cplx_##S##_mul(z, w),  d_cplx_##S##_div(z, w),                       \
-        d_cplx_##S##_make(d_cplx_##S##_abs_c(z), d_cplx_##S##_arg_c(z))        \
+        d_cplx##I##exp_c(z),   d_cplx##I##log_c(z),                            \
+        d_cplx##I##sqrt_c(z),  d_cplx##I##sin_c(z),                            \
+        d_cplx##I##cos_c(z),   d_cplx##I##tan_c(z),                            \
+        d_cplx##I##asin_c(z),  d_cplx##I##acos_c(z),                           \
+        d_cplx##I##atan_c(z),  d_cplx##I##sinh_c(z),                           \
+        d_cplx##I##cosh_c(z),  d_cplx##I##tanh_c(z),                           \
+        d_cplx##I##asinh_c(z), d_cplx##I##acosh_c(z),                          \
+        d_cplx##I##atanh_c(z), d_cplx##I##exp2_c(z),                           \
+        d_cplx##I##log2_c(z),  d_cplx##I##log10_c(z),                          \
+        d_cplx##I##log1p_c(z), d_cplx##I##expm1_c(z),                          \
+        d_cplx##I##pow_c(z, w),                                                \
+        d_cplx##I##pow_c(z, d_cplx##I##make((T)7, (T)0)),                      \
+        d_cplx##I##pow_c(z, d_cplx##I##make((T)-3, (T)0)),                     \
+        d_cplx##I##mul(z, w),  d_cplx##I##div(z, w),                           \
+        d_cplx##I##make(d_cplx##I##abs_c(z), d_cplx##I##arg_c(z))              \
     };                                                                         \
     bool   ok = true;                                                          \
     size_t k  = 0u;                                                            \
@@ -3073,9 +3073,9 @@ d_tests_constant_##S(void)                                                     \
     return;                                                                    \
 }
 
-D_TESTS_CPLX_CONSTANT(float, f, 0.75f, -1.25f, 1.5f, 0.5f)
-D_TESTS_CPLX_CONSTANT(double, d, -2.5, 0.375, 0.25, -3.0)
-D_TESTS_CPLX_CONSTANT(long double, ld, 1.0e-3L, 7.0L, -1.75L, 2.0L)
+D_TESTS_CPLX_CONSTANT(float, f, _f_, 0.75f, -1.25f, 1.5f, 0.5f)
+D_TESTS_CPLX_CONSTANT(double, d, _, -2.5, 0.375, 0.25, -3.0)
+D_TESTS_CPLX_CONSTANT(long double, ld, _ld_, 1.0e-3L, 7.0L, -1.75L, 2.0L)
 
 #endif  // C++14
 

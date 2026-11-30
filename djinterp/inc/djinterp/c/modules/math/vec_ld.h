@@ -338,7 +338,7 @@ d_internal_vec_ld_exponent_of(
     return d_internal_math_ld_binade_of(v).exponent - lift;
 }
 
-// d_internal_vec_ld_ld_reach
+// d_internal_vec_ld_in_ld_reach
 //   of the _n entries _v[i _stride]: 2 where one is a NaN or an infinity; else
 // 1 where one is not 0 and lies outside about 2^(EMIN/2 + P) to 2^(EMAX/2 - P)
 // in long double's terms, where Dekker's products of two such entries neither
@@ -346,7 +346,7 @@ d_internal_vec_ld_exponent_of(
 // 1) to (1 - 2^-P) 2^(EMAX - 2P), bounds the range's own constants make with no
 // power to build - else 0.
 D_MATH_FN int
-d_internal_vec_ld_ld_reach(
+d_internal_vec_ld_in_ld_reach(
     const long double* _v,
     size_t             _stride,
     size_t             _n
@@ -383,7 +383,7 @@ d_internal_vec_ld_ld_reach(
     return reach;
 }
 
-// d_internal_vec_ld_ld_sum_of
+// d_internal_vec_ld_in_ld_sum_of
 //   _c + sum_i _a[i _sa] (_x[i _sx] + _t[i _st]) as a pair of long double, the
 // products negated where _minus and _t none but where _tailed, every entry
 // finite: _a's entries first times 2^-_ka, _x's and _t's times 2^-_kx and _c
@@ -393,7 +393,7 @@ d_internal_vec_ld_ld_reach(
 // renormalized - Ogita, Rump and Oishi's Dot2, the sum as accurate as one in
 // twice long double's precision rounded once. An exact zero is +0.
 D_MATH_FN struct dj_internal_math_ld_pair
-d_internal_vec_ld_ld_sum_of(
+d_internal_vec_ld_in_ld_sum_of(
     long double        _c,
     bool               _minus,
     const long double* _a,
@@ -472,14 +472,14 @@ d_internal_vec_ld_ld_sum_of(
     return result;
 }
 
-// d_internal_vec_ld_ld_round
+// d_internal_vec_ld_in_ld_round
 //   (_p.high + _p.low) 2^_k rounded once to long double, _p a renormalized pair
 // - its high part the sum rounded: the high part scaled, exact where the result
 // is normal and an infinity past the range, as the sum's rounding makes it; in
 // the subnormals the scaling rounds again, and where the scaled high part lay
 // exactly between two subnormals, the low part's sign decides.
 D_MATH_FN long double
-d_internal_vec_ld_ld_round(
+d_internal_vec_ld_in_ld_round(
     struct dj_internal_math_ld_pair _p,
     int                             _k
 )
@@ -521,7 +521,7 @@ d_internal_vec_ld_ld_round(
     return value;
 }
 
-// d_internal_vec_ld_ld_dot
+// d_internal_vec_ld_in_ld_dot
 //   _c + sum_i _a[i _sa] (_x[i _sx] + _t[i _st]), the products negated where
 // _minus and _t none but where _tailed, rounded once to long double from Dot2's
 // pair: as they are where every entry lies where Dekker's products are exact
@@ -530,7 +530,7 @@ d_internal_vec_ld_ld_round(
 // the products' sum lies below half its rounding. Where an operand has a NaN or
 // an infinity, the formula as written (d_internal_vec_ld_naive).
 D_MATH_FN long double
-d_internal_vec_ld_ld_dot(
+d_internal_vec_ld_in_ld_dot(
     long double        _c,
     bool               _minus,
     const long double* _a,
@@ -543,9 +543,9 @@ d_internal_vec_ld_ld_dot(
     size_t             _n
 )
 {
-    const int ra = d_internal_vec_ld_ld_reach(_a, _sa, _n);
-    const int rx = d_internal_vec_ld_ld_reach(_x, _sx, _n);
-    const int rt = d_internal_vec_ld_ld_reach(_t, _st, _tailed ? _n : 0u);
+    const int ra = d_internal_vec_ld_in_ld_reach(_a, _sa, _n);
+    const int rx = d_internal_vec_ld_in_ld_reach(_x, _sx, _n);
+    const int rt = d_internal_vec_ld_in_ld_reach(_t, _st, _tailed ? _n : 0u);
     const long double ac = (_c < (long double)0) ? -_c : _c;
 
     // a NaN or an infinity: the formula as written
@@ -559,8 +559,8 @@ d_internal_vec_ld_ld_dot(
     if ( (ra == 0) && (rx == 0) && (rt == 0) &&
          ((long double)ac <= (LDBL_MAX / (long double)4)) )
     {
-        return d_internal_vec_ld_ld_round(
-            d_internal_vec_ld_ld_sum_of(_c, _minus, _a, _sa, _x, _sx, _t,
+        return d_internal_vec_ld_in_ld_round(
+            d_internal_vec_ld_in_ld_sum_of(_c, _minus, _a, _sa, _x, _sx, _t,
                                            _st, _tailed, _n, 0, 0),
             0);
     }
@@ -601,14 +601,14 @@ d_internal_vec_ld_ld_dot(
             return _c;
         }
 
-        return d_internal_vec_ld_ld_round(
-            d_internal_vec_ld_ld_sum_of(_c, _minus, _a, _sa, _x, _sx, _t,
+        return d_internal_vec_ld_in_ld_round(
+            d_internal_vec_ld_in_ld_sum_of(_c, _minus, _a, _sa, _x, _sx, _t,
                                            _st, _tailed, _n, ka, kx),
             ka + kx);
     }
 }
 
-// d_internal_vec_ld_ld_sum
+// d_internal_vec_ld_in_ld_sum
 //   sum_i _a[i _sa], rounded once to long double from Sum2's pair - Ogita, Rump
 // and Oishi's: each term into the running sum by a two-sum, the errors summed
 // apart and added last, the pair renormalized - as accurate as the sum in twice
@@ -618,7 +618,7 @@ d_internal_vec_ld_ld_dot(
 // sum back. An exact zero is +0; where a term is a NaN or an infinity, the
 // terms summed as written (d_internal_vec_ld_naive_sum).
 D_MATH_FN long double
-d_internal_vec_ld_ld_sum(
+d_internal_vec_ld_in_ld_sum(
     const long double* _a,
     size_t             _sa,
     size_t             _n
@@ -633,7 +633,7 @@ d_internal_vec_ld_ld_sum(
     size_t         i       = 0u;
 
     // a NaN or an infinity: the terms as written
-    if (d_internal_vec_ld_ld_reach(_a, _sa, _n) == 2)
+    if (d_internal_vec_ld_in_ld_reach(_a, _sa, _n) == 2)
     {
         return d_internal_vec_ld_naive_sum(_a, _sa, _n);
     }
@@ -684,15 +684,15 @@ d_internal_vec_ld_ld_sum(
         return (long double)0;
     }
 
-    return d_internal_vec_ld_ld_round(result, k);
+    return d_internal_vec_ld_in_ld_round(result, k);
 }
 
-// d_internal_vec_ld_ld_add_pair
+// d_internal_vec_ld_in_ld_add_pair
 //   *_x + *_tail += _d, the pair renormalized: its high part the sum rounded
 // once and its low part the rest, by two-sums - exact but for the rest's own
 // rounding.
 D_MATH_FN void
-d_internal_vec_ld_ld_add_pair(
+d_internal_vec_ld_in_ld_add_pair(
     long double* _x,
     long double* _tail,
     long double  _d
@@ -721,7 +721,7 @@ d_internal_vec_ld_reach(
     size_t             _n
 )
 {
-    return d_internal_vec_ld_ld_reach(_v, _stride, _n);
+    return d_internal_vec_ld_in_ld_reach(_v, _stride, _n);
 }
 
 // d_internal_vec_ld_dot2
@@ -742,8 +742,8 @@ d_internal_vec_ld_dot2(
     size_t             _n
 )
 {
-    return d_internal_vec_ld_ld_dot(_c, _minus, _a, _sa, _x, _sx, _t, _st,
-                                    _tailed, _n);
+    return d_internal_vec_ld_in_ld_dot(_c, _minus, _a, _sa, _x, _sx, _t, _st,
+                                       _tailed, _n);
 }
 
 // d_internal_vec_ld_dot2_direct
@@ -761,10 +761,10 @@ d_internal_vec_ld_dot2_direct(
 )
 {
     const struct dj_internal_math_ld_pair sum =
-        d_internal_vec_ld_ld_sum_of((long double)0, _minus, _a, _sa, _x, _sx,
-                                    _x, _sx, false, _n, 0, 0);
+        d_internal_vec_ld_in_ld_sum_of((long double)0, _minus, _a, _sa, _x, _sx,
+                                       _x, _sx, false, _n, 0, 0);
 
-    return d_internal_vec_ld_ld_round(sum, 0);
+    return d_internal_vec_ld_in_ld_round(sum, 0);
 }
 
 // d_internal_vec_ld_sum2
@@ -777,7 +777,7 @@ d_internal_vec_ld_sum2(
     size_t             _n
 )
 {
-    return d_internal_vec_ld_ld_sum(_a, _sa, _n);
+    return d_internal_vec_ld_in_ld_sum(_a, _sa, _n);
 }
 
 // d_internal_vec_ld_add_pair
@@ -790,7 +790,7 @@ d_internal_vec_ld_add_pair(
     long double  _d
 )
 {
-    d_internal_vec_ld_ld_add_pair(_x, _tail, _d);
+    d_internal_vec_ld_in_ld_add_pair(_x, _tail, _d);
 
     return;
 }
@@ -876,7 +876,7 @@ d_internal_vec_ld_acc_round(
         return (long double)0;
     }
 
-    return d_internal_vec_ld_ld_round(sum, _k);
+    return d_internal_vec_ld_in_ld_round(sum, _k);
 }
 
 // d_internal_vec_ld_acc_scale
@@ -943,10 +943,10 @@ d_internal_vec_ld_dot2_scaled(
 )
 {
     const struct dj_internal_math_ld_pair sum =
-        d_internal_vec_ld_ld_sum_of((long double)0, false, _a, _sa, _x, _sx, _x,
-                                    _sx, false, _n, _ka, _kx);
+        d_internal_vec_ld_in_ld_sum_of((long double)0, false, _a, _sa, _x, _sx,
+                                       _x, _sx, false, _n, _ka, _kx);
 
-    return d_internal_vec_ld_ld_round(sum, 0);
+    return d_internal_vec_ld_in_ld_round(sum, 0);
 }
 
 // 4.3    Products and reductions

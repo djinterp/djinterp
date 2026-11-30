@@ -200,9 +200,9 @@ d_internal_quat_f_widen_d2(
 // the largest finite float with the sum below it.
 D_MATH_FN void
 d_internal_quat_f_narrow_d2(
-    float*                                _out,
-    const struct dj_internal_math_d_pair* _p,
-    size_t                                _n
+    float*                              _out,
+    const struct dj_internal_math_pair* _p,
+    size_t                              _n
 )
 {
     size_t i = 0u;
@@ -468,7 +468,7 @@ d_quat_f_multiply(
     {
         double                         a[4] = { 0.0, 0.0, 0.0, 0.0 };
         double                         b[4] = { 0.0, 0.0, 0.0, 0.0 };
-        struct dj_internal_math_d_pair r[4] = { { 0.0, 0.0 }, { 0.0, 0.0 },
+        struct dj_internal_math_pair r[4] = { { 0.0, 0.0 }, { 0.0, 0.0 },
                                                 { 0.0, 0.0 }, { 0.0, 0.0 } };
 
         d_internal_quat_f_widen_d2(a, _a, 4u);
@@ -527,7 +527,7 @@ d_internal_quat_f_quotient(
 #if !D_MATH_DBL_EVAL_WIDE
     double                         p[4] = { 0.0, 0.0, 0.0, 0.0 };
     double                         q[4] = { 0.0, 0.0, 0.0, 0.0 };
-    struct dj_internal_math_d_pair r[4] = { { 0.0, 0.0 }, { 0.0, 0.0 },
+    struct dj_internal_math_pair r[4] = { { 0.0, 0.0 }, { 0.0, 0.0 },
                                             { 0.0, 0.0 }, { 0.0, 0.0 } };
 
     d_internal_quat_f_widen_d2(q, _q, 4u);

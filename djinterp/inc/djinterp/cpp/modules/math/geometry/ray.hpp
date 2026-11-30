@@ -182,7 +182,7 @@ NS_INTERNAL
                 hi[i] = static_cast<double>(_hi[i]);
             }
 
-            const bool hit = d_isect_d_ray_aabb(o, d, lo, hi, &tn, &tf);
+            const bool hit = d_isect_ray_aabb(o, d, lo, hi, &tn, &tf);
 
             // the parameters only for a hit, as the families' kernel
             if (hit)
@@ -219,7 +219,7 @@ NS_INTERNAL
                 v2[i] = static_cast<double>(_v2[i]);
             }
 
-            const bool hit = d_isect_d_ray_triangle(
+            const bool hit = d_isect_ray_triangle(
                 o, d, v0, v1, v2, static_cast<double>(_epsilon), &t);
 
             // the parameter only for a hit, as the families' kernel

@@ -19,10 +19,10 @@
 * HOW TO USE
 * ----------
 *   Include it from C or C++; it includes its four parts. A point is the
-* caller's array: d_coord_d_polar_from_cartesian and the other conversions,
-* then each system's distances, norms and canonical forms, with _f and _ld
-* beside them; in C++ d_coord_polar_from_cartesian and the rest are overloaded
-* on the three, and the math/coordinate headers are its C++ faces.
+* caller's array: d_coord_polar_from_cartesian and the other conversions, then
+* each system's distances, norms and canonical forms, with _f and _ld beside
+* them; in C++ d_coord_polar_from_cartesian and the rest are overloaded on the
+* three, and the math/coordinate headers are its C++ faces.
 *
 * OPTIONS
 * -------

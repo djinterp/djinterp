@@ -79,12 +79,12 @@
 // cplx.h's product and quotient through it, so that its many calls are not
 // each a copy. What takes a root comes twice, the same bit for bit.
 
-// d_internal_cmat_d_swap_isolated
+// d_internal_cmat_swap_isolated
 //   the swap balancing makes to isolate an eigenvalue: columns _i and _j in
 // rows 0 to _l, then rows _i and _j in columns _k to n - 1 - a similarity
 // by a permutation.
 D_MATH_FN void
-d_internal_cmat_d_swap_isolated(
+d_internal_cmat_swap_isolated(
     struct dj_cplx_d* _a,
     size_t            _n,
     size_t            _i,
@@ -114,13 +114,13 @@ d_internal_cmat_d_swap_isolated(
     return;
 }
 
-// d_cmat_d_balance_back
-//   undoes d_cmat_d_balance on the n-by-_m row-major _v, whose columns
+// d_cmat_balance_back
+//   undoes d_cmat_balance on the n-by-_m row-major _v, whose columns
 // are right eigenvectors of the balanced matrix, as LAPACK's zgebak does:
 // each row from _ilo to _ihi multiplied by its scaling factor, exactly, then
 // the permutations undone, the last first.
 D_MATH_FN_KERNEL void
-d_cmat_d_balance_back(
+d_cmat_balance_back(
     struct dj_cplx_d* _v,
     size_t            _n,
     size_t            _m,
@@ -145,7 +145,7 @@ d_cmat_d_balance_back(
     {
         for (c = 0u; c < _m; ++c)
         {
-            _v[(i * _m) + c] = d_cplx_d_mul_real(_v[(i * _m) + c],
+            _v[(i * _m) + c] = d_cplx_mul_real(_v[(i * _m) + c],
                                                    _scale[i]);
         }
     }
@@ -189,18 +189,18 @@ d_cmat_d_balance_back(
     return;
 }
 
-// d_internal_cmat_d_scaling_of
-//   decomp.h's d_internal_decomp_d_scaling_of for the _count complex
+// d_internal_cmat_scaling_of
+//   decomp.h's d_internal_decomp_scaling_of for the _count complex
 // entries of _a: their parts' largest magnitude's binade, found exactly,
 // after a lift by 2^P where that magnitude is subnormal; not finite where a
 // part is NaN or infinite, zero where every part is zero.
-D_MATH_FN struct dj_internal_decomp_d_scaling
-d_internal_cmat_d_scaling_of(
+D_MATH_FN struct dj_internal_decomp_scaling
+d_internal_cmat_scaling_of(
     const struct dj_cplx_d* _a,
     size_t                  _count
 )
 {
-    struct dj_internal_decomp_d_scaling result =
+    struct dj_internal_decomp_scaling result =
         { (double)1, (double)1, true, false };
     double    largest = (double)0;
     size_t i       = 0u;
@@ -210,7 +210,7 @@ d_internal_cmat_d_scaling_of(
     {
         for (p = 0u; p < 2u; ++p)
         {
-            const double v = d_internal_math_d_abs(_a[i].part[p]);
+            const double v = d_internal_math_abs(_a[i].part[p]);
 
             // a NaN, or an infinity: nothing to scale
             if ( (v != v) ||
@@ -239,13 +239,13 @@ d_internal_cmat_d_scaling_of(
     // a subnormal largest: lifted into the normal range first
     if (largest < DBL_MIN)
     {
-        result.pre = d_internal_math_d_pow2(DBL_MANT_DIG);
+        result.pre = d_internal_math_pow2(DBL_MANT_DIG);
         largest    = largest * result.pre;
     }
 
     {
-        const struct dj_internal_math_d_binade b =
-            d_internal_math_d_binade_of(largest);
+        const struct dj_internal_math_binade b =
+            d_internal_math_binade_of(largest);
 
         result.power = b.power;
     }
@@ -253,12 +253,12 @@ d_internal_cmat_d_scaling_of(
     return result;
 }
 
-// d_internal_cmat_d_turn
+// d_internal_cmat_turn
 //   the _count entries _x[0], _x[_stride], ... each multiplied by _s, as
 // BLAS's zscal: the phase LAPACK's zlahqr turns rows and columns by, to keep
 // the subdiagonal real.
 D_MATH_FN void
-d_internal_cmat_d_turn(
+d_internal_cmat_turn(
     struct dj_cplx_d* _x,
     size_t            _count,
     size_t            _stride,
@@ -269,30 +269,30 @@ d_internal_cmat_d_turn(
 
     for (i = 0u; i < _count; ++i)
     {
-        _x[i * _stride] = d_internal_cmat_d_mul(_s, _x[i * _stride]);
+        _x[i * _stride] = d_internal_cmat_mul(_s, _x[i * _stride]);
     }
 
     return;
 }
 
-// d_internal_cmat_d_abs_c
-//   |_z|, the modulus, by d_internal_decomp_d_hypot_c: neither
+// d_internal_cmat_abs_c
+//   |_z|, the modulus, by d_internal_decomp_hypot_c: neither
 // overflowing nor underflowing on the way, the same bits in both forms.
 D_MATH_FN double
-d_internal_cmat_d_abs_c(
+d_internal_cmat_abs_c(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_decomp_d_hypot_c(_z.part[0], _z.part[1]);
+    return d_internal_decomp_hypot_c(_z.part[0], _z.part[1]);
 }
 
-// d_internal_cmat_d_sqrt_c
+// d_internal_cmat_sqrt_c
 //   the principal square root of _z, as the shifts need it: t = sqrt((|z| +
 // |x|) / 2), each half taken first, then (t, y / (2 t)) where x >= 0, else
 // (|y| / (2 t), +-t) with y's sign - on the core's real roots, the same bits
 // in both forms; 0 for 0.
 D_MATH_FN struct dj_cplx_d
-d_internal_cmat_d_sqrt_c(
+d_internal_cmat_sqrt_c(
     struct dj_cplx_d _z
 )
 {
@@ -300,47 +300,47 @@ d_internal_cmat_d_sqrt_c(
     const double y = _z.part[1];
 
     // zero: zero
-    if (d_internal_cmat_d_is_zero(_z))
+    if (d_internal_cmat_is_zero(_z))
     {
-        return d_cplx_d_make((double)0, (double)0);
+        return d_cplx_make((double)0, (double)0);
     }
 
     {
-        const double m    = d_internal_decomp_d_hypot_c(x, y);
-        const double ax   = d_internal_math_d_abs(x);
+        const double m    = d_internal_decomp_hypot_c(x, y);
+        const double ax   = d_internal_math_abs(x);
         const double hm   = m / (double)2;
         const double hx   = ax / (double)2;
         const double sum  = hm + hx;
-        const double t    = d_math_d_sqrt_c(sum);
+        const double t    = d_math_sqrt_c(sum);
         const double twot = (double)2 * t;
 
         if (x >= (double)0)
         {
-            return d_cplx_d_make(t, y / twot);
+            return d_cplx_make(t, y / twot);
         }
 
         {
-            const double ay = d_internal_math_d_abs(y);
+            const double ay = d_internal_math_abs(y);
 
-            return d_cplx_d_make(ay / twot, (y < (double)0) ? -t : t);
+            return d_cplx_make(ay / twot, (y < (double)0) ? -t : t);
         }
     }
 }
 
-// d_internal_cmat_d_hypot3_c
+// d_internal_cmat_hypot3_c
 //   sqrt(_x^2 + _y^2 + _z^2), as LAPACK's dlapy3: the largest magnitude
 // times the root of the sum of the squared ratios to it; the sum of the
 // magnitudes where that is zero.
 D_MATH_FN double
-d_internal_cmat_d_hypot3_c(
+d_internal_cmat_hypot3_c(
     double _x,
     double _y,
     double _z
 )
 {
-    const double ax = d_internal_math_d_abs(_x);
-    const double ay = d_internal_math_d_abs(_y);
-    const double az = d_internal_math_d_abs(_z);
+    const double ax = d_internal_math_abs(_x);
+    const double ay = d_internal_math_abs(_y);
+    const double az = d_internal_math_abs(_z);
     const double w1 = (ax > ay) ? ax : ay;
     const double w  = (w1 > az) ? w1 : az;
 
@@ -362,22 +362,22 @@ d_internal_cmat_d_hypot3_c(
         const double zz = rz * rz;
         const double s1 = xx + yy;
         const double s2 = s1 + zz;
-        const double r  = d_math_d_sqrt_c(s2);
+        const double r  = d_math_sqrt_c(s2);
 
         return w * r;
     }
 }
 
-// d_cmat_d_balance_c
+// d_cmat_balance_c
 //   balances the complex n-by-n _a in place, as LAPACK's zgebal does with
-// job 'B', and decomp.h's d_decomp_d_balance_c for a real one: the rows
+// job 'B', and decomp.h's d_decomp_balance_c for a real one: the rows
 // and columns that isolate an eigenvalue permuted to the ends, then each
 // row and column inside *_ilo..*_ihi scaled by a power of two while that
 // brings the sum of their norms below 0.95 of what it was. _scale (n)
 // receives the factors, 1 outside; _perm (n), unless NULL, each row's swap.
 // Indices count from 0.
 D_MATH_FN_KERNEL void
-d_cmat_d_balance_c(
+d_cmat_balance_c(
     struct dj_cplx_d* _a,
     size_t            _n,
     size_t*           _perm,
@@ -431,7 +431,7 @@ d_cmat_d_balance_c(
             for (j = 0u; j <= l; ++j)
             {
                 if ( (i != j) &&
-                     (!d_internal_cmat_d_is_zero(_a[(i * _n) + j])) )
+                     (!d_internal_cmat_is_zero(_a[(i * _n) + j])) )
                 {
                     canswap = false;
 
@@ -449,7 +449,7 @@ d_cmat_d_balance_c(
 
                 if (i != l)
                 {
-                    d_internal_cmat_d_swap_isolated(_a, _n, i, l, k, l);
+                    d_internal_cmat_swap_isolated(_a, _n, i, l, k, l);
                 }
 
                 noconv = true;
@@ -481,7 +481,7 @@ d_cmat_d_balance_c(
             for (i = k; i <= l; ++i)
             {
                 if ( (i != j) &&
-                     (!d_internal_cmat_d_is_zero(_a[(i * _n) + j])) )
+                     (!d_internal_cmat_is_zero(_a[(i * _n) + j])) )
                 {
                     canswap = false;
 
@@ -499,7 +499,7 @@ d_cmat_d_balance_c(
 
                 if (j != k)
                 {
-                    d_internal_cmat_d_swap_isolated(_a, _n, j, k, k, l);
+                    d_internal_cmat_swap_isolated(_a, _n, j, k, k, l);
                 }
 
                 noconv = true;
@@ -524,9 +524,9 @@ d_cmat_d_balance_c(
         for (i = k; i <= l; ++i)
         {
             const size_t count = (l - k) + 1u;
-            double          c     = d_internal_decomp_d_cnorm_c(
+            double          c     = d_internal_decomp_cnorm_c(
                                      _a + ((k * _n) + i), count, _n);
-            double          r     = d_internal_decomp_d_cnorm_c(
+            double          r     = d_internal_decomp_cnorm_c(
                                      _a + ((i * _n) + k), count, 1u);
             double          ca    = (double)0;
             double          ra    = (double)0;
@@ -540,26 +540,26 @@ d_cmat_d_balance_c(
 
                 for (j = 1u; j <= l; ++j)
                 {
-                    if (d_internal_cmat_d_abs1(_a[(j * _n) + i]) >
-                        d_internal_cmat_d_abs1(_a[(best * _n) + i]))
+                    if (d_internal_cmat_abs1(_a[(j * _n) + i]) >
+                        d_internal_cmat_abs1(_a[(best * _n) + i]))
                     {
                         best = j;
                     }
                 }
 
-                ca = d_internal_cmat_d_abs_c(_a[(best * _n) + i]);
+                ca = d_internal_cmat_abs_c(_a[(best * _n) + i]);
                 best = k;
 
                 for (j = k + 1u; j < _n; ++j)
                 {
-                    if (d_internal_cmat_d_abs1(_a[(i * _n) + j]) >
-                        d_internal_cmat_d_abs1(_a[(i * _n) + best]))
+                    if (d_internal_cmat_abs1(_a[(i * _n) + j]) >
+                        d_internal_cmat_abs1(_a[(i * _n) + best]))
                     {
                         best = j;
                     }
                 }
 
-                ra = d_internal_cmat_d_abs_c(_a[(i * _n) + best]);
+                ra = d_internal_cmat_abs_c(_a[(i * _n) + best]);
             }
 
             // a zero norm, through underflow: nothing to bring near
@@ -658,12 +658,12 @@ d_cmat_d_balance_c(
 
             for (j = k; j < _n; ++j)
             {
-                _a[(i * _n) + j] = d_cplx_d_mul_real(_a[(i * _n) + j], g);
+                _a[(i * _n) + j] = d_cplx_mul_real(_a[(i * _n) + j], g);
             }
 
             for (j = 0u; j <= l; ++j)
             {
-                _a[(j * _n) + i] = d_cplx_d_mul_real(_a[(j * _n) + i], f);
+                _a[(j * _n) + i] = d_cplx_mul_real(_a[(j * _n) + i], f);
             }
         }
     }
@@ -674,7 +674,7 @@ d_cmat_d_balance_c(
     return;
 }
 
-// d_internal_cmat_d_reflector_c
+// d_internal_cmat_reflector_c
 //   the elementary reflector H = I - tau v v^H, v = (1, x), x the _count
 // entries _x[0], _x[_stride], ..., that takes (*_alpha, x) to (beta, 0) with
 // beta real, as LAPACK's zlarfg: beta = -sign(re alpha) times the norm of
@@ -684,7 +684,7 @@ d_cmat_d_balance_c(
 // becomes beta, _x v's tail, and tau is returned: 0, H = I, where x is zero
 // and alpha real.
 D_MATH_FN_KERNEL struct dj_cplx_d
-d_internal_cmat_d_reflector_c(
+d_internal_cmat_reflector_c(
     struct dj_cplx_d* _alpha,
     struct dj_cplx_d* _x,
     size_t            _count,
@@ -693,13 +693,13 @@ d_internal_cmat_d_reflector_c(
 {
     const double safmin = DBL_MIN / (DBL_EPSILON / (double)2);
     const double rsafmn = (double)1 / safmin;
-    double       xnorm  = d_internal_decomp_d_cnorm_c(_x, _count, _stride);
+    double       xnorm  = d_internal_decomp_cnorm_c(_x, _count, _stride);
     double       alphr  = _alpha->part[0];
     double       alphi  = _alpha->part[1];
     double       beta   = (double)0;
     size_t    knt    = 0u;
     size_t    i      = 0u;
-    struct dj_cplx_d tau = d_cplx_d_make((double)0, (double)0);
+    struct dj_cplx_d tau = d_cplx_make((double)0, (double)0);
 
     // x zero and alpha real: H = I
     if ( (xnorm == (double)0) &&
@@ -709,13 +709,13 @@ d_internal_cmat_d_reflector_c(
     }
 
     {
-        const double h = d_internal_cmat_d_hypot3_c(alphr, alphi, xnorm);
+        const double h = d_internal_cmat_hypot3_c(alphr, alphi, xnorm);
 
         beta = (alphr < (double)0) ? h : -h;
     }
 
     // beta below the safe minimum: lifted, and found again
-    if (d_internal_math_d_abs(beta) < safmin)
+    if (d_internal_math_abs(beta) < safmin)
     {
         do
         {
@@ -723,7 +723,7 @@ d_internal_cmat_d_reflector_c(
 
             for (i = 0u; i < _count; ++i)
             {
-                _x[i * _stride] = d_cplx_d_mul_real(_x[i * _stride],
+                _x[i * _stride] = d_cplx_mul_real(_x[i * _stride],
                                                       rsafmn);
             }
 
@@ -731,13 +731,13 @@ d_internal_cmat_d_reflector_c(
             alphi = alphi * rsafmn;
             alphr = alphr * rsafmn;
         }
-        while ( (d_internal_math_d_abs(beta) < safmin) &&
+        while ( (d_internal_math_abs(beta) < safmin) &&
                 (knt < 20u) );
 
-        xnorm = d_internal_decomp_d_cnorm_c(_x, _count, _stride);
+        xnorm = d_internal_decomp_cnorm_c(_x, _count, _stride);
 
         {
-            const double h = d_internal_cmat_d_hypot3_c(alphr, alphi, xnorm);
+            const double h = d_internal_cmat_hypot3_c(alphr, alphi, xnorm);
 
             beta = (alphr < (double)0) ? h : -h;
         }
@@ -746,15 +746,15 @@ d_internal_cmat_d_reflector_c(
     {
         const double diff = beta - alphr;
         const double mi   = -alphi;
-        const struct dj_cplx_d rec = d_internal_cmat_d_div(
-            d_cplx_d_make((double)1, (double)0),
-            d_cplx_d_make(alphr - beta, alphi));
+        const struct dj_cplx_d rec = d_internal_cmat_div(
+            d_cplx_make((double)1, (double)0),
+            d_cplx_make(alphr - beta, alphi));
 
-        tau = d_cplx_d_make(diff / beta, mi / beta);
+        tau = d_cplx_make(diff / beta, mi / beta);
 
         for (i = 0u; i < _count; ++i)
         {
-            _x[i * _stride] = d_internal_cmat_d_mul(rec, _x[i * _stride]);
+            _x[i * _stride] = d_internal_cmat_mul(rec, _x[i * _stride]);
         }
     }
 
@@ -764,12 +764,12 @@ d_internal_cmat_d_reflector_c(
         beta = beta * safmin;
     }
 
-    *_alpha = d_cplx_d_make(beta, (double)0);
+    *_alpha = d_cplx_make(beta, (double)0);
 
     return tau;
 }
 
-// d_cmat_d_hessenberg_q_c
+// d_cmat_hessenberg_q_c
 //   reduces rows and columns _ilo to _ihi of the complex n-by-n _h to upper
 // Hessenberg form in place by Householder reflectors, as LAPACK's zgehd2:
 // for each column from _ilo, the reflector H that zeroes it below the
@@ -779,7 +779,7 @@ d_internal_cmat_d_reflector_c(
 // receives Q, each reflector multiplied in on the right as it is made. The
 // entries below the subdiagonal end exactly zero.
 D_MATH_FN_KERNEL void
-d_cmat_d_hessenberg_q_c(
+d_cmat_hessenberg_q_c(
     struct dj_cplx_d* _h,
     size_t            _n,
     size_t            _ilo,
@@ -800,19 +800,19 @@ d_cmat_d_hessenberg_q_c(
     {
         const size_t             below = _ihi - i - 1u;
         struct dj_cplx_d       alpha = _h[((i + 1u) * _n) + i];
-        const struct dj_cplx_d tau   = d_internal_cmat_d_reflector_c(
+        const struct dj_cplx_d tau   = d_internal_cmat_reflector_c(
             &alpha,
             _h + (((((i + 2u) < _n) ? (i + 2u) : (_n - 1u)) * _n) + i),
             below,
             _n);
-        const struct dj_cplx_d ctau  = d_cplx_d_conj(tau);
+        const struct dj_cplx_d ctau  = d_cplx_conj(tau);
         size_t                   r     = 0u;
         size_t                   c     = 0u;
 
         _h[((i + 1u) * _n) + i] = alpha;
 
         // H = I: nothing to apply
-        if (!d_internal_cmat_d_is_zero(tau))
+        if (!d_internal_cmat_is_zero(tau))
         {
             // from the right, H: rows 0 to ihi, columns i + 1 to ihi
             for (r = 0u; r <= _ihi; ++r)
@@ -821,22 +821,22 @@ d_cmat_d_hessenberg_q_c(
 
                 for (c = i + 2u; c <= _ihi; ++c)
                 {
-                    w = d_cplx_d_add(w, d_internal_cmat_d_mul(_h[(r * _n) + c],
+                    w = d_cplx_add(w, d_internal_cmat_mul(_h[(r * _n) + c],
                                                          _h[(c * _n) + i]));
                 }
 
                 {
                     const struct dj_cplx_d t =
-                        d_internal_cmat_d_mul(tau, w);
+                        d_internal_cmat_mul(tau, w);
 
                     _h[(r * _n) + (i + 1u)] =
-                        d_cplx_d_sub(_h[(r * _n) + (i + 1u)], t);
+                        d_cplx_sub(_h[(r * _n) + (i + 1u)], t);
 
                     for (c = i + 2u; c <= _ihi; ++c)
                     {
-                        _h[(r * _n) + c] = d_internal_cmat_d_less_product(
+                        _h[(r * _n) + c] = d_internal_cmat_less_product(
                             _h[(r * _n) + c], t,
-                            d_cplx_d_conj(_h[(c * _n) + i]));
+                            d_cplx_conj(_h[(c * _n) + i]));
                     }
                 }
             }
@@ -848,21 +848,21 @@ d_cmat_d_hessenberg_q_c(
 
                 for (r = i + 2u; r <= _ihi; ++r)
                 {
-                    w = d_cplx_d_add(w, d_internal_cmat_d_mul(
-                                              d_cplx_d_conj(
+                    w = d_cplx_add(w, d_internal_cmat_mul(
+                                              d_cplx_conj(
                                                   _h[(r * _n) + i]),
                                               _h[(r * _n) + c]));
                 }
 
                 {
-                    const struct dj_cplx_d t = d_internal_cmat_d_mul(ctau, w);
+                    const struct dj_cplx_d t = d_internal_cmat_mul(ctau, w);
 
                     _h[((i + 1u) * _n) + c] =
-                        d_cplx_d_sub(_h[((i + 1u) * _n) + c], t);
+                        d_cplx_sub(_h[((i + 1u) * _n) + c], t);
 
                     for (r = i + 2u; r <= _ihi; ++r)
                     {
-                        _h[(r * _n) + c] = d_internal_cmat_d_less_product(
+                        _h[(r * _n) + c] = d_internal_cmat_less_product(
                             _h[(r * _n) + c], _h[(r * _n) + i], t);
                     }
                 }
@@ -877,24 +877,24 @@ d_cmat_d_hessenberg_q_c(
 
                     for (c = i + 2u; c <= _ihi; ++c)
                     {
-                        w = d_cplx_d_add(w, d_internal_cmat_d_mul(
+                        w = d_cplx_add(w, d_internal_cmat_mul(
                                                   _q[(r * _n) + c],
                                                   _h[(c * _n) + i]));
                     }
 
                     {
                         const struct dj_cplx_d t =
-                            d_internal_cmat_d_mul(tau, w);
+                            d_internal_cmat_mul(tau, w);
 
                         _q[(r * _n) + (i + 1u)] =
-                            d_cplx_d_sub(_q[(r * _n) + (i + 1u)], t);
+                            d_cplx_sub(_q[(r * _n) + (i + 1u)], t);
 
                         for (c = i + 2u; c <= _ihi; ++c)
                         {
                             _q[(r * _n) + c] =
-                                d_internal_cmat_d_less_product(
+                                d_internal_cmat_less_product(
                                     _q[(r * _n) + c], t,
-                                    d_cplx_d_conj(_h[(c * _n) + i]));
+                                    d_cplx_conj(_h[(c * _n) + i]));
                         }
                     }
                 }
@@ -904,14 +904,14 @@ d_cmat_d_hessenberg_q_c(
         // the reflector's vector, kept below the subdiagonal until now
         for (r = i + 2u; r <= _ihi; ++r)
         {
-            _h[(r * _n) + i] = d_cplx_d_make((double)0, (double)0);
+            _h[(r * _n) + i] = d_cplx_make((double)0, (double)0);
         }
     }
 
     return;
 }
 
-// d_cmat_d_schur_c
+// d_cmat_schur_c
 //   the eigenvalues of the complex n-by-n upper Hessenberg _h, rows and
 // columns _ilo to _ihi its unreduced part (the rest triangular), into
 // _values, by single-shift complex QR, as LAPACK's zlahqr: the subdiagonal
@@ -929,7 +929,7 @@ d_cmat_d_hessenberg_q_c(
 // order of T's diagonal. Returns whether all were found; if not, the rows
 // not reached take their diagonal entries.
 D_MATH_FN_KERNEL bool
-d_cmat_d_schur_c(
+d_cmat_schur_c(
     struct dj_cplx_d* _h,
     size_t            _n,
     size_t            _ilo,
@@ -945,7 +945,7 @@ d_cmat_d_schur_c(
     const double    ulp    = DBL_EPSILON;
     const double    tol    = (_tol > ulp) ? _tol : ulp;
     const bool   wantt  = (_z != NULL);
-    const struct dj_cplx_d zero = d_cplx_d_make((double)0, (double)0);
+    const struct dj_cplx_d zero = d_cplx_make((double)0, (double)0);
     size_t       nh     = 0u;
     double          smlnum = (double)0;
     size_t       i1     = 0u;
@@ -1004,24 +1004,24 @@ d_cmat_d_schur_c(
             if (h.part[1] != (double)0)
             {
                 const struct dj_cplx_d s1 =
-                    d_cplx_d_div_real(h, d_internal_cmat_d_abs1(h));
+                    d_cplx_div_real(h, d_internal_cmat_abs1(h));
                 const struct dj_cplx_d sc =
-                    d_cplx_d_div_real(d_cplx_d_conj(s1),
-                                        d_internal_cmat_d_abs_c(s1));
+                    d_cplx_div_real(d_cplx_conj(s1),
+                                        d_internal_cmat_abs_c(s1));
                 const size_t last = (jhi < (i + 1u)) ? jhi : (i + 1u);
 
                 _h[(i * _n) + (i - 1u)] =
-                    d_cplx_d_make(d_internal_cmat_d_abs_c(h), (double)0);
-                d_internal_cmat_d_turn(_h + ((i * _n) + i), (jhi - i) + 1u,
+                    d_cplx_make(d_internal_cmat_abs_c(h), (double)0);
+                d_internal_cmat_turn(_h + ((i * _n) + i), (jhi - i) + 1u,
                                          1u, sc);
-                d_internal_cmat_d_turn(_h + ((jlo * _n) + i),
+                d_internal_cmat_turn(_h + ((jlo * _n) + i),
                                          (last - jlo) + 1u, _n,
-                                         d_cplx_d_conj(sc));
+                                         d_cplx_conj(sc));
 
                 if (_z != NULL)
                 {
-                    d_internal_cmat_d_turn(_z + i, _n, _n,
-                                             d_cplx_d_conj(sc));
+                    d_internal_cmat_turn(_z + i, _n, _n,
+                                             d_cplx_conj(sc));
                 }
             }
         }
@@ -1058,15 +1058,15 @@ d_cmat_d_schur_c(
                 const struct dj_cplx_d hk = _h[(k * _n) + (k - 1u)];
                 double                      tst = (double)0;
 
-                if (d_internal_cmat_d_abs1(hk) <= smlnum)
+                if (d_internal_cmat_abs1(hk) <= smlnum)
                 {
                     break;
                 }
 
                 {
-                    const double d1 = d_internal_cmat_d_abs1(
+                    const double d1 = d_internal_cmat_abs1(
                                        _h[((k - 1u) * _n) + (k - 1u)]);
-                    const double d2 = d_internal_cmat_d_abs1(
+                    const double d2 = d_internal_cmat_abs1(
                                        _h[(k * _n) + k]);
 
                     tst = d1 + d2;
@@ -1077,33 +1077,33 @@ d_cmat_d_schur_c(
                 {
                     if (k >= (_ilo + 2u))
                     {
-                        tst = tst + d_internal_math_d_abs(
+                        tst = tst + d_internal_math_abs(
                                         _h[((k - 1u) * _n) + (k - 2u)].part[0]);
                     }
 
                     if ((k + 1u) <= _ihi)
                     {
-                        tst = tst + d_internal_math_d_abs(
+                        tst = tst + d_internal_math_abs(
                                         _h[((k + 1u) * _n) + k].part[0]);
                     }
                 }
 
                 {
-                    const double sub   = d_internal_math_d_abs(hk.part[0]);
+                    const double sub   = d_internal_math_abs(hk.part[0]);
                     const double bound = tol * tst;
 
                     // Ahues and Kressner's test
                     if (sub <= bound)
                     {
-                        const double e1   = d_internal_cmat_d_abs1(hk);
-                        const double e2   = d_internal_cmat_d_abs1(
+                        const double e1   = d_internal_cmat_abs1(hk);
+                        const double e2   = d_internal_cmat_abs1(
                                              _h[((k - 1u) * _n) + k]);
                         const double ab   = (e1 > e2) ? e1 : e2;
                         const double ba   = (e1 > e2) ? e2 : e1;
-                        const double hkk  = d_internal_cmat_d_abs1(
+                        const double hkk  = d_internal_cmat_abs1(
                                              _h[(k * _n) + k]);
-                        const double ad   = d_internal_cmat_d_abs1(
-                                             d_cplx_d_sub(
+                        const double ad   = d_internal_cmat_abs1(
+                                             d_cplx_sub(
                                                  _h[((k - 1u) * _n) +
                                                     (k - 1u)],
                                                  _h[(k * _n) + k]));
@@ -1163,64 +1163,64 @@ d_cmat_d_schur_c(
             // exceptional shifts, at the bottom, then at the top
             if ((kdefl % (2u * kexsh)) == 0u)
             {
-                const double s = dat1 * d_internal_math_d_abs(
+                const double s = dat1 * d_internal_math_abs(
                                          _h[(i * _n) + (i - 1u)].part[0]);
 
-                t = d_cplx_d_add_real(_h[(i * _n) + i], s);
+                t = d_cplx_add_real(_h[(i * _n) + i], s);
             }
             else if ((kdefl % kexsh) == 0u)
             {
-                const double s = dat1 * d_internal_math_d_abs(
+                const double s = dat1 * d_internal_math_abs(
                                          _h[((l + 1u) * _n) + l].part[0]);
 
-                t = d_cplx_d_add_real(_h[(l * _n) + l], s);
+                t = d_cplx_add_real(_h[(l * _n) + l], s);
             }
             // Wilkinson's
             else
             {
-                const struct dj_cplx_d u = d_internal_cmat_d_mul(
-                    d_internal_cmat_d_sqrt_c(_h[((i - 1u) * _n) + i]),
-                    d_internal_cmat_d_sqrt_c(_h[(i * _n) + (i - 1u)]));
-                double s = d_internal_cmat_d_abs1(u);
+                const struct dj_cplx_d u = d_internal_cmat_mul(
+                    d_internal_cmat_sqrt_c(_h[((i - 1u) * _n) + i]),
+                    d_internal_cmat_sqrt_c(_h[(i * _n) + (i - 1u)]));
+                double s = d_internal_cmat_abs1(u);
 
                 t = _h[(i * _n) + i];
 
                 if (s != (double)0)
                 {
-                    const struct dj_cplx_d x = d_cplx_d_mul_real(
-                        d_cplx_d_sub(_h[((i - 1u) * _n) + (i - 1u)], t),
+                    const struct dj_cplx_d x = d_cplx_mul_real(
+                        d_cplx_sub(_h[((i - 1u) * _n) + (i - 1u)], t),
                         (double)0.5);
-                    const double sx = d_internal_cmat_d_abs1(x);
+                    const double sx = d_internal_cmat_abs1(x);
                     struct dj_cplx_d y = zero;
 
                     s = (s > sx) ? s : sx;
 
                     {
-                        const struct dj_cplx_d xs = d_cplx_d_div_real(x, s);
-                        const struct dj_cplx_d us = d_cplx_d_div_real(u, s);
-                        const struct dj_cplx_d sq = d_cplx_d_add(
-                            d_internal_cmat_d_mul(xs, xs), d_internal_cmat_d_mul(us, us));
+                        const struct dj_cplx_d xs = d_cplx_div_real(x, s);
+                        const struct dj_cplx_d us = d_cplx_div_real(u, s);
+                        const struct dj_cplx_d sq = d_cplx_add(
+                            d_internal_cmat_mul(xs, xs), d_internal_cmat_mul(us, us));
 
-                        y = d_cplx_d_mul_real(
-                            d_internal_cmat_d_sqrt_c(sq), s);
+                        y = d_cplx_mul_real(
+                            d_internal_cmat_sqrt_c(sq), s);
                     }
 
                     // y's sign: the root nearer x
                     if (sx > (double)0)
                     {
-                        const struct dj_cplx_d xn = d_cplx_d_div_real(x, sx);
+                        const struct dj_cplx_d xn = d_cplx_div_real(x, sx);
                         const double p1  = xn.part[0] * y.part[0];
                         const double p2  = xn.part[1] * y.part[1];
                         const double dot = p1 + p2;
 
                         if (dot < (double)0)
                         {
-                            y = d_cplx_d_neg(y);
+                            y = d_cplx_neg(y);
                         }
                     }
 
-                    t = d_internal_cmat_d_less_product(
-                        t, u, d_internal_cmat_d_div(u, d_cplx_d_add(x, y)));
+                    t = d_internal_cmat_less_product(
+                        t, u, d_internal_cmat_div(u, d_cplx_add(x, y)));
                 }
             }
 
@@ -1229,30 +1229,30 @@ d_cmat_d_schur_c(
             {
                 const struct dj_cplx_d h11  = _h[(m * _n) + m];
                 const struct dj_cplx_d h22  = _h[((m + 1u) * _n) + (m + 1u)];
-                struct dj_cplx_d       h11s = d_cplx_d_sub(h11, t);
+                struct dj_cplx_d       h11s = d_cplx_sub(h11, t);
                 double                      h21  = _h[((m + 1u) * _n) + m].part[0];
                 const double                h10  = _h[(m * _n) + (m - 1u)].part[0];
                 double                      s    = (double)0;
 
                 {
-                    const double a1 = d_internal_cmat_d_abs1(h11s);
-                    const double a2 = d_internal_math_d_abs(h21);
+                    const double a1 = d_internal_cmat_abs1(h11s);
+                    const double a2 = d_internal_math_abs(h21);
 
                     s = a1 + a2;
                 }
 
-                h11s = d_cplx_d_div_real(h11s, s);
+                h11s = d_cplx_div_real(h11s, s);
                 h21  = h21 / s;
                 v[0] = h11s;
-                v[1] = d_cplx_d_make(h21, (double)0);
+                v[1] = d_cplx_make(h21, (double)0);
 
                 {
-                    const double a10 = d_internal_math_d_abs(h10);
-                    const double a21 = d_internal_math_d_abs(h21);
+                    const double a10 = d_internal_math_abs(h10);
+                    const double a21 = d_internal_math_abs(h21);
                     const double lhs = a10 * a21;
-                    const double e1  = d_internal_cmat_d_abs1(h11s);
-                    const double e2  = d_internal_cmat_d_abs1(h11);
-                    const double e3  = d_internal_cmat_d_abs1(h22);
+                    const double e1  = d_internal_cmat_abs1(h11s);
+                    const double e2  = d_internal_cmat_abs1(h11);
+                    const double e3  = d_internal_cmat_abs1(h22);
                     const double e23 = e2 + e3;
                     const double p   = e1 * e23;
                     const double rhs = ulp * p;
@@ -1269,21 +1269,21 @@ d_cmat_d_schur_c(
             if (m == l)
             {
                 const struct dj_cplx_d h11  = _h[(l * _n) + l];
-                struct dj_cplx_d       h11s = d_cplx_d_sub(h11, t);
+                struct dj_cplx_d       h11s = d_cplx_sub(h11, t);
                 double                      h21  = _h[((l + 1u) * _n) + l].part[0];
                 double                      s    = (double)0;
 
                 {
-                    const double a1 = d_internal_cmat_d_abs1(h11s);
-                    const double a2 = d_internal_math_d_abs(h21);
+                    const double a1 = d_internal_cmat_abs1(h11s);
+                    const double a2 = d_internal_math_abs(h21);
 
                     s = a1 + a2;
                 }
 
-                h11s = d_cplx_d_div_real(h11s, s);
+                h11s = d_cplx_div_real(h11s, s);
                 h21  = h21 / s;
                 v[0] = h11s;
-                v[1] = d_cplx_d_make(h21, (double)0);
+                v[1] = d_cplx_make(h21, (double)0);
             }
 
             // the single-shift step: the bulge made, then chased out
@@ -1302,7 +1302,7 @@ d_cmat_d_schur_c(
                     v[1] = _h[((k + 1u) * _n) + (k - 1u)];
                 }
 
-                t1 = d_internal_cmat_d_reflector_c(&v[0], &v[1], 1u, 1u);
+                t1 = d_internal_cmat_reflector_c(&v[0], &v[1], 1u, 1u);
 
                 if (k > m)
                 {
@@ -1311,31 +1311,31 @@ d_cmat_d_schur_c(
                 }
 
                 v2 = v[1];
-                t2 = d_internal_cmat_d_mul(t1, v2).part[0];
+                t2 = d_internal_cmat_mul(t1, v2).part[0];
 
                 // from the left: rows k and k + 1, columns k to i2
                 for (jj = k; jj <= i2; ++jj)
                 {
-                    const struct dj_cplx_d sum = d_cplx_d_add(
-                        d_internal_cmat_d_mul(d_cplx_d_conj(t1),
+                    const struct dj_cplx_d sum = d_cplx_add(
+                        d_internal_cmat_mul(d_cplx_conj(t1),
                                        _h[(k * _n) + jj]),
-                        d_cplx_d_mul_real(_h[((k + 1u) * _n) + jj], t2));
+                        d_cplx_mul_real(_h[((k + 1u) * _n) + jj], t2));
 
-                    _h[(k * _n) + jj] = d_cplx_d_sub(_h[(k * _n) + jj], sum);
-                    _h[((k + 1u) * _n) + jj] = d_internal_cmat_d_less_product(
+                    _h[(k * _n) + jj] = d_cplx_sub(_h[(k * _n) + jj], sum);
+                    _h[((k + 1u) * _n) + jj] = d_internal_cmat_less_product(
                         _h[((k + 1u) * _n) + jj], sum, v2);
                 }
 
                 // from the right: rows i1 to min(k + 2, i)
                 for (jj = i1; jj <= last; ++jj)
                 {
-                    const struct dj_cplx_d sum = d_cplx_d_add(
-                        d_internal_cmat_d_mul(t1, _h[(jj * _n) + k]),
-                        d_cplx_d_mul_real(_h[(jj * _n) + (k + 1u)], t2));
+                    const struct dj_cplx_d sum = d_cplx_add(
+                        d_internal_cmat_mul(t1, _h[(jj * _n) + k]),
+                        d_cplx_mul_real(_h[(jj * _n) + (k + 1u)], t2));
 
-                    _h[(jj * _n) + k] = d_cplx_d_sub(_h[(jj * _n) + k], sum);
-                    _h[(jj * _n) + (k + 1u)] = d_internal_cmat_d_less_product(
-                        _h[(jj * _n) + (k + 1u)], sum, d_cplx_d_conj(v2));
+                    _h[(jj * _n) + k] = d_cplx_sub(_h[(jj * _n) + k], sum);
+                    _h[(jj * _n) + (k + 1u)] = d_internal_cmat_less_product(
+                        _h[(jj * _n) + (k + 1u)], sum, d_cplx_conj(v2));
                 }
 
                 // Z's columns
@@ -1343,16 +1343,16 @@ d_cmat_d_schur_c(
                 {
                     for (jj = 0u; jj < _n; ++jj)
                     {
-                        const struct dj_cplx_d sum = d_cplx_d_add(
-                            d_internal_cmat_d_mul(t1, _z[(jj * _n) + k]),
-                            d_cplx_d_mul_real(_z[(jj * _n) + (k + 1u)], t2));
+                        const struct dj_cplx_d sum = d_cplx_add(
+                            d_internal_cmat_mul(t1, _z[(jj * _n) + k]),
+                            d_cplx_mul_real(_z[(jj * _n) + (k + 1u)], t2));
 
-                        _z[(jj * _n) + k] = d_cplx_d_sub(_z[(jj * _n) + k],
+                        _z[(jj * _n) + k] = d_cplx_sub(_z[(jj * _n) + k],
                                                            sum);
                         _z[(jj * _n) + (k + 1u)] =
-                            d_internal_cmat_d_less_product(
+                            d_internal_cmat_less_product(
                                 _z[(jj * _n) + (k + 1u)], sum,
-                                d_cplx_d_conj(v2));
+                                d_cplx_conj(v2));
                     }
                 }
 
@@ -1360,19 +1360,19 @@ d_cmat_d_schur_c(
                 if ( (k == m) &&
                      (m > l) )
                 {
-                    const struct dj_cplx_d one_less = d_cplx_d_sub(
-                        d_cplx_d_make((double)1, (double)0), t1);
-                    const struct dj_cplx_d temp = d_cplx_d_div_real(
-                        one_less, d_internal_cmat_d_abs_c(one_less));
-                    const struct dj_cplx_d ctemp = d_cplx_d_conj(temp);
+                    const struct dj_cplx_d one_less = d_cplx_sub(
+                        d_cplx_make((double)1, (double)0), t1);
+                    const struct dj_cplx_d temp = d_cplx_div_real(
+                        one_less, d_internal_cmat_abs_c(one_less));
+                    const struct dj_cplx_d ctemp = d_cplx_conj(temp);
 
                     _h[((m + 1u) * _n) + m] =
-                        d_internal_cmat_d_mul(_h[((m + 1u) * _n) + m], ctemp);
+                        d_internal_cmat_mul(_h[((m + 1u) * _n) + m], ctemp);
 
                     if ((m + 2u) <= i)
                     {
                         _h[((m + 2u) * _n) + (m + 1u)] =
-                            d_internal_cmat_d_mul(_h[((m + 2u) * _n) + (m + 1u)],
+                            d_internal_cmat_mul(_h[((m + 2u) * _n) + (m + 1u)],
                                            temp);
                     }
 
@@ -1382,17 +1382,17 @@ d_cmat_d_schur_c(
                         {
                             if (i2 > jj)
                             {
-                                d_internal_cmat_d_turn(
+                                d_internal_cmat_turn(
                                     _h + ((jj * _n) + (jj + 1u)), i2 - jj,
                                     1u, temp);
                             }
 
-                            d_internal_cmat_d_turn(_h + ((i1 * _n) + jj),
+                            d_internal_cmat_turn(_h + ((i1 * _n) + jj),
                                                      jj - i1, _n, ctemp);
 
                             if (_z != NULL)
                             {
-                                d_internal_cmat_d_turn(_z + jj, _n, _n,
+                                d_internal_cmat_turn(_z + jj, _n, _n,
                                                          ctemp);
                             }
                         }
@@ -1406,25 +1406,25 @@ d_cmat_d_schur_c(
 
                 if (temp0.part[1] != (double)0)
                 {
-                    const double rtemp = d_internal_cmat_d_abs_c(temp0);
+                    const double rtemp = d_internal_cmat_abs_c(temp0);
                     const struct dj_cplx_d temp =
-                        d_cplx_d_div_real(temp0, rtemp);
+                        d_cplx_div_real(temp0, rtemp);
 
-                    _h[(i * _n) + (i - 1u)] = d_cplx_d_make(rtemp, (double)0);
+                    _h[(i * _n) + (i - 1u)] = d_cplx_make(rtemp, (double)0);
 
                     if (i2 > i)
                     {
-                        d_internal_cmat_d_turn(_h + ((i * _n) + (i + 1u)),
+                        d_internal_cmat_turn(_h + ((i * _n) + (i + 1u)),
                                                  i2 - i, 1u,
-                                                 d_cplx_d_conj(temp));
+                                                 d_cplx_conj(temp));
                     }
 
-                    d_internal_cmat_d_turn(_h + ((i1 * _n) + i), i - i1,
+                    d_internal_cmat_turn(_h + ((i1 * _n) + i), i - i1,
                                              _n, temp);
 
                     if (_z != NULL)
                     {
-                        d_internal_cmat_d_turn(_z + i, _n, _n, temp);
+                        d_internal_cmat_turn(_z + i, _n, _n, temp);
                     }
                 }
             }
@@ -1439,7 +1439,7 @@ d_cmat_d_schur_c(
     return true;
 }
 
-// d_cmat_d_schur_vectors_c
+// d_cmat_schur_vectors_c
 //   the right eigenvectors of the n-by-n upper triangular complex Schur
 // form _t, back-transformed by the Schur vectors, as LAPACK's ztrevc with
 // job 'B': _vr holds Z on entry, and on exit the eigenvectors of Z T Z^H,
@@ -1449,7 +1449,7 @@ d_cmat_d_schur_c(
 // the next step could overflow, as LAPACK's dtrevc does for its blocks of
 // one; then Z x. _x (n entries) and _norms (n) are scratch.
 D_MATH_FN_KERNEL void
-d_cmat_d_schur_vectors_c(
+d_cmat_schur_vectors_c(
     const struct dj_cplx_d* _t,
     size_t                  _n,
     struct dj_cplx_d*       _vr,
@@ -1481,7 +1481,7 @@ d_cmat_d_schur_vectors_c(
         for (k = 0u; k < j; ++k)
         {
             _norms[j] = _norms[j] +
-                        d_internal_cmat_d_abs1(_t[(k * _n) + j]);
+                        d_internal_cmat_abs1(_t[(k * _n) + j]);
         }
     }
 
@@ -1493,33 +1493,33 @@ d_cmat_d_schur_vectors_c(
         size_t                   jj   = 0u;
 
         {
-            const double u = ulp * d_internal_cmat_d_abs1(w);
+            const double u = ulp * d_internal_cmat_abs1(w);
 
             smin = (u > smlnum) ? u : smlnum;
         }
 
-        _x[ki] = d_cplx_d_make((double)1, (double)0);
+        _x[ki] = d_cplx_make((double)1, (double)0);
 
         for (k = 0u; k < ki; ++k)
         {
-            _x[k] = d_cplx_d_neg(_t[(k * _n) + ki]);
+            _x[k] = d_cplx_neg(_t[(k * _n) + ki]);
         }
 
         // (T(0..ki-1, 0..ki-1) - w) x = scale x, the last row first
         for (jj = ki; jj > 0u; --jj)
         {
             const size_t       jr    = jj - 1u;
-            struct dj_cplx_d c     = d_cplx_d_sub(_t[(jr * _n) + jr], w);
+            struct dj_cplx_d c     = d_cplx_sub(_t[(jr * _n) + jr], w);
             struct dj_cplx_d xj    = _x[jr];
             double                scale = (double)1;
-            double                cnorm = d_internal_cmat_d_abs1(c);
-            const double          bnorm = d_internal_cmat_d_abs1(xj);
+            double                cnorm = d_internal_cmat_abs1(c);
+            const double          bnorm = d_internal_cmat_abs1(xj);
             double                xnorm = (double)0;
 
             // a divisor below smin: smin
             if (cnorm < smin)
             {
-                c     = d_cplx_d_make(smin, (double)0);
+                c     = d_cplx_make(smin, (double)0);
                 cnorm = smin;
             }
 
@@ -1535,8 +1535,8 @@ d_cmat_d_schur_vectors_c(
                 }
             }
 
-            xj    = d_internal_cmat_d_div(d_cplx_d_mul_real(xj, scale), c);
-            xnorm = d_internal_cmat_d_abs1(xj);
+            xj    = d_internal_cmat_div(d_cplx_mul_real(xj, scale), c);
+            xnorm = d_internal_cmat_abs1(xj);
 
             // x scaled down where the update could overflow
             if (xnorm > (double)1)
@@ -1545,7 +1545,7 @@ d_cmat_d_schur_vectors_c(
 
                 if (_norms[jr] > bound)
                 {
-                    xj    = d_cplx_d_div_real(xj, xnorm);
+                    xj    = d_cplx_div_real(xj, xnorm);
                     scale = scale / xnorm;
                 }
             }
@@ -1554,7 +1554,7 @@ d_cmat_d_schur_vectors_c(
             {
                 for (k = 0u; k <= ki; ++k)
                 {
-                    _x[k] = d_cplx_d_mul_real(_x[k], scale);
+                    _x[k] = d_cplx_mul_real(_x[k], scale);
                 }
             }
 
@@ -1562,7 +1562,7 @@ d_cmat_d_schur_vectors_c(
 
             for (k = 0u; k < jr; ++k)
             {
-                _x[k] = d_internal_cmat_d_less_product(
+                _x[k] = d_internal_cmat_less_product(
                     _x[k], xj, _t[(k * _n) + jr]);
             }
         }
@@ -1571,7 +1571,7 @@ d_cmat_d_schur_vectors_c(
         if (ki > 0u)
         {
             const struct dj_cplx_d beta = _x[ki];
-            const bool beta_zero = d_internal_cmat_d_is_zero(beta);
+            const bool beta_zero = d_internal_cmat_is_zero(beta);
             const bool beta_one  = ( (beta.part[0] == (double)1) &&
                                      (beta.part[1] == (double)0) );
 
@@ -1579,11 +1579,11 @@ d_cmat_d_schur_vectors_c(
             {
                 if (beta_zero)
                 {
-                    _vr[(r * _n) + ki] = d_cplx_d_make((double)0, (double)0);
+                    _vr[(r * _n) + ki] = d_cplx_make((double)0, (double)0);
                 }
                 else if (!beta_one)
                 {
-                    _vr[(r * _n) + ki] = d_internal_cmat_d_mul(beta,
+                    _vr[(r * _n) + ki] = d_internal_cmat_mul(beta,
                                                         _vr[(r * _n) + ki]);
                 }
             }
@@ -1594,9 +1594,9 @@ d_cmat_d_schur_vectors_c(
 
                 for (r = 0u; r < _n; ++r)
                 {
-                    _vr[(r * _n) + ki] = d_cplx_d_add(
+                    _vr[(r * _n) + ki] = d_cplx_add(
                         _vr[(r * _n) + ki],
-                        d_internal_cmat_d_mul(temp, _vr[(r * _n) + k]));
+                        d_internal_cmat_mul(temp, _vr[(r * _n) + k]));
                 }
             }
         }
@@ -1608,18 +1608,18 @@ d_cmat_d_schur_vectors_c(
 
             for (r = 1u; r < _n; ++r)
             {
-                if (d_internal_cmat_d_abs1(_vr[(r * _n) + ki]) >
-                    d_internal_cmat_d_abs1(_vr[(best * _n) + ki]))
+                if (d_internal_cmat_abs1(_vr[(r * _n) + ki]) >
+                    d_internal_cmat_abs1(_vr[(best * _n) + ki]))
                 {
                     best = r;
                 }
             }
 
-            remax = (double)1 / d_internal_cmat_d_abs1(_vr[(best * _n) + ki]);
+            remax = (double)1 / d_internal_cmat_abs1(_vr[(best * _n) + ki]);
 
             for (r = 0u; r < _n; ++r)
             {
-                _vr[(r * _n) + ki] = d_cplx_d_mul_real(_vr[(r * _n) + ki],
+                _vr[(r * _n) + ki] = d_cplx_mul_real(_vr[(r * _n) + ki],
                                                          remax);
             }
         }
@@ -1628,12 +1628,12 @@ d_cmat_d_schur_vectors_c(
     return;
 }
 
-// d_internal_cmat_d_unit_vectors_c
+// d_internal_cmat_unit_vectors_c
 //   the eigenvectors in the columns of the n-by-n _v made of unit length,
 // in place, each turned so that its entry of largest modulus (the first
 // among equals) is real and positive.
 D_MATH_FN_KERNEL void
-d_internal_cmat_d_unit_vectors_c(
+d_internal_cmat_unit_vectors_c(
     struct dj_cplx_d* _v,
     size_t            _n
 )
@@ -1664,27 +1664,27 @@ d_internal_cmat_d_unit_vectors_c(
             }
         }
 
-        modulus = d_internal_cmat_d_abs_c(_v[(best * _n) + j]);
+        modulus = d_internal_cmat_abs_c(_v[(best * _n) + j]);
 
         // turned so that the largest entry is real and positive
         {
             const double ur = _v[(best * _n) + j].part[0] / modulus;
             const double ui = _v[(best * _n) + j].part[1] / modulus;
-            const struct dj_cplx_d u = d_cplx_d_make(ur, -ui);
+            const struct dj_cplx_d u = d_cplx_make(ur, -ui);
 
             for (r = 0u; r < _n; ++r)
             {
                 _v[(r * _n) + j] = (r == best)
-                    ? d_cplx_d_make(modulus, (double)0)
-                    : d_internal_cmat_d_mul(_v[(r * _n) + j], u);
+                    ? d_cplx_make(modulus, (double)0)
+                    : d_internal_cmat_mul(_v[(r * _n) + j], u);
             }
         }
 
-        norm = d_internal_decomp_d_cnorm_c(_v + j, _n, _n);
+        norm = d_internal_decomp_cnorm_c(_v + j, _n, _n);
 
         for (r = 0u; r < _n; ++r)
         {
-            _v[(r * _n) + j] = d_cplx_d_div_real(_v[(r * _n) + j], norm);
+            _v[(r * _n) + j] = d_cplx_div_real(_v[(r * _n) + j], norm);
         }
 
         _v[(best * _n) + j].part[1] = (double)0;
@@ -1693,16 +1693,16 @@ d_internal_cmat_d_unit_vectors_c(
     return;
 }
 
-// d_cmat_d_eigen_c
+// d_cmat_eigen_c
 //   the eigenvalues of the complex n-by-n _a and, unless _vectors is NULL,
 // an eigenvector for each, as LAPACK's zgeev finds them, and decomp.h's
-// d_decomp_d_eigen_c a real matrix's: _a scaled by a power of two to a
-// largest part in [1, 2), exactly; balanced (d_cmat_d_balance_c);
-// reduced to Hessenberg form (d_cmat_d_hessenberg_q_c); its complex
-// Schur form found by single-shift QR (d_cmat_d_schur_c), at most
+// d_decomp_eigen_c a real matrix's: _a scaled by a power of two to a
+// largest part in [1, 2), exactly; balanced (d_cmat_balance_c);
+// reduced to Hessenberg form (d_cmat_hessenberg_q_c); its complex
+// Schur form found by single-shift QR (d_cmat_schur_c), at most
 // _max_iter steps, _tol its deflation's tolerance (the epsilon where
 // smaller); and each eigenvector from the Schur form by back-substitution
-// (d_cmat_d_schur_vectors_c), back-transformed, of unit length with its
+// (d_cmat_schur_vectors_c), back-transformed, of unit length with its
 // entry of largest modulus real and positive (the first among equals).
 // _values receives the eigenvalues, ascending by real part, then by
 // imaginary part, and column j of the row-major n-by-n _vectors the
@@ -1715,7 +1715,7 @@ d_internal_cmat_d_unit_vectors_c(
 // and returns false; the zero matrix has zero eigenvalues and the
 // identity's columns.
 D_MATH_FN_KERNEL bool
-d_cmat_d_eigen_c(
+d_cmat_eigen_c(
     struct dj_cplx_d* _a,
     size_t            _n,
     struct dj_cplx_d* _values,
@@ -1727,10 +1727,10 @@ d_cmat_d_eigen_c(
     double            _tol
 )
 {
-    const struct dj_internal_decomp_d_scaling sc =
-        d_internal_cmat_d_scaling_of(_a, _n * _n);
+    const struct dj_internal_decomp_scaling sc =
+        d_internal_cmat_scaling_of(_a, _n * _n);
     const struct dj_cplx_d not_a_number =
-        d_cplx_d_make(d_internal_math_d_nan(), d_internal_math_d_nan());
+        d_cplx_make(d_internal_math_nan(), d_internal_math_nan());
     double*                scale     = _rwork;
     struct dj_cplx_d* z         = NULL;
     size_t              ilo       = 0u;
@@ -1769,7 +1769,7 @@ d_cmat_d_eigen_c(
     {
         for (i = 0u; i < _n; ++i)
         {
-            _values[i] = d_cplx_d_make((double)0, (double)0);
+            _values[i] = d_cplx_make((double)0, (double)0);
         }
 
         if (_vectors != NULL)
@@ -1779,7 +1779,7 @@ d_cmat_d_eigen_c(
                 for (k = 0u; k < _n; ++k)
                 {
                     _vectors[(i * _n) + k] =
-                        d_cplx_d_make((i == k) ? (double)1 : (double)0, (double)0);
+                        d_cplx_make((i == k) ? (double)1 : (double)0, (double)0);
                 }
             }
         }
@@ -1800,7 +1800,7 @@ d_cmat_d_eigen_c(
         }
     }
 
-    d_cmat_d_balance_c(_a, _n, _perm, scale, &ilo, &ihi);
+    d_cmat_balance_c(_a, _n, _perm, scale, &ilo, &ihi);
 
     // Q, then Z, from the identity
     if (_vectors != NULL)
@@ -1812,14 +1812,14 @@ d_cmat_d_eigen_c(
             for (k = 0u; k < _n; ++k)
             {
                 z[(i * _n) + k] =
-                    d_cplx_d_make((i == k) ? (double)1 : (double)0, (double)0);
+                    d_cplx_make((i == k) ? (double)1 : (double)0, (double)0);
             }
         }
     }
 
-    d_cmat_d_hessenberg_q_c(_a, _n, ilo, ihi, z);
+    d_cmat_hessenberg_q_c(_a, _n, ilo, ihi, z);
 
-    converged = d_cmat_d_schur_c(_a, _n, ilo, ihi, z, _values, _max_iter,
+    converged = d_cmat_schur_c(_a, _n, ilo, ihi, z, _values, _max_iter,
                                     _tol);
 
     // the eigenvectors, or NaNs where the iteration stopped short
@@ -1827,16 +1827,16 @@ d_cmat_d_eigen_c(
     {
         if (converged)
         {
-            d_cmat_d_schur_vectors_c(_a, _n, z, z + (_n * _n),
+            d_cmat_schur_vectors_c(_a, _n, z, z + (_n * _n),
                                         _rwork + _n);
-            d_cmat_d_balance_back(z, _n, _n, _perm, scale, ilo, ihi);
+            d_cmat_balance_back(z, _n, _n, _perm, scale, ilo, ihi);
 
             for (i = 0u; i < (_n * _n); ++i)
             {
                 _vectors[i] = z[i];
             }
 
-            d_internal_cmat_d_unit_vectors_c(_vectors, _n);
+            d_internal_cmat_unit_vectors_c(_vectors, _n);
         }
         else
         {
@@ -1899,24 +1899,24 @@ d_cmat_d_eigen_c(
     return converged;
 }
 
-// d_internal_cmat_d_abs
-//   |_z|, the modulus, by d_internal_decomp_d_hypot: neither
+// d_internal_cmat_abs
+//   |_z|, the modulus, by d_internal_decomp_hypot: neither
 // overflowing nor underflowing on the way, the same bits in both forms.
 D_MATH_FN_RT double
-d_internal_cmat_d_abs(
+d_internal_cmat_abs(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_decomp_d_hypot(_z.part[0], _z.part[1]);
+    return d_internal_decomp_hypot(_z.part[0], _z.part[1]);
 }
 
-// d_internal_cmat_d_sqrt
+// d_internal_cmat_sqrt
 //   the principal square root of _z, as the shifts need it: t = sqrt((|z| +
 // |x|) / 2), each half taken first, then (t, y / (2 t)) where x >= 0, else
 // (|y| / (2 t), +-t) with y's sign - on the core's real roots, the same bits
 // in both forms; 0 for 0.
 D_MATH_FN_RT struct dj_cplx_d
-d_internal_cmat_d_sqrt(
+d_internal_cmat_sqrt(
     struct dj_cplx_d _z
 )
 {
@@ -1924,47 +1924,47 @@ d_internal_cmat_d_sqrt(
     const double y = _z.part[1];
 
     // zero: zero
-    if (d_internal_cmat_d_is_zero(_z))
+    if (d_internal_cmat_is_zero(_z))
     {
-        return d_cplx_d_make((double)0, (double)0);
+        return d_cplx_make((double)0, (double)0);
     }
 
     {
-        const double m    = d_internal_decomp_d_hypot(x, y);
-        const double ax   = d_internal_math_d_abs(x);
+        const double m    = d_internal_decomp_hypot(x, y);
+        const double ax   = d_internal_math_abs(x);
         const double hm   = m / (double)2;
         const double hx   = ax / (double)2;
         const double sum  = hm + hx;
-        const double t    = d_math_d_sqrt(sum);
+        const double t    = d_math_sqrt(sum);
         const double twot = (double)2 * t;
 
         if (x >= (double)0)
         {
-            return d_cplx_d_make(t, y / twot);
+            return d_cplx_make(t, y / twot);
         }
 
         {
-            const double ay = d_internal_math_d_abs(y);
+            const double ay = d_internal_math_abs(y);
 
-            return d_cplx_d_make(ay / twot, (y < (double)0) ? -t : t);
+            return d_cplx_make(ay / twot, (y < (double)0) ? -t : t);
         }
     }
 }
 
-// d_internal_cmat_d_hypot3
+// d_internal_cmat_hypot3
 //   sqrt(_x^2 + _y^2 + _z^2), as LAPACK's dlapy3: the largest magnitude
 // times the root of the sum of the squared ratios to it; the sum of the
 // magnitudes where that is zero.
 D_MATH_FN_RT double
-d_internal_cmat_d_hypot3(
+d_internal_cmat_hypot3(
     double _x,
     double _y,
     double _z
 )
 {
-    const double ax = d_internal_math_d_abs(_x);
-    const double ay = d_internal_math_d_abs(_y);
-    const double az = d_internal_math_d_abs(_z);
+    const double ax = d_internal_math_abs(_x);
+    const double ay = d_internal_math_abs(_y);
+    const double az = d_internal_math_abs(_z);
     const double w1 = (ax > ay) ? ax : ay;
     const double w  = (w1 > az) ? w1 : az;
 
@@ -1986,22 +1986,22 @@ d_internal_cmat_d_hypot3(
         const double zz = rz * rz;
         const double s1 = xx + yy;
         const double s2 = s1 + zz;
-        const double r  = d_math_d_sqrt(s2);
+        const double r  = d_math_sqrt(s2);
 
         return w * r;
     }
 }
 
-// d_cmat_d_balance
+// d_cmat_balance
 //   balances the complex n-by-n _a in place, as LAPACK's zgebal does with
-// job 'B', and decomp.h's d_decomp_d_balance for a real one: the rows
+// job 'B', and decomp.h's d_decomp_balance for a real one: the rows
 // and columns that isolate an eigenvalue permuted to the ends, then each
 // row and column inside *_ilo..*_ihi scaled by a power of two while that
 // brings the sum of their norms below 0.95 of what it was. _scale (n)
 // receives the factors, 1 outside; _perm (n), unless NULL, each row's swap.
 // Indices count from 0.
 D_MATH_FN_KERNEL_RT void
-d_cmat_d_balance(
+d_cmat_balance(
     struct dj_cplx_d* _a,
     size_t            _n,
     size_t*           _perm,
@@ -2055,7 +2055,7 @@ d_cmat_d_balance(
             for (j = 0u; j <= l; ++j)
             {
                 if ( (i != j) &&
-                     (!d_internal_cmat_d_is_zero(_a[(i * _n) + j])) )
+                     (!d_internal_cmat_is_zero(_a[(i * _n) + j])) )
                 {
                     canswap = false;
 
@@ -2073,7 +2073,7 @@ d_cmat_d_balance(
 
                 if (i != l)
                 {
-                    d_internal_cmat_d_swap_isolated(_a, _n, i, l, k, l);
+                    d_internal_cmat_swap_isolated(_a, _n, i, l, k, l);
                 }
 
                 noconv = true;
@@ -2105,7 +2105,7 @@ d_cmat_d_balance(
             for (i = k; i <= l; ++i)
             {
                 if ( (i != j) &&
-                     (!d_internal_cmat_d_is_zero(_a[(i * _n) + j])) )
+                     (!d_internal_cmat_is_zero(_a[(i * _n) + j])) )
                 {
                     canswap = false;
 
@@ -2123,7 +2123,7 @@ d_cmat_d_balance(
 
                 if (j != k)
                 {
-                    d_internal_cmat_d_swap_isolated(_a, _n, j, k, k, l);
+                    d_internal_cmat_swap_isolated(_a, _n, j, k, k, l);
                 }
 
                 noconv = true;
@@ -2148,9 +2148,9 @@ d_cmat_d_balance(
         for (i = k; i <= l; ++i)
         {
             const size_t count = (l - k) + 1u;
-            double          c     = d_internal_decomp_d_cnorm(
+            double          c     = d_internal_decomp_cnorm(
                                      _a + ((k * _n) + i), count, _n);
-            double          r     = d_internal_decomp_d_cnorm(
+            double          r     = d_internal_decomp_cnorm(
                                      _a + ((i * _n) + k), count, 1u);
             double          ca    = (double)0;
             double          ra    = (double)0;
@@ -2164,26 +2164,26 @@ d_cmat_d_balance(
 
                 for (j = 1u; j <= l; ++j)
                 {
-                    if (d_internal_cmat_d_abs1(_a[(j * _n) + i]) >
-                        d_internal_cmat_d_abs1(_a[(best * _n) + i]))
+                    if (d_internal_cmat_abs1(_a[(j * _n) + i]) >
+                        d_internal_cmat_abs1(_a[(best * _n) + i]))
                     {
                         best = j;
                     }
                 }
 
-                ca = d_internal_cmat_d_abs(_a[(best * _n) + i]);
+                ca = d_internal_cmat_abs(_a[(best * _n) + i]);
                 best = k;
 
                 for (j = k + 1u; j < _n; ++j)
                 {
-                    if (d_internal_cmat_d_abs1(_a[(i * _n) + j]) >
-                        d_internal_cmat_d_abs1(_a[(i * _n) + best]))
+                    if (d_internal_cmat_abs1(_a[(i * _n) + j]) >
+                        d_internal_cmat_abs1(_a[(i * _n) + best]))
                     {
                         best = j;
                     }
                 }
 
-                ra = d_internal_cmat_d_abs(_a[(i * _n) + best]);
+                ra = d_internal_cmat_abs(_a[(i * _n) + best]);
             }
 
             // a zero norm, through underflow: nothing to bring near
@@ -2282,12 +2282,12 @@ d_cmat_d_balance(
 
             for (j = k; j < _n; ++j)
             {
-                _a[(i * _n) + j] = d_cplx_d_mul_real(_a[(i * _n) + j], g);
+                _a[(i * _n) + j] = d_cplx_mul_real(_a[(i * _n) + j], g);
             }
 
             for (j = 0u; j <= l; ++j)
             {
-                _a[(j * _n) + i] = d_cplx_d_mul_real(_a[(j * _n) + i], f);
+                _a[(j * _n) + i] = d_cplx_mul_real(_a[(j * _n) + i], f);
             }
         }
     }
@@ -2298,7 +2298,7 @@ d_cmat_d_balance(
     return;
 }
 
-// d_internal_cmat_d_reflector
+// d_internal_cmat_reflector
 //   the elementary reflector H = I - tau v v^H, v = (1, x), x the _count
 // entries _x[0], _x[_stride], ..., that takes (*_alpha, x) to (beta, 0) with
 // beta real, as LAPACK's zlarfg: beta = -sign(re alpha) times the norm of
@@ -2308,7 +2308,7 @@ d_cmat_d_balance(
 // becomes beta, _x v's tail, and tau is returned: 0, H = I, where x is zero
 // and alpha real.
 D_MATH_FN_KERNEL_RT struct dj_cplx_d
-d_internal_cmat_d_reflector(
+d_internal_cmat_reflector(
     struct dj_cplx_d* _alpha,
     struct dj_cplx_d* _x,
     size_t            _count,
@@ -2317,13 +2317,13 @@ d_internal_cmat_d_reflector(
 {
     const double safmin = DBL_MIN / (DBL_EPSILON / (double)2);
     const double rsafmn = (double)1 / safmin;
-    double       xnorm  = d_internal_decomp_d_cnorm(_x, _count, _stride);
+    double       xnorm  = d_internal_decomp_cnorm(_x, _count, _stride);
     double       alphr  = _alpha->part[0];
     double       alphi  = _alpha->part[1];
     double       beta   = (double)0;
     size_t    knt    = 0u;
     size_t    i      = 0u;
-    struct dj_cplx_d tau = d_cplx_d_make((double)0, (double)0);
+    struct dj_cplx_d tau = d_cplx_make((double)0, (double)0);
 
     // x zero and alpha real: H = I
     if ( (xnorm == (double)0) &&
@@ -2333,13 +2333,13 @@ d_internal_cmat_d_reflector(
     }
 
     {
-        const double h = d_internal_cmat_d_hypot3(alphr, alphi, xnorm);
+        const double h = d_internal_cmat_hypot3(alphr, alphi, xnorm);
 
         beta = (alphr < (double)0) ? h : -h;
     }
 
     // beta below the safe minimum: lifted, and found again
-    if (d_internal_math_d_abs(beta) < safmin)
+    if (d_internal_math_abs(beta) < safmin)
     {
         do
         {
@@ -2347,7 +2347,7 @@ d_internal_cmat_d_reflector(
 
             for (i = 0u; i < _count; ++i)
             {
-                _x[i * _stride] = d_cplx_d_mul_real(_x[i * _stride],
+                _x[i * _stride] = d_cplx_mul_real(_x[i * _stride],
                                                       rsafmn);
             }
 
@@ -2355,13 +2355,13 @@ d_internal_cmat_d_reflector(
             alphi = alphi * rsafmn;
             alphr = alphr * rsafmn;
         }
-        while ( (d_internal_math_d_abs(beta) < safmin) &&
+        while ( (d_internal_math_abs(beta) < safmin) &&
                 (knt < 20u) );
 
-        xnorm = d_internal_decomp_d_cnorm(_x, _count, _stride);
+        xnorm = d_internal_decomp_cnorm(_x, _count, _stride);
 
         {
-            const double h = d_internal_cmat_d_hypot3(alphr, alphi, xnorm);
+            const double h = d_internal_cmat_hypot3(alphr, alphi, xnorm);
 
             beta = (alphr < (double)0) ? h : -h;
         }
@@ -2370,15 +2370,15 @@ d_internal_cmat_d_reflector(
     {
         const double diff = beta - alphr;
         const double mi   = -alphi;
-        const struct dj_cplx_d rec = d_internal_cmat_d_div(
-            d_cplx_d_make((double)1, (double)0),
-            d_cplx_d_make(alphr - beta, alphi));
+        const struct dj_cplx_d rec = d_internal_cmat_div(
+            d_cplx_make((double)1, (double)0),
+            d_cplx_make(alphr - beta, alphi));
 
-        tau = d_cplx_d_make(diff / beta, mi / beta);
+        tau = d_cplx_make(diff / beta, mi / beta);
 
         for (i = 0u; i < _count; ++i)
         {
-            _x[i * _stride] = d_internal_cmat_d_mul(rec, _x[i * _stride]);
+            _x[i * _stride] = d_internal_cmat_mul(rec, _x[i * _stride]);
         }
     }
 
@@ -2388,12 +2388,12 @@ d_internal_cmat_d_reflector(
         beta = beta * safmin;
     }
 
-    *_alpha = d_cplx_d_make(beta, (double)0);
+    *_alpha = d_cplx_make(beta, (double)0);
 
     return tau;
 }
 
-// d_cmat_d_hessenberg_q
+// d_cmat_hessenberg_q
 //   reduces rows and columns _ilo to _ihi of the complex n-by-n _h to upper
 // Hessenberg form in place by Householder reflectors, as LAPACK's zgehd2:
 // for each column from _ilo, the reflector H that zeroes it below the
@@ -2403,7 +2403,7 @@ d_internal_cmat_d_reflector(
 // receives Q, each reflector multiplied in on the right as it is made. The
 // entries below the subdiagonal end exactly zero.
 D_MATH_FN_KERNEL_RT void
-d_cmat_d_hessenberg_q(
+d_cmat_hessenberg_q(
     struct dj_cplx_d* _h,
     size_t            _n,
     size_t            _ilo,
@@ -2424,19 +2424,19 @@ d_cmat_d_hessenberg_q(
     {
         const size_t             below = _ihi - i - 1u;
         struct dj_cplx_d       alpha = _h[((i + 1u) * _n) + i];
-        const struct dj_cplx_d tau   = d_internal_cmat_d_reflector(
+        const struct dj_cplx_d tau   = d_internal_cmat_reflector(
             &alpha,
             _h + (((((i + 2u) < _n) ? (i + 2u) : (_n - 1u)) * _n) + i),
             below,
             _n);
-        const struct dj_cplx_d ctau  = d_cplx_d_conj(tau);
+        const struct dj_cplx_d ctau  = d_cplx_conj(tau);
         size_t                   r     = 0u;
         size_t                   c     = 0u;
 
         _h[((i + 1u) * _n) + i] = alpha;
 
         // H = I: nothing to apply
-        if (!d_internal_cmat_d_is_zero(tau))
+        if (!d_internal_cmat_is_zero(tau))
         {
             // from the right, H: rows 0 to ihi, columns i + 1 to ihi
             for (r = 0u; r <= _ihi; ++r)
@@ -2445,22 +2445,22 @@ d_cmat_d_hessenberg_q(
 
                 for (c = i + 2u; c <= _ihi; ++c)
                 {
-                    w = d_cplx_d_add(w, d_internal_cmat_d_mul(_h[(r * _n) + c],
+                    w = d_cplx_add(w, d_internal_cmat_mul(_h[(r * _n) + c],
                                                          _h[(c * _n) + i]));
                 }
 
                 {
                     const struct dj_cplx_d t =
-                        d_internal_cmat_d_mul(tau, w);
+                        d_internal_cmat_mul(tau, w);
 
                     _h[(r * _n) + (i + 1u)] =
-                        d_cplx_d_sub(_h[(r * _n) + (i + 1u)], t);
+                        d_cplx_sub(_h[(r * _n) + (i + 1u)], t);
 
                     for (c = i + 2u; c <= _ihi; ++c)
                     {
-                        _h[(r * _n) + c] = d_internal_cmat_d_less_product(
+                        _h[(r * _n) + c] = d_internal_cmat_less_product(
                             _h[(r * _n) + c], t,
-                            d_cplx_d_conj(_h[(c * _n) + i]));
+                            d_cplx_conj(_h[(c * _n) + i]));
                     }
                 }
             }
@@ -2472,21 +2472,21 @@ d_cmat_d_hessenberg_q(
 
                 for (r = i + 2u; r <= _ihi; ++r)
                 {
-                    w = d_cplx_d_add(w, d_internal_cmat_d_mul(
-                                              d_cplx_d_conj(
+                    w = d_cplx_add(w, d_internal_cmat_mul(
+                                              d_cplx_conj(
                                                   _h[(r * _n) + i]),
                                               _h[(r * _n) + c]));
                 }
 
                 {
-                    const struct dj_cplx_d t = d_internal_cmat_d_mul(ctau, w);
+                    const struct dj_cplx_d t = d_internal_cmat_mul(ctau, w);
 
                     _h[((i + 1u) * _n) + c] =
-                        d_cplx_d_sub(_h[((i + 1u) * _n) + c], t);
+                        d_cplx_sub(_h[((i + 1u) * _n) + c], t);
 
                     for (r = i + 2u; r <= _ihi; ++r)
                     {
-                        _h[(r * _n) + c] = d_internal_cmat_d_less_product(
+                        _h[(r * _n) + c] = d_internal_cmat_less_product(
                             _h[(r * _n) + c], _h[(r * _n) + i], t);
                     }
                 }
@@ -2501,24 +2501,24 @@ d_cmat_d_hessenberg_q(
 
                     for (c = i + 2u; c <= _ihi; ++c)
                     {
-                        w = d_cplx_d_add(w, d_internal_cmat_d_mul(
+                        w = d_cplx_add(w, d_internal_cmat_mul(
                                                   _q[(r * _n) + c],
                                                   _h[(c * _n) + i]));
                     }
 
                     {
                         const struct dj_cplx_d t =
-                            d_internal_cmat_d_mul(tau, w);
+                            d_internal_cmat_mul(tau, w);
 
                         _q[(r * _n) + (i + 1u)] =
-                            d_cplx_d_sub(_q[(r * _n) + (i + 1u)], t);
+                            d_cplx_sub(_q[(r * _n) + (i + 1u)], t);
 
                         for (c = i + 2u; c <= _ihi; ++c)
                         {
                             _q[(r * _n) + c] =
-                                d_internal_cmat_d_less_product(
+                                d_internal_cmat_less_product(
                                     _q[(r * _n) + c], t,
-                                    d_cplx_d_conj(_h[(c * _n) + i]));
+                                    d_cplx_conj(_h[(c * _n) + i]));
                         }
                     }
                 }
@@ -2528,14 +2528,14 @@ d_cmat_d_hessenberg_q(
         // the reflector's vector, kept below the subdiagonal until now
         for (r = i + 2u; r <= _ihi; ++r)
         {
-            _h[(r * _n) + i] = d_cplx_d_make((double)0, (double)0);
+            _h[(r * _n) + i] = d_cplx_make((double)0, (double)0);
         }
     }
 
     return;
 }
 
-// d_cmat_d_schur
+// d_cmat_schur
 //   the eigenvalues of the complex n-by-n upper Hessenberg _h, rows and
 // columns _ilo to _ihi its unreduced part (the rest triangular), into
 // _values, by single-shift complex QR, as LAPACK's zlahqr: the subdiagonal
@@ -2553,7 +2553,7 @@ d_cmat_d_hessenberg_q(
 // order of T's diagonal. Returns whether all were found; if not, the rows
 // not reached take their diagonal entries.
 D_MATH_FN_KERNEL_RT bool
-d_cmat_d_schur(
+d_cmat_schur(
     struct dj_cplx_d* _h,
     size_t            _n,
     size_t            _ilo,
@@ -2569,7 +2569,7 @@ d_cmat_d_schur(
     const double    ulp    = DBL_EPSILON;
     const double    tol    = (_tol > ulp) ? _tol : ulp;
     const bool   wantt  = (_z != NULL);
-    const struct dj_cplx_d zero = d_cplx_d_make((double)0, (double)0);
+    const struct dj_cplx_d zero = d_cplx_make((double)0, (double)0);
     size_t       nh     = 0u;
     double          smlnum = (double)0;
     size_t       i1     = 0u;
@@ -2628,24 +2628,24 @@ d_cmat_d_schur(
             if (h.part[1] != (double)0)
             {
                 const struct dj_cplx_d s1 =
-                    d_cplx_d_div_real(h, d_internal_cmat_d_abs1(h));
+                    d_cplx_div_real(h, d_internal_cmat_abs1(h));
                 const struct dj_cplx_d sc =
-                    d_cplx_d_div_real(d_cplx_d_conj(s1),
-                                        d_internal_cmat_d_abs(s1));
+                    d_cplx_div_real(d_cplx_conj(s1),
+                                        d_internal_cmat_abs(s1));
                 const size_t last = (jhi < (i + 1u)) ? jhi : (i + 1u);
 
                 _h[(i * _n) + (i - 1u)] =
-                    d_cplx_d_make(d_internal_cmat_d_abs(h), (double)0);
-                d_internal_cmat_d_turn(_h + ((i * _n) + i), (jhi - i) + 1u,
+                    d_cplx_make(d_internal_cmat_abs(h), (double)0);
+                d_internal_cmat_turn(_h + ((i * _n) + i), (jhi - i) + 1u,
                                          1u, sc);
-                d_internal_cmat_d_turn(_h + ((jlo * _n) + i),
+                d_internal_cmat_turn(_h + ((jlo * _n) + i),
                                          (last - jlo) + 1u, _n,
-                                         d_cplx_d_conj(sc));
+                                         d_cplx_conj(sc));
 
                 if (_z != NULL)
                 {
-                    d_internal_cmat_d_turn(_z + i, _n, _n,
-                                             d_cplx_d_conj(sc));
+                    d_internal_cmat_turn(_z + i, _n, _n,
+                                             d_cplx_conj(sc));
                 }
             }
         }
@@ -2682,15 +2682,15 @@ d_cmat_d_schur(
                 const struct dj_cplx_d hk = _h[(k * _n) + (k - 1u)];
                 double                      tst = (double)0;
 
-                if (d_internal_cmat_d_abs1(hk) <= smlnum)
+                if (d_internal_cmat_abs1(hk) <= smlnum)
                 {
                     break;
                 }
 
                 {
-                    const double d1 = d_internal_cmat_d_abs1(
+                    const double d1 = d_internal_cmat_abs1(
                                        _h[((k - 1u) * _n) + (k - 1u)]);
-                    const double d2 = d_internal_cmat_d_abs1(
+                    const double d2 = d_internal_cmat_abs1(
                                        _h[(k * _n) + k]);
 
                     tst = d1 + d2;
@@ -2701,33 +2701,33 @@ d_cmat_d_schur(
                 {
                     if (k >= (_ilo + 2u))
                     {
-                        tst = tst + d_internal_math_d_abs(
+                        tst = tst + d_internal_math_abs(
                                         _h[((k - 1u) * _n) + (k - 2u)].part[0]);
                     }
 
                     if ((k + 1u) <= _ihi)
                     {
-                        tst = tst + d_internal_math_d_abs(
+                        tst = tst + d_internal_math_abs(
                                         _h[((k + 1u) * _n) + k].part[0]);
                     }
                 }
 
                 {
-                    const double sub   = d_internal_math_d_abs(hk.part[0]);
+                    const double sub   = d_internal_math_abs(hk.part[0]);
                     const double bound = tol * tst;
 
                     // Ahues and Kressner's test
                     if (sub <= bound)
                     {
-                        const double e1   = d_internal_cmat_d_abs1(hk);
-                        const double e2   = d_internal_cmat_d_abs1(
+                        const double e1   = d_internal_cmat_abs1(hk);
+                        const double e2   = d_internal_cmat_abs1(
                                              _h[((k - 1u) * _n) + k]);
                         const double ab   = (e1 > e2) ? e1 : e2;
                         const double ba   = (e1 > e2) ? e2 : e1;
-                        const double hkk  = d_internal_cmat_d_abs1(
+                        const double hkk  = d_internal_cmat_abs1(
                                              _h[(k * _n) + k]);
-                        const double ad   = d_internal_cmat_d_abs1(
-                                             d_cplx_d_sub(
+                        const double ad   = d_internal_cmat_abs1(
+                                             d_cplx_sub(
                                                  _h[((k - 1u) * _n) +
                                                     (k - 1u)],
                                                  _h[(k * _n) + k]));
@@ -2787,64 +2787,64 @@ d_cmat_d_schur(
             // exceptional shifts, at the bottom, then at the top
             if ((kdefl % (2u * kexsh)) == 0u)
             {
-                const double s = dat1 * d_internal_math_d_abs(
+                const double s = dat1 * d_internal_math_abs(
                                          _h[(i * _n) + (i - 1u)].part[0]);
 
-                t = d_cplx_d_add_real(_h[(i * _n) + i], s);
+                t = d_cplx_add_real(_h[(i * _n) + i], s);
             }
             else if ((kdefl % kexsh) == 0u)
             {
-                const double s = dat1 * d_internal_math_d_abs(
+                const double s = dat1 * d_internal_math_abs(
                                          _h[((l + 1u) * _n) + l].part[0]);
 
-                t = d_cplx_d_add_real(_h[(l * _n) + l], s);
+                t = d_cplx_add_real(_h[(l * _n) + l], s);
             }
             // Wilkinson's
             else
             {
-                const struct dj_cplx_d u = d_internal_cmat_d_mul(
-                    d_internal_cmat_d_sqrt(_h[((i - 1u) * _n) + i]),
-                    d_internal_cmat_d_sqrt(_h[(i * _n) + (i - 1u)]));
-                double s = d_internal_cmat_d_abs1(u);
+                const struct dj_cplx_d u = d_internal_cmat_mul(
+                    d_internal_cmat_sqrt(_h[((i - 1u) * _n) + i]),
+                    d_internal_cmat_sqrt(_h[(i * _n) + (i - 1u)]));
+                double s = d_internal_cmat_abs1(u);
 
                 t = _h[(i * _n) + i];
 
                 if (s != (double)0)
                 {
-                    const struct dj_cplx_d x = d_cplx_d_mul_real(
-                        d_cplx_d_sub(_h[((i - 1u) * _n) + (i - 1u)], t),
+                    const struct dj_cplx_d x = d_cplx_mul_real(
+                        d_cplx_sub(_h[((i - 1u) * _n) + (i - 1u)], t),
                         (double)0.5);
-                    const double sx = d_internal_cmat_d_abs1(x);
+                    const double sx = d_internal_cmat_abs1(x);
                     struct dj_cplx_d y = zero;
 
                     s = (s > sx) ? s : sx;
 
                     {
-                        const struct dj_cplx_d xs = d_cplx_d_div_real(x, s);
-                        const struct dj_cplx_d us = d_cplx_d_div_real(u, s);
-                        const struct dj_cplx_d sq = d_cplx_d_add(
-                            d_internal_cmat_d_mul(xs, xs), d_internal_cmat_d_mul(us, us));
+                        const struct dj_cplx_d xs = d_cplx_div_real(x, s);
+                        const struct dj_cplx_d us = d_cplx_div_real(u, s);
+                        const struct dj_cplx_d sq = d_cplx_add(
+                            d_internal_cmat_mul(xs, xs), d_internal_cmat_mul(us, us));
 
-                        y = d_cplx_d_mul_real(
-                            d_internal_cmat_d_sqrt(sq), s);
+                        y = d_cplx_mul_real(
+                            d_internal_cmat_sqrt(sq), s);
                     }
 
                     // y's sign: the root nearer x
                     if (sx > (double)0)
                     {
-                        const struct dj_cplx_d xn = d_cplx_d_div_real(x, sx);
+                        const struct dj_cplx_d xn = d_cplx_div_real(x, sx);
                         const double p1  = xn.part[0] * y.part[0];
                         const double p2  = xn.part[1] * y.part[1];
                         const double dot = p1 + p2;
 
                         if (dot < (double)0)
                         {
-                            y = d_cplx_d_neg(y);
+                            y = d_cplx_neg(y);
                         }
                     }
 
-                    t = d_internal_cmat_d_less_product(
-                        t, u, d_internal_cmat_d_div(u, d_cplx_d_add(x, y)));
+                    t = d_internal_cmat_less_product(
+                        t, u, d_internal_cmat_div(u, d_cplx_add(x, y)));
                 }
             }
 
@@ -2853,30 +2853,30 @@ d_cmat_d_schur(
             {
                 const struct dj_cplx_d h11  = _h[(m * _n) + m];
                 const struct dj_cplx_d h22  = _h[((m + 1u) * _n) + (m + 1u)];
-                struct dj_cplx_d       h11s = d_cplx_d_sub(h11, t);
+                struct dj_cplx_d       h11s = d_cplx_sub(h11, t);
                 double                      h21  = _h[((m + 1u) * _n) + m].part[0];
                 const double                h10  = _h[(m * _n) + (m - 1u)].part[0];
                 double                      s    = (double)0;
 
                 {
-                    const double a1 = d_internal_cmat_d_abs1(h11s);
-                    const double a2 = d_internal_math_d_abs(h21);
+                    const double a1 = d_internal_cmat_abs1(h11s);
+                    const double a2 = d_internal_math_abs(h21);
 
                     s = a1 + a2;
                 }
 
-                h11s = d_cplx_d_div_real(h11s, s);
+                h11s = d_cplx_div_real(h11s, s);
                 h21  = h21 / s;
                 v[0] = h11s;
-                v[1] = d_cplx_d_make(h21, (double)0);
+                v[1] = d_cplx_make(h21, (double)0);
 
                 {
-                    const double a10 = d_internal_math_d_abs(h10);
-                    const double a21 = d_internal_math_d_abs(h21);
+                    const double a10 = d_internal_math_abs(h10);
+                    const double a21 = d_internal_math_abs(h21);
                     const double lhs = a10 * a21;
-                    const double e1  = d_internal_cmat_d_abs1(h11s);
-                    const double e2  = d_internal_cmat_d_abs1(h11);
-                    const double e3  = d_internal_cmat_d_abs1(h22);
+                    const double e1  = d_internal_cmat_abs1(h11s);
+                    const double e2  = d_internal_cmat_abs1(h11);
+                    const double e3  = d_internal_cmat_abs1(h22);
                     const double e23 = e2 + e3;
                     const double p   = e1 * e23;
                     const double rhs = ulp * p;
@@ -2893,21 +2893,21 @@ d_cmat_d_schur(
             if (m == l)
             {
                 const struct dj_cplx_d h11  = _h[(l * _n) + l];
-                struct dj_cplx_d       h11s = d_cplx_d_sub(h11, t);
+                struct dj_cplx_d       h11s = d_cplx_sub(h11, t);
                 double                      h21  = _h[((l + 1u) * _n) + l].part[0];
                 double                      s    = (double)0;
 
                 {
-                    const double a1 = d_internal_cmat_d_abs1(h11s);
-                    const double a2 = d_internal_math_d_abs(h21);
+                    const double a1 = d_internal_cmat_abs1(h11s);
+                    const double a2 = d_internal_math_abs(h21);
 
                     s = a1 + a2;
                 }
 
-                h11s = d_cplx_d_div_real(h11s, s);
+                h11s = d_cplx_div_real(h11s, s);
                 h21  = h21 / s;
                 v[0] = h11s;
-                v[1] = d_cplx_d_make(h21, (double)0);
+                v[1] = d_cplx_make(h21, (double)0);
             }
 
             // the single-shift step: the bulge made, then chased out
@@ -2926,7 +2926,7 @@ d_cmat_d_schur(
                     v[1] = _h[((k + 1u) * _n) + (k - 1u)];
                 }
 
-                t1 = d_internal_cmat_d_reflector(&v[0], &v[1], 1u, 1u);
+                t1 = d_internal_cmat_reflector(&v[0], &v[1], 1u, 1u);
 
                 if (k > m)
                 {
@@ -2935,31 +2935,31 @@ d_cmat_d_schur(
                 }
 
                 v2 = v[1];
-                t2 = d_internal_cmat_d_mul(t1, v2).part[0];
+                t2 = d_internal_cmat_mul(t1, v2).part[0];
 
                 // from the left: rows k and k + 1, columns k to i2
                 for (jj = k; jj <= i2; ++jj)
                 {
-                    const struct dj_cplx_d sum = d_cplx_d_add(
-                        d_internal_cmat_d_mul(d_cplx_d_conj(t1),
+                    const struct dj_cplx_d sum = d_cplx_add(
+                        d_internal_cmat_mul(d_cplx_conj(t1),
                                        _h[(k * _n) + jj]),
-                        d_cplx_d_mul_real(_h[((k + 1u) * _n) + jj], t2));
+                        d_cplx_mul_real(_h[((k + 1u) * _n) + jj], t2));
 
-                    _h[(k * _n) + jj] = d_cplx_d_sub(_h[(k * _n) + jj], sum);
-                    _h[((k + 1u) * _n) + jj] = d_internal_cmat_d_less_product(
+                    _h[(k * _n) + jj] = d_cplx_sub(_h[(k * _n) + jj], sum);
+                    _h[((k + 1u) * _n) + jj] = d_internal_cmat_less_product(
                         _h[((k + 1u) * _n) + jj], sum, v2);
                 }
 
                 // from the right: rows i1 to min(k + 2, i)
                 for (jj = i1; jj <= last; ++jj)
                 {
-                    const struct dj_cplx_d sum = d_cplx_d_add(
-                        d_internal_cmat_d_mul(t1, _h[(jj * _n) + k]),
-                        d_cplx_d_mul_real(_h[(jj * _n) + (k + 1u)], t2));
+                    const struct dj_cplx_d sum = d_cplx_add(
+                        d_internal_cmat_mul(t1, _h[(jj * _n) + k]),
+                        d_cplx_mul_real(_h[(jj * _n) + (k + 1u)], t2));
 
-                    _h[(jj * _n) + k] = d_cplx_d_sub(_h[(jj * _n) + k], sum);
-                    _h[(jj * _n) + (k + 1u)] = d_internal_cmat_d_less_product(
-                        _h[(jj * _n) + (k + 1u)], sum, d_cplx_d_conj(v2));
+                    _h[(jj * _n) + k] = d_cplx_sub(_h[(jj * _n) + k], sum);
+                    _h[(jj * _n) + (k + 1u)] = d_internal_cmat_less_product(
+                        _h[(jj * _n) + (k + 1u)], sum, d_cplx_conj(v2));
                 }
 
                 // Z's columns
@@ -2967,16 +2967,16 @@ d_cmat_d_schur(
                 {
                     for (jj = 0u; jj < _n; ++jj)
                     {
-                        const struct dj_cplx_d sum = d_cplx_d_add(
-                            d_internal_cmat_d_mul(t1, _z[(jj * _n) + k]),
-                            d_cplx_d_mul_real(_z[(jj * _n) + (k + 1u)], t2));
+                        const struct dj_cplx_d sum = d_cplx_add(
+                            d_internal_cmat_mul(t1, _z[(jj * _n) + k]),
+                            d_cplx_mul_real(_z[(jj * _n) + (k + 1u)], t2));
 
-                        _z[(jj * _n) + k] = d_cplx_d_sub(_z[(jj * _n) + k],
+                        _z[(jj * _n) + k] = d_cplx_sub(_z[(jj * _n) + k],
                                                            sum);
                         _z[(jj * _n) + (k + 1u)] =
-                            d_internal_cmat_d_less_product(
+                            d_internal_cmat_less_product(
                                 _z[(jj * _n) + (k + 1u)], sum,
-                                d_cplx_d_conj(v2));
+                                d_cplx_conj(v2));
                     }
                 }
 
@@ -2984,19 +2984,19 @@ d_cmat_d_schur(
                 if ( (k == m) &&
                      (m > l) )
                 {
-                    const struct dj_cplx_d one_less = d_cplx_d_sub(
-                        d_cplx_d_make((double)1, (double)0), t1);
-                    const struct dj_cplx_d temp = d_cplx_d_div_real(
-                        one_less, d_internal_cmat_d_abs(one_less));
-                    const struct dj_cplx_d ctemp = d_cplx_d_conj(temp);
+                    const struct dj_cplx_d one_less = d_cplx_sub(
+                        d_cplx_make((double)1, (double)0), t1);
+                    const struct dj_cplx_d temp = d_cplx_div_real(
+                        one_less, d_internal_cmat_abs(one_less));
+                    const struct dj_cplx_d ctemp = d_cplx_conj(temp);
 
                     _h[((m + 1u) * _n) + m] =
-                        d_internal_cmat_d_mul(_h[((m + 1u) * _n) + m], ctemp);
+                        d_internal_cmat_mul(_h[((m + 1u) * _n) + m], ctemp);
 
                     if ((m + 2u) <= i)
                     {
                         _h[((m + 2u) * _n) + (m + 1u)] =
-                            d_internal_cmat_d_mul(_h[((m + 2u) * _n) + (m + 1u)],
+                            d_internal_cmat_mul(_h[((m + 2u) * _n) + (m + 1u)],
                                            temp);
                     }
 
@@ -3006,17 +3006,17 @@ d_cmat_d_schur(
                         {
                             if (i2 > jj)
                             {
-                                d_internal_cmat_d_turn(
+                                d_internal_cmat_turn(
                                     _h + ((jj * _n) + (jj + 1u)), i2 - jj,
                                     1u, temp);
                             }
 
-                            d_internal_cmat_d_turn(_h + ((i1 * _n) + jj),
+                            d_internal_cmat_turn(_h + ((i1 * _n) + jj),
                                                      jj - i1, _n, ctemp);
 
                             if (_z != NULL)
                             {
-                                d_internal_cmat_d_turn(_z + jj, _n, _n,
+                                d_internal_cmat_turn(_z + jj, _n, _n,
                                                          ctemp);
                             }
                         }
@@ -3030,25 +3030,25 @@ d_cmat_d_schur(
 
                 if (temp0.part[1] != (double)0)
                 {
-                    const double rtemp = d_internal_cmat_d_abs(temp0);
+                    const double rtemp = d_internal_cmat_abs(temp0);
                     const struct dj_cplx_d temp =
-                        d_cplx_d_div_real(temp0, rtemp);
+                        d_cplx_div_real(temp0, rtemp);
 
-                    _h[(i * _n) + (i - 1u)] = d_cplx_d_make(rtemp, (double)0);
+                    _h[(i * _n) + (i - 1u)] = d_cplx_make(rtemp, (double)0);
 
                     if (i2 > i)
                     {
-                        d_internal_cmat_d_turn(_h + ((i * _n) + (i + 1u)),
+                        d_internal_cmat_turn(_h + ((i * _n) + (i + 1u)),
                                                  i2 - i, 1u,
-                                                 d_cplx_d_conj(temp));
+                                                 d_cplx_conj(temp));
                     }
 
-                    d_internal_cmat_d_turn(_h + ((i1 * _n) + i), i - i1,
+                    d_internal_cmat_turn(_h + ((i1 * _n) + i), i - i1,
                                              _n, temp);
 
                     if (_z != NULL)
                     {
-                        d_internal_cmat_d_turn(_z + i, _n, _n, temp);
+                        d_internal_cmat_turn(_z + i, _n, _n, temp);
                     }
                 }
             }
@@ -3063,7 +3063,7 @@ d_cmat_d_schur(
     return true;
 }
 
-// d_cmat_d_schur_vectors
+// d_cmat_schur_vectors
 //   the right eigenvectors of the n-by-n upper triangular complex Schur
 // form _t, back-transformed by the Schur vectors, as LAPACK's ztrevc with
 // job 'B': _vr holds Z on entry, and on exit the eigenvectors of Z T Z^H,
@@ -3073,7 +3073,7 @@ d_cmat_d_schur(
 // the next step could overflow, as LAPACK's dtrevc does for its blocks of
 // one; then Z x. _x (n entries) and _norms (n) are scratch.
 D_MATH_FN_KERNEL_RT void
-d_cmat_d_schur_vectors(
+d_cmat_schur_vectors(
     const struct dj_cplx_d* _t,
     size_t                  _n,
     struct dj_cplx_d*       _vr,
@@ -3105,7 +3105,7 @@ d_cmat_d_schur_vectors(
         for (k = 0u; k < j; ++k)
         {
             _norms[j] = _norms[j] +
-                        d_internal_cmat_d_abs1(_t[(k * _n) + j]);
+                        d_internal_cmat_abs1(_t[(k * _n) + j]);
         }
     }
 
@@ -3117,33 +3117,33 @@ d_cmat_d_schur_vectors(
         size_t                   jj   = 0u;
 
         {
-            const double u = ulp * d_internal_cmat_d_abs1(w);
+            const double u = ulp * d_internal_cmat_abs1(w);
 
             smin = (u > smlnum) ? u : smlnum;
         }
 
-        _x[ki] = d_cplx_d_make((double)1, (double)0);
+        _x[ki] = d_cplx_make((double)1, (double)0);
 
         for (k = 0u; k < ki; ++k)
         {
-            _x[k] = d_cplx_d_neg(_t[(k * _n) + ki]);
+            _x[k] = d_cplx_neg(_t[(k * _n) + ki]);
         }
 
         // (T(0..ki-1, 0..ki-1) - w) x = scale x, the last row first
         for (jj = ki; jj > 0u; --jj)
         {
             const size_t       jr    = jj - 1u;
-            struct dj_cplx_d c     = d_cplx_d_sub(_t[(jr * _n) + jr], w);
+            struct dj_cplx_d c     = d_cplx_sub(_t[(jr * _n) + jr], w);
             struct dj_cplx_d xj    = _x[jr];
             double                scale = (double)1;
-            double                cnorm = d_internal_cmat_d_abs1(c);
-            const double          bnorm = d_internal_cmat_d_abs1(xj);
+            double                cnorm = d_internal_cmat_abs1(c);
+            const double          bnorm = d_internal_cmat_abs1(xj);
             double                xnorm = (double)0;
 
             // a divisor below smin: smin
             if (cnorm < smin)
             {
-                c     = d_cplx_d_make(smin, (double)0);
+                c     = d_cplx_make(smin, (double)0);
                 cnorm = smin;
             }
 
@@ -3159,8 +3159,8 @@ d_cmat_d_schur_vectors(
                 }
             }
 
-            xj    = d_internal_cmat_d_div(d_cplx_d_mul_real(xj, scale), c);
-            xnorm = d_internal_cmat_d_abs1(xj);
+            xj    = d_internal_cmat_div(d_cplx_mul_real(xj, scale), c);
+            xnorm = d_internal_cmat_abs1(xj);
 
             // x scaled down where the update could overflow
             if (xnorm > (double)1)
@@ -3169,7 +3169,7 @@ d_cmat_d_schur_vectors(
 
                 if (_norms[jr] > bound)
                 {
-                    xj    = d_cplx_d_div_real(xj, xnorm);
+                    xj    = d_cplx_div_real(xj, xnorm);
                     scale = scale / xnorm;
                 }
             }
@@ -3178,7 +3178,7 @@ d_cmat_d_schur_vectors(
             {
                 for (k = 0u; k <= ki; ++k)
                 {
-                    _x[k] = d_cplx_d_mul_real(_x[k], scale);
+                    _x[k] = d_cplx_mul_real(_x[k], scale);
                 }
             }
 
@@ -3186,7 +3186,7 @@ d_cmat_d_schur_vectors(
 
             for (k = 0u; k < jr; ++k)
             {
-                _x[k] = d_internal_cmat_d_less_product(
+                _x[k] = d_internal_cmat_less_product(
                     _x[k], xj, _t[(k * _n) + jr]);
             }
         }
@@ -3195,7 +3195,7 @@ d_cmat_d_schur_vectors(
         if (ki > 0u)
         {
             const struct dj_cplx_d beta = _x[ki];
-            const bool beta_zero = d_internal_cmat_d_is_zero(beta);
+            const bool beta_zero = d_internal_cmat_is_zero(beta);
             const bool beta_one  = ( (beta.part[0] == (double)1) &&
                                      (beta.part[1] == (double)0) );
 
@@ -3203,11 +3203,11 @@ d_cmat_d_schur_vectors(
             {
                 if (beta_zero)
                 {
-                    _vr[(r * _n) + ki] = d_cplx_d_make((double)0, (double)0);
+                    _vr[(r * _n) + ki] = d_cplx_make((double)0, (double)0);
                 }
                 else if (!beta_one)
                 {
-                    _vr[(r * _n) + ki] = d_internal_cmat_d_mul(beta,
+                    _vr[(r * _n) + ki] = d_internal_cmat_mul(beta,
                                                         _vr[(r * _n) + ki]);
                 }
             }
@@ -3218,9 +3218,9 @@ d_cmat_d_schur_vectors(
 
                 for (r = 0u; r < _n; ++r)
                 {
-                    _vr[(r * _n) + ki] = d_cplx_d_add(
+                    _vr[(r * _n) + ki] = d_cplx_add(
                         _vr[(r * _n) + ki],
-                        d_internal_cmat_d_mul(temp, _vr[(r * _n) + k]));
+                        d_internal_cmat_mul(temp, _vr[(r * _n) + k]));
                 }
             }
         }
@@ -3232,18 +3232,18 @@ d_cmat_d_schur_vectors(
 
             for (r = 1u; r < _n; ++r)
             {
-                if (d_internal_cmat_d_abs1(_vr[(r * _n) + ki]) >
-                    d_internal_cmat_d_abs1(_vr[(best * _n) + ki]))
+                if (d_internal_cmat_abs1(_vr[(r * _n) + ki]) >
+                    d_internal_cmat_abs1(_vr[(best * _n) + ki]))
                 {
                     best = r;
                 }
             }
 
-            remax = (double)1 / d_internal_cmat_d_abs1(_vr[(best * _n) + ki]);
+            remax = (double)1 / d_internal_cmat_abs1(_vr[(best * _n) + ki]);
 
             for (r = 0u; r < _n; ++r)
             {
-                _vr[(r * _n) + ki] = d_cplx_d_mul_real(_vr[(r * _n) + ki],
+                _vr[(r * _n) + ki] = d_cplx_mul_real(_vr[(r * _n) + ki],
                                                          remax);
             }
         }
@@ -3252,12 +3252,12 @@ d_cmat_d_schur_vectors(
     return;
 }
 
-// d_internal_cmat_d_unit_vectors
+// d_internal_cmat_unit_vectors
 //   the eigenvectors in the columns of the n-by-n _v made of unit length,
 // in place, each turned so that its entry of largest modulus (the first
 // among equals) is real and positive.
 D_MATH_FN_KERNEL_RT void
-d_internal_cmat_d_unit_vectors(
+d_internal_cmat_unit_vectors(
     struct dj_cplx_d* _v,
     size_t            _n
 )
@@ -3288,27 +3288,27 @@ d_internal_cmat_d_unit_vectors(
             }
         }
 
-        modulus = d_internal_cmat_d_abs(_v[(best * _n) + j]);
+        modulus = d_internal_cmat_abs(_v[(best * _n) + j]);
 
         // turned so that the largest entry is real and positive
         {
             const double ur = _v[(best * _n) + j].part[0] / modulus;
             const double ui = _v[(best * _n) + j].part[1] / modulus;
-            const struct dj_cplx_d u = d_cplx_d_make(ur, -ui);
+            const struct dj_cplx_d u = d_cplx_make(ur, -ui);
 
             for (r = 0u; r < _n; ++r)
             {
                 _v[(r * _n) + j] = (r == best)
-                    ? d_cplx_d_make(modulus, (double)0)
-                    : d_internal_cmat_d_mul(_v[(r * _n) + j], u);
+                    ? d_cplx_make(modulus, (double)0)
+                    : d_internal_cmat_mul(_v[(r * _n) + j], u);
             }
         }
 
-        norm = d_internal_decomp_d_cnorm(_v + j, _n, _n);
+        norm = d_internal_decomp_cnorm(_v + j, _n, _n);
 
         for (r = 0u; r < _n; ++r)
         {
-            _v[(r * _n) + j] = d_cplx_d_div_real(_v[(r * _n) + j], norm);
+            _v[(r * _n) + j] = d_cplx_div_real(_v[(r * _n) + j], norm);
         }
 
         _v[(best * _n) + j].part[1] = (double)0;
@@ -3317,16 +3317,16 @@ d_internal_cmat_d_unit_vectors(
     return;
 }
 
-// d_cmat_d_eigen
+// d_cmat_eigen
 //   the eigenvalues of the complex n-by-n _a and, unless _vectors is NULL,
 // an eigenvector for each, as LAPACK's zgeev finds them, and decomp.h's
-// d_decomp_d_eigen a real matrix's: _a scaled by a power of two to a
-// largest part in [1, 2), exactly; balanced (d_cmat_d_balance);
-// reduced to Hessenberg form (d_cmat_d_hessenberg_q); its complex
-// Schur form found by single-shift QR (d_cmat_d_schur), at most
+// d_decomp_eigen a real matrix's: _a scaled by a power of two to a
+// largest part in [1, 2), exactly; balanced (d_cmat_balance);
+// reduced to Hessenberg form (d_cmat_hessenberg_q); its complex
+// Schur form found by single-shift QR (d_cmat_schur), at most
 // _max_iter steps, _tol its deflation's tolerance (the epsilon where
 // smaller); and each eigenvector from the Schur form by back-substitution
-// (d_cmat_d_schur_vectors), back-transformed, of unit length with its
+// (d_cmat_schur_vectors), back-transformed, of unit length with its
 // entry of largest modulus real and positive (the first among equals).
 // _values receives the eigenvalues, ascending by real part, then by
 // imaginary part, and column j of the row-major n-by-n _vectors the
@@ -3339,7 +3339,7 @@ d_internal_cmat_d_unit_vectors(
 // and returns false; the zero matrix has zero eigenvalues and the
 // identity's columns.
 D_MATH_FN_KERNEL_RT bool
-d_cmat_d_eigen(
+d_cmat_eigen(
     struct dj_cplx_d* _a,
     size_t            _n,
     struct dj_cplx_d* _values,
@@ -3351,10 +3351,10 @@ d_cmat_d_eigen(
     double            _tol
 )
 {
-    const struct dj_internal_decomp_d_scaling sc =
-        d_internal_cmat_d_scaling_of(_a, _n * _n);
+    const struct dj_internal_decomp_scaling sc =
+        d_internal_cmat_scaling_of(_a, _n * _n);
     const struct dj_cplx_d not_a_number =
-        d_cplx_d_make(d_internal_math_d_nan(), d_internal_math_d_nan());
+        d_cplx_make(d_internal_math_nan(), d_internal_math_nan());
     double*                scale     = _rwork;
     struct dj_cplx_d* z         = NULL;
     size_t              ilo       = 0u;
@@ -3393,7 +3393,7 @@ d_cmat_d_eigen(
     {
         for (i = 0u; i < _n; ++i)
         {
-            _values[i] = d_cplx_d_make((double)0, (double)0);
+            _values[i] = d_cplx_make((double)0, (double)0);
         }
 
         if (_vectors != NULL)
@@ -3403,7 +3403,7 @@ d_cmat_d_eigen(
                 for (k = 0u; k < _n; ++k)
                 {
                     _vectors[(i * _n) + k] =
-                        d_cplx_d_make((i == k) ? (double)1 : (double)0, (double)0);
+                        d_cplx_make((i == k) ? (double)1 : (double)0, (double)0);
                 }
             }
         }
@@ -3424,7 +3424,7 @@ d_cmat_d_eigen(
         }
     }
 
-    d_cmat_d_balance(_a, _n, _perm, scale, &ilo, &ihi);
+    d_cmat_balance(_a, _n, _perm, scale, &ilo, &ihi);
 
     // Q, then Z, from the identity
     if (_vectors != NULL)
@@ -3436,14 +3436,14 @@ d_cmat_d_eigen(
             for (k = 0u; k < _n; ++k)
             {
                 z[(i * _n) + k] =
-                    d_cplx_d_make((i == k) ? (double)1 : (double)0, (double)0);
+                    d_cplx_make((i == k) ? (double)1 : (double)0, (double)0);
             }
         }
     }
 
-    d_cmat_d_hessenberg_q(_a, _n, ilo, ihi, z);
+    d_cmat_hessenberg_q(_a, _n, ilo, ihi, z);
 
-    converged = d_cmat_d_schur(_a, _n, ilo, ihi, z, _values, _max_iter,
+    converged = d_cmat_schur(_a, _n, ilo, ihi, z, _values, _max_iter,
                                     _tol);
 
     // the eigenvectors, or NaNs where the iteration stopped short
@@ -3451,16 +3451,16 @@ d_cmat_d_eigen(
     {
         if (converged)
         {
-            d_cmat_d_schur_vectors(_a, _n, z, z + (_n * _n),
+            d_cmat_schur_vectors(_a, _n, z, z + (_n * _n),
                                         _rwork + _n);
-            d_cmat_d_balance_back(z, _n, _n, _perm, scale, ilo, ihi);
+            d_cmat_balance_back(z, _n, _n, _perm, scale, ilo, ihi);
 
             for (i = 0u; i < (_n * _n); ++i)
             {
                 _vectors[i] = z[i];
             }
 
-            d_internal_cmat_d_unit_vectors(_vectors, _n);
+            d_internal_cmat_unit_vectors(_vectors, _n);
         }
         else
         {

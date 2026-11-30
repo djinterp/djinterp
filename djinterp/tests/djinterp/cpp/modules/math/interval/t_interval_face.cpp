@@ -575,22 +575,22 @@ namespace
                         (!reals::contains(3.0)),
                         "a floating-point interval's contains", 0);
         D_TESTS_EXPECT(reals::size() ==
-                       static_cast<std::size_t>(d_math_d_steps(0.5, 2.5)) + 1u,
+                       static_cast<std::size_t>(d_math_steps(0.5, 2.5)) + 1u,
                        "its size is the doubles it holds", 0);
         D_TESTS_EXPECT(reals::to_string() == "[0.5, 2.5]",
                        "its text, in the fewest digits", 0);
         D_TESTS_EXPECT(reals::normalize(1.5) == 0.5, "its normalize", 0);
 
         // an open bound moves to the neighbouring double
-        D_TESTS_EXPECT( (open_reals::first() == d_math_d_next_up(0.5)) &&
-                        (open_reals::last() == d_math_d_next_down(2.5)),
+        D_TESTS_EXPECT( (open_reals::first() == d_math_next_up(0.5)) &&
+                        (open_reals::last() == d_math_next_down(2.5)),
                         "an open interval's first and last", 0);
-        D_TESTS_EXPECT( (open_reals::clamp(0.0) == d_math_d_next_up(0.5)) &&
+        D_TESTS_EXPECT( (open_reals::clamp(0.0) == d_math_next_up(0.5)) &&
                         (!open_reals::contains(0.5)) &&
-                        (open_reals::contains(d_math_d_next_up(0.5))),
+                        (open_reals::contains(d_math_next_up(0.5))),
                         "clamp lands inside an open bound", 0);
         static_assert(open_reals::as_closed::lower_bound ==
-                          d_math_d_next_up(0.5),
+                          d_math_next_up(0.5),
                       "as_closed moves an open bound to its neighbour");
 
         // a stride: 0, 0.5, 1, 1.5, 2

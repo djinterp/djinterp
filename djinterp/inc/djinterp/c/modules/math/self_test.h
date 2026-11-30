@@ -55,7 +55,7 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "./dd.h"            // d_math_dd_two_product, d_math_dd_two_sum
-#include "./exponential.h"   // d_math_d_exp_c, d_math_d_log_c
+#include "./exponential.h"   // d_math_exp_c, d_math_log_c
 #include "./math_common.h"   // D_MATH_FN_RT
 
 // no multiply and add fused by the compiler in this header, where it can be
@@ -193,7 +193,7 @@ d_math_self_test(void)
     {
         volatile double x = exps[i][0];
 
-        if (d_math_d_exp_c(x) != exps[i][1])
+        if (d_math_exp_c(x) != exps[i][1])
         {
             result |= D_MATH_SELF_TEST_EXP;
         }
@@ -203,7 +203,7 @@ d_math_self_test(void)
     {
         volatile double x = logs[i][0];
 
-        if (d_math_d_log_c(x) != logs[i][1])
+        if (d_math_log_c(x) != logs[i][1])
         {
             result |= D_MATH_SELF_TEST_LOG;
         }

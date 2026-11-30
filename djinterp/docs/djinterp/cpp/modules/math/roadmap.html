@@ -279,22 +279,23 @@ Every header of math has the banners' HOW TO USE, OPTIONS and
 CONFIGURATION (chunk 62). The plain double exp is the correctly rounded
 one, as the owner's ruling 12 has it (chunk 63). The scalar helpers of
 his ruling 13 are in <code>scalar.h</code> (chunk 64, step 52 of 62).
-The plain exp is faster, and <code>d_math_d_exp_fast</code> gives
-glibc's time within 0.511 of an ulp (chunk 65, step 53 of 62).
+The plain exp is faster, and <code>d_math_exp_fast</code> gives glibc's
+time within 0.511 of an ulp (chunk 65, step 53 of 62).
 <code>log_c</code> is faster, the same bits, and the plain double log is
 the correctly rounded one (chunk 66, step 54 of 62).
-<code>d_math_d_log_fast</code> gives glibc's time within 0.53 of an ulp
+<code>d_math_log_fast</code> gives glibc's time within 0.53 of an ulp
 (chunk 67, before step 55). Each fast form is djinterp's own or the C
 library's, by a knob of the build or an argument at run time (chunk 68).
 Chunks 55 to 67 are on the owner's main since 2026.11.25
-(<code>29c0e4f4</code>); chunk 68 is cut on his main of 2026.11.26
-(<code>527a9661</code>). Step 55 is begun (chunk 69): the double
+(<code>29c0e4f4</code>), and chunks 68 and 69 since 2026.11.27
+(<code>9ce681be</code>). Step 55 is begun (chunk 69): the double
 reduction by pi/2, its r a pair within 2^-102 at every finite x, and an
 angle wrapped into one turn, correctly rounded, in radians and degrees.
-<code>reify</code> (chunk 59) makes a compile-time expression a term of
-the run-time language, which prints, simplifies and evaluates it by
-name. Linear algebra has an opt-in lazy type from C++11 (chunk 60), each
-element the eager bits.</p>
+The double family's names carry no <code>_d_</code>, as the owner asked
+(chunk 70). <code>reify</code> (chunk 59) makes a compile-time
+expression a term of the run-time language, which prints, simplifies and
+evaluates it by name. Linear algebra has an opt-in lazy type from C++11
+(chunk 60), each element the eager bits.</p>
 <p>The framework's shared expression core,
 <code>parse/expression/</code>, has a term type, folds, a parser, a
 renderer and a compile-time term. P0 (chunk 27) fixed what stopped each
@@ -1760,10 +1761,10 @@ families.</label></li>
 <code>_fast</code> variants where measured demand exists: rsqrt and
 normalize, sincos, exp. For exp the owner asked for one on 2026.11.24,
 unless <code>exp_c</code> can be made as fast as glibc's (T2, step 53;
-S487): it could not, and the double <code>d_math_d_exp_fast</code> is
-done (chunk 65, S490); the double <code>d_math_d_log_fast</code> beside
-it, as the owner's decision 71 asked (chunk 67, S500); each ours or the
-C library's by <code>cfg_exponential.h</code>'s knobs or
+S487): it could not, and the double <code>d_math_exp_fast</code> is done
+(chunk 65, S490); the double <code>d_math_log_fast</code> beside it, as
+the owner's decision 71 asked (chunk 67, S500); each ours or the C
+library's by <code>cfg_exponential.h</code>'s knobs or
 <code>_with</code> at run time, as his note on <code>log_fast</code>'s
 ruling asked (chunk 68, S505, S506).</label></li>
 </ul>
@@ -1835,8 +1836,8 @@ not, a fast form beside the correctly rounded plain one, 6e's
 <code>_fast</code> exp, so that a caller chooses by name (S487).
 <code>exp_c</code>'s common path kept small, from 2.5 to 2.9 times
 glibc's time to 1.6 to 2.2, the bits unchanged (S489); not glibc's, so
-<code>d_math_d_exp_fast</code>, within 0.511 of an ulp, proven, at 0.8
-to 1.07 times glibc's time (S490, S491).</label></li>
+<code>d_math_exp_fast</code>, within 0.511 of an ulp, proven, at 0.8 to
+1.07 times glibc's time (S490, S491).</label></li>
 <li><label><input type="checkbox" checked="" /><strong>T3</strong> (step
 54) (chunk 66) log's speed (S424), and then its switch (ruling 12).
 <code>log_c</code>'s reduction from a double's bits by integer
@@ -1853,8 +1854,14 @@ pi/2 - Cody and Waite's below 2^31, Payne and Hanek's in fixed point
 past it, r a pair within 2^-102 at every finite x (S511, S512) - and the
 wraps, x's angle in [-pi, pi] and [0, 2 pi), correctly rounded at every
 finite x, and in degrees (S513, S514). Next, the sine and cosine
-correctly rounded on that reduction, with <code>sincos</code>; then the
-Stumpff functions.</li>
+correctly rounded on that reduction, with <code>sincos</code>, in chunk
+71; then the Stumpff functions, in chunk 72 (S522), after chunk 70
+dropped <code>_d_</code> from the double family's names (S518). The plan
+for the slow functions (S523) goes with step 55 and after it: the float
+and double <code>_c</code> forms in double arithmetic as exp and log
+are, the exact helpers without their bit loops, the compensated kernels
+and the quaternions in pairs of doubles, the reduction's far path
+faster.</li>
 </ul>
 <ul class="task-list">
 <li><label><input type="checkbox" /><strong>T5</strong> (step 56) erf,
@@ -2039,10 +2046,12 @@ beside <code>log_c</code> (S500 to S504), which stand by his rulings of
 the first of them asked, each fast form ours or the C library's by a
 knob or at run time (S505 to S510), which stand by his rulings of
 2026.11.27 at 10:05, each as recommended; and chunk 69 began step 55,
-the reduction by pi/2 and the wraps (S511 to S517). The work rulings 12
-to 15 make is Phase 9, below, in ruling 15's order. The outstanding
-decisions of <code>decisions.html</code>, its section 1, by group and
-urgency, and the suggestions of <code>comparison.html</code>'s section 9
-are the owner's to take or leave before then.</p>
+the reduction by pi/2 and the wraps (S511 to S517); and chunk 70, as he
+asked the same day, dropped <code>_d_</code> from the double family's
+names (S518 to S523). The work rulings 12 to 15 make is Phase 9, below,
+in ruling 15's order. The outstanding decisions of
+<code>decisions.html</code>, its section 1, by group and urgency, and the
+suggestions of <code>comparison.html</code>'s section 9 are the owner's to
+take or leave before then.</p>
 </body>
 </html>

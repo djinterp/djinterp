@@ -1148,12 +1148,12 @@ d_internal_rational_build_d(
 )
 {
     const double word  =
-        d_internal_math_d_pow2((int)D_INTERNAL_RATIONAL_WORD_BITS);
+        d_internal_math_pow2((int)D_INTERNAL_RATIONAL_WORD_BITS);
     const double high  = (double)_r.mantissa.hi;
     const double low   = (double)_r.mantissa.lo;
     const double upper = high * word;
     const double whole = upper + low;
-    const double value = whole * d_internal_math_d_pow2(_r.exponent);
+    const double value = whole * d_internal_math_pow2(_r.exponent);
 
     return _negative ? -value : value;
 }

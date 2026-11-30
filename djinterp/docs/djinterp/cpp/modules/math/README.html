@@ -690,19 +690,23 @@ forms (chunk 38).</li>
 </ul>
 <p><strong>Two forms of each function.</strong></p>
 <ul>
-<li>The <code>_c</code> form (<code>d_math_d_sqrt_c</code>) is pure
+<li>The <code>_c</code> form (<code>d_math_sqrt_c</code>) is pure
 arithmetic and a constant expression from C++14. It is correctly rounded
 for sqrt, cbrt, hypot, fmod, remainder and the rounding functions, and
 within an ulp of the C library for the transcendental functions.</li>
-<li>The plain form (<code>d_math_d_sqrt</code>) calls the C library and
-is fast at run time.</li>
+<li>The plain form (<code>d_math_sqrt</code>) calls the C library and is
+fast at run time.</li>
 </ul>
 <p>A face picks one form per language level, using
 <code>std::is_constant_evaluated</code> from C++20. For the correctly
 rounded functions the two forms are bit-identical. Domain errors give
 the C library's answers in both forms: NaN, or minus infinity for
-<code>log(0)</code>. In C++ each header ends with one overloaded name
-for all three families (<code>d_math_sqrt_c(x)</code>).</p>
+<code>log(0)</code>. A float or long double function carries its
+family's suffix after its module's prefix, <code>d_math_f_sqrt</code>
+and <code>d_math_ld_sqrt</code>; a double one carries none,
+<code>d_math_sqrt</code> (S518). In C++ each header ends with the float
+and long double kernels overloaded under the double kernels' names, so
+that <code>d_math_sqrt_c(x)</code> serves all three families (S519).</p>
 <p><strong>One operation per statement.</strong> Kernel bodies compute
 one operation per statement. This keeps x87 excess precision and FMA
 contraction from changing results, so every build in the matrix computes
@@ -1101,7 +1105,7 @@ core's complex numbers, step 22's first part (chunk 37):
 <code>dj_cplx_ld</code>, one member, <code>part[2]</code>, the real part
 first, the layout of <code>T[2]</code> that C99's <code>_Complex</code>
 and C++'s <code>std::complex</code> share (S267, S280). Its functions
-are C99's 22: <code>d_cplx_d_real</code>, <code>_imag</code>,
+are C99's 22: <code>d_cplx_real</code>, <code>_imag</code>,
 <code>_conj</code> and <code>_proj</code>, exact, once, with the
 arithmetic of two complex numbers and of a complex number and a real
 one; and <code>_abs</code>, <code>_arg</code>, <code>_exp</code>,
@@ -1153,10 +1157,10 @@ against <code>math_tests_cplx_five_refs.h</code>, made by mpmath.</p>
 part (chunk 38). <code>decomp.h</code> finds a general real matrix's
 eigenvalues and eigenvectors by LAPACK's <code>dgeev</code> path, each
 part public in every family and both forms:
-<code>d_decomp_d_balance</code> and <code>_balance_back</code>,
+<code>d_decomp_balance</code> and <code>_balance_back</code>,
 <code>_hessenberg_q</code>, <code>_schur</code> (Francis's double-shift
 QR, as <code>dlahqr</code>), <code>_schur_vectors</code> (as
-<code>dtrevc</code>) and the driver, <code>d_decomp_d_eigen</code>, its
+<code>dtrevc</code>) and the driver, <code>d_decomp_eigen</code>, its
 eigenvalues <code>struct dj_cplx_d</code>, ascending by real part then
 imaginary, a pair exactly conjugate, and its eigenvectors of unit length
 with their largest entry real and positive, 2^k A's 2^k times A's bit
@@ -1164,10 +1168,10 @@ for bit (S292 to S296). <code>cmat.h</code> holds complex matrices: LU,
 the determinant, the inverse and the solution of [A | B] (S297), a
 Hermitian matrix's eigenvalues by Jacobi's method with complex rotations
 (S298) and any other's by <code>zgeev</code>'s path (S299),
-<code>d_cmat_d_eigen</code>. <code>vec.h</code>'s norms, distance, unit
+<code>d_cmat_eigen</code>. <code>vec.h</code>'s norms, distance, unit
 vector and cosine are scaled where the squares would overflow or
 underflow, every bit in range as before (S301); <code>mat.h</code>'s
-<code>d_mat_d_solve</code> is the elimination of [A | B] with LU's bits
+<code>d_mat_solve</code> is the elimination of [A | B] with LU's bits
 (S302). <code>t_decomp.c</code> and <code>t_cmat.c</code> check every
 eigenvalue against references made by mpmath, to its condition number,
 and each part alone (S307).</p>
@@ -1611,16 +1615,16 @@ rounded.</p>
 <p><strong>The double family: exp correctly rounded, pairs, a
 self-test.</strong> Chunk 51 (S414 to S423), the first of the double
 family's rewrite under the owner's rulings of 2026.11.16.
-<code>d_math_d_exp_c</code> is the exponential correctly rounded on
-every platform in double arithmetic alone, the lane's own algorithm in
-three phases, each bound proven with Sollya and Gappa from the code's
-own operations, fused or not: x reduced by ln2/128 against a table of
+<code>d_math_exp_c</code> is the exponential correctly rounded on every
+platform in double arithmetic alone, the lane's own algorithm in three
+phases, each bound proven with Sollya and Gappa from the code's own
+operations, fused or not: x reduced by ln2/128 against a table of
 2^(j/128) in 128 pairs; phase 1 in doubles, which decides 99.86% of
 arguments; phase 2 in pairs; phase 3 in fixed point, within 2^-218.3,
 for the arguments within 2^-100 of a rounding boundary. It costs 9.9 ns
 a call over its range, against the C library's 6.7 and chunk 50's 266,
 and is a constant expression from C++14 through all three phases (S416);
-the plain <code>d_math_d_exp</code> stayed the C library's until the
+the plain <code>d_math_exp</code> stayed the C library's until the
 owner's ruling 12 (chunk 63, below). <code>dd.h</code>, new, is a public
 pair of doubles, <code>struct dj_math_dd</code>: the exact sum and
 product, then sums, products, quotients and a square root, each within a
@@ -1641,8 +1645,8 @@ stops where it is not 0. <code>t_exponential.c</code> checks
 each phase alone at every one (S422), and <code>t_dd.c</code>, new,
 every pair operation exactly, in integers of 768 bits.</p>
 <p><strong>The double family: log correctly rounded.</strong> Chunk 52
-(S424 to S427), the second of the rewrite. <code>d_math_d_log_c</code>
-is the natural logarithm correctly rounded on every platform in double
+(S424 to S427), the second of the rewrite. <code>d_math_log_c</code> is
+the natural logarithm correctly rounded on every platform in double
 arithmetic alone, as <code>exp_c</code> is: x = m 2^e reduced against a
 table of 129 inverses of 1 + i/128 and their logarithms, so that log(x)
 = e ln2 + L + log1p(r), r exact as a pair and below 2^-8; phase 1 in
@@ -1835,7 +1839,7 @@ The two <code>created: TBA</code> stay, their dates not known
 (S478 to S482), as the owner ruled on 2026.11.24: ruling 12 makes each
 plain double function the correctly rounded one once that is within
 about twice the C library's time, and his decision 48 asked for exp's
-switch first. <code>d_math_d_exp</code> is <code>d_math_d_exp_c</code>
+switch first. <code>d_math_exp</code> is <code>d_math_exp_c</code>
 wherever double is evaluated in double, so that every plain exp call,
 the language's <code>exp</code> and the complex numbers' plain
 exponentials among them, gives the correctly rounded value, the same
@@ -1844,7 +1848,7 @@ stays the C library's, so that the plain form builds everywhere (S479).
 Measured again, the plain exp takes 1.3 to 1.7 times the library's time
 over exp's whole range but 2.1 to 2.6 on ordinary arguments with gcc, up
 to 3.0 with clang, past the twice there; chunk 65's speed step brought
-it to 1.6 to 2.2 (S489), and <code>d_math_d_exp_fast</code> is there for
+it to 1.6 to 2.2 (S489), and <code>d_math_exp_fast</code> is there for
 glibc's time (S490), as the owner's note asked.
 <code>t_exponential</code> checks the plain exp against
 <code>exp_c</code> bit for bit at ten million arguments, and
@@ -1889,20 +1893,20 @@ tested by x^2, with no branch on the sign. The bits are the three
 phases' at every argument. On ordinary arguments the plain exp, which is
 <code>exp_c</code>, went from 2.5 to 2.9 times glibc's time to 1.6 to
 2.2 (S489): faster, but not glibc's, whose exp this machine runs with
-fused multiply-adds. So <code>d_math_d_exp_fast</code> sits beside it,
-e^x within 0.511 of an ulp, proven by Gappa whether or not the build
-fuses, in glibc's shape and in pure arithmetic: 0.8 to 1.07 times
-glibc's time (S490). It is the double family's alone, with no C++
-overload, never a constant expression, <code>exp_c</code> outside the
-common path and the C library's on a 32-bit x87; the plain exp stays
-<code>exp_c</code>, as ruling 12 has it (S491).
-<code>t_exponential</code> checks the common path against the three
-phases at ten million arguments, and <code>exp_fast</code> within an ulp
-of <code>exp_c</code> and within 0.511 of the exact value (S492). The
-owner's question of 2026.11.25, how other libraries handle a NaN, found
-one precedent named wrongly: Eigen's inverse of the zero quaternion is
-the zero quaternion, not NaNs; <code>quat.h</code>'s stays NaN, as the
-formula and GLM give it (S494, correcting S359's reason).</p>
+fused multiply-adds. So <code>d_math_exp_fast</code> sits beside it, e^x
+within 0.511 of an ulp, proven by Gappa whether or not the build fuses,
+in glibc's shape and in pure arithmetic: 0.8 to 1.07 times glibc's time
+(S490). It is the double family's alone, with no C++ overload, never a
+constant expression, <code>exp_c</code> outside the common path and the
+C library's on a 32-bit x87; the plain exp stays <code>exp_c</code>, as
+ruling 12 has it (S491). <code>t_exponential</code> checks the common
+path against the three phases at ten million arguments, and
+<code>exp_fast</code> within an ulp of <code>exp_c</code> and within
+0.511 of the exact value (S492). The owner's question of 2026.11.25, how
+other libraries handle a NaN, found one precedent named wrongly: Eigen's
+inverse of the zero quaternion is the zero quaternion, not NaNs;
+<code>quat.h</code>'s stays NaN, as the formula and GLM give it (S494,
+correcting S359's reason).</p>
 <p><strong>log's speed, and the plain log correctly rounded.</strong>
 Chunk 66 (S495 to S499), step 54 of 62, as ruling 12 has it: a speed
 step for <code>log_c</code>, then the plain double <code>log</code>
@@ -1917,7 +1921,7 @@ negation and a maximum. The reduction gives the same values at every
 argument, so the bits are the three phases' and chunk 54's proofs hold
 as recorded. A call takes 7.0 ns where it took 10.2 (gcc -O2, every
 binade): 1.6 to 2.6 times glibc's time where it took 2.4 to 3.6 (S495).
-So <code>d_math_d_log</code> is now <code>d_math_d_log_c</code>, the
+So <code>d_math_log</code> is now <code>d_math_log_c</code>, the
 correctly rounded logarithm, wherever double is evaluated in double, and
 through it the language's <code>log</code> and the complex numbers'
 plain functions that take a real logarithm; on a 32-bit x87 the C
@@ -1930,7 +1934,7 @@ expression's (S498). S424's flag closes; S460's narrows to sin, cos, tan
 and atan (S499).</p>
 <p><strong>A fast log.</strong> Chunk 67 (S500 to S504), as the owner's
 decision 71 of 2026.11.25 asked, before step 55.
-<code>d_math_d_log_fast</code> sits beside <code>log_c</code> as
+<code>d_math_log_fast</code> sits beside <code>log_c</code> as
 <code>exp_fast</code> sits beside <code>exp_c</code>: log x within 0.53
 of an ulp, glibc's method in pure arithmetic, proven by Gappa whether or
 not the build fuses. Near 1, x within [1 - 2^-4, 1 + 0x1.09p-4), it
@@ -1957,14 +1961,14 @@ the C library's, by a knob of the build or an option at run time, for
 the most a user can configure. A new
 <code>config/c/modules/math/cfg_exponential.h</code> holds three knobs:
 <code>D_CFG_MATH_EXP_FAST</code> and <code>D_CFG_MATH_LOG_FAST</code>,
-whether <code>d_math_d_exp_fast</code> and
-<code>d_math_d_log_fast</code> are djinterp's own formulas, the default
+whether <code>d_math_exp_fast</code> and <code>d_math_log_fast</code>
+are djinterp's own formulas, the default
 (<code>D_CFG_MATH_FAST_OWN</code>), or the C library's exp and log
 (<code>D_CFG_MATH_FAST_LIBRARY</code>), and
 <code>D_CFG_MATH_FAST</code>, both at once; a misspelled value is
 refused at compile time (S505). At run time,
-<code>d_math_d_exp_fast_with(x, form)</code> and
-<code>d_math_d_log_fast_with(x, form)</code> take either form call by
+<code>d_math_exp_fast_with(x, form)</code> and
+<code>d_math_log_fast_with(x, form)</code> take either form call by
 call, whatever the knobs say: no setting is held by the library, whose
 inline functions are static in each C translation unit, so the caller
 keeps its choice where it likes; the own form through them costs a few
@@ -1984,25 +1988,44 @@ places the angle's wrapping with the sine and cosine.
 <code>c/modules/math/circular.h</code>, new and generated, the double
 family alone, in double arithmetic and integers - no long double and no
 C library - and constant expressions from C++14.
-<code>d_math_d_reduce_half_pi(x, &amp;q)</code> gives x = (4 j + q) pi/2
-+ r as the quadrant q and r as a <code>dj_math_dd</code> pair within
+<code>d_math_reduce_half_pi(x, &amp;q)</code> gives x = (4 j + q) pi/2 +
+r as the quadrant q and r as a <code>dj_math_dd</code> pair within
 2^-102 of itself, relatively, at every finite x, however near a multiple
 of pi/2: Cody and Waite's way below 2^31, pi/2 in four doubles and every
 cancelling sum exact, and Payne and Hanek's past it, in integer columns
 of 16-bit limbs against 290 bits of 2/pi, the constants computed by the
-generator with integers alone (S511, S512).
-<code>d_math_d_wrap_pi</code> and <code>d_math_d_wrap_two_pi</code> give
-x's angle in [-pi, pi] and in [0, 2 pi), each the double nearest it, at
-every finite x: the reduction's pair, rounded where its bound allows,
-and the fixed path where it does not; 242 arguments within 2^-100 of a
-rounding midpoint, found by a closest-vector search, the nearest
-2^-108.1, check it (S513, S516). <code>d_math_d_wrap_180</code> and
-<code>d_math_d_wrap_360</code> give the angle in degrees in (-180, 180],
-exactly, and in [0, 360), rounded once (S514). Where double is evaluated
-wider than double, a 32-bit x87, the wraps take their fixed path, the
-same bits, and the reduction refuses to compile. The next chunks give
-the sine and cosine, correctly rounded on this reduction, and the
-Stumpff functions (S515).</p>
+generator with integers alone (S511, S512). <code>d_math_wrap_pi</code>
+and <code>d_math_wrap_two_pi</code> give x's angle in [-pi, pi] and in
+[0, 2 pi), each the double nearest it, at every finite x: the
+reduction's pair, rounded where its bound allows, and the fixed path
+where it does not; 242 arguments within 2^-100 of a rounding midpoint,
+found by a closest-vector search, the nearest 2^-108.1, check it (S513,
+S516). <code>d_math_wrap_180</code> and <code>d_math_wrap_360</code>
+give the angle in degrees in (-180, 180], exactly, and in [0, 360),
+rounded once (S514). Where double is evaluated wider than double, a
+32-bit x87, the wraps take their fixed path, the same bits, and the
+reduction refuses to compile. The next chunks give the sine and cosine,
+correctly rounded on this reduction, and the Stumpff functions
+(S515).</p>
+<p><strong>The double family's plain names.</strong> Chunk 70 (S518 to
+S523), as the owner asked on 2026.11.27. The double family's functions
+and types carry no family infix: <code>d_math_exp</code>,
+<code>d_vec_dot</code>, <code>d_internal_math_pow2</code> and
+<code>struct dj_internal_math_pair</code>, beside
+<code>d_math_f_exp</code> and <code>d_math_ld_exp</code> - 662 names,
+each that had <code>_d_</code> after its module's prefix, with no alias
+kept (S518). The files keep their names (<code>exponential_d.h</code>),
+as do the types named for their family at the end
+(<code>struct dj_cplx_d</code>) and the macros. In C++ the plain names
+are the double kernels themselves, and each header's last section gives
+the float and long double kernels under them (S519).
+<code>vec.h</code>'s sums in pairs are named for the pairs they sum in,
+as <code>d_internal_vec_f_in_ld_reach</code>, so that no double name
+meets a long double one (S520). The tests' family macros take each
+family's infix beside its suffix (S521). The sine and cosine are chunk
+71's, the Stumpff functions chunk 72's (S522). With it, a plan for the
+functions that are slow, each group's cause and its remedy, from that
+day's timing table (S523).</p>
 <p><strong>Decimal text.</strong> <code>decimal.h</code> reads a decimal
 number of any length as the nearest <code>float</code>,
 <code>double</code> or <code>long double</code>, ties to even, whatever
@@ -2563,6 +2586,11 @@ most a user can configure</td>
 <td>chunk 68's decisions ruled, each as recommended (10:05): step 55
 next</td>
 </tr>
+<tr class="odd">
+<td>2026.11.27</td>
+<td>the double family's names without <code>_d_</code> (11:51): chunk
+70</td>
+</tr>
 </tbody>
 </table>
 <hr />
@@ -2624,15 +2652,17 @@ chunk 63's after chunk 62's (S482), chunk 64's after chunk 63's (S488),
 chunk 65's after chunk 64's (S493), chunk 66's after chunk 65's (S499),
 and chunk 67's after chunk 66's (S504). Chunks 55 and 56 landed on his
 main on 2026.11.24, each as its zip, and chunks 58 to 67 in his main
-<code>29c0e4f4</code> on 2026.11.25, each as cut; chunk 68's goes over
+<code>29c0e4f4</code> on 2026.11.25, each as cut; chunk 68's went over
 his main of 2026.11.26, <code>527a9661</code>, alone (S508), and chunk
-69's after chunk 68's (S517). From 2026.11.18 the lane's notes and
-deliveries go out once a day. From 2026.11.26 the module's documents are
-HTML pages in <code>docs/djinterp/cpp/modules/math/</code>, as the
-owner's rule on file kinds has them; the lane keeps their Markdown with
-its records and writes each page from it by pandoc and the tree's hyphen
-pass, as his conversion did, the pages of his main coming out byte for
-byte (S510).</p>
+69's after chunk 68's (S517), both in his main <code>9ce681be</code> on
+2026.11.27, each as cut; chunk 70's goes over that main (S522). From
+2026.11.18 the lane's notes and deliveries go out once a day. From
+2026.11.26 the module's documents are HTML pages in
+<code>docs/djinterp/cpp/modules/math/</code>, as the owner's rule on
+file kinds has them; the lane keeps their Markdown with its records and
+writes each page from it by pandoc and the tree's hyphen pass, as his
+conversion did, the pages of his main coming out byte for byte
+(S510).</p>
 <p>Outside <code>cpp/modules/math/</code>, <code>c/modules/math/</code>
 and their tests, this lane changed:</p>
 <ul>

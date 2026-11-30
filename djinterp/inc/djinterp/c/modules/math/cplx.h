@@ -91,8 +91,8 @@
 * HOW TO USE
 * ----------
 *   Include it from C or C++; it includes its five parts. A complex number is
-* struct dj_cplx_d (and _f, _ld), the real part first: d_cplx_d_add and the
-* arithmetic, then C99's 22 functions, d_cplx_d_exp, _log, _sqrt, _pow and the
+* struct dj_cplx_d (and _f, _ld), the real part first: d_cplx_add and the
+* arithmetic, then C99's 22 functions, d_cplx_exp, _log, _sqrt, _pow and the
 * rest; complex.hpp is its C++ face. Where the C compiler has _Complex, its
 * section 5 converts.
 *

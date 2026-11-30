@@ -22,11 +22,11 @@
 *
 * HOW TO USE
 * ----------
-*   Include it from C or C++. d_math_d_reduce_half_pi gives x's quadrant and
-* its remainder by pi/2 as a dj_math_dd pair (dd.h); d_math_d_wrap_pi and
-* d_math_d_wrap_two_pi give x's angle in [-pi, pi] and [0, 2 pi),
-* d_math_d_wrap_180 and d_math_d_wrap_360 in (-180, 180] and [0, 360). Double
-* alone: the double family's work in 6a (S511).
+*   Include it from C or C++. d_math_reduce_half_pi gives x's quadrant and its
+* remainder by pi/2 as a dj_math_dd pair (dd.h); d_math_wrap_pi and
+* d_math_wrap_two_pi give x's angle in [-pi, pi] and [0, 2 pi), d_math_wrap_180
+* and d_math_wrap_360 in (-180, 180] and [0, 360). Double alone: the double
+* family's work in 6a (S511).
 *
 * OPTIONS
 * -------
@@ -38,7 +38,7 @@
 *   None of its own: it compiles as C, and as C++ from ISO strict C++98; its
 * functions are constant expressions from C++14 (math_common.h's D_MATH_FN).
 * Where double is evaluated wider than double, a 32-bit x87,
-* d_math_d_reduce_half_pi needs -msse2 -mfpmath=sse, and the wraps take their
+* d_math_reduce_half_pi needs -msse2 -mfpmath=sse, and the wraps take their
 * fixed path (math_common.h's D_MATH_DBL_EVAL_WIDE).
 *
 *
@@ -71,10 +71,10 @@ TABLE OF CONTENTS
 #include <math.h>              // NAN
 // djinterp
 #include "./dd.h"              // dj_math_dd, d_math_dd_two_sum, ...
-#include "./exponential_d.h"   // d_internal_math_d_exp_fixed_*, _exp_pow2
-#include "./float_order.h"     // d_internal_math_d_binade_of
+#include "./exponential_d.h"   // d_internal_math_exp_fixed_*, _exp_pow2
+#include "./float_order.h"     // d_internal_math_binade_of
 #include "./math_common.h"     // D_MATH_FN, D_MATH_DBL_EVAL_WIDE
-#include "./remainder.h"       // d_math_d_remainder_c, d_math_d_fmod_c
+#include "./remainder.h"       // d_math_remainder_c, d_math_fmod_c
 
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
@@ -124,10 +124,10 @@ TABLE OF CONTENTS
 #define D_INTERNAL_MATH_D_HALF_PI_DIGITS                                      \
     "1921fb54442d18469898cc51701b839a252049c1114cf98e804177d4c"
 
-// d_internal_math_d_circ_digit
+// d_internal_math_circ_digit
 //   the value of the hexadecimal digit _c.
 D_MATH_FN unsigned long
-d_internal_math_d_circ_digit(
+d_internal_math_circ_digit(
     char _c
 )
 {
@@ -135,10 +135,10 @@ d_internal_math_d_circ_digit(
                        : (unsigned long)((_c - 'a') + 10);
 }
 
-// d_internal_math_d_circ_dd
+// d_internal_math_circ_dd
 //   the pair _high + _low, as given.
 D_MATH_FN struct dj_math_dd
-d_internal_math_d_circ_dd(
+d_internal_math_circ_dd(
     double _high,
     double _low
 )
@@ -151,12 +151,12 @@ d_internal_math_d_circ_dd(
     return result;
 }
 
-// d_internal_math_d_half_pi_multiple
+// d_internal_math_half_pi_multiple
 //   c pi/2 as a pair for c from -2 to 4, its high part (_low false) the
 // double nearest, its low part (_low true) the double nearest the rest:
 // within 2^-107 of c pi/2, relatively; 0 for c 0. Each exact as written.
 D_MATH_FN double
-d_internal_math_d_half_pi_multiple(
+d_internal_math_half_pi_multiple(
     int  _c,
     bool _low
 )
@@ -186,13 +186,13 @@ d_internal_math_d_half_pi_multiple(
     }
 }
 
-// d_internal_math_d_half_pi_fixed
+// d_internal_math_half_pi_fixed
 //   pi/2 2^224, rounded down, from its digits: the limbs from the last digit
 // up, four digits a limb.
-D_MATH_FN struct dj_internal_math_d_exp_fixed
-d_internal_math_d_half_pi_fixed(void)
+D_MATH_FN struct dj_internal_math_exp_fixed
+d_internal_math_half_pi_fixed(void)
 {
-    struct dj_internal_math_d_exp_fixed result = { { 0 } };
+    struct dj_internal_math_exp_fixed result = { { 0 } };
     int i = 0;
 
     for (i = 0; i < 57; ++i)
@@ -200,19 +200,19 @@ d_internal_math_d_half_pi_fixed(void)
         const int place = 56 - i;
 
         result.limb[place / 4] |=
-            d_internal_math_d_circ_digit(D_INTERNAL_MATH_D_HALF_PI_DIGITS[i])
+            d_internal_math_circ_digit(D_INTERNAL_MATH_D_HALF_PI_DIGITS[i])
             << (4 * (place % 4));
     }
 
     return result;
 }
 
-// dj_internal_math_d_fixed_angle
+// dj_internal_math_fixed_angle
 //   struct: an argument reduced in fixed point: x = (4 j + quadrant) pi/2 +
 // f pi/2, |f| <= 1/2 and a hair, f's magnitude in units of 2^-224.
-struct dj_internal_math_d_fixed_angle
+struct dj_internal_math_fixed_angle
 {
-    struct dj_internal_math_d_exp_fixed f;         // |f| 2^224
+    struct dj_internal_math_exp_fixed f;         // |f| 2^224
     bool                                negative;  // whether f < 0
     int                                 quadrant;  // in [0, 4)
 };
@@ -234,12 +234,12 @@ struct dj_internal_math_d_fixed_angle
 // or more is taken as f - 1, the quadrant one more, its magnitude 2^224 less
 // the fraction. A negative x negates both.
 
-// d_internal_math_d_two_over_pi_bits
+// d_internal_math_two_over_pi_bits
 //   bits _i to _i + 15 of 2/pi as a 16-bit integer, bit _i its highest; a
 // bit before the first, i below 1, is 0. Five digits read, 20 bits, and the
 // 16 wanted shifted down.
 D_MATH_FN unsigned long
-d_internal_math_d_two_over_pi_bits(
+d_internal_math_two_over_pi_bits(
     int _i
 )
 {
@@ -250,7 +250,7 @@ d_internal_math_d_two_over_pi_bits(
     if (_i < 1)
     {
         return (_i <= -15) ? 0ul
-                           : (d_internal_math_d_two_over_pi_bits(1) >>
+                           : (d_internal_math_two_over_pi_bits(1) >>
                               (1 - _i));
     }
 
@@ -259,31 +259,31 @@ d_internal_math_d_two_over_pi_bits(
     for (k = 0; k < 5; ++k)
     {
         v = (v << 4) |
-            d_internal_math_d_circ_digit(
+            d_internal_math_circ_digit(
                 D_INTERNAL_MATH_D_TWO_OVER_PI_DIGITS[d + k]);
     }
 
     return (v >> (4 - ((_i - 1) % 4))) & 0xFFFFul;
 }
 
-// d_internal_math_d_reduce_fixed
+// d_internal_math_reduce_fixed
 //   _x reduced by pi/2 in fixed point, _x finite and |_x| >= 2^-60: f within
 // 1 + 2^-11 units of 2^-224 of the exact fraction.
-D_MATH_FN struct dj_internal_math_d_fixed_angle
-d_internal_math_d_reduce_fixed(
+D_MATH_FN struct dj_internal_math_fixed_angle
+d_internal_math_reduce_fixed(
     double _x
 )
 {
     const double ax = (_x < 0.0) ? -_x : _x;
-    const struct dj_internal_math_d_binade binade =
-        d_internal_math_d_binade_of(ax);
+    const struct dj_internal_math_binade binade =
+        d_internal_math_binade_of(ax);
     // 2^e <= |x| < 2^(e + 1); m = |x| 2^(52 - e), an integer, exactly
     const int     e      = binade.exponent;
     double        m      = (ax / binade.power) * 4503599627370496.0;
     unsigned long digits[4]   = { 0 };
     unsigned long window[19]  = { 0 };
     unsigned long columns[24] = { 0 };
-    struct dj_internal_math_d_fixed_angle result =
+    struct dj_internal_math_fixed_angle result =
         { { { 0 } }, false, 0 };
     int i = 0;
     int j = 0;
@@ -291,7 +291,7 @@ d_internal_math_d_reduce_fixed(
     // m's limbs, from 2^48 down, each division by a power of 2 exact
     for (i = 3; i >= 0; --i)
     {
-        const double        weight = d_internal_math_d_exp_pow2(16 * i);
+        const double        weight = d_internal_math_exp_pow2(16 * i);
         const unsigned long digit  = (unsigned long)(m / weight);
 
         digits[i] = digit;
@@ -301,7 +301,7 @@ d_internal_math_d_reduce_fixed(
     // the window, limb j holding bits e + 221 - 16 j to e + 236 - 16 j
     for (j = 0; j < 19; ++j)
     {
-        window[j] = d_internal_math_d_two_over_pi_bits((e + 221) - (16 * j));
+        window[j] = d_internal_math_two_over_pi_bits((e + 221) - (16 * j));
     }
 
     for (i = 0; i < 4; ++i)
@@ -315,7 +315,7 @@ d_internal_math_d_reduce_fixed(
         }
     }
 
-    d_internal_math_d_exp_fixed_carry(columns, 24);
+    d_internal_math_exp_fixed_carry(columns, 24);
 
     // units of 2^-224 from column 4; the integer part's two bits in 18
     for (i = 0; i < 14; ++i)
@@ -328,10 +328,10 @@ d_internal_math_d_reduce_fixed(
     // a fraction of 1/2 or more: f - 1, the quadrant one more
     if (result.f.limb[13] >= 0x8000ul)
     {
-        struct dj_internal_math_d_exp_fixed one = { { 0 } };
+        struct dj_internal_math_exp_fixed one = { { 0 } };
 
         one.limb[14]    = 1ul;
-        result.f        = d_internal_math_d_exp_fixed_sub(one, result.f);
+        result.f        = d_internal_math_exp_fixed_sub(one, result.f);
         result.negative = true;
         result.quadrant = (result.quadrant + 1) % 4;
     }
@@ -345,14 +345,14 @@ d_internal_math_d_reduce_fixed(
     return result;
 }
 
-// d_internal_math_d_circ_part
+// d_internal_math_circ_part
 //   _v's bits from 2^_s up (_high true) or below 2^_s (_high false), in units
 // of 2^-224.
-D_MATH_FN struct dj_internal_math_d_exp_fixed
-d_internal_math_d_circ_part(
-    struct dj_internal_math_d_exp_fixed _v,
-    int                                 _s,
-    bool                                _high
+D_MATH_FN struct dj_internal_math_exp_fixed
+d_internal_math_circ_part(
+    struct dj_internal_math_exp_fixed _v,
+    int                               _s,
+    bool                              _high
 )
 {
     const unsigned long below = (1ul << (_s % 16)) - 1ul;
@@ -378,18 +378,18 @@ d_internal_math_d_circ_part(
     return _v;
 }
 
-// d_internal_math_d_circ_round
+// d_internal_math_circ_round
 //   _v 2^-224 rounded once to a double, ties to even; 0 for 0. The value is
 // below 2^32, so no rounding reaches the subnormals. With b its bits and s =
 // b - 53, m = floor(_v / 2^s) is gathered limb by limb from the top, each
 // partial sum an integer below 2^53 and so exact; the bit below 2^s and
 // whether any lies under it decide the rounding.
 D_MATH_FN double
-d_internal_math_d_circ_round(
-    struct dj_internal_math_d_exp_fixed _v
+d_internal_math_circ_round(
+    struct dj_internal_math_exp_fixed _v
 )
 {
-    const int bits = d_internal_math_d_exp_fixed_bits(_v);
+    const int bits = d_internal_math_exp_fixed_bits(_v);
     const int s    = (bits > 53) ? (bits - 53) : 0;
     const int q    = s / 16;
     const int o    = s % 16;
@@ -408,7 +408,7 @@ d_internal_math_d_circ_round(
         m = (m * 65536.0) + (double)_v.limb[i];
     }
 
-    m = (m * d_internal_math_d_exp_pow2(16 - o)) + (double)(_v.limb[q] >> o);
+    m = (m * d_internal_math_exp_pow2(16 - o)) + (double)(_v.limb[q] >> o);
 
     if (s > 0)
     {
@@ -426,64 +426,64 @@ d_internal_math_d_circ_round(
         }
     }
 
-    if ( half && ( sticky || (d_internal_math_d_exp_fixed_bit(_v, s) != 0) ) )
+    if ( half && ( sticky || (d_internal_math_exp_fixed_bit(_v, s) != 0) ) )
     {
         m += 1.0;
     }
 
-    return m * d_internal_math_d_exp_pow2(s - 224);
+    return m * d_internal_math_exp_pow2(s - 224);
 }
 
-// d_internal_math_d_circ_pair
+// d_internal_math_circ_pair
 //   _v 2^-224, of sign _negative, as a pair: its first 53 bits exactly, the
 // rest rounded once, then normalized exactly by Fast2Sum: within 2^-105 of
 // _v, relatively, the high part a double nearest _v.
 D_MATH_FN struct dj_math_dd
-d_internal_math_d_circ_pair(
-    struct dj_internal_math_d_exp_fixed _v,
-    bool                                _negative
+d_internal_math_circ_pair(
+    struct dj_internal_math_exp_fixed _v,
+    bool                              _negative
 )
 {
-    const int bits = d_internal_math_d_exp_fixed_bits(_v);
+    const int bits = d_internal_math_exp_fixed_bits(_v);
     const int s    = (bits > 53) ? (bits - 53) : 0;
-    const double high = d_internal_math_d_circ_round(
-        d_internal_math_d_circ_part(_v, s, true));
-    const double low  = d_internal_math_d_circ_round(
-        d_internal_math_d_circ_part(_v, s, false));
+    const double high = d_internal_math_circ_round(
+        d_internal_math_circ_part(_v, s, true));
+    const double low  = d_internal_math_circ_round(
+        d_internal_math_circ_part(_v, s, false));
     const struct dj_math_dd result = d_math_dd_fast_two_sum(high, low);
 
     return _negative ? d_math_dd_neg(result)
                      : result;
 }
 
-// dj_internal_math_d_angle
+// dj_internal_math_angle
 //   struct: an argument reduced by pi/2 as a pair: x = (4 j + quadrant) pi/2
 // + r, |r| <= pi/4 and a hair.
-struct dj_internal_math_d_angle
+struct dj_internal_math_angle
 {
     struct dj_math_dd r;
     int               quadrant;  // in [0, 4)
 };
 
 #if !D_MATH_DBL_EVAL_WIDE
-// d_internal_math_d_reduce_far
+// d_internal_math_reduce_far
 //   _x reduced by pi/2 through the fixed path, _x finite and |_x| >= 1/2: f
 // as a pair, within 2^-105 of f, relatively, times pi/2 as the pair C0 + C1,
 // within 2^-108.3 of it, by dd.h's product, within 7u^2: r within 2^-102 of
 // itself, relatively.
-D_MATH_FN struct dj_internal_math_d_angle
-d_internal_math_d_reduce_far(
+D_MATH_FN struct dj_internal_math_angle
+d_internal_math_reduce_far(
     double _x
 )
 {
-    const struct dj_internal_math_d_fixed_angle a =
-        d_internal_math_d_reduce_fixed(_x);
-    struct dj_internal_math_d_angle result = { { 0.0, 0.0 }, 0 };
+    const struct dj_internal_math_fixed_angle a =
+        d_internal_math_reduce_fixed(_x);
+    struct dj_internal_math_angle result = { { 0.0, 0.0 }, 0 };
 
     result.r = d_math_dd_mul(
-        d_internal_math_d_circ_pair(a.f, a.negative),
-        d_internal_math_d_circ_dd((884279719003555.0 / 562949953421312.0),
-                                  (4967757600021511.0 / 81129638414606681695789005144064.0)));
+        d_internal_math_circ_pair(a.f, a.negative),
+        d_internal_math_circ_dd((884279719003555.0 / 562949953421312.0),
+                                (4967757600021511.0 / 81129638414606681695789005144064.0)));
     result.quadrant = a.quadrant;
 
     return result;
@@ -510,11 +510,11 @@ d_internal_math_d_reduce_far(
 // not exact and this path is not taken.
 
 #if !D_MATH_DBL_EVAL_WIDE
-// d_internal_math_d_reduce_pair
+// d_internal_math_reduce_pair
 //   _x reduced by pi/2, |_x| < 2^31: r within 2^-103 of x - k pi/2,
 // relatively.
-D_MATH_FN struct dj_internal_math_d_angle
-d_internal_math_d_reduce_pair(
+D_MATH_FN struct dj_internal_math_angle
+d_internal_math_reduce_pair(
     double _x
 )
 {
@@ -527,7 +527,7 @@ d_internal_math_d_reduce_pair(
     const double c2 = (-2188430490166255.0 / 1461501637330902918203684832716283019655932542976.0);
     const double c3 = (5857755168774013.0 / 105312291668557186697918027683670432318895095400549111254310977536.0);
     const double k  = (d_math_dd_two_product(_x, inv).high + shift) - shift;
-    struct dj_internal_math_d_angle result = { { 0.0, 0.0 }, 0 };
+    struct dj_internal_math_angle result = { { 0.0, 0.0 }, 0 };
 
     if (k == 0.0)
     {
@@ -551,7 +551,7 @@ d_internal_math_d_reduce_pair(
                                      (-p3.low - p4);
         const long              n  = (long)k;
 
-        result.r = d_math_dd_add(d_internal_math_d_circ_dd(h2.high, 0.0),
+        result.r = d_math_dd_add(d_internal_math_circ_dd(h2.high, 0.0),
                                  d_math_dd_two_sum(a3.high, b));
         result.quadrant = (int)(((n % 4) + 4) % 4);
     }
@@ -573,7 +573,7 @@ d_internal_math_d_reduce_pair(
 // -mfpmath=sse (math_common.h, D_MATH_DBL_REFUSE).
 
 D_MATH_FN struct dj_math_dd
-d_math_d_reduce_half_pi(
+d_math_reduce_half_pi(
     double _x,
     int*   _quadrant
 )
@@ -586,20 +586,20 @@ d_math_d_reduce_half_pi(
 
     if (!(ax <= DBL_MAX))
     {
-        return d_internal_math_d_circ_dd(_x - _x, 0.0);
+        return d_internal_math_circ_dd(_x - _x, 0.0);
     }
 
     // pi/4's double, which is below pi/4
     if (ax <= (884279719003555.0 / 1125899906842624.0))
     {
-        return d_internal_math_d_circ_dd(_x, 0.0);
+        return d_internal_math_circ_dd(_x, 0.0);
     }
 
 #if !D_MATH_DBL_EVAL_WIDE
     if (ax < 2147483648.0)
     {
-        const struct dj_internal_math_d_angle a =
-            d_internal_math_d_reduce_pair(_x);
+        const struct dj_internal_math_angle a =
+            d_internal_math_reduce_pair(_x);
 
         *_quadrant = a.quadrant;
 
@@ -607,15 +607,15 @@ d_math_d_reduce_half_pi(
     }
 
     {
-        const struct dj_internal_math_d_angle a =
-            d_internal_math_d_reduce_far(_x);
+        const struct dj_internal_math_angle a =
+            d_internal_math_reduce_far(_x);
 
         *_quadrant = a.quadrant;
 
         return a.r;
     }
 #else
-    return d_internal_math_d_circ_dd(_x - _x, 0.0);
+    return d_internal_math_circ_dd(_x - _x, 0.0);
 #endif  // !D_MATH_DBL_EVAL_WIDE
 }
 
@@ -646,19 +646,19 @@ d_math_d_reduce_half_pi(
 // x87, every x takes the fixed path, which is integer arithmetic and exact
 // conversions: the same bits, slower.
 
-// d_internal_math_d_wrap_fixed
+// d_internal_math_wrap_fixed
 //   _x's angle by the fixed path: in [-pi, pi] (_upper false) or [0, 2 pi)
 // (_upper true), rounded once.
 D_MATH_FN double
-d_internal_math_d_wrap_fixed(
+d_internal_math_wrap_fixed(
     double _x,
     bool   _upper
 )
 {
-    const struct dj_internal_math_d_fixed_angle a =
-        d_internal_math_d_reduce_fixed(_x);
-    struct dj_internal_math_d_exp_fixed whole = { { 0 } };
-    struct dj_internal_math_d_exp_fixed s     = { { 0 } };
+    const struct dj_internal_math_fixed_angle a =
+        d_internal_math_reduce_fixed(_x);
+    struct dj_internal_math_exp_fixed whole = { { 0 } };
+    struct dj_internal_math_exp_fixed s     = { { 0 } };
     // s = q + f as A plus or minus |f|, its sign negative; A from 0 to 4
     int  base     = a.quadrant;
     bool negative = false;
@@ -696,41 +696,41 @@ d_internal_math_d_wrap_fixed(
     }
 
     whole.limb[14] = (unsigned long)base;
-    s = add ? d_internal_math_d_exp_fixed_add(whole, a.f)
-            : d_internal_math_d_exp_fixed_sub(whole, a.f);
+    s = add ? d_internal_math_exp_fixed_add(whole, a.f)
+            : d_internal_math_exp_fixed_sub(whole, a.f);
 
     {
-        const double w = d_internal_math_d_circ_round(
-            d_internal_math_d_exp_fixed_mul(
-                s, d_internal_math_d_half_pi_fixed()));
+        const double w = d_internal_math_circ_round(
+            d_internal_math_exp_fixed_mul(
+                s, d_internal_math_half_pi_fixed()));
 
         return negative ? -w : w;
     }
 }
 
 #if !D_MATH_DBL_EVAL_WIDE
-// dj_internal_math_d_wrap_result
+// dj_internal_math_wrap_result
 //   struct: a wrapping's result, where the pair path decided it.
-struct dj_internal_math_d_wrap_result
+struct dj_internal_math_wrap_result
 {
     bool   decided;
     double value;
 };
 
-// d_internal_math_d_wrap_pair
+// d_internal_math_wrap_pair
 //   _x's angle from its reduction as a pair: c pi/2 + r within 2^-100 of
 // it, relatively, rounded where both ends of that interval round alike.
-D_MATH_FN struct dj_internal_math_d_wrap_result
-d_internal_math_d_wrap_pair(
+D_MATH_FN struct dj_internal_math_wrap_result
+d_internal_math_wrap_pair(
     double _x,
     bool   _upper
 )
 {
-    const struct dj_internal_math_d_angle a =
+    const struct dj_internal_math_angle a =
         ( (_x < 2147483648.0) && (_x > -2147483648.0) )
-        ? d_internal_math_d_reduce_pair(_x)
-        : d_internal_math_d_reduce_far(_x);
-    struct dj_internal_math_d_wrap_result result = { false, 0.0 };
+        ? d_internal_math_reduce_pair(_x)
+        : d_internal_math_reduce_far(_x);
+    struct dj_internal_math_wrap_result result = { false, 0.0 };
     struct dj_math_dd w = a.r;
     int c = a.quadrant;
 
@@ -750,9 +750,9 @@ d_internal_math_d_wrap_pair(
     if (c != 0)
     {
         w = d_math_dd_add(
-                d_internal_math_d_circ_dd(
-                    d_internal_math_d_half_pi_multiple(c, false),
-                    d_internal_math_d_half_pi_multiple(c, true)),
+                d_internal_math_circ_dd(
+                    d_internal_math_half_pi_multiple(c, false),
+                    d_internal_math_half_pi_multiple(c, true)),
                 w);
     }
 
@@ -774,17 +774,17 @@ d_internal_math_d_wrap_pair(
 }
 #endif  // !D_MATH_DBL_EVAL_WIDE
 
-// d_internal_math_d_wrap
+// d_internal_math_wrap
 //   _x's angle, in [-pi, pi] or [0, 2 pi), _x finite and outside its turn.
 D_MATH_FN double
-d_internal_math_d_wrap(
+d_internal_math_wrap(
     double _x,
     bool   _upper
 )
 {
 #if !D_MATH_DBL_EVAL_WIDE
-    const struct dj_internal_math_d_wrap_result one =
-        d_internal_math_d_wrap_pair(_x, _upper);
+    const struct dj_internal_math_wrap_result one =
+        d_internal_math_wrap_pair(_x, _upper);
 
     if (one.decided)
     {
@@ -792,11 +792,11 @@ d_internal_math_d_wrap(
     }
 #endif  // !D_MATH_DBL_EVAL_WIDE
 
-    return d_internal_math_d_wrap_fixed(_x, _upper);
+    return d_internal_math_wrap_fixed(_x, _upper);
 }
 
 D_MATH_FN double
-d_math_d_wrap_pi(
+d_math_wrap_pi(
     double _x
 )
 {
@@ -813,11 +813,11 @@ d_math_d_wrap_pi(
         return _x;
     }
 
-    return d_internal_math_d_wrap(_x, false);
+    return d_internal_math_wrap(_x, false);
 }
 
 D_MATH_FN double
-d_math_d_wrap_two_pi(
+d_math_wrap_two_pi(
     double _x
 )
 {
@@ -841,7 +841,7 @@ d_math_d_wrap_two_pi(
         return (884279719003555.0 / 140737488355328.0);
     }
 
-    return d_internal_math_d_wrap(_x, true);
+    return d_internal_math_wrap(_x, true);
 }
 
 
@@ -856,21 +856,21 @@ d_math_d_wrap_two_pi(
 // a constant expression from C++14.
 
 D_MATH_FN double
-d_math_d_wrap_180(
+d_math_wrap_180(
     double _x
 )
 {
-    const double r = d_math_d_remainder_c(_x, 360.0);
+    const double r = d_math_remainder_c(_x, 360.0);
 
     return (r == -180.0) ? 180.0 : r;
 }
 
 D_MATH_FN double
-d_math_d_wrap_360(
+d_math_wrap_360(
     double _x
 )
 {
-    const double r = d_math_d_fmod_c(_x, 360.0);
+    const double r = d_math_fmod_c(_x, 360.0);
 
     if (r < 0.0)
     {

@@ -153,7 +153,7 @@ d_tests_text(
 // balanced matrix's norm; SCHUR_BOUND in n epsilons, of it for the
 // similarities. 2^SHIFT scales a matrix within the family's range; BIG is
 // its largest power of two and SMALL its smallest normal number.
-#define D_TESTS_CMAT_FAMILY(T, S, EPS, EMAX, SHIFT, BIG, SMALL,                \
+#define D_TESTS_CMAT_FAMILY(T, S, I, EPS, EMAX, SHIFT, BIG, SMALL,             \
                             SOLVE_BOUND, HERM_BOUND, VALUE_BOUND,              \
                             VECTOR_BOUND, SCHUR_BOUND)                         \
 static long double g_worst_solve_##S  = 0.0L;                                  \
@@ -186,7 +186,7 @@ static struct dj_cplx_##S                                                      \
 d_tests_entry_##S(int _k)                                                      \
 {                                                                              \
     const struct dj_tests_cmat_entry* e = &g_cmat_entries[_k];                 \
-    return d_cplx_##S##_make((T)d_tests_point(e->rm, e->re),                   \
+    return d_cplx##I##make((T)d_tests_point(e->rm, e->re),                     \
                              (T)d_tests_point(e->im, e->ie));                  \
 }                                                                              \
                                                                                \
@@ -340,10 +340,10 @@ d_tests_systems_##S(void)                                                      \
         for (i = 0; i < 2 * n; ++i) b[i] = d_tests_entry_##S(sy->b + (int)i);  \
                                                                                \
         /* the determinant, by LU in both ways */                              \
-        det = d_cmat_##S##_determinant(a, scratch, n);                         \
+        det = d_cmat##I##determinant(a, scratch, n);                           \
         memcpy(lu, a, sizeof(lu[0]) * n * n);                                  \
-        singular = d_cmat_##S##_lu(lu, n, perm, &sign);                        \
-        det2 = d_cmat_##S##_lu_det(lu, n, sign);                               \
+        singular = d_cmat##I##lu(lu, n, perm, &sign);                          \
+        det2 = d_cmat##I##lu_det(lu, n, sign);                                 \
         D_TESTS_EXPECT(!singular && d_tests_csame_##S(det, det2),              \
                        #S " determinant: LU's, bit for bit");                  \
         d = d_tests_distance_##S(det, sy->x + (int)(2 * n + n * n));           \
@@ -358,17 +358,17 @@ d_tests_systems_##S(void)                                                      \
         if (d > worst) worst = d;                                              \
                                                                                \
         /* the solutions, against the exact one and LU's */                    \
-        ok = d_cmat_##S##_solve_fast(x, scratch, a, b, n, 2);                  \
+        ok = d_cmat##I##solve_fast(x, scratch, a, b, n, 2);                    \
         for (j = 0; j < 2; ++j)                                                \
         {                                                                      \
             for (i = 0; i < n; ++i) col[i] = b[i * 2 + j];                     \
-            d_cmat_##S##_lu_solve(lu, perm, n, col, xc);                       \
+            d_cmat##I##lu_solve(lu, perm, n, col, xc);                         \
             for (i = 0; i < n; ++i)                                            \
                 ok = ok && d_tests_csame_##S(xc[i], x[i * 2 + j]);             \
         }                                                                      \
         D_TESTS_EXPECT(ok, #S " solve_fast: true, each column LU's, bit for "  \
                               "bit");                                          \
-        D_TESTS_EXPECT(d_cmat_##S##_solve(xr, scratch, pivots, a, b, n, 2),    \
+        D_TESTS_EXPECT(d_cmat##I##solve(xr, scratch, pivots, a, b, n, 2),      \
                        #S " solve: true");                                     \
         for (i = 0; i < 2 * n; ++i)                                            \
         {                                                                      \
@@ -389,7 +389,7 @@ d_tests_systems_##S(void)                                                      \
         if (d > worst) worst = d;                                              \
                                                                                \
         /* the inverse */                                                      \
-        okinv = d_cmat_##S##_inverse(inv, scratch, a, n);                      \
+        okinv = d_cmat##I##inverse(inv, scratch, a, n);                        \
         e2 = 0.0L;                                                             \
         r2 = 0.0L;                                                             \
         for (i = 0; i < n * n; ++i)                                            \
@@ -422,21 +422,21 @@ d_tests_systems_##S(void)                                                      \
         size_t perm[3];                                                        \
         bool ok;                                                               \
         for (i = 0; i < 9; ++i)                                                \
-            a[i] = d_cplx_##S##_make((T)ent[i][0], (T)ent[i][1]);              \
+            a[i] = d_cplx##I##make((T)ent[i][0], (T)ent[i][1]);                \
         for (i = 0; i < 6; ++i)                                                \
-            b[i] = d_cplx_##S##_make((T)(int)i, (T)1);                         \
-        det = d_cmat_##S##_determinant(a, scratch, 3);                         \
+            b[i] = d_cplx##I##make((T)(int)i, (T)1);                           \
+        det = d_cmat##I##determinant(a, scratch, 3);                           \
         ok = (det.part[0] == (T)0) && (det.part[1] == (T)0) &&                 \
-             !d_cmat_##S##_inverse(inv, scratch, a, 3) &&                      \
-             !d_cmat_##S##_solve_fast(x, scratch, a, b, 3, 2) &&               \
-             !d_cmat_##S##_solve(xr, scratch, perm, a, b, 3, 2);               \
+             !d_cmat##I##inverse(inv, scratch, a, 3) &&                        \
+             !d_cmat##I##solve_fast(x, scratch, a, b, 3, 2) &&                 \
+             !d_cmat##I##solve(xr, scratch, perm, a, b, 3, 2);                 \
         for (i = 0; i < 9; ++i)                                                \
             ok = ok && (inv[i].part[0] == (T)0) && (inv[i].part[1] == (T)0);   \
         for (i = 0; i < 6; ++i)                                                \
             ok = ok && (x[i].part[0] == (T)0) && (x[i].part[1] == (T)0) &&     \
                  (xr[i].part[0] == (T)0) && (xr[i].part[1] == (T)0);           \
         memcpy(scratch, a, sizeof(a));                                         \
-        ok = ok && d_cmat_##S##_lu(scratch, 3, perm, &sign);                   \
+        ok = ok && d_cmat##I##lu(scratch, 3, perm, &sign);                     \
         D_TESTS_EXPECT(ok, #S " a singular matrix: determinant 0, no "         \
                            "inverse or solution by either solve, zeros, LU "   \
                            "says so");                                         \
@@ -468,12 +468,12 @@ d_tests_hermitian_##S(void)                                                    \
         {                                                                      \
             a[i] = d_tests_entry_##S(cs->first + (int)i);                      \
             w[i] = wc[i] = a[i];                                               \
-            vec[i] = vecc[i] = d_cplx_##S##_make(                              \
+            vec[i] = vecc[i] = d_cplx##I##make(                                \
                 ((i / n) == (i % n)) ? (T)1 : (T)0, (T)0);                     \
         }                                                                      \
         norm = d_tests_cfro_##S(a, n * n);                                     \
-        d_cmat_##S##_hermitian_eigen(w, val, vec, n, eps * (T)norm);           \
-        d_cmat_##S##_hermitian_eigen_c(wc, valc, vecc, n, eps * (T)norm);      \
+        d_cmat##I##hermitian_eigen(w, val, vec, n, eps * (T)norm);             \
+        d_cmat##I##hermitian_eigen_c(wc, valc, vecc, n, eps * (T)norm);        \
         for (i = 0; i < n; ++i) ok = ok && d_tests_same_##S(val[i], valc[i]);  \
         for (i = 0; i < n * n; ++i)                                            \
             ok = ok && d_tests_csame_##S(vec[i], vecc[i]);                     \
@@ -498,7 +498,7 @@ d_tests_hermitian_##S(void)                                                    \
         for (k = 0; k < n; ++k)                                                \
         {                                                                      \
             const long double r = d_tests_residual_##S(                        \
-                a, n, vec, k, d_cplx_##S##_make(val[k], (T)0), ones,           \
+                a, n, vec, k, d_cplx##I##make(val[k], (T)0), ones,             \
                 norm);                                                         \
             if (r > worst) worst = r;                                          \
         }                                                                      \
@@ -511,16 +511,16 @@ d_tests_hermitian_##S(void)                                                    \
     /* the tangent past 2^(EMAX / 2), where theta^2 would overflow, */         \
     /* at a threshold of 0: |a_pq| / diff, the rotation made         */        \
     {                                                                          \
-        const T e = d_internal_math_##S##_pow2(-(EMAX / 2) - 8);               \
+        const T e = d_internal_math##I##pow2(-(EMAX / 2) - 8);                 \
         struct dj_cplx_##S w[4], vec[4];                                       \
         T val[2];                                                              \
-        w[0] = d_cplx_##S##_make((T)1, (T)0);                                  \
-        w[1] = d_cplx_##S##_make((T)0, e);                                     \
-        w[2] = d_cplx_##S##_make((T)0, -e);                                    \
-        w[3] = d_cplx_##S##_make((T)2, (T)0);                                  \
+        w[0] = d_cplx##I##make((T)1, (T)0);                                    \
+        w[1] = d_cplx##I##make((T)0, e);                                       \
+        w[2] = d_cplx##I##make((T)0, -e);                                      \
+        w[3] = d_cplx##I##make((T)2, (T)0);                                    \
         for (i = 0; i < 4; ++i)                                                \
-            vec[i] = d_cplx_##S##_make(((i % 3) == 0) ? (T)1 : (T)0, (T)0);    \
-        d_cmat_##S##_hermitian_eigen(w, val, vec, 2, (T)0);                    \
+            vec[i] = d_cplx##I##make(((i % 3) == 0) ? (T)1 : (T)0, (T)0);      \
+        d_cmat##I##hermitian_eigen(w, val, vec, 2, (T)0);                      \
         D_TESTS_EXPECT((val[0] == (T)1) && (val[1] == (T)2) &&                 \
                        (d_tests_abs_##S(vec[1].part[0]) +                      \
                         d_tests_abs_##S(vec[1].part[1]) == e) &&               \
@@ -545,13 +545,13 @@ d_tests_hermitian_##S(void)                                                    \
             fro += s[i] * s[i];                                                \
             sw[i] = s[i];                                                      \
             sv[i] = ((i / n) == (i % n)) ? (T)1 : (T)0;                        \
-            w[i] = wc[i] = d_cplx_##S##_make(s[i], (T)0);                      \
-            vec[i] = vecc[i] = d_cplx_##S##_make(sv[i], (T)0);                 \
+            w[i] = wc[i] = d_cplx##I##make(s[i], (T)0);                        \
+            vec[i] = vecc[i] = d_cplx##I##make(sv[i], (T)0);                   \
         }                                                                      \
-        fro = d_math_##S##_sqrt(fro);                                          \
-        d_decomp_##S##_sym_eigen_c(sw, sval, sv, n, eps * fro);                \
-        d_cmat_##S##_hermitian_eigen(w, val, vec, n, eps * fro);               \
-        d_cmat_##S##_hermitian_eigen_c(wc, valc, vecc, n, eps * fro);          \
+        fro = d_math##I##sqrt(fro);                                            \
+        d_decomp##I##sym_eigen_c(sw, sval, sv, n, eps * fro);                  \
+        d_cmat##I##hermitian_eigen(w, val, vec, n, eps * fro);                 \
+        d_cmat##I##hermitian_eigen_c(wc, valc, vecc, n, eps * fro);            \
         for (i = 0; i < n; ++i)                                                \
             ok = ok && d_tests_same_##S(val[i], sval[i]) &&                    \
                  d_tests_same_##S(valc[i], sval[i]);                           \
@@ -574,8 +574,8 @@ d_tests_eigen_both_##S(const struct dj_cplx_##S* _a, size_t _n,                \
     bool ok2, same;                                                            \
     memcpy(w1, _a, sizeof(w1[0]) * _n * _n);                                   \
     memcpy(w2, _a, sizeof(w2[0]) * _n * _n);                                   \
-    *_ok = d_cmat_##S##_eigen(w1, _n, _v, _x, k1, r1, p1, _max_iter, (T)0);    \
-    ok2 = d_cmat_##S##_eigen_c(w2, _n, v2, x2, k2, r2, p2, _max_iter, (T)0);   \
+    *_ok = d_cmat##I##eigen(w1, _n, _v, _x, k1, r1, p1, _max_iter, (T)0);      \
+    ok2 = d_cmat##I##eigen_c(w2, _n, v2, x2, k2, r2, p2, _max_iter, (T)0);     \
     same = (*_ok == ok2);                                                      \
     for (i = 0; i < _n; ++i) same = same && d_tests_csame_##S(_v[i], v2[i]);   \
     for (i = 0; i < _n * _n; ++i)                                              \
@@ -646,8 +646,8 @@ d_tests_general_case_##S(const struct dj_tests_cmat_case* _c)                  \
     /* balancing undone on the identity                            */          \
     memcpy(b, a, sizeof(a[0]) * n * n);                                        \
     memcpy(bc, a, sizeof(a[0]) * n * n);                                       \
-    d_cmat_##S##_balance(b, n, perm, scale, &ilo, &ihi);                       \
-    d_cmat_##S##_balance_c(bc, n, permc, scalec, &iloc, &ihic);                \
+    d_cmat##I##balance(b, n, perm, scale, &ilo, &ihi);                         \
+    d_cmat##I##balance_c(bc, n, permc, scalec, &iloc, &ihic);                  \
     ok = (ilo == iloc) && (ihi == ihic);                                       \
     for (i = 0; i < n; ++i)                                                    \
         ok = ok && (perm[i] == permc[i]) &&                                    \
@@ -655,8 +655,8 @@ d_tests_general_case_##S(const struct dj_tests_cmat_case* _c)                  \
     for (i = 0; i < n * n; ++i) ok = ok && d_tests_csame_##S(b[i], bc[i]);     \
     D_TESTS_EXPECT(ok, #S " balance_c is balance, bit for bit");               \
     for (i = 0; i < n * n; ++i)                                                \
-        xb[i] = d_cplx_##S##_make(((i / n) == (i % n)) ? (T)1 : (T)0, (T)0);   \
-    d_cmat_##S##_balance_back(xb, n, n, perm, scale, ilo, ihi);                \
+        xb[i] = d_cplx##I##make(((i / n) == (i % n)) ? (T)1 : (T)0, (T)0);     \
+    d_cmat##I##balance_back(xb, n, n, perm, scale, ilo, ihi);                  \
     ok = (ilo <= ihi) && (ihi < n);                                            \
     for (j = 0; j < n; ++j)                                                    \
     {                                                                          \
@@ -727,9 +727,9 @@ d_tests_general_case_##S(const struct dj_tests_cmat_case* _c)                  \
     /* vectors, bit for bit                                          */        \
     for (m = 0; m < 2; ++m)                                                    \
     {                                                                          \
-        const T p2 = d_internal_math_##S##_pow2((m == 0) ? SHIFT : -SHIFT);    \
+        const T p2 = d_internal_math##I##pow2((m == 0) ? SHIFT : -SHIFT);      \
         for (i = 0; i < n * n; ++i)                                            \
-            sa[i] = d_cplx_##S##_make(a[i].part[0] * p2, a[i].part[1] * p2);   \
+            sa[i] = d_cplx##I##make(a[i].part[0] * p2, a[i].part[1] * p2);     \
         ok = d_tests_eigen_both_##S(sa, n, v3, x3, &conv3, 1000u) &&           \
              (conv3 == conv);                                                  \
         for (k = 0; k < n; ++k)                                                \
@@ -745,10 +745,10 @@ d_tests_general_case_##S(const struct dj_tests_cmat_case* _c)                  \
     memcpy(h, b, sizeof(b[0]) * n * n);                                        \
     memcpy(hc, b, sizeof(b[0]) * n * n);                                       \
     for (i = 0; i < n * n; ++i)                                                \
-        q[i] = qc[i] = d_cplx_##S##_make(((i / n) == (i % n)) ? (T)1 : (T)0,   \
+        q[i] = qc[i] = d_cplx##I##make(((i / n) == (i % n)) ? (T)1 : (T)0,     \
                                          (T)0);                                \
-    d_cmat_##S##_hessenberg_q(h, n, ilo, ihi, q);                              \
-    d_cmat_##S##_hessenberg_q_c(hc, n, ilo, ihi, qc);                          \
+    d_cmat##I##hessenberg_q(h, n, ilo, ihi, q);                                \
+    d_cmat##I##hessenberg_q_c(hc, n, ilo, ihi, qc);                            \
     ok = true;                                                                 \
     for (i = 0; i < n * n; ++i)                                                \
         ok = ok && d_tests_csame_##S(h[i], hc[i]) &&                           \
@@ -773,8 +773,8 @@ d_tests_general_case_##S(const struct dj_tests_cmat_case* _c)                  \
     memcpy(tc, h, sizeof(h[0]) * n * n);                                       \
     memcpy(z, q, sizeof(q[0]) * n * n);                                        \
     memcpy(zc, q, sizeof(q[0]) * n * n);                                       \
-    ok  = d_cmat_##S##_schur(t, n, ilo, ihi, z, sval, 1000u, (T)0);            \
-    okc = d_cmat_##S##_schur_c(tc, n, ilo, ihi, zc, svalc, 1000u, (T)0);       \
+    ok  = d_cmat##I##schur(t, n, ilo, ihi, z, sval, 1000u, (T)0);              \
+    okc = d_cmat##I##schur_c(tc, n, ilo, ihi, zc, svalc, 1000u, (T)0);         \
     okc = (ok == okc);                                                         \
     for (i = 0; i < n * n; ++i)                                                \
         okc = okc && d_tests_csame_##S(t[i], tc[i]) &&                         \
@@ -801,8 +801,8 @@ d_tests_general_case_##S(const struct dj_tests_cmat_case* _c)                  \
     /* the Schur vectors, both forms: eigenvectors of B */                     \
     memcpy(vr, z, sizeof(z[0]) * n * n);                                       \
     memcpy(vrc, z, sizeof(z[0]) * n * n);                                      \
-    d_cmat_##S##_schur_vectors(t, n, vr, xs, nm);                              \
-    d_cmat_##S##_schur_vectors_c(t, n, vrc, xsc, nmc);                         \
+    d_cmat##I##schur_vectors(t, n, vr, xs, nm);                                \
+    d_cmat##I##schur_vectors_c(t, n, vrc, xsc, nmc);                           \
     ok = true;                                                                 \
     for (i = 0; i < n * n; ++i) ok = ok && d_tests_csame_##S(vr[i], vrc[i]);   \
     D_TESTS_EXPECT(ok, #S " schur_vectors_c is schur_vectors, bit for bit");   \
@@ -834,19 +834,19 @@ d_tests_general_##S(void)                                                      \
         bool conv = false, ok, nan = true;                                     \
         for (i = 0; i < 9; ++i)                                                \
         {                                                                      \
-            zero3[i] = d_cplx_##S##_make((T)0, (T)0);                          \
-            id3[i]   = d_cplx_##S##_make(((i % 4) == 0) ? (T)1 : (T)0, (T)0);  \
-            cyc3[i]  = d_cplx_##S##_make(((i == 1) || (i == 5) || (i == 6))    \
+            zero3[i] = d_cplx##I##make((T)0, (T)0);                            \
+            id3[i]   = d_cplx##I##make(((i % 4) == 0) ? (T)1 : (T)0, (T)0);    \
+            cyc3[i]  = d_cplx##I##make(((i == 1) || (i == 5) || (i == 6))      \
                                          ? (T)1 : (T)0, (T)0);                 \
         }                                                                      \
         /* upper triangular: the diagonal, exactly, at either end of */        \
         /* the range                                                  */       \
-        big2[0] = d_cplx_##S##_make(BIG, BIG);                                 \
-        big2[1] = d_cplx_##S##_make(BIG, (T)0);                                \
-        big2[2] = d_cplx_##S##_make((T)0, (T)0);                               \
-        big2[3] = d_cplx_##S##_make(-BIG, (T)0);                               \
+        big2[0] = d_cplx##I##make(BIG, BIG);                                   \
+        big2[1] = d_cplx##I##make(BIG, (T)0);                                  \
+        big2[2] = d_cplx##I##make((T)0, (T)0);                                 \
+        big2[3] = d_cplx##I##make(-BIG, (T)0);                                 \
         for (i = 0; i < 4; ++i)                                                \
-            tiny2[i] = d_cplx_##S##_make(big2[i].part[0] / BIG * SMALL,        \
+            tiny2[i] = d_cplx##I##make(big2[i].part[0] / BIG * SMALL,          \
                                          big2[i].part[1] / BIG * SMALL);       \
                                                                                \
         ok = d_tests_eigen_both_##S(zero3, 0, v, x, &conv, 1000u);             \
@@ -877,7 +877,7 @@ d_tests_general_##S(void)                                                      \
         D_TESTS_EXPECT(ok && nan, #S " eigen: no steps allowed, not "          \
                                      "converged, NaN vectors");                \
         memcpy(bad, id3, sizeof(bad));                                         \
-        bad[5].part[1] = d_internal_math_##S##_nan();                          \
+        bad[5].part[1] = d_internal_math##I##nan();                            \
         ok = d_tests_eigen_both_##S(bad, 3, v, x, &conv, 1000u) && !conv;      \
         for (i = 0; i < 3; ++i)                                                \
             ok = ok && (v[i].part[0] != v[i].part[0]) &&                       \
@@ -894,13 +894,13 @@ d_tests_general_##S(void)                                                      \
     return;                                                                    \
 }
 
-D_TESTS_CMAT_FAMILY(float, f, FLT_EPSILON, FLT_MAX_EXP, 30,
+D_TESTS_CMAT_FAMILY(float, f, _f_, FLT_EPSILON, FLT_MAX_EXP, 30,
                     d_internal_math_f_pow2(FLT_MAX_EXP - 1), FLT_MIN,
                     2, 32, 32, 32, 8)
-D_TESTS_CMAT_FAMILY(double, d, DBL_EPSILON, DBL_MAX_EXP, 300,
-                    d_internal_math_d_pow2(DBL_MAX_EXP - 1), DBL_MIN,
+D_TESTS_CMAT_FAMILY(double, d, _, DBL_EPSILON, DBL_MAX_EXP, 300,
+                    d_internal_math_pow2(DBL_MAX_EXP - 1), DBL_MIN,
                     2, 32, 32, 32, 8)
-D_TESTS_CMAT_FAMILY(long double, ld, LDBL_EPSILON, LDBL_MAX_EXP, 3000,
+D_TESTS_CMAT_FAMILY(long double, ld, _ld_, LDBL_EPSILON, LDBL_MAX_EXP, 3000,
                     d_internal_math_ld_pow2(LDBL_MAX_EXP - 1), LDBL_MIN,
                     2, 32, 32, 32, 8)
 
@@ -915,11 +915,11 @@ D_TESTS_CMAT_FAMILY(long double, ld, LDBL_EPSILON, LDBL_MAX_EXP, 3000,
 // underflowing, and balancing across the range. TMIN is the family's least
 // normal number, EMAX its largest exponent and VALUE_BOUND
 // D_TESTS_CMAT_FAMILY's.
-#define D_TESTS_CMAT_GUARD_FAMILY(T, S, EPS, TMIN, EMAX, VALUE_BOUND)          \
+#define D_TESTS_CMAT_GUARD_FAMILY(T, S, I, EPS, TMIN, EMAX, VALUE_BOUND)       \
 static struct dj_cplx_##S                                                      \
 d_tests_c_##S(T _r, T _i)                                                      \
 {                                                                              \
-    return d_cplx_##S##_make(_r, _i);                                          \
+    return d_cplx##I##make(_r, _i);                                            \
 }                                                                              \
                                                                                \
 /* the complex Hessenberg n-by-n _h's Schur form, both forms, with Z  */       \
@@ -937,8 +937,8 @@ d_tests_cguard_schur_##S(const struct dj_cplx_##S* _h, size_t _n)              \
     for (i = 0; i < _n * _n; ++i)                                              \
         z[i] = zc[i] = d_tests_c_##S(((i / _n) == (i % _n)) ? (T)1 : (T)0,     \
                                      (T)0);                                    \
-    ok  = d_cmat_##S##_schur(t, _n, 0, _n - 1, z, v, 1000u, (T)0);             \
-    okc = d_cmat_##S##_schur_c(tc, _n, 0, _n - 1, zc, vc, 1000u, (T)0);        \
+    ok  = d_cmat##I##schur(t, _n, 0, _n - 1, z, v, 1000u, (T)0);               \
+    okc = d_cmat##I##schur_c(tc, _n, 0, _n - 1, zc, vc, 1000u, (T)0);          \
     form = (ok == okc);                                                        \
     for (i = 0; i < _n * _n; ++i)                                              \
         form = form && d_tests_csame_##S(t[i], tc[i]) &&                       \
@@ -975,8 +975,8 @@ d_tests_cguard_vectors_##S(const struct dj_cplx_##S* _t, size_t _n)            \
         vr[i] = vrc[i] = d_tests_c_##S(((i / _n) == (i % _n)) ? (T)1 : (T)0,   \
                                        (T)0);                                  \
     for (i = 0; i < _n; ++i) ones[i] = (T)1;                                   \
-    d_cmat_##S##_schur_vectors(_t, _n, vr, x, nm);                             \
-    d_cmat_##S##_schur_vectors_c(_t, _n, vrc, xc, nmc);                        \
+    d_cmat##I##schur_vectors(_t, _n, vr, x, nm);                               \
+    d_cmat##I##schur_vectors_c(_t, _n, vrc, xc, nmc);                          \
     for (i = 0; i < _n * _n; ++i) ok = ok && d_tests_csame_##S(vr[i], vrc[i]); \
     for (k = 0; k < _n; ++k)                                                   \
     {                                                                          \
@@ -1003,8 +1003,8 @@ d_tests_cguard_reflector_##S(struct dj_cplx_##S _alpha,                        \
     size_t i;                                                                  \
     memcpy(x, _x, sizeof(x[0]) * _count);                                      \
     memcpy(x2, _x, sizeof(x2[0]) * _count);                                    \
-    tau  = d_internal_cmat_##S##_reflector(&al, x, _count, 1);                 \
-    tau2 = d_internal_cmat_##S##_reflector_c(&al2, x2, _count, 1);             \
+    tau  = d_internal_cmat##I##reflector(&al, x, _count, 1);                   \
+    tau2 = d_internal_cmat##I##reflector_c(&al2, x2, _count, 1);               \
     ok = d_tests_csame_##S(tau, tau2) && d_tests_csame_##S(al, al2) &&         \
          (al.part[1] == (T)0);                                                 \
     for (i = 0; i < _count; ++i) ok = ok && d_tests_csame_##S(x[i], x2[i]);    \
@@ -1069,8 +1069,8 @@ d_tests_cguard_balance_##S(const struct dj_cplx_##S* _a, size_t _n,            \
     bool ok;                                                                   \
     memcpy(b, _a, sizeof(b[0]) * _n * _n);                                     \
     memcpy(bc, _a, sizeof(bc[0]) * _n * _n);                                   \
-    d_cmat_##S##_balance(b, _n, perm, scale, &ilo, &ihi);                      \
-    d_cmat_##S##_balance_c(bc, _n, permc, scalec, &iloc, &ihic);               \
+    d_cmat##I##balance(b, _n, perm, scale, &ilo, &ihi);                        \
+    d_cmat##I##balance_c(bc, _n, permc, scalec, &iloc, &ihic);                 \
     ok = (ilo == iloc) && (ihi == ihic) && (ilo <= ihi) && (ihi < _n);         \
     for (i = 0; i < _n; ++i)                                                   \
         ok = ok && (perm[i] == permc[i]) &&                                    \
@@ -1080,7 +1080,7 @@ d_tests_cguard_balance_##S(const struct dj_cplx_##S* _a, size_t _n,            \
         ok = ok && d_tests_csame_##S(b[i], bc[i]);                             \
         xb[i] = d_tests_c_##S(((i / _n) == (i % _n)) ? (T)1 : (T)0, (T)0);     \
     }                                                                          \
-    d_cmat_##S##_balance_back(xb, _n, _n, perm, scale, ilo, ihi);              \
+    d_cmat##I##balance_back(xb, _n, _n, perm, scale, ilo, ihi);                \
     for (j = 0; j < _n; ++j)                                                   \
     {                                                                          \
         size_t found = 0;                                                      \
@@ -1118,7 +1118,7 @@ d_tests_cguard_balance_##S(const struct dj_cplx_##S* _a, size_t _n,            \
 static void                                                                    \
 d_tests_cguard_##S(void)                                                       \
 {                                                                              \
-    const T G = d_internal_math_##S##_pow2((EMAX) / 2 - 8);                    \
+    const T G = d_internal_math##I##pow2((EMAX) / 2 - 8);                      \
     size_t c, i, j, k;                                                         \
     bool ok;                                                                   \
                                                                                \
@@ -1128,22 +1128,22 @@ d_tests_cguard_##S(void)                                                       \
         T scale[1], nm[1];                                                     \
         size_t perm[1], ilo = 7, ihi = 7, iloc = 7, ihic = 7;                  \
         a[0] = d_tests_c_##S((T)0, (T)0);                                      \
-        d_cmat_##S##_balance(a, 0, perm, scale, &ilo, &ihi);                   \
-        d_cmat_##S##_balance_c(a, 0, perm, scale, &iloc, &ihic);               \
-        d_cmat_##S##_balance_back(a, 0, 0, perm, scale, 0, 0);                 \
-        d_cmat_##S##_schur_vectors(a, 0, a, x, nm);                            \
-        d_cmat_##S##_schur_vectors_c(a, 0, a, x, nm);                          \
+        d_cmat##I##balance(a, 0, perm, scale, &ilo, &ihi);                     \
+        d_cmat##I##balance_c(a, 0, perm, scale, &iloc, &ihic);                 \
+        d_cmat##I##balance_back(a, 0, 0, perm, scale, 0, 0);                   \
+        d_cmat##I##schur_vectors(a, 0, a, x, nm);                              \
+        d_cmat##I##schur_vectors_c(a, 0, a, x, nm);                            \
         ok = (ilo == 0) && (ihi == 0) && (iloc == 0) && (ihic == 0) &&         \
-             d_cmat_##S##_schur(a, 0, 0, 0, a, v, 10u, (T)0) &&                \
-             d_cmat_##S##_schur_c(a, 0, 0, 0, a, v, 10u, (T)0) &&              \
+             d_cmat##I##schur(a, 0, 0, 0, a, v, 10u, (T)0) &&                  \
+             d_cmat##I##schur_c(a, 0, 0, 0, a, v, 10u, (T)0) &&                \
              (a[0].part[0] == (T)0) && (a[0].part[1] == (T)0);                 \
         D_TESTS_EXPECT(ok, #S " balance, balance_back, schur, "                \
                            "schur_vectors: order 0, nothing to do");           \
-        ok = (d_internal_cmat_##S##_hypot3((T)0, (T)0, (T)0) == (T)0) &&       \
-             (d_internal_cmat_##S##_hypot3_c((T)0, (T)0, (T)0) == (T)0) &&     \
-             (d_internal_cmat_##S##_hypot3((T)1, -(T)HUGE_VAL, (T)2) ==        \
+        ok = (d_internal_cmat##I##hypot3((T)0, (T)0, (T)0) == (T)0) &&         \
+             (d_internal_cmat##I##hypot3_c((T)0, (T)0, (T)0) == (T)0) &&       \
+             (d_internal_cmat##I##hypot3((T)1, -(T)HUGE_VAL, (T)2) ==          \
               (T)HUGE_VAL) &&                                                  \
-             (d_internal_cmat_##S##_hypot3_c((T)1, -(T)HUGE_VAL, (T)2) ==      \
+             (d_internal_cmat##I##hypot3_c((T)1, -(T)HUGE_VAL, (T)2) ==        \
               (T)HUGE_VAL);                                                    \
         D_TESTS_EXPECT(ok, #S " hypot3: of zeros 0, of an infinity "           \
                            "infinite");                                        \
@@ -1185,7 +1185,7 @@ d_tests_cguard_##S(void)                                                       \
         struct dj_cplx_##S w[9], w2[9], vec[9], vec2[9];                       \
         T val[3], val2[3];                                                     \
         const long double s3 = d_math_ld_sqrt(3.0L);                           \
-        const T e = d_internal_math_##S##_pow2(-((EMAX) / 2) - 8);             \
+        const T e = d_internal_math##I##pow2(-((EMAX) / 2) - 8);               \
         for (i = 0; i < 9; ++i)                                                \
         {                                                                      \
             w[i] = d_tests_c_##S((T)0, (T)0);                                  \
@@ -1197,8 +1197,8 @@ d_tests_cguard_##S(void)                                                       \
         w[2] = d_tests_c_##S((T)1, (T)1);                                      \
         w[6] = d_tests_c_##S((T)1, (T)-1);                                     \
         memcpy(w2, w, sizeof(w));                                              \
-        d_cmat_##S##_hermitian_eigen(w, val, vec, 3, (T)0);                    \
-        d_cmat_##S##_hermitian_eigen_c(w2, val2, vec2, 3, (T)0);               \
+        d_cmat##I##hermitian_eigen(w, val, vec, 3, (T)0);                      \
+        d_cmat##I##hermitian_eigen_c(w2, val2, vec2, 3, (T)0);                 \
         ok = true;                                                             \
         for (i = 0; i < 3; ++i)                                                \
         {                                                                      \
@@ -1217,8 +1217,8 @@ d_tests_cguard_##S(void)                                                       \
         w[3] = w2[3] = d_tests_c_##S((T)2, (T)0);                              \
         for (i = 0; i < 4; ++i)                                                \
             vec[i] = vec2[i] = d_tests_c_##S((T)((i % 3) == 0), (T)0);         \
-        d_cmat_##S##_hermitian_eigen(w, val, vec, 2, (T)0);                    \
-        d_cmat_##S##_hermitian_eigen_c(w2, val2, vec2, 2, (T)0);               \
+        d_cmat##I##hermitian_eigen(w, val, vec, 2, (T)0);                      \
+        d_cmat##I##hermitian_eigen_c(w2, val2, vec2, 2, (T)0);                 \
         ok = (val[0] == (T)1) && (val[1] == (T)2);                             \
         for (i = 0; i < 2; ++i) ok = ok && d_tests_same_##S(val[i], val2[i]);  \
         for (i = 0; i < 4; ++i) ok = ok && d_tests_csame_##S(vec[i], vec2[i]); \
@@ -1263,7 +1263,7 @@ d_tests_cguard_##S(void)                                                       \
             h[i] = d_tests_entry_##S(cs->first + (int)i);                      \
         norm = d_tests_cfro_##S(h, n * n);                                     \
         if (norm == 0.0L) norm = 1.0L;                                         \
-        d_cmat_##S##_hessenberg_q(h, n, 0, n - 1, NULL);                       \
+        d_cmat##I##hessenberg_q(h, n, 0, n - 1, NULL);                         \
         for (i = 0; i < n; ++i)                                                \
             for (j = 0; j < n; ++j)                                            \
             {                                                                  \
@@ -1276,9 +1276,9 @@ d_tests_cguard_##S(void)                                                       \
                     : d_tests_c_##S(x.part[1], -x.part[0]);                    \
             }                                                                  \
         memcpy(h2, hd, sizeof(hd[0]) * n * n);                                 \
-        conv  = d_cmat_##S##_schur(h2, n, 0, n - 1, NULL, v, 1000u, (T)0);     \
+        conv  = d_cmat##I##schur(h2, n, 0, n - 1, NULL, v, 1000u, (T)0);       \
         memcpy(h2, hd, sizeof(hd[0]) * n * n);                                 \
-        conv2 = d_cmat_##S##_schur_c(h2, n, 0, n - 1, NULL, v2, 1000u, (T)0);  \
+        conv2 = d_cmat##I##schur_c(h2, n, 0, n - 1, NULL, v2, 1000u, (T)0);    \
         same = conv && conv2;                                                  \
         for (i = 0; i < n; ++i) same = same && d_tests_csame_##S(v[i], v2[i]); \
         for (i = 0; i < n; ++i) used[i] = false;                               \
@@ -1395,7 +1395,7 @@ d_tests_cguard_##S(void)                                                       \
                     const double r = d_tests_random() / 4.0;                   \
                     const double q = d_tests_random() / 4.0;                   \
                     const int e = (int)(d_tests_random() / 4.0 * span);        \
-                    const T p2 = d_internal_math_##S##_pow2(e);                \
+                    const T p2 = d_internal_math##I##pow2(e);                  \
                     a[i] = (r < -0.3) ? d_tests_c_##S((T)0, (T)0)              \
                          : d_tests_c_##S((T)r * p2, (T)q * p2);                \
                 }                                                              \
@@ -1410,11 +1410,11 @@ d_tests_cguard_##S(void)                                                       \
     }                                                                          \
 }
 
-D_TESTS_CMAT_GUARD_FAMILY(float,       f,  FLT_EPSILON,  FLT_MIN,
+D_TESTS_CMAT_GUARD_FAMILY(float,       f,  _f_,  FLT_EPSILON,  FLT_MIN,
                           FLT_MAX_EXP, 32)
-D_TESTS_CMAT_GUARD_FAMILY(double,      d,  DBL_EPSILON,  DBL_MIN,
+D_TESTS_CMAT_GUARD_FAMILY(double,      d,  _,    DBL_EPSILON,  DBL_MIN,
                           DBL_MAX_EXP, 32)
-D_TESTS_CMAT_GUARD_FAMILY(long double, ld, LDBL_EPSILON, LDBL_MIN,
+D_TESTS_CMAT_GUARD_FAMILY(long double, ld, _ld_, LDBL_EPSILON, LDBL_MIN,
                           LDBL_MAX_EXP, 32)
 
 
@@ -1433,19 +1433,19 @@ D_TESTS_CMAT_GUARD_FAMILY(long double, ld, LDBL_EPSILON, LDBL_MIN,
 // system, as constant expressions, one call for each part, and
 // d_tests_constant_<S>, which compares them with the run time's, the
 // matrices read through a volatile.
-#define D_TESTS_CMAT_CONSTANT(T, S)                                            \
+#define D_TESTS_CMAT_CONSTANT(T, S, I)                                         \
 static constexpr struct dj_cplx_##S                                            \
 d_tests_constant_eigen_##S(size_t _k)                                          \
 {                                                                              \
     struct dj_cplx_##S a[4] = {                                                \
-        d_cplx_##S##_make(1, 2), d_cplx_##S##_make(0, -1),                     \
-        d_cplx_##S##_make(2, 0), d_cplx_##S##_make(1, 1) };                    \
+        d_cplx##I##make(1, 2), d_cplx##I##make(0, -1),                         \
+        d_cplx##I##make(2, 0), d_cplx##I##make(1, 1) };                        \
     struct dj_cplx_##S v[2] = {};                                              \
     struct dj_cplx_##S x[4] = {};                                              \
     struct dj_cplx_##S work[6] = {};                                           \
     T rwork[4] = {};                                                           \
     size_t perm[2] = { 0, 0 };                                                 \
-    (void)d_cmat_##S##_eigen_c(a, 2, v, x, work, rwork, perm, 1000u, (T)0);    \
+    (void)d_cmat##I##eigen_c(a, 2, v, x, work, rwork, perm, 1000u, (T)0);      \
     return (_k < 2) ? v[_k] : x[(_k - 2) * 2];                                 \
 }                                                                              \
                                                                                \
@@ -1453,13 +1453,13 @@ static constexpr T                                                             \
 d_tests_constant_hermitian_##S(size_t _k)                                      \
 {                                                                              \
     struct dj_cplx_##S a[4] = {                                                \
-        d_cplx_##S##_make(2, 0), d_cplx_##S##_make(1, -1),                     \
-        d_cplx_##S##_make(1, 1), d_cplx_##S##_make(-1, 0) };                   \
+        d_cplx##I##make(2, 0), d_cplx##I##make(1, -1),                         \
+        d_cplx##I##make(1, 1), d_cplx##I##make(-1, 0) };                       \
     struct dj_cplx_##S x[4] = {                                                \
-        d_cplx_##S##_make(1, 0), d_cplx_##S##_make(0, 0),                      \
-        d_cplx_##S##_make(0, 0), d_cplx_##S##_make(1, 0) };                    \
+        d_cplx##I##make(1, 0), d_cplx##I##make(0, 0),                          \
+        d_cplx##I##make(0, 0), d_cplx##I##make(1, 0) };                        \
     T v[2] = {};                                                               \
-    d_cmat_##S##_hermitian_eigen_c(a, v, x, 2, (T)0);                          \
+    d_cmat##I##hermitian_eigen_c(a, v, x, 2, (T)0);                            \
     return v[_k];                                                              \
 }                                                                              \
                                                                                \
@@ -1467,22 +1467,22 @@ static constexpr struct dj_cplx_##S                                            \
 d_tests_constant_solve_##S(size_t _k)                                          \
 {                                                                              \
     struct dj_cplx_##S a[4] = {                                                \
-        d_cplx_##S##_make(1, 2), d_cplx_##S##_make(3, -1),                     \
-        d_cplx_##S##_make(0, 1), d_cplx_##S##_make(2, 2) };                    \
+        d_cplx##I##make(1, 2), d_cplx##I##make(3, -1),                         \
+        d_cplx##I##make(0, 1), d_cplx##I##make(2, 2) };                        \
     struct dj_cplx_##S b[2] = {                                                \
-        d_cplx_##S##_make(1, 0), d_cplx_##S##_make(0, 1) };                    \
+        d_cplx##I##make(1, 0), d_cplx##I##make(0, 1) };                        \
     struct dj_cplx_##S x[2] = {};                                              \
     struct dj_cplx_##S inv[4] = {};                                            \
     struct dj_cplx_##S p[2] = {};                                              \
     struct dj_cplx_##S scratch[12] = {};                                       \
     size_t pivots[2] = { 0, 0 };                                               \
-    (void)d_cmat_##S##_solve(x, scratch, pivots, a, b, 2, 1);                  \
-    (void)d_cmat_##S##_inverse(inv, scratch, a, 2);                            \
-    d_cmat_##S##_multiply(p, a, b, 2, 2, 1);                                   \
+    (void)d_cmat##I##solve(x, scratch, pivots, a, b, 2, 1);                    \
+    (void)d_cmat##I##inverse(inv, scratch, a, 2);                              \
+    d_cmat##I##multiply(p, a, b, 2, 2, 1);                                     \
     return (_k < 2) ? x[_k]                                                    \
                     : ((_k < 6) ? inv[_k - 2]                                  \
                                 : ((_k == 6)                                   \
-                                   ? d_cmat_##S##_determinant(a, scratch, 2)   \
+                                   ? d_cmat##I##determinant(a, scratch, 2)     \
                                    : p[_k - 7]));                              \
 }                                                                              \
                                                                                \
@@ -1520,18 +1520,18 @@ d_tests_constant_##S(void)                                                     \
     const int es[4][2] = { { 1, 2 }, { 3, -1 }, { 0, 1 }, { 2, 2 } };          \
     for (k = 0; k < 4; ++k)                                                    \
     {                                                                          \
-        a[k] = d_cplx_##S##_make((T)ea[k][0] * one, (T)ea[k][1] * one);        \
-        h[k] = d_cplx_##S##_make((T)eh[k][0] * one, (T)eh[k][1] * one);        \
-        s[k] = d_cplx_##S##_make((T)es[k][0] * one, (T)es[k][1] * one);        \
-        x2[k] = d_cplx_##S##_make(((k % 3) == 0) ? one : (T)0, (T)0);          \
+        a[k] = d_cplx##I##make((T)ea[k][0] * one, (T)ea[k][1] * one);          \
+        h[k] = d_cplx##I##make((T)eh[k][0] * one, (T)eh[k][1] * one);          \
+        s[k] = d_cplx##I##make((T)es[k][0] * one, (T)es[k][1] * one);          \
+        x2[k] = d_cplx##I##make(((k % 3) == 0) ? one : (T)0, (T)0);            \
     }                                                                          \
-    b[0] = d_cplx_##S##_make(one, (T)0);                                       \
-    b[1] = d_cplx_##S##_make((T)0, one);                                       \
-    (void)d_cmat_##S##_eigen(a, 2, v, x, work, rwork, perm, 1000u, (T)0);      \
-    d_cmat_##S##_hermitian_eigen(h, hv, x2, 2, (T)0);                          \
-    (void)d_cmat_##S##_solve(xs, sc, pivots, s, b, 2, 1);                      \
-    (void)d_cmat_##S##_inverse(inv, sc, s, 2);                                 \
-    d_cmat_##S##_multiply(ps, s, b, 2, 2, 1);                                  \
+    b[0] = d_cplx##I##make(one, (T)0);                                         \
+    b[1] = d_cplx##I##make((T)0, one);                                         \
+    (void)d_cmat##I##eigen(a, 2, v, x, work, rwork, perm, 1000u, (T)0);        \
+    d_cmat##I##hermitian_eigen(h, hv, x2, 2, (T)0);                            \
+    (void)d_cmat##I##solve(xs, sc, pivots, s, b, 2, 1);                        \
+    (void)d_cmat##I##inverse(inv, sc, s, 2);                                   \
+    d_cmat##I##multiply(ps, s, b, 2, 2, 1);                                    \
     for (k = 0; k < 2; ++k)                                                    \
         ok = ok && d_tests_csame_##S(g_constant_eigen_##S[k], v[k]) &&         \
              d_tests_csame_##S(g_constant_eigen_##S[k + 2], x[k * 2]) &&       \
@@ -1541,7 +1541,7 @@ d_tests_constant_##S(void)                                                     \
     for (k = 0; k < 4; ++k)                                                    \
         ok = ok && d_tests_csame_##S(g_constant_solve_##S[k + 2], inv[k]);     \
     ok = ok && d_tests_csame_##S(g_constant_solve_##S[6],                      \
-                                 d_cmat_##S##_determinant(s, sc, 2));          \
+                                 d_cmat##I##determinant(s, sc, 2));            \
     /* the run time's bits follow a build that fuses (S415) */                \
     D_TESTS_EXPECT(g_fuses || ok,                                              \
                    #S " eigen_c, hermitian_eigen_c, solve, inverse, "          \
@@ -1549,9 +1549,9 @@ d_tests_constant_##S(void)                                                     \
                    "run time's bits");                                         \
 }
 
-D_TESTS_CMAT_CONSTANT(float,       f)
-D_TESTS_CMAT_CONSTANT(double,      d)
-D_TESTS_CMAT_CONSTANT(long double, ld)
+D_TESTS_CMAT_CONSTANT(float,       f, _f_)
+D_TESTS_CMAT_CONSTANT(double,      d, _)
+D_TESTS_CMAT_CONSTANT(long double, ld, _ld_)
 
 #endif
 

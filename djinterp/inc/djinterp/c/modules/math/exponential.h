@@ -33,30 +33,30 @@
 *
 * HOW TO USE
 * ----------
-*   Include it from C or C++; it includes its six parts. d_math_d_exp, _log,
+*   Include it from C or C++; it includes its six parts. d_math_exp, _log,
 * _exp2, _log2, _log10, _log1p and _expm1 call the C library, but for
-* d_math_d_exp and d_math_d_log, which are d_math_d_exp_c and d_math_d_log_c,
-* correctly rounded, wherever double is evaluated in double (S478, S496), and
-* d_math_d_exp_fast and d_math_d_log_fast, e^x within 0.511 of an ulp and log x
+* d_math_exp and d_math_log, which are d_math_exp_c and d_math_log_c, correctly
+* rounded, wherever double is evaluated in double (S478, S496), and
+* d_math_exp_fast and d_math_log_fast, e^x within 0.511 of an ulp and log x
 * within 0.53 of one, at the C library's time (S490, S500); their _c forms
 * compute the same in pure arithmetic, the double family's exp_c and log_c
 * correctly rounded. Each name comes for each family, _f, _d and _ld after
-* d_math_, as d_math_d_sqrt; in C++ the family's own name, d_math_sqrt, is
+* d_math_, as d_math_sqrt; in C++ the family's own name, d_math_sqrt, is
 * overloaded on the three.
 *
 * OPTIONS
 * -------
 *   Which form runs is the caller's, by name: the _c form, a constant
 * expression, the plain one on the C library, or for double's exponential and
-* logarithm the fast one. d_math_d_exp_fast_with and d_math_d_log_fast_with
-* take the fast form's own formula or the C library's, as their argument,
+* logarithm the fast one. d_math_exp_fast_with and d_math_log_fast_with take
+* the fast form's own formula or the C library's, as their argument,
 * D_CFG_MATH_FAST_OWN or D_CFG_MATH_FAST_LIBRARY, names it at run time (S506);
 * nothing else is chosen at run time.
 *
 * CONFIGURATION
 * -------------
 *   Three knobs (config/c/modules/math/cfg_exponential.h): D_CFG_MATH_EXP_FAST
-* and D_CFG_MATH_LOG_FAST, whether d_math_d_exp_fast and d_math_d_log_fast are
+* and D_CFG_MATH_LOG_FAST, whether d_math_exp_fast and d_math_log_fast are
 * djinterp's own formulas, the default, or the C library's exp and log, and
 * D_CFG_MATH_FAST, both at once (S505). The header compiles as C, and as C++
 * from ISO strict C++98; its _c forms and its pure kernels are constant

@@ -20,11 +20,11 @@
 *
 * HOW TO USE
 * ----------
-*   Include it from C or C++. d_math_d_sinh, _cosh, _tanh, _asinh, _acosh and
+*   Include it from C or C++. d_math_sinh, _cosh, _tanh, _asinh, _acosh and
 * _atanh call the C library; their _c forms compute the same in pure
 * arithmetic. Each name comes for each family, _f, _d and _ld after d_math_, as
-* d_math_d_sqrt; in C++ the family's own name, d_math_sqrt, is overloaded on
-* the three.
+* d_math_sqrt; in C++ the family's own name, d_math_sqrt, is overloaded on the
+* three.
 *
 * OPTIONS
 * -------
@@ -843,29 +843,29 @@ d_math_f_atanh(
 // 3.1    Internal helpers
 //------------------------------------------------------------------------------
 
-// d_internal_math_d_scale_pair
+// d_internal_math_scale_pair
 //   _value 2^_exponent rounded once to the family, for a pair _value of at
 // least 2^-(P/2 + 1) and below 2 and a result in the normal range or past it:
 // the pair rounded, then scaled exactly; +inf past the largest finite value.
 D_MATH_FN double
-d_internal_math_d_scale_pair(
+d_internal_math_scale_pair(
     struct dj_internal_math_ld_pair _value,
     int                             _exponent
 )
 {
     const double value =
-        d_internal_math_d_round_pair(_value.high, _value.low);
+        d_internal_math_round_pair(_value.high, _value.low);
 
     // in [1, 2) it reaches 2^EMAX from _exponent = EMAX, below 1 from EMAX + 1
     if ( ( (value >= (double)1) && (_exponent >= DBL_MAX_EXP) ) ||
          (_exponent > DBL_MAX_EXP) )
     {
-        return d_internal_math_d_infinity();
+        return d_internal_math_infinity();
     }
 
     // 2^_exponent in two halves, each a normal value
-    return (value * d_internal_math_d_pow2(_exponent / 2)) *
-           d_internal_math_d_pow2(_exponent - (_exponent / 2));
+    return (value * d_internal_math_pow2(_exponent / 2)) *
+           d_internal_math_pow2(_exponent - (_exponent / 2));
 }
 
 // 3.2    Hyperbolic sine
@@ -878,7 +878,7 @@ d_internal_math_d_scale_pair(
 // sinh is the C library's.
 
 D_MATH_FN double
-d_math_d_sinh_c(
+d_math_sinh_c(
     double _x
 )
 {
@@ -897,15 +897,15 @@ d_math_d_sinh_c(
     // well past the largest finite result: the bound keeps k an int
     if (a > ((long double)(DBL_MAX_EXP + 2) * 0.6932L))
     {
-        return negative ? -d_internal_math_d_infinity()
-                        : d_internal_math_d_infinity();
+        return negative ? -d_internal_math_infinity()
+                        : d_internal_math_infinity();
     }
 
     {
         const struct dj_internal_math_ld_sinh_cosh h =
             d_internal_math_ld_sinh_cosh_of(a);
         const double value =
-            d_internal_math_d_scale_pair(h.sinh_part, h.exponent);
+            d_internal_math_scale_pair(h.sinh_part, h.exponent);
 
         if (negative)
         {
@@ -917,7 +917,7 @@ d_math_d_sinh_c(
 }
 
 D_MATH_FN_RT double
-d_math_d_sinh(
+d_math_sinh(
     double _x
 )
 {
@@ -937,7 +937,7 @@ d_math_d_sinh(
 // is the C library's.
 
 D_MATH_FN double
-d_math_d_cosh_c(
+d_math_cosh_c(
     double _x
 )
 {
@@ -954,7 +954,7 @@ d_math_d_cosh_c(
     // keeps k an int
     if (a > ((long double)(DBL_MAX_EXP + 2) * 0.6932L))
     {
-        return d_internal_math_d_infinity();
+        return d_internal_math_infinity();
     }
 
     // so near 0 that a^2/2 lies below half an ulp of 1
@@ -967,12 +967,12 @@ d_math_d_cosh_c(
         const struct dj_internal_math_ld_sinh_cosh h =
             d_internal_math_ld_sinh_cosh_of(a);
 
-        return d_internal_math_d_scale_pair(h.cosh_part, h.exponent);
+        return d_internal_math_scale_pair(h.cosh_part, h.exponent);
     }
 }
 
 D_MATH_FN_RT double
-d_math_d_cosh(
+d_math_cosh(
     double _x
 )
 {
@@ -993,7 +993,7 @@ d_math_d_cosh(
 // gives NaN. tanh is the C library's.
 
 D_MATH_FN double
-d_math_d_tanh_c(
+d_math_tanh_c(
     double _x
 )
 {
@@ -1024,7 +1024,7 @@ d_math_d_tanh_c(
                                      h.cosh_part.high, h.cosh_part.low);
         const struct dj_internal_math_ld_pair t =
             d_internal_math_ld_two_sum(q.high, q.low);
-        const double value = d_internal_math_d_round_pair(t.high, t.low);
+        const double value = d_internal_math_round_pair(t.high, t.low);
 
         if (negative)
         {
@@ -1036,7 +1036,7 @@ d_math_d_tanh_c(
 }
 
 D_MATH_FN_RT double
-d_math_d_tanh(
+d_math_tanh(
     double _x
 )
 {
@@ -1056,7 +1056,7 @@ d_math_d_tanh(
 // C++ before C++11 has none, and there asinh is asinh_c.
 
 D_MATH_FN double
-d_math_d_asinh_c(
+d_math_asinh_c(
     double _x
 )
 {
@@ -1076,13 +1076,13 @@ d_math_d_asinh_c(
         const struct dj_internal_math_ld_pair r =
             d_internal_math_ld_asinh_of(a);
 
-        return negative ? d_internal_math_d_round_pair(-r.high, -r.low)
-                        : d_internal_math_d_round_pair(r.high, r.low);
+        return negative ? d_internal_math_round_pair(-r.high, -r.low)
+                        : d_internal_math_round_pair(r.high, r.low);
     }
 }
 
 D_MATH_FN_RT double
-d_math_d_asinh(
+d_math_asinh(
     double _x
 )
 {
@@ -1090,7 +1090,7 @@ d_math_d_asinh(
     return std::asinh(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no asinh: the pure-arithmetic form serves
-    return d_math_d_asinh_c(_x);
+    return d_math_asinh_c(_x);
 #else
     return asinh(_x);
 #endif
@@ -1105,7 +1105,7 @@ d_math_d_asinh(
 // there acosh is acosh_c.
 
 D_MATH_FN double
-d_math_d_acosh_c(
+d_math_acosh_c(
     double _x
 )
 {
@@ -1120,19 +1120,19 @@ d_math_d_acosh_c(
     if (_x <= (double)1)
     {
         return (_x == (double)1) ? (double)0
-                              : d_internal_math_d_nan();
+                              : d_internal_math_nan();
     }
 
     {
         const struct dj_internal_math_ld_pair r =
             d_internal_math_ld_acosh_of((long double)_x);
 
-        return d_internal_math_d_round_pair(r.high, r.low);
+        return d_internal_math_round_pair(r.high, r.low);
     }
 }
 
 D_MATH_FN_RT double
-d_math_d_acosh(
+d_math_acosh(
     double _x
 )
 {
@@ -1140,7 +1140,7 @@ d_math_d_acosh(
     return std::acosh(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no acosh: the pure-arithmetic form serves
-    return d_math_d_acosh_c(_x);
+    return d_math_acosh_c(_x);
 #else
     return acosh(_x);
 #endif
@@ -1155,7 +1155,7 @@ d_math_d_acosh(
 // the C library's; C++ before C++11 has none, and there atanh is atanh_c.
 
 D_MATH_FN double
-d_math_d_atanh_c(
+d_math_atanh_c(
     double _x
 )
 {
@@ -1175,24 +1175,24 @@ d_math_d_atanh_c(
     {
         if (a > 1.0L)
         {
-            return d_internal_math_d_nan();
+            return d_internal_math_nan();
         }
 
-        return negative ? -d_internal_math_d_infinity()
-                        : d_internal_math_d_infinity();
+        return negative ? -d_internal_math_infinity()
+                        : d_internal_math_infinity();
     }
 
     {
         const struct dj_internal_math_ld_pair r =
             d_internal_math_ld_atanh_of(a);
 
-        return negative ? d_internal_math_d_round_pair(-r.high, -r.low)
-                        : d_internal_math_d_round_pair(r.high, r.low);
+        return negative ? d_internal_math_round_pair(-r.high, -r.low)
+                        : d_internal_math_round_pair(r.high, r.low);
     }
 }
 
 D_MATH_FN_RT double
-d_math_d_atanh(
+d_math_atanh(
     double _x
 )
 {
@@ -1200,7 +1200,7 @@ d_math_d_atanh(
     return std::atanh(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no atanh: the pure-arithmetic form serves
-    return d_math_d_atanh_c(_x);
+    return d_math_atanh_c(_x);
 #else
     return atanh(_x);
 #endif
@@ -1583,8 +1583,9 @@ d_math_ld_atanh(
 //==============================================================================
 // 5.  ONE NAME FOR EVERY FAMILY (C++)
 //==============================================================================
-// C++ only: the kernels above under one name each, chosen by argument type,
-// so a C++ template serves float, double and long double alike.
+// C++ only: the float and long double kernels above under the double
+// kernels' plain names, chosen by argument type, so a C++ template serves
+// float, double and long double alike.
 
 
 D_MATH_FN float
@@ -1681,102 +1682,6 @@ d_math_atanh(
 )
 {
     return d_math_f_atanh(_x);
-}
-
-D_MATH_FN double
-d_math_sinh_c(
-    double _x
-)
-{
-    return d_math_d_sinh_c(_x);
-}
-
-D_MATH_FN_RT double
-d_math_sinh(
-    double _x
-)
-{
-    return d_math_d_sinh(_x);
-}
-
-D_MATH_FN double
-d_math_cosh_c(
-    double _x
-)
-{
-    return d_math_d_cosh_c(_x);
-}
-
-D_MATH_FN_RT double
-d_math_cosh(
-    double _x
-)
-{
-    return d_math_d_cosh(_x);
-}
-
-D_MATH_FN double
-d_math_tanh_c(
-    double _x
-)
-{
-    return d_math_d_tanh_c(_x);
-}
-
-D_MATH_FN_RT double
-d_math_tanh(
-    double _x
-)
-{
-    return d_math_d_tanh(_x);
-}
-
-D_MATH_FN double
-d_math_asinh_c(
-    double _x
-)
-{
-    return d_math_d_asinh_c(_x);
-}
-
-D_MATH_FN_RT double
-d_math_asinh(
-    double _x
-)
-{
-    return d_math_d_asinh(_x);
-}
-
-D_MATH_FN double
-d_math_acosh_c(
-    double _x
-)
-{
-    return d_math_d_acosh_c(_x);
-}
-
-D_MATH_FN_RT double
-d_math_acosh(
-    double _x
-)
-{
-    return d_math_d_acosh(_x);
-}
-
-D_MATH_FN double
-d_math_atanh_c(
-    double _x
-)
-{
-    return d_math_d_atanh_c(_x);
-}
-
-D_MATH_FN_RT double
-d_math_atanh(
-    double _x
-)
-{
-    return d_math_d_atanh(_x);
 }
 
 D_MATH_FN long double

@@ -12,9 +12,9 @@
 *
 * HOW TO USE
 * ----------
-*   Include it from C or C++. d_isect_d_ray_aabb and d_isect_d_ray_triangle
-* test a ray, its origin and direction 3-arrays, against a box or a triangle,
-* with _f and _ld beside them; geometry/ray.hpp is its C++ face.
+*   Include it from C or C++. d_isect_ray_aabb and d_isect_ray_triangle test a
+* ray, its origin and direction 3-arrays, against a box or a triangle, with _f
+* and _ld beside them; geometry/ray.hpp is its C++ face.
 *
 * OPTIONS
 * -------
@@ -248,14 +248,14 @@ d_isect_f_ray_triangle(
 // 2.1    A ray against a box and a triangle
 //------------------------------------------------------------------------------
 
-// d_isect_d_ray_aabb
+// d_isect_ray_aabb
 //   whether the ray from _origin along _dir meets the box [_box_min,
 // _box_max] at a non-negative parameter, by Kay and Kajiya's slabs; if so,
 // *_t_near and *_t_far are where it enters and leaves (an origin inside the
 // box enters behind it). A direction component within 1e-12 of zero is
 // parallel to its slab, which the origin must then lie between.
 D_MATH_FN bool
-d_isect_d_ray_aabb(
+d_isect_ray_aabb(
     const double* _origin,
     const double* _dir,
     const double* _box_min,
@@ -264,8 +264,8 @@ d_isect_d_ray_aabb(
     double*       _t_far
 )
 {
-    double    t_min = -d_internal_math_d_infinity();
-    double    t_max = d_internal_math_d_infinity();
+    double    t_min = -d_internal_math_infinity();
+    double    t_max = d_internal_math_infinity();
     size_t i     = 0u;
 
     for (i = 0u; i < 3u; ++i)
@@ -332,13 +332,13 @@ d_isect_d_ray_aabb(
     return true;
 }
 
-// d_isect_d_ray_triangle
+// d_isect_ray_triangle
 //   whether the ray from _origin along _dir meets the triangle (_v0, _v1,
 // _v2) at a parameter above _epsilon, by Moller and Trumbore's method; if
 // so, *_t_out is the parameter. A ray within _epsilon of the triangle's
 // plane misses it.
 D_MATH_FN bool
-d_isect_d_ray_triangle(
+d_isect_ray_triangle(
     const double* _origin,
     const double* _dir,
     const double* _v0,
@@ -355,10 +355,10 @@ d_isect_d_ray_triangle(
     double q[3]     = { (double)0, (double)0, (double)0 };
     double a        = (double)0;
 
-    d_vec_d_sub(edge1, _v1, _v0, 3u);
-    d_vec_d_sub(edge2, _v2, _v0, 3u);
-    d_vec_d_cross_fast(h, _dir, edge2);
-    a = d_vec_d_dot_fast(edge1, h, 3u);
+    d_vec_sub(edge1, _v1, _v0, 3u);
+    d_vec_sub(edge2, _v2, _v0, 3u);
+    d_vec_cross_fast(h, _dir, edge2);
+    a = d_vec_dot_fast(edge1, h, 3u);
 
     // parallel to the triangle's plane
     if ( (a > -_epsilon) &&
@@ -373,8 +373,8 @@ d_isect_d_ray_triangle(
         double       v = (double)0;
         double       t = (double)0;
 
-        d_vec_d_sub(s, _origin, _v0, 3u);
-        u = f * d_vec_d_dot_fast(s, h, 3u);
+        d_vec_sub(s, _origin, _v0, 3u);
+        u = f * d_vec_dot_fast(s, h, 3u);
 
         // outside the edge opposite v2 or v1
         if ( (u < (double)0) ||
@@ -383,8 +383,8 @@ d_isect_d_ray_triangle(
             return false;
         }
 
-        d_vec_d_cross_fast(q, s, edge1);
-        v = f * d_vec_d_dot_fast(_dir, q, 3u);
+        d_vec_cross_fast(q, s, edge1);
+        v = f * d_vec_dot_fast(_dir, q, 3u);
 
         // outside the remaining edges
         if ( (v < (double)0) ||
@@ -393,7 +393,7 @@ d_isect_d_ray_triangle(
             return false;
         }
 
-        t = f * d_vec_d_dot_fast(edge2, q, 3u);
+        t = f * d_vec_dot_fast(edge2, q, 3u);
 
         // only ahead of the origin
         if (t > _epsilon)
@@ -583,8 +583,9 @@ d_isect_ld_ray_triangle(
 //==============================================================================
 // 4.  ONE NAME FOR EVERY FAMILY (C++)
 //==============================================================================
-// C++ only: the kernels above under one name each, chosen by argument type,
-// so a C++ template serves float, double and long double alike.
+// C++ only: the float and long double kernels above under the double
+// kernels' plain names, chosen by argument type, so a C++ template serves
+// float, double and long double alike.
 
 
 D_MATH_FN bool
@@ -617,44 +618,6 @@ d_isect_ray_triangle(
 )
 {
     return d_isect_f_ray_triangle(_origin,
-                                  _dir,
-                                  _v0,
-                                  _v1,
-                                  _v2,
-                                  _epsilon,
-                                  _t_out);
-}
-
-D_MATH_FN bool
-d_isect_ray_aabb(
-    const double* _origin,
-    const double* _dir,
-    const double* _box_min,
-    const double* _box_max,
-    double*       _t_near,
-    double*       _t_far
-)
-{
-    return d_isect_d_ray_aabb(_origin,
-                              _dir,
-                              _box_min,
-                              _box_max,
-                              _t_near,
-                              _t_far);
-}
-
-D_MATH_FN bool
-d_isect_ray_triangle(
-    const double* _origin,
-    const double* _dir,
-    const double* _v0,
-    const double* _v1,
-    const double* _v2,
-    double        _epsilon,
-    double*       _t_out
-)
-{
-    return d_isect_d_ray_triangle(_origin,
                                   _dir,
                                   _v0,
                                   _v1,

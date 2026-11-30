@@ -162,13 +162,13 @@ d_tests_one_f(float _x)
 static void
 d_tests_one_d(double _x)
 {
-    D_TESTS_EXPECT(d_tests_same_d(d_math_d_floor_c(_x), g_floor(_x)),
+    D_TESTS_EXPECT(d_tests_same_d(d_math_floor_c(_x), g_floor(_x)),
                    "d floor_c is floor", _x);
-    D_TESTS_EXPECT(d_tests_same_d(d_math_d_ceil_c(_x), g_ceil(_x)),
+    D_TESTS_EXPECT(d_tests_same_d(d_math_ceil_c(_x), g_ceil(_x)),
                    "d ceil_c is ceil", _x);
-    D_TESTS_EXPECT(d_tests_same_d(d_math_d_trunc_c(_x), g_trunc(_x)),
+    D_TESTS_EXPECT(d_tests_same_d(d_math_trunc_c(_x), g_trunc(_x)),
                    "d trunc_c is trunc", _x);
-    D_TESTS_EXPECT(d_tests_same_d(d_math_d_round_c(_x), g_round(_x)),
+    D_TESTS_EXPECT(d_tests_same_d(d_math_round_c(_x), g_round(_x)),
                    "d round_c is round", _x);
 
     return;
@@ -413,55 +413,55 @@ d_tests_long_double(void)
 // zero, and the largest value below one stays at 0; the last half below
 // 2^(P-1), which is 1 / EPS, and the integers past it. LEAST is the least
 // subnormal.
-#define D_TESTS_NEAREST_SPECIALS(T, S, SAME, EPS, LEAST)                      \
+#define D_TESTS_NEAREST_SPECIALS(T, S, I, SAME, EPS, LEAST)                   \
     {                                                                         \
         const T inf  = (T)HUGE_VAL;                                           \
         const T qnan = (T)nan("");                                            \
         const T half = (T)0.5;                                                \
         const T top  = (T)1 / (EPS);                                          \
                                                                               \
-        D_TESTS_EXPECT( SAME(d_math_##S##_floor_c((T)0), (T)0) &&             \
-                        SAME(d_math_##S##_floor_c(-(T)0), -(T)0) &&           \
-                        SAME(d_math_##S##_ceil_c(-(T)0), -(T)0) &&            \
-                        SAME(d_math_##S##_trunc_c(-(T)0), -(T)0) &&           \
-                        SAME(d_math_##S##_round_c(-(T)0), -(T)0) &&           \
-                        SAME(d_math_##S##_floor_c(inf), inf) &&               \
-                        SAME(d_math_##S##_ceil_c(-inf), -inf) &&              \
-                        SAME(d_math_##S##_trunc_c(-inf), -inf) &&             \
-                        SAME(d_math_##S##_round_c(inf), inf) &&               \
-                        isnan(d_math_##S##_floor_c(qnan)) &&                  \
-                        isnan(d_math_##S##_ceil_c(qnan)) &&                   \
-                        isnan(d_math_##S##_trunc_c(qnan)) &&                  \
-                        isnan(d_math_##S##_round_c(qnan)),                    \
+        D_TESTS_EXPECT( SAME(d_math##I##floor_c((T)0), (T)0) &&               \
+                        SAME(d_math##I##floor_c(-(T)0), -(T)0) &&             \
+                        SAME(d_math##I##ceil_c(-(T)0), -(T)0) &&              \
+                        SAME(d_math##I##trunc_c(-(T)0), -(T)0) &&             \
+                        SAME(d_math##I##round_c(-(T)0), -(T)0) &&             \
+                        SAME(d_math##I##floor_c(inf), inf) &&                 \
+                        SAME(d_math##I##ceil_c(-inf), -inf) &&                \
+                        SAME(d_math##I##trunc_c(-inf), -inf) &&               \
+                        SAME(d_math##I##round_c(inf), inf) &&                 \
+                        isnan(d_math##I##floor_c(qnan)) &&                    \
+                        isnan(d_math##I##ceil_c(qnan)) &&                     \
+                        isnan(d_math##I##trunc_c(qnan)) &&                    \
+                        isnan(d_math##I##round_c(qnan)),                      \
                         #S ": the zeros, the infinities, NaN", 0);            \
-        D_TESTS_EXPECT( SAME(d_math_##S##_floor_c(-half), -(T)1) &&           \
-                        SAME(d_math_##S##_ceil_c(-half), -(T)0) &&            \
-                        SAME(d_math_##S##_trunc_c(-half), -(T)0) &&           \
-                        SAME(d_math_##S##_round_c(-half), -(T)1) &&           \
-                        SAME(d_math_##S##_round_c(half), (T)1) &&             \
-                        SAME(d_math_##S##_round_c(-(T)0.25), -(T)0) &&        \
-                        SAME(d_math_##S##_round_c(half - (EPS) / (T)4),       \
+        D_TESTS_EXPECT( SAME(d_math##I##floor_c(-half), -(T)1) &&             \
+                        SAME(d_math##I##ceil_c(-half), -(T)0) &&              \
+                        SAME(d_math##I##trunc_c(-half), -(T)0) &&             \
+                        SAME(d_math##I##round_c(-half), -(T)1) &&             \
+                        SAME(d_math##I##round_c(half), (T)1) &&               \
+                        SAME(d_math##I##round_c(-(T)0.25), -(T)0) &&          \
+                        SAME(d_math##I##round_c(half - (EPS) / (T)4),         \
                              (T)0) &&                                         \
-                        SAME(d_math_##S##_round_c((T)2.5), (T)3) &&           \
-                        SAME(d_math_##S##_round_c(-(T)2.5), -(T)3) &&         \
-                        SAME(d_math_##S##_ceil_c((T)1.25), (T)2) &&           \
-                        SAME(d_math_##S##_floor_c(-(T)1.25), -(T)2) &&        \
-                        SAME(d_math_##S##_floor_c(LEAST), (T)0) &&            \
-                        SAME(d_math_##S##_ceil_c(LEAST), (T)1) &&             \
-                        SAME(d_math_##S##_floor_c(-LEAST), -(T)1) &&          \
-                        SAME(d_math_##S##_ceil_c(-LEAST), -(T)0) &&           \
-                        SAME(d_math_##S##_round_c(-LEAST), -(T)0),            \
+                        SAME(d_math##I##round_c((T)2.5), (T)3) &&             \
+                        SAME(d_math##I##round_c(-(T)2.5), -(T)3) &&           \
+                        SAME(d_math##I##ceil_c((T)1.25), (T)2) &&             \
+                        SAME(d_math##I##floor_c(-(T)1.25), -(T)2) &&          \
+                        SAME(d_math##I##floor_c(LEAST), (T)0) &&              \
+                        SAME(d_math##I##ceil_c(LEAST), (T)1) &&               \
+                        SAME(d_math##I##floor_c(-LEAST), -(T)1) &&            \
+                        SAME(d_math##I##ceil_c(-LEAST), -(T)0) &&             \
+                        SAME(d_math##I##round_c(-LEAST), -(T)0),              \
                         #S ": halves, quarters, the least values", 0);        \
-        D_TESTS_EXPECT( SAME(d_math_##S##_floor_c(top - half),                \
+        D_TESTS_EXPECT( SAME(d_math##I##floor_c(top - half),                  \
                              top - (T)1) &&                                   \
-                        SAME(d_math_##S##_ceil_c(top - half), top) &&         \
-                        SAME(d_math_##S##_round_c(top - half), top) &&        \
-                        SAME(d_math_##S##_trunc_c(-(top - half)),             \
+                        SAME(d_math##I##ceil_c(top - half), top) &&           \
+                        SAME(d_math##I##round_c(top - half), top) &&          \
+                        SAME(d_math##I##trunc_c(-(top - half)),               \
                              -(top - (T)1)) &&                                \
-                        SAME(d_math_##S##_round_c(-(top - half)), -top) &&    \
-                        SAME(d_math_##S##_floor_c(top + (T)1),                \
+                        SAME(d_math##I##round_c(-(top - half)), -top) &&      \
+                        SAME(d_math##I##floor_c(top + (T)1),                  \
                              top + (T)1) &&                                   \
-                        SAME(d_math_##S##_round_c(-(top + (T)3)),             \
+                        SAME(d_math##I##round_c(-(top + (T)3)),               \
                              -(top + (T)3)),                                  \
                         #S ": the last half below 2^(P-1), past it", 0);      \
     }
@@ -476,12 +476,12 @@ d_tests_specials(void)
     volatile double v = -2.5;
     volatile float  w = 7.5f;
 
-    D_TESTS_NEAREST_SPECIALS(float, f, d_tests_same_f, FLT_EPSILON,
+    D_TESTS_NEAREST_SPECIALS(float, f, _f_, d_tests_same_f, FLT_EPSILON,
                              FLT_MIN * FLT_EPSILON)
-    D_TESTS_NEAREST_SPECIALS(double, d, d_tests_same_d, DBL_EPSILON,
+    D_TESTS_NEAREST_SPECIALS(double, d, _, d_tests_same_d, DBL_EPSILON,
                              DBL_MIN * DBL_EPSILON)
-    D_TESTS_NEAREST_SPECIALS(long double, ld, d_tests_same_ld, LDBL_EPSILON,
-                             LDBL_MIN * LDBL_EPSILON)
+    D_TESTS_NEAREST_SPECIALS(long double, ld, _ld_, d_tests_same_ld,
+                             LDBL_EPSILON, LDBL_MIN * LDBL_EPSILON)
 
     // the N5 cases: past 2^63, where a long long would have wrapped. Each
     // value is stored in its family's type first: on the x87 at C99 a
@@ -493,19 +493,19 @@ d_tests_specials(void)
         const long double lbig = 1e19L;
         const float       fbig = 1e30f;
 
-        D_TESTS_EXPECT( (d_math_d_floor_c(n5) == n5) &&
-                        (d_math_d_floor_c(big) == big) &&
-                        (d_math_d_ceil_c(-big) == -big) &&
-                        (d_math_d_round_c(n5) == n5) &&
+        D_TESTS_EXPECT( (d_math_floor_c(n5) == n5) &&
+                        (d_math_floor_c(big) == big) &&
+                        (d_math_ceil_c(-big) == -big) &&
+                        (d_math_round_c(n5) == n5) &&
                         (d_math_ld_trunc_c(lbig) == lbig) &&
                         (d_math_f_floor_c(fbig) == fbig),
                         "past 2^63 a value is its own", 0);
     }
 
-    D_TESTS_EXPECT( (d_tests_same_d(d_math_d_floor(v), g_floor(v))) &&
-                    (d_tests_same_d(d_math_d_ceil(v), g_ceil(v))) &&
-                    (d_tests_same_d(d_math_d_trunc(v), g_trunc(v))) &&
-                    (d_tests_same_d(d_math_d_round(v), g_round(v))) &&
+    D_TESTS_EXPECT( (d_tests_same_d(d_math_floor(v), g_floor(v))) &&
+                    (d_tests_same_d(d_math_ceil(v), g_ceil(v))) &&
+                    (d_tests_same_d(d_math_trunc(v), g_trunc(v))) &&
+                    (d_tests_same_d(d_math_round(v), g_round(v))) &&
                     (d_tests_same_f(d_math_f_round(w), g_roundf(w))) &&
                     (d_tests_same_ld(d_math_ld_floor((long double)v),
                                      g_floorl((long double)v))),
@@ -524,16 +524,16 @@ d_tests_overloads(void)
     D_TESTS_EXPECT( (d_tests_same_f(d_math_floor_c(-7.5f),
                                     d_math_f_floor_c(-7.5f))) &&
                     (d_tests_same_d(d_math_ceil_c(-7.5),
-                                    d_math_d_ceil_c(-7.5))) &&
+                                    d_math_ceil_c(-7.5))) &&
                     (d_tests_same_ld(d_math_trunc_c(-7.5L),
                                      d_math_ld_trunc_c(-7.5L))) &&
                     (d_tests_same_d(d_math_round_c(-7.5),
-                                    d_math_d_round_c(-7.5))) &&
-                    (d_tests_same_d(d_math_floor(7.5), d_math_d_floor(7.5))) &&
+                                    d_math_round_c(-7.5))) &&
+                    (d_tests_same_d(d_math_floor(7.5), d_math_floor(7.5))) &&
                     (d_tests_same_f(d_math_ceil(7.5f), d_math_f_ceil(7.5f))) &&
                     (d_tests_same_ld(d_math_trunc(7.5L),
                                      d_math_ld_trunc(7.5L))) &&
-                    (d_tests_same_d(d_math_round(7.5), d_math_d_round(7.5))),
+                    (d_tests_same_d(d_math_round(7.5), d_math_round(7.5))),
                     "the C++ overloads are the families' functions", 0);
 
     return;
@@ -546,29 +546,29 @@ d_tests_overloads(void)
 
 // from C++14, the four are constant expressions: every family, a zero's
 // sign, a half each way, and far past 2^63
-static constexpr double      g_cfloor_d  = d_math_d_floor_c(-0.5);
-static constexpr double      g_cceil_d   = d_math_d_ceil_c(-0.5);
-static constexpr double      g_ctrunc_d  = d_math_d_trunc_c(-2.75);
-static constexpr double      g_cround_d  = d_math_d_round_c(-2.5);
+static constexpr double      g_cfloor_d  = d_math_floor_c(-0.5);
+static constexpr double      g_cceil_d   = d_math_ceil_c(-0.5);
+static constexpr double      g_ctrunc_d  = d_math_trunc_c(-2.75);
+static constexpr double      g_cround_d  = d_math_round_c(-2.5);
 static constexpr float       g_cround_f  = d_math_f_round_c(0.49999997f);
 static constexpr long double g_cfloor_ld = d_math_ld_floor_c(-1e19L);
 static constexpr long double g_cround_ld = d_math_ld_round_c(2.5L);
-static constexpr double      g_cbig_d    = d_math_d_floor_c(9.3e18);
+static constexpr double      g_cbig_d    = d_math_floor_c(9.3e18);
 
-static_assert(d_math_d_floor_c(-0.5) == -1.0, "floor_c(-0.5) is -1");
-static_assert(d_math_d_ceil_c(-0.5) == 0.0, "ceil_c(-0.5) is -0");
-static_assert(d_math_d_round_c(2.5) == 3.0, "round_c(2.5) is 3");
-static_assert(d_math_d_round_c(0.49999999999999994) == 0.0,
+static_assert(d_math_floor_c(-0.5) == -1.0, "floor_c(-0.5) is -1");
+static_assert(d_math_ceil_c(-0.5) == 0.0, "ceil_c(-0.5) is -0");
+static_assert(d_math_round_c(2.5) == 3.0, "round_c(2.5) is 3");
+static_assert(d_math_round_c(0.49999999999999994) == 0.0,
               "round_c of the largest double below a half is 0");
-static_assert(d_math_d_floor_c(9.3e18) == 9.3e18,
+static_assert(d_math_floor_c(9.3e18) == 9.3e18,
               "floor_c(9.3e18) is 9.3e18, where a long long wrapped");
-static_assert(d_math_d_floor_c(1e300) == 1e300, "floor_c(1e300)");
-static_assert(d_math_d_trunc_c(4503599627370495.5) == 4503599627370495.0,
+static_assert(d_math_floor_c(1e300) == 1e300, "floor_c(1e300)");
+static_assert(d_math_trunc_c(4503599627370495.5) == 4503599627370495.0,
               "trunc_c of the last half below 2^52");
 static_assert(d_math_round_c(-1.5f) == -2.0f, "the C++ overloads");
-static_assert(d_math_d_floor_c((double)NAN) != d_math_d_floor_c((double)NAN),
+static_assert(d_math_floor_c((double)NAN) != d_math_floor_c((double)NAN),
               "floor_c(NaN) is NaN, as a constant");
-static_assert(d_math_d_ceil_c(-(double)HUGE_VAL) == -(double)HUGE_VAL,
+static_assert(d_math_ceil_c(-(double)HUGE_VAL) == -(double)HUGE_VAL,
               "ceil_c(-inf) is -inf, as a constant");
 
 // d_tests_constant_evaluation
@@ -586,15 +586,15 @@ d_tests_constant_evaluation(void)
     volatile long double lhalf   = 2.5L;
     volatile double      n5      = 9.3e18;
 
-    D_TESTS_EXPECT( (d_tests_same_d(g_cfloor_d, d_math_d_floor_c(half))) &&
-                    (d_tests_same_d(g_cceil_d, d_math_d_ceil_c(half))) &&
-                    (d_tests_same_d(g_ctrunc_d, d_math_d_trunc_c(t))) &&
-                    (d_tests_same_d(g_cround_d, d_math_d_round_c(r))) &&
+    D_TESTS_EXPECT( (d_tests_same_d(g_cfloor_d, d_math_floor_c(half))) &&
+                    (d_tests_same_d(g_cceil_d, d_math_ceil_c(half))) &&
+                    (d_tests_same_d(g_ctrunc_d, d_math_trunc_c(t))) &&
+                    (d_tests_same_d(g_cround_d, d_math_round_c(r))) &&
                     (d_tests_same_f(g_cround_f, d_math_f_round_c(f))) &&
                     (d_tests_same_ld(g_cfloor_ld, d_math_ld_floor_c(big))) &&
                     (d_tests_same_ld(g_cround_ld,
                                      d_math_ld_round_c(lhalf))) &&
-                    (d_tests_same_d(g_cbig_d, d_math_d_floor_c(n5))),
+                    (d_tests_same_d(g_cbig_d, d_math_floor_c(n5))),
                     "constant evaluation agrees with the run time", 0);
 
     return;

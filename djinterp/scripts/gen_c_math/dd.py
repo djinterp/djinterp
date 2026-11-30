@@ -34,8 +34,8 @@ TABLE OF CONTENTS
 #define DJINTERP_C_MATH_DD_H 1
 
 // djinterp
-#include "./elementary.h"    // d_math_d_sqrt_c
-#include "./float_order.h"   // d_internal_math_d_veltkamp
+#include "./elementary.h"    // d_math_sqrt_c
+#include "./float_order.h"   // d_internal_math_veltkamp
 #include "./math_common.h"   // D_MATH_FN, D_MATH_DBL_FMA
 """
 
@@ -191,7 +191,7 @@ d_math_dd_two_product(
     }
 #endif  // D_MATH_DBL_FMA
 
-    const double split = d_internal_math_d_veltkamp();
+    const double split = d_internal_math_veltkamp();
     const double ta    = split * _a;
     const double a_hi  = ta - (ta - _a);
     const double a_lo  = _a - a_hi;
@@ -366,13 +366,13 @@ d_math_dd_sqrt(
 
     if (!(_x.high > 0.0))
     {
-        result.high = (_x.high == 0.0) ? _x.high : d_math_d_sqrt_c(-1.0);
+        result.high = (_x.high == 0.0) ? _x.high : d_math_sqrt_c(-1.0);
 
         return result;
     }
 
     {
-        const double            s  = d_math_d_sqrt_c(_x.high);
+        const double            s  = d_math_sqrt_c(_x.high);
         const struct dj_math_dd sq = d_math_dd_two_product(s, s);
         // xh - s^2's high part is exact
         const double            e  = ((_x.high - sq.high) - sq.low) + _x.low;

@@ -65,8 +65,9 @@ TABLE OF CONTENTS
 //==============================================================================
 // 4.  ONE NAME FOR EVERY FAMILY (C++)
 //==============================================================================
-// C++ only: the kernels above under one name each, chosen by argument type,
-// so a C++ template serves float, double and long double alike.
+// C++ only: the float and long double kernels above under the double
+// kernels' plain names, chosen by argument type, so a C++ template serves
+// float, double and long double alike.
 
 
 D_MATH_FN float
@@ -386,325 +387,6 @@ d_coord_spherical_gradient_scale(
 )
 {
     return d_coord_f_spherical_gradient_scale(_out, _p);
-}
-
-D_MATH_FN double
-d_coord_normalize_angle(
-    double _angle
-)
-{
-    return d_coord_d_normalize_angle(_angle);
-}
-
-D_MATH_FN void
-d_coord_polar_canonicalize(
-    double*       _out,
-    const double* _p
-)
-{
-    return d_coord_d_polar_canonicalize(_out, _p);
-}
-
-D_MATH_FN void
-d_coord_cylindrical_canonicalize(
-    double*       _out,
-    const double* _p
-)
-{
-    return d_coord_d_cylindrical_canonicalize(_out, _p);
-}
-
-D_MATH_FN void
-d_coord_spherical_canonicalize(
-    double*       _out,
-    const double* _p
-)
-{
-    return d_coord_d_spherical_canonicalize(_out, _p);
-}
-
-D_MATH_FN void
-d_coord_polar_to_cartesian_c(
-    double*       _out,
-    const double* _p
-)
-{
-    return d_coord_d_polar_to_cartesian_c(_out, _p);
-}
-
-D_MATH_FN void
-d_coord_polar_from_cartesian_c(
-    double*       _out,
-    const double* _c
-)
-{
-    return d_coord_d_polar_from_cartesian_c(_out, _c);
-}
-
-D_MATH_FN double
-d_coord_polar_distance_c(
-    const double* _a,
-    const double* _b
-)
-{
-    return d_coord_d_polar_distance_c(_a, _b);
-}
-
-D_MATH_FN void
-d_coord_cylindrical_to_cartesian_c(
-    double*       _out,
-    const double* _p
-)
-{
-    return d_coord_d_cylindrical_to_cartesian_c(_out, _p);
-}
-
-D_MATH_FN void
-d_coord_cylindrical_from_cartesian_c(
-    double*       _out,
-    const double* _c
-)
-{
-    return d_coord_d_cylindrical_from_cartesian_c(_out, _c);
-}
-
-D_MATH_FN void
-d_coord_cylindrical_to_spherical_c(
-    double*       _out,
-    const double* _p
-)
-{
-    return d_coord_d_cylindrical_to_spherical_c(_out, _p);
-}
-
-D_MATH_FN void
-d_coord_spherical_to_cylindrical_c(
-    double*       _out,
-    const double* _p
-)
-{
-    return d_coord_d_spherical_to_cylindrical_c(_out, _p);
-}
-
-D_MATH_FN double
-d_coord_cylindrical_distance_c(
-    const double* _a,
-    const double* _b
-)
-{
-    return d_coord_d_cylindrical_distance_c(_a, _b);
-}
-
-D_MATH_FN double
-d_coord_cylindrical_norm_c(
-    const double* _p
-)
-{
-    return d_coord_d_cylindrical_norm_c(_p);
-}
-
-D_MATH_FN void
-d_coord_spherical_to_cartesian_c(
-    double*       _out,
-    const double* _p
-)
-{
-    return d_coord_d_spherical_to_cartesian_c(_out, _p);
-}
-
-D_MATH_FN void
-d_coord_spherical_from_cartesian_c(
-    double*       _out,
-    const double* _c
-)
-{
-    return d_coord_d_spherical_from_cartesian_c(_out, _c);
-}
-
-D_MATH_FN double
-d_coord_spherical_distance_c(
-    const double* _a,
-    const double* _b
-)
-{
-    return d_coord_d_spherical_distance_c(_a, _b);
-}
-
-D_MATH_FN double
-d_coord_spherical_angular_distance_c(
-    const double* _a,
-    const double* _b
-)
-{
-    return d_coord_d_spherical_angular_distance_c(_a, _b);
-}
-
-D_MATH_FN void
-d_coord_spherical_scale_factors_c(
-    double*       _out,
-    const double* _p
-)
-{
-    return d_coord_d_spherical_scale_factors_c(_out, _p);
-}
-
-D_MATH_FN double
-d_coord_spherical_jacobian_c(
-    const double* _p
-)
-{
-    return d_coord_d_spherical_jacobian_c(_p);
-}
-
-D_MATH_FN void
-d_coord_spherical_gradient_scale_c(
-    double*       _out,
-    const double* _p
-)
-{
-    return d_coord_d_spherical_gradient_scale_c(_out, _p);
-}
-
-D_MATH_FN_RT void
-d_coord_polar_to_cartesian(
-    double*       _out,
-    const double* _p
-)
-{
-    return d_coord_d_polar_to_cartesian(_out, _p);
-}
-
-D_MATH_FN_RT void
-d_coord_polar_from_cartesian(
-    double*       _out,
-    const double* _c
-)
-{
-    return d_coord_d_polar_from_cartesian(_out, _c);
-}
-
-D_MATH_FN_RT double
-d_coord_polar_distance(
-    const double* _a,
-    const double* _b
-)
-{
-    return d_coord_d_polar_distance(_a, _b);
-}
-
-D_MATH_FN_RT void
-d_coord_cylindrical_to_cartesian(
-    double*       _out,
-    const double* _p
-)
-{
-    return d_coord_d_cylindrical_to_cartesian(_out, _p);
-}
-
-D_MATH_FN_RT void
-d_coord_cylindrical_from_cartesian(
-    double*       _out,
-    const double* _c
-)
-{
-    return d_coord_d_cylindrical_from_cartesian(_out, _c);
-}
-
-D_MATH_FN_RT void
-d_coord_cylindrical_to_spherical(
-    double*       _out,
-    const double* _p
-)
-{
-    return d_coord_d_cylindrical_to_spherical(_out, _p);
-}
-
-D_MATH_FN_RT void
-d_coord_spherical_to_cylindrical(
-    double*       _out,
-    const double* _p
-)
-{
-    return d_coord_d_spherical_to_cylindrical(_out, _p);
-}
-
-D_MATH_FN_RT double
-d_coord_cylindrical_distance(
-    const double* _a,
-    const double* _b
-)
-{
-    return d_coord_d_cylindrical_distance(_a, _b);
-}
-
-D_MATH_FN_RT double
-d_coord_cylindrical_norm(
-    const double* _p
-)
-{
-    return d_coord_d_cylindrical_norm(_p);
-}
-
-D_MATH_FN_RT void
-d_coord_spherical_to_cartesian(
-    double*       _out,
-    const double* _p
-)
-{
-    return d_coord_d_spherical_to_cartesian(_out, _p);
-}
-
-D_MATH_FN_RT void
-d_coord_spherical_from_cartesian(
-    double*       _out,
-    const double* _c
-)
-{
-    return d_coord_d_spherical_from_cartesian(_out, _c);
-}
-
-D_MATH_FN_RT double
-d_coord_spherical_distance(
-    const double* _a,
-    const double* _b
-)
-{
-    return d_coord_d_spherical_distance(_a, _b);
-}
-
-D_MATH_FN_RT double
-d_coord_spherical_angular_distance(
-    const double* _a,
-    const double* _b
-)
-{
-    return d_coord_d_spherical_angular_distance(_a, _b);
-}
-
-D_MATH_FN_RT void
-d_coord_spherical_scale_factors(
-    double*       _out,
-    const double* _p
-)
-{
-    return d_coord_d_spherical_scale_factors(_out, _p);
-}
-
-D_MATH_FN_RT double
-d_coord_spherical_jacobian(
-    const double* _p
-)
-{
-    return d_coord_d_spherical_jacobian(_p);
-}
-
-D_MATH_FN_RT void
-d_coord_spherical_gradient_scale(
-    double*       _out,
-    const double* _p
-)
-{
-    return d_coord_d_spherical_gradient_scale(_out, _p);
 }
 
 D_MATH_FN long double
@@ -1510,11 +1192,11 @@ d_coord_polar_to_cartesian_auto(
 {
     if (std::is_constant_evaluated())
     {
-        d_coord_d_polar_to_cartesian_c(_out, _p);
+        d_coord_polar_to_cartesian_c(_out, _p);
     }
     else
     {
-        d_coord_d_polar_to_cartesian(_out, _p);
+        d_coord_polar_to_cartesian(_out, _p);
     }
 
     return;
@@ -1526,7 +1208,7 @@ d_coord_polar_to_cartesian_auto(
     const double* _p
 ) D_NOEXCEPT
 {
-    d_coord_d_polar_to_cartesian(_out, _p);
+    d_coord_polar_to_cartesian(_out, _p);
 
     return;
 }
@@ -1541,11 +1223,11 @@ d_coord_polar_from_cartesian_auto(
 {
     if (std::is_constant_evaluated())
     {
-        d_coord_d_polar_from_cartesian_c(_out, _c);
+        d_coord_polar_from_cartesian_c(_out, _c);
     }
     else
     {
-        d_coord_d_polar_from_cartesian(_out, _c);
+        d_coord_polar_from_cartesian(_out, _c);
     }
 
     return;
@@ -1557,7 +1239,7 @@ d_coord_polar_from_cartesian_auto(
     const double* _c
 ) D_NOEXCEPT
 {
-    d_coord_d_polar_from_cartesian(_out, _c);
+    d_coord_polar_from_cartesian(_out, _c);
 
     return;
 }
@@ -1572,10 +1254,10 @@ d_coord_polar_distance_auto(
 {
     if (std::is_constant_evaluated())
     {
-        return d_coord_d_polar_distance_c(_a, _b);
+        return d_coord_polar_distance_c(_a, _b);
     }
 
-    return d_coord_d_polar_distance(_a, _b);
+    return d_coord_polar_distance(_a, _b);
 }
 #else
 inline double
@@ -1584,7 +1266,7 @@ d_coord_polar_distance_auto(
     const double* _b
 ) D_NOEXCEPT
 {
-    return d_coord_d_polar_distance(_a, _b);
+    return d_coord_polar_distance(_a, _b);
 }
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 
@@ -1597,11 +1279,11 @@ d_coord_cylindrical_to_cartesian_auto(
 {
     if (std::is_constant_evaluated())
     {
-        d_coord_d_cylindrical_to_cartesian_c(_out, _p);
+        d_coord_cylindrical_to_cartesian_c(_out, _p);
     }
     else
     {
-        d_coord_d_cylindrical_to_cartesian(_out, _p);
+        d_coord_cylindrical_to_cartesian(_out, _p);
     }
 
     return;
@@ -1613,7 +1295,7 @@ d_coord_cylindrical_to_cartesian_auto(
     const double* _p
 ) D_NOEXCEPT
 {
-    d_coord_d_cylindrical_to_cartesian(_out, _p);
+    d_coord_cylindrical_to_cartesian(_out, _p);
 
     return;
 }
@@ -1628,11 +1310,11 @@ d_coord_cylindrical_from_cartesian_auto(
 {
     if (std::is_constant_evaluated())
     {
-        d_coord_d_cylindrical_from_cartesian_c(_out, _c);
+        d_coord_cylindrical_from_cartesian_c(_out, _c);
     }
     else
     {
-        d_coord_d_cylindrical_from_cartesian(_out, _c);
+        d_coord_cylindrical_from_cartesian(_out, _c);
     }
 
     return;
@@ -1644,7 +1326,7 @@ d_coord_cylindrical_from_cartesian_auto(
     const double* _c
 ) D_NOEXCEPT
 {
-    d_coord_d_cylindrical_from_cartesian(_out, _c);
+    d_coord_cylindrical_from_cartesian(_out, _c);
 
     return;
 }
@@ -1659,11 +1341,11 @@ d_coord_cylindrical_to_spherical_auto(
 {
     if (std::is_constant_evaluated())
     {
-        d_coord_d_cylindrical_to_spherical_c(_out, _p);
+        d_coord_cylindrical_to_spherical_c(_out, _p);
     }
     else
     {
-        d_coord_d_cylindrical_to_spherical(_out, _p);
+        d_coord_cylindrical_to_spherical(_out, _p);
     }
 
     return;
@@ -1675,7 +1357,7 @@ d_coord_cylindrical_to_spherical_auto(
     const double* _p
 ) D_NOEXCEPT
 {
-    d_coord_d_cylindrical_to_spherical(_out, _p);
+    d_coord_cylindrical_to_spherical(_out, _p);
 
     return;
 }
@@ -1690,11 +1372,11 @@ d_coord_spherical_to_cylindrical_auto(
 {
     if (std::is_constant_evaluated())
     {
-        d_coord_d_spherical_to_cylindrical_c(_out, _p);
+        d_coord_spherical_to_cylindrical_c(_out, _p);
     }
     else
     {
-        d_coord_d_spherical_to_cylindrical(_out, _p);
+        d_coord_spherical_to_cylindrical(_out, _p);
     }
 
     return;
@@ -1706,7 +1388,7 @@ d_coord_spherical_to_cylindrical_auto(
     const double* _p
 ) D_NOEXCEPT
 {
-    d_coord_d_spherical_to_cylindrical(_out, _p);
+    d_coord_spherical_to_cylindrical(_out, _p);
 
     return;
 }
@@ -1721,10 +1403,10 @@ d_coord_cylindrical_distance_auto(
 {
     if (std::is_constant_evaluated())
     {
-        return d_coord_d_cylindrical_distance_c(_a, _b);
+        return d_coord_cylindrical_distance_c(_a, _b);
     }
 
-    return d_coord_d_cylindrical_distance(_a, _b);
+    return d_coord_cylindrical_distance(_a, _b);
 }
 #else
 inline double
@@ -1733,7 +1415,7 @@ d_coord_cylindrical_distance_auto(
     const double* _b
 ) D_NOEXCEPT
 {
-    return d_coord_d_cylindrical_distance(_a, _b);
+    return d_coord_cylindrical_distance(_a, _b);
 }
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 
@@ -1745,10 +1427,10 @@ d_coord_cylindrical_norm_auto(
 {
     if (std::is_constant_evaluated())
     {
-        return d_coord_d_cylindrical_norm_c(_p);
+        return d_coord_cylindrical_norm_c(_p);
     }
 
-    return d_coord_d_cylindrical_norm(_p);
+    return d_coord_cylindrical_norm(_p);
 }
 #else
 inline double
@@ -1756,7 +1438,7 @@ d_coord_cylindrical_norm_auto(
     const double* _p
 ) D_NOEXCEPT
 {
-    return d_coord_d_cylindrical_norm(_p);
+    return d_coord_cylindrical_norm(_p);
 }
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 
@@ -1769,11 +1451,11 @@ d_coord_spherical_to_cartesian_auto(
 {
     if (std::is_constant_evaluated())
     {
-        d_coord_d_spherical_to_cartesian_c(_out, _p);
+        d_coord_spherical_to_cartesian_c(_out, _p);
     }
     else
     {
-        d_coord_d_spherical_to_cartesian(_out, _p);
+        d_coord_spherical_to_cartesian(_out, _p);
     }
 
     return;
@@ -1785,7 +1467,7 @@ d_coord_spherical_to_cartesian_auto(
     const double* _p
 ) D_NOEXCEPT
 {
-    d_coord_d_spherical_to_cartesian(_out, _p);
+    d_coord_spherical_to_cartesian(_out, _p);
 
     return;
 }
@@ -1800,11 +1482,11 @@ d_coord_spherical_from_cartesian_auto(
 {
     if (std::is_constant_evaluated())
     {
-        d_coord_d_spherical_from_cartesian_c(_out, _c);
+        d_coord_spherical_from_cartesian_c(_out, _c);
     }
     else
     {
-        d_coord_d_spherical_from_cartesian(_out, _c);
+        d_coord_spherical_from_cartesian(_out, _c);
     }
 
     return;
@@ -1816,7 +1498,7 @@ d_coord_spherical_from_cartesian_auto(
     const double* _c
 ) D_NOEXCEPT
 {
-    d_coord_d_spherical_from_cartesian(_out, _c);
+    d_coord_spherical_from_cartesian(_out, _c);
 
     return;
 }
@@ -1831,10 +1513,10 @@ d_coord_spherical_distance_auto(
 {
     if (std::is_constant_evaluated())
     {
-        return d_coord_d_spherical_distance_c(_a, _b);
+        return d_coord_spherical_distance_c(_a, _b);
     }
 
-    return d_coord_d_spherical_distance(_a, _b);
+    return d_coord_spherical_distance(_a, _b);
 }
 #else
 inline double
@@ -1843,7 +1525,7 @@ d_coord_spherical_distance_auto(
     const double* _b
 ) D_NOEXCEPT
 {
-    return d_coord_d_spherical_distance(_a, _b);
+    return d_coord_spherical_distance(_a, _b);
 }
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 
@@ -1856,10 +1538,10 @@ d_coord_spherical_angular_distance_auto(
 {
     if (std::is_constant_evaluated())
     {
-        return d_coord_d_spherical_angular_distance_c(_a, _b);
+        return d_coord_spherical_angular_distance_c(_a, _b);
     }
 
-    return d_coord_d_spherical_angular_distance(_a, _b);
+    return d_coord_spherical_angular_distance(_a, _b);
 }
 #else
 inline double
@@ -1868,7 +1550,7 @@ d_coord_spherical_angular_distance_auto(
     const double* _b
 ) D_NOEXCEPT
 {
-    return d_coord_d_spherical_angular_distance(_a, _b);
+    return d_coord_spherical_angular_distance(_a, _b);
 }
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 
@@ -1881,11 +1563,11 @@ d_coord_spherical_scale_factors_auto(
 {
     if (std::is_constant_evaluated())
     {
-        d_coord_d_spherical_scale_factors_c(_out, _p);
+        d_coord_spherical_scale_factors_c(_out, _p);
     }
     else
     {
-        d_coord_d_spherical_scale_factors(_out, _p);
+        d_coord_spherical_scale_factors(_out, _p);
     }
 
     return;
@@ -1897,7 +1579,7 @@ d_coord_spherical_scale_factors_auto(
     const double* _p
 ) D_NOEXCEPT
 {
-    d_coord_d_spherical_scale_factors(_out, _p);
+    d_coord_spherical_scale_factors(_out, _p);
 
     return;
 }
@@ -1911,10 +1593,10 @@ d_coord_spherical_jacobian_auto(
 {
     if (std::is_constant_evaluated())
     {
-        return d_coord_d_spherical_jacobian_c(_p);
+        return d_coord_spherical_jacobian_c(_p);
     }
 
-    return d_coord_d_spherical_jacobian(_p);
+    return d_coord_spherical_jacobian(_p);
 }
 #else
 inline double
@@ -1922,7 +1604,7 @@ d_coord_spherical_jacobian_auto(
     const double* _p
 ) D_NOEXCEPT
 {
-    return d_coord_d_spherical_jacobian(_p);
+    return d_coord_spherical_jacobian(_p);
 }
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 
@@ -1935,11 +1617,11 @@ d_coord_spherical_gradient_scale_auto(
 {
     if (std::is_constant_evaluated())
     {
-        d_coord_d_spherical_gradient_scale_c(_out, _p);
+        d_coord_spherical_gradient_scale_c(_out, _p);
     }
     else
     {
-        d_coord_d_spherical_gradient_scale(_out, _p);
+        d_coord_spherical_gradient_scale(_out, _p);
     }
 
     return;
@@ -1951,7 +1633,7 @@ d_coord_spherical_gradient_scale_auto(
     const double* _p
 ) D_NOEXCEPT
 {
-    d_coord_d_spherical_gradient_scale(_out, _p);
+    d_coord_spherical_gradient_scale(_out, _p);
 
     return;
 }

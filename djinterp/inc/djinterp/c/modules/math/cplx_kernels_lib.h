@@ -1388,11 +1388,11 @@ d_internal_cplx_f_atan(
 // 3.3    On the C library, in double
 //------------------------------------------------------------------------------
 
-// d_internal_cplx_d_exp_times
+// d_internal_cplx_exp_times
 //   e^_x _c, _x finite, without the overflow of e^_x where the product is in
 // range: past ln(MAX) as (e^(x/2) _c) e^(x/2), x/2 exact, within 3 ulps.
 D_MATH_FN_RT double
-d_internal_cplx_d_exp_times(
+d_internal_cplx_exp_times(
     double _x,
     double _c
 )
@@ -1400,86 +1400,86 @@ d_internal_cplx_d_exp_times(
     // within range: the exponential itself
     if (_x <= ((double)(DBL_MAX_EXP - 1) * (double)0.6931L))
     {
-        return d_math_d_exp(_x) * _c;
+        return d_math_exp(_x) * _c;
     }
 
     {
-        const double h = d_math_d_exp(_x / (double)2);
+        const double h = d_math_exp(_x / (double)2);
 
         return (h * _c) * h;
     }
 }
 
-// d_internal_cplx_d_exp
+// d_internal_cplx_exp
 //   e^_z: e^x (cos y + i sin y), and Annex G's values (G.6.3.1) where a part
 // is an infinity or a NaN: conj(exp z) = exp(conj z) throughout.
 D_MATH_FN_RT struct dj_cplx_d
-d_internal_cplx_d_exp(
+d_internal_cplx_exp(
     struct dj_cplx_d _z
 )
 {
     const double x   = _z.part[0];
     const double y   = _z.part[1];
-    const double nan = d_internal_math_d_nan();
+    const double nan = d_internal_math_nan();
 
     // a zero imaginary part: e^x and that zero, NaN + i0 among them
     if (y == (double)0)
     {
-        return d_internal_cplx_d_make(d_math_d_exp(x), y);
+        return d_internal_cplx_make(d_math_exp(x), y);
     }
 
     // x a NaN, y not 0: NaNs
     if (x != x)
     {
-        return d_internal_cplx_d_make(x, x);
+        return d_internal_cplx_make(x, x);
     }
 
     // y infinite or NaN
     if ( (y != y) ||
-         (d_internal_cplx_d_is_inf(y)) )
+         (d_internal_cplx_is_inf(y)) )
     {
         // -inf: +-0 +- i0; +inf: +-inf + iNaN; finite x: NaNs
-        if (d_internal_cplx_d_is_inf(x))
+        if (d_internal_cplx_is_inf(x))
         {
             if (x < (double)0)
             {
-                return d_internal_cplx_d_make((double)0, (double)0);
+                return d_internal_cplx_make((double)0, (double)0);
             }
 
-            return d_internal_cplx_d_make(x, nan);
+            return d_internal_cplx_make(x, nan);
         }
 
-        return d_internal_cplx_d_make(nan, nan);
+        return d_internal_cplx_make(nan, nan);
     }
 
     // x infinite, y finite and not 0: +0 cis(y) or +inf cis(y)
-    if (d_internal_cplx_d_is_inf(x))
+    if (d_internal_cplx_is_inf(x))
     {
         const double m = (x < (double)0) ? (double)0 : x;
 
-        return d_internal_cplx_d_make(m * d_math_d_cos(y),
-                                        m * d_math_d_sin(y));
+        return d_internal_cplx_make(m * d_math_cos(y),
+                                        m * d_math_sin(y));
     }
 
-    return d_internal_cplx_d_make(
-        d_internal_cplx_d_exp_times(x, d_math_d_cos(y)),
-        d_internal_cplx_d_exp_times(x, d_math_d_sin(y)));
+    return d_internal_cplx_make(
+        d_internal_cplx_exp_times(x, d_math_cos(y)),
+        d_internal_cplx_exp_times(x, d_math_sin(y)));
 }
 
-// d_internal_cplx_d_log_modulus
+// d_internal_cplx_log_modulus
 //   log |_z|, both parts finite and one nonzero: near the unit circle, for
 // |z|^2 in [1/2, 2], log1p(x^2 + y^2 - 1) / 2, the argument's terms exact
 // and summed so that only small ones round; elsewhere log(hypot(x, y)),
 // scaled by a power of 2 past half the range or into the normal numbers, the
 // scale's ln 2 added back.
 D_MATH_FN_RT double
-d_internal_cplx_d_log_modulus(
+d_internal_cplx_log_modulus(
     double _x,
     double _y
 )
 {
-    const double a = d_internal_cplx_d_abs(_x);
-    const double b = d_internal_cplx_d_abs(_y);
+    const double a = d_internal_cplx_abs(_x);
+    const double b = d_internal_cplx_abs(_y);
     const double big   = (a > b) ? a : b;
     const double small = (a > b) ? b : a;
 
@@ -1511,15 +1511,15 @@ d_internal_cplx_d_log_modulus(
                     head.high,
                     ((head.low + t1.low) + bb.low) + ss.low);
 
-            return d_math_d_log1p(
-                       d_internal_math_d_round_pair(v.high, v.low)) /
+            return d_math_log1p(
+                       d_internal_math_round_pair(v.high, v.low)) /
                    (double)2;
         }
 #else  // D_MATH_DBL_EVAL_WIDE
-        const struct dj_internal_math_d_pair bb =
-            d_internal_cplx_d_product(big, big);
-        const struct dj_internal_math_d_pair ss =
-            d_internal_cplx_d_product(small, small);
+        const struct dj_internal_math_pair bb =
+            d_internal_cplx_product(big, big);
+        const struct dj_internal_math_pair ss =
+            d_internal_cplx_product(small, small);
         const double s2 = ss.high + ss.low;
         const double m2 = bb.high + s2;
 
@@ -1529,14 +1529,14 @@ d_internal_cplx_d_log_modulus(
             // b^2 - 1 exactly as a pair: Sterbenz's lemma makes it one value
             // only where b^2 is 1/2 or more, and both parts near 1/sqrt(2)
             // put it below; then the small squares
-            const struct dj_internal_math_d_pair t1 =
-                d_internal_cplx_d_two_sum(bb.high, -(double)1);
-            const struct dj_internal_math_d_pair head =
-                d_internal_cplx_d_two_sum(t1.high, ss.high);
+            const struct dj_internal_math_pair t1 =
+                d_internal_cplx_two_sum(bb.high, -(double)1);
+            const struct dj_internal_math_pair head =
+                d_internal_cplx_two_sum(t1.high, ss.high);
             const double v = head.high +
                           (((head.low + t1.low) + bb.low) + ss.low);
 
-            return d_math_d_log1p(v) / (double)2;
+            return d_math_log1p(v) / (double)2;
         }
 #endif  // D_MATH_DBL_EVAL_WIDE
     }
@@ -1544,160 +1544,160 @@ d_internal_cplx_d_log_modulus(
     // past half the range: both halved, ln 2 added
     if (big > (DBL_MAX / (double)2))
     {
-        return d_math_d_log(d_math_d_hypot(_x / (double)2,
+        return d_math_log(d_math_hypot(_x / (double)2,
                                                      _y / (double)2)) +
                (double)0.693147180559945309417232121458176568L;
     }
 
     // below the normal numbers: both raised by 2^P, P ln 2 taken off
-    if (big < (DBL_MIN * d_internal_math_d_pow2(DBL_MANT_DIG)))
+    if (big < (DBL_MIN * d_internal_math_pow2(DBL_MANT_DIG)))
     {
-        const double lift = d_internal_math_d_pow2(DBL_MANT_DIG);
+        const double lift = d_internal_math_pow2(DBL_MANT_DIG);
 
-        return d_math_d_log(d_math_d_hypot(_x * lift, _y * lift)) -
+        return d_math_log(d_math_hypot(_x * lift, _y * lift)) -
                ((double)DBL_MANT_DIG * (double)0.693147180559945309417232121458176568L);
     }
 
-    return d_math_d_log(d_math_d_hypot(_x, _y));
+    return d_math_log(d_math_hypot(_x, _y));
 }
 
-// d_internal_cplx_d_log
+// d_internal_cplx_log
 //   log _z: log |z| + i arg z, the angle atan2's, so that Annex G's values
 // (G.6.3.2) follow from hypot's and atan2's own - log(+-0 + i0) is -inf + i0
 // or i pi, an infinite part gives +inf, a NaN with a finite part NaNs.
 D_MATH_FN_RT struct dj_cplx_d
-d_internal_cplx_d_log(
+d_internal_cplx_log(
     struct dj_cplx_d _z
 )
 {
     const double x = _z.part[0];
     const double y = _z.part[1];
-    const double angle = d_math_d_atan2(y, x);
+    const double angle = d_math_atan2(y, x);
 
     // zero, an infinite part or a NaN: hypot's logarithm
     if ( ( (x == (double)0) &&
            (y == (double)0) ) ||
-         (!d_internal_cplx_d_finite(_z)) )
+         (!d_internal_cplx_finite(_z)) )
     {
-        return d_internal_cplx_d_make(
-            d_math_d_log(d_math_d_hypot(x, y)),
+        return d_internal_cplx_make(
+            d_math_log(d_math_hypot(x, y)),
             angle);
     }
 
-    return d_internal_cplx_d_make(
-        d_internal_cplx_d_log_modulus(x, y),
+    return d_internal_cplx_make(
+        d_internal_cplx_log_modulus(x, y),
         angle);
 }
 
-// d_internal_cplx_d_sqrt
+// d_internal_cplx_sqrt
 //   sqrt _z, the principal root, Kahan's: t = sqrt((|x| + |z|) / 2), then
 // (t, y / 2t) for x >= 0 and (|y| / 2t, +-t) for x < 0, the sign y's;
 // scaled by 4^k where |x| + |z| would overflow or underflow. Annex G's values
 // (G.6.4.2): an infinite y gives +inf + i y, a NaN with a finite part NaNs,
 // -inf gives +0 + i(+-inf) and +inf gives +inf + i(+-0).
 D_MATH_FN_RT struct dj_cplx_d
-d_internal_cplx_d_sqrt(
+d_internal_cplx_sqrt(
     struct dj_cplx_d _z
 )
 {
     const double x   = _z.part[0];
     const double y   = _z.part[1];
-    const double inf = d_internal_math_d_infinity();
+    const double inf = d_internal_math_infinity();
 
     // an infinite imaginary part, x anything: +inf + i y
-    if (d_internal_cplx_d_is_inf(y))
+    if (d_internal_cplx_is_inf(y))
     {
-        return d_internal_cplx_d_make(inf, y);
+        return d_internal_cplx_make(inf, y);
     }
 
     // x infinite
-    if (d_internal_cplx_d_is_inf(x))
+    if (d_internal_cplx_is_inf(x))
     {
         // -inf: NaN +- i inf for a NaN y, else +0 + i(+-inf)
         if (x < (double)0)
         {
             if (y != y)
             {
-                return d_internal_cplx_d_make(y, inf);
+                return d_internal_cplx_make(y, inf);
             }
 
-            return d_internal_cplx_d_make(
+            return d_internal_cplx_make(
                 (double)0,
-                d_internal_cplx_d_copysign(inf, y));
+                d_internal_cplx_copysign(inf, y));
         }
 
         // +inf: +inf + iNaN, or +inf + i(+-0)
         if (y != y)
         {
-            return d_internal_cplx_d_make(x, y);
+            return d_internal_cplx_make(x, y);
         }
 
-        return d_internal_cplx_d_make(
+        return d_internal_cplx_make(
             x,
-            d_internal_cplx_d_copysign((double)0, y));
+            d_internal_cplx_copysign((double)0, y));
     }
 
     // a NaN with the rest finite: NaNs
     if ( (x != x) ||
          (y != y) )
     {
-        const double nan = d_internal_math_d_nan();
+        const double nan = d_internal_math_nan();
 
-        return d_internal_cplx_d_make(nan, nan);
+        return d_internal_cplx_make(nan, nan);
     }
 
     // zero: +0 and y's zero
     if ( (x == (double)0) &&
          (y == (double)0) )
     {
-        return d_internal_cplx_d_make((double)0, y);
+        return d_internal_cplx_make((double)0, y);
     }
 
     {
-        const double a   = d_internal_cplx_d_abs(x);
-        const double b   = d_internal_cplx_d_abs(y);
+        const double a   = d_internal_cplx_abs(x);
+        const double b   = d_internal_cplx_abs(y);
         const double big = (a > b) ? a : b;
         // past a quarter of the range, the parts over 4 and t times 2;
         // below the normal numbers, times 4^k and t over 2^k
         const int down = (big > (DBL_MAX / (double)4)) ? 1 : 0;
-        const int up   = (big < (DBL_MIN * d_internal_math_d_pow2(DBL_MANT_DIG)))
+        const int up   = (big < (DBL_MIN * d_internal_math_pow2(DBL_MANT_DIG)))
                              ? ((DBL_MANT_DIG + 1) / 2)
                              : 0;
         const int k    = up - down;
-        const double sa   = d_internal_cplx_d_scale(a, 2 * k);
-        const double sb   = d_internal_cplx_d_scale(b, 2 * k);
-        const double m    = d_math_d_hypot(sa, sb);
-        const double st   = d_math_d_sqrt((sa + m) / (double)2);
+        const double sa   = d_internal_cplx_scale(a, 2 * k);
+        const double sb   = d_internal_cplx_scale(b, 2 * k);
+        const double m    = d_math_hypot(sa, sb);
+        const double st   = d_math_sqrt((sa + m) / (double)2);
         // t and |y| / 2t in the scaled numbers, then back
         const double other = (sb / st) / (double)2;
-        const double t     = d_internal_cplx_d_scale(st, -k);
-        const double u     = d_internal_cplx_d_scale(other, -k);
+        const double t     = d_internal_cplx_scale(st, -k);
+        const double u     = d_internal_cplx_scale(other, -k);
 
         if (x >= (double)0)
         {
-            return d_internal_cplx_d_make(
+            return d_internal_cplx_make(
                 t,
-                d_internal_cplx_d_copysign(u, y));
+                d_internal_cplx_copysign(u, y));
         }
 
-        return d_internal_cplx_d_make(
+        return d_internal_cplx_make(
             u,
-            d_internal_cplx_d_copysign(t, y));
+            d_internal_cplx_copysign(t, y));
     }
 }
 
-// d_internal_cplx_d_cispi
+// d_internal_cplx_cispi
 //   cos(pi _r) + i sin(pi _r), |_r| <= 1, by the octant of _r: its distance
 // from 0, 1/2 or 1, exact by Sterbenz's lemma, times pi, so that the angle
 // handed to sin and cos is small and accurate, and 0, 1/2 and 1 give their
 // exact values.
 D_MATH_FN_RT struct dj_cplx_d
-d_internal_cplx_d_cispi(
+d_internal_cplx_cispi(
     double _r
 )
 {
     const double pi = (double)3.141592653589793238462643383279502884L;
-    const bool negative = d_internal_math_d_negative(_r);
+    const bool negative = d_internal_math_negative(_r);
     const double r = negative ? -_r : _r;
     double c = (double)1;
     double s = (double)0;
@@ -1705,45 +1705,45 @@ d_internal_cplx_d_cispi(
     // [0, 1/4]: cos(pi r), sin(pi r)
     if (r <= (double)0.25)
     {
-        c = d_math_d_cos(pi * r);
-        s = d_math_d_sin(pi * r);
+        c = d_math_cos(pi * r);
+        s = d_math_sin(pi * r);
     }
     // (1/4, 3/4]: sin(pi (1/2 - r)), cos(pi (1/2 - r))
     else if (r <= (double)0.75)
     {
         const double t = (double)0.5 - r;
 
-        c = d_math_d_sin(pi * t);
-        s = d_math_d_cos(pi * t);
+        c = d_math_sin(pi * t);
+        s = d_math_cos(pi * t);
     }
     // (3/4, 1]: -cos(pi (1 - r)), sin(pi (1 - r))
     else
     {
         const double t = (double)1 - r;
 
-        c = -d_math_d_cos(pi * t);
-        s = d_math_d_sin(pi * t);
+        c = -d_math_cos(pi * t);
+        s = d_math_sin(pi * t);
     }
 
-    return d_internal_cplx_d_make(c, negative ? -s : s);
+    return d_internal_cplx_make(c, negative ? -s : s);
 }
 
-// d_internal_cplx_d_turn
+// d_internal_cplx_turn
 //   cos(pi _a) + i sin(pi _a) for any finite _a: _a less its nearest even
 // integer, exact, into [-1, 1], then cispi.
 D_MATH_FN_RT struct dj_cplx_d
-d_internal_cplx_d_turn(
+d_internal_cplx_turn(
     double _a
 )
 {
     const double half = _a / (double)2;
-    const double k    = d_math_d_floor_c(half + (double)0.5);
+    const double k    = d_math_floor_c(half + (double)0.5);
     const double r    = _a - ((double)2 * k);
 
-    return d_internal_cplx_d_cispi(r);
+    return d_internal_cplx_cispi(r);
 }
 
-// d_internal_cplx_d_pow_general
+// d_internal_cplx_pow_general
 //   _z^_w = exp(w log z) by the _c kernel's general case (section 3.1),
 // rounded once to the family. C99's formula in the family's own type would
 // carry the error exp magnifies, |w log z| times log's - hundreds of steps
@@ -1752,7 +1752,7 @@ d_internal_cplx_d_turn(
 // (S266), so the plain pow is fast only where section 3's pow takes a case
 // of its own first, on the family's real functions.
 D_MATH_FN_RT struct dj_cplx_d
-d_internal_cplx_d_pow_general(
+d_internal_cplx_pow_general(
     struct dj_cplx_d _z,
     struct dj_cplx_d _w
 )
@@ -1763,19 +1763,19 @@ d_internal_cplx_d_pow_general(
         d_internal_cplx_ld_make((long double)_w.part[0],
                                 (long double)_w.part[1]));
 
-    return d_internal_cplx_d_make((double)r.part[0],
+    return d_internal_cplx_make((double)r.part[0],
                                     (double)r.part[1]);
 }
 
 
-// d_internal_cplx_d_pow_int
+// d_internal_cplx_pow_int
 //   _z^_n, _z finite and not 0, _n an int not 0: the _c kernel's (section
 // 3.1), its repeated squaring carried in pairs, rounded to long double once
 // and then to the family, as the _c form's is (S370): no faster in the
 // family's own type to the same precision, so the plain form's whole power
 // is the _c form's, bit for bit.
 D_MATH_FN_RT struct dj_cplx_d
-d_internal_cplx_d_pow_int(
+d_internal_cplx_pow_int(
     struct dj_cplx_d _z,
     int              _n
 )
@@ -1785,18 +1785,18 @@ d_internal_cplx_d_pow_int(
                                 (long double)_z.part[1]),
         _n);
 
-    return d_internal_cplx_d_make((double)r.part[0],
+    return d_internal_cplx_make((double)r.part[0],
                                     (double)r.part[1]);
 }
 
-// d_internal_cplx_d_pow
+// d_internal_cplx_pow
 //   _z^_w, the principal value exp(w log z), with these exact: z^0 is 1 for
 // every z; a whole w, from -2^30 to 2^30, repeated squaring; a positive real
 // z to a real w the real pow, and a negative real or imaginary one |z|^w
 // times cos + i sin of w pi or w pi/2, by turns, so that (-4)^(1/2) is 2i;
 // 0^w is 0 for Re w > 0, +inf for a real w < 0, and NaNs otherwise.
 D_MATH_FN_RT struct dj_cplx_d
-d_internal_cplx_d_pow(
+d_internal_cplx_pow(
     struct dj_cplx_d _z,
     struct dj_cplx_d _w
 )
@@ -1805,13 +1805,13 @@ d_internal_cplx_d_pow(
     const double y   = _z.part[1];
     const double a   = _w.part[0];
     const double b   = _w.part[1];
-    const double nan = d_internal_math_d_nan();
+    const double nan = d_internal_math_nan();
 
     // z^0 is 1
     if ( (a == (double)0) &&
          (b == (double)0) )
     {
-        return d_internal_cplx_d_make((double)1, (double)0);
+        return d_internal_cplx_make((double)1, (double)0);
     }
 
     // a NaN anywhere: NaNs
@@ -1820,21 +1820,21 @@ d_internal_cplx_d_pow(
          (a != a) ||
          (b != b) )
     {
-        return d_internal_cplx_d_make(nan, nan);
+        return d_internal_cplx_make(nan, nan);
     }
 
     // a real exponent
     if (b == (double)0)
     {
         // whole, of an int: repeated squaring of a finite z not 0
-        if ( (d_math_d_floor_c(a) == a) &&
+        if ( (d_math_floor_c(a) == a) &&
              (a >= (double)-1073741824.0L) &&
              (a <= (double)1073741824.0L) &&
-             (d_internal_cplx_d_finite(_z)) &&
+             (d_internal_cplx_finite(_z)) &&
              ( (x != (double)0) ||
                (y != (double)0) ) )
         {
-            return d_internal_cplx_d_pow_int(_z, (int)a);
+            return d_internal_cplx_pow_int(_z, (int)a);
         }
 
         // a real z
@@ -1843,31 +1843,31 @@ d_internal_cplx_d_pow(
             // a positive one: the real pow, the zero's sign by w's
             if (x > (double)0)
             {
-                return d_internal_cplx_d_make(d_math_d_pow(x, a),
+                return d_internal_cplx_make(d_math_pow(x, a),
                                                 a * y);
             }
 
             // a negative one: |x|^w (cos + i sin)(w pi), the sign of pi y's
             if (x < (double)0)
             {
-                const double r = d_math_d_pow(-x, a);
-                const struct dj_cplx_d c = d_internal_cplx_d_turn(
-                    d_internal_math_d_negative(y) ? -a : a);
+                const double r = d_math_pow(-x, a);
+                const struct dj_cplx_d c = d_internal_cplx_turn(
+                    d_internal_math_negative(y) ? -a : a);
 
-                return d_cplx_d_mul_real(c, r);
+                return d_cplx_mul_real(c, r);
             }
         }
 
         // an imaginary z: |y|^w (cos + i sin)(+-w pi/2)
         if ( (x == (double)0) &&
              (y != (double)0) &&
-             (!d_internal_cplx_d_is_inf(y)) )
+             (!d_internal_cplx_is_inf(y)) )
         {
-            const double r = d_math_d_pow(d_internal_cplx_d_abs(y), a);
-            const struct dj_cplx_d c = d_internal_cplx_d_turn(
+            const double r = d_math_pow(d_internal_cplx_abs(y), a);
+            const struct dj_cplx_d c = d_internal_cplx_turn(
                 (y < (double)0) ? (-a / (double)2) : (a / (double)2));
 
-            return d_cplx_d_mul_real(c, r);
+            return d_cplx_mul_real(c, r);
         }
     }
 
@@ -1877,192 +1877,192 @@ d_internal_cplx_d_pow(
     {
         if (a > (double)0)
         {
-            return d_internal_cplx_d_make((double)0, (double)0);
+            return d_internal_cplx_make((double)0, (double)0);
         }
 
         if ( (a < (double)0) &&
              (b == (double)0) )
         {
-            return d_internal_cplx_d_make(d_internal_math_d_infinity(),
+            return d_internal_cplx_make(d_internal_math_infinity(),
                                             (double)0);
         }
 
-        return d_internal_cplx_d_make(nan, nan);
+        return d_internal_cplx_make(nan, nan);
     }
 
-    return d_internal_cplx_d_pow_general(_z, _w);
+    return d_internal_cplx_pow_general(_z, _w);
 }
 
-// d_internal_cplx_d_cosh_sinh_times
+// d_internal_cplx_cosh_sinh_times
 //   cosh(_x) _c and sinh(_x) _c at once, _x finite: past ln(MAX) both are
 // e^|x| / 2 times _c, by the exponential's scaled product, the sine's sign
 // x's.
 D_MATH_FN_RT struct dj_cplx_d
-d_internal_cplx_d_cosh_sinh_times(
+d_internal_cplx_cosh_sinh_times(
     double _x,
     double _c,
     double _s
 )
 {
-    const double ax = d_internal_cplx_d_abs(_x);
+    const double ax = d_internal_cplx_abs(_x);
 
     // within range: cosh x _c and sinh x _s themselves
     if (ax <= ((double)(DBL_MAX_EXP - 1) * (double)0.6931L))
     {
-        return d_internal_cplx_d_make(d_math_d_cosh(_x) * _c,
-                                        d_math_d_sinh(_x) * _s);
+        return d_internal_cplx_make(d_math_cosh(_x) * _c,
+                                        d_math_sinh(_x) * _s);
     }
 
     {
-        const double half_c = d_internal_cplx_d_exp_times(ax,
+        const double half_c = d_internal_cplx_exp_times(ax,
                                                              _c / (double)2);
-        const double half_s = d_internal_cplx_d_exp_times(ax,
+        const double half_s = d_internal_cplx_exp_times(ax,
                                                              _s / (double)2);
 
-        return d_internal_cplx_d_make(half_c,
+        return d_internal_cplx_make(half_c,
                                         (_x < (double)0) ? -half_s : half_s);
     }
 }
 
-// d_internal_cplx_d_sinh
+// d_internal_cplx_sinh
 //   sinh _z = sinh x cos y + i cosh x sin y, Annex G's values (G.6.2.5) at
 // the infinities and NaNs: it is odd and conj(sinh z) = sinh(conj z).
 D_MATH_FN_RT struct dj_cplx_d
-d_internal_cplx_d_sinh(
+d_internal_cplx_sinh(
     struct dj_cplx_d _z
 )
 {
     const double x   = _z.part[0];
     const double y   = _z.part[1];
-    const double nan = d_internal_math_d_nan();
+    const double nan = d_internal_math_nan();
 
     // a finite argument
-    if (d_internal_cplx_d_finite(_z))
+    if (d_internal_cplx_finite(_z))
     {
         // y = 0: sinh x and y's zero
         if (y == (double)0)
         {
-            return d_internal_cplx_d_make(d_math_d_sinh(x), y);
+            return d_internal_cplx_make(d_math_sinh(x), y);
         }
 
         {
             const struct dj_cplx_d ch =
-                d_internal_cplx_d_cosh_sinh_times(
+                d_internal_cplx_cosh_sinh_times(
                     x,
-                    d_math_d_sin(y),
-                    d_math_d_cos(y));
+                    d_math_sin(y),
+                    d_math_cos(y));
 
-            return d_internal_cplx_d_make(ch.part[1], ch.part[0]);
+            return d_internal_cplx_make(ch.part[1], ch.part[0]);
         }
     }
 
     // x 0, y infinite or NaN: +-0 + iNaN
     if (x == (double)0)
     {
-        return d_internal_cplx_d_make(x, nan);
+        return d_internal_cplx_make(x, nan);
     }
 
     // x infinite
-    if (d_internal_cplx_d_is_inf(x))
+    if (d_internal_cplx_is_inf(x))
     {
         // y 0: x + i y
         if (y == (double)0)
         {
-            return d_internal_cplx_d_make(x, y);
+            return d_internal_cplx_make(x, y);
         }
 
         // y infinite or NaN: +-inf + iNaN
         if ( (y != y) ||
-             (d_internal_cplx_d_is_inf(y)) )
+             (d_internal_cplx_is_inf(y)) )
         {
-            return d_internal_cplx_d_make(x, nan);
+            return d_internal_cplx_make(x, nan);
         }
 
         // y finite: inf cis(y), the real part's sign x's
-        return d_internal_cplx_d_make(x * d_math_d_cos(y),
-                                        d_internal_cplx_d_copysign(
+        return d_internal_cplx_make(x * d_math_cos(y),
+                                        d_internal_cplx_copysign(
                                             x, (double)1) *
-                                        d_math_d_sin(y));
+                                        d_math_sin(y));
     }
 
     // x NaN: NaN + i0 for y = 0, else NaNs
     if ( (x != x) &&
          (y == (double)0) )
     {
-        return d_internal_cplx_d_make(x, y);
+        return d_internal_cplx_make(x, y);
     }
 
-    return d_internal_cplx_d_make(nan, nan);
+    return d_internal_cplx_make(nan, nan);
 }
 
-// d_internal_cplx_d_cosh
+// d_internal_cplx_cosh
 //   cosh _z = cosh x cos y + i sinh x sin y, Annex G's values (G.6.2.4) at
 // the infinities and NaNs: it is even and conj(cosh z) = cosh(conj z).
 D_MATH_FN_RT struct dj_cplx_d
-d_internal_cplx_d_cosh(
+d_internal_cplx_cosh(
     struct dj_cplx_d _z
 )
 {
     const double x   = _z.part[0];
     const double y   = _z.part[1];
-    const double nan = d_internal_math_d_nan();
+    const double nan = d_internal_math_nan();
 
     // a finite argument
-    if (d_internal_cplx_d_finite(_z))
+    if (d_internal_cplx_finite(_z))
     {
         // y = 0: cosh x and the zero x y gives
         if (y == (double)0)
         {
-            return d_internal_cplx_d_make(d_math_d_cosh(x), x * y);
+            return d_internal_cplx_make(d_math_cosh(x), x * y);
         }
 
-        return d_internal_cplx_d_cosh_sinh_times(
+        return d_internal_cplx_cosh_sinh_times(
             x,
-            d_math_d_cos(y),
-            d_math_d_sin(y));
+            d_math_cos(y),
+            d_math_sin(y));
     }
 
     // x 0, y infinite or NaN: NaN + i0
     if (x == (double)0)
     {
-        return d_internal_cplx_d_make(nan, (double)0);
+        return d_internal_cplx_make(nan, (double)0);
     }
 
     // x infinite
-    if (d_internal_cplx_d_is_inf(x))
+    if (d_internal_cplx_is_inf(x))
     {
-        const double inf = d_internal_math_d_infinity();
+        const double inf = d_internal_math_infinity();
 
         // y 0: +inf + i0, the zero signed as sinh x sin y is
         if (y == (double)0)
         {
-            return d_internal_cplx_d_make(
+            return d_internal_cplx_make(
                 inf,
-                d_internal_cplx_d_copysign((double)0, x) * y);
+                d_internal_cplx_copysign((double)0, x) * y);
         }
 
         // y infinite or NaN: +inf + iNaN
         if ( (y != y) ||
-             (d_internal_cplx_d_is_inf(y)) )
+             (d_internal_cplx_is_inf(y)) )
         {
-            return d_internal_cplx_d_make(inf, nan);
+            return d_internal_cplx_make(inf, nan);
         }
 
         // y finite: +inf cis(y), the sine's term signed by x
-        return d_internal_cplx_d_make(inf * d_math_d_cos(y),
-                                        x * d_math_d_sin(y));
+        return d_internal_cplx_make(inf * d_math_cos(y),
+                                        x * d_math_sin(y));
     }
 
     // x NaN: NaN + i0 for y = 0, else NaNs
     if (y == (double)0)
     {
-        return d_internal_cplx_d_make(x, (double)0);
+        return d_internal_cplx_make(x, (double)0);
     }
 
-    return d_internal_cplx_d_make(nan, nan);
+    return d_internal_cplx_make(nan, nan);
 }
 
-// d_internal_cplx_d_tanh
+// d_internal_cplx_tanh
 //   tanh _z by Kahan's formula: t = tan y, b = 1 + t^2, s = sinh x, r =
 // sqrt(1 + s^2), tanh z = (b r s + i t) / (1 + b s^2); past (P + 4) ln 2 / 2,
 // where tanh x is +-1 in the type, +-1 + i 4 sin y cos y e^(-2|x|). Annex G's
@@ -2070,42 +2070,42 @@ d_internal_cplx_d_cosh(
 // tanh(conj z), +inf + iy gives 1 + i0 sin 2y, +-0 + i(inf or NaN) +-0 +
 // iNaN.
 D_MATH_FN_RT struct dj_cplx_d
-d_internal_cplx_d_tanh(
+d_internal_cplx_tanh(
     struct dj_cplx_d _z
 )
 {
     const double x   = _z.part[0];
     const double y   = _z.part[1];
-    const double nan = d_internal_math_d_nan();
+    const double nan = d_internal_math_nan();
 
     // x infinite: +-1, and a zero signed by sin 2y, or +-0
-    if (d_internal_cplx_d_is_inf(x))
+    if (d_internal_cplx_is_inf(x))
     {
         const double one = (x < (double)0) ? (double)-1 : (double)1;
 
         if ( (y != y) ||
-             (d_internal_cplx_d_is_inf(y)) )
+             (d_internal_cplx_is_inf(y)) )
         {
-            return d_internal_cplx_d_make(one, (double)0);
+            return d_internal_cplx_make(one, (double)0);
         }
 
-        return d_internal_cplx_d_make(
+        return d_internal_cplx_make(
             one,
-            d_internal_cplx_d_copysign(
+            d_internal_cplx_copysign(
                 (double)0,
-                d_math_d_sin(y) * d_math_d_cos(y)));
+                d_math_sin(y) * d_math_cos(y)));
     }
 
     // y infinite or NaN, x finite: +-0 + iNaN for x 0, else NaNs
     if ( (y != y) ||
-         (d_internal_cplx_d_is_inf(y)) )
+         (d_internal_cplx_is_inf(y)) )
     {
         if (x == (double)0)
         {
-            return d_internal_cplx_d_make(x, nan);
+            return d_internal_cplx_make(x, nan);
         }
 
-        return d_internal_cplx_d_make(nan, nan);
+        return d_internal_cplx_make(nan, nan);
     }
 
     // x NaN: NaN + i0 for y = 0, else NaNs
@@ -2113,46 +2113,46 @@ d_internal_cplx_d_tanh(
     {
         if (y == (double)0)
         {
-            return d_internal_cplx_d_make(x, y);
+            return d_internal_cplx_make(x, y);
         }
 
-        return d_internal_cplx_d_make(nan, nan);
+        return d_internal_cplx_make(nan, nan);
     }
 
     // y = 0: tanh x and y's zero
     if (y == (double)0)
     {
-        return d_internal_cplx_d_make(d_math_d_tanh(x), y);
+        return d_internal_cplx_make(d_math_tanh(x), y);
     }
 
     // far from 0: +-1 + i 4 sin y cos y e^(-2|x|)
-    if (d_internal_cplx_d_abs(x) > ((double)(DBL_MANT_DIG + 4) * (double)0.3466L))
+    if (d_internal_cplx_abs(x) > ((double)(DBL_MANT_DIG + 4) * (double)0.3466L))
     {
-        const double e = d_math_d_exp((double)-2 * d_internal_cplx_d_abs(x));
+        const double e = d_math_exp((double)-2 * d_internal_cplx_abs(x));
 
-        return d_internal_cplx_d_make(
+        return d_internal_cplx_make(
             (x < (double)0) ? (double)-1 : (double)1,
-            (((double)4 * d_math_d_sin(y)) * d_math_d_cos(y)) * e);
+            (((double)4 * d_math_sin(y)) * d_math_cos(y)) * e);
     }
 
     {
-        const double t     = d_math_d_tan(y);
+        const double t     = d_math_tan(y);
         const double beta  = (double)1 + (t * t);
-        const double s     = d_math_d_sinh(x);
-        const double rho   = d_math_d_sqrt((double)1 + (s * s));
+        const double s     = d_math_sinh(x);
+        const double rho   = d_math_sqrt((double)1 + (s * s));
         const double denom = (double)1 + ((beta * s) * s);
 
-        return d_internal_cplx_d_make(((beta * rho) * s) / denom,
+        return d_internal_cplx_make(((beta * rho) * s) / denom,
                                         t / denom);
     }
 }
 
-// d_internal_cplx_d_half_excess
+// d_internal_cplx_half_excess
 //   f(_a, _b) of Hull, Fairgrieve and Tang, with _h = hypot(_a, _b): half of
 // _h - _b, written so that it never subtracts nearly equal values: (_h - _b)
 // / 2 for _b < 0, _a / 2 for _b = 0, and _a^2 / (_h + _b) / 2 otherwise.
 D_MATH_FN_RT double
-d_internal_cplx_d_half_excess(
+d_internal_cplx_half_excess(
     double _a,
     double _b,
     double _h
@@ -2171,12 +2171,12 @@ d_internal_cplx_d_half_excess(
     return ((_a * _a) / (_h + _b)) / (double)2;
 }
 
-// dj_internal_cplx_d_hard_work
-//   struct: what dj_internal_cplx_d_hard_work finds of z = x + iy, x
+// dj_internal_cplx_hard_work
+//   struct: what dj_internal_cplx_hard_work finds of z = x + iy, x
 // and y nonnegative: the real part of asinh z (rx), and the imaginary
 // part's two ways, B = y / A where it is usable, else the arguments of an
 // atan2.
-struct dj_internal_cplx_d_hard_work
+struct dj_internal_cplx_hard_work
 {
     double  rx;           // Re asinh(x + iy) = log(A + sqrt(A^2 - 1))
     bool b_is_usable;  // whether asin(B) gives the imaginary part
@@ -2185,27 +2185,27 @@ struct dj_internal_cplx_d_hard_work
     double  new_y;        // y, scaled with it
 };
 
-// d_internal_cplx_d_hard_work_of
+// d_internal_cplx_hard_work_of
 //   Hull, Fairgrieve and Tang's A and B of x + iy, x and y nonnegative and
 // finite, below 1/EPSILON: R = |z + i|, S = |z - i|, A = (R + S) / 2 and B =
 // y / A, so that asinh z = log(A + sqrt(A^2 - 1)) + i asin B, with A - 1
 // and A - y written to keep their accuracy where A is near 1 or y, as
 // FreeBSD's catrig.c writes them: A below 10 takes log1p of A - 1, B past
 // 0.6417 takes atan2 of y and sqrt(A^2 - y^2).
-D_MATH_FN_RT struct dj_internal_cplx_d_hard_work
-d_internal_cplx_d_hard_work_of(
+D_MATH_FN_RT struct dj_internal_cplx_hard_work
+d_internal_cplx_hard_work_of(
     double _x,
     double _y
 )
 {
     const double eps          = DBL_EPSILON;
-    const double four_sqrt_min = d_internal_math_d_pow2(((DBL_MIN_EXP - 1) / 2) + 2);
-    const double r            = d_math_d_hypot(_x, _y + (double)1);
-    const double s            = d_math_d_hypot(_x, _y - (double)1);
+    const double four_sqrt_min = d_internal_math_pow2(((DBL_MIN_EXP - 1) / 2) + 2);
+    const double r            = d_math_hypot(_x, _y + (double)1);
+    const double s            = d_math_hypot(_x, _y - (double)1);
     const double a0           = (r + s) / (double)2;
     // A >= 1 in exact arithmetic; so it is made here
     const double a            = (a0 < (double)1) ? (double)1 : a0;
-    struct dj_internal_cplx_d_hard_work result =
+    struct dj_internal_cplx_hard_work result =
         { (double)0, false, (double)0, (double)0, (double)0 };
 
     // the real part
@@ -2215,33 +2215,33 @@ d_internal_cplx_d_hard_work_of(
              (_x < ((eps * eps) / (double)128)) )
         {
             // A - 1 of order x / 2, A = 1 inexactly
-            result.rx = d_math_d_sqrt(_x);
+            result.rx = d_math_sqrt(_x);
         }
-        else if (_x >= (eps * d_internal_cplx_d_abs(_y - (double)1)))
+        else if (_x >= (eps * d_internal_cplx_abs(_y - (double)1)))
         {
             const double am1 =
-                d_internal_cplx_d_half_excess(_x, (double)1 + _y, r) +
-                d_internal_cplx_d_half_excess(_x, (double)1 - _y, s);
+                d_internal_cplx_half_excess(_x, (double)1 + _y, r) +
+                d_internal_cplx_half_excess(_x, (double)1 - _y, s);
 
-            result.rx = d_math_d_log1p(
-                am1 + d_math_d_sqrt(am1 * (a + (double)1)));
+            result.rx = d_math_log1p(
+                am1 + d_math_sqrt(am1 * (a + (double)1)));
         }
         else if (_y < (double)1)
         {
-            result.rx = _x / d_math_d_sqrt(((double)1 - _y) *
+            result.rx = _x / d_math_sqrt(((double)1 - _y) *
                                                 ((double)1 + _y));
         }
         else
         {
-            result.rx = d_math_d_log1p(
+            result.rx = d_math_log1p(
                 (_y - (double)1) +
-                d_math_d_sqrt((_y - (double)1) * (_y + (double)1)));
+                d_math_sqrt((_y - (double)1) * (_y + (double)1)));
         }
     }
     else
     {
-        result.rx = d_math_d_log(
-            a + d_math_d_sqrt((a * a) - (double)1));
+        result.rx = d_math_log(
+            a + d_math_sqrt((a * a) - (double)1));
     }
 
     result.new_y = _y;
@@ -2267,29 +2267,29 @@ d_internal_cplx_d_hard_work_of(
         if ( (_y == (double)1) &&
              (_x < (eps / (double)128)) )
         {
-            result.sqrt_a2my2 = d_math_d_sqrt(_x) *
-                                d_math_d_sqrt((a + _y) / (double)2);
+            result.sqrt_a2my2 = d_math_sqrt(_x) *
+                                d_math_sqrt((a + _y) / (double)2);
         }
-        else if (_x >= (eps * d_internal_cplx_d_abs(_y - (double)1)))
+        else if (_x >= (eps * d_internal_cplx_abs(_y - (double)1)))
         {
             const double amy =
-                d_internal_cplx_d_half_excess(_x, _y + (double)1, r) +
-                d_internal_cplx_d_half_excess(_x, _y - (double)1, s);
+                d_internal_cplx_half_excess(_x, _y + (double)1, r) +
+                d_internal_cplx_half_excess(_x, _y - (double)1, s);
 
-            result.sqrt_a2my2 = d_math_d_sqrt(amy * (a + _y));
+            result.sqrt_a2my2 = d_math_sqrt(amy * (a + _y));
         }
         else if (_y > (double)1)
         {
             const double lift = (double)4 / (eps * eps);
 
             result.sqrt_a2my2 = ((_x * lift) * _y) /
-                                d_math_d_sqrt((_y + (double)1) *
+                                d_math_sqrt((_y + (double)1) *
                                                    (_y - (double)1));
             result.new_y      = _y * lift;
         }
         else
         {
-            result.sqrt_a2my2 = d_math_d_sqrt(((double)1 - _y) *
+            result.sqrt_a2my2 = d_math_sqrt(((double)1 - _y) *
                                                    ((double)1 + _y));
         }
     }
@@ -2297,34 +2297,34 @@ d_internal_cplx_d_hard_work_of(
     return result;
 }
 
-// d_internal_cplx_d_log_large
+// d_internal_cplx_log_large
 //   log _z for |_z| past 1/EPSILON and finite, without hypot's overflow:
 // past half the range both parts halved and ln 2 added, as for log |z|.
 D_MATH_FN_RT struct dj_cplx_d
-d_internal_cplx_d_log_large(
+d_internal_cplx_log_large(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_make(
-        d_internal_cplx_d_log_modulus(_z.part[0], _z.part[1]),
-        d_math_d_atan2(_z.part[1], _z.part[0]));
+    return d_internal_cplx_make(
+        d_internal_cplx_log_modulus(_z.part[0], _z.part[1]),
+        d_math_atan2(_z.part[1], _z.part[0]));
 }
 
-// d_internal_cplx_d_asinh
+// d_internal_cplx_asinh
 //   asinh _z: Hull, Fairgrieve and Tang's algorithm, as FreeBSD's catrig.c
 // has it, on |x| and |y|, the signs put back: past 1/EPSILON log(2z) by the
 // logarithm of large values; below sqrt(6 EPSILON) / 4 in both parts z
 // itself; and Annex G's values (G.6.2.2) at the infinities and NaNs.
 D_MATH_FN_RT struct dj_cplx_d
-d_internal_cplx_d_asinh(
+d_internal_cplx_asinh(
     struct dj_cplx_d _z
 )
 {
     const double x   = _z.part[0];
     const double y   = _z.part[1];
-    const double ax  = d_internal_cplx_d_abs(x);
-    const double ay  = d_internal_cplx_d_abs(y);
-    const double nan = d_internal_math_d_nan();
+    const double ax  = d_internal_cplx_abs(x);
+    const double ay  = d_internal_cplx_abs(y);
+    const double nan = d_internal_math_nan();
     const double recip_eps = (double)1 / DBL_EPSILON;
 
     // a NaN part
@@ -2332,76 +2332,76 @@ d_internal_cplx_d_asinh(
          (y != y) )
     {
         // +-inf + iNaN: +-inf + iNaN; NaN + i(+-inf): +-inf + iNaN
-        if (d_internal_cplx_d_is_inf(x))
+        if (d_internal_cplx_is_inf(x))
         {
-            return d_internal_cplx_d_make(x, y);
+            return d_internal_cplx_make(x, y);
         }
 
-        if (d_internal_cplx_d_is_inf(y))
+        if (d_internal_cplx_is_inf(y))
         {
-            return d_internal_cplx_d_make(y, x);
+            return d_internal_cplx_make(y, x);
         }
 
         // NaN + i0: NaN + i0
         if (y == (double)0)
         {
-            return d_internal_cplx_d_make(x, y);
+            return d_internal_cplx_make(x, y);
         }
 
-        return d_internal_cplx_d_make(nan, nan);
+        return d_internal_cplx_make(nan, nan);
     }
 
     // far from 0, infinities among it: log(2|z|) + i arg, signed back
     if ( (ax > recip_eps) ||
          (ay > recip_eps) )
     {
-        const struct dj_cplx_d w = d_internal_cplx_d_log_large(
-            d_internal_math_d_negative(x) ? d_cplx_d_neg(_z) : _z);
+        const struct dj_cplx_d w = d_internal_cplx_log_large(
+            d_internal_math_negative(x) ? d_cplx_neg(_z) : _z);
 
-        return d_internal_cplx_d_make(
-            d_internal_cplx_d_copysign(
+        return d_internal_cplx_make(
+            d_internal_cplx_copysign(
                 w.part[0] + (double)0.693147180559945309417232121458176568L,
                 x),
-            d_internal_cplx_d_copysign(w.part[1], y));
+            d_internal_cplx_copysign(w.part[1], y));
     }
 
     // 0, and values whose next term lies below their last place
     if ( ( (x == (double)0) &&
            (y == (double)0) ) ||
-         ( (ax < (d_math_d_sqrt_c((double)6 * DBL_EPSILON) / (double)4)) &&
-           (ay < (d_math_d_sqrt_c((double)6 * DBL_EPSILON) / (double)4)) ) )
+         ( (ax < (d_math_sqrt_c((double)6 * DBL_EPSILON) / (double)4)) &&
+           (ay < (d_math_sqrt_c((double)6 * DBL_EPSILON) / (double)4)) ) )
     {
         return _z;
     }
 
     {
-        const struct dj_internal_cplx_d_hard_work h =
-            d_internal_cplx_d_hard_work_of(ax, ay);
+        const struct dj_internal_cplx_hard_work h =
+            d_internal_cplx_hard_work_of(ax, ay);
         const double ry = h.b_is_usable
-                           ? d_math_d_asin(h.b)
-                           : d_math_d_atan2(h.new_y, h.sqrt_a2my2);
+                           ? d_math_asin(h.b)
+                           : d_math_atan2(h.new_y, h.sqrt_a2my2);
 
-        return d_internal_cplx_d_make(d_internal_cplx_d_copysign(h.rx, x),
-                                        d_internal_cplx_d_copysign(ry, y));
+        return d_internal_cplx_make(d_internal_cplx_copysign(h.rx, x),
+                                        d_internal_cplx_copysign(ry, y));
     }
 }
 
-// d_internal_cplx_d_acos
+// d_internal_cplx_acos
 //   acos _z: Hull, Fairgrieve and Tang's algorithm on |y| and |x|, as
 // FreeBSD's catrig.c has it: the real part from B or atan2, signed by x, the
 // imaginary part -sign(y) Re asinh; and Annex G's values (G.6.1.1).
 D_MATH_FN_RT struct dj_cplx_d
-d_internal_cplx_d_acos(
+d_internal_cplx_acos(
     struct dj_cplx_d _z
 )
 {
     const double x    = _z.part[0];
     const double y    = _z.part[1];
-    const double ax   = d_internal_cplx_d_abs(x);
-    const double ay   = d_internal_cplx_d_abs(y);
-    const bool sx  = d_internal_math_d_negative(x);
-    const bool sy  = d_internal_math_d_negative(y);
-    const double nan  = d_internal_math_d_nan();
+    const double ax   = d_internal_cplx_abs(x);
+    const double ay   = d_internal_cplx_abs(y);
+    const bool sx  = d_internal_math_negative(x);
+    const bool sy  = d_internal_math_negative(y);
+    const double nan  = d_internal_math_nan();
     const double pio2 = (double)1.570796326794896619231321691639751442L;
     const double recip_eps = (double)1 / DBL_EPSILON;
 
@@ -2410,75 +2410,75 @@ d_internal_cplx_d_acos(
          (y != y) )
     {
         // +-inf + iNaN: NaN +- i inf
-        if (d_internal_cplx_d_is_inf(x))
+        if (d_internal_cplx_is_inf(x))
         {
-            return d_internal_cplx_d_make(nan,
-                                            -d_internal_math_d_infinity());
+            return d_internal_cplx_make(nan,
+                                            -d_internal_math_infinity());
         }
 
         // NaN + i(+-inf): NaN -+ i inf
-        if (d_internal_cplx_d_is_inf(y))
+        if (d_internal_cplx_is_inf(y))
         {
-            return d_internal_cplx_d_make(nan, -y);
+            return d_internal_cplx_make(nan, -y);
         }
 
         // +-0 + iNaN: pi/2 + iNaN
         if (x == (double)0)
         {
-            return d_internal_cplx_d_make(pio2, nan);
+            return d_internal_cplx_make(pio2, nan);
         }
 
-        return d_internal_cplx_d_make(nan, nan);
+        return d_internal_cplx_make(nan, nan);
     }
 
     // far from 0, infinities among it
     if ( (ax > recip_eps) ||
          (ay > recip_eps) )
     {
-        const struct dj_cplx_d w = d_internal_cplx_d_log_large(_z);
-        const double rx = d_internal_cplx_d_abs(w.part[1]);
+        const struct dj_cplx_d w = d_internal_cplx_log_large(_z);
+        const double rx = d_internal_cplx_abs(w.part[1]);
         const double ry = w.part[0] +
                        (double)0.693147180559945309417232121458176568L;
 
-        return d_internal_cplx_d_make(rx, sy ? ry : -ry);
+        return d_internal_cplx_make(rx, sy ? ry : -ry);
     }
 
     // 1 + i0: 0 - i0
     if ( (x == (double)1) &&
          (y == (double)0) )
     {
-        return d_internal_cplx_d_make((double)0, -y);
+        return d_internal_cplx_make((double)0, -y);
     }
 
     // near 0: pi/2 - x - iy
-    if ( (ax < (d_math_d_sqrt_c((double)6 * DBL_EPSILON) / (double)4)) &&
-         (ay < (d_math_d_sqrt_c((double)6 * DBL_EPSILON) / (double)4)) )
+    if ( (ax < (d_math_sqrt_c((double)6 * DBL_EPSILON) / (double)4)) &&
+         (ay < (d_math_sqrt_c((double)6 * DBL_EPSILON) / (double)4)) )
     {
-        return d_internal_cplx_d_make(pio2 - x, -y);
+        return d_internal_cplx_make(pio2 - x, -y);
     }
 
     {
-        const struct dj_internal_cplx_d_hard_work h =
-            d_internal_cplx_d_hard_work_of(ay, ax);
+        const struct dj_internal_cplx_hard_work h =
+            d_internal_cplx_hard_work_of(ay, ax);
         const double rx = h.b_is_usable
-                           ? d_math_d_acos(sx ? -h.b : h.b)
-                           : d_math_d_atan2(h.sqrt_a2my2,
+                           ? d_math_acos(sx ? -h.b : h.b)
+                           : d_math_atan2(h.sqrt_a2my2,
                                                  sx ? -h.new_y : h.new_y);
 
-        return d_internal_cplx_d_make(rx, sy ? h.rx : -h.rx);
+        return d_internal_cplx_make(rx, sy ? h.rx : -h.rx);
     }
 }
 
-// d_internal_cplx_d_acosh
+// d_internal_cplx_acosh
 //   acosh _z from acos _z, as FreeBSD's catrig.c takes it: i acos z or
 // -i acos z, whichever has a nonnegative real part, and Annex G's values
 // (G.6.2.1) where a part is a NaN.
 D_MATH_FN_RT struct dj_cplx_d
-d_internal_cplx_d_acosh(
+d_internal_cplx_acosh(
     struct dj_cplx_d _z
 )
 {
-    const struct dj_cplx_d w = d_internal_cplx_d_acos(_z);
+    const struct dj_cplx_d w = d_internal_cplx_acos(_z);
     const double rx = w.part[0];
     const double ry = w.part[1];
 
@@ -2486,33 +2486,33 @@ d_internal_cplx_d_acosh(
     if ( (rx != rx) &&
          (ry != ry) )
     {
-        return d_internal_cplx_d_make(ry, rx);
+        return d_internal_cplx_make(ry, rx);
     }
 
     // an infinity and a NaN: +inf + iNaN
     if (rx != rx)
     {
-        return d_internal_cplx_d_make(d_internal_cplx_d_abs(ry), rx);
+        return d_internal_cplx_make(d_internal_cplx_abs(ry), rx);
     }
 
     // +-0 + iNaN, whose acos is pi/2 + iNaN: NaN + i pi/2, as C17 has it
     // (its DR 471), where C11 and FreeBSD's give NaNs
     if (ry != ry)
     {
-        return d_internal_cplx_d_make(ry, rx);
+        return d_internal_cplx_make(ry, rx);
     }
 
-    return d_internal_cplx_d_make(
-        d_internal_cplx_d_abs(ry),
-        d_internal_cplx_d_copysign(rx, _z.part[1]));
+    return d_internal_cplx_make(
+        d_internal_cplx_abs(ry),
+        d_internal_cplx_copysign(rx, _z.part[1]));
 }
 
-// d_internal_cplx_d_one_less_squares
+// d_internal_cplx_one_less_squares
 //   1 - _a^2 - _b^2, _a and _b nonnegative and finite: the squares exact,
 // their high parts summed with -1 exactly, so that the cancellation near
 // the unit circle loses nothing but the last rounding.
 D_MATH_FN double
-d_internal_cplx_d_one_less_squares(
+d_internal_cplx_one_less_squares(
     double _a,
     double _b
 )
@@ -2532,37 +2532,37 @@ d_internal_cplx_d_one_less_squares(
         d_internal_math_ld_two_sum(t2.high,
                                    (t1.low + t2.low) - (aa.low + bb.low));
 
-    return d_internal_math_d_round_pair(v.high, v.low);
+    return d_internal_math_round_pair(v.high, v.low);
 #else  // D_MATH_DBL_EVAL_WIDE
-    const struct dj_internal_math_d_pair aa =
-        d_internal_cplx_d_product(_a, _a);
-    const struct dj_internal_math_d_pair bb =
-        d_internal_cplx_d_product(_b, _b);
-    const struct dj_internal_math_d_pair t1 =
-        d_internal_cplx_d_two_sum((double)1, -aa.high);
-    const struct dj_internal_math_d_pair t2 =
-        d_internal_cplx_d_two_sum(t1.high, -bb.high);
+    const struct dj_internal_math_pair aa =
+        d_internal_cplx_product(_a, _a);
+    const struct dj_internal_math_pair bb =
+        d_internal_cplx_product(_b, _b);
+    const struct dj_internal_math_pair t1 =
+        d_internal_cplx_two_sum((double)1, -aa.high);
+    const struct dj_internal_math_pair t2 =
+        d_internal_cplx_two_sum(t1.high, -bb.high);
 
     return t2.high + ((t1.low + t2.low) - (aa.low + bb.low));
 #endif  // D_MATH_DBL_EVAL_WIDE
 }
 
-// d_internal_cplx_d_atanh
+// d_internal_cplx_atanh
 //   atanh _z: as FreeBSD's catrig.c has it, Kahan's formulas - Re =
 // log1p(4|x| / ((|x| - 1)^2 + y^2)) / 4, Im = atan2(2|y|, 1 - x^2 - y^2) / 2
 // - the second's 1 - x^2 - y^2 here taken exactly; far from 0, Re (1/z) +
 // i(+-pi/2), by the quotient; near 0, z itself; and Annex G's values
 // (G.6.2.3) at the infinities and NaNs.
 D_MATH_FN_RT struct dj_cplx_d
-d_internal_cplx_d_atanh(
+d_internal_cplx_atanh(
     struct dj_cplx_d _z
 )
 {
     const double x    = _z.part[0];
     const double y    = _z.part[1];
-    const double ax   = d_internal_cplx_d_abs(x);
-    const double ay   = d_internal_cplx_d_abs(y);
-    const double nan  = d_internal_math_d_nan();
+    const double ax   = d_internal_cplx_abs(x);
+    const double ay   = d_internal_cplx_abs(y);
+    const double nan  = d_internal_math_nan();
     const double pio2 = (double)1.570796326794896619231321691639751442L;
     const double ln2  = (double)0.693147180559945309417232121458176568L;
     const double eps  = DBL_EPSILON;
@@ -2572,13 +2572,13 @@ d_internal_cplx_d_atanh(
     if ( (y == (double)0) &&
          (ax <= (double)1) )
     {
-        return d_internal_cplx_d_make(d_math_d_atanh(x), y);
+        return d_internal_cplx_make(d_math_atanh(x), y);
     }
 
     // the imaginary axis: x's zero and atan y, as accurate as atan
     if (x == (double)0)
     {
-        return d_internal_cplx_d_make(x, d_math_d_atan(y));
+        return d_internal_cplx_make(x, d_math_atan(y));
     }
 
     // a NaN part
@@ -2586,22 +2586,22 @@ d_internal_cplx_d_atanh(
          (y != y) )
     {
         // +-inf + iNaN: +-0 + iNaN
-        if (d_internal_cplx_d_is_inf(x))
+        if (d_internal_cplx_is_inf(x))
         {
-            return d_internal_cplx_d_make(
-                d_internal_cplx_d_copysign((double)0, x),
+            return d_internal_cplx_make(
+                d_internal_cplx_copysign((double)0, x),
                 y);
         }
 
         // NaN + i(+-inf): +-0 + i(+-pi/2)
-        if (d_internal_cplx_d_is_inf(y))
+        if (d_internal_cplx_is_inf(y))
         {
-            return d_internal_cplx_d_make(
-                d_internal_cplx_d_copysign((double)0, x),
-                d_internal_cplx_d_copysign(pio2, y));
+            return d_internal_cplx_make(
+                d_internal_cplx_copysign((double)0, x),
+                d_internal_cplx_copysign(pio2, y));
         }
 
-        return d_internal_cplx_d_make(nan, nan);
+        return d_internal_cplx_make(nan, nan);
     }
 
     // far from 0, infinities among it: Re(1/z) + i(+-pi/2)
@@ -2609,16 +2609,16 @@ d_internal_cplx_d_atanh(
          (ay > recip_eps) )
     {
         const struct dj_cplx_d q =
-            d_cplx_d_div(d_internal_cplx_d_make((double)1, (double)0), _z);
+            d_cplx_div(d_internal_cplx_make((double)1, (double)0), _z);
 
-        return d_internal_cplx_d_make(
-            d_internal_cplx_d_copysign(q.part[0], x),
-            d_internal_cplx_d_copysign(pio2, y));
+        return d_internal_cplx_make(
+            d_internal_cplx_copysign(q.part[0], x),
+            d_internal_cplx_copysign(pio2, y));
     }
 
     // near 0: z itself
-    if ( (ax < (d_math_d_sqrt_c((double)3 * eps) / (double)2)) &&
-         (ay < (d_math_d_sqrt_c((double)3 * eps) / (double)2)) )
+    if ( (ax < (d_math_sqrt_c((double)3 * eps) / (double)2)) &&
+         (ay < (d_math_sqrt_c((double)3 * eps) / (double)2)) )
     {
         return _z;
     }
@@ -2631,86 +2631,86 @@ d_internal_cplx_d_atanh(
         if ( (ax == (double)1) &&
              (ay < eps) )
         {
-            rx = (ln2 - d_math_d_log(ay)) / (double)2;
+            rx = (ln2 - d_math_log(ay)) / (double)2;
         }
         else
         {
             const double xm1  = ax - (double)1;
-            const double sum2 = (ay < d_internal_math_d_pow2((DBL_MIN_EXP - 1) / 2))
+            const double sum2 = (ay < d_internal_math_pow2((DBL_MIN_EXP - 1) / 2))
                                  ? (xm1 * xm1)
                                  : ((xm1 * xm1) + (ay * ay));
 
-            rx = d_math_d_log1p(((double)4 * ax) / sum2) / (double)4;
+            rx = d_math_log1p(((double)4 * ax) / sum2) / (double)4;
         }
 
         // the imaginary part
         if (ax == (double)1)
         {
-            ry = d_math_d_atan2((double)2, -ay) / (double)2;
+            ry = d_math_atan2((double)2, -ay) / (double)2;
         }
         else
         {
-            ry = d_math_d_atan2(
+            ry = d_math_atan2(
                      (double)2 * ay,
-                     d_internal_cplx_d_one_less_squares(ax, ay)) /
+                     d_internal_cplx_one_less_squares(ax, ay)) /
                  (double)2;
         }
 
-        return d_internal_cplx_d_make(d_internal_cplx_d_copysign(rx, x),
-                                        d_internal_cplx_d_copysign(ry, y));
+        return d_internal_cplx_make(d_internal_cplx_copysign(rx, x),
+                                        d_internal_cplx_copysign(ry, y));
     }
 }
 
-// d_internal_cplx_d_sin, d_internal_cplx_d_cos,
-// d_internal_cplx_d_tan
+// d_internal_cplx_sin, d_internal_cplx_cos,
+// d_internal_cplx_tan
 //   sin z = -i sinh(iz), cos z = cosh(iz), tan z = -i tanh(iz): Annex G's
 // definitions (G.6, its first paragraph), so that their special values are
 // the hyperbolic functions' turned.
 D_MATH_FN_RT struct dj_cplx_d
-d_internal_cplx_d_sin(
+d_internal_cplx_sin(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_unturned(
-        d_internal_cplx_d_sinh(d_internal_cplx_d_turned(_z)));
+    return d_internal_cplx_unturned(
+        d_internal_cplx_sinh(d_internal_cplx_turned(_z)));
 }
 
 D_MATH_FN_RT struct dj_cplx_d
-d_internal_cplx_d_cos(
+d_internal_cplx_cos(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_cosh(d_internal_cplx_d_turned(_z));
+    return d_internal_cplx_cosh(d_internal_cplx_turned(_z));
 }
 
 D_MATH_FN_RT struct dj_cplx_d
-d_internal_cplx_d_tan(
+d_internal_cplx_tan(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_unturned(
-        d_internal_cplx_d_tanh(d_internal_cplx_d_turned(_z)));
+    return d_internal_cplx_unturned(
+        d_internal_cplx_tanh(d_internal_cplx_turned(_z)));
 }
 
-// d_internal_cplx_d_asin, d_internal_cplx_d_atan
+// d_internal_cplx_asin, d_internal_cplx_atan
 //   asin z = -i asinh(iz) and atan z = -i atanh(iz), each the swapped
 // function of the swapped argument (Annex G, G.6).
 D_MATH_FN_RT struct dj_cplx_d
-d_internal_cplx_d_asin(
+d_internal_cplx_asin(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_swapped(
-        d_internal_cplx_d_asinh(d_internal_cplx_d_swapped(_z)));
+    return d_internal_cplx_swapped(
+        d_internal_cplx_asinh(d_internal_cplx_swapped(_z)));
 }
 
 D_MATH_FN_RT struct dj_cplx_d
-d_internal_cplx_d_atan(
+d_internal_cplx_atan(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_swapped(
-        d_internal_cplx_d_atanh(d_internal_cplx_d_swapped(_z)));
+    return d_internal_cplx_swapped(
+        d_internal_cplx_atanh(d_internal_cplx_swapped(_z)));
 }
 
 // 3.4    On the C library, in long double

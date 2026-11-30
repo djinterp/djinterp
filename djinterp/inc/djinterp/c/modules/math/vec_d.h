@@ -74,7 +74,7 @@ TABLE OF CONTENTS
 //------------------------------------------------------------------------------
 
 D_MATH_FN void
-d_vec_d_fill(
+d_vec_fill(
     double* _out,
     size_t  _count,
     double  _value
@@ -91,7 +91,7 @@ d_vec_d_fill(
 }
 
 D_MATH_FN void
-d_vec_d_add(
+d_vec_add(
     double*       _out,
     const double* _a,
     const double* _b,
@@ -109,7 +109,7 @@ d_vec_d_add(
 }
 
 D_MATH_FN void
-d_vec_d_sub(
+d_vec_sub(
     double*       _out,
     const double* _a,
     const double* _b,
@@ -127,7 +127,7 @@ d_vec_d_sub(
 }
 
 D_MATH_FN void
-d_vec_d_scale(
+d_vec_scale(
     double*       _out,
     const double* _a,
     double        _s,
@@ -145,7 +145,7 @@ d_vec_d_scale(
 }
 
 D_MATH_FN void
-d_vec_d_divide(
+d_vec_divide(
     double*       _out,
     const double* _a,
     double        _s,
@@ -163,7 +163,7 @@ d_vec_d_divide(
 }
 
 D_MATH_FN void
-d_vec_d_negate(
+d_vec_negate(
     double*       _out,
     const double* _a,
     size_t        _count
@@ -180,7 +180,7 @@ d_vec_d_negate(
 }
 
 D_MATH_FN void
-d_vec_d_hadamard(
+d_vec_hadamard(
     double*       _out,
     const double* _a,
     const double* _b,
@@ -198,7 +198,7 @@ d_vec_d_hadamard(
 }
 
 D_MATH_FN void
-d_vec_d_lerp(
+d_vec_lerp(
     double*       _out,
     const double* _a,
     const double* _b,
@@ -226,16 +226,16 @@ d_vec_d_lerp(
 // The kernels the products, the sums and mat.h's products, trace and refinement
 // take (S404): each a sum c + a . (x + t) of strided operands, rounded once
 // from Dot2's or Sum2's pair in the pairs section 1 says. Where an operand has
-// a NaN or an infinity, the sum is the formula as written, as d_vec_d_dot_fast
+// a NaN or an infinity, the sum is the formula as written, as d_vec_dot_fast
 // computes it, so that every non-finite case is the arithmetic's own.
 
-// d_internal_vec_d_naive
+// d_internal_vec_naive
 //   _c + sum_i _a[i _sa] (_x[i _sx] + _t[i _st]) as written, the products
 // negated where _minus and _t none but where _tailed: each product rounded,
-// then added, in order - d_vec_d_dot_fast's formula, for operands with a NaN or
+// then added, in order - d_vec_dot_fast's formula, for operands with a NaN or
 // an infinity.
 D_MATH_FN double
-d_internal_vec_d_naive(
+d_internal_vec_naive(
     double        _c,
     bool          _minus,
     const double* _a,
@@ -272,11 +272,11 @@ d_internal_vec_d_naive(
     return acc;
 }
 
-// d_internal_vec_d_naive_sum
-//   sum_i _a[i _sa] as written, in order from +0: d_vec_d_sum_fast's formula,
-// for terms with a NaN or an infinity.
+// d_internal_vec_naive_sum
+//   sum_i _a[i _sa] as written, in order from +0: d_vec_sum_fast's formula, for
+// terms with a NaN or an infinity.
 D_MATH_FN double
-d_internal_vec_d_naive_sum(
+d_internal_vec_naive_sum(
     const double* _a,
     size_t        _sa,
     size_t        _n
@@ -294,11 +294,11 @@ d_internal_vec_d_naive_sum(
     return acc;
 }
 
-// d_internal_vec_d_largest_of
+// d_internal_vec_largest_of
 //   the largest magnitude of the _n entries _v[i _stride], each finite: 0 where
 // each is 0.
 D_MATH_FN double
-d_internal_vec_d_largest_of(
+d_internal_vec_largest_of(
     const double* _v,
     size_t        _stride,
     size_t        _n
@@ -322,24 +322,24 @@ d_internal_vec_d_largest_of(
     return largest;
 }
 
-// d_internal_vec_d_exponent_of
+// d_internal_vec_exponent_of
 //   the binade E of a finite nonzero _x, 2^E <= |_x| < 2^(E + 1): a subnormal
 // lifted into the normal range first.
 D_MATH_FN int
-d_internal_vec_d_exponent_of(
+d_internal_vec_exponent_of(
     double _x
 )
 {
     const double a    = (_x < (double)0) ? -_x : _x;
     const int lift = (a < DBL_MIN) ? DBL_MANT_DIG : 0;
-    const double v    = (lift > 0) ? (a * d_internal_math_d_pow2(lift)) : a;
+    const double v    = (lift > 0) ? (a * d_internal_math_pow2(lift)) : a;
 
-    return d_internal_math_d_binade_of(v).exponent - lift;
+    return d_internal_math_binade_of(v).exponent - lift;
 }
 
 #if !D_MATH_DBL_EVAL_WIDE
 
-// d_internal_vec_d_d2_reach
+// d_internal_vec_in_d2_reach
 //   of the _n entries _v[i _stride]: 2 where one is a NaN or an infinity; else
 // 1 where one is not 0 and lies outside about 2^(EMIN/2 + P) to 2^(EMAX/2 - P)
 // in double's terms, where Dekker's products of two such entries neither
@@ -347,7 +347,7 @@ d_internal_vec_d_exponent_of(
 // 1) to (1 - 2^-P) 2^(EMAX - 2P), bounds the range's own constants make with no
 // power to build - else 0.
 D_MATH_FN int
-d_internal_vec_d_d2_reach(
+d_internal_vec_in_d2_reach(
     const double* _v,
     size_t        _stride,
     size_t        _n
@@ -382,7 +382,7 @@ d_internal_vec_d_d2_reach(
     return reach;
 }
 
-// d_internal_vec_d_d2_sum_of
+// d_internal_vec_in_d2_sum_of
 //   _c + sum_i _a[i _sa] (_x[i _sx] + _t[i _st]) as a pair of double, the
 // products negated where _minus and _t none but where _tailed, every entry
 // finite: _a's entries first times 2^-_ka, _x's and _t's times 2^-_kx and _c
@@ -391,8 +391,8 @@ d_internal_vec_d_d2_reach(
 // two-sums, the low parts and the two-sums' errors after, and the pair
 // renormalized - Ogita, Rump and Oishi's Dot2, the sum as accurate as one in
 // twice double's precision rounded once. An exact zero is +0.
-D_MATH_FN struct dj_internal_math_d_pair
-d_internal_vec_d_d2_sum_of(
+D_MATH_FN struct dj_internal_math_pair
+d_internal_vec_in_d2_sum_of(
     double        _c,
     bool          _minus,
     const double* _a,
@@ -407,7 +407,7 @@ d_internal_vec_d_d2_sum_of(
     int           _kx
 )
 {
-    struct dj_internal_math_d_pair result = { (double)0, (double)0 };
+    struct dj_internal_math_pair result = { (double)0, (double)0 };
     const bool     scaled = ( (_ka != 0) ||
                               (_kx != 0) );
     const double      sign   = _minus ? (double)-1 : (double)1;
@@ -422,10 +422,10 @@ d_internal_vec_d_d2_sum_of(
     // the factors, each a normal power of 2, and _c scaled with the products
     if (scaled)
     {
-        a_up   = d_internal_math_d_pow2((-_ka) / 2);
-        a_down = d_internal_math_d_pow2((-_ka) - ((-_ka) / 2));
-        x_up   = d_internal_math_d_pow2((-_kx) / 2);
-        x_down = d_internal_math_d_pow2((-_kx) - ((-_kx) / 2));
+        a_up   = d_internal_math_pow2((-_ka) / 2);
+        a_down = d_internal_math_pow2((-_ka) - ((-_ka) / 2));
+        x_up   = d_internal_math_pow2((-_kx) / 2);
+        x_down = d_internal_math_pow2((-_kx) - ((-_kx) / 2));
         high   = d_internal_vec_d2_scale(high, -(_ka + _kx));
     }
 
@@ -436,9 +436,8 @@ d_internal_vec_d_d2_sum_of(
         const double xe = sign * (double)_x[i * _sx];
         const double a  = scaled ? ((ae * a_up) * a_down) : ae;
         const double x  = scaled ? ((xe * x_up) * x_down) : xe;
-        const struct dj_internal_math_d_pair p =
-            d_internal_vec_d2_product(a, x);
-        const struct dj_internal_math_d_pair s =
+        const struct dj_internal_math_pair p = d_internal_vec_d2_product(a, x);
+        const struct dj_internal_math_pair s =
             d_internal_vec_d2_two_sum(high, p.high);
 
         high = s.high;
@@ -449,9 +448,9 @@ d_internal_vec_d_d2_sum_of(
         {
             const double te = sign * (double)_t[i * _st];
             const double u  = scaled ? ((te * x_up) * x_down) : te;
-            const struct dj_internal_math_d_pair q =
+            const struct dj_internal_math_pair q =
                 d_internal_vec_d2_product(a, u);
-            const struct dj_internal_math_d_pair v =
+            const struct dj_internal_math_pair v =
                 d_internal_vec_d2_two_sum(high, q.high);
 
             high = v.high;
@@ -471,16 +470,16 @@ d_internal_vec_d_d2_sum_of(
     return result;
 }
 
-// d_internal_vec_d_d2_round
+// d_internal_vec_in_d2_round
 //   (_p.high + _p.low) 2^_k rounded once to double, _p a renormalized pair -
 // its high part the sum rounded: the high part scaled, exact where the result
 // is normal and an infinity past the range, as the sum's rounding makes it; in
 // the subnormals the scaling rounds again, and where the scaled high part lay
 // exactly between two subnormals, the low part's sign decides.
 D_MATH_FN double
-d_internal_vec_d_d2_round(
-    struct dj_internal_math_d_pair _p,
-    int                            _k
+d_internal_vec_in_d2_round(
+    struct dj_internal_math_pair _p,
+    int                          _k
 )
 {
     const double value = (_k == 0) ? _p.high
@@ -520,16 +519,16 @@ d_internal_vec_d_d2_round(
     return value;
 }
 
-// d_internal_vec_d_d2_dot
+// d_internal_vec_in_d2_dot
 //   _c + sum_i _a[i _sa] (_x[i _sx] + _t[i _st]), the products negated where
 // _minus and _t none but where _tailed, rounded once to double from Dot2's
 // pair: as they are where every entry lies where Dekker's products are exact
 // and _c within a quarter of double's largest value; else each operand scaled,
 // its largest entry to [1, 2), and the pair back - or _c itself, where the
 // products' sum lies below half its rounding. Where an operand has a NaN or an
-// infinity, the formula as written (d_internal_vec_d_naive).
+// infinity, the formula as written (d_internal_vec_naive).
 D_MATH_FN double
-d_internal_vec_d_d2_dot(
+d_internal_vec_in_d2_dot(
     double        _c,
     bool          _minus,
     const double* _a,
@@ -542,15 +541,15 @@ d_internal_vec_d_d2_dot(
     size_t        _n
 )
 {
-    const int ra = d_internal_vec_d_d2_reach(_a, _sa, _n);
-    const int rx = d_internal_vec_d_d2_reach(_x, _sx, _n);
-    const int rt = d_internal_vec_d_d2_reach(_t, _st, _tailed ? _n : 0u);
+    const int ra = d_internal_vec_in_d2_reach(_a, _sa, _n);
+    const int rx = d_internal_vec_in_d2_reach(_x, _sx, _n);
+    const int rt = d_internal_vec_in_d2_reach(_t, _st, _tailed ? _n : 0u);
     const double ac = (_c < (double)0) ? -_c : _c;
 
     // a NaN or an infinity: the formula as written
     if ( (ra == 2) || (rx == 2) || (rt == 2) || (!(ac <= DBL_MAX)) )
     {
-        return d_internal_vec_d_naive(_c, _minus, _a, _sa, _x, _sx, _t, _st,
+        return d_internal_vec_naive(_c, _minus, _a, _sa, _x, _sx, _t, _st,
                                         _tailed, _n);
     }
 
@@ -558,16 +557,16 @@ d_internal_vec_d_d2_dot(
     if ( (ra == 0) && (rx == 0) && (rt == 0) &&
          ((double)ac <= (DBL_MAX / (double)4)) )
     {
-        return d_internal_vec_d_d2_round(
-            d_internal_vec_d_d2_sum_of(_c, _minus, _a, _sa, _x, _sx, _t,
+        return d_internal_vec_in_d2_round(
+            d_internal_vec_in_d2_sum_of(_c, _minus, _a, _sa, _x, _sx, _t,
                                            _st, _tailed, _n, 0, 0),
             0);
     }
 
     {
-        const double la   = d_internal_vec_d_largest_of(_a, _sa, _n);
-        const double lx   = d_internal_vec_d_largest_of(_x, _sx, _n);
-        const double lt   = d_internal_vec_d_largest_of(_t, _st,
+        const double la   = d_internal_vec_largest_of(_a, _sa, _n);
+        const double lx   = d_internal_vec_largest_of(_x, _sx, _n);
+        const double lt   = d_internal_vec_largest_of(_t, _st,
                                                    _tailed ? _n : 0u);
         const double lu   = (lt > lx) ? lt : lx;
         int       ka   = 0;
@@ -582,8 +581,8 @@ d_internal_vec_d_d2_dot(
             return _c + (double)0;
         }
 
-        ka = d_internal_vec_d_exponent_of(la);
-        kx = d_internal_vec_d_exponent_of(lu);
+        ka = d_internal_vec_exponent_of(la);
+        kx = d_internal_vec_exponent_of(lu);
 
         // the products' sum lies below 2^(ka + kx + 2 + bits)
         while (left > 0u)
@@ -594,20 +593,20 @@ d_internal_vec_d_d2_dot(
 
         // _c far above it: _c itself, the products below half its rounding
         if ( (ac != (double)0) &&
-             (d_internal_vec_d_exponent_of(ac) >
+             (d_internal_vec_exponent_of(ac) >
               (ka + kx + bits + DBL_MANT_DIG + 3)) )
         {
             return _c;
         }
 
-        return d_internal_vec_d_d2_round(
-            d_internal_vec_d_d2_sum_of(_c, _minus, _a, _sa, _x, _sx, _t,
+        return d_internal_vec_in_d2_round(
+            d_internal_vec_in_d2_sum_of(_c, _minus, _a, _sa, _x, _sx, _t,
                                            _st, _tailed, _n, ka, kx),
             ka + kx);
     }
 }
 
-// d_internal_vec_d_d2_sum
+// d_internal_vec_in_d2_sum
 //   sum_i _a[i _sa], rounded once to double from Sum2's pair - Ogita, Rump and
 // Oishi's: each term into the running sum by a two-sum, the errors summed apart
 // and added last, the pair renormalized - as accurate as the sum in twice
@@ -615,15 +614,15 @@ d_internal_vec_d_d2_dot(
 // pass double's largest value, the terms are first scaled, the largest to [1,
 // 2), exactly but where one falls into the subnormals, and the sum back. An
 // exact zero is +0; where a term is a NaN or an infinity, the terms summed as
-// written (d_internal_vec_d_naive_sum).
+// written (d_internal_vec_naive_sum).
 D_MATH_FN double
-d_internal_vec_d_d2_sum(
+d_internal_vec_in_d2_sum(
     const double* _a,
     size_t        _sa,
     size_t        _n
 )
 {
-    struct dj_internal_math_d_pair result  = { (double)0, (double)0 };
+    struct dj_internal_math_pair result  = { (double)0, (double)0 };
     double            largest = (double)0;
     int            k       = 0;
     double            high    = (double)0;
@@ -631,12 +630,12 @@ d_internal_vec_d_d2_sum(
     size_t         i       = 0u;
 
     // a NaN or an infinity: the terms as written
-    if (d_internal_vec_d_d2_reach(_a, _sa, _n) == 2)
+    if (d_internal_vec_in_d2_reach(_a, _sa, _n) == 2)
     {
-        return d_internal_vec_d_naive_sum(_a, _sa, _n);
+        return d_internal_vec_naive_sum(_a, _sa, _n);
     }
 
-    largest = d_internal_vec_d_largest_of(_a, _sa, _n);
+    largest = d_internal_vec_largest_of(_a, _sa, _n);
 
     // each term 0: +0
     if (largest == (double)0)
@@ -647,7 +646,7 @@ d_internal_vec_d_d2_sum(
     // a partial sum that could overflow: the terms scaled
     if ((double)largest > (DBL_MAX / ((double)2 * (double)_n)))
     {
-        k = d_internal_vec_d_exponent_of(largest);
+        k = d_internal_vec_exponent_of(largest);
     }
 
     {
@@ -657,8 +656,8 @@ d_internal_vec_d_d2_sum(
         // the factors, each a normal power of 2, where the terms are scaled
         if (k != 0)
         {
-            up   = d_internal_math_d_pow2((-k) / 2);
-            down = d_internal_math_d_pow2((-k) - ((-k) / 2));
+            up   = d_internal_math_pow2((-k) / 2);
+            down = d_internal_math_pow2((-k) - ((-k) / 2));
         }
 
         // each term into the running sum, its error apart
@@ -666,7 +665,7 @@ d_internal_vec_d_d2_sum(
         {
             const double e    = (double)_a[i * _sa];
             const double term = (k != 0) ? ((e * up) * down) : e;
-            const struct dj_internal_math_d_pair s =
+            const struct dj_internal_math_pair s =
                 d_internal_vec_d2_two_sum(high, term);
 
             high = s.high;
@@ -682,22 +681,22 @@ d_internal_vec_d_d2_sum(
         return (double)0;
     }
 
-    return d_internal_vec_d_d2_round(result, k);
+    return d_internal_vec_in_d2_round(result, k);
 }
 
-// d_internal_vec_d_d2_add_pair
+// d_internal_vec_in_d2_add_pair
 //   *_x + *_tail += _d, the pair renormalized: its high part the sum rounded
 // once and its low part the rest, by two-sums - exact but for the rest's own
 // rounding.
 D_MATH_FN void
-d_internal_vec_d_d2_add_pair(
+d_internal_vec_in_d2_add_pair(
     double* _x,
     double* _tail,
     double  _d
 )
 {
-    const struct dj_internal_math_d_pair s = d_internal_vec_d2_two_sum(*_x, _d);
-    const struct dj_internal_math_d_pair p =
+    const struct dj_internal_math_pair s = d_internal_vec_d2_two_sum(*_x, _d);
+    const struct dj_internal_math_pair p =
         d_internal_vec_d2_two_sum(s.high, s.low + *_tail);
 
     *_x    = p.high;
@@ -709,7 +708,7 @@ d_internal_vec_d_d2_add_pair(
 
 #else  // !D_MATH_DBL_EVAL_WIDE
 
-// d_internal_vec_d_ld_reach
+// d_internal_vec_in_ld_reach
 //   of the _n entries _v[i _stride]: 2 where one is a NaN or an infinity; else
 // 1 where one is not 0 and lies outside about 2^(EMIN/2 + P) to 2^(EMAX/2 - P)
 // in long double's terms, where Dekker's products of two such entries neither
@@ -717,7 +716,7 @@ d_internal_vec_d_d2_add_pair(
 // 1) to (1 - 2^-P) 2^(EMAX - 2P), bounds the range's own constants make with no
 // power to build - else 0.
 D_MATH_FN int
-d_internal_vec_d_ld_reach(
+d_internal_vec_in_ld_reach(
     const double* _v,
     size_t        _stride,
     size_t        _n
@@ -754,7 +753,7 @@ d_internal_vec_d_ld_reach(
     return reach;
 }
 
-// d_internal_vec_d_ld_sum_of
+// d_internal_vec_in_ld_sum_of
 //   _c + sum_i _a[i _sa] (_x[i _sx] + _t[i _st]) as a pair of long double, the
 // products negated where _minus and _t none but where _tailed, every entry
 // finite: _a's entries first times 2^-_ka, _x's and _t's times 2^-_kx and _c
@@ -764,7 +763,7 @@ d_internal_vec_d_ld_reach(
 // renormalized - Ogita, Rump and Oishi's Dot2, the sum as accurate as one in
 // twice long double's precision rounded once. An exact zero is +0.
 D_MATH_FN struct dj_internal_math_ld_pair
-d_internal_vec_d_ld_sum_of(
+d_internal_vec_in_ld_sum_of(
     double        _c,
     bool          _minus,
     const double* _a,
@@ -843,17 +842,17 @@ d_internal_vec_d_ld_sum_of(
     return result;
 }
 
-// d_internal_vec_d_ld_round
+// d_internal_vec_in_ld_round
 //   (_p.high + _p.low) 2^_k rounded once to double, _p a renormalized pair of
 // long double: scaled, exactly in long double's wider range, then rounded as
-// elementary.h's d_internal_math_d_round_pair rounds a kernel's pair - the high
+// elementary.h's d_internal_math_round_pair rounds a kernel's pair - the high
 // part converted, and where it lies exactly between two values of double the
 // low part's sign deciding. Each such midpoint is a value of long double, so
 // the high part, the sum rounded to long double rather than to long double,
 // lies on one only where it is the sum's own rounding or the sum is the
 // midpoint.
 D_MATH_FN double
-d_internal_vec_d_ld_round(
+d_internal_vec_in_ld_round(
     struct dj_internal_math_ld_pair _p,
     int                             _k
 )
@@ -863,20 +862,20 @@ d_internal_vec_d_ld_round(
     const long double low  = (_k == 0) ? _p.low
                                : d_internal_vec_ld_scale(_p.low, _k);
 
-    return d_internal_math_d_round_pair((long double)high,
+    return d_internal_math_round_pair((long double)high,
                                           (long double)low);
 }
 
-// d_internal_vec_d_ld_dot
+// d_internal_vec_in_ld_dot
 //   _c + sum_i _a[i _sa] (_x[i _sx] + _t[i _st]), the products negated where
 // _minus and _t none but where _tailed, rounded once to double from Dot2's
 // pair: as they are where every entry lies where Dekker's products are exact
 // and _c within a quarter of long double's largest value; else each operand
 // scaled, its largest entry to [1, 2), and the pair back - or _c itself, where
 // the products' sum lies below half its rounding. Where an operand has a NaN or
-// an infinity, the formula as written (d_internal_vec_d_naive).
+// an infinity, the formula as written (d_internal_vec_naive).
 D_MATH_FN double
-d_internal_vec_d_ld_dot(
+d_internal_vec_in_ld_dot(
     double        _c,
     bool          _minus,
     const double* _a,
@@ -889,15 +888,15 @@ d_internal_vec_d_ld_dot(
     size_t        _n
 )
 {
-    const int ra = d_internal_vec_d_ld_reach(_a, _sa, _n);
-    const int rx = d_internal_vec_d_ld_reach(_x, _sx, _n);
-    const int rt = d_internal_vec_d_ld_reach(_t, _st, _tailed ? _n : 0u);
+    const int ra = d_internal_vec_in_ld_reach(_a, _sa, _n);
+    const int rx = d_internal_vec_in_ld_reach(_x, _sx, _n);
+    const int rt = d_internal_vec_in_ld_reach(_t, _st, _tailed ? _n : 0u);
     const double ac = (_c < (double)0) ? -_c : _c;
 
     // a NaN or an infinity: the formula as written
     if ( (ra == 2) || (rx == 2) || (rt == 2) || (!(ac <= DBL_MAX)) )
     {
-        return d_internal_vec_d_naive(_c, _minus, _a, _sa, _x, _sx, _t, _st,
+        return d_internal_vec_naive(_c, _minus, _a, _sa, _x, _sx, _t, _st,
                                         _tailed, _n);
     }
 
@@ -905,16 +904,16 @@ d_internal_vec_d_ld_dot(
     if ( (ra == 0) && (rx == 0) && (rt == 0) &&
          ((long double)ac <= (LDBL_MAX / (long double)4)) )
     {
-        return d_internal_vec_d_ld_round(
-            d_internal_vec_d_ld_sum_of(_c, _minus, _a, _sa, _x, _sx, _t,
+        return d_internal_vec_in_ld_round(
+            d_internal_vec_in_ld_sum_of(_c, _minus, _a, _sa, _x, _sx, _t,
                                            _st, _tailed, _n, 0, 0),
             0);
     }
 
     {
-        const double la   = d_internal_vec_d_largest_of(_a, _sa, _n);
-        const double lx   = d_internal_vec_d_largest_of(_x, _sx, _n);
-        const double lt   = d_internal_vec_d_largest_of(_t, _st,
+        const double la   = d_internal_vec_largest_of(_a, _sa, _n);
+        const double lx   = d_internal_vec_largest_of(_x, _sx, _n);
+        const double lt   = d_internal_vec_largest_of(_t, _st,
                                                    _tailed ? _n : 0u);
         const double lu   = (lt > lx) ? lt : lx;
         int       ka   = 0;
@@ -929,8 +928,8 @@ d_internal_vec_d_ld_dot(
             return _c + (double)0;
         }
 
-        ka = d_internal_vec_d_exponent_of(la);
-        kx = d_internal_vec_d_exponent_of(lu);
+        ka = d_internal_vec_exponent_of(la);
+        kx = d_internal_vec_exponent_of(lu);
 
         // the products' sum lies below 2^(ka + kx + 2 + bits)
         while (left > 0u)
@@ -941,20 +940,20 @@ d_internal_vec_d_ld_dot(
 
         // _c far above it: _c itself, the products below half its rounding
         if ( (ac != (double)0) &&
-             (d_internal_vec_d_exponent_of(ac) >
+             (d_internal_vec_exponent_of(ac) >
               (ka + kx + bits + DBL_MANT_DIG + 3)) )
         {
             return _c;
         }
 
-        return d_internal_vec_d_ld_round(
-            d_internal_vec_d_ld_sum_of(_c, _minus, _a, _sa, _x, _sx, _t,
+        return d_internal_vec_in_ld_round(
+            d_internal_vec_in_ld_sum_of(_c, _minus, _a, _sa, _x, _sx, _t,
                                            _st, _tailed, _n, ka, kx),
             ka + kx);
     }
 }
 
-// d_internal_vec_d_ld_sum
+// d_internal_vec_in_ld_sum
 //   sum_i _a[i _sa], rounded once to double from Sum2's pair - Ogita, Rump and
 // Oishi's: each term into the running sum by a two-sum, the errors summed apart
 // and added last, the pair renormalized - as accurate as the sum in twice long
@@ -962,9 +961,9 @@ d_internal_vec_d_ld_dot(
 // pass long double's largest value, the terms are first scaled, the largest to
 // [1, 2), exactly but where one falls into the subnormals, and the sum back. An
 // exact zero is +0; where a term is a NaN or an infinity, the terms summed as
-// written (d_internal_vec_d_naive_sum).
+// written (d_internal_vec_naive_sum).
 D_MATH_FN double
-d_internal_vec_d_ld_sum(
+d_internal_vec_in_ld_sum(
     const double* _a,
     size_t        _sa,
     size_t        _n
@@ -979,12 +978,12 @@ d_internal_vec_d_ld_sum(
     size_t         i       = 0u;
 
     // a NaN or an infinity: the terms as written
-    if (d_internal_vec_d_ld_reach(_a, _sa, _n) == 2)
+    if (d_internal_vec_in_ld_reach(_a, _sa, _n) == 2)
     {
-        return d_internal_vec_d_naive_sum(_a, _sa, _n);
+        return d_internal_vec_naive_sum(_a, _sa, _n);
     }
 
-    largest = d_internal_vec_d_largest_of(_a, _sa, _n);
+    largest = d_internal_vec_largest_of(_a, _sa, _n);
 
     // each term 0: +0
     if (largest == (double)0)
@@ -995,7 +994,7 @@ d_internal_vec_d_ld_sum(
     // a partial sum that could overflow: the terms scaled
     if ((long double)largest > (LDBL_MAX / ((long double)2 * (long double)_n)))
     {
-        k = d_internal_vec_d_exponent_of(largest);
+        k = d_internal_vec_exponent_of(largest);
     }
 
     {
@@ -1030,14 +1029,14 @@ d_internal_vec_d_ld_sum(
         return (double)0;
     }
 
-    return d_internal_vec_d_ld_round(result, k);
+    return d_internal_vec_in_ld_round(result, k);
 }
 
-// d_internal_vec_d_ld_add_pair
+// d_internal_vec_in_ld_add_pair
 //   *_x + *_tail += _d in long double's pairs, then *_x the sum rounded once to
-// double (d_internal_vec_d_ld_round) and *_tail the rest, rounded to double.
+// double (d_internal_vec_in_ld_round) and *_tail the rest, rounded to double.
 D_MATH_FN void
-d_internal_vec_d_ld_add_pair(
+d_internal_vec_in_ld_add_pair(
     double* _x,
     double* _tail,
     double  _d
@@ -1047,7 +1046,7 @@ d_internal_vec_d_ld_add_pair(
         d_internal_math_ld_two_sum((long double)*_x, (long double)_d);
     const struct dj_internal_math_ld_pair p =
         d_internal_math_ld_two_sum(s.high, s.low + (long double)*_tail);
-    const double            high = d_internal_vec_d_ld_round(p, 0);
+    const double            high = d_internal_vec_in_ld_round(p, 0);
 
     *_x    = high;
     *_tail = (double)((p.high - (long double)high) + p.low);
@@ -1058,30 +1057,30 @@ d_internal_vec_d_ld_add_pair(
 
 #endif  // !D_MATH_DBL_EVAL_WIDE
 
-// d_internal_vec_d_reach
+// d_internal_vec_reach
 //   of the _n entries _v[i _stride]: 2 where one is a NaN or an infinity, else
 // 1 where one leaves the range where Dekker's products of two such entries are
 // exact in the pairs the family sums in, else 0.
 D_MATH_FN int
-d_internal_vec_d_reach(
+d_internal_vec_reach(
     const double* _v,
     size_t        _stride,
     size_t        _n
 )
 {
 #if !D_MATH_DBL_EVAL_WIDE
-    return d_internal_vec_d_d2_reach(_v, _stride, _n);
+    return d_internal_vec_in_d2_reach(_v, _stride, _n);
 #else  // !D_MATH_DBL_EVAL_WIDE
-    return d_internal_vec_d_ld_reach(_v, _stride, _n);
+    return d_internal_vec_in_ld_reach(_v, _stride, _n);
 #endif  // !D_MATH_DBL_EVAL_WIDE
 }
 
-// d_internal_vec_d_dot2
+// d_internal_vec_dot2
 //   _c + sum_i _a[i _sa] (_x[i _sx] + _t[i _st]), the products negated where
 // _minus and _t none but where _tailed, rounded once from Dot2's pair; the
 // formula as written where an operand has a NaN or an infinity.
 D_MATH_FN double
-d_internal_vec_d_dot2(
+d_internal_vec_dot2(
     double        _c,
     bool          _minus,
     const double* _a,
@@ -1095,20 +1094,20 @@ d_internal_vec_d_dot2(
 )
 {
 #if !D_MATH_DBL_EVAL_WIDE
-    return d_internal_vec_d_d2_dot(_c, _minus, _a, _sa, _x, _sx, _t, _st,
-                                   _tailed, _n);
+    return d_internal_vec_in_d2_dot(_c, _minus, _a, _sa, _x, _sx, _t, _st,
+                                    _tailed, _n);
 #else  // !D_MATH_DBL_EVAL_WIDE
-    return d_internal_vec_d_ld_dot(_c, _minus, _a, _sa, _x, _sx, _t, _st,
-                                   _tailed, _n);
+    return d_internal_vec_in_ld_dot(_c, _minus, _a, _sa, _x, _sx, _t, _st,
+                                    _tailed, _n);
 #endif  // !D_MATH_DBL_EVAL_WIDE
 }
 
-// d_internal_vec_d_dot2_direct
-//   d_internal_vec_d_dot2 for operands its caller has found in range - each of
+// d_internal_vec_dot2_direct
+//   d_internal_vec_dot2 for operands its caller has found in range - each of
 // _a's, _x's and _t's entries of reach 0 and _c 0 - as a product's entries are
 // where both factors were found so once: no test, no scaling.
 D_MATH_FN double
-d_internal_vec_d_dot2_direct(
+d_internal_vec_dot2_direct(
     bool          _minus,
     const double* _a,
     size_t        _sa,
@@ -1118,62 +1117,62 @@ d_internal_vec_d_dot2_direct(
 )
 {
 #if !D_MATH_DBL_EVAL_WIDE
-    const struct dj_internal_math_d_pair sum =
-        d_internal_vec_d_d2_sum_of((double)0, _minus, _a, _sa, _x, _sx, _x, _sx,
-                                   false, _n, 0, 0);
+    const struct dj_internal_math_pair sum =
+        d_internal_vec_in_d2_sum_of((double)0, _minus, _a, _sa, _x, _sx, _x,
+                                    _sx, false, _n, 0, 0);
 
-    return d_internal_vec_d_d2_round(sum, 0);
+    return d_internal_vec_in_d2_round(sum, 0);
 #else  // !D_MATH_DBL_EVAL_WIDE
     const struct dj_internal_math_ld_pair sum =
-        d_internal_vec_d_ld_sum_of((double)0, _minus, _a, _sa, _x, _sx, _x, _sx,
-                                   false, _n, 0, 0);
+        d_internal_vec_in_ld_sum_of((double)0, _minus, _a, _sa, _x, _sx, _x,
+                                    _sx, false, _n, 0, 0);
 
-    return d_internal_vec_d_ld_round(sum, 0);
+    return d_internal_vec_in_ld_round(sum, 0);
 #endif  // !D_MATH_DBL_EVAL_WIDE
 }
 
-// d_internal_vec_d_sum2
+// d_internal_vec_sum2
 //   sum_i _a[i _sa], rounded once from Sum2's pair; the terms as written where
 // one is a NaN or an infinity.
 D_MATH_FN double
-d_internal_vec_d_sum2(
+d_internal_vec_sum2(
     const double* _a,
     size_t        _sa,
     size_t        _n
 )
 {
 #if !D_MATH_DBL_EVAL_WIDE
-    return d_internal_vec_d_d2_sum(_a, _sa, _n);
+    return d_internal_vec_in_d2_sum(_a, _sa, _n);
 #else  // !D_MATH_DBL_EVAL_WIDE
-    return d_internal_vec_d_ld_sum(_a, _sa, _n);
+    return d_internal_vec_in_ld_sum(_a, _sa, _n);
 #endif  // !D_MATH_DBL_EVAL_WIDE
 }
 
-// d_internal_vec_d_add_pair
+// d_internal_vec_add_pair
 //   *_x + *_tail += _d, the pair renormalized, its high part the sum rounded
 // once: how mat.h's refinement carries a solution with its tail.
 D_MATH_FN void
-d_internal_vec_d_add_pair(
+d_internal_vec_add_pair(
     double* _x,
     double* _tail,
     double  _d
 )
 {
 #if !D_MATH_DBL_EVAL_WIDE
-    d_internal_vec_d_d2_add_pair(_x, _tail, _d);
+    d_internal_vec_in_d2_add_pair(_x, _tail, _d);
 #else  // !D_MATH_DBL_EVAL_WIDE
-    d_internal_vec_d_ld_add_pair(_x, _tail, _d);
+    d_internal_vec_in_ld_add_pair(_x, _tail, _d);
 #endif  // !D_MATH_DBL_EVAL_WIDE
 
     return;
 }
 
-// dj_internal_vec_d_acc
+// dj_internal_vec_acc
 //   struct: Dot2's running sum for a caller whose terms are not strided arrays
 // of the family's type - a complex matrix's parts (cmat.h, linalg's complex
 // kernels) - in the pairs the family sums in: high, the products' high parts
 // summed by two-sums, and rest, their errors and low parts.
-struct dj_internal_vec_d_acc
+struct dj_internal_vec_acc
 {
 #if !D_MATH_DBL_EVAL_WIDE
     double high;
@@ -1184,33 +1183,33 @@ struct dj_internal_vec_d_acc
 #endif  // !D_MATH_DBL_EVAL_WIDE
 };
 
-// d_internal_vec_d_acc_of
+// d_internal_vec_acc_of
 //   a running sum of _c alone.
-D_MATH_FN struct dj_internal_vec_d_acc
-d_internal_vec_d_acc_of(
+D_MATH_FN struct dj_internal_vec_acc
+d_internal_vec_acc_of(
     double _c
 )
 {
-    struct dj_internal_vec_d_acc acc = { 0, 0 };
+    struct dj_internal_vec_acc acc = { 0, 0 };
 
     acc.high = _c;
 
     return acc;
 }
 
-// d_internal_vec_d_acc_add
+// d_internal_vec_acc_add
 //   *_acc plus _a _x, exactly: Dot2's step, each factor of reach 0
-// (d_internal_vec_d_reach_of) - the caller scales it first where it is not.
+// (d_internal_vec_reach_of) - the caller scales it first where it is not.
 D_MATH_FN void
-d_internal_vec_d_acc_add(
-    struct dj_internal_vec_d_acc* _acc,
-    double                        _a,
-    double                        _x
+d_internal_vec_acc_add(
+    struct dj_internal_vec_acc* _acc,
+    double                      _a,
+    double                      _x
 )
 {
 #if !D_MATH_DBL_EVAL_WIDE
-    const struct dj_internal_math_d_pair p = d_internal_vec_d2_product(_a, _x);
-    const struct dj_internal_math_d_pair s =
+    const struct dj_internal_math_pair p = d_internal_vec_d2_product(_a, _x);
+    const struct dj_internal_math_pair s =
         d_internal_vec_d2_two_sum(_acc->high, p.high);
 
     _acc->high = s.high;
@@ -1228,16 +1227,16 @@ d_internal_vec_d_acc_add(
     return;
 }
 
-// d_internal_vec_d_acc_add_term
+// d_internal_vec_acc_add_term
 //   *_acc plus _t, exactly: Sum2's step.
 D_MATH_FN void
-d_internal_vec_d_acc_add_term(
-    struct dj_internal_vec_d_acc* _acc,
-    double                        _t
+d_internal_vec_acc_add_term(
+    struct dj_internal_vec_acc* _acc,
+    double                      _t
 )
 {
 #if !D_MATH_DBL_EVAL_WIDE
-    const struct dj_internal_math_d_pair s =
+    const struct dj_internal_math_pair s =
         d_internal_vec_d2_two_sum(_acc->high, _t);
 
     _acc->high = s.high;
@@ -1253,17 +1252,17 @@ d_internal_vec_d_acc_add_term(
     return;
 }
 
-// d_internal_vec_d_acc_round
+// d_internal_vec_acc_round
 //   _acc's sum times 2^_k, rounded once to double (the round of the pairs the
 // family sums in): +0 for an exact zero.
 D_MATH_FN double
-d_internal_vec_d_acc_round(
-    struct dj_internal_vec_d_acc _acc,
-    int                          _k
+d_internal_vec_acc_round(
+    struct dj_internal_vec_acc _acc,
+    int                        _k
 )
 {
 #if !D_MATH_DBL_EVAL_WIDE
-    const struct dj_internal_math_d_pair sum =
+    const struct dj_internal_math_pair sum =
         d_internal_vec_d2_two_sum(_acc.high, _acc.rest);
 
     // an exact zero: +0
@@ -1272,7 +1271,7 @@ d_internal_vec_d_acc_round(
         return (double)0;
     }
 
-    return d_internal_vec_d_d2_round(sum, _k);
+    return d_internal_vec_in_d2_round(sum, _k);
 #else  // !D_MATH_DBL_EVAL_WIDE
     const struct dj_internal_math_ld_pair sum =
         d_internal_math_ld_two_sum(_acc.high, _acc.rest);
@@ -1283,18 +1282,18 @@ d_internal_vec_d_acc_round(
         return (double)0;
     }
 
-    return d_internal_vec_d_ld_round(sum, _k);
+    return d_internal_vec_in_ld_round(sum, _k);
 #endif  // !D_MATH_DBL_EVAL_WIDE
 }
 
-// d_internal_vec_d_acc_scale
+// d_internal_vec_acc_scale
 //   the power by which Sum2 scales _n finite terms, the largest _largest in
 // magnitude, as the family's sums scale them: _largest's binade where twice _n
 // times it could pass the largest value of the pairs the family sums in, 0
-// where it could not. A caller of d_internal_vec_d_acc_add_term scales each
-// term by it (d_internal_vec_d_scaled) and rounds the sum back by it.
+// where it could not. A caller of d_internal_vec_acc_add_term scales each term
+// by it (d_internal_vec_scaled) and rounds the sum back by it.
 D_MATH_FN int
-d_internal_vec_d_acc_scale(
+d_internal_vec_acc_scale(
     double _largest,
     size_t _n
 )
@@ -1303,52 +1302,52 @@ d_internal_vec_d_acc_scale(
     // a partial sum that could overflow: the terms scaled
     if ((double)_largest > (DBL_MAX / ((double)2 * (double)_n)))
     {
-        return d_internal_vec_d_exponent_of(_largest);
+        return d_internal_vec_exponent_of(_largest);
     }
 #else  // !D_MATH_DBL_EVAL_WIDE
     // a partial sum that could overflow: the terms scaled
     if ((long double)_largest > (LDBL_MAX / ((long double)2 * (long double)_n)))
     {
-        return d_internal_vec_d_exponent_of(_largest);
+        return d_internal_vec_exponent_of(_largest);
     }
 #endif  // !D_MATH_DBL_EVAL_WIDE
 
     return 0;
 }
 
-// d_internal_vec_d_reach_of
-//   _v's reach, as d_internal_vec_d_reach gives an operand's: 2 for a NaN or an
+// d_internal_vec_reach_of
+//   _v's reach, as d_internal_vec_reach gives an operand's: 2 for a NaN or an
 // infinity, 1 outside the range where Dekker's products are exact, 0 within it
 // or for 0.
 D_MATH_FN int
-d_internal_vec_d_reach_of(
+d_internal_vec_reach_of(
     double _v
 )
 {
-    return d_internal_vec_d_reach(&_v, 1u, 1u);
+    return d_internal_vec_reach(&_v, 1u, 1u);
 }
 
-// d_internal_vec_d_scaled
+// d_internal_vec_scaled
 //   _v 2^-_k, _k a finite value's binade or its negation, in two steps of
 // normal powers of 2: exact but where the result falls into the subnormals.
 D_MATH_FN double
-d_internal_vec_d_scaled(
+d_internal_vec_scaled(
     double _v,
     int    _k
 )
 {
-    const double up   = d_internal_math_d_pow2((-_k) / 2);
-    const double down = d_internal_math_d_pow2((-_k) - ((-_k) / 2));
+    const double up   = d_internal_math_pow2((-_k) / 2);
+    const double down = d_internal_math_pow2((-_k) - ((-_k) / 2));
 
     return (_v * up) * down;
 }
 
-// d_internal_vec_d_dot2_scaled
+// d_internal_vec_dot2_scaled
 //   sum_i (_a[i _sa] 2^-_ka) (_x[i _sx] 2^-_kx), each entry finite, rounded
 // once from Dot2's pair: the scaled operands' dot, not scaled back, as the
 // projection takes it at the range's ends.
 D_MATH_FN double
-d_internal_vec_d_dot2_scaled(
+d_internal_vec_dot2_scaled(
     const double* _a,
     size_t        _sa,
     const double* _x,
@@ -1359,17 +1358,17 @@ d_internal_vec_d_dot2_scaled(
 )
 {
 #if !D_MATH_DBL_EVAL_WIDE
-    const struct dj_internal_math_d_pair sum =
-        d_internal_vec_d_d2_sum_of((double)0, false, _a, _sa, _x, _sx, _x, _sx,
-                                   false, _n, _ka, _kx);
+    const struct dj_internal_math_pair sum =
+        d_internal_vec_in_d2_sum_of((double)0, false, _a, _sa, _x, _sx, _x, _sx,
+                                    false, _n, _ka, _kx);
 
-    return d_internal_vec_d_d2_round(sum, 0);
+    return d_internal_vec_in_d2_round(sum, 0);
 #else  // !D_MATH_DBL_EVAL_WIDE
     const struct dj_internal_math_ld_pair sum =
-        d_internal_vec_d_ld_sum_of((double)0, false, _a, _sa, _x, _sx, _x, _sx,
-                                   false, _n, _ka, _kx);
+        d_internal_vec_in_ld_sum_of((double)0, false, _a, _sa, _x, _sx, _x, _sx,
+                                    false, _n, _ka, _kx);
 
-    return d_internal_vec_d_ld_round(sum, 0);
+    return d_internal_vec_in_ld_round(sum, 0);
 #endif  // !D_MATH_DBL_EVAL_WIDE
 }
 
@@ -1385,25 +1384,25 @@ d_internal_vec_d_dot2_scaled(
 // times, and their error unbounded where the terms cancel. product, min and
 // max are as written.
 
-// d_vec_d_dot
+// d_vec_dot
 //   the sum of the _count products _a[i] _b[i], rounded once from Dot2's
-// pair; where an operand has a NaN or an infinity, d_vec_d_dot_fast's.
+// pair; where an operand has a NaN or an infinity, d_vec_dot_fast's.
 D_MATH_FN double
-d_vec_d_dot(
+d_vec_dot(
     const double* _a,
     const double* _b,
     size_t        _count
 )
 {
-    return d_internal_vec_d_dot2((double)0, false, _a, 1u, _b, 1u, _b, 1u,
+    return d_internal_vec_dot2((double)0, false, _a, 1u, _b, 1u, _b, 1u,
                                    false, _count);
 }
 
-// d_vec_d_dot_fast
+// d_vec_dot_fast
 //   the sum of the _count products as written: each product rounded, then
 // added, in order from +0.
 D_MATH_FN double
-d_vec_d_dot_fast(
+d_vec_dot_fast(
     const double* _a,
     const double* _b,
     size_t        _count
@@ -1422,13 +1421,13 @@ d_vec_d_dot_fast(
     return acc;
 }
 
-// d_internal_vec_d_difference
+// d_internal_vec_difference
 //   _p _q - _r _s rounded once from Dot2's pair of the two products; where
 // the two products are equal, the formula as written, whose 0 then keeps
 // the sign the arithmetic gives it. Where a factor is a NaN or an infinity,
-// Dot2's kernel gives the formula's value (d_internal_vec_d_naive).
+// Dot2's kernel gives the formula's value (d_internal_vec_naive).
 D_MATH_FN double
-d_internal_vec_d_difference(
+d_internal_vec_difference(
     double _p,
     double _q,
     double _r,
@@ -1440,7 +1439,7 @@ d_internal_vec_d_difference(
     const double a[2]  = { _p, _r };
     const double b[2]  = { _q, -_s };
     const double value =
-        d_internal_vec_d_dot2((double)0, false, a, 1u, b, 1u, b, 1u, false, 2u);
+        d_internal_vec_dot2((double)0, false, a, 1u, b, 1u, b, 1u, false, 2u);
 
     // the products equal and so their difference 0: the formula's, its 0's
     // sign the arithmetic's
@@ -1453,21 +1452,21 @@ d_internal_vec_d_difference(
     return value;
 }
 
-// d_vec_d_cross
+// d_vec_cross
 //   _out = _a x _b, each part the difference of its two products rounded
-// once from Dot2's pair (d_internal_vec_d_difference). _out may be _a or
+// once from Dot2's pair (d_internal_vec_difference). _out may be _a or
 // _b.
 D_MATH_FN void
-d_vec_d_cross(
+d_vec_cross(
     double*       _out,
     const double* _a,
     const double* _b
 )
 {
     // all three from the inputs before any output is written
-    const double x = d_internal_vec_d_difference(_a[1], _b[2], _a[2], _b[1]);
-    const double y = d_internal_vec_d_difference(_a[2], _b[0], _a[0], _b[2]);
-    const double z = d_internal_vec_d_difference(_a[0], _b[1], _a[1], _b[0]);
+    const double x = d_internal_vec_difference(_a[1], _b[2], _a[2], _b[1]);
+    const double y = d_internal_vec_difference(_a[2], _b[0], _a[0], _b[2]);
+    const double z = d_internal_vec_difference(_a[0], _b[1], _a[1], _b[0]);
 
     _out[0] = x;
     _out[1] = y;
@@ -1476,11 +1475,11 @@ d_vec_d_cross(
     return;
 }
 
-// d_vec_d_cross_fast
+// d_vec_cross_fast
 //   _out = _a x _b as written: each part's two products rounded, then
 // subtracted. _out may be _a or _b.
 D_MATH_FN void
-d_vec_d_cross_fast(
+d_vec_cross_fast(
     double*       _out,
     const double* _a,
     const double* _b
@@ -1501,22 +1500,22 @@ d_vec_d_cross_fast(
     return;
 }
 
-// d_vec_d_sum
+// d_vec_sum
 //   the sum of the _count terms, rounded once from Sum2's pair; where a term
-// is a NaN or an infinity, d_vec_d_sum_fast's.
+// is a NaN or an infinity, d_vec_sum_fast's.
 D_MATH_FN double
-d_vec_d_sum(
+d_vec_sum(
     const double* _a,
     size_t        _count
 )
 {
-    return d_internal_vec_d_sum2(_a, 1u, _count);
+    return d_internal_vec_sum2(_a, 1u, _count);
 }
 
-// d_vec_d_sum_fast
+// d_vec_sum_fast
 //   the sum of the _count terms as written, in order from +0.
 D_MATH_FN double
-d_vec_d_sum_fast(
+d_vec_sum_fast(
     const double* _a,
     size_t        _count
 )
@@ -1533,7 +1532,7 @@ d_vec_d_sum_fast(
 }
 
 D_MATH_FN double
-d_vec_d_product(
+d_vec_product(
     const double* _a,
     size_t        _count
 )
@@ -1550,7 +1549,7 @@ d_vec_d_product(
 }
 
 D_MATH_FN double
-d_vec_d_min(
+d_vec_min(
     const double* _a,
     size_t        _count
 )
@@ -1570,7 +1569,7 @@ d_vec_d_min(
 }
 
 D_MATH_FN double
-d_vec_d_max(
+d_vec_max(
     const double* _a,
     size_t        _count
 )
@@ -1603,12 +1602,12 @@ d_vec_d_max(
 // a vector that is not zero, and a norm in range keeps its bits. distance,
 // normalize and cos_angle scale as norm does.
 
-// d_internal_vec_d_largest
+// d_internal_vec_largest
 //   the largest magnitude of the _count entries _a[i] - _b[i], or _a[i]
 // where _b is NULL: 0 for the zero vector, and -1 where an entry is a NaN or
 // an infinity, for which nothing is scaled.
 D_MATH_FN double
-d_internal_vec_d_largest(
+d_internal_vec_largest(
     const double* _a,
     const double* _b,
     size_t        _count
@@ -1637,13 +1636,13 @@ d_internal_vec_d_largest(
     return largest;
 }
 
-// d_internal_vec_d_power_of
+// d_internal_vec_power_of
 //   the power of two that brings a positive finite _largest into [1, 2) -
 // its binade - as *_power, times *_pre, 2^P where _largest is subnormal and
 // is lifted first, else 1: an entry scaled by it, times *_pre and then over
 // *_power, is exact (but where it underflows, below the largest's rounding).
 D_MATH_FN void
-d_internal_vec_d_power_of(
+d_internal_vec_power_of(
     double  _largest,
     double* _pre,
     double* _power
@@ -1656,13 +1655,13 @@ d_internal_vec_d_power_of(
     // a subnormal largest: lifted into the normal range first
     if (_largest < DBL_MIN)
     {
-        *_pre  = d_internal_math_d_pow2(DBL_MANT_DIG);
+        *_pre  = d_internal_math_pow2(DBL_MANT_DIG);
         lifted = _largest * *_pre;
     }
 
     {
-        const struct dj_internal_math_d_binade b =
-            d_internal_math_d_binade_of(lifted);
+        const struct dj_internal_math_binade b =
+            d_internal_math_binade_of(lifted);
 
         *_power = b.power;
     }
@@ -1670,11 +1669,11 @@ d_internal_vec_d_power_of(
     return;
 }
 
-// d_internal_vec_d_scaled_entry
+// d_internal_vec_scaled_entry
 //   entry _i of the vector - _a[_i] - _b[_i], or _a[_i] where _b is NULL -
 // times _pre, then over _power.
 D_MATH_FN double
-d_internal_vec_d_scaled_entry(
+d_internal_vec_scaled_entry(
     const double* _a,
     const double* _b,
     size_t        _i,
@@ -1688,11 +1687,11 @@ d_internal_vec_d_scaled_entry(
     return lifted / _power;
 }
 
-// d_internal_vec_d_scaled_sum
+// d_internal_vec_scaled_sum
 //   the sum of the squares of the entries scaled by _pre and _power, as
-// d_vec_d_dot_fast sums: each square rounded, then added.
+// d_vec_dot_fast sums: each square rounded, then added.
 D_MATH_FN double
-d_internal_vec_d_scaled_sum(
+d_internal_vec_scaled_sum(
     const double* _a,
     const double* _b,
     size_t        _count,
@@ -1705,7 +1704,7 @@ d_internal_vec_d_scaled_sum(
 
     for (i = 0u; i < _count; ++i)
     {
-        const double v      = d_internal_vec_d_scaled_entry(_a, _b, i, _pre,
+        const double v      = d_internal_vec_scaled_entry(_a, _b, i, _pre,
                                                            _power);
         const double square = v * v;
 
@@ -1715,65 +1714,65 @@ d_internal_vec_d_scaled_sum(
     return acc;
 }
 
-// d_vec_d_norm_squared
-//   the sum of the squares as written (d_vec_d_dot_fast's): a sum of
+// d_vec_norm_squared
+//   the sum of the squares as written (d_vec_dot_fast's): a sum of
 // terms that cannot cancel, within (n - 1) u of its value relatively, and
 // the bits the norms keep where they are in range (S256, S405).
 D_MATH_FN double
-d_vec_d_norm_squared(
+d_vec_norm_squared(
     const double* _a,
     size_t        _count
 )
 {
-    return d_vec_d_dot_fast(_a, _a, _count);
+    return d_vec_dot_fast(_a, _a, _count);
 }
 
-// d_internal_vec_d_in_range_c
+// d_internal_vec_in_range_c
 //   whether _norm, the root of a sum of squares, is in the range where no
 // square overflowed or lost its precision to underflow: at most the family's
 // largest value, and at least the root of its least normal over its epsilon.
 D_MATH_FN bool
-d_internal_vec_d_in_range_c(
+d_internal_vec_in_range_c(
     double _norm
 )
 {
-    const double small = d_math_d_sqrt_c(DBL_MIN / DBL_EPSILON);
+    const double small = d_math_sqrt_c(DBL_MIN / DBL_EPSILON);
 
     return ( (_norm <= DBL_MAX) &&
              (!(_norm < small)) );
 }
 
-// d_internal_vec_d_rescued_c
+// d_internal_vec_rescued_c
 //   _norm, the root of the sum of squares of the entries _a[i] - _b[i] (or
 // _a[i] where _b is NULL), where it is in range; elsewhere the norm of the
 // entries scaled by a power of two to a largest magnitude in [1, 2), scaled
 // back; _norm itself for the zero vector or where an entry is a NaN or an
 // infinity.
 D_MATH_FN double
-d_internal_vec_d_rescued_c(
+d_internal_vec_rescued_c(
     const double* _a,
     const double* _b,
     size_t        _count,
     double        _norm
 )
 {
-    const double largest = d_internal_vec_d_largest(_a, _b, _count);
+    const double largest = d_internal_vec_largest(_a, _b, _count);
     double       pre     = (double)1;
     double       power   = (double)1;
 
     // in range, or nothing to scale
-    if ( (d_internal_vec_d_in_range_c(_norm)) ||
+    if ( (d_internal_vec_in_range_c(_norm)) ||
          (!(largest > (double)0)) )
     {
         return _norm;
     }
 
-    d_internal_vec_d_power_of(largest, &pre, &power);
+    d_internal_vec_power_of(largest, &pre, &power);
 
     {
-        const double sum      = d_internal_vec_d_scaled_sum(_a, _b, _count,
+        const double sum      = d_internal_vec_scaled_sum(_a, _b, _count,
                                                            pre, power);
-        const double root     = d_math_d_sqrt_c(sum);
+        const double root     = d_math_sqrt_c(sum);
         const double restored = root * power;
 
         return restored / pre;
@@ -1781,62 +1780,62 @@ d_internal_vec_d_rescued_c(
 }
 
 D_MATH_FN double
-d_vec_d_norm_c(
+d_vec_norm_c(
     const double* _a,
     size_t        _count
 )
 {
-    const double norm = d_math_d_sqrt_c(d_vec_d_norm_squared(_a, _count));
+    const double norm = d_math_sqrt_c(d_vec_norm_squared(_a, _count));
 
-    return d_internal_vec_d_rescued_c(_a, NULL, _count, norm);
+    return d_internal_vec_rescued_c(_a, NULL, _count, norm);
 }
 
-// d_internal_vec_d_in_range
+// d_internal_vec_in_range
 //   whether _norm, the root of a sum of squares, is in the range where no
 // square overflowed or lost its precision to underflow: at most the family's
 // largest value, and at least the root of its least normal over its epsilon.
 D_MATH_FN_RT bool
-d_internal_vec_d_in_range(
+d_internal_vec_in_range(
     double _norm
 )
 {
-    const double small = d_math_d_sqrt(DBL_MIN / DBL_EPSILON);
+    const double small = d_math_sqrt(DBL_MIN / DBL_EPSILON);
 
     return ( (_norm <= DBL_MAX) &&
              (!(_norm < small)) );
 }
 
-// d_internal_vec_d_rescued
+// d_internal_vec_rescued
 //   _norm, the root of the sum of squares of the entries _a[i] - _b[i] (or
 // _a[i] where _b is NULL), where it is in range; elsewhere the norm of the
 // entries scaled by a power of two to a largest magnitude in [1, 2), scaled
 // back; _norm itself for the zero vector or where an entry is a NaN or an
 // infinity.
 D_MATH_FN_RT double
-d_internal_vec_d_rescued(
+d_internal_vec_rescued(
     const double* _a,
     const double* _b,
     size_t        _count,
     double        _norm
 )
 {
-    const double largest = d_internal_vec_d_largest(_a, _b, _count);
+    const double largest = d_internal_vec_largest(_a, _b, _count);
     double       pre     = (double)1;
     double       power   = (double)1;
 
     // in range, or nothing to scale
-    if ( (d_internal_vec_d_in_range(_norm)) ||
+    if ( (d_internal_vec_in_range(_norm)) ||
          (!(largest > (double)0)) )
     {
         return _norm;
     }
 
-    d_internal_vec_d_power_of(largest, &pre, &power);
+    d_internal_vec_power_of(largest, &pre, &power);
 
     {
-        const double sum      = d_internal_vec_d_scaled_sum(_a, _b, _count,
+        const double sum      = d_internal_vec_scaled_sum(_a, _b, _count,
                                                            pre, power);
-        const double root     = d_math_d_sqrt(sum);
+        const double root     = d_math_sqrt(sum);
         const double restored = root * power;
 
         return restored / pre;
@@ -1844,18 +1843,18 @@ d_internal_vec_d_rescued(
 }
 
 D_MATH_FN_RT double
-d_vec_d_norm(
+d_vec_norm(
     const double* _a,
     size_t        _count
 )
 {
-    const double norm = d_math_d_sqrt(d_vec_d_norm_squared(_a, _count));
+    const double norm = d_math_sqrt(d_vec_norm_squared(_a, _count));
 
-    return d_internal_vec_d_rescued(_a, NULL, _count, norm);
+    return d_internal_vec_rescued(_a, NULL, _count, norm);
 }
 
 D_MATH_FN double
-d_vec_d_distance_squared(
+d_vec_distance_squared(
     const double* _a,
     const double* _b,
     size_t        _count
@@ -1877,60 +1876,60 @@ d_vec_d_distance_squared(
 }
 
 D_MATH_FN double
-d_vec_d_distance_c(
+d_vec_distance_c(
     const double* _a,
     const double* _b,
     size_t        _count
 )
 {
     const double norm =
-        d_math_d_sqrt_c(d_vec_d_distance_squared(_a, _b, _count));
+        d_math_sqrt_c(d_vec_distance_squared(_a, _b, _count));
 
-    return d_internal_vec_d_rescued_c(_a, _b, _count, norm);
+    return d_internal_vec_rescued_c(_a, _b, _count, norm);
 }
 
 D_MATH_FN_RT double
-d_vec_d_distance(
+d_vec_distance(
     const double* _a,
     const double* _b,
     size_t        _count
 )
 {
     const double norm =
-        d_math_d_sqrt(d_vec_d_distance_squared(_a, _b, _count));
+        d_math_sqrt(d_vec_distance_squared(_a, _b, _count));
 
-    return d_internal_vec_d_rescued(_a, _b, _count, norm);
+    return d_internal_vec_rescued(_a, _b, _count, norm);
 }
 
 D_MATH_FN void
-d_vec_d_normalize_c(
+d_vec_normalize_c(
     double*       _out,
     const double* _a,
     size_t        _count
 )
 {
-    const double n = d_math_d_sqrt_c(d_vec_d_norm_squared(_a, _count));
+    const double n = d_math_sqrt_c(d_vec_norm_squared(_a, _count));
     double       largest = (double)0;
 
     // in range: over the norm, as ever
-    if (d_internal_vec_d_in_range_c(n))
+    if (d_internal_vec_in_range_c(n))
     {
-        d_vec_d_divide(_out, _a, n, _count);
+        d_vec_divide(_out, _a, n, _count);
 
         return;
     }
 
-    largest = d_internal_vec_d_largest(_a, NULL, _count);
+    largest = d_internal_vec_largest(_a, NULL, _count);
 
     // the zero vector stays zero
     if (largest == (double)0)
     {
-        d_vec_d_fill(_out, _count, (double)0);
+        d_vec_fill(_out, _count, (double)0);
     }
     // a NaN or an infinity: over the norm, as ever
     else if (!(largest > (double)0))
     {
-        d_vec_d_divide(_out, _a, n, _count);
+        d_vec_divide(_out, _a, n, _count);
     }
     // the vector scaled by a power of two first, which leaves its direction
     else
@@ -1940,14 +1939,14 @@ d_vec_d_normalize_c(
         double    root  = (double)0;
         size_t i     = 0u;
 
-        d_internal_vec_d_power_of(largest, &pre, &power);
-        root = d_math_d_sqrt_c(
-                   d_internal_vec_d_scaled_sum(_a, NULL, _count, pre,
+        d_internal_vec_power_of(largest, &pre, &power);
+        root = d_math_sqrt_c(
+                   d_internal_vec_scaled_sum(_a, NULL, _count, pre,
                                                  power));
 
         for (i = 0u; i < _count; ++i)
         {
-            _out[i] = d_internal_vec_d_scaled_entry(_a, NULL, i, pre,
+            _out[i] = d_internal_vec_scaled_entry(_a, NULL, i, pre,
                                                       power) / root;
         }
     }
@@ -1956,34 +1955,34 @@ d_vec_d_normalize_c(
 }
 
 D_MATH_FN_RT void
-d_vec_d_normalize(
+d_vec_normalize(
     double*       _out,
     const double* _a,
     size_t        _count
 )
 {
-    const double n = d_math_d_sqrt(d_vec_d_norm_squared(_a, _count));
+    const double n = d_math_sqrt(d_vec_norm_squared(_a, _count));
     double       largest = (double)0;
 
     // in range: over the norm, as ever
-    if (d_internal_vec_d_in_range(n))
+    if (d_internal_vec_in_range(n))
     {
-        d_vec_d_divide(_out, _a, n, _count);
+        d_vec_divide(_out, _a, n, _count);
 
         return;
     }
 
-    largest = d_internal_vec_d_largest(_a, NULL, _count);
+    largest = d_internal_vec_largest(_a, NULL, _count);
 
     // the zero vector stays zero
     if (largest == (double)0)
     {
-        d_vec_d_fill(_out, _count, (double)0);
+        d_vec_fill(_out, _count, (double)0);
     }
     // a NaN or an infinity: over the norm, as ever
     else if (!(largest > (double)0))
     {
-        d_vec_d_divide(_out, _a, n, _count);
+        d_vec_divide(_out, _a, n, _count);
     }
     // the vector scaled by a power of two first, which leaves its direction
     else
@@ -1993,14 +1992,14 @@ d_vec_d_normalize(
         double    root  = (double)0;
         size_t i     = 0u;
 
-        d_internal_vec_d_power_of(largest, &pre, &power);
-        root = d_math_d_sqrt(
-                   d_internal_vec_d_scaled_sum(_a, NULL, _count, pre,
+        d_internal_vec_power_of(largest, &pre, &power);
+        root = d_math_sqrt(
+                   d_internal_vec_scaled_sum(_a, NULL, _count, pre,
                                                  power));
 
         for (i = 0u; i < _count; ++i)
         {
-            _out[i] = d_internal_vec_d_scaled_entry(_a, NULL, i, pre,
+            _out[i] = d_internal_vec_scaled_entry(_a, NULL, i, pre,
                                                       power) / root;
         }
     }
@@ -2017,7 +2016,7 @@ d_vec_d_normalize(
 // the norms are where their product would leave the range; angle clamps it
 // into [-1, 1] first, so rounding past 1 gives 0, not NaN.
 
-// d_internal_vec_d_along
+// d_internal_vec_along
 //   _out = _a's projection onto _onto, or where _reject what is left of _a;
 // _out may be either input. In range - _onto's squared norm d from MIN/EPS
 // to MAX, the compensated dot p 0 or its ratio to d from MIN/EPS to MAX -
@@ -2031,7 +2030,7 @@ d_vec_d_normalize(
 // subnormals, so that a projection in range is computed in range wherever
 // its operands lie.
 D_MATH_FN void
-d_internal_vec_d_along(
+d_internal_vec_along(
     double*       _out,
     const double* _a,
     const double* _onto,
@@ -2039,12 +2038,12 @@ d_internal_vec_d_along(
     bool          _reject
 )
 {
-    const double d        = d_vec_d_norm_squared(_onto, _count);
-    const double p        = d_vec_d_dot(_a, _onto, _count);
+    const double d        = d_vec_norm_squared(_onto, _count);
+    const double p        = d_vec_dot(_a, _onto, _count);
     const double ap       = (p < (double)0) ? -p : p;
     const double lo       = DBL_MIN / DBL_EPSILON;
-    const double la       = d_internal_vec_d_largest(_a, NULL, _count);
-    const double lb       = d_internal_vec_d_largest(_onto, NULL, _count);
+    const double la       = d_internal_vec_largest(_a, NULL, _count);
+    const double lb       = d_internal_vec_largest(_onto, NULL, _count);
     const bool in_range =
         ( (d >= lo) && (d <= DBL_MAX) &&
           ( (ap == (double)0) ||
@@ -2078,9 +2077,9 @@ d_internal_vec_d_along(
     }
 
     {
-        const int ka = d_internal_vec_d_exponent_of(la);
-        const int kb = d_internal_vec_d_exponent_of(lb);
-        const double ps = d_internal_vec_d_dot2_scaled(_a, 1u, _onto, 1u,
+        const int ka = d_internal_vec_exponent_of(la);
+        const int kb = d_internal_vec_exponent_of(lb);
+        const double ps = d_internal_vec_dot2_scaled(_a, 1u, _onto, 1u,
                                                       _count, ka, kb);
         double       ds = (double)0;
         double       rs = (double)0;
@@ -2088,7 +2087,7 @@ d_internal_vec_d_along(
         // the scaled squared norm, summed as norm_squared sums
         for (i = 0u; i < _count; ++i)
         {
-            const double b      = d_internal_vec_d_scaled(_onto[i], kb);
+            const double b      = d_internal_vec_scaled(_onto[i], kb);
             const double square = b * b;
 
             ds += square;
@@ -2099,8 +2098,8 @@ d_internal_vec_d_along(
         // each component from the inputs before it is written
         for (i = 0u; i < _count; ++i)
         {
-            const double b     = d_internal_vec_d_scaled(_onto[i], kb);
-            const double along = d_internal_vec_d_scaled(rs * b, -ka);
+            const double b     = d_internal_vec_scaled(_onto[i], kb);
+            const double along = d_internal_vec_scaled(rs * b, -ka);
 
             _out[i] = _reject ? (_a[i] - along) : along;
         }
@@ -2110,60 +2109,60 @@ d_internal_vec_d_along(
 }
 
 D_MATH_FN void
-d_vec_d_project(
+d_vec_project(
     double*       _out,
     const double* _a,
     const double* _onto,
     size_t        _count
 )
 {
-    d_internal_vec_d_along(_out, _a, _onto, _count, false);
+    d_internal_vec_along(_out, _a, _onto, _count, false);
 
     return;
 }
 
 D_MATH_FN void
-d_vec_d_reject(
+d_vec_reject(
     double*       _out,
     const double* _a,
     const double* _from,
     size_t        _count
 )
 {
-    d_internal_vec_d_along(_out, _a, _from, _count, true);
+    d_internal_vec_along(_out, _a, _from, _count, true);
 
     return;
 }
 
 D_MATH_FN double
-d_vec_d_cos_angle_c(
+d_vec_cos_angle_c(
     const double* _a,
     const double* _b,
     size_t        _count
 )
 {
-    const double na = d_math_d_sqrt_c(d_vec_d_norm_squared(_a, _count));
-    const double nb = d_math_d_sqrt_c(d_vec_d_norm_squared(_b, _count));
+    const double na = d_math_sqrt_c(d_vec_norm_squared(_a, _count));
+    const double nb = d_math_sqrt_c(d_vec_norm_squared(_b, _count));
     const double d  = na * nb;
     double       la = (double)0;
     double       lb = (double)0;
 
     // in range: the dot product over the norms' product, as ever
-    if ( (d_internal_vec_d_in_range_c(na)) &&
-         (d_internal_vec_d_in_range_c(nb)) &&
+    if ( (d_internal_vec_in_range_c(na)) &&
+         (d_internal_vec_in_range_c(nb)) &&
          (d <= DBL_MAX) )
     {
-        return d_vec_d_dot(_a, _b, _count) / d;
+        return d_vec_dot(_a, _b, _count) / d;
     }
 
-    la = d_internal_vec_d_largest(_a, NULL, _count);
-    lb = d_internal_vec_d_largest(_b, NULL, _count);
+    la = d_internal_vec_largest(_a, NULL, _count);
+    lb = d_internal_vec_largest(_b, NULL, _count);
 
     // a NaN or an infinity: as ever
     if ( (la < (double)0) ||
          (lb < (double)0) )
     {
-        return (d > (double)0) ? (d_vec_d_dot(_a, _b, _count) / d) : (double)0;
+        return (d > (double)0) ? (d_vec_dot(_a, _b, _count) / d) : (double)0;
     }
 
     // a zero vector: 0
@@ -2182,14 +2181,14 @@ d_vec_d_cos_angle_c(
         double    dot = (double)0;
         size_t i   = 0u;
 
-        d_internal_vec_d_power_of(la, &pa, &wa);
-        d_internal_vec_d_power_of(lb, &pb, &wb);
+        d_internal_vec_power_of(la, &pa, &wa);
+        d_internal_vec_power_of(lb, &pb, &wb);
 
         for (i = 0u; i < _count; ++i)
         {
-            const double x       = d_internal_vec_d_scaled_entry(_a, NULL, i,
+            const double x       = d_internal_vec_scaled_entry(_a, NULL, i,
                                                                 pa, wa);
-            const double y       = d_internal_vec_d_scaled_entry(_b, NULL, i,
+            const double y       = d_internal_vec_scaled_entry(_b, NULL, i,
                                                                 pb, wb);
             const double product = x * y;
 
@@ -2197,11 +2196,11 @@ d_vec_d_cos_angle_c(
         }
 
         {
-            const double sa = d_math_d_sqrt_c(
-                               d_internal_vec_d_scaled_sum(_a, NULL, _count,
+            const double sa = d_math_sqrt_c(
+                               d_internal_vec_scaled_sum(_a, NULL, _count,
                                                              pa, wa));
-            const double sb = d_math_d_sqrt_c(
-                               d_internal_vec_d_scaled_sum(_b, NULL, _count,
+            const double sb = d_math_sqrt_c(
+                               d_internal_vec_scaled_sum(_b, NULL, _count,
                                                              pb, wb));
             const double ds = sa * sb;
 
@@ -2211,34 +2210,34 @@ d_vec_d_cos_angle_c(
 }
 
 D_MATH_FN_RT double
-d_vec_d_cos_angle(
+d_vec_cos_angle(
     const double* _a,
     const double* _b,
     size_t        _count
 )
 {
-    const double na = d_math_d_sqrt(d_vec_d_norm_squared(_a, _count));
-    const double nb = d_math_d_sqrt(d_vec_d_norm_squared(_b, _count));
+    const double na = d_math_sqrt(d_vec_norm_squared(_a, _count));
+    const double nb = d_math_sqrt(d_vec_norm_squared(_b, _count));
     const double d  = na * nb;
     double       la = (double)0;
     double       lb = (double)0;
 
     // in range: the dot product over the norms' product, as ever
-    if ( (d_internal_vec_d_in_range(na)) &&
-         (d_internal_vec_d_in_range(nb)) &&
+    if ( (d_internal_vec_in_range(na)) &&
+         (d_internal_vec_in_range(nb)) &&
          (d <= DBL_MAX) )
     {
-        return d_vec_d_dot(_a, _b, _count) / d;
+        return d_vec_dot(_a, _b, _count) / d;
     }
 
-    la = d_internal_vec_d_largest(_a, NULL, _count);
-    lb = d_internal_vec_d_largest(_b, NULL, _count);
+    la = d_internal_vec_largest(_a, NULL, _count);
+    lb = d_internal_vec_largest(_b, NULL, _count);
 
     // a NaN or an infinity: as ever
     if ( (la < (double)0) ||
          (lb < (double)0) )
     {
-        return (d > (double)0) ? (d_vec_d_dot(_a, _b, _count) / d) : (double)0;
+        return (d > (double)0) ? (d_vec_dot(_a, _b, _count) / d) : (double)0;
     }
 
     // a zero vector: 0
@@ -2257,14 +2256,14 @@ d_vec_d_cos_angle(
         double    dot = (double)0;
         size_t i   = 0u;
 
-        d_internal_vec_d_power_of(la, &pa, &wa);
-        d_internal_vec_d_power_of(lb, &pb, &wb);
+        d_internal_vec_power_of(la, &pa, &wa);
+        d_internal_vec_power_of(lb, &pb, &wb);
 
         for (i = 0u; i < _count; ++i)
         {
-            const double x       = d_internal_vec_d_scaled_entry(_a, NULL, i,
+            const double x       = d_internal_vec_scaled_entry(_a, NULL, i,
                                                                 pa, wa);
-            const double y       = d_internal_vec_d_scaled_entry(_b, NULL, i,
+            const double y       = d_internal_vec_scaled_entry(_b, NULL, i,
                                                                 pb, wb);
             const double product = x * y;
 
@@ -2272,11 +2271,11 @@ d_vec_d_cos_angle(
         }
 
         {
-            const double sa = d_math_d_sqrt(
-                               d_internal_vec_d_scaled_sum(_a, NULL, _count,
+            const double sa = d_math_sqrt(
+                               d_internal_vec_scaled_sum(_a, NULL, _count,
                                                              pa, wa));
-            const double sb = d_math_d_sqrt(
-                               d_internal_vec_d_scaled_sum(_b, NULL, _count,
+            const double sb = d_math_sqrt(
+                               d_internal_vec_scaled_sum(_b, NULL, _count,
                                                              pb, wb));
             const double ds = sa * sb;
 
@@ -2286,28 +2285,28 @@ d_vec_d_cos_angle(
 }
 
 D_MATH_FN double
-d_vec_d_angle_c(
+d_vec_angle_c(
     const double* _a,
     const double* _b,
     size_t        _count
 )
 {
-    const double c = d_vec_d_cos_angle_c(_a, _b, _count);
+    const double c = d_vec_cos_angle_c(_a, _b, _count);
 
-    return d_math_d_acos_c( (c > (double)1)  ? (double)1  :
+    return d_math_acos_c( (c > (double)1)  ? (double)1  :
                               (c < (double)-1) ? (double)-1 : c );
 }
 
 D_MATH_FN_RT double
-d_vec_d_angle(
+d_vec_angle(
     const double* _a,
     const double* _b,
     size_t        _count
 )
 {
-    const double c = d_vec_d_cos_angle(_a, _b, _count);
+    const double c = d_vec_cos_angle(_a, _b, _count);
 
-    return d_math_d_acos( (c > (double)1)  ? (double)1  :
+    return d_math_acos( (c > (double)1)  ? (double)1  :
                             (c < (double)-1) ? (double)-1 : c );
 }
 
@@ -2316,7 +2315,7 @@ d_vec_d_angle(
 // equal is component-wise ==; equals allows each component _tolerance.
 
 D_MATH_FN bool
-d_vec_d_equal(
+d_vec_equal(
     const double* _a,
     const double* _b,
     size_t        _count
@@ -2336,7 +2335,7 @@ d_vec_d_equal(
 }
 
 D_MATH_FN bool
-d_vec_d_equals(
+d_vec_equals(
     const double* _a,
     const double* _b,
     double        _tolerance,

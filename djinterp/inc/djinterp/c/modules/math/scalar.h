@@ -19,13 +19,12 @@
 *
 * HOW TO USE
 * ----------
-*   Include it from C or C++. d_math_d_abs, _copysign and _is_finite,
-* d_math_d_min and _max, IEEE 754-2019's minimum and maximum, d_math_d_min_num
-* and _max_num, which pass a NaN over, d_math_d_clamp, d_math_d_lerp, and
-* d_math_d_ldexp and _frexp; abs, copysign, is_finite, ldexp and frexp have _c
-* forms too. Each name comes for each family, _f, _d and _ld after d_math_, as
-* d_math_d_sqrt; in C++ the family's own name, d_math_sqrt, is overloaded on
-* the three.
+*   Include it from C or C++. d_math_abs, _copysign and _is_finite, d_math_min
+* and _max, IEEE 754-2019's minimum and maximum, d_math_min_num and _max_num,
+* which pass a NaN over, d_math_clamp, d_math_lerp, and d_math_ldexp and
+* _frexp; abs, copysign, is_finite, ldexp and frexp have _c forms too. Each
+* name comes for each family, _f, _d and _ld after d_math_, as d_math_sqrt; in
+* C++ the family's own name, d_math_sqrt, is overloaded on the three.
 *
 * OPTIONS
 * -------
@@ -549,14 +548,14 @@ d_math_f_frexp(
 // 2.1    Internal helpers
 //------------------------------------------------------------------------------
 
-// d_internal_math_d_sign_set
+// d_internal_math_sign_set
 //   whether _x's sign bit is set: a negative value, -0, or a NaN whose sign
 // is set. No comparison sees a zero's sign or a NaN's: GCC and Clang read it
 // with copysign, a builtin either evaluates in a constant expression;
 // elsewhere a NaN counts as positive, and -0 is told by 1 / _x, -inf for -0
 // at run time but no constant expression (as tangent.h's negative is).
 D_MATH_FN bool
-d_internal_math_d_sign_set(
+d_internal_math_sign_set(
     double _x
 )
 {
@@ -589,26 +588,26 @@ d_internal_math_d_sign_set(
 // forms.
 
 D_MATH_FN double
-d_math_d_abs_c(
+d_math_abs_c(
     double _x
 )
 {
     // negating flips the sign bit alone, a NaN's too
-    return d_internal_math_d_sign_set(_x) ? -_x : _x;
+    return d_internal_math_sign_set(_x) ? -_x : _x;
 }
 
 D_MATH_FN double
-d_math_d_copysign_c(
+d_math_copysign_c(
     double _x,
     double _y
 )
 {
-    return (d_internal_math_d_sign_set(_x) !=
-            d_internal_math_d_sign_set(_y)) ? -_x : _x;
+    return (d_internal_math_sign_set(_x) !=
+            d_internal_math_sign_set(_y)) ? -_x : _x;
 }
 
 D_MATH_FN bool
-d_math_d_is_finite_c(
+d_math_is_finite_c(
     double _x
 )
 {
@@ -619,7 +618,7 @@ d_math_d_is_finite_c(
 }
 
 D_MATH_FN_RT double
-d_math_d_abs(
+d_math_abs(
     double _x
 )
 {
@@ -631,7 +630,7 @@ d_math_d_abs(
 }
 
 D_MATH_FN_RT double
-d_math_d_copysign(
+d_math_copysign(
     double _x,
     double _y
 )
@@ -640,14 +639,14 @@ d_math_d_copysign(
     return std::copysign(_x, _y);
 #elif defined(__cplusplus)
     // C++ before C++11 has no copysign: the pure-arithmetic form serves
-    return d_math_d_copysign_c(_x, _y);
+    return d_math_copysign_c(_x, _y);
 #else
     return copysign(_x, _y);
 #endif
 }
 
 D_MATH_FN_RT bool
-d_math_d_is_finite(
+d_math_is_finite(
     double _x
 )
 {
@@ -655,7 +654,7 @@ d_math_d_is_finite(
     return std::isfinite(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no isfinite: the pure-arithmetic form serves
-    return d_math_d_is_finite_c(_x);
+    return d_math_is_finite_c(_x);
 #else
     return (isfinite(_x) != 0);
 #endif
@@ -675,7 +674,7 @@ d_math_d_is_finite(
 // form.
 
 D_MATH_FN double
-d_math_d_min(
+d_math_min(
     double _x,
     double _y
 )
@@ -702,11 +701,11 @@ d_math_d_min(
     }
 
     // equal: two zeros give -0 where either is -0
-    return d_internal_math_d_sign_set(_x) ? _x : _y;
+    return d_internal_math_sign_set(_x) ? _x : _y;
 }
 
 D_MATH_FN double
-d_math_d_max(
+d_math_max(
     double _x,
     double _y
 )
@@ -733,11 +732,11 @@ d_math_d_max(
     }
 
     // equal: two zeros give +0 where either is +0
-    return d_internal_math_d_sign_set(_x) ? _y : _x;
+    return d_internal_math_sign_set(_x) ? _y : _x;
 }
 
 D_MATH_FN double
-d_math_d_min_num(
+d_math_min_num(
     double _x,
     double _y
 )
@@ -753,11 +752,11 @@ d_math_d_min_num(
         return _x;
     }
 
-    return d_math_d_min(_x, _y);
+    return d_math_min(_x, _y);
 }
 
 D_MATH_FN double
-d_math_d_max_num(
+d_math_max_num(
     double _x,
     double _y
 )
@@ -773,17 +772,17 @@ d_math_d_max_num(
         return _x;
     }
 
-    return d_math_d_max(_x, _y);
+    return d_math_max(_x, _y);
 }
 
 D_MATH_FN double
-d_math_d_clamp(
+d_math_clamp(
     double _x,
     double _lo,
     double _hi
 )
 {
-    return d_math_d_min(d_math_d_max(_x, _lo), _hi);
+    return d_math_min(d_math_max(_x, _lo), _hi);
 }
 
 // 2.4    Interpolation
@@ -798,7 +797,7 @@ d_math_d_clamp(
 // this header (its pragma, and ISO modes' own), so it answers to the bit.
 
 D_MATH_FN double
-d_math_d_lerp(
+d_math_lerp(
     double _a,
     double _b,
     double _t
@@ -856,14 +855,14 @@ d_math_d_lerp(
 // library's ldexp and frexp, exact too, and the two agree bit for bit.
 
 D_MATH_FN double
-d_math_d_ldexp_c(
+d_math_ldexp_c(
     double _x,
     int    _n
 )
 {
     // a zero, an infinity, NaN: itself
     if ( (_x == (double)0) ||
-         (!d_math_d_is_finite_c(_x)) )
+         (!d_math_is_finite_c(_x)) )
     {
         return _x;
     }
@@ -879,12 +878,12 @@ d_math_d_ldexp_c(
         // finite value has overflowed
         if (n > top)
         {
-            y *= d_internal_math_d_pow2(top);
+            y *= d_internal_math_pow2(top);
             n -= top;
 
             if (n > top)
             {
-                y *= d_internal_math_d_pow2(top);
+                y *= d_internal_math_pow2(top);
                 n -= top;
 
                 if (n > top)
@@ -900,12 +899,12 @@ d_math_d_ldexp_c(
         // the last
         else if (n < bottom)
         {
-            y *= d_internal_math_d_pow2(bottom + DBL_MANT_DIG);
+            y *= d_internal_math_pow2(bottom + DBL_MANT_DIG);
             n -= bottom + DBL_MANT_DIG;
 
             if (n < bottom)
             {
-                y *= d_internal_math_d_pow2(bottom + DBL_MANT_DIG);
+                y *= d_internal_math_pow2(bottom + DBL_MANT_DIG);
                 n -= bottom + DBL_MANT_DIG;
 
                 if (n < bottom)
@@ -916,19 +915,19 @@ d_math_d_ldexp_c(
         }
 
         // the last step, 2^n a normal power: the one rounding
-        return y * d_internal_math_d_pow2(n);
+        return y * d_internal_math_pow2(n);
     }
 }
 
 D_MATH_FN double
-d_math_d_frexp_c(
+d_math_frexp_c(
     double _x,
     int*   _exponent
 )
 {
     // a zero, an infinity, NaN: itself, exponent 0
     if ( (_x == (double)0) ||
-         (!d_math_d_is_finite_c(_x)) )
+         (!d_math_is_finite_c(_x)) )
     {
         *_exponent = 0;
 
@@ -942,13 +941,13 @@ d_math_d_frexp_c(
         // a subnormal: up by 2^P first, exactly, into the normal range
         if (a < DBL_MIN)
         {
-            a     *= d_internal_math_d_pow2(DBL_MANT_DIG);
+            a     *= d_internal_math_pow2(DBL_MANT_DIG);
             shift  = DBL_MANT_DIG;
         }
 
         {
-            const struct dj_internal_math_d_binade b =
-                d_internal_math_d_binade_of(a);
+            const struct dj_internal_math_binade b =
+                d_internal_math_binade_of(a);
             // a / 2^E lies in [1, 2), exactly: its half is the fraction
             const double fraction = (a / b.power) / (double)2;
 
@@ -960,7 +959,7 @@ d_math_d_frexp_c(
 }
 
 D_MATH_FN_RT double
-d_math_d_ldexp(
+d_math_ldexp(
     double _x,
     int    _n
 )
@@ -973,7 +972,7 @@ d_math_d_ldexp(
 }
 
 D_MATH_FN_RT double
-d_math_d_frexp(
+d_math_frexp(
     double _x,
     int*   _exponent
 )
@@ -1435,8 +1434,9 @@ d_math_ld_frexp(
 //==============================================================================
 // 4.  ONE NAME FOR EVERY FAMILY (C++)
 //==============================================================================
-// C++ only: the kernels above under one name each, chosen by argument type,
-// so a C++ template serves float, double and long double alike.
+// C++ only: the float and long double kernels above under the double
+// kernels' plain names, chosen by argument type, so a C++ template serves
+// float, double and long double alike.
 
 
 D_MATH_FN float
@@ -1579,148 +1579,6 @@ d_math_frexp(
 )
 {
     return d_math_f_frexp(_x, _exponent);
-}
-
-D_MATH_FN double
-d_math_abs_c(
-    double _x
-)
-{
-    return d_math_d_abs_c(_x);
-}
-
-D_MATH_FN double
-d_math_copysign_c(
-    double _x,
-    double _y
-)
-{
-    return d_math_d_copysign_c(_x, _y);
-}
-
-D_MATH_FN bool
-d_math_is_finite_c(
-    double _x
-)
-{
-    return d_math_d_is_finite_c(_x);
-}
-
-D_MATH_FN_RT double
-d_math_abs(
-    double _x
-)
-{
-    return d_math_d_abs(_x);
-}
-
-D_MATH_FN_RT double
-d_math_copysign(
-    double _x,
-    double _y
-)
-{
-    return d_math_d_copysign(_x, _y);
-}
-
-D_MATH_FN_RT bool
-d_math_is_finite(
-    double _x
-)
-{
-    return d_math_d_is_finite(_x);
-}
-
-D_MATH_FN double
-d_math_min(
-    double _x,
-    double _y
-)
-{
-    return d_math_d_min(_x, _y);
-}
-
-D_MATH_FN double
-d_math_max(
-    double _x,
-    double _y
-)
-{
-    return d_math_d_max(_x, _y);
-}
-
-D_MATH_FN double
-d_math_min_num(
-    double _x,
-    double _y
-)
-{
-    return d_math_d_min_num(_x, _y);
-}
-
-D_MATH_FN double
-d_math_max_num(
-    double _x,
-    double _y
-)
-{
-    return d_math_d_max_num(_x, _y);
-}
-
-D_MATH_FN double
-d_math_clamp(
-    double _x,
-    double _lo,
-    double _hi
-)
-{
-    return d_math_d_clamp(_x, _lo, _hi);
-}
-
-D_MATH_FN double
-d_math_lerp(
-    double _a,
-    double _b,
-    double _t
-)
-{
-    return d_math_d_lerp(_a, _b, _t);
-}
-
-D_MATH_FN double
-d_math_ldexp_c(
-    double _x,
-    int    _n
-)
-{
-    return d_math_d_ldexp_c(_x, _n);
-}
-
-D_MATH_FN double
-d_math_frexp_c(
-    double _x,
-    int*   _exponent
-)
-{
-    return d_math_d_frexp_c(_x, _exponent);
-}
-
-D_MATH_FN_RT double
-d_math_ldexp(
-    double _x,
-    int    _n
-)
-{
-    return d_math_d_ldexp(_x, _n);
-}
-
-D_MATH_FN_RT double
-d_math_frexp(
-    double _x,
-    int*   _exponent
-)
-{
-    return d_math_d_frexp(_x, _exponent);
 }
 
 D_MATH_FN long double

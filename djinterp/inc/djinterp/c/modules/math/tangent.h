@@ -17,10 +17,10 @@
 *
 * HOW TO USE
 * ----------
-*   Include it from C or C++. d_math_d_tan, _atan and _atan2 call the C
-* library; their _c forms compute the same in pure arithmetic. Each name comes
-* for each family, _f, _d and _ld after d_math_, as d_math_d_sqrt; in C++ the
-* family's own name, d_math_sqrt, is overloaded on the three.
+*   Include it from C or C++. d_math_tan, _atan and _atan2 call the C library;
+* their _c forms compute the same in pure arithmetic. Each name comes for each
+* family, _f, _d and _ld after d_math_, as d_math_sqrt; in C++ the family's own
+* name, d_math_sqrt, is overloaded on the three.
 *
 * OPTIONS
 * -------
@@ -467,7 +467,7 @@ d_math_f_atan2(
 // stays -0. tan is the C library's.
 
 D_MATH_FN double
-d_math_d_tan_c(
+d_math_tan_c(
     double _x
 )
 {
@@ -475,7 +475,7 @@ d_math_d_tan_c(
     if (!( (_x <= DBL_MAX) &&
            (_x >= -DBL_MAX) ))
     {
-        return d_internal_math_d_nan();
+        return d_internal_math_nan();
     }
 
     // zero, of either sign, is its own tangent
@@ -488,12 +488,12 @@ d_math_d_tan_c(
         const struct dj_internal_math_ld_pair result =
             d_internal_math_ld_tan_of((long double)_x);
 
-        return d_internal_math_d_round_pair(result.high, result.low);
+        return d_internal_math_round_pair(result.high, result.low);
     }
 }
 
 D_MATH_FN_RT double
-d_math_d_tan(
+d_math_tan(
     double _x
 )
 {
@@ -512,7 +512,7 @@ d_math_d_tan(
 // atan is the C library's.
 
 D_MATH_FN double
-d_math_d_atan_c(
+d_math_atan_c(
     double _x
 )
 {
@@ -527,12 +527,12 @@ d_math_d_atan_c(
         const struct dj_internal_math_ld_pair result =
             d_internal_math_ld_atan_of((long double)_x);
 
-        return d_internal_math_d_round_pair(result.high, result.low);
+        return d_internal_math_round_pair(result.high, result.low);
     }
 }
 
 D_MATH_FN_RT double
-d_math_d_atan(
+d_math_atan(
     double _x
 )
 {
@@ -553,13 +553,13 @@ d_math_d_atan(
 // infinite x +-pi/4, or +-3pi/4 for -inf; a finite y against an infinite x
 // +-0, or +-pi for -inf. NaN in either gives NaN. atan2 is the C library's.
 
-// d_internal_math_d_negative
+// d_internal_math_negative
 //   whether _x is negative, -0 among them. No comparison sees a zero's sign:
 // GCC and Clang read it with copysign, a builtin either evaluates in a
 // constant expression; elsewhere it is 1 / _x, -inf for -0 at run time but no
 // constant expression.
 D_MATH_FN bool
-d_internal_math_d_negative(
+d_internal_math_negative(
     double _x
 )
 {
@@ -576,12 +576,12 @@ d_internal_math_d_negative(
 #endif
 }
 
-// d_internal_math_d_turns
+// d_internal_math_turns
 //   _quarters pi/2 + atan(_u), or less it when _minus is true, rounded once
 // to the family and negated when _negative is true: atan2's values at the
 // zeros and infinities - pi/2, pi, pi/4, 3pi/4 - by the kernel of the rest.
 D_MATH_FN double
-d_internal_math_d_turns(
+d_internal_math_turns(
     long double _u,
     int         _quarters,
     bool        _minus,
@@ -591,14 +591,14 @@ d_internal_math_d_turns(
     const struct dj_internal_math_ld_pair angle =
         d_internal_math_ld_atan_reduced(_u, 0.0L, _quarters, _minus);
     const double value =
-        d_internal_math_d_round_pair(angle.high, angle.low);
+        d_internal_math_round_pair(angle.high, angle.low);
 
     return _negative ? -value
                      : value;
 }
 
 D_MATH_FN double
-d_math_d_atan2_c(
+d_math_atan2_c(
     double _y,
     double _x
 )
@@ -615,8 +615,8 @@ d_math_d_atan2_c(
     }
 
     {
-        const bool y_negative = d_internal_math_d_negative(_y);
-        const bool x_negative = d_internal_math_d_negative(_x);
+        const bool y_negative = d_internal_math_negative(_y);
+        const bool x_negative = d_internal_math_negative(_x);
         const bool y_infinite = !( (_y <= DBL_MAX) &&
                                    (_y >= -DBL_MAX) );
         const bool x_infinite = !( (_x <= DBL_MAX) &&
@@ -626,7 +626,7 @@ d_math_d_atan2_c(
         // negatives
         if (_y == (double)0)
         {
-            return x_negative ? d_internal_math_d_turns(0.0L, 2, false,
+            return x_negative ? d_internal_math_turns(0.0L, 2, false,
                                                           y_negative)
                               : _y;
         }
@@ -636,22 +636,22 @@ d_math_d_atan2_c(
              ( (y_infinite) &&
                (!x_infinite) ) )
         {
-            return d_internal_math_d_turns(0.0L, 1, false, y_negative);
+            return d_internal_math_turns(0.0L, 1, false, y_negative);
         }
 
         // both infinite: +-pi/4, or +-3pi/4 toward -inf
         if (y_infinite)
         {
-            return x_negative ? d_internal_math_d_turns(1.0L, 2, true,
+            return x_negative ? d_internal_math_turns(1.0L, 2, true,
                                                           y_negative)
-                              : d_internal_math_d_turns(1.0L, 0, false,
+                              : d_internal_math_turns(1.0L, 0, false,
                                                           y_negative);
         }
 
         // y finite, x infinite: +-0, or +-pi toward -inf
         if (x_infinite)
         {
-            return x_negative ? d_internal_math_d_turns(0.0L, 2, false,
+            return x_negative ? d_internal_math_turns(0.0L, 2, false,
                                                           y_negative)
                               : (y_negative ? -(double)0
                                             : (double)0);
@@ -662,13 +662,13 @@ d_math_d_atan2_c(
                 d_internal_math_ld_atan2_of((long double)_y,
                                             (long double)_x);
 
-            return d_internal_math_d_round_pair(result.high, result.low);
+            return d_internal_math_round_pair(result.high, result.low);
         }
     }
 }
 
 D_MATH_FN_RT double
-d_math_d_atan2(
+d_math_atan2(
     double _y,
     double _x
 )
@@ -912,8 +912,9 @@ d_math_ld_atan2(
 //==============================================================================
 // 5.  ONE NAME FOR EVERY FAMILY (C++)
 //==============================================================================
-// C++ only: the kernels above under one name each, chosen by argument type,
-// so a C++ template serves float, double and long double alike.
+// C++ only: the float and long double kernels above under the double
+// kernels' plain names, chosen by argument type, so a C++ template serves
+// float, double and long double alike.
 
 
 D_MATH_FN float
@@ -964,56 +965,6 @@ d_math_atan2(
 )
 {
     return d_math_f_atan2(_y, _x);
-}
-
-D_MATH_FN double
-d_math_tan_c(
-    double _x
-)
-{
-    return d_math_d_tan_c(_x);
-}
-
-D_MATH_FN_RT double
-d_math_tan(
-    double _x
-)
-{
-    return d_math_d_tan(_x);
-}
-
-D_MATH_FN double
-d_math_atan_c(
-    double _x
-)
-{
-    return d_math_d_atan_c(_x);
-}
-
-D_MATH_FN_RT double
-d_math_atan(
-    double _x
-)
-{
-    return d_math_d_atan(_x);
-}
-
-D_MATH_FN double
-d_math_atan2_c(
-    double _y,
-    double _x
-)
-{
-    return d_math_d_atan2_c(_y, _x);
-}
-
-D_MATH_FN_RT double
-d_math_atan2(
-    double _y,
-    double _x
-)
-{
-    return d_math_d_atan2(_y, _x);
 }
 
 D_MATH_FN long double

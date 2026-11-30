@@ -20,11 +20,11 @@
 *
 * HOW TO USE
 * ----------
-*   Include it from C or C++. d_math_d_sqrt, _asin, _acos, _sin and _cos call
-* the C library; d_math_d_sqrt_c and the other _c forms compute the same in
-* pure arithmetic. Each name comes for each family, _f, _d and _ld after
-* d_math_, as d_math_d_sqrt; in C++ the family's own name, d_math_sqrt, is
-* overloaded on the three.
+*   Include it from C or C++. d_math_sqrt, _asin, _acos, _sin and _cos call the
+* C library; d_math_sqrt_c and the other _c forms compute the same in pure
+* arithmetic. Each name comes for each family, _f, _d and _ld after d_math_, as
+* d_math_sqrt; in C++ the family's own name, d_math_sqrt, is overloaded on the
+* three.
 *
 * OPTIONS
 * -------
@@ -1889,19 +1889,19 @@ d_math_f_cos(
 // 3.1    Internal helpers
 //------------------------------------------------------------------------------
 
-// dj_internal_math_d_pair
+// dj_internal_math_pair
 //   struct: a value as an unevaluated sum, high + low, the low part below the
 // high part's rounding.
-struct dj_internal_math_d_pair
+struct dj_internal_math_pair
 {
     double high;
     double low;
 };
 
-// d_internal_math_d_nan
+// d_internal_math_nan
 //   a quiet NaN: a constant expression where the build defines NAN.
 D_MATH_FN double
-d_internal_math_d_nan(void)
+d_internal_math_nan(void)
 {
 #if defined(NAN)
     return (double)NAN;
@@ -1910,7 +1910,7 @@ d_internal_math_d_nan(void)
 #endif
 }
 
-// d_internal_math_d_round_pair
+// d_internal_math_round_pair
 //   a kernel's _hi + _lo rounded once to the family's type: _hi is the sum
 // rounded to long double, and converting it rounds again, which is the same
 // rounding but where _hi lies exactly between two values of the type - the
@@ -1919,7 +1919,7 @@ d_internal_math_d_nan(void)
 // type's range is an infinity, but for the midpoint above the largest finite
 // value with the sum below it, which rounds there. A long double is _hi.
 D_MATH_FN double
-d_internal_math_d_round_pair(
+d_internal_math_round_pair(
     long double _hi,
     long double _lo
 )
@@ -1935,7 +1935,7 @@ d_internal_math_d_round_pair(
          (_hi >= -LDBL_MAX) )
     {
         const long double gap = (long double)DBL_MAX -
-                                (long double)d_math_d_next_down(DBL_MAX);
+                                (long double)d_math_next_down(DBL_MAX);
         const long double mid = (near > (double)0) ?
                                     ((long double)DBL_MAX + (gap / 2.0L)) :
                                     (-(long double)DBL_MAX - (gap / 2.0L));
@@ -1954,7 +1954,7 @@ d_internal_math_d_round_pair(
     if ( (rest > 0.0L) &&
          (_lo > 0.0L) )
     {
-        const double up = d_math_d_next_up(near);
+        const double up = d_math_next_up(near);
 
         if ((rest + rest) == ((long double)up - (long double)near))
         {
@@ -1966,7 +1966,7 @@ d_internal_math_d_round_pair(
     if ( (rest < 0.0L) &&
          (_lo < 0.0L) )
     {
-        const double down = d_math_d_next_down(near);
+        const double down = d_math_next_down(near);
 
         if ((rest + rest) == ((long double)down - (long double)near))
         {
@@ -1977,29 +1977,29 @@ d_internal_math_d_round_pair(
     return near;
 }
 
-// d_internal_math_d_abs
+// d_internal_math_abs
 //   |_x| by comparison, as the C++ headers took it (a -0 stays -0); a
 // constant expression, where fabs is not.
 D_MATH_FN double
-d_internal_math_d_abs(
+d_internal_math_abs(
     double _x
 )
 {
     return (_x < (double)0) ? -_x : _x;
 }
 
-// d_internal_math_d_square_exact
+// d_internal_math_square_exact
 //   _c * _c exactly, as high + low: the low part by a fused multiply-add
 // where the target has one for double, and otherwise by Dekker's product,
 // the factors split by Veltkamp's constant 2^ceil(P/2) + 1 (float_order.h);
 // both exact, so both give the same bits (math_common.h, section 5). _c must
 // be normal and its square finite.
-D_MATH_FN struct dj_internal_math_d_pair
-d_internal_math_d_square_exact(
+D_MATH_FN struct dj_internal_math_pair
+d_internal_math_square_exact(
     double _c
 )
 {
-    struct dj_internal_math_d_pair result = { (double)0, (double)0 };
+    struct dj_internal_math_pair result = { (double)0, (double)0 };
 
 #if D_MATH_DBL_FMA
     if (D_MATH_RUN_TIME())
@@ -2011,7 +2011,7 @@ d_internal_math_d_square_exact(
     }
 #endif  // D_MATH_DBL_FMA
 
-    const double split = d_internal_math_d_veltkamp();
+    const double split = d_internal_math_veltkamp();
     const double t     = split * _c;
     const double hi    = t - (t - _c);
     const double lo    = _c - hi;
@@ -2023,32 +2023,32 @@ d_internal_math_d_square_exact(
     return result;
 }
 
-// dj_internal_math_d_wide
+// dj_internal_math_wide
 //   struct: an unsigned integer of two dj_math_umax limbs, high * 2^bits + low.
-struct dj_internal_math_d_wide
+struct dj_internal_math_wide
 {
     dj_math_umax high;
     dj_math_umax low;
 };
 
-// d_internal_math_d_limb_bits
+// d_internal_math_limb_bits
 //   the bits of dj_math_umax.
 D_MATH_FN int
-d_internal_math_d_limb_bits(void)
+d_internal_math_limb_bits(void)
 {
     return (int)(sizeof(dj_math_umax) * 8u);
 }
 
-// d_internal_math_d_wide_shift
+// d_internal_math_wide_shift
 //   _value * 2^_shift as two limbs, for 0 < _shift < the limb's bits.
-D_MATH_FN struct dj_internal_math_d_wide
-d_internal_math_d_wide_shift(
+D_MATH_FN struct dj_internal_math_wide
+d_internal_math_wide_shift(
     dj_math_umax _value,
     int          _shift
 )
 {
-    const int bits = d_internal_math_d_limb_bits();
-    struct dj_internal_math_d_wide result = { 0u, 0u };
+    const int bits = d_internal_math_limb_bits();
+    struct dj_internal_math_wide result = { 0u, 0u };
 
     result.high = _value >> ((bits - _shift) % bits);
     result.low  = _value << (_shift % bits);
@@ -2056,22 +2056,22 @@ d_internal_math_d_wide_shift(
     return result;
 }
 
-// d_internal_math_d_wide_square
+// d_internal_math_wide_square
 //   _a * _a as two limbs: _a split into half-limbs, so each partial product
 // fits one limb, and the cross term added twice with its carries.
-D_MATH_FN struct dj_internal_math_d_wide
-d_internal_math_d_wide_square(
+D_MATH_FN struct dj_internal_math_wide
+d_internal_math_wide_square(
     dj_math_umax _a
 )
 {
-    const int          half  = d_internal_math_d_limb_bits() / 2;
+    const int          half  = d_internal_math_limb_bits() / 2;
     const dj_math_umax mask  = (((dj_math_umax)1) << half) - 1u;
     const dj_math_umax ah    = _a >> half;
     const dj_math_umax al    = _a & mask;
     const dj_math_umax cross = ah * al;
     const dj_math_umax lo_in = cross << half;
     const dj_math_umax hi_in = cross >> half;
-    struct dj_internal_math_d_wide result = { 0u, 0u };
+    struct dj_internal_math_wide result = { 0u, 0u };
     int pass = 0;
 
     result.high = ah * ah;
@@ -2087,12 +2087,12 @@ d_internal_math_d_wide_square(
     return result;
 }
 
-// d_internal_math_d_wide_less
+// d_internal_math_wide_less
 //   whether _a < _b.
 D_MATH_FN bool
-d_internal_math_d_wide_less(
-    struct dj_internal_math_d_wide _a,
-    struct dj_internal_math_d_wide _b
+d_internal_math_wide_less(
+    struct dj_internal_math_wide _a,
+    struct dj_internal_math_wide _b
 )
 {
     return ( (_a.high < _b.high) ||
@@ -2100,7 +2100,7 @@ d_internal_math_d_wide_less(
                (_a.low < _b.low) ) );
 }
 
-// d_internal_math_d_sqrt_settle
+// d_internal_math_sqrt_settle
 //   the last bit of the root of _m in [1, 4), settled in integers: with S =
 // 2^(P-1), the root is R / S for an integer R, the midpoint above it is
 // (2R + 1) / 2S, and sqrt(m) passes it exactly when 4 S M > (2R + 1)^2, M =
@@ -2108,16 +2108,16 @@ d_internal_math_d_wide_less(
 // floating-point evaluation method - an x87's excess precision, which
 // breaks Dekker's product, included - and in constant evaluation.
 D_MATH_FN double
-d_internal_math_d_sqrt_settle(
+d_internal_math_sqrt_settle(
     double _m,
     double _root
 )
 {
-    const double          scale = d_internal_math_d_pow2(DBL_MANT_DIG - 1);
+    const double          scale = d_internal_math_pow2(DBL_MANT_DIG - 1);
     const dj_math_umax s     = (dj_math_umax)scale;
     const dj_math_umax m     = (dj_math_umax)(_m * scale);
-    const struct dj_internal_math_d_wide four_s_m =
-        d_internal_math_d_wide_shift(m, DBL_MANT_DIG + 1);
+    const struct dj_internal_math_wide four_s_m =
+        d_internal_math_wide_shift(m, DBL_MANT_DIG + 1);
     dj_math_umax      r     = (_root >= (double)2) ? ((2u * s) - 1u)
                                                 : (dj_math_umax)(_root * scale);
     int               tries = 0;
@@ -2125,8 +2125,8 @@ d_internal_math_d_sqrt_settle(
     // up while the root lies past the midpoint above...
     for (tries = 0;
          ( (tries < 4) &&
-           (d_internal_math_d_wide_less(
-                d_internal_math_d_wide_square((2u * r) + 1u),
+           (d_internal_math_wide_less(
+                d_internal_math_wide_square((2u * r) + 1u),
                 four_s_m)) );
          ++tries)
     {
@@ -2137,9 +2137,9 @@ d_internal_math_d_sqrt_settle(
     for (tries = 0;
          ( (tries < 4) &&
            (r > s) &&
-           (d_internal_math_d_wide_less(
+           (d_internal_math_wide_less(
                 four_s_m,
-                d_internal_math_d_wide_square((2u * r) - 1u))) );
+                d_internal_math_wide_square((2u * r) - 1u))) );
          ++tries)
     {
         --r;
@@ -2148,31 +2148,31 @@ d_internal_math_d_sqrt_settle(
     return ((double)r / scale);
 }
 
-// dj_internal_math_d_digits
+// dj_internal_math_digits
 //   struct: a whole number in digits of 16 bits, the least first, each held
 // in a dj_math_umax: a digit times a digit, with a digit and a carry added,
 // stays below 2^32, which the narrowest dj_math_umax holds. Room for numbers
 // below 2^(2P+4): sqrt_settle_digits's, where two limbs do not hold them -
 // S M, the largest, lies below 2^(2P).
-struct dj_internal_math_d_digits
+struct dj_internal_math_digits
 {
     dj_math_umax digit[2 * ((DBL_MANT_DIG + 17) / 16)];
 };
 
-// d_internal_math_d_digit_count
-//   the digits a dj_internal_math_d_digits holds.
+// d_internal_math_digit_count
+//   the digits a dj_internal_math_digits holds.
 D_MATH_FN int
-d_internal_math_d_digit_count(void)
+d_internal_math_digit_count(void)
 {
     return (2 * ((DBL_MANT_DIG + 17) / 16));
 }
 
-// d_internal_math_d_digits_of
+// d_internal_math_digits_of
 //   the whole part of _value, from 0 to below 2^64, in digits: its two
 // 32-bit halves first, each a whole number that converts exactly, whatever
 // precision the build evaluates the family in.
-D_MATH_FN struct dj_internal_math_d_digits
-d_internal_math_d_digits_of(
+D_MATH_FN struct dj_internal_math_digits
+d_internal_math_digits_of(
     double _value
 )
 {
@@ -2180,7 +2180,7 @@ d_internal_math_d_digits_of(
     const dj_math_umax high = (dj_math_umax)(_value / word);
     const dj_math_umax low  =
         (dj_math_umax)(_value - ((double)high * word));
-    struct dj_internal_math_d_digits result = { { 0u } };
+    struct dj_internal_math_digits result = { { 0u } };
 
     result.digit[0] = low & 0xFFFFu;
     result.digit[1] = (low >> 16) & 0xFFFFu;
@@ -2190,18 +2190,18 @@ d_internal_math_d_digits_of(
     return result;
 }
 
-// d_internal_math_d_digits_value
+// d_internal_math_digits_value
 //   _a as a value of the family, from the most significant digit down:
 // exact while _a lies below 2^P, as every partial sum does then.
 D_MATH_FN double
-d_internal_math_d_digits_value(
-    struct dj_internal_math_d_digits _a
+d_internal_math_digits_value(
+    struct dj_internal_math_digits _a
 )
 {
     double result = (double)0;
     int    k      = 0;
 
-    for (k = d_internal_math_d_digit_count() - 1; k >= 0; --k)
+    for (k = d_internal_math_digit_count() - 1; k >= 0; --k)
     {
         result = (result * (double)65536) + (double)_a.digit[k];
     }
@@ -2209,21 +2209,21 @@ d_internal_math_d_digits_value(
     return result;
 }
 
-// d_internal_math_d_digits_step
+// d_internal_math_digits_step
 //   _a + 1 where _up, and else _a - 1, _a above 0: a carry or a borrow taken
 // up the digits.
-D_MATH_FN struct dj_internal_math_d_digits
-d_internal_math_d_digits_step(
-    struct dj_internal_math_d_digits _a,
-    bool                             _up
+D_MATH_FN struct dj_internal_math_digits
+d_internal_math_digits_step(
+    struct dj_internal_math_digits _a,
+    bool                           _up
 )
 {
-    struct dj_internal_math_d_digits result = _a;
+    struct dj_internal_math_digits result = _a;
     int k = 0;
 
     // a digit that can take the step takes it, and ends the carry or the
     // borrow; one that cannot wraps, and passes it on
-    for (k = 0; k < d_internal_math_d_digit_count(); ++k)
+    for (k = 0; k < d_internal_math_digit_count(); ++k)
     {
         if (_up)
         {
@@ -2252,22 +2252,22 @@ d_internal_math_d_digits_step(
     return result;
 }
 
-// d_internal_math_d_digits_shift
+// d_internal_math_digits_shift
 //   _a * 2^_bits: each digit moved up _bits / 16 places and _bits % 16 bits,
 // what passes 16 bits carried into the next. The product must fit.
-D_MATH_FN struct dj_internal_math_d_digits
-d_internal_math_d_digits_shift(
-    struct dj_internal_math_d_digits _a,
-    int                              _bits
+D_MATH_FN struct dj_internal_math_digits
+d_internal_math_digits_shift(
+    struct dj_internal_math_digits _a,
+    int                            _bits
 )
 {
     const int    whole = _bits / 16;
     const int    part  = _bits % 16;
     dj_math_umax carry = 0u;
     int          k     = 0;
-    struct dj_internal_math_d_digits result = { { 0u } };
+    struct dj_internal_math_digits result = { { 0u } };
 
-    for (k = 0; (k + whole) < d_internal_math_d_digit_count(); ++k)
+    for (k = 0; (k + whole) < d_internal_math_digit_count(); ++k)
     {
         const dj_math_umax moved = (_a.digit[k] << part) | carry;
 
@@ -2278,32 +2278,32 @@ d_internal_math_d_digits_shift(
     return result;
 }
 
-// d_internal_math_d_low_digit_count
+// d_internal_math_low_digit_count
 //   the digits, the lowest, that sqrt_settle_digits takes its residual in:
 // P + 9 bits or more, so that the residual, below 2^(P+4) in size, keeps its
 // sign in their top bit.
 D_MATH_FN int
-d_internal_math_d_low_digit_count(void)
+d_internal_math_low_digit_count(void)
 {
     return ((DBL_MANT_DIG + 24) / 16);
 }
 
-// d_internal_math_d_digits_low_add
+// d_internal_math_digits_low_add
 //   _a + _b where _up, and else _a - _b, in the low digits alone, modulo
 // 2^16 to their count: a digit at a time, the carry or the borrow taken into
 // the next, and the one out of the top dropped. The digits above are 0.
-D_MATH_FN struct dj_internal_math_d_digits
-d_internal_math_d_digits_low_add(
-    struct dj_internal_math_d_digits _a,
-    struct dj_internal_math_d_digits _b,
-    bool                             _up
+D_MATH_FN struct dj_internal_math_digits
+d_internal_math_digits_low_add(
+    struct dj_internal_math_digits _a,
+    struct dj_internal_math_digits _b,
+    bool                           _up
 )
 {
     dj_math_umax carry = 0u;
     int          k     = 0;
-    struct dj_internal_math_d_digits result = { { 0u } };
+    struct dj_internal_math_digits result = { { 0u } };
 
-    for (k = 0; k < d_internal_math_d_low_digit_count(); ++k)
+    for (k = 0; k < d_internal_math_low_digit_count(); ++k)
     {
         if (_up)
         {
@@ -2326,20 +2326,20 @@ d_internal_math_d_digits_low_add(
     return result;
 }
 
-// d_internal_math_d_digits_low_square
+// d_internal_math_digits_low_square
 //   _a * _a in the low digits alone, modulo 2^16 to their count: only the
 // products of two digits that land there, each added in with the digit
 // already there and the carry, which stays below 2^32; the carry out of the
 // top dropped.
-D_MATH_FN struct dj_internal_math_d_digits
-d_internal_math_d_digits_low_square(
-    struct dj_internal_math_d_digits _a
+D_MATH_FN struct dj_internal_math_digits
+d_internal_math_digits_low_square(
+    struct dj_internal_math_digits _a
 )
 {
-    const int low = d_internal_math_d_low_digit_count();
+    const int low = d_internal_math_low_digit_count();
     int       i   = 0;
     int       j   = 0;
-    struct dj_internal_math_d_digits result = { { 0u } };
+    struct dj_internal_math_digits result = { { 0u } };
 
     for (i = 0; i < low; ++i)
     {
@@ -2358,28 +2358,28 @@ d_internal_math_d_digits_low_square(
     return result;
 }
 
-// d_internal_math_d_digits_negative
+// d_internal_math_digits_negative
 //   whether the low digits, read in two's complement, are below 0: the top
 // bit of the top one.
 D_MATH_FN bool
-d_internal_math_d_digits_negative(
-    struct dj_internal_math_d_digits _a
+d_internal_math_digits_negative(
+    struct dj_internal_math_digits _a
 )
 {
-    return ((_a.digit[d_internal_math_d_low_digit_count() - 1] >> 15) != 0u);
+    return ((_a.digit[d_internal_math_low_digit_count() - 1] >> 15) != 0u);
 }
 
-// d_internal_math_d_digits_less
+// d_internal_math_digits_less
 //   whether _a < _b: the most significant digit that differs decides.
 D_MATH_FN bool
-d_internal_math_d_digits_less(
-    struct dj_internal_math_d_digits _a,
-    struct dj_internal_math_d_digits _b
+d_internal_math_digits_less(
+    struct dj_internal_math_digits _a,
+    struct dj_internal_math_digits _b
 )
 {
     int k = 0;
 
-    for (k = d_internal_math_d_digit_count() - 1; k >= 0; --k)
+    for (k = d_internal_math_digit_count() - 1; k >= 0; --k)
     {
         if (_a.digit[k] != _b.digit[k])
         {
@@ -2390,7 +2390,7 @@ d_internal_math_d_digits_less(
     return false;
 }
 
-// d_internal_math_d_sqrt_settle_digits
+// d_internal_math_sqrt_settle_digits
 //   sqrt_settle where two limbs do not hold (2^(P+1))^2 - a double where
 // dj_math_umax has 32 bits - in digits of 16 bits instead, exact in
 // integers, so that nothing depends on how the build evaluates floating
@@ -2404,70 +2404,70 @@ d_internal_math_d_digits_less(
 // in a wider register than the family's leaves within a step or two of it.
 // For a precision P up to 63, so that M and R lie below 2^64.
 D_MATH_FN double
-d_internal_math_d_sqrt_settle_digits(
+d_internal_math_sqrt_settle_digits(
     double _m,
     double _root
 )
 {
-    const double scale = d_internal_math_d_pow2(DBL_MANT_DIG - 1);
-    const struct dj_internal_math_d_digits s =
-        d_internal_math_d_digits_of(scale);
+    const double scale = d_internal_math_pow2(DBL_MANT_DIG - 1);
+    const struct dj_internal_math_digits s =
+        d_internal_math_digits_of(scale);
     // R from the root's whole part in units of 1 / S, below 2S
     const double top = ((double)2 * scale) - (double)1;
-    struct dj_internal_math_d_digits r =
-        d_internal_math_d_digits_of((_root >= (double)2) ? top
+    struct dj_internal_math_digits r =
+        d_internal_math_digits_of((_root >= (double)2) ? top
                                                         : (_root * scale));
     // G = S M - R^2 + (R - 1), M = m S
-    struct dj_internal_math_d_digits g =
-        d_internal_math_d_digits_low_add(
-            d_internal_math_d_digits_low_add(
-                d_internal_math_d_digits_shift(
-                    d_internal_math_d_digits_of(_m * scale),
+    struct dj_internal_math_digits g =
+        d_internal_math_digits_low_add(
+            d_internal_math_digits_low_add(
+                d_internal_math_digits_shift(
+                    d_internal_math_digits_of(_m * scale),
                     DBL_MANT_DIG - 1),
-                d_internal_math_d_digits_low_square(r),
+                d_internal_math_digits_low_square(r),
                 false),
-            d_internal_math_d_digits_step(r, false),
+            d_internal_math_digits_step(r, false),
             true);
     // G - 2R
-    struct dj_internal_math_d_digits next =
-        d_internal_math_d_digits_low_add(
+    struct dj_internal_math_digits next =
+        d_internal_math_digits_low_add(
             g,
-            d_internal_math_d_digits_low_add(r, r, true),
+            d_internal_math_digits_low_add(r, r, true),
             false);
     int tries = 0;
 
     // up while the root lies past the midpoint above...
     for (tries = 0;
          ( (tries < 4) &&
-           (!d_internal_math_d_digits_negative(next)) );
+           (!d_internal_math_digits_negative(next)) );
          ++tries)
     {
         g    = next;
-        r    = d_internal_math_d_digits_step(r, true);
-        next = d_internal_math_d_digits_low_add(
+        r    = d_internal_math_digits_step(r, true);
+        next = d_internal_math_digits_low_add(
                    g,
-                   d_internal_math_d_digits_low_add(r, r, true),
+                   d_internal_math_digits_low_add(r, r, true),
                    false);
     }
 
     // ...down while it lies short of the midpoint below (from 1 it cannot)
     for (tries = 0;
          ( (tries < 4) &&
-           (d_internal_math_d_digits_negative(g)) &&
-           (d_internal_math_d_digits_less(s, r)) );
+           (d_internal_math_digits_negative(g)) &&
+           (d_internal_math_digits_less(s, r)) );
          ++tries)
     {
-        r = d_internal_math_d_digits_step(r, false);
-        g = d_internal_math_d_digits_low_add(
+        r = d_internal_math_digits_step(r, false);
+        g = d_internal_math_digits_low_add(
                 g,
-                d_internal_math_d_digits_low_add(r, r, true),
+                d_internal_math_digits_low_add(r, r, true),
                 true);
     }
 
-    return (d_internal_math_d_digits_value(r) / scale);
+    return (d_internal_math_digits_value(r) / scale);
 }
 
-// d_internal_math_d_sqrt_unit
+// d_internal_math_sqrt_unit
 //   the correctly rounded square root of _m in [1, 4): Newton's iteration
 // from a line within 6% of it - six steps pass any precision to a quad's -
 // then the last bit settled. Where two limbs hold (2^(P+1))^2 - float, and
@@ -2480,7 +2480,7 @@ d_internal_math_d_sqrt_settle_digits(
 // product, against the midpoints with the root's neighbours: arithmetic
 // that is its own evaluation format, so that no excess precision intervenes.
 D_MATH_FN double
-d_internal_math_d_sqrt_unit(
+d_internal_math_sqrt_unit(
     double _m
 )
 {
@@ -2495,9 +2495,9 @@ d_internal_math_d_sqrt_unit(
     }
 
     // the last bit, in integers where they reach
-    if (((2 * DBL_MANT_DIG) + 2) <= (2 * d_internal_math_d_limb_bits()))
+    if (((2 * DBL_MANT_DIG) + 2) <= (2 * d_internal_math_limb_bits()))
     {
-        return d_internal_math_d_sqrt_settle(_m, root);
+        return d_internal_math_sqrt_settle(_m, root);
     }
 
     // in digits where they do not, for a precision below 64: Dekker's
@@ -2505,27 +2505,27 @@ d_internal_math_d_sqrt_unit(
     // x87, by clang even where long double is a double
     if (DBL_MANT_DIG < 64)
     {
-        return d_internal_math_d_sqrt_settle_digits(_m, root);
+        return d_internal_math_sqrt_settle_digits(_m, root);
     }
 
     // the last bit: up past the upper midpoint, down past the lower one
     for (tries = 0; tries < 3; ++tries)
     {
-        const struct dj_internal_math_d_pair square =
-            d_internal_math_d_square_exact(root);
+        const struct dj_internal_math_pair square =
+            d_internal_math_square_exact(root);
         const double residual = (_m - square.high) - square.low;
-        const struct dj_internal_math_d_binade b =
-            d_internal_math_d_binade_of(root);
+        const struct dj_internal_math_binade b =
+            d_internal_math_binade_of(root);
         const double above = b.power * DBL_EPSILON;
         const double below = (root == b.power) ? (above / (double)2) : above;
 
         if ((residual - (root * above)) > ((above * above) / (double)4))
         {
-            root = d_math_d_next_up(root);
+            root = d_math_next_up(root);
         }
         else if ((residual + (root * below)) < ((below * below) / (double)4))
         {
-            root = d_math_d_next_down(root);
+            root = d_math_next_down(root);
         }
         else
         {
@@ -2548,7 +2548,7 @@ d_internal_math_d_sqrt_unit(
 // negative or NaN gives NaN, +inf stays +inf.
 
 D_MATH_FN double
-d_math_d_sqrt_c(
+d_math_sqrt_c(
     double _x
 )
 {
@@ -2563,28 +2563,28 @@ d_math_d_sqrt_c(
     // a negative value has none
     if (_x < (double)0)
     {
-        return d_internal_math_d_nan();
+        return d_internal_math_nan();
     }
 
     {
         // a subnormal is first scaled into the normal range by an even power
         const int lift  = (_x < DBL_MIN) ? (((DBL_MANT_DIG + 1) / 2) * 2) : 0;
-        const double value = (lift > 0) ? (_x * d_internal_math_d_pow2(lift))
+        const double value = (lift > 0) ? (_x * d_internal_math_pow2(lift))
                                      : _x;
-        const struct dj_internal_math_d_binade b =
-            d_internal_math_d_binade_of(value);
+        const struct dj_internal_math_binade b =
+            d_internal_math_binade_of(value);
         // value = m * 4^k with m in [1, 4); k = floor(E / 2)
         const int k = (b.exponent >= 0) ? (b.exponent / 2)
                                         : -((1 - b.exponent) / 2);
-        const double m = value / d_internal_math_d_pow2(2 * k);
+        const double m = value / d_internal_math_pow2(2 * k);
 
-        return ( d_internal_math_d_sqrt_unit(m) *
-                 d_internal_math_d_pow2(k - (lift / 2)) );
+        return ( d_internal_math_sqrt_unit(m) *
+                 d_internal_math_pow2(k - (lift / 2)) );
     }
 }
 
 D_MATH_FN_RT double
-d_math_d_sqrt(
+d_math_sqrt(
     double _x
 )
 {
@@ -2617,7 +2617,7 @@ d_math_d_sqrt(
 // a zero's sign, and acos(1) is +0.
 
 D_MATH_FN double
-d_math_d_asin_c(
+d_math_asin_c(
     double _x
 )
 {
@@ -2632,19 +2632,19 @@ d_math_d_asin_c(
     if (!( (_x >= (double)-1) &&
            (_x <= (double)1) ))
     {
-        return d_internal_math_d_nan();
+        return d_internal_math_nan();
     }
 
     {
         const struct dj_internal_math_ld_pair result =
             d_internal_math_ld_asin_of((long double)_x);
 
-        return d_internal_math_d_round_pair(result.high, result.low);
+        return d_internal_math_round_pair(result.high, result.low);
     }
 }
 
 D_MATH_FN_RT double
-d_math_d_asin(
+d_math_asin(
     double _x
 )
 {
@@ -2656,7 +2656,7 @@ d_math_d_asin(
 }
 
 D_MATH_FN double
-d_math_d_acos_c(
+d_math_acos_c(
     double _x
 )
 {
@@ -2664,19 +2664,19 @@ d_math_d_acos_c(
     if (!( (_x >= (double)-1) &&
            (_x <= (double)1) ))
     {
-        return d_internal_math_d_nan();
+        return d_internal_math_nan();
     }
 
     {
         const struct dj_internal_math_ld_pair result =
             d_internal_math_ld_acos_of((long double)_x);
 
-        return d_internal_math_d_round_pair(result.high, result.low);
+        return d_internal_math_round_pair(result.high, result.low);
     }
 }
 
 D_MATH_FN_RT double
-d_math_d_acos(
+d_math_acos(
     double _x
 )
 {
@@ -2697,7 +2697,7 @@ d_math_d_acos(
 // NaN and an infinity give NaN; -0 stays -0 for sin.
 
 D_MATH_FN double
-d_math_d_sin_c(
+d_math_sin_c(
     double _x
 )
 {
@@ -2705,7 +2705,7 @@ d_math_d_sin_c(
     if (!( (_x <= DBL_MAX) &&
            (_x >= -DBL_MAX) ))
     {
-        return d_internal_math_d_nan();
+        return d_internal_math_nan();
     }
 
     // zero, of either sign, is its own sine
@@ -2718,12 +2718,12 @@ d_math_d_sin_c(
         const struct dj_internal_math_ld_pair result =
             d_internal_math_ld_trig((long double)_x, false);
 
-        return d_internal_math_d_round_pair(result.high, result.low);
+        return d_internal_math_round_pair(result.high, result.low);
     }
 }
 
 D_MATH_FN double
-d_math_d_cos_c(
+d_math_cos_c(
     double _x
 )
 {
@@ -2731,19 +2731,19 @@ d_math_d_cos_c(
     if (!( (_x <= DBL_MAX) &&
            (_x >= -DBL_MAX) ))
     {
-        return d_internal_math_d_nan();
+        return d_internal_math_nan();
     }
 
     {
         const struct dj_internal_math_ld_pair result =
             d_internal_math_ld_trig((long double)_x, true);
 
-        return d_internal_math_d_round_pair(result.high, result.low);
+        return d_internal_math_round_pair(result.high, result.low);
     }
 }
 
 D_MATH_FN_RT double
-d_math_d_sin(
+d_math_sin(
     double _x
 )
 {
@@ -2755,7 +2755,7 @@ d_math_d_sin(
 }
 
 D_MATH_FN_RT double
-d_math_d_cos(
+d_math_cos(
     double _x
 )
 {
@@ -3628,8 +3628,9 @@ d_math_ld_cos(
 //==============================================================================
 // 5.  ONE NAME FOR EVERY FAMILY (C++)
 //==============================================================================
-// C++ only: the kernels above under one name each, chosen by argument type,
-// so a C++ template serves float, double and long double alike.
+// C++ only: the float and long double kernels above under the double
+// kernels' plain names, chosen by argument type, so a C++ template serves
+// float, double and long double alike.
 
 
 D_MATH_FN float
@@ -3710,86 +3711,6 @@ d_math_cos(
 )
 {
     return d_math_f_cos(_x);
-}
-
-D_MATH_FN double
-d_math_sqrt_c(
-    double _x
-)
-{
-    return d_math_d_sqrt_c(_x);
-}
-
-D_MATH_FN_RT double
-d_math_sqrt(
-    double _x
-)
-{
-    return d_math_d_sqrt(_x);
-}
-
-D_MATH_FN double
-d_math_asin_c(
-    double _x
-)
-{
-    return d_math_d_asin_c(_x);
-}
-
-D_MATH_FN_RT double
-d_math_asin(
-    double _x
-)
-{
-    return d_math_d_asin(_x);
-}
-
-D_MATH_FN double
-d_math_acos_c(
-    double _x
-)
-{
-    return d_math_d_acos_c(_x);
-}
-
-D_MATH_FN_RT double
-d_math_acos(
-    double _x
-)
-{
-    return d_math_d_acos(_x);
-}
-
-D_MATH_FN double
-d_math_sin_c(
-    double _x
-)
-{
-    return d_math_d_sin_c(_x);
-}
-
-D_MATH_FN_RT double
-d_math_sin(
-    double _x
-)
-{
-    return d_math_d_sin(_x);
-}
-
-D_MATH_FN double
-d_math_cos_c(
-    double _x
-)
-{
-    return d_math_d_cos_c(_x);
-}
-
-D_MATH_FN_RT double
-d_math_cos(
-    double _x
-)
-{
-    return d_math_d_cos(_x);
 }
 
 D_MATH_FN long double

@@ -87,47 +87,47 @@ TABLE OF CONTENTS
 // precision, as mat.h's does, and solve_fast is the elimination alone.
 // Needing no root, each comes once, a constant expression from C++14.
 
-// d_internal_cmat_d_mul, d_internal_cmat_d_div
+// d_internal_cmat_mul, d_internal_cmat_div
 //   cplx.h's product and quotient, compiled once in a translation unit and
 // called, where the kernels below would otherwise each take a copy of them
 // at every call.
 D_MATH_FN_KERNEL struct dj_cplx_d
-d_internal_cmat_d_mul(
+d_internal_cmat_mul(
     struct dj_cplx_d _z,
     struct dj_cplx_d _w
 )
 {
-    return d_cplx_d_mul(_z,
+    return d_cplx_mul(_z,
                           _w);
 }
 
 D_MATH_FN_KERNEL struct dj_cplx_d
-d_internal_cmat_d_div(
+d_internal_cmat_div(
     struct dj_cplx_d _z,
     struct dj_cplx_d _w
 )
 {
-    return d_cplx_d_div(_z,
+    return d_cplx_div(_z,
                           _w);
 }
 
-// d_internal_cmat_d_abs1
+// d_internal_cmat_abs1
 //   |re| + |im| of _z: the magnitude LAPACK pivots by, needing no root.
 D_MATH_FN double
-d_internal_cmat_d_abs1(
+d_internal_cmat_abs1(
     struct dj_cplx_d _z
 )
 {
-    const double a = d_internal_math_d_abs(_z.part[0]);
-    const double b = d_internal_math_d_abs(_z.part[1]);
+    const double a = d_internal_math_abs(_z.part[0]);
+    const double b = d_internal_math_abs(_z.part[1]);
 
     return a + b;
 }
 
-// d_internal_cmat_d_is_zero
+// d_internal_cmat_is_zero
 //   whether both parts of _z are zero.
 D_MATH_FN bool
-d_internal_cmat_d_is_zero(
+d_internal_cmat_is_zero(
     struct dj_cplx_d _z
 )
 {
@@ -135,34 +135,34 @@ d_internal_cmat_d_is_zero(
              (_z.part[1] == (double)0) );
 }
 
-// d_internal_cmat_d_less_product
+// d_internal_cmat_less_product
 //   _a - _b _c, the product cplx.h's, then the difference part by part.
 D_MATH_FN_KERNEL struct dj_cplx_d
-d_internal_cmat_d_less_product(
+d_internal_cmat_less_product(
     struct dj_cplx_d _a,
     struct dj_cplx_d _b,
     struct dj_cplx_d _c
 )
 {
-    return d_cplx_d_sub(_a,
-                          d_internal_cmat_d_mul(_b,
+    return d_cplx_sub(_a,
+                          d_internal_cmat_mul(_b,
                                          _c));
 }
 
-// d_internal_cmat_d_part_products
+// d_internal_cmat_part_products
 //   *_acc plus part _p of _a _x, negated where _minus: the real part's
 // products re re and -im im, the imaginary part's re im and im re, each
 // factor scaled first by 2^-_ka (_a's) or 2^-_kx (_x's) where either is not
 // 0.
 D_MATH_FN void
-d_internal_cmat_d_part_products(
-    struct dj_internal_vec_d_acc* _acc,
-    int                           _p,
-    bool                          _minus,
-    struct dj_cplx_d              _a,
-    struct dj_cplx_d              _x,
-    int                           _ka,
-    int                           _kx
+d_internal_cmat_part_products(
+    struct dj_internal_vec_acc* _acc,
+    int                         _p,
+    bool                        _minus,
+    struct dj_cplx_d            _a,
+    struct dj_cplx_d            _x,
+    int                         _ka,
+    int                         _kx
 )
 {
     const bool scaled = ( (_ka != 0) ||
@@ -176,35 +176,35 @@ d_internal_cmat_d_part_products(
     // the factors scaled, where the operands leave the range
     if (scaled)
     {
-        ar = d_internal_vec_d_scaled(ar, _ka);
-        ai = d_internal_vec_d_scaled(ai, _ka);
-        xr = d_internal_vec_d_scaled(xr, _kx);
-        xi = d_internal_vec_d_scaled(xi, _kx);
+        ar = d_internal_vec_scaled(ar, _ka);
+        ai = d_internal_vec_scaled(ai, _ka);
+        xr = d_internal_vec_scaled(xr, _kx);
+        xi = d_internal_vec_scaled(xi, _kx);
     }
 
     // the real part: re re less im im
     if (_p == 0)
     {
-        d_internal_vec_d_acc_add(_acc, ar, xr);
-        d_internal_vec_d_acc_add(_acc, ai, -xi);
+        d_internal_vec_acc_add(_acc, ar, xr);
+        d_internal_vec_acc_add(_acc, ai, -xi);
     }
     // the imaginary part: re im and im re
     else
     {
-        d_internal_vec_d_acc_add(_acc, ar, xi);
-        d_internal_vec_d_acc_add(_acc, ai, xr);
+        d_internal_vec_acc_add(_acc, ar, xi);
+        d_internal_vec_acc_add(_acc, ai, xr);
     }
 
     return;
 }
 
-// d_internal_cmat_d_naive
+// d_internal_cmat_naive
 //   _c + sign sum_k _a[k _sa] (_x[k _sx] + _t[k]) as written, sign -1 where
 // _minus and _t none but where _tailed: each product cplx.h's, then added or
-// subtracted, in order - with _c 0 and no tail, d_cmat_d_multiply_fast's
+// subtracted, in order - with _c 0 and no tail, d_cmat_multiply_fast's
 // entry and the generic kernel's.
 D_MATH_FN_KERNEL struct dj_cplx_d
-d_internal_cmat_d_naive(
+d_internal_cmat_naive(
     struct dj_cplx_d        _c,
     bool                    _minus,
     const struct dj_cplx_d* _a,
@@ -222,29 +222,29 @@ d_internal_cmat_d_naive(
     // each product, then the tail's
     for (k = 0u; k < _n; ++k)
     {
-        const struct dj_cplx_d p = d_internal_cmat_d_mul(_a[k * _sa],
+        const struct dj_cplx_d p = d_internal_cmat_mul(_a[k * _sa],
                                                              _x[k * _sx]);
 
-        acc = _minus ? d_cplx_d_sub(acc, p) : d_cplx_d_add(acc, p);
+        acc = _minus ? d_cplx_sub(acc, p) : d_cplx_add(acc, p);
 
         if (_tailed)
         {
-            const struct dj_cplx_d q = d_internal_cmat_d_mul(_a[k * _sa],
+            const struct dj_cplx_d q = d_internal_cmat_mul(_a[k * _sa],
                                                                  _t[k]);
 
-            acc = _minus ? d_cplx_d_sub(acc, q) : d_cplx_d_add(acc, q);
+            acc = _minus ? d_cplx_sub(acc, q) : d_cplx_add(acc, q);
         }
     }
 
     return acc;
 }
 
-// d_internal_cmat_d_survey
-//   the reach of _z's parts, as vec.h's d_internal_vec_d_reach_of gives a
+// d_internal_cmat_survey
+//   the reach of _z's parts, as vec.h's d_internal_vec_reach_of gives a
 // value's, the larger of it and _reach; *_largest the larger of it and
 // _z's parts' magnitudes.
 D_MATH_FN int
-d_internal_cmat_d_survey(
+d_internal_cmat_survey(
     struct dj_cplx_d _z,
     int              _reach,
     double*          _largest
@@ -255,8 +255,8 @@ d_internal_cmat_d_survey(
 
     for (p = 0; p < 2; ++p)
     {
-        const int r = d_internal_vec_d_reach_of(_z.part[p]);
-        const double a = d_internal_math_d_abs(_z.part[p]);
+        const int r = d_internal_vec_reach_of(_z.part[p]);
+        const double a = d_internal_math_abs(_z.part[p]);
 
         reach = (r > reach) ? r : reach;
 
@@ -270,7 +270,7 @@ d_internal_cmat_d_survey(
     return reach;
 }
 
-// d_internal_cmat_d_dot2
+// d_internal_cmat_dot2
 //   _c + sign sum_k _a[k _sa] (_x[k _sx] + _t[k]), sign -1 where _minus and
 // _t none but where _tailed, each part rounded once from Dot2's pair
 // (vec.h's accumulator): the real part's sum of re re and -im im products,
@@ -281,9 +281,9 @@ d_internal_cmat_d_survey(
 // part of _c far above every product its own; where every product is 0,
 // each part of _c plus 0, +0 for either zero, as vec.h's dot gives it; and
 // where a part is a NaN or an infinity, the formula as written
-// (d_internal_cmat_d_naive).
+// (d_internal_cmat_naive).
 D_MATH_FN_KERNEL struct dj_cplx_d
-d_internal_cmat_d_dot2(
+d_internal_cmat_dot2(
     struct dj_cplx_d        _c,
     bool                    _minus,
     const struct dj_cplx_d* _a,
@@ -310,18 +310,18 @@ d_internal_cmat_d_dot2(
     // each operand's reach and largest part
     for (k = 0u; k < _n; ++k)
     {
-        reach = d_internal_cmat_d_survey(_a[k * _sa], reach, &la);
-        reach = d_internal_cmat_d_survey(_x[k * _sx], reach, &lx);
-        reach = _tailed ? d_internal_cmat_d_survey(_t[k], reach, &lx)
+        reach = d_internal_cmat_survey(_a[k * _sa], reach, &la);
+        reach = d_internal_cmat_survey(_x[k * _sx], reach, &lx);
+        reach = _tailed ? d_internal_cmat_survey(_t[k], reach, &lx)
                         : reach;
     }
 
-    reach = d_internal_cmat_d_survey(_c, reach, &lc);
+    reach = d_internal_cmat_survey(_c, reach, &lc);
 
     // a NaN or an infinity: the formula as written
     if (reach == 2)
     {
-        return d_internal_cmat_d_naive(_c, _minus, _a, _sa, _x, _sx, _t,
+        return d_internal_cmat_naive(_c, _minus, _a, _sa, _x, _sx, _t,
                                          _tailed, _n);
     }
 
@@ -329,15 +329,15 @@ d_internal_cmat_d_dot2(
     if ( (la == (double)0) ||
          (lx == (double)0) )
     {
-        return d_cplx_d_make(_c.part[0] + (double)0,
+        return d_cplx_make(_c.part[0] + (double)0,
                                _c.part[1] + (double)0);
     }
 
     // out of range: each operand by its largest part's power
     if (reach == 1)
     {
-        ka = d_internal_vec_d_exponent_of(la);
-        kx = d_internal_vec_d_exponent_of(lx);
+        ka = d_internal_vec_exponent_of(la);
+        kx = d_internal_vec_exponent_of(lx);
     }
 
     // the products' sum lies below 2^(ka + kx + 2 + bits)
@@ -353,37 +353,37 @@ d_internal_cmat_d_dot2(
         const bool far =
             ( (reach == 1) &&
               (c != (double)0) &&
-              (d_internal_vec_d_exponent_of(c) >
+              (d_internal_vec_exponent_of(c) >
                (ka + kx + bits + DBL_MANT_DIG + 3)) );
-        struct dj_internal_vec_d_acc acc = d_internal_vec_d_acc_of(
-            far ? (double)0 : d_internal_vec_d_scaled(c, ka + kx));
+        struct dj_internal_vec_acc acc = d_internal_vec_acc_of(
+            far ? (double)0 : d_internal_vec_scaled(c, ka + kx));
 
         // each product of the part's two kinds, the tail's with them
         for (k = 0u; k < _n; ++k)
         {
-            d_internal_cmat_d_part_products(&acc, p, _minus, _a[k * _sa],
+            d_internal_cmat_part_products(&acc, p, _minus, _a[k * _sa],
                                               _x[k * _sx], ka, kx);
 
             if (_tailed)
             {
-                d_internal_cmat_d_part_products(&acc, p, _minus,
+                d_internal_cmat_part_products(&acc, p, _minus,
                                                   _a[k * _sa], _t[k], ka, kx);
             }
         }
 
         // a part of _c far above every product: its own
-        out.part[p] = far ? c : d_internal_vec_d_acc_round(acc, ka + kx);
+        out.part[p] = far ? c : d_internal_vec_acc_round(acc, ka + kx);
     }
 
     return out;
 }
 
-// d_cmat_d_multiply
+// d_cmat_multiply
 //   _out (_rows x _cols) = _a (_rows x _inner) * _b (_inner x _cols), each
-// entry's parts rounded once from Dot2's pair (d_internal_cmat_d_dot2);
+// entry's parts rounded once from Dot2's pair (d_internal_cmat_dot2);
 // a vector is a matrix of one column. _out must not be an input.
 D_MATH_FN_KERNEL void
-d_cmat_d_multiply(
+d_cmat_multiply(
     struct dj_cplx_d*       _out,
     const struct dj_cplx_d* _a,
     const struct dj_cplx_d* _b,
@@ -393,7 +393,7 @@ d_cmat_d_multiply(
 )
 {
     const struct dj_cplx_d zero =
-        d_cplx_d_make((double)0, (double)0);
+        d_cplx_make((double)0, (double)0);
     size_t                   i    = 0u;
 
     // each entry, row i of _a by column j of _b
@@ -404,7 +404,7 @@ d_cmat_d_multiply(
         for (j = 0u; j < _cols; ++j)
         {
             _out[(i * _cols) + j] =
-                d_internal_cmat_d_dot2(zero, false, _a + (i * _inner), 1u,
+                d_internal_cmat_dot2(zero, false, _a + (i * _inner), 1u,
                                          _b + j, _cols, _b, false, _inner);
         }
     }
@@ -412,11 +412,11 @@ d_cmat_d_multiply(
     return;
 }
 
-// d_cmat_d_multiply_fast
+// d_cmat_multiply_fast
 //   the product as written: each entry's products cplx.h's, added in order
-// of k (d_internal_cmat_d_naive).
+// of k (d_internal_cmat_naive).
 D_MATH_FN_KERNEL void
-d_cmat_d_multiply_fast(
+d_cmat_multiply_fast(
     struct dj_cplx_d*       _out,
     const struct dj_cplx_d* _a,
     const struct dj_cplx_d* _b,
@@ -426,7 +426,7 @@ d_cmat_d_multiply_fast(
 )
 {
     const struct dj_cplx_d zero =
-        d_cplx_d_make((double)0, (double)0);
+        d_cplx_make((double)0, (double)0);
     size_t                   i    = 0u;
 
     for (i = 0u; i < _rows; ++i)
@@ -436,7 +436,7 @@ d_cmat_d_multiply_fast(
         for (j = 0u; j < _cols; ++j)
         {
             _out[(i * _cols) + j] =
-                d_internal_cmat_d_naive(zero, false, _a + (i * _inner), 1u,
+                d_internal_cmat_naive(zero, false, _a + (i * _inner), 1u,
                                           _b + j, _cols, _b, false, _inner);
         }
     }
@@ -444,7 +444,7 @@ d_cmat_d_multiply_fast(
     return;
 }
 
-// d_cmat_d_lu
+// d_cmat_lu
 //   factors the n-by-n _lu in place into P A = L U - L's multipliers below
 // the diagonal, U on and above - choosing each column's pivot of largest
 // |re| + |im| (the first, among equals). _perm, unless NULL, receives the row
@@ -452,7 +452,7 @@ d_cmat_d_multiply_fast(
 // column was zero, the matrix singular; that column is then skipped, U's
 // diagonal zero there.
 D_MATH_FN_KERNEL bool
-d_cmat_d_lu(
+d_cmat_lu(
     struct dj_cplx_d* _lu,
     size_t            _n,
     size_t*           _perm,
@@ -476,13 +476,13 @@ d_cmat_d_lu(
     for (col = 0u; col < _n; ++col)
     {
         size_t pivot = col;
-        double    maxv  = d_internal_cmat_d_abs1(_lu[(col * _n) + col]);
+        double    maxv  = d_internal_cmat_abs1(_lu[(col * _n) + col]);
         size_t r     = 0u;
 
         // the largest |re| + |im| in the column, at or below the diagonal
         for (r = col + 1u; r < _n; ++r)
         {
-            const double v = d_internal_cmat_d_abs1(_lu[(r * _n) + col]);
+            const double v = d_internal_cmat_abs1(_lu[(r * _n) + col]);
 
             if (v > maxv)
             {
@@ -492,7 +492,7 @@ d_cmat_d_lu(
         }
 
         // a zero column: singular, and nothing to eliminate
-        if (d_internal_cmat_d_is_zero(_lu[(pivot * _n) + col]))
+        if (d_internal_cmat_is_zero(_lu[(pivot * _n) + col]))
         {
             singular = true;
 
@@ -529,14 +529,14 @@ d_cmat_d_lu(
             for (r = col + 1u; r < _n; ++r)
             {
                 const struct dj_cplx_d f =
-                    d_internal_cmat_d_div(_lu[(r * _n) + col], pivot_value);
+                    d_internal_cmat_div(_lu[(r * _n) + col], pivot_value);
                 size_t c = 0u;
 
                 _lu[(r * _n) + col] = f;
 
                 for (c = col + 1u; c < _n; ++c)
                 {
-                    _lu[(r * _n) + c] = d_internal_cmat_d_less_product(
+                    _lu[(r * _n) + c] = d_internal_cmat_less_product(
                         _lu[(r * _n) + c], f, _lu[(col * _n) + c]);
                 }
             }
@@ -546,11 +546,11 @@ d_cmat_d_lu(
     return singular;
 }
 
-// d_cmat_d_lu_solve
-//   solves A _x = _b from d_cmat_d_lu's factors: _b permuted, forward
+// d_cmat_lu_solve
+//   solves A _x = _b from d_cmat_lu's factors: _b permuted, forward
 // through L (unit diagonal), back through U. _x and _b must not overlap.
 D_MATH_FN_KERNEL void
-d_cmat_d_lu_solve(
+d_cmat_lu_solve(
     const struct dj_cplx_d* _lu,
     const size_t*           _perm,
     size_t                  _n,
@@ -568,7 +568,7 @@ d_cmat_d_lu_solve(
 
         for (k = 0u; k < i; ++k)
         {
-            s = d_internal_cmat_d_less_product(s, _lu[(i * _n) + k],
+            s = d_internal_cmat_less_product(s, _lu[(i * _n) + k],
                                                  _x[k]);
         }
 
@@ -583,42 +583,42 @@ d_cmat_d_lu_solve(
 
         for (k = i + 1u; k < _n; ++k)
         {
-            s = d_internal_cmat_d_less_product(s, _lu[(i * _n) + k],
+            s = d_internal_cmat_less_product(s, _lu[(i * _n) + k],
                                                  _x[k]);
         }
 
-        _x[i] = d_internal_cmat_d_div(s, _lu[(i * _n) + i]);
+        _x[i] = d_internal_cmat_div(s, _lu[(i * _n) + i]);
     }
 
     return;
 }
 
-// d_cmat_d_lu_det
+// d_cmat_lu_det
 //   the determinant from the factors: the parity times U's diagonal, in
 // order.
 D_MATH_FN struct dj_cplx_d
-d_cmat_d_lu_det(
+d_cmat_lu_det(
     const struct dj_cplx_d* _lu,
     size_t                  _n,
     double                  _sign
 )
 {
-    struct dj_cplx_d d = d_cplx_d_make(_sign, (double)0);
+    struct dj_cplx_d d = d_cplx_make(_sign, (double)0);
     size_t             i = 0u;
 
     for (i = 0u; i < _n; ++i)
     {
-        d = d_internal_cmat_d_mul(d, _lu[(i * _n) + i]);
+        d = d_internal_cmat_mul(d, _lu[(i * _n) + i]);
     }
 
     return d;
 }
 
-// d_cmat_d_determinant
+// d_cmat_determinant
 //   the determinant of the n-by-n _a, by its LU factors in _scratch (n by
 // n): the parity times U's diagonal; 0 for a singular one.
 D_MATH_FN_KERNEL struct dj_cplx_d
-d_cmat_d_determinant(
+d_cmat_determinant(
     const struct dj_cplx_d* _a,
     struct dj_cplx_d*       _scratch,
     size_t                  _n
@@ -633,22 +633,22 @@ d_cmat_d_determinant(
     }
 
     // a singular matrix: 0
-    if (d_cmat_d_lu(_scratch, _n, NULL, &sign))
+    if (d_cmat_lu(_scratch, _n, NULL, &sign))
     {
-        return d_cplx_d_make((double)0, (double)0);
+        return d_cplx_make((double)0, (double)0);
     }
 
-    return d_cmat_d_lu_det(_scratch, _n, sign);
+    return d_cmat_lu_det(_scratch, _n, sign);
 }
 
-// d_cmat_d_inverse
+// d_cmat_inverse
 //   _out = the inverse of the n-by-n _a, true; or, for a singular one, the
 // zero matrix and false. _scratch holds n * n entries; neither it nor _out
-// may be _a. Gauss-Jordan, as mat.h's d_mat_d_inverse: the pivot the
+// may be _a. Gauss-Jordan, as mat.h's d_mat_inverse: the pivot the
 // first entry of largest |re| + |im| at or below the diagonal, its row
 // divided by it, the others' multiples of it subtracted.
 D_MATH_FN_KERNEL bool
-d_cmat_d_inverse(
+d_cmat_inverse(
     struct dj_cplx_d*       _out,
     struct dj_cplx_d*       _scratch,
     const struct dj_cplx_d* _a,
@@ -668,19 +668,19 @@ d_cmat_d_inverse(
     {
         const bool diagonal = ((k / _n) == (k % _n));
 
-        _out[k] = d_cplx_d_make(diagonal ? (double)1 : (double)0, (double)0);
+        _out[k] = d_cplx_make(diagonal ? (double)1 : (double)0, (double)0);
     }
 
     for (col = 0u; col < _n; ++col)
     {
         size_t pivot = col;
-        double    maxv  = d_internal_cmat_d_abs1(_scratch[(col * _n) + col]);
+        double    maxv  = d_internal_cmat_abs1(_scratch[(col * _n) + col]);
         size_t r     = 0u;
         size_t c     = 0u;
 
         for (r = col + 1u; r < _n; ++r)
         {
-            const double v = d_internal_cmat_d_abs1(_scratch[(r * _n) + col]);
+            const double v = d_internal_cmat_abs1(_scratch[(r * _n) + col]);
 
             if (v > maxv)
             {
@@ -690,11 +690,11 @@ d_cmat_d_inverse(
         }
 
         // no pivot: singular
-        if (d_internal_cmat_d_is_zero(_scratch[(pivot * _n) + col]))
+        if (d_internal_cmat_is_zero(_scratch[(pivot * _n) + col]))
         {
             for (k = 0u; k < (_n * _n); ++k)
             {
-                _out[k] = d_cplx_d_make((double)0, (double)0);
+                _out[k] = d_cplx_make((double)0, (double)0);
             }
 
             return false;
@@ -722,8 +722,8 @@ d_cmat_d_inverse(
             for (c = 0u; c < _n; ++c)
             {
                 _scratch[(col * _n) + c] =
-                    d_internal_cmat_d_div(_scratch[(col * _n) + c], d);
-                _out[(col * _n) + c] = d_internal_cmat_d_div(_out[(col * _n) + c],
+                    d_internal_cmat_div(_scratch[(col * _n) + c], d);
+                _out[(col * _n) + c] = d_internal_cmat_div(_out[(col * _n) + c],
                                                       d);
             }
         }
@@ -737,9 +737,9 @@ d_cmat_d_inverse(
 
                 for (c = 0u; c < _n; ++c)
                 {
-                    _scratch[(r * _n) + c] = d_internal_cmat_d_less_product(
+                    _scratch[(r * _n) + c] = d_internal_cmat_less_product(
                         _scratch[(r * _n) + c], f, _scratch[(col * _n) + c]);
-                    _out[(r * _n) + c] = d_internal_cmat_d_less_product(
+                    _out[(r * _n) + c] = d_internal_cmat_less_product(
                         _out[(r * _n) + c], f, _out[(col * _n) + c]);
                 }
             }
@@ -749,15 +749,15 @@ d_cmat_d_inverse(
     return true;
 }
 
-// d_cmat_d_solve_fast
+// d_cmat_solve_fast
 //   _x = the solution X of A X = B, A n by n and B n by _m, true; or, for a
 // singular A, the zero matrix and false. Gaussian elimination of [A | B]
 // with partial pivoting, the pivot the first entry of largest |re| + |im| at
 // or below the diagonal, then back-substitution, as LAPACK's zgesv: for each
-// column of B the same bits as d_cmat_d_lu and d_cmat_d_lu_solve give.
+// column of B the same bits as d_cmat_lu and d_cmat_lu_solve give.
 // _scratch holds n * n entries; neither it nor _x may be _a or _b.
 D_MATH_FN_KERNEL bool
-d_cmat_d_solve_fast(
+d_cmat_solve_fast(
     struct dj_cplx_d*       _x,
     struct dj_cplx_d*       _scratch,
     const struct dj_cplx_d* _a,
@@ -783,13 +783,13 @@ d_cmat_d_solve_fast(
     for (col = 0u; col < _n; ++col)
     {
         size_t pivot = col;
-        double    maxv  = d_internal_cmat_d_abs1(_scratch[(col * _n) + col]);
+        double    maxv  = d_internal_cmat_abs1(_scratch[(col * _n) + col]);
         size_t r     = 0u;
         size_t c     = 0u;
 
         for (r = col + 1u; r < _n; ++r)
         {
-            const double v = d_internal_cmat_d_abs1(_scratch[(r * _n) + col]);
+            const double v = d_internal_cmat_abs1(_scratch[(r * _n) + col]);
 
             if (v > maxv)
             {
@@ -799,11 +799,11 @@ d_cmat_d_solve_fast(
         }
 
         // no pivot: singular
-        if (d_internal_cmat_d_is_zero(_scratch[(pivot * _n) + col]))
+        if (d_internal_cmat_is_zero(_scratch[(pivot * _n) + col]))
         {
             for (k = 0u; k < (_n * _m); ++k)
             {
-                _x[k] = d_cplx_d_make((double)0, (double)0);
+                _x[k] = d_cplx_make((double)0, (double)0);
             }
 
             return false;
@@ -836,17 +836,17 @@ d_cmat_d_solve_fast(
             for (r = col + 1u; r < _n; ++r)
             {
                 const struct dj_cplx_d f =
-                    d_internal_cmat_d_div(_scratch[(r * _n) + col], pivot_value);
+                    d_internal_cmat_div(_scratch[(r * _n) + col], pivot_value);
 
                 for (c = col + 1u; c < _n; ++c)
                 {
-                    _scratch[(r * _n) + c] = d_internal_cmat_d_less_product(
+                    _scratch[(r * _n) + c] = d_internal_cmat_less_product(
                         _scratch[(r * _n) + c], f, _scratch[(col * _n) + c]);
                 }
 
                 for (c = 0u; c < _m; ++c)
                 {
-                    _x[(r * _m) + c] = d_internal_cmat_d_less_product(
+                    _x[(r * _m) + c] = d_internal_cmat_less_product(
                         _x[(r * _m) + c], f, _x[(col * _m) + c]);
                 }
             }
@@ -865,25 +865,25 @@ d_cmat_d_solve_fast(
 
             for (j = i + 1u; j < _n; ++j)
             {
-                s = d_internal_cmat_d_less_product(s, _scratch[(i * _n) + j],
+                s = d_internal_cmat_less_product(s, _scratch[(i * _n) + j],
                                                      _x[(j * _m) + k]);
             }
 
-            _x[(i * _m) + k] = d_internal_cmat_d_div(s, _scratch[(i * _n) + i]);
+            _x[(i * _m) + k] = d_internal_cmat_div(s, _scratch[(i * _n) + i]);
         }
     }
 
     return true;
 }
-// d_internal_cmat_d_correction
+// d_internal_cmat_correction
 //   _fix = the correction of the solution _x + _tail of A x = b (b's entries
 // _sb apart): the residual b - A (x + tail), each part of each row by Dot2
-// rounded once (d_internal_cmat_d_dot2), into _res, solved by A's factors
-// (d_cmat_d_lu_solve). *_largest is the correction's largest part in
+// rounded once (d_internal_cmat_dot2), into _res, solved by A's factors
+// (d_cmat_lu_solve). *_largest is the correction's largest part in
 // magnitude, *_relative its largest relative to its part of x, at most 1 -
 // 1 also where that part is 0.
 D_MATH_FN_KERNEL void
-d_internal_cmat_d_correction(
+d_internal_cmat_correction(
     struct dj_cplx_d*       _fix,
     struct dj_cplx_d*       _res,
     double*                 _largest,
@@ -907,19 +907,19 @@ d_internal_cmat_d_correction(
     // the residual, row by row
     for (i = 0u; i < _n; ++i)
     {
-        _res[i] = d_internal_cmat_d_dot2(_b[i * _sb], true, _a + (i * _n),
+        _res[i] = d_internal_cmat_dot2(_b[i * _sb], true, _a + (i * _n),
                                            1u, _x, 1u, _tail, true, _n);
     }
 
-    d_cmat_d_lu_solve(_lu, _perm, _n, _res, _fix);
+    d_cmat_lu_solve(_lu, _perm, _n, _res, _fix);
 
     // its sizes, part by part, whole and against x
     for (i = 0u; i < _n; ++i)
     {
         for (p = 0; p < 2; ++p)
         {
-            const double d = d_internal_math_d_abs(_fix[i].part[p]);
-            const double x = d_internal_math_d_abs(_x[i].part[p]);
+            const double d = d_internal_math_abs(_fix[i].part[p]);
+            const double x = d_internal_math_abs(_x[i].part[p]);
             const double r = (d >= x) ? (double)1 : (d / x);
 
             if (d > *_largest)
@@ -939,11 +939,11 @@ d_internal_cmat_d_correction(
     return;
 }
 
-// d_internal_cmat_d_refine
+// d_internal_cmat_refine
 //   _x, one column of the solution (_n entries) as A's factors gave it,
-// refined (d_cmat_d_solve); _tail, _fix and _res are _n entries each.
+// refined (d_cmat_solve); _tail, _fix and _res are _n entries each.
 D_MATH_FN_KERNEL void
-d_internal_cmat_d_refine(
+d_internal_cmat_refine(
     struct dj_cplx_d*       _x,
     struct dj_cplx_d*       _tail,
     struct dj_cplx_d*       _fix,
@@ -964,7 +964,7 @@ d_internal_cmat_d_refine(
 
     for (i = 0u; i < _n; ++i)
     {
-        _tail[i] = d_cplx_d_make((double)0, (double)0);
+        _tail[i] = d_cplx_make((double)0, (double)0);
     }
 
     // each step: the correction, then whether it is worth adding
@@ -973,7 +973,7 @@ d_internal_cmat_d_refine(
         double largest  = (double)0;
         double relative = (double)0;
 
-        d_internal_cmat_d_correction(_fix, _res, &largest, &relative, _x,
+        d_internal_cmat_correction(_fix, _res, &largest, &relative, _x,
                                        _tail, _a, _b, _sb, _lu, _perm, _n);
 
         // no progress: neither the correction nor its relative size halved
@@ -989,7 +989,7 @@ d_internal_cmat_d_refine(
         {
             for (p = 0; p < 2; ++p)
             {
-                d_internal_vec_d_add_pair(&_x[i].part[p], &_tail[i].part[p],
+                d_internal_vec_add_pair(&_x[i].part[p], &_tail[i].part[p],
                                             _fix[i].part[p]);
             }
         }
@@ -1008,12 +1008,12 @@ d_internal_cmat_d_refine(
     return;
 }
 
-// d_cmat_d_solve
+// d_cmat_solve
 //   _x = the solution X of A X = B, A n by n and B n by _m, true; or, for a
 // singular A, the zero matrix and false. Each column first as
-// d_cmat_d_solve_fast takes it, by A's factors (d_cmat_d_lu, kept in
+// d_cmat_solve_fast takes it, by A's factors (d_cmat_lu, kept in
 // _scratch's first n * n entries, the permutation in _pivots, and
-// d_cmat_d_lu_solve), then refined as mat.h's real solve refines (S406,
+// d_cmat_lu_solve), then refined as mat.h's real solve refines (S406,
 // S410): the residual's parts by Dot2, the solution carried with a tail,
 // until every part's correction lies below half its unit in the last place,
 // neither the largest correction nor the largest relative halves, or
@@ -1024,7 +1024,7 @@ d_internal_cmat_d_refine(
 // _scratch holds n * n + 4 n entries and _pivots n; neither may be an
 // operand, nor _x _a or _b.
 D_MATH_FN_KERNEL bool
-d_cmat_d_solve(
+d_cmat_solve(
     struct dj_cplx_d*       _x,
     struct dj_cplx_d*       _scratch,
     size_t*                 _pivots,
@@ -1047,15 +1047,15 @@ d_cmat_d_solve(
     for (k = 0u; k < (_n * _n); ++k)
     {
         _scratch[k] = _a[k];
-        a_ok        = d_internal_cmat_d_survey(_a[k], a_ok, &big);
+        a_ok        = d_internal_cmat_survey(_a[k], a_ok, &big);
     }
 
     // singular: the zero matrix
-    if (d_cmat_d_lu(_scratch, _n, _pivots, &sign))
+    if (d_cmat_lu(_scratch, _n, _pivots, &sign))
     {
         for (k = 0u; k < (_n * _m); ++k)
         {
-            _x[k] = d_cplx_d_make((double)0, (double)0);
+            _x[k] = d_cplx_make((double)0, (double)0);
         }
 
         return false;
@@ -1069,20 +1069,20 @@ d_cmat_d_solve(
         for (k = 0u; k < _n; ++k)
         {
             res[k] = _b[(k * _m) + col];
-            finite = d_internal_cmat_d_survey(res[k], finite, &big);
+            finite = d_internal_cmat_survey(res[k], finite, &big);
         }
 
-        d_cmat_d_lu_solve(_scratch, _pivots, _n, res, xc);
+        d_cmat_lu_solve(_scratch, _pivots, _n, res, xc);
 
         for (k = 0u; k < _n; ++k)
         {
-            finite = d_internal_cmat_d_survey(xc[k], finite, &big);
+            finite = d_internal_cmat_survey(xc[k], finite, &big);
         }
 
         // finite throughout: refined
         if (finite != 2)
         {
-            d_internal_cmat_d_refine(xc, tail, fix, res, _a, _b + col, _m,
+            d_internal_cmat_refine(xc, tail, fix, res, _a, _b + col, _m,
                                        _scratch, _pivots, _n);
         }
 
@@ -1116,10 +1116,10 @@ d_cmat_d_solve(
 #endif
 
 
-// d_cmat_d_hermitian_eigen_c
+// d_cmat_hermitian_eigen_c
 //   the eigenvalues and eigenvectors of the Hermitian n-by-n _work by the
 // cyclic Jacobi method with complex rotations, as decomp.h's
-// d_decomp_d_sym_eigen_c finds a symmetric matrix's: sweeps of rotations,
+// d_decomp_sym_eigen_c finds a symmetric matrix's: sweeps of rotations,
 // each annihilating an off-diagonal pair - its phase u = a_pq / |a_pq| taken
 // out by the unitary diag(1, conj(u)) on q, then the real rotation of the
 // pair [a_pp, |a_pq|; |a_pq|, a_qq] - until the off-diagonal part's norm is
@@ -1127,9 +1127,9 @@ d_cmat_d_solve(
 // n-by-n identity on entry, receives the eigenvectors as columns, a unitary
 // matrix; _values the eigenvalues, the diagonal's real parts, ascending
 // (the first smallest, among equals), the columns following. A real
-// symmetric matrix gets d_decomp_d_sym_eigen_c's values bit for bit.
+// symmetric matrix gets d_decomp_sym_eigen_c's values bit for bit.
 D_MATH_FN_KERNEL void
-d_cmat_d_hermitian_eigen_c(
+d_cmat_hermitian_eigen_c(
     struct dj_cplx_d* _work,
     double*           _values,
     struct dj_cplx_d* _vectors,
@@ -1161,7 +1161,7 @@ d_cmat_d_hermitian_eigen_c(
         }
 
         // the off-diagonal part is small enough: converged
-        if (d_math_d_sqrt_c(off_sq) <= _threshold)
+        if (d_math_sqrt_c(off_sq) <= _threshold)
         {
             break;
         }
@@ -1173,23 +1173,23 @@ d_cmat_d_hermitian_eigen_c(
                 const struct dj_cplx_d apq = _work[(p * _n) + q];
 
                 // already zero: nothing to annihilate
-                if (d_internal_cmat_d_is_zero(apq))
+                if (d_internal_cmat_is_zero(apq))
                 {
                     continue;
                 }
 
                 {
-                    const double r     = d_internal_decomp_d_hypot_c(
+                    const double r     = d_internal_decomp_hypot_c(
                                           apq.part[0], apq.part[1]);
                     const struct dj_cplx_d u =
-                        d_cplx_d_make(apq.part[0] / r, apq.part[1] / r);
-                    const struct dj_cplx_d uc = d_cplx_d_conj(u);
+                        d_cplx_make(apq.part[0] / r, apq.part[1] / r);
+                    const struct dj_cplx_d uc = d_cplx_conj(u);
                     const double aqq   = _work[(q * _n) + q].part[0];
                     const double app   = _work[(p * _n) + p].part[0];
                     const double diff  = aqq - app;
                     const double twoa  = (double)2 * r;
-                    const double half  = d_internal_math_d_pow2(DBL_MAX_EXP / 2);
-                    const double cut   = d_internal_math_d_abs(diff) / half;
+                    const double half  = d_internal_math_pow2(DBL_MAX_EXP / 2);
+                    const double cut   = d_internal_math_abs(diff) / half;
                     const bool   far   = (cut >= twoa);
                     const double theta = far ? (double)0 : (diff / twoa);
                     double       t     = (double)1;
@@ -1201,7 +1201,7 @@ d_cmat_d_hermitian_eigen_c(
                     // theta), |a_pq| / diff, which it equals within a part
                     // in 2^EMAX
                     if ( (far) ||
-                         (d_internal_math_d_abs(theta) >= half) )
+                         (d_internal_math_abs(theta) >= half) )
                     {
                         t = r / diff;
                     }
@@ -1211,8 +1211,8 @@ d_cmat_d_hermitian_eigen_c(
                                                           : (double)-1;
                         const double tt   = theta * theta;
                         const double one  = tt + (double)1;
-                        const double root = d_math_d_sqrt_c(one);
-                        const double mag  = d_internal_math_d_abs(theta);
+                        const double root = d_math_sqrt_c(one);
+                        const double mag  = d_internal_math_abs(theta);
                         const double den  = mag + root;
 
                         t = sgn / den;
@@ -1221,7 +1221,7 @@ d_cmat_d_hermitian_eigen_c(
                     {
                         const double tt   = t * t;
                         const double one  = tt + (double)1;
-                        const double root = d_math_d_sqrt_c(one);
+                        const double root = d_math_sqrt_c(one);
 
                         c = (double)1 / root;
                         s = t * c;
@@ -1232,7 +1232,7 @@ d_cmat_d_hermitian_eigen_c(
                     {
                         const struct dj_cplx_d wip = _work[(i * _n) + p];
                         const struct dj_cplx_d wiq =
-                            d_internal_cmat_d_mul(_work[(i * _n) + q], uc);
+                            d_internal_cmat_mul(_work[(i * _n) + q], uc);
                         size_t k = 0u;
 
                         for (k = 0u; k < 2u; ++k)
@@ -1252,7 +1252,7 @@ d_cmat_d_hermitian_eigen_c(
                     {
                         const struct dj_cplx_d wpj = _work[(p * _n) + i];
                         const struct dj_cplx_d wqj =
-                            d_internal_cmat_d_mul(u, _work[(q * _n) + i]);
+                            d_internal_cmat_mul(u, _work[(q * _n) + i]);
                         size_t k = 0u;
 
                         for (k = 0u; k < 2u; ++k)
@@ -1272,7 +1272,7 @@ d_cmat_d_hermitian_eigen_c(
                     {
                         const struct dj_cplx_d vip = _vectors[(i * _n) + p];
                         const struct dj_cplx_d viq =
-                            d_internal_cmat_d_mul(_vectors[(i * _n) + q], uc);
+                            d_internal_cmat_mul(_vectors[(i * _n) + q], uc);
                         size_t k = 0u;
 
                         for (k = 0u; k < 2u; ++k)
@@ -1332,10 +1332,10 @@ d_cmat_d_hermitian_eigen_c(
 
 
 
-// d_cmat_d_hermitian_eigen
+// d_cmat_hermitian_eigen
 //   the eigenvalues and eigenvectors of the Hermitian n-by-n _work by the
 // cyclic Jacobi method with complex rotations, as decomp.h's
-// d_decomp_d_sym_eigen finds a symmetric matrix's: sweeps of rotations,
+// d_decomp_sym_eigen finds a symmetric matrix's: sweeps of rotations,
 // each annihilating an off-diagonal pair - its phase u = a_pq / |a_pq| taken
 // out by the unitary diag(1, conj(u)) on q, then the real rotation of the
 // pair [a_pp, |a_pq|; |a_pq|, a_qq] - until the off-diagonal part's norm is
@@ -1343,9 +1343,9 @@ d_cmat_d_hermitian_eigen_c(
 // n-by-n identity on entry, receives the eigenvectors as columns, a unitary
 // matrix; _values the eigenvalues, the diagonal's real parts, ascending
 // (the first smallest, among equals), the columns following. A real
-// symmetric matrix gets d_decomp_d_sym_eigen's values bit for bit.
+// symmetric matrix gets d_decomp_sym_eigen's values bit for bit.
 D_MATH_FN_KERNEL_RT void
-d_cmat_d_hermitian_eigen(
+d_cmat_hermitian_eigen(
     struct dj_cplx_d* _work,
     double*           _values,
     struct dj_cplx_d* _vectors,
@@ -1377,7 +1377,7 @@ d_cmat_d_hermitian_eigen(
         }
 
         // the off-diagonal part is small enough: converged
-        if (d_math_d_sqrt(off_sq) <= _threshold)
+        if (d_math_sqrt(off_sq) <= _threshold)
         {
             break;
         }
@@ -1389,23 +1389,23 @@ d_cmat_d_hermitian_eigen(
                 const struct dj_cplx_d apq = _work[(p * _n) + q];
 
                 // already zero: nothing to annihilate
-                if (d_internal_cmat_d_is_zero(apq))
+                if (d_internal_cmat_is_zero(apq))
                 {
                     continue;
                 }
 
                 {
-                    const double r     = d_internal_decomp_d_hypot(
+                    const double r     = d_internal_decomp_hypot(
                                           apq.part[0], apq.part[1]);
                     const struct dj_cplx_d u =
-                        d_cplx_d_make(apq.part[0] / r, apq.part[1] / r);
-                    const struct dj_cplx_d uc = d_cplx_d_conj(u);
+                        d_cplx_make(apq.part[0] / r, apq.part[1] / r);
+                    const struct dj_cplx_d uc = d_cplx_conj(u);
                     const double aqq   = _work[(q * _n) + q].part[0];
                     const double app   = _work[(p * _n) + p].part[0];
                     const double diff  = aqq - app;
                     const double twoa  = (double)2 * r;
-                    const double half  = d_internal_math_d_pow2(DBL_MAX_EXP / 2);
-                    const double cut   = d_internal_math_d_abs(diff) / half;
+                    const double half  = d_internal_math_pow2(DBL_MAX_EXP / 2);
+                    const double cut   = d_internal_math_abs(diff) / half;
                     const bool   far   = (cut >= twoa);
                     const double theta = far ? (double)0 : (diff / twoa);
                     double       t     = (double)1;
@@ -1417,7 +1417,7 @@ d_cmat_d_hermitian_eigen(
                     // theta), |a_pq| / diff, which it equals within a part
                     // in 2^EMAX
                     if ( (far) ||
-                         (d_internal_math_d_abs(theta) >= half) )
+                         (d_internal_math_abs(theta) >= half) )
                     {
                         t = r / diff;
                     }
@@ -1427,8 +1427,8 @@ d_cmat_d_hermitian_eigen(
                                                           : (double)-1;
                         const double tt   = theta * theta;
                         const double one  = tt + (double)1;
-                        const double root = d_math_d_sqrt(one);
-                        const double mag  = d_internal_math_d_abs(theta);
+                        const double root = d_math_sqrt(one);
+                        const double mag  = d_internal_math_abs(theta);
                         const double den  = mag + root;
 
                         t = sgn / den;
@@ -1437,7 +1437,7 @@ d_cmat_d_hermitian_eigen(
                     {
                         const double tt   = t * t;
                         const double one  = tt + (double)1;
-                        const double root = d_math_d_sqrt(one);
+                        const double root = d_math_sqrt(one);
 
                         c = (double)1 / root;
                         s = t * c;
@@ -1448,7 +1448,7 @@ d_cmat_d_hermitian_eigen(
                     {
                         const struct dj_cplx_d wip = _work[(i * _n) + p];
                         const struct dj_cplx_d wiq =
-                            d_internal_cmat_d_mul(_work[(i * _n) + q], uc);
+                            d_internal_cmat_mul(_work[(i * _n) + q], uc);
                         size_t k = 0u;
 
                         for (k = 0u; k < 2u; ++k)
@@ -1468,7 +1468,7 @@ d_cmat_d_hermitian_eigen(
                     {
                         const struct dj_cplx_d wpj = _work[(p * _n) + i];
                         const struct dj_cplx_d wqj =
-                            d_internal_cmat_d_mul(u, _work[(q * _n) + i]);
+                            d_internal_cmat_mul(u, _work[(q * _n) + i]);
                         size_t k = 0u;
 
                         for (k = 0u; k < 2u; ++k)
@@ -1488,7 +1488,7 @@ d_cmat_d_hermitian_eigen(
                     {
                         const struct dj_cplx_d vip = _vectors[(i * _n) + p];
                         const struct dj_cplx_d viq =
-                            d_internal_cmat_d_mul(_vectors[(i * _n) + q], uc);
+                            d_internal_cmat_mul(_vectors[(i * _n) + q], uc);
                         size_t k = 0u;
 
                         for (k = 0u; k < 2u; ++k)

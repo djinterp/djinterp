@@ -84,8 +84,9 @@ d_tests_random(void)
     return ((double)((g_state >> 4) % 2000003u) / 250000.0) - 4.0;
 }
 
-// one family's test, stamped for each: T its type, S its suffix
-#define D_TESTS_MAT_FAMILY(T, S)                                               \
+// one family's test, stamped for each: T its type, S its suffix, I its
+// kernels' infix (_f_, _ or _ld_: the double family's names have none)
+#define D_TESTS_MAT_FAMILY(T, S, I)                                            \
 static bool                                                                    \
 d_tests_same_##S(const T* _x, const T* _y, size_t _n)                          \
 {                                                                              \
@@ -129,7 +130,7 @@ d_tests_mat_##S(void)                                                          \
         }                                                                      \
                                                                                \
         /* the product, r x c by c x q: each product rounded, summed in k */   \
-        d_mat_##S##_multiply_fast(out, a, b, r, c, q);                         \
+        d_mat##I##multiply_fast(out, a, b, r, c, q);                           \
         for (i = 0u; i < r; ++i)                                               \
         {                                                                      \
             for (j = 0u; j < q; ++j)                                           \
@@ -147,7 +148,7 @@ d_tests_mat_##S(void)                                                          \
                        #S " multiply_fast");                                   \
                                                                                \
         /* the matrix-vector product */                                        \
-        d_mat_##S##_multiply_vector_fast(w, a, v, r, c);                       \
+        d_mat##I##multiply_vector_fast(w, a, v, r, c);                         \
         for (i = 0u; i < r; ++i)                                               \
         {                                                                      \
             T acc = (T)0;                                                      \
@@ -162,7 +163,7 @@ d_tests_mat_##S(void)                                                          \
                        #S " multiply_vector_fast");                            \
                                                                                \
         /* the transpose, and the transpose of the transpose */                \
-        d_mat_##S##_transpose(out, a, r, c);                                   \
+        d_mat##I##transpose(out, a, r, c);                                     \
         for (i = 0u; i < r; ++i)                                               \
         {                                                                      \
             for (j = 0u; j < c; ++j)                                           \
@@ -171,14 +172,14 @@ d_tests_mat_##S(void)                                                          \
             }                                                                  \
         }                                                                      \
         D_TESTS_EXPECT(d_tests_same_##S(out, want, r * c), #S " transpose");   \
-        d_mat_##S##_transpose(back, out, c, r);                                \
+        d_mat##I##transpose(back, out, c, r);                                  \
         D_TESTS_EXPECT(d_tests_same_##S(back, a, r * c),                       \
                        #S " the transpose of the transpose");                  \
                                                                                \
         /* rows and columns */                                                 \
-        d_mat_##S##_row(w, a, r - 1u, c);                                      \
+        d_mat##I##row(w, a, r - 1u, c);                                        \
         D_TESTS_EXPECT(d_tests_same_##S(w, a + ((r - 1u) * c), c), #S " row"); \
-        d_mat_##S##_col(w, a, c - 1u, r, c);                                   \
+        d_mat##I##col(w, a, c - 1u, r, c);                                     \
         for (i = 0u; i < r; ++i)                                               \
         {                                                                      \
             want[i] = a[(i * c) + (c - 1u)];                                   \
@@ -186,11 +187,11 @@ d_tests_mat_##S(void)                                                          \
         D_TESTS_EXPECT(d_tests_same_##S(w, want, r), #S " col");               \
                                                                                \
         /* square: the identity is the product's unit; trace; symmetry */      \
-        d_mat_##S##_identity(back, r);                                         \
-        d_mat_##S##_multiply(out, sq, back, r, r, r);                          \
+        d_mat##I##identity(back, r);                                           \
+        d_mat##I##multiply(out, sq, back, r, r, r);                            \
         D_TESTS_EXPECT(d_tests_same_##S(out, sq, r * r),                       \
                        #S " A * I is A");                                      \
-        D_TESTS_EXPECT(d_mat_##S##_is_identity(back, r, (T)0),                 \
+        D_TESTS_EXPECT(d_mat##I##is_identity(back, r, (T)0),                   \
                        #S " the identity is the identity");                    \
         {                                                                      \
             T acc = (T)0;                                                      \
@@ -198,22 +199,22 @@ d_tests_mat_##S(void)                                                          \
             {                                                                  \
                 acc += sq[(i * r) + i];                                        \
             }                                                                  \
-            D_TESTS_EXPECT(d_mat_##S##_trace_fast(sq, r) == acc,               \
+            D_TESTS_EXPECT(d_mat##I##trace_fast(sq, r) == acc,                 \
                            #S " trace_fast");                                  \
         }                                                                      \
-        d_mat_##S##_transpose(out, sq, r, r);                                  \
-        d_vec_##S##_add(want, sq, out, r * r);                                 \
-        D_TESTS_EXPECT(d_mat_##S##_is_symmetric(want, r, (T)0),                \
+        d_mat##I##transpose(out, sq, r, r);                                    \
+        d_vec##I##add(want, sq, out, r * r);                                   \
+        D_TESTS_EXPECT(d_mat##I##is_symmetric(want, r, (T)0),                  \
                        #S " A + A^T is symmetric");                            \
         D_TESTS_EXPECT( (r == 1u) ||                                           \
-                        (d_mat_##S##_is_symmetric(sq, r, (T)0) ==              \
+                        (d_mat##I##is_symmetric(sq, r, (T)0) ==                \
                          d_tests_same_##S(sq, out, r * r)),                    \
                         #S " A is symmetric when A^T is A");                   \
                                                                                \
         /* powers: A^0 = I; A^k by squaring, from the exponent's highest */    \
         /* bit down, the power squared, then times A on the left where   */    \
         /* the bit is 1                                                  */    \
-        d_mat_##S##_power(out, scratch, sq, r, 0u);                            \
+        d_mat##I##power(out, scratch, sq, r, 0u);                              \
         D_TESTS_EXPECT(d_tests_same_##S(out, back, r * r), #S " A^0 is I");    \
         {                                                                      \
             const size_t e   = (size_t)(trial % 9) + 1u;                       \
@@ -229,27 +230,27 @@ d_tests_mat_##S(void)                                                          \
             }                                                                  \
             for (bit = top / 2u; bit > 0u; bit /= 2u)                          \
             {                                                                  \
-                d_mat_##S##_multiply(scratch, want, want, r, r, r);            \
+                d_mat##I##multiply(scratch, want, want, r, r, r);              \
                 for (i = 0u; i < r * r; ++i)                                   \
                 {                                                              \
                     want[i] = scratch[i];                                      \
                 }                                                              \
                 if ((e & bit) != 0u)                                           \
                 {                                                              \
-                    d_mat_##S##_multiply(scratch, sq, want, r, r, r);          \
+                    d_mat##I##multiply(scratch, sq, want, r, r, r);            \
                     for (i = 0u; i < r * r; ++i)                               \
                     {                                                          \
                         want[i] = scratch[i];                                  \
                     }                                                          \
                 }                                                              \
             }                                                                  \
-            d_mat_##S##_power(out, scratch, sq, r, e);                         \
+            d_mat##I##power(out, scratch, sq, r, e);                           \
             D_TESTS_EXPECT(d_tests_same_##S(out, want, r * r),                 \
                            #S " A^k by squaring");                             \
         }                                                                      \
                                                                                \
         /* the diagonal factory */                                             \
-        d_mat_##S##_diagonal(out, v, r);                                       \
+        d_mat##I##diagonal(out, v, r);                                         \
         for (i = 0u; i < r * r; ++i)                                           \
         {                                                                      \
             want[i] = (T)0;                                                    \
@@ -264,23 +265,23 @@ d_tests_mat_##S(void)                                                          \
     /* a matrix one entry from the identity is not the identity */             \
     {                                                                          \
         const T two[4] = { (T)1, (T)0, (T)0, (T)2 };                           \
-        D_TESTS_EXPECT( (!d_mat_##S##_is_identity(two, 2u, (T)0.5)) &&         \
-                        (d_mat_##S##_is_identity(two, 2u, (T)1)),              \
+        D_TESTS_EXPECT( (!d_mat##I##is_identity(two, 2u, (T)0.5)) &&           \
+                        (d_mat##I##is_identity(two, 2u, (T)1)),                \
                         #S " is_identity: within the tolerance, or not");      \
     }                                                                          \
                                                                                \
     return;                                                                    \
 }
 
-D_TESTS_MAT_FAMILY(float,       f)
-D_TESTS_MAT_FAMILY(double,      d)
-D_TESTS_MAT_FAMILY(long double, ld)
+D_TESTS_MAT_FAMILY(float,       f, _f_)
+D_TESTS_MAT_FAMILY(double,      d, _)
+D_TESTS_MAT_FAMILY(long double, ld, _ld_)
 
 
 // the square algebra on integer-valued matrices, where every step is exact:
 // det(A) by cofactor expansion, A adj(A) = det(A) I, A inv(A) = I to
 // rounding, singular matrices; and Bareiss against itself written out
-#define D_TESTS_SQUARE_FAMILY(T, S)                                            \
+#define D_TESTS_SQUARE_FAMILY(T, S, I)                                         \
 static T                                                                       \
 d_tests_expand_##S(const T* _a, size_t _n)                                     \
 {                                                                              \
@@ -296,7 +297,7 @@ d_tests_expand_##S(const T* _a, size_t _n)                                     \
     for (j = 0u; j < _n; ++j)                                                  \
     {                                                                          \
         const T sign = ((j % 2u) == 0u) ? (T)1 : (T)-1;                        \
-        d_mat_##S##_submatrix(sub, _a, _n, 0u, j);                             \
+        d_mat##I##submatrix(sub, _a, _n, 0u, j);                               \
         acc += sign * _a[j] * d_tests_expand_##S(sub, _n - 1u);                \
     }                                                                          \
                                                                                \
@@ -396,22 +397,22 @@ d_tests_square_##S(void)                                                       \
                        ? (T)0 : (T)((long)((g_state >> 12) % 9u) - 4);         \
         }                                                                      \
                                                                                \
-        d = d_mat_##S##_determinant(a, scratch, n);                            \
+        d = d_mat##I##determinant(a, scratch, n);                              \
         D_TESTS_EXPECT(d == d_tests_expand_##S(a, n),                          \
                        #S " Bareiss is the cofactor expansion, exactly");      \
                                                                                \
         /* A adj(A) = det(A) I */                                              \
         if (n >= 2u)                                                           \
         {                                                                      \
-            d_mat_##S##_cofactor_matrix(adj, a, scratch, n, true);             \
-            d_mat_##S##_multiply(prod, a, adj, n, n, n);                       \
-            d_mat_##S##_identity(want, n);                                     \
-            d_vec_##S##_scale(want, want, d, n * n);                           \
-            D_TESTS_EXPECT(d_vec_##S##_equal(prod, want, n * n),               \
+            d_mat##I##cofactor_matrix(adj, a, scratch, n, true);               \
+            d_mat##I##multiply(prod, a, adj, n, n, n);                         \
+            d_mat##I##identity(want, n);                                       \
+            d_vec##I##scale(want, want, d, n * n);                             \
+            D_TESTS_EXPECT(d_vec##I##equal(prod, want, n * n),                 \
                            #S " A adj(A) = det(A) I");                         \
-            d_mat_##S##_cofactor_matrix(prod, a, scratch, n, false);           \
-            d_mat_##S##_transpose(want, prod, n, n);                           \
-            D_TESTS_EXPECT(d_vec_##S##_equal(adj, want, n * n),                \
+            d_mat##I##cofactor_matrix(prod, a, scratch, n, false);             \
+            d_mat##I##transpose(want, prod, n, n);                             \
+            D_TESTS_EXPECT(d_vec##I##equal(adj, want, n * n),                  \
                            #S " the adjugate is the cofactors transposed");    \
         }                                                                      \
                                                                                \
@@ -420,20 +421,20 @@ d_tests_square_##S(void)                                                       \
         /* matrix's last pivot to a tiny non-zero, as the subframework's */    \
         /* always could - 57 of the float cases here: only a reported  */     \
         /* failure is held to the zero matrix)                          */     \
-        ok = d_mat_##S##_inverse(inv, scratch, a, n);                          \
+        ok = d_mat##I##inverse(inv, scratch, a, n);                            \
         if (d == (T)0)                                                         \
         {                                                                      \
             for (i = 0u; i < n * n; ++i) { want[i] = (T)0; }                   \
             D_TESTS_EXPECT( (ok) ||                                            \
-                            (d_vec_##S##_equal(inv, want, n * n)),             \
+                            (d_vec##I##equal(inv, want, n * n)),               \
                             #S " a failed inverse is the zero matrix");        \
             g_singular_missed += ok ? 1 : 0;                                   \
         }                                                                      \
         else                                                                   \
         {                                                                      \
-            d_mat_##S##_multiply(prod, a, inv, n, n, n);                       \
+            d_mat##I##multiply(prod, a, inv, n, n, n);                         \
             D_TESTS_EXPECT( (ok) &&                                            \
-                            (d_mat_##S##_is_identity(prod, n, (T)1e-4)),       \
+                            (d_mat##I##is_identity(prod, n, (T)1e-4)),         \
                             #S " A inv(A) = I");                               \
         }                                                                      \
                                                                                \
@@ -447,7 +448,7 @@ d_tests_square_##S(void)                                                       \
             {                                                                  \
                 b[i] = (T)((long)((i * 3u + (size_t)trial) % 7u) - 3);         \
             }                                                                  \
-            solved  = d_mat_##S##_solve_fast(x, scratch, a, b, n, 2u);         \
+            solved  = d_mat##I##solve_fast(x, scratch, a, b, n, 2u);           \
             written = d_tests_solve_##S(xw, sw, a, b, n, 2u);                  \
             D_TESTS_EXPECT( (solved == written) &&                             \
                             (d_tests_same_##S(x, xw, 2u * n)),                 \
@@ -455,12 +456,12 @@ d_tests_square_##S(void)                                                       \
             if (!solved)                                                       \
             {                                                                  \
                 for (i = 0u; i < 2u * n; ++i) { want[i] = (T)0; }              \
-                D_TESTS_EXPECT(d_vec_##S##_equal(x, want, 2u * n),             \
+                D_TESTS_EXPECT(d_vec##I##equal(x, want, 2u * n),               \
                                #S " a failed solve is the zero matrix");       \
             }                                                                  \
             else if (d != (T)0)                                                \
             {                                                                  \
-                d_mat_##S##_multiply(ax, a, x, n, n, 2u);                      \
+                d_mat##I##multiply(ax, a, x, n, n, 2u);                        \
                 for (i = 0u; i < 2u * n; ++i)                                  \
                 {                                                              \
                     const T e = ax[i] - b[i];                                  \
@@ -474,17 +475,17 @@ d_tests_square_##S(void)                                                       \
         {                                                                      \
             const size_t e    = (size_t)(trial % 4) + 1u;                      \
             size_t       step = 0u;                                            \
-            d_mat_##S##_identity(want, n);                                     \
+            d_mat##I##identity(want, n);                                       \
             for (step = 0u; step < e; ++step)                                  \
             {                                                                  \
-                d_mat_##S##_multiply(prod, a, want, n, n, n);                  \
+                d_mat##I##multiply(prod, a, want, n, n, n);                    \
                 for (i = 0u; i < n * n; ++i)                                   \
                 {                                                              \
                     want[i] = prod[i];                                         \
                 }                                                              \
             }                                                                  \
-            d_mat_##S##_power(inv, scratch, a, n, e);                          \
-            D_TESTS_EXPECT(d_vec_##S##_equal(inv, want, n * n),                \
+            d_mat##I##power(inv, scratch, a, n, e);                            \
+            D_TESTS_EXPECT(d_vec##I##equal(inv, want, n * n),                  \
                            #S " A^k by squaring is A A^(k-1), exactly");       \
         }                                                                      \
     }                                                                          \
@@ -511,7 +512,7 @@ d_tests_square_##S(void)                                                       \
                 b[i] = (T)(((double)((st >> 4) % 2000003u) / 250000.0) -       \
                            4.0);                                               \
             }                                                                  \
-            solved  = d_mat_##S##_solve_fast(x, scratch, a, b, n, 3u);         \
+            solved  = d_mat##I##solve_fast(x, scratch, a, b, n, 3u);           \
             written = d_tests_solve_##S(xw, sw, a, b, n, 3u);                  \
             D_TESTS_EXPECT( (solved) && (written) &&                           \
                             (d_tests_same_##S(x, xw, 3u * n)),                 \
@@ -523,13 +524,13 @@ d_tests_square_##S(void)                                                       \
     return;                                                                    \
 }
 
-D_TESTS_SQUARE_FAMILY(float,       f)
-D_TESTS_SQUARE_FAMILY(double,      d)
-D_TESTS_SQUARE_FAMILY(long double, ld)
+D_TESTS_SQUARE_FAMILY(float,       f, _f_)
+D_TESTS_SQUARE_FAMILY(double,      d, _)
+D_TESTS_SQUARE_FAMILY(long double, ld, _ld_)
 
 // the rotations: each entry against the formula transform.hpp wrote,
 // in its order of operations, bit for bit; orthogonality to rounding
-#define D_TESTS_ROTATION_FAMILY(T, S)                                          \
+#define D_TESTS_ROTATION_FAMILY(T, S, I)                                       \
 static void                                                                    \
 d_tests_rotation_##S(void)                                                     \
 {                                                                              \
@@ -549,7 +550,7 @@ d_tests_rotation_##S(void)                                                     \
         }                                                                      \
                                                                                \
         /* Rodrigues, as transform.hpp wrote it */                             \
-        d_mat_##S##_rotation_axis(r, k, c, s);                                 \
+        d_mat##I##rotation_axis(r, k, c, s);                                   \
         {                                                                      \
             const T t = (T)1 - c;                                              \
             const T kx = k[0], ky = k[1], kz = k[2];                           \
@@ -565,25 +566,25 @@ d_tests_rotation_##S(void)                                                     \
             p = kz * kz; q = p * t; want[8] = c + q;                           \
         }                                                                      \
         /* the formula's bits follow a build that fuses (S415) */             \
-        D_TESTS_EXPECT(g_fuses || d_vec_##S##_equal(r, want, 9u),              \
+        D_TESTS_EXPECT(g_fuses || d_vec##I##equal(r, want, 9u),                \
                        #S " rotation_axis is Rodrigues's formula");            \
                                                                                \
         /* a true rotation: a unit axis and c^2 + s^2 = 1 */                   \
-        norm = d_vec_##S##_norm(k, 3u);                                        \
-        d_vec_##S##_divide(k, k, norm, 3u);                                    \
+        norm = d_vec##I##norm(k, 3u);                                          \
+        d_vec##I##divide(k, k, norm, 3u);                                      \
         {                                                                      \
             const T angle = (T)(d_tests_random());                             \
-            d_mat_##S##_rotation_axis(r, k, d_math_##S##_cos(angle),           \
-                                      d_math_##S##_sin(angle));                \
+            d_mat##I##rotation_axis(r, k, d_math##I##cos(angle),               \
+                                      d_math##I##sin(angle));                  \
         }                                                                      \
-        d_mat_##S##_transpose(rt, r, 3u, 3u);                                  \
-        d_mat_##S##_multiply(prod, rt, r, 3u, 3u, 3u);                         \
-        D_TESTS_EXPECT(d_mat_##S##_is_identity(prod, 3u, (T)1e-5),             \
+        d_mat##I##transpose(rt, r, 3u, 3u);                                    \
+        d_mat##I##multiply(prod, rt, r, 3u, 3u, 3u);                           \
+        D_TESTS_EXPECT(d_mat##I##is_identity(prod, 3u, (T)1e-5),               \
                        #S " a rotation is orthogonal");                        \
                                                                                \
         /* the axis rotations and the plane's */                               \
-        d_mat_##S##_rotation_3d(r, (size_t)(trial % 3), c, s);                 \
-        d_mat_##S##_identity(want, 3u);                                        \
+        d_mat##I##rotation_3d(r, (size_t)(trial % 3), c, s);                   \
+        d_mat##I##identity(want, 3u);                                          \
         {                                                                      \
             const size_t ax = (size_t)(trial % 3);                             \
             const size_t a  = (ax + 1u) % 3u;                                  \
@@ -593,9 +594,9 @@ d_tests_rotation_##S(void)                                                     \
             want[(b * 3u) + a] = s;                                            \
             want[(b * 3u) + b] = c;                                            \
         }                                                                      \
-        D_TESTS_EXPECT(d_vec_##S##_equal(r, want, 9u),                         \
+        D_TESTS_EXPECT(d_vec##I##equal(r, want, 9u),                           \
                        #S " rotation about an axis");                          \
-        d_mat_##S##_rotation_2d(r, c, s);                                      \
+        d_mat##I##rotation_2d(r, c, s);                                        \
         D_TESTS_EXPECT( (r[0] == c) && (r[1] == -s) &&                         \
                         (r[2] == s) && (r[3] == c),                            \
                         #S " rotation in the plane");                          \
@@ -604,9 +605,9 @@ d_tests_rotation_##S(void)                                                     \
     return;                                                                    \
 }
 
-D_TESTS_ROTATION_FAMILY(float,       f)
-D_TESTS_ROTATION_FAMILY(double,      d)
-D_TESTS_ROTATION_FAMILY(long double, ld)
+D_TESTS_ROTATION_FAMILY(float,       f, _f_)
+D_TESTS_ROTATION_FAMILY(double,      d, _)
+D_TESTS_ROTATION_FAMILY(long double, ld, _ld_)
 
 int
 main(void)

@@ -84,21 +84,21 @@
     #pragma GCC diagnostic ignored "-Warray-bounds"
 #endif
 
-// dj_internal_decomp_d_rotation
+// dj_internal_decomp_rotation
 //   struct: a plane rotation and the length it leaves: c x + s y = r and
 // c y - s x = 0, for the pair (x, y) it was made from.
-struct dj_internal_decomp_d_rotation
+struct dj_internal_decomp_rotation
 {
     double c;  // the cosine
     double s;  // the sine
     double r;  // the pair's length, sqrt(x^2 + y^2) >= 0
 };
 
-// dj_internal_decomp_d_scaling
+// dj_internal_decomp_scaling
 //   struct: how a matrix is brought to a largest magnitude in [1, 2): times
 // pre, then divided by power, both powers of two, so both steps are exact
 // (but for an entry that underflows, which is below the largest's rounding).
-struct dj_internal_decomp_d_scaling
+struct dj_internal_decomp_scaling
 {
     double  pre;     // 2^P for a subnormal largest magnitude, else 1
     double  power;   // the largest magnitude's binade, 2^E, times pre
@@ -106,25 +106,25 @@ struct dj_internal_decomp_d_scaling
     bool zero;    // whether every entry is zero
 };
 
-// d_internal_decomp_d_scaling_of
+// d_internal_decomp_scaling_of
 //   the scaling of the _count entries of _a: their largest magnitude's
 // binade, found exactly (float_order.h), after a lift by 2^P where that
 // magnitude is subnormal. Not finite, or zero, when an entry is NaN or
 // infinite, or every entry is zero; pre and power are then 1.
-D_MATH_FN struct dj_internal_decomp_d_scaling
-d_internal_decomp_d_scaling_of(
+D_MATH_FN struct dj_internal_decomp_scaling
+d_internal_decomp_scaling_of(
     const double* _a,
     size_t        _count
 )
 {
-    struct dj_internal_decomp_d_scaling result =
+    struct dj_internal_decomp_scaling result =
         { (double)1, (double)1, true, false };
     double    largest = (double)0;
     size_t i       = 0u;
 
     for (i = 0u; i < _count; ++i)
     {
-        const double v = d_internal_math_d_abs(_a[i]);
+        const double v = d_internal_math_abs(_a[i]);
 
         // a NaN, or an infinity: nothing to scale
         if ( (v != v) ||
@@ -152,13 +152,13 @@ d_internal_decomp_d_scaling_of(
     // a subnormal largest: lifted into the normal range first
     if (largest < DBL_MIN)
     {
-        result.pre = d_internal_math_d_pow2(DBL_MANT_DIG);
+        result.pre = d_internal_math_pow2(DBL_MANT_DIG);
         largest    = largest * result.pre;
     }
 
     {
-        const struct dj_internal_math_d_binade b =
-            d_internal_math_d_binade_of(largest);
+        const struct dj_internal_math_binade b =
+            d_internal_math_binade_of(largest);
 
         result.power = b.power;
     }
@@ -166,15 +166,15 @@ d_internal_decomp_d_scaling_of(
     return result;
 }
 
-// d_decomp_d_balance_back
-//   undoes d_decomp_d_balance on the n-by-_m row-major _v, whose columns
+// d_decomp_balance_back
+//   undoes d_decomp_balance on the n-by-_m row-major _v, whose columns
 // are right eigenvectors of the balanced matrix, as LAPACK's dgebak does:
 // each row from _ilo to _ihi multiplied by its scaling factor, exactly, then
 // the permutations undone, the last first - the columns pushed to the top,
 // then the rows pushed to the bottom - each a swap of two rows. The columns
 // are then eigenvectors of the matrix as it was.
 D_MATH_FN_KERNEL void
-d_decomp_d_balance_back(
+d_decomp_balance_back(
     double*       _v,
     size_t        _n,
     size_t        _m,
@@ -242,12 +242,12 @@ d_decomp_d_balance_back(
     return;
 }
 
-// d_internal_decomp_d_swap_isolated
+// d_internal_decomp_swap_isolated
 //   the swap balancing makes to isolate an eigenvalue: columns _i and _j in
 // rows 0 to _l, then rows _i and _j in columns _k to n - 1 - a similarity
 // by a permutation.
 D_MATH_FN void
-d_internal_decomp_d_swap_isolated(
+d_internal_decomp_swap_isolated(
     double* _a,
     size_t  _n,
     size_t  _i,
@@ -277,7 +277,7 @@ d_internal_decomp_d_swap_isolated(
     return;
 }
 
-// d_internal_decomp_d_small_solve
+// d_internal_decomp_small_solve
 //   solves the 1-by-1 or 2-by-2 system (T - w I) X = scale B, as LAPACK's
 // dlaln2 does for dtrevc's right eigenvectors: T the block of _na rows at
 // _t (row stride _n), w = _wr, or _wr + _wi i where _nw is 2, B's real
@@ -288,7 +288,7 @@ d_internal_decomp_d_swap_isolated(
 // |im| where complex). Gaussian elimination with complete pivoting for 2 by
 // 2; complex quotients are cplx.h's.
 D_MATH_FN_KERNEL void
-d_internal_decomp_d_small_solve(
+d_internal_decomp_small_solve(
     size_t        _na,
     size_t        _nw,
     double        _smin,
@@ -325,8 +325,8 @@ d_internal_decomp_d_small_solve(
          (_nw == 1u) )
     {
         double       csr   = _t[0] - _wr;
-        double       cnorm = d_internal_math_d_abs(csr);
-        const double bnorm = d_internal_math_d_abs(_br[0]);
+        double       cnorm = d_internal_math_abs(csr);
+        const double bnorm = d_internal_math_abs(_br[0]);
 
         // a pivot below smin: smin
         if (cnorm < smini)
@@ -353,7 +353,7 @@ d_internal_decomp_d_small_solve(
             _xr[0] = scaled / csr;
         }
 
-        *_xnorm = d_internal_math_d_abs(_xr[0]);
+        *_xnorm = d_internal_math_abs(_xr[0]);
 
         return;
     }
@@ -363,11 +363,11 @@ d_internal_decomp_d_small_solve(
     {
         double       csr   = _t[0] - _wr;
         double       csi   = -_wi;
-        const double c1    = d_internal_math_d_abs(csr);
-        const double c2    = d_internal_math_d_abs(csi);
+        const double c1    = d_internal_math_abs(csr);
+        const double c2    = d_internal_math_abs(csi);
         double       cnorm = c1 + c2;
-        const double b1    = d_internal_math_d_abs(_br[0]);
-        const double b2    = d_internal_math_d_abs(_bi[0]);
+        const double b1    = d_internal_math_abs(_br[0]);
+        const double b2    = d_internal_math_abs(_bi[0]);
         const double bnorm = b1 + b2;
 
         // a pivot below smin: smin
@@ -394,10 +394,10 @@ d_internal_decomp_d_small_solve(
             const double sr = *_scale * _br[0];
             const double si = *_scale * _bi[0];
             const struct dj_cplx_d q =
-                d_cplx_d_div(d_cplx_d_make(sr, si),
-                               d_cplx_d_make(csr, csi));
-            const double x1 = d_internal_math_d_abs(q.part[0]);
-            const double x2 = d_internal_math_d_abs(q.part[1]);
+                d_cplx_div(d_cplx_make(sr, si),
+                               d_cplx_make(csr, csi));
+            const double x1 = d_internal_math_abs(q.part[0]);
+            const double x2 = d_internal_math_abs(q.part[1]);
 
             _xr[0]  = q.part[0];
             _xi[0]  = q.part[1];
@@ -418,8 +418,8 @@ d_internal_decomp_d_small_solve(
         // the largest entry, |re| + |im|: the first among equals
         for (j = 0u; j < 4u; ++j)
         {
-            const double m1 = d_internal_math_d_abs(crv[j]);
-            const double m2 = (_nw == 2u) ? d_internal_math_d_abs(civ[j])
+            const double m1 = d_internal_math_abs(crv[j]);
+            const double m2 = (_nw == 2u) ? d_internal_math_abs(civ[j])
                                        : (double)0;
             const double m  = m1 + m2;
 
@@ -433,11 +433,11 @@ d_internal_decomp_d_small_solve(
         // C below smin: smin times the identity
         if (cmax < smini)
         {
-            const double r1    = d_internal_math_d_abs(_br[0]);
-            const double r2    = d_internal_math_d_abs(_br[1]);
-            const double i1    = (_nw == 2u) ? d_internal_math_d_abs(_bi[0])
+            const double r1    = d_internal_math_abs(_br[0]);
+            const double r2    = d_internal_math_abs(_br[1]);
+            const double i1    = (_nw == 2u) ? d_internal_math_abs(_bi[0])
                                           : (double)0;
-            const double i2    = (_nw == 2u) ? d_internal_math_d_abs(_bi[1])
+            const double i2    = (_nw == 2u) ? d_internal_math_abs(_bi[1])
                                           : (double)0;
             const double s1    = r1 + i1;
             const double s2    = r2 + i2;
@@ -488,7 +488,7 @@ d_internal_decomp_d_small_solve(
             double       xr2   = (double)0;
 
             // the second pivot below smin: smin
-            if (d_internal_math_d_abs(ur22) < smini)
+            if (d_internal_math_abs(ur22) < smini)
             {
                 ur22 = smini;
             }
@@ -502,17 +502,17 @@ d_internal_decomp_d_small_solve(
             {
                 const double ratio = ur22 * ur11r;
                 const double p     = br1 * ratio;
-                const double a1    = d_internal_math_d_abs(p);
-                const double a2    = d_internal_math_d_abs(br2);
+                const double a1    = d_internal_math_abs(p);
+                const double a2    = d_internal_math_abs(br2);
 
                 bbnd = (a1 > a2) ? a1 : a2;
             }
 
             // the solution would overflow: scaled
             if ( (bbnd > (double)1) &&
-                 (d_internal_math_d_abs(ur22) < (double)1) )
+                 (d_internal_math_abs(ur22) < (double)1) )
             {
-                const double bound = bignum * d_internal_math_d_abs(ur22);
+                const double bound = bignum * d_internal_math_abs(ur22);
 
                 if (bbnd >= bound)
                 {
@@ -539,8 +539,8 @@ d_internal_decomp_d_small_solve(
             _xr[1] = zswap[icmax] ? xr1 : xr2;
 
             {
-                const double a1 = d_internal_math_d_abs(xr1);
-                const double a2 = d_internal_math_d_abs(xr2);
+                const double a1 = d_internal_math_abs(xr1);
+                const double a2 = d_internal_math_abs(xr2);
 
                 *_xnorm = (a1 > a2) ? a1 : a2;
             }
@@ -599,8 +599,8 @@ d_internal_decomp_d_small_solve(
                  (icmax == 3u) )
             {
                 // 1 / (ur11 + ui11 i), the larger part divided out first
-                if (d_internal_math_d_abs(ur11) >
-                    d_internal_math_d_abs(ui11))
+                if (d_internal_math_abs(ur11) >
+                    d_internal_math_abs(ui11))
                 {
                     const double temp = ui11 / ur11;
                     const double tt   = temp * temp;
@@ -658,8 +658,8 @@ d_internal_decomp_d_small_solve(
             }
 
             {
-                const double a1 = d_internal_math_d_abs(ur22);
-                const double a2 = d_internal_math_d_abs(ui22);
+                const double a1 = d_internal_math_abs(ur22);
+                const double a2 = d_internal_math_abs(ui22);
 
                 u22abs = a1 + a2;
             }
@@ -684,12 +684,12 @@ d_internal_decomp_d_small_solve(
             }
 
             {
-                const double a1  = d_internal_math_d_abs(br1);
-                const double a2  = d_internal_math_d_abs(bi1);
-                const double a3  = d_internal_math_d_abs(ur11r);
-                const double a4  = d_internal_math_d_abs(ui11r);
-                const double a5  = d_internal_math_d_abs(br2);
-                const double a6  = d_internal_math_d_abs(bi2);
+                const double a1  = d_internal_math_abs(br1);
+                const double a2  = d_internal_math_abs(bi1);
+                const double a3  = d_internal_math_abs(ur11r);
+                const double a4  = d_internal_math_abs(ui11r);
+                const double a5  = d_internal_math_abs(br2);
+                const double a6  = d_internal_math_abs(bi2);
                 const double s12 = a1 + a2;
                 const double s34 = a3 + a4;
                 const double u   = u22abs * s34;
@@ -717,8 +717,8 @@ d_internal_decomp_d_small_solve(
 
             {
                 const struct dj_cplx_d q =
-                    d_cplx_d_div(d_cplx_d_make(br2, bi2),
-                                   d_cplx_d_make(ur22, ui22));
+                    d_cplx_div(d_cplx_make(br2, bi2),
+                                   d_cplx_make(ur22, ui22));
 
                 xr2 = q.part[0];
                 xi2 = q.part[1];
@@ -752,10 +752,10 @@ d_internal_decomp_d_small_solve(
             _xi[1] = zswap[icmax] ? xi1 : xi2;
 
             {
-                const double a1 = d_internal_math_d_abs(xr1);
-                const double a2 = d_internal_math_d_abs(xi1);
-                const double a3 = d_internal_math_d_abs(xr2);
-                const double a4 = d_internal_math_d_abs(xi2);
+                const double a1 = d_internal_math_abs(xr1);
+                const double a2 = d_internal_math_abs(xi1);
+                const double a3 = d_internal_math_abs(xr2);
+                const double a4 = d_internal_math_abs(xi2);
                 const double s1 = a1 + a2;
                 const double s2 = a3 + a4;
 
@@ -786,12 +786,12 @@ d_internal_decomp_d_small_solve(
     return;
 }
 
-// d_internal_decomp_d_put
+// d_internal_decomp_put
 //   eigenvalue _j, _re + _im i, put where the caller asked: into _values[_j]
 // unless _values is NULL, its real part into _real[_j] unless _real is NULL,
 // and *_complex set where _im is not zero, unless _complex is NULL.
 D_MATH_FN void
-d_internal_decomp_d_put(
+d_internal_decomp_put(
     struct dj_cplx_d* _values,
     double*           _real,
     bool*             _complex,
@@ -820,13 +820,13 @@ d_internal_decomp_d_put(
     return;
 }
 
-// d_internal_decomp_d_reflect3
+// d_internal_decomp_reflect3
 //   applies the reflector I - t1 (1, v2, v3)(1, v2, v3)^T, t2 = t1 v2 and
 // t3 = t1 v3, to the three entries at _x, _x + _step and _x + 2 _step, or
 // with _three false the reflector of (1, v2) to the first two: each entry
 // less its share of their sum, as LAPACK's dlahqr writes it.
 D_MATH_FN void
-d_internal_decomp_d_reflect3(
+d_internal_decomp_reflect3(
     double* _x,
     size_t  _step,
     bool    _three,
@@ -865,11 +865,11 @@ d_internal_decomp_d_reflect3(
     return;
 }
 
-// d_internal_decomp_d_rotate
+// d_internal_decomp_rotate
 //   the plane rotation (x, y) -> (cs x + sn y, cs y - sn x) of the _count
 // pairs _x[0], _y[0], _x[_stride], _y[_stride], ..., as BLAS's drot.
 D_MATH_FN void
-d_internal_decomp_d_rotate(
+d_internal_decomp_rotate(
     double* _x,
     double* _y,
     size_t  _count,
@@ -897,21 +897,21 @@ d_internal_decomp_d_rotate(
 }
 
 
-// d_internal_decomp_d_rotation_of_c
+// d_internal_decomp_rotation_of_c
 //   the plane rotation that takes (_x, _y) to (r, 0): c = _x / r and
 // s = _y / r, formed on the pair divided by its larger magnitude, so that
 // the sum of squares neither overflows nor underflows. (1, 0, 0) for
 // (0, 0).
-D_MATH_FN struct dj_internal_decomp_d_rotation
-d_internal_decomp_d_rotation_of_c(
+D_MATH_FN struct dj_internal_decomp_rotation
+d_internal_decomp_rotation_of_c(
     double _x,
     double _y
 )
 {
-    struct dj_internal_decomp_d_rotation g =
+    struct dj_internal_decomp_rotation g =
         { (double)1, (double)0, (double)0 };
-    const double ax = d_internal_math_d_abs(_x);
-    const double ay = d_internal_math_d_abs(_y);
+    const double ax = d_internal_math_abs(_x);
+    const double ay = d_internal_math_abs(_y);
     const double m  = (ax > ay) ? ax : ay;
 
     // nothing to rotate
@@ -926,7 +926,7 @@ d_internal_decomp_d_rotation_of_c(
         const double xx   = xs * xs;
         const double yy   = ys * ys;
         const double sum  = xx + yy;
-        const double root = d_math_d_sqrt_c(sum);
+        const double root = d_math_sqrt_c(sum);
 
         g.c = xs / root;
         g.s = ys / root;
@@ -936,14 +936,14 @@ d_internal_decomp_d_rotation_of_c(
     return g;
 }
 
-// d_decomp_d_hessenberg_c
+// d_decomp_hessenberg_c
 //   reduces the n-by-n _h in place to upper Hessenberg form by plane
 // rotations: column by column, each entry below the subdiagonal from the
 // bottom up is rotated into the one above it, the rotation applied to both
 // rows and both columns - a similarity, so the eigenvalues stay. The
 // entries below the subdiagonal end exactly zero. Q is not formed.
 D_MATH_FN void
-d_decomp_d_hessenberg_c(
+d_decomp_hessenberg_c(
     double* _h,
     size_t  _n
 )
@@ -967,8 +967,8 @@ d_decomp_d_hessenberg_c(
 
             {
                 const double above = _h[((i - 1u) * _n) + j];
-                const struct dj_internal_decomp_d_rotation g =
-                    d_internal_decomp_d_rotation_of_c(above, below);
+                const struct dj_internal_decomp_rotation g =
+                    d_internal_decomp_rotation_of_c(above, below);
                 size_t k = 0u;
 
                 // rows i - 1 and i, from column j on
@@ -1009,19 +1009,19 @@ d_decomp_d_hessenberg_c(
     return;
 }
 
-// d_internal_decomp_d_hypot_c
+// d_internal_decomp_hypot_c
 //   sqrt(_x^2 + _y^2), as LAPACK's dlapy2: the larger magnitude times the
 // root of 1 and the smaller's ratio to it squared, so that nothing on the
 // way overflows or underflows; the larger magnitude itself where the
 // smaller is zero or the larger infinite; a NaN for a NaN.
 D_MATH_FN double
-d_internal_decomp_d_hypot_c(
+d_internal_decomp_hypot_c(
     double _x,
     double _y
 )
 {
-    const double ax = d_internal_math_d_abs(_x);
-    const double ay = d_internal_math_d_abs(_y);
+    const double ax = d_internal_math_abs(_x);
+    const double ay = d_internal_math_abs(_y);
     const double w  = (ax > ay) ? ax : ay;
     const double z  = (ax > ay) ? ay : ax;
 
@@ -1029,7 +1029,7 @@ d_internal_decomp_d_hypot_c(
     if ( (_x != _x) ||
          (_y != _y) )
     {
-        return d_internal_math_d_nan();
+        return d_internal_math_nan();
     }
 
     // nothing to add, or an infinity
@@ -1043,13 +1043,13 @@ d_internal_decomp_d_hypot_c(
         const double ratio = z / w;
         const double sq    = ratio * ratio;
         const double one   = (double)1 + sq;
-        const double root  = d_math_d_sqrt_c(one);
+        const double root  = d_math_sqrt_c(one);
 
         return w * root;
     }
 }
 
-// d_internal_decomp_d_norm_c
+// d_internal_decomp_norm_c
 //   the Euclidean norm of the _count entries _x[0], _x[_stride], ...: the
 // root of their sum of squares; where that norm passes the family's range or
 // falls below the root of its least normal over its epsilon, the norm of the
@@ -1057,13 +1057,13 @@ d_internal_decomp_d_hypot_c(
 // scaled back (S256); with a NaN or an infinity among them, or all zero, the
 // sum's own root.
 D_MATH_FN double
-d_internal_decomp_d_norm_c(
+d_internal_decomp_norm_c(
     const double* _x,
     size_t        _count,
     size_t        _stride
 )
 {
-    const double small   = d_math_d_sqrt_c(DBL_MIN / DBL_EPSILON);
+    const double small   = d_math_sqrt_c(DBL_MIN / DBL_EPSILON);
     double       sum     = (double)0;
     double       norm    = (double)0;
     double       largest = (double)0;
@@ -1077,7 +1077,7 @@ d_internal_decomp_d_norm_c(
         sum = sum + sq;
     }
 
-    norm = d_math_d_sqrt_c(sum);
+    norm = d_math_sqrt_c(sum);
 
     // in range: the sum's root
     if ( (norm <= DBL_MAX) &&
@@ -1089,7 +1089,7 @@ d_internal_decomp_d_norm_c(
     // the largest magnitude; a NaN or an infinity, the sum's root
     for (i = 0u; i < _count; ++i)
     {
-        const double v = d_internal_math_d_abs(_x[i * _stride]);
+        const double v = d_internal_math_abs(_x[i * _stride]);
 
         if (!(v <= DBL_MAX))
         {
@@ -1115,13 +1115,13 @@ d_internal_decomp_d_norm_c(
         // a subnormal largest: lifted into the normal range first
         if (largest < DBL_MIN)
         {
-            pre     = d_internal_math_d_pow2(DBL_MANT_DIG);
+            pre     = d_internal_math_pow2(DBL_MANT_DIG);
             largest = largest * pre;
         }
 
         {
-            const struct dj_internal_math_d_binade b =
-                d_internal_math_d_binade_of(largest);
+            const struct dj_internal_math_binade b =
+                d_internal_math_binade_of(largest);
 
             power = b.power;
         }
@@ -1138,7 +1138,7 @@ d_internal_decomp_d_norm_c(
         }
 
         {
-            const double root     = d_math_d_sqrt_c(sum);
+            const double root     = d_math_sqrt_c(sum);
             const double restored = root * power;
 
             return restored / pre;
@@ -1146,7 +1146,7 @@ d_internal_decomp_d_norm_c(
     }
 }
 
-// d_decomp_d_balance_c
+// d_decomp_balance_c
 //   balances the n-by-n _a in place, as LAPACK's dgebal does with job 'B':
 // the rows and columns that isolate an eigenvalue permuted to the ends -
 // each row zero off the diagonal, within the columns not yet isolated, to
@@ -1160,7 +1160,7 @@ d_internal_decomp_d_norm_c(
 // _scale (n entries) receives each factor, 1 outside *_ilo..*_ihi; _perm
 // (n entries), unless NULL, each outside row's swap. Indices count from 0.
 D_MATH_FN_KERNEL void
-d_decomp_d_balance_c(
+d_decomp_balance_c(
     double* _a,
     size_t  _n,
     size_t* _perm,
@@ -1232,7 +1232,7 @@ d_decomp_d_balance_c(
 
                 if (i != l)
                 {
-                    d_internal_decomp_d_swap_isolated(_a, _n, i, l, k, l);
+                    d_internal_decomp_swap_isolated(_a, _n, i, l, k, l);
                 }
 
                 noconv = true;
@@ -1282,7 +1282,7 @@ d_decomp_d_balance_c(
 
                 if (j != k)
                 {
-                    d_internal_decomp_d_swap_isolated(_a, _n, j, k, k, l);
+                    d_internal_decomp_swap_isolated(_a, _n, j, k, k, l);
                 }
 
                 noconv = true;
@@ -1307,9 +1307,9 @@ d_decomp_d_balance_c(
         for (i = k; i <= l; ++i)
         {
             const size_t count = (l - k) + 1u;
-            double          c     = d_internal_decomp_d_norm_c(
+            double          c     = d_internal_decomp_norm_c(
                                      _a + ((k * _n) + i), count, _n);
-            double          r     = d_internal_decomp_d_norm_c(
+            double          r     = d_internal_decomp_norm_c(
                                      _a + ((i * _n) + k), count, 1u);
             double          ca    = (double)0;
             double          ra    = (double)0;
@@ -1319,7 +1319,7 @@ d_decomp_d_balance_c(
 
             for (j = 0u; j <= l; ++j)
             {
-                const double v = d_internal_math_d_abs(_a[(j * _n) + i]);
+                const double v = d_internal_math_abs(_a[(j * _n) + i]);
 
                 if (v > ca)
                 {
@@ -1329,7 +1329,7 @@ d_decomp_d_balance_c(
 
             for (j = k; j < _n; ++j)
             {
-                const double v = d_internal_math_d_abs(_a[(i * _n) + j]);
+                const double v = d_internal_math_abs(_a[(i * _n) + j]);
 
                 if (v > ra)
                 {
@@ -1449,7 +1449,7 @@ d_decomp_d_balance_c(
     return;
 }
 
-// d_internal_decomp_d_reflector_c
+// d_internal_decomp_reflector_c
 //   the elementary reflector H = I - tau v v^T, v = (1, x), x the _count
 // entries _x[0], _x[_stride], ..., that takes (*_alpha, x) to (beta, 0), as
 // LAPACK's dlarfg: beta = -sign(alpha) times the pair's norm (alpha's
@@ -1459,7 +1459,7 @@ d_decomp_d_balance_c(
 // becomes beta, _x becomes v's tail, and tau is returned: 0, H = I, where x
 // is zero.
 D_MATH_FN double
-d_internal_decomp_d_reflector_c(
+d_internal_decomp_reflector_c(
     double* _alpha,
     double* _x,
     size_t  _count,
@@ -1468,7 +1468,7 @@ d_internal_decomp_d_reflector_c(
 {
     const double safmin = DBL_MIN / (DBL_EPSILON / (double)2);
     const double rsafmn = (double)1 / safmin;
-    double       xnorm  = d_internal_decomp_d_norm_c(_x, _count, _stride);
+    double       xnorm  = d_internal_decomp_norm_c(_x, _count, _stride);
     double       beta   = (double)0;
     double       tau    = (double)0;
     size_t    knt    = 0u;
@@ -1481,13 +1481,13 @@ d_internal_decomp_d_reflector_c(
     }
 
     {
-        const double h = d_internal_decomp_d_hypot_c(*_alpha, xnorm);
+        const double h = d_internal_decomp_hypot_c(*_alpha, xnorm);
 
         beta = (*_alpha < (double)0) ? h : -h;
     }
 
     // beta below the safe minimum: lifted, and found again
-    if (d_internal_math_d_abs(beta) < safmin)
+    if (d_internal_math_abs(beta) < safmin)
     {
         do
         {
@@ -1501,13 +1501,13 @@ d_internal_decomp_d_reflector_c(
             beta    = beta * rsafmn;
             *_alpha = *_alpha * rsafmn;
         }
-        while ( (d_internal_math_d_abs(beta) < safmin) &&
+        while ( (d_internal_math_abs(beta) < safmin) &&
                 (knt < 20u) );
 
-        xnorm = d_internal_decomp_d_norm_c(_x, _count, _stride);
+        xnorm = d_internal_decomp_norm_c(_x, _count, _stride);
 
         {
-            const double h = d_internal_decomp_d_hypot_c(*_alpha, xnorm);
+            const double h = d_internal_decomp_hypot_c(*_alpha, xnorm);
 
             beta = (*_alpha < (double)0) ? h : -h;
         }
@@ -1537,7 +1537,7 @@ d_internal_decomp_d_reflector_c(
     return tau;
 }
 
-// d_decomp_d_hessenberg_q_c
+// d_decomp_hessenberg_q_c
 //   reduces rows and columns _ilo to _ihi of the n-by-n _h to upper
 // Hessenberg form in place by Householder reflectors, as LAPACK's dgehd2:
 // for each column from _ilo, the reflector that zeroes it below the
@@ -1548,7 +1548,7 @@ d_internal_decomp_d_reflector_c(
 // multiplied in on the right as it is made. The entries below the
 // subdiagonal end exactly zero.
 D_MATH_FN_KERNEL void
-d_decomp_d_hessenberg_q_c(
+d_decomp_hessenberg_q_c(
     double* _h,
     size_t  _n,
     size_t  _ilo,
@@ -1569,7 +1569,7 @@ d_decomp_d_hessenberg_q_c(
     {
         const size_t below = _ihi - i - 1u;
         double          alpha = _h[((i + 1u) * _n) + i];
-        const double    tau   = d_internal_decomp_d_reflector_c(
+        const double    tau   = d_internal_decomp_reflector_c(
                                  &alpha, _h + (((i + 2u) * _n) + i), below,
                                  _n);
         size_t       r     = 0u;
@@ -1673,7 +1673,7 @@ d_decomp_d_hessenberg_q_c(
     return;
 }
 
-// d_internal_decomp_d_standard_pair_c
+// d_internal_decomp_standard_pair_c
 //   the 2-by-2 block [[*_a, *_b], [*_c, *_d]] brought to its standard Schur
 // form by a rotation [[cs, -sn], [sn, cs]], as LAPACK's dlanv2: upper
 // triangular where its eigenvalues are real, else with equal diagonals and
@@ -1682,7 +1682,7 @@ d_decomp_d_hessenberg_q_c(
 // sqrt(|b|) sqrt(|c|) and its negation, so that the two are exactly
 // conjugate, the positive first.
 D_MATH_FN void
-d_internal_decomp_d_standard_pair_c(
+d_internal_decomp_standard_pair_c(
     double*           _a,
     double*           _b,
     double*           _c,
@@ -1693,7 +1693,7 @@ d_internal_decomp_d_standard_pair_c(
 )
 {
     const double eps    = DBL_EPSILON;
-    const double safmn2 = d_internal_math_d_pow2((DBL_MIN_EXP - 2 + DBL_MANT_DIG) / 2);
+    const double safmn2 = d_internal_math_pow2((DBL_MIN_EXP - 2 + DBL_MANT_DIG) / 2);
     const double safmx2 = (double)1 / safmn2;
     double       a      = *_a;
     double       b      = *_b;
@@ -1731,14 +1731,14 @@ d_internal_decomp_d_standard_pair_c(
     {
         const double temp0 = a - d;
         double       p     = temp0 / (double)2;
-        const double ab    = d_internal_math_d_abs(b);
-        const double ac    = d_internal_math_d_abs(c);
+        const double ab    = d_internal_math_abs(b);
+        const double ac    = d_internal_math_abs(c);
         const double bcmax = (ab > ac) ? ab : ac;
         const double bcmn  = (ab > ac) ? ac : ab;
         const double sgnb  = (b < (double)0) ? (double)-1 : (double)1;
         const double sgnc  = (c < (double)0) ? (double)-1 : (double)1;
         const double bcmis = (bcmn * sgnb) * sgnc;
-        const double ap    = d_internal_math_d_abs(p);
+        const double ap    = d_internal_math_abs(p);
         const double scale = (ap > bcmax) ? ap : bcmax;
         double       z     = (double)0;
 
@@ -1754,8 +1754,8 @@ d_internal_decomp_d_standard_pair_c(
         // real eigenvalues, clearly: A and D, and the rotation
         if (z >= ((double)4 * eps))
         {
-            const double rs   = d_math_d_sqrt_c(scale);
-            const double rz   = d_math_d_sqrt_c(z);
+            const double rs   = d_math_sqrt_c(scale);
+            const double rz   = d_math_sqrt_c(z);
             const double root = rs * rz;
             double       tau  = (double)0;
 
@@ -1769,7 +1769,7 @@ d_internal_decomp_d_standard_pair_c(
                 d = d - m;
             }
 
-            tau = d_internal_decomp_d_hypot_c(c, z);
+            tau = d_internal_decomp_hypot_c(c, z);
             cs  = z / tau;
             sn  = c / tau;
             b   = b - c;
@@ -1786,8 +1786,8 @@ d_internal_decomp_d_standard_pair_c(
             // sigma and temp brought into the safe range
             for (;;)
             {
-                const double at  = d_internal_math_d_abs(temp);
-                const double asg = d_internal_math_d_abs(sigma);
+                const double at  = d_internal_math_abs(temp);
+                const double asg = d_internal_math_abs(sigma);
                 const double big = (at > asg) ? at : asg;
 
                 ++count;
@@ -1818,14 +1818,14 @@ d_internal_decomp_d_standard_pair_c(
             }
 
             p   = temp / (double)2;
-            tau = d_internal_decomp_d_hypot_c(sigma, temp);
+            tau = d_internal_decomp_hypot_c(sigma, temp);
 
             {
-                const double ratio = d_internal_math_d_abs(sigma) / tau;
+                const double ratio = d_internal_math_abs(sigma) / tau;
                 const double one   = (double)1 + ratio;
                 const double half  = one / (double)2;
 
-                cs = d_math_d_sqrt_c(half);
+                cs = d_math_sqrt_c(half);
 
                 {
                     const double den = tau * cs;
@@ -1884,15 +1884,15 @@ d_internal_decomp_d_standard_pair_c(
                     // real after all: reduced to upper triangular
                     if ((b < (double)0) == (c < (double)0))
                     {
-                        const double sab  = d_math_d_sqrt_c(
-                                             d_internal_math_d_abs(b));
-                        const double sac  = d_math_d_sqrt_c(
-                                             d_internal_math_d_abs(c));
+                        const double sab  = d_math_sqrt_c(
+                                             d_internal_math_abs(b));
+                        const double sac  = d_math_sqrt_c(
+                                             d_internal_math_abs(c));
                         const double prod = sab * sac;
                         const double pp   = (c < (double)0) ? -prod : prod;
                         const double bc   = b + c;
-                        const double rt   = d_math_d_sqrt_c(
-                                             d_internal_math_d_abs(bc));
+                        const double rt   = d_math_sqrt_c(
+                                             d_internal_math_abs(bc));
                         const double t2   = (double)1 / rt;
                         const double cs1  = sab * t2;
                         const double sn1  = sac * t2;
@@ -1946,8 +1946,8 @@ d_internal_decomp_d_standard_pair_c(
     // a complex pair, exactly conjugate
     else
     {
-        const double rb = d_math_d_sqrt_c(d_internal_math_d_abs(b));
-        const double rc = d_math_d_sqrt_c(d_internal_math_d_abs(c));
+        const double rb = d_math_sqrt_c(d_internal_math_abs(b));
+        const double rc = d_math_sqrt_c(d_internal_math_abs(c));
         const double im = rb * rc;
 
         _values[0].part[1] = im;
@@ -1957,13 +1957,13 @@ d_internal_decomp_d_standard_pair_c(
     return;
 }
 
-// d_internal_decomp_d_schur_c
-//   d_decomp_d_schur_c's iteration, its eigenvalues put by
-// d_internal_decomp_d_put: into _values, unless NULL, and their real
+// d_internal_decomp_schur_c
+//   d_decomp_schur_c's iteration, its eigenvalues put by
+// d_internal_decomp_put: into _values, unless NULL, and their real
 // parts into _real, unless NULL, *_complex, unless NULL, set where one is
 // not real.
 D_MATH_FN_KERNEL bool
-d_internal_decomp_d_schur_c(
+d_internal_decomp_schur_c(
     double*           _h,
     size_t            _n,
     size_t            _ilo,
@@ -2003,7 +2003,7 @@ d_internal_decomp_d_schur_c(
         if ( (j < _ilo) ||
              (j > _ihi) )
         {
-            d_internal_decomp_d_put(_values, _real, _complex, j,
+            d_internal_decomp_put(_values, _real, _complex, j,
                                       _h[(j * _n) + j], (double)0);
         }
     }
@@ -2011,7 +2011,7 @@ d_internal_decomp_d_schur_c(
     // a block of one
     if (_ilo == _ihi)
     {
-        d_internal_decomp_d_put(_values, _real, _complex, _ilo,
+        d_internal_decomp_put(_values, _real, _complex, _ilo,
                                   _h[(_ilo * _n) + _ilo], (double)0);
 
         return true;
@@ -2059,7 +2059,7 @@ d_internal_decomp_d_schur_c(
             // the lowest negligible subdiagonal entry
             for (k = i; k > l; --k)
             {
-                const double sub = d_internal_math_d_abs(
+                const double sub = d_internal_math_abs(
                                     _h[(k * _n) + (k - 1u)]);
                 double       tst = (double)0;
 
@@ -2069,9 +2069,9 @@ d_internal_decomp_d_schur_c(
                 }
 
                 {
-                    const double d1 = d_internal_math_d_abs(
+                    const double d1 = d_internal_math_abs(
                                        _h[((k - 1u) * _n) + (k - 1u)]);
-                    const double d2 = d_internal_math_d_abs(
+                    const double d2 = d_internal_math_abs(
                                        _h[(k * _n) + k]);
 
                     tst = d1 + d2;
@@ -2082,13 +2082,13 @@ d_internal_decomp_d_schur_c(
                 {
                     if (k >= (_ilo + 2u))
                     {
-                        tst = tst + d_internal_math_d_abs(
+                        tst = tst + d_internal_math_abs(
                                         _h[((k - 1u) * _n) + (k - 2u)]);
                     }
 
                     if ((k + 1u) <= _ihi)
                     {
-                        tst = tst + d_internal_math_d_abs(
+                        tst = tst + d_internal_math_abs(
                                         _h[((k + 1u) * _n) + k]);
                     }
                 }
@@ -2099,15 +2099,15 @@ d_internal_decomp_d_schur_c(
                     // Ahues and Kressner's test
                     if (sub <= bound)
                     {
-                        const double sup  = d_internal_math_d_abs(
+                        const double sup  = d_internal_math_abs(
                                              _h[((k - 1u) * _n) + k]);
                         const double ab   = (sub > sup) ? sub : sup;
                         const double ba   = (sub > sup) ? sup : sub;
-                        const double hkk  = d_internal_math_d_abs(
+                        const double hkk  = d_internal_math_abs(
                                              _h[(k * _n) + k]);
                         const double diff = _h[((k - 1u) * _n) + (k - 1u)] -
                                          _h[(k * _n) + k];
-                        const double ad   = d_internal_math_d_abs(diff);
+                        const double ad   = d_internal_math_abs(diff);
                         const double aa   = (hkk > ad) ? hkk : ad;
                         const double bb   = (hkk > ad) ? ad : hkk;
                         const double s    = aa + ab;
@@ -2145,7 +2145,7 @@ d_internal_decomp_d_schur_c(
             {
                 for (j = _ilo; j <= i; ++j)
                 {
-                    d_internal_decomp_d_put(_values, _real, _complex, j,
+                    d_internal_decomp_put(_values, _real, _complex, j,
                                               _h[(j * _n) + j], (double)0);
                 }
 
@@ -2172,9 +2172,9 @@ d_internal_decomp_d_schur_c(
                 // exceptional shifts, at the bottom, then at the top
                 if ((kdefl % (2u * kexsh)) == 0u)
                 {
-                    const double e1 = d_internal_math_d_abs(
+                    const double e1 = d_internal_math_abs(
                                        _h[(i * _n) + (i - 1u)]);
-                    const double e2 = d_internal_math_d_abs(
+                    const double e2 = d_internal_math_abs(
                                        _h[((i - 1u) * _n) + (i - 2u)]);
 
                     s = e1 + e2;
@@ -2191,9 +2191,9 @@ d_internal_decomp_d_schur_c(
                 }
                 else if ((kdefl % kexsh) == 0u)
                 {
-                    const double e1 = d_internal_math_d_abs(
+                    const double e1 = d_internal_math_abs(
                                        _h[((l + 1u) * _n) + l]);
-                    const double e2 = d_internal_math_d_abs(
+                    const double e2 = d_internal_math_abs(
                                        _h[((l + 2u) * _n) + (l + 1u)]);
 
                     s = e1 + e2;
@@ -2218,10 +2218,10 @@ d_internal_decomp_d_schur_c(
                 }
 
                 {
-                    const double a1 = d_internal_math_d_abs(h11);
-                    const double a2 = d_internal_math_d_abs(h12);
-                    const double a3 = d_internal_math_d_abs(h21);
-                    const double a4 = d_internal_math_d_abs(h22);
+                    const double a1 = d_internal_math_abs(h11);
+                    const double a2 = d_internal_math_abs(h12);
+                    const double a3 = d_internal_math_abs(h21);
+                    const double a4 = d_internal_math_abs(h22);
                     const double s1 = a1 + a2;
                     const double s2 = s1 + a3;
 
@@ -2255,8 +2255,8 @@ d_internal_decomp_d_schur_c(
                         det = p1 - p2;
                     }
 
-                    rtdisc = d_math_d_sqrt_c(
-                                 d_internal_math_d_abs(det));
+                    rtdisc = d_math_sqrt_c(
+                                 d_internal_math_abs(det));
 
                     // complex conjugate shifts
                     if (det >= (double)0)
@@ -2274,8 +2274,8 @@ d_internal_decomp_d_schur_c(
                         const double d1 = x1 - h22;
                         const double d2 = x2 - h22;
 
-                        if (d_internal_math_d_abs(d1) <=
-                            d_internal_math_d_abs(d2))
+                        if (d_internal_math_abs(d1) <=
+                            d_internal_math_abs(d2))
                         {
                             rt1r = x1 * s;
                             rt2r = rt1r;
@@ -2302,9 +2302,9 @@ d_internal_decomp_d_schur_c(
 
                 {
                     const double e  = hmm - rt2r;
-                    const double a1 = d_internal_math_d_abs(e);
-                    const double a2 = d_internal_math_d_abs(rt2i);
-                    const double a3 = d_internal_math_d_abs(h21s);
+                    const double a1 = d_internal_math_abs(e);
+                    const double a2 = d_internal_math_abs(rt2i);
+                    const double a3 = d_internal_math_abs(h21s);
                     const double s1 = a1 + a2;
 
                     s = s1 + a3;
@@ -2336,9 +2336,9 @@ d_internal_decomp_d_schur_c(
                 v[2] = h21s * _h[((m + 2u) * _n) + (m + 1u)];
 
                 {
-                    const double a1 = d_internal_math_d_abs(v[0]);
-                    const double a2 = d_internal_math_d_abs(v[1]);
-                    const double a3 = d_internal_math_d_abs(v[2]);
+                    const double a1 = d_internal_math_abs(v[0]);
+                    const double a2 = d_internal_math_abs(v[1]);
+                    const double a3 = d_internal_math_abs(v[2]);
                     const double s1 = a1 + a2;
 
                     s = s1 + a3;
@@ -2355,15 +2355,15 @@ d_internal_decomp_d_schur_c(
                 }
 
                 {
-                    const double a0  = d_internal_math_d_abs(v[0]);
-                    const double a1  = d_internal_math_d_abs(v[1]);
-                    const double a2  = d_internal_math_d_abs(v[2]);
-                    const double e1  = d_internal_math_d_abs(
+                    const double a0  = d_internal_math_abs(v[0]);
+                    const double a1  = d_internal_math_abs(v[1]);
+                    const double a2  = d_internal_math_abs(v[2]);
+                    const double e1  = d_internal_math_abs(
                                         _h[(m * _n) + (m - 1u)]);
-                    const double e2  = d_internal_math_d_abs(
+                    const double e2  = d_internal_math_abs(
                                         _h[((m - 1u) * _n) + (m - 1u)]);
-                    const double e3  = d_internal_math_d_abs(hmm);
-                    const double e4  = d_internal_math_d_abs(hm1);
+                    const double e3  = d_internal_math_abs(hmm);
+                    const double e4  = d_internal_math_abs(hm1);
                     const double s12 = a1 + a2;
                     const double h00 = e1 * s12;
                     const double f1  = ulp * a0;
@@ -2404,7 +2404,7 @@ d_internal_decomp_d_schur_c(
                     }
                 }
 
-                t1 = d_internal_decomp_d_reflector_c(&v[0], &v[1],
+                t1 = d_internal_decomp_reflector_c(&v[0], &v[1],
                                                         nr - 1u, 1u);
 
                 if (k > m)
@@ -2438,7 +2438,7 @@ d_internal_decomp_d_schur_c(
                 // from the left: rows k to k + nr - 1, columns k to i2
                 for (jj = k; jj <= i2; ++jj)
                 {
-                    d_internal_decomp_d_reflect3(_h + ((k * _n) + jj), _n,
+                    d_internal_decomp_reflect3(_h + ((k * _n) + jj), _n,
                                                    three, v2, v3, t1, t2,
                                                    t3);
                 }
@@ -2448,7 +2448,7 @@ d_internal_decomp_d_schur_c(
 
                 for (jj = i1; jj <= last; ++jj)
                 {
-                    d_internal_decomp_d_reflect3(_h + ((jj * _n) + k), 1u,
+                    d_internal_decomp_reflect3(_h + ((jj * _n) + k), 1u,
                                                    three, v2, v3, t1, t2,
                                                    t3);
                 }
@@ -2458,7 +2458,7 @@ d_internal_decomp_d_schur_c(
                 {
                     for (jj = 0u; jj < _n; ++jj)
                     {
-                        d_internal_decomp_d_reflect3(_z + ((jj * _n) + k),
+                        d_internal_decomp_reflect3(_z + ((jj * _n) + k),
                                                        1u, three, v2, v3,
                                                        t1, t2, t3);
                     }
@@ -2469,7 +2469,7 @@ d_internal_decomp_d_schur_c(
         // one eigenvalue
         if (l == i)
         {
-            d_internal_decomp_d_put(_values, _real, _complex, i,
+            d_internal_decomp_put(_values, _real, _complex, i,
                                       _h[(i * _n) + i], (double)0);
         }
         // a pair, the block brought to standard form
@@ -2482,7 +2482,7 @@ d_internal_decomp_d_schur_c(
             double                cs = (double)1;
             double                sn = (double)0;
 
-            d_internal_decomp_d_standard_pair_c(
+            d_internal_decomp_standard_pair_c(
                 &_h[((i - 1u) * _n) + (i - 1u)],
                 &_h[((i - 1u) * _n) + i],
                 &_h[(i * _n) + (i - 1u)],
@@ -2491,9 +2491,9 @@ d_internal_decomp_d_schur_c(
                 &cs,
                 &sn);
 
-            d_internal_decomp_d_put(_values, _real, _complex, i - 1u,
+            d_internal_decomp_put(_values, _real, _complex, i - 1u,
                                       pair[0].part[0], pair[0].part[1]);
-            d_internal_decomp_d_put(_values, _real, _complex, i,
+            d_internal_decomp_put(_values, _real, _complex, i,
                                       pair[1].part[0], pair[1].part[1]);
 
             if (wantt)
@@ -2501,20 +2501,20 @@ d_internal_decomp_d_schur_c(
                 // the rest of rows i - 1 and i, then of the columns
                 if (i2 > i)
                 {
-                    d_internal_decomp_d_rotate(
+                    d_internal_decomp_rotate(
                         _h + (((i - 1u) * _n) + (i + 1u)),
                         _h + ((i * _n) + (i + 1u)),
                         i2 - i, 1u, cs, sn);
                 }
 
-                d_internal_decomp_d_rotate(_h + ((i1 * _n) + (i - 1u)),
+                d_internal_decomp_rotate(_h + ((i1 * _n) + (i - 1u)),
                                              _h + ((i1 * _n) + i),
                                              (i - i1) - 1u, _n, cs, sn);
             }
 
             if (_z != NULL)
             {
-                d_internal_decomp_d_rotate(_z + (i - 1u), _z + i, _n, _n,
+                d_internal_decomp_rotate(_z + (i - 1u), _z + i, _n, _n,
                                              cs, sn);
             }
         }
@@ -2526,7 +2526,7 @@ d_internal_decomp_d_schur_c(
     return true;
 }
 
-// d_decomp_d_schur_c
+// d_decomp_schur_c
 //   the eigenvalues of the n-by-n upper Hessenberg _h, rows and columns
 // _ilo to _ihi its unreduced part (the rest triangular, as balancing leaves
 // it), into _values, by Francis's implicit double-shift QR, as LAPACK's
@@ -2547,7 +2547,7 @@ d_internal_decomp_d_schur_c(
 // diagonal entries. Returns whether all were found; if not, the rows not
 // reached take their diagonal entries.
 D_MATH_FN bool
-d_decomp_d_schur_c(
+d_decomp_schur_c(
     double*           _h,
     size_t            _n,
     size_t            _ilo,
@@ -2558,11 +2558,11 @@ d_decomp_d_schur_c(
     double            _tol
 )
 {
-    return d_internal_decomp_d_schur_c(_h, _n, _ilo, _ihi, _z, _values,
+    return d_internal_decomp_schur_c(_h, _n, _ilo, _ihi, _z, _values,
                                           NULL, NULL, _max_iter, _tol);
 }
 
-// d_decomp_d_schur_vectors_c
+// d_decomp_schur_vectors_c
 //   the right eigenvectors of the n-by-n real Schur form _t, back-
 // transformed by the Schur vectors, as LAPACK's dtrevc with job 'B': _vr
 // holds Z on entry, and on exit the eigenvectors of Z T Z^T in LAPACK's
@@ -2571,11 +2571,11 @@ d_decomp_d_schur_c(
 // columns - each scaled to a largest magnitude of 1 (|re| + |im| for a
 // pair). From the last eigenvalue up, each by back-substitution through the
 // blocks above it, (T - w I) x = 0 with x's own entry 1, each block's
-// system solved by d_internal_decomp_d_small_solve, its pivots no smaller
+// system solved by d_internal_decomp_small_solve, its pivots no smaller
 // than ulp times |w|, and x scaled down wherever the next step could
 // overflow; then Z x. _work is scratch of 3 n entries.
 D_MATH_FN_KERNEL void
-d_decomp_d_schur_vectors_c(
+d_decomp_schur_vectors_c(
     const double* _t,
     size_t        _n,
     double*       _vr,
@@ -2609,7 +2609,7 @@ d_decomp_d_schur_vectors_c(
 
         for (k = 0u; k < j; ++k)
         {
-            norms[j] = norms[j] + d_internal_math_d_abs(_t[(k * _n) + j]);
+            norms[j] = norms[j] + d_internal_math_abs(_t[(k * _n) + j]);
         }
     }
 
@@ -2639,19 +2639,19 @@ d_decomp_d_schur_vectors_c(
 
         if (ip != 0)
         {
-            const double r1 = d_math_d_sqrt_c(
-                               d_internal_math_d_abs(
+            const double r1 = d_math_sqrt_c(
+                               d_internal_math_abs(
                                    _t[(ki * _n) + (ki - 1u)]));
-            const double r2 = d_math_d_sqrt_c(
-                               d_internal_math_d_abs(
+            const double r2 = d_math_sqrt_c(
+                               d_internal_math_abs(
                                    _t[((ki - 1u) * _n) + ki]));
 
             wi = r1 * r2;
         }
 
         {
-            const double a1 = d_internal_math_d_abs(wr);
-            const double a2 = d_internal_math_d_abs(wi);
+            const double a1 = d_internal_math_abs(wr);
+            const double a2 = d_internal_math_abs(wi);
             const double s  = a1 + a2;
             const double u  = ulp * s;
 
@@ -2698,7 +2698,7 @@ d_decomp_d_schur_vectors_c(
                 // a block of one
                 if (j1 == j2)
                 {
-                    d_internal_decomp_d_small_solve(
+                    d_internal_decomp_small_solve(
                         1u, 1u, smin, _t + ((j2 * _n) + j2), _n, xr + j2,
                         NULL, wr, (double)0, x, NULL, &scale, &xnorm);
 
@@ -2734,7 +2734,7 @@ d_decomp_d_schur_vectors_c(
                 // a block of two
                 else
                 {
-                    d_internal_decomp_d_small_solve(
+                    d_internal_decomp_small_solve(
                         2u, 1u, smin, _t + ((j1 * _n) + j1), _n, xr + j1,
                         NULL, wr, (double)0, x, NULL, &scale, &xnorm);
 
@@ -2816,15 +2816,15 @@ d_decomp_d_schur_vectors_c(
 
                 for (r = 1u; r < _n; ++r)
                 {
-                    if (d_internal_math_d_abs(_vr[(r * _n) + ki]) >
-                        d_internal_math_d_abs(_vr[(best * _n) + ki]))
+                    if (d_internal_math_abs(_vr[(r * _n) + ki]) >
+                        d_internal_math_abs(_vr[(best * _n) + ki]))
                     {
                         best = r;
                     }
                 }
 
                 remax = (double)1 /
-                        d_internal_math_d_abs(_vr[(best * _n) + ki]);
+                        d_internal_math_abs(_vr[(best * _n) + ki]);
 
                 for (r = 0u; r < _n; ++r)
                 {
@@ -2839,8 +2839,8 @@ d_decomp_d_schur_vectors_c(
             size_t jj    = 0u;
 
             // the block's own: [T(ki-1..ki, ki-1..ki) - w] x = 0
-            if (d_internal_math_d_abs(_t[((ki - 1u) * _n) + ki]) >=
-                d_internal_math_d_abs(_t[(ki * _n) + (ki - 1u)]))
+            if (d_internal_math_abs(_t[((ki - 1u) * _n) + ki]) >=
+                d_internal_math_abs(_t[(ki * _n) + (ki - 1u)]))
             {
                 xr[ki - 1u] = (double)1;
                 xi[ki]      = wi / _t[((ki - 1u) * _n) + ki];
@@ -2888,7 +2888,7 @@ d_decomp_d_schur_vectors_c(
                 // a block of one
                 if (j1 == j2)
                 {
-                    d_internal_decomp_d_small_solve(
+                    d_internal_decomp_small_solve(
                         1u, 2u, smin, _t + ((j2 * _n) + j2), _n, xr + j2,
                         xi + j2, wr, wi, x, y, &scale, &xnorm);
 
@@ -2933,7 +2933,7 @@ d_decomp_d_schur_vectors_c(
                 // a block of two
                 else
                 {
-                    d_internal_decomp_d_small_solve(
+                    d_internal_decomp_small_solve(
                         2u, 2u, smin, _t + ((j1 * _n) + j1), _n, xr + j1,
                         xi + j1, wr, wi, x, y, &scale, &xnorm);
 
@@ -3069,9 +3069,9 @@ d_decomp_d_schur_vectors_c(
 
                 for (r = 0u; r < _n; ++r)
                 {
-                    const double a1 = d_internal_math_d_abs(
+                    const double a1 = d_internal_math_abs(
                                        _vr[(r * _n) + (ki - 1u)]);
-                    const double a2 = d_internal_math_d_abs(
+                    const double a2 = d_internal_math_abs(
                                        _vr[(r * _n) + ki]);
                     const double s  = a1 + a2;
 
@@ -3102,19 +3102,19 @@ d_decomp_d_schur_vectors_c(
     return;
 }
 
-// d_internal_decomp_d_cnorm_c
+// d_internal_decomp_cnorm_c
 //   the Euclidean norm of the _count complex entries _x[0], _x[_stride],
 // ...: the root of the sum of their parts' squares, scaled where that
-// passes the range or underflows as d_internal_decomp_d_norm_c scales
+// passes the range or underflows as d_internal_decomp_norm_c scales
 // it (S256).
 D_MATH_FN double
-d_internal_decomp_d_cnorm_c(
+d_internal_decomp_cnorm_c(
     const struct dj_cplx_d* _x,
     size_t                  _count,
     size_t                  _stride
 )
 {
-    const double small   = d_math_d_sqrt_c(DBL_MIN / DBL_EPSILON);
+    const double small   = d_math_sqrt_c(DBL_MIN / DBL_EPSILON);
     double       sum     = (double)0;
     double       norm    = (double)0;
     double       largest = (double)0;
@@ -3132,7 +3132,7 @@ d_internal_decomp_d_cnorm_c(
         }
     }
 
-    norm = d_math_d_sqrt_c(sum);
+    norm = d_math_sqrt_c(sum);
 
     // in range: the sum's root
     if ( (norm <= DBL_MAX) &&
@@ -3146,7 +3146,7 @@ d_internal_decomp_d_cnorm_c(
     {
         for (p = 0u; p < 2u; ++p)
         {
-            const double v = d_internal_math_d_abs(_x[i * _stride].part[p]);
+            const double v = d_internal_math_abs(_x[i * _stride].part[p]);
 
             if (!(v <= DBL_MAX))
             {
@@ -3173,13 +3173,13 @@ d_internal_decomp_d_cnorm_c(
         // a subnormal largest: lifted into the normal range first
         if (largest < DBL_MIN)
         {
-            pre     = d_internal_math_d_pow2(DBL_MANT_DIG);
+            pre     = d_internal_math_pow2(DBL_MANT_DIG);
             largest = largest * pre;
         }
 
         {
-            const struct dj_internal_math_d_binade b =
-                d_internal_math_d_binade_of(largest);
+            const struct dj_internal_math_binade b =
+                d_internal_math_binade_of(largest);
 
             power = b.power;
         }
@@ -3199,7 +3199,7 @@ d_internal_decomp_d_cnorm_c(
         }
 
         {
-            const double root     = d_math_d_sqrt_c(sum);
+            const double root     = d_math_sqrt_c(sum);
             const double restored = root * power;
 
             return restored / pre;
@@ -3207,15 +3207,15 @@ d_internal_decomp_d_cnorm_c(
     }
 }
 
-// d_internal_decomp_d_unit_vectors_c
+// d_internal_decomp_unit_vectors_c
 //   the complex eigenvectors of the real Schur form _t, from _vr as
-// d_decomp_d_schur_vectors_c and d_decomp_d_balance_back
+// d_decomp_schur_vectors_c and d_decomp_balance_back
 // leave them, into the n-by-n _vectors, column for column: each of unit
 // length, its entry of largest modulus (the first among equals) real and
 // positive, a real eigenvalue's vector real, its imaginary parts +0, and
 // the second of a pair the first's conjugate.
 D_MATH_FN_KERNEL void
-d_internal_decomp_d_unit_vectors_c(
+d_internal_decomp_unit_vectors_c(
     const double*     _t,
     const double*     _vr,
     size_t            _n,
@@ -3233,14 +3233,14 @@ d_internal_decomp_d_unit_vectors_c(
         if ( ((j + 1u) == _n) ||
              (_t[((j + 1u) * _n) + j] == (double)0) )
         {
-            const double norm = d_internal_decomp_d_norm_c(_vr + j, _n,
-                                                           _n);
+            const double norm = d_internal_decomp_norm_c(_vr + j, _n,
+                                                         _n);
             bool      flip = false;
 
             for (r = 1u; r < _n; ++r)
             {
-                if (d_internal_math_d_abs(_vr[(r * _n) + j]) >
-                    d_internal_math_d_abs(_vr[(best * _n) + j]))
+                if (d_internal_math_abs(_vr[(r * _n) + j]) >
+                    d_internal_math_abs(_vr[(best * _n) + j]))
                 {
                     best = r;
                 }
@@ -3287,25 +3287,25 @@ d_internal_decomp_d_unit_vectors_c(
 
             re      = _vr[(best * _n) + j];
             im      = _vr[(best * _n) + (j + 1u)];
-            modulus = d_internal_decomp_d_hypot_c(re, im);
+            modulus = d_internal_decomp_hypot_c(re, im);
 
             // turned so that the largest entry is real and positive
             {
                 const double                ur = re / modulus;
                 const double                ui = im / modulus;
-                const struct dj_cplx_d u  = d_cplx_d_make(ur, -ui);
+                const struct dj_cplx_d u  = d_cplx_make(ur, -ui);
 
                 for (r = 0u; r < _n; ++r)
                 {
                     if (r == best)
                     {
                         _vectors[(r * _n) + j] =
-                            d_cplx_d_make(modulus, (double)0);
+                            d_cplx_make(modulus, (double)0);
                     }
                     else
                     {
-                        _vectors[(r * _n) + j] = d_cplx_d_mul(
-                            d_cplx_d_make(_vr[(r * _n) + j],
+                        _vectors[(r * _n) + j] = d_cplx_mul(
+                            d_cplx_make(_vr[(r * _n) + j],
                                             _vr[(r * _n) + (j + 1u)]),
                             u);
                     }
@@ -3313,7 +3313,7 @@ d_internal_decomp_d_unit_vectors_c(
             }
 
             // unit length
-            norm = d_internal_decomp_d_cnorm_c(_vectors + j, _n, _n);
+            norm = d_internal_decomp_cnorm_c(_vectors + j, _n, _n);
 
             for (r = 0u; r < _n; ++r)
             {
@@ -3336,14 +3336,14 @@ d_internal_decomp_d_unit_vectors_c(
     return;
 }
 
-// d_decomp_d_eigen_c
+// d_decomp_eigen_c
 //   the eigenvalues of the general n-by-n _a and, unless _vectors is NULL,
 // an eigenvector for each, as LAPACK's dgeev finds them: _a scaled by a
 // power of two to a largest magnitude in [1, 2), exactly, so that 2^k A's
 // eigenvalues are 2^k times A's bit for bit (barring overflow and
-// underflow); balanced (d_decomp_d_balance_c); reduced to Hessenberg
-// form (d_decomp_d_hessenberg_q_c); its real Schur form found by
-// Francis's double-shift QR (d_decomp_d_schur_c), at most _max_iter
+// underflow); balanced (d_decomp_balance_c); reduced to Hessenberg
+// form (d_decomp_hessenberg_q_c); its real Schur form found by
+// Francis's double-shift QR (d_decomp_schur_c), at most _max_iter
 // steps, _tol its deflation's tolerance (the epsilon where smaller); and
 // each eigenvector from the Schur form by back-substitution, back-
 // transformed, of unit length with its entry of largest modulus real and
@@ -3360,7 +3360,7 @@ d_internal_decomp_d_unit_vectors_c(
 // eigenvalue and entry a NaN, and returns false; the zero matrix has zero
 // eigenvalues and the identity's columns.
 D_MATH_FN_KERNEL bool
-d_decomp_d_eigen_c(
+d_decomp_eigen_c(
     double*           _a,
     size_t            _n,
     struct dj_cplx_d* _values,
@@ -3371,8 +3371,8 @@ d_decomp_d_eigen_c(
     double            _tol
 )
 {
-    const struct dj_internal_decomp_d_scaling sc =
-        d_internal_decomp_d_scaling_of(_a, _n * _n);
+    const struct dj_internal_decomp_scaling sc =
+        d_internal_decomp_scaling_of(_a, _n * _n);
     double*   scale     = _work;
     double*   z         = NULL;
     size_t ilo       = 0u;
@@ -3392,16 +3392,16 @@ d_decomp_d_eigen_c(
     {
         for (i = 0u; i < _n; ++i)
         {
-            _values[i].part[0] = d_internal_math_d_nan();
-            _values[i].part[1] = d_internal_math_d_nan();
+            _values[i].part[0] = d_internal_math_nan();
+            _values[i].part[1] = d_internal_math_nan();
         }
 
         if (_vectors != NULL)
         {
             for (i = 0u; i < (_n * _n); ++i)
             {
-                _vectors[i].part[0] = d_internal_math_d_nan();
-                _vectors[i].part[1] = d_internal_math_d_nan();
+                _vectors[i].part[0] = d_internal_math_nan();
+                _vectors[i].part[1] = d_internal_math_nan();
             }
         }
 
@@ -3441,7 +3441,7 @@ d_decomp_d_eigen_c(
         _a[i] = lifted / sc.power;
     }
 
-    d_decomp_d_balance_c(_a, _n, _perm, scale, &ilo, &ihi);
+    d_decomp_balance_c(_a, _n, _perm, scale, &ilo, &ihi);
 
     // Q, then Z, from the identity
     if (_vectors != NULL)
@@ -3457,9 +3457,9 @@ d_decomp_d_eigen_c(
         }
     }
 
-    d_decomp_d_hessenberg_q_c(_a, _n, ilo, ihi, z);
+    d_decomp_hessenberg_q_c(_a, _n, ilo, ihi, z);
 
-    converged = d_internal_decomp_d_schur_c(_a, _n, ilo, ihi, z, _values,
+    converged = d_internal_decomp_schur_c(_a, _n, ilo, ihi, z, _values,
                                                NULL, NULL, _max_iter, _tol);
 
     // the eigenvectors, or NaNs where the iteration stopped short
@@ -3467,17 +3467,17 @@ d_decomp_d_eigen_c(
     {
         if (converged)
         {
-            d_decomp_d_schur_vectors_c(_a, _n, z,
+            d_decomp_schur_vectors_c(_a, _n, z,
                                                    z + (_n * _n));
-            d_decomp_d_balance_back(z, _n, _n, _perm, scale, ilo, ihi);
-            d_internal_decomp_d_unit_vectors_c(_a, z, _n, _vectors);
+            d_decomp_balance_back(z, _n, _n, _perm, scale, ilo, ihi);
+            d_internal_decomp_unit_vectors_c(_a, z, _n, _vectors);
         }
         else
         {
             for (i = 0u; i < (_n * _n); ++i)
             {
-                _vectors[i].part[0] = d_internal_math_d_nan();
-                _vectors[i].part[1] = d_internal_math_d_nan();
+                _vectors[i].part[0] = d_internal_math_nan();
+                _vectors[i].part[1] = d_internal_math_nan();
             }
         }
     }
@@ -3534,9 +3534,9 @@ d_decomp_d_eigen_c(
     return converged;
 }
 
-// d_decomp_d_eigenvalues_c
+// d_decomp_eigenvalues_c
 //   the eigenvalues of the general n-by-n _h, ascending, into _values, as
-// d_decomp_d_eigen_c finds them - scaled by a power of two, balanced,
+// d_decomp_eigen_c finds them - scaled by a power of two, balanced,
 // reduced to Hessenberg form, and Francis's double-shift QR, at most
 // _max_iter steps, _tol its deflation's tolerance (the epsilon where
 // smaller) - their real parts: the same bits as its real eigenvalues.
@@ -3546,7 +3546,7 @@ d_decomp_d_eigen_c(
 // or an infinity in _h gives NaN for every eigenvalue. All three return
 // false.
 D_MATH_FN bool
-d_decomp_d_eigenvalues_c(
+d_decomp_eigenvalues_c(
     double* _h,
     size_t  _n,
     double* _values,
@@ -3554,8 +3554,8 @@ d_decomp_d_eigenvalues_c(
     double  _tol
 )
 {
-    const struct dj_internal_decomp_d_scaling sc =
-        d_internal_decomp_d_scaling_of(_h, _n * _n);
+    const struct dj_internal_decomp_scaling sc =
+        d_internal_decomp_scaling_of(_h, _n * _n);
     size_t ilo       = 0u;
     size_t ihi       = 0u;
     size_t i         = 0u;
@@ -3567,7 +3567,7 @@ d_decomp_d_eigenvalues_c(
     {
         for (i = 0u; i < _n; ++i)
         {
-            _values[i] = d_internal_math_d_nan();
+            _values[i] = d_internal_math_nan();
         }
 
         return false;
@@ -3593,10 +3593,10 @@ d_decomp_d_eigenvalues_c(
     }
 
     // balanced: _values holds the scaling until the eigenvalues come
-    d_decomp_d_balance_c(_h, _n, NULL, _values, &ilo, &ihi);
-    d_decomp_d_hessenberg_q_c(_h, _n, ilo, ihi, NULL);
+    d_decomp_balance_c(_h, _n, NULL, _values, &ilo, &ihi);
+    d_decomp_hessenberg_q_c(_h, _n, ilo, ihi, NULL);
 
-    converged = d_internal_decomp_d_schur_c(_h, _n, ilo, ihi, NULL, NULL,
+    converged = d_internal_decomp_schur_c(_h, _n, ilo, ihi, NULL, NULL,
                                                _values, &complex, _max_iter,
                                                _tol);
 
@@ -3636,10 +3636,10 @@ d_decomp_d_eigenvalues_c(
              (!complex) );
 }
 
-// d_decomp_d_eigenvector_c
+// d_decomp_eigenvector_c
 //   an eigenvector of the n-by-n _a for its eigenvalue _lambda into _x, of
 // unit length, its largest entry (the first, among equals) positive, by
-// inverse iteration on _a scaled as d_decomp_d_eigenvalues_c scales it:
+// inverse iteration on _a scaled as d_decomp_eigenvalues_c scales it:
 // shifted past the scaled eigenvalue by 4 epsilon times its magnitude (at
 // least 4 epsilon), so that the shift differs from it in the family's own
 // precision, and moved 16 times further, up to three times, while the
@@ -3652,7 +3652,7 @@ d_decomp_d_eigenvalues_c(
 // not finite, _a zero, the shifted matrix singular at every shift tried, or
 // an iterate overflowing or vanishing - and _x is then no eigenvector.
 D_MATH_FN bool
-d_decomp_d_eigenvector_c(
+d_decomp_eigenvector_c(
     const double* _a,
     size_t        _n,
     double        _lambda,
@@ -3662,8 +3662,8 @@ d_decomp_d_eigenvector_c(
     double*       _y
 )
 {
-    const struct dj_internal_decomp_d_scaling sc =
-        d_internal_decomp_d_scaling_of(_a, _n * _n);
+    const struct dj_internal_decomp_scaling sc =
+        d_internal_decomp_scaling_of(_a, _n * _n);
     const double four_eps = (double)4 * DBL_EPSILON;
     double       sign     = (double)1;
     double       lam      = (double)0;
@@ -3677,7 +3677,7 @@ d_decomp_d_eigenvector_c(
     if ( (!sc.finite) ||
          (sc.zero) ||
          (_lambda != _lambda) ||
-         (d_internal_math_d_abs(_lambda) > DBL_MAX) )
+         (d_internal_math_abs(_lambda) > DBL_MAX) )
     {
         return false;
     }
@@ -3688,7 +3688,7 @@ d_decomp_d_eigenvector_c(
         lam = lifted / sc.power;
 
         {
-            const double mag = d_internal_math_d_abs(lam);
+            const double mag = d_internal_math_abs(lam);
 
             delta = four_eps * ((mag > (double)1) ? mag : (double)1);
         }
@@ -3712,7 +3712,7 @@ d_decomp_d_eigenvector_c(
             _lu[(i * _n) + i] = _lu[(i * _n) + i] - shift;
         }
 
-        singular = d_decomp_d_lu(_lu, _n, _perm, &sign);
+        singular = d_decomp_lu(_lu, _n, _perm, &sign);
         delta    = delta * (double)16;
     }
 
@@ -3728,7 +3728,7 @@ d_decomp_d_eigenvector_c(
         _y[i] = (double)1;
     }
 
-    d_decomp_d_back_sub(_lu, _n, _y, _x);
+    d_decomp_back_sub(_lu, _n, _y, _x);
 
     for (step = 0u; step < 3u; ++step)
     {
@@ -3737,7 +3737,7 @@ d_decomp_d_eigenvector_c(
         // the iterate's largest magnitude: a NaN or an infinity ends it
         for (i = 0u; i < _n; ++i)
         {
-            const double v = d_internal_math_d_abs(_x[i]);
+            const double v = d_internal_math_abs(_x[i]);
 
             if ( (v != v) ||
                  (v > DBL_MAX) )
@@ -3765,7 +3765,7 @@ d_decomp_d_eigenvector_c(
         // two full solves after the first
         if (step < 2u)
         {
-            d_decomp_d_lu_solve(_lu, _perm, _n, _x, _y);
+            d_decomp_lu_solve(_lu, _perm, _n, _x, _y);
 
             for (i = 0u; i < _n; ++i)
             {
@@ -3785,14 +3785,14 @@ d_decomp_d_eigenvector_c(
 
             norm_sq = norm_sq + sq;
 
-            if (d_internal_math_d_abs(_x[i]) >
-                d_internal_math_d_abs(_x[top]))
+            if (d_internal_math_abs(_x[i]) >
+                d_internal_math_abs(_x[top]))
             {
                 top = i;
             }
         }
 
-        norm = d_math_d_sqrt_c(norm_sq);
+        norm = d_math_sqrt_c(norm_sq);
 
         {
             const bool flip = (_x[top] < (double)0);

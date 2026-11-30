@@ -2401,7 +2401,7 @@ d_internal_decomp_ld_unit_vectors(
              (_t[((j + 1u) * _n) + j] == (long double)0) )
         {
             const long double norm = d_internal_decomp_ld_norm(_vr + j, _n,
-                                                           _n);
+                                                         _n);
             bool      flip = false;
 
             for (r = 1u; r < _n; ++r)

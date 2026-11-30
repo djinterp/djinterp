@@ -149,7 +149,7 @@ NS_INTERNAL
             const double b[2] = { static_cast<double>(_b[0]),
                                   static_cast<double>(_b[1]) };
 
-            return d_plane_d_ray_crosses(p, a, b);
+            return d_plane_ray_crosses(p, a, b);
         }
 
         // the polygon kernels take the vertices through double, n at most
@@ -168,7 +168,7 @@ NS_INTERNAL
                 xy[i] = static_cast<double>(_xy[i]);
             }
 
-            return d_plane_d_polygon_contains(xy, N, p);
+            return d_plane_polygon_contains(xy, N, p);
         }
 
         template<std::size_t N>
@@ -182,7 +182,7 @@ NS_INTERNAL
                 xy[i] = static_cast<double>(_xy[i]);
             }
 
-            return static_cast<T>(d_plane_d_polygon_area(xy, N));
+            return static_cast<T>(d_plane_polygon_area(xy, N));
         }
 
         template<std::size_t N>
@@ -198,7 +198,7 @@ NS_INTERNAL
                 xy[i] = static_cast<double>(_xy[i]);
             }
 
-            const bool found = d_plane_d_polygon_centroid(c, xy, N);
+            const bool found = d_plane_polygon_centroid(c, xy, N);
 
             // the centre only where there is one, as the families' kernel
             if (found)

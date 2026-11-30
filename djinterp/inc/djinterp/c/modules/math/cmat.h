@@ -26,7 +26,7 @@
 * HOW TO USE
 * ----------
 *   Include it from C or C++; it includes its seven parts. Matrices are the
-* caller's row-major arrays of struct dj_cplx_d (and _f, _ld): d_cmat_d_lu,
+* caller's row-major arrays of struct dj_cplx_d (and _f, _ld): d_cmat_lu,
 * _determinant, _inverse, _solve, _hermitian_eigen and _eigen, with _f and _ld
 * beside them; the linear-algebra faces' complex element types reach them.
 *

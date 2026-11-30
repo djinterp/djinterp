@@ -666,23 +666,23 @@ d_internal_quat_d2_is_zero(
 // d_internal_quat_d2_safe
 //   whether each of _v's _n parts is 0 or lies from 2^(EMIN/2 + P) to 2^(EMAX/2
 // - P) in double's terms, where Dekker's products neither overflow nor lose
-// their low parts (cplx.h's d_internal_cplx_d_safe).
+// their low parts (cplx.h's d_internal_cplx_safe).
 D_MATH_FN_KERNEL bool
 d_internal_quat_d2_safe(
     const double* _v,
     size_t        _n
 )
 {
-    const double low  = d_internal_math_d_pow2((DBL_MIN_EXP / 2) +
-                                               DBL_MANT_DIG);
-    const double high = d_internal_math_d_pow2((DBL_MAX_EXP / 2) -
-                                               DBL_MANT_DIG);
+    const double low  = d_internal_math_pow2((DBL_MIN_EXP / 2) +
+                                             DBL_MANT_DIG);
+    const double high = d_internal_math_pow2((DBL_MAX_EXP / 2) -
+                                             DBL_MANT_DIG);
     size_t       i    = 0u;
 
     // a part outside the range
     for (i = 0u; i < _n; ++i)
     {
-        const double a = d_internal_cplx_d_abs(_v[i]);
+        const double a = d_internal_cplx_abs(_v[i]);
 
         if ( (a != 0.0) &&
              ( (a < low) ||
@@ -712,7 +712,7 @@ d_internal_quat_d2_scaled(
     // the largest magnitude
     for (i = 0u; i < _n; ++i)
     {
-        const double a = d_internal_cplx_d_abs(_v[i]);
+        const double a = d_internal_cplx_abs(_v[i]);
 
         if (a > largest)
         {
@@ -720,12 +720,12 @@ d_internal_quat_d2_scaled(
         }
     }
 
-    e = d_internal_cplx_d_exponent(largest);
+    e = d_internal_cplx_exponent(largest);
 
     // each part by the power
     for (i = 0u; i < _n; ++i)
     {
-        _out[i] = d_internal_cplx_d_scale(_v[i], -e);
+        _out[i] = d_internal_cplx_scale(_v[i], -e);
     }
 
     return e;
@@ -733,32 +733,32 @@ d_internal_quat_d2_scaled(
 
 // d_internal_quat_d2_scale_pair
 //   _p 2^_k, each part scaled.
-D_MATH_FN_KERNEL struct dj_internal_math_d_pair
+D_MATH_FN_KERNEL struct dj_internal_math_pair
 d_internal_quat_d2_scale_pair(
-    struct dj_internal_math_d_pair _p,
+    struct dj_internal_math_pair _p,
     int                            _k
 )
 {
-    struct dj_internal_math_d_pair result = { 0.0, 0.0 };
+    struct dj_internal_math_pair result = { 0.0, 0.0 };
 
-    result.high = d_internal_cplx_d_scale(_p.high, _k);
-    result.low  = d_internal_cplx_d_scale(_p.low, _k);
+    result.high = d_internal_cplx_scale(_p.high, _k);
+    result.low  = d_internal_cplx_scale(_p.low, _k);
 
     return result;
 }
 
 // d_internal_quat_d2_dot
 //   d_internal_quat_ld_dot in double: the sum of the _n products as a pair,
-// each exact by Dekker's (cplx.h's d_internal_cplx_d_product), Dot2's sum;
+// each exact by Dekker's (cplx.h's d_internal_cplx_product), Dot2's sum;
 // an exact zero +0, or the zero products' own sum.
-D_MATH_FN_KERNEL struct dj_internal_math_d_pair
+D_MATH_FN_KERNEL struct dj_internal_math_pair
 d_internal_quat_d2_dot(
     const double* _a,
     const double* _b,
     size_t        _n
 )
 {
-    struct dj_internal_math_d_pair result = { 0.0, 0.0 };
+    struct dj_internal_math_pair result = { 0.0, 0.0 };
     double                         high   = 0.0;
     double                         rest   = 0.0;
     double                         zeros  = 0.0;
@@ -768,10 +768,10 @@ d_internal_quat_d2_dot(
     // each product exactly, its high part into the running sum
     for (i = 0u; i < _n; ++i)
     {
-        const struct dj_internal_math_d_pair p =
-            d_internal_cplx_d_product(_a[i], _b[i]);
-        const struct dj_internal_math_d_pair s =
-            d_internal_cplx_d_two_sum(high, p.high);
+        const struct dj_internal_math_pair p =
+            d_internal_cplx_product(_a[i], _b[i]);
+        const struct dj_internal_math_pair s =
+            d_internal_cplx_two_sum(high, p.high);
         const double term = _a[i] * _b[i];
 
         high  = s.high;
@@ -781,7 +781,7 @@ d_internal_quat_d2_dot(
         zeros = (i == 0u) ? term : (zeros + term);
     }
 
-    result = d_internal_cplx_d_two_sum(high, rest);
+    result = d_internal_cplx_two_sum(high, rest);
 
     // an exact zero: +0, or the zero products' own sum
     if (result.high == 0.0)
@@ -797,7 +797,7 @@ d_internal_quat_d2_dot(
 //   d_internal_quat_ld_hamilton in double.
 D_MATH_FN_KERNEL void
 d_internal_quat_d2_hamilton(
-    struct dj_internal_math_d_pair* _out,
+    struct dj_internal_math_pair* _out,
     const double*                   _a,
     const double*                   _b
 )
@@ -825,7 +825,7 @@ d_internal_quat_d2_hamilton(
 // scaled back.
 D_MATH_FN_KERNEL void
 d_internal_quat_d2_multiply(
-    struct dj_internal_math_d_pair* _out,
+    struct dj_internal_math_pair* _out,
     const double*                   _a,
     const double*                   _b
 )
@@ -863,16 +863,16 @@ d_internal_quat_d2_multiply(
 // d_internal_quat_d2_over
 //   d_internal_quat_ld_over in double: (_u.high + _u.low) / (_n.high +
 // _n.low) as a pair, _n.high in [1, 32).
-D_MATH_FN_KERNEL struct dj_internal_math_d_pair
+D_MATH_FN_KERNEL struct dj_internal_math_pair
 d_internal_quat_d2_over(
-    struct dj_internal_math_d_pair _u,
-    struct dj_internal_math_d_pair _n
+    struct dj_internal_math_pair _u,
+    struct dj_internal_math_pair _n
 )
 {
     const double                   q0     = _u.high / _n.high;
     const double                   least  =
-        DBL_MIN * d_internal_math_d_pow2(DBL_MANT_DIG + 4);
-    struct dj_internal_math_d_pair result = { 0.0, 0.0 };
+        DBL_MIN * d_internal_math_pow2(DBL_MANT_DIG + 4);
+    struct dj_internal_math_pair result = { 0.0, 0.0 };
 
     result.high = q0;
 
@@ -883,7 +883,7 @@ d_internal_quat_d2_over(
     }
 
     // too near the subnormals for Dekker's product
-    if (d_internal_cplx_d_abs(q0) < least)
+    if (d_internal_cplx_abs(q0) < least)
     {
         result.high = q0 - (q0 * (_n.low / _n.high));
 
@@ -891,13 +891,13 @@ d_internal_quat_d2_over(
     }
 
     {
-        const struct dj_internal_math_d_pair t =
-            d_internal_cplx_d_product(q0, _n.high);
+        const struct dj_internal_math_pair t =
+            d_internal_cplx_product(q0, _n.high);
         // u - q n: u's high part less t's is exact, the two within an ulp
         const double head = (_u.high - t.high) - t.low;
         const double r    = (head + _u.low) - (q0 * _n.low);
 
-        result = d_internal_cplx_d_two_sum(q0, r / _n.high);
+        result = d_internal_cplx_two_sum(q0, r / _n.high);
     }
 
     return result;
@@ -909,7 +909,7 @@ d_internal_quat_d2_over(
 // to a largest part in [1, 2), the parts over |q|^2's pair, scaled back.
 D_MATH_FN_KERNEL void
 d_internal_quat_d2_divide(
-    struct dj_internal_math_d_pair* _out,
+    struct dj_internal_math_pair* _out,
     const double*                   _p,
     const double*                   _q,
     bool                            _right
@@ -931,9 +931,9 @@ d_internal_quat_d2_divide(
     c[3] = q[3];
 
     {
-        const struct dj_internal_math_d_pair n =
+        const struct dj_internal_math_pair n =
             d_internal_quat_d2_dot(q, q, 4u);
-        struct dj_internal_math_d_pair num[4] = { { 0.0, 0.0 },
+        struct dj_internal_math_pair num[4] = { { 0.0, 0.0 },
                                                   { 0.0, 0.0 },
                                                   { 0.0, 0.0 },
                                                   { 0.0, 0.0 } };
@@ -2283,7 +2283,7 @@ d_quat_@S@_multiply(
     {
         double                         a[4] = { 0.0, 0.0, 0.0, 0.0 };
         double                         b[4] = { 0.0, 0.0, 0.0, 0.0 };
-        struct dj_internal_math_d_pair r[4] = { { 0.0, 0.0 }, { 0.0, 0.0 },
+        struct dj_internal_math_pair r[4] = { { 0.0, 0.0 }, { 0.0, 0.0 },
                                                 { 0.0, 0.0 }, { 0.0, 0.0 } };
 
         d_internal_quat_@S@_widen_d2(a, _a, 4u);
@@ -2342,7 +2342,7 @@ d_internal_quat_@S@_quotient(
 #if @D2@
     double                         p[4] = { 0.0, 0.0, 0.0, 0.0 };
     double                         q[4] = { 0.0, 0.0, 0.0, 0.0 };
-    struct dj_internal_math_d_pair r[4] = { { 0.0, 0.0 }, { 0.0, 0.0 },
+    struct dj_internal_math_pair r[4] = { { 0.0, 0.0 }, { 0.0, 0.0 },
                                             { 0.0, 0.0 }, { 0.0, 0.0 } };
 
     d_internal_quat_@S@_widen_d2(q, _q, 4u);
@@ -3611,7 +3611,7 @@ QUAT_NARROW_D2 = {"f": r"""// d_internal_quat_f_narrow_d2
 D_MATH_FN void
 d_internal_quat_f_narrow_d2(
     float*                                _out,
-    const struct dj_internal_math_d_pair* _p,
+    const struct dj_internal_math_pair* _p,
     size_t                                _n
 )
 {
@@ -3673,12 +3673,12 @@ d_internal_quat_f_narrow_d2(
 
     return;
 }
-""", "d": r"""// d_internal_quat_d_narrow_d2
+""", "d": r"""// d_internal_quat_narrow_d2
 //   _out = each of _p's _n pairs' high part, the sum rounded once.
 D_MATH_FN void
-d_internal_quat_d_narrow_d2(
+d_internal_quat_narrow_d2(
     double*                               _out,
-    const struct dj_internal_math_d_pair* _p,
+    const struct dj_internal_math_pair* _p,
     size_t                                _n
 )
 {

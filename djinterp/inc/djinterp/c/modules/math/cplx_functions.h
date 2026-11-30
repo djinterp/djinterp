@@ -37,7 +37,7 @@ TABLE OF CONTENTS
     1.  The float family (_f)
          1.  d_cplx_f_abs_c, d_cplx_f_abs, d_cplx_f_arg_c, d_cplx_f_arg
     2.  The double family (_d)
-         1.  d_cplx_d_abs_c, d_cplx_d_abs, d_cplx_d_arg_c, d_cplx_d_arg
+         1.  d_cplx_abs_c, d_cplx_abs, d_cplx_arg_c, d_cplx_arg
     3.  The long double family (_ld)
          1.  d_cplx_ld_abs_c, d_cplx_ld_abs, d_cplx_ld_arg_c, d_cplx_ld_arg
 5.  C99'S _Complex (C ONLY)
@@ -674,11 +674,11 @@ d_cplx_f_expm1(
 // few ulps of each part and fast. abs and arg are hypot and atan2 of the
 // family themselves.
 
-// d_internal_cplx_d_widen, d_internal_cplx_d_narrow
+// d_internal_cplx_widen, d_internal_cplx_narrow
 //   _z's parts as long doubles, exactly, and a long double result's parts
 // rounded once to the family.
 D_MATH_FN struct dj_cplx_ld
-d_internal_cplx_d_widen(
+d_internal_cplx_widen(
     struct dj_cplx_d _z
 )
 {
@@ -687,416 +687,416 @@ d_internal_cplx_d_widen(
 }
 
 D_MATH_FN struct dj_cplx_d
-d_internal_cplx_d_narrow(
+d_internal_cplx_narrow(
     struct dj_cplx_ld _z
 )
 {
-    return d_internal_cplx_d_make((double)_z.part[0],
+    return d_internal_cplx_make((double)_z.part[0],
                                     (double)_z.part[1]);
 }
 
 // 4.2.1
-// d_cplx_d_abs_c, d_cplx_d_abs, d_cplx_d_arg_c, d_cplx_d_arg
+// d_cplx_abs_c, d_cplx_abs, d_cplx_arg_c, d_cplx_arg
 //   function: the modulus, hypot(x, y), and the argument, atan2(y, x), in
 // (-pi, pi], the family's own (C99's cabs and carg): +inf for an infinite
 // part, the other a NaN or not.
 D_MATH_FN double
-d_cplx_d_abs_c(
+d_cplx_abs_c(
     struct dj_cplx_d _z
 )
 {
-    return d_math_d_hypot_c(_z.part[0],
+    return d_math_hypot_c(_z.part[0],
                               _z.part[1]);
 }
 
 D_MATH_FN_RT double
-d_cplx_d_abs(
+d_cplx_abs(
     struct dj_cplx_d _z
 )
 {
-    return d_math_d_hypot(_z.part[0],
+    return d_math_hypot(_z.part[0],
                             _z.part[1]);
 }
 
 D_MATH_FN double
-d_cplx_d_arg_c(
+d_cplx_arg_c(
     struct dj_cplx_d _z
 )
 {
-    return d_math_d_atan2_c(_z.part[1],
+    return d_math_atan2_c(_z.part[1],
                               _z.part[0]);
 }
 
 D_MATH_FN_RT double
-d_cplx_d_arg(
+d_cplx_arg(
     struct dj_cplx_d _z
 )
 {
-    return d_math_d_atan2(_z.part[1],
+    return d_math_atan2(_z.part[1],
                             _z.part[0]);
 }
 
-// d_cplx_d_exp_c, d_cplx_d_exp
+// d_cplx_exp_c, d_cplx_exp
 //   function: e^z, e^x (cos y + i sin y) (C99's cexp).
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_exp_c(
+d_cplx_exp_c(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_narrow(
-        d_internal_cplx_ld_exp_c(d_internal_cplx_d_widen(_z)));
+    return d_internal_cplx_narrow(
+        d_internal_cplx_ld_exp_c(d_internal_cplx_widen(_z)));
 }
 
 D_MATH_FN_RT struct dj_cplx_d
-d_cplx_d_exp(
+d_cplx_exp(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_exp(_z);
+    return d_internal_cplx_exp(_z);
 }
 
-// d_cplx_d_log_c, d_cplx_d_log
+// d_cplx_log_c, d_cplx_log
 //   function: the principal logarithm, log |z| + i arg z, its imaginary part in
 // (-pi, pi] (C99's clog).
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_log_c(
+d_cplx_log_c(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_narrow(
-        d_internal_cplx_ld_log_c(d_internal_cplx_d_widen(_z)));
+    return d_internal_cplx_narrow(
+        d_internal_cplx_ld_log_c(d_internal_cplx_widen(_z)));
 }
 
 D_MATH_FN_RT struct dj_cplx_d
-d_cplx_d_log(
+d_cplx_log(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_log(_z);
+    return d_internal_cplx_log(_z);
 }
 
-// d_cplx_d_sqrt_c, d_cplx_d_sqrt
+// d_cplx_sqrt_c, d_cplx_sqrt
 //   function: the principal square root, its real part nonnegative (C99's
 // csqrt).
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_sqrt_c(
+d_cplx_sqrt_c(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_narrow(
-        d_internal_cplx_ld_sqrt_c(d_internal_cplx_d_widen(_z)));
+    return d_internal_cplx_narrow(
+        d_internal_cplx_ld_sqrt_c(d_internal_cplx_widen(_z)));
 }
 
 D_MATH_FN_RT struct dj_cplx_d
-d_cplx_d_sqrt(
+d_cplx_sqrt(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_sqrt(_z);
+    return d_internal_cplx_sqrt(_z);
 }
 
-// d_cplx_d_sin_c, d_cplx_d_sin
+// d_cplx_sin_c, d_cplx_sin
 //   function: the sine, -i sinh(iz) (C99's csin).
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_sin_c(
+d_cplx_sin_c(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_narrow(
-        d_internal_cplx_ld_sin_c(d_internal_cplx_d_widen(_z)));
+    return d_internal_cplx_narrow(
+        d_internal_cplx_ld_sin_c(d_internal_cplx_widen(_z)));
 }
 
 D_MATH_FN_RT struct dj_cplx_d
-d_cplx_d_sin(
+d_cplx_sin(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_sin(_z);
+    return d_internal_cplx_sin(_z);
 }
 
-// d_cplx_d_cos_c, d_cplx_d_cos
+// d_cplx_cos_c, d_cplx_cos
 //   function: the cosine, cosh(iz) (C99's ccos).
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_cos_c(
+d_cplx_cos_c(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_narrow(
-        d_internal_cplx_ld_cos_c(d_internal_cplx_d_widen(_z)));
+    return d_internal_cplx_narrow(
+        d_internal_cplx_ld_cos_c(d_internal_cplx_widen(_z)));
 }
 
 D_MATH_FN_RT struct dj_cplx_d
-d_cplx_d_cos(
+d_cplx_cos(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_cos(_z);
+    return d_internal_cplx_cos(_z);
 }
 
-// d_cplx_d_tan_c, d_cplx_d_tan
+// d_cplx_tan_c, d_cplx_tan
 //   function: the tangent, -i tanh(iz) (C99's ctan).
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_tan_c(
+d_cplx_tan_c(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_narrow(
-        d_internal_cplx_ld_tan_c(d_internal_cplx_d_widen(_z)));
+    return d_internal_cplx_narrow(
+        d_internal_cplx_ld_tan_c(d_internal_cplx_widen(_z)));
 }
 
 D_MATH_FN_RT struct dj_cplx_d
-d_cplx_d_tan(
+d_cplx_tan(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_tan(_z);
+    return d_internal_cplx_tan(_z);
 }
 
-// d_cplx_d_asin_c, d_cplx_d_asin
+// d_cplx_asin_c, d_cplx_asin
 //   function: the principal arc-sine, -i asinh(iz) (C99's casin).
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_asin_c(
+d_cplx_asin_c(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_narrow(
-        d_internal_cplx_ld_asin_c(d_internal_cplx_d_widen(_z)));
+    return d_internal_cplx_narrow(
+        d_internal_cplx_ld_asin_c(d_internal_cplx_widen(_z)));
 }
 
 D_MATH_FN_RT struct dj_cplx_d
-d_cplx_d_asin(
+d_cplx_asin(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_asin(_z);
+    return d_internal_cplx_asin(_z);
 }
 
-// d_cplx_d_acos_c, d_cplx_d_acos
+// d_cplx_acos_c, d_cplx_acos
 //   function: the principal arc-cosine, its real part in [0, pi] (C99's
 // cacos).
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_acos_c(
+d_cplx_acos_c(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_narrow(
-        d_internal_cplx_ld_acos_c(d_internal_cplx_d_widen(_z)));
+    return d_internal_cplx_narrow(
+        d_internal_cplx_ld_acos_c(d_internal_cplx_widen(_z)));
 }
 
 D_MATH_FN_RT struct dj_cplx_d
-d_cplx_d_acos(
+d_cplx_acos(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_acos(_z);
+    return d_internal_cplx_acos(_z);
 }
 
-// d_cplx_d_atan_c, d_cplx_d_atan
+// d_cplx_atan_c, d_cplx_atan
 //   function: the principal arc-tangent, -i atanh(iz) (C99's catan).
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_atan_c(
+d_cplx_atan_c(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_narrow(
-        d_internal_cplx_ld_atan_c(d_internal_cplx_d_widen(_z)));
+    return d_internal_cplx_narrow(
+        d_internal_cplx_ld_atan_c(d_internal_cplx_widen(_z)));
 }
 
 D_MATH_FN_RT struct dj_cplx_d
-d_cplx_d_atan(
+d_cplx_atan(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_atan(_z);
+    return d_internal_cplx_atan(_z);
 }
 
-// d_cplx_d_sinh_c, d_cplx_d_sinh
+// d_cplx_sinh_c, d_cplx_sinh
 //   function: the hyperbolic sine (C99's csinh).
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_sinh_c(
+d_cplx_sinh_c(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_narrow(
-        d_internal_cplx_ld_sinh_c(d_internal_cplx_d_widen(_z)));
+    return d_internal_cplx_narrow(
+        d_internal_cplx_ld_sinh_c(d_internal_cplx_widen(_z)));
 }
 
 D_MATH_FN_RT struct dj_cplx_d
-d_cplx_d_sinh(
+d_cplx_sinh(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_sinh(_z);
+    return d_internal_cplx_sinh(_z);
 }
 
-// d_cplx_d_cosh_c, d_cplx_d_cosh
+// d_cplx_cosh_c, d_cplx_cosh
 //   function: the hyperbolic cosine (C99's ccosh).
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_cosh_c(
+d_cplx_cosh_c(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_narrow(
-        d_internal_cplx_ld_cosh_c(d_internal_cplx_d_widen(_z)));
+    return d_internal_cplx_narrow(
+        d_internal_cplx_ld_cosh_c(d_internal_cplx_widen(_z)));
 }
 
 D_MATH_FN_RT struct dj_cplx_d
-d_cplx_d_cosh(
+d_cplx_cosh(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_cosh(_z);
+    return d_internal_cplx_cosh(_z);
 }
 
-// d_cplx_d_tanh_c, d_cplx_d_tanh
+// d_cplx_tanh_c, d_cplx_tanh
 //   function: the hyperbolic tangent (C99's ctanh).
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_tanh_c(
+d_cplx_tanh_c(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_narrow(
-        d_internal_cplx_ld_tanh_c(d_internal_cplx_d_widen(_z)));
+    return d_internal_cplx_narrow(
+        d_internal_cplx_ld_tanh_c(d_internal_cplx_widen(_z)));
 }
 
 D_MATH_FN_RT struct dj_cplx_d
-d_cplx_d_tanh(
+d_cplx_tanh(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_tanh(_z);
+    return d_internal_cplx_tanh(_z);
 }
 
-// d_cplx_d_asinh_c, d_cplx_d_asinh
+// d_cplx_asinh_c, d_cplx_asinh
 //   function: the principal inverse hyperbolic sine (C99's casinh).
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_asinh_c(
+d_cplx_asinh_c(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_narrow(
-        d_internal_cplx_ld_asinh_c(d_internal_cplx_d_widen(_z)));
+    return d_internal_cplx_narrow(
+        d_internal_cplx_ld_asinh_c(d_internal_cplx_widen(_z)));
 }
 
 D_MATH_FN_RT struct dj_cplx_d
-d_cplx_d_asinh(
+d_cplx_asinh(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_asinh(_z);
+    return d_internal_cplx_asinh(_z);
 }
 
-// d_cplx_d_acosh_c, d_cplx_d_acosh
+// d_cplx_acosh_c, d_cplx_acosh
 //   function: the principal inverse hyperbolic cosine, its real part
 // nonnegative (C99's cacosh).
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_acosh_c(
+d_cplx_acosh_c(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_narrow(
-        d_internal_cplx_ld_acosh_c(d_internal_cplx_d_widen(_z)));
+    return d_internal_cplx_narrow(
+        d_internal_cplx_ld_acosh_c(d_internal_cplx_widen(_z)));
 }
 
 D_MATH_FN_RT struct dj_cplx_d
-d_cplx_d_acosh(
+d_cplx_acosh(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_acosh(_z);
+    return d_internal_cplx_acosh(_z);
 }
 
-// d_cplx_d_atanh_c, d_cplx_d_atanh
+// d_cplx_atanh_c, d_cplx_atanh
 //   function: the principal inverse hyperbolic tangent (C99's catanh).
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_atanh_c(
+d_cplx_atanh_c(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_narrow(
-        d_internal_cplx_ld_atanh_c(d_internal_cplx_d_widen(_z)));
+    return d_internal_cplx_narrow(
+        d_internal_cplx_ld_atanh_c(d_internal_cplx_widen(_z)));
 }
 
 D_MATH_FN_RT struct dj_cplx_d
-d_cplx_d_atanh(
+d_cplx_atanh(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_atanh(_z);
+    return d_internal_cplx_atanh(_z);
 }
 
-// d_cplx_d_pow_c, d_cplx_d_pow
+// d_cplx_pow_c, d_cplx_pow
 //   function: the principal power, exp(w log z) (C99's cpow), with z^0 = 1,
 // whole powers by repeated squaring, and the real and imaginary cases exact
 // where their value is (section 3's pow).
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_pow_c(
+d_cplx_pow_c(
     struct dj_cplx_d _z,
     struct dj_cplx_d _w
 )
 {
-    return d_internal_cplx_d_narrow(
-        d_internal_cplx_ld_pow_c(d_internal_cplx_d_widen(_z),
-                                 d_internal_cplx_d_widen(_w)));
+    return d_internal_cplx_narrow(
+        d_internal_cplx_ld_pow_c(d_internal_cplx_widen(_z),
+                                 d_internal_cplx_widen(_w)));
 }
 
 D_MATH_FN_RT struct dj_cplx_d
-d_cplx_d_pow(
+d_cplx_pow(
     struct dj_cplx_d _z,
     struct dj_cplx_d _w
 )
 {
-    return d_internal_cplx_d_pow(_z,
+    return d_internal_cplx_pow(_z,
                                    _w);
 }
 
 // The five C99 has only for real arguments, of a complex one: exp2, log2,
 // log10, log1p and expm1.
 
-// d_cplx_d_exp2_c, d_cplx_d_exp2
+// d_cplx_exp2_c, d_cplx_exp2
 //   function: 2^z, 2^x (cos(y ln 2) + i sin(y ln 2)), y ln 2 reduced
 // by pi/2 exactly for every y. On the real axis, the real function's value
 // and y's zero, the _c form's _c and the plain form's plain; else, in both
 // forms, the long double kernel (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_exp2_c(
+d_cplx_exp2_c(
     struct dj_cplx_d _z
 )
 {
     // on the real axis: the real function's own value
     if (_z.part[1] == (double)0)
     {
-        return d_internal_cplx_d_make(d_math_d_exp2_c(_z.part[0]),
+        return d_internal_cplx_make(d_math_exp2_c(_z.part[0]),
                                         _z.part[1]);
     }
 
-    return d_internal_cplx_d_narrow(
-        d_internal_cplx_ld_exp2_c(d_internal_cplx_d_widen(_z)));
+    return d_internal_cplx_narrow(
+        d_internal_cplx_ld_exp2_c(d_internal_cplx_widen(_z)));
 }
 
 D_MATH_FN_RT struct dj_cplx_d
-d_cplx_d_exp2(
+d_cplx_exp2(
     struct dj_cplx_d _z
 )
 {
     // on the real axis: the real function's own value
     if (_z.part[1] == (double)0)
     {
-        return d_internal_cplx_d_make(d_math_d_exp2(_z.part[0]),
+        return d_internal_cplx_make(d_math_exp2(_z.part[0]),
                                         _z.part[1]);
     }
 
-    return d_internal_cplx_d_narrow(
-        d_internal_cplx_ld_exp2_c(d_internal_cplx_d_widen(_z)));
+    return d_internal_cplx_narrow(
+        d_internal_cplx_ld_exp2_c(d_internal_cplx_widen(_z)));
 }
 
-// d_cplx_d_log2_c, d_cplx_d_log2
+// d_cplx_log2_c, d_cplx_log2
 //   function: the principal base-2 logarithm, log z / ln 2. On the
 // real axis, x positive, the real function's value and y's zero, the _c
 // form's _c and the plain form's plain; else, in both forms, the long
 // double kernel (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_log2_c(
+d_cplx_log2_c(
     struct dj_cplx_d _z
 )
 {
@@ -1104,16 +1104,16 @@ d_cplx_d_log2_c(
     if ( (_z.part[1] == (double)0) &&
          (_z.part[0] > (double)0) )
     {
-        return d_internal_cplx_d_make(d_math_d_log2_c(_z.part[0]),
+        return d_internal_cplx_make(d_math_log2_c(_z.part[0]),
                                         _z.part[1]);
     }
 
-    return d_internal_cplx_d_narrow(
-        d_internal_cplx_ld_log2_c(d_internal_cplx_d_widen(_z)));
+    return d_internal_cplx_narrow(
+        d_internal_cplx_ld_log2_c(d_internal_cplx_widen(_z)));
 }
 
 D_MATH_FN_RT struct dj_cplx_d
-d_cplx_d_log2(
+d_cplx_log2(
     struct dj_cplx_d _z
 )
 {
@@ -1121,21 +1121,21 @@ d_cplx_d_log2(
     if ( (_z.part[1] == (double)0) &&
          (_z.part[0] > (double)0) )
     {
-        return d_internal_cplx_d_make(d_math_d_log2(_z.part[0]),
+        return d_internal_cplx_make(d_math_log2(_z.part[0]),
                                         _z.part[1]);
     }
 
-    return d_internal_cplx_d_narrow(
-        d_internal_cplx_ld_log2_c(d_internal_cplx_d_widen(_z)));
+    return d_internal_cplx_narrow(
+        d_internal_cplx_ld_log2_c(d_internal_cplx_widen(_z)));
 }
 
-// d_cplx_d_log10_c, d_cplx_d_log10
+// d_cplx_log10_c, d_cplx_log10
 //   function: the principal base-10 logarithm, log z / ln 10. On the
 // real axis, x positive, the real function's value and y's zero, the _c
 // form's _c and the plain form's plain; else, in both forms, the long
 // double kernel (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_log10_c(
+d_cplx_log10_c(
     struct dj_cplx_d _z
 )
 {
@@ -1143,16 +1143,16 @@ d_cplx_d_log10_c(
     if ( (_z.part[1] == (double)0) &&
          (_z.part[0] > (double)0) )
     {
-        return d_internal_cplx_d_make(d_math_d_log10_c(_z.part[0]),
+        return d_internal_cplx_make(d_math_log10_c(_z.part[0]),
                                         _z.part[1]);
     }
 
-    return d_internal_cplx_d_narrow(
-        d_internal_cplx_ld_log10_c(d_internal_cplx_d_widen(_z)));
+    return d_internal_cplx_narrow(
+        d_internal_cplx_ld_log10_c(d_internal_cplx_widen(_z)));
 }
 
 D_MATH_FN_RT struct dj_cplx_d
-d_cplx_d_log10(
+d_cplx_log10(
     struct dj_cplx_d _z
 )
 {
@@ -1160,21 +1160,21 @@ d_cplx_d_log10(
     if ( (_z.part[1] == (double)0) &&
          (_z.part[0] > (double)0) )
     {
-        return d_internal_cplx_d_make(d_math_d_log10(_z.part[0]),
+        return d_internal_cplx_make(d_math_log10(_z.part[0]),
                                         _z.part[1]);
     }
 
-    return d_internal_cplx_d_narrow(
-        d_internal_cplx_ld_log10_c(d_internal_cplx_d_widen(_z)));
+    return d_internal_cplx_narrow(
+        d_internal_cplx_ld_log10_c(d_internal_cplx_widen(_z)));
 }
 
-// d_cplx_d_log1p_c, d_cplx_d_log1p
+// d_cplx_log1p_c, d_cplx_log1p
 //   function: the principal logarithm of 1 + z, 1 + z never rounded.
 // On the real axis, x past -1, the real function's value and y's zero, the
 // _c form's _c and the plain form's plain; else, in both forms, the long
 // double kernel (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_log1p_c(
+d_cplx_log1p_c(
     struct dj_cplx_d _z
 )
 {
@@ -1182,16 +1182,16 @@ d_cplx_d_log1p_c(
     if ( (_z.part[1] == (double)0) &&
          (_z.part[0] > (double)-1) )
     {
-        return d_internal_cplx_d_make(d_math_d_log1p_c(_z.part[0]),
+        return d_internal_cplx_make(d_math_log1p_c(_z.part[0]),
                                         _z.part[1]);
     }
 
-    return d_internal_cplx_d_narrow(
-        d_internal_cplx_ld_log1p_c(d_internal_cplx_d_widen(_z)));
+    return d_internal_cplx_narrow(
+        d_internal_cplx_ld_log1p_c(d_internal_cplx_widen(_z)));
 }
 
 D_MATH_FN_RT struct dj_cplx_d
-d_cplx_d_log1p(
+d_cplx_log1p(
     struct dj_cplx_d _z
 )
 {
@@ -1199,49 +1199,49 @@ d_cplx_d_log1p(
     if ( (_z.part[1] == (double)0) &&
          (_z.part[0] > (double)-1) )
     {
-        return d_internal_cplx_d_make(d_math_d_log1p(_z.part[0]),
+        return d_internal_cplx_make(d_math_log1p(_z.part[0]),
                                         _z.part[1]);
     }
 
-    return d_internal_cplx_d_narrow(
-        d_internal_cplx_ld_log1p_c(d_internal_cplx_d_widen(_z)));
+    return d_internal_cplx_narrow(
+        d_internal_cplx_ld_log1p_c(d_internal_cplx_widen(_z)));
 }
 
-// d_cplx_d_expm1_c, d_cplx_d_expm1
+// d_cplx_expm1_c, d_cplx_expm1
 //   function: e^z - 1, without the cancellation of e^z less 1. On
 // the real axis, the real function's value and y's zero, the _c form's _c
 // and the plain form's plain; else, in both forms, the long double kernel
 // (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_expm1_c(
+d_cplx_expm1_c(
     struct dj_cplx_d _z
 )
 {
     // on the real axis: the real function's own value
     if (_z.part[1] == (double)0)
     {
-        return d_internal_cplx_d_make(d_math_d_expm1_c(_z.part[0]),
+        return d_internal_cplx_make(d_math_expm1_c(_z.part[0]),
                                         _z.part[1]);
     }
 
-    return d_internal_cplx_d_narrow(
-        d_internal_cplx_ld_expm1_c(d_internal_cplx_d_widen(_z)));
+    return d_internal_cplx_narrow(
+        d_internal_cplx_ld_expm1_c(d_internal_cplx_widen(_z)));
 }
 
 D_MATH_FN_RT struct dj_cplx_d
-d_cplx_d_expm1(
+d_cplx_expm1(
     struct dj_cplx_d _z
 )
 {
     // on the real axis: the real function's own value
     if (_z.part[1] == (double)0)
     {
-        return d_internal_cplx_d_make(d_math_d_expm1(_z.part[0]),
+        return d_internal_cplx_make(d_math_expm1(_z.part[0]),
                                         _z.part[1]);
     }
 
-    return d_internal_cplx_d_narrow(
-        d_internal_cplx_ld_expm1_c(d_internal_cplx_d_widen(_z)));
+    return d_internal_cplx_narrow(
+        d_internal_cplx_ld_expm1_c(d_internal_cplx_widen(_z)));
 }
 
 // 4.3    The long double family (_ld)
@@ -1873,11 +1873,11 @@ d_cplx_f_to_complex(
 
 // 5.2    The double family (_d)
 //------------------------------------------------------------------------------
-// d_cplx_d_from_complex, d_cplx_d_to_complex
+// d_cplx_from_complex, d_cplx_to_complex
 //   function: a double _Complex as a struct dj_cplx_d and back, by a copy of
 // its bytes: the two have one layout (C99 6.2.5).
 D_MATH_FN_RT struct dj_cplx_d
-d_cplx_d_from_complex(
+d_cplx_from_complex(
     double _Complex _z
 )
 {
@@ -1891,7 +1891,7 @@ d_cplx_d_from_complex(
 }
 
 D_MATH_FN_RT double _Complex
-d_cplx_d_to_complex(
+d_cplx_to_complex(
     struct dj_cplx_d _z
 )
 {

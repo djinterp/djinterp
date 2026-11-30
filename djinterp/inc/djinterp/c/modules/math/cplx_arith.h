@@ -1025,10 +1025,10 @@ d_internal_cplx_f_swapped(
 // recovery (G.5.1, its examples), so that an infinite operand gives an
 // infinity where the formula's terms are NaN.
 
-// d_internal_cplx_d_make
+// d_internal_cplx_make
 //   the complex number _x + _y i.
 D_MATH_FN struct dj_cplx_d
-d_internal_cplx_d_make(
+d_internal_cplx_make(
     double _x,
     double _y
 )
@@ -1041,10 +1041,10 @@ d_internal_cplx_d_make(
     return result;
 }
 
-// d_internal_cplx_d_is_inf
+// d_internal_cplx_is_inf
 //   whether _x is an infinity of either sign.
 D_MATH_FN bool
-d_internal_cplx_d_is_inf(
+d_internal_cplx_is_inf(
     double _x
 )
 {
@@ -1052,41 +1052,41 @@ d_internal_cplx_d_is_inf(
              (_x < -DBL_MAX) );
 }
 
-// d_internal_cplx_d_copysign
+// d_internal_cplx_copysign
 //   |_x| with the sign of _s, a zero's and a NaN's sign bit among them as
 // tangent.h's negative reads them.
 D_MATH_FN double
-d_internal_cplx_d_copysign(
+d_internal_cplx_copysign(
     double _x,
     double _s
 )
 {
-    const double magnitude = d_internal_math_d_negative(_x) ? -_x : _x;
+    const double magnitude = d_internal_math_negative(_x) ? -_x : _x;
 
-    return d_internal_math_d_negative(_s) ? -magnitude : magnitude;
+    return d_internal_math_negative(_s) ? -magnitude : magnitude;
 }
 
-// d_internal_cplx_d_abs
+// d_internal_cplx_abs
 //   |_x| by comparison, a constant expression, and +0 for either zero, as a
 // magnitude is: elementary.h's own leaves a -0 as it is, which a part built
 // of a magnitude would carry.
 D_MATH_FN double
-d_internal_cplx_d_abs(
+d_internal_cplx_abs(
     double _x
 )
 {
     return (_x < (double)0) ? -_x : (_x + (double)0);
 }
 
-// d_internal_cplx_d_two_sum
+// d_internal_cplx_two_sum
 //   _a + _b exactly, as high + low: Knuth's two-sum.
-D_MATH_FN struct dj_internal_math_d_pair
-d_internal_cplx_d_two_sum(
+D_MATH_FN struct dj_internal_math_pair
+d_internal_cplx_two_sum(
     double _a,
     double _b
 )
 {
-    struct dj_internal_math_d_pair result = { (double)0, (double)0 };
+    struct dj_internal_math_pair result = { (double)0, (double)0 };
     const double high   = _a + _b;
     const double a_part = high - _b;
     const double b_part = high - a_part;
@@ -1097,7 +1097,7 @@ d_internal_cplx_d_two_sum(
     return result;
 }
 
-// d_internal_cplx_d_product
+// d_internal_cplx_product
 //   _a * _b exactly, as high + low: the low part by a fused multiply-add
 // where the target has one for double, and otherwise by Dekker's product,
 // each factor split by Veltkamp's constant (float_order.h); both exact, so
@@ -1105,13 +1105,13 @@ d_internal_cplx_d_two_sum(
 // 2^(EMAX/2 - P) in magnitude and their product, where it is not 0, at least
 // 2^(EMIN + 2P), as the scalings below keep them, so that nothing overflows
 // and the low part is exact.
-D_MATH_FN struct dj_internal_math_d_pair
-d_internal_cplx_d_product(
+D_MATH_FN struct dj_internal_math_pair
+d_internal_cplx_product(
     double _a,
     double _b
 )
 {
-    struct dj_internal_math_d_pair result = { (double)0, (double)0 };
+    struct dj_internal_math_pair result = { (double)0, (double)0 };
 
 #if D_MATH_DBL_FMA
     if (D_MATH_RUN_TIME())
@@ -1123,7 +1123,7 @@ d_internal_cplx_d_product(
     }
 #endif  // D_MATH_DBL_FMA
 
-    const double split = d_internal_math_d_veltkamp();
+    const double split = d_internal_math_veltkamp();
     const double ta    = split * _a;
     const double a_hi  = ta - (ta - _a);
     const double a_lo  = _a - a_hi;
@@ -1141,7 +1141,7 @@ d_internal_cplx_d_product(
 }
 
 #if D_MATH_DBL_EVAL_WIDE
-// d_internal_cplx_d_dot_wide
+// d_internal_cplx_dot_wide
 //   _a _b + _c _d as a long double pair, high the sum rounded to long double,
 // where the target evaluates double wider than its type, as a 32-bit x87 does:
 // there Dekker's split and the two-sum, which need each operation rounded to
@@ -1150,7 +1150,7 @@ d_internal_cplx_d_product(
 // are taken exactly in long double, whose operations the target rounds in
 // their own type, and their sum as one more pair.
 D_MATH_FN struct dj_internal_math_ld_pair
-d_internal_cplx_d_dot_wide(
+d_internal_cplx_dot_wide(
     double _a,
     double _b,
     double _c,
@@ -1175,12 +1175,12 @@ d_internal_cplx_d_dot_wide(
     return t;
 }
 
-// d_internal_cplx_d_over_wide
+// d_internal_cplx_over_wide
 //   (_u.high + _u.low) / (_n.high + _n.low), _n.high in [1, 8), rounded once
-// to double, as d_internal_cplx_d_over takes it, in long double: a zero q
+// to double, as d_internal_cplx_over takes it, in long double: a zero q
 // itself, of its sign (S382).
 D_MATH_FN double
-d_internal_cplx_d_over_wide(
+d_internal_cplx_over_wide(
     struct dj_internal_math_ld_pair _u,
     struct dj_internal_math_ld_pair _n
 )
@@ -1210,32 +1210,32 @@ d_internal_cplx_d_over_wide(
         const struct dj_internal_math_ld_pair v =
             d_internal_math_ld_two_sum(q0, r / _n.high);
 
-        return d_internal_math_d_round_pair(v.high, v.low);
+        return d_internal_math_round_pair(v.high, v.low);
     }
 }
 
 #endif  // D_MATH_DBL_EVAL_WIDE
-// d_internal_cplx_d_dot_pair
+// d_internal_cplx_dot_pair
 //   _a _b + _c _d as high + low, high the sum rounded once from its exact
 // terms: the two products exact, their high parts summed exactly, and the
 // rest below. Where the exact sum is 0 the textbook formula's zero is taken,
 // so that its sign is IEEE's.
-D_MATH_FN struct dj_internal_math_d_pair
-d_internal_cplx_d_dot_pair(
+D_MATH_FN struct dj_internal_math_pair
+d_internal_cplx_dot_pair(
     double _a,
     double _b,
     double _c,
     double _d
 )
 {
-    const struct dj_internal_math_d_pair p =
-        d_internal_cplx_d_product(_a, _b);
-    const struct dj_internal_math_d_pair q =
-        d_internal_cplx_d_product(_c, _d);
-    const struct dj_internal_math_d_pair s =
-        d_internal_cplx_d_two_sum(p.high, q.high);
-    struct dj_internal_math_d_pair t =
-        d_internal_cplx_d_two_sum(s.high, s.low + (p.low + q.low));
+    const struct dj_internal_math_pair p =
+        d_internal_cplx_product(_a, _b);
+    const struct dj_internal_math_pair q =
+        d_internal_cplx_product(_c, _d);
+    const struct dj_internal_math_pair s =
+        d_internal_cplx_two_sum(p.high, q.high);
+    struct dj_internal_math_pair t =
+        d_internal_cplx_two_sum(s.high, s.low + (p.low + q.low));
 
     // an exact zero: the formula's own, with its sign
     if (t.high == (double)0)
@@ -1246,13 +1246,13 @@ d_internal_cplx_d_dot_pair(
     return t;
 }
 
-// d_internal_cplx_d_dot
+// d_internal_cplx_dot
 //   _a _b + _c _d, rounded once from its exact terms, as the pair's high
-// part (d_internal_cplx_d_dot_pair); where a target evaluates float and
+// part (d_internal_cplx_dot_pair); where a target evaluates float and
 // double wider than their types, as a 32-bit x87 does, the long double pair
-// of d_internal_cplx_d_dot_wide rounded once.
+// of d_internal_cplx_dot_wide rounded once.
 D_MATH_FN double
-d_internal_cplx_d_dot(
+d_internal_cplx_dot(
     double _a,
     double _b,
     double _c,
@@ -1261,15 +1261,15 @@ d_internal_cplx_d_dot(
 {
 #if D_MATH_DBL_EVAL_WIDE
     const struct dj_internal_math_ld_pair t =
-        d_internal_cplx_d_dot_wide(_a, _b, _c, _d);
+        d_internal_cplx_dot_wide(_a, _b, _c, _d);
 
-    return d_internal_math_d_round_pair(t.high, t.low);
+    return d_internal_math_round_pair(t.high, t.low);
 #else  // D_MATH_DBL_EVAL_WIDE
-    return d_internal_cplx_d_dot_pair(_a, _b, _c, _d).high;
+    return d_internal_cplx_dot_pair(_a, _b, _c, _d).high;
 #endif  // D_MATH_DBL_EVAL_WIDE
 }
 
-// d_internal_cplx_d_over
+// d_internal_cplx_over
 //   (_u.high + _u.low) / (_n.high + _n.low), _n.high in [1, 8): the quotient
 // q of the high parts, then the residual u - q n formed exactly of Dekker's
 // product of q and n's high part, and q plus the residual over n, rounded
@@ -1278,14 +1278,14 @@ d_internal_cplx_d_dot(
 // (S382); a quotient too near the subnormals for Dekker's product is q less
 // q n_lo / n.
 D_MATH_FN double
-d_internal_cplx_d_over(
-    struct dj_internal_math_d_pair _u,
-    struct dj_internal_math_d_pair _n
+d_internal_cplx_over(
+    struct dj_internal_math_pair _u,
+    struct dj_internal_math_pair _n
 )
 {
     const double q0    = _u.high / _n.high;
     const double least =
-        DBL_MIN * d_internal_math_d_pow2(DBL_MANT_DIG + 4);
+        DBL_MIN * d_internal_math_pow2(DBL_MANT_DIG + 4);
 
     // a zero: itself, its sign kept
     if (q0 == (double)0)
@@ -1294,14 +1294,14 @@ d_internal_cplx_d_over(
     }
 
     // too near the subnormals for Dekker's product
-    if (d_internal_cplx_d_abs(q0) < least)
+    if (d_internal_cplx_abs(q0) < least)
     {
         return q0 - (q0 * (_n.low / _n.high));
     }
 
     {
-        const struct dj_internal_math_d_pair t =
-            d_internal_cplx_d_product(q0, _n.high);
+        const struct dj_internal_math_pair t =
+            d_internal_cplx_product(q0, _n.high);
         // u - q n: u's high part less t's is exact, the two within an ulp
         const double head = (_u.high - t.high) - t.low;
         const double r    = (head + _u.low) - (q0 * _n.low);
@@ -1310,27 +1310,27 @@ d_internal_cplx_d_over(
     }
 }
 
-// d_internal_cplx_d_exponent
+// d_internal_cplx_exponent
 //   the binade E of a finite nonzero _x, 2^E <= |_x| < 2^(E + 1): a
 // subnormal scaled into the normal range first.
 D_MATH_FN int
-d_internal_cplx_d_exponent(
+d_internal_cplx_exponent(
     double _x
 )
 {
-    const double a    = d_internal_cplx_d_abs(_x);
+    const double a    = d_internal_cplx_abs(_x);
     const int lift = (a < DBL_MIN) ? DBL_MANT_DIG : 0;
-    const double v    = (lift > 0) ? (a * d_internal_math_d_pow2(lift)) : a;
+    const double v    = (lift > 0) ? (a * d_internal_math_pow2(lift)) : a;
 
-    return d_internal_math_d_binade_of(v).exponent - lift;
+    return d_internal_math_binade_of(v).exponent - lift;
 }
 
-// d_internal_cplx_d_scale
+// d_internal_cplx_scale
 //   _x 2^_k, rounded once: in steps of at most 2^(EMAX - 1), so that no step
 // overflows or underflows before the last, which rounds where the result is
 // subnormal.
 D_MATH_FN double
-d_internal_cplx_d_scale(
+d_internal_cplx_scale(
     double _x,
     int    _k
 )
@@ -1341,46 +1341,46 @@ d_internal_cplx_d_scale(
     // whole steps up or down while more than one is left
     while (left > (DBL_MAX_EXP - 1))
     {
-        value = value * d_internal_math_d_pow2(DBL_MAX_EXP - 1);
+        value = value * d_internal_math_pow2(DBL_MAX_EXP - 1);
         left  = left - (DBL_MAX_EXP - 1);
     }
 
     while (left < (DBL_MIN_EXP - 1))
     {
-        value = value * d_internal_math_d_pow2(DBL_MIN_EXP - 1);
+        value = value * d_internal_math_pow2(DBL_MIN_EXP - 1);
         left  = left - (DBL_MIN_EXP - 1);
     }
 
-    return value * d_internal_math_d_pow2(left);
+    return value * d_internal_math_pow2(left);
 }
 
-// d_internal_cplx_d_magnitude_exponent
+// d_internal_cplx_magnitude_exponent
 //   the binade of the larger part's magnitude of _z, both parts finite and
 // one nonzero.
 D_MATH_FN int
-d_internal_cplx_d_magnitude_exponent(
+d_internal_cplx_magnitude_exponent(
     struct dj_cplx_d _z
 )
 {
-    const double a = d_internal_cplx_d_abs(_z.part[0]);
-    const double b = d_internal_cplx_d_abs(_z.part[1]);
+    const double a = d_internal_cplx_abs(_z.part[0]);
+    const double b = d_internal_cplx_abs(_z.part[1]);
 
-    return d_internal_cplx_d_exponent((a > b) ? a : b);
+    return d_internal_cplx_exponent((a > b) ? a : b);
 }
 
-// d_internal_cplx_d_safe
+// d_internal_cplx_safe
 //   whether every part of _z lies where Dekker's products of the parts with
 // another value's of the same reach neither overflow nor lose their low
 // parts: from 2^(EMIN/2 + P) to 2^(EMAX/2 - P), or 0.
 D_MATH_FN bool
-d_internal_cplx_d_safe(
+d_internal_cplx_safe(
     struct dj_cplx_d _z
 )
 {
-    const double low  = d_internal_math_d_pow2((DBL_MIN_EXP / 2) + DBL_MANT_DIG);
-    const double high = d_internal_math_d_pow2((DBL_MAX_EXP / 2) - DBL_MANT_DIG);
-    const double a    = d_internal_cplx_d_abs(_z.part[0]);
-    const double b    = d_internal_cplx_d_abs(_z.part[1]);
+    const double low  = d_internal_math_pow2((DBL_MIN_EXP / 2) + DBL_MANT_DIG);
+    const double high = d_internal_math_pow2((DBL_MAX_EXP / 2) - DBL_MANT_DIG);
+    const double a    = d_internal_cplx_abs(_z.part[0]);
+    const double b    = d_internal_cplx_abs(_z.part[1]);
 
     return ( ( (a == (double)0) ||
                ( (a >= low) &&
@@ -1390,115 +1390,115 @@ d_internal_cplx_d_safe(
                  (b <= high) ) ) );
 }
 
-// d_internal_cplx_d_finite
+// d_internal_cplx_finite
 //   whether both parts of _z are finite.
 D_MATH_FN bool
-d_internal_cplx_d_finite(
+d_internal_cplx_finite(
     struct dj_cplx_d _z
 )
 {
     return ( (_z.part[0] == _z.part[0]) &&
              (_z.part[1] == _z.part[1]) &&
-             (!d_internal_cplx_d_is_inf(_z.part[0])) &&
-             (!d_internal_cplx_d_is_inf(_z.part[1])) );
+             (!d_internal_cplx_is_inf(_z.part[0])) &&
+             (!d_internal_cplx_is_inf(_z.part[1])) );
 }
 
-// d_internal_cplx_d_scaled_by
+// d_internal_cplx_scaled_by
 //   both parts of _z times 2^_k, each rounded once.
 D_MATH_FN struct dj_cplx_d
-d_internal_cplx_d_scaled_by(
+d_internal_cplx_scaled_by(
     struct dj_cplx_d _z,
     int              _k
 )
 {
-    return d_internal_cplx_d_make(
-        d_internal_cplx_d_scale(_z.part[0], _k),
-        d_internal_cplx_d_scale(_z.part[1], _k));
+    return d_internal_cplx_make(
+        d_internal_cplx_scale(_z.part[0], _k),
+        d_internal_cplx_scale(_z.part[1], _k));
 }
 
-// d_internal_cplx_d_mul_finite
+// d_internal_cplx_mul_finite
 //   _z _w, both finite: each operand scaled to a larger part in [1, 2) where
-// either leaves the safe range, the parts by d_internal_cplx_d_dot, the
+// either leaves the safe range, the parts by d_internal_cplx_dot, the
 // result scaled back.
 D_MATH_FN struct dj_cplx_d
-d_internal_cplx_d_mul_finite(
+d_internal_cplx_mul_finite(
     struct dj_cplx_d _z,
     struct dj_cplx_d _w
 )
 {
     // within the safe range, or a zero operand: the parts as they are
-    if ( ( (d_internal_cplx_d_safe(_z)) &&
-           (d_internal_cplx_d_safe(_w)) ) ||
+    if ( ( (d_internal_cplx_safe(_z)) &&
+           (d_internal_cplx_safe(_w)) ) ||
          ( (_z.part[0] == (double)0) &&
            (_z.part[1] == (double)0) ) ||
          ( (_w.part[0] == (double)0) &&
            (_w.part[1] == (double)0) ) )
     {
-        return d_internal_cplx_d_make(
-            d_internal_cplx_d_dot(_z.part[0], _w.part[0],
+        return d_internal_cplx_make(
+            d_internal_cplx_dot(_z.part[0], _w.part[0],
                                     -_z.part[1], _w.part[1]),
-            d_internal_cplx_d_dot(_z.part[0], _w.part[1],
+            d_internal_cplx_dot(_z.part[0], _w.part[1],
                                     _z.part[1], _w.part[0]));
     }
 
     {
         // each operand's larger part into [1, 2); what lies far below it
         // may underflow in the products, under 2^-2P of the result
-        const int ez = d_internal_cplx_d_magnitude_exponent(_z);
-        const int ew = d_internal_cplx_d_magnitude_exponent(_w);
-        const struct dj_cplx_d z = d_internal_cplx_d_scaled_by(_z, -ez);
-        const struct dj_cplx_d w = d_internal_cplx_d_scaled_by(_w, -ew);
-        const struct dj_cplx_d p = d_internal_cplx_d_make(
-            d_internal_cplx_d_dot(z.part[0], w.part[0],
+        const int ez = d_internal_cplx_magnitude_exponent(_z);
+        const int ew = d_internal_cplx_magnitude_exponent(_w);
+        const struct dj_cplx_d z = d_internal_cplx_scaled_by(_z, -ez);
+        const struct dj_cplx_d w = d_internal_cplx_scaled_by(_w, -ew);
+        const struct dj_cplx_d p = d_internal_cplx_make(
+            d_internal_cplx_dot(z.part[0], w.part[0],
                                     -z.part[1], w.part[1]),
-            d_internal_cplx_d_dot(z.part[0], w.part[1],
+            d_internal_cplx_dot(z.part[0], w.part[1],
                                     z.part[1], w.part[0]));
 
-        return d_internal_cplx_d_scaled_by(p, ez + ew);
+        return d_internal_cplx_scaled_by(p, ez + ew);
     }
 }
 
-// d_internal_cplx_d_unit_or_zero
+// d_internal_cplx_unit_or_zero
 //   +-1 for an infinity and +-0 for any other value, the sign _x's: Annex G's
 // boxing of an infinite operand (G.5.1, example 1).
 D_MATH_FN double
-d_internal_cplx_d_unit_or_zero(
+d_internal_cplx_unit_or_zero(
     double _x
 )
 {
-    return d_internal_cplx_d_copysign(
-        d_internal_cplx_d_is_inf(_x) ? (double)1 : (double)0,
+    return d_internal_cplx_copysign(
+        d_internal_cplx_is_inf(_x) ? (double)1 : (double)0,
         _x);
 }
 
-// d_internal_cplx_d_zero_if_nan
+// d_internal_cplx_zero_if_nan
 //   _x, or +-0 for a NaN, its sign bit kept.
 D_MATH_FN double
-d_internal_cplx_d_zero_if_nan(
+d_internal_cplx_zero_if_nan(
     double _x
 )
 {
-    return (_x != _x) ? d_internal_cplx_d_copysign((double)0, _x) : _x;
+    return (_x != _x) ? d_internal_cplx_copysign((double)0, _x) : _x;
 }
 
-// d_cplx_d_make
+// d_cplx_make
 //   function: _x + _y i, each part as given, a signed zero, an infinity or a
 // NaN among them - what C11's CMPLX makes and the sum _x + _y i, for a NaN
 // or an infinite _y, cannot.
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_make(
+d_cplx_make(
     double _x,
     double _y
 )
 {
-    return d_internal_cplx_d_make(_x,
+    return d_internal_cplx_make(_x,
                                     _y);
 }
 
-// d_cplx_d_real, d_cplx_d_imag
+// d_cplx_real, d_cplx_imag
 //   function: the real and the imaginary part of _z (C99's creal, cimag).
 D_MATH_FN double
-d_cplx_d_real(
+d_cplx_real(
     struct dj_cplx_d _z
 )
 {
@@ -1506,89 +1506,89 @@ d_cplx_d_real(
 }
 
 D_MATH_FN double
-d_cplx_d_imag(
+d_cplx_imag(
     struct dj_cplx_d _z
 )
 {
     return _z.part[1];
 }
 
-// d_cplx_d_conj, d_cplx_d_proj, d_cplx_d_neg
+// d_cplx_conj, d_cplx_proj, d_cplx_neg
 //   function: the conjugate, the imaginary part negated (C99's conj); the
 // projection onto the Riemann sphere, every infinity to +inf + i(+-0), the
 // zero's sign the imaginary part's (C99's cproj); and the negation.
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_conj(
+d_cplx_conj(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_make(_z.part[0],
+    return d_internal_cplx_make(_z.part[0],
                                     -_z.part[1]);
 }
 
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_proj(
+d_cplx_proj(
     struct dj_cplx_d _z
 )
 {
     // an infinite part, the other perhaps a NaN: the one infinity
-    if ( (d_internal_cplx_d_is_inf(_z.part[0])) ||
-         (d_internal_cplx_d_is_inf(_z.part[1])) )
+    if ( (d_internal_cplx_is_inf(_z.part[0])) ||
+         (d_internal_cplx_is_inf(_z.part[1])) )
     {
-        return d_internal_cplx_d_make(
-            d_internal_math_d_infinity(),
-            d_internal_cplx_d_copysign((double)0, _z.part[1]));
+        return d_internal_cplx_make(
+            d_internal_math_infinity(),
+            d_internal_cplx_copysign((double)0, _z.part[1]));
     }
 
     return _z;
 }
 
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_neg(
+d_cplx_neg(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_make(-_z.part[0],
+    return d_internal_cplx_make(-_z.part[0],
                                     -_z.part[1]);
 }
 
-// d_cplx_d_add, d_cplx_d_sub
+// d_cplx_add, d_cplx_sub
 //   function: _z + _w and _z - _w, part by part.
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_add(
+d_cplx_add(
     struct dj_cplx_d _z,
     struct dj_cplx_d _w
 )
 {
-    return d_internal_cplx_d_make(_z.part[0] + _w.part[0],
+    return d_internal_cplx_make(_z.part[0] + _w.part[0],
                                     _z.part[1] + _w.part[1]);
 }
 
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_sub(
+d_cplx_sub(
     struct dj_cplx_d _z,
     struct dj_cplx_d _w
 )
 {
-    return d_internal_cplx_d_make(_z.part[0] - _w.part[0],
+    return d_internal_cplx_make(_z.part[0] - _w.part[0],
                                     _z.part[1] - _w.part[1]);
 }
 
-// d_cplx_d_mul
+// d_cplx_mul
 //   function: _z _w, each part within 2 ulps where no part of the operands
 // is an infinity or a NaN; and where the formula's terms give NaN for both
 // parts while an operand is infinite, the infinity Annex G recovers (G.5.1).
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_mul(
+d_cplx_mul(
     struct dj_cplx_d _z,
     struct dj_cplx_d _w
 )
 {
     // finite operands: the exact products
-    if ( (d_internal_cplx_d_finite(_z)) &&
-         (d_internal_cplx_d_finite(_w)) )
+    if ( (d_internal_cplx_finite(_z)) &&
+         (d_internal_cplx_finite(_w)) )
     {
-        return d_internal_cplx_d_mul_finite(_z, _w);
+        return d_internal_cplx_mul_finite(_z, _w);
     }
 
     {
@@ -1603,58 +1603,58 @@ d_cplx_d_mul(
         if ( (x == x) ||
              (y == y) )
         {
-            return d_internal_cplx_d_make(x, y);
+            return d_internal_cplx_make(x, y);
         }
 
         // an infinite operand: its parts boxed, the other's NaNs as 0s
-        if ( (d_internal_cplx_d_is_inf(a)) ||
-             (d_internal_cplx_d_is_inf(b)) ||
-             (d_internal_cplx_d_is_inf(c)) ||
-             (d_internal_cplx_d_is_inf(d)) )
+        if ( (d_internal_cplx_is_inf(a)) ||
+             (d_internal_cplx_is_inf(b)) ||
+             (d_internal_cplx_is_inf(c)) ||
+             (d_internal_cplx_is_inf(d)) )
         {
-            const bool z_inf = ( (d_internal_cplx_d_is_inf(a)) ||
-                                 (d_internal_cplx_d_is_inf(b)) );
-            const bool w_inf = ( (d_internal_cplx_d_is_inf(c)) ||
-                                 (d_internal_cplx_d_is_inf(d)) );
-            const double a1 = z_inf ? d_internal_cplx_d_unit_or_zero(a)
-                                 : d_internal_cplx_d_zero_if_nan(a);
-            const double b1 = z_inf ? d_internal_cplx_d_unit_or_zero(b)
-                                 : d_internal_cplx_d_zero_if_nan(b);
-            const double c1 = w_inf ? d_internal_cplx_d_unit_or_zero(c)
-                                 : d_internal_cplx_d_zero_if_nan(c);
-            const double d1 = w_inf ? d_internal_cplx_d_unit_or_zero(d)
-                                 : d_internal_cplx_d_zero_if_nan(d);
-            const double inf = d_internal_math_d_infinity();
+            const bool z_inf = ( (d_internal_cplx_is_inf(a)) ||
+                                 (d_internal_cplx_is_inf(b)) );
+            const bool w_inf = ( (d_internal_cplx_is_inf(c)) ||
+                                 (d_internal_cplx_is_inf(d)) );
+            const double a1 = z_inf ? d_internal_cplx_unit_or_zero(a)
+                                 : d_internal_cplx_zero_if_nan(a);
+            const double b1 = z_inf ? d_internal_cplx_unit_or_zero(b)
+                                 : d_internal_cplx_zero_if_nan(b);
+            const double c1 = w_inf ? d_internal_cplx_unit_or_zero(c)
+                                 : d_internal_cplx_zero_if_nan(c);
+            const double d1 = w_inf ? d_internal_cplx_unit_or_zero(d)
+                                 : d_internal_cplx_zero_if_nan(d);
+            const double inf = d_internal_math_infinity();
 
-            return d_internal_cplx_d_make(
+            return d_internal_cplx_make(
                 inf * ((a1 * c1) - (b1 * d1)),
                 inf * ((a1 * d1) + (b1 * c1)));
         }
 
-        return d_internal_cplx_d_make(x, y);
+        return d_internal_cplx_make(x, y);
     }
 }
 
-// d_internal_cplx_d_div_finite
+// d_internal_cplx_div_finite
 //   _z / _w, both finite and _w not 0: both scaled to a larger part in
 // [1, 2), so that the squared modulus n of _w lies in [1, 8) and every
 // product below is exact; the numerator's parts as pairs, each over n by
-// d_internal_cplx_d_over, the result scaled back by the operands'
+// d_internal_cplx_over, the result scaled back by the operands'
 // exponents. Where a target evaluates float and double wider than their
 // types, n and the numerator are long double pairs, as in
-// d_internal_cplx_d_dot_wide, and each quotient the _over_wide one's.
+// d_internal_cplx_dot_wide, and each quotient the _over_wide one's.
 D_MATH_FN struct dj_cplx_d
-d_internal_cplx_d_div_finite(
+d_internal_cplx_div_finite(
     struct dj_cplx_d _z,
     struct dj_cplx_d _w
 )
 {
-    const int ew = d_internal_cplx_d_magnitude_exponent(_w);
-    const struct dj_cplx_d w = d_internal_cplx_d_scaled_by(_w, -ew);
+    const int ew = d_internal_cplx_magnitude_exponent(_w);
+    const struct dj_cplx_d w = d_internal_cplx_scaled_by(_w, -ew);
     const bool zero = ( (_z.part[0] == (double)0) &&
                         (_z.part[1] == (double)0) );
-    const int ez = zero ? 0 : d_internal_cplx_d_magnitude_exponent(_z);
-    const struct dj_cplx_d z = d_internal_cplx_d_scaled_by(_z, -ez);
+    const int ez = zero ? 0 : d_internal_cplx_magnitude_exponent(_z);
+    const struct dj_cplx_d z = d_internal_cplx_scaled_by(_z, -ez);
 #if D_MATH_DBL_EVAL_WIDE
     // n = c^2 + d^2, exactly as a long double pair, then one pair again
     const struct dj_internal_math_ld_pair cc =
@@ -1669,50 +1669,50 @@ d_internal_cplx_d_div_finite(
         d_internal_math_ld_two_sum(n0.high, n0.low + (cc.low + dd.low));
     // the numerator (a + bi)(c - di), each part a long double pair
     const struct dj_internal_math_ld_pair re =
-        d_internal_cplx_d_dot_wide(z.part[0], w.part[0],
+        d_internal_cplx_dot_wide(z.part[0], w.part[0],
                                      z.part[1], w.part[1]);
     const struct dj_internal_math_ld_pair im =
-        d_internal_cplx_d_dot_wide(z.part[1], w.part[0],
+        d_internal_cplx_dot_wide(z.part[1], w.part[0],
                                      -z.part[0], w.part[1]);
 
-    return d_internal_cplx_d_scaled_by(
-        d_internal_cplx_d_make(d_internal_cplx_d_over_wide(re, n),
-                                 d_internal_cplx_d_over_wide(im, n)),
+    return d_internal_cplx_scaled_by(
+        d_internal_cplx_make(d_internal_cplx_over_wide(re, n),
+                                 d_internal_cplx_over_wide(im, n)),
         ez - ew);
 #else  // D_MATH_DBL_EVAL_WIDE
     // n = c^2 + d^2, exactly as high + low, then one pair again
-    const struct dj_internal_math_d_pair cc =
-        d_internal_cplx_d_product(w.part[0], w.part[0]);
-    const struct dj_internal_math_d_pair dd =
-        d_internal_cplx_d_product(w.part[1], w.part[1]);
-    const struct dj_internal_math_d_pair n0 =
-        d_internal_cplx_d_two_sum(cc.high, dd.high);
-    const struct dj_internal_math_d_pair n =
-        d_internal_cplx_d_two_sum(n0.high, n0.low + (cc.low + dd.low));
+    const struct dj_internal_math_pair cc =
+        d_internal_cplx_product(w.part[0], w.part[0]);
+    const struct dj_internal_math_pair dd =
+        d_internal_cplx_product(w.part[1], w.part[1]);
+    const struct dj_internal_math_pair n0 =
+        d_internal_cplx_two_sum(cc.high, dd.high);
+    const struct dj_internal_math_pair n =
+        d_internal_cplx_two_sum(n0.high, n0.low + (cc.low + dd.low));
     // the numerator (a + bi)(c - di), each part a pair
-    const struct dj_internal_math_d_pair re =
-        d_internal_cplx_d_dot_pair(z.part[0], w.part[0],
+    const struct dj_internal_math_pair re =
+        d_internal_cplx_dot_pair(z.part[0], w.part[0],
                                      z.part[1], w.part[1]);
-    const struct dj_internal_math_d_pair im =
-        d_internal_cplx_d_dot_pair(z.part[1], w.part[0],
+    const struct dj_internal_math_pair im =
+        d_internal_cplx_dot_pair(z.part[1], w.part[0],
                                      -z.part[0], w.part[1]);
 
-    return d_internal_cplx_d_scaled_by(
-        d_internal_cplx_d_make(d_internal_cplx_d_over(re, n),
-                                 d_internal_cplx_d_over(im, n)),
+    return d_internal_cplx_scaled_by(
+        d_internal_cplx_make(d_internal_cplx_over(re, n),
+                                 d_internal_cplx_over(im, n)),
         ez - ew);
 #endif  // D_MATH_DBL_EVAL_WIDE
 }
 
-// d_cplx_d_div
+// d_cplx_div
 //   function: _z / _w, each part within a step of the correctly rounded one
-// (d_internal_cplx_d_over) where no part of the operands
+// (d_internal_cplx_over) where no part of the operands
 // is an infinity or a NaN and _w is not 0; and where the formula gives NaN
 // for both parts, the infinity or the zero Annex G recovers (G.5.1): an
 // infinity for a nonzero _z over 0, an infinity for an infinite _z over a
 // finite _w, a zero for a finite _z over an infinite _w.
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_div(
+d_cplx_div(
     struct dj_cplx_d _z,
     struct dj_cplx_d _w
 )
@@ -1721,11 +1721,11 @@ d_cplx_d_div(
                           (_w.part[1] == (double)0) );
 
     // finite operands, _w not 0: the scaled quotient
-    if ( (d_internal_cplx_d_finite(_z)) &&
-         (d_internal_cplx_d_finite(_w)) &&
+    if ( (d_internal_cplx_finite(_z)) &&
+         (d_internal_cplx_finite(_w)) &&
          (!w_zero) )
     {
-        return d_internal_cplx_d_div_finite(_z, _w);
+        return d_internal_cplx_div_finite(_z, _w);
     }
 
     {
@@ -1733,7 +1733,7 @@ d_cplx_d_div(
         const double b   = _z.part[1];
         const double c   = _w.part[0];
         const double d   = _w.part[1];
-        const double inf = d_internal_math_d_infinity();
+        const double inf = d_internal_math_infinity();
 
         // over 0: an infinity in each part, the signs the formula's, where
         // _z is not NaN through
@@ -1741,116 +1741,116 @@ d_cplx_d_div(
              ( (a == a) ||
                (b == b) ) )
         {
-            const double s = d_internal_cplx_d_copysign(inf, c);
+            const double s = d_internal_cplx_copysign(inf, c);
 
-            return d_internal_cplx_d_make(s * a, s * b);
+            return d_internal_cplx_make(s * a, s * b);
         }
 
         // an infinite _z over a finite _w
-        if ( ( (d_internal_cplx_d_is_inf(a)) ||
-               (d_internal_cplx_d_is_inf(b)) ) &&
-             (d_internal_cplx_d_finite(_w)) )
+        if ( ( (d_internal_cplx_is_inf(a)) ||
+               (d_internal_cplx_is_inf(b)) ) &&
+             (d_internal_cplx_finite(_w)) )
         {
-            const double a1 = d_internal_cplx_d_unit_or_zero(a);
-            const double b1 = d_internal_cplx_d_unit_or_zero(b);
+            const double a1 = d_internal_cplx_unit_or_zero(a);
+            const double b1 = d_internal_cplx_unit_or_zero(b);
 
-            return d_internal_cplx_d_make(inf * ((a1 * c) + (b1 * d)),
+            return d_internal_cplx_make(inf * ((a1 * c) + (b1 * d)),
                                             inf * ((b1 * c) - (a1 * d)));
         }
 
         // a finite _z over an infinite _w
-        if ( ( (d_internal_cplx_d_is_inf(c)) ||
-               (d_internal_cplx_d_is_inf(d)) ) &&
-             (d_internal_cplx_d_finite(_z)) )
+        if ( ( (d_internal_cplx_is_inf(c)) ||
+               (d_internal_cplx_is_inf(d)) ) &&
+             (d_internal_cplx_finite(_z)) )
         {
-            const double c1 = d_internal_cplx_d_unit_or_zero(c);
-            const double d1 = d_internal_cplx_d_unit_or_zero(d);
+            const double c1 = d_internal_cplx_unit_or_zero(c);
+            const double d1 = d_internal_cplx_unit_or_zero(d);
 
-            return d_internal_cplx_d_make((double)0 * ((a * c1) + (b * d1)),
+            return d_internal_cplx_make((double)0 * ((a * c1) + (b * d1)),
                                             (double)0 * ((b * c1) - (a * d1)));
         }
 
         // every other: NaNs
         {
-            const double nan = d_internal_math_d_nan();
+            const double nan = d_internal_math_nan();
 
-            return d_internal_cplx_d_make(nan, nan);
+            return d_internal_cplx_make(nan, nan);
         }
     }
 }
 
-// d_cplx_d_add_real, d_cplx_d_sub_real, d_cplx_d_real_sub,
-// d_cplx_d_mul_real, d_cplx_d_div_real, d_cplx_d_real_div
+// d_cplx_add_real, d_cplx_sub_real, d_cplx_real_sub,
+// d_cplx_mul_real, d_cplx_div_real, d_cplx_real_div
 //   function: an operation of a complex _z and a real _x, the real taken as
 // itself, not as _x + 0i, as Annex G takes a real operand (G.5): _z + _x,
 // _z - _x and _x - _z keep _z's imaginary part, its zero's sign among it;
 // _z _x and _z / _x scale both parts, so that an infinite _z by a finite _x
-// is no NaN; _x / _z is _x over _z, as d_cplx_d_div gives it.
+// is no NaN; _x / _z is _x over _z, as d_cplx_div gives it.
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_add_real(
+d_cplx_add_real(
     struct dj_cplx_d _z,
     double           _x
 )
 {
-    return d_internal_cplx_d_make(_z.part[0] + _x,
+    return d_internal_cplx_make(_z.part[0] + _x,
                                     _z.part[1]);
 }
 
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_sub_real(
+d_cplx_sub_real(
     struct dj_cplx_d _z,
     double           _x
 )
 {
-    return d_internal_cplx_d_make(_z.part[0] - _x,
+    return d_internal_cplx_make(_z.part[0] - _x,
                                     _z.part[1]);
 }
 
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_real_sub(
+d_cplx_real_sub(
     double           _x,
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_make(_x - _z.part[0],
+    return d_internal_cplx_make(_x - _z.part[0],
                                     -_z.part[1]);
 }
 
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_mul_real(
+d_cplx_mul_real(
     struct dj_cplx_d _z,
     double           _x
 )
 {
-    return d_internal_cplx_d_make(_z.part[0] * _x,
+    return d_internal_cplx_make(_z.part[0] * _x,
                                     _z.part[1] * _x);
 }
 
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_div_real(
+d_cplx_div_real(
     struct dj_cplx_d _z,
     double           _x
 )
 {
-    return d_internal_cplx_d_make(_z.part[0] / _x,
+    return d_internal_cplx_make(_z.part[0] / _x,
                                     _z.part[1] / _x);
 }
 
 D_MATH_FN struct dj_cplx_d
-d_cplx_d_real_div(
+d_cplx_real_div(
     double           _x,
     struct dj_cplx_d _z
 )
 {
-    return d_cplx_d_div(d_internal_cplx_d_make(_x, (double)0),
+    return d_cplx_div(d_internal_cplx_make(_x, (double)0),
                           _z);
 }
 
-// d_cplx_d_equal
+// d_cplx_equal
 //   function: whether _z and _w are equal part by part, as == finds them: a
 // NaN part equals nothing, and -0 equals +0.
 D_MATH_FN bool
-d_cplx_d_equal(
+d_cplx_equal(
     struct dj_cplx_d _z,
     struct dj_cplx_d _w
 )
@@ -1859,36 +1859,36 @@ d_cplx_d_equal(
              (_z.part[1] == _w.part[1]) );
 }
 
-// d_internal_cplx_d_turned
+// d_internal_cplx_turned
 //   i _z's coordinates: (-y, x), so that sin z = -i sinh(iz), cos z =
 // cosh(iz) and tan z = -i tanh(iz) take the hyperbolic kernels.
 D_MATH_FN struct dj_cplx_d
-d_internal_cplx_d_turned(
+d_internal_cplx_turned(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_make(-_z.part[1], _z.part[0]);
+    return d_internal_cplx_make(-_z.part[1], _z.part[0]);
 }
 
-// d_internal_cplx_d_unturned
+// d_internal_cplx_unturned
 //   -i _z's coordinates: (y, -x).
 D_MATH_FN struct dj_cplx_d
-d_internal_cplx_d_unturned(
+d_internal_cplx_unturned(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_make(_z.part[1], -_z.part[0]);
+    return d_internal_cplx_make(_z.part[1], -_z.part[0]);
 }
 
-// d_internal_cplx_d_swapped
+// d_internal_cplx_swapped
 //   (y, x): asin and atan by asinh and atanh, as Hull, Fairgrieve and Tang
 // and FreeBSD's catrig.c take them.
 D_MATH_FN struct dj_cplx_d
-d_internal_cplx_d_swapped(
+d_internal_cplx_swapped(
     struct dj_cplx_d _z
 )
 {
-    return d_internal_cplx_d_make(_z.part[1], _z.part[0]);
+    return d_internal_cplx_make(_z.part[1], _z.part[0]);
 }
 
 // 2.3    The long double family (_ld)

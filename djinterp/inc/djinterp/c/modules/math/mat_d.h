@@ -72,14 +72,14 @@ TABLE OF CONTENTS
 //------------------------------------------------------------------------------
 
 D_MATH_FN void
-d_mat_d_identity(
+d_mat_identity(
     double* _out,
     size_t  _n
 )
 {
     size_t i = 0u;
 
-    d_vec_d_fill(_out, _n * _n, (double)0);
+    d_vec_fill(_out, _n * _n, (double)0);
 
     for (i = 0u; i < _n; ++i)
     {
@@ -90,7 +90,7 @@ d_mat_d_identity(
 }
 
 D_MATH_FN void
-d_mat_d_diagonal(
+d_mat_diagonal(
     double*       _out,
     const double* _diagonal,
     size_t        _n
@@ -98,7 +98,7 @@ d_mat_d_diagonal(
 {
     size_t i = 0u;
 
-    d_vec_d_fill(_out, _n * _n, (double)0);
+    d_vec_fill(_out, _n * _n, (double)0);
 
     for (i = 0u; i < _n; ++i)
     {
@@ -112,7 +112,7 @@ d_mat_d_diagonal(
 //------------------------------------------------------------------------------
 
 D_MATH_FN void
-d_mat_d_row(
+d_mat_row(
     double*       _out,
     const double* _a,
     size_t        _i,
@@ -130,7 +130,7 @@ d_mat_d_row(
 }
 
 D_MATH_FN void
-d_mat_d_col(
+d_mat_col(
     double*       _out,
     const double* _a,
     size_t        _j,
@@ -148,11 +148,11 @@ d_mat_d_col(
     return;
 }
 
-// d_mat_d_transpose
+// d_mat_transpose
 //   _out (_cols x _rows) is _a (_rows x _cols) transposed; _out must not be
 // _a.
 D_MATH_FN void
-d_mat_d_transpose(
+d_mat_transpose(
     double*       _out,
     const double* _a,
     size_t        _rows,
@@ -186,11 +186,11 @@ d_mat_d_transpose(
 // in order of k, each product rounded before it is summed. _out must not
 // be an input.
 
-// d_mat_d_multiply
+// d_mat_multiply
 //   _out (_rows x _cols) = _a (_rows x _inner) * _b (_inner x _cols), each
 // entry rounded once from Dot2's pair.
 D_MATH_FN void
-d_mat_d_multiply(
+d_mat_multiply(
     double*       _out,
     const double* _a,
     const double* _b,
@@ -200,8 +200,8 @@ d_mat_d_multiply(
 )
 {
     const bool in_range =
-        ( (d_internal_vec_d_reach(_a, 1u, _rows * _inner) == 0) &&
-          (d_internal_vec_d_reach(_b, 1u, _inner * _cols) == 0) );
+        ( (d_internal_vec_reach(_a, 1u, _rows * _inner) == 0) &&
+          (d_internal_vec_reach(_b, 1u, _inner * _cols) == 0) );
     const double  zero     = (double)0;
     size_t     i        = 0u;
 
@@ -219,13 +219,13 @@ d_mat_d_multiply(
             if (in_range)
             {
                 _out[(i * _cols) + j] =
-                    d_internal_vec_d_dot2_direct(false, row, 1u, col, _cols,
+                    d_internal_vec_dot2_direct(false, row, 1u, col, _cols,
                                                    _inner);
             }
             else
             {
                 _out[(i * _cols) + j] =
-                    d_internal_vec_d_dot2(zero, false, row, 1u, col, _cols,
+                    d_internal_vec_dot2(zero, false, row, 1u, col, _cols,
                                             col, _cols, false, _inner);
             }
         }
@@ -234,11 +234,11 @@ d_mat_d_multiply(
     return;
 }
 
-// d_mat_d_multiply_fast
+// d_mat_multiply_fast
 //   _out (_rows x _cols) = _a (_rows x _inner) * _b (_inner x _cols) as
 // written: each entry its products rounded, then added, in order of k.
 D_MATH_FN void
-d_mat_d_multiply_fast(
+d_mat_multiply_fast(
     double*       _out,
     const double* _a,
     const double* _b,
@@ -272,11 +272,11 @@ d_mat_d_multiply_fast(
     return;
 }
 
-// d_mat_d_multiply_vector
+// d_mat_multiply_vector
 //   _out (_rows) = _a (_rows x _cols) * _v (_cols), each entry rounded once
 // from Dot2's pair. _out must not be _v.
 D_MATH_FN void
-d_mat_d_multiply_vector(
+d_mat_multiply_vector(
     double*       _out,
     const double* _a,
     const double* _v,
@@ -285,8 +285,8 @@ d_mat_d_multiply_vector(
 )
 {
     const bool in_range =
-        ( (d_internal_vec_d_reach(_a, 1u, _rows * _cols) == 0) &&
-          (d_internal_vec_d_reach(_v, 1u, _cols) == 0) );
+        ( (d_internal_vec_reach(_a, 1u, _rows * _cols) == 0) &&
+          (d_internal_vec_reach(_v, 1u, _cols) == 0) );
     const double  zero     = (double)0;
     size_t     i        = 0u;
 
@@ -298,12 +298,12 @@ d_mat_d_multiply_vector(
         // in range: no test of its own
         if (in_range)
         {
-            _out[i] = d_internal_vec_d_dot2_direct(false, row, 1u, _v, 1u,
+            _out[i] = d_internal_vec_dot2_direct(false, row, 1u, _v, 1u,
                                                      _cols);
         }
         else
         {
-            _out[i] = d_internal_vec_d_dot2(zero, false, row, 1u, _v, 1u, _v,
+            _out[i] = d_internal_vec_dot2(zero, false, row, 1u, _v, 1u, _v,
                                               1u, false, _cols);
         }
     }
@@ -311,11 +311,11 @@ d_mat_d_multiply_vector(
     return;
 }
 
-// d_mat_d_multiply_vector_fast
+// d_mat_multiply_vector_fast
 //   _out (_rows) = _a (_rows x _cols) * _v (_cols) as written
-// (d_vec_d_dot_fast for each row).
+// (d_vec_dot_fast for each row).
 D_MATH_FN void
-d_mat_d_multiply_vector_fast(
+d_mat_multiply_vector_fast(
     double*       _out,
     const double* _a,
     const double* _v,
@@ -327,23 +327,23 @@ d_mat_d_multiply_vector_fast(
 
     for (i = 0u; i < _rows; ++i)
     {
-        _out[i] = d_vec_d_dot_fast(_a + (i * _cols), _v, _cols);
+        _out[i] = d_vec_dot_fast(_a + (i * _cols), _v, _cols);
     }
 
     return;
 }
 
-// d_internal_mat_d_power
+// d_internal_mat_power
 //   _out = _a^_exponent for an _n x _n matrix, the identity for 0: by
 // squaring, from the exponent's highest bit down, the power begun as _a and,
 // at each bit below it, squared, then multiplied by _a on the left where the
 // bit is 1, as A^(2k) = A^k A^k and A^(2k+1) = A A^(2k) compose: at most
 // 2 log2(_exponent) products, where A^k = A * A^(k-1) takes _exponent - 1.
 // _scratch holds _n * _n entries; neither it nor _out may be _a. Each
-// product is d_mat_d_multiply's, compensated, or where _fast
-// d_mat_d_multiply_fast's, as written.
+// product is d_mat_multiply's, compensated, or where _fast
+// d_mat_multiply_fast's, as written.
 D_MATH_FN void
-d_internal_mat_d_power(
+d_internal_mat_power(
     double*       _out,
     double*       _scratch,
     const double* _a,
@@ -359,7 +359,7 @@ d_internal_mat_d_power(
     // the identity, for 0
     if (_exponent == 0u)
     {
-        d_mat_d_identity(_out, _n);
+        d_mat_identity(_out, _n);
 
         return;
     }
@@ -381,11 +381,11 @@ d_internal_mat_d_power(
     {
         if (_fast)
         {
-            d_mat_d_multiply_fast(_scratch, _out, _out, _n, _n, _n);
+            d_mat_multiply_fast(_scratch, _out, _out, _n, _n, _n);
         }
         else
         {
-            d_mat_d_multiply(_scratch, _out, _out, _n, _n, _n);
+            d_mat_multiply(_scratch, _out, _out, _n, _n, _n);
         }
 
         for (i = 0u; i < (_n * _n); ++i)
@@ -397,11 +397,11 @@ d_internal_mat_d_power(
         {
             if (_fast)
             {
-                d_mat_d_multiply_fast(_scratch, _a, _out, _n, _n, _n);
+                d_mat_multiply_fast(_scratch, _a, _out, _n, _n, _n);
             }
             else
             {
-                d_mat_d_multiply(_scratch, _a, _out, _n, _n, _n);
+                d_mat_multiply(_scratch, _a, _out, _n, _n, _n);
             }
 
             for (i = 0u; i < (_n * _n); ++i)
@@ -414,12 +414,12 @@ d_internal_mat_d_power(
     return;
 }
 
-// d_mat_d_power
-//   _out = _a^_exponent by squaring (d_internal_mat_d_power), each product
-// compensated (d_mat_d_multiply). _scratch holds _n * _n entries; neither
+// d_mat_power
+//   _out = _a^_exponent by squaring (d_internal_mat_power), each product
+// compensated (d_mat_multiply). _scratch holds _n * _n entries; neither
 // it nor _out may be _a.
 D_MATH_FN void
-d_mat_d_power(
+d_mat_power(
     double*       _out,
     double*       _scratch,
     const double* _a,
@@ -427,16 +427,16 @@ d_mat_d_power(
     size_t        _exponent
 )
 {
-    d_internal_mat_d_power(_out, _scratch, _a, _n, _exponent, false);
+    d_internal_mat_power(_out, _scratch, _a, _n, _exponent, false);
 
     return;
 }
 
-// d_mat_d_power_fast
+// d_mat_power_fast
 //   _out = _a^_exponent by squaring, each product as written
-// (d_mat_d_multiply_fast).
+// (d_mat_multiply_fast).
 D_MATH_FN void
-d_mat_d_power_fast(
+d_mat_power_fast(
     double*       _out,
     double*       _scratch,
     const double* _a,
@@ -444,7 +444,7 @@ d_mat_d_power_fast(
     size_t        _exponent
 )
 {
-    d_internal_mat_d_power(_out, _scratch, _a, _n, _exponent, true);
+    d_internal_mat_power(_out, _scratch, _a, _n, _exponent, true);
 
     return;
 }
@@ -455,22 +455,22 @@ d_mat_d_power_fast(
 // trace_fast as written; is_symmetric and is_identity allow each entry
 // _tolerance.
 
-// d_mat_d_trace
+// d_mat_trace
 //   the sum of the _n x _n matrix's diagonal, rounded once from Sum2's pair;
-// where an entry of it is a NaN or an infinity, d_mat_d_trace_fast's.
+// where an entry of it is a NaN or an infinity, d_mat_trace_fast's.
 D_MATH_FN double
-d_mat_d_trace(
+d_mat_trace(
     const double* _a,
     size_t        _n
 )
 {
-    return d_internal_vec_d_sum2(_a, _n + 1u, _n);
+    return d_internal_vec_sum2(_a, _n + 1u, _n);
 }
 
-// d_mat_d_trace_fast
+// d_mat_trace_fast
 //   the sum of the diagonal as written, in order from +0.
 D_MATH_FN double
-d_mat_d_trace_fast(
+d_mat_trace_fast(
     const double* _a,
     size_t        _n
 )
@@ -487,7 +487,7 @@ d_mat_d_trace_fast(
 }
 
 D_MATH_FN bool
-d_mat_d_is_symmetric(
+d_mat_is_symmetric(
     const double* _a,
     size_t        _n,
     double        _tolerance
@@ -514,7 +514,7 @@ d_mat_d_is_symmetric(
 }
 
 D_MATH_FN bool
-d_mat_d_is_identity(
+d_mat_is_identity(
     const double* _a,
     size_t        _n,
     double        _tolerance
@@ -552,12 +552,12 @@ d_mat_d_is_identity(
 // is Dot2's (vec.h). Every kernel takes the scratch it needs from the
 // caller.
 
-// d_mat_d_determinant
+// d_mat_determinant
 //   the determinant of the _n x _n matrix _a; _scratch holds _n * _n
 // entries. Bareiss: a row with a zero pivot is swapped for the first below
 // it with a non-zero entry in the column, flipping the sign; none means 0.
 D_MATH_FN double
-d_mat_d_determinant(
+d_mat_determinant(
     const double* _a,
     double*       _scratch,
     size_t        _n
@@ -634,13 +634,13 @@ d_mat_d_determinant(
     return sign * prev;
 }
 
-// d_mat_d_inverse
+// d_mat_inverse
 //   _out = the inverse of the _n x _n matrix _a, true; or, for a singular
 // one, the zero matrix and false. _scratch holds _n * _n entries; neither it
 // nor _out may be _a. Gauss-Jordan: the pivot is the first entry of largest
 // magnitude at or below the diagonal.
 D_MATH_FN bool
-d_mat_d_inverse(
+d_mat_inverse(
     double*       _out,
     double*       _scratch,
     const double* _a,
@@ -655,7 +655,7 @@ d_mat_d_inverse(
         _scratch[k] = _a[k];
     }
 
-    d_mat_d_identity(_out, _n);
+    d_mat_identity(_out, _n);
 
     for (col = 0u; col < _n; ++col)
     {
@@ -684,7 +684,7 @@ d_mat_d_inverse(
         // no pivot: singular
         if (_scratch[(pivot * _n) + col] == (double)0)
         {
-            d_vec_d_fill(_out, _n * _n, (double)0);
+            d_vec_fill(_out, _n * _n, (double)0);
 
             return false;
         }
@@ -735,17 +735,17 @@ d_mat_d_inverse(
     return true;
 }
 
-// d_mat_d_solve_fast
+// d_mat_solve_fast
 //   _x = the solution X of A X = B, A n by n and B n by _m, true; or, for a
 // singular A, the zero matrix and false. Gaussian elimination of [A | B]
 // with partial pivoting - the pivot the first entry of largest magnitude
 // at or below the diagonal, the rows below less their multiples of it, B's
 // rows along - then back-substitution, as LAPACK's dgesv (S257): for each
-// column of B the same bits as decomp.h's d_decomp_d_lu and
-// d_decomp_d_lu_solve give. _scratch holds n * n entries; neither it nor
+// column of B the same bits as decomp.h's d_decomp_lu and
+// d_decomp_lu_solve give. _scratch holds n * n entries; neither it nor
 // _x may be _a or _b.
 D_MATH_FN bool
-d_mat_d_solve_fast(
+d_mat_solve_fast(
     double*       _x,
     double*       _scratch,
     const double* _a,
@@ -871,14 +871,14 @@ d_mat_d_solve_fast(
     return true;
 }
 
-// d_internal_mat_d_lu
+// d_internal_mat_lu
 //   _lu = the LU factors of the _n x _n matrix _a with partial pivoting, as
-// d_mat_d_solve_fast eliminates: U on and above the diagonal, each
+// d_mat_solve_fast eliminates: U on and above the diagonal, each
 // multiplier below it, in the row it was applied to, the rows interchanged
 // as the pivots were taken, and _pivots[k] the row column k's pivot came
 // from: true; false for a singular _a, a column with no pivot.
 D_MATH_FN bool
-d_internal_mat_d_lu(
+d_internal_mat_lu(
     double*       _lu,
     size_t*       _pivots,
     const double* _a,
@@ -956,15 +956,15 @@ d_internal_mat_d_lu(
     return true;
 }
 
-// d_internal_mat_d_lu_solve
+// d_internal_mat_lu_solve
 //   _y (_n entries, _stride apart) = the solution of A y = _y by A's factors
-// (d_internal_mat_d_lu): the interchanges in order, then L's forward
+// (d_internal_mat_lu): the interchanges in order, then L's forward
 // substitution and U's back-substitution, each product rounded before it is
-// combined - d_mat_d_solve_fast's arithmetic on one column of B, its
+// combined - d_mat_solve_fast's arithmetic on one column of B, its
 // interchanges carried through the eliminations the same: bit for bit where
 // the family is evaluated in its own type.
 D_MATH_FN void
-d_internal_mat_d_lu_solve(
+d_internal_mat_lu_solve(
     double*       _y,
     size_t        _stride,
     const double* _lu,
@@ -1019,14 +1019,14 @@ d_internal_mat_d_lu_solve(
     return;
 }
 
-// d_internal_mat_d_correction
+// d_internal_mat_correction
 //   _fix = the correction of the solution _x + _tail (_x's entries _sx apart)
 // of A x = b, b's entries _sb apart: the residual b - A (x + tail), each row
-// by Dot2 rounded once (vec.h's d_internal_vec_d_dot2), solved by A's
+// by Dot2 rounded once (vec.h's d_internal_vec_dot2), solved by A's
 // factors. *_largest is its largest magnitude, *_relative its largest
 // relative to its entry of x, at most 1 - 1 also where that entry is 0.
 D_MATH_FN void
-d_internal_mat_d_correction(
+d_internal_mat_correction(
     double*       _fix,
     double*       _largest,
     double*       _relative,
@@ -1049,11 +1049,11 @@ d_internal_mat_d_correction(
     // the residual, row by row
     for (i = 0u; i < _n; ++i)
     {
-        _fix[i] = d_internal_vec_d_dot2(_b[i * _sb], true, _a + (i * _n), 1u,
+        _fix[i] = d_internal_vec_dot2(_b[i * _sb], true, _a + (i * _n), 1u,
                                           _x, _sx, _tail, 1u, true, _n);
     }
 
-    d_internal_mat_d_lu_solve(_fix, 1u, _lu, _pivots, _n);
+    d_internal_mat_lu_solve(_fix, 1u, _lu, _pivots, _n);
 
     // its sizes, whole and against x
     for (i = 0u; i < _n; ++i)
@@ -1079,12 +1079,12 @@ d_internal_mat_d_correction(
     return;
 }
 
-// d_internal_mat_d_refine
+// d_internal_mat_refine
 //   _x, one column of the solution of A x = b (_n entries _sx apart, b's _sb
-// apart) as A's factors gave it, refined (d_mat_d_solve); _tail and _fix
+// apart) as A's factors gave it, refined (d_mat_solve); _tail and _fix
 // are _n entries each.
 D_MATH_FN void
-d_internal_mat_d_refine(
+d_internal_mat_refine(
     double*       _x,
     size_t        _sx,
     double*       _tail,
@@ -1113,7 +1113,7 @@ d_internal_mat_d_refine(
         double largest  = (double)0;
         double relative = (double)0;
 
-        d_internal_mat_d_correction(_fix, &largest, &relative, _x, _sx, _tail,
+        d_internal_mat_correction(_fix, &largest, &relative, _x, _sx, _tail,
                                       _a, _b, _sb, _lu, _pivots, _n);
 
         // no progress: neither the correction nor its relative size halved
@@ -1127,7 +1127,7 @@ d_internal_mat_d_refine(
         // the correction into the solution and its tail
         for (i = 0u; i < _n; ++i)
         {
-            d_internal_vec_d_add_pair(&_x[i * _sx], &_tail[i], _fix[i]);
+            d_internal_vec_add_pair(&_x[i * _sx], &_tail[i], _fix[i]);
         }
 
         // converged: every entry's correction below half its unit in the
@@ -1144,10 +1144,10 @@ d_internal_mat_d_refine(
     return;
 }
 
-// d_mat_d_solve
+// d_mat_solve
 //   _x = the solution X of A X = B, A n by n and B n by _m, true; or, for a
 // singular A, the zero matrix and false. Each column first as
-// d_mat_d_solve_fast takes it, A's factors kept - the first n * n of
+// d_mat_solve_fast takes it, A's factors kept - the first n * n of
 // _scratch's entries and the interchanges in _pivots - then refined as
 // LAPACK's dgerfsx refines with extra precision (S406; Demmel, Hida, Kahan,
 // Li, Mukherjee and Riedy, 2006): the residual b - A x by Dot2, x carried as
@@ -1163,7 +1163,7 @@ d_internal_mat_d_refine(
 // solve_fast's. _scratch holds n * n + 2 n entries and _pivots n; neither
 // may be an operand, nor _x _a or _b.
 D_MATH_FN bool
-d_mat_d_solve(
+d_mat_solve(
     double*       _x,
     double*       _scratch,
     size_t*       _pivots,
@@ -1175,12 +1175,12 @@ d_mat_d_solve(
 {
     double* const tail = _scratch + (_n * _n);
     double* const fix  = tail + _n;
-    const bool a_ok = (d_internal_vec_d_reach(_a, 1u, _n * _n) != 2);
+    const bool a_ok = (d_internal_vec_reach(_a, 1u, _n * _n) != 2);
     size_t     col  = 0u;
     size_t     k    = 0u;
 
     // singular: the zero matrix
-    if (!d_internal_mat_d_lu(_scratch, _pivots, _a, _n))
+    if (!d_internal_mat_lu(_scratch, _pivots, _a, _n))
     {
         for (k = 0u; k < (_n * _m); ++k)
         {
@@ -1198,14 +1198,14 @@ d_mat_d_solve(
             _x[(k * _m) + col] = _b[(k * _m) + col];
         }
 
-        d_internal_mat_d_lu_solve(_x + col, _m, _scratch, _pivots, _n);
+        d_internal_mat_lu_solve(_x + col, _m, _scratch, _pivots, _n);
 
         // finite throughout: refined
         if ( (a_ok) &&
-             (d_internal_vec_d_reach(_b + col, _m, _n) != 2) &&
-             (d_internal_vec_d_reach(_x + col, _m, _n) != 2) )
+             (d_internal_vec_reach(_b + col, _m, _n) != 2) &&
+             (d_internal_vec_reach(_x + col, _m, _n) != 2) )
         {
-            d_internal_mat_d_refine(_x + col, _m, tail, fix, _a, _b + col,
+            d_internal_mat_refine(_x + col, _m, tail, fix, _a, _b + col,
                                       _m, _scratch, _pivots, _n);
         }
     }
@@ -1213,10 +1213,10 @@ d_mat_d_solve(
     return true;
 }
 
-// d_mat_d_submatrix
+// d_mat_submatrix
 //   _out ((_n - 1) x (_n - 1)) = _a without row _row and column _col.
 D_MATH_FN void
-d_mat_d_submatrix(
+d_mat_submatrix(
     double*       _out,
     const double* _a,
     size_t        _n,
@@ -1250,11 +1250,11 @@ d_mat_d_submatrix(
     return;
 }
 
-// d_mat_d_cofactor
+// d_mat_cofactor
 //   (-1)^(_row + _col) times the minor, the determinant of the submatrix
 // without _row and _col; _scratch holds 2 (_n - 1)^2 entries.
 D_MATH_FN double
-d_mat_d_cofactor(
+d_mat_cofactor(
     const double* _a,
     double*       _scratch,
     size_t        _n,
@@ -1265,17 +1265,17 @@ d_mat_d_cofactor(
     const size_t m    = _n - 1u;
     const double    sign = (((_row + _col) % 2u) == 0u) ? (double)1 : (double)-1;
 
-    d_mat_d_submatrix(_scratch, _a, _n, _row, _col);
+    d_mat_submatrix(_scratch, _a, _n, _row, _col);
 
-    return sign * d_mat_d_determinant(_scratch, _scratch + (m * m), m);
+    return sign * d_mat_determinant(_scratch, _scratch + (m * m), m);
 }
 
-// d_mat_d_cofactor_matrix
+// d_mat_cofactor_matrix
 //   _out (_n x _n) = every cofactor of _a, in place; _scratch holds
 // 2 (_n - 1)^2 entries. _adjugate set writes the transpose instead: the
 // adjugate.
 D_MATH_FN void
-d_mat_d_cofactor_matrix(
+d_mat_cofactor_matrix(
     double*       _out,
     const double* _a,
     double*       _scratch,
@@ -1291,7 +1291,7 @@ d_mat_d_cofactor_matrix(
 
         for (j = 0u; j < _n; ++j)
         {
-            const double c = d_mat_d_cofactor(_a, _scratch, _n, i, j);
+            const double c = d_mat_cofactor(_a, _scratch, _n, i, j);
 
             _out[_adjugate ? ((j * _n) + i) : ((i * _n) + j)] = c;
         }
@@ -1306,10 +1306,10 @@ d_mat_d_cofactor_matrix(
 // cosine _c and sine _s, which the face computes as its level allows.
 // Counter-clockwise; one operation per statement.
 
-// d_mat_d_rotation_2d
+// d_mat_rotation_2d
 //   _out (2 x 2) = [c -s; s c].
 D_MATH_FN void
-d_mat_d_rotation_2d(
+d_mat_rotation_2d(
     double* _out,
     double  _c,
     double  _s
@@ -1323,10 +1323,10 @@ d_mat_d_rotation_2d(
     return;
 }
 
-// d_mat_d_rotation_3d
+// d_mat_rotation_3d
 //   _out (3 x 3) = the rotation about axis _axis (0 x, 1 y, 2 z).
 D_MATH_FN void
-d_mat_d_rotation_3d(
+d_mat_rotation_3d(
     double* _out,
     size_t  _axis,
     double  _c,
@@ -1337,7 +1337,7 @@ d_mat_d_rotation_3d(
     const size_t a = (_axis + 1u) % 3u;
     const size_t b = (_axis + 2u) % 3u;
 
-    d_mat_d_identity(_out, 3u);
+    d_mat_identity(_out, 3u);
 
     _out[(a * 3u) + a] = _c;
     _out[(a * 3u) + b] = -_s;
@@ -1347,13 +1347,13 @@ d_mat_d_rotation_3d(
     return;
 }
 
-// d_mat_d_rotation_axis
+// d_mat_rotation_axis
 //   _out (3 x 3) = the rotation about the unit axis _k by the angle whose
 // cosine and sine are _c and _s, Rodrigues's formula: c I + (1 - c) k k^T +
 // s [k]x, each entry formed in the order c + (k_i k_j) t, (k_i k_j) t -+
 // k_l s.
 D_MATH_FN void
-d_mat_d_rotation_axis(
+d_mat_rotation_axis(
     double*       _out,
     const double* _k,
     double        _c,

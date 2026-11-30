@@ -2343,7 +2343,7 @@ d_internal_decomp_@S@_unit_vectors@F@(
              (_t[((j + 1u) * _n) + j] == (@T@)0) )
         {
             const @T@ norm = d_internal_decomp_@S@_norm@F@(_vr + j, _n,
-                                                           _n);
+                                                         _n);
             bool      flip = false;
 
             for (r = 1u; r < _n; ++r)

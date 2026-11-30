@@ -20,9 +20,9 @@
 * HOW TO USE
 * ----------
 *   Include it from C or C++; it includes its four parts. A matrix is the
-* caller's row-major array: d_mat_d_multiply, _transpose, _determinant,
-* _inverse, _solve and the rest, with _f and _ld beside them;
-* linear_algebra/matrix.hpp is its C++ face.
+* caller's row-major array: d_mat_multiply, _transpose, _determinant, _inverse,
+* _solve and the rest, with _f and _ld beside them; linear_algebra/matrix.hpp
+* is its C++ face.
 *
 * OPTIONS
 * -------

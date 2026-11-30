@@ -264,10 +264,10 @@ LOG_D_SECTION = r"""// 3.3    Natural logarithm
 @TABLE@
 
 #ifdef __cplusplus
-// dj_internal_math_d_ln_table
+// dj_internal_math_ln_table
 //   struct: the table as a template's static member, as exp_c's is (S420).
 template <int Unused>
-struct dj_internal_math_d_ln_table
+struct dj_internal_math_ln_table
 {
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     static constexpr double value[387] = D_INTERNAL_MATH_D_LN_TABLE;
@@ -278,24 +278,24 @@ struct dj_internal_math_d_ln_table
 
 #if !D_ENV_LANG_IS_CPP11_OR_HIGHER
 template <int Unused>
-const double dj_internal_math_d_ln_table<Unused>::value[387] =
+const double dj_internal_math_ln_table<Unused>::value[387] =
     D_INTERNAL_MATH_D_LN_TABLE;
 #elif !D_ENV_LANG_IS_CPP17_OR_HIGHER
 template <int Unused>
-constexpr double dj_internal_math_d_ln_table<Unused>::value[387];
+constexpr double dj_internal_math_ln_table<Unused>::value[387];
 #endif
 #endif  // __cplusplus
 
-// d_internal_math_d_ln_t
+// d_internal_math_ln_t
 //   the table's _index-th value. In C a function's own table, so that a
 // translation unit that never reaches it holds none.
 D_MATH_FN double
-d_internal_math_d_ln_t(
+d_internal_math_ln_t(
     int _index
 )
 {
 #ifdef __cplusplus
-    return dj_internal_math_d_ln_table<0>::value[_index];
+    return dj_internal_math_ln_table<0>::value[_index];
 #else
     static const double table[387] = D_INTERNAL_MATH_D_LN_TABLE;
 
@@ -303,11 +303,11 @@ d_internal_math_d_ln_t(
 #endif  // __cplusplus
 }
 
-// dj_internal_math_d_ln_split
+// dj_internal_math_ln_split
 //   struct: a positive normal double as m 2^e, m in [1, 2); i, the integer
 // nearest 128 (m - 1); and mh, m's high part, by which m inv is taken
-// exactly (d_internal_math_d_ln_product).
-struct dj_internal_math_d_ln_split
+// exactly (d_internal_math_ln_product).
+struct dj_internal_math_ln_split
 {
     double m;
     double mh;
@@ -331,10 +331,10 @@ struct dj_internal_math_d_ln_split
 #endif
 
 #if D_INTERNAL_MATH_D_LN_BITS
-// d_internal_math_d_ln_bits
+// d_internal_math_ln_bits
 //   _v's bits.
 D_MATH_FN uint64_t
-d_internal_math_d_ln_bits(
+d_internal_math_ln_bits(
     double _v
 )
 {
@@ -353,10 +353,10 @@ d_internal_math_d_ln_bits(
 #endif  // __cplusplus
 }
 
-// d_internal_math_d_ln_double
+// d_internal_math_ln_double
 //   the double whose bits are _bits.
 D_MATH_FN double
-d_internal_math_d_ln_double(
+d_internal_math_ln_double(
     uint64_t _bits
 )
 {
@@ -376,7 +376,7 @@ d_internal_math_d_ln_double(
 }
 #endif  // D_INTERNAL_MATH_D_LN_BITS
 
-// d_internal_math_d_ln_split
+// d_internal_math_ln_split
 //   a positive normal _v as m 2^e, m in [1, 2), exactly, with i and mh.
 // Where the language reads a double's bits, from them alone: m's 52 bits
 // below its leading one are f, so that 128 (m - 1) + 1/2 is (f + 2^44)
@@ -384,27 +384,27 @@ d_internal_math_d_ln_double(
 // of 27 significant bits, m - mh of at most 26. Elsewhere by float_order.h's
 // binade search, i from 128 (m - 1) + 1/2, a multiple of 2^-45 below 128.5,
 // and mh by Veltkamp's split, of 26 bits (S495).
-D_MATH_FN struct dj_internal_math_d_ln_split
-d_internal_math_d_ln_split(
+D_MATH_FN struct dj_internal_math_ln_split
+d_internal_math_ln_split(
     double _v
 )
 {
-    struct dj_internal_math_d_ln_split result = { 1.0, 1.0, 0, 0 };
+    struct dj_internal_math_ln_split result = { 1.0, 1.0, 0, 0 };
 #if D_INTERNAL_MATH_D_LN_BITS
-    const uint64_t bits = d_internal_math_d_ln_bits(_v);
+    const uint64_t bits = d_internal_math_ln_bits(_v);
     const uint64_t f    = bits & ((((uint64_t)1) << 52) - 1);
     const uint64_t one  = ((uint64_t)1023) << 52;
 
     result.e  = (int)((bits >> 52) & 0x7FFu) - 1023;
     result.i  = (int)((f + (((uint64_t)1) << 44)) >> 45);
-    result.m  = d_internal_math_d_ln_double(f | one);
-    result.mh = d_internal_math_d_ln_double(
+    result.m  = d_internal_math_ln_double(f | one);
+    result.mh = d_internal_math_ln_double(
         (f & ~((((uint64_t)1) << 26) - 1)) | one);
 #else
-    const struct dj_internal_math_d_binade b =
-        d_internal_math_d_binade_of(_v);
+    const struct dj_internal_math_binade b =
+        d_internal_math_binade_of(_v);
     const double m = _v / b.power;
-    const double t = d_internal_math_d_veltkamp() * m;
+    const double t = d_internal_math_veltkamp() * m;
 
     result.e  = b.exponent;
     result.i  = (int)(((m - 1.0) * 128.0) + 0.5);
@@ -415,17 +415,17 @@ d_internal_math_d_ln_split(
     return result;
 }
 
-// d_internal_math_d_ln_normal
+// d_internal_math_ln_normal
 //   whether _v is a positive normal finite double, every double but the
 // rest: from its bits by one unsigned comparison where the language reads
 // them, by two comparisons elsewhere (S495).
 D_MATH_FN bool
-d_internal_math_d_ln_normal(
+d_internal_math_ln_normal(
     double _v
 )
 {
 #if D_INTERNAL_MATH_D_LN_BITS
-    return ( (d_internal_math_d_ln_bits(_v) - (((uint64_t)1) << 52)) <
+    return ( (d_internal_math_ln_bits(_v) - (((uint64_t)1) << 52)) <
              (((uint64_t)0x7FE) << 52) );
 #else
     return ( (_v >= DBL_MIN) &&
@@ -433,10 +433,10 @@ d_internal_math_d_ln_normal(
 #endif  // D_INTERNAL_MATH_D_LN_BITS
 }
 
-// dj_internal_math_d_ln_arg
+// dj_internal_math_ln_arg
 //   struct: x reduced: log(x) = e ln2 + L_i + log1p(rh + rl), exactly, L_i =
 // -log(inv_i); |rh + rl| < 2^-8, rl within half of rh's last place.
-struct dj_internal_math_d_ln_arg
+struct dj_internal_math_ln_arg
 {
     int    e;
     int    i;   // 0 to 128
@@ -444,7 +444,7 @@ struct dj_internal_math_d_ln_arg
     double rl;
 };
 
-// d_internal_math_d_ln_product
+// d_internal_math_ln_product
 //   _m _inv exactly, as high + low, high its rounding, _inv of at most 26
 // significant bits: the low part by a fused multiply-add where the target
 // has one, and otherwise by Dekker's product with _m alone split, at _mh,
@@ -454,7 +454,7 @@ struct dj_internal_math_d_ln_arg
 // exact; that plus (m - mh) inv is m inv - high, a multiple of 2^-79 at most
 // 2^-53, exact too (S495; chunk 66's record, proofs/).
 D_MATH_FN struct dj_math_dd
-d_internal_math_d_ln_product(
+d_internal_math_ln_product(
     double _m,
     double _mh,
     double _inv
@@ -482,7 +482,7 @@ d_internal_math_d_ln_product(
     }
 }
 
-// d_internal_math_d_ln_arg_of
+// d_internal_math_ln_arg_of
 //   _v 2^_lift, _v positive, normal and finite, reduced. i is the integer
 // nearest (m - 1) 128, so that |m - c| <= 1/256. From i = 53 the table holds
 // inv halved, so that m times it is m/2 times inv, exactly, and e is raised
@@ -490,19 +490,19 @@ d_internal_math_d_ln_product(
 // 1, so that it minus 1 is exact (Sterbenz's lemma), and at least the low
 // part's place, or 0, so that Fast2Sum is exact: r = m inv - 1, a multiple
 // of 2^-106, of which rh and rl are each a multiple too.
-D_MATH_FN struct dj_internal_math_d_ln_arg
-d_internal_math_d_ln_arg_of(
+D_MATH_FN struct dj_internal_math_ln_arg
+d_internal_math_ln_arg_of(
     double _v,
     int    _lift
 )
 {
-    const struct dj_internal_math_d_ln_split s =
-        d_internal_math_d_ln_split(_v);
+    const struct dj_internal_math_ln_split s =
+        d_internal_math_ln_split(_v);
     const int    i = s.i;
-    const struct dj_math_dd p = d_internal_math_d_ln_product(
-        s.m, s.mh, d_internal_math_d_ln_t(3 * i));
+    const struct dj_math_dd p = d_internal_math_ln_product(
+        s.m, s.mh, d_internal_math_ln_t(3 * i));
     const struct dj_math_dd r = d_math_dd_fast_two_sum(p.high - 1.0, p.low);
-    struct dj_internal_math_d_ln_arg result = { 0, 0, 0.0, 0.0 };
+    struct dj_internal_math_ln_arg result = { 0, 0, 0.0, 0.0 };
 
     result.e  = (s.e + _lift) + ((i >= 53) ? 1 : 0);
     result.i  = i;
@@ -512,19 +512,19 @@ d_internal_math_d_ln_arg_of(
     return result;
 }
 
-// d_internal_math_d_ln_decide
+// d_internal_math_ln_decide
 //   _yh + _yl rounded once, where the exact value is within _err of it less
 // the rounding of _yl -+ _err, which the bounds leave room for: decided
 // where both ends of the interval round alike. The logarithm of a double is
 // neither subnormal nor past the largest double.
-D_MATH_FN struct dj_internal_math_d_exp_result
-d_internal_math_d_ln_decide(
+D_MATH_FN struct dj_internal_math_exp_result
+d_internal_math_ln_decide(
     double _yh,
     double _yl,
     double _err
 )
 {
-    struct dj_internal_math_d_exp_result result = { false, 0.0 };
+    struct dj_internal_math_exp_result result = { false, 0.0 };
     const double low  = _yh + (_yl - _err);
     const double high = _yh + (_yl + _err);
 
@@ -537,7 +537,7 @@ d_internal_math_d_ln_decide(
     return result;
 }
 
-// d_internal_math_d_ln_phase1
+// d_internal_math_ln_phase1
 //   log(x) from _a in doubles: E = e LN2H, exact (LN2H of 42 bits, |e| <
 // 1100), and L_i's high part, then rh, taken exactly by Fast2Sum, |E| >=
 // |L_i| where e is not 0 and |L_i| >= 2^-8 > |rh| where i is neither 0 nor
@@ -548,9 +548,9 @@ d_internal_math_d_ln_decide(
 // in each of three cases - e not 0; e 0 and i neither 0 nor 128; e 0 and
 // i 0 or 128, where r = x - 1 - (proofs/log_phase1_*.g): within @B1A@ of
 // it, relatively, where e is not 0, and @B1@ in the worst case.
-D_MATH_FN struct dj_internal_math_d_exp_result
-d_internal_math_d_ln_phase1(
-    struct dj_internal_math_d_ln_arg _a
+D_MATH_FN struct dj_internal_math_exp_result
+d_internal_math_ln_phase1(
+    struct dj_internal_math_ln_arg _a
 )
 {
     // ln2's first 42 bits, and the rest rounded
@@ -567,14 +567,14 @@ d_internal_math_d_ln_phase1(
     const double rh    = _a.rh;
     const double rl    = _a.rl;
     const struct dj_math_dd a = d_math_dd_fast_two_sum(
-        e * ln2h, d_internal_math_d_ln_t((3 * _a.i) + 1));
+        e * ln2h, d_internal_math_ln_t((3 * _a.i) + 1));
     const struct dj_math_dd b = d_math_dd_fast_two_sum(a.high, rh);
     const double r2    = rh * rh;
     const double q     =
         q0 + (rh * (q1 + (rh * (q2 + (rh * (q3 + (rh * (q4 + (rh * (q5 +
         (rh * q6)))))))))));
     const double lo    =
-        ( ( (a.low + b.low) + (d_internal_math_d_ln_t((3 * _a.i) + 2) +
+        ( ( (a.low + b.low) + (d_internal_math_ln_t((3 * _a.i) + 2) +
                                (e * ln2l1)) ) +
           (rl * (1.0 - rh)) ) +
         (r2 * q);
@@ -587,10 +587,10 @@ d_internal_math_d_ln_phase1(
     const double err   = (((b.high > -b.high) ? b.high : -b.high) * room1) +
                          (r2 * room2);
 
-    return d_internal_math_d_ln_decide(b.high, lo, err);
+    return d_internal_math_ln_decide(b.high, lo, err);
 }
 
-// d_internal_math_d_ln_phase2
+// d_internal_math_ln_phase2
 //   log(x) from _a in pairs of doubles: log1p(rh) = rh - rh^2/2 + rh^3
 // P(rh), P of degree 10 (Sollya's), within 2^-101.8, its tail in doubles and
 // its first coefficients as pairs; rl adds rl/(1 + rh); e ln2 from ln2 in
@@ -598,9 +598,9 @@ d_internal_math_d_ln_phase1(
 // exact; then e ln2 + L_i, and the logarithm of 1 + r added. Within
 // @B2@ of log(x), relatively, in each of phase 1's three cases (proofs/
 // log_phase2_*.g): tested against 2^-100 times the result's high part.
-D_MATH_FN struct dj_internal_math_d_exp_result
-d_internal_math_d_ln_phase2(
-    struct dj_internal_math_d_ln_arg _a
+D_MATH_FN struct dj_internal_math_exp_result
+d_internal_math_ln_phase2(
+    struct dj_internal_math_ln_arg _a
 )
 {
     const double ln2h = @LN2H@;
@@ -655,11 +655,11 @@ d_internal_math_d_ln_phase2(
     // e ln2, then + L_i
     const struct dj_math_dd el = d_math_dd_add_d(
         d_math_dd_two_sum(e * ln2h, e * ln2m), e * ln2l);
-    const struct dj_math_dd tl = { d_internal_math_d_ln_t((3 * _a.i) + 1),
-                                   d_internal_math_d_ln_t((3 * _a.i) + 2) };
+    const struct dj_math_dd tl = { d_internal_math_ln_t((3 * _a.i) + 1),
+                                   d_internal_math_ln_t((3 * _a.i) + 2) };
     const struct dj_math_dd y  = d_math_dd_add(d_math_dd_add(el, tl), l1);
 
-    return d_internal_math_d_ln_decide(
+    return d_internal_math_ln_decide(
         y.high, y.low,
         ((y.high < 0.0) ? -y.high : y.high) *
             (1.0 / 1267650600228229401496703205376.0));
@@ -690,15 +690,15 @@ LOG_D_SECTION_3 = r"""
 #define D_INTERNAL_MATH_D_LN_DIGITS_B                                          \
 @DIGITS_B@
 
-// d_internal_math_d_ln_digits
+// d_internal_math_ln_digits
 //   |L_i| times 2^224 from its 56 digits: limbs from the last digit up, each
 // of 4 digits.
-D_MATH_FN struct dj_internal_math_d_exp_fixed
-d_internal_math_d_ln_digits(
+D_MATH_FN struct dj_internal_math_exp_fixed
+d_internal_math_ln_digits(
     int _i
 )
 {
-    struct dj_internal_math_d_exp_fixed result = { { 0 } };
+    struct dj_internal_math_exp_fixed result = { { 0 } };
     int k = 0;
 
     for (k = 0; k < 56; ++k)
@@ -718,7 +718,7 @@ d_internal_math_d_ln_digits(
     return result;
 }
 
-// d_internal_math_d_ln_phase3
+// d_internal_math_ln_phase3
 //   log(x) from _a in fixed point, correctly rounded: the positive parts in
 // up and the negative ones in down - e ln2 of e's sign, L_i positive below
 // 53 and negative from 53, and log1p(r)'s terms, r^k/k, each of the sign
@@ -726,122 +726,122 @@ d_internal_math_d_ln_digits(
 // value is: no rounding boundary is known to lie so close (the note above).
 // rh and rl, multiples of 2^-106 below 2^-8, are each exact in fixed point.
 D_MATH_FN double
-d_internal_math_d_ln_phase3(
-    struct dj_internal_math_d_ln_arg _a
+d_internal_math_ln_phase3(
+    struct dj_internal_math_ln_arg _a
 )
 {
-    struct dj_internal_math_d_exp_fixed up   = { { 0 } };
-    struct dj_internal_math_d_exp_fixed down = { { 0 } };
-    const struct dj_internal_math_d_exp_fixed l =
-        d_internal_math_d_ln_digits(_a.i);
-    const struct dj_internal_math_d_exp_fixed h =
-        d_internal_math_d_exp_fixed_of(_a.rh);
-    const struct dj_internal_math_d_exp_fixed g =
-        d_internal_math_d_exp_fixed_of(_a.rl);
+    struct dj_internal_math_exp_fixed up   = { { 0 } };
+    struct dj_internal_math_exp_fixed down = { { 0 } };
+    const struct dj_internal_math_exp_fixed l =
+        d_internal_math_ln_digits(_a.i);
+    const struct dj_internal_math_exp_fixed h =
+        d_internal_math_exp_fixed_of(_a.rh);
+    const struct dj_internal_math_exp_fixed g =
+        d_internal_math_exp_fixed_of(_a.rl);
     // |r|: |rl| below |rh| where rh is not 0, and 0 where it is
-    const struct dj_internal_math_d_exp_fixed r =
+    const struct dj_internal_math_exp_fixed r =
         ((_a.rh < 0.0) == (_a.rl < 0.0))
-            ? d_internal_math_d_exp_fixed_add(h, g)
-            : d_internal_math_d_exp_fixed_sub(h, g);
+            ? d_internal_math_exp_fixed_add(h, g)
+            : d_internal_math_exp_fixed_sub(h, g);
     const bool negative = (_a.rh < 0.0);
-    struct dj_internal_math_d_exp_fixed power = r;
+    struct dj_internal_math_exp_fixed power = r;
     unsigned long k = 1;
 
     if (_a.e > 0)
     {
-        up = d_internal_math_d_exp_ln2_times(128.0 * (double)_a.e);
+        up = d_internal_math_exp_ln2_times(128.0 * (double)_a.e);
     }
     else if (_a.e < 0)
     {
-        down = d_internal_math_d_exp_ln2_times(128.0 * (double)_a.e);
+        down = d_internal_math_exp_ln2_times(128.0 * (double)_a.e);
     }
 
     if (_a.i < 53)
     {
-        up = d_internal_math_d_exp_fixed_add(up, l);
+        up = d_internal_math_exp_fixed_add(up, l);
     }
     else
     {
-        down = d_internal_math_d_exp_fixed_add(down, l);
+        down = d_internal_math_exp_fixed_add(down, l);
     }
 
     for (k = 1; k < 64; ++k)
     {
-        const struct dj_internal_math_d_exp_fixed term =
-            d_internal_math_d_exp_fixed_div(power, k);
+        const struct dj_internal_math_exp_fixed term =
+            d_internal_math_exp_fixed_div(power, k);
 
-        if (d_internal_math_d_exp_fixed_bits(term) == 0)
+        if (d_internal_math_exp_fixed_bits(term) == 0)
         {
             break;
         }
 
         if (negative || ((k % 2) == 0))
         {
-            down = d_internal_math_d_exp_fixed_add(down, term);
+            down = d_internal_math_exp_fixed_add(down, term);
         }
         else
         {
-            up = d_internal_math_d_exp_fixed_add(up, term);
+            up = d_internal_math_exp_fixed_add(up, term);
         }
 
-        power = d_internal_math_d_exp_fixed_mul(power, r);
+        power = d_internal_math_exp_fixed_mul(power, r);
     }
 
     {
-        const bool below = d_internal_math_d_exp_fixed_less(up, down);
-        const struct dj_internal_math_d_exp_fixed d =
-            below ? d_internal_math_d_exp_fixed_sub(down, up)
-                  : d_internal_math_d_exp_fixed_sub(up, down);
-        const int    place = d_internal_math_d_exp_fixed_bits(d) - 53;
-        const double m     = d_internal_math_d_exp_fixed_round(d, place);
+        const bool below = d_internal_math_exp_fixed_less(up, down);
+        const struct dj_internal_math_exp_fixed d =
+            below ? d_internal_math_exp_fixed_sub(down, up)
+                  : d_internal_math_exp_fixed_sub(up, down);
+        const int    place = d_internal_math_exp_fixed_bits(d) - 53;
+        const double m     = d_internal_math_exp_fixed_round(d, place);
         // m 2^(place - 224), place - 224 between -107 and -43
         const double value =
-            d_internal_math_d_exp_times_pow2(m, place - 224);
+            d_internal_math_exp_times_pow2(m, place - 224);
 
         return below ? -value : value;
     }
 }
 
-// d_internal_math_d_ln_slow
+// d_internal_math_ln_slow
 //   log(_x 2^_lift), _x positive, normal and finite, by the second phase
 // and, where it does not decide, the third: the arguments the first leaves.
 // Out of line, so that log_c's common path, inlined into its callers, keeps
 // the small frame the first phase needs.
 D_MATH_FN_COLD double
-d_internal_math_d_ln_slow(
+d_internal_math_ln_slow(
     double _x,
     int    _lift
 )
 {
-    const struct dj_internal_math_d_ln_arg a =
-        d_internal_math_d_ln_arg_of(_x, _lift);
-    const struct dj_internal_math_d_exp_result two =
-        d_internal_math_d_ln_phase2(a);
+    const struct dj_internal_math_ln_arg a =
+        d_internal_math_ln_arg_of(_x, _lift);
+    const struct dj_internal_math_exp_result two =
+        d_internal_math_ln_phase2(a);
 
-    return two.decided ? two.value : d_internal_math_d_ln_phase3(a);
+    return two.decided ? two.value : d_internal_math_ln_phase3(a);
 }
 
-// d_internal_math_d_ln_of
+// d_internal_math_ln_of
 //   log(_x 2^_lift), _x positive, normal and finite: phase 1's result,
 // where it decides the rounding; else the slow phases'.
 D_MATH_FN double
-d_internal_math_d_ln_of(
+d_internal_math_ln_of(
     double _x,
     int    _lift
 )
 {
-    const struct dj_internal_math_d_exp_result one =
-        d_internal_math_d_ln_phase1(d_internal_math_d_ln_arg_of(_x, _lift));
+    const struct dj_internal_math_exp_result one =
+        d_internal_math_ln_phase1(d_internal_math_ln_arg_of(_x, _lift));
 
-    return one.decided ? one.value : d_internal_math_d_ln_slow(_x, _lift);
+    return one.decided ? one.value : d_internal_math_ln_slow(_x, _lift);
 }
 
-// d_math_d_log_c
+// d_math_log_c
 //   log(_x), correctly rounded; see above. A positive normal _x, every
 // double but the rest, is taken in one test (S432); log(1) is +0 as the
 // phases give it.
 D_MATH_FN double
-d_math_d_log_c(
+d_math_log_c(
     double _x
 )
 {
@@ -850,9 +850,9 @@ d_math_d_log_c(
 
     D_MATH_DBL_REFUSE(_x)
 
-    if (d_internal_math_d_ln_normal(_x))
+    if (d_internal_math_ln_normal(_x))
     {
-        return d_internal_math_d_ln_of(_x, 0);
+        return d_internal_math_ln_of(_x, 0);
     }
 
     // NaN and +inf are their own logarithms
@@ -865,29 +865,29 @@ d_math_d_log_c(
     // zero, of either sign, has -inf
     if (_x == 0.0)
     {
-        return -d_internal_math_d_infinity();
+        return -d_internal_math_infinity();
     }
 
     // a negative value has none
     if (_x < 0.0)
     {
-        return d_internal_math_d_nan();
+        return d_internal_math_nan();
     }
 
     // a positive subnormal, lifted
-    return d_internal_math_d_ln_of(_x * lift, -54);
+    return d_internal_math_ln_of(_x * lift, -54);
 }
 
-// d_math_d_log
+// d_math_log
 //   log(_x), correctly rounded: log_c; the C library's where double is
 // evaluated wider than double; see above.
 D_MATH_FN_RT double
-d_math_d_log(
+d_math_log(
     double _x
 )
 {
 #if !D_MATH_DBL_EVAL_WIDE
-    return d_math_d_log_c(_x);
+    return d_math_log_c(_x);
 #elif defined(__cplusplus)
     return std::log(_x);
 #else
@@ -914,7 +914,7 @@ d_math_d_log(
 // than double, the C library's log. Double alone: no float, long double or
 // C++ overload, and never a constant expression (S501). It is the C
 // library's log too where cfg_exponential.h's D_CFG_MATH_LOG_FAST says so,
-// for the build; d_math_d_log_fast_with takes either form call by call, at
+// for the build; d_math_log_fast_with takes either form call by call, at
 // run time, as its argument names it (S505, S506).
 
 // D_INTERNAL_MATH_D_LN_FAST_TABLE
@@ -928,10 +928,10 @@ d_math_d_log(
 @FAST_TABLE@
 
 #ifdef __cplusplus
-// dj_internal_math_d_ln_fast_table
+// dj_internal_math_ln_fast_table
 //   struct: log_fast's table as a template's static member, as log_c's is.
 template <int Unused>
-struct dj_internal_math_d_ln_fast_table
+struct dj_internal_math_ln_fast_table
 {
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     static constexpr double value[640] = D_INTERNAL_MATH_D_LN_FAST_TABLE;
@@ -942,24 +942,24 @@ struct dj_internal_math_d_ln_fast_table
 
 #if !D_ENV_LANG_IS_CPP11_OR_HIGHER
 template <int Unused>
-const double dj_internal_math_d_ln_fast_table<Unused>::value[640] =
+const double dj_internal_math_ln_fast_table<Unused>::value[640] =
     D_INTERNAL_MATH_D_LN_FAST_TABLE;
 #elif !D_ENV_LANG_IS_CPP17_OR_HIGHER
 template <int Unused>
-constexpr double dj_internal_math_d_ln_fast_table<Unused>::value[640];
+constexpr double dj_internal_math_ln_fast_table<Unused>::value[640];
 #endif
 #endif  // __cplusplus
 
-// d_internal_math_d_ln_fast_row
+// d_internal_math_ln_fast_row
 //   log_fast's table's row _i, its five values from the pointer returned;
 // in C a function's own table, as log_c's.
 D_MATH_FN_RT const double*
-d_internal_math_d_ln_fast_row(
+d_internal_math_ln_fast_row(
     int _i
 )
 {
 #ifdef __cplusplus
-    return dj_internal_math_d_ln_fast_table<0>::value + (5 * _i);
+    return dj_internal_math_ln_fast_table<0>::value + (5 * _i);
 #else
     static const double table[640] = D_INTERNAL_MATH_D_LN_FAST_TABLE;
 
@@ -967,13 +967,13 @@ d_internal_math_d_ln_fast_row(
 #endif  // __cplusplus
 }
 
-// d_internal_math_d_ln_fast_near1
+// d_internal_math_ln_fast_near1
 //   log(_x) within @LFBOUNDN@ of an ulp, _x in [1 - 2^-4, 1 + 0x1.09p-4): r = x -
 // 1, exact; rhi, r to 26 bits, so that rhi^2 / 2 is exact, and r^2/2 =
 // rhi^2/2 + rlo (rhi + r)/2; hi + lo = r - rhi^2/2 exactly; the rest, r^3
 // B(r) and -rlo (rhi + r)/2, added to lo before hi.
 D_MATH_FN_RT double
-d_internal_math_d_ln_fast_near1(
+d_internal_math_ln_fast_near1(
     double _x
 )
 {
@@ -1006,7 +1006,7 @@ d_internal_math_d_ln_fast_near1(
 }
 
 #if D_INTERNAL_MATH_D_LN_BITS
-// d_internal_math_d_ln_fast_table_path
+// d_internal_math_ln_fast_table_path
 //   log(_x) within @LFBOUNDT@ of an ulp, _x positive, normal and finite,
 // outside [1 - 2^-4, 1 + 0x1.09p-4): t, x's bits less 0x1.6p-1's; i its bits
 // from the 46th, 7 of them; k its top 12 as a signed integer, so that z = x
@@ -1016,7 +1016,7 @@ d_internal_math_d_ln_fast_near1(
 // on an earlier result; z - chi - clo exact; w = k LN2H + L1 exact; hi + lo
 // = w + r exactly, and k LN2L + L2 and r^2 A(r) added to lo before hi.
 D_MATH_FN_RT double
-d_internal_math_d_ln_fast_table_path(
+d_internal_math_ln_fast_table_path(
     double _x
 )
 {
@@ -1027,16 +1027,16 @@ d_internal_math_d_ln_fast_table_path(
     const double   a2   = @LFA2@;
     const double   a3   = @LFA3@;
     const double   a4   = @LFA4@;
-    const uint64_t ix   = d_internal_math_d_ln_bits(_x);
+    const uint64_t ix   = d_internal_math_ln_bits(_x);
     const uint64_t t    = ix - (((uint64_t)0x3FE6) << 48);
     const int      top  = (int)(t >> 52);
     const int      k    = (top ^ 2048) - 2048;
     const double*  row  =
-        d_internal_math_d_ln_fast_row((int)((t >> 45) & 127u));
+        d_internal_math_ln_fast_row((int)((t >> 45) & 127u));
     const double   z    =
-        d_internal_math_d_ln_double(ix - (t & (((uint64_t)0xFFF) << 52)));
+        d_internal_math_ln_double(ix - (t & (((uint64_t)0xFFF) << 52)));
     const double   e    =
-        d_internal_math_d_ln_double( (((uint64_t)0x433) << 52) |
+        d_internal_math_ln_double( (((uint64_t)0x433) << 52) |
                                      (uint64_t)(k + 1048576) ) -
         4503599628419072.0;
     const double   r    = ((z - row[1]) - row[2]) * row[0];
@@ -1050,16 +1050,16 @@ d_internal_math_d_ln_fast_table_path(
 }
 #endif  // D_INTERNAL_MATH_D_LN_BITS
 
-// d_internal_math_d_ln_fast_near
+// d_internal_math_ln_fast_near
 //   whether _v is within [1 - 2^-4, 1 + 0x1.09p-4): from its bits by one
 // unsigned comparison where the language reads them, by two elsewhere.
 D_MATH_FN_RT bool
-d_internal_math_d_ln_fast_near(
+d_internal_math_ln_fast_near(
     double _v
 )
 {
 #if D_INTERNAL_MATH_D_LN_BITS
-    return ( (d_internal_math_d_ln_bits(_v) - (((uint64_t)0x3FEE) << 48)) <
+    return ( (d_internal_math_ln_bits(_v) - (((uint64_t)0x3FEE) << 48)) <
              ((((uint64_t)0x3FF109) << 40) - (((uint64_t)0x3FEE) << 48)) );
 #else
     return ( (_v >= 0.9375) &&
@@ -1068,34 +1068,34 @@ d_internal_math_d_ln_fast_near(
 }
 
 #if !D_MATH_DBL_EVAL_WIDE
-// d_internal_math_d_ln_fast
+// d_internal_math_ln_fast
 //   log(_x) within @LFBOUND@ of an ulp, at the C library's time: log_fast's
 // own formula; see above.
 D_MATH_FN_RT double
-d_internal_math_d_ln_fast(
+d_internal_math_ln_fast(
     double _x
 )
 {
-    if (d_internal_math_d_ln_fast_near(_x))
+    if (d_internal_math_ln_fast_near(_x))
     {
-        return d_internal_math_d_ln_fast_near1(_x);
+        return d_internal_math_ln_fast_near1(_x);
     }
 
 #if D_INTERNAL_MATH_D_LN_BITS
-    if (d_internal_math_d_ln_normal(_x))
+    if (d_internal_math_ln_normal(_x))
     {
-        return d_internal_math_d_ln_fast_table_path(_x);
+        return d_internal_math_ln_fast_table_path(_x);
     }
 #endif  // D_INTERNAL_MATH_D_LN_BITS
 
-    return d_math_d_log_c(_x);
+    return d_math_log_c(_x);
 }
 #endif  // !D_MATH_DBL_EVAL_WIDE
 
-// d_internal_math_d_ln_library
+// d_internal_math_ln_library
 //   log(_x) by the C library (std::log in C++).
 D_MATH_FN_RT double
-d_internal_math_d_ln_library(
+d_internal_math_ln_library(
     double _x
 )
 {
@@ -1106,43 +1106,43 @@ d_internal_math_d_ln_library(
 #endif  // __cplusplus
 }
 
-// d_math_d_log_fast
+// d_math_log_fast
 //   log(_x) at the C library's time: the own formula, within @LFBOUND@ of an
 // ulp, or the C library's log, as D_CFG_MATH_LOG_FAST says
 // (cfg_exponential.h); the C library's where double is evaluated wider than
 // double; see above.
 D_MATH_FN_RT double
-d_math_d_log_fast(
+d_math_log_fast(
     double _x
 )
 {
 #if ( (!D_MATH_DBL_EVAL_WIDE) &&                                              \
       (D_CFG_MATH_LOG_FAST == D_CFG_MATH_FAST_OWN) )
-    return d_internal_math_d_ln_fast(_x);
+    return d_internal_math_ln_fast(_x);
 #else
-    return d_internal_math_d_ln_library(_x);
+    return d_internal_math_ln_library(_x);
 #endif  // !D_MATH_DBL_EVAL_WIDE && D_CFG_MATH_LOG_FAST is the own form
 }
 
-// d_math_d_log_fast_with
+// d_math_log_fast_with
 //   log(_x) by the form _form names, chosen at run time: the C library's log
 // where it is D_CFG_MATH_FAST_LIBRARY, the own formula for any other value,
 // D_CFG_MATH_FAST_OWN among them, whatever D_CFG_MATH_LOG_FAST says; the C
 // library's where double is evaluated wider than double.
 D_MATH_FN_RT double
-d_math_d_log_fast_with(
+d_math_log_fast_with(
     double _x,
     int    _form
 )
 {
 #if !D_MATH_DBL_EVAL_WIDE
     return (_form == D_CFG_MATH_FAST_LIBRARY)
-        ? d_internal_math_d_ln_library(_x)
-        : d_internal_math_d_ln_fast(_x);
+        ? d_internal_math_ln_library(_x)
+        : d_internal_math_ln_fast(_x);
 #else
     (void)_form;
 
-    return d_internal_math_d_ln_library(_x);
+    return d_internal_math_ln_library(_x);
 #endif  // !D_MATH_DBL_EVAL_WIDE
 }
 """

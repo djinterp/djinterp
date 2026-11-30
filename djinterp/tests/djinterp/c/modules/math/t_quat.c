@@ -299,8 +299,8 @@ d_tests_steps(
         const double a = (double)_a;
         const double b = (double)_b;
 
-        return d_tests_clamp((a <= b) ? d_math_d_steps(a, b)
-                                      : d_math_d_steps(b, a));
+        return d_tests_clamp((a <= b) ? d_math_steps(a, b)
+                                      : d_math_steps(b, a));
     }
 
     return d_tests_clamp((_a <= _b) ? d_math_ld_steps(_a, _b)
@@ -328,7 +328,7 @@ d_tests_ulp(
     {
         const volatile double d = (double)a;
 
-        return (long double)d_math_d_next_up(d) - (long double)d;
+        return (long double)d_math_next_up(d) - (long double)d;
     }
 
     return d_math_ld_next_up(a) - a;
@@ -363,7 +363,7 @@ d_tests_same_bits(
 // compiles each of quat.h's functions once in each family: the function _fn
 // in the form _form (0 the accurate or _c form, 1 the plain one), of _a, of
 // _a and _b, or of _a, _b and _t, into _out
-#define D_TESTS_QUAT_CALL(T, S)                                                \
+#define D_TESTS_QUAT_CALL(T, S, I)                                             \
 static void                                                                    \
 d_tests_op_##S(                                                                \
     int      _fn,                                                              \
@@ -377,62 +377,62 @@ d_tests_op_##S(                                                                \
     switch (_fn)                                                               \
     {                                                                          \
         case D_TESTS_MULTIPLY:                                                 \
-            d_quat_##S##_multiply(_out, _a, _b);                               \
+            d_quat##I##multiply(_out, _a, _b);                                 \
             break;                                                             \
         case D_TESTS_INVERSE:                                                  \
-            d_quat_##S##_inverse(_out, _a);                                    \
+            d_quat##I##inverse(_out, _a);                                      \
             break;                                                             \
         case D_TESTS_DIVIDE:                                                   \
-            d_quat_##S##_divide(_out, _a, _b);                                 \
+            d_quat##I##divide(_out, _a, _b);                                   \
             break;                                                             \
         case D_TESTS_LEFT_DIVIDE:                                              \
-            d_quat_##S##_left_divide(_out, _a, _b);                            \
+            d_quat##I##left_divide(_out, _a, _b);                              \
             break;                                                             \
         case D_TESTS_ROTATE:                                                   \
-            d_quat_##S##_rotate(_out, _a, _b);                                 \
+            d_quat##I##rotate(_out, _a, _b);                                   \
             break;                                                             \
         case D_TESTS_TO_MATRIX3:                                               \
-            d_quat_##S##_to_matrix3(_out, _a);                                 \
+            d_quat##I##to_matrix3(_out, _a);                                   \
             break;                                                             \
         case D_TESTS_NORM:                                                     \
-            _out[0] = (_form == 0) ? d_quat_##S##_norm_c(_a)                   \
-                                   : d_quat_##S##_norm(_a);                    \
+            _out[0] = (_form == 0) ? d_quat##I##norm_c(_a)                     \
+                                   : d_quat##I##norm(_a);                      \
             break;                                                             \
         case D_TESTS_NORMALIZE:                                                \
-            if (_form == 0) { d_quat_##S##_normalize_c(_out, _a); }            \
-            else            { d_quat_##S##_normalize(_out, _a); }              \
+            if (_form == 0) { d_quat##I##normalize_c(_out, _a); }              \
+            else            { d_quat##I##normalize(_out, _a); }                \
             break;                                                             \
         case D_TESTS_FROM_MATRIX3:                                             \
-            if (_form == 0) { d_quat_##S##_from_matrix3_c(_out, _a); }         \
-            else            { d_quat_##S##_from_matrix3(_out, _a); }           \
+            if (_form == 0) { d_quat##I##from_matrix3_c(_out, _a); }           \
+            else            { d_quat##I##from_matrix3(_out, _a); }             \
             break;                                                             \
         case D_TESTS_FROM_TWO_VECTORS:                                         \
-            if (_form == 0) { d_quat_##S##_from_two_vectors_c(_out, _a, _b); } \
-            else            { d_quat_##S##_from_two_vectors(_out, _a, _b); }   \
+            if (_form == 0) { d_quat##I##from_two_vectors_c(_out, _a, _b); }   \
+            else            { d_quat##I##from_two_vectors(_out, _a, _b); }     \
             break;                                                             \
         case D_TESTS_NLERP:                                                    \
-            if (_form == 0) { d_quat_##S##_nlerp_c(_out, _a, _b, _t); }        \
-            else            { d_quat_##S##_nlerp(_out, _a, _b, _t); }          \
+            if (_form == 0) { d_quat##I##nlerp_c(_out, _a, _b, _t); }          \
+            else            { d_quat##I##nlerp(_out, _a, _b, _t); }            \
             break;                                                             \
         case D_TESTS_SLERP:                                                    \
-            if (_form == 0) { d_quat_##S##_slerp_c(_out, _a, _b, _t); }        \
-            else            { d_quat_##S##_slerp(_out, _a, _b, _t); }          \
+            if (_form == 0) { d_quat##I##slerp_c(_out, _a, _b, _t); }          \
+            else            { d_quat##I##slerp(_out, _a, _b, _t); }            \
             break;                                                             \
         case D_TESTS_EXP:                                                      \
-            if (_form == 0) { d_quat_##S##_exp_c(_out, _a); }                  \
-            else            { d_quat_##S##_exp(_out, _a); }                    \
+            if (_form == 0) { d_quat##I##exp_c(_out, _a); }                    \
+            else            { d_quat##I##exp(_out, _a); }                      \
             break;                                                             \
         case D_TESTS_LOG:                                                      \
-            if (_form == 0) { d_quat_##S##_log_c(_out, _a); }                  \
-            else            { d_quat_##S##_log(_out, _a); }                    \
+            if (_form == 0) { d_quat##I##log_c(_out, _a); }                    \
+            else            { d_quat##I##log(_out, _a); }                      \
             break;                                                             \
         case D_TESTS_SQRT:                                                     \
-            if (_form == 0) { d_quat_##S##_sqrt_c(_out, _a); }                 \
-            else            { d_quat_##S##_sqrt(_out, _a); }                   \
+            if (_form == 0) { d_quat##I##sqrt_c(_out, _a); }                   \
+            else            { d_quat##I##sqrt(_out, _a); }                     \
             break;                                                             \
         default:                                                               \
-            if (_form == 0) { d_quat_##S##_pow_c(_out, _a, _t); }              \
-            else            { d_quat_##S##_pow(_out, _a, _t); }                \
+            if (_form == 0) { d_quat##I##pow_c(_out, _a, _t); }                \
+            else            { d_quat##I##pow(_out, _a, _t); }                  \
             break;                                                             \
     }                                                                          \
                                                                                \
@@ -485,9 +485,9 @@ d_tests_call_##S(                                                              \
     return;                                                                    \
 }
 
-D_TESTS_QUAT_CALL(float, f)
-D_TESTS_QUAT_CALL(double, d)
-D_TESTS_QUAT_CALL(long double, ld)
+D_TESTS_QUAT_CALL(float, f, _f_)
+D_TESTS_QUAT_CALL(double, d, _)
+D_TESTS_QUAT_CALL(long double, ld, _ld_)
 
 // d_tests_call
 //   the function _fn of the family _family (0 float, 1 double, 2 long
@@ -767,12 +767,13 @@ d_tests_references(void)
 // 2.  EACH FAMILY
 //==============================================================================
 
-// one family's test, stamped for each: T its type, S its suffix, E a
+// one family's test, stamped for each: T its type, S its suffix, I its
+// kernels' infix (_f_, _ or _ld_: the double family's names have none), E a
 // tolerance for the identities that hold only to rounding, X the binade of
 // its largest finite value, and Y a power of 2, relative to a sum's, that
 // the kernels' pairs keep and the family does not: below its half step, and
 // above the pairs' precision, double's for float, twice its own otherwise
-#define D_TESTS_QUAT_FAMILY(T, S, E, X, Y)                                     \
+#define D_TESTS_QUAT_FAMILY(T, S, I, E, X, Y)                                  \
 static bool                                                                    \
 d_tests_near_##S(const T* _x, const T* _y, size_t _n, T _tol)                  \
 {                                                                              \
@@ -843,7 +844,7 @@ d_tests_fast_##S(const T* a, const T* b, const T* v)                           \
     T out[16], want[16], m[9];                                                 \
                                                                                \
     /* the Hamilton product, as the headers wrote it */                        \
-    d_quat_##S##_multiply_fast(out, a, b);                                     \
+    d_quat##I##multiply_fast(out, a, b);                                       \
     {                                                                          \
         const T ax = a[0], ay = a[1], az = a[2], aw = a[3];                    \
         const T bx = b[0], by = b[1], bz = b[2], bw = b[3];                    \
@@ -862,21 +863,21 @@ d_tests_fast_##S(const T* a, const T* b, const T* v)                           \
                                                                                \
     /* the rotation: v + w t + u x t, t = 2 u x v, by vec.h as before, */      \
     /* each step stored, as the x87 rounds a formula's steps its own way */    \
-    d_quat_##S##_rotate_fast(out, a, v);                                       \
+    d_quat##I##rotate_fast(out, a, v);                                         \
     {                                                                          \
         T t[3], wt[3], ut[3];                                                  \
-        d_vec_##S##_cross_fast(t, a, v);                                       \
-        d_vec_##S##_scale(t, t, (T)2, 3u);                                     \
-        d_vec_##S##_scale(wt, t, a[3], 3u);                                    \
-        d_vec_##S##_cross_fast(ut, a, t);                                      \
-        d_vec_##S##_add(want, v, wt, 3u);                                      \
-        d_vec_##S##_add(want, want, ut, 3u);                                   \
+        d_vec##I##cross_fast(t, a, v);                                         \
+        d_vec##I##scale(t, t, (T)2, 3u);                                       \
+        d_vec##I##scale(wt, t, a[3], 3u);                                      \
+        d_vec##I##cross_fast(ut, a, t);                                        \
+        d_vec##I##add(want, v, wt, 3u);                                        \
+        d_vec##I##add(want, want, ut, 3u);                                     \
     }                                                                          \
     D_TESTS_EXPECT(d_tests_same_##S(out, want, 3u),                            \
                    #S " rotate_fast is the formula");                          \
                                                                                \
     /* the matrix: 1 - 2 (y^2 + z^2) and so on */                              \
-    d_quat_##S##_to_matrix3_fast(m, a);                                        \
+    d_quat##I##to_matrix3_fast(m, a);                                          \
     {                                                                          \
         const T x = a[0], y = a[1], z = a[2], w = a[3];                        \
         const T xx = x * x, yy = y * y, zz = z * z;                            \
@@ -893,19 +894,19 @@ d_tests_fast_##S(const T* a, const T* b, const T* v)                           \
     }                                                                          \
     D_TESTS_EXPECT(d_tests_same_##S(m, want, 9u),                              \
                    #S " to_matrix3_fast is the formula");                      \
-    d_quat_##S##_to_matrix4_fast(out, a);                                      \
+    d_quat##I##to_matrix4_fast(out, a);                                        \
     D_TESTS_EXPECT( (out[0] == m[0]) && (out[5] == m[4]) &&                    \
                     (out[10] == m[8]) && (out[15] == (T)1) &&                  \
                     (out[3] == (T)0) && (out[12] == (T)0),                     \
                     #S " the fast 4x4 holds the 3x3");                         \
                                                                                \
     /* normalization by the reciprocal root */                                 \
-    d_quat_##S##_normalize_fast(out, a);                                       \
+    d_quat##I##normalize_fast(out, a);                                         \
     {                                                                          \
         const T xx = a[0] * a[0], yy = a[1] * a[1];                            \
         const T zz = a[2] * a[2], ww = a[3] * a[3];                            \
         const T s1 = xx + yy, s2 = s1 + zz, s3 = s2 + ww;                      \
-        const T k  = (T)1 / d_math_##S##_sqrt(s3);                             \
+        const T k  = (T)1 / d_math##I##sqrt(s3);                               \
         size_t  i  = 0u;                                                       \
         for (i = 0u; i < 4u; ++i) { want[i] = a[i] * k; }                      \
     }                                                                          \
@@ -920,8 +921,8 @@ d_tests_fast_##S(const T* a, const T* b, const T* v)                           \
 static void                                                                    \
 d_tests_complex_##S(const T* a, long trial)                                    \
 {                                                                              \
-    const struct dj_cplx_##S p1 = d_cplx_##S##_make((T)2.5, (T)0);             \
-    const struct dj_cplx_##S p2 = d_cplx_##S##_make((T)-1.5, (T)0);            \
+    const struct dj_cplx_##S p1 = d_cplx##I##make((T)2.5, (T)0);               \
+    const struct dj_cplx_##S p2 = d_cplx##I##make((T)-1.5, (T)0);              \
     bool                     same = true;                                      \
     int                      point = 0;                                        \
                                                                                \
@@ -930,46 +931,46 @@ d_tests_complex_##S(const T* a, long trial)                                    \
         const T x = (point == 0) ? a[0] : (((trial / 4) % 2) ? (T)0 : -(T)0);  \
         const T z[4] = { x, ((trial / 2) % 2) ? (T)0 : -(T)0,                  \
                          (trial % 2) ? (T)0 : -(T)0, a[3] };                   \
-        const struct dj_cplx_##S zc = d_cplx_##S##_make(a[3], x);              \
+        const struct dj_cplx_##S zc = d_cplx##I##make(a[3], x);                \
         struct dj_cplx_##S       cc = zc;                                      \
         T                        out[4];                                       \
                                                                                \
-        cc = d_cplx_##S##_exp_c(zc);                                           \
+        cc = d_cplx##I##exp_c(zc);                                             \
         d_tests_op_##S(D_TESTS_EXP, 0, z, z, (T)0, out);                       \
         same = same && d_tests_same_##S(out, cc.part + 1, 1u) &&               \
                d_tests_same_##S(out + 3, cc.part, 1u) &&                       \
                d_tests_same_##S(out + 1, z + 1, 2u);                           \
-        cc = d_cplx_##S##_exp(zc);                                             \
+        cc = d_cplx##I##exp(zc);                                               \
         d_tests_op_##S(D_TESTS_EXP, 1, z, z, (T)0, out);                       \
         same = same && d_tests_same_##S(out, cc.part + 1, 1u) &&               \
                d_tests_same_##S(out + 3, cc.part, 1u) &&                       \
                d_tests_same_##S(out + 1, z + 1, 2u);                           \
-        cc = d_cplx_##S##_log_c(zc);                                           \
+        cc = d_cplx##I##log_c(zc);                                             \
         d_tests_op_##S(D_TESTS_LOG, 0, z, z, (T)0, out);                       \
         same = same && d_tests_same_##S(out, cc.part + 1, 1u) &&               \
                d_tests_same_##S(out + 3, cc.part, 1u) &&                       \
                d_tests_same_##S(out + 1, z + 1, 2u);                           \
-        cc = d_cplx_##S##_log(zc);                                             \
+        cc = d_cplx##I##log(zc);                                               \
         d_tests_op_##S(D_TESTS_LOG, 1, z, z, (T)0, out);                       \
         same = same && d_tests_same_##S(out, cc.part + 1, 1u) &&               \
                d_tests_same_##S(out + 3, cc.part, 1u) &&                       \
                d_tests_same_##S(out + 1, z + 1, 2u);                           \
-        cc = d_cplx_##S##_sqrt_c(zc);                                          \
+        cc = d_cplx##I##sqrt_c(zc);                                            \
         d_tests_op_##S(D_TESTS_SQRT, 0, z, z, (T)0, out);                      \
         same = same && d_tests_same_##S(out, cc.part + 1, 1u) &&               \
                d_tests_same_##S(out + 3, cc.part, 1u) &&                       \
                d_tests_same_##S(out + 1, z + 1, 2u);                           \
-        cc = d_cplx_##S##_sqrt(zc);                                            \
+        cc = d_cplx##I##sqrt(zc);                                              \
         d_tests_op_##S(D_TESTS_SQRT, 1, z, z, (T)0, out);                      \
         same = same && d_tests_same_##S(out, cc.part + 1, 1u) &&               \
                d_tests_same_##S(out + 3, cc.part, 1u) &&                       \
                d_tests_same_##S(out + 1, z + 1, 2u);                           \
-        cc = d_cplx_##S##_pow_c(zc, p1);                                       \
+        cc = d_cplx##I##pow_c(zc, p1);                                         \
         d_tests_op_##S(D_TESTS_POW, 0, z, z, (T)2.5, out);                     \
         same = same && d_tests_same_##S(out, cc.part + 1, 1u) &&               \
                d_tests_same_##S(out + 3, cc.part, 1u) &&                       \
                d_tests_same_##S(out + 1, z + 1, 2u);                           \
-        cc = d_cplx_##S##_pow(zc, p2);                                         \
+        cc = d_cplx##I##pow(zc, p2);                                           \
         d_tests_op_##S(D_TESTS_POW, 1, z, z, (T)-1.5, out);                    \
         same = same && d_tests_same_##S(out, cc.part + 1, 1u) &&               \
                d_tests_same_##S(out + 3, cc.part, 1u) &&                       \
@@ -1009,9 +1010,9 @@ d_tests_identities_##S(void)                                                   \
         d_tests_complex_##S(a, trial);                                         \
                                                                                \
         /* q q*: the vector parts 0 to Dot2's residue, 2^-100 of |q|^2 */    \
-        d_quat_##S##_conjugate(c, a);                                          \
+        d_quat##I##conjugate(c, a);                                            \
         d_tests_op_##S(D_TESTS_MULTIPLY, 0, a, c, (T)0, out);                  \
-        want[0] = d_vec_##S##_norm_squared(a, 4u);                             \
+        want[0] = d_vec##I##norm_squared(a, 4u);                               \
         want[1] = want[0] * (T)7.8886090522101180541e-31L;                     \
         D_TESTS_EXPECT( (!(((out[0] < (T)0) ? -out[0] : out[0]) > want[1])) && \
                         (!(((out[1] < (T)0) ? -out[1] : out[1]) > want[1])) && \
@@ -1043,18 +1044,18 @@ d_tests_identities_##S(void)                                                   \
         /* the rotation: its matrix's product; q, -q and 2^k q alike */        \
         d_tests_op_##S(D_TESTS_ROTATE, 0, a, v, (T)0, rv);                     \
         d_tests_op_##S(D_TESTS_TO_MATRIX3, 0, a, a, (T)0, m);                  \
-        d_mat_##S##_multiply_vector(mv, m, v, 3u, 3u);                         \
+        d_mat##I##multiply_vector(mv, m, v, 3u, 3u);                           \
         D_TESTS_EXPECT(d_tests_near_##S(rv, mv, 3u, (T)(E * 16)),              \
                        #S " rotation is the matrix's product");                \
-        d_vec_##S##_negate(c, a, 4u);                                          \
+        d_vec##I##negate(c, a, 4u);                                            \
         d_tests_op_##S(D_TESTS_ROTATE, 0, c, v, (T)0, mv);                     \
         D_TESTS_EXPECT(d_tests_same_##S(rv, mv, 3u),                           \
                        #S " q and -q are the same rotation");                  \
-        d_vec_##S##_scale(c, a, (T)1024, 4u);                                  \
+        d_vec##I##scale(c, a, (T)1024, 4u);                                    \
         d_tests_op_##S(D_TESTS_ROTATE, 0, c, v, (T)0, mv);                     \
         D_TESTS_EXPECT(d_tests_same_##S(rv, mv, 3u),                           \
                        #S " q and 2^10 q are the same rotation");              \
-        d_quat_##S##_to_matrix4(m4, a);                                        \
+        d_quat##I##to_matrix4(m4, a);                                          \
         D_TESTS_EXPECT( (m4[0] == m[0]) && (m4[5] == m[4]) &&                  \
                         (m4[10] == m[8]) && (m4[15] == (T)1) &&                \
                         (m4[3] == (T)0) && (m4[12] == (T)0),                   \
@@ -1063,12 +1064,12 @@ d_tests_identities_##S(void)                                                   \
         /* Shepperd's method of the 4x4: the 3x3's, bit for bit */             \
         {                                                                      \
             T q3[4], q4[4];                                                    \
-            d_quat_##S##_from_matrix3_c(q3, m);                                \
-            d_quat_##S##_from_matrix4_c(q4, m4);                               \
+            d_quat##I##from_matrix3_c(q3, m);                                  \
+            d_quat##I##from_matrix4_c(q4, m4);                                 \
             D_TESTS_EXPECT(d_tests_same_##S(q3, q4, 4u),                       \
                            #S " from_matrix4_c is from_matrix3_c's");          \
-            d_quat_##S##_from_matrix3(q3, m);                                  \
-            d_quat_##S##_from_matrix4(q4, m4);                                 \
+            d_quat##I##from_matrix3(q3, m);                                    \
+            d_quat##I##from_matrix4(q4, m4);                                   \
             D_TESTS_EXPECT(d_tests_same_##S(q3, q4, 4u),                       \
                            #S " from_matrix4 is from_matrix3's");              \
         }                                                                      \
@@ -1089,7 +1090,7 @@ d_tests_identities_##S(void)                                                   \
                 }                                                              \
             }                                                                  \
             d_tests_op_##S(D_TESTS_MULTIPLY, 0, p, q, (T)0, out);              \
-            d_quat_##S##_multiply_fast(fast, p, q);                            \
+            d_quat##I##multiply_fast(fast, p, q);                              \
             D_TESTS_EXPECT(d_tests_same_##S(out, fast, 4u),                    \
                            #S " an exact product is the formula's");           \
         }                                                                      \
@@ -1099,7 +1100,7 @@ d_tests_identities_##S(void)                                                   \
         d_tests_op_##S(D_TESTS_NORMALIZE, 0, a, a, (T)0, want);                \
         if (want[3] < (T)0)                                                    \
         {                                                                      \
-            d_vec_##S##_negate(want, want, 4u);                                \
+            d_vec##I##negate(want, want, 4u);                                  \
         }                                                                      \
         D_TESTS_EXPECT(d_tests_near_##S(out, want, 4u, (T)(E * 16)),           \
                        #S " from_matrix3 inverts to_matrix3");                 \
@@ -1108,8 +1109,8 @@ d_tests_identities_##S(void)                                                   \
         d_tests_op_##S(D_TESTS_FROM_TWO_VECTORS, 0, v, b, (T)0, out);          \
         d_tests_op_##S(D_TESTS_ROTATE, 0, out, v, (T)0, rv);                   \
         {                                                                      \
-            const T nv = d_vec_##S##_norm(v, 3u);                              \
-            const T nb = d_vec_##S##_norm(b, 3u);                              \
+            const T nv = d_vec##I##norm(v, 3u);                                \
+            const T nb = d_vec##I##norm(b, 3u);                                \
             for (i = 0u; i < 3u; ++i)                                          \
             {                                                                  \
                 rv[i] = rv[i] / nv;                                            \
@@ -1150,8 +1151,8 @@ d_tests_identities_##S(void)                                                   \
         {                                                                      \
             const T angle = (T)d_tests_random();                               \
             T       qc[4], qr[4];                                              \
-            d_quat_##S##_from_axis_angle_c(qc, v, angle);                      \
-            d_quat_##S##_from_axis_angle(qr, v, angle);                        \
+            d_quat##I##from_axis_angle_c(qc, v, angle);                        \
+            d_quat##I##from_axis_angle(qr, v, angle);                          \
             D_TESTS_EXPECT(d_tests_near_##S(qc, qr, 4u, (T)(E / 64)),          \
                            #S " from_axis_angle_c near from_axis_angle");      \
         }                                                                      \
@@ -1162,13 +1163,13 @@ d_tests_identities_##S(void)                                                   \
         d_tests_op_##S(D_TESTS_SLERP, 0, a, b, (T)0, out);                     \
         D_TESTS_EXPECT(d_tests_same_##S(out, a, 4u), #S " slerp_c at 0");      \
         d_tests_op_##S(D_TESTS_SLERP, 0, a, b, (T)1, out);                     \
-        if (d_vec_##S##_dot(a, b, 4u) < (T)0)                                  \
+        if (d_vec##I##dot(a, b, 4u) < (T)0)                                    \
         {                                                                      \
-            d_vec_##S##_negate(c, b, 4u);                                      \
+            d_vec##I##negate(c, b, 4u);                                        \
         }                                                                      \
         else                                                                   \
         {                                                                      \
-            d_vec_##S##_scale(c, b, (T)1, 4u);                                 \
+            d_vec##I##scale(c, b, (T)1, 4u);                                   \
         }                                                                      \
         D_TESTS_EXPECT(d_tests_same_##S(out, c, 4u), #S " slerp_c at 1");      \
         d_tests_op_##S(D_TESTS_SLERP, 0, a, a, (T)0.375, out);                 \
@@ -1189,8 +1190,8 @@ d_tests_identities_##S(void)                                                   \
 static void                                                                    \
 d_tests_special_##S(void)                                                      \
 {                                                                              \
-    const T inf      = d_internal_math_##S##_infinity();                       \
-    const T nan      = d_internal_math_##S##_nan();                            \
+    const T inf      = d_internal_math##I##infinity();                         \
+    const T nan      = d_internal_math##I##nan();                              \
     const T pi       = (T)3.14159265358979323846264338327950288L;              \
     const T zero4[4] = { (T)0, -(T)0, (T)0, (T)0 };                            \
     const T id[4]    = { (T)0, (T)0, (T)0, (T)1 };                             \
@@ -1202,11 +1203,11 @@ d_tests_special_##S(void)                                                      \
                                                                                \
     /* an infinity or a NaN in the product: the formula as written */          \
     d_tests_op_##S(D_TESTS_MULTIPLY, 0, bad, q, (T)0, out);                    \
-    d_quat_##S##_multiply_fast(want, bad, q);                                  \
+    d_quat##I##multiply_fast(want, bad, q);                                    \
     D_TESTS_EXPECT(d_tests_same_##S(out, want, 4u),                            \
                    #S " an infinite factor: the formula");                     \
     d_tests_op_##S(D_TESTS_MULTIPLY, 0, q, nq, (T)0, out);                     \
-    d_quat_##S##_multiply_fast(want, q, nq);                                   \
+    d_quat##I##multiply_fast(want, q, nq);                                     \
     D_TESTS_EXPECT(d_tests_same_##S(out, want, 4u),                            \
                    #S " a NaN factor: the formula");                           \
                                                                                \
@@ -1342,7 +1343,7 @@ d_tests_special_##S(void)                                                      \
         const T r8      = (T)0.70710678118654752440L;                          \
         T       quarter[4], qq[4], r[3];                                       \
                                                                                \
-        d_quat_##S##_from_axis_angle(quarter, axis,                            \
+        d_quat##I##from_axis_angle(quarter, axis,                              \
                                      (T)1.57079632679489661923L);              \
         d_tests_op_##S(D_TESTS_SLERP, 1, id, quarter, (T)0.5, qq);             \
         d_tests_op_##S(D_TESTS_ROTATE, 0, qq, x, (T)0, r);                     \
@@ -1358,12 +1359,12 @@ d_tests_special_##S(void)                                                      \
         /* a zero axis: the identity, or (0, 0, 0, cos) */                     \
         {                                                                      \
             const T zero[3] = { (T)0, (T)0, (T)0 };                            \
-            d_quat_##S##_from_axis_angle(qq, zero, (T)1);                      \
-            D_TESTS_EXPECT(d_vec_##S##_equal(qq, id, 4u),                      \
+            d_quat##I##from_axis_angle(qq, zero, (T)1);                        \
+            D_TESTS_EXPECT(d_vec##I##equal(qq, id, 4u),                        \
                            #S " a zero axis names no rotation");               \
-            d_quat_##S##_from_unit_axis_angle(qq, zero, (T)1);                 \
+            d_quat##I##from_unit_axis_angle(qq, zero, (T)1);                   \
             D_TESTS_EXPECT( (qq[0] == (T)0) &&                                 \
-                            (qq[3] == d_math_##S##_cos((T)0.5)),               \
+                            (qq[3] == d_math##I##cos((T)0.5)),                 \
                             #S " a zero unit axis");                           \
         }                                                                      \
     }                                                                          \
@@ -1374,15 +1375,15 @@ d_tests_special_##S(void)                                                      \
     /* between two values, its low part, 2^Y of it, deciding */                \
     {                                                                          \
         const T    one  = (T)1;                                                \
-        const T    big  = d_internal_math_##S##_pow2(X);                       \
-        const T    far  = d_internal_math_##S##_pow2((X * 11) / 20);           \
-        volatile T top  = d_math_##S##_next_down(big);                         \
+        const T    big  = d_internal_math##I##pow2(X);                         \
+        const T    far  = d_internal_math##I##pow2((X * 11) / 20);             \
+        volatile T top  = d_math##I##next_down(big);                           \
         volatile T most = big;                                                 \
-        volatile T eps  = d_math_##S##_next_up(one);                           \
-        const T    s    = d_internal_math_##S##_pow2(Y / 2);                   \
-        const T    tiny = big * d_internal_math_##S##_pow2(Y);                 \
+        volatile T eps  = d_math##I##next_up(one);                             \
+        const T    s    = d_internal_math##I##pow2(Y / 2);                     \
+        const T    tiny = big * d_internal_math##I##pow2(Y);                   \
         most = (most - top) + most;                                            \
-        most = d_math_##S##_next_down(most + most);                            \
+        most = d_math##I##next_down(most + most);                              \
         eps  = eps - one;                                                      \
         {                                                                      \
             const T a1[4] = { far, (T)0, (T)0, far };                          \
@@ -1403,10 +1404,10 @@ d_tests_special_##S(void)                                                      \
             D_TESTS_EXPECT(out[0] == inf,                                      \
                            #S " a sum above the midpoint past the range");     \
             d_tests_op_##S(D_TESTS_MULTIPLY, 0, a4, b4, (T)0, out);            \
-            D_TESTS_EXPECT(out[0] == d_math_##S##_next_up(one),                \
+            D_TESTS_EXPECT(out[0] == d_math##I##next_up(one),                  \
                            #S " a midpoint, the sum above it");                \
             d_tests_op_##S(D_TESTS_MULTIPLY, 0, a5, b4, (T)0, out);            \
-            D_TESTS_EXPECT(out[0] == d_math_##S##_next_up(one),                \
+            D_TESTS_EXPECT(out[0] == d_math##I##next_up(one),                  \
                            #S " a midpoint, the sum below it");                \
         }                                                                      \
                                                                                \
@@ -1431,20 +1432,20 @@ d_tests_special_##S(void)                                                      \
     /* and a^-1 b */                                                           \
     {                                                                          \
         T inverse[4];                                                          \
-        d_quat_##S##_inverse(inverse, q);                                      \
+        d_quat##I##inverse(inverse, q);                                        \
         d_tests_op_##S(D_TESTS_DIVIDE, 0, bad, q, (T)0, out);                  \
-        d_quat_##S##_multiply_fast(want, bad, inverse);                        \
+        d_quat##I##multiply_fast(want, bad, inverse);                          \
         D_TESTS_EXPECT(d_tests_same_##S(out, want, 4u),                        \
                        #S " inf / q: the formula, inf q^-1");                  \
         d_tests_op_##S(D_TESTS_LEFT_DIVIDE, 0, q, bad, (T)0, out);             \
-        d_quat_##S##_multiply_fast(want, inverse, bad);                        \
+        d_quat##I##multiply_fast(want, inverse, bad);                          \
         D_TESTS_EXPECT(d_tests_same_##S(out, want, 4u),                        \
                        #S " q \\ inf: the formula, q^-1 inf");                 \
     }                                                                          \
                                                                                \
     /* two vectors nearly opposed: |a| |b| + a . b as a quotient, exactly */   \
     {                                                                          \
-        const T k60   = d_internal_math_##S##_pow2(-60);                       \
+        const T k60   = d_internal_math##I##pow2(-60);                         \
         const T x1[3] = { (T)1, (T)0, (T)0 };                                  \
         const T mx[3] = { (T)-1, k60, (T)0 };                                  \
         int     form  = 0;                                                     \
@@ -1454,7 +1455,7 @@ d_tests_special_##S(void)                                                      \
             d_tests_op_##S(D_TESTS_FROM_TWO_VECTORS, form, x1, mx, (T)0, out); \
             ok = ok && (out[0] == (T)0) && (out[1] == (T)0) &&                 \
                  (out[2] == (T)1) &&                                           \
-                 (out[3] == d_internal_math_##S##_pow2(-61));                  \
+                 (out[3] == d_internal_math##I##pow2(-61));                    \
         }                                                                      \
         D_TESTS_EXPECT(ok, #S " two vectors opposed but for 2^-60");           \
     }                                                                          \
@@ -1466,7 +1467,7 @@ d_tests_special_##S(void)                                                      \
     {                                                                          \
         static const int fns[4] = { D_TESTS_EXP, D_TESTS_LOG, D_TESTS_SQRT,    \
                                     D_TESTS_POW };                             \
-        const T k40    = d_internal_math_##S##_pow2(-40);                      \
+        const T k40    = d_internal_math##I##pow2(-40);                        \
         const T q0[4]  = { (T)0.5, -(T)0, (T)0.25, (T)1 };                     \
         const T q1[4]  = { k40, k40, (T)0, (T)-1 };                            \
         const T q2[4]  = { (T)0.5, (T)0, (T)0.75, (T)1.5 };                    \
@@ -1554,9 +1555,9 @@ d_tests_special_##S(void)                                                      \
     /* small parts: a quotient near the subnormals; 0 / q; 0 times a q */      \
     /* past the safe range; normalize_fast of 0 */                             \
     {                                                                          \
-        const T tiny     = d_internal_math_##S##_pow2(-(X - 23));              \
+        const T tiny     = d_internal_math##I##pow2(-(X - 23));                \
         const T small[4] = { tiny, (T)0, (T)0, (T)1 };                         \
-        const T far4[4]  = { d_internal_math_##S##_pow2((X * 11) / 20),        \
+        const T far4[4]  = { d_internal_math##I##pow2((X * 11) / 20),          \
                              (T)1, (T)-2, (T)3 };                              \
         d_tests_op_##S(D_TESTS_INVERSE, 0, small, small, (T)0, out);           \
         D_TESTS_EXPECT( (out[0] == -tiny) && (out[3] == (T)1),                 \
@@ -1566,10 +1567,10 @@ d_tests_special_##S(void)                                                      \
                         (out[2] == (T)0) && (out[3] == (T)0),                  \
                         #S " 0 / q is 0");                                     \
         d_tests_op_##S(D_TESTS_MULTIPLY, 0, zero4, far4, (T)0, out);           \
-        d_quat_##S##_multiply_fast(want, zero4, far4);                         \
+        d_quat##I##multiply_fast(want, zero4, far4);                           \
         D_TESTS_EXPECT(d_tests_same_##S(out, want, 4u),                        \
                        #S " 0 times a q past the safe range");                 \
-        d_quat_##S##_normalize_fast(out, zero4);                               \
+        d_quat##I##normalize_fast(out, zero4);                                 \
         D_TESTS_EXPECT(d_tests_same_##S(out, zero4, 4u),                       \
                        #S " normalize_fast leaves 0 as it is");                \
     }                                                                          \
@@ -1577,9 +1578,9 @@ d_tests_special_##S(void)                                                      \
     return;                                                                    \
 }
 
-D_TESTS_QUAT_FAMILY(float,       f,  1e-5,  (FLT_MAX_EXP - 1),  -70)
-D_TESTS_QUAT_FAMILY(double,      d,  1e-13, (DBL_MAX_EXP - 1),  -104)
-D_TESTS_QUAT_FAMILY(long double, ld, 1e-16, (LDBL_MAX_EXP - 1), -126)
+D_TESTS_QUAT_FAMILY(float,       f,  _f_,  1e-5,  (FLT_MAX_EXP - 1),  -70)
+D_TESTS_QUAT_FAMILY(double,      d,  _,    1e-13, (DBL_MAX_EXP - 1),  -104)
+D_TESTS_QUAT_FAMILY(long double, ld, _ld_, 1e-16, (LDBL_MAX_EXP - 1), -126)
 
 
 //==============================================================================
@@ -1591,7 +1592,7 @@ D_TESTS_QUAT_FAMILY(long double, ld, 1e-16, (LDBL_MAX_EXP - 1), -126)
 // D_TESTS_QUAT_OVERLOADS
 //   stamps, for one family, d_tests_overloads_<S>: each name for every
 // family, chosen by argument type, is the family's function, bit for bit.
-#define D_TESTS_QUAT_OVERLOADS(T, S)                                           \
+#define D_TESTS_QUAT_OVERLOADS(T, S, I)                                        \
 static void                                                                    \
 d_tests_overloads_##S(void)                                                    \
 {                                                                              \
@@ -1603,134 +1604,134 @@ d_tests_overloads_##S(void)                                                    \
     T       ua[4], ub[4], m3[9], m4[16], o[16], w[16];                         \
     bool    same = true;                                                       \
                                                                                \
-    d_quat_##S##_normalize_c(ua, a);                                           \
-    d_quat_##S##_normalize_c(ub, b);                                           \
-    d_quat_##S##_to_matrix3(m3, a);                                            \
-    d_quat_##S##_to_matrix4(m4, b);                                            \
+    d_quat##I##normalize_c(ua, a);                                             \
+    d_quat##I##normalize_c(ub, b);                                             \
+    d_quat##I##to_matrix3(m3, a);                                              \
+    d_quat##I##to_matrix4(m4, b);                                              \
     o[0] = d_quat_norm_c(a);                                                   \
-    w[0] = d_quat_##S##_norm_c(a);                                             \
+    w[0] = d_quat##I##norm_c(a);                                               \
     o[1] = d_quat_norm(b);                                                     \
-    w[1] = d_quat_##S##_norm(b);                                               \
+    w[1] = d_quat##I##norm(b);                                                 \
     same = same && d_tests_same_##S(o, w, 2u);                                 \
     d_quat_multiply_fast(o, a, b);                                             \
-    d_quat_##S##_multiply_fast(w, a, b);                                       \
+    d_quat##I##multiply_fast(w, a, b);                                         \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
     d_quat_multiply(o, a, b);                                                  \
-    d_quat_##S##_multiply(w, a, b);                                            \
+    d_quat##I##multiply(w, a, b);                                              \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
     d_quat_conjugate(o, a);                                                    \
-    d_quat_##S##_conjugate(w, a);                                              \
+    d_quat##I##conjugate(w, a);                                                \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
     d_quat_inverse(o, a);                                                      \
-    d_quat_##S##_inverse(w, a);                                                \
+    d_quat##I##inverse(w, a);                                                  \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
     d_quat_divide(o, a, b);                                                    \
-    d_quat_##S##_divide(w, a, b);                                              \
+    d_quat##I##divide(w, a, b);                                                \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
     d_quat_left_divide(o, a, b);                                               \
-    d_quat_##S##_left_divide(w, a, b);                                         \
+    d_quat##I##left_divide(w, a, b);                                           \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
     d_quat_normalize_c(o, n);                                                  \
-    d_quat_##S##_normalize_c(w, n);                                            \
+    d_quat##I##normalize_c(w, n);                                              \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
     d_quat_normalize(o, n);                                                    \
-    d_quat_##S##_normalize(w, n);                                              \
+    d_quat##I##normalize(w, n);                                                \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
     d_quat_normalize_fast(o, n);                                               \
-    d_quat_##S##_normalize_fast(w, n);                                         \
+    d_quat##I##normalize_fast(w, n);                                           \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
     d_quat_rotate_fast(o, a, v);                                               \
-    d_quat_##S##_rotate_fast(w, a, v);                                         \
+    d_quat##I##rotate_fast(w, a, v);                                           \
     same = same && d_tests_same_##S(o, w, 3u);                                 \
     d_quat_rotate(o, a, v);                                                    \
-    d_quat_##S##_rotate(w, a, v);                                              \
+    d_quat##I##rotate(w, a, v);                                                \
     same = same && d_tests_same_##S(o, w, 3u);                                 \
     d_quat_to_matrix3_fast(o, a);                                              \
-    d_quat_##S##_to_matrix3_fast(w, a);                                        \
+    d_quat##I##to_matrix3_fast(w, a);                                          \
     same = same && d_tests_same_##S(o, w, 9u);                                 \
     d_quat_to_matrix3(o, b);                                                   \
-    d_quat_##S##_to_matrix3(w, b);                                             \
+    d_quat##I##to_matrix3(w, b);                                               \
     same = same && d_tests_same_##S(o, w, 9u);                                 \
     d_quat_to_matrix4_fast(o, a);                                              \
-    d_quat_##S##_to_matrix4_fast(w, a);                                        \
+    d_quat##I##to_matrix4_fast(w, a);                                          \
     same = same && d_tests_same_##S(o, w, 16u);                                \
     d_quat_to_matrix4(o, b);                                                   \
-    d_quat_##S##_to_matrix4(w, b);                                             \
+    d_quat##I##to_matrix4(w, b);                                               \
     same = same && d_tests_same_##S(o, w, 16u);                                \
     d_quat_from_matrix3_c(o, m3);                                              \
-    d_quat_##S##_from_matrix3_c(w, m3);                                        \
+    d_quat##I##from_matrix3_c(w, m3);                                          \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
     d_quat_from_matrix3(o, m3);                                                \
-    d_quat_##S##_from_matrix3(w, m3);                                          \
+    d_quat##I##from_matrix3(w, m3);                                            \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
     d_quat_from_matrix4_c(o, m4);                                              \
-    d_quat_##S##_from_matrix4_c(w, m4);                                        \
+    d_quat##I##from_matrix4_c(w, m4);                                          \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
     d_quat_from_matrix4(o, m4);                                                \
-    d_quat_##S##_from_matrix4(w, m4);                                          \
+    d_quat##I##from_matrix4(w, m4);                                            \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
     d_quat_from_two_vectors_c(o, v, a);                                        \
-    d_quat_##S##_from_two_vectors_c(w, v, a);                                  \
+    d_quat##I##from_two_vectors_c(w, v, a);                                    \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
     d_quat_from_two_vectors(o, a, v);                                          \
-    d_quat_##S##_from_two_vectors(w, a, v);                                    \
+    d_quat##I##from_two_vectors(w, a, v);                                      \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
     d_quat_from_axis_angle_c(o, v, (T)0.75);                                   \
-    d_quat_##S##_from_axis_angle_c(w, v, (T)0.75);                             \
+    d_quat##I##from_axis_angle_c(w, v, (T)0.75);                               \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
     d_quat_from_axis_angle(o, v, (T)-1.5);                                     \
-    d_quat_##S##_from_axis_angle(w, v, (T)-1.5);                               \
+    d_quat##I##from_axis_angle(w, v, (T)-1.5);                                 \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
     d_quat_from_unit_axis_angle_c(o, v, (T)0.75);                              \
-    d_quat_##S##_from_unit_axis_angle_c(w, v, (T)0.75);                        \
+    d_quat##I##from_unit_axis_angle_c(w, v, (T)0.75);                          \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
     d_quat_from_unit_axis_angle(o, v, (T)-1.5);                                \
-    d_quat_##S##_from_unit_axis_angle(w, v, (T)-1.5);                          \
+    d_quat##I##from_unit_axis_angle(w, v, (T)-1.5);                            \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
     d_quat_nlerp_c(o, ua, ub, (T)0.375);                                       \
-    d_quat_##S##_nlerp_c(w, ua, ub, (T)0.375);                                 \
+    d_quat##I##nlerp_c(w, ua, ub, (T)0.375);                                   \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
     d_quat_nlerp(o, ub, ua, (T)0.625);                                         \
-    d_quat_##S##_nlerp(w, ub, ua, (T)0.625);                                   \
+    d_quat##I##nlerp(w, ub, ua, (T)0.625);                                     \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
     d_quat_slerp_c(o, ua, ub, (T)0.375);                                       \
-    d_quat_##S##_slerp_c(w, ua, ub, (T)0.375);                                 \
+    d_quat##I##slerp_c(w, ua, ub, (T)0.375);                                   \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
     d_quat_slerp(o, ub, ua, (T)0.625);                                         \
-    d_quat_##S##_slerp(w, ub, ua, (T)0.625);                                   \
+    d_quat##I##slerp(w, ub, ua, (T)0.625);                                     \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
     d_quat_exp_c(o, a);                                                        \
-    d_quat_##S##_exp_c(w, a);                                                  \
+    d_quat##I##exp_c(w, a);                                                    \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
     d_quat_exp(o, b);                                                          \
-    d_quat_##S##_exp(w, b);                                                    \
+    d_quat##I##exp(w, b);                                                      \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
     d_quat_log_c(o, a);                                                        \
-    d_quat_##S##_log_c(w, a);                                                  \
+    d_quat##I##log_c(w, a);                                                    \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
     d_quat_log(o, b);                                                          \
-    d_quat_##S##_log(w, b);                                                    \
+    d_quat##I##log(w, b);                                                      \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
     d_quat_sqrt_c(o, a);                                                       \
-    d_quat_##S##_sqrt_c(w, a);                                                 \
+    d_quat##I##sqrt_c(w, a);                                                   \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
     d_quat_sqrt(o, b);                                                         \
-    d_quat_##S##_sqrt(w, b);                                                   \
+    d_quat##I##sqrt(w, b);                                                     \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
     d_quat_pow_c(o, a, (T)2.5);                                                \
-    d_quat_##S##_pow_c(w, a, (T)2.5);                                          \
+    d_quat##I##pow_c(w, a, (T)2.5);                                            \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
     d_quat_pow(o, b, (T)-1.5);                                                 \
-    d_quat_##S##_pow(w, b, (T)-1.5);                                           \
+    d_quat##I##pow(w, b, (T)-1.5);                                             \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
     D_TESTS_EXPECT(same, #S " the C++ overloads are the family's functions");  \
                                                                                \
     return;                                                                    \
 }
 
-D_TESTS_QUAT_OVERLOADS(float,       f)
-D_TESTS_QUAT_OVERLOADS(double,      d)
-D_TESTS_QUAT_OVERLOADS(long double, ld)
+D_TESTS_QUAT_OVERLOADS(float,       f, _f_)
+D_TESTS_QUAT_OVERLOADS(double,      d, _)
+D_TESTS_QUAT_OVERLOADS(long double, ld, _ld_)
 
 #endif  // __cplusplus
 
@@ -1742,7 +1743,7 @@ D_TESTS_QUAT_OVERLOADS(long double, ld)
 // _c form's parts at one point, evaluated once as a constant expression and
 // once at run time from volatile inputs, and d_tests_constant_<S>, which
 // compares the two bit for bit.
-#define D_TESTS_QUAT_CONSTANT(T, S, X, Y, Z, W)                                \
+#define D_TESTS_QUAT_CONSTANT(T, S, I, X, Y, Z, W)                             \
 struct dj_tests_values_##S                                                     \
 {                                                                              \
     T part[72];                                                                \
@@ -1762,37 +1763,37 @@ d_tests_values_of_##S(T _x, T _y, T _z, T _w)                                  \
     size_t  k = 0u;                                                            \
     size_t  i = 0u;                                                            \
                                                                                \
-    d_quat_##S##_multiply(o, a, b);                                            \
+    d_quat##I##multiply(o, a, b);                                              \
     for (i = 0u; i < 4u; ++i) { r.part[k++] = o[i]; }                          \
-    d_quat_##S##_inverse(o, a);                                                \
+    d_quat##I##inverse(o, a);                                                  \
     for (i = 0u; i < 4u; ++i) { r.part[k++] = o[i]; }                          \
-    d_quat_##S##_divide(o, a, b);                                              \
+    d_quat##I##divide(o, a, b);                                                \
     for (i = 0u; i < 4u; ++i) { r.part[k++] = o[i]; }                          \
-    d_quat_##S##_left_divide(o, a, b);                                         \
+    d_quat##I##left_divide(o, a, b);                                           \
     for (i = 0u; i < 4u; ++i) { r.part[k++] = o[i]; }                          \
-    d_quat_##S##_rotate(o, a, v);                                              \
+    d_quat##I##rotate(o, a, v);                                                \
     for (i = 0u; i < 3u; ++i) { r.part[k++] = o[i]; }                          \
-    d_quat_##S##_to_matrix3(m, a);                                             \
+    d_quat##I##to_matrix3(m, a);                                               \
     for (i = 0u; i < 9u; ++i) { r.part[k++] = m[i]; }                          \
-    r.part[k++] = d_quat_##S##_norm_c(a);                                      \
-    d_quat_##S##_normalize_c(ua, a);                                           \
-    d_quat_##S##_normalize_c(ub, b);                                           \
+    r.part[k++] = d_quat##I##norm_c(a);                                        \
+    d_quat##I##normalize_c(ua, a);                                             \
+    d_quat##I##normalize_c(ub, b);                                             \
     for (i = 0u; i < 4u; ++i) { r.part[k++] = ua[i]; }                         \
-    d_quat_##S##_from_matrix3_c(o, m);                                         \
+    d_quat##I##from_matrix3_c(o, m);                                           \
     for (i = 0u; i < 4u; ++i) { r.part[k++] = o[i]; }                          \
-    d_quat_##S##_from_two_vectors_c(o, v, a);                                  \
+    d_quat##I##from_two_vectors_c(o, v, a);                                    \
     for (i = 0u; i < 4u; ++i) { r.part[k++] = o[i]; }                          \
-    d_quat_##S##_nlerp_c(o, ua, ub, (T)0.375);                                 \
+    d_quat##I##nlerp_c(o, ua, ub, (T)0.375);                                   \
     for (i = 0u; i < 4u; ++i) { r.part[k++] = o[i]; }                          \
-    d_quat_##S##_slerp_c(o, ua, ub, (T)0.375);                                 \
+    d_quat##I##slerp_c(o, ua, ub, (T)0.375);                                   \
     for (i = 0u; i < 4u; ++i) { r.part[k++] = o[i]; }                          \
-    d_quat_##S##_exp_c(o, a);                                                  \
+    d_quat##I##exp_c(o, a);                                                    \
     for (i = 0u; i < 4u; ++i) { r.part[k++] = o[i]; }                          \
-    d_quat_##S##_log_c(o, a);                                                  \
+    d_quat##I##log_c(o, a);                                                    \
     for (i = 0u; i < 4u; ++i) { r.part[k++] = o[i]; }                          \
-    d_quat_##S##_sqrt_c(o, a);                                                 \
+    d_quat##I##sqrt_c(o, a);                                                   \
     for (i = 0u; i < 4u; ++i) { r.part[k++] = o[i]; }                          \
-    d_quat_##S##_pow_c(o, a, (T)2.5);                                          \
+    d_quat##I##pow_c(o, a, (T)2.5);                                            \
     for (i = 0u; i < 4u; ++i) { r.part[k++] = o[i]; }                          \
                                                                                \
     return r;                                                                  \
@@ -1831,9 +1832,9 @@ d_tests_constant_##S(void)                                                     \
     return;                                                                    \
 }
 
-D_TESTS_QUAT_CONSTANT(float,       f,  0.375f, -1.25f, 0.5f, 0.875f)
-D_TESTS_QUAT_CONSTANT(double,      d,  0.375,  -1.25,  0.5,  0.875)
-D_TESTS_QUAT_CONSTANT(long double, ld, 0.375L, -1.25L, 0.5L, 0.875L)
+D_TESTS_QUAT_CONSTANT(float,       f,  _f_,  0.375f, -1.25f, 0.5f, 0.875f)
+D_TESTS_QUAT_CONSTANT(double,      d,  _,    0.375,  -1.25,  0.5,  0.875)
+D_TESTS_QUAT_CONSTANT(long double, ld, _ld_, 0.375L, -1.25L, 0.5L, 0.875L)
 
 #endif  // C++14
 

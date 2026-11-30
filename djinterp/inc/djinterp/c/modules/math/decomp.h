@@ -25,7 +25,7 @@
 * HOW TO USE
 * ----------
 *   Include it from C or C++; it includes its ten parts. Matrices are the
-* caller's row-major arrays: d_decomp_d_lu, _cholesky, _qr, the substitutions,
+* caller's row-major arrays: d_decomp_lu, _cholesky, _qr, the substitutions,
 * the SVD and the eigensolvers, with _f and _ld beside them;
 * linear_algebra/decomposition.hpp, solve.hpp, svd.hpp and eigen.hpp are its
 * C++ faces.

@@ -472,29 +472,29 @@ d_tests_wider_types(void)
 {
     // a decimal stride: 0, 0.1, ..., 1 is eleven members, the last exactly 1
     const struct dj_interval_d tenths =
-        d_interval_d_make(0.0, 1.0, D_INTERVAL_CLOSED, 0.1);
+        d_interval_make(0.0, 1.0, D_INTERVAL_CLOSED, 0.1);
     const struct dj_interval_f tenths_f =
         d_interval_f_make(0.0f, 1.0f, D_INTERVAL_CLOSED, 0.1f);
     const struct dj_interval_ld tenths_ld =
         d_interval_ld_make(0.0L, 1.0L, D_INTERVAL_CLOSED, 0.1L);
     // a binade's doubles, and an open interval's neighbours
     const struct dj_interval_d binade =
-        d_interval_d_make(1.0, 2.0, D_INTERVAL_RIGHT_OPEN, 0.0);
+        d_interval_make(1.0, 2.0, D_INTERVAL_RIGHT_OPEN, 0.0);
     const struct dj_interval_d open =
-        d_interval_d_make(0.5, 2.5, D_INTERVAL_OPEN, 0.0);
+        d_interval_make(0.5, 2.5, D_INTERVAL_OPEN, 0.0);
     // every double from -inf to 0
     const struct dj_interval_d below =
-        d_interval_d_make(-HUGE_VAL, 0.0, D_INTERVAL_CLOSED, 0.0);
+        d_interval_make(-HUGE_VAL, 0.0, D_INTERVAL_CLOSED, 0.0);
     char text[128];
 
-    D_TESTS_EXPECT(d_interval_d_count(tenths) == 11u, "d tenths count",
-                   (double)d_interval_d_count(tenths), 0);
-    D_TESTS_EXPECT(d_interval_d_last(tenths) == 1.0, "d tenths end on 1",
-                   d_interval_d_last(tenths), 0);
-    D_TESTS_EXPECT(d_interval_d_contains(tenths, 0.30000000000000004) &&
-                   !d_interval_d_contains(tenths, 0.3),
+    D_TESTS_EXPECT(d_interval_count(tenths) == 11u, "d tenths count",
+                   (double)d_interval_count(tenths), 0);
+    D_TESTS_EXPECT(d_interval_last(tenths) == 1.0, "d tenths end on 1",
+                   d_interval_last(tenths), 0);
+    D_TESTS_EXPECT(d_interval_contains(tenths, 0.30000000000000004) &&
+                   !d_interval_contains(tenths, 0.3),
                    "d tenths hold the computed 3 * 0.1", 0, 0);
-    D_TESTS_EXPECT(d_interval_d_index_of(tenths, 0.30000000000000004) == 3u,
+    D_TESTS_EXPECT(d_interval_index_of(tenths, 0.30000000000000004) == 3u,
                    "d tenths index", 0, 0);
     D_TESTS_EXPECT(d_interval_f_count(tenths_f) == 11u, "f tenths count",
                    (double)d_interval_f_count(tenths_f), 0);
@@ -502,38 +502,38 @@ d_tests_wider_types(void)
                    (double)d_interval_ld_count(tenths_ld), 0);
     // (a 32-bit dj_math_umax, ISO strict C++98 on a 32-bit target, holds no
     // binade's count: it saturates; the shift is reduced so it compiles)
-    D_TESTS_EXPECT(d_interval_d_count(binade) ==
+    D_TESTS_EXPECT(d_interval_count(binade) ==
                    ( (sizeof(dj_math_umax) >= 8u)
                          ? ((dj_math_umax)1 <<
                             (52 % (sizeof(dj_math_umax) * 8u)))
                          : D_MATH_UMAX_MAX ),
                    "d a binade's doubles", 0, 0);
-    D_TESTS_EXPECT(d_interval_d_first(open) == d_math_d_next_up(0.5),
+    D_TESTS_EXPECT(d_interval_first(open) == d_math_next_up(0.5),
                    "d open first is the neighbour", 0, 0);
-    D_TESTS_EXPECT(d_interval_d_clamp(open, 3.0) == d_math_d_next_down(2.5),
+    D_TESTS_EXPECT(d_interval_clamp(open, 3.0) == d_math_next_down(2.5),
                    "d open clamp lands inside", 0, 0);
-    D_TESTS_EXPECT(!d_interval_d_contains(open, 0.5) &&
-                   d_interval_d_contains(open, d_math_d_next_up(0.5)),
+    D_TESTS_EXPECT(!d_interval_contains(open, 0.5) &&
+                   d_interval_contains(open, d_math_next_up(0.5)),
                    "d open bounds exactly", 0, 0);
 
-    (void)d_interval_d_format(text, sizeof(text), tenths);
+    (void)d_interval_format(text, sizeof(text), tenths);
     D_TESTS_EXPECT(strcmp(text, "[0:0.1:1]") == 0, "d text, shortest", 0, 0);
-    (void)d_interval_d_format(text, sizeof(text), open);
+    (void)d_interval_format(text, sizeof(text), open);
     D_TESTS_EXPECT(strcmp(text, "(0.5, 2.5)") == 0, "d text, open", 0, 0);
 
     // NaN is in no interval, and clamps to NaN
-    D_TESTS_EXPECT(!d_interval_d_contains(binade, nan("")), "d NaN", 0, 0);
-    D_TESTS_EXPECT(isnan(d_interval_d_clamp(binade, nan(""))), "d NaN clamp",
+    D_TESTS_EXPECT(!d_interval_contains(binade, nan("")), "d NaN", 0, 0);
+    D_TESTS_EXPECT(isnan(d_interval_clamp(binade, nan(""))), "d NaN clamp",
                    0, 0);
 
     // from -inf the first member is -inf itself, the next the most negative
     // finite double (float_order.h's advance, by no steps and by one)
-    D_TESTS_EXPECT(d_interval_d_at(below, 0u) == -HUGE_VAL,
-                   "d the first member from -inf", d_interval_d_at(below, 0u),
+    D_TESTS_EXPECT(d_interval_at(below, 0u) == -HUGE_VAL,
+                   "d the first member from -inf", d_interval_at(below, 0u),
                    -HUGE_VAL);
-    D_TESTS_EXPECT(d_interval_d_at(below, 1u) == -DBL_MAX,
+    D_TESTS_EXPECT(d_interval_at(below, 1u) == -DBL_MAX,
                    "d the second member from -inf",
-                   d_interval_d_at(below, 1u), -DBL_MAX);
+                   d_interval_at(below, 1u), -DBL_MAX);
 
     return;
 }

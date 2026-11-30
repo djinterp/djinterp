@@ -74,8 +74,37 @@ def banner(filename, lines, created_on=DATE, revised_on=DATE,
     ])
 
 
+# The double family's names carry no family infix (2026.11.27, S518):
+# d_math_exp, d_vec_dot and struct dj_internal_math_pair beside d_math_f_exp
+# and d_math_ld_exp. The templates write d_math_@S@_exp for all three; for
+# double that is d_math_d_exp, and this pass drops the _d_ - after a module's
+# prefix, d_ or dj_, internal_ or not - wherever a text names one, in any
+# family's text and in a name built by hand. A file's name keeps its _d_
+# (exponential_d.h), as do a type's trailing suffix (struct dj_cplx_d) and
+# the macros.
+PLAIN_DOUBLE = re.compile(
+    r"\b(d|dj)_(internal_)?(math|vec|mat|quat|coord|isect|plane|decomp|cplx|"
+    r"cmat|interval)_d_")
+
+
+def plain_double(text):
+    """text with every double-family name in its plain form (S518)."""
+    return PLAIN_DOUBLE.sub(
+        lambda m: m.group(1) + "_" + (m.group(2) or "") + m.group(3) + "_",
+        text)
+
+
+def family_name(prefix, suffix, rest):
+    """a kernel's name in one family: prefix "d_math_", rest "exp" give
+    d_math_f_exp, d_math_exp and d_math_ld_exp."""
+    if suffix == "d":
+        return prefix + rest
+    return prefix + suffix + "_" + rest
+
+
 def instantiate(template, suffix, ctype, prefix, prose):
-    """one family's text: the template with its placeholders filled."""
+    """one family's text: the template with its placeholders filled, the
+    double family's names in their plain form."""
     out = template
     for key, value in (
         ("@T@", ctype),
@@ -93,16 +122,17 @@ def instantiate(template, suffix, ctype, prefix, prose):
         ("@SCANF@", {"float": "", "double": "l", "long double": "L"}[ctype]),
     ):
         out = out.replace(key, value)
-    return out
+    return plain_double(out)
 
 
 # -----------------------------------------------------------------------------
 # C++ overloads
 # -----------------------------------------------------------------------------
-# Compiled as C++, each generated header also names its kernels once for all
-# three families - d_interval_contains(core, value) for d_interval_f_contains,
-# _d_ and _ld_ - chosen by argument type: what lets one C++ template serve
-# every floating-point type without a macro.
+# Compiled as C++, each generated header also names its float and long double
+# kernels by the double family's plain names - d_interval_contains(core,
+# value) for d_interval_f_contains and d_interval_ld_contains beside the
+# double kernel of that name - chosen by argument type: what lets one C++
+# template serve every floating-point type without a macro.
 
 def overload(qual, ret, name, target, params):
     """one C++ overload forwarding to a family's kernel, in the house form."""
@@ -128,20 +158,25 @@ def overload_section(title, specs):
            "//" + "=" * 78,
            "// " + title,
            "//" + "=" * 78,
-           "// C++ only: the kernels above under one name each, chosen by argument type,",
-           "// so a C++ template serves float, double and long double alike.", "", ""]
+           "// C++ only: the float and long double kernels above under the double",
+           "// kernels' plain names, chosen by argument type, so a C++ template serves",
+           "// float, double and long double alike.", "", ""]
     for suffix, ctype, prefix, prose in FAMILIES:
+        # the double kernel already has the plain name (S518)
+        if suffix == "d":
+            continue
         for qual, ret, name, params in specs:
             r = ret.replace("@T@", ctype).replace("@S@", suffix)
             ps = [(t.replace("@T@", ctype).replace("@S@", suffix), n) for t, n in params]
             # the family's suffix goes after the module's prefix: d_vec_add
-            # forwards to d_vec_d_add, d_math_next_up to d_math_d_next_up
+            # forwards to d_vec_f_add, d_math_next_up to d_math_ld_next_up
             target = None
             for prefix_name in ("d_interval_", "d_math_", "d_vec_", "d_mat_", "d_quat_", "d_coord_", "d_isect_", "d_plane_", "d_decomp_", "d_cplx_", "d_cmat_", "d_internal_vec_"):
                 if name.startswith(prefix_name):
-                    target = prefix_name + suffix + "_" + name[len(prefix_name):]
+                    target = family_name(prefix_name, suffix, name[len(prefix_name):])
             assert target is not None, name
-            out.append(overload(qual, r, name, target, ps))
+            out.append(overload(qual, plain_double(r), name, target,
+                                [(plain_double(t), n) for t, n in ps]))
             out.append("")
     out.append("#endif  // __cplusplus")
     return "\n".join(out)
@@ -179,7 +214,7 @@ def auto_section(title, specs, exact_specs):
         for ret, name, params in specs:
             r = ret.replace("@T@", ctype)
             ps = [(t.replace("@T@", ctype), n) for t, n, _ in params]
-            target = name.replace("d_coord_", "d_coord_" + suffix + "_")
+            target = family_name("d_coord_", suffix, name[len("d_coord_"):])
             args = ", ".join(n for _, n in ps)
             auto_name = name + "_auto"
             ret_kw = "return " if r != "void" else ""

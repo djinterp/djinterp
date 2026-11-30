@@ -90,13 +90,13 @@ TABLE OF CONTENTS
 // d_internal_vec_d2_two_sum
 //   _a + _b exactly, as high + low: Knuth's two-sum, which needs no order
 // between the operands' magnitudes.
-D_MATH_FN struct dj_internal_math_d_pair
+D_MATH_FN struct dj_internal_math_pair
 d_internal_vec_d2_two_sum(
     double _a,
     double _b
 )
 {
-    struct dj_internal_math_d_pair result = { 0.0, 0.0 };
+    struct dj_internal_math_pair result = { 0.0, 0.0 };
     const double                   high   = _a + _b;
     const double                   a_part = high - _b;
     const double                   b_part = high - a_part;
@@ -115,13 +115,13 @@ d_internal_vec_d2_two_sum(
 // factor is 0 or within 2^(EMIN/2 + P) to 2^(EMAX/2 - P) in magnitude, as
 // the kernels scale them, so that nothing overflows and the low part is
 // exact.
-D_MATH_FN struct dj_internal_math_d_pair
+D_MATH_FN struct dj_internal_math_pair
 d_internal_vec_d2_product(
     double _a,
     double _b
 )
 {
-    struct dj_internal_math_d_pair result = { 0.0, 0.0 };
+    struct dj_internal_math_pair result = { 0.0, 0.0 };
 
 #if D_MATH_DBL_FMA
     if (D_MATH_RUN_TIME())
@@ -133,7 +133,7 @@ d_internal_vec_d2_product(
     }
 #endif  // D_MATH_DBL_FMA
 
-    const double                   split  = d_internal_math_d_veltkamp();
+    const double                   split  = d_internal_math_veltkamp();
     const double                   ta     = split * _a;
     const double                   a_hi   = ta - (ta - _a);
     const double                   a_lo   = _a - a_hi;
@@ -153,13 +153,13 @@ d_internal_vec_d2_product(
 // d_internal_vec_d2_short
 //   _a * _b as high + low where the product is exact in double, as a
 // product of two floats is (24 and 24 bits of 53): the product and 0.
-D_MATH_FN struct dj_internal_math_d_pair
+D_MATH_FN struct dj_internal_math_pair
 d_internal_vec_d2_short(
     double _a,
     double _b
 )
 {
-    struct dj_internal_math_d_pair result = { 0.0, 0.0 };
+    struct dj_internal_math_pair result = { 0.0, 0.0 };
 
     result.high = _a * _b;
 
@@ -182,18 +182,18 @@ d_internal_vec_d2_scale(
     // whole steps up while more than one is left
     while (left > (DBL_MAX_EXP - 1))
     {
-        value = value * d_internal_math_d_pow2(DBL_MAX_EXP - 1);
+        value = value * d_internal_math_pow2(DBL_MAX_EXP - 1);
         left  = left - (DBL_MAX_EXP - 1);
     }
 
     // whole steps down while more than one is left
     while (left < (DBL_MIN_EXP - 1))
     {
-        value = value * d_internal_math_d_pow2(DBL_MIN_EXP - 1);
+        value = value * d_internal_math_pow2(DBL_MIN_EXP - 1);
         left  = left - (DBL_MIN_EXP - 1);
     }
 
-    return value * d_internal_math_d_pow2(left);
+    return value * d_internal_math_pow2(left);
 }
 
 #endif  // !D_MATH_DBL_EVAL_WIDE
@@ -525,7 +525,7 @@ d_internal_vec_f_exponent_of(
 
 #if !D_MATH_DBL_EVAL_WIDE
 
-// d_internal_vec_f_d2_reach
+// d_internal_vec_f_in_d2_reach
 //   of the _n entries _v[i _stride]: 2 where one is a NaN or an infinity; else
 // 1 where one is not 0 and lies outside about 2^(EMIN/2 + P) to 2^(EMAX/2 - P)
 // in double's terms, where Dekker's products of two such entries neither
@@ -533,7 +533,7 @@ d_internal_vec_f_exponent_of(
 // 1) to (1 - 2^-P) 2^(EMAX - 2P), bounds the range's own constants make with no
 // power to build - else 0.
 D_MATH_FN int
-d_internal_vec_f_d2_reach(
+d_internal_vec_f_in_d2_reach(
     const float* _v,
     size_t       _stride,
     size_t       _n
@@ -568,7 +568,7 @@ d_internal_vec_f_d2_reach(
     return reach;
 }
 
-// d_internal_vec_f_d2_sum_of
+// d_internal_vec_f_in_d2_sum_of
 //   _c + sum_i _a[i _sa] (_x[i _sx] + _t[i _st]) as a pair of double, the
 // products negated where _minus and _t none but where _tailed, every entry
 // finite: _a's entries first times 2^-_ka, _x's and _t's times 2^-_kx and _c
@@ -577,8 +577,8 @@ d_internal_vec_f_d2_reach(
 // two-sums, the low parts and the two-sums' errors after, and the pair
 // renormalized - Ogita, Rump and Oishi's Dot2, the sum as accurate as one in
 // twice double's precision rounded once. An exact zero is +0.
-D_MATH_FN struct dj_internal_math_d_pair
-d_internal_vec_f_d2_sum_of(
+D_MATH_FN struct dj_internal_math_pair
+d_internal_vec_f_in_d2_sum_of(
     float        _c,
     bool         _minus,
     const float* _a,
@@ -593,7 +593,7 @@ d_internal_vec_f_d2_sum_of(
     int          _kx
 )
 {
-    struct dj_internal_math_d_pair result = { (double)0, (double)0 };
+    struct dj_internal_math_pair result = { (double)0, (double)0 };
     const bool     scaled = ( (_ka != 0) ||
                               (_kx != 0) );
     const double      sign   = _minus ? (double)-1 : (double)1;
@@ -608,10 +608,10 @@ d_internal_vec_f_d2_sum_of(
     // the factors, each a normal power of 2, and _c scaled with the products
     if (scaled)
     {
-        a_up   = d_internal_math_d_pow2((-_ka) / 2);
-        a_down = d_internal_math_d_pow2((-_ka) - ((-_ka) / 2));
-        x_up   = d_internal_math_d_pow2((-_kx) / 2);
-        x_down = d_internal_math_d_pow2((-_kx) - ((-_kx) / 2));
+        a_up   = d_internal_math_pow2((-_ka) / 2);
+        a_down = d_internal_math_pow2((-_ka) - ((-_ka) / 2));
+        x_up   = d_internal_math_pow2((-_kx) / 2);
+        x_down = d_internal_math_pow2((-_kx) - ((-_kx) / 2));
         high   = d_internal_vec_d2_scale(high, -(_ka + _kx));
     }
 
@@ -622,8 +622,8 @@ d_internal_vec_f_d2_sum_of(
         const double xe = sign * (double)_x[i * _sx];
         const double a  = scaled ? ((ae * a_up) * a_down) : ae;
         const double x  = scaled ? ((xe * x_up) * x_down) : xe;
-        const struct dj_internal_math_d_pair p = d_internal_vec_d2_short(a, x);
-        const struct dj_internal_math_d_pair s =
+        const struct dj_internal_math_pair p = d_internal_vec_d2_short(a, x);
+        const struct dj_internal_math_pair s =
             d_internal_vec_d2_two_sum(high, p.high);
 
         high = s.high;
@@ -634,9 +634,9 @@ d_internal_vec_f_d2_sum_of(
         {
             const double te = sign * (double)_t[i * _st];
             const double u  = scaled ? ((te * x_up) * x_down) : te;
-            const struct dj_internal_math_d_pair q =
+            const struct dj_internal_math_pair q =
                 d_internal_vec_d2_short(a, u);
-            const struct dj_internal_math_d_pair v =
+            const struct dj_internal_math_pair v =
                 d_internal_vec_d2_two_sum(high, q.high);
 
             high = v.high;
@@ -656,7 +656,7 @@ d_internal_vec_f_d2_sum_of(
     return result;
 }
 
-// d_internal_vec_f_d2_round
+// d_internal_vec_f_in_d2_round
 //   (_p.high + _p.low) 2^_k rounded once to float, _p a renormalized pair of
 // double: scaled, exactly in double's wider range, then rounded as
 // elementary.h's d_internal_math_f_round_pair rounds a kernel's pair - the high
@@ -665,9 +665,9 @@ d_internal_vec_f_d2_sum_of(
 // part, the sum rounded to double rather than to long double, lies on one only
 // where it is the sum's own rounding or the sum is the midpoint.
 D_MATH_FN float
-d_internal_vec_f_d2_round(
-    struct dj_internal_math_d_pair _p,
-    int                            _k
+d_internal_vec_f_in_d2_round(
+    struct dj_internal_math_pair _p,
+    int                          _k
 )
 {
     const double high = (_k == 0) ? _p.high
@@ -679,7 +679,7 @@ d_internal_vec_f_d2_round(
                                           (long double)low);
 }
 
-// d_internal_vec_f_d2_dot
+// d_internal_vec_f_in_d2_dot
 //   _c + sum_i _a[i _sa] (_x[i _sx] + _t[i _st]), the products negated where
 // _minus and _t none but where _tailed, rounded once to float from Dot2's pair:
 // as they are where every entry lies where Dekker's products are exact and _c
@@ -688,7 +688,7 @@ d_internal_vec_f_d2_round(
 // products' sum lies below half its rounding. Where an operand has a NaN or an
 // infinity, the formula as written (d_internal_vec_f_naive).
 D_MATH_FN float
-d_internal_vec_f_d2_dot(
+d_internal_vec_f_in_d2_dot(
     float        _c,
     bool         _minus,
     const float* _a,
@@ -701,9 +701,9 @@ d_internal_vec_f_d2_dot(
     size_t       _n
 )
 {
-    const int ra = d_internal_vec_f_d2_reach(_a, _sa, _n);
-    const int rx = d_internal_vec_f_d2_reach(_x, _sx, _n);
-    const int rt = d_internal_vec_f_d2_reach(_t, _st, _tailed ? _n : 0u);
+    const int ra = d_internal_vec_f_in_d2_reach(_a, _sa, _n);
+    const int rx = d_internal_vec_f_in_d2_reach(_x, _sx, _n);
+    const int rt = d_internal_vec_f_in_d2_reach(_t, _st, _tailed ? _n : 0u);
     const float ac = (_c < (float)0) ? -_c : _c;
 
     // a NaN or an infinity: the formula as written
@@ -717,8 +717,8 @@ d_internal_vec_f_d2_dot(
     if ( (ra == 0) && (rx == 0) && (rt == 0) &&
          ((double)ac <= (DBL_MAX / (double)4)) )
     {
-        return d_internal_vec_f_d2_round(
-            d_internal_vec_f_d2_sum_of(_c, _minus, _a, _sa, _x, _sx, _t,
+        return d_internal_vec_f_in_d2_round(
+            d_internal_vec_f_in_d2_sum_of(_c, _minus, _a, _sa, _x, _sx, _t,
                                            _st, _tailed, _n, 0, 0),
             0);
     }
@@ -759,14 +759,14 @@ d_internal_vec_f_d2_dot(
             return _c;
         }
 
-        return d_internal_vec_f_d2_round(
-            d_internal_vec_f_d2_sum_of(_c, _minus, _a, _sa, _x, _sx, _t,
+        return d_internal_vec_f_in_d2_round(
+            d_internal_vec_f_in_d2_sum_of(_c, _minus, _a, _sa, _x, _sx, _t,
                                            _st, _tailed, _n, ka, kx),
             ka + kx);
     }
 }
 
-// d_internal_vec_f_d2_sum
+// d_internal_vec_f_in_d2_sum
 //   sum_i _a[i _sa], rounded once to float from Sum2's pair - Ogita, Rump and
 // Oishi's: each term into the running sum by a two-sum, the errors summed apart
 // and added last, the pair renormalized - as accurate as the sum in twice
@@ -776,13 +776,13 @@ d_internal_vec_f_d2_dot(
 // exact zero is +0; where a term is a NaN or an infinity, the terms summed as
 // written (d_internal_vec_f_naive_sum).
 D_MATH_FN float
-d_internal_vec_f_d2_sum(
+d_internal_vec_f_in_d2_sum(
     const float* _a,
     size_t       _sa,
     size_t       _n
 )
 {
-    struct dj_internal_math_d_pair result  = { (double)0, (double)0 };
+    struct dj_internal_math_pair result  = { (double)0, (double)0 };
     float            largest = (float)0;
     int            k       = 0;
     double            high    = (double)0;
@@ -790,7 +790,7 @@ d_internal_vec_f_d2_sum(
     size_t         i       = 0u;
 
     // a NaN or an infinity: the terms as written
-    if (d_internal_vec_f_d2_reach(_a, _sa, _n) == 2)
+    if (d_internal_vec_f_in_d2_reach(_a, _sa, _n) == 2)
     {
         return d_internal_vec_f_naive_sum(_a, _sa, _n);
     }
@@ -816,8 +816,8 @@ d_internal_vec_f_d2_sum(
         // the factors, each a normal power of 2, where the terms are scaled
         if (k != 0)
         {
-            up   = d_internal_math_d_pow2((-k) / 2);
-            down = d_internal_math_d_pow2((-k) - ((-k) / 2));
+            up   = d_internal_math_pow2((-k) / 2);
+            down = d_internal_math_pow2((-k) - ((-k) / 2));
         }
 
         // each term into the running sum, its error apart
@@ -825,7 +825,7 @@ d_internal_vec_f_d2_sum(
         {
             const double e    = (double)_a[i * _sa];
             const double term = (k != 0) ? ((e * up) * down) : e;
-            const struct dj_internal_math_d_pair s =
+            const struct dj_internal_math_pair s =
                 d_internal_vec_d2_two_sum(high, term);
 
             high = s.high;
@@ -841,24 +841,24 @@ d_internal_vec_f_d2_sum(
         return (float)0;
     }
 
-    return d_internal_vec_f_d2_round(result, k);
+    return d_internal_vec_f_in_d2_round(result, k);
 }
 
-// d_internal_vec_f_d2_add_pair
+// d_internal_vec_f_in_d2_add_pair
 //   *_x + *_tail += _d in double's pairs, then *_x the sum rounded once to
-// float (d_internal_vec_f_d2_round) and *_tail the rest, rounded to float.
+// float (d_internal_vec_f_in_d2_round) and *_tail the rest, rounded to float.
 D_MATH_FN void
-d_internal_vec_f_d2_add_pair(
+d_internal_vec_f_in_d2_add_pair(
     float* _x,
     float* _tail,
     float  _d
 )
 {
-    const struct dj_internal_math_d_pair s =
+    const struct dj_internal_math_pair s =
         d_internal_vec_d2_two_sum((double)*_x, (double)_d);
-    const struct dj_internal_math_d_pair p =
+    const struct dj_internal_math_pair p =
         d_internal_vec_d2_two_sum(s.high, s.low + (double)*_tail);
-    const float            high = d_internal_vec_f_d2_round(p, 0);
+    const float            high = d_internal_vec_f_in_d2_round(p, 0);
 
     *_x    = high;
     *_tail = (float)((p.high - (double)high) + p.low);
@@ -869,7 +869,7 @@ d_internal_vec_f_d2_add_pair(
 
 #else  // !D_MATH_DBL_EVAL_WIDE
 
-// d_internal_vec_f_ld_reach
+// d_internal_vec_f_in_ld_reach
 //   of the _n entries _v[i _stride]: 2 where one is a NaN or an infinity; else
 // 1 where one is not 0 and lies outside about 2^(EMIN/2 + P) to 2^(EMAX/2 - P)
 // in long double's terms, where Dekker's products of two such entries neither
@@ -877,7 +877,7 @@ d_internal_vec_f_d2_add_pair(
 // 1) to (1 - 2^-P) 2^(EMAX - 2P), bounds the range's own constants make with no
 // power to build - else 0.
 D_MATH_FN int
-d_internal_vec_f_ld_reach(
+d_internal_vec_f_in_ld_reach(
     const float* _v,
     size_t       _stride,
     size_t       _n
@@ -914,7 +914,7 @@ d_internal_vec_f_ld_reach(
     return reach;
 }
 
-// d_internal_vec_f_ld_sum_of
+// d_internal_vec_f_in_ld_sum_of
 //   _c + sum_i _a[i _sa] (_x[i _sx] + _t[i _st]) as a pair of long double, the
 // products negated where _minus and _t none but where _tailed, every entry
 // finite: _a's entries first times 2^-_ka, _x's and _t's times 2^-_kx and _c
@@ -924,7 +924,7 @@ d_internal_vec_f_ld_reach(
 // renormalized - Ogita, Rump and Oishi's Dot2, the sum as accurate as one in
 // twice long double's precision rounded once. An exact zero is +0.
 D_MATH_FN struct dj_internal_math_ld_pair
-d_internal_vec_f_ld_sum_of(
+d_internal_vec_f_in_ld_sum_of(
     float        _c,
     bool         _minus,
     const float* _a,
@@ -1002,7 +1002,7 @@ d_internal_vec_f_ld_sum_of(
     return result;
 }
 
-// d_internal_vec_f_ld_round
+// d_internal_vec_f_in_ld_round
 //   (_p.high + _p.low) 2^_k rounded once to float, _p a renormalized pair of
 // long double: scaled, exactly in long double's wider range, then rounded as
 // elementary.h's d_internal_math_f_round_pair rounds a kernel's pair - the high
@@ -1011,7 +1011,7 @@ d_internal_vec_f_ld_sum_of(
 // high part, the sum rounded to long double rather than to long double, lies on
 // one only where it is the sum's own rounding or the sum is the midpoint.
 D_MATH_FN float
-d_internal_vec_f_ld_round(
+d_internal_vec_f_in_ld_round(
     struct dj_internal_math_ld_pair _p,
     int                             _k
 )
@@ -1025,7 +1025,7 @@ d_internal_vec_f_ld_round(
                                           (long double)low);
 }
 
-// d_internal_vec_f_ld_dot
+// d_internal_vec_f_in_ld_dot
 //   _c + sum_i _a[i _sa] (_x[i _sx] + _t[i _st]), the products negated where
 // _minus and _t none but where _tailed, rounded once to float from Dot2's pair:
 // as they are where every entry lies where Dekker's products are exact and _c
@@ -1034,7 +1034,7 @@ d_internal_vec_f_ld_round(
 // products' sum lies below half its rounding. Where an operand has a NaN or an
 // infinity, the formula as written (d_internal_vec_f_naive).
 D_MATH_FN float
-d_internal_vec_f_ld_dot(
+d_internal_vec_f_in_ld_dot(
     float        _c,
     bool         _minus,
     const float* _a,
@@ -1047,9 +1047,9 @@ d_internal_vec_f_ld_dot(
     size_t       _n
 )
 {
-    const int ra = d_internal_vec_f_ld_reach(_a, _sa, _n);
-    const int rx = d_internal_vec_f_ld_reach(_x, _sx, _n);
-    const int rt = d_internal_vec_f_ld_reach(_t, _st, _tailed ? _n : 0u);
+    const int ra = d_internal_vec_f_in_ld_reach(_a, _sa, _n);
+    const int rx = d_internal_vec_f_in_ld_reach(_x, _sx, _n);
+    const int rt = d_internal_vec_f_in_ld_reach(_t, _st, _tailed ? _n : 0u);
     const float ac = (_c < (float)0) ? -_c : _c;
 
     // a NaN or an infinity: the formula as written
@@ -1063,8 +1063,8 @@ d_internal_vec_f_ld_dot(
     if ( (ra == 0) && (rx == 0) && (rt == 0) &&
          ((long double)ac <= (LDBL_MAX / (long double)4)) )
     {
-        return d_internal_vec_f_ld_round(
-            d_internal_vec_f_ld_sum_of(_c, _minus, _a, _sa, _x, _sx, _t,
+        return d_internal_vec_f_in_ld_round(
+            d_internal_vec_f_in_ld_sum_of(_c, _minus, _a, _sa, _x, _sx, _t,
                                            _st, _tailed, _n, 0, 0),
             0);
     }
@@ -1105,14 +1105,14 @@ d_internal_vec_f_ld_dot(
             return _c;
         }
 
-        return d_internal_vec_f_ld_round(
-            d_internal_vec_f_ld_sum_of(_c, _minus, _a, _sa, _x, _sx, _t,
+        return d_internal_vec_f_in_ld_round(
+            d_internal_vec_f_in_ld_sum_of(_c, _minus, _a, _sa, _x, _sx, _t,
                                            _st, _tailed, _n, ka, kx),
             ka + kx);
     }
 }
 
-// d_internal_vec_f_ld_sum
+// d_internal_vec_f_in_ld_sum
 //   sum_i _a[i _sa], rounded once to float from Sum2's pair - Ogita, Rump and
 // Oishi's: each term into the running sum by a two-sum, the errors summed apart
 // and added last, the pair renormalized - as accurate as the sum in twice long
@@ -1122,7 +1122,7 @@ d_internal_vec_f_ld_dot(
 // exact zero is +0; where a term is a NaN or an infinity, the terms summed as
 // written (d_internal_vec_f_naive_sum).
 D_MATH_FN float
-d_internal_vec_f_ld_sum(
+d_internal_vec_f_in_ld_sum(
     const float* _a,
     size_t       _sa,
     size_t       _n
@@ -1137,7 +1137,7 @@ d_internal_vec_f_ld_sum(
     size_t         i       = 0u;
 
     // a NaN or an infinity: the terms as written
-    if (d_internal_vec_f_ld_reach(_a, _sa, _n) == 2)
+    if (d_internal_vec_f_in_ld_reach(_a, _sa, _n) == 2)
     {
         return d_internal_vec_f_naive_sum(_a, _sa, _n);
     }
@@ -1188,14 +1188,14 @@ d_internal_vec_f_ld_sum(
         return (float)0;
     }
 
-    return d_internal_vec_f_ld_round(result, k);
+    return d_internal_vec_f_in_ld_round(result, k);
 }
 
-// d_internal_vec_f_ld_add_pair
+// d_internal_vec_f_in_ld_add_pair
 //   *_x + *_tail += _d in long double's pairs, then *_x the sum rounded once to
-// float (d_internal_vec_f_ld_round) and *_tail the rest, rounded to float.
+// float (d_internal_vec_f_in_ld_round) and *_tail the rest, rounded to float.
 D_MATH_FN void
-d_internal_vec_f_ld_add_pair(
+d_internal_vec_f_in_ld_add_pair(
     float* _x,
     float* _tail,
     float  _d
@@ -1205,7 +1205,7 @@ d_internal_vec_f_ld_add_pair(
         d_internal_math_ld_two_sum((long double)*_x, (long double)_d);
     const struct dj_internal_math_ld_pair p =
         d_internal_math_ld_two_sum(s.high, s.low + (long double)*_tail);
-    const float            high = d_internal_vec_f_ld_round(p, 0);
+    const float            high = d_internal_vec_f_in_ld_round(p, 0);
 
     *_x    = high;
     *_tail = (float)((p.high - (long double)high) + p.low);
@@ -1228,9 +1228,9 @@ d_internal_vec_f_reach(
 )
 {
 #if !D_MATH_DBL_EVAL_WIDE
-    return d_internal_vec_f_d2_reach(_v, _stride, _n);
+    return d_internal_vec_f_in_d2_reach(_v, _stride, _n);
 #else  // !D_MATH_DBL_EVAL_WIDE
-    return d_internal_vec_f_ld_reach(_v, _stride, _n);
+    return d_internal_vec_f_in_ld_reach(_v, _stride, _n);
 #endif  // !D_MATH_DBL_EVAL_WIDE
 }
 
@@ -1253,11 +1253,11 @@ d_internal_vec_f_dot2(
 )
 {
 #if !D_MATH_DBL_EVAL_WIDE
-    return d_internal_vec_f_d2_dot(_c, _minus, _a, _sa, _x, _sx, _t, _st,
-                                   _tailed, _n);
+    return d_internal_vec_f_in_d2_dot(_c, _minus, _a, _sa, _x, _sx, _t, _st,
+                                      _tailed, _n);
 #else  // !D_MATH_DBL_EVAL_WIDE
-    return d_internal_vec_f_ld_dot(_c, _minus, _a, _sa, _x, _sx, _t, _st,
-                                   _tailed, _n);
+    return d_internal_vec_f_in_ld_dot(_c, _minus, _a, _sa, _x, _sx, _t, _st,
+                                      _tailed, _n);
 #endif  // !D_MATH_DBL_EVAL_WIDE
 }
 
@@ -1276,17 +1276,17 @@ d_internal_vec_f_dot2_direct(
 )
 {
 #if !D_MATH_DBL_EVAL_WIDE
-    const struct dj_internal_math_d_pair sum =
-        d_internal_vec_f_d2_sum_of((float)0, _minus, _a, _sa, _x, _sx, _x, _sx,
-                                   false, _n, 0, 0);
+    const struct dj_internal_math_pair sum =
+        d_internal_vec_f_in_d2_sum_of((float)0, _minus, _a, _sa, _x, _sx, _x,
+                                      _sx, false, _n, 0, 0);
 
-    return d_internal_vec_f_d2_round(sum, 0);
+    return d_internal_vec_f_in_d2_round(sum, 0);
 #else  // !D_MATH_DBL_EVAL_WIDE
     const struct dj_internal_math_ld_pair sum =
-        d_internal_vec_f_ld_sum_of((float)0, _minus, _a, _sa, _x, _sx, _x, _sx,
-                                   false, _n, 0, 0);
+        d_internal_vec_f_in_ld_sum_of((float)0, _minus, _a, _sa, _x, _sx, _x,
+                                      _sx, false, _n, 0, 0);
 
-    return d_internal_vec_f_ld_round(sum, 0);
+    return d_internal_vec_f_in_ld_round(sum, 0);
 #endif  // !D_MATH_DBL_EVAL_WIDE
 }
 
@@ -1301,9 +1301,9 @@ d_internal_vec_f_sum2(
 )
 {
 #if !D_MATH_DBL_EVAL_WIDE
-    return d_internal_vec_f_d2_sum(_a, _sa, _n);
+    return d_internal_vec_f_in_d2_sum(_a, _sa, _n);
 #else  // !D_MATH_DBL_EVAL_WIDE
-    return d_internal_vec_f_ld_sum(_a, _sa, _n);
+    return d_internal_vec_f_in_ld_sum(_a, _sa, _n);
 #endif  // !D_MATH_DBL_EVAL_WIDE
 }
 
@@ -1318,9 +1318,9 @@ d_internal_vec_f_add_pair(
 )
 {
 #if !D_MATH_DBL_EVAL_WIDE
-    d_internal_vec_f_d2_add_pair(_x, _tail, _d);
+    d_internal_vec_f_in_d2_add_pair(_x, _tail, _d);
 #else  // !D_MATH_DBL_EVAL_WIDE
-    d_internal_vec_f_ld_add_pair(_x, _tail, _d);
+    d_internal_vec_f_in_ld_add_pair(_x, _tail, _d);
 #endif  // !D_MATH_DBL_EVAL_WIDE
 
     return;
@@ -1367,8 +1367,8 @@ d_internal_vec_f_acc_add(
 )
 {
 #if !D_MATH_DBL_EVAL_WIDE
-    const struct dj_internal_math_d_pair p = d_internal_vec_d2_short(_a, _x);
-    const struct dj_internal_math_d_pair s =
+    const struct dj_internal_math_pair p = d_internal_vec_d2_short(_a, _x);
+    const struct dj_internal_math_pair s =
         d_internal_vec_d2_two_sum(_acc->high, p.high);
 
     _acc->high = s.high;
@@ -1394,7 +1394,7 @@ d_internal_vec_f_acc_add_term(
 )
 {
 #if !D_MATH_DBL_EVAL_WIDE
-    const struct dj_internal_math_d_pair s =
+    const struct dj_internal_math_pair s =
         d_internal_vec_d2_two_sum(_acc->high, _t);
 
     _acc->high = s.high;
@@ -1420,7 +1420,7 @@ d_internal_vec_f_acc_round(
 )
 {
 #if !D_MATH_DBL_EVAL_WIDE
-    const struct dj_internal_math_d_pair sum =
+    const struct dj_internal_math_pair sum =
         d_internal_vec_d2_two_sum(_acc.high, _acc.rest);
 
     // an exact zero: +0
@@ -1429,7 +1429,7 @@ d_internal_vec_f_acc_round(
         return (float)0;
     }
 
-    return d_internal_vec_f_d2_round(sum, _k);
+    return d_internal_vec_f_in_d2_round(sum, _k);
 #else  // !D_MATH_DBL_EVAL_WIDE
     const struct dj_internal_math_ld_pair sum =
         d_internal_math_ld_two_sum(_acc.high, _acc.rest);
@@ -1440,7 +1440,7 @@ d_internal_vec_f_acc_round(
         return (float)0;
     }
 
-    return d_internal_vec_f_ld_round(sum, _k);
+    return d_internal_vec_f_in_ld_round(sum, _k);
 #endif  // !D_MATH_DBL_EVAL_WIDE
 }
 
@@ -1516,17 +1516,17 @@ d_internal_vec_f_dot2_scaled(
 )
 {
 #if !D_MATH_DBL_EVAL_WIDE
-    const struct dj_internal_math_d_pair sum =
-        d_internal_vec_f_d2_sum_of((float)0, false, _a, _sa, _x, _sx, _x, _sx,
-                                   false, _n, _ka, _kx);
+    const struct dj_internal_math_pair sum =
+        d_internal_vec_f_in_d2_sum_of((float)0, false, _a, _sa, _x, _sx, _x,
+                                      _sx, false, _n, _ka, _kx);
 
-    return d_internal_vec_f_d2_round(sum, 0);
+    return d_internal_vec_f_in_d2_round(sum, 0);
 #else  // !D_MATH_DBL_EVAL_WIDE
     const struct dj_internal_math_ld_pair sum =
-        d_internal_vec_f_ld_sum_of((float)0, false, _a, _sa, _x, _sx, _x, _sx,
-                                   false, _n, _ka, _kx);
+        d_internal_vec_f_in_ld_sum_of((float)0, false, _a, _sa, _x, _sx, _x,
+                                      _sx, false, _n, _ka, _kx);
 
-    return d_internal_vec_f_ld_round(sum, 0);
+    return d_internal_vec_f_in_ld_round(sum, 0);
 #endif  // !D_MATH_DBL_EVAL_WIDE
 }
 

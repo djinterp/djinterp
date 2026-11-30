@@ -13,10 +13,10 @@
 *
 * HOW TO USE
 * ----------
-*   Include it from C or C++. d_plane_d_ray_crosses,
-* d_plane_d_polygon_contains, _polygon_area and _polygon_centroid take a point
-* as an (x, y) pair and a polygon's vertices interleaved, with _f and _ld
-* beside them; geometry/shape_2d.hpp's polygons are its C++ face.
+*   Include it from C or C++. d_plane_ray_crosses, d_plane_polygon_contains,
+* _polygon_area and _polygon_centroid take a point as an (x, y) pair and a
+* polygon's vertices interleaved, with _f and _ld beside them;
+* geometry/shape_2d.hpp's polygons are its C++ face.
 *
 * OPTIONS
 * -------
@@ -243,11 +243,11 @@ d_plane_f_polygon_centroid(
 // 2.1    A segment, and the +x ray
 //------------------------------------------------------------------------------
 
-// d_plane_d_cross
+// d_plane_cross
 //   a.x b.y - b.x a.y: the shoelace term, twice the signed area the segment
 // ab sweeps about the origin.
 D_MATH_FN double
-d_plane_d_cross(
+d_plane_cross(
     const double* _a,
     const double* _b
 )
@@ -258,13 +258,13 @@ d_plane_d_cross(
     return first - second;
 }
 
-// d_plane_d_ray_crosses
+// d_plane_ray_crosses
 //   whether the ray from _p along +x crosses the segment _a _b: the
 // segment straddles the ray's line (one end above, the other not - a
 // half-open rule, so a vertex on the line counts once), and the crossing
 // lies to the right of _p.
 D_MATH_FN bool
-d_plane_d_ray_crosses(
+d_plane_ray_crosses(
     const double* _p,
     const double* _a,
     const double* _b
@@ -294,11 +294,11 @@ d_plane_d_ray_crosses(
 // 2.2    A polygon
 //------------------------------------------------------------------------------
 
-// d_plane_d_polygon_contains
+// d_plane_polygon_contains
 //   whether _p lies inside the polygon: the +x ray from it crosses an odd
 // number of edges, each edge taken from vertex i to the one before it.
 D_MATH_FN bool
-d_plane_d_polygon_contains(
+d_plane_polygon_contains(
     const double* _xy,
     size_t        _n,
     const double* _p
@@ -311,7 +311,7 @@ d_plane_d_polygon_contains(
     for (i = 0u; i < _n; j = i++)
     {
         // edge i -> j: one more crossing where the ray meets it
-        if (d_plane_d_ray_crosses(_p, _xy + (2u * i), _xy + (2u * j)))
+        if (d_plane_ray_crosses(_p, _xy + (2u * i), _xy + (2u * j)))
         {
             ++crossings;
         }
@@ -320,10 +320,10 @@ d_plane_d_polygon_contains(
     return ((crossings % 2u) == 1u);
 }
 
-// d_plane_d_polygon_area
+// d_plane_polygon_area
 //   |Σ cross(v_i, v_(i+1))| / 2, the shoelace formula.
 D_MATH_FN double
-d_plane_d_polygon_area(
+d_plane_polygon_area(
     const double* _xy,
     size_t        _n
 )
@@ -335,7 +335,7 @@ d_plane_d_polygon_area(
     {
         const size_t j = (i + 1u) % _n;
 
-        sum += d_plane_d_cross(_xy + (2u * i), _xy + (2u * j));
+        sum += d_plane_cross(_xy + (2u * i), _xy + (2u * j));
     }
 
     {
@@ -345,11 +345,11 @@ d_plane_d_polygon_area(
     }
 }
 
-// d_plane_d_polygon_centroid
+// d_plane_polygon_centroid
 //   the polygon's centroid into _out, Σ (v_i + v_(i+1)) cross / (3 Σ
 // cross) per coordinate; false, _out untouched, where the area is zero.
 D_MATH_FN bool
-d_plane_d_polygon_centroid(
+d_plane_polygon_centroid(
     double*       _out,
     const double* _xy,
     size_t        _n
@@ -365,7 +365,7 @@ d_plane_d_polygon_centroid(
         const size_t j     = (i + 1u) % _n;
         const double*   vi    = _xy + (2u * i);
         const double*   vj    = _xy + (2u * j);
-        const double    cross = d_plane_d_cross(vi, vj);
+        const double    cross = d_plane_cross(vi, vj);
         const double    sx    = vi[0] + vj[0];
         const double    sy    = vi[1] + vj[1];
         const double    tx    = sx * cross;
@@ -559,8 +559,9 @@ d_plane_ld_polygon_centroid(
 //==============================================================================
 // 4.  ONE NAME FOR EVERY FAMILY (C++)
 //==============================================================================
-// C++ only: the kernels above under one name each, chosen by argument type,
-// so a C++ template serves float, double and long double alike.
+// C++ only: the float and long double kernels above under the double
+// kernels' plain names, chosen by argument type, so a C++ template serves
+// float, double and long double alike.
 
 
 D_MATH_FN float
@@ -609,54 +610,6 @@ d_plane_polygon_centroid(
 )
 {
     return d_plane_f_polygon_centroid(_out, _xy, _n);
-}
-
-D_MATH_FN double
-d_plane_cross(
-    const double* _a,
-    const double* _b
-)
-{
-    return d_plane_d_cross(_a, _b);
-}
-
-D_MATH_FN bool
-d_plane_ray_crosses(
-    const double* _p,
-    const double* _a,
-    const double* _b
-)
-{
-    return d_plane_d_ray_crosses(_p, _a, _b);
-}
-
-D_MATH_FN bool
-d_plane_polygon_contains(
-    const double* _xy,
-    size_t        _n,
-    const double* _p
-)
-{
-    return d_plane_d_polygon_contains(_xy, _n, _p);
-}
-
-D_MATH_FN double
-d_plane_polygon_area(
-    const double* _xy,
-    size_t        _n
-)
-{
-    return d_plane_d_polygon_area(_xy, _n);
-}
-
-D_MATH_FN bool
-d_plane_polygon_centroid(
-    double*       _out,
-    const double* _xy,
-    size_t        _n
-)
-{
-    return d_plane_d_polygon_centroid(_out, _xy, _n);
 }
 
 D_MATH_FN long double

@@ -19,11 +19,11 @@
 *
 * HOW TO USE
 * ----------
-*   Include it from C or C++. d_math_d_floor, _ceil, _trunc and _round, and
-* their _c forms, agree bit for bit, a zero's sign included; the plain ones
-* call the C library. Each name comes for each family, _f, _d and _ld after
-* d_math_, as d_math_d_sqrt; in C++ the family's own name, d_math_sqrt, is
-* overloaded on the three.
+*   Include it from C or C++. d_math_floor, _ceil, _trunc and _round, and their
+* _c forms, agree bit for bit, a zero's sign included; the plain ones call the
+* C library. Each name comes for each family, _f, _d and _ld after d_math_, as
+* d_math_sqrt; in C++ the family's own name, d_math_sqrt, is overloaded on the
+* three.
 *
 * OPTIONS
 * -------
@@ -320,12 +320,12 @@ d_math_f_round(
 // 2.1    Internal helpers
 //------------------------------------------------------------------------------
 
-// d_internal_math_d_own_integer
+// d_internal_math_own_integer
 //   true for a value that floor, ceil, trunc and round all leave as it is:
 // NaN, a zero, and from 2^(P-1) up, where every value is an integer - the
 // infinities among them. 2^(P-1) is 1 / DBL_EPSILON, exactly.
 D_MATH_FN bool
-d_internal_math_d_own_integer(
+d_internal_math_own_integer(
     double _x
 )
 {
@@ -337,14 +337,14 @@ d_internal_math_d_own_integer(
              (!(_x > -top)) );
 }
 
-// d_internal_math_d_whole
+// d_internal_math_whole
 //   the integer part of _a, 0 <= _a < 2^(P-1), exactly. A conversion to
 // dj_math_umax truncates exactly any value below 2^W, W its bits: every _a,
 // where P - 1 <= W. Past 2^W - a quad's long double, or a family under a
 // 32-bit dj_math_umax - _a is taken W bits at a time from the top: each part
 // a whole multiple of a power of 2^W, each difference exact.
 D_MATH_FN double
-d_internal_math_d_whole(
+d_internal_math_whole(
     double _a
 )
 {
@@ -402,18 +402,18 @@ d_internal_math_d_whole(
 // before C++11 has no trunc or round, so there those are the _c forms.
 
 D_MATH_FN double
-d_math_d_floor_c(
+d_math_floor_c(
     double _x
 )
 {
-    if (d_internal_math_d_own_integer(_x))
+    if (d_internal_math_own_integer(_x))
     {
         return _x;
     }
 
     {
         const double a = (_x < (double)0) ? -_x : _x;
-        const double w = d_internal_math_d_whole(a);
+        const double w = d_internal_math_whole(a);
 
         if (_x > (double)0)
         {
@@ -426,18 +426,18 @@ d_math_d_floor_c(
 }
 
 D_MATH_FN double
-d_math_d_ceil_c(
+d_math_ceil_c(
     double _x
 )
 {
-    if (d_internal_math_d_own_integer(_x))
+    if (d_internal_math_own_integer(_x))
     {
         return _x;
     }
 
     {
         const double a = (_x < (double)0) ? -_x : _x;
-        const double w = d_internal_math_d_whole(a);
+        const double w = d_internal_math_whole(a);
 
         // below zero the integer part, -0 for a fraction
         if (_x < (double)0)
@@ -450,36 +450,36 @@ d_math_d_ceil_c(
 }
 
 D_MATH_FN double
-d_math_d_trunc_c(
+d_math_trunc_c(
     double _x
 )
 {
-    if (d_internal_math_d_own_integer(_x))
+    if (d_internal_math_own_integer(_x))
     {
         return _x;
     }
 
     {
         const double a = (_x < (double)0) ? -_x : _x;
-        const double w = d_internal_math_d_whole(a);
+        const double w = d_internal_math_whole(a);
 
         return (_x < (double)0) ? -w : w;
     }
 }
 
 D_MATH_FN double
-d_math_d_round_c(
+d_math_round_c(
     double _x
 )
 {
-    if (d_internal_math_d_own_integer(_x))
+    if (d_internal_math_own_integer(_x))
     {
         return _x;
     }
 
     {
         const double a = (_x < (double)0) ? -_x : _x;
-        const double w = d_internal_math_d_whole(a);
+        const double w = d_internal_math_whole(a);
         // the fraction a - w is exact: a half or more goes away from zero
         const double r =
             ((a - w) < (double)0.5) ? w : (w + (double)1);
@@ -489,7 +489,7 @@ d_math_d_round_c(
 }
 
 D_MATH_FN_RT double
-d_math_d_floor(
+d_math_floor(
     double _x
 )
 {
@@ -501,7 +501,7 @@ d_math_d_floor(
 }
 
 D_MATH_FN_RT double
-d_math_d_ceil(
+d_math_ceil(
     double _x
 )
 {
@@ -513,7 +513,7 @@ d_math_d_ceil(
 }
 
 D_MATH_FN_RT double
-d_math_d_trunc(
+d_math_trunc(
     double _x
 )
 {
@@ -521,14 +521,14 @@ d_math_d_trunc(
     return std::trunc(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no trunc: the pure-arithmetic form serves
-    return d_math_d_trunc_c(_x);
+    return d_math_trunc_c(_x);
 #else
     return trunc(_x);
 #endif
 }
 
 D_MATH_FN_RT double
-d_math_d_round(
+d_math_round(
     double _x
 )
 {
@@ -536,7 +536,7 @@ d_math_d_round(
     return std::round(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no round: the pure-arithmetic form serves
-    return d_math_d_round_c(_x);
+    return d_math_round_c(_x);
 #else
     return round(_x);
 #endif
@@ -778,8 +778,9 @@ d_math_ld_round(
 //==============================================================================
 // 4.  ONE NAME FOR EVERY FAMILY (C++)
 //==============================================================================
-// C++ only: the kernels above under one name each, chosen by argument type,
-// so a C++ template serves float, double and long double alike.
+// C++ only: the float and long double kernels above under the double
+// kernels' plain names, chosen by argument type, so a C++ template serves
+// float, double and long double alike.
 
 
 D_MATH_FN float
@@ -844,70 +845,6 @@ d_math_round(
 )
 {
     return d_math_f_round(_x);
-}
-
-D_MATH_FN double
-d_math_floor_c(
-    double _x
-)
-{
-    return d_math_d_floor_c(_x);
-}
-
-D_MATH_FN double
-d_math_ceil_c(
-    double _x
-)
-{
-    return d_math_d_ceil_c(_x);
-}
-
-D_MATH_FN double
-d_math_trunc_c(
-    double _x
-)
-{
-    return d_math_d_trunc_c(_x);
-}
-
-D_MATH_FN double
-d_math_round_c(
-    double _x
-)
-{
-    return d_math_d_round_c(_x);
-}
-
-D_MATH_FN_RT double
-d_math_floor(
-    double _x
-)
-{
-    return d_math_d_floor(_x);
-}
-
-D_MATH_FN_RT double
-d_math_ceil(
-    double _x
-)
-{
-    return d_math_d_ceil(_x);
-}
-
-D_MATH_FN_RT double
-d_math_trunc(
-    double _x
-)
-{
-    return d_math_d_trunc(_x);
-}
-
-D_MATH_FN_RT double
-d_math_round(
-    double _x
-)
-{
-    return d_math_d_round(_x);
 }
 
 D_MATH_FN long double

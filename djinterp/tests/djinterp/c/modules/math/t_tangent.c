@@ -297,12 +297,12 @@ d_tests_double(void)
                                       (int)d_tests_below(121u) - 60);
         double       e = 0.0;
 
-        e = D_TESTS_ULPS_D(d_math_d_tan_c(t), g_tan(t));
+        e = D_TESTS_ULPS_D(d_math_tan_c(t), g_tan(t));
         worst_tan = (e > worst_tan) ? e : worst_tan;
         diff_tan += (e > 0.0) ? 1 : 0;
         D_TESTS_EXPECT(e <= 1.0, "d tan_c within an ulp of tan", t);
 
-        e = D_TESTS_ULPS_D(d_math_d_atan_c(a), g_atan(a));
+        e = D_TESTS_ULPS_D(d_math_atan_c(a), g_atan(a));
         worst_atan = (e > worst_atan) ? e : worst_atan;
         diff_atan += (e > 0.0) ? 1 : 0;
         D_TESTS_EXPECT(e <= 1.0, "d atan_c within an ulp of atan", a);
@@ -387,19 +387,19 @@ d_tests_double_edges(void)
 
     for (i = 0; i < (sizeof(tans) / sizeof(tans[0])); ++i)
     {
-        D_TESTS_EXPECT(d_tests_same_d(d_math_d_tan_c(tans[i][0]), tans[i][1]),
+        D_TESTS_EXPECT(d_tests_same_d(d_math_tan_c(tans[i][0]), tans[i][1]),
                        "d tan_c correctly rounded at an edge", tans[i][0]);
-        D_TESTS_EXPECT(d_tests_same_d(d_math_d_tan_c(-tans[i][0]),
+        D_TESTS_EXPECT(d_tests_same_d(d_math_tan_c(-tans[i][0]),
                                       -tans[i][1]),
                        "d tan_c odd at an edge", tans[i][0]);
     }
 
     for (i = 0; i < (sizeof(atans) / sizeof(atans[0])); ++i)
     {
-        D_TESTS_EXPECT(d_tests_same_d(d_math_d_atan_c(atans[i][0]),
+        D_TESTS_EXPECT(d_tests_same_d(d_math_atan_c(atans[i][0]),
                                       atans[i][1]),
                        "d atan_c correctly rounded at an edge", atans[i][0]);
-        D_TESTS_EXPECT(d_tests_same_d(d_math_d_atan_c(-atans[i][0]),
+        D_TESTS_EXPECT(d_tests_same_d(d_math_atan_c(-atans[i][0]),
                                       -atans[i][1]),
                        "d atan_c odd at an edge", atans[i][0]);
     }
@@ -413,7 +413,7 @@ d_tests_double_edges(void)
         volatile double stored = (double)i * 1.5707963267948966;
         const double    x      = stored;
 
-        D_TESTS_EXPECT(D_TESTS_ULPS_D(d_math_d_tan_c(x), g_tan(x)) <= 1.0,
+        D_TESTS_EXPECT(D_TESTS_ULPS_D(d_math_tan_c(x), g_tan(x)) <= 1.0,
                        "d tan_c at a multiple of pi/2", x);
     }
 
@@ -477,31 +477,31 @@ d_tests_specials(void)
     // tan: NaN and the infinities to NaN, either zero to itself, and a
     // subnormal to itself
     D_TESTS_EXPECT( (isnan(d_math_f_tan_c(nanf("")))) &&
-                    (isnan(d_math_d_tan_c(nan("")))) &&
+                    (isnan(d_math_tan_c(nan("")))) &&
                     (isnan(d_math_ld_tan_c(nanl("")))) &&
-                    (isnan(d_math_d_tan_c(inf))) &&
-                    (isnan(d_math_d_tan_c(-inf))) &&
+                    (isnan(d_math_tan_c(inf))) &&
+                    (isnan(d_math_tan_c(-inf))) &&
                     (isnan(d_math_f_tan_c((float)inf))) &&
                     (isnan(d_math_ld_tan_c(-(long double)inf))),
                     "tan_c of NaN and the infinities is NaN", 0);
-    D_TESTS_EXPECT( (d_tests_same_d(d_math_d_tan_c(0.0), 0.0)) &&
-                    (d_tests_same_d(d_math_d_tan_c(-0.0), -0.0)) &&
+    D_TESTS_EXPECT( (d_tests_same_d(d_math_tan_c(0.0), 0.0)) &&
+                    (d_tests_same_d(d_math_tan_c(-0.0), -0.0)) &&
                     (d_tests_same_f(d_math_f_tan_c(-0.0f), -0.0f)) &&
                     (d_tests_same_ld(d_math_ld_tan_c(-0.0L), -0.0L)) &&
-                    (d_tests_same_d(d_math_d_tan_c(tiny), tiny)) &&
-                    (d_tests_same_d(d_math_d_tan_c(-tiny), -tiny)) &&
+                    (d_tests_same_d(d_math_tan_c(tiny), tiny)) &&
+                    (d_tests_same_d(d_math_tan_c(-tiny), -tiny)) &&
                     (d_tests_same_f(d_math_f_tan_c(1e-40f), 1e-40f)),
                     "tan_c of the zeros and the subnormals", 0);
 
     // atan: NaN to NaN, the infinities to +-pi/2, either zero to itself, a
     // subnormal to itself
     D_TESTS_EXPECT( (isnan(d_math_f_atan_c(nanf("")))) &&
-                    (isnan(d_math_d_atan_c(nan("")))) &&
+                    (isnan(d_math_atan_c(nan("")))) &&
                     (isnan(d_math_ld_atan_c(nanl("")))),
                     "atan_c(NaN) is NaN", 0);
-    D_TESTS_EXPECT( (d_tests_same_d(d_math_d_atan_c(inf),
+    D_TESTS_EXPECT( (d_tests_same_d(d_math_atan_c(inf),
                                     1.5707963267948966)) &&
-                    (d_tests_same_d(d_math_d_atan_c(-inf),
+                    (d_tests_same_d(d_math_atan_c(-inf),
                                     -1.5707963267948966)) &&
                     (d_tests_same_f(d_math_f_atan_c((float)inf),
                                     1.57079637f)) &&
@@ -510,12 +510,12 @@ d_tests_specials(void)
                     (d_tests_same_ld(d_math_ld_atan_c((long double)inf),
                                      g_atanl((long double)inf))),
                     "atan_c of the infinities is +-pi/2", 0);
-    D_TESTS_EXPECT( (d_tests_same_d(d_math_d_atan_c(0.0), 0.0)) &&
-                    (d_tests_same_d(d_math_d_atan_c(-0.0), -0.0)) &&
+    D_TESTS_EXPECT( (d_tests_same_d(d_math_atan_c(0.0), 0.0)) &&
+                    (d_tests_same_d(d_math_atan_c(-0.0), -0.0)) &&
                     (d_tests_same_f(d_math_f_atan_c(-0.0f), -0.0f)) &&
                     (d_tests_same_ld(d_math_ld_atan_c(-0.0L), -0.0L)) &&
-                    (d_tests_same_d(d_math_d_atan_c(tiny), tiny)) &&
-                    (d_tests_same_d(d_math_d_atan_c(-tiny), -tiny)) &&
+                    (d_tests_same_d(d_math_atan_c(tiny), tiny)) &&
+                    (d_tests_same_d(d_math_atan_c(-tiny), -tiny)) &&
                     (d_tests_same_f(d_math_f_atan_c(-1e-40f), -1e-40f)),
                     "atan_c of the zeros and the subnormals", 0);
     D_TESTS_EXPECT( (d_tests_same_f(d_math_f_atan_c(1.0f), 0.785398185f)) &&
@@ -524,7 +524,7 @@ d_tests_specials(void)
                     "atan_c(1) is pi/4, rounded", 0);
 
     // the plain forms are the C library's
-    D_TESTS_EXPECT(d_tests_same_d(d_math_d_tan(1.5), g_tan(1.5)), "d tan", 0);
+    D_TESTS_EXPECT(d_tests_same_d(d_math_tan(1.5), g_tan(1.5)), "d tan", 0);
     D_TESTS_EXPECT(d_tests_same_f(d_math_f_atan(3.0f), g_atanf(3.0f)),
                    "f atan", 0);
 
@@ -601,7 +601,7 @@ d_tests_atan2_double(void)
                                  : (ex + (int)d_tests_below(61u) - 30);
         const double y    = sy * ldexp(1.0 + d_tests_unit(), ey);
         const double x    = sx * ldexp(1.0 + d_tests_unit(), ex);
-        const double e    = D_TESTS_ULPS_D(d_math_d_atan2_c(y, x),
+        const double e    = D_TESTS_ULPS_D(d_math_atan2_c(y, x),
                                            g_atan2(y, x));
 
         worst = (e > worst) ? e : worst;
@@ -665,12 +665,12 @@ d_tests_atan2_edges(void)
     for (i = 0; i < (sizeof(edges) / sizeof(edges[0])); ++i)
     {
         D_TESTS_EXPECT_PAIR(
-            d_tests_same_d(d_math_d_atan2_c(edges[i][0], edges[i][1]),
+            d_tests_same_d(d_math_atan2_c(edges[i][0], edges[i][1]),
                            edges[i][2]),
             "d atan2_c correctly rounded at an edge", edges[i][0],
             edges[i][1]);
         D_TESTS_EXPECT_PAIR(
-            d_tests_same_d(d_math_d_atan2_c(-edges[i][0], edges[i][1]),
+            d_tests_same_d(d_math_atan2_c(-edges[i][0], edges[i][1]),
                            -edges[i][2]),
             "d atan2_c odd in y at an edge", edges[i][0], edges[i][1]);
     }
@@ -776,8 +776,8 @@ d_tests_atan2_specials(void)
         D_TESTS_EXPECT( (d_tests_same_f(d_math_f_atan2_c(yf, xf), rf)) &&
                         (d_tests_same_f(d_math_f_atan2_c(-yf, xf), -rf)),
                         "f atan2_c's special cases (row)", i);
-        D_TESTS_EXPECT( (d_tests_same_d(d_math_d_atan2_c(yd, xd), rd)) &&
-                        (d_tests_same_d(d_math_d_atan2_c(-yd, xd), -rd)),
+        D_TESTS_EXPECT( (d_tests_same_d(d_math_atan2_c(yd, xd), rd)) &&
+                        (d_tests_same_d(d_math_atan2_c(-yd, xd), -rd)),
                         "d atan2_c's special cases (row)", i);
         D_TESTS_EXPECT( (d_tests_same_ld(d_math_ld_atan2_c(yl, xl),
                                          g_atan2l(yl, xl))) &&
@@ -787,7 +787,7 @@ d_tests_atan2_specials(void)
     }
 
     // the plain forms are the C library's
-    D_TESTS_EXPECT(d_tests_same_d(d_math_d_atan2(1.5, -2.0),
+    D_TESTS_EXPECT(d_tests_same_d(d_math_atan2(1.5, -2.0),
                                   g_atan2(1.5, -2.0)),
                    "d atan2", 0);
     D_TESTS_EXPECT(d_tests_same_f(d_math_f_atan2(-1.5f, 2.0f),
@@ -807,13 +807,13 @@ d_tests_overloads(void)
     D_TESTS_EXPECT( (d_tests_same_f(d_math_tan_c(0.25f),
                                     d_math_f_tan_c(0.25f))) &&
                     (d_tests_same_d(d_math_tan_c(0.25),
-                                    d_math_d_tan_c(0.25))) &&
+                                    d_math_tan_c(0.25))) &&
                     (d_tests_same_ld(d_math_tan_c(0.25L),
                                      d_math_ld_tan_c(0.25L))) &&
                     (d_tests_same_f(d_math_atan_c(3.0f),
                                     d_math_f_atan_c(3.0f))) &&
                     (d_tests_same_d(d_math_atan_c(3.0),
-                                    d_math_d_atan_c(3.0))) &&
+                                    d_math_atan_c(3.0))) &&
                     (d_tests_same_ld(d_math_atan_c(3.0L),
                                      d_math_ld_atan_c(3.0L))) &&
                     (d_tests_same_d(d_math_tan(0.25), g_tan(0.25))) &&
@@ -822,7 +822,7 @@ d_tests_overloads(void)
     D_TESTS_EXPECT( (d_tests_same_f(d_math_atan2_c(1.0f, -3.0f),
                                     d_math_f_atan2_c(1.0f, -3.0f))) &&
                     (d_tests_same_d(d_math_atan2_c(1.0, -3.0),
-                                    d_math_d_atan2_c(1.0, -3.0))) &&
+                                    d_math_atan2_c(1.0, -3.0))) &&
                     (d_tests_same_ld(d_math_atan2_c(1.0L, -3.0L),
                                      d_math_ld_atan2_c(1.0L, -3.0L))) &&
                     (d_tests_same_f(d_math_atan2(1.0f, -3.0f),
@@ -842,61 +842,61 @@ d_tests_overloads(void)
 // from C++14, all three are constant expressions: every family, the edges
 // and the specials among them
 static constexpr float       g_ctan_f    = d_math_f_tan_c(1.0f);
-static constexpr double      g_ctan_d    = d_math_d_tan_c(1.0);
+static constexpr double      g_ctan_d    = d_math_tan_c(1.0);
 static constexpr long double g_ctan_ld   = d_math_ld_tan_c(1.0L);
 static constexpr float       g_catan_f   = d_math_f_atan_c(10.0f);
-static constexpr double      g_catan_d   = d_math_d_atan_c(10.0);
+static constexpr double      g_catan_d   = d_math_atan_c(10.0);
 static constexpr long double g_catan_ld  = d_math_ld_atan_c(10.0L);
-static constexpr double      g_ctan_pole = d_math_d_tan_c(1.5707963267948966);
-static constexpr double      g_ctan_far  = d_math_d_tan_c(1e300);
+static constexpr double      g_ctan_pole = d_math_tan_c(1.5707963267948966);
+static constexpr double      g_ctan_far  = d_math_tan_c(1e300);
 static constexpr double      g_ctan_max  =
-    d_math_d_tan_c(1.7976931348623157e+308);
+    d_math_tan_c(1.7976931348623157e+308);
 static constexpr long double g_ctan_ldmax = d_math_ld_tan_c(LDBL_MAX);
 static constexpr double      g_ctan_mid  =
-    d_math_d_tan_c(1.3538224420202866e-08);
+    d_math_tan_c(1.3538224420202866e-08);
 static constexpr double      g_catan_mid =
-    d_math_d_atan_c(1.3540445649613374e-08);
-static constexpr double      g_catan_inf = d_math_d_atan_c((double)HUGE_VAL);
+    d_math_atan_c(1.3540445649613374e-08);
+static constexpr double      g_catan_inf = d_math_atan_c((double)HUGE_VAL);
 static constexpr double      g_catan_sub =
-    d_math_d_atan_c(4.9406564584124654e-324);
+    d_math_atan_c(4.9406564584124654e-324);
 static constexpr float       g_catan2_f  = d_math_f_atan2_c(1.0f, -2.0f);
-static constexpr double      g_catan2_d  = d_math_d_atan2_c(1.0, -2.0);
+static constexpr double      g_catan2_d  = d_math_atan2_c(1.0, -2.0);
 static constexpr long double g_catan2_ld = d_math_ld_atan2_c(1.0L, -2.0L);
 static constexpr double      g_catan2_mid =
-    d_math_d_atan2_c(7.220715161495508e-09, 1.9147291546910938);
-static constexpr double      g_catan2_sub = d_math_d_atan2_c(DBL_MIN, 3.0);
+    d_math_atan2_c(7.220715161495508e-09, 1.9147291546910938);
+static constexpr double      g_catan2_sub = d_math_atan2_c(DBL_MIN, 3.0);
 static constexpr double      g_catan2_inf =
-    d_math_d_atan2_c(-(double)HUGE_VAL, -(double)HUGE_VAL);
+    d_math_atan2_c(-(double)HUGE_VAL, -(double)HUGE_VAL);
 
 #if ( (defined(D_ENV_COMPILER_GCC)) ||                                         \
       (defined(D_ENV_COMPILER_CLANG)) )
 
 // a zero argument's sign is read by a builtin, a constant expression for
 // GCC and Clang; elsewhere atan2_c of a zero is evaluated at run time
-static constexpr double      g_catan2_zero = d_math_d_atan2_c(-0.0, -0.0);
+static constexpr double      g_catan2_zero = d_math_atan2_c(-0.0, -0.0);
 
-static_assert(d_math_d_atan2_c(0.0, -0.0) == (double)3.141592653589793,
+static_assert(d_math_atan2_c(0.0, -0.0) == (double)3.141592653589793,
               "atan2_c(+0, -0) is pi");
-static_assert(d_math_d_atan2_c(-1.0, 0.0) == (double)-1.5707963267948966,
+static_assert(d_math_atan2_c(-1.0, 0.0) == (double)-1.5707963267948966,
               "atan2_c(-1, +0) is -pi/2");
 
 #endif  // GCC or Clang
 
-static_assert(d_math_d_tan_c(0.0) == 0.0, "tan_c(0) is 0");
-static_assert(d_math_d_atan_c(0.0) == 0.0, "atan_c(0) is 0");
-static_assert(d_math_d_atan_c(1.0) == (double)0.7853981633974483,
+static_assert(d_math_tan_c(0.0) == 0.0, "tan_c(0) is 0");
+static_assert(d_math_atan_c(0.0) == 0.0, "atan_c(0) is 0");
+static_assert(d_math_atan_c(1.0) == (double)0.7853981633974483,
               "atan_c(1)");
-static_assert(d_math_d_tan_c(1e22) == (double)-1.6287782256068988,
+static_assert(d_math_tan_c(1e22) == (double)-1.6287782256068988,
               "tan_c(1e22)");
-static_assert(d_math_d_tan_c((double)HUGE_VAL) !=
-              d_math_d_tan_c((double)HUGE_VAL), "tan_c(inf) is NaN");
+static_assert(d_math_tan_c((double)HUGE_VAL) !=
+              d_math_tan_c((double)HUGE_VAL), "tan_c(inf) is NaN");
 static_assert(d_math_atan_c(2.0f) > (float)1.107f,
               "the C++ overloads, float");
-static_assert(d_math_d_atan2_c(1.0, 1.0) == (double)0.7853981633974483,
+static_assert(d_math_atan2_c(1.0, 1.0) == (double)0.7853981633974483,
               "atan2_c(1, 1) is pi/4");
-static_assert(d_math_d_atan2_c(1e-10, -1.0) == (double)3.141592653489793,
+static_assert(d_math_atan2_c(1e-10, -1.0) == (double)3.141592653489793,
               "atan2_c(1e-10, -1)");
-static_assert(d_math_d_atan2_c((double)HUGE_VAL, -(double)HUGE_VAL) ==
+static_assert(d_math_atan2_c((double)HUGE_VAL, -(double)HUGE_VAL) ==
               (double)2.356194490192345, "atan2_c(inf, -inf) is 3 pi/4");
 static_assert(d_math_atan2_c(2.0f, 1.0f) > (float)1.107f,
               "the C++ overloads of atan2, float");
@@ -930,35 +930,35 @@ d_tests_constant_evaluation(void)
     volatile double      three  = 3.0;
 
     D_TESTS_EXPECT( (d_tests_same_f(g_ctan_f, d_math_f_tan_c(one_f))) &&
-                    (d_tests_same_d(g_ctan_d, d_math_d_tan_c(one_d))) &&
+                    (d_tests_same_d(g_ctan_d, d_math_tan_c(one_d))) &&
                     (d_tests_same_ld(g_ctan_ld, d_math_ld_tan_c(one_ld))) &&
                     (d_tests_same_f(g_catan_f, d_math_f_atan_c(ten_f))) &&
-                    (d_tests_same_d(g_catan_d, d_math_d_atan_c(ten_d))) &&
+                    (d_tests_same_d(g_catan_d, d_math_atan_c(ten_d))) &&
                     (d_tests_same_ld(g_catan_ld,
                                      d_math_ld_atan_c(ten_ld))) &&
-                    (d_tests_same_d(g_ctan_pole, d_math_d_tan_c(pole))) &&
-                    (d_tests_same_d(g_ctan_far, d_math_d_tan_c(far))) &&
-                    (d_tests_same_d(g_ctan_max, d_math_d_tan_c(top))) &&
+                    (d_tests_same_d(g_ctan_pole, d_math_tan_c(pole))) &&
+                    (d_tests_same_d(g_ctan_far, d_math_tan_c(far))) &&
+                    (d_tests_same_d(g_ctan_max, d_math_tan_c(top))) &&
                     (d_tests_same_ld(g_ctan_ldmax,
                                      d_math_ld_tan_c(ldtop))) &&
-                    (d_tests_same_d(g_ctan_mid, d_math_d_tan_c(mid_t))) &&
-                    (d_tests_same_d(g_catan_mid, d_math_d_atan_c(mid_a))) &&
-                    (d_tests_same_d(g_catan_inf, d_math_d_atan_c(inf))) &&
+                    (d_tests_same_d(g_ctan_mid, d_math_tan_c(mid_t))) &&
+                    (d_tests_same_d(g_catan_mid, d_math_atan_c(mid_a))) &&
+                    (d_tests_same_d(g_catan_inf, d_math_atan_c(inf))) &&
                     (d_tests_same_d(g_catan_sub,
-                                    d_math_d_atan_c(least))),
+                                    d_math_atan_c(least))),
                     "constant evaluation agrees with the run time", 0);
     D_TESTS_EXPECT( (d_tests_same_f(g_catan2_f,
                                     d_math_f_atan2_c(one_f, mtwo_f))) &&
                     (d_tests_same_d(g_catan2_d,
-                                    d_math_d_atan2_c(one_d, mtwo_d))) &&
+                                    d_math_atan2_c(one_d, mtwo_d))) &&
                     (d_tests_same_ld(g_catan2_ld,
                                      d_math_ld_atan2_c(one_ld, mtwo_l))) &&
                     (d_tests_same_d(g_catan2_mid,
-                                    d_math_d_atan2_c(mid_y, mid_x))) &&
+                                    d_math_atan2_c(mid_y, mid_x))) &&
                     (d_tests_same_d(g_catan2_sub,
-                                    d_math_d_atan2_c(dmin, three))) &&
+                                    d_math_atan2_c(dmin, three))) &&
                     (d_tests_same_d(g_catan2_inf,
-                                    d_math_d_atan2_c(-inf, -inf))),
+                                    d_math_atan2_c(-inf, -inf))),
                     "constant evaluation agrees with the run time, atan2",
                     0);
 #if ( (defined(D_ENV_COMPILER_GCC)) ||                                         \
@@ -967,7 +967,7 @@ d_tests_constant_evaluation(void)
         volatile double zero = -0.0;
 
         D_TESTS_EXPECT(d_tests_same_d(g_catan2_zero,
-                                      d_math_d_atan2_c(zero, zero)),
+                                      d_math_atan2_c(zero, zero)),
                        "constant evaluation agrees, atan2_c(-0, -0)", 0);
     }
 #endif

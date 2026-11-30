@@ -85,10 +85,10 @@ TABLE OF CONTENTS
 // 3.1    Helpers
 //------------------------------------------------------------------------------
 
-// d_internal_quat_d_widen
+// d_internal_quat_widen
 //   _out = _v's _n parts as long doubles, exactly.
 D_MATH_FN void
-d_internal_quat_d_widen(
+d_internal_quat_widen(
     long double*  _out,
     const double* _v,
     size_t        _n
@@ -105,11 +105,11 @@ d_internal_quat_d_widen(
     return;
 }
 
-// d_internal_quat_d_narrow
+// d_internal_quat_narrow
 //   _out = each of _p's _n pairs rounded once to the family
-// (d_internal_math_d_round_pair).
+// (d_internal_math_round_pair).
 D_MATH_FN void
-d_internal_quat_d_narrow(
+d_internal_quat_narrow(
     double*                                _out,
     const struct dj_internal_math_ld_pair* _p,
     size_t                                 _n
@@ -120,16 +120,16 @@ d_internal_quat_d_narrow(
     // each pair, rounded once
     for (i = 0u; i < _n; ++i)
     {
-        _out[i] = d_internal_math_d_round_pair(_p[i].high, _p[i].low);
+        _out[i] = d_internal_math_round_pair(_p[i].high, _p[i].low);
     }
 
     return;
 }
 
-// d_internal_quat_d_all_finite
+// d_internal_quat_all_finite
 //   whether each of _v's _n parts is finite.
 D_MATH_FN bool
-d_internal_quat_d_all_finite(
+d_internal_quat_all_finite(
     const double* _v,
     size_t        _n
 )
@@ -140,7 +140,7 @@ d_internal_quat_d_all_finite(
     for (i = 0u; i < _n; ++i)
     {
         if ( (_v[i] != _v[i]) ||
-             (d_internal_cplx_d_is_inf(_v[i])) )
+             (d_internal_cplx_is_inf(_v[i])) )
         {
             return false;
         }
@@ -149,10 +149,10 @@ d_internal_quat_d_all_finite(
     return true;
 }
 
-// d_internal_quat_d_all_zero
+// d_internal_quat_all_zero
 //   whether each of _v's _n parts is 0, of either sign.
 D_MATH_FN bool
-d_internal_quat_d_all_zero(
+d_internal_quat_all_zero(
     const double* _v,
     size_t        _n
 )
@@ -172,10 +172,10 @@ d_internal_quat_d_all_zero(
 }
 
 #if !D_MATH_DBL_EVAL_WIDE
-// d_internal_quat_d_widen_d2
+// d_internal_quat_widen_d2
 //   _out = _v's _n parts as doubles, exactly.
 D_MATH_FN void
-d_internal_quat_d_widen_d2(
+d_internal_quat_widen_d2(
     double*       _out,
     const double* _v,
     size_t        _n
@@ -192,13 +192,13 @@ d_internal_quat_d_widen_d2(
     return;
 }
 
-// d_internal_quat_d_narrow_d2
+// d_internal_quat_narrow_d2
 //   _out = each of _p's _n pairs' high part, the sum rounded once.
 D_MATH_FN void
-d_internal_quat_d_narrow_d2(
-    double*                               _out,
-    const struct dj_internal_math_d_pair* _p,
-    size_t                                _n
+d_internal_quat_narrow_d2(
+    double*                             _out,
+    const struct dj_internal_math_pair* _p,
+    size_t                              _n
 )
 {
     size_t i = 0u;
@@ -213,10 +213,10 @@ d_internal_quat_d_narrow_d2(
 }
 #endif  // !D_MATH_DBL_EVAL_WIDE
 
-// d_internal_quat_d_nans
+// d_internal_quat_nans
 //   _out = _n NaNs.
 D_MATH_FN void
-d_internal_quat_d_nans(
+d_internal_quat_nans(
     double* _out,
     size_t  _n
 )
@@ -226,16 +226,16 @@ d_internal_quat_d_nans(
     // every part a NaN
     for (i = 0u; i < _n; ++i)
     {
-        _out[i] = d_internal_math_d_nan();
+        _out[i] = d_internal_math_nan();
     }
 
     return;
 }
 
-// d_internal_quat_d_any_nan
+// d_internal_quat_any_nan
 //   whether any of _v's _n parts is a NaN.
 D_MATH_FN bool
-d_internal_quat_d_any_nan(
+d_internal_quat_any_nan(
     const double* _v,
     size_t        _n
 )
@@ -254,11 +254,11 @@ d_internal_quat_d_any_nan(
     return false;
 }
 
-// d_internal_quat_d_part_along
+// d_internal_quat_part_along
 //   _u _s, a zero where _u is 0, its sign _u's times _s's
 // (d_internal_quat_ld_along).
 D_MATH_FN double
-d_internal_quat_d_part_along(
+d_internal_quat_part_along(
     double _u,
     double _s
 )
@@ -269,48 +269,48 @@ d_internal_quat_d_part_along(
     // a zero part: a zero, of the product's sign
     if (_u == zero)
     {
-        const double signed_zero = d_internal_cplx_d_copysign(zero, _s);
+        const double signed_zero = d_internal_cplx_copysign(zero, _s);
 
-        return (d_internal_cplx_d_copysign(one, _u) < zero) ?
+        return (d_internal_cplx_copysign(one, _u) < zero) ?
                    -signed_zero : signed_zero;
     }
 
     return _u * _s;
 }
 
-// dj_internal_quat_d_plain_plane
+// dj_internal_quat_plain_plane
 //   a quaternion's plane in the family (section 1.7), for the plain forms.
-struct dj_internal_quat_d_plain_plane
+struct dj_internal_quat_plain_plane
 {
     double w;
     double r;
     double u[3];
 };
 
-// d_internal_quat_d_plain_plane_of
+// d_internal_quat_plain_plane_of
 //   _q's plane, its vector part not 0 and no part a NaN: r = |v| by vec.h's
 // scaled norm, u = v / r; a part of v infinite, r +inf and u the direction of
 // v's infinities (d_internal_quat_ld_direction).
-D_MATH_FN_RT struct dj_internal_quat_d_plain_plane
-d_internal_quat_d_plain_plane_of(
+D_MATH_FN_RT struct dj_internal_quat_plain_plane
+d_internal_quat_plain_plane_of(
     const double* _q
 )
 {
-    struct dj_internal_quat_d_plain_plane result = {
+    struct dj_internal_quat_plain_plane result = {
         (double)0, (double)0,
         { (double)0, (double)0, (double)0 } };
     long double v[3] = { 0.0L, 0.0L, 0.0L };
     long double u[3] = { 0.0L, 0.0L, 0.0L };
     size_t      i    = 0u;
 
-    d_internal_quat_d_widen(v, _q, 3u);
+    d_internal_quat_widen(v, _q, 3u);
     result.w = _q[3];
 
     // an infinite part of v: an infinite r along v's infinities
     if (d_internal_quat_ld_has_inf(v, 3u))
     {
         d_internal_quat_ld_direction(u, v, 3u);
-        result.r = d_internal_math_d_infinity();
+        result.r = d_internal_math_infinity();
 
         for (i = 0u; i < 3u; ++i)
         {
@@ -320,7 +320,7 @@ d_internal_quat_d_plain_plane_of(
         return result;
     }
 
-    result.r = d_vec_d_norm(_q, 3u);
+    result.r = d_vec_norm(_q, 3u);
 
     // u = v / |v|
     for (i = 0u; i < 3u; ++i)
@@ -340,12 +340,12 @@ d_internal_quat_d_plain_plane_of(
 // products exact in them; long double's for long double, and for float and
 // double where double is evaluated wider, as on a 32-bit x87 (section 1.2).
 
-// d_quat_d_multiply_fast
+// d_quat_multiply_fast
 //   _out = _a _b by the formula, x = w x' + x w' + y z' - z y' and so on, 16
 // products and 12 sums in the family's type, in order: for a renderer's inner
 // loops, each part's error unbounded where its products cancel.
 D_MATH_FN void
-d_quat_d_multiply_fast(
+d_quat_multiply_fast(
     double*       _out,
     const double* _a,
     const double* _b
@@ -390,24 +390,24 @@ d_quat_d_multiply_fast(
     return;
 }
 
-// d_quat_d_multiply
+// d_quat_multiply
 //   _out = _a _b, Hamilton's product: the rotation _b, then _a. Each part
 // the sum of its four products as Dot2 sums them, rounded once: in double's
 // pairs where double is evaluated in its own type (section 1.3), long
 // double's otherwise (section 1.2); where an operand has an infinite or NaN
-// part, the formula as written (d_quat_d_multiply_fast).
+// part, the formula as written (d_quat_multiply_fast).
 D_MATH_FN void
-d_quat_d_multiply(
+d_quat_multiply(
     double*       _out,
     const double* _a,
     const double* _b
 )
 {
     // an infinity or a NaN: the formula as written
-    if ( (!d_internal_quat_d_all_finite(_a, 4u)) ||
-         (!d_internal_quat_d_all_finite(_b, 4u)) )
+    if ( (!d_internal_quat_all_finite(_a, 4u)) ||
+         (!d_internal_quat_all_finite(_b, 4u)) )
     {
-        d_quat_d_multiply_fast(_out, _a, _b);
+        d_quat_multiply_fast(_out, _a, _b);
 
         return;
     }
@@ -416,13 +416,13 @@ d_quat_d_multiply(
     {
         double                         a[4] = { 0.0, 0.0, 0.0, 0.0 };
         double                         b[4] = { 0.0, 0.0, 0.0, 0.0 };
-        struct dj_internal_math_d_pair r[4] = { { 0.0, 0.0 }, { 0.0, 0.0 },
+        struct dj_internal_math_pair r[4] = { { 0.0, 0.0 }, { 0.0, 0.0 },
                                                 { 0.0, 0.0 }, { 0.0, 0.0 } };
 
-        d_internal_quat_d_widen_d2(a, _a, 4u);
-        d_internal_quat_d_widen_d2(b, _b, 4u);
+        d_internal_quat_widen_d2(a, _a, 4u);
+        d_internal_quat_widen_d2(b, _b, 4u);
         d_internal_quat_d2_multiply(r, a, b);
-        d_internal_quat_d_narrow_d2(_out, r, 4u);
+        d_internal_quat_narrow_d2(_out, r, 4u);
     }
 #else  // !D_MATH_DBL_EVAL_WIDE
     {
@@ -433,20 +433,20 @@ d_quat_d_multiply(
                                                  { 0.0L, 0.0L },
                                                  { 0.0L, 0.0L } };
 
-        d_internal_quat_d_widen(a, _a, 4u);
-        d_internal_quat_d_widen(b, _b, 4u);
+        d_internal_quat_widen(a, _a, 4u);
+        d_internal_quat_widen(b, _b, 4u);
         d_internal_quat_ld_multiply(r, a, b);
-        d_internal_quat_d_narrow(_out, r, 4u);
+        d_internal_quat_narrow(_out, r, 4u);
     }
 #endif  // !D_MATH_DBL_EVAL_WIDE
 
     return;
 }
 
-// d_quat_d_conjugate
+// d_quat_conjugate
 //   _out = (-x, -y, -z, w): the inverse of a unit quaternion.
 D_MATH_FN void
-d_quat_d_conjugate(
+d_quat_conjugate(
     double*       _out,
     const double* _q
 )
@@ -459,13 +459,13 @@ d_quat_d_conjugate(
     return;
 }
 
-// d_internal_quat_d_quotient
+// d_internal_quat_quotient
 //   _out = _p / _q where _right, q^-1 p otherwise, and q's inverse where _p
 // is NULL, both finite and q not 0: each part the kernel's pair rounded
-// once, in double's pairs or long double's as d_quat_d_multiply takes
+// once, in double's pairs or long double's as d_quat_multiply takes
 // them.
 D_MATH_FN void
-d_internal_quat_d_quotient(
+d_internal_quat_quotient(
     double*       _out,
     const double* _p,
     const double* _q,
@@ -475,10 +475,10 @@ d_internal_quat_d_quotient(
 #if !D_MATH_DBL_EVAL_WIDE
     double                         p[4] = { 0.0, 0.0, 0.0, 0.0 };
     double                         q[4] = { 0.0, 0.0, 0.0, 0.0 };
-    struct dj_internal_math_d_pair r[4] = { { 0.0, 0.0 }, { 0.0, 0.0 },
+    struct dj_internal_math_pair r[4] = { { 0.0, 0.0 }, { 0.0, 0.0 },
                                             { 0.0, 0.0 }, { 0.0, 0.0 } };
 
-    d_internal_quat_d_widen_d2(q, _q, 4u);
+    d_internal_quat_widen_d2(q, _q, 4u);
 
     // the inverse: no numerator
     if (_p == NULL)
@@ -487,11 +487,11 @@ d_internal_quat_d_quotient(
     }
     else
     {
-        d_internal_quat_d_widen_d2(p, _p, 4u);
+        d_internal_quat_widen_d2(p, _p, 4u);
         d_internal_quat_d2_divide(r, p, q, _right);
     }
 
-    d_internal_quat_d_narrow_d2(_out, r, 4u);
+    d_internal_quat_narrow_d2(_out, r, 4u);
 #else  // !D_MATH_DBL_EVAL_WIDE
     long double                     p[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
     long double                     q[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
@@ -500,7 +500,7 @@ d_internal_quat_d_quotient(
                                              { 0.0L, 0.0L },
                                              { 0.0L, 0.0L } };
 
-    d_internal_quat_d_widen(q, _q, 4u);
+    d_internal_quat_widen(q, _q, 4u);
 
     // the inverse: no numerator
     if (_p == NULL)
@@ -509,23 +509,23 @@ d_internal_quat_d_quotient(
     }
     else
     {
-        d_internal_quat_d_widen(p, _p, 4u);
+        d_internal_quat_widen(p, _p, 4u);
         d_internal_quat_ld_divide(r, p, q, _right);
     }
 
-    d_internal_quat_d_narrow(_out, r, 4u);
+    d_internal_quat_narrow(_out, r, 4u);
 #endif  // !D_MATH_DBL_EVAL_WIDE
 
     return;
 }
 
-// d_quat_d_inverse
+// d_quat_inverse
 //   _out = 1 / _q = q* / |q|^2, each part the kernel's pair rounded once
-// (d_internal_quat_d_quotient). q = 0: a NaN in each part, the formula's 0
+// (d_internal_quat_quotient). q = 0: a NaN in each part, the formula's 0
 // / 0; a NaN part: NaNs; an infinite part, none a NaN: the zeros of q*'s
 // parts' signs, as 1 / inf is 0.
 D_MATH_FN void
-d_quat_d_inverse(
+d_quat_inverse(
     double*       _out,
     const double* _q
 )
@@ -533,13 +533,13 @@ d_quat_d_inverse(
     long double q[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
     size_t      i    = 0u;
 
-    d_internal_quat_d_widen(q, _q, 4u);
+    d_internal_quat_widen(q, _q, 4u);
 
     // a NaN, or 0: no inverse
     if ( (d_internal_quat_ld_has_nan(q, 4u)) ||
          (d_internal_quat_ld_is_zero(q, 4u)) )
     {
-        d_internal_quat_d_nans(_out, 4u);
+        d_internal_quat_nans(_out, 4u);
 
         return;
     }
@@ -557,30 +557,30 @@ d_quat_d_inverse(
         return;
     }
 
-    d_internal_quat_d_quotient(_out, NULL, _q, true);
+    d_internal_quat_quotient(_out, NULL, _q, true);
 
     return;
 }
 
-// d_quat_d_divide
+// d_quat_divide
 //   _out = _a / _b = a b^-1, the quotient on the right (S277): a b* / |b|^2,
 // the numerator's parts as pairs over |b|^2's, each rounded once
-// (d_internal_quat_d_quotient). Where an operand has an infinite or NaN
-// part, or b is 0, a times b's inverse (d_quat_d_inverse), the product as
+// (d_internal_quat_quotient). Where an operand has an infinite or NaN
+// part, or b is 0, a times b's inverse (d_quat_inverse), the product as
 // written.
 D_MATH_FN void
-d_quat_d_divide(
+d_quat_divide(
     double*       _out,
     const double* _a,
     const double* _b
 )
 {
     // finite, b not 0: the kernel
-    if ( (d_internal_quat_d_all_finite(_a, 4u)) &&
-         (d_internal_quat_d_all_finite(_b, 4u)) &&
-         (!d_internal_quat_d_all_zero(_b, 4u)) )
+    if ( (d_internal_quat_all_finite(_a, 4u)) &&
+         (d_internal_quat_all_finite(_b, 4u)) &&
+         (!d_internal_quat_all_zero(_b, 4u)) )
     {
-        d_internal_quat_d_quotient(_out, _a, _b, true);
+        d_internal_quat_quotient(_out, _a, _b, true);
 
         return;
     }
@@ -590,30 +590,30 @@ d_quat_d_divide(
         double       right[4] = { (double)0, (double)0,
                                (double)0, (double)0 };
 
-        d_quat_d_inverse(right, _b);
-        d_quat_d_multiply_fast(_out, left, right);
+        d_quat_inverse(right, _b);
+        d_quat_multiply_fast(_out, left, right);
     }
 
     return;
 }
 
-// d_quat_d_left_divide
+// d_quat_left_divide
 //   _out = _a \ _b = a^-1 b, the quotient on the left: a* b / |a|^2, as
-// d_quat_d_divide computes its own; where an operand has an infinite or
+// d_quat_divide computes its own; where an operand has an infinite or
 // NaN part, or a is 0, a's inverse times b, the product as written.
 D_MATH_FN void
-d_quat_d_left_divide(
+d_quat_left_divide(
     double*       _out,
     const double* _a,
     const double* _b
 )
 {
     // finite, a not 0: the kernel
-    if ( (d_internal_quat_d_all_finite(_a, 4u)) &&
-         (d_internal_quat_d_all_finite(_b, 4u)) &&
-         (!d_internal_quat_d_all_zero(_a, 4u)) )
+    if ( (d_internal_quat_all_finite(_a, 4u)) &&
+         (d_internal_quat_all_finite(_b, 4u)) &&
+         (!d_internal_quat_all_zero(_a, 4u)) )
     {
-        d_internal_quat_d_quotient(_out, _b, _a, false);
+        d_internal_quat_quotient(_out, _b, _a, false);
 
         return;
     }
@@ -623,8 +623,8 @@ d_quat_d_left_divide(
         double       left[4]  = { (double)0, (double)0,
                                (double)0, (double)0 };
 
-        d_quat_d_inverse(left, _a);
-        d_quat_d_multiply_fast(_out, left, right);
+        d_quat_inverse(left, _a);
+        d_quat_multiply_fast(_out, left, right);
     }
 
     return;
@@ -634,40 +634,40 @@ d_quat_d_left_divide(
 // 3.3    Norms
 //------------------------------------------------------------------------------
 
-// d_quat_d_norm_c, d_quat_d_norm
+// d_quat_norm_c, d_quat_norm
 //   function: |q|, the kernel's pair rounded once (d_internal_quat_ld_norm_c):
 // scaled, so that it overflows only where |q| does; +inf where a part is
 // infinite, NaN where one is a NaN. The _c form a constant expression from
 // C++14, the plain one on the C library's square root, the same value.
 D_MATH_FN double
-d_quat_d_norm_c(
+d_quat_norm_c(
     const double* _q
 )
 {
     long double                          q[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
     struct dj_internal_math_ld_pair      n    = { 0.0L, 0.0L };
 
-    d_internal_quat_d_widen(q, _q, 4u);
+    d_internal_quat_widen(q, _q, 4u);
     n = d_internal_quat_ld_norm_c(q, 4u);
 
-    return d_internal_math_d_round_pair(n.high, n.low);
+    return d_internal_math_round_pair(n.high, n.low);
 }
 
 D_MATH_FN_RT double
-d_quat_d_norm(
+d_quat_norm(
     const double* _q
 )
 {
     long double                          q[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
     struct dj_internal_math_ld_pair      n    = { 0.0L, 0.0L };
 
-    d_internal_quat_d_widen(q, _q, 4u);
+    d_internal_quat_widen(q, _q, 4u);
     n = d_internal_quat_ld_norm(q, 4u);
 
-    return d_internal_math_d_round_pair(n.high, n.low);
+    return d_internal_math_round_pair(n.high, n.low);
 }
 
-// d_quat_d_normalize_c, d_quat_d_normalize
+// d_quat_normalize_c, d_quat_normalize
 //   _out = _q / |q|, each part the kernel's pair rounded once
 // (d_internal_quat_ld_normalize_c), q scaled so that nothing overflows. A
 // zero q is left as it is, signs of zero included; a NaN part gives NaNs, an
@@ -675,7 +675,7 @@ d_quat_d_norm(
 // expression from C++14, the plain one on the C library's square root, the
 // same value.
 D_MATH_FN void
-d_quat_d_normalize_c(
+d_quat_normalize_c(
     double*       _out,
     const double* _q
 )
@@ -684,15 +684,15 @@ d_quat_d_normalize_c(
     struct dj_internal_math_ld_pair r[4] = { { 0.0L, 0.0L }, { 0.0L, 0.0L },
                                              { 0.0L, 0.0L }, { 0.0L, 0.0L } };
 
-    d_internal_quat_d_widen(q, _q, 4u);
+    d_internal_quat_widen(q, _q, 4u);
     d_internal_quat_ld_normalize_c(r, q);
-    d_internal_quat_d_narrow(_out, r, 4u);
+    d_internal_quat_narrow(_out, r, 4u);
 
     return;
 }
 
 D_MATH_FN_RT void
-d_quat_d_normalize(
+d_quat_normalize(
     double*       _out,
     const double* _q
 )
@@ -701,19 +701,19 @@ d_quat_d_normalize(
     struct dj_internal_math_ld_pair r[4] = { { 0.0L, 0.0L }, { 0.0L, 0.0L },
                                              { 0.0L, 0.0L }, { 0.0L, 0.0L } };
 
-    d_internal_quat_d_widen(q, _q, 4u);
+    d_internal_quat_widen(q, _q, 4u);
     d_internal_quat_ld_normalize(r, q);
-    d_internal_quat_d_narrow(_out, r, 4u);
+    d_internal_quat_narrow(_out, r, 4u);
 
     return;
 }
 
-// d_quat_d_normalize_fast
+// d_quat_normalize_fast
 //   _out = _q times 1 / sqrt(x^2 + y^2 + z^2 + w^2), the reciprocal square
 // root a renderer's normalization takes, in the family's type and unscaled:
 // for |q|^2 within the type's range. A zero q is left as it is.
 D_MATH_FN_RT void
-d_quat_d_normalize_fast(
+d_quat_normalize_fast(
     double*       _out,
     const double* _q
 )
@@ -739,7 +739,7 @@ d_quat_d_normalize_fast(
     }
 
     {
-        const double s = (double)1 / d_math_d_sqrt(sum);
+        const double s = (double)1 / d_math_sqrt(sum);
 
         // each part by the reciprocal root
         for (i = 0u; i < 4u; ++i)
@@ -758,12 +758,12 @@ d_quat_d_normalize_fast(
 // GLM's (S276): for a unit q, q v q*. The accurate forms take any q not 0,
 // as its norm cancels; the _fast forms assume a unit q, as before.
 
-// d_quat_d_rotate_fast
+// d_quat_rotate_fast
 //   _out = _v rotated by the unit quaternion _q, v + w t + u x t with u the
 // vector part and t = 2 (u x v), in the family's type, without building a
 // matrix.
 D_MATH_FN void
-d_quat_d_rotate_fast(
+d_quat_rotate_fast(
     double*       _out,
     const double* _q,
     const double* _v
@@ -773,23 +773,23 @@ d_quat_d_rotate_fast(
     double wt[3] = { (double)0, (double)0, (double)0 };
     double ut[3] = { (double)0, (double)0, (double)0 };
 
-    d_vec_d_cross_fast(t, _q, _v);
-    d_vec_d_scale(t, t, (double)2, 3u);
-    d_vec_d_scale(wt, t, _q[3], 3u);
-    d_vec_d_cross_fast(ut, _q, t);
-    d_vec_d_add(_out, _v, wt, 3u);
-    d_vec_d_add(_out, _out, ut, 3u);
+    d_vec_cross_fast(t, _q, _v);
+    d_vec_scale(t, t, (double)2, 3u);
+    d_vec_scale(wt, t, _q[3], 3u);
+    d_vec_cross_fast(ut, _q, t);
+    d_vec_add(_out, _v, wt, 3u);
+    d_vec_add(_out, _out, ut, 3u);
 
     return;
 }
 
-// d_quat_d_rotate
+// d_quat_rotate
 //   _out = q v q^-1, the 3-vector _v turned by the rotation _q names, for any
 // q not 0: each part the kernel's pair rounded once
 // (d_internal_quat_ld_rotate). v = 0 is left as it is; q = 0, or a NaN or
 // infinite part, gives a NaN in each part.
 D_MATH_FN void
-d_quat_d_rotate(
+d_quat_rotate(
     double*       _out,
     const double* _q,
     const double* _v
@@ -801,15 +801,15 @@ d_quat_d_rotate(
                                              { 0.0L, 0.0L } };
     size_t                          i    = 0u;
 
-    d_internal_quat_d_widen(q, _q, 4u);
-    d_internal_quat_d_widen(v, _v, 3u);
+    d_internal_quat_widen(q, _q, 4u);
+    d_internal_quat_widen(v, _v, 3u);
 
     // no rotation: a zero q, a NaN or an infinity
     if ( (!d_internal_quat_ld_finite(q, 4u)) ||
          (!d_internal_quat_ld_finite(v, 3u)) ||
          (d_internal_quat_ld_is_zero(q, 4u)) )
     {
-        d_internal_quat_d_nans(_out, 3u);
+        d_internal_quat_nans(_out, 3u);
 
         return;
     }
@@ -826,16 +826,16 @@ d_quat_d_rotate(
     }
 
     d_internal_quat_ld_rotate(r, q, v);
-    d_internal_quat_d_narrow(_out, r, 3u);
+    d_internal_quat_narrow(_out, r, 3u);
 
     return;
 }
 
-// d_quat_d_to_matrix3_fast
+// d_quat_to_matrix3_fast
 //   _out (3 x 3, by rows) = the rotation matrix of the unit quaternion _q, 1
 // - 2 (y^2 + z^2) and so on, in the family's type.
 D_MATH_FN void
-d_quat_d_to_matrix3_fast(
+d_quat_to_matrix3_fast(
     double*       _out,
     const double* _q
 )
@@ -880,12 +880,12 @@ d_quat_d_to_matrix3_fast(
     return;
 }
 
-// d_quat_d_to_matrix3
+// d_quat_to_matrix3
 //   _out (3 x 3, by rows) = the rotation matrix of _q, any q not 0, each
 // entry the kernel's pair rounded once (d_internal_quat_ld_to_matrix3). q =
 // 0, or a NaN or infinite part, gives NaN entries.
 D_MATH_FN void
-d_quat_d_to_matrix3(
+d_quat_to_matrix3(
     double*       _out,
     const double* _q
 )
@@ -897,29 +897,29 @@ d_quat_d_to_matrix3(
                                              { 0.0L, 0.0L }, { 0.0L, 0.0L },
                                              { 0.0L, 0.0L } };
 
-    d_internal_quat_d_widen(q, _q, 4u);
+    d_internal_quat_widen(q, _q, 4u);
 
     // no rotation: a zero q, a NaN or an infinity
     if ( (!d_internal_quat_ld_finite(q, 4u)) ||
          (d_internal_quat_ld_is_zero(q, 4u)) )
     {
-        d_internal_quat_d_nans(_out, 9u);
+        d_internal_quat_nans(_out, 9u);
 
         return;
     }
 
     d_internal_quat_ld_to_matrix3(r, q);
-    d_internal_quat_d_narrow(_out, r, 9u);
+    d_internal_quat_narrow(_out, r, 9u);
 
     return;
 }
 
-// d_quat_d_to_matrix4_fast, d_quat_d_to_matrix4
+// d_quat_to_matrix4_fast, d_quat_to_matrix4
 //   _out (4 x 4, by rows) = the homogeneous rotation matrix: the 3 x 3 of
-// d_quat_d_to_matrix3_fast or d_quat_d_to_matrix3 in its upper left, the
+// d_quat_to_matrix3_fast or d_quat_to_matrix3 in its upper left, the
 // identity's last row and column.
 D_MATH_FN void
-d_quat_d_to_matrix4_fast(
+d_quat_to_matrix4_fast(
     double*       _out,
     const double* _q
 )
@@ -929,8 +929,8 @@ d_quat_d_to_matrix4_fast(
                     (double)0, (double)0, (double)0 };
     size_t i    = 0u;
 
-    d_quat_d_to_matrix3_fast(r, _q);
-    d_mat_d_identity(_out, 4u);
+    d_quat_to_matrix3_fast(r, _q);
+    d_mat_identity(_out, 4u);
 
     // the 3 x 3 into the upper left
     for (i = 0u; i < 3u; ++i)
@@ -947,7 +947,7 @@ d_quat_d_to_matrix4_fast(
 }
 
 D_MATH_FN void
-d_quat_d_to_matrix4(
+d_quat_to_matrix4(
     double*       _out,
     const double* _q
 )
@@ -957,8 +957,8 @@ d_quat_d_to_matrix4(
                     (double)0, (double)0, (double)0 };
     size_t i    = 0u;
 
-    d_quat_d_to_matrix3(r, _q);
-    d_mat_d_identity(_out, 4u);
+    d_quat_to_matrix3(r, _q);
+    d_mat_identity(_out, 4u);
 
     // the 3 x 3 into the upper left
     for (i = 0u; i < 3u; ++i)
@@ -974,14 +974,14 @@ d_quat_d_to_matrix4(
     return;
 }
 
-// d_quat_d_from_matrix3_c, d_quat_d_from_matrix3
+// d_quat_from_matrix3_c, d_quat_from_matrix3
 //   _out = the unit quaternion, w >= 0, of the rotation matrix _m (3 x 3, by
 // rows), by Shepperd's method (d_internal_quat_ld_from_matrix3_c), each part
 // rounded once: to_matrix3's inverse, q or -q. A NaN or infinite entry gives
 // NaNs. The _c form a constant expression from C++14, the plain one on the C
 // library's square root, the same value.
 D_MATH_FN void
-d_quat_d_from_matrix3_c(
+d_quat_from_matrix3_c(
     double*       _out,
     const double* _m
 )
@@ -991,15 +991,15 @@ d_quat_d_from_matrix3_c(
     struct dj_internal_math_ld_pair r[4] = { { 0.0L, 0.0L }, { 0.0L, 0.0L },
                                              { 0.0L, 0.0L }, { 0.0L, 0.0L } };
 
-    d_internal_quat_d_widen(m, _m, 9u);
+    d_internal_quat_widen(m, _m, 9u);
     d_internal_quat_ld_from_matrix3_c(r, m);
-    d_internal_quat_d_narrow(_out, r, 4u);
+    d_internal_quat_narrow(_out, r, 4u);
 
     return;
 }
 
 D_MATH_FN_RT void
-d_quat_d_from_matrix3(
+d_quat_from_matrix3(
     double*       _out,
     const double* _m
 )
@@ -1009,18 +1009,18 @@ d_quat_d_from_matrix3(
     struct dj_internal_math_ld_pair r[4] = { { 0.0L, 0.0L }, { 0.0L, 0.0L },
                                              { 0.0L, 0.0L }, { 0.0L, 0.0L } };
 
-    d_internal_quat_d_widen(m, _m, 9u);
+    d_internal_quat_widen(m, _m, 9u);
     d_internal_quat_ld_from_matrix3(r, m);
-    d_internal_quat_d_narrow(_out, r, 4u);
+    d_internal_quat_narrow(_out, r, 4u);
 
     return;
 }
 
-// d_quat_d_from_matrix4_c, d_quat_d_from_matrix4
+// d_quat_from_matrix4_c, d_quat_from_matrix4
 //   _out = the unit quaternion of the 4 x 4 matrix _m's upper-left 3 x 3
-// (d_quat_d_from_matrix3_c).
+// (d_quat_from_matrix3_c).
 D_MATH_FN void
-d_quat_d_from_matrix4_c(
+d_quat_from_matrix4_c(
     double*       _out,
     const double* _m
 )
@@ -1029,13 +1029,13 @@ d_quat_d_from_matrix4_c(
                        _m[4], _m[5], _m[6],
                        _m[8], _m[9], _m[10] };
 
-    d_quat_d_from_matrix3_c(_out, m);
+    d_quat_from_matrix3_c(_out, m);
 
     return;
 }
 
 D_MATH_FN_RT void
-d_quat_d_from_matrix4(
+d_quat_from_matrix4(
     double*       _out,
     const double* _m
 )
@@ -1044,12 +1044,12 @@ d_quat_d_from_matrix4(
                        _m[4], _m[5], _m[6],
                        _m[8], _m[9], _m[10] };
 
-    d_quat_d_from_matrix3(_out, m);
+    d_quat_from_matrix3(_out, m);
 
     return;
 }
 
-// d_quat_d_from_two_vectors_c, d_quat_d_from_two_vectors
+// d_quat_from_two_vectors_c, d_quat_from_two_vectors
 //   _out = the unit quaternion of the shortest rotation turning the direction
 // of the 3-vector _a into _b's (d_internal_quat_ld_from_two_vectors_c), each
 // part rounded once: exactly opposed, a half turn about an axis
@@ -1057,7 +1057,7 @@ d_quat_d_from_matrix4(
 // NaNs. The _c form a constant expression from C++14, the plain one on the C
 // library's square root, the same value.
 D_MATH_FN void
-d_quat_d_from_two_vectors_c(
+d_quat_from_two_vectors_c(
     double*       _out,
     const double* _a,
     const double* _b
@@ -1068,16 +1068,16 @@ d_quat_d_from_two_vectors_c(
     struct dj_internal_math_ld_pair r[4] = { { 0.0L, 0.0L }, { 0.0L, 0.0L },
                                              { 0.0L, 0.0L }, { 0.0L, 0.0L } };
 
-    d_internal_quat_d_widen(a, _a, 3u);
-    d_internal_quat_d_widen(b, _b, 3u);
+    d_internal_quat_widen(a, _a, 3u);
+    d_internal_quat_widen(b, _b, 3u);
     d_internal_quat_ld_from_two_vectors_c(r, a, b);
-    d_internal_quat_d_narrow(_out, r, 4u);
+    d_internal_quat_narrow(_out, r, 4u);
 
     return;
 }
 
 D_MATH_FN_RT void
-d_quat_d_from_two_vectors(
+d_quat_from_two_vectors(
     double*       _out,
     const double* _a,
     const double* _b
@@ -1088,10 +1088,10 @@ d_quat_d_from_two_vectors(
     struct dj_internal_math_ld_pair r[4] = { { 0.0L, 0.0L }, { 0.0L, 0.0L },
                                              { 0.0L, 0.0L }, { 0.0L, 0.0L } };
 
-    d_internal_quat_d_widen(a, _a, 3u);
-    d_internal_quat_d_widen(b, _b, 3u);
+    d_internal_quat_widen(a, _a, 3u);
+    d_internal_quat_widen(b, _b, 3u);
     d_internal_quat_ld_from_two_vectors(r, a, b);
-    d_internal_quat_d_narrow(_out, r, 4u);
+    d_internal_quat_narrow(_out, r, 4u);
 
     return;
 }
@@ -1103,18 +1103,18 @@ d_quat_d_from_two_vectors(
 // the _c form a constant expression from C++14, the plain one on the C
 // library's.
 
-// d_quat_d_from_axis_angle_c
+// d_quat_from_axis_angle_c
 //   _out = the rotation of _angle radians about _axis, which need not be a
 // unit vector: (axis sin(a/2) / |axis|, cos(a/2)). A zero axis names no
 // rotation: the identity.
 D_MATH_FN void
-d_quat_d_from_axis_angle_c(
+d_quat_from_axis_angle_c(
     double*       _out,
     const double* _axis,
     double        _angle
 )
 {
-    const double length = d_vec_d_norm_c(_axis, 3u);
+    const double length = d_vec_norm_c(_axis, 3u);
 
     // a zero axis names no rotation
     if (length == (double)0)
@@ -1127,51 +1127,51 @@ d_quat_d_from_axis_angle_c(
     else
     {
         const double half = _angle / (double)2;
-        const double sine = d_math_d_sin_c(half);
+        const double sine = d_math_sin_c(half);
         const double s    = sine / length;
 
         _out[0] = _axis[0] * s;
         _out[1] = _axis[1] * s;
         _out[2] = _axis[2] * s;
-        _out[3] = d_math_d_cos_c(half);
+        _out[3] = d_math_cos_c(half);
     }
 
     return;
 }
 
-// d_quat_d_from_unit_axis_angle_c
+// d_quat_from_unit_axis_angle_c
 //   _out = (axis sin(a/2), cos(a/2)) for an axis the caller normalized (a
 // zero one gives (0, 0, 0, cos(a/2))).
 D_MATH_FN void
-d_quat_d_from_unit_axis_angle_c(
+d_quat_from_unit_axis_angle_c(
     double*       _out,
     const double* _axis,
     double        _angle
 )
 {
     const double half = _angle / (double)2;
-    const double s    = d_math_d_sin_c(half);
+    const double s    = d_math_sin_c(half);
 
     _out[0] = _axis[0] * s;
     _out[1] = _axis[1] * s;
     _out[2] = _axis[2] * s;
-    _out[3] = d_math_d_cos_c(half);
+    _out[3] = d_math_cos_c(half);
 
     return;
 }
 
-// d_quat_d_from_axis_angle
+// d_quat_from_axis_angle
 //   _out = the rotation of _angle radians about _axis, which need not be a
 // unit vector: (axis sin(a/2) / |axis|, cos(a/2)). A zero axis names no
 // rotation: the identity.
 D_MATH_FN_RT void
-d_quat_d_from_axis_angle(
+d_quat_from_axis_angle(
     double*       _out,
     const double* _axis,
     double        _angle
 )
 {
-    const double length = d_vec_d_norm_c(_axis, 3u);
+    const double length = d_vec_norm_c(_axis, 3u);
 
     // a zero axis names no rotation
     if (length == (double)0)
@@ -1184,47 +1184,47 @@ d_quat_d_from_axis_angle(
     else
     {
         const double half = _angle / (double)2;
-        const double sine = d_math_d_sin(half);
+        const double sine = d_math_sin(half);
         const double s    = sine / length;
 
         _out[0] = _axis[0] * s;
         _out[1] = _axis[1] * s;
         _out[2] = _axis[2] * s;
-        _out[3] = d_math_d_cos(half);
+        _out[3] = d_math_cos(half);
     }
 
     return;
 }
 
-// d_quat_d_from_unit_axis_angle
+// d_quat_from_unit_axis_angle
 //   _out = (axis sin(a/2), cos(a/2)) for an axis the caller normalized (a
 // zero one gives (0, 0, 0, cos(a/2))).
 D_MATH_FN_RT void
-d_quat_d_from_unit_axis_angle(
+d_quat_from_unit_axis_angle(
     double*       _out,
     const double* _axis,
     double        _angle
 )
 {
     const double half = _angle / (double)2;
-    const double s    = d_math_d_sin(half);
+    const double s    = d_math_sin(half);
 
     _out[0] = _axis[0] * s;
     _out[1] = _axis[1] * s;
     _out[2] = _axis[2] * s;
-    _out[3] = d_math_d_cos(half);
+    _out[3] = d_math_cos(half);
 
     return;
 }
 
-// d_quat_d_nlerp_c, d_quat_d_nlerp
+// d_quat_nlerp_c, d_quat_nlerp
 //   _out = the normalized linear interpolation from _a (t = 0) to _b (t = 1),
 // along the shorter arc (d_internal_quat_ld_nlerp_c), each part rounded once:
 // the cheap curve between two rotations, whose speed varies along it. A NaN
 // or infinite part, of t too, gives NaNs. The _c form a constant expression
 // from C++14, the plain one on the C library's square root, the same value.
 D_MATH_FN void
-d_quat_d_nlerp_c(
+d_quat_nlerp_c(
     double*       _out,
     const double* _a,
     const double* _b,
@@ -1236,16 +1236,16 @@ d_quat_d_nlerp_c(
     struct dj_internal_math_ld_pair r[4] = { { 0.0L, 0.0L }, { 0.0L, 0.0L },
                                              { 0.0L, 0.0L }, { 0.0L, 0.0L } };
 
-    d_internal_quat_d_widen(a, _a, 4u);
-    d_internal_quat_d_widen(b, _b, 4u);
+    d_internal_quat_widen(a, _a, 4u);
+    d_internal_quat_widen(b, _b, 4u);
     d_internal_quat_ld_nlerp_c(r, a, b, (long double)_t);
-    d_internal_quat_d_narrow(_out, r, 4u);
+    d_internal_quat_narrow(_out, r, 4u);
 
     return;
 }
 
 D_MATH_FN_RT void
-d_quat_d_nlerp(
+d_quat_nlerp(
     double*       _out,
     const double* _a,
     const double* _b,
@@ -1257,22 +1257,22 @@ d_quat_d_nlerp(
     struct dj_internal_math_ld_pair r[4] = { { 0.0L, 0.0L }, { 0.0L, 0.0L },
                                              { 0.0L, 0.0L }, { 0.0L, 0.0L } };
 
-    d_internal_quat_d_widen(a, _a, 4u);
-    d_internal_quat_d_widen(b, _b, 4u);
+    d_internal_quat_widen(a, _a, 4u);
+    d_internal_quat_widen(b, _b, 4u);
     d_internal_quat_ld_nlerp(r, a, b, (long double)_t);
-    d_internal_quat_d_narrow(_out, r, 4u);
+    d_internal_quat_narrow(_out, r, 4u);
 
     return;
 }
 
-// d_quat_d_slerp_c
+// d_quat_slerp_c
 //   _out = the spherical linear interpolation from _a (t = 0) to _b (t = 1),
 // both unit quaternions, along the shorter arc at a constant speed
 // (d_internal_quat_ld_slerp_c), each part rounded once: the angle from
 // atan2 of the chords, accurate near 0, and a at t = 0, b or -b at t = 1,
 // exactly. A NaN or infinite part, of t too, gives NaNs.
 D_MATH_FN void
-d_quat_d_slerp_c(
+d_quat_slerp_c(
     double*       _out,
     const double* _a,
     const double* _b,
@@ -1284,21 +1284,21 @@ d_quat_d_slerp_c(
     struct dj_internal_math_ld_pair r[4] = { { 0.0L, 0.0L }, { 0.0L, 0.0L },
                                              { 0.0L, 0.0L }, { 0.0L, 0.0L } };
 
-    d_internal_quat_d_widen(a, _a, 4u);
-    d_internal_quat_d_widen(b, _b, 4u);
+    d_internal_quat_widen(a, _a, 4u);
+    d_internal_quat_widen(b, _b, 4u);
     d_internal_quat_ld_slerp_c(r, a, b, (long double)_t);
-    d_internal_quat_d_narrow(_out, r, 4u);
+    d_internal_quat_narrow(_out, r, 4u);
 
     return;
 }
 
-// d_quat_d_slerp
+// d_quat_slerp
 //   the same algorithm in the family's type on the C library's: theta = 2
 // atan2(|a - b|, |a + b|) by vec.h's scaled norms, the sines the library's,
 // each part the sum of the two products; NaNs where the arithmetic gives
 // them.
 D_MATH_FN_RT void
-d_quat_d_slerp(
+d_quat_slerp(
     double*       _out,
     const double* _a,
     const double* _b,
@@ -1310,7 +1310,7 @@ d_quat_d_slerp(
     double       b[4]    = { zero, zero, zero, zero };
     double       diff[4] = { zero, zero, zero, zero };
     double       sum[4]  = { zero, zero, zero, zero };
-    const double d       = d_vec_d_dot(_a, _b, 4u);
+    const double d       = d_vec_dot(_a, _b, 4u);
     const double flip    = (d < zero) ? -one : one;
     size_t    i       = 0u;
 
@@ -1323,20 +1323,20 @@ d_quat_d_slerp(
     }
 
     {
-        const double chord = d_vec_d_norm(diff, 4u);
-        const double other = d_vec_d_norm(sum, 4u);
-        const double theta = (one + one) * d_math_d_atan2(chord, other);
+        const double chord = d_vec_norm(diff, 4u);
+        const double other = d_vec_norm(sum, 4u);
+        const double theta = (one + one) * d_math_atan2(chord, other);
         double       s_a   = one - _t;
         double       s_b   = _t;
 
         // an angle: the arc's sines
         if (theta != zero)
         {
-            const double s    = d_math_d_sin(theta);
+            const double s    = d_math_sin(theta);
             const double rest = one - _t;
 
-            s_a = d_math_d_sin(rest * theta) / s;
-            s_b = d_math_d_sin(_t * theta) / s;
+            s_a = d_math_sin(rest * theta) / s;
+            s_b = d_math_sin(_t * theta) / s;
         }
 
         // each part of the arc
@@ -1362,10 +1362,10 @@ d_quat_d_slerp(
 // once, the plain one the same in the family's type on cplx.h's plain
 // functions. A NaN part, there, gives NaNs.
 
-// d_quat_d_exp_c, d_quat_d_exp
+// d_quat_exp_c, d_quat_exp
 //   _out = e^q = e^w (cos |v| + u sin |v|), u = v / |v|.
 D_MATH_FN void
-d_quat_d_exp_c(
+d_quat_exp_c(
     double*       _out,
     const double* _q
 )
@@ -1378,8 +1378,8 @@ d_quat_d_exp_c(
     if ( (_q[1] == (double)0) &&
          (_q[2] == (double)0) )
     {
-        const struct dj_cplx_d c = d_cplx_d_exp_c(
-            d_cplx_d_make(_q[3], _q[0]));
+        const struct dj_cplx_d c = d_cplx_exp_c(
+            d_cplx_make(_q[3], _q[0]));
 
         _out[0] = c.part[1];
         _out[1] = _q[1];
@@ -1389,24 +1389,24 @@ d_quat_d_exp_c(
         return;
     }
 
-    d_internal_quat_d_widen(q, _q, 4u);
+    d_internal_quat_widen(q, _q, 4u);
 
     // a NaN: NaNs
     if ( (d_internal_quat_ld_has_nan(q, 4u)) )
     {
-        d_internal_quat_d_nans(_out, 4u);
+        d_internal_quat_nans(_out, 4u);
 
         return;
     }
 
     d_internal_quat_ld_exp_c(r, q);
-    d_internal_quat_d_narrow(_out, r, 4u);
+    d_internal_quat_narrow(_out, r, 4u);
 
     return;
 }
 
 D_MATH_FN_RT void
-d_quat_d_exp(
+d_quat_exp(
     double*       _out,
     const double* _q
 )
@@ -1419,8 +1419,8 @@ d_quat_d_exp(
     if ( (_q[1] == (double)0) &&
          (_q[2] == (double)0) )
     {
-        const struct dj_cplx_d c = d_cplx_d_exp(
-            d_cplx_d_make(_q[3], _q[0]));
+        const struct dj_cplx_d c = d_cplx_exp(
+            d_cplx_make(_q[3], _q[0]));
 
         _out[0] = c.part[1];
         _out[1] = _q[1];
@@ -1431,23 +1431,23 @@ d_quat_d_exp(
     }
 
     // a NaN: NaNs
-    if ( (d_internal_quat_d_any_nan(_q, 4u)) )
+    if ( (d_internal_quat_any_nan(_q, 4u)) )
     {
-        d_internal_quat_d_nans(_out, 4u);
+        d_internal_quat_nans(_out, 4u);
 
         return;
     }
 
     {
-        const struct dj_internal_quat_d_plain_plane p =
-            d_internal_quat_d_plain_plane_of(_q);
-        const struct dj_cplx_d c = d_cplx_d_exp(
-            d_cplx_d_make(p.w, p.r));
+        const struct dj_internal_quat_plain_plane p =
+            d_internal_quat_plain_plane_of(_q);
+        const struct dj_cplx_d c = d_cplx_exp(
+            d_cplx_make(p.w, p.r));
 
         // the imaginary part along u
         for (i = 0u; i < 3u; ++i)
         {
-            r[i] = d_internal_quat_d_part_along(p.u[i], c.part[1]);
+            r[i] = d_internal_quat_part_along(p.u[i], c.part[1]);
         }
         r[3] = c.part[0];
     }
@@ -1461,11 +1461,11 @@ d_quat_d_exp(
     return;
 }
 
-// d_quat_d_log_c, d_quat_d_log
+// d_quat_log_c, d_quat_log
 //   _out = log q = log |q| + u atan2(|v|, w), the principal logarithm,
 // u = im where v is 0, so that log(-1) is pi im (S275).
 D_MATH_FN void
-d_quat_d_log_c(
+d_quat_log_c(
     double*       _out,
     const double* _q
 )
@@ -1478,8 +1478,8 @@ d_quat_d_log_c(
     if ( (_q[1] == (double)0) &&
          (_q[2] == (double)0) )
     {
-        const struct dj_cplx_d c = d_cplx_d_log_c(
-            d_cplx_d_make(_q[3], _q[0]));
+        const struct dj_cplx_d c = d_cplx_log_c(
+            d_cplx_make(_q[3], _q[0]));
 
         _out[0] = c.part[1];
         _out[1] = _q[1];
@@ -1489,24 +1489,24 @@ d_quat_d_log_c(
         return;
     }
 
-    d_internal_quat_d_widen(q, _q, 4u);
+    d_internal_quat_widen(q, _q, 4u);
 
     // a NaN: NaNs
     if ( (d_internal_quat_ld_has_nan(q, 4u)) )
     {
-        d_internal_quat_d_nans(_out, 4u);
+        d_internal_quat_nans(_out, 4u);
 
         return;
     }
 
     d_internal_quat_ld_log_c(r, q);
-    d_internal_quat_d_narrow(_out, r, 4u);
+    d_internal_quat_narrow(_out, r, 4u);
 
     return;
 }
 
 D_MATH_FN_RT void
-d_quat_d_log(
+d_quat_log(
     double*       _out,
     const double* _q
 )
@@ -1519,8 +1519,8 @@ d_quat_d_log(
     if ( (_q[1] == (double)0) &&
          (_q[2] == (double)0) )
     {
-        const struct dj_cplx_d c = d_cplx_d_log(
-            d_cplx_d_make(_q[3], _q[0]));
+        const struct dj_cplx_d c = d_cplx_log(
+            d_cplx_make(_q[3], _q[0]));
 
         _out[0] = c.part[1];
         _out[1] = _q[1];
@@ -1531,25 +1531,25 @@ d_quat_d_log(
     }
 
     // a NaN: NaNs
-    if ( (d_internal_quat_d_any_nan(_q, 4u)) )
+    if ( (d_internal_quat_any_nan(_q, 4u)) )
     {
-        d_internal_quat_d_nans(_out, 4u);
+        d_internal_quat_nans(_out, 4u);
 
         return;
     }
 
     {
-        const struct dj_internal_quat_d_plain_plane p =
-            d_internal_quat_d_plain_plane_of(_q);
-        const struct dj_cplx_d c = d_cplx_d_log(
-            d_cplx_d_make(p.w, p.r));
+        const struct dj_internal_quat_plain_plane p =
+            d_internal_quat_plain_plane_of(_q);
+        const struct dj_cplx_d c = d_cplx_log(
+            d_cplx_make(p.w, p.r));
 
         const double tiny =
-            d_internal_math_d_pow2(-((DBL_MANT_DIG / 2) + 2));
+            d_internal_math_pow2(-((DBL_MANT_DIG / 2) + 2));
 
         // r far below w > 0: v / w, atan2(r, w) / r being 1 / w
         if ( (p.w > (double)0) &&
-             (!d_internal_cplx_d_is_inf(p.w)) &&
+             (!d_internal_cplx_is_inf(p.w)) &&
              (p.r < (p.w * tiny)) )
         {
             for (i = 0u; i < 3u; ++i)
@@ -1561,7 +1561,7 @@ d_quat_d_log(
         {
             for (i = 0u; i < 3u; ++i)
             {
-                r[i] = d_internal_quat_d_part_along(p.u[i], c.part[1]);
+                r[i] = d_internal_quat_part_along(p.u[i], c.part[1]);
             }
         }
         r[3] = c.part[0];
@@ -1576,11 +1576,11 @@ d_quat_d_log(
     return;
 }
 
-// d_quat_d_sqrt_c, d_quat_d_sqrt
+// d_quat_sqrt_c, d_quat_sqrt
 //   _out = sqrt q, the principal square root, its real part >= 0: the
 // complex root of w + |v| i, its imaginary part along u.
 D_MATH_FN void
-d_quat_d_sqrt_c(
+d_quat_sqrt_c(
     double*       _out,
     const double* _q
 )
@@ -1593,8 +1593,8 @@ d_quat_d_sqrt_c(
     if ( (_q[1] == (double)0) &&
          (_q[2] == (double)0) )
     {
-        const struct dj_cplx_d c = d_cplx_d_sqrt_c(
-            d_cplx_d_make(_q[3], _q[0]));
+        const struct dj_cplx_d c = d_cplx_sqrt_c(
+            d_cplx_make(_q[3], _q[0]));
 
         _out[0] = c.part[1];
         _out[1] = _q[1];
@@ -1604,24 +1604,24 @@ d_quat_d_sqrt_c(
         return;
     }
 
-    d_internal_quat_d_widen(q, _q, 4u);
+    d_internal_quat_widen(q, _q, 4u);
 
     // a NaN: NaNs
     if ( (d_internal_quat_ld_has_nan(q, 4u)) )
     {
-        d_internal_quat_d_nans(_out, 4u);
+        d_internal_quat_nans(_out, 4u);
 
         return;
     }
 
     d_internal_quat_ld_sqrt_c(r, q);
-    d_internal_quat_d_narrow(_out, r, 4u);
+    d_internal_quat_narrow(_out, r, 4u);
 
     return;
 }
 
 D_MATH_FN_RT void
-d_quat_d_sqrt(
+d_quat_sqrt(
     double*       _out,
     const double* _q
 )
@@ -1634,8 +1634,8 @@ d_quat_d_sqrt(
     if ( (_q[1] == (double)0) &&
          (_q[2] == (double)0) )
     {
-        const struct dj_cplx_d c = d_cplx_d_sqrt(
-            d_cplx_d_make(_q[3], _q[0]));
+        const struct dj_cplx_d c = d_cplx_sqrt(
+            d_cplx_make(_q[3], _q[0]));
 
         _out[0] = c.part[1];
         _out[1] = _q[1];
@@ -1646,22 +1646,22 @@ d_quat_d_sqrt(
     }
 
     // a NaN: NaNs
-    if ( (d_internal_quat_d_any_nan(_q, 4u)) )
+    if ( (d_internal_quat_any_nan(_q, 4u)) )
     {
-        d_internal_quat_d_nans(_out, 4u);
+        d_internal_quat_nans(_out, 4u);
 
         return;
     }
 
     {
-        const struct dj_internal_quat_d_plain_plane p =
-            d_internal_quat_d_plain_plane_of(_q);
-        const struct dj_cplx_d c = d_cplx_d_sqrt(
-            d_cplx_d_make(p.w, p.r));
+        const struct dj_internal_quat_plain_plane p =
+            d_internal_quat_plain_plane_of(_q);
+        const struct dj_cplx_d c = d_cplx_sqrt(
+            d_cplx_make(p.w, p.r));
 
         // the real part the larger, q finite: v / (2 Re), as 2 Re Im = r
-        if ( (!d_internal_cplx_d_is_inf(p.r)) &&
-             (!d_internal_cplx_d_is_inf(p.w)) &&
+        if ( (!d_internal_cplx_is_inf(p.r)) &&
+             (!d_internal_cplx_is_inf(p.w)) &&
              (c.part[0] >= c.part[1]) &&
              (c.part[0] > (double)0) )
         {
@@ -1676,7 +1676,7 @@ d_quat_d_sqrt(
         {
             for (i = 0u; i < 3u; ++i)
             {
-                r[i] = d_internal_quat_d_part_along(p.u[i], c.part[1]);
+                r[i] = d_internal_quat_part_along(p.u[i], c.part[1]);
             }
         }
         r[3] = c.part[0];
@@ -1691,11 +1691,11 @@ d_quat_d_sqrt(
     return;
 }
 
-// d_quat_d_pow_c, d_quat_d_pow
+// d_quat_pow_c, d_quat_pow
 //   _out = q^_p = exp(p log q) for a real p, the principal power: the
 // complex one of w + |v| i, its imaginary part along u.
 D_MATH_FN void
-d_quat_d_pow_c(
+d_quat_pow_c(
     double*       _out,
     const double* _q,
     double        _p
@@ -1709,9 +1709,9 @@ d_quat_d_pow_c(
     if ( (_q[1] == (double)0) &&
          (_q[2] == (double)0) )
     {
-        const struct dj_cplx_d c = d_cplx_d_pow_c(
-            d_cplx_d_make(_q[3], _q[0]),
-            d_cplx_d_make(_p, (double)0));
+        const struct dj_cplx_d c = d_cplx_pow_c(
+            d_cplx_make(_q[3], _q[0]),
+            d_cplx_make(_p, (double)0));
 
         _out[0] = c.part[1];
         _out[1] = _q[1];
@@ -1721,25 +1721,25 @@ d_quat_d_pow_c(
         return;
     }
 
-    d_internal_quat_d_widen(q, _q, 4u);
+    d_internal_quat_widen(q, _q, 4u);
 
     // a NaN: NaNs
     if ( (d_internal_quat_ld_has_nan(q, 4u)) ||
          (_p != _p) )
     {
-        d_internal_quat_d_nans(_out, 4u);
+        d_internal_quat_nans(_out, 4u);
 
         return;
     }
 
     d_internal_quat_ld_pow_c(r, q, (long double)_p);
-    d_internal_quat_d_narrow(_out, r, 4u);
+    d_internal_quat_narrow(_out, r, 4u);
 
     return;
 }
 
 D_MATH_FN_RT void
-d_quat_d_pow(
+d_quat_pow(
     double*       _out,
     const double* _q,
     double        _p
@@ -1753,9 +1753,9 @@ d_quat_d_pow(
     if ( (_q[1] == (double)0) &&
          (_q[2] == (double)0) )
     {
-        const struct dj_cplx_d c = d_cplx_d_pow(
-            d_cplx_d_make(_q[3], _q[0]),
-            d_cplx_d_make(_p, (double)0));
+        const struct dj_cplx_d c = d_cplx_pow(
+            d_cplx_make(_q[3], _q[0]),
+            d_cplx_make(_p, (double)0));
 
         _out[0] = c.part[1];
         _out[1] = _q[1];
@@ -1766,25 +1766,25 @@ d_quat_d_pow(
     }
 
     // a NaN: NaNs
-    if ( (d_internal_quat_d_any_nan(_q, 4u)) ||
+    if ( (d_internal_quat_any_nan(_q, 4u)) ||
          (_p != _p) )
     {
-        d_internal_quat_d_nans(_out, 4u);
+        d_internal_quat_nans(_out, 4u);
 
         return;
     }
 
     {
-        const struct dj_internal_quat_d_plain_plane p =
-            d_internal_quat_d_plain_plane_of(_q);
-        const struct dj_cplx_d c = d_cplx_d_pow(
-            d_cplx_d_make(p.w, p.r),
-            d_cplx_d_make(_p, (double)0));
+        const struct dj_internal_quat_plain_plane p =
+            d_internal_quat_plain_plane_of(_q);
+        const struct dj_cplx_d c = d_cplx_pow(
+            d_cplx_make(p.w, p.r),
+            d_cplx_make(_p, (double)0));
 
         // the imaginary part along u
         for (i = 0u; i < 3u; ++i)
         {
-            r[i] = d_internal_quat_d_part_along(p.u[i], c.part[1]);
+            r[i] = d_internal_quat_part_along(p.u[i], c.part[1]);
         }
         r[3] = c.part[0];
     }

@@ -65,8 +65,9 @@ d_tests_random(void)
     return ((double)((g_state >> 4) % 2000003u) / 250000.0) - 4.0;
 }
 
-// one family's test: T its type, S its suffix, E a tolerance
-#define D_TESTS_ISECT_FAMILY(T, S, E)                                          \
+// one family's test: T its type, S its suffix, I its kernels' infix (_f_, _
+// or _ld_: the double family's names have none), E a tolerance
+#define D_TESTS_ISECT_FAMILY(T, S, I, E)                                       \
 /* the slab test as ray.hpp wrote it */                                        \
 static bool                                                                    \
 d_tests_slab_##S(const T* o, const T* d, const T* lo, const T* hi,             \
@@ -123,7 +124,7 @@ d_tests_isect_##S(void)                                                        \
         }                                                                      \
                                                                                \
         /* the box: the former formula's answer and parameters */              \
-        hit  = d_isect_##S##_ray_aabb(o, d, lo, hi, &tn, &tf);                 \
+        hit  = d_isect##I##ray_aabb(o, d, lo, hi, &tn, &tf);                   \
         want = d_tests_slab_##S(o, d, lo, hi, &wn, &wf);                       \
         D_TESTS_EXPECT( (hit == want) &&                                       \
                         ((!hit) || ((tn == wn) && (tf == wf))),                \
@@ -143,7 +144,7 @@ d_tests_isect_##S(void)                                                        \
         }                                                                      \
                                                                                \
         /* the triangle: a hit lies in its plane, inside it */                 \
-        if (d_isect_##S##_ray_triangle(o, d, v0, v1, v2, (T)1e-9, &t))         \
+        if (d_isect##I##ray_triangle(o, d, v0, v1, v2, (T)1e-9, &t))           \
         {                                                                      \
             T p[3], e1[3], e2[3], n[3], w[3];                                  \
             for (i = 0; i < 3; ++i)                                            \
@@ -153,14 +154,14 @@ d_tests_isect_##S(void)                                                        \
                 e2[i] = v2[i] - v0[i];                                         \
                 w[i]  = p[i] - v0[i];                                          \
             }                                                                  \
-            d_vec_##S##_cross(n, e1, e2);                                      \
+            d_vec##I##cross(n, e1, e2);                                        \
             D_TESTS_EXPECT( (t > (T)1e-9) &&                                   \
-                            (d_vec_##S##_dot(n, w, 3u) <                       \
-                             (T)E * (T)256 * d_vec_##S##_norm(n, 3u) *         \
-                             ((T)1 + d_vec_##S##_norm(w, 3u))) &&              \
-                            (d_vec_##S##_dot(n, w, 3u) >                       \
-                             -(T)E * (T)256 * d_vec_##S##_norm(n, 3u) *        \
-                             ((T)1 + d_vec_##S##_norm(w, 3u))),                \
+                            (d_vec##I##dot(n, w, 3u) <                         \
+                             (T)E * (T)256 * d_vec##I##norm(n, 3u) *           \
+                             ((T)1 + d_vec##I##norm(w, 3u))) &&                \
+                            (d_vec##I##dot(n, w, 3u) >                         \
+                             -(T)E * (T)256 * d_vec##I##norm(n, 3u) *          \
+                             ((T)1 + d_vec##I##norm(w, 3u))),                  \
                             #S " a triangle hit lies in its plane");           \
         }                                                                      \
     }                                                                          \
@@ -180,27 +181,27 @@ d_tests_isect_##S(void)                                                        \
         const T yz[3] = { (T)0, (T)0.25, (T)0.25 };                            \
         T tn = (T)0, tf = (T)0, t = (T)0;                                      \
                                                                                \
-        D_TESTS_EXPECT( (d_isect_##S##_ray_aabb(in, x, lo, hi, &tn, &tf)) &&   \
+        D_TESTS_EXPECT( (d_isect##I##ray_aabb(in, x, lo, hi, &tn, &tf)) &&     \
                         (tn == (T)-1) && (tf == (T)1),                         \
                         #S " from inside, the box entered behind");            \
-        D_TESTS_EXPECT( (d_isect_##S##_ray_aabb(ahead, x, lo, hi, &tn, &tf)) &&\
+        D_TESTS_EXPECT( (d_isect##I##ray_aabb(ahead, x, lo, hi, &tn, &tf)) &&  \
                         (tn == (T)4) && (tf == (T)6),                          \
                         #S " a box ahead");                                    \
-        D_TESTS_EXPECT(!d_isect_##S##_ray_aabb(ahead, nx, lo, hi, &tn, &tf),   \
+        D_TESTS_EXPECT(!d_isect##I##ray_aabb(ahead, nx, lo, hi, &tn, &tf),     \
                        #S " a box behind");                                    \
-        D_TESTS_EXPECT(!d_isect_##S##_ray_aabb(up, x, lo, hi, &tn, &tf),       \
+        D_TESTS_EXPECT(!d_isect##I##ray_aabb(up, x, lo, hi, &tn, &tf),         \
                        #S " parallel to a slab, outside it");                  \
         /* through a vertex: a hit (the edges are inclusive); in the plane: */ \
         /* parallel, a miss                                                 */ \
-        D_TESTS_EXPECT( (d_isect_##S##_ray_triangle(ahead, x, t0, t1, t2,      \
+        D_TESTS_EXPECT( (d_isect##I##ray_triangle(ahead, x, t0, t1, t2,        \
                                                     (T)1e-9, &t)) &&           \
                         (t == (T)5) &&                                         \
-                        (d_isect_##S##_ray_triangle(t1, t1, t0, t1, t2,        \
+                        (d_isect##I##ray_triangle(t1, t1, t0, t1, t2,          \
                                                     (T)1e-9, &t) == false),    \
                         #S " through a vertex, and in the plane");             \
         {                                                                      \
             const T from[3] = { (T)-2, (T)0.25, (T)0.25 };                     \
-            D_TESTS_EXPECT( (d_isect_##S##_ray_triangle(from, x, t0, t1, t2,   \
+            D_TESTS_EXPECT( (d_isect##I##ray_triangle(from, x, t0, t1, t2,     \
                                                         (T)1e-9, &t)) &&       \
                             (t == (T)2),                                       \
                             #S " a triangle straight ahead");                  \
@@ -211,9 +212,9 @@ d_tests_isect_##S(void)                                                        \
     return;                                                                    \
 }
 
-D_TESTS_ISECT_FAMILY(float,       f,  1e-5)
-D_TESTS_ISECT_FAMILY(double,      d,  1e-13)
-D_TESTS_ISECT_FAMILY(long double, ld, 1e-16)
+D_TESTS_ISECT_FAMILY(float,       f,  _f_,  1e-5)
+D_TESTS_ISECT_FAMILY(double,      d,  _,    1e-13)
+D_TESTS_ISECT_FAMILY(long double, ld, _ld_, 1e-16)
 
 int
 main(void)

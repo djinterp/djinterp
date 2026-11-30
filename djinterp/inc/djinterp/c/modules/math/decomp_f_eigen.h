@@ -2401,7 +2401,7 @@ d_internal_decomp_f_unit_vectors(
              (_t[((j + 1u) * _n) + j] == (float)0) )
         {
             const float norm = d_internal_decomp_f_norm(_vr + j, _n,
-                                                           _n);
+                                                         _n);
             bool      flip = false;
 
             for (r = 1u; r < _n; ++r)

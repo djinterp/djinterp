@@ -218,17 +218,17 @@ namespace
         // evaluated wider (S418)
 #if !D_MATH_DBL_EVAL_WIDE
         D_TESTS_EXPECT( (d_tests_same(dk::of<double>::e(),
-                                      d_math_d_exp_c(1.0))) &&
+                                      d_math_exp_c(1.0))) &&
                         (d_tests_same(dk::of<double>::ln2(),
-                                      d_math_d_log_c(2.0))) &&
+                                      d_math_log_c(2.0))) &&
                         (d_tests_same(dk::of<double>::ln10(),
-                                      d_math_d_log_c(10.0))),
+                                      d_math_log_c(10.0))),
                         "double: e, ln2, ln10 as the C core's");
 #endif  // !D_MATH_DBL_EVAL_WIDE
         D_TESTS_EXPECT( (d_tests_same(dk::of<double>::sqrt2(),
-                                      d_math_d_sqrt_c(2.0))) &&
+                                      d_math_sqrt_c(2.0))) &&
                         (d_tests_same(dk::of<double>::sqrt3(),
-                                      d_math_d_sqrt_c(3.0))),
+                                      d_math_sqrt_c(3.0))),
                         "double: sqrt2, sqrt3 as the C core's");
         D_TESTS_EXPECT( (d_tests_same(dk::of<float>::e(),
                                       d_math_f_exp_c(1.0f))) &&

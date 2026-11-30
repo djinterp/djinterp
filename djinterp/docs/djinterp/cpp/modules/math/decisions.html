@@ -165,8 +165,8 @@
   </style>
 </head>
 <body>
-<h1 id="djinterp-math-the-lanes-decisions-s1-to-s517">djinterp math: the
-lane's decisions, S1 to S517</h1>
+<h1 id="djinterp-math-the-lanes-decisions-s1-to-s523">djinterp math: the
+lane's decisions, S1 to S523</h1>
 <p>Every decision the math lane has taken, in the words of the record
 that took it, with the alternative it set aside. The numbers run across
 the lane's records from S1 (slice 3, 2026.10.08); each record's section
@@ -226,20 +226,26 @@ time, as his note of 17:52 asked, cut on his main of 2026.11.26, by his
 rulings of 2026.11.27 at 10:05, each as recommended. His rulings 12 to
 15 of 2026.11.24 are in chunk 63's opening lines. Chunks 55 and 56 are
 on his main since 2026.11.24, and chunks 58 to 67 since 2026.11.25
-(<code>29c0e4f4</code>). S511 to S517 are chunk 69's, open until his
-word on them: step 55 begun, the double family's reduction by pi/2 and
-the wrapping of an angle into one turn. His word of 2026.11.14 on the
-language's names, which kept them flat in <code>djinterp::math</code>,
-is S397's. Where a later decision changes an earlier one, the later one
-says so; the earlier one stays here as it was taken.</p>
-<p>A decision names files as they were when it was taken. Chunk 48
-merged the two quaternion classes (S398) and renamed or split five of
-the language's headers (S400, S401): <code>expr/complex.hpp</code> is
-<code>expr/complex_kind.hpp</code>, <code>expr/quaternion.hpp</code>
-<code>expr/quaternion_kind.hpp</code>, <code>expr/series.hpp</code>
-<code>expr/summation.hpp</code>; <code>expr/matrix.hpp</code> became
-<code>expr/matrix_kind.hpp</code> and
-<code>expr/matrix_function.hpp</code>, and
+(<code>29c0e4f4</code>), and chunks 68 and 69 since 2026.11.27
+(<code>9ce681be</code>). S511 to S517 are chunk 69's, step 55 begun, the
+double family's reduction by pi/2 and the wrapping of an angle into one
+turn; and S518 to S523 are chunk 70's, the double family's names without
+<code>_d_</code>, and a plan for the slow functions, as he asked on
+2026.11.27 at 11:51; each open until his word on them. His word of
+2026.11.14 on the language's names, which kept them flat in
+<code>djinterp::math</code>, is S397's. Where a later decision changes
+an earlier one, the later one says so; the earlier one stays here as it
+was taken.</p>
+<p>A decision names files and functions as they were when it was taken.
+Chunk 70 dropped the double family's <code>_d_</code> from its names
+(S518): an earlier decision's <code>d_math_d_exp</code> is
+<code>d_math_exp</code>. Chunk 48 merged the two quaternion classes
+(S398) and renamed or split five of the language's headers (S400, S401):
+<code>expr/complex.hpp</code> is <code>expr/complex_kind.hpp</code>,
+<code>expr/quaternion.hpp</code> <code>expr/quaternion_kind.hpp</code>,
+<code>expr/series.hpp</code> <code>expr/summation.hpp</code>;
+<code>expr/matrix.hpp</code> became <code>expr/matrix_kind.hpp</code>
+and <code>expr/matrix_function.hpp</code>, and
 <code>expr/function.hpp</code> <code>expr/function_table.hpp</code>,
 <code>expr/arithmetic.hpp</code> and <code>expr/logic.hpp</code>;
 <code>linalg::quaternion</code>'s <code>to_matrix</code> is
@@ -258,9 +264,9 @@ review recommends, judged on accuracy and functionality, the best
 solution rather than the cheapest. A review ends "Taken" where the path
 taken is the one it recommends, or "Ruled" where the owner ruled it; it
 ends in a flag where the path taken is not the one it recommends, or has
-a significant drawback. The 21 flagged decisions, the outstanding ones,
-come first, in five groups by what they concern, the most urgent first
-in each (section 1); then every decision, by record (section 2).</p>
+a significant drawback. The 22 flagged decisions, the outstanding ones,
+come first, in six groups by what they concern, the most urgent first in
+each (section 1); then every decision, by record (section 2).</p>
 <p>The questions put to the owner before the S numbers began, M0 to M3,
 C1 to C6 and N1 to N6, are in the consolidation's record
 (<code>_handoffs/consolidate_2026.10.07/README.md</code>, section 5) and
@@ -268,14 +274,14 @@ the notes that followed it; his rulings on them are the roadmap's
 principles and items (<code>roadmap.html</code>). From chunk 34 on, each
 chunk's delivery brings this file, its own decisions added at the end.
 This file is made by
-<code>_handoffs/math98_chunk69_2026.11.27/tools/decisions_c69.py</code>.</p>
+<code>_handoffs/math98_chunk70_2026.11.27/tools/decisions_c70.py</code>.</p>
 <h2 id="1-outstanding-decisions">1. Outstanding decisions</h2>
-<p>The 21 flagged decisions: those whose review recommends what is not
+<p>The 22 flagged decisions: those whose review recommends what is not
 yet done, or names a significant drawback of what was. Each gives when
 it is due, by the roadmap's steps, its flag and its review's
 recommendation; the decision itself and its whole review are in its
 record's part of section 2. The groups and the steps are
-<code>decisions_outstanding_c69.md</code>'s, in chunk 69's record.</p>
+<code>decisions_outstanding_c70.md</code>'s, in chunk 70's record.</p>
 <h3 id="11-the-expression-language">1.1 The expression language</h3>
 <ul>
 <li>S190. When: before step 25 (4a): decided on 2026.11.06 with lane F,
@@ -437,6 +443,12 @@ value's kinds</h3>
 drawback until P3. Recommended: as taken as an interim, big rationals in
 P3, as planned. Ruled 2026.11.04: the interim stands; big rationals at
 P3, step 45.</li>
+</ul>
+<h3 id="16-speed">1.6 Speed</h3>
+<ul>
+<li>S523. When: from step 55 on, each group with the step that touches
+it: the sine, cosine and tangent first, in chunk 71. A plan, not begun;
+each group done with its step. Recommended: the plan, in its order.</li>
 </ul>
 <h2 id="2-every-decision-by-record">2. Every decision, by record</h2>
 <h3 id="s1-to-s3-slice-3-20261008">S1 to S3: slice 3, 2026.10.08</h3>
@@ -14575,6 +14587,253 @@ sent again inside the second.</li>
 68's leaves it, chunk 69's own files alone. Against: it waits for chunk
 68's. The alternative: one zip of both, chunk 68's sent twice.
 Recommended: as taken. Taken.</p>
+</blockquote>
+<h3 id="s518-to-s523-chunk-70-20261127">S518 to S523: chunk 70,
+2026.11.27</h3>
+<p>The record:
+<code>_handoffs/math98_chunk70_2026.11.27/README.md</code>.</p>
+<p>Chunk 70's decisions, S518 to S523: the double family's names without
+the family's <code>_d_</code>, as the owner asked on 2026.11.27 at
+11:51, and a plan for the slow functions, as he asked at the same time.
+Chunk 69's decisions, S511 to S517, stay open until his word on
+them.</p>
+<p><strong>S518. The double family's functions and types carry no family
+infix: every name that had <code>_d_</code> right after its module's
+prefix - <code>d_</code> or <code>dj_</code>, <code>internal_</code> or
+not, then <code>math</code>, <code>vec</code>, <code>mat</code>,
+<code>quat</code>, <code>coord</code>, <code>isect</code>,
+<code>plane</code>, <code>decomp</code>, <code>cplx</code>,
+<code>cmat</code> or <code>interval</code> - loses it:
+<code>d_math_d_exp</code> is <code>d_math_exp</code>,
+<code>d_vec_d_dot</code> <code>d_vec_dot</code>,
+<code>d_internal_math_d_pow2</code> <code>d_internal_math_pow2</code>,
+<code>struct dj_internal_math_d_pair</code>
+<code>struct dj_internal_math_pair</code>. 662 names, 640 functions and
+22 types, at 5,994 places in the tree; the float and long double
+families keep their suffixes, <code>d_math_f_exp</code> and
+<code>d_math_ld_exp</code>. No alias is kept: the old names are gone.
+The generator makes it in one pass, its <code>plain_double</code>, over
+each family's text as <code>instantiate</code> fills it and over each
+header it writes, so that a name built by hand, or one family's text
+naming another's, is caught too; its own sources name the new forms. By
+hand: <code>decimal.h</code> and <code>rational.h</code>
+(<code>d_internal_math_pow2</code>), the comments of
+<code>cfg_exponential.h</code>, 14 calls in three C++ faces
+(<code>ray.hpp</code>, <code>shape_2d.hpp</code>,
+<code>linalg_common.hpp</code>), the tests, and the module's README and
+roadmap. Unchanged: the files' names (<code>exponential_d.h</code>,
+<code>cmat_d_eigen.h</code>), the types named for their family at the
+end (<code>struct dj_cplx_d</code>, <code>struct dj_interval_d</code>),
+the ten internal macros (<code>D_INTERNAL_MATH_D_LN_BITS</code>, the
+tables'), and the headings' family label, "THE DOUBLE FAMILY
+(_d)".</strong> Nothing outside math names the double family's kernels
+in the tree; code elsewhere that does is renamed by the same rule (the
+note gives a <code>sed</code> line). A decision names functions as they
+were when it was taken: <code>decisions.html</code>'s earlier entries keep
+<code>d_math_d_exp</code>.</p>
+<ul>
+<li>Alternative: the old names kept for a release as macros naming the
+new ones: no caller broken at once, 662 macros to remove later, and a
+function's two names in every search.</li>
+<li>Alternative: the ten internal macros renamed too,
+<code>D_INTERNAL_MATH_LN_BITS</code>: the same rule for them, though
+they are not functions or types and no caller sees them.</li>
+<li>Alternative: the trailing suffixes too, <code>struct dj_cplx</code>
+and <code>struct dj_interval</code> for double: a type's family then
+shown by its absence, as a function's is, at the cost of the type names
+every face takes.</li>
+<li>Alternative: <code>circular.h</code>'s names alone, as the newest:
+the rest still <code>_d_</code>, two rules in one family.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the double family, the one most
+code uses, named plainly, as the C library names double's functions and
+suffixes the others; one rule, made by one pass of the generator, so
+that no name escapes it; no alias to remove later. Against: every caller
+of a double kernel outside the tree renames, at once; the files, the
+trailing type suffixes and the internal macros keep <code>_d</code>, by
+the request's own scope. The alternatives: aliases for a release; the
+macros renamed too; the trailing suffixes too; <code>circular.h</code>
+alone. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S519. In C++ the plain names are the double kernels
+themselves. Each generated header's last section, "ONE NAME FOR EVERY
+FAMILY (C++)", gives the float and long double kernels under the double
+kernels' names, as before, and no longer a double overload, which would
+have the double kernel's own name and signature: 371 overloads fewer,
+the generated headers 3,559 lines shorter (123,150 to 119,591). A call
+resolves as it did, the double overload having forwarded to the kernel
+of the same signature. <code>_auto</code> and the templates through
+double, in <code>coord.h</code>, call the double kernels by their plain
+names.</strong> Checked: every math header compiled together by gcc and
+clang at C99 and C11, g++ and clang++ at ISO strict C++98, C++14 and
+C++20, and on a 32-bit x87 in C and C++; the smoke tier over every test
+(section 4).</p>
+<ul>
+<li>Alternative: the C++ section left as it was, the double overload
+made a using-declaration of the kernel: the same set of overloads, by
+one more line each, for nothing a call can tell.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the double kernels' plain names
+serving C++ as they serve C, 371 forwarding functions fewer, each call
+resolving as before. Against: none a call can tell; a C++ reader finds
+the double kernel in the family's section, not in the last. The
+alternative: a using-declaration for each. Recommended: as taken.
+Taken.</p>
+</blockquote>
+<p><strong>S520. <code>vec.h</code>'s sums in pairs are named for the
+pairs they sum in:
+<code>d_internal_vec_&lt;family&gt;_in_&lt;pairs&gt;_&lt;work&gt;</code>,
+the pairs <code>d2</code> (two doubles) or <code>ld</code> (two long
+doubles), as <code>d_internal_vec_f_in_d2_reach</code>,
+<code>d_internal_vec_in_ld_reach</code> and
+<code>d_internal_vec_ld_in_ld_reach</code>, for each family.</strong>
+Without the infix, the double family's
+<code>d_internal_vec_d_ld_reach</code> and <code>_add_pair</code>, its
+sums in long double where double is evaluated wider, would have been
+<code>d_internal_vec_ld_reach</code> and <code>_add_pair</code>, the
+long double family's own kernels, on the x87, where both compile. Six
+helpers in each family's two forms, internal.</p>
+<ul>
+<li>Alternative: the double family's alone renamed: the float and long
+double families' names then of another form than double's.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the helpers named for what they
+are, the pairs they sum in, so that no family's name meets another's,
+every family alike. Against: six internal names in each family changed
+beyond the request. The alternative: the double family's alone.
+Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S521. The tests: each family macro of a C harness that pastes
+a kernel's name takes I beside S, the family's infix - <code>_f_</code>,
+<code>_</code> or <code>_ld_</code> - and pastes
+<code>d_vec##I##dot_fast</code> where it pasted
+<code>d_vec_##S##_dot_fast</code>; a macro that passes S to one passes I
+too, and each instantiation gives I after S. 42 macros in 15 harnesses
+(<code>tools/infix_tests_c70.py</code>), the instantiations realigned
+and rewrapped by hand; <code>t_exponential.c</code>'s two local macros
+take I alone. S stays for the harnesses' own names
+(<code>d_tests_fixed_##S</code>) and the types
+(<code>struct dj_cplx_##S</code>).</strong> An empty macro argument,
+which would let I be empty, is not ISO C++98, as which the harnesses
+also compile; <code>_</code> is a whole token. Every check's count is
+chunk 69's (section 4).</p>
+<ul>
+<li>Alternative: a public macro in <code>math_common.h</code>,
+<code>D_MATH_FAMILY_NAME(S, d_vec_, dot_fast)</code>, for any caller
+that pastes family names: 361 lines of the harnesses past 80 columns,
+and a name to freeze.</li>
+<li>Alternative: one macro a module,
+<code>D_VEC_NAME(S, dot_fast)</code>: 52 lines past 80 columns and
+fourteen macros.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the harnesses still one text for
+three families, their lines no longer, every check the same; no new
+public name. Against: one more parameter in 42 macros and their
+instantiations. The alternatives: a public pasting macro; one a module.
+Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S522. The delivery: chunk 70's zip over the owner's main
+<code>9ce681be</code>, where his kit of 2026.11.27 laid chunks 68 and 69
+as cut; it holds chunk 70's files alone, at the tree's root. Step 55
+goes on after it: the sine and cosine are chunk 71, the Stumpff
+functions chunk 72.</strong> The merge window is run over
+<code>9ce681be</code>. The roadmap stays 36 of 62. Chunk 69's decisions
+are still open; were one ruled otherwise, its change would be made on
+the new names.</p>
+<ul>
+<li>Alternative: the rename after the sine and cosine: two more chunks'
+names to change, and the sine's chunk written on names about to go.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the zip lays over main as the
+owner's kit left it, chunk 70's files alone; the sine's chunk starts
+from the new names. Against: the sine moves a chunk later. The
+alternative: the rename after the sine, on more names. Recommended: as
+taken. Taken.</p>
+</blockquote>
+<p><strong>S523. A plan to make the slow functions fast, as the owner
+asked on 2026.11.27, from that day's timing table (119 rows, ns a call,
+gcc -O2 against glibc 2.39): each slow group, its cause, its remedy and
+the step it joins. None of it is in this chunk.</strong></p>
+<ol type="1">
+<li>The float and double <code>_c</code> forms of the elementary
+functions, 9 to 80 times the C library (pow_c 578 ns against 14, asin_c
+582 against 19, exp2_c 268 against 5, sin_c 197 against 20, sqrt_c 91
+against 3): they compute in long double, in pure arithmetic made to be
+evaluated at compile time (S5), on the x87's registers, and round once.
+The remedy is exp's and log's (ruling 12, S416, S478, S496), which made
+the double exp_c 8.6 ns where the float family's, still on long double,
+takes 256: double arithmetic and tables, a fast phase, a rounding test,
+an accurate phase in pairs for the rare hard cases, those found by a
+lattice search, constant expressions from C++14. The kernels shared:
+exp's for exp2, expm1, sinh, cosh and tanh; log's for log2, log10,
+log1p, asinh, acosh and atanh, and with exp's for pow; chunk 69's
+reduction for sin, cos and tan; a table of arc-tangents for atan, atan2,
+asin and acos; Newton's step with an exact correction for sqrt, cbrt and
+hypot. The float family's in double arithmetic, where one double
+polynomial rounded once almost always gives float's correctly rounded
+value. Expected: within 1.5 to 2 times the C library for double, near it
+for float.</li>
+<li>The exact helpers' <code>_c</code> forms, 2.5 to 4.5 times (floor_c
+8.9 ns against 3.7, fmod_c 54 against 12): they work bit by bit where
+the C library has an instruction or a few. The remedy: floor, ceil,
+trunc and round by adding and taking away 2^52; fmod and remainder some
+50 bits a step, by an exact product of the quotient's digits and the
+divisor, not one; wrap_180 and wrap_360 on them (72 ns at 10^6, 3.2 us
+at 10^300).</li>
+<li>The compensated vectors and matrices, 9 to 44 times their
+<code>_fast</code> twins (a dot product of 64: 903 ns against 20): each
+element an exact product, Dekker's 17 operations where no fused
+multiply-add is assumed, and an exact sum, in one dependent chain. The
+remedy: four chains side by side, which keeps the bound; the exact
+product by a fused multiply-add where the target says it has one; small
+sizes without the general path's scaling. Expected: 3 to 6 times the
+<code>_fast</code> forms; the accuracy costs that, and the
+<code>_fast</code> forms stay.</li>
+<li>The quaternions' accurate forms, 90 to 1,200 times (rotate 1,074 ns,
+to_matrix3 969, normalize 466): long double's pairs. The remedy: S360's
+pairs of doubles, seven times faster by its estimate; with 3, more.</li>
+<li>wrap_pi and the reduction past 2^31, 362 ns at 10^12 to 10^15: the
+fixed point's 16-bit limbs, whose products and column sums a 64-bit
+integer holds. The remedy: 32-bit limbs, a quarter of the products, and
+Cody and Waite's way carried to 2^60 or so by more parts of pi/2; the
+sine needs it too.</li>
+<li>Close: the correctly rounded exp and log 1.5 times; min and max 2.3
+times, by their branches for IEEE 754-2019's NaN and zero, which can go.
+The order: 1 with step 55, the sine, cosine and tangent in chunk 71 as
+planned, then exp's and log's kin, the inverse functions, pow, the roots
+and hypot, the float family; 2 and 5 where convenient; 3 and 4 with S360
+as a step of their own. Some 10 to 14 chunks. The long double family, 1
+to 7 times the C library, last.</li>
+</ol>
+<ul>
+<li>Alternative: the <code>_c</code> forms left for constant evaluation,
+the plain forms for speed: those are the C library's already, so nothing
+changes, and C, which evaluates nothing at compile time, pays the
+cost.</li>
+<li>Alternative: in C, the <code>_c</code> forms calling the C library:
+fast at once, but against S5, no C library and the same bits everywhere,
+and correct only where the library rounds correctly (sqrt and fmod, not
+sin or exp).</li>
+<li>Alternative: C++20's <code>std::is_constant_evaluated()</code>
+choosing the library at run time: the same objection, and C++20
+alone.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Proposed: for, each slow group's cause named
+and its remedy one the module has used already, exp's and log's taking
+exp_c from long double's cost to 8.6 ns; the order puts it with the
+steps that touch each function, the sine first. Against: some 10 to 14
+chunks; the compensated and quaternion forms stay slower than their
+<code>_fast</code> twins by what their accuracy costs. The alternatives:
+the <code>_c</code> forms left slow, for constant evaluation; the C
+library in C; <code>std::is_constant_evaluated()</code>. Recommended:
+the plan, in its order. <strong>Flag:</strong> a plan, not begun; each
+group done with its step.</p>
 </blockquote>
 </body>
 </html>
