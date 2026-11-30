@@ -74,41 +74,81 @@ def banner(filename, lines, created_on=DATE, revised_on=DATE,
     ])
 
 
-# The double family's names carry no family infix (2026.11.27, S518):
-# d_math_exp, d_vec_dot and struct dj_internal_math_pair beside d_math_f_exp
-# and d_math_ld_exp. The templates write d_math_@S@_exp for all three; for
-# double that is d_math_d_exp, and this pass drops the _d_ - after a module's
-# prefix, d_ or dj_, internal_ or not - wherever a text names one, in any
-# family's text and in a name built by hand. A file's name keeps its _d_
-# (exponential_d.h), as do a type's trailing suffix (struct dj_cplx_d) and
-# the macros.
-PLAIN_DOUBLE = re.compile(
+# Every name of a family takes its family last (2026.11.28, S534, as the
+# owner ruled it): _f, _dbl or _ldbl - d_math_exp_dbl, d_math_exp_f,
+# d_math_exp_ldbl, struct dj_complex_dbl, D_INTERNAL_MATH_LN_BITS_DBL.
+# The templates write d_math_@S@_exp for all three (d_math_d_exp for
+# double), and this pass moves the family to the end wherever a text names
+# one, in any family's text and in a name built by hand (family_name); then
+# the module's short words go whole (S535, S537, S538): vec as vector, mat
+# as matrix, cmat as complex_matrix, cplx as complex, quat as quaternion,
+# eigen as eigensystem. A file's name keeps its family (exponential_d.h).
+FAMILY_TAG = {"f": "f", "d": "dbl", "ld": "ldbl"}
+FAMILY_INFIX = re.compile(
     r"\b(d|dj)_(internal_)?(math|vec|mat|quat|coord|isect|plane|decomp|cplx|"
-    r"cmat|interval)_d_")
+    r"cmat|interval)_(f|d|ld)_(\w+)")
+FAMILY_END = re.compile(r"\b(dj_(?:cplx|interval))_(f|d|ld)\b")
+FAMILY_MACRO = re.compile(r"\bD_INTERNAL_MATH_(F|D|LD)_(\w+)")
+WORDS = {"cmat": "complex_matrix", "mat": "matrix", "cplx": "complex",
+         "quat": "quaternion", "vec": "vector", "eigen": "eigensystem"}
+MODULE_NAME = re.compile(r"\b(?:d|dj|D|DJINTERP)_\w+")
 
 
-def plain_double(text):
-    """text with every double-family name in its plain form (S518)."""
-    return PLAIN_DOUBLE.sub(
-        lambda m: m.group(1) + "_" + (m.group(2) or "") + m.group(3) + "_",
-        text)
+def whole_words(name):
+    """a name with the module's short words whole: d_cmat_eigen as
+    d_complex_matrix_eigensystem, D_TESTS_CPLX_CALL as
+    D_TESTS_COMPLEX_CALL."""
+    out = []
+    for token in name.split("_"):
+        word = WORDS.get(token.lower())
+        out.append(token if word is None else
+                   (word.upper() if token.isupper() else word))
+    return "_".join(out)
+
+
+def final_names(text):
+    """text with every family's names in their final form (S534) and the
+    module's words whole (S535, S537, S538); a text already so is kept."""
+    text = FAMILY_INFIX.sub(
+        lambda m: (m.group(1) + "_" + (m.group(2) or "") + m.group(3) + "_" +
+                   m.group(5) + "_" + FAMILY_TAG[m.group(4)]), text)
+    text = FAMILY_END.sub(
+        lambda m: m.group(1) + "_" + FAMILY_TAG[m.group(2)], text)
+    text = FAMILY_MACRO.sub(
+        lambda m: ("D_INTERNAL_MATH_" + m.group(2) + "_" +
+                   FAMILY_TAG[m.group(1).lower()].upper()), text)
+    return MODULE_NAME.sub(lambda m: whole_words(m.group(0)), text)
 
 
 def family_name(prefix, suffix, rest):
-    """a kernel's name in one family: prefix "d_math_", rest "exp" give
-    d_math_f_exp, d_math_exp and d_math_ld_exp."""
-    if suffix == "d":
-        return prefix + rest
+    """a kernel's name in one family, in the templates' form, which
+    final_names finishes: prefix "d_math_", rest "exp" give d_math_f_exp,
+    d_math_d_exp and d_math_ld_exp, then d_math_exp_f, d_math_exp_dbl and
+    d_math_exp_ldbl."""
     return prefix + suffix + "_" + rest
 
 
+def base_name(name):
+    """a spec's double name without its family: d_math_exp_dbl as
+    d_math_exp, the name its C++ overloads share (S519)."""
+    assert name.endswith("_dbl"), name
+    return name[:-len("_dbl")]
+
+
+def tagged(base, suffix, extra=""):
+    """a family's kernel from a spec's base: d_math_exp, "f" as
+    d_math_exp_f; with extra "_c", d_math_exp_c_f."""
+    return base + extra + "_" + FAMILY_TAG[suffix]
+
+
 def instantiate(template, suffix, ctype, prefix, prose):
-    """one family's text: the template with its placeholders filled, the
-    double family's names in their plain form."""
+    """one family's text: the template with its placeholders filled, every
+    name in its final form."""
     out = template
     for key, value in (
         ("@T@", ctype),
         ("@S@", suffix),
+        ("@TAG@", FAMILY_TAG[suffix]),
         ("@NAME@", prose),
         ("@P@", prefix + "_MANT_DIG"),
         ("@PFX@", prefix),
@@ -122,17 +162,17 @@ def instantiate(template, suffix, ctype, prefix, prose):
         ("@SCANF@", {"float": "", "double": "l", "long double": "L"}[ctype]),
     ):
         out = out.replace(key, value)
-    return plain_double(out)
+    return final_names(out)
 
 
 # -----------------------------------------------------------------------------
 # C++ overloads
 # -----------------------------------------------------------------------------
-# Compiled as C++, each generated header also names its float and long double
-# kernels by the double family's plain names - d_interval_contains(core,
-# value) for d_interval_f_contains and d_interval_ld_contains beside the
-# double kernel of that name - chosen by argument type: what lets one C++
-# template serve every floating-point type without a macro.
+# Compiled as C++, each generated header also names every family's kernels
+# by the kernel's name without its family - d_interval_contains(core, value)
+# for d_interval_contains_f, d_interval_contains_dbl and
+# d_interval_contains_ldbl - chosen by argument type: what lets one C++
+# template serve every floating-point type without a macro (S519).
 
 def overload(qual, ret, name, target, params):
     """one C++ overload forwarding to a family's kernel, in the house form."""
@@ -152,31 +192,35 @@ def overload(qual, ret, name, target, params):
     return "\n".join(lines)
 
 
-def overload_section(title, specs):
-    """the C++-only section: every spec, for every family."""
+def overload_section(title, specs, families=("f", "d", "ld"), elsewhere=()):
+    """the C++-only section: every spec, for each of <families>; a spec in
+    <elsewhere> without its double overload, which the header that holds
+    the double kernel gives (circular.h, the double sin and cos)."""
     out = ["", "", "#ifdef __cplusplus", "",
            "//" + "=" * 78,
            "// " + title,
            "//" + "=" * 78,
-           "// C++ only: the float and long double kernels above under the double",
-           "// kernels' plain names, chosen by argument type, so a C++ template serves",
-           "// float, double and long double alike.", "", ""]
+           "// C++ only: every family's kernels above under one name, the kernel's",
+           "// own without its family, chosen by argument type, so a C++ template",
+           "// serves float, double and long double alike (S519).", "", ""]
+    if tuple(families) == ("d",):
+        out[-5:-2] = ["// C++ only: the double kernels above under the names every family",
+                      "// shares, the kernel's own without its family; elementary.h gives",
+                      "// the float and long double ones (S519)."]
     for suffix, ctype, prefix, prose in FAMILIES:
-        # the double kernel already has the plain name (S518)
-        if suffix == "d":
+        if suffix not in families:
             continue
         for qual, ret, name, params in specs:
+            if suffix == "d" and name in elsewhere:
+                continue
             r = ret.replace("@T@", ctype).replace("@S@", suffix)
             ps = [(t.replace("@T@", ctype).replace("@S@", suffix), n) for t, n in params]
-            # the family's suffix goes after the module's prefix: d_vec_add
-            # forwards to d_vec_f_add, d_math_next_up to d_math_ld_next_up
-            target = None
-            for prefix_name in ("d_interval_", "d_math_", "d_vec_", "d_mat_", "d_quat_", "d_coord_", "d_isect_", "d_plane_", "d_decomp_", "d_cplx_", "d_cmat_", "d_internal_vec_"):
-                if name.startswith(prefix_name):
-                    target = family_name(prefix_name, suffix, name[len(prefix_name):])
-            assert target is not None, name
-            out.append(overload(qual, plain_double(r), name, target,
-                                [(plain_double(t), n) for t, n in ps]))
+            # d_vector_add forwards to d_vector_add_f, d_vector_add_dbl and
+            # d_vector_add_ldbl; d_math_next_up_dbl to d_math_next_up_ldbl
+            base = base_name(name)
+            out.append(overload(qual, final_names(r), base,
+                                tagged(base, suffix),
+                                [(final_names(t), n) for t, n in ps]))
             out.append("")
     out.append("#endif  // __cplusplus")
     return "\n".join(out)
@@ -214,22 +258,24 @@ def auto_section(title, specs, exact_specs):
         for ret, name, params in specs:
             r = ret.replace("@T@", ctype)
             ps = [(t.replace("@T@", ctype), n) for t, n, _ in params]
-            target = family_name("d_coord_", suffix, name[len("d_coord_"):])
+            base = base_name(name)
+            target = tagged(base, suffix)
+            target_c = tagged(base, suffix, "_c")
             args = ", ".join(n for _, n in ps)
-            auto_name = name + "_auto"
+            auto_name = base + "_auto"
             ret_kw = "return " if r != "void" else ""
             out.append("#if D_ENV_LANG_IS_CPP20_OR_HIGHER")
             out += decl(r, auto_name, ps, "constexpr")
             out.append("{")
             if r == "void":
                 out += ["    if (std::is_constant_evaluated())", "    {",
-                        "        " + target + "_c(" + args + ");", "    }",
+                        "        " + target_c + "(" + args + ");", "    }",
                         "    else", "    {",
                         "        " + target + "(" + args + ");", "    }", "",
                         "    return;"]
             else:
                 out += ["    if (std::is_constant_evaluated())", "    {",
-                        "        return " + target + "_c(" + args + ");", "    }", "",
+                        "        return " + target_c + "(" + args + ");", "    }", "",
                         "    return " + target + "(" + args + ");"]
             out.append("}")
             out.append("#else")
@@ -242,7 +288,7 @@ def auto_section(title, specs, exact_specs):
             out.append("#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER")
             out.append("")
 
-    def through_double(ret, name, params, constexpr_kw):
+    def through_double(ret, name, call_name, params, constexpr_kw):
         r = ret.replace("@T@", "Type")
         ps = [(t.replace("@T@", "Type"), n) for t, n, _ in params]
         lines = ["template<typename Type>"] + decl(r, name, ps, constexpr_kw)
@@ -261,7 +307,7 @@ def auto_section(title, specs, exact_specs):
                 lines.append("    double       " + local + "[" + str(length) + "] = { " + zeros + " };")
                 writes.append((n, local, length))
             call_args.append(local)
-        call = name + "(" + ", ".join(call_args) + ")"
+        call = call_name + "(" + ", ".join(call_args) + ")"
         if r == "void":
             lines.append("")
             lines.append("    " + call + ";")
@@ -276,47 +322,52 @@ def auto_section(title, specs, exact_specs):
         return lines
 
     out.append("// for any other element type, through double")
+    # d_coord_X_auto<Type> through the double overload d_coord_X_auto; an
+    # exact kernel's template, d_coord_X<Type>, through d_coord_X_dbl
     for ret, name, params in specs:
-        out += through_double(ret, name + "_auto", params, "D_CONSTEXPR_CPP20")
+        base = base_name(name)
+        out += through_double(ret, base + "_auto", base + "_auto", params,
+                              "D_CONSTEXPR_CPP20")
         out.append("")
     for ret, name, params in exact_specs:
-        out += through_double(ret, name, params, "D_CONSTEXPR_CPP14")
+        out += through_double(ret, base_name(name), name, params,
+                              "D_CONSTEXPR_CPP14")
         out.append("")
     out.append("#endif  // __cplusplus")
     return "\n".join(out)
 
 
 FLOAT_ORDER_OVERLOADS = [
-    ("D_MATH_FN", "@T@", "d_math_next_up", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_next_down", [("@T@", "_x")]),
-    ("D_MATH_FN", "dj_math_umax", "d_math_steps", [("@T@", "_from"), ("@T@", "_to")]),
-    ("D_MATH_FN", "@T@", "d_math_advance", [("@T@", "_from"), ("dj_math_umax", "_steps")]),
+    ("D_MATH_FN", "@T@", "d_math_next_up_dbl", [("@T@", "_x")]),
+    ("D_MATH_FN", "@T@", "d_math_next_down_dbl", [("@T@", "_x")]),
+    ("D_MATH_FN", "dj_math_umax", "d_math_steps_dbl", [("@T@", "_from"), ("@T@", "_to")]),
+    ("D_MATH_FN", "@T@", "d_math_advance_dbl", [("@T@", "_from"), ("dj_math_umax", "_steps")]),
 ]
 
 IV = "struct dj_interval_@S@"
 INTERVAL_FLOAT_OVERLOADS = [
-    ("D_MATH_FN", IV, "d_interval_make", [("@T@", "_lower"), ("@T@", "_upper"), ("unsigned", "_bounds"), ("@T@", "_step")]),
-    ("D_MATH_FN", "bool", "d_interval_is_valid", [(IV, "_interval")]),
-    ("D_MATH_FN", "bool", "d_interval_is_discrete", [(IV, "_interval")]),
-    ("D_MATH_FN", "bool", "d_interval_is_empty", [(IV, "_interval")]),
-    ("D_MATH_FN", "@T@", "d_interval_inclusive_lower", [(IV, "_interval")]),
-    ("D_MATH_FN", "@T@", "d_interval_inclusive_upper", [(IV, "_interval")]),
-    ("D_MATH_FN", "@T@", "d_interval_first", [(IV, "_interval")]),
-    ("D_MATH_FN", "@T@", "d_interval_last", [(IV, "_interval")]),
-    ("D_MATH_FN", "dj_math_umax", "d_interval_count", [(IV, "_interval")]),
-    ("D_MATH_FN", "@T@", "d_interval_at", [(IV, "_interval"), ("dj_math_umax", "_index")]),
-    ("D_MATH_FN", "bool", "d_interval_contains_in_range", [(IV, "_interval"), ("@T@", "_value")]),
-    ("D_MATH_FN", "bool", "d_interval_contains", [(IV, "_interval"), ("@T@", "_value")]),
-    ("D_MATH_FN", "@T@", "d_interval_clamp", [(IV, "_interval"), ("@T@", "_value")]),
-    ("D_MATH_FN", "@T@", "d_interval_clamp_nearest", [(IV, "_interval"), ("@T@", "_value")]),
-    ("D_MATH_FN", "dj_math_umax", "d_interval_index_of", [(IV, "_interval"), ("@T@", "_value")]),
-    ("D_MATH_FN", "bool", "d_interval_overlaps", [(IV, "_left"), (IV, "_right")]),
-    ("D_MATH_FN", "bool", "d_interval_overlaps_continuous", [(IV, "_left"), (IV, "_right")]),
-    ("D_MATH_FN", "bool", "d_interval_intersects", [(IV, "_left"), (IV, "_right")]),
-    ("D_MATH_FN", "struct dj_math_ratio", "d_interval_normalize_terms", [(IV, "_interval"), ("@T@", "_value")]),
-    ("D_MATH_FN", "struct dj_math_ratio", "d_interval_normalize_effective_terms", [(IV, "_interval"), ("@T@", "_value")]),
-    ("D_MATH_FN", "struct dj_math_ratio", "d_interval_normalize_discrete_terms", [(IV, "_interval"), ("@T@", "_value")]),
-    ("D_MATH_FN_RT", "size_t", "d_interval_format", [("char*", "_buffer"), ("size_t", "_capacity"), (IV, "_interval")]),
+    ("D_MATH_FN", IV, "d_interval_make_dbl", [("@T@", "_lower"), ("@T@", "_upper"), ("unsigned", "_bounds"), ("@T@", "_step")]),
+    ("D_MATH_FN", "bool", "d_interval_is_valid_dbl", [(IV, "_interval")]),
+    ("D_MATH_FN", "bool", "d_interval_is_discrete_dbl", [(IV, "_interval")]),
+    ("D_MATH_FN", "bool", "d_interval_is_empty_dbl", [(IV, "_interval")]),
+    ("D_MATH_FN", "@T@", "d_interval_inclusive_lower_dbl", [(IV, "_interval")]),
+    ("D_MATH_FN", "@T@", "d_interval_inclusive_upper_dbl", [(IV, "_interval")]),
+    ("D_MATH_FN", "@T@", "d_interval_first_dbl", [(IV, "_interval")]),
+    ("D_MATH_FN", "@T@", "d_interval_last_dbl", [(IV, "_interval")]),
+    ("D_MATH_FN", "dj_math_umax", "d_interval_count_dbl", [(IV, "_interval")]),
+    ("D_MATH_FN", "@T@", "d_interval_at_dbl", [(IV, "_interval"), ("dj_math_umax", "_index")]),
+    ("D_MATH_FN", "bool", "d_interval_contains_in_range_dbl", [(IV, "_interval"), ("@T@", "_value")]),
+    ("D_MATH_FN", "bool", "d_interval_contains_dbl", [(IV, "_interval"), ("@T@", "_value")]),
+    ("D_MATH_FN", "@T@", "d_interval_clamp_dbl", [(IV, "_interval"), ("@T@", "_value")]),
+    ("D_MATH_FN", "@T@", "d_interval_clamp_nearest_dbl", [(IV, "_interval"), ("@T@", "_value")]),
+    ("D_MATH_FN", "dj_math_umax", "d_interval_index_of_dbl", [(IV, "_interval"), ("@T@", "_value")]),
+    ("D_MATH_FN", "bool", "d_interval_overlaps_dbl", [(IV, "_left"), (IV, "_right")]),
+    ("D_MATH_FN", "bool", "d_interval_overlaps_continuous_dbl", [(IV, "_left"), (IV, "_right")]),
+    ("D_MATH_FN", "bool", "d_interval_intersects_dbl", [(IV, "_left"), (IV, "_right")]),
+    ("D_MATH_FN", "struct dj_math_ratio", "d_interval_normalize_terms_dbl", [(IV, "_interval"), ("@T@", "_value")]),
+    ("D_MATH_FN", "struct dj_math_ratio", "d_interval_normalize_effective_terms_dbl", [(IV, "_interval"), ("@T@", "_value")]),
+    ("D_MATH_FN", "struct dj_math_ratio", "d_interval_normalize_discrete_terms_dbl", [(IV, "_interval"), ("@T@", "_value")]),
+    ("D_MATH_FN_RT", "size_t", "d_interval_format_dbl", [("char*", "_buffer"), ("size_t", "_capacity"), (IV, "_interval")]),
 ]
 
 
@@ -343,7 +394,7 @@ def align_params(text):
     """each parameter list written one parameter a line - a function's name
     and its "(" alone on a line, a ")" closing it at the margin - with its
     names in one column, one space past its longest type, as the owner
-    aligned cmat.h's on 2026.11.21 (S435): the templates align them for the
+    aligned complex_matrix.h's on 2026.11.21 (S435): the templates align them for the
     placeholders, so each family's types and suffixes shift them. A list
     holding a comment, a function pointer or a default is left as it is."""
     import re

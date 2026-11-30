@@ -25,7 +25,7 @@
 * path:      /tests/djinterp/cpp/modules/math/t_constants_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.08
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/cpp/modules/math/constants.hpp"  // tested
 // djinterp
@@ -231,16 +231,16 @@ namespace
                                       d_math_sqrt_c(3.0))),
                         "double: sqrt2, sqrt3 as the C core's");
         D_TESTS_EXPECT( (d_tests_same(dk::of<float>::e(),
-                                      d_math_f_exp_c(1.0f))) &&
+                                      d_math_exp_c_f(1.0f))) &&
                         (d_tests_same(dk::of<float>::ln2(),
-                                      d_math_f_log_c(2.0f))) &&
+                                      d_math_log_c_f(2.0f))) &&
                         (d_tests_same(dk::of<float>::ln10(),
-                                      d_math_f_log_c(10.0f))) &&
+                                      d_math_log_c_f(10.0f))) &&
                         (d_tests_same(dk::of<float>::sqrt2(),
-                                      d_math_f_sqrt_c(2.0f))),
+                                      d_math_sqrt_c_f(2.0f))),
                         "float: e, ln2, ln10, sqrt2 as the C core's");
         D_TESTS_EXPECT(d_tests_same(dk::of<long double>::sqrt2(),
-                                    d_math_ld_sqrt_c(2.0L)),
+                                    d_math_sqrt_c_ldbl(2.0L)),
                        "long double: sqrt2 as the C core's");
 
         // the default type is double; any arithmetic type converts once

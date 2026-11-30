@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/c/modules/math/coord_f.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*
@@ -41,7 +41,7 @@ TABLE OF CONTENTS
 #define DJINTERP_C_MATH_COORD_F_H 1
 
 // djinterp
-#include "./circular.h"      // d_math_sin, _cos and their _c forms, double's
+#include "./circular.h"      // d_math_sin_dbl, _cos and their _c forms, double's
 #include "./elementary.h"    // d_math_*_sqrt, _sin, _cos and their _c forms
 #include "./math_common.h"   // D_MATH_FN
 #include "./remainder.h"     // d_math_*_fmod_c
@@ -69,15 +69,15 @@ TABLE OF CONTENTS
 //------------------------------------------------------------------------------
 // Exact: the remainder is fmod_c's, which is fmod's, so one form serves.
 
-// d_coord_f_normalize_angle
+// d_coord_normalize_angle_f
 //   _angle in [0, 2 pi): its remainder by 2 pi, a negative one moved up.
 D_MATH_FN float
-d_coord_f_normalize_angle(
+d_coord_normalize_angle_f(
     float _angle
 )
 {
     const float two_pi = (float)2 * (float)3.14159265358979323846L;
-    float       result = d_math_f_fmod_c(_angle, two_pi);
+    float       result = d_math_fmod_c_f(_angle, two_pi);
 
     // a negative remainder: one turn up
     if (result < (float)0)
@@ -88,11 +88,11 @@ d_coord_f_normalize_angle(
     return result;
 }
 
-// d_coord_f_polar_canonicalize
+// d_coord_polar_canonicalize_f
 //   _out = _p with r >= 0 (a negative r turned a half turn) and theta in
 // [0, 2 pi).
 D_MATH_FN void
-d_coord_f_polar_canonicalize(
+d_coord_polar_canonicalize_f(
     float*       _out,
     const float* _p
 )
@@ -108,15 +108,15 @@ d_coord_f_polar_canonicalize(
     }
 
     _out[0] = r;
-    _out[1] = d_coord_f_normalize_angle(t);
+    _out[1] = d_coord_normalize_angle_f(t);
 
     return;
 }
 
-// d_coord_f_cylindrical_canonicalize
+// d_coord_cylindrical_canonicalize_f
 //   _out = _p with rho >= 0 and phi in [0, 2 pi).
 D_MATH_FN void
-d_coord_f_cylindrical_canonicalize(
+d_coord_cylindrical_canonicalize_f(
     float*       _out,
     const float* _p
 )
@@ -132,18 +132,18 @@ d_coord_f_cylindrical_canonicalize(
     }
 
     _out[0] = r;
-    _out[1] = d_coord_f_normalize_angle(f);
+    _out[1] = d_coord_normalize_angle_f(f);
     _out[2] = _p[2];
 
     return;
 }
 
-// d_coord_f_spherical_canonicalize
+// d_coord_spherical_canonicalize_f
 //   _out = _p with r >= 0, theta in [0, pi] and phi in [0, 2 pi): a negative
 // r turned through the origin, a theta past pi folded back with phi a half
 // turn round.
 D_MATH_FN void
-d_coord_f_spherical_canonicalize(
+d_coord_spherical_canonicalize_f(
     float*       _out,
     const float* _p
 )
@@ -161,7 +161,7 @@ d_coord_f_spherical_canonicalize(
         t = pi - t;
     }
 
-    t = d_math_f_fmod_c(t, two_pi);
+    t = d_math_fmod_c_f(t, two_pi);
 
     // a negative remainder: one turn up
     if (t < (float)0)
@@ -176,7 +176,7 @@ d_coord_f_spherical_canonicalize(
         f += pi;
     }
 
-    f = d_math_f_fmod_c(f, two_pi);
+    f = d_math_fmod_c_f(f, two_pi);
 
     // a negative remainder: one turn up
     if (f < (float)0)
@@ -196,17 +196,17 @@ d_coord_f_spherical_canonicalize(
 // Each needs a root or a sine, and comes twice: the _c form a constant
 // expression from C++14, the plain one on the C library's.
 
-// d_coord_f_polar_to_cartesian_c
+// d_coord_polar_to_cartesian_c_f
 //   _out = (r cos theta, r sin theta).
 D_MATH_FN void
-d_coord_f_polar_to_cartesian_c(
+d_coord_polar_to_cartesian_c_f(
     float*       _out,
     const float* _p
 )
 {
     const float r = _p[0];
-    const float c = d_math_f_cos_c(_p[1]);
-    const float s = d_math_f_sin_c(_p[1]);
+    const float c = d_math_cos_c_f(_p[1]);
+    const float s = d_math_sin_c_f(_p[1]);
 
     _out[0] = r * c;
     _out[1] = r * s;
@@ -214,10 +214,10 @@ d_coord_f_polar_to_cartesian_c(
     return;
 }
 
-// d_coord_f_polar_from_cartesian_c
+// d_coord_polar_from_cartesian_c_f
 //   _out = (sqrt(x^2 + y^2), atan2(y, x)).
 D_MATH_FN void
-d_coord_f_polar_from_cartesian_c(
+d_coord_polar_from_cartesian_c_f(
     float*       _out,
     const float* _c
 )
@@ -228,16 +228,16 @@ d_coord_f_polar_from_cartesian_c(
     const float yy  = y * y;
     const float sum = xx + yy;
 
-    _out[0] = d_math_f_sqrt_c(sum);
-    _out[1] = d_math_f_atan2_c(y, x);
+    _out[0] = d_math_sqrt_c_f(sum);
+    _out[1] = d_math_atan2_c_f(y, x);
 
     return;
 }
 
-// d_coord_f_polar_distance_c
+// d_coord_polar_distance_c_f
 //   sqrt(r1^2 + r2^2 - 2 r1 r2 cos(theta1 - theta2)), the law of cosines.
 D_MATH_FN float
-d_coord_f_polar_distance_c(
+d_coord_polar_distance_c_f(
     const float* _a,
     const float* _b
 )
@@ -250,23 +250,23 @@ d_coord_f_polar_distance_c(
     const float s    = p1 + p2;
     const float q1   = (float)2 * r1;
     const float q2   = q1 * r2;
-    const float q3   = q2 * d_math_f_cos_c(dt);
+    const float q3   = q2 * d_math_cos_c_f(dt);
     const float diff = s - q3;
 
-    return d_math_f_sqrt_c(diff);
+    return d_math_sqrt_c_f(diff);
 }
 
-// d_coord_f_cylindrical_to_cartesian_c
+// d_coord_cylindrical_to_cartesian_c_f
 //   _out = (rho cos phi, rho sin phi, z).
 D_MATH_FN void
-d_coord_f_cylindrical_to_cartesian_c(
+d_coord_cylindrical_to_cartesian_c_f(
     float*       _out,
     const float* _p
 )
 {
     const float r = _p[0];
-    const float c = d_math_f_cos_c(_p[1]);
-    const float s = d_math_f_sin_c(_p[1]);
+    const float c = d_math_cos_c_f(_p[1]);
+    const float s = d_math_sin_c_f(_p[1]);
     const float z = _p[2];
 
     _out[0] = r * c;
@@ -276,10 +276,10 @@ d_coord_f_cylindrical_to_cartesian_c(
     return;
 }
 
-// d_coord_f_cylindrical_from_cartesian_c
+// d_coord_cylindrical_from_cartesian_c_f
 //   _out = (sqrt(x^2 + y^2), atan2(y, x), z).
 D_MATH_FN void
-d_coord_f_cylindrical_from_cartesian_c(
+d_coord_cylindrical_from_cartesian_c_f(
     float*       _out,
     const float* _c
 )
@@ -291,17 +291,17 @@ d_coord_f_cylindrical_from_cartesian_c(
     const float yy  = y * y;
     const float sum = xx + yy;
 
-    _out[0] = d_math_f_sqrt_c(sum);
-    _out[1] = d_math_f_atan2_c(y, x);
+    _out[0] = d_math_sqrt_c_f(sum);
+    _out[1] = d_math_atan2_c_f(y, x);
     _out[2] = z;
 
     return;
 }
 
-// d_coord_f_cylindrical_to_spherical_c
+// d_coord_cylindrical_to_spherical_c_f
 //   _out = (sqrt(rho^2 + z^2), atan2(rho, z), phi).
 D_MATH_FN void
-d_coord_f_cylindrical_to_spherical_c(
+d_coord_cylindrical_to_spherical_c_f(
     float*       _out,
     const float* _p
 )
@@ -313,24 +313,24 @@ d_coord_f_cylindrical_to_spherical_c(
     const float zz  = z * z;
     const float sum = rr + zz;
 
-    _out[0] = d_math_f_sqrt_c(sum);
-    _out[1] = d_math_f_atan2_c(r, z);
+    _out[0] = d_math_sqrt_c_f(sum);
+    _out[1] = d_math_atan2_c_f(r, z);
     _out[2] = f;
 
     return;
 }
 
-// d_coord_f_spherical_to_cylindrical_c
+// d_coord_spherical_to_cylindrical_c_f
 //   _out = (r sin theta, phi, r cos theta).
 D_MATH_FN void
-d_coord_f_spherical_to_cylindrical_c(
+d_coord_spherical_to_cylindrical_c_f(
     float*       _out,
     const float* _p
 )
 {
     const float r = _p[0];
-    const float s = d_math_f_sin_c(_p[1]);
-    const float c = d_math_f_cos_c(_p[1]);
+    const float s = d_math_sin_c_f(_p[1]);
+    const float c = d_math_cos_c_f(_p[1]);
     const float f = _p[2];
 
     _out[0] = r * s;
@@ -340,10 +340,10 @@ d_coord_f_spherical_to_cylindrical_c(
     return;
 }
 
-// d_coord_f_cylindrical_distance_c
+// d_coord_cylindrical_distance_c_f
 //   sqrt(r1^2 + r2^2 - 2 r1 r2 cos(phi1 - phi2) + (z1 - z2)^2).
 D_MATH_FN float
-d_coord_f_cylindrical_distance_c(
+d_coord_cylindrical_distance_c_f(
     const float* _a,
     const float* _b
 )
@@ -357,18 +357,18 @@ d_coord_f_cylindrical_distance_c(
     const float s    = p1 + p2;
     const float q1   = (float)2 * r1;
     const float q2   = q1 * r2;
-    const float q3   = q2 * d_math_f_cos_c(dp);
+    const float q3   = q2 * d_math_cos_c_f(dp);
     const float diff = s - q3;
     const float zz   = dz * dz;
     const float all  = diff + zz;
 
-    return d_math_f_sqrt_c(all);
+    return d_math_sqrt_c_f(all);
 }
 
-// d_coord_f_cylindrical_norm_c
+// d_coord_cylindrical_norm_c_f
 //   sqrt(rho^2 + z^2), the distance from the origin.
 D_MATH_FN float
-d_coord_f_cylindrical_norm_c(
+d_coord_cylindrical_norm_c_f(
     const float* _p
 )
 {
@@ -376,22 +376,22 @@ d_coord_f_cylindrical_norm_c(
     const float zz  = _p[2] * _p[2];
     const float sum = rr + zz;
 
-    return d_math_f_sqrt_c(sum);
+    return d_math_sqrt_c_f(sum);
 }
 
-// d_coord_f_spherical_to_cartesian_c
+// d_coord_spherical_to_cartesian_c_f
 //   _out = (r sin theta cos phi, r sin theta sin phi, r cos theta).
 D_MATH_FN void
-d_coord_f_spherical_to_cartesian_c(
+d_coord_spherical_to_cartesian_c_f(
     float*       _out,
     const float* _p
 )
 {
     const float r   = _p[0];
-    const float st  = d_math_f_sin_c(_p[1]);
-    const float ct  = d_math_f_cos_c(_p[1]);
-    const float cp  = d_math_f_cos_c(_p[2]);
-    const float sp  = d_math_f_sin_c(_p[2]);
+    const float st  = d_math_sin_c_f(_p[1]);
+    const float ct  = d_math_cos_c_f(_p[1]);
+    const float cp  = d_math_cos_c_f(_p[2]);
+    const float sp  = d_math_sin_c_f(_p[2]);
     const float rst = r * st;
 
     _out[0] = rst * cp;
@@ -401,13 +401,13 @@ d_coord_f_spherical_to_cartesian_c(
     return;
 }
 
-// d_coord_f_spherical_from_cartesian_c
+// d_coord_spherical_from_cartesian_c_f
 //   _out = (r, atan2(sqrt(x^2 + y^2), z), atan2(y, x)), r = sqrt(x^2 + y^2 +
 // z^2); the origin for the origin. The polar angle is an arc-tangent, not
 // acos(z / r): near a pole acos's slope is unbounded, and a float point a
 // thousandth of a radian from the pole lost two percent of its angle.
 D_MATH_FN void
-d_coord_f_spherical_from_cartesian_c(
+d_coord_spherical_from_cartesian_c_f(
     float*       _out,
     const float* _c
 )
@@ -420,7 +420,7 @@ d_coord_f_spherical_from_cartesian_c(
     const float zz  = z * z;
     const float xy  = xx + yy;
     const float sum = xy + zz;
-    const float r   = d_math_f_sqrt_c(sum);
+    const float r   = d_math_sqrt_c_f(sum);
 
     // the origin has no angles: the origin
     if (r == (float)0)
@@ -433,20 +433,20 @@ d_coord_f_spherical_from_cartesian_c(
     }
 
     {
-        const float rho = d_math_f_sqrt_c(xy);
+        const float rho = d_math_sqrt_c_f(xy);
 
         _out[0] = r;
-        _out[1] = d_math_f_atan2_c(rho, z);
-        _out[2] = d_math_f_atan2_c(y, x);
+        _out[1] = d_math_atan2_c_f(rho, z);
+        _out[2] = d_math_atan2_c_f(y, x);
     }
 
     return;
 }
 
-// d_coord_f_spherical_distance_c
+// d_coord_spherical_distance_c_f
 //   the distance between two points, through their cartesian forms.
 D_MATH_FN float
-d_coord_f_spherical_distance_c(
+d_coord_spherical_distance_c_f(
     const float* _a,
     const float* _b
 )
@@ -454,8 +454,8 @@ d_coord_f_spherical_distance_c(
     float ca[3] = { (float)0, (float)0, (float)0 };
     float cb[3] = { (float)0, (float)0, (float)0 };
 
-    d_coord_f_spherical_to_cartesian_c(ca, _a);
-    d_coord_f_spherical_to_cartesian_c(cb, _b);
+    d_coord_spherical_to_cartesian_c_f(ca, _a);
+    d_coord_spherical_to_cartesian_c_f(cb, _b);
 
     {
         const float dx  = ca[0] - cb[0];
@@ -467,26 +467,26 @@ d_coord_f_spherical_distance_c(
         const float xy  = xx + yy;
         const float sum = xy + zz;
 
-        return d_math_f_sqrt_c(sum);
+        return d_math_sqrt_c_f(sum);
     }
 }
 
-// d_coord_f_spherical_angular_distance_c
+// d_coord_spherical_angular_distance_c_f
 //   the angle between two directions, by the Vincenty form: atan2 of the
 // cross product's length over the dot product, accurate at every angle.
 D_MATH_FN float
-d_coord_f_spherical_angular_distance_c(
+d_coord_spherical_angular_distance_c_f(
     const float* _a,
     const float* _b
 )
 {
-    const float st1 = d_math_f_sin_c(_a[1]);
-    const float ct1 = d_math_f_cos_c(_a[1]);
-    const float st2 = d_math_f_sin_c(_b[1]);
-    const float ct2 = d_math_f_cos_c(_b[1]);
+    const float st1 = d_math_sin_c_f(_a[1]);
+    const float ct1 = d_math_cos_c_f(_a[1]);
+    const float st2 = d_math_sin_c_f(_b[1]);
+    const float ct2 = d_math_cos_c_f(_b[1]);
     const float dp  = _a[2] - _b[2];
-    const float cdp = d_math_f_cos_c(dp);
-    const float sdp = d_math_f_sin_c(dp);
+    const float cdp = d_math_cos_c_f(dp);
+    const float sdp = d_math_sin_c_f(dp);
     // n1 = st2 sdp; n2 = st1 ct2 - ct1 st2 cdp
     const float n1  = st2 * sdp;
     const float a1  = st1 * ct2;
@@ -496,26 +496,26 @@ d_coord_f_spherical_angular_distance_c(
     const float n11 = n1 * n1;
     const float n22 = n2 * n2;
     const float nn  = n11 + n22;
-    const float num = d_math_f_sqrt_c(nn);
+    const float num = d_math_sqrt_c_f(nn);
     // den = ct1 ct2 + st1 st2 cdp
     const float c12 = ct1 * ct2;
     const float s12 = st1 * st2;
     const float s3  = s12 * cdp;
     const float den = c12 + s3;
 
-    return d_math_f_atan2_c(num, den);
+    return d_math_atan2_c_f(num, den);
 }
 
-// d_coord_f_spherical_scale_factors_c
+// d_coord_spherical_scale_factors_c_f
 //   _out = (1, r, r sin theta), the Lame coefficients.
 D_MATH_FN void
-d_coord_f_spherical_scale_factors_c(
+d_coord_spherical_scale_factors_c_f(
     float*       _out,
     const float* _p
 )
 {
     const float r  = _p[0];
-    const float st = d_math_f_sin_c(_p[1]);
+    const float st = d_math_sin_c_f(_p[1]);
 
     _out[0] = (float)1;
     _out[1] = r;
@@ -524,28 +524,28 @@ d_coord_f_spherical_scale_factors_c(
     return;
 }
 
-// d_coord_f_spherical_jacobian_c
+// d_coord_spherical_jacobian_c_f
 //   r^2 sin theta, the volume element.
 D_MATH_FN float
-d_coord_f_spherical_jacobian_c(
+d_coord_spherical_jacobian_c_f(
     const float* _p
 )
 {
     const float rr = _p[0] * _p[0];
 
-    return rr * d_math_f_sin_c(_p[1]);
+    return rr * d_math_sin_c_f(_p[1]);
 }
 
-// d_coord_f_spherical_gradient_scale_c
+// d_coord_spherical_gradient_scale_c_f
 //   _out = (1, 1 / r, 1 / (r sin theta)), 0 where the denominator is.
 D_MATH_FN void
-d_coord_f_spherical_gradient_scale_c(
+d_coord_spherical_gradient_scale_c_f(
     float*       _out,
     const float* _p
 )
 {
     const float r  = _p[0];
-    const float st = d_math_f_sin_c(_p[1]);
+    const float st = d_math_sin_c_f(_p[1]);
 
     _out[0] = (float)1;
     _out[1] = (r == (float)0) ? (float)0 : ((float)1 / r);
@@ -566,17 +566,17 @@ d_coord_f_spherical_gradient_scale_c(
     return;
 }
 
-// d_coord_f_polar_to_cartesian
+// d_coord_polar_to_cartesian_f
 //   _out = (r cos theta, r sin theta).
 D_MATH_FN_RT void
-d_coord_f_polar_to_cartesian(
+d_coord_polar_to_cartesian_f(
     float*       _out,
     const float* _p
 )
 {
     const float r = _p[0];
-    const float c = d_math_f_cos(_p[1]);
-    const float s = d_math_f_sin(_p[1]);
+    const float c = d_math_cos_f(_p[1]);
+    const float s = d_math_sin_f(_p[1]);
 
     _out[0] = r * c;
     _out[1] = r * s;
@@ -584,10 +584,10 @@ d_coord_f_polar_to_cartesian(
     return;
 }
 
-// d_coord_f_polar_from_cartesian
+// d_coord_polar_from_cartesian_f
 //   _out = (sqrt(x^2 + y^2), atan2(y, x)).
 D_MATH_FN_RT void
-d_coord_f_polar_from_cartesian(
+d_coord_polar_from_cartesian_f(
     float*       _out,
     const float* _c
 )
@@ -598,16 +598,16 @@ d_coord_f_polar_from_cartesian(
     const float yy  = y * y;
     const float sum = xx + yy;
 
-    _out[0] = d_math_f_sqrt(sum);
-    _out[1] = d_math_f_atan2(y, x);
+    _out[0] = d_math_sqrt_f(sum);
+    _out[1] = d_math_atan2_f(y, x);
 
     return;
 }
 
-// d_coord_f_polar_distance
+// d_coord_polar_distance_f
 //   sqrt(r1^2 + r2^2 - 2 r1 r2 cos(theta1 - theta2)), the law of cosines.
 D_MATH_FN_RT float
-d_coord_f_polar_distance(
+d_coord_polar_distance_f(
     const float* _a,
     const float* _b
 )
@@ -620,23 +620,23 @@ d_coord_f_polar_distance(
     const float s    = p1 + p2;
     const float q1   = (float)2 * r1;
     const float q2   = q1 * r2;
-    const float q3   = q2 * d_math_f_cos(dt);
+    const float q3   = q2 * d_math_cos_f(dt);
     const float diff = s - q3;
 
-    return d_math_f_sqrt(diff);
+    return d_math_sqrt_f(diff);
 }
 
-// d_coord_f_cylindrical_to_cartesian
+// d_coord_cylindrical_to_cartesian_f
 //   _out = (rho cos phi, rho sin phi, z).
 D_MATH_FN_RT void
-d_coord_f_cylindrical_to_cartesian(
+d_coord_cylindrical_to_cartesian_f(
     float*       _out,
     const float* _p
 )
 {
     const float r = _p[0];
-    const float c = d_math_f_cos(_p[1]);
-    const float s = d_math_f_sin(_p[1]);
+    const float c = d_math_cos_f(_p[1]);
+    const float s = d_math_sin_f(_p[1]);
     const float z = _p[2];
 
     _out[0] = r * c;
@@ -646,10 +646,10 @@ d_coord_f_cylindrical_to_cartesian(
     return;
 }
 
-// d_coord_f_cylindrical_from_cartesian
+// d_coord_cylindrical_from_cartesian_f
 //   _out = (sqrt(x^2 + y^2), atan2(y, x), z).
 D_MATH_FN_RT void
-d_coord_f_cylindrical_from_cartesian(
+d_coord_cylindrical_from_cartesian_f(
     float*       _out,
     const float* _c
 )
@@ -661,17 +661,17 @@ d_coord_f_cylindrical_from_cartesian(
     const float yy  = y * y;
     const float sum = xx + yy;
 
-    _out[0] = d_math_f_sqrt(sum);
-    _out[1] = d_math_f_atan2(y, x);
+    _out[0] = d_math_sqrt_f(sum);
+    _out[1] = d_math_atan2_f(y, x);
     _out[2] = z;
 
     return;
 }
 
-// d_coord_f_cylindrical_to_spherical
+// d_coord_cylindrical_to_spherical_f
 //   _out = (sqrt(rho^2 + z^2), atan2(rho, z), phi).
 D_MATH_FN_RT void
-d_coord_f_cylindrical_to_spherical(
+d_coord_cylindrical_to_spherical_f(
     float*       _out,
     const float* _p
 )
@@ -683,24 +683,24 @@ d_coord_f_cylindrical_to_spherical(
     const float zz  = z * z;
     const float sum = rr + zz;
 
-    _out[0] = d_math_f_sqrt(sum);
-    _out[1] = d_math_f_atan2(r, z);
+    _out[0] = d_math_sqrt_f(sum);
+    _out[1] = d_math_atan2_f(r, z);
     _out[2] = f;
 
     return;
 }
 
-// d_coord_f_spherical_to_cylindrical
+// d_coord_spherical_to_cylindrical_f
 //   _out = (r sin theta, phi, r cos theta).
 D_MATH_FN_RT void
-d_coord_f_spherical_to_cylindrical(
+d_coord_spherical_to_cylindrical_f(
     float*       _out,
     const float* _p
 )
 {
     const float r = _p[0];
-    const float s = d_math_f_sin(_p[1]);
-    const float c = d_math_f_cos(_p[1]);
+    const float s = d_math_sin_f(_p[1]);
+    const float c = d_math_cos_f(_p[1]);
     const float f = _p[2];
 
     _out[0] = r * s;
@@ -710,10 +710,10 @@ d_coord_f_spherical_to_cylindrical(
     return;
 }
 
-// d_coord_f_cylindrical_distance
+// d_coord_cylindrical_distance_f
 //   sqrt(r1^2 + r2^2 - 2 r1 r2 cos(phi1 - phi2) + (z1 - z2)^2).
 D_MATH_FN_RT float
-d_coord_f_cylindrical_distance(
+d_coord_cylindrical_distance_f(
     const float* _a,
     const float* _b
 )
@@ -727,18 +727,18 @@ d_coord_f_cylindrical_distance(
     const float s    = p1 + p2;
     const float q1   = (float)2 * r1;
     const float q2   = q1 * r2;
-    const float q3   = q2 * d_math_f_cos(dp);
+    const float q3   = q2 * d_math_cos_f(dp);
     const float diff = s - q3;
     const float zz   = dz * dz;
     const float all  = diff + zz;
 
-    return d_math_f_sqrt(all);
+    return d_math_sqrt_f(all);
 }
 
-// d_coord_f_cylindrical_norm
+// d_coord_cylindrical_norm_f
 //   sqrt(rho^2 + z^2), the distance from the origin.
 D_MATH_FN_RT float
-d_coord_f_cylindrical_norm(
+d_coord_cylindrical_norm_f(
     const float* _p
 )
 {
@@ -746,22 +746,22 @@ d_coord_f_cylindrical_norm(
     const float zz  = _p[2] * _p[2];
     const float sum = rr + zz;
 
-    return d_math_f_sqrt(sum);
+    return d_math_sqrt_f(sum);
 }
 
-// d_coord_f_spherical_to_cartesian
+// d_coord_spherical_to_cartesian_f
 //   _out = (r sin theta cos phi, r sin theta sin phi, r cos theta).
 D_MATH_FN_RT void
-d_coord_f_spherical_to_cartesian(
+d_coord_spherical_to_cartesian_f(
     float*       _out,
     const float* _p
 )
 {
     const float r   = _p[0];
-    const float st  = d_math_f_sin(_p[1]);
-    const float ct  = d_math_f_cos(_p[1]);
-    const float cp  = d_math_f_cos(_p[2]);
-    const float sp  = d_math_f_sin(_p[2]);
+    const float st  = d_math_sin_f(_p[1]);
+    const float ct  = d_math_cos_f(_p[1]);
+    const float cp  = d_math_cos_f(_p[2]);
+    const float sp  = d_math_sin_f(_p[2]);
     const float rst = r * st;
 
     _out[0] = rst * cp;
@@ -771,13 +771,13 @@ d_coord_f_spherical_to_cartesian(
     return;
 }
 
-// d_coord_f_spherical_from_cartesian
+// d_coord_spherical_from_cartesian_f
 //   _out = (r, atan2(sqrt(x^2 + y^2), z), atan2(y, x)), r = sqrt(x^2 + y^2 +
 // z^2); the origin for the origin. The polar angle is an arc-tangent, not
 // acos(z / r): near a pole acos's slope is unbounded, and a float point a
 // thousandth of a radian from the pole lost two percent of its angle.
 D_MATH_FN_RT void
-d_coord_f_spherical_from_cartesian(
+d_coord_spherical_from_cartesian_f(
     float*       _out,
     const float* _c
 )
@@ -790,7 +790,7 @@ d_coord_f_spherical_from_cartesian(
     const float zz  = z * z;
     const float xy  = xx + yy;
     const float sum = xy + zz;
-    const float r   = d_math_f_sqrt(sum);
+    const float r   = d_math_sqrt_f(sum);
 
     // the origin has no angles: the origin
     if (r == (float)0)
@@ -803,20 +803,20 @@ d_coord_f_spherical_from_cartesian(
     }
 
     {
-        const float rho = d_math_f_sqrt(xy);
+        const float rho = d_math_sqrt_f(xy);
 
         _out[0] = r;
-        _out[1] = d_math_f_atan2(rho, z);
-        _out[2] = d_math_f_atan2(y, x);
+        _out[1] = d_math_atan2_f(rho, z);
+        _out[2] = d_math_atan2_f(y, x);
     }
 
     return;
 }
 
-// d_coord_f_spherical_distance
+// d_coord_spherical_distance_f
 //   the distance between two points, through their cartesian forms.
 D_MATH_FN_RT float
-d_coord_f_spherical_distance(
+d_coord_spherical_distance_f(
     const float* _a,
     const float* _b
 )
@@ -824,8 +824,8 @@ d_coord_f_spherical_distance(
     float ca[3] = { (float)0, (float)0, (float)0 };
     float cb[3] = { (float)0, (float)0, (float)0 };
 
-    d_coord_f_spherical_to_cartesian(ca, _a);
-    d_coord_f_spherical_to_cartesian(cb, _b);
+    d_coord_spherical_to_cartesian_f(ca, _a);
+    d_coord_spherical_to_cartesian_f(cb, _b);
 
     {
         const float dx  = ca[0] - cb[0];
@@ -837,26 +837,26 @@ d_coord_f_spherical_distance(
         const float xy  = xx + yy;
         const float sum = xy + zz;
 
-        return d_math_f_sqrt(sum);
+        return d_math_sqrt_f(sum);
     }
 }
 
-// d_coord_f_spherical_angular_distance
+// d_coord_spherical_angular_distance_f
 //   the angle between two directions, by the Vincenty form: atan2 of the
 // cross product's length over the dot product, accurate at every angle.
 D_MATH_FN_RT float
-d_coord_f_spherical_angular_distance(
+d_coord_spherical_angular_distance_f(
     const float* _a,
     const float* _b
 )
 {
-    const float st1 = d_math_f_sin(_a[1]);
-    const float ct1 = d_math_f_cos(_a[1]);
-    const float st2 = d_math_f_sin(_b[1]);
-    const float ct2 = d_math_f_cos(_b[1]);
+    const float st1 = d_math_sin_f(_a[1]);
+    const float ct1 = d_math_cos_f(_a[1]);
+    const float st2 = d_math_sin_f(_b[1]);
+    const float ct2 = d_math_cos_f(_b[1]);
     const float dp  = _a[2] - _b[2];
-    const float cdp = d_math_f_cos(dp);
-    const float sdp = d_math_f_sin(dp);
+    const float cdp = d_math_cos_f(dp);
+    const float sdp = d_math_sin_f(dp);
     // n1 = st2 sdp; n2 = st1 ct2 - ct1 st2 cdp
     const float n1  = st2 * sdp;
     const float a1  = st1 * ct2;
@@ -866,26 +866,26 @@ d_coord_f_spherical_angular_distance(
     const float n11 = n1 * n1;
     const float n22 = n2 * n2;
     const float nn  = n11 + n22;
-    const float num = d_math_f_sqrt(nn);
+    const float num = d_math_sqrt_f(nn);
     // den = ct1 ct2 + st1 st2 cdp
     const float c12 = ct1 * ct2;
     const float s12 = st1 * st2;
     const float s3  = s12 * cdp;
     const float den = c12 + s3;
 
-    return d_math_f_atan2(num, den);
+    return d_math_atan2_f(num, den);
 }
 
-// d_coord_f_spherical_scale_factors
+// d_coord_spherical_scale_factors_f
 //   _out = (1, r, r sin theta), the Lame coefficients.
 D_MATH_FN_RT void
-d_coord_f_spherical_scale_factors(
+d_coord_spherical_scale_factors_f(
     float*       _out,
     const float* _p
 )
 {
     const float r  = _p[0];
-    const float st = d_math_f_sin(_p[1]);
+    const float st = d_math_sin_f(_p[1]);
 
     _out[0] = (float)1;
     _out[1] = r;
@@ -894,28 +894,28 @@ d_coord_f_spherical_scale_factors(
     return;
 }
 
-// d_coord_f_spherical_jacobian
+// d_coord_spherical_jacobian_f
 //   r^2 sin theta, the volume element.
 D_MATH_FN_RT float
-d_coord_f_spherical_jacobian(
+d_coord_spherical_jacobian_f(
     const float* _p
 )
 {
     const float rr = _p[0] * _p[0];
 
-    return rr * d_math_f_sin(_p[1]);
+    return rr * d_math_sin_f(_p[1]);
 }
 
-// d_coord_f_spherical_gradient_scale
+// d_coord_spherical_gradient_scale_f
 //   _out = (1, 1 / r, 1 / (r sin theta)), 0 where the denominator is.
 D_MATH_FN_RT void
-d_coord_f_spherical_gradient_scale(
+d_coord_spherical_gradient_scale_f(
     float*       _out,
     const float* _p
 )
 {
     const float r  = _p[0];
-    const float st = d_math_f_sin(_p[1]);
+    const float st = d_math_sin_f(_p[1]);
 
     _out[0] = (float)1;
     _out[1] = (r == (float)0) ? (float)0 : ((float)1 / r);

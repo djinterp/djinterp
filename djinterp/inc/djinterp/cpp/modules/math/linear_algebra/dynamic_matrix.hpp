@@ -65,7 +65,7 @@
 * path:      /inc/djinterp/cpp/modules/math/linear_algebra/dynamic_matrix.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.23
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*
@@ -559,7 +559,7 @@ public:
     }
 
     // power: integer matrix power (square only); _n == 0 yields the
-    // identity; otherwise the C core's, by squaring (d_mat_power): from the
+    // identity; otherwise the C core's, by squaring (d_matrix_power): from the
     // exponent's highest bit down, the power squared, then times A on the
     // left where the bit is 1.
     dynamic_matrix

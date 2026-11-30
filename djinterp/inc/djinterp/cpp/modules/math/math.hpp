@@ -42,8 +42,8 @@
 *   number_traits.hpp - what generic code needs of a number type, the type
 *                     two numbers combine to, and the concept number
 *   complex.hpp     - complex numbers: math::complex<T>, of float, double
-*                     and long double, the C core's cplx.h's face
-*   quaternion.hpp  - the one quaternion, math::quaternion<T>, quat.h's
+*                     and long double, the C core's complex_number.h's face
+*   quaternion.hpp  - the one quaternion, math::quaternion<T>, quaternion.h's
 *                     face; linalg::quaternion is it (S398)
 *   numeric_compare.hpp - numbers written as text, compared exactly
 *   linear_algebra/ - vectors, matrices, dynamic matrices, decompositions,
@@ -76,7 +76,7 @@
 * path:      /inc/djinterp/cpp/modules/math/math.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.04.24
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 #ifndef DJINTERP_MATH_MATH_HPP

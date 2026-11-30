@@ -511,25 +511,25 @@ SCALAR_TAIL = r"""
 """
 
 SCALAR_OVERLOADS = [
-    ("D_MATH_FN", "@T@", "d_math_abs_c", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_copysign_c", [("@T@", "_x"), ("@T@", "_y")]),
-    ("D_MATH_FN", "bool", "d_math_is_finite_c", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_abs", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_copysign", [("@T@", "_x"), ("@T@", "_y")]),
-    ("D_MATH_FN_RT", "bool", "d_math_is_finite", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_min", [("@T@", "_x"), ("@T@", "_y")]),
-    ("D_MATH_FN", "@T@", "d_math_max", [("@T@", "_x"), ("@T@", "_y")]),
-    ("D_MATH_FN", "@T@", "d_math_min_num", [("@T@", "_x"), ("@T@", "_y")]),
-    ("D_MATH_FN", "@T@", "d_math_max_num", [("@T@", "_x"), ("@T@", "_y")]),
-    ("D_MATH_FN", "@T@", "d_math_clamp",
+    ("D_MATH_FN", "@T@", "d_math_abs_c_dbl", [("@T@", "_x")]),
+    ("D_MATH_FN", "@T@", "d_math_copysign_c_dbl", [("@T@", "_x"), ("@T@", "_y")]),
+    ("D_MATH_FN", "bool", "d_math_is_finite_c_dbl", [("@T@", "_x")]),
+    ("D_MATH_FN_RT", "@T@", "d_math_abs_dbl", [("@T@", "_x")]),
+    ("D_MATH_FN_RT", "@T@", "d_math_copysign_dbl", [("@T@", "_x"), ("@T@", "_y")]),
+    ("D_MATH_FN_RT", "bool", "d_math_is_finite_dbl", [("@T@", "_x")]),
+    ("D_MATH_FN", "@T@", "d_math_min_dbl", [("@T@", "_x"), ("@T@", "_y")]),
+    ("D_MATH_FN", "@T@", "d_math_max_dbl", [("@T@", "_x"), ("@T@", "_y")]),
+    ("D_MATH_FN", "@T@", "d_math_min_num_dbl", [("@T@", "_x"), ("@T@", "_y")]),
+    ("D_MATH_FN", "@T@", "d_math_max_num_dbl", [("@T@", "_x"), ("@T@", "_y")]),
+    ("D_MATH_FN", "@T@", "d_math_clamp_dbl",
      [("@T@", "_x"), ("@T@", "_lo"), ("@T@", "_hi")]),
-    ("D_MATH_FN", "@T@", "d_math_lerp",
+    ("D_MATH_FN", "@T@", "d_math_lerp_dbl",
      [("@T@", "_a"), ("@T@", "_b"), ("@T@", "_t")]),
-    ("D_MATH_FN", "@T@", "d_math_ldexp_c", [("@T@", "_x"), ("int", "_n")]),
-    ("D_MATH_FN", "@T@", "d_math_frexp_c",
+    ("D_MATH_FN", "@T@", "d_math_ldexp_c_dbl", [("@T@", "_x"), ("int", "_n")]),
+    ("D_MATH_FN", "@T@", "d_math_frexp_c_dbl",
      [("@T@", "_x"), ("int*", "_exponent")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_ldexp", [("@T@", "_x"), ("int", "_n")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_frexp",
+    ("D_MATH_FN_RT", "@T@", "d_math_ldexp_dbl", [("@T@", "_x"), ("int", "_n")]),
+    ("D_MATH_FN_RT", "@T@", "d_math_frexp_dbl",
      [("@T@", "_x"), ("int*", "_exponent")]),
 ]
 
@@ -561,7 +561,7 @@ def scalar():
         "a constant expression from C++14, and the plain form the C library's,",
         "the two agreeing bit for bit; the rest, which C99 lacks, once.",
     ]
-    text = banner("scalar.h", lines, "2026.11.24", "2026.11.24")
+    text = banner("scalar.h", lines, "2026.11.24", "2026.11.28")
     text += "\n" + SCALAR_HEAD
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):
         body = SCALAR_TEMPLATE.replace("@SECTION@", str(i + 1)).replace(

@@ -30,11 +30,11 @@ It writes, each into inc/djinterp/c/modules/math/:
                      same two forms
   nearest_integer.h  floor, ceil, trunc and round: exact, over the whole
                      range, in the same two forms
-  vec.h              fixed-size vectors, the C core of
+  vector.h              fixed-size vectors, the C core of
                      linear_algebra/vector.hpp
-  mat.h              fixed-size matrices, the C core of
+  matrix.h              fixed-size matrices, the C core of
                      linear_algebra/matrix.hpp
-  quat.h             quaternions, the C core of both quaternion headers
+  quaternion.h             quaternions, the C core of both quaternion headers
   coord.h            coordinate systems, the C core of math/coordinate/*.hpp
   isect.h            ray intersections, the C core of the geometry headers'
                      ray tests
@@ -42,13 +42,13 @@ It writes, each into inc/djinterp/c/modules/math/:
                      shape_2d.hpp
   decomp.h           LU, QR and Cholesky, the C core of
                      linear_algebra/decomposition.hpp
-  cplx.h             complex numbers: the complex type, its arithmetic and
+  complex_number.h             complex numbers: the complex type, its arithmetic and
                      C99's complex functions, the C core of complex.hpp
-  cmat.h             complex matrices: LU, inverse, solution and eigensystems
+  complex_matrix.h             complex matrices: LU, inverse, solution and eigensystems
 
-The eight largest - decomp.h, cmat.h, cplx.h, quat.h, vec.h, coord.h, mat.h
+The eight largest - decomp.h, complex_matrix.h, complex_number.h, quaternion.h, vector.h, coord.h, matrix.h
 and exponential.h - are written in parts of at most about 4,000 lines (S436),
-each a header that stands alone (decomp_f.h, decomp_f_eigen_c.h, ...), and
+each a header that stands alone (decomp_f.h, decomp_f_eigensystem_c.h, ...), and
 the header of the name includes them in order: SPLITS, below, names them.
 
 usage:  scripts/gen_c_math_float.py           write every header

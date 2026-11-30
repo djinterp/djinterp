@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/c/modules/math/rational.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*
@@ -115,7 +115,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "./math_common.h"   // D_MATH_FN, dj_math_imax, dj_math_umax,
                              // D_MATH_IMAX_MAX, D_MATH_UMAX_MAX
-#include "./float_order.h"   // d_internal_math_f_pow2 ... _ld_pow2
+#include "./float_order.h"   // d_internal_math_pow2_f ... _ld_pow2
 
 
 //==============================================================================
@@ -1131,12 +1131,12 @@ d_internal_rational_build_f(
 )
 {
     const float word  =
-        d_internal_math_f_pow2((int)D_INTERNAL_RATIONAL_WORD_BITS);
+        d_internal_math_pow2_f((int)D_INTERNAL_RATIONAL_WORD_BITS);
     const float high  = (float)_r.mantissa.hi;
     const float low   = (float)_r.mantissa.lo;
     const float upper = high * word;
     const float whole = upper + low;
-    const float value = whole * d_internal_math_f_pow2(_r.exponent);
+    const float value = whole * d_internal_math_pow2_f(_r.exponent);
 
     return _negative ? -value : value;
 }
@@ -1148,12 +1148,12 @@ d_internal_rational_build_d(
 )
 {
     const double word  =
-        d_internal_math_pow2((int)D_INTERNAL_RATIONAL_WORD_BITS);
+        d_internal_math_pow2_dbl((int)D_INTERNAL_RATIONAL_WORD_BITS);
     const double high  = (double)_r.mantissa.hi;
     const double low   = (double)_r.mantissa.lo;
     const double upper = high * word;
     const double whole = upper + low;
-    const double value = whole * d_internal_math_pow2(_r.exponent);
+    const double value = whole * d_internal_math_pow2_dbl(_r.exponent);
 
     return _negative ? -value : value;
 }
@@ -1165,12 +1165,12 @@ d_internal_rational_build_ld(
 )
 {
     const long double word  =
-        d_internal_math_ld_pow2((int)D_INTERNAL_RATIONAL_WORD_BITS);
+        d_internal_math_pow2_ldbl((int)D_INTERNAL_RATIONAL_WORD_BITS);
     const long double high  = (long double)_r.mantissa.hi;
     const long double low   = (long double)_r.mantissa.lo;
     const long double upper = high * word;
     const long double whole = upper + low;
-    const long double value = whole * d_internal_math_ld_pow2(_r.exponent);
+    const long double value = whole * d_internal_math_pow2_ldbl(_r.exponent);
 
     return _negative ? -value : value;
 }

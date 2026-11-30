@@ -8,8 +8,8 @@
 * structural trait families (is_vector / is_matrix / is_square_matrix with
 * their _v and concept parallels), and the default comparison tolerance.
 *
-*   A FACE OVER THE C CORE. The kernels are c/math/vec.h's, mat.h's and
-* quat.h's, for float, double and long double; internal::linalg_kernel<Type>
+*   A FACE OVER THE C CORE. The kernels are c/math/vector.h's, matrix.h's and
+* quaternion.h's, for float, double and long double; internal::linalg_kernel<Type>
 * forwards to them through the overloads that name each kernel once for the
 * three, and for any other element type - an integer, a user's numeric type
 * - runs the same operations in the type's own arithmetic, taking a root
@@ -21,20 +21,20 @@
 * arc-cosine has no correctly rounded constant form, so an angle is the
 * library's at run time at every level, and a constant expression from C++20.
 *   math::complex<T> takes the generic path, its arithmetic the C core's
-* cplx.h's, and its determinant LU's with partial pivoting by magnitude, as
-* cmat.h's, rather than Bareiss's, which every other type there keeps: its
-* determinant and inverse are cmat.h's bit for bit (S315). Its sums -
+* complex_number.h's, and its determinant LU's with partial pivoting by magnitude, as
+* complex_matrix.h's, rather than Bareiss's, which every other type there keeps: its
+* determinant and inverse are complex_matrix.h's bit for bit (S315). Its sums -
 * dot, sum, the products, the trace and the power - are compensated as the
 * C families' are, each part rounded once from Dot2's or Sum2's pair by
-* vec.h's accumulator (linalg_sums), and its solve refined with extra
-* precision: both cmat.h's bit for bit, their _fast forms the formulas as
-* written, solve_fast cmat.h's elimination (S411). Every other type's sums
+* vector.h's accumulator (linalg_sums), and its solve refined with extra
+* precision: both complex_matrix.h's bit for bit, their _fast forms the formulas as
+* written, solve_fast complex_matrix.h's elimination (S411). Every other type's sums
 * are the formulas, exact for an exact type, and its solve its elimination.
 *   The generic path's norms and distances sum number_modulus_squared, x * x
 * for a number of a real value and, for a value's complex number, its
 * modulus squared, so a vector of values holding complex numbers has the
 * norm of its moduli, the language's (S355).
-*   The quaternion kernels are c/math/quat.h's, accurate by default: the
+*   The quaternion kernels are c/math/quaternion.h's, accurate by default: the
 * product, inverse, quotients, rotation and matrices sums of exact products,
 * each part rounded once, and the former formulas the _fast forms (S358 to
 * S365). The generic path takes the algebra in the type's arithmetic by the
@@ -69,15 +69,15 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_MATH_MAT_REFINE_STEPS (cfg_mat.h) bounds the generic path's refined
-* solve, as it bounds mat.h's. It compiles at every level from C++98; its _v
+*   D_CFG_MATH_MATRIX_REFINE_STEPS (cfg_mat.h) bounds the generic path's refined
+* solve, as it bounds matrix.h's. It compiles at every level from C++98; its _v
 * forms are from C++14 and its concepts from C++20.
 *
 *
 * path:      /inc/djinterp/cpp/modules/math/linear_algebra/linalg_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*
@@ -107,9 +107,9 @@ TABLE OF CONTENTS
 #include <limits>                        // std::numeric_limits
 // djinterp
 #include "../../../djinterp.hpp"              // framework root
-#include "../../../../c/modules/math/mat.h"   // the C core: d_mat_*
-#include "../../../../c/modules/math/quat.h"  // the C core: d_quat_*
-#include "../../../../c/modules/math/vec.h"   // the C core: d_vec_*, d_math_*
+#include "../../../../c/modules/math/matrix.h"   // the C core: d_matrix_*
+#include "../../../../c/modules/math/quaternion.h"  // the C core: d_quaternion_*
+#include "../../../../c/modules/math/vector.h"   // the C core: d_vector_*, d_math_*
 #include "../number_traits.hpp"               // number_traits
 // re_std
 #include "../../../../../re_std/cpp/type_traits/decay.hpp"              // decay
@@ -187,7 +187,7 @@ NS_INTERNAL
     // linalg_by_lu
     //   trait: 1 where the generic path's determinant is LU's, partial
     // pivoting by magnitude, as the C core's are: math::complex<T>, whose
-    // determinant is then cmat.h's, bit for bit; 0 for every other type it
+    // determinant is then complex_matrix.h's, bit for bit; 0 for every other type it
     // takes, whose determinant stays Bareiss's fraction-free elimination,
     // exact where the type is.
     template<typename Type>
@@ -216,7 +216,7 @@ NS_INTERNAL
 
     // linalg_c_acc
     //   trait: the C core's accumulator for the family of type Type, which
-    // vec.h's d_internal_vec_acc_* overloads take: the generic path's
+    // vector.h's d_internal_vector_acc_* overloads take: the generic path's
     // complex sums add each part to one as the C core's do (S411).
     template<typename Type>
     struct linalg_c_acc;
@@ -224,19 +224,19 @@ NS_INTERNAL
     template<>
     struct linalg_c_acc<float>
     {
-        typedef struct dj_internal_vec_f_acc type;
+        typedef struct dj_internal_vector_acc_f type;
     };
 
     template<>
     struct linalg_c_acc<double>
     {
-        typedef struct dj_internal_vec_acc type;
+        typedef struct dj_internal_vector_acc_dbl type;
     };
 
     template<>
     struct linalg_c_acc<long double>
     {
-        typedef struct dj_internal_vec_ld_acc type;
+        typedef struct dj_internal_vector_acc_ldbl type;
     };
 
     // linalg_sums
@@ -282,8 +282,8 @@ NS_INTERNAL
 
     // linalg_sums (math::complex)
     //   trait: each part of a sum of complex products or terms rounded once
-    // from Dot2's or Sum2's pair by the C core's accumulator, as cmat.h's
-    // d_cmat_multiply rounds a product's entry, bit for bit (S410, S411);
+    // from Dot2's or Sum2's pair by the C core's accumulator, as complex_matrix.h's
+    // d_complex_matrix_multiply rounds a product's entry, bit for bit (S410, S411);
     // operands out of range scaled as it scales them, every product 0 the
     // constant's parts plus 0, and a NaN or an infinity the formula as
     // written. Either factor of a product may be real, T, taken as itself,
@@ -298,7 +298,7 @@ NS_INTERNAL
         typedef typename linalg_c_acc<T>::type   acc;
 
         // the formula as written: c + sign sum a (x + t), in order, each
-        // product math::complex's, a real factor's cplx.h's by a real
+        // product math::complex's, a real factor's complex_number.h's by a real
         template<typename A,
                  typename X>
         static D_CONSTEXPR_CPP14 Type
@@ -342,7 +342,7 @@ NS_INTERNAL
 
             for (int p = 0; p < 2; ++p)
             {
-                const int r = d_internal_vec_reach_of(parts[p]);
+                const int r = d_internal_vector_reach_of(parts[p]);
                 const T   a = (parts[p] < T(0)) ? -parts[p] : parts[p];
 
                 reach = (r > reach) ? r : reach;
@@ -361,7 +361,7 @@ NS_INTERNAL
         static D_CONSTEXPR_CPP14 int
         survey(T _v, int _reach, T* _largest)
         {
-            const int r = d_internal_vec_reach_of(_v);
+            const int r = d_internal_vector_reach_of(_v);
             const T   a = (_v < T(0)) ? -_v : _v;
 
             // a NaN keeps no largest
@@ -389,22 +389,22 @@ NS_INTERNAL
             // the factors scaled, where the operands leave the range
             if (scaled)
             {
-                ar = d_internal_vec_scaled(ar, _ka);
-                ai = d_internal_vec_scaled(ai, _ka);
-                xr = d_internal_vec_scaled(xr, _kx);
-                xi = d_internal_vec_scaled(xi, _kx);
+                ar = d_internal_vector_scaled(ar, _ka);
+                ai = d_internal_vector_scaled(ai, _ka);
+                xr = d_internal_vector_scaled(xr, _kx);
+                xi = d_internal_vector_scaled(xi, _kx);
             }
 
             // the real part: re re less im im; the imaginary: re im, im re
             if (_p == 0)
             {
-                d_internal_vec_acc_add(_acc, ar, xr);
-                d_internal_vec_acc_add(_acc, ai, -xi);
+                d_internal_vector_acc_add(_acc, ar, xr);
+                d_internal_vector_acc_add(_acc, ai, -xi);
             }
             else
             {
-                d_internal_vec_acc_add(_acc, ar, xi);
-                d_internal_vec_acc_add(_acc, ai, xr);
+                d_internal_vector_acc_add(_acc, ar, xi);
+                d_internal_vector_acc_add(_acc, ai, xr);
             }
         }
 
@@ -421,11 +421,11 @@ NS_INTERNAL
             if ( (_ka != 0) ||
                  (_kx != 0) )
             {
-                a = d_internal_vec_scaled(a, _ka);
-                x = d_internal_vec_scaled(x, _kx);
+                a = d_internal_vector_scaled(a, _ka);
+                x = d_internal_vector_scaled(x, _kx);
             }
 
-            d_internal_vec_acc_add(_acc, a, x);
+            d_internal_vector_acc_add(_acc, a, x);
         }
 
         // part _p of _a times a real _x: _a's part _p alone times _x
@@ -440,15 +440,15 @@ NS_INTERNAL
             if ( (_ka != 0) ||
                  (_kx != 0) )
             {
-                a = d_internal_vec_scaled(a, _ka);
-                x = d_internal_vec_scaled(x, _kx);
+                a = d_internal_vector_scaled(a, _ka);
+                x = d_internal_vector_scaled(x, _kx);
             }
 
-            d_internal_vec_acc_add(_acc, a, x);
+            d_internal_vector_acc_add(_acc, a, x);
         }
 
-        // c + sign sum a (x + t), each part rounded once: cmat.h's
-        // d_internal_cmat_dot2, step for step, where both factors are
+        // c + sign sum a (x + t), each part rounded once: complex_matrix.h's
+        // d_internal_complex_matrix_dot2_dbl, step for step, where both factors are
         // complex; A and X each Type or T
         template<typename A,
                  typename X>
@@ -500,8 +500,8 @@ NS_INTERNAL
             // out of range: each operand by its largest part's power
             if (reach == 1)
             {
-                ka = d_internal_vec_exponent_of(la);
-                kx = d_internal_vec_exponent_of(lx);
+                ka = d_internal_vector_exponent_of(la);
+                kx = d_internal_vector_exponent_of(lx);
             }
 
             // the products' sum lies below 2^(ka + kx + 2 + bits)
@@ -517,9 +517,9 @@ NS_INTERNAL
                                  std::numeric_limits<T>::digits + 3;
                 const bool far = ( (reach == 1) &&
                                    (c[p] != T(0)) &&
-                                   (d_internal_vec_exponent_of(c[p]) > top) );
-                acc run = d_internal_vec_acc_of(
-                    far ? T(0) : d_internal_vec_scaled(c[p], ka + kx));
+                                   (d_internal_vector_exponent_of(c[p]) > top) );
+                acc run = d_internal_vector_acc_of(
+                    far ? T(0) : d_internal_vector_scaled(c[p], ka + kx));
 
                 // each product of the part's two kinds, the tail's with them
                 for (std::size_t k = 0; k < _n; ++k)
@@ -533,7 +533,7 @@ NS_INTERNAL
                 }
 
                 // a part of _c far above every product: its own
-                out[p] = far ? c[p] : d_internal_vec_acc_round(run, ka + kx);
+                out[p] = far ? c[p] : d_internal_vector_acc_round(run, ka + kx);
             }
 
             return Type(out[0], out[1]);
@@ -549,8 +549,8 @@ NS_INTERNAL
             return dot2(Type(), false, _a, _sa, _b, _sb, _b, false, _n);
         }
 
-        // each part by Sum2, as vec.h sums the family's terms: scaled by
-        // d_internal_vec_acc_scale's power where a partial sum could
+        // each part by Sum2, as vector.h sums the family's terms: scaled by
+        // d_internal_vector_acc_scale's power where a partial sum could
         // overflow, +0 for an exact zero, and where a part is a NaN or an
         // infinity, the terms as written
         static D_CONSTEXPR_CPP14 Type
@@ -572,11 +572,11 @@ NS_INTERNAL
                 return formula_sum(_a, _sa, _n);
             }
 
-            k = d_internal_vec_acc_scale(largest, _n);
+            k = d_internal_vector_acc_scale(largest, _n);
 
             for (int p = 0; p < 2; ++p)
             {
-                acc s = d_internal_vec_acc_of(T(0));
+                acc s = d_internal_vector_acc_of(T(0));
 
                 // each term into the running sum, scaled where k says
                 for (std::size_t i = 0; i < _n; ++i)
@@ -586,13 +586,13 @@ NS_INTERNAL
 
                     if (k != 0)
                     {
-                        v = d_internal_vec_scaled(v, k);
+                        v = d_internal_vector_scaled(v, k);
                     }
 
-                    d_internal_vec_acc_add_term(&s, v);
+                    d_internal_vector_acc_add_term(&s, v);
                 }
 
-                out[p] = d_internal_vec_acc_round(s, k);
+                out[p] = d_internal_vector_acc_round(s, k);
             }
 
             return Type(out[0], out[1]);
@@ -636,8 +636,8 @@ NS_INTERNAL
             T tr = _tail->real();
             T ti = _tail->imag();
 
-            d_internal_vec_add_pair(&xr, &tr, _d.real());
-            d_internal_vec_add_pair(&xi, &ti, _d.imag());
+            d_internal_vector_add_pair(&xr, &tr, _d.real());
+            d_internal_vector_add_pair(&xi, &ti, _d.imag());
 
             *_x    = Type(xr, xi);
             *_tail = Type(tr, ti);
@@ -692,10 +692,10 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                return d_vec_norm_c(_a, _n);
+                return d_vector_norm_c(_a, _n);
             }
 
-            return d_vec_norm(_a, _n);
+            return d_vector_norm(_a, _n);
         }
 
         static constexpr Type
@@ -703,10 +703,10 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                return d_vec_distance_c(_a, _b, _n);
+                return d_vector_distance_c(_a, _b, _n);
             }
 
-            return d_vec_distance(_a, _b, _n);
+            return d_vector_distance(_a, _b, _n);
         }
 
         static constexpr void
@@ -714,11 +714,11 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                d_vec_normalize_c(_out, _a, _n);
+                d_vector_normalize_c(_out, _a, _n);
             }
             else
             {
-                d_vec_normalize(_out, _a, _n);
+                d_vector_normalize(_out, _a, _n);
             }
         }
 
@@ -727,58 +727,58 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                return d_vec_cos_angle_c(_a, _b, _n);
+                return d_vector_cos_angle_c(_a, _b, _n);
             }
 
-            return d_vec_cos_angle(_a, _b, _n);
+            return d_vector_cos_angle(_a, _b, _n);
         }
 #elif D_ENV_LANG_IS_CPP14_OR_HIGHER
         static constexpr Type
         norm(const Type* _a, std::size_t _n) noexcept
         {
-            return d_vec_norm_c(_a, _n);
+            return d_vector_norm_c(_a, _n);
         }
 
         static constexpr Type
         distance(const Type* _a, const Type* _b, std::size_t _n) noexcept
         {
-            return d_vec_distance_c(_a, _b, _n);
+            return d_vector_distance_c(_a, _b, _n);
         }
 
         static constexpr void
         normalize(Type* _out, const Type* _a, std::size_t _n) noexcept
         {
-            d_vec_normalize_c(_out, _a, _n);
+            d_vector_normalize_c(_out, _a, _n);
         }
 
         static constexpr Type
         cos_angle(const Type* _a, const Type* _b, std::size_t _n) noexcept
         {
-            return d_vec_cos_angle_c(_a, _b, _n);
+            return d_vector_cos_angle_c(_a, _b, _n);
         }
 #else
         static Type
         norm(const Type* _a, std::size_t _n) D_NOEXCEPT
         {
-            return d_vec_norm(_a, _n);
+            return d_vector_norm(_a, _n);
         }
 
         static Type
         distance(const Type* _a, const Type* _b, std::size_t _n) D_NOEXCEPT
         {
-            return d_vec_distance(_a, _b, _n);
+            return d_vector_distance(_a, _b, _n);
         }
 
         static void
         normalize(Type* _out, const Type* _a, std::size_t _n) D_NOEXCEPT
         {
-            d_vec_normalize(_out, _a, _n);
+            d_vector_normalize(_out, _a, _n);
         }
 
         static Type
         cos_angle(const Type* _a, const Type* _b, std::size_t _n) D_NOEXCEPT
         {
-            return d_vec_cos_angle(_a, _b, _n);
+            return d_vector_cos_angle(_a, _b, _n);
         }
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 
@@ -842,7 +842,7 @@ NS_END  // internal
 
 // 2.3    The C families
 //------------------------------------------------------------------------------
-// One line per operation, forwarding to c/math/vec.h; the roots through
+// One line per operation, forwarding to c/math/vector.h; the roots through
 // linalg_elementary, so the C core's _c and plain forms are chosen by level.
 NS_INTERNAL
 
@@ -868,46 +868,46 @@ NS_INTERNAL
         static D_CONSTEXPR_CPP14 void
         fill(Type* _out, std::size_t _n, Type _value) D_NOEXCEPT
         {
-            d_vec_fill(_out, _n, _value);
+            d_vector_fill(_out, _n, _value);
         }
 
         static D_CONSTEXPR_CPP14 void
         add(Type* _out, const Type* _a, const Type* _b, std::size_t _n)
             D_NOEXCEPT
         {
-            d_vec_add(_out, _a, _b, _n);
+            d_vector_add(_out, _a, _b, _n);
         }
 
         static D_CONSTEXPR_CPP14 void
         sub(Type* _out, const Type* _a, const Type* _b, std::size_t _n)
             D_NOEXCEPT
         {
-            d_vec_sub(_out, _a, _b, _n);
+            d_vector_sub(_out, _a, _b, _n);
         }
 
         static D_CONSTEXPR_CPP14 void
         scale(Type* _out, const Type* _a, Type _s, std::size_t _n) D_NOEXCEPT
         {
-            d_vec_scale(_out, _a, _s, _n);
+            d_vector_scale(_out, _a, _s, _n);
         }
 
         static D_CONSTEXPR_CPP14 void
         divide(Type* _out, const Type* _a, Type _s, std::size_t _n) D_NOEXCEPT
         {
-            d_vec_divide(_out, _a, _s, _n);
+            d_vector_divide(_out, _a, _s, _n);
         }
 
         static D_CONSTEXPR_CPP14 void
         negate(Type* _out, const Type* _a, std::size_t _n) D_NOEXCEPT
         {
-            d_vec_negate(_out, _a, _n);
+            d_vector_negate(_out, _a, _n);
         }
 
         static D_CONSTEXPR_CPP14 void
         hadamard(Type* _out, const Type* _a, const Type* _b, std::size_t _n)
             D_NOEXCEPT
         {
-            d_vec_hadamard(_out, _a, _b, _n);
+            d_vector_hadamard(_out, _a, _b, _n);
         }
 
         static D_CONSTEXPR_CPP14 void
@@ -917,7 +917,7 @@ NS_INTERNAL
              Type        _t,
              std::size_t _n) D_NOEXCEPT
         {
-            d_vec_lerp(_out, _a, _b, _t, _n);
+            d_vector_lerp(_out, _a, _b, _t, _n);
         }
 
         // dot, cross and sum: compensated, each sum rounded once from
@@ -925,68 +925,68 @@ NS_INTERNAL
         static D_CONSTEXPR_CPP14 Type
         dot(const Type* _a, const Type* _b, std::size_t _n) D_NOEXCEPT
         {
-            return d_vec_dot(_a, _b, _n);
+            return d_vector_dot(_a, _b, _n);
         }
 
         static D_CONSTEXPR_CPP14 Type
         dot_fast(const Type* _a, const Type* _b, std::size_t _n) D_NOEXCEPT
         {
-            return d_vec_dot_fast(_a, _b, _n);
+            return d_vector_dot_fast(_a, _b, _n);
         }
 
         static D_CONSTEXPR_CPP14 void
         cross(Type* _out, const Type* _a, const Type* _b) D_NOEXCEPT
         {
-            d_vec_cross(_out, _a, _b);
+            d_vector_cross(_out, _a, _b);
         }
 
         static D_CONSTEXPR_CPP14 void
         cross_fast(Type* _out, const Type* _a, const Type* _b) D_NOEXCEPT
         {
-            d_vec_cross_fast(_out, _a, _b);
+            d_vector_cross_fast(_out, _a, _b);
         }
 
         static D_CONSTEXPR_CPP14 Type
         sum(const Type* _a, std::size_t _n) D_NOEXCEPT
         {
-            return d_vec_sum(_a, _n);
+            return d_vector_sum(_a, _n);
         }
 
         static D_CONSTEXPR_CPP14 Type
         sum_fast(const Type* _a, std::size_t _n) D_NOEXCEPT
         {
-            return d_vec_sum_fast(_a, _n);
+            return d_vector_sum_fast(_a, _n);
         }
 
         static D_CONSTEXPR_CPP14 Type
         product(const Type* _a, std::size_t _n) D_NOEXCEPT
         {
-            return d_vec_product(_a, _n);
+            return d_vector_product(_a, _n);
         }
 
         static D_CONSTEXPR_CPP14 Type
         min(const Type* _a, std::size_t _n) D_NOEXCEPT
         {
-            return d_vec_min(_a, _n);
+            return d_vector_min(_a, _n);
         }
 
         static D_CONSTEXPR_CPP14 Type
         max(const Type* _a, std::size_t _n) D_NOEXCEPT
         {
-            return d_vec_max(_a, _n);
+            return d_vector_max(_a, _n);
         }
 
         static D_CONSTEXPR_CPP14 Type
         norm_squared(const Type* _a, std::size_t _n) D_NOEXCEPT
         {
-            return d_vec_norm_squared(_a, _n);
+            return d_vector_norm_squared(_a, _n);
         }
 
         static D_CONSTEXPR_CPP14 Type
         distance_squared(const Type* _a, const Type* _b, std::size_t _n)
             D_NOEXCEPT
         {
-            return d_vec_distance_squared(_a, _b, _n);
+            return d_vector_distance_squared(_a, _b, _n);
         }
 
         // the C core's norms, scaled where a sum of squares would leave the
@@ -1021,7 +1021,7 @@ NS_INTERNAL
                 const Type* _onto,
                 std::size_t _n) D_NOEXCEPT
         {
-            d_vec_project(_out, _a, _onto, _n);
+            d_vector_project(_out, _a, _onto, _n);
         }
 
         static D_CONSTEXPR_CPP14 void
@@ -1030,13 +1030,13 @@ NS_INTERNAL
                const Type* _from,
                std::size_t _n) D_NOEXCEPT
         {
-            d_vec_reject(_out, _a, _from, _n);
+            d_vector_reject(_out, _a, _from, _n);
         }
 
         static D_CONSTEXPR_CPP14 bool
         equal(const Type* _a, const Type* _b, std::size_t _n) D_NOEXCEPT
         {
-            return d_vec_equal(_a, _b, _n);
+            return d_vector_equal(_a, _b, _n);
         }
 
         static D_CONSTEXPR_CPP14 bool
@@ -1045,7 +1045,7 @@ NS_INTERNAL
                Type        _tolerance,
                std::size_t _n) D_NOEXCEPT
         {
-            return d_vec_equals(_a, _b, _tolerance, _n);
+            return d_vector_equals(_a, _b, _tolerance, _n);
         }
 
         // ---- matrices: row-major arrays, the shape given --------------------
@@ -1053,13 +1053,13 @@ NS_INTERNAL
         static D_CONSTEXPR_CPP14 void
         identity(Type* _out, std::size_t _n) D_NOEXCEPT
         {
-            d_mat_identity(_out, _n);
+            d_matrix_identity(_out, _n);
         }
 
         static D_CONSTEXPR_CPP14 void
         diagonal(Type* _out, const Type* _d, std::size_t _n) D_NOEXCEPT
         {
-            d_mat_diagonal(_out, _d, _n);
+            d_matrix_diagonal(_out, _d, _n);
         }
 
         static D_CONSTEXPR_CPP14 void
@@ -1068,7 +1068,7 @@ NS_INTERNAL
             std::size_t _i,
             std::size_t _cols) D_NOEXCEPT
         {
-            d_mat_row(_out, _a, _i, _cols);
+            d_matrix_row(_out, _a, _i, _cols);
         }
 
         static D_CONSTEXPR_CPP14 void
@@ -1078,7 +1078,7 @@ NS_INTERNAL
             std::size_t _rows,
             std::size_t _cols) D_NOEXCEPT
         {
-            d_mat_col(_out, _a, _j, _rows, _cols);
+            d_matrix_col(_out, _a, _j, _rows, _cols);
         }
 
         static D_CONSTEXPR_CPP14 void
@@ -1087,7 +1087,7 @@ NS_INTERNAL
                   std::size_t _rows,
                   std::size_t _cols) D_NOEXCEPT
         {
-            d_mat_transpose(_out, _a, _rows, _cols);
+            d_matrix_transpose(_out, _a, _rows, _cols);
         }
 
         static D_CONSTEXPR_CPP14 void
@@ -1098,7 +1098,7 @@ NS_INTERNAL
                  std::size_t _inner,
                  std::size_t _cols) D_NOEXCEPT
         {
-            d_mat_multiply(_out, _a, _b, _rows, _inner, _cols);
+            d_matrix_multiply(_out, _a, _b, _rows, _inner, _cols);
         }
 
         static D_CONSTEXPR_CPP14 void
@@ -1109,7 +1109,7 @@ NS_INTERNAL
                       std::size_t _inner,
                       std::size_t _cols) D_NOEXCEPT
         {
-            d_mat_multiply_fast(_out, _a, _b, _rows, _inner, _cols);
+            d_matrix_multiply_fast(_out, _a, _b, _rows, _inner, _cols);
         }
 
         static D_CONSTEXPR_CPP14 void
@@ -1119,7 +1119,7 @@ NS_INTERNAL
                         std::size_t _rows,
                         std::size_t _cols) D_NOEXCEPT
         {
-            d_mat_multiply_vector(_out, _a, _v, _rows, _cols);
+            d_matrix_multiply_vector(_out, _a, _v, _rows, _cols);
         }
 
         static D_CONSTEXPR_CPP14 void
@@ -1129,7 +1129,7 @@ NS_INTERNAL
                              std::size_t _rows,
                              std::size_t _cols) D_NOEXCEPT
         {
-            d_mat_multiply_vector_fast(_out, _a, _v, _rows, _cols);
+            d_matrix_multiply_vector_fast(_out, _a, _v, _rows, _cols);
         }
 
         static D_CONSTEXPR_CPP14 void
@@ -1139,7 +1139,7 @@ NS_INTERNAL
               std::size_t _n,
               std::size_t _exponent) D_NOEXCEPT
         {
-            d_mat_power(_out, _scratch, _a, _n, _exponent);
+            d_matrix_power(_out, _scratch, _a, _n, _exponent);
         }
 
         static D_CONSTEXPR_CPP14 void
@@ -1149,40 +1149,40 @@ NS_INTERNAL
                    std::size_t _n,
                    std::size_t _exponent) D_NOEXCEPT
         {
-            d_mat_power_fast(_out, _scratch, _a, _n, _exponent);
+            d_matrix_power_fast(_out, _scratch, _a, _n, _exponent);
         }
 
         static D_CONSTEXPR_CPP14 Type
         trace(const Type* _a, std::size_t _n) D_NOEXCEPT
         {
-            return d_mat_trace(_a, _n);
+            return d_matrix_trace(_a, _n);
         }
 
         static D_CONSTEXPR_CPP14 Type
         trace_fast(const Type* _a, std::size_t _n) D_NOEXCEPT
         {
-            return d_mat_trace_fast(_a, _n);
+            return d_matrix_trace_fast(_a, _n);
         }
 
         static D_CONSTEXPR_CPP14 bool
         is_symmetric(const Type* _a, std::size_t _n, Type _tolerance)
             D_NOEXCEPT
         {
-            return d_mat_is_symmetric(_a, _n, _tolerance);
+            return d_matrix_is_symmetric(_a, _n, _tolerance);
         }
 
         static D_CONSTEXPR_CPP14 bool
         is_identity(const Type* _a, std::size_t _n, Type _tolerance)
             D_NOEXCEPT
         {
-            return d_mat_is_identity(_a, _n, _tolerance);
+            return d_matrix_is_identity(_a, _n, _tolerance);
         }
 
         static D_CONSTEXPR_CPP14 Type
         determinant(const Type* _a, Type* _scratch, std::size_t _n)
             D_NOEXCEPT
         {
-            return d_mat_determinant(_a, _scratch, _n);
+            return d_matrix_determinant(_a, _scratch, _n);
         }
 
         static D_CONSTEXPR_CPP14 bool
@@ -1191,7 +1191,7 @@ NS_INTERNAL
                 const Type* _a,
                 std::size_t _n) D_NOEXCEPT
         {
-            return d_mat_inverse(_out, _scratch, _a, _n);
+            return d_matrix_inverse(_out, _scratch, _a, _n);
         }
 
         // solve: the elimination's solution refined with extra precision
@@ -1206,7 +1206,7 @@ NS_INTERNAL
               std::size_t  _n,
               std::size_t  _m) D_NOEXCEPT
         {
-            return d_mat_solve(_x, _scratch, _pivots, _a, _b, _n, _m);
+            return d_matrix_solve(_x, _scratch, _pivots, _a, _b, _n, _m);
         }
 
         static D_CONSTEXPR_CPP14 bool
@@ -1217,7 +1217,7 @@ NS_INTERNAL
                    std::size_t _n,
                    std::size_t _m) D_NOEXCEPT
         {
-            return d_mat_solve_fast(_x, _scratch, _a, _b, _n, _m);
+            return d_matrix_solve_fast(_x, _scratch, _a, _b, _n, _m);
         }
 
         static D_CONSTEXPR_CPP14 void
@@ -1227,7 +1227,7 @@ NS_INTERNAL
                   std::size_t _row,
                   std::size_t _col) D_NOEXCEPT
         {
-            d_mat_submatrix(_out, _a, _n, _row, _col);
+            d_matrix_submatrix(_out, _a, _n, _row, _col);
         }
 
         static D_CONSTEXPR_CPP14 Type
@@ -1237,7 +1237,7 @@ NS_INTERNAL
                  std::size_t _row,
                  std::size_t _col) D_NOEXCEPT
         {
-            return d_mat_cofactor(_a, _scratch, _n, _row, _col);
+            return d_matrix_cofactor(_a, _scratch, _n, _row, _col);
         }
 
         static D_CONSTEXPR_CPP14 void
@@ -1247,26 +1247,26 @@ NS_INTERNAL
                         std::size_t _n,
                         bool        _adjugate) D_NOEXCEPT
         {
-            d_mat_cofactor_matrix(_out, _a, _scratch, _n, _adjugate);
+            d_matrix_cofactor_matrix(_out, _a, _scratch, _n, _adjugate);
         }
 
         static D_CONSTEXPR_CPP14 void
         rotation_2d(Type* _out, Type _c, Type _s) D_NOEXCEPT
         {
-            d_mat_rotation_2d(_out, _c, _s);
+            d_matrix_rotation_2d(_out, _c, _s);
         }
 
         static D_CONSTEXPR_CPP14 void
         rotation_3d(Type* _out, std::size_t _axis, Type _c, Type _s)
             D_NOEXCEPT
         {
-            d_mat_rotation_3d(_out, _axis, _c, _s);
+            d_matrix_rotation_3d(_out, _axis, _c, _s);
         }
 
         static D_CONSTEXPR_CPP14 void
         rotation_axis(Type* _out, const Type* _k, Type _c, Type _s) D_NOEXCEPT
         {
-            d_mat_rotation_axis(_out, _k, _c, _s);
+            d_matrix_rotation_axis(_out, _k, _c, _s);
         }
 
         // ---- quaternions: arrays [x, y, z, w] ------------------------------
@@ -1280,83 +1280,83 @@ NS_INTERNAL
         static D_CONSTEXPR_CPP14 void
         quat_multiply(Type* _out, const Type* _a, const Type* _b) D_NOEXCEPT
         {
-            d_quat_multiply(_out, _a, _b);
+            d_quaternion_multiply(_out, _a, _b);
         }
 
         static D_CONSTEXPR_CPP14 void
         quat_multiply_fast(Type* _out, const Type* _a, const Type* _b)
             D_NOEXCEPT
         {
-            d_quat_multiply_fast(_out, _a, _b);
+            d_quaternion_multiply_fast(_out, _a, _b);
         }
 
         static D_CONSTEXPR_CPP14 void
         quat_conjugate(Type* _out, const Type* _q) D_NOEXCEPT
         {
-            d_quat_conjugate(_out, _q);
+            d_quaternion_conjugate(_out, _q);
         }
 
         static D_CONSTEXPR_CPP14 void
         quat_inverse(Type* _out, const Type* _q) D_NOEXCEPT
         {
-            d_quat_inverse(_out, _q);
+            d_quaternion_inverse(_out, _q);
         }
 
         static D_CONSTEXPR_CPP14 void
         quat_divide(Type* _out, const Type* _a, const Type* _b) D_NOEXCEPT
         {
-            d_quat_divide(_out, _a, _b);
+            d_quaternion_divide(_out, _a, _b);
         }
 
         static D_CONSTEXPR_CPP14 void
         quat_left_divide(Type* _out, const Type* _a, const Type* _b)
             D_NOEXCEPT
         {
-            d_quat_left_divide(_out, _a, _b);
+            d_quaternion_left_divide(_out, _a, _b);
         }
 
         static D_CONSTEXPR_CPP14 void
         quat_rotate(Type* _out, const Type* _q, const Type* _v) D_NOEXCEPT
         {
-            d_quat_rotate(_out, _q, _v);
+            d_quaternion_rotate(_out, _q, _v);
         }
 
         static D_CONSTEXPR_CPP14 void
         quat_rotate_fast(Type* _out, const Type* _q, const Type* _v)
             D_NOEXCEPT
         {
-            d_quat_rotate_fast(_out, _q, _v);
+            d_quaternion_rotate_fast(_out, _q, _v);
         }
 
         static D_CONSTEXPR_CPP14 void
         quat_to_matrix3(Type* _out, const Type* _q) D_NOEXCEPT
         {
-            d_quat_to_matrix3(_out, _q);
+            d_quaternion_to_matrix3(_out, _q);
         }
 
         static D_CONSTEXPR_CPP14 void
         quat_to_matrix3_fast(Type* _out, const Type* _q) D_NOEXCEPT
         {
-            d_quat_to_matrix3_fast(_out, _q);
+            d_quaternion_to_matrix3_fast(_out, _q);
         }
 
         static D_CONSTEXPR_CPP14 void
         quat_to_matrix4(Type* _out, const Type* _q) D_NOEXCEPT
         {
-            d_quat_to_matrix4(_out, _q);
+            d_quaternion_to_matrix4(_out, _q);
         }
 
         static D_CONSTEXPR_CPP14 void
         quat_to_matrix4_fast(Type* _out, const Type* _q) D_NOEXCEPT
         {
-            d_quat_to_matrix4_fast(_out, _q);
+            d_quaternion_to_matrix4_fast(_out, _q);
         }
 
         // the reciprocal square root, the C library's, at run time
         static void
         quat_normalize_fast(Type* _out, const Type* _q) D_NOEXCEPT
         {
-            d_quat_normalize_fast(_out, _q);
+            d_quaternion_normalize_fast(_out, _q);
         }
 
         // the _c forms of what takes a sine or a cosine: the accurate ones
@@ -1366,31 +1366,31 @@ NS_INTERNAL
                    const Type* _b,
                    Type        _t) D_NOEXCEPT
         {
-            d_quat_slerp_c(_out, _a, _b, _t);
+            d_quaternion_slerp_c(_out, _a, _b, _t);
         }
 
         static D_CONSTEXPR_CPP14 void
         quat_exp(Type* _out, const Type* _q) D_NOEXCEPT
         {
-            d_quat_exp_c(_out, _q);
+            d_quaternion_exp_c(_out, _q);
         }
 
         static D_CONSTEXPR_CPP14 void
         quat_log(Type* _out, const Type* _q) D_NOEXCEPT
         {
-            d_quat_log_c(_out, _q);
+            d_quaternion_log_c(_out, _q);
         }
 
         static D_CONSTEXPR_CPP14 void
         quat_sqrt(Type* _out, const Type* _q) D_NOEXCEPT
         {
-            d_quat_sqrt_c(_out, _q);
+            d_quaternion_sqrt_c(_out, _q);
         }
 
         static D_CONSTEXPR_CPP14 void
         quat_pow(Type* _out, const Type* _q, Type _p) D_NOEXCEPT
         {
-            d_quat_pow_c(_out, _q, _p);
+            d_quaternion_pow_c(_out, _q, _p);
         }
 
         // what takes a root alone, and the sines' library forms, by level:
@@ -1402,10 +1402,10 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                return d_quat_norm_c(_q);
+                return d_quaternion_norm_c(_q);
             }
 
-            return d_quat_norm(_q);
+            return d_quaternion_norm(_q);
         }
 
         static constexpr void
@@ -1413,11 +1413,11 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                d_quat_normalize_c(_out, _q);
+                d_quaternion_normalize_c(_out, _q);
             }
             else
             {
-                d_quat_normalize(_out, _q);
+                d_quaternion_normalize(_out, _q);
             }
         }
 
@@ -1426,11 +1426,11 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                d_quat_from_matrix3_c(_out, _m);
+                d_quaternion_from_matrix3_c(_out, _m);
             }
             else
             {
-                d_quat_from_matrix3(_out, _m);
+                d_quaternion_from_matrix3(_out, _m);
             }
         }
 
@@ -1441,11 +1441,11 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                d_quat_from_two_vectors_c(_out, _a, _b);
+                d_quaternion_from_two_vectors_c(_out, _a, _b);
             }
             else
             {
-                d_quat_from_two_vectors(_out, _a, _b);
+                d_quaternion_from_two_vectors(_out, _a, _b);
             }
         }
 
@@ -1457,11 +1457,11 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                d_quat_nlerp_c(_out, _a, _b, _t);
+                d_quaternion_nlerp_c(_out, _a, _b, _t);
             }
             else
             {
-                d_quat_nlerp(_out, _a, _b, _t);
+                d_quaternion_nlerp(_out, _a, _b, _t);
             }
         }
 
@@ -1472,11 +1472,11 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                d_quat_from_axis_angle_c(_out, _axis, _angle);
+                d_quaternion_from_axis_angle_c(_out, _axis, _angle);
             }
             else
             {
-                d_quat_from_axis_angle(_out, _axis, _angle);
+                d_quaternion_from_axis_angle(_out, _axis, _angle);
             }
         }
 
@@ -1487,11 +1487,11 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                d_quat_from_unit_axis_angle_c(_out, _axis, _angle);
+                d_quaternion_from_unit_axis_angle_c(_out, _axis, _angle);
             }
             else
             {
-                d_quat_from_unit_axis_angle(_out, _axis, _angle);
+                d_quaternion_from_unit_axis_angle(_out, _axis, _angle);
             }
         }
 
@@ -1503,11 +1503,11 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                d_quat_slerp_c(_out, _a, _b, _t);
+                d_quaternion_slerp_c(_out, _a, _b, _t);
             }
             else
             {
-                d_quat_slerp(_out, _a, _b, _t);
+                d_quaternion_slerp(_out, _a, _b, _t);
             }
         }
 #else
@@ -1515,19 +1515,19 @@ NS_INTERNAL
         static constexpr Type
         quat_norm(const Type* _q) noexcept
         {
-            return d_quat_norm_c(_q);
+            return d_quaternion_norm_c(_q);
         }
 
         static constexpr void
         quat_normalize(Type* _out, const Type* _q) noexcept
         {
-            d_quat_normalize_c(_out, _q);
+            d_quaternion_normalize_c(_out, _q);
         }
 
         static constexpr void
         quat_from_matrix3(Type* _out, const Type* _m) noexcept
         {
-            d_quat_from_matrix3_c(_out, _m);
+            d_quaternion_from_matrix3_c(_out, _m);
         }
 
         static constexpr void
@@ -1535,7 +1535,7 @@ NS_INTERNAL
                               const Type* _a,
                               const Type* _b) noexcept
         {
-            d_quat_from_two_vectors_c(_out, _a, _b);
+            d_quaternion_from_two_vectors_c(_out, _a, _b);
         }
 
         static constexpr void
@@ -1544,25 +1544,25 @@ NS_INTERNAL
                    const Type* _b,
                    Type        _t) noexcept
         {
-            d_quat_nlerp_c(_out, _a, _b, _t);
+            d_quaternion_nlerp_c(_out, _a, _b, _t);
         }
 #else
         static Type
         quat_norm(const Type* _q) D_NOEXCEPT
         {
-            return d_quat_norm(_q);
+            return d_quaternion_norm(_q);
         }
 
         static void
         quat_normalize(Type* _out, const Type* _q) D_NOEXCEPT
         {
-            d_quat_normalize(_out, _q);
+            d_quaternion_normalize(_out, _q);
         }
 
         static void
         quat_from_matrix3(Type* _out, const Type* _m) D_NOEXCEPT
         {
-            d_quat_from_matrix3(_out, _m);
+            d_quaternion_from_matrix3(_out, _m);
         }
 
         static void
@@ -1570,7 +1570,7 @@ NS_INTERNAL
                               const Type* _a,
                               const Type* _b) D_NOEXCEPT
         {
-            d_quat_from_two_vectors(_out, _a, _b);
+            d_quaternion_from_two_vectors(_out, _a, _b);
         }
 
         static void
@@ -1579,7 +1579,7 @@ NS_INTERNAL
                    const Type* _b,
                    Type        _t) D_NOEXCEPT
         {
-            d_quat_nlerp(_out, _a, _b, _t);
+            d_quaternion_nlerp(_out, _a, _b, _t);
         }
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
 
@@ -1588,7 +1588,7 @@ NS_INTERNAL
                              const Type* _axis,
                              Type        _angle) D_NOEXCEPT
         {
-            d_quat_from_axis_angle(_out, _axis, _angle);
+            d_quaternion_from_axis_angle(_out, _axis, _angle);
         }
 
         static void
@@ -1596,7 +1596,7 @@ NS_INTERNAL
                                   const Type* _axis,
                                   Type        _angle) D_NOEXCEPT
         {
-            d_quat_from_unit_axis_angle(_out, _axis, _angle);
+            d_quaternion_from_unit_axis_angle(_out, _axis, _angle);
         }
 
         static void
@@ -1605,7 +1605,7 @@ NS_INTERNAL
                         const Type* _b,
                         Type        _t) D_NOEXCEPT
         {
-            d_quat_slerp(_out, _a, _b, _t);
+            d_quaternion_slerp(_out, _a, _b, _t);
         }
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
     };
@@ -2095,7 +2095,7 @@ NS_INTERNAL
             }
         }
 
-        // power: by squaring, as the C core's d_mat_power: the power begun
+        // power: by squaring, as the C core's d_matrix_power: the power begun
         // as _a at the exponent's highest bit, and at each bit below it
         // squared, then multiplied by _a on the left where the bit is 1;
         // the identity for 0.
@@ -2340,8 +2340,8 @@ NS_INTERNAL
         // kept in their order, so that it holds where they do not commute.
         // _scratch holds n * n entries; neither it nor _x may be _a or _b.
         // An exact A and B give the exact X that inverse(A) B does, at
-        // about a third of the products. For math::complex<T>, cmat.h's
-        // d_cmat_solve_fast, bit for bit, where the family is evaluated in
+        // about a third of the products. For math::complex<T>, complex_matrix.h's
+        // d_complex_matrix_solve_fast, bit for bit, where the family is evaluated in
         // its own type.
         static D_CONSTEXPR_CPP14 bool
         solve_fast(Type*       _x,
@@ -2421,7 +2421,7 @@ NS_INTERNAL
 
         // solve: the C core's arguments, _scratch n * n + 2 n entries and
         // _pivots n. For math::complex<T>, LU's solution refined with extra
-        // precision as cmat.h's d_cmat_solve refines it, bit for bit
+        // precision as complex_matrix.h's d_complex_matrix_solve refines it, bit for bit
         // (solve_by, S411); for any other type solve_fast, which an exact
         // type needs no refinement of and the others have no wider sum to
         // refine with (S406).
@@ -2454,7 +2454,7 @@ NS_INTERNAL
         }
 
         // solve_by (LU, refined)
-        //   d_cmat_solve's steps: A factored with partial pivoting into
+        //   d_complex_matrix_solve's steps: A factored with partial pivoting into
         // _scratch's first n * n entries (factor), the interchanges in
         // _pivots; each column of B gathered into X's column as the factors'
         // rows order it and solved there (substitute); then, where A, the
@@ -2516,7 +2516,7 @@ NS_INTERNAL
 
         // factor
         //   true where _lu, A, has a column with no pivot; else false, and
-        // _lu its LU factors with partial pivoting as d_cmat_lu makes them:
+        // _lu its LU factors with partial pivoting as d_complex_matrix_lu makes them:
         // each column's pivot its entry of largest magnitude at or below the
         // diagonal, the first among equals, the rows swapped whole and
         // _perm[i] the row of A that row i came from; each row below less
@@ -2578,7 +2578,7 @@ NS_INTERNAL
         //   _x, n entries _sx apart, a right-hand side already in the
         // factors' row order, solved in place by _lu: forward through L, its
         // diagonal 1, then back through U, the last row first - each step
-        // d_cmat_lu_solve's.
+        // d_complex_matrix_lu_solve's.
         static D_CONSTEXPR_CPP14 void
         substitute(const Type* _lu, std::size_t _n, Type* _x, std::size_t _sx)
         {
@@ -2618,7 +2618,7 @@ NS_INTERNAL
         // rounded once (linalg_sums), solved in place by the factors.
         // *_largest is the correction's largest part in magnitude,
         // *_relative its largest relative to its part of x, at most 1 - 1
-        // also where that part is 0: d_cmat_solve's.
+        // also where that part is 0: d_complex_matrix_solve's.
         static D_CONSTEXPR_CPP14 void
         correction(Type*              _fix,
                    magnitude*         _largest,
@@ -2675,11 +2675,11 @@ NS_INTERNAL
 
         // refine
         //   _x, a column of the solution (n entries _sx apart) as the
-        // factors gave it, refined as d_cmat_solve refines: each step's
+        // factors gave it, refined as d_complex_matrix_solve refines: each step's
         // correction added to x and its tail, part by part, until every
         // part's correction lies below half its unit in the last place, or
         // neither the largest correction nor the largest relative halves
-        // (the last not added), or D_CFG_MATH_MAT_REFINE_STEPS steps have
+        // (the last not added), or D_CFG_MATH_MATRIX_REFINE_STEPS steps have
         // run; then x the pair's high parts, each its sum rounded once.
         static D_CONSTEXPR_CPP14 void
         refine(Type*              _x,
@@ -2700,7 +2700,7 @@ NS_INTERNAL
 
             // each step: the correction, then whether it is worth adding
             for (std::size_t step = 0;
-                 step < static_cast<std::size_t>(D_CFG_MATH_MAT_REFINE_STEPS);
+                 step < static_cast<std::size_t>(D_CFG_MATH_MATRIX_REFINE_STEPS);
                  ++step)
             {
                 magnitude largest  = magnitude(0);
@@ -3227,7 +3227,7 @@ NS_INTERNAL
 
             to_doubles(a, _a, 4);
             to_doubles(b, _b, 4);
-            d_quat_slerp_c(r, a, b, traits::to_double(_t));
+            d_quaternion_slerp_c(r, a, b, traits::to_double(_t));
             from_doubles(_out, r, 4);
         }
 
@@ -3244,7 +3244,7 @@ NS_INTERNAL
             double r[4] = { 0.0, 0.0, 0.0, 0.0 };
 
             to_doubles(q, _q, 4);
-            d_quat_exp_c(r, q);
+            d_quaternion_exp_c(r, q);
             from_doubles(_out, r, 4);
         }
 
@@ -3255,7 +3255,7 @@ NS_INTERNAL
             double r[4] = { 0.0, 0.0, 0.0, 0.0 };
 
             to_doubles(q, _q, 4);
-            d_quat_log_c(r, q);
+            d_quaternion_log_c(r, q);
             from_doubles(_out, r, 4);
         }
 
@@ -3266,7 +3266,7 @@ NS_INTERNAL
             double r[4] = { 0.0, 0.0, 0.0, 0.0 };
 
             to_doubles(q, _q, 4);
-            d_quat_sqrt_c(r, q);
+            d_quaternion_sqrt_c(r, q);
             from_doubles(_out, r, 4);
         }
 
@@ -3277,7 +3277,7 @@ NS_INTERNAL
             double r[4] = { 0.0, 0.0, 0.0, 0.0 };
 
             to_doubles(q, _q, 4);
-            d_quat_pow_c(r, q, traits::to_double(_p));
+            d_quaternion_pow_c(r, q, traits::to_double(_p));
             from_doubles(_out, r, 4);
         }
 
@@ -3425,7 +3425,7 @@ NS_INTERNAL
             return sign * prev;
         }
 
-        // LU with partial pivoting, as cmat.h's d_cmat_lu and d_cmat_lu_det:
+        // LU with partial pivoting, as complex_matrix.h's d_complex_matrix_lu and d_complex_matrix_lu_det:
         // each column's pivot its entry of largest magnitude at or below the
         // diagonal, the first among equals; each row below less its
         // multiplier, the entry over the pivot, times the pivot row; 0 where

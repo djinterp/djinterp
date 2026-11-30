@@ -31,7 +31,7 @@
 *     to_vector(a)   - std::array     -> linalg vector
 *
 * DESIGN NOTES:
-*   - A face over the C core: the rotations are c/math/mat.h's kernels, from
+*   - A face over the C core: the rotations are c/math/matrix.h's kernels, from
 *     the angle's cosine and sine, which are the C library's at run time at
 *     every level and constant expressions from C++20 (elementary.h); the
 *     rest builds on the matrix and vector faces. Everything compiles from
@@ -70,7 +70,7 @@
 * path:      /inc/djinterp/cpp/modules/math/linear_algebra/transform.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*

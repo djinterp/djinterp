@@ -30,72 +30,72 @@ SPLITS = {
     "decomp.h": [
         ("decomp_f.h", None,
          "the float family's LU, QR, SVD, symmetric eigensolver and Cholesky"),
-        ("decomp_f_eigen_c.h", r"^// 1\.3    ",
+        ("decomp_f_eigensystem_c.h", r"^// 1\.3    ",
          "the float family's general eigensolver, its _c forms"),
-        ("decomp_f_eigen.h", r"^// d_internal_decomp_f_rotation_of$",
+        ("decomp_f_eigensystem.h", r"^// d_internal_decomp_rotation_of_f$",
          "the float family's general eigensolver, its plain forms"),
         ("decomp_d.h", r"^// 2\.  THE DOUBLE",
          "the double family's LU, QR, SVD, symmetric eigensolver and Cholesky"),
-        ("decomp_d_eigen_c.h", r"^// 2\.3    ",
+        ("decomp_d_eigensystem_c.h", r"^// 2\.3    ",
          "the double family's general eigensolver, its _c forms"),
-        ("decomp_d_eigen.h", r"^// d_internal_decomp_rotation_of$",
+        ("decomp_d_eigensystem.h", r"^// d_internal_decomp_rotation_of_dbl$",
          "the double family's general eigensolver, its plain forms"),
         ("decomp_ld.h", r"^// 3\.  THE LONG DOUBLE",
          "the long double family's LU, QR, SVD, symmetric eigensolver and "
          "Cholesky"),
-        ("decomp_ld_eigen_c.h", r"^// 3\.3    ",
+        ("decomp_ld_eigensystem_c.h", r"^// 3\.3    ",
          "the long double family's general eigensolver, its _c forms"),
-        ("decomp_ld_eigen.h", r"^// d_internal_decomp_ld_rotation_of$",
+        ("decomp_ld_eigensystem.h", r"^// d_internal_decomp_rotation_of_ldbl$",
          "the long double family's general eigensolver, its plain forms"),
         ("decomp_cpp.h", r"^// 4\.  ONE NAME",
          "one name for every family (C++)"),
     ],
-    "cmat.h": [
-        ("cmat_f.h", None,
+    "complex_matrix.h": [
+        ("complex_matrix_f.h", None,
          "the float family's products, LU, determinant, inverse, solution and "
          "Hermitian eigensystems"),
-        ("cmat_f_eigen.h", r"^// 1\.3    ",
+        ("complex_matrix_f_eigensystem.h", r"^// 1\.3    ",
          "the float family's general eigensolver"),
-        ("cmat_d.h", r"^// 2\.  THE DOUBLE",
+        ("complex_matrix_d.h", r"^// 2\.  THE DOUBLE",
          "the double family's products, LU, determinant, inverse, solution "
          "and Hermitian eigensystems"),
-        ("cmat_d_eigen.h", r"^// 2\.3    ",
+        ("complex_matrix_d_eigensystem.h", r"^// 2\.3    ",
          "the double family's general eigensolver"),
-        ("cmat_ld.h", r"^// 3\.  THE LONG DOUBLE",
+        ("complex_matrix_ld.h", r"^// 3\.  THE LONG DOUBLE",
          "the long double family's products, LU, determinant, inverse, "
          "solution and Hermitian eigensystems"),
-        ("cmat_ld_eigen.h", r"^// 3\.3    ",
+        ("complex_matrix_ld_eigensystem.h", r"^// 3\.3    ",
          "the long double family's general eigensolver"),
-        ("cmat_cpp.h", r"^// 4\.  ONE NAME",
+        ("complex_matrix_cpp.h", r"^// 4\.  ONE NAME",
          "one name for every family (C++)"),
     ],
-    "cplx.h": [
-        ("cplx_arith.h", None,
+    "complex_number.h": [
+        ("complex_arith.h", None,
          "the complex types and their arithmetic, every family"),
-        ("cplx_kernels_pure.h", r"^// 3\.  THE KERNELS",
+        ("complex_kernels_pure.h", r"^// 3\.  THE KERNELS",
          "the functions' kernels in pure arithmetic, in long double"),
-        ("cplx_kernels_lib.h", r"^// 3\.2    ",
+        ("complex_kernels_lib.h", r"^// 3\.2    ",
          "the functions' kernels on the C library, in each family's type"),
-        ("cplx_functions.h", r"^// 4\.  THE FUNCTIONS",
+        ("complex_functions.h", r"^// 4\.  THE FUNCTIONS",
          "C99's complex functions, every family, and C99's _Complex"),
-        ("cplx_cpp.h", r"^// 6\.  ONE NAME",
+        ("complex_cpp.h", r"^// 6\.  ONE NAME",
          "one name for every family (C++)"),
     ],
-    "quat.h": [
-        ("quat_kernels.h", None,
+    "quaternion.h": [
+        ("quaternion_kernels.h", None,
          "the kernels every family shares"),
-        ("quat_f.h", r"^// 2\.  THE FLOAT", "the float family"),
-        ("quat_d.h", r"^// 3\.  THE DOUBLE", "the double family"),
-        ("quat_ld.h", r"^// 4\.  THE LONG DOUBLE", "the long double family"),
-        ("quat_cpp.h", r"^// 5\.  ONE NAME",
+        ("quaternion_f.h", r"^// 2\.  THE FLOAT", "the float family"),
+        ("quaternion_d.h", r"^// 3\.  THE DOUBLE", "the double family"),
+        ("quaternion_ld.h", r"^// 4\.  THE LONG DOUBLE", "the long double family"),
+        ("quaternion_cpp.h", r"^// 5\.  ONE NAME",
          "one name for every family (C++)"),
     ],
-    "vec.h": [
-        ("vec_f.h", None,
+    "vector.h": [
+        ("vector_f.h", None,
          "the compensated sums' arithmetic and the float family"),
-        ("vec_d.h", r"^// 3\.  THE DOUBLE", "the double family"),
-        ("vec_ld.h", r"^// 4\.  THE LONG DOUBLE", "the long double family"),
-        ("vec_cpp.h", r"^// 5\.  ONE NAME",
+        ("vector_d.h", r"^// 3\.  THE DOUBLE", "the double family"),
+        ("vector_ld.h", r"^// 4\.  THE LONG DOUBLE", "the long double family"),
+        ("vector_cpp.h", r"^// 5\.  ONE NAME",
          "one name for every family (C++)"),
     ],
     "coord.h": [
@@ -105,11 +105,11 @@ SPLITS = {
         ("coord_cpp.h", r"^// 4\.  ONE NAME",
          "one name for every family, and for every level and any type (C++)"),
     ],
-    "mat.h": [
-        ("mat_f.h", None, "the float family"),
-        ("mat_d.h", r"^// 2\.  THE DOUBLE", "the double family"),
-        ("mat_ld.h", r"^// 3\.  THE LONG DOUBLE", "the long double family"),
-        ("mat_cpp.h", r"^// 4\.  ONE NAME",
+    "matrix.h": [
+        ("matrix_f.h", None, "the float family"),
+        ("matrix_d.h", r"^// 2\.  THE DOUBLE", "the double family"),
+        ("matrix_ld.h", r"^// 3\.  THE LONG DOUBLE", "the long double family"),
+        ("matrix_cpp.h", r"^// 4\.  ONE NAME",
          "one name for every family (C++)"),
     ],
     "exponential.h": [
@@ -132,17 +132,12 @@ SPLITS = {
 PART_CREATED = "2026.11.21"
 # a part made after PART_CREATED: its own date
 PART_CREATED_AT = {"exponential_d_log.h": "2026.11.25"}
-PART_DATE = "2026.11.24"
-SPLIT_DATE = "2026.11.24"
+PART_DATE = "2026.11.28"
+SPLIT_DATE = "2026.11.28"
 # a split header revised since SPLIT_DATE: its own date
-SPLIT_REVISED = {"exponential.h": "2026.11.25"}
+SPLIT_REVISED = {}
 # a part revised since PART_DATE: its own date
-PART_REVISED = {"exponential_kernels.h": "2026.11.25",
-                "exponential_f.h": "2026.11.25",
-                "exponential_d.h": "2026.11.25",
-                "exponential_d_log.h": "2026.11.25",
-                "exponential_ld.h": "2026.11.25",
-                "exponential_cpp.h": "2026.11.25"}
+PART_REVISED = {}
 
 
 def strip_c_comments(text):

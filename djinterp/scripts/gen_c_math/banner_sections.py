@@ -9,9 +9,9 @@ say how it is used.
 One module of scripts/gen_c_math_float.py, which runs them all; see it."""
 
 NONE_RUN = "None: nothing in this header is chosen at run time."
-FAMILY = ("Each name comes for each family, _f, _d and _ld after d_math_, "
-          "as d_math_sqrt; in C++ the family's own name, d_math_sqrt, is "
-          "overloaded on the three.")
+FAMILY = ("Each name comes for each family, its tag last, _f, _dbl or "
+          "_ldbl: d_math_sqrt_f, d_math_sqrt_dbl, d_math_sqrt_ldbl; in C++ the "
+          "name without its tag, d_math_sqrt, is overloaded on the three.")
 TWICE = ("Which form runs is the caller's, by name: the _c form, a "
          "constant expression, or the plain one on the C library; nothing "
          "is chosen at run time.")
@@ -55,9 +55,9 @@ SECTIONS = {
         "None of its own: it checks the build it is compiled in, such "
         "flags as -ffast-math among what it can catch."),
     "float_order.h": (
-        "Include it from C or C++. d_math_next_up and _next_down give a "
-        "double's neighbours, d_math_steps the count of values between "
-        "two and d_math_advance the value some steps away, with _f and "
+        "Include it from C or C++. d_math_next_up_dbl and _next_down give a "
+        "double's neighbours, d_math_steps_dbl the count of values between "
+        "two and d_math_advance_dbl the value some steps away, with _f and "
         "_ld beside them; interval_float.h walks its intervals by them.",
         NONE_RUN,
         "None of its own: it is pure arithmetic, a constant expression "
@@ -66,7 +66,7 @@ SECTIONS = {
     "interval_float.h": (
         "Include it from C or C++, or through the C++ interval templates "
         "with a floating-point value type. Make an interval with "
-        "d_interval_make, its bounds, their openness and its step, then "
+        "d_interval_make_dbl, its bounds, their openness and its step, then "
         "ask it what it contains and how it meets another, as interval.h's "
         "integer families do; _f and _ld beside it.",
         "None: an interval's bounds, openness and step are its arguments.",
@@ -74,76 +74,76 @@ SECTIONS = {
         "expression from C++14; it assumes subnormals, as float_order.h "
         "does."),
     "elementary.h": (
-        "Include it from C or C++. d_math_sqrt, _asin, _acos, _sin and "
-        "_cos call the C library; d_math_sqrt_c and the other _c forms "
+        "Include it from C or C++. d_math_sqrt_dbl, _asin, _acos, _sin and "
+        "_cos call the C library; d_math_sqrt_c_dbl and the other _c forms "
         "compute the same in pure arithmetic. " + FAMILY,
         TWICE,
         LEVELS + " A long double wider than the reduction by pi/2 was "
         "written for is refused at compile time."),
     "exponential.h": (
         "Include it from C or C++; it includes its six parts. "
-        "d_math_exp, _log, _exp2, _log2, _log10, _log1p and _expm1 call "
-        "the C library, but for d_math_exp and d_math_log, which are "
-        "d_math_exp_c and d_math_log_c, correctly rounded, wherever "
-        "double is evaluated in double (S478, S496), and d_math_exp_fast "
-        "and d_math_log_fast, e^x within 0.511 of an ulp and log x within "
+        "d_math_exp_dbl, _log, _exp2, _log2, _log10, _log1p and _expm1 call "
+        "the C library, but for d_math_exp_dbl and d_math_log_dbl, which are "
+        "d_math_exp_c_dbl and d_math_log_c_dbl, correctly rounded, wherever "
+        "double is evaluated in double (S478, S496), and d_math_exp_fast_dbl "
+        "and d_math_log_fast_dbl, e^x within 0.511 of an ulp and log x within "
         "0.53 of one, at the C library's time (S490, S500); their _c "
         "forms compute the same in pure arithmetic, the double family's "
         "exp_c and log_c correctly rounded. "
         + FAMILY,
         "Which form runs is the caller's, by name: the _c form, a constant "
         "expression, the plain one on the C library, or for double's "
-        "exponential and logarithm the fast one. d_math_exp_fast_with "
-        "and d_math_log_fast_with take the fast form's own formula or "
+        "exponential and logarithm the fast one. d_math_exp_fast_with_dbl "
+        "and d_math_log_fast_with_dbl take the fast form's own formula or "
         "the C library's, as their argument, D_CFG_MATH_FAST_OWN or "
         "D_CFG_MATH_FAST_LIBRARY, names it at run time (S506); nothing "
         "else is chosen at run time.",
         "Three knobs (config/c/modules/math/cfg_exponential.h): "
         "D_CFG_MATH_EXP_FAST and D_CFG_MATH_LOG_FAST, whether "
-        "d_math_exp_fast and d_math_log_fast are djinterp's own "
+        "d_math_exp_fast_dbl and d_math_log_fast_dbl are djinterp's own "
         "formulas, the default, or the C library's exp and log, and "
         "D_CFG_MATH_FAST, both at once (S505). The header "
         + BUILD[len("it "):] + WIDE),
     "tangent.h": (
-        "Include it from C or C++. d_math_tan, _atan and _atan2 call the "
+        "Include it from C or C++. d_math_tan_dbl, _atan and _atan2 call the "
         "C library; their _c forms compute the same in pure arithmetic. "
         + FAMILY,
         TWICE,
         LEVELS),
     "hyperbolic.h": (
-        "Include it from C or C++. d_math_sinh, _cosh, _tanh, _asinh, "
+        "Include it from C or C++. d_math_sinh_dbl, _cosh, _tanh, _asinh, "
         "_acosh and _atanh call the C library; their _c forms compute the "
         "same in pure arithmetic. " + FAMILY,
         TWICE,
         LEVELS),
     "power.h": (
-        "Include it from C or C++. d_math_cbrt, _pow and _hypot call "
+        "Include it from C or C++. d_math_cbrt_dbl, _pow and _hypot call "
         "the C library; their _c forms compute the same in pure "
         "arithmetic, cbrt_c and hypot_c correctly rounded. " + FAMILY,
         TWICE,
         LEVELS),
     "remainder.h": (
-        "Include it from C or C++. d_math_fmod, _remainder and _remquo, "
+        "Include it from C or C++. d_math_fmod_dbl, _remainder and _remquo, "
         "and their _c forms, agree bit for bit; the plain ones call the C "
         "library. " + FAMILY,
         "None: the two forms give the same bits, so which runs changes "
         "nothing.",
         LEVELS),
     "nearest_integer.h": (
-        "Include it from C or C++. d_math_floor, _ceil, _trunc and "
+        "Include it from C or C++. d_math_floor_dbl, _ceil, _trunc and "
         "_round, and their _c forms, agree bit for bit, a zero's sign "
         "included; the plain ones call the C library. " + FAMILY,
         "None: the two forms give the same bits, so which runs changes "
         "nothing.",
         LEVELS),
     "circular.h": (
-        "Include it from C or C++. d_math_reduce_half_pi gives x's "
+        "Include it from C or C++. d_math_reduce_half_pi_dbl gives x's "
         "quadrant and its remainder by pi/2 as a dj_math_dd pair (dd.h); "
-        "d_math_wrap_pi and d_math_wrap_two_pi give x's angle in "
-        "[-pi, pi] and [0, 2 pi), d_math_wrap_180 and d_math_wrap_360 "
-        "in (-180, 180] and [0, 360); d_math_sin_c and d_math_cos_c give "
-        "sin x and cos x correctly rounded, d_math_sincos_c both from one "
-        "reduction, and d_math_sin and d_math_cos are they. Double alone: "
+        "d_math_wrap_pi_dbl and d_math_wrap_two_pi_dbl give x's angle in "
+        "[-pi, pi] and [0, 2 pi), d_math_wrap_180_dbl and d_math_wrap_360_dbl "
+        "in (-180, 180] and [0, 360); d_math_sin_c_dbl and d_math_cos_c_dbl give "
+        "sin x and cos x correctly rounded, d_math_sincos_c_dbl both from one "
+        "reduction, and d_math_sin_dbl and d_math_cos_dbl are they. Double alone: "
         "the double family's work in 6a (S511, chunk 71); the float and "
         "long double sine and cosine stay in elementary.h.",
         "None: each function has one form, and its path is the argument's, "
@@ -151,15 +151,15 @@ SECTIONS = {
         "sin and cos are sin_c and cos_c (ruling 12), so that which one a "
         "caller names changes nothing.",
         PURE + " Where double is evaluated wider than double, a 32-bit "
-        "x87, d_math_reduce_half_pi needs -msse2 -mfpmath=sse, the wraps "
+        "x87, d_math_reduce_half_pi_dbl needs -msse2 -mfpmath=sse, the wraps "
         "and sin_c and cos_c take their fixed path, which gives the same "
         "bits, and the plain sin and cos are the C library's "
         "(math_common.h's D_MATH_DBL_EVAL_WIDE)."),
     "scalar.h": (
-        "Include it from C or C++. d_math_abs, _copysign and _is_finite, "
-        "d_math_min and _max, IEEE 754-2019's minimum and maximum, "
-        "d_math_min_num and _max_num, which pass a NaN over, "
-        "d_math_clamp, d_math_lerp, and d_math_ldexp and _frexp; "
+        "Include it from C or C++. d_math_abs_dbl, _copysign and _is_finite, "
+        "d_math_min_dbl and _max, IEEE 754-2019's minimum and maximum, "
+        "d_math_min_num_dbl and _max_num, which pass a NaN over, "
+        "d_math_clamp_dbl, d_math_lerp_dbl, and d_math_ldexp_dbl and _frexp; "
         "abs, copysign, is_finite, ldexp and frexp have _c forms too. "
         + FAMILY,
         "None: nothing in this header is chosen at run time; the _c form "
@@ -170,26 +170,26 @@ SECTIONS = {
         "function but the plain forms is a constant expression from C++14 "
         "(math_common.h's D_MATH_FN). It assumes subnormals, as "
         "float_order.h does."),
-    "vec.h": (
+    "vector.h": (
         "Include it from C or C++; it includes its four parts. A vector "
-        "is the caller's array and its count: d_vec_add, _dot, _cross, "
+        "is the caller's array and its count: d_vector_add_dbl, _dot, _cross, "
         "_norm, _normalize, _lerp and the rest, with _f and _ld beside "
         "them; linear_algebra/vector.hpp is its C++ face.",
         "None: dot, cross and sum are compensated, and their _fast forms "
         "are the formulas as written, chosen by name (S404); a root takes "
         "the _c form or the plain one, by name.",
         LEVELS + WIDE),
-    "mat.h": (
+    "matrix.h": (
         "Include it from C or C++; it includes its four parts. A matrix "
-        "is the caller's row-major array: d_mat_multiply, _transpose, "
+        "is the caller's row-major array: d_matrix_multiply_dbl, _transpose, "
         "_determinant, _inverse, _solve and the rest, with _f and _ld "
         "beside them; linear_algebra/matrix.hpp is its C++ face.",
         "None: the products, the trace and the solve have _fast forms, "
         "the formulas as written, chosen by name (S404, S406).",
         REFINE),
-    "quat.h": (
+    "quaternion.h": (
         "Include it from C or C++; it includes its five parts. A "
-        "quaternion is the caller's array [x, y, z, w]: d_quat_multiply, "
+        "quaternion is the caller's array [x, y, z, w]: d_quaternion_multiply_dbl, "
         "_inverse, _from_axis_angle, _rotate, _slerp, _exp, _log and the "
         "rest, with _f and _ld beside them; quaternion.hpp is its C++ "
         "face.",
@@ -199,10 +199,10 @@ SECTIONS = {
         LEVELS + WIDE),
     "coord.h": (
         "Include it from C or C++; it includes its four parts. A point is "
-        "the caller's array: d_coord_polar_from_cartesian and the other "
+        "the caller's array: d_coord_polar_from_cartesian_dbl and the other "
         "conversions, then each system's distances, norms and canonical "
         "forms, with _f and _ld beside them; in C++ "
-        "d_coord_polar_from_cartesian and the rest are overloaded on the "
+        "d_coord_polar_from_cartesian_dbl and the rest are overloaded on the "
         "three, and the math/coordinate headers are its C++ faces.",
         "None: each function that needs a root, a sine or an arc-tangent "
         "comes as a _c form and a plain one, and in C++ an _auto form that "
@@ -210,15 +210,15 @@ SECTIONS = {
         "is the name's.",
         LEVELS),
     "isect.h": (
-        "Include it from C or C++. d_isect_ray_aabb and "
-        "d_isect_ray_triangle test a ray, its origin and direction "
+        "Include it from C or C++. d_isect_ray_aabb_dbl and "
+        "d_isect_ray_triangle_dbl test a ray, its origin and direction "
         "3-arrays, against a box or a triangle, with _f and _ld beside "
         "them; geometry/ray.hpp is its C++ face.",
         NONE_RUN,
         PURE),
     "plane.h": (
-        "Include it from C or C++. d_plane_ray_crosses, "
-        "d_plane_polygon_contains, _polygon_area and _polygon_centroid "
+        "Include it from C or C++. d_plane_ray_crosses_dbl, "
+        "d_plane_polygon_contains_dbl, _polygon_area and _polygon_centroid "
         "take a point as an (x, y) pair and a polygon's vertices "
         "interleaved, with _f and _ld beside them; geometry/shape_2d.hpp's "
         "polygons are its C++ face.",
@@ -226,7 +226,7 @@ SECTIONS = {
         PURE),
     "decomp.h": (
         "Include it from C or C++; it includes its ten parts. Matrices "
-        "are the caller's row-major arrays: d_decomp_lu, _cholesky, "
+        "are the caller's row-major arrays: d_decomp_lu_dbl, _cholesky, "
         "_qr, the substitutions, the SVD and the eigensolvers, with _f and "
         "_ld beside them; linear_algebra/decomposition.hpp, solve.hpp, "
         "svd.hpp and eigen.hpp are its C++ faces.",
@@ -234,11 +234,11 @@ SECTIONS = {
         "eigensolvers a step budget, as arguments; what takes a root comes "
         "as a _c form and a plain one, by name.",
         LEVELS),
-    "cplx.h": (
+    "complex_number.h": (
         "Include it from C or C++; it includes its five parts. A complex "
-        "number is struct dj_cplx_d (and _f, _ld), the real part first: "
-        "d_cplx_add and the arithmetic, then C99's 22 functions, "
-        "d_cplx_exp, _log, _sqrt, _pow and the rest; complex.hpp is its "
+        "number is struct dj_complex_dbl (and _f, _ld), the real part first: "
+        "d_complex_add_dbl and the arithmetic, then C99's 22 functions, "
+        "d_complex_exp_dbl, _log, _sqrt, _pow and the rest; complex.hpp is its "
         "C++ face. Where the C compiler has _Complex, its section 5 "
         "converts.",
         "None: the functions' _c forms and plain forms are chosen by "
@@ -246,10 +246,10 @@ SECTIONS = {
         LEVELS + " Where float and double are evaluated wider, as on a "
         "32-bit x87, their exact steps are taken in long double "
         "(D_MATH_FLT_EVAL_WIDE, D_MATH_DBL_EVAL_WIDE)."),
-    "cmat.h": (
+    "complex_matrix.h": (
         "Include it from C or C++; it includes its seven parts. Matrices "
-        "are the caller's row-major arrays of struct dj_cplx_d (and _f, "
-        "_ld): d_cmat_lu, _determinant, _inverse, _solve, "
+        "are the caller's row-major arrays of struct dj_complex_dbl (and _f, "
+        "_ld): d_complex_matrix_lu_dbl, _determinant, _inverse, _solve, "
         "_hermitian_eigen and _eigen, with _f and _ld beside them; the "
         "linear-algebra faces' complex element types reach them.",
         "None: the product and the solve have _fast forms, the formulas "

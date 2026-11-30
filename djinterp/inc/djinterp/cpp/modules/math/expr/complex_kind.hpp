@@ -26,7 +26,7 @@
 * (ad + bc)i, and a quotient is over c^2 + d^2, so that a part past the
 * family becomes G2's long double, flagged, and the number one of long double
 * parts. Otherwise an operation computes in the widest floating-point type
-* of its operands, each exact part its nearest there, as cplx.h's arithmetic,
+* of its operands, each exact part its nearest there, as complex_number.h's arithmetic,
 * a product's parts by exact products and a quotient scaled, each part
 * correctly rounded or within a step of it; a real operand is taken as
 * itself, not as x + 0i (C99's G.5), so that a zero's sign survives:
@@ -35,7 +35,7 @@
 * root of the exact c^2 + d^2, exact where it is the square of a rational of
 * the family, |3 + 4im| being 5, and otherwise the long double nearest the
 * root of the long double nearest it, as norm([c, d]) is (S257); of
-* floating-point parts cplx.h's abs_c, within a step of the modulus
+* floating-point parts complex_number.h's abs_c, within a step of the modulus
 * correctly rounded, as math::complex<T>'s is (S313).
 *   COMPARISON is by the parts, in value.h's exact order: a complex number
 * equals a number whose parts are each equal to its own, a real number's
@@ -76,8 +76,8 @@
 * modulus, the relations and the exact powers to a whole exponent
 * (arithmetic.hpp, logic.hpp, evaluate.hpp); its second, in two chunks, gives
 * each function of the table its principal complex value, expr_complex_apply
-* its dense one, the first those cplx.h has and the second exp2, log2,
-* log10, log1p and expm1 with cplx.h's own; and its third, in chunk 43,
+* its dense one, the first those complex_number.h has and the second exp2, log2,
+* log10, log1p and expm1 with complex_number.h's own; and its third, in chunk 43,
 * matrices of complex numbers, matrix_kind.hpp's, which hold this kind's numbers
 * as elements, and densely math::complex<T>, and take real, imag, conj and
 * arg of a matrix element by element (S348, S350).
@@ -102,7 +102,7 @@
 * path:      /inc/djinterp/cpp/modules/math/expr/complex_kind.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.31
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*
@@ -162,9 +162,9 @@ TABLE OF CONTENTS
 #include <sstream>    // std::ostringstream
 #include <string>     // std::string
 // djinterp
-#include "../../../../c/modules/math/cplx.h"   // struct dj_cplx_*, abs_c and arg_c
+#include "../../../../c/modules/math/complex_number.h"   // struct dj_complex_*, abs_c and arg_c
 #include "../../../../c/modules/math/value.h"  // dj_math_boxed_kind, holders
-#include "../complex.hpp"                      // math::complex<T>, cplx.h's face
+#include "../complex.hpp"                      // math::complex<T>, complex_number.h's face
 #include "../math_common.hpp"                  // NS_MATH
 #include "../value.hpp"                        // value, value_root_of
 
@@ -646,7 +646,7 @@ NS_INTERNAL
         unsigned                   _flags
     )
     {
-        // the modulus: cplx.h's abs_c, in Type (S336)
+        // the modulus: complex_number.h's abs_c, in Type (S336)
         if (_op == D_MATH_VALUE_OP_ABS)
         {
             return expr_complex_flagged(value(abs_c(_z)), _flags);
@@ -715,7 +715,7 @@ NS_INTERNAL
     // expr_complex_binary
     //   function: _a _op _b, one of them a complex number and the other a
     // number, as the banner says: exactly where both are exact; in the
-    // widest floating-point type of the two, by cplx.h, where that is float,
+    // widest floating-point type of the two, by complex_number.h, where that is float,
     // double or long double; and on the parts as values where it is a boxed
     // kind's. A real operand is taken as itself.
     template<typename Type>
@@ -1522,7 +1522,7 @@ expr_imag(
  *
  * @param[in] _value  the number.
  * @return a complex number's conjugate, its imaginary part negated, a
- *         dense one's by cplx.h's conj, its sign flipped whatever it holds;
+ *         dense one's by complex_number.h's conj, its sign flipped whatever it holds;
  *         a real number itself; an error, or a domain error, as section 2.2
  *         says.
  */
@@ -1581,7 +1581,7 @@ expr_conj(
  *         among them, as C's carg(0) and every system's arg(0) are, and pi in
  *         long double where it is negative; of a float, a double or a long
  *         double x, carg(x + 0i) in its type: +0, or pi where x is negative
- *         or -0, a NaN for a NaN; of a complex number, cplx.h's arg_c of its
+ *         or -0, a NaN for a NaN; of a complex number, complex_number.h's arg_c of its
  *         parts in their type, exact ones' nearest long doubles, as a
  *         function's value is in the tower's kind (S271), never exact, as
  *         atan2(b, a) is rational only where b is 0 (Lindemann); an error,
@@ -1662,7 +1662,7 @@ expr_arg(
 //------------------------------------------------------------------------------
 // A function's principal complex value in the parts' floating-point type, as
 // the language's functions of a complex number take it (arithmetic.hpp, S271,
-// S336): the operation is math::complex<T>'s _c form, F_c, so cplx.h's _c
+// S336): the operation is math::complex<T>'s _c form, F_c, so complex_number.h's _c
 // form, one answer at every level, where the face's own name and the fold in
 // a complex type give the plain form at run time (S336).
 NS_INTERNAL

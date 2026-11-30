@@ -32,7 +32,7 @@
 * path:      /tests/djinterp/cpp/modules/math/t_quaternion_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/cpp/modules/math/quaternion.hpp"  // tested
 // djinterp
@@ -143,7 +143,7 @@ namespace
 
     template<typename Q>
     bool
-    d_tests_quat_near(const Q& _a, const Q& _b, double _tol)
+    d_tests_quaternion_near(const Q& _a, const Q& _b, double _tol)
     {
         return ( (d_tests_near<double>(_a.m_x, _b.m_x, _tol)) &&
                  (d_tests_near<double>(_a.m_y, _b.m_y, _tol)) &&
@@ -153,7 +153,7 @@ namespace
 
     template<typename Q>
     bool
-    d_tests_quat_same(const Q& _a, const Q& _b)
+    d_tests_quaternion_same(const Q& _a, const Q& _b)
     {
         return ( (d_tests_same(_a.m_x, _b.m_x)) &&
                  (d_tests_same(_a.m_y, _b.m_y)) &&
@@ -242,16 +242,16 @@ namespace
         const lq& c = _c;
 
         // the norm, the product and the fast product: the C core's,
-        // which t_quat.c holds to its references
+        // which t_quaternion.c holds to its references
         const lq ac = a * c;
         Type ea[4] = { a.m_x, a.m_y, a.m_z, a.m_w };
         Type ec[4] = { c.m_x, c.m_y, c.m_z, c.m_w };
         Type ep[4] = { Type(), Type(), Type(), Type() };
         Type ef[4] = { Type(), Type(), Type(), Type() };
 
-        d_quat_multiply(ep, ea, ec);
-        d_quat_multiply_fast(ef, ea, ec);
-        D_TESTS_EXPECT( (d_tests_same(la::norm(a), d_quat_norm(ea))) &&
+        d_quaternion_multiply(ep, ea, ec);
+        d_quaternion_multiply_fast(ef, ea, ec);
+        D_TESTS_EXPECT( (d_tests_same(la::norm(a), d_quaternion_norm(ea))) &&
                         (d_tests_same(ma::norm(b), la::norm(lq(b.m_x, b.m_y,
                                                                b.m_z,
                                                                b.m_w)))),
@@ -300,13 +300,13 @@ namespace
                        "rotation is the matrix's product");
         D_TESTS_EXPECT(la::rotate(na, v) == r,
                        "q and -q are the same rotation");
-        D_TESTS_EXPECT(d_tests_quat_near(a * la::inverse(a), one,
+        D_TESTS_EXPECT(d_tests_quaternion_near(a * la::inverse(a), one,
                                          static_cast<double>(_tol)),
                        "q q^-1 = 1");
-        D_TESTS_EXPECT( (d_tests_quat_near((a * c) / c, a,
+        D_TESTS_EXPECT( (d_tests_quaternion_near((a * c) / c, a,
                                            static_cast<double>(_tol * 8)))
                         &&
-                        (d_tests_quat_near(la::left_divide(a, a * c), c,
+                        (d_tests_quaternion_near(la::left_divide(a, a * c), c,
                                            static_cast<double>(_tol * 8))),
                         "(a c) / c = a, a \\ (a c) = c");
         D_TESTS_EXPECT( (ma::rotate(b, v).equals(
@@ -328,9 +328,9 @@ namespace
                            Type(), Type(), Type(), Type() };
             Type nf[4] = { Type(), Type(), Type(), Type() };
 
-            d_quat_rotate_fast(vf, ea, v.data());
-            d_quat_to_matrix3_fast(mf, ea);
-            d_quat_normalize_fast(nf, ec);
+            d_quaternion_rotate_fast(vf, ea, v.data());
+            d_quaternion_to_matrix3_fast(mf, ea);
+            d_quaternion_normalize_fast(nf, ec);
             D_TESTS_EXPECT( (d_tests_same(la::rotate_fast(a, v)[0],
                                           vf[0])) &&
                             (d_tests_same(ma::rotate_fast(b, v)[2],
@@ -374,10 +374,10 @@ namespace
                                    -unit_a.m_z, -unit_a.m_w) :
                                 unit_a;
 
-        D_TESTS_EXPECT( (d_tests_quat_near(back, signed_a,
+        D_TESTS_EXPECT( (d_tests_quaternion_near(back, signed_a,
                                            static_cast<double>(_tol * 8)))
                         &&
-                        (d_tests_quat_same(back, back4)),
+                        (d_tests_quaternion_same(back, back4)),
                         "from_matrix inverts to_matrix3");
 
         const lq turn = la::from_two_vectors(axis, v);
@@ -414,14 +414,14 @@ namespace
         // exp and log; the root squared; a power as products
         const lq e = la::exp(la::log(a * c));
 
-        D_TESTS_EXPECT(d_tests_quat_near(e, a * c,
+        D_TESTS_EXPECT(d_tests_quaternion_near(e, a * c,
                                          static_cast<double>(_tol * 8)),
                        "exp(log q) = q");
-        D_TESTS_EXPECT( (d_tests_quat_near(la::sqrt(ac) * la::sqrt(ac),
+        D_TESTS_EXPECT( (d_tests_quaternion_near(la::sqrt(ac) * la::sqrt(ac),
                                            ac,
                                            static_cast<double>(_tol * 8)))
                         &&
-                        (d_tests_quat_near(la::pow(ac,
+                        (d_tests_quaternion_near(la::pow(ac,
                                                    static_cast<Type>(2)),
                                            ac * ac,
                                            static_cast<double>(_tol * 32))),
@@ -443,15 +443,15 @@ namespace
         const lq ua = la::normalize(a);
         const lq uc = la::normalize(c);
 
-        D_TESTS_EXPECT( (d_tests_quat_same(
+        D_TESTS_EXPECT( (d_tests_quaternion_same(
                              la::slerp(ua, uc, static_cast<Type>(0)),
                              ua)) &&
-                        (d_tests_quat_near(
+                        (d_tests_quaternion_near(
                              la::slerp_fast(ua, uc,
                                             static_cast<Type>(0.375)),
                              la::slerp(ua, uc, static_cast<Type>(0.375)),
                              static_cast<double>(_tol * 8))) &&
-                        (d_tests_quat_same(
+                        (d_tests_quaternion_same(
                              la::nlerp(ua, uc, static_cast<Type>(0)),
                              la::normalize(ua))),
                         "slerp's and nlerp's ends; slerp_fast");
@@ -484,7 +484,7 @@ namespace
                                       static_cast<Type>(0.7071067811865476L),
                                       _tol)),
                         "slerp halfway to a quarter turn");
-        D_TESTS_EXPECT(d_tests_quat_same(la::slerp(lq::identity(), quarter,
+        D_TESTS_EXPECT(d_tests_quaternion_same(la::slerp(lq::identity(), quarter,
                                                    static_cast<Type>(1)),
                                          quarter),
                        "slerp at 1");
@@ -632,43 +632,43 @@ namespace
             Type                   nb[4];
 
             // the algebra
-            d_quat_multiply(r, ea, eb);
+            d_quaternion_multiply(r, ea, eb);
             D_TESTS_EXPECT( (d_tests_lq_is(a * b, r)) &&
                             (d_tests_mq_is(am * bm, r)),
                             "operator* forwards");
-            d_quat_multiply_fast(r, ea, eb);
+            d_quaternion_multiply_fast(r, ea, eb);
             D_TESTS_EXPECT( (d_tests_lq_is(la::multiply_fast(a, b), r)) &&
                             (d_tests_mq_is(ma::multiply_fast(am, bm), r)),
                             "multiply_fast forwards");
-            d_quat_inverse(r, ea);
+            d_quaternion_inverse(r, ea);
             D_TESTS_EXPECT( (d_tests_lq_is(la::inverse(a), r)) &&
                             (d_tests_mq_is(ma::inverse(am), r)),
                             "inverse forwards");
-            d_quat_divide(r, ea, eb);
+            d_quaternion_divide(r, ea, eb);
             D_TESTS_EXPECT( (d_tests_lq_is(a / b, r)) &&
                             (d_tests_mq_is(am / bm, r)),
                             "operator/ forwards");
-            d_quat_left_divide(r, ea, eb);
+            d_quaternion_left_divide(r, ea, eb);
             D_TESTS_EXPECT( (d_tests_lq_is(la::left_divide(a, b), r)) &&
                             (d_tests_mq_is(ma::left_divide(am, bm), r)),
                             "left_divide forwards");
 
             // norms
-            D_TESTS_EXPECT( (d_tests_same(la::norm(a), d_quat_norm(ea))) &&
-                            (d_tests_same(ma::norm(am), d_quat_norm(ea))),
+            D_TESTS_EXPECT( (d_tests_same(la::norm(a), d_quaternion_norm(ea))) &&
+                            (d_tests_same(ma::norm(am), d_quaternion_norm(ea))),
                             "norm forwards");
-            d_quat_normalize(na, ea);
-            d_quat_normalize(nb, eb);
+            d_quaternion_normalize(na, ea);
+            d_quaternion_normalize(nb, eb);
             D_TESTS_EXPECT( (d_tests_lq_is(la::normalize(a), na)) &&
                             (d_tests_mq_is(ma::normalize(am), na)),
                             "normalize forwards");
-            d_quat_normalize_fast(r, ea);
+            d_quaternion_normalize_fast(r, ea);
             D_TESTS_EXPECT( (d_tests_lq_is(la::normalize_fast(a), r)) &&
                             (d_tests_mq_is(ma::normalize_fast(am), r)),
                             "normalize_fast forwards");
 
             // rotation and matrices
-            d_quat_rotate(r, ea, ev);
+            d_quaternion_rotate(r, ea, ev);
             {
                 const vector<Type, 3> x = la::rotate(a, v);
                 const vector<Type, 3> y = ma::rotate(am, v);
@@ -681,7 +681,7 @@ namespace
                                 (d_tests_same(y[2], r[2])),
                                 "rotate forwards");
             }
-            d_quat_rotate_fast(r, ea, ev);
+            d_quaternion_rotate_fast(r, ea, ev);
             {
                 const vector<Type, 3> x = la::rotate_fast(a, v);
                 const vector<Type, 3> y = ma::rotate_fast(am, v);
@@ -692,19 +692,19 @@ namespace
                                 (d_tests_same(y[2], r[2])),
                                 "rotate_fast forwards");
             }
-            d_quat_to_matrix3(r, ea);
+            d_quaternion_to_matrix3(r, ea);
             D_TESTS_EXPECT( (d_tests_matrix_is(la::to_matrix3(a), r)) &&
                             (d_tests_matrix_is(ma::to_matrix3(am), r)),
                             "to_matrix3 forwards");
-            d_quat_to_matrix3_fast(r, ea);
+            d_quaternion_to_matrix3_fast(r, ea);
             D_TESTS_EXPECT( (d_tests_matrix_is(la::to_matrix3_fast(a), r)) &&
                             (d_tests_matrix_is(ma::to_matrix3_fast(am), r)),
                             "to_matrix3_fast forwards");
-            d_quat_to_matrix4(r, ea);
+            d_quaternion_to_matrix4(r, ea);
             D_TESTS_EXPECT( (d_tests_matrix_is(la::to_matrix4(a), r)) &&
                             (d_tests_matrix_is(ma::to_matrix4(am), r)),
                             "to_matrix4 forwards");
-            d_quat_to_matrix4_fast(r, ea);
+            d_quaternion_to_matrix4_fast(r, ea);
             D_TESTS_EXPECT( (d_tests_matrix_is(la::to_matrix4_fast(a), r)) &&
                             (d_tests_matrix_is(ma::to_matrix4_fast(am), r)),
                             "to_matrix4_fast forwards");
@@ -714,24 +714,24 @@ namespace
                 const matrix<Type, 3, 3> m3 = la::to_matrix3_fast(a);
                 const matrix<Type, 4, 4> m4 = la::to_matrix4_fast(b);
 
-                d_quat_from_matrix3(r, &m3(0, 0));
+                d_quaternion_from_matrix3(r, &m3(0, 0));
                 D_TESTS_EXPECT( (d_tests_lq_is(la::from_matrix(m3), r)) &&
                                 (d_tests_mq_is(ma::from_matrix(m3), r)),
                                 "from_matrix of a 3 x 3 forwards");
-                d_quat_from_matrix4(r, &m4(0, 0));
+                d_quaternion_from_matrix4(r, &m4(0, 0));
                 D_TESTS_EXPECT( (d_tests_lq_is(la::from_matrix(m4), r)) &&
                                 (d_tests_mq_is(ma::from_matrix(m4), r)),
                                 "from_matrix of a 4 x 4 forwards");
             }
-            d_quat_from_two_vectors(r, ev, eu);
+            d_quaternion_from_two_vectors(r, ev, eu);
             D_TESTS_EXPECT( (d_tests_lq_is(la::from_two_vectors(v, u), r)) &&
                             (d_tests_mq_is(ma::from_two_vectors(v, u), r)),
                             "from_two_vectors forwards");
-            d_quat_from_two_vectors(r, ev, eo);
+            d_quaternion_from_two_vectors(r, ev, eo);
             D_TESTS_EXPECT( (d_tests_lq_is(la::from_two_vectors(v, o), r)) &&
                             (d_tests_mq_is(ma::from_two_vectors(v, o), r)),
                             "from_two_vectors of opposed vectors forwards");
-            d_quat_from_axis_angle(r, ev, p);
+            d_quaternion_from_axis_angle(r, ev, p);
             D_TESTS_EXPECT(d_tests_lq_is(la::from_axis_angle(v, p), r),
                            "from_axis_angle forwards");
 
@@ -742,15 +742,15 @@ namespace
                 const q  um(na[0], na[1], na[2], na[3]);
                 const q  vm(nb[0], nb[1], nb[2], nb[3]);
 
-                d_quat_nlerp(r, na, nb, t);
+                d_quaternion_nlerp(r, na, nb, t);
                 D_TESTS_EXPECT( (d_tests_lq_is(la::nlerp(ua, ub, t), r)) &&
                                 (d_tests_mq_is(ma::nlerp(um, vm, t), r)),
                                 "nlerp forwards");
-                d_quat_slerp_c(r, na, nb, t);
+                d_quaternion_slerp_c(r, na, nb, t);
                 D_TESTS_EXPECT( (d_tests_lq_is(la::slerp(ua, ub, t), r)) &&
                                 (d_tests_mq_is(ma::slerp(um, vm, t), r)),
                                 "slerp forwards to slerp_c");
-                d_quat_slerp(r, na, nb, t);
+                d_quaternion_slerp(r, na, nb, t);
                 D_TESTS_EXPECT( (d_tests_lq_is(la::slerp_fast(ua, ub, t),
                                                r)) &&
                                 (d_tests_mq_is(ma::slerp_fast(um, vm, t),
@@ -759,19 +759,19 @@ namespace
             }
 
             // exp, log, sqrt and pow: the _c forms
-            d_quat_exp_c(r, ea);
+            d_quaternion_exp_c(r, ea);
             D_TESTS_EXPECT( (d_tests_lq_is(la::exp(a), r)) &&
                             (d_tests_mq_is(ma::exp(am), r)),
                             "exp forwards to exp_c");
-            d_quat_log_c(r, ea);
+            d_quaternion_log_c(r, ea);
             D_TESTS_EXPECT( (d_tests_lq_is(la::log(a), r)) &&
                             (d_tests_mq_is(ma::log(am), r)),
                             "log forwards to log_c");
-            d_quat_sqrt_c(r, ea);
+            d_quaternion_sqrt_c(r, ea);
             D_TESTS_EXPECT( (d_tests_lq_is(la::sqrt(a), r)) &&
                             (d_tests_mq_is(ma::sqrt(am), r)),
                             "sqrt forwards to sqrt_c");
-            d_quat_pow_c(r, ea, p);
+            d_quaternion_pow_c(r, ea, p);
             D_TESTS_EXPECT( (d_tests_lq_is(la::pow(a, p), r)) &&
                             (d_tests_mq_is(ma::pow(am, p), r)),
                             "pow forwards to pow_c");

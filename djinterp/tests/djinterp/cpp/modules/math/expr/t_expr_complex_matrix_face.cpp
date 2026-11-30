@@ -15,14 +15,14 @@
 *   - A' the conjugate transpose and transpose(A) the transpose, real,
 *     imag, conj and arg of a matrix and complex(A, B) element by element
 *     (S350); indexing and blocks;
-*   - linear algebra (S351): a dense matrix's det, inv and solve cmat.h's
+*   - linear algebra (S351): a dense matrix's det, inv and solve complex_matrix.h's
 *     bit for bit, solve refined (S428), trace the kernels', norm
 *     of the moduli, the face's
 *     frobenius_norm and norm, dot conjugating its first operand, the
 *     face's vdot; an exact matrix's exactly; the face's norms of values
 *     holding complex numbers the language's, exactly (S355);
 *   - eig (S352): a real matrix's complex pairs, a Hermitian matrix's real
-*     eigenvalues, any other complex matrix's, decomp.h's and cmat.h's bit
+*     eigenvalues, any other complex matrix's, decomp.h's and complex_matrix.h's bit
 *     for bit where dense, against mpmath's where exact, ordered by real
 *     part, then by imaginary part; an exact matrix's Gaussian rational
 *     eigenvalues exact; real results refusing a complex spectrum of real
@@ -36,7 +36,7 @@
 * path:      /tests/djinterp/cpp/modules/math/expr/t_expr_complex_matrix_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.02
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/cpp/modules/math/expr/evaluate.hpp"
 // std
@@ -102,9 +102,9 @@ namespace
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/math/cmat.h"             // d_cmat_*
-#include "../../../../../../inc/djinterp/c/modules/math/decomp.h"           // d_decomp_eigen
-#include "../../../../../../inc/djinterp/c/modules/math/vec.h"              // d_vec_dot
+#include "../../../../../../inc/djinterp/c/modules/math/complex_matrix.h"             // d_complex_matrix_*
+#include "../../../../../../inc/djinterp/c/modules/math/decomp.h"           // d_decomp_eigensystem
+#include "../../../../../../inc/djinterp/c/modules/math/vector.h"              // d_vector_dot
 #include "../../../../../../inc/djinterp/cpp/modules/math/expr/matrix_function.hpp"  // det, inv, eig, solve
 #include "../../../../../../inc/djinterp/cpp/modules/math/expr/matrix_kind.hpp"      // the kind
 #include "../../../../../../inc/djinterp/cpp/modules/math/expr/parse.hpp"   // expr_parse
@@ -485,8 +485,8 @@ namespace
                 }
 
                 _out[(i * 2) + j] =
-                    m::complex<Type>(d_vec_dot(&_r[i * 3], re, 3),
-                                     d_vec_dot(&_r[i * 3], im, 3));
+                    m::complex<Type>(d_vector_dot(&_r[i * 3], re, 3),
+                                     d_vector_dot(&_r[i * 3], im, 3));
             }
         }
 
@@ -651,8 +651,8 @@ namespace
         const cld         one_i(1.0L, 1.0L);
         const long double left_re[2] = { e.real(), x[0] };
         const long double left_im[2] = { e.imag(), 0.0L };
-        const cld         sum(d_vec_dot(left_re, y, 2),
-                              d_vec_dot(left_im, y, 2));
+        const cld         sum(d_vector_dot(left_re, y, 2),
+                              d_vector_dot(left_im, y, 2));
 
         D_TESTS_EXPECT( (d_tests_storage_of(R) == storage::long_doubles) &&
                         (d_tests_holds<long double>(
@@ -734,7 +734,7 @@ namespace
                         (d_tests_value_of("[1, 2; 3, 4]'") ==
                              d_tests_value_of("transpose([1, 2; 3, 4])")),
                         "A' the conjugate transpose, each complex element "
-                        "conjugated, a dense one by cplx.h's conj; "
+                        "conjugated, a dense one by complex_number.h's conj; "
                         "transpose(A) the transpose; of a real matrix the "
                         "same (S273, S350)");
 
@@ -826,8 +826,8 @@ namespace
     //==========================================================================
 
     // d_tests_dense_algebra
-    //   S351 in Type: det, inv and solve cmat.h's bit for bit, solve the
-    // refined d_cmat_solve (S428), trace the kernels', norm the
+    //   S351 in Type: det, inv and solve complex_matrix.h's bit for bit, solve the
+    // refined d_complex_matrix_solve (S428), trace the kernels', norm the
     // face's frobenius_norm and norm, dot the face's vdot, cross by its
     // formula, a singular matrix's a pole.
     template<typename Type>
@@ -868,16 +868,16 @@ namespace
                 cb.push_back(b[i].c_value());
             }
 
-            const complex_type det(d_cmat_determinant(ca.data(),
+            const complex_type det(d_complex_matrix_determinant(ca.data(),
                                                       scratch.data(),
                                                       3));
-            const bool         inverted = d_cmat_inverse(inverse.data(),
+            const bool         inverted = d_complex_matrix_inverse(inverse.data(),
                                                          scratch.data(),
                                                          ca.data(),
                                                          3);
-            const bool         solved   = d_cmat_solve(solution.data(),
+            const bool         solved   = d_complex_matrix_solve(solution.data(),
                 scratch.data(), pivots.data(), ca.data(), cb.data(), 3, 2);
-            const bool         real_ok  = d_cmat_solve(real_solution.data(),
+            const bool         real_ok  = d_complex_matrix_solve(real_solution.data(),
                 scratch.data(), pivots.data(), cr.data(), cb.data(), 3, 2);
             std::vector<complex_type> inv(9), x(6), rx(6);
 
@@ -1119,7 +1119,7 @@ namespace
                         (d_tests_dense_algebra<double>(rng)) &&
                         (d_tests_dense_algebra<long double>(rng)),
                         "each dense type's algebra, 30 random rounds: det, "
-                        "inv and solve cmat.h's bit for bit, a real A's "
+                        "inv and solve complex_matrix.h's bit for bit, a real A's "
                         "solve of complex B in complex numbers; trace the "
                         "kernels'; norm the face's frobenius_norm and norm; "
                         "dot the face's vdot, conjugating its first; cross "
@@ -1226,11 +1226,11 @@ namespace
         core_ld                solved_ld[2];
         std::vector<core_ld>   mixed_copy(mixed_cores, mixed_cores + 4);
         std::vector<core_ld>   system_copy(system_cores, system_cores + 4);
-        const cld              mixed_det(d_cmat_determinant(
+        const cld              mixed_det(d_complex_matrix_determinant(
                                              mixed_copy.data(),
                                              scratch_ld,
                                              2));
-        const bool             solved_ok = d_cmat_solve(solved_ld,
+        const bool             solved_ok = d_complex_matrix_solve(solved_ld,
             scratch_ld, pivots_ld, system_copy.data(), right_cores, 2, 1);
         const m::value         far = m::expr_matrix(
             1, 2, { m::expr_complex(m::value(1e200), m::value(1e200)),
@@ -1257,7 +1257,7 @@ namespace
                         (d_tests_same_bits(got_far, la::norm(far_face))),
                         "a matrix of values with an inexact element and an "
                         "exact complex one computed in complex long double, "
-                        "cmat.h's; a dense real A's solve of an exact "
+                        "complex_matrix.h's; a dense real A's solve of an exact "
                         "complex B too; a norm past double's range of a "
                         "complex element rescued, the face's (S351)");
 
@@ -1357,7 +1357,7 @@ namespace
 
     // d_tests_dense_eig
     //   S352 in Type: a real matrix with a complex pair decomp.h's
-    // d_decomp_eigen's, a general complex one cmat.h's d_cmat_eigen's, bit
+    // d_decomp_eigensystem's, a general complex one complex_matrix.h's d_complex_matrix_eigensystem's, bit
     // for bit; a Hermitian one real and ascending; NaNs of a NaN.
     template<typename Type>
     bool
@@ -1397,10 +1397,10 @@ namespace
 
             std::vector<Type> rr = r;
 
-            static_cast<void>(d_decomp_eigen(rr.data(), 3, found.data(),
+            static_cast<void>(d_decomp_eigensystem(rr.data(), 3, found.data(),
                                              D_NULLPTR, work.data(),
                                              D_NULLPTR, 1000, Type(0)));
-            static_cast<void>(d_cmat_eigen(ca.data(), 3, general.data(),
+            static_cast<void>(d_complex_matrix_eigensystem(ca.data(), 3, general.data(),
                                            D_NULLPTR, D_NULLPTR,
                                            rwork.data(), D_NULLPTR, 1000,
                                            Type(0)));
@@ -1495,8 +1495,8 @@ namespace
                         (d_tests_dense_eig<double>(rng)) &&
                         (d_tests_dense_eig<long double>(rng)),
                         "each dense type, 20 random rounds: a real matrix "
-                        "with a complex pair d_decomp_eigen's, a general "
-                        "complex one d_cmat_eigen's, bit for bit, complex "
+                        "with a complex pair d_decomp_eigensystem's, a general "
+                        "complex one d_complex_matrix_eigensystem's, bit for bit, complex "
                         "throughout; a Hermitian one real, ascending, its "
                         "sum the trace; a NaN's NaNs (S352)");
         const m::value zero = d_tests_complex_matrix<double>(

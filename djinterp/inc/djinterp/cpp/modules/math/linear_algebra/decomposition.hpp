@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/cpp/modules/math/linear_algebra/decomposition.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*
@@ -89,8 +89,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../djinterp.hpp"                  // framework root
 #include "../../../../c/modules/math/decomp.h"    // the C core: d_decomp_*,
-                                                  // struct dj_cplx_* through
-                                                  // cplx.h
+                                                  // struct dj_complex_* through
+                                                  // complex_number.h
 #include "./linalg_common.hpp"                    // linalg_family_of
 #include "./matrix.hpp"                           // matrix
 #include "./vector.hpp"                           // vector
@@ -110,27 +110,27 @@ NS_INTERNAL
 
     // decomp_complex
     //   trait: the C core's complex number of a floating-point type, the
-    // general eigensolver's eigenvalues and eigenvectors: cplx.h's struct
-    // dj_cplx_f, dj_cplx_d or dj_cplx_ld.
+    // general eigensolver's eigenvalues and eigenvectors: complex_number.h's struct
+    // dj_complex_f, dj_complex_dbl or dj_complex_ldbl.
     template<typename T>
     struct decomp_complex;
 
     template<>
     struct decomp_complex<float>
     {
-        typedef dj_cplx_f type;
+        typedef dj_complex_f type;
     };
 
     template<>
     struct decomp_complex<double>
     {
-        typedef dj_cplx_d type;
+        typedef dj_complex_dbl type;
     };
 
     template<>
     struct decomp_complex<long double>
     {
-        typedef dj_cplx_ld type;
+        typedef dj_complex_ldbl type;
     };
 
     // decomp_roots
@@ -190,11 +190,11 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                d_decomp_sym_eigen_c(_w, _values, _vectors, _n, _threshold);
+                d_decomp_sym_eigensystem_c(_w, _values, _vectors, _n, _threshold);
             }
             else
             {
-                d_decomp_sym_eigen(_w, _values, _vectors, _n, _threshold);
+                d_decomp_sym_eigensystem(_w, _values, _vectors, _n, _threshold);
             }
 
             return;
@@ -238,11 +238,11 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                return d_decomp_eigen_c(_a, _n, _values, _vectors, _work,
+                return d_decomp_eigensystem_c(_a, _n, _values, _vectors, _work,
                                         _perm, _max_iter, _tol);
             }
 
-            return d_decomp_eigen(_a, _n, _values, _vectors, _work, _perm,
+            return d_decomp_eigensystem(_a, _n, _values, _vectors, _work, _perm,
                                   _max_iter, _tol);
         }
 #elif D_ENV_LANG_IS_CPP14_OR_HIGHER
@@ -273,7 +273,7 @@ NS_INTERNAL
         sym_eigen(T* _w, T* _values, T* _vectors, std::size_t _n,
                   T _threshold) noexcept
         {
-            d_decomp_sym_eigen_c(_w, _values, _vectors, _n, _threshold);
+            d_decomp_sym_eigensystem_c(_w, _values, _vectors, _n, _threshold);
 
             return;
         }
@@ -303,7 +303,7 @@ NS_INTERNAL
               std::size_t                          _max_iter,
               T                                    _tol) noexcept
         {
-            return d_decomp_eigen_c(_a, _n, _values, _vectors, _work, _perm,
+            return d_decomp_eigensystem_c(_a, _n, _values, _vectors, _work, _perm,
                                     _max_iter, _tol);
         }
 #else
@@ -334,7 +334,7 @@ NS_INTERNAL
         sym_eigen(T* _w, T* _values, T* _vectors, std::size_t _n,
                   T _threshold) D_NOEXCEPT
         {
-            d_decomp_sym_eigen(_w, _values, _vectors, _n, _threshold);
+            d_decomp_sym_eigensystem(_w, _values, _vectors, _n, _threshold);
 
             return;
         }
@@ -363,7 +363,7 @@ NS_INTERNAL
               std::size_t                          _max_iter,
               T                                    _tol) D_NOEXCEPT
         {
-            return d_decomp_eigen(_a, _n, _values, _vectors, _work, _perm,
+            return d_decomp_eigensystem(_a, _n, _values, _vectors, _work, _perm,
                                   _max_iter, _tol);
         }
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER

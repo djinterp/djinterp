@@ -13,7 +13,7 @@
 * eigenvalues' Jacobi and Francis's double-shift QR (S257, S258, S269), a
 * solution refined with extra precision as la::solve's is (S406, S428), the
 * norm scaled where its squares would leave the range (S256); a matrix of
-* complex numbers' in the widest of its elements' types, by cmat.h's LU,
+* complex numbers' in the widest of its elements' types, by complex_matrix.h's LU,
 * Gauss-Jordan and refined solve where dense (S351, S428); and one of
 * quaternions' by the generic kernels' Gauss-Jordan and elimination, each
 * product in its order and each row divided on the left, as A X = B asks, on
@@ -26,9 +26,9 @@
 *   EIGENVALUES are every one a matrix has, complex where it is (S352): a real
 * matrix's as before, by Jacobi where it is symmetric and otherwise by
 * Francis's double-shift QR, and where that finds a complex pair, all of them
-* by decomp.h's d_decomp_eigen, each pair exactly conjugate, complex
-* throughout; a Hermitian matrix's real, by cmat.h's Jacobi with complex
-* rotations; any other complex matrix's by cmat.h's d_cmat_eigen. An exact
+* by decomp.h's d_decomp_eigensystem, each pair exactly conjugate, complex
+* throughout; a Hermitian matrix's real, by complex_matrix.h's Jacobi with complex
+* rotations; any other complex matrix's by complex_matrix.h's d_complex_matrix_eigensystem. An exact
 * matrix's are found in long double and each made exact where it is a Gaussian
 * rational, as a root of its characteristic polynomial. A spectrum ascends by
 * real part, then by imaginary part; one of a real matrix that is complex is a
@@ -59,14 +59,14 @@
 * CONFIGURATION
 * -------------
 *   None of its own: it compiles from C++11, as the run-time language does, and
-* is empty below it. The dense solves refine as mat.h's do, by
-* D_CFG_MATH_MAT_REFINE_STEPS (cfg_mat.h).
+* is empty below it. The dense solves refine as matrix.h's do, by
+* D_CFG_MATH_MATRIX_REFINE_STEPS (cfg_mat.h).
 *
 *
 * path:      /inc/djinterp/cpp/modules/math/expr/matrix_function.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*
@@ -103,13 +103,13 @@ TABLE OF CONTENTS
 #include <string>     // std::string, std::to_string
 #include <vector>     // std::vector
 // djinterp
-#include "../../../../c/modules/math/cmat.h"        // d_cmat_eigen,
+#include "../../../../c/modules/math/complex_matrix.h"        // d_complex_matrix_eigensystem,
                                                     // _hermitian_eigen
 #include "../../../../c/modules/math/decomp.h"      // d_decomp_lu, _lu_det,
                                                     // _eigenvalues,
                                                     // _sym_eigen, _eigen
 #include "../../../../c/modules/math/elementary.h"  // d_math_sqrt
-#include "../../../../c/modules/math/mat.h"         // d_mat_solve
+#include "../../../../c/modules/math/matrix.h"         // d_matrix_solve
 #include "../linear_algebra/linalg_common.hpp"      // linalg_kernel
 #include "../math_common.hpp"                       // NS_MATH
 #include "../value.hpp"                             // value
@@ -475,7 +475,7 @@ NS_INTERNAL
 
     // expr_matrix_solve_in
     //   function: X for A X = B, A of _n rows, B of _columns columns, its
-    // elements row by row in _b's, in Type: mat.h's d_mat_solve, A's LU with
+    // elements row by row in _b's, in Type: matrix.h's d_matrix_solve, A's LU with
     // partial pivoting, each of B's columns solved by it and then refined
     // with extra precision, as LAPACK's dgerfsx refines, each part correctly
     // rounded where A is far enough from singular, as la::solve's are (S406,
@@ -497,7 +497,7 @@ NS_INTERNAL
         std::vector<Type>        out(_n * _columns);
 
         // singular: a pole
-        if (!d_mat_solve(out.data(),
+        if (!d_matrix_solve(out.data(),
                          scratch.data(),
                          pivots.data(),
                          a.data(),
@@ -964,7 +964,7 @@ NS_INTERNAL
 
     // expr_norm_scaled
     //   function: the Euclidean norm of _x in Type, the kernels': the C
-    // core's d_vec_norm, which scales by a power of two where the sum of
+    // core's d_vector_norm, which scales by a power of two where the sum of
     // squares leaves the range, as this layer did around it until chunk 38
     // (S256), the same bits.
     template<typename Type>
@@ -1718,9 +1718,9 @@ NS_INTERNAL
     // largest magnitude in [1, 2), to its Frobenius norm times the type's
     // epsilon, and any other real A's by Francis's double-shift QR, the C
     // core's, ascending where each is real, and otherwise every one, complex,
-    // by decomp.h's d_decomp_eigen; a Hermitian A's real, by cmat.h's
+    // by decomp.h's d_decomp_eigensystem; a Hermitian A's real, by complex_matrix.h's
     // Jacobi method with complex rotations, and any other complex A's by
-    // cmat.h's d_cmat_eigen, ascending by real part, then by imaginary
+    // complex_matrix.h's d_complex_matrix_eigensystem, ascending by real part, then by imaginary
     // part; NaNs, of A's type, where A holds a NaN or an infinity; and a
     // domain error where they are not each found, the solvers given
     // expr_eigen_budget's steps. An exact A's are found so in long double,
@@ -1829,7 +1829,7 @@ NS_INTERNAL
 
         kernel::identity(vectors.data(),
                          _n);
-        d_decomp_sym_eigen(_a.data(),
+        d_decomp_sym_eigensystem(_a.data(),
                            _values.data(),
                            vectors.data(),
                            _n,
@@ -1846,7 +1846,7 @@ NS_INTERNAL
 
     // expr_matrix_spectrum_in
     //   function: every eigenvalue of the real _n by _n _a, in
-    // math::complex<Type>, into _values, as decomp.h's d_decomp_eigen
+    // math::complex<Type>, into _values, as decomp.h's d_decomp_eigensystem
     // finds them: ascending by real part, then by imaginary part, a pair
     // exactly conjugate, a real one's imaginary part +0 (S273); whether
     // each was found.
@@ -1862,7 +1862,7 @@ NS_INTERNAL
 
         std::vector<core_type> found(_n);
         std::vector<Type>      work(_n + 1);
-        const bool             all = d_decomp_eigen(_a.data(),
+        const bool             all = d_decomp_eigensystem(_a.data(),
                                                     _n,
                                                     found.data(),
                                                     D_NULLPTR,
@@ -1879,10 +1879,10 @@ NS_INTERNAL
     // expr_matrix_complex_spectrum_in
     //   function: every eigenvalue of the complex _n by _n _a, in
     // math::complex<Type>, into _values: a Hermitian A's, A^H = A exactly,
-    // by cmat.h's cyclic Jacobi method with complex rotations, on A scaled
+    // by complex_matrix.h's cyclic Jacobi method with complex rotations, on A scaled
     // exactly by a power of two to a largest part in [1, 2), to its
     // Frobenius norm times Type's epsilon, real and ascending, into _real,
-    // with _hermitian set; any other A's by cmat.h's d_cmat_eigen, LAPACK's
+    // with _hermitian set; any other A's by complex_matrix.h's d_complex_matrix_eigensystem, LAPACK's
     // zgeev's path, ascending by real part, then by imaginary part (S273,
     // S352); NaNs where A holds a NaN or an infinity. Whether each was
     // found.
@@ -1940,12 +1940,12 @@ NS_INTERNAL
 
         std::vector<core_type> a = expr_matrix_cores<Type>(_a);
 
-        // any other: cmat.h's general path, which scales A itself
+        // any other: complex_matrix.h's general path, which scales A itself
         if (!_hermitian)
         {
             std::vector<core_type> found(_n);
             std::vector<Type>      rwork((2 * _n) + 1);
-            const bool             all = d_cmat_eigen(a.data(),
+            const bool             all = d_complex_matrix_eigensystem(a.data(),
                                                       _n,
                                                       found.data(),
                                                       D_NULLPTR,
@@ -2004,7 +2004,7 @@ NS_INTERNAL
             }
         }
 
-        d_cmat_hermitian_eigen(a.data(),
+        d_complex_matrix_hermitian_eigensystem(a.data(),
                                _real.data(),
                                vectors.data(),
                                _n,
@@ -2520,7 +2520,7 @@ NS_INTERNAL
     // it (S390): a quaternion's w + |v|i, |v| the norm of its im, jm and km
     // parts, the complex number of imaginary part 0 or more similar to it,
     // u q u^-1, which a 1 by 1 matrix of it has (S389): exact where q is
-    // and |v| rational, otherwise in q's floating-point type, |v| quat.h's
+    // and |v| rational, otherwise in q's floating-point type, |v| quaternion.h's
     // scaled norm, a long double for an exact q of an irrational |v|; with
     // q's flags. Any other number is its own.
     template<typename Type>
@@ -2843,7 +2843,7 @@ NS_INTERNAL
     // imaginary part 0 or more to one of which each right eigenvalue,
     // A v = v lambda, is similar, u lambda u^-1: those of the complex
     // adjoint chi(A), 2n by 2n, whose eigenvalues come in conjugate pairs,
-    // found as a complex matrix's are (S352), by cmat.h's Jacobi method
+    // found as a complex matrix's are (S352), by complex_matrix.h's Jacobi method
     // where A, and so chi(A), is Hermitian, by its complex QR otherwise, in
     // Type, or exactly where A is and each is a Gaussian rational
     // (expr_matrix_eig_exact); one of each pair (expr_eigen_standard). Of a

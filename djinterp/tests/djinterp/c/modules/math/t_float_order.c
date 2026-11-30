@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/c/modules/math/t_float_order.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.07
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 // std
 #include <float.h>   // FLT_MIN ... LDBL_MAX
@@ -81,12 +81,12 @@ static bool d_tests_same_f(float _a, float _b)
     return ((_a == _b) || (isnan(_a) && isnan(_b)));
 }
 
-static bool d_tests_same_d(double _a, double _b)
+static bool d_tests_same_dbl(double _a, double _b)
 {
     return ((_a == _b) || (isnan(_a) && isnan(_b)));
 }
 
-static bool d_tests_same_ld(long double _a, long double _b)
+static bool d_tests_same_ldbl(long double _a, long double _b)
 {
     return ((_a == _b) || (isnan(_a) && isnan(_b)));
 }
@@ -94,10 +94,10 @@ static bool d_tests_same_ld(long double _a, long double _b)
 static void
 d_tests_one_f(float _x)
 {
-    D_TESTS_EXPECT(d_tests_same_f(d_math_f_next_up(_x),
+    D_TESTS_EXPECT(d_tests_same_f(d_math_next_up_f(_x),
                                   nextafterf(_x, (float)HUGE_VAL)),
                    "f next_up", _x);
-    D_TESTS_EXPECT(d_tests_same_f(d_math_f_next_down(_x),
+    D_TESTS_EXPECT(d_tests_same_f(d_math_next_down_f(_x),
                                   nextafterf(_x, -(float)HUGE_VAL)),
                    "f next_down", _x);
 
@@ -107,10 +107,10 @@ d_tests_one_f(float _x)
 static void
 d_tests_one_d(double _x)
 {
-    D_TESTS_EXPECT(d_tests_same_d(d_math_next_up(_x),
+    D_TESTS_EXPECT(d_tests_same_dbl(d_math_next_up_dbl(_x),
                                   nextafter(_x, HUGE_VAL)),
                    "d next_up", _x);
-    D_TESTS_EXPECT(d_tests_same_d(d_math_next_down(_x),
+    D_TESTS_EXPECT(d_tests_same_dbl(d_math_next_down_dbl(_x),
                                   nextafter(_x, -HUGE_VAL)),
                    "d next_down", _x);
 
@@ -120,10 +120,10 @@ d_tests_one_d(double _x)
 static void
 d_tests_one_ld(long double _x)
 {
-    D_TESTS_EXPECT(d_tests_same_ld(d_math_ld_next_up(_x),
+    D_TESTS_EXPECT(d_tests_same_ldbl(d_math_next_up_ldbl(_x),
                                    nextafterl(_x, (long double)HUGE_VAL)),
                    "ld next_up", _x);
-    D_TESTS_EXPECT(d_tests_same_ld(d_math_ld_next_down(_x),
+    D_TESTS_EXPECT(d_tests_same_ldbl(d_math_next_down_ldbl(_x),
                                    nextafterl(_x, -(long double)HUGE_VAL)),
                    "ld next_down", _x);
 
@@ -147,9 +147,9 @@ d_tests_window_f(float _start, long _count)
         if ( ((i % 97) == 0) &&
              (x <= FLT_MAX) )
         {
-            D_TESTS_EXPECT(d_math_f_steps(_start, x) == (dj_math_umax)i,
+            D_TESTS_EXPECT(d_math_steps_f(_start, x) == (dj_math_umax)i,
                            "f steps over a window", x);
-            D_TESTS_EXPECT(d_tests_same_f(d_math_f_advance(_start,
+            D_TESTS_EXPECT(d_tests_same_f(d_math_advance_f(_start,
                                                            (dj_math_umax)i),
                                           x),
                            "f advance over a window", x);
@@ -176,9 +176,9 @@ d_tests_window_d(double _start, long _count)
              (x <= DBL_MAX) &&
              (sizeof(dj_math_umax) >= 8u) )
         {
-            D_TESTS_EXPECT(d_math_steps(_start, x) == (dj_math_umax)i,
+            D_TESTS_EXPECT(d_math_steps_dbl(_start, x) == (dj_math_umax)i,
                            "d steps over a window", x);
-            D_TESTS_EXPECT(d_tests_same_d(d_math_advance(_start,
+            D_TESTS_EXPECT(d_tests_same_dbl(d_math_advance_dbl(_start,
                                                          (dj_math_umax)i),
                                           x),
                            "d advance over a window", x);
@@ -204,9 +204,9 @@ d_tests_window_ld(long double _start, long _count)
              (x <= LDBL_MAX) &&
              (sizeof(dj_math_umax) >= 8u) )
         {
-            D_TESTS_EXPECT(d_math_ld_steps(_start, x) == (dj_math_umax)i,
+            D_TESTS_EXPECT(d_math_steps_ldbl(_start, x) == (dj_math_umax)i,
                            "ld steps over a window", x);
-            D_TESTS_EXPECT(d_tests_same_ld(d_math_ld_advance(_start,
+            D_TESTS_EXPECT(d_tests_same_ldbl(d_math_advance_ldbl(_start,
                                                              (dj_math_umax)i),
                                            x),
                            "ld advance over a window", x);
@@ -246,15 +246,15 @@ d_tests_random_values(void)
              (d > -DBL_MAX) )
         {
             const dj_math_umax n = d_tests_random() >> 20;
-            const double       e = d_math_advance(d, n);
+            const double       e = d_math_advance_dbl(d, n);
 
             // the value n steps on, unless that passed the largest finite one
             if (e <= DBL_MAX)
             {
-                D_TESTS_EXPECT(d_math_steps(d, e) == n,
+                D_TESTS_EXPECT(d_math_steps_dbl(d, e) == n,
                                "d steps(a, advance(a, n)) == n", d);
-                D_TESTS_EXPECT(d_tests_same_d(
-                                   d_math_advance(d, d_math_steps(d, e)),
+                D_TESTS_EXPECT(d_tests_same_dbl(
+                                   d_math_advance_dbl(d, d_math_steps_dbl(d, e)),
                                    e),
                                "d advance(a, steps(a, b)) == b", d);
             }
@@ -266,11 +266,11 @@ d_tests_random_values(void)
              (f > -FLT_MAX) )
         {
             const dj_math_umax n = d_tests_random() >> 34;
-            const float        e = d_math_f_advance(f, n);
+            const float        e = d_math_advance_f(f, n);
 
             if (e <= FLT_MAX)
             {
-                D_TESTS_EXPECT(d_math_f_steps(f, e) == n,
+                D_TESTS_EXPECT(d_math_steps_f(f, e) == n,
                                "f steps(a, advance(a, n)) == n", f);
             }
         }
@@ -290,11 +290,11 @@ d_tests_random_values(void)
         // a distance that stays within dj_math_umax
         {
             const dj_math_umax n = d_tests_random() >> 4;
-            const long double y = d_math_ld_advance(x, n);
+            const long double y = d_math_advance_ldbl(x, n);
 
             if (y <= LDBL_MAX)
             {
-                D_TESTS_EXPECT(d_math_ld_steps(x, y) == n,
+                D_TESTS_EXPECT(d_math_steps_ldbl(x, y) == n,
                                "ld steps(a, advance(a, n)) == n", x);
             }
         }
@@ -337,25 +337,25 @@ d_tests_specials(void)
     }
 
     // NaN is its own neighbour
-    D_TESTS_EXPECT(isnan(d_math_next_up(nan(""))), "d NaN next_up", 0);
+    D_TESTS_EXPECT(isnan(d_math_next_up_dbl(nan(""))), "d NaN next_up", 0);
 
     // a dj_math_umax of 32 bits (ISO strict C++98 on a 32-bit target) holds
     // no double binade's count: within one the count is exact, across one
     // it saturates
     if (sizeof(dj_math_umax) < 8u)
     {
-        D_TESTS_EXPECT(d_math_steps(1.0, 1.0 + (1000.0 * DBL_EPSILON)) ==
+        D_TESTS_EXPECT(d_math_steps_dbl(1.0, 1.0 + (1000.0 * DBL_EPSILON)) ==
                        (dj_math_umax)1000u,
                        "narrow d steps within a binade", 0);
-        D_TESTS_EXPECT(d_math_steps(1.0, 2.0) == D_MATH_UMAX_MAX,
+        D_TESTS_EXPECT(d_math_steps_dbl(1.0, 2.0) == D_MATH_UMAX_MAX,
                        "narrow d steps across a binade saturate", 0);
-        D_TESTS_EXPECT(d_math_advance(2.0 - DBL_EPSILON, 3u) ==
+        D_TESTS_EXPECT(d_math_advance_dbl(2.0 - DBL_EPSILON, 3u) ==
                        2.0 + (4.0 * DBL_EPSILON),
                        "narrow d advance across a binade edge", 0);
-        D_TESTS_EXPECT(d_math_advance(-1.0, 5u) ==
+        D_TESTS_EXPECT(d_math_advance_dbl(-1.0, 5u) ==
                        -1.0 + (5.0 * DBL_EPSILON / 2.0),
                        "narrow d advance below zero", 0);
-        D_TESTS_EXPECT(d_math_f_steps(1.0f, 2.0f) == ((dj_math_umax)1 << 23),
+        D_TESTS_EXPECT(d_math_steps_f(1.0f, 2.0f) == ((dj_math_umax)1 << 23),
                        "narrow f steps over a binade", 0);
 
         return;
@@ -363,51 +363,49 @@ d_tests_specials(void)
 
     // whole ranges, counted: every finite float from -FLT_MAX to FLT_MAX is
     // 2 * (2^31 - 2^23) - 1 values, so 2^32 - 2^24 - 2 steps
-    D_TESTS_EXPECT(d_math_f_steps(-FLT_MAX, FLT_MAX) ==
+    D_TESTS_EXPECT(d_math_steps_f(-FLT_MAX, FLT_MAX) ==
                    (dj_math_umax)4278190078u,
                    "f steps over every finite float", 0);
-    D_TESTS_EXPECT(d_math_f_advance(-FLT_MAX, (dj_math_umax)4278190078u) ==
+    D_TESTS_EXPECT(d_math_advance_f(-FLT_MAX, (dj_math_umax)4278190078u) ==
                    FLT_MAX,
                    "f advance over every finite float", 0);
     // (the shifts are reduced so a narrow dj_math_umax still compiles them)
-    D_TESTS_EXPECT(d_math_steps(1.0, 2.0) ==
+    D_TESTS_EXPECT(d_math_steps_dbl(1.0, 2.0) ==
                    ((dj_math_umax)1 << (52 % (sizeof(dj_math_umax) * 8u))),
                    "d steps over a binade", 0);
     D_TESTS_EXPECT( (LDBL_MANT_DIG != 64) ||
-                    (d_math_ld_steps(1.0L, 2.0L) ==
+                    (d_math_steps_ldbl(1.0L, 2.0L) ==
                      ((dj_math_umax)1 << ((LDBL_MANT_DIG - 1) %
                                           (sizeof(dj_math_umax) * 8u)))),
                     "ld steps over a binade", 0);
-    D_TESTS_EXPECT(d_math_ld_steps(1.0L, 4.0L) == D_MATH_UMAX_MAX,
+    D_TESTS_EXPECT(d_math_steps_ldbl(1.0L, 4.0L) == D_MATH_UMAX_MAX,
                    "ld steps over two binades saturate", 0);
-    D_TESTS_EXPECT(d_math_advance(DBL_MAX, 1u) == HUGE_VAL,
+    D_TESTS_EXPECT(d_math_advance_dbl(DBL_MAX, 1u) == HUGE_VAL,
                    "d advance past the largest finite value", 0);
 
     // the infinities are the order's ends
-    D_TESTS_EXPECT(d_math_f_steps(FLT_MAX, (float)HUGE_VAL) == 1u,
+    D_TESTS_EXPECT(d_math_steps_f(FLT_MAX, (float)HUGE_VAL) == 1u,
                    "f one step from the largest float to +inf", 0);
-    D_TESTS_EXPECT(d_math_advance(-HUGE_VAL, 1u) == -DBL_MAX,
+    D_TESTS_EXPECT(d_math_advance_dbl(-HUGE_VAL, 1u) == -DBL_MAX,
                    "d one step up from -inf", 0);
-    D_TESTS_EXPECT(d_math_advance(-HUGE_VAL, 2u) ==
-                   d_math_next_up(-DBL_MAX),
+    D_TESTS_EXPECT(d_math_advance_dbl(-HUGE_VAL, 2u) ==
+                   d_math_next_up_dbl(-DBL_MAX),
                    "d two steps up from -inf", 0);
-    D_TESTS_EXPECT(d_math_f_steps(-(float)HUGE_VAL, (float)HUGE_VAL) ==
+    D_TESTS_EXPECT(d_math_steps_f(-(float)HUGE_VAL, (float)HUGE_VAL) ==
                    (dj_math_umax)4278190078u + 2u,
                    "f every float and both infinities", 0);
 
     return;
 }
 
-// D_TESTS_ENDS
-//   one family at the order's ends, at a NaN and across one binade's edge:
-// no steps leave a value where it is, -inf too; a NaN stays NaN, and a
-// count with one saturates, there being none to give; and neighbours across
-// an edge count as neighbours, as they must where a binade holds more than
-// dj_math_umax counts (a quad's long double). T the family's type, S its
-// letters, I its kernels' infix (_f_, _ or _ld_: the double family's names
-// have none), TOP its largest finite value, LEAST its least normal one and
-// EPS its epsilon.
-#define D_TESTS_ENDS(T, S, I, TOP, LEAST, EPS)                                \
+// D_TESTS_ENDS one family at the order's ends, at a NaN and across one binade's
+// edge: no steps leave a value where it is, -inf too; a NaN stays NaN, and a
+// count with one saturates, there being none to give; and neighbours across an
+// edge count as neighbours, as they must where a binade holds more than
+// dj_math_umax counts (a quad's long double). T the family's type, S its tag
+// (f, dbl or ldbl), the end of its kernels' names, TOP its largest finite
+// value, LEAST its least normal one and EPS its epsilon.
+#define D_TESTS_ENDS(T, S, TOP, LEAST, EPS)                                   \
     do                                                                        \
     {                                                                         \
         const T inf_ = (T)HUGE_VAL;                                           \
@@ -415,51 +413,51 @@ d_tests_specials(void)
         const T one_ = (T)1;                                                  \
         const T half_ = (EPS) / (T)2;                                         \
                                                                               \
-        D_TESTS_EXPECT(d_math##I##advance(-inf_, 0u) == -inf_,                \
+        D_TESTS_EXPECT(d_math_advance_##S(-inf_, 0u) == -inf_,                \
                        #S " advance(-inf, 0) is -inf", 0);                    \
-        D_TESTS_EXPECT(d_math##I##advance(-inf_, 1u) == -(TOP),               \
+        D_TESTS_EXPECT(d_math_advance_##S(-inf_, 1u) == -(TOP),               \
                        #S " advance(-inf, 1) is the most negative", 0);       \
-        D_TESTS_EXPECT(d_math##I##advance(inf_, 0u) == inf_,                  \
+        D_TESTS_EXPECT(d_math_advance_##S(inf_, 0u) == inf_,                  \
                        #S " advance(+inf, 0) is +inf", 0);                    \
-        D_TESTS_EXPECT(d_math##I##advance(inf_, 7u) == inf_,                  \
+        D_TESTS_EXPECT(d_math_advance_##S(inf_, 7u) == inf_,                  \
                        #S " advance(+inf, 7) is +inf", 0);                    \
-        D_TESTS_EXPECT(isnan(d_math##I##advance(nan_, 0u)),                   \
+        D_TESTS_EXPECT(isnan(d_math_advance_##S(nan_, 0u)),                   \
                        #S " advance(NaN, 0) is NaN", 0);                      \
-        D_TESTS_EXPECT(isnan(d_math##I##advance(nan_, 3u)),                   \
+        D_TESTS_EXPECT(isnan(d_math_advance_##S(nan_, 3u)),                   \
                        #S " advance(NaN, 3) is NaN", 0);                      \
-        D_TESTS_EXPECT(isnan(d_math##I##advance(nan_, D_MATH_UMAX_MAX)),      \
+        D_TESTS_EXPECT(isnan(d_math_advance_##S(nan_, D_MATH_UMAX_MAX)),      \
                        #S " advance(NaN, max) is NaN", 0);                    \
-        D_TESTS_EXPECT(d_math##I##steps(nan_, one_) == D_MATH_UMAX_MAX,       \
+        D_TESTS_EXPECT(d_math_steps_##S(nan_, one_) == D_MATH_UMAX_MAX,       \
                        #S " steps(NaN, 1) saturates", 0);                     \
-        D_TESTS_EXPECT(d_math##I##steps(-one_, nan_) == D_MATH_UMAX_MAX,      \
+        D_TESTS_EXPECT(d_math_steps_##S(-one_, nan_) == D_MATH_UMAX_MAX,      \
                        #S " steps(-1, NaN) saturates", 0);                    \
-        D_TESTS_EXPECT(d_math##I##steps(-inf_, -inf_) == 0u,                  \
+        D_TESTS_EXPECT(d_math_steps_##S(-inf_, -inf_) == 0u,                  \
                        #S " steps(-inf, -inf) is 0", 0);                      \
-        D_TESTS_EXPECT(d_math##I##steps(-inf_, -(TOP)) == 1u,                 \
+        D_TESTS_EXPECT(d_math_steps_##S(-inf_, -(TOP)) == 1u,                 \
                        #S " steps(-inf, -max) is 1", 0);                      \
-        D_TESTS_EXPECT(d_math##I##steps((TOP), inf_) == 1u,                   \
+        D_TESTS_EXPECT(d_math_steps_##S((TOP), inf_) == 1u,                   \
                        #S " steps(max, +inf) is 1", 0);                       \
-        D_TESTS_EXPECT(d_math##I##steps(one_ - half_, one_) == 1u,            \
+        D_TESTS_EXPECT(d_math_steps_##S(one_ - half_, one_) == 1u,            \
                        #S " steps up to 1 from below", 0);                    \
-        D_TESTS_EXPECT(d_math##I##steps(one_ - half_, one_ + (EPS)) == 2u,    \
+        D_TESTS_EXPECT(d_math_steps_##S(one_ - half_, one_ + (EPS)) == 2u,    \
                        #S " steps over 1", 0);                                \
-        D_TESTS_EXPECT(d_math##I##steps(-one_, -one_ + half_) == 1u,          \
+        D_TESTS_EXPECT(d_math_steps_##S(-one_, -one_ + half_) == 1u,          \
                        #S " steps up from -1", 0);                            \
-        D_TESTS_EXPECT(d_math##I##steps((LEAST) - ((LEAST) * (EPS)),          \
+        D_TESTS_EXPECT(d_math_steps_##S((LEAST) - ((LEAST) * (EPS)),          \
                                            (LEAST)) == 1u,                    \
                        #S " steps up to the least normal value", 0);          \
-        D_TESTS_EXPECT(d_math##I##advance(one_ - half_, 2u) == one_ + (EPS),  \
+        D_TESTS_EXPECT(d_math_advance_##S(one_ - half_, 2u) == one_ + (EPS),  \
                        #S " advance over 1", 0);                              \
-        D_TESTS_EXPECT(d_math##I##advance(-one_, 1u) == -one_ + half_,        \
+        D_TESTS_EXPECT(d_math_advance_##S(-one_, 1u) == -one_ + half_,        \
                        #S " advance up from -1", 0);                          \
     } while (0)
 
 static void
 d_tests_ends(void)
 {
-    D_TESTS_ENDS(float, f, _f_, FLT_MAX, FLT_MIN, FLT_EPSILON);
-    D_TESTS_ENDS(double, d, _, DBL_MAX, DBL_MIN, DBL_EPSILON);
-    D_TESTS_ENDS(long double, ld, _ld_, LDBL_MAX, LDBL_MIN, LDBL_EPSILON);
+    D_TESTS_ENDS(float, f, FLT_MAX, FLT_MIN, FLT_EPSILON);
+    D_TESTS_ENDS(double, dbl, DBL_MAX, DBL_MIN, DBL_EPSILON);
+    D_TESTS_ENDS(long double, ldbl, LDBL_MAX, LDBL_MIN, LDBL_EPSILON);
 
     return;
 }

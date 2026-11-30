@@ -28,7 +28,7 @@
 * path:      /tests/djinterp/cpp/modules/math/linear_algebra/t_vector_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.14
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/cpp/modules/math/linear_algebra/vector.hpp"  // tested
 // std
@@ -181,7 +181,7 @@ namespace
             D_TESTS_EXPECT(d_tests_same(a.dot_fast(b), ar.dot(br).v),
                            "dot_fast, generic and C");
             D_TESTS_EXPECT( (d_tests_same(a.dot(b),
-                                          d_vec_dot(a.data(), b.data(), 4u))) &&
+                                          d_vector_dot(a.data(), b.data(), 4u))) &&
                             (d_tests_same(dot_fast(a, b),
                                           ar.dot_fast(br).v)),
                             "dot, the C core's compensated one");
@@ -201,7 +201,7 @@ namespace
                             "a vector equals itself, generic and C");
             D_TESTS_EXPECT( (d_tests_same(a.sum_fast(), ar.sum().v)) &&
                             (d_tests_same(a.sum(),
-                                          d_vec_sum(a.data(), 4u))) &&
+                                          d_vector_sum(a.data(), 4u))) &&
                             (d_tests_same(sum_fast(a), ar.sum_fast().v)) &&
                             (d_tests_same(a.product(), ar.product().v)) &&
                             (d_tests_same(a.min_coeff(), ar.min_coeff().v)) &&

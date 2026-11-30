@@ -14,7 +14,7 @@
 * so that (1 + 2jm) (3 - km) is 3 - 2im + 6jm - km exactly; and otherwise of
 * one floating-point type, the widest of the four, each part its nearest
 * there, kept densely as math::quaternion<T> (math/quaternion.hpp), the C
-* core's array [x, y, z, w] (quat.h, S276). An exact quaternion whose jm and
+* core's array [x, y, z, w] (quaternion.h, S276). An exact quaternion whose jm and
 * km parts come to 0 is the complex number of its other two, and real where
 * its im part is 0 too (S275); an inexact one keeps its four parts, its zeros
 * with their signs. A complex operand is taken in with its im the
@@ -25,7 +25,7 @@
 * and a quotient p / q = p inv(q), the quotient on the right (S277), p q*
 * over |q|^2, so that a part past the family becomes G2's long double,
 * flagged. Otherwise an operation computes in the widest floating-point type
-* of its operands, each exact part its nearest there, by quat.h's accurate
+* of its operands, each exact part its nearest there, by quaternion.h's accurate
 * forms through math::quaternion<T>: the product and the quotient each part
 * rounded once from Dot2's compensated sums (S358, S359); a sum each part
 * rounded once. A real operand is taken as itself, as C99's G.5 takes one
@@ -35,7 +35,7 @@
 * 0 is a pole, as a real one is. -q negates each part. |q| is the norm: of
 * exact parts the root of the exact sum of their squares, exact where it is
 * the square of a rational of the family, |1 + 2im + 2jm + 4km| being 5, and
-* otherwise the long double nearest it; of floating-point parts quat.h's
+* otherwise the long double nearest it; of floating-point parts quaternion.h's
 * scaled norm, the root correctly rounded (S361).
 *   COMPARISON is by the parts, in value.h's exact order: a quaternion equals
 * a number whose parts are each equal to its own, a real number's or a
@@ -70,14 +70,14 @@
 * expr_quaternion_sign q / |q|; expr_quaternion_of makes the value of a
 * math::quaternion<T>, and expr_quaternion_to gives a number's nearest one;
 * expr_quaternion_apply computes exp, log, sqrt or a real power of a
-* quaternion in its parts' floating-point type, by quat.h's _c forms, and
+* quaternion in its parts' floating-point type, by quaternion.h's _c forms, and
 * expr_quaternion_root an exact square root where the root is a quaternion
 * of rationals. A quaternion's functions that give or take a vector or a
 * matrix - its parts, its rotations and slerp - are rotation.hpp's.
 *   ITS NAME. Until chunk 48 this header was quaternion.hpp, the name of
 * the header of math::quaternion<T> (../quaternion.hpp), which it includes;
 * it is named for what it holds, the quaternion kind (S400).
-*   STEPS. Step 24 (3f) comes in parts (S357): the C core's quat.h, grown and
+*   STEPS. Step 24 (3f) comes in parts (S357): the C core's quaternion.h, grown and
 * accurate by default, and the C++ faces, in chunk 44; this header, the kind
 * in the language, its functions and the order of its factors (S275, S277),
 * in chunk 45; and in chunk 46, matrices of quaternions (matrix_kind.hpp), whose
@@ -103,7 +103,7 @@
 * path:      /inc/djinterp/cpp/modules/math/expr/quaternion_kind.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.06
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*
@@ -165,7 +165,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../c/modules/math/value.h"  // dj_math_boxed_kind, holders
 #include "../math_common.hpp"                  // NS_MATH
-#include "../quaternion.hpp"                   // quaternion<T>, quat.h's face
+#include "../quaternion.hpp"                   // quaternion<T>, quaternion.h's face
 #include "../value.hpp"                        // value, value_root_of
 #include "./complex_kind.hpp"                  // expr_complex_*
 #include "./expr_common.hpp"                   // expr_result
@@ -680,7 +680,7 @@ NS_INTERNAL
         unsigned                      _flags
     )
     {
-        // the norm: quat.h's, scaled, the root correctly rounded
+        // the norm: quaternion.h's, scaled, the root correctly rounded
         if (_op == D_MATH_VALUE_OP_ABS)
         {
             return expr_complex_flagged(value(norm(_q)), _flags);
@@ -764,7 +764,7 @@ NS_INTERNAL
     // expr_quaternion_binary
     //   function: _a _op _b, one of them a quaternion and the other a number,
     // as the banner says: exactly where all parts are exact; in the widest
-    // floating-point type of the two, by quat.h, where that is float, double
+    // floating-point type of the two, by quaternion.h, where that is float, double
     // or long double; and on the parts as values where it is a boxed kind's.
     // A real operand is taken as itself, and a complex one with its im the
     // first unit.
@@ -933,9 +933,9 @@ NS_INTERNAL
     // part an operand holds taken as it is (S372): a sum part by part; a
     // product or a quotient by a real operand each part scaled; of two
     // complex numbers, and a real or complex one over a complex one,
-    // math::complex's, cplx.h's, as the complex kind computes them; any other
+    // math::complex's, complex_number.h's, as the complex kind computes them; any other
     // Hamilton's product, or the quotient on the right, a b^-1 (S277), by
-    // quat.h's Dot2 forms (S358, S359). -a each part it holds negated; +=
+    // quaternion.h's Dot2 forms (S358, S359). -a each part it holds negated; +=
     // and -= the sum and the difference; a == b where every part is equal, a
     // -0 to a 0 and a NaN to nothing.
     template<typename Type>
@@ -991,7 +991,7 @@ NS_INTERNAL
                 _a.held);
         }
 
-        // two complex numbers: cplx.h's product
+        // two complex numbers: complex_number.h's product
         if ( (_a.held == 2) &&
              (_b.held == 2) )
         {
@@ -1018,7 +1018,7 @@ NS_INTERNAL
                 _a.held);
         }
 
-        // a real or complex number over a complex one: cplx.h's quotient
+        // a real or complex number over a complex one: complex_number.h's quotient
         if ( (_a.held <= 2) &&
              (_b.held == 2) )
         {
@@ -1096,7 +1096,7 @@ NS_INTERNAL
     //   function: _a^-1 _b, the quotient on the left, of two dense operands
     // in Type, as solve(a, b) asks (S390): of numbers whose product does not
     // hang on its order, a real a or two complex numbers, b / a, as above;
-    // otherwise quat.h's left quotient, by Dot2, each part rounded once
+    // otherwise quaternion.h's left quotient, by Dot2, each part rounded once
     // (S358).
     template<typename Type>
     expr_quaternion_operand<Type>
@@ -1571,7 +1571,7 @@ NS_END  // internal
 // do not commute, so that the kernels keep each in its order and divide on
 // the side each row operation asks; its zero and one the quaternions 0 and
 // 1, so that a sum from 0 adds each part; its magnitude, of Type, |w| + |x|
-// + |y| + |z|, as cmat.h pivots a complex number by |re| + |im|, no larger
+// + |y| + |z|, as complex_matrix.h pivots a complex number by |re| + |im|, no larger
 // than twice the norm and needing no root.
 template<typename Type>
 struct number_traits<internal::expr_quaternion_operand<Type> >
@@ -1887,7 +1887,7 @@ expr_quaternion_real(
  *
  * @param[in] _value  the number.
  * @return a quaternion's conjugate, w - x im - y jm - z km, a dense one's by
- *         quat.h's, each sign flipped whatever it holds; any other number's,
+ *         quaternion.h's, each sign flipped whatever it holds; any other number's,
  *         complex_kind.hpp's expr_conj; an error, or a domain error, as section
  *         2.2 says.
  */
@@ -1951,7 +1951,7 @@ expr_quaternion_conj(
  *
  * @param[in] _value  the number.
  * @return a quaternion's inverse, q* / |q|^2: exactly of exact parts, and of
- *         dense ones quat.h's, each part rounded once (S359); any other
+ *         dense ones quaternion.h's, each part rounded once (S359); any other
  *         number's 1 / x, value.h's, an exact 0's a pole; an error, or a
  *         domain error, as section 2.2 says.
  */
@@ -1979,7 +1979,7 @@ expr_quaternion_inverse(
     const internal::expr_quaternion_box& box =
         internal::expr_quaternion_box_of(_value.c_value());
 
-    // by storage: quat.h's inverse in the parts' type
+    // by storage: quaternion.h's inverse in the parts' type
     switch (box.storage)
     {
         case internal::expr_quaternion_storage::floats:
@@ -2002,7 +2002,7 @@ expr_quaternion_inverse(
 NS_INTERNAL
 
     // expr_quaternion_normalized_as
-    //   function: _q / |q| in Type by quat.h's scaled normalization (S361),
+    //   function: _q / |q| in Type by quaternion.h's scaled normalization (S361),
     // _q itself where its norm is 0, as sign(0) is 0 (S338).
     template<typename Type>
     value
@@ -2034,7 +2034,7 @@ NS_END  // internal
  * @param[in] _value  the quaternion.
  * @return q / |q|: exactly where |q| is, |q| being rational; and otherwise
  *         in the parts' floating-point type, a long double for exact ones,
- *         by quat.h's scaled normalization, dense; a 0 quaternion itself;
+ *         by quaternion.h's scaled normalization, dense; a 0 quaternion itself;
  *         an error passes; a domain error for any value but a quaternion,
  *         whose sign is arithmetic.hpp's.
  */
@@ -2082,7 +2082,7 @@ expr_quaternion_sign(
 //------------------------------------------------------------------------------
 // A function's principal value of a quaternion, in its parts' floating-point
 // type, as the language's exp, log, sqrt and ^ of a real exponent take it
-// (arithmetic.hpp, S275): the complex function in q's plane, quat.h's _c form
+// (arithmetic.hpp, S275): the complex function in q's plane, quaternion.h's _c form
 // through math::quaternion<T>, the same bits as the face's.
 NS_INTERNAL
 
@@ -2148,7 +2148,7 @@ NS_END  // internal
  * @param[in] _p   the real exponent of the power, and ignored otherwise.
  * @return the function in the widest of the operands' floating-point types,
  *         a long double where every one is exact or of a boxed kind that is
- *         not, by quat.h's _c form; dense, never made complex or real
+ *         not, by quaternion.h's _c form; dense, never made complex or real
  *         (S266); with every operand's flags. D_MATH_VALUE_ERROR_MEMORY
  *         where storage is not had.
  */

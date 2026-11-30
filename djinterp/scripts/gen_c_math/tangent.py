@@ -30,26 +30,26 @@ TANGENT_KERNELS = r"""
 // The quotient is taken with its residual, num - q den, whose first product
 // is exact by Dekker's method, so that it keeps the pairs' precision.
 
-// d_internal_math_ld_tan_of
+// d_internal_math_tan_of_ldbl
 //   tan(_x) as high + low, _x finite.
-D_MATH_FN struct dj_internal_math_ld_pair
-d_internal_math_ld_tan_of(
+D_MATH_FN struct dj_internal_math_pair_ldbl
+d_internal_math_tan_of_ldbl(
     long double _x
 )
 {
-    const struct dj_internal_math_ld_sin_cos sc =
-        d_internal_math_ld_sin_cos_of(_x);
+    const struct dj_internal_math_sin_cos_ldbl sc =
+        d_internal_math_sin_cos_of_ldbl(_x);
     const bool                            odd = ((sc.quadrant % 2) != 0);
-    const struct dj_internal_math_ld_pair num = odd ? sc.cosine : sc.sine;
-    const struct dj_internal_math_ld_pair den = odd ? sc.sine : sc.cosine;
+    const struct dj_internal_math_pair_ldbl num = odd ? sc.cosine : sc.sine;
+    const struct dj_internal_math_pair_ldbl den = odd ? sc.sine : sc.cosine;
     const long double                     q   = num.high / den.high;
-    const struct dj_internal_math_ld_pair qd  =
-        d_internal_math_ld_product_exact(q, den.high);
+    const struct dj_internal_math_pair_ldbl qd  =
+        d_internal_math_product_exact_ldbl(q, den.high);
     // num - q den: num.high - qd.high is exact (Sterbenz's lemma)
     const long double q_lo = ( ((num.high - qd.high) - qd.low) +
                                (num.low - (q * den.low)) ) / den.high;
-    struct dj_internal_math_ld_pair result =
-        d_internal_math_ld_two_sum(q, q_lo);
+    struct dj_internal_math_pair_ldbl result =
+        d_internal_math_two_sum_ldbl(q, q_lo);
 
     // an odd quadrant's quotient is negated
     if (odd)
@@ -68,10 +68,10 @@ d_internal_math_ld_tan_of(
 // that u is below pi/2's last place); then elementary.h's arc-tangent of the
 // unit interval (its section 1.5).
 
-// d_internal_math_ld_atan_of
+// d_internal_math_atan_of_ldbl
 //   atan(_x) as high + low, _x not NaN; an infinity gives +-pi/2.
-D_MATH_FN struct dj_internal_math_ld_pair
-d_internal_math_ld_atan_of(
+D_MATH_FN struct dj_internal_math_pair_ldbl
+d_internal_math_atan_of_ldbl(
     long double _x
 )
 {
@@ -80,7 +80,7 @@ d_internal_math_ld_atan_of(
     const bool        inverted = (ax > 1.0L);
     long double       u_hi     = ax;
     long double       u_lo     = 0.0L;
-    struct dj_internal_math_ld_pair result = { 0.0L, 0.0L };
+    struct dj_internal_math_pair_ldbl result = { 0.0L, 0.0L };
 
     // past 1: u = 1/x, and below x = 2^(P+8) its residual (u x stays far
     // from overflow there; past it u is below pi/2's last place)
@@ -88,17 +88,17 @@ d_internal_math_ld_atan_of(
     {
         u_hi = 1.0L / ax;
 
-        if (ax < d_internal_math_ld_pow2(LDBL_MANT_DIG + 8))
+        if (ax < d_internal_math_pow2_ldbl(LDBL_MANT_DIG + 8))
         {
-            const struct dj_internal_math_ld_pair ux =
-                d_internal_math_ld_product_exact(u_hi, ax);
+            const struct dj_internal_math_pair_ldbl ux =
+                d_internal_math_product_exact_ldbl(u_hi, ax);
 
             u_lo = ((1.0L - ux.high) - ux.low) / ax;
         }
     }
 
     // atan u, or pi/2 - atan u past 1
-    result = d_internal_math_ld_atan_reduced(u_hi, u_lo, inverted ? 1 : 0,
+    result = d_internal_math_atan_reduced_ldbl(u_hi, u_lo, inverted ? 1 : 0,
                                              inverted);
 
     if (negative)
@@ -119,10 +119,10 @@ d_internal_math_ld_atan_of(
 // atan2(-y, x) being -atan2(y, x). No quotient past 1 is formed, so none can
 // overflow, for any two finite values.
 
-// d_internal_math_ld_atan2_of
+// d_internal_math_atan2_of_ldbl
 //   atan2(_y, _x) as high + low, _y and _x finite and nonzero.
-D_MATH_FN struct dj_internal_math_ld_pair
-d_internal_math_ld_atan2_of(
+D_MATH_FN struct dj_internal_math_pair_ldbl
+d_internal_math_atan2_of_ldbl(
     long double _y,
     long double _x
 )
@@ -131,15 +131,15 @@ d_internal_math_ld_atan2_of(
     const long double ax       = (_x < 0.0L) ? -_x : _x;
     // past the diagonal, x / y and a quarter turn
     const bool        steep    = (ay > ax);
-    const struct dj_internal_math_ld_pair u =
-        steep ? d_internal_math_ld_ratio(ax, 0.0L, ay, 0.0L)
-              : d_internal_math_ld_ratio(ay, 0.0L, ax, 0.0L);
+    const struct dj_internal_math_pair_ldbl u =
+        steep ? d_internal_math_ratio_ldbl(ax, 0.0L, ay, 0.0L)
+              : d_internal_math_ratio_ldbl(ay, 0.0L, ax, 0.0L);
     // atan u for x > 0, pi - atan u for x < 0; past the diagonal pi/2 -
     // atan u for x > 0 and pi/2 + atan u for x < 0
     const int         quarters = steep ? 1 : ((_x < 0.0L) ? 2 : 0);
     const bool        minus    = steep ? (_x > 0.0L) : (_x < 0.0L);
-    struct dj_internal_math_ld_pair result =
-        d_internal_math_ld_atan_reduced(u.high, u.low, quarters, minus);
+    struct dj_internal_math_pair_ldbl result =
+        d_internal_math_atan_reduced_ldbl(u.high, u.low, quarters, minus);
 
     if (_y < 0.0L)
     {
@@ -183,8 +183,8 @@ d_math_@S@_tan_c(
     }
 
     {
-        const struct dj_internal_math_ld_pair result =
-            d_internal_math_ld_tan_of((long double)_x);
+        const struct dj_internal_math_pair_ldbl result =
+            d_internal_math_tan_of_ldbl((long double)_x);
 
         return d_internal_math_@S@_round_pair(result.high, result.low);
     }
@@ -222,8 +222,8 @@ d_math_@S@_atan_c(
     }
 
     {
-        const struct dj_internal_math_ld_pair result =
-            d_internal_math_ld_atan_of((long double)_x);
+        const struct dj_internal_math_pair_ldbl result =
+            d_internal_math_atan_of_ldbl((long double)_x);
 
         return d_internal_math_@S@_round_pair(result.high, result.low);
     }
@@ -286,8 +286,8 @@ d_internal_math_@S@_turns(
     bool        _negative
 )
 {
-    const struct dj_internal_math_ld_pair angle =
-        d_internal_math_ld_atan_reduced(_u, 0.0L, _quarters, _minus);
+    const struct dj_internal_math_pair_ldbl angle =
+        d_internal_math_atan_reduced_ldbl(_u, 0.0L, _quarters, _minus);
     const @T@ value =
         d_internal_math_@S@_round_pair(angle.high, angle.low);
 
@@ -356,8 +356,8 @@ d_math_@S@_atan2_c(
         }
 
         {
-            const struct dj_internal_math_ld_pair result =
-                d_internal_math_ld_atan2_of((long double)_y,
+            const struct dj_internal_math_pair_ldbl result =
+                d_internal_math_atan2_of_ldbl((long double)_y,
                                             (long double)_x);
 
             return d_internal_math_@S@_round_pair(result.high, result.low);
@@ -417,8 +417,8 @@ TABLE OF CONTENTS
 #include <float.h>           // FLT_MAX ... LDBL_MAX, LDBL_MANT_DIG
 #include <math.h>            // tanf ... atan2l
 // djinterp
-#include "./elementary.h"    // d_internal_math_ld_sin_cos_of, *_atan_reduced
-#include "./float_order.h"   // d_internal_math_ld_pow2
+#include "./elementary.h"    // d_internal_math_sin_cos_of_ldbl, *_atan_reduced
+#include "./float_order.h"   // d_internal_math_pow2_ldbl
 #include "./math_common.h"   // D_MATH_FN
 """
 
@@ -428,12 +428,12 @@ TANGENT_TAIL = r"""
 """
 
 TANGENT_OVERLOADS = [
-    ("D_MATH_FN", "@T@", "d_math_tan_c", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_tan", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_atan_c", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_atan", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_atan2_c", [("@T@", "_y"), ("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_atan2", [("@T@", "_y"), ("@T@", "_x")]),
+    ("D_MATH_FN", "@T@", "d_math_tan_c_dbl", [("@T@", "_x")]),
+    ("D_MATH_FN_RT", "@T@", "d_math_tan_dbl", [("@T@", "_x")]),
+    ("D_MATH_FN", "@T@", "d_math_atan_c_dbl", [("@T@", "_x")]),
+    ("D_MATH_FN_RT", "@T@", "d_math_atan_dbl", [("@T@", "_x")]),
+    ("D_MATH_FN", "@T@", "d_math_atan2_c_dbl", [("@T@", "_y"), ("@T@", "_x")]),
+    ("D_MATH_FN_RT", "@T@", "d_math_atan2_dbl", [("@T@", "_y"), ("@T@", "_x")]),
 ]
 
 
@@ -453,7 +453,7 @@ def tangent():
         "library's. tan_c reduces its argument by pi/2 exactly at every finite",
         "value, as elementary.h's sine and cosine do.",
     ]
-    text = banner("tangent.h", lines, "2026.10.09", "2026.11.24")
+    text = banner("tangent.h", lines, "2026.10.09", "2026.11.28")
     text += "\n" + TANGENT_HEAD
     text += TANGENT_KERNELS
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):

@@ -23,7 +23,7 @@
 * path:      /inc/djinterp/cpp/modules/math/expr/matrix_kind_transpose.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.21
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*
@@ -58,7 +58,7 @@ TABLE OF CONTENTS
 #include <string>   // std::string, std::to_string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../c/modules/math/cmat.h"    // d_cmat_determinant,
+#include "../../../../c/modules/math/complex_matrix.h"    // d_complex_matrix_determinant,
                                                 // _inverse, _solve
 #include "../../../../c/modules/math/value.h"   // dj_math_boxed_kind,
                                                 // d_math_value_cmp

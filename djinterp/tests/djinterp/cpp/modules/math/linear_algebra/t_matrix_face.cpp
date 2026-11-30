@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/cpp/modules/math/linear_algebra/t_matrix_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.14
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/cpp/modules/math/linear_algebra/matrix.hpp"  // tested
 // std
@@ -190,8 +190,8 @@ namespace
             {
                 double out[8];
 
-                d_mat_multiply(out, a.data(), b.data(), 2u, 3u, 4u);
-                D_TESTS_EXPECT(d_vec_equal(a.times(b).data(), out, 8u),
+                d_matrix_multiply(out, a.data(), b.data(), 2u, 3u, 4u);
+                D_TESTS_EXPECT(d_vector_equal(a.times(b).data(), out, 8u),
                                "a product, the C core's compensated one");
             }
             D_TESTS_EXPECT(d_tests_parity(a.transposed(), ar.transposed()),
@@ -214,7 +214,7 @@ namespace
                             (d_tests_same(trace_fast(sq),
                                           sqr.trace_fast().v)) &&
                             (d_tests_same(sq.trace(),
-                                          d_mat_trace(sq.data(), 3u))),
+                                          d_matrix_trace(sq.data(), 3u))),
                            "trace, generic and C");
             D_TESTS_EXPECT(d_tests_same(sq.norm(), sqr.norm().v),
                            "the norm, generic and C");

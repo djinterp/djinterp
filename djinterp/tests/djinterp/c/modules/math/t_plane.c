@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/c/modules/math/t_plane.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.06
-*                                                            revised: 2026.11.16
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 // std
 #include <stdio.h>   // printf
@@ -74,9 +74,9 @@ d_tests_random(void)
     return ((double)((g_state >> 4) % 2000003u) / 250000.0) - 4.0;
 }
 
-// one family's test: T its type, S its suffix, I its kernels' infix (_f_, _
-// or _ld_: the double family's names have none)
-#define D_TESTS_PLANE_FAMILY(T, S, I)                                          \
+// one family's test: T its type, S its tag (f, dbl or ldbl), the end of its
+// kernels' names
+#define D_TESTS_PLANE_FAMILY(T, S)                                             \
 /* the former formulas, every step stored */                                   \
 static bool                                                                    \
 d_tests_crosses_##S(const T* p, const T* a, const T* b)                        \
@@ -137,18 +137,18 @@ d_tests_plane_##S(void)                                                        \
             cy  += ty;                                                         \
         }                                                                      \
                                                                                \
-        D_TESTS_EXPECT(d_plane##I##polygon_contains(xy, n, p) ==               \
+        D_TESTS_EXPECT(d_plane_polygon_contains_##S(xy, n, p) ==               \
                        ((crossings % 2) == 1),                                 \
                        #S " polygon_contains is the former loop");             \
         {                                                                      \
             volatile T half = sum / (T)2;                                      \
             const T    area = (half < (T)0) ? -half : half;                    \
-            /* the formula's bits follow a build that fuses (S415) */         \
+            /* the formula's bits follow a build that fuses (S415) */          \
             D_TESTS_EXPECT(g_fuses ||                                          \
-                           (d_plane##I##polygon_area(xy, n) == area),          \
+                           (d_plane_polygon_area_##S(xy, n) == area),          \
                            #S " polygon_area is the former shoelace sum");     \
         }                                                                      \
-        if (d_plane##I##polygon_centroid(c, xy, n))                            \
+        if (d_plane_polygon_centroid_##S(c, xy, n))                            \
         {                                                                      \
             volatile T den = (T)3 * sum;                                       \
             volatile T wx = cx / den, wy = cy / den;                           \
@@ -159,15 +159,15 @@ d_tests_plane_##S(void)                                                        \
         /* the area does not depend on where the list starts (to rounding) */  \
         {                                                                      \
             T      rot[16];                                                    \
-            const T a0 = d_plane##I##polygon_area(xy, n);                      \
+            const T a0 = d_plane_polygon_area_##S(xy, n);                      \
             for (i = 0; i < 2 * n; ++i)                                        \
             {                                                                  \
                 rot[i] = xy[(i + 2) % (2 * n)];                                \
             }                                                                  \
             D_TESTS_EXPECT(                                                    \
-                ((d_plane##I##polygon_area(rot, n) - a0) <                     \
+                ((d_plane_polygon_area_##S(rot, n) - a0) <                     \
                  (T)1e-3 * ((T)1 + a0)) &&                                     \
-                ((d_plane##I##polygon_area(rot, n) - a0) >                     \
+                ((d_plane_polygon_area_##S(rot, n) - a0) >                     \
                  -(T)1e-3 * ((T)1 + a0)),                                      \
                 #S " the area of a rotated vertex list");                      \
         }                                                                      \
@@ -182,15 +182,15 @@ d_tests_plane_##S(void)                                                        \
         const T line[6] = { (T)0, (T)0, (T)1, (T)1, (T)2, (T)2 };              \
         T       c[2] = { (T)7, (T)7 };                                         \
                                                                                \
-        D_TESTS_EXPECT( (d_plane##I##polygon_contains(sq, 4u, in)) &&          \
-                        (!d_plane##I##polygon_contains(sq, 4u, out)) &&        \
-                        (d_plane##I##polygon_area(sq, 4u) == (T)4),            \
+        D_TESTS_EXPECT( (d_plane_polygon_contains_##S(sq, 4u, in)) &&          \
+                        (!d_plane_polygon_contains_##S(sq, 4u, out)) &&        \
+                        (d_plane_polygon_area_##S(sq, 4u) == (T)4),            \
                         #S " a square");                                       \
-        D_TESTS_EXPECT( (d_plane##I##polygon_centroid(c, tri, 3u)) &&          \
+        D_TESTS_EXPECT( (d_plane_polygon_centroid_##S(c, tri, 3u)) &&          \
                         (c[0] == (T)1) && (c[1] == (T)1),                      \
                         #S " a triangle's centroid");                          \
         c[0] = (T)7;                                                           \
-        D_TESTS_EXPECT( (!d_plane##I##polygon_centroid(c, line, 3u)) &&        \
+        D_TESTS_EXPECT( (!d_plane_polygon_centroid_##S(c, line, 3u)) &&        \
                         (c[0] == (T)7),                                        \
                         #S " a degenerate polygon: no centroid");              \
     }                                                                          \
@@ -198,9 +198,9 @@ d_tests_plane_##S(void)                                                        \
     return;                                                                    \
 }
 
-D_TESTS_PLANE_FAMILY(float,       f, _f_)
-D_TESTS_PLANE_FAMILY(double,      d, _)
-D_TESTS_PLANE_FAMILY(long double, ld, _ld_)
+D_TESTS_PLANE_FAMILY(float,       f)
+D_TESTS_PLANE_FAMILY(double,      dbl)
+D_TESTS_PLANE_FAMILY(long double, ldbl)
 
 int
 main(void)
@@ -215,8 +215,8 @@ main(void)
     }
 
     d_tests_plane_f();
-    d_tests_plane_d();
-    d_tests_plane_ld();
+    d_tests_plane_dbl();
+    d_tests_plane_ldbl();
 
     printf("t_plane: %ld checks, %ld failures\n", g_checks, g_failures);
 

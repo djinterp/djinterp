@@ -38,7 +38,7 @@
 * path:      /tests/djinterp/c/modules/math/t_rational.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.11.07
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 // std
 #include <math.h>    // frexpf, frexp, frexpl, nextafterf, nextafter,
@@ -683,8 +683,8 @@ d_tests_check_to_float(
     const bool                neg = (_x.num < 0);
 
     D_TESTS_EXPECT( (d_tests_nearest_f(neg, n, den, f)) &&
-                    (d_tests_nearest_d(neg, n, den, d)) &&
-                    (d_tests_nearest_ld(neg, n, den, ld)) &&
+                    (d_tests_nearest_dbl(neg, n, den, d)) &&
+                    (d_tests_nearest_ldbl(neg, n, den, ld)) &&
                     (d_tests_directions_ok(d_tests_magnitude(_x.num),
                                            (dj_math_umax)_x.den)),
                     "to_f, to_d, to_ld", _x, _x);
@@ -717,7 +717,7 @@ d_tests_check_wide_to_ld(
         return;
     }
 
-    D_TESTS_EXPECT_WIDE( (d_tests_nearest_ld(_negative, n, d, r)) &&
+    D_TESTS_EXPECT_WIDE( (d_tests_nearest_ldbl(_negative, n, d, r)) &&
                          (d_tests_direction_ok(
                               n, d,
                               d_internal_rational_round(

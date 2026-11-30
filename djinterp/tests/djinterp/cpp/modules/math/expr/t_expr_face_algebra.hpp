@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/modules/math/expr/t_expr_face_algebra.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.21
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_ALGEBRA_HPP
@@ -47,8 +47,8 @@ namespace
     // d_tests_algebra_in
     //   whether the square algebra of the dense A = [4, 3, 1; 6, 3, 2;
     // 1, 5, 7] in Type is the C core's in Type, bit for bit: det the
-    // parity times U's diagonal of d_decomp_lu, inv d_mat_inverse's, solve
-    // of b = [1, 2, 3] d_mat_solve's, refined (S428), given as a row; and
+    // parity times U's diagonal of d_decomp_lu, inv d_matrix_inverse's, solve
+    // of b = [1, 2, 3] d_matrix_solve's, refined (S428), given as a row; and
     // trace 14, each a dense Type, held in _storage.
     template<typename Type>
     bool
@@ -88,8 +88,8 @@ namespace
                                       3,
                                       perm,
                                       &sign));
-        static_cast<void>(d_mat_solve(x, work, pivots, entries, right, 3, 1));
-        static_cast<void>(d_mat_inverse(inverse,
+        static_cast<void>(d_matrix_solve(x, work, pivots, entries, right, 3, 1));
+        static_cast<void>(d_matrix_inverse(inverse,
                                         scratch,
                                         entries,
                                         3));
@@ -416,7 +416,7 @@ namespace
                                       2,
                                       perm_f,
                                       &sign_f));
-        static_cast<void>(d_mat_inverse(inv,
+        static_cast<void>(d_matrix_inverse(inv,
                                         work,
                                         mixed,
                                         2));
@@ -424,7 +424,7 @@ namespace
                                       2,
                                       perm_two,
                                       &sign_two));
-        static_cast<void>(d_mat_solve(x_d,
+        static_cast<void>(d_matrix_solve(x_d,
                                       work_d,
                                       pivots_d,
                                       a_d,
@@ -1107,7 +1107,7 @@ namespace
     // d_tests_matrix_negative_powers
     //   A ^ (-n), the inverse's power: exact; a singular matrix's a pole;
     // dense, the C core's inverse then its power; and every dense power the
-    // C core's d_mat_power, bit for bit.
+    // C core's d_matrix_power, bit for bit.
     void
     d_tests_matrix_negative_powers()
     {
@@ -1161,11 +1161,11 @@ namespace
                                         d_tests_dense_values(entries,
                                                              4)));
 
-        static_cast<void>(d_mat_inverse(inverse,
+        static_cast<void>(d_matrix_inverse(inverse,
                                         scratch,
                                         entries,
                                         2));
-        d_mat_power(squared,
+        d_matrix_power(squared,
                     scratch,
                     inverse,
                     2,
@@ -1210,7 +1210,7 @@ namespace
             double out[16]  = {};
             double work[16] = {};
 
-            d_mat_power(out,
+            d_matrix_power(out,
                         work,
                         raw,
                         4,
@@ -1243,7 +1243,7 @@ namespace
                             m::internal::expr_matrix_power(with_inf,
                                                            m::value(1)),
                             with_inf)),
-                        "every dense power the C core's d_mat_power, bit "
+                        "every dense power the C core's d_matrix_power, bit "
                         "for bit, each to 40, as both square from the "
                         "exponent's highest bit (S262); A ^ 1 A itself");
 

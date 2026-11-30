@@ -165,8 +165,8 @@
   </style>
 </head>
 <body>
-<h1 id="djinterp-math-the-lanes-decisions-s1-to-s535">djinterp math: the
-lane's decisions, S1 to S535</h1>
+<h1 id="djinterp-math-the-lanes-decisions-s1-to-s546">djinterp math: the
+lane's decisions, S1 to S546</h1>
 <p>Every decision the math lane has taken, in the words of the record
 that took it, with the alternative it set aside. The numbers run across
 the lane's records from S1 (slice 3, 2026.10.08); each record's section
@@ -233,24 +233,36 @@ turn; and S518 to S523 are chunk 70's, the double family's names without
 <code>_d_</code>, and a plan for the slow functions, as he asked on
 2026.11.27 at 11:51. His rulings of 20:05 that day settled them but
 S512, S519 and S521, ruling S513 B, against the recommendation, and
-noting S511, S518 and S520. S524 to S535 are chunk 71's, the double sine
+noting S511, S518 and S520. S524 to S538 are chunk 71's, the double sine
 and cosine correctly rounded and the reduction's far path faster, as his
-"Ok let's do the fixes then" of 15:56 took that plan up, and what his
-rulings of 20:05 ask for; each open until his word on it. His word of
-2026.11.14 on the language's names, which kept them flat in
+"Ok let's do the fixes then" of 15:56 took that plan up, what his
+rulings of 20:05 ask for, and, at his questions of 2026.11.28, the short
+family tags, <code>_c</code> dropped and the short words whole; each
+open until his word on it but S534, the family last, which he ruled at
+12:52 that day as <code>_f</code>, <code>_dbl</code> and
+<code>_ldbl</code>, settling S519 and S521 with it, and S535 to S538,
+which he ruled at 17:59, each as recommended. S539 to S546 are chunk
+72's, those rulings built, <code>_c</code> kept for chunk 73. His word
+of 2026.11.14 on the language's names, which kept them flat in
 <code>djinterp::math</code>, is S397's. Where a later decision changes
 an earlier one, the later one says so; the earlier one stays here as it
 was taken.</p>
 <p>A decision names files and functions as they were when it was taken.
-Chunk 70 dropped the double family's <code>_d_</code> from its names
-(S518): an earlier decision's <code>d_math_d_exp</code> is
-<code>d_math_exp</code>. Chunk 48 merged the two quaternion classes
-(S398) and renamed or split five of the language's headers (S400, S401):
-<code>expr/complex.hpp</code> is <code>expr/complex_kind.hpp</code>,
-<code>expr/quaternion.hpp</code> <code>expr/quaternion_kind.hpp</code>,
-<code>expr/series.hpp</code> <code>expr/summation.hpp</code>;
-<code>expr/matrix.hpp</code> became <code>expr/matrix_kind.hpp</code>
-and <code>expr/matrix_function.hpp</code>, and
+Chunk 72 put every family's tag last and made the module's words whole
+(S539): an earlier decision's <code>d_math_exp</code> is
+<code>d_math_exp_dbl</code>, <code>d_math_f_exp</code>
+<code>d_math_exp_f</code>, <code>d_vec_dot</code>
+<code>d_vector_dot_dbl</code>, <code>cplx.h</code>
+<code>complex_number.h</code>. Chunk 70 dropped the double family's
+<code>_d_</code> from its names (S518): an earlier decision's
+<code>d_math_d_exp</code> is <code>d_math_exp</code>. Chunk 48 merged
+the two quaternion classes (S398) and renamed or split five of the
+language's headers (S400, S401): <code>expr/complex.hpp</code> is
+<code>expr/complex_kind.hpp</code>, <code>expr/quaternion.hpp</code>
+<code>expr/quaternion_kind.hpp</code>, <code>expr/series.hpp</code>
+<code>expr/summation.hpp</code>; <code>expr/matrix.hpp</code> became
+<code>expr/matrix_kind.hpp</code> and
+<code>expr/matrix_function.hpp</code>, and
 <code>expr/function.hpp</code> <code>expr/function_table.hpp</code>,
 <code>expr/arithmetic.hpp</code> and <code>expr/logic.hpp</code>;
 <code>linalg::quaternion</code>'s <code>to_matrix</code> is
@@ -269,7 +281,7 @@ review recommends, judged on accuracy and functionality, the best
 solution rather than the cheapest. A review ends "Taken" where the path
 taken is the one it recommends, or "Ruled" where the owner ruled it; it
 ends in a flag where the path taken is not the one it recommends, or has
-a significant drawback. The 32 flagged decisions, the outstanding ones,
+a significant drawback. The 30 flagged decisions, the outstanding ones,
 come first, in eight groups by what they concern, the most urgent first
 in each (section 1); then every decision, by record (section 2).</p>
 <p>The questions put to the owner before the S numbers began, M0 to M3,
@@ -279,14 +291,14 @@ the notes that followed it; his rulings on them are the roadmap's
 principles and items (<code>roadmap.html</code>). From chunk 34 on, each
 chunk's delivery brings this file, its own decisions added at the end.
 This file is made by
-<code>_handoffs/math98_chunk71_2026.11.27/tools/decisions_c71.py</code>.</p>
+<code>_handoffs/math98_chunk72_2026.11.28/tools/decisions_c72.py</code>.</p>
 <h2 id="1-outstanding-decisions">1. Outstanding decisions</h2>
-<p>The 32 flagged decisions: those whose review recommends what is not
+<p>The 30 flagged decisions: those whose review recommends what is not
 yet done, or names a significant drawback of what was. Each gives when
 it is due, by the roadmap's steps, its flag and its review's
 recommendation; the decision itself and its whole review are in its
 record's part of section 2. The groups and the steps are
-<code>decisions_outstanding_c71.md</code>'s, in chunk 71's record.</p>
+<code>decisions_outstanding_c72.md</code>'s, in chunk 72's record.</p>
 <h3 id="11-the-expression-language">1.1 The expression language</h3>
 <ul>
 <li>S190. When: before step 25 (4a): decided on 2026.11.06 with lane F,
@@ -483,28 +495,21 @@ for the owner. Recommended: as proposed, after the searches.</li>
 <li>S532. When: proposed: the reduction's precision the caller's, pair,
 triple or fixed point, with S531. A proposal, for the owner, with S512.
 Recommended: as proposed.</li>
-<li>S533. When: proposed: the search in chunk 72, S531's and S532's
-options in 73, the Stumpff functions in 74. The search, due in chunk 72
-if the order is ruled. Recommended: as proposed.</li>
+<li>S533. When: proposed: the search in chunk 74, S531's and S532's
+options in 75, the Stumpff functions in 76, after the names (chunks 72
+and 73). The search, due in chunk 72 if the order is ruled. Recommended:
+as proposed.</li>
 </ul>
 <h3 id="18-names">1.8 Names</h3>
 <ul>
-<li>S519. When: open: the C++ plain names; his note answered by S534.
-Open until he rules S534. Recommended: as taken. Taken. Not ruled
-2026.11.27 (20:05); his note asks for <code>_dbl</code> last on the
-double overloads: S534, the family last, which gives C++ the plain names
-as overloads again.</li>
-<li>S521. When: open: the tests' family macros; his note answered by
-S534. Open until he rules S534. Recommended: as taken. Taken. Not ruled
-2026.11.27 (20:05); his note asks for a suffix in place of the infix and
-to see every proposed change: S534 and its Sheet.</li>
-<li>S534. When: proposed: every name with its family last,
-<code>_flt</code>, <code>_dbl</code>, <code>_ldbl</code>, every change
-in the Sheet. A proposal, for the owner, with S518, S519 and S521.
-Recommended: as proposed, since he asks for it and it is the most
-uniform.</li>
-<li>S535. When: proposed: vec as vector, with S534. A proposal, for the
-owner, with S520. Recommended: as proposed, with S534.</li>
+<li>S536. When: ruled 2026.11.28: <code>_c</code> dropped, one name for
+each function, the body by <code>D_CFG_MATH_LIBRARY</code> for the 410
+pairs with two bodies: chunk 73. Ruled, chunk 73's, on chunk 72's names;
+410 pairs have two bodies, not 361 (S540). Recommended: as proposed,
+with S534. Ruled 2026.11.28 (17:59): A, as recommended.</li>
+<li>S543. When: proposed: the lines past 80 rewrapped, after chunk 73. A
+proposal, for the owner, after chunk 73. Recommended: as proposed, after
+chunk 73.</li>
 </ul>
 <h2 id="2-every-decision-by-record">2. Every decision, by record</h2>
 <h3 id="s1-to-s3-slice-3-20261008">S1 to S3: slice 3, 2026.10.08</h3>
@@ -14750,10 +14755,12 @@ serving C++ as they serve C, 371 forwarding functions fewer, each call
 resolving as before. Against: none a call can tell; a C++ reader finds
 the double kernel in the family's section, not in the last. The
 alternative: a using-declaration for each. Recommended: as taken. Taken.
-Not ruled 2026.11.27 (20:05); his note asks for <code>_dbl</code> last
+Not ruled 2026.11.27 (20:05); his note asked for <code>_dbl</code> last
 on the double overloads: S534, the family last, which gives C++ the
-plain names as overloads again. <strong>Flag:</strong> open until he
-rules S534.</p>
+plain names as overloads again. Ruled 2026.11.28 with S534 (the owner's
+ruling of 12:52, <code>_f</code>, <code>_dbl</code>,
+<code>_ldbl</code>): the double kernels <code>_dbl</code> last, the
+plain names overloads for all three, at the rename.</p>
 </blockquote>
 <p><strong>S520. <code>vec.h</code>'s sums in pairs are named for the
 pairs they sum in:
@@ -14810,9 +14817,10 @@ three families, their lines no longer, every check the same; no new
 public name. Against: one more parameter in 42 macros and their
 instantiations. The alternatives: a public pasting macro; one a module.
 Recommended: as taken. Taken. Not ruled 2026.11.27 (20:05); his note
-asks for a suffix in place of the infix and to see every proposed
-change: S534 and its Sheet. <strong>Flag:</strong> open until he rules
-S534.</p>
+asked for a suffix in place of the infix and to see every proposed
+change: S534 and its Sheet. Ruled 2026.11.28 with S534 (the owner's
+ruling of 12:52): the family macros lose I, S taking <code>f</code>,
+<code>dbl</code> or <code>ldbl</code>, at the rename.</p>
 </blockquote>
 <p><strong>S522. The delivery: chunk 70's zip over the owner's main
 <code>9ce681be</code>, where his kit of 2026.11.27 laid chunks 68 and 69
@@ -14914,18 +14922,22 @@ the plan, in its order. <strong>Flag:</strong> a plan, begun in chunk
 71, the double sine and cosine and the far reduction (S525 to S527);
 each group done with its step.</p>
 </blockquote>
-<h3 id="s524-to-s535-chunk-71-20261127">S524 to S535: chunk 71,
+<h3 id="s524-to-s538-chunk-71-20261127">S524 to S538: chunk 71,
 2026.11.27</h3>
 <p>The record:
 <code>_handoffs/math98_chunk71_2026.11.27/README.md</code>.</p>
-<p>Chunk 71's decisions, S524 to S535: the double sine and cosine
+<p>Chunk 71's decisions, S524 to S538: the double sine and cosine
 correctly rounded on chunk 69's reduction, as step 55 planned and as the
 owner's "Ok let's do the fixes then" of 2026.11.27 at 15:56 took S523's
 plan up, with its fifth group, the reduction's far path (S524 to S530);
 then what his rulings of 20:05 on chunks 69's and 70's decisions ask
 for: the reduction configurable (S531), its accuracy against other
 libraries' (S532), a search for the wraps' hardest angles (S533), the
-names with the family last (S534) and vec as vector (S535).</p>
+names with the family last (S534) and vec as vector (S535); and, at his
+questions of 2026.11.28, the short tags in S534 and <code>_c</code>
+dropped (S536); his ruling of 12:52 on S534, <code>_f</code>,
+<code>_dbl</code> and <code>_ldbl</code>; and his ask of 17:39, the
+module's short words whole (S537, S538).</p>
 <p><strong>S524. The double family's sine and cosine are
 <code>circular.h</code>'s, not <code>elementary.h</code>'s:
 <code>d_math_sin_c</code>, <code>d_math_cos_c</code>,
@@ -15279,43 +15291,59 @@ options together. Recommended: as proposed. <strong>Flag:</strong> the
 search, due in chunk 72 if the order is ruled.</p>
 </blockquote>
 <p><strong>S534. The names with the family last, as the owner's notes on
-decisions 90, 91 and 93 (S518, S519, S521) ask: every name of a family
-takes it last, <code>_flt</code>, <code>_dbl</code> or
+decisions 90, 91 and 93 (S518, S519, S521) asked, in the tags he ruled
+on 2026.11.28 at 12:52 ("lets make it _f, <em>dbl, and <em>ldbl"): every
+name of a family takes it last, <code>_f</code>, <code>_dbl</code> or
 <code>_ldbl</code>, <code>d_math_exp_c_dbl</code>,
-<code>d_math_exp_c_flt</code>, <code>d_math_exp_c_ldbl</code>,
-<code>struct dj_cplx_dbl</code>,
-<code>D_INTERNAL_MATH_LN_BITS_DBL</code>; in C++ the plain names are
+<code>d_math_exp_c_f</code>, <code>d_math_exp_c_ldbl</code>,
+<code>D_INTERNAL_MATH_LN_BITS_DBL</code>; the types with a family tag at
+the end take the same, <code>struct dj_cplx_d</code> becoming
+<code>dj_cplx_dbl</code> and <code>dj_cplx_ld</code>
+<code>dj_cplx_ldbl</code>, while <code>dj_cplx_f</code> and
+<code>dj_interval_f</code> keep their names; in C++ the plain names are
 overloads for all three again, as before chunk 70; the tests' family
-macros lose I, S taking <code>flt</code>, <code>dbl</code> or
+macros lose I, S taking <code>f</code>, <code>dbl</code> or
 <code>ldbl</code> for functions and types alike, so no macro argument is
-empty. Every change is listed in the Sheet "Math names: every change the
-family-last scheme would make": 1,998 names (671 double, 579 float, 748
-long double; 1,108 public), the 38 test macros, and the vec files. A
-proposal: chunk 70's names stand until it is ruled.</strong> One rule
-for every family, and a C name says its family wherever it is read; a C
-caller writes <code>_dbl</code> where today he writes nothing.</p>
+empty. 1,996 of 1,998 names change (671 double, 579 float, 748 long
+double; 1,108 public), none meeting another or landing on a name the
+tree has (<code>tools/names_ruled_c71.py</code>,
+<code>raw/names_ruled.txt</code>), with the 38 test macros; each is
+listed in the Sheet "Math names: every change the family-last scheme
+would make". File names and the D_CFG</em> and D_MATH</em> knobs keep
+theirs. Ruled; chunk 70's names stand until the rename, one pass with
+S535 and S536 if they are ruled.</strong> One rule for every family,
+each C name saying its family wherever it is read; a C caller writes
+<code>_dbl</code> where today he writes nothing.</p>
 <ul>
+<li>Alternative: <code>_f</code>, <code>_d</code>, <code>_ld</code>
+(proposed 2026.11.28 at 07:59): the tags the module already uses, the
+suffixed types unchanged.</li>
+<li>Alternative: <code>_flt</code>, <code>_dbl</code>,
+<code>_ldbl</code>, as first proposed (2026.11.27).</li>
 <li>Alternative: as built (chunk 70): double plain, float and long
 double with <code>_f_</code> and <code>_ld_</code> after the
 module.</li>
 <li>Alternative: the C library's way, <code>f</code> and <code>l</code>
 last with no underscore, double plain: <code>d_math_expf</code>,
 <code>d_math_expl</code>.</li>
-<li>Alternative: the family last, double plain as well as
-<code>_dbl</code>: two names for each double function, which his ruling
-of 90, no alias, set aside.</li>
 </ul>
 <blockquote>
 <p><strong>Review.</strong> Proposed: for, one rule for every family,
 each name saying its family, the C++ plain names overloads for all
 three, no empty macro argument; every change listed for the owner to
-see, as he asked. Against: 1,998 names and 38 macros renamed a second
-time in a week; a C caller of a double function writes
-<code>_dbl</code>. The alternatives: as built; the C library's
-<code>f</code> and <code>l</code>; double both plain and
-<code>_dbl</code>. Recommended: as proposed, since he asks for it and it
-is the most uniform. <strong>Flag:</strong> a proposal, for the owner,
-with S518, S519 and S521.</p>
+see, as he asked, and checked: no two names meet, none lands on a name
+the tree has. Against: 1,996 names and 38 macros renamed a second time
+in a week; a C caller of a double function writes <code>_dbl</code>;
+float's tag short beside the others' long. The alternatives:
+<code>_f</code>, <code>_d</code>, <code>_ld</code>; <code>_flt</code>,
+<code>_dbl</code>, <code>_ldbl</code>; as built; the C library's
+<code>f</code> and <code>l</code>. Recommended: the short tags,
+<code>_f</code>, <code>_d</code>, <code>_ld</code> (2026.11.28, 07:59).
+Ruled 2026.11.28 (the owner's ruling of 12:52, in the chat): "lets make
+it _f, _dbl, and _ldbl", float's tag from the short set and double's and
+long double's from the first; the suffixed types follow,
+<code>dj_cplx_dbl</code> and <code>dj_cplx_ldbl</code>. Built in chunk
+72 (S539), with S535, S537 and S538; S536 in chunk 73 (S540).</p>
 </blockquote>
 <p><strong>S535. vec as vector, as the owner's note on decision 92
 (S520) asks: <code>vec.h</code>, <code>vec_cpp.h</code>,
@@ -15342,8 +15370,346 @@ face's, as the owner asks. Against: <code>d_vector_</code> beside the
 container's <code>d_vector_</code>, told apart only by header; the other
 modules' short names left as they are. The alternatives: the files
 alone; as built; every module as its face is named. Recommended: as
-proposed, with S534. <strong>Flag:</strong> a proposal, for the owner,
-with S520.</p>
+proposed, with S534. Ruled 2026.11.28 (the owner's word of 17:59, "lets
+do the changes, and apply decisions as such apply"): A, as recommended.
+Built in chunk 72 (S539).</p>
+</blockquote>
+<p><strong>S536. The <code>_c</code> suffix dropped, as the owner asked
+on 2026.11.28 at 07:59 ("can we drop the _c?"): one name for each
+function. Today 461 names end in <code>_c</code>, each the
+pure-arithmetic form, a constant expression from C++14, beside a plain
+form that calls the C library. Of those pairs, 51 are already one body,
+the plain form calling the <code>_c</code> form as ruling 12 switched it
+(<code>exp</code>, <code>log</code>, <code>sin</code>, <code>cos</code>,
+<code>hypot</code>, <code>cbrt</code>, <code>round</code> and kin), and
+51 <code>_c</code> names have no plain twin: these lose <code>_c</code>
+at once. 361 pairs have two bodies, the plain form calling the C library
+or the forms that do (the eigenvalue paths, the complex kernels' library
+side). The two forms of a pair take the same parameters, so without
+<code>_c</code> they would be one name defined twice, refused by C,
+which has no overloading, and by C++, whose overloads must differ in
+their parameters, not in their bodies or in being constant expressions;
+no name of the C or C++ library is involved, <code>d_math_</code>
+keeping them apart. So for these one name takes its body from a knob,
+<code>D_CFG_MATH_LIBRARY</code>, set for the whole program, each
+function's default as ruling 12 leaves it (ours where switched, the
+library's elsewhere), 0 for ours everywhere and 1 for the library's
+wherever it has one. In C++ the knob decides the run time alone: from
+C++14, on gcc 9, clang 9 and MSVC 19.25 and later, the name gives ours
+in a constant evaluation and the knob's choice at run time, by
+<code>D_MATH_CONSTANT_EVALUATED</code> (<code>math_common.h</code>),
+which the kernels already read for their fused multiply-adds (checked at
+C++14, 17 and 20 with gcc 13 and clang); the pure kernels stay under
+internal names, for the C++ faces to call in a constant evaluation.
+1,998 names become 1,586 (the Sheet, columns D and E). A proposal, to go
+with S534, one rename.</strong> It answers his note on 72 too, ours or
+the library's by a knob, and S531's knobs are its kin. A program can no
+longer call both forms of one function by name; and on a compiler older
+than gcc 9, clang 9 or MSVC 19.25, a C++14 or 17 function whose knob
+gives the library's body is no constant expression by its public
+name.</p>
+<ul>
+<li>Alternative: <code>_c</code> dropped only where the function has one
+body, 102 names; kept where it has two.</li>
+<li>Alternative: kept as it is.</li>
+<li>Alternative: dropped everywhere with ours the only body: no knob,
+every function a constant expression, some slower at run time than the C
+library.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Proposed: for, one name for each function,
+as the owner asks; the library's or ours by a knob, as his note on 72
+asked; in C++ ours in a constant evaluation whatever the knob, by the
+builtin the kernels already read. Against: both forms of one function no
+longer callable by name in one program; a knob that must agree across
+the whole program; on a compiler older than gcc 9, clang 9 or MSVC
+19.25, a C++14 or 17 function on the library's body no constant
+expression by its public name. The alternatives: only where one body;
+kept; ours alone. Recommended: as proposed, with S534. Ruled 2026.11.28
+(17:59): A, as recommended. <strong>Flag:</strong> ruled, chunk 73's, on
+chunk 72's names; 410 pairs have two bodies, not 361 (S540).</p>
+</blockquote>
+<p>*<em>S537. The module's short words whole, as the owner asked on
+2026.11.28 at 17:39 ("*_mat --&gt; <em>_matrix", "</em>_cmat --&gt;
+<em>_complex_matrix", "</em>_cplx --&gt; <em>_complex", "</em>_quat
+--&gt; <em>_quaternion", "</em>_vec --&gt; <em>_vector"): in every name,
+type, macro, file, include guard, test macro and generator module of the
+C module, <code>mat</code> becomes <code>matrix</code>,
+<code>cmat</code> <code>complex_matrix</code>, <code>cplx</code>
+<code>complex</code> and <code>quat</code> <code>quaternion</code>,
+beside <code>vec</code> as <code>vector</code> (S535):
+<code>d_cmat_multiply_dbl</code> as
+<code>d_complex_matrix_multiply_dbl</code>,
+<code>struct dj_cplx_dbl</code> as <code>struct dj_complex_dbl</code>,
+<code>d_quat_slerp_f</code> as <code>d_quaternion_slerp_f</code>, the
+knob <code>D_CFG_MATH_MAT_REFINE_STEPS</code> as
+<code>D_CFG_MATH_MATRIX_REFINE_STEPS</code>, <code>cmat.h</code> as
+<code>complex_matrix.h</code>; but <code>cplx.h</code> as
+<code>complex_number.h</code>, since <code>complex.h</code> is the C
+library's header, whose name the tree's own headers keep clear of
+(<code>dstring.h</code>, <code>dtime.h</code>, <code>dstdlib.h</code>,
+<code>dio.h</code>). With S538, 864 of the Sheet's 1,998 names change
+past S535 (431 with <code>cplx</code>, 193 <code>quat</code>, 138
+<code>cmat</code>, 90 <code>mat</code>, 24 <code>eigen</code>), and 137
+other names (the include guards, the test macros, the token-pasting
+prefixes, the tests' own types) and 52 files; no two names meet, none
+lands on a name the tree has, and the longest, 44 characters, is inside
+the 63 that C99 holds significant for these internal names
+(<code>tools/names_words_c71.py</code>,
+<code>raw/names_words.txt</code>). The C++ face keeps its own words,
+already whole (<code>complex.hpp</code>, <code>matrix.hpp</code>,
+<code>quaternion.hpp</code>, <code>vector.hpp</code>): only its calls
+into the C names change. A proposal, in the rename of S534.</em></em>
+Each name says what it is in the words its C++ face and its
+documentation use; the price is longer names and a second renaming of
+the same names, done in the one pass.</p>
+<ul>
+<li>Alternative: the same, <code>cplx.h</code> as
+<code>complex.h</code>, matching the names and the face's
+<code>complex.hpp</code>, and sharing the C library's header name.</li>
+<li>Alternative: the names alone, the files keeping theirs.</li>
+<li>Alternative: <code>decomp</code>, <code>coord</code> and
+<code>isect</code> whole too, as <code>decomposition</code>,
+<code>coordinate</code> and <code>intersection</code>: 285 names and 17
+files more, none meeting another.</li>
+<li>Alternative: kept as they are.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Proposed: for, each name in the words its
+C++ face and documentation use, no clash, every name within C99's 63
+significant characters; the file <code>complex_number.h</code> keeping
+the tree's rule of no header named as the C library's. Against: longer
+names; 864 names and 52 files renamed with the rest in one pass;
+<code>complex_number.h</code> beside the face's
+<code>complex.hpp</code>. The alternatives: <code>complex.h</code>; the
+names alone; <code>decomp</code>, <code>coord</code> and
+<code>isect</code> too; kept. Recommended: as proposed, in the rename of
+S534. Ruled 2026.11.28 (17:59): A, as recommended. Built in chunk 72
+(S539); <code>cfg_mat.h</code> keeps its name (S541).</p>
+</blockquote>
+<p>*<em>S538. <code>eigen</code> in the C names as
+<code>eigensystem</code>, for the owner's ask of 2026.11.28 at 17:39
+("*_eigen --&gt; <em>_eigenvalue or eigenvector"): the four functions
+that end so, <code>d_cmat_eigen</code>,
+<code>d_cmat_hermitian_eigen</code>, <code>d_decomp_eigen</code> and
+<code>d_decomp_sym_eigen</code>, with their <code>_c</code> forms until
+S536, each give every eigenvalue and, where <code>_vectors</code> is not
+NULL, every eigenvector, so neither word alone says what they give; an
+eigensystem is the values with their vectors, as Mathematica names its
+Eigensystem beside Eigenvalues and Eigenvectors.
+<code>d_decomp_eigenvalues</code>, the values alone of a Hessenberg
+matrix, and <code>d_decomp_eigenvector</code>, one vector by inverse
+iteration, already say what they give and keep their words. 24 of the
+Sheet's names, the nine eigen headers (<code>cmat_d_eigen.h</code> as
+<code>complex_matrix_d_eigensystem.h</code>) and the tests' eigen macros
+and helpers. "eigenvalue" for the four would land three on
+<code>d_decomp_eigenvalues</code> (<code>d_decomp_eigen_dbl</code> as
+<code>d_decomp_eigenvalues_dbl</code>), a different function on a
+Hessenberg matrix. The C++ face's <code>symmetric_eigen</code>,
+<code>general_eigen</code>, <code>eigenpair</code> and
+<code>eigenvalue_set</code> keep their names. A proposal, with
+S537.</em></em> One word for what the four give, whether or not the
+vectors are asked for.</p>
+<ul>
+<li>Alternative: two names for each: <code>eigenvalues</code> for the
+values alone and <code>eigensystem</code> for both, the Hessenberg
+routine renamed <code>hessenberg_eigenvalues</code>; each name exactly
+what it gives, four more functions in each family.</li>
+<li>Alternative: <code>eigenpairs</code>, the C++ face's word (its
+<code>eigenpair</code>).</li>
+<li>Alternative: <code>eigen</code> kept, the short word numpy's
+<code>eig</code>, LAPACK's <code>geev</code> and the Eigen library use
+for both.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Proposed: for, one word for what the four
+give, values and, if asked, vectors; the two that give one of them keep
+their words. Against: not the owner's words, which would land three
+names on <code>d_decomp_eigenvalues</code>; <code>eigensystem</code>
+slightly more than a call without vectors gives. The alternatives: two
+names for each; <code>eigenpairs</code>; <code>eigen</code> kept.
+Recommended: as proposed, with S537. Ruled 2026.11.28 (17:59): A, as
+recommended. Built in chunk 72 (S539).</p>
+</blockquote>
+<h3 id="s539-to-s546-chunk-72-20261128">S539 to S546: chunk 72,
+2026.11.28</h3>
+<p>The record:
+<code>_handoffs/math98_chunk72_2026.11.28/README.md</code>.</p>
+<p>Chunk 72's decisions, S539 to S546: the names as the owner ruled them
+on 2026.11.28, decision 106 at 12:52 (S534: the family last,
+<code>_f</code>, <code>_dbl</code>, <code>_ldbl</code>) and 107 to 110
+at 17:59, each as recommended (S535: vec as vector; S536:
+<code>_c</code> dropped, by a knob where there are two bodies; S537: the
+short words whole; S538: eigen as eigensystem), with 91 and 93 (S519,
+S521) settled by 106; all but S536, which is chunk 73's (S540).</p>
+<p><strong>S539. Every name with its family last and the module's words
+whole, in one pass (S534, S535, S537, S538, with S519 and S521): 2,010
+names, each of a family that carried its family after its module's
+prefix or none, as <code>d_math_exp_f</code>,
+<code>d_math_exp_dbl</code>, <code>d_math_exp_ldbl</code>,
+<code>struct dj_complex_dbl</code>,
+<code>D_INTERNAL_MATH_LN_BITS_DBL</code>, <code>d_vector_dot_dbl</code>,
+<code>d_complex_matrix_eigensystem_c_dbl</code>, and with them every
+other name of the module that has a short word, its include guards, test
+macros and the tests' own types
+(<code>D_TESTS_COMPLEX_MATRIX_FAMILY</code>,
+<code>dj_tests_complex_ref</code>); 52 files moved, as the Sheet's Files
+lists them, <code>cplx.h</code> as <code>complex_number.h</code>. The
+generator: <code>common.py</code>'s <code>final_names</code>, in place
+of chunk 70's <code>plain_double</code>, over each header before its
+parameter lists are aligned, which moves the family of a name the
+templates write <code>d_math_@S@_exp</code> to the end and makes the
+words whole; <code>family_name</code> gives the templates' form; the C++
+overloads' specs name the double kernels, and
+<code>overload_section</code> gives every family's kernel under the name
+without its tag, 1,251 overloads where chunk 70 left 880 (S519);
+<code>auto_section</code> and the through-double templates the same; the
+generator's literal names, its modules' and outputs' file names, the
+split parts' anchors and every banner's date as the rename has them
+(<code>tools/rename_c72.py</code>, part "generator"). The hand-written
+files: every map name and file name, the module's words in its own
+names, <code>t_parse_expression_face.cpp</code> untouched (it names
+none); in C++ a double function with overloads takes their name, the
+kernel's without its tag, as it took the double kernel's plain name
+before, so a template still calls its own type's kernel (part "hand").
+The tests' family macros (S521): I gone, a paste
+<code>d_complex_matrix_balance_##S</code>, S <code>f</code>,
+<code>dbl</code> or <code>ldbl</code> in each instantiation, each
+argument at its column (<code>tools/infix_tests_c72.py</code>). No old
+name is left in the tree, every new name is written, and no identifier
+appears that is neither the map's nor the old headers'
+(<code>tools/verify_gen_c72.py</code>,
+<code>raw/verify_gen.txt</code>).</strong> One pass, as S534 asked, so
+the owner's tree renames once; <code>_c</code> waits for chunk 73
+(S540).</p>
+<ul>
+<li>Alternative: the map applied to the generated headers and the
+generator left naming the old forms: fewer edits, and a generator whose
+text no longer reads as its output.</li>
+<li>Alternative: each ruling a chunk of its own: four renames of the
+same names.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the names as the owner ruled
+them, in one pass over the generator, the hand-written files and the
+tests, each old name's new one checked against the tree, no old name
+left, the C++ templates calling their own type's kernels as before.
+Against: 2,010 names and 52 files renamed a second day running; longer
+names, more lines past 80 (S543). The alternatives: the map over the
+generated headers alone; a chunk for each ruling. Recommended: as taken.
+Taken.</p>
+</blockquote>
+<p><strong>S540. <code>_c</code> kept until chunk 73. S536, ruled at
+17:59, gives each function one name and the knob
+<code>D_CFG_MATH_LIBRARY</code> for the pairs with two bodies. Building
+it found the count of 2026.11.28 at 07:59 too high: of the 51 pairs
+counted as one body, those whose plain form names its <code>_c</code>
+form, 45 take the C library in C and from C++11, the <code>_c</code>
+form serving only C++ before C++11 (<code>acosh</code>,
+<code>asinh</code>, <code>atanh</code>, <code>cbrt</code>,
+<code>copysign</code>, <code>exp2</code>, <code>expm1</code>,
+<code>hypot</code>, <code>is_finite</code>, <code>log1p</code>,
+<code>log2</code>, <code>remainder</code>, <code>remquo</code>,
+<code>round</code> and <code>trunc</code>, in their families); 4 take
+the <code>_c</code> form unless double is evaluated wider, where they
+take the library's (the double <code>sin</code>, <code>cos</code>,
+<code>exp</code> and <code>log</code>); 2 have one body (the complex
+power's internal kernels). All but those 2 have two bodies, so the knob
+governs 410 pairs, each function's default as ruling 12 leaves it. Chunk
+73 builds it, on the names of chunk 72.</strong> The knob's three
+settings for 410 pairs rather than 361, and one chunk for one change of
+meaning, apart from the renames, whose tiers prove they change
+nothing.</p>
+<ul>
+<li>Alternative: S536 in this chunk: one zip, with a change of meaning
+inside a rename of 2,010 names, harder to check apart.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, one change of meaning in a chunk
+of its own, after the renames the tiers show change nothing; the count
+corrected before it is built. Against: the <code>_c</code> names a chunk
+longer. The alternatives: S536 here. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S541. <code>cfg_mat.h</code> keeps its name, and its knob
+takes the word: <code>D_CFG_MATH_MAT_REFINE_STEPS</code> is
+<code>D_CFG_MATH_MATRIX_REFINE_STEPS</code>, and a build that still
+defines the old name stops with an <code>#error</code> naming the new
+one, rather than losing its setting without a word.
+<code>dconfig.h</code>, the owner's file, includes
+<code>cfg_mat.h</code>, and the files the owner ruled (S537, the Sheet's
+Files) are the module's own folders'.</strong> The knob as S537 names
+it, the owner's file unchanged.</p>
+<ul>
+<li>Alternative: <code>cfg_matrix.h</code>, with
+<code>dconfig.h</code>'s include changed.</li>
+<li>Alternative: the old knob name taken as the new one's value: an
+alias, which S518 declined for the names.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the knob named as S537 names it,
+a stale setting refused with the new name, the owner's
+<code>dconfig.h</code> unchanged. Against: one file of the module keeps
+a short word. The alternatives: <code>cfg_matrix.h</code> with
+<code>dconfig.h</code> changed; the old name as an alias. Recommended:
+as taken. Taken.</p>
+</blockquote>
+<p><strong>S542. <code>scripts/ci/crt_known.txt</code>'s line for
+<code>t_quat.c</code> names <code>t_quaternion.c</code>, its count
+unchanged, so the C runtime's check finds the harness under its new
+name.</strong></p>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the runtime check's list follows
+the harness it counts. Against: none. The alternatives: none.
+Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S543. Lines over 80 columns: the longer names leave 1,791
+lines past 80 in the module's headers, tests and faces, 701 before, each
+a warning (W) the style check counts, not an error. A proposal: the
+rewrap after chunk 73, when the names are settled: the generator's lines
+folded by its own pass, the hand's by a tool that breaks after a call's
+open parenthesis or an operator and aligns as the files do, each checked
+by the tiers.</strong> The style guide's target kept, without a third
+pass over names that chunk 73 renames again.</p>
+<ul>
+<li>Alternative: the rewrap now, before chunk 73's names.</li>
+<li>Alternative: left as warnings.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Proposed: for, the style guide's 80 columns
+kept once the names are final; each fold checked by the tiers. Against:
+1,791 lines past 80 until then, each a warning. The alternatives: now;
+left as warnings. Recommended: as proposed, after chunk 73.
+<strong>Flag:</strong> a proposal, for the owner, after chunk 73.</p>
+</blockquote>
+<p><strong>S544. The tests' own names pasted with S take its tags where
+a harness writes them out: <code>d_tests_same_d</code> as
+<code>d_tests_same_dbl</code>, <code>g_wide_d_exp</code> as
+<code>g_wide_dbl_exp</code>, in every harness of the module, so that
+each harness's family names end as its kernels' do and a paste finds
+what the file defines.</strong></p>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, a harness's own names end as its
+kernels' do, and a paste finds the file's names. Against: names changed
+in harnesses whose kernels did not. The alternatives: none that
+compiles. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S545. Chunk 72's zip is cut on chunk 71's tip, as chunk 71's
+was on chunk 70's (S530): the window lays the owner's main
+<code>9ce681be</code>, chunk 70, chunk 71 and chunk 72, each over the
+one before.</strong></p>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, chunk 72 laid over chunk 71, as
+chunk 71 over chunk 70, the window checking the three. Against: it needs
+both before it. The alternatives: waiting for them in main. Recommended:
+as taken. Taken.</p>
+</blockquote>
+<p><strong>S546. Every generated header is revised 2026.11.28, and each
+file the rename changed by hand; a moved file keeps its creation date,
+being the same file under its new name.</strong></p>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, each file's date the day it
+changed. Against: none. The alternatives: none. Recommended: as taken.
+Taken.</p>
 </blockquote>
 </body>
 </html>

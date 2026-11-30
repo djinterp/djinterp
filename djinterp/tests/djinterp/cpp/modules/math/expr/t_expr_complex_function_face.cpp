@@ -16,7 +16,7 @@
 *     bits, as a value and in a complex type, the widest type taken and an
 *     exact argument's long double;
 *   - references: the long double values of exact arguments against mpmath,
-*     within cplx.h's bounds (math_tests_expr_complex_refs.h);
+*     within complex_number.h's bounds (math_tests_expr_complex_refs.h);
 *   - real arguments beyond their real domain (S272, S341): the principal
 *     complex value at x + 0i, exact where it is a Gaussian rational; the
 *     domain's edges, NaNs and infinities real; Annex G's values;
@@ -43,7 +43,7 @@
 * path:      /tests/djinterp/cpp/modules/math/expr/t_expr_complex_function_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.01
-*                                                            revised: 2026.11.14
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/cpp/modules/math/expr/evaluate.hpp"
 // std
@@ -109,7 +109,7 @@ namespace
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/math/float_order.h"        // d_math_ld_steps
+#include "../../../../../../inc/djinterp/c/modules/math/float_order.h"        // d_math_steps_ldbl
 #include "../../../../../../inc/djinterp/cpp/modules/math/expr/complex_kind.hpp"   // the kind
 #include "../../../../../../inc/djinterp/cpp/modules/math/expr/function_table.hpp"  // the tables
 #include "../../../../../../inc/djinterp/cpp/modules/math/expr/parse.hpp"     // expr_parse
@@ -363,7 +363,7 @@ namespace
 
     // d_tests_names, d_tests_face, d_tests_face_c
     //   the fifteen functions with a principal complex value whose complex
-    // form cplx.h has, by name; and one of them, by its index, of the
+    // form complex_number.h has, by name; and one of them, by its index, of the
     // face's.
     const char* const d_tests_names[15] = {
         "sqrt", "exp", "log", "sin", "cos", "tan", "asin", "acos", "atan",
@@ -437,8 +437,8 @@ namespace
         long double _b
     )
     {
-        return ( (_a <= _b) ? d_math_ld_steps(_a, _b)
-                            : d_math_ld_steps(_b, _a) );
+        return ( (_a <= _b) ? d_math_steps_ldbl(_a, _b)
+                            : d_math_steps_ldbl(_b, _a) );
     }
 
     // d_tests_read
@@ -888,7 +888,7 @@ namespace
         D_TESTS_EXPECT( (within == count) &&
                         (count == 40),
                         "40 values of exact arguments, long double's, each "
-                        "part within cplx.h's bound of the exact value "
+                        "part within complex_number.h's bound of the exact value "
                         "mpmath computes");
 
         return;

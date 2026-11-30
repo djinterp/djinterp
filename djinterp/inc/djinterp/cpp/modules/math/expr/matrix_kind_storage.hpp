@@ -23,7 +23,7 @@
 * path:      /inc/djinterp/cpp/modules/math/expr/matrix_kind_storage.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.21
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*
@@ -78,7 +78,7 @@ TABLE OF CONTENTS
 #include <string>   // std::string, std::to_string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../c/modules/math/cmat.h"    // d_cmat_determinant,
+#include "../../../../c/modules/math/complex_matrix.h"    // d_complex_matrix_determinant,
                                                 // _inverse, _solve
 #include "../../../../c/modules/math/value.h"   // dj_math_boxed_kind,
                                                 // d_math_value_cmp
@@ -172,7 +172,7 @@ NS_INTERNAL
     // kind; or dense, as floats, doubles or long doubles (S239), as complex
     // numbers of them, math::complex<T>, the C core's struct, row by row as
     // LAPACK lays a complex matrix out but by rows (S273, S348), or as
-    // quaternions of them, math::quaternion<T>, quat.h's array [x, y, z, w]
+    // quaternions of them, math::quaternion<T>, quaternion.h's array [x, y, z, w]
     // (S386). Each complex storage lies 3 past its parts' real one, and each
     // quaternion storage 6.
     enum class expr_matrix_storage

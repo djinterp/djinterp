@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/c/modules/math/math_tests_exact.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.11.07
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_MATH_MATH_TESTS_EXACT_H
@@ -856,10 +856,10 @@ d_tests_nearest_f(
                            d_tests_parts_of(f_above, e_above, FLT_MANT_DIG));
 }
 
-// d_tests_nearest_d
+// d_tests_nearest_dbl
 //   the same for a double.
 static inline bool
-d_tests_nearest_d(
+d_tests_nearest_dbl(
     bool                _negative,
     struct dj_tests_big _n,
     struct dj_tests_big _d,
@@ -890,10 +890,10 @@ d_tests_nearest_d(
                            d_tests_parts_of(f_above, e_above, DBL_MANT_DIG));
 }
 
-// d_tests_nearest_ld
+// d_tests_nearest_ldbl
 //   the same for a long double.
 static inline bool
-d_tests_nearest_ld(
+d_tests_nearest_ldbl(
     bool                _negative,
     struct dj_tests_big _n,
     struct dj_tests_big _d,

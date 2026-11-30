@@ -52,7 +52,7 @@
 * operator of real operands is T's, and ^ of them, where T's is a NaN of
 * operands that are not, the principal complex power of x + 0i (S272), unless
 * the context asks real results; of a complex operand the face's by its own
-* name, so cplx.h's plain forms at run time (S336), a real operand taken as
+* name, so complex_number.h's plain forms at run time (S336), a real operand taken as
 * itself (G.5); x' is the conjugate (S333); mod and ! of a complex number a NaN;
 * = and != compare the parts, and <, <=, > and >= of a complex number are a NaN.
 * A function of real arguments is its real evaluator's, but where that is a NaN
@@ -184,7 +184,7 @@
 * path:      /inc/djinterp/cpp/modules/math/expr/evaluate.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*
@@ -1022,7 +1022,7 @@ NS_INTERNAL
     // an error, none or a matrix a NaN. An operator of real operands is
     // Type's, but ^ where it gives a NaN of operands that are not, which is
     // then the principal complex power of x + 0i (S272); of a complex
-    // operand the face's, a real operand taken as itself (G.5), so cplx.h's
+    // operand the face's, a real operand taken as itself (G.5), so complex_number.h's
     // plain forms at run time (S336);
     // x' the conjugate (S333); mod and ! of a complex number a NaN; = and !=
     // by the parts; <, <=, > and >= of one a NaN; and logic as logic.hpp

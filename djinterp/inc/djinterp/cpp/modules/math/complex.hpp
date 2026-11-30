@@ -2,15 +2,15 @@
 * djinterp [cpp][math]                                               complex.hpp
 *
 * Complex numbers in C++: math::complex<T>, of float, double and long double,
-* the face of the C core's struct dj_cplx_f, _d and _ld (c/math/cplx.h), as
+* the face of the C core's struct dj_complex_f, _d and _ld (c/math/complex_number.h), as
 * math::value is the value's (S270).
-*   THE FORMS. Every operation is cplx.h's. Its arithmetic is pure and
+*   THE FORMS. Every operation is complex_number.h's. Its arithmetic is pure and
 * comes once, each part correctly rounded or within a step of it, a
-* constant expression from C++14. C99's functions come in cplx.h's two
+* constant expression from C++14. C99's functions come in complex_number.h's two
 * forms, as the owner ruled (S336): by their own names, abs, exp, sin and
 * the rest, the plain form at run time, the same algorithm on the C
 * library's real functions, fast, its bits the library's, within the bounds
-* cplx.h's banner states, and in a constant expression, from C++20, the _c
+* complex_number.h's banner states, and in a constant expression, from C++20, the _c
 * form, as an angle of linalg's is; and by the name with _c, exp_c, sin_c
 * and the rest, the _c form always, one long double kernel rounded once to
 * the type, the same bits at every level and on every compiler (G6), a
@@ -32,8 +32,8 @@
 * either side; unary - and +; == and !=, part by part, a -0 equal to a 0;
 * and real, imag, conj, proj, abs, arg, exp, log, sqrt, pow, sin, cos, tan,
 * asin, acos, atan, sinh, cosh, tanh, asinh, acosh and atanh, each with C99
-* Annex G's branch cuts and special values and the bounds cplx.h states;
-* and exp2, log2, log10, log1p and expm1, cplx.h's of a complex number, with
+* Annex G's branch cuts and special values and the bounds complex_number.h states;
+* and exp2, log2, log10, log1p and expm1, complex_number.h's of a complex number, with
 * the values at the special parts of the functions each is a form of, and
 * on the real axis, where the value is real, the real function's; and
 * abs_c through expm1_c, the _c forms. pow with a real operand is pow of it
@@ -43,10 +43,10 @@
 * unordered; its magnitude, a T, is |re| + |im|, which LAPACK pivots by, and
 * its tolerance four of T's epsilons, so that linear_algebra's vectors and
 * matrices of it compute: their sums and products, determinant, inverse and
-* solution the bits of cmat.h's. common_number of a complex number and its
+* solution the bits of complex_matrix.h's. common_number of a complex number and its
 * real type, or of two, is the complex type, at every level.
 *   LEVELS. Everything from C++98; a literal type whose arithmetic, parts
-* and _c forms are constant expressions from C++14, as cplx.h's _c forms
+* and _c forms are constant expressions from C++14, as complex_number.h's _c forms
 * are, and C99's functions by their own names from C++20, where
 * std::is_constant_evaluated tells a constant expression from a run.
 *
@@ -73,7 +73,7 @@
 * path:      /inc/djinterp/cpp/modules/math/complex.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*
@@ -101,7 +101,7 @@ TABLE OF CONTENTS
     #include <type_traits>                 // std::is_constant_evaluated
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 // djinterp
-#include "../../../c/modules/math/cplx.h"  // struct dj_cplx_*, d_cplx_make and
+#include "../../../c/modules/math/complex_number.h"  // struct dj_complex_*, d_complex_make and
                                            // the one name of every function
 #include "./math_common.hpp"               // NS_MATH
 #include "./number_traits.hpp"             // number_traits, common_number
@@ -121,7 +121,7 @@ NS_MATH
 NS_INTERNAL
 
     // complex_core
-    //   trait: the C core's complex struct of Type's parts, struct dj_cplx_f,
+    //   trait: the C core's complex struct of Type's parts, struct dj_complex_f,
     // _d or _ld, and whether Type has one: float, double and long double.
     template<typename Type>
     struct complex_core
@@ -135,7 +135,7 @@ NS_INTERNAL
     template<>
     struct complex_core<float>
     {
-        typedef struct dj_cplx_f type;
+        typedef struct dj_complex_f type;
 
         enum
         {
@@ -146,7 +146,7 @@ NS_INTERNAL
     template<>
     struct complex_core<double>
     {
-        typedef struct dj_cplx_d type;
+        typedef struct dj_complex_dbl type;
 
         enum
         {
@@ -157,7 +157,7 @@ NS_INTERNAL
     template<>
     struct complex_core<long double>
     {
-        typedef struct dj_cplx_ld type;
+        typedef struct dj_complex_ldbl type;
 
         enum
         {
@@ -207,7 +207,7 @@ public:
     // 0.
     D_CONSTEXPR_CPP14
     complex() D_NOEXCEPT
-        : m_core(d_cplx_make(static_cast<Type>(0),
+        : m_core(d_complex_make(static_cast<Type>(0),
                              static_cast<Type>(0)))
     {}
 
@@ -217,7 +217,7 @@ public:
         Type _re,
         Type _im = static_cast<Type>(0)
     ) D_NOEXCEPT
-        : m_core(d_cplx_make(_re,
+        : m_core(d_complex_make(_re,
                              _im))
     {}
 
@@ -226,7 +226,7 @@ public:
     complex(
         const std::complex<Type>& _z
     ) D_NOEXCEPT
-        : m_core(d_cplx_make(_z.real(),
+        : m_core(d_complex_make(_z.real(),
                              _z.imag()))
     {}
 
@@ -245,7 +245,7 @@ public:
     complex(
         const complex<Other>& _z
     ) D_NOEXCEPT
-        : m_core(d_cplx_make(static_cast<Type>(_z.real()),
+        : m_core(d_complex_make(static_cast<Type>(_z.real()),
                              static_cast<Type>(_z.imag())))
     {}
 
@@ -255,13 +255,13 @@ public:
     D_CONSTEXPR_CPP14 Type
     real() const D_NOEXCEPT
     {
-        return d_cplx_real(m_core);
+        return d_complex_real(m_core);
     }
 
     D_CONSTEXPR_CPP14 Type
     imag() const D_NOEXCEPT
     {
-        return d_cplx_imag(m_core);
+        return d_complex_imag(m_core);
     }
 
     // the real part set to _re, and the imaginary to _im, as
@@ -311,7 +311,7 @@ public:
         const complex& _w
     ) D_NOEXCEPT
     {
-        m_core = d_cplx_add(m_core, _w.m_core);
+        m_core = d_complex_add(m_core, _w.m_core);
 
         return *this;
     }
@@ -321,7 +321,7 @@ public:
         Type _x
     ) D_NOEXCEPT
     {
-        m_core = d_cplx_add_real(m_core, _x);
+        m_core = d_complex_add_real(m_core, _x);
 
         return *this;
     }
@@ -331,7 +331,7 @@ public:
         const complex& _w
     ) D_NOEXCEPT
     {
-        m_core = d_cplx_sub(m_core, _w.m_core);
+        m_core = d_complex_sub(m_core, _w.m_core);
 
         return *this;
     }
@@ -341,7 +341,7 @@ public:
         Type _x
     ) D_NOEXCEPT
     {
-        m_core = d_cplx_sub_real(m_core, _x);
+        m_core = d_complex_sub_real(m_core, _x);
 
         return *this;
     }
@@ -351,7 +351,7 @@ public:
         const complex& _w
     ) D_NOEXCEPT
     {
-        m_core = d_cplx_mul(m_core, _w.m_core);
+        m_core = d_complex_mul(m_core, _w.m_core);
 
         return *this;
     }
@@ -361,7 +361,7 @@ public:
         Type _x
     ) D_NOEXCEPT
     {
-        m_core = d_cplx_mul_real(m_core, _x);
+        m_core = d_complex_mul_real(m_core, _x);
 
         return *this;
     }
@@ -371,7 +371,7 @@ public:
         const complex& _w
     ) D_NOEXCEPT
     {
-        m_core = d_cplx_div(m_core, _w.m_core);
+        m_core = d_complex_div(m_core, _w.m_core);
 
         return *this;
     }
@@ -381,7 +381,7 @@ public:
         Type _x
     ) D_NOEXCEPT
     {
-        m_core = d_cplx_div_real(m_core, _x);
+        m_core = d_complex_div_real(m_core, _x);
 
         return *this;
     }
@@ -402,7 +402,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_neg(_z.m_core));
+        return complex(d_complex_neg(_z.m_core));
     }
 
     // _z + _w; a real operand added to the real part alone.
@@ -412,7 +412,7 @@ public:
         const complex& _w
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_add(_z.m_core, _w.m_core));
+        return complex(d_complex_add(_z.m_core, _w.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -421,7 +421,7 @@ public:
         Type           _x
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_add_real(_z.m_core, _x));
+        return complex(d_complex_add_real(_z.m_core, _x));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -430,7 +430,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_add_real(_z.m_core, _x));
+        return complex(d_complex_add_real(_z.m_core, _x));
     }
 
     // _z - _w; a real operand on the real part alone, x - z negating the
@@ -441,7 +441,7 @@ public:
         const complex& _w
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_sub(_z.m_core, _w.m_core));
+        return complex(d_complex_sub(_z.m_core, _w.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -450,7 +450,7 @@ public:
         Type           _x
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_sub_real(_z.m_core, _x));
+        return complex(d_complex_sub_real(_z.m_core, _x));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -459,7 +459,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_real_sub(_x, _z.m_core));
+        return complex(d_complex_real_sub(_x, _z.m_core));
     }
 
     // _z _w; a real operand times each part.
@@ -469,7 +469,7 @@ public:
         const complex& _w
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_mul(_z.m_core, _w.m_core));
+        return complex(d_complex_mul(_z.m_core, _w.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -478,7 +478,7 @@ public:
         Type           _x
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_mul_real(_z.m_core, _x));
+        return complex(d_complex_mul_real(_z.m_core, _x));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -487,10 +487,10 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_mul_real(_z.m_core, _x));
+        return complex(d_complex_mul_real(_z.m_core, _x));
     }
 
-    // _z / _w; each part over a real divisor; a real over _w as cplx.h's
+    // _z / _w; each part over a real divisor; a real over _w as complex_number.h's
     // real_div gives it.
     friend D_CONSTEXPR_CPP14 complex
     operator/(
@@ -498,7 +498,7 @@ public:
         const complex& _w
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_div(_z.m_core, _w.m_core));
+        return complex(d_complex_div(_z.m_core, _w.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -507,7 +507,7 @@ public:
         Type           _x
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_div_real(_z.m_core, _x));
+        return complex(d_complex_div_real(_z.m_core, _x));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -516,7 +516,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_real_div(_x, _z.m_core));
+        return complex(d_complex_real_div(_x, _z.m_core));
     }
 
     // ---- comparison --------------------------------------------------------
@@ -529,7 +529,7 @@ public:
         const complex& _w
     ) D_NOEXCEPT
     {
-        return d_cplx_equal(_z.m_core, _w.m_core);
+        return d_complex_equal(_z.m_core, _w.m_core);
     }
 
     friend D_CONSTEXPR_CPP14 bool
@@ -538,8 +538,8 @@ public:
         Type           _x
     ) D_NOEXCEPT
     {
-        return d_cplx_equal(_z.m_core,
-                            d_cplx_make(_x, static_cast<Type>(0)));
+        return d_complex_equal(_z.m_core,
+                            d_complex_make(_x, static_cast<Type>(0)));
     }
 
     friend D_CONSTEXPR_CPP14 bool
@@ -548,8 +548,8 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return d_cplx_equal(_z.m_core,
-                            d_cplx_make(_x, static_cast<Type>(0)));
+        return d_complex_equal(_z.m_core,
+                            d_complex_make(_x, static_cast<Type>(0)));
     }
 
     friend D_CONSTEXPR_CPP14 bool
@@ -558,7 +558,7 @@ public:
         const complex& _w
     ) D_NOEXCEPT
     {
-        return !d_cplx_equal(_z.m_core, _w.m_core);
+        return !d_complex_equal(_z.m_core, _w.m_core);
     }
 
     friend D_CONSTEXPR_CPP14 bool
@@ -567,8 +567,8 @@ public:
         Type           _x
     ) D_NOEXCEPT
     {
-        return !d_cplx_equal(_z.m_core,
-                             d_cplx_make(_x, static_cast<Type>(0)));
+        return !d_complex_equal(_z.m_core,
+                             d_complex_make(_x, static_cast<Type>(0)));
     }
 
     friend D_CONSTEXPR_CPP14 bool
@@ -577,8 +577,8 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return !d_cplx_equal(_z.m_core,
-                             d_cplx_make(_x, static_cast<Type>(0)));
+        return !d_complex_equal(_z.m_core,
+                             d_complex_make(_x, static_cast<Type>(0)));
     }
 
     // ---- C99's functions, exact ------------------------------------------
@@ -589,7 +589,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return d_cplx_real(_z.m_core);
+        return d_complex_real(_z.m_core);
     }
 
     friend D_CONSTEXPR_CPP14 Type
@@ -597,7 +597,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return d_cplx_imag(_z.m_core);
+        return d_complex_imag(_z.m_core);
     }
 
     // the conjugate, as conj; the projection on the Riemann sphere, as
@@ -608,7 +608,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_conj(_z.m_core));
+        return complex(d_complex_conj(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -616,12 +616,12 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_proj(_z.m_core));
+        return complex(d_complex_proj(_z.m_core));
     }
 
     // ---- C99's functions: the plain forms at run time ----------------
 
-    // each cplx.h's plain form at run time, on the C library's real
+    // each complex_number.h's plain form at run time, on the C library's real
     // functions, and its _c form in a constant expression, from C++20
     // (S336).
 
@@ -632,8 +632,8 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? d_cplx_abs_c(_z.m_core)
-                     : d_cplx_abs(_z.m_core) );
+                     ? d_complex_abs_c(_z.m_core)
+                     : d_complex_abs(_z.m_core) );
     }
 
     friend D_CONSTEXPR_CPP20 Type
@@ -642,8 +642,8 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? d_cplx_arg_c(_z.m_core)
-                     : d_cplx_arg(_z.m_core) );
+                     ? d_complex_arg_c(_z.m_core)
+                     : d_complex_arg(_z.m_core) );
     }
 
     // e^_z, the principal logarithm, the principal square root.
@@ -653,8 +653,8 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_cplx_exp_c(_z.m_core))
-                     : complex(d_cplx_exp(_z.m_core)) );
+                     ? complex(d_complex_exp_c(_z.m_core))
+                     : complex(d_complex_exp(_z.m_core)) );
     }
 
     friend D_CONSTEXPR_CPP20 complex
@@ -663,8 +663,8 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_cplx_log_c(_z.m_core))
-                     : complex(d_cplx_log(_z.m_core)) );
+                     ? complex(d_complex_log_c(_z.m_core))
+                     : complex(d_complex_log(_z.m_core)) );
     }
 
     friend D_CONSTEXPR_CPP20 complex
@@ -673,8 +673,8 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_cplx_sqrt_c(_z.m_core))
-                     : complex(d_cplx_sqrt(_z.m_core)) );
+                     ? complex(d_complex_sqrt_c(_z.m_core))
+                     : complex(d_complex_sqrt(_z.m_core)) );
     }
 
     // _z ^ _w, the principal value, as cpow: exp(_w log _z); a real operand
@@ -686,8 +686,8 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_cplx_pow_c(_z.m_core, _w.m_core))
-                     : complex(d_cplx_pow(_z.m_core, _w.m_core)) );
+                     ? complex(d_complex_pow_c(_z.m_core, _w.m_core))
+                     : complex(d_complex_pow(_z.m_core, _w.m_core)) );
     }
 
     friend D_CONSTEXPR_CPP20 complex
@@ -715,8 +715,8 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_cplx_sin_c(_z.m_core))
-                     : complex(d_cplx_sin(_z.m_core)) );
+                     ? complex(d_complex_sin_c(_z.m_core))
+                     : complex(d_complex_sin(_z.m_core)) );
     }
 
     friend D_CONSTEXPR_CPP20 complex
@@ -725,8 +725,8 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_cplx_cos_c(_z.m_core))
-                     : complex(d_cplx_cos(_z.m_core)) );
+                     ? complex(d_complex_cos_c(_z.m_core))
+                     : complex(d_complex_cos(_z.m_core)) );
     }
 
     friend D_CONSTEXPR_CPP20 complex
@@ -735,8 +735,8 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_cplx_tan_c(_z.m_core))
-                     : complex(d_cplx_tan(_z.m_core)) );
+                     ? complex(d_complex_tan_c(_z.m_core))
+                     : complex(d_complex_tan(_z.m_core)) );
     }
 
     friend D_CONSTEXPR_CPP20 complex
@@ -745,8 +745,8 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_cplx_asin_c(_z.m_core))
-                     : complex(d_cplx_asin(_z.m_core)) );
+                     ? complex(d_complex_asin_c(_z.m_core))
+                     : complex(d_complex_asin(_z.m_core)) );
     }
 
     friend D_CONSTEXPR_CPP20 complex
@@ -755,8 +755,8 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_cplx_acos_c(_z.m_core))
-                     : complex(d_cplx_acos(_z.m_core)) );
+                     ? complex(d_complex_acos_c(_z.m_core))
+                     : complex(d_complex_acos(_z.m_core)) );
     }
 
     friend D_CONSTEXPR_CPP20 complex
@@ -765,8 +765,8 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_cplx_atan_c(_z.m_core))
-                     : complex(d_cplx_atan(_z.m_core)) );
+                     ? complex(d_complex_atan_c(_z.m_core))
+                     : complex(d_complex_atan(_z.m_core)) );
     }
 
     // the hyperbolic functions and their principal inverses.
@@ -776,8 +776,8 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_cplx_sinh_c(_z.m_core))
-                     : complex(d_cplx_sinh(_z.m_core)) );
+                     ? complex(d_complex_sinh_c(_z.m_core))
+                     : complex(d_complex_sinh(_z.m_core)) );
     }
 
     friend D_CONSTEXPR_CPP20 complex
@@ -786,8 +786,8 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_cplx_cosh_c(_z.m_core))
-                     : complex(d_cplx_cosh(_z.m_core)) );
+                     ? complex(d_complex_cosh_c(_z.m_core))
+                     : complex(d_complex_cosh(_z.m_core)) );
     }
 
     friend D_CONSTEXPR_CPP20 complex
@@ -796,8 +796,8 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_cplx_tanh_c(_z.m_core))
-                     : complex(d_cplx_tanh(_z.m_core)) );
+                     ? complex(d_complex_tanh_c(_z.m_core))
+                     : complex(d_complex_tanh(_z.m_core)) );
     }
 
     friend D_CONSTEXPR_CPP20 complex
@@ -806,8 +806,8 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_cplx_asinh_c(_z.m_core))
-                     : complex(d_cplx_asinh(_z.m_core)) );
+                     ? complex(d_complex_asinh_c(_z.m_core))
+                     : complex(d_complex_asinh(_z.m_core)) );
     }
 
     friend D_CONSTEXPR_CPP20 complex
@@ -816,8 +816,8 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_cplx_acosh_c(_z.m_core))
-                     : complex(d_cplx_acosh(_z.m_core)) );
+                     ? complex(d_complex_acosh_c(_z.m_core))
+                     : complex(d_complex_acosh(_z.m_core)) );
     }
 
     friend D_CONSTEXPR_CPP20 complex
@@ -826,8 +826,8 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_cplx_atanh_c(_z.m_core))
-                     : complex(d_cplx_atanh(_z.m_core)) );
+                     ? complex(d_complex_atanh_c(_z.m_core))
+                     : complex(d_complex_atanh(_z.m_core)) );
     }
 
     friend D_CONSTEXPR_CPP20 complex
@@ -836,8 +836,8 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_cplx_exp2_c(_z.m_core))
-                     : complex(d_cplx_exp2(_z.m_core)) );
+                     ? complex(d_complex_exp2_c(_z.m_core))
+                     : complex(d_complex_exp2(_z.m_core)) );
     }
 
     friend D_CONSTEXPR_CPP20 complex
@@ -846,8 +846,8 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_cplx_log2_c(_z.m_core))
-                     : complex(d_cplx_log2(_z.m_core)) );
+                     ? complex(d_complex_log2_c(_z.m_core))
+                     : complex(d_complex_log2(_z.m_core)) );
     }
 
     friend D_CONSTEXPR_CPP20 complex
@@ -856,8 +856,8 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_cplx_log10_c(_z.m_core))
-                     : complex(d_cplx_log10(_z.m_core)) );
+                     ? complex(d_complex_log10_c(_z.m_core))
+                     : complex(d_complex_log10(_z.m_core)) );
     }
 
     friend D_CONSTEXPR_CPP20 complex
@@ -866,8 +866,8 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_cplx_log1p_c(_z.m_core))
-                     : complex(d_cplx_log1p(_z.m_core)) );
+                     ? complex(d_complex_log1p_c(_z.m_core))
+                     : complex(d_complex_log1p(_z.m_core)) );
     }
 
     friend D_CONSTEXPR_CPP20 complex
@@ -876,13 +876,13 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_cplx_expm1_c(_z.m_core))
-                     : complex(d_cplx_expm1(_z.m_core)) );
+                     ? complex(d_complex_expm1_c(_z.m_core))
+                     : complex(d_complex_expm1(_z.m_core)) );
     }
 
     // ---- C99's functions: the _c forms -------------------------------
 
-    // each cplx.h's _c form, one long double kernel rounded once to Type,
+    // each complex_number.h's _c form, one long double kernel rounded once to Type,
     // the same bits at every level, a constant expression from C++14: the
     // language's values take these (S336).
 
@@ -891,7 +891,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return d_cplx_abs_c(_z.m_core);
+        return d_complex_abs_c(_z.m_core);
     }
 
     friend D_CONSTEXPR_CPP14 Type
@@ -899,7 +899,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return d_cplx_arg_c(_z.m_core);
+        return d_complex_arg_c(_z.m_core);
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -907,7 +907,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_exp_c(_z.m_core));
+        return complex(d_complex_exp_c(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -915,7 +915,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_log_c(_z.m_core));
+        return complex(d_complex_log_c(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -923,7 +923,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_sqrt_c(_z.m_core));
+        return complex(d_complex_sqrt_c(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -932,7 +932,7 @@ public:
         const complex& _w
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_pow_c(_z.m_core, _w.m_core));
+        return complex(d_complex_pow_c(_z.m_core, _w.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -958,7 +958,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_sin_c(_z.m_core));
+        return complex(d_complex_sin_c(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -966,7 +966,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_cos_c(_z.m_core));
+        return complex(d_complex_cos_c(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -974,7 +974,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_tan_c(_z.m_core));
+        return complex(d_complex_tan_c(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -982,7 +982,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_asin_c(_z.m_core));
+        return complex(d_complex_asin_c(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -990,7 +990,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_acos_c(_z.m_core));
+        return complex(d_complex_acos_c(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -998,7 +998,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_atan_c(_z.m_core));
+        return complex(d_complex_atan_c(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -1006,7 +1006,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_sinh_c(_z.m_core));
+        return complex(d_complex_sinh_c(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -1014,7 +1014,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_cosh_c(_z.m_core));
+        return complex(d_complex_cosh_c(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -1022,7 +1022,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_tanh_c(_z.m_core));
+        return complex(d_complex_tanh_c(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -1030,7 +1030,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_asinh_c(_z.m_core));
+        return complex(d_complex_asinh_c(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -1038,7 +1038,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_acosh_c(_z.m_core));
+        return complex(d_complex_acosh_c(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -1046,7 +1046,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_atanh_c(_z.m_core));
+        return complex(d_complex_atanh_c(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -1054,7 +1054,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_exp2_c(_z.m_core));
+        return complex(d_complex_exp2_c(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -1062,7 +1062,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_log2_c(_z.m_core));
+        return complex(d_complex_log2_c(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -1070,7 +1070,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_log10_c(_z.m_core));
+        return complex(d_complex_log10_c(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -1078,7 +1078,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_log1p_c(_z.m_core));
+        return complex(d_complex_log1p_c(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -1086,7 +1086,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_cplx_expm1_c(_z.m_core));
+        return complex(d_complex_expm1_c(_z.m_core));
     }
 
 private:
@@ -1104,7 +1104,7 @@ private:
 // number_traits<complex<Type> >
 //   trait: a complex number is a commutative field, inexact, with no order;
 // its magnitude, of Type, is |re| + |im|, the magnitude LAPACK's izamax and
-// cmat.h pivot by, no larger than sqrt 2 times the modulus and needing no
+// complex_matrix.h pivot by, no larger than sqrt 2 times the modulus and needing no
 // root; its epsilon Type's, its tolerance four of them, and the tolerance
 // of a pair that times the larger magnitude. Having no order, it has no
 // abs of its own type and no root through double: the subframework's code

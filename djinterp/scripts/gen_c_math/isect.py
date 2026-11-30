@@ -206,7 +206,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "./exponential.h"   // d_internal_math_*_infinity
 #include "./math_common.h"   // D_MATH_FN
-#include "./vec.h"           // d_vec_*_sub, _cross, _dot
+#include "./vector.h"           // d_vec_*_sub, _cross, _dot
 """
 
 ISECT_TAIL = r"""
@@ -216,8 +216,8 @@ ISECT_TAIL = r"""
 
 _IC = lambda n: ("const @T@*", n)
 ISECT_OVERLOADS = [
-    ("D_MATH_FN", "bool", "d_isect_ray_aabb", [_IC("_origin"), _IC("_dir"), _IC("_box_min"), _IC("_box_max"), ("@T@*", "_t_near"), ("@T@*", "_t_far")]),
-    ("D_MATH_FN", "bool", "d_isect_ray_triangle", [_IC("_origin"), _IC("_dir"), _IC("_v0"), _IC("_v1"), _IC("_v2"), ("@T@", "_epsilon"), ("@T@*", "_t_out")]),
+    ("D_MATH_FN", "bool", "d_isect_ray_aabb_dbl", [_IC("_origin"), _IC("_dir"), _IC("_box_min"), _IC("_box_max"), ("@T@*", "_t_near"), ("@T@*", "_t_far")]),
+    ("D_MATH_FN", "bool", "d_isect_ray_triangle_dbl", [_IC("_origin"), _IC("_dir"), _IC("_v0"), _IC("_v1"), _IC("_v2"), ("@T@", "_epsilon"), ("@T@*", "_t_out")]),
 ]
 
 
@@ -232,7 +232,7 @@ def isect():
         "  Points and directions are a caller's 3-arrays, the faces' vectors'",
         "storage. Each test is a constant expression from C++14.",
     ]
-    text = banner("isect.h", lines, DATE, "2026.11.24")
+    text = banner("isect.h", lines, DATE, "2026.11.28")
     text += "\n" + ISECT_HEAD
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):
         upper = prose.upper()

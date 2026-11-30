@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/c/modules/math/decimal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*
@@ -95,7 +95,7 @@ TABLE OF CONTENTS
 #include <stddef.h>          // size_t, NULL
 // djinterp
 #include "./math_common.h"   // D_MATH_FN, dj_math_umax
-#include "./float_order.h"   // d_internal_math_f_pow2 ... _ld_pow2
+#include "./float_order.h"   // d_internal_math_pow2_f ... _ld_pow2
 #include "./rational.h"      // the two-word helpers
 
 
@@ -963,14 +963,14 @@ d_math_decimal_to_f(
     else
     {
         const float word  =
-            d_internal_math_f_pow2((int)D_INTERNAL_RATIONAL_WORD_BITS);
+            d_internal_math_pow2_f((int)D_INTERNAL_RATIONAL_WORD_BITS);
         const float high  = (float)bits.mantissa.hi;
         const float low   = (float)bits.mantissa.lo;
         const float upper = high * word;
         const float whole = upper + low;
-        const float unit  = whole * d_internal_math_f_pow2(1 - FLT_MANT_DIG);
+        const float unit  = whole * d_internal_math_pow2_f(1 - FLT_MANT_DIG);
 
-        value = unit * d_internal_math_f_pow2((int)bits.exponent - 1);
+        value = unit * d_internal_math_pow2_f((int)bits.exponent - 1);
     }
 
     *_out = (negative) ? -value : value;
@@ -1015,14 +1015,14 @@ d_math_decimal_to_d(
     else
     {
         const double word  =
-            d_internal_math_pow2((int)D_INTERNAL_RATIONAL_WORD_BITS);
+            d_internal_math_pow2_dbl((int)D_INTERNAL_RATIONAL_WORD_BITS);
         const double high  = (double)bits.mantissa.hi;
         const double low   = (double)bits.mantissa.lo;
         const double upper = high * word;
         const double whole = upper + low;
-        const double unit  = whole * d_internal_math_pow2(1 - DBL_MANT_DIG);
+        const double unit  = whole * d_internal_math_pow2_dbl(1 - DBL_MANT_DIG);
 
-        value = unit * d_internal_math_pow2((int)bits.exponent - 1);
+        value = unit * d_internal_math_pow2_dbl((int)bits.exponent - 1);
     }
 
     *_out = (negative) ? -value : value;
@@ -1067,15 +1067,15 @@ d_math_decimal_to_ld(
     else
     {
         const long double word  =
-            d_internal_math_ld_pow2((int)D_INTERNAL_RATIONAL_WORD_BITS);
+            d_internal_math_pow2_ldbl((int)D_INTERNAL_RATIONAL_WORD_BITS);
         const long double high  = (long double)bits.mantissa.hi;
         const long double low   = (long double)bits.mantissa.lo;
         const long double upper = high * word;
         const long double whole = upper + low;
         const long double unit  =
-            whole * d_internal_math_ld_pow2(1 - LDBL_MANT_DIG);
+            whole * d_internal_math_pow2_ldbl(1 - LDBL_MANT_DIG);
 
-        value = unit * d_internal_math_ld_pow2((int)bits.exponent - 1);
+        value = unit * d_internal_math_pow2_ldbl((int)bits.exponent - 1);
     }
 
     *_out = (negative) ? -value : value;

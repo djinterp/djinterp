@@ -26,7 +26,7 @@
 *
 * A FACE OVER THE C CORE:
 *   A point is a linalg::vector<value_type, Dimension>, written {{x, y, z}};
-* its distances, norms and products are the vector's, so c/math/vec.h's.
+* its distances, norms and products are the vector's, so c/math/vector.h's.
 * Everything compiles from C++98; what takes no root is a constant
 * expression from C++14, and the roots too as the vector's are.
 *
@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/modules/math/coordinate/cartesian.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.06
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*

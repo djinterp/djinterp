@@ -4,7 +4,7 @@
 * Fixed-size column vector for the linear-algebra subframework.
 *   vector<Type, N> stores its components by value in an array, and every
 * operation returns a new vector rather than mutating in place, which is
-* what lets them chain. A face over the C core, c/math/vec.h: for float,
+* what lets them chain. A face over the C core, c/math/vector.h: for float,
 * double and long double each operation is one of its kernels over the
 * vector's own array, which the constant dimension unrolls; for any other
 * element type, the generic path (linalg_common.hpp).
@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/cpp/modules/math/linear_algebra/vector.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*

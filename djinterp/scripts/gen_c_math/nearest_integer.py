@@ -283,14 +283,14 @@ NEAREST_INTEGER_TAIL = r"""
 """
 
 NEAREST_INTEGER_OVERLOADS = [
-    ("D_MATH_FN", "@T@", "d_math_floor_c", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_ceil_c", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_trunc_c", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_round_c", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_floor", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_ceil", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_trunc", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_round", [("@T@", "_x")]),
+    ("D_MATH_FN", "@T@", "d_math_floor_c_dbl", [("@T@", "_x")]),
+    ("D_MATH_FN", "@T@", "d_math_ceil_c_dbl", [("@T@", "_x")]),
+    ("D_MATH_FN", "@T@", "d_math_trunc_c_dbl", [("@T@", "_x")]),
+    ("D_MATH_FN", "@T@", "d_math_round_c_dbl", [("@T@", "_x")]),
+    ("D_MATH_FN_RT", "@T@", "d_math_floor_dbl", [("@T@", "_x")]),
+    ("D_MATH_FN_RT", "@T@", "d_math_ceil_dbl", [("@T@", "_x")]),
+    ("D_MATH_FN_RT", "@T@", "d_math_trunc_dbl", [("@T@", "_x")]),
+    ("D_MATH_FN_RT", "@T@", "d_math_round_dbl", [("@T@", "_x")]),
 ]
 
 
@@ -312,7 +312,7 @@ def nearest_integer():
         "either and not know which ran. C++ before C++11 has no trunc or round,",
         "so that there those are the _c forms.",
     ]
-    text = banner("nearest_integer.h", lines, "2026.10.11", "2026.11.24")
+    text = banner("nearest_integer.h", lines, "2026.10.11", "2026.11.28")
     text += "\n" + NEAREST_INTEGER_HEAD
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):
         upper = prose.upper()

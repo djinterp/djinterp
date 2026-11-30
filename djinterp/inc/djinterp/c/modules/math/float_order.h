@@ -15,10 +15,10 @@
 *
 * HOW TO USE
 * ----------
-*   Include it from C or C++. d_math_next_up and _next_down give a double's
-* neighbours, d_math_steps the count of values between two and d_math_advance
-* the value some steps away, with _f and _ld beside them; interval_float.h
-* walks its intervals by them.
+*   Include it from C or C++. d_math_next_up_dbl and _next_down give a double's
+* neighbours, d_math_steps_dbl the count of values between two and
+* d_math_advance_dbl the value some steps away, with _f and _ld beside them;
+* interval_float.h walks its intervals by them.
 *
 * OPTIONS
 * -------
@@ -34,7 +34,7 @@
 * path:      /inc/djinterp/c/modules/math/float_order.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*
@@ -85,23 +85,23 @@ TABLE OF CONTENTS
 // 1.1    Internal helpers
 //------------------------------------------------------------------------------
 
-// dj_internal_math_f_binade
+// dj_internal_math_binade_f
 //   struct: a positive normal value's binade: the exponent E and 2^E, so that
 // 2^E <= x < 2^(E + 1).
-struct dj_internal_math_f_binade
+struct dj_internal_math_binade_f
 {
     int exponent;  // E
     float power;     // 2^E, exact
 };
 
-// d_internal_math_f_pow2
+// d_internal_math_pow2_f
 //   2^_exponent, exact, for |_exponent| up to FLT_MAX_EXP - 1 - every
 // normal float's exponent among them: 2^|_exponent| from its bits, the
 // least first, each square 2^(2^k) formed only while a bit above k remains,
 // so that none passes 2^|_exponent|; for a negative exponent, then, its
 // reciprocal, one exact division.
 D_MATH_FN float
-d_internal_math_f_pow2(
+d_internal_math_pow2_f(
     int _exponent
 )
 {
@@ -127,13 +127,13 @@ d_internal_math_f_pow2(
     return (_exponent < 0) ? ((float)1 / result) : result;
 }
 
-// d_internal_math_f_veltkamp
+// d_internal_math_veltkamp_f
 //   Veltkamp's constant 2^ceil(P/2) + 1, P the family's precision, which
 // splits a value into halves whose products are exact (Dekker's product):
 // written out for the precisions there are - 24, 53, 64 and 113 bits - so
 // that no call builds it, and built for any other.
 D_MATH_FN float
-d_internal_math_f_veltkamp(void)
+d_internal_math_veltkamp_f(void)
 {
 #if (FLT_MANT_DIG == 24)
     return (float)4097.0L;                  // 2^12 + 1
@@ -144,22 +144,22 @@ d_internal_math_f_veltkamp(void)
 #elif (FLT_MANT_DIG == 113)
     return (float)144115188075855873.0L;    // 2^57 + 1
 #else
-    return d_internal_math_f_pow2((FLT_MANT_DIG + 1) / 2) + (float)1;
+    return d_internal_math_pow2_f((FLT_MANT_DIG + 1) / 2) + (float)1;
 #endif
 }
 
-// d_internal_math_f_binade_of
+// d_internal_math_binade_of_f
 //   the binade of _x, which must be normal and positive: FLT_MIN <= _x <=
 // FLT_MAX. A binary search over the squares 2^(2^k) - below 1, scaling _x
 // itself up toward 1 and dividing once at the end; no value it forms leaves
 // the normal range, so every step is exact and, from C++14, a constant
 // expression.
-D_MATH_FN struct dj_internal_math_f_binade
-d_internal_math_f_binade_of(
+D_MATH_FN struct dj_internal_math_binade_f
+d_internal_math_binade_of_f(
     float _x
 )
 {
-    struct dj_internal_math_f_binade result = { 0, (float)1 };
+    struct dj_internal_math_binade_f result = { 0, (float)1 };
     float squares[16] = { 0 };
     int count       = 1;
     int k           = 0;
@@ -215,32 +215,32 @@ d_internal_math_f_binade_of(
     return result;
 }
 
-// d_internal_math_f_true_min
+// d_internal_math_true_min_f
 //   the least positive float: the subnormal spacing,
 // FLT_MIN * FLT_EPSILON.
 D_MATH_FN float
-d_internal_math_f_true_min(void)
+d_internal_math_true_min_f(void)
 {
     return (FLT_MIN * FLT_EPSILON);
 }
 
-// dj_internal_math_f_place
+// dj_internal_math_place_f
 //   a non-negative value's place in the order: binade B and offset O within
 // it, so that its ordinal is B * 2^(P-1) + O. B is 0 for zero and the
 // subnormals; O is an integer below 2^(P-1), held exactly in float;
 // +inf is the first place past the largest binade.
-struct dj_internal_math_f_place
+struct dj_internal_math_place_f
 {
     int binade;  // B
     float offset;  // O
 };
 
-D_MATH_FN struct dj_internal_math_f_place
-d_internal_math_f_place_of(
+D_MATH_FN struct dj_internal_math_place_f
+d_internal_math_place_of_f(
     float _x
 )
 {
-    struct dj_internal_math_f_place result = { 0, (float)0 };
+    struct dj_internal_math_place_f result = { 0, (float)0 };
 
     // +inf is the order's end: one step past the largest finite value, the
     // first place of the binade after the last
@@ -254,14 +254,14 @@ d_internal_math_f_place_of(
     // zero and the subnormals: one binade, in steps of the least value
     if (_x < FLT_MIN)
     {
-        result.offset = _x / d_internal_math_f_true_min();
+        result.offset = _x / d_internal_math_true_min_f();
 
         return result;
     }
 
     {
-        const struct dj_internal_math_f_binade b =
-            d_internal_math_f_binade_of(_x);
+        const struct dj_internal_math_binade_f b =
+            d_internal_math_binade_of_f(_x);
 
         result.binade = b.exponent - (FLT_MIN_EXP - 1) + 1;
         result.offset = (_x - b.power) / (b.power * FLT_EPSILON);
@@ -270,10 +270,10 @@ d_internal_math_f_place_of(
     return result;
 }
 
-// d_internal_math_f_value_of
+// d_internal_math_value_of_f
 //   the inverse of place_of: the value at binade _binade, offset _offset.
 D_MATH_FN float
-d_internal_math_f_value_of(
+d_internal_math_value_of_f(
     int   _binade,
     float _offset
 )
@@ -281,31 +281,31 @@ d_internal_math_f_value_of(
     // the subnormal binade
     if (_binade == 0)
     {
-        return (_offset * d_internal_math_f_true_min());
+        return (_offset * d_internal_math_true_min_f());
     }
 
     {
         const float power =
-            d_internal_math_f_pow2(_binade - 1 + (FLT_MIN_EXP - 1));
+            d_internal_math_pow2_f(_binade - 1 + (FLT_MIN_EXP - 1));
 
         return (power + (_offset * (power * FLT_EPSILON)));
     }
 }
 
-// d_internal_math_f_umax_bits
+// d_internal_math_umax_bits_f
 //   the bits of dj_math_umax, assuming none is padding.
 D_MATH_FN int
-d_internal_math_f_umax_bits(void)
+d_internal_math_umax_bits_f(void)
 {
     return (int)(sizeof(dj_math_umax) * 8u);
 }
 
-// d_internal_math_f_full
+// d_internal_math_full_f
 //   2^(P-1), the count of one binade, as dj_math_umax: asked for only where it
 // fits, and the shift clamped so the expression is well-formed where it does
 // not (a 32-bit dj_math_umax and a double's 52).
 D_MATH_FN dj_math_umax
-d_internal_math_f_full(void)
+d_internal_math_full_f(void)
 {
     return ((dj_math_umax)1)
                << ( ((FLT_MANT_DIG - 1) < (int)(sizeof(dj_math_umax) * 8u))
@@ -313,29 +313,29 @@ d_internal_math_f_full(void)
                         : 0 );
 }
 
-// d_internal_math_f_steps_up
+// d_internal_math_steps_up_f
 //   how many values lie in [_from, _to), for 0 <= _from <= _to, +inf among
 // them: from their places, so the count is exact wherever it fits
 // dj_math_umax, however far from zero the two lie; it saturates at
 // D_MATH_UMAX_MAX.
 D_MATH_FN dj_math_umax
-d_internal_math_f_steps_up(
+d_internal_math_steps_up_f(
     float _from,
     float _to
 )
 {
-    const struct dj_internal_math_f_place low  =
-        d_internal_math_f_place_of(_from);
-    const struct dj_internal_math_f_place high =
-        d_internal_math_f_place_of(_to);
+    const struct dj_internal_math_place_f low  =
+        d_internal_math_place_of_f(_from);
+    const struct dj_internal_math_place_f high =
+        d_internal_math_place_of_f(_to);
     const int binades = high.binade - low.binade;
 
     // a binade holds more than dj_math_umax counts: a count fits within one,
     // or across one edge - the rest of the lower binade and the start of
     // the upper, each below 2^(P-1) and their sum exact in float
-    if ((FLT_MANT_DIG - 1) >= d_internal_math_f_umax_bits())
+    if ((FLT_MANT_DIG - 1) >= d_internal_math_umax_bits_f())
     {
-        const float full = d_internal_math_f_pow2(FLT_MANT_DIG - 1);
+        const float full = d_internal_math_pow2_f(FLT_MANT_DIG - 1);
         const float count =
             (binades == 0) ? (high.offset - low.offset)
                            : ((full - low.offset) + high.offset);
@@ -350,7 +350,7 @@ d_internal_math_f_steps_up(
     }
 
     {
-        const dj_math_umax full        = d_internal_math_f_full();
+        const dj_math_umax full        = d_internal_math_full_f();
         const dj_math_umax from_offset = (dj_math_umax)low.offset;
         const dj_math_umax to_offset   = (dj_math_umax)high.offset;
         const dj_math_umax whole       = (dj_math_umax)binades;
@@ -365,26 +365,26 @@ d_internal_math_f_steps_up(
     }
 }
 
-// d_internal_math_f_climb
+// d_internal_math_climb_f
 //   the value _steps above a non-negative finite _from; +inf past the
 // largest finite value.
 D_MATH_FN float
-d_internal_math_f_climb(
+d_internal_math_climb_f(
     float        _from,
     dj_math_umax _steps
 )
 {
-    const struct dj_internal_math_f_place p =
-        d_internal_math_f_place_of(_from);
+    const struct dj_internal_math_place_f p =
+        d_internal_math_place_of_f(_from);
     // the largest binade
     const int top    = (FLT_MAX_EXP - (FLT_MIN_EXP - 1));
     int       binade = p.binade;
     float       offset = p.offset;
 
     // a binade holds more than dj_math_umax: the steps cross at most one edge
-    if ((FLT_MANT_DIG - 1) >= d_internal_math_f_umax_bits())
+    if ((FLT_MANT_DIG - 1) >= d_internal_math_umax_bits_f())
     {
-        const float full = d_internal_math_f_pow2(FLT_MANT_DIG - 1);
+        const float full = d_internal_math_pow2_f(FLT_MANT_DIG - 1);
 
         offset += (float)_steps;
 
@@ -396,7 +396,7 @@ d_internal_math_f_climb(
     }
     else
     {
-        const dj_math_umax full  = d_internal_math_f_full();
+        const dj_math_umax full  = d_internal_math_full_f();
         const dj_math_umax whole = _steps / full;
         dj_math_umax       rest  = ((dj_math_umax)offset) + (_steps % full);
 
@@ -423,26 +423,26 @@ d_internal_math_f_climb(
         return (float)HUGE_VAL;
     }
 
-    return d_internal_math_f_value_of(binade, offset);
+    return d_internal_math_value_of_f(binade, offset);
 }
 
-// d_internal_math_f_descend
+// d_internal_math_descend_f
 //   the value _steps below a positive _from, +inf among them; _steps must be
 // fewer than the values in [0, _from), and from +inf at least one - its
 // place lies past the last binade, which value_of does not build.
 D_MATH_FN float
-d_internal_math_f_descend(
+d_internal_math_descend_f(
     float        _from,
     dj_math_umax _steps
 )
 {
-    const struct dj_internal_math_f_place p =
-        d_internal_math_f_place_of(_from);
+    const struct dj_internal_math_place_f p =
+        d_internal_math_place_of_f(_from);
     int binade = p.binade;
     float offset = p.offset;
 
     // a binade holds more than dj_math_umax: at most one edge is crossed
-    if ((FLT_MANT_DIG - 1) >= d_internal_math_f_umax_bits())
+    if ((FLT_MANT_DIG - 1) >= d_internal_math_umax_bits_f())
     {
         const float back = (float)_steps;
 
@@ -452,7 +452,7 @@ d_internal_math_f_descend(
         }
         else
         {
-            const float full = d_internal_math_f_pow2(FLT_MANT_DIG - 1);
+            const float full = d_internal_math_pow2_f(FLT_MANT_DIG - 1);
 
             offset = (offset + full) - back;
             --binade;
@@ -460,7 +460,7 @@ d_internal_math_f_descend(
     }
     else
     {
-        const dj_math_umax full  = d_internal_math_f_full();
+        const dj_math_umax full  = d_internal_math_full_f();
         const dj_math_umax rest  = _steps % full;
         dj_math_umax       place = (dj_math_umax)offset;
 
@@ -480,7 +480,7 @@ d_internal_math_f_descend(
         offset = (float)place;
     }
 
-    return d_internal_math_f_value_of(binade, offset);
+    return d_internal_math_value_of_f(binade, offset);
 }
 
 // 1.2    Successor and predecessor
@@ -491,7 +491,7 @@ d_internal_math_f_descend(
 // and next_up(-inf) the most negative finite value.
 
 D_MATH_FN float
-d_math_f_next_up(
+d_math_next_up_f(
     float _x
 )
 {
@@ -518,14 +518,14 @@ d_math_f_next_up(
     if ( (_x < FLT_MIN) &&
          (_x > -FLT_MIN) )
     {
-        return (_x + d_internal_math_f_true_min());
+        return (_x + d_internal_math_true_min_f());
     }
 
     // a positive normal value: one spacing of its binade up
     if (_x > (float)0)
     {
-        const struct dj_internal_math_f_binade b =
-            d_internal_math_f_binade_of(_x);
+        const struct dj_internal_math_binade_f b =
+            d_internal_math_binade_of_f(_x);
 
         return (_x + (b.power * FLT_EPSILON));
     }
@@ -535,8 +535,8 @@ d_math_f_next_up(
         // magnitude, which below a power of two is half its own - except
         // below the least normal value, where it is the subnormal spacing
         const float magnitude = -_x;
-        const struct dj_internal_math_f_binade b =
-            d_internal_math_f_binade_of(magnitude);
+        const struct dj_internal_math_binade_f b =
+            d_internal_math_binade_of_f(magnitude);
         const float spacing =
             ( (magnitude == b.power) && (magnitude > FLT_MIN) )
                 ? ((b.power * FLT_EPSILON) / (float)2)
@@ -547,11 +547,11 @@ d_math_f_next_up(
 }
 
 D_MATH_FN float
-d_math_f_next_down(
+d_math_next_down_f(
     float _x
 )
 {
-    return -d_math_f_next_up(-_x);
+    return -d_math_next_up_f(-_x);
 }
 
 // 1.3    Ordinal distance and advance
@@ -566,7 +566,7 @@ d_math_f_next_down(
 // saturate.
 
 D_MATH_FN dj_math_umax
-d_math_f_steps(
+d_math_steps_f(
     float _from,
     float _to
 )
@@ -581,21 +581,21 @@ d_math_f_steps(
     // both at or above zero
     if (_from >= (float)0)
     {
-        return d_internal_math_f_steps_up(_from, _to);
+        return d_internal_math_steps_up_f(_from, _to);
     }
 
     // both at or below zero: the mirror image
     if (_to <= (float)0)
     {
-        return d_internal_math_f_steps_up(-_to, -_from);
+        return d_internal_math_steps_up_f(-_to, -_from);
     }
 
     {
         // across zero: up to zero, then on from it, saturating
         const dj_math_umax below =
-            d_internal_math_f_steps_up((float)0, -_from);
+            d_internal_math_steps_up_f((float)0, -_from);
         const dj_math_umax above =
-            d_internal_math_f_steps_up((float)0, _to);
+            d_internal_math_steps_up_f((float)0, _to);
 
         return (above > (D_MATH_UMAX_MAX - below)) ? D_MATH_UMAX_MAX
                                                    : (below + above);
@@ -603,7 +603,7 @@ d_math_f_steps(
 }
 
 D_MATH_FN float
-d_math_f_advance(
+d_math_advance_f(
     float        _from,
     dj_math_umax _steps
 )
@@ -624,22 +624,22 @@ d_math_f_advance(
     // from zero or above: climb
     if (_from >= (float)0)
     {
-        return d_internal_math_f_climb(_from, _steps);
+        return d_internal_math_climb_f(_from, _steps);
     }
 
     {
         // from below zero: as many steps as reach zero, at most, stay below
         // it - a count that saturates is more than _steps can be
         const dj_math_umax to_zero =
-            d_internal_math_f_steps_up((float)0, -_from);
+            d_internal_math_steps_up_f((float)0, -_from);
 
         if ( (_steps < to_zero) ||
              (to_zero == D_MATH_UMAX_MAX) )
         {
-            return -d_internal_math_f_descend(-_from, _steps);
+            return -d_internal_math_descend_f(-_from, _steps);
         }
 
-        return d_internal_math_f_climb((float)0, _steps - to_zero);
+        return d_internal_math_climb_f((float)0, _steps - to_zero);
     }
 }
 
@@ -651,23 +651,23 @@ d_math_f_advance(
 // 2.1    Internal helpers
 //------------------------------------------------------------------------------
 
-// dj_internal_math_binade
+// dj_internal_math_binade_dbl
 //   struct: a positive normal value's binade: the exponent E and 2^E, so that
 // 2^E <= x < 2^(E + 1).
-struct dj_internal_math_binade
+struct dj_internal_math_binade_dbl
 {
     int exponent;  // E
     double power;     // 2^E, exact
 };
 
-// d_internal_math_pow2
+// d_internal_math_pow2_dbl
 //   2^_exponent, exact, for |_exponent| up to DBL_MAX_EXP - 1 - every
 // normal double's exponent among them: 2^|_exponent| from its bits, the
 // least first, each square 2^(2^k) formed only while a bit above k remains,
 // so that none passes 2^|_exponent|; for a negative exponent, then, its
 // reciprocal, one exact division.
 D_MATH_FN double
-d_internal_math_pow2(
+d_internal_math_pow2_dbl(
     int _exponent
 )
 {
@@ -693,13 +693,13 @@ d_internal_math_pow2(
     return (_exponent < 0) ? ((double)1 / result) : result;
 }
 
-// d_internal_math_veltkamp
+// d_internal_math_veltkamp_dbl
 //   Veltkamp's constant 2^ceil(P/2) + 1, P the family's precision, which
 // splits a value into halves whose products are exact (Dekker's product):
 // written out for the precisions there are - 24, 53, 64 and 113 bits - so
 // that no call builds it, and built for any other.
 D_MATH_FN double
-d_internal_math_veltkamp(void)
+d_internal_math_veltkamp_dbl(void)
 {
 #if (DBL_MANT_DIG == 24)
     return (double)4097.0L;                  // 2^12 + 1
@@ -710,22 +710,22 @@ d_internal_math_veltkamp(void)
 #elif (DBL_MANT_DIG == 113)
     return (double)144115188075855873.0L;    // 2^57 + 1
 #else
-    return d_internal_math_pow2((DBL_MANT_DIG + 1) / 2) + (double)1;
+    return d_internal_math_pow2_dbl((DBL_MANT_DIG + 1) / 2) + (double)1;
 #endif
 }
 
-// d_internal_math_binade_of
+// d_internal_math_binade_of_dbl
 //   the binade of _x, which must be normal and positive: DBL_MIN <= _x <=
 // DBL_MAX. A binary search over the squares 2^(2^k) - below 1, scaling _x
 // itself up toward 1 and dividing once at the end; no value it forms leaves
 // the normal range, so every step is exact and, from C++14, a constant
 // expression.
-D_MATH_FN struct dj_internal_math_binade
-d_internal_math_binade_of(
+D_MATH_FN struct dj_internal_math_binade_dbl
+d_internal_math_binade_of_dbl(
     double _x
 )
 {
-    struct dj_internal_math_binade result = { 0, (double)1 };
+    struct dj_internal_math_binade_dbl result = { 0, (double)1 };
     double squares[16] = { 0 };
     int count       = 1;
     int k           = 0;
@@ -781,32 +781,32 @@ d_internal_math_binade_of(
     return result;
 }
 
-// d_internal_math_true_min
+// d_internal_math_true_min_dbl
 //   the least positive double: the subnormal spacing,
 // DBL_MIN * DBL_EPSILON.
 D_MATH_FN double
-d_internal_math_true_min(void)
+d_internal_math_true_min_dbl(void)
 {
     return (DBL_MIN * DBL_EPSILON);
 }
 
-// dj_internal_math_place
+// dj_internal_math_place_dbl
 //   a non-negative value's place in the order: binade B and offset O within
 // it, so that its ordinal is B * 2^(P-1) + O. B is 0 for zero and the
 // subnormals; O is an integer below 2^(P-1), held exactly in double;
 // +inf is the first place past the largest binade.
-struct dj_internal_math_place
+struct dj_internal_math_place_dbl
 {
     int binade;  // B
     double offset;  // O
 };
 
-D_MATH_FN struct dj_internal_math_place
-d_internal_math_place_of(
+D_MATH_FN struct dj_internal_math_place_dbl
+d_internal_math_place_of_dbl(
     double _x
 )
 {
-    struct dj_internal_math_place result = { 0, (double)0 };
+    struct dj_internal_math_place_dbl result = { 0, (double)0 };
 
     // +inf is the order's end: one step past the largest finite value, the
     // first place of the binade after the last
@@ -820,14 +820,14 @@ d_internal_math_place_of(
     // zero and the subnormals: one binade, in steps of the least value
     if (_x < DBL_MIN)
     {
-        result.offset = _x / d_internal_math_true_min();
+        result.offset = _x / d_internal_math_true_min_dbl();
 
         return result;
     }
 
     {
-        const struct dj_internal_math_binade b =
-            d_internal_math_binade_of(_x);
+        const struct dj_internal_math_binade_dbl b =
+            d_internal_math_binade_of_dbl(_x);
 
         result.binade = b.exponent - (DBL_MIN_EXP - 1) + 1;
         result.offset = (_x - b.power) / (b.power * DBL_EPSILON);
@@ -836,10 +836,10 @@ d_internal_math_place_of(
     return result;
 }
 
-// d_internal_math_value_of
+// d_internal_math_value_of_dbl
 //   the inverse of place_of: the value at binade _binade, offset _offset.
 D_MATH_FN double
-d_internal_math_value_of(
+d_internal_math_value_of_dbl(
     int    _binade,
     double _offset
 )
@@ -847,31 +847,31 @@ d_internal_math_value_of(
     // the subnormal binade
     if (_binade == 0)
     {
-        return (_offset * d_internal_math_true_min());
+        return (_offset * d_internal_math_true_min_dbl());
     }
 
     {
         const double power =
-            d_internal_math_pow2(_binade - 1 + (DBL_MIN_EXP - 1));
+            d_internal_math_pow2_dbl(_binade - 1 + (DBL_MIN_EXP - 1));
 
         return (power + (_offset * (power * DBL_EPSILON)));
     }
 }
 
-// d_internal_math_umax_bits
+// d_internal_math_umax_bits_dbl
 //   the bits of dj_math_umax, assuming none is padding.
 D_MATH_FN int
-d_internal_math_umax_bits(void)
+d_internal_math_umax_bits_dbl(void)
 {
     return (int)(sizeof(dj_math_umax) * 8u);
 }
 
-// d_internal_math_full
+// d_internal_math_full_dbl
 //   2^(P-1), the count of one binade, as dj_math_umax: asked for only where it
 // fits, and the shift clamped so the expression is well-formed where it does
 // not (a 32-bit dj_math_umax and a double's 52).
 D_MATH_FN dj_math_umax
-d_internal_math_full(void)
+d_internal_math_full_dbl(void)
 {
     return ((dj_math_umax)1)
                << ( ((DBL_MANT_DIG - 1) < (int)(sizeof(dj_math_umax) * 8u))
@@ -879,29 +879,29 @@ d_internal_math_full(void)
                         : 0 );
 }
 
-// d_internal_math_steps_up
+// d_internal_math_steps_up_dbl
 //   how many values lie in [_from, _to), for 0 <= _from <= _to, +inf among
 // them: from their places, so the count is exact wherever it fits
 // dj_math_umax, however far from zero the two lie; it saturates at
 // D_MATH_UMAX_MAX.
 D_MATH_FN dj_math_umax
-d_internal_math_steps_up(
+d_internal_math_steps_up_dbl(
     double _from,
     double _to
 )
 {
-    const struct dj_internal_math_place low  =
-        d_internal_math_place_of(_from);
-    const struct dj_internal_math_place high =
-        d_internal_math_place_of(_to);
+    const struct dj_internal_math_place_dbl low  =
+        d_internal_math_place_of_dbl(_from);
+    const struct dj_internal_math_place_dbl high =
+        d_internal_math_place_of_dbl(_to);
     const int binades = high.binade - low.binade;
 
     // a binade holds more than dj_math_umax counts: a count fits within one,
     // or across one edge - the rest of the lower binade and the start of
     // the upper, each below 2^(P-1) and their sum exact in double
-    if ((DBL_MANT_DIG - 1) >= d_internal_math_umax_bits())
+    if ((DBL_MANT_DIG - 1) >= d_internal_math_umax_bits_dbl())
     {
-        const double full = d_internal_math_pow2(DBL_MANT_DIG - 1);
+        const double full = d_internal_math_pow2_dbl(DBL_MANT_DIG - 1);
         const double count =
             (binades == 0) ? (high.offset - low.offset)
                            : ((full - low.offset) + high.offset);
@@ -916,7 +916,7 @@ d_internal_math_steps_up(
     }
 
     {
-        const dj_math_umax full        = d_internal_math_full();
+        const dj_math_umax full        = d_internal_math_full_dbl();
         const dj_math_umax from_offset = (dj_math_umax)low.offset;
         const dj_math_umax to_offset   = (dj_math_umax)high.offset;
         const dj_math_umax whole       = (dj_math_umax)binades;
@@ -931,26 +931,26 @@ d_internal_math_steps_up(
     }
 }
 
-// d_internal_math_climb
+// d_internal_math_climb_dbl
 //   the value _steps above a non-negative finite _from; +inf past the
 // largest finite value.
 D_MATH_FN double
-d_internal_math_climb(
+d_internal_math_climb_dbl(
     double       _from,
     dj_math_umax _steps
 )
 {
-    const struct dj_internal_math_place p =
-        d_internal_math_place_of(_from);
+    const struct dj_internal_math_place_dbl p =
+        d_internal_math_place_of_dbl(_from);
     // the largest binade
     const int top    = (DBL_MAX_EXP - (DBL_MIN_EXP - 1));
     int       binade = p.binade;
     double       offset = p.offset;
 
     // a binade holds more than dj_math_umax: the steps cross at most one edge
-    if ((DBL_MANT_DIG - 1) >= d_internal_math_umax_bits())
+    if ((DBL_MANT_DIG - 1) >= d_internal_math_umax_bits_dbl())
     {
-        const double full = d_internal_math_pow2(DBL_MANT_DIG - 1);
+        const double full = d_internal_math_pow2_dbl(DBL_MANT_DIG - 1);
 
         offset += (double)_steps;
 
@@ -962,7 +962,7 @@ d_internal_math_climb(
     }
     else
     {
-        const dj_math_umax full  = d_internal_math_full();
+        const dj_math_umax full  = d_internal_math_full_dbl();
         const dj_math_umax whole = _steps / full;
         dj_math_umax       rest  = ((dj_math_umax)offset) + (_steps % full);
 
@@ -989,26 +989,26 @@ d_internal_math_climb(
         return (double)HUGE_VAL;
     }
 
-    return d_internal_math_value_of(binade, offset);
+    return d_internal_math_value_of_dbl(binade, offset);
 }
 
-// d_internal_math_descend
+// d_internal_math_descend_dbl
 //   the value _steps below a positive _from, +inf among them; _steps must be
 // fewer than the values in [0, _from), and from +inf at least one - its
 // place lies past the last binade, which value_of does not build.
 D_MATH_FN double
-d_internal_math_descend(
+d_internal_math_descend_dbl(
     double       _from,
     dj_math_umax _steps
 )
 {
-    const struct dj_internal_math_place p =
-        d_internal_math_place_of(_from);
+    const struct dj_internal_math_place_dbl p =
+        d_internal_math_place_of_dbl(_from);
     int binade = p.binade;
     double offset = p.offset;
 
     // a binade holds more than dj_math_umax: at most one edge is crossed
-    if ((DBL_MANT_DIG - 1) >= d_internal_math_umax_bits())
+    if ((DBL_MANT_DIG - 1) >= d_internal_math_umax_bits_dbl())
     {
         const double back = (double)_steps;
 
@@ -1018,7 +1018,7 @@ d_internal_math_descend(
         }
         else
         {
-            const double full = d_internal_math_pow2(DBL_MANT_DIG - 1);
+            const double full = d_internal_math_pow2_dbl(DBL_MANT_DIG - 1);
 
             offset = (offset + full) - back;
             --binade;
@@ -1026,7 +1026,7 @@ d_internal_math_descend(
     }
     else
     {
-        const dj_math_umax full  = d_internal_math_full();
+        const dj_math_umax full  = d_internal_math_full_dbl();
         const dj_math_umax rest  = _steps % full;
         dj_math_umax       place = (dj_math_umax)offset;
 
@@ -1046,7 +1046,7 @@ d_internal_math_descend(
         offset = (double)place;
     }
 
-    return d_internal_math_value_of(binade, offset);
+    return d_internal_math_value_of_dbl(binade, offset);
 }
 
 // 2.2    Successor and predecessor
@@ -1057,7 +1057,7 @@ d_internal_math_descend(
 // and next_up(-inf) the most negative finite value.
 
 D_MATH_FN double
-d_math_next_up(
+d_math_next_up_dbl(
     double _x
 )
 {
@@ -1084,14 +1084,14 @@ d_math_next_up(
     if ( (_x < DBL_MIN) &&
          (_x > -DBL_MIN) )
     {
-        return (_x + d_internal_math_true_min());
+        return (_x + d_internal_math_true_min_dbl());
     }
 
     // a positive normal value: one spacing of its binade up
     if (_x > (double)0)
     {
-        const struct dj_internal_math_binade b =
-            d_internal_math_binade_of(_x);
+        const struct dj_internal_math_binade_dbl b =
+            d_internal_math_binade_of_dbl(_x);
 
         return (_x + (b.power * DBL_EPSILON));
     }
@@ -1101,8 +1101,8 @@ d_math_next_up(
         // magnitude, which below a power of two is half its own - except
         // below the least normal value, where it is the subnormal spacing
         const double magnitude = -_x;
-        const struct dj_internal_math_binade b =
-            d_internal_math_binade_of(magnitude);
+        const struct dj_internal_math_binade_dbl b =
+            d_internal_math_binade_of_dbl(magnitude);
         const double spacing =
             ( (magnitude == b.power) && (magnitude > DBL_MIN) )
                 ? ((b.power * DBL_EPSILON) / (double)2)
@@ -1113,11 +1113,11 @@ d_math_next_up(
 }
 
 D_MATH_FN double
-d_math_next_down(
+d_math_next_down_dbl(
     double _x
 )
 {
-    return -d_math_next_up(-_x);
+    return -d_math_next_up_dbl(-_x);
 }
 
 // 2.3    Ordinal distance and advance
@@ -1132,7 +1132,7 @@ d_math_next_down(
 // saturate.
 
 D_MATH_FN dj_math_umax
-d_math_steps(
+d_math_steps_dbl(
     double _from,
     double _to
 )
@@ -1147,21 +1147,21 @@ d_math_steps(
     // both at or above zero
     if (_from >= (double)0)
     {
-        return d_internal_math_steps_up(_from, _to);
+        return d_internal_math_steps_up_dbl(_from, _to);
     }
 
     // both at or below zero: the mirror image
     if (_to <= (double)0)
     {
-        return d_internal_math_steps_up(-_to, -_from);
+        return d_internal_math_steps_up_dbl(-_to, -_from);
     }
 
     {
         // across zero: up to zero, then on from it, saturating
         const dj_math_umax below =
-            d_internal_math_steps_up((double)0, -_from);
+            d_internal_math_steps_up_dbl((double)0, -_from);
         const dj_math_umax above =
-            d_internal_math_steps_up((double)0, _to);
+            d_internal_math_steps_up_dbl((double)0, _to);
 
         return (above > (D_MATH_UMAX_MAX - below)) ? D_MATH_UMAX_MAX
                                                    : (below + above);
@@ -1169,7 +1169,7 @@ d_math_steps(
 }
 
 D_MATH_FN double
-d_math_advance(
+d_math_advance_dbl(
     double       _from,
     dj_math_umax _steps
 )
@@ -1190,22 +1190,22 @@ d_math_advance(
     // from zero or above: climb
     if (_from >= (double)0)
     {
-        return d_internal_math_climb(_from, _steps);
+        return d_internal_math_climb_dbl(_from, _steps);
     }
 
     {
         // from below zero: as many steps as reach zero, at most, stay below
         // it - a count that saturates is more than _steps can be
         const dj_math_umax to_zero =
-            d_internal_math_steps_up((double)0, -_from);
+            d_internal_math_steps_up_dbl((double)0, -_from);
 
         if ( (_steps < to_zero) ||
              (to_zero == D_MATH_UMAX_MAX) )
         {
-            return -d_internal_math_descend(-_from, _steps);
+            return -d_internal_math_descend_dbl(-_from, _steps);
         }
 
-        return d_internal_math_climb((double)0, _steps - to_zero);
+        return d_internal_math_climb_dbl((double)0, _steps - to_zero);
     }
 }
 
@@ -1217,23 +1217,23 @@ d_math_advance(
 // 3.1    Internal helpers
 //------------------------------------------------------------------------------
 
-// dj_internal_math_ld_binade
+// dj_internal_math_binade_ldbl
 //   struct: a positive normal value's binade: the exponent E and 2^E, so that
 // 2^E <= x < 2^(E + 1).
-struct dj_internal_math_ld_binade
+struct dj_internal_math_binade_ldbl
 {
     int exponent;  // E
     long double power;     // 2^E, exact
 };
 
-// d_internal_math_ld_pow2
+// d_internal_math_pow2_ldbl
 //   2^_exponent, exact, for |_exponent| up to LDBL_MAX_EXP - 1 - every
 // normal long double's exponent among them: 2^|_exponent| from its bits, the
 // least first, each square 2^(2^k) formed only while a bit above k remains,
 // so that none passes 2^|_exponent|; for a negative exponent, then, its
 // reciprocal, one exact division.
 D_MATH_FN long double
-d_internal_math_ld_pow2(
+d_internal_math_pow2_ldbl(
     int _exponent
 )
 {
@@ -1259,13 +1259,13 @@ d_internal_math_ld_pow2(
     return (_exponent < 0) ? ((long double)1 / result) : result;
 }
 
-// d_internal_math_ld_veltkamp
+// d_internal_math_veltkamp_ldbl
 //   Veltkamp's constant 2^ceil(P/2) + 1, P the family's precision, which
 // splits a value into halves whose products are exact (Dekker's product):
 // written out for the precisions there are - 24, 53, 64 and 113 bits - so
 // that no call builds it, and built for any other.
 D_MATH_FN long double
-d_internal_math_ld_veltkamp(void)
+d_internal_math_veltkamp_ldbl(void)
 {
 #if (LDBL_MANT_DIG == 24)
     return (long double)4097.0L;                  // 2^12 + 1
@@ -1276,22 +1276,22 @@ d_internal_math_ld_veltkamp(void)
 #elif (LDBL_MANT_DIG == 113)
     return (long double)144115188075855873.0L;    // 2^57 + 1
 #else
-    return d_internal_math_ld_pow2((LDBL_MANT_DIG + 1) / 2) + (long double)1;
+    return d_internal_math_pow2_ldbl((LDBL_MANT_DIG + 1) / 2) + (long double)1;
 #endif
 }
 
-// d_internal_math_ld_binade_of
+// d_internal_math_binade_of_ldbl
 //   the binade of _x, which must be normal and positive: LDBL_MIN <= _x <=
 // LDBL_MAX. A binary search over the squares 2^(2^k) - below 1, scaling _x
 // itself up toward 1 and dividing once at the end; no value it forms leaves
 // the normal range, so every step is exact and, from C++14, a constant
 // expression.
-D_MATH_FN struct dj_internal_math_ld_binade
-d_internal_math_ld_binade_of(
+D_MATH_FN struct dj_internal_math_binade_ldbl
+d_internal_math_binade_of_ldbl(
     long double _x
 )
 {
-    struct dj_internal_math_ld_binade result = { 0, (long double)1 };
+    struct dj_internal_math_binade_ldbl result = { 0, (long double)1 };
     long double squares[16] = { 0 };
     int count       = 1;
     int k           = 0;
@@ -1347,32 +1347,32 @@ d_internal_math_ld_binade_of(
     return result;
 }
 
-// d_internal_math_ld_true_min
+// d_internal_math_true_min_ldbl
 //   the least positive long double: the subnormal spacing,
 // LDBL_MIN * LDBL_EPSILON.
 D_MATH_FN long double
-d_internal_math_ld_true_min(void)
+d_internal_math_true_min_ldbl(void)
 {
     return (LDBL_MIN * LDBL_EPSILON);
 }
 
-// dj_internal_math_ld_place
+// dj_internal_math_place_ldbl
 //   a non-negative value's place in the order: binade B and offset O within
 // it, so that its ordinal is B * 2^(P-1) + O. B is 0 for zero and the
 // subnormals; O is an integer below 2^(P-1), held exactly in long double;
 // +inf is the first place past the largest binade.
-struct dj_internal_math_ld_place
+struct dj_internal_math_place_ldbl
 {
     int binade;  // B
     long double offset;  // O
 };
 
-D_MATH_FN struct dj_internal_math_ld_place
-d_internal_math_ld_place_of(
+D_MATH_FN struct dj_internal_math_place_ldbl
+d_internal_math_place_of_ldbl(
     long double _x
 )
 {
-    struct dj_internal_math_ld_place result = { 0, (long double)0 };
+    struct dj_internal_math_place_ldbl result = { 0, (long double)0 };
 
     // +inf is the order's end: one step past the largest finite value, the
     // first place of the binade after the last
@@ -1386,14 +1386,14 @@ d_internal_math_ld_place_of(
     // zero and the subnormals: one binade, in steps of the least value
     if (_x < LDBL_MIN)
     {
-        result.offset = _x / d_internal_math_ld_true_min();
+        result.offset = _x / d_internal_math_true_min_ldbl();
 
         return result;
     }
 
     {
-        const struct dj_internal_math_ld_binade b =
-            d_internal_math_ld_binade_of(_x);
+        const struct dj_internal_math_binade_ldbl b =
+            d_internal_math_binade_of_ldbl(_x);
 
         result.binade = b.exponent - (LDBL_MIN_EXP - 1) + 1;
         result.offset = (_x - b.power) / (b.power * LDBL_EPSILON);
@@ -1402,10 +1402,10 @@ d_internal_math_ld_place_of(
     return result;
 }
 
-// d_internal_math_ld_value_of
+// d_internal_math_value_of_ldbl
 //   the inverse of place_of: the value at binade _binade, offset _offset.
 D_MATH_FN long double
-d_internal_math_ld_value_of(
+d_internal_math_value_of_ldbl(
     int         _binade,
     long double _offset
 )
@@ -1413,31 +1413,31 @@ d_internal_math_ld_value_of(
     // the subnormal binade
     if (_binade == 0)
     {
-        return (_offset * d_internal_math_ld_true_min());
+        return (_offset * d_internal_math_true_min_ldbl());
     }
 
     {
         const long double power =
-            d_internal_math_ld_pow2(_binade - 1 + (LDBL_MIN_EXP - 1));
+            d_internal_math_pow2_ldbl(_binade - 1 + (LDBL_MIN_EXP - 1));
 
         return (power + (_offset * (power * LDBL_EPSILON)));
     }
 }
 
-// d_internal_math_ld_umax_bits
+// d_internal_math_umax_bits_ldbl
 //   the bits of dj_math_umax, assuming none is padding.
 D_MATH_FN int
-d_internal_math_ld_umax_bits(void)
+d_internal_math_umax_bits_ldbl(void)
 {
     return (int)(sizeof(dj_math_umax) * 8u);
 }
 
-// d_internal_math_ld_full
+// d_internal_math_full_ldbl
 //   2^(P-1), the count of one binade, as dj_math_umax: asked for only where it
 // fits, and the shift clamped so the expression is well-formed where it does
 // not (a 32-bit dj_math_umax and a double's 52).
 D_MATH_FN dj_math_umax
-d_internal_math_ld_full(void)
+d_internal_math_full_ldbl(void)
 {
     return ((dj_math_umax)1)
                << ( ((LDBL_MANT_DIG - 1) < (int)(sizeof(dj_math_umax) * 8u))
@@ -1445,29 +1445,29 @@ d_internal_math_ld_full(void)
                         : 0 );
 }
 
-// d_internal_math_ld_steps_up
+// d_internal_math_steps_up_ldbl
 //   how many values lie in [_from, _to), for 0 <= _from <= _to, +inf among
 // them: from their places, so the count is exact wherever it fits
 // dj_math_umax, however far from zero the two lie; it saturates at
 // D_MATH_UMAX_MAX.
 D_MATH_FN dj_math_umax
-d_internal_math_ld_steps_up(
+d_internal_math_steps_up_ldbl(
     long double _from,
     long double _to
 )
 {
-    const struct dj_internal_math_ld_place low  =
-        d_internal_math_ld_place_of(_from);
-    const struct dj_internal_math_ld_place high =
-        d_internal_math_ld_place_of(_to);
+    const struct dj_internal_math_place_ldbl low  =
+        d_internal_math_place_of_ldbl(_from);
+    const struct dj_internal_math_place_ldbl high =
+        d_internal_math_place_of_ldbl(_to);
     const int binades = high.binade - low.binade;
 
     // a binade holds more than dj_math_umax counts: a count fits within one,
     // or across one edge - the rest of the lower binade and the start of
     // the upper, each below 2^(P-1) and their sum exact in long double
-    if ((LDBL_MANT_DIG - 1) >= d_internal_math_ld_umax_bits())
+    if ((LDBL_MANT_DIG - 1) >= d_internal_math_umax_bits_ldbl())
     {
-        const long double full = d_internal_math_ld_pow2(LDBL_MANT_DIG - 1);
+        const long double full = d_internal_math_pow2_ldbl(LDBL_MANT_DIG - 1);
         const long double count =
             (binades == 0) ? (high.offset - low.offset)
                            : ((full - low.offset) + high.offset);
@@ -1482,7 +1482,7 @@ d_internal_math_ld_steps_up(
     }
 
     {
-        const dj_math_umax full        = d_internal_math_ld_full();
+        const dj_math_umax full        = d_internal_math_full_ldbl();
         const dj_math_umax from_offset = (dj_math_umax)low.offset;
         const dj_math_umax to_offset   = (dj_math_umax)high.offset;
         const dj_math_umax whole       = (dj_math_umax)binades;
@@ -1497,26 +1497,26 @@ d_internal_math_ld_steps_up(
     }
 }
 
-// d_internal_math_ld_climb
+// d_internal_math_climb_ldbl
 //   the value _steps above a non-negative finite _from; +inf past the
 // largest finite value.
 D_MATH_FN long double
-d_internal_math_ld_climb(
+d_internal_math_climb_ldbl(
     long double  _from,
     dj_math_umax _steps
 )
 {
-    const struct dj_internal_math_ld_place p =
-        d_internal_math_ld_place_of(_from);
+    const struct dj_internal_math_place_ldbl p =
+        d_internal_math_place_of_ldbl(_from);
     // the largest binade
     const int top    = (LDBL_MAX_EXP - (LDBL_MIN_EXP - 1));
     int       binade = p.binade;
     long double       offset = p.offset;
 
     // a binade holds more than dj_math_umax: the steps cross at most one edge
-    if ((LDBL_MANT_DIG - 1) >= d_internal_math_ld_umax_bits())
+    if ((LDBL_MANT_DIG - 1) >= d_internal_math_umax_bits_ldbl())
     {
-        const long double full = d_internal_math_ld_pow2(LDBL_MANT_DIG - 1);
+        const long double full = d_internal_math_pow2_ldbl(LDBL_MANT_DIG - 1);
 
         offset += (long double)_steps;
 
@@ -1528,7 +1528,7 @@ d_internal_math_ld_climb(
     }
     else
     {
-        const dj_math_umax full  = d_internal_math_ld_full();
+        const dj_math_umax full  = d_internal_math_full_ldbl();
         const dj_math_umax whole = _steps / full;
         dj_math_umax       rest  = ((dj_math_umax)offset) + (_steps % full);
 
@@ -1555,26 +1555,26 @@ d_internal_math_ld_climb(
         return (long double)HUGE_VAL;
     }
 
-    return d_internal_math_ld_value_of(binade, offset);
+    return d_internal_math_value_of_ldbl(binade, offset);
 }
 
-// d_internal_math_ld_descend
+// d_internal_math_descend_ldbl
 //   the value _steps below a positive _from, +inf among them; _steps must be
 // fewer than the values in [0, _from), and from +inf at least one - its
 // place lies past the last binade, which value_of does not build.
 D_MATH_FN long double
-d_internal_math_ld_descend(
+d_internal_math_descend_ldbl(
     long double  _from,
     dj_math_umax _steps
 )
 {
-    const struct dj_internal_math_ld_place p =
-        d_internal_math_ld_place_of(_from);
+    const struct dj_internal_math_place_ldbl p =
+        d_internal_math_place_of_ldbl(_from);
     int binade = p.binade;
     long double offset = p.offset;
 
     // a binade holds more than dj_math_umax: at most one edge is crossed
-    if ((LDBL_MANT_DIG - 1) >= d_internal_math_ld_umax_bits())
+    if ((LDBL_MANT_DIG - 1) >= d_internal_math_umax_bits_ldbl())
     {
         const long double back = (long double)_steps;
 
@@ -1584,7 +1584,7 @@ d_internal_math_ld_descend(
         }
         else
         {
-            const long double full = d_internal_math_ld_pow2(LDBL_MANT_DIG - 1);
+            const long double full = d_internal_math_pow2_ldbl(LDBL_MANT_DIG - 1);
 
             offset = (offset + full) - back;
             --binade;
@@ -1592,7 +1592,7 @@ d_internal_math_ld_descend(
     }
     else
     {
-        const dj_math_umax full  = d_internal_math_ld_full();
+        const dj_math_umax full  = d_internal_math_full_ldbl();
         const dj_math_umax rest  = _steps % full;
         dj_math_umax       place = (dj_math_umax)offset;
 
@@ -1612,7 +1612,7 @@ d_internal_math_ld_descend(
         offset = (long double)place;
     }
 
-    return d_internal_math_ld_value_of(binade, offset);
+    return d_internal_math_value_of_ldbl(binade, offset);
 }
 
 // 3.2    Successor and predecessor
@@ -1623,7 +1623,7 @@ d_internal_math_ld_descend(
 // and next_up(-inf) the most negative finite value.
 
 D_MATH_FN long double
-d_math_ld_next_up(
+d_math_next_up_ldbl(
     long double _x
 )
 {
@@ -1650,14 +1650,14 @@ d_math_ld_next_up(
     if ( (_x < LDBL_MIN) &&
          (_x > -LDBL_MIN) )
     {
-        return (_x + d_internal_math_ld_true_min());
+        return (_x + d_internal_math_true_min_ldbl());
     }
 
     // a positive normal value: one spacing of its binade up
     if (_x > (long double)0)
     {
-        const struct dj_internal_math_ld_binade b =
-            d_internal_math_ld_binade_of(_x);
+        const struct dj_internal_math_binade_ldbl b =
+            d_internal_math_binade_of_ldbl(_x);
 
         return (_x + (b.power * LDBL_EPSILON));
     }
@@ -1667,8 +1667,8 @@ d_math_ld_next_up(
         // magnitude, which below a power of two is half its own - except
         // below the least normal value, where it is the subnormal spacing
         const long double magnitude = -_x;
-        const struct dj_internal_math_ld_binade b =
-            d_internal_math_ld_binade_of(magnitude);
+        const struct dj_internal_math_binade_ldbl b =
+            d_internal_math_binade_of_ldbl(magnitude);
         const long double spacing =
             ( (magnitude == b.power) && (magnitude > LDBL_MIN) )
                 ? ((b.power * LDBL_EPSILON) / (long double)2)
@@ -1679,11 +1679,11 @@ d_math_ld_next_up(
 }
 
 D_MATH_FN long double
-d_math_ld_next_down(
+d_math_next_down_ldbl(
     long double _x
 )
 {
-    return -d_math_ld_next_up(-_x);
+    return -d_math_next_up_ldbl(-_x);
 }
 
 // 3.3    Ordinal distance and advance
@@ -1698,7 +1698,7 @@ d_math_ld_next_down(
 // saturate.
 
 D_MATH_FN dj_math_umax
-d_math_ld_steps(
+d_math_steps_ldbl(
     long double _from,
     long double _to
 )
@@ -1713,21 +1713,21 @@ d_math_ld_steps(
     // both at or above zero
     if (_from >= (long double)0)
     {
-        return d_internal_math_ld_steps_up(_from, _to);
+        return d_internal_math_steps_up_ldbl(_from, _to);
     }
 
     // both at or below zero: the mirror image
     if (_to <= (long double)0)
     {
-        return d_internal_math_ld_steps_up(-_to, -_from);
+        return d_internal_math_steps_up_ldbl(-_to, -_from);
     }
 
     {
         // across zero: up to zero, then on from it, saturating
         const dj_math_umax below =
-            d_internal_math_ld_steps_up((long double)0, -_from);
+            d_internal_math_steps_up_ldbl((long double)0, -_from);
         const dj_math_umax above =
-            d_internal_math_ld_steps_up((long double)0, _to);
+            d_internal_math_steps_up_ldbl((long double)0, _to);
 
         return (above > (D_MATH_UMAX_MAX - below)) ? D_MATH_UMAX_MAX
                                                    : (below + above);
@@ -1735,7 +1735,7 @@ d_math_ld_steps(
 }
 
 D_MATH_FN long double
-d_math_ld_advance(
+d_math_advance_ldbl(
     long double  _from,
     dj_math_umax _steps
 )
@@ -1756,22 +1756,22 @@ d_math_ld_advance(
     // from zero or above: climb
     if (_from >= (long double)0)
     {
-        return d_internal_math_ld_climb(_from, _steps);
+        return d_internal_math_climb_ldbl(_from, _steps);
     }
 
     {
         // from below zero: as many steps as reach zero, at most, stay below
         // it - a count that saturates is more than _steps can be
         const dj_math_umax to_zero =
-            d_internal_math_ld_steps_up((long double)0, -_from);
+            d_internal_math_steps_up_ldbl((long double)0, -_from);
 
         if ( (_steps < to_zero) ||
              (to_zero == D_MATH_UMAX_MAX) )
         {
-            return -d_internal_math_ld_descend(-_from, _steps);
+            return -d_internal_math_descend_ldbl(-_from, _steps);
         }
 
-        return d_internal_math_ld_climb((long double)0, _steps - to_zero);
+        return d_internal_math_climb_ldbl((long double)0, _steps - to_zero);
     }
 }
 
@@ -1781,9 +1781,9 @@ d_math_ld_advance(
 //==============================================================================
 // 4.  ONE NAME FOR EVERY FAMILY (C++)
 //==============================================================================
-// C++ only: the float and long double kernels above under the double
-// kernels' plain names, chosen by argument type, so a C++ template serves
-// float, double and long double alike.
+// C++ only: every family's kernels above under one name, the kernel's
+// own without its family, chosen by argument type, so a C++ template
+// serves float, double and long double alike (S519).
 
 
 D_MATH_FN float
@@ -1791,7 +1791,7 @@ d_math_next_up(
     float _x
 )
 {
-    return d_math_f_next_up(_x);
+    return d_math_next_up_f(_x);
 }
 
 D_MATH_FN float
@@ -1799,7 +1799,7 @@ d_math_next_down(
     float _x
 )
 {
-    return d_math_f_next_down(_x);
+    return d_math_next_down_f(_x);
 }
 
 D_MATH_FN dj_math_umax
@@ -1808,7 +1808,7 @@ d_math_steps(
     float _to
 )
 {
-    return d_math_f_steps(_from, _to);
+    return d_math_steps_f(_from, _to);
 }
 
 D_MATH_FN float
@@ -1817,7 +1817,41 @@ d_math_advance(
     dj_math_umax _steps
 )
 {
-    return d_math_f_advance(_from, _steps);
+    return d_math_advance_f(_from, _steps);
+}
+
+D_MATH_FN double
+d_math_next_up(
+    double _x
+)
+{
+    return d_math_next_up_dbl(_x);
+}
+
+D_MATH_FN double
+d_math_next_down(
+    double _x
+)
+{
+    return d_math_next_down_dbl(_x);
+}
+
+D_MATH_FN dj_math_umax
+d_math_steps(
+    double _from,
+    double _to
+)
+{
+    return d_math_steps_dbl(_from, _to);
+}
+
+D_MATH_FN double
+d_math_advance(
+    double       _from,
+    dj_math_umax _steps
+)
+{
+    return d_math_advance_dbl(_from, _steps);
 }
 
 D_MATH_FN long double
@@ -1825,7 +1859,7 @@ d_math_next_up(
     long double _x
 )
 {
-    return d_math_ld_next_up(_x);
+    return d_math_next_up_ldbl(_x);
 }
 
 D_MATH_FN long double
@@ -1833,7 +1867,7 @@ d_math_next_down(
     long double _x
 )
 {
-    return d_math_ld_next_down(_x);
+    return d_math_next_down_ldbl(_x);
 }
 
 D_MATH_FN dj_math_umax
@@ -1842,7 +1876,7 @@ d_math_steps(
     long double _to
 )
 {
-    return d_math_ld_steps(_from, _to);
+    return d_math_steps_ldbl(_from, _to);
 }
 
 D_MATH_FN long double
@@ -1851,7 +1885,7 @@ d_math_advance(
     dj_math_umax _steps
 )
 {
-    return d_math_ld_advance(_from, _steps);
+    return d_math_advance_ldbl(_from, _steps);
 }
 
 #endif  // __cplusplus

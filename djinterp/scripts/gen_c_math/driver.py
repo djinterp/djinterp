@@ -2,7 +2,7 @@
 
 One module of scripts/gen_c_math_float.py, which runs them all; see it."""
 
-from .common import (CORE, ROOT, align_params, no_contract, os, plain_double)
+from .common import (CORE, ROOT, align_params, final_names, no_contract, os)
 from .float_order import (float_order, interval_float)
 from .elementary import (elementary)
 from .exponential import (exponential)
@@ -13,15 +13,15 @@ from .power import (power)
 from .remainder import (remainder)
 from .nearest_integer import (nearest_integer)
 from .scalar import (scalar)
-from .vec import (vec)
-from .mat import (mat)
-from .quat import (quat)
+from .vector import (vector)
+from .matrix import (matrix)
+from .quaternion import (quaternion)
 from .coord import (coord)
 from .isect import (isect)
 from .plane import (plane)
 from .decomp import (decomp)
-from .cplx import (cplx)
-from .cmat import (cmat)
+from .complex import (complex_number)
+from .complex_matrix import (complex_matrix)
 from .dd import (dd)
 from .self_test import (self_test)
 from .split import (SPLITS, split_header)
@@ -41,15 +41,15 @@ OUTPUTS = {
     "remainder.h": remainder,
     "nearest_integer.h": nearest_integer,
     "scalar.h": scalar,
-    "vec.h": vec,
-    "mat.h": mat,
-    "quat.h": quat,
+    "vector.h": vector,
+    "matrix.h": matrix,
+    "quaternion.h": quaternion,
     "coord.h": coord,
     "isect.h": isect,
     "plane.h": plane,
     "decomp.h": decomp,
-    "cplx.h": cplx,
-    "cmat.h": cmat,
+    "complex_number.h": complex_number,
+    "complex_matrix.h": complex_matrix,
 }
 
 
@@ -57,9 +57,9 @@ def outputs():
     """{file: text}: every header the script writes, the largest in parts."""
     files = {}
     for name, make in OUTPUTS.items():
-        # the double family's plain names in text built outside instantiate
-        # too (S518), before the parameter lists are aligned
-        text = align_params(no_contract(plain_double(make())))
+        # every name in its final form in text built outside instantiate
+        # too (S534), before the parameter lists are aligned
+        text = align_params(no_contract(final_names(make())))
         if name in SPLITS:
             files.update(split_header(name, text, SPLITS[name]))
         else:

@@ -423,12 +423,12 @@ REMAINDER_TAIL = r"""
 """
 
 REMAINDER_OVERLOADS = [
-    ("D_MATH_FN", "@T@", "d_math_fmod_c", [("@T@", "_x"), ("@T@", "_y")]),
-    ("D_MATH_FN", "@T@", "d_math_remainder_c", [("@T@", "_x"), ("@T@", "_y")]),
-    ("D_MATH_FN", "@T@", "d_math_remquo_c", [("@T@", "_x"), ("@T@", "_y"), ("int*", "_quo")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_fmod", [("@T@", "_x"), ("@T@", "_y")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_remainder", [("@T@", "_x"), ("@T@", "_y")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_remquo", [("@T@", "_x"), ("@T@", "_y"), ("int*", "_quo")]),
+    ("D_MATH_FN", "@T@", "d_math_fmod_c_dbl", [("@T@", "_x"), ("@T@", "_y")]),
+    ("D_MATH_FN", "@T@", "d_math_remainder_c_dbl", [("@T@", "_x"), ("@T@", "_y")]),
+    ("D_MATH_FN", "@T@", "d_math_remquo_c_dbl", [("@T@", "_x"), ("@T@", "_y"), ("int*", "_quo")]),
+    ("D_MATH_FN_RT", "@T@", "d_math_fmod_dbl", [("@T@", "_x"), ("@T@", "_y")]),
+    ("D_MATH_FN_RT", "@T@", "d_math_remainder_dbl", [("@T@", "_x"), ("@T@", "_y")]),
+    ("D_MATH_FN_RT", "@T@", "d_math_remquo_dbl", [("@T@", "_x"), ("@T@", "_y"), ("int*", "_quo")]),
 ]
 
 
@@ -450,7 +450,7 @@ def remainder():
         "C++11 has neither remainder nor remquo, so that there they are the _c",
         "forms.",
     ]
-    text = banner("remainder.h", lines, "2026.10.10", "2026.11.24")
+    text = banner("remainder.h", lines, "2026.10.10", "2026.11.28")
     text += "\n" + REMAINDER_HEAD
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):
         upper = prose.upper()

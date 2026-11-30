@@ -46,7 +46,7 @@
 * path:      /tests/djinterp/c/modules/math/t_value.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.11.13
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 // std
 #include <float.h>   // FLT_MAX, FLT_MIN, DBL_MAX ... LDBL_MIN
@@ -313,7 +313,7 @@ d_tests_is_exactly(
         return ( (_r.kind == D_MATH_VALUE_LONG_DOUBLE) &&
                  (_r.flags == (_flags | D_MATH_VALUE_FLAG_INEXACT)) &&
                  (d_tests_canonical(_r)) &&
-                 (d_tests_nearest_ld((_want.n.negative != 0),
+                 (d_tests_nearest_ldbl((_want.n.negative != 0),
                                      d_tests_big_abs(_want.n), _want.d,
                                      _r.real)) );
     }
@@ -374,7 +374,7 @@ d_tests_real_f(
 }
 
 static double
-d_tests_real_d(
+d_tests_real_dbl(
     struct dj_math_value _x
 )
 {
@@ -383,7 +383,7 @@ d_tests_real_d(
 }
 
 static long double
-d_tests_real_ld(
+d_tests_real_ldbl(
     struct dj_math_value _x
 )
 {
@@ -420,8 +420,8 @@ d_tests_real_want(
     // double
     if (_kind == D_MATH_VALUE_DOUBLE)
     {
-        volatile double a = d_tests_real_d(_a);
-        volatile double b = d_tests_real_d(_b);
+        volatile double a = d_tests_real_dbl(_a);
+        volatile double b = d_tests_real_dbl(_b);
         volatile double r = 0.0;
 
         if (_op == D_TESTS_ADD)      { r = a + b; }
@@ -434,8 +434,8 @@ d_tests_real_want(
 
     // long double
     {
-        volatile long double a = d_tests_real_ld(_a);
-        volatile long double b = d_tests_real_ld(_b);
+        volatile long double a = d_tests_real_ldbl(_a);
+        volatile long double b = d_tests_real_ldbl(_b);
         volatile long double r = 0.0L;
 
         if (_op == D_TESTS_ADD)      { r = a + b; }

@@ -61,7 +61,7 @@
 * path:      /tests/djinterp/c/modules/math/t_elementary.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 // std
 #include <float.h>   // FLT_MAX, DBL_EPSILON, LDBL_MANT_DIG
@@ -144,14 +144,14 @@ d_tests_same_f(float _a, float _b)
 }
 
 static bool
-d_tests_same_d(double _a, double _b)
+d_tests_same_dbl(double _a, double _b)
 {
     return ( (memcmp(&_a, &_b, sizeof(_a)) == 0) ||
              (isnan(_a) && isnan(_b)) );
 }
 
 static bool
-d_tests_same_ld(long double _a, long double _b)
+d_tests_same_ldbl(long double _a, long double _b)
 {
     // signbit's value is any nonzero for a negative: glibc's gives 1 for a
     // constant it folds and 512 for a long double at run time
@@ -169,7 +169,7 @@ d_tests_sqrt_float(bool _exhaustive)
     // every float in [1, 4): every mantissa the unit root sees, both binades
     while (x < 4.0f)
     {
-        D_TESTS_EXPECT(d_tests_same_f(d_math_f_sqrt_c(x), g_sqrtf(x)),
+        D_TESTS_EXPECT(d_tests_same_f(d_math_sqrt_c_f(x), g_sqrtf(x)),
                        "f sqrt_c, [1, 4)", x);
         x = nextafterf(x, 5.0f);
     }
@@ -180,7 +180,7 @@ d_tests_sqrt_float(bool _exhaustive)
         float f = 0.0f;
 
         memcpy(&f, &bits, sizeof(f));
-        D_TESTS_EXPECT(d_tests_same_f(d_math_f_sqrt_c(f), g_sqrtf(f)),
+        D_TESTS_EXPECT(d_tests_same_f(d_math_sqrt_c_f(f), g_sqrtf(f)),
                        "f sqrt_c", f);
 
         // to the last pattern a step reaches below 2^32
@@ -205,7 +205,7 @@ d_tests_sqrt_double(void)
         double d = 0.0;
 
         d_tests_pattern_d(&d, 0);
-        D_TESTS_EXPECT(d_tests_same_d(d_math_sqrt_c(d), g_sqrt(d)),
+        D_TESTS_EXPECT(d_tests_same_dbl(d_math_sqrt_c_dbl(d), g_sqrt(d)),
                        "d sqrt_c", d);
     }
 
@@ -221,18 +221,18 @@ d_tests_sqrt_double(void)
         const double up = nextafter(sq, 10.0);
         const double dn = nextafter(sq, 0.0);
 
-        D_TESTS_EXPECT(d_tests_same_d(d_math_sqrt_c(sq), g_sqrt(sq)),
+        D_TESTS_EXPECT(d_tests_same_dbl(d_math_sqrt_c_dbl(sq), g_sqrt(sq)),
                        "d sqrt_c of a square", sq);
-        D_TESTS_EXPECT(d_tests_same_d(d_math_sqrt_c(up), g_sqrt(up)),
+        D_TESTS_EXPECT(d_tests_same_dbl(d_math_sqrt_c_dbl(up), g_sqrt(up)),
                        "d sqrt_c above a square", up);
-        D_TESTS_EXPECT(d_tests_same_d(d_math_sqrt_c(dn), g_sqrt(dn)),
+        D_TESTS_EXPECT(d_tests_same_dbl(d_math_sqrt_c_dbl(dn), g_sqrt(dn)),
                        "d sqrt_c below a square", dn);
     }
 
     // every power of two, from the least subnormal up
     while (p2 <= DBL_MAX)
     {
-        D_TESTS_EXPECT(d_tests_same_d(d_math_sqrt_c(p2), g_sqrt(p2)),
+        D_TESTS_EXPECT(d_tests_same_dbl(d_math_sqrt_c_dbl(p2), g_sqrt(p2)),
                        "d sqrt_c of a power of two", p2);
 
         if (p2 > DBL_MAX / 2.0)
@@ -259,18 +259,18 @@ d_tests_sqrt_long_double(void)
         const int         e    = (int)d_tests_below(32760u) - 16380;
         const long double x    = ldexpl(m, e);
 
-        D_TESTS_EXPECT(d_tests_same_ld(d_math_ld_sqrt_c(x), g_sqrtl(x)),
+        D_TESTS_EXPECT(d_tests_same_ldbl(d_math_sqrt_c_ldbl(x), g_sqrtl(x)),
                        "ld sqrt_c", x);
     }
 
     // the specials
-    D_TESTS_EXPECT(d_tests_same_ld(d_math_ld_sqrt_c(-0.0L), -0.0L),
+    D_TESTS_EXPECT(d_tests_same_ldbl(d_math_sqrt_c_ldbl(-0.0L), -0.0L),
                    "ld sqrt_c(-0)", 0);
-    D_TESTS_EXPECT(isnan(d_math_ld_sqrt_c(-1.0L)), "ld sqrt_c(-1)", 0);
-    D_TESTS_EXPECT(d_math_ld_sqrt_c((long double)HUGE_VAL) ==
+    D_TESTS_EXPECT(isnan(d_math_sqrt_c_ldbl(-1.0L)), "ld sqrt_c(-1)", 0);
+    D_TESTS_EXPECT(d_math_sqrt_c_ldbl((long double)HUGE_VAL) ==
                    (long double)HUGE_VAL,
                    "ld sqrt_c(inf)", 0);
-    D_TESTS_EXPECT(d_tests_same_ld(d_math_ld_sqrt_c(LDBL_MIN * LDBL_EPSILON),
+    D_TESTS_EXPECT(d_tests_same_ldbl(d_math_sqrt_c_ldbl(LDBL_MIN * LDBL_EPSILON),
                                    g_sqrtl(LDBL_MIN * LDBL_EPSILON)),
                    "ld sqrt_c of the least subnormal", 0);
 
@@ -293,7 +293,7 @@ d_tests_ulps(long double _got, long double _want, int _mant)
 
     if (isnan(_got) || isnan(_want) || isinf(_got) || isinf(_want))
     {
-        return d_tests_same_ld(_got, _want) ? 0.0 : 1e30;
+        return d_tests_same_ldbl(_got, _want) ? 0.0 : 1e30;
     }
 
     e     = (_want == 0.0L) ? emin : ilogbl(_want);
@@ -322,8 +322,8 @@ d_tests_arcs_float(bool _exhaustive)
         float ac = 0.0f;
 
         memcpy(&f, &bits, sizeof(f));
-        as = d_math_f_asin_c(f);
-        ac = d_math_f_acos_c(f);
+        as = d_math_asin_c_f(f);
+        ac = d_math_acos_c_f(f);
 
         D_TESTS_EXPECT(d_tests_same_f(as, (float)g_asinl(f)),
                        "f asin_c correctly rounded", f);
@@ -396,12 +396,12 @@ d_tests_arcs_double(void)
             x = stored;
         }
 
-        e = d_tests_ulps(d_math_asin_c(x), g_asin(x), DBL_MANT_DIG);
+        e = d_tests_ulps(d_math_asin_c_dbl(x), g_asin(x), DBL_MANT_DIG);
         worst_s = (e > worst_s) ? e : worst_s;
         diff_s += (e > 0.0) ? 1 : 0;
         D_TESTS_EXPECT(e <= 1.0, "d asin_c within an ulp of asin", x);
 
-        e = d_tests_ulps(d_math_acos_c(x), g_acos(x), DBL_MANT_DIG);
+        e = d_tests_ulps(d_math_acos_c_dbl(x), g_acos(x), DBL_MANT_DIG);
         worst_c = (e > worst_c) ? e : worst_c;
         diff_c += (e > 0.0) ? 1 : 0;
         D_TESTS_EXPECT(e <= 1.0, "d acos_c within an ulp of acos", x);
@@ -472,21 +472,21 @@ d_tests_arcs_edges(void)
 
     for (i = 0; i < (sizeof(sines) / sizeof(sines[0])); ++i)
     {
-        D_TESTS_EXPECT(d_tests_same_d(d_math_asin_c(sines[i][0]),
+        D_TESTS_EXPECT(d_tests_same_dbl(d_math_asin_c_dbl(sines[i][0]),
                                       sines[i][1]),
                        "d asin_c correctly rounded at an edge", sines[i][0]);
-        D_TESTS_EXPECT(d_tests_same_d(d_math_asin_c(-sines[i][0]),
+        D_TESTS_EXPECT(d_tests_same_dbl(d_math_asin_c_dbl(-sines[i][0]),
                                       -sines[i][1]),
                        "d asin_c odd at an edge", sines[i][0]);
     }
 
     for (i = 0; i < (sizeof(cosines) / sizeof(cosines[0])); ++i)
     {
-        D_TESTS_EXPECT(d_tests_same_d(d_math_acos_c(cosines[i][0]),
+        D_TESTS_EXPECT(d_tests_same_dbl(d_math_acos_c_dbl(cosines[i][0]),
                                       cosines[i][1]),
                        "d acos_c correctly rounded at an edge",
                        cosines[i][0]);
-        D_TESTS_EXPECT(d_tests_same_d(d_math_acos_c(-cosines[i][0]),
+        D_TESTS_EXPECT(d_tests_same_dbl(d_math_acos_c_dbl(-cosines[i][0]),
                                       cosines[i][2]),
                        "d acos_c correctly rounded at a negated edge",
                        cosines[i][0]);
@@ -541,11 +541,11 @@ d_tests_arcs_long_double(void)
                 break;
         }
 
-        e = d_tests_ulps(d_math_ld_asin_c(x), g_asinl(x), LDBL_MANT_DIG);
+        e = d_tests_ulps(d_math_asin_c_ldbl(x), g_asinl(x), LDBL_MANT_DIG);
         worst_s = (e > worst_s) ? e : worst_s;
         D_TESTS_EXPECT(e <= 1.0, "ld asin_c within an ulp of asinl", x);
 
-        e = d_tests_ulps(d_math_ld_acos_c(x), g_acosl(x), LDBL_MANT_DIG);
+        e = d_tests_ulps(d_math_acos_c_ldbl(x), g_acosl(x), LDBL_MANT_DIG);
         worst_c = (e > worst_c) ? e : worst_c;
         D_TESTS_EXPECT(e <= 2.0, "ld acos_c within two ulps of acosl", x);
     }
@@ -596,33 +596,33 @@ d_tests_arcs_specials(void)
         const double      sd = (kinds[i][0] == 0) ? xd : d_res[kinds[i][0]];
         const long double xl = l_arg[i];
 
-        D_TESTS_EXPECT( (d_tests_same_f(d_math_f_asin_c(xf), sf)) &&
-                        (d_tests_same_f(d_math_f_asin_c(-xf), -sf)) &&
-                        (d_tests_same_f(d_math_f_acos_c(xf),
+        D_TESTS_EXPECT( (d_tests_same_f(d_math_asin_c_f(xf), sf)) &&
+                        (d_tests_same_f(d_math_asin_c_f(-xf), -sf)) &&
+                        (d_tests_same_f(d_math_acos_c_f(xf),
                                         f_res[kinds[i][1]])) &&
-                        (d_tests_same_f(d_math_f_acos_c(-xf),
+                        (d_tests_same_f(d_math_acos_c_f(-xf),
                                         f_res[kinds[i][2]])),
                         "f asin_c and acos_c's special cases (kind)", i);
-        D_TESTS_EXPECT( (d_tests_same_d(d_math_asin_c(xd), sd)) &&
-                        (d_tests_same_d(d_math_asin_c(-xd), -sd)) &&
-                        (d_tests_same_d(d_math_acos_c(xd),
+        D_TESTS_EXPECT( (d_tests_same_dbl(d_math_asin_c_dbl(xd), sd)) &&
+                        (d_tests_same_dbl(d_math_asin_c_dbl(-xd), -sd)) &&
+                        (d_tests_same_dbl(d_math_acos_c_dbl(xd),
                                         d_res[kinds[i][1]])) &&
-                        (d_tests_same_d(d_math_acos_c(-xd),
+                        (d_tests_same_dbl(d_math_acos_c_dbl(-xd),
                                         d_res[kinds[i][2]])),
                         "d asin_c and acos_c's special cases (kind)", i);
-        D_TESTS_EXPECT( (d_tests_same_ld(d_math_ld_asin_c(xl), g_asinl(xl))) &&
-                        (d_tests_same_ld(d_math_ld_asin_c(-xl),
+        D_TESTS_EXPECT( (d_tests_same_ldbl(d_math_asin_c_ldbl(xl), g_asinl(xl))) &&
+                        (d_tests_same_ldbl(d_math_asin_c_ldbl(-xl),
                                          g_asinl(-xl))) &&
-                        (d_tests_same_ld(d_math_ld_acos_c(xl), g_acosl(xl))) &&
-                        (d_tests_same_ld(d_math_ld_acos_c(-xl),
+                        (d_tests_same_ldbl(d_math_acos_c_ldbl(xl), g_acosl(xl))) &&
+                        (d_tests_same_ldbl(d_math_acos_c_ldbl(-xl),
                                          g_acosl(-xl))),
                         "ld asin_c and acos_c's special cases (kind)", i);
     }
 
     // the plain forms are the C library's
-    D_TESTS_EXPECT(d_tests_same_d(d_math_asin(0.5), g_asin(0.5)),
+    D_TESTS_EXPECT(d_tests_same_dbl(d_math_asin_dbl(0.5), g_asin(0.5)),
                    "d asin", 0);
-    D_TESTS_EXPECT(d_tests_same_f(d_math_f_acos(0.5f), g_acosf(0.5f)),
+    D_TESTS_EXPECT(d_tests_same_f(d_math_acos_f(0.5f), g_acosf(0.5f)),
                    "f acos", 0);
 
     return;
@@ -647,12 +647,12 @@ d_tests_trig(void)
         const float    xf    = (float)x;
         const long double xl = (long double)x;
         const double   e[6]  = {
-            d_tests_ulps(d_math_f_sin_c(xf), g_sinf(xf), 24),
-            d_tests_ulps(d_math_f_cos_c(xf), g_cosf(xf), 24),
-            d_tests_ulps(d_math_sin_c(x), g_sin(x), 53),
-            d_tests_ulps(d_math_cos_c(x), g_cos(x), 53),
-            d_tests_ulps(d_math_ld_sin_c(xl), g_sinl(xl), LDBL_MANT_DIG),
-            d_tests_ulps(d_math_ld_cos_c(xl), g_cosl(xl), LDBL_MANT_DIG)
+            d_tests_ulps(d_math_sin_c_f(xf), g_sinf(xf), 24),
+            d_tests_ulps(d_math_cos_c_f(xf), g_cosf(xf), 24),
+            d_tests_ulps(d_math_sin_c_dbl(x), g_sin(x), 53),
+            d_tests_ulps(d_math_cos_c_dbl(x), g_cos(x), 53),
+            d_tests_ulps(d_math_sin_c_ldbl(xl), g_sinl(xl), LDBL_MANT_DIG),
+            d_tests_ulps(d_math_cos_c_ldbl(xl), g_cosl(xl), LDBL_MANT_DIG)
         };
         int k = 0;
 
@@ -677,8 +677,8 @@ d_tests_trig(void)
         volatile double stored = (double)i * 1.5707963267948966;
         const double    x      = stored;
 
-        const double es = d_tests_ulps(d_math_sin_c(x), g_sin(x), 53);
-        const double ec = d_tests_ulps(d_math_cos_c(x), g_cos(x), 53);
+        const double es = d_tests_ulps(d_math_sin_c_dbl(x), g_sin(x), 53);
+        const double ec = d_tests_ulps(d_math_cos_c_dbl(x), g_cos(x), 53);
 
         D_TESTS_EXPECT( (es <= 1.0) &&
                         (ec <= 1.0),
@@ -686,11 +686,11 @@ d_tests_trig(void)
     }
 
     // the specials
-    D_TESTS_EXPECT( (d_math_sin_c(0.0) == 0.0) &&
-                    (signbit(d_math_sin_c(-0.0))) &&
-                    (d_math_cos_c(0.0) == 1.0) &&
-                    (isnan(d_math_sin_c((double)HUGE_VAL))) &&
-                    (isnan(d_math_cos_c(nan("")))),
+    D_TESTS_EXPECT( (d_math_sin_c_dbl(0.0) == 0.0) &&
+                    (signbit(d_math_sin_c_dbl(-0.0))) &&
+                    (d_math_cos_c_dbl(0.0) == 1.0) &&
+                    (isnan(d_math_sin_c_dbl((double)HUGE_VAL))) &&
+                    (isnan(d_math_cos_c_dbl(nan("")))),
                     "d sin_c and cos_c at the specials", 0);
 
     printf("sin_c/cos_c largest error: float %.3g/%.3g, double %.3g/%.3g, "
@@ -771,12 +771,12 @@ d_tests_trig_far(bool _exhaustive)
             ldexpl((long double)m + (d_tests_top(53) * LDBL_EPSILON),
                    20 + (int)d_tests_below((unsigned long)(LDBL_MAX_EXP - 20)));
         const double      e[6] = {
-            d_tests_ulps(d_math_f_sin_c(xf), g_sinf(xf), 24),
-            d_tests_ulps(d_math_f_cos_c(xf), g_cosf(xf), 24),
-            d_tests_ulps(d_math_sin_c(x), g_sin(x), 53),
-            d_tests_ulps(d_math_cos_c(x), g_cos(x), 53),
-            d_tests_ulps(d_math_ld_sin_c(xl), g_sinl(xl), LDBL_MANT_DIG),
-            d_tests_ulps(d_math_ld_cos_c(xl), g_cosl(xl), LDBL_MANT_DIG)
+            d_tests_ulps(d_math_sin_c_f(xf), g_sinf(xf), 24),
+            d_tests_ulps(d_math_cos_c_f(xf), g_cosf(xf), 24),
+            d_tests_ulps(d_math_sin_c_dbl(x), g_sin(x), 53),
+            d_tests_ulps(d_math_cos_c_dbl(x), g_cos(x), 53),
+            d_tests_ulps(d_math_sin_c_ldbl(xl), g_sinl(xl), LDBL_MANT_DIG),
+            d_tests_ulps(d_math_cos_c_ldbl(xl), g_cosl(xl), LDBL_MANT_DIG)
         };
         int k = 0;
 
@@ -801,9 +801,9 @@ d_tests_trig_far(bool _exhaustive)
         float f = 0.0f;
 
         memcpy(&f, &bits, sizeof(f));
-        D_TESTS_EXPECT(d_tests_same_f(d_math_f_sin_c(f), (float)g_sinl(f)),
+        D_TESTS_EXPECT(d_tests_same_f(d_math_sin_c_f(f), (float)g_sinl(f)),
                        "f sin_c correctly rounded", f);
-        D_TESTS_EXPECT(d_tests_same_f(d_math_f_cos_c(f), (float)g_cosl(f)),
+        D_TESTS_EXPECT(d_tests_same_f(d_math_cos_c_f(f), (float)g_cosl(f)),
                        "f cos_c correctly rounded", f);
 
         // to the last pattern a step reaches below 2^32
@@ -816,13 +816,13 @@ d_tests_trig_far(bool _exhaustive)
     // the double edges, both signs
     for (j = 0; j < (sizeof(edges) / sizeof(edges[0])); ++j)
     {
-        D_TESTS_EXPECT( (d_tests_same_d(d_math_sin_c(edges[j][0]),
+        D_TESTS_EXPECT( (d_tests_same_dbl(d_math_sin_c_dbl(edges[j][0]),
                                         edges[j][1])) &&
-                        (d_tests_same_d(d_math_sin_c(-edges[j][0]),
+                        (d_tests_same_dbl(d_math_sin_c_dbl(-edges[j][0]),
                                         -edges[j][1])) &&
-                        (d_tests_same_d(d_math_cos_c(edges[j][0]),
+                        (d_tests_same_dbl(d_math_cos_c_dbl(edges[j][0]),
                                         edges[j][2])) &&
-                        (d_tests_same_d(d_math_cos_c(-edges[j][0]),
+                        (d_tests_same_dbl(d_math_cos_c_dbl(-edges[j][0]),
                                         edges[j][2])),
                         "d sin_c and cos_c correctly rounded far out",
                         edges[j][0]);
@@ -830,7 +830,7 @@ d_tests_trig_far(bool _exhaustive)
 
     for (j = 0; j < (sizeof(sines) / sizeof(sines[0])); ++j)
     {
-        D_TESTS_EXPECT(d_tests_same_d(d_math_sin_c(sines[j][0]),
+        D_TESTS_EXPECT(d_tests_same_dbl(d_math_sin_c_dbl(sines[j][0]),
                                       sines[j][1]),
                        "d sin_c correctly rounded at a midpoint",
                        sines[j][0]);
@@ -838,18 +838,18 @@ d_tests_trig_far(bool _exhaustive)
 
     for (j = 0; j < (sizeof(cosines) / sizeof(cosines[0])); ++j)
     {
-        D_TESTS_EXPECT(d_tests_same_d(d_math_cos_c(cosines[j][0]),
+        D_TESTS_EXPECT(d_tests_same_dbl(d_math_cos_c_dbl(cosines[j][0]),
                                       cosines[j][1]),
                        "d cos_c correctly rounded at a midpoint",
                        cosines[j][0]);
     }
 
     // the largest values of every family
-    D_TESTS_EXPECT( (d_tests_ulps(d_math_f_sin_c(FLT_MAX), g_sinf(FLT_MAX),
+    D_TESTS_EXPECT( (d_tests_ulps(d_math_sin_c_f(FLT_MAX), g_sinf(FLT_MAX),
                                   24) <= 1.0) &&
-                    (d_tests_ulps(d_math_ld_sin_c(LDBL_MAX),
+                    (d_tests_ulps(d_math_sin_c_ldbl(LDBL_MAX),
                                   g_sinl(LDBL_MAX), LDBL_MANT_DIG) <= 2.0) &&
-                    (d_tests_ulps(d_math_ld_cos_c(-LDBL_MAX),
+                    (d_tests_ulps(d_math_cos_c_ldbl(-LDBL_MAX),
                                   g_cosl(-LDBL_MAX), LDBL_MANT_DIG) <= 2.0),
                     "sin_c and cos_c at the largest values", 0);
 
@@ -917,7 +917,7 @@ d_tests_sqrt_digits(void)
         if ((count % 16) == 0)
         {
             D_TESTS_EXPECT(d_tests_same_f(
-                               d_internal_math_f_sqrt_settle_digits(m, start),
+                               d_internal_math_sqrt_settle_digits_f(m, start),
                                g_sqrtf(m)),
                            "f sqrt_settle_digits", m);
         }
@@ -928,18 +928,18 @@ d_tests_sqrt_digits(void)
             const float up   = nextafterf(start, 4.0f);
 
             D_TESTS_EXPECT( (d_tests_same_f(
-                                 d_internal_math_f_sqrt_settle_digits(
+                                 d_internal_math_sqrt_settle_digits_f(
                                      m, nextafterf(down, 0.0f)),
                                  g_sqrtf(m))) &&
                             (d_tests_same_f(
-                                 d_internal_math_f_sqrt_settle_digits(m,
+                                 d_internal_math_sqrt_settle_digits_f(m,
                                                                       down),
                                  g_sqrtf(m))) &&
                             (d_tests_same_f(
-                                 d_internal_math_f_sqrt_settle_digits(m, up),
+                                 d_internal_math_sqrt_settle_digits_f(m, up),
                                  g_sqrtf(m))) &&
                             (d_tests_same_f(
-                                 d_internal_math_f_sqrt_settle_digits(
+                                 d_internal_math_sqrt_settle_digits_f(
                                      m, nextafterf(up, 4.0f)),
                                  g_sqrtf(m))),
                             "f sqrt_settle_digits from a place and two "
@@ -979,23 +979,23 @@ d_tests_sqrt_digits(void)
                 continue;
             }
 
-            D_TESTS_EXPECT( (d_tests_same_d(
-                                 d_internal_math_sqrt_settle_digits(v,
+            D_TESTS_EXPECT( (d_tests_same_dbl(
+                                 d_internal_math_sqrt_settle_digits_dbl(v,
                                                                     start),
                                  g_sqrt(v))) &&
-                            (d_tests_same_d(
-                                 d_internal_math_sqrt_settle_digits(
+                            (d_tests_same_dbl(
+                                 d_internal_math_sqrt_settle_digits_dbl(
                                      v, nextafter(down, 0.0)),
                                  g_sqrt(v))) &&
-                            (d_tests_same_d(
-                                 d_internal_math_sqrt_settle_digits(v,
+                            (d_tests_same_dbl(
+                                 d_internal_math_sqrt_settle_digits_dbl(v,
                                                                     down),
                                  g_sqrt(v))) &&
-                            (d_tests_same_d(
-                                 d_internal_math_sqrt_settle_digits(v, up),
+                            (d_tests_same_dbl(
+                                 d_internal_math_sqrt_settle_digits_dbl(v, up),
                                  g_sqrt(v))) &&
-                            (d_tests_same_d(
-                                 d_internal_math_sqrt_settle_digits(
+                            (d_tests_same_dbl(
+                                 d_internal_math_sqrt_settle_digits_dbl(
                                      v, nextafter(up, 4.0)),
                                  g_sqrt(v))),
                             "d sqrt_settle_digits from Newton's root, and a "
@@ -1025,7 +1025,7 @@ d_tests_plain_roots(void)
         float f = 0.0f;
 
         memcpy(&f, &bits, sizeof(f));
-        D_TESTS_EXPECT(d_tests_same_ld(d_math_f_sqrt(f), d_math_f_sqrt_c(f)),
+        D_TESTS_EXPECT(d_tests_same_ldbl(d_math_sqrt_f(f), d_math_sqrt_c_f(f)),
                        "f sqrt is sqrt_c's as it comes back", f);
     }
 
@@ -1039,8 +1039,8 @@ d_tests_plain_roots(void)
 
         if (d <= DBL_MAX)
         {
-            D_TESTS_EXPECT(d_tests_same_ld(d_math_sqrt(d),
-                                           d_math_sqrt_c(d)),
+            D_TESTS_EXPECT(d_tests_same_ldbl(d_math_sqrt_dbl(d),
+                                           d_math_sqrt_c_dbl(d)),
                            "d sqrt is sqrt_c's as it comes back", d);
         }
     }
@@ -1053,7 +1053,7 @@ d_tests_plain_roots(void)
         const int         e = (int)d_tests_below(32760u) - 16380;
         const long double x = ldexpl(m, e);
 
-        D_TESTS_EXPECT(d_tests_same_ld(d_math_ld_sqrt(x), d_math_ld_sqrt_c(x)),
+        D_TESTS_EXPECT(d_tests_same_ldbl(d_math_sqrt_ldbl(x), d_math_sqrt_c_ldbl(x)),
                        "ld sqrt is sqrt_c's as it comes back", x);
     }
 
@@ -1105,7 +1105,7 @@ d_tests_reach_f(float _m)
 
     for (k = -4; k <= 4; ++k)
     {
-        if (!d_tests_same_f(d_internal_math_f_sqrt_settle_digits(
+        if (!d_tests_same_f(d_internal_math_sqrt_settle_digits_f(
                                 _m, d_tests_moved_f(root, k)),
                             root))
         {
@@ -1126,7 +1126,7 @@ d_tests_reach_d(double _m)
 
     for (k = -4; k <= 4; ++k)
     {
-        if (!d_tests_same_d(d_internal_math_sqrt_settle_digits(
+        if (!d_tests_same_dbl(d_internal_math_sqrt_settle_digits_dbl(
                                 _m, d_tests_moved_d(root, k)),
                             root))
         {
@@ -1193,10 +1193,10 @@ d_tests_sqrt_reach(void)
     // below 4, from 2 and past it: the largest root below 2
     for (k = 0; k < 3; ++k)
     {
-        D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_f_sqrt_settle_digits(
+        D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_sqrt_settle_digits_f(
                                             edges_f[5], starts_f[k]),
                                         g_sqrtf(edges_f[5]))) &&
-                        (d_tests_same_d(d_internal_math_sqrt_settle_digits(
+                        (d_tests_same_dbl(d_internal_math_sqrt_settle_digits_dbl(
                                             edges_d[5], starts_d[k]),
                                         g_sqrt(edges_d[5]))),
                         "sqrt_settle_digits from 2 and past it", starts_d[k]);
@@ -1212,35 +1212,35 @@ d_tests_sqrt_reach(void)
 static void
 d_tests_overloads(void)
 {
-    D_TESTS_EXPECT( (d_tests_same_f(d_math_sqrt_c(2.0f),
-                                    d_math_f_sqrt_c(2.0f))) &&
-                    (d_tests_same_d(d_math_sqrt_c(2.0),
-                                    d_math_sqrt_c(2.0))) &&
-                    (d_tests_same_ld(d_math_sqrt_c(2.0L),
-                                     d_math_ld_sqrt_c(2.0L))) &&
-                    (d_tests_same_f(d_math_sin_c(0.5f),
-                                    d_math_f_sin_c(0.5f))) &&
-                    (d_tests_same_d(d_math_cos_c(0.5),
-                                    d_math_cos_c(0.5))) &&
-                    (d_tests_same_ld(d_math_sin_c(0.5L),
-                                     d_math_ld_sin_c(0.5L))) &&
-                    (d_tests_same_d(d_math_sqrt(2.0), g_sqrt(2.0))) &&
-                    (d_tests_same_d(d_math_cos(0.5), g_cos(0.5))),
+    D_TESTS_EXPECT( (d_tests_same_f(d_math_sqrt_c_dbl(2.0f),
+                                    d_math_sqrt_c_f(2.0f))) &&
+                    (d_tests_same_dbl(d_math_sqrt_c_dbl(2.0),
+                                    d_math_sqrt_c_dbl(2.0))) &&
+                    (d_tests_same_ldbl(d_math_sqrt_c_dbl(2.0L),
+                                     d_math_sqrt_c_ldbl(2.0L))) &&
+                    (d_tests_same_f(d_math_sin_c_dbl(0.5f),
+                                    d_math_sin_c_f(0.5f))) &&
+                    (d_tests_same_dbl(d_math_cos_c_dbl(0.5),
+                                    d_math_cos_c_dbl(0.5))) &&
+                    (d_tests_same_ldbl(d_math_sin_c_dbl(0.5L),
+                                     d_math_sin_c_ldbl(0.5L))) &&
+                    (d_tests_same_dbl(d_math_sqrt_dbl(2.0), g_sqrt(2.0))) &&
+                    (d_tests_same_dbl(d_math_cos_dbl(0.5), g_cos(0.5))),
                     "the C++ overloads are the families' functions", 0);
-    D_TESTS_EXPECT( (d_tests_same_f(d_math_asin_c(0.25f),
-                                    d_math_f_asin_c(0.25f))) &&
-                    (d_tests_same_d(d_math_asin_c(0.25),
-                                    d_math_asin_c(0.25))) &&
-                    (d_tests_same_ld(d_math_asin_c(0.25L),
-                                     d_math_ld_asin_c(0.25L))) &&
-                    (d_tests_same_f(d_math_acos_c(-0.25f),
-                                    d_math_f_acos_c(-0.25f))) &&
-                    (d_tests_same_d(d_math_acos_c(-0.25),
-                                    d_math_acos_c(-0.25))) &&
-                    (d_tests_same_ld(d_math_acos_c(-0.25L),
-                                     d_math_ld_acos_c(-0.25L))) &&
-                    (d_tests_same_d(d_math_asin(0.25), g_asin(0.25))) &&
-                    (d_tests_same_f(d_math_acos(-0.25f), g_acosf(-0.25f))),
+    D_TESTS_EXPECT( (d_tests_same_f(d_math_asin_c_dbl(0.25f),
+                                    d_math_asin_c_f(0.25f))) &&
+                    (d_tests_same_dbl(d_math_asin_c_dbl(0.25),
+                                    d_math_asin_c_dbl(0.25))) &&
+                    (d_tests_same_ldbl(d_math_asin_c_dbl(0.25L),
+                                     d_math_asin_c_ldbl(0.25L))) &&
+                    (d_tests_same_f(d_math_acos_c_dbl(-0.25f),
+                                    d_math_acos_c_f(-0.25f))) &&
+                    (d_tests_same_dbl(d_math_acos_c_dbl(-0.25),
+                                    d_math_acos_c_dbl(-0.25))) &&
+                    (d_tests_same_ldbl(d_math_acos_c_dbl(-0.25L),
+                                     d_math_acos_c_ldbl(-0.25L))) &&
+                    (d_tests_same_dbl(d_math_asin_dbl(0.25), g_asin(0.25))) &&
+                    (d_tests_same_f(d_math_acos_dbl(-0.25f), g_acosf(-0.25f))),
                     "the C++ overloads of asin and acos", 0);
 
     return;
@@ -1253,62 +1253,62 @@ d_tests_overloads(void)
 
 // from C++14, sin_c, cos_c, asin_c and acos_c are constant expressions at
 // every finite argument, the largest of each family among them
-static constexpr float       g_csin_f     = d_math_f_sin_c(FLT_MAX);
-static constexpr double      g_csin_d     = d_math_sin_c(1e22);
-static constexpr double      g_ccos_d     = d_math_cos_c(1e300);
-static constexpr double      g_csin_dmax  = d_math_sin_c(DBL_MAX);
+static constexpr float       g_csin_f     = d_math_sin_c_f(FLT_MAX);
+static constexpr double      g_csin_d     = d_math_sin_c_dbl(1e22);
+static constexpr double      g_ccos_d     = d_math_cos_c_dbl(1e300);
+static constexpr double      g_csin_dmax  = d_math_sin_c_dbl(DBL_MAX);
 static constexpr double      g_csin_mid   =
-    d_math_sin_c(3.9050447212288085e-08);
-static constexpr long double g_csin_ld    = d_math_ld_sin_c(1e22L);
-static constexpr long double g_ccos_ldmax = d_math_ld_cos_c(LDBL_MAX);
-static constexpr float       g_casin_f    = d_math_f_asin_c(0.25f);
-static constexpr double      g_casin_d    = d_math_asin_c(0.9);
-static constexpr long double g_casin_ld   = d_math_ld_asin_c(-0.5L);
+    d_math_sin_c_dbl(3.9050447212288085e-08);
+static constexpr long double g_csin_ld    = d_math_sin_c_ldbl(1e22L);
+static constexpr long double g_ccos_ldmax = d_math_cos_c_ldbl(LDBL_MAX);
+static constexpr float       g_casin_f    = d_math_asin_c_f(0.25f);
+static constexpr double      g_casin_d    = d_math_asin_c_dbl(0.9);
+static constexpr long double g_casin_ld   = d_math_asin_c_ldbl(-0.5L);
 static constexpr double      g_casin_mid  =
-    d_math_asin_c(1.432274675006131e-07);
-static constexpr double      g_casin_sub  = d_math_asin_c(-5e-324);
-static constexpr float       g_cacos_f    = d_math_f_acos_c(-0.75f);
+    d_math_asin_c_dbl(1.432274675006131e-07);
+static constexpr double      g_casin_sub  = d_math_asin_c_dbl(-5e-324);
+static constexpr float       g_cacos_f    = d_math_acos_c_f(-0.75f);
 static constexpr double      g_cacos_d    =
-    d_math_acos_c(-0.9999999999999999);
-static constexpr long double g_cacos_ld   = d_math_ld_acos_c(0.5L);
+    d_math_acos_c_dbl(-0.9999999999999999);
+static constexpr long double g_cacos_ld   = d_math_acos_c_ldbl(0.5L);
 static constexpr double      g_cacos_mid  =
-    d_math_acos_c(0.9999999999998179);
+    d_math_acos_c_dbl(0.9999999999998179);
 
-static_assert(d_math_sin_c(1e22) == (double)-0.8522008497671888,
+static_assert(d_math_sin_c_dbl(1e22) == (double)-0.8522008497671888,
               "sin_c(1e22)");
-static_assert(d_math_cos_c(1e22) == (double)0.523214785395139,
+static_assert(d_math_cos_c_dbl(1e22) == (double)0.523214785395139,
               "cos_c(1e22)");
-static_assert(d_math_sin_c(0.0) == 0.0, "sin_c(0) is 0");
-static_assert(d_math_cos_c(0.0) == 1.0, "cos_c(0) is 1");
-static_assert(d_math_asin_c(0.5) == (double)0.5235987755982989,
+static_assert(d_math_sin_c_dbl(0.0) == 0.0, "sin_c(0) is 0");
+static_assert(d_math_cos_c_dbl(0.0) == 1.0, "cos_c(0) is 1");
+static_assert(d_math_asin_c_dbl(0.5) == (double)0.5235987755982989,
               "asin_c(1/2) is pi/6");
-static_assert(d_math_asin_c(-1.0) == (double)-1.5707963267948966,
+static_assert(d_math_asin_c_dbl(-1.0) == (double)-1.5707963267948966,
               "asin_c(-1) is -pi/2");
-static_assert(d_math_acos_c(0.5) == (double)1.0471975511965979,
+static_assert(d_math_acos_c_dbl(0.5) == (double)1.0471975511965979,
               "acos_c(1/2) is pi/3");
-static_assert(d_math_acos_c(-1.0) == (double)3.141592653589793,
+static_assert(d_math_acos_c_dbl(-1.0) == (double)3.141592653589793,
               "acos_c(-1) is pi");
-static_assert(d_math_acos_c(1.0) == 0.0, "acos_c(1) is 0");
-static_assert(d_math_asin_c(2.0) != d_math_asin_c(2.0),
+static_assert(d_math_acos_c_dbl(1.0) == 0.0, "acos_c(1) is 0");
+static_assert(d_math_asin_c_dbl(2.0) != d_math_asin_c_dbl(2.0),
               "asin_c(2) is NaN");
-static_assert(d_math_asin_c(0.5f) > (float)0.5235f,
+static_assert(d_math_asin_c_dbl(0.5f) > (float)0.5235f,
               "the C++ overloads of asin, float");
 
 // and the last bit of a root settled in digits of 16 bits, which a double
 // takes where dj_math_umax has 32 bits: from a place either side
 static constexpr double      g_csettle_d  =
-    d_internal_math_sqrt_settle_digits(2.0, 1.414213562373095);
+    d_internal_math_sqrt_settle_digits_dbl(2.0, 1.414213562373095);
 static constexpr float       g_csettle_f  =
-    d_internal_math_f_sqrt_settle_digits(3.0f, 1.7320509f);
+    d_internal_math_sqrt_settle_digits_f(3.0f, 1.7320509f);
 
-static_assert(d_internal_math_sqrt_settle_digits(2.0, 1.414213562373095) ==
+static_assert(d_internal_math_sqrt_settle_digits_dbl(2.0, 1.414213562373095) ==
               (double)1.4142135623730951,
               "sqrt_settle_digits: the root of 2, from a place below");
-static_assert(d_internal_math_sqrt_settle_digits(2.25,
+static_assert(d_internal_math_sqrt_settle_digits_dbl(2.25,
                                                  1.4999999999999998) ==
               1.5,
               "sqrt_settle_digits: the root of 2.25 is 1.5");
-static_assert(d_internal_math_f_sqrt_settle_digits(3.0f, 1.7320509f) ==
+static_assert(d_internal_math_sqrt_settle_digits_f(3.0f, 1.7320509f) ==
               (float)1.73205078f,
               "sqrt_settle_digits: the root of 3, float, from a place above");
 
@@ -1336,31 +1336,31 @@ d_tests_constant_evaluation(void)
     volatile double      two   = 2.0;
     volatile float       three = 3.0f;
 
-    D_TESTS_EXPECT( (d_tests_same_f(g_csin_f, d_math_f_sin_c(fmax))) &&
-                    (d_tests_same_d(g_csin_d, d_math_sin_c(e22))) &&
-                    (d_tests_same_d(g_ccos_d, d_math_cos_c(e300))) &&
-                    (d_tests_same_d(g_csin_dmax, d_math_sin_c(dmax))) &&
-                    (d_tests_same_d(g_csin_mid, d_math_sin_c(mid))) &&
-                    (d_tests_same_ld(g_csin_ld, d_math_ld_sin_c(le22))) &&
-                    (d_tests_same_ld(g_ccos_ldmax,
-                                     d_math_ld_cos_c(ldmax))),
+    D_TESTS_EXPECT( (d_tests_same_f(g_csin_f, d_math_sin_c_f(fmax))) &&
+                    (d_tests_same_dbl(g_csin_d, d_math_sin_c_dbl(e22))) &&
+                    (d_tests_same_dbl(g_ccos_d, d_math_cos_c_dbl(e300))) &&
+                    (d_tests_same_dbl(g_csin_dmax, d_math_sin_c_dbl(dmax))) &&
+                    (d_tests_same_dbl(g_csin_mid, d_math_sin_c_dbl(mid))) &&
+                    (d_tests_same_ldbl(g_csin_ld, d_math_sin_c_ldbl(le22))) &&
+                    (d_tests_same_ldbl(g_ccos_ldmax,
+                                     d_math_cos_c_ldbl(ldmax))),
                     "constant evaluation agrees with the run time", 0);
-    D_TESTS_EXPECT( (d_tests_same_f(g_casin_f, d_math_f_asin_c(qf))) &&
-                    (d_tests_same_d(g_casin_d, d_math_asin_c(ninth))) &&
-                    (d_tests_same_ld(g_casin_ld, d_math_ld_asin_c(-halfl))) &&
-                    (d_tests_same_d(g_casin_mid, d_math_asin_c(mid_s))) &&
-                    (d_tests_same_d(g_casin_sub, d_math_asin_c(-least))) &&
-                    (d_tests_same_f(g_cacos_f, d_math_f_acos_c(-tq_f))) &&
-                    (d_tests_same_d(g_cacos_d, d_math_acos_c(-below))) &&
-                    (d_tests_same_ld(g_cacos_ld, d_math_ld_acos_c(halfl))) &&
-                    (d_tests_same_d(g_cacos_mid, d_math_acos_c(mid_c))),
+    D_TESTS_EXPECT( (d_tests_same_f(g_casin_f, d_math_asin_c_f(qf))) &&
+                    (d_tests_same_dbl(g_casin_d, d_math_asin_c_dbl(ninth))) &&
+                    (d_tests_same_ldbl(g_casin_ld, d_math_asin_c_ldbl(-halfl))) &&
+                    (d_tests_same_dbl(g_casin_mid, d_math_asin_c_dbl(mid_s))) &&
+                    (d_tests_same_dbl(g_casin_sub, d_math_asin_c_dbl(-least))) &&
+                    (d_tests_same_f(g_cacos_f, d_math_acos_c_f(-tq_f))) &&
+                    (d_tests_same_dbl(g_cacos_d, d_math_acos_c_dbl(-below))) &&
+                    (d_tests_same_ldbl(g_cacos_ld, d_math_acos_c_ldbl(halfl))) &&
+                    (d_tests_same_dbl(g_cacos_mid, d_math_acos_c_dbl(mid_c))),
                     "constant evaluation agrees with the run time, asin and "
                     "acos", 0);
-    D_TESTS_EXPECT( (d_tests_same_d(g_csettle_d,
-                                    d_internal_math_sqrt_settle_digits(
+    D_TESTS_EXPECT( (d_tests_same_dbl(g_csettle_d,
+                                    d_internal_math_sqrt_settle_digits_dbl(
                                         two, 1.414213562373095))) &&
                     (d_tests_same_f(g_csettle_f,
-                                    d_internal_math_f_sqrt_settle_digits(
+                                    d_internal_math_sqrt_settle_digits_f(
                                         three, 1.7320509f))),
                     "sqrt_settle_digits's constants agree with the run time",
                     0);
@@ -1400,7 +1400,7 @@ main(int _argc, char** _argv)
 #endif
 
     // the plain forms are the C library's
-    D_TESTS_EXPECT(d_math_sqrt(2.0) == sqrt(2.0), "d sqrt", 0);
+    D_TESTS_EXPECT(d_math_sqrt_dbl(2.0) == sqrt(2.0), "d sqrt", 0);
 
     printf("t_elementary: %ld checks, %ld failures\n", g_checks, g_failures);
 

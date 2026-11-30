@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/c/modules/math/exponential_kernels.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*
@@ -52,7 +52,7 @@ TABLE OF CONTENTS
 #include <math.h>            // expf ... expm1l, HUGE_VAL
 // djinterp
 #include "./dd.h"            // dj_math_dd, d_math_dd_two_sum, ...
-#include "./elementary.h"    // d_internal_math_ld_two_sum, *_round_pair
+#include "./elementary.h"    // d_internal_math_two_sum_ldbl, *_round_pair
 #include "./float_order.h"   // d_internal_math_*_pow2, *_binade_of
 #include "./math_common.h"   // D_MATH_FN
 #include "../../../config/c/modules/math/cfg_exponential.h"  // D_CFG_MATH_*_FAST
@@ -92,39 +92,39 @@ TABLE OF CONTENTS
 // exactly, and every small part joins it in the one last rounding, what it
 // rounds off kept.
 
-// dj_internal_math_ld_exp_split
+// dj_internal_math_exp_split_ldbl
 //   struct: exp(x) as (y + y_lo) 2^k, y within an ulp of [1/sqrt(2),
 // sqrt(2)] and y_lo below its last place.
-struct dj_internal_math_ld_exp_split
+struct dj_internal_math_exp_split_ldbl
 {
     long double y;     // exp(x - k ln 2), rounded once
     long double y_lo;  // the rest
     int         k;
 };
 
-// d_internal_math_ld_expm1_series
+// d_internal_math_expm1_series_ldbl
 //   e^_r - 1, |_r| <= ln 2 / 2 (a last place past it does no harm), as high +
 // low: r + r^2/2 + r^3/6 + (r^4/24) q, q = 1 + r/5 (1 + r/6 (...)) from its
 // 26th term in. r^2/2 is exact, r^3/6 a pair - r^3/2 exact, its third with
 // the division's residual - and the three summed exactly, so that the
 // series' rounding is confined to its fourth term on, some r^3/8 of the
 // result below its last place, and only the last sum rounds.
-D_MATH_FN struct dj_internal_math_ld_pair
-d_internal_math_ld_expm1_series(
+D_MATH_FN struct dj_internal_math_pair_ldbl
+d_internal_math_expm1_series_ldbl(
     long double _r
 )
 {
-    const struct dj_internal_math_ld_pair z =
-        d_internal_math_ld_product_exact(_r, _r);
+    const struct dj_internal_math_pair_ldbl z =
+        d_internal_math_product_exact_ldbl(_r, _r);
     // r^2/2, exactly
     const long double half_hi = z.high / 2.0L;
     const long double half_lo = z.low / 2.0L;
     // r^3/2, exactly but for half_lo r, below 2^-2P of it; then its third
-    const struct dj_internal_math_ld_pair cube =
-        d_internal_math_ld_product_exact(half_hi, _r);
+    const struct dj_internal_math_pair_ldbl cube =
+        d_internal_math_product_exact_ldbl(half_hi, _r);
     const long double third_hi = cube.high / 3.0L;
-    const struct dj_internal_math_ld_pair back =
-        d_internal_math_ld_product_exact(third_hi, 3.0L);
+    const struct dj_internal_math_pair_ldbl back =
+        d_internal_math_product_exact_ldbl(third_hi, 3.0L);
     const long double third_lo =
         ((((cube.high - back.high) - back.low) + cube.low) +
          (half_lo * _r)) / 3.0L;
@@ -139,35 +139,35 @@ d_internal_math_ld_expm1_series(
     {
         // r^4/24 q, as (r^3/6)(r/4) q
         const long double fourth = third_hi * ((_r * q) / 4.0L);
-        const struct dj_internal_math_ld_pair head =
-            d_internal_math_ld_two_sum(_r, half_hi);
-        const struct dj_internal_math_ld_pair next =
-            d_internal_math_ld_two_sum(head.high, third_hi);
+        const struct dj_internal_math_pair_ldbl head =
+            d_internal_math_two_sum_ldbl(_r, half_hi);
+        const struct dj_internal_math_pair_ldbl next =
+            d_internal_math_two_sum_ldbl(head.high, third_hi);
         const long double small = ((head.low + next.low) + half_lo) +
                                   (third_lo + fourth);
 
-        return d_internal_math_ld_two_sum(next.high, small);
+        return d_internal_math_two_sum_ldbl(next.high, small);
     }
 }
 
-// d_internal_math_ld_exp_reduced
+// d_internal_math_exp_reduced_ldbl
 //   exp(_r.high + _r.low), |_r.high| <= ln 2 / 2 (a last place past it does
 // no harm), as high + low: high the value rounded once, low the rest. The
 // base-2 exponential's core (section 1.3) reduces its argument to the same.
-D_MATH_FN struct dj_internal_math_ld_pair
-d_internal_math_ld_exp_reduced(
-    struct dj_internal_math_ld_pair _r
+D_MATH_FN struct dj_internal_math_pair_ldbl
+d_internal_math_exp_reduced_ldbl(
+    struct dj_internal_math_pair_ldbl _r
 )
 {
     // e^r - 1 by the series, then e^(r + rlo) = e^r (1 + rlo): 1 + (e^r - 1)
     // exactly, and rlo's term and the series' low part below its last place
-    const struct dj_internal_math_ld_pair e =
-        d_internal_math_ld_expm1_series(_r.high);
-    const struct dj_internal_math_ld_pair one =
-        d_internal_math_ld_two_sum(1.0L, e.high);
+    const struct dj_internal_math_pair_ldbl e =
+        d_internal_math_expm1_series_ldbl(_r.high);
+    const struct dj_internal_math_pair_ldbl one =
+        d_internal_math_two_sum_ldbl(1.0L, e.high);
     const long double small =
         one.low + (e.low + (_r.low * (1.0L + e.high)));
-    struct dj_internal_math_ld_pair result = { 1.0L, 0.0L };
+    struct dj_internal_math_pair_ldbl result = { 1.0L, 0.0L };
 
     // then 1 + (e^r - 1) with them, and what that rounding left (fast
     // two-sum)
@@ -177,10 +177,10 @@ d_internal_math_ld_exp_reduced(
     return result;
 }
 
-// d_internal_math_ld_exp_split_of
+// d_internal_math_exp_split_of_ldbl
 //   exp(_x) as (y + y_lo) 2^k, for |_x| below 2^15: k fits an int.
-D_MATH_FN struct dj_internal_math_ld_exp_split
-d_internal_math_ld_exp_split_of(
+D_MATH_FN struct dj_internal_math_exp_split_ldbl
+d_internal_math_exp_split_of_ldbl(
     long double _x
 )
 {
@@ -192,11 +192,11 @@ d_internal_math_ld_exp_split_of(
     const int         k      = (int)((t < 0.0L) ? (t - 0.5L) : (t + 0.5L));
     const long double kk     = (long double)k;
     // r = x - k ln 2: x - k ln2_hi exact, the second difference's error kept
-    const struct dj_internal_math_ld_pair r =
-        d_internal_math_ld_two_sum(_x - (kk * ln2_hi), -(kk * ln2_lo));
-    const struct dj_internal_math_ld_pair y =
-        d_internal_math_ld_exp_reduced(r);
-    struct dj_internal_math_ld_exp_split result = { 1.0L, 0.0L, 0 };
+    const struct dj_internal_math_pair_ldbl r =
+        d_internal_math_two_sum_ldbl(_x - (kk * ln2_hi), -(kk * ln2_lo));
+    const struct dj_internal_math_pair_ldbl y =
+        d_internal_math_exp_reduced_ldbl(r);
+    struct dj_internal_math_exp_split_ldbl result = { 1.0L, 0.0L, 0 };
 
     result.y    = y.high;
     result.y_lo = y.low;
@@ -214,31 +214,31 @@ d_internal_math_ld_exp_split_of(
 // exact product - and e ln2_hi + 2s is taken exactly, so that only the final
 // addition rounds, and what it rounds off is kept.
 
-// dj_internal_math_ld_log_arg
+// dj_internal_math_log_arg_ldbl
 //   struct: a positive finite value as m 2^exponent, m in [1/sqrt(2),
 // sqrt(2)] - what every family's logarithms hand the kernels.
-struct dj_internal_math_ld_log_arg
+struct dj_internal_math_log_arg_ldbl
 {
     long double m;
     int         exponent;
 };
 
-// dj_internal_math_ld_log_parts
+// dj_internal_math_log_parts_ldbl
 //   struct: log(m) = two_s + two_s_lo + tail, two_s exact and the other two
 // below its last place, for the logarithms in every base.
-struct dj_internal_math_ld_log_parts
+struct dj_internal_math_log_parts_ldbl
 {
     long double two_s;     // 2s
     long double two_s_lo;  // 2 s_lo, what s's rounding left
     long double tail;      // 2s^3 (1/3 + s^2/5 + s^4/7 + ...)
 };
 
-// d_internal_math_ld_log1p_parts_of
+// d_internal_math_log1p_parts_of_ldbl
 //   log(1 + _f), 1 + _f in [1/sqrt(2), sqrt(2)], in its three parts: _f
 // itself is exact, so 1 + _f is never formed, and log1p's core (section 1.5)
 // takes it as it is given.
-D_MATH_FN struct dj_internal_math_ld_log_parts
-d_internal_math_ld_log1p_parts_of(
+D_MATH_FN struct dj_internal_math_log_parts_ldbl
+d_internal_math_log1p_parts_of_ldbl(
     long double _f
 )
 {
@@ -249,13 +249,13 @@ d_internal_math_ld_log1p_parts_of(
     // s = f / (2 + f) as s + s_lo: the residual f - s (u + u_lo), its first
     // product exact
     const long double s      = f / u;
-    const struct dj_internal_math_ld_pair su =
-        d_internal_math_ld_product_exact(s, u);
+    const struct dj_internal_math_pair_ldbl su =
+        d_internal_math_product_exact_ldbl(s, u);
     const long double s_lo   = (((f - su.high) - su.low) - (s * u_lo)) / u;
     const long double z      = s * s;
     long double       h      = 0.0L;
     int               j      = 0;
-    struct dj_internal_math_ld_log_parts result = { 0.0L, 0.0L, 0.0L };
+    struct dj_internal_math_log_parts_ldbl result = { 0.0L, 0.0L, 0.0L };
 
     // 1/3 + z/5 + z^2/7 + ..., from its 24th term in
     for (j = 24; j >= 1; --j)
@@ -270,22 +270,22 @@ d_internal_math_ld_log1p_parts_of(
     return result;
 }
 
-// d_internal_math_ld_log_parts_of
+// d_internal_math_log_parts_of_ldbl
 //   log(_m), _m in [1/sqrt(2), sqrt(2)], in its three parts: log(1 + f) of
 // f = m - 1, exact by Sterbenz's lemma.
-D_MATH_FN struct dj_internal_math_ld_log_parts
-d_internal_math_ld_log_parts_of(
+D_MATH_FN struct dj_internal_math_log_parts_ldbl
+d_internal_math_log_parts_of_ldbl(
     long double _m
 )
 {
-    return d_internal_math_ld_log1p_parts_of(_m - 1.0L);
+    return d_internal_math_log1p_parts_of_ldbl(_m - 1.0L);
 }
 
-// d_internal_math_ld_log_of
+// d_internal_math_log_of_ldbl
 //   log(_m 2^_exponent), _m in [1/sqrt(2), sqrt(2)], as high + low: high the
 // value rounded once, low the rest.
-D_MATH_FN struct dj_internal_math_ld_pair
-d_internal_math_ld_log_of(
+D_MATH_FN struct dj_internal_math_pair_ldbl
+d_internal_math_log_of_ldbl(
     int         _exponent,
     long double _m
 )
@@ -293,17 +293,17 @@ d_internal_math_ld_log_of(
     const long double ln2_hi = 0.69314718036912381649017333984375L;
     const long double ln2_lo = 1.908214929270587816144265680755001344e-10L;
     const long double e      = (long double)_exponent;
-    const struct dj_internal_math_ld_log_parts l =
-        d_internal_math_ld_log_parts_of(_m);
+    const struct dj_internal_math_log_parts_ldbl l =
+        d_internal_math_log_parts_of_ldbl(_m);
     // e ln2_hi is exact (at most 15 bits by 32), and so is its sum with 2s,
     // as a pair
-    const struct dj_internal_math_ld_pair head =
-        d_internal_math_ld_two_sum(e * ln2_hi, l.two_s);
+    const struct dj_internal_math_pair_ldbl head =
+        d_internal_math_two_sum_ldbl(e * ln2_hi, l.two_s);
     const long double small = head.low +
                               (l.two_s_lo + (l.tail + (e * ln2_lo)));
 
     // the head with the small parts, and what that rounding left
-    return d_internal_math_ld_two_sum(head.high, small);
+    return d_internal_math_two_sum_ldbl(head.high, small);
 }
 
 // 1.3    The base-2 exponential's core
@@ -314,10 +314,10 @@ d_internal_math_ld_log_of(
 // and the exponential's series (section 1.1) on it. For an integer x, r is 0
 // and 2^x is 2^k exactly.
 
-// d_internal_math_ld_exp2_split_of
+// d_internal_math_exp2_split_of_ldbl
 //   2^_x as (y + y_lo) 2^k, for |_x| below 2^15: k fits an int.
-D_MATH_FN struct dj_internal_math_ld_exp_split
-d_internal_math_ld_exp2_split_of(
+D_MATH_FN struct dj_internal_math_exp_split_ldbl
+d_internal_math_exp2_split_of_ldbl(
     long double _x
 )
 {
@@ -329,13 +329,13 @@ d_internal_math_ld_exp2_split_of(
     // r = x - k, exact: by Sterbenz's lemma, or x itself where k is 0
     const long double r      = _x - (long double)k;
     // r ln 2 = r ln2_hi + r ln2_lo, the first product exact
-    const struct dj_internal_math_ld_pair p =
-        d_internal_math_ld_product_exact(r, ln2_hi);
-    const struct dj_internal_math_ld_pair u =
-        d_internal_math_ld_two_sum(p.high, p.low + (r * ln2_lo));
-    const struct dj_internal_math_ld_pair y =
-        d_internal_math_ld_exp_reduced(u);
-    struct dj_internal_math_ld_exp_split result = { 1.0L, 0.0L, 0 };
+    const struct dj_internal_math_pair_ldbl p =
+        d_internal_math_product_exact_ldbl(r, ln2_hi);
+    const struct dj_internal_math_pair_ldbl u =
+        d_internal_math_two_sum_ldbl(p.high, p.low + (r * ln2_lo));
+    const struct dj_internal_math_pair_ldbl y =
+        d_internal_math_exp_reduced_ldbl(u);
+    struct dj_internal_math_exp_split_ldbl result = { 1.0L, 0.0L, 0 };
 
     result.y    = y.high;
     result.y_lo = y.low;
@@ -356,10 +356,10 @@ d_internal_math_ld_exp2_split_of(
 // of 10 its exponent as its log10: the pair's error lies far below the half
 // place that would move it.
 
-// d_internal_math_ld_log2_of
+// d_internal_math_log2_of_ldbl
 //   log2(_m 2^_exponent), _m in [1/sqrt(2), sqrt(2)], as high + low.
-D_MATH_FN struct dj_internal_math_ld_pair
-d_internal_math_ld_log2_of(
+D_MATH_FN struct dj_internal_math_pair_ldbl
+d_internal_math_log2_of_ldbl(
     int         _exponent,
     long double _m
 )
@@ -368,25 +368,25 @@ d_internal_math_ld_log2_of(
     const long double c_hi = 1.4426950407214462757110595703125L;
     const long double c_lo = 1.67517131648865110689392137426645954153e-10L;
     const long double c    = c_hi + c_lo;
-    const struct dj_internal_math_ld_log_parts l =
-        d_internal_math_ld_log_parts_of(_m);
+    const struct dj_internal_math_log_parts_ldbl l =
+        d_internal_math_log_parts_of_ldbl(_m);
     // 2s c_hi, exactly; the rest of log(m) log2(e) below it
-    const struct dj_internal_math_ld_pair p =
-        d_internal_math_ld_product_exact(l.two_s, c_hi);
+    const struct dj_internal_math_pair_ldbl p =
+        d_internal_math_product_exact_ldbl(l.two_s, c_hi);
     const long double small = p.low +
                               ((l.two_s * c_lo) +
                                ((l.two_s_lo + l.tail) * c));
     // e + 2s c_hi, exactly
-    const struct dj_internal_math_ld_pair head =
-        d_internal_math_ld_two_sum((long double)_exponent, p.high);
+    const struct dj_internal_math_pair_ldbl head =
+        d_internal_math_two_sum_ldbl((long double)_exponent, p.high);
 
-    return d_internal_math_ld_two_sum(head.high, head.low + small);
+    return d_internal_math_two_sum_ldbl(head.high, head.low + small);
 }
 
-// d_internal_math_ld_log10_of
+// d_internal_math_log10_of_ldbl
 //   log10(_m 2^_exponent), _m in [1/sqrt(2), sqrt(2)], as high + low.
-D_MATH_FN struct dj_internal_math_ld_pair
-d_internal_math_ld_log10_of(
+D_MATH_FN struct dj_internal_math_pair_ldbl
+d_internal_math_log10_of_ldbl(
     int         _exponent,
     long double _m
 )
@@ -399,19 +399,19 @@ d_internal_math_ld_log10_of(
     const long double b_lo = 2.508294671164527633848008229439700580367e-11L;
     const long double b    = b_hi + b_lo;
     const long double e    = (long double)_exponent;
-    const struct dj_internal_math_ld_log_parts l =
-        d_internal_math_ld_log_parts_of(_m);
+    const struct dj_internal_math_log_parts_ldbl l =
+        d_internal_math_log_parts_of_ldbl(_m);
     // 2s b_hi, exactly; the rest of log(m) log10(e) below it
-    const struct dj_internal_math_ld_pair p =
-        d_internal_math_ld_product_exact(l.two_s, b_hi);
+    const struct dj_internal_math_pair_ldbl p =
+        d_internal_math_product_exact_ldbl(l.two_s, b_hi);
     const long double small = p.low +
                               ((l.two_s * b_lo) +
                                ((l.two_s_lo + l.tail) * b));
     // e a_hi (at most 15 bits by 32) + 2s b_hi, exactly
-    const struct dj_internal_math_ld_pair head =
-        d_internal_math_ld_two_sum(e * a_hi, p.high);
+    const struct dj_internal_math_pair_ldbl head =
+        d_internal_math_two_sum_ldbl(e * a_hi, p.high);
 
-    return d_internal_math_ld_two_sum(head.high,
+    return d_internal_math_two_sum_ldbl(head.high,
                                       head.low + (small + (e * a_lo)));
 }
 
@@ -430,22 +430,22 @@ d_internal_math_ld_log10_of(
 // below half the result's last place, and below -(P + 3) ln 2 e^x lies
 // below half of 1's.
 
-// d_internal_math_ld_log_arg_normal
+// d_internal_math_log_arg_normal_ldbl
 //   a positive normal long double as m 2^exponent, m in [1/sqrt(2),
 // sqrt(2)], as the logarithm's core takes it: the long double family's
 // argument (its section 4.1) for a value that needs no lift from the
 // subnormals, which the kernels below, ahead of that family, reach.
-D_MATH_FN struct dj_internal_math_ld_log_arg
-d_internal_math_ld_log_arg_normal(
+D_MATH_FN struct dj_internal_math_log_arg_ldbl
+d_internal_math_log_arg_normal_ldbl(
     long double _v
 )
 {
-    const struct dj_internal_math_ld_binade b =
-        d_internal_math_ld_binade_of(_v);
+    const struct dj_internal_math_binade_ldbl b =
+        d_internal_math_binade_of_ldbl(_v);
     // past sqrt(2), m / 2 and E + 1
     const long double m    = _v / b.power;
     const bool        high = (m > 1.41421356237309504880L);
-    struct dj_internal_math_ld_log_arg result = { 1.0L, 0 };
+    struct dj_internal_math_log_arg_ldbl result = { 1.0L, 0 };
 
     result.m        = high ? (m / 2.0L) : m;
     result.exponent = b.exponent + (high ? 1 : 0);
@@ -453,12 +453,12 @@ d_internal_math_ld_log_arg_normal(
     return result;
 }
 
-// d_internal_math_ld_log1p_of
+// d_internal_math_log1p_of_ldbl
 //   log(1 + _x), _x > -1 finite, as high + low: high the value rounded once,
 // low the rest. _x from 2^-P in magnitude, below which the family's value is
 // _x's own.
-D_MATH_FN struct dj_internal_math_ld_pair
-d_internal_math_ld_log1p_of(
+D_MATH_FN struct dj_internal_math_pair_ldbl
+d_internal_math_log1p_of_ldbl(
     long double _x
 )
 {
@@ -466,42 +466,42 @@ d_internal_math_ld_log1p_of(
     if ( (_x >= -0.29289321881345247559915563789515096L) &&
          (_x <= 0.41421356237309504880168872420969808L) )
     {
-        const struct dj_internal_math_ld_log_parts l =
-            d_internal_math_ld_log1p_parts_of(_x);
+        const struct dj_internal_math_log_parts_ldbl l =
+            d_internal_math_log1p_parts_of_ldbl(_x);
 
-        return d_internal_math_ld_two_sum(l.two_s, l.two_s_lo + l.tail);
+        return d_internal_math_two_sum_ldbl(l.two_s, l.two_s_lo + l.tail);
     }
 
     {
         // 1 + x = u + u_lo, exactly; log(u) + u_lo / u
-        const struct dj_internal_math_ld_pair u =
-            d_internal_math_ld_two_sum(1.0L, _x);
-        const struct dj_internal_math_ld_log_arg arg =
-            d_internal_math_ld_log_arg_normal(u.high);
-        const struct dj_internal_math_ld_pair l =
-            d_internal_math_ld_log_of(arg.exponent, arg.m);
+        const struct dj_internal_math_pair_ldbl u =
+            d_internal_math_two_sum_ldbl(1.0L, _x);
+        const struct dj_internal_math_log_arg_ldbl arg =
+            d_internal_math_log_arg_normal_ldbl(u.high);
+        const struct dj_internal_math_pair_ldbl l =
+            d_internal_math_log_of_ldbl(arg.exponent, arg.m);
 
-        return d_internal_math_ld_two_sum(l.high, l.low + (u.low / u.high));
+        return d_internal_math_two_sum_ldbl(l.high, l.low + (u.low / u.high));
     }
 }
 
-// d_internal_math_ld_log1p_of_pair
+// d_internal_math_log1p_of_pair_ldbl
 //   log(1 + _u.high + _u.low), _u.high > -1, as high + low: log1p's core of
 // the high part, and the low part over 1 + the high part, its own second
 // order below 2^-2P of the result.
-D_MATH_FN struct dj_internal_math_ld_pair
-d_internal_math_ld_log1p_of_pair(
-    struct dj_internal_math_ld_pair _u
+D_MATH_FN struct dj_internal_math_pair_ldbl
+d_internal_math_log1p_of_pair_ldbl(
+    struct dj_internal_math_pair_ldbl _u
 )
 {
-    const struct dj_internal_math_ld_pair l =
-        d_internal_math_ld_log1p_of(_u.high);
+    const struct dj_internal_math_pair_ldbl l =
+        d_internal_math_log1p_of_ldbl(_u.high);
 
-    return d_internal_math_ld_two_sum(l.high,
+    return d_internal_math_two_sum_ldbl(l.high,
                                       l.low + (_u.low / (1.0L + _u.high)));
 }
 
-// d_internal_math_ld_expm1_of
+// d_internal_math_expm1_of_ldbl
 //   e^_x - 1, as high + low, for _x from 2^-P in magnitude, below which the
 // family's value is _x's own, to (P + 2) ln 2, past which it is e^x's, and
 // from -(P + 3) ln 2, below which it is -1. Within ln 2 / 2 the series;
@@ -510,8 +510,8 @@ d_internal_math_ld_log1p_of_pair(
 // 2^k E exact, and 2^k - 1 exact where k is within P of 0, so that the two
 // are summed exactly and nothing magnifies E's error, which e^r's would
 // carry near e^x = 1 (where 2^k e^r - 1 loses e^r's leading bits).
-D_MATH_FN struct dj_internal_math_ld_pair
-d_internal_math_ld_expm1_of(
+D_MATH_FN struct dj_internal_math_pair_ldbl
+d_internal_math_expm1_of_ldbl(
     long double _x
 )
 {
@@ -519,7 +519,7 @@ d_internal_math_ld_expm1_of(
     if ( (_x >= -0.34657359027997265470861606072908828L) &&
          (_x <= 0.34657359027997265470861606072908828L) )
     {
-        return d_internal_math_ld_expm1_series(_x);
+        return d_internal_math_expm1_series_ldbl(_x);
     }
 
     {
@@ -532,17 +532,17 @@ d_internal_math_ld_expm1_of(
         const long double kk     = (long double)k;
         // r = x - k ln 2: x - k ln2_hi exact, the second difference's error
         // kept
-        const struct dj_internal_math_ld_pair r =
-            d_internal_math_ld_two_sum(_x - (kk * ln2_hi), -(kk * ln2_lo));
+        const struct dj_internal_math_pair_ldbl r =
+            d_internal_math_two_sum_ldbl(_x - (kk * ln2_hi), -(kk * ln2_lo));
         // E = e^r - 1: the series at r's high part, and r's low part times
         // e^r
-        const struct dj_internal_math_ld_pair e =
-            d_internal_math_ld_expm1_series(r.high);
-        const struct dj_internal_math_ld_pair big_e =
-            d_internal_math_ld_two_sum(
+        const struct dj_internal_math_pair_ldbl e =
+            d_internal_math_expm1_series_ldbl(r.high);
+        const struct dj_internal_math_pair_ldbl big_e =
+            d_internal_math_two_sum_ldbl(
                 e.high,
                 e.low + (r.low * (1.0L + e.high)));
-        const long double scale = d_internal_math_ld_pow2(k);
+        const long double scale = d_internal_math_pow2_ldbl(k);
         const long double bh    = big_e.high * scale;
         const long double bl    = big_e.low * scale;
 
@@ -550,27 +550,27 @@ d_internal_math_ld_expm1_of(
         if ( (k <= LDBL_MANT_DIG) &&
              (k >= -LDBL_MANT_DIG) )
         {
-            const struct dj_internal_math_ld_pair s =
-                d_internal_math_ld_two_sum(scale - 1.0L, bh);
+            const struct dj_internal_math_pair_ldbl s =
+                d_internal_math_two_sum_ldbl(scale - 1.0L, bh);
 
-            return d_internal_math_ld_two_sum(s.high, s.low + bl);
+            return d_internal_math_two_sum_ldbl(s.high, s.low + bl);
         }
 
         // 2^k far past 1: the 1 among 2^k E's low part
         if (k > 0)
         {
-            const struct dj_internal_math_ld_pair s =
-                d_internal_math_ld_two_sum(scale, bh);
+            const struct dj_internal_math_pair_ldbl s =
+                d_internal_math_two_sum_ldbl(scale, bh);
 
-            return d_internal_math_ld_two_sum(s.high, s.low + (bl - 1.0L));
+            return d_internal_math_two_sum_ldbl(s.high, s.low + (bl - 1.0L));
         }
 
         // 2^k far below 1: -1 and the rest
         {
-            const struct dj_internal_math_ld_pair s =
-                d_internal_math_ld_two_sum(-1.0L, scale + bh);
+            const struct dj_internal_math_pair_ldbl s =
+                d_internal_math_two_sum_ldbl(-1.0L, scale + bh);
 
-            return d_internal_math_ld_two_sum(s.high, s.low + bl);
+            return d_internal_math_two_sum_ldbl(s.high, s.low + bl);
         }
     }
 }

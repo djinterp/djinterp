@@ -12,9 +12,9 @@
 *
 * HOW TO USE
 * ----------
-*   Include it from C or C++. d_isect_ray_aabb and d_isect_ray_triangle test a
-* ray, its origin and direction 3-arrays, against a box or a triangle, with _f
-* and _ld beside them; geometry/ray.hpp is its C++ face.
+*   Include it from C or C++. d_isect_ray_aabb_dbl and d_isect_ray_triangle_dbl
+* test a ray, its origin and direction 3-arrays, against a box or a triangle,
+* with _f and _ld beside them; geometry/ray.hpp is its C++ face.
 *
 * OPTIONS
 * -------
@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/c/modules/math/isect.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*
@@ -56,7 +56,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "./exponential.h"   // d_internal_math_*_infinity
 #include "./math_common.h"   // D_MATH_FN
-#include "./vec.h"           // d_vec_*_sub, _cross, _dot
+#include "./vector.h"           // d_vector_*_sub, _cross, _dot
 
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
@@ -78,14 +78,14 @@ TABLE OF CONTENTS
 // 1.1    A ray against a box and a triangle
 //------------------------------------------------------------------------------
 
-// d_isect_f_ray_aabb
+// d_isect_ray_aabb_f
 //   whether the ray from _origin along _dir meets the box [_box_min,
 // _box_max] at a non-negative parameter, by Kay and Kajiya's slabs; if so,
 // *_t_near and *_t_far are where it enters and leaves (an origin inside the
 // box enters behind it). A direction component within 1e-12 of zero is
 // parallel to its slab, which the origin must then lie between.
 D_MATH_FN bool
-d_isect_f_ray_aabb(
+d_isect_ray_aabb_f(
     const float* _origin,
     const float* _dir,
     const float* _box_min,
@@ -94,8 +94,8 @@ d_isect_f_ray_aabb(
     float*       _t_far
 )
 {
-    float    t_min = -d_internal_math_f_infinity();
-    float    t_max = d_internal_math_f_infinity();
+    float    t_min = -d_internal_math_infinity_f();
+    float    t_max = d_internal_math_infinity_f();
     size_t i     = 0u;
 
     for (i = 0u; i < 3u; ++i)
@@ -162,13 +162,13 @@ d_isect_f_ray_aabb(
     return true;
 }
 
-// d_isect_f_ray_triangle
+// d_isect_ray_triangle_f
 //   whether the ray from _origin along _dir meets the triangle (_v0, _v1,
 // _v2) at a parameter above _epsilon, by Moller and Trumbore's method; if
 // so, *_t_out is the parameter. A ray within _epsilon of the triangle's
 // plane misses it.
 D_MATH_FN bool
-d_isect_f_ray_triangle(
+d_isect_ray_triangle_f(
     const float* _origin,
     const float* _dir,
     const float* _v0,
@@ -185,10 +185,10 @@ d_isect_f_ray_triangle(
     float q[3]     = { (float)0, (float)0, (float)0 };
     float a        = (float)0;
 
-    d_vec_f_sub(edge1, _v1, _v0, 3u);
-    d_vec_f_sub(edge2, _v2, _v0, 3u);
-    d_vec_f_cross_fast(h, _dir, edge2);
-    a = d_vec_f_dot_fast(edge1, h, 3u);
+    d_vector_sub_f(edge1, _v1, _v0, 3u);
+    d_vector_sub_f(edge2, _v2, _v0, 3u);
+    d_vector_cross_fast_f(h, _dir, edge2);
+    a = d_vector_dot_fast_f(edge1, h, 3u);
 
     // parallel to the triangle's plane
     if ( (a > -_epsilon) &&
@@ -203,8 +203,8 @@ d_isect_f_ray_triangle(
         float       v = (float)0;
         float       t = (float)0;
 
-        d_vec_f_sub(s, _origin, _v0, 3u);
-        u = f * d_vec_f_dot_fast(s, h, 3u);
+        d_vector_sub_f(s, _origin, _v0, 3u);
+        u = f * d_vector_dot_fast_f(s, h, 3u);
 
         // outside the edge opposite v2 or v1
         if ( (u < (float)0) ||
@@ -213,8 +213,8 @@ d_isect_f_ray_triangle(
             return false;
         }
 
-        d_vec_f_cross_fast(q, s, edge1);
-        v = f * d_vec_f_dot_fast(_dir, q, 3u);
+        d_vector_cross_fast_f(q, s, edge1);
+        v = f * d_vector_dot_fast_f(_dir, q, 3u);
 
         // outside the remaining edges
         if ( (v < (float)0) ||
@@ -223,7 +223,7 @@ d_isect_f_ray_triangle(
             return false;
         }
 
-        t = f * d_vec_f_dot_fast(edge2, q, 3u);
+        t = f * d_vector_dot_fast_f(edge2, q, 3u);
 
         // only ahead of the origin
         if (t > _epsilon)
@@ -248,14 +248,14 @@ d_isect_f_ray_triangle(
 // 2.1    A ray against a box and a triangle
 //------------------------------------------------------------------------------
 
-// d_isect_ray_aabb
+// d_isect_ray_aabb_dbl
 //   whether the ray from _origin along _dir meets the box [_box_min,
 // _box_max] at a non-negative parameter, by Kay and Kajiya's slabs; if so,
 // *_t_near and *_t_far are where it enters and leaves (an origin inside the
 // box enters behind it). A direction component within 1e-12 of zero is
 // parallel to its slab, which the origin must then lie between.
 D_MATH_FN bool
-d_isect_ray_aabb(
+d_isect_ray_aabb_dbl(
     const double* _origin,
     const double* _dir,
     const double* _box_min,
@@ -264,8 +264,8 @@ d_isect_ray_aabb(
     double*       _t_far
 )
 {
-    double    t_min = -d_internal_math_infinity();
-    double    t_max = d_internal_math_infinity();
+    double    t_min = -d_internal_math_infinity_dbl();
+    double    t_max = d_internal_math_infinity_dbl();
     size_t i     = 0u;
 
     for (i = 0u; i < 3u; ++i)
@@ -332,13 +332,13 @@ d_isect_ray_aabb(
     return true;
 }
 
-// d_isect_ray_triangle
+// d_isect_ray_triangle_dbl
 //   whether the ray from _origin along _dir meets the triangle (_v0, _v1,
 // _v2) at a parameter above _epsilon, by Moller and Trumbore's method; if
 // so, *_t_out is the parameter. A ray within _epsilon of the triangle's
 // plane misses it.
 D_MATH_FN bool
-d_isect_ray_triangle(
+d_isect_ray_triangle_dbl(
     const double* _origin,
     const double* _dir,
     const double* _v0,
@@ -355,10 +355,10 @@ d_isect_ray_triangle(
     double q[3]     = { (double)0, (double)0, (double)0 };
     double a        = (double)0;
 
-    d_vec_sub(edge1, _v1, _v0, 3u);
-    d_vec_sub(edge2, _v2, _v0, 3u);
-    d_vec_cross_fast(h, _dir, edge2);
-    a = d_vec_dot_fast(edge1, h, 3u);
+    d_vector_sub_dbl(edge1, _v1, _v0, 3u);
+    d_vector_sub_dbl(edge2, _v2, _v0, 3u);
+    d_vector_cross_fast_dbl(h, _dir, edge2);
+    a = d_vector_dot_fast_dbl(edge1, h, 3u);
 
     // parallel to the triangle's plane
     if ( (a > -_epsilon) &&
@@ -373,8 +373,8 @@ d_isect_ray_triangle(
         double       v = (double)0;
         double       t = (double)0;
 
-        d_vec_sub(s, _origin, _v0, 3u);
-        u = f * d_vec_dot_fast(s, h, 3u);
+        d_vector_sub_dbl(s, _origin, _v0, 3u);
+        u = f * d_vector_dot_fast_dbl(s, h, 3u);
 
         // outside the edge opposite v2 or v1
         if ( (u < (double)0) ||
@@ -383,8 +383,8 @@ d_isect_ray_triangle(
             return false;
         }
 
-        d_vec_cross_fast(q, s, edge1);
-        v = f * d_vec_dot_fast(_dir, q, 3u);
+        d_vector_cross_fast_dbl(q, s, edge1);
+        v = f * d_vector_dot_fast_dbl(_dir, q, 3u);
 
         // outside the remaining edges
         if ( (v < (double)0) ||
@@ -393,7 +393,7 @@ d_isect_ray_triangle(
             return false;
         }
 
-        t = f * d_vec_dot_fast(edge2, q, 3u);
+        t = f * d_vector_dot_fast_dbl(edge2, q, 3u);
 
         // only ahead of the origin
         if (t > _epsilon)
@@ -418,14 +418,14 @@ d_isect_ray_triangle(
 // 3.1    A ray against a box and a triangle
 //------------------------------------------------------------------------------
 
-// d_isect_ld_ray_aabb
+// d_isect_ray_aabb_ldbl
 //   whether the ray from _origin along _dir meets the box [_box_min,
 // _box_max] at a non-negative parameter, by Kay and Kajiya's slabs; if so,
 // *_t_near and *_t_far are where it enters and leaves (an origin inside the
 // box enters behind it). A direction component within 1e-12 of zero is
 // parallel to its slab, which the origin must then lie between.
 D_MATH_FN bool
-d_isect_ld_ray_aabb(
+d_isect_ray_aabb_ldbl(
     const long double* _origin,
     const long double* _dir,
     const long double* _box_min,
@@ -434,8 +434,8 @@ d_isect_ld_ray_aabb(
     long double*       _t_far
 )
 {
-    long double    t_min = -d_internal_math_ld_infinity();
-    long double    t_max = d_internal_math_ld_infinity();
+    long double    t_min = -d_internal_math_infinity_ldbl();
+    long double    t_max = d_internal_math_infinity_ldbl();
     size_t i     = 0u;
 
     for (i = 0u; i < 3u; ++i)
@@ -502,13 +502,13 @@ d_isect_ld_ray_aabb(
     return true;
 }
 
-// d_isect_ld_ray_triangle
+// d_isect_ray_triangle_ldbl
 //   whether the ray from _origin along _dir meets the triangle (_v0, _v1,
 // _v2) at a parameter above _epsilon, by Moller and Trumbore's method; if
 // so, *_t_out is the parameter. A ray within _epsilon of the triangle's
 // plane misses it.
 D_MATH_FN bool
-d_isect_ld_ray_triangle(
+d_isect_ray_triangle_ldbl(
     const long double* _origin,
     const long double* _dir,
     const long double* _v0,
@@ -525,10 +525,10 @@ d_isect_ld_ray_triangle(
     long double q[3]     = { (long double)0, (long double)0, (long double)0 };
     long double a        = (long double)0;
 
-    d_vec_ld_sub(edge1, _v1, _v0, 3u);
-    d_vec_ld_sub(edge2, _v2, _v0, 3u);
-    d_vec_ld_cross_fast(h, _dir, edge2);
-    a = d_vec_ld_dot_fast(edge1, h, 3u);
+    d_vector_sub_ldbl(edge1, _v1, _v0, 3u);
+    d_vector_sub_ldbl(edge2, _v2, _v0, 3u);
+    d_vector_cross_fast_ldbl(h, _dir, edge2);
+    a = d_vector_dot_fast_ldbl(edge1, h, 3u);
 
     // parallel to the triangle's plane
     if ( (a > -_epsilon) &&
@@ -543,8 +543,8 @@ d_isect_ld_ray_triangle(
         long double       v = (long double)0;
         long double       t = (long double)0;
 
-        d_vec_ld_sub(s, _origin, _v0, 3u);
-        u = f * d_vec_ld_dot_fast(s, h, 3u);
+        d_vector_sub_ldbl(s, _origin, _v0, 3u);
+        u = f * d_vector_dot_fast_ldbl(s, h, 3u);
 
         // outside the edge opposite v2 or v1
         if ( (u < (long double)0) ||
@@ -553,8 +553,8 @@ d_isect_ld_ray_triangle(
             return false;
         }
 
-        d_vec_ld_cross_fast(q, s, edge1);
-        v = f * d_vec_ld_dot_fast(_dir, q, 3u);
+        d_vector_cross_fast_ldbl(q, s, edge1);
+        v = f * d_vector_dot_fast_ldbl(_dir, q, 3u);
 
         // outside the remaining edges
         if ( (v < (long double)0) ||
@@ -563,7 +563,7 @@ d_isect_ld_ray_triangle(
             return false;
         }
 
-        t = f * d_vec_ld_dot_fast(edge2, q, 3u);
+        t = f * d_vector_dot_fast_ldbl(edge2, q, 3u);
 
         // only ahead of the origin
         if (t > _epsilon)
@@ -583,9 +583,9 @@ d_isect_ld_ray_triangle(
 //==============================================================================
 // 4.  ONE NAME FOR EVERY FAMILY (C++)
 //==============================================================================
-// C++ only: the float and long double kernels above under the double
-// kernels' plain names, chosen by argument type, so a C++ template serves
-// float, double and long double alike.
+// C++ only: every family's kernels above under one name, the kernel's
+// own without its family, chosen by argument type, so a C++ template
+// serves float, double and long double alike (S519).
 
 
 D_MATH_FN bool
@@ -598,7 +598,7 @@ d_isect_ray_aabb(
     float*       _t_far
 )
 {
-    return d_isect_f_ray_aabb(_origin,
+    return d_isect_ray_aabb_f(_origin,
                               _dir,
                               _box_min,
                               _box_max,
@@ -617,13 +617,51 @@ d_isect_ray_triangle(
     float*       _t_out
 )
 {
-    return d_isect_f_ray_triangle(_origin,
+    return d_isect_ray_triangle_f(_origin,
                                   _dir,
                                   _v0,
                                   _v1,
                                   _v2,
                                   _epsilon,
                                   _t_out);
+}
+
+D_MATH_FN bool
+d_isect_ray_aabb(
+    const double* _origin,
+    const double* _dir,
+    const double* _box_min,
+    const double* _box_max,
+    double*       _t_near,
+    double*       _t_far
+)
+{
+    return d_isect_ray_aabb_dbl(_origin,
+                                _dir,
+                                _box_min,
+                                _box_max,
+                                _t_near,
+                                _t_far);
+}
+
+D_MATH_FN bool
+d_isect_ray_triangle(
+    const double* _origin,
+    const double* _dir,
+    const double* _v0,
+    const double* _v1,
+    const double* _v2,
+    double        _epsilon,
+    double*       _t_out
+)
+{
+    return d_isect_ray_triangle_dbl(_origin,
+                                    _dir,
+                                    _v0,
+                                    _v1,
+                                    _v2,
+                                    _epsilon,
+                                    _t_out);
 }
 
 D_MATH_FN bool
@@ -636,12 +674,12 @@ d_isect_ray_aabb(
     long double*       _t_far
 )
 {
-    return d_isect_ld_ray_aabb(_origin,
-                               _dir,
-                               _box_min,
-                               _box_max,
-                               _t_near,
-                               _t_far);
+    return d_isect_ray_aabb_ldbl(_origin,
+                                 _dir,
+                                 _box_min,
+                                 _box_max,
+                                 _t_near,
+                                 _t_far);
 }
 
 D_MATH_FN bool
@@ -655,13 +693,13 @@ d_isect_ray_triangle(
     long double*       _t_out
 )
 {
-    return d_isect_ld_ray_triangle(_origin,
-                                   _dir,
-                                   _v0,
-                                   _v1,
-                                   _v2,
-                                   _epsilon,
-                                   _t_out);
+    return d_isect_ray_triangle_ldbl(_origin,
+                                     _dir,
+                                     _v0,
+                                     _v1,
+                                     _v2,
+                                     _epsilon,
+                                     _t_out);
 }
 
 #endif  // __cplusplus

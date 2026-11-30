@@ -13,11 +13,11 @@
 *   - its arithmetic: exact, against the test's own Gaussian rationals, on
 *     random operands, real ones among them, and a quotient by an exact 0 a
 *     pole; past the family G2's long double, flagged; dense, every part
-*     cplx.h's bit for bit, through math::complex<T>, in float, double and
+*     complex_number.h's bit for bit, through math::complex<T>, in float, double and
 *     long double, a real operand taken as itself, so that a zero's sign
 *     survives, and an exact operand its nearest in the other's type;
 *   - -z and |z|: exact where the modulus is rational, the long double
-*     nearest otherwise, and cplx.h's abs_c for dense parts;
+*     nearest otherwise, and complex_number.h's abs_c for dense parts;
 *   - comparison by the parts, a real number's imaginary part 0, unordered
 *     otherwise and for a NaN part; conversion where the imaginary part is
 *     0, never to an exact number;
@@ -52,7 +52,7 @@
 * path:      /tests/djinterp/cpp/modules/math/expr/t_expr_complex_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.31
-*                                                            revised: 2026.11.14
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/cpp/modules/math/expr/complex_kind.hpp"
 // std
@@ -1176,7 +1176,7 @@ namespace
 
     // d_tests_dense_arithmetic_in
     //   random operands of Type, complex and real, each operation the bits
-    // of math::complex<T>'s, cplx.h's.
+    // of math::complex<T>'s, complex_number.h's.
     template<typename Type>
     bool
     d_tests_dense_arithmetic_in()
@@ -1224,7 +1224,7 @@ namespace
     {
         D_TESTS_EXPECT( d_tests_dense_arithmetic_in<float>(),
                         "float: every sum, difference, product and quotient "
-                        "cplx.h's, bit for bit, a real operand its _real "
+                        "complex_number.h's, bit for bit, a real operand its _real "
                         "form's");
         D_TESTS_EXPECT( d_tests_dense_arithmetic_in<double>(),
                         "double: the same");
@@ -1320,7 +1320,7 @@ namespace
         }
 
         D_TESTS_EXPECT( all,
-                        "|z| of dense parts: cplx.h's abs_c, bit for bit");
+                        "|z| of dense parts: complex_number.h's abs_c, bit for bit");
 
         // the sum of the squares past the family: G2's, flagged
         const dj_math_imax most = std::numeric_limits<dj_math_imax>::max();

@@ -4,7 +4,7 @@
 * Tests for what step 23's second part, in its second chunk, chunk 42, made
 * of complex numbers in the language (math/expr/function_table.hpp,
 * evaluate.hpp): exp2, log2, log10, log1p and expm1 of a complex number,
-* cplx.h's own from chunk 42 (S342).
+* complex_number.h's own from chunk 42 (S342).
 *   - dense values: each of the five, of random complex arguments in float,
 *     double and long double, the face's bits, as a value and in a complex
 *     type; an exact argument's long double;
@@ -31,7 +31,7 @@
 * path:      /tests/djinterp/cpp/modules/math/expr/t_expr_complex_five_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.02
-*                                                            revised: 2026.11.14
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/cpp/modules/math/expr/evaluate.hpp"
 // std
@@ -96,7 +96,7 @@ namespace
 #include <limits>   // std::numeric_limits
 #include <string>   // std::string
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/math/float_order.h"        // d_math_ld_steps
+#include "../../../../../../inc/djinterp/c/modules/math/float_order.h"        // d_math_steps_ldbl
 #include "../../../../../../inc/djinterp/cpp/modules/math/expr/complex_kind.hpp"   // the kind
 #include "../../../../../../inc/djinterp/cpp/modules/math/expr/function_table.hpp"  // the tables
 #include "../../../../../../inc/djinterp/cpp/modules/math/expr/parse.hpp"     // expr_parse
@@ -379,8 +379,8 @@ namespace
         long double _b
     )
     {
-        return ( (_a <= _b) ? d_math_ld_steps(_a, _b)
-                            : d_math_ld_steps(_b, _a) );
+        return ( (_a <= _b) ? d_math_steps_ldbl(_a, _b)
+                            : d_math_steps_ldbl(_b, _a) );
     }
 
     // d_tests_read

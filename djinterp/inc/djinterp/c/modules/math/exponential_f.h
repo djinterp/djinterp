@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/c/modules/math/exponential_f.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*
@@ -53,7 +53,7 @@ TABLE OF CONTENTS
 #include <math.h>            // expf ... expm1l, HUGE_VAL
 // djinterp
 #include "./dd.h"            // dj_math_dd, d_math_dd_two_sum, ...
-#include "./elementary.h"    // d_internal_math_ld_two_sum, *_round_pair
+#include "./elementary.h"    // d_internal_math_two_sum_ldbl, *_round_pair
 #include "./float_order.h"   // d_internal_math_*_pow2, *_binade_of
 #include "./math_common.h"   // D_MATH_FN
 #include "../../../config/c/modules/math/cfg_exponential.h"  // D_CFG_MATH_*_FAST
@@ -77,23 +77,23 @@ TABLE OF CONTENTS
 // 2.1    Internal helpers
 //------------------------------------------------------------------------------
 
-// d_internal_math_f_infinity
+// d_internal_math_infinity_f
 //   +inf: HUGE_VAL, which C89 and C++98 both define and which is +inf wherever
 // the type has one - a constant, so that no overflow is evaluated to make it
 // (GCC refuses one in a constant expression).
 D_MATH_FN float
-d_internal_math_f_infinity(void)
+d_internal_math_infinity_f(void)
 {
     return (float)HUGE_VAL;
 }
 
-// d_internal_math_f_exp_scale
+// d_internal_math_exp_scale_f
 //   a kernel's (y + y_lo) 2^k (section 1.1 or 1.3), y within an ulp of
 // [1/sqrt(2), sqrt(2)], scaled by 2^k and rounded once to the family: +inf
 // past the largest finite value, +0 below half the least subnormal.
 D_MATH_FN float
-d_internal_math_f_exp_scale(
-    struct dj_internal_math_ld_exp_split _split
+d_internal_math_exp_scale_f(
+    struct dj_internal_math_exp_split_ldbl _split
 )
 {
     const int k = _split.k;
@@ -102,7 +102,7 @@ d_internal_math_f_exp_scale(
     // EMAX + 1
     if (k > FLT_MAX_EXP)
     {
-        return d_internal_math_f_infinity();
+        return d_internal_math_infinity_f();
     }
 
     // at k = EMAX, finite only if y rounds below 1, and then exactly
@@ -110,14 +110,14 @@ d_internal_math_f_exp_scale(
     if (k == FLT_MAX_EXP)
     {
         const float top =
-            d_internal_math_f_round_pair(_split.y, _split.y_lo);
+            d_internal_math_round_pair_f(_split.y, _split.y_lo);
 
         if (top >= (float)1)
         {
-            return d_internal_math_f_infinity();
+            return d_internal_math_infinity_f();
         }
 
-        return (top + top) * d_internal_math_f_pow2(FLT_MAX_EXP - 1);
+        return (top + top) * d_internal_math_pow2_f(FLT_MAX_EXP - 1);
     }
 
     // y below 1.42: under half the least subnormal from k = EMIN - P - 2
@@ -131,8 +131,8 @@ d_internal_math_f_exp_scale(
         // too where long double's range is wider than the family's, and the
         // pair is then rounded once, into the subnormals included -
         // otherwise the second is that rounding, of y alone
-        const long double a    = d_internal_math_ld_pow2(k / 2);
-        const long double b    = d_internal_math_ld_pow2(k - (k / 2));
+        const long double a    = d_internal_math_pow2_ldbl(k / 2);
+        const long double b    = d_internal_math_pow2_ldbl(k - (k / 2));
         const long double half = _split.y * a;
         const long double lo   = (_split.y_lo * a) * b;
         long double       hi   = half * b;
@@ -158,16 +158,16 @@ d_internal_math_f_exp_scale(
             }
         }
 
-        return d_internal_math_f_round_pair(hi, lo);
+        return d_internal_math_round_pair_f(hi, lo);
     }
 }
 
-// d_internal_math_f_log_arg_of
+// d_internal_math_log_arg_of_f
 //   a positive, finite, nonzero _x as m 2^e with m in [1/sqrt(2), sqrt(2)],
 // exactly: a subnormal first scaled into the normal range, then the binade
 // found by its search (float_order.h).
-D_MATH_FN struct dj_internal_math_ld_log_arg
-d_internal_math_f_log_arg_of(
+D_MATH_FN struct dj_internal_math_log_arg_ldbl
+d_internal_math_log_arg_of_f(
     float _x
 )
 {
@@ -175,13 +175,13 @@ d_internal_math_f_log_arg_of(
     const int lift = (_x < FLT_MIN) ? FLT_MANT_DIG : 0;
     // then value = m 2^E with m in [1, 2), exactly
     const float value =
-        (lift > 0) ? (_x * d_internal_math_f_pow2(lift)) : _x;
-    const struct dj_internal_math_f_binade b =
-        d_internal_math_f_binade_of(value);
+        (lift > 0) ? (_x * d_internal_math_pow2_f(lift)) : _x;
+    const struct dj_internal_math_binade_f b =
+        d_internal_math_binade_of_f(value);
     // past sqrt(2), m / 2 and E + 1
     const long double m    = (long double)(value / b.power);
     const bool        high = (m > 1.41421356237309504880L);
-    struct dj_internal_math_ld_log_arg result = { 1.0L, 0 };
+    struct dj_internal_math_log_arg_ldbl result = { 1.0L, 0 };
 
     result.m        = high ? (m / 2.0L) : m;
     result.exponent = (b.exponent - lift) + (high ? 1 : 0);
@@ -197,7 +197,7 @@ d_internal_math_f_log_arg_of(
 // below half the least subnormal +0; NaN gives NaN. exp is the C library's.
 
 D_MATH_FN float
-d_math_f_exp_c(
+d_math_exp_c_f(
     float _x
 )
 {
@@ -213,7 +213,7 @@ d_math_f_exp_c(
     // half the least subnormal, -inf among them: the bounds keep k an int
     if (x > ((long double)(FLT_MAX_EXP + 1) * 0.6932L))
     {
-        return d_internal_math_f_infinity();
+        return d_internal_math_infinity_f();
     }
 
     if (x < ((long double)(FLT_MIN_EXP - FLT_MANT_DIG - 2) * 0.6932L))
@@ -221,11 +221,11 @@ d_math_f_exp_c(
         return (float)0;
     }
 
-    return d_internal_math_f_exp_scale(d_internal_math_ld_exp_split_of(x));
+    return d_internal_math_exp_scale_f(d_internal_math_exp_split_of_ldbl(x));
 }
 
 D_MATH_FN_RT float
-d_math_f_exp(
+d_math_exp_f(
     float _x
 )
 {
@@ -245,7 +245,7 @@ d_math_f_exp(
 // +inf, and a negative value or NaN gives NaN. log is the C library's.
 
 D_MATH_FN float
-d_math_f_log_c(
+d_math_log_c_f(
     float _x
 )
 {
@@ -259,27 +259,27 @@ d_math_f_log_c(
     // zero, of either sign, has -inf
     if (_x == (float)0)
     {
-        return -d_internal_math_f_infinity();
+        return -d_internal_math_infinity_f();
     }
 
     // a negative value has none
     if (_x < (float)0)
     {
-        return d_internal_math_f_nan();
+        return d_internal_math_nan_f();
     }
 
     {
-        const struct dj_internal_math_ld_log_arg arg =
-            d_internal_math_f_log_arg_of(_x);
-        const struct dj_internal_math_ld_pair result =
-            d_internal_math_ld_log_of(arg.exponent, arg.m);
+        const struct dj_internal_math_log_arg_ldbl arg =
+            d_internal_math_log_arg_of_f(_x);
+        const struct dj_internal_math_pair_ldbl result =
+            d_internal_math_log_of_ldbl(arg.exponent, arg.m);
 
-        return d_internal_math_f_round_pair(result.high, result.low);
+        return d_internal_math_round_pair_f(result.high, result.low);
     }
 }
 
 D_MATH_FN_RT float
-d_math_f_log(
+d_math_log_f(
     float _x
 )
 {
@@ -301,7 +301,7 @@ d_math_f_log(
 // exp2_c.
 
 D_MATH_FN float
-d_math_f_exp2_c(
+d_math_exp2_c_f(
     float _x
 )
 {
@@ -317,7 +317,7 @@ d_math_f_exp2_c(
     // least subnormal, -inf among them: the bounds keep k an int
     if (x > (long double)(FLT_MAX_EXP + 1))
     {
-        return d_internal_math_f_infinity();
+        return d_internal_math_infinity_f();
     }
 
     if (x < (long double)(FLT_MIN_EXP - FLT_MANT_DIG - 2))
@@ -325,12 +325,12 @@ d_math_f_exp2_c(
         return (float)0;
     }
 
-    return d_internal_math_f_exp_scale(
-        d_internal_math_ld_exp2_split_of(x));
+    return d_internal_math_exp_scale_f(
+        d_internal_math_exp2_split_of_ldbl(x));
 }
 
 D_MATH_FN_RT float
-d_math_f_exp2(
+d_math_exp2_f(
     float _x
 )
 {
@@ -338,7 +338,7 @@ d_math_f_exp2(
     return std::exp2(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no exp2: the pure-arithmetic form serves
-    return d_math_f_exp2_c(_x);
+    return d_math_exp2_c_f(_x);
 #else
     return exp2f(_x);
 #endif
@@ -355,7 +355,7 @@ d_math_f_exp2(
 // library's; C++ before C++11 has no log2, and there log2 is log2_c.
 
 D_MATH_FN float
-d_math_f_log2_c(
+d_math_log2_c_f(
     float _x
 )
 {
@@ -369,27 +369,27 @@ d_math_f_log2_c(
     // zero, of either sign, has -inf
     if (_x == (float)0)
     {
-        return -d_internal_math_f_infinity();
+        return -d_internal_math_infinity_f();
     }
 
     // a negative value has none
     if (_x < (float)0)
     {
-        return d_internal_math_f_nan();
+        return d_internal_math_nan_f();
     }
 
     {
-        const struct dj_internal_math_ld_log_arg arg =
-            d_internal_math_f_log_arg_of(_x);
-        const struct dj_internal_math_ld_pair result =
-            d_internal_math_ld_log2_of(arg.exponent, arg.m);
+        const struct dj_internal_math_log_arg_ldbl arg =
+            d_internal_math_log_arg_of_f(_x);
+        const struct dj_internal_math_pair_ldbl result =
+            d_internal_math_log2_of_ldbl(arg.exponent, arg.m);
 
-        return d_internal_math_f_round_pair(result.high, result.low);
+        return d_internal_math_round_pair_f(result.high, result.low);
     }
 }
 
 D_MATH_FN_RT float
-d_math_f_log2(
+d_math_log2_f(
     float _x
 )
 {
@@ -397,14 +397,14 @@ d_math_f_log2(
     return std::log2(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no log2: the pure-arithmetic form serves
-    return d_math_f_log2_c(_x);
+    return d_math_log2_c_f(_x);
 #else
     return log2f(_x);
 #endif
 }
 
 D_MATH_FN float
-d_math_f_log10_c(
+d_math_log10_c_f(
     float _x
 )
 {
@@ -418,27 +418,27 @@ d_math_f_log10_c(
     // zero, of either sign, has -inf
     if (_x == (float)0)
     {
-        return -d_internal_math_f_infinity();
+        return -d_internal_math_infinity_f();
     }
 
     // a negative value has none
     if (_x < (float)0)
     {
-        return d_internal_math_f_nan();
+        return d_internal_math_nan_f();
     }
 
     {
-        const struct dj_internal_math_ld_log_arg arg =
-            d_internal_math_f_log_arg_of(_x);
-        const struct dj_internal_math_ld_pair result =
-            d_internal_math_ld_log10_of(arg.exponent, arg.m);
+        const struct dj_internal_math_log_arg_ldbl arg =
+            d_internal_math_log_arg_of_f(_x);
+        const struct dj_internal_math_pair_ldbl result =
+            d_internal_math_log10_of_ldbl(arg.exponent, arg.m);
 
-        return d_internal_math_f_round_pair(result.high, result.low);
+        return d_internal_math_round_pair_f(result.high, result.low);
     }
 }
 
 D_MATH_FN_RT float
-d_math_f_log10(
+d_math_log10_f(
     float _x
 )
 {
@@ -459,11 +459,11 @@ d_math_f_log10(
 // the C library's; C++ before C++11 has none, and there log1p is log1p_c.
 
 D_MATH_FN float
-d_math_f_log1p_c(
+d_math_log1p_c_f(
     float _x
 )
 {
-    const long double tiny = d_internal_math_ld_pow2(-LDBL_MANT_DIG);
+    const long double tiny = d_internal_math_pow2_ldbl(-LDBL_MANT_DIG);
 
     // NaN, +inf, and the values that are their own
     if ( (_x != _x) ||
@@ -477,20 +477,20 @@ d_math_f_log1p_c(
     // -1 has -inf, and below it there is none
     if (_x <= (float)-1)
     {
-        return (_x == (float)-1) ? -d_internal_math_f_infinity()
-                               : d_internal_math_f_nan();
+        return (_x == (float)-1) ? -d_internal_math_infinity_f()
+                               : d_internal_math_nan_f();
     }
 
     {
-        const struct dj_internal_math_ld_pair result =
-            d_internal_math_ld_log1p_of((long double)_x);
+        const struct dj_internal_math_pair_ldbl result =
+            d_internal_math_log1p_of_ldbl((long double)_x);
 
-        return d_internal_math_f_round_pair(result.high, result.low);
+        return d_internal_math_round_pair_f(result.high, result.low);
     }
 }
 
 D_MATH_FN_RT float
-d_math_f_log1p(
+d_math_log1p_f(
     float _x
 )
 {
@@ -498,7 +498,7 @@ d_math_f_log1p(
     return std::log1p(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no log1p: the pure-arithmetic form serves
-    return d_math_f_log1p_c(_x);
+    return d_math_log1p_c_f(_x);
 #else
     return log1pf(_x);
 #endif
@@ -514,12 +514,12 @@ d_math_f_log1p(
 // has none, and there expm1 is expm1_c.
 
 D_MATH_FN float
-d_math_f_expm1_c(
+d_math_expm1_c_f(
     float _x
 )
 {
     const long double x    = (long double)_x;
-    const long double tiny = d_internal_math_ld_pow2(-LDBL_MANT_DIG);
+    const long double tiny = d_internal_math_pow2_ldbl(-LDBL_MANT_DIG);
 
     // NaN, and the values that are their own
     if ( (_x != _x) ||
@@ -538,19 +538,19 @@ d_math_f_expm1_c(
     // far above 0: the 1 lies below half of e^x's last place
     if (x > ((long double)(LDBL_MANT_DIG + 2) * 0.6931L))
     {
-        return d_math_f_exp_c(_x);
+        return d_math_exp_c_f(_x);
     }
 
     {
-        const struct dj_internal_math_ld_pair result =
-            d_internal_math_ld_expm1_of(x);
+        const struct dj_internal_math_pair_ldbl result =
+            d_internal_math_expm1_of_ldbl(x);
 
-        return d_internal_math_f_round_pair(result.high, result.low);
+        return d_internal_math_round_pair_f(result.high, result.low);
     }
 }
 
 D_MATH_FN_RT float
-d_math_f_expm1(
+d_math_expm1_f(
     float _x
 )
 {
@@ -558,7 +558,7 @@ d_math_f_expm1(
     return std::expm1(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no expm1: the pure-arithmetic form serves
-    return d_math_f_expm1_c(_x);
+    return d_math_expm1_c_f(_x);
 #else
     return expm1f(_x);
 #endif

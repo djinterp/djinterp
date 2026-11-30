@@ -550,7 +550,7 @@ TABLE OF CONTENTS
 #define DJINTERP_C_MATH_COORD_H 1
 
 // djinterp
-#include "./circular.h"      // d_math_sin, _cos and their _c forms, double's
+#include "./circular.h"      // d_math_sin_dbl, _cos and their _c forms, double's
 #include "./elementary.h"    // d_math_*_sqrt, _sin, _cos and their _c forms
 #include "./math_common.h"   // D_MATH_FN
 #include "./remainder.h"     // d_math_*_fmod_c
@@ -568,29 +568,29 @@ _CC = ("const @T@*", "_c")
 _CA = ("const @T@*", "_a")
 _CB = ("const @T@*", "_b")
 COORD_OVERLOADS = [
-    ("D_MATH_FN", "@T@", "d_coord_normalize_angle", [("@T@", "_angle")]),
-    ("D_MATH_FN", "void", "d_coord_polar_canonicalize", [_CO, _CP]),
-    ("D_MATH_FN", "void", "d_coord_cylindrical_canonicalize", [_CO, _CP]),
-    ("D_MATH_FN", "void", "d_coord_spherical_canonicalize", [_CO, _CP]),
+    ("D_MATH_FN", "@T@", "d_coord_normalize_angle_dbl", [("@T@", "_angle")]),
+    ("D_MATH_FN", "void", "d_coord_polar_canonicalize_dbl", [_CO, _CP]),
+    ("D_MATH_FN", "void", "d_coord_cylindrical_canonicalize_dbl", [_CO, _CP]),
+    ("D_MATH_FN", "void", "d_coord_spherical_canonicalize_dbl", [_CO, _CP]),
 ]
 for _f, _m in (("_c", "D_MATH_FN"), ("", "D_MATH_FN_RT")):
     COORD_OVERLOADS += [
-        (_m, "void", "d_coord_polar_to_cartesian" + _f, [_CO, _CP]),
-        (_m, "void", "d_coord_polar_from_cartesian" + _f, [_CO, _CC]),
-        (_m, "@T@", "d_coord_polar_distance" + _f, [_CA, _CB]),
-        (_m, "void", "d_coord_cylindrical_to_cartesian" + _f, [_CO, _CP]),
-        (_m, "void", "d_coord_cylindrical_from_cartesian" + _f, [_CO, _CC]),
-        (_m, "void", "d_coord_cylindrical_to_spherical" + _f, [_CO, _CP]),
-        (_m, "void", "d_coord_spherical_to_cylindrical" + _f, [_CO, _CP]),
-        (_m, "@T@", "d_coord_cylindrical_distance" + _f, [_CA, _CB]),
-        (_m, "@T@", "d_coord_cylindrical_norm" + _f, [_CP]),
-        (_m, "void", "d_coord_spherical_to_cartesian" + _f, [_CO, _CP]),
-        (_m, "void", "d_coord_spherical_from_cartesian" + _f, [_CO, _CC]),
-        (_m, "@T@", "d_coord_spherical_distance" + _f, [_CA, _CB]),
-        (_m, "@T@", "d_coord_spherical_angular_distance" + _f, [_CA, _CB]),
-        (_m, "void", "d_coord_spherical_scale_factors" + _f, [_CO, _CP]),
-        (_m, "@T@", "d_coord_spherical_jacobian" + _f, [_CP]),
-        (_m, "void", "d_coord_spherical_gradient_scale" + _f, [_CO, _CP]),
+        (_m, "void", "d_coord_polar_to_cartesian" + _f + "_dbl", [_CO, _CP]),
+        (_m, "void", "d_coord_polar_from_cartesian" + _f + "_dbl", [_CO, _CC]),
+        (_m, "@T@", "d_coord_polar_distance" + _f + "_dbl", [_CA, _CB]),
+        (_m, "void", "d_coord_cylindrical_to_cartesian" + _f + "_dbl", [_CO, _CP]),
+        (_m, "void", "d_coord_cylindrical_from_cartesian" + _f + "_dbl", [_CO, _CC]),
+        (_m, "void", "d_coord_cylindrical_to_spherical" + _f + "_dbl", [_CO, _CP]),
+        (_m, "void", "d_coord_spherical_to_cylindrical" + _f + "_dbl", [_CO, _CP]),
+        (_m, "@T@", "d_coord_cylindrical_distance" + _f + "_dbl", [_CA, _CB]),
+        (_m, "@T@", "d_coord_cylindrical_norm" + _f + "_dbl", [_CP]),
+        (_m, "void", "d_coord_spherical_to_cartesian" + _f + "_dbl", [_CO, _CP]),
+        (_m, "void", "d_coord_spherical_from_cartesian" + _f + "_dbl", [_CO, _CC]),
+        (_m, "@T@", "d_coord_spherical_distance" + _f + "_dbl", [_CA, _CB]),
+        (_m, "@T@", "d_coord_spherical_angular_distance" + _f + "_dbl", [_CA, _CB]),
+        (_m, "void", "d_coord_spherical_scale_factors" + _f + "_dbl", [_CO, _CP]),
+        (_m, "@T@", "d_coord_spherical_jacobian" + _f + "_dbl", [_CP]),
+        (_m, "void", "d_coord_spherical_gradient_scale" + _f + "_dbl", [_CO, _CP]),
     ]
 
 
@@ -599,28 +599,28 @@ _A3 = lambda n: ("const @T@*", n, 3)
 _O2 = ("@T@*", "_out", 2)
 _O3 = ("@T@*", "_out", 3)
 COORD_AUTO = [
-    ("void", "d_coord_polar_to_cartesian", [_O2, _A2("_p")]),
-    ("void", "d_coord_polar_from_cartesian", [_O2, _A2("_c")]),
-    ("@T@", "d_coord_polar_distance", [_A2("_a"), _A2("_b")]),
-    ("void", "d_coord_cylindrical_to_cartesian", [_O3, _A3("_p")]),
-    ("void", "d_coord_cylindrical_from_cartesian", [_O3, _A3("_c")]),
-    ("void", "d_coord_cylindrical_to_spherical", [_O3, _A3("_p")]),
-    ("void", "d_coord_spherical_to_cylindrical", [_O3, _A3("_p")]),
-    ("@T@", "d_coord_cylindrical_distance", [_A3("_a"), _A3("_b")]),
-    ("@T@", "d_coord_cylindrical_norm", [_A3("_p")]),
-    ("void", "d_coord_spherical_to_cartesian", [_O3, _A3("_p")]),
-    ("void", "d_coord_spherical_from_cartesian", [_O3, _A3("_c")]),
-    ("@T@", "d_coord_spherical_distance", [_A3("_a"), _A3("_b")]),
-    ("@T@", "d_coord_spherical_angular_distance", [_A3("_a"), _A3("_b")]),
-    ("void", "d_coord_spherical_scale_factors", [_O3, _A3("_p")]),
-    ("@T@", "d_coord_spherical_jacobian", [_A3("_p")]),
-    ("void", "d_coord_spherical_gradient_scale", [_O3, _A3("_p")]),
+    ("void", "d_coord_polar_to_cartesian_dbl", [_O2, _A2("_p")]),
+    ("void", "d_coord_polar_from_cartesian_dbl", [_O2, _A2("_c")]),
+    ("@T@", "d_coord_polar_distance_dbl", [_A2("_a"), _A2("_b")]),
+    ("void", "d_coord_cylindrical_to_cartesian_dbl", [_O3, _A3("_p")]),
+    ("void", "d_coord_cylindrical_from_cartesian_dbl", [_O3, _A3("_c")]),
+    ("void", "d_coord_cylindrical_to_spherical_dbl", [_O3, _A3("_p")]),
+    ("void", "d_coord_spherical_to_cylindrical_dbl", [_O3, _A3("_p")]),
+    ("@T@", "d_coord_cylindrical_distance_dbl", [_A3("_a"), _A3("_b")]),
+    ("@T@", "d_coord_cylindrical_norm_dbl", [_A3("_p")]),
+    ("void", "d_coord_spherical_to_cartesian_dbl", [_O3, _A3("_p")]),
+    ("void", "d_coord_spherical_from_cartesian_dbl", [_O3, _A3("_c")]),
+    ("@T@", "d_coord_spherical_distance_dbl", [_A3("_a"), _A3("_b")]),
+    ("@T@", "d_coord_spherical_angular_distance_dbl", [_A3("_a"), _A3("_b")]),
+    ("void", "d_coord_spherical_scale_factors_dbl", [_O3, _A3("_p")]),
+    ("@T@", "d_coord_spherical_jacobian_dbl", [_A3("_p")]),
+    ("void", "d_coord_spherical_gradient_scale_dbl", [_O3, _A3("_p")]),
 ]
 COORD_EXACT = [
-    ("@T@", "d_coord_normalize_angle", [("@T@", "_angle", None)]),
-    ("void", "d_coord_polar_canonicalize", [_O2, _A2("_p")]),
-    ("void", "d_coord_cylindrical_canonicalize", [_O3, _A3("_p")]),
-    ("void", "d_coord_spherical_canonicalize", [_O3, _A3("_p")]),
+    ("@T@", "d_coord_normalize_angle_dbl", [("@T@", "_angle", None)]),
+    ("void", "d_coord_polar_canonicalize_dbl", [_O2, _A2("_p")]),
+    ("void", "d_coord_cylindrical_canonicalize_dbl", [_O3, _A3("_p")]),
+    ("void", "d_coord_spherical_canonicalize_dbl", [_O3, _A3("_p")]),
 ]
 
 
@@ -638,7 +638,7 @@ def coord():
         "constant expression from C++14, the plain one on the C library's. The",
         "angles' canonical forms are exact, so one form serves.",
     ]
-    text = banner("coord.h", lines, DATE, "2026.11.24")
+    text = banner("coord.h", lines, DATE, "2026.11.28")
     text += "\n" + COORD_HEAD
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):
         upper = prose.upper()

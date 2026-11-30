@@ -365,7 +365,7 @@ d_decomp_@S@_qt_mul(
 // blocks of two brought to standard form (dlanv2), so that each complex
 // pair is exactly conjugate and each real eigenvalue's imaginary part
 // exactly +0; then the eigenvectors from the Schur form by back-substitution
-// (dtrevc), back-transformed (dgebak). The eigenvalues are cplx.h's complex
+// (dtrevc), back-transformed (dgebak). The eigenvalues are complex_number.h's complex
 // numbers, ascending by real part, then by imaginary part. The scaling is
 // exact, so 2^k A has 2^k times A's eigenvalues, bit for bit, barring
 // overflow and underflow. The rotation Hessenberg form and an eigenvector
@@ -586,7 +586,7 @@ d_internal_decomp_@S@_swap_isolated(
 // system perturbs rather than fails; *_scale, at most 1, is chosen so that
 // X does not overflow, and *_xnorm receives X's largest magnitude (|re| +
 // |im| where complex). Gaussian elimination with complete pivoting for 2 by
-// 2; complex quotients are cplx.h's.
+// 2; complex quotients are complex_number.h's.
 D_MATH_FN_KERNEL void
 d_internal_decomp_@S@_small_solve(
     size_t     _na,

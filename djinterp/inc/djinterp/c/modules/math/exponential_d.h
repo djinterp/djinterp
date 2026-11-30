@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/c/modules/math/exponential_d.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*
@@ -49,7 +49,7 @@ TABLE OF CONTENTS
 #include <math.h>            // expf ... expm1l, HUGE_VAL
 // djinterp
 #include "./dd.h"            // dj_math_dd, d_math_dd_two_sum, ...
-#include "./elementary.h"    // d_internal_math_ld_two_sum, *_round_pair
+#include "./elementary.h"    // d_internal_math_two_sum_ldbl, *_round_pair
 #include "./float_order.h"   // d_internal_math_*_pow2, *_binade_of
 #include "./math_common.h"   // D_MATH_FN
 #include "../../../config/c/modules/math/cfg_exponential.h"  // D_CFG_MATH_*_FAST
@@ -73,23 +73,23 @@ TABLE OF CONTENTS
 // 3.1    Internal helpers
 //------------------------------------------------------------------------------
 
-// d_internal_math_infinity
+// d_internal_math_infinity_dbl
 //   +inf: HUGE_VAL, which C89 and C++98 both define and which is +inf wherever
 // the type has one - a constant, so that no overflow is evaluated to make it
 // (GCC refuses one in a constant expression).
 D_MATH_FN double
-d_internal_math_infinity(void)
+d_internal_math_infinity_dbl(void)
 {
     return (double)HUGE_VAL;
 }
 
-// d_internal_math_exp_scale
+// d_internal_math_exp_scale_dbl
 //   a kernel's (y + y_lo) 2^k (section 1.1 or 1.3), y within an ulp of
 // [1/sqrt(2), sqrt(2)], scaled by 2^k and rounded once to the family: +inf
 // past the largest finite value, +0 below half the least subnormal.
 D_MATH_FN double
-d_internal_math_exp_scale(
-    struct dj_internal_math_ld_exp_split _split
+d_internal_math_exp_scale_dbl(
+    struct dj_internal_math_exp_split_ldbl _split
 )
 {
     const int k = _split.k;
@@ -98,7 +98,7 @@ d_internal_math_exp_scale(
     // EMAX + 1
     if (k > DBL_MAX_EXP)
     {
-        return d_internal_math_infinity();
+        return d_internal_math_infinity_dbl();
     }
 
     // at k = EMAX, finite only if y rounds below 1, and then exactly
@@ -106,14 +106,14 @@ d_internal_math_exp_scale(
     if (k == DBL_MAX_EXP)
     {
         const double top =
-            d_internal_math_round_pair(_split.y, _split.y_lo);
+            d_internal_math_round_pair_dbl(_split.y, _split.y_lo);
 
         if (top >= (double)1)
         {
-            return d_internal_math_infinity();
+            return d_internal_math_infinity_dbl();
         }
 
-        return (top + top) * d_internal_math_pow2(DBL_MAX_EXP - 1);
+        return (top + top) * d_internal_math_pow2_dbl(DBL_MAX_EXP - 1);
     }
 
     // y below 1.42: under half the least subnormal from k = EMIN - P - 2
@@ -127,8 +127,8 @@ d_internal_math_exp_scale(
         // too where long double's range is wider than the family's, and the
         // pair is then rounded once, into the subnormals included -
         // otherwise the second is that rounding, of y alone
-        const long double a    = d_internal_math_ld_pow2(k / 2);
-        const long double b    = d_internal_math_ld_pow2(k - (k / 2));
+        const long double a    = d_internal_math_pow2_ldbl(k / 2);
+        const long double b    = d_internal_math_pow2_ldbl(k - (k / 2));
         const long double half = _split.y * a;
         const long double lo   = (_split.y_lo * a) * b;
         long double       hi   = half * b;
@@ -154,16 +154,16 @@ d_internal_math_exp_scale(
             }
         }
 
-        return d_internal_math_round_pair(hi, lo);
+        return d_internal_math_round_pair_dbl(hi, lo);
     }
 }
 
-// d_internal_math_log_arg_of
+// d_internal_math_log_arg_of_dbl
 //   a positive, finite, nonzero _x as m 2^e with m in [1/sqrt(2), sqrt(2)],
 // exactly: a subnormal first scaled into the normal range, then the binade
 // found by its search (float_order.h).
-D_MATH_FN struct dj_internal_math_ld_log_arg
-d_internal_math_log_arg_of(
+D_MATH_FN struct dj_internal_math_log_arg_ldbl
+d_internal_math_log_arg_of_dbl(
     double _x
 )
 {
@@ -171,13 +171,13 @@ d_internal_math_log_arg_of(
     const int lift = (_x < DBL_MIN) ? DBL_MANT_DIG : 0;
     // then value = m 2^E with m in [1, 2), exactly
     const double value =
-        (lift > 0) ? (_x * d_internal_math_pow2(lift)) : _x;
-    const struct dj_internal_math_binade b =
-        d_internal_math_binade_of(value);
+        (lift > 0) ? (_x * d_internal_math_pow2_dbl(lift)) : _x;
+    const struct dj_internal_math_binade_dbl b =
+        d_internal_math_binade_of_dbl(value);
     // past sqrt(2), m / 2 and E + 1
     const long double m    = (long double)(value / b.power);
     const bool        high = (m > 1.41421356237309504880L);
-    struct dj_internal_math_ld_log_arg result = { 1.0L, 0 };
+    struct dj_internal_math_log_arg_ldbl result = { 1.0L, 0 };
 
     result.m        = high ? (m / 2.0L) : m;
     result.exponent = (b.exponent - lift) + (high ? 1 : 0);
@@ -229,10 +229,10 @@ d_internal_math_log_arg_of(
 // Outside 2^-53 < |x| <= 708 it is exp_c, and where double is evaluated
 // wider than double, the C library's exp (S490). It is the C library's exp
 // too where cfg_exponential.h's D_CFG_MATH_EXP_FAST says so, for the build;
-// d_math_exp_fast_with takes either form call by call, at run time, as
+// d_math_exp_fast_with_dbl takes either form call by call, at run time, as
 // its argument names it (S505, S506).
 
-#define D_INTERNAL_MATH_D_EXP_TABLE                                            \
+#define D_INTERNAL_MATH_EXP_TABLE_DBL                                            \
     {                                                                          \
         1.0,                                                                   \
         0.0,                                                                   \
@@ -749,14 +749,14 @@ d_internal_math_log_arg_of(
     }
 
 #ifdef __cplusplus
-// dj_internal_math_exp_table
+// dj_internal_math_exp_table_dbl
 //   struct: the table as a template's static member, so that every
 // translation unit shares one copy and a constant evaluation can read it.
 template <int Unused>
-struct dj_internal_math_exp_table
+struct dj_internal_math_exp_table_dbl
 {
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    static constexpr double value[512] = D_INTERNAL_MATH_D_EXP_TABLE;
+    static constexpr double value[512] = D_INTERNAL_MATH_EXP_TABLE_DBL;
 #else
     static const double value[512];
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -764,40 +764,40 @@ struct dj_internal_math_exp_table
 
 #if !D_ENV_LANG_IS_CPP11_OR_HIGHER
 template <int Unused>
-const double dj_internal_math_exp_table<Unused>::value[512] =
-    D_INTERNAL_MATH_D_EXP_TABLE;
+const double dj_internal_math_exp_table_dbl<Unused>::value[512] =
+    D_INTERNAL_MATH_EXP_TABLE_DBL;
 #elif !D_ENV_LANG_IS_CPP17_OR_HIGHER
 template <int Unused>
-constexpr double dj_internal_math_exp_table<Unused>::value[512];
+constexpr double dj_internal_math_exp_table_dbl<Unused>::value[512];
 #endif
 #endif  // __cplusplus
 
-// d_internal_math_exp_t
+// d_internal_math_exp_t_dbl
 //   the table's _index-th value: 2^(j/128)'s high part at 4 j, its low part
 // at 4 j + 1, the high part rounded to a multiple of 2^-25 at 4 j + 2, and the
 // rest of the high part at 4 j + 3, each exact as written. In C a function's
 // own table, so that a translation unit that never reaches it holds none.
 D_MATH_FN double
-d_internal_math_exp_t(
+d_internal_math_exp_t_dbl(
     int _index
 )
 {
 #ifdef __cplusplus
-    return dj_internal_math_exp_table<0>::value[_index];
+    return dj_internal_math_exp_table_dbl<0>::value[_index];
 #else
-    static const double table[512] = D_INTERNAL_MATH_D_EXP_TABLE;
+    static const double table[512] = D_INTERNAL_MATH_EXP_TABLE_DBL;
 
     return table[_index];
 #endif  // __cplusplus
 }
 
-// d_internal_math_exp_pow2
+// d_internal_math_exp_pow2_dbl
 //   2^_e for _e from -1022 to 1023, exact: from its bits where the language
 // can read a double's - a union in C, gcc's and clang's __builtin_bit_cast
 // in C++, a constant expression there - and by float_order.h's squarings
 // elsewhere.
 D_MATH_FN double
-d_internal_math_exp_pow2(
+d_internal_math_exp_pow2_dbl(
     int _e
 )
 {
@@ -815,14 +815,14 @@ d_internal_math_exp_pow2(
         defined(D_INTERNAL_MATH_HAS_BIT_CAST) )
     return __builtin_bit_cast(double, ((uint64_t)(_e + 1023)) << 52);
 #else
-    return d_internal_math_pow2(_e);
+    return d_internal_math_pow2_dbl(_e);
 #endif
 }
 
-// dj_internal_math_exp_arg
+// dj_internal_math_exp_arg_dbl
 //   struct: x reduced: x = (128 e + j) ln2/128 + r1 + r2, but for less than
 // 2^-113.9; |r1| < 0.00271, |r2| < 2^-61.
-struct dj_internal_math_exp_arg
+struct dj_internal_math_exp_arg_dbl
 {
     double k;   // 128 e + j
     int    e;
@@ -831,24 +831,24 @@ struct dj_internal_math_exp_arg
     double r2;
 };
 
-// dj_internal_math_exp_result
+// dj_internal_math_exp_result_dbl
 //   struct: a phase's answer: decided, and the correctly rounded value, or
 // not decided.
-struct dj_internal_math_exp_result
+struct dj_internal_math_exp_result_dbl
 {
     bool   decided;
     double value;
 };
 
-// d_internal_math_exp_arg_of
+// d_internal_math_exp_arg_of_dbl
 //   _x, |_x| at most 745.14, reduced. k is the integer nearest t = x 128/ln2,
 // t rounded or not (fused), so |k| < 2^18; x - k L1 is exact, a multiple of
 // x's ulp below 2^-8 where k is not 0, and x where it is; k L1 and k L2 are
 // exact, L1 and L2 of 35 bits; so x - k L1 - k L2 is exactly r1 + r2's first
 // form, and k L3 adds below 2^-114. j and e are k's remainder and quotient
 // by 128, taken from k + 2^18, which is positive.
-D_MATH_FN struct dj_internal_math_exp_arg
-d_internal_math_exp_arg_of(
+D_MATH_FN struct dj_internal_math_exp_arg_dbl
+d_internal_math_exp_arg_of_dbl(
     double _x
 )
 {
@@ -864,7 +864,7 @@ d_internal_math_exp_arg_of(
     const double k     = (t + shift) - shift;
     const int    kb    = (int)k + 262144;
     const struct dj_math_dd r = d_math_dd_two_sum(_x - (k * l1), -(k * l2));
-    struct dj_internal_math_exp_arg result = { 0.0, 0, 0, 0.0, 0.0 };
+    struct dj_internal_math_exp_arg_dbl result = { 0.0, 0, 0, 0.0, 0.0 };
 
     result.k  = k;
     result.j  = kb & 127;
@@ -875,25 +875,25 @@ d_internal_math_exp_arg_of(
     return result;
 }
 
-// d_internal_math_exp_times_pow2
+// d_internal_math_exp_times_pow2_dbl
 //   _y 2^_e, exact, where the result is normal: _e from -1022 to 1024, 1024
 // only where _y < 1.
 D_MATH_FN double
-d_internal_math_exp_times_pow2(
+d_internal_math_exp_times_pow2_dbl(
     double _y,
     int    _e
 )
 {
     return (_e > 1023)
-        ? ((_y * 2.0) * d_internal_math_exp_pow2(_e - 1))
-        : (_y * d_internal_math_exp_pow2(_e));
+        ? ((_y * 2.0) * d_internal_math_exp_pow2_dbl(_e - 1))
+        : (_y * d_internal_math_exp_pow2_dbl(_e));
 }
 
-// d_internal_math_exp_side
+// d_internal_math_exp_side_dbl
 //   where _d lies against -1/2 and 1/2: -1 below, 1 above, 0 between, 2 at
 // either.
 D_MATH_FN int
-d_internal_math_exp_side(
+d_internal_math_exp_side_dbl(
     double _d
 )
 {
@@ -905,7 +905,7 @@ d_internal_math_exp_side(
     return (_d > 0.5) ? 1 : ((_d < -0.5) ? -1 : 0);
 }
 
-// d_internal_math_exp_subnormal
+// d_internal_math_exp_subnormal_dbl
 //   (_yh + _yl) 2^_e rounded to a multiple of the least subnormal, 2^-1074,
 // where that is the rounding - the result below 2^-1021 - and the exact
 // value is within _err of _yh + _yl, |_yl| < |_yh|: decided where both ends
@@ -913,8 +913,8 @@ d_internal_math_exp_side(
 // Fast2Sum; z = y 2^(e + 1074), below 2^52, is scaled exactly; n0, the
 // integer nearest zh, is exact by the shift, and zh - n0 by Sterbenz's
 // lemma.
-D_MATH_FN struct dj_internal_math_exp_result
-d_internal_math_exp_subnormal(
+D_MATH_FN struct dj_internal_math_exp_result_dbl
+d_internal_math_exp_subnormal_dbl(
     double _yh,
     double _yl,
     double _err,
@@ -924,18 +924,18 @@ d_internal_math_exp_subnormal(
     // 2^52
     const double shift = 4503599627370496.0;
     // 2^-1074, the least subnormal, as 2^-1022 2^-52
-    const double least = d_internal_math_exp_pow2(-1022) *
+    const double least = d_internal_math_exp_pow2_dbl(-1022) *
                          (1.0 / 4503599627370496.0);
-    const double scale = d_internal_math_exp_pow2(_e + 1074);
+    const double scale = d_internal_math_exp_pow2_dbl(_e + 1074);
     const struct dj_math_dd y = d_math_dd_fast_two_sum(_yh, _yl);
     const double zh    = y.high * scale;
     const double zl    = y.low * scale;
     const double ez    = _err * scale;
     const double n0    = (zh + shift) - shift;
     const double d0    = zh - n0;
-    const int    lo    = d_internal_math_exp_side(d0 + (zl - ez));
-    const int    hi    = d_internal_math_exp_side(d0 + (zl + ez));
-    struct dj_internal_math_exp_result result = { false, 0.0 };
+    const int    lo    = d_internal_math_exp_side_dbl(d0 + (zl - ez));
+    const int    hi    = d_internal_math_exp_side_dbl(d0 + (zl + ez));
+    struct dj_internal_math_exp_result_dbl result = { false, 0.0 };
 
     if ( (lo == hi) && (lo != 2) )
     {
@@ -946,58 +946,58 @@ d_internal_math_exp_subnormal(
     return result;
 }
 
-// d_internal_math_exp_decide
+// d_internal_math_exp_decide_dbl
 //   (_yh + _yl) 2^_e rounded once, where the exact value is within _err of
 // _yh + _yl, _yh in [0.99, 2.01]: decided where both ends of the interval
 // round alike, in the normal range directly and below it by
 // d_internal_math_exp_sub.
-D_MATH_FN struct dj_internal_math_exp_result
-d_internal_math_exp_decide(
+D_MATH_FN struct dj_internal_math_exp_result_dbl
+d_internal_math_exp_decide_dbl(
     double _yh,
     double _yl,
     double _err,
     int    _e
 )
 {
-    struct dj_internal_math_exp_result result = { false, 0.0 };
+    struct dj_internal_math_exp_result_dbl result = { false, 0.0 };
     const double low  = _yh + (_yl - _err);
     const double high = _yh + (_yl + _err);
 
     // below 2^-1022, or within an ulp of it: the subnormals' rounding
     if ( (_e < -1022) || ( (_e == -1022) && (low < 1.0) ) )
     {
-        return d_internal_math_exp_subnormal(_yh, _yl, _err, _e);
+        return d_internal_math_exp_subnormal_dbl(_yh, _yl, _err, _e);
     }
 
     if (low == high)
     {
         result.decided = true;
-        result.value   = d_internal_math_exp_times_pow2(low, _e);
+        result.value   = d_internal_math_exp_times_pow2_dbl(low, _e);
     }
 
     return result;
 }
 
-// dj_internal_math_exp_estimate
+// dj_internal_math_exp_estimate_dbl
 //   struct: the first phase's pair, high + low, and the bound err on its
 // distance from exp(x) 2^-e.
-struct dj_internal_math_exp_estimate
+struct dj_internal_math_exp_estimate_dbl
 {
     double high;
     double low;
     double err;
 };
 
-// d_internal_math_exp_estimate_of
+// d_internal_math_exp_estimate_of_dbl
 //   exp(x) 2^-e from _a in doubles: e^r1 - 1 - r1 = r1^2 q(r1), q of degree 3
 // (Sollya's), within 2^-63.66; T r1 split so that its high product, 26 bits
 // by 27, is exact, T's split read from the table; T + T r1 taken exactly by
 // Fast2Sum. Within 2^-63.5 of exp(x), relatively (proofs/exp_phase1.g): err
 // is 2^-63 times the result's high part. Where k is 0, T is 1 and the bound
 // shrinks with x^2: 2^-46 z + 2^-52 (|lo| + |b|) (proofs/exp_phase1_n0.g).
-D_MATH_FN struct dj_internal_math_exp_estimate
-d_internal_math_exp_estimate_of(
-    struct dj_internal_math_exp_arg _a
+D_MATH_FN struct dj_internal_math_exp_estimate_dbl
+d_internal_math_exp_estimate_of_dbl(
+    struct dj_internal_math_exp_arg_dbl _a
 )
 {
     const double c2  = (9007199254740823.0 / 18014398509481984.0);
@@ -1006,10 +1006,10 @@ d_internal_math_exp_estimate_of(
     const double c5  = (300239992816461.0 / 36028797018963968.0);
     // 1.5 2^17: it rounds r1 to a multiple of 2^-35
     const double s35 = 196608.0;
-    const double thi = d_internal_math_exp_t(4 * _a.j);
-    const double tlo = d_internal_math_exp_t((4 * _a.j) + 1);
-    const double t1  = d_internal_math_exp_t((4 * _a.j) + 2);
-    const double t2  = d_internal_math_exp_t((4 * _a.j) + 3);
+    const double thi = d_internal_math_exp_t_dbl(4 * _a.j);
+    const double tlo = d_internal_math_exp_t_dbl((4 * _a.j) + 1);
+    const double t1  = d_internal_math_exp_t_dbl((4 * _a.j) + 2);
+    const double t2  = d_internal_math_exp_t_dbl((4 * _a.j) + 3);
     const double r1  = _a.r1;
     const double z   = r1 * r1;
     const double q   = c2 + (r1 * (c3 + (r1 * (c4 + (r1 * c5)))));
@@ -1020,7 +1020,7 @@ d_internal_math_exp_estimate_of(
                        (tlo * (1.0 + r1));
     const struct dj_math_dd h = d_math_dd_fast_two_sum(thi, t1 * rh);
     const double lo  = h.low + b;
-    struct dj_internal_math_exp_estimate result = { 0.0, 0.0, 0.0 };
+    struct dj_internal_math_exp_estimate_dbl result = { 0.0, 0.0, 0.0 };
 
     result.high = h.high;
     result.low  = lo;
@@ -1033,29 +1033,29 @@ d_internal_math_exp_estimate_of(
     return result;
 }
 
-// d_internal_math_exp_phase1
+// d_internal_math_exp_phase1_dbl
 //   exp(x) from _a in doubles: the estimate, rounded where its bound allows,
 // in the normal range or the subnormals'.
-D_MATH_FN struct dj_internal_math_exp_result
-d_internal_math_exp_phase1(
-    struct dj_internal_math_exp_arg _a
+D_MATH_FN struct dj_internal_math_exp_result_dbl
+d_internal_math_exp_phase1_dbl(
+    struct dj_internal_math_exp_arg_dbl _a
 )
 {
-    const struct dj_internal_math_exp_estimate one =
-        d_internal_math_exp_estimate_of(_a);
+    const struct dj_internal_math_exp_estimate_dbl one =
+        d_internal_math_exp_estimate_of_dbl(_a);
 
-    return d_internal_math_exp_decide(one.high, one.low, one.err, _a.e);
+    return d_internal_math_exp_decide_dbl(one.high, one.low, one.err, _a.e);
 }
 
-// d_internal_math_exp_phase2
+// d_internal_math_exp_phase2_dbl
 //   exp(x) from _a in pairs of doubles: r = rH + rL exactly; e^rH - 1 by the
 // polynomial rH + rH^2/2 + rH^3 P(rH), P of degree 6 (Sollya's), within
 // 2^-110.3, its tail in doubles and its first coefficients as pairs; then
 // rL (1 + E) and T (1 + E). Within 2^-101.2 of exp(x), absolutely, the
 // result below 2.01 (proofs/exp_phase2.g): tested against 2^-100.
-D_MATH_FN struct dj_internal_math_exp_result
-d_internal_math_exp_phase2(
-    struct dj_internal_math_exp_arg _a
+D_MATH_FN struct dj_internal_math_exp_result_dbl
+d_internal_math_exp_phase2_dbl(
+    struct dj_internal_math_exp_arg_dbl _a
 )
 {
     const struct dj_math_dd a3 = {
@@ -1071,8 +1071,8 @@ d_internal_math_exp_phase2(
     const double a7 = (7320136538561653.0 / 36893488147419103232.0);
     const double a8 = (7320137581072413.0 / 295147905179352825856.0);
     const double a9 = (3249674713582607.0 / 1180591620717411303424.0);
-    const struct dj_math_dd t  = { d_internal_math_exp_t(4 * _a.j),
-                                   d_internal_math_exp_t((4 * _a.j) + 1) };
+    const struct dj_math_dd t  = { d_internal_math_exp_t_dbl(4 * _a.j),
+                                   d_internal_math_exp_t_dbl((4 * _a.j) + 1) };
     const struct dj_math_dd r  = d_math_dd_two_sum(_a.r1, _a.r2);
     const double            rh = r.high;
     const double            tt =
@@ -1088,7 +1088,7 @@ d_internal_math_exp_phase2(
     const struct dj_math_dd e2 = d_math_dd_add_d(e, r.low + (r.low * e.high));
     const struct dj_math_dd y  = d_math_dd_add(t, d_math_dd_mul(t, e2));
 
-    return d_internal_math_exp_decide(y.high, y.low,
+    return d_internal_math_exp_decide_dbl(y.high, y.low,
                                       1.0 / 1267650600228229401496703205376.0,
                                       _a.e);
 }
@@ -1106,14 +1106,14 @@ d_internal_math_exp_phase2(
 // exponential misses a rounding boundary, relatively, so the computed value
 // rounds as the exact one does.
 
-// D_INTERNAL_MATH_D_EXP_DIGITS_A, D_INTERNAL_MATH_D_EXP_DIGITS_B
+// D_INTERNAL_MATH_EXP_DIGITS_A_DBL, D_INTERNAL_MATH_EXP_DIGITS_B_DBL
 //   the third phase's digits, in hexadecimal: ln2/128 times 2^240, rounded
 // down, in 60 digits, then for j from 0 to 127 2^(j/128) times 2^224, rounded
 // down, in 57 digits each; the first 3,708 digits, to j = 63, in the first
 // literal, the rest in the second, each within C99's 4,095 characters. String
 // literals, as elementary.h's digits of 2/pi are, read only by the third
 // phase.
-#define D_INTERNAL_MATH_D_EXP_DIGITS_A                                         \
+#define D_INTERNAL_MATH_EXP_DIGITS_A_DBL                                         \
     "0162e42fefa39ef35793c7673007e5ed5e81e6864ce5316c5b141a2eb"                \
     "717100000000000000000000000000000000000000000000000000000"                \
     "00010163da9fb33356d84a66ae336dcdfa4003ec04c360be24040786a"                \
@@ -1181,7 +1181,7 @@ d_internal_math_exp_phase2(
     "99e168155d44ca973081c57227b9f32706bfe4e627d809a85dcc663c8"                \
     "7fd"
 
-#define D_INTERNAL_MATH_D_EXP_DIGITS_B                                         \
+#define D_INTERNAL_MATH_EXP_DIGITS_B_DBL                                         \
     "16a09e667f3bcc908b2fb1366ea957d3e3adec17512775099da2f590b"                \
     "16c012750bdabeed76a99800f4f33fdeb8b0ecd831106f57b3cfe706b"                \
     "16dfb23c651a2ef220e2cbe1bbaa834b3f11577ceefbe6c1c410a1cee"                \
@@ -1247,39 +1247,39 @@ d_internal_math_exp_phase2(
     "1fa7c1819e90d82e90a7e74b263c1dc060c36f7650b4c0f233a450b6c"                \
     "1fd3c22b8f71f10975ba4b32bcf3a5e12d269d8ad7c1a4a8874ea45db"
 
-// dj_internal_math_exp_fixed
+// dj_internal_math_exp_fixed_dbl
 //   struct: a nonnegative value, the sum of limb[i] 2^(16 i - 224), each
 // limb below 2^16.
-struct dj_internal_math_exp_fixed
+struct dj_internal_math_exp_fixed_dbl
 {
     unsigned long limb[16];
 };
 
-// d_internal_math_exp_digit
+// d_internal_math_exp_digit_dbl
 //   the value of the hexadecimal digit at _at of the third phase's digits.
 D_MATH_FN unsigned long
-d_internal_math_exp_digit(
+d_internal_math_exp_digit_dbl(
     int _at
 )
 {
-    const char c = (_at < 3708) ? D_INTERNAL_MATH_D_EXP_DIGITS_A[_at]
-                                : D_INTERNAL_MATH_D_EXP_DIGITS_B[_at - 3708];
+    const char c = (_at < 3708) ? D_INTERNAL_MATH_EXP_DIGITS_A_DBL[_at]
+                                : D_INTERNAL_MATH_EXP_DIGITS_B_DBL[_at - 3708];
 
     return (c <= '9') ? (unsigned long)(c - '0')
                       : (unsigned long)((c - 'a') + 10);
 }
 
-// d_internal_math_exp_fixed_read
+// d_internal_math_exp_fixed_read_dbl
 //   the value of _count digits at _at, the last of weight 2^(16 _shift):
 // limbs from the last digit up, each of 4 digits.
-D_MATH_FN struct dj_internal_math_exp_fixed
-d_internal_math_exp_fixed_read(
+D_MATH_FN struct dj_internal_math_exp_fixed_dbl
+d_internal_math_exp_fixed_read_dbl(
     int _at,
     int _count,
     int _shift
 )
 {
-    struct dj_internal_math_exp_fixed result = { { 0 } };
+    struct dj_internal_math_exp_fixed_dbl result = { { 0 } };
     int i = 0;
 
     for (i = 0; i < _count; ++i)
@@ -1287,17 +1287,17 @@ d_internal_math_exp_fixed_read(
         const int place = (_count - 1) - i;
         const int limb  = _shift + (place / 4);
 
-        result.limb[limb] |= d_internal_math_exp_digit(_at + i)
+        result.limb[limb] |= d_internal_math_exp_digit_dbl(_at + i)
                              << (4 * (place % 4));
     }
 
     return result;
 }
 
-// d_internal_math_exp_fixed_carry
+// d_internal_math_exp_fixed_carry_dbl
 //   _limbs carried, from the first, so that each but the last is below 2^16.
 D_MATH_FN void
-d_internal_math_exp_fixed_carry(
+d_internal_math_exp_fixed_carry_dbl(
     unsigned long* _limbs,
     int            _count
 )
@@ -1316,16 +1316,16 @@ d_internal_math_exp_fixed_carry(
     return;
 }
 
-// d_internal_math_exp_fixed_mul
+// d_internal_math_exp_fixed_mul_dbl
 //   _a _b, the product's lowest 224 bits dropped: truncated, below the exact
 // product by less than 2^-224.
-D_MATH_FN struct dj_internal_math_exp_fixed
-d_internal_math_exp_fixed_mul(
-    struct dj_internal_math_exp_fixed _a,
-    struct dj_internal_math_exp_fixed _b
+D_MATH_FN struct dj_internal_math_exp_fixed_dbl
+d_internal_math_exp_fixed_mul_dbl(
+    struct dj_internal_math_exp_fixed_dbl _a,
+    struct dj_internal_math_exp_fixed_dbl _b
 )
 {
-    struct dj_internal_math_exp_fixed result = { { 0 } };
+    struct dj_internal_math_exp_fixed_dbl result = { { 0 } };
     unsigned long column[33] = { 0 };
     int i = 0;
     int j = 0;
@@ -1340,7 +1340,7 @@ d_internal_math_exp_fixed_mul(
             column[i + j + 1] += p >> 16;
         }
 
-        d_internal_math_exp_fixed_carry(column, 33);
+        d_internal_math_exp_fixed_carry_dbl(column, 33);
     }
 
     for (i = 0; i < 16; ++i)
@@ -1351,15 +1351,15 @@ d_internal_math_exp_fixed_mul(
     return result;
 }
 
-// d_internal_math_exp_fixed_div
+// d_internal_math_exp_fixed_div_dbl
 //   _a / _k, truncated, _k small.
-D_MATH_FN struct dj_internal_math_exp_fixed
-d_internal_math_exp_fixed_div(
-    struct dj_internal_math_exp_fixed _a,
-    unsigned long                     _k
+D_MATH_FN struct dj_internal_math_exp_fixed_dbl
+d_internal_math_exp_fixed_div_dbl(
+    struct dj_internal_math_exp_fixed_dbl _a,
+    unsigned long                         _k
 )
 {
-    struct dj_internal_math_exp_fixed result = { { 0 } };
+    struct dj_internal_math_exp_fixed_dbl result = { { 0 } };
     unsigned long rest = 0;
     int           i    = 0;
 
@@ -1374,12 +1374,12 @@ d_internal_math_exp_fixed_div(
     return result;
 }
 
-// d_internal_math_exp_fixed_add
+// d_internal_math_exp_fixed_add_dbl
 //   _a + _b, exactly.
-D_MATH_FN struct dj_internal_math_exp_fixed
-d_internal_math_exp_fixed_add(
-    struct dj_internal_math_exp_fixed _a,
-    struct dj_internal_math_exp_fixed _b
+D_MATH_FN struct dj_internal_math_exp_fixed_dbl
+d_internal_math_exp_fixed_add_dbl(
+    struct dj_internal_math_exp_fixed_dbl _a,
+    struct dj_internal_math_exp_fixed_dbl _b
 )
 {
     int i = 0;
@@ -1389,17 +1389,17 @@ d_internal_math_exp_fixed_add(
         _a.limb[i] += _b.limb[i];
     }
 
-    d_internal_math_exp_fixed_carry(_a.limb, 16);
+    d_internal_math_exp_fixed_carry_dbl(_a.limb, 16);
 
     return _a;
 }
 
-// d_internal_math_exp_fixed_sub
+// d_internal_math_exp_fixed_sub_dbl
 //   _a - _b, exactly, _a >= _b.
-D_MATH_FN struct dj_internal_math_exp_fixed
-d_internal_math_exp_fixed_sub(
-    struct dj_internal_math_exp_fixed _a,
-    struct dj_internal_math_exp_fixed _b
+D_MATH_FN struct dj_internal_math_exp_fixed_dbl
+d_internal_math_exp_fixed_sub_dbl(
+    struct dj_internal_math_exp_fixed_dbl _a,
+    struct dj_internal_math_exp_fixed_dbl _b
 )
 {
     unsigned long borrow = 0;
@@ -1416,12 +1416,12 @@ d_internal_math_exp_fixed_sub(
     return _a;
 }
 
-// d_internal_math_exp_fixed_less
+// d_internal_math_exp_fixed_less_dbl
 //   whether _a < _b.
 D_MATH_FN bool
-d_internal_math_exp_fixed_less(
-    struct dj_internal_math_exp_fixed _a,
-    struct dj_internal_math_exp_fixed _b
+d_internal_math_exp_fixed_less_dbl(
+    struct dj_internal_math_exp_fixed_dbl _a,
+    struct dj_internal_math_exp_fixed_dbl _b
 )
 {
     int i = 0;
@@ -1437,16 +1437,16 @@ d_internal_math_exp_fixed_less(
     return false;
 }
 
-// d_internal_math_exp_fixed_of
+// d_internal_math_exp_fixed_of_dbl
 //   |_x| times 2^224, exactly, for 2^-105 <= |_x| < 2^16, whose bits all
 // lie between 2^-224 and 2^16: peeled 16 at a time from the top, each
 // division by a power of 2 exact.
-D_MATH_FN struct dj_internal_math_exp_fixed
-d_internal_math_exp_fixed_of(
+D_MATH_FN struct dj_internal_math_exp_fixed_dbl
+d_internal_math_exp_fixed_of_dbl(
     double _x
 )
 {
-    struct dj_internal_math_exp_fixed result = { { 0 } };
+    struct dj_internal_math_exp_fixed_dbl result = { { 0 } };
     double rest = (_x < 0.0) ? -_x : _x;
     int    i    = 0;
 
@@ -1454,8 +1454,8 @@ d_internal_math_exp_fixed_of(
     {
         // limb i's weight, 2^(16 i - 224), in two steps within the normal
         // range
-        const double weight = d_internal_math_pow2((16 * i) - 112) *
-                              d_internal_math_pow2(-112);
+        const double weight = d_internal_math_pow2_dbl((16 * i) - 112) *
+                              d_internal_math_pow2_dbl(-112);
         const unsigned long digit = (unsigned long)(rest / weight);
 
         result.limb[i] = digit;
@@ -1465,22 +1465,22 @@ d_internal_math_exp_fixed_of(
     return result;
 }
 
-// d_internal_math_exp_fixed_bit
+// d_internal_math_exp_fixed_bit_dbl
 //   bit _k of _a, 0 below bit 0.
 D_MATH_FN unsigned long
-d_internal_math_exp_fixed_bit(
-    struct dj_internal_math_exp_fixed _a,
-    int                               _k
+d_internal_math_exp_fixed_bit_dbl(
+    struct dj_internal_math_exp_fixed_dbl _a,
+    int                                   _k
 )
 {
     return (_k < 0) ? 0ul : ((_a.limb[_k / 16] >> (_k % 16)) & 1ul);
 }
 
-// d_internal_math_exp_fixed_bits
+// d_internal_math_exp_fixed_bits_dbl
 //   the number of bits of _a.
 D_MATH_FN int
-d_internal_math_exp_fixed_bits(
-    struct dj_internal_math_exp_fixed _a
+d_internal_math_exp_fixed_bits_dbl(
+    struct dj_internal_math_exp_fixed_dbl _a
 )
 {
     int i = 0;
@@ -1502,32 +1502,32 @@ d_internal_math_exp_fixed_bits(
     return 0;
 }
 
-// d_internal_math_exp_fixed_round
+// d_internal_math_exp_fixed_round_dbl
 //   _a rounded to the nearest multiple of 2^_s, ties to even, as that
 // multiple's integer, below 2^54: a double, exactly.
 D_MATH_FN double
-d_internal_math_exp_fixed_round(
-    struct dj_internal_math_exp_fixed _a,
-    int                               _s
+d_internal_math_exp_fixed_round_dbl(
+    struct dj_internal_math_exp_fixed_dbl _a,
+    int                                   _s
 )
 {
     double m      = 0.0;
     bool   sticky = false;
     int    k      = 0;
 
-    for (k = d_internal_math_exp_fixed_bits(_a) - 1; k >= _s; --k)
+    for (k = d_internal_math_exp_fixed_bits_dbl(_a) - 1; k >= _s; --k)
     {
-        m = (2.0 * m) + (double)d_internal_math_exp_fixed_bit(_a, k);
+        m = (2.0 * m) + (double)d_internal_math_exp_fixed_bit_dbl(_a, k);
     }
 
     for (k = 0; k < (_s - 1); ++k)
     {
-        sticky = sticky || (d_internal_math_exp_fixed_bit(_a, k) != 0);
+        sticky = sticky || (d_internal_math_exp_fixed_bit_dbl(_a, k) != 0);
     }
 
     if ( (_s > 0) &&
-         (d_internal_math_exp_fixed_bit(_a, _s - 1) != 0) &&
-         ( sticky || (d_internal_math_exp_fixed_bit(_a, _s) != 0) ) )
+         (d_internal_math_exp_fixed_bit_dbl(_a, _s - 1) != 0) &&
+         ( sticky || (d_internal_math_exp_fixed_bit_dbl(_a, _s) != 0) ) )
     {
         m += 1.0;
     }
@@ -1535,61 +1535,61 @@ d_internal_math_exp_fixed_round(
     return m;
 }
 
-// d_internal_math_exp_series
+// d_internal_math_exp_series_dbl
 //   e^r times 2^224, r = _r 2^-224 of sign _negative, |r| < 2^-8: the series
 // summed until a term is 0, its positive and negative terms apart, each
 // term truncated, below its exact value by at most 1.5 units, and the terms
 // dropped below 1.007 units in all (proofs/exp_phase3.py).
-D_MATH_FN struct dj_internal_math_exp_fixed
-d_internal_math_exp_series(
-    struct dj_internal_math_exp_fixed _r,
-    bool                              _negative
+D_MATH_FN struct dj_internal_math_exp_fixed_dbl
+d_internal_math_exp_series_dbl(
+    struct dj_internal_math_exp_fixed_dbl _r,
+    bool                                  _negative
 )
 {
-    struct dj_internal_math_exp_fixed term =
-        d_internal_math_exp_fixed_of(1.0);
-    struct dj_internal_math_exp_fixed up   = term;
-    struct dj_internal_math_exp_fixed down = { { 0 } };
+    struct dj_internal_math_exp_fixed_dbl term =
+        d_internal_math_exp_fixed_of_dbl(1.0);
+    struct dj_internal_math_exp_fixed_dbl up   = term;
+    struct dj_internal_math_exp_fixed_dbl down = { { 0 } };
     unsigned long k = 1;
 
     for (k = 1; k < 64; ++k)
     {
-        term = d_internal_math_exp_fixed_div(
-            d_internal_math_exp_fixed_mul(term, _r), k);
+        term = d_internal_math_exp_fixed_div_dbl(
+            d_internal_math_exp_fixed_mul_dbl(term, _r), k);
 
-        if (d_internal_math_exp_fixed_bits(term) == 0)
+        if (d_internal_math_exp_fixed_bits_dbl(term) == 0)
         {
             break;
         }
 
         if (_negative && ((k % 2) == 1))
         {
-            down = d_internal_math_exp_fixed_add(down, term);
+            down = d_internal_math_exp_fixed_add_dbl(down, term);
         }
         else
         {
-            up = d_internal_math_exp_fixed_add(up, term);
+            up = d_internal_math_exp_fixed_add_dbl(up, term);
         }
     }
 
-    return d_internal_math_exp_fixed_sub(up, down);
+    return d_internal_math_exp_fixed_sub_dbl(up, down);
 }
 
-// d_internal_math_exp_ln2_times
+// d_internal_math_exp_ln2_times_dbl
 //   |_k| ln2/128 times 2^224, |_k| < 2^18: ln2/128's 240-bit digits times
 // |_k|, in two 16-bit parts, then 16 bits dropped; below the exact value by
 // less than 2^18 2^-240 + 2^-224.
-D_MATH_FN struct dj_internal_math_exp_fixed
-d_internal_math_exp_ln2_times(
+D_MATH_FN struct dj_internal_math_exp_fixed_dbl
+d_internal_math_exp_ln2_times_dbl(
     double _k
 )
 {
-    const struct dj_internal_math_exp_fixed l =
-        d_internal_math_exp_fixed_read(0, 60, 0);
+    const struct dj_internal_math_exp_fixed_dbl l =
+        d_internal_math_exp_fixed_read_dbl(0, 60, 0);
     const unsigned long n  = (unsigned long)((_k < 0.0) ? -_k : _k);
     const unsigned long nl = n & 0xFFFFul;
     const unsigned long nh = n >> 16;
-    struct dj_internal_math_exp_fixed result = { { 0 } };
+    struct dj_internal_math_exp_fixed_dbl result = { { 0 } };
     unsigned long column[18] = { 0 };
     int i = 0;
 
@@ -1601,7 +1601,7 @@ d_internal_math_exp_ln2_times(
         column[i]     += p & 0xFFFFul;
         column[i + 1] += (p >> 16) + (q & 0xFFFFul);
         column[i + 2] += q >> 16;
-        d_internal_math_exp_fixed_carry(column, 18);
+        d_internal_math_exp_fixed_carry_dbl(column, 18);
     }
 
     for (i = 0; i < 16; ++i)
@@ -1612,7 +1612,7 @@ d_internal_math_exp_ln2_times(
     return result;
 }
 
-// d_internal_math_exp_phase3
+// d_internal_math_exp_phase3_dbl
 //   exp(x) from _x and _a in fixed point, correctly rounded: r = x - k ln2/128
 // from x exactly and k ln2/128 truncated, both of x's sign; e^r by its
 // series; times the table value, within 51.4 units of 2^-224 of the exact
@@ -1620,69 +1620,69 @@ d_internal_math_exp_ln2_times(
 // value is: no rounding boundary is known to lie so close (section 3.2's
 // note).
 D_MATH_FN double
-d_internal_math_exp_phase3(
-    double                          _x,
-    struct dj_internal_math_exp_arg _a
+d_internal_math_exp_phase3_dbl(
+    double                              _x,
+    struct dj_internal_math_exp_arg_dbl _a
 )
 {
-    const struct dj_internal_math_exp_fixed x =
-        d_internal_math_exp_fixed_of(_x);
-    const struct dj_internal_math_exp_fixed c =
-        d_internal_math_exp_ln2_times(_a.k);
-    const bool below = d_internal_math_exp_fixed_less(x, c);
-    const struct dj_internal_math_exp_fixed r =
-        below ? d_internal_math_exp_fixed_sub(c, x)
-              : d_internal_math_exp_fixed_sub(x, c);
-    const struct dj_internal_math_exp_fixed s =
-        d_internal_math_exp_series(r, (_x < 0.0) != below);
-    const struct dj_internal_math_exp_fixed y =
-        d_internal_math_exp_fixed_mul(
-            d_internal_math_exp_fixed_read(60 + (57 * _a.j), 57, 0), s);
-    int place = d_internal_math_exp_fixed_bits(y) - 53;
+    const struct dj_internal_math_exp_fixed_dbl x =
+        d_internal_math_exp_fixed_of_dbl(_x);
+    const struct dj_internal_math_exp_fixed_dbl c =
+        d_internal_math_exp_ln2_times_dbl(_a.k);
+    const bool below = d_internal_math_exp_fixed_less_dbl(x, c);
+    const struct dj_internal_math_exp_fixed_dbl r =
+        below ? d_internal_math_exp_fixed_sub_dbl(c, x)
+              : d_internal_math_exp_fixed_sub_dbl(x, c);
+    const struct dj_internal_math_exp_fixed_dbl s =
+        d_internal_math_exp_series_dbl(r, (_x < 0.0) != below);
+    const struct dj_internal_math_exp_fixed_dbl y =
+        d_internal_math_exp_fixed_mul_dbl(
+            d_internal_math_exp_fixed_read_dbl(60 + (57 * _a.j), 57, 0), s);
+    int place = d_internal_math_exp_fixed_bits_dbl(y) - 53;
 
     // the least subnormal's place, where the result is below 2^-1022
-    if ( (_a.e + ((d_internal_math_exp_fixed_bits(y) - 1) - 224)) < -1022 )
+    if ( (_a.e + ((d_internal_math_exp_fixed_bits_dbl(y) - 1) - 224)) < -1022 )
     {
         place = 224 - 1074 - _a.e;
     }
 
     {
-        const double m = d_internal_math_exp_fixed_round(y, place);
+        const double m = d_internal_math_exp_fixed_round_dbl(y, place);
         // m 2^(place - 224 + e), in two steps within the normal range
         const int e = (place - 224) + _a.e;
 
         return (e < -1022)
-            ? ((m * d_internal_math_exp_pow2(e + 1022)) *
-               d_internal_math_exp_pow2(-1022))
-            : d_internal_math_exp_times_pow2(m, e);
+            ? ((m * d_internal_math_exp_pow2_dbl(e + 1022)) *
+               d_internal_math_exp_pow2_dbl(-1022))
+            : d_internal_math_exp_times_pow2_dbl(m, e);
     }
 }
 
-// d_internal_math_exp_slow
+// d_internal_math_exp_slow_dbl
 //   exp(_x) by the second phase and, where it does not decide, the third:
 // the some 0.2% of arguments the first leaves. Out of line, so that exp_c's
 // common path, inlined into its callers, keeps the small frame the first
 // phase needs.
 D_MATH_FN_COLD double
-d_internal_math_exp_slow(
+d_internal_math_exp_slow_dbl(
     double _x
 )
 {
-    const struct dj_internal_math_exp_arg a =
-        d_internal_math_exp_arg_of(_x);
-    const struct dj_internal_math_exp_result two =
-        d_internal_math_exp_phase2(a);
+    const struct dj_internal_math_exp_arg_dbl a =
+        d_internal_math_exp_arg_of_dbl(_x);
+    const struct dj_internal_math_exp_result_dbl two =
+        d_internal_math_exp_phase2_dbl(a);
 
-    return two.decided ? two.value : d_internal_math_exp_phase3(_x, a);
+    return two.decided ? two.value : d_internal_math_exp_phase3_dbl(_x, a);
 }
 
-// d_math_exp_c
+// d_math_exp_c_dbl
 //   e^_x, correctly rounded; see above. Where 2^-53 < |x| <= 708, |k| is at
 // most 130743, so e runs from -1022 to 1021, and e^x is at least 2^-1021.4:
 // the first phase's value low 2^e, low in [0.99, 2.01], is normal and
 // finite, the product exact.
 D_MATH_FN double
-d_math_exp_c(
+d_math_exp_c_dbl(
     double _x
 )
 {
@@ -1703,15 +1703,15 @@ d_math_exp_c(
     // the common path: no NaN, and the result normal
     if ( (xx > (tiny * tiny)) && (xx <= 501264.0) )
     {
-        const struct dj_internal_math_exp_arg a =
-            d_internal_math_exp_arg_of(_x);
-        const struct dj_internal_math_exp_estimate one =
-            d_internal_math_exp_estimate_of(a);
+        const struct dj_internal_math_exp_arg_dbl a =
+            d_internal_math_exp_arg_of_dbl(_x);
+        const struct dj_internal_math_exp_estimate_dbl one =
+            d_internal_math_exp_estimate_of_dbl(a);
         const double low  = one.high + (one.low - one.err);
         const double high = one.high + (one.low + one.err);
 
-        return (low == high) ? (low * d_internal_math_exp_pow2(a.e))
-                             : d_internal_math_exp_slow(_x);
+        return (low == high) ? (low * d_internal_math_exp_pow2_dbl(a.e))
+                             : d_internal_math_exp_slow_dbl(_x);
     }
 
     if (_x != _x)
@@ -1721,7 +1721,7 @@ d_math_exp_c(
 
     if (_x > last)
     {
-        return d_internal_math_infinity();
+        return d_internal_math_infinity_dbl();
     }
 
     if (_x < first)
@@ -1737,25 +1737,25 @@ d_math_exp_c(
     // near the ends of the range, where the result may be subnormal, and at
     // 2^-53 itself
     {
-        const struct dj_internal_math_exp_arg a =
-            d_internal_math_exp_arg_of(_x);
-        const struct dj_internal_math_exp_result one =
-            d_internal_math_exp_phase1(a);
+        const struct dj_internal_math_exp_arg_dbl a =
+            d_internal_math_exp_arg_of_dbl(_x);
+        const struct dj_internal_math_exp_result_dbl one =
+            d_internal_math_exp_phase1_dbl(a);
 
-        return one.decided ? one.value : d_internal_math_exp_slow(_x);
+        return one.decided ? one.value : d_internal_math_exp_slow_dbl(_x);
     }
 }
 
-// d_math_exp
+// d_math_exp_dbl
 //   e^_x, correctly rounded: exp_c; the C library's where double is
 // evaluated wider than double; see above.
 D_MATH_FN_RT double
-d_math_exp(
+d_math_exp_dbl(
     double _x
 )
 {
 #if !D_MATH_DBL_EVAL_WIDE
-    return d_math_exp_c(_x);
+    return d_math_exp_c_dbl(_x);
 #elif defined(__cplusplus)
     return std::exp(_x);
 #else
@@ -1764,7 +1764,7 @@ d_math_exp(
 }
 
 #if !D_MATH_DBL_EVAL_WIDE
-// d_internal_math_exp_fast_own
+// d_internal_math_exp_fast_own_dbl
 //   e^_x within 0.511 of an ulp, at the C library's time: exp_fast's own
 // formula; see above. r is
 // x - k L1 - k L2F rounded, within 2^-62 of x - k ln2/128, |r| < 0.00271;
@@ -1772,7 +1772,7 @@ d_math_exp(
 // rounding where it is at least 1, and 2^-59.7 where it is below; the
 // product by 2^e is exact, the result normal and finite, as exp_c's is.
 D_MATH_FN_RT double
-d_internal_math_exp_fast_own(
+d_internal_math_exp_fast_own_dbl(
     double _x
 )
 {
@@ -1798,23 +1798,23 @@ d_internal_math_exp_fast_own(
         const int    j   = kb & 127;
         const int    e   = (kb >> 7) - 2048;
         const double r   = (_x - (k * l1)) - (k * l2);
-        const double thi = d_internal_math_exp_t(4 * j);
-        const double tlo = d_internal_math_exp_t((4 * j) + 1);
+        const double thi = d_internal_math_exp_t_dbl(4 * j);
+        const double tlo = d_internal_math_exp_t_dbl((4 * j) + 1);
         const double z   = r * r;
         const double p   = r + ( (z * (c2 + (r * c3))) +
                                  ((z * z) * (c4 + (r * c5))) );
 
-        return (thi + (tlo + (thi * p))) * d_internal_math_exp_pow2(e);
+        return (thi + (tlo + (thi * p))) * d_internal_math_exp_pow2_dbl(e);
     }
 
-    return d_math_exp_c(_x);
+    return d_math_exp_c_dbl(_x);
 }
 #endif  // !D_MATH_DBL_EVAL_WIDE
 
-// d_internal_math_exp_library
+// d_internal_math_exp_library_dbl
 //   e^_x by the C library (std::exp in C++).
 D_MATH_FN_RT double
-d_internal_math_exp_library(
+d_internal_math_exp_library_dbl(
     double _x
 )
 {
@@ -1825,42 +1825,42 @@ d_internal_math_exp_library(
 #endif  // __cplusplus
 }
 
-// d_math_exp_fast
+// d_math_exp_fast_dbl
 //   e^_x at the C library's time: the own formula, within 0.511 of an ulp,
 // or the C library's exp, as D_CFG_MATH_EXP_FAST says (cfg_exponential.h);
 // the C library's where double is evaluated wider than double; see above.
 D_MATH_FN_RT double
-d_math_exp_fast(
+d_math_exp_fast_dbl(
     double _x
 )
 {
 #if ( (!D_MATH_DBL_EVAL_WIDE) &&                                              \
       (D_CFG_MATH_EXP_FAST == D_CFG_MATH_FAST_OWN) )
-    return d_internal_math_exp_fast_own(_x);
+    return d_internal_math_exp_fast_own_dbl(_x);
 #else
-    return d_internal_math_exp_library(_x);
+    return d_internal_math_exp_library_dbl(_x);
 #endif  // !D_MATH_DBL_EVAL_WIDE && D_CFG_MATH_EXP_FAST is the own form
 }
 
-// d_math_exp_fast_with
+// d_math_exp_fast_with_dbl
 //   e^_x by the form _form names, chosen at run time: the C library's exp
 // where it is D_CFG_MATH_FAST_LIBRARY, the own formula for any other value,
 // D_CFG_MATH_FAST_OWN among them, whatever D_CFG_MATH_EXP_FAST says; the C
 // library's where double is evaluated wider than double.
 D_MATH_FN_RT double
-d_math_exp_fast_with(
+d_math_exp_fast_with_dbl(
     double _x,
     int    _form
 )
 {
 #if !D_MATH_DBL_EVAL_WIDE
     return (_form == D_CFG_MATH_FAST_LIBRARY)
-        ? d_internal_math_exp_library(_x)
-        : d_internal_math_exp_fast_own(_x);
+        ? d_internal_math_exp_library_dbl(_x)
+        : d_internal_math_exp_fast_own_dbl(_x);
 #else
     (void)_form;
 
-    return d_internal_math_exp_library(_x);
+    return d_internal_math_exp_library_dbl(_x);
 #endif  // !D_MATH_DBL_EVAL_WIDE
 }
 

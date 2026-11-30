@@ -28,7 +28,7 @@
 * and right-handed, q v q^-1, as glTF's, Eigen's and GLM's (S276).
 *
 * THE C CORE:
-*   a face over c/math/quat.h through internal::linalg_kernel; the generic
+*   a face over c/math/quaternion.h through internal::linalg_kernel; the generic
 * path serves any other element type. Everything compiles from C++98.
 * Accurate by default (S276):
 * each part of the product, the inverse, the quotients, the rotation and its
@@ -66,7 +66,7 @@
 * path:      /inc/djinterp/cpp/modules/math/quaternion.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*

@@ -70,7 +70,7 @@
 * too, its missing parts 0; and inv(q) its inverse, q* / |q|^2, exact for
 * exact parts. rotate(q, v) is the 3-vector q v q^-1, of a vector of 1 by 3
 * or 3 by 1 of real numbers, of its shape: exact where q and v are, and
-* otherwise quat.h's accurate rotation (S360); q may be any number but an
+* otherwise quaternion.h's accurate rotation (S360); q may be any number but an
 * exact 0, which names no rotation, a real one rotating nothing. rotmat(q) is
 * that rotation's 3 by 3 matrix, rotquat(R) the unit quaternion of a
 * rotation's matrix, w >= 0, of the nearest rotation's where R is near one
@@ -117,7 +117,7 @@
 * path:      /inc/djinterp/cpp/modules/math/expr/function_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*

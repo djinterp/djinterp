@@ -40,7 +40,7 @@
 * path:      /tests/djinterp/c/modules/math/t_literal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.07
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 // std
 #include <float.h>   // LDBL_MAX
@@ -725,7 +725,7 @@ d_tests_check(
                (value.flags == D_MATH_VALUE_FLAG_INEXACT) &&
                ( (d_tests_big_is_zero(ref.n))
                      ? d_tests_is_plus_zero(value.real)
-                     : d_tests_nearest_ld(ref.negative, ref.n, ref.d,
+                     : d_tests_nearest_ldbl(ref.negative, ref.n, ref.d,
                                           value.real) ) );
 
         // and decimal.h's reading of the same text

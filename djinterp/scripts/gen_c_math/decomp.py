@@ -2960,7 +2960,7 @@ TABLE OF CONTENTS
                              // limits
 #include <stddef.h>          // size_t
 // djinterp
-#include "./cplx.h"          // struct dj_cplx_*, d_cplx_*_make, _mul and
+#include "./complex_number.h"          // struct dj_cplx_*, d_cplx_*_make, _mul and
                              // _div: the eigenvalues and eigenvectors
 #include "./elementary.h"    // d_math_*_sqrt and its _c form,
                              // d_internal_math_*_abs, d_internal_math_*_nan
@@ -2975,30 +2975,30 @@ DECOMP_TAIL = r"""
 """
 
 DECOMP_OVERLOADS = [
-    ("D_MATH_FN", "bool", "d_decomp_lu", [("@T@*", "_lu"), ("size_t", "_n"), ("size_t*", "_perm"), ("@T@*", "_sign")]),
-    ("D_MATH_FN", "void", "d_decomp_lu_solve", [("const @T@*", "_lu"), ("const size_t*", "_perm"), ("size_t", "_n"), ("const @T@*", "_b"), ("@T@*", "_x")]),
-    ("D_MATH_FN", "@T@", "d_decomp_lu_det", [("const @T@*", "_lu"), ("size_t", "_n"), ("@T@", "_sign")]),
-    ("D_MATH_FN", "void", "d_decomp_cholesky_solve", [("const @T@*", "_l"), ("size_t", "_n"), ("const @T@*", "_b"), ("@T@*", "_x")]),
-    ("D_MATH_FN", "@T@", "d_decomp_cholesky_det", [("const @T@*", "_l"), ("size_t", "_n")]),
-    ("D_MATH_FN", "void", "d_decomp_forward_sub", [("const @T@*", "_l"), ("size_t", "_n"), ("const @T@*", "_b"), ("@T@*", "_x")]),
-    ("D_MATH_FN", "void", "d_decomp_back_sub", [("const @T@*", "_u"), ("size_t", "_n"), ("const @T@*", "_b"), ("@T@*", "_x")]),
-    ("D_MATH_FN", "void", "d_decomp_qt_mul", [("const @T@*", "_q"), ("size_t", "_m"), ("size_t", "_n"), ("const @T@*", "_b"), ("@T@*", "_c")]),
-    ("D_MATH_FN", "void", "d_decomp_balance_back", [("@T@*", "_v"), ("size_t", "_n"), ("size_t", "_m"), ("const size_t*", "_perm"), ("const @T@*", "_scale"), ("size_t", "_ilo"), ("size_t", "_ihi")]),
+    ("D_MATH_FN", "bool", "d_decomp_lu_dbl", [("@T@*", "_lu"), ("size_t", "_n"), ("size_t*", "_perm"), ("@T@*", "_sign")]),
+    ("D_MATH_FN", "void", "d_decomp_lu_solve_dbl", [("const @T@*", "_lu"), ("const size_t*", "_perm"), ("size_t", "_n"), ("const @T@*", "_b"), ("@T@*", "_x")]),
+    ("D_MATH_FN", "@T@", "d_decomp_lu_det_dbl", [("const @T@*", "_lu"), ("size_t", "_n"), ("@T@", "_sign")]),
+    ("D_MATH_FN", "void", "d_decomp_cholesky_solve_dbl", [("const @T@*", "_l"), ("size_t", "_n"), ("const @T@*", "_b"), ("@T@*", "_x")]),
+    ("D_MATH_FN", "@T@", "d_decomp_cholesky_det_dbl", [("const @T@*", "_l"), ("size_t", "_n")]),
+    ("D_MATH_FN", "void", "d_decomp_forward_sub_dbl", [("const @T@*", "_l"), ("size_t", "_n"), ("const @T@*", "_b"), ("@T@*", "_x")]),
+    ("D_MATH_FN", "void", "d_decomp_back_sub_dbl", [("const @T@*", "_u"), ("size_t", "_n"), ("const @T@*", "_b"), ("@T@*", "_x")]),
+    ("D_MATH_FN", "void", "d_decomp_qt_mul_dbl", [("const @T@*", "_q"), ("size_t", "_m"), ("size_t", "_n"), ("const @T@*", "_b"), ("@T@*", "_c")]),
+    ("D_MATH_FN", "void", "d_decomp_balance_back_dbl", [("@T@*", "_v"), ("size_t", "_n"), ("size_t", "_m"), ("const size_t*", "_perm"), ("const @T@*", "_scale"), ("size_t", "_ilo"), ("size_t", "_ihi")]),
 ]
 for _f, _m in (("_c", "D_MATH_FN"), ("", "D_MATH_FN_RT")):
     DECOMP_OVERLOADS += [
-        (_m, "void", "d_decomp_qr" + _f, [("@T@*", "_q"), ("@T@*", "_r"), ("size_t", "_m"), ("size_t", "_n"), ("@T@*", "_v")]),
-        (_m, "bool", "d_decomp_cholesky" + _f, [("@T@*", "_l"), ("const @T@*", "_a"), ("size_t", "_n")]),
-        (_m, "void", "d_decomp_svd" + _f, [("@T@*", "_work"), ("@T@*", "_u"), ("@T@*", "_s"), ("@T@*", "_v"), ("size_t", "_m"), ("size_t", "_n"), ("@T@", "_tol")]),
-        (_m, "void", "d_decomp_sym_eigen" + _f, [("@T@*", "_work"), ("@T@*", "_values"), ("@T@*", "_vectors"), ("size_t", "_n"), ("@T@", "_threshold")]),
-        (_m, "void", "d_decomp_hessenberg" + _f, [("@T@*", "_h"), ("size_t", "_n")]),
-        (_m, "bool", "d_decomp_eigenvalues" + _f, [("@T@*", "_h"), ("size_t", "_n"), ("@T@*", "_values"), ("size_t", "_max_iter"), ("@T@", "_tol")]),
-        (_m, "bool", "d_decomp_eigenvector" + _f, [("const @T@*", "_a"), ("size_t", "_n"), ("@T@", "_lambda"), ("@T@*", "_lu"), ("size_t*", "_perm"), ("@T@*", "_x"), ("@T@*", "_y")]),
-        (_m, "void", "d_decomp_balance" + _f, [("@T@*", "_a"), ("size_t", "_n"), ("size_t*", "_perm"), ("@T@*", "_scale"), ("size_t*", "_ilo"), ("size_t*", "_ihi")]),
-        (_m, "void", "d_decomp_hessenberg_q" + _f, [("@T@*", "_h"), ("size_t", "_n"), ("size_t", "_ilo"), ("size_t", "_ihi"), ("@T@*", "_q")]),
-        (_m, "bool", "d_decomp_schur" + _f, [("@T@*", "_h"), ("size_t", "_n"), ("size_t", "_ilo"), ("size_t", "_ihi"), ("@T@*", "_z"), ("struct dj_cplx_@S@*", "_values"), ("size_t", "_max_iter"), ("@T@", "_tol")]),
-        (_m, "void", "d_decomp_schur_vectors" + _f, [("const @T@*", "_t"), ("size_t", "_n"), ("@T@*", "_vr"), ("@T@*", "_work")]),
-        (_m, "bool", "d_decomp_eigen" + _f, [("@T@*", "_a"), ("size_t", "_n"), ("struct dj_cplx_@S@*", "_values"), ("struct dj_cplx_@S@*", "_vectors"), ("@T@*", "_work"), ("size_t*", "_perm"), ("size_t", "_max_iter"), ("@T@", "_tol")]),
+        (_m, "void", "d_decomp_qr" + _f + "_dbl", [("@T@*", "_q"), ("@T@*", "_r"), ("size_t", "_m"), ("size_t", "_n"), ("@T@*", "_v")]),
+        (_m, "bool", "d_decomp_cholesky" + _f + "_dbl", [("@T@*", "_l"), ("const @T@*", "_a"), ("size_t", "_n")]),
+        (_m, "void", "d_decomp_svd" + _f + "_dbl", [("@T@*", "_work"), ("@T@*", "_u"), ("@T@*", "_s"), ("@T@*", "_v"), ("size_t", "_m"), ("size_t", "_n"), ("@T@", "_tol")]),
+        (_m, "void", "d_decomp_sym_eigensystem" + _f + "_dbl", [("@T@*", "_work"), ("@T@*", "_values"), ("@T@*", "_vectors"), ("size_t", "_n"), ("@T@", "_threshold")]),
+        (_m, "void", "d_decomp_hessenberg" + _f + "_dbl", [("@T@*", "_h"), ("size_t", "_n")]),
+        (_m, "bool", "d_decomp_eigenvalues" + _f + "_dbl", [("@T@*", "_h"), ("size_t", "_n"), ("@T@*", "_values"), ("size_t", "_max_iter"), ("@T@", "_tol")]),
+        (_m, "bool", "d_decomp_eigenvector" + _f + "_dbl", [("const @T@*", "_a"), ("size_t", "_n"), ("@T@", "_lambda"), ("@T@*", "_lu"), ("size_t*", "_perm"), ("@T@*", "_x"), ("@T@*", "_y")]),
+        (_m, "void", "d_decomp_balance" + _f + "_dbl", [("@T@*", "_a"), ("size_t", "_n"), ("size_t*", "_perm"), ("@T@*", "_scale"), ("size_t*", "_ilo"), ("size_t*", "_ihi")]),
+        (_m, "void", "d_decomp_hessenberg_q" + _f + "_dbl", [("@T@*", "_h"), ("size_t", "_n"), ("size_t", "_ilo"), ("size_t", "_ihi"), ("@T@*", "_q")]),
+        (_m, "bool", "d_decomp_schur" + _f + "_dbl", [("@T@*", "_h"), ("size_t", "_n"), ("size_t", "_ilo"), ("size_t", "_ihi"), ("@T@*", "_z"), ("struct dj_cplx_@S@*", "_values"), ("size_t", "_max_iter"), ("@T@", "_tol")]),
+        (_m, "void", "d_decomp_schur_vectors" + _f + "_dbl", [("const @T@*", "_t"), ("size_t", "_n"), ("@T@*", "_vr"), ("@T@*", "_work")]),
+        (_m, "bool", "d_decomp_eigensystem" + _f + "_dbl", [("@T@*", "_a"), ("size_t", "_n"), ("struct dj_cplx_@S@*", "_values"), ("struct dj_cplx_@S@*", "_vectors"), ("@T@*", "_work"), ("size_t*", "_perm"), ("size_t", "_max_iter"), ("@T@", "_tol")]),
     ]
 
 
@@ -3012,7 +3012,7 @@ def decomp():
         "for a general matrix LAPACK's path to its eigenvalues and",
         "eigenvectors: balancing, the Hessenberg form, the real Schur form by",
         "Francis's double-shift QR, the eigenvectors from it, the eigenvalues",
-        "complex numbers of cplx.h - and an eigenvector by inverse iteration,",
+        "complex numbers of complex_number.h - and an eigenvector by inverse iteration,",
         "for float, double and long double.",
         "  GENERATED by scripts/gen_c_math_float.py from one text for the three",
         "families: edit the generator, not this file.",
@@ -3022,7 +3022,7 @@ def decomp():
         "as the elementary functions do: the _c form a constant expression from",
         "C++14, the plain one on the C library's root.",
     ]
-    text = banner("decomp.h", lines, DATE, "2026.11.24")
+    text = banner("decomp.h", lines, DATE, "2026.11.28")
     text += "\n" + DECOMP_HEAD
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):
         upper = prose.upper()

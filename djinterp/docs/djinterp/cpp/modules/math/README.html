@@ -345,7 +345,8 @@ bits</td>
 <tr class="odd">
 <td>write C, or reach the kernels under every face</td>
 <td><code>d_math_*</code>, <code>dj_math_value</code>,
-<code>cplx.h</code>, <code>quat.h</code>, <code>mat.h</code>, ...</td>
+<code>complex_number.h</code>, <code>quaternion.h</code>,
+<code>matrix.h</code>, ...</td>
 <td><code>inc/djinterp/c/modules/math/</code> (section 3)</td>
 </tr>
 <tr class="even">
@@ -377,43 +378,44 @@ from C++14; the value layer takes boxed kinds through a table each one
 fills in (chunk 22), asks a kind whether each of its values is exact,
 and counts every box's holders atomically (chunk 40); signed integers of
 256 bits (chunk 23), a boxed kind of the value since chunk 24; complex
-numbers, <code>cplx.h</code>, with C99's 22 functions, 18 of them in
-both forms, and <code>log1p</code>, <code>expm1</code>,
+numbers, <code>complex_number.h</code>, with C99's 22 functions, 18 of
+them in both forms, and <code>log1p</code>, <code>expm1</code>,
 <code>asinh</code>, <code>acosh</code> and <code>atanh</code> (chunk
 37); a general matrix's eigenvalues and eigenvectors by LAPACK's path,
-complex matrices in <code>cmat.h</code>, the norms scaled and the
-solution of [A | B] (chunk 38); <code>exp2</code>, <code>log2</code>,
-<code>log10</code>, <code>log1p</code> and <code>expm1</code> of a
-complex number, each one long double kernel in pairs, both forms rounded
-once from it, <code>exp2</code>'s angle reduced exactly for every y
-(chunk 42); whole powers z^n carried in long double pairs and rounded
-once, each part within its bound, both forms (chunk 45); quaternions,
-<code>quat.h</code>, accurate by default: the product, inverse and
-quotients by Dot2 in pairs, the rotation q v q^-1 of any q not 0 and its
-matrices, the scaled norm and normalization, Shepperd's method, two
-vectors' quaternion, nlerp, a shorter-arc slerp accurate near 0, and
-exp, log, sqrt and real powers as the complex functions in q's plane,
-each part rounded once; the former formulas the <code>_fast</code> forms
-(chunk 44); two inline numbers' arithmetic sent to their kind's at once,
-before the checks that cannot hold for them, the same results, a sum or
-product of two doubles three times sooner (chunk 47, S396);
-<code>dot</code>, <code>cross</code>, <code>sum</code>, the matrix
-products and the trace compensated by default, each a sum rounded once
-from Dot2's or Sum2's pair, and <code>solve</code> refined with extra
-precision as LAPACK's <code>dgerfsx</code> refines, each with a
-<code>_fast</code> form as written (chunk 49, S404 to S406);
-<code>project</code> and <code>reject</code> scaled at the range's ends,
-and complex matrices' products compensated, each part rounded once from
-Dot2's pair, and their <code>solve</code> refined, each with a
-<code>_fast</code> form as written (chunk 50, S409, S410); the double
-<code>exp_c</code> correctly rounded in double arithmetic alone, by
-three phases with proven bounds, at 9.9 ns a call; <code>dd.h</code>, a
-public pair of doubles with proven bounds; every exact product immune to
-a compiler that fuses; the double family refused where double is
-evaluated wider; and <code>self_test.h</code> (chunk 51, S414 to S419);
-the double <code>log_c</code> correctly rounded so too, at 18.2 ns a
-call, its bounds proven in each of three cases, and in the self-test
-(chunk 52, S424 to S426)</td>
+complex matrices in <code>complex_matrix.h</code>, the norms scaled and
+the solution of [A | B] (chunk 38); <code>exp2</code>,
+<code>log2</code>, <code>log10</code>, <code>log1p</code> and
+<code>expm1</code> of a complex number, each one long double kernel in
+pairs, both forms rounded once from it, <code>exp2</code>'s angle
+reduced exactly for every y (chunk 42); whole powers z^n carried in long
+double pairs and rounded once, each part within its bound, both forms
+(chunk 45); quaternions, <code>quaternion.h</code>, accurate by default:
+the product, inverse and quotients by Dot2 in pairs, the rotation q v
+q^-1 of any q not 0 and its matrices, the scaled norm and normalization,
+Shepperd's method, two vectors' quaternion, nlerp, a shorter-arc slerp
+accurate near 0, and exp, log, sqrt and real powers as the complex
+functions in q's plane, each part rounded once; the former formulas the
+<code>_fast</code> forms (chunk 44); two inline numbers' arithmetic sent
+to their kind's at once, before the checks that cannot hold for them,
+the same results, a sum or product of two doubles three times sooner
+(chunk 47, S396); <code>dot</code>, <code>cross</code>,
+<code>sum</code>, the matrix products and the trace compensated by
+default, each a sum rounded once from Dot2's or Sum2's pair, and
+<code>solve</code> refined with extra precision as LAPACK's
+<code>dgerfsx</code> refines, each with a <code>_fast</code> form as
+written (chunk 49, S404 to S406); <code>project</code> and
+<code>reject</code> scaled at the range's ends, and complex matrices'
+products compensated, each part rounded once from Dot2's pair, and their
+<code>solve</code> refined, each with a <code>_fast</code> form as
+written (chunk 50, S409, S410); the double <code>exp_c</code> correctly
+rounded in double arithmetic alone, by three phases with proven bounds,
+at 9.9 ns a call; <code>dd.h</code>, a public pair of doubles with
+proven bounds; every exact product immune to a compiler that fuses; the
+double family refused where double is evaluated wider; and
+<code>self_test.h</code> (chunk 51, S414 to S419); the double
+<code>log_c</code> correctly rounded so too, at 18.2 ns a call, its
+bounds proven in each of three cases, and in the self-test (chunk 52,
+S424 to S426)</td>
 </tr>
 <tr class="even">
 <td>interval</td>
@@ -433,8 +435,8 @@ any number type through <code>number_traits</code>, of
 <code>math::value</code> exactly (chunk 26); <code>solve</code> for any
 number type but an integer one, products in their order, so quaternion
 matrices too (chunk 38); of <code>math::complex&lt;T&gt;</code>, their
-determinant, inverse and solution <code>cmat.h</code>'s bit for bit,
-tolerances of the real type (chunk 39); <code>vdot</code>, the
+determinant, inverse and solution <code>complex_matrix.h</code>'s bit
+for bit, tolerances of the real type (chunk 39); <code>vdot</code>, the
 conjugating inner product, the norms of the moduli,
 <code>frobenius_norm</code> and <code>is_unitary</code> of them, and the
 generic norms of the moduli, so of values holding complex numbers too
@@ -445,8 +447,8 @@ fixed-size matrix takes, complex numbers and values among them (chunk
 <code>sum</code>, products, the trace and <code>solve</code> the C
 core's compensated and refined kernels, <code>dot_fast</code> ...
 <code>solve_fast</code> the formulas as written (chunk 49); of
-<code>math::complex&lt;T&gt;</code> too, <code>cmat.h</code>'s bit for
-bit (chunk 50, S411); the opt-in lazy type,
+<code>math::complex&lt;T&gt;</code> too, <code>complex_matrix.h</code>'s
+bit for bit (chunk 50, S411); the opt-in lazy type,
 <code>lazy(a) * k + lazy(b)</code> computed each element once by
 <code>eval</code> or <code>assign</code>, the eager bits, a product's
 element fenced where the build fuses (chunk 60, step 34, S463 to
@@ -472,9 +474,9 @@ S467)</td>
 <td>named constants are constant expressions from C++11; the one
 quaternion, <code>math::quaternion&lt;T&gt;</code>, which
 <code>linalg::quaternion&lt;T&gt;</code> names (chunk 48, S398), takes
-every function of <code>quat.h</code>, the accurate forms by default,
-constant expressions from C++14, and the <code>_fast</code> forms for a
-renderer (chunk 44)</td>
+every function of <code>quaternion.h</code>, the accurate forms by
+default, constant expressions from C++14, and the <code>_fast</code>
+forms for a renderer (chunk 44)</td>
 </tr>
 <tr class="odd">
 <td><code>expression.hpp</code></td>
@@ -557,10 +559,10 @@ all real overloads (chunk 43)</td>
 <td>ISO strict C++98</td>
 <td>complex numbers (chunk 39): <code>math::complex&lt;T&gt;</code>, of
 <code>float</code>, <code>double</code> and <code>long double</code>,
-the face of <code>cplx.h</code>'s struct, its operators and C99's
-functions the C core's, by their own names the plain forms at run time
-and the <code>_c</code> forms in a constant expression from C++20, by
-the names ending <code>_c</code> the <code>_c</code> forms at every
+the face of <code>complex_number.h</code>'s struct, its operators and
+C99's functions the C core's, by their own names the plain forms at run
+time and the <code>_c</code> forms in a constant expression from C++20,
+by the names ending <code>_c</code> the <code>_c</code> forms at every
 level, constant expressions from C++14 (chunk 46, S336); made from a
 <code>std::complex&lt;T&gt;</code> implicitly, giving one by
 <code>to_std()</code>; a field with no order to
@@ -598,10 +600,10 @@ context asks real results, <code>log1p</code>, <code>expm1</code>,
 <code>sign</code>, <code>min</code> and <code>max</code>, and the folds
 in <code>math::complex&lt;T&gt;</code> (chunk 41); <code>exp2</code>,
 <code>log2</code>, <code>log10</code>, <code>log1p</code> and
-<code>expm1</code> of a complex value, <code>cplx.h</code>'s, and of a
-real one outside its real domain (chunk 42); matrices of complex
-numbers, dense or exact, their arithmetic, <code>A'</code> conjugating,
-<code>transpose</code>, the parts of a matrix and
+<code>expm1</code> of a complex value, <code>complex_number.h</code>'s,
+and of a real one outside its real domain (chunk 42); matrices of
+complex numbers, dense or exact, their arithmetic, <code>A'</code>
+conjugating, <code>transpose</code>, the parts of a matrix and
 <code>complex(A, B)</code>, linear algebra's functions of them,
 <code>dot</code> conjugating, and every eigenvalue, complex where it is,
 exact where it is a Gaussian rational (chunk 43); quaternions,
@@ -641,7 +643,7 @@ stubs</td>
 likewise under <code>tests/djinterp/c/modules/math/</code> and
 <code>tests/djinterp/cpp/modules/math/</code>; and every C type is named
 with <code>dj_</code>, the restructure's prefix
-(<code>struct dj_cplx_d</code>, <code>dj_math_umax</code>), its
+(<code>struct dj_complex_dbl</code>, <code>dj_math_umax</code>), its
 functions keeping <code>d_</code>.</p>
 <p>"Compiles from" means the C++ ladder
 (<code>scripts/ci/ladder.py</code>) passes the header with g++ and
@@ -679,9 +681,9 @@ must inline, as it is told the other two's outside testing builds, so a
 call through the table builds at every optimization level, gcc's
 <code>-Og</code> included (chunk 26).</li>
 <li><code>D_MATH_FN_KERNEL</code>: a large kernel of pure arithmetic
-that many functions share, as <code>cplx.h</code>'s long double kernels
-serve its three families: <code>constexpr</code> from C++14, as
-<code>D_MATH_FN</code> is, but never forced inline, so that a
+that many functions share, as <code>complex_number.h</code>'s long
+double kernels serve its three families: <code>constexpr</code> from
+C++14, as <code>D_MATH_FN</code> is, but never forced inline, so that a
 translation unit compiles it once however many callers it has (chunk
 37).</li>
 <li><code>D_MATH_FN_KERNEL_RT</code>: such a kernel that calls the C
@@ -690,23 +692,24 @@ forms (chunk 38).</li>
 </ul>
 <p><strong>Two forms of each function.</strong></p>
 <ul>
-<li>The <code>_c</code> form (<code>d_math_sqrt_c</code>) is pure
+<li>The <code>_c</code> form (<code>d_math_sqrt_c_dbl</code>) is pure
 arithmetic and a constant expression from C++14. It is correctly rounded
 for sqrt, cbrt, hypot, fmod, remainder and the rounding functions, and
 within an ulp of the C library for the transcendental functions.</li>
-<li>The plain form (<code>d_math_sqrt</code>) calls the C library and is
-fast at run time.</li>
+<li>The plain form (<code>d_math_sqrt_dbl</code>) calls the C library
+and is fast at run time.</li>
 </ul>
 <p>A face picks one form per language level, using
 <code>std::is_constant_evaluated</code> from C++20. For the correctly
 rounded functions the two forms are bit-identical. Domain errors give
 the C library's answers in both forms: NaN, or minus infinity for
 <code>log(0)</code>. A float or long double function carries its
-family's suffix after its module's prefix, <code>d_math_f_sqrt</code>
-and <code>d_math_ld_sqrt</code>; a double one carries none,
-<code>d_math_sqrt</code> (S518). In C++ each header ends with the float
-and long double kernels overloaded under the double kernels' names, so
-that <code>d_math_sqrt_c(x)</code> serves all three families (S519).</p>
+family's suffix after its module's prefix, <code>d_math_sqrt_f</code>
+and <code>d_math_sqrt_ldbl</code>; a double one carries none,
+<code>d_math_sqrt_dbl</code> (S518). In C++ each header ends with the
+float and long double kernels overloaded under the double kernels'
+names, so that <code>d_math_sqrt_c_dbl(x)</code> serves all three
+families (S519).</p>
 <p><strong>One operation per statement.</strong> Kernel bodies compute
 one operation per statement. This keeps x87 excess precision and FMA
 contraction from changing results, so every build in the matrix computes
@@ -731,17 +734,18 @@ template written out for each family (<code>f</code>, <code>d</code>,
 package, <code>scripts/gen_c_math/</code>, of modules of at most about
 4,000 lines, one for a header's text or two, and the script runs them
 (S439). It writes the eight largest headers in parts of at most about
-4,000 lines - <code>decomp.h</code> in ten, <code>cmat.h</code> in
-seven, <code>exponential.h</code> in six (S502), <code>cplx.h</code> and
-<code>quat.h</code> in five, <code>vec.h</code>, <code>coord.h</code>
-and <code>mat.h</code> in four - each part a header that stands alone,
+4,000 lines - <code>decomp.h</code> in ten,
+<code>complex_matrix.h</code> in seven, <code>exponential.h</code> in
+six (S502), <code>complex_number.h</code> and <code>quaternion.h</code>
+in five, <code>vector.h</code>, <code>coord.h</code> and
+<code>matrix.h</code> in four - each part a header that stands alone,
 named for its header and what it holds (<code>decomp_f.h</code>,
-<code>decomp_f_eigen_c.h</code>, ..., <code>decomp_cpp.h</code>), and
-the header of the name includes them in order, so that an includer sees
-the same code in the same order (S436). A part that holds a section box
-of its own opens with a table of contents, as the owner's renumbering of
-2026.11.25 gave it (S509). It aligns each parameter list's names
-(S435).</p>
+<code>decomp_f_eigensystem_c.h</code>, ..., <code>decomp_cpp.h</code>),
+and the header of the name includes them in order, so that an includer
+sees the same code in the same order (S436). A part that holds a section
+box of its own opens with a table of contents, as the owner's
+renumbering of 2026.11.25 gave it (S509). It aligns each parameter
+list's names (S435).</p>
 <p><strong>Exact rationals.</strong> <code>rational.h</code> holds
 rationals over the widest integer, <code>dj_math_imax</code>, in one
 reduced form. Each kernel either stores the exact result or stores
@@ -893,11 +897,11 @@ and pivot by magnitude, so that <code>solve</code> and
 <code>solve(A, b)</code> and <code>solve(A, B)</code> take every number
 type but an integer one, by elimination of [A | B]: for
 <code>float</code>, <code>double</code> and <code>long double</code> the
-C core's <code>d_mat_solve</code>, LU's solution refined with extra
-precision (chunk 38, S302, S305; chunk 49, S406), for
-<code>math::complex&lt;T&gt;</code> <code>cmat.h</code>'s
-<code>d_cmat_solve</code>, refined the same way (chunk 50, S411), and
-<code>solve_fast</code> the elimination alone, LU's bits.</p>
+C core's <code>d_matrix_solve_dbl</code>, LU's solution refined with
+extra precision (chunk 38, S302, S305; chunk 49, S406), for
+<code>math::complex&lt;T&gt;</code> <code>complex_matrix.h</code>'s
+<code>d_complex_matrix_solve_dbl</code>, refined the same way (chunk 50,
+S411), and <code>solve_fast</code> the elimination alone, LU's bits.</p>
 <p><strong>The run-time expression language.</strong>
 <code>math/expr/</code> is roadmap Phases 2 to 4's language, from C++11:
 math text read into a term, which is evaluated, written back as text,
@@ -1063,17 +1067,17 @@ kind's table: <code>A + B</code> and <code>A - B</code> of one shape,
 <code>-A</code>, <code>A * s</code>, <code>s * A</code> and
 <code>A / s</code>, and <code>A * B</code> where A's columns are B's
 rows, each computed by linear algebra's kernels, a dense matrix's by the
-C core's <code>mat.h</code> in its type and one of values exactly; the
-transpose <code>A'</code>, between the unary minus and <code>^</code>,
-so that <code>A ^ 2'</code> is <code>(A ^ 2)'</code> as in MATLAB;
-<code>A ^ n</code> of a square matrix and a whole n &gt;= 0, by repeated
-squaring; and indexing from 1, <code>A[i, j]</code>, <code>v[i]</code>
-and <code>A[i]</code>, a row. Anything else on a matrix is a domain
-error: <code>A + 1</code>, <code>1 / A</code>, <code>A / B</code>.
-<code>math::parse("[1, 1; 1, 0] ^ 90").eval()</code> is exact, F(91),
-F(90) and F(89) its elements. Simplification keeps the order of matrix
-factors: <code>A * B + B * A</code> of two literals stays as written,
-while a variable is taken for a number.</p>
+C core's <code>matrix.h</code> in its type and one of values exactly;
+the transpose <code>A'</code>, between the unary minus and
+<code>^</code>, so that <code>A ^ 2'</code> is <code>(A ^ 2)'</code> as
+in MATLAB; <code>A ^ n</code> of a square matrix and a whole n &gt;= 0,
+by repeated squaring; and indexing from 1, <code>A[i, j]</code>,
+<code>v[i]</code> and <code>A[i]</code>, a row. Anything else on a
+matrix is a domain error: <code>A + 1</code>, <code>1 / A</code>,
+<code>A / B</code>. <code>math::parse("[1, 1; 1, 0] ^ 90").eval()</code>
+is exact, F(91), F(90) and F(89) its elements. Simplification keeps the
+order of matrix factors: <code>A * B + B * A</code> of two literals
+stays as written, while a variable is taken for a number.</p>
 <p>Step 21 (chunk 36) filled linear algebra's functions, the last of
 Phase 3's linear algebra: <code>det</code>, <code>inv</code>,
 <code>trace</code>, <code>norm</code> and <code>eig</code> of one
@@ -1093,30 +1097,30 @@ gives the value a complex kind. A number is a scalar, as in Julia:
 <code>A ^ (-n)</code> is <code>inv(A) ^ n</code>; <code>[]</code> is the
 empty matrix, 0 by 0, <code>det([])</code> 1; and a literal's elements
 are blocks, so that <code>[A, b]</code> is A with the column b beside it
-and <code>[A; B]</code> A above B. The C core's <code>d_mat_power</code>
-now squares as the language does, so that a dense power has one answer
-in both. On 2026.10.27 the owner added three steps before Phase 4, 3d to
-3f, complex numbers and quaternions as kinds of the value, in the C core
-and the language (<code>roadmap.html</code>; <code>decisions.html</code>,
-S265 to S278).</p>
-<p><strong>Complex numbers.</strong> <code>cplx.h</code> holds the C
-core's complex numbers, step 22's first part (chunk 37):
-<code>struct dj_cplx_f</code>, <code>dj_cplx_d</code> and
-<code>dj_cplx_ld</code>, one member, <code>part[2]</code>, the real part
-first, the layout of <code>T[2]</code> that C99's <code>_Complex</code>
-and C++'s <code>std::complex</code> share (S267, S280). Its functions
-are C99's 22: <code>d_cplx_real</code>, <code>_imag</code>,
-<code>_conj</code> and <code>_proj</code>, exact, once, with the
-arithmetic of two complex numbers and of a complex number and a real
-one; and <code>_abs</code>, <code>_arg</code>, <code>_exp</code>,
-<code>_log</code>, <code>_pow</code>, <code>_sqrt</code>, the
-trigonometric and hyperbolic functions and their inverses, each in both
-forms. In C++ there is one name for every family,
-<code>d_cplx_exp(z)</code>. The arithmetic is pure and comes once: a
-product's parts by exact products, a quotient by the conjugate over the
-squared modulus and a residual's step, each part within a step of the
-correctly rounded one (S281), a zero part of the sign the textbook
-formula gives it, a quotient's as a product's (S382). The
+and <code>[A; B]</code> A above B. The C core's
+<code>d_matrix_power_dbl</code> now squares as the language does, so
+that a dense power has one answer in both. On 2026.10.27 the owner added
+three steps before Phase 4, 3d to 3f, complex numbers and quaternions as
+kinds of the value, in the C core and the language
+(<code>roadmap.html</code>; <code>decisions.html</code>, S265 to S278).</p>
+<p><strong>Complex numbers.</strong> <code>complex_number.h</code> holds
+the C core's complex numbers, step 22's first part (chunk 37):
+<code>struct dj_complex_f</code>, <code>dj_complex_dbl</code> and
+<code>dj_complex_ldbl</code>, one member, <code>part[2]</code>, the real
+part first, the layout of <code>T[2]</code> that C99's
+<code>_Complex</code> and C++'s <code>std::complex</code> share (S267,
+S280). Its functions are C99's 22: <code>d_complex_real_dbl</code>,
+<code>_imag</code>, <code>_conj</code> and <code>_proj</code>, exact,
+once, with the arithmetic of two complex numbers and of a complex number
+and a real one; and <code>_abs</code>, <code>_arg</code>,
+<code>_exp</code>, <code>_log</code>, <code>_pow</code>,
+<code>_sqrt</code>, the trigonometric and hyperbolic functions and their
+inverses, each in both forms. In C++ there is one name for every family,
+<code>d_complex_exp_dbl(z)</code>. The arithmetic is pure and comes
+once: a product's parts by exact products, a quotient by the conjugate
+over the squared modulus and a residual's step, each part within a step
+of the correctly rounded one (S281), a zero part of the sign the
+textbook formula gives it, a quotient's as a product's (S382). The
 <code>_c</code> forms are one long double kernel for the three families,
 compiled once in a unit (<code>D_MATH_FN_KERNEL</code>, S282); the plain
 forms the same algorithms in each family's type on the C library's real
@@ -1132,66 +1136,70 @@ types, as a 32-bit x87 does, their exact steps are taken in long double
 are the core's too, in every family and both forms, their long double
 kernels and exp's within 0.53 of an ulp (S286). Each function's bound in
 steps is in the header's banner, and
-<code>tests/djinterp/c/modules/math/t_cplx.c</code> checks them against
-references made by mpmath, kept beside it (S288). Chunk 42 adds the five
-C99 has only for real arguments, <code>exp2</code>, <code>log2</code>,
-<code>log10</code>, <code>log1p</code> and <code>expm1</code> of a
-complex number: each one long double kernel of pure arithmetic, its
-parts carried as pairs to past twice the value's precision and rounded
-once, and both forms of every family that kernel rounded to the family,
-as standard C's library has none of them to be faster with, glibc and
-the UCRT giving <code>clog10</code> alone (S342); on the real axis,
-where the value is real, each form is the family's real function in that
-form, so that <code>log2(x + 0i)</code> is <code>log2(x)</code> bit for
-bit and <code>log2(-8)</code> 3 + 4.532...i (S343). <code>exp2</code>'s
-angle y ln 2 is reduced by pi/2 exactly for every y, by Payne and
-Hanek's method with 2 ln 2 / pi's digits (S344); <code>expm1</code>'s
-real part, which vanishes on the curve e^x cos y = 1, is formed of terms
-good to some 2^-(P+28), by series in pairs of its own for the
-exponential, the sine and the cosine (S345); and at an infinite or NaN
-part each takes the value of the function it is a form of, clog's or
-cexp's (S346). Each part is within a step of the correctly rounded one
-in every family and both forms; <code>t_cplx.c</code> checks them
-against <code>math_tests_cplx_five_refs.h</code>, made by mpmath.</p>
+<code>tests/djinterp/c/modules/math/t_complex.c</code> checks them
+against references made by mpmath, kept beside it (S288). Chunk 42 adds
+the five C99 has only for real arguments, <code>exp2</code>,
+<code>log2</code>, <code>log10</code>, <code>log1p</code> and
+<code>expm1</code> of a complex number: each one long double kernel of
+pure arithmetic, its parts carried as pairs to past twice the value's
+precision and rounded once, and both forms of every family that kernel
+rounded to the family, as standard C's library has none of them to be
+faster with, glibc and the UCRT giving <code>clog10</code> alone (S342);
+on the real axis, where the value is real, each form is the family's
+real function in that form, so that <code>log2(x + 0i)</code> is
+<code>log2(x)</code> bit for bit and <code>log2(-8)</code> 3 + 4.532...i
+(S343). <code>exp2</code>'s angle y ln 2 is reduced by pi/2 exactly for
+every y, by Payne and Hanek's method with 2 ln 2 / pi's digits (S344);
+<code>expm1</code>'s real part, which vanishes on the curve e^x cos y =
+1, is formed of terms good to some 2^-(P+28), by series in pairs of its
+own for the exponential, the sine and the cosine (S345); and at an
+infinite or NaN part each takes the value of the function it is a form
+of, clog's or cexp's (S346). Each part is within a step of the correctly
+rounded one in every family and both forms; <code>t_complex.c</code>
+checks them against <code>math_tests_complex_five_refs.h</code>, made by
+mpmath.</p>
 <p><strong>Eigenvalues and complex matrices.</strong> Step 22's second
 part (chunk 38). <code>decomp.h</code> finds a general real matrix's
 eigenvalues and eigenvectors by LAPACK's <code>dgeev</code> path, each
 part public in every family and both forms:
-<code>d_decomp_balance</code> and <code>_balance_back</code>,
+<code>d_decomp_balance_dbl</code> and <code>_balance_back</code>,
 <code>_hessenberg_q</code>, <code>_schur</code> (Francis's double-shift
 QR, as <code>dlahqr</code>), <code>_schur_vectors</code> (as
-<code>dtrevc</code>) and the driver, <code>d_decomp_eigen</code>, its
-eigenvalues <code>struct dj_cplx_d</code>, ascending by real part then
+<code>dtrevc</code>) and the driver,
+<code>d_decomp_eigensystem_dbl</code>, its eigenvalues
+<code>struct dj_complex_dbl</code>, ascending by real part then
 imaginary, a pair exactly conjugate, and its eigenvectors of unit length
 with their largest entry real and positive, 2^k A's 2^k times A's bit
-for bit (S292 to S296). <code>cmat.h</code> holds complex matrices: LU,
-the determinant, the inverse and the solution of [A | B] (S297), a
-Hermitian matrix's eigenvalues by Jacobi's method with complex rotations
-(S298) and any other's by <code>zgeev</code>'s path (S299),
-<code>d_cmat_eigen</code>. <code>vec.h</code>'s norms, distance, unit
-vector and cosine are scaled where the squares would overflow or
-underflow, every bit in range as before (S301); <code>mat.h</code>'s
-<code>d_mat_solve</code> is the elimination of [A | B] with LU's bits
-(S302). <code>t_decomp.c</code> and <code>t_cmat.c</code> check every
-eigenvalue against references made by mpmath, to its condition number,
-and each part alone (S307).</p>
+for bit (S292 to S296). <code>complex_matrix.h</code> holds complex
+matrices: LU, the determinant, the inverse and the solution of [A | B]
+(S297), a Hermitian matrix's eigenvalues by Jacobi's method with complex
+rotations (S298) and any other's by <code>zgeev</code>'s path (S299),
+<code>d_complex_matrix_eigensystem_dbl</code>. <code>vector.h</code>'s
+norms, distance, unit vector and cosine are scaled where the squares
+would overflow or underflow, every bit in range as before (S301);
+<code>matrix.h</code>'s <code>d_matrix_solve_dbl</code> is the
+elimination of [A | B] with LU's bits (S302). <code>t_decomp.c</code>
+and <code>t_complex_matrix.c</code> check every eigenvalue against
+references made by mpmath, to its condition number, and each part alone
+(S307).</p>
 <p><strong>The C++ face of complex numbers.</strong> Step 22's third
 part (chunk 39). <code>math/complex.hpp</code> holds
 <code>math::complex&lt;T&gt;</code>, of <code>float</code>,
 <code>double</code> and <code>long double</code>, from C++98: the face
-of <code>cplx.h</code>'s struct, as <code>math::value</code> is the
-value's (S270). Its operators, with a complex or a real operand on
-either side, and their assignments are <code>cplx.h</code>'s arithmetic,
-a real operand taken as itself; <code>real</code>, <code>imag</code>,
-<code>conj</code>, <code>proj</code>, <code>abs</code>, <code>arg</code>
-and C99's 16 other functions, and from chunk 42 <code>exp2</code>,
-<code>log2</code>, <code>log10</code>, <code>log1p</code> and
-<code>expm1</code>, are <code>cplx.h</code>'s, each the <code>_c</code>
-form at every level, so that a result has the same bits on every
-compiler, in a constant expression or not, from C++14 (S313); from chunk
-46 those by their own names are the plain forms at run time and the
-names ending <code>_c</code> the <code>_c</code> forms, as the owner
-ruled (S336, below). They are found by argument-dependent lookup, as
+of <code>complex_number.h</code>'s struct, as <code>math::value</code>
+is the value's (S270). Its operators, with a complex or a real operand
+on either side, and their assignments are
+<code>complex_number.h</code>'s arithmetic, a real operand taken as
+itself; <code>real</code>, <code>imag</code>, <code>conj</code>,
+<code>proj</code>, <code>abs</code>, <code>arg</code> and C99's 16 other
+functions, and from chunk 42 <code>exp2</code>, <code>log2</code>,
+<code>log10</code>, <code>log1p</code> and <code>expm1</code>, are
+<code>complex_number.h</code>'s, each the <code>_c</code> form at every
+level, so that a result has the same bits on every compiler, in a
+constant expression or not, from C++14 (S313); from chunk 46 those by
+their own names are the plain forms at run time and the names ending
+<code>_c</code> the <code>_c</code> forms, as the owner ruled (S336,
+below). They are found by argument-dependent lookup, as
 <code>math::value</code>'s are. A <code>std::complex&lt;T&gt;</code>
 converts to it implicitly, and <code>to_std()</code> gives one back, so
 that no expression of the two is ambiguous. To
@@ -1199,11 +1207,11 @@ that no expression of the two is ambiguous. To
 magnitude <code>|re| + |im|</code>, LAPACK's, and its tolerance four of
 T's epsilons (S314), so that <code>linear_algebra</code>'s vectors and
 matrices of it compute: their determinant, by LU in the generic kernels,
-their inverse and their solution are <code>cmat.h</code>'s bit for bit
-(S315), and the faces' tolerances are of the real type, the magnitude's
-(S316). <code>general_eigen</code> gives every eigenvalue and
-eigenvector of a real matrix as <code>math::complex&lt;T&gt;</code>, a
-complex pair among them, converged() false only where not every
+their inverse and their solution are <code>complex_matrix.h</code>'s bit
+for bit (S315), and the faces' tolerances are of the real type, the
+magnitude's (S316). <code>general_eigen</code> gives every eigenvalue
+and eigenvector of a real matrix as <code>math::complex&lt;T&gt;</code>,
+a complex pair among them, converged() false only where not every
 eigenvalue was found (S308, S317). <code>math/expr/</code>'s constant
 table names <code>im</code>, <code>jm</code> and <code>km</code>, which
 answer <code>not_yet</code> until steps 23 and 24 give them values
@@ -1221,29 +1229,29 @@ exact number whose imaginary part comes to 0 is real, an inexact one
 keeps its zeros' signs. <code>value.h</code> asks the kind whether each
 value is exact, by a new last entry of its table (S325). Its arithmetic
 is exact for exact operands, G2's long double past the family, and
-otherwise <code>cplx.h</code>'s, a real operand taken as itself, so that
-(1 + 0im)(-1) is -1 - 0im; |z| is exact where it is rational, |3 + 4im|
-being 5 (S328). A complex number equals a number of equal parts, a real
-one's imaginary part 0, stands in no order, and converts to a real type
-where its imaginary part is 0 (S329). The value layer writes it
-<code>3 + 4im</code> and the renderer <code>(3 + 4 * im)</code>, which
-reads back with implied multiplication off, as by default, or on (S330).
-In the language <code>im</code> is its unit, exact, and a NaN in each
-floating-point type (S332); <code>complex(x, y)</code>,
-<code>real</code>, <code>imag</code>, <code>conj</code> and
-<code>arg</code> join the table, <code>abs</code> and the bars give the
-modulus, <code>z'</code> is the conjugate (S333), <code>=</code> and
-<code>!=</code> compare the parts and <code>&lt;</code>,
-<code>&lt;=</code>, <code>&gt;</code> and <code>&gt;=</code> are a
-domain error; an exact complex number to a whole power is exact, and the
-functions of the real line's order, <code>floor</code>, <code>mod</code>
-and the rest, are a domain error of one. Each other function's principal
-complex value, any other power, and matrices of complex numbers answer
-<code>not_yet</code>, naming step 23's part that brings them (S331).
-Every boxed kind's holders, the wide integer's and the matrix's too, are
-counted by <code>value.h</code>'s <code>d_math_boxed_hold</code> and
-<code>d_math_boxed_unhold</code>, atomically by default wherever the
-compiler can, behind the knob
+otherwise <code>complex_number.h</code>'s, a real operand taken as
+itself, so that (1 + 0im)(-1) is -1 - 0im; |z| is exact where it is
+rational, |3 + 4im| being 5 (S328). A complex number equals a number of
+equal parts, a real one's imaginary part 0, stands in no order, and
+converts to a real type where its imaginary part is 0 (S329). The value
+layer writes it <code>3 + 4im</code> and the renderer
+<code>(3 + 4 * im)</code>, which reads back with implied multiplication
+off, as by default, or on (S330). In the language <code>im</code> is its
+unit, exact, and a NaN in each floating-point type (S332);
+<code>complex(x, y)</code>, <code>real</code>, <code>imag</code>,
+<code>conj</code> and <code>arg</code> join the table, <code>abs</code>
+and the bars give the modulus, <code>z'</code> is the conjugate (S333),
+<code>=</code> and <code>!=</code> compare the parts and
+<code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code> and
+<code>&gt;=</code> are a domain error; an exact complex number to a
+whole power is exact, and the functions of the real line's order,
+<code>floor</code>, <code>mod</code> and the rest, are a domain error of
+one. Each other function's principal complex value, any other power, and
+matrices of complex numbers answer <code>not_yet</code>, naming step
+23's part that brings them (S331). Every boxed kind's holders, the wide
+integer's and the matrix's too, are counted by <code>value.h</code>'s
+<code>d_math_boxed_hold</code> and <code>d_math_boxed_unhold</code>,
+atomically by default wherever the compiler can, behind the knob
 <code>D_CFG_MATH_VALUE_ATOMIC_HOLDERS</code> of the new
 <code>config/c/modules/math/cfg_value.h</code>, so that values may be
 shared between threads (S326, closing S134's flag).</p>
@@ -1257,7 +1265,7 @@ rational power p/q exact where its principal q-th root is a Gaussian
 rational, found as D times the long double root rounded to whole numbers
 and taken where its q-th power is the number exactly,
 <code>(-2 + 2im) ^ (1/3)</code> being 1 + im (S337); otherwise
-<code>cplx.h</code>'s <code>_c</code> form,
+<code>complex_number.h</code>'s <code>_c</code> form,
 <code>math::complex&lt;T&gt;</code>'s <code>exp_c</code> and its kin
 from chunk 46, in the tower's type, a long double where every argument
 is exact, dense and never made real, so that a value has the same bits
@@ -1283,7 +1291,7 @@ every number is real has its bits in T, plus +0i, and
 <code>log1p</code> and <code>expm1</code> of a complex number, and
 <code>log2</code> and <code>log10</code> of a negative number and
 <code>log1p</code> of one below -1, their principal values,
-<code>cplx.h</code>'s new <code>_c</code> forms (S347):
+<code>complex_number.h</code>'s new <code>_c</code> forms (S347):
 <code>log2(-8)</code> is 3 + 4.532...im, its real part 3 exactly; none
 of theirs at a Gaussian rational is one but a real value, so each is
 dense; and <code>real_results</code> makes the real ones a domain
@@ -1295,34 +1303,36 @@ of the widest type, where every element is a float, a double, a long
 double or a complex number of such parts, a real one x then x + 0i; as
 values, each of its own kind, where any is exact or boxed. Its
 arithmetic is the kind's, a complex number among the scalars: dense in
-the widest type, element by element by <code>cplx.h</code>'s operators,
-a real operand taken as itself, a product's sums from 0 in order as the
-face's kernels sum them; exact for exact elements (S349).
+the widest type, element by element by <code>complex_number.h</code>'s
+operators, a real operand taken as itself, a product's sums from 0 in
+order as the face's kernels sum them; exact for exact elements (S349).
 <code>A'</code> is the conjugate transpose and the new
 <code>transpose(A)</code> the transpose, of 52 functions now;
 <code>real</code>, <code>imag</code>, <code>conj</code> and
 <code>arg</code> of a matrix are its elements', and
 <code>complex(A, B)</code> of two of one shape the matrix of
 <code>complex(a_ij, b_ij)</code> (S350). <code>det</code>,
-<code>inv</code> and <code>solve</code> are <code>cmat.h</code>'s bit
-for bit where dense and exact where exact; <code>norm</code> is of the
-moduli, scaled where dense; <code>dot(a, b)</code> sums conj(a_i) b_i;
-<code>cross</code> conjugates nothing (S351). <code>eig</code> gives
-every eigenvalue: a real matrix's complex pairs by
-<code>decomp.h</code>'s <code>d_decomp_eigen</code>, a Hermitian
-matrix's real by <code>cmat.h</code>'s Jacobi method, any other complex
-matrix's by <code>d_cmat_eigen</code>, and an exact matrix's exact
-wherever they are Gaussian rationals, <code>eig([0, -1; 1, 0])</code>
-being <code>[-im, im]</code>; a spectrum ascends by real part, then by
-imaginary part, and <code>real_results</code> makes a complex spectrum
-of a real matrix a domain error; each solver is given 30 QR steps a row,
-at least 1000, the budget under which a matrix of 700 rows ran out
-(S352). No node of the language answered <code>not_yet</code> then but
-<code>jm</code> and <code>km</code>, step 24's (S353). The C++ face
-gives vectors of <code>math::complex&lt;T&gt;</code> <code>vdot</code>,
-the conjugating inner product, and <code>norm</code>,
-<code>length</code>, <code>norm_squared</code>, <code>normalize</code>
-and <code>distance</code> of the moduli, and matrices of them
+<code>inv</code> and <code>solve</code> are
+<code>complex_matrix.h</code>'s bit for bit where dense and exact where
+exact; <code>norm</code> is of the moduli, scaled where dense;
+<code>dot(a, b)</code> sums conj(a_i) b_i; <code>cross</code> conjugates
+nothing (S351). <code>eig</code> gives every eigenvalue: a real matrix's
+complex pairs by <code>decomp.h</code>'s
+<code>d_decomp_eigensystem_dbl</code>, a Hermitian matrix's real by
+<code>complex_matrix.h</code>'s Jacobi method, any other complex
+matrix's by <code>d_complex_matrix_eigensystem_dbl</code>, and an exact
+matrix's exact wherever they are Gaussian rationals,
+<code>eig([0, -1; 1, 0])</code> being <code>[-im, im]</code>; a spectrum
+ascends by real part, then by imaginary part, and
+<code>real_results</code> makes a complex spectrum of a real matrix a
+domain error; each solver is given 30 QR steps a row, at least 1000, the
+budget under which a matrix of 700 rows ran out (S352). No node of the
+language answered <code>not_yet</code> then but <code>jm</code> and
+<code>km</code>, step 24's (S353). The C++ face gives vectors of
+<code>math::complex&lt;T&gt;</code> <code>vdot</code>, the conjugating
+inner product, and <code>norm</code>, <code>length</code>,
+<code>norm_squared</code>, <code>normalize</code> and
+<code>distance</code> of the moduli, and matrices of them
 <code>frobenius_norm</code> and <code>is_unitary</code> (S354); and the
 generic kernels' norms sum <code>number_modulus_squared</code>, so that
 a <code>vector&lt;value&gt;</code> holding complex numbers has the norm
@@ -1331,38 +1341,38 @@ of its moduli, the language's, exactly (S355).
 against references mpmath computes,
 <code>math_tests_expr_cmatrix_refs.h</code>.</p>
 <p><strong>Whole powers in pairs.</strong> Chunk 45 (S370, as S368
-recommended). <code>cplx.h</code>'s whole powers, z^n for n from -2^30
-to 2^30, are repeated squaring carried in long double's pairs, each
-product's parts exact sums of exact products, the result scaled by a
-power of two and rounded once: the <code>_c</code> kernel's to each
-family, and the plain forms by the same kernel, bit for bit, as no C
-library has a faster whole power to lean on. A power exact in twice long
-double's precision comes exactly; each part is within a step of the part
-correctly rounded where it is at least |n| 2^(4 - P) of the larger part,
-P long double's precision, and below that, where it may cancel past what
-the pairs carry, within |n| 2^(3 - 2P) of the larger part, so a part
-that cancels is no longer some steps of the larger part off, as chunk
-44's references found. <code>quat.h</code>'s <code>pow_c</code>, whose
-plane's power it is, is bounded of each part again.
-<code>t_cplx.c</code> checks 1,027 powers in the three families at
-points where a part cancels, against
-<code>math_tests_cplx_pow_refs.h</code>, made by mpmath.</p>
+recommended). <code>complex_number.h</code>'s whole powers, z^n for n
+from -2^30 to 2^30, are repeated squaring carried in long double's
+pairs, each product's parts exact sums of exact products, the result
+scaled by a power of two and rounded once: the <code>_c</code> kernel's
+to each family, and the plain forms by the same kernel, bit for bit, as
+no C library has a faster whole power to lean on. A power exact in twice
+long double's precision comes exactly; each part is within a step of the
+part correctly rounded where it is at least |n| 2^(4 - P) of the larger
+part, P long double's precision, and below that, where it may cancel
+past what the pairs carry, within |n| 2^(3 - 2P) of the larger part, so
+a part that cancels is no longer some steps of the larger part off, as
+chunk 44's references found. <code>quaternion.h</code>'s
+<code>pow_c</code>, whose plane's power it is, is bounded of each part
+again. <code>t_complex.c</code> checks 1,027 powers in the three
+families at points where a part cancels, against
+<code>math_tests_complex_pow_refs.h</code>, made by mpmath.</p>
 <p><strong>Quaternions in the language.</strong> Step 24's second part
 (chunk 45), as the owner's rulings S275 and S277 have it.
 <code>expr/quaternion_kind.hpp</code> makes a quaternion a boxed kind of
 the value, of rank 950, past the complex number's 900 and below the
 matrix's 1000: exact where its four parts are, kept as values, and
 otherwise dense in the widest floating-point type of its parts,
-<code>math::quaternion&lt;T&gt;</code>, <code>quat.h</code>'s array; an
-exact one whose <code>jm</code> and <code>km</code> parts come to 0 is
-the complex number of the other two, or a real one, and an inexact one
-keeps its four parts (S371). <code>jm</code> and <code>km</code> are its
-units, so <code>1 + 2jm - km</code> is one. Its arithmetic is exact on
-exact parts, Hamilton's product of sixteen products and
-<code>p / q</code> = <code>p inv(q)</code>, the quotient on the right,
-and dense by <code>quat.h</code>'s accurate forms, each part rounded
-once, a real operand taken as itself and a complex one with its
-<code>im</code> the first unit (S372). <code>|q|</code> is the norm,
+<code>math::quaternion&lt;T&gt;</code>, <code>quaternion.h</code>'s
+array; an exact one whose <code>jm</code> and <code>km</code> parts come
+to 0 is the complex number of the other two, or a real one, and an
+inexact one keeps its four parts (S371). <code>jm</code> and
+<code>km</code> are its units, so <code>1 + 2jm - km</code> is one. Its
+arithmetic is exact on exact parts, Hamilton's product of sixteen
+products and <code>p / q</code> = <code>p inv(q)</code>, the quotient on
+the right, and dense by <code>quaternion.h</code>'s accurate forms, each
+part rounded once, a real operand taken as itself and a complex one with
+its <code>im</code> the first unit (S372). <code>|q|</code> is the norm,
 exact where it is rational, <code>|1 + 2im + 2jm + 4km|</code> being 5;
 a quaternion equals a number whose parts equal its own and stands in no
 order; it converts to a real type where its other parts are 0; its text
@@ -1372,13 +1382,14 @@ row [w, x, y, z]; <code>real</code>, <code>conj</code> and
 <code>q'</code>, <code>abs</code> and the bars, <code>inv</code> and
 <code>sign</code> take one, exactly where they can; <code>exp</code>,
 <code>log</code> and <code>sqrt</code> are the complex functions in q's
-plane, <code>quat.h</code>'s <code>_c</code> forms, <code>sqrt</code>
-exact where the root is a quaternion of rationals; <code>q ^ r</code>
-takes a real exponent, exactly to a whole one and to a rational one
-whose root is rational, <code>(-46 + 3im + 6jm + 6km) ^ (1/3)</code>
-being <code>2 + im + 2jm + 2km</code>; and the others, <code>imag</code>
-and <code>arg</code> among them, and any complex or quaternion exponent,
-are a domain error (S374). <code>rotate(q, v)</code> is the 3-vector q v
+plane, <code>quaternion.h</code>'s <code>_c</code> forms,
+<code>sqrt</code> exact where the root is a quaternion of rationals;
+<code>q ^ r</code> takes a real exponent, exactly to a whole one and to
+a rational one whose root is rational,
+<code>(-46 + 3im + 6jm + 6km) ^ (1/3)</code> being
+<code>2 + im + 2jm + 2km</code>; and the others, <code>imag</code> and
+<code>arg</code> among them, and any complex or quaternion exponent, are
+a domain error (S374). <code>rotate(q, v)</code> is the 3-vector q v
 q^-1 of any q not 0, exact where q and v are, of v's shape (S375).
 Simplification keeps a quaternion's factors in their order, and a
 complex number's beside one, so that <code>jm * km + km * jm</code>
@@ -1392,8 +1403,8 @@ and linear algebra's functions of one but <code>inv</code> answered
 <code>t_expr_quaternion_face.cpp</code> checks them: the kind, exact
 arithmetic against the test's own quaternions of rationals, dense
 arithmetic and the functions and rotation in each type
-<code>quat.h</code>'s bit for bit, the language, the folds in each type,
-the renderer and simplification.</p>
+<code>quaternion.h</code>'s bit for bit, the language, the folds in each
+type, the renderer and simplification.</p>
 <p><strong>Matrices of quaternions.</strong> Step 24's third part (chunk
 46), as the owner's ruling S277 has it, which ends the step. A matrix
 holds a quaternion as it holds a complex number (S386): densely, as
@@ -1433,10 +1444,11 @@ matrix's are its diagonal's, each w + |v|i (S389). A quaternion is a
 scalar to linear algebra too: <code>det(q)</code> a domain error,
 <code>trace(q)</code> q, <code>norm(q)</code> |q|, <code>eig(q)</code>
 its standard eigenvalue, <code>dot(p, q)</code> conj(p) q, and
-<code>solve(q, B)</code> q^-1 B, on the left, <code>quat.h</code>'s left
-quotient where dense (S390). <code>A ^ 0</code> is the identity of A's
-storage, a dense complex matrix's too, which was the exact identity
-until now. No node of the language answers <code>not_yet</code> (S369).
+<code>solve(q, B)</code> q^-1 B, on the left,
+<code>quaternion.h</code>'s left quotient where dense (S390).
+<code>A ^ 0</code> is the identity of A's storage, a dense complex
+matrix's too, which was the exact identity until now. No node of the
+language answers <code>not_yet</code> (S369).
 <code>t_expr_quaternion_matrix_face.cpp</code> checks them, the
 eigenvalues against references mpmath computes,
 <code>math_tests_expr_qmatrix_refs.h</code>.</p>
@@ -1447,27 +1459,28 @@ after the quaternion kind: <code>parts</code> and <code>rotate</code>,
 from <code>quaternion_kind.hpp</code>, and three new ones (S391).
 <code>rotmat(q)</code> is the 3 by 3 matrix of the rotation q names, R v
 = q v q^-1, as MATLAB's <code>rotmat(q, 'point')</code> is: exact where
-q is, and otherwise <code>quat.h</code>'s <code>to_matrix3</code>, each
-element within a step of the correctly rounded one.
+q is, and otherwise <code>quaternion.h</code>'s <code>to_matrix3</code>,
+each element within a step of the correctly rounded one.
 <code>rotquat(R)</code> is the unit quaternion of a rotation's matrix, w
 &gt;= 0. Where R is exact and exactly a rotation's, R^T R = I and det(R)
-= 1, it is Shepperd's method as <code>quat.h</code> computes it: exact
-where the root its largest candidate takes is rational,
+= 1, it is Shepperd's method as <code>quaternion.h</code> computes it:
+exact where the root its largest candidate takes is rational,
 <code>rotquat(rotmat(1 + im + jm + km))</code> being
-<code>1/2 + im/2 + jm/2 + km/2</code>, otherwise <code>quat.h</code>'s
-<code>from_matrix3</code> in long double. Every other R, a dense one or
-an exact one that is no rotation's, is taken as a rotation's matrix that
-has drifted, and gives the quaternion of the rotation nearest it in the
-Frobenius norm, by Bar-Itzhack's method (2000): the eigenvector of the
-largest eigenvalue of a symmetric 4 by 4 matrix R's sums and differences
-make, by <code>decomp.h</code>'s cyclic Jacobi, in the elements' widest
-type (chunk 53, S429). A reflection, det(R) &lt;= 0, and a matrix
-farther than 1/2 from the nearest rotation's, far from any, are domain
-errors. Of a 4 by 4 matrix it takes the upper left.
-<code>slerp(p, q, t)</code> is the shorter arc between the rotations p
-and q name, <code>quat.h</code>'s accurate slerp of the two normalized:
-58 functions. MATLAB's equivalents, in its navigation, sensor fusion and
-robotics toolboxes, are <code>rotmat(q, 'point')</code> and
+<code>1/2 + im/2 + jm/2 + km/2</code>, otherwise
+<code>quaternion.h</code>'s <code>from_matrix3</code> in long double.
+Every other R, a dense one or an exact one that is no rotation's, is
+taken as a rotation's matrix that has drifted, and gives the quaternion
+of the rotation nearest it in the Frobenius norm, by Bar-Itzhack's
+method (2000): the eigenvector of the largest eigenvalue of a symmetric
+4 by 4 matrix R's sums and differences make, by <code>decomp.h</code>'s
+cyclic Jacobi, in the elements' widest type (chunk 53, S429). A
+reflection, det(R) &lt;= 0, and a matrix farther than 1/2 from the
+nearest rotation's, far from any, are domain errors. Of a 4 by 4 matrix
+it takes the upper left. <code>slerp(p, q, t)</code> is the shorter arc
+between the rotations p and q name, <code>quaternion.h</code>'s accurate
+slerp of the two normalized: 58 functions. MATLAB's equivalents, in its
+navigation, sensor fusion and robotics toolboxes, are
+<code>rotmat(q, 'point')</code> and
 <code>quaternion(R, 'rotmat', 'point')</code>, with the Robotics
 toolbox's <code>quat2rotm</code> and <code>rotm2quat</code>; SciPy's are
 <code>Rotation.as_matrix</code> and <code>Rotation.from_matrix</code>,
@@ -1476,16 +1489,16 @@ it, as rotquat takes the nearest rotation (S391, S429).</p>
 <p><strong>The owner's rulings S336 and S340.</strong> Chunk 46 makes
 them, as he ruled on 2026.11.04. S336:
 <code>math::complex&lt;T&gt;</code>'s functions by their own names are
-<code>cplx.h</code>'s plain forms at run time, on the C library's real
-functions, and its <code>_c</code> forms in a constant expression from
-C++20; the names ending <code>_c</code>, <code>exp_c</code> and the
-rest, are the <code>_c</code> forms at every level, constant expressions
-from C++14. The language's values take the <code>_c</code> forms, so
-that a value has the same bits on every build, and the fold in
-<code>math::complex&lt;T&gt;</code> the plain ones, as a fold in a real
-type takes the C library's. S340: every evaluator of the function table
-takes the fold's <code>expr_context</code>, which moves to
-<code>expr_common.hpp</code>, so that an evaluator is
+<code>complex_number.h</code>'s plain forms at run time, on the C
+library's real functions, and its <code>_c</code> forms in a constant
+expression from C++20; the names ending <code>_c</code>,
+<code>exp_c</code> and the rest, are the <code>_c</code> forms at every
+level, constant expressions from C++14. The language's values take the
+<code>_c</code> forms, so that a value has the same bits on every build,
+and the fold in <code>math::complex&lt;T&gt;</code> the plain ones, as a
+fold in a real type takes the C library's. S340: every evaluator of the
+function table takes the fold's <code>expr_context</code>, which moves
+to <code>expr_common.hpp</code>, so that an evaluator is
 <code>Type (*)(const Type*, std::size_t, const expr_context&amp;)</code>;
 every value evaluator holds its own answer real where the context asks
 (<code>expr_real_only</code>), so that the fold no longer judges an
@@ -1535,9 +1548,9 @@ random terms in each of the six types, every operator, call, constant
 and literal at every sort of value, and on its own edges.</p>
 <p><strong>One header per concept.</strong> Chunk 48 (S398 to S401). The
 framework had two quaternions, <code>math::quaternion</code> and
-<code>linalg::quaternion</code>, each a face of <code>quat.h</code>, and
-two of every function, so that a call such as
-<code>from_matrix(m)</code> of a <code>linalg::matrix</code> was
+<code>linalg::quaternion</code>, each a face of
+<code>quaternion.h</code>, and two of every function, so that a call
+such as <code>from_matrix(m)</code> of a <code>linalg::matrix</code> was
 ambiguous wherever both were read. Now
 <code>math::quaternion&lt;T&gt;</code> is the one class, with linear
 algebra's names, members <code>m_x</code>, <code>m_y</code>,
@@ -1578,53 +1591,55 @@ gives the formula's value, and an exact zero is +0 (S404).
 <code>dgerfsx</code> does: the residual by Dot2, the solution carried
 with a tail, corrected through the LU factors it keeps until the
 corrections fall below half an ulp or stop shrinking, at most
-<code>D_CFG_MATH_MAT_REFINE_STEPS</code> steps (<code>cfg_mat.h</code>),
-so that a system well away from singular is solved correctly rounded,
-entry by entry (S406, S407). Each kernel keeps its formula as written,
-bit for bit, under a <code>_fast</code> name, <code>dot_fast</code> to
-<code>solve_fast</code>, in the C core and both faces; the norms keep
-their sums, which cannot cancel (S405). <code>t_compensated.c</code>
-checks each result exactly, by integers of 768 bits, against Dot2's
-guarantee, and the refined solve against 65 systems whose solutions
-<code>math_tests_solve_refs.h</code> holds exactly rounded. The complex
-dense kernels follow (S408, flagged).</p>
+<code>D_CFG_MATH_MATRIX_REFINE_STEPS</code> steps
+(<code>cfg_mat.h</code>), so that a system well away from singular is
+solved correctly rounded, entry by entry (S406, S407). Each kernel keeps
+its formula as written, bit for bit, under a <code>_fast</code> name,
+<code>dot_fast</code> to <code>solve_fast</code>, in the C core and both
+faces; the norms keep their sums, which cannot cancel (S405).
+<code>t_compensated.c</code> checks each result exactly, by integers of
+768 bits, against Dot2's guarantee, and the refined solve against 65
+systems whose solutions <code>math_tests_solve_refs.h</code> holds
+exactly rounded. The complex dense kernels follow (S408, flagged).</p>
 <p><strong>Complex matrices compensated and refined; projections
-scaled.</strong> Chunk 50 (S409 to S413). <code>cmat.h</code>'s product
-of complex matrices, new as <code>d_cmat_multiply</code>, rounds each
-part of each entry once from Dot2's pair - the real part's products re
-re and -im im, the imaginary part's re im and im re, each exact as a
-pair - through an accumulator <code>vec.h</code> now keeps for callers
-whose terms are not arrays of one family; <code>d_cmat_solve</code>
-refines its solution as <code>d_mat_solve</code> does, part by part, and
-takes the factors' room, <code>(x, scratch, pivots, a, b, n, m)</code>;
-their formulas are <code>d_cmat_multiply_fast</code> and
-<code>d_cmat_solve_fast</code>, the old bits (S410). The generic path's
-complex sums and solve mirror them in C++ on the same accumulator, so
-the faces' matrices of <code>math::complex&lt;T&gt;</code> are
-<code>cmat.h</code>'s bit for bit, from C++98 and as constant
-expressions from C++14 (S411), and the language's complex products, a
-real operand's element taken as itself, are the kernels' (S412); its
-solves stay unrefined (S413, flagged). <code>project</code> and
-<code>reject</code> scale both operands where the squared norm or the
-ratio would leave the range, so that a projection in range is computed
-in range wherever its operands lie, every bit in range kept (S409, ruled
-as S301). <code>t_compensated.c</code> checks every part of 120,000
-complex dots exactly and the refined complex solve against 65 systems
-whose solutions <code>math_tests_csolve_refs.h</code> holds exactly
-rounded.</p>
+scaled.</strong> Chunk 50 (S409 to S413).
+<code>complex_matrix.h</code>'s product of complex matrices, new as
+<code>d_complex_matrix_multiply_dbl</code>, rounds each part of each
+entry once from Dot2's pair - the real part's products re re and -im
+im, the imaginary part's re im and im re, each exact as a pair - through
+an accumulator <code>vector.h</code> now keeps for callers whose terms
+are not arrays of one family; <code>d_complex_matrix_solve_dbl</code>
+refines its solution as <code>d_matrix_solve_dbl</code> does, part by
+part, and takes the factors' room,
+<code>(x, scratch, pivots, a, b, n, m)</code>; their formulas are
+<code>d_complex_matrix_multiply_fast_dbl</code> and
+<code>d_complex_matrix_solve_fast_dbl</code>, the old bits (S410). The
+generic path's complex sums and solve mirror them in C++ on the same
+accumulator, so the faces' matrices of
+<code>math::complex&lt;T&gt;</code> are <code>complex_matrix.h</code>'s
+bit for bit, from C++98 and as constant expressions from C++14 (S411),
+and the language's complex products, a real operand's element taken as
+itself, are the kernels' (S412); its solves stay unrefined (S413,
+flagged). <code>project</code> and <code>reject</code> scale both
+operands where the squared norm or the ratio would leave the range, so
+that a projection in range is computed in range wherever its operands
+lie, every bit in range kept (S409, ruled as S301).
+<code>t_compensated.c</code> checks every part of 120,000 complex dots
+exactly and the refined complex solve against 65 systems whose solutions
+<code>math_tests_csolve_refs.h</code> holds exactly rounded.</p>
 <p><strong>The double family: exp correctly rounded, pairs, a
 self-test.</strong> Chunk 51 (S414 to S423), the first of the double
 family's rewrite under the owner's rulings of 2026.11.16.
-<code>d_math_exp_c</code> is the exponential correctly rounded on every
-platform in double arithmetic alone, the lane's own algorithm in three
-phases, each bound proven with Sollya and Gappa from the code's own
-operations, fused or not: x reduced by ln2/128 against a table of
+<code>d_math_exp_c_dbl</code> is the exponential correctly rounded on
+every platform in double arithmetic alone, the lane's own algorithm in
+three phases, each bound proven with Sollya and Gappa from the code's
+own operations, fused or not: x reduced by ln2/128 against a table of
 2^(j/128) in 128 pairs; phase 1 in doubles, which decides 99.86% of
 arguments; phase 2 in pairs; phase 3 in fixed point, within 2^-218.3,
 for the arguments within 2^-100 of a rounding boundary. It costs 9.9 ns
 a call over its range, against the C library's 6.7 and chunk 50's 266,
 and is a constant expression from C++14 through all three phases (S416);
-the plain <code>d_math_exp</code> stayed the C library's until the
+the plain <code>d_math_exp_dbl</code> stayed the C library's until the
 owner's ruling 12 (chunk 63, below). <code>dd.h</code>, new, is a public
 pair of doubles, <code>struct dj_math_dd</code>: the exact sum and
 product, then sums, products, quotients and a square root, each within a
@@ -1645,8 +1660,8 @@ stops where it is not 0. <code>t_exponential.c</code> checks
 each phase alone at every one (S422), and <code>t_dd.c</code>, new,
 every pair operation exactly, in integers of 768 bits.</p>
 <p><strong>The double family: log correctly rounded.</strong> Chunk 52
-(S424 to S427), the second of the rewrite. <code>d_math_log_c</code> is
-the natural logarithm correctly rounded on every platform in double
+(S424 to S427), the second of the rewrite. <code>d_math_log_c_dbl</code>
+is the natural logarithm correctly rounded on every platform in double
 arithmetic alone, as <code>exp_c</code> is: x = m 2^e reduced against a
 table of 129 inverses of 1 + i/128 and their logarithms, so that log(x)
 = e ln2 + L + log1p(r), r exact as a pair and below 2^-8; phase 1 in
@@ -1719,8 +1734,9 @@ arithmetic and the transpose (S437); the face test
 <code>t_expr_face.cpp</code> in eight, one program with the same 520
 checks (S438); and the generator, 32,000 lines, is a package of 26
 modules, writing the same bytes (S439). The generator also aligns each
-parameter list's names, as the owner aligned <code>cmat.h</code>'s, and
-writes the banners' converted tag (S435). No result changed.</p>
+parameter list's names, as the owner aligned
+<code>complex_matrix.h</code>'s, and writes the banners' converted tag
+(S435). No result changed.</p>
 <p><strong>Functions, sampling and the bridge from C++11.</strong> Chunk
 56 (S441 to S446), step 30 (5b): <code>function/function.hpp</code>,
 <code>values.hpp</code> and <code>functional.hpp</code> stand on the
@@ -1839,19 +1855,19 @@ The two <code>created: TBA</code> stay, their dates not known
 (S478 to S482), as the owner ruled on 2026.11.24: ruling 12 makes each
 plain double function the correctly rounded one once that is within
 about twice the C library's time, and his decision 48 asked for exp's
-switch first. <code>d_math_exp</code> is <code>d_math_exp_c</code>
-wherever double is evaluated in double, so that every plain exp call,
-the language's <code>exp</code> and the complex numbers' plain
-exponentials among them, gives the correctly rounded value, the same
-bits on every platform and at compile time (S478); on a 32-bit x87 it
-stays the C library's, so that the plain form builds everywhere (S479).
-Measured again, the plain exp takes 1.3 to 1.7 times the library's time
-over exp's whole range but 2.1 to 2.6 on ordinary arguments with gcc, up
-to 3.0 with clang, past the twice there; chunk 65's speed step brought
-it to 1.6 to 2.2 (S489), and <code>d_math_exp_fast</code> is there for
-glibc's time (S490), as the owner's note asked.
-<code>t_exponential</code> checks the plain exp against
-<code>exp_c</code> bit for bit at ten million arguments, and
+switch first. <code>d_math_exp_dbl</code> is
+<code>d_math_exp_c_dbl</code> wherever double is evaluated in double, so
+that every plain exp call, the language's <code>exp</code> and the
+complex numbers' plain exponentials among them, gives the correctly
+rounded value, the same bits on every platform and at compile time
+(S478); on a 32-bit x87 it stays the C library's, so that the plain form
+builds everywhere (S479). Measured again, the plain exp takes 1.3 to 1.7
+times the library's time over exp's whole range but 2.1 to 2.6 on
+ordinary arguments with gcc, up to 3.0 with clang, past the twice there;
+chunk 65's speed step brought it to 1.6 to 2.2 (S489), and
+<code>d_math_exp_fast_dbl</code> is there for glibc's time (S490), as
+the owner's note asked. <code>t_exponential</code> checks the plain exp
+against <code>exp_c</code> bit for bit at ten million arguments, and
 <code>t_reify_face.cpp</code> a reified term's exp against the
 expression's (S480). The float and long double plain exp, and every
 other plain double function, stay the library's until each comes within
@@ -1893,20 +1909,20 @@ tested by x^2, with no branch on the sign. The bits are the three
 phases' at every argument. On ordinary arguments the plain exp, which is
 <code>exp_c</code>, went from 2.5 to 2.9 times glibc's time to 1.6 to
 2.2 (S489): faster, but not glibc's, whose exp this machine runs with
-fused multiply-adds. So <code>d_math_exp_fast</code> sits beside it, e^x
-within 0.511 of an ulp, proven by Gappa whether or not the build fuses,
-in glibc's shape and in pure arithmetic: 0.8 to 1.07 times glibc's time
-(S490). It is the double family's alone, with no C++ overload, never a
-constant expression, <code>exp_c</code> outside the common path and the
-C library's on a 32-bit x87; the plain exp stays <code>exp_c</code>, as
-ruling 12 has it (S491). <code>t_exponential</code> checks the common
-path against the three phases at ten million arguments, and
-<code>exp_fast</code> within an ulp of <code>exp_c</code> and within
-0.511 of the exact value (S492). The owner's question of 2026.11.25, how
-other libraries handle a NaN, found one precedent named wrongly: Eigen's
-inverse of the zero quaternion is the zero quaternion, not NaNs;
-<code>quat.h</code>'s stays NaN, as the formula and GLM give it (S494,
-correcting S359's reason).</p>
+fused multiply-adds. So <code>d_math_exp_fast_dbl</code> sits beside it,
+e^x within 0.511 of an ulp, proven by Gappa whether or not the build
+fuses, in glibc's shape and in pure arithmetic: 0.8 to 1.07 times
+glibc's time (S490). It is the double family's alone, with no C++
+overload, never a constant expression, <code>exp_c</code> outside the
+common path and the C library's on a 32-bit x87; the plain exp stays
+<code>exp_c</code>, as ruling 12 has it (S491).
+<code>t_exponential</code> checks the common path against the three
+phases at ten million arguments, and <code>exp_fast</code> within an ulp
+of <code>exp_c</code> and within 0.511 of the exact value (S492). The
+owner's question of 2026.11.25, how other libraries handle a NaN, found
+one precedent named wrongly: Eigen's inverse of the zero quaternion is
+the zero quaternion, not NaNs; <code>quaternion.h</code>'s stays NaN, as
+the formula and GLM give it (S494, correcting S359's reason).</p>
 <p><strong>log's speed, and the plain log correctly rounded.</strong>
 Chunk 66 (S495 to S499), step 54 of 62, as ruling 12 has it: a speed
 step for <code>log_c</code>, then the plain double <code>log</code>
@@ -1921,7 +1937,7 @@ negation and a maximum. The reduction gives the same values at every
 argument, so the bits are the three phases' and chunk 54's proofs hold
 as recorded. A call takes 7.0 ns where it took 10.2 (gcc -O2, every
 binade): 1.6 to 2.6 times glibc's time where it took 2.4 to 3.6 (S495).
-So <code>d_math_log</code> is now <code>d_math_log_c</code>, the
+So <code>d_math_log_dbl</code> is now <code>d_math_log_c_dbl</code>, the
 correctly rounded logarithm, wherever double is evaluated in double, and
 through it the language's <code>log</code> and the complex numbers'
 plain functions that take a real logarithm; on a 32-bit x87 the C
@@ -1934,7 +1950,7 @@ expression's (S498). S424's flag closes; S460's narrows to sin, cos, tan
 and atan (S499).</p>
 <p><strong>A fast log.</strong> Chunk 67 (S500 to S504), as the owner's
 decision 71 of 2026.11.25 asked, before step 55.
-<code>d_math_log_fast</code> sits beside <code>log_c</code> as
+<code>d_math_log_fast_dbl</code> sits beside <code>log_c</code> as
 <code>exp_fast</code> sits beside <code>exp_c</code>: log x within 0.53
 of an ulp, glibc's method in pure arithmetic, proven by Gappa whether or
 not the build fuses. Near 1, x within [1 - 2^-4, 1 + 0x1.09p-4), it
@@ -1961,14 +1977,14 @@ the C library's, by a knob of the build or an option at run time, for
 the most a user can configure. A new
 <code>config/c/modules/math/cfg_exponential.h</code> holds three knobs:
 <code>D_CFG_MATH_EXP_FAST</code> and <code>D_CFG_MATH_LOG_FAST</code>,
-whether <code>d_math_exp_fast</code> and <code>d_math_log_fast</code>
-are djinterp's own formulas, the default
-(<code>D_CFG_MATH_FAST_OWN</code>), or the C library's exp and log
-(<code>D_CFG_MATH_FAST_LIBRARY</code>), and
+whether <code>d_math_exp_fast_dbl</code> and
+<code>d_math_log_fast_dbl</code> are djinterp's own formulas, the
+default (<code>D_CFG_MATH_FAST_OWN</code>), or the C library's exp and
+log (<code>D_CFG_MATH_FAST_LIBRARY</code>), and
 <code>D_CFG_MATH_FAST</code>, both at once; a misspelled value is
 refused at compile time (S505). At run time,
-<code>d_math_exp_fast_with(x, form)</code> and
-<code>d_math_log_fast_with(x, form)</code> take either form call by
+<code>d_math_exp_fast_with_dbl(x, form)</code> and
+<code>d_math_log_fast_with_dbl(x, form)</code> take either form call by
 call, whatever the knobs say: no setting is held by the library, whose
 inline functions are static in each C translation unit, so the caller
 keeps its choice where it likes; the own form through them costs a few
@@ -1988,19 +2004,20 @@ places the angle's wrapping with the sine and cosine.
 <code>c/modules/math/circular.h</code>, new and generated, the double
 family alone, in double arithmetic and integers - no long double and no
 C library - and constant expressions from C++14.
-<code>d_math_reduce_half_pi(x, &amp;q)</code> gives x = (4 j + q) pi/2 +
-r as the quadrant q and r as a <code>dj_math_dd</code> pair within
-2^-102 of itself, relatively, at every finite x, however near a multiple
-of pi/2: Cody and Waite's way below 2^31, pi/2 in four doubles and every
-cancelling sum exact, and Payne and Hanek's past it, in integer columns
-of 16-bit limbs against 290 bits of 2/pi, the constants computed by the
-generator with integers alone (S511, S512). <code>d_math_wrap_pi</code>
-and <code>d_math_wrap_two_pi</code> give x's angle in [-pi, pi] and in
-[0, 2 pi), each the double nearest it, at every finite x: the
-reduction's pair, rounded where its bound allows, and the fixed path
-where it does not; 242 arguments within 2^-100 of a rounding midpoint,
-found by a closest-vector search, the nearest 2^-108.1, check it (S513,
-S516). <code>d_math_wrap_180</code> and <code>d_math_wrap_360</code>
+<code>d_math_reduce_half_pi_dbl(x, &amp;q)</code> gives x = (4 j + q)
+pi/2 + r as the quadrant q and r as a <code>dj_math_dd</code> pair
+within 2^-102 of itself, relatively, at every finite x, however near a
+multiple of pi/2: Cody and Waite's way below 2^31, pi/2 in four doubles
+and every cancelling sum exact, and Payne and Hanek's past it, in
+integer columns of 16-bit limbs against 290 bits of 2/pi, the constants
+computed by the generator with integers alone (S511, S512).
+<code>d_math_wrap_pi_dbl</code> and <code>d_math_wrap_two_pi_dbl</code>
+give x's angle in [-pi, pi] and in [0, 2 pi), each the double nearest
+it, at every finite x: the reduction's pair, rounded where its bound
+allows, and the fixed path where it does not; 242 arguments within
+2^-100 of a rounding midpoint, found by a closest-vector search, the
+nearest 2^-108.1, check it (S513, S516).
+<code>d_math_wrap_180_dbl</code> and <code>d_math_wrap_360_dbl</code>
 give the angle in degrees in (-180, 180], exactly, and in [0, 360),
 rounded once (S514). Where double is evaluated wider than double, a
 32-bit x87, the wraps take their fixed path, the same bits, and the
@@ -2028,9 +2045,9 @@ functions that are slow, each group's cause and its remedy, from that
 day's timing table (S523).</p>
 <p><strong>The sine and cosine correctly rounded.</strong> Chunk 71
 (S524 to S530), step 55's second chunk, with S523's plan taken up as the
-owner asked on 2026.11.27. <code>d_math_sin_c</code> and
-<code>d_math_cos_c</code> give the double nearest sin x and cos x at
-every finite x, and <code>d_math_sincos_c</code> both from one
+owner asked on 2026.11.27. <code>d_math_sin_c_dbl</code> and
+<code>d_math_cos_c_dbl</code> give the double nearest sin x and cos x at
+every finite x, and <code>d_math_sincos_c_dbl</code> both from one
 reduction; they are <code>circular.h</code>'s, beside the reduction, and
 <code>elementary.h</code>'s double section points there, its float and
 long double sine staying where they were (S524). A first phase in
@@ -2055,7 +2072,35 @@ after the Stumpff functions (S529). The owner's rulings of that evening
 the reduction's paths and precision the caller's to choose (S531, S532),
 a search for the wraps' hardest angles, as he ruled decision 85 (S533),
 every name with its family last (S534, its changes in a Sheet), and vec
-as vector (S535).</p>
+as vector (S535); at his questions the next morning, the tags
+<code>_f</code>, <code>_d</code> and <code>_ld</code> (S534) and
+<code>_c</code> dropped, one name for each function, the body chosen by
+a knob where there are two (S536).</p>
+<p><strong>Every name with its family last.</strong> Chunk 72 (S539 to
+S546), as the owner ruled on 2026.11.28 (decision 106 at 12:52, 107 to
+110 at 17:59). Every name of a family ends in its tag, <code>_f</code>,
+<code>_dbl</code> or <code>_ldbl</code>: <code>d_math_exp_f</code>,
+<code>d_math_exp_dbl</code>, <code>d_math_exp_ldbl</code>,
+<code>struct dj_complex_dbl</code>,
+<code>D_INTERNAL_MATH_LN_BITS_DBL</code> (S534); the module's short
+words are whole, <code>vec</code> as <code>vector</code>,
+<code>mat</code> as <code>matrix</code>, <code>cmat</code> as
+<code>complex_matrix</code>, <code>cplx</code> as <code>complex</code>,
+<code>quat</code> as <code>quaternion</code> (S535, S537), and
+<code>eigen</code> as <code>eigensystem</code>, the word for the values
+with their vectors (S538). The files take the words too
+(<code>complex_matrix.h</code>, <code>vector.h</code>), but
+<code>cplx.h</code>, which is <code>complex_number.h</code>, the C
+library having <code>complex.h</code>; a file keeps its family
+(<code>exponential_d.h</code>). In C++ the name without its tag,
+<code>d_math_exp</code>, is overloaded on the three families again
+(S519), and the tests' family macros paste the tag, S being
+<code>f</code>, <code>dbl</code> or <code>ldbl</code> (S521). The knob
+<code>D_CFG_MATH_MAT_REFINE_STEPS</code> is
+<code>D_CFG_MATH_MATRIX_REFINE_STEPS</code>, the old name refused
+(S541). The <code>_c</code> forms keep their suffix until chunk 73,
+which gives each function one name and the knob
+<code>D_CFG_MATH_LIBRARY</code> (S536, S540).</p>
 <p><strong>Decimal text.</strong> <code>decimal.h</code> reads a decimal
 number of any length as the nearest <code>float</code>,
 <code>double</code> or <code>long double</code>, ties to even, whatever
@@ -2130,17 +2175,17 @@ is unordered with everything, as a NaN is.</p>
   nearest_integer.h    floor, ceil, trunc, round (whole range)
   scalar.h             abs, copysign, is_finite, min, max, min_num,
                        max_num, clamp, lerp, ldexp, frexp (chunk 64)
-  vec.h, mat.h, quat.h vectors, matrices, quaternions
+  vector.h, matrix.h, quaternion.h vectors, matrices, quaternions
                        (each in parts: S436)
   decomp.h             LU, QR, Cholesky, SVD, symmetric Jacobi eigen,
                        balancing, Hessenberg form, real Schur form,
                        general eigenvalues and vectors (in parts)
   coord.h              coordinate conversions (in parts)
   isect.h, plane.h     ray intersections, planar polygons
-  cplx.h               complex numbers: the arithmetic, C99&#39;s 22
+  complex_number.h               complex numbers: the arithmetic, C99&#39;s 22
                        functions, and exp2, log2, log10, log1p and
                        expm1 of a complex number (in parts)
-  cmat.h               complex matrices: LU, inverse, solution,
+  complex_matrix.h               complex matrices: LU, inverse, solution,
                        Hermitian and general eigenvalues and vectors
                        (in parts)
   decomp_*.h, cmat_*.h, cplx_*.h, quat_*.h, vec_*.h, coord_*.h, mat_*.h,
@@ -2149,7 +2194,7 @@ is unordered with everything, as a NaN is.</p>
 inc/djinterp/cpp/modules/math/          the C++ faces
   math_common.hpp      NS_MATH and the environment
   constants.hpp        constants::of&lt;T&gt;::pi() and kin; number bases
-  quaternion.hpp       the one quaternion: math::quaternion&lt;T&gt;, quat.h&#39;s face
+  quaternion.hpp       the one quaternion: math::quaternion&lt;T&gt;, quaternion.h&#39;s face
   interval/            interval, closed/open/discrete, interval_common
   linear_algebra/      vector, matrix, square, transform, decomposition,
                        solve, svd, eigen, dynamic_matrix, linalg_common,
@@ -2166,7 +2211,7 @@ inc/djinterp/cpp/modules/math/          the C++ faces
   numeric_compare.hpp  numbers written as text, compared exactly
   value.hpp            the generic value: math::value and inline_value
   number_traits.hpp    number_traits, common_number and the concept number
-  complex.hpp          complex numbers: math::complex&lt;T&gt;, cplx.h&#39;s face
+  complex.hpp          complex numbers: math::complex&lt;T&gt;, complex_number.h&#39;s face
   expr/                the run-time expression language (C++11): token,
                        operator, parse, term, evaluate, render,
                        substitute, simplify, derivative, numeric,
@@ -2354,16 +2399,17 @@ chunk 41's, over the owner's restructured tree, the 380 harness builds
 in 74 minutes and the 2,176 face builds,
 <code>t_expr_complex_function_face.cpp</code>'s among them, in 33; chunk
 42's, the 2,240 face builds, <code>t_expr_complex_five_face.cpp</code>'s
-among them, in 38, and the 380 harness builds, <code>t_cplx.c</code>'s
-references grown, in 80; chunk 43's, the 2,304 face builds,
-<code>t_expr_complex_matrix_face.cpp</code>'s among them, in 40; chunk
-44's, the 2,304 face builds, <code>t_quaternion_face.cpp</code> grown,
-in 47, and the 384 harness builds, <code>t_quat.c</code>'s 16 among
-them, in 97; chunk 45's, the 2,368 face builds,
-<code>t_expr_quaternion_face.cpp</code>'s among them, in 39, and the 64
-builds of the four harnesses that include <code>cplx.h</code> in 21. The
-full tier needs clang and the 32-bit libraries; if either is missing, it
-stops before building anything.</p>
+among them, in 38, and the 380 harness builds,
+<code>t_complex.c</code>'s references grown, in 80; chunk 43's, the
+2,304 face builds, <code>t_expr_complex_matrix_face.cpp</code>'s among
+them, in 40; chunk 44's, the 2,304 face builds,
+<code>t_quaternion_face.cpp</code> grown, in 47, and the 384 harness
+builds, <code>t_quaternion.c</code>'s 16 among them, in 97; chunk 45's,
+the 2,368 face builds, <code>t_expr_quaternion_face.cpp</code>'s among
+them, in 39, and the 64 builds of the four harnesses that include
+<code>complex_number.h</code> in 21. The full tier needs clang and the
+32-bit libraries; if either is missing, it stops before building
+anything.</p>
 <p><strong>The fused tier</strong> (chunk 51, S414) builds every test as
 compilers that fuse a multiply and an add build it: each harness by gcc
 and clang in GNU C11, a harness with a C++14 section by g++ and clang++
@@ -2498,11 +2544,11 @@ commits himself; work through the rest of Phase 1</td>
 <tr class="odd">
 <td>2026.11.04</td>
 <td><code>math::complex&lt;T&gt;</code>'s functions by their own names
-<code>cplx.h</code>'s plain forms at run time, the <code>_c</code> forms
-in constant evaluation and by the <code>_c</code> names; the language's
-values the <code>_c</code> forms (S336); every evaluator given the
-fold's context, each value evaluator holding its answer real where it
-asks (S340)</td>
+<code>complex_number.h</code>'s plain forms at run time, the
+<code>_c</code> forms in constant evaluation and by the <code>_c</code>
+names; the language's values the <code>_c</code> forms (S336); every
+evaluator given the fold's context, each value evaluator holding its
+answer real where it asks (S340)</td>
 </tr>
 <tr class="even">
 <td>2026.11.12</td>
@@ -2634,6 +2680,16 @@ chunk 71, the sine and cosine and the far reduction</td>
 <td>chunks 69's and 70's decisions (20:05): as recommended but decision
 85, B, a search for the wraps' hardest angles; 84, 91 and 93 not yet;
 notes on 83, 90 and 92 (S531 to S535)</td>
+</tr>
+<tr class="even">
+<td>2026.11.28</td>
+<td>the family last as <code>_f</code>, <code>_dbl</code> and
+<code>_ldbl</code> (decision 106, 12:52)</td>
+</tr>
+<tr class="odd">
+<td>2026.11.28</td>
+<td>the Sheet's names, decisions 107 to 110 as recommended (17:59):
+chunk 72, then chunk 73 for <code>_c</code></td>
 </tr>
 </tbody>
 </table>

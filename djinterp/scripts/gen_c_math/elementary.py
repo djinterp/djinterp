@@ -85,25 +85,25 @@ ELEMENTARY_KERNELS = r"""
 // 1.1    Exact sums and products
 //------------------------------------------------------------------------------
 
-// dj_internal_math_ld_pair
+// dj_internal_math_pair_ldbl
 //   struct: a value as an unevaluated sum, high + low, the low part below the
 // high part's rounding.
-struct dj_internal_math_ld_pair
+struct dj_internal_math_pair_ldbl
 {
     long double high;
     long double low;
 };
 
-// d_internal_math_ld_two_sum
+// d_internal_math_two_sum_ldbl
 //   _a + _b exactly, as high + low: Knuth's two-sum, which needs no order
 // between the operands' magnitudes.
-D_MATH_FN struct dj_internal_math_ld_pair
-d_internal_math_ld_two_sum(
+D_MATH_FN struct dj_internal_math_pair_ldbl
+d_internal_math_two_sum_ldbl(
     long double _a,
     long double _b
 )
 {
-    struct dj_internal_math_ld_pair result = { 0.0L, 0.0L };
+    struct dj_internal_math_pair_ldbl result = { 0.0L, 0.0L };
     long double                     a_part = 0.0L;
     long double                     b_part = 0.0L;
 
@@ -115,20 +115,20 @@ d_internal_math_ld_two_sum(
     return result;
 }
 
-// d_internal_math_ld_product_exact
+// d_internal_math_product_exact_ldbl
 //   _a * _b exactly, as high + low: the low part by a fused multiply-add
 // where the target has one for long double, and otherwise by Dekker's
 // product, each factor split by Veltkamp's constant 2^ceil(P/2) + 1, P long
 // double's precision (float_order.h); both exact, so both give the same bits
 // (math_common.h, section 5). The factors must be normal (or zero) and their
 // product far from overflow.
-D_MATH_FN struct dj_internal_math_ld_pair
-d_internal_math_ld_product_exact(
+D_MATH_FN struct dj_internal_math_pair_ldbl
+d_internal_math_product_exact_ldbl(
     long double _a,
     long double _b
 )
 {
-    struct dj_internal_math_ld_pair result = { 0.0L, 0.0L };
+    struct dj_internal_math_pair_ldbl result = { 0.0L, 0.0L };
 
 #if D_MATH_LDBL_FMA
     if (D_MATH_RUN_TIME())
@@ -140,7 +140,7 @@ d_internal_math_ld_product_exact(
     }
 #endif  // D_MATH_LDBL_FMA
 
-    const long double split = d_internal_math_ld_veltkamp();
+    const long double split = d_internal_math_veltkamp_ldbl();
     const long double ta    = split * _a;
     const long double a_hi  = ta - (ta - _a);
     const long double a_lo  = _a - a_hi;
@@ -168,12 +168,12 @@ d_internal_math_ld_product_exact(
 // and have no linkage for C and C++ to disagree on. The generator computes
 // them, by Machin's formula.
 
-// d_internal_math_ld_two_over_pi_digit
+// d_internal_math_two_over_pi_digit_ldbl
 //   2/pi's digit _index, base 2^24, from the binary point: 2/pi = the sum of
 // digit(j) 2^(-24 (j + 1)) over j >= 0. 0 for a negative _index, 2/pi having
 // no integer part.
 D_MATH_FN long double
-d_internal_math_ld_two_over_pi_digit(
+d_internal_math_two_over_pi_digit_ldbl(
     int _index
 )
 {
@@ -206,21 +206,21 @@ d_internal_math_ld_two_over_pi_digit(
 // long double's precision, and then multiplied by pi/2. Either way r is
 // within 2^-(P+30) of itself, P long double's precision, at every finite x.
 
-// dj_internal_math_ld_reduced
+// dj_internal_math_reduced_ldbl
 //   struct: an argument reduced by pi/2: x = n pi/2 + (r + r_lo).
-struct dj_internal_math_ld_reduced
+struct dj_internal_math_reduced_ldbl
 {
     long double r;         // |r| <= pi/4, rounded once
     long double r_lo;      // the rest, below r's last place
     int         quadrant;  // n mod 4, in [0, 4)
 };
 
-// d_internal_math_ld_floor_small
+// d_internal_math_floor_small_ldbl
 //   the greatest integer at most _v, for 0 <= _v < 2^(P-2): _v rounded to an
 // integer by adding and subtracting 1.5 2^(P-1) (LDBL_EPSILON being 2^(1-P)),
 // then lowered if that rounded up.
 D_MATH_FN long double
-d_internal_math_ld_floor_small(
+d_internal_math_floor_small_ldbl(
     long double _v
 )
 {
@@ -231,17 +231,17 @@ d_internal_math_ld_floor_small(
                         : whole;
 }
 
-// d_internal_math_ld_reduce_far
+// d_internal_math_reduce_far_ldbl
 //   _x reduced by pi/2 by Payne and Hanek's method, for |_x| >= 1 and finite.
-D_MATH_FN struct dj_internal_math_ld_reduced
-d_internal_math_ld_reduce_far(
+D_MATH_FN struct dj_internal_math_reduced_ldbl
+d_internal_math_reduce_far_ldbl(
     long double _x
 )
 {
     const long double radix   = 16777216.0L;
     const long double ax      = (_x < 0.0L) ? -_x : _x;
-    const struct dj_internal_math_ld_binade binade =
-        d_internal_math_ld_binade_of(ax);
+    const struct dj_internal_math_binade_ldbl binade =
+        d_internal_math_binade_of_ldbl(ax);
     // 2^(24 a) <= |x| < 2^(24 (a + 1))
     const int         a       = binade.exponent / 24;
     // pi/2 = pio2_hi + pio2_lo, pio2_hi of 31 bits: exact as written
@@ -249,19 +249,19 @@ d_internal_math_ld_reduce_far(
     const long double pio2_lo = 6.077100506506192601475144209858469968755e-11L;
     long double       digits[6]   = { 0.0L, 0.0L, 0.0L, 0.0L, 0.0L, 0.0L };
     long double       columns[21] = { 0.0L };
-    long double       y           = ax * d_internal_math_ld_pow2(-24 * a);
+    long double       y           = ax * d_internal_math_pow2_ldbl(-24 * a);
     long double       quadrant    = 0.0L;
     bool              negative    = false;
     int               count       = 0;
     int               first       = 1;
     int               i           = 0;
     int               c           = 0;
-    struct dj_internal_math_ld_reduced result = { 0.0L, 0.0L, 0 };
+    struct dj_internal_math_reduced_ldbl result = { 0.0L, 0.0L, 0 };
 
     // x's digits, base 2^24, from 2^(24 a) down: six reach 120 bits
     for (i = 0; ( (i < 6) && (y != 0.0L) ); ++i)
     {
-        digits[i] = d_internal_math_ld_floor_small(y);
+        digits[i] = d_internal_math_floor_small_ldbl(y);
         y         = (y - digits[i]) * radix;
         count     = i + 1;
     }
@@ -277,7 +277,7 @@ d_internal_math_ld_reduce_far(
         for (i = 0; i < count; ++i)
         {
             sum += digits[i] *
-                   d_internal_math_ld_two_over_pi_digit(c + a - 1 - i);
+                   d_internal_math_two_over_pi_digit_ldbl(c + a - 1 - i);
         }
 
         columns[c] = sum;
@@ -288,7 +288,7 @@ d_internal_math_ld_reduce_far(
     for (c = 20; c >= 1; --c)
     {
         const long double carry =
-            d_internal_math_ld_floor_small(columns[c] / radix);
+            d_internal_math_floor_small_ldbl(columns[c] / radix);
 
         columns[c]     -= carry * radix;
         columns[c - 1] += carry;
@@ -296,7 +296,7 @@ d_internal_math_ld_reduce_far(
 
     // the integer part, mod 4
     quadrant = columns[0] -
-               (4.0L * d_internal_math_ld_floor_small(columns[0] / 4.0L));
+               (4.0L * d_internal_math_floor_small_ldbl(columns[0] / 4.0L));
 
     // to the nearest integer: a fraction of a half or more is one more turn
     // and, below it, 1 - the fraction, its digits complemented
@@ -333,7 +333,7 @@ d_internal_math_ld_reduce_far(
         const int   last  = ((first + ((2 * LDBL_MANT_DIG) / 24) + 2) < 20)
                                 ? (first + ((2 * LDBL_MANT_DIG) / 24) + 2)
                                 : 20;
-        long double scale = d_internal_math_ld_pow2(-24 * first);
+        long double scale = d_internal_math_pow2_ldbl(-24 * first);
         long double hi    = 0.0L;
         long double lo    = 0.0L;
 
@@ -352,8 +352,8 @@ d_internal_math_ld_reduce_far(
             // rounded below it
             const long double f_hi = hi + lo;
             const long double f_lo = lo - (f_hi - hi);
-            const struct dj_internal_math_ld_pair head =
-                d_internal_math_ld_product_exact(f_hi, pio2_hi);
+            const struct dj_internal_math_pair_ldbl head =
+                d_internal_math_product_exact_ldbl(f_hi, pio2_hi);
             const long double rest = head.low +
                                      ((f_hi * pio2_lo) + (f_lo * pio2_hi));
 
@@ -380,11 +380,11 @@ d_internal_math_ld_reduce_far(
     return result;
 }
 
-// d_internal_math_ld_reduce
+// d_internal_math_reduce_ldbl
 //   _x reduced by pi/2, _x finite: Cody and Waite's way below 2^20 quarter
 // turns, Payne and Hanek's past them and within 2^-53 of a multiple of pi/2.
-D_MATH_FN struct dj_internal_math_ld_reduced
-d_internal_math_ld_reduce(
+D_MATH_FN struct dj_internal_math_reduced_ldbl
+d_internal_math_reduce_ldbl(
     long double _x
 )
 {
@@ -394,7 +394,7 @@ d_internal_math_ld_reduce(
     if (!( (turns < 1048576.0L) &&
            (turns > -1048576.0L) ))
     {
-        return d_internal_math_ld_reduce_far(_x);
+        return d_internal_math_reduce_far_ldbl(_x);
     }
 
     {
@@ -426,7 +426,7 @@ d_internal_math_ld_reduce(
         const long double fourths  = n / 4.0L;
         const long double whole    = ((fourths + magic) - magic);
         long double       quadrant = n - (4.0L * whole);
-        struct dj_internal_math_ld_reduced result = { 0.0L, 0.0L, 0 };
+        struct dj_internal_math_reduced_ldbl result = { 0.0L, 0.0L, 0 };
 
         // the rounding of n / 4 may land a quadrant of -1 or 4
         quadrant = (quadrant < 0.0L) ? (quadrant + 4.0L)
@@ -445,7 +445,7 @@ d_internal_math_ld_reduce(
              (result.r < tiny) &&
              (result.r > -tiny) )
         {
-            return d_internal_math_ld_reduce_far(_x);
+            return d_internal_math_reduce_far_ldbl(_x);
         }
 
         return result;
@@ -460,25 +460,25 @@ d_internal_math_ld_reduce(
 // r_lo sin r, and each result is kept as a pair, the compensation in its low
 // part.
 
-// dj_internal_math_ld_sin_cos
+// dj_internal_math_sin_cos_ldbl
 //   struct: the sine and cosine of an argument's remainder after its
 // reduction by pi/2, and the quadrant that remainder lies in.
-struct dj_internal_math_ld_sin_cos
+struct dj_internal_math_sin_cos_ldbl
 {
-    struct dj_internal_math_ld_pair sine;      // sin(r + r_lo)
-    struct dj_internal_math_ld_pair cosine;    // cos(r + r_lo)
+    struct dj_internal_math_pair_ldbl sine;      // sin(r + r_lo)
+    struct dj_internal_math_pair_ldbl cosine;    // cos(r + r_lo)
     int                             quadrant;  // n mod 4
 };
 
-// d_internal_math_ld_sin_cos_of
+// d_internal_math_sin_cos_of_ldbl
 //   _x reduced by pi/2, and the sine and cosine of what remains; _x finite.
-D_MATH_FN struct dj_internal_math_ld_sin_cos
-d_internal_math_ld_sin_cos_of(
+D_MATH_FN struct dj_internal_math_sin_cos_ldbl
+d_internal_math_sin_cos_of_ldbl(
     long double _x
 )
 {
-    const struct dj_internal_math_ld_reduced reduced =
-        d_internal_math_ld_reduce(_x);
+    const struct dj_internal_math_reduced_ldbl reduced =
+        d_internal_math_reduce_ldbl(_x);
     const long double r        = reduced.r;
     const long double r2sq     = r * r;
     long double       sin_sum  = r;
@@ -488,7 +488,7 @@ d_internal_math_ld_sin_cos_of(
     long double       sin_term = r;
     long double       cos_term = 1.0L;
     int               k        = 1;
-    struct dj_internal_math_ld_sin_cos result =
+    struct dj_internal_math_sin_cos_ldbl result =
         { { 0.0L, 0.0L }, { 0.0L, 0.0L }, 0 };
 
     for (k = 1; k < 17; ++k)
@@ -513,31 +513,31 @@ d_internal_math_ld_sin_cos_of(
 
     // the sums, with r_lo's terms and each compensation (Kahan's sum is the
     // sum less its compensation) below them
-    result.sine     = d_internal_math_ld_two_sum(
+    result.sine     = d_internal_math_two_sum_ldbl(
                           sin_sum, (reduced.r_lo * cos_sum) - sin_comp);
-    result.cosine   = d_internal_math_ld_two_sum(
+    result.cosine   = d_internal_math_two_sum_ldbl(
                           cos_sum, -(reduced.r_lo * sin_sum) - cos_comp);
     result.quadrant = reduced.quadrant;
 
     return result;
 }
 
-// d_internal_math_ld_trig
+// d_internal_math_trig_ldbl
 //   sin(_x) when _cosine is false, cos(_x) when it is true, as high + low;
 // _x finite.
-D_MATH_FN struct dj_internal_math_ld_pair
-d_internal_math_ld_trig(
+D_MATH_FN struct dj_internal_math_pair_ldbl
+d_internal_math_trig_ldbl(
     long double _x,
     bool        _cosine
 )
 {
-    const struct dj_internal_math_ld_sin_cos sc =
-        d_internal_math_ld_sin_cos_of(_x);
+    const struct dj_internal_math_sin_cos_ldbl sc =
+        d_internal_math_sin_cos_of_ldbl(_x);
     // cos x = sin(x + pi/2): a quarter turn more
     const int quadrant = _cosine ? ((sc.quadrant + 1) % 4)
                                  : sc.quadrant;
     // sin r, cos r, -sin r, -cos r, by quadrant
-    struct dj_internal_math_ld_pair result =
+    struct dj_internal_math_pair_ldbl result =
         ((quadrant % 2) == 0) ? sc.sine : sc.cosine;
 
     if (quadrant >= 2)
@@ -564,15 +564,15 @@ d_internal_math_ld_trig(
 // q pi/2 + atan c is exact for each q - so that only the last addition
 // rounds, and what it rounds off is kept.
 
-// d_internal_math_ld_ratio
+// d_internal_math_ratio_ldbl
 //   (_n_hi + _n_lo) / (_d_hi + _d_lo) as high + low, for 0 <= _n <= _d,
 // _d > 0 and finite: the quotient with its residual, the residual's first
 // product taken on copies scaled by _d's binade into [1, 2), where Dekker's
 // product can neither overflow nor lose its low part. Below 2^(2P) of the
 // normal range's bottom the quotient goes alone: its own rounding is then
 // the result's.
-D_MATH_FN struct dj_internal_math_ld_pair
-d_internal_math_ld_ratio(
+D_MATH_FN struct dj_internal_math_pair_ldbl
+d_internal_math_ratio_ldbl(
     long double _n_hi,
     long double _n_lo,
     long double _d_hi,
@@ -581,24 +581,24 @@ d_internal_math_ld_ratio(
 {
     // a subnormal _d is first lifted, with _n, into the normal range
     const long double lift = (_d_hi < LDBL_MIN)
-                                 ? d_internal_math_ld_pow2(LDBL_MANT_DIG)
+                                 ? d_internal_math_pow2_ldbl(LDBL_MANT_DIG)
                                  : 1.0L;
     const long double n    = _n_hi * lift;
     const long double d    = _d_hi * lift;
-    struct dj_internal_math_ld_pair result = { 0.0L, 0.0L };
+    struct dj_internal_math_pair_ldbl result = { 0.0L, 0.0L };
 
     result.high = n / d;
 
-    if (result.high >= d_internal_math_ld_pow2(LDBL_MIN_EXP +
+    if (result.high >= d_internal_math_pow2_ldbl(LDBL_MIN_EXP +
                                                (2 * LDBL_MANT_DIG)))
     {
-        const struct dj_internal_math_ld_binade binade =
-            d_internal_math_ld_binade_of(d);
-        const long double scale = d_internal_math_ld_pow2(-binade.exponent);
+        const struct dj_internal_math_binade_ldbl binade =
+            d_internal_math_binade_of_ldbl(d);
+        const long double scale = d_internal_math_pow2_ldbl(-binade.exponent);
         const long double n2    = n * scale;
         const long double d2    = d * scale;
-        const struct dj_internal_math_ld_pair p =
-            d_internal_math_ld_product_exact(result.high, d2);
+        const struct dj_internal_math_pair_ldbl p =
+            d_internal_math_product_exact_ldbl(result.high, d2);
 
         // n - q d: the highs' part exact, the lows' below it
         result.low = (((n2 - p.high) - p.low) / d2) +
@@ -608,12 +608,12 @@ d_internal_math_ld_ratio(
     return result;
 }
 
-// d_internal_math_ld_atan_reduced
+// d_internal_math_atan_reduced_ldbl
 //   _quarters pi/2 + atan(_u), or _quarters pi/2 - atan(_u) when _minus is
 // true, as high + low, for _u = _u_hi + _u_lo in [0, 1] and _quarters 0, 1
 // or 2.
-D_MATH_FN struct dj_internal_math_ld_pair
-d_internal_math_ld_atan_reduced(
+D_MATH_FN struct dj_internal_math_pair_ldbl
+d_internal_math_atan_reduced_ldbl(
     long double _u_hi,
     long double _u_lo,
     int         _quarters,
@@ -661,14 +661,14 @@ d_internal_math_ld_atan_reduced(
         // t = (u - c) / (1 + c u): the numerator exact, the denominator as
         // a pair, the quotient with its residual
         const long double num  = _u_hi - c;
-        const struct dj_internal_math_ld_pair cu =
-            d_internal_math_ld_product_exact(c, _u_hi);
-        const struct dj_internal_math_ld_pair den =
-            d_internal_math_ld_two_sum(1.0L, cu.high);
+        const struct dj_internal_math_pair_ldbl cu =
+            d_internal_math_product_exact_ldbl(c, _u_hi);
+        const struct dj_internal_math_pair_ldbl den =
+            d_internal_math_two_sum_ldbl(1.0L, cu.high);
         const long double den_lo = den.low + (cu.low + (c * _u_lo));
         const long double t_hi   = num / den.high;
-        const struct dj_internal_math_ld_pair td =
-            d_internal_math_ld_product_exact(t_hi, den.high);
+        const struct dj_internal_math_pair_ldbl td =
+            d_internal_math_product_exact_ldbl(t_hi, den.high);
         const long double t_lo   = ( ((num - td.high) - td.low) +
                                      (_u_lo - (t_hi * den_lo)) ) / den.high;
         const long double z      = t_hi * t_hi;
@@ -688,14 +688,14 @@ d_internal_math_ld_atan_reduced(
             const long double tail = (t_hi * z) * h;
             // q pi/2 +- atan c is exact, and so is its sum with +-t; then
             // the small parts below them
-            const struct dj_internal_math_ld_pair head =
-                d_internal_math_ld_two_sum(base_hi + (sign * at_hi),
+            const struct dj_internal_math_pair_ldbl head =
+                d_internal_math_two_sum_ldbl(base_hi + (sign * at_hi),
                                            sign * t_hi);
             const long double small = head.low +
                                       ( (base_lo + (sign * at_lo)) +
                                         (sign * (t_lo + tail)) );
 
-            return d_internal_math_ld_two_sum(head.high, small);
+            return d_internal_math_two_sum_ldbl(head.high, small);
         }
     }
 }
@@ -708,35 +708,35 @@ d_internal_math_ld_atan_reduced(
 // its root's low part from the residual q - s^2, so that s is as precise as
 // the rest; then the quotient is a pair too.
 
-// d_internal_math_ld_cathetus
+// d_internal_math_cathetus_ldbl
 //   sqrt(1 - _a^2) as high + low, for 0 <= _a <= 1: the other leg of a right
 // triangle whose hypotenuse is 1 and one leg _a.
-D_MATH_FN struct dj_internal_math_ld_pair
-d_internal_math_ld_cathetus(
+D_MATH_FN struct dj_internal_math_pair_ldbl
+d_internal_math_cathetus_ldbl(
     long double _a
 )
 {
     // 1 - a and 1 + a, exactly
-    const struct dj_internal_math_ld_pair below =
-        d_internal_math_ld_two_sum(1.0L, -_a);
-    const struct dj_internal_math_ld_pair above =
-        d_internal_math_ld_two_sum(1.0L, _a);
+    const struct dj_internal_math_pair_ldbl below =
+        d_internal_math_two_sum_ldbl(1.0L, -_a);
+    const struct dj_internal_math_pair_ldbl above =
+        d_internal_math_two_sum_ldbl(1.0L, _a);
     // their product, q = 1 - a^2, as q_hi + q_lo (fast two-sum)
-    const struct dj_internal_math_ld_pair p =
-        d_internal_math_ld_product_exact(below.high, above.high);
+    const struct dj_internal_math_pair_ldbl p =
+        d_internal_math_product_exact_ldbl(below.high, above.high);
     const long double rest = p.low + ( (below.high * above.low) +
                                        (below.low * above.high) );
     const long double q_hi = p.high + rest;
     const long double q_lo = rest - (q_hi - p.high);
-    struct dj_internal_math_ld_pair result = { 0.0L, 0.0L };
+    struct dj_internal_math_pair_ldbl result = { 0.0L, 0.0L };
 
     // q is 0 only at a = 1; elsewhere its correctly rounded root, and the
     // residual's share below it
     if (q_hi > 0.0L)
     {
-        const long double root = d_math_ld_sqrt_c(q_hi);
-        const struct dj_internal_math_ld_pair square =
-            d_internal_math_ld_product_exact(root, root);
+        const long double root = d_math_sqrt_c_ldbl(q_hi);
+        const struct dj_internal_math_pair_ldbl square =
+            d_internal_math_product_exact_ldbl(root, root);
 
         result.high = root;
         result.low  = (((q_hi - square.high) - square.low) + q_lo) /
@@ -746,31 +746,31 @@ d_internal_math_ld_cathetus(
     return result;
 }
 
-// d_internal_math_ld_asin_of
+// d_internal_math_asin_of_ldbl
 //   asin(_x) as high + low, for -1 <= _x <= 1.
-D_MATH_FN struct dj_internal_math_ld_pair
-d_internal_math_ld_asin_of(
+D_MATH_FN struct dj_internal_math_pair_ldbl
+d_internal_math_asin_of_ldbl(
     long double _x
 )
 {
     const long double ax = (_x < 0.0L) ? -_x : _x;
-    const struct dj_internal_math_ld_pair s = d_internal_math_ld_cathetus(ax);
-    struct dj_internal_math_ld_pair result = { 0.0L, 0.0L };
+    const struct dj_internal_math_pair_ldbl s = d_internal_math_cathetus_ldbl(ax);
+    struct dj_internal_math_pair_ldbl result = { 0.0L, 0.0L };
 
     // up to 1/sqrt(2): atan(|x| / s); past it pi/2 - atan(s / |x|)
     if (ax <= s.high)
     {
-        const struct dj_internal_math_ld_pair u =
-            d_internal_math_ld_ratio(ax, 0.0L, s.high, s.low);
+        const struct dj_internal_math_pair_ldbl u =
+            d_internal_math_ratio_ldbl(ax, 0.0L, s.high, s.low);
 
-        result = d_internal_math_ld_atan_reduced(u.high, u.low, 0, false);
+        result = d_internal_math_atan_reduced_ldbl(u.high, u.low, 0, false);
     }
     else
     {
-        const struct dj_internal_math_ld_pair u =
-            d_internal_math_ld_ratio(s.high, s.low, ax, 0.0L);
+        const struct dj_internal_math_pair_ldbl u =
+            d_internal_math_ratio_ldbl(s.high, s.low, ax, 0.0L);
 
-        result = d_internal_math_ld_atan_reduced(u.high, u.low, 1, true);
+        result = d_internal_math_atan_reduced_ldbl(u.high, u.low, 1, true);
     }
 
     // asin(-x) = -asin x
@@ -783,36 +783,36 @@ d_internal_math_ld_asin_of(
     return result;
 }
 
-// d_internal_math_ld_acos_of
+// d_internal_math_acos_of_ldbl
 //   acos(_x) as high + low, for -1 <= _x <= 1.
-D_MATH_FN struct dj_internal_math_ld_pair
-d_internal_math_ld_acos_of(
+D_MATH_FN struct dj_internal_math_pair_ldbl
+d_internal_math_acos_of_ldbl(
     long double _x
 )
 {
     const long double ax = (_x < 0.0L) ? -_x : _x;
-    const struct dj_internal_math_ld_pair s = d_internal_math_ld_cathetus(ax);
+    const struct dj_internal_math_pair_ldbl s = d_internal_math_cathetus_ldbl(ax);
 
     // from 1/sqrt(2) out: atan(s / |x|), and pi less it below 0
     if (s.high <= ax)
     {
-        const struct dj_internal_math_ld_pair u =
-            d_internal_math_ld_ratio(s.high, s.low, ax, 0.0L);
+        const struct dj_internal_math_pair_ldbl u =
+            d_internal_math_ratio_ldbl(s.high, s.low, ax, 0.0L);
 
-        return (_x > 0.0L) ? d_internal_math_ld_atan_reduced(u.high, u.low,
+        return (_x > 0.0L) ? d_internal_math_atan_reduced_ldbl(u.high, u.low,
                                                              0, false)
-                           : d_internal_math_ld_atan_reduced(u.high, u.low,
+                           : d_internal_math_atan_reduced_ldbl(u.high, u.low,
                                                              2, true);
     }
 
     // within it: pi/2 - atan(x / s), and pi/2 + atan(|x| / s) below 0
     {
-        const struct dj_internal_math_ld_pair u =
-            d_internal_math_ld_ratio(ax, 0.0L, s.high, s.low);
+        const struct dj_internal_math_pair_ldbl u =
+            d_internal_math_ratio_ldbl(ax, 0.0L, s.high, s.low);
 
-        return (_x < 0.0L) ? d_internal_math_ld_atan_reduced(u.high, u.low,
+        return (_x < 0.0L) ? d_internal_math_atan_reduced_ldbl(u.high, u.low,
                                                              1, false)
-                           : d_internal_math_ld_atan_reduced(u.high, u.low,
+                           : d_internal_math_atan_reduced_ldbl(u.high, u.low,
                                                              1, true);
     }
 }
@@ -830,7 +830,7 @@ struct dj_internal_math_@S@_pair
 };
 """
 
-ELEMENTARY_PAIR_LD = r"""// dj_internal_math_ld_pair is section 1's (1.1), which the kernels share.
+ELEMENTARY_PAIR_LD = r"""// dj_internal_math_pair_ldbl is section 1's (1.1), which the kernels share.
 """
 
 ELEMENTARY_TEMPLATE = r"""
@@ -1583,8 +1583,8 @@ d_math_@S@_asin_c(
     }
 
     {
-        const struct dj_internal_math_ld_pair result =
-            d_internal_math_ld_asin_of((long double)_x);
+        const struct dj_internal_math_pair_ldbl result =
+            d_internal_math_asin_of_ldbl((long double)_x);
 
         return d_internal_math_@S@_round_pair(result.high, result.low);
     }
@@ -1615,8 +1615,8 @@ d_math_@S@_acos_c(
     }
 
     {
-        const struct dj_internal_math_ld_pair result =
-            d_internal_math_ld_acos_of((long double)_x);
+        const struct dj_internal_math_pair_ldbl result =
+            d_internal_math_acos_of_ldbl((long double)_x);
 
         return d_internal_math_@S@_round_pair(result.high, result.low);
     }
@@ -1662,8 +1662,8 @@ d_math_@S@_sin_c(
     }
 
     {
-        const struct dj_internal_math_ld_pair result =
-            d_internal_math_ld_trig((long double)_x, false);
+        const struct dj_internal_math_pair_ldbl result =
+            d_internal_math_trig_ldbl((long double)_x, false);
 
         return d_internal_math_@S@_round_pair(result.high, result.low);
     }
@@ -1682,8 +1682,8 @@ d_math_@S@_cos_c(
     }
 
     {
-        const struct dj_internal_math_ld_pair result =
-            d_internal_math_ld_trig((long double)_x, true);
+        const struct dj_internal_math_pair_ldbl result =
+            d_internal_math_trig_ldbl((long double)_x, true);
 
         return d_internal_math_@S@_round_pair(result.high, result.low);
     }
@@ -1774,7 +1774,7 @@ TABLE OF CONTENTS
 // the arc-sine's and arc-cosine's kernel (section 1.6) takes its root in
 // long double, the long double family's (section 4.2)
 D_MATH_FN long double
-d_math_ld_sqrt_c(
+d_math_sqrt_c_ldbl(
     long double _x
 );
 """
@@ -1784,17 +1784,20 @@ ELEMENTARY_TAIL = r"""
 #endif  // DJINTERP_C_MATH_ELEMENTARY_H
 """
 
+# the double sin and cos are circular.h's (S524): their C++ overloads too
+CIRCULAR_DOUBLE = ("d_math_sin_c_dbl", "d_math_sin_dbl", "d_math_cos_c_dbl",
+                   "d_math_cos_dbl")
 ELEMENTARY_OVERLOADS = [
-    ("D_MATH_FN", "@T@", "d_math_sqrt_c", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_sqrt", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_asin_c", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_asin", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_acos_c", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_acos", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_sin_c", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_sin", [("@T@", "_x")]),
-    ("D_MATH_FN", "@T@", "d_math_cos_c", [("@T@", "_x")]),
-    ("D_MATH_FN_RT", "@T@", "d_math_cos", [("@T@", "_x")]),
+    ("D_MATH_FN", "@T@", "d_math_sqrt_c_dbl", [("@T@", "_x")]),
+    ("D_MATH_FN_RT", "@T@", "d_math_sqrt_dbl", [("@T@", "_x")]),
+    ("D_MATH_FN", "@T@", "d_math_asin_c_dbl", [("@T@", "_x")]),
+    ("D_MATH_FN_RT", "@T@", "d_math_asin_dbl", [("@T@", "_x")]),
+    ("D_MATH_FN", "@T@", "d_math_acos_c_dbl", [("@T@", "_x")]),
+    ("D_MATH_FN_RT", "@T@", "d_math_acos_dbl", [("@T@", "_x")]),
+    ("D_MATH_FN", "@T@", "d_math_sin_c_dbl", [("@T@", "_x")]),
+    ("D_MATH_FN_RT", "@T@", "d_math_sin_dbl", [("@T@", "_x")]),
+    ("D_MATH_FN", "@T@", "d_math_cos_c_dbl", [("@T@", "_x")]),
+    ("D_MATH_FN_RT", "@T@", "d_math_cos_dbl", [("@T@", "_x")]),
 ]
 
 
@@ -1818,7 +1821,7 @@ def elementary():
         "have picked. The double family's sine and cosine are circular.h's,",
         "correctly rounded in doubles (chunk 71).",
     ]
-    text = banner("elementary.h", lines, DATE, "2026.11.27")
+    text = banner("elementary.h", lines, DATE, "2026.11.28")
     text += "\n" + ELEMENTARY_HEAD
     text += ELEMENTARY_KERNELS.replace("@TWO_OVER_PI@", two_over_pi_literal()) \
                               .replace("@DIGITS@", str(TWO_OVER_PI_DIGITS)) \
@@ -1856,6 +1859,7 @@ def elementary():
         body = body.replace("@DG_INT@", "int".ljust(len(ctype)))
         body = body.replace("@DG_BOOL@", "bool".ljust(len(digits))).replace("@DG_INTP@", "int".ljust(len(digits)))
         text += instantiate(body, suffix, ctype, prefix, prose)
-    text += overload_section("5.  ONE NAME FOR EVERY FAMILY (C++)", ELEMENTARY_OVERLOADS)
+    text += overload_section("5.  ONE NAME FOR EVERY FAMILY (C++)",
+                             ELEMENTARY_OVERLOADS, elsewhere=CIRCULAR_DOUBLE)
     text += ELEMENTARY_TAIL
     return text

@@ -208,11 +208,11 @@ PLANE_TAIL = r"""
 
 _PC = lambda n: ("const @T@*", n)
 PLANE_OVERLOADS = [
-    ("D_MATH_FN", "@T@", "d_plane_cross", [_PC("_a"), _PC("_b")]),
-    ("D_MATH_FN", "bool", "d_plane_ray_crosses", [_PC("_p"), _PC("_a"), _PC("_b")]),
-    ("D_MATH_FN", "bool", "d_plane_polygon_contains", [_PC("_xy"), ("size_t", "_n"), _PC("_p")]),
-    ("D_MATH_FN", "@T@", "d_plane_polygon_area", [_PC("_xy"), ("size_t", "_n")]),
-    ("D_MATH_FN", "bool", "d_plane_polygon_centroid", [("@T@*", "_out"), _PC("_xy"), ("size_t", "_n")]),
+    ("D_MATH_FN", "@T@", "d_plane_cross_dbl", [_PC("_a"), _PC("_b")]),
+    ("D_MATH_FN", "bool", "d_plane_ray_crosses_dbl", [_PC("_p"), _PC("_a"), _PC("_b")]),
+    ("D_MATH_FN", "bool", "d_plane_polygon_contains_dbl", [_PC("_xy"), ("size_t", "_n"), _PC("_p")]),
+    ("D_MATH_FN", "@T@", "d_plane_polygon_area_dbl", [_PC("_xy"), ("size_t", "_n")]),
+    ("D_MATH_FN", "bool", "d_plane_polygon_centroid_dbl", [("@T@*", "_out"), _PC("_xy"), ("size_t", "_n")]),
 ]
 
 
@@ -228,7 +228,7 @@ def plane():
         "interleaved, the faces' vectors' storage converted to Cartesian. Each",
         "kernel is a constant expression from C++14.",
     ]
-    text = banner("plane.h", lines, DATE, "2026.11.24")
+    text = banner("plane.h", lines, DATE, "2026.11.28")
     text += "\n" + PLANE_HEAD
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):
         upper = prose.upper()

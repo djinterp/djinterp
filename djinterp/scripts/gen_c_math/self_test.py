@@ -27,7 +27,7 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "./dd.h"            // d_math_dd_two_product, d_math_dd_two_sum
-#include "./exponential.h"   // d_math_exp_c, d_math_log_c
+#include "./exponential.h"   // d_math_exp_c_dbl, d_math_log_c_dbl
 #include "./math_common.h"   // D_MATH_FN_RT
 """
 
@@ -134,7 +134,7 @@ d_math_self_test(void)
     {
         volatile double x = exps[i][0];
 
-        if (d_math_exp_c(x) != exps[i][1])
+        if (d_math_exp_c_dbl(x) != exps[i][1])
         {
             result |= D_MATH_SELF_TEST_EXP;
         }
@@ -144,7 +144,7 @@ d_math_self_test(void)
     {
         volatile double x = logs[i][0];
 
-        if (d_math_log_c(x) != logs[i][1])
+        if (d_math_log_c_dbl(x) != logs[i][1])
         {
             result |= D_MATH_SELF_TEST_LOG;
         }
@@ -210,7 +210,7 @@ def self_test():
         "formulas' bits, the _fast forms' among them, but not the correctly",
         "rounded functions'.",
     ]
-    text = banner("self_test.h", lines, "2026.11.16", "2026.11.24")
+    text = banner("self_test.h", lines, "2026.11.16", "2026.11.28")
     body = SELF_TEST_BODY
     prods = []
     for i, row in enumerate(SELF_TEST_PRODUCTS):
@@ -281,7 +281,7 @@ def exp_d_swap(text):
     old = """    // far above 0: the 1 lies below half of e^x's last place
     if (x > ((long double)(LDBL_MANT_DIG + 2) * 0.6931L))
     {
-        return d_math_exp_c(_x);
+        return d_math_exp_c_dbl(_x);
     }
 """
     new = """    // far above 0: the 1 lies below half of e^x's last place; where double
@@ -293,12 +293,12 @@ def exp_d_swap(text):
 #if D_MATH_DBL_EVAL_WIDE
         if (x > ((long double)(DBL_MAX_EXP + 1) * 0.6932L))
         {
-            return d_internal_math_infinity();
+            return d_internal_math_infinity_dbl();
         }
 
-        return d_internal_math_exp_scale(d_internal_math_ld_exp_split_of(x));
+        return d_internal_math_exp_scale_dbl(d_internal_math_exp_split_of_ldbl(x));
 #else
-        return d_math_exp_c(_x);
+        return d_math_exp_c_dbl(_x);
 #endif  // D_MATH_DBL_EVAL_WIDE
     }
 """

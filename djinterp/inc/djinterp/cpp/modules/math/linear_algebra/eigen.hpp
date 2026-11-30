@@ -44,7 +44,7 @@
 *     eigenvalue NaN). Eigenvalues only: general_eigen adds a vector for
 *     each, eigen_symmetric an orthonormal set for a symmetric matrix.
 *   - general_eigen gives every eigenvalue and an eigenvector for each as
-*     math::complex<T> (S308), decomp.h's d_decomp_eigen's, as LAPACK's
+*     math::complex<T> (S308), decomp.h's d_decomp_eigensystem's, as LAPACK's
 *     dgeev: the eigenvalues ascending by real part, then by imaginary
 *     part, a pair exactly conjugate, their real parts eigenvalues_qr's bit
 *     for bit; the eigenvectors from the real Schur form by back-
@@ -59,7 +59,7 @@
 * A FACE OVER THE C CORE:
 *   The symmetric Jacobi sweeps and their sort, and the general eigenvalues
 * and eigenvectors, are c/math/decomp.h's, the complex numbers that hold
-* them c/math/cplx.h's (math::complex); power iteration is the vector and
+* them c/math/complex_number.h's (math::complex); power iteration is the vector and
 * matrix faces' operations. The square roots are
 * the element type's, correctly rounded: the C library's below C++14, the _c
 * form from C++14, and from C++20 whichever std::is_constant_evaluated asks
@@ -88,7 +88,7 @@
 * path:      /inc/djinterp/cpp/modules/math/linear_algebra/eigen.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*
@@ -431,7 +431,7 @@ eigenvalues_qr(
 // 3.3.1
 // general_eigen
 //   class: the eigenvalues of a general real matrix and an eigenvector for
-// each, as complex numbers (S308), decomp.h's d_decomp_eigen's, as LAPACK's
+// each, as complex numbers (S308), decomp.h's d_decomp_eigensystem's, as LAPACK's
 // dgeev finds them (S269, S49's recommendation): the eigenvalues ascending
 // by real part, then by imaginary part, a complex pair exactly conjugate
 // and side by side, a real eigenvalue's imaginary part +0, the real parts

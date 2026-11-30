@@ -70,7 +70,7 @@ tests/djinterp/c/modules/math/t_decimal.c	6
 tests/djinterp/c/modules/math/t_interval.c	2
 tests/djinterp/c/modules/math/t_interval_float.c	2
 tests/djinterp/c/modules/math/t_literal.c	27
-tests/djinterp/c/modules/math/t_quat.c	1
+tests/djinterp/c/modules/math/t_quaternion.c	1
 tests/djinterp/c/modules/math/t_value.c	6
 tests/djinterp/c/modules/math/t_value_boxed.c	10
 tests/djinterp/c/modules/math/t_value_wide.c	11

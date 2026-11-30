@@ -5,12 +5,12 @@
 * C++98, per family, float, double and long double: construction, from two
 * parts, a real number, a std::complex<T>, the C core's struct and another
 * part type, and the parts, c_value() and to_std() out; every operator, a
-* real operand on either side, and its assignment, cplx.h's bit for bit on a
+* real operand on either side, and its assignment, complex_number.h's bit for bit on a
 * grid of special parts - zeros of both signs, ones, the smallest normal,
 * the largest finite, the infinities and a NaN - and on random points, a
 * real operand taken as itself (a zero's sign kept); == and != part by
 * part; real, imag, conj and proj; abs, arg and the 21 functions, exp2, log2,
-* log10, log1p and expm1 among them, each by its name cplx.h's plain form at
+* log10, log1p and expm1 among them, each by its name complex_number.h's plain form at
 * run time and by its _c name the _c form, bit for bit (S336), the two apart
 * at some points, and at known points their exact values; number_traits, a field
 * with no order, its magnitude |re| + |im|, and common_number; and linear
@@ -18,7 +18,7 @@
 * the norms of the moduli and is_unitary (S354), tolerances of the real type,
 * and the determinant, inverse, refined and fast solutions, products, cubes
 * and traces of random matrices of 1 to 5 rows, compensated and as written,
-* cmat.h's bit for bit (S410, S411), the traces the C core's real sums of
+* complex_matrix.h's bit for bit (S410, S411), the traces the C core's real sums of
 * each part. From C++14, every _c form as a constant expression, equal to the
 * run time's bit for bit, and a determinant, a refined solution, a
 * compensated product and a trace as ones; from C++20, every function by its
@@ -32,11 +32,11 @@
 * path:      /tests/djinterp/cpp/modules/math/t_complex_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
-*                                                            revised: 2026.11.15
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/cpp/modules/math/complex.hpp"  // tested
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/math/cmat.h"  // d_cmat_*: the references
+#include "../../../../../inc/djinterp/c/modules/math/complex_matrix.h"  // d_complex_matrix_*: the references
 #include "../../../../../inc/djinterp/cpp/modules/math/linear_algebra/solve.hpp"  // solve
 #include "../../../../../inc/djinterp/cpp/modules/math/linear_algebra/square.hpp"  // det, inv
 // std
@@ -268,7 +268,7 @@ namespace
         const C z1(T(2));
         const C z2(T(-1.5), T(0.25));
         const C zs   = S(T(3), -T(0));
-        const K core = d_cplx_make(T(5), T(-7));
+        const K core = d_complex_make(T(5), T(-7));
         const C zk(core);
         const C zf(m::complex<float>(1.5f, -0.0f));
         C       set(T(1), T(2));
@@ -278,13 +278,13 @@ namespace
 
         D_TESTS_EXPECT( (d_tests_same_type<typename C::value_type,
                                            T>::value == 1) &&
-                        (d_tests_same(z0, d_cplx_make(T(0), T(0)))) &&
-                        (d_tests_same(z1, d_cplx_make(T(2), T(0)))) &&
-                        (d_tests_same(z2, d_cplx_make(T(-1.5), T(0.25)))) &&
-                        (d_tests_same(zs, d_cplx_make(T(3), -T(0)))) &&
+                        (d_tests_same(z0, d_complex_make(T(0), T(0)))) &&
+                        (d_tests_same(z1, d_complex_make(T(2), T(0)))) &&
+                        (d_tests_same(z2, d_complex_make(T(-1.5), T(0.25)))) &&
+                        (d_tests_same(zs, d_complex_make(T(3), -T(0)))) &&
                         (d_tests_same(zk, core)) &&
-                        (d_tests_same(zf, d_cplx_make(T(1.5), -T(0)))) &&
-                        (d_tests_same(set, d_cplx_make(T(-4), -T(0)))),
+                        (d_tests_same(zf, d_complex_make(T(1.5), -T(0)))) &&
+                        (d_tests_same(set, d_complex_make(T(-4), -T(0)))),
                         "construction: 0, a real number with +0, two parts, "
                         "a std::complex, the core's struct, another type");
 
@@ -294,7 +294,7 @@ namespace
         D_TESTS_EXPECT( (d_tests_same_real(out.real(), T(-1.5))) &&
                         (d_tests_same_real(out.imag(), T(0.25))) &&
                         (d_tests_same_real(zs.to_std().imag(), -T(0))) &&
-                        (d_tests_same(two, d_cplx_make(T(2), T(2)))) &&
+                        (d_tests_same(two, d_complex_make(T(2), T(2)))) &&
                         (d_tests_same_real(real(z2), T(-1.5))) &&
                         (d_tests_same_real(imag(z2), T(0.25))) &&
                         (d_tests_same_real(z2.c_value().part[0],
@@ -307,7 +307,7 @@ namespace
     }
 
     // d_tests_arithmetic
-    //   every operator against cplx.h's arithmetic, bit for bit, at _n
+    //   every operator against complex_number.h's arithmetic, bit for bit, at _n
     // points, each with every other of the first 40 and a real part of each.
     template<typename T>
     void
@@ -333,7 +333,7 @@ namespace
             const K zc = z.c_value();
 
             unary = ( (unary) &&
-                      (d_tests_same(-z, d_cplx_neg(zc))) &&
+                      (d_tests_same(-z, d_complex_neg(zc))) &&
                       (d_tests_same(+z, zc)) );
 
             for (std::size_t j = 0; j < 40; ++j)
@@ -344,81 +344,81 @@ namespace
                 C       t  = z;
 
                 sums  = ( (sums) &&
-                          (d_tests_same(z + w, d_cplx_add(zc, wc))) &&
-                          (d_tests_same(z - w, d_cplx_sub(zc, wc))) );
+                          (d_tests_same(z + w, d_complex_add(zc, wc))) &&
+                          (d_tests_same(z - w, d_complex_sub(zc, wc))) );
                 prods = ( (prods) &&
-                          (d_tests_same(z * w, d_cplx_mul(zc, wc))) );
+                          (d_tests_same(z * w, d_complex_mul(zc, wc))) );
                 quots = ( (quots) &&
-                          (d_tests_same(z / w, d_cplx_div(zc, wc))) );
+                          (d_tests_same(z / w, d_complex_div(zc, wc))) );
                 reals = ( (reals) &&
-                          (d_tests_same(z + x, d_cplx_add_real(zc, x))) &&
-                          (d_tests_same(x + z, d_cplx_add_real(zc, x))) &&
-                          (d_tests_same(z - x, d_cplx_sub_real(zc, x))) &&
-                          (d_tests_same(x - z, d_cplx_real_sub(x, zc))) &&
-                          (d_tests_same(z * x, d_cplx_mul_real(zc, x))) &&
-                          (d_tests_same(x * z, d_cplx_mul_real(zc, x))) &&
-                          (d_tests_same(z / x, d_cplx_div_real(zc, x))) &&
-                          (d_tests_same(x / z, d_cplx_real_div(x, zc))) );
+                          (d_tests_same(z + x, d_complex_add_real(zc, x))) &&
+                          (d_tests_same(x + z, d_complex_add_real(zc, x))) &&
+                          (d_tests_same(z - x, d_complex_sub_real(zc, x))) &&
+                          (d_tests_same(x - z, d_complex_real_sub(x, zc))) &&
+                          (d_tests_same(z * x, d_complex_mul_real(zc, x))) &&
+                          (d_tests_same(x * z, d_complex_mul_real(zc, x))) &&
+                          (d_tests_same(z / x, d_complex_div_real(zc, x))) &&
+                          (d_tests_same(x / z, d_complex_real_div(x, zc))) );
 
                 t += w;
                 sets = ( (sets) &&
-                         (d_tests_same(t, d_cplx_add(zc, wc))) );
+                         (d_tests_same(t, d_complex_add(zc, wc))) );
                 t = z;
                 t -= w;
                 sets = ( (sets) &&
-                         (d_tests_same(t, d_cplx_sub(zc, wc))) );
+                         (d_tests_same(t, d_complex_sub(zc, wc))) );
                 t = z;
                 t *= w;
                 sets = ( (sets) &&
-                         (d_tests_same(t, d_cplx_mul(zc, wc))) );
+                         (d_tests_same(t, d_complex_mul(zc, wc))) );
                 t = z;
                 t /= w;
                 sets = ( (sets) &&
-                         (d_tests_same(t, d_cplx_div(zc, wc))) );
+                         (d_tests_same(t, d_complex_div(zc, wc))) );
                 t = z;
                 t += x;
                 sets = ( (sets) &&
-                         (d_tests_same(t, d_cplx_add_real(zc, x))) );
+                         (d_tests_same(t, d_complex_add_real(zc, x))) );
                 t = z;
                 t -= x;
                 sets = ( (sets) &&
-                         (d_tests_same(t, d_cplx_sub_real(zc, x))) );
+                         (d_tests_same(t, d_complex_sub_real(zc, x))) );
                 t = z;
                 t *= x;
                 sets = ( (sets) &&
-                         (d_tests_same(t, d_cplx_mul_real(zc, x))) );
+                         (d_tests_same(t, d_complex_mul_real(zc, x))) );
                 t = z;
                 t /= x;
                 sets = ( (sets) &&
-                         (d_tests_same(t, d_cplx_div_real(zc, x))) );
+                         (d_tests_same(t, d_complex_div_real(zc, x))) );
 
                 eqs = ( (eqs) &&
-                        ((z == w) == d_cplx_equal(zc, wc)) &&
-                        ((z != w) == !d_cplx_equal(zc, wc)) &&
-                        ((z == x) == d_cplx_equal(zc,
-                                                  d_cplx_make(x, T(0)))) &&
+                        ((z == w) == d_complex_equal(zc, wc)) &&
+                        ((z != w) == !d_complex_equal(zc, wc)) &&
+                        ((z == x) == d_complex_equal(zc,
+                                                  d_complex_make(x, T(0)))) &&
                         ((x == z) == (z == x)) &&
                         ((z != x) == !(z == x)) &&
                         ((x != z) == !(z == x)) );
             }
         }
 
-        D_TESTS_EXPECT(unary, "-z and +z: cplx.h's");
-        D_TESTS_EXPECT(sums, "z + w and z - w: cplx.h's, bit for bit");
-        D_TESTS_EXPECT(prods, "z w: cplx.h's, bit for bit");
-        D_TESTS_EXPECT(quots, "z / w: cplx.h's, bit for bit");
-        D_TESTS_EXPECT(reals, "a real operand on either side: cplx.h's");
+        D_TESTS_EXPECT(unary, "-z and +z: complex_number.h's");
+        D_TESTS_EXPECT(sums, "z + w and z - w: complex_number.h's, bit for bit");
+        D_TESTS_EXPECT(prods, "z w: complex_number.h's, bit for bit");
+        D_TESTS_EXPECT(quots, "z / w: complex_number.h's, bit for bit");
+        D_TESTS_EXPECT(reals, "a real operand on either side: complex_number.h's");
         D_TESTS_EXPECT(sets, "the assignments: the operators' bits");
-        D_TESTS_EXPECT(eqs, "== and !=: cplx.h's equality, part by part");
+        D_TESTS_EXPECT(eqs, "== and !=: complex_number.h's equality, part by part");
 
         // a real operand as itself (G.5): (1 + 0i) (-1) is -1 - 0i, where
         // (1 + 0i) (-1 + 0i) is -1 + 0i; -0 == 0 and NaN != NaN
         const T nan = std::numeric_limits<T>::quiet_NaN();
 
         D_TESTS_EXPECT( (d_tests_same(C(T(1), T(0)) * T(-1),
-                                      d_cplx_make(T(-1), -T(0)))) &&
+                                      d_complex_make(T(-1), -T(0)))) &&
                         (d_tests_same(C(T(1), T(0)) * C(T(-1), T(0)),
-                                      d_cplx_make(T(-1), T(0)))) &&
+                                      d_complex_make(T(-1), T(0)))) &&
                         (C(-T(0), T(0)) == C(T(0), -T(0))) &&
                         (C(T(2), -T(0)) == T(2)) &&
                         (!(C(nan, T(0)) == C(nan, T(0)))) &&
@@ -430,7 +430,7 @@ namespace
 
     // d_tests_function
     //   whether _face, a function of the face, gives at each of _n points
-    // what _core, a form of cplx.h's, does, bit for bit; and how many points
+    // what _core, a form of complex_number.h's, does, bit for bit; and how many points
     // the other form _other gives other bits at, in *_apart.
     template<typename T,
              typename Face,
@@ -521,53 +521,53 @@ namespace
         static C f_abs_c(C _z)   { return C(abs_c(_z), T(0)); }
         static C f_arg_c(C _z)   { return C(arg_c(_z), T(0)); }
 
-        static K c_exp(K _z)   { return d_cplx_exp_c(_z); }
-        static K c_log(K _z)   { return d_cplx_log_c(_z); }
-        static K c_sqrt(K _z)  { return d_cplx_sqrt_c(_z); }
-        static K c_sin(K _z)   { return d_cplx_sin_c(_z); }
-        static K c_cos(K _z)   { return d_cplx_cos_c(_z); }
-        static K c_tan(K _z)   { return d_cplx_tan_c(_z); }
-        static K c_asin(K _z)  { return d_cplx_asin_c(_z); }
-        static K c_acos(K _z)  { return d_cplx_acos_c(_z); }
-        static K c_atan(K _z)  { return d_cplx_atan_c(_z); }
-        static K c_sinh(K _z)  { return d_cplx_sinh_c(_z); }
-        static K c_cosh(K _z)  { return d_cplx_cosh_c(_z); }
-        static K c_tanh(K _z)  { return d_cplx_tanh_c(_z); }
-        static K c_asinh(K _z) { return d_cplx_asinh_c(_z); }
-        static K c_acosh(K _z) { return d_cplx_acosh_c(_z); }
-        static K c_atanh(K _z) { return d_cplx_atanh_c(_z); }
-        static K c_exp2(K _z)  { return d_cplx_exp2_c(_z); }
-        static K c_log2(K _z)  { return d_cplx_log2_c(_z); }
-        static K c_log10(K _z) { return d_cplx_log10_c(_z); }
-        static K c_log1p(K _z) { return d_cplx_log1p_c(_z); }
-        static K c_expm1(K _z) { return d_cplx_expm1_c(_z); }
-        static K c_conj(K _z)  { return d_cplx_conj(_z); }
-        static K c_proj(K _z)  { return d_cplx_proj(_z); }
-        static K c_abs(K _z)   { return d_cplx_make(d_cplx_abs_c(_z), T(0)); }
-        static K c_arg(K _z)   { return d_cplx_make(d_cplx_arg_c(_z), T(0)); }
+        static K c_exp(K _z)   { return d_complex_exp_c(_z); }
+        static K c_log(K _z)   { return d_complex_log_c(_z); }
+        static K c_sqrt(K _z)  { return d_complex_sqrt_c(_z); }
+        static K c_sin(K _z)   { return d_complex_sin_c(_z); }
+        static K c_cos(K _z)   { return d_complex_cos_c(_z); }
+        static K c_tan(K _z)   { return d_complex_tan_c(_z); }
+        static K c_asin(K _z)  { return d_complex_asin_c(_z); }
+        static K c_acos(K _z)  { return d_complex_acos_c(_z); }
+        static K c_atan(K _z)  { return d_complex_atan_c(_z); }
+        static K c_sinh(K _z)  { return d_complex_sinh_c(_z); }
+        static K c_cosh(K _z)  { return d_complex_cosh_c(_z); }
+        static K c_tanh(K _z)  { return d_complex_tanh_c(_z); }
+        static K c_asinh(K _z) { return d_complex_asinh_c(_z); }
+        static K c_acosh(K _z) { return d_complex_acosh_c(_z); }
+        static K c_atanh(K _z) { return d_complex_atanh_c(_z); }
+        static K c_exp2(K _z)  { return d_complex_exp2_c(_z); }
+        static K c_log2(K _z)  { return d_complex_log2_c(_z); }
+        static K c_log10(K _z) { return d_complex_log10_c(_z); }
+        static K c_log1p(K _z) { return d_complex_log1p_c(_z); }
+        static K c_expm1(K _z) { return d_complex_expm1_c(_z); }
+        static K c_conj(K _z)  { return d_complex_conj(_z); }
+        static K c_proj(K _z)  { return d_complex_proj(_z); }
+        static K c_abs(K _z)   { return d_complex_make(d_complex_abs_c(_z), T(0)); }
+        static K c_arg(K _z)   { return d_complex_make(d_complex_arg_c(_z), T(0)); }
 
-        static K p_exp(K _z)   { return d_cplx_exp(_z); }
-        static K p_log(K _z)   { return d_cplx_log(_z); }
-        static K p_sqrt(K _z)  { return d_cplx_sqrt(_z); }
-        static K p_sin(K _z)   { return d_cplx_sin(_z); }
-        static K p_cos(K _z)   { return d_cplx_cos(_z); }
-        static K p_tan(K _z)   { return d_cplx_tan(_z); }
-        static K p_asin(K _z)  { return d_cplx_asin(_z); }
-        static K p_acos(K _z)  { return d_cplx_acos(_z); }
-        static K p_atan(K _z)  { return d_cplx_atan(_z); }
-        static K p_sinh(K _z)  { return d_cplx_sinh(_z); }
-        static K p_cosh(K _z)  { return d_cplx_cosh(_z); }
-        static K p_tanh(K _z)  { return d_cplx_tanh(_z); }
-        static K p_asinh(K _z) { return d_cplx_asinh(_z); }
-        static K p_acosh(K _z) { return d_cplx_acosh(_z); }
-        static K p_atanh(K _z) { return d_cplx_atanh(_z); }
-        static K p_exp2(K _z)  { return d_cplx_exp2(_z); }
-        static K p_log2(K _z)  { return d_cplx_log2(_z); }
-        static K p_log10(K _z) { return d_cplx_log10(_z); }
-        static K p_log1p(K _z) { return d_cplx_log1p(_z); }
-        static K p_expm1(K _z) { return d_cplx_expm1(_z); }
-        static K p_abs(K _z)   { return d_cplx_make(d_cplx_abs(_z), T(0)); }
-        static K p_arg(K _z)   { return d_cplx_make(d_cplx_arg(_z), T(0)); }
+        static K p_exp(K _z)   { return d_complex_exp(_z); }
+        static K p_log(K _z)   { return d_complex_log(_z); }
+        static K p_sqrt(K _z)  { return d_complex_sqrt(_z); }
+        static K p_sin(K _z)   { return d_complex_sin(_z); }
+        static K p_cos(K _z)   { return d_complex_cos(_z); }
+        static K p_tan(K _z)   { return d_complex_tan(_z); }
+        static K p_asin(K _z)  { return d_complex_asin(_z); }
+        static K p_acos(K _z)  { return d_complex_acos(_z); }
+        static K p_atan(K _z)  { return d_complex_atan(_z); }
+        static K p_sinh(K _z)  { return d_complex_sinh(_z); }
+        static K p_cosh(K _z)  { return d_complex_cosh(_z); }
+        static K p_tanh(K _z)  { return d_complex_tanh(_z); }
+        static K p_asinh(K _z) { return d_complex_asinh(_z); }
+        static K p_acosh(K _z) { return d_complex_acosh(_z); }
+        static K p_atanh(K _z) { return d_complex_atanh(_z); }
+        static K p_exp2(K _z)  { return d_complex_exp2(_z); }
+        static K p_log2(K _z)  { return d_complex_log2(_z); }
+        static K p_log10(K _z) { return d_complex_log10(_z); }
+        static K p_log1p(K _z) { return d_complex_log1p(_z); }
+        static K p_expm1(K _z) { return d_complex_expm1(_z); }
+        static K p_abs(K _z)   { return d_complex_make(d_complex_abs(_z), T(0)); }
+        static K p_arg(K _z)   { return d_complex_make(d_complex_arg(_z), T(0)); }
     };
 
     // d_tests_two_forms
@@ -597,7 +597,7 @@ namespace
 
     // d_tests_named_functions
     //   abs, arg and the 20 functions of one argument at _n points: each by
-    // its name cplx.h's plain form at run time and by its _c name the _c
+    // its name complex_number.h's plain form at run time and by its _c name the _c
     // form, bit for bit (S336); and how many points the two forms give
     // other bits at.
     template<typename T>
@@ -662,11 +662,11 @@ namespace
         D_TESTS_EXPECT( (ok) ||
                         (!d_tests_plain_holds<T>()),
                         "abs, arg and the 21 functions by their names: "
-                        "cplx.h's plain forms at run time, bit for bit "
+                        "complex_number.h's plain forms at run time, bit for bit "
                         "(S336); not held to in float or double with clang "
                         "on the x87 (S37)");
         D_TESTS_EXPECT(c, "abs_c, arg_c and the 21 functions' _c names: "
-                          "cplx.h's _c forms, bit for bit");
+                          "complex_number.h's _c forms, bit for bit");
         D_TESTS_EXPECT(apart > 0, "the two forms give other bits at some "
                                   "points: two answers, each within its "
                                   "bound");
@@ -709,30 +709,30 @@ namespace
 
                 pows = ( (pows) &&
                          (d_tests_same(pow(z, w),
-                                       d_cplx_pow(z.c_value(),
+                                       d_complex_pow(z.c_value(),
                                                   w.c_value()))) &&
                          (d_tests_same(pow(z, x),
-                                       d_cplx_pow(z.c_value(),
-                                                  d_cplx_make(x, T(0))))) &&
+                                       d_complex_pow(z.c_value(),
+                                                  d_complex_make(x, T(0))))) &&
                          (d_tests_same(pow(zr, x),
-                                       d_cplx_pow(zr.c_value(),
-                                                  d_cplx_make(x, T(0))))) &&
+                                       d_complex_pow(zr.c_value(),
+                                                  d_complex_make(x, T(0))))) &&
                          (d_tests_same(pow(x, z),
-                                       d_cplx_pow(d_cplx_make(x, T(0)),
+                                       d_complex_pow(d_complex_make(x, T(0)),
                                                   z.c_value()))) &&
                          (d_tests_same(pow_c(z, w),
-                                       d_cplx_pow_c(z.c_value(),
+                                       d_complex_pow_c(z.c_value(),
                                                     w.c_value()))) &&
                          (d_tests_same(pow_c(z, x),
-                                       d_cplx_pow_c(z.c_value(),
-                                                    d_cplx_make(x, T(0))))) &&
+                                       d_complex_pow_c(z.c_value(),
+                                                    d_complex_make(x, T(0))))) &&
                          (d_tests_same(pow_c(x, z),
-                                       d_cplx_pow_c(d_cplx_make(x, T(0)),
+                                       d_complex_pow_c(d_complex_make(x, T(0)),
                                                     z.c_value()))) );
             }
         }
 
-        D_TESTS_EXPECT(pows, "pow: cplx.h's plain form, pow_c its _c form; "
+        D_TESTS_EXPECT(pows, "pow: complex_number.h's plain form, pow_c its _c form; "
                              "a real operand as it plus 0i");
 
         return;
@@ -755,14 +755,14 @@ namespace
 
         D_TESTS_EXPECT( (abs(C(T(3), T(4))) == T(5)) &&
                         (d_tests_same(sqrt(C(T(0), T(2))),
-                                      d_cplx_make(T(1), T(1)))) &&
+                                      d_complex_make(T(1), T(1)))) &&
                         (d_tests_same(sqrt(C(T(-4), T(0))),
-                                      d_cplx_make(T(0), T(2)))) &&
+                                      d_complex_make(T(0), T(2)))) &&
                         (d_tests_same(sqrt(C(T(-4), -T(0))),
-                                      d_cplx_make(T(0), T(-2)))) &&
-                        (d_tests_same(exp(C()), d_cplx_make(T(1), T(0)))) &&
+                                      d_complex_make(T(0), T(-2)))) &&
+                        (d_tests_same(exp(C()), d_complex_make(T(1), T(0)))) &&
                         (d_tests_same(log(C(T(1))),
-                                      d_cplx_make(T(0), T(0)))) &&
+                                      d_complex_make(T(0), T(0)))) &&
                         (d_tests_same_real(arg(C(T(-1), T(0))), pi)) &&
                         (d_tests_same_real(arg(C(T(-1), -T(0))), -pi)) &&
                         (C(T(0), T(2)) * C(T(0), T(2)) == T(-4)),
@@ -775,28 +775,28 @@ namespace
                         (log2(C(T(-8))).imag() > T(4.53)) &&
                         (log2(C(T(-8))).imag() < T(4.54)) &&
                         (d_tests_same(log2(C(T(8))),
-                                      d_cplx_make(T(3), T(0)))) &&
+                                      d_complex_make(T(3), T(0)))) &&
                         (d_tests_same(log10(C(T(100), -T(0))),
-                                      d_cplx_make(T(2), -T(0)))) &&
+                                      d_complex_make(T(2), -T(0)))) &&
                         (d_tests_same(exp2(C(T(3))),
-                                      d_cplx_make(T(8), T(0)))) &&
+                                      d_complex_make(T(8), T(0)))) &&
                         (log1p(C(T(-2))).real() == T(0)) &&
                         (log1p(C(T(-2))).imag() == pi) &&
-                        (d_tests_same(expm1(C()), d_cplx_make(T(0), T(0)))),
+                        (d_tests_same(expm1(C()), d_complex_make(T(0), T(0)))),
                         "the five's exact values");
 
         // and the _c forms': |3 + 4i| 5, sqrt(2i) 1 + i, sqrt(-4) 2i, exp(0) 1,
         // log(1) 0, arg(-1 + 0i) and arg(-1 - 0i) pi and -pi, (2i)^2 -4
         D_TESTS_EXPECT( (abs_c(C(T(3), T(4))) == T(5)) &&
                         (d_tests_same(sqrt_c(C(T(0), T(2))),
-                                      d_cplx_make(T(1), T(1)))) &&
+                                      d_complex_make(T(1), T(1)))) &&
                         (d_tests_same(sqrt_c(C(T(-4), T(0))),
-                                      d_cplx_make(T(0), T(2)))) &&
+                                      d_complex_make(T(0), T(2)))) &&
                         (d_tests_same(sqrt_c(C(T(-4), -T(0))),
-                                      d_cplx_make(T(0), T(-2)))) &&
-                        (d_tests_same(exp_c(C()), d_cplx_make(T(1), T(0)))) &&
+                                      d_complex_make(T(0), T(-2)))) &&
+                        (d_tests_same(exp_c(C()), d_complex_make(T(1), T(0)))) &&
                         (d_tests_same(log_c(C(T(1))),
-                                      d_cplx_make(T(0), T(0)))) &&
+                                      d_complex_make(T(0), T(0)))) &&
                         (arg_c(C(T(-1), T(0))) == pi) &&
                         (arg_c(C(T(-1), -T(0))) == -pi) &&
                         (C(T(0), T(2)) * C(T(0), T(2)) == T(-4)),
@@ -808,21 +808,21 @@ namespace
                         (log2_c(C(T(-8))).imag() > T(4.53)) &&
                         (log2_c(C(T(-8))).imag() < T(4.54)) &&
                         (d_tests_same(log2_c(C(T(8))),
-                                      d_cplx_make(T(3), T(0)))) &&
+                                      d_complex_make(T(3), T(0)))) &&
                         (d_tests_same(log10_c(C(T(100), -T(0))),
-                                      d_cplx_make(T(2), -T(0)))) &&
+                                      d_complex_make(T(2), -T(0)))) &&
                         (d_tests_same(exp2_c(C(T(3))),
-                                      d_cplx_make(T(8), T(0)))) &&
+                                      d_complex_make(T(8), T(0)))) &&
                         (log1p_c(C(T(-2))).real() == T(0)) &&
                         (log1p_c(C(T(-2))).imag() == pi) &&
-                        (d_tests_same(expm1_c(C()), d_cplx_make(T(0), T(0)))),
+                        (d_tests_same(expm1_c(C()), d_complex_make(T(0), T(0)))),
                         "the five's _c forms' exact values");
 
         return;
     }
 
     // d_tests_functions
-    //   every function at _n points: conj and proj cplx.h's; each other by
+    //   every function at _n points: conj and proj complex_number.h's; each other by
     // its two names (d_tests_named_functions); pow (d_tests_powers); and the
     // exact values (d_tests_exact_values).
     template<typename T>
@@ -842,7 +842,7 @@ namespace
         exact = d_tests_function<T>(_p, _n, &F::f_proj, &F::c_proj,
                                     &F::c_proj, &apart) && exact;
 
-        D_TESTS_EXPECT(exact, "conj and proj: cplx.h's");
+        D_TESTS_EXPECT(exact, "conj and proj: complex_number.h's");
 
         d_tests_named_functions<T>(_p, _n);
         d_tests_powers<T>(_p);
@@ -872,9 +872,9 @@ namespace
                         "number_traits: a commutative field, inexact, with "
                         "no order, its magnitude a T");
         D_TESTS_EXPECT( (d_tests_same(traits::zero(),
-                                      d_cplx_make(T(0), T(0)))) &&
+                                      d_complex_make(T(0), T(0)))) &&
                         (d_tests_same(traits::one(),
-                                      d_cplx_make(T(1), T(0)))) &&
+                                      d_complex_make(T(1), T(0)))) &&
                         (traits::magnitude(C(T(-3), T(4))) == T(7)) &&
                         (traits::magnitude(C(-T(0), -T(0))) == T(0)) &&
                         (traits::epsilon() == limits::epsilon()) &&
@@ -900,7 +900,7 @@ namespace
 
     // d_tests_kernel_parity
     //   the products of _a and _b and _a's cube, the fast solution of
-    // _a x = _b and the traces, compensated and as written, cmat.h's bit for
+    // _a x = _b and the traces, compensated and as written, complex_matrix.h's bit for
     // bit (S410, S411), _ka and _kb their cores: a cube A (A A), the traces
     // the C core's real sums of each part and the diagonal summed in order.
     template<typename    T,
@@ -933,13 +933,13 @@ namespace
         C                         written;
         bool                      ok = true;
 
-        (void)d_cmat_solve_fast(kf, ks, _ka, _kb, N, 2);
-        d_cmat_multiply(kp, _ka, _kb, N, N, 2);
-        d_cmat_multiply_fast(kq, _ka, _kb, N, N, 2);
-        d_cmat_multiply(k2, _ka, _ka, N, N, N);
-        d_cmat_multiply(k3, _ka, k2, N, N, N);
-        d_cmat_multiply_fast(f2, _ka, _ka, N, N, N);
-        d_cmat_multiply_fast(f3, _ka, f2, N, N, N);
+        (void)d_complex_matrix_solve_fast(kf, ks, _ka, _kb, N, 2);
+        d_complex_matrix_multiply(kp, _ka, _kb, N, N, 2);
+        d_complex_matrix_multiply_fast(kq, _ka, _kb, N, N, 2);
+        d_complex_matrix_multiply(k2, _ka, _ka, N, N, N);
+        d_complex_matrix_multiply(k3, _ka, k2, N, N, N);
+        d_complex_matrix_multiply_fast(f2, _ka, _ka, N, N, N);
+        d_complex_matrix_multiply_fast(f3, _ka, f2, N, N, N);
 
         // the cubes; each part of the diagonal, and the diagonal in order
         for (std::size_t i = 0; i < (N * N); ++i)
@@ -967,14 +967,14 @@ namespace
 
         return ( (ok) &&
                  (d_tests_same(_a.trace(),
-                               d_cplx_make(d_vec_sum(diagonal[0], N),
-                                           d_vec_sum(diagonal[1], N)))) &&
+                               d_complex_make(d_vector_sum(diagonal[0], N),
+                                           d_vector_sum(diagonal[1], N)))) &&
                  (d_tests_same(_a.trace_fast(), written)) );
     }
 
     // d_tests_matrix_parity
     //   _trials random N-by-N matrices' det, inverse and refined solution
-    // of two columns, cmat.h's bit for bit (S410, S411), and the kernels
+    // of two columns, complex_matrix.h's bit for bit (S410, S411), and the kernels
     // above, every fifth of small integers, which make zero pivots, ties
     // and singular matrices; and A inverse(A) the identity, where A is well
     // away from singular.
@@ -1022,11 +1022,11 @@ namespace
             }
 
             const C                   d  = la::determinant(a);
-            const K                   kd = d_cmat_determinant(ka, ks, N);
+            const K                   kd = d_complex_matrix_determinant(ka, ks, N);
             const la::matrix<C, N, N> ia = la::inverse(a);
-            const bool                ki = d_cmat_inverse(ko, ks, ka, N);
+            const bool                ki = d_complex_matrix_inverse(ko, ks, ka, N);
             const la::matrix<C, N, 2> x  = la::solve(a, b);
-            const bool                kx_ok = d_cmat_solve(kx, ks, pivots,
+            const bool                kx_ok = d_complex_matrix_solve(kx, ks, pivots,
                                                            ka, kb, N, 2);
 
             ok = ( (ok) &&
@@ -1075,7 +1075,7 @@ namespace
                         (d_tests_matrix_parity<T, 3>(300)) &&
                         (d_tests_matrix_parity<T, 4>(200)) &&
                         (d_tests_matrix_parity<T, 5>(100)),
-                        "the matrix kernels: cmat.h's, bit for bit");
+                        "the matrix kernels: complex_matrix.h's, bit for bit");
 
         // sums and products; the bilinear dot, [1, i] . [1, i] = 1 + i i = 0
         const C                   i1(T(0), T(1));
@@ -1086,13 +1086,13 @@ namespace
         const la::matrix<C, 2, 2> sq = a.times(a);
         const la::vector<C, 2>    av = a.times(v);
 
-        D_TESTS_EXPECT( (d_tests_same(v.dot(v), d_cplx_make(T(0), T(0)))) &&
-                        (d_tests_same(sq(0, 0), d_cplx_make(T(2), T(0)))) &&
-                        (d_tests_same(sq(0, 1), d_cplx_make(T(0), T(3)))) &&
-                        (d_tests_same(av[0], d_cplx_make(T(0), T(0)))) &&
-                        (d_tests_same(av[1], d_cplx_make(T(0), T(1)))) &&
-                        (d_tests_same((v + v)[1], d_cplx_make(T(0), T(2)))) &&
-                        (d_tests_same(a.trace(), d_cplx_make(T(3), T(0)))),
+        D_TESTS_EXPECT( (d_tests_same(v.dot(v), d_complex_make(T(0), T(0)))) &&
+                        (d_tests_same(sq(0, 0), d_complex_make(T(2), T(0)))) &&
+                        (d_tests_same(sq(0, 1), d_complex_make(T(0), T(3)))) &&
+                        (d_tests_same(av[0], d_complex_make(T(0), T(0)))) &&
+                        (d_tests_same(av[1], d_complex_make(T(0), T(1)))) &&
+                        (d_tests_same((v + v)[1], d_complex_make(T(0), T(2)))) &&
+                        (d_tests_same(a.trace(), d_complex_make(T(3), T(0)))),
                         "products, sums and the trace; dot the bilinear sum, "
                         "the product's, as NumPy's dot");
 
@@ -1150,11 +1150,11 @@ namespace
         const T                   shear[4] = { T(1), T(1), T(0), T(1) };
 
         D_TESTS_EXPECT( (d_tests_same(la::vdot(v, v),
-                                      d_cplx_make(T(2), T(0)))) &&
+                                      d_complex_make(T(2), T(0)))) &&
                         (d_tests_same(la::vdot(w, v),
-                                      d_cplx_make(T(-9), T(-4)))) &&
+                                      d_complex_make(T(-9), T(-4)))) &&
                         (d_tests_same(la::dot(v, v),
-                                      d_cplx_make(T(0), T(0)))) &&
+                                      d_complex_make(T(0), T(0)))) &&
                         (d_tests_same_real(la::norm(w), T(13))) &&
                         (d_tests_same_real(la::length(w), T(13))) &&
                         (d_tests_same_real(la::norm_squared(w), T(169))) &&
@@ -1164,7 +1164,7 @@ namespace
                                                                   4))) &&
                         (d_tests_same_real(la::distance(w, w), T(0))) &&
                         (d_tests_same(unit[0],
-                                      d_cplx_make(T(3) / T(13),
+                                      d_complex_make(T(3) / T(13),
                                                   T(4) / T(13)))) &&
                         (d_tests_same_real(
                              la::frobenius_norm(a),

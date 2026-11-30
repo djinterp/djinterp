@@ -6,7 +6,7 @@
 * using-declarations (S398).
 *   The framework has one quaternion. It was two until chunk 48: this
 * header's linalg::quaternion and ../quaternion.hpp's math::quaternion,
-* each a face of the C core's c/math/quat.h through internal::linalg_kernel,
+* each a face of the C core's c/math/quaternion.h through internal::linalg_kernel,
 * the same algebra under two names. Two classes made two of every function,
 * and a call such as from_matrix(m) of a linalg::matrix, its own namespace
 * searched by argument, ambiguous wherever both headers were read. Now a
@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/cpp/modules/math/linear_algebra/quaternion.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 #ifndef DJINTERP_MATH_LINEAR_ALGEBRA_QUATERNION_HPP
 #define DJINTERP_MATH_LINEAR_ALGEBRA_QUATERNION_HPP 1

@@ -22,11 +22,11 @@
 *
 * HOW TO USE
 * ----------
-*   Include it from C or C++. d_math_cbrt, _pow and _hypot call the C library;
-* their _c forms compute the same in pure arithmetic, cbrt_c and hypot_c
-* correctly rounded. Each name comes for each family, _f, _d and _ld after
-* d_math_, as d_math_sqrt; in C++ the family's own name, d_math_sqrt, is
-* overloaded on the three.
+*   Include it from C or C++. d_math_cbrt_dbl, _pow and _hypot call the C
+* library; their _c forms compute the same in pure arithmetic, cbrt_c and
+* hypot_c correctly rounded. Each name comes for each family, its tag last, _f,
+* _dbl or _ldbl: d_math_sqrt_f, d_math_sqrt_dbl, d_math_sqrt_ldbl; in C++ the
+* name without its tag, d_math_sqrt, is overloaded on the three.
 *
 * OPTIONS
 * -------
@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/c/modules/math/power.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*
@@ -91,7 +91,7 @@ TABLE OF CONTENTS
 #include <float.h>           // FLT_MAX ... LDBL_MAX, LDBL_EPSILON
 #include <math.h>            // cbrtf ... hypotl
 // djinterp
-#include "./elementary.h"    // d_internal_math_ld_two_sum, *_product_exact
+#include "./elementary.h"    // d_internal_math_two_sum_ldbl, *_product_exact
 #include "./exponential.h"   // d_internal_math_*_exp_scale, *_log_arg_of
 #include "./float_order.h"   // d_internal_math_*_binade_of, d_math_*_next_up
 #include "./math_common.h"   // D_MATH_FN
@@ -132,31 +132,31 @@ TABLE OF CONTENTS
 // carried up through the parts by two-sums, what each leaves kept and its
 // zeros dropped. The sum's sign is its largest part's.
 
-// dj_internal_math_ld_expansion
+// dj_internal_math_expansion_ldbl
 //   struct: an exact sum of up to 16 long doubles, as nonoverlapping parts,
 // the least first, and how many parts are in use.
-struct dj_internal_math_ld_expansion
+struct dj_internal_math_expansion_ldbl
 {
     long double part[16];
     int         count;
 };
 
-// d_internal_math_ld_expansion_grow
+// d_internal_math_expansion_grow_ldbl
 //   _e + _b, exactly, as an expansion of at most one more part.
-D_MATH_FN struct dj_internal_math_ld_expansion
-d_internal_math_ld_expansion_grow(
-    struct dj_internal_math_ld_expansion _e,
-    long double                          _b
+D_MATH_FN struct dj_internal_math_expansion_ldbl
+d_internal_math_expansion_grow_ldbl(
+    struct dj_internal_math_expansion_ldbl _e,
+    long double                            _b
 )
 {
-    struct dj_internal_math_ld_expansion result = { { 0.0L }, 0 };
+    struct dj_internal_math_expansion_ldbl result = { { 0.0L }, 0 };
     long double                          carry  = _b;
     int                                  i      = 0;
 
     for (i = 0; i < _e.count; ++i)
     {
-        const struct dj_internal_math_ld_pair s =
-            d_internal_math_ld_two_sum(carry, _e.part[i]);
+        const struct dj_internal_math_pair_ldbl s =
+            d_internal_math_two_sum_ldbl(carry, _e.part[i]);
 
         carry = s.high;
 
@@ -188,48 +188,48 @@ d_internal_math_ld_expansion_grow(
 // sum only for a root within 2^(4 - P) ulp of a midpoint, P long double's
 // precision.
 
-// d_internal_math_ld_cube_sign_exact
+// d_internal_math_cube_sign_exact_ldbl
 //   the sign of (_t + _h)^3 - _m, from its twelve terms summed exactly.
 D_MATH_FN int
-d_internal_math_ld_cube_sign_exact(
+d_internal_math_cube_sign_exact_ldbl(
     long double _m,
     long double _t,
     long double _h
 )
 {
-    const struct dj_internal_math_ld_pair square =
-        d_internal_math_ld_product_exact(_t, _t);
+    const struct dj_internal_math_pair_ldbl square =
+        d_internal_math_product_exact_ldbl(_t, _t);
     // t^3 = t square.high + t square.low, each exactly
-    const struct dj_internal_math_ld_pair c1 =
-        d_internal_math_ld_product_exact(_t, square.high);
-    const struct dj_internal_math_ld_pair c2 =
-        d_internal_math_ld_product_exact(_t, square.low);
+    const struct dj_internal_math_pair_ldbl c1 =
+        d_internal_math_product_exact_ldbl(_t, square.high);
+    const struct dj_internal_math_pair_ldbl c2 =
+        d_internal_math_product_exact_ldbl(_t, square.low);
     // 3t^2 h = 3 (h square.high) + 3 (h square.low), and 3t h^2: each
     // tripled exactly as a pair, 2v + v
     const long double ha = _h * square.high;
     const long double hb = _h * square.low;
     const long double hh = _h * _h;
     const long double th = _t * hh;
-    const struct dj_internal_math_ld_pair d1 =
-        d_internal_math_ld_two_sum(ha + ha, ha);
-    const struct dj_internal_math_ld_pair d2 =
-        d_internal_math_ld_two_sum(hb + hb, hb);
-    const struct dj_internal_math_ld_pair d3 =
-        d_internal_math_ld_two_sum(th + th, th);
-    struct dj_internal_math_ld_expansion sum = { { 0.0L }, 0 };
+    const struct dj_internal_math_pair_ldbl d1 =
+        d_internal_math_two_sum_ldbl(ha + ha, ha);
+    const struct dj_internal_math_pair_ldbl d2 =
+        d_internal_math_two_sum_ldbl(hb + hb, hb);
+    const struct dj_internal_math_pair_ldbl d3 =
+        d_internal_math_two_sum_ldbl(th + th, th);
+    struct dj_internal_math_expansion_ldbl sum = { { 0.0L }, 0 };
 
-    sum = d_internal_math_ld_expansion_grow(sum, -_m);
-    sum = d_internal_math_ld_expansion_grow(sum, c1.high);
-    sum = d_internal_math_ld_expansion_grow(sum, c1.low);
-    sum = d_internal_math_ld_expansion_grow(sum, c2.high);
-    sum = d_internal_math_ld_expansion_grow(sum, c2.low);
-    sum = d_internal_math_ld_expansion_grow(sum, d1.high);
-    sum = d_internal_math_ld_expansion_grow(sum, d1.low);
-    sum = d_internal_math_ld_expansion_grow(sum, d2.high);
-    sum = d_internal_math_ld_expansion_grow(sum, d2.low);
-    sum = d_internal_math_ld_expansion_grow(sum, d3.high);
-    sum = d_internal_math_ld_expansion_grow(sum, d3.low);
-    sum = d_internal_math_ld_expansion_grow(sum, hh * _h);
+    sum = d_internal_math_expansion_grow_ldbl(sum, -_m);
+    sum = d_internal_math_expansion_grow_ldbl(sum, c1.high);
+    sum = d_internal_math_expansion_grow_ldbl(sum, c1.low);
+    sum = d_internal_math_expansion_grow_ldbl(sum, c2.high);
+    sum = d_internal_math_expansion_grow_ldbl(sum, c2.low);
+    sum = d_internal_math_expansion_grow_ldbl(sum, d1.high);
+    sum = d_internal_math_expansion_grow_ldbl(sum, d1.low);
+    sum = d_internal_math_expansion_grow_ldbl(sum, d2.high);
+    sum = d_internal_math_expansion_grow_ldbl(sum, d2.low);
+    sum = d_internal_math_expansion_grow_ldbl(sum, d3.high);
+    sum = d_internal_math_expansion_grow_ldbl(sum, d3.low);
+    sum = d_internal_math_expansion_grow_ldbl(sum, hh * _h);
 
     if (sum.count == 0)
     {
@@ -239,22 +239,22 @@ d_internal_math_ld_cube_sign_exact(
     return (sum.part[sum.count - 1] > 0.0L) ? 1 : -1;
 }
 
-// d_internal_math_ld_cube_sign
+// d_internal_math_cube_sign_ldbl
 //   the sign of (_t + _h)^3 - _m: the terms summed in long double, by at most
 // ten roundings, each off by at most half a last place of the terms'
 // magnitudes summed, decide it where the sum lies past 16 such half places;
 // the exact sum otherwise.
 D_MATH_FN int
-d_internal_math_ld_cube_sign(
+d_internal_math_cube_sign_ldbl(
     long double _m,
     long double _t,
     long double _h
 )
 {
-    const struct dj_internal_math_ld_pair square =
-        d_internal_math_ld_product_exact(_t, _t);
-    const struct dj_internal_math_ld_pair c1 =
-        d_internal_math_ld_product_exact(_t, square.high);
+    const struct dj_internal_math_pair_ldbl square =
+        d_internal_math_product_exact_ldbl(_t, _t);
+    const struct dj_internal_math_pair_ldbl c1 =
+        d_internal_math_product_exact_ldbl(_t, square.high);
     const long double g   = c1.high - _m;
     const long double tb  = _t * square.low;
     const long double k   = _h * square.high;
@@ -286,18 +286,18 @@ d_internal_math_ld_cube_sign(
         return -1;
     }
 
-    return d_internal_math_ld_cube_sign_exact(_m, _t, _h);
+    return d_internal_math_cube_sign_exact_ldbl(_m, _t, _h);
 }
 
 // 1.3    The cube root's approximation
 //------------------------------------------------------------------------------
 
-// d_internal_math_ld_cbrt_newton
+// d_internal_math_cbrt_newton_ldbl
 //   cbrt(_m), _m in [1, 8), to within a long double's last place or two: a
 // quadratic within 1.6% of it, then five steps of Newton's iteration, each
 // squaring the relative error - past a quad's precision.
 D_MATH_FN long double
-d_internal_math_ld_cbrt_newton(
+d_internal_math_cbrt_newton_ldbl(
     long double _m
 )
 {
@@ -321,46 +321,46 @@ d_internal_math_ld_cbrt_newton(
 // terms added to what that left, and the whole renormalized by a two-sum -
 // off by a few units of the low part's last place, some 2^(-2P) of the value.
 
-// d_internal_math_ld_pair_sum
+// d_internal_math_pair_sum_ldbl
 //   _a + _b, both pairs, as a pair.
-D_MATH_FN struct dj_internal_math_ld_pair
-d_internal_math_ld_pair_sum(
-    struct dj_internal_math_ld_pair _a,
-    struct dj_internal_math_ld_pair _b
+D_MATH_FN struct dj_internal_math_pair_ldbl
+d_internal_math_pair_sum_ldbl(
+    struct dj_internal_math_pair_ldbl _a,
+    struct dj_internal_math_pair_ldbl _b
 )
 {
-    const struct dj_internal_math_ld_pair s =
-        d_internal_math_ld_two_sum(_a.high, _b.high);
+    const struct dj_internal_math_pair_ldbl s =
+        d_internal_math_two_sum_ldbl(_a.high, _b.high);
 
-    return d_internal_math_ld_two_sum(s.high, s.low + (_a.low + _b.low));
+    return d_internal_math_two_sum_ldbl(s.high, s.low + (_a.low + _b.low));
 }
 
-// d_internal_math_ld_pair_product
+// d_internal_math_pair_product_ldbl
 //   _a _b, both pairs, as a pair; the highs normal or zero, their product far
 // from overflow.
-D_MATH_FN struct dj_internal_math_ld_pair
-d_internal_math_ld_pair_product(
-    struct dj_internal_math_ld_pair _a,
-    struct dj_internal_math_ld_pair _b
+D_MATH_FN struct dj_internal_math_pair_ldbl
+d_internal_math_pair_product_ldbl(
+    struct dj_internal_math_pair_ldbl _a,
+    struct dj_internal_math_pair_ldbl _b
 )
 {
-    const struct dj_internal_math_ld_pair p =
-        d_internal_math_ld_product_exact(_a.high, _b.high);
+    const struct dj_internal_math_pair_ldbl p =
+        d_internal_math_product_exact_ldbl(_a.high, _b.high);
 
-    return d_internal_math_ld_two_sum(p.high,
+    return d_internal_math_two_sum_ldbl(p.high,
                                       p.low + ((_a.high * _b.low) +
                                                (_a.low * _b.high)));
 }
 
-// d_internal_math_ld_pair_of
+// d_internal_math_pair_of_ldbl
 //   _high + _low as a pair, _low below _high's last place.
-D_MATH_FN struct dj_internal_math_ld_pair
-d_internal_math_ld_pair_of(
+D_MATH_FN struct dj_internal_math_pair_ldbl
+d_internal_math_pair_of_ldbl(
     long double _high,
     long double _low
 )
 {
-    struct dj_internal_math_ld_pair result = { 0.0L, 0.0L };
+    struct dj_internal_math_pair_ldbl result = { 0.0L, 0.0L };
 
     result.high = _high;
     result.low  = _low;
@@ -381,11 +381,11 @@ d_internal_math_ld_pair_of(
 // e ln2_hi, exact, and e ln2_lo by Dekker's product, the sum of the heads
 // exact; ln 2's two parts carry it to 2^-(P + 32) for every exponent.
 
-// d_internal_math_ld_log_accurate_of
+// d_internal_math_log_accurate_of_ldbl
 //   log(_m 2^_exponent), _m in [1/sqrt(2), sqrt(2)], as a pair, to about
 // 2^-(P + 30) of the value.
-D_MATH_FN struct dj_internal_math_ld_pair
-d_internal_math_ld_log_accurate_of(
+D_MATH_FN struct dj_internal_math_pair_ldbl
+d_internal_math_log_accurate_of_ldbl(
     int         _exponent,
     long double _m
 )
@@ -393,19 +393,19 @@ d_internal_math_ld_log_accurate_of(
     const long double ln2_hi = 0.69314718036912381649017333984375L;
     const long double ln2_lo = 1.908214929270587816144265680755001344e-10L;
     // 1/3, 1/5, 1/7, 1/9 and 1/11: heads of 32 bits, exact as written
-    const struct dj_internal_math_ld_pair c3 = d_internal_math_ld_pair_of(
+    const struct dj_internal_math_pair_ldbl c3 = d_internal_math_pair_of_ldbl(
         0.33333333325572311878204345703125L,
         7.761021455128987630208333333333333333333e-11L);
-    const struct dj_internal_math_ld_pair c5 = d_internal_math_ld_pair_of(
+    const struct dj_internal_math_pair_ldbl c5 = d_internal_math_pair_of_ldbl(
         0.19999999995343387126922607421875L,
         4.656612873077392578125e-11L);
-    const struct dj_internal_math_ld_pair c7 = d_internal_math_ld_pair_of(
+    const struct dj_internal_math_pair_ldbl c7 = d_internal_math_pair_of_ldbl(
         0.142857142840512096881866455078125L,
         1.663076026099068777901785714285714285714e-11L);
-    const struct dj_internal_math_ld_pair c9 = d_internal_math_ld_pair_of(
+    const struct dj_internal_math_pair_ldbl c9 = d_internal_math_pair_of_ldbl(
         0.11111111109494231641292572021484375L,
         1.616879469818539089626736111111111111111e-11L);
-    const struct dj_internal_math_ld_pair c11 = d_internal_math_ld_pair_of(
+    const struct dj_internal_math_pair_ldbl c11 = d_internal_math_pair_of_ldbl(
         0.0909090908826328814029693603515625L,
         2.645802768793973055752840909090909090909e-11L);
     // f = m - 1, exact; 2 + f as u + u_lo; s = f / (2 + f) as s + s_lo
@@ -413,17 +413,17 @@ d_internal_math_ld_log_accurate_of(
     const long double u    = 2.0L + f;
     const long double u_lo = f - (u - 2.0L);
     const long double s    = f / u;
-    const struct dj_internal_math_ld_pair su =
-        d_internal_math_ld_product_exact(s, u);
+    const struct dj_internal_math_pair_ldbl su =
+        d_internal_math_product_exact_ldbl(s, u);
     const long double s_lo = (((f - su.high) - su.low) - (s * u_lo)) / u;
-    const struct dj_internal_math_ld_pair two_s =
-        d_internal_math_ld_pair_of(2.0L * s, 2.0L * s_lo);
+    const struct dj_internal_math_pair_ldbl two_s =
+        d_internal_math_pair_of_ldbl(2.0L * s, 2.0L * s_lo);
     // z = s^2 as a pair: s s exactly, and 2 s s_lo below it
-    const struct dj_internal_math_ld_pair ss =
-        d_internal_math_ld_product_exact(s, s);
-    const struct dj_internal_math_ld_pair z =
-        d_internal_math_ld_two_sum(ss.high, ss.low + ((2.0L * s) * s_lo));
-    struct dj_internal_math_ld_pair series = { 0.0L, 0.0L };
+    const struct dj_internal_math_pair_ldbl ss =
+        d_internal_math_product_exact_ldbl(s, s);
+    const struct dj_internal_math_pair_ldbl z =
+        d_internal_math_two_sum_ldbl(ss.high, ss.low + ((2.0L * s) * s_lo));
+    struct dj_internal_math_pair_ldbl series = { 0.0L, 0.0L };
     long double                     q      = 0.0L;
     int                             j      = 0;
 
@@ -434,36 +434,36 @@ d_internal_math_ld_log_accurate_of(
     }
 
     // 1/3 + z (1/5 + z (1/7 + z (1/9 + z (1/11 + z q)))), in pairs
-    series = d_internal_math_ld_pair_sum(
-        c11, d_internal_math_ld_pair_product(
-                 z, d_internal_math_ld_pair_of(q, 0.0L)));
-    series = d_internal_math_ld_pair_sum(
-        c9, d_internal_math_ld_pair_product(z, series));
-    series = d_internal_math_ld_pair_sum(
-        c7, d_internal_math_ld_pair_product(z, series));
-    series = d_internal_math_ld_pair_sum(
-        c5, d_internal_math_ld_pair_product(z, series));
-    series = d_internal_math_ld_pair_sum(
-        c3, d_internal_math_ld_pair_product(z, series));
+    series = d_internal_math_pair_sum_ldbl(
+        c11, d_internal_math_pair_product_ldbl(
+                 z, d_internal_math_pair_of_ldbl(q, 0.0L)));
+    series = d_internal_math_pair_sum_ldbl(
+        c9, d_internal_math_pair_product_ldbl(z, series));
+    series = d_internal_math_pair_sum_ldbl(
+        c7, d_internal_math_pair_product_ldbl(z, series));
+    series = d_internal_math_pair_sum_ldbl(
+        c5, d_internal_math_pair_product_ldbl(z, series));
+    series = d_internal_math_pair_sum_ldbl(
+        c3, d_internal_math_pair_product_ldbl(z, series));
 
     {
         // log(m) = 2s + 2s z series
-        const struct dj_internal_math_ld_pair log_m =
-            d_internal_math_ld_pair_sum(
+        const struct dj_internal_math_pair_ldbl log_m =
+            d_internal_math_pair_sum_ldbl(
                 two_s,
-                d_internal_math_ld_pair_product(
-                    two_s, d_internal_math_ld_pair_product(z, series)));
+                d_internal_math_pair_product_ldbl(
+                    two_s, d_internal_math_pair_product_ldbl(z, series)));
         // e ln2_hi (at most 15 bits by 32) and log m's head, exactly; then
         // e ln2_lo's head, exactly, by Dekker's product
         const long double e = (long double)_exponent;
-        const struct dj_internal_math_ld_pair el =
-            d_internal_math_ld_product_exact(e, ln2_lo);
-        const struct dj_internal_math_ld_pair head =
-            d_internal_math_ld_two_sum(e * ln2_hi, log_m.high);
-        const struct dj_internal_math_ld_pair top =
-            d_internal_math_ld_two_sum(head.high, el.high);
+        const struct dj_internal_math_pair_ldbl el =
+            d_internal_math_product_exact_ldbl(e, ln2_lo);
+        const struct dj_internal_math_pair_ldbl head =
+            d_internal_math_two_sum_ldbl(e * ln2_hi, log_m.high);
+        const struct dj_internal_math_pair_ldbl top =
+            d_internal_math_two_sum_ldbl(head.high, el.high);
 
-        return d_internal_math_ld_two_sum(
+        return d_internal_math_two_sum_ldbl(
             top.high, top.low + (head.low + (el.low + log_m.low)));
     }
 }
@@ -482,31 +482,31 @@ d_internal_math_ld_log_accurate_of(
 // wherever the pair is that close. 2^v, v a pair, is exp(v ln 2) by the
 // same reduction, v - k exact.
 
-// d_internal_math_ld_exp_accurate
+// d_internal_math_exp_accurate_ldbl
 //   exp(_r.high + _r.low), |_r.high| <= ln 2 / 2 (a last place past it does
 // no harm), as high + low to about 2^-(P + 18): high the value rounded once.
-D_MATH_FN struct dj_internal_math_ld_pair
-d_internal_math_ld_exp_accurate(
-    struct dj_internal_math_ld_pair _r
+D_MATH_FN struct dj_internal_math_pair_ldbl
+d_internal_math_exp_accurate_ldbl(
+    struct dj_internal_math_pair_ldbl _r
 )
 {
     // 1/6, 1/24 and 1/120: heads of 32 bits, exact as written
-    const struct dj_internal_math_ld_pair c6 = d_internal_math_ld_pair_of(
+    const struct dj_internal_math_pair_ldbl c6 = d_internal_math_pair_of_ldbl(
         0.166666666627861559391021728515625L,
         3.880510727564493815104166666666666666667e-11L);
-    const struct dj_internal_math_ld_pair c24 = d_internal_math_ld_pair_of(
+    const struct dj_internal_math_pair_ldbl c24 = d_internal_math_pair_of_ldbl(
         0.04166666665696538984775543212890625L,
         9.701276818911234537760416666666666666667e-12L);
-    const struct dj_internal_math_ld_pair c120 = d_internal_math_ld_pair_of(
+    const struct dj_internal_math_pair_ldbl c120 = d_internal_math_pair_of_ldbl(
         0.00833333333139307796955108642578125L,
         1.940255363782246907552083333333333333333e-12L);
     // r^2 as a pair: r r exactly, and 2 r r_lo below it
-    const struct dj_internal_math_ld_pair rr =
-        d_internal_math_ld_product_exact(_r.high, _r.high);
-    const struct dj_internal_math_ld_pair r2 =
-        d_internal_math_ld_two_sum(rr.high,
+    const struct dj_internal_math_pair_ldbl rr =
+        d_internal_math_product_exact_ldbl(_r.high, _r.high);
+    const struct dj_internal_math_pair_ldbl r2 =
+        d_internal_math_two_sum_ldbl(rr.high,
                                    rr.low + ((2.0L * _r.high) * _r.low));
-    struct dj_internal_math_ld_pair series = { 0.0L, 0.0L };
+    struct dj_internal_math_pair_ldbl series = { 0.0L, 0.0L };
     long double                     g      = 1.0L;
     int                             n      = 0;
 
@@ -517,32 +517,32 @@ d_internal_math_ld_exp_accurate(
     }
 
     // 1/2 + r (1/6 + r (1/24 + r (1/120 + r g))), in pairs
-    series = d_internal_math_ld_pair_sum(
-        c120, d_internal_math_ld_pair_product(
-                  _r, d_internal_math_ld_pair_of(g / 720.0L, 0.0L)));
-    series = d_internal_math_ld_pair_sum(
-        c24, d_internal_math_ld_pair_product(_r, series));
-    series = d_internal_math_ld_pair_sum(
-        c6, d_internal_math_ld_pair_product(_r, series));
-    series = d_internal_math_ld_pair_sum(
-        d_internal_math_ld_pair_of(0.5L, 0.0L),
-        d_internal_math_ld_pair_product(_r, series));
+    series = d_internal_math_pair_sum_ldbl(
+        c120, d_internal_math_pair_product_ldbl(
+                  _r, d_internal_math_pair_of_ldbl(g / 720.0L, 0.0L)));
+    series = d_internal_math_pair_sum_ldbl(
+        c24, d_internal_math_pair_product_ldbl(_r, series));
+    series = d_internal_math_pair_sum_ldbl(
+        c6, d_internal_math_pair_product_ldbl(_r, series));
+    series = d_internal_math_pair_sum_ldbl(
+        d_internal_math_pair_of_ldbl(0.5L, 0.0L),
+        d_internal_math_pair_product_ldbl(_r, series));
 
     {
         // exp(r) - 1 = r + r^2 series; then 1 + it as three exact parts:
         // one.high + rest.high + rest.low
-        const struct dj_internal_math_ld_pair tail =
-            d_internal_math_ld_pair_sum(
-                _r, d_internal_math_ld_pair_product(r2, series));
-        const struct dj_internal_math_ld_pair one =
-            d_internal_math_ld_two_sum(1.0L, tail.high);
-        const struct dj_internal_math_ld_pair rest =
-            d_internal_math_ld_two_sum(one.low, tail.low);
+        const struct dj_internal_math_pair_ldbl tail =
+            d_internal_math_pair_sum_ldbl(
+                _r, d_internal_math_pair_product_ldbl(r2, series));
+        const struct dj_internal_math_pair_ldbl one =
+            d_internal_math_two_sum_ldbl(1.0L, tail.high);
+        const struct dj_internal_math_pair_ldbl rest =
+            d_internal_math_two_sum_ldbl(one.low, tail.low);
         // the first two rounded together, and what that left (fast
         // two-sum: rest.high lies below one.high's last place)
         long double high = one.high + rest.high;
         long double left = rest.high - (high - one.high);
-        struct dj_internal_math_ld_pair result = { 1.0L, 0.0L };
+        struct dj_internal_math_pair_ldbl result = { 1.0L, 0.0L };
 
         // on a midpoint, the rounding went the way rest.low does not:
         // a whole gap the other way, and what is left changes sign
@@ -566,12 +566,12 @@ d_internal_math_ld_exp_accurate(
     }
 }
 
-// d_internal_math_ld_exp_pair_split_of
+// d_internal_math_exp_pair_split_of_ldbl
 //   exp(_w.high + _w.low) as (y + y_lo) 2^k, for |_w.high| below 2^14: k
 // fits an int.
-D_MATH_FN struct dj_internal_math_ld_exp_split
-d_internal_math_ld_exp_pair_split_of(
-    struct dj_internal_math_ld_pair _w
+D_MATH_FN struct dj_internal_math_exp_split_ldbl
+d_internal_math_exp_pair_split_of_ldbl(
+    struct dj_internal_math_pair_ldbl _w
 )
 {
     const long double log2e  = 1.442695040888963407359924681001892137L;
@@ -583,15 +583,15 @@ d_internal_math_ld_exp_pair_split_of(
     const long double kk     = (long double)k;
     // r = w - k ln 2: w_hi - k ln2_hi exact (Sterbenz's lemma), k ln2_lo
     // exactly by Dekker's product, and every error kept
-    const struct dj_internal_math_ld_pair c =
-        d_internal_math_ld_product_exact(kk, ln2_lo);
-    const struct dj_internal_math_ld_pair d =
-        d_internal_math_ld_two_sum(_w.high - (kk * ln2_hi), -c.high);
-    const struct dj_internal_math_ld_pair y =
-        d_internal_math_ld_exp_accurate(
-            d_internal_math_ld_two_sum(d.high,
+    const struct dj_internal_math_pair_ldbl c =
+        d_internal_math_product_exact_ldbl(kk, ln2_lo);
+    const struct dj_internal_math_pair_ldbl d =
+        d_internal_math_two_sum_ldbl(_w.high - (kk * ln2_hi), -c.high);
+    const struct dj_internal_math_pair_ldbl y =
+        d_internal_math_exp_accurate_ldbl(
+            d_internal_math_two_sum_ldbl(d.high,
                                        (d.low - c.low) + _w.low));
-    struct dj_internal_math_ld_exp_split result = { 1.0L, 0.0L, 0 };
+    struct dj_internal_math_exp_split_ldbl result = { 1.0L, 0.0L, 0 };
 
     result.y    = y.high;
     result.y_lo = y.low;
@@ -600,12 +600,12 @@ d_internal_math_ld_exp_pair_split_of(
     return result;
 }
 
-// d_internal_math_ld_exp2_pair_split_of
+// d_internal_math_exp2_pair_split_of_ldbl
 //   2^(_v.high + _v.low) as (y + y_lo) 2^k, for |_v.high| below 2^15: k
 // fits an int.
-D_MATH_FN struct dj_internal_math_ld_exp_split
-d_internal_math_ld_exp2_pair_split_of(
-    struct dj_internal_math_ld_pair _v
+D_MATH_FN struct dj_internal_math_exp_split_ldbl
+d_internal_math_exp2_pair_split_of_ldbl(
+    struct dj_internal_math_pair_ldbl _v
 )
 {
     // ln 2 = ln2_hi + ln2_lo, ln2_hi cut to 32 bits: exact as written
@@ -614,17 +614,17 @@ d_internal_math_ld_exp2_pair_split_of(
     const int         k      = (int)((_v.high < 0.0L) ? (_v.high - 0.5L)
                                                       : (_v.high + 0.5L));
     // r = v - k: v_hi - k exact, by Sterbenz's lemma or as v_hi itself
-    const struct dj_internal_math_ld_pair r =
-        d_internal_math_ld_two_sum(_v.high - (long double)k, _v.low);
+    const struct dj_internal_math_pair_ldbl r =
+        d_internal_math_two_sum_ldbl(_v.high - (long double)k, _v.low);
     // r ln 2: r_hi ln2_hi exactly, the rest below it
-    const struct dj_internal_math_ld_pair p =
-        d_internal_math_ld_product_exact(r.high, ln2_hi);
-    const struct dj_internal_math_ld_pair y =
-        d_internal_math_ld_exp_accurate(
-            d_internal_math_ld_two_sum(
+    const struct dj_internal_math_pair_ldbl p =
+        d_internal_math_product_exact_ldbl(r.high, ln2_hi);
+    const struct dj_internal_math_pair_ldbl y =
+        d_internal_math_exp_accurate_ldbl(
+            d_internal_math_two_sum_ldbl(
                 p.high,
                 p.low + ((r.high * ln2_lo) + (r.low * (ln2_hi + ln2_lo)))));
-    struct dj_internal_math_ld_exp_split result = { 1.0L, 0.0L, 0 };
+    struct dj_internal_math_exp_split_ldbl result = { 1.0L, 0.0L, 0 };
 
     result.y    = y.high;
     result.y_lo = y.low;
@@ -649,13 +649,13 @@ d_internal_math_ld_exp2_pair_split_of(
 // n / 2^k gives r^n with fewer bits than x, never on a midpoint; a negative
 // y, 1 / r^|n|, is exact only for a power of 2.
 
-// d_internal_math_ld_is_integer
+// d_internal_math_is_integer_ldbl
 //   whether _v is an integer: past 2^(P - 1) every long double is, and below
 // it adding 2^(P - 1) and taking it away again rounds _v to one. NaN is
 // none, decided before any arithmetic, which would yield a NaN: no constant
 // expression under Clang.
 D_MATH_FN bool
-d_internal_math_ld_is_integer(
+d_internal_math_is_integer_ldbl(
     long double _v
 )
 {
@@ -675,10 +675,10 @@ d_internal_math_ld_is_integer(
     return (((a + big) - big) == a);
 }
 
-// d_internal_math_ld_is_odd
+// d_internal_math_is_odd_ldbl
 //   whether _v is an odd integer: none is past 2^P.
 D_MATH_FN bool
-d_internal_math_ld_is_odd(
+d_internal_math_is_odd_ldbl(
     long double _v
 )
 {
@@ -689,29 +689,29 @@ d_internal_math_ld_is_odd(
         return false;
     }
 
-    return ( d_internal_math_ld_is_integer(a) &&
-             !d_internal_math_ld_is_integer(a / 2.0L) );
+    return ( d_internal_math_is_integer_ldbl(a) &&
+             !d_internal_math_is_integer_ldbl(a / 2.0L) );
 }
 
-// dj_internal_math_ld_exact_power
+// dj_internal_math_exact_power_ldbl
 //   struct: whether x^y is exact, and if so x^y as (y + y_lo) 2^k.
-struct dj_internal_math_ld_exact_power
+struct dj_internal_math_exact_power_ldbl
 {
     bool                                 exact;
-    struct dj_internal_math_ld_exp_split value;
+    struct dj_internal_math_exp_split_ldbl value;
 };
 
-// d_internal_math_ld_exact_power_of
+// d_internal_math_exact_power_of_ldbl
 //   _a^_y exactly, as (y + y_lo) 2^k, where the section finds it so: _a
 // positive and neither 1 nor a power of 2, _y past 1. Otherwise exact is
 // false.
-D_MATH_FN struct dj_internal_math_ld_exact_power
-d_internal_math_ld_exact_power_of(
+D_MATH_FN struct dj_internal_math_exact_power_ldbl
+d_internal_math_exact_power_of_ldbl(
     long double _a,
     long double _y
 )
 {
-    struct dj_internal_math_ld_exact_power result =
+    struct dj_internal_math_exact_power_ldbl result =
         { false, { 1.0L, 0.0L, 0 } };
     long double root = _a;
     long double n    = _y;
@@ -725,13 +725,13 @@ d_internal_math_ld_exact_power_of(
 
     // y = n / 2^k, n an integer
     while ( (k < 6) &&
-            !d_internal_math_ld_is_integer(n) )
+            !d_internal_math_is_integer_ldbl(n) )
     {
         n += n;
         ++k;
     }
 
-    if (!d_internal_math_ld_is_integer(n))
+    if (!d_internal_math_is_integer_ldbl(n))
     {
         return result;
     }
@@ -739,9 +739,9 @@ d_internal_math_ld_exact_power_of(
     // r = a^(1/2^k): k square roots, each exact or none is
     while (k > 0)
     {
-        const long double c = d_math_ld_sqrt_c(root);
-        const struct dj_internal_math_ld_pair square =
-            d_internal_math_ld_product_exact(c, c);
+        const long double c = d_math_sqrt_c_ldbl(root);
+        const struct dj_internal_math_pair_ldbl square =
+            d_internal_math_product_exact_ldbl(c, c);
 
         if ( (square.high != root) ||
              (square.low != 0.0L) )
@@ -757,8 +757,8 @@ d_internal_math_ld_exact_power_of(
         // r = m 2^e: m^n = m^(n-1) m, each power below it exact; each has a
         // bit more than the last - m is no power of 2 - so that some 113
         // steps at most are taken
-        const struct dj_internal_math_ld_log_arg r =
-            d_internal_math_ld_log_arg_of(root);
+        const struct dj_internal_math_log_arg_ldbl r =
+            d_internal_math_log_arg_of_ldbl(root);
         long double power = r.m;
 
         if (r.m == 1.0L)
@@ -768,19 +768,19 @@ d_internal_math_ld_exact_power_of(
 
         for (i = 1.0L; i < n; i += 1.0L)
         {
-            const struct dj_internal_math_ld_pair p =
-                d_internal_math_ld_product_exact(power, r.m);
+            const struct dj_internal_math_pair_ldbl p =
+                d_internal_math_product_exact_ldbl(power, r.m);
 
             if ((i + 1.0L) >= n)
             {
                 // m^n = M 2^j, M in [1/sqrt(2), sqrt(2)]: y = M, k = e n + j
-                const struct dj_internal_math_ld_log_arg top =
-                    d_internal_math_ld_log_arg_of(p.high);
+                const struct dj_internal_math_log_arg_ldbl top =
+                    d_internal_math_log_arg_of_ldbl(p.high);
 
                 result.exact      = true;
                 result.value.y    = top.m;
                 result.value.y_lo = p.low *
-                                    d_internal_math_ld_pow2(-top.exponent);
+                                    d_internal_math_pow2_ldbl(-top.exponent);
                 result.value.k    = ((int)n * r.exponent) + top.exponent;
 
                 return result;
@@ -810,25 +810,25 @@ d_internal_math_ld_exact_power_of(
 // only where the root lies on the midpoint, as a Pythagorean triple can put
 // it: a^2 + b^2 is then the midpoint's square exactly.
 
-// d_internal_math_ld_scale
+// d_internal_math_scale_ldbl
 //   _v 2^_e, by two powers of 2 of half _e each: exact where the result and
 // the first product are normal, for |_e| up to 2 (LDBL_MAX_EXP - 1).
 D_MATH_FN long double
-d_internal_math_ld_scale(
+d_internal_math_scale_ldbl(
     long double _v,
     int         _e
 )
 {
-    return (_v * d_internal_math_ld_pow2(_e / 2)) *
-           d_internal_math_ld_pow2(_e - (_e / 2));
+    return (_v * d_internal_math_pow2_ldbl(_e / 2)) *
+           d_internal_math_pow2_ldbl(_e - (_e / 2));
 }
 
-// d_internal_math_ld_hypot_root
+// d_internal_math_hypot_root_ldbl
 //   sqrt(_v), _v in [1, 8], to within a long double's last place or two: a
 // quadratic within 1.7% of it, then five steps of Newton's iteration, each
 // squaring the relative error - past a quad's precision.
 D_MATH_FN long double
-d_internal_math_ld_hypot_root(
+d_internal_math_hypot_root_ldbl(
     long double _v
 )
 {
@@ -843,29 +843,29 @@ d_internal_math_ld_hypot_root(
     return root;
 }
 
-// d_internal_math_ld_hypot_sign_exact
+// d_internal_math_hypot_sign_exact_ldbl
 //   the sign of (_t + _h)^2 - (a^2 + b^2), _a2 and _b2 the squares as
 // Dekker's pairs, from its eight terms summed exactly.
 D_MATH_FN int
-d_internal_math_ld_hypot_sign_exact(
-    struct dj_internal_math_ld_pair _a2,
-    struct dj_internal_math_ld_pair _b2,
-    long double                     _t,
-    long double                     _h
+d_internal_math_hypot_sign_exact_ldbl(
+    struct dj_internal_math_pair_ldbl _a2,
+    struct dj_internal_math_pair_ldbl _b2,
+    long double                       _t,
+    long double                       _h
 )
 {
-    const struct dj_internal_math_ld_pair t2 =
-        d_internal_math_ld_product_exact(_t, _t);
-    struct dj_internal_math_ld_expansion sum = { { 0.0L }, 0 };
+    const struct dj_internal_math_pair_ldbl t2 =
+        d_internal_math_product_exact_ldbl(_t, _t);
+    struct dj_internal_math_expansion_ldbl sum = { { 0.0L }, 0 };
 
-    sum = d_internal_math_ld_expansion_grow(sum, -_a2.high);
-    sum = d_internal_math_ld_expansion_grow(sum, -_a2.low);
-    sum = d_internal_math_ld_expansion_grow(sum, -_b2.high);
-    sum = d_internal_math_ld_expansion_grow(sum, -_b2.low);
-    sum = d_internal_math_ld_expansion_grow(sum, t2.high);
-    sum = d_internal_math_ld_expansion_grow(sum, t2.low);
-    sum = d_internal_math_ld_expansion_grow(sum, (2.0L * _t) * _h);
-    sum = d_internal_math_ld_expansion_grow(sum, _h * _h);
+    sum = d_internal_math_expansion_grow_ldbl(sum, -_a2.high);
+    sum = d_internal_math_expansion_grow_ldbl(sum, -_a2.low);
+    sum = d_internal_math_expansion_grow_ldbl(sum, -_b2.high);
+    sum = d_internal_math_expansion_grow_ldbl(sum, -_b2.low);
+    sum = d_internal_math_expansion_grow_ldbl(sum, t2.high);
+    sum = d_internal_math_expansion_grow_ldbl(sum, t2.low);
+    sum = d_internal_math_expansion_grow_ldbl(sum, (2.0L * _t) * _h);
+    sum = d_internal_math_expansion_grow_ldbl(sum, _h * _h);
 
     if (sum.count == 0)
     {
@@ -875,7 +875,7 @@ d_internal_math_ld_hypot_sign_exact(
     return (sum.part[sum.count - 1] > 0.0L) ? 1 : -1;
 }
 
-// d_internal_math_ld_hypot_sign
+// d_internal_math_hypot_sign_ldbl
 //   the sign of (_t + _h)^2 - (a^2 + b^2), _a2 and _b2 the squares as
 // Dekker's pairs, for a in [1, 2), b in [2^-(P' + 2), a] and _h a power of
 // 2 or its negation: the terms summed in long double, by seven roundings,
@@ -883,15 +883,15 @@ d_internal_math_ld_hypot_sign_exact(
 // t^2 and a^2 counted by their difference, which cancels - decide it where
 // the sum lies past 16 such half places; the exact sum otherwise.
 D_MATH_FN int
-d_internal_math_ld_hypot_sign(
-    struct dj_internal_math_ld_pair _a2,
-    struct dj_internal_math_ld_pair _b2,
-    long double                     _t,
-    long double                     _h
+d_internal_math_hypot_sign_ldbl(
+    struct dj_internal_math_pair_ldbl _a2,
+    struct dj_internal_math_pair_ldbl _b2,
+    long double                       _t,
+    long double                       _h
 )
 {
-    const struct dj_internal_math_ld_pair t2 =
-        d_internal_math_ld_product_exact(_t, _t);
+    const struct dj_internal_math_pair_ldbl t2 =
+        d_internal_math_product_exact_ldbl(_t, _t);
     const long double g   = t2.high - _a2.high;
     const long double th  = (2.0L * _t) * _h;
     const long double hh  = _h * _h;
@@ -917,7 +917,7 @@ d_internal_math_ld_hypot_sign(
         return -1;
     }
 
-    return d_internal_math_ld_hypot_sign_exact(_a2, _b2, _t, _h);
+    return d_internal_math_hypot_sign_exact_ldbl(_a2, _b2, _t, _h);
 }
 
 //==============================================================================
@@ -928,38 +928,38 @@ d_internal_math_ld_hypot_sign(
 // 2.1    Internal helpers
 //------------------------------------------------------------------------------
 
-// d_internal_math_f_cbrt_unit
+// d_internal_math_cbrt_unit_f
 //   the correctly rounded cube root of _m in [1, 8): Newton's, in long
 // double (section 1.3), rounded to the family, then the last bit settled -
 // up while the root lies past the midpoint above, down while it lies short of
 // the one below, the gap below a power of 2 being half the gap above.
 D_MATH_FN float
-d_internal_math_f_cbrt_unit(
+d_internal_math_cbrt_unit_f(
     float _m
 )
 {
     const long double m = (long double)_m;
-    float root = (float)d_internal_math_ld_cbrt_newton(m);
+    float root = (float)d_internal_math_cbrt_newton_ldbl(m);
     int tries = 0;
 
     for (tries = 0; tries < 3; ++tries)
     {
-        const struct dj_internal_math_f_binade b =
-            d_internal_math_f_binade_of(root);
+        const struct dj_internal_math_binade_f b =
+            d_internal_math_binade_of_f(root);
         // half the gap above root, and half the gap below it
         const long double above = (long double)(b.power * FLT_EPSILON) / 2.0L;
         const long double below = (root == b.power) ? (above / 2.0L)
                                                     : above;
 
-        if (d_internal_math_ld_cube_sign(m, (long double)root, above) < 0)
+        if (d_internal_math_cube_sign_ldbl(m, (long double)root, above) < 0)
         {
-            root = d_math_f_next_up(root);
+            root = d_math_next_up_f(root);
         }
-        else if (d_internal_math_ld_cube_sign(m,
+        else if (d_internal_math_cube_sign_ldbl(m,
                                               (long double)root,
                                               -below) > 0)
         {
-            root = d_math_f_next_down(root);
+            root = d_math_next_down_f(root);
         }
         else
         {
@@ -970,7 +970,7 @@ d_internal_math_f_cbrt_unit(
     return root;
 }
 
-// d_internal_math_f_hypot_settle
+// d_internal_math_hypot_settle_f
 //   the correctly rounded root of (_a^2 + _b^2) 2^(-2 _s), _a and _b the
 // larger and the smaller scaled by 2^_s so that _a lies in [1, 2), from the
 // candidate _t, a value of the family within a few last places of the root:
@@ -980,17 +980,17 @@ d_internal_math_f_cbrt_unit(
 // of it - and on a midpoint to the even neighbour (section 1.8). +inf on
 // or past the largest finite value's midpoint above.
 D_MATH_FN float
-d_internal_math_f_hypot_settle(
+d_internal_math_hypot_settle_f(
     long double _a,
     long double _b,
     long double _t,
     int         _s
 )
 {
-    const struct dj_internal_math_ld_pair a2 =
-        d_internal_math_ld_product_exact(_a, _a);
-    const struct dj_internal_math_ld_pair b2 =
-        d_internal_math_ld_product_exact(_b, _b);
+    const struct dj_internal_math_pair_ldbl a2 =
+        d_internal_math_product_exact_ldbl(_a, _a);
+    const struct dj_internal_math_pair_ldbl b2 =
+        d_internal_math_product_exact_ldbl(_b, _b);
     float t = (float)_t;
     int tries = 0;
 
@@ -1000,18 +1000,18 @@ d_internal_math_f_hypot_settle(
         // the normal range the least normal one, whose last place is the
         // subnormals' spacing: half that last place, and half the one below
         // t, scaled by 2^_s
-        const long double ts    = d_internal_math_ld_scale((long double)t, _s);
+        const long double ts    = d_internal_math_scale_ldbl((long double)t, _s);
         const int         k     = (ts >= 2.0L) ? 1 : ((ts >= 1.0L) ? 0 : -1);
         const int         et    = k - _s;
         const int         least = FLT_MIN_EXP - 1;
         const int         place = ((et < least) ? least : et) - FLT_MANT_DIG;
-        const long double up    = d_internal_math_ld_pow2(place + _s);
+        const long double up    = d_internal_math_pow2_ldbl(place + _s);
         const long double down  =
             ( (et > least) &&
-              (ts == d_internal_math_ld_pow2(k)) ) ? (up / 2.0L) : up;
+              (ts == d_internal_math_pow2_ldbl(k)) ) ? (up / 2.0L) : up;
         // t over its last place, an integer whose parity is t's last bit
-        const bool odd   = d_internal_math_ld_is_odd(ts / (up + up));
-        const int  above = d_internal_math_ld_hypot_sign(a2, b2, ts, up);
+        const bool odd   = d_internal_math_is_odd_ldbl(ts / (up + up));
+        const int  above = d_internal_math_hypot_sign_ldbl(a2, b2, ts, up);
 
         if ( (above < 0) ||
              ( (above == 0) && odd ) )
@@ -1019,10 +1019,10 @@ d_internal_math_f_hypot_settle(
             // past the midpoint above, or on it from an odd t
             if (t == FLT_MAX)
             {
-                return d_internal_math_f_infinity();
+                return d_internal_math_infinity_f();
             }
 
-            t = d_math_f_next_up(t);
+            t = d_math_next_up_f(t);
 
             if (above == 0)
             {
@@ -1036,13 +1036,13 @@ d_internal_math_f_hypot_settle(
         else
         {
             const int below =
-                d_internal_math_ld_hypot_sign(a2, b2, ts, -down);
+                d_internal_math_hypot_sign_ldbl(a2, b2, ts, -down);
 
             if ( (below > 0) ||
                  ( (below == 0) && odd ) )
             {
                 // short of the midpoint below, or on it from an odd t
-                t = d_math_f_next_down(t);
+                t = d_math_next_down_f(t);
 
                 if (below == 0)
                 {
@@ -1069,7 +1069,7 @@ d_internal_math_f_hypot_settle(
 // and before, cbrt is cbrt_c.
 
 D_MATH_FN float
-d_math_f_cbrt_c(
+d_math_cbrt_c_f(
     float _x
 )
 {
@@ -1088,18 +1088,18 @@ d_math_f_cbrt_c(
         // a subnormal is first scaled into the normal range, by a cube
         const int lift = (a < FLT_MIN) ? (3 * ((FLT_MANT_DIG + 2) / 3)) : 0;
         const float value =
-            (lift > 0) ? (a * d_internal_math_f_pow2(lift)) : a;
+            (lift > 0) ? (a * d_internal_math_pow2_f(lift)) : a;
         // value = M 2^E with M in [1, 2), and E = 3q + j with j in 0 to 2
-        const struct dj_internal_math_f_binade b =
-            d_internal_math_f_binade_of(value);
+        const struct dj_internal_math_binade_f b =
+            d_internal_math_binade_of_f(value);
         const int q = (b.exponent >= 0) ? (b.exponent / 3)
                                         : -((2 - b.exponent) / 3);
         const float m =
-            (value / b.power) * d_internal_math_f_pow2(b.exponent - (3 * q));
+            (value / b.power) * d_internal_math_pow2_f(b.exponent - (3 * q));
         // the root of m, in [1, 2], times 2^q: a normal value, exactly
         const float root =
-            d_internal_math_f_cbrt_unit(m) *
-            d_internal_math_f_pow2(q - (lift / 3));
+            d_internal_math_cbrt_unit_f(m) *
+            d_internal_math_pow2_f(q - (lift / 3));
 
         if (negative)
         {
@@ -1111,7 +1111,7 @@ d_math_f_cbrt_c(
 }
 
 D_MATH_FN_RT float
-d_math_f_cbrt(
+d_math_cbrt_f(
     float _x
 )
 {
@@ -1119,7 +1119,7 @@ d_math_f_cbrt(
     return std::cbrt(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no cbrt: the pure-arithmetic form serves
-    return d_math_f_cbrt_c(_x);
+    return d_math_cbrt_c_f(_x);
 #else
     return cbrtf(_x);
 #endif
@@ -1143,14 +1143,14 @@ d_math_f_cbrt(
 // is the C library's.
 
 D_MATH_FN float
-d_math_f_pow_c(
+d_math_pow_c_f(
     float _x,
     float _y
 )
 {
     const long double y   = (long double)_y;
-    const bool        odd = d_internal_math_ld_is_odd(y);
-    const float inf = d_internal_math_f_infinity();
+    const bool        odd = d_internal_math_is_odd_ldbl(y);
+    const float inf = d_internal_math_infinity_f();
 
     // x^+-0 = 1 and 1^y = 1, NaN or not
     if ( (_y == (float)0) ||
@@ -1175,7 +1175,7 @@ d_math_f_pow_c(
     // kept only by an odd y
     if (_x == (float)0)
     {
-        const bool minus = odd && d_internal_math_f_negative(_x);
+        const bool minus = odd && d_internal_math_negative_f(_x);
 
         if (_y < (float)0)
         {
@@ -1221,17 +1221,17 @@ d_math_f_pow_c(
 
     // a negative x has a power only for an integer y
     if ( (_x < (float)0) &&
-         !d_internal_math_ld_is_integer(y) )
+         !d_internal_math_is_integer_ldbl(y) )
     {
-        return d_internal_math_f_nan();
+        return d_internal_math_nan_f();
     }
 
     {
         const float at = (_x < (float)0) ? -_x : _x;
         const long double a = (long double)at;
         // |x| = m 2^e, m in [1/sqrt(2), sqrt(2)], exactly
-        const struct dj_internal_math_ld_log_arg arg =
-            d_internal_math_f_log_arg_of(at);
+        const struct dj_internal_math_log_arg_ldbl arg =
+            d_internal_math_log_arg_of_f(at);
         // 2^v is +inf from v = top and below half the least subnormal from
         // v = bottom; past reach, either way, in v or in log's units
         const long double top    = (long double)(FLT_MAX_EXP + 1);
@@ -1251,7 +1251,7 @@ d_math_f_pow_c(
         }
         else if (_y == (float)0.5)
         {
-            r = d_math_f_sqrt_c(at);
+            r = d_math_sqrt_c_f(at);
         }
         else if (arg.m == 1.0L)
         {
@@ -1265,8 +1265,8 @@ d_math_f_pow_c(
             }
             else
             {
-                const struct dj_internal_math_ld_pair v =
-                    d_internal_math_ld_product_exact(e, y);
+                const struct dj_internal_math_pair_ldbl v =
+                    d_internal_math_product_exact_ldbl(e, y);
 
                 if (v.high > top)
                 {
@@ -1278,8 +1278,8 @@ d_math_f_pow_c(
                 }
                 else
                 {
-                    r = d_internal_math_f_exp_scale(
-                        d_internal_math_ld_exp2_pair_split_of(v));
+                    r = d_internal_math_exp_scale_f(
+                        d_internal_math_exp2_pair_split_of_ldbl(v));
                 }
             }
         }
@@ -1288,30 +1288,30 @@ d_math_f_pow_c(
             // 1/x = (1/m) 2^-e, 1/m in [1/sqrt(2), sqrt(2)]: the quotient
             // and its remainder, both exact
             const long double quotient = 1.0L / arg.m;
-            const struct dj_internal_math_ld_pair p =
-                d_internal_math_ld_product_exact(quotient, arg.m);
-            struct dj_internal_math_ld_exp_split split = { 1.0L, 0.0L, 0 };
+            const struct dj_internal_math_pair_ldbl p =
+                d_internal_math_product_exact_ldbl(quotient, arg.m);
+            struct dj_internal_math_exp_split_ldbl split = { 1.0L, 0.0L, 0 };
 
             split.y    = quotient;
             split.y_lo = ((1.0L - p.high) - p.low) / arg.m;
             split.k    = -arg.exponent;
-            r          = d_internal_math_f_exp_scale(split);
+            r          = d_internal_math_exp_scale_f(split);
         }
         else
         {
-            const struct dj_internal_math_ld_exact_power exact =
-                d_internal_math_ld_exact_power_of(a, y);
+            const struct dj_internal_math_exact_power_ldbl exact =
+                d_internal_math_exact_power_of_ldbl(a, y);
 
             if (exact.exact)
             {
-                r = d_internal_math_f_exp_scale(exact.value);
+                r = d_internal_math_exp_scale_f(exact.value);
             }
             else
             {
                 // exp(y log x), y log x as a pair: past the reach, a zero or
                 // an infinity by its sign, which keeps the product finite
-                const struct dj_internal_math_ld_pair l =
-                    d_internal_math_ld_log_accurate_of(arg.exponent, arg.m);
+                const struct dj_internal_math_pair_ldbl l =
+                    d_internal_math_log_accurate_of_ldbl(arg.exponent, arg.m);
                 const long double size = (l.high < 0.0L) ? -l.high : l.high;
 
                 if ( (y > (reach / size)) ||
@@ -1321,10 +1321,10 @@ d_math_f_pow_c(
                 }
                 else
                 {
-                    const struct dj_internal_math_ld_pair yl =
-                        d_internal_math_ld_product_exact(y, l.high);
-                    const struct dj_internal_math_ld_pair w =
-                        d_internal_math_ld_two_sum(yl.high,
+                    const struct dj_internal_math_pair_ldbl yl =
+                        d_internal_math_product_exact_ldbl(y, l.high);
+                    const struct dj_internal_math_pair_ldbl w =
+                        d_internal_math_two_sum_ldbl(yl.high,
                                                    yl.low + (y * l.low));
 
                     // as exp_c: well past the largest finite result, and
@@ -1339,8 +1339,8 @@ d_math_f_pow_c(
                     }
                     else
                     {
-                        r = d_internal_math_f_exp_scale(
-                            d_internal_math_ld_exp_pair_split_of(w));
+                        r = d_internal_math_exp_scale_f(
+                            d_internal_math_exp_pair_split_of_ldbl(w));
                     }
                 }
             }
@@ -1357,7 +1357,7 @@ d_math_f_pow_c(
 }
 
 D_MATH_FN_RT float
-d_math_f_pow(
+d_math_pow_f(
     float _x,
     float _y
 )
@@ -1385,7 +1385,7 @@ d_math_f_pow(
 // the C library's; C++ has it from C++11, and before, hypot is hypot_c.
 
 D_MATH_FN float
-d_math_f_hypot_c(
+d_math_hypot_c_f(
     float _x,
     float _y
 )
@@ -1396,7 +1396,7 @@ d_math_f_hypot_c(
          (_y > FLT_MAX)  ||
          (_y < -FLT_MAX) )
     {
-        return d_internal_math_f_infinity();
+        return d_internal_math_infinity_f();
     }
 
     // NaN otherwise gives NaN: the argument itself, as in pow_c
@@ -1426,15 +1426,15 @@ d_math_f_hypot_c(
             // a = M 2^E, M in [1, 2), a subnormal lifted into the normal
             // range first; 2^s takes a into [1, 2), and b with it, exactly
             const int lift = (a < FLT_MIN) ? FLT_MANT_DIG : 0;
-            const struct dj_internal_math_f_binade e =
-                d_internal_math_f_binade_of(
-                    (lift > 0) ? (a * d_internal_math_f_pow2(lift)) : a);
+            const struct dj_internal_math_binade_f e =
+                d_internal_math_binade_of_f(
+                    (lift > 0) ? (a * d_internal_math_pow2_f(lift)) : a);
             const int s = lift - e.exponent;
-            const long double sa = d_internal_math_ld_scale((long double)a, s);
-            const long double sb = d_internal_math_ld_scale((long double)b, s);
+            const long double sa = d_internal_math_scale_ldbl((long double)a, s);
+            const long double sb = d_internal_math_scale_ldbl((long double)b, s);
 
             // b below 2^-(P + 2) of a: the root is a
-            if (sb < d_internal_math_ld_pow2(-(FLT_MANT_DIG + 2)))
+            if (sb < d_internal_math_pow2_ldbl(-(FLT_MANT_DIG + 2)))
             {
                 return a;
             }
@@ -1444,16 +1444,16 @@ d_math_f_hypot_c(
                 // on the family's values - the largest at most, which only
                 // a in the top binade can pass
                 const long double root =
-                    d_internal_math_ld_hypot_root((sa * sa) + (sb * sb));
+                    d_internal_math_hypot_root_ldbl((sa * sa) + (sb * sb));
                 const bool top =
                     ( ((e.exponent - lift) == (FLT_MAX_EXP - 1)) &&
-                      (root >= d_internal_math_ld_scale((long double)FLT_MAX,
+                      (root >= d_internal_math_scale_ldbl((long double)FLT_MAX,
                                                         s)) );
                 const float t =
                     top ? FLT_MAX
-                        : (float)d_internal_math_ld_scale(root, -s);
+                        : (float)d_internal_math_scale_ldbl(root, -s);
 
-                return d_internal_math_f_hypot_settle(
+                return d_internal_math_hypot_settle_f(
                     sa, sb, (long double)t, s);
             }
         }
@@ -1461,7 +1461,7 @@ d_math_f_hypot_c(
 }
 
 D_MATH_FN_RT float
-d_math_f_hypot(
+d_math_hypot_f(
     float _x,
     float _y
 )
@@ -1470,7 +1470,7 @@ d_math_f_hypot(
     return std::hypot(_x, _y);
 #elif defined(__cplusplus)
     // C++ before C++11 has no hypot: the pure-arithmetic form serves
-    return d_math_f_hypot_c(_x, _y);
+    return d_math_hypot_c_f(_x, _y);
 #else
     return hypotf(_x, _y);
 #endif
@@ -1484,38 +1484,38 @@ d_math_f_hypot(
 // 3.1    Internal helpers
 //------------------------------------------------------------------------------
 
-// d_internal_math_cbrt_unit
+// d_internal_math_cbrt_unit_dbl
 //   the correctly rounded cube root of _m in [1, 8): Newton's, in long
 // double (section 1.3), rounded to the family, then the last bit settled -
 // up while the root lies past the midpoint above, down while it lies short of
 // the one below, the gap below a power of 2 being half the gap above.
 D_MATH_FN double
-d_internal_math_cbrt_unit(
+d_internal_math_cbrt_unit_dbl(
     double _m
 )
 {
     const long double m = (long double)_m;
-    double root = (double)d_internal_math_ld_cbrt_newton(m);
+    double root = (double)d_internal_math_cbrt_newton_ldbl(m);
     int tries = 0;
 
     for (tries = 0; tries < 3; ++tries)
     {
-        const struct dj_internal_math_binade b =
-            d_internal_math_binade_of(root);
+        const struct dj_internal_math_binade_dbl b =
+            d_internal_math_binade_of_dbl(root);
         // half the gap above root, and half the gap below it
         const long double above = (long double)(b.power * DBL_EPSILON) / 2.0L;
         const long double below = (root == b.power) ? (above / 2.0L)
                                                     : above;
 
-        if (d_internal_math_ld_cube_sign(m, (long double)root, above) < 0)
+        if (d_internal_math_cube_sign_ldbl(m, (long double)root, above) < 0)
         {
-            root = d_math_next_up(root);
+            root = d_math_next_up_dbl(root);
         }
-        else if (d_internal_math_ld_cube_sign(m,
+        else if (d_internal_math_cube_sign_ldbl(m,
                                               (long double)root,
                                               -below) > 0)
         {
-            root = d_math_next_down(root);
+            root = d_math_next_down_dbl(root);
         }
         else
         {
@@ -1526,7 +1526,7 @@ d_internal_math_cbrt_unit(
     return root;
 }
 
-// d_internal_math_hypot_settle
+// d_internal_math_hypot_settle_dbl
 //   the correctly rounded root of (_a^2 + _b^2) 2^(-2 _s), _a and _b the
 // larger and the smaller scaled by 2^_s so that _a lies in [1, 2), from the
 // candidate _t, a value of the family within a few last places of the root:
@@ -1536,17 +1536,17 @@ d_internal_math_cbrt_unit(
 // of it - and on a midpoint to the even neighbour (section 1.8). +inf on
 // or past the largest finite value's midpoint above.
 D_MATH_FN double
-d_internal_math_hypot_settle(
+d_internal_math_hypot_settle_dbl(
     long double _a,
     long double _b,
     long double _t,
     int         _s
 )
 {
-    const struct dj_internal_math_ld_pair a2 =
-        d_internal_math_ld_product_exact(_a, _a);
-    const struct dj_internal_math_ld_pair b2 =
-        d_internal_math_ld_product_exact(_b, _b);
+    const struct dj_internal_math_pair_ldbl a2 =
+        d_internal_math_product_exact_ldbl(_a, _a);
+    const struct dj_internal_math_pair_ldbl b2 =
+        d_internal_math_product_exact_ldbl(_b, _b);
     double t = (double)_t;
     int tries = 0;
 
@@ -1556,18 +1556,18 @@ d_internal_math_hypot_settle(
         // the normal range the least normal one, whose last place is the
         // subnormals' spacing: half that last place, and half the one below
         // t, scaled by 2^_s
-        const long double ts    = d_internal_math_ld_scale((long double)t, _s);
+        const long double ts    = d_internal_math_scale_ldbl((long double)t, _s);
         const int         k     = (ts >= 2.0L) ? 1 : ((ts >= 1.0L) ? 0 : -1);
         const int         et    = k - _s;
         const int         least = DBL_MIN_EXP - 1;
         const int         place = ((et < least) ? least : et) - DBL_MANT_DIG;
-        const long double up    = d_internal_math_ld_pow2(place + _s);
+        const long double up    = d_internal_math_pow2_ldbl(place + _s);
         const long double down  =
             ( (et > least) &&
-              (ts == d_internal_math_ld_pow2(k)) ) ? (up / 2.0L) : up;
+              (ts == d_internal_math_pow2_ldbl(k)) ) ? (up / 2.0L) : up;
         // t over its last place, an integer whose parity is t's last bit
-        const bool odd   = d_internal_math_ld_is_odd(ts / (up + up));
-        const int  above = d_internal_math_ld_hypot_sign(a2, b2, ts, up);
+        const bool odd   = d_internal_math_is_odd_ldbl(ts / (up + up));
+        const int  above = d_internal_math_hypot_sign_ldbl(a2, b2, ts, up);
 
         if ( (above < 0) ||
              ( (above == 0) && odd ) )
@@ -1575,10 +1575,10 @@ d_internal_math_hypot_settle(
             // past the midpoint above, or on it from an odd t
             if (t == DBL_MAX)
             {
-                return d_internal_math_infinity();
+                return d_internal_math_infinity_dbl();
             }
 
-            t = d_math_next_up(t);
+            t = d_math_next_up_dbl(t);
 
             if (above == 0)
             {
@@ -1592,13 +1592,13 @@ d_internal_math_hypot_settle(
         else
         {
             const int below =
-                d_internal_math_ld_hypot_sign(a2, b2, ts, -down);
+                d_internal_math_hypot_sign_ldbl(a2, b2, ts, -down);
 
             if ( (below > 0) ||
                  ( (below == 0) && odd ) )
             {
                 // short of the midpoint below, or on it from an odd t
-                t = d_math_next_down(t);
+                t = d_math_next_down_dbl(t);
 
                 if (below == 0)
                 {
@@ -1625,7 +1625,7 @@ d_internal_math_hypot_settle(
 // and before, cbrt is cbrt_c.
 
 D_MATH_FN double
-d_math_cbrt_c(
+d_math_cbrt_c_dbl(
     double _x
 )
 {
@@ -1644,18 +1644,18 @@ d_math_cbrt_c(
         // a subnormal is first scaled into the normal range, by a cube
         const int lift = (a < DBL_MIN) ? (3 * ((DBL_MANT_DIG + 2) / 3)) : 0;
         const double value =
-            (lift > 0) ? (a * d_internal_math_pow2(lift)) : a;
+            (lift > 0) ? (a * d_internal_math_pow2_dbl(lift)) : a;
         // value = M 2^E with M in [1, 2), and E = 3q + j with j in 0 to 2
-        const struct dj_internal_math_binade b =
-            d_internal_math_binade_of(value);
+        const struct dj_internal_math_binade_dbl b =
+            d_internal_math_binade_of_dbl(value);
         const int q = (b.exponent >= 0) ? (b.exponent / 3)
                                         : -((2 - b.exponent) / 3);
         const double m =
-            (value / b.power) * d_internal_math_pow2(b.exponent - (3 * q));
+            (value / b.power) * d_internal_math_pow2_dbl(b.exponent - (3 * q));
         // the root of m, in [1, 2], times 2^q: a normal value, exactly
         const double root =
-            d_internal_math_cbrt_unit(m) *
-            d_internal_math_pow2(q - (lift / 3));
+            d_internal_math_cbrt_unit_dbl(m) *
+            d_internal_math_pow2_dbl(q - (lift / 3));
 
         if (negative)
         {
@@ -1667,7 +1667,7 @@ d_math_cbrt_c(
 }
 
 D_MATH_FN_RT double
-d_math_cbrt(
+d_math_cbrt_dbl(
     double _x
 )
 {
@@ -1675,7 +1675,7 @@ d_math_cbrt(
     return std::cbrt(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no cbrt: the pure-arithmetic form serves
-    return d_math_cbrt_c(_x);
+    return d_math_cbrt_c_dbl(_x);
 #else
     return cbrt(_x);
 #endif
@@ -1699,14 +1699,14 @@ d_math_cbrt(
 // is the C library's.
 
 D_MATH_FN double
-d_math_pow_c(
+d_math_pow_c_dbl(
     double _x,
     double _y
 )
 {
     const long double y   = (long double)_y;
-    const bool        odd = d_internal_math_ld_is_odd(y);
-    const double inf = d_internal_math_infinity();
+    const bool        odd = d_internal_math_is_odd_ldbl(y);
+    const double inf = d_internal_math_infinity_dbl();
 
     // x^+-0 = 1 and 1^y = 1, NaN or not
     if ( (_y == (double)0) ||
@@ -1731,7 +1731,7 @@ d_math_pow_c(
     // kept only by an odd y
     if (_x == (double)0)
     {
-        const bool minus = odd && d_internal_math_negative(_x);
+        const bool minus = odd && d_internal_math_negative_dbl(_x);
 
         if (_y < (double)0)
         {
@@ -1777,17 +1777,17 @@ d_math_pow_c(
 
     // a negative x has a power only for an integer y
     if ( (_x < (double)0) &&
-         !d_internal_math_ld_is_integer(y) )
+         !d_internal_math_is_integer_ldbl(y) )
     {
-        return d_internal_math_nan();
+        return d_internal_math_nan_dbl();
     }
 
     {
         const double at = (_x < (double)0) ? -_x : _x;
         const long double a = (long double)at;
         // |x| = m 2^e, m in [1/sqrt(2), sqrt(2)], exactly
-        const struct dj_internal_math_ld_log_arg arg =
-            d_internal_math_log_arg_of(at);
+        const struct dj_internal_math_log_arg_ldbl arg =
+            d_internal_math_log_arg_of_dbl(at);
         // 2^v is +inf from v = top and below half the least subnormal from
         // v = bottom; past reach, either way, in v or in log's units
         const long double top    = (long double)(DBL_MAX_EXP + 1);
@@ -1807,7 +1807,7 @@ d_math_pow_c(
         }
         else if (_y == (double)0.5)
         {
-            r = d_math_sqrt_c(at);
+            r = d_math_sqrt_c_dbl(at);
         }
         else if (arg.m == 1.0L)
         {
@@ -1821,8 +1821,8 @@ d_math_pow_c(
             }
             else
             {
-                const struct dj_internal_math_ld_pair v =
-                    d_internal_math_ld_product_exact(e, y);
+                const struct dj_internal_math_pair_ldbl v =
+                    d_internal_math_product_exact_ldbl(e, y);
 
                 if (v.high > top)
                 {
@@ -1834,8 +1834,8 @@ d_math_pow_c(
                 }
                 else
                 {
-                    r = d_internal_math_exp_scale(
-                        d_internal_math_ld_exp2_pair_split_of(v));
+                    r = d_internal_math_exp_scale_dbl(
+                        d_internal_math_exp2_pair_split_of_ldbl(v));
                 }
             }
         }
@@ -1844,30 +1844,30 @@ d_math_pow_c(
             // 1/x = (1/m) 2^-e, 1/m in [1/sqrt(2), sqrt(2)]: the quotient
             // and its remainder, both exact
             const long double quotient = 1.0L / arg.m;
-            const struct dj_internal_math_ld_pair p =
-                d_internal_math_ld_product_exact(quotient, arg.m);
-            struct dj_internal_math_ld_exp_split split = { 1.0L, 0.0L, 0 };
+            const struct dj_internal_math_pair_ldbl p =
+                d_internal_math_product_exact_ldbl(quotient, arg.m);
+            struct dj_internal_math_exp_split_ldbl split = { 1.0L, 0.0L, 0 };
 
             split.y    = quotient;
             split.y_lo = ((1.0L - p.high) - p.low) / arg.m;
             split.k    = -arg.exponent;
-            r          = d_internal_math_exp_scale(split);
+            r          = d_internal_math_exp_scale_dbl(split);
         }
         else
         {
-            const struct dj_internal_math_ld_exact_power exact =
-                d_internal_math_ld_exact_power_of(a, y);
+            const struct dj_internal_math_exact_power_ldbl exact =
+                d_internal_math_exact_power_of_ldbl(a, y);
 
             if (exact.exact)
             {
-                r = d_internal_math_exp_scale(exact.value);
+                r = d_internal_math_exp_scale_dbl(exact.value);
             }
             else
             {
                 // exp(y log x), y log x as a pair: past the reach, a zero or
                 // an infinity by its sign, which keeps the product finite
-                const struct dj_internal_math_ld_pair l =
-                    d_internal_math_ld_log_accurate_of(arg.exponent, arg.m);
+                const struct dj_internal_math_pair_ldbl l =
+                    d_internal_math_log_accurate_of_ldbl(arg.exponent, arg.m);
                 const long double size = (l.high < 0.0L) ? -l.high : l.high;
 
                 if ( (y > (reach / size)) ||
@@ -1877,10 +1877,10 @@ d_math_pow_c(
                 }
                 else
                 {
-                    const struct dj_internal_math_ld_pair yl =
-                        d_internal_math_ld_product_exact(y, l.high);
-                    const struct dj_internal_math_ld_pair w =
-                        d_internal_math_ld_two_sum(yl.high,
+                    const struct dj_internal_math_pair_ldbl yl =
+                        d_internal_math_product_exact_ldbl(y, l.high);
+                    const struct dj_internal_math_pair_ldbl w =
+                        d_internal_math_two_sum_ldbl(yl.high,
                                                    yl.low + (y * l.low));
 
                     // as exp_c: well past the largest finite result, and
@@ -1895,8 +1895,8 @@ d_math_pow_c(
                     }
                     else
                     {
-                        r = d_internal_math_exp_scale(
-                            d_internal_math_ld_exp_pair_split_of(w));
+                        r = d_internal_math_exp_scale_dbl(
+                            d_internal_math_exp_pair_split_of_ldbl(w));
                     }
                 }
             }
@@ -1913,7 +1913,7 @@ d_math_pow_c(
 }
 
 D_MATH_FN_RT double
-d_math_pow(
+d_math_pow_dbl(
     double _x,
     double _y
 )
@@ -1941,7 +1941,7 @@ d_math_pow(
 // the C library's; C++ has it from C++11, and before, hypot is hypot_c.
 
 D_MATH_FN double
-d_math_hypot_c(
+d_math_hypot_c_dbl(
     double _x,
     double _y
 )
@@ -1952,7 +1952,7 @@ d_math_hypot_c(
          (_y > DBL_MAX)  ||
          (_y < -DBL_MAX) )
     {
-        return d_internal_math_infinity();
+        return d_internal_math_infinity_dbl();
     }
 
     // NaN otherwise gives NaN: the argument itself, as in pow_c
@@ -1982,15 +1982,15 @@ d_math_hypot_c(
             // a = M 2^E, M in [1, 2), a subnormal lifted into the normal
             // range first; 2^s takes a into [1, 2), and b with it, exactly
             const int lift = (a < DBL_MIN) ? DBL_MANT_DIG : 0;
-            const struct dj_internal_math_binade e =
-                d_internal_math_binade_of(
-                    (lift > 0) ? (a * d_internal_math_pow2(lift)) : a);
+            const struct dj_internal_math_binade_dbl e =
+                d_internal_math_binade_of_dbl(
+                    (lift > 0) ? (a * d_internal_math_pow2_dbl(lift)) : a);
             const int s = lift - e.exponent;
-            const long double sa = d_internal_math_ld_scale((long double)a, s);
-            const long double sb = d_internal_math_ld_scale((long double)b, s);
+            const long double sa = d_internal_math_scale_ldbl((long double)a, s);
+            const long double sb = d_internal_math_scale_ldbl((long double)b, s);
 
             // b below 2^-(P + 2) of a: the root is a
-            if (sb < d_internal_math_ld_pow2(-(DBL_MANT_DIG + 2)))
+            if (sb < d_internal_math_pow2_ldbl(-(DBL_MANT_DIG + 2)))
             {
                 return a;
             }
@@ -2000,16 +2000,16 @@ d_math_hypot_c(
                 // on the family's values - the largest at most, which only
                 // a in the top binade can pass
                 const long double root =
-                    d_internal_math_ld_hypot_root((sa * sa) + (sb * sb));
+                    d_internal_math_hypot_root_ldbl((sa * sa) + (sb * sb));
                 const bool top =
                     ( ((e.exponent - lift) == (DBL_MAX_EXP - 1)) &&
-                      (root >= d_internal_math_ld_scale((long double)DBL_MAX,
+                      (root >= d_internal_math_scale_ldbl((long double)DBL_MAX,
                                                         s)) );
                 const double t =
                     top ? DBL_MAX
-                        : (double)d_internal_math_ld_scale(root, -s);
+                        : (double)d_internal_math_scale_ldbl(root, -s);
 
-                return d_internal_math_hypot_settle(
+                return d_internal_math_hypot_settle_dbl(
                     sa, sb, (long double)t, s);
             }
         }
@@ -2017,7 +2017,7 @@ d_math_hypot_c(
 }
 
 D_MATH_FN_RT double
-d_math_hypot(
+d_math_hypot_dbl(
     double _x,
     double _y
 )
@@ -2026,7 +2026,7 @@ d_math_hypot(
     return std::hypot(_x, _y);
 #elif defined(__cplusplus)
     // C++ before C++11 has no hypot: the pure-arithmetic form serves
-    return d_math_hypot_c(_x, _y);
+    return d_math_hypot_c_dbl(_x, _y);
 #else
     return hypot(_x, _y);
 #endif
@@ -2040,38 +2040,38 @@ d_math_hypot(
 // 4.1    Internal helpers
 //------------------------------------------------------------------------------
 
-// d_internal_math_ld_cbrt_unit
+// d_internal_math_cbrt_unit_ldbl
 //   the correctly rounded cube root of _m in [1, 8): Newton's, in long
 // double (section 1.3), rounded to the family, then the last bit settled -
 // up while the root lies past the midpoint above, down while it lies short of
 // the one below, the gap below a power of 2 being half the gap above.
 D_MATH_FN long double
-d_internal_math_ld_cbrt_unit(
+d_internal_math_cbrt_unit_ldbl(
     long double _m
 )
 {
     const long double m = (long double)_m;
-    long double root = (long double)d_internal_math_ld_cbrt_newton(m);
+    long double root = (long double)d_internal_math_cbrt_newton_ldbl(m);
     int tries = 0;
 
     for (tries = 0; tries < 3; ++tries)
     {
-        const struct dj_internal_math_ld_binade b =
-            d_internal_math_ld_binade_of(root);
+        const struct dj_internal_math_binade_ldbl b =
+            d_internal_math_binade_of_ldbl(root);
         // half the gap above root, and half the gap below it
         const long double above = (long double)(b.power * LDBL_EPSILON) / 2.0L;
         const long double below = (root == b.power) ? (above / 2.0L)
                                                     : above;
 
-        if (d_internal_math_ld_cube_sign(m, (long double)root, above) < 0)
+        if (d_internal_math_cube_sign_ldbl(m, (long double)root, above) < 0)
         {
-            root = d_math_ld_next_up(root);
+            root = d_math_next_up_ldbl(root);
         }
-        else if (d_internal_math_ld_cube_sign(m,
+        else if (d_internal_math_cube_sign_ldbl(m,
                                               (long double)root,
                                               -below) > 0)
         {
-            root = d_math_ld_next_down(root);
+            root = d_math_next_down_ldbl(root);
         }
         else
         {
@@ -2082,7 +2082,7 @@ d_internal_math_ld_cbrt_unit(
     return root;
 }
 
-// d_internal_math_ld_hypot_settle
+// d_internal_math_hypot_settle_ldbl
 //   the correctly rounded root of (_a^2 + _b^2) 2^(-2 _s), _a and _b the
 // larger and the smaller scaled by 2^_s so that _a lies in [1, 2), from the
 // candidate _t, a value of the family within a few last places of the root:
@@ -2092,17 +2092,17 @@ d_internal_math_ld_cbrt_unit(
 // of it - and on a midpoint to the even neighbour (section 1.8). +inf on
 // or past the largest finite value's midpoint above.
 D_MATH_FN long double
-d_internal_math_ld_hypot_settle(
+d_internal_math_hypot_settle_ldbl(
     long double _a,
     long double _b,
     long double _t,
     int         _s
 )
 {
-    const struct dj_internal_math_ld_pair a2 =
-        d_internal_math_ld_product_exact(_a, _a);
-    const struct dj_internal_math_ld_pair b2 =
-        d_internal_math_ld_product_exact(_b, _b);
+    const struct dj_internal_math_pair_ldbl a2 =
+        d_internal_math_product_exact_ldbl(_a, _a);
+    const struct dj_internal_math_pair_ldbl b2 =
+        d_internal_math_product_exact_ldbl(_b, _b);
     long double t = (long double)_t;
     int tries = 0;
 
@@ -2112,18 +2112,18 @@ d_internal_math_ld_hypot_settle(
         // the normal range the least normal one, whose last place is the
         // subnormals' spacing: half that last place, and half the one below
         // t, scaled by 2^_s
-        const long double ts    = d_internal_math_ld_scale((long double)t, _s);
+        const long double ts    = d_internal_math_scale_ldbl((long double)t, _s);
         const int         k     = (ts >= 2.0L) ? 1 : ((ts >= 1.0L) ? 0 : -1);
         const int         et    = k - _s;
         const int         least = LDBL_MIN_EXP - 1;
         const int         place = ((et < least) ? least : et) - LDBL_MANT_DIG;
-        const long double up    = d_internal_math_ld_pow2(place + _s);
+        const long double up    = d_internal_math_pow2_ldbl(place + _s);
         const long double down  =
             ( (et > least) &&
-              (ts == d_internal_math_ld_pow2(k)) ) ? (up / 2.0L) : up;
+              (ts == d_internal_math_pow2_ldbl(k)) ) ? (up / 2.0L) : up;
         // t over its last place, an integer whose parity is t's last bit
-        const bool odd   = d_internal_math_ld_is_odd(ts / (up + up));
-        const int  above = d_internal_math_ld_hypot_sign(a2, b2, ts, up);
+        const bool odd   = d_internal_math_is_odd_ldbl(ts / (up + up));
+        const int  above = d_internal_math_hypot_sign_ldbl(a2, b2, ts, up);
 
         if ( (above < 0) ||
              ( (above == 0) && odd ) )
@@ -2131,10 +2131,10 @@ d_internal_math_ld_hypot_settle(
             // past the midpoint above, or on it from an odd t
             if (t == LDBL_MAX)
             {
-                return d_internal_math_ld_infinity();
+                return d_internal_math_infinity_ldbl();
             }
 
-            t = d_math_ld_next_up(t);
+            t = d_math_next_up_ldbl(t);
 
             if (above == 0)
             {
@@ -2148,13 +2148,13 @@ d_internal_math_ld_hypot_settle(
         else
         {
             const int below =
-                d_internal_math_ld_hypot_sign(a2, b2, ts, -down);
+                d_internal_math_hypot_sign_ldbl(a2, b2, ts, -down);
 
             if ( (below > 0) ||
                  ( (below == 0) && odd ) )
             {
                 // short of the midpoint below, or on it from an odd t
-                t = d_math_ld_next_down(t);
+                t = d_math_next_down_ldbl(t);
 
                 if (below == 0)
                 {
@@ -2181,7 +2181,7 @@ d_internal_math_ld_hypot_settle(
 // and before, cbrt is cbrt_c.
 
 D_MATH_FN long double
-d_math_ld_cbrt_c(
+d_math_cbrt_c_ldbl(
     long double _x
 )
 {
@@ -2200,18 +2200,18 @@ d_math_ld_cbrt_c(
         // a subnormal is first scaled into the normal range, by a cube
         const int lift = (a < LDBL_MIN) ? (3 * ((LDBL_MANT_DIG + 2) / 3)) : 0;
         const long double value =
-            (lift > 0) ? (a * d_internal_math_ld_pow2(lift)) : a;
+            (lift > 0) ? (a * d_internal_math_pow2_ldbl(lift)) : a;
         // value = M 2^E with M in [1, 2), and E = 3q + j with j in 0 to 2
-        const struct dj_internal_math_ld_binade b =
-            d_internal_math_ld_binade_of(value);
+        const struct dj_internal_math_binade_ldbl b =
+            d_internal_math_binade_of_ldbl(value);
         const int q = (b.exponent >= 0) ? (b.exponent / 3)
                                         : -((2 - b.exponent) / 3);
         const long double m =
-            (value / b.power) * d_internal_math_ld_pow2(b.exponent - (3 * q));
+            (value / b.power) * d_internal_math_pow2_ldbl(b.exponent - (3 * q));
         // the root of m, in [1, 2], times 2^q: a normal value, exactly
         const long double root =
-            d_internal_math_ld_cbrt_unit(m) *
-            d_internal_math_ld_pow2(q - (lift / 3));
+            d_internal_math_cbrt_unit_ldbl(m) *
+            d_internal_math_pow2_ldbl(q - (lift / 3));
 
         if (negative)
         {
@@ -2223,7 +2223,7 @@ d_math_ld_cbrt_c(
 }
 
 D_MATH_FN_RT long double
-d_math_ld_cbrt(
+d_math_cbrt_ldbl(
     long double _x
 )
 {
@@ -2231,7 +2231,7 @@ d_math_ld_cbrt(
     return std::cbrt(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no cbrt: the pure-arithmetic form serves
-    return d_math_ld_cbrt_c(_x);
+    return d_math_cbrt_c_ldbl(_x);
 #else
     return cbrtl(_x);
 #endif
@@ -2255,14 +2255,14 @@ d_math_ld_cbrt(
 // is the C library's.
 
 D_MATH_FN long double
-d_math_ld_pow_c(
+d_math_pow_c_ldbl(
     long double _x,
     long double _y
 )
 {
     const long double y   = (long double)_y;
-    const bool        odd = d_internal_math_ld_is_odd(y);
-    const long double inf = d_internal_math_ld_infinity();
+    const bool        odd = d_internal_math_is_odd_ldbl(y);
+    const long double inf = d_internal_math_infinity_ldbl();
 
     // x^+-0 = 1 and 1^y = 1, NaN or not
     if ( (_y == (long double)0) ||
@@ -2287,7 +2287,7 @@ d_math_ld_pow_c(
     // kept only by an odd y
     if (_x == (long double)0)
     {
-        const bool minus = odd && d_internal_math_ld_negative(_x);
+        const bool minus = odd && d_internal_math_negative_ldbl(_x);
 
         if (_y < (long double)0)
         {
@@ -2333,17 +2333,17 @@ d_math_ld_pow_c(
 
     // a negative x has a power only for an integer y
     if ( (_x < (long double)0) &&
-         !d_internal_math_ld_is_integer(y) )
+         !d_internal_math_is_integer_ldbl(y) )
     {
-        return d_internal_math_ld_nan();
+        return d_internal_math_nan_ldbl();
     }
 
     {
         const long double at = (_x < (long double)0) ? -_x : _x;
         const long double a = (long double)at;
         // |x| = m 2^e, m in [1/sqrt(2), sqrt(2)], exactly
-        const struct dj_internal_math_ld_log_arg arg =
-            d_internal_math_ld_log_arg_of(at);
+        const struct dj_internal_math_log_arg_ldbl arg =
+            d_internal_math_log_arg_of_ldbl(at);
         // 2^v is +inf from v = top and below half the least subnormal from
         // v = bottom; past reach, either way, in v or in log's units
         const long double top    = (long double)(LDBL_MAX_EXP + 1);
@@ -2363,7 +2363,7 @@ d_math_ld_pow_c(
         }
         else if (_y == (long double)0.5)
         {
-            r = d_math_ld_sqrt_c(at);
+            r = d_math_sqrt_c_ldbl(at);
         }
         else if (arg.m == 1.0L)
         {
@@ -2377,8 +2377,8 @@ d_math_ld_pow_c(
             }
             else
             {
-                const struct dj_internal_math_ld_pair v =
-                    d_internal_math_ld_product_exact(e, y);
+                const struct dj_internal_math_pair_ldbl v =
+                    d_internal_math_product_exact_ldbl(e, y);
 
                 if (v.high > top)
                 {
@@ -2390,8 +2390,8 @@ d_math_ld_pow_c(
                 }
                 else
                 {
-                    r = d_internal_math_ld_exp_scale(
-                        d_internal_math_ld_exp2_pair_split_of(v));
+                    r = d_internal_math_exp_scale_ldbl(
+                        d_internal_math_exp2_pair_split_of_ldbl(v));
                 }
             }
         }
@@ -2400,30 +2400,30 @@ d_math_ld_pow_c(
             // 1/x = (1/m) 2^-e, 1/m in [1/sqrt(2), sqrt(2)]: the quotient
             // and its remainder, both exact
             const long double quotient = 1.0L / arg.m;
-            const struct dj_internal_math_ld_pair p =
-                d_internal_math_ld_product_exact(quotient, arg.m);
-            struct dj_internal_math_ld_exp_split split = { 1.0L, 0.0L, 0 };
+            const struct dj_internal_math_pair_ldbl p =
+                d_internal_math_product_exact_ldbl(quotient, arg.m);
+            struct dj_internal_math_exp_split_ldbl split = { 1.0L, 0.0L, 0 };
 
             split.y    = quotient;
             split.y_lo = ((1.0L - p.high) - p.low) / arg.m;
             split.k    = -arg.exponent;
-            r          = d_internal_math_ld_exp_scale(split);
+            r          = d_internal_math_exp_scale_ldbl(split);
         }
         else
         {
-            const struct dj_internal_math_ld_exact_power exact =
-                d_internal_math_ld_exact_power_of(a, y);
+            const struct dj_internal_math_exact_power_ldbl exact =
+                d_internal_math_exact_power_of_ldbl(a, y);
 
             if (exact.exact)
             {
-                r = d_internal_math_ld_exp_scale(exact.value);
+                r = d_internal_math_exp_scale_ldbl(exact.value);
             }
             else
             {
                 // exp(y log x), y log x as a pair: past the reach, a zero or
                 // an infinity by its sign, which keeps the product finite
-                const struct dj_internal_math_ld_pair l =
-                    d_internal_math_ld_log_accurate_of(arg.exponent, arg.m);
+                const struct dj_internal_math_pair_ldbl l =
+                    d_internal_math_log_accurate_of_ldbl(arg.exponent, arg.m);
                 const long double size = (l.high < 0.0L) ? -l.high : l.high;
 
                 if ( (y > (reach / size)) ||
@@ -2433,10 +2433,10 @@ d_math_ld_pow_c(
                 }
                 else
                 {
-                    const struct dj_internal_math_ld_pair yl =
-                        d_internal_math_ld_product_exact(y, l.high);
-                    const struct dj_internal_math_ld_pair w =
-                        d_internal_math_ld_two_sum(yl.high,
+                    const struct dj_internal_math_pair_ldbl yl =
+                        d_internal_math_product_exact_ldbl(y, l.high);
+                    const struct dj_internal_math_pair_ldbl w =
+                        d_internal_math_two_sum_ldbl(yl.high,
                                                    yl.low + (y * l.low));
 
                     // as exp_c: well past the largest finite result, and
@@ -2451,8 +2451,8 @@ d_math_ld_pow_c(
                     }
                     else
                     {
-                        r = d_internal_math_ld_exp_scale(
-                            d_internal_math_ld_exp_pair_split_of(w));
+                        r = d_internal_math_exp_scale_ldbl(
+                            d_internal_math_exp_pair_split_of_ldbl(w));
                     }
                 }
             }
@@ -2469,7 +2469,7 @@ d_math_ld_pow_c(
 }
 
 D_MATH_FN_RT long double
-d_math_ld_pow(
+d_math_pow_ldbl(
     long double _x,
     long double _y
 )
@@ -2497,7 +2497,7 @@ d_math_ld_pow(
 // the C library's; C++ has it from C++11, and before, hypot is hypot_c.
 
 D_MATH_FN long double
-d_math_ld_hypot_c(
+d_math_hypot_c_ldbl(
     long double _x,
     long double _y
 )
@@ -2508,7 +2508,7 @@ d_math_ld_hypot_c(
          (_y > LDBL_MAX)  ||
          (_y < -LDBL_MAX) )
     {
-        return d_internal_math_ld_infinity();
+        return d_internal_math_infinity_ldbl();
     }
 
     // NaN otherwise gives NaN: the argument itself, as in pow_c
@@ -2538,15 +2538,15 @@ d_math_ld_hypot_c(
             // a = M 2^E, M in [1, 2), a subnormal lifted into the normal
             // range first; 2^s takes a into [1, 2), and b with it, exactly
             const int lift = (a < LDBL_MIN) ? LDBL_MANT_DIG : 0;
-            const struct dj_internal_math_ld_binade e =
-                d_internal_math_ld_binade_of(
-                    (lift > 0) ? (a * d_internal_math_ld_pow2(lift)) : a);
+            const struct dj_internal_math_binade_ldbl e =
+                d_internal_math_binade_of_ldbl(
+                    (lift > 0) ? (a * d_internal_math_pow2_ldbl(lift)) : a);
             const int s = lift - e.exponent;
-            const long double sa = d_internal_math_ld_scale((long double)a, s);
-            const long double sb = d_internal_math_ld_scale((long double)b, s);
+            const long double sa = d_internal_math_scale_ldbl((long double)a, s);
+            const long double sb = d_internal_math_scale_ldbl((long double)b, s);
 
             // b below 2^-(P + 2) of a: the root is a
-            if (sb < d_internal_math_ld_pow2(-(LDBL_MANT_DIG + 2)))
+            if (sb < d_internal_math_pow2_ldbl(-(LDBL_MANT_DIG + 2)))
             {
                 return a;
             }
@@ -2556,16 +2556,16 @@ d_math_ld_hypot_c(
                 // on the family's values - the largest at most, which only
                 // a in the top binade can pass
                 const long double root =
-                    d_internal_math_ld_hypot_root((sa * sa) + (sb * sb));
+                    d_internal_math_hypot_root_ldbl((sa * sa) + (sb * sb));
                 const bool top =
                     ( ((e.exponent - lift) == (LDBL_MAX_EXP - 1)) &&
-                      (root >= d_internal_math_ld_scale((long double)LDBL_MAX,
+                      (root >= d_internal_math_scale_ldbl((long double)LDBL_MAX,
                                                         s)) );
                 const long double t =
                     top ? LDBL_MAX
-                        : (long double)d_internal_math_ld_scale(root, -s);
+                        : (long double)d_internal_math_scale_ldbl(root, -s);
 
-                return d_internal_math_ld_hypot_settle(
+                return d_internal_math_hypot_settle_ldbl(
                     sa, sb, (long double)t, s);
             }
         }
@@ -2573,7 +2573,7 @@ d_math_ld_hypot_c(
 }
 
 D_MATH_FN_RT long double
-d_math_ld_hypot(
+d_math_hypot_ldbl(
     long double _x,
     long double _y
 )
@@ -2582,7 +2582,7 @@ d_math_ld_hypot(
     return std::hypot(_x, _y);
 #elif defined(__cplusplus)
     // C++ before C++11 has no hypot: the pure-arithmetic form serves
-    return d_math_ld_hypot_c(_x, _y);
+    return d_math_hypot_c_ldbl(_x, _y);
 #else
     return hypotl(_x, _y);
 #endif
@@ -2594,9 +2594,9 @@ d_math_ld_hypot(
 //==============================================================================
 // 5.  ONE NAME FOR EVERY FAMILY (C++)
 //==============================================================================
-// C++ only: the float and long double kernels above under the double
-// kernels' plain names, chosen by argument type, so a C++ template serves
-// float, double and long double alike.
+// C++ only: every family's kernels above under one name, the kernel's
+// own without its family, chosen by argument type, so a C++ template
+// serves float, double and long double alike (S519).
 
 
 D_MATH_FN float
@@ -2604,7 +2604,7 @@ d_math_cbrt_c(
     float _x
 )
 {
-    return d_math_f_cbrt_c(_x);
+    return d_math_cbrt_c_f(_x);
 }
 
 D_MATH_FN_RT float
@@ -2612,7 +2612,7 @@ d_math_cbrt(
     float _x
 )
 {
-    return d_math_f_cbrt(_x);
+    return d_math_cbrt_f(_x);
 }
 
 D_MATH_FN float
@@ -2621,7 +2621,7 @@ d_math_pow_c(
     float _y
 )
 {
-    return d_math_f_pow_c(_x, _y);
+    return d_math_pow_c_f(_x, _y);
 }
 
 D_MATH_FN_RT float
@@ -2630,7 +2630,7 @@ d_math_pow(
     float _y
 )
 {
-    return d_math_f_pow(_x, _y);
+    return d_math_pow_f(_x, _y);
 }
 
 D_MATH_FN float
@@ -2639,7 +2639,7 @@ d_math_hypot_c(
     float _y
 )
 {
-    return d_math_f_hypot_c(_x, _y);
+    return d_math_hypot_c_f(_x, _y);
 }
 
 D_MATH_FN_RT float
@@ -2648,7 +2648,59 @@ d_math_hypot(
     float _y
 )
 {
-    return d_math_f_hypot(_x, _y);
+    return d_math_hypot_f(_x, _y);
+}
+
+D_MATH_FN double
+d_math_cbrt_c(
+    double _x
+)
+{
+    return d_math_cbrt_c_dbl(_x);
+}
+
+D_MATH_FN_RT double
+d_math_cbrt(
+    double _x
+)
+{
+    return d_math_cbrt_dbl(_x);
+}
+
+D_MATH_FN double
+d_math_pow_c(
+    double _x,
+    double _y
+)
+{
+    return d_math_pow_c_dbl(_x, _y);
+}
+
+D_MATH_FN_RT double
+d_math_pow(
+    double _x,
+    double _y
+)
+{
+    return d_math_pow_dbl(_x, _y);
+}
+
+D_MATH_FN double
+d_math_hypot_c(
+    double _x,
+    double _y
+)
+{
+    return d_math_hypot_c_dbl(_x, _y);
+}
+
+D_MATH_FN_RT double
+d_math_hypot(
+    double _x,
+    double _y
+)
+{
+    return d_math_hypot_dbl(_x, _y);
 }
 
 D_MATH_FN long double
@@ -2656,7 +2708,7 @@ d_math_cbrt_c(
     long double _x
 )
 {
-    return d_math_ld_cbrt_c(_x);
+    return d_math_cbrt_c_ldbl(_x);
 }
 
 D_MATH_FN_RT long double
@@ -2664,7 +2716,7 @@ d_math_cbrt(
     long double _x
 )
 {
-    return d_math_ld_cbrt(_x);
+    return d_math_cbrt_ldbl(_x);
 }
 
 D_MATH_FN long double
@@ -2673,7 +2725,7 @@ d_math_pow_c(
     long double _y
 )
 {
-    return d_math_ld_pow_c(_x, _y);
+    return d_math_pow_c_ldbl(_x, _y);
 }
 
 D_MATH_FN_RT long double
@@ -2682,7 +2734,7 @@ d_math_pow(
     long double _y
 )
 {
-    return d_math_ld_pow(_x, _y);
+    return d_math_pow_ldbl(_x, _y);
 }
 
 D_MATH_FN long double
@@ -2691,7 +2743,7 @@ d_math_hypot_c(
     long double _y
 )
 {
-    return d_math_ld_hypot_c(_x, _y);
+    return d_math_hypot_c_ldbl(_x, _y);
 }
 
 D_MATH_FN_RT long double
@@ -2700,7 +2752,7 @@ d_math_hypot(
     long double _y
 )
 {
-    return d_math_ld_hypot(_x, _y);
+    return d_math_hypot_ldbl(_x, _y);
 }
 
 #endif  // __cplusplus

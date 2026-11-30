@@ -21,9 +21,9 @@
 * HOW TO USE
 * ----------
 *   Include it from C or C++, or through the C++ interval templates with a
-* floating-point value type. Make an interval with d_interval_make, its bounds,
-* their openness and its step, then ask it what it contains and how it meets
-* another, as interval.h's integer families do; _f and _ld beside it.
+* floating-point value type. Make an interval with d_interval_make_dbl, its
+* bounds, their openness and its step, then ask it what it contains and how it
+* meets another, as interval.h's integer families do; _f and _ld beside it.
 *
 * OPTIONS
 * -------
@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/c/modules/math/interval_float.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*
@@ -58,7 +58,7 @@ TABLE OF CONTENTS
 2.  THE DOUBLE FAMILY (_d)
     ----------------------
     1.  Layout
-         1.  dj_interval_d
+         1.  dj_interval_dbl
     2.  Internal helpers
     3.  Construction, validity and bounds
     4.  Size and access
@@ -69,7 +69,7 @@ TABLE OF CONTENTS
 3.  THE LONG DOUBLE FAMILY (_ld)
     ----------------------------
     1.  Layout
-         1.  dj_interval_ld
+         1.  dj_interval_ldbl
     2.  Internal helpers
     3.  Construction, validity and bounds
     4.  Size and access
@@ -122,11 +122,11 @@ struct dj_interval_f
 // 1.2    Internal helpers
 //------------------------------------------------------------------------------
 
-// d_internal_interval_f_member
+// d_internal_interval_member_f
 //   a discrete interval's member _index steps past _first: _first + _index *
 // _step, the product formed apart so no compiler fuses it into the sum.
 D_MATH_FN float
-d_internal_interval_f_member(
+d_internal_interval_member_f(
     float        _first,
     float        _step,
     dj_math_umax _index
@@ -145,12 +145,12 @@ d_internal_interval_f_member(
     }
 }
 
-// d_internal_interval_f_snap_finite
+// d_internal_interval_snap_finite_f
 //   the index of the last member at or below a finite _value, for _value >=
 // _first and finite _first and _step: the rounded quotient, settled by
 // testing the members beside it.
 D_MATH_FN dj_math_umax
-d_internal_interval_f_snap_finite(
+d_internal_interval_snap_finite_f(
     float _first,
     float _step,
     float _value
@@ -174,7 +174,7 @@ d_internal_interval_f_snap_finite(
     for (tries = 0;
          ( (tries < 4) &&
            (index > 0u) &&
-           (d_internal_interval_f_member(_first, _step, index) > _value) );
+           (d_internal_interval_member_f(_first, _step, index) > _value) );
          ++tries)
     {
         --index;
@@ -184,7 +184,7 @@ d_internal_interval_f_snap_finite(
     for (tries = 0;
          ( (tries < 4) &&
            (index < D_MATH_UMAX_MAX) &&
-           (d_internal_interval_f_member(_first, _step, index + 1u) <=
+           (d_internal_interval_member_f(_first, _step, index + 1u) <=
             _value) );
          ++tries)
     {
@@ -194,13 +194,13 @@ d_internal_interval_f_snap_finite(
     return index;
 }
 
-// d_internal_interval_f_snap
+// d_internal_interval_snap_f
 //   the index of the last member at or below _value, for _value >= _first.
 // An infinite first member or step leaves one member, the first; members
 // past the largest finite value round to +inf, one member, after the last
 // finite one.
 D_MATH_FN dj_math_umax
-d_internal_interval_f_snap(
+d_internal_interval_snap_f(
     float _first,
     float _step,
     float _value
@@ -218,19 +218,19 @@ d_internal_interval_f_snap(
     if (_value > FLT_MAX)
     {
         const dj_math_umax last =
-            d_internal_interval_f_snap_finite(_first, _step, FLT_MAX);
+            d_internal_interval_snap_finite_f(_first, _step, FLT_MAX);
 
         return (last == D_MATH_UMAX_MAX) ? last : (last + 1u);
     }
 
-    return d_internal_interval_f_snap_finite(_first, _step, _value);
+    return d_internal_interval_snap_finite_f(_first, _step, _value);
 }
 
-// d_internal_interval_f_is_void
+// d_internal_interval_is_void_f
 //   true when the interval is empty on the real line: reversed or NaN
 // bounds, or one point with either bound open.
 D_MATH_FN bool
-d_internal_interval_f_is_void(
+d_internal_interval_is_void_f(
     struct dj_interval_f _interval
 )
 {
@@ -246,7 +246,7 @@ d_internal_interval_f_is_void(
 // least value the interval holds and inclusive_upper the greatest.
 
 D_MATH_FN struct dj_interval_f
-d_interval_f_make(
+d_interval_make_f(
     float    _lower,
     float    _upper,
     unsigned _bounds,
@@ -267,7 +267,7 @@ d_interval_f_make(
 }
 
 D_MATH_FN bool
-d_interval_f_is_valid(
+d_interval_is_valid_f(
     struct dj_interval_f _interval
 )
 {
@@ -276,7 +276,7 @@ d_interval_f_is_valid(
 }
 
 D_MATH_FN bool
-d_interval_f_is_discrete(
+d_interval_is_discrete_f(
     struct dj_interval_f _interval
 )
 {
@@ -284,27 +284,27 @@ d_interval_f_is_discrete(
 }
 
 D_MATH_FN float
-d_interval_f_inclusive_lower(
+d_interval_inclusive_lower_f(
     struct dj_interval_f _interval
 )
 {
     return ((_interval.bounds & D_INTERVAL_LEFT_OPEN) != 0u)
-               ? d_math_f_next_up(_interval.lower)
+               ? d_math_next_up_f(_interval.lower)
                : _interval.lower;
 }
 
 D_MATH_FN float
-d_interval_f_inclusive_upper(
+d_interval_inclusive_upper_f(
     struct dj_interval_f _interval
 )
 {
     return ((_interval.bounds & D_INTERVAL_RIGHT_OPEN) != 0u)
-               ? d_math_f_next_down(_interval.upper)
+               ? d_math_next_down_f(_interval.upper)
                : _interval.upper;
 }
 
 D_MATH_FN bool
-d_interval_f_is_empty(
+d_interval_is_empty_f(
     struct dj_interval_f _interval
 )
 {
@@ -317,8 +317,8 @@ d_interval_f_is_empty(
         return true;
     }
 
-    return !( d_interval_f_inclusive_lower(_interval) <=
-              d_interval_f_inclusive_upper(_interval) );
+    return !( d_interval_inclusive_lower_f(_interval) <=
+              d_interval_inclusive_upper_f(_interval) );
 }
 
 // 1.4    Size and access
@@ -330,71 +330,71 @@ d_interval_f_is_empty(
 // apart. Both counts saturate at D_MATH_UMAX_MAX.
 
 D_MATH_FN float
-d_interval_f_first(
+d_interval_first_f(
     struct dj_interval_f _interval
 )
 {
-    return d_interval_f_inclusive_lower(_interval);
+    return d_interval_inclusive_lower_f(_interval);
 }
 
 D_MATH_FN float
-d_interval_f_last(
+d_interval_last_f(
     struct dj_interval_f _interval
 )
 {
-    const float low  = d_interval_f_inclusive_lower(_interval);
-    const float high = d_interval_f_inclusive_upper(_interval);
+    const float low  = d_interval_inclusive_lower_f(_interval);
+    const float high = d_interval_inclusive_upper_f(_interval);
 
     // a discrete interval ends on its last whole step
     if ( (_interval.step > (float)0) &&
          (low <= high) )
     {
-        return d_internal_interval_f_member(
+        return d_internal_interval_member_f(
                    low,
                    _interval.step,
-                   d_internal_interval_f_snap(low, _interval.step, high));
+                   d_internal_interval_snap_f(low, _interval.step, high));
     }
 
     return high;
 }
 
 D_MATH_FN dj_math_umax
-d_interval_f_count(
+d_interval_count_f(
     struct dj_interval_f _interval
 )
 {
-    const float low  = d_interval_f_inclusive_lower(_interval);
-    const float high = d_interval_f_inclusive_upper(_interval);
+    const float low  = d_interval_inclusive_lower_f(_interval);
+    const float high = d_interval_inclusive_upper_f(_interval);
     dj_math_umax steps = 0u;
 
     // an empty interval counts nothing
-    if (d_interval_f_is_empty(_interval))
+    if (d_interval_is_empty_f(_interval))
     {
         return 0u;
     }
 
     steps = (_interval.step > (float)0)
-                ? d_internal_interval_f_snap(low, _interval.step, high)
-                : d_math_f_steps(low, high);
+                ? d_internal_interval_snap_f(low, _interval.step, high)
+                : d_math_steps_f(low, high);
 
     return (steps == D_MATH_UMAX_MAX) ? steps : (steps + 1u);
 }
 
 D_MATH_FN float
-d_interval_f_at(
+d_interval_at_f(
     struct dj_interval_f _interval,
     dj_math_umax         _index
 )
 {
-    const float low = d_interval_f_inclusive_lower(_interval);
+    const float low = d_interval_inclusive_lower_f(_interval);
 
     // a discrete member, or the value _index steps up
     if (_interval.step > (float)0)
     {
-        return d_internal_interval_f_member(low, _interval.step, _index);
+        return d_internal_interval_member_f(low, _interval.step, _index);
     }
 
-    return d_math_f_advance(low, _index);
+    return d_math_advance_f(low, _index);
 }
 
 // 1.5    Membership and clamping
@@ -407,7 +407,7 @@ d_interval_f_at(
 // NaN clamps to NaN.
 
 D_MATH_FN bool
-d_interval_f_contains_in_range(
+d_interval_contains_in_range_f(
     struct dj_interval_f _interval,
     float                _value
 )
@@ -425,13 +425,13 @@ d_interval_f_contains_in_range(
 }
 
 D_MATH_FN bool
-d_interval_f_contains(
+d_interval_contains_f(
     struct dj_interval_f _interval,
     float                _value
 )
 {
     // outside the bounds is outside the interval
-    if (!d_interval_f_contains_in_range(_interval, _value))
+    if (!d_interval_contains_in_range_f(_interval, _value))
     {
         return false;
     }
@@ -439,12 +439,12 @@ d_interval_f_contains(
     // a discrete member is one of the computed members
     if (_interval.step > (float)0)
     {
-        const float low = d_interval_f_inclusive_lower(_interval);
+        const float low = d_interval_inclusive_lower_f(_interval);
 
-        return ( d_internal_interval_f_member(
+        return ( d_internal_interval_member_f(
                      low,
                      _interval.step,
-                     d_internal_interval_f_snap(low,
+                     d_internal_interval_snap_f(low,
                                                   _interval.step,
                                                   _value)) == _value );
     }
@@ -453,13 +453,13 @@ d_interval_f_contains(
 }
 
 D_MATH_FN float
-d_interval_f_clamp(
+d_interval_clamp_f(
     struct dj_interval_f _interval,
     float                _value
 )
 {
-    const float low  = d_interval_f_inclusive_lower(_interval);
-    const float high = d_interval_f_inclusive_upper(_interval);
+    const float low  = d_interval_inclusive_lower_f(_interval);
+    const float high = d_interval_inclusive_upper_f(_interval);
 
     // NaN has no nearer member
     if (_value != _value)
@@ -476,23 +476,23 @@ d_interval_f_clamp(
     // above the interval: its last value
     if (_value > high)
     {
-        return d_interval_f_last(_interval);
+        return d_interval_last_f(_interval);
     }
 
     // inside a discrete interval: down to a member
     if (_interval.step > (float)0)
     {
-        return d_internal_interval_f_member(
+        return d_internal_interval_member_f(
                    low,
                    _interval.step,
-                   d_internal_interval_f_snap(low, _interval.step, _value));
+                   d_internal_interval_snap_f(low, _interval.step, _value));
     }
 
     return _value;
 }
 
 D_MATH_FN float
-d_interval_f_clamp_nearest(
+d_interval_clamp_nearest_f(
     struct dj_interval_f _interval,
     float                _value
 )
@@ -500,27 +500,27 @@ d_interval_f_clamp_nearest(
     // NaN, a continuous interval, and anything outside one: as clamp
     if ( (_value != _value) ||
          (!(_interval.step > (float)0)) ||
-         (!d_interval_f_contains_in_range(_interval, _value)) )
+         (!d_interval_contains_in_range_f(_interval, _value)) )
     {
-        return d_interval_f_clamp(_interval, _value);
+        return d_interval_clamp_f(_interval, _value);
     }
 
-    const float low = d_interval_f_inclusive_lower(_interval);
-    const float top = d_interval_f_last(_interval);
+    const float low = d_interval_inclusive_lower_f(_interval);
+    const float top = d_interval_last_f(_interval);
 
     // past the last member: the last member
     if ( (_value < low) ||
          (_value >= top) )
     {
-        return d_interval_f_clamp(_interval, _value);
+        return d_interval_clamp_f(_interval, _value);
     }
 
     const dj_math_umax index =
-        d_internal_interval_f_snap(low, _interval.step, _value);
+        d_internal_interval_snap_f(low, _interval.step, _value);
     const float below =
-        d_internal_interval_f_member(low, _interval.step, index);
+        d_internal_interval_member_f(low, _interval.step, index);
     const float above =
-        d_internal_interval_f_member(low, _interval.step, index + 1u);
+        d_internal_interval_member_f(low, _interval.step, index + 1u);
 
     // the member above is nearer, and still inside the interval
     if ( (above <= top) &&
@@ -533,23 +533,23 @@ d_interval_f_clamp_nearest(
 }
 
 D_MATH_FN dj_math_umax
-d_interval_f_index_of(
+d_interval_index_of_f(
     struct dj_interval_f _interval,
     float                _value
 )
 {
     // a value that is not a member has the index one past the last
-    if (!d_interval_f_contains(_interval, _value))
+    if (!d_interval_contains_f(_interval, _value))
     {
-        return d_interval_f_count(_interval);
+        return d_interval_count_f(_interval);
     }
 
     {
-        const float low = d_interval_f_inclusive_lower(_interval);
+        const float low = d_interval_inclusive_lower_f(_interval);
 
         return (_interval.step > (float)0)
-                   ? d_internal_interval_f_snap(low, _interval.step, _value)
-                   : d_math_f_steps(low, _value);
+                   ? d_internal_interval_snap_f(low, _interval.step, _value)
+                   : d_math_steps_f(low, _value);
     }
 }
 
@@ -562,33 +562,33 @@ d_interval_f_index_of(
 // of those.
 
 D_MATH_FN bool
-d_interval_f_overlaps(
+d_interval_overlaps_f(
     struct dj_interval_f _left,
     struct dj_interval_f _right
 )
 {
     // an empty interval shares a position with nothing
-    if ( (d_interval_f_is_empty(_left)) ||
-         (d_interval_f_is_empty(_right)) )
+    if ( (d_interval_is_empty_f(_left)) ||
+         (d_interval_is_empty_f(_right)) )
     {
         return false;
     }
 
-    return !( (d_interval_f_inclusive_upper(_left) <
-               d_interval_f_inclusive_lower(_right)) ||
-              (d_interval_f_inclusive_lower(_left) >
-               d_interval_f_inclusive_upper(_right)) );
+    return !( (d_interval_inclusive_upper_f(_left) <
+               d_interval_inclusive_lower_f(_right)) ||
+              (d_interval_inclusive_lower_f(_left) >
+               d_interval_inclusive_upper_f(_right)) );
 }
 
 D_MATH_FN bool
-d_interval_f_overlaps_continuous(
+d_interval_overlaps_continuous_f(
     struct dj_interval_f _left,
     struct dj_interval_f _right
 )
 {
     // an interval empty on the real line meets nothing
-    if ( (d_internal_interval_f_is_void(_left)) ||
-         (d_internal_interval_f_is_void(_right)) )
+    if ( (d_internal_interval_is_void_f(_left)) ||
+         (d_internal_interval_is_void_f(_right)) )
     {
         return false;
     }
@@ -610,7 +610,7 @@ d_interval_f_overlaps_continuous(
 }
 
 D_MATH_FN bool
-d_interval_f_intersects(
+d_interval_intersects_f(
     struct dj_interval_f _left,
     struct dj_interval_f _right
 )
@@ -619,12 +619,12 @@ d_interval_f_intersects(
     if ( (!(_left.step > (float)0)) &&
          (!(_right.step > (float)0)) )
     {
-        return d_interval_f_overlaps(_left, _right);
+        return d_interval_overlaps_f(_left, _right);
     }
 
     // an empty interval has no member to share
-    if ( (d_interval_f_is_empty(_left)) ||
-         (d_interval_f_is_empty(_right)) )
+    if ( (d_interval_is_empty_f(_left)) ||
+         (d_interval_is_empty_f(_right)) )
     {
         return false;
     }
@@ -637,31 +637,31 @@ d_interval_f_intersects(
                 (_left.step >= _right.step) ) );
         const struct dj_interval_f walk  = left_walks ? _left  : _right;
         const struct dj_interval_f other = left_walks ? _right : _left;
-        const float first = d_interval_f_inclusive_lower(walk);
-        const float low   = (first > d_interval_f_inclusive_lower(other))
+        const float first = d_interval_inclusive_lower_f(walk);
+        const float low   = (first > d_interval_inclusive_lower_f(other))
                               ? first
-                              : d_interval_f_inclusive_lower(other);
-        const float high  = (d_interval_f_last(walk) <
-                           d_interval_f_inclusive_upper(other))
-                              ? d_interval_f_last(walk)
-                              : d_interval_f_inclusive_upper(other);
-        const dj_math_umax total = d_interval_f_count(walk);
-        dj_math_umax index = d_internal_interval_f_snap(first, walk.step, low);
+                              : d_interval_inclusive_lower_f(other);
+        const float high  = (d_interval_last_f(walk) <
+                           d_interval_inclusive_upper_f(other))
+                              ? d_interval_last_f(walk)
+                              : d_interval_inclusive_upper_f(other);
+        const dj_math_umax total = d_interval_count_f(walk);
+        dj_math_umax index = d_internal_interval_snap_f(first, walk.step, low);
 
         // the first member at or above the common part's start
-        if (d_internal_interval_f_member(first, walk.step, index) < low)
+        if (d_internal_interval_member_f(first, walk.step, index) < low)
         {
             ++index;
         }
 
         // every member within the common part, until one is shared
         while ( (index < total) &&
-                (d_internal_interval_f_member(first, walk.step, index) <=
+                (d_internal_interval_member_f(first, walk.step, index) <=
                  high) )
         {
-            if (d_interval_f_contains(
+            if (d_interval_contains_f(
                     other,
-                    d_internal_interval_f_member(first, walk.step, index)))
+                    d_internal_interval_member_f(first, walk.step, index)))
             {
                 return true;
             }
@@ -678,7 +678,7 @@ d_interval_f_intersects(
 // as for the integer families, the terms in long double.
 
 D_MATH_FN struct dj_math_ratio
-d_internal_interval_f_terms(
+d_internal_interval_terms_f(
     float _origin,
     float _end,
     float _value
@@ -699,30 +699,30 @@ d_internal_interval_f_terms(
 }
 
 D_MATH_FN struct dj_math_ratio
-d_interval_f_normalize_terms(
+d_interval_normalize_terms_f(
     struct dj_interval_f _interval,
     float                _value
 )
 {
-    return d_internal_interval_f_terms(_interval.lower,
+    return d_internal_interval_terms_f(_interval.lower,
                                          _interval.upper,
                                          _value);
 }
 
 D_MATH_FN struct dj_math_ratio
-d_interval_f_normalize_effective_terms(
+d_interval_normalize_effective_terms_f(
     struct dj_interval_f _interval,
     float                _value
 )
 {
-    return d_internal_interval_f_terms(
-               d_interval_f_inclusive_lower(_interval),
-               d_interval_f_inclusive_upper(_interval),
+    return d_internal_interval_terms_f(
+               d_interval_inclusive_lower_f(_interval),
+               d_interval_inclusive_upper_f(_interval),
                _value);
 }
 
 D_MATH_FN struct dj_math_ratio
-d_interval_f_normalize_discrete_terms(
+d_interval_normalize_discrete_terms_f(
     struct dj_interval_f _interval,
     float                _value
 )
@@ -730,13 +730,13 @@ d_interval_f_normalize_discrete_terms(
     // a continuous interval normalizes over its inclusive bounds
     if (!(_interval.step > (float)0))
     {
-        return d_interval_f_normalize_effective_terms(_interval, _value);
+        return d_interval_normalize_effective_terms_f(_interval, _value);
     }
 
     struct dj_math_ratio result = { 0.0L, 1.0L };
-    const dj_math_umax   count  = d_interval_f_count(_interval);
+    const dj_math_umax   count  = d_interval_count_f(_interval);
     const float            low    =
-        d_interval_f_inclusive_lower(_interval);
+        d_interval_inclusive_lower_f(_interval);
 
     // one member or none: nothing to spread over
     if (count <= 1u)
@@ -748,7 +748,7 @@ d_interval_f_normalize_discrete_terms(
     // below it, the quotient truncated toward zero, a zero kept +0
     if (_value >= low)
     {
-        result.numerator = (long double)d_internal_interval_f_snap(
+        result.numerator = (long double)d_internal_interval_snap_f(
                                low,
                                _interval.step,
                                _value);
@@ -772,12 +772,12 @@ d_interval_f_normalize_discrete_terms(
 // 1.8    Formatting
 //------------------------------------------------------------------------------
 
-// d_internal_interval_f_put_value
+// d_internal_interval_put_value_f
 //   writes _value at _position as the fewest significant digits (from
 // FLT_DIG) that read back as the same value - 0.1, not 0.10000000000000001 -
 // and returns the position after it.
 D_MATH_FN_RT size_t
-d_internal_interval_f_put_value(
+d_internal_interval_put_value_f(
     char*  _buffer,
     size_t _capacity,
     size_t _position,
@@ -825,7 +825,7 @@ d_internal_interval_f_put_value(
  * @return the length of the whole text, not counting the terminator.
  */
 D_MATH_FN_RT size_t
-d_interval_f_format(
+d_interval_format_f(
     char*                _buffer,
     size_t               _capacity,
     struct dj_interval_f _interval
@@ -840,7 +840,7 @@ d_interval_f_format(
                                                     0u,
                                                     left);
 
-    at = d_internal_interval_f_put_value(_buffer,
+    at = d_internal_interval_put_value_f(_buffer,
                                            _capacity,
                                            at,
                                            _interval.lower);
@@ -849,7 +849,7 @@ d_interval_f_format(
     if (_interval.step > (float)0)
     {
         at = d_internal_interval_put_char(_buffer, _capacity, at, ':');
-        at = d_internal_interval_f_put_value(_buffer,
+        at = d_internal_interval_put_value_f(_buffer,
                                                _capacity,
                                                at,
                                                _interval.step);
@@ -861,7 +861,7 @@ d_interval_f_format(
         at = d_internal_interval_put_char(_buffer, _capacity, at, ' ');
     }
 
-    at = d_internal_interval_f_put_value(_buffer,
+    at = d_internal_interval_put_value_f(_buffer,
                                            _capacity,
                                            at,
                                            _interval.upper);
@@ -878,9 +878,9 @@ d_interval_f_format(
 // 2.1    Layout
 //------------------------------------------------------------------------------
 // 2.1.1
-// dj_interval_d
+// dj_interval_dbl
 //   struct: an interval over double.
-struct dj_interval_d
+struct dj_interval_dbl
 {
     double      lower;   // the lower bound
     double      upper;   // the upper bound
@@ -891,11 +891,11 @@ struct dj_interval_d
 // 2.2    Internal helpers
 //------------------------------------------------------------------------------
 
-// d_internal_interval_member
+// d_internal_interval_member_dbl
 //   a discrete interval's member _index steps past _first: _first + _index *
 // _step, the product formed apart so no compiler fuses it into the sum.
 D_MATH_FN double
-d_internal_interval_member(
+d_internal_interval_member_dbl(
     double       _first,
     double       _step,
     dj_math_umax _index
@@ -914,12 +914,12 @@ d_internal_interval_member(
     }
 }
 
-// d_internal_interval_snap_finite
+// d_internal_interval_snap_finite_dbl
 //   the index of the last member at or below a finite _value, for _value >=
 // _first and finite _first and _step: the rounded quotient, settled by
 // testing the members beside it.
 D_MATH_FN dj_math_umax
-d_internal_interval_snap_finite(
+d_internal_interval_snap_finite_dbl(
     double _first,
     double _step,
     double _value
@@ -943,7 +943,7 @@ d_internal_interval_snap_finite(
     for (tries = 0;
          ( (tries < 4) &&
            (index > 0u) &&
-           (d_internal_interval_member(_first, _step, index) > _value) );
+           (d_internal_interval_member_dbl(_first, _step, index) > _value) );
          ++tries)
     {
         --index;
@@ -953,7 +953,7 @@ d_internal_interval_snap_finite(
     for (tries = 0;
          ( (tries < 4) &&
            (index < D_MATH_UMAX_MAX) &&
-           (d_internal_interval_member(_first, _step, index + 1u) <=
+           (d_internal_interval_member_dbl(_first, _step, index + 1u) <=
             _value) );
          ++tries)
     {
@@ -963,13 +963,13 @@ d_internal_interval_snap_finite(
     return index;
 }
 
-// d_internal_interval_snap
+// d_internal_interval_snap_dbl
 //   the index of the last member at or below _value, for _value >= _first.
 // An infinite first member or step leaves one member, the first; members
 // past the largest finite value round to +inf, one member, after the last
 // finite one.
 D_MATH_FN dj_math_umax
-d_internal_interval_snap(
+d_internal_interval_snap_dbl(
     double _first,
     double _step,
     double _value
@@ -987,20 +987,20 @@ d_internal_interval_snap(
     if (_value > DBL_MAX)
     {
         const dj_math_umax last =
-            d_internal_interval_snap_finite(_first, _step, DBL_MAX);
+            d_internal_interval_snap_finite_dbl(_first, _step, DBL_MAX);
 
         return (last == D_MATH_UMAX_MAX) ? last : (last + 1u);
     }
 
-    return d_internal_interval_snap_finite(_first, _step, _value);
+    return d_internal_interval_snap_finite_dbl(_first, _step, _value);
 }
 
-// d_internal_interval_is_void
+// d_internal_interval_is_void_dbl
 //   true when the interval is empty on the real line: reversed or NaN
 // bounds, or one point with either bound open.
 D_MATH_FN bool
-d_internal_interval_is_void(
-    struct dj_interval_d _interval
+d_internal_interval_is_void_dbl(
+    struct dj_interval_dbl _interval
 )
 {
     return ( (!(_interval.lower <= _interval.upper)) ||
@@ -1014,15 +1014,15 @@ d_internal_interval_is_void(
 // value (float_order.h's next_up and next_down), so inclusive_lower is the
 // least value the interval holds and inclusive_upper the greatest.
 
-D_MATH_FN struct dj_interval_d
-d_interval_make(
+D_MATH_FN struct dj_interval_dbl
+d_interval_make_dbl(
     double   _lower,
     double   _upper,
     unsigned _bounds,
     double   _step
 )
 {
-    struct dj_interval_d result = { (double)0,
+    struct dj_interval_dbl result = { (double)0,
                                       (double)0,
                                       (double)0,
                                       0u };
@@ -1036,8 +1036,8 @@ d_interval_make(
 }
 
 D_MATH_FN bool
-d_interval_is_valid(
-    struct dj_interval_d _interval
+d_interval_is_valid_dbl(
+    struct dj_interval_dbl _interval
 )
 {
     return ( (_interval.lower <= _interval.upper) &&
@@ -1045,36 +1045,36 @@ d_interval_is_valid(
 }
 
 D_MATH_FN bool
-d_interval_is_discrete(
-    struct dj_interval_d _interval
+d_interval_is_discrete_dbl(
+    struct dj_interval_dbl _interval
 )
 {
     return (_interval.step > (double)0);
 }
 
 D_MATH_FN double
-d_interval_inclusive_lower(
-    struct dj_interval_d _interval
+d_interval_inclusive_lower_dbl(
+    struct dj_interval_dbl _interval
 )
 {
     return ((_interval.bounds & D_INTERVAL_LEFT_OPEN) != 0u)
-               ? d_math_next_up(_interval.lower)
+               ? d_math_next_up_dbl(_interval.lower)
                : _interval.lower;
 }
 
 D_MATH_FN double
-d_interval_inclusive_upper(
-    struct dj_interval_d _interval
+d_interval_inclusive_upper_dbl(
+    struct dj_interval_dbl _interval
 )
 {
     return ((_interval.bounds & D_INTERVAL_RIGHT_OPEN) != 0u)
-               ? d_math_next_down(_interval.upper)
+               ? d_math_next_down_dbl(_interval.upper)
                : _interval.upper;
 }
 
 D_MATH_FN bool
-d_interval_is_empty(
-    struct dj_interval_d _interval
+d_interval_is_empty_dbl(
+    struct dj_interval_dbl _interval
 )
 {
     // an open bound at an infinity excludes it, and nothing lies beyond it
@@ -1086,8 +1086,8 @@ d_interval_is_empty(
         return true;
     }
 
-    return !( d_interval_inclusive_lower(_interval) <=
-              d_interval_inclusive_upper(_interval) );
+    return !( d_interval_inclusive_lower_dbl(_interval) <=
+              d_interval_inclusive_upper_dbl(_interval) );
 }
 
 // 2.4    Size and access
@@ -1099,71 +1099,71 @@ d_interval_is_empty(
 // apart. Both counts saturate at D_MATH_UMAX_MAX.
 
 D_MATH_FN double
-d_interval_first(
-    struct dj_interval_d _interval
+d_interval_first_dbl(
+    struct dj_interval_dbl _interval
 )
 {
-    return d_interval_inclusive_lower(_interval);
+    return d_interval_inclusive_lower_dbl(_interval);
 }
 
 D_MATH_FN double
-d_interval_last(
-    struct dj_interval_d _interval
+d_interval_last_dbl(
+    struct dj_interval_dbl _interval
 )
 {
-    const double low  = d_interval_inclusive_lower(_interval);
-    const double high = d_interval_inclusive_upper(_interval);
+    const double low  = d_interval_inclusive_lower_dbl(_interval);
+    const double high = d_interval_inclusive_upper_dbl(_interval);
 
     // a discrete interval ends on its last whole step
     if ( (_interval.step > (double)0) &&
          (low <= high) )
     {
-        return d_internal_interval_member(
+        return d_internal_interval_member_dbl(
                    low,
                    _interval.step,
-                   d_internal_interval_snap(low, _interval.step, high));
+                   d_internal_interval_snap_dbl(low, _interval.step, high));
     }
 
     return high;
 }
 
 D_MATH_FN dj_math_umax
-d_interval_count(
-    struct dj_interval_d _interval
+d_interval_count_dbl(
+    struct dj_interval_dbl _interval
 )
 {
-    const double low  = d_interval_inclusive_lower(_interval);
-    const double high = d_interval_inclusive_upper(_interval);
+    const double low  = d_interval_inclusive_lower_dbl(_interval);
+    const double high = d_interval_inclusive_upper_dbl(_interval);
     dj_math_umax steps = 0u;
 
     // an empty interval counts nothing
-    if (d_interval_is_empty(_interval))
+    if (d_interval_is_empty_dbl(_interval))
     {
         return 0u;
     }
 
     steps = (_interval.step > (double)0)
-                ? d_internal_interval_snap(low, _interval.step, high)
-                : d_math_steps(low, high);
+                ? d_internal_interval_snap_dbl(low, _interval.step, high)
+                : d_math_steps_dbl(low, high);
 
     return (steps == D_MATH_UMAX_MAX) ? steps : (steps + 1u);
 }
 
 D_MATH_FN double
-d_interval_at(
-    struct dj_interval_d _interval,
-    dj_math_umax         _index
+d_interval_at_dbl(
+    struct dj_interval_dbl _interval,
+    dj_math_umax           _index
 )
 {
-    const double low = d_interval_inclusive_lower(_interval);
+    const double low = d_interval_inclusive_lower_dbl(_interval);
 
     // a discrete member, or the value _index steps up
     if (_interval.step > (double)0)
     {
-        return d_internal_interval_member(low, _interval.step, _index);
+        return d_internal_interval_member_dbl(low, _interval.step, _index);
     }
 
-    return d_math_advance(low, _index);
+    return d_math_advance_dbl(low, _index);
 }
 
 // 2.5    Membership and clamping
@@ -1176,9 +1176,9 @@ d_interval_at(
 // NaN clamps to NaN.
 
 D_MATH_FN bool
-d_interval_contains_in_range(
-    struct dj_interval_d _interval,
-    double               _value
+d_interval_contains_in_range_dbl(
+    struct dj_interval_dbl _interval,
+    double                 _value
 )
 {
     const bool left_ok =
@@ -1194,13 +1194,13 @@ d_interval_contains_in_range(
 }
 
 D_MATH_FN bool
-d_interval_contains(
-    struct dj_interval_d _interval,
-    double               _value
+d_interval_contains_dbl(
+    struct dj_interval_dbl _interval,
+    double                 _value
 )
 {
     // outside the bounds is outside the interval
-    if (!d_interval_contains_in_range(_interval, _value))
+    if (!d_interval_contains_in_range_dbl(_interval, _value))
     {
         return false;
     }
@@ -1208,12 +1208,12 @@ d_interval_contains(
     // a discrete member is one of the computed members
     if (_interval.step > (double)0)
     {
-        const double low = d_interval_inclusive_lower(_interval);
+        const double low = d_interval_inclusive_lower_dbl(_interval);
 
-        return ( d_internal_interval_member(
+        return ( d_internal_interval_member_dbl(
                      low,
                      _interval.step,
-                     d_internal_interval_snap(low,
+                     d_internal_interval_snap_dbl(low,
                                                   _interval.step,
                                                   _value)) == _value );
     }
@@ -1222,13 +1222,13 @@ d_interval_contains(
 }
 
 D_MATH_FN double
-d_interval_clamp(
-    struct dj_interval_d _interval,
-    double               _value
+d_interval_clamp_dbl(
+    struct dj_interval_dbl _interval,
+    double                 _value
 )
 {
-    const double low  = d_interval_inclusive_lower(_interval);
-    const double high = d_interval_inclusive_upper(_interval);
+    const double low  = d_interval_inclusive_lower_dbl(_interval);
+    const double high = d_interval_inclusive_upper_dbl(_interval);
 
     // NaN has no nearer member
     if (_value != _value)
@@ -1245,51 +1245,51 @@ d_interval_clamp(
     // above the interval: its last value
     if (_value > high)
     {
-        return d_interval_last(_interval);
+        return d_interval_last_dbl(_interval);
     }
 
     // inside a discrete interval: down to a member
     if (_interval.step > (double)0)
     {
-        return d_internal_interval_member(
+        return d_internal_interval_member_dbl(
                    low,
                    _interval.step,
-                   d_internal_interval_snap(low, _interval.step, _value));
+                   d_internal_interval_snap_dbl(low, _interval.step, _value));
     }
 
     return _value;
 }
 
 D_MATH_FN double
-d_interval_clamp_nearest(
-    struct dj_interval_d _interval,
-    double               _value
+d_interval_clamp_nearest_dbl(
+    struct dj_interval_dbl _interval,
+    double                 _value
 )
 {
     // NaN, a continuous interval, and anything outside one: as clamp
     if ( (_value != _value) ||
          (!(_interval.step > (double)0)) ||
-         (!d_interval_contains_in_range(_interval, _value)) )
+         (!d_interval_contains_in_range_dbl(_interval, _value)) )
     {
-        return d_interval_clamp(_interval, _value);
+        return d_interval_clamp_dbl(_interval, _value);
     }
 
-    const double low = d_interval_inclusive_lower(_interval);
-    const double top = d_interval_last(_interval);
+    const double low = d_interval_inclusive_lower_dbl(_interval);
+    const double top = d_interval_last_dbl(_interval);
 
     // past the last member: the last member
     if ( (_value < low) ||
          (_value >= top) )
     {
-        return d_interval_clamp(_interval, _value);
+        return d_interval_clamp_dbl(_interval, _value);
     }
 
     const dj_math_umax index =
-        d_internal_interval_snap(low, _interval.step, _value);
+        d_internal_interval_snap_dbl(low, _interval.step, _value);
     const double below =
-        d_internal_interval_member(low, _interval.step, index);
+        d_internal_interval_member_dbl(low, _interval.step, index);
     const double above =
-        d_internal_interval_member(low, _interval.step, index + 1u);
+        d_internal_interval_member_dbl(low, _interval.step, index + 1u);
 
     // the member above is nearer, and still inside the interval
     if ( (above <= top) &&
@@ -1302,23 +1302,23 @@ d_interval_clamp_nearest(
 }
 
 D_MATH_FN dj_math_umax
-d_interval_index_of(
-    struct dj_interval_d _interval,
-    double               _value
+d_interval_index_of_dbl(
+    struct dj_interval_dbl _interval,
+    double                 _value
 )
 {
     // a value that is not a member has the index one past the last
-    if (!d_interval_contains(_interval, _value))
+    if (!d_interval_contains_dbl(_interval, _value))
     {
-        return d_interval_count(_interval);
+        return d_interval_count_dbl(_interval);
     }
 
     {
-        const double low = d_interval_inclusive_lower(_interval);
+        const double low = d_interval_inclusive_lower_dbl(_interval);
 
         return (_interval.step > (double)0)
-                   ? d_internal_interval_snap(low, _interval.step, _value)
-                   : d_math_steps(low, _value);
+                   ? d_internal_interval_snap_dbl(low, _interval.step, _value)
+                   : d_math_steps_dbl(low, _value);
     }
 }
 
@@ -1331,33 +1331,33 @@ d_interval_index_of(
 // of those.
 
 D_MATH_FN bool
-d_interval_overlaps(
-    struct dj_interval_d _left,
-    struct dj_interval_d _right
+d_interval_overlaps_dbl(
+    struct dj_interval_dbl _left,
+    struct dj_interval_dbl _right
 )
 {
     // an empty interval shares a position with nothing
-    if ( (d_interval_is_empty(_left)) ||
-         (d_interval_is_empty(_right)) )
+    if ( (d_interval_is_empty_dbl(_left)) ||
+         (d_interval_is_empty_dbl(_right)) )
     {
         return false;
     }
 
-    return !( (d_interval_inclusive_upper(_left) <
-               d_interval_inclusive_lower(_right)) ||
-              (d_interval_inclusive_lower(_left) >
-               d_interval_inclusive_upper(_right)) );
+    return !( (d_interval_inclusive_upper_dbl(_left) <
+               d_interval_inclusive_lower_dbl(_right)) ||
+              (d_interval_inclusive_lower_dbl(_left) >
+               d_interval_inclusive_upper_dbl(_right)) );
 }
 
 D_MATH_FN bool
-d_interval_overlaps_continuous(
-    struct dj_interval_d _left,
-    struct dj_interval_d _right
+d_interval_overlaps_continuous_dbl(
+    struct dj_interval_dbl _left,
+    struct dj_interval_dbl _right
 )
 {
     // an interval empty on the real line meets nothing
-    if ( (d_internal_interval_is_void(_left)) ||
-         (d_internal_interval_is_void(_right)) )
+    if ( (d_internal_interval_is_void_dbl(_left)) ||
+         (d_internal_interval_is_void_dbl(_right)) )
     {
         return false;
     }
@@ -1379,21 +1379,21 @@ d_interval_overlaps_continuous(
 }
 
 D_MATH_FN bool
-d_interval_intersects(
-    struct dj_interval_d _left,
-    struct dj_interval_d _right
+d_interval_intersects_dbl(
+    struct dj_interval_dbl _left,
+    struct dj_interval_dbl _right
 )
 {
     // two continuous intervals share a value where their ranges meet
     if ( (!(_left.step > (double)0)) &&
          (!(_right.step > (double)0)) )
     {
-        return d_interval_overlaps(_left, _right);
+        return d_interval_overlaps_dbl(_left, _right);
     }
 
     // an empty interval has no member to share
-    if ( (d_interval_is_empty(_left)) ||
-         (d_interval_is_empty(_right)) )
+    if ( (d_interval_is_empty_dbl(_left)) ||
+         (d_interval_is_empty_dbl(_right)) )
     {
         return false;
     }
@@ -1404,33 +1404,33 @@ d_interval_intersects(
             ( (_left.step > (double)0) &&
               ( (!(_right.step > (double)0)) ||
                 (_left.step >= _right.step) ) );
-        const struct dj_interval_d walk  = left_walks ? _left  : _right;
-        const struct dj_interval_d other = left_walks ? _right : _left;
-        const double first = d_interval_inclusive_lower(walk);
-        const double low   = (first > d_interval_inclusive_lower(other))
+        const struct dj_interval_dbl walk  = left_walks ? _left  : _right;
+        const struct dj_interval_dbl other = left_walks ? _right : _left;
+        const double first = d_interval_inclusive_lower_dbl(walk);
+        const double low   = (first > d_interval_inclusive_lower_dbl(other))
                               ? first
-                              : d_interval_inclusive_lower(other);
-        const double high  = (d_interval_last(walk) <
-                           d_interval_inclusive_upper(other))
-                              ? d_interval_last(walk)
-                              : d_interval_inclusive_upper(other);
-        const dj_math_umax total = d_interval_count(walk);
-        dj_math_umax index = d_internal_interval_snap(first, walk.step, low);
+                              : d_interval_inclusive_lower_dbl(other);
+        const double high  = (d_interval_last_dbl(walk) <
+                           d_interval_inclusive_upper_dbl(other))
+                              ? d_interval_last_dbl(walk)
+                              : d_interval_inclusive_upper_dbl(other);
+        const dj_math_umax total = d_interval_count_dbl(walk);
+        dj_math_umax index = d_internal_interval_snap_dbl(first, walk.step, low);
 
         // the first member at or above the common part's start
-        if (d_internal_interval_member(first, walk.step, index) < low)
+        if (d_internal_interval_member_dbl(first, walk.step, index) < low)
         {
             ++index;
         }
 
         // every member within the common part, until one is shared
         while ( (index < total) &&
-                (d_internal_interval_member(first, walk.step, index) <=
+                (d_internal_interval_member_dbl(first, walk.step, index) <=
                  high) )
         {
-            if (d_interval_contains(
+            if (d_interval_contains_dbl(
                     other,
-                    d_internal_interval_member(first, walk.step, index)))
+                    d_internal_interval_member_dbl(first, walk.step, index)))
             {
                 return true;
             }
@@ -1447,7 +1447,7 @@ d_interval_intersects(
 // as for the integer families, the terms in long double.
 
 D_MATH_FN struct dj_math_ratio
-d_internal_interval_terms(
+d_internal_interval_terms_dbl(
     double _origin,
     double _end,
     double _value
@@ -1468,44 +1468,44 @@ d_internal_interval_terms(
 }
 
 D_MATH_FN struct dj_math_ratio
-d_interval_normalize_terms(
-    struct dj_interval_d _interval,
-    double               _value
+d_interval_normalize_terms_dbl(
+    struct dj_interval_dbl _interval,
+    double                 _value
 )
 {
-    return d_internal_interval_terms(_interval.lower,
+    return d_internal_interval_terms_dbl(_interval.lower,
                                          _interval.upper,
                                          _value);
 }
 
 D_MATH_FN struct dj_math_ratio
-d_interval_normalize_effective_terms(
-    struct dj_interval_d _interval,
-    double               _value
+d_interval_normalize_effective_terms_dbl(
+    struct dj_interval_dbl _interval,
+    double                 _value
 )
 {
-    return d_internal_interval_terms(
-               d_interval_inclusive_lower(_interval),
-               d_interval_inclusive_upper(_interval),
+    return d_internal_interval_terms_dbl(
+               d_interval_inclusive_lower_dbl(_interval),
+               d_interval_inclusive_upper_dbl(_interval),
                _value);
 }
 
 D_MATH_FN struct dj_math_ratio
-d_interval_normalize_discrete_terms(
-    struct dj_interval_d _interval,
-    double               _value
+d_interval_normalize_discrete_terms_dbl(
+    struct dj_interval_dbl _interval,
+    double                 _value
 )
 {
     // a continuous interval normalizes over its inclusive bounds
     if (!(_interval.step > (double)0))
     {
-        return d_interval_normalize_effective_terms(_interval, _value);
+        return d_interval_normalize_effective_terms_dbl(_interval, _value);
     }
 
     struct dj_math_ratio result = { 0.0L, 1.0L };
-    const dj_math_umax   count  = d_interval_count(_interval);
+    const dj_math_umax   count  = d_interval_count_dbl(_interval);
     const double            low    =
-        d_interval_inclusive_lower(_interval);
+        d_interval_inclusive_lower_dbl(_interval);
 
     // one member or none: nothing to spread over
     if (count <= 1u)
@@ -1517,7 +1517,7 @@ d_interval_normalize_discrete_terms(
     // below it, the quotient truncated toward zero, a zero kept +0
     if (_value >= low)
     {
-        result.numerator = (long double)d_internal_interval_snap(
+        result.numerator = (long double)d_internal_interval_snap_dbl(
                                low,
                                _interval.step,
                                _value);
@@ -1541,12 +1541,12 @@ d_interval_normalize_discrete_terms(
 // 2.8    Formatting
 //------------------------------------------------------------------------------
 
-// d_internal_interval_put_value
+// d_internal_interval_put_value_dbl
 //   writes _value at _position as the fewest significant digits (from
 // DBL_DIG) that read back as the same value - 0.1, not 0.10000000000000001 -
 // and returns the position after it.
 D_MATH_FN_RT size_t
-d_internal_interval_put_value(
+d_internal_interval_put_value_dbl(
     char*  _buffer,
     size_t _capacity,
     size_t _position,
@@ -1594,10 +1594,10 @@ d_internal_interval_put_value(
  * @return the length of the whole text, not counting the terminator.
  */
 D_MATH_FN_RT size_t
-d_interval_format(
-    char*                _buffer,
-    size_t               _capacity,
-    struct dj_interval_d _interval
+d_interval_format_dbl(
+    char*                  _buffer,
+    size_t                 _capacity,
+    struct dj_interval_dbl _interval
 )
 {
     const char left  =
@@ -1609,7 +1609,7 @@ d_interval_format(
                                                     0u,
                                                     left);
 
-    at = d_internal_interval_put_value(_buffer,
+    at = d_internal_interval_put_value_dbl(_buffer,
                                            _capacity,
                                            at,
                                            _interval.lower);
@@ -1618,7 +1618,7 @@ d_interval_format(
     if (_interval.step > (double)0)
     {
         at = d_internal_interval_put_char(_buffer, _capacity, at, ':');
-        at = d_internal_interval_put_value(_buffer,
+        at = d_internal_interval_put_value_dbl(_buffer,
                                                _capacity,
                                                at,
                                                _interval.step);
@@ -1630,7 +1630,7 @@ d_interval_format(
         at = d_internal_interval_put_char(_buffer, _capacity, at, ' ');
     }
 
-    at = d_internal_interval_put_value(_buffer,
+    at = d_internal_interval_put_value_dbl(_buffer,
                                            _capacity,
                                            at,
                                            _interval.upper);
@@ -1647,9 +1647,9 @@ d_interval_format(
 // 3.1    Layout
 //------------------------------------------------------------------------------
 // 3.1.1
-// dj_interval_ld
+// dj_interval_ldbl
 //   struct: an interval over long double.
-struct dj_interval_ld
+struct dj_interval_ldbl
 {
     long double      lower;   // the lower bound
     long double      upper;   // the upper bound
@@ -1660,11 +1660,11 @@ struct dj_interval_ld
 // 3.2    Internal helpers
 //------------------------------------------------------------------------------
 
-// d_internal_interval_ld_member
+// d_internal_interval_member_ldbl
 //   a discrete interval's member _index steps past _first: _first + _index *
 // _step, the product formed apart so no compiler fuses it into the sum.
 D_MATH_FN long double
-d_internal_interval_ld_member(
+d_internal_interval_member_ldbl(
     long double  _first,
     long double  _step,
     dj_math_umax _index
@@ -1683,12 +1683,12 @@ d_internal_interval_ld_member(
     }
 }
 
-// d_internal_interval_ld_snap_finite
+// d_internal_interval_snap_finite_ldbl
 //   the index of the last member at or below a finite _value, for _value >=
 // _first and finite _first and _step: the rounded quotient, settled by
 // testing the members beside it.
 D_MATH_FN dj_math_umax
-d_internal_interval_ld_snap_finite(
+d_internal_interval_snap_finite_ldbl(
     long double _first,
     long double _step,
     long double _value
@@ -1712,7 +1712,7 @@ d_internal_interval_ld_snap_finite(
     for (tries = 0;
          ( (tries < 4) &&
            (index > 0u) &&
-           (d_internal_interval_ld_member(_first, _step, index) > _value) );
+           (d_internal_interval_member_ldbl(_first, _step, index) > _value) );
          ++tries)
     {
         --index;
@@ -1722,7 +1722,7 @@ d_internal_interval_ld_snap_finite(
     for (tries = 0;
          ( (tries < 4) &&
            (index < D_MATH_UMAX_MAX) &&
-           (d_internal_interval_ld_member(_first, _step, index + 1u) <=
+           (d_internal_interval_member_ldbl(_first, _step, index + 1u) <=
             _value) );
          ++tries)
     {
@@ -1732,13 +1732,13 @@ d_internal_interval_ld_snap_finite(
     return index;
 }
 
-// d_internal_interval_ld_snap
+// d_internal_interval_snap_ldbl
 //   the index of the last member at or below _value, for _value >= _first.
 // An infinite first member or step leaves one member, the first; members
 // past the largest finite value round to +inf, one member, after the last
 // finite one.
 D_MATH_FN dj_math_umax
-d_internal_interval_ld_snap(
+d_internal_interval_snap_ldbl(
     long double _first,
     long double _step,
     long double _value
@@ -1756,20 +1756,20 @@ d_internal_interval_ld_snap(
     if (_value > LDBL_MAX)
     {
         const dj_math_umax last =
-            d_internal_interval_ld_snap_finite(_first, _step, LDBL_MAX);
+            d_internal_interval_snap_finite_ldbl(_first, _step, LDBL_MAX);
 
         return (last == D_MATH_UMAX_MAX) ? last : (last + 1u);
     }
 
-    return d_internal_interval_ld_snap_finite(_first, _step, _value);
+    return d_internal_interval_snap_finite_ldbl(_first, _step, _value);
 }
 
-// d_internal_interval_ld_is_void
+// d_internal_interval_is_void_ldbl
 //   true when the interval is empty on the real line: reversed or NaN
 // bounds, or one point with either bound open.
 D_MATH_FN bool
-d_internal_interval_ld_is_void(
-    struct dj_interval_ld _interval
+d_internal_interval_is_void_ldbl(
+    struct dj_interval_ldbl _interval
 )
 {
     return ( (!(_interval.lower <= _interval.upper)) ||
@@ -1783,15 +1783,15 @@ d_internal_interval_ld_is_void(
 // value (float_order.h's next_up and next_down), so inclusive_lower is the
 // least value the interval holds and inclusive_upper the greatest.
 
-D_MATH_FN struct dj_interval_ld
-d_interval_ld_make(
+D_MATH_FN struct dj_interval_ldbl
+d_interval_make_ldbl(
     long double _lower,
     long double _upper,
     unsigned    _bounds,
     long double _step
 )
 {
-    struct dj_interval_ld result = { (long double)0,
+    struct dj_interval_ldbl result = { (long double)0,
                                       (long double)0,
                                       (long double)0,
                                       0u };
@@ -1805,8 +1805,8 @@ d_interval_ld_make(
 }
 
 D_MATH_FN bool
-d_interval_ld_is_valid(
-    struct dj_interval_ld _interval
+d_interval_is_valid_ldbl(
+    struct dj_interval_ldbl _interval
 )
 {
     return ( (_interval.lower <= _interval.upper) &&
@@ -1814,36 +1814,36 @@ d_interval_ld_is_valid(
 }
 
 D_MATH_FN bool
-d_interval_ld_is_discrete(
-    struct dj_interval_ld _interval
+d_interval_is_discrete_ldbl(
+    struct dj_interval_ldbl _interval
 )
 {
     return (_interval.step > (long double)0);
 }
 
 D_MATH_FN long double
-d_interval_ld_inclusive_lower(
-    struct dj_interval_ld _interval
+d_interval_inclusive_lower_ldbl(
+    struct dj_interval_ldbl _interval
 )
 {
     return ((_interval.bounds & D_INTERVAL_LEFT_OPEN) != 0u)
-               ? d_math_ld_next_up(_interval.lower)
+               ? d_math_next_up_ldbl(_interval.lower)
                : _interval.lower;
 }
 
 D_MATH_FN long double
-d_interval_ld_inclusive_upper(
-    struct dj_interval_ld _interval
+d_interval_inclusive_upper_ldbl(
+    struct dj_interval_ldbl _interval
 )
 {
     return ((_interval.bounds & D_INTERVAL_RIGHT_OPEN) != 0u)
-               ? d_math_ld_next_down(_interval.upper)
+               ? d_math_next_down_ldbl(_interval.upper)
                : _interval.upper;
 }
 
 D_MATH_FN bool
-d_interval_ld_is_empty(
-    struct dj_interval_ld _interval
+d_interval_is_empty_ldbl(
+    struct dj_interval_ldbl _interval
 )
 {
     // an open bound at an infinity excludes it, and nothing lies beyond it
@@ -1855,8 +1855,8 @@ d_interval_ld_is_empty(
         return true;
     }
 
-    return !( d_interval_ld_inclusive_lower(_interval) <=
-              d_interval_ld_inclusive_upper(_interval) );
+    return !( d_interval_inclusive_lower_ldbl(_interval) <=
+              d_interval_inclusive_upper_ldbl(_interval) );
 }
 
 // 3.4    Size and access
@@ -1868,71 +1868,71 @@ d_interval_ld_is_empty(
 // apart. Both counts saturate at D_MATH_UMAX_MAX.
 
 D_MATH_FN long double
-d_interval_ld_first(
-    struct dj_interval_ld _interval
+d_interval_first_ldbl(
+    struct dj_interval_ldbl _interval
 )
 {
-    return d_interval_ld_inclusive_lower(_interval);
+    return d_interval_inclusive_lower_ldbl(_interval);
 }
 
 D_MATH_FN long double
-d_interval_ld_last(
-    struct dj_interval_ld _interval
+d_interval_last_ldbl(
+    struct dj_interval_ldbl _interval
 )
 {
-    const long double low  = d_interval_ld_inclusive_lower(_interval);
-    const long double high = d_interval_ld_inclusive_upper(_interval);
+    const long double low  = d_interval_inclusive_lower_ldbl(_interval);
+    const long double high = d_interval_inclusive_upper_ldbl(_interval);
 
     // a discrete interval ends on its last whole step
     if ( (_interval.step > (long double)0) &&
          (low <= high) )
     {
-        return d_internal_interval_ld_member(
+        return d_internal_interval_member_ldbl(
                    low,
                    _interval.step,
-                   d_internal_interval_ld_snap(low, _interval.step, high));
+                   d_internal_interval_snap_ldbl(low, _interval.step, high));
     }
 
     return high;
 }
 
 D_MATH_FN dj_math_umax
-d_interval_ld_count(
-    struct dj_interval_ld _interval
+d_interval_count_ldbl(
+    struct dj_interval_ldbl _interval
 )
 {
-    const long double low  = d_interval_ld_inclusive_lower(_interval);
-    const long double high = d_interval_ld_inclusive_upper(_interval);
+    const long double low  = d_interval_inclusive_lower_ldbl(_interval);
+    const long double high = d_interval_inclusive_upper_ldbl(_interval);
     dj_math_umax steps = 0u;
 
     // an empty interval counts nothing
-    if (d_interval_ld_is_empty(_interval))
+    if (d_interval_is_empty_ldbl(_interval))
     {
         return 0u;
     }
 
     steps = (_interval.step > (long double)0)
-                ? d_internal_interval_ld_snap(low, _interval.step, high)
-                : d_math_ld_steps(low, high);
+                ? d_internal_interval_snap_ldbl(low, _interval.step, high)
+                : d_math_steps_ldbl(low, high);
 
     return (steps == D_MATH_UMAX_MAX) ? steps : (steps + 1u);
 }
 
 D_MATH_FN long double
-d_interval_ld_at(
-    struct dj_interval_ld _interval,
-    dj_math_umax          _index
+d_interval_at_ldbl(
+    struct dj_interval_ldbl _interval,
+    dj_math_umax            _index
 )
 {
-    const long double low = d_interval_ld_inclusive_lower(_interval);
+    const long double low = d_interval_inclusive_lower_ldbl(_interval);
 
     // a discrete member, or the value _index steps up
     if (_interval.step > (long double)0)
     {
-        return d_internal_interval_ld_member(low, _interval.step, _index);
+        return d_internal_interval_member_ldbl(low, _interval.step, _index);
     }
 
-    return d_math_ld_advance(low, _index);
+    return d_math_advance_ldbl(low, _index);
 }
 
 // 3.5    Membership and clamping
@@ -1945,9 +1945,9 @@ d_interval_ld_at(
 // NaN clamps to NaN.
 
 D_MATH_FN bool
-d_interval_ld_contains_in_range(
-    struct dj_interval_ld _interval,
-    long double           _value
+d_interval_contains_in_range_ldbl(
+    struct dj_interval_ldbl _interval,
+    long double             _value
 )
 {
     const bool left_ok =
@@ -1963,13 +1963,13 @@ d_interval_ld_contains_in_range(
 }
 
 D_MATH_FN bool
-d_interval_ld_contains(
-    struct dj_interval_ld _interval,
-    long double           _value
+d_interval_contains_ldbl(
+    struct dj_interval_ldbl _interval,
+    long double             _value
 )
 {
     // outside the bounds is outside the interval
-    if (!d_interval_ld_contains_in_range(_interval, _value))
+    if (!d_interval_contains_in_range_ldbl(_interval, _value))
     {
         return false;
     }
@@ -1977,12 +1977,12 @@ d_interval_ld_contains(
     // a discrete member is one of the computed members
     if (_interval.step > (long double)0)
     {
-        const long double low = d_interval_ld_inclusive_lower(_interval);
+        const long double low = d_interval_inclusive_lower_ldbl(_interval);
 
-        return ( d_internal_interval_ld_member(
+        return ( d_internal_interval_member_ldbl(
                      low,
                      _interval.step,
-                     d_internal_interval_ld_snap(low,
+                     d_internal_interval_snap_ldbl(low,
                                                   _interval.step,
                                                   _value)) == _value );
     }
@@ -1991,13 +1991,13 @@ d_interval_ld_contains(
 }
 
 D_MATH_FN long double
-d_interval_ld_clamp(
-    struct dj_interval_ld _interval,
-    long double           _value
+d_interval_clamp_ldbl(
+    struct dj_interval_ldbl _interval,
+    long double             _value
 )
 {
-    const long double low  = d_interval_ld_inclusive_lower(_interval);
-    const long double high = d_interval_ld_inclusive_upper(_interval);
+    const long double low  = d_interval_inclusive_lower_ldbl(_interval);
+    const long double high = d_interval_inclusive_upper_ldbl(_interval);
 
     // NaN has no nearer member
     if (_value != _value)
@@ -2014,51 +2014,51 @@ d_interval_ld_clamp(
     // above the interval: its last value
     if (_value > high)
     {
-        return d_interval_ld_last(_interval);
+        return d_interval_last_ldbl(_interval);
     }
 
     // inside a discrete interval: down to a member
     if (_interval.step > (long double)0)
     {
-        return d_internal_interval_ld_member(
+        return d_internal_interval_member_ldbl(
                    low,
                    _interval.step,
-                   d_internal_interval_ld_snap(low, _interval.step, _value));
+                   d_internal_interval_snap_ldbl(low, _interval.step, _value));
     }
 
     return _value;
 }
 
 D_MATH_FN long double
-d_interval_ld_clamp_nearest(
-    struct dj_interval_ld _interval,
-    long double           _value
+d_interval_clamp_nearest_ldbl(
+    struct dj_interval_ldbl _interval,
+    long double             _value
 )
 {
     // NaN, a continuous interval, and anything outside one: as clamp
     if ( (_value != _value) ||
          (!(_interval.step > (long double)0)) ||
-         (!d_interval_ld_contains_in_range(_interval, _value)) )
+         (!d_interval_contains_in_range_ldbl(_interval, _value)) )
     {
-        return d_interval_ld_clamp(_interval, _value);
+        return d_interval_clamp_ldbl(_interval, _value);
     }
 
-    const long double low = d_interval_ld_inclusive_lower(_interval);
-    const long double top = d_interval_ld_last(_interval);
+    const long double low = d_interval_inclusive_lower_ldbl(_interval);
+    const long double top = d_interval_last_ldbl(_interval);
 
     // past the last member: the last member
     if ( (_value < low) ||
          (_value >= top) )
     {
-        return d_interval_ld_clamp(_interval, _value);
+        return d_interval_clamp_ldbl(_interval, _value);
     }
 
     const dj_math_umax index =
-        d_internal_interval_ld_snap(low, _interval.step, _value);
+        d_internal_interval_snap_ldbl(low, _interval.step, _value);
     const long double below =
-        d_internal_interval_ld_member(low, _interval.step, index);
+        d_internal_interval_member_ldbl(low, _interval.step, index);
     const long double above =
-        d_internal_interval_ld_member(low, _interval.step, index + 1u);
+        d_internal_interval_member_ldbl(low, _interval.step, index + 1u);
 
     // the member above is nearer, and still inside the interval
     if ( (above <= top) &&
@@ -2071,23 +2071,23 @@ d_interval_ld_clamp_nearest(
 }
 
 D_MATH_FN dj_math_umax
-d_interval_ld_index_of(
-    struct dj_interval_ld _interval,
-    long double           _value
+d_interval_index_of_ldbl(
+    struct dj_interval_ldbl _interval,
+    long double             _value
 )
 {
     // a value that is not a member has the index one past the last
-    if (!d_interval_ld_contains(_interval, _value))
+    if (!d_interval_contains_ldbl(_interval, _value))
     {
-        return d_interval_ld_count(_interval);
+        return d_interval_count_ldbl(_interval);
     }
 
     {
-        const long double low = d_interval_ld_inclusive_lower(_interval);
+        const long double low = d_interval_inclusive_lower_ldbl(_interval);
 
         return (_interval.step > (long double)0)
-                   ? d_internal_interval_ld_snap(low, _interval.step, _value)
-                   : d_math_ld_steps(low, _value);
+                   ? d_internal_interval_snap_ldbl(low, _interval.step, _value)
+                   : d_math_steps_ldbl(low, _value);
     }
 }
 
@@ -2100,33 +2100,33 @@ d_interval_ld_index_of(
 // of those.
 
 D_MATH_FN bool
-d_interval_ld_overlaps(
-    struct dj_interval_ld _left,
-    struct dj_interval_ld _right
+d_interval_overlaps_ldbl(
+    struct dj_interval_ldbl _left,
+    struct dj_interval_ldbl _right
 )
 {
     // an empty interval shares a position with nothing
-    if ( (d_interval_ld_is_empty(_left)) ||
-         (d_interval_ld_is_empty(_right)) )
+    if ( (d_interval_is_empty_ldbl(_left)) ||
+         (d_interval_is_empty_ldbl(_right)) )
     {
         return false;
     }
 
-    return !( (d_interval_ld_inclusive_upper(_left) <
-               d_interval_ld_inclusive_lower(_right)) ||
-              (d_interval_ld_inclusive_lower(_left) >
-               d_interval_ld_inclusive_upper(_right)) );
+    return !( (d_interval_inclusive_upper_ldbl(_left) <
+               d_interval_inclusive_lower_ldbl(_right)) ||
+              (d_interval_inclusive_lower_ldbl(_left) >
+               d_interval_inclusive_upper_ldbl(_right)) );
 }
 
 D_MATH_FN bool
-d_interval_ld_overlaps_continuous(
-    struct dj_interval_ld _left,
-    struct dj_interval_ld _right
+d_interval_overlaps_continuous_ldbl(
+    struct dj_interval_ldbl _left,
+    struct dj_interval_ldbl _right
 )
 {
     // an interval empty on the real line meets nothing
-    if ( (d_internal_interval_ld_is_void(_left)) ||
-         (d_internal_interval_ld_is_void(_right)) )
+    if ( (d_internal_interval_is_void_ldbl(_left)) ||
+         (d_internal_interval_is_void_ldbl(_right)) )
     {
         return false;
     }
@@ -2148,21 +2148,21 @@ d_interval_ld_overlaps_continuous(
 }
 
 D_MATH_FN bool
-d_interval_ld_intersects(
-    struct dj_interval_ld _left,
-    struct dj_interval_ld _right
+d_interval_intersects_ldbl(
+    struct dj_interval_ldbl _left,
+    struct dj_interval_ldbl _right
 )
 {
     // two continuous intervals share a value where their ranges meet
     if ( (!(_left.step > (long double)0)) &&
          (!(_right.step > (long double)0)) )
     {
-        return d_interval_ld_overlaps(_left, _right);
+        return d_interval_overlaps_ldbl(_left, _right);
     }
 
     // an empty interval has no member to share
-    if ( (d_interval_ld_is_empty(_left)) ||
-         (d_interval_ld_is_empty(_right)) )
+    if ( (d_interval_is_empty_ldbl(_left)) ||
+         (d_interval_is_empty_ldbl(_right)) )
     {
         return false;
     }
@@ -2173,33 +2173,33 @@ d_interval_ld_intersects(
             ( (_left.step > (long double)0) &&
               ( (!(_right.step > (long double)0)) ||
                 (_left.step >= _right.step) ) );
-        const struct dj_interval_ld walk  = left_walks ? _left  : _right;
-        const struct dj_interval_ld other = left_walks ? _right : _left;
-        const long double first = d_interval_ld_inclusive_lower(walk);
-        const long double low   = (first > d_interval_ld_inclusive_lower(other))
+        const struct dj_interval_ldbl walk  = left_walks ? _left  : _right;
+        const struct dj_interval_ldbl other = left_walks ? _right : _left;
+        const long double first = d_interval_inclusive_lower_ldbl(walk);
+        const long double low   = (first > d_interval_inclusive_lower_ldbl(other))
                               ? first
-                              : d_interval_ld_inclusive_lower(other);
-        const long double high  = (d_interval_ld_last(walk) <
-                           d_interval_ld_inclusive_upper(other))
-                              ? d_interval_ld_last(walk)
-                              : d_interval_ld_inclusive_upper(other);
-        const dj_math_umax total = d_interval_ld_count(walk);
-        dj_math_umax index = d_internal_interval_ld_snap(first, walk.step, low);
+                              : d_interval_inclusive_lower_ldbl(other);
+        const long double high  = (d_interval_last_ldbl(walk) <
+                           d_interval_inclusive_upper_ldbl(other))
+                              ? d_interval_last_ldbl(walk)
+                              : d_interval_inclusive_upper_ldbl(other);
+        const dj_math_umax total = d_interval_count_ldbl(walk);
+        dj_math_umax index = d_internal_interval_snap_ldbl(first, walk.step, low);
 
         // the first member at or above the common part's start
-        if (d_internal_interval_ld_member(first, walk.step, index) < low)
+        if (d_internal_interval_member_ldbl(first, walk.step, index) < low)
         {
             ++index;
         }
 
         // every member within the common part, until one is shared
         while ( (index < total) &&
-                (d_internal_interval_ld_member(first, walk.step, index) <=
+                (d_internal_interval_member_ldbl(first, walk.step, index) <=
                  high) )
         {
-            if (d_interval_ld_contains(
+            if (d_interval_contains_ldbl(
                     other,
-                    d_internal_interval_ld_member(first, walk.step, index)))
+                    d_internal_interval_member_ldbl(first, walk.step, index)))
             {
                 return true;
             }
@@ -2216,7 +2216,7 @@ d_interval_ld_intersects(
 // as for the integer families, the terms in long double.
 
 D_MATH_FN struct dj_math_ratio
-d_internal_interval_ld_terms(
+d_internal_interval_terms_ldbl(
     long double _origin,
     long double _end,
     long double _value
@@ -2237,44 +2237,44 @@ d_internal_interval_ld_terms(
 }
 
 D_MATH_FN struct dj_math_ratio
-d_interval_ld_normalize_terms(
-    struct dj_interval_ld _interval,
-    long double           _value
+d_interval_normalize_terms_ldbl(
+    struct dj_interval_ldbl _interval,
+    long double             _value
 )
 {
-    return d_internal_interval_ld_terms(_interval.lower,
+    return d_internal_interval_terms_ldbl(_interval.lower,
                                          _interval.upper,
                                          _value);
 }
 
 D_MATH_FN struct dj_math_ratio
-d_interval_ld_normalize_effective_terms(
-    struct dj_interval_ld _interval,
-    long double           _value
+d_interval_normalize_effective_terms_ldbl(
+    struct dj_interval_ldbl _interval,
+    long double             _value
 )
 {
-    return d_internal_interval_ld_terms(
-               d_interval_ld_inclusive_lower(_interval),
-               d_interval_ld_inclusive_upper(_interval),
+    return d_internal_interval_terms_ldbl(
+               d_interval_inclusive_lower_ldbl(_interval),
+               d_interval_inclusive_upper_ldbl(_interval),
                _value);
 }
 
 D_MATH_FN struct dj_math_ratio
-d_interval_ld_normalize_discrete_terms(
-    struct dj_interval_ld _interval,
-    long double           _value
+d_interval_normalize_discrete_terms_ldbl(
+    struct dj_interval_ldbl _interval,
+    long double             _value
 )
 {
     // a continuous interval normalizes over its inclusive bounds
     if (!(_interval.step > (long double)0))
     {
-        return d_interval_ld_normalize_effective_terms(_interval, _value);
+        return d_interval_normalize_effective_terms_ldbl(_interval, _value);
     }
 
     struct dj_math_ratio result = { 0.0L, 1.0L };
-    const dj_math_umax   count  = d_interval_ld_count(_interval);
+    const dj_math_umax   count  = d_interval_count_ldbl(_interval);
     const long double            low    =
-        d_interval_ld_inclusive_lower(_interval);
+        d_interval_inclusive_lower_ldbl(_interval);
 
     // one member or none: nothing to spread over
     if (count <= 1u)
@@ -2286,7 +2286,7 @@ d_interval_ld_normalize_discrete_terms(
     // below it, the quotient truncated toward zero, a zero kept +0
     if (_value >= low)
     {
-        result.numerator = (long double)d_internal_interval_ld_snap(
+        result.numerator = (long double)d_internal_interval_snap_ldbl(
                                low,
                                _interval.step,
                                _value);
@@ -2310,12 +2310,12 @@ d_interval_ld_normalize_discrete_terms(
 // 3.8    Formatting
 //------------------------------------------------------------------------------
 
-// d_internal_interval_ld_put_value
+// d_internal_interval_put_value_ldbl
 //   writes _value at _position as the fewest significant digits (from
 // LDBL_DIG) that read back as the same value - 0.1, not 0.10000000000000001 -
 // and returns the position after it.
 D_MATH_FN_RT size_t
-d_internal_interval_ld_put_value(
+d_internal_interval_put_value_ldbl(
     char*       _buffer,
     size_t      _capacity,
     size_t      _position,
@@ -2363,10 +2363,10 @@ d_internal_interval_ld_put_value(
  * @return the length of the whole text, not counting the terminator.
  */
 D_MATH_FN_RT size_t
-d_interval_ld_format(
-    char*                 _buffer,
-    size_t                _capacity,
-    struct dj_interval_ld _interval
+d_interval_format_ldbl(
+    char*                   _buffer,
+    size_t                  _capacity,
+    struct dj_interval_ldbl _interval
 )
 {
     const char left  =
@@ -2378,7 +2378,7 @@ d_interval_ld_format(
                                                     0u,
                                                     left);
 
-    at = d_internal_interval_ld_put_value(_buffer,
+    at = d_internal_interval_put_value_ldbl(_buffer,
                                            _capacity,
                                            at,
                                            _interval.lower);
@@ -2387,7 +2387,7 @@ d_interval_ld_format(
     if (_interval.step > (long double)0)
     {
         at = d_internal_interval_put_char(_buffer, _capacity, at, ':');
-        at = d_internal_interval_ld_put_value(_buffer,
+        at = d_internal_interval_put_value_ldbl(_buffer,
                                                _capacity,
                                                at,
                                                _interval.step);
@@ -2399,7 +2399,7 @@ d_interval_ld_format(
         at = d_internal_interval_put_char(_buffer, _capacity, at, ' ');
     }
 
-    at = d_internal_interval_ld_put_value(_buffer,
+    at = d_internal_interval_put_value_ldbl(_buffer,
                                            _capacity,
                                            at,
                                            _interval.upper);
@@ -2414,9 +2414,9 @@ d_interval_ld_format(
 //==============================================================================
 // 4.  ONE NAME FOR EVERY FAMILY (C++)
 //==============================================================================
-// C++ only: the float and long double kernels above under the double
-// kernels' plain names, chosen by argument type, so a C++ template serves
-// float, double and long double alike.
+// C++ only: every family's kernels above under one name, the kernel's
+// own without its family, chosen by argument type, so a C++ template
+// serves float, double and long double alike (S519).
 
 
 D_MATH_FN struct dj_interval_f
@@ -2427,7 +2427,7 @@ d_interval_make(
     float    _step
 )
 {
-    return d_interval_f_make(_lower, _upper, _bounds, _step);
+    return d_interval_make_f(_lower, _upper, _bounds, _step);
 }
 
 D_MATH_FN bool
@@ -2435,7 +2435,7 @@ d_interval_is_valid(
     struct dj_interval_f _interval
 )
 {
-    return d_interval_f_is_valid(_interval);
+    return d_interval_is_valid_f(_interval);
 }
 
 D_MATH_FN bool
@@ -2443,7 +2443,7 @@ d_interval_is_discrete(
     struct dj_interval_f _interval
 )
 {
-    return d_interval_f_is_discrete(_interval);
+    return d_interval_is_discrete_f(_interval);
 }
 
 D_MATH_FN bool
@@ -2451,7 +2451,7 @@ d_interval_is_empty(
     struct dj_interval_f _interval
 )
 {
-    return d_interval_f_is_empty(_interval);
+    return d_interval_is_empty_f(_interval);
 }
 
 D_MATH_FN float
@@ -2459,7 +2459,7 @@ d_interval_inclusive_lower(
     struct dj_interval_f _interval
 )
 {
-    return d_interval_f_inclusive_lower(_interval);
+    return d_interval_inclusive_lower_f(_interval);
 }
 
 D_MATH_FN float
@@ -2467,7 +2467,7 @@ d_interval_inclusive_upper(
     struct dj_interval_f _interval
 )
 {
-    return d_interval_f_inclusive_upper(_interval);
+    return d_interval_inclusive_upper_f(_interval);
 }
 
 D_MATH_FN float
@@ -2475,7 +2475,7 @@ d_interval_first(
     struct dj_interval_f _interval
 )
 {
-    return d_interval_f_first(_interval);
+    return d_interval_first_f(_interval);
 }
 
 D_MATH_FN float
@@ -2483,7 +2483,7 @@ d_interval_last(
     struct dj_interval_f _interval
 )
 {
-    return d_interval_f_last(_interval);
+    return d_interval_last_f(_interval);
 }
 
 D_MATH_FN dj_math_umax
@@ -2491,7 +2491,7 @@ d_interval_count(
     struct dj_interval_f _interval
 )
 {
-    return d_interval_f_count(_interval);
+    return d_interval_count_f(_interval);
 }
 
 D_MATH_FN float
@@ -2500,7 +2500,7 @@ d_interval_at(
     dj_math_umax         _index
 )
 {
-    return d_interval_f_at(_interval, _index);
+    return d_interval_at_f(_interval, _index);
 }
 
 D_MATH_FN bool
@@ -2509,7 +2509,7 @@ d_interval_contains_in_range(
     float                _value
 )
 {
-    return d_interval_f_contains_in_range(_interval, _value);
+    return d_interval_contains_in_range_f(_interval, _value);
 }
 
 D_MATH_FN bool
@@ -2518,7 +2518,7 @@ d_interval_contains(
     float                _value
 )
 {
-    return d_interval_f_contains(_interval, _value);
+    return d_interval_contains_f(_interval, _value);
 }
 
 D_MATH_FN float
@@ -2527,7 +2527,7 @@ d_interval_clamp(
     float                _value
 )
 {
-    return d_interval_f_clamp(_interval, _value);
+    return d_interval_clamp_f(_interval, _value);
 }
 
 D_MATH_FN float
@@ -2536,7 +2536,7 @@ d_interval_clamp_nearest(
     float                _value
 )
 {
-    return d_interval_f_clamp_nearest(_interval, _value);
+    return d_interval_clamp_nearest_f(_interval, _value);
 }
 
 D_MATH_FN dj_math_umax
@@ -2545,7 +2545,7 @@ d_interval_index_of(
     float                _value
 )
 {
-    return d_interval_f_index_of(_interval, _value);
+    return d_interval_index_of_f(_interval, _value);
 }
 
 D_MATH_FN bool
@@ -2554,7 +2554,7 @@ d_interval_overlaps(
     struct dj_interval_f _right
 )
 {
-    return d_interval_f_overlaps(_left, _right);
+    return d_interval_overlaps_f(_left, _right);
 }
 
 D_MATH_FN bool
@@ -2563,7 +2563,7 @@ d_interval_overlaps_continuous(
     struct dj_interval_f _right
 )
 {
-    return d_interval_f_overlaps_continuous(_left, _right);
+    return d_interval_overlaps_continuous_f(_left, _right);
 }
 
 D_MATH_FN bool
@@ -2572,7 +2572,7 @@ d_interval_intersects(
     struct dj_interval_f _right
 )
 {
-    return d_interval_f_intersects(_left, _right);
+    return d_interval_intersects_f(_left, _right);
 }
 
 D_MATH_FN struct dj_math_ratio
@@ -2581,7 +2581,7 @@ d_interval_normalize_terms(
     float                _value
 )
 {
-    return d_interval_f_normalize_terms(_interval, _value);
+    return d_interval_normalize_terms_f(_interval, _value);
 }
 
 D_MATH_FN struct dj_math_ratio
@@ -2590,7 +2590,7 @@ d_interval_normalize_effective_terms(
     float                _value
 )
 {
-    return d_interval_f_normalize_effective_terms(_interval, _value);
+    return d_interval_normalize_effective_terms_f(_interval, _value);
 }
 
 D_MATH_FN struct dj_math_ratio
@@ -2599,7 +2599,7 @@ d_interval_normalize_discrete_terms(
     float                _value
 )
 {
-    return d_interval_f_normalize_discrete_terms(_interval, _value);
+    return d_interval_normalize_discrete_terms_f(_interval, _value);
 }
 
 D_MATH_FN_RT size_t
@@ -2609,10 +2609,203 @@ d_interval_format(
     struct dj_interval_f _interval
 )
 {
-    return d_interval_f_format(_buffer, _capacity, _interval);
+    return d_interval_format_f(_buffer, _capacity, _interval);
 }
 
-D_MATH_FN struct dj_interval_ld
+D_MATH_FN struct dj_interval_dbl
+d_interval_make(
+    double   _lower,
+    double   _upper,
+    unsigned _bounds,
+    double   _step
+)
+{
+    return d_interval_make_dbl(_lower, _upper, _bounds, _step);
+}
+
+D_MATH_FN bool
+d_interval_is_valid(
+    struct dj_interval_dbl _interval
+)
+{
+    return d_interval_is_valid_dbl(_interval);
+}
+
+D_MATH_FN bool
+d_interval_is_discrete(
+    struct dj_interval_dbl _interval
+)
+{
+    return d_interval_is_discrete_dbl(_interval);
+}
+
+D_MATH_FN bool
+d_interval_is_empty(
+    struct dj_interval_dbl _interval
+)
+{
+    return d_interval_is_empty_dbl(_interval);
+}
+
+D_MATH_FN double
+d_interval_inclusive_lower(
+    struct dj_interval_dbl _interval
+)
+{
+    return d_interval_inclusive_lower_dbl(_interval);
+}
+
+D_MATH_FN double
+d_interval_inclusive_upper(
+    struct dj_interval_dbl _interval
+)
+{
+    return d_interval_inclusive_upper_dbl(_interval);
+}
+
+D_MATH_FN double
+d_interval_first(
+    struct dj_interval_dbl _interval
+)
+{
+    return d_interval_first_dbl(_interval);
+}
+
+D_MATH_FN double
+d_interval_last(
+    struct dj_interval_dbl _interval
+)
+{
+    return d_interval_last_dbl(_interval);
+}
+
+D_MATH_FN dj_math_umax
+d_interval_count(
+    struct dj_interval_dbl _interval
+)
+{
+    return d_interval_count_dbl(_interval);
+}
+
+D_MATH_FN double
+d_interval_at(
+    struct dj_interval_dbl _interval,
+    dj_math_umax           _index
+)
+{
+    return d_interval_at_dbl(_interval, _index);
+}
+
+D_MATH_FN bool
+d_interval_contains_in_range(
+    struct dj_interval_dbl _interval,
+    double                 _value
+)
+{
+    return d_interval_contains_in_range_dbl(_interval, _value);
+}
+
+D_MATH_FN bool
+d_interval_contains(
+    struct dj_interval_dbl _interval,
+    double                 _value
+)
+{
+    return d_interval_contains_dbl(_interval, _value);
+}
+
+D_MATH_FN double
+d_interval_clamp(
+    struct dj_interval_dbl _interval,
+    double                 _value
+)
+{
+    return d_interval_clamp_dbl(_interval, _value);
+}
+
+D_MATH_FN double
+d_interval_clamp_nearest(
+    struct dj_interval_dbl _interval,
+    double                 _value
+)
+{
+    return d_interval_clamp_nearest_dbl(_interval, _value);
+}
+
+D_MATH_FN dj_math_umax
+d_interval_index_of(
+    struct dj_interval_dbl _interval,
+    double                 _value
+)
+{
+    return d_interval_index_of_dbl(_interval, _value);
+}
+
+D_MATH_FN bool
+d_interval_overlaps(
+    struct dj_interval_dbl _left,
+    struct dj_interval_dbl _right
+)
+{
+    return d_interval_overlaps_dbl(_left, _right);
+}
+
+D_MATH_FN bool
+d_interval_overlaps_continuous(
+    struct dj_interval_dbl _left,
+    struct dj_interval_dbl _right
+)
+{
+    return d_interval_overlaps_continuous_dbl(_left, _right);
+}
+
+D_MATH_FN bool
+d_interval_intersects(
+    struct dj_interval_dbl _left,
+    struct dj_interval_dbl _right
+)
+{
+    return d_interval_intersects_dbl(_left, _right);
+}
+
+D_MATH_FN struct dj_math_ratio
+d_interval_normalize_terms(
+    struct dj_interval_dbl _interval,
+    double                 _value
+)
+{
+    return d_interval_normalize_terms_dbl(_interval, _value);
+}
+
+D_MATH_FN struct dj_math_ratio
+d_interval_normalize_effective_terms(
+    struct dj_interval_dbl _interval,
+    double                 _value
+)
+{
+    return d_interval_normalize_effective_terms_dbl(_interval, _value);
+}
+
+D_MATH_FN struct dj_math_ratio
+d_interval_normalize_discrete_terms(
+    struct dj_interval_dbl _interval,
+    double                 _value
+)
+{
+    return d_interval_normalize_discrete_terms_dbl(_interval, _value);
+}
+
+D_MATH_FN_RT size_t
+d_interval_format(
+    char*                  _buffer,
+    size_t                 _capacity,
+    struct dj_interval_dbl _interval
+)
+{
+    return d_interval_format_dbl(_buffer, _capacity, _interval);
+}
+
+D_MATH_FN struct dj_interval_ldbl
 d_interval_make(
     long double _lower,
     long double _upper,
@@ -2620,189 +2813,189 @@ d_interval_make(
     long double _step
 )
 {
-    return d_interval_ld_make(_lower, _upper, _bounds, _step);
+    return d_interval_make_ldbl(_lower, _upper, _bounds, _step);
 }
 
 D_MATH_FN bool
 d_interval_is_valid(
-    struct dj_interval_ld _interval
+    struct dj_interval_ldbl _interval
 )
 {
-    return d_interval_ld_is_valid(_interval);
+    return d_interval_is_valid_ldbl(_interval);
 }
 
 D_MATH_FN bool
 d_interval_is_discrete(
-    struct dj_interval_ld _interval
+    struct dj_interval_ldbl _interval
 )
 {
-    return d_interval_ld_is_discrete(_interval);
+    return d_interval_is_discrete_ldbl(_interval);
 }
 
 D_MATH_FN bool
 d_interval_is_empty(
-    struct dj_interval_ld _interval
+    struct dj_interval_ldbl _interval
 )
 {
-    return d_interval_ld_is_empty(_interval);
+    return d_interval_is_empty_ldbl(_interval);
 }
 
 D_MATH_FN long double
 d_interval_inclusive_lower(
-    struct dj_interval_ld _interval
+    struct dj_interval_ldbl _interval
 )
 {
-    return d_interval_ld_inclusive_lower(_interval);
+    return d_interval_inclusive_lower_ldbl(_interval);
 }
 
 D_MATH_FN long double
 d_interval_inclusive_upper(
-    struct dj_interval_ld _interval
+    struct dj_interval_ldbl _interval
 )
 {
-    return d_interval_ld_inclusive_upper(_interval);
+    return d_interval_inclusive_upper_ldbl(_interval);
 }
 
 D_MATH_FN long double
 d_interval_first(
-    struct dj_interval_ld _interval
+    struct dj_interval_ldbl _interval
 )
 {
-    return d_interval_ld_first(_interval);
+    return d_interval_first_ldbl(_interval);
 }
 
 D_MATH_FN long double
 d_interval_last(
-    struct dj_interval_ld _interval
+    struct dj_interval_ldbl _interval
 )
 {
-    return d_interval_ld_last(_interval);
+    return d_interval_last_ldbl(_interval);
 }
 
 D_MATH_FN dj_math_umax
 d_interval_count(
-    struct dj_interval_ld _interval
+    struct dj_interval_ldbl _interval
 )
 {
-    return d_interval_ld_count(_interval);
+    return d_interval_count_ldbl(_interval);
 }
 
 D_MATH_FN long double
 d_interval_at(
-    struct dj_interval_ld _interval,
-    dj_math_umax          _index
+    struct dj_interval_ldbl _interval,
+    dj_math_umax            _index
 )
 {
-    return d_interval_ld_at(_interval, _index);
+    return d_interval_at_ldbl(_interval, _index);
 }
 
 D_MATH_FN bool
 d_interval_contains_in_range(
-    struct dj_interval_ld _interval,
-    long double           _value
+    struct dj_interval_ldbl _interval,
+    long double             _value
 )
 {
-    return d_interval_ld_contains_in_range(_interval, _value);
+    return d_interval_contains_in_range_ldbl(_interval, _value);
 }
 
 D_MATH_FN bool
 d_interval_contains(
-    struct dj_interval_ld _interval,
-    long double           _value
+    struct dj_interval_ldbl _interval,
+    long double             _value
 )
 {
-    return d_interval_ld_contains(_interval, _value);
+    return d_interval_contains_ldbl(_interval, _value);
 }
 
 D_MATH_FN long double
 d_interval_clamp(
-    struct dj_interval_ld _interval,
-    long double           _value
+    struct dj_interval_ldbl _interval,
+    long double             _value
 )
 {
-    return d_interval_ld_clamp(_interval, _value);
+    return d_interval_clamp_ldbl(_interval, _value);
 }
 
 D_MATH_FN long double
 d_interval_clamp_nearest(
-    struct dj_interval_ld _interval,
-    long double           _value
+    struct dj_interval_ldbl _interval,
+    long double             _value
 )
 {
-    return d_interval_ld_clamp_nearest(_interval, _value);
+    return d_interval_clamp_nearest_ldbl(_interval, _value);
 }
 
 D_MATH_FN dj_math_umax
 d_interval_index_of(
-    struct dj_interval_ld _interval,
-    long double           _value
+    struct dj_interval_ldbl _interval,
+    long double             _value
 )
 {
-    return d_interval_ld_index_of(_interval, _value);
+    return d_interval_index_of_ldbl(_interval, _value);
 }
 
 D_MATH_FN bool
 d_interval_overlaps(
-    struct dj_interval_ld _left,
-    struct dj_interval_ld _right
+    struct dj_interval_ldbl _left,
+    struct dj_interval_ldbl _right
 )
 {
-    return d_interval_ld_overlaps(_left, _right);
+    return d_interval_overlaps_ldbl(_left, _right);
 }
 
 D_MATH_FN bool
 d_interval_overlaps_continuous(
-    struct dj_interval_ld _left,
-    struct dj_interval_ld _right
+    struct dj_interval_ldbl _left,
+    struct dj_interval_ldbl _right
 )
 {
-    return d_interval_ld_overlaps_continuous(_left, _right);
+    return d_interval_overlaps_continuous_ldbl(_left, _right);
 }
 
 D_MATH_FN bool
 d_interval_intersects(
-    struct dj_interval_ld _left,
-    struct dj_interval_ld _right
+    struct dj_interval_ldbl _left,
+    struct dj_interval_ldbl _right
 )
 {
-    return d_interval_ld_intersects(_left, _right);
+    return d_interval_intersects_ldbl(_left, _right);
 }
 
 D_MATH_FN struct dj_math_ratio
 d_interval_normalize_terms(
-    struct dj_interval_ld _interval,
-    long double           _value
+    struct dj_interval_ldbl _interval,
+    long double             _value
 )
 {
-    return d_interval_ld_normalize_terms(_interval, _value);
+    return d_interval_normalize_terms_ldbl(_interval, _value);
 }
 
 D_MATH_FN struct dj_math_ratio
 d_interval_normalize_effective_terms(
-    struct dj_interval_ld _interval,
-    long double           _value
+    struct dj_interval_ldbl _interval,
+    long double             _value
 )
 {
-    return d_interval_ld_normalize_effective_terms(_interval, _value);
+    return d_interval_normalize_effective_terms_ldbl(_interval, _value);
 }
 
 D_MATH_FN struct dj_math_ratio
 d_interval_normalize_discrete_terms(
-    struct dj_interval_ld _interval,
-    long double           _value
+    struct dj_interval_ldbl _interval,
+    long double             _value
 )
 {
-    return d_interval_ld_normalize_discrete_terms(_interval, _value);
+    return d_interval_normalize_discrete_terms_ldbl(_interval, _value);
 }
 
 D_MATH_FN_RT size_t
 d_interval_format(
-    char*                 _buffer,
-    size_t                _capacity,
-    struct dj_interval_ld _interval
+    char*                   _buffer,
+    size_t                  _capacity,
+    struct dj_interval_ldbl _interval
 )
 {
-    return d_interval_ld_format(_buffer, _capacity, _interval);
+    return d_interval_format_ldbl(_buffer, _capacity, _interval);
 }
 
 #endif  // __cplusplus

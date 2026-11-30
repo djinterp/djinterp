@@ -19,10 +19,10 @@
 * HOW TO USE
 * ----------
 *   Include it from C or C++; it includes its four parts. A point is the
-* caller's array: d_coord_polar_from_cartesian and the other conversions, then
-* each system's distances, norms and canonical forms, with _f and _ld beside
-* them; in C++ d_coord_polar_from_cartesian and the rest are overloaded on the
-* three, and the math/coordinate headers are its C++ faces.
+* caller's array: d_coord_polar_from_cartesian_dbl and the other conversions,
+* then each system's distances, norms and canonical forms, with _f and _ld
+* beside them; in C++ d_coord_polar_from_cartesian_dbl and the rest are
+* overloaded on the three, and the math/coordinate headers are its C++ faces.
 *
 * OPTIONS
 * -------
@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/c/modules/math/coord.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*

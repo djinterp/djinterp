@@ -4,7 +4,7 @@
 *   The double family's reduction by pi/2 and wraps' references (S511 to
 * S513), for t_circular.c: arguments x, each a finite double, with x's angle
 * in [-pi, pi] and in [0, 2 pi), each correctly rounded, the quadrant
-* d_math_reduce_half_pi gives and x less that many quarter turns as the
+* d_math_reduce_half_pi_dbl gives and x less that many quarter turns as the
 * pair of doubles nearest it, all from x at 1,400 bits, and which of the
 * two angles lies within 2^-100.5 of a rounding midpoint, where the wraps'
 * pair path must decline it, in four groups. random: 640 arguments over every
@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/c/modules/math/math_tests_circular_refs.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.27
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_MATH_MATH_TESTS_CIRCULAR_REFS_H

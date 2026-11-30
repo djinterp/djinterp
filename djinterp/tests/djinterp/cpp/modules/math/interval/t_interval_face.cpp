@@ -31,7 +31,7 @@
 * path:      /tests/djinterp/cpp/modules/math/interval/t_interval_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/cpp/modules/math/interval/interval.hpp"  // under test
 // std
@@ -618,7 +618,7 @@ namespace
             {
                 in_order = in_order &&
                            ( (count == 0) ||
-                             (*it == d_math_f_next_up(previous)) );
+                             (*it == d_math_next_up_f(previous)) );
                 previous = *it;
             }
 

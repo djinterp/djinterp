@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/c/modules/math/decomp_ld.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*
@@ -46,7 +46,7 @@ TABLE OF CONTENTS
                              // limits
 #include <stddef.h>          // size_t
 // djinterp
-#include "./cplx.h"          // struct dj_cplx_*, d_cplx_*_make, _mul and
+#include "./complex_number.h"          // struct dj_complex_*, d_complex_*_make, _mul and
                              // _div: the eigenvalues and eigenvectors
 #include "./elementary.h"    // d_math_*_sqrt and its _c form,
                              // d_internal_math_*_abs, d_internal_math_*_nan
@@ -76,14 +76,14 @@ TABLE OF CONTENTS
 // Exact in its arithmetic's order and needing no root: one form, a constant
 // expression from C++14.
 
-// d_decomp_ld_lu
+// d_decomp_lu_ldbl
 //   factors the n-by-n _lu in place into P A = L U - L's multipliers below
 // the diagonal, U on and above - choosing each column's largest pivot (the
 // first, among equals). _perm receives the row permutation and *_sign its
 // parity (+1 or -1). Returns whether some pivot column was zero, the matrix
 // singular; that column is then skipped, U's diagonal zero there.
 D_MATH_FN bool
-d_decomp_ld_lu(
+d_decomp_lu_ldbl(
     long double* _lu,
     size_t       _n,
     size_t*      _perm,
@@ -104,13 +104,13 @@ d_decomp_ld_lu(
     for (col = 0u; col < _n; ++col)
     {
         size_t pivot = col;
-        long double    maxv  = d_internal_math_ld_abs(_lu[(col * _n) + col]);
+        long double    maxv  = d_internal_math_abs_ldbl(_lu[(col * _n) + col]);
         size_t r     = 0u;
 
         // the largest magnitude in the column, at or below the diagonal
         for (r = col + 1u; r < _n; ++r)
         {
-            const long double v = d_internal_math_ld_abs(_lu[(r * _n) + col]);
+            const long double v = d_internal_math_abs_ldbl(_lu[(r * _n) + col]);
 
             if (v > maxv)
             {
@@ -173,11 +173,11 @@ d_decomp_ld_lu(
     return singular;
 }
 
-// d_decomp_ld_lu_solve
-//   solves A _x = _b from d_decomp_ld_lu's factors: _b permuted, forward
+// d_decomp_lu_solve_ldbl
+//   solves A _x = _b from d_decomp_lu_ldbl's factors: _b permuted, forward
 // through L (unit diagonal), back through U. _x and _b must not overlap.
 D_MATH_FN void
-d_decomp_ld_lu_solve(
+d_decomp_lu_solve_ldbl(
     const long double* _lu,
     const size_t*      _perm,
     size_t             _n,
@@ -222,11 +222,11 @@ d_decomp_ld_lu_solve(
     return;
 }
 
-// d_decomp_ld_lu_det
+// d_decomp_lu_det_ldbl
 //   the determinant from the factors: the parity times U's diagonal, in
 // order.
 D_MATH_FN long double
-d_decomp_ld_lu_det(
+d_decomp_lu_det_ldbl(
     const long double* _lu,
     size_t             _n,
     long double        _sign
@@ -243,11 +243,11 @@ d_decomp_ld_lu_det(
     return d;
 }
 
-// d_decomp_ld_cholesky_solve
+// d_decomp_cholesky_solve_ldbl
 //   solves A _x = _b from a Cholesky factor _l (A = L L^T): forward through
 // L, back through L^T. _x and _b must not overlap.
 D_MATH_FN void
-d_decomp_ld_cholesky_solve(
+d_decomp_cholesky_solve_ldbl(
     const long double* _l,
     size_t             _n,
     const long double* _b,
@@ -291,10 +291,10 @@ d_decomp_ld_cholesky_solve(
     return;
 }
 
-// d_decomp_ld_cholesky_det
+// d_decomp_cholesky_det_ldbl
 //   the determinant from a Cholesky factor: L's diagonal product, squared.
 D_MATH_FN long double
-d_decomp_ld_cholesky_det(
+d_decomp_cholesky_det_ldbl(
     const long double* _l,
     size_t             _n
 )
@@ -310,11 +310,11 @@ d_decomp_ld_cholesky_det(
     return d * d;
 }
 
-// d_decomp_ld_forward_sub
+// d_decomp_forward_sub_ldbl
 //   solves L _x = _b for the n-by-n lower triangle of _l (its diagonal
 // general, not unit), row by row. _x and _b must not overlap.
 D_MATH_FN void
-d_decomp_ld_forward_sub(
+d_decomp_forward_sub_ldbl(
     const long double* _l,
     size_t             _n,
     const long double* _b,
@@ -341,13 +341,13 @@ d_decomp_ld_forward_sub(
     return;
 }
 
-// d_decomp_ld_back_sub
+// d_decomp_back_sub_ldbl
 //   solves U _x = _b for the n-by-n upper triangle of _u (its diagonal
 // general), last row first. _u may be the first n rows of a taller
 // row-major matrix of n columns, as an R from QR is. _x and _b must not
 // overlap.
 D_MATH_FN void
-d_decomp_ld_back_sub(
+d_decomp_back_sub_ldbl(
     const long double* _u,
     size_t             _n,
     const long double* _b,
@@ -374,11 +374,11 @@ d_decomp_ld_back_sub(
     return;
 }
 
-// d_decomp_ld_qt_mul
+// d_decomp_qt_mul_ldbl
 //   _c = (Q^T _b)[0:n] for the m-by-m _q: each of the first n columns of Q
 // against _b, summed over the rows in order.
 D_MATH_FN void
-d_decomp_ld_qt_mul(
+d_decomp_qt_mul_ldbl(
     const long double* _q,
     size_t             _m,
     size_t             _n,
@@ -411,12 +411,12 @@ d_decomp_ld_qt_mul(
 // Each takes square roots, and comes twice: the _c form a constant
 // expression from C++14, the plain one on the C library's root.
 
-// d_decomp_ld_qr_c
+// d_decomp_qr_c_ldbl
 //   Householder QR of the m-by-n _r (m >= n) in place, A = Q R: _q, the
 // m-by-m identity on entry, receives Q, and _r becomes R. _v is scratch of m
 // elements. A column already zero below the diagonal is left as it is.
 D_MATH_FN void
-d_decomp_ld_qr_c(
+d_decomp_qr_c_ldbl(
     long double* _q,
     long double* _r,
     size_t       _m,
@@ -446,7 +446,7 @@ d_decomp_ld_qr_c(
             norm_sq = norm_sq + sq;
         }
 
-        normx = d_math_ld_sqrt_c(norm_sq);
+        normx = d_math_sqrt_c_ldbl(norm_sq);
 
         // nothing below the diagonal to reflect away
         if (normx == (long double)0)
@@ -530,7 +530,7 @@ d_decomp_ld_qr_c(
     return;
 }
 
-// d_decomp_ld_svd_c
+// d_decomp_svd_c_ldbl
 //   the thin SVD of the m-by-n _work (m >= n), A = U S V^T, by one-sided
 // (Hestenes) Jacobi: column pairs rotated until each pair's correlation
 // |gamma| is within _tol of the product of their norms, at most 60 sweeps.
@@ -539,7 +539,7 @@ d_decomp_ld_qr_c(
 // normalized columns, a zero one for a zero singular value. U's and V's
 // columns follow their values in the sort.
 D_MATH_FN void
-d_decomp_ld_svd_c(
+d_decomp_svd_c_ldbl(
     long double* _work,
     long double* _u,
     long double* _s,
@@ -581,11 +581,11 @@ d_decomp_ld_svd_c(
 
                 {
                     const long double ab_sq   = alpha * beta;
-                    const long double product = d_math_ld_sqrt_c(ab_sq);
+                    const long double product = d_math_sqrt_c_ldbl(ab_sq);
                     const long double bound   = _tol * product;
 
                     // the pair is orthogonal enough: no rotation
-                    if (!(d_internal_math_ld_abs(gamma) > bound))
+                    if (!(d_internal_math_abs_ldbl(gamma) > bound))
                     {
                         continue;
                     }
@@ -596,9 +596,9 @@ d_decomp_ld_svd_c(
                 {
                     const long double diff  = beta - alpha;
                     const long double twog  = (long double)2 * gamma;
-                    const long double half  = d_internal_math_ld_pow2(LDBL_MAX_EXP / 2);
-                    const long double cut   = d_internal_math_ld_abs(diff) / half;
-                    const bool   far   = (cut >= d_internal_math_ld_abs(twog));
+                    const long double half  = d_internal_math_pow2_ldbl(LDBL_MAX_EXP / 2);
+                    const long double cut   = d_internal_math_abs_ldbl(diff) / half;
+                    const bool   far   = (cut >= d_internal_math_abs_ldbl(twog));
                     const long double zeta  = far ? (long double)0 : (diff / twog);
                     long double       t     = (long double)1;
                     long double       c     = (long double)0;
@@ -609,7 +609,7 @@ d_decomp_ld_svd_c(
                     // zeta), gamma / diff, which it equals within a part in
                     // 2^EMAX
                     if ( (far) ||
-                         (d_internal_math_ld_abs(zeta) >= half) )
+                         (d_internal_math_abs_ldbl(zeta) >= half) )
                     {
                         t = gamma / diff;
                     }
@@ -619,8 +619,8 @@ d_decomp_ld_svd_c(
                                                          : (long double)-1;
                         const long double zz   = zeta * zeta;
                         const long double one  = (long double)1 + zz;
-                        const long double root = d_math_ld_sqrt_c(one);
-                        const long double mag  = d_internal_math_ld_abs(zeta);
+                        const long double root = d_math_sqrt_c_ldbl(one);
+                        const long double mag  = d_internal_math_abs_ldbl(zeta);
                         const long double den  = mag + root;
 
                         t = sgn / den;
@@ -629,7 +629,7 @@ d_decomp_ld_svd_c(
                     {
                         const long double tt   = t * t;
                         const long double one  = (long double)1 + tt;
-                        const long double root = d_math_ld_sqrt_c(one);
+                        const long double root = d_math_sqrt_c_ldbl(one);
 
                         c = (long double)1 / root;
                         s = c * t;
@@ -685,7 +685,7 @@ d_decomp_ld_svd_c(
             norm_sq = norm_sq + sq;
         }
 
-        sigma  = d_math_ld_sqrt_c(norm_sq);
+        sigma  = d_math_sqrt_c_ldbl(norm_sq);
         _s[j]  = sigma;
 
         for (k = 0u; k < _m; ++k)
@@ -737,7 +737,7 @@ d_decomp_ld_svd_c(
     return;
 }
 
-// d_decomp_ld_sym_eigen_c
+// d_decomp_sym_eigensystem_c_ldbl
 //   the eigenvalues and eigenvectors of the symmetric n-by-n _work by the
 // cyclic Jacobi method: sweeps of plane rotations, each annihilating an
 // off-diagonal pair, until the off-diagonal norm is within _threshold, at
@@ -745,7 +745,7 @@ d_decomp_ld_svd_c(
 // entry, receives the eigenvectors as columns; _values the eigenvalues,
 // ascending (the first smallest, among equals), the columns following.
 D_MATH_FN void
-d_decomp_ld_sym_eigen_c(
+d_decomp_sym_eigensystem_c_ldbl(
     long double* _work,
     long double* _values,
     long double* _vectors,
@@ -773,7 +773,7 @@ d_decomp_ld_sym_eigen_c(
         }
 
         // the off-diagonal part is small enough: converged
-        if (d_math_ld_sqrt_c(off_sq) <= _threshold)
+        if (d_math_sqrt_c_ldbl(off_sq) <= _threshold)
         {
             break;
         }
@@ -795,9 +795,9 @@ d_decomp_ld_sym_eigen_c(
                     const long double app   = _work[(p * _n) + p];
                     const long double diff  = aqq - app;
                     const long double twoa  = (long double)2 * apq;
-                    const long double half  = d_internal_math_ld_pow2(LDBL_MAX_EXP / 2);
-                    const long double cut   = d_internal_math_ld_abs(diff) / half;
-                    const bool   far   = (cut >= d_internal_math_ld_abs(twoa));
+                    const long double half  = d_internal_math_pow2_ldbl(LDBL_MAX_EXP / 2);
+                    const long double cut   = d_internal_math_abs_ldbl(diff) / half;
+                    const bool   far   = (cut >= d_internal_math_abs_ldbl(twoa));
                     const long double theta = far ? (long double)0 : (diff / twoa);
                     long double       t     = (long double)1;
                     long double       c     = (long double)0;
@@ -808,7 +808,7 @@ d_decomp_ld_sym_eigen_c(
                     // theta), apq / diff, which it equals within a part in
                     // 2^EMAX
                     if ( (far) ||
-                         (d_internal_math_ld_abs(theta) >= half) )
+                         (d_internal_math_abs_ldbl(theta) >= half) )
                     {
                         t = apq / diff;
                     }
@@ -818,8 +818,8 @@ d_decomp_ld_sym_eigen_c(
                                                           : (long double)-1;
                         const long double tt   = theta * theta;
                         const long double one  = tt + (long double)1;
-                        const long double root = d_math_ld_sqrt_c(one);
-                        const long double mag  = d_internal_math_ld_abs(theta);
+                        const long double root = d_math_sqrt_c_ldbl(one);
+                        const long double mag  = d_internal_math_abs_ldbl(theta);
                         const long double den  = mag + root;
 
                         t = sgn / den;
@@ -828,7 +828,7 @@ d_decomp_ld_sym_eigen_c(
                     {
                         const long double tt   = t * t;
                         const long double one  = tt + (long double)1;
-                        const long double root = d_math_ld_sqrt_c(one);
+                        const long double root = d_math_sqrt_c_ldbl(one);
 
                         c = (long double)1 / root;
                         s = t * c;
@@ -917,12 +917,12 @@ d_decomp_ld_sym_eigen_c(
     return;
 }
 
-// d_decomp_ld_cholesky_c
+// d_decomp_cholesky_c_ldbl
 //   the Cholesky factor of the symmetric n-by-n _a (its lower triangle
 // read) into _l, zero on entry: A = L L^T. Returns whether A is positive
 // definite; at the first non-positive pivot it stops, _l filled to there.
 D_MATH_FN bool
-d_decomp_ld_cholesky_c(
+d_decomp_cholesky_c_ldbl(
     long double*       _l,
     const long double* _a,
     size_t             _n
@@ -954,7 +954,7 @@ d_decomp_ld_cholesky_c(
                     return false;
                 }
 
-                _l[(i * _n) + j] = d_math_ld_sqrt_c(sum);
+                _l[(i * _n) + j] = d_math_sqrt_c_ldbl(sum);
             }
             else
             {
@@ -966,12 +966,12 @@ d_decomp_ld_cholesky_c(
     return true;
 }
 
-// d_decomp_ld_qr
+// d_decomp_qr_ldbl
 //   Householder QR of the m-by-n _r (m >= n) in place, A = Q R: _q, the
 // m-by-m identity on entry, receives Q, and _r becomes R. _v is scratch of m
 // elements. A column already zero below the diagonal is left as it is.
 D_MATH_FN_RT void
-d_decomp_ld_qr(
+d_decomp_qr_ldbl(
     long double* _q,
     long double* _r,
     size_t       _m,
@@ -1001,7 +1001,7 @@ d_decomp_ld_qr(
             norm_sq = norm_sq + sq;
         }
 
-        normx = d_math_ld_sqrt(norm_sq);
+        normx = d_math_sqrt_ldbl(norm_sq);
 
         // nothing below the diagonal to reflect away
         if (normx == (long double)0)
@@ -1085,7 +1085,7 @@ d_decomp_ld_qr(
     return;
 }
 
-// d_decomp_ld_svd
+// d_decomp_svd_ldbl
 //   the thin SVD of the m-by-n _work (m >= n), A = U S V^T, by one-sided
 // (Hestenes) Jacobi: column pairs rotated until each pair's correlation
 // |gamma| is within _tol of the product of their norms, at most 60 sweeps.
@@ -1094,7 +1094,7 @@ d_decomp_ld_qr(
 // normalized columns, a zero one for a zero singular value. U's and V's
 // columns follow their values in the sort.
 D_MATH_FN_RT void
-d_decomp_ld_svd(
+d_decomp_svd_ldbl(
     long double* _work,
     long double* _u,
     long double* _s,
@@ -1136,11 +1136,11 @@ d_decomp_ld_svd(
 
                 {
                     const long double ab_sq   = alpha * beta;
-                    const long double product = d_math_ld_sqrt(ab_sq);
+                    const long double product = d_math_sqrt_ldbl(ab_sq);
                     const long double bound   = _tol * product;
 
                     // the pair is orthogonal enough: no rotation
-                    if (!(d_internal_math_ld_abs(gamma) > bound))
+                    if (!(d_internal_math_abs_ldbl(gamma) > bound))
                     {
                         continue;
                     }
@@ -1151,9 +1151,9 @@ d_decomp_ld_svd(
                 {
                     const long double diff  = beta - alpha;
                     const long double twog  = (long double)2 * gamma;
-                    const long double half  = d_internal_math_ld_pow2(LDBL_MAX_EXP / 2);
-                    const long double cut   = d_internal_math_ld_abs(diff) / half;
-                    const bool   far   = (cut >= d_internal_math_ld_abs(twog));
+                    const long double half  = d_internal_math_pow2_ldbl(LDBL_MAX_EXP / 2);
+                    const long double cut   = d_internal_math_abs_ldbl(diff) / half;
+                    const bool   far   = (cut >= d_internal_math_abs_ldbl(twog));
                     const long double zeta  = far ? (long double)0 : (diff / twog);
                     long double       t     = (long double)1;
                     long double       c     = (long double)0;
@@ -1164,7 +1164,7 @@ d_decomp_ld_svd(
                     // zeta), gamma / diff, which it equals within a part in
                     // 2^EMAX
                     if ( (far) ||
-                         (d_internal_math_ld_abs(zeta) >= half) )
+                         (d_internal_math_abs_ldbl(zeta) >= half) )
                     {
                         t = gamma / diff;
                     }
@@ -1174,8 +1174,8 @@ d_decomp_ld_svd(
                                                          : (long double)-1;
                         const long double zz   = zeta * zeta;
                         const long double one  = (long double)1 + zz;
-                        const long double root = d_math_ld_sqrt(one);
-                        const long double mag  = d_internal_math_ld_abs(zeta);
+                        const long double root = d_math_sqrt_ldbl(one);
+                        const long double mag  = d_internal_math_abs_ldbl(zeta);
                         const long double den  = mag + root;
 
                         t = sgn / den;
@@ -1184,7 +1184,7 @@ d_decomp_ld_svd(
                     {
                         const long double tt   = t * t;
                         const long double one  = (long double)1 + tt;
-                        const long double root = d_math_ld_sqrt(one);
+                        const long double root = d_math_sqrt_ldbl(one);
 
                         c = (long double)1 / root;
                         s = c * t;
@@ -1240,7 +1240,7 @@ d_decomp_ld_svd(
             norm_sq = norm_sq + sq;
         }
 
-        sigma  = d_math_ld_sqrt(norm_sq);
+        sigma  = d_math_sqrt_ldbl(norm_sq);
         _s[j]  = sigma;
 
         for (k = 0u; k < _m; ++k)
@@ -1292,7 +1292,7 @@ d_decomp_ld_svd(
     return;
 }
 
-// d_decomp_ld_sym_eigen
+// d_decomp_sym_eigensystem_ldbl
 //   the eigenvalues and eigenvectors of the symmetric n-by-n _work by the
 // cyclic Jacobi method: sweeps of plane rotations, each annihilating an
 // off-diagonal pair, until the off-diagonal norm is within _threshold, at
@@ -1300,7 +1300,7 @@ d_decomp_ld_svd(
 // entry, receives the eigenvectors as columns; _values the eigenvalues,
 // ascending (the first smallest, among equals), the columns following.
 D_MATH_FN_RT void
-d_decomp_ld_sym_eigen(
+d_decomp_sym_eigensystem_ldbl(
     long double* _work,
     long double* _values,
     long double* _vectors,
@@ -1328,7 +1328,7 @@ d_decomp_ld_sym_eigen(
         }
 
         // the off-diagonal part is small enough: converged
-        if (d_math_ld_sqrt(off_sq) <= _threshold)
+        if (d_math_sqrt_ldbl(off_sq) <= _threshold)
         {
             break;
         }
@@ -1350,9 +1350,9 @@ d_decomp_ld_sym_eigen(
                     const long double app   = _work[(p * _n) + p];
                     const long double diff  = aqq - app;
                     const long double twoa  = (long double)2 * apq;
-                    const long double half  = d_internal_math_ld_pow2(LDBL_MAX_EXP / 2);
-                    const long double cut   = d_internal_math_ld_abs(diff) / half;
-                    const bool   far   = (cut >= d_internal_math_ld_abs(twoa));
+                    const long double half  = d_internal_math_pow2_ldbl(LDBL_MAX_EXP / 2);
+                    const long double cut   = d_internal_math_abs_ldbl(diff) / half;
+                    const bool   far   = (cut >= d_internal_math_abs_ldbl(twoa));
                     const long double theta = far ? (long double)0 : (diff / twoa);
                     long double       t     = (long double)1;
                     long double       c     = (long double)0;
@@ -1363,7 +1363,7 @@ d_decomp_ld_sym_eigen(
                     // theta), apq / diff, which it equals within a part in
                     // 2^EMAX
                     if ( (far) ||
-                         (d_internal_math_ld_abs(theta) >= half) )
+                         (d_internal_math_abs_ldbl(theta) >= half) )
                     {
                         t = apq / diff;
                     }
@@ -1373,8 +1373,8 @@ d_decomp_ld_sym_eigen(
                                                           : (long double)-1;
                         const long double tt   = theta * theta;
                         const long double one  = tt + (long double)1;
-                        const long double root = d_math_ld_sqrt(one);
-                        const long double mag  = d_internal_math_ld_abs(theta);
+                        const long double root = d_math_sqrt_ldbl(one);
+                        const long double mag  = d_internal_math_abs_ldbl(theta);
                         const long double den  = mag + root;
 
                         t = sgn / den;
@@ -1383,7 +1383,7 @@ d_decomp_ld_sym_eigen(
                     {
                         const long double tt   = t * t;
                         const long double one  = tt + (long double)1;
-                        const long double root = d_math_ld_sqrt(one);
+                        const long double root = d_math_sqrt_ldbl(one);
 
                         c = (long double)1 / root;
                         s = t * c;
@@ -1472,12 +1472,12 @@ d_decomp_ld_sym_eigen(
     return;
 }
 
-// d_decomp_ld_cholesky
+// d_decomp_cholesky_ldbl
 //   the Cholesky factor of the symmetric n-by-n _a (its lower triangle
 // read) into _l, zero on entry: A = L L^T. Returns whether A is positive
 // definite; at the first non-positive pivot it stops, _l filled to there.
 D_MATH_FN_RT bool
-d_decomp_ld_cholesky(
+d_decomp_cholesky_ldbl(
     long double*       _l,
     const long double* _a,
     size_t             _n
@@ -1509,7 +1509,7 @@ d_decomp_ld_cholesky(
                     return false;
                 }
 
-                _l[(i * _n) + j] = d_math_ld_sqrt(sum);
+                _l[(i * _n) + j] = d_math_sqrt_ldbl(sum);
             }
             else
             {

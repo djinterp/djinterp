@@ -5,7 +5,7 @@
 *   Free function templates over matrix<Type, N, N>: the determinant, the
 * inverse, invertibility tests, the submatrix / minor / cofactor family, the
 * adjugate, and an orthogonality test. A face over the C core: for float,
-* double and long double each routine is one of c/math/mat.h's kernels on
+* double and long double each routine is one of c/math/matrix.h's kernels on
 * the matrix's own array, with its scratch on the stack; for any other
 * element type the generic path (linalg_common.hpp) runs the same
 * algorithms in the type's arithmetic. Everything compiles from C++98, and
@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/cpp/modules/math/linear_algebra/square.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*

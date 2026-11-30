@@ -23,7 +23,7 @@
 * path:      /inc/djinterp/cpp/modules/math/expr/matrix_kind_arithmetic.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.21
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*
@@ -62,7 +62,7 @@ TABLE OF CONTENTS
 #include <string>   // std::string, std::to_string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../c/modules/math/cmat.h"    // d_cmat_determinant,
+#include "../../../../c/modules/math/complex_matrix.h"    // d_complex_matrix_determinant,
                                                 // _inverse, _solve
 #include "../../../../c/modules/math/value.h"   // dj_math_boxed_kind,
                                                 // d_math_value_cmp
@@ -84,8 +84,8 @@ NS_MATH
 //------------------------------------------------------------------------------
 // Step 20's (3b) operations on matrix values, each computed by linear
 // algebra's kernels (linear_algebra/linalg_common.hpp), so that each is
-// written once (S247): a dense matrix's by the C core's, c/math/vec.h's and
-// mat.h's, in the wider of its operands' types, each widened exactly first,
+// written once (S247): a dense matrix's by the C core's, c/math/vector.h's and
+// matrix.h's, in the wider of its operands' types, each widened exactly first,
 // as the tower would; a matrix holding values by the generic path, in
 // math::value's own arithmetic, exact wherever its elements are. A result
 // keeps each of its elements as it is made (S239).
@@ -762,7 +762,7 @@ NS_INTERNAL
 
     // expr_matrix_combined
     //   function: _x + _y, or _x - _y where _minus, either real or
-    // complex, by math::complex's operators, cplx.h's: a real operand
+    // complex, by math::complex's operators, complex_number.h's: a real operand
     // taken as itself.
     template<typename Type,
              typename X,
@@ -823,7 +823,7 @@ NS_INTERNAL
     //   function: each element of a dense A times _number, or divided by it
     // where _divide, A or the number complex, in math::complex<Type>: the
     // number its nearest there, a real one as itself, by math::complex's
-    // operators, cplx.h's (S349).
+    // operators, complex_number.h's (S349).
     template<typename Type,
              typename X,
              typename Y>
@@ -973,7 +973,7 @@ NS_INTERNAL
     // expr_matrix_reordered_complex
     //   function: -A, or A's transpose, conjugated where _conjugate, or
     // neither, of a complex dense A in math::complex<Type>: each element
-    // negated by cplx.h's negation, or moved and conjugated by its conj.
+    // negated by complex_number.h's negation, or moved and conjugated by its conj.
     template<typename Type>
     value
     expr_matrix_reordered_complex(
@@ -1134,7 +1134,7 @@ NS_INTERNAL
     //   function: -A, or A's transpose, conjugated where _conjugate, or
     // neither, of a dense A of quaternions in Type: each element negated,
     // each part's sign flipped, as the kind negates one, or moved and
-    // conjugated by quat.h's conjugate.
+    // conjugated by quaternion.h's conjugate.
     template<typename Type>
     value
     expr_matrix_reordered_quaternion(
@@ -2266,7 +2266,7 @@ NS_INTERNAL
 
     // expr_matrix_cores, expr_matrix_of_cores
     //   functions: math::complex<Type>s as the C core's structs, which
-    // cmat.h's kernels take, and back.
+    // complex_matrix.h's kernels take, and back.
     template<typename Type>
     std::vector<typename math::complex<Type>::core_type>
     expr_matrix_cores(
@@ -2322,11 +2322,11 @@ NS_INTERNAL
     // expr_matrix_trace_complex, expr_matrix_solve_complex
     //   functions: det(A), inv(A), trace(A) and solve(A, B) of A, B or both
     // of complex numbers, in math::complex<Type>, each other element x as x
-    // + 0i: cmat.h's LU with partial pivoting by |re| + |im|, its
-    // Gauss-Jordan inverse and its solve, d_cmat_solve, A's LU and each of
+    // + 0i: complex_matrix.h's LU with partial pivoting by |re| + |im|, its
+    // Gauss-Jordan inverse and its solve, d_complex_matrix_solve, A's LU and each of
     // B's columns refined with extra precision, as la::solve's are, as
     // LAPACK's zgetrf, zgetri and zgesvxx, each product and quotient
-    // cplx.h's (S269, S351, S410, S428); a pole for a singular A; the trace
+    // complex_number.h's (S269, S351, S410, S428); a pole for a singular A; the trace
     // by the kernels', each part Sum2's, rounded once (S411).
     template<typename Type>
     value
@@ -2342,7 +2342,7 @@ NS_INTERNAL
         std::vector<core_type>       scratch(_n * _n);
 
         return expr_complex_flagged_of(
-            math::complex<Type>(d_cmat_determinant(a.data(),
+            math::complex<Type>(d_complex_matrix_determinant(a.data(),
                                                    scratch.data(),
                                                    _n)),
             expr_matrix_flags_of(_a));
@@ -2363,7 +2363,7 @@ NS_INTERNAL
         std::vector<core_type>       scratch(_n * _n);
 
         // singular: a pole
-        if (!d_cmat_inverse(out.data(),
+        if (!d_complex_matrix_inverse(out.data(),
                             scratch.data(),
                             a.data(),
                             _n))
@@ -2420,7 +2420,7 @@ NS_INTERNAL
 
         // singular: a pole; otherwise refined, as the language's real
         // solves are (S410, S428)
-        if (!d_cmat_solve(x.data(),
+        if (!d_complex_matrix_solve(x.data(),
                           scratch.data(),
                           pivots.data(),
                           a.data(),
@@ -2878,7 +2878,7 @@ NS_INTERNAL
     // its type and n's, as the tower would take a number to it: the identity
     // of A's size, of A's storage, for n = 0; for a negative n, A's
     // inverse's power, a pole where A is singular (S259); otherwise by
-    // squaring, as the C core's d_mat_power: from n's highest bit down, the
+    // squaring, as the C core's d_matrix_power: from n's highest bit down, the
     // power begun as A and at each bit below it squared, then multiplied by
     // A on the left where the bit is 1, each product the kernels', so that a
     // dense power is the C core's, bit for bit (S262). A domain error for any

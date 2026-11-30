@@ -31,7 +31,7 @@
 * LEVELS:
 *   Everything compiles from C++98 but implicit_surface, which evaluates its
 * expression on a std::tuple and so is C++11's. Points are linalg::vectors
-* and the arithmetic theirs (c/math/vec.h), in the formulas' former order;
+* and the arithmetic theirs (c/math/vector.h), in the formulas' former order;
 * a polygon's vertices are a re_std::array (from C++11 a std::array of
 * points converts). closed_form_area and normal exist for 3D embeddings
 * only, as before - through a base class, which C++98 can spell, so that
@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/cpp/modules/math/geometry/surface.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*

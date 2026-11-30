@@ -6,7 +6,7 @@
 * (row-major: entry (i, j) lives at i * Cols + j), and every operation returns
 * a new value, so matrices chain the same way vectors do. A face over the C
 * core: for float, double and long double each operation is one of
-* c/math/mat.h's kernels, or vec.h's over the entries, on the matrix's own
+* c/math/matrix.h's kernels, or vector.h's over the entries, on the matrix's own
 * array; for any other element type, the generic path (linalg_common.hpp).
 *
 * TWO SPELLINGS (see linalg_common.hpp):
@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/modules/math/linear_algebra/matrix.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*
@@ -506,7 +506,7 @@ public:
     }
 
     // power: integer matrix power (square only); _n == 0 yields the
-    // identity; otherwise by squaring, as the C core's d_mat_power: from the
+    // identity; otherwise by squaring, as the C core's d_matrix_power: from the
     // exponent's highest bit down, the power squared, then times A on the
     // left where the bit is 1.
     D_CONSTEXPR_CPP14 matrix

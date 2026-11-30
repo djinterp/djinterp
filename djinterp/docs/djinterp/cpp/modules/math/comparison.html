@@ -395,14 +395,14 @@ each type rounding once</td>
 </tr>
 <tr class="odd">
 <td>Complex numbers</td>
-<td>the C core's done (step 22, <code>cplx.h</code>, S280 to S288):
-float, double and long double, C99's 22 functions; their C++ face,
-<code>math::complex&lt;T&gt;</code>, from C++98, the C core's bits at
-every level (step 22, chunk 39, S313); a kind of the value, exact
+<td>the C core's done (step 22, <code>complex_number.h</code>, S280 to
+S288): float, double and long double, C99's 22 functions; their C++
+face, <code>math::complex&lt;T&gt;</code>, from C++98, the C core's bits
+at every level (step 22, chunk 39, S313); a kind of the value, exact
 Gaussian rationals and each floating-point type, its arithmetic
-<code>cplx.h</code>'s or exact (step 23, chunk 40, S327, S328); each
-function's principal complex value, exact where it is a Gaussian
-rational (chunk 41, S336, S337), and <code>exp2</code>,
+<code>complex_number.h</code>'s or exact (step 23, chunk 40, S327,
+S328); each function's principal complex value, exact where it is a
+Gaussian rational (chunk 41, S336, S337), and <code>exp2</code>,
 <code>log2</code>, <code>log10</code>, <code>log1p</code> and
 <code>expm1</code>'s, in the C core, the face and the language (chunk
 42, S342 to S347); matrices of them, dense or exact (chunk 43,
@@ -415,7 +415,7 @@ S348)</td>
 </tr>
 <tr class="even">
 <td>Quaternions</td>
-<td>the C core's and the C++ face done (<code>quat.h</code>,
+<td>the C core's and the C++ face done (<code>quaternion.h</code>,
 <code>quaternion.hpp</code>, one class, which <code>linalg</code> names,
 chunk 48, S398), accurate by default (step 24, chunk 44, S358 to S365):
 the product, inverse and both quotients, the rotation and its matrix of
@@ -1440,11 +1440,12 @@ each a decision of his to take or leave:</p>
 <ol type="1">
 <li><strong>Done in steps 20 and 21:</strong> products of matrices kept
 in order by simplification (S230's review, S251); matrix arithmetic
-delegated to the C core's <code>mat.h</code> and <code>vec.h</code> and
-to <code>linear_algebra</code>'s generic matrices (S237's review, S247);
-and the C core's <code>d_mat_power</code> by squaring, so that a dense
-power has one answer (S248's review, S262). Matrix variables declared
-are ruled for step 25, as declared domains (S274).</li>
+delegated to the C core's <code>matrix.h</code> and
+<code>vector.h</code> and to <code>linear_algebra</code>'s generic
+matrices (S237's review, S247); and the C core's
+<code>d_matrix_power_dbl</code> by squaring, so that a dense power has
+one answer (S248's review, S262). Matrix variables declared are ruled
+for step 25, as declared domains (S274).</li>
 <li><strong>User functions and constants</strong> in
 <code>expr_context</code>, a small step with a large gain: every
 evaluator compared has them.</li>

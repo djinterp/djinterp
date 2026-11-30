@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/modules/math/interval/interval_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*
@@ -665,13 +665,13 @@ NS_INTERNAL
     template<>
     struct interval_float_core<double>
     {
-        typedef struct dj_interval_d type;
+        typedef struct dj_interval_dbl type;
     };
 
     template<>
     struct interval_float_core<long double>
     {
-        typedef struct dj_interval_ld type;
+        typedef struct dj_interval_ldbl type;
     };
 
     template<typename Type>

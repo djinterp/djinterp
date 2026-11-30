@@ -23,10 +23,10 @@
 * cross is (S275, S391).
 *   IN A COMPLEX TYPE, math::complex<T> of float, double or long double (S339),
 * a function with a principal complex value is the face's by its own name, so
-* cplx.h's plain form at run time, on the C library's real functions, as the
+* complex_number.h's plain form at run time, on the C library's real functions, as the
 * owner ruled (S336), as a real type takes the C library's: sqrt, exp, log, pow,
 * the trigonometric and hyperbolic functions and their inverses, and exp2, log2,
-* log10, log1p and expm1, whose complex forms cplx.h has from chunk 42 (S335,
+* log10, log1p and expm1, whose complex forms complex_number.h has from chunk 42 (S335,
 * S342), the last five's plain forms their _c forms' bits; one of the real
 * line's order is its real form of the real parts, plus +0i, where every
 * argument is real, and a NaN in both parts otherwise; abs, real, imag and arg
@@ -38,11 +38,11 @@
 * both parts, as no complex number is a unit past im. evaluate.hpp's fold there
 * keeps a real number real, as the value does.
 *   WHERE A VALUE AND math::complex<T> MAY DIFFER (S336): a function with a
-* principal complex value, computed densely as a value, is cplx.h's _c form,
+* principal complex value, computed densely as a value, is complex_number.h's _c form,
 * one long double kernel rounded once, the same bits at every level and on
 * every compiler, within a step of the correctly rounded parts for float and
 * double; computed in a complex type it is the plain form, its bits the C
-* library's, within the plain bounds cplx.h's banner states, up to 6 steps.
+* library's, within the plain bounds complex_number.h's banner states, up to 6 steps.
 * So sqrt(z), exp(z) and the rest of one inexact z may differ in their last
 * bits between a value and the fold in math::complex<T>, each within its
 * bound; an exact value, a Gaussian rational (S337), is the value's alone;
@@ -71,14 +71,14 @@
 * they are exact and y is 0; real, imag and conj give a number's parts and
 * conjugate, a real number's imaginary part a 0 of its kind; arg its angle in
 * (-pi, pi], exactly 0 for an exact real number not negative, and otherwise
-* cplx.h's arg_c in the tower's kind; abs and the bars its modulus, exact where
+* complex_number.h's arg_c in the tower's kind; abs and the bars its modulus, exact where
 * it is rational, |3 + 4im| being 5. Each function of a complex argument gives
 * its principal value, with C99 Annex G's cuts (S271): exact where it is a
 * Gaussian rational, sqrt(2im) being 1 + im, sqrt(3 + 4im) 2 + im and sign(3 +
 * 4im) 3/5 + 4/5im, an exact number to a whole power by repeated squaring and to
 * a rational p/q where its principal q-th root is a Gaussian rational, (2im) ^
 * (1/2) being 1 + im (S337); and otherwise the face's _c form in the tower's
-* type, a long double where every argument is exact, so cplx.h's _c form, dense
+* type, a long double where every argument is exact, so complex_number.h's _c form, dense
 * and never made real (S336). So too a real argument where the function has no
 * real value but a complex one (S272): sqrt and log of a negative number,
 * sqrt(-4) being 2im and log(-1) pi im; asin, acos and atanh past -1 or 1, and
@@ -92,7 +92,7 @@
 * floor, ceil, round, trunc, fmod, remainder, mod, atan2, hypot, the factorial,
 * min and max, are a domain error (S271). exp2, log2, log10, log1p and expm1 of
 * a complex argument, and log2 and log10 of a negative number and log1p of one
-* below -1, are their principal values with cplx.h's forms of them (S342),
+* below -1, are their principal values with complex_number.h's forms of them (S342),
 * dense, none being a Gaussian rational: log2(-8) is 3 + 4.532...im, its real
 * part exactly 3, the real function's on the axis (S343). real, imag, conj and
 * arg of a matrix are its elements', each element's, and complex(A, B) of two
@@ -103,13 +103,13 @@
 * norm, exact where it is rational, |1 + 2im + 2jm + 4km| being 5; and
 * sign(q) q / |q|, exact where |q| is rational. exp, log and sqrt of a
 * quaternion are their principal values, the complex ones in q's plane, w +
-* |v| u for u = v / |v| (S364), in the tower's type, quat.h's _c forms,
+* |v| u for u = v / |v| (S364), in the tower's type, quaternion.h's _c forms,
 * dense; sqrt exact where the root is a quaternion of rationals, sqrt(-2 +
 * 2im + 2jm + 2km) being 1 + im + jm + km. q ^ r takes a real exponent: an
 * exact whole r by repeated squaring, inv(q)'s for a negative one; an exact
 * rational p/s where q's principal s-th root is a quaternion of rationals,
 * (-46 + 3im + 6jm + 6km) ^ (1/3) being 2 + im + 2jm + 2km; otherwise
-* quat.h's pow_c in the tower's type. A quaternion exponent, of any base, and
+* quaternion.h's pow_c in the tower's type. A quaternion exponent, of any base, and
 * a complex one of a quaternion are a domain error, as their two orders give
 * two values; so are imag, arg and complex(x, y) of a quaternion, whose
 * parts parts gives, the functions of the real line's order, and the
@@ -129,10 +129,10 @@
 *   STEPS. Step 15 (2c) filled the standard functions' evaluators; step 20
 * (3b) gave ^ matrices; step 23 (3e), its first part, complex, real, imag,
 * conj and arg, and complex numbers' powers, its second, in chunk 41, each
-* function's principal complex value where cplx.h has its complex form,
+* function's principal complex value where complex_number.h has its complex form,
 * log1p, expm1, asinh, acosh, atanh, sign, min and max, and the complex
 * types' evaluators, and in chunk 42 exp2, log2, log10, log1p and expm1 with
-* cplx.h's own (S335, S342), its third, in chunk 43, the parts of a matrix
+* complex_number.h's own (S335, S342), its third, in chunk 43, the parts of a matrix
 * and complex(A, B) (S350); step 24 (3f), its second part, in chunk 45, the
 * functions and powers of quaternions (S275).
 *
@@ -156,7 +156,7 @@
 * path:      /inc/djinterp/cpp/modules/math/expr/arithmetic.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*
@@ -630,7 +630,7 @@ NS_INTERNAL
     //   functions: an operation in math::complex<Type>, of the arguments it
     // takes, the first at _z (S339). A function with a principal complex
     // value is math::complex<Type>'s: by its own name in a complex type, so
-    // cplx.h's plain form at run time, and by its _c name, cplx.h's _c form,
+    // complex_number.h's plain form at run time, and by its _c name, complex_number.h's _c form,
     // as a value (S336); a function of the real line's order its real form
     // of the real parts, plus +0i, where every argument is real, its
     // imaginary part 0 of either sign, and a NaN in both parts otherwise;
@@ -680,7 +680,7 @@ NS_INTERNAL
 
     // expr_fn_complex
     //   function: an operation in math::complex<Type>, as 3.2.5 says: in
-    // cplx.h's plain form, as a complex type takes it, or where _exact in
+    // complex_number.h's plain form, as a complex type takes it, or where _exact in
     // its _c form, as a value takes it (S336).
     template<typename Type>
     math::complex<Type>
@@ -2114,7 +2114,7 @@ NS_INTERNAL
     // alone, a complex or quaternion one a domain error, as its two orders
     // give two values (S275); exact operands to a whole exponent exactly, by
     // repeated squaring, and to a rational one where the root is a
-    // quaternion of rationals; otherwise the principal value, quat.h's in
+    // quaternion of rationals; otherwise the principal value, quaternion.h's in
     // the tower's type.
     inline value
     expr_quaternion_value_pow(

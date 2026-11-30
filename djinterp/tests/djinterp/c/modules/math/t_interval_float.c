@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/c/modules/math/t_interval_float.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.07
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 // std
 #include <float.h>   // FLT_MIN, FLT_MAX, DBL_EPSILON
@@ -117,7 +117,7 @@ d_tests_members_of(
         for (i = 0u; i < D_TESTS_WINDOW + 8u; ++i)
         {
             if ( (!found) &&
-                 d_interval_f_contains_in_range(_iv, g_window[i]) )
+                 d_interval_contains_in_range_f(_iv, g_window[i]) )
             {
                 first = g_window[i];
                 found = true;
@@ -142,7 +142,7 @@ d_tests_members_of(
                 break;
             }
 
-            if (!d_interval_f_contains_in_range(_iv, member))
+            if (!d_interval_contains_in_range_f(_iv, member))
             {
                 break;
             }
@@ -164,7 +164,7 @@ d_tests_members_of(
     // (past the largest float the window repeats +inf: each value once)
     for (i = 0u; i < D_TESTS_WINDOW + 8u; ++i)
     {
-        if ( d_interval_f_contains_in_range(_iv, g_window[i]) &&
+        if ( d_interval_contains_in_range_f(_iv, g_window[i]) &&
              ( (i == 0u) ||
                (g_window[i] != g_window[i - 1u]) ) )
         {
@@ -217,26 +217,26 @@ d_tests_one(struct dj_interval_f _iv)
 
     d_tests_members_of(&m, _iv);
 
-    D_TESTS_EXPECT(d_interval_f_count(_iv) == m.count, "count",
+    D_TESTS_EXPECT(d_interval_count_f(_iv) == m.count, "count",
                    _iv.lower, _iv.upper);
-    D_TESTS_EXPECT(d_interval_f_is_empty(_iv) == (m.count == 0u), "is_empty",
+    D_TESTS_EXPECT(d_interval_is_empty_f(_iv) == (m.count == 0u), "is_empty",
                    _iv.lower, _iv.upper);
 
     // first, last, every member by index and back
     if (m.count > 0u)
     {
-        D_TESTS_EXPECT(d_tests_stored(d_interval_f_first(_iv)) == m.values[0],
+        D_TESTS_EXPECT(d_tests_stored(d_interval_first_f(_iv)) == m.values[0],
                        "first", _iv.lower, _iv.upper);
-        D_TESTS_EXPECT(d_tests_stored(d_interval_f_last(_iv)) ==
+        D_TESTS_EXPECT(d_tests_stored(d_interval_last_f(_iv)) ==
                        m.values[m.count - 1u],
                        "last", _iv.lower, _iv.upper);
 
         for (i = 0u; i < m.count; ++i)
         {
-            D_TESTS_EXPECT(d_tests_stored(d_interval_f_at(_iv, i)) ==
+            D_TESTS_EXPECT(d_tests_stored(d_interval_at_f(_iv, i)) ==
                            m.values[i], "at",
                            _iv.lower, (double)i);
-            D_TESTS_EXPECT(d_interval_f_index_of(_iv, m.values[i]) == i,
+            D_TESTS_EXPECT(d_interval_index_of_f(_iv, m.values[i]) == i,
                            "index_of", _iv.lower, (double)i);
         }
     }
@@ -247,12 +247,12 @@ d_tests_one(struct dj_interval_f _iv)
         const float x      = g_window[i];
         const bool  member = d_tests_members_has(&m, x);
 
-        D_TESTS_EXPECT(d_interval_f_contains(_iv, x) == member, "contains",
+        D_TESTS_EXPECT(d_interval_contains_f(_iv, x) == member, "contains",
                        _iv.lower, x);
 
         if (!member)
         {
-            D_TESTS_EXPECT(d_interval_f_index_of(_iv, x) == m.count,
+            D_TESTS_EXPECT(d_interval_index_of_f(_iv, x) == m.count,
                            "index_of a non-member", _iv.lower, x);
         }
 
@@ -282,7 +282,7 @@ d_tests_one(struct dj_interval_f _iv)
                 down = m.values[m.count - 1u];
             }
 
-            D_TESTS_EXPECT(d_tests_stored(d_interval_f_clamp(_iv, x)) ==
+            D_TESTS_EXPECT(d_tests_stored(d_interval_clamp_f(_iv, x)) ==
                            ((_iv.step > 0.0f) ? down
                             : ((x < m.values[0]) ? m.values[0]
                                : ((x > m.values[m.count - 1u])
@@ -294,7 +294,7 @@ d_tests_one(struct dj_interval_f _iv)
                  (x <= FLT_MAX) &&
                  (m.values[m.count - 1u] <= FLT_MAX) )
             {
-                D_TESTS_EXPECT(d_interval_f_clamp_nearest(_iv, x) == nearest,
+                D_TESTS_EXPECT(d_interval_clamp_nearest_f(_iv, x) == nearest,
                                "clamp_nearest", _iv.lower, x);
             }
         }
@@ -308,7 +308,7 @@ d_tests_one(struct dj_interval_f _iv)
         char  open  = 0;
         char  close = 0;
 
-        (void)d_interval_f_format(text, sizeof(text), _iv);
+        (void)d_interval_format_f(text, sizeof(text), _iv);
 
         if (_iv.step > 0.0f)
         {
@@ -391,22 +391,22 @@ d_tests_pair(
         }
     }
 
-    D_TESTS_EXPECT(d_interval_f_intersects(_a, _b) == shared, "intersects",
+    D_TESTS_EXPECT(d_interval_intersects_f(_a, _b) == shared, "intersects",
                    _a.lower, _b.lower);
-    D_TESTS_EXPECT(d_interval_f_overlaps_continuous(_a, _b) == real,
+    D_TESTS_EXPECT(d_interval_overlaps_continuous_f(_a, _b) == real,
                    "overlaps_continuous", _a.lower, _b.lower);
 
     // overlaps: the inclusive ranges, strides ignored
     {
         const bool ranges =
-            ( (!d_interval_f_is_empty(_a)) &&
-              (!d_interval_f_is_empty(_b)) &&
-              !( (d_interval_f_inclusive_upper(_a) <
-                  d_interval_f_inclusive_lower(_b)) ||
-                 (d_interval_f_inclusive_lower(_a) >
-                  d_interval_f_inclusive_upper(_b)) ) );
+            ( (!d_interval_is_empty_f(_a)) &&
+              (!d_interval_is_empty_f(_b)) &&
+              !( (d_interval_inclusive_upper_f(_a) <
+                  d_interval_inclusive_lower_f(_b)) ||
+                 (d_interval_inclusive_lower_f(_a) >
+                  d_interval_inclusive_upper_f(_b)) ) );
 
-        D_TESTS_EXPECT(d_interval_f_overlaps(_a, _b) == ranges, "overlaps",
+        D_TESTS_EXPECT(d_interval_overlaps_f(_a, _b) == ranges, "overlaps",
                        _a.lower, _b.lower);
     }
 
@@ -439,7 +439,7 @@ d_tests_window_run(float _start)
                 for (s = 0u; s < 4u; ++s)
                 {
                     const struct dj_interval_f iv =
-                        d_interval_f_make(g_window[i], g_window[j], kind,
+                        d_interval_make_f(g_window[i], g_window[j], kind,
                                           steps[s]);
 
                     d_tests_one(iv);
@@ -471,69 +471,69 @@ static void
 d_tests_wider_types(void)
 {
     // a decimal stride: 0, 0.1, ..., 1 is eleven members, the last exactly 1
-    const struct dj_interval_d tenths =
-        d_interval_make(0.0, 1.0, D_INTERVAL_CLOSED, 0.1);
+    const struct dj_interval_dbl tenths =
+        d_interval_make_dbl(0.0, 1.0, D_INTERVAL_CLOSED, 0.1);
     const struct dj_interval_f tenths_f =
-        d_interval_f_make(0.0f, 1.0f, D_INTERVAL_CLOSED, 0.1f);
-    const struct dj_interval_ld tenths_ld =
-        d_interval_ld_make(0.0L, 1.0L, D_INTERVAL_CLOSED, 0.1L);
+        d_interval_make_f(0.0f, 1.0f, D_INTERVAL_CLOSED, 0.1f);
+    const struct dj_interval_ldbl tenths_ld =
+        d_interval_make_ldbl(0.0L, 1.0L, D_INTERVAL_CLOSED, 0.1L);
     // a binade's doubles, and an open interval's neighbours
-    const struct dj_interval_d binade =
-        d_interval_make(1.0, 2.0, D_INTERVAL_RIGHT_OPEN, 0.0);
-    const struct dj_interval_d open =
-        d_interval_make(0.5, 2.5, D_INTERVAL_OPEN, 0.0);
+    const struct dj_interval_dbl binade =
+        d_interval_make_dbl(1.0, 2.0, D_INTERVAL_RIGHT_OPEN, 0.0);
+    const struct dj_interval_dbl open =
+        d_interval_make_dbl(0.5, 2.5, D_INTERVAL_OPEN, 0.0);
     // every double from -inf to 0
-    const struct dj_interval_d below =
-        d_interval_make(-HUGE_VAL, 0.0, D_INTERVAL_CLOSED, 0.0);
+    const struct dj_interval_dbl below =
+        d_interval_make_dbl(-HUGE_VAL, 0.0, D_INTERVAL_CLOSED, 0.0);
     char text[128];
 
-    D_TESTS_EXPECT(d_interval_count(tenths) == 11u, "d tenths count",
-                   (double)d_interval_count(tenths), 0);
-    D_TESTS_EXPECT(d_interval_last(tenths) == 1.0, "d tenths end on 1",
-                   d_interval_last(tenths), 0);
-    D_TESTS_EXPECT(d_interval_contains(tenths, 0.30000000000000004) &&
-                   !d_interval_contains(tenths, 0.3),
+    D_TESTS_EXPECT(d_interval_count_dbl(tenths) == 11u, "d tenths count",
+                   (double)d_interval_count_dbl(tenths), 0);
+    D_TESTS_EXPECT(d_interval_last_dbl(tenths) == 1.0, "d tenths end on 1",
+                   d_interval_last_dbl(tenths), 0);
+    D_TESTS_EXPECT(d_interval_contains_dbl(tenths, 0.30000000000000004) &&
+                   !d_interval_contains_dbl(tenths, 0.3),
                    "d tenths hold the computed 3 * 0.1", 0, 0);
-    D_TESTS_EXPECT(d_interval_index_of(tenths, 0.30000000000000004) == 3u,
+    D_TESTS_EXPECT(d_interval_index_of_dbl(tenths, 0.30000000000000004) == 3u,
                    "d tenths index", 0, 0);
-    D_TESTS_EXPECT(d_interval_f_count(tenths_f) == 11u, "f tenths count",
-                   (double)d_interval_f_count(tenths_f), 0);
-    D_TESTS_EXPECT(d_interval_ld_count(tenths_ld) == 11u, "ld tenths count",
-                   (double)d_interval_ld_count(tenths_ld), 0);
+    D_TESTS_EXPECT(d_interval_count_f(tenths_f) == 11u, "f tenths count",
+                   (double)d_interval_count_f(tenths_f), 0);
+    D_TESTS_EXPECT(d_interval_count_ldbl(tenths_ld) == 11u, "ld tenths count",
+                   (double)d_interval_count_ldbl(tenths_ld), 0);
     // (a 32-bit dj_math_umax, ISO strict C++98 on a 32-bit target, holds no
     // binade's count: it saturates; the shift is reduced so it compiles)
-    D_TESTS_EXPECT(d_interval_count(binade) ==
+    D_TESTS_EXPECT(d_interval_count_dbl(binade) ==
                    ( (sizeof(dj_math_umax) >= 8u)
                          ? ((dj_math_umax)1 <<
                             (52 % (sizeof(dj_math_umax) * 8u)))
                          : D_MATH_UMAX_MAX ),
                    "d a binade's doubles", 0, 0);
-    D_TESTS_EXPECT(d_interval_first(open) == d_math_next_up(0.5),
+    D_TESTS_EXPECT(d_interval_first_dbl(open) == d_math_next_up_dbl(0.5),
                    "d open first is the neighbour", 0, 0);
-    D_TESTS_EXPECT(d_interval_clamp(open, 3.0) == d_math_next_down(2.5),
+    D_TESTS_EXPECT(d_interval_clamp_dbl(open, 3.0) == d_math_next_down_dbl(2.5),
                    "d open clamp lands inside", 0, 0);
-    D_TESTS_EXPECT(!d_interval_contains(open, 0.5) &&
-                   d_interval_contains(open, d_math_next_up(0.5)),
+    D_TESTS_EXPECT(!d_interval_contains_dbl(open, 0.5) &&
+                   d_interval_contains_dbl(open, d_math_next_up_dbl(0.5)),
                    "d open bounds exactly", 0, 0);
 
-    (void)d_interval_format(text, sizeof(text), tenths);
+    (void)d_interval_format_dbl(text, sizeof(text), tenths);
     D_TESTS_EXPECT(strcmp(text, "[0:0.1:1]") == 0, "d text, shortest", 0, 0);
-    (void)d_interval_format(text, sizeof(text), open);
+    (void)d_interval_format_dbl(text, sizeof(text), open);
     D_TESTS_EXPECT(strcmp(text, "(0.5, 2.5)") == 0, "d text, open", 0, 0);
 
     // NaN is in no interval, and clamps to NaN
-    D_TESTS_EXPECT(!d_interval_contains(binade, nan("")), "d NaN", 0, 0);
-    D_TESTS_EXPECT(isnan(d_interval_clamp(binade, nan(""))), "d NaN clamp",
+    D_TESTS_EXPECT(!d_interval_contains_dbl(binade, nan("")), "d NaN", 0, 0);
+    D_TESTS_EXPECT(isnan(d_interval_clamp_dbl(binade, nan(""))), "d NaN clamp",
                    0, 0);
 
     // from -inf the first member is -inf itself, the next the most negative
     // finite double (float_order.h's advance, by no steps and by one)
-    D_TESTS_EXPECT(d_interval_at(below, 0u) == -HUGE_VAL,
-                   "d the first member from -inf", d_interval_at(below, 0u),
+    D_TESTS_EXPECT(d_interval_at_dbl(below, 0u) == -HUGE_VAL,
+                   "d the first member from -inf", d_interval_at_dbl(below, 0u),
                    -HUGE_VAL);
-    D_TESTS_EXPECT(d_interval_at(below, 1u) == -DBL_MAX,
+    D_TESTS_EXPECT(d_interval_at_dbl(below, 1u) == -DBL_MAX,
                    "d the second member from -inf",
-                   d_interval_at(below, 1u), -DBL_MAX);
+                   d_interval_at_dbl(below, 1u), -DBL_MAX);
 
     return;
 }

@@ -19,10 +19,11 @@
 *
 * HOW TO USE
 * ----------
-*   Include it from C or C++. d_math_fmod, _remainder and _remquo, and their _c
-* forms, agree bit for bit; the plain ones call the C library. Each name comes
-* for each family, _f, _d and _ld after d_math_, as d_math_sqrt; in C++ the
-* family's own name, d_math_sqrt, is overloaded on the three.
+*   Include it from C or C++. d_math_fmod_dbl, _remainder and _remquo, and
+* their _c forms, agree bit for bit; the plain ones call the C library. Each
+* name comes for each family, its tag last, _f, _dbl or _ldbl: d_math_sqrt_f,
+* d_math_sqrt_dbl, d_math_sqrt_ldbl; in C++ the name without its tag,
+* d_math_sqrt, is overloaded on the three.
 *
 * OPTIONS
 * -------
@@ -38,7 +39,7 @@
 * path:      /inc/djinterp/c/modules/math/remainder.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*
@@ -105,7 +106,7 @@ TABLE OF CONTENTS
 // exact too: the two agree bit for bit.
 
 D_MATH_FN float
-d_math_f_fmod_c(
+d_math_fmod_c_f(
     float _x,
     float _y
 )
@@ -126,7 +127,7 @@ d_math_f_fmod_c(
          (_x < -FLT_MAX) ||
          (_y == (float)0) )
     {
-        return d_internal_math_f_nan();
+        return d_internal_math_nan_f();
     }
 
     {
@@ -177,7 +178,7 @@ d_math_f_fmod_c(
 }
 
 D_MATH_FN_RT float
-d_math_f_fmod(
+d_math_fmod_f(
     float _x,
     float _y
 )
@@ -204,7 +205,7 @@ d_math_f_fmod(
 // remainder_c.
 
 D_MATH_FN float
-d_math_f_remainder_c(
+d_math_remainder_c_f(
     float _x,
     float _y
 )
@@ -225,7 +226,7 @@ d_math_f_remainder_c(
          (_x < -FLT_MAX) ||
          (_y == (float)0) )
     {
-        return d_internal_math_f_nan();
+        return d_internal_math_nan_f();
     }
 
     // an infinite y: x, a finite x lying nearer zero than any multiple
@@ -243,7 +244,7 @@ d_math_f_remainder_c(
         // overflow, |x| is below it already
         if (b <= (FLT_MAX / (float)2))
         {
-            r = d_math_f_fmod_c(r, b + b);
+            r = d_math_fmod_c_f(r, b + b);
         }
 
         // past b / 2 take b away, and again past it still: a half stays
@@ -282,7 +283,7 @@ d_math_f_remainder_c(
 }
 
 D_MATH_FN_RT float
-d_math_f_remainder(
+d_math_remainder_f(
     float _x,
     float _y
 )
@@ -291,7 +292,7 @@ d_math_f_remainder(
     return std::remainder(_x, _y);
 #elif defined(__cplusplus)
     // C++ before C++11 has no remainder: the pure-arithmetic form serves
-    return d_math_f_remainder_c(_x, _y);
+    return d_math_remainder_c_f(_x, _y);
 #else
     return remainderf(_x, _y);
 #endif
@@ -315,7 +316,7 @@ d_math_f_remainder(
 // remquo_c.
 
 D_MATH_FN float
-d_math_f_remquo_c(
+d_math_remquo_c_f(
     float _x,
     float _y,
     int*  _quo
@@ -338,7 +339,7 @@ d_math_f_remquo_c(
               (_x < -FLT_MAX) ||
               (_y == (float)0) )
     {
-        result = d_internal_math_f_nan();
+        result = d_internal_math_nan_f();
     }
     else if ( (_y > FLT_MAX) ||
               (_y < -FLT_MAX) )
@@ -354,7 +355,7 @@ d_math_f_remquo_c(
         // overflow, |x| is below it already
         if (b <= (FLT_MAX / (float)8))
         {
-            r = d_math_f_fmod_c(r, b * (float)8);
+            r = d_math_fmod_c_f(r, b * (float)8);
         }
 
         // 4b taken away where it fits, then 2b: below 8b and 4b, each
@@ -429,7 +430,7 @@ d_math_f_remquo_c(
 }
 
 D_MATH_FN_RT float
-d_math_f_remquo(
+d_math_remquo_f(
     float _x,
     float _y,
     int*  _quo
@@ -444,7 +445,7 @@ d_math_f_remquo(
     return std::remquo(_x, _y, where);
 #elif defined(__cplusplus)
     // C++ before C++11 has no remquo: the pure-arithmetic form serves
-    return d_math_f_remquo_c(_x, _y, where);
+    return d_math_remquo_c_f(_x, _y, where);
 #else
     return remquof(_x, _y, where);
 #endif
@@ -469,7 +470,7 @@ d_math_f_remquo(
 // exact too: the two agree bit for bit.
 
 D_MATH_FN double
-d_math_fmod_c(
+d_math_fmod_c_dbl(
     double _x,
     double _y
 )
@@ -490,7 +491,7 @@ d_math_fmod_c(
          (_x < -DBL_MAX) ||
          (_y == (double)0) )
     {
-        return d_internal_math_nan();
+        return d_internal_math_nan_dbl();
     }
 
     {
@@ -541,7 +542,7 @@ d_math_fmod_c(
 }
 
 D_MATH_FN_RT double
-d_math_fmod(
+d_math_fmod_dbl(
     double _x,
     double _y
 )
@@ -568,7 +569,7 @@ d_math_fmod(
 // remainder_c.
 
 D_MATH_FN double
-d_math_remainder_c(
+d_math_remainder_c_dbl(
     double _x,
     double _y
 )
@@ -589,7 +590,7 @@ d_math_remainder_c(
          (_x < -DBL_MAX) ||
          (_y == (double)0) )
     {
-        return d_internal_math_nan();
+        return d_internal_math_nan_dbl();
     }
 
     // an infinite y: x, a finite x lying nearer zero than any multiple
@@ -607,7 +608,7 @@ d_math_remainder_c(
         // overflow, |x| is below it already
         if (b <= (DBL_MAX / (double)2))
         {
-            r = d_math_fmod_c(r, b + b);
+            r = d_math_fmod_c_dbl(r, b + b);
         }
 
         // past b / 2 take b away, and again past it still: a half stays
@@ -646,7 +647,7 @@ d_math_remainder_c(
 }
 
 D_MATH_FN_RT double
-d_math_remainder(
+d_math_remainder_dbl(
     double _x,
     double _y
 )
@@ -655,7 +656,7 @@ d_math_remainder(
     return std::remainder(_x, _y);
 #elif defined(__cplusplus)
     // C++ before C++11 has no remainder: the pure-arithmetic form serves
-    return d_math_remainder_c(_x, _y);
+    return d_math_remainder_c_dbl(_x, _y);
 #else
     return remainder(_x, _y);
 #endif
@@ -679,7 +680,7 @@ d_math_remainder(
 // remquo_c.
 
 D_MATH_FN double
-d_math_remquo_c(
+d_math_remquo_c_dbl(
     double _x,
     double _y,
     int*   _quo
@@ -702,7 +703,7 @@ d_math_remquo_c(
               (_x < -DBL_MAX) ||
               (_y == (double)0) )
     {
-        result = d_internal_math_nan();
+        result = d_internal_math_nan_dbl();
     }
     else if ( (_y > DBL_MAX) ||
               (_y < -DBL_MAX) )
@@ -718,7 +719,7 @@ d_math_remquo_c(
         // overflow, |x| is below it already
         if (b <= (DBL_MAX / (double)8))
         {
-            r = d_math_fmod_c(r, b * (double)8);
+            r = d_math_fmod_c_dbl(r, b * (double)8);
         }
 
         // 4b taken away where it fits, then 2b: below 8b and 4b, each
@@ -793,7 +794,7 @@ d_math_remquo_c(
 }
 
 D_MATH_FN_RT double
-d_math_remquo(
+d_math_remquo_dbl(
     double _x,
     double _y,
     int*   _quo
@@ -808,7 +809,7 @@ d_math_remquo(
     return std::remquo(_x, _y, where);
 #elif defined(__cplusplus)
     // C++ before C++11 has no remquo: the pure-arithmetic form serves
-    return d_math_remquo_c(_x, _y, where);
+    return d_math_remquo_c_dbl(_x, _y, where);
 #else
     return remquo(_x, _y, where);
 #endif
@@ -833,7 +834,7 @@ d_math_remquo(
 // exact too: the two agree bit for bit.
 
 D_MATH_FN long double
-d_math_ld_fmod_c(
+d_math_fmod_c_ldbl(
     long double _x,
     long double _y
 )
@@ -854,7 +855,7 @@ d_math_ld_fmod_c(
          (_x < -LDBL_MAX) ||
          (_y == (long double)0) )
     {
-        return d_internal_math_ld_nan();
+        return d_internal_math_nan_ldbl();
     }
 
     {
@@ -905,7 +906,7 @@ d_math_ld_fmod_c(
 }
 
 D_MATH_FN_RT long double
-d_math_ld_fmod(
+d_math_fmod_ldbl(
     long double _x,
     long double _y
 )
@@ -932,7 +933,7 @@ d_math_ld_fmod(
 // remainder_c.
 
 D_MATH_FN long double
-d_math_ld_remainder_c(
+d_math_remainder_c_ldbl(
     long double _x,
     long double _y
 )
@@ -953,7 +954,7 @@ d_math_ld_remainder_c(
          (_x < -LDBL_MAX) ||
          (_y == (long double)0) )
     {
-        return d_internal_math_ld_nan();
+        return d_internal_math_nan_ldbl();
     }
 
     // an infinite y: x, a finite x lying nearer zero than any multiple
@@ -971,7 +972,7 @@ d_math_ld_remainder_c(
         // overflow, |x| is below it already
         if (b <= (LDBL_MAX / (long double)2))
         {
-            r = d_math_ld_fmod_c(r, b + b);
+            r = d_math_fmod_c_ldbl(r, b + b);
         }
 
         // past b / 2 take b away, and again past it still: a half stays
@@ -1010,7 +1011,7 @@ d_math_ld_remainder_c(
 }
 
 D_MATH_FN_RT long double
-d_math_ld_remainder(
+d_math_remainder_ldbl(
     long double _x,
     long double _y
 )
@@ -1019,7 +1020,7 @@ d_math_ld_remainder(
     return std::remainder(_x, _y);
 #elif defined(__cplusplus)
     // C++ before C++11 has no remainder: the pure-arithmetic form serves
-    return d_math_ld_remainder_c(_x, _y);
+    return d_math_remainder_c_ldbl(_x, _y);
 #else
     return remainderl(_x, _y);
 #endif
@@ -1043,7 +1044,7 @@ d_math_ld_remainder(
 // remquo_c.
 
 D_MATH_FN long double
-d_math_ld_remquo_c(
+d_math_remquo_c_ldbl(
     long double _x,
     long double _y,
     int*        _quo
@@ -1066,7 +1067,7 @@ d_math_ld_remquo_c(
               (_x < -LDBL_MAX) ||
               (_y == (long double)0) )
     {
-        result = d_internal_math_ld_nan();
+        result = d_internal_math_nan_ldbl();
     }
     else if ( (_y > LDBL_MAX) ||
               (_y < -LDBL_MAX) )
@@ -1082,7 +1083,7 @@ d_math_ld_remquo_c(
         // overflow, |x| is below it already
         if (b <= (LDBL_MAX / (long double)8))
         {
-            r = d_math_ld_fmod_c(r, b * (long double)8);
+            r = d_math_fmod_c_ldbl(r, b * (long double)8);
         }
 
         // 4b taken away where it fits, then 2b: below 8b and 4b, each
@@ -1157,7 +1158,7 @@ d_math_ld_remquo_c(
 }
 
 D_MATH_FN_RT long double
-d_math_ld_remquo(
+d_math_remquo_ldbl(
     long double _x,
     long double _y,
     int*        _quo
@@ -1172,7 +1173,7 @@ d_math_ld_remquo(
     return std::remquo(_x, _y, where);
 #elif defined(__cplusplus)
     // C++ before C++11 has no remquo: the pure-arithmetic form serves
-    return d_math_ld_remquo_c(_x, _y, where);
+    return d_math_remquo_c_ldbl(_x, _y, where);
 #else
     return remquol(_x, _y, where);
 #endif
@@ -1184,9 +1185,9 @@ d_math_ld_remquo(
 //==============================================================================
 // 4.  ONE NAME FOR EVERY FAMILY (C++)
 //==============================================================================
-// C++ only: the float and long double kernels above under the double
-// kernels' plain names, chosen by argument type, so a C++ template serves
-// float, double and long double alike.
+// C++ only: every family's kernels above under one name, the kernel's
+// own without its family, chosen by argument type, so a C++ template
+// serves float, double and long double alike (S519).
 
 
 D_MATH_FN float
@@ -1195,7 +1196,7 @@ d_math_fmod_c(
     float _y
 )
 {
-    return d_math_f_fmod_c(_x, _y);
+    return d_math_fmod_c_f(_x, _y);
 }
 
 D_MATH_FN float
@@ -1204,7 +1205,7 @@ d_math_remainder_c(
     float _y
 )
 {
-    return d_math_f_remainder_c(_x, _y);
+    return d_math_remainder_c_f(_x, _y);
 }
 
 D_MATH_FN float
@@ -1214,7 +1215,7 @@ d_math_remquo_c(
     int*  _quo
 )
 {
-    return d_math_f_remquo_c(_x, _y, _quo);
+    return d_math_remquo_c_f(_x, _y, _quo);
 }
 
 D_MATH_FN_RT float
@@ -1223,7 +1224,7 @@ d_math_fmod(
     float _y
 )
 {
-    return d_math_f_fmod(_x, _y);
+    return d_math_fmod_f(_x, _y);
 }
 
 D_MATH_FN_RT float
@@ -1232,7 +1233,7 @@ d_math_remainder(
     float _y
 )
 {
-    return d_math_f_remainder(_x, _y);
+    return d_math_remainder_f(_x, _y);
 }
 
 D_MATH_FN_RT float
@@ -1242,7 +1243,63 @@ d_math_remquo(
     int*  _quo
 )
 {
-    return d_math_f_remquo(_x, _y, _quo);
+    return d_math_remquo_f(_x, _y, _quo);
+}
+
+D_MATH_FN double
+d_math_fmod_c(
+    double _x,
+    double _y
+)
+{
+    return d_math_fmod_c_dbl(_x, _y);
+}
+
+D_MATH_FN double
+d_math_remainder_c(
+    double _x,
+    double _y
+)
+{
+    return d_math_remainder_c_dbl(_x, _y);
+}
+
+D_MATH_FN double
+d_math_remquo_c(
+    double _x,
+    double _y,
+    int*   _quo
+)
+{
+    return d_math_remquo_c_dbl(_x, _y, _quo);
+}
+
+D_MATH_FN_RT double
+d_math_fmod(
+    double _x,
+    double _y
+)
+{
+    return d_math_fmod_dbl(_x, _y);
+}
+
+D_MATH_FN_RT double
+d_math_remainder(
+    double _x,
+    double _y
+)
+{
+    return d_math_remainder_dbl(_x, _y);
+}
+
+D_MATH_FN_RT double
+d_math_remquo(
+    double _x,
+    double _y,
+    int*   _quo
+)
+{
+    return d_math_remquo_dbl(_x, _y, _quo);
 }
 
 D_MATH_FN long double
@@ -1251,7 +1308,7 @@ d_math_fmod_c(
     long double _y
 )
 {
-    return d_math_ld_fmod_c(_x, _y);
+    return d_math_fmod_c_ldbl(_x, _y);
 }
 
 D_MATH_FN long double
@@ -1260,7 +1317,7 @@ d_math_remainder_c(
     long double _y
 )
 {
-    return d_math_ld_remainder_c(_x, _y);
+    return d_math_remainder_c_ldbl(_x, _y);
 }
 
 D_MATH_FN long double
@@ -1270,7 +1327,7 @@ d_math_remquo_c(
     int*        _quo
 )
 {
-    return d_math_ld_remquo_c(_x, _y, _quo);
+    return d_math_remquo_c_ldbl(_x, _y, _quo);
 }
 
 D_MATH_FN_RT long double
@@ -1279,7 +1336,7 @@ d_math_fmod(
     long double _y
 )
 {
-    return d_math_ld_fmod(_x, _y);
+    return d_math_fmod_ldbl(_x, _y);
 }
 
 D_MATH_FN_RT long double
@@ -1288,7 +1345,7 @@ d_math_remainder(
     long double _y
 )
 {
-    return d_math_ld_remainder(_x, _y);
+    return d_math_remainder_ldbl(_x, _y);
 }
 
 D_MATH_FN_RT long double
@@ -1298,7 +1355,7 @@ d_math_remquo(
     int*        _quo
 )
 {
-    return d_math_ld_remquo(_x, _y, _quo);
+    return d_math_remquo_ldbl(_x, _y, _quo);
 }
 
 #endif  // __cplusplus
