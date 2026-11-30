@@ -16,7 +16,8 @@
 * pi/2 exactly, however large - and rounded once to the family, within an
 * ulp of the library's. A face picks one by level - from C++20 by
 * std::is_constant_evaluated - and, for the square root, cannot be seen to
-* have picked.
+* have picked. The double family's sine and cosine are circular.h's,
+* correctly rounded in doubles (chunk 71).
 *
 * HOW TO USE
 * ----------
@@ -42,7 +43,7 @@
 * path:      /inc/djinterp/c/modules/math/elementary.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 
 /*
@@ -67,7 +68,7 @@ TABLE OF CONTENTS
     1.  Internal helpers
     2.  Square root
     3.  Arc-sine and arc-cosine
-    4.  Sine and cosine
+    4.  Sine and cosine: circular.h's
 4.  THE LONG DOUBLE FAMILY (_ld)
     ----------------------------
     1.  Internal helpers
@@ -2689,82 +2690,11 @@ d_math_acos(
 
 // 3.4    Sine and cosine
 //------------------------------------------------------------------------------
-// sin_c and cos_c are pure arithmetic, constant expressions from C++14, at
-// every finite argument: the kernel's pair (section 1.4) - the argument
-// reduced exactly, however large - rounded once to the family: the correctly
-// rounded value but where the exact one lies within the kernel's error of a
-// midpoint, and so within an ulp of sin and cos, which are the C library's.
-// NaN and an infinity give NaN; -0 stays -0 for sin.
-
-D_MATH_FN double
-d_math_sin_c(
-    double _x
-)
-{
-    // NaN and the infinities
-    if (!( (_x <= DBL_MAX) &&
-           (_x >= -DBL_MAX) ))
-    {
-        return d_internal_math_nan();
-    }
-
-    // zero, of either sign, is its own sine
-    if (_x == (double)0)
-    {
-        return _x;
-    }
-
-    {
-        const struct dj_internal_math_ld_pair result =
-            d_internal_math_ld_trig((long double)_x, false);
-
-        return d_internal_math_round_pair(result.high, result.low);
-    }
-}
-
-D_MATH_FN double
-d_math_cos_c(
-    double _x
-)
-{
-    // NaN and the infinities
-    if (!( (_x <= DBL_MAX) &&
-           (_x >= -DBL_MAX) ))
-    {
-        return d_internal_math_nan();
-    }
-
-    {
-        const struct dj_internal_math_ld_pair result =
-            d_internal_math_ld_trig((long double)_x, true);
-
-        return d_internal_math_round_pair(result.high, result.low);
-    }
-}
-
-D_MATH_FN_RT double
-d_math_sin(
-    double _x
-)
-{
-#ifdef __cplusplus
-    return std::sin(_x);
-#else
-    return sin(_x);
-#endif
-}
-
-D_MATH_FN_RT double
-d_math_cos(
-    double _x
-)
-{
-#ifdef __cplusplus
-    return std::cos(_x);
-#else
-    return cos(_x);
-#endif
-}
+// The double family's sin_c, cos_c, sin and cos, and sincos_c, are
+// circular.h's: correctly rounded in doubles on its reduction by pi/2, the
+// plain forms the same where ruling 12 allows (chunk 71). That header's
+// reduction takes dd.h and exponential_d.h, which include this one, so the
+// double sine cannot be here; include circular.h for it.
 
 //==============================================================================
 // 4.  THE LONG DOUBLE FAMILY (_ld)

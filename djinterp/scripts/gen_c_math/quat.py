@@ -3396,6 +3396,7 @@ TABLE OF CONTENTS
 #include <float.h>           // LDBL_MANT_DIG, LDBL_MIN, LDBL_MIN_EXP, ...
 #include <stddef.h>          // size_t
 // djinterp
+#include "./circular.h"      // d_math_sin, _cos and their _c forms, double's
 #include "./cplx.h"          // d_cplx_*_exp, _log, _sqrt, _pow, their kernels
 #include "./elementary.h"    // d_math_*_sin, _cos, _sqrt, pairs, round_pair
 #include "./exponential.h"   // d_internal_math_*_infinity

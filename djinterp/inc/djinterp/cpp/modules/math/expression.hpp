@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/cpp/modules/math/expression.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                                created: TBA
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 
 /*
@@ -102,6 +102,7 @@ TABLE OF CONTENTS
 #include <cstddef>      // std::size_t
 #include <type_traits>  // std::enable_if, std::is_base_of, std::decay
 // djinterp
+#include "../../../c/modules/math/circular.h"     // the double sin_c, cos_c
 #include "../../../c/modules/math/elementary.h"   // d_math_sqrt_c, sin_c, cos_c
 #include "../../../c/modules/math/exponential.h"  // d_math_exp_c
 #include "../../../c/modules/math/tangent.h"      // d_math_tan_c

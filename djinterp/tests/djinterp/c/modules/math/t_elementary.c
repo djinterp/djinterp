@@ -26,6 +26,9 @@
 * and for double, exact against values from a 400-bit computation at huge
 * arguments (the double nearest a multiple of pi/2 among them) and at the
 * arguments whose long double result lands on a double's rounding midpoint.
+* The double sine and cosine are circular.h's since chunk 71, correctly
+* rounded everywhere; t_circular.c checks them against 1,400-bit references,
+* and these checks stand as they were.
 *
 *   sqrt_settle_digits, the root's last bit settled in digits of 16 bits -
 * sqrt_c's for a double where dj_math_umax has 32 bits - is called directly,
@@ -58,7 +61,7 @@
 * path:      /tests/djinterp/c/modules/math/t_elementary.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.07
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 // std
 #include <float.h>   // FLT_MAX, DBL_EPSILON, LDBL_MANT_DIG
@@ -66,6 +69,7 @@
 #include <stdio.h>   // printf
 #include <string.h>  // memcpy, strcmp
 // djinterp
+#include "../../../../../inc/djinterp/c/modules/math/circular.h"  // sin, cos
 #include "../../../../../inc/djinterp/c/modules/math/elementary.h"  // unit under test
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t

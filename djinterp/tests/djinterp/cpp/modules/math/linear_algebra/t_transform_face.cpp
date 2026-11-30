@@ -2,8 +2,9 @@
 * djinterp [cpp][math]                                      t_transform_face.cpp
 *
 *   Tests for linear_algebra/transform.hpp, at every level from C++98: each
-* rotation's entries are the C library's cosine and sine of the angle, bit
-* for bit, in float, double and long double; rotations compose and invert
+* rotation's entries are the module's plain cosine and sine of the angle,
+* bit for bit, in float, double and long double - the C library's, but
+* double's, circular.h's correctly rounded ones since chunk 71; rotations compose and invert
 * to rounding and are orthogonal; rotation_axis about z is rotation_z; the
 * homogeneous embedding, translations, points and directions; the
 * perspective divide, w = 0 included; integer transforms (the generic
@@ -20,7 +21,7 @@
 * path:      /tests/djinterp/cpp/modules/math/linear_algebra/t_transform_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
-*                                                            revised: 2026.11.07
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/cpp/modules/math/linear_algebra/transform.hpp"  // test
 // djinterp
@@ -28,7 +29,6 @@
                                                                                       // ortho-
                                                                                       // gonal
 // std
-#include <cmath>    // std::cos, std::sin
 #include <cstdio>   // std::printf
 
 
@@ -105,10 +105,12 @@ namespace
         {
             const Type a = static_cast<Type>(d_tests_random());
             const Type b = static_cast<Type>(d_tests_random());
-            const Type c = std::cos(a);
-            const Type s = std::sin(a);
+            const Type c = d_math_cos(a);
+            const Type s = d_math_sin(a);
 
-            // the entries are the library's cosine and sine, bit for bit
+            // the entries are the module's plain cosine and sine, bit for
+            // bit: the C library's, but double's, circular.h's correctly
+            // rounded ones since chunk 71 (the C library's on the x87)
             const matrix<Type, 2, 2> r2 =
                 djinterp::math::linalg::rotation_2d(a);
 
@@ -116,7 +118,7 @@ namespace
                             (d_tests_same(r2(0, 1), static_cast<Type>(-s))) &&
                             (d_tests_same(r2(1, 0), s)) &&
                             (d_tests_same(r2(1, 1), c)),
-                            "rotation_2d is the library's cosine and sine");
+                            "rotation_2d is the plain cosine and sine");
 
             const m3 rz = djinterp::math::linalg::rotation_z(a);
             const m3 rx = djinterp::math::linalg::rotation_x(a);

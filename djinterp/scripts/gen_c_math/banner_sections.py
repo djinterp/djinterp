@@ -141,14 +141,20 @@ SECTIONS = {
         "quadrant and its remainder by pi/2 as a dj_math_dd pair (dd.h); "
         "d_math_wrap_pi and d_math_wrap_two_pi give x's angle in "
         "[-pi, pi] and [0, 2 pi), d_math_wrap_180 and d_math_wrap_360 "
-        "in (-180, 180] and [0, 360). Double alone: the double family's "
-        "work in 6a (S511).",
+        "in (-180, 180] and [0, 360); d_math_sin_c and d_math_cos_c give "
+        "sin x and cos x correctly rounded, d_math_sincos_c both from one "
+        "reduction, and d_math_sin and d_math_cos are they. Double alone: "
+        "the double family's work in 6a (S511, chunk 71); the float and "
+        "long double sine and cosine stay in elementary.h.",
         "None: each function has one form, and its path is the argument's, "
-        "not the caller's; the bits are the same either way.",
+        "not the caller's; the bits are the same either way. The plain "
+        "sin and cos are sin_c and cos_c (ruling 12), so that which one a "
+        "caller names changes nothing.",
         PURE + " Where double is evaluated wider than double, a 32-bit "
-        "x87, d_math_reduce_half_pi needs -msse2 -mfpmath=sse, and the "
-        "wraps take their fixed path (math_common.h's "
-        "D_MATH_DBL_EVAL_WIDE)."),
+        "x87, d_math_reduce_half_pi needs -msse2 -mfpmath=sse, the wraps "
+        "and sin_c and cos_c take their fixed path, which gives the same "
+        "bits, and the plain sin and cos are the C library's "
+        "(math_common.h's D_MATH_DBL_EVAL_WIDE)."),
     "scalar.h": (
         "Include it from C or C++. d_math_abs, _copysign and _is_finite, "
         "d_math_min and _max, IEEE 754-2019's minimum and maximum, "

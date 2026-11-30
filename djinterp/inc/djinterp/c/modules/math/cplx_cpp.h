@@ -42,6 +42,7 @@ TABLE OF CONTENTS
 #include <float.h>               // FLT_MAX ... LDBL_MAX, LDBL_MANT_DIG
 #include <string.h>              // memcpy, for _Complex's conversions
 // djinterp
+#include "./circular.h"          // d_math_sin_c, d_math_cos_c, double's
 #include "./elementary.h"        // d_math_*_sqrt_c, *_sin_c, *_asin_c, *_nan
 #include "./exponential.h"       // d_math_*_exp_c, *_log1p_c, *_infinity
 #include "./float_order.h"       // d_internal_math_*_pow2, *_binade_of

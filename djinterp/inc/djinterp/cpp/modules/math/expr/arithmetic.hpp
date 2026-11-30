@@ -156,7 +156,7 @@
 * path:      /inc/djinterp/cpp/modules/math/expr/arithmetic.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 
 /*
@@ -195,6 +195,8 @@ TABLE OF CONTENTS
 #include <limits>   // std::numeric_limits
 #include <vector>   // std::vector
 // djinterp
+#include "../../../../c/modules/math/circular.h"         // d_math_sin, _cos,
+                                                         // double's
 #include "../../../../c/modules/math/elementary.h"       // d_math_sqrt,
                                                          // _sin, _cos, ...
 #include "../../../../c/modules/math/exponential.h"      // d_math_exp,

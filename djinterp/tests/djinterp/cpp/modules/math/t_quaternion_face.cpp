@@ -4,9 +4,10 @@
 *   Tests for the one quaternion, math::quaternion, by both its names - its
 * header, math/quaternion.hpp, and math/linear_algebra/quaternion.hpp, whose
 * linalg::quaternion and functions are its by using-declarations (S398) -
-* at every level from C++98: from an axis and angle, the C library's sine
-* and cosine in the C core's formula, bit for bit, by either name the same
-* function; the Hamilton product, the norm and the rotation within a
+* at every level from C++98: from an axis and angle, the module's plain
+* sine and cosine in the C core's formula, bit for bit (the C library's,
+* but double's, circular.h's correctly rounded ones since chunk 71), by
+* either name the same function; the Hamilton product, the norm and the rotation within a
 * step of the correctly rounded value, taken in a wider type; the _fast
 * forms the C core's former formulas, bit for bit; rotation equal to the
 * matrix's product, q and -q the same rotation, q q^-1 the identity, the
@@ -31,13 +32,13 @@
 * path:      /tests/djinterp/cpp/modules/math/t_quaternion_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
-*                                                            revised: 2026.11.14
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 #include "../../../../../inc/djinterp/cpp/modules/math/quaternion.hpp"  // tested
 // djinterp
 #include "../../../../../inc/djinterp/cpp/modules/math/linear_algebra/quaternion.hpp"  // tested
 // std
-#include <cmath>    // std::sin, std::cos, std::sqrt, std::fabs
+#include <cmath>    // std::sqrt, std::fabs
 #include <cstdio>   // std::printf
 
 
@@ -196,8 +197,9 @@ namespace
         const Type             sine   = _sine;
         const Type             cosine = _cosine;
 
-        // from an axis and angle: the library's sine and cosine, in each
-        // header's own formula
+        // from an axis and angle: the module's plain sine and cosine (the
+        // C library's, but double's, circular.h's correctly rounded ones
+        // since chunk 71), in each header's own formula
         // (the length stored: on an x87 a returned double may carry
         // excess precision, which only an assignment or a cast removes)
         volatile Type length = axis.length();
@@ -518,8 +520,8 @@ namespace
                                        d_tests_random());
             const Type            angle = static_cast<Type>(d_tests_random());
             const Type            half  = angle / static_cast<Type>(2);
-            const Type            sine  = std::sin(half);
-            const Type            cosine = std::cos(half);
+            const Type            sine  = d_math_sin(half);
+            const Type            cosine = d_math_cos(half);
             const lq              a = la::from_axis_angle(axis, angle);
             const q               b = ma::from_axis_angle(axis, angle);
             const lq              c(a.m_y, a.m_w, a.m_x, a.m_z);

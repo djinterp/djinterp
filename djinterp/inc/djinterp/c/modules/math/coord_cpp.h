@@ -42,6 +42,7 @@ TABLE OF CONTENTS
 #define DJINTERP_C_MATH_COORD_CPP_H 1
 
 // djinterp
+#include "./circular.h"      // d_math_sin, _cos and their _c forms, double's
 #include "./elementary.h"    // d_math_*_sqrt, _sin, _cos and their _c forms
 #include "./math_common.h"   // D_MATH_FN
 #include "./remainder.h"     // d_math_*_fmod_c

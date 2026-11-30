@@ -1714,6 +1714,15 @@ d_math_@S@_cos(
 }
 """
 
+ELEMENTARY_D_SINCOS = r"""// 3.4    Sine and cosine
+//------------------------------------------------------------------------------
+// The double family's sin_c, cos_c, sin and cos, and sincos_c, are
+// circular.h's: correctly rounded in doubles on its reduction by pi/2, the
+// plain forms the same where ruling 12 allows (chunk 71). That header's
+// reduction takes dd.h and exponential_d.h, which include this one, so the
+// double sine cannot be here; include circular.h for it.
+"""
+
 ELEMENTARY_HEAD = r"""
 /*
 TABLE OF CONTENTS
@@ -1737,7 +1746,7 @@ TABLE OF CONTENTS
     1.  Internal helpers
     2.  Square root
     3.  Arc-sine and arc-cosine
-    4.  Sine and cosine
+    4.  Sine and cosine: circular.h's
 4.  THE LONG DOUBLE FAMILY (_ld)
     ----------------------------
     1.  Internal helpers
@@ -1806,9 +1815,10 @@ def elementary():
         "pi/2 exactly, however large - and rounded once to the family, within an",
         "ulp of the library's. A face picks one by level - from C++20 by",
         "std::is_constant_evaluated - and, for the square root, cannot be seen to",
-        "have picked.",
+        "have picked. The double family's sine and cosine are circular.h's,",
+        "correctly rounded in doubles (chunk 71).",
     ]
-    text = banner("elementary.h", lines, DATE, "2026.11.24")
+    text = banner("elementary.h", lines, DATE, "2026.11.27")
     text += "\n" + ELEMENTARY_HEAD
     text += ELEMENTARY_KERNELS.replace("@TWO_OVER_PI@", two_over_pi_literal()) \
                               .replace("@DIGITS@", str(TWO_OVER_PI_DIGITS)) \
@@ -1817,6 +1827,12 @@ def elementary():
         upper = prose.upper()
         body = ELEMENTARY_TEMPLATE.replace("@SECTION@", str(i + 2)).replace("@UPPER@", upper)
         body = body.replace("@PAIR@", ELEMENTARY_PAIR_LD if suffix == "ld" else ELEMENTARY_PAIR)
+        # the double family's sine and cosine are circular.h's, correctly
+        # rounded in doubles on its reduction (chunk 71): the section's
+        # functions give way to a word on where they are
+        if suffix == "d":
+            cut = body.index("// 3.4    Sine and cosine")
+            body = body[:cut] + ELEMENTARY_D_SINCOS
         # round_pair's overflow: a long double is _hi itself, never past its
         # range where _hi is not, so its family has no such branch
         if suffix == "ld":

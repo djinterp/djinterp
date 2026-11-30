@@ -292,10 +292,13 @@ Chunks 55 to 67 are on the owner's main since 2026.11.25
 reduction by pi/2, its r a pair within 2^-102 at every finite x, and an
 angle wrapped into one turn, correctly rounded, in radians and degrees.
 The double family's names carry no <code>_d_</code>, as the owner asked
-(chunk 70). <code>reify</code> (chunk 59) makes a compile-time
-expression a term of the run-time language, which prints, simplifies and
-evaluates it by name. Linear algebra has an opt-in lazy type from C++11
-(chunk 60), each element the eager bits.</p>
+(chunk 70). The double sine and cosine are correctly rounded at every
+finite x, in two phases with proven bounds, and the plain sin and cos
+are they; the reduction's far path is six times faster (chunk 71).
+<code>reify</code> (chunk 59) makes a compile-time expression a term of
+the run-time language, which prints, simplifies and evaluates it by
+name. Linear algebra has an opt-in lazy type from C++11 (chunk 60), each
+element the eager bits.</p>
 <p>The framework's shared expression core,
 <code>parse/expression/</code>, has a term type, folds, a parser, a
 renderer and a compile-time term. P0 (chunk 27) fixed what stopped each
@@ -1853,15 +1856,23 @@ The first, chunk 69: <code>circular.h</code>, the double reduction by
 pi/2 - Cody and Waite's below 2^31, Payne and Hanek's in fixed point
 past it, r a pair within 2^-102 at every finite x (S511, S512) - and the
 wraps, x's angle in [-pi, pi] and [0, 2 pi), correctly rounded at every
-finite x, and in degrees (S513, S514). Next, the sine and cosine
-correctly rounded on that reduction, with <code>sincos</code>, in chunk
-71; then the Stumpff functions, in chunk 72 (S522), after chunk 70
-dropped <code>_d_</code> from the double family's names (S518). The plan
-for the slow functions (S523) goes with step 55 and after it: the float
-and double <code>_c</code> forms in double arithmetic as exp and log
-are, the exact helpers without their bit loops, the compensated kernels
-and the quaternions in pairs of doubles, the reduction's far path
-faster.</li>
+finite x, and in degrees (S513, S514). The second, chunk 71, after chunk
+70 dropped <code>_d_</code> from the double family's names (S518): the
+double sine and cosine correctly rounded on that reduction, with
+<code>sincos_c</code>, in <code>circular.h</code> (S524): a first phase
+in doubles from a table at i/256, within 2^-67.28, and a last in fixed
+point, within 2^-158.14 (S525); the plain sin and cos those, 1.9 times
+glibc's time on ordinary arguments (S526); Payne and Hanek's reduction
+in columns of doubles, 65 ns where the fixed path's took 432 (S527).
+Then, as proposed, the wraps' hardest angles found by search in chunk
+72, as the owner ruled (S513, S533), the reduction's options in 73 if
+ruled (S531, S532), and the Stumpff functions in 74 (S522), the tangent
+after them (S529). The plan for the slow functions (S523) goes with step
+55 and after it: the float and double <code>_c</code> forms in double
+arithmetic as exp and log are, the exact helpers without their bit
+loops, the compensated kernels and the quaternions in pairs of doubles,
+the reduction's far path faster, which chunk 71 did, with the double
+sine and cosine of its first group.</li>
 </ul>
 <ul class="task-list">
 <li><label><input type="checkbox" /><strong>T5</strong> (step 56) erf,
@@ -2048,10 +2059,12 @@ knob or at run time (S505 to S510), which stand by his rulings of
 2026.11.27 at 10:05, each as recommended; and chunk 69 began step 55,
 the reduction by pi/2 and the wraps (S511 to S517); and chunk 70, as he
 asked the same day, dropped <code>_d_</code> from the double family's
-names (S518 to S523). The work rulings 12 to 15 make is Phase 9, below,
-in ruling 15's order. The outstanding decisions of
-<code>decisions.html</code>, its section 1, by group and urgency, and the
-suggestions of <code>comparison.html</code>'s section 9 are the owner's to
-take or leave before then.</p>
+names (S518 to S523); and chunk 71, as his "Ok let's do the fixes then"
+of 15:56 took S523's plan up, gave the double sine and cosine correctly
+rounded and the far reduction faster (S524 to S530). The work rulings 12
+to 15 make is Phase 9, below, in ruling 15's order. The outstanding
+decisions of <code>decisions.html</code>, its section 1, by group and
+urgency, and the suggestions of <code>comparison.html</code>'s section 9
+are the owner's to take or leave before then.</p>
 </body>
 </html>

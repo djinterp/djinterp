@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>djinterp math: the lane's decisions, S1 to S510</title>
+  <title>djinterp math: the lane's decisions, S1 to S535</title>
   <style>
     html {
       color: #1a1a1a;
@@ -165,8 +165,8 @@
   </style>
 </head>
 <body>
-<h1 id="djinterp-math-the-lanes-decisions-s1-to-s523">djinterp math: the
-lane's decisions, S1 to S523</h1>
+<h1 id="djinterp-math-the-lanes-decisions-s1-to-s535">djinterp math: the
+lane's decisions, S1 to S535</h1>
 <p>Every decision the math lane has taken, in the words of the record
 that took it, with the alternative it set aside. The numbers run across
 the lane's records from S1 (slice 3, 2026.10.08); each record's section
@@ -231,7 +231,12 @@ on his main since 2026.11.24, and chunks 58 to 67 since 2026.11.25
 double family's reduction by pi/2 and the wrapping of an angle into one
 turn; and S518 to S523 are chunk 70's, the double family's names without
 <code>_d_</code>, and a plan for the slow functions, as he asked on
-2026.11.27 at 11:51; each open until his word on them. His word of
+2026.11.27 at 11:51. His rulings of 20:05 that day settled them but
+S512, S519 and S521, ruling S513 B, against the recommendation, and
+noting S511, S518 and S520. S524 to S535 are chunk 71's, the double sine
+and cosine correctly rounded and the reduction's far path faster, as his
+"Ok let's do the fixes then" of 15:56 took that plan up, and what his
+rulings of 20:05 ask for; each open until his word on it. His word of
 2026.11.14 on the language's names, which kept them flat in
 <code>djinterp::math</code>, is S397's. Where a later decision changes
 an earlier one, the later one says so; the earlier one stays here as it
@@ -264,9 +269,9 @@ review recommends, judged on accuracy and functionality, the best
 solution rather than the cheapest. A review ends "Taken" where the path
 taken is the one it recommends, or "Ruled" where the owner ruled it; it
 ends in a flag where the path taken is not the one it recommends, or has
-a significant drawback. The 22 flagged decisions, the outstanding ones,
-come first, in six groups by what they concern, the most urgent first in
-each (section 1); then every decision, by record (section 2).</p>
+a significant drawback. The 32 flagged decisions, the outstanding ones,
+come first, in eight groups by what they concern, the most urgent first
+in each (section 1); then every decision, by record (section 2).</p>
 <p>The questions put to the owner before the S numbers began, M0 to M3,
 C1 to C6 and N1 to N6, are in the consolidation's record
 (<code>_handoffs/consolidate_2026.10.07/README.md</code>, section 5) and
@@ -274,14 +279,14 @@ the notes that followed it; his rulings on them are the roadmap's
 principles and items (<code>roadmap.html</code>). From chunk 34 on, each
 chunk's delivery brings this file, its own decisions added at the end.
 This file is made by
-<code>_handoffs/math98_chunk70_2026.11.27/tools/decisions_c70.py</code>.</p>
+<code>_handoffs/math98_chunk71_2026.11.27/tools/decisions_c71.py</code>.</p>
 <h2 id="1-outstanding-decisions">1. Outstanding decisions</h2>
-<p>The 22 flagged decisions: those whose review recommends what is not
+<p>The 32 flagged decisions: those whose review recommends what is not
 yet done, or names a significant drawback of what was. Each gives when
 it is due, by the roadmap's steps, its flag and its review's
 recommendation; the decision itself and its whole review are in its
 record's part of section 2. The groups and the steps are
-<code>decisions_outstanding_c70.md</code>'s, in chunk 70's record.</p>
+<code>decisions_outstanding_c71.md</code>'s, in chunk 71's record.</p>
 <h3 id="11-the-expression-language">1.1 The expression language</h3>
 <ul>
 <li>S190. When: before step 25 (4a): decided on 2026.11.06 with lane F,
@@ -364,17 +369,20 @@ Recommended: the library's functions wherever
 only where it does not. Ruled 2026.11.04 (the owner's, settled): as
 recommended, one answer per platform, at step 36 (6a).</li>
 <li>S460. When: as ruling 12 (made 2026.11.24) switches each plain
-function: a reified term's sin, cos, tan and atan the plain functions,
-one ulp from the C core's correctly rounded kernels at 3 to 56 of 20,000
+function: a reified term's tan and atan the plain functions, one ulp
+from the C core's correctly rounded kernels at 3 to 56 of 20,000
 arguments each; exp the kernel since chunk 63 (S478), log since chunk 66
-(S496). Until each plain function switches, a reified term's sin, cos,
-tan and atan can differ from the expression's in the last bit, the
-expression's being the right one. Recommended: as taken, the plain
-functions made the correctly rounded kernels as ruling 12 decides. Taken
-in part: ruling 12, made 2026.11.24, switched the plain <code>exp</code>
-in chunk 63, and a reified term's exp is now the expression's, bit for
-bit (S478, S480); the plain <code>log</code> switched in chunk 66, and a
-reified term's log is the expression's too (S496, S498).</li>
+(S496), the double sin and cos since chunk 71 (S526). Until each plain
+function switches, a reified term's tan and atan can differ from the
+expression's in the last bit, the expression's being the right one.
+Recommended: as taken, the plain functions made the correctly rounded
+kernels as ruling 12 decides. Taken in part: ruling 12, made 2026.11.24,
+switched the plain <code>exp</code> in chunk 63, and a reified term's
+exp is now the expression's, bit for bit (S478, S480); the plain
+<code>log</code> switched in chunk 66, and a reified term's log is the
+expression's too (S496, S498); the plain double <code>sin</code> and
+<code>cos</code> switched in chunk 71, and a reified term's sin and cos
+are the expression's too (S526, S528).</li>
 <li>S9. When: step 39 (6d), with MSVC. Significant drawback on compilers
 without the builtin. Recommended: as taken, plus
 <code>std::bit_cast</code> from C++20 where the builtin is missing, so
@@ -447,8 +455,56 @@ P3, step 45.</li>
 <h3 id="16-speed">1.6 Speed</h3>
 <ul>
 <li>S523. When: from step 55 on, each group with the step that touches
-it: the sine, cosine and tangent first, in chunk 71. A plan, not begun;
-each group done with its step. Recommended: the plan, in its order.</li>
+it: the double sine and cosine and the far reduction done in chunk 71
+(S525 to S527), the tangent next. A plan, begun in chunk 71, the double
+sine and cosine and the far reduction (S525 to S527); each group done
+with its step. Recommended: the plan, in its order.</li>
+<li>S529. When: the double tangent after the Stumpff functions, step
+55's last, with S523's first group. A plan; the tangent due with S523's
+first group after chunk 72. Recommended: as proposed.</li>
+</ul>
+<h3 id="17-the-reduction-and-the-wraps">1.7 The reduction and the
+wraps</h3>
+<ul>
+<li>S512. When: open: the reduction public; his note of 2026.11.27
+answered in S532, which proposes the precision as the caller's. Open
+until he rules S532. Recommended: as taken. Taken. Not ruled 2026.11.27
+(20:05); his note asks whether to fix it for accuracy and what other
+libraries do: answered, and a fix proposed, in S532.</li>
+<li>S513. When: ruled B on 2026.11.27: the search for the wraps' hardest
+angles, in chunk 72 as S533 proposes. The search, due in S533's chunk.
+Recommended: as taken; a proof by search if the owner wants one. Taken.
+Ruled 2026.11.27 (the owner's rulings of 20:05): B, against the
+recommendation: an exhaustive search for the hardest angle; planned in
+S533.</li>
+<li>S531. When: proposed: the paths and the precision the caller's to
+choose, by knobs and at run time, after the search (S533). A proposal,
+for the owner. Recommended: as proposed, after the searches.</li>
+<li>S532. When: proposed: the reduction's precision the caller's, pair,
+triple or fixed point, with S531. A proposal, for the owner, with S512.
+Recommended: as proposed.</li>
+<li>S533. When: proposed: the search in chunk 72, S531's and S532's
+options in 73, the Stumpff functions in 74. The search, due in chunk 72
+if the order is ruled. Recommended: as proposed.</li>
+</ul>
+<h3 id="18-names">1.8 Names</h3>
+<ul>
+<li>S519. When: open: the C++ plain names; his note answered by S534.
+Open until he rules S534. Recommended: as taken. Taken. Not ruled
+2026.11.27 (20:05); his note asks for <code>_dbl</code> last on the
+double overloads: S534, the family last, which gives C++ the plain names
+as overloads again.</li>
+<li>S521. When: open: the tests' family macros; his note answered by
+S534. Open until he rules S534. Recommended: as taken. Taken. Not ruled
+2026.11.27 (20:05); his note asks for a suffix in place of the infix and
+to see every proposed change: S534 and its Sheet.</li>
+<li>S534. When: proposed: every name with its family last,
+<code>_flt</code>, <code>_dbl</code>, <code>_ldbl</code>, every change
+in the Sheet. A proposal, for the owner, with S518, S519 and S521.
+Recommended: as proposed, since he asks for it and it is the most
+uniform.</li>
+<li>S535. When: proposed: vec as vector, with S534. A proposal, for the
+owner, with S520. Recommended: as proposed, with S534.</li>
 </ul>
 <h2 id="2-every-decision-by-record">2. Every decision, by record</h2>
 <h3 id="s1-to-s3-slice-3-20261008">S1 to S3: slice 3, 2026.10.08</h3>
@@ -12688,10 +12744,12 @@ correctly rounded kernels as ruling 12 decides. Taken in part: ruling
 12, made 2026.11.24, switched the plain <code>exp</code> in chunk 63,
 and a reified term's exp is now the expression's, bit for bit (S478,
 S480); the plain <code>log</code> switched in chunk 66, and a reified
-term's log is the expression's too (S496, S498). <strong>Flag:</strong>
-until each plain function switches, a reified term's sin, cos, tan and
-atan can differ from the expression's in the last bit, the expression's
-being the right one.</p>
+term's log is the expression's too (S496, S498); the plain double
+<code>sin</code> and <code>cos</code> switched in chunk 71, and a
+reified term's sin and cos are the expression's too (S526, S528).
+<strong>Flag:</strong> until each plain function switches, a reified
+term's tan and atan can differ from the expression's in the last bit,
+the expression's being the right one.</p>
 </blockquote>
 <p><strong>S461. A face test, <code>t_reify_face.cpp</code>, checks
 reify at every rung: 1 check below C++11, 19 at C++11 and 21 from C++14,
@@ -14402,7 +14460,10 @@ into a second header. The alternatives: Payne and Hanek's in doubles, a
 third reduction to prove; the long double reduction, against the
 family's contract; pi/2 in three parts, less margin. Recommended: as
 taken, the far path's speed revisited with the sine if its plain form
-needs it. Taken.</p>
+needs it. Taken. Ruled 2026.11.27 (the owner's rulings of 20:05): A, as
+recommended, with a note: the paths and the precision the user's to
+choose, by D_CFG_* knobs or at run time, the algorithms apart from the
+functions; proposed in S531.</p>
 </blockquote>
 <p><strong>S512. <code>d_math_d_reduce_half_pi(x, &amp;q)</code>,
 public: r as a <code>dj_math_dd</code> pair (dd.h), within 2^-102 of x -
@@ -14433,7 +14494,10 @@ take, public now for the terps' own kernels, with a stated bound and the
 same bits wherever it compiles. Against: a name and a pair type frozen
 at release; refused on the x87, where the wraps still work. The
 alternatives: internal until the sine; r as one double; the fixed path
-on the x87. Recommended: as taken. Taken.</p>
+on the x87. Recommended: as taken. Taken. Not ruled 2026.11.27 (20:05);
+his note asks whether to fix it for accuracy and what other libraries
+do: answered, and a fix proposed, in S532. <strong>Flag:</strong> open
+until he rules S532.</p>
 </blockquote>
 <p><strong>S513. <code>d_math_d_wrap_pi(x)</code>, x's angle in [-pi,
 pi], x - 2 pi n for n the integer nearest x / (2 pi), and
@@ -14480,7 +14544,10 @@ proof, as no search has covered every double; the fixed path costs some
 hundreds of nanoseconds. The alternatives: the remainder by 2 pi's
 double; the other end of the turn, the same function; an exhaustive
 search, days of machine time. Recommended: as taken; a proof by search
-if the owner wants one. Taken.</p>
+if the owner wants one. Taken. Ruled 2026.11.27 (the owner's rulings of
+20:05): B, against the recommendation: an exhaustive search for the
+hardest angle; planned in S533. <strong>Flag:</strong> the search, due
+in S533's chunk.</p>
 </blockquote>
 <p><strong>S514. <code>d_math_d_wrap_180(x)</code>, x's angle in degrees
 in (-180, 180]: the exact remainder by 360 (<code>remainder.h</code>'s,
@@ -14654,7 +14721,10 @@ of a double kernel outside the tree renames, at once; the files, the
 trailing type suffixes and the internal macros keep <code>_d</code>, by
 the request's own scope. The alternatives: aliases for a release; the
 macros renamed too; the trailing suffixes too; <code>circular.h</code>
-alone. Recommended: as taken. Taken.</p>
+alone. Recommended: as taken. Taken. Ruled 2026.11.27 (the owner's
+rulings of 20:05): A, as recommended, with a note asking for the family
+last, <code>_dbl</code>, in place of the plain names; proposed in S534,
+every change listed.</p>
 </blockquote>
 <p><strong>S519. In C++ the plain names are the double kernels
 themselves. Each generated header's last section, "ONE NAME FOR EVERY
@@ -14679,8 +14749,11 @@ one more line each, for nothing a call can tell.</li>
 serving C++ as they serve C, 371 forwarding functions fewer, each call
 resolving as before. Against: none a call can tell; a C++ reader finds
 the double kernel in the family's section, not in the last. The
-alternative: a using-declaration for each. Recommended: as taken.
-Taken.</p>
+alternative: a using-declaration for each. Recommended: as taken. Taken.
+Not ruled 2026.11.27 (20:05); his note asks for <code>_dbl</code> last
+on the double overloads: S534, the family last, which gives C++ the
+plain names as overloads again. <strong>Flag:</strong> open until he
+rules S534.</p>
 </blockquote>
 <p><strong>S520. <code>vec.h</code>'s sums in pairs are named for the
 pairs they sum in:
@@ -14704,7 +14777,9 @@ double families' names then of another form than double's.</li>
 are, the pairs they sum in, so that no family's name meets another's,
 every family alike. Against: six internal names in each family changed
 beyond the request. The alternative: the double family's alone.
-Recommended: as taken. Taken.</p>
+Recommended: as taken. Taken. Ruled 2026.11.27 (the owner's rulings of
+20:05): A, as recommended, with a note asking for vec.h as vector.h;
+proposed in S535.</p>
 </blockquote>
 <p><strong>S521. The tests: each family macro of a C harness that pastes
 a kernel's name takes I beside S, the family's infix - <code>_f_</code>,
@@ -14734,7 +14809,10 @@ fourteen macros.</li>
 three families, their lines no longer, every check the same; no new
 public name. Against: one more parameter in 42 macros and their
 instantiations. The alternatives: a public pasting macro; one a module.
-Recommended: as taken. Taken.</p>
+Recommended: as taken. Taken. Not ruled 2026.11.27 (20:05); his note
+asks for a suffix in place of the infix and to see every proposed
+change: S534 and its Sheet. <strong>Flag:</strong> open until he rules
+S534.</p>
 </blockquote>
 <p><strong>S522. The delivery: chunk 70's zip over the owner's main
 <code>9ce681be</code>, where his kit of 2026.11.27 laid chunks 68 and 69
@@ -14832,8 +14910,440 @@ chunks; the compensated and quaternion forms stay slower than their
 <code>_fast</code> twins by what their accuracy costs. The alternatives:
 the <code>_c</code> forms left slow, for constant evaluation; the C
 library in C; <code>std::is_constant_evaluated()</code>. Recommended:
-the plan, in its order. <strong>Flag:</strong> a plan, not begun; each
-group done with its step.</p>
+the plan, in its order. <strong>Flag:</strong> a plan, begun in chunk
+71, the double sine and cosine and the far reduction (S525 to S527);
+each group done with its step.</p>
+</blockquote>
+<h3 id="s524-to-s535-chunk-71-20261127">S524 to S535: chunk 71,
+2026.11.27</h3>
+<p>The record:
+<code>_handoffs/math98_chunk71_2026.11.27/README.md</code>.</p>
+<p>Chunk 71's decisions, S524 to S535: the double sine and cosine
+correctly rounded on chunk 69's reduction, as step 55 planned and as the
+owner's "Ok let's do the fixes then" of 2026.11.27 at 15:56 took S523's
+plan up, with its fifth group, the reduction's far path (S524 to S530);
+then what his rulings of 20:05 on chunks 69's and 70's decisions ask
+for: the reduction configurable (S531), its accuracy against other
+libraries' (S532), a search for the wraps' hardest angles (S533), the
+names with the family last (S534) and vec as vector (S535).</p>
+<p><strong>S524. The double family's sine and cosine are
+<code>circular.h</code>'s, not <code>elementary.h</code>'s:
+<code>d_math_sin_c</code>, <code>d_math_cos_c</code>,
+<code>d_math_sin</code>, <code>d_math_cos</code> and a new
+<code>d_math_sincos_c</code>, which gives both from one reduction. The
+reduction they take reaches <code>dd.h</code>, <code>remainder.h</code>
+and <code>exponential_d.h</code>, which include
+<code>elementary.h</code>, so <code>elementary.h</code>'s double section
+3.4 is a note that points to <code>circular.h</code>, and each header
+that calls the double sine includes <code>circular.h</code>:
+<code>coord_d.h</code>, <code>quat_d.h</code>,
+<code>cplx_kernels_lib.h</code>, <code>expr/arithmetic.hpp</code> and
+<code>expression.hpp</code>, and the harnesses
+<code>t_elementary.c</code> and <code>t_mat.c</code>. The float and long
+double sine and cosine stay in <code>elementary.h</code>, on long
+double, until S523's first group reaches them.</strong> A caller that
+included <code>elementary.h</code> alone for the double sine includes
+<code>circular.h</code> too; nothing else changes for him, the names
+being the same.</p>
+<ul>
+<li>Alternative: the reduction's needs moved under
+<code>elementary.h</code>, <code>dd.h</code> and the fixed point into a
+header beneath it, so that <code>elementary.h</code> could include
+<code>circular.h</code>: the sine where it was, at the cost of three
+headers' layering changed in a chunk about the sine.</li>
+<li>Alternative: <code>elementary.h</code> including
+<code>circular.h</code> at its end, after its own guard: it compiles,
+but a header whose meaning depends on where in a cycle the reader enters
+it.</li>
+<li>Alternative: a header of its own, <code>sincos.h</code>: one more
+name to include, for functions that belong with the reduction.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the double sine beside the
+reduction it takes, with no header's layering changed,
+<code>sincos_c</code> new; the names unchanged. Against: a caller that
+included <code>elementary.h</code> alone for the double sine includes
+<code>circular.h</code> too, and the double family's sine is not where
+the float and long double families' are. The alternatives: the
+reduction's needs moved beneath <code>elementary.h</code>; an include at
+its end; a header of its own. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S525. sin_c and cos_c in two phases, as exp_c and log_c are
+(S416, S478). The first in doubles: below 2^20, where the remainder is
+not below 2^-10, x reduced by pi/2 in three parts of 33, 33 and 53 bits,
+the first two products exact, within 2^-98; elsewhere chunk 69's paths.
+Then a = |r| from a table of sin and cos at i/256, i from 0 to 201, each
+a pair (808 doubles, made by the generator from pi's bits), d = a -
+i/256: S + C d + S (cos d - 1) + C (sin d - d) for the sine, the cosine
+likewise, C d one exact product, its sum with S by TwoSum, the rest in
+doubles, sin d - d to d^7 and cos d - 1 to d^6; within 2^-67.28 of the
+value (<code>proofs/sincos_phase1.py</code>, over every index and, at 0,
+every binade from 2^-61, with the reductions' errors), whether or not
+the compiler fuses a product and a sum. Ziv's test, 2^-67 either side,
+decides it or declines. The last phase in fixed point, units of 2^-224,
+on the fixed path's reduction: t = f pi/2 and the series for sin t and
+cos t, positive and negative terms summed apart, within 31.46 units,
+2^-158.14 of the value (<code>proofs/sincos_last.py</code>), rounded
+once. Below 2^-26 sin x is x, below 2^-27 cos x is 1; NaN and the
+infinities give NaN. The slow paths are <code>D_MATH_FN_COLD</code>, out
+of line. On the x87 the last phase runs alone and gives the same
+bits.</strong> The first phase decides all but about one argument in
+twelve thousand (399,966 of 400,000 below 2^40). That no double's sine
+or cosine lies within 2^-158 of a rounding midpoint follows from the
+exhaustive searches: Lefèvre and Muller's below 2^11, and Lefèvre, Ly
+and Zimmermann's of every binade from 2^10 to 2^1024 (ARITH 33), whose
+hardest sine, at 0x1.6ac5b262ca1ffp+849, has 68 identical bits after the
+round bit, some 2^-122 from a midpoint, and whose hardest cosine, at
+p+850, 66; the last phase's 2^-158.14 has 36 bits to spare. The count,
+as S513's was, agrees: some 2^64 doubles, each within 2^-158 of a
+midpoint with chance some 2^-104; the nearest among 3,000,000 random
+arguments lies 2^-78.3 from one.</p>
+<ul>
+<li>Alternative: a shorter last phase, some 2^-125, sized to the
+published hardest cases: faster on the one argument in twelve thousand,
+with no margin past the searches.</li>
+<li>Alternative: one phase in triple-doubles: no Ziv's test, but some
+three times the first phase's cost at every argument.</li>
+<li>Alternative: the long double computation as before, rounded once:
+197 ns, nearly correct, the x87's registers.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, every finite argument correctly
+rounded, in doubles and integers alone, a constant expression from
+C++14, the same bits in every build and on the x87; the first phase's
+bound proven over every index and binade, the last phase's too; the slow
+paths out of line. Against: the last phase's sufficiency rests on a
+count, as S513's does, not on a search of every double; 808 doubles of
+table. The alternatives: Lefèvre's worst cases, where published; one
+phase in triple-doubles; long double as before. Recommended: as taken; a
+search for the worst cases if the owner wants a proof. Taken.</p>
+</blockquote>
+<p><strong>S526. The plain double sin and cos are sin_c and cos_c, as
+the owner's ruling 12 allows once a function is within about twice the C
+library's time: measured on this machine
+(<code>raw/timing_c71.txt</code>, gcc -O2 against glibc 2.39, best of
+15), 20.0 ns against 7.3 on [-pi/4, pi/4], 39 against 21 on [-10, 10],
+40 against 22 to 10^6, 55 against 64 from 10^9 to 2*10^9, 96 against 68
+past 10^12; sincos_c 52 against 26 on [-10, 10]. On the x87, where the
+last phase runs alone, the plain forms stay the C library's.</strong>
+The plain exp switched at 2.1 to 2.6 times (S478); the sine is at 1.9
+times on ordinary arguments and 2.7 on the smallest, where the C
+library's own is 7 ns. A reified term's sin and cos are the plain
+functions (S460): for double they are now the kernels themselves.</p>
+<ul>
+<li>Alternative: the plain forms the C library's until within twice on
+every range: the smallest arguments need a cheaper first phase, which
+this chunk does not have.</li>
+<li>Alternative: the plain forms the C library's on targets with a fused
+multiply-add, where glibc's own variant is faster still.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the plain sine and cosine one
+answer, the correctly rounded one, as ruling 12 asks, at 1.9 times the C
+library's on ordinary arguments, as exp switched at 2.1 to 2.6; faster
+than it from 10^9; a reified term's sin and cos the kernels. Against:
+2.7 times on the smallest arguments, where the library takes 7 ns. The
+alternatives: the library's until within twice everywhere; the library's
+where a fused multiply-add is. Recommended: as taken, a cheaper first
+phase for small arguments with the tangent. Taken.</p>
+</blockquote>
+<p><strong>S527. Payne and Hanek's reduction past 2^31 in columns of
+doubles, S523's fifth group: x's bits in 24-bit pieces of weight 2^(24
+J), found by climbing the squares 2^(24 2^k), and 2/pi's in a table of
+24-bit pieces (56 doubles, made by the generator); each column of x 2/pi
+the sum of four products of integers below 2^24, below 2^50 and exact,
+split at 2^24 by the shift 1.5 2^52, and carried into 24-bit digits by
+integers below 2^28, so that no integer wider than 32 bits is needed;
+the fraction a pair from its first digit that is not 0, within 2^-105.99
+of it, and r = f pi/2 by <code>dd.h</code>'s product, within 2^-102 as
+before (<code>proofs/reduce_far.py</code>: the bound, and 43,040
+arguments, the nearest a multiple of pi/2 in every binade among them,
+the worst 2^-107.02). 65 ns where the fixed path's pair took 432;
+<code>sin_c</code> past 10^12 96 ns where it took 475. The fixed path
+stays, for the last phase and the wraps' rare rounding; its pair
+(<code>circ_pair</code>, <code>circ_part</code>) goes, unused. Its
+reader of 2/pi's bits no longer calls itself, which a forced inline at
+-O0 refuses where a face test reaches it now.</strong> S523 named 32-bit
+limbs: their products need a 64-bit integer, which ISO strict C++98 on a
+32-bit target lacks, so the products are doubles' and the carries 32-bit
+integers', one path in every build. Cody and Waite's way is not carried
+to 2^60: below 2^31 it takes 19 ns, and from 10^9 the sine is already
+faster than the C library's. Past 2^31 <code>reduce_half_pi</code>'s
+pair has the same bits in every build that does not force fused
+multiply-adds by flag, as chunk 69's had; under
+<code>-ffp-contract=fast</code> its last bit may differ, within the
+bound, <code>dd.h</code>'s product being the fused variant there.</p>
+<ul>
+<li>Alternative: 32-bit limbs where a 64-bit integer exists, the 16-bit
+path elsewhere: two paths to keep equal bit for bit.</li>
+<li>Alternative: fdlibm's <code>__kernel_rem_pio2</code>, the same
+method in doubles: a carry chain in doubles, slower than the integers',
+and its own bound to prove.</li>
+<li>Alternative: the fixed path made faster, its digits read from a
+table and its pair without the bit loops: some 120 ns by the parts
+measured.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the far path 6.6 times faster,
+its bound proven and checked at the nearest argument of every binade,
+one path in every build with no integer wider than 32 bits; the wraps
+past 2^31 faster with it. Against: a third reduction to keep, beside
+Cody and Waite's and the fixed path; S523's 32-bit limbs not taken, for
+the 32-bit build's sake. The alternatives: 32-bit limbs where a 64-bit
+integer exists; fdlibm's method; the fixed path made faster.
+Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S528. The tests: <code>math_tests_sincos_refs.h</code>, made
+by <code>tools/refs_sincos_c71.py</code> at 1,400 bits (mpmath): 600
+random arguments over every binade and each path's range and [-10, 10],
+422 doubles nearest k pi/2 and k pi/4 and their neighbours with the
+reduction's worst case, 160 at which the first phase declines, found
+among 3,000,000 random arguments, the nearest a midpoint first, with the
+published hardest cases and their negations (the sine's and the cosine's
+of the search above, a sine of 65 bits from the CORE-MATH talks, MPFR's
+of 53 bits), and 21 edges; each with which of sin and cos lies within
+2^-69 of a midpoint. <code>t_circular.c</code> checks sin_c, cos_c and
+sincos_c exactly the reference at each; the last phase alone the
+reference at each; the first phase the reference wherever it decides,
+declining each flagged one; at 200,000 random arguments below 2^40 and
+20,000 over the whole range, sin_c and cos_c the last phase's value bit
+for bit and the plain forms the same as they; the specials; and from
+C++14, constant expressions through the near path, the pairs' path, the
+far path, the last phase and sincos_c, each the run time's bits.
+<code>t_coord.c</code>'s double references take the module's plain sine
+and cosine, which are no longer the C library's;
+<code>t_reify_face.cpp</code> checks a reified term's sin and cos
+against the expression's bit for bit, as it does exp's and
+log's.</strong> Eight builds pass it, gcc, clang, ISO strict C++98 on
+32-bit SSE, the x87, C++14, clang++ at C++20, and gcc and clang with
+fused multiply-adds; the probe's 300,000 arguments give the same bits in
+seven.</p>
+<ul>
+<li>Alternative: random arguments alone: the first phase's declining,
+and the last phase's reach, then untested.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, every path and each phase
+checked alone at the arguments that reach it, the hard ones found where
+random ones rarely go and the first phase shown to decline them, the
+references made at 1,400 bits by mpmath, not by the code's method;
+constant expressions through each path. Against: 160 hard arguments from
+3,000,000; the count, not the references, carries the last phase's
+sufficiency. The alternative: random arguments alone. Recommended: as
+taken. Taken.</p>
+</blockquote>
+<p><strong>S529. The tangent is not in this chunk: it follows the
+Stumpff functions, step 55's last (S522, S533), in S523's first group,
+from the same reduction and table, tan = sin/cos in pairs with its own
+bound and a last phase in fixed point, which needs a fixed-point
+division.</strong> <code>tan_c</code> stays as it is meanwhile, in long
+double, rounded once, nearly always correctly, and slow.</p>
+<ul>
+<li>Alternative: the tangent before the Stumpff functions: step 55 a
+chunk later.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Proposed: for, step 55 as planned, the
+Stumpff functions next on the reduction and the sine; the tangent with
+the rest of S523's first group, on the same table. Against:
+<code>tan_c</code> stays slow a few chunks more, and a reified tangent
+the C library's. The alternative: the tangent first. Recommended: as
+proposed. <strong>Flag:</strong> a plan; the tangent due with S523's
+first group after chunk 72.</p>
+</blockquote>
+<p><strong>S530. The zip is cut on chunk 70's tip, <code>c70_tip</code>,
+since the owner's main does not hold chunk 70 yet: its files are those
+chunk 71 changed or made over chunk 70's, and the window lays chunk 70's
+zip and then chunk 71's over his main <code>9ce681be</code>, chunk 71's
+base given as <code>9ce681be</code> with chunk 70's zip laid over it
+(<code>--base-of</code>).</strong> Chunk 71's zip alone does not lay
+over his main; it needs chunk 70's before it.</p>
+<ul>
+<li>Alternative: one zip of chunks 70 and 71: chunk 70 sent twice.</li>
+<li>Alternative: waiting for chunk 70 in main: the sine a day
+later.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, chunk 71's own files alone, laid
+over the owner's main after chunk 70's zip, as the window checks.
+Against: it needs chunk 70's zip before it. The alternatives: one zip of
+both; waiting for chunk 70 in main. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S531. The reduction's paths and precision the caller's to
+choose, as the owner's note on decision 83 (S511) asks: each algorithm a
+public function with its own contract,
+<code>d_math_reduce_half_pi_cw</code> (Cody and Waite's, |x| below
+2^31), <code>_ph</code> (Payne and Hanek's in doubles, any x) and
+<code>_fixed</code> (in fixed point, units of 2^-224, any x);
+<code>d_math_reduce_half_pi</code> choosing among them by compile-time
+knobs whose defaults are today's
+(<code>D_CFG_MATH_REDUCE_NEAR_LIMIT</code> 2^20,
+<code>D_CFG_MATH_REDUCE_PAIR_LIMIT</code> 2^31,
+<code>D_CFG_MATH_REDUCE_PATH</code> automatic or one path forced); and
+at run time a <code>_with</code> form that takes a small options struct,
+the path and the precision (S532), so that one program can ask for both.
+The sine and the wraps take the same knobs, and
+<code>D_CFG_MATH_SINCOS_FIRST_PHASE</code> 0 runs the last phase alone
+everywhere, as the x87 does. A proposal: none of it is built; it would
+go after the searches (S533).</strong> Every knob's value keeps the
+results correctly rounded, and the same bits wherever the same knobs
+compile: a knob chooses how, never what. A djin, an abstract machine,
+could carry the run-time choice once math's functions take a context;
+none does yet.</p>
+<ul>
+<li>Alternative: the knobs alone, no run-time options: one choice a
+build.</li>
+<li>Alternative: a run-time setting held in global or thread-local
+state: results that depend on state, and no constant evaluation.</li>
+<li>Alternative: as built: the paths chosen for the caller, the bounds
+the same.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Proposed: for, every path and precision the
+caller's, as the owner asks, with today's choices the defaults; each
+algorithm public with its own contract; a knob changes how a value is
+found, never the value. Against: three more public functions and an
+options struct to keep; more configurations to test. The alternatives:
+knobs alone; a run-time global; as built. Recommended: as proposed,
+after the searches. <strong>Flag:</strong> a proposal, for the
+owner.</p>
+</blockquote>
+<p><strong>S532. The reduction's accuracy, against other libraries', as
+the owner's note on decision 84 (S512) asks; S512 stays open. What
+others do: fdlibm and its heirs (FreeBSD's msun, musl, Bionic, Rust's
+libm, Julia's kernel) keep the reduction internal and return it as a
+pair, y0 + y1, by Cody and Waite's way in up to three rounds of 33-bit
+parts of pi/2 "good to 151 bits" below some 2^20 pi/2, and by Payne and
+Hanek's in 24-bit pieces past it, at a precision its caller names; LLVM
+libc reduces by pi/128 internally, a pair first and 128 bits where Ziv's
+test fails; C and C++ have none public, and C23 has instead the
+half-turn functions <code>sinpi</code>, <code>cospi</code>,
+<code>tanpi</code>, whose reduction is exact. Julia's
+<code>rem2pi</code> and <code>mod2pi</code> are the one public reduction
+found, a double, like the wraps. So the pair within 2^-102 is already
+more than any of these promises publicly. The fix proposed: the
+precision the caller's, by S531's options: the pair within 2^-102 (the
+default), a triple within 2^-150, or the fixed path's units of 2^-224,
+whose bound is 6.6 units; and the half-turn functions in their own
+step.</strong> Each precision is a path that exists: the triple is the
+fixed path's value as three doubles.</p>
+<ul>
+<li>Alternative: the pair alone, made faithful, within 2^-106, by a
+third Cody and Waite round and a longer pair: a little more accuracy, no
+choice.</li>
+<li>Alternative: as built: within 2^-102, enough for any function that
+rounds to double.</li>
+<li>Alternative: the half-turn functions alone.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Proposed: for, the most accurate reduction
+any caller may want, from paths that exist, the default unchanged; what
+other libraries do stated: none promises more publicly. Against: one
+more option to test; the half-turn functions a step of their own. The
+alternatives: the pair faithful, alone; as built; the half-turn
+functions alone. Recommended: as proposed. <strong>Flag:</strong> a
+proposal, for the owner, with S512.</p>
+</blockquote>
+<p><strong>S533. The wraps' hardest angles found by search, as the owner
+ruled decision 85 (S513) B, and the sine's taken from the published
+ones. wrap_pi(x) = x - 2 pi k is linear in x for each k, so where x's
+ulp is not below the result's, its rounding is hard exactly where 2 pi k
+/ 2^f lies near a half-integer with 2 pi k near a double: for each
+binade of x and of the result, a minimum over a two-dimensional set of
+linear forms, which the continued fraction of 2 pi / 2^e and a lattice
+reduction find without running over every x (Hanrot, Lefèvre, Stehlé and
+Zimmermann's way for a periodic function, degree 1). Its output: the
+hardest angle of each pair of binades, with its distance, checked at
+1,400 bits; the fixed path's 6.6 units shown to cover the hardest, or
+the bound raised. The sine's and cosine's hardest cases are published
+(S525): their arguments go into the references (done, S528), and their
+distances into the proof. Order proposed: the search in chunk 72; S531's
+and S532's options in chunk 73, if ruled; the Stumpff functions in chunk
+74, step 55's last, with the tangent after them (S529).</strong>
+wrap_two_pi takes the same search, the result's binades in [0, 2 pi);
+wrap_180 is exact and wrap_360 rounds only x + 360 for x below 0, a
+short case of its own.</p>
+<ul>
+<li>Alternative: the Stumpff functions in chunk 72 as planned, the
+search in 73: step 55 finished first, the wraps' proof a chunk
+later.</li>
+<li>Alternative: the search and the options together in chunk 72.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Proposed: for, the wraps' correct rounding
+proven by search, as the owner ruled, by a method that needs no run over
+every double; the sine's by the published searches; the search before
+what builds on the wraps. Against: the Stumpff functions two chunks
+later. The alternatives: the Stumpff functions first; the search and the
+options together. Recommended: as proposed. <strong>Flag:</strong> the
+search, due in chunk 72 if the order is ruled.</p>
+</blockquote>
+<p><strong>S534. The names with the family last, as the owner's notes on
+decisions 90, 91 and 93 (S518, S519, S521) ask: every name of a family
+takes it last, <code>_flt</code>, <code>_dbl</code> or
+<code>_ldbl</code>, <code>d_math_exp_c_dbl</code>,
+<code>d_math_exp_c_flt</code>, <code>d_math_exp_c_ldbl</code>,
+<code>struct dj_cplx_dbl</code>,
+<code>D_INTERNAL_MATH_LN_BITS_DBL</code>; in C++ the plain names are
+overloads for all three again, as before chunk 70; the tests' family
+macros lose I, S taking <code>flt</code>, <code>dbl</code> or
+<code>ldbl</code> for functions and types alike, so no macro argument is
+empty. Every change is listed in the Sheet "Math names: every change the
+family-last scheme would make": 1,998 names (671 double, 579 float, 748
+long double; 1,108 public), the 38 test macros, and the vec files. A
+proposal: chunk 70's names stand until it is ruled.</strong> One rule
+for every family, and a C name says its family wherever it is read; a C
+caller writes <code>_dbl</code> where today he writes nothing.</p>
+<ul>
+<li>Alternative: as built (chunk 70): double plain, float and long
+double with <code>_f_</code> and <code>_ld_</code> after the
+module.</li>
+<li>Alternative: the C library's way, <code>f</code> and <code>l</code>
+last with no underscore, double plain: <code>d_math_expf</code>,
+<code>d_math_expl</code>.</li>
+<li>Alternative: the family last, double plain as well as
+<code>_dbl</code>: two names for each double function, which his ruling
+of 90, no alias, set aside.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Proposed: for, one rule for every family,
+each name saying its family, the C++ plain names overloads for all
+three, no empty macro argument; every change listed for the owner to
+see, as he asked. Against: 1,998 names and 38 macros renamed a second
+time in a week; a C caller of a double function writes
+<code>_dbl</code>. The alternatives: as built; the C library's
+<code>f</code> and <code>l</code>; double both plain and
+<code>_dbl</code>. Recommended: as proposed, since he asks for it and it
+is the most uniform. <strong>Flag:</strong> a proposal, for the owner,
+with S518, S519 and S521.</p>
+</blockquote>
+<p><strong>S535. vec as vector, as the owner's note on decision 92
+(S520) asks: <code>vec.h</code>, <code>vec_cpp.h</code>,
+<code>vec_d.h</code>, <code>vec_f.h</code> and <code>vec_ld.h</code>
+become <code>vector*.h</code>, with the generator's <code>vec.py</code>
+and <code>t_vec.c</code>; the C++ face is already
+<code>linear_algebra/vector.hpp</code>. The prefix <code>d_vec_</code>
+becomes <code>d_vector_</code>, 205 names in all with their internal
+helpers, beside the container's <code>d_vector_</code>, whose 88 names
+it shares none of. A proposal, to go with S534 if both are ruled, one
+rename.</strong> The C names then match the C++ face's; the container's
+dynamic array and math's fixed vectors share a prefix, told apart by
+their headers.</p>
+<ul>
+<li>Alternative: the files renamed, the prefix <code>d_vec_</code> kept:
+no shared prefix, two names for one module.</li>
+<li>Alternative: as built.</li>
+<li>Alternative: every abbreviated module as its face is named: mat as
+matrix, quat as quaternion, cplx as complex, coord as coordinate.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Proposed: for, the C core's names as the C++
+face's, as the owner asks. Against: <code>d_vector_</code> beside the
+container's <code>d_vector_</code>, told apart only by header; the other
+modules' short names left as they are. The alternatives: the files
+alone; as built; every module as its face is named. Recommended: as
+proposed, with S534. <strong>Flag:</strong> a proposal, for the owner,
+with S520.</p>
 </blockquote>
 </body>
 </html>

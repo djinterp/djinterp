@@ -10,36 +10,50 @@
 *   reduce_half_pi gives x = (4 j + q) pi/2 + r as q in [0, 4) and r as a
 * pair of doubles within 2^-102 of itself, relatively, at every finite x,
 * however near a multiple of pi/2: Cody and Waite's way below 2^31, Payne
-* and Hanek's in fixed point past it (S511, S512). wrap_pi and
-* wrap_two_pi give x's angle in [-pi, pi] and in [0, 2 pi), correctly
-* rounded at every finite x (S513); wrap_180 and wrap_360 the same in
-* degrees, the first exact (S514). Every function is double arithmetic
-* and integers alone - no long double and no C library - and a constant
-* expression from C++14, and its results are the same bits wherever it
-* compiles; where double is evaluated wider than double, a 32-bit x87,
-* the wraps take the fixed path, which needs no exact double sum, and
-* reduce_half_pi refuses to compile, as exp_c does.
+* and Hanek's past it, in columns of doubles (S511, S512, chunk 71), and in
+* fixed point for a value the pair cannot round. wrap_pi and wrap_two_pi
+* give x's angle in [-pi, pi] and in [0, 2 pi), correctly rounded at every
+* finite x (S513); wrap_180 and wrap_360 the same in degrees, the first
+* exact (S514). Every function is double arithmetic and integers alone - no
+* long double and no C library - and a constant expression from C++14, and
+* its results are the same bits wherever it compiles; where double is
+* evaluated wider than double, a 32-bit x87, the wraps take the fixed path,
+* which needs no exact double sum, and reduce_half_pi refuses to compile,
+* as exp_c does.
+*   sin_c and cos_c are the double nearest sin x and cos x at every finite
+* x, on that reduction: a first phase in pairs of doubles from a table,
+* within 2^-67.28, and a last in fixed point where it cannot round
+* (chunk 71); sincos_c gives both from one reduction. The plain sin and
+* cos are they, as ruling 12 has it, but on the x87, where they are the C
+* library's and sin_c and cos_c take the last phase alone. The double
+* sine and cosine are this header's, not elementary.h's: the reduction's
+* headers include elementary.h.
 *
 * HOW TO USE
 * ----------
 *   Include it from C or C++. d_math_reduce_half_pi gives x's quadrant and its
 * remainder by pi/2 as a dj_math_dd pair (dd.h); d_math_wrap_pi and
 * d_math_wrap_two_pi give x's angle in [-pi, pi] and [0, 2 pi), d_math_wrap_180
-* and d_math_wrap_360 in (-180, 180] and [0, 360). Double alone: the double
-* family's work in 6a (S511).
+* and d_math_wrap_360 in (-180, 180] and [0, 360); d_math_sin_c and
+* d_math_cos_c give sin x and cos x correctly rounded, d_math_sincos_c both
+* from one reduction, and d_math_sin and d_math_cos are they. Double alone: the
+* double family's work in 6a (S511, chunk 71); the float and long double sine
+* and cosine stay in elementary.h.
 *
 * OPTIONS
 * -------
 *   None: each function has one form, and its path is the argument's, not the
-* caller's; the bits are the same either way.
+* caller's; the bits are the same either way. The plain sin and cos are sin_c
+* and cos_c (ruling 12), so that which one a caller names changes nothing.
 *
 * CONFIGURATION
 * -------------
 *   None of its own: it compiles as C, and as C++ from ISO strict C++98; its
 * functions are constant expressions from C++14 (math_common.h's D_MATH_FN).
 * Where double is evaluated wider than double, a 32-bit x87,
-* d_math_reduce_half_pi needs -msse2 -mfpmath=sse, and the wraps take their
-* fixed path (math_common.h's D_MATH_DBL_EVAL_WIDE).
+* d_math_reduce_half_pi needs -msse2 -mfpmath=sse, the wraps and sin_c and
+* cos_c take their fixed path, which gives the same bits, and the plain sin and
+* cos are the C library's (math_common.h's D_MATH_DBL_EVAL_WIDE).
 *
 *
 * path:      /inc/djinterp/c/modules/math/circular.h
@@ -55,12 +69,20 @@ TABLE OF CONTENTS
     ---------------------
     1.  Constants
     2.  Payne and Hanek's, in fixed point
-    3.  Cody and Waite's, in pairs of doubles
-    4.  The reduction
+    3.  Payne and Hanek's, in doubles
+    4.  Cody and Waite's, in pairs of doubles
+    5.  The reduction
 2.  THE WRAPPING
     ------------
     1.  Into a turn, in radians
     2.  Into a turn, in degrees
+3.  THE SINE AND COSINE
+    -------------------
+    1.  The table
+    2.  The first phase, in pairs of doubles
+    3.  The last phase, in fixed point
+    4.  sin_c, cos_c and sincos_c
+    5.  sin and cos
 */
 
 #ifndef DJINTERP_C_MATH_CIRCULAR_H
@@ -94,14 +116,15 @@ TABLE OF CONTENTS
 // multiple of pi/2. Two paths. Below 2^31, Cody and Waite's: k, the integer
 // nearest x 2/pi, and x - k pi/2 with pi/2 in four doubles, every product by k
 // exact as a pair and every sum that cancels exact, the result a pair within
-// 2^-103 of r, relatively (section 1.3). At any finite x, Payne and Hanek's:
-// x's significand times the 290 bits of 2/pi its exponent reaches, in integer
-// columns of 16-bit limbs, the integer part kept mod 4, the fraction f in
-// units of 2^-224 (section 1.2); then r = f pi/2, either as a pair, within
-// 2^-102 of r, or in fixed point, within 6.6 units of 2^-224 of the angle, for
-// a wrapping the pair cannot round. No double lies nearer a multiple of pi/2
-// than 2^-60.89, 6381956970095103 2^797 the nearest, so each path keeps r to
-// better than 2^-102 of itself (S511).
+// 2^-103 of r, relatively (section 1.4). At any finite x, Payne and Hanek's:
+// x's significand times the bits of 2/pi its exponent reaches, the integer
+// part kept mod 4, then r = f pi/2 for the fraction f, two ways: in columns
+// of doubles, 24 bits apart, f a pair and r a pair within 2^-102 of r
+// (section 1.3); and in integer columns of 16-bit limbs, f in units of
+// 2^-224 and r in fixed point, within 6.6 units of 2^-224 of the angle, for a
+// wrapping or a sine the pair cannot round (section 1.2). No double lies
+// nearer a multiple of pi/2 than 2^-60.89, 6381956970095103 2^797 the
+// nearest, so each path keeps r to better than 2^-102 of itself (S511).
 
 
 // 1.1    Constants
@@ -237,24 +260,22 @@ struct dj_internal_math_fixed_angle
 // d_internal_math_two_over_pi_bits
 //   bits _i to _i + 15 of 2/pi as a 16-bit integer, bit _i its highest; a
 // bit before the first, i below 1, is 0. Five digits read, 20 bits, and the
-// 16 wanted shifted down.
+// 16 wanted shifted down; below 1, bits 1 to 16 shifted further. No call to
+// itself, which a forced inline at -O0 refuses (chunk 71).
 D_MATH_FN unsigned long
 d_internal_math_two_over_pi_bits(
     int _i
 )
 {
-    unsigned long v = 0;
-    int           d = 0;
-    int           k = 0;
+    const int     start = (_i < 1) ? 1 : _i;
+    const int     d     = (start - 1) / 4;
+    unsigned long v     = 0;
+    int           k     = 0;
 
-    if (_i < 1)
+    if (_i <= -15)
     {
-        return (_i <= -15) ? 0ul
-                           : (d_internal_math_two_over_pi_bits(1) >>
-                              (1 - _i));
+        return 0ul;
     }
-
-    d = (_i - 1) / 4;
 
     for (k = 0; k < 5; ++k)
     {
@@ -263,7 +284,11 @@ d_internal_math_two_over_pi_bits(
                 D_INTERNAL_MATH_D_TWO_OVER_PI_DIGITS[d + k]);
     }
 
-    return (v >> (4 - ((_i - 1) % 4))) & 0xFFFFul;
+    // bits start to start + 15
+    v = (v >> (4 - ((start - 1) % 4))) & 0xFFFFul;
+
+    return (_i < 1) ? (v >> (1 - _i))
+                    : v;
 }
 
 // d_internal_math_reduce_fixed
@@ -345,39 +370,6 @@ d_internal_math_reduce_fixed(
     return result;
 }
 
-// d_internal_math_circ_part
-//   _v's bits from 2^_s up (_high true) or below 2^_s (_high false), in units
-// of 2^-224.
-D_MATH_FN struct dj_internal_math_exp_fixed
-d_internal_math_circ_part(
-    struct dj_internal_math_exp_fixed _v,
-    int                               _s,
-    bool                              _high
-)
-{
-    const unsigned long below = (1ul << (_s % 16)) - 1ul;
-    int i = 0;
-
-    for (i = 0; i < 16; ++i)
-    {
-        if ((16 * i) + 16 <= _s)
-        {
-            _v.limb[i] = _high ? 0ul : _v.limb[i];
-        }
-        else if ((16 * i) >= _s)
-        {
-            _v.limb[i] = _high ? _v.limb[i] : 0ul;
-        }
-        else
-        {
-            _v.limb[i] = _high ? (_v.limb[i] & ~below)
-                               : (_v.limb[i] & below);
-        }
-    }
-
-    return _v;
-}
-
 // d_internal_math_circ_round
 //   _v 2^-224 rounded once to a double, ties to even; 0 for 0. The value is
 // below 2^32, so no rounding reaches the subnormals. With b its bits and s =
@@ -434,28 +426,6 @@ d_internal_math_circ_round(
     return m * d_internal_math_exp_pow2(s - 224);
 }
 
-// d_internal_math_circ_pair
-//   _v 2^-224, of sign _negative, as a pair: its first 53 bits exactly, the
-// rest rounded once, then normalized exactly by Fast2Sum: within 2^-105 of
-// _v, relatively, the high part a double nearest _v.
-D_MATH_FN struct dj_math_dd
-d_internal_math_circ_pair(
-    struct dj_internal_math_exp_fixed _v,
-    bool                              _negative
-)
-{
-    const int bits = d_internal_math_exp_fixed_bits(_v);
-    const int s    = (bits > 53) ? (bits - 53) : 0;
-    const double high = d_internal_math_circ_round(
-        d_internal_math_circ_part(_v, s, true));
-    const double low  = d_internal_math_circ_round(
-        d_internal_math_circ_part(_v, s, false));
-    const struct dj_math_dd result = d_math_dd_fast_two_sum(high, low);
-
-    return _negative ? d_math_dd_neg(result)
-                     : result;
-}
-
 // dj_internal_math_angle
 //   struct: an argument reduced by pi/2 as a pair: x = (4 j + quadrant) pi/2
 // + r, |r| <= pi/4 and a hair.
@@ -465,33 +435,273 @@ struct dj_internal_math_angle
     int               quadrant;  // in [0, 4)
 };
 
+
+// 1.3    Payne and Hanek's, in doubles
+//------------------------------------------------------------------------------
+// The pair's path past 2^31, and for any |x| >= 1/2. x's bits in 24-bit
+// pieces b_J of weight 2^(24 J), J from J0 - 3 to J0, 2^(24 J0) <= |x| <
+// 2^(24 (J0 + 1)), found by climbing the squares 2^(24 2^k); 2/pi's in pieces
+// D_k of weight 2^(-24 k). Column n of x 2/pi, of weight 2^(-24 n), is the sum
+// of b_J D_(n + J), each product of two integers below 2^24 and the sum of
+// four below 2^50, exact in doubles, so that a fused multiply-add changes
+// nothing; the columns before 0 are multiples of 4, which the quadrant drops,
+// and those past 9 add less than 2^-190. Each column splits exactly into its
+// part from 2^24 up, by the shift 1.5 2^52 (floor(v 2^-24 - 1/2 + 2^-25)
+// rounded to nearest, which no tie reaches), and the rest; then integers
+// carry them into 24-bit digits from the last, every value below 2^28, so
+// that no integer wider than 32 bits is needed: column 0 is the integer part,
+// whose two lowest bits are the quadrant, and digits 1 to 9 the fraction. A
+// fraction of 1/2 or more is taken as f - 1, the quadrant one more, its
+// magnitude the digits' complements, less than 2^-216 from it. No double lies
+// nearer a multiple of pi/2 than 2^-60.89, so |f| >= 2^-61.54 and one of the
+// first three digits is not 0; from the first, t, the pair is digits t to t +
+// 5 as three exact doubles of 48 bits, the first two summed exactly by
+// Fast2Sum, the third added to the low part, and normalized by Fast2Sum:
+// within 2^-105.99 of f, relatively, the one rounding 2^-106 and the digits
+// dropped 2^-120 (proofs/reduce_far.py). 40 products of doubles and 10 carries
+// of integers, against the fixed path's 76 products and its digits read one
+// by one (chunk 71, S523's fifth group).
+
+// D_INTERNAL_MATH_D_TWO_OVER_PI_PIECES
+//   2/pi in 24-bit pieces: value k + 4 is D_k, of weight 2^(-24 k), for k
+// from 1 to 51, the five before it 0, D_k for k from -4 to 0, which a small
+// x's column reaches.
+#define D_INTERNAL_MATH_D_TWO_OVER_PI_PIECES                                  \
+    {                                                                          \
+        0.0,                                                                   \
+        0.0,                                                                   \
+        0.0,                                                                   \
+        0.0,                                                                   \
+        0.0,                                                                   \
+        10680707.0,                                                            \
+        7228996.0,                                                             \
+        1387004.0,                                                             \
+        2578385.0,                                                             \
+        16069853.0,                                                            \
+        12639074.0,                                                            \
+        9804092.0,                                                             \
+        4427841.0,                                                             \
+        16666979.0,                                                            \
+        11263675.0,                                                            \
+        12935607.0,                                                            \
+        2387514.0,                                                             \
+        4345298.0,                                                             \
+        14681673.0,                                                            \
+        3074569.0,                                                             \
+        13734428.0,                                                            \
+        16653803.0,                                                            \
+        1880361.0,                                                             \
+        10960616.0,                                                            \
+        8533493.0,                                                             \
+        3062596.0,                                                             \
+        8710556.0,                                                             \
+        7349940.0,                                                             \
+        6258241.0,                                                             \
+        3772886.0,                                                             \
+        3769171.0,                                                             \
+        3798172.0,                                                             \
+        8675211.0,                                                             \
+        12450088.0,                                                            \
+        3874808.0,                                                             \
+        9961438.0,                                                             \
+        366607.0,                                                              \
+        15675153.0,                                                            \
+        9132554.0,                                                             \
+        7151469.0,                                                             \
+        3571407.0,                                                             \
+        2607881.0,                                                             \
+        12013382.0,                                                            \
+        4155038.0,                                                             \
+        6285869.0,                                                             \
+        7677882.0,                                                             \
+        13102053.0,                                                            \
+        15825725.0,                                                            \
+        473591.0,                                                              \
+        9065106.0,                                                             \
+        15363067.0,                                                            \
+        6271263.0,                                                             \
+        9264392.0,                                                             \
+        5636912.0,                                                             \
+        4652155.0,                                                             \
+        7056368.0                                                              \
+    }
+
 #if !D_MATH_DBL_EVAL_WIDE
+#ifdef __cplusplus
+// dj_internal_math_two_over_pi_pieces
+//   struct: the pieces as a template's static member, so that every
+// translation unit shares one copy and a constant evaluation can read it.
+template <int Unused>
+struct dj_internal_math_two_over_pi_pieces
+{
+#if D_ENV_LANG_IS_CPP11_OR_HIGHER
+    static constexpr double value[56] = D_INTERNAL_MATH_D_TWO_OVER_PI_PIECES;
+#else
+    static const double value[56];
+#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+};
+
+#if !D_ENV_LANG_IS_CPP11_OR_HIGHER
+template <int Unused>
+const double dj_internal_math_two_over_pi_pieces<Unused>::value[56] =
+    D_INTERNAL_MATH_D_TWO_OVER_PI_PIECES;
+#elif !D_ENV_LANG_IS_CPP17_OR_HIGHER
+template <int Unused>
+constexpr double dj_internal_math_two_over_pi_pieces<Unused>::value[56];
+#endif
+#endif  // __cplusplus
+
+// d_internal_math_two_over_pi_piece
+//   the pieces' _index-th value. In C a function's own table, so that a
+// translation unit that never reaches it holds none.
+D_MATH_FN double
+d_internal_math_two_over_pi_piece(
+    int _index
+)
+{
+#ifdef __cplusplus
+    return dj_internal_math_two_over_pi_pieces<0>::value[_index];
+#else
+    static const double table[56] = D_INTERNAL_MATH_D_TWO_OVER_PI_PIECES;
+
+    return table[_index];
+#endif  // __cplusplus
+}
+
 // d_internal_math_reduce_far
-//   _x reduced by pi/2 through the fixed path, _x finite and |_x| >= 1/2: f
-// as a pair, within 2^-105 of f, relatively, times pi/2 as the pair C0 + C1,
-// within 2^-108.3 of it, by dd.h's product, within 7u^2: r within 2^-102 of
-// itself, relatively.
-D_MATH_FN struct dj_internal_math_angle
+//   _x reduced by pi/2, _x finite and |_x| >= 1/2: f as a pair, within
+// 2^-105.99 of f, relatively, times pi/2 as the pair C0 + C1, within 2^-108.3
+// of it, by dd.h's product, within 7u^2: r within 2^-102 of itself,
+// relatively.
+D_MATH_FN_COLD struct dj_internal_math_angle
 d_internal_math_reduce_far(
     double _x
 )
 {
-    const struct dj_internal_math_fixed_angle a =
-        d_internal_math_reduce_fixed(_x);
+    // 2^24 and 2^-24, 1.5 2^52, and 2^-25 - 1/2
+    const double up    = 16777216.0;
+    const double down  = (1.0 / 16777216.0);
+    const double shift = 6755399441055744.0;
+    const double below = (1.0 / 33554432.0) - 0.5;
+    // 2^(24 2^k) and their reciprocals, each exact
+    const double s1    = up * up;
+    const double s2    = s1 * s1;
+    const double s3    = s2 * s2;
+    const double s4    = s3 * s3;
+    const double s5    = s4 * s4;
+    const double i1    = down * down;
+    const double i2    = i1 * i1;
+    const double i3    = i2 * i2;
+    const double i4    = i3 * i3;
+    const double i5    = i4 * i4;
+    const double ax    = (_x < 0.0) ? -_x : _x;
+    double piece[4]    = { 0.0, 0.0, 0.0, 0.0 };
+    double high[10]    = { 0.0 };
+    double low[10]     = { 0.0 };
+    long   digit[10]   = { 0 };
+    double y           = ax;
+    long   carry       = 0;
+    long   flip        = 0;
+    int    top         = 0;
+    int    quadrant    = 0;
+    int    i           = 0;
+    int    n           = 0;
     struct dj_internal_math_angle result = { { 0.0, 0.0 }, 0 };
 
-    result.r = d_math_dd_mul(
-        d_internal_math_circ_pair(a.f, a.negative),
-        d_internal_math_circ_dd((884279719003555.0 / 562949953421312.0),
-                                (4967757600021511.0 / 81129638414606681695789005144064.0)));
-    result.quadrant = a.quadrant;
+    // J0, and y = |x| 2^(-24 J0) in [1, 2^24), each step exact
+    if (ax < 1.0)
+    {
+        top = -1;
+        y   = ax * up;
+    }
+    else
+    {
+        if (y >= s5) { y *= i5; top += 32; }
+        if (y >= s4) { y *= i4; top += 16; }
+        if (y >= s3) { y *= i3; top += 8; }
+        if (y >= s2) { y *= i2; top += 4; }
+        if (y >= s1) { y *= i1; top += 2; }
+        if (y >= up) { y *= down; top += 1; }
+    }
+
+    // the pieces b_(J0 - i), from the top: each an integer below 2^24, the
+    // rest exact
+    for (i = 0; i < 3; ++i)
+    {
+        piece[i] = (double)(long)y;
+        y        = (y - piece[i]) * up;
+    }
+
+    piece[3] = y;
+
+    // each column v, exactly, split at 2^24: high[n] = floor(v 2^-24), and
+    // low[n] the rest
+    for (n = 0; n < 10; ++n)
+    {
+        double v = 0.0;
+
+        for (i = 0; i < 4; ++i)
+        {
+            v += piece[i] *
+                 d_internal_math_two_over_pi_piece(((n + top) - i) + 4);
+        }
+
+        high[n] = (((v * down) + below) + shift) - shift;
+        low[n]  = v - (high[n] * up);
+    }
+
+    // the digits, from the last: column n's rest and column n + 1's part
+    // above, exact and below 2^27, with the carry
+    for (n = 9; n >= 1; --n)
+    {
+        const double above = (n < 9) ? high[n + 1] : 0.0;
+        const long   t     = (long)(low[n] + above) + carry;
+
+        digit[n] = t & 0xFFFFFFL;
+        carry    = t >> 24;
+    }
+
+    quadrant = (int)(((long)(low[0] + high[1]) + carry) & 3L);
+
+    // a fraction of 1/2 or more: f - 1, the quadrant one more, its magnitude
+    // the complements
+    flip     = digit[1] >> 23;
+    quadrant = (quadrant + (int)flip) & 3;
+
+    for (n = 1; n < 10; ++n)
+    {
+        digit[n] ^= flip * 0xFFFFFFL;
+    }
+
+    {
+        // t, the first digit not 0 among the first three, and 2^(-24 (t + 1))
+        const int    t = (digit[1] != 0) ? 1 : ((digit[2] != 0) ? 2 : 3);
+        const double w = (t == 1) ? i1
+                                  : ((t == 2) ? (i1 * down) : (i1 * i1));
+        const double a = ( ((double)digit[t] * up) +
+                           (double)digit[t + 1] ) * w;
+        const double b = ( ((double)digit[t + 2] * up) +
+                           (double)digit[t + 3] ) * (w * i1);
+        const double c = ( ((double)digit[t + 4] * up) +
+                           (double)digit[t + 5] ) * (w * i2);
+        const struct dj_math_dd s = d_math_dd_fast_two_sum(a, b);
+        const struct dj_math_dd f =
+            d_math_dd_fast_two_sum(s.high, s.low + c);
+        const bool minus = ((flip != 0) != (_x < 0.0));
+
+        result.r = d_math_dd_mul(
+            minus ? d_math_dd_neg(f) : f,
+            d_internal_math_circ_dd((884279719003555.0 / 562949953421312.0),
+                                    (4967757600021511.0 / 81129638414606681695789005144064.0)));
+        result.quadrant = (_x < 0.0) ? ((4 - quadrant) % 4)
+                                     : quadrant;
+    }
 
     return result;
 }
 #endif  // !D_MATH_DBL_EVAL_WIDE
 
-
-// 1.3    Cody and Waite's, in pairs of doubles
+// 1.4    Cody and Waite's, in pairs of doubles
 //------------------------------------------------------------------------------
 // For |x| < 2^31: k, the integer nearest x 2/pi, taken from the exact
 // product's high part by the shift 1.5 2^52, so that no compiler can fuse it
@@ -513,7 +723,7 @@ d_internal_math_reduce_far(
 // d_internal_math_reduce_pair
 //   _x reduced by pi/2, |_x| < 2^31: r within 2^-103 of x - k pi/2,
 // relatively.
-D_MATH_FN struct dj_internal_math_angle
+D_MATH_FN_COLD struct dj_internal_math_angle
 d_internal_math_reduce_pair(
     double _x
 )
@@ -561,7 +771,7 @@ d_internal_math_reduce_pair(
 #endif  // !D_MATH_DBL_EVAL_WIDE
 
 
-// 1.4    The reduction
+// 1.5    The reduction
 //------------------------------------------------------------------------------
 // reduce_half_pi gives r as a pair and the quadrant q in [0, 4), x = (4 j +
 // q) pi/2 + r for an integer j, |r| at most pi/4 and a hair: r within 2^-102
@@ -880,6 +1090,1309 @@ d_math_wrap_360(
     }
 
     return r;
+}
+
+
+//==============================================================================
+// 3.  THE SINE AND COSINE
+//==============================================================================
+// sin_c and cos_c are the double nearest sin x and cos x at every finite x,
+// pure arithmetic in doubles and integers and constant expressions from
+// C++14, as exp_c and log_c are (ruling 12, chunk 71). Below 2^-26 sin x
+// rounds to x, and below 2^-27 cos x to 1; up to pi/4's double r is x; past
+// it, x = (4 j + q) pi/2 + r, r a pair: by Cody and Waite's way in three
+// parts below 2^20 where |r| >= 2^-10, else by the reduction above. The
+// first phase evaluates sin r or cos r as a pair from a table of sin and cos
+// at i/256, within 2^-67.28 of it, relatively, and rounds where that interval
+// rounds one way; the last phase, where it does not, sums the series in
+// fixed point from the reduction's fixed fraction, within 2^-158 of the
+// value, and rounds once. Where double is evaluated wider than double, a
+// 32-bit x87, the last phase alone gives the same bits.
+
+
+// 3.1    The table
+//------------------------------------------------------------------------------
+// sin(i/256) and cos(i/256) for i from 0 to 201, each as a pair: the high
+// part the double nearest, the low part the double nearest the rest, so
+// within 2^-106 of the value, relatively. The generator sums their series in
+// integers and keeps a value only where both ends of its interval round
+// alike. Four values an index: sin's pair, then cos's.
+
+#define D_INTERNAL_MATH_D_SINCOS_TABLE                                        \
+    {                                                                          \
+        0.0,                                                                   \
+        0.0,                                                                   \
+        1.0,                                                                   \
+        0.0,                                                                   \
+        (9007176348266223.0 / 2305843009213693952.0),                          \
+        (-5261348039143991.0 / 166153499473114484112975882535043072.0),        \
+        (9007130535351637.0 / 9007199254740992.0),                             \
+        (5204159787562939.0 / 162259276829213363391578010288128.0),            \
+        (9007107629051631.0 / 1152921504606846976.0),                          \
+        (-2130272558116319.0 / 5192296858534827628530496329220096.0),          \
+        (4503462189116073.0 / 4503599627370496.0),                             \
+        (4403547559737047.0 / 81129638414606681695789005144064.0),             \
+        (422202801455923.0 / 36028797018963968.0),                             \
+        (-4889503175345115.0 / 10384593717069655257060992658440192.0),         \
+        (281455649579007.0 / 281474976710656.0),                               \
+        (-900541009680887.0 / 20282409603651670423947251286016.0),             \
+        (9006832755338965.0 / 576460752303423488.0),                           \
+        (-2627496932508603.0 / 20769187434139310514121985316880384.0),         \
+        (9006099765482655.0 / 9007199254740992.0),                             \
+        (5218456672296691.0 / 162259276829213363391578010288128.0),            \
+        (5629141627098391.0 / 288230376151711744.0),                           \
+        (5939231663508687.0 / 5192296858534827628530496329220096.0),           \
+        (9005481322435231.0 / 9007199254740992.0),                             \
+        (-7665530362023091.0 / 649037107316853453566312041152512.0),           \
+        (6754780982751829.0 / 288230376151711744.0),                           \
+        (4361855651363227.0 / 41538374868278621028243970633760768.0),          \
+        (4502362733411315.0 / 4503599627370496.0),                             \
+        (7572177270962109.0 / 162259276829213363391578010288128.0),            \
+        (7880317268758147.0 / 288230376151711744.0),                           \
+        (8428908268113667.0 / 5192296858534827628530496329220096.0),           \
+        (9003832210178281.0 / 9007199254740992.0),                             \
+        (-496858599776979.0 / 10141204801825835211973625643008.0),             \
+        (9005733310818415.0 / 288230376151711744.0),                           \
+        (-4057212898059633.0 / 2596148429267413814265248164610048.0),          \
+        (9002801566132179.0 / 9007199254740992.0),                             \
+        (-5547330683575131.0 / 162259276829213363391578010288128.0),           \
+        (1266376492058559.0 / 36028797018963968.0),                            \
+        (7728349826731135.0 / 2596148429267413814265248164610048.0),           \
+        (9001633550410685.0 / 9007199254740992.0),                             \
+        (-5671286343794359.0 / 649037107316853453566312041152512.0),           \
+        (5628067987670485.0 / 144115188075855872.0),                           \
+        (5889345596496913.0 / 5192296858534827628530496329220096.0),           \
+        (4500164090418141.0 / 4503599627370496.0),                             \
+        (7197354770586047.0 / 649037107316853453566312041152512.0),            \
+        (6190544129713679.0 / 144115188075855872.0),                           \
+        (8297388122978195.0 / 2596148429267413814265248164610048.0),           \
+        (1124860684665913.0 / 1125899906842624.0),                             \
+        (-8304360377595441.0 / 649037107316853453566312041152512.0),           \
+        (6752925811669929.0 / 144115188075855872.0),                           \
+        (-3040007819840701.0 / 1298074214633706907132624082305024.0),          \
+        (8997305461897631.0 / 9007199254740992.0),                             \
+        (-6952991028710751.0 / 324518553658426726783156020576256.0),           \
+        (7315204452286687.0 / 144115188075855872.0),                           \
+        (-405383218356057.0 / 324518553658426726783156020576256.0),            \
+        (4497794079328177.0 / 4503599627370496.0),                             \
+        (6615378519763657.0 / 162259276829213363391578010288128.0),            \
+        (1969342867970923.0 / 36028797018963968.0),                            \
+        (3503587391830299.0 / 10384593717069655257060992658440192.0),          \
+        (8993733593807409.0 / 9007199254740992.0),                             \
+        (2888102958729011.0 / 162259276829213363391578010288128.0),            \
+        (4219709146241941.0 / 72057594037927936.0),                            \
+        (-7664537395854967.0 / 10384593717069655257060992658440192.0),         \
+        (8991741795649173.0 / 9007199254740992.0),                             \
+        (2580100917430763.0 / 649037107316853453566312041152512.0),            \
+        (9001336337944283.0 / 144115188075855872.0),                           \
+        (-5296816508128105.0 / 2596148429267413814265248164610048.0),          \
+        (8989612794574035.0 / 9007199254740992.0),                             \
+        (5392247614423663.0 / 162259276829213363391578010288128.0),            \
+        (1195389629260859.0 / 18014398509481984.0),                            \
+        (-2178491548069327.0 / 324518553658426726783156020576256.0),           \
+        (8987346623067933.0 / 9007199254740992.0),                             \
+        (-2722397267545167.0 / 649037107316853453566312041152512.0),           \
+        (5062375904414703.0 / 72057594037927936.0),                            \
+        (-8793013110423119.0 / 1298074214633706907132624082305024.0),          \
+        (8984943315709855.0 / 9007199254740992.0),                             \
+        (6635867094731895.0 / 1298074214633706907132624082305024.0),           \
+        (166972376442441.0 / 2251799813685248.0),                              \
+        (-4975215869447095.0 / 5192296858534827628530496329220096.0),          \
+        (8982402909171315.0 / 9007199254740992.0),                             \
+        (-904358234847913.0 / 162259276829213363391578010288128.0),            \
+        (5623774658524507.0 / 72057594037927936.0),                            \
+        (-7073782457517707.0 / 1298074214633706907132624082305024.0),          \
+        (8979725442215791.0 / 9007199254740992.0),                             \
+        (-8091594767560599.0 / 649037107316853453566312041152512.0),           \
+        (5904347459008767.0 / 72057594037927936.0),                            \
+        (3235778428038459.0 / 649037107316853453566312041152512.0),            \
+        (4488455477849067.0 / 4503599627370496.0),                             \
+        (1829619368501173.0 / 40564819207303340847894502572032.0),             \
+        (6184830166415159.0 / 72057594037927936.0),                            \
+        (-2265163627448449.0 / 649037107316853453566312041152512.0),           \
+        (8973959492563947.0 / 9007199254740992.0),                             \
+        (-3048827678237953.0 / 2596148429267413814265248164610048.0),          \
+        (6465218500922655.0 / 72057594037927936.0),                            \
+        (-2519877295525301.0 / 1298074214633706907132624082305024.0),          \
+        (8970871097848925.0 / 9007199254740992.0),                             \
+        (-536783410836611.0 / 20282409603651670423947251286016.0),             \
+        (1686377046037561.0 / 18014398509481984.0),                            \
+        (3797810000439309.0 / 2596148429267413814265248164610048.0),           \
+        (8967645818678171.0 / 9007199254740992.0),                             \
+        (5375523978344667.0 / 162259276829213363391578010288128.0),            \
+        (1756423734805553.0 / 18014398509481984.0),                            \
+        (945932335828881.0 / 1298074214633706907132624082305024.0),            \
+        (8964283704265479.0 / 9007199254740992.0),                             \
+        (-8010143260907611.0 / 162259276829213363391578010288128.0),           \
+        (7305774490833401.0 / 72057594037927936.0),                            \
+        (5182468578352577.0 / 1298074214633706907132624082305024.0),           \
+        (1093845801503.0 / 1099511627776.0),                                   \
+        (-5320986854396665.0 / 649037107316853453566312041152512.0),           \
+        (7585742565314447.0 / 72057594037927936.0),                            \
+        (5620057247654897.0 / 1298074214633706907132624082305024.0),           \
+        (8957149177008347.0 / 9007199254740992.0),                             \
+        (7951001274510145.0 / 162259276829213363391578010288128.0),            \
+        (7865594890696989.0 / 72057594037927936.0),                            \
+        (1075530740615577.0 / 162259276829213363391578010288128.0),            \
+        (8953376873028017.0 / 9007199254740992.0),                             \
+        (2156098844123563.0 / 162259276829213363391578010288128.0),            \
+        (1018165899597357.0 / 9007199254740992.0),                             \
+        (-8843294565970239.0 / 20769187434139310514121985316880384.0),         \
+        (4474733975766151.0 / 4503599627370496.0),                             \
+        (8724513648726083.0 / 162259276829213363391578010288128.0),            \
+        (4212467607594611.0 / 36028797018963968.0),                            \
+        (-5928077871224435.0 / 2596148429267413814265248164610048.0),          \
+        (1118177809020817.0 / 1125899906842624.0),                             \
+        (4633145580041861.0 / 162259276829213363391578010288128.0),            \
+        (8704414679453739.0 / 72057594037927936.0),                            \
+        (2719816943419315.0 / 2596148429267413814265248164610048.0),           \
+        (2235310124164939.0 / 2251799813685248.0),                             \
+        (8815185794152401.0 / 324518553658426726783156020576256.0),            \
+        (4491880662529819.0 / 36028797018963968.0),                            \
+        (-7596193996009531.0 / 2596148429267413814265248164610048.0),          \
+        (8936922088823763.0 / 9007199254740992.0),                             \
+        (964402326183415.0 / 20282409603651670423947251286016.0),              \
+        (4631485444760399.0 / 36028797018963968.0),                            \
+        (-5452512710913607.0 / 649037107316853453566312041152512.0),           \
+        (2233116828638037.0 / 2251799813685248.0),                             \
+        (1239327602798661.0 / 40564819207303340847894502572032.0),             \
+        (4771019556221393.0 / 36028797018963968.0),                            \
+        (4154179226929103.0 / 324518553658426726783156020576256.0),            \
+        (8927876241819285.0 / 9007199254740992.0),                             \
+        (5099182557125297.0 / 162259276829213363391578010288128.0),            \
+        (4910480867793937.0 / 36028797018963968.0),                            \
+        (-5471888876932297.0 / 649037107316853453566312041152512.0),           \
+        (69712101099057.0 / 70368744177664.0),                                 \
+        (-8114791635609039.0 / 324518553658426726783156020576256.0),           \
+        (5049867251469999.0 / 36028797018963968.0),                            \
+        (-6455872877717925.0 / 649037107316853453566312041152512.0),           \
+        (8918285483264979.0 / 9007199254740992.0),                             \
+        (-5958039085131625.0 / 1298074214633706907132624082305024.0),          \
+        (5189176580384857.0 / 36028797018963968.0),                            \
+        (3604885449410315.0 / 2596148429267413814265248164610048.0),           \
+        (8913285943786711.0 / 9007199254740992.0),                             \
+        (304886537597113.0 / 10141204801825835211973625643008.0),              \
+        (5328406728849551.0 / 36028797018963968.0),                            \
+        (-1066122027457547.0 / 81129638414606681695789005144064.0),            \
+        (4454075199265657.0 / 4503599627370496.0),                             \
+        (1147244741260063.0 / 649037107316853453566312041152512.0),            \
+        (2733777786191657.0 / 18014398509481984.0),                            \
+        (-5266164955872781.0 / 2596148429267413814265248164610048.0),          \
+        (8902878925860889.0 / 9007199254740992.0),                             \
+        (2922190630379729.0 / 81129638414606681695789005144064.0),             \
+        (5606620987745995.0 / 36028797018963968.0),                            \
+        (5767378376248209.0 / 649037107316853453566312041152512.0),            \
+        (1112183950776453.0 / 1125899906842624.0),                             \
+        (3990907286043185.0 / 81129638414606681695789005144064.0),             \
+        (2872800426485227.0 / 18014398509481984.0),                            \
+        (1510496485993107.0 / 2596148429267413814265248164610048.0),           \
+        (2222982130523141.0 / 2251799813685248.0),                             \
+        (6805182399920905.0 / 162259276829213363391578010288128.0),            \
+        (5884493047394939.0 / 36028797018963968.0),                            \
+        (1779520020421823.0 / 324518553658426726783156020576256.0),            \
+        (8886249758084353.0 / 9007199254740992.0),                             \
+        (-1675723690387347.0 / 162259276829213363391578010288128.0),           \
+        (6023295451695449.0 / 36028797018963968.0),                            \
+        (-7910309429720569.0 / 649037107316853453566312041152512.0),           \
+        (4440217700418971.0 / 4503599627370496.0),                             \
+        (-1061137380841875.0 / 649037107316853453566312041152512.0),           \
+        (6162005947918067.0 / 36028797018963968.0),                            \
+        (-3230509096223963.0 / 324518553658426726783156020576256.0),           \
+        (4437242769536635.0 / 4503599627370496.0),                             \
+        (-3996219849938315.0 / 81129638414606681695789005144064.0),            \
+        (3150311209755641.0 / 18014398509481984.0),                            \
+        (719511998563953.0 / 162259276829213363391578010288128.0),             \
+        (4434200131788953.0 / 4503599627370496.0),                             \
+        (-919337453199493.0 / 40564819207303340847894502572032.0),             \
+        (1609785687839571.0 / 9007199254740992.0),                             \
+        (-5396800546654489.0 / 332306998946228968225951765070086144.0),        \
+        (2215544916801417.0 / 2251799813685248.0),                             \
+        (-7025173927903409.0 / 324518553658426726783156020576256.0),           \
+        (6577564829809235.0 / 36028797018963968.0),                            \
+        (5155618004286945.0 / 649037107316853453566312041152512.0),            \
+        (8855823844875203.0 / 9007199254740992.0),                             \
+        (-8095387931328023.0 / 324518553658426726783156020576256.0),           \
+        (6715886542713525.0 / 36028797018963968.0),                            \
+        (6099338392278979.0 / 2596148429267413814265248164610048.0),           \
+        (2212333223392135.0 / 2251799813685248.0),                             \
+        (-1590108613359405.0 / 40564819207303340847894502572032.0),            \
+        (6854105779451997.0 / 36028797018963968.0),                            \
+        (3920195124504981.0 / 649037107316853453566312041152512.0),            \
+        (8842706912329609.0 / 9007199254740992.0),                             \
+        (1271042764669129.0 / 40564819207303340847894502572032.0),             \
+        (1748055107742289.0 / 9007199254740992.0),                             \
+        (-5083739697428819.0 / 649037107316853453566312041152512.0),           \
+        (8835946002262733.0 / 9007199254740992.0),                             \
+        (1596502434613803.0 / 81129638414606681695789005144064.0),             \
+        (3565114194902673.0 / 18014398509481984.0),                            \
+        (7561418281858177.0 / 649037107316853453566312041152512.0),            \
+        (8829050266531081.0 / 9007199254740992.0),                             \
+        (-4789591060258345.0 / 162259276829213363391578010288128.0),           \
+        (3634063775064457.0 / 18014398509481984.0),                            \
+        (7252642848904061.0 / 1298074214633706907132624082305024.0),           \
+        (8822019810355095.0 / 9007199254740992.0),                             \
+        (2127019462683765.0 / 162259276829213363391578010288128.0),            \
+        (7405915807768335.0 / 36028797018963968.0),                            \
+        (6913464456618581.0 / 649037107316853453566312041152512.0),            \
+        (1101856842626361.0 / 1125899906842624.0),                             \
+        (-312014295679859.0 / 10141204801825835211973625643008.0),             \
+        (7543591060244325.0 / 36028797018963968.0),                            \
+        (-3593331437954805.0 / 649037107316853453566312041152512.0),           \
+        (8807555167828601.0 / 9007199254740992.0),                             \
+        (4853179593177943.0 / 162259276829213363391578010288128.0),            \
+        (7681151206801917.0 / 36028797018963968.0),                            \
+        (6359372477673873.0 / 5192296858534827628530496329220096.0),           \
+        (4400060601095371.0 / 4503599627370496.0),                             \
+        (-7887319045980903.0 / 162259276829213363391578010288128.0),           \
+        (7818594148442521.0 / 36028797018963968.0),                            \
+        (7249790617980075.0 / 649037107316853453566312041152512.0),            \
+        (4396276478765239.0 / 4503599627370496.0),                             \
+        (-1273847380872485.0 / 162259276829213363391578010288128.0),           \
+        (3977958893977975.0 / 18014398509481984.0),                            \
+        (-3059259864658707.0 / 20769187434139310514121985316880384.0),         \
+        (1098106318666239.0 / 1125899906842624.0),                             \
+        (837503655869919.0 / 20282409603651670423947251286016.0),              \
+        (8093120029952419.0 / 36028797018963968.0),                            \
+        (-6870644617149547.0 / 649037107316853453566312041152512.0),           \
+        (8777014095118317.0 / 9007199254740992.0),                             \
+        (8096946960389507.0 / 162259276829213363391578010288128.0),            \
+        (1028774847611815.0 / 4503599627370496.0),                             \
+        (-1616928100706381.0 / 324518553658426726783156020576256.0),           \
+        (8769043714470343.0 / 9007199254740992.0),                             \
+        (-2614190980456027.0 / 324518553658426726783156020576256.0),           \
+        (522946996820573.0 / 2251799813685248.0),                              \
+        (-2699371567527905.0 / 324518553658426726783156020576256.0),           \
+        (8760939529004191.0 / 9007199254740992.0),                             \
+        (7762569653753931.0 / 324518553658426726783156020576256.0),            \
+        (4251988722459757.0 / 18014398509481984.0),                            \
+        (-2568852682355199.0 / 2596148429267413814265248164610048.0),          \
+        (4376350831189881.0 / 4503599627370496.0),                             \
+        (-6789919949802703.0 / 162259276829213363391578010288128.0),           \
+        (8640673180476835.0 / 36028797018963968.0),                            \
+        (-4712535548177643.0 / 649037107316853453566312041152512.0),           \
+        (8744330240296763.0 / 9007199254740992.0),                             \
+        (8321595607880323.0 / 162259276829213363391578010288128.0),            \
+        (2194309267498097.0 / 9007199254740992.0),                             \
+        (-6214636887130807.0 / 649037107316853453566312041152512.0),           \
+        (4367912695246399.0 / 4503599627370496.0),                             \
+        (3281127872526019.0 / 1298074214633706907132624082305024.0),           \
+        (8913667029669239.0 / 36028797018963968.0),                            \
+        (-610989331564119.0 / 81129638414606681695789005144064.0),             \
+        (8727187242741409.0 / 9007199254740992.0),                             \
+        (8228876453268221.0 / 162259276829213363391578010288128.0),            \
+        (4524980488877029.0 / 18014398509481984.0),                            \
+        (4802262342853397.0 / 324518553658426726783156020576256.0),            \
+        (8718415928850105.0 / 9007199254740992.0),                             \
+        (-7365558607999569.0 / 162259276829213363391578010288128.0),           \
+        (1148264604321111.0 / 4503599627370496.0),                             \
+        (-7240020431572679.0 / 324518553658426726783156020576256.0),           \
+        (4354755791329171.0 / 4503599627370496.0),                             \
+        (-2626791335225785.0 / 81129638414606681695789005144064.0),            \
+        (2330533130635717.0 / 9007199254740992.0),                             \
+        (-1232509401135611.0 / 162259276829213363391578010288128.0),           \
+        (271889823126109.0 / 281474976710656.0),                               \
+        (2892457881340697.0 / 81129638414606681695789005144064.0),             \
+        (2364501491560987.0 / 9007199254740992.0),                             \
+        (-1828223749257389.0 / 81129638414606681695789005144064.0),            \
+        (2172826084719687.0 / 2251799813685248.0),                             \
+        (-7878153296659377.0 / 2596148429267413814265248164610048.0),          \
+        (4796867546205273.0 / 18014398509481984.0),                            \
+        (-6829917817407423.0 / 324518553658426726783156020576256.0),           \
+        (542625107444441.0 / 562949953421312.0),                               \
+        (3430670769250135.0 / 324518553658426726783156020576256.0),            \
+        (4864658914991595.0 / 18014398509481984.0),                            \
+        (-1963867042055529.0 / 162259276829213363391578010288128.0),           \
+        (8672566622678945.0 / 9007199254740992.0),                             \
+        (-376929092850717.0 / 81129638414606681695789005144064.0),             \
+        (4932376055068059.0 / 18014398509481984.0),                            \
+        (-2995307763363289.0 / 324518553658426726783156020576256.0),           \
+        (4331499596775189.0 / 4503599627370496.0),                             \
+        (-2355179640543061.0 / 81129638414606681695789005144064.0),            \
+        (2500008966577211.0 / 9007199254740992.0),                             \
+        (1433890929734653.0 / 81129638414606681695789005144064.0),             \
+        (1081662447214069.0 / 1125899906842624.0),                             \
+        (-2277979943938591.0 / 81129638414606681695789005144064.0),            \
+        (39590496227491.0 / 140737488355328.0),                                \
+        (672332348776113.0 / 81129638414606681695789005144064.0),              \
+        (8643467923169671.0 / 9007199254740992.0),                             \
+        (-5645161157498433.0 / 324518553658426726783156020576256.0),           \
+        (2567535887996827.0 / 9007199254740992.0),                             \
+        (-736741617688547.0 / 40564819207303340847894502572032.0),             \
+        (8633504379940687.0 / 9007199254740992.0),                             \
+        (5279671202899341.0 / 649037107316853453566312041152512.0),            \
+        (2601240839995521.0 / 9007199254740992.0),                             \
+        (-298741158729755.0 / 162259276829213363391578010288128.0),            \
+        (2155852275014253.0 / 2251799813685248.0),                             \
+        (-7835581134917655.0 / 162259276829213363391578010288128.0),           \
+        (5269812200518815.0 / 18014398509481984.0),                            \
+        (4878776193439751.0 / 649037107316853453566312041152512.0),            \
+        (8613182237560195.0 / 9007199254740992.0),                             \
+        (-638581701388189.0 / 20282409603651670423947251286016.0),             \
+        (5337062310196069.0 / 18014398509481984.0),                            \
+        (1622719475961841.0 / 81129638414606681695789005144064.0),             \
+        (1075352993562447.0 / 1125899906842624.0),                             \
+        (-5217546806025615.0 / 162259276829213363391578010288128.0),           \
+        (5404230982868871.0 / 18014398509481984.0),                            \
+        (2114557036399627.0 / 81129638414606681695789005144064.0),             \
+        (8592334390929901.0 / 9007199254740992.0),                             \
+        (7100074823473319.0 / 162259276829213363391578010288128.0),            \
+        (5471317193625917.0 / 18014398509481984.0),                            \
+        (-486931762824317.0 / 40564819207303340847894502572032.0),             \
+        (8581713724908915.0 / 9007199254740992.0),                             \
+        (-7958409955320571.0 / 162259276829213363391578010288128.0),           \
+        (692289989851771.0 / 2251799813685248.0),                              \
+        (2285517492437453.0 / 20769187434139310514121985316880384.0),          \
+        (133921283007733.0 / 140737488355328.0),                               \
+        (-6265615149354515.0 / 162259276829213363391578010288128.0),           \
+        (5605238136054475.0 / 18014398509481984.0),                            \
+        (-2029795853452397.0 / 324518553658426726783156020576256.0),           \
+        (4280039858872135.0 / 4503599627370496.0),                             \
+        (-7368146901011609.0 / 2596148429267413814265248164610048.0),          \
+        (5672070824257175.0 / 18014398509481984.0),                            \
+        (-8736476041168287.0 / 324518553658426726783156020576256.0),           \
+        (534316669169309.0 / 562949953421312.0),                               \
+        (1683094403543599.0 / 40564819207303340847894502572032.0),             \
+        (717352120454709.0 / 2251799813685248.0),                              \
+        (-5605073511145895.0 / 649037107316853453566312041152512.0),           \
+        (4268961623716967.0 / 4503599627370496.0),                             \
+        (-2248943612993569.0 / 40564819207303340847894502572032.0),            \
+        (181421110491625.0 / 562949953421312.0),                               \
+        (6794683018677933.0 / 324518553658426726783156020576256.0),            \
+        (2131662377488679.0 / 2251799813685248.0),                             \
+        (-6347069091113011.0 / 162259276829213363391578010288128.0),           \
+        (5872045523412363.0 / 18014398509481984.0),                            \
+        (-755836807791259.0 / 40564819207303340847894502572032.0),             \
+        (4257622833147327.0 / 4503599627370496.0),                             \
+        (7819001833748969.0 / 324518553658426726783156020576256.0),            \
+        (2969262955451325.0 / 9007199254740992.0),                             \
+        (7658585260486899.0 / 324518553658426726783156020576256.0),            \
+        (8503711890462373.0 / 9007199254740992.0),                             \
+        (-5198025676902967.0 / 324518553658426726783156020576256.0),           \
+        (750614460474243.0 / 2251799813685248.0),                              \
+        (2927815725657823.0 / 1298074214633706907132624082305024.0),           \
+        (2123012089612275.0 / 2251799813685248.0),                             \
+        (5370684404043731.0 / 162259276829213363391578010288128.0),            \
+        (6071213829059991.0 / 18014398509481984.0),                            \
+        (6693052290687179.0 / 649037107316853453566312041152512.0),            \
+        (8480255248225985.0 / 9007199254740992.0),                             \
+        (-6298753282564971.0 / 1298074214633706907132624082305024.0),          \
+        (767177416884083.0 / 2251799813685248.0),                              \
+        (204699656114409.0 / 10141204801825835211973625643008.0),              \
+        (8468332739741379.0 / 9007199254740992.0),                             \
+        (2694954688271467.0 / 81129638414606681695789005144064.0),             \
+        (6203531191617397.0 / 18014398509481984.0),                            \
+        (7634837140181299.0 / 1298074214633706907132624082305024.0),           \
+        (4228140507459047.0 / 4503599627370496.0),                             \
+        (4490901577239923.0 / 649037107316853453566312041152512.0),            \
+        (6269548389908599.0 / 18014398509481984.0),                            \
+        (-1780597976659405.0 / 81129638414606681695789005144064.0),            \
+        (4222050128825311.0 / 4503599627370496.0),                             \
+        (2966528938246603.0 / 81129638414606681695789005144064.0),             \
+        (6335469922605047.0 / 18014398509481984.0),                            \
+        (-8312935009241773.0 / 324518553658426726783156020576256.0),           \
+        (4215895326901167.0 / 4503599627370496.0),                             \
+        (-2123580537687473.0 / 40564819207303340847894502572032.0),            \
+        (3200647391912629.0 / 9007199254740992.0),                             \
+        (-624572695588663.0 / 81129638414606681695789005144064.0),             \
+        (8419352391202637.0 / 9007199254740992.0),                             \
+        (3477066890866465.0 / 81129638414606681695789005144064.0),             \
+        (6467021969162837.0 / 18014398509481984.0),                            \
+        (5677608786844173.0 / 324518553658426726783156020576256.0),            \
+        (4203392829822059.0 / 4503599627370496.0),                             \
+        (-8585849342763711.0 / 649037107316853453566312041152512.0),           \
+        (6532650475701803.0 / 18014398509481984.0),                            \
+        (3933649245219135.0 / 162259276829213363391578010288128.0),            \
+        (8394090650879637.0 / 9007199254740992.0),                             \
+        (4375131765988837.0 / 162259276829213363391578010288128.0),            \
+        (1649544825507973.0 / 4503599627370496.0),                             \
+        (-3225329726774119.0 / 324518553658426726783156020576256.0),           \
+        (4190633779309705.0 / 4503599627370496.0),                             \
+        (5826743615999285.0 / 1298074214633706907132624082305024.0),           \
+        (6663607448263835.0 / 18014398509481984.0),                            \
+        (1845499794193559.0 / 81129638414606681695789005144064.0),             \
+        (8368316578528047.0 / 9007199254740992.0),                             \
+        (7218540145079039.0 / 162259276829213363391578010288128.0),            \
+        (3364466958022311.0 / 9007199254740992.0),                             \
+        (-3854743573081465.0 / 162259276829213363391578010288128.0),           \
+        (8355237908221571.0 / 9007199254740992.0),                             \
+        (3679305572757109.0 / 81129638414606681695789005144064.0),             \
+        (3397078854286363.0 / 9007199254740992.0),                             \
+        (-4644962987238599.0 / 324518553658426726783156020576256.0),           \
+        (521376984204025.0 / 562949953421312.0),                               \
+        (-4885793245364545.0 / 162259276829213363391578010288128.0),           \
+        (6859277830613321.0 / 18014398509481984.0),                            \
+        (216743190134119.0 / 10141204801825835211973625643008.0),              \
+        (2082174574291575.0 / 2251799813685248.0),                             \
+        (8996323689890717.0 / 162259276829213363391578010288128.0),            \
+        (3462146644256733.0 / 9007199254740992.0),                             \
+        (7916411096909759.0 / 2596148429267413814265248164610048.0),           \
+        (4157618880689659.0 / 4503599627370496.0),                             \
+        (-8291328587245413.0 / 162259276829213363391578010288128.0),           \
+        (6989203090217263.0 / 18014398509481984.0),                            \
+        (2855437959115155.0 / 162259276829213363391578010288128.0),            \
+        (4150825172647333.0 / 4503599627370496.0),                             \
+        (-1387429278448485.0 / 162259276829213363391578010288128.0),           \
+        (881750780660125.0 / 2251799813685248.0),                              \
+        (5397020251712037.0 / 324518553658426726783156020576256.0),            \
+        (4143968128119799.0 / 4503599627370496.0),                             \
+        (-1484031476004697.0 / 324518553658426726783156020576256.0),           \
+        (7118701764888261.0 / 18014398509481984.0),                            \
+        (-795617589528555.0 / 40564819207303340847894502572032.0),             \
+        (129282745366785.0 / 140737488355328.0),                               \
+        (-6581909661150263.0 / 162259276829213363391578010288128.0),           \
+        (7183288661865013.0 / 18014398509481984.0),                            \
+        (-810896341575937.0 / 40564819207303340847894502572032.0),             \
+        (4130064449094199.0 / 4503599627370496.0),                             \
+        (-7862971396205175.0 / 162259276829213363391578010288128.0),           \
+        (452985371918417.0 / 1125899906842624.0),                              \
+        (1169392503630889.0 / 81129638414606681695789005144064.0),             \
+        (257688626671823.0 / 281474976710656.0),                               \
+        (8783704046800737.0 / 162259276829213363391578010288128.0),            \
+        (7312132647533141.0 / 18014398509481984.0),                            \
+        (-3189798511505589.0 / 1298074214633706907132624082305024.0),          \
+        (8231817384443527.0 / 9007199254740992.0),                             \
+        (6954245760429045.0 / 162259276829213363391578010288128.0),            \
+        (3688193885111909.0 / 9007199254740992.0),                             \
+        (-7372286588931789.0 / 1298074214633706907132624082305024.0),          \
+        (4108736553991683.0 / 4503599627370496.0),                             \
+        (8550752419695581.0 / 324518553658426726783156020576256.0),            \
+        (3720265169156293.0 / 9007199254740992.0),                             \
+        (8579533062424911.0 / 324518553658426726783156020576256.0),            \
+        (8203003442993863.0 / 9007199254740992.0),                             \
+        (8751456457402367.0 / 162259276829213363391578010288128.0),            \
+        (7504559373062775.0 / 18014398509481984.0),                            \
+        (-6237798725845889.0 / 649037107316853453566312041152512.0),           \
+        (511775538141519.0 / 562949953421312.0),                               \
+        (2368990401843783.0 / 81129638414606681695789005144064.0),             \
+        (3784236948735045.0 / 9007199254740992.0),                             \
+        (2649043080102193.0 / 324518553658426726783156020576256.0),            \
+        (8173688832493879.0 / 9007199254740992.0),                             \
+        (7473949546038715.0 / 162259276829213363391578010288128.0),            \
+        (7632272936277527.0 / 18014398509481984.0),                            \
+        (-7567125906060569.0 / 324518553658426726783156020576256.0),           \
+        (8158844334288287.0 / 9007199254740992.0),                             \
+        (6955189786323469.0 / 162259276829213363391578010288128.0),            \
+        (3847977757995123.0 / 9007199254740992.0),                             \
+        (7858803108011657.0 / 324518553658426726783156020576256.0),            \
+        (8143875342156307.0 / 9007199254740992.0),                             \
+        (1928588990741057.0 / 1298074214633706907132624082305024.0),           \
+        (7759520664890435.0 / 18014398509481984.0),                            \
+        (-8506565777440753.0 / 324518553658426726783156020576256.0),           \
+        (8128782084506341.0 / 9007199254740992.0),                             \
+        (2525152430032973.0 / 81129638414606681695789005144064.0),             \
+        (7822967413052125.0 / 18014398509481984.0),                            \
+        (1737346884974251.0 / 81129638414606681695789005144064.0),             \
+        (2028391197910733.0 / 2251799813685248.0),                             \
+        (6210491791104671.0 / 649037107316853453566312041152512.0),            \
+        (7886294792356003.0 / 18014398509481984.0),                            \
+        (4960886766608295.0 / 649037107316853453566312041152512.0),            \
+        (4049111847881623.0 / 4503599627370496.0),                             \
+        (736409815418707.0 / 81129638414606681695789005144064.0),              \
+        (3974750918252087.0 / 9007199254740992.0),                             \
+        (-6592835285279815.0 / 649037107316853453566312041152512.0),           \
+        (2020689757738383.0 / 2251799813685248.0),                             \
+        (-3364273026716497.0 / 81129638414606681695789005144064.0),            \
+        (4006293790517455.0 / 9007199254740992.0),                             \
+        (-4319597006072851.0 / 649037107316853453566312041152512.0),           \
+        (8067171033185547.0 / 9007199254740992.0),                             \
+        (-2873301515835953.0 / 324518553658426726783156020576256.0),           \
+        (8075551063337367.0 / 18014398509481984.0),                            \
+        (-331428664343557.0 / 20282409603651670423947251286016.0),             \
+        (8051459940312959.0 / 9007199254740992.0),                             \
+        (821064746534575.0 / 20282409603651670423947251286016.0),              \
+        (8138391322666271.0 / 18014398509481984.0),                            \
+        (-668027441601619.0 / 81129638414606681695789005144064.0),             \
+        (2008906498016929.0 / 2251799813685248.0),                             \
+        (7516062330978595.0 / 324518553658426726783156020576256.0),            \
+        (2050276850039145.0 / 4503599627370496.0),                             \
+        (-86384268162385.0 / 10141204801825835211973625643008.0),              \
+        (8019669430056387.0 / 9007199254740992.0),                             \
+        (-8393930448537079.0 / 162259276829213363391578010288128.0),           \
+        (8263698338838113.0 / 18014398509481984.0),                            \
+        (1304644262817959.0 / 81129638414606681695789005144064.0),             \
+        (8003590497756475.0 / 9007199254740992.0),                             \
+        (-3273168770133409.0 / 81129638414606681695789005144064.0),            \
+        (8326163183650155.0 / 18014398509481984.0),                            \
+        (5637825997236285.0 / 2596148429267413814265248164610048.0),           \
+        (7987389440512705.0 / 9007199254740992.0),                             \
+        (-5091424436014663.0 / 324518553658426726783156020576256.0),           \
+        (4194250490728013.0 / 9007199254740992.0),                             \
+        (2368775139163853.0 / 162259276829213363391578010288128.0),            \
+        (3985533252766639.0 / 4503599627370496.0),                             \
+        (-38995760723281.0 / 5070602400912917605986812821504.0),               \
+        (8450710781057629.0 / 18014398509481984.0),                            \
+        (4776520427911827.0 / 649037107316853453566312041152512.0),            \
+        (7954621941886099.0 / 9007199254740992.0),                             \
+        (-4386208914311795.0 / 324518553658426726783156020576256.0),           \
+        (8512791633209961.0 / 18014398509481984.0),                            \
+        (-4684478158600335.0 / 1298074214633706907132624082305024.0),          \
+        (7938056000494977.0 / 9007199254740992.0),                             \
+        (-126082384268055.0 / 2535301200456458802993406410752.0),              \
+        (4287371295317799.0 / 9007199254740992.0),                             \
+        (6917566666896767.0 / 324518553658426726783156020576256.0),            \
+        (7921368934135795.0 / 9007199254740992.0),                             \
+        (-5778244198848807.0 / 324518553658426726783156020576256.0),           \
+        (539785169252447.0 / 1125899906842624.0),                              \
+        (-6625331668255357.0 / 1298074214633706907132624082305024.0),          \
+        (494035062339541.0 / 562949953421312.0),                               \
+        (-864500184145157.0 / 20282409603651670423947251286016.0),             \
+        (4349125521060845.0 / 9007199254740992.0),                             \
+        (-5496660938415293.0 / 324518553658426726783156020576256.0),           \
+        (7887632446853993.0 / 9007199254740992.0),                             \
+        (8895164113940117.0 / 162259276829213363391578010288128.0),            \
+        (8759806651595131.0 / 18014398509481984.0),                            \
+        (1227625102693527.0 / 81129638414606681695789005144064.0),             \
+        (3935291770354331.0 / 4503599627370496.0),                             \
+        (7735988091136417.0 / 162259276829213363391578010288128.0),            \
+        (4410614298598305.0 / 9007199254740992.0),                             \
+        (7345026774752897.0 / 324518553658426726783156020576256.0),            \
+        (3926707269570997.0 / 4503599627370496.0),                             \
+        (2241551319089323.0 / 81129638414606681695789005144064.0),             \
+        (8882515941702807.0 / 18014398509481984.0),                            \
+        (7275814977339555.0 / 1298074214633706907132624082305024.0),           \
+        (7836125704131829.0 / 9007199254740992.0),                             \
+        (5378522189926557.0 / 324518553658426726783156020576256.0),            \
+        (1117958468743031.0 / 2251799813685248.0),                             \
+        (8320350151418435.0 / 324518553658426726783156020576256.0),            \
+        (3909358649742259.0 / 4503599627370496.0),                             \
+        (539970949377073.0 / 20282409603651670423947251286016.0),              \
+        (4502341544409789.0 / 9007199254740992.0),                             \
+        (4403873024847285.0 / 324518553658426726783156020576256.0),            \
+        (3900594795415449.0 / 4503599627370496.0),                             \
+        (6522106568051257.0 / 324518553658426726783156020576256.0),            \
+        (4532780513654897.0 / 9007199254740992.0),                             \
+        (232475175557879.0 / 5070602400912917605986812821504.0),               \
+        (3891771422811119.0 / 4503599627370496.0),                             \
+        (-8426324411807351.0 / 5192296858534827628530496329220096.0),          \
+        (4563150318246229.0 / 9007199254740992.0),                             \
+        (-5304926577720065.0 / 162259276829213363391578010288128.0),           \
+        (3882888666563079.0 / 4503599627370496.0),                             \
+        (179022394588527.0 / 40564819207303340847894502572032.0),              \
+        (2296725247388965.0 / 4503599627370496.0),                             \
+        (4428022643410823.0 / 324518553658426726783156020576256.0),            \
+        (7747893324422521.0 / 9007199254740992.0),                             \
+        (7437923251772181.0 / 162259276829213363391578010288128.0),            \
+        (4623680580906587.0 / 9007199254740992.0),                             \
+        (5618153391980315.0 / 162259276829213363391578010288128.0),            \
+        (3864945546199649.0 / 4503599627370496.0),                             \
+        (-8822793795483803.0 / 162259276829213363391578010288128.0),           \
+        (4653840115358279.0 / 9007199254740992.0),                             \
+        (8452461298148973.0 / 324518553658426726783156020576256.0),            \
+        (3855885455874199.0 / 4503599627370496.0),                             \
+        (5017332289840829.0 / 324518553658426726783156020576256.0),            \
+        (4683928637935617.0 / 9007199254740992.0),                             \
+        (-3231609907874427.0 / 81129638414606681695789005144064.0),            \
+        (3846766529480743.0 / 4503599627370496.0),                             \
+        (7036295788526101.0 / 1298074214633706907132624082305024.0),           \
+        (1178486422381191.0 / 2251799813685248.0),                             \
+        (8339584548470339.0 / 649037107316853453566312041152512.0),            \
+        (1918794453081439.0 / 2251799813685248.0),                             \
+        (7625937890584597.0 / 10384593717069655257060992658440192.0),          \
+        (2371945406051223.0 / 4503599627370496.0),                             \
+        (-7416063939504393.0 / 162259276829213363391578010288128.0),           \
+        (957088181489961.0 / 1125899906842624.0),                              \
+        (8627477389733033.0 / 162259276829213363391578010288128.0),            \
+        (4773763548742933.0 / 9007199254740992.0),                             \
+        (7457786554202885.0 / 324518553658426726783156020576256.0),            \
+        (954764532451097.0 / 1125899906842624.0),                              \
+        (-6449348476885885.0 / 2596148429267413814265248164610048.0),          \
+        (4803563443625019.0 / 9007199254740992.0),                             \
+        (8322794479720833.0 / 162259276829213363391578010288128.0),            \
+        (3809705259520611.0 / 4503599627370496.0),                             \
+        (2514218280411233.0 / 162259276829213363391578010288128.0),            \
+        (1208322510509743.0 / 2251799813685248.0),                             \
+        (8227198815693145.0 / 162259276829213363391578010288128.0),            \
+        (3800294257821807.0 / 4503599627370496.0),                             \
+        (-7134555284044607.0 / 162259276829213363391578010288128.0),           \
+        (2431471445196737.0 / 4503599627370496.0),                             \
+        (984245103552309.0 / 40564819207303340847894502572032.0),              \
+        (7581650536616565.0 / 9007199254740992.0),                             \
+        (-2217545811434469.0 / 81129638414606681695789005144064.0),            \
+        (2446260768111271.0 / 4503599627370496.0),                             \
+        (-998205055340591.0 / 162259276829213363391578010288128.0),            \
+        (7562596870930335.0 / 9007199254740992.0),                             \
+        (1747120008627175.0 / 40564819207303340847894502572032.0),             \
+        (307626595512027.0 / 562949953421312.0),                               \
+        (681469073015953.0 / 81129638414606681695789005144064.0),              \
+        (7543427809320421.0 / 9007199254740992.0),                             \
+        (1757958626454963.0 / 40564819207303340847894502572032.0),             \
+        (4951454416108527.0 / 9007199254740992.0),                             \
+        (3386845525287749.0 / 324518553658426726783156020576256.0),            \
+        (3762071822141559.0 / 4503599627370496.0),                             \
+        (8362470699974545.0 / 162259276829213363391578010288128.0),            \
+        (4980807750922205.0 / 9007199254740992.0),                             \
+        (-4376632750365439.0 / 649037107316853453566312041152512.0),           \
+        (7504744670071059.0 / 9007199254740992.0),                             \
+        (-3872389824161849.0 / 20769187434139310514121985316880384.0),         \
+        (5010085084737691.0 / 9007199254740992.0),                             \
+        (-8942593066011267.0 / 1298074214633706907132624082305024.0),          \
+        (3742615591344361.0 / 4503599627370496.0),                             \
+        (4825058086543565.0 / 324518553658426726783156020576256.0),            \
+        (1259821492704723.0 / 2251799813685248.0),                             \
+        (2556501209779885.0 / 162259276829213363391578010288128.0),            \
+        (7465603479887917.0 / 9007199254740992.0),                             \
+        (3622904171291593.0 / 324518553658426726783156020576256.0),            \
+        (2534204981798107.0 / 4503599627370496.0),                             \
+        (-2054435501982733.0 / 649037107316853453566312041152512.0),           \
+        (930732732645405.0 / 1125899906842624.0),                              \
+        (-7941973625139135.0 / 649037107316853453566312041152512.0),           \
+        (5097456618673359.0 / 9007199254740992.0),                             \
+        (8544520868440625.0 / 1298074214633706907132624082305024.0),           \
+        (7426006627747503.0 / 9007199254740992.0),                             \
+        (6055220500841791.0 / 162259276829213363391578010288128.0),            \
+        (1281606373208527.0 / 2251799813685248.0),                             \
+        (6880090765035007.0 / 324518553658426726783156020576256.0),            \
+        (7406038082607141.0 / 9007199254740992.0),                             \
+        (-5854793150706597.0 / 162259276829213363391578010288128.0),           \
+        (5155316144049083.0 / 9007199254740992.0),                             \
+        (4312181829787239.0 / 162259276829213363391578010288128.0),            \
+        (7385956530437583.0 / 9007199254740992.0),                             \
+        (-6348283461080681.0 / 162259276829213363391578010288128.0),           \
+        (1296032032870623.0 / 2251799813685248.0),                             \
+        (-3144440055095763.0 / 2596148429267413814265248164610048.0),          \
+        (460360142353663.0 / 562949953421312.0),                               \
+        (2014278764443431.0 / 81129638414606681695789005144064.0),             \
+        (5212861015498855.0 / 9007199254740992.0),                             \
+        (-283532762683063.0 / 10141204801825835211973625643008.0),             \
+        (7345455632409669.0 / 9007199254740992.0),                             \
+        (7140389361025879.0 / 5192296858534827628530496329220096.0),           \
+        (5241514357669713.0 / 9007199254740992.0),                             \
+        (-6400477219196091.0 / 162259276829213363391578010288128.0),           \
+        (7325036904545187.0 / 9007199254740992.0),                             \
+        (1954011266874501.0 / 40564819207303340847894502572032.0),             \
+        (2635043860390159.0 / 4503599627370496.0),                             \
+        (-556589605066411.0 / 10141204801825835211973625643008.0),             \
+        (7304506405629829.0 / 9007199254740992.0),                             \
+        (-2507987679480579.0 / 81129638414606681695789005144064.0),            \
+        (5298580668836303.0 / 9007199254740992.0),                             \
+        (7782336314875403.0 / 324518553658426726783156020576256.0),            \
+        (7283864448933747.0 / 9007199254740992.0),                             \
+        (-3082880648161157.0 / 162259276829213363391578010288128.0),           \
+        (2663496383535169.0 / 4503599627370496.0),                             \
+        (4110712938164671.0 / 81129638414606681695789005144064.0),             \
+        (1815777837356951.0 / 2251799813685248.0),                             \
+        (2811213017554865.0 / 81129638414606681695789005144064.0),             \
+        (5355323581948761.0 / 9007199254740992.0),                             \
+        (-5087464903701419.0 / 162259276829213363391578010288128.0),           \
+        (3621123711889383.0 / 4503599627370496.0),                             \
+        (2365385451675469.0 / 81129638414606681695789005144064.0),             \
+        (5383572681178191.0 / 9007199254740992.0),                             \
+        (8843655646942043.0 / 162259276829213363391578010288128.0),            \
+        (1805318247586117.0 / 2251799813685248.0),                             \
+        (6512200350934953.0 / 162259276829213363391578010288128.0),            \
+        (5411739633712133.0 / 9007199254740992.0),                             \
+        (-8408270748601967.0 / 162259276829213363391578010288128.0),           \
+        (7200188369168959.0 / 9007199254740992.0),                             \
+        (2356487311822465.0 / 162259276829213363391578010288128.0),            \
+        (5439824009757543.0 / 9007199254740992.0),                             \
+        (478458948813839.0 / 40564819207303340847894502572032.0),              \
+        (448687117623601.0 / 562949953421312.0),                               \
+        (8197924413042829.0 / 162259276829213363391578010288128.0),            \
+        (2733912690390699.0 / 4503599627370496.0),                             \
+        (6440879196429181.0 / 649037107316853453566312041152512.0),            \
+        (3578844926086119.0 / 4503599627370496.0),                             \
+        (8068378938730897.0 / 162259276829213363391578010288128.0),            \
+        (5495743319517227.0 / 9007199254740992.0),                             \
+        (-600289143382261.0 / 40564819207303340847894502572032.0),             \
+        (7136276604826109.0 / 9007199254740992.0),                             \
+        (-4713596183348781.0 / 162259276829213363391578010288128.0),           \
+        (5523577399971633.0 / 9007199254740992.0),                             \
+        (-4055764935537793.0 / 324518553658426726783156020576256.0),           \
+        (1778688616669759.0 / 2251799813685248.0),                             \
+        (4552455576137501.0 / 162259276829213363391578010288128.0),            \
+        (2775663598715397.0 / 4503599627370496.0),                             \
+        (-3583488043874365.0 / 162259276829213363391578010288128.0),           \
+        (3546561883066185.0 / 4503599627370496.0),                             \
+        (-3900758046017133.0 / 81129638414606681695789005144064.0),            \
+        (2789496144233471.0 / 4503599627370496.0),                             \
+        (1222702307552501.0 / 162259276829213363391578010288128.0),            \
+        (3535692416621993.0 / 4503599627370496.0),                             \
+        (-3384200687906711.0 / 324518553658426726783156020576256.0),           \
+        (2803286125472413.0 / 4503599627370496.0),                             \
+        (-122689021107263.0 / 20282409603651670423947251286016.0),             \
+        (7049537999723255.0 / 9007199254740992.0),                             \
+        (-4783635969948551.0 / 324518553658426726783156020576256.0),           \
+        (5634066664028151.0 / 9007199254740992.0),                             \
+        (-4436311833595881.0 / 162259276829213363391578010288128.0),           \
+        (7027583598925977.0 / 9007199254740992.0),                             \
+        (-8265293745634771.0 / 1298074214633706907132624082305024.0),          \
+        (353842194261625.0 / 562949953421312.0),                               \
+        (5735670362926325.0 / 162259276829213363391578010288128.0),            \
+        (7005521965849297.0 / 9007199254740992.0),                             \
+        (-717382325086591.0 / 81129638414606681695789005144064.0),             \
+        (2844398582599619.0 / 4503599627370496.0),                             \
+        (8954793795392869.0 / 162259276829213363391578010288128.0),            \
+        (109114897455103.0 / 140737488355328.0),                               \
+        (8642554143472837.0 / 324518553658426726783156020576256.0),            \
+        (5716032418166891.0 / 9007199254740992.0),                             \
+        (-5609073180038405.0 / 162259276829213363391578010288128.0),           \
+        (27191712308681.0 / 35184372088832.0),                                 \
+        (6865214214796481.0 / 162259276829213363391578010288128.0),            \
+        (5743180451512505.0 / 9007199254740992.0),                             \
+        (8249817779973075.0 / 324518553658426726783156020576256.0),            \
+        (6938697047426937.0 / 9007199254740992.0),                             \
+        (820864649631111.0 / 20282409603651670423947251286016.0),              \
+        (5770240850990495.0 / 9007199254740992.0),                             \
+        (-476726996385489.0 / 10141204801825835211973625643008.0),             \
+        (6916209867851551.0 / 9007199254740992.0),                             \
+        (1990349870660449.0 / 40564819207303340847894502572032.0),             \
+        (724651650461557.0 / 1125899906842624.0),                              \
+        (3430002587564873.0 / 162259276829213363391578010288128.0),            \
+        (861702144427859.0 / 1125899906842624.0),                              \
+        (4050360873192141.0 / 649037107316853453566312041152512.0),            \
+        (5824097098053473.0 / 9007199254740992.0),                             \
+        (1185829143916903.0 / 2596148429267413814265248164610048.0),           \
+        (3435459627438947.0 / 4503599627370496.0),                             \
+        (5410696229546461.0 / 324518553658426726783156020576256.0),            \
+        (5850892123858393.0 / 9007199254740992.0),                             \
+        (7212279691341559.0 / 162259276829213363391578010288128.0),            \
+        (3424058256279327.0 / 4503599627370496.0),                             \
+        (-3449392018467589.0 / 324518553658426726783156020576256.0),           \
+        (5877597872248091.0 / 9007199254740992.0),                             \
+        (-3699408958645173.0 / 81129638414606681695789005144064.0),            \
+        (213287789887717.0 / 281474976710656.0),                               \
+        (-609515654576349.0 / 324518553658426726783156020576256.0),            \
+        (5904213935725701.0 / 9007199254740992.0),                             \
+        (5327599652185591.0 / 162259276829213363391578010288128.0),            \
+        (1700549473989751.0 / 2251799813685248.0),                             \
+        (3348949365040655.0 / 81129638414606681695789005144064.0),             \
+        (1482684977040711.0 / 2251799813685248.0),                             \
+        (-6123078816139313.0 / 162259276829213363391578010288128.0),           \
+        (6779082722340189.0 / 9007199254740992.0),                             \
+        (-4209327892141167.0 / 324518553658426726783156020576256.0),           \
+        (2978587692402907.0 / 4503599627370496.0),                             \
+        (1160392619520743.0 / 40564819207303340847894502572032.0),             \
+        (6755864108259607.0 / 9007199254740992.0),                             \
+        (7504146828266901.0 / 162259276829213363391578010288128.0),            \
+        (1495879990570441.0 / 2251799813685248.0),                             \
+        (5122360619357073.0 / 324518553658426726783156020576256.0),            \
+        (841567801000593.0 / 1125899906842624.0),                              \
+        (7350671785694623.0 / 1298074214633706907132624082305024.0),           \
+        (3004886619302427.0 / 4503599627370496.0),                             \
+        (-406999555495429.0 / 20282409603651670423947251286016.0),             \
+        (6709117977436051.0 / 9007199254740992.0),                             \
+        (7781558121845129.0 / 1298074214633706907132624082305024.0),           \
+        (6035934813182387.0 / 9007199254740992.0),                             \
+        (8026689578709399.0 / 1298074214633706907132624082305024.0),           \
+        (6685591173981519.0 / 9007199254740992.0),                             \
+        (-1001083239751117.0 / 81129638414606681695789005144064.0),            \
+        (6062004286820923.0 / 9007199254740992.0),                             \
+        (7766890757061711.0 / 162259276829213363391578010288128.0),            \
+        (3330981178315611.0 / 4503599627370496.0),                             \
+        (2732428076780165.0 / 81129638414606681695789005144064.0),             \
+        (3043990630866185.0 / 4503599627370496.0),                             \
+        (-8306684582961787.0 / 162259276829213363391578010288128.0),           \
+        (6638231885931843.0 / 9007199254740992.0),                             \
+        (-1878643298342585.0 / 40564819207303340847894502572032.0),            \
+        (6113865341540049.0 / 9007199254740992.0),                             \
+        (-4635280050349905.0 / 162259276829213363391578010288128.0),           \
+        (3307200061990583.0 / 4503599627370496.0),                             \
+        (7425367103560549.0 / 1298074214633706907132624082305024.0),           \
+        (6139656131284749.0 / 9007199254740992.0),                             \
+        (3578196183591877.0 / 81129638414606681695789005144064.0),             \
+        (6590467434422559.0 / 9007199254740992.0),                             \
+        (-6799198704658629.0 / 649037107316853453566312041152512.0),           \
+        (6165353237430751.0 / 9007199254740992.0),                             \
+        (7923554935159337.0 / 162259276829213363391578010288128.0),            \
+        (3283217091219709.0 / 4503599627370496.0),                             \
+        (8344960640136121.0 / 162259276829213363391578010288128.0),            \
+        (6190956267871831.0 / 9007199254740992.0),                             \
+        (4704599666466999.0 / 162259276829213363391578010288128.0),            \
+        (6542300734749601.0 / 9007199254740992.0),                             \
+        (-6143719821847903.0 / 649037107316853453566312041152512.0),           \
+        (6216464831937245.0 / 9007199254740992.0),                             \
+        (-8505992958456597.0 / 324518553658426726783156020576256.0),           \
+        (3259033729799913.0 / 4503599627370496.0),                             \
+        (-6130801954783401.0 / 162259276829213363391578010288128.0),           \
+        (6241878540397689.0 / 9007199254740992.0),                             \
+        (-4343947822043661.0 / 81129638414606681695789005144064.0),            \
+        (811716840845007.0 / 1125899906842624.0),                              \
+        (5670940147096705.0 / 162259276829213363391578010288128.0),            \
+        (6267197005471239.0 / 9007199254740992.0),                             \
+        (-5807370454450893.0 / 649037107316853453566312041152512.0),           \
+        (3234651453758929.0 / 4503599627370496.0),                             \
+        (8636404009220957.0 / 162259276829213363391578010288128.0),            \
+        (6292419840829269.0 / 9007199254740992.0),                             \
+        (1206981823840591.0 / 40564819207303340847894502572032.0),             \
+        (3222386187336367.0 / 4503599627370496.0),                             \
+        (3097613887727699.0 / 81129638414606681695789005144064.0),             \
+        (6317546661602345.0 / 9007199254740992.0),                             \
+        (-6046858117783519.0 / 162259276829213363391578010288128.0),           \
+        (3210071751265217.0 / 4503599627370496.0),                             \
+        (1026833611214941.0 / 40564819207303340847894502572032.0),             \
+        (6342577084386095.0 / 9007199254740992.0),                             \
+        (-3197284168919795.0 / 81129638414606681695789005144064.0),            \
+        (6395416666897245.0 / 9007199254740992.0),                             \
+        (2442443805325913.0 / 162259276829213363391578010288128.0),            \
+        (6367510727247063.0 / 9007199254740992.0),                             \
+        (1039289004634271.0 / 20282409603651670423947251286016.0),             \
+        (398162015317141.0 / 562949953421312.0),                               \
+        (1860322510920851.0 / 40564819207303340847894502572032.0)              \
+    }
+
+#ifdef __cplusplus
+// dj_internal_math_sincos_table
+//   struct: the table as a template's static member, so that every
+// translation unit shares one copy and a constant evaluation can read it.
+template <int Unused>
+struct dj_internal_math_sincos_table
+{
+#if D_ENV_LANG_IS_CPP11_OR_HIGHER
+    static constexpr double value[808] = D_INTERNAL_MATH_D_SINCOS_TABLE;
+#else
+    static const double value[808];
+#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+};
+
+#if !D_ENV_LANG_IS_CPP11_OR_HIGHER
+template <int Unused>
+const double dj_internal_math_sincos_table<Unused>::value[808] =
+    D_INTERNAL_MATH_D_SINCOS_TABLE;
+#elif !D_ENV_LANG_IS_CPP17_OR_HIGHER
+template <int Unused>
+constexpr double dj_internal_math_sincos_table<Unused>::value[808];
+#endif
+#endif  // __cplusplus
+
+// d_internal_math_sincos_t
+//   the table's _index-th value. In C a function's own table, so that a
+// translation unit that never reaches it holds none.
+D_MATH_FN double
+d_internal_math_sincos_t(
+    int _index
+)
+{
+#ifdef __cplusplus
+    return dj_internal_math_sincos_table<0>::value[_index];
+#else
+    static const double table[808] = D_INTERNAL_MATH_D_SINCOS_TABLE;
+
+    return table[_index];
+#endif  // __cplusplus
+}
+
+
+// 3.2    The first phase, in pairs of doubles
+//------------------------------------------------------------------------------
+// With a = |r| = ah + al, i = floor(256 ah + 1/2) and d = a - i/256 = dh + dl,
+// dh exact by Sterbenz's lemma (or a itself where i is 0), |d| <= 2^-9:
+//   sin a = S + C d + S (cos d - 1) + C (sin d - d),
+//   cos a = C - S d + C (cos d - 1) - S (sin d - d),
+// S and C the table's pairs: C dh (S dh for cos) an exact product, its sum
+// with S (C) by two_sum, the rest in doubles: sin d - d from dh by its series
+// to d^7, cos d - 1 to d^6 less dh dl. The bound, 2^-67.28 at worst, at i = 1,
+// is proofs/sincos_phase1.py's, over every index and, at 0, every binade
+// from 2^-61, with the reductions' error; it holds whether or not the
+// compiler fuses a product and a sum, which only removes a rounding.
+
+// dj_internal_math_sincos_result
+//   struct: a phase's answer: decided, and the correctly rounded value, or
+// not decided.
+struct dj_internal_math_sincos_result
+{
+    bool   decided;
+    double value;
+};
+
+#if !D_MATH_DBL_EVAL_WIDE
+// d_internal_math_sincos_pair
+//   sin(_r) or, _cos true, cos(_r) as a pair, _r = high + low, |high| <=
+// 201.5/256, |low| <= 2^-53 |high|: within 2^-67.28 of it, relatively; the
+// pair's sign _sign's, +1 or -1, times sin's. Without a branch on _cos or on
+// r's sign, which a random argument would mispredict: the table's pairs are
+// read at an index _cos moves, and i = 0, whose pairs are 0 and 1, takes the
+// same text, its products and sums by 0 and 1 exact.
+D_MATH_FN struct dj_math_dd
+d_internal_math_sincos_pair(
+    struct dj_math_dd _r,
+    bool              _cos,
+    double            _sign
+)
+{
+    const double s   = (_r.high < 0.0) ? -1.0 : 1.0;
+    const double ah  = s * _r.high;
+    const double dl  = s * _r.low;
+    // 256 ah rounded to an integer by adding and taking away 1.5 2^52, so
+    // that dh need not wait for the index's conversion; |d| <= 2^-9 still
+    const double id  = ((ah * 256.0) + 6755399441055744.0) -
+                       6755399441055744.0;
+    const int    i   = (int)id;
+    const int    o   = _cos ? 2 : 0;
+    const double dh  = ah - (id * (1.0 / 256.0));
+    const double d2  = dh * dh;
+    const double sdm = (dh * d2) * ((-6004799503160661.0 / 36028797018963968.0) + (d2 * ((4803839602528529.0 / 576460752303423488.0) + (d2 * (-3660068268593165.0 / 18446744073709551616.0)))));
+    const double cdm = (d2 * (-0.5 + (d2 * ((6004799503160661.0 / 144115188075855872.0) + (d2 * (-6405119470038039.0 / 4611686018427387904.0)))))) -
+                       (dh * dl);
+    // sin: X = S, Y = C; cos: X = C, Y = -S
+    const double ys  = _cos ? -1.0 : 1.0;
+    const double xh  = d_internal_math_sincos_t((4 * i) + o);
+    const double xl  = d_internal_math_sincos_t((4 * i) + o + 1);
+    const double yh  = ys * d_internal_math_sincos_t((4 * i) + 2 - o);
+    const double yl  = ys * d_internal_math_sincos_t((4 * i) + 3 - o);
+    const struct dj_math_dd t = d_math_dd_two_product(yh, dh);
+    const struct dj_math_dd u = d_math_dd_two_sum(xh, t.high);
+    const struct dj_math_dd v = d_math_dd_fast_two_sum(
+        u.high, ( (u.low + t.low) + ((yl * dh) + (yh * dl)) ) +
+                ( xl + ((xh * cdm) + (yh * sdm)) ));
+    // sin is odd, cos even
+    const double sign = _cos ? _sign : (_sign * s);
+
+    return d_internal_math_circ_dd(sign * v.high, sign * v.low);
+}
+
+// d_internal_math_reduce_near
+//   _x reduced by pi/2 in three parts, |_x| in (pi/4's double, 2^20): k the
+// integer nearest x 2/pi, or one off where x 2/pi lies within an ulp of a
+// half, rounded or fused; x - k P1 exact by Sterbenz's lemma, k P1 and k P2
+// exact, P1 and P2 of 33 bits, their difference kept by two_sum, k P3 below
+// it: r within 2^-98 of x - k pi/2, |r| <= 201.5/256. Where |r| < 2^-10 the
+// quadrant is -1: the caller takes the pairs' path, whose bound holds there.
+D_MATH_FN struct dj_internal_math_angle
+d_internal_math_reduce_near(
+    double _x
+)
+{
+    const double shift = 6755399441055744.0;
+    const double k  = ((_x * (5734161139222659.0 / 9007199254740992.0)) + shift) - shift;
+    // k + 2^22 is a positive integer, so its remainder by 4 is k's quadrant
+    const double r1 = _x - (k * (1686629713.0 / 1073741824.0));
+    const struct dj_math_dd r2 = d_math_dd_two_sum(r1, -(k * (2242054355.0 / 36893488147419103232.0)));
+    struct dj_internal_math_angle result = { { 0.0, 0.0 }, -1 };
+
+    result.r = d_math_dd_fast_two_sum(r2.high, r2.low - (k * (5376105825661043.0 / 2658455991569831745807614120560689152.0)));
+
+    if ( (result.r.high >= (1.0 / 1024.0)) ||
+         (result.r.high <= -(1.0 / 1024.0)) )
+    {
+        result.quadrant = (int)((long)(k + 4194304.0) % 4);
+    }
+
+    return result;
+}
+
+// d_internal_math_sincos_angle
+//   _x reduced by pi/2 as the first phase takes it: r = _x itself up to
+// pi/4, by the near path below 2^20 where |r| >= 2^-10, by the pairs' path
+// below 2^31 and the far path past it.
+D_MATH_FN struct dj_internal_math_angle
+d_internal_math_sincos_angle(
+    double _x
+)
+{
+    const double ax = (_x < 0.0) ? -_x : _x;
+    struct dj_internal_math_angle a = { { 0.0, 0.0 }, 0 };
+
+    if (ax <= (884279719003555.0 / 1125899906842624.0))
+    {
+        a.r = d_internal_math_circ_dd(_x, 0.0);
+
+        return a;
+    }
+
+    if (ax < 1048576.0)
+    {
+        a = d_internal_math_reduce_near(_x);
+
+        if (a.quadrant >= 0)
+        {
+            return a;
+        }
+    }
+
+    return (ax < 2147483648.0) ? d_internal_math_reduce_pair(_x)
+                               : d_internal_math_reduce_far(_x);
+}
+
+// d_internal_math_sincos_first
+//   the first phase from _a: sin x or, _cos true, cos x, decided where the
+// pair and its bound round alike; |x| >= 2^-26 for sin, 2^-27 for cos.
+D_MATH_FN struct dj_internal_math_sincos_result
+d_internal_math_sincos_first(
+    struct dj_internal_math_angle _a,
+    bool                          _cos
+)
+{
+    struct dj_internal_math_sincos_result result = { false, 0.0 };
+    // which of sin r, cos r, -sin r and -cos r is wanted: cos x = sin(x +
+    // pi/2)
+    const int which = (_a.quadrant + (_cos ? 1 : 0)) % 4;
+    const struct dj_math_dd v =
+        d_internal_math_sincos_pair(_a.r, (which % 2) == 1,
+                                    (which >= 2) ? -1.0 : 1.0);
+
+    {
+        // 2^-67 of the result's high part, an exact product
+        const double err  = ((v.high < 0.0) ? -v.high : v.high) *
+                            (1.0 / 147573952589676412928.0);
+        const double low  = v.high + (v.low - err);
+        const double high = v.high + (v.low + err);
+
+        if (low == high)
+        {
+            result.decided = true;
+            result.value   = low;
+        }
+    }
+
+    return result;
+}
+#endif  // !D_MATH_DBL_EVAL_WIDE
+
+
+// 3.3    The last phase, in fixed point
+//------------------------------------------------------------------------------
+// t = f pi/2 from the reduction's fixed fraction f, or |x| itself up to pi/4,
+// in units of 2^-224, within 3.1 units; sin t and cos t by their series,
+// each term from the last by a product by t^2 and a division, truncated,
+// the positive and negative terms summed apart: within 32 units in all
+// (proofs/sincos_last.py). The least |r| at any x is 2^-60.89, so the
+// value is within 2^-158 of sin x or cos x, relatively; that no double's
+// sine or cosine lies so near a rounding midpoint rests on a count, as the
+// wraps' fixed path does (S513), not a proof.
+
+// d_internal_math_sincos_series
+//   sin(_t) or, _cos true, cos(_t), in units of 2^-224, _t <= pi/4 2^224.
+D_MATH_FN struct dj_internal_math_exp_fixed
+d_internal_math_sincos_series(
+    struct dj_internal_math_exp_fixed _t,
+    bool                              _cos
+)
+{
+    const struct dj_internal_math_exp_fixed t2 =
+        d_internal_math_exp_fixed_mul(_t, _t);
+    struct dj_internal_math_exp_fixed term  = _t;
+    struct dj_internal_math_exp_fixed plus  = { { 0 } };
+    struct dj_internal_math_exp_fixed minus = { { 0 } };
+    unsigned long k = 1ul;
+    bool odd = false;
+
+    if (_cos)
+    {
+        struct dj_internal_math_exp_fixed one = { { 0 } };
+
+        one.limb[14] = 1ul;
+        term         = one;
+        k            = 0ul;
+    }
+
+    plus = term;
+
+    while (d_internal_math_exp_fixed_bits(term) != 0)
+    {
+        term = d_internal_math_exp_fixed_div(
+                   d_internal_math_exp_fixed_mul(term, t2),
+                   (k + 1ul) * (k + 2ul));
+        k   += 2ul;
+        odd  = !odd;
+
+        if (odd)
+        {
+            minus = d_internal_math_exp_fixed_add(minus, term);
+        }
+        else
+        {
+            plus = d_internal_math_exp_fixed_add(plus, term);
+        }
+    }
+
+    return d_internal_math_exp_fixed_sub(plus, minus);
+}
+
+// d_internal_math_sincos_last
+//   the last phase: sin(_x) or, _cos true, cos(_x), _x finite and |_x| >=
+// 2^-27, rounded once.
+D_MATH_FN_COLD double
+d_internal_math_sincos_last(
+    double _x,
+    bool   _cos
+)
+{
+    const double ax = (_x < 0.0) ? -_x : _x;
+    struct dj_internal_math_exp_fixed t = { { 0 } };
+    bool negative = (_x < 0.0);
+    int  quadrant = 0;
+    int  which    = 0;
+
+    if (ax <= (884279719003555.0 / 1125899906842624.0))
+    {
+        // |x| is a multiple of 2^-79 here, so its fixed form is exact
+        t = d_internal_math_exp_fixed_of(ax);
+    }
+    else
+    {
+        const struct dj_internal_math_fixed_angle a =
+            d_internal_math_reduce_fixed(_x);
+
+        t        = d_internal_math_exp_fixed_mul(
+                       a.f, d_internal_math_half_pi_fixed());
+        negative = a.negative;
+        quadrant = a.quadrant;
+    }
+
+    which = _cos ? ((quadrant + 1) % 4) : quadrant;
+
+    {
+        const double v = d_internal_math_circ_round(
+            d_internal_math_sincos_series(t, (which % 2) == 1));
+        // sin r has r's sign; cos r none; the last two quadrants negate
+        const bool minus = ((which % 2) == 0) ? (negative != (which == 2))
+                                              : (which == 3);
+
+        return minus ? -v
+                     : v;
+    }
+}
+
+
+// 3.4    sin_c, cos_c and sincos_c
+//------------------------------------------------------------------------------
+// NaN and the infinities give NaN; a zero is its own sine, of its sign, and
+// its cosine is 1.
+
+// d_internal_math_sincos
+//   sin(_x) or, _cos true, cos(_x), _x finite.
+D_MATH_FN double
+d_internal_math_sincos(
+    double _x,
+    bool   _cos
+)
+{
+    const double ax = (_x < 0.0) ? -_x : _x;
+
+    // below 2^-26, x - x^3/6 lies within half an ulp of x, on x's side of
+    // the midpoint; below 2^-27, 1 - x^2/2 within half an ulp of 1, below
+    // it
+    if (ax < (_cos ? (1.0 / 134217728.0) : (1.0 / 67108864.0)))
+    {
+        return _cos ? 1.0
+                    : _x;
+    }
+
+#if !D_MATH_DBL_EVAL_WIDE
+    {
+        const struct dj_internal_math_sincos_result one =
+            d_internal_math_sincos_first(d_internal_math_sincos_angle(_x),
+                                         _cos);
+
+        if (one.decided)
+        {
+            return one.value;
+        }
+    }
+#endif  // !D_MATH_DBL_EVAL_WIDE
+
+    return d_internal_math_sincos_last(_x, _cos);
+}
+
+D_MATH_FN double
+d_math_sin_c(
+    double _x
+)
+{
+    // NaN and the infinities
+    if (!( (_x <= DBL_MAX) &&
+           (_x >= -DBL_MAX) ))
+    {
+        return d_internal_math_nan();
+    }
+
+    return d_internal_math_sincos(_x, false);
+}
+
+D_MATH_FN double
+d_math_cos_c(
+    double _x
+)
+{
+    // NaN and the infinities
+    if (!( (_x <= DBL_MAX) &&
+           (_x >= -DBL_MAX) ))
+    {
+        return d_internal_math_nan();
+    }
+
+    return d_internal_math_sincos(_x, true);
+}
+
+// d_math_sincos_c
+//   sin(_x) into *_sin and cos(_x) into *_cos, each the bits sin_c and cos_c
+// give; the argument reduced once for the first phase of both.
+D_MATH_FN void
+d_math_sincos_c(
+    double  _x,
+    double* _sin,
+    double* _cos
+)
+{
+    const double ax = (_x < 0.0) ? -_x : _x;
+
+    // NaN and the infinities
+    if (!(ax <= DBL_MAX))
+    {
+        *_sin = d_internal_math_nan();
+        *_cos = d_internal_math_nan();
+
+        return;
+    }
+
+#if !D_MATH_DBL_EVAL_WIDE
+    if (!(ax < (1.0 / 67108864.0)))
+    {
+        const struct dj_internal_math_angle a =
+            d_internal_math_sincos_angle(_x);
+        const struct dj_internal_math_sincos_result s =
+            d_internal_math_sincos_first(a, false);
+        const struct dj_internal_math_sincos_result c =
+            d_internal_math_sincos_first(a, true);
+
+        *_sin = s.decided ? s.value
+                          : d_internal_math_sincos_last(_x, false);
+        *_cos = c.decided ? c.value
+                          : d_internal_math_sincos_last(_x, true);
+
+        return;
+    }
+#endif  // !D_MATH_DBL_EVAL_WIDE
+
+    *_sin = d_internal_math_sincos(_x, false);
+    *_cos = d_internal_math_sincos(_x, true);
+
+    return;
+}
+
+
+// 3.5    sin and cos
+//------------------------------------------------------------------------------
+// The plain double sine and cosine are sin_c and cos_c, as ruling 12 has it
+// once a function is within about twice the C library's time (chunk 71);
+// where double is evaluated wider than double, the C library's, as exp's.
+
+D_MATH_FN_RT double
+d_math_sin(
+    double _x
+)
+{
+#if !D_MATH_DBL_EVAL_WIDE
+    return d_math_sin_c(_x);
+#elif defined(__cplusplus)
+    return std::sin(_x);
+#else
+    return sin(_x);
+#endif  // !D_MATH_DBL_EVAL_WIDE
+}
+
+D_MATH_FN_RT double
+d_math_cos(
+    double _x
+)
+{
+#if !D_MATH_DBL_EVAL_WIDE
+    return d_math_cos_c(_x);
+#elif defined(__cplusplus)
+    return std::cos(_x);
+#else
+    return cos(_x);
+#endif  // !D_MATH_DBL_EVAL_WIDE
 }
 
 // the including file's own fusing again

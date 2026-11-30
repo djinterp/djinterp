@@ -11,15 +11,17 @@
 * the term's value in double the expression's, bit for bit, where its
 * arithmetic, sqrt and abs are all it holds, and each function's within an
 * ulp of the C core's kernel, the plain functions' being the language's
-* (ruling 12), exp's and log's bit for bit, as the plain exp and log are the
-* kernels (S478, S496); a derivative reified, simplified to its text, and
+* (ruling 12), exp's, log's, sin's and cos's bit for bit, as the plain exp,
+* log, sin and cos are the kernels (S478, S496, S526); a derivative
+* reified, simplified to its text, and
 * its value the compile-time derivative's; the handle math::expr over a
 * reified term.
 * From C++14: constants.hpp's rational, an exact fraction. Where double is
 * evaluated wider than double, a 32-bit x87, the compile-time face's run time
 * keeps its sums wider than the language's fold, and the bit-for-bit checks
-* of the arithmetic are left out, with those of exp and log, which refuse to
-* compile there (S418, S426).
+* of the arithmetic are left out, with those of exp, log, sin and cos, the
+* first two of which refuse to compile there and the last two of which are
+* the C library's there (S418, S426, S526).
 *
 *   Build (from the repo root), at any level from C++98:
 *     c++ -std=c++11 -Wall -Wextra -Werror -Wshadow -pedantic-errors -Iinc    \
@@ -30,7 +32,7 @@
 * path:      /tests/djinterp/cpp/modules/math/t_reify_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 #include "../../../../../inc/djinterp/cpp/modules/math/expr/reify.hpp"  // the
                                                                 // tested
@@ -387,15 +389,22 @@ namespace
                                                      a, b, c),
                                        dm::atan(dv::x)(a));
     #if !D_MATH_DBL_EVAL_WIDE
-            // exp and log bit for bit: the plain exp and log are exp_c and
-            // log_c (ruling 12, S478, S496)
+            // exp, log, sin and cos bit for bit: the plain exp, log, sin
+            // and cos are exp_c, log_c, sin_c and cos_c (ruling 12, S478,
+            // S496, S526)
             fns   = fns &&
                     d_tests_same_bits(d_tests_value(dm::reify(dm::exp(dv::x)),
                                                     a, b, c),
                                       dm::exp(dv::x)(a)) &&
                     d_tests_same_bits(d_tests_value(dm::reify(dm::log(dv::y)),
                                                     a, b, c),
-                                      dm::log(dv::y)(a, b));
+                                      dm::log(dv::y)(a, b)) &&
+                    d_tests_same_bits(d_tests_value(dm::reify(dm::sin(dv::x)),
+                                                    a, b, c),
+                                      dm::sin(dv::x)(a)) &&
+                    d_tests_same_bits(d_tests_value(dm::reify(dm::cos(dv::x)),
+                                                    a, b, c),
+                                      dm::cos(dv::x)(a));
     #endif  // !D_MATH_DBL_EVAL_WIDE
         }
 
@@ -410,7 +419,7 @@ namespace
         D_TESTS_EXPECT( fns,
                         "sin, cos, tan and atan within an ulp of the C core's "
                         "kernels, and where double is evaluated as double "
-                        "exp and log bit for bit, at 200 points");
+                        "exp, log, sin and cos bit for bit, at 200 points");
 
         return;
     }

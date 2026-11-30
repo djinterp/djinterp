@@ -32,11 +32,12 @@
 * path:      /tests/djinterp/c/modules/math/t_mat.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.16
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 // std
 #include <stdio.h>   // printf
 // djinterp
+#include "../../../../../inc/djinterp/c/modules/math/circular.h"  // sin, cos
 #include "../../../../../inc/djinterp/c/modules/math/mat.h"  // unit under test
 #include "../../../../../inc/djinterp/c/modules/math/self_test.h"  // d_math_formulas_fuse
 

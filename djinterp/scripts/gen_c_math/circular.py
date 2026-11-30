@@ -114,6 +114,17 @@ def circ_digits():
     return "%0*x" % (CIRC_DIGITS, t), "%057x" % h
 
 
+def circ_pieces():
+    """2/pi in 24-bit pieces, D_k for k from -4 to 51, as double literals:
+    the five before the first 0."""
+    t = circ_floor_two_over_pi(4 * CIRC_DIGITS)
+    rows = []
+    for k in range(-4, 52):
+        d = 0 if k < 1 else (t >> (4 * CIRC_DIGITS - 24 * k)) & 0xFFFFFF
+        rows.append(["%d.0" % d])
+    return rows
+
+
 def circ_digits_macro(name, digits):
     lines = exp_d_digits_literal(name, digits, 64)
     out = ["#define " + name + " " * (79 - 9 - len(name)) + "\\"]
@@ -121,6 +132,85 @@ def circ_digits_macro(name, digits):
         last = (i == len(lines) - 1)
         out.append(line if last else line + " " * (79 - len(line)) + "\\")
     return "\n".join(out)
+
+
+SINCOS_TOP = 201          # the table's last index: 201.5/256 > pi/4
+SINCOS_BITS = 320         # the table's series, in bits past the point
+
+
+def circ_sincos_interval(i, bits=SINCOS_BITS):
+    """sin and cos of i/256 as intervals of exact fractions, from their
+    series in integers scaled by 2^bits: each term floored, so each sum lies
+    below its exact value by at most its count of terms, plus the first
+    term dropped, which bounds the tail."""
+    from fractions import Fraction
+    scale = 1 << bits
+    x = (i * scale) // 256          # exact: 256 divides 2^bits
+    sums = []
+    for start in (1, 0):            # sin: x, x^3/3!, ...; cos: 1, x^2/2!, ...
+        term = x if start == 1 else scale
+        total = 0
+        k = start
+        n = 0
+        sign = 1
+        while term:
+            total += sign * term
+            term = (term * x // scale) * x // scale // ((k + 1) * (k + 2))
+            k += 2
+            n += 1
+            sign = -sign
+        slack = 2 * n + 2
+        sums.append((Fraction(total - slack, scale),
+                     Fraction(total + slack, scale)))
+    return sums
+
+
+def circ_sincos_rows():
+    """each index's sin and cos as pairs: the high part the double nearest,
+    the low part the double nearest the rest, each the same at both ends of
+    its interval."""
+    rows = [["0.0", "0.0", "1.0", "0.0"]]      # sin 0 and cos 0, exactly
+    for i in range(1, SINCOS_TOP + 1):
+        row = []
+        for lo, hi in circ_sincos_interval(i):
+            mh, eh = circ_round_both(lo, hi)
+            h = circ_value(mh, eh)
+            ml, el = circ_round_both(lo - h, hi - h)
+            row += [exp_d_literal(mh, eh), exp_d_literal(ml, el)]
+        rows.append(row)
+    return rows
+
+
+def circ_table_macro(name, rows):
+    """a table as a macro's initializer, one value a line."""
+    out = ["#define " + name + " " * (79 - 9 - len(name)) + "\\",
+           "    {" + " " * 74 + "\\"]
+    for j, row in enumerate(rows):
+        for k, v in enumerate(row):
+            last = (j == len(rows) - 1 and k == len(row) - 1)
+            text = "        " + v + ("" if last else ",")
+            out.append(text + " " * (79 - len(text)) + "\\")
+    out.append("    }")
+    return "\n".join(out)
+
+
+def circ_near_parts():
+    """pi/2 as P1 + P2 + P3: P1 and P2 of 33 bits, so that k P1 and k P2 are
+    exact for k below 2^20, P3 the double nearest the rest."""
+    plo, phi = circ_pi_fraction()
+    lo, hi = plo / 2, phi / 2
+    parts = []
+    for bits in (33, 33, 53):
+        m, e = circ_round_both(lo, hi, bits)
+        parts.append(exp_d_literal(m, e))
+        lo -= circ_value(m, e)
+        hi -= circ_value(m, e)
+    return parts
+
+
+def circ_coefficient(num, den):
+    """num/den's double, exact as written."""
+    return exp_d_literal(*exp_d_round(num, den))
 
 
 CIRCULAR_HEAD = r"""
@@ -131,12 +221,20 @@ TABLE OF CONTENTS
     ---------------------
     1.  Constants
     2.  Payne and Hanek's, in fixed point
-    3.  Cody and Waite's, in pairs of doubles
-    4.  The reduction
+    3.  Payne and Hanek's, in doubles
+    4.  Cody and Waite's, in pairs of doubles
+    5.  The reduction
 2.  THE WRAPPING
     ------------
     1.  Into a turn, in radians
     2.  Into a turn, in degrees
+3.  THE SINE AND COSINE
+    -------------------
+    1.  The table
+    2.  The first phase, in pairs of doubles
+    3.  The last phase, in fixed point
+    4.  sin_c, cos_c and sincos_c
+    5.  sin and cos
 */
 
 #ifndef DJINTERP_C_MATH_CIRCULAR_H
@@ -164,14 +262,15 @@ CIRCULAR_BODY = r"""
 // multiple of pi/2. Two paths. Below 2^31, Cody and Waite's: k, the integer
 // nearest x 2/pi, and x - k pi/2 with pi/2 in four doubles, every product by k
 // exact as a pair and every sum that cancels exact, the result a pair within
-// 2^-103 of r, relatively (section 1.3). At any finite x, Payne and Hanek's:
-// x's significand times the 290 bits of 2/pi its exponent reaches, in integer
-// columns of 16-bit limbs, the integer part kept mod 4, the fraction f in
-// units of 2^-224 (section 1.2); then r = f pi/2, either as a pair, within
-// 2^-102 of r, or in fixed point, within 6.6 units of 2^-224 of the angle, for
-// a wrapping the pair cannot round. No double lies nearer a multiple of pi/2
-// than 2^-60.89, 6381956970095103 2^797 the nearest, so each path keeps r to
-// better than 2^-102 of itself (S511).
+// 2^-103 of r, relatively (section 1.4). At any finite x, Payne and Hanek's:
+// x's significand times the bits of 2/pi its exponent reaches, the integer
+// part kept mod 4, then r = f pi/2 for the fraction f, two ways: in columns
+// of doubles, 24 bits apart, f a pair and r a pair within 2^-102 of r
+// (section 1.3); and in integer columns of 16-bit limbs, f in units of
+// 2^-224 and r in fixed point, within 6.6 units of 2^-224 of the angle, for a
+// wrapping or a sine the pair cannot round (section 1.2). No double lies
+// nearer a multiple of pi/2 than 2^-60.89, 6381956970095103 2^797 the
+// nearest, so each path keeps r to better than 2^-102 of itself (S511).
 
 
 // 1.1    Constants
@@ -301,24 +400,22 @@ struct dj_internal_math_fixed_angle
 // d_internal_math_two_over_pi_bits
 //   bits _i to _i + 15 of 2/pi as a 16-bit integer, bit _i its highest; a
 // bit before the first, i below 1, is 0. Five digits read, 20 bits, and the
-// 16 wanted shifted down.
+// 16 wanted shifted down; below 1, bits 1 to 16 shifted further. No call to
+// itself, which a forced inline at -O0 refuses (chunk 71).
 D_MATH_FN unsigned long
 d_internal_math_two_over_pi_bits(
     int _i
 )
 {
-    unsigned long v = 0;
-    int           d = 0;
-    int           k = 0;
+    const int     start = (_i < 1) ? 1 : _i;
+    const int     d     = (start - 1) / 4;
+    unsigned long v     = 0;
+    int           k     = 0;
 
-    if (_i < 1)
+    if (_i <= -15)
     {
-        return (_i <= -15) ? 0ul
-                           : (d_internal_math_two_over_pi_bits(1) >>
-                              (1 - _i));
+        return 0ul;
     }
-
-    d = (_i - 1) / 4;
 
     for (k = 0; k < 5; ++k)
     {
@@ -327,7 +424,11 @@ d_internal_math_two_over_pi_bits(
                 D_INTERNAL_MATH_D_TWO_OVER_PI_DIGITS[d + k]);
     }
 
-    return (v >> (4 - ((_i - 1) % 4))) & 0xFFFFul;
+    // bits start to start + 15
+    v = (v >> (4 - ((start - 1) % 4))) & 0xFFFFul;
+
+    return (_i < 1) ? (v >> (1 - _i))
+                    : v;
 }
 
 // d_internal_math_reduce_fixed
@@ -409,39 +510,6 @@ d_internal_math_reduce_fixed(
     return result;
 }
 
-// d_internal_math_circ_part
-//   _v's bits from 2^_s up (_high true) or below 2^_s (_high false), in units
-// of 2^-224.
-D_MATH_FN struct dj_internal_math_exp_fixed
-d_internal_math_circ_part(
-    struct dj_internal_math_exp_fixed _v,
-    int                                 _s,
-    bool                                _high
-)
-{
-    const unsigned long below = (1ul << (_s % 16)) - 1ul;
-    int i = 0;
-
-    for (i = 0; i < 16; ++i)
-    {
-        if ((16 * i) + 16 <= _s)
-        {
-            _v.limb[i] = _high ? 0ul : _v.limb[i];
-        }
-        else if ((16 * i) >= _s)
-        {
-            _v.limb[i] = _high ? _v.limb[i] : 0ul;
-        }
-        else
-        {
-            _v.limb[i] = _high ? (_v.limb[i] & ~below)
-                               : (_v.limb[i] & below);
-        }
-    }
-
-    return _v;
-}
-
 // d_internal_math_circ_round
 //   _v 2^-224 rounded once to a double, ties to even; 0 for 0. The value is
 // below 2^32, so no rounding reaches the subnormals. With b its bits and s =
@@ -498,28 +566,6 @@ d_internal_math_circ_round(
     return m * d_internal_math_exp_pow2(s - 224);
 }
 
-// d_internal_math_circ_pair
-//   _v 2^-224, of sign _negative, as a pair: its first 53 bits exactly, the
-// rest rounded once, then normalized exactly by Fast2Sum: within 2^-105 of
-// _v, relatively, the high part a double nearest _v.
-D_MATH_FN struct dj_math_dd
-d_internal_math_circ_pair(
-    struct dj_internal_math_exp_fixed _v,
-    bool                                _negative
-)
-{
-    const int bits = d_internal_math_exp_fixed_bits(_v);
-    const int s    = (bits > 53) ? (bits - 53) : 0;
-    const double high = d_internal_math_circ_round(
-        d_internal_math_circ_part(_v, s, true));
-    const double low  = d_internal_math_circ_round(
-        d_internal_math_circ_part(_v, s, false));
-    const struct dj_math_dd result = d_math_dd_fast_two_sum(high, low);
-
-    return _negative ? d_math_dd_neg(result)
-                     : result;
-}
-
 // dj_internal_math_angle
 //   struct: an argument reduced by pi/2 as a pair: x = (4 j + quadrant) pi/2
 // + r, |r| <= pi/4 and a hair.
@@ -529,33 +575,215 @@ struct dj_internal_math_angle
     int               quadrant;  // in [0, 4)
 };
 
+
+// 1.3    Payne and Hanek's, in doubles
+//------------------------------------------------------------------------------
+// The pair's path past 2^31, and for any |x| >= 1/2. x's bits in 24-bit
+// pieces b_J of weight 2^(24 J), J from J0 - 3 to J0, 2^(24 J0) <= |x| <
+// 2^(24 (J0 + 1)), found by climbing the squares 2^(24 2^k); 2/pi's in pieces
+// D_k of weight 2^(-24 k). Column n of x 2/pi, of weight 2^(-24 n), is the sum
+// of b_J D_(n + J), each product of two integers below 2^24 and the sum of
+// four below 2^50, exact in doubles, so that a fused multiply-add changes
+// nothing; the columns before 0 are multiples of 4, which the quadrant drops,
+// and those past 9 add less than 2^-190. Each column splits exactly into its
+// part from 2^24 up, by the shift 1.5 2^52 (floor(v 2^-24 - 1/2 + 2^-25)
+// rounded to nearest, which no tie reaches), and the rest; then integers
+// carry them into 24-bit digits from the last, every value below 2^28, so
+// that no integer wider than 32 bits is needed: column 0 is the integer part,
+// whose two lowest bits are the quadrant, and digits 1 to 9 the fraction. A
+// fraction of 1/2 or more is taken as f - 1, the quadrant one more, its
+// magnitude the digits' complements, less than 2^-216 from it. No double lies
+// nearer a multiple of pi/2 than 2^-60.89, so |f| >= 2^-61.54 and one of the
+// first three digits is not 0; from the first, t, the pair is digits t to t +
+// 5 as three exact doubles of 48 bits, the first two summed exactly by
+// Fast2Sum, the third added to the low part, and normalized by Fast2Sum:
+// within 2^-105.99 of f, relatively, the one rounding 2^-106 and the digits
+// dropped 2^-120 (proofs/reduce_far.py). 40 products of doubles and 10 carries
+// of integers, against the fixed path's 76 products and its digits read one
+// by one (chunk 71, S523's fifth group).
+
+// D_INTERNAL_MATH_D_TWO_OVER_PI_PIECES
+//   2/pi in 24-bit pieces: value k + 4 is D_k, of weight 2^(-24 k), for k
+// from 1 to 51, the five before it 0, D_k for k from -4 to 0, which a small
+// x's column reaches.
+@TWO_OVER_PI_PIECES@
+
 #if !D_MATH_DBL_EVAL_WIDE
+#ifdef __cplusplus
+// dj_internal_math_two_over_pi_pieces
+//   struct: the pieces as a template's static member, so that every
+// translation unit shares one copy and a constant evaluation can read it.
+template <int Unused>
+struct dj_internal_math_two_over_pi_pieces
+{
+#if D_ENV_LANG_IS_CPP11_OR_HIGHER
+    static constexpr double value[56] = D_INTERNAL_MATH_D_TWO_OVER_PI_PIECES;
+#else
+    static const double value[56];
+#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+};
+
+#if !D_ENV_LANG_IS_CPP11_OR_HIGHER
+template <int Unused>
+const double dj_internal_math_two_over_pi_pieces<Unused>::value[56] =
+    D_INTERNAL_MATH_D_TWO_OVER_PI_PIECES;
+#elif !D_ENV_LANG_IS_CPP17_OR_HIGHER
+template <int Unused>
+constexpr double dj_internal_math_two_over_pi_pieces<Unused>::value[56];
+#endif
+#endif  // __cplusplus
+
+// d_internal_math_two_over_pi_piece
+//   the pieces' _index-th value. In C a function's own table, so that a
+// translation unit that never reaches it holds none.
+D_MATH_FN double
+d_internal_math_two_over_pi_piece(
+    int _index
+)
+{
+#ifdef __cplusplus
+    return dj_internal_math_two_over_pi_pieces<0>::value[_index];
+#else
+    static const double table[56] = D_INTERNAL_MATH_D_TWO_OVER_PI_PIECES;
+
+    return table[_index];
+#endif  // __cplusplus
+}
+
 // d_internal_math_reduce_far
-//   _x reduced by pi/2 through the fixed path, _x finite and |_x| >= 1/2: f
-// as a pair, within 2^-105 of f, relatively, times pi/2 as the pair C0 + C1,
-// within 2^-108.3 of it, by dd.h's product, within 7u^2: r within 2^-102 of
-// itself, relatively.
-D_MATH_FN struct dj_internal_math_angle
+//   _x reduced by pi/2, _x finite and |_x| >= 1/2: f as a pair, within
+// 2^-105.99 of f, relatively, times pi/2 as the pair C0 + C1, within 2^-108.3
+// of it, by dd.h's product, within 7u^2: r within 2^-102 of itself,
+// relatively.
+D_MATH_FN_COLD struct dj_internal_math_angle
 d_internal_math_reduce_far(
     double _x
 )
 {
-    const struct dj_internal_math_fixed_angle a =
-        d_internal_math_reduce_fixed(_x);
+    // 2^24 and 2^-24, 1.5 2^52, and 2^-25 - 1/2
+    const double up    = 16777216.0;
+    const double down  = (1.0 / 16777216.0);
+    const double shift = 6755399441055744.0;
+    const double below = (1.0 / 33554432.0) - 0.5;
+    // 2^(24 2^k) and their reciprocals, each exact
+    const double s1    = up * up;
+    const double s2    = s1 * s1;
+    const double s3    = s2 * s2;
+    const double s4    = s3 * s3;
+    const double s5    = s4 * s4;
+    const double i1    = down * down;
+    const double i2    = i1 * i1;
+    const double i3    = i2 * i2;
+    const double i4    = i3 * i3;
+    const double i5    = i4 * i4;
+    const double ax    = (_x < 0.0) ? -_x : _x;
+    double piece[4]    = { 0.0, 0.0, 0.0, 0.0 };
+    double high[10]    = { 0.0 };
+    double low[10]     = { 0.0 };
+    long   digit[10]   = { 0 };
+    double y           = ax;
+    long   carry       = 0;
+    long   flip        = 0;
+    int    top         = 0;
+    int    quadrant    = 0;
+    int    i           = 0;
+    int    n           = 0;
     struct dj_internal_math_angle result = { { 0.0, 0.0 }, 0 };
 
-    result.r = d_math_dd_mul(
-        d_internal_math_circ_pair(a.f, a.negative),
-        d_internal_math_circ_dd(@C0@,
-                                @C1@));
-    result.quadrant = a.quadrant;
+    // J0, and y = |x| 2^(-24 J0) in [1, 2^24), each step exact
+    if (ax < 1.0)
+    {
+        top = -1;
+        y   = ax * up;
+    }
+    else
+    {
+        if (y >= s5) { y *= i5; top += 32; }
+        if (y >= s4) { y *= i4; top += 16; }
+        if (y >= s3) { y *= i3; top += 8; }
+        if (y >= s2) { y *= i2; top += 4; }
+        if (y >= s1) { y *= i1; top += 2; }
+        if (y >= up) { y *= down; top += 1; }
+    }
+
+    // the pieces b_(J0 - i), from the top: each an integer below 2^24, the
+    // rest exact
+    for (i = 0; i < 3; ++i)
+    {
+        piece[i] = (double)(long)y;
+        y        = (y - piece[i]) * up;
+    }
+
+    piece[3] = y;
+
+    // each column v, exactly, split at 2^24: high[n] = floor(v 2^-24), and
+    // low[n] the rest
+    for (n = 0; n < 10; ++n)
+    {
+        double v = 0.0;
+
+        for (i = 0; i < 4; ++i)
+        {
+            v += piece[i] *
+                 d_internal_math_two_over_pi_piece(((n + top) - i) + 4);
+        }
+
+        high[n] = (((v * down) + below) + shift) - shift;
+        low[n]  = v - (high[n] * up);
+    }
+
+    // the digits, from the last: column n's rest and column n + 1's part
+    // above, exact and below 2^27, with the carry
+    for (n = 9; n >= 1; --n)
+    {
+        const double above = (n < 9) ? high[n + 1] : 0.0;
+        const long   t     = (long)(low[n] + above) + carry;
+
+        digit[n] = t & 0xFFFFFFL;
+        carry    = t >> 24;
+    }
+
+    quadrant = (int)(((long)(low[0] + high[1]) + carry) & 3L);
+
+    // a fraction of 1/2 or more: f - 1, the quadrant one more, its magnitude
+    // the complements
+    flip     = digit[1] >> 23;
+    quadrant = (quadrant + (int)flip) & 3;
+
+    for (n = 1; n < 10; ++n)
+    {
+        digit[n] ^= flip * 0xFFFFFFL;
+    }
+
+    {
+        // t, the first digit not 0 among the first three, and 2^(-24 (t + 1))
+        const int    t = (digit[1] != 0) ? 1 : ((digit[2] != 0) ? 2 : 3);
+        const double w = (t == 1) ? i1
+                                  : ((t == 2) ? (i1 * down) : (i1 * i1));
+        const double a = ( ((double)digit[t] * up) +
+                           (double)digit[t + 1] ) * w;
+        const double b = ( ((double)digit[t + 2] * up) +
+                           (double)digit[t + 3] ) * (w * i1);
+        const double c = ( ((double)digit[t + 4] * up) +
+                           (double)digit[t + 5] ) * (w * i2);
+        const struct dj_math_dd s = d_math_dd_fast_two_sum(a, b);
+        const struct dj_math_dd f =
+            d_math_dd_fast_two_sum(s.high, s.low + c);
+        const bool minus = ((flip != 0) != (_x < 0.0));
+
+        result.r = d_math_dd_mul(
+            minus ? d_math_dd_neg(f) : f,
+            d_internal_math_circ_dd(@C0@,
+                                    @C1@));
+        result.quadrant = (_x < 0.0) ? ((4 - quadrant) % 4)
+                                     : quadrant;
+    }
 
     return result;
 }
 #endif  // !D_MATH_DBL_EVAL_WIDE
 
-
-// 1.3    Cody and Waite's, in pairs of doubles
+// 1.4    Cody and Waite's, in pairs of doubles
 //------------------------------------------------------------------------------
 // For |x| < 2^31: k, the integer nearest x 2/pi, taken from the exact
 // product's high part by the shift 1.5 2^52, so that no compiler can fuse it
@@ -577,7 +805,7 @@ d_internal_math_reduce_far(
 // d_internal_math_reduce_pair
 //   _x reduced by pi/2, |_x| < 2^31: r within 2^-103 of x - k pi/2,
 // relatively.
-D_MATH_FN struct dj_internal_math_angle
+D_MATH_FN_COLD struct dj_internal_math_angle
 d_internal_math_reduce_pair(
     double _x
 )
@@ -625,7 +853,7 @@ d_internal_math_reduce_pair(
 #endif  // !D_MATH_DBL_EVAL_WIDE
 
 
-// 1.4    The reduction
+// 1.5    The reduction
 //------------------------------------------------------------------------------
 // reduce_half_pi gives r as a pair and the quadrant q in [0, 4), x = (4 j +
 // q) pi/2 + r for an integer j, |r| at most pi/4 and a hair: r within 2^-102
@@ -947,6 +1175,501 @@ d_math_wrap_360(
 }
 """
 
+CIRCULAR_SINCOS = r"""
+
+//==============================================================================
+// 3.  THE SINE AND COSINE
+//==============================================================================
+// sin_c and cos_c are the double nearest sin x and cos x at every finite x,
+// pure arithmetic in doubles and integers and constant expressions from
+// C++14, as exp_c and log_c are (ruling 12, chunk 71). Below 2^-26 sin x
+// rounds to x, and below 2^-27 cos x to 1; up to pi/4's double r is x; past
+// it, x = (4 j + q) pi/2 + r, r a pair: by Cody and Waite's way in three
+// parts below 2^20 where |r| >= 2^-10, else by the reduction above. The
+// first phase evaluates sin r or cos r as a pair from a table of sin and cos
+// at i/256, within 2^-67.28 of it, relatively, and rounds where that interval
+// rounds one way; the last phase, where it does not, sums the series in
+// fixed point from the reduction's fixed fraction, within 2^-158 of the
+// value, and rounds once. Where double is evaluated wider than double, a
+// 32-bit x87, the last phase alone gives the same bits.
+
+
+// 3.1    The table
+//------------------------------------------------------------------------------
+// sin(i/256) and cos(i/256) for i from 0 to 201, each as a pair: the high
+// part the double nearest, the low part the double nearest the rest, so
+// within 2^-106 of the value, relatively. The generator sums their series in
+// integers and keeps a value only where both ends of its interval round
+// alike. Four values an index: sin's pair, then cos's.
+
+@SINCOS_TABLE@
+
+#ifdef __cplusplus
+// dj_internal_math_sincos_table
+//   struct: the table as a template's static member, so that every
+// translation unit shares one copy and a constant evaluation can read it.
+template <int Unused>
+struct dj_internal_math_sincos_table
+{
+#if D_ENV_LANG_IS_CPP11_OR_HIGHER
+    static constexpr double value[808] = D_INTERNAL_MATH_D_SINCOS_TABLE;
+#else
+    static const double value[808];
+#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+};
+
+#if !D_ENV_LANG_IS_CPP11_OR_HIGHER
+template <int Unused>
+const double dj_internal_math_sincos_table<Unused>::value[808] =
+    D_INTERNAL_MATH_D_SINCOS_TABLE;
+#elif !D_ENV_LANG_IS_CPP17_OR_HIGHER
+template <int Unused>
+constexpr double dj_internal_math_sincos_table<Unused>::value[808];
+#endif
+#endif  // __cplusplus
+
+// d_internal_math_sincos_t
+//   the table's _index-th value. In C a function's own table, so that a
+// translation unit that never reaches it holds none.
+D_MATH_FN double
+d_internal_math_sincos_t(
+    int _index
+)
+{
+#ifdef __cplusplus
+    return dj_internal_math_sincos_table<0>::value[_index];
+#else
+    static const double table[808] = D_INTERNAL_MATH_D_SINCOS_TABLE;
+
+    return table[_index];
+#endif  // __cplusplus
+}
+
+
+// 3.2    The first phase, in pairs of doubles
+//------------------------------------------------------------------------------
+// With a = |r| = ah + al, i = floor(256 ah + 1/2) and d = a - i/256 = dh + dl,
+// dh exact by Sterbenz's lemma (or a itself where i is 0), |d| <= 2^-9:
+//   sin a = S + C d + S (cos d - 1) + C (sin d - d),
+//   cos a = C - S d + C (cos d - 1) - S (sin d - d),
+// S and C the table's pairs: C dh (S dh for cos) an exact product, its sum
+// with S (C) by two_sum, the rest in doubles: sin d - d from dh by its series
+// to d^7, cos d - 1 to d^6 less dh dl. The bound, 2^-67.28 at worst, at i = 1,
+// is proofs/sincos_phase1.py's, over every index and, at 0, every binade
+// from 2^-61, with the reductions' error; it holds whether or not the
+// compiler fuses a product and a sum, which only removes a rounding.
+
+// dj_internal_math_sincos_result
+//   struct: a phase's answer: decided, and the correctly rounded value, or
+// not decided.
+struct dj_internal_math_sincos_result
+{
+    bool   decided;
+    double value;
+};
+
+#if !D_MATH_DBL_EVAL_WIDE
+// d_internal_math_sincos_pair
+//   sin(_r) or, _cos true, cos(_r) as a pair, _r = high + low, |high| <=
+// 201.5/256, |low| <= 2^-53 |high|: within 2^-67.28 of it, relatively; the
+// pair's sign _sign's, +1 or -1, times sin's. Without a branch on _cos or on
+// r's sign, which a random argument would mispredict: the table's pairs are
+// read at an index _cos moves, and i = 0, whose pairs are 0 and 1, takes the
+// same text, its products and sums by 0 and 1 exact.
+D_MATH_FN struct dj_math_dd
+d_internal_math_sincos_pair(
+    struct dj_math_dd _r,
+    bool              _cos,
+    double            _sign
+)
+{
+    const double s   = (_r.high < 0.0) ? -1.0 : 1.0;
+    const double ah  = s * _r.high;
+    const double dl  = s * _r.low;
+    // 256 ah rounded to an integer by adding and taking away 1.5 2^52, so
+    // that dh need not wait for the index's conversion; |d| <= 2^-9 still
+    const double id  = ((ah * 256.0) + 6755399441055744.0) -
+                       6755399441055744.0;
+    const int    i   = (int)id;
+    const int    o   = _cos ? 2 : 0;
+    const double dh  = ah - (id * (1.0 / 256.0));
+    const double d2  = dh * dh;
+    const double sdm = (dh * d2) * (@S3@ + (d2 * (@S5@ + (d2 * @S7@))));
+    const double cdm = (d2 * (-0.5 + (d2 * (@K4@ + (d2 * @K6@))))) -
+                       (dh * dl);
+    // sin: X = S, Y = C; cos: X = C, Y = -S
+    const double ys  = _cos ? -1.0 : 1.0;
+    const double xh  = d_internal_math_sincos_t((4 * i) + o);
+    const double xl  = d_internal_math_sincos_t((4 * i) + o + 1);
+    const double yh  = ys * d_internal_math_sincos_t((4 * i) + 2 - o);
+    const double yl  = ys * d_internal_math_sincos_t((4 * i) + 3 - o);
+    const struct dj_math_dd t = d_math_dd_two_product(yh, dh);
+    const struct dj_math_dd u = d_math_dd_two_sum(xh, t.high);
+    const struct dj_math_dd v = d_math_dd_fast_two_sum(
+        u.high, ( (u.low + t.low) + ((yl * dh) + (yh * dl)) ) +
+                ( xl + ((xh * cdm) + (yh * sdm)) ));
+    // sin is odd, cos even
+    const double sign = _cos ? _sign : (_sign * s);
+
+    return d_internal_math_circ_dd(sign * v.high, sign * v.low);
+}
+
+// d_internal_math_reduce_near
+//   _x reduced by pi/2 in three parts, |_x| in (pi/4's double, 2^20): k the
+// integer nearest x 2/pi, or one off where x 2/pi lies within an ulp of a
+// half, rounded or fused; x - k P1 exact by Sterbenz's lemma, k P1 and k P2
+// exact, P1 and P2 of 33 bits, their difference kept by two_sum, k P3 below
+// it: r within 2^-98 of x - k pi/2, |r| <= 201.5/256. Where |r| < 2^-10 the
+// quadrant is -1: the caller takes the pairs' path, whose bound holds there.
+D_MATH_FN struct dj_internal_math_angle
+d_internal_math_reduce_near(
+    double _x
+)
+{
+    const double shift = 6755399441055744.0;
+    const double k  = ((_x * @INV@) + shift) - shift;
+    // k + 2^22 is a positive integer, so its remainder by 4 is k's quadrant
+    const double r1 = _x - (k * @P1@);
+    const struct dj_math_dd r2 = d_math_dd_two_sum(r1, -(k * @P2@));
+    struct dj_internal_math_angle result = { { 0.0, 0.0 }, -1 };
+
+    result.r = d_math_dd_fast_two_sum(r2.high, r2.low - (k * @P3@));
+
+    if ( (result.r.high >= (1.0 / 1024.0)) ||
+         (result.r.high <= -(1.0 / 1024.0)) )
+    {
+        result.quadrant = (int)((long)(k + 4194304.0) % 4);
+    }
+
+    return result;
+}
+
+// d_internal_math_sincos_angle
+//   _x reduced by pi/2 as the first phase takes it: r = _x itself up to
+// pi/4, by the near path below 2^20 where |r| >= 2^-10, by the pairs' path
+// below 2^31 and the far path past it.
+D_MATH_FN struct dj_internal_math_angle
+d_internal_math_sincos_angle(
+    double _x
+)
+{
+    const double ax = (_x < 0.0) ? -_x : _x;
+    struct dj_internal_math_angle a = { { 0.0, 0.0 }, 0 };
+
+    if (ax <= @PIO4@)
+    {
+        a.r = d_internal_math_circ_dd(_x, 0.0);
+
+        return a;
+    }
+
+    if (ax < 1048576.0)
+    {
+        a = d_internal_math_reduce_near(_x);
+
+        if (a.quadrant >= 0)
+        {
+            return a;
+        }
+    }
+
+    return (ax < 2147483648.0) ? d_internal_math_reduce_pair(_x)
+                               : d_internal_math_reduce_far(_x);
+}
+
+// d_internal_math_sincos_first
+//   the first phase from _a: sin x or, _cos true, cos x, decided where the
+// pair and its bound round alike; |x| >= 2^-26 for sin, 2^-27 for cos.
+D_MATH_FN struct dj_internal_math_sincos_result
+d_internal_math_sincos_first(
+    struct dj_internal_math_angle _a,
+    bool                          _cos
+)
+{
+    struct dj_internal_math_sincos_result result = { false, 0.0 };
+    // which of sin r, cos r, -sin r and -cos r is wanted: cos x = sin(x +
+    // pi/2)
+    const int which = (_a.quadrant + (_cos ? 1 : 0)) % 4;
+    const struct dj_math_dd v =
+        d_internal_math_sincos_pair(_a.r, (which % 2) == 1,
+                                    (which >= 2) ? -1.0 : 1.0);
+
+    {
+        // 2^-67 of the result's high part, an exact product
+        const double err  = ((v.high < 0.0) ? -v.high : v.high) *
+                            (1.0 / 147573952589676412928.0);
+        const double low  = v.high + (v.low - err);
+        const double high = v.high + (v.low + err);
+
+        if (low == high)
+        {
+            result.decided = true;
+            result.value   = low;
+        }
+    }
+
+    return result;
+}
+#endif  // !D_MATH_DBL_EVAL_WIDE
+
+
+// 3.3    The last phase, in fixed point
+//------------------------------------------------------------------------------
+// t = f pi/2 from the reduction's fixed fraction f, or |x| itself up to pi/4,
+// in units of 2^-224, within 3.1 units; sin t and cos t by their series,
+// each term from the last by a product by t^2 and a division, truncated,
+// the positive and negative terms summed apart: within 32 units in all
+// (proofs/sincos_last.py). The least |r| at any x is 2^-60.89, so the
+// value is within 2^-158 of sin x or cos x, relatively; that no double's
+// sine or cosine lies so near a rounding midpoint rests on a count, as the
+// wraps' fixed path does (S513), not a proof.
+
+// d_internal_math_sincos_series
+//   sin(_t) or, _cos true, cos(_t), in units of 2^-224, _t <= pi/4 2^224.
+D_MATH_FN struct dj_internal_math_exp_fixed
+d_internal_math_sincos_series(
+    struct dj_internal_math_exp_fixed _t,
+    bool                              _cos
+)
+{
+    const struct dj_internal_math_exp_fixed t2 =
+        d_internal_math_exp_fixed_mul(_t, _t);
+    struct dj_internal_math_exp_fixed term  = _t;
+    struct dj_internal_math_exp_fixed plus  = { { 0 } };
+    struct dj_internal_math_exp_fixed minus = { { 0 } };
+    unsigned long k = 1ul;
+    bool odd = false;
+
+    if (_cos)
+    {
+        struct dj_internal_math_exp_fixed one = { { 0 } };
+
+        one.limb[14] = 1ul;
+        term         = one;
+        k            = 0ul;
+    }
+
+    plus = term;
+
+    while (d_internal_math_exp_fixed_bits(term) != 0)
+    {
+        term = d_internal_math_exp_fixed_div(
+                   d_internal_math_exp_fixed_mul(term, t2),
+                   (k + 1ul) * (k + 2ul));
+        k   += 2ul;
+        odd  = !odd;
+
+        if (odd)
+        {
+            minus = d_internal_math_exp_fixed_add(minus, term);
+        }
+        else
+        {
+            plus = d_internal_math_exp_fixed_add(plus, term);
+        }
+    }
+
+    return d_internal_math_exp_fixed_sub(plus, minus);
+}
+
+// d_internal_math_sincos_last
+//   the last phase: sin(_x) or, _cos true, cos(_x), _x finite and |_x| >=
+// 2^-27, rounded once.
+D_MATH_FN_COLD double
+d_internal_math_sincos_last(
+    double _x,
+    bool   _cos
+)
+{
+    const double ax = (_x < 0.0) ? -_x : _x;
+    struct dj_internal_math_exp_fixed t = { { 0 } };
+    bool negative = (_x < 0.0);
+    int  quadrant = 0;
+    int  which    = 0;
+
+    if (ax <= @PIO4@)
+    {
+        // |x| is a multiple of 2^-79 here, so its fixed form is exact
+        t = d_internal_math_exp_fixed_of(ax);
+    }
+    else
+    {
+        const struct dj_internal_math_fixed_angle a =
+            d_internal_math_reduce_fixed(_x);
+
+        t        = d_internal_math_exp_fixed_mul(
+                       a.f, d_internal_math_half_pi_fixed());
+        negative = a.negative;
+        quadrant = a.quadrant;
+    }
+
+    which = _cos ? ((quadrant + 1) % 4) : quadrant;
+
+    {
+        const double v = d_internal_math_circ_round(
+            d_internal_math_sincos_series(t, (which % 2) == 1));
+        // sin r has r's sign; cos r none; the last two quadrants negate
+        const bool minus = ((which % 2) == 0) ? (negative != (which == 2))
+                                              : (which == 3);
+
+        return minus ? -v
+                     : v;
+    }
+}
+
+
+// 3.4    sin_c, cos_c and sincos_c
+//------------------------------------------------------------------------------
+// NaN and the infinities give NaN; a zero is its own sine, of its sign, and
+// its cosine is 1.
+
+// d_internal_math_sincos
+//   sin(_x) or, _cos true, cos(_x), _x finite.
+D_MATH_FN double
+d_internal_math_sincos(
+    double _x,
+    bool   _cos
+)
+{
+    const double ax = (_x < 0.0) ? -_x : _x;
+
+    // below 2^-26, x - x^3/6 lies within half an ulp of x, on x's side of
+    // the midpoint; below 2^-27, 1 - x^2/2 within half an ulp of 1, below
+    // it
+    if (ax < (_cos ? (1.0 / 134217728.0) : (1.0 / 67108864.0)))
+    {
+        return _cos ? 1.0
+                    : _x;
+    }
+
+#if !D_MATH_DBL_EVAL_WIDE
+    {
+        const struct dj_internal_math_sincos_result one =
+            d_internal_math_sincos_first(d_internal_math_sincos_angle(_x),
+                                         _cos);
+
+        if (one.decided)
+        {
+            return one.value;
+        }
+    }
+#endif  // !D_MATH_DBL_EVAL_WIDE
+
+    return d_internal_math_sincos_last(_x, _cos);
+}
+
+D_MATH_FN double
+d_math_sin_c(
+    double _x
+)
+{
+    // NaN and the infinities
+    if (!( (_x <= DBL_MAX) &&
+           (_x >= -DBL_MAX) ))
+    {
+        return d_internal_math_nan();
+    }
+
+    return d_internal_math_sincos(_x, false);
+}
+
+D_MATH_FN double
+d_math_cos_c(
+    double _x
+)
+{
+    // NaN and the infinities
+    if (!( (_x <= DBL_MAX) &&
+           (_x >= -DBL_MAX) ))
+    {
+        return d_internal_math_nan();
+    }
+
+    return d_internal_math_sincos(_x, true);
+}
+
+// d_math_sincos_c
+//   sin(_x) into *_sin and cos(_x) into *_cos, each the bits sin_c and cos_c
+// give; the argument reduced once for the first phase of both.
+D_MATH_FN void
+d_math_sincos_c(
+    double  _x,
+    double* _sin,
+    double* _cos
+)
+{
+    const double ax = (_x < 0.0) ? -_x : _x;
+
+    // NaN and the infinities
+    if (!(ax <= DBL_MAX))
+    {
+        *_sin = d_internal_math_nan();
+        *_cos = d_internal_math_nan();
+
+        return;
+    }
+
+#if !D_MATH_DBL_EVAL_WIDE
+    if (!(ax < (1.0 / 67108864.0)))
+    {
+        const struct dj_internal_math_angle a =
+            d_internal_math_sincos_angle(_x);
+        const struct dj_internal_math_sincos_result s =
+            d_internal_math_sincos_first(a, false);
+        const struct dj_internal_math_sincos_result c =
+            d_internal_math_sincos_first(a, true);
+
+        *_sin = s.decided ? s.value
+                          : d_internal_math_sincos_last(_x, false);
+        *_cos = c.decided ? c.value
+                          : d_internal_math_sincos_last(_x, true);
+
+        return;
+    }
+#endif  // !D_MATH_DBL_EVAL_WIDE
+
+    *_sin = d_internal_math_sincos(_x, false);
+    *_cos = d_internal_math_sincos(_x, true);
+
+    return;
+}
+
+
+// 3.5    sin and cos
+//------------------------------------------------------------------------------
+// The plain double sine and cosine are sin_c and cos_c, as ruling 12 has it
+// once a function is within about twice the C library's time (chunk 71);
+// where double is evaluated wider than double, the C library's, as exp's.
+
+D_MATH_FN_RT double
+d_math_sin(
+    double _x
+)
+{
+#if !D_MATH_DBL_EVAL_WIDE
+    return d_math_sin_c(_x);
+#elif defined(__cplusplus)
+    return std::sin(_x);
+#else
+    return sin(_x);
+#endif  // !D_MATH_DBL_EVAL_WIDE
+}
+
+D_MATH_FN_RT double
+d_math_cos(
+    double _x
+)
+{
+#if !D_MATH_DBL_EVAL_WIDE
+    return d_math_cos_c(_x);
+#elif defined(__cplusplus)
+    return std::cos(_x);
+#else
+    return cos(_x);
+#endif  // !D_MATH_DBL_EVAL_WIDE
+}
+"""
+
 CIRCULAR_TAIL = r"""
 
 #endif  // DJINTERP_C_MATH_CIRCULAR_H
@@ -969,19 +1692,38 @@ def circular():
         "  reduce_half_pi gives x = (4 j + q) pi/2 + r as q in [0, 4) and r as a",
         "pair of doubles within 2^-102 of itself, relatively, at every finite x,",
         "however near a multiple of pi/2: Cody and Waite's way below 2^31, Payne",
-        "and Hanek's in fixed point past it (S511, S512). wrap_pi and",
-        "wrap_two_pi give x's angle in [-pi, pi] and in [0, 2 pi), correctly",
-        "rounded at every finite x (S513); wrap_180 and wrap_360 the same in",
-        "degrees, the first exact (S514). Every function is double arithmetic",
-        "and integers alone - no long double and no C library - and a constant",
-        "expression from C++14, and its results are the same bits wherever it",
-        "compiles; where double is evaluated wider than double, a 32-bit x87,",
-        "the wraps take the fixed path, which needs no exact double sum, and",
-        "reduce_half_pi refuses to compile, as exp_c does.",
+        "and Hanek's past it, in columns of doubles (S511, S512, chunk 71), and in",
+        "fixed point for a value the pair cannot round. wrap_pi and wrap_two_pi",
+        "give x's angle in [-pi, pi] and in [0, 2 pi), correctly rounded at every",
+        "finite x (S513); wrap_180 and wrap_360 the same in degrees, the first",
+        "exact (S514). Every function is double arithmetic and integers alone - no",
+        "long double and no C library - and a constant expression from C++14, and",
+        "its results are the same bits wherever it compiles; where double is",
+        "evaluated wider than double, a 32-bit x87, the wraps take the fixed path,",
+        "which needs no exact double sum, and reduce_half_pi refuses to compile,",
+        "as exp_c does.",
+        "  sin_c and cos_c are the double nearest sin x and cos x at every finite",
+        "x, on that reduction: a first phase in pairs of doubles from a table,",
+        "within 2^-67.28, and a last in fixed point where it cannot round",
+        "(chunk 71); sincos_c gives both from one reduction. The plain sin and",
+        "cos are they, as ruling 12 has it, but on the x87, where they are the C",
+        "library's and sin_c and cos_c take the last phase alone. The double",
+        "sine and cosine are this header's, not elementary.h's: the reduction's",
+        "headers include elementary.h.",
     ]
     text = banner("circular.h", lines, "2026.11.27", "2026.11.27")
     text += "\n" + CIRCULAR_HEAD
-    body = CIRCULAR_BODY
+    body = CIRCULAR_BODY + CIRCULAR_SINCOS
+    for key, value in zip(("P1", "P2", "P3"), circ_near_parts()):
+        body = body.replace("@%s@" % key, value)
+    body = body.replace("@SINCOS_TABLE@", circ_table_macro(
+        "D_INTERNAL_MATH_D_SINCOS_TABLE", circ_sincos_rows()))
+    for key, (num, den) in (("S3", (-1, 6)), ("S5", (1, 120)),
+                            ("S7", (-1, 5040)), ("K4", (1, 24)),
+                            ("K6", (-1, 720))):
+        body = body.replace("@%s@" % key, circ_coefficient(num, den))
+    body = body.replace("@TWO_OVER_PI_PIECES@", circ_table_macro(
+        "D_INTERNAL_MATH_D_TWO_OVER_PI_PIECES", circ_pieces()))
     body = body.replace("@TWO_OVER_PI@", circ_digits_macro(
         "D_INTERNAL_MATH_D_TWO_OVER_PI_DIGITS", two))
     body = body.replace("@HALF_PI@", circ_digits_macro(

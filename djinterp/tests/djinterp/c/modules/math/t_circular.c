@@ -2,7 +2,8 @@
 * djinterp [c][math]                                                t_circular.c
 *
 *   Conformance harness for c/math/circular.h, the double family's reduction
-* by pi/2 and its wrapping of an angle into one turn (chunk 69, step 55):
+* by pi/2, its wrapping of an angle into one turn (chunk 69, step 55) and
+* its sine and cosine (chunk 71):
 *   - wrap_pi and wrap_two_pi exactly the angle at 1,400 bits, rounded, at
 *     every argument of math_tests_circular_refs.h - random ones over every
 *     binade, the doubles nearest a multiple of pi/2, 242 whose angle lies
@@ -20,11 +21,27 @@
 *     which are exact, at a million random arguments and the edges (S514);
 *   - the specials: NaN and the infinities give NaN, a zero's sign is kept,
 *     |x| below pi is x itself for wrap_pi and x in [0, 2 pi) for
-*     wrap_two_pi, x just below 0 the double nearest 2 pi.
+*     wrap_two_pi, x just below 0 the double nearest 2 pi;
+*   - the sine and cosine, correctly rounded (chunk 71): sin_c, cos_c and
+*     sincos_c exactly sin x and cos x at 1,400 bits, rounded, at every
+*     argument of math_tests_sincos_refs.h - random ones over every binade
+*     and each path's range, the doubles nearest k pi/2 and k pi/4, 160 at
+*     which the first phase declines and the published hardest cases, the
+*     edges - and each phase alone: the
+*     last phase's value is the reference everywhere, and the first
+*     phase's wherever it decides; the first phase must decline each value
+*     within 2^-69 of a midpoint. How many it decides is printed;
+*   - at two hundred thousand random arguments below 2^40 and twenty
+*     thousand over the whole range, sin_c and cos_c the last phase's
+*     value, bit for bit, and the plain sin and cos the same as they;
+*   - the sine's specials: NaN and the infinities give NaN, a zero is its
+*     own sine and its cosine 1, below 2^-26 sin x is x and below 2^-27
+*     cos x is 1.
 *   Where double is evaluated wider than double, a 32-bit x87, the wraps
-* take their fixed path alone, which must give the same bits, and
-* reduce_half_pi refuses to compile: its checks, and the pair path's, are
-* skipped, and the harness says so.
+* and the sine take their fixed path alone, which must give the same bits,
+* and reduce_half_pi refuses to compile: its checks, the pair path's and the
+* first phase's are skipped, and the harness says so; there the plain sin
+* and cos remain the C library's.
 *
 *   Compiled as C++ from C++14, it checks that every function is a constant
 * expression with the bits it has at run time, through each path. It needs
@@ -55,6 +72,7 @@
 // tests
 #include "./math_tests_circular_refs.h"  // g_ref_circular_random ... _edges
 #include "./math_tests_random.h"         // d_tests_seed, d_tests_top ...
+#include "./math_tests_sincos_refs.h"    // g_ref_sincos_random ... _edges
 
 
 // the C library's exact remainder and fmod, called through volatile
@@ -503,6 +521,176 @@ d_tests_specials(void)
     return;
 }
 
+// d_tests_sincos_group
+//   one group of math_tests_sincos_refs.h: sin_c, cos_c and sincos_c exactly
+// the reference; the last phase alone the reference at every argument; the
+// first phase the reference wherever it decides, declining where the
+// reference says it must. Prints how many the first phase decides.
+static void
+d_tests_sincos_group(
+    const char*                       _name,
+    const struct dj_tests_sincos_ref* _refs,
+    size_t                            _count
+)
+{
+    long   first   = 0;
+    long   tried   = 0;
+    size_t i       = 0;
+
+    for (i = 0; i < _count; ++i)
+    {
+        const double x  = d_tests_value(&_refs[i].x);
+        const double s  = d_tests_value(&_refs[i].s);
+        const double c  = d_tests_value(&_refs[i].c);
+        const double ax = (x < 0.0) ? -x : x;
+        double ss = 0.0;
+        double cc = 0.0;
+        int    k  = 0;
+
+        d_math_sincos_c(x, &ss, &cc);
+        D_TESTS_EXPECT( (d_tests_same_d(d_math_sin_c(x), s)) &&
+                        (d_tests_same_d(d_math_cos_c(x), c)) &&
+                        (d_tests_same_d(ss, s)) &&
+                        (d_tests_same_d(cc, c)),
+                        "sin_c, cos_c and sincos_c the reference", x);
+
+        for (k = 0; k < 2; ++k)
+        {
+            const bool   cosine = (k == 1);
+            const double want   = cosine ? c : s;
+
+            // below 2^-26 sin x is x, below 2^-27 cos x is 1: no phase
+            if (ax < (cosine ? (1.0 / 134217728.0) : (1.0 / 67108864.0)))
+            {
+                continue;
+            }
+
+            D_TESTS_EXPECT(d_tests_same_d(
+                               d_internal_math_sincos_last(x, cosine), want),
+                           "the last phase alone the reference", x);
+#if !D_MATH_DBL_EVAL_WIDE
+            {
+                const struct dj_internal_math_sincos_result one =
+                    d_internal_math_sincos_first(
+                        d_internal_math_sincos_angle(x), cosine);
+                const bool must = ((_refs[i].hard & (cosine ? 2 : 1)) != 0);
+
+                ++tried;
+                first += one.decided ? 1 : 0;
+                D_TESTS_EXPECT( (!one.decided) ||
+                                (d_tests_same_d(one.value, want)),
+                                "the first phase, where it decides, the "
+                                "reference", x);
+                D_TESTS_EXPECT( (!must) || (!one.decided),
+                                "the first phase declines within 2^-69 of "
+                                "a midpoint", x);
+            }
+#endif  // !D_MATH_DBL_EVAL_WIDE
+        }
+    }
+
+    printf("  sin and cos, %-7s %4lu arguments: the first phase decides %ld "
+           "of %ld\n", _name, (unsigned long)_count, first, tried);
+
+    return;
+}
+
+// d_tests_sincos_refs
+//   every group of math_tests_sincos_refs.h.
+static void
+d_tests_sincos_refs(void)
+{
+    d_tests_sincos_group("random", g_ref_sincos_random,
+                         D_TESTS_COUNT(g_ref_sincos_random));
+    d_tests_sincos_group("near", g_ref_sincos_near,
+                         D_TESTS_COUNT(g_ref_sincos_near));
+    d_tests_sincos_group("hard", g_ref_sincos_hard,
+                         D_TESTS_COUNT(g_ref_sincos_hard));
+    d_tests_sincos_group("edges", g_ref_sincos_edges,
+                         D_TESTS_COUNT(g_ref_sincos_edges));
+
+    return;
+}
+
+// d_tests_sincos_random
+//   sin_c and cos_c the last phase's value, bit for bit, at _count random
+// arguments of magnitude 2^-26 to 2^_top; the plain sin and cos the same as
+// they; prints how many the first phase decided.
+static void
+d_tests_sincos_random(
+    long   _count,
+    double _top
+)
+{
+    long decided = 0;
+    long tried   = 0;
+    long i       = 0;
+
+    for (i = 0; i < _count; ++i)
+    {
+        const double x  = d_tests_log_uniform(-26.0, _top);
+        const double s  = d_math_sin_c(x);
+        const double c  = d_math_cos_c(x);
+        const double ls = d_internal_math_sincos_last(x, false);
+        const double lc = d_internal_math_sincos_last(x, true);
+
+        D_TESTS_EXPECT( (d_tests_same_d(s, ls)) && (d_tests_same_d(c, lc)),
+                        "sin_c and cos_c the last phase's value", x);
+#if !D_MATH_DBL_EVAL_WIDE
+        D_TESTS_EXPECT( (d_tests_same_d(d_math_sin(x), s)) &&
+                        (d_tests_same_d(d_math_cos(x), c)),
+                        "the plain sin and cos are sin_c and cos_c", x);
+        {
+            const struct dj_internal_math_angle a =
+                d_internal_math_sincos_angle(x);
+
+            tried   += 2;
+            decided += d_internal_math_sincos_first(a, false).decided ? 1 : 0;
+            decided += d_internal_math_sincos_first(a, true).decided ? 1 : 0;
+        }
+#endif  // !D_MATH_DBL_EVAL_WIDE
+    }
+
+    printf("  sin and cos at %ld random arguments to 2^%.0f: the first phase "
+           "decides %ld of %ld\n", _count, _top, decided, tried);
+
+    return;
+}
+
+// d_tests_sincos_specials
+//   NaN and the infinities give NaN; a zero is its own sine, of its sign,
+// and its cosine 1; below 2^-26 sin x is x, below 2^-27 cos x is 1.
+static void
+d_tests_sincos_specials(void)
+{
+    const double inf = DBL_MAX * 2.0;
+    double s = 0.0;
+    double c = 0.0;
+
+    D_TESTS_EXPECT( (isnan(d_math_sin_c(inf - inf))) &&
+                    (isnan(d_math_cos_c(inf - inf))) &&
+                    (isnan(d_math_sin_c(inf))) &&
+                    (isnan(d_math_cos_c(-inf))),
+                    "NaN and the infinities give NaN", 0);
+    d_math_sincos_c(-inf, &s, &c);
+    D_TESTS_EXPECT( (isnan(s)) && (isnan(c)),
+                    "sincos_c of an infinity: NaN and NaN", 0);
+    D_TESTS_EXPECT( (d_tests_same_d(d_math_sin_c(0.0), 0.0)) &&
+                    (d_tests_same_d(d_math_sin_c(-0.0), -0.0)) &&
+                    (d_tests_same_d(d_math_cos_c(-0.0), 1.0)),
+                    "a zero: its own sine, of its sign; its cosine 1", 0);
+    d_math_sincos_c(-0.0, &s, &c);
+    D_TESTS_EXPECT( (d_tests_same_d(s, -0.0)) && (d_tests_same_d(c, 1.0)),
+                    "sincos_c of -0: -0 and 1", 0);
+    D_TESTS_EXPECT( (d_tests_same_d(d_math_sin_c(-1.0e-300), -1.0e-300)) &&
+                    (d_tests_same_d(d_math_sin_c(DBL_MIN), DBL_MIN)) &&
+                    (d_tests_same_d(d_math_cos_c(1.0e-300), 1.0)) &&
+                    (d_tests_same_d(d_math_cos_c(-7.0e-9), 1.0)),
+                    "tiny arguments: sin x is x, cos x is 1", 0);
+
+    return;
+}
+
 #if ( defined(__cplusplus) &&                                                 \
       (__cplusplus >= 201402L) )
 // the wraps as constant expressions: by the pair path, by the far pair
@@ -514,6 +702,31 @@ static constexpr double g_cwrap_hard  =
     d_math_wrap_pi(1297464926182694.5);
 static constexpr double g_cwrap_180   = d_math_wrap_180(-5400.5);
 static constexpr double g_cwrap_360   = d_math_wrap_360(-1.0e-300);
+
+// the sine and cosine as constant expressions: up to pi/4, by the near
+// path, the pairs' path and the far path, and by the last phase (an
+// argument whose cosine the first phase declines); sincos_c through a
+// function that a constant can call
+static constexpr double g_csin_small = d_math_sin_c(0.5);
+static constexpr double g_csin_near  = d_math_sin_c(-10.0);
+static constexpr double g_ccos_pair  = d_math_cos_c(20000000.0);
+static constexpr double g_ccos_far   = d_math_cos_c(1.0e300);
+static constexpr double g_ccos_last  = d_math_cos_c(-224327.826881815);
+
+static constexpr double
+d_tests_sincos_sum(
+    double _x
+)
+{
+    double s = 0.0;
+    double c = 0.0;
+
+    d_math_sincos_c(_x, &s, &c);
+
+    return s + c;
+}
+
+static constexpr double g_csincos = d_tests_sincos_sum(3.0);
 
 #if !D_MATH_DBL_EVAL_WIDE
 // dj_tests_reduced
@@ -556,6 +769,8 @@ d_tests_constant_evaluation(void)
     volatile double hard = 1297464926182694.5;
     volatile double deg  = -5400.5;
     volatile double tiny = -1.0e-300;
+    volatile double v[6] = { 0.5, -10.0, 20000000.0, 1.0e300,
+                             -224327.826881815, 3.0 };
 
     D_TESTS_EXPECT( (d_tests_same_d(g_cwrap_pair, d_math_wrap_pi(pair))) &&
                     (d_tests_same_d(g_cwrap_far, d_math_wrap_two_pi(far))) &&
@@ -564,6 +779,14 @@ d_tests_constant_evaluation(void)
                     (d_tests_same_d(g_cwrap_360, d_math_wrap_360(tiny))),
                     "constant evaluation agrees with the run time: the "
                     "wraps, through each path", 0);
+    D_TESTS_EXPECT( (d_tests_same_d(g_csin_small, d_math_sin_c(v[0]))) &&
+                    (d_tests_same_d(g_csin_near, d_math_sin_c(v[1]))) &&
+                    (d_tests_same_d(g_ccos_pair, d_math_cos_c(v[2]))) &&
+                    (d_tests_same_d(g_ccos_far, d_math_cos_c(v[3]))) &&
+                    (d_tests_same_d(g_ccos_last, d_math_cos_c(v[4]))) &&
+                    (d_tests_same_d(g_csincos, d_tests_sincos_sum(v[5]))),
+                    "constant evaluation agrees with the run time: the "
+                    "sine and cosine, through each path", 0);
 #if !D_MATH_DBL_EVAL_WIDE
     {
         volatile double a = -7.5;
@@ -592,8 +815,9 @@ main(void)
     // the generator's start, the word 0x2545F4914F6CDD1D
     d_tests_seed(0x2545F491u, 0x4F6CDD1Du);
 #if D_MATH_DBL_EVAL_WIDE
-    printf("double evaluated wider than double: the wraps take their fixed "
-           "path alone; reduce_half_pi and the pair path not checked\n");
+    printf("double evaluated wider than double: the wraps and the sine take "
+           "their fixed path alone; reduce_half_pi, the pair path and the "
+           "first phase not checked\n");
 #endif  // D_MATH_DBL_EVAL_WIDE
     d_tests_refs();
     d_tests_wraps_random(1000000L, 40.0);
@@ -603,6 +827,10 @@ main(void)
 #endif  // !D_MATH_DBL_EVAL_WIDE
     d_tests_degrees();
     d_tests_specials();
+    d_tests_sincos_refs();
+    d_tests_sincos_random(200000L, 40.0);
+    d_tests_sincos_random(20000L, 1023.99);
+    d_tests_sincos_specials();
 #if ( defined(__cplusplus) &&                                                 \
       (__cplusplus >= 201402L) )
     d_tests_constant_evaluation();

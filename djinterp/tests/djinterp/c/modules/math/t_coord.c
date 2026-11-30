@@ -3,7 +3,10 @@
 *
 *   Conformance harness for c/math/coord.h, all three families. The library
 * forms against the coordinate headers' former formulas, written out here in
-* the same order on the C library's functions, bit for bit; each _c form
+* the same order on the plain functions they call, bit for bit - the C
+* library's, but the double sine and cosine, circular.h's d_math_sin and
+* d_math_cos, correctly rounded since chunk 71 (the C library's on the
+* x87); each _c form
 * near its library form; and the geometry the formulas must keep: a round
 * trip through cartesian returns the point (once canonical), the law of
 * cosines agrees with the cartesian distance, the angular distance with the
@@ -18,7 +21,7 @@
 * path:      /tests/djinterp/c/modules/math/t_coord.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.06
-*                                                            revised: 2026.11.07
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 // std
 #include <math.h>    // sqrt, sin, cos, atan2, acos, fmod
@@ -249,8 +252,8 @@ d_tests_coord_##S(void)                                                        \
 
 D_TESTS_COORD_FAMILY(float,       f,  _f_,  sqrtf, sinf, cosf, atan2f, acosf,
                      1e-5)
-D_TESTS_COORD_FAMILY(double,      d,  _,    sqrt,  sin,  cos,  atan2,  acos,
-                     1e-13)
+D_TESTS_COORD_FAMILY(double,      d,  _,    sqrt,  d_math_sin, d_math_cos,
+                     atan2, acos, 1e-13)
 D_TESTS_COORD_FAMILY(long double, ld, _ld_, sqrtl, sinl, cosl, atan2l, acosl,
                      1e-16)
 

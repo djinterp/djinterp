@@ -1782,10 +1782,10 @@ refused (S459). In double the term's arithmetic, sqrt and abs give the
 expression's value bit for bit; its exp, sin, cos, tan, log and atan are
 the language's plain functions, one ulp from the C core's correctly
 rounded kernels at 1 to 56 of 20,000 arguments each, until ruling 12
-(S460); exp's since chunk 63 the kernel's, bit for bit (S480). The
-run-time derivative is step 25's (4a), which takes the term when it
-comes. <code>t_reify_face.cpp</code> checks reify at every rung
-(S461).</p>
+(S460); exp's since chunk 63 the kernel's, bit for bit (S480), and the
+double sin and cos since chunk 71 (S526). The run-time derivative is
+step 25's (4a), which takes the term when it comes.
+<code>t_reify_face.cpp</code> checks reify at every rung (S461).</p>
 <p><strong>The lazy type.</strong> Chunk 60 (S463 to S468), step 34
 (5f), as decision 2 asks: <code>lazy(x)</code>, in
 <code>linear_algebra/lazy.hpp</code>, wraps a vector, a matrix or a
@@ -2026,6 +2026,36 @@ family's infix beside its suffix (S521). The sine and cosine are chunk
 71's, the Stumpff functions chunk 72's (S522). With it, a plan for the
 functions that are slow, each group's cause and its remedy, from that
 day's timing table (S523).</p>
+<p><strong>The sine and cosine correctly rounded.</strong> Chunk 71
+(S524 to S530), step 55's second chunk, with S523's plan taken up as the
+owner asked on 2026.11.27. <code>d_math_sin_c</code> and
+<code>d_math_cos_c</code> give the double nearest sin x and cos x at
+every finite x, and <code>d_math_sincos_c</code> both from one
+reduction; they are <code>circular.h</code>'s, beside the reduction, and
+<code>elementary.h</code>'s double section points there, its float and
+long double sine staying where they were (S524). A first phase in
+doubles: below 2^20, where the remainder is not tiny, x reduced in three
+parts of pi/2; then a table of sin and cos at i/256 as pairs, one exact
+product and short series, within 2^-67.28, decided by Ziv's test; a last
+phase in fixed point, units of 2^-224, within 2^-158.14, for the one
+argument in some twelve thousand the first declines; both bounds proven,
+the last phase's 36 bits past the hardest case that the published
+exhaustive searches found, and on the x87 the last phase alone, the same
+bits (S525). The plain double sin and cos are they, as ruling 12 allows:
+1.9 times glibc's time on [-10, 10], 2.7 on the smallest arguments,
+faster than it from 10^9; the C library's on the x87 (S526). Payne and
+Hanek's reduction past 2^31 is in columns of doubles now, 24 bits apart,
+the carries in 32-bit integers: 65 ns where the fixed path's pair took
+432, within the same bound, S523's fifth group (S527).
+<code>t_circular.c</code> checks every argument of a reference header
+made at 1,400 bits, 160 of them where the first phase must decline, and
+each phase alone (S528). The tangent follows with S523's first group,
+after the Stumpff functions (S529). The owner's rulings of that evening
+(20:05) on chunks 69's and 70's decisions asked for more, each proposed:
+the reduction's paths and precision the caller's to choose (S531, S532),
+a search for the wraps' hardest angles, as he ruled decision 85 (S533),
+every name with its family last (S534, its changes in a Sheet), and vec
+as vector (S535).</p>
 <p><strong>Decimal text.</strong> <code>decimal.h</code> reads a decimal
 number of any length as the nearest <code>float</code>,
 <code>double</code> or <code>long double</code>, ties to even, whatever
@@ -2076,7 +2106,8 @@ is unordered with everything, as a NaN is.</p>
                        (hand-written)
   decimal.h            decimal text to float, double, long double (hand-written)
   literal.h            number literals read as exact values (hand-written)
-  elementary.h         sqrt, sin, cos, asin, acos, exact helpers
+  elementary.h         sqrt, sin, cos, asin, acos, exact helpers; the
+                       double sin and cos are circular.h&#39;s (chunk 71)
   exponential.h        exp, log, exp2, log2, log10, log1p, expm1; the
                        double exp_c and log_c correctly rounded in double
                        arithmetic (chunks 51 and 52), the plain double
@@ -2087,7 +2118,9 @@ is unordered with everything, as a NaN is.</p>
   dd.h                 pairs of doubles: exact sums and products, proven
                        bounds (chunk 51)
   circular.h           the double reduction by pi/2, and an angle wrapped
-                       into one turn, in radians and degrees (chunk 69)
+                       into one turn, in radians and degrees (chunk 69);
+                       the double sin, cos and sincos correctly rounded,
+                       the plain sin and cos those (chunk 71)
   self_test.h          the double family&#39;s start-up self-test; whether the
                        build fuses (chunk 51)
   tangent.h            tan, atan, atan2
@@ -2591,6 +2624,17 @@ next</td>
 <td>the double family's names without <code>_d_</code> (11:51): chunk
 70</td>
 </tr>
+<tr class="even">
+<td>2026.11.27</td>
+<td>the slow functions' fixes ("Ok let's do the fixes then", 15:56):
+chunk 71, the sine and cosine and the far reduction</td>
+</tr>
+<tr class="odd">
+<td>2026.11.27</td>
+<td>chunks 69's and 70's decisions (20:05): as recommended but decision
+85, B, a search for the wraps' hardest angles; 84, 91 and 93 not yet;
+notes on 83, 90 and 92 (S531 to S535)</td>
+</tr>
 </tbody>
 </table>
 <hr />
@@ -2655,14 +2699,14 @@ main on 2026.11.24, each as its zip, and chunks 58 to 67 in his main
 <code>29c0e4f4</code> on 2026.11.25, each as cut; chunk 68's went over
 his main of 2026.11.26, <code>527a9661</code>, alone (S508), and chunk
 69's after chunk 68's (S517), both in his main <code>9ce681be</code> on
-2026.11.27, each as cut; chunk 70's goes over that main (S522). From
-2026.11.18 the lane's notes and deliveries go out once a day. From
-2026.11.26 the module's documents are HTML pages in
-<code>docs/djinterp/cpp/modules/math/</code>, as the owner's rule on
-file kinds has them; the lane keeps their Markdown with its records and
-writes each page from it by pandoc and the tree's hyphen pass, as his
-conversion did, the pages of his main coming out byte for byte
-(S510).</p>
+2026.11.27, each as cut; chunk 70's goes over that main (S522), and
+chunk 71's after chunk 70's (S530). From 2026.11.18 the lane's notes and
+deliveries go out once a day. From 2026.11.26 the module's documents are
+HTML pages in <code>docs/djinterp/cpp/modules/math/</code>, as the
+owner's rule on file kinds has them; the lane keeps their Markdown with
+its records and writes each page from it by pandoc and the tree's hyphen
+pass, as his conversion did, the pages of his main coming out byte for
+byte (S510).</p>
 <p>Outside <code>cpp/modules/math/</code>, <code>c/modules/math/</code>
 and their tests, this lane changed:</p>
 <ul>
