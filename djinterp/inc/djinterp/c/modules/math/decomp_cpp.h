@@ -43,22 +43,22 @@ TABLE OF CONTENTS
                              // limits
 #include <stddef.h>          // size_t
 // djinterp
-#include "./complex_number.h"          // struct dj_complex_*, d_complex_*_make, _mul and
-                             // _div: the eigenvalues and eigenvectors
-#include "./elementary.h"    // d_math_*_sqrt and its _c form,
-                             // d_internal_math_*_abs, d_internal_math_*_nan
-#include "./float_order.h"   // d_internal_math_*_binade_of,
-                             // d_internal_math_*_pow2
-#include "./math_common.h"   // D_MATH_FN
+#include "./complex_number.h"  // struct dj_complex_*, d_complex_make_*,
+                               // _mul_* and _div_*: the eigenvalues and
+                               // eigenvectors
+#include "./elementary.h"      // d_math_sqrt_*, d_internal_math_sqrt_pure_*,
+                               // d_internal_math_abs_*, _nan_*
+#include "./float_order.h"     // d_internal_math_binade_of_*, _pow2_*
+#include "./math_common.h"     // D_MATH_FN
 // the parts before this one whose names it uses
 #include "./decomp_f.h"
-#include "./decomp_f_eigensystem_c.h"
+#include "./decomp_f_eigensystem_pure.h"
 #include "./decomp_f_eigensystem.h"
 #include "./decomp_d.h"
-#include "./decomp_d_eigensystem_c.h"
+#include "./decomp_d_eigensystem_pure.h"
 #include "./decomp_d_eigensystem.h"
 #include "./decomp_ld.h"
-#include "./decomp_ld_eigensystem_c.h"
+#include "./decomp_ld_eigensystem_pure.h"
 #include "./decomp_ld_eigensystem.h"
 
 // no multiply and add fused by the compiler in this header, where it can be
@@ -182,7 +182,7 @@ d_decomp_balance_back(
 }
 
 D_MATH_FN void
-d_decomp_qr_c(
+d_internal_decomp_qr_pure(
     float* _q,
     float* _r,
     size_t _m,
@@ -190,21 +190,21 @@ d_decomp_qr_c(
     float* _v
 )
 {
-    return d_decomp_qr_c_f(_q, _r, _m, _n, _v);
+    return d_internal_decomp_qr_pure_f(_q, _r, _m, _n, _v);
 }
 
 D_MATH_FN bool
-d_decomp_cholesky_c(
+d_internal_decomp_cholesky_pure(
     float*       _l,
     const float* _a,
     size_t       _n
 )
 {
-    return d_decomp_cholesky_c_f(_l, _a, _n);
+    return d_internal_decomp_cholesky_pure_f(_l, _a, _n);
 }
 
 D_MATH_FN void
-d_decomp_svd_c(
+d_internal_decomp_svd_pure(
     float* _work,
     float* _u,
     float* _s,
@@ -214,11 +214,11 @@ d_decomp_svd_c(
     float  _tol
 )
 {
-    return d_decomp_svd_c_f(_work, _u, _s, _v, _m, _n, _tol);
+    return d_internal_decomp_svd_pure_f(_work, _u, _s, _v, _m, _n, _tol);
 }
 
 D_MATH_FN void
-d_decomp_sym_eigensystem_c(
+d_internal_decomp_sym_eigensystem_pure(
     float* _work,
     float* _values,
     float* _vectors,
@@ -226,7 +226,7 @@ d_decomp_sym_eigensystem_c(
     float  _threshold
 )
 {
-    return d_decomp_sym_eigensystem_c_f(_work,
+    return d_internal_decomp_sym_eigensystem_pure_f(_work,
                                         _values,
                                         _vectors,
                                         _n,
@@ -234,16 +234,16 @@ d_decomp_sym_eigensystem_c(
 }
 
 D_MATH_FN void
-d_decomp_hessenberg_c(
+d_internal_decomp_hessenberg_pure(
     float* _h,
     size_t _n
 )
 {
-    return d_decomp_hessenberg_c_f(_h, _n);
+    return d_internal_decomp_hessenberg_pure_f(_h, _n);
 }
 
 D_MATH_FN bool
-d_decomp_eigenvalues_c(
+d_internal_decomp_eigenvalues_pure(
     float* _h,
     size_t _n,
     float* _values,
@@ -251,11 +251,11 @@ d_decomp_eigenvalues_c(
     float  _tol
 )
 {
-    return d_decomp_eigenvalues_c_f(_h, _n, _values, _max_iter, _tol);
+    return d_internal_decomp_eigenvalues_pure_f(_h, _n, _values, _max_iter, _tol);
 }
 
 D_MATH_FN bool
-d_decomp_eigenvector_c(
+d_internal_decomp_eigenvector_pure(
     const float* _a,
     size_t       _n,
     float        _lambda,
@@ -265,11 +265,11 @@ d_decomp_eigenvector_c(
     float*       _y
 )
 {
-    return d_decomp_eigenvector_c_f(_a, _n, _lambda, _lu, _perm, _x, _y);
+    return d_internal_decomp_eigenvector_pure_f(_a, _n, _lambda, _lu, _perm, _x, _y);
 }
 
 D_MATH_FN void
-d_decomp_balance_c(
+d_internal_decomp_balance_pure(
     float*  _a,
     size_t  _n,
     size_t* _perm,
@@ -278,11 +278,11 @@ d_decomp_balance_c(
     size_t* _ihi
 )
 {
-    return d_decomp_balance_c_f(_a, _n, _perm, _scale, _ilo, _ihi);
+    return d_internal_decomp_balance_pure_f(_a, _n, _perm, _scale, _ilo, _ihi);
 }
 
 D_MATH_FN void
-d_decomp_hessenberg_q_c(
+d_internal_decomp_hessenberg_q_pure(
     float* _h,
     size_t _n,
     size_t _ilo,
@@ -290,11 +290,11 @@ d_decomp_hessenberg_q_c(
     float* _q
 )
 {
-    return d_decomp_hessenberg_q_c_f(_h, _n, _ilo, _ihi, _q);
+    return d_internal_decomp_hessenberg_q_pure_f(_h, _n, _ilo, _ihi, _q);
 }
 
 D_MATH_FN bool
-d_decomp_schur_c(
+d_internal_decomp_schur_pure(
     float*               _h,
     size_t               _n,
     size_t               _ilo,
@@ -305,22 +305,22 @@ d_decomp_schur_c(
     float                _tol
 )
 {
-    return d_decomp_schur_c_f(_h, _n, _ilo, _ihi, _z, _values, _max_iter, _tol);
+    return d_internal_decomp_schur_pure_f(_h, _n, _ilo, _ihi, _z, _values, _max_iter, _tol);
 }
 
 D_MATH_FN void
-d_decomp_schur_vectors_c(
+d_internal_decomp_schur_vectors_pure(
     const float* _t,
     size_t       _n,
     float*       _vr,
     float*       _work
 )
 {
-    return d_decomp_schur_vectors_c_f(_t, _n, _vr, _work);
+    return d_internal_decomp_schur_vectors_pure_f(_t, _n, _vr, _work);
 }
 
 D_MATH_FN bool
-d_decomp_eigensystem_c(
+d_internal_decomp_eigensystem_pure(
     float*               _a,
     size_t               _n,
     struct dj_complex_f* _values,
@@ -331,7 +331,7 @@ d_decomp_eigensystem_c(
     float                _tol
 )
 {
-    return d_decomp_eigensystem_c_f(_a,
+    return d_internal_decomp_eigensystem_pure_f(_a,
                                     _n,
                                     _values,
                                     _vectors,
@@ -341,7 +341,7 @@ d_decomp_eigensystem_c(
                                     _tol);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_decomp_qr(
     float* _q,
     float* _r,
@@ -353,7 +353,7 @@ d_decomp_qr(
     return d_decomp_qr_f(_q, _r, _m, _n, _v);
 }
 
-D_MATH_FN_RT bool
+D_MATH_FN_EITHER bool
 d_decomp_cholesky(
     float*       _l,
     const float* _a,
@@ -363,7 +363,7 @@ d_decomp_cholesky(
     return d_decomp_cholesky_f(_l, _a, _n);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_decomp_svd(
     float* _work,
     float* _u,
@@ -377,7 +377,7 @@ d_decomp_svd(
     return d_decomp_svd_f(_work, _u, _s, _v, _m, _n, _tol);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_decomp_sym_eigensystem(
     float* _work,
     float* _values,
@@ -389,7 +389,7 @@ d_decomp_sym_eigensystem(
     return d_decomp_sym_eigensystem_f(_work, _values, _vectors, _n, _threshold);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_decomp_hessenberg(
     float* _h,
     size_t _n
@@ -398,7 +398,7 @@ d_decomp_hessenberg(
     return d_decomp_hessenberg_f(_h, _n);
 }
 
-D_MATH_FN_RT bool
+D_MATH_FN_EITHER bool
 d_decomp_eigenvalues(
     float* _h,
     size_t _n,
@@ -410,7 +410,7 @@ d_decomp_eigenvalues(
     return d_decomp_eigenvalues_f(_h, _n, _values, _max_iter, _tol);
 }
 
-D_MATH_FN_RT bool
+D_MATH_FN_EITHER bool
 d_decomp_eigenvector(
     const float* _a,
     size_t       _n,
@@ -424,7 +424,7 @@ d_decomp_eigenvector(
     return d_decomp_eigenvector_f(_a, _n, _lambda, _lu, _perm, _x, _y);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_decomp_balance(
     float*  _a,
     size_t  _n,
@@ -437,7 +437,7 @@ d_decomp_balance(
     return d_decomp_balance_f(_a, _n, _perm, _scale, _ilo, _ihi);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_decomp_hessenberg_q(
     float* _h,
     size_t _n,
@@ -449,7 +449,7 @@ d_decomp_hessenberg_q(
     return d_decomp_hessenberg_q_f(_h, _n, _ilo, _ihi, _q);
 }
 
-D_MATH_FN_RT bool
+D_MATH_FN_EITHER bool
 d_decomp_schur(
     float*               _h,
     size_t               _n,
@@ -464,7 +464,7 @@ d_decomp_schur(
     return d_decomp_schur_f(_h, _n, _ilo, _ihi, _z, _values, _max_iter, _tol);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_decomp_schur_vectors(
     const float* _t,
     size_t       _n,
@@ -475,7 +475,7 @@ d_decomp_schur_vectors(
     return d_decomp_schur_vectors_f(_t, _n, _vr, _work);
 }
 
-D_MATH_FN_RT bool
+D_MATH_FN_EITHER bool
 d_decomp_eigensystem(
     float*               _a,
     size_t               _n,
@@ -599,7 +599,7 @@ d_decomp_balance_back(
 }
 
 D_MATH_FN void
-d_decomp_qr_c(
+d_internal_decomp_qr_pure(
     double* _q,
     double* _r,
     size_t  _m,
@@ -607,21 +607,21 @@ d_decomp_qr_c(
     double* _v
 )
 {
-    return d_decomp_qr_c_dbl(_q, _r, _m, _n, _v);
+    return d_internal_decomp_qr_pure_dbl(_q, _r, _m, _n, _v);
 }
 
 D_MATH_FN bool
-d_decomp_cholesky_c(
+d_internal_decomp_cholesky_pure(
     double*       _l,
     const double* _a,
     size_t        _n
 )
 {
-    return d_decomp_cholesky_c_dbl(_l, _a, _n);
+    return d_internal_decomp_cholesky_pure_dbl(_l, _a, _n);
 }
 
 D_MATH_FN void
-d_decomp_svd_c(
+d_internal_decomp_svd_pure(
     double* _work,
     double* _u,
     double* _s,
@@ -631,11 +631,11 @@ d_decomp_svd_c(
     double  _tol
 )
 {
-    return d_decomp_svd_c_dbl(_work, _u, _s, _v, _m, _n, _tol);
+    return d_internal_decomp_svd_pure_dbl(_work, _u, _s, _v, _m, _n, _tol);
 }
 
 D_MATH_FN void
-d_decomp_sym_eigensystem_c(
+d_internal_decomp_sym_eigensystem_pure(
     double* _work,
     double* _values,
     double* _vectors,
@@ -643,7 +643,7 @@ d_decomp_sym_eigensystem_c(
     double  _threshold
 )
 {
-    return d_decomp_sym_eigensystem_c_dbl(_work,
+    return d_internal_decomp_sym_eigensystem_pure_dbl(_work,
                                           _values,
                                           _vectors,
                                           _n,
@@ -651,16 +651,16 @@ d_decomp_sym_eigensystem_c(
 }
 
 D_MATH_FN void
-d_decomp_hessenberg_c(
+d_internal_decomp_hessenberg_pure(
     double* _h,
     size_t  _n
 )
 {
-    return d_decomp_hessenberg_c_dbl(_h, _n);
+    return d_internal_decomp_hessenberg_pure_dbl(_h, _n);
 }
 
 D_MATH_FN bool
-d_decomp_eigenvalues_c(
+d_internal_decomp_eigenvalues_pure(
     double* _h,
     size_t  _n,
     double* _values,
@@ -668,11 +668,11 @@ d_decomp_eigenvalues_c(
     double  _tol
 )
 {
-    return d_decomp_eigenvalues_c_dbl(_h, _n, _values, _max_iter, _tol);
+    return d_internal_decomp_eigenvalues_pure_dbl(_h, _n, _values, _max_iter, _tol);
 }
 
 D_MATH_FN bool
-d_decomp_eigenvector_c(
+d_internal_decomp_eigenvector_pure(
     const double* _a,
     size_t        _n,
     double        _lambda,
@@ -682,11 +682,11 @@ d_decomp_eigenvector_c(
     double*       _y
 )
 {
-    return d_decomp_eigenvector_c_dbl(_a, _n, _lambda, _lu, _perm, _x, _y);
+    return d_internal_decomp_eigenvector_pure_dbl(_a, _n, _lambda, _lu, _perm, _x, _y);
 }
 
 D_MATH_FN void
-d_decomp_balance_c(
+d_internal_decomp_balance_pure(
     double* _a,
     size_t  _n,
     size_t* _perm,
@@ -695,11 +695,11 @@ d_decomp_balance_c(
     size_t* _ihi
 )
 {
-    return d_decomp_balance_c_dbl(_a, _n, _perm, _scale, _ilo, _ihi);
+    return d_internal_decomp_balance_pure_dbl(_a, _n, _perm, _scale, _ilo, _ihi);
 }
 
 D_MATH_FN void
-d_decomp_hessenberg_q_c(
+d_internal_decomp_hessenberg_q_pure(
     double* _h,
     size_t  _n,
     size_t  _ilo,
@@ -707,11 +707,11 @@ d_decomp_hessenberg_q_c(
     double* _q
 )
 {
-    return d_decomp_hessenberg_q_c_dbl(_h, _n, _ilo, _ihi, _q);
+    return d_internal_decomp_hessenberg_q_pure_dbl(_h, _n, _ilo, _ihi, _q);
 }
 
 D_MATH_FN bool
-d_decomp_schur_c(
+d_internal_decomp_schur_pure(
     double*                _h,
     size_t                 _n,
     size_t                 _ilo,
@@ -722,7 +722,7 @@ d_decomp_schur_c(
     double                 _tol
 )
 {
-    return d_decomp_schur_c_dbl(_h,
+    return d_internal_decomp_schur_pure_dbl(_h,
                                 _n,
                                 _ilo,
                                 _ihi,
@@ -733,18 +733,18 @@ d_decomp_schur_c(
 }
 
 D_MATH_FN void
-d_decomp_schur_vectors_c(
+d_internal_decomp_schur_vectors_pure(
     const double* _t,
     size_t        _n,
     double*       _vr,
     double*       _work
 )
 {
-    return d_decomp_schur_vectors_c_dbl(_t, _n, _vr, _work);
+    return d_internal_decomp_schur_vectors_pure_dbl(_t, _n, _vr, _work);
 }
 
 D_MATH_FN bool
-d_decomp_eigensystem_c(
+d_internal_decomp_eigensystem_pure(
     double*                _a,
     size_t                 _n,
     struct dj_complex_dbl* _values,
@@ -755,7 +755,7 @@ d_decomp_eigensystem_c(
     double                 _tol
 )
 {
-    return d_decomp_eigensystem_c_dbl(_a,
+    return d_internal_decomp_eigensystem_pure_dbl(_a,
                                       _n,
                                       _values,
                                       _vectors,
@@ -765,7 +765,7 @@ d_decomp_eigensystem_c(
                                       _tol);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_decomp_qr(
     double* _q,
     double* _r,
@@ -777,7 +777,7 @@ d_decomp_qr(
     return d_decomp_qr_dbl(_q, _r, _m, _n, _v);
 }
 
-D_MATH_FN_RT bool
+D_MATH_FN_EITHER bool
 d_decomp_cholesky(
     double*       _l,
     const double* _a,
@@ -787,7 +787,7 @@ d_decomp_cholesky(
     return d_decomp_cholesky_dbl(_l, _a, _n);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_decomp_svd(
     double* _work,
     double* _u,
@@ -801,7 +801,7 @@ d_decomp_svd(
     return d_decomp_svd_dbl(_work, _u, _s, _v, _m, _n, _tol);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_decomp_sym_eigensystem(
     double* _work,
     double* _values,
@@ -817,7 +817,7 @@ d_decomp_sym_eigensystem(
                                         _threshold);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_decomp_hessenberg(
     double* _h,
     size_t  _n
@@ -826,7 +826,7 @@ d_decomp_hessenberg(
     return d_decomp_hessenberg_dbl(_h, _n);
 }
 
-D_MATH_FN_RT bool
+D_MATH_FN_EITHER bool
 d_decomp_eigenvalues(
     double* _h,
     size_t  _n,
@@ -838,7 +838,7 @@ d_decomp_eigenvalues(
     return d_decomp_eigenvalues_dbl(_h, _n, _values, _max_iter, _tol);
 }
 
-D_MATH_FN_RT bool
+D_MATH_FN_EITHER bool
 d_decomp_eigenvector(
     const double* _a,
     size_t        _n,
@@ -852,7 +852,7 @@ d_decomp_eigenvector(
     return d_decomp_eigenvector_dbl(_a, _n, _lambda, _lu, _perm, _x, _y);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_decomp_balance(
     double* _a,
     size_t  _n,
@@ -865,7 +865,7 @@ d_decomp_balance(
     return d_decomp_balance_dbl(_a, _n, _perm, _scale, _ilo, _ihi);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_decomp_hessenberg_q(
     double* _h,
     size_t  _n,
@@ -877,7 +877,7 @@ d_decomp_hessenberg_q(
     return d_decomp_hessenberg_q_dbl(_h, _n, _ilo, _ihi, _q);
 }
 
-D_MATH_FN_RT bool
+D_MATH_FN_EITHER bool
 d_decomp_schur(
     double*                _h,
     size_t                 _n,
@@ -892,7 +892,7 @@ d_decomp_schur(
     return d_decomp_schur_dbl(_h, _n, _ilo, _ihi, _z, _values, _max_iter, _tol);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_decomp_schur_vectors(
     const double* _t,
     size_t        _n,
@@ -903,7 +903,7 @@ d_decomp_schur_vectors(
     return d_decomp_schur_vectors_dbl(_t, _n, _vr, _work);
 }
 
-D_MATH_FN_RT bool
+D_MATH_FN_EITHER bool
 d_decomp_eigensystem(
     double*                _a,
     size_t                 _n,
@@ -1027,7 +1027,7 @@ d_decomp_balance_back(
 }
 
 D_MATH_FN void
-d_decomp_qr_c(
+d_internal_decomp_qr_pure(
     long double* _q,
     long double* _r,
     size_t       _m,
@@ -1035,21 +1035,21 @@ d_decomp_qr_c(
     long double* _v
 )
 {
-    return d_decomp_qr_c_ldbl(_q, _r, _m, _n, _v);
+    return d_internal_decomp_qr_pure_ldbl(_q, _r, _m, _n, _v);
 }
 
 D_MATH_FN bool
-d_decomp_cholesky_c(
+d_internal_decomp_cholesky_pure(
     long double*       _l,
     const long double* _a,
     size_t             _n
 )
 {
-    return d_decomp_cholesky_c_ldbl(_l, _a, _n);
+    return d_internal_decomp_cholesky_pure_ldbl(_l, _a, _n);
 }
 
 D_MATH_FN void
-d_decomp_svd_c(
+d_internal_decomp_svd_pure(
     long double* _work,
     long double* _u,
     long double* _s,
@@ -1059,11 +1059,11 @@ d_decomp_svd_c(
     long double  _tol
 )
 {
-    return d_decomp_svd_c_ldbl(_work, _u, _s, _v, _m, _n, _tol);
+    return d_internal_decomp_svd_pure_ldbl(_work, _u, _s, _v, _m, _n, _tol);
 }
 
 D_MATH_FN void
-d_decomp_sym_eigensystem_c(
+d_internal_decomp_sym_eigensystem_pure(
     long double* _work,
     long double* _values,
     long double* _vectors,
@@ -1071,7 +1071,7 @@ d_decomp_sym_eigensystem_c(
     long double  _threshold
 )
 {
-    return d_decomp_sym_eigensystem_c_ldbl(_work,
+    return d_internal_decomp_sym_eigensystem_pure_ldbl(_work,
                                            _values,
                                            _vectors,
                                            _n,
@@ -1079,16 +1079,16 @@ d_decomp_sym_eigensystem_c(
 }
 
 D_MATH_FN void
-d_decomp_hessenberg_c(
+d_internal_decomp_hessenberg_pure(
     long double* _h,
     size_t       _n
 )
 {
-    return d_decomp_hessenberg_c_ldbl(_h, _n);
+    return d_internal_decomp_hessenberg_pure_ldbl(_h, _n);
 }
 
 D_MATH_FN bool
-d_decomp_eigenvalues_c(
+d_internal_decomp_eigenvalues_pure(
     long double* _h,
     size_t       _n,
     long double* _values,
@@ -1096,11 +1096,11 @@ d_decomp_eigenvalues_c(
     long double  _tol
 )
 {
-    return d_decomp_eigenvalues_c_ldbl(_h, _n, _values, _max_iter, _tol);
+    return d_internal_decomp_eigenvalues_pure_ldbl(_h, _n, _values, _max_iter, _tol);
 }
 
 D_MATH_FN bool
-d_decomp_eigenvector_c(
+d_internal_decomp_eigenvector_pure(
     const long double* _a,
     size_t             _n,
     long double        _lambda,
@@ -1110,11 +1110,11 @@ d_decomp_eigenvector_c(
     long double*       _y
 )
 {
-    return d_decomp_eigenvector_c_ldbl(_a, _n, _lambda, _lu, _perm, _x, _y);
+    return d_internal_decomp_eigenvector_pure_ldbl(_a, _n, _lambda, _lu, _perm, _x, _y);
 }
 
 D_MATH_FN void
-d_decomp_balance_c(
+d_internal_decomp_balance_pure(
     long double* _a,
     size_t       _n,
     size_t*      _perm,
@@ -1123,11 +1123,11 @@ d_decomp_balance_c(
     size_t*      _ihi
 )
 {
-    return d_decomp_balance_c_ldbl(_a, _n, _perm, _scale, _ilo, _ihi);
+    return d_internal_decomp_balance_pure_ldbl(_a, _n, _perm, _scale, _ilo, _ihi);
 }
 
 D_MATH_FN void
-d_decomp_hessenberg_q_c(
+d_internal_decomp_hessenberg_q_pure(
     long double* _h,
     size_t       _n,
     size_t       _ilo,
@@ -1135,11 +1135,11 @@ d_decomp_hessenberg_q_c(
     long double* _q
 )
 {
-    return d_decomp_hessenberg_q_c_ldbl(_h, _n, _ilo, _ihi, _q);
+    return d_internal_decomp_hessenberg_q_pure_ldbl(_h, _n, _ilo, _ihi, _q);
 }
 
 D_MATH_FN bool
-d_decomp_schur_c(
+d_internal_decomp_schur_pure(
     long double*            _h,
     size_t                  _n,
     size_t                  _ilo,
@@ -1150,7 +1150,7 @@ d_decomp_schur_c(
     long double             _tol
 )
 {
-    return d_decomp_schur_c_ldbl(_h,
+    return d_internal_decomp_schur_pure_ldbl(_h,
                                  _n,
                                  _ilo,
                                  _ihi,
@@ -1161,18 +1161,18 @@ d_decomp_schur_c(
 }
 
 D_MATH_FN void
-d_decomp_schur_vectors_c(
+d_internal_decomp_schur_vectors_pure(
     const long double* _t,
     size_t             _n,
     long double*       _vr,
     long double*       _work
 )
 {
-    return d_decomp_schur_vectors_c_ldbl(_t, _n, _vr, _work);
+    return d_internal_decomp_schur_vectors_pure_ldbl(_t, _n, _vr, _work);
 }
 
 D_MATH_FN bool
-d_decomp_eigensystem_c(
+d_internal_decomp_eigensystem_pure(
     long double*            _a,
     size_t                  _n,
     struct dj_complex_ldbl* _values,
@@ -1183,7 +1183,7 @@ d_decomp_eigensystem_c(
     long double             _tol
 )
 {
-    return d_decomp_eigensystem_c_ldbl(_a,
+    return d_internal_decomp_eigensystem_pure_ldbl(_a,
                                        _n,
                                        _values,
                                        _vectors,
@@ -1193,7 +1193,7 @@ d_decomp_eigensystem_c(
                                        _tol);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_decomp_qr(
     long double* _q,
     long double* _r,
@@ -1205,7 +1205,7 @@ d_decomp_qr(
     return d_decomp_qr_ldbl(_q, _r, _m, _n, _v);
 }
 
-D_MATH_FN_RT bool
+D_MATH_FN_EITHER bool
 d_decomp_cholesky(
     long double*       _l,
     const long double* _a,
@@ -1215,7 +1215,7 @@ d_decomp_cholesky(
     return d_decomp_cholesky_ldbl(_l, _a, _n);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_decomp_svd(
     long double* _work,
     long double* _u,
@@ -1229,7 +1229,7 @@ d_decomp_svd(
     return d_decomp_svd_ldbl(_work, _u, _s, _v, _m, _n, _tol);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_decomp_sym_eigensystem(
     long double* _work,
     long double* _values,
@@ -1245,7 +1245,7 @@ d_decomp_sym_eigensystem(
                                          _threshold);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_decomp_hessenberg(
     long double* _h,
     size_t       _n
@@ -1254,7 +1254,7 @@ d_decomp_hessenberg(
     return d_decomp_hessenberg_ldbl(_h, _n);
 }
 
-D_MATH_FN_RT bool
+D_MATH_FN_EITHER bool
 d_decomp_eigenvalues(
     long double* _h,
     size_t       _n,
@@ -1266,7 +1266,7 @@ d_decomp_eigenvalues(
     return d_decomp_eigenvalues_ldbl(_h, _n, _values, _max_iter, _tol);
 }
 
-D_MATH_FN_RT bool
+D_MATH_FN_EITHER bool
 d_decomp_eigenvector(
     const long double* _a,
     size_t             _n,
@@ -1280,7 +1280,7 @@ d_decomp_eigenvector(
     return d_decomp_eigenvector_ldbl(_a, _n, _lambda, _lu, _perm, _x, _y);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_decomp_balance(
     long double* _a,
     size_t       _n,
@@ -1293,7 +1293,7 @@ d_decomp_balance(
     return d_decomp_balance_ldbl(_a, _n, _perm, _scale, _ilo, _ihi);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_decomp_hessenberg_q(
     long double* _h,
     size_t       _n,
@@ -1305,7 +1305,7 @@ d_decomp_hessenberg_q(
     return d_decomp_hessenberg_q_ldbl(_h, _n, _ilo, _ihi, _q);
 }
 
-D_MATH_FN_RT bool
+D_MATH_FN_EITHER bool
 d_decomp_schur(
     long double*            _h,
     size_t                  _n,
@@ -1327,7 +1327,7 @@ d_decomp_schur(
                                _tol);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_decomp_schur_vectors(
     const long double* _t,
     size_t             _n,
@@ -1338,7 +1338,7 @@ d_decomp_schur_vectors(
     return d_decomp_schur_vectors_ldbl(_t, _n, _vr, _work);
 }
 
-D_MATH_FN_RT bool
+D_MATH_FN_EITHER bool
 d_decomp_eigensystem(
     long double*            _a,
     size_t                  _n,

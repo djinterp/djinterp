@@ -43,15 +43,15 @@ TABLE OF CONTENTS
                              // limits
 #include <stddef.h>          // size_t
 // djinterp
-#include "./complex_number.h"          // struct dj_complex_*, its arithmetic
-#include "./decomp.h"        // d_internal_decomp_*_hypot, _cnorm and
-                             // _scaling: the real helpers
-#include "./elementary.h"    // d_math_*_sqrt and its _c form,
-                             // d_internal_math_*_abs, d_internal_math_*_nan
-#include "./float_order.h"   // d_internal_math_*_binade_of,
-                             // d_internal_math_*_pow2
-#include "./math_common.h"   // D_MATH_FN, D_MATH_FN_KERNEL
-#include "./vector.h"           // d_internal_vector_*_acc_*: the compensated sums
+#include "./complex_number.h"  // struct dj_complex_*, its arithmetic
+#include "./decomp.h"          // d_internal_decomp_hypot_*, _cnorm_* and
+                               // _scaling_of_*: the real helpers
+#include "./elementary.h"      // d_math_sqrt_*, d_internal_math_sqrt_pure_*,
+                               // d_internal_math_abs_*, _nan_*
+#include "./float_order.h"     // d_internal_math_binade_of_*, _pow2_*
+#include "./math_common.h"     // D_MATH_FN, D_MATH_FN_KERNEL
+#include "./vector.h"          // d_internal_vector_acc_*: the compensated
+                               // sums
 #include "../../../config/c/modules/math/cfg_mat.h"  // D_CFG_MATH_MATRIX_*
 // the parts before this one whose names it uses
 #include "./complex_matrix_f.h"
@@ -208,7 +208,7 @@ d_complex_matrix_balance_back(
 }
 
 D_MATH_FN_KERNEL void
-d_complex_matrix_hermitian_eigensystem_c(
+d_internal_complex_matrix_hermitian_eigensystem_pure(
     struct dj_complex_f* _work,
     float*               _values,
     struct dj_complex_f* _vectors,
@@ -216,7 +216,7 @@ d_complex_matrix_hermitian_eigensystem_c(
     float                _threshold
 )
 {
-    return d_complex_matrix_hermitian_eigensystem_c_f(_work,
+    return d_internal_complex_matrix_hermitian_eigensystem_pure_f(_work,
                                                       _values,
                                                       _vectors,
                                                       _n,
@@ -224,7 +224,7 @@ d_complex_matrix_hermitian_eigensystem_c(
 }
 
 D_MATH_FN_KERNEL void
-d_complex_matrix_balance_c(
+d_internal_complex_matrix_balance_pure(
     struct dj_complex_f* _a,
     size_t               _n,
     size_t*              _perm,
@@ -233,11 +233,11 @@ d_complex_matrix_balance_c(
     size_t*              _ihi
 )
 {
-    return d_complex_matrix_balance_c_f(_a, _n, _perm, _scale, _ilo, _ihi);
+    return d_internal_complex_matrix_balance_pure_f(_a, _n, _perm, _scale, _ilo, _ihi);
 }
 
 D_MATH_FN_KERNEL void
-d_complex_matrix_hessenberg_q_c(
+d_internal_complex_matrix_hessenberg_q_pure(
     struct dj_complex_f* _h,
     size_t               _n,
     size_t               _ilo,
@@ -245,11 +245,11 @@ d_complex_matrix_hessenberg_q_c(
     struct dj_complex_f* _q
 )
 {
-    return d_complex_matrix_hessenberg_q_c_f(_h, _n, _ilo, _ihi, _q);
+    return d_internal_complex_matrix_hessenberg_q_pure_f(_h, _n, _ilo, _ihi, _q);
 }
 
 D_MATH_FN_KERNEL bool
-d_complex_matrix_schur_c(
+d_internal_complex_matrix_schur_pure(
     struct dj_complex_f* _h,
     size_t               _n,
     size_t               _ilo,
@@ -260,7 +260,7 @@ d_complex_matrix_schur_c(
     float                _tol
 )
 {
-    return d_complex_matrix_schur_c_f(_h,
+    return d_internal_complex_matrix_schur_pure_f(_h,
                                       _n,
                                       _ilo,
                                       _ihi,
@@ -271,7 +271,7 @@ d_complex_matrix_schur_c(
 }
 
 D_MATH_FN_KERNEL void
-d_complex_matrix_schur_vectors_c(
+d_internal_complex_matrix_schur_vectors_pure(
     const struct dj_complex_f* _t,
     size_t                     _n,
     struct dj_complex_f*       _vr,
@@ -279,11 +279,11 @@ d_complex_matrix_schur_vectors_c(
     float*                     _norms
 )
 {
-    return d_complex_matrix_schur_vectors_c_f(_t, _n, _vr, _x, _norms);
+    return d_internal_complex_matrix_schur_vectors_pure_f(_t, _n, _vr, _x, _norms);
 }
 
 D_MATH_FN_KERNEL bool
-d_complex_matrix_eigensystem_c(
+d_internal_complex_matrix_eigensystem_pure(
     struct dj_complex_f* _a,
     size_t               _n,
     struct dj_complex_f* _values,
@@ -295,7 +295,7 @@ d_complex_matrix_eigensystem_c(
     float                _tol
 )
 {
-    return d_complex_matrix_eigensystem_c_f(_a,
+    return d_internal_complex_matrix_eigensystem_pure_f(_a,
                                             _n,
                                             _values,
                                             _vectors,
@@ -538,7 +538,7 @@ d_complex_matrix_balance_back(
 }
 
 D_MATH_FN_KERNEL void
-d_complex_matrix_hermitian_eigensystem_c(
+d_internal_complex_matrix_hermitian_eigensystem_pure(
     struct dj_complex_dbl* _work,
     double*                _values,
     struct dj_complex_dbl* _vectors,
@@ -546,7 +546,7 @@ d_complex_matrix_hermitian_eigensystem_c(
     double                 _threshold
 )
 {
-    return d_complex_matrix_hermitian_eigensystem_c_dbl(_work,
+    return d_internal_complex_matrix_hermitian_eigensystem_pure_dbl(_work,
                                                         _values,
                                                         _vectors,
                                                         _n,
@@ -554,7 +554,7 @@ d_complex_matrix_hermitian_eigensystem_c(
 }
 
 D_MATH_FN_KERNEL void
-d_complex_matrix_balance_c(
+d_internal_complex_matrix_balance_pure(
     struct dj_complex_dbl* _a,
     size_t                 _n,
     size_t*                _perm,
@@ -563,11 +563,11 @@ d_complex_matrix_balance_c(
     size_t*                _ihi
 )
 {
-    return d_complex_matrix_balance_c_dbl(_a, _n, _perm, _scale, _ilo, _ihi);
+    return d_internal_complex_matrix_balance_pure_dbl(_a, _n, _perm, _scale, _ilo, _ihi);
 }
 
 D_MATH_FN_KERNEL void
-d_complex_matrix_hessenberg_q_c(
+d_internal_complex_matrix_hessenberg_q_pure(
     struct dj_complex_dbl* _h,
     size_t                 _n,
     size_t                 _ilo,
@@ -575,11 +575,11 @@ d_complex_matrix_hessenberg_q_c(
     struct dj_complex_dbl* _q
 )
 {
-    return d_complex_matrix_hessenberg_q_c_dbl(_h, _n, _ilo, _ihi, _q);
+    return d_internal_complex_matrix_hessenberg_q_pure_dbl(_h, _n, _ilo, _ihi, _q);
 }
 
 D_MATH_FN_KERNEL bool
-d_complex_matrix_schur_c(
+d_internal_complex_matrix_schur_pure(
     struct dj_complex_dbl* _h,
     size_t                 _n,
     size_t                 _ilo,
@@ -590,7 +590,7 @@ d_complex_matrix_schur_c(
     double                 _tol
 )
 {
-    return d_complex_matrix_schur_c_dbl(_h,
+    return d_internal_complex_matrix_schur_pure_dbl(_h,
                                         _n,
                                         _ilo,
                                         _ihi,
@@ -601,7 +601,7 @@ d_complex_matrix_schur_c(
 }
 
 D_MATH_FN_KERNEL void
-d_complex_matrix_schur_vectors_c(
+d_internal_complex_matrix_schur_vectors_pure(
     const struct dj_complex_dbl* _t,
     size_t                       _n,
     struct dj_complex_dbl*       _vr,
@@ -609,11 +609,11 @@ d_complex_matrix_schur_vectors_c(
     double*                      _norms
 )
 {
-    return d_complex_matrix_schur_vectors_c_dbl(_t, _n, _vr, _x, _norms);
+    return d_internal_complex_matrix_schur_vectors_pure_dbl(_t, _n, _vr, _x, _norms);
 }
 
 D_MATH_FN_KERNEL bool
-d_complex_matrix_eigensystem_c(
+d_internal_complex_matrix_eigensystem_pure(
     struct dj_complex_dbl* _a,
     size_t                 _n,
     struct dj_complex_dbl* _values,
@@ -625,7 +625,7 @@ d_complex_matrix_eigensystem_c(
     double                 _tol
 )
 {
-    return d_complex_matrix_eigensystem_c_dbl(_a,
+    return d_internal_complex_matrix_eigensystem_pure_dbl(_a,
                                               _n,
                                               _values,
                                               _vectors,
@@ -868,7 +868,7 @@ d_complex_matrix_balance_back(
 }
 
 D_MATH_FN_KERNEL void
-d_complex_matrix_hermitian_eigensystem_c(
+d_internal_complex_matrix_hermitian_eigensystem_pure(
     struct dj_complex_ldbl* _work,
     long double*            _values,
     struct dj_complex_ldbl* _vectors,
@@ -876,7 +876,7 @@ d_complex_matrix_hermitian_eigensystem_c(
     long double             _threshold
 )
 {
-    return d_complex_matrix_hermitian_eigensystem_c_ldbl(_work,
+    return d_internal_complex_matrix_hermitian_eigensystem_pure_ldbl(_work,
                                                          _values,
                                                          _vectors,
                                                          _n,
@@ -884,7 +884,7 @@ d_complex_matrix_hermitian_eigensystem_c(
 }
 
 D_MATH_FN_KERNEL void
-d_complex_matrix_balance_c(
+d_internal_complex_matrix_balance_pure(
     struct dj_complex_ldbl* _a,
     size_t                  _n,
     size_t*                 _perm,
@@ -893,11 +893,11 @@ d_complex_matrix_balance_c(
     size_t*                 _ihi
 )
 {
-    return d_complex_matrix_balance_c_ldbl(_a, _n, _perm, _scale, _ilo, _ihi);
+    return d_internal_complex_matrix_balance_pure_ldbl(_a, _n, _perm, _scale, _ilo, _ihi);
 }
 
 D_MATH_FN_KERNEL void
-d_complex_matrix_hessenberg_q_c(
+d_internal_complex_matrix_hessenberg_q_pure(
     struct dj_complex_ldbl* _h,
     size_t                  _n,
     size_t                  _ilo,
@@ -905,11 +905,11 @@ d_complex_matrix_hessenberg_q_c(
     struct dj_complex_ldbl* _q
 )
 {
-    return d_complex_matrix_hessenberg_q_c_ldbl(_h, _n, _ilo, _ihi, _q);
+    return d_internal_complex_matrix_hessenberg_q_pure_ldbl(_h, _n, _ilo, _ihi, _q);
 }
 
 D_MATH_FN_KERNEL bool
-d_complex_matrix_schur_c(
+d_internal_complex_matrix_schur_pure(
     struct dj_complex_ldbl* _h,
     size_t                  _n,
     size_t                  _ilo,
@@ -920,7 +920,7 @@ d_complex_matrix_schur_c(
     long double             _tol
 )
 {
-    return d_complex_matrix_schur_c_ldbl(_h,
+    return d_internal_complex_matrix_schur_pure_ldbl(_h,
                                          _n,
                                          _ilo,
                                          _ihi,
@@ -931,7 +931,7 @@ d_complex_matrix_schur_c(
 }
 
 D_MATH_FN_KERNEL void
-d_complex_matrix_schur_vectors_c(
+d_internal_complex_matrix_schur_vectors_pure(
     const struct dj_complex_ldbl* _t,
     size_t                        _n,
     struct dj_complex_ldbl*       _vr,
@@ -939,11 +939,11 @@ d_complex_matrix_schur_vectors_c(
     long double*                  _norms
 )
 {
-    return d_complex_matrix_schur_vectors_c_ldbl(_t, _n, _vr, _x, _norms);
+    return d_internal_complex_matrix_schur_vectors_pure_ldbl(_t, _n, _vr, _x, _norms);
 }
 
 D_MATH_FN_KERNEL bool
-d_complex_matrix_eigensystem_c(
+d_internal_complex_matrix_eigensystem_pure(
     struct dj_complex_ldbl* _a,
     size_t                  _n,
     struct dj_complex_ldbl* _values,
@@ -955,7 +955,7 @@ d_complex_matrix_eigensystem_c(
     long double             _tol
 )
 {
-    return d_complex_matrix_eigensystem_c_ldbl(_a,
+    return d_internal_complex_matrix_eigensystem_pure_ldbl(_a,
                                                _n,
                                                _values,
                                                _vectors,

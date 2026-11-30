@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/cpp/modules/math/linear_algebra/decomposition.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.11.29
 *******************************************************************************/
 
 /*
@@ -147,7 +147,7 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                d_decomp_qr_c(_q, _r, _m, _n, _v);
+                d_internal_decomp_qr_pure(_q, _r, _m, _n, _v);
             }
             else
             {
@@ -162,7 +162,7 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                return d_decomp_cholesky_c(_l, _a, _n);
+                return d_internal_decomp_cholesky_pure(_l, _a, _n);
             }
 
             return d_decomp_cholesky(_l, _a, _n);
@@ -174,7 +174,7 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                d_decomp_svd_c(_w, _u, _s, _v, _m, _n, _tol);
+                d_internal_decomp_svd_pure(_w, _u, _s, _v, _m, _n, _tol);
             }
             else
             {
@@ -190,7 +190,7 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                d_decomp_sym_eigensystem_c(_w, _values, _vectors, _n, _threshold);
+                d_internal_decomp_sym_eigensystem_pure(_w, _values, _vectors, _n, _threshold);
             }
             else
             {
@@ -206,7 +206,7 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                return d_decomp_eigenvalues_c(_h, _n, _values, _max_iter,
+                return d_internal_decomp_eigenvalues_pure(_h, _n, _values, _max_iter,
                                               _tol);
             }
 
@@ -219,7 +219,7 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                return d_decomp_eigenvector_c(_a, _n, _lambda, _lu, _perm,
+                return d_internal_decomp_eigenvector_pure(_a, _n, _lambda, _lu, _perm,
                                               _x, _y);
             }
 
@@ -238,7 +238,7 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                return d_decomp_eigensystem_c(_a, _n, _values, _vectors, _work,
+                return d_internal_decomp_eigensystem_pure(_a, _n, _values, _vectors, _work,
                                         _perm, _max_iter, _tol);
             }
 
@@ -249,7 +249,7 @@ NS_INTERNAL
         static constexpr void
         qr(T* _q, T* _r, std::size_t _m, std::size_t _n, T* _v) noexcept
         {
-            d_decomp_qr_c(_q, _r, _m, _n, _v);
+            d_internal_decomp_qr_pure(_q, _r, _m, _n, _v);
 
             return;
         }
@@ -257,14 +257,14 @@ NS_INTERNAL
         static constexpr bool
         cholesky(T* _l, const T* _a, std::size_t _n) noexcept
         {
-            return d_decomp_cholesky_c(_l, _a, _n);
+            return d_internal_decomp_cholesky_pure(_l, _a, _n);
         }
 
         static constexpr void
         svd(T* _w, T* _u, T* _s, T* _v, std::size_t _m, std::size_t _n,
             T _tol) noexcept
         {
-            d_decomp_svd_c(_w, _u, _s, _v, _m, _n, _tol);
+            d_internal_decomp_svd_pure(_w, _u, _s, _v, _m, _n, _tol);
 
             return;
         }
@@ -273,7 +273,7 @@ NS_INTERNAL
         sym_eigen(T* _w, T* _values, T* _vectors, std::size_t _n,
                   T _threshold) noexcept
         {
-            d_decomp_sym_eigensystem_c(_w, _values, _vectors, _n, _threshold);
+            d_internal_decomp_sym_eigensystem_pure(_w, _values, _vectors, _n, _threshold);
 
             return;
         }
@@ -282,14 +282,14 @@ NS_INTERNAL
         eigenvalues(T* _h, std::size_t _n, T* _values, std::size_t _max_iter,
                     T _tol) noexcept
         {
-            return d_decomp_eigenvalues_c(_h, _n, _values, _max_iter, _tol);
+            return d_internal_decomp_eigenvalues_pure(_h, _n, _values, _max_iter, _tol);
         }
 
         static constexpr bool
         eigenvector(const T* _a, std::size_t _n, T _lambda, T* _lu,
                     std::size_t* _perm, T* _x, T* _y) noexcept
         {
-            return d_decomp_eigenvector_c(_a, _n, _lambda, _lu, _perm, _x,
+            return d_internal_decomp_eigenvector_pure(_a, _n, _lambda, _lu, _perm, _x,
                                           _y);
         }
 
@@ -303,7 +303,7 @@ NS_INTERNAL
               std::size_t                          _max_iter,
               T                                    _tol) noexcept
         {
-            return d_decomp_eigensystem_c(_a, _n, _values, _vectors, _work, _perm,
+            return d_internal_decomp_eigensystem_pure(_a, _n, _values, _vectors, _work, _perm,
                                     _max_iter, _tol);
         }
 #else

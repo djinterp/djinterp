@@ -26,8 +26,8 @@
 *     operands modelling `expression`, so every node type composes and adding
 *     a new node type needs zero new operators. Scalars auto-lift to constant.
 *   - Transcendentals evaluate by the C core's correctly rounded or
-*     faithful `_c` kernels, d_math_exp_c, d_math_sin_c, d_math_cos_c,
-*     d_math_tan_c and d_math_sqrt_c, at compile time and at run time alike,
+*     faithful `_c` kernels, d_internal_math_exp_pure, d_internal_math_sin_pure, d_internal_math_cos_pure,
+*     d_internal_math_tan_pure and d_internal_math_sqrt_pure, at compile time and at run time alike,
 *     so that one call has one answer at every level (N3, S430); abs is
 *     exact.
 *
@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/cpp/modules/math/expression.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                                created: TBA
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.11.29
 *******************************************************************************/
 
 /*
@@ -102,10 +102,10 @@ TABLE OF CONTENTS
 #include <cstddef>      // std::size_t
 #include <type_traits>  // std::enable_if, std::is_base_of, std::decay
 // djinterp
-#include "../../../c/modules/math/circular.h"     // the double sin_c, cos_c
-#include "../../../c/modules/math/elementary.h"   // d_math_sqrt_c, sin_c, cos_c
-#include "../../../c/modules/math/exponential.h"  // d_math_exp_c
-#include "../../../c/modules/math/tangent.h"      // d_math_tan_c
+#include "../../../c/modules/math/circular.h"     // ours of double's sin and cos
+#include "../../../c/modules/math/elementary.h"   // ours of sqrt, sin and cos
+#include "../../../c/modules/math/exponential.h"  // d_internal_math_exp_pure
+#include "../../../c/modules/math/tangent.h"      // d_internal_math_tan_pure
 
 
 // D_INLINE_VAR: `inline` for namespace-scope constexpr variables under C++17+
@@ -288,7 +288,7 @@ NS_INTERNAL
         template<typename X>
         static D_CONSTEXPR_CPP14 double apply(X _x)
         {
-            return d_math_exp_c(static_cast<double>(_x));
+            return d_internal_math_exp_pure(static_cast<double>(_x));
         }
     };
 
@@ -297,7 +297,7 @@ NS_INTERNAL
         template<typename X>
         static D_CONSTEXPR_CPP14 double apply(X _x)
         {
-            return d_math_sin_c(static_cast<double>(_x));
+            return d_internal_math_sin_pure(static_cast<double>(_x));
         }
     };
 
@@ -306,7 +306,7 @@ NS_INTERNAL
         template<typename X>
         static D_CONSTEXPR_CPP14 double apply(X _x)
         {
-            return d_math_cos_c(static_cast<double>(_x));
+            return d_internal_math_cos_pure(static_cast<double>(_x));
         }
     };
 
@@ -315,7 +315,7 @@ NS_INTERNAL
         template<typename X>
         static D_CONSTEXPR_CPP14 double apply(X _x)
         {
-            return d_math_tan_c(static_cast<double>(_x));
+            return d_internal_math_tan_pure(static_cast<double>(_x));
         }
     };
 
@@ -324,7 +324,7 @@ NS_INTERNAL
         template<typename X>
         static D_CONSTEXPR_CPP14 double apply(X _x)
         {
-            return d_math_sqrt_c(static_cast<double>(_x));
+            return d_internal_math_sqrt_pure(static_cast<double>(_x));
         }
     };
 

@@ -46,15 +46,15 @@ TABLE OF CONTENTS
                              // limits
 #include <stddef.h>          // size_t
 // djinterp
-#include "./complex_number.h"          // struct dj_complex_*, its arithmetic
-#include "./decomp.h"        // d_internal_decomp_*_hypot, _cnorm and
-                             // _scaling: the real helpers
-#include "./elementary.h"    // d_math_*_sqrt and its _c form,
-                             // d_internal_math_*_abs, d_internal_math_*_nan
-#include "./float_order.h"   // d_internal_math_*_binade_of,
-                             // d_internal_math_*_pow2
-#include "./math_common.h"   // D_MATH_FN, D_MATH_FN_KERNEL
-#include "./vector.h"           // d_internal_vector_*_acc_*: the compensated sums
+#include "./complex_number.h"  // struct dj_complex_*, its arithmetic
+#include "./decomp.h"          // d_internal_decomp_hypot_*, _cnorm_* and
+                               // _scaling_of_*: the real helpers
+#include "./elementary.h"      // d_math_sqrt_*, d_internal_math_sqrt_pure_*,
+                               // d_internal_math_abs_*, _nan_*
+#include "./float_order.h"     // d_internal_math_binade_of_*, _pow2_*
+#include "./math_common.h"     // D_MATH_FN, D_MATH_FN_KERNEL
+#include "./vector.h"          // d_internal_vector_acc_*: the compensated
+                               // sums
 #include "../../../config/c/modules/math/cfg_mat.h"  // D_CFG_MATH_MATRIX_*
 
 // no multiply and add fused by the compiler in this header, where it can be
@@ -1101,7 +1101,7 @@ d_complex_matrix_solve_dbl(
 // A Hermitian matrix's eigenvalues, real, and its eigenvectors, unitary, by
 // the cyclic Jacobi method with complex rotations (S269): decomp.h's real
 // symmetric method with each pair's phase taken out first. What takes a root
-// comes twice: the _c form a constant expression from C++14, the plain one
+// comes twice: the pure form a constant expression from C++14, the plain one
 // on the C library's root, the same bit for bit.
 
 // gcc's -Warray-bounds is set aside for this section's kernels, and restored
@@ -1116,10 +1116,10 @@ d_complex_matrix_solve_dbl(
 #endif
 
 
-// d_complex_matrix_hermitian_eigensystem_c_dbl
+// d_internal_complex_matrix_hermitian_eigensystem_pure_dbl
 //   the eigenvalues and eigenvectors of the Hermitian n-by-n _work by the
 // cyclic Jacobi method with complex rotations, as decomp.h's
-// d_decomp_sym_eigensystem_c_dbl finds a symmetric matrix's: sweeps of rotations,
+// d_internal_decomp_sym_eigensystem_pure_dbl finds a symmetric matrix's: sweeps of rotations,
 // each annihilating an off-diagonal pair - its phase u = a_pq / |a_pq| taken
 // out by the unitary diag(1, conj(u)) on q, then the real rotation of the
 // pair [a_pp, |a_pq|; |a_pq|, a_qq] - until the off-diagonal part's norm is
@@ -1127,9 +1127,9 @@ d_complex_matrix_solve_dbl(
 // n-by-n identity on entry, receives the eigenvectors as columns, a unitary
 // matrix; _values the eigenvalues, the diagonal's real parts, ascending
 // (the first smallest, among equals), the columns following. A real
-// symmetric matrix gets d_decomp_sym_eigensystem_c_dbl's values bit for bit.
+// symmetric matrix gets d_internal_decomp_sym_eigensystem_pure_dbl's values bit for bit.
 D_MATH_FN_KERNEL void
-d_complex_matrix_hermitian_eigensystem_c_dbl(
+d_internal_complex_matrix_hermitian_eigensystem_pure_dbl(
     struct dj_complex_dbl* _work,
     double*                _values,
     struct dj_complex_dbl* _vectors,
@@ -1161,7 +1161,7 @@ d_complex_matrix_hermitian_eigensystem_c_dbl(
         }
 
         // the off-diagonal part is small enough: converged
-        if (d_math_sqrt_c_dbl(off_sq) <= _threshold)
+        if (d_internal_math_sqrt_pure_dbl(off_sq) <= _threshold)
         {
             break;
         }
@@ -1179,7 +1179,7 @@ d_complex_matrix_hermitian_eigensystem_c_dbl(
                 }
 
                 {
-                    const double r     = d_internal_decomp_hypot_c_dbl(
+                    const double r     = d_internal_decomp_hypot_pure_dbl(
                                           apq.part[0], apq.part[1]);
                     const struct dj_complex_dbl u =
                         d_complex_make_dbl(apq.part[0] / r, apq.part[1] / r);
@@ -1211,7 +1211,7 @@ d_complex_matrix_hermitian_eigensystem_c_dbl(
                                                           : (double)-1;
                         const double tt   = theta * theta;
                         const double one  = tt + (double)1;
-                        const double root = d_math_sqrt_c_dbl(one);
+                        const double root = d_internal_math_sqrt_pure_dbl(one);
                         const double mag  = d_internal_math_abs_dbl(theta);
                         const double den  = mag + root;
 
@@ -1221,7 +1221,7 @@ d_complex_matrix_hermitian_eigensystem_c_dbl(
                     {
                         const double tt   = t * t;
                         const double one  = tt + (double)1;
-                        const double root = d_math_sqrt_c_dbl(one);
+                        const double root = d_internal_math_sqrt_pure_dbl(one);
 
                         c = (double)1 / root;
                         s = t * c;
@@ -1332,7 +1332,7 @@ d_complex_matrix_hermitian_eigensystem_c_dbl(
 
 
 
-// d_complex_matrix_hermitian_eigensystem_dbl
+// d_internal_complex_matrix_hermitian_eigensystem_lib_dbl
 //   the eigenvalues and eigenvectors of the Hermitian n-by-n _work by the
 // cyclic Jacobi method with complex rotations, as decomp.h's
 // d_decomp_sym_eigensystem_dbl finds a symmetric matrix's: sweeps of rotations,
@@ -1345,7 +1345,7 @@ d_complex_matrix_hermitian_eigensystem_c_dbl(
 // (the first smallest, among equals), the columns following. A real
 // symmetric matrix gets d_decomp_sym_eigensystem_dbl's values bit for bit.
 D_MATH_FN_KERNEL_RT void
-d_complex_matrix_hermitian_eigensystem_dbl(
+d_internal_complex_matrix_hermitian_eigensystem_lib_dbl(
     struct dj_complex_dbl* _work,
     double*                _values,
     struct dj_complex_dbl* _vectors,
@@ -1544,6 +1544,37 @@ d_complex_matrix_hermitian_eigensystem_dbl(
     }
 
     return;
+}
+
+// d_complex_matrix_hermitian_eigensystem_dbl
+//   function: ours, d_internal_complex_matrix_hermitian_eigensystem_pure_dbl,
+// or the C library's body,
+// d_internal_complex_matrix_hermitian_eigensystem_lib_dbl, as
+// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
+// (S536).
+D_MATH_FN_EITHER void
+d_complex_matrix_hermitian_eigensystem_dbl(
+    struct dj_complex_dbl* _work,
+    double*                _values,
+    struct dj_complex_dbl* _vectors,
+    size_t                 _n,
+    double                 _threshold
+)
+{
+#if D_MATH_OURS
+    d_internal_complex_matrix_hermitian_eigensystem_pure_dbl(_work, _values, _vectors, _n, _threshold);
+    return;
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        d_internal_complex_matrix_hermitian_eigensystem_pure_dbl(_work, _values, _vectors, _n, _threshold);
+        return;
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    d_internal_complex_matrix_hermitian_eigensystem_lib_dbl(_work, _values, _vectors, _n, _threshold);
+    return;
+#endif  // D_MATH_OURS
 }
 
 // gcc's diagnostic restored for the part after

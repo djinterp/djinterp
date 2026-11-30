@@ -42,10 +42,10 @@ TABLE OF CONTENTS
 #include <float.h>           // DBL_MAX_EXP ... LDBL_MIN_EXP: the scaling
 #include <stddef.h>          // size_t
 // djinterp
-#include "./elementary.h"    // d_math_*_sqrt, _sqrt_c, _acos, _acos_c,
-                             // the long double pairs, *_round_pair
-#include "./float_order.h"   // d_internal_math_*_binade_of,
-                             // d_internal_math_*_pow2: the scaling
+#include "./elementary.h"    // d_math_sqrt_*, _acos_* and ours, the long
+                             // double pairs, d_internal_math_round_pair_*
+#include "./float_order.h"   // d_internal_math_binade_of_*, _pow2_*: the
+                             // scaling
 #include "./math_common.h"   // D_MATH_FN
 // the parts before this one whose names it uses
 #include "./vector_f.h"
@@ -253,15 +253,15 @@ d_vector_norm_squared(
 }
 
 D_MATH_FN float
-d_vector_norm_c(
+d_internal_vector_norm_pure(
     const float* _a,
     size_t       _count
 )
 {
-    return d_vector_norm_c_f(_a, _count);
+    return d_internal_vector_norm_pure_f(_a, _count);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_vector_norm(
     const float* _a,
     size_t       _count
@@ -281,16 +281,16 @@ d_vector_distance_squared(
 }
 
 D_MATH_FN float
-d_vector_distance_c(
+d_internal_vector_distance_pure(
     const float* _a,
     const float* _b,
     size_t       _count
 )
 {
-    return d_vector_distance_c_f(_a, _b, _count);
+    return d_internal_vector_distance_pure_f(_a, _b, _count);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_vector_distance(
     const float* _a,
     const float* _b,
@@ -301,16 +301,16 @@ d_vector_distance(
 }
 
 D_MATH_FN void
-d_vector_normalize_c(
+d_internal_vector_normalize_pure(
     float*       _out,
     const float* _a,
     size_t       _count
 )
 {
-    return d_vector_normalize_c_f(_out, _a, _count);
+    return d_internal_vector_normalize_pure_f(_out, _a, _count);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_vector_normalize(
     float*       _out,
     const float* _a,
@@ -343,16 +343,16 @@ d_vector_reject(
 }
 
 D_MATH_FN float
-d_vector_cos_angle_c(
+d_internal_vector_cos_angle_pure(
     const float* _a,
     const float* _b,
     size_t       _count
 )
 {
-    return d_vector_cos_angle_c_f(_a, _b, _count);
+    return d_internal_vector_cos_angle_pure_f(_a, _b, _count);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_vector_cos_angle(
     const float* _a,
     const float* _b,
@@ -363,16 +363,16 @@ d_vector_cos_angle(
 }
 
 D_MATH_FN float
-d_vector_angle_c(
+d_internal_vector_angle_pure(
     const float* _a,
     const float* _b,
     size_t       _count
 )
 {
-    return d_vector_angle_c_f(_a, _b, _count);
+    return d_internal_vector_angle_pure_f(_a, _b, _count);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_vector_angle(
     const float* _a,
     const float* _b,
@@ -665,15 +665,15 @@ d_vector_norm_squared(
 }
 
 D_MATH_FN double
-d_vector_norm_c(
+d_internal_vector_norm_pure(
     const double* _a,
     size_t        _count
 )
 {
-    return d_vector_norm_c_dbl(_a, _count);
+    return d_internal_vector_norm_pure_dbl(_a, _count);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_vector_norm(
     const double* _a,
     size_t        _count
@@ -693,16 +693,16 @@ d_vector_distance_squared(
 }
 
 D_MATH_FN double
-d_vector_distance_c(
+d_internal_vector_distance_pure(
     const double* _a,
     const double* _b,
     size_t        _count
 )
 {
-    return d_vector_distance_c_dbl(_a, _b, _count);
+    return d_internal_vector_distance_pure_dbl(_a, _b, _count);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_vector_distance(
     const double* _a,
     const double* _b,
@@ -713,16 +713,16 @@ d_vector_distance(
 }
 
 D_MATH_FN void
-d_vector_normalize_c(
+d_internal_vector_normalize_pure(
     double*       _out,
     const double* _a,
     size_t        _count
 )
 {
-    return d_vector_normalize_c_dbl(_out, _a, _count);
+    return d_internal_vector_normalize_pure_dbl(_out, _a, _count);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_vector_normalize(
     double*       _out,
     const double* _a,
@@ -755,16 +755,16 @@ d_vector_reject(
 }
 
 D_MATH_FN double
-d_vector_cos_angle_c(
+d_internal_vector_cos_angle_pure(
     const double* _a,
     const double* _b,
     size_t        _count
 )
 {
-    return d_vector_cos_angle_c_dbl(_a, _b, _count);
+    return d_internal_vector_cos_angle_pure_dbl(_a, _b, _count);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_vector_cos_angle(
     const double* _a,
     const double* _b,
@@ -775,16 +775,16 @@ d_vector_cos_angle(
 }
 
 D_MATH_FN double
-d_vector_angle_c(
+d_internal_vector_angle_pure(
     const double* _a,
     const double* _b,
     size_t        _count
 )
 {
-    return d_vector_angle_c_dbl(_a, _b, _count);
+    return d_internal_vector_angle_pure_dbl(_a, _b, _count);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_vector_angle(
     const double* _a,
     const double* _b,
@@ -1077,15 +1077,15 @@ d_vector_norm_squared(
 }
 
 D_MATH_FN long double
-d_vector_norm_c(
+d_internal_vector_norm_pure(
     const long double* _a,
     size_t             _count
 )
 {
-    return d_vector_norm_c_ldbl(_a, _count);
+    return d_internal_vector_norm_pure_ldbl(_a, _count);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_vector_norm(
     const long double* _a,
     size_t             _count
@@ -1105,16 +1105,16 @@ d_vector_distance_squared(
 }
 
 D_MATH_FN long double
-d_vector_distance_c(
+d_internal_vector_distance_pure(
     const long double* _a,
     const long double* _b,
     size_t             _count
 )
 {
-    return d_vector_distance_c_ldbl(_a, _b, _count);
+    return d_internal_vector_distance_pure_ldbl(_a, _b, _count);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_vector_distance(
     const long double* _a,
     const long double* _b,
@@ -1125,16 +1125,16 @@ d_vector_distance(
 }
 
 D_MATH_FN void
-d_vector_normalize_c(
+d_internal_vector_normalize_pure(
     long double*       _out,
     const long double* _a,
     size_t             _count
 )
 {
-    return d_vector_normalize_c_ldbl(_out, _a, _count);
+    return d_internal_vector_normalize_pure_ldbl(_out, _a, _count);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_vector_normalize(
     long double*       _out,
     const long double* _a,
@@ -1167,16 +1167,16 @@ d_vector_reject(
 }
 
 D_MATH_FN long double
-d_vector_cos_angle_c(
+d_internal_vector_cos_angle_pure(
     const long double* _a,
     const long double* _b,
     size_t             _count
 )
 {
-    return d_vector_cos_angle_c_ldbl(_a, _b, _count);
+    return d_internal_vector_cos_angle_pure_ldbl(_a, _b, _count);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_vector_cos_angle(
     const long double* _a,
     const long double* _b,
@@ -1187,16 +1187,16 @@ d_vector_cos_angle(
 }
 
 D_MATH_FN long double
-d_vector_angle_c(
+d_internal_vector_angle_pure(
     const long double* _a,
     const long double* _b,
     size_t             _count
 )
 {
-    return d_vector_angle_c_ldbl(_a, _b, _count);
+    return d_internal_vector_angle_pure_ldbl(_a, _b, _count);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_vector_angle(
     const long double* _a,
     const long double* _b,

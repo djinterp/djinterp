@@ -41,11 +41,11 @@ TABLE OF CONTENTS
 #define DJINTERP_C_MATH_COORD_F_H 1
 
 // djinterp
-#include "./circular.h"      // d_math_sin_dbl, _cos and their _c forms, double's
-#include "./elementary.h"    // d_math_*_sqrt, _sin, _cos and their _c forms
+#include "./circular.h"      // d_math_sin_dbl, _cos_dbl and ours, double's
+#include "./elementary.h"    // d_math_sqrt_*, _sin_*, _cos_* and ours
 #include "./math_common.h"   // D_MATH_FN
-#include "./remainder.h"     // d_math_*_fmod_c
-#include "./tangent.h"       // d_math_*_atan2 and its _c form
+#include "./remainder.h"     // d_math_fmod_*
+#include "./tangent.h"       // d_math_atan2_* and ours
 
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
@@ -67,7 +67,7 @@ TABLE OF CONTENTS
 
 // 1.1    Angles and canonical forms
 //------------------------------------------------------------------------------
-// Exact: the remainder is fmod_c's, which is fmod's, so one form serves.
+// Exact: the remainder is fmod_pure's, which is fmod's, so one form serves.
 
 // d_coord_normalize_angle_f
 //   _angle in [0, 2 pi): its remainder by 2 pi, a negative one moved up.
@@ -77,7 +77,7 @@ d_coord_normalize_angle_f(
 )
 {
     const float two_pi = (float)2 * (float)3.14159265358979323846L;
-    float       result = d_math_fmod_c_f(_angle, two_pi);
+    float       result = d_internal_math_fmod_pure_f(_angle, two_pi);
 
     // a negative remainder: one turn up
     if (result < (float)0)
@@ -161,7 +161,7 @@ d_coord_spherical_canonicalize_f(
         t = pi - t;
     }
 
-    t = d_math_fmod_c_f(t, two_pi);
+    t = d_internal_math_fmod_pure_f(t, two_pi);
 
     // a negative remainder: one turn up
     if (t < (float)0)
@@ -176,7 +176,7 @@ d_coord_spherical_canonicalize_f(
         f += pi;
     }
 
-    f = d_math_fmod_c_f(f, two_pi);
+    f = d_internal_math_fmod_pure_f(f, two_pi);
 
     // a negative remainder: one turn up
     if (f < (float)0)
@@ -193,20 +193,20 @@ d_coord_spherical_canonicalize_f(
 
 // 1.2    Conversions, distances, measures
 //------------------------------------------------------------------------------
-// Each needs a root or a sine, and comes twice: the _c form a constant
+// Each needs a root or a sine, and comes twice: the pure form a constant
 // expression from C++14, the plain one on the C library's.
 
-// d_coord_polar_to_cartesian_c_f
+// d_internal_coord_polar_to_cartesian_pure_f
 //   _out = (r cos theta, r sin theta).
 D_MATH_FN void
-d_coord_polar_to_cartesian_c_f(
+d_internal_coord_polar_to_cartesian_pure_f(
     float*       _out,
     const float* _p
 )
 {
     const float r = _p[0];
-    const float c = d_math_cos_c_f(_p[1]);
-    const float s = d_math_sin_c_f(_p[1]);
+    const float c = d_internal_math_cos_pure_f(_p[1]);
+    const float s = d_internal_math_sin_pure_f(_p[1]);
 
     _out[0] = r * c;
     _out[1] = r * s;
@@ -214,10 +214,10 @@ d_coord_polar_to_cartesian_c_f(
     return;
 }
 
-// d_coord_polar_from_cartesian_c_f
+// d_internal_coord_polar_from_cartesian_pure_f
 //   _out = (sqrt(x^2 + y^2), atan2(y, x)).
 D_MATH_FN void
-d_coord_polar_from_cartesian_c_f(
+d_internal_coord_polar_from_cartesian_pure_f(
     float*       _out,
     const float* _c
 )
@@ -228,16 +228,16 @@ d_coord_polar_from_cartesian_c_f(
     const float yy  = y * y;
     const float sum = xx + yy;
 
-    _out[0] = d_math_sqrt_c_f(sum);
-    _out[1] = d_math_atan2_c_f(y, x);
+    _out[0] = d_internal_math_sqrt_pure_f(sum);
+    _out[1] = d_internal_math_atan2_pure_f(y, x);
 
     return;
 }
 
-// d_coord_polar_distance_c_f
+// d_internal_coord_polar_distance_pure_f
 //   sqrt(r1^2 + r2^2 - 2 r1 r2 cos(theta1 - theta2)), the law of cosines.
 D_MATH_FN float
-d_coord_polar_distance_c_f(
+d_internal_coord_polar_distance_pure_f(
     const float* _a,
     const float* _b
 )
@@ -250,23 +250,23 @@ d_coord_polar_distance_c_f(
     const float s    = p1 + p2;
     const float q1   = (float)2 * r1;
     const float q2   = q1 * r2;
-    const float q3   = q2 * d_math_cos_c_f(dt);
+    const float q3   = q2 * d_internal_math_cos_pure_f(dt);
     const float diff = s - q3;
 
-    return d_math_sqrt_c_f(diff);
+    return d_internal_math_sqrt_pure_f(diff);
 }
 
-// d_coord_cylindrical_to_cartesian_c_f
+// d_internal_coord_cylindrical_to_cartesian_pure_f
 //   _out = (rho cos phi, rho sin phi, z).
 D_MATH_FN void
-d_coord_cylindrical_to_cartesian_c_f(
+d_internal_coord_cylindrical_to_cartesian_pure_f(
     float*       _out,
     const float* _p
 )
 {
     const float r = _p[0];
-    const float c = d_math_cos_c_f(_p[1]);
-    const float s = d_math_sin_c_f(_p[1]);
+    const float c = d_internal_math_cos_pure_f(_p[1]);
+    const float s = d_internal_math_sin_pure_f(_p[1]);
     const float z = _p[2];
 
     _out[0] = r * c;
@@ -276,10 +276,10 @@ d_coord_cylindrical_to_cartesian_c_f(
     return;
 }
 
-// d_coord_cylindrical_from_cartesian_c_f
+// d_internal_coord_cylindrical_from_cartesian_pure_f
 //   _out = (sqrt(x^2 + y^2), atan2(y, x), z).
 D_MATH_FN void
-d_coord_cylindrical_from_cartesian_c_f(
+d_internal_coord_cylindrical_from_cartesian_pure_f(
     float*       _out,
     const float* _c
 )
@@ -291,17 +291,17 @@ d_coord_cylindrical_from_cartesian_c_f(
     const float yy  = y * y;
     const float sum = xx + yy;
 
-    _out[0] = d_math_sqrt_c_f(sum);
-    _out[1] = d_math_atan2_c_f(y, x);
+    _out[0] = d_internal_math_sqrt_pure_f(sum);
+    _out[1] = d_internal_math_atan2_pure_f(y, x);
     _out[2] = z;
 
     return;
 }
 
-// d_coord_cylindrical_to_spherical_c_f
+// d_internal_coord_cylindrical_to_spherical_pure_f
 //   _out = (sqrt(rho^2 + z^2), atan2(rho, z), phi).
 D_MATH_FN void
-d_coord_cylindrical_to_spherical_c_f(
+d_internal_coord_cylindrical_to_spherical_pure_f(
     float*       _out,
     const float* _p
 )
@@ -313,24 +313,24 @@ d_coord_cylindrical_to_spherical_c_f(
     const float zz  = z * z;
     const float sum = rr + zz;
 
-    _out[0] = d_math_sqrt_c_f(sum);
-    _out[1] = d_math_atan2_c_f(r, z);
+    _out[0] = d_internal_math_sqrt_pure_f(sum);
+    _out[1] = d_internal_math_atan2_pure_f(r, z);
     _out[2] = f;
 
     return;
 }
 
-// d_coord_spherical_to_cylindrical_c_f
+// d_internal_coord_spherical_to_cylindrical_pure_f
 //   _out = (r sin theta, phi, r cos theta).
 D_MATH_FN void
-d_coord_spherical_to_cylindrical_c_f(
+d_internal_coord_spherical_to_cylindrical_pure_f(
     float*       _out,
     const float* _p
 )
 {
     const float r = _p[0];
-    const float s = d_math_sin_c_f(_p[1]);
-    const float c = d_math_cos_c_f(_p[1]);
+    const float s = d_internal_math_sin_pure_f(_p[1]);
+    const float c = d_internal_math_cos_pure_f(_p[1]);
     const float f = _p[2];
 
     _out[0] = r * s;
@@ -340,10 +340,10 @@ d_coord_spherical_to_cylindrical_c_f(
     return;
 }
 
-// d_coord_cylindrical_distance_c_f
+// d_internal_coord_cylindrical_distance_pure_f
 //   sqrt(r1^2 + r2^2 - 2 r1 r2 cos(phi1 - phi2) + (z1 - z2)^2).
 D_MATH_FN float
-d_coord_cylindrical_distance_c_f(
+d_internal_coord_cylindrical_distance_pure_f(
     const float* _a,
     const float* _b
 )
@@ -357,18 +357,18 @@ d_coord_cylindrical_distance_c_f(
     const float s    = p1 + p2;
     const float q1   = (float)2 * r1;
     const float q2   = q1 * r2;
-    const float q3   = q2 * d_math_cos_c_f(dp);
+    const float q3   = q2 * d_internal_math_cos_pure_f(dp);
     const float diff = s - q3;
     const float zz   = dz * dz;
     const float all  = diff + zz;
 
-    return d_math_sqrt_c_f(all);
+    return d_internal_math_sqrt_pure_f(all);
 }
 
-// d_coord_cylindrical_norm_c_f
+// d_internal_coord_cylindrical_norm_pure_f
 //   sqrt(rho^2 + z^2), the distance from the origin.
 D_MATH_FN float
-d_coord_cylindrical_norm_c_f(
+d_internal_coord_cylindrical_norm_pure_f(
     const float* _p
 )
 {
@@ -376,22 +376,22 @@ d_coord_cylindrical_norm_c_f(
     const float zz  = _p[2] * _p[2];
     const float sum = rr + zz;
 
-    return d_math_sqrt_c_f(sum);
+    return d_internal_math_sqrt_pure_f(sum);
 }
 
-// d_coord_spherical_to_cartesian_c_f
+// d_internal_coord_spherical_to_cartesian_pure_f
 //   _out = (r sin theta cos phi, r sin theta sin phi, r cos theta).
 D_MATH_FN void
-d_coord_spherical_to_cartesian_c_f(
+d_internal_coord_spherical_to_cartesian_pure_f(
     float*       _out,
     const float* _p
 )
 {
     const float r   = _p[0];
-    const float st  = d_math_sin_c_f(_p[1]);
-    const float ct  = d_math_cos_c_f(_p[1]);
-    const float cp  = d_math_cos_c_f(_p[2]);
-    const float sp  = d_math_sin_c_f(_p[2]);
+    const float st  = d_internal_math_sin_pure_f(_p[1]);
+    const float ct  = d_internal_math_cos_pure_f(_p[1]);
+    const float cp  = d_internal_math_cos_pure_f(_p[2]);
+    const float sp  = d_internal_math_sin_pure_f(_p[2]);
     const float rst = r * st;
 
     _out[0] = rst * cp;
@@ -401,13 +401,13 @@ d_coord_spherical_to_cartesian_c_f(
     return;
 }
 
-// d_coord_spherical_from_cartesian_c_f
+// d_internal_coord_spherical_from_cartesian_pure_f
 //   _out = (r, atan2(sqrt(x^2 + y^2), z), atan2(y, x)), r = sqrt(x^2 + y^2 +
 // z^2); the origin for the origin. The polar angle is an arc-tangent, not
 // acos(z / r): near a pole acos's slope is unbounded, and a float point a
 // thousandth of a radian from the pole lost two percent of its angle.
 D_MATH_FN void
-d_coord_spherical_from_cartesian_c_f(
+d_internal_coord_spherical_from_cartesian_pure_f(
     float*       _out,
     const float* _c
 )
@@ -420,7 +420,7 @@ d_coord_spherical_from_cartesian_c_f(
     const float zz  = z * z;
     const float xy  = xx + yy;
     const float sum = xy + zz;
-    const float r   = d_math_sqrt_c_f(sum);
+    const float r   = d_internal_math_sqrt_pure_f(sum);
 
     // the origin has no angles: the origin
     if (r == (float)0)
@@ -433,20 +433,20 @@ d_coord_spherical_from_cartesian_c_f(
     }
 
     {
-        const float rho = d_math_sqrt_c_f(xy);
+        const float rho = d_internal_math_sqrt_pure_f(xy);
 
         _out[0] = r;
-        _out[1] = d_math_atan2_c_f(rho, z);
-        _out[2] = d_math_atan2_c_f(y, x);
+        _out[1] = d_internal_math_atan2_pure_f(rho, z);
+        _out[2] = d_internal_math_atan2_pure_f(y, x);
     }
 
     return;
 }
 
-// d_coord_spherical_distance_c_f
+// d_internal_coord_spherical_distance_pure_f
 //   the distance between two points, through their cartesian forms.
 D_MATH_FN float
-d_coord_spherical_distance_c_f(
+d_internal_coord_spherical_distance_pure_f(
     const float* _a,
     const float* _b
 )
@@ -454,8 +454,8 @@ d_coord_spherical_distance_c_f(
     float ca[3] = { (float)0, (float)0, (float)0 };
     float cb[3] = { (float)0, (float)0, (float)0 };
 
-    d_coord_spherical_to_cartesian_c_f(ca, _a);
-    d_coord_spherical_to_cartesian_c_f(cb, _b);
+    d_internal_coord_spherical_to_cartesian_pure_f(ca, _a);
+    d_internal_coord_spherical_to_cartesian_pure_f(cb, _b);
 
     {
         const float dx  = ca[0] - cb[0];
@@ -467,26 +467,26 @@ d_coord_spherical_distance_c_f(
         const float xy  = xx + yy;
         const float sum = xy + zz;
 
-        return d_math_sqrt_c_f(sum);
+        return d_internal_math_sqrt_pure_f(sum);
     }
 }
 
-// d_coord_spherical_angular_distance_c_f
+// d_internal_coord_spherical_angular_distance_pure_f
 //   the angle between two directions, by the Vincenty form: atan2 of the
 // cross product's length over the dot product, accurate at every angle.
 D_MATH_FN float
-d_coord_spherical_angular_distance_c_f(
+d_internal_coord_spherical_angular_distance_pure_f(
     const float* _a,
     const float* _b
 )
 {
-    const float st1 = d_math_sin_c_f(_a[1]);
-    const float ct1 = d_math_cos_c_f(_a[1]);
-    const float st2 = d_math_sin_c_f(_b[1]);
-    const float ct2 = d_math_cos_c_f(_b[1]);
+    const float st1 = d_internal_math_sin_pure_f(_a[1]);
+    const float ct1 = d_internal_math_cos_pure_f(_a[1]);
+    const float st2 = d_internal_math_sin_pure_f(_b[1]);
+    const float ct2 = d_internal_math_cos_pure_f(_b[1]);
     const float dp  = _a[2] - _b[2];
-    const float cdp = d_math_cos_c_f(dp);
-    const float sdp = d_math_sin_c_f(dp);
+    const float cdp = d_internal_math_cos_pure_f(dp);
+    const float sdp = d_internal_math_sin_pure_f(dp);
     // n1 = st2 sdp; n2 = st1 ct2 - ct1 st2 cdp
     const float n1  = st2 * sdp;
     const float a1  = st1 * ct2;
@@ -496,26 +496,26 @@ d_coord_spherical_angular_distance_c_f(
     const float n11 = n1 * n1;
     const float n22 = n2 * n2;
     const float nn  = n11 + n22;
-    const float num = d_math_sqrt_c_f(nn);
+    const float num = d_internal_math_sqrt_pure_f(nn);
     // den = ct1 ct2 + st1 st2 cdp
     const float c12 = ct1 * ct2;
     const float s12 = st1 * st2;
     const float s3  = s12 * cdp;
     const float den = c12 + s3;
 
-    return d_math_atan2_c_f(num, den);
+    return d_internal_math_atan2_pure_f(num, den);
 }
 
-// d_coord_spherical_scale_factors_c_f
+// d_internal_coord_spherical_scale_factors_pure_f
 //   _out = (1, r, r sin theta), the Lame coefficients.
 D_MATH_FN void
-d_coord_spherical_scale_factors_c_f(
+d_internal_coord_spherical_scale_factors_pure_f(
     float*       _out,
     const float* _p
 )
 {
     const float r  = _p[0];
-    const float st = d_math_sin_c_f(_p[1]);
+    const float st = d_internal_math_sin_pure_f(_p[1]);
 
     _out[0] = (float)1;
     _out[1] = r;
@@ -524,28 +524,28 @@ d_coord_spherical_scale_factors_c_f(
     return;
 }
 
-// d_coord_spherical_jacobian_c_f
+// d_internal_coord_spherical_jacobian_pure_f
 //   r^2 sin theta, the volume element.
 D_MATH_FN float
-d_coord_spherical_jacobian_c_f(
+d_internal_coord_spherical_jacobian_pure_f(
     const float* _p
 )
 {
     const float rr = _p[0] * _p[0];
 
-    return rr * d_math_sin_c_f(_p[1]);
+    return rr * d_internal_math_sin_pure_f(_p[1]);
 }
 
-// d_coord_spherical_gradient_scale_c_f
+// d_internal_coord_spherical_gradient_scale_pure_f
 //   _out = (1, 1 / r, 1 / (r sin theta)), 0 where the denominator is.
 D_MATH_FN void
-d_coord_spherical_gradient_scale_c_f(
+d_internal_coord_spherical_gradient_scale_pure_f(
     float*       _out,
     const float* _p
 )
 {
     const float r  = _p[0];
-    const float st = d_math_sin_c_f(_p[1]);
+    const float st = d_internal_math_sin_pure_f(_p[1]);
 
     _out[0] = (float)1;
     _out[1] = (r == (float)0) ? (float)0 : ((float)1 / r);
@@ -566,10 +566,10 @@ d_coord_spherical_gradient_scale_c_f(
     return;
 }
 
-// d_coord_polar_to_cartesian_f
+// d_internal_coord_polar_to_cartesian_lib_f
 //   _out = (r cos theta, r sin theta).
 D_MATH_FN_RT void
-d_coord_polar_to_cartesian_f(
+d_internal_coord_polar_to_cartesian_lib_f(
     float*       _out,
     const float* _p
 )
@@ -584,10 +584,37 @@ d_coord_polar_to_cartesian_f(
     return;
 }
 
-// d_coord_polar_from_cartesian_f
+// d_coord_polar_to_cartesian_f
+//   function: ours, d_internal_coord_polar_to_cartesian_pure_f, or the C
+// library's body, d_internal_coord_polar_to_cartesian_lib_f, as
+// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
+// (S536).
+D_MATH_FN_EITHER void
+d_coord_polar_to_cartesian_f(
+    float*       _out,
+    const float* _p
+)
+{
+#if D_MATH_OURS
+    d_internal_coord_polar_to_cartesian_pure_f(_out, _p);
+    return;
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        d_internal_coord_polar_to_cartesian_pure_f(_out, _p);
+        return;
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    d_internal_coord_polar_to_cartesian_lib_f(_out, _p);
+    return;
+#endif  // D_MATH_OURS
+}
+
+// d_internal_coord_polar_from_cartesian_lib_f
 //   _out = (sqrt(x^2 + y^2), atan2(y, x)).
 D_MATH_FN_RT void
-d_coord_polar_from_cartesian_f(
+d_internal_coord_polar_from_cartesian_lib_f(
     float*       _out,
     const float* _c
 )
@@ -604,10 +631,37 @@ d_coord_polar_from_cartesian_f(
     return;
 }
 
-// d_coord_polar_distance_f
+// d_coord_polar_from_cartesian_f
+//   function: ours, d_internal_coord_polar_from_cartesian_pure_f, or the C
+// library's body, d_internal_coord_polar_from_cartesian_lib_f, as
+// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
+// (S536).
+D_MATH_FN_EITHER void
+d_coord_polar_from_cartesian_f(
+    float*       _out,
+    const float* _c
+)
+{
+#if D_MATH_OURS
+    d_internal_coord_polar_from_cartesian_pure_f(_out, _c);
+    return;
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        d_internal_coord_polar_from_cartesian_pure_f(_out, _c);
+        return;
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    d_internal_coord_polar_from_cartesian_lib_f(_out, _c);
+    return;
+#endif  // D_MATH_OURS
+}
+
+// d_internal_coord_polar_distance_lib_f
 //   sqrt(r1^2 + r2^2 - 2 r1 r2 cos(theta1 - theta2)), the law of cosines.
 D_MATH_FN_RT float
-d_coord_polar_distance_f(
+d_internal_coord_polar_distance_lib_f(
     const float* _a,
     const float* _b
 )
@@ -626,10 +680,33 @@ d_coord_polar_distance_f(
     return d_math_sqrt_f(diff);
 }
 
-// d_coord_cylindrical_to_cartesian_f
+// d_coord_polar_distance_f
+//   function: ours, d_internal_coord_polar_distance_pure_f, or the C library's
+// body, d_internal_coord_polar_distance_lib_f, as D_CFG_MATH_LIBRARY says
+// (math_common.h); ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_coord_polar_distance_f(
+    const float* _a,
+    const float* _b
+)
+{
+#if D_MATH_OURS
+    return d_internal_coord_polar_distance_pure_f(_a, _b);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_coord_polar_distance_pure_f(_a, _b);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_coord_polar_distance_lib_f(_a, _b);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_coord_cylindrical_to_cartesian_lib_f
 //   _out = (rho cos phi, rho sin phi, z).
 D_MATH_FN_RT void
-d_coord_cylindrical_to_cartesian_f(
+d_internal_coord_cylindrical_to_cartesian_lib_f(
     float*       _out,
     const float* _p
 )
@@ -646,10 +723,37 @@ d_coord_cylindrical_to_cartesian_f(
     return;
 }
 
-// d_coord_cylindrical_from_cartesian_f
+// d_coord_cylindrical_to_cartesian_f
+//   function: ours, d_internal_coord_cylindrical_to_cartesian_pure_f, or the C
+// library's body, d_internal_coord_cylindrical_to_cartesian_lib_f, as
+// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
+// (S536).
+D_MATH_FN_EITHER void
+d_coord_cylindrical_to_cartesian_f(
+    float*       _out,
+    const float* _p
+)
+{
+#if D_MATH_OURS
+    d_internal_coord_cylindrical_to_cartesian_pure_f(_out, _p);
+    return;
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        d_internal_coord_cylindrical_to_cartesian_pure_f(_out, _p);
+        return;
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    d_internal_coord_cylindrical_to_cartesian_lib_f(_out, _p);
+    return;
+#endif  // D_MATH_OURS
+}
+
+// d_internal_coord_cylindrical_from_cartesian_lib_f
 //   _out = (sqrt(x^2 + y^2), atan2(y, x), z).
 D_MATH_FN_RT void
-d_coord_cylindrical_from_cartesian_f(
+d_internal_coord_cylindrical_from_cartesian_lib_f(
     float*       _out,
     const float* _c
 )
@@ -668,10 +772,37 @@ d_coord_cylindrical_from_cartesian_f(
     return;
 }
 
-// d_coord_cylindrical_to_spherical_f
+// d_coord_cylindrical_from_cartesian_f
+//   function: ours, d_internal_coord_cylindrical_from_cartesian_pure_f, or the
+// C library's body, d_internal_coord_cylindrical_from_cartesian_lib_f, as
+// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
+// (S536).
+D_MATH_FN_EITHER void
+d_coord_cylindrical_from_cartesian_f(
+    float*       _out,
+    const float* _c
+)
+{
+#if D_MATH_OURS
+    d_internal_coord_cylindrical_from_cartesian_pure_f(_out, _c);
+    return;
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        d_internal_coord_cylindrical_from_cartesian_pure_f(_out, _c);
+        return;
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    d_internal_coord_cylindrical_from_cartesian_lib_f(_out, _c);
+    return;
+#endif  // D_MATH_OURS
+}
+
+// d_internal_coord_cylindrical_to_spherical_lib_f
 //   _out = (sqrt(rho^2 + z^2), atan2(rho, z), phi).
 D_MATH_FN_RT void
-d_coord_cylindrical_to_spherical_f(
+d_internal_coord_cylindrical_to_spherical_lib_f(
     float*       _out,
     const float* _p
 )
@@ -690,10 +821,37 @@ d_coord_cylindrical_to_spherical_f(
     return;
 }
 
-// d_coord_spherical_to_cylindrical_f
+// d_coord_cylindrical_to_spherical_f
+//   function: ours, d_internal_coord_cylindrical_to_spherical_pure_f, or the C
+// library's body, d_internal_coord_cylindrical_to_spherical_lib_f, as
+// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
+// (S536).
+D_MATH_FN_EITHER void
+d_coord_cylindrical_to_spherical_f(
+    float*       _out,
+    const float* _p
+)
+{
+#if D_MATH_OURS
+    d_internal_coord_cylindrical_to_spherical_pure_f(_out, _p);
+    return;
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        d_internal_coord_cylindrical_to_spherical_pure_f(_out, _p);
+        return;
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    d_internal_coord_cylindrical_to_spherical_lib_f(_out, _p);
+    return;
+#endif  // D_MATH_OURS
+}
+
+// d_internal_coord_spherical_to_cylindrical_lib_f
 //   _out = (r sin theta, phi, r cos theta).
 D_MATH_FN_RT void
-d_coord_spherical_to_cylindrical_f(
+d_internal_coord_spherical_to_cylindrical_lib_f(
     float*       _out,
     const float* _p
 )
@@ -710,10 +868,37 @@ d_coord_spherical_to_cylindrical_f(
     return;
 }
 
-// d_coord_cylindrical_distance_f
+// d_coord_spherical_to_cylindrical_f
+//   function: ours, d_internal_coord_spherical_to_cylindrical_pure_f, or the C
+// library's body, d_internal_coord_spherical_to_cylindrical_lib_f, as
+// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
+// (S536).
+D_MATH_FN_EITHER void
+d_coord_spherical_to_cylindrical_f(
+    float*       _out,
+    const float* _p
+)
+{
+#if D_MATH_OURS
+    d_internal_coord_spherical_to_cylindrical_pure_f(_out, _p);
+    return;
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        d_internal_coord_spherical_to_cylindrical_pure_f(_out, _p);
+        return;
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    d_internal_coord_spherical_to_cylindrical_lib_f(_out, _p);
+    return;
+#endif  // D_MATH_OURS
+}
+
+// d_internal_coord_cylindrical_distance_lib_f
 //   sqrt(r1^2 + r2^2 - 2 r1 r2 cos(phi1 - phi2) + (z1 - z2)^2).
 D_MATH_FN_RT float
-d_coord_cylindrical_distance_f(
+d_internal_coord_cylindrical_distance_lib_f(
     const float* _a,
     const float* _b
 )
@@ -735,10 +920,34 @@ d_coord_cylindrical_distance_f(
     return d_math_sqrt_f(all);
 }
 
-// d_coord_cylindrical_norm_f
+// d_coord_cylindrical_distance_f
+//   function: ours, d_internal_coord_cylindrical_distance_pure_f, or the C
+// library's body, d_internal_coord_cylindrical_distance_lib_f, as
+// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
+// (S536).
+D_MATH_FN_EITHER float
+d_coord_cylindrical_distance_f(
+    const float* _a,
+    const float* _b
+)
+{
+#if D_MATH_OURS
+    return d_internal_coord_cylindrical_distance_pure_f(_a, _b);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_coord_cylindrical_distance_pure_f(_a, _b);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_coord_cylindrical_distance_lib_f(_a, _b);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_coord_cylindrical_norm_lib_f
 //   sqrt(rho^2 + z^2), the distance from the origin.
 D_MATH_FN_RT float
-d_coord_cylindrical_norm_f(
+d_internal_coord_cylindrical_norm_lib_f(
     const float* _p
 )
 {
@@ -749,10 +958,33 @@ d_coord_cylindrical_norm_f(
     return d_math_sqrt_f(sum);
 }
 
-// d_coord_spherical_to_cartesian_f
+// d_coord_cylindrical_norm_f
+//   function: ours, d_internal_coord_cylindrical_norm_pure_f, or the C
+// library's body, d_internal_coord_cylindrical_norm_lib_f, as
+// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
+// (S536).
+D_MATH_FN_EITHER float
+d_coord_cylindrical_norm_f(
+    const float* _p
+)
+{
+#if D_MATH_OURS
+    return d_internal_coord_cylindrical_norm_pure_f(_p);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_coord_cylindrical_norm_pure_f(_p);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_coord_cylindrical_norm_lib_f(_p);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_coord_spherical_to_cartesian_lib_f
 //   _out = (r sin theta cos phi, r sin theta sin phi, r cos theta).
 D_MATH_FN_RT void
-d_coord_spherical_to_cartesian_f(
+d_internal_coord_spherical_to_cartesian_lib_f(
     float*       _out,
     const float* _p
 )
@@ -771,13 +1003,40 @@ d_coord_spherical_to_cartesian_f(
     return;
 }
 
-// d_coord_spherical_from_cartesian_f
+// d_coord_spherical_to_cartesian_f
+//   function: ours, d_internal_coord_spherical_to_cartesian_pure_f, or the C
+// library's body, d_internal_coord_spherical_to_cartesian_lib_f, as
+// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
+// (S536).
+D_MATH_FN_EITHER void
+d_coord_spherical_to_cartesian_f(
+    float*       _out,
+    const float* _p
+)
+{
+#if D_MATH_OURS
+    d_internal_coord_spherical_to_cartesian_pure_f(_out, _p);
+    return;
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        d_internal_coord_spherical_to_cartesian_pure_f(_out, _p);
+        return;
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    d_internal_coord_spherical_to_cartesian_lib_f(_out, _p);
+    return;
+#endif  // D_MATH_OURS
+}
+
+// d_internal_coord_spherical_from_cartesian_lib_f
 //   _out = (r, atan2(sqrt(x^2 + y^2), z), atan2(y, x)), r = sqrt(x^2 + y^2 +
 // z^2); the origin for the origin. The polar angle is an arc-tangent, not
 // acos(z / r): near a pole acos's slope is unbounded, and a float point a
 // thousandth of a radian from the pole lost two percent of its angle.
 D_MATH_FN_RT void
-d_coord_spherical_from_cartesian_f(
+d_internal_coord_spherical_from_cartesian_lib_f(
     float*       _out,
     const float* _c
 )
@@ -813,10 +1072,37 @@ d_coord_spherical_from_cartesian_f(
     return;
 }
 
-// d_coord_spherical_distance_f
+// d_coord_spherical_from_cartesian_f
+//   function: ours, d_internal_coord_spherical_from_cartesian_pure_f, or the C
+// library's body, d_internal_coord_spherical_from_cartesian_lib_f, as
+// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
+// (S536).
+D_MATH_FN_EITHER void
+d_coord_spherical_from_cartesian_f(
+    float*       _out,
+    const float* _c
+)
+{
+#if D_MATH_OURS
+    d_internal_coord_spherical_from_cartesian_pure_f(_out, _c);
+    return;
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        d_internal_coord_spherical_from_cartesian_pure_f(_out, _c);
+        return;
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    d_internal_coord_spherical_from_cartesian_lib_f(_out, _c);
+    return;
+#endif  // D_MATH_OURS
+}
+
+// d_internal_coord_spherical_distance_lib_f
 //   the distance between two points, through their cartesian forms.
 D_MATH_FN_RT float
-d_coord_spherical_distance_f(
+d_internal_coord_spherical_distance_lib_f(
     const float* _a,
     const float* _b
 )
@@ -841,11 +1127,35 @@ d_coord_spherical_distance_f(
     }
 }
 
-// d_coord_spherical_angular_distance_f
+// d_coord_spherical_distance_f
+//   function: ours, d_internal_coord_spherical_distance_pure_f, or the C
+// library's body, d_internal_coord_spherical_distance_lib_f, as
+// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
+// (S536).
+D_MATH_FN_EITHER float
+d_coord_spherical_distance_f(
+    const float* _a,
+    const float* _b
+)
+{
+#if D_MATH_OURS
+    return d_internal_coord_spherical_distance_pure_f(_a, _b);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_coord_spherical_distance_pure_f(_a, _b);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_coord_spherical_distance_lib_f(_a, _b);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_coord_spherical_angular_distance_lib_f
 //   the angle between two directions, by the Vincenty form: atan2 of the
 // cross product's length over the dot product, accurate at every angle.
 D_MATH_FN_RT float
-d_coord_spherical_angular_distance_f(
+d_internal_coord_spherical_angular_distance_lib_f(
     const float* _a,
     const float* _b
 )
@@ -876,10 +1186,34 @@ d_coord_spherical_angular_distance_f(
     return d_math_atan2_f(num, den);
 }
 
-// d_coord_spherical_scale_factors_f
+// d_coord_spherical_angular_distance_f
+//   function: ours, d_internal_coord_spherical_angular_distance_pure_f, or the
+// C library's body, d_internal_coord_spherical_angular_distance_lib_f, as
+// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
+// (S536).
+D_MATH_FN_EITHER float
+d_coord_spherical_angular_distance_f(
+    const float* _a,
+    const float* _b
+)
+{
+#if D_MATH_OURS
+    return d_internal_coord_spherical_angular_distance_pure_f(_a, _b);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_coord_spherical_angular_distance_pure_f(_a, _b);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_coord_spherical_angular_distance_lib_f(_a, _b);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_coord_spherical_scale_factors_lib_f
 //   _out = (1, r, r sin theta), the Lame coefficients.
 D_MATH_FN_RT void
-d_coord_spherical_scale_factors_f(
+d_internal_coord_spherical_scale_factors_lib_f(
     float*       _out,
     const float* _p
 )
@@ -894,10 +1228,37 @@ d_coord_spherical_scale_factors_f(
     return;
 }
 
-// d_coord_spherical_jacobian_f
+// d_coord_spherical_scale_factors_f
+//   function: ours, d_internal_coord_spherical_scale_factors_pure_f, or the C
+// library's body, d_internal_coord_spherical_scale_factors_lib_f, as
+// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
+// (S536).
+D_MATH_FN_EITHER void
+d_coord_spherical_scale_factors_f(
+    float*       _out,
+    const float* _p
+)
+{
+#if D_MATH_OURS
+    d_internal_coord_spherical_scale_factors_pure_f(_out, _p);
+    return;
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        d_internal_coord_spherical_scale_factors_pure_f(_out, _p);
+        return;
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    d_internal_coord_spherical_scale_factors_lib_f(_out, _p);
+    return;
+#endif  // D_MATH_OURS
+}
+
+// d_internal_coord_spherical_jacobian_lib_f
 //   r^2 sin theta, the volume element.
 D_MATH_FN_RT float
-d_coord_spherical_jacobian_f(
+d_internal_coord_spherical_jacobian_lib_f(
     const float* _p
 )
 {
@@ -906,10 +1267,33 @@ d_coord_spherical_jacobian_f(
     return rr * d_math_sin_f(_p[1]);
 }
 
-// d_coord_spherical_gradient_scale_f
+// d_coord_spherical_jacobian_f
+//   function: ours, d_internal_coord_spherical_jacobian_pure_f, or the C
+// library's body, d_internal_coord_spherical_jacobian_lib_f, as
+// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
+// (S536).
+D_MATH_FN_EITHER float
+d_coord_spherical_jacobian_f(
+    const float* _p
+)
+{
+#if D_MATH_OURS
+    return d_internal_coord_spherical_jacobian_pure_f(_p);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_coord_spherical_jacobian_pure_f(_p);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_coord_spherical_jacobian_lib_f(_p);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_coord_spherical_gradient_scale_lib_f
 //   _out = (1, 1 / r, 1 / (r sin theta)), 0 where the denominator is.
 D_MATH_FN_RT void
-d_coord_spherical_gradient_scale_f(
+d_internal_coord_spherical_gradient_scale_lib_f(
     float*       _out,
     const float* _p
 )
@@ -934,6 +1318,33 @@ d_coord_spherical_gradient_scale_f(
     }
 
     return;
+}
+
+// d_coord_spherical_gradient_scale_f
+//   function: ours, d_internal_coord_spherical_gradient_scale_pure_f, or the C
+// library's body, d_internal_coord_spherical_gradient_scale_lib_f, as
+// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
+// (S536).
+D_MATH_FN_EITHER void
+d_coord_spherical_gradient_scale_f(
+    float*       _out,
+    const float* _p
+)
+{
+#if D_MATH_OURS
+    d_internal_coord_spherical_gradient_scale_pure_f(_out, _p);
+    return;
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        d_internal_coord_spherical_gradient_scale_pure_f(_out, _p);
+        return;
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    d_internal_coord_spherical_gradient_scale_lib_f(_out, _p);
+    return;
+#endif  // D_MATH_OURS
 }
 
 // the including file's own fusing again

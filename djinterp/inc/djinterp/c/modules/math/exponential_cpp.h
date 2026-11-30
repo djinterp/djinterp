@@ -46,8 +46,9 @@ TABLE OF CONTENTS
 #include <math.h>            // expf ... expm1l, HUGE_VAL
 // djinterp
 #include "./dd.h"            // dj_math_dd, d_math_dd_two_sum, ...
-#include "./elementary.h"    // d_internal_math_two_sum_ldbl, *_round_pair
-#include "./float_order.h"   // d_internal_math_*_pow2, *_binade_of
+#include "./elementary.h"    // d_internal_math_two_sum_ldbl,
+                             // _round_pair_*
+#include "./float_order.h"   // d_internal_math_pow2_*, _binade_of_*
 #include "./math_common.h"   // D_MATH_FN
 #include "../../../config/c/modules/math/cfg_exponential.h"  // D_CFG_MATH_*_FAST
 // the parts before this one whose names it uses
@@ -76,14 +77,14 @@ TABLE OF CONTENTS
 
 
 D_MATH_FN float
-d_math_exp_c(
+d_internal_math_exp_pure(
     float _x
 )
 {
-    return d_math_exp_c_f(_x);
+    return d_internal_math_exp_pure_f(_x);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_exp(
     float _x
 )
@@ -92,14 +93,14 @@ d_math_exp(
 }
 
 D_MATH_FN float
-d_math_log_c(
+d_internal_math_log_pure(
     float _x
 )
 {
-    return d_math_log_c_f(_x);
+    return d_internal_math_log_pure_f(_x);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_log(
     float _x
 )
@@ -108,14 +109,14 @@ d_math_log(
 }
 
 D_MATH_FN float
-d_math_exp2_c(
+d_internal_math_exp2_pure(
     float _x
 )
 {
-    return d_math_exp2_c_f(_x);
+    return d_internal_math_exp2_pure_f(_x);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_exp2(
     float _x
 )
@@ -124,14 +125,14 @@ d_math_exp2(
 }
 
 D_MATH_FN float
-d_math_log2_c(
+d_internal_math_log2_pure(
     float _x
 )
 {
-    return d_math_log2_c_f(_x);
+    return d_internal_math_log2_pure_f(_x);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_log2(
     float _x
 )
@@ -140,14 +141,14 @@ d_math_log2(
 }
 
 D_MATH_FN float
-d_math_log10_c(
+d_internal_math_log10_pure(
     float _x
 )
 {
-    return d_math_log10_c_f(_x);
+    return d_internal_math_log10_pure_f(_x);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_log10(
     float _x
 )
@@ -156,14 +157,14 @@ d_math_log10(
 }
 
 D_MATH_FN float
-d_math_log1p_c(
+d_internal_math_log1p_pure(
     float _x
 )
 {
-    return d_math_log1p_c_f(_x);
+    return d_internal_math_log1p_pure_f(_x);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_log1p(
     float _x
 )
@@ -172,14 +173,14 @@ d_math_log1p(
 }
 
 D_MATH_FN float
-d_math_expm1_c(
+d_internal_math_expm1_pure(
     float _x
 )
 {
-    return d_math_expm1_c_f(_x);
+    return d_internal_math_expm1_pure_f(_x);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_expm1(
     float _x
 )
@@ -188,14 +189,14 @@ d_math_expm1(
 }
 
 D_MATH_FN double
-d_math_exp_c(
+d_internal_math_exp_pure(
     double _x
 )
 {
-    return d_math_exp_c_dbl(_x);
+    return d_internal_math_exp_pure_dbl(_x);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_exp(
     double _x
 )
@@ -204,14 +205,14 @@ d_math_exp(
 }
 
 D_MATH_FN double
-d_math_log_c(
+d_internal_math_log_pure(
     double _x
 )
 {
-    return d_math_log_c_dbl(_x);
+    return d_internal_math_log_pure_dbl(_x);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_log(
     double _x
 )
@@ -220,14 +221,14 @@ d_math_log(
 }
 
 D_MATH_FN double
-d_math_exp2_c(
+d_internal_math_exp2_pure(
     double _x
 )
 {
-    return d_math_exp2_c_dbl(_x);
+    return d_internal_math_exp2_pure_dbl(_x);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_exp2(
     double _x
 )
@@ -236,14 +237,14 @@ d_math_exp2(
 }
 
 D_MATH_FN double
-d_math_log2_c(
+d_internal_math_log2_pure(
     double _x
 )
 {
-    return d_math_log2_c_dbl(_x);
+    return d_internal_math_log2_pure_dbl(_x);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_log2(
     double _x
 )
@@ -252,14 +253,14 @@ d_math_log2(
 }
 
 D_MATH_FN double
-d_math_log10_c(
+d_internal_math_log10_pure(
     double _x
 )
 {
-    return d_math_log10_c_dbl(_x);
+    return d_internal_math_log10_pure_dbl(_x);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_log10(
     double _x
 )
@@ -268,14 +269,14 @@ d_math_log10(
 }
 
 D_MATH_FN double
-d_math_log1p_c(
+d_internal_math_log1p_pure(
     double _x
 )
 {
-    return d_math_log1p_c_dbl(_x);
+    return d_internal_math_log1p_pure_dbl(_x);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_log1p(
     double _x
 )
@@ -284,14 +285,14 @@ d_math_log1p(
 }
 
 D_MATH_FN double
-d_math_expm1_c(
+d_internal_math_expm1_pure(
     double _x
 )
 {
-    return d_math_expm1_c_dbl(_x);
+    return d_internal_math_expm1_pure_dbl(_x);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_expm1(
     double _x
 )
@@ -300,14 +301,14 @@ d_math_expm1(
 }
 
 D_MATH_FN long double
-d_math_exp_c(
+d_internal_math_exp_pure(
     long double _x
 )
 {
-    return d_math_exp_c_ldbl(_x);
+    return d_internal_math_exp_pure_ldbl(_x);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_exp(
     long double _x
 )
@@ -316,14 +317,14 @@ d_math_exp(
 }
 
 D_MATH_FN long double
-d_math_log_c(
+d_internal_math_log_pure(
     long double _x
 )
 {
-    return d_math_log_c_ldbl(_x);
+    return d_internal_math_log_pure_ldbl(_x);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_log(
     long double _x
 )
@@ -332,14 +333,14 @@ d_math_log(
 }
 
 D_MATH_FN long double
-d_math_exp2_c(
+d_internal_math_exp2_pure(
     long double _x
 )
 {
-    return d_math_exp2_c_ldbl(_x);
+    return d_internal_math_exp2_pure_ldbl(_x);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_exp2(
     long double _x
 )
@@ -348,14 +349,14 @@ d_math_exp2(
 }
 
 D_MATH_FN long double
-d_math_log2_c(
+d_internal_math_log2_pure(
     long double _x
 )
 {
-    return d_math_log2_c_ldbl(_x);
+    return d_internal_math_log2_pure_ldbl(_x);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_log2(
     long double _x
 )
@@ -364,14 +365,14 @@ d_math_log2(
 }
 
 D_MATH_FN long double
-d_math_log10_c(
+d_internal_math_log10_pure(
     long double _x
 )
 {
-    return d_math_log10_c_ldbl(_x);
+    return d_internal_math_log10_pure_ldbl(_x);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_log10(
     long double _x
 )
@@ -380,14 +381,14 @@ d_math_log10(
 }
 
 D_MATH_FN long double
-d_math_log1p_c(
+d_internal_math_log1p_pure(
     long double _x
 )
 {
-    return d_math_log1p_c_ldbl(_x);
+    return d_internal_math_log1p_pure_ldbl(_x);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_log1p(
     long double _x
 )
@@ -396,14 +397,14 @@ d_math_log1p(
 }
 
 D_MATH_FN long double
-d_math_expm1_c(
+d_internal_math_expm1_pure(
     long double _x
 )
 {
-    return d_math_expm1_c_ldbl(_x);
+    return d_internal_math_expm1_pure_ldbl(_x);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_expm1(
     long double _x
 )

@@ -165,15 +165,15 @@
   </style>
 </head>
 <body>
-<h1 id="djinterp-math-the-lanes-decisions-s1-to-s546">djinterp math: the
-lane's decisions, S1 to S546</h1>
+<h1 id="djinterp-math-the-lanes-decisions-s1-to-s553">djinterp math: the
+lane's decisions, S1 to S553</h1>
 <p>Every decision the math lane has taken, in the words of the record
 that took it, with the alternative it set aside. The numbers run across
 the lane's records from S1 (slice 3, 2026.10.08); each record's section
 of decisions is here as its README has it, its own first lines among it.
 A decision was the lane's to take within the owner's rulings, and stands
 once his next word on its delivery, his "continue", has accepted it: S1
-to S510 stand, his own rulings of 2026.10.27 on complex numbers and
+to S546 stand, his own rulings of 2026.10.27 on complex numbers and
 quaternions, S265 to S278, the design of steps 22 to 24, and his choice
 of 2026.11.07, S383, among them. His rulings of 2026.11.03 and
 2026.11.04 on the flagged decisions are in the reviews they rule, each
@@ -237,27 +237,34 @@ noting S511, S518 and S520. S524 to S538 are chunk 71's, the double sine
 and cosine correctly rounded and the reduction's far path faster, as his
 "Ok let's do the fixes then" of 15:56 took that plan up, what his
 rulings of 20:05 ask for, and, at his questions of 2026.11.28, the short
-family tags, <code>_c</code> dropped and the short words whole; each
-open until his word on it but S534, the family last, which he ruled at
-12:52 that day as <code>_f</code>, <code>_dbl</code> and
-<code>_ldbl</code>, settling S519 and S521 with it, and S535 to S538,
-which he ruled at 17:59, each as recommended. S539 to S546 are chunk
-72's, those rulings built, <code>_c</code> kept for chunk 73. His word
-of 2026.11.14 on the language's names, which kept them flat in
-<code>djinterp::math</code>, is S397's. Where a later decision changes
-an earlier one, the later one says so; the earlier one stays here as it
-was taken.</p>
+family tags, <code>_c</code> dropped and the short words whole, S534,
+the family last, ruled at 12:52 that day as <code>_f</code>,
+<code>_dbl</code> and <code>_ldbl</code>, settling S519 and S521 with
+it, and S535 to S538 at 17:59, each as recommended; and S539 to S546 are
+chunk 72's, those rulings built, <code>_c</code> kept for chunk 73.
+Chunks 69's to 72's decisions still open stand by his "continue" of
+2026.11.29 at 07:46, each as recommended. S547 to S553 are chunk 73's,
+<code>_c</code> dropped as he ruled S536, one name for each function,
+its body chosen by the knob <code>D_CFG_MATH_LIBRARY</code> where it has
+two. His word of 2026.11.14 on the language's names, which kept them
+flat in <code>djinterp::math</code>, is S397's. Where a later decision
+changes an earlier one, the later one says so; the earlier one stays
+here as it was taken.</p>
 <p>A decision names files and functions as they were when it was taken.
-Chunk 72 put every family's tag last and made the module's words whole
-(S539): an earlier decision's <code>d_math_exp</code> is
-<code>d_math_exp_dbl</code>, <code>d_math_f_exp</code>
-<code>d_math_exp_f</code>, <code>d_vec_dot</code>
-<code>d_vector_dot_dbl</code>, <code>cplx.h</code>
-<code>complex_number.h</code>. Chunk 70 dropped the double family's
-<code>_d_</code> from its names (S518): an earlier decision's
-<code>d_math_d_exp</code> is <code>d_math_exp</code>. Chunk 48 merged
-the two quaternion classes (S398) and renamed or split five of the
-language's headers (S400, S401): <code>expr/complex.hpp</code> is
+Chunk 73 dropped <code>_c</code> (S547): an earlier decision's
+<code>d_math_exp_c_dbl</code> is ours,
+<code>d_internal_math_exp_pure_dbl</code>, beside the one name
+<code>d_math_exp_dbl</code>, and a name that had only a <code>_c</code>
+form has the plain one. Chunk 72 put every family's tag last and made
+the module's words whole (S539): an earlier decision's
+<code>d_math_exp</code> is <code>d_math_exp_dbl</code>,
+<code>d_math_f_exp</code> <code>d_math_exp_f</code>,
+<code>d_vec_dot</code> <code>d_vector_dot_dbl</code>,
+<code>cplx.h</code> <code>complex_number.h</code>. Chunk 70 dropped the
+double family's <code>_d_</code> from its names (S518): an earlier
+decision's <code>d_math_d_exp</code> is <code>d_math_exp</code>. Chunk
+48 merged the two quaternion classes (S398) and renamed or split five of
+the language's headers (S400, S401): <code>expr/complex.hpp</code> is
 <code>expr/complex_kind.hpp</code>, <code>expr/quaternion.hpp</code>
 <code>expr/quaternion_kind.hpp</code>, <code>expr/series.hpp</code>
 <code>expr/summation.hpp</code>; <code>expr/matrix.hpp</code> became
@@ -281,7 +288,7 @@ review recommends, judged on accuracy and functionality, the best
 solution rather than the cheapest. A review ends "Taken" where the path
 taken is the one it recommends, or "Ruled" where the owner ruled it; it
 ends in a flag where the path taken is not the one it recommends, or has
-a significant drawback. The 30 flagged decisions, the outstanding ones,
+a significant drawback. The 33 flagged decisions, the outstanding ones,
 come first, in eight groups by what they concern, the most urgent first
 in each (section 1); then every decision, by record (section 2).</p>
 <p>The questions put to the owner before the S numbers began, M0 to M3,
@@ -291,14 +298,14 @@ the notes that followed it; his rulings on them are the roadmap's
 principles and items (<code>roadmap.html</code>). From chunk 34 on, each
 chunk's delivery brings this file, its own decisions added at the end.
 This file is made by
-<code>_handoffs/math98_chunk72_2026.11.28/tools/decisions_c72.py</code>.</p>
+<code>_handoffs/math98_chunk72_2026.11.28/tools/decisions_c73.py</code>.</p>
 <h2 id="1-outstanding-decisions">1. Outstanding decisions</h2>
-<p>The 30 flagged decisions: those whose review recommends what is not
+<p>The 33 flagged decisions: those whose review recommends what is not
 yet done, or names a significant drawback of what was. Each gives when
 it is due, by the roadmap's steps, its flag and its review's
 recommendation; the decision itself and its whole review are in its
 record's part of section 2. The groups and the steps are
-<code>decisions_outstanding_c72.md</code>'s, in chunk 72's record.</p>
+<code>decisions_outstanding_c73.md</code>'s, in chunk 73's record.</p>
 <h3 id="11-the-expression-language">1.1 The expression language</h3>
 <ul>
 <li>S190. When: before step 25 (4a): decided on 2026.11.06 with lane F,
@@ -472,44 +479,61 @@ it: the double sine and cosine and the far reduction done in chunk 71
 sine and cosine and the far reduction (S525 to S527); each group done
 with its step. Recommended: the plan, in its order.</li>
 <li>S529. When: the double tangent after the Stumpff functions, step
-55's last, with S523's first group. A plan; the tangent due with S523's
-first group after chunk 72. Recommended: as proposed.</li>
+55's last, with S523's first group. A plan; the tangent after the
+Stumpff functions, with S523's first group. Recommended: as proposed.
+Accepted 2026.11.29 (07:46, his "continue"): as proposed.</li>
 </ul>
 <h3 id="17-the-reduction-and-the-wraps">1.7 The reduction and the
 wraps</h3>
 <ul>
-<li>S512. When: open: the reduction public; his note of 2026.11.27
-answered in S532, which proposes the precision as the caller's. Open
-until he rules S532. Recommended: as taken. Taken. Not ruled 2026.11.27
-(20:05); his note asks whether to fix it for accuracy and what other
-libraries do: answered, and a fix proposed, in S532.</li>
+<li>S512. When: accepted 2026.11.29: the reduction public, with S532's
+options, in chunk 76 as S553 proposes. The reduction public with S532's
+options, due with them (S533, S553). Recommended: as taken. Taken. Not
+ruled 2026.11.27 (20:05); his note asks whether to fix it for accuracy
+and what other libraries do: answered, and a fix proposed, in S532.
+Accepted 2026.11.29 (07:46, his "continue"): as recommended, with
+S532.</li>
 <li>S513. When: ruled B on 2026.11.27: the search for the wraps' hardest
-angles, in chunk 72 as S533 proposes. The search, due in S533's chunk.
+angles, in chunk 75 as S553 proposes. The search, due in S533's chunk.
 Recommended: as taken; a proof by search if the owner wants one. Taken.
 Ruled 2026.11.27 (the owner's rulings of 20:05): B, against the
 recommendation: an exhaustive search for the hardest angle; planned in
 S533.</li>
-<li>S531. When: proposed: the paths and the precision the caller's to
-choose, by knobs and at run time, after the search (S533). A proposal,
-for the owner. Recommended: as proposed, after the searches.</li>
-<li>S532. When: proposed: the reduction's precision the caller's, pair,
-triple or fixed point, with S531. A proposal, for the owner, with S512.
-Recommended: as proposed.</li>
-<li>S533. When: proposed: the search in chunk 74, S531's and S532's
-options in 75, the Stumpff functions in 76, after the names (chunks 72
-and 73). The search, due in chunk 72 if the order is ruled. Recommended:
-as proposed.</li>
+<li>S531. When: accepted 2026.11.29: the paths and the precision the
+caller's to choose, by knobs and at run time, after the search (S533,
+S553). Due with the reduction's options, after the search (S533, S553).
+Recommended: as proposed, after the searches. Accepted 2026.11.29
+(07:46, his "continue"): as proposed.</li>
+<li>S532. When: accepted 2026.11.29: the reduction's precision the
+caller's, pair, triple or fixed point, with S531. Due with S531, after
+the search (S533, S553). Recommended: as proposed. Accepted 2026.11.29
+(07:46, his "continue"): as proposed.</li>
+<li>S533. When: accepted 2026.11.29: the search next after the rewrap,
+in chunk 75 as S553 proposes, the options in 76, the Stumpff functions
+in 77. The search, due after the rewrap (S553). Recommended: as
+proposed. Accepted 2026.11.29 (07:46, his "continue"): as proposed, the
+search in chunk 74, the options in 75, the Stumpff functions in 76; S553
+proposes each one chunk later, the rewrap first.</li>
 </ul>
 <h3 id="18-names">1.8 Names</h3>
 <ul>
-<li>S536. When: ruled 2026.11.28: <code>_c</code> dropped, one name for
-each function, the body by <code>D_CFG_MATH_LIBRARY</code> for the 410
-pairs with two bodies: chunk 73. Ruled, chunk 73's, on chunk 72's names;
-410 pairs have two bodies, not 361 (S540). Recommended: as proposed,
-with S534. Ruled 2026.11.28 (17:59): A, as recommended.</li>
-<li>S543. When: proposed: the lines past 80 rewrapped, after chunk 73. A
-proposal, for the owner, after chunk 73. Recommended: as proposed, after
-chunk 73.</li>
+<li>S543. When: accepted 2026.11.29: the lines past 80 rewrapped, as
+chunk 74 if S553 is ruled, with S552. Due as chunk 74 if S553 is ruled,
+with S552's continuation lines and prose. Recommended: as proposed,
+after chunk 73. Accepted 2026.11.29 (07:46, his "continue"): as
+proposed, after chunk 73.</li>
+<li>S552. When: proposed: the continuation lines the renames moved and
+the old prose, with the rewrap (S543). A proposal, for the owner, with
+S543. Recommended: as proposed.</li>
+<li>S553. When: proposed: the rewrap as chunk 74, the search 75, the
+options 76, the Stumpff functions 77. A proposal, for the owner.
+Recommended: as proposed.</li>
+<li>S550. When: proposed: the C++ face's own <code>_c</code> forms kept,
+its constant expressions by name on every C++14 compiler. A proposal,
+for the owner. Recommended: as proposed.</li>
+<li>S551. When: proposed: under <code>D_CFG_MATH_LIBRARY</code> 0 on the
+x87 the double family refuses to build, as ours always has. A proposal,
+for the owner. Recommended: as proposed.</li>
 </ul>
 <h2 id="2-every-decision-by-record">2. Every decision, by record</h2>
 <h3 id="s1-to-s3-slice-3-20261008">S1 to S3: slice 3, 2026.10.08</h3>
@@ -14501,8 +14525,9 @@ at release; refused on the x87, where the wraps still work. The
 alternatives: internal until the sine; r as one double; the fixed path
 on the x87. Recommended: as taken. Taken. Not ruled 2026.11.27 (20:05);
 his note asks whether to fix it for accuracy and what other libraries
-do: answered, and a fix proposed, in S532. <strong>Flag:</strong> open
-until he rules S532.</p>
+do: answered, and a fix proposed, in S532. Accepted 2026.11.29 (07:46,
+his "continue"): as recommended, with S532. <strong>Flag:</strong> the
+reduction public with S532's options, due with them (S533, S553).</p>
 </blockquote>
 <p><strong>S513. <code>d_math_d_wrap_pi(x)</code>, x's angle in [-pi,
 pi], x - 2 pi n for n the integer nearest x / (2 pi), and
@@ -15160,8 +15185,9 @@ Stumpff functions next on the reduction and the sine; the tangent with
 the rest of S523's first group, on the same table. Against:
 <code>tan_c</code> stays slow a few chunks more, and a reified tangent
 the C library's. The alternative: the tangent first. Recommended: as
-proposed. <strong>Flag:</strong> a plan; the tangent due with S523's
-first group after chunk 72.</p>
+proposed. Accepted 2026.11.29 (07:46, his "continue"): as proposed.
+<strong>Flag:</strong> a plan; the tangent after the Stumpff functions,
+with S523's first group.</p>
 </blockquote>
 <p><strong>S530. The zip is cut on chunk 70's tip, <code>c70_tip</code>,
 since the owner's main does not hold chunk 70 yet: its files are those
@@ -15217,8 +15243,9 @@ algorithm public with its own contract; a knob changes how a value is
 found, never the value. Against: three more public functions and an
 options struct to keep; more configurations to test. The alternatives:
 knobs alone; a run-time global; as built. Recommended: as proposed,
-after the searches. <strong>Flag:</strong> a proposal, for the
-owner.</p>
+after the searches. Accepted 2026.11.29 (07:46, his "continue"): as
+proposed. <strong>Flag:</strong> due with the reduction's options, after
+the search (S533, S553).</p>
 </blockquote>
 <p><strong>S532. The reduction's accuracy, against other libraries', as
 the owner's note on decision 84 (S512) asks; S512 stays open. What
@@ -15251,10 +15278,11 @@ rounds to double.</li>
 <p><strong>Review.</strong> Proposed: for, the most accurate reduction
 any caller may want, from paths that exist, the default unchanged; what
 other libraries do stated: none promises more publicly. Against: one
-more option to test; the half-turn functions a step of their own. The
+more option to test; the half- turn functions a step of their own. The
 alternatives: the pair faithful, alone; as built; the half-turn
-functions alone. Recommended: as proposed. <strong>Flag:</strong> a
-proposal, for the owner, with S512.</p>
+functions alone. Recommended: as proposed. Accepted 2026.11.29 (07:46,
+his "continue"): as proposed. <strong>Flag:</strong> due with S531,
+after the search (S533, S553).</p>
 </blockquote>
 <p><strong>S533. The wraps' hardest angles found by search, as the owner
 ruled decision 85 (S513) B, and the sine's taken from the published
@@ -15287,8 +15315,11 @@ proven by search, as the owner ruled, by a method that needs no run over
 every double; the sine's by the published searches; the search before
 what builds on the wraps. Against: the Stumpff functions two chunks
 later. The alternatives: the Stumpff functions first; the search and the
-options together. Recommended: as proposed. <strong>Flag:</strong> the
-search, due in chunk 72 if the order is ruled.</p>
+options together. Recommended: as proposed. Accepted 2026.11.29 (07:46,
+his "continue"): as proposed, the search in chunk 74, the options in 75,
+the Stumpff functions in 76; S553 proposes each one chunk later, the
+rewrap first. <strong>Flag:</strong> the search, due after the rewrap
+(S553).</p>
 </blockquote>
 <p><strong>S534. The names with the family last, as the owner's notes on
 decisions 90, 91 and 93 (S518, S519, S521) asked, in the tags he ruled
@@ -15426,8 +15457,8 @@ the whole program; on a compiler older than gcc 9, clang 9 or MSVC
 19.25, a C++14 or 17 function on the library's body no constant
 expression by its public name. The alternatives: only where one body;
 kept; ours alone. Recommended: as proposed, with S534. Ruled 2026.11.28
-(17:59): A, as recommended. <strong>Flag:</strong> ruled, chunk 73's, on
-chunk 72's names; 410 pairs have two bodies, not 361 (S540).</p>
+(17:59): A, as recommended. Done in chunk 73 (S547): 411 names choose,
+the two long double complex power kernels the same bits either way.</p>
 </blockquote>
 <p>*<em>S537. The module's short words whole, as the owner asked on
 2026.11.28 at 17:39 ("*_mat --&gt; <em>_matrix", "</em>_cmat --&gt;
@@ -15557,10 +15588,10 @@ macros and the tests' own types
 lists them, <code>cplx.h</code> as <code>complex_number.h</code>. The
 generator: <code>common.py</code>'s <code>final_names</code>, in place
 of chunk 70's <code>plain_double</code>, over each header before its
-parameter lists are aligned, which moves the family of a name the
-templates write <code>d_math_@S@_exp</code> to the end and makes the
-words whole; <code>family_name</code> gives the templates' form; the C++
-overloads' specs name the double kernels, and
+parameter lists are aligned, which moves to the end the family the
+templates write after the module's prefix (<code>d_math_d_exp</code> for
+double) and makes the words whole; <code>family_name</code> gives the
+templates' form; the C++ overloads' specs name the double kernels, and
 <code>overload_section</code> gives every family's kernel under the name
 without its tag, 1,251 overloads where chunk 70 left 880 (S519);
 <code>auto_section</code> and the through-double templates the same; the
@@ -15678,8 +15709,10 @@ pass over names that chunk 73 renames again.</p>
 <p><strong>Review.</strong> Proposed: for, the style guide's 80 columns
 kept once the names are final; each fold checked by the tiers. Against:
 1,791 lines past 80 until then, each a warning. The alternatives: now;
-left as warnings. Recommended: as proposed, after chunk 73.
-<strong>Flag:</strong> a proposal, for the owner, after chunk 73.</p>
+left as warnings. Recommended: as proposed, after chunk 73. Accepted
+2026.11.29 (07:46, his "continue"): as proposed, after chunk 73.
+<strong>Flag:</strong> due as chunk 74 if S553 is ruled, with S552's
+continuation lines and prose.</p>
 </blockquote>
 <p><strong>S544. The tests' own names pasted with S take its tags where
 a harness writes them out: <code>d_tests_same_d</code> as
@@ -15710,6 +15743,214 @@ being the same file under its new name.</strong></p>
 <p><strong>Review.</strong> Taken: for, each file's date the day it
 changed. Against: none. The alternatives: none. Recommended: as taken.
 Taken.</p>
+</blockquote>
+<h3 id="s547-to-s553-chunk-73-20261129">S547 to S553: chunk 73,
+2026.11.29</h3>
+<p>The record:
+<code>_handoffs/math98_chunk73_2026.11.29/README.md</code>.</p>
+<p>Chunk 73's decisions, S547 to S553: <code>_c</code> dropped, as the
+owner ruled S536 on 2026.11.28 at 17:59 (decision 108, as recommended),
+on chunk 72's names; his "continue" of 2026.11.29 at 07:46 accepted the
+open decisions, 84, 96 to 105 and 111 to 118, each as recommended. S550
+to S553 are proposals.</p>
+<p><strong>S547. One name for each function, its body chosen by the knob
+<code>D_CFG_MATH_LIBRARY</code> where it has two (S536). The generator's
+last pass over every header,
+<code>scripts/gen_c_math/one_name.py</code>, after
+<code>final_names</code> and before the parameter lists are aligned,
+finds each pair, X_T plain and X_c_T ours, 411 of them: ours becomes
+<code>d_internal_&lt;module&gt;_&lt;rest&gt;_pure_&lt;tag&gt;</code>,
+the plain body
+<code>d_internal_&lt;module&gt;_&lt;rest&gt;_lib_&lt;tag&gt;</code>, and
+X_T a function of a few lines that calls ours under
+<code>D_MATH_OURS</code>, ours in a C++ constant evaluation where
+<code>D_MATH_CONSTANT_EVALUATED</code> is defined, and the library body
+otherwise, with the qualifier <code>D_MATH_FN_EITHER</code>:
+<code>D_MATH_FN</code> where it calls ours alone or the compiler can
+tell a constant evaluation, <code>D_MATH_FN_RT</code> elsewhere. The
+four library bodies that take ours unless double is evaluated wider, the
+double <code>sin</code>, <code>cos</code>, <code>exp</code> and
+<code>log</code>, add <code>&amp;&amp; !D_MATH_LIBRARY_EVERYWHERE</code>
+to that test. <code>math_common.h</code>'s new section 6 defines the
+knob (undefined, each as ruling 12 left it; 0, ours everywhere; 1, the C
+library's wherever it has the function; any other value an
+<code>#error</code>), <code>D_MATH_OURS</code>,
+<code>D_MATH_LIBRARY_EVERYWHERE</code> and
+<code>D_MATH_FN_EITHER</code>. The 50 functions with only a
+<code>_c</code> form take the plain name
+(<code>d_math_sincos_dbl</code>, the rest internal), and the complex
+kernels' two <code>_c</code> types theirs, the hard work's defined once,
+in <code>complex_kernels_pure.h</code>, as its library twin was the same
+struct. In C++, X_c, every family's ours, is the pure name without its
+tag (<code>d_internal_math_exp_pure</code>), and the 315 overloads of a
+name that chooses take <code>D_MATH_FN_EITHER</code> too. The plain
+form's comment heads its library body under that body's name, and each
+name that chooses has its own. The two long double complex power kernels
+whose plain form is ours rounded to its own type choose too, the same
+bits either way. <code>decomp.h</code>'s parts
+<code>decomp_*_eigensystem_c.h</code> are
+<code>decomp_*_eigensystem_pure.h</code>. The hand-written files: every
+<code>_c</code> name by the pass's own map
+(<code>tools/rename_c73.py</code>, <code>raw/map73.csv</code>, 881
+names; 28 files, 1,668 names), <code>t_parse_expression_face.cpp</code>
+untouched (it names none).</strong> One name, as S536 asked, each
+function's default as ruling 12 left it, and a program that wants the
+same bits everywhere, or the C library's everywhere, saying so once.</p>
+<ul>
+<li>Alternative: a knob per function or per header: finer, and a
+configuration space no tier can cover.</li>
+<li>Alternative: the dispatch in the templates rather than in a pass:
+the same output from 411 more template edits, each a chance to
+differ.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, one name, each function's
+default as ruling 12 left it, the whole program's choice said once, ours
+in a C++ constant evaluation where the compiler can tell, every pair
+found by one pass that checks its own names. Against: a function's two
+bodies no longer both callable by its public name; a knob that must
+agree across a program's translation units; 411 more short functions in
+the headers. The alternatives: a knob per function or header; the
+dispatch in the templates. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S548. The internal names: <code>_pure</code> and
+<code>_lib</code> after the name past its prefix; an internal kernel
+whose public function chooses too takes <code>_kernel_pure</code> and
+<code>_kernel_lib</code>. Twenty-four internal kernels are pairs whose
+public twins are pairs (the sixteen long double complex functions'
+kernels on the wider type, the three families' Schur forms, and five
+long double quaternion kernels), and <code>d_complex_exp_ldbl</code>'s
+internal names would otherwise be
+<code>d_internal_complex_exp_ldbl</code>'s; the kernel keeps its
+dispatching name (<code>d_internal_complex_exp_ldbl</code>), so a
+library body that called it still does. The pass asserts that no new
+name meets another or an existing one.</strong> Every name says which
+body it is, and which of two levels.</p>
+<ul>
+<li>Alternative: the kernels' names left as the plain ones, ours the
+only internal name: a library body calling ours by mistake would read
+right.</li>
+<li>Alternative: <code>_wide_pure</code> for the complex kernels: true
+of sixteen, not of the Schur forms or the quaternions.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, each name says which body and
+which level it is; no name meets another, as the pass asserts. Against:
+twenty-four kernels with longer names than their public twins' bodies.
+The alternatives: the kernels' plain names kept; <code>_wide_pure</code>
+for the complex kernels alone. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S549. The tests follow the knob. The harnesses' checks of
+which body a plain form takes hold at each setting: the library's
+checks, each with a branch for ours under <code>D_MATH_OURS</code>
+(<code>tools/knob_tests_c73.py</code>, seven blocks, and
+<code>t_exponential.c</code>'s and <code>t_nearest_integer.c</code>'s by
+hand); the C99 functions C++ has only from C++11, ours before it and
+under 0 (<code>D_TESTS_PLAIN_C99_IS_OURS</code> in
+<code>t_exponential.c</code>, <code>t_hyperbolic.c</code> and
+<code>t_power.c</code>); the double <code>sin</code>, <code>cos</code>,
+<code>exp</code> and <code>log</code>, the library's under
+<code>D_MATH_LIBRARY_EVERYWHERE</code>; <code>t_coord.c</code> and
+<code>t_vector.c</code> against their formulas on the plain names,
+whichever body the knob gives them; two face tests,
+<code>t_complex_face.cpp</code>'s two answers one under 0 and
+<code>t_reify_face.cpp</code>'s bit-for-bit exp, log, sin and cos not
+asked under 1. Every C harness and every face test passes undefined, at
+0 and at 1; every face test and harness compiles at all three. The
+harnesses' comments and messages take the short forms
+(<code>exp_pure</code>), as the headers' do.</strong> A knob no test
+runs is a knob that breaks unseen.</p>
+<ul>
+<li>Alternative: the tests at the default alone, the knob documented:
+less to keep, and 0 and 1 unproven.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the knob's three settings each
+proven by every harness, the default unchanged. Against: two branches in
+twenty-two checks of ten tests to keep, and a macro in three of them.
+The alternative: the default alone tested. Recommended: as taken.
+Taken.</p>
+</blockquote>
+<p><strong>S550. The C++ face's own <code>_c</code> forms kept:
+<code>math::complex&lt;T&gt;</code>'s <code>exp_c</code> and its kin
+(S336), <code>linalg_common.hpp</code>'s internal <code>sqrt_c</code>,
+<code>acos_c</code>, <code>cos_c</code> and <code>sin_c</code>, and the
+language's test helper <code>d_tests_face_c</code>. They are the face's
+names, not the C core's; on a C++14 or C++17 compiler that cannot tell a
+constant evaluation, the one name is a run-time function, and
+<code>exp_c</code> is the face's only constant expression.</strong>
+Proposed, for the owner.</p>
+<ul>
+<li>Alternative: folded into the one name, as S536 does for C: no
+constant expression by name on gcc before 9, clang before 9 or MSVC
+before 19.25.</li>
+<li>Alternative: renamed <code>exp_pure</code>, as the C core's: one
+word across the two, and every user's call renamed.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Proposed: for, the face's names unchanged,
+and a constant expression by name on every C++14 compiler. Against: two
+spellings across the core and the face, <code>exp_pure</code> in C,
+<code>exp_c</code> in C++. The alternatives: folded into the one name;
+renamed <code>exp_pure</code>. Recommended: as proposed.
+<strong>Flag:</strong> a proposal, for the owner.</p>
+</blockquote>
+<p><strong>S551. Under <code>D_CFG_MATH_LIBRARY</code> 0, where double
+is evaluated wider (a 32-bit x87), the double family refuses to build,
+as ours always has there (S418): the knob promises the same bits on
+every platform, and there ours cannot keep its bounds.
+<code>math_common.h</code> says so, with the fix,
+<code>-msse2 -mfpmath=sse</code>.</strong> Proposed, for the owner.</p>
+<ul>
+<li>Alternative: under 0 on the x87, the double family's library bodies:
+a program that asked for the same bits everywhere would get the C
+library's there without a word.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Proposed: for, the knob's promise kept or
+the build stopped with the fix, as ours has done since S418. Against: a
+program that sets 0 for the other families' bits cannot build on the x87
+without SSE2. The alternative: the library's double bodies there,
+silently. Recommended: as proposed. <strong>Flag:</strong> a proposal,
+for the owner.</p>
+</blockquote>
+<p><strong>S552. The continuation lines the renames moved and the
+comments they pushed past 80 left to the rewrap (S543): chunk 72's and
+73's longer names leave a call's continued arguments off its parenthesis
+(<code>d_tests_same_dbl(</code> above a line aligned to
+<code>d_tests_same_d(</code>), and lines past 80, 1,305 in the generated
+headers and 1,805 in math's hand-written files and tests; and the prose
+that still speaks of "the plain form" and "each function twice", from
+before one name, rewritten there too.</strong> Proposed, for the owner:
+one pass over every line, not two.</p>
+<ul>
+<li>Alternative: realigned now, by a pass of this chunk's: the rewrap
+would move the same lines again.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Proposed: for, every line moved once, by one
+pass the tiers check. Against: the misaligned continuations and the
+lines past 80 stay until then, each a style warning. The alternative:
+realigned now. Recommended: as proposed. <strong>Flag:</strong> a
+proposal, for the owner, with S543.</p>
+</blockquote>
+<p><strong>S553. The rewrap as chunk 74, the search for the wraps'
+hardest angles 75, the reduction's options 76 and the Stumpff functions
+77 (S533's order one later). Decision 115 accepted the rewrap after
+chunk 73; done first, every later chunk writes its lines at 80 columns,
+and the warnings go three chunks sooner.</strong> Proposed, for the
+owner.</p>
+<ul>
+<li>Alternative: the rewrap after the Stumpff functions, as chunk 77:
+S533's numbers kept, and three chunks written into lines the rewrap
+moves.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Proposed: for, every later chunk written at
+80 columns; the warnings gone three chunks sooner. Against: the numbers
+S533 gave each one later. The alternative: the rewrap as chunk 77.
+Recommended: as proposed. <strong>Flag:</strong> a proposal, for the
+owner.</p>
 </blockquote>
 </body>
 </html>

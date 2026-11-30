@@ -7,7 +7,7 @@
 *   1. AST combinators (djinterp::math) that extend the expression vocabulary
 *      of expression.hpp. Two new primitive operations are introduced - the
 *      natural logarithm (fn_log) and the arctangent (fn_atan) - each the C
-*      core's `_c` kernel, d_math_log_c and d_math_atan_c, exactly as
+*      core's `_c` kernel, d_internal_math_log_pure and d_internal_math_atan_pure, exactly as
 *      fn_exp and fn_sin are expression.hpp's (N3). Everything else (sec,
 *      csc, cot, sinh, cosh, tanh, asin, acos, pow, cbrt, exp2, log2, log10)
 *      is composed from the existing primitives, so each one differentiates
@@ -21,9 +21,10 @@
 * LEVELS (step 31, 5c)
 *   C++11 is the floor, as for expression.hpp, and the header is empty below
 * it. From C++11 every combinator is as above and builds its tree as a
-* constant expression; log and atan evaluate by the C core's kernels, d_math_
-* log_c and d_math_atan_c, constant expressions from C++14 where those
-* kernels are, and the same calls at run time at every level, so that one
+* constant expression; log and atan evaluate by the C core's kernels,
+* d_internal_math_log_pure and d_internal_math_atan_pure, constant
+* expressions from C++14 where those kernels are, and the same calls at run
+* time at every level, so that one
 * call has one answer at every level, as expression.hpp's exp, sin, cos, tan
 * and sqrt have since step 29 (S430). Where this header's own kernels took
 * the logarithm by dividing by e as many times as the argument's size asked,
@@ -58,7 +59,7 @@
 * path:      /inc/djinterp/cpp/modules/math/calculus/elementary.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.29
 *******************************************************************************/
 
 /*
@@ -85,8 +86,8 @@ TABLE OF CONTENTS
 #include <cstddef>
 #include <type_traits>
 // djinterp
-#include "../../../../c/modules/math/exponential.h"  // d_math_log_c
-#include "../../../../c/modules/math/tangent.h"      // d_math_atan_c
+#include "../../../../c/modules/math/exponential.h"  // d_internal_math_log_pure
+#include "../../../../c/modules/math/tangent.h"      // d_internal_math_atan_pure
 #include "../expression.hpp"
 #include "../constants.hpp"
 
@@ -112,7 +113,7 @@ NS_INTERNAL
             X _x
         )
         {
-            return d_math_log_c(static_cast<double>(_x));
+            return d_internal_math_log_pure(static_cast<double>(_x));
         }
     };
 
@@ -124,7 +125,7 @@ NS_INTERNAL
             X _x
         )
         {
-            return d_math_atan_c(static_cast<double>(_x));
+            return d_internal_math_atan_pure(static_cast<double>(_x));
         }
     };
 

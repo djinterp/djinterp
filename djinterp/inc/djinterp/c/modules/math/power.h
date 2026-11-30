@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/c/modules/math/power.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.11.29
 *******************************************************************************/
 
 /*
@@ -91,11 +91,13 @@ TABLE OF CONTENTS
 #include <float.h>           // FLT_MAX ... LDBL_MAX, LDBL_EPSILON
 #include <math.h>            // cbrtf ... hypotl
 // djinterp
-#include "./elementary.h"    // d_internal_math_two_sum_ldbl, *_product_exact
-#include "./exponential.h"   // d_internal_math_*_exp_scale, *_log_arg_of
-#include "./float_order.h"   // d_internal_math_*_binade_of, d_math_*_next_up
+#include "./elementary.h"    // d_internal_math_two_sum_ldbl,
+                             // _product_exact_ldbl
+#include "./exponential.h"   // d_internal_math_exp_scale_*, _log_arg_of_*
+#include "./float_order.h"   // d_internal_math_binade_of_*,
+                             // d_math_next_up_*
 #include "./math_common.h"   // D_MATH_FN
-#include "./tangent.h"       // d_internal_math_*_negative
+#include "./tangent.h"       // d_internal_math_negative_*
 
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
@@ -739,7 +741,7 @@ d_internal_math_exact_power_of_ldbl(
     // r = a^(1/2^k): k square roots, each exact or none is
     while (k > 0)
     {
-        const long double c = d_math_sqrt_c_ldbl(root);
+        const long double c = d_internal_math_sqrt_pure_ldbl(root);
         const struct dj_internal_math_pair_ldbl square =
             d_internal_math_product_exact_ldbl(c, c);
 
@@ -1061,15 +1063,15 @@ d_internal_math_hypot_settle_f(
 
 // 2.2    Cube root
 //------------------------------------------------------------------------------
-// cbrt_c is the correctly rounded cube root in pure arithmetic, a constant
+// cbrt_pure is the correctly rounded cube root in pure arithmetic, a constant
 // expression from C++14: |x| = m 2^(3q) with m in [1, 8), exactly, the root
 // of m settled to the family's last bit (section 2.1) and scaled by
 // 2^q. It is odd; the zeros, the infinities and NaN are their own. cbrt is the
 // C library's, which need not be correctly rounded; C++ has it from C++11,
-// and before, cbrt is cbrt_c.
+// and before, cbrt is cbrt_pure.
 
 D_MATH_FN float
-d_math_cbrt_c_f(
+d_internal_math_cbrt_pure_f(
     float _x
 )
 {
@@ -1111,7 +1113,7 @@ d_math_cbrt_c_f(
 }
 
 D_MATH_FN_RT float
-d_math_cbrt_f(
+d_internal_math_cbrt_lib_f(
     float _x
 )
 {
@@ -1119,22 +1121,44 @@ d_math_cbrt_f(
     return std::cbrt(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no cbrt: the pure-arithmetic form serves
-    return d_math_cbrt_c_f(_x);
+    return d_internal_math_cbrt_pure_f(_x);
 #else
     return cbrtf(_x);
 #endif
 }
 
+// d_math_cbrt_f
+//   function: ours, d_internal_math_cbrt_pure_f, or the C library's body,
+// d_internal_math_cbrt_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_cbrt_f(
+    float _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_cbrt_pure_f(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_cbrt_pure_f(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_cbrt_lib_f(_x);
+#endif  // D_MATH_OURS
+}
+
 // 2.3    Power
 //------------------------------------------------------------------------------
-// pow_c is x^y in pure arithmetic, a constant expression from C++14:
+// pow_pure is x^y in pure arithmetic, a constant expression from C++14:
 // exp(y log x), the logarithm past long double's precision (section 1.5),
 // its product with y as a pair, and the pair's exponential (section 1.6)
 // rounded once to the family - correctly but where x^y lies within some
 // 2^-(P + 16) of a midpoint, P long double's precision. The results that
 // can lie on one are computed exactly (section 1.7): a power of 2 to any y,
 // as 2^(e y); and for y past 1, an integer power or a root's, as a pair.
-// x^1 is x, x^(1/2) sqrt_c's, and x^-1 the quotient 1/m and its remainder,
+// x^1 is x, x^(1/2) sqrt_pure's, and x^-1 the quotient 1/m and its remainder,
 // both exact, scaled by 2^-e. The rest is C's (Annex F): x^+-0 = 1 and 1^y =
 // 1 for any x and y, NaN too; NaN otherwise gives NaN; a negative x has a
 // power only for an integer y, negative for an odd one, and NaN otherwise;
@@ -1143,7 +1167,7 @@ d_math_cbrt_f(
 // is the C library's.
 
 D_MATH_FN float
-d_math_pow_c_f(
+d_internal_math_pow_pure_f(
     float _x,
     float _y
 )
@@ -1159,7 +1183,7 @@ d_math_pow_c_f(
         return (float)1;
     }
 
-    // NaN otherwise gives NaN: the argument itself, as atan2_c's, since
+    // NaN otherwise gives NaN: the argument itself, as atan2_pure's, since
     // Clang's constant evaluation takes no arithmetic that yields a NaN
     if (_x != _x)
     {
@@ -1251,7 +1275,7 @@ d_math_pow_c_f(
         }
         else if (_y == (float)0.5)
         {
-            r = d_math_sqrt_c_f(at);
+            r = d_internal_math_sqrt_pure_f(at);
         }
         else if (arg.m == 1.0L)
         {
@@ -1327,7 +1351,7 @@ d_math_pow_c_f(
                         d_internal_math_two_sum_ldbl(yl.high,
                                                    yl.low + (y * l.low));
 
-                    // as exp_c: well past the largest finite result, and
+                    // as exp_pure: well past the largest finite result, and
                     // well below half the least subnormal
                     if (w.high > (top * 0.6932L))
                     {
@@ -1357,7 +1381,7 @@ d_math_pow_c_f(
 }
 
 D_MATH_FN_RT float
-d_math_pow_f(
+d_internal_math_pow_lib_f(
     float _x,
     float _y
 )
@@ -1369,9 +1393,32 @@ d_math_pow_f(
 #endif
 }
 
+// d_math_pow_f
+//   function: ours, d_internal_math_pow_pure_f, or the C library's body,
+// d_internal_math_pow_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_pow_f(
+    float _x,
+    float _y
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_pow_pure_f(_x, _y);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_pow_pure_f(_x, _y);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_pow_lib_f(_x, _y);
+#endif  // D_MATH_OURS
+}
+
 // 2.4    Hypotenuse
 //------------------------------------------------------------------------------
-// hypot_c is sqrt(x^2 + y^2) correctly rounded, in pure arithmetic, a
+// hypot_pure is sqrt(x^2 + y^2) correctly rounded, in pure arithmetic, a
 // constant expression from C++14, and with no overflow or underflow on the
 // way: |x| and |y| scaled by one power of 2, the larger into [1, 2), the
 // root of their squares' sum taken in long double, put on the family's
@@ -1382,10 +1429,10 @@ d_math_pow_f(
 // the root by less than a quarter of the larger's last place, and the result
 // is the larger. The rest is C's (Annex F): an infinity gives +inf, the
 // other NaN or not; NaN otherwise gives NaN; hypot(x, +-0) is |x|. hypot is
-// the C library's; C++ has it from C++11, and before, hypot is hypot_c.
+// the C library's; C++ has it from C++11, and before, hypot is hypot_pure.
 
 D_MATH_FN float
-d_math_hypot_c_f(
+d_internal_math_hypot_pure_f(
     float _x,
     float _y
 )
@@ -1399,7 +1446,7 @@ d_math_hypot_c_f(
         return d_internal_math_infinity_f();
     }
 
-    // NaN otherwise gives NaN: the argument itself, as in pow_c
+    // NaN otherwise gives NaN: the argument itself, as in pow_pure
     if (_x != _x)
     {
         return _x;
@@ -1461,7 +1508,7 @@ d_math_hypot_c_f(
 }
 
 D_MATH_FN_RT float
-d_math_hypot_f(
+d_internal_math_hypot_lib_f(
     float _x,
     float _y
 )
@@ -1470,10 +1517,33 @@ d_math_hypot_f(
     return std::hypot(_x, _y);
 #elif defined(__cplusplus)
     // C++ before C++11 has no hypot: the pure-arithmetic form serves
-    return d_math_hypot_c_f(_x, _y);
+    return d_internal_math_hypot_pure_f(_x, _y);
 #else
     return hypotf(_x, _y);
 #endif
+}
+
+// d_math_hypot_f
+//   function: ours, d_internal_math_hypot_pure_f, or the C library's body,
+// d_internal_math_hypot_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_hypot_f(
+    float _x,
+    float _y
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_hypot_pure_f(_x, _y);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_hypot_pure_f(_x, _y);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_hypot_lib_f(_x, _y);
+#endif  // D_MATH_OURS
 }
 
 //==============================================================================
@@ -1617,15 +1687,15 @@ d_internal_math_hypot_settle_dbl(
 
 // 3.2    Cube root
 //------------------------------------------------------------------------------
-// cbrt_c is the correctly rounded cube root in pure arithmetic, a constant
+// cbrt_pure is the correctly rounded cube root in pure arithmetic, a constant
 // expression from C++14: |x| = m 2^(3q) with m in [1, 8), exactly, the root
 // of m settled to the family's last bit (section 3.1) and scaled by
 // 2^q. It is odd; the zeros, the infinities and NaN are their own. cbrt is the
 // C library's, which need not be correctly rounded; C++ has it from C++11,
-// and before, cbrt is cbrt_c.
+// and before, cbrt is cbrt_pure.
 
 D_MATH_FN double
-d_math_cbrt_c_dbl(
+d_internal_math_cbrt_pure_dbl(
     double _x
 )
 {
@@ -1667,7 +1737,7 @@ d_math_cbrt_c_dbl(
 }
 
 D_MATH_FN_RT double
-d_math_cbrt_dbl(
+d_internal_math_cbrt_lib_dbl(
     double _x
 )
 {
@@ -1675,22 +1745,44 @@ d_math_cbrt_dbl(
     return std::cbrt(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no cbrt: the pure-arithmetic form serves
-    return d_math_cbrt_c_dbl(_x);
+    return d_internal_math_cbrt_pure_dbl(_x);
 #else
     return cbrt(_x);
 #endif
 }
 
+// d_math_cbrt_dbl
+//   function: ours, d_internal_math_cbrt_pure_dbl, or the C library's body,
+// d_internal_math_cbrt_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_cbrt_dbl(
+    double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_cbrt_pure_dbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_cbrt_pure_dbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_cbrt_lib_dbl(_x);
+#endif  // D_MATH_OURS
+}
+
 // 3.3    Power
 //------------------------------------------------------------------------------
-// pow_c is x^y in pure arithmetic, a constant expression from C++14:
+// pow_pure is x^y in pure arithmetic, a constant expression from C++14:
 // exp(y log x), the logarithm past long double's precision (section 1.5),
 // its product with y as a pair, and the pair's exponential (section 1.6)
 // rounded once to the family - correctly but where x^y lies within some
 // 2^-(P + 16) of a midpoint, P long double's precision. The results that
 // can lie on one are computed exactly (section 1.7): a power of 2 to any y,
 // as 2^(e y); and for y past 1, an integer power or a root's, as a pair.
-// x^1 is x, x^(1/2) sqrt_c's, and x^-1 the quotient 1/m and its remainder,
+// x^1 is x, x^(1/2) sqrt_pure's, and x^-1 the quotient 1/m and its remainder,
 // both exact, scaled by 2^-e. The rest is C's (Annex F): x^+-0 = 1 and 1^y =
 // 1 for any x and y, NaN too; NaN otherwise gives NaN; a negative x has a
 // power only for an integer y, negative for an odd one, and NaN otherwise;
@@ -1699,7 +1791,7 @@ d_math_cbrt_dbl(
 // is the C library's.
 
 D_MATH_FN double
-d_math_pow_c_dbl(
+d_internal_math_pow_pure_dbl(
     double _x,
     double _y
 )
@@ -1715,7 +1807,7 @@ d_math_pow_c_dbl(
         return (double)1;
     }
 
-    // NaN otherwise gives NaN: the argument itself, as atan2_c's, since
+    // NaN otherwise gives NaN: the argument itself, as atan2_pure's, since
     // Clang's constant evaluation takes no arithmetic that yields a NaN
     if (_x != _x)
     {
@@ -1807,7 +1899,7 @@ d_math_pow_c_dbl(
         }
         else if (_y == (double)0.5)
         {
-            r = d_math_sqrt_c_dbl(at);
+            r = d_internal_math_sqrt_pure_dbl(at);
         }
         else if (arg.m == 1.0L)
         {
@@ -1883,7 +1975,7 @@ d_math_pow_c_dbl(
                         d_internal_math_two_sum_ldbl(yl.high,
                                                    yl.low + (y * l.low));
 
-                    // as exp_c: well past the largest finite result, and
+                    // as exp_pure: well past the largest finite result, and
                     // well below half the least subnormal
                     if (w.high > (top * 0.6932L))
                     {
@@ -1913,7 +2005,7 @@ d_math_pow_c_dbl(
 }
 
 D_MATH_FN_RT double
-d_math_pow_dbl(
+d_internal_math_pow_lib_dbl(
     double _x,
     double _y
 )
@@ -1925,9 +2017,32 @@ d_math_pow_dbl(
 #endif
 }
 
+// d_math_pow_dbl
+//   function: ours, d_internal_math_pow_pure_dbl, or the C library's body,
+// d_internal_math_pow_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_pow_dbl(
+    double _x,
+    double _y
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_pow_pure_dbl(_x, _y);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_pow_pure_dbl(_x, _y);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_pow_lib_dbl(_x, _y);
+#endif  // D_MATH_OURS
+}
+
 // 3.4    Hypotenuse
 //------------------------------------------------------------------------------
-// hypot_c is sqrt(x^2 + y^2) correctly rounded, in pure arithmetic, a
+// hypot_pure is sqrt(x^2 + y^2) correctly rounded, in pure arithmetic, a
 // constant expression from C++14, and with no overflow or underflow on the
 // way: |x| and |y| scaled by one power of 2, the larger into [1, 2), the
 // root of their squares' sum taken in long double, put on the family's
@@ -1938,10 +2053,10 @@ d_math_pow_dbl(
 // the root by less than a quarter of the larger's last place, and the result
 // is the larger. The rest is C's (Annex F): an infinity gives +inf, the
 // other NaN or not; NaN otherwise gives NaN; hypot(x, +-0) is |x|. hypot is
-// the C library's; C++ has it from C++11, and before, hypot is hypot_c.
+// the C library's; C++ has it from C++11, and before, hypot is hypot_pure.
 
 D_MATH_FN double
-d_math_hypot_c_dbl(
+d_internal_math_hypot_pure_dbl(
     double _x,
     double _y
 )
@@ -1955,7 +2070,7 @@ d_math_hypot_c_dbl(
         return d_internal_math_infinity_dbl();
     }
 
-    // NaN otherwise gives NaN: the argument itself, as in pow_c
+    // NaN otherwise gives NaN: the argument itself, as in pow_pure
     if (_x != _x)
     {
         return _x;
@@ -2017,7 +2132,7 @@ d_math_hypot_c_dbl(
 }
 
 D_MATH_FN_RT double
-d_math_hypot_dbl(
+d_internal_math_hypot_lib_dbl(
     double _x,
     double _y
 )
@@ -2026,10 +2141,33 @@ d_math_hypot_dbl(
     return std::hypot(_x, _y);
 #elif defined(__cplusplus)
     // C++ before C++11 has no hypot: the pure-arithmetic form serves
-    return d_math_hypot_c_dbl(_x, _y);
+    return d_internal_math_hypot_pure_dbl(_x, _y);
 #else
     return hypot(_x, _y);
 #endif
+}
+
+// d_math_hypot_dbl
+//   function: ours, d_internal_math_hypot_pure_dbl, or the C library's body,
+// d_internal_math_hypot_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_hypot_dbl(
+    double _x,
+    double _y
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_hypot_pure_dbl(_x, _y);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_hypot_pure_dbl(_x, _y);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_hypot_lib_dbl(_x, _y);
+#endif  // D_MATH_OURS
 }
 
 //==============================================================================
@@ -2173,15 +2311,15 @@ d_internal_math_hypot_settle_ldbl(
 
 // 4.2    Cube root
 //------------------------------------------------------------------------------
-// cbrt_c is the correctly rounded cube root in pure arithmetic, a constant
+// cbrt_pure is the correctly rounded cube root in pure arithmetic, a constant
 // expression from C++14: |x| = m 2^(3q) with m in [1, 8), exactly, the root
 // of m settled to the family's last bit (section 4.1) and scaled by
 // 2^q. It is odd; the zeros, the infinities and NaN are their own. cbrt is the
 // C library's, which need not be correctly rounded; C++ has it from C++11,
-// and before, cbrt is cbrt_c.
+// and before, cbrt is cbrt_pure.
 
 D_MATH_FN long double
-d_math_cbrt_c_ldbl(
+d_internal_math_cbrt_pure_ldbl(
     long double _x
 )
 {
@@ -2223,7 +2361,7 @@ d_math_cbrt_c_ldbl(
 }
 
 D_MATH_FN_RT long double
-d_math_cbrt_ldbl(
+d_internal_math_cbrt_lib_ldbl(
     long double _x
 )
 {
@@ -2231,22 +2369,44 @@ d_math_cbrt_ldbl(
     return std::cbrt(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no cbrt: the pure-arithmetic form serves
-    return d_math_cbrt_c_ldbl(_x);
+    return d_internal_math_cbrt_pure_ldbl(_x);
 #else
     return cbrtl(_x);
 #endif
 }
 
+// d_math_cbrt_ldbl
+//   function: ours, d_internal_math_cbrt_pure_ldbl, or the C library's body,
+// d_internal_math_cbrt_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER long double
+d_math_cbrt_ldbl(
+    long double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_cbrt_pure_ldbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_cbrt_pure_ldbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_cbrt_lib_ldbl(_x);
+#endif  // D_MATH_OURS
+}
+
 // 4.3    Power
 //------------------------------------------------------------------------------
-// pow_c is x^y in pure arithmetic, a constant expression from C++14:
+// pow_pure is x^y in pure arithmetic, a constant expression from C++14:
 // exp(y log x), the logarithm past long double's precision (section 1.5),
 // its product with y as a pair, and the pair's exponential (section 1.6)
 // rounded once to the family - correctly but where x^y lies within some
 // 2^-(P + 16) of a midpoint, P long double's precision. The results that
 // can lie on one are computed exactly (section 1.7): a power of 2 to any y,
 // as 2^(e y); and for y past 1, an integer power or a root's, as a pair.
-// x^1 is x, x^(1/2) sqrt_c's, and x^-1 the quotient 1/m and its remainder,
+// x^1 is x, x^(1/2) sqrt_pure's, and x^-1 the quotient 1/m and its remainder,
 // both exact, scaled by 2^-e. The rest is C's (Annex F): x^+-0 = 1 and 1^y =
 // 1 for any x and y, NaN too; NaN otherwise gives NaN; a negative x has a
 // power only for an integer y, negative for an odd one, and NaN otherwise;
@@ -2255,7 +2415,7 @@ d_math_cbrt_ldbl(
 // is the C library's.
 
 D_MATH_FN long double
-d_math_pow_c_ldbl(
+d_internal_math_pow_pure_ldbl(
     long double _x,
     long double _y
 )
@@ -2271,7 +2431,7 @@ d_math_pow_c_ldbl(
         return (long double)1;
     }
 
-    // NaN otherwise gives NaN: the argument itself, as atan2_c's, since
+    // NaN otherwise gives NaN: the argument itself, as atan2_pure's, since
     // Clang's constant evaluation takes no arithmetic that yields a NaN
     if (_x != _x)
     {
@@ -2363,7 +2523,7 @@ d_math_pow_c_ldbl(
         }
         else if (_y == (long double)0.5)
         {
-            r = d_math_sqrt_c_ldbl(at);
+            r = d_internal_math_sqrt_pure_ldbl(at);
         }
         else if (arg.m == 1.0L)
         {
@@ -2439,7 +2599,7 @@ d_math_pow_c_ldbl(
                         d_internal_math_two_sum_ldbl(yl.high,
                                                    yl.low + (y * l.low));
 
-                    // as exp_c: well past the largest finite result, and
+                    // as exp_pure: well past the largest finite result, and
                     // well below half the least subnormal
                     if (w.high > (top * 0.6932L))
                     {
@@ -2469,7 +2629,7 @@ d_math_pow_c_ldbl(
 }
 
 D_MATH_FN_RT long double
-d_math_pow_ldbl(
+d_internal_math_pow_lib_ldbl(
     long double _x,
     long double _y
 )
@@ -2481,9 +2641,32 @@ d_math_pow_ldbl(
 #endif
 }
 
+// d_math_pow_ldbl
+//   function: ours, d_internal_math_pow_pure_ldbl, or the C library's body,
+// d_internal_math_pow_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER long double
+d_math_pow_ldbl(
+    long double _x,
+    long double _y
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_pow_pure_ldbl(_x, _y);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_pow_pure_ldbl(_x, _y);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_pow_lib_ldbl(_x, _y);
+#endif  // D_MATH_OURS
+}
+
 // 4.4    Hypotenuse
 //------------------------------------------------------------------------------
-// hypot_c is sqrt(x^2 + y^2) correctly rounded, in pure arithmetic, a
+// hypot_pure is sqrt(x^2 + y^2) correctly rounded, in pure arithmetic, a
 // constant expression from C++14, and with no overflow or underflow on the
 // way: |x| and |y| scaled by one power of 2, the larger into [1, 2), the
 // root of their squares' sum taken in long double, put on the family's
@@ -2494,10 +2677,10 @@ d_math_pow_ldbl(
 // the root by less than a quarter of the larger's last place, and the result
 // is the larger. The rest is C's (Annex F): an infinity gives +inf, the
 // other NaN or not; NaN otherwise gives NaN; hypot(x, +-0) is |x|. hypot is
-// the C library's; C++ has it from C++11, and before, hypot is hypot_c.
+// the C library's; C++ has it from C++11, and before, hypot is hypot_pure.
 
 D_MATH_FN long double
-d_math_hypot_c_ldbl(
+d_internal_math_hypot_pure_ldbl(
     long double _x,
     long double _y
 )
@@ -2511,7 +2694,7 @@ d_math_hypot_c_ldbl(
         return d_internal_math_infinity_ldbl();
     }
 
-    // NaN otherwise gives NaN: the argument itself, as in pow_c
+    // NaN otherwise gives NaN: the argument itself, as in pow_pure
     if (_x != _x)
     {
         return _x;
@@ -2573,7 +2756,7 @@ d_math_hypot_c_ldbl(
 }
 
 D_MATH_FN_RT long double
-d_math_hypot_ldbl(
+d_internal_math_hypot_lib_ldbl(
     long double _x,
     long double _y
 )
@@ -2582,10 +2765,33 @@ d_math_hypot_ldbl(
     return std::hypot(_x, _y);
 #elif defined(__cplusplus)
     // C++ before C++11 has no hypot: the pure-arithmetic form serves
-    return d_math_hypot_c_ldbl(_x, _y);
+    return d_internal_math_hypot_pure_ldbl(_x, _y);
 #else
     return hypotl(_x, _y);
 #endif
+}
+
+// d_math_hypot_ldbl
+//   function: ours, d_internal_math_hypot_pure_ldbl, or the C library's body,
+// d_internal_math_hypot_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER long double
+d_math_hypot_ldbl(
+    long double _x,
+    long double _y
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_hypot_pure_ldbl(_x, _y);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_hypot_pure_ldbl(_x, _y);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_hypot_lib_ldbl(_x, _y);
+#endif  // D_MATH_OURS
 }
 
 
@@ -2600,14 +2806,14 @@ d_math_hypot_ldbl(
 
 
 D_MATH_FN float
-d_math_cbrt_c(
+d_internal_math_cbrt_pure(
     float _x
 )
 {
-    return d_math_cbrt_c_f(_x);
+    return d_internal_math_cbrt_pure_f(_x);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_cbrt(
     float _x
 )
@@ -2616,15 +2822,15 @@ d_math_cbrt(
 }
 
 D_MATH_FN float
-d_math_pow_c(
+d_internal_math_pow_pure(
     float _x,
     float _y
 )
 {
-    return d_math_pow_c_f(_x, _y);
+    return d_internal_math_pow_pure_f(_x, _y);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_pow(
     float _x,
     float _y
@@ -2634,15 +2840,15 @@ d_math_pow(
 }
 
 D_MATH_FN float
-d_math_hypot_c(
+d_internal_math_hypot_pure(
     float _x,
     float _y
 )
 {
-    return d_math_hypot_c_f(_x, _y);
+    return d_internal_math_hypot_pure_f(_x, _y);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_hypot(
     float _x,
     float _y
@@ -2652,14 +2858,14 @@ d_math_hypot(
 }
 
 D_MATH_FN double
-d_math_cbrt_c(
+d_internal_math_cbrt_pure(
     double _x
 )
 {
-    return d_math_cbrt_c_dbl(_x);
+    return d_internal_math_cbrt_pure_dbl(_x);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_cbrt(
     double _x
 )
@@ -2668,15 +2874,15 @@ d_math_cbrt(
 }
 
 D_MATH_FN double
-d_math_pow_c(
+d_internal_math_pow_pure(
     double _x,
     double _y
 )
 {
-    return d_math_pow_c_dbl(_x, _y);
+    return d_internal_math_pow_pure_dbl(_x, _y);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_pow(
     double _x,
     double _y
@@ -2686,15 +2892,15 @@ d_math_pow(
 }
 
 D_MATH_FN double
-d_math_hypot_c(
+d_internal_math_hypot_pure(
     double _x,
     double _y
 )
 {
-    return d_math_hypot_c_dbl(_x, _y);
+    return d_internal_math_hypot_pure_dbl(_x, _y);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_hypot(
     double _x,
     double _y
@@ -2704,14 +2910,14 @@ d_math_hypot(
 }
 
 D_MATH_FN long double
-d_math_cbrt_c(
+d_internal_math_cbrt_pure(
     long double _x
 )
 {
-    return d_math_cbrt_c_ldbl(_x);
+    return d_internal_math_cbrt_pure_ldbl(_x);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_cbrt(
     long double _x
 )
@@ -2720,15 +2926,15 @@ d_math_cbrt(
 }
 
 D_MATH_FN long double
-d_math_pow_c(
+d_internal_math_pow_pure(
     long double _x,
     long double _y
 )
 {
-    return d_math_pow_c_ldbl(_x, _y);
+    return d_internal_math_pow_pure_ldbl(_x, _y);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_pow(
     long double _x,
     long double _y
@@ -2738,15 +2944,15 @@ d_math_pow(
 }
 
 D_MATH_FN long double
-d_math_hypot_c(
+d_internal_math_hypot_pure(
     long double _x,
     long double _y
 )
 {
-    return d_math_hypot_c_ldbl(_x, _y);
+    return d_internal_math_hypot_pure_ldbl(_x, _y);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_hypot(
     long double _x,
     long double _y

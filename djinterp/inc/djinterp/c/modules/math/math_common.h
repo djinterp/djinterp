@@ -34,7 +34,7 @@
 *     D_MATH_FN_KERNEL_RT  such a large kernel that calls the C library, as
 *                   the plain forms of decomp.h's and complex_matrix.h's eigensolvers
 *                   do: never constexpr, and never forced inline.
-*     D_MATH_FN_COLD  a kernel's rare path, as exp_c's second and third
+*     D_MATH_FN_COLD  a kernel's rare path, as exp_pure's second and third
 *                   phases are: constexpr from C++14, as D_MATH_FN, but kept
 *                   out of line, so that the common path that calls it,
 *                   forced inline into its callers, keeps a small frame.
@@ -92,7 +92,7 @@
 * path:      /inc/djinterp/c/modules/math/math_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.11.29
 *******************************************************************************/
 
 /*
@@ -141,6 +141,14 @@ TABLE OF CONTENTS
          3.  D_MATH_LDBL_FMA, D_MATH_LDBL_FMA_OF
     3.  Telling the compiler not to fuse
          1.  D_MATH_PRAGMA_NO_CONTRACT
+6.  OURS OR THE C LIBRARY'S
+    -----------------------
+    1.  The knob
+         1.  D_CFG_MATH_LIBRARY
+         2.  D_MATH_OURS
+         3.  D_MATH_LIBRARY_EVERYWHERE
+    2.  One name's qualifier
+         1.  D_MATH_FN_EITHER
 */
 
 #ifndef DJINTERP_C_MATH_MATH_COMMON_H
@@ -226,7 +234,7 @@ TABLE OF CONTENTS
 
 // 1.1.6
 // D_MATH_FN_COLD
-//   qualifier: a kernel's rare path, as exp_c's second and third phases are
+//   qualifier: a kernel's rare path, as exp_pure's second and third phases are
 // (S489): pure arithmetic, constexpr from C++14 when the header is compiled
 // as C++, as D_MATH_FN is, but never inlined, so that the common path that
 // calls it, forced inline into each caller, keeps the small frame it needs
@@ -571,6 +579,68 @@ struct dj_math_ratio
     #define D_MATH_PRAGMA_NO_CONTRACT   1
 #else
     #define D_MATH_PRAGMA_NO_CONTRACT   0
+#endif
+
+
+//=============================================================================
+// 6.  OURS OR THE C LIBRARY'S
+//=============================================================================
+// Each function has one name (S536). Most have two bodies: ours, the pure
+// arithmetic, a constant expression from C++14 (d_internal_<module>_<rest>
+// _pure_<tag>), and the plain one, which calls the C library where it has
+// the function (d_internal_<module>_<rest>_lib_<tag>). The public name calls
+// the one this knob picks, for the whole program; and in C++, where the
+// compiler can tell a constant evaluation (D_MATH_CONSTANT_EVALUATED, gcc
+// 9, clang 9 and MSVC 19.25 on), it calls ours there whatever the knob.
+
+// 6.1    The knob
+
+// 6.1.1
+// D_CFG_MATH_LIBRARY
+//   config: which body each function's name calls. Undefined: each as
+// ruling 12 left it, ours for the double sin, cos, exp and log unless double
+// is evaluated wider, the C library's elsewhere where it has the function.
+// 0: ours everywhere, the same bits on every platform, every name a
+// constant expression from C++14; where double is evaluated wider (a 32-bit
+// x87), the double family's then refuse to build, as ours do there (4.2):
+// build with -msse2 -mfpmath=sse. 1: the C library's wherever it has the
+// function.
+#if ( defined(D_CFG_MATH_LIBRARY) &&                                           \
+      (D_CFG_MATH_LIBRARY != 0) &&                                             \
+      (D_CFG_MATH_LIBRARY != 1) )
+    #error "D_CFG_MATH_LIBRARY is 0 (ours) or 1 (the C library's), or undefined"
+#endif
+
+// 6.1.2
+// D_MATH_OURS
+//   macro: 1 where D_CFG_MATH_LIBRARY is 0, every name calling ours.
+#if ( defined(D_CFG_MATH_LIBRARY) && (D_CFG_MATH_LIBRARY == 0) )
+    #define D_MATH_OURS                 1
+#else
+    #define D_MATH_OURS                 0
+#endif
+
+// 6.1.3
+// D_MATH_LIBRARY_EVERYWHERE
+//   macro: 1 where D_CFG_MATH_LIBRARY is 1, every name calling the C
+// library's body wherever it has the function.
+#if ( defined(D_CFG_MATH_LIBRARY) && (D_CFG_MATH_LIBRARY == 1) )
+    #define D_MATH_LIBRARY_EVERYWHERE   1
+#else
+    #define D_MATH_LIBRARY_EVERYWHERE   0
+#endif
+
+// 6.2    One name's qualifier
+
+// 6.2.1
+// D_MATH_FN_EITHER
+//   qualifier: a name that calls one of two bodies. A constant expression
+// from C++14 where it calls ours alone (D_MATH_OURS) or where the compiler
+// can tell a constant evaluation; elsewhere a run-time function.
+#if ( D_MATH_OURS || defined(D_MATH_CONSTANT_EVALUATED) )
+    #define D_MATH_FN_EITHER            D_MATH_FN
+#else
+    #define D_MATH_FN_EITHER            D_MATH_FN_RT
 #endif
 
 

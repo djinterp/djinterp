@@ -302,15 +302,15 @@ TABLE OF CONTENTS
 #include <float.h>               // FLT_MAX ... LDBL_MAX, LDBL_MANT_DIG
 #include <string.h>              // memcpy, for _Complex's conversions
 // djinterp
-#include "./circular.h"          // d_math_sin_c_dbl, d_math_cos_c_dbl, double's
-#include "./elementary.h"        // d_math_*_sqrt_c, *_sin_c, *_asin_c, *_nan
-#include "./exponential.h"       // d_math_*_exp_c, *_log1p_c, *_infinity
-#include "./float_order.h"       // d_internal_math_*_pow2, *_binade_of
-#include "./hyperbolic.h"        // d_math_*_sinh_c, *_atanh_c
+#include "./circular.h"          // ours of double's sin and cos
+#include "./elementary.h"        // ours of sqrt, sin and asin; NaN
+#include "./exponential.h"       // ours of exp and log1p; the infinities
+#include "./float_order.h"       // d_internal_math_pow2_*, _binade_of_*
+#include "./hyperbolic.h"        // ours of sinh and atanh
 #include "./math_common.h"       // D_MATH_FN
-#include "./nearest_integer.h"   // d_math_*_floor_c
-#include "./power.h"             // d_math_*_hypot_c, *_pow_c
-#include "./tangent.h"           // d_math_*_atan2_c, *_negative
+#include "./nearest_integer.h"   // ours of floor
+#include "./power.h"             // ours of hypot and pow
+#include "./tangent.h"           // ours of atan2; d_internal_math_negative_*
 """
 
 CPLX_TAIL = r"""
@@ -2199,7 +2199,7 @@ def complex_number():
         "carry, within |n| 2^(3 - 2P) of the larger part (measured 0.031 of it).",
         "The plain form's whole power is the _c form's, bit for bit.",
     ]
-    text = banner("complex_number.h", lines, "2026.10.27", "2026.11.28")
+    text = banner("complex_number.h", lines, "2026.10.27", "2026.11.29")
     text += "\n" + CPLX_HEAD
     structs = []
     for n, (suffix, ctype, prefix, prose) in enumerate(FAMILIES, 1):

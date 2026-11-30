@@ -73,7 +73,7 @@
 * path:      /inc/djinterp/cpp/modules/math/complex.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.11.29
 *******************************************************************************/
 
 /*
@@ -632,7 +632,7 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? d_complex_abs_c(_z.m_core)
+                     ? d_internal_complex_abs_pure(_z.m_core)
                      : d_complex_abs(_z.m_core) );
     }
 
@@ -642,7 +642,7 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? d_complex_arg_c(_z.m_core)
+                     ? d_internal_complex_arg_pure(_z.m_core)
                      : d_complex_arg(_z.m_core) );
     }
 
@@ -653,7 +653,7 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_complex_exp_c(_z.m_core))
+                     ? complex(d_internal_complex_exp_pure(_z.m_core))
                      : complex(d_complex_exp(_z.m_core)) );
     }
 
@@ -663,7 +663,7 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_complex_log_c(_z.m_core))
+                     ? complex(d_internal_complex_log_pure(_z.m_core))
                      : complex(d_complex_log(_z.m_core)) );
     }
 
@@ -673,7 +673,7 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_complex_sqrt_c(_z.m_core))
+                     ? complex(d_internal_complex_sqrt_pure(_z.m_core))
                      : complex(d_complex_sqrt(_z.m_core)) );
     }
 
@@ -686,7 +686,7 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_complex_pow_c(_z.m_core, _w.m_core))
+                     ? complex(d_internal_complex_pow_pure(_z.m_core, _w.m_core))
                      : complex(d_complex_pow(_z.m_core, _w.m_core)) );
     }
 
@@ -715,7 +715,7 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_complex_sin_c(_z.m_core))
+                     ? complex(d_internal_complex_sin_pure(_z.m_core))
                      : complex(d_complex_sin(_z.m_core)) );
     }
 
@@ -725,7 +725,7 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_complex_cos_c(_z.m_core))
+                     ? complex(d_internal_complex_cos_pure(_z.m_core))
                      : complex(d_complex_cos(_z.m_core)) );
     }
 
@@ -735,7 +735,7 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_complex_tan_c(_z.m_core))
+                     ? complex(d_internal_complex_tan_pure(_z.m_core))
                      : complex(d_complex_tan(_z.m_core)) );
     }
 
@@ -745,7 +745,7 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_complex_asin_c(_z.m_core))
+                     ? complex(d_internal_complex_asin_pure(_z.m_core))
                      : complex(d_complex_asin(_z.m_core)) );
     }
 
@@ -755,7 +755,7 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_complex_acos_c(_z.m_core))
+                     ? complex(d_internal_complex_acos_pure(_z.m_core))
                      : complex(d_complex_acos(_z.m_core)) );
     }
 
@@ -765,7 +765,7 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_complex_atan_c(_z.m_core))
+                     ? complex(d_internal_complex_atan_pure(_z.m_core))
                      : complex(d_complex_atan(_z.m_core)) );
     }
 
@@ -776,7 +776,7 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_complex_sinh_c(_z.m_core))
+                     ? complex(d_internal_complex_sinh_pure(_z.m_core))
                      : complex(d_complex_sinh(_z.m_core)) );
     }
 
@@ -786,7 +786,7 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_complex_cosh_c(_z.m_core))
+                     ? complex(d_internal_complex_cosh_pure(_z.m_core))
                      : complex(d_complex_cosh(_z.m_core)) );
     }
 
@@ -796,7 +796,7 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_complex_tanh_c(_z.m_core))
+                     ? complex(d_internal_complex_tanh_pure(_z.m_core))
                      : complex(d_complex_tanh(_z.m_core)) );
     }
 
@@ -806,7 +806,7 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_complex_asinh_c(_z.m_core))
+                     ? complex(d_internal_complex_asinh_pure(_z.m_core))
                      : complex(d_complex_asinh(_z.m_core)) );
     }
 
@@ -816,7 +816,7 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_complex_acosh_c(_z.m_core))
+                     ? complex(d_internal_complex_acosh_pure(_z.m_core))
                      : complex(d_complex_acosh(_z.m_core)) );
     }
 
@@ -826,7 +826,7 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_complex_atanh_c(_z.m_core))
+                     ? complex(d_internal_complex_atanh_pure(_z.m_core))
                      : complex(d_complex_atanh(_z.m_core)) );
     }
 
@@ -836,7 +836,7 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_complex_exp2_c(_z.m_core))
+                     ? complex(d_internal_complex_exp2_pure(_z.m_core))
                      : complex(d_complex_exp2(_z.m_core)) );
     }
 
@@ -846,7 +846,7 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_complex_log2_c(_z.m_core))
+                     ? complex(d_internal_complex_log2_pure(_z.m_core))
                      : complex(d_complex_log2(_z.m_core)) );
     }
 
@@ -856,7 +856,7 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_complex_log10_c(_z.m_core))
+                     ? complex(d_internal_complex_log10_pure(_z.m_core))
                      : complex(d_complex_log10(_z.m_core)) );
     }
 
@@ -866,7 +866,7 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_complex_log1p_c(_z.m_core))
+                     ? complex(d_internal_complex_log1p_pure(_z.m_core))
                      : complex(d_complex_log1p(_z.m_core)) );
     }
 
@@ -876,7 +876,7 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_complex_expm1_c(_z.m_core))
+                     ? complex(d_internal_complex_expm1_pure(_z.m_core))
                      : complex(d_complex_expm1(_z.m_core)) );
     }
 
@@ -891,7 +891,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return d_complex_abs_c(_z.m_core);
+        return d_internal_complex_abs_pure(_z.m_core);
     }
 
     friend D_CONSTEXPR_CPP14 Type
@@ -899,7 +899,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return d_complex_arg_c(_z.m_core);
+        return d_internal_complex_arg_pure(_z.m_core);
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -907,7 +907,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_complex_exp_c(_z.m_core));
+        return complex(d_internal_complex_exp_pure(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -915,7 +915,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_complex_log_c(_z.m_core));
+        return complex(d_internal_complex_log_pure(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -923,7 +923,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_complex_sqrt_c(_z.m_core));
+        return complex(d_internal_complex_sqrt_pure(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -932,7 +932,7 @@ public:
         const complex& _w
     ) D_NOEXCEPT
     {
-        return complex(d_complex_pow_c(_z.m_core, _w.m_core));
+        return complex(d_internal_complex_pow_pure(_z.m_core, _w.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -958,7 +958,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_complex_sin_c(_z.m_core));
+        return complex(d_internal_complex_sin_pure(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -966,7 +966,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_complex_cos_c(_z.m_core));
+        return complex(d_internal_complex_cos_pure(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -974,7 +974,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_complex_tan_c(_z.m_core));
+        return complex(d_internal_complex_tan_pure(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -982,7 +982,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_complex_asin_c(_z.m_core));
+        return complex(d_internal_complex_asin_pure(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -990,7 +990,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_complex_acos_c(_z.m_core));
+        return complex(d_internal_complex_acos_pure(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -998,7 +998,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_complex_atan_c(_z.m_core));
+        return complex(d_internal_complex_atan_pure(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -1006,7 +1006,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_complex_sinh_c(_z.m_core));
+        return complex(d_internal_complex_sinh_pure(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -1014,7 +1014,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_complex_cosh_c(_z.m_core));
+        return complex(d_internal_complex_cosh_pure(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -1022,7 +1022,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_complex_tanh_c(_z.m_core));
+        return complex(d_internal_complex_tanh_pure(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -1030,7 +1030,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_complex_asinh_c(_z.m_core));
+        return complex(d_internal_complex_asinh_pure(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -1038,7 +1038,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_complex_acosh_c(_z.m_core));
+        return complex(d_internal_complex_acosh_pure(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -1046,7 +1046,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_complex_atanh_c(_z.m_core));
+        return complex(d_internal_complex_atanh_pure(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -1054,7 +1054,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_complex_exp2_c(_z.m_core));
+        return complex(d_internal_complex_exp2_pure(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -1062,7 +1062,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_complex_log2_c(_z.m_core));
+        return complex(d_internal_complex_log2_pure(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -1070,7 +1070,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_complex_log10_c(_z.m_core));
+        return complex(d_internal_complex_log10_pure(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -1078,7 +1078,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_complex_log1p_c(_z.m_core));
+        return complex(d_internal_complex_log1p_pure(_z.m_core));
     }
 
     friend D_CONSTEXPR_CPP14 complex
@@ -1086,7 +1086,7 @@ public:
         const complex& _z
     ) D_NOEXCEPT
     {
-        return complex(d_complex_expm1_c(_z.m_core));
+        return complex(d_internal_complex_expm1_pure(_z.m_core));
     }
 
 private:

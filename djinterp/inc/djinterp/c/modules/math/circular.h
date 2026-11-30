@@ -35,8 +35,8 @@
 * its remainder by pi/2 as a dj_math_dd pair (dd.h); d_math_wrap_pi_dbl and
 * d_math_wrap_two_pi_dbl give x's angle in [-pi, pi] and [0, 2 pi),
 * d_math_wrap_180_dbl and d_math_wrap_360_dbl in (-180, 180] and [0, 360);
-* d_math_sin_c_dbl and d_math_cos_c_dbl give sin x and cos x correctly rounded,
-* d_math_sincos_c_dbl both from one reduction, and d_math_sin_dbl and
+* d_internal_math_sin_pure_dbl and d_internal_math_cos_pure_dbl give sin x and cos x correctly rounded,
+* d_math_sincos_dbl both from one reduction, and d_math_sin_dbl and
 * d_math_cos_dbl are they. Double alone: the double family's work in 6a (S511,
 * chunk 71); the float and long double sine and cosine stay in elementary.h.
 *
@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/c/modules/math/circular.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.27
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.11.29
 *******************************************************************************/
 
 /*
@@ -94,10 +94,11 @@ TABLE OF CONTENTS
 #include <math.h>              // NAN
 // djinterp
 #include "./dd.h"              // dj_math_dd, d_math_dd_two_sum, ...
-#include "./exponential_d.h"   // d_internal_math_exp_fixed_*, _exp_pow2
+#include "./exponential_d.h"   // d_internal_math_exp_fixed_*_dbl,
+                               // d_internal_math_exp_pow2_dbl
 #include "./float_order.h"     // d_internal_math_binade_of_dbl
 #include "./math_common.h"     // D_MATH_FN, D_MATH_DBL_EVAL_WIDE
-#include "./remainder.h"       // d_math_remainder_c_dbl, d_math_fmod_c_dbl
+#include "./remainder.h"       // d_internal_math_remainder_pure_dbl, d_internal_math_fmod_pure_dbl
 
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
@@ -780,7 +781,7 @@ d_internal_math_reduce_pair_dbl(
 // 2^31 and Payne and Hanek's past it (S512). |x| below pi/4 is r itself, q
 // 0; NaN and the infinities give NaN, q 0. A constant expression from
 // C++14. Where double is evaluated wider than double, a 32-bit x87, it
-// refuses to compile, as exp_c and log_c do: build with -msse2
+// refuses to compile, as exp_pure and log_pure do: build with -msse2
 // -mfpmath=sse (math_common.h, D_MATH_DBL_REFUSE).
 
 D_MATH_FN struct dj_math_dd
@@ -1071,7 +1072,7 @@ d_math_wrap_180_dbl(
     double _x
 )
 {
-    const double r = d_math_remainder_c_dbl(_x, 360.0);
+    const double r = d_internal_math_remainder_pure_dbl(_x, 360.0);
 
     return (r == -180.0) ? 180.0 : r;
 }
@@ -1081,7 +1082,7 @@ d_math_wrap_360_dbl(
     double _x
 )
 {
-    const double r = d_math_fmod_c_dbl(_x, 360.0);
+    const double r = d_internal_math_fmod_pure_dbl(_x, 360.0);
 
     if (r < 0.0)
     {
@@ -1097,9 +1098,9 @@ d_math_wrap_360_dbl(
 //==============================================================================
 // 3.  THE SINE AND COSINE
 //==============================================================================
-// sin_c and cos_c are the double nearest sin x and cos x at every finite x,
+// sin_pure and cos_pure are the double nearest sin x and cos x at every finite x,
 // pure arithmetic in doubles and integers and constant expressions from
-// C++14, as exp_c and log_c are (ruling 12, chunk 71). Below 2^-26 sin x
+// C++14, as exp_pure and log_pure are (ruling 12, chunk 71). Below 2^-26 sin x
 // rounds to x, and below 2^-27 cos x to 1; up to pi/4's double r is x; past
 // it, x = (4 j + q) pi/2 + r, r a pair: by Cody and Waite's way in three
 // parts below 2^20 where |r| >= 2^-10, else by the reduction above. The
@@ -2245,7 +2246,7 @@ d_internal_math_sincos_last_dbl(
 }
 
 
-// 3.4    sin_c, cos_c and sincos_c
+// 3.4    sin_pure, cos_pure and sincos
 //------------------------------------------------------------------------------
 // NaN and the infinities give NaN; a zero is its own sine, of its sign, and
 // its cosine is 1.
@@ -2286,7 +2287,7 @@ d_internal_math_sincos_dbl(
 }
 
 D_MATH_FN double
-d_math_sin_c_dbl(
+d_internal_math_sin_pure_dbl(
     double _x
 )
 {
@@ -2301,7 +2302,7 @@ d_math_sin_c_dbl(
 }
 
 D_MATH_FN double
-d_math_cos_c_dbl(
+d_internal_math_cos_pure_dbl(
     double _x
 )
 {
@@ -2315,11 +2316,11 @@ d_math_cos_c_dbl(
     return d_internal_math_sincos_dbl(_x, true);
 }
 
-// d_math_sincos_c_dbl
-//   sin(_x) into *_sin and cos(_x) into *_cos, each the bits sin_c and cos_c
+// d_math_sincos_dbl
+//   sin(_x) into *_sin and cos(_x) into *_cos, each the bits sin_pure and cos_pure
 // give; the argument reduced once for the first phase of both.
 D_MATH_FN void
-d_math_sincos_c_dbl(
+d_math_sincos_dbl(
     double  _x,
     double* _sin,
     double* _cos
@@ -2364,36 +2365,80 @@ d_math_sincos_c_dbl(
 
 // 3.5    sin and cos
 //------------------------------------------------------------------------------
-// The plain double sine and cosine are sin_c and cos_c, as ruling 12 has it
+// The plain double sine and cosine are sin_pure and cos_pure, as ruling 12 has it
 // once a function is within about twice the C library's time (chunk 71);
 // where double is evaluated wider than double, the C library's, as exp's.
 
 D_MATH_FN_RT double
-d_math_sin_dbl(
+d_internal_math_sin_lib_dbl(
     double _x
 )
 {
-#if !D_MATH_DBL_EVAL_WIDE
-    return d_math_sin_c_dbl(_x);
+#if !D_MATH_DBL_EVAL_WIDE && !D_MATH_LIBRARY_EVERYWHERE
+    return d_internal_math_sin_pure_dbl(_x);
 #elif defined(__cplusplus)
     return std::sin(_x);
 #else
     return sin(_x);
-#endif  // !D_MATH_DBL_EVAL_WIDE
+#endif  // !D_MATH_DBL_EVAL_WIDE && !D_MATH_LIBRARY_EVERYWHERE
 }
 
-D_MATH_FN_RT double
-d_math_cos_dbl(
+// d_math_sin_dbl
+//   function: ours, d_internal_math_sin_pure_dbl, or the C library's body,
+// d_internal_math_sin_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_sin_dbl(
     double _x
 )
 {
-#if !D_MATH_DBL_EVAL_WIDE
-    return d_math_cos_c_dbl(_x);
+#if D_MATH_OURS
+    return d_internal_math_sin_pure_dbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_sin_pure_dbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_sin_lib_dbl(_x);
+#endif  // D_MATH_OURS
+}
+
+D_MATH_FN_RT double
+d_internal_math_cos_lib_dbl(
+    double _x
+)
+{
+#if !D_MATH_DBL_EVAL_WIDE && !D_MATH_LIBRARY_EVERYWHERE
+    return d_internal_math_cos_pure_dbl(_x);
 #elif defined(__cplusplus)
     return std::cos(_x);
 #else
     return cos(_x);
-#endif  // !D_MATH_DBL_EVAL_WIDE
+#endif  // !D_MATH_DBL_EVAL_WIDE && !D_MATH_LIBRARY_EVERYWHERE
+}
+
+// d_math_cos_dbl
+//   function: ours, d_internal_math_cos_pure_dbl, or the C library's body,
+// d_internal_math_cos_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_cos_dbl(
+    double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_cos_pure_dbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_cos_pure_dbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_cos_lib_dbl(_x);
+#endif  // D_MATH_OURS
 }
 
 
@@ -2408,14 +2453,14 @@ d_math_cos_dbl(
 
 
 D_MATH_FN double
-d_math_sin_c(
+d_internal_math_sin_pure(
     double _x
 )
 {
-    return d_math_sin_c_dbl(_x);
+    return d_internal_math_sin_pure_dbl(_x);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_sin(
     double _x
 )
@@ -2424,14 +2469,14 @@ d_math_sin(
 }
 
 D_MATH_FN double
-d_math_cos_c(
+d_internal_math_cos_pure(
     double _x
 )
 {
-    return d_math_cos_c_dbl(_x);
+    return d_internal_math_cos_pure_dbl(_x);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_cos(
     double _x
 )

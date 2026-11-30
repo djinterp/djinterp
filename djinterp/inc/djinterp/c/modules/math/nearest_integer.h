@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/c/modules/math/nearest_integer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.11.29
 *******************************************************************************/
 
 /*
@@ -162,17 +162,17 @@ d_internal_math_whole_f(
 
 // 1.2    Nearest integers
 //------------------------------------------------------------------------------
-// floor_c, ceil_c, trunc_c and round_c are C's floor, ceil, trunc and round,
+// floor_pure, ceil_pure, trunc_pure and round_pure are C's floor, ceil, trunc and round,
 // exactly - the integer each picks is a value of the family - in pure
 // arithmetic, a constant expression from C++14, over the whole range. round
 // takes a half away from zero. A zero keeps its sign, and so does a result
 // that is a zero: ceil(-0.5), trunc(-0.5) and round(-0.25) are -0. The
 // infinities are their own; NaN gives NaN, the argument itself. The plain
 // forms are the C library's, exact too: the two agree bit for bit. C++
-// before C++11 has no trunc or round, so there those are the _c forms.
+// before C++11 has no trunc or round, so there those are the pure forms.
 
 D_MATH_FN float
-d_math_floor_c_f(
+d_internal_math_floor_pure_f(
     float _x
 )
 {
@@ -196,7 +196,7 @@ d_math_floor_c_f(
 }
 
 D_MATH_FN float
-d_math_ceil_c_f(
+d_internal_math_ceil_pure_f(
     float _x
 )
 {
@@ -220,7 +220,7 @@ d_math_ceil_c_f(
 }
 
 D_MATH_FN float
-d_math_trunc_c_f(
+d_internal_math_trunc_pure_f(
     float _x
 )
 {
@@ -238,7 +238,7 @@ d_math_trunc_c_f(
 }
 
 D_MATH_FN float
-d_math_round_c_f(
+d_internal_math_round_pure_f(
     float _x
 )
 {
@@ -259,7 +259,7 @@ d_math_round_c_f(
 }
 
 D_MATH_FN_RT float
-d_math_floor_f(
+d_internal_math_floor_lib_f(
     float _x
 )
 {
@@ -270,8 +270,30 @@ d_math_floor_f(
 #endif
 }
 
+// d_math_floor_f
+//   function: ours, d_internal_math_floor_pure_f, or the C library's body,
+// d_internal_math_floor_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_floor_f(
+    float _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_floor_pure_f(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_floor_pure_f(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_floor_lib_f(_x);
+#endif  // D_MATH_OURS
+}
+
 D_MATH_FN_RT float
-d_math_ceil_f(
+d_internal_math_ceil_lib_f(
     float _x
 )
 {
@@ -282,8 +304,30 @@ d_math_ceil_f(
 #endif
 }
 
+// d_math_ceil_f
+//   function: ours, d_internal_math_ceil_pure_f, or the C library's body,
+// d_internal_math_ceil_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_ceil_f(
+    float _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_ceil_pure_f(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_ceil_pure_f(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_ceil_lib_f(_x);
+#endif  // D_MATH_OURS
+}
+
 D_MATH_FN_RT float
-d_math_trunc_f(
+d_internal_math_trunc_lib_f(
     float _x
 )
 {
@@ -291,14 +335,36 @@ d_math_trunc_f(
     return std::trunc(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no trunc: the pure-arithmetic form serves
-    return d_math_trunc_c_f(_x);
+    return d_internal_math_trunc_pure_f(_x);
 #else
     return truncf(_x);
 #endif
 }
 
+// d_math_trunc_f
+//   function: ours, d_internal_math_trunc_pure_f, or the C library's body,
+// d_internal_math_trunc_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_trunc_f(
+    float _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_trunc_pure_f(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_trunc_pure_f(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_trunc_lib_f(_x);
+#endif  // D_MATH_OURS
+}
+
 D_MATH_FN_RT float
-d_math_round_f(
+d_internal_math_round_lib_f(
     float _x
 )
 {
@@ -306,10 +372,32 @@ d_math_round_f(
     return std::round(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no round: the pure-arithmetic form serves
-    return d_math_round_c_f(_x);
+    return d_internal_math_round_pure_f(_x);
 #else
     return roundf(_x);
 #endif
+}
+
+// d_math_round_f
+//   function: ours, d_internal_math_round_pure_f, or the C library's body,
+// d_internal_math_round_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_round_f(
+    float _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_round_pure_f(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_round_pure_f(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_round_lib_f(_x);
+#endif  // D_MATH_OURS
 }
 
 //==============================================================================
@@ -392,17 +480,17 @@ d_internal_math_whole_dbl(
 
 // 2.2    Nearest integers
 //------------------------------------------------------------------------------
-// floor_c, ceil_c, trunc_c and round_c are C's floor, ceil, trunc and round,
+// floor_pure, ceil_pure, trunc_pure and round_pure are C's floor, ceil, trunc and round,
 // exactly - the integer each picks is a value of the family - in pure
 // arithmetic, a constant expression from C++14, over the whole range. round
 // takes a half away from zero. A zero keeps its sign, and so does a result
 // that is a zero: ceil(-0.5), trunc(-0.5) and round(-0.25) are -0. The
 // infinities are their own; NaN gives NaN, the argument itself. The plain
 // forms are the C library's, exact too: the two agree bit for bit. C++
-// before C++11 has no trunc or round, so there those are the _c forms.
+// before C++11 has no trunc or round, so there those are the pure forms.
 
 D_MATH_FN double
-d_math_floor_c_dbl(
+d_internal_math_floor_pure_dbl(
     double _x
 )
 {
@@ -426,7 +514,7 @@ d_math_floor_c_dbl(
 }
 
 D_MATH_FN double
-d_math_ceil_c_dbl(
+d_internal_math_ceil_pure_dbl(
     double _x
 )
 {
@@ -450,7 +538,7 @@ d_math_ceil_c_dbl(
 }
 
 D_MATH_FN double
-d_math_trunc_c_dbl(
+d_internal_math_trunc_pure_dbl(
     double _x
 )
 {
@@ -468,7 +556,7 @@ d_math_trunc_c_dbl(
 }
 
 D_MATH_FN double
-d_math_round_c_dbl(
+d_internal_math_round_pure_dbl(
     double _x
 )
 {
@@ -489,7 +577,7 @@ d_math_round_c_dbl(
 }
 
 D_MATH_FN_RT double
-d_math_floor_dbl(
+d_internal_math_floor_lib_dbl(
     double _x
 )
 {
@@ -500,8 +588,30 @@ d_math_floor_dbl(
 #endif
 }
 
+// d_math_floor_dbl
+//   function: ours, d_internal_math_floor_pure_dbl, or the C library's body,
+// d_internal_math_floor_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_floor_dbl(
+    double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_floor_pure_dbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_floor_pure_dbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_floor_lib_dbl(_x);
+#endif  // D_MATH_OURS
+}
+
 D_MATH_FN_RT double
-d_math_ceil_dbl(
+d_internal_math_ceil_lib_dbl(
     double _x
 )
 {
@@ -512,8 +622,30 @@ d_math_ceil_dbl(
 #endif
 }
 
+// d_math_ceil_dbl
+//   function: ours, d_internal_math_ceil_pure_dbl, or the C library's body,
+// d_internal_math_ceil_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_ceil_dbl(
+    double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_ceil_pure_dbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_ceil_pure_dbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_ceil_lib_dbl(_x);
+#endif  // D_MATH_OURS
+}
+
 D_MATH_FN_RT double
-d_math_trunc_dbl(
+d_internal_math_trunc_lib_dbl(
     double _x
 )
 {
@@ -521,14 +653,36 @@ d_math_trunc_dbl(
     return std::trunc(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no trunc: the pure-arithmetic form serves
-    return d_math_trunc_c_dbl(_x);
+    return d_internal_math_trunc_pure_dbl(_x);
 #else
     return trunc(_x);
 #endif
 }
 
+// d_math_trunc_dbl
+//   function: ours, d_internal_math_trunc_pure_dbl, or the C library's body,
+// d_internal_math_trunc_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_trunc_dbl(
+    double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_trunc_pure_dbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_trunc_pure_dbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_trunc_lib_dbl(_x);
+#endif  // D_MATH_OURS
+}
+
 D_MATH_FN_RT double
-d_math_round_dbl(
+d_internal_math_round_lib_dbl(
     double _x
 )
 {
@@ -536,10 +690,32 @@ d_math_round_dbl(
     return std::round(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no round: the pure-arithmetic form serves
-    return d_math_round_c_dbl(_x);
+    return d_internal_math_round_pure_dbl(_x);
 #else
     return round(_x);
 #endif
+}
+
+// d_math_round_dbl
+//   function: ours, d_internal_math_round_pure_dbl, or the C library's body,
+// d_internal_math_round_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_round_dbl(
+    double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_round_pure_dbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_round_pure_dbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_round_lib_dbl(_x);
+#endif  // D_MATH_OURS
 }
 
 //==============================================================================
@@ -622,17 +798,17 @@ d_internal_math_whole_ldbl(
 
 // 3.2    Nearest integers
 //------------------------------------------------------------------------------
-// floor_c, ceil_c, trunc_c and round_c are C's floor, ceil, trunc and round,
+// floor_pure, ceil_pure, trunc_pure and round_pure are C's floor, ceil, trunc and round,
 // exactly - the integer each picks is a value of the family - in pure
 // arithmetic, a constant expression from C++14, over the whole range. round
 // takes a half away from zero. A zero keeps its sign, and so does a result
 // that is a zero: ceil(-0.5), trunc(-0.5) and round(-0.25) are -0. The
 // infinities are their own; NaN gives NaN, the argument itself. The plain
 // forms are the C library's, exact too: the two agree bit for bit. C++
-// before C++11 has no trunc or round, so there those are the _c forms.
+// before C++11 has no trunc or round, so there those are the pure forms.
 
 D_MATH_FN long double
-d_math_floor_c_ldbl(
+d_internal_math_floor_pure_ldbl(
     long double _x
 )
 {
@@ -656,7 +832,7 @@ d_math_floor_c_ldbl(
 }
 
 D_MATH_FN long double
-d_math_ceil_c_ldbl(
+d_internal_math_ceil_pure_ldbl(
     long double _x
 )
 {
@@ -680,7 +856,7 @@ d_math_ceil_c_ldbl(
 }
 
 D_MATH_FN long double
-d_math_trunc_c_ldbl(
+d_internal_math_trunc_pure_ldbl(
     long double _x
 )
 {
@@ -698,7 +874,7 @@ d_math_trunc_c_ldbl(
 }
 
 D_MATH_FN long double
-d_math_round_c_ldbl(
+d_internal_math_round_pure_ldbl(
     long double _x
 )
 {
@@ -719,7 +895,7 @@ d_math_round_c_ldbl(
 }
 
 D_MATH_FN_RT long double
-d_math_floor_ldbl(
+d_internal_math_floor_lib_ldbl(
     long double _x
 )
 {
@@ -730,8 +906,30 @@ d_math_floor_ldbl(
 #endif
 }
 
+// d_math_floor_ldbl
+//   function: ours, d_internal_math_floor_pure_ldbl, or the C library's body,
+// d_internal_math_floor_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER long double
+d_math_floor_ldbl(
+    long double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_floor_pure_ldbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_floor_pure_ldbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_floor_lib_ldbl(_x);
+#endif  // D_MATH_OURS
+}
+
 D_MATH_FN_RT long double
-d_math_ceil_ldbl(
+d_internal_math_ceil_lib_ldbl(
     long double _x
 )
 {
@@ -742,8 +940,30 @@ d_math_ceil_ldbl(
 #endif
 }
 
+// d_math_ceil_ldbl
+//   function: ours, d_internal_math_ceil_pure_ldbl, or the C library's body,
+// d_internal_math_ceil_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER long double
+d_math_ceil_ldbl(
+    long double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_ceil_pure_ldbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_ceil_pure_ldbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_ceil_lib_ldbl(_x);
+#endif  // D_MATH_OURS
+}
+
 D_MATH_FN_RT long double
-d_math_trunc_ldbl(
+d_internal_math_trunc_lib_ldbl(
     long double _x
 )
 {
@@ -751,14 +971,36 @@ d_math_trunc_ldbl(
     return std::trunc(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no trunc: the pure-arithmetic form serves
-    return d_math_trunc_c_ldbl(_x);
+    return d_internal_math_trunc_pure_ldbl(_x);
 #else
     return truncl(_x);
 #endif
 }
 
+// d_math_trunc_ldbl
+//   function: ours, d_internal_math_trunc_pure_ldbl, or the C library's body,
+// d_internal_math_trunc_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER long double
+d_math_trunc_ldbl(
+    long double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_trunc_pure_ldbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_trunc_pure_ldbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_trunc_lib_ldbl(_x);
+#endif  // D_MATH_OURS
+}
+
 D_MATH_FN_RT long double
-d_math_round_ldbl(
+d_internal_math_round_lib_ldbl(
     long double _x
 )
 {
@@ -766,10 +1008,32 @@ d_math_round_ldbl(
     return std::round(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no round: the pure-arithmetic form serves
-    return d_math_round_c_ldbl(_x);
+    return d_internal_math_round_pure_ldbl(_x);
 #else
     return roundl(_x);
 #endif
+}
+
+// d_math_round_ldbl
+//   function: ours, d_internal_math_round_pure_ldbl, or the C library's body,
+// d_internal_math_round_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER long double
+d_math_round_ldbl(
+    long double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_round_pure_ldbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_round_pure_ldbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_round_lib_ldbl(_x);
+#endif  // D_MATH_OURS
 }
 
 
@@ -784,38 +1048,38 @@ d_math_round_ldbl(
 
 
 D_MATH_FN float
-d_math_floor_c(
+d_internal_math_floor_pure(
     float _x
 )
 {
-    return d_math_floor_c_f(_x);
+    return d_internal_math_floor_pure_f(_x);
 }
 
 D_MATH_FN float
-d_math_ceil_c(
+d_internal_math_ceil_pure(
     float _x
 )
 {
-    return d_math_ceil_c_f(_x);
+    return d_internal_math_ceil_pure_f(_x);
 }
 
 D_MATH_FN float
-d_math_trunc_c(
+d_internal_math_trunc_pure(
     float _x
 )
 {
-    return d_math_trunc_c_f(_x);
+    return d_internal_math_trunc_pure_f(_x);
 }
 
 D_MATH_FN float
-d_math_round_c(
+d_internal_math_round_pure(
     float _x
 )
 {
-    return d_math_round_c_f(_x);
+    return d_internal_math_round_pure_f(_x);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_floor(
     float _x
 )
@@ -823,7 +1087,7 @@ d_math_floor(
     return d_math_floor_f(_x);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_ceil(
     float _x
 )
@@ -831,7 +1095,7 @@ d_math_ceil(
     return d_math_ceil_f(_x);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_trunc(
     float _x
 )
@@ -839,7 +1103,7 @@ d_math_trunc(
     return d_math_trunc_f(_x);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_round(
     float _x
 )
@@ -848,38 +1112,38 @@ d_math_round(
 }
 
 D_MATH_FN double
-d_math_floor_c(
+d_internal_math_floor_pure(
     double _x
 )
 {
-    return d_math_floor_c_dbl(_x);
+    return d_internal_math_floor_pure_dbl(_x);
 }
 
 D_MATH_FN double
-d_math_ceil_c(
+d_internal_math_ceil_pure(
     double _x
 )
 {
-    return d_math_ceil_c_dbl(_x);
+    return d_internal_math_ceil_pure_dbl(_x);
 }
 
 D_MATH_FN double
-d_math_trunc_c(
+d_internal_math_trunc_pure(
     double _x
 )
 {
-    return d_math_trunc_c_dbl(_x);
+    return d_internal_math_trunc_pure_dbl(_x);
 }
 
 D_MATH_FN double
-d_math_round_c(
+d_internal_math_round_pure(
     double _x
 )
 {
-    return d_math_round_c_dbl(_x);
+    return d_internal_math_round_pure_dbl(_x);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_floor(
     double _x
 )
@@ -887,7 +1151,7 @@ d_math_floor(
     return d_math_floor_dbl(_x);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_ceil(
     double _x
 )
@@ -895,7 +1159,7 @@ d_math_ceil(
     return d_math_ceil_dbl(_x);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_trunc(
     double _x
 )
@@ -903,7 +1167,7 @@ d_math_trunc(
     return d_math_trunc_dbl(_x);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_round(
     double _x
 )
@@ -912,38 +1176,38 @@ d_math_round(
 }
 
 D_MATH_FN long double
-d_math_floor_c(
+d_internal_math_floor_pure(
     long double _x
 )
 {
-    return d_math_floor_c_ldbl(_x);
+    return d_internal_math_floor_pure_ldbl(_x);
 }
 
 D_MATH_FN long double
-d_math_ceil_c(
+d_internal_math_ceil_pure(
     long double _x
 )
 {
-    return d_math_ceil_c_ldbl(_x);
+    return d_internal_math_ceil_pure_ldbl(_x);
 }
 
 D_MATH_FN long double
-d_math_trunc_c(
+d_internal_math_trunc_pure(
     long double _x
 )
 {
-    return d_math_trunc_c_ldbl(_x);
+    return d_internal_math_trunc_pure_ldbl(_x);
 }
 
 D_MATH_FN long double
-d_math_round_c(
+d_internal_math_round_pure(
     long double _x
 )
 {
-    return d_math_round_c_ldbl(_x);
+    return d_internal_math_round_pure_ldbl(_x);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_floor(
     long double _x
 )
@@ -951,7 +1215,7 @@ d_math_floor(
     return d_math_floor_ldbl(_x);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_ceil(
     long double _x
 )
@@ -959,7 +1223,7 @@ d_math_ceil(
     return d_math_ceil_ldbl(_x);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_trunc(
     long double _x
 )
@@ -967,7 +1231,7 @@ d_math_trunc(
     return d_math_trunc_ldbl(_x);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_round(
     long double _x
 )

@@ -49,8 +49,9 @@ TABLE OF CONTENTS
 #include <math.h>            // expf ... expm1l, HUGE_VAL
 // djinterp
 #include "./dd.h"            // dj_math_dd, d_math_dd_two_sum, ...
-#include "./elementary.h"    // d_internal_math_two_sum_ldbl, *_round_pair
-#include "./float_order.h"   // d_internal_math_*_pow2, *_binade_of
+#include "./elementary.h"    // d_internal_math_two_sum_ldbl,
+                             // _round_pair_*
+#include "./float_order.h"   // d_internal_math_pow2_*, _binade_of_*
 #include "./math_common.h"   // D_MATH_FN
 #include "../../../config/c/modules/math/cfg_exponential.h"  // D_CFG_MATH_*_FAST
 // the parts before this one whose names it uses
@@ -187,7 +188,7 @@ d_internal_math_log_arg_of_dbl(
 
 // 3.2    Exponential
 //------------------------------------------------------------------------------
-// exp_c is the exponential correctly rounded, in double arithmetic alone -
+// exp_pure is the exponential correctly rounded, in double arithmetic alone -
 // no long double and no C library - and a constant expression from C++14
 // (S416). x is reduced to (128 e + j) ln2/128 + r, 128 e + j the integer
 // nearest x 128/ln2 and |r| < 0.00271, ln2/128 in three parts whose first two
@@ -206,16 +207,16 @@ d_internal_math_log_arg_of_dbl(
 // bounds hold whether or not the compiler fuses a multiply and an add
 // (math_common.h, section 5). NaN is its own exponential; past the last
 // finite result, 709.78, the result is +inf, and below -745.13, +0. Where
-// double is evaluated wider than double, a 32-bit x87, exp_c refuses to
+// double is evaluated wider than double, a 32-bit x87, exp_pure refuses to
 // compile: build with -msse2 -mfpmath=sse (math_common.h,
 // D_MATH_DBL_REFUSE).
-//   exp, the plain form, is exp_c, as the owner's ruling 12 has a plain
+//   exp, the plain form, is exp_pure, as the owner's ruling 12 has a plain
 // double function once its correctly rounded form is within about twice the
 // C library's time (S478): every call is correctly rounded, the same bits on
 // every platform and at compile time. Where double is evaluated wider than
 // double, exp is the C library's, so that the plain form builds everywhere
 // (S479).
-//   exp_c's common path, x from 2^-53 to 708 in size and its first phase
+//   exp_pure's common path, x from 2^-53 to 708 in size and its first phase
 // deciding, is inlined into each caller and kept small: the two later phases
 // are out of line (math_common.h's D_MATH_FN_COLD), the table holds each
 // high part's split, and there the result is normal and below 2^1022, so the
@@ -226,7 +227,7 @@ d_internal_math_log_arg_of_dbl(
 // polynomial, r + r^2 (c2 + r c3) + r^4 (c4 + r c5), then T (1 + that) from
 // the table's pair, rounded once; the bound proven by Gappa whether or not
 // the compiler fuses a multiply and an add (chunk 65's record, proofs/).
-// Outside 2^-53 < |x| <= 708 it is exp_c, and where double is evaluated
+// Outside 2^-53 < |x| <= 708 it is exp_pure, and where double is evaluated
 // wider than double, the C library's exp (S490). It is the C library's exp
 // too where cfg_exponential.h's D_CFG_MATH_EXP_FAST says so, for the build;
 // d_math_exp_fast_with_dbl takes either form call by call, at run time, as
@@ -1660,7 +1661,7 @@ d_internal_math_exp_phase3_dbl(
 
 // d_internal_math_exp_slow_dbl
 //   exp(_x) by the second phase and, where it does not decide, the third:
-// the some 0.2% of arguments the first leaves. Out of line, so that exp_c's
+// the some 0.2% of arguments the first leaves. Out of line, so that exp_pure's
 // common path, inlined into its callers, keeps the small frame the first
 // phase needs.
 D_MATH_FN_COLD double
@@ -1676,13 +1677,13 @@ d_internal_math_exp_slow_dbl(
     return two.decided ? two.value : d_internal_math_exp_phase3_dbl(_x, a);
 }
 
-// d_math_exp_c_dbl
+// d_internal_math_exp_pure_dbl
 //   e^_x, correctly rounded; see above. Where 2^-53 < |x| <= 708, |k| is at
 // most 130743, so e runs from -1022 to 1021, and e^x is at least 2^-1021.4:
 // the first phase's value low 2^e, low in [0.99, 2.01], is normal and
 // finite, the product exact.
 D_MATH_FN double
-d_math_exp_c_dbl(
+d_internal_math_exp_pure_dbl(
     double _x
 )
 {
@@ -1746,21 +1747,43 @@ d_math_exp_c_dbl(
     }
 }
 
-// d_math_exp_dbl
-//   e^_x, correctly rounded: exp_c; the C library's where double is
+// d_internal_math_exp_lib_dbl
+//   e^_x, correctly rounded: exp_pure; the C library's where double is
 // evaluated wider than double; see above.
 D_MATH_FN_RT double
-d_math_exp_dbl(
+d_internal_math_exp_lib_dbl(
     double _x
 )
 {
-#if !D_MATH_DBL_EVAL_WIDE
-    return d_math_exp_c_dbl(_x);
+#if !D_MATH_DBL_EVAL_WIDE && !D_MATH_LIBRARY_EVERYWHERE
+    return d_internal_math_exp_pure_dbl(_x);
 #elif defined(__cplusplus)
     return std::exp(_x);
 #else
     return exp(_x);
-#endif  // !D_MATH_DBL_EVAL_WIDE
+#endif  // !D_MATH_DBL_EVAL_WIDE && !D_MATH_LIBRARY_EVERYWHERE
+}
+
+// d_math_exp_dbl
+//   function: ours, d_internal_math_exp_pure_dbl, or the C library's body,
+// d_internal_math_exp_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_exp_dbl(
+    double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_exp_pure_dbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_exp_pure_dbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_exp_lib_dbl(_x);
+#endif  // D_MATH_OURS
 }
 
 #if !D_MATH_DBL_EVAL_WIDE
@@ -1770,7 +1793,7 @@ d_math_exp_dbl(
 // x - k L1 - k L2F rounded, within 2^-62 of x - k ln2/128, |r| < 0.00271;
 // T (1 + p) is thi + (tlo + thi p), within 2^-58.5 of it before its last
 // rounding where it is at least 1, and 2^-59.7 where it is below; the
-// product by 2^e is exact, the result normal and finite, as exp_c's is.
+// product by 2^e is exact, the result normal and finite, as exp_pure's is.
 D_MATH_FN_RT double
 d_internal_math_exp_fast_own_dbl(
     double _x
@@ -1786,7 +1809,7 @@ d_internal_math_exp_fast_own_dbl(
     const double c5    = (300239992816461.0 / 36028797018963968.0);
     const double shift = 6755399441055744.0;
     // 2^-53, and x^2: 2^-53 < |x| <= 708 just where 2^-106 < x^2 <= 708^2,
-    // as exp_c tests it
+    // as exp_pure tests it
     const double tiny  = 1.0 / 9007199254740992.0;
     const double xx    = _x * _x;
 
@@ -1807,7 +1830,7 @@ d_internal_math_exp_fast_own_dbl(
         return (thi + (tlo + (thi * p))) * d_internal_math_exp_pow2_dbl(e);
     }
 
-    return d_math_exp_c_dbl(_x);
+    return d_internal_math_exp_pure_dbl(_x);
 }
 #endif  // !D_MATH_DBL_EVAL_WIDE
 

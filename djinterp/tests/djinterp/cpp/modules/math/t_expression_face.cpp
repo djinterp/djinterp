@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/cpp/modules/math/t_expression_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.11.29
 *******************************************************************************/
 #include "../../../../../inc/djinterp/cpp/modules/math/expression.hpp"  // the
                                                           // tested header
@@ -233,21 +233,21 @@ namespace
 
             sines   = ( (sines) &&
                         (d_tests_same_bits(dm::sin(dv::x)(a),
-                                           d_math_sin_c(a))) &&
+                                           d_internal_math_sin_pure(a))) &&
                         (d_tests_same_bits(dm::cos(dv::x)(a),
-                                           d_math_cos_c(a))) );
+                                           d_internal_math_cos_pure(a))) );
             tangent = ( (tangent) &&
                         (d_tests_same_bits(dm::tan(dv::x)(a),
-                                           d_math_tan_c(a))) );
+                                           d_internal_math_tan_pure(a))) );
             roots   = ( (roots) &&
                         (d_tests_same_bits(dm::sqrt(dv::x)(a),
-                                           d_math_sqrt_c(a))) );
+                                           d_internal_math_sqrt_pure(a))) );
         }
 
         D_TESTS_EXPECT( (sines) &&
                         (tangent) &&
                         (roots),
-                        "sin, cos, tan and sqrt the C core's d_math_sin_c, "
+                        "sin, cos, tan and sqrt the C core's d_internal_math_sin_pure, "
                         "cos_c, tan_c and sqrt_c, bit for bit, from -745.25 "
                         "to 1e300 (N3, S430)");
 
@@ -278,14 +278,14 @@ namespace
         {
             exps = ( (exps) &&
                      (d_tests_same_bits(dm::exp(dv::x)(g_args[i]),
-                                        d_math_exp_c(g_args[i]))) );
+                                        d_internal_math_exp_pure(g_args[i]))) );
         }
 
         D_TESTS_EXPECT( (exps) &&
                         (dm::exp(dv::x)(1.0) == 2.718281828459045) &&
                         (dm::exp(dv::x)(0.0) == 1.0) &&
                         (dm::exp(dv::x)(-745.25) == 0.0),
-                        "exp the C core's correctly rounded d_math_exp_c, "
+                        "exp the C core's correctly rounded d_internal_math_exp_pure, "
                         "bit for bit, where it was 10,800 ulps off; exp(1) "
                         "e's double (N3, S430)");
 #endif  // !D_MATH_DBL_EVAL_WIDE
@@ -328,7 +328,7 @@ namespace
                         (d_tests_same_bits(g_sqrt_c,
                                            dm::sqrt(dv::x + dv::y)(one,
                                                                    one))) &&
-                        (d_tests_same_bits(g_sqrt_c, d_math_sqrt_c(2.0))) &&
+                        (d_tests_same_bits(g_sqrt_c, d_internal_math_sqrt_pure(2.0))) &&
                         (g_var_c == 3.0),
                         "sin, cos, tan and sqrt constant expressions from "
                         "C++14 with the run time's bits: one answer, where a "

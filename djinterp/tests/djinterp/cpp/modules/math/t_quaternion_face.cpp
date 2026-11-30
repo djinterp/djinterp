@@ -32,7 +32,7 @@
 * path:      /tests/djinterp/cpp/modules/math/t_quaternion_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.11.29
 *******************************************************************************/
 #include "../../../../../inc/djinterp/cpp/modules/math/quaternion.hpp"  // tested
 // djinterp
@@ -746,7 +746,7 @@ namespace
                 D_TESTS_EXPECT( (d_tests_lq_is(la::nlerp(ua, ub, t), r)) &&
                                 (d_tests_mq_is(ma::nlerp(um, vm, t), r)),
                                 "nlerp forwards");
-                d_quaternion_slerp_c(r, na, nb, t);
+                d_internal_quaternion_slerp_pure(r, na, nb, t);
                 D_TESTS_EXPECT( (d_tests_lq_is(la::slerp(ua, ub, t), r)) &&
                                 (d_tests_mq_is(ma::slerp(um, vm, t), r)),
                                 "slerp forwards to slerp_c");
@@ -759,19 +759,19 @@ namespace
             }
 
             // exp, log, sqrt and pow: the _c forms
-            d_quaternion_exp_c(r, ea);
+            d_internal_quaternion_exp_pure(r, ea);
             D_TESTS_EXPECT( (d_tests_lq_is(la::exp(a), r)) &&
                             (d_tests_mq_is(ma::exp(am), r)),
                             "exp forwards to exp_c");
-            d_quaternion_log_c(r, ea);
+            d_internal_quaternion_log_pure(r, ea);
             D_TESTS_EXPECT( (d_tests_lq_is(la::log(a), r)) &&
                             (d_tests_mq_is(ma::log(am), r)),
                             "log forwards to log_c");
-            d_quaternion_sqrt_c(r, ea);
+            d_internal_quaternion_sqrt_pure(r, ea);
             D_TESTS_EXPECT( (d_tests_lq_is(la::sqrt(a), r)) &&
                             (d_tests_mq_is(ma::sqrt(am), r)),
                             "sqrt forwards to sqrt_c");
-            d_quaternion_pow_c(r, ea, p);
+            d_internal_quaternion_pow_pure(r, ea, p);
             D_TESTS_EXPECT( (d_tests_lq_is(la::pow(a, p), r)) &&
                             (d_tests_mq_is(ma::pow(am, p), r)),
                             "pow forwards to pow_c");

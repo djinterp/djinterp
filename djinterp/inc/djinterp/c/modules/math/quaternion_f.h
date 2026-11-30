@@ -48,16 +48,20 @@ TABLE OF CONTENTS
 #include <float.h>           // LDBL_MANT_DIG, LDBL_MIN, LDBL_MIN_EXP, ...
 #include <stddef.h>          // size_t
 // djinterp
-#include "./circular.h"      // d_math_sin_dbl, _cos and their _c forms, double's
-#include "./complex_number.h"          // d_complex_*_exp, _log, _sqrt, _pow, their kernels
-#include "./elementary.h"    // d_math_*_sin, _cos, _sqrt, pairs, round_pair
-#include "./exponential.h"   // d_internal_math_*_infinity
-#include "./float_order.h"   // d_internal_math_*_pow2
-#include "./matrix.h"           // d_matrix_*_identity
-#include "./math_common.h"   // D_MATH_FN, D_MATH_FN_KERNEL, D_MATH_FN_RT
-#include "./power.h"         // d_internal_math_pair_sum_ldbl, _pair_product
-#include "./tangent.h"       // d_math_*_atan2 and its _c form
-#include "./vector.h"           // d_vector_*_cross, _dot, _norm, _scale, _add
+#include "./circular.h"        // d_math_sin_dbl, _cos_dbl and ours, double's
+#include "./complex_number.h"  // d_complex_exp_*, _log_*, _sqrt_*, _pow_*,
+                               // their kernels
+#include "./elementary.h"      // d_math_sin_*, _cos_*, _sqrt_*, the pairs,
+                               // d_internal_math_round_pair_*
+#include "./exponential.h"     // d_internal_math_infinity_*
+#include "./float_order.h"     // d_internal_math_pow2_*
+#include "./matrix.h"          // d_matrix_identity_*
+#include "./math_common.h"     // D_MATH_FN, D_MATH_FN_KERNEL, D_MATH_FN_RT
+#include "./power.h"           // d_internal_math_pair_sum_ldbl,
+                               // _pair_product_ldbl
+#include "./tangent.h"         // d_math_atan2_* and ours
+#include "./vector.h"          // d_vector_cross_*, _dot_*, _norm_*,
+                               // _scale_*, _add_*
 // the parts before this one whose names it uses
 #include "./quaternion_kernels.h"
 
@@ -687,13 +691,13 @@ d_quaternion_left_divide_f(
 // 2.3    Norms
 //------------------------------------------------------------------------------
 
-// d_quaternion_norm_c_f, d_quaternion_norm_f
-//   function: |q|, the kernel's pair rounded once (d_internal_quaternion_norm_c_ldbl):
+// d_internal_quaternion_norm_pure_f, d_quaternion_norm_f
+//   function: |q|, the kernel's pair rounded once (d_internal_quaternion_norm_kernel_pure_ldbl):
 // scaled, so that it overflows only where |q| does; +inf where a part is
-// infinite, NaN where one is a NaN. The _c form a constant expression from
+// infinite, NaN where one is a NaN. The pure form a constant expression from
 // C++14, the plain one on the C library's square root, the same value.
 D_MATH_FN float
-d_quaternion_norm_c_f(
+d_internal_quaternion_norm_pure_f(
     const float* _q
 )
 {
@@ -701,13 +705,13 @@ d_quaternion_norm_c_f(
     struct dj_internal_math_pair_ldbl      n    = { 0.0L, 0.0L };
 
     d_internal_quaternion_widen_f(q, _q, 4u);
-    n = d_internal_quaternion_norm_c_ldbl(q, 4u);
+    n = d_internal_quaternion_norm_kernel_pure_ldbl(q, 4u);
 
     return d_internal_math_round_pair_f(n.high, n.low);
 }
 
 D_MATH_FN_RT float
-d_quaternion_norm_f(
+d_internal_quaternion_norm_lib_f(
     const float* _q
 )
 {
@@ -720,15 +724,37 @@ d_quaternion_norm_f(
     return d_internal_math_round_pair_f(n.high, n.low);
 }
 
-// d_quaternion_normalize_c_f, d_quaternion_normalize_f
+// d_quaternion_norm_f
+//   function: ours, d_internal_quaternion_norm_pure_f, or the C library's body,
+// d_internal_quaternion_norm_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_quaternion_norm_f(
+    const float* _q
+)
+{
+#if D_MATH_OURS
+    return d_internal_quaternion_norm_pure_f(_q);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_quaternion_norm_pure_f(_q);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_quaternion_norm_lib_f(_q);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_quaternion_normalize_pure_f, d_quaternion_normalize_f
 //   _out = _q / |q|, each part the kernel's pair rounded once
-// (d_internal_quaternion_normalize_c_ldbl), q scaled so that nothing overflows. A
+// (d_internal_quaternion_normalize_kernel_pure_ldbl), q scaled so that nothing overflows. A
 // zero q is left as it is, signs of zero included; a NaN part gives NaNs, an
-// infinite one the direction of q's infinities. The _c form a constant
+// infinite one the direction of q's infinities. The pure form a constant
 // expression from C++14, the plain one on the C library's square root, the
 // same value.
 D_MATH_FN void
-d_quaternion_normalize_c_f(
+d_internal_quaternion_normalize_pure_f(
     float*       _out,
     const float* _q
 )
@@ -738,14 +764,14 @@ d_quaternion_normalize_c_f(
                                              { 0.0L, 0.0L }, { 0.0L, 0.0L } };
 
     d_internal_quaternion_widen_f(q, _q, 4u);
-    d_internal_quaternion_normalize_c_ldbl(r, q);
+    d_internal_quaternion_normalize_kernel_pure_ldbl(r, q);
     d_internal_quaternion_narrow_f(_out, r, 4u);
 
     return;
 }
 
 D_MATH_FN_RT void
-d_quaternion_normalize_f(
+d_internal_quaternion_normalize_lib_f(
     float*       _out,
     const float* _q
 )
@@ -759,6 +785,32 @@ d_quaternion_normalize_f(
     d_internal_quaternion_narrow_f(_out, r, 4u);
 
     return;
+}
+
+// d_quaternion_normalize_f
+//   function: ours, d_internal_quaternion_normalize_pure_f, or the C library's
+// body, d_internal_quaternion_normalize_lib_f, as D_CFG_MATH_LIBRARY says
+// (math_common.h); ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER void
+d_quaternion_normalize_f(
+    float*       _out,
+    const float* _q
+)
+{
+#if D_MATH_OURS
+    d_internal_quaternion_normalize_pure_f(_out, _q);
+    return;
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        d_internal_quaternion_normalize_pure_f(_out, _q);
+        return;
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    d_internal_quaternion_normalize_lib_f(_out, _q);
+    return;
+#endif  // D_MATH_OURS
 }
 
 // d_quaternion_normalize_fast_f
@@ -1027,14 +1079,14 @@ d_quaternion_to_matrix4_f(
     return;
 }
 
-// d_quaternion_from_matrix3_c_f, d_quaternion_from_matrix3_f
+// d_internal_quaternion_from_matrix3_pure_f, d_quaternion_from_matrix3_f
 //   _out = the unit quaternion, w >= 0, of the rotation matrix _m (3 x 3, by
-// rows), by Shepperd's method (d_internal_quaternion_from_matrix3_c_ldbl), each part
+// rows), by Shepperd's method (d_internal_quaternion_from_matrix3_kernel_pure_ldbl), each part
 // rounded once: to_matrix3's inverse, q or -q. A NaN or infinite entry gives
-// NaNs. The _c form a constant expression from C++14, the plain one on the C
+// NaNs. The pure form a constant expression from C++14, the plain one on the C
 // library's square root, the same value.
 D_MATH_FN void
-d_quaternion_from_matrix3_c_f(
+d_internal_quaternion_from_matrix3_pure_f(
     float*       _out,
     const float* _m
 )
@@ -1045,14 +1097,14 @@ d_quaternion_from_matrix3_c_f(
                                              { 0.0L, 0.0L }, { 0.0L, 0.0L } };
 
     d_internal_quaternion_widen_f(m, _m, 9u);
-    d_internal_quaternion_from_matrix3_c_ldbl(r, m);
+    d_internal_quaternion_from_matrix3_kernel_pure_ldbl(r, m);
     d_internal_quaternion_narrow_f(_out, r, 4u);
 
     return;
 }
 
 D_MATH_FN_RT void
-d_quaternion_from_matrix3_f(
+d_internal_quaternion_from_matrix3_lib_f(
     float*       _out,
     const float* _m
 )
@@ -1069,11 +1121,38 @@ d_quaternion_from_matrix3_f(
     return;
 }
 
-// d_quaternion_from_matrix4_c_f, d_quaternion_from_matrix4_f
+// d_quaternion_from_matrix3_f
+//   function: ours, d_internal_quaternion_from_matrix3_pure_f, or the C
+// library's body, d_internal_quaternion_from_matrix3_lib_f, as
+// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
+// (S536).
+D_MATH_FN_EITHER void
+d_quaternion_from_matrix3_f(
+    float*       _out,
+    const float* _m
+)
+{
+#if D_MATH_OURS
+    d_internal_quaternion_from_matrix3_pure_f(_out, _m);
+    return;
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        d_internal_quaternion_from_matrix3_pure_f(_out, _m);
+        return;
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    d_internal_quaternion_from_matrix3_lib_f(_out, _m);
+    return;
+#endif  // D_MATH_OURS
+}
+
+// d_internal_quaternion_from_matrix4_pure_f, d_quaternion_from_matrix4_f
 //   _out = the unit quaternion of the 4 x 4 matrix _m's upper-left 3 x 3
-// (d_quaternion_from_matrix3_c_f).
+// (d_internal_quaternion_from_matrix3_pure_f).
 D_MATH_FN void
-d_quaternion_from_matrix4_c_f(
+d_internal_quaternion_from_matrix4_pure_f(
     float*       _out,
     const float* _m
 )
@@ -1082,13 +1161,13 @@ d_quaternion_from_matrix4_c_f(
                        _m[4], _m[5], _m[6],
                        _m[8], _m[9], _m[10] };
 
-    d_quaternion_from_matrix3_c_f(_out, m);
+    d_internal_quaternion_from_matrix3_pure_f(_out, m);
 
     return;
 }
 
 D_MATH_FN_RT void
-d_quaternion_from_matrix4_f(
+d_internal_quaternion_from_matrix4_lib_f(
     float*       _out,
     const float* _m
 )
@@ -1102,15 +1181,42 @@ d_quaternion_from_matrix4_f(
     return;
 }
 
-// d_quaternion_from_two_vectors_c_f, d_quaternion_from_two_vectors_f
+// d_quaternion_from_matrix4_f
+//   function: ours, d_internal_quaternion_from_matrix4_pure_f, or the C
+// library's body, d_internal_quaternion_from_matrix4_lib_f, as
+// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
+// (S536).
+D_MATH_FN_EITHER void
+d_quaternion_from_matrix4_f(
+    float*       _out,
+    const float* _m
+)
+{
+#if D_MATH_OURS
+    d_internal_quaternion_from_matrix4_pure_f(_out, _m);
+    return;
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        d_internal_quaternion_from_matrix4_pure_f(_out, _m);
+        return;
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    d_internal_quaternion_from_matrix4_lib_f(_out, _m);
+    return;
+#endif  // D_MATH_OURS
+}
+
+// d_internal_quaternion_from_two_vectors_pure_f, d_quaternion_from_two_vectors_f
 //   _out = the unit quaternion of the shortest rotation turning the direction
-// of the 3-vector _a into _b's (d_internal_quaternion_from_two_vectors_c_ldbl), each
+// of the 3-vector _a into _b's (d_internal_quaternion_from_two_vectors_kernel_pure_ldbl), each
 // part rounded once: exactly opposed, a half turn about an axis
 // perpendicular to a; a zero vector, the identity; a NaN or infinite part,
-// NaNs. The _c form a constant expression from C++14, the plain one on the C
+// NaNs. The pure form a constant expression from C++14, the plain one on the C
 // library's square root, the same value.
 D_MATH_FN void
-d_quaternion_from_two_vectors_c_f(
+d_internal_quaternion_from_two_vectors_pure_f(
     float*       _out,
     const float* _a,
     const float* _b
@@ -1123,14 +1229,14 @@ d_quaternion_from_two_vectors_c_f(
 
     d_internal_quaternion_widen_f(a, _a, 3u);
     d_internal_quaternion_widen_f(b, _b, 3u);
-    d_internal_quaternion_from_two_vectors_c_ldbl(r, a, b);
+    d_internal_quaternion_from_two_vectors_kernel_pure_ldbl(r, a, b);
     d_internal_quaternion_narrow_f(_out, r, 4u);
 
     return;
 }
 
 D_MATH_FN_RT void
-d_quaternion_from_two_vectors_f(
+d_internal_quaternion_from_two_vectors_lib_f(
     float*       _out,
     const float* _a,
     const float* _b
@@ -1149,25 +1255,53 @@ d_quaternion_from_two_vectors_f(
     return;
 }
 
+// d_quaternion_from_two_vectors_f
+//   function: ours, d_internal_quaternion_from_two_vectors_pure_f, or the C
+// library's body, d_internal_quaternion_from_two_vectors_lib_f, as
+// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
+// (S536).
+D_MATH_FN_EITHER void
+d_quaternion_from_two_vectors_f(
+    float*       _out,
+    const float* _a,
+    const float* _b
+)
+{
+#if D_MATH_OURS
+    d_internal_quaternion_from_two_vectors_pure_f(_out, _a, _b);
+    return;
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        d_internal_quaternion_from_two_vectors_pure_f(_out, _a, _b);
+        return;
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    d_internal_quaternion_from_two_vectors_lib_f(_out, _a, _b);
+    return;
+#endif  // D_MATH_OURS
+}
+
 
 // 2.5    Construction and interpolation
 //------------------------------------------------------------------------------
 // What needs a sine or a cosine comes twice, as the elementary functions do:
-// the _c form a constant expression from C++14, the plain one on the C
+// the pure form a constant expression from C++14, the plain one on the C
 // library's.
 
-// d_quaternion_from_axis_angle_c_f
+// d_internal_quaternion_from_axis_angle_pure_f
 //   _out = the rotation of _angle radians about _axis, which need not be a
 // unit vector: (axis sin(a/2) / |axis|, cos(a/2)). A zero axis names no
 // rotation: the identity.
 D_MATH_FN void
-d_quaternion_from_axis_angle_c_f(
+d_internal_quaternion_from_axis_angle_pure_f(
     float*       _out,
     const float* _axis,
     float        _angle
 )
 {
-    const float length = d_vector_norm_c_f(_axis, 3u);
+    const float length = d_internal_vector_norm_pure_f(_axis, 3u);
 
     // a zero axis names no rotation
     if (length == (float)0)
@@ -1180,51 +1314,51 @@ d_quaternion_from_axis_angle_c_f(
     else
     {
         const float half = _angle / (float)2;
-        const float sine = d_math_sin_c_f(half);
+        const float sine = d_internal_math_sin_pure_f(half);
         const float s    = sine / length;
 
         _out[0] = _axis[0] * s;
         _out[1] = _axis[1] * s;
         _out[2] = _axis[2] * s;
-        _out[3] = d_math_cos_c_f(half);
+        _out[3] = d_internal_math_cos_pure_f(half);
     }
 
     return;
 }
 
-// d_quaternion_from_unit_axis_angle_c_f
+// d_internal_quaternion_from_unit_axis_angle_pure_f
 //   _out = (axis sin(a/2), cos(a/2)) for an axis the caller normalized (a
 // zero one gives (0, 0, 0, cos(a/2))).
 D_MATH_FN void
-d_quaternion_from_unit_axis_angle_c_f(
+d_internal_quaternion_from_unit_axis_angle_pure_f(
     float*       _out,
     const float* _axis,
     float        _angle
 )
 {
     const float half = _angle / (float)2;
-    const float s    = d_math_sin_c_f(half);
+    const float s    = d_internal_math_sin_pure_f(half);
 
     _out[0] = _axis[0] * s;
     _out[1] = _axis[1] * s;
     _out[2] = _axis[2] * s;
-    _out[3] = d_math_cos_c_f(half);
+    _out[3] = d_internal_math_cos_pure_f(half);
 
     return;
 }
 
-// d_quaternion_from_axis_angle_f
+// d_internal_quaternion_from_axis_angle_lib_f
 //   _out = the rotation of _angle radians about _axis, which need not be a
 // unit vector: (axis sin(a/2) / |axis|, cos(a/2)). A zero axis names no
 // rotation: the identity.
 D_MATH_FN_RT void
-d_quaternion_from_axis_angle_f(
+d_internal_quaternion_from_axis_angle_lib_f(
     float*       _out,
     const float* _axis,
     float        _angle
 )
 {
-    const float length = d_vector_norm_c_f(_axis, 3u);
+    const float length = d_internal_vector_norm_pure_f(_axis, 3u);
 
     // a zero axis names no rotation
     if (length == (float)0)
@@ -1249,11 +1383,39 @@ d_quaternion_from_axis_angle_f(
     return;
 }
 
-// d_quaternion_from_unit_axis_angle_f
+// d_quaternion_from_axis_angle_f
+//   function: ours, d_internal_quaternion_from_axis_angle_pure_f, or the C
+// library's body, d_internal_quaternion_from_axis_angle_lib_f, as
+// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
+// (S536).
+D_MATH_FN_EITHER void
+d_quaternion_from_axis_angle_f(
+    float*       _out,
+    const float* _axis,
+    float        _angle
+)
+{
+#if D_MATH_OURS
+    d_internal_quaternion_from_axis_angle_pure_f(_out, _axis, _angle);
+    return;
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        d_internal_quaternion_from_axis_angle_pure_f(_out, _axis, _angle);
+        return;
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    d_internal_quaternion_from_axis_angle_lib_f(_out, _axis, _angle);
+    return;
+#endif  // D_MATH_OURS
+}
+
+// d_internal_quaternion_from_unit_axis_angle_lib_f
 //   _out = (axis sin(a/2), cos(a/2)) for an axis the caller normalized (a
 // zero one gives (0, 0, 0, cos(a/2))).
 D_MATH_FN_RT void
-d_quaternion_from_unit_axis_angle_f(
+d_internal_quaternion_from_unit_axis_angle_lib_f(
     float*       _out,
     const float* _axis,
     float        _angle
@@ -1270,14 +1432,42 @@ d_quaternion_from_unit_axis_angle_f(
     return;
 }
 
-// d_quaternion_nlerp_c_f, d_quaternion_nlerp_f
+// d_quaternion_from_unit_axis_angle_f
+//   function: ours, d_internal_quaternion_from_unit_axis_angle_pure_f, or the C
+// library's body, d_internal_quaternion_from_unit_axis_angle_lib_f, as
+// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
+// (S536).
+D_MATH_FN_EITHER void
+d_quaternion_from_unit_axis_angle_f(
+    float*       _out,
+    const float* _axis,
+    float        _angle
+)
+{
+#if D_MATH_OURS
+    d_internal_quaternion_from_unit_axis_angle_pure_f(_out, _axis, _angle);
+    return;
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        d_internal_quaternion_from_unit_axis_angle_pure_f(_out, _axis, _angle);
+        return;
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    d_internal_quaternion_from_unit_axis_angle_lib_f(_out, _axis, _angle);
+    return;
+#endif  // D_MATH_OURS
+}
+
+// d_internal_quaternion_nlerp_pure_f, d_quaternion_nlerp_f
 //   _out = the normalized linear interpolation from _a (t = 0) to _b (t = 1),
-// along the shorter arc (d_internal_quaternion_nlerp_c_ldbl), each part rounded once:
+// along the shorter arc (d_internal_quaternion_nlerp_kernel_pure_ldbl), each part rounded once:
 // the cheap curve between two rotations, whose speed varies along it. A NaN
-// or infinite part, of t too, gives NaNs. The _c form a constant expression
+// or infinite part, of t too, gives NaNs. The pure form a constant expression
 // from C++14, the plain one on the C library's square root, the same value.
 D_MATH_FN void
-d_quaternion_nlerp_c_f(
+d_internal_quaternion_nlerp_pure_f(
     float*       _out,
     const float* _a,
     const float* _b,
@@ -1291,14 +1481,14 @@ d_quaternion_nlerp_c_f(
 
     d_internal_quaternion_widen_f(a, _a, 4u);
     d_internal_quaternion_widen_f(b, _b, 4u);
-    d_internal_quaternion_nlerp_c_ldbl(r, a, b, (long double)_t);
+    d_internal_quaternion_nlerp_kernel_pure_ldbl(r, a, b, (long double)_t);
     d_internal_quaternion_narrow_f(_out, r, 4u);
 
     return;
 }
 
 D_MATH_FN_RT void
-d_quaternion_nlerp_f(
+d_internal_quaternion_nlerp_lib_f(
     float*       _out,
     const float* _a,
     const float* _b,
@@ -1318,14 +1508,42 @@ d_quaternion_nlerp_f(
     return;
 }
 
-// d_quaternion_slerp_c_f
+// d_quaternion_nlerp_f
+//   function: ours, d_internal_quaternion_nlerp_pure_f, or the C library's
+// body, d_internal_quaternion_nlerp_lib_f, as D_CFG_MATH_LIBRARY says
+// (math_common.h); ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER void
+d_quaternion_nlerp_f(
+    float*       _out,
+    const float* _a,
+    const float* _b,
+    float        _t
+)
+{
+#if D_MATH_OURS
+    d_internal_quaternion_nlerp_pure_f(_out, _a, _b, _t);
+    return;
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        d_internal_quaternion_nlerp_pure_f(_out, _a, _b, _t);
+        return;
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    d_internal_quaternion_nlerp_lib_f(_out, _a, _b, _t);
+    return;
+#endif  // D_MATH_OURS
+}
+
+// d_internal_quaternion_slerp_pure_f
 //   _out = the spherical linear interpolation from _a (t = 0) to _b (t = 1),
 // both unit quaternions, along the shorter arc at a constant speed
-// (d_internal_quaternion_slerp_c_ldbl), each part rounded once: the angle from
+// (d_internal_quaternion_slerp_ldbl), each part rounded once: the angle from
 // atan2 of the chords, accurate near 0, and a at t = 0, b or -b at t = 1,
 // exactly. A NaN or infinite part, of t too, gives NaNs.
 D_MATH_FN void
-d_quaternion_slerp_c_f(
+d_internal_quaternion_slerp_pure_f(
     float*       _out,
     const float* _a,
     const float* _b,
@@ -1339,19 +1557,19 @@ d_quaternion_slerp_c_f(
 
     d_internal_quaternion_widen_f(a, _a, 4u);
     d_internal_quaternion_widen_f(b, _b, 4u);
-    d_internal_quaternion_slerp_c_ldbl(r, a, b, (long double)_t);
+    d_internal_quaternion_slerp_ldbl(r, a, b, (long double)_t);
     d_internal_quaternion_narrow_f(_out, r, 4u);
 
     return;
 }
 
-// d_quaternion_slerp_f
+// d_internal_quaternion_slerp_lib_f
 //   the same algorithm in the family's type on the C library's: theta = 2
 // atan2(|a - b|, |a + b|) by vector.h's scaled norms, the sines the library's,
 // each part the sum of the two products; NaNs where the arithmetic gives
 // them.
 D_MATH_FN_RT void
-d_quaternion_slerp_f(
+d_internal_quaternion_slerp_lib_f(
     float*       _out,
     const float* _a,
     const float* _b,
@@ -1405,20 +1623,48 @@ d_quaternion_slerp_f(
     return;
 }
 
+// d_quaternion_slerp_f
+//   function: ours, d_internal_quaternion_slerp_pure_f, or the C library's
+// body, d_internal_quaternion_slerp_lib_f, as D_CFG_MATH_LIBRARY says
+// (math_common.h); ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER void
+d_quaternion_slerp_f(
+    float*       _out,
+    const float* _a,
+    const float* _b,
+    float        _t
+)
+{
+#if D_MATH_OURS
+    d_internal_quaternion_slerp_pure_f(_out, _a, _b, _t);
+    return;
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        d_internal_quaternion_slerp_pure_f(_out, _a, _b, _t);
+        return;
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    d_internal_quaternion_slerp_lib_f(_out, _a, _b, _t);
+    return;
+#endif  // D_MATH_OURS
+}
+
 
 // 2.6    Exponential, logarithm and powers
 //------------------------------------------------------------------------------
 // The complex functions in q's plane (section 1.7), principal values (S275):
 // for a vector part along im alone - y and z 0 - the complex function of w
 // + x i, complex_number.h's in the same form, y and z as they are, so that a complex
-// number's is its own bit for bit; otherwise the _c form the kernel rounded
+// number's is its own bit for bit; otherwise the pure form the kernel rounded
 // once, the plain one the same in the family's type on complex_number.h's plain
 // functions. A NaN part, there, gives NaNs.
 
-// d_quaternion_exp_c_f, d_quaternion_exp_f
+// d_internal_quaternion_exp_pure_f, d_quaternion_exp_f
 //   _out = e^q = e^w (cos |v| + u sin |v|), u = v / |v|.
 D_MATH_FN void
-d_quaternion_exp_c_f(
+d_internal_quaternion_exp_pure_f(
     float*       _out,
     const float* _q
 )
@@ -1431,7 +1677,7 @@ d_quaternion_exp_c_f(
     if ( (_q[1] == (float)0) &&
          (_q[2] == (float)0) )
     {
-        const struct dj_complex_f c = d_complex_exp_c_f(
+        const struct dj_complex_f c = d_internal_complex_exp_pure_f(
             d_complex_make_f(_q[3], _q[0]));
 
         _out[0] = c.part[1];
@@ -1452,14 +1698,14 @@ d_quaternion_exp_c_f(
         return;
     }
 
-    d_internal_quaternion_exp_c_ldbl(r, q);
+    d_internal_quaternion_exp_ldbl(r, q);
     d_internal_quaternion_narrow_f(_out, r, 4u);
 
     return;
 }
 
 D_MATH_FN_RT void
-d_quaternion_exp_f(
+d_internal_quaternion_exp_lib_f(
     float*       _out,
     const float* _q
 )
@@ -1514,11 +1760,37 @@ d_quaternion_exp_f(
     return;
 }
 
-// d_quaternion_log_c_f, d_quaternion_log_f
+// d_quaternion_exp_f
+//   function: ours, d_internal_quaternion_exp_pure_f, or the C library's body,
+// d_internal_quaternion_exp_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER void
+d_quaternion_exp_f(
+    float*       _out,
+    const float* _q
+)
+{
+#if D_MATH_OURS
+    d_internal_quaternion_exp_pure_f(_out, _q);
+    return;
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        d_internal_quaternion_exp_pure_f(_out, _q);
+        return;
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    d_internal_quaternion_exp_lib_f(_out, _q);
+    return;
+#endif  // D_MATH_OURS
+}
+
+// d_internal_quaternion_log_pure_f, d_quaternion_log_f
 //   _out = log q = log |q| + u atan2(|v|, w), the principal logarithm,
 // u = im where v is 0, so that log(-1) is pi im (S275).
 D_MATH_FN void
-d_quaternion_log_c_f(
+d_internal_quaternion_log_pure_f(
     float*       _out,
     const float* _q
 )
@@ -1531,7 +1803,7 @@ d_quaternion_log_c_f(
     if ( (_q[1] == (float)0) &&
          (_q[2] == (float)0) )
     {
-        const struct dj_complex_f c = d_complex_log_c_f(
+        const struct dj_complex_f c = d_internal_complex_log_pure_f(
             d_complex_make_f(_q[3], _q[0]));
 
         _out[0] = c.part[1];
@@ -1552,14 +1824,14 @@ d_quaternion_log_c_f(
         return;
     }
 
-    d_internal_quaternion_log_c_ldbl(r, q);
+    d_internal_quaternion_log_ldbl(r, q);
     d_internal_quaternion_narrow_f(_out, r, 4u);
 
     return;
 }
 
 D_MATH_FN_RT void
-d_quaternion_log_f(
+d_internal_quaternion_log_lib_f(
     float*       _out,
     const float* _q
 )
@@ -1629,11 +1901,37 @@ d_quaternion_log_f(
     return;
 }
 
-// d_quaternion_sqrt_c_f, d_quaternion_sqrt_f
+// d_quaternion_log_f
+//   function: ours, d_internal_quaternion_log_pure_f, or the C library's body,
+// d_internal_quaternion_log_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER void
+d_quaternion_log_f(
+    float*       _out,
+    const float* _q
+)
+{
+#if D_MATH_OURS
+    d_internal_quaternion_log_pure_f(_out, _q);
+    return;
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        d_internal_quaternion_log_pure_f(_out, _q);
+        return;
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    d_internal_quaternion_log_lib_f(_out, _q);
+    return;
+#endif  // D_MATH_OURS
+}
+
+// d_internal_quaternion_sqrt_pure_f, d_quaternion_sqrt_f
 //   _out = sqrt q, the principal square root, its real part >= 0: the
 // complex root of w + |v| i, its imaginary part along u.
 D_MATH_FN void
-d_quaternion_sqrt_c_f(
+d_internal_quaternion_sqrt_pure_f(
     float*       _out,
     const float* _q
 )
@@ -1646,7 +1944,7 @@ d_quaternion_sqrt_c_f(
     if ( (_q[1] == (float)0) &&
          (_q[2] == (float)0) )
     {
-        const struct dj_complex_f c = d_complex_sqrt_c_f(
+        const struct dj_complex_f c = d_internal_complex_sqrt_pure_f(
             d_complex_make_f(_q[3], _q[0]));
 
         _out[0] = c.part[1];
@@ -1667,14 +1965,14 @@ d_quaternion_sqrt_c_f(
         return;
     }
 
-    d_internal_quaternion_sqrt_c_ldbl(r, q);
+    d_internal_quaternion_sqrt_ldbl(r, q);
     d_internal_quaternion_narrow_f(_out, r, 4u);
 
     return;
 }
 
 D_MATH_FN_RT void
-d_quaternion_sqrt_f(
+d_internal_quaternion_sqrt_lib_f(
     float*       _out,
     const float* _q
 )
@@ -1744,11 +2042,37 @@ d_quaternion_sqrt_f(
     return;
 }
 
-// d_quaternion_pow_c_f, d_quaternion_pow_f
+// d_quaternion_sqrt_f
+//   function: ours, d_internal_quaternion_sqrt_pure_f, or the C library's body,
+// d_internal_quaternion_sqrt_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER void
+d_quaternion_sqrt_f(
+    float*       _out,
+    const float* _q
+)
+{
+#if D_MATH_OURS
+    d_internal_quaternion_sqrt_pure_f(_out, _q);
+    return;
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        d_internal_quaternion_sqrt_pure_f(_out, _q);
+        return;
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    d_internal_quaternion_sqrt_lib_f(_out, _q);
+    return;
+#endif  // D_MATH_OURS
+}
+
+// d_internal_quaternion_pow_pure_f, d_quaternion_pow_f
 //   _out = q^_p = exp(p log q) for a real p, the principal power: the
 // complex one of w + |v| i, its imaginary part along u.
 D_MATH_FN void
-d_quaternion_pow_c_f(
+d_internal_quaternion_pow_pure_f(
     float*       _out,
     const float* _q,
     float        _p
@@ -1762,7 +2086,7 @@ d_quaternion_pow_c_f(
     if ( (_q[1] == (float)0) &&
          (_q[2] == (float)0) )
     {
-        const struct dj_complex_f c = d_complex_pow_c_f(
+        const struct dj_complex_f c = d_internal_complex_pow_pure_f(
             d_complex_make_f(_q[3], _q[0]),
             d_complex_make_f(_p, (float)0));
 
@@ -1785,14 +2109,14 @@ d_quaternion_pow_c_f(
         return;
     }
 
-    d_internal_quaternion_pow_c_ldbl(r, q, (long double)_p);
+    d_internal_quaternion_pow_ldbl(r, q, (long double)_p);
     d_internal_quaternion_narrow_f(_out, r, 4u);
 
     return;
 }
 
 D_MATH_FN_RT void
-d_quaternion_pow_f(
+d_internal_quaternion_pow_lib_f(
     float*       _out,
     const float* _q,
     float        _p
@@ -1849,6 +2173,33 @@ d_quaternion_pow_f(
     }
 
     return;
+}
+
+// d_quaternion_pow_f
+//   function: ours, d_internal_quaternion_pow_pure_f, or the C library's body,
+// d_internal_quaternion_pow_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER void
+d_quaternion_pow_f(
+    float*       _out,
+    const float* _q,
+    float        _p
+)
+{
+#if D_MATH_OURS
+    d_internal_quaternion_pow_pure_f(_out, _q, _p);
+    return;
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        d_internal_quaternion_pow_pure_f(_out, _q, _p);
+        return;
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    d_internal_quaternion_pow_lib_f(_out, _q, _p);
+    return;
+#endif  // D_MATH_OURS
 }
 
 // the including file's own fusing again

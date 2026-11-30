@@ -48,8 +48,9 @@ It writes, each into inc/djinterp/c/modules/math/:
 
 The eight largest - decomp.h, complex_matrix.h, complex_number.h, quaternion.h, vector.h, coord.h, matrix.h
 and exponential.h - are written in parts of at most about 4,000 lines (S436),
-each a header that stands alone (decomp_f.h, decomp_f_eigensystem_c.h, ...), and
-the header of the name includes them in order: SPLITS, below, names them.
+each a header that stands alone (decomp_f.h, decomp_f_eigensystem_pure.h,
+...), and the header of the name includes them in order: SPLITS, below, names
+them.
 
 usage:  scripts/gen_c_math_float.py           write every header
         scripts/gen_c_math_float.py --check   exit 1 if any differs from

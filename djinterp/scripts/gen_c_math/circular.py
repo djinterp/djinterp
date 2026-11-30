@@ -247,7 +247,8 @@ TABLE OF CONTENTS
 #include <math.h>              // NAN
 // djinterp
 #include "./dd.h"              // dj_math_dd, d_math_dd_two_sum, ...
-#include "./exponential_d.h"   // d_internal_math_exp_fixed_*, _exp_pow2
+#include "./exponential_d.h"   // d_internal_math_exp_fixed_*_dbl,
+                               // d_internal_math_exp_pow2_dbl
 #include "./float_order.h"     // d_internal_math_binade_of_dbl
 #include "./math_common.h"     // D_MATH_FN, D_MATH_DBL_EVAL_WIDE
 #include "./remainder.h"       // d_math_remainder_c_dbl, d_math_fmod_c_dbl
@@ -1713,7 +1714,7 @@ def circular():
         "sine and cosine are this header's, not elementary.h's: the reduction's",
         "headers include elementary.h.",
     ]
-    text = banner("circular.h", lines, "2026.11.27", "2026.11.28")
+    text = banner("circular.h", lines, "2026.11.27", "2026.11.29")
     text += "\n" + CIRCULAR_HEAD
     body = CIRCULAR_BODY + CIRCULAR_SINCOS
     for key, value in zip(("P1", "P2", "P3"), circ_near_parts()):

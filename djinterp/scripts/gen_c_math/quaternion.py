@@ -3396,16 +3396,20 @@ TABLE OF CONTENTS
 #include <float.h>           // LDBL_MANT_DIG, LDBL_MIN, LDBL_MIN_EXP, ...
 #include <stddef.h>          // size_t
 // djinterp
-#include "./circular.h"      // d_math_sin_dbl, _cos and their _c forms, double's
-#include "./complex_number.h"          // d_cplx_*_exp, _log, _sqrt, _pow, their kernels
-#include "./elementary.h"    // d_math_*_sin, _cos, _sqrt, pairs, round_pair
-#include "./exponential.h"   // d_internal_math_*_infinity
-#include "./float_order.h"   // d_internal_math_*_pow2
-#include "./matrix.h"           // d_mat_*_identity
-#include "./math_common.h"   // D_MATH_FN, D_MATH_FN_KERNEL, D_MATH_FN_RT
-#include "./power.h"         // d_internal_math_pair_sum_ldbl, _pair_product
-#include "./tangent.h"       // d_math_*_atan2 and its _c form
-#include "./vector.h"           // d_vec_*_cross, _dot, _norm, _scale, _add
+#include "./circular.h"        // d_math_sin_dbl, _cos_dbl and ours, double's
+#include "./complex_number.h"  // d_complex_exp_*, _log_*, _sqrt_*, _pow_*,
+                               // their kernels
+#include "./elementary.h"      // d_math_sin_*, _cos_*, _sqrt_*, the pairs,
+                               // d_internal_math_round_pair_*
+#include "./exponential.h"     // d_internal_math_infinity_*
+#include "./float_order.h"     // d_internal_math_pow2_*
+#include "./matrix.h"          // d_matrix_identity_*
+#include "./math_common.h"     // D_MATH_FN, D_MATH_FN_KERNEL, D_MATH_FN_RT
+#include "./power.h"           // d_internal_math_pair_sum_ldbl,
+                               // _pair_product_ldbl
+#include "./tangent.h"         // d_math_atan2_* and ours
+#include "./vector.h"          // d_vector_cross_*, _dot_*, _norm_*,
+                               // _scale_*, _add_*
 """
 
 QUAT_TAIL = r"""
@@ -3562,7 +3566,7 @@ def quaternion():
         lines += ([""] if blank else []) + textwrap.wrap(
             lead + paragraph, 72, break_long_words=False,
             break_on_hyphens=False)
-    text = banner("quaternion.h", lines, "2026.10.04", "2026.11.28")
+    text = banner("quaternion.h", lines, "2026.10.04", "2026.11.29")
     text += "\n" + QUAT_HEAD
     text += QUAT_KERNELS_PURE
     for sub, ks, kq, root, title, prose in QUAT_ROOT_FORMS:

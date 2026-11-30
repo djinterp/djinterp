@@ -204,9 +204,9 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>          // size_t
 // djinterp
-#include "./exponential.h"   // d_internal_math_*_infinity
+#include "./exponential.h"   // d_internal_math_infinity_*
 #include "./math_common.h"   // D_MATH_FN
-#include "./vector.h"           // d_vec_*_sub, _cross, _dot
+#include "./vector.h"        // d_vector_sub_*, _cross_*, _dot_*
 """
 
 ISECT_TAIL = r"""
@@ -232,7 +232,7 @@ def isect():
         "  Points and directions are a caller's 3-arrays, the faces' vectors'",
         "storage. Each test is a constant expression from C++14.",
     ]
-    text = banner("isect.h", lines, DATE, "2026.11.28")
+    text = banner("isect.h", lines, DATE, "2026.11.29")
     text += "\n" + ISECT_HEAD
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):
         upper = prose.upper()

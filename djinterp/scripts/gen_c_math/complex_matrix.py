@@ -3161,15 +3161,15 @@ TABLE OF CONTENTS
                              // limits
 #include <stddef.h>          // size_t
 // djinterp
-#include "./complex_number.h"          // struct dj_cplx_*, its arithmetic
-#include "./decomp.h"        // d_internal_decomp_*_hypot, _cnorm and
-                             // _scaling: the real helpers
-#include "./elementary.h"    // d_math_*_sqrt and its _c form,
-                             // d_internal_math_*_abs, d_internal_math_*_nan
-#include "./float_order.h"   // d_internal_math_*_binade_of,
-                             // d_internal_math_*_pow2
-#include "./math_common.h"   // D_MATH_FN, D_MATH_FN_KERNEL
-#include "./vector.h"           // d_internal_vec_*_acc_*: the compensated sums
+#include "./complex_number.h"  // struct dj_complex_*, its arithmetic
+#include "./decomp.h"          // d_internal_decomp_hypot_*, _cnorm_* and
+                               // _scaling_of_*: the real helpers
+#include "./elementary.h"      // d_math_sqrt_*, d_internal_math_sqrt_pure_*,
+                               // d_internal_math_abs_*, _nan_*
+#include "./float_order.h"     // d_internal_math_binade_of_*, _pow2_*
+#include "./math_common.h"     // D_MATH_FN, D_MATH_FN_KERNEL
+#include "./vector.h"          // d_internal_vector_acc_*: the compensated
+                               // sums
 #include "../../../config/c/modules/math/cfg_mat.h"  // D_CFG_MATH_MAT_*
 """
 
@@ -3222,7 +3222,7 @@ def complex_matrix():
         "product is compensated and the solve refined with extra precision, each",
         "with a _fast form as written (S410).",
     ]
-    text = banner("complex_matrix.h", lines, "2026.10.29", "2026.11.28")
+    text = banner("complex_matrix.h", lines, "2026.10.29", "2026.11.29")
     text += "\n" + CMAT_HEAD
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):
         body = CMAT_FAMILY_HEAD + CMAT_LU + CMAT_HERMITIAN_HEAD

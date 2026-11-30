@@ -22,8 +22,8 @@
 *   - the specials: NaN and the infinities give NaN, a zero's sign is kept,
 *     |x| below pi is x itself for wrap_pi and x in [0, 2 pi) for
 *     wrap_two_pi, x just below 0 the double nearest 2 pi;
-*   - the sine and cosine, correctly rounded (chunk 71): sin_c, cos_c and
-*     sincos_c exactly sin x and cos x at 1,400 bits, rounded, at every
+*   - the sine and cosine, correctly rounded (chunk 71): sin_pure, cos_pure and
+*     sincos exactly sin x and cos x at 1,400 bits, rounded, at every
 *     argument of math_tests_sincos_refs.h - random ones over every binade
 *     and each path's range, the doubles nearest k pi/2 and k pi/4, 160 at
 *     which the first phase declines and the published hardest cases, the
@@ -32,7 +32,7 @@
 *     phase's wherever it decides; the first phase must decline each value
 *     within 2^-69 of a midpoint. How many it decides is printed;
 *   - at two hundred thousand random arguments below 2^40 and twenty
-*     thousand over the whole range, sin_c and cos_c the last phase's
+*     thousand over the whole range, sin_pure and cos_pure the last phase's
 *     value, bit for bit, and the plain sin and cos the same as they;
 *   - the sine's specials: NaN and the infinities give NaN, a zero is its
 *     own sine and its cosine 1, below 2^-26 sin x is x and below 2^-27
@@ -57,7 +57,7 @@
 * path:      /tests/djinterp/c/modules/math/t_circular.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.27
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.11.29
 *******************************************************************************/
 // std
 #include <float.h>   // DBL_MAX, DBL_MIN, DBL_EPSILON
@@ -79,6 +79,11 @@
 // pointers, so that no compiler substitutes its own evaluation
 static double (*volatile g_remainder)(double, double) = remainder;
 static double (*volatile g_fmod)(double, double)      = fmod;
+#if D_MATH_LIBRARY_EVERYWHERE
+// and its sin and cos, which the plain forms are under D_CFG_MATH_LIBRARY 1
+static double (*volatile g_sin)(double)               = sin;
+static double (*volatile g_cos)(double)               = cos;
+#endif  // D_MATH_LIBRARY_EVERYWHERE
 
 static long g_checks   = 0;
 static long g_failures = 0;
@@ -522,7 +527,7 @@ d_tests_specials(void)
 }
 
 // d_tests_sincos_group
-//   one group of math_tests_sincos_refs.h: sin_c, cos_c and sincos_c exactly
+//   one group of math_tests_sincos_refs.h: sin_pure, cos_pure and sincos exactly
 // the reference; the last phase alone the reference at every argument; the
 // first phase the reference wherever it decides, declining where the
 // reference says it must. Prints how many the first phase decides.
@@ -547,12 +552,12 @@ d_tests_sincos_group(
         double cc = 0.0;
         int    k  = 0;
 
-        d_math_sincos_c_dbl(x, &ss, &cc);
-        D_TESTS_EXPECT( (d_tests_same_dbl(d_math_sin_c_dbl(x), s)) &&
-                        (d_tests_same_dbl(d_math_cos_c_dbl(x), c)) &&
+        d_math_sincos_dbl(x, &ss, &cc);
+        D_TESTS_EXPECT( (d_tests_same_dbl(d_internal_math_sin_pure_dbl(x), s)) &&
+                        (d_tests_same_dbl(d_internal_math_cos_pure_dbl(x), c)) &&
                         (d_tests_same_dbl(ss, s)) &&
                         (d_tests_same_dbl(cc, c)),
-                        "sin_c, cos_c and sincos_c the reference", x);
+                        "sin_pure, cos_pure and sincos the reference", x);
 
         for (k = 0; k < 2; ++k)
         {
@@ -613,7 +618,7 @@ d_tests_sincos_refs(void)
 }
 
 // d_tests_sincos_random
-//   sin_c and cos_c the last phase's value, bit for bit, at _count random
+//   sin_pure and cos_pure the last phase's value, bit for bit, at _count random
 // arguments of magnitude 2^-26 to 2^_top; the plain sin and cos the same as
 // they; prints how many the first phase decided.
 static void
@@ -629,17 +634,25 @@ d_tests_sincos_random(
     for (i = 0; i < _count; ++i)
     {
         const double x  = d_tests_log_uniform(-26.0, _top);
-        const double s  = d_math_sin_c_dbl(x);
-        const double c  = d_math_cos_c_dbl(x);
+        const double s  = d_internal_math_sin_pure_dbl(x);
+        const double c  = d_internal_math_cos_pure_dbl(x);
         const double ls = d_internal_math_sincos_last_dbl(x, false);
         const double lc = d_internal_math_sincos_last_dbl(x, true);
 
         D_TESTS_EXPECT( (d_tests_same_dbl(s, ls)) && (d_tests_same_dbl(c, lc)),
-                        "sin_c and cos_c the last phase's value", x);
+                        "sin_pure and cos_pure the last phase's value", x);
 #if !D_MATH_DBL_EVAL_WIDE
+#if !D_MATH_LIBRARY_EVERYWHERE
         D_TESTS_EXPECT( (d_tests_same_dbl(d_math_sin_dbl(x), s)) &&
                         (d_tests_same_dbl(d_math_cos_dbl(x), c)),
-                        "the plain sin and cos are sin_c and cos_c", x);
+                        "the plain sin and cos are sin_pure and cos_pure", x);
+#else
+        // under D_CFG_MATH_LIBRARY 1, the library's (S536)
+        D_TESTS_EXPECT( (d_tests_same_dbl(d_math_sin_dbl(x), g_sin(x))) &&
+                        (d_tests_same_dbl(d_math_cos_dbl(x), g_cos(x))),
+                        "the plain sin and cos are the library's under "
+                        "D_CFG_MATH_LIBRARY 1", x);
+#endif  // !D_MATH_LIBRARY_EVERYWHERE
         {
             const struct dj_internal_math_angle_dbl a =
                 d_internal_math_sincos_angle_dbl(x);
@@ -667,25 +680,25 @@ d_tests_sincos_specials(void)
     double s = 0.0;
     double c = 0.0;
 
-    D_TESTS_EXPECT( (isnan(d_math_sin_c_dbl(inf - inf))) &&
-                    (isnan(d_math_cos_c_dbl(inf - inf))) &&
-                    (isnan(d_math_sin_c_dbl(inf))) &&
-                    (isnan(d_math_cos_c_dbl(-inf))),
+    D_TESTS_EXPECT( (isnan(d_internal_math_sin_pure_dbl(inf - inf))) &&
+                    (isnan(d_internal_math_cos_pure_dbl(inf - inf))) &&
+                    (isnan(d_internal_math_sin_pure_dbl(inf))) &&
+                    (isnan(d_internal_math_cos_pure_dbl(-inf))),
                     "NaN and the infinities give NaN", 0);
-    d_math_sincos_c_dbl(-inf, &s, &c);
+    d_math_sincos_dbl(-inf, &s, &c);
     D_TESTS_EXPECT( (isnan(s)) && (isnan(c)),
-                    "sincos_c of an infinity: NaN and NaN", 0);
-    D_TESTS_EXPECT( (d_tests_same_dbl(d_math_sin_c_dbl(0.0), 0.0)) &&
-                    (d_tests_same_dbl(d_math_sin_c_dbl(-0.0), -0.0)) &&
-                    (d_tests_same_dbl(d_math_cos_c_dbl(-0.0), 1.0)),
+                    "sincos of an infinity: NaN and NaN", 0);
+    D_TESTS_EXPECT( (d_tests_same_dbl(d_internal_math_sin_pure_dbl(0.0), 0.0)) &&
+                    (d_tests_same_dbl(d_internal_math_sin_pure_dbl(-0.0), -0.0)) &&
+                    (d_tests_same_dbl(d_internal_math_cos_pure_dbl(-0.0), 1.0)),
                     "a zero: its own sine, of its sign; its cosine 1", 0);
-    d_math_sincos_c_dbl(-0.0, &s, &c);
+    d_math_sincos_dbl(-0.0, &s, &c);
     D_TESTS_EXPECT( (d_tests_same_dbl(s, -0.0)) && (d_tests_same_dbl(c, 1.0)),
-                    "sincos_c of -0: -0 and 1", 0);
-    D_TESTS_EXPECT( (d_tests_same_dbl(d_math_sin_c_dbl(-1.0e-300), -1.0e-300)) &&
-                    (d_tests_same_dbl(d_math_sin_c_dbl(DBL_MIN), DBL_MIN)) &&
-                    (d_tests_same_dbl(d_math_cos_c_dbl(1.0e-300), 1.0)) &&
-                    (d_tests_same_dbl(d_math_cos_c_dbl(-7.0e-9), 1.0)),
+                    "sincos of -0: -0 and 1", 0);
+    D_TESTS_EXPECT( (d_tests_same_dbl(d_internal_math_sin_pure_dbl(-1.0e-300), -1.0e-300)) &&
+                    (d_tests_same_dbl(d_internal_math_sin_pure_dbl(DBL_MIN), DBL_MIN)) &&
+                    (d_tests_same_dbl(d_internal_math_cos_pure_dbl(1.0e-300), 1.0)) &&
+                    (d_tests_same_dbl(d_internal_math_cos_pure_dbl(-7.0e-9), 1.0)),
                     "tiny arguments: sin x is x, cos x is 1", 0);
 
     return;
@@ -705,13 +718,13 @@ static constexpr double g_cwrap_360   = d_math_wrap_360_dbl(-1.0e-300);
 
 // the sine and cosine as constant expressions: up to pi/4, by the near
 // path, the pairs' path and the far path, and by the last phase (an
-// argument whose cosine the first phase declines); sincos_c through a
+// argument whose cosine the first phase declines); sincos through a
 // function that a constant can call
-static constexpr double g_csin_small = d_math_sin_c_dbl(0.5);
-static constexpr double g_csin_near  = d_math_sin_c_dbl(-10.0);
-static constexpr double g_ccos_pair  = d_math_cos_c_dbl(20000000.0);
-static constexpr double g_ccos_far   = d_math_cos_c_dbl(1.0e300);
-static constexpr double g_ccos_last  = d_math_cos_c_dbl(-224327.826881815);
+static constexpr double g_csin_small = d_internal_math_sin_pure_dbl(0.5);
+static constexpr double g_csin_near  = d_internal_math_sin_pure_dbl(-10.0);
+static constexpr double g_ccos_pair  = d_internal_math_cos_pure_dbl(20000000.0);
+static constexpr double g_ccos_far   = d_internal_math_cos_pure_dbl(1.0e300);
+static constexpr double g_ccos_last  = d_internal_math_cos_pure_dbl(-224327.826881815);
 
 static constexpr double
 d_tests_sincos_sum(
@@ -721,7 +734,7 @@ d_tests_sincos_sum(
     double s = 0.0;
     double c = 0.0;
 
-    d_math_sincos_c_dbl(_x, &s, &c);
+    d_math_sincos_dbl(_x, &s, &c);
 
     return s + c;
 }
@@ -779,11 +792,11 @@ d_tests_constant_evaluation(void)
                     (d_tests_same_dbl(g_cwrap_360, d_math_wrap_360_dbl(tiny))),
                     "constant evaluation agrees with the run time: the "
                     "wraps, through each path", 0);
-    D_TESTS_EXPECT( (d_tests_same_dbl(g_csin_small, d_math_sin_c_dbl(v[0]))) &&
-                    (d_tests_same_dbl(g_csin_near, d_math_sin_c_dbl(v[1]))) &&
-                    (d_tests_same_dbl(g_ccos_pair, d_math_cos_c_dbl(v[2]))) &&
-                    (d_tests_same_dbl(g_ccos_far, d_math_cos_c_dbl(v[3]))) &&
-                    (d_tests_same_dbl(g_ccos_last, d_math_cos_c_dbl(v[4]))) &&
+    D_TESTS_EXPECT( (d_tests_same_dbl(g_csin_small, d_internal_math_sin_pure_dbl(v[0]))) &&
+                    (d_tests_same_dbl(g_csin_near, d_internal_math_sin_pure_dbl(v[1]))) &&
+                    (d_tests_same_dbl(g_ccos_pair, d_internal_math_cos_pure_dbl(v[2]))) &&
+                    (d_tests_same_dbl(g_ccos_far, d_internal_math_cos_pure_dbl(v[3]))) &&
+                    (d_tests_same_dbl(g_ccos_last, d_internal_math_cos_pure_dbl(v[4]))) &&
                     (d_tests_same_dbl(g_csincos, d_tests_sincos_sum(v[5]))),
                     "constant evaluation agrees with the run time: the "
                     "sine and cosine, through each path", 0);

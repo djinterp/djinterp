@@ -3,6 +3,7 @@
 One module of scripts/gen_c_math_float.py, which runs them all; see it."""
 
 from .common import (CORE, ROOT, align_params, final_names, no_contract, os)
+from .one_name import (one_name)
 from .float_order import (float_order, interval_float)
 from .elementary import (elementary)
 from .exponential import (exponential)
@@ -55,11 +56,15 @@ OUTPUTS = {
 
 def outputs():
     """{file: text}: every header the script writes, the largest in parts."""
+    # every name in its final form in text built outside instantiate too
+    # (S534); then each function one name (S536), across the headers, since
+    # a plain form and its _c form may be in two; then the parameter lists
+    # aligned
+    texts = one_name({name: no_contract(final_names(make()))
+                      for name, make in OUTPUTS.items()})
     files = {}
-    for name, make in OUTPUTS.items():
-        # every name in its final form in text built outside instantiate
-        # too (S534), before the parameter lists are aligned
-        text = align_params(no_contract(final_names(make())))
+    for name in OUTPUTS:
+        text = align_params(texts[name])
         if name in SPLITS:
             files.update(split_header(name, text, SPLITS[name]))
         else:

@@ -294,13 +294,15 @@ angle wrapped into one turn, correctly rounded, in radians and degrees.
 The double family's names carried no <code>_d_</code> (chunk 70); every
 family's names end in their family's tag, <code>_f</code>,
 <code>_dbl</code> or <code>_ldbl</code>, the module's words whole (chunk
-72). The double sine and cosine are correctly rounded at every finite x,
-in two phases with proven bounds, and the plain sin and cos are they;
-the reduction's far path is six times faster (chunk 71).
-<code>reify</code> (chunk 59) makes a compile-time expression a term of
-the run-time language, which prints, simplifies and evaluates it by
-name. Linear algebra has an opt-in lazy type from C++11 (chunk 60), each
-element the eager bits.</p>
+72); each function has one name, its body ours or the C library's by the
+knob <code>D_CFG_MATH_LIBRARY</code> where it has two (chunk 73). The
+double sine and cosine are correctly rounded at every finite x, in two
+phases with proven bounds, and the plain sin and cos are they; the
+reduction's far path is six times faster (chunk 71). <code>reify</code>
+(chunk 59) makes a compile-time expression a term of the run-time
+language, which prints, simplifies and evaluates it by name. Linear
+algebra has an opt-in lazy type from C++11 (chunk 60), each element the
+eager bits.</p>
 <p>The framework's shared expression core,
 <code>parse/expression/</code>, has a term type, folds, a parser, a
 renderer and a compile-time term. P0 (chunk 27) fixed what stopped each
@@ -1876,16 +1878,16 @@ glibc's time on ordinary arguments (S526); Payne and Hanek's reduction
 in columns of doubles, 65 ns where the fixed path's took 432 (S527).
 Then the names, as the owner ruled on 2026.11.28: every family's last
 and the module's words whole in chunk 72 (S539), one name for each
-function in 73 (S536, S540); then, as proposed, the wraps' hardest
-angles found by search in chunk 74, as the owner ruled (S513, S533), the
-reduction's options in 75 if ruled (S531, S532), and the Stumpff
-functions in 76 (S522), the tangent after them (S529). The plan for the
-slow functions (S523) goes with step 55 and after it: the float and
-double <code>_c</code> forms in double arithmetic as exp and log are,
-the exact helpers without their bit loops, the compensated kernels and
-the quaternions in pairs of doubles, the reduction's far path faster,
-which chunk 71 did, with the double sine and cosine of its first
-group.</li>
+function in 73 (S547); then, as proposed, the lines past 80 rewrapped in
+chunk 74 (S543, S552, S553); the wraps' hardest angles found by search
+in chunk 75, as the owner ruled (S513, S533), the reduction's options in
+76 (S531, S532), and the Stumpff functions in 77 (S522), the tangent
+after them (S529). The plan for the slow functions (S523) goes with step
+55 and after it: the float and double <code>_c</code> forms in double
+arithmetic as exp and log are, the exact helpers without their bit
+loops, the compensated kernels and the quaternions in pairs of doubles,
+the reduction's far path faster, which chunk 71 did, with the double
+sine and cosine of its first group.</li>
 </ul>
 <ul class="task-list">
 <li><label><input type="checkbox" /><strong>T5</strong> (step 56) erf,
@@ -2076,8 +2078,12 @@ names (S518 to S523); and chunk 71, as his "Ok let's do the fixes then"
 of 15:56 took S523's plan up, gave the double sine and cosine correctly
 rounded and the far reduction faster (S524 to S530); and chunk 72, as he
 ruled on 2026.11.28, gave every family's names their family last and the
-module's words whole (S539 to S546). The work rulings 12 to 15 make is
-Phase 9, below, in ruling 15's order. The outstanding decisions of
+module's words whole (S539 to S546), which, with chunks 69's to 71's
+still open, stand by his "continue" of 2026.11.29 at 07:46, each as
+recommended; and chunk 73, as he ruled S536, gave each function one
+name, the knob <code>D_CFG_MATH_LIBRARY</code> choosing its body where
+it has two (S547 to S553). The work rulings 12 to 15 make is Phase 9,
+below, in ruling 15's order. The outstanding decisions of
 <code>decisions.html</code>, its section 1, by group and urgency, and the
 suggestions of <code>comparison.html</code>'s section 9 are the owner's to
 take or leave before then.</p>

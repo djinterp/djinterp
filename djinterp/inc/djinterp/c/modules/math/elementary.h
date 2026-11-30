@@ -22,7 +22,7 @@
 * HOW TO USE
 * ----------
 *   Include it from C or C++. d_math_sqrt_dbl, _asin, _acos, _sin and _cos call
-* the C library; d_math_sqrt_c_dbl and the other _c forms compute the same in
+* the C library; d_internal_math_sqrt_pure_dbl and the other _c forms compute the same in
 * pure arithmetic. Each name comes for each family, its tag last, _f, _dbl or
 * _ldbl: d_math_sqrt_f, d_math_sqrt_dbl, d_math_sqrt_ldbl; in C++ the name
 * without its tag, d_math_sqrt, is overloaded on the three.
@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/c/modules/math/elementary.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.11.29
 *******************************************************************************/
 
 /*
@@ -89,14 +89,15 @@ TABLE OF CONTENTS
 #include <float.h>           // LDBL_MANT_DIG, LDBL_MAX_EXP, LDBL_EPSILON
 #include <math.h>            // sqrtf ... cosl, HUGE_VAL, NAN
 // djinterp
-#include "./float_order.h"   // d_math_*_next_up, d_internal_math_*_binade_of
+#include "./float_order.h"   // d_math_next_up_*,
+                             // d_internal_math_binade_of_*
 #include "./math_common.h"   // D_MATH_FN
 
 
 // the arc-sine's and arc-cosine's kernel (section 1.6) takes its root in
 // long double, the long double family's (section 4.2)
 D_MATH_FN long double
-d_math_sqrt_c_ldbl(
+d_internal_math_sqrt_pure_ldbl(
     long double _x
 );
 
@@ -914,7 +915,7 @@ d_internal_math_cathetus_ldbl(
     // residual's share below it
     if (q_hi > 0.0L)
     {
-        const long double root = d_math_sqrt_c_ldbl(q_hi);
+        const long double root = d_internal_math_sqrt_pure_ldbl(q_hi);
         const struct dj_internal_math_pair_ldbl square =
             d_internal_math_product_exact_ldbl(root, root);
 
@@ -1654,17 +1655,17 @@ d_internal_math_sqrt_unit_f(
 
 // 2.2    Square root
 //------------------------------------------------------------------------------
-// sqrt_c is the correctly rounded square root in pure arithmetic, so the same
+// sqrt_pure is the correctly rounded square root in pure arithmetic, so the same
 // text is a constant expression from C++14, and it agrees with sqrt, the C
 // library's (correctly rounded too, by IEEE 754), bit for bit: a face may use
 // either and not know which ran. Where the target evaluates the family wider
 // than its type - float and double on a 32-bit x87 - the library's root can
 // come back wider too (glibc's sqrtf leaves the x87's 64 bits), and sqrt
-// stores it, so that it is the family's, as sqrt_c's is. -0 stays -0, a
+// stores it, so that it is the family's, as sqrt_pure's is. -0 stays -0, a
 // negative or NaN gives NaN, +inf stays +inf.
 
 D_MATH_FN float
-d_math_sqrt_c_f(
+d_internal_math_sqrt_pure_f(
     float _x
 )
 {
@@ -1700,7 +1701,7 @@ d_math_sqrt_c_f(
 }
 
 D_MATH_FN_RT float
-d_math_sqrt_f(
+d_internal_math_sqrt_lib_f(
     float _x
 )
 {
@@ -1723,9 +1724,31 @@ d_math_sqrt_f(
     return root;
 }
 
+// d_math_sqrt_f
+//   function: ours, d_internal_math_sqrt_pure_f, or the C library's body,
+// d_internal_math_sqrt_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_sqrt_f(
+    float _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_sqrt_pure_f(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_sqrt_pure_f(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_sqrt_lib_f(_x);
+#endif  // D_MATH_OURS
+}
+
 // 2.3    Arc-sine and arc-cosine
 //------------------------------------------------------------------------------
-// asin_c and acos_c are pure arithmetic, constant expressions from C++14: the
+// asin_pure and acos_pure are pure arithmetic, constant expressions from C++14: the
 // kernels' pairs (section 1.6) rounded once to the family - the correctly
 // rounded value but where the exact one lies within the kernels' error of a
 // midpoint, and so within an ulp of asin and acos, which are the C library's.
@@ -1733,7 +1756,7 @@ d_math_sqrt_f(
 // a zero's sign, and acos(1) is +0.
 
 D_MATH_FN float
-d_math_asin_c_f(
+d_internal_math_asin_pure_f(
     float _x
 )
 {
@@ -1760,7 +1783,7 @@ d_math_asin_c_f(
 }
 
 D_MATH_FN_RT float
-d_math_asin_f(
+d_internal_math_asin_lib_f(
     float _x
 )
 {
@@ -1771,8 +1794,30 @@ d_math_asin_f(
 #endif
 }
 
+// d_math_asin_f
+//   function: ours, d_internal_math_asin_pure_f, or the C library's body,
+// d_internal_math_asin_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_asin_f(
+    float _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_asin_pure_f(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_asin_pure_f(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_asin_lib_f(_x);
+#endif  // D_MATH_OURS
+}
+
 D_MATH_FN float
-d_math_acos_c_f(
+d_internal_math_acos_pure_f(
     float _x
 )
 {
@@ -1792,7 +1837,7 @@ d_math_acos_c_f(
 }
 
 D_MATH_FN_RT float
-d_math_acos_f(
+d_internal_math_acos_lib_f(
     float _x
 )
 {
@@ -1803,9 +1848,31 @@ d_math_acos_f(
 #endif
 }
 
+// d_math_acos_f
+//   function: ours, d_internal_math_acos_pure_f, or the C library's body,
+// d_internal_math_acos_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_acos_f(
+    float _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_acos_pure_f(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_acos_pure_f(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_acos_lib_f(_x);
+#endif  // D_MATH_OURS
+}
+
 // 2.4    Sine and cosine
 //------------------------------------------------------------------------------
-// sin_c and cos_c are pure arithmetic, constant expressions from C++14, at
+// sin_pure and cos_pure are pure arithmetic, constant expressions from C++14, at
 // every finite argument: the kernel's pair (section 1.4) - the argument
 // reduced exactly, however large - rounded once to the family: the correctly
 // rounded value but where the exact one lies within the kernel's error of a
@@ -1813,7 +1880,7 @@ d_math_acos_f(
 // NaN and an infinity give NaN; -0 stays -0 for sin.
 
 D_MATH_FN float
-d_math_sin_c_f(
+d_internal_math_sin_pure_f(
     float _x
 )
 {
@@ -1839,7 +1906,7 @@ d_math_sin_c_f(
 }
 
 D_MATH_FN float
-d_math_cos_c_f(
+d_internal_math_cos_pure_f(
     float _x
 )
 {
@@ -1859,7 +1926,7 @@ d_math_cos_c_f(
 }
 
 D_MATH_FN_RT float
-d_math_sin_f(
+d_internal_math_sin_lib_f(
     float _x
 )
 {
@@ -1870,8 +1937,30 @@ d_math_sin_f(
 #endif
 }
 
+// d_math_sin_f
+//   function: ours, d_internal_math_sin_pure_f, or the C library's body,
+// d_internal_math_sin_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_sin_f(
+    float _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_sin_pure_f(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_sin_pure_f(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_sin_lib_f(_x);
+#endif  // D_MATH_OURS
+}
+
 D_MATH_FN_RT float
-d_math_cos_f(
+d_internal_math_cos_lib_f(
     float _x
 )
 {
@@ -1880,6 +1969,28 @@ d_math_cos_f(
 #else
     return cosf(_x);
 #endif
+}
+
+// d_math_cos_f
+//   function: ours, d_internal_math_cos_pure_f, or the C library's body,
+// d_internal_math_cos_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_cos_f(
+    float _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_cos_pure_f(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_cos_pure_f(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_cos_lib_f(_x);
+#endif  // D_MATH_OURS
 }
 
 //==============================================================================
@@ -2539,17 +2650,17 @@ d_internal_math_sqrt_unit_dbl(
 
 // 3.2    Square root
 //------------------------------------------------------------------------------
-// sqrt_c is the correctly rounded square root in pure arithmetic, so the same
+// sqrt_pure is the correctly rounded square root in pure arithmetic, so the same
 // text is a constant expression from C++14, and it agrees with sqrt, the C
 // library's (correctly rounded too, by IEEE 754), bit for bit: a face may use
 // either and not know which ran. Where the target evaluates the family wider
 // than its type - float and double on a 32-bit x87 - the library's root can
 // come back wider too (glibc's sqrtf leaves the x87's 64 bits), and sqrt
-// stores it, so that it is the family's, as sqrt_c's is. -0 stays -0, a
+// stores it, so that it is the family's, as sqrt_pure's is. -0 stays -0, a
 // negative or NaN gives NaN, +inf stays +inf.
 
 D_MATH_FN double
-d_math_sqrt_c_dbl(
+d_internal_math_sqrt_pure_dbl(
     double _x
 )
 {
@@ -2585,7 +2696,7 @@ d_math_sqrt_c_dbl(
 }
 
 D_MATH_FN_RT double
-d_math_sqrt_dbl(
+d_internal_math_sqrt_lib_dbl(
     double _x
 )
 {
@@ -2608,9 +2719,31 @@ d_math_sqrt_dbl(
     return root;
 }
 
+// d_math_sqrt_dbl
+//   function: ours, d_internal_math_sqrt_pure_dbl, or the C library's body,
+// d_internal_math_sqrt_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_sqrt_dbl(
+    double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_sqrt_pure_dbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_sqrt_pure_dbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_sqrt_lib_dbl(_x);
+#endif  // D_MATH_OURS
+}
+
 // 3.3    Arc-sine and arc-cosine
 //------------------------------------------------------------------------------
-// asin_c and acos_c are pure arithmetic, constant expressions from C++14: the
+// asin_pure and acos_pure are pure arithmetic, constant expressions from C++14: the
 // kernels' pairs (section 1.6) rounded once to the family - the correctly
 // rounded value but where the exact one lies within the kernels' error of a
 // midpoint, and so within an ulp of asin and acos, which are the C library's.
@@ -2618,7 +2751,7 @@ d_math_sqrt_dbl(
 // a zero's sign, and acos(1) is +0.
 
 D_MATH_FN double
-d_math_asin_c_dbl(
+d_internal_math_asin_pure_dbl(
     double _x
 )
 {
@@ -2645,7 +2778,7 @@ d_math_asin_c_dbl(
 }
 
 D_MATH_FN_RT double
-d_math_asin_dbl(
+d_internal_math_asin_lib_dbl(
     double _x
 )
 {
@@ -2656,8 +2789,30 @@ d_math_asin_dbl(
 #endif
 }
 
+// d_math_asin_dbl
+//   function: ours, d_internal_math_asin_pure_dbl, or the C library's body,
+// d_internal_math_asin_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_asin_dbl(
+    double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_asin_pure_dbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_asin_pure_dbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_asin_lib_dbl(_x);
+#endif  // D_MATH_OURS
+}
+
 D_MATH_FN double
-d_math_acos_c_dbl(
+d_internal_math_acos_pure_dbl(
     double _x
 )
 {
@@ -2677,7 +2832,7 @@ d_math_acos_c_dbl(
 }
 
 D_MATH_FN_RT double
-d_math_acos_dbl(
+d_internal_math_acos_lib_dbl(
     double _x
 )
 {
@@ -2688,9 +2843,31 @@ d_math_acos_dbl(
 #endif
 }
 
+// d_math_acos_dbl
+//   function: ours, d_internal_math_acos_pure_dbl, or the C library's body,
+// d_internal_math_acos_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_acos_dbl(
+    double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_acos_pure_dbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_acos_pure_dbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_acos_lib_dbl(_x);
+#endif  // D_MATH_OURS
+}
+
 // 3.4    Sine and cosine
 //------------------------------------------------------------------------------
-// The double family's sin_c, cos_c, sin and cos, and sincos_c, are
+// The double family's sin_pure, cos_pure, sin and cos, and sincos, are
 // circular.h's: correctly rounded in doubles on its reduction by pi/2, the
 // plain forms the same where ruling 12 allows (chunk 71). That header's
 // reduction takes dd.h and exponential_d.h, which include this one, so the
@@ -3324,17 +3501,17 @@ d_internal_math_sqrt_unit_ldbl(
 
 // 4.2    Square root
 //------------------------------------------------------------------------------
-// sqrt_c is the correctly rounded square root in pure arithmetic, so the same
+// sqrt_pure is the correctly rounded square root in pure arithmetic, so the same
 // text is a constant expression from C++14, and it agrees with sqrt, the C
 // library's (correctly rounded too, by IEEE 754), bit for bit: a face may use
 // either and not know which ran. Where the target evaluates the family wider
 // than its type - float and double on a 32-bit x87 - the library's root can
 // come back wider too (glibc's sqrtf leaves the x87's 64 bits), and sqrt
-// stores it, so that it is the family's, as sqrt_c's is. -0 stays -0, a
+// stores it, so that it is the family's, as sqrt_pure's is. -0 stays -0, a
 // negative or NaN gives NaN, +inf stays +inf.
 
 D_MATH_FN long double
-d_math_sqrt_c_ldbl(
+d_internal_math_sqrt_pure_ldbl(
     long double _x
 )
 {
@@ -3370,7 +3547,7 @@ d_math_sqrt_c_ldbl(
 }
 
 D_MATH_FN_RT long double
-d_math_sqrt_ldbl(
+d_internal_math_sqrt_lib_ldbl(
     long double _x
 )
 {
@@ -3393,9 +3570,31 @@ d_math_sqrt_ldbl(
     return root;
 }
 
+// d_math_sqrt_ldbl
+//   function: ours, d_internal_math_sqrt_pure_ldbl, or the C library's body,
+// d_internal_math_sqrt_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER long double
+d_math_sqrt_ldbl(
+    long double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_sqrt_pure_ldbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_sqrt_pure_ldbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_sqrt_lib_ldbl(_x);
+#endif  // D_MATH_OURS
+}
+
 // 4.3    Arc-sine and arc-cosine
 //------------------------------------------------------------------------------
-// asin_c and acos_c are pure arithmetic, constant expressions from C++14: the
+// asin_pure and acos_pure are pure arithmetic, constant expressions from C++14: the
 // kernels' pairs (section 1.6) rounded once to the family - the correctly
 // rounded value but where the exact one lies within the kernels' error of a
 // midpoint, and so within an ulp of asin and acos, which are the C library's.
@@ -3403,7 +3602,7 @@ d_math_sqrt_ldbl(
 // a zero's sign, and acos(1) is +0.
 
 D_MATH_FN long double
-d_math_asin_c_ldbl(
+d_internal_math_asin_pure_ldbl(
     long double _x
 )
 {
@@ -3430,7 +3629,7 @@ d_math_asin_c_ldbl(
 }
 
 D_MATH_FN_RT long double
-d_math_asin_ldbl(
+d_internal_math_asin_lib_ldbl(
     long double _x
 )
 {
@@ -3441,8 +3640,30 @@ d_math_asin_ldbl(
 #endif
 }
 
+// d_math_asin_ldbl
+//   function: ours, d_internal_math_asin_pure_ldbl, or the C library's body,
+// d_internal_math_asin_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER long double
+d_math_asin_ldbl(
+    long double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_asin_pure_ldbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_asin_pure_ldbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_asin_lib_ldbl(_x);
+#endif  // D_MATH_OURS
+}
+
 D_MATH_FN long double
-d_math_acos_c_ldbl(
+d_internal_math_acos_pure_ldbl(
     long double _x
 )
 {
@@ -3462,7 +3683,7 @@ d_math_acos_c_ldbl(
 }
 
 D_MATH_FN_RT long double
-d_math_acos_ldbl(
+d_internal_math_acos_lib_ldbl(
     long double _x
 )
 {
@@ -3473,9 +3694,31 @@ d_math_acos_ldbl(
 #endif
 }
 
+// d_math_acos_ldbl
+//   function: ours, d_internal_math_acos_pure_ldbl, or the C library's body,
+// d_internal_math_acos_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER long double
+d_math_acos_ldbl(
+    long double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_acos_pure_ldbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_acos_pure_ldbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_acos_lib_ldbl(_x);
+#endif  // D_MATH_OURS
+}
+
 // 4.4    Sine and cosine
 //------------------------------------------------------------------------------
-// sin_c and cos_c are pure arithmetic, constant expressions from C++14, at
+// sin_pure and cos_pure are pure arithmetic, constant expressions from C++14, at
 // every finite argument: the kernel's pair (section 1.4) - the argument
 // reduced exactly, however large - rounded once to the family: the correctly
 // rounded value but where the exact one lies within the kernel's error of a
@@ -3483,7 +3726,7 @@ d_math_acos_ldbl(
 // NaN and an infinity give NaN; -0 stays -0 for sin.
 
 D_MATH_FN long double
-d_math_sin_c_ldbl(
+d_internal_math_sin_pure_ldbl(
     long double _x
 )
 {
@@ -3509,7 +3752,7 @@ d_math_sin_c_ldbl(
 }
 
 D_MATH_FN long double
-d_math_cos_c_ldbl(
+d_internal_math_cos_pure_ldbl(
     long double _x
 )
 {
@@ -3529,7 +3772,7 @@ d_math_cos_c_ldbl(
 }
 
 D_MATH_FN_RT long double
-d_math_sin_ldbl(
+d_internal_math_sin_lib_ldbl(
     long double _x
 )
 {
@@ -3540,8 +3783,30 @@ d_math_sin_ldbl(
 #endif
 }
 
+// d_math_sin_ldbl
+//   function: ours, d_internal_math_sin_pure_ldbl, or the C library's body,
+// d_internal_math_sin_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER long double
+d_math_sin_ldbl(
+    long double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_sin_pure_ldbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_sin_pure_ldbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_sin_lib_ldbl(_x);
+#endif  // D_MATH_OURS
+}
+
 D_MATH_FN_RT long double
-d_math_cos_ldbl(
+d_internal_math_cos_lib_ldbl(
     long double _x
 )
 {
@@ -3550,6 +3815,28 @@ d_math_cos_ldbl(
 #else
     return cosl(_x);
 #endif
+}
+
+// d_math_cos_ldbl
+//   function: ours, d_internal_math_cos_pure_ldbl, or the C library's body,
+// d_internal_math_cos_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER long double
+d_math_cos_ldbl(
+    long double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_cos_pure_ldbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_cos_pure_ldbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_cos_lib_ldbl(_x);
+#endif  // D_MATH_OURS
 }
 
 
@@ -3564,14 +3851,14 @@ d_math_cos_ldbl(
 
 
 D_MATH_FN float
-d_math_sqrt_c(
+d_internal_math_sqrt_pure(
     float _x
 )
 {
-    return d_math_sqrt_c_f(_x);
+    return d_internal_math_sqrt_pure_f(_x);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_sqrt(
     float _x
 )
@@ -3580,14 +3867,14 @@ d_math_sqrt(
 }
 
 D_MATH_FN float
-d_math_asin_c(
+d_internal_math_asin_pure(
     float _x
 )
 {
-    return d_math_asin_c_f(_x);
+    return d_internal_math_asin_pure_f(_x);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_asin(
     float _x
 )
@@ -3596,14 +3883,14 @@ d_math_asin(
 }
 
 D_MATH_FN float
-d_math_acos_c(
+d_internal_math_acos_pure(
     float _x
 )
 {
-    return d_math_acos_c_f(_x);
+    return d_internal_math_acos_pure_f(_x);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_acos(
     float _x
 )
@@ -3612,14 +3899,14 @@ d_math_acos(
 }
 
 D_MATH_FN float
-d_math_sin_c(
+d_internal_math_sin_pure(
     float _x
 )
 {
-    return d_math_sin_c_f(_x);
+    return d_internal_math_sin_pure_f(_x);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_sin(
     float _x
 )
@@ -3628,14 +3915,14 @@ d_math_sin(
 }
 
 D_MATH_FN float
-d_math_cos_c(
+d_internal_math_cos_pure(
     float _x
 )
 {
-    return d_math_cos_c_f(_x);
+    return d_internal_math_cos_pure_f(_x);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_cos(
     float _x
 )
@@ -3644,14 +3931,14 @@ d_math_cos(
 }
 
 D_MATH_FN double
-d_math_sqrt_c(
+d_internal_math_sqrt_pure(
     double _x
 )
 {
-    return d_math_sqrt_c_dbl(_x);
+    return d_internal_math_sqrt_pure_dbl(_x);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_sqrt(
     double _x
 )
@@ -3660,14 +3947,14 @@ d_math_sqrt(
 }
 
 D_MATH_FN double
-d_math_asin_c(
+d_internal_math_asin_pure(
     double _x
 )
 {
-    return d_math_asin_c_dbl(_x);
+    return d_internal_math_asin_pure_dbl(_x);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_asin(
     double _x
 )
@@ -3676,14 +3963,14 @@ d_math_asin(
 }
 
 D_MATH_FN double
-d_math_acos_c(
+d_internal_math_acos_pure(
     double _x
 )
 {
-    return d_math_acos_c_dbl(_x);
+    return d_internal_math_acos_pure_dbl(_x);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_acos(
     double _x
 )
@@ -3692,14 +3979,14 @@ d_math_acos(
 }
 
 D_MATH_FN long double
-d_math_sqrt_c(
+d_internal_math_sqrt_pure(
     long double _x
 )
 {
-    return d_math_sqrt_c_ldbl(_x);
+    return d_internal_math_sqrt_pure_ldbl(_x);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_sqrt(
     long double _x
 )
@@ -3708,14 +3995,14 @@ d_math_sqrt(
 }
 
 D_MATH_FN long double
-d_math_asin_c(
+d_internal_math_asin_pure(
     long double _x
 )
 {
-    return d_math_asin_c_ldbl(_x);
+    return d_internal_math_asin_pure_ldbl(_x);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_asin(
     long double _x
 )
@@ -3724,14 +4011,14 @@ d_math_asin(
 }
 
 D_MATH_FN long double
-d_math_acos_c(
+d_internal_math_acos_pure(
     long double _x
 )
 {
-    return d_math_acos_c_ldbl(_x);
+    return d_internal_math_acos_pure_ldbl(_x);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_acos(
     long double _x
 )
@@ -3740,14 +4027,14 @@ d_math_acos(
 }
 
 D_MATH_FN long double
-d_math_sin_c(
+d_internal_math_sin_pure(
     long double _x
 )
 {
-    return d_math_sin_c_ldbl(_x);
+    return d_internal_math_sin_pure_ldbl(_x);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_sin(
     long double _x
 )
@@ -3756,14 +4043,14 @@ d_math_sin(
 }
 
 D_MATH_FN long double
-d_math_cos_c(
+d_internal_math_cos_pure(
     long double _x
 )
 {
-    return d_math_cos_c_ldbl(_x);
+    return d_internal_math_cos_pure_ldbl(_x);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_cos(
     long double _x
 )

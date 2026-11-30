@@ -4,8 +4,8 @@
 *   Conformance harness for c/math/scalar.h, the scalar helpers of the
 * owner's ruling 13 (2026.11.24). Each helper is exact, so each is checked to
 * the bit, every family:
-*   - abs_c, copysign_c and is_finite_c against the C library's fabs,
-*     copysign and isfinite, and ldexp_c and frexp_c against ldexp and
+*   - abs_pure, copysign_pure and is_finite_pure against the C library's fabs,
+*     copysign and isfinite, and ldexp_pure and frexp_pure against ldexp and
 *     frexp, the exponent too: at a million random patterns of float and of
 *     double, among them every binade from the subnormals to the largest,
 *     and for ldexp every scale from below the least subnormal to past
@@ -36,7 +36,7 @@
 * path:      /tests/djinterp/c/modules/math/t_scalar.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.11.29
 *******************************************************************************/
 // glibc declares C23's fminimum and its kin under its own extensions
 #if ( (defined(__linux__)) &&                                                 \
@@ -271,21 +271,21 @@ d_tests_sign_and_scale_f(float _x, float _y, int _n)
     float m1 = 0.0f;
     float m2 = 0.0f;
 
-    D_TESTS_EXPECT(d_tests_same_f(d_math_abs_c_f(_x), g_fabsf(_x)) &&
+    D_TESTS_EXPECT(d_tests_same_f(d_internal_math_abs_pure_f(_x), g_fabsf(_x)) &&
                    d_tests_same_f(d_math_abs_f(_x), g_fabsf(_x)),
                    "f abs is fabs", _x);
-    D_TESTS_EXPECT(d_tests_same_f(d_math_copysign_c_f(_x, _y),
+    D_TESTS_EXPECT(d_tests_same_f(d_internal_math_copysign_pure_f(_x, _y),
                                   g_copysignf(_x, _y)) &&
                    d_tests_same_f(d_math_copysign_f(_x, _y),
                                   g_copysignf(_x, _y)),
                    "f copysign is copysign", _x);
-    D_TESTS_EXPECT( (d_math_is_finite_c_f(_x) == (isfinite(_x) != 0)) &&
+    D_TESTS_EXPECT( (d_internal_math_is_finite_pure_f(_x) == (isfinite(_x) != 0)) &&
                     (d_math_is_finite_f(_x) == (isfinite(_x) != 0)),
                     "f is_finite is isfinite", _x);
-    D_TESTS_EXPECT(d_tests_same_f(d_math_ldexp_c_f(_x, _n), g_ldexpf(_x, _n)) &&
+    D_TESTS_EXPECT(d_tests_same_f(d_internal_math_ldexp_pure_f(_x, _n), g_ldexpf(_x, _n)) &&
                    d_tests_same_f(d_math_ldexp_f(_x, _n), g_ldexpf(_x, _n)),
                    "f ldexp is ldexp", _x);
-    m1 = d_math_frexp_c_f(_x, &e1);
+    m1 = d_internal_math_frexp_pure_f(_x, &e1);
     m2 = g_frexpf(_x, &e2);
     D_TESTS_EXPECT(d_tests_same_f(m1, m2) &&
                    ( (e1 == e2) || (!isfinite(_x)) ),
@@ -302,21 +302,21 @@ d_tests_sign_and_scale_d(double _x, double _y, int _n)
     double m1 = 0.0;
     double m2 = 0.0;
 
-    D_TESTS_EXPECT(d_tests_same_dbl(d_math_abs_c_dbl(_x), g_fabs(_x)) &&
+    D_TESTS_EXPECT(d_tests_same_dbl(d_internal_math_abs_pure_dbl(_x), g_fabs(_x)) &&
                    d_tests_same_dbl(d_math_abs_dbl(_x), g_fabs(_x)),
                    "d abs is fabs", _x);
-    D_TESTS_EXPECT(d_tests_same_dbl(d_math_copysign_c_dbl(_x, _y),
+    D_TESTS_EXPECT(d_tests_same_dbl(d_internal_math_copysign_pure_dbl(_x, _y),
                                   g_copysign(_x, _y)) &&
                    d_tests_same_dbl(d_math_copysign_dbl(_x, _y),
                                   g_copysign(_x, _y)),
                    "d copysign is copysign", _x);
-    D_TESTS_EXPECT( (d_math_is_finite_c_dbl(_x) == (isfinite(_x) != 0)) &&
+    D_TESTS_EXPECT( (d_internal_math_is_finite_pure_dbl(_x) == (isfinite(_x) != 0)) &&
                     (d_math_is_finite_dbl(_x) == (isfinite(_x) != 0)),
                     "d is_finite is isfinite", _x);
-    D_TESTS_EXPECT(d_tests_same_dbl(d_math_ldexp_c_dbl(_x, _n), g_ldexp(_x, _n)) &&
+    D_TESTS_EXPECT(d_tests_same_dbl(d_internal_math_ldexp_pure_dbl(_x, _n), g_ldexp(_x, _n)) &&
                    d_tests_same_dbl(d_math_ldexp_dbl(_x, _n), g_ldexp(_x, _n)),
                    "d ldexp is ldexp", _x);
-    m1 = d_math_frexp_c_dbl(_x, &e1);
+    m1 = d_internal_math_frexp_pure_dbl(_x, &e1);
     m2 = g_frexp(_x, &e2);
     D_TESTS_EXPECT(d_tests_same_dbl(m1, m2) &&
                    ( (e1 == e2) || (!isfinite(_x)) ),
@@ -333,22 +333,22 @@ d_tests_sign_and_scale_ld(long double _x, long double _y, int _n)
     long double m1 = 0.0L;
     long double m2 = 0.0L;
 
-    D_TESTS_EXPECT(d_tests_same_ldbl(d_math_abs_c_ldbl(_x), g_fabsl(_x)) &&
+    D_TESTS_EXPECT(d_tests_same_ldbl(d_internal_math_abs_pure_ldbl(_x), g_fabsl(_x)) &&
                    d_tests_same_ldbl(d_math_abs_ldbl(_x), g_fabsl(_x)),
                    "ld abs is fabs", _x);
-    D_TESTS_EXPECT(d_tests_same_ldbl(d_math_copysign_c_ldbl(_x, _y),
+    D_TESTS_EXPECT(d_tests_same_ldbl(d_internal_math_copysign_pure_ldbl(_x, _y),
                                    g_copysignl(_x, _y)) &&
                    d_tests_same_ldbl(d_math_copysign_ldbl(_x, _y),
                                    g_copysignl(_x, _y)),
                    "ld copysign is copysign", _x);
-    D_TESTS_EXPECT( (d_math_is_finite_c_ldbl(_x) == (isfinite(_x) != 0)) &&
+    D_TESTS_EXPECT( (d_internal_math_is_finite_pure_ldbl(_x) == (isfinite(_x) != 0)) &&
                     (d_math_is_finite_ldbl(_x) == (isfinite(_x) != 0)),
                     "ld is_finite is isfinite", _x);
-    D_TESTS_EXPECT(d_tests_same_ldbl(d_math_ldexp_c_ldbl(_x, _n),
+    D_TESTS_EXPECT(d_tests_same_ldbl(d_internal_math_ldexp_pure_ldbl(_x, _n),
                                    g_ldexpl(_x, _n)) &&
                    d_tests_same_ldbl(d_math_ldexp_ldbl(_x, _n), g_ldexpl(_x, _n)),
                    "ld ldexp is ldexp", _x);
-    m1 = d_math_frexp_c_ldbl(_x, &e1);
+    m1 = d_internal_math_frexp_pure_ldbl(_x, &e1);
     m2 = g_frexpl(_x, &e2);
     D_TESTS_EXPECT(d_tests_same_ldbl(m1, m2) &&
                    ( (e1 == e2) || (!isfinite(_x)) ),
@@ -596,29 +596,29 @@ d_tests_specials(void)
     // abs and copysign read a NaN's sign where the compiler lets a constant
     // expression see it (GCC and Clang)
 #if defined(__GNUC__)
-    D_TESTS_EXPECT( (signbit(d_math_abs_c_dbl(-nan_d)) == 0) &&
-                    (signbit(d_math_copysign_c_dbl(nan_d, -1.0)) != 0) &&
-                    (signbit(d_math_copysign_c_dbl(2.0, -nan_d)) != 0) &&
-                    (signbit(d_math_abs_c_f(-(float)NAN)) == 0),
+    D_TESTS_EXPECT( (signbit(d_internal_math_abs_pure_dbl(-nan_d)) == 0) &&
+                    (signbit(d_internal_math_copysign_pure_dbl(nan_d, -1.0)) != 0) &&
+                    (signbit(d_internal_math_copysign_pure_dbl(2.0, -nan_d)) != 0) &&
+                    (signbit(d_internal_math_abs_pure_f(-(float)NAN)) == 0),
                     "a NaN's sign", 0);
 #endif
 
     // frexp's exponent at a zero, an infinity and NaN: 0
-    (void)d_math_frexp_c_dbl(inf_d, &e);
-    D_TESTS_EXPECT(e == 0, "frexp_c(inf) gives exponent 0", 0);
+    (void)d_internal_math_frexp_pure_dbl(inf_d, &e);
+    D_TESTS_EXPECT(e == 0, "frexp_pure(inf) gives exponent 0", 0);
     e = 7;
-    (void)d_math_frexp_c_dbl(0.0, &e);
-    D_TESTS_EXPECT(e == 0, "frexp_c(0) gives exponent 0", 0);
+    (void)d_internal_math_frexp_pure_dbl(0.0, &e);
+    D_TESTS_EXPECT(e == 0, "frexp_pure(0) gives exponent 0", 0);
 
     // ldexp: the edges of the subnormals, where two roundings would err
-    D_TESTS_EXPECT( (d_math_ldexp_c_dbl(1.0, -1074) == tiny_d) &&
-                    (d_math_ldexp_c_dbl(1.0, -1075) == 0.0) &&
-                    (d_math_ldexp_c_dbl(1.5, -1075) == tiny_d) &&
-                    (d_math_ldexp_c_dbl(1.0000000000000002, -1075) == tiny_d) &&
-                    (d_math_ldexp_c_dbl(DBL_MAX, -2098) == tiny_d) &&
-                    (d_math_ldexp_c_dbl(tiny_d, 2097) == ldexp(1.0, 1023)) &&
-                    (isinf(d_math_ldexp_c_dbl(1.0, 1024))) &&
-                    (d_math_ldexp_c_f(1.0f, -149) == FLT_MIN * FLT_EPSILON),
+    D_TESTS_EXPECT( (d_internal_math_ldexp_pure_dbl(1.0, -1074) == tiny_d) &&
+                    (d_internal_math_ldexp_pure_dbl(1.0, -1075) == 0.0) &&
+                    (d_internal_math_ldexp_pure_dbl(1.5, -1075) == tiny_d) &&
+                    (d_internal_math_ldexp_pure_dbl(1.0000000000000002, -1075) == tiny_d) &&
+                    (d_internal_math_ldexp_pure_dbl(DBL_MAX, -2098) == tiny_d) &&
+                    (d_internal_math_ldexp_pure_dbl(tiny_d, 2097) == ldexp(1.0, 1023)) &&
+                    (isinf(d_internal_math_ldexp_pure_dbl(1.0, 1024))) &&
+                    (d_internal_math_ldexp_pure_f(1.0f, -149) == FLT_MIN * FLT_EPSILON),
                     "ldexp at the subnormal edge and overflow", 0);
 
     return;
@@ -643,12 +643,12 @@ d_tests_overloads(void)
                     (d_tests_same_dbl(d_math_lerp_dbl(1.0, 2.0, 0.25),
                                     d_math_lerp_dbl(1.0, 2.0, 0.25))) &&
                     (d_tests_same_dbl(d_math_abs_dbl(-3.0), d_math_abs_dbl(-3.0))) &&
-                    (d_tests_same_f(d_math_copysign_c_dbl(2.0f, -1.0f),
-                                    d_math_copysign_c_f(2.0f, -1.0f))) &&
+                    (d_tests_same_f(d_internal_math_copysign_pure_dbl(2.0f, -1.0f),
+                                    d_internal_math_copysign_pure_f(2.0f, -1.0f))) &&
                     (d_math_is_finite_dbl(1.0L)) &&
                     (d_tests_same_dbl(d_math_ldexp_dbl(3.0, 4),
                                     d_math_ldexp_dbl(3.0, 4))) &&
-                    (d_tests_same_dbl(d_math_frexp_c_dbl(12.0, &e1),
+                    (d_tests_same_dbl(d_internal_math_frexp_pure_dbl(12.0, &e1),
                                     d_math_frexp_dbl(12.0, &e2))) &&
                     (e1 == e2),
                     "the C++ overloads are the families' functions", 0);
@@ -665,17 +665,17 @@ d_tests_overloads(void)
 static constexpr double      g_cmin_d   = d_math_min_dbl(0.0, -0.0);
 static constexpr double      g_cmax_d   = d_math_max_dbl(-0.0, 0.0);
 static constexpr double      g_clerp_d  = d_math_lerp_dbl(0.1, 0.3, 0.7);
-static constexpr double      g_cldexp_d = d_math_ldexp_c_dbl(1.5, -1075);
+static constexpr double      g_cldexp_d = d_internal_math_ldexp_pure_dbl(1.5, -1075);
 static constexpr float       g_cclamp_f = d_math_clamp_f(9.0f, -1.0f, 1.0f);
-static constexpr long double g_cabs_ld  = d_math_abs_c_ldbl(-2.5L);
+static constexpr long double g_cabs_ld  = d_internal_math_abs_pure_ldbl(-2.5L);
 
-// frexp_c's exponent, in a constant expression
+// frexp_pure's exponent, in a constant expression
 constexpr int
 d_tests_exponent_of(double _x)
 {
     int e = 0;
 
-    d_math_frexp_c_dbl(_x, &e);
+    d_internal_math_frexp_pure_dbl(_x, &e);
 
     return e;
 }
@@ -685,18 +685,18 @@ static_assert(d_math_max_num_dbl(1.0, (double)NAN) == 1.0,
               "max_num passes a NaN over, as a constant");
 static_assert(d_math_clamp_dbl(5.0, 0.0, 1.0) == 1.0, "clamp is a constant");
 static_assert(d_math_lerp_dbl(1.0, 3.0, 0.5) == 2.0, "lerp is a constant");
-static_assert(d_math_ldexp_c_dbl(1.0, -1074) == DBL_MIN * DBL_EPSILON,
-              "ldexp_c reaches the least subnormal, as a constant");
-static_assert(d_tests_exponent_of(12.0) == 4, "frexp_c is a constant");
+static_assert(d_internal_math_ldexp_pure_dbl(1.0, -1074) == DBL_MIN * DBL_EPSILON,
+              "ldexp_pure reaches the least subnormal, as a constant");
+static_assert(d_tests_exponent_of(12.0) == 4, "frexp_pure is a constant");
 static_assert(d_tests_exponent_of(DBL_MIN * DBL_EPSILON) == -1073,
-              "frexp_c of the least subnormal");
-static_assert(!d_math_is_finite_c_dbl((double)HUGE_VAL),
-              "is_finite_c is a constant");
+              "frexp_pure of the least subnormal");
+static_assert(!d_internal_math_is_finite_pure_dbl((double)HUGE_VAL),
+              "is_finite_pure is a constant");
 static_assert(d_math_min_dbl(2.0f, 1.0f) == 1.0f, "the C++ overloads");
 #if defined(__GNUC__)
-static_assert(d_math_copysign_c_dbl(1.0, d_math_min_dbl(0.0, -0.0)) == -1.0,
+static_assert(d_internal_math_copysign_pure_dbl(1.0, d_math_min_dbl(0.0, -0.0)) == -1.0,
               "min of the zeros is -0, as a constant");
-static_assert(d_math_copysign_c_dbl(1.0, d_math_max_dbl(-0.0, 0.0)) == 1.0,
+static_assert(d_internal_math_copysign_pure_dbl(1.0, d_math_max_dbl(-0.0, 0.0)) == 1.0,
               "max of the zeros is +0, as a constant");
 #endif
 
@@ -717,10 +717,10 @@ d_tests_constant_evaluation(void)
     D_TESTS_EXPECT( (d_tests_same_dbl(g_cmin_d, d_math_min_dbl(z, -z))) &&
                     (d_tests_same_dbl(g_cmax_d, d_math_max_dbl(-z, z))) &&
                     (d_tests_same_dbl(g_clerp_d, d_math_lerp_dbl(a, 0.3, t))) &&
-                    (d_tests_same_dbl(g_cldexp_d, d_math_ldexp_c_dbl(x, -1075))) &&
+                    (d_tests_same_dbl(g_cldexp_d, d_internal_math_ldexp_pure_dbl(x, -1075))) &&
                     (d_tests_same_f(g_cclamp_f,
                                     d_math_clamp_f(big, -1.0f, 1.0f))) &&
-                    (d_tests_same_ldbl(g_cabs_ld, d_math_abs_c_ldbl(neg))),
+                    (d_tests_same_ldbl(g_cabs_ld, d_internal_math_abs_pure_ldbl(neg))),
                     "constant evaluation agrees with the run time", 0);
 
     return;

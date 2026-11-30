@@ -3,11 +3,11 @@
 *
 *   Conformance harness for c/math/coord.h, all three families. The library
 * forms against the coordinate headers' former formulas, written out here in
-* the same order on the plain functions they call, bit for bit - the C
-* library's, but the double sine and cosine, circular.h's d_math_sin_dbl and
-* d_math_cos_dbl, correctly rounded since chunk 71 (the C library's on the
-* x87); each _c form
-* near its library form; and the geometry the formulas must keep: a round
+* the same order on the plain functions they call, bit for bit - whichever
+* body D_CFG_MATH_LIBRARY gives them (S536): by default the C library's, but
+* the double sine and cosine, correctly rounded since chunk 71 (the C
+* library's on the x87); each form on ours near its library form; and the
+* geometry the formulas must keep: a round
 * trip through cartesian returns the point (once canonical), the law of
 * cosines agrees with the cartesian distance, the angular distance with the
 * angle between the unit vectors, the canonical forms land in their ranges,
@@ -21,10 +21,10 @@
 * path:      /tests/djinterp/c/modules/math/t_coord.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.06
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.11.29
 *******************************************************************************/
 // std
-#include <math.h>    // sqrt, sin, cos, atan2, acos, fmod
+#include <math.h>    // fmod
 #include <stdio.h>   // printf
 // djinterp
 #include "../../../../../inc/djinterp/c/modules/math/coord.h"  // unit under test
@@ -137,17 +137,17 @@ d_tests_coord_##S(void)                                                        \
                             #S " spherical from cartesian");                   \
         }                                                                      \
                                                                                \
-        /* the _c forms near the library ones */                               \
-        d_coord_spherical_to_cartesian_c_##S(w, p);                            \
+        /* the pure forms near the library ones */                               \
+        d_internal_coord_spherical_to_cartesian_pure_##S(w, p);                            \
         D_TESTS_EXPECT( (d_tests_near_##S(w[0], c[0], (T)E)) &&                \
                         (d_tests_near_##S(w[1], c[1], (T)E)) &&                \
                         (d_tests_near_##S(w[2], c[2], (T)E)),                  \
-                        #S " spherical_to_cartesian_c near the library's");    \
-        d_coord_spherical_from_cartesian_c_##S(w, c);                          \
+                        #S " spherical_to_cartesian_pure near the library's");    \
+        d_internal_coord_spherical_from_cartesian_pure_##S(w, c);                          \
         D_TESTS_EXPECT( (d_tests_near_##S(w[0], q[0], (T)E)) &&                \
                         (d_tests_near_##S(w[1], q[1], (T)E)) &&                \
                         (d_tests_near_##S(w[2], q[2], (T)E)),                  \
-                        #S " spherical_from_cartesian_c near the library's");  \
+                        #S " spherical_from_cartesian_pure near the library's");  \
                                                                                \
         /* round trips, once canonical */                                      \
         d_coord_spherical_canonicalize_##S(w, p);                              \
@@ -250,11 +250,14 @@ d_tests_coord_##S(void)                                                        \
     return;                                                                    \
 }
 
-D_TESTS_COORD_FAMILY(float,       f,  sqrtf, sinf, cosf, atan2f, acosf,
+D_TESTS_COORD_FAMILY(float,       f,    d_math_sqrt_f,    d_math_sin_f,
+                     d_math_cos_f,    d_math_atan2_f,    d_math_acos_f,
                      1e-5)
-D_TESTS_COORD_FAMILY(double,      dbl,    sqrt,  d_math_sin_dbl, d_math_cos_dbl,
-                     atan2, acos, 1e-13)
-D_TESTS_COORD_FAMILY(long double, ldbl, sqrtl, sinl, cosl, atan2l, acosl,
+D_TESTS_COORD_FAMILY(double,      dbl,  d_math_sqrt_dbl,  d_math_sin_dbl,
+                     d_math_cos_dbl,  d_math_atan2_dbl,  d_math_acos_dbl,
+                     1e-13)
+D_TESTS_COORD_FAMILY(long double, ldbl, d_math_sqrt_ldbl, d_math_sin_ldbl,
+                     d_math_cos_ldbl, d_math_atan2_ldbl, d_math_acos_ldbl,
                      1e-16)
 
 int

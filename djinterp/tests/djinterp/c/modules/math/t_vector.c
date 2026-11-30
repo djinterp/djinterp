@@ -33,11 +33,11 @@
 * path:      /tests/djinterp/c/modules/math/t_vector.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.11.29
 *******************************************************************************/
 // std
 #include <float.h>   // FLT_EPSILON ...
-#include <math.h>    // sqrtf, sqrt, sqrtl, acosf, acos, acosl
+#include <math.h>    // HUGE_VAL
 #include <stdio.h>   // printf
 #include <string.h>  // memcpy
 // djinterp
@@ -181,15 +181,15 @@ d_tests_vector_##S(void)                                                       \
         /* the two roots agree bit for bit, and are the library's */           \
         {                                                                      \
             const T sq = d_tests_stored_##S(d_vector_norm_squared_##S(a, n));  \
-            const T nc = d_tests_stored_##S(d_vector_norm_c_##S(a, n));        \
+            const T nc = d_tests_stored_##S(d_internal_vector_norm_pure_##S(a, n));        \
             const T nr = d_tests_stored_##S(d_vector_norm_##S(a, n));          \
-            const T dc = d_tests_stored_##S(d_vector_distance_c_##S(a, b, n)); \
+            const T dc = d_tests_stored_##S(d_internal_vector_distance_pure_##S(a, b, n)); \
             const T dr = d_tests_stored_##S(d_vector_distance_##S(a, b, n));   \
             D_TESTS_EXPECT(nc == nr,                                           \
-                           #S " norm_c is norm");                              \
+                           #S " norm_pure is norm");                              \
             D_TESTS_EXPECT(nr == d_tests_stored_##S(ROOT(sq)),                 \
                            #S " norm is the library root");                    \
-            D_TESTS_EXPECT(dc == dr, #S " distance_c is distance");            \
+            D_TESTS_EXPECT(dc == dr, #S " distance_pure is distance");            \
         }                                                                      \
                                                                                \
         /* normalization: divided by the root */                               \
@@ -197,7 +197,7 @@ d_tests_vector_##S(void)                                                       \
             const T nr = d_tests_stored_##S(d_vector_norm_##S(a, n));          \
             T       nc_out[8];                                                 \
             d_vector_normalize_##S(out, a, n);                                 \
-            d_vector_normalize_c_##S(nc_out, a, n);                            \
+            d_internal_vector_normalize_pure_##S(nc_out, a, n);                            \
             for (i = 0u; i < n; ++i) { want[i] = a[i] / nr; }                  \
             D_TESTS_EXPECT( (d_tests_same_##S(out, want, n)) &&                \
                             (d_tests_same_##S(nc_out, want, n)),               \
@@ -227,13 +227,13 @@ d_tests_vector_##S(void)                                                       \
         /* the angle: the two cosines agree; the angles within two ulps */     \
         {                                                                      \
             const T ca = d_tests_stored_##S(d_vector_cos_angle_##S(a, b, n));  \
-            const T cc = d_tests_stored_##S(d_vector_cos_angle_c_##S(a, b, n)); \
+            const T cc = d_tests_stored_##S(d_internal_vector_cos_angle_pure_##S(a, b, n)); \
             const T ar = d_tests_stored_##S(d_vector_angle_##S(a, b, n));      \
-            const T ac = d_tests_stored_##S(d_vector_angle_c_##S(a, b, n));    \
+            const T ac = d_tests_stored_##S(d_internal_vector_angle_pure_##S(a, b, n));    \
             const T diff = (ar > ac) ? (ar - ac) : (ac - ar);                  \
-            D_TESTS_EXPECT(ca == cc, #S " cos_angle_c is cos_angle");          \
+            D_TESTS_EXPECT(ca == cc, #S " cos_angle_pure is cos_angle");          \
             D_TESTS_EXPECT(diff <= (T)4 * EPSILON * (ar > (T)1 ? ar : (T)1),   \
-                           #S " angle_c near angle");                          \
+                           #S " angle_pure near angle");                          \
             D_TESTS_EXPECT(ar == d_tests_stored_##S(                           \
                                      ACOS(ca > (T)1 ? (T)1                     \
                                           : (ca < (T)-1 ? (T)-1 : ca))),       \
@@ -287,7 +287,7 @@ d_tests_vector_##S(void)                                                       \
         D_TESTS_EXPECT(d_vector_equal_##S(out, zero, 3u),                      \
                        #S " projecting onto zero gives zero");                 \
         D_TESTS_EXPECT( (d_vector_angle_##S(x, x2, 3u) == (T)0) &&             \
-                        (d_vector_angle_c_##S(x, x2, 3u) == (T)0),             \
+                        (d_internal_vector_angle_pure_##S(x, x2, 3u) == (T)0),             \
                         #S " parallel vectors are at angle 0");                \
         D_TESTS_EXPECT(d_vector_cos_angle_##S(x, zero, 3u) == (T)0,            \
                        #S " the zero vector's cosine is 0");                   \
@@ -323,7 +323,7 @@ d_tests_vector_##S(void)                                                       \
         const T rt2     = d_tests_stored_##S(top * ROOT((T)2));                \
         const T c       = d_tests_stored_##S(d_vector_cos_angle_##S(hb, hbt,   \
                                                                     2u));      \
-        const T cc      = d_tests_stored_##S(d_vector_cos_angle_c_##S(hb, hbt, \
+        const T cc      = d_tests_stored_##S(d_internal_vector_cos_angle_pure_##S(hb, hbt, \
                                                                       2u));    \
         T       u[2];                                                          \
         T       uc[2];                                                         \
@@ -332,31 +332,31 @@ d_tests_vector_##S(void)                                                       \
                                                                                \
         D_TESTS_EXPECT( (d_tests_stored_##S(d_vector_norm_##S(hb, 2u)) ==      \
                          five_b) &&                                            \
-                        (d_tests_stored_##S(d_vector_norm_c_##S(hb, 2u)) ==    \
+                        (d_tests_stored_##S(d_internal_vector_norm_pure_##S(hb, 2u)) ==    \
                          five_b),                                              \
                         #S " norm past the squares' overflow, exactly");       \
         D_TESTS_EXPECT( (d_tests_stored_##S(d_vector_norm_##S(tt, 2u)) ==      \
                          five_t) &&                                            \
-                        (d_tests_stored_##S(d_vector_norm_c_##S(tt, 2u)) ==    \
+                        (d_tests_stored_##S(d_internal_vector_norm_pure_##S(tt, 2u)) ==    \
                          five_t),                                              \
                         #S " norm of subnormals, exactly");                    \
         D_TESTS_EXPECT( (d_tests_stored_##S(d_vector_norm_##S(tops, 2u)) ==    \
                          rt2) &&                                               \
-                        (d_tests_stored_##S(d_vector_norm_c_##S(tops, 2u)) ==  \
+                        (d_tests_stored_##S(d_internal_vector_norm_pure_##S(tops, 2u)) ==  \
                          rt2),                                                 \
                         #S " norm of the largest powers of two: sqrt 2 "       \
                            "times one");                                       \
         D_TESTS_EXPECT( (d_tests_stored_##S(d_vector_distance_##S(ha, hc,      \
                                                                  2u)) ==       \
                          five_b) &&                                            \
-                        (d_tests_stored_##S(d_vector_distance_c_##S(ha, hc,    \
+                        (d_tests_stored_##S(d_internal_vector_distance_pure_##S(ha, hc,    \
                                                                    2u)) ==     \
                          five_b),                                              \
                         #S " distance past the squares' overflow, exactly");   \
         d_vector_normalize_##S(u, hb, 2u);                                     \
-        d_vector_normalize_c_##S(uc, hb, 2u);                                  \
+        d_internal_vector_normalize_pure_##S(uc, hb, 2u);                                  \
         d_vector_normalize_##S(ut, tt, 2u);                                    \
-        d_vector_normalize_c_##S(utc, tt, 2u);                                 \
+        d_internal_vector_normalize_pure_##S(utc, tt, 2u);                                 \
         D_TESTS_EXPECT( (d_tests_stored_##S(u[0]) ==                           \
                          d_tests_stored_##S((T)3 / (T)5)) &&                   \
                         (d_tests_stored_##S(u[1]) ==                           \
@@ -372,7 +372,7 @@ d_tests_vector_##S(void)                                                       \
                         #S " cos_angle past the squares' overflow: 24/25");    \
                                                                                \
         /* a NaN or an infinity: the cosine as ever, (d > 0) ? dot / d */      \
-        /* : 0, both forms; a zero vector's 0 in the _c form too        */     \
+        /* : 0, both forms; a zero vector's 0 in the pure form too        */     \
         {                                                                      \
             const T ones[2] = { (T)1, (T)1 };                                  \
             const T zv[2]   = { (T)0, (T)0 };                                  \
@@ -388,32 +388,32 @@ d_tests_vector_##S(void)                                                       \
             infv[0] = (T)HUGE_VAL;                                             \
             infv[1] = (T)1;                                                    \
             cn  = d_tests_stored_##S(d_vector_cos_angle_##S(nanv, ones, 2u));  \
-            cnc = d_tests_stored_##S(d_vector_cos_angle_c_##S(nanv, ones,      \
+            cnc = d_tests_stored_##S(d_internal_vector_cos_angle_pure_##S(nanv, ones,      \
                                                              2u));             \
             ci  = d_tests_stored_##S(d_vector_cos_angle_##S(infv, ones, 2u));  \
-            cic = d_tests_stored_##S(d_vector_cos_angle_c_##S(infv, ones,      \
+            cic = d_tests_stored_##S(d_internal_vector_cos_angle_pure_##S(infv, ones,      \
                                                              2u));             \
             D_TESTS_EXPECT( (cn == (T)0) && (cnc == (T)0) &&                   \
                             (ci != ci) && (cic != cic),                        \
                             #S " cos_angle of a NaN or an infinity, as "       \
                                "ever");                                        \
-            D_TESTS_EXPECT( (d_vector_cos_angle_c_##S(zv, ones, 2u) ==         \
+            D_TESTS_EXPECT( (d_internal_vector_cos_angle_pure_##S(zv, ones, 2u) ==         \
                              (T)0) &&                                          \
-                            (d_vector_cos_angle_c_##S(ones, zv, 2u) ==         \
+                            (d_internal_vector_cos_angle_pure_##S(ones, zv, 2u) ==         \
                              (T)0),                                            \
-                            #S " cos_angle_c of the zero vector, 0");          \
+                            #S " cos_angle_pure of the zero vector, 0");          \
         }                                                                      \
     }                                                                          \
                                                                                \
     return;                                                                    \
 }
 
-D_TESTS_VECTOR_FAMILY(float,       f,    sqrtf, acosf, FLT_EPSILON,
-                   FLT_MAX_EXP,  FLT_MIN)
-D_TESTS_VECTOR_FAMILY(double,      dbl,  sqrt,  acos,  DBL_EPSILON,
-                   DBL_MAX_EXP,  DBL_MIN)
-D_TESTS_VECTOR_FAMILY(long double, ldbl, sqrtl, acosl, LDBL_EPSILON,
-                   LDBL_MAX_EXP, LDBL_MIN)
+D_TESTS_VECTOR_FAMILY(float,       f,    d_math_sqrt_f,    d_math_acos_f,
+                      FLT_EPSILON,  FLT_MAX_EXP,  FLT_MIN)
+D_TESTS_VECTOR_FAMILY(double,      dbl,  d_math_sqrt_dbl,  d_math_acos_dbl,
+                      DBL_EPSILON,  DBL_MAX_EXP,  DBL_MIN)
+D_TESTS_VECTOR_FAMILY(long double, ldbl, d_math_sqrt_ldbl, d_math_acos_ldbl,
+                      LDBL_EPSILON, LDBL_MAX_EXP, LDBL_MIN)
 
 // D_TESTS_PROJECTION_FAMILY
 //   stamps, for one family, project's and reject's checks at the range's

@@ -2960,13 +2960,13 @@ TABLE OF CONTENTS
                              // limits
 #include <stddef.h>          // size_t
 // djinterp
-#include "./complex_number.h"          // struct dj_cplx_*, d_cplx_*_make, _mul and
-                             // _div: the eigenvalues and eigenvectors
-#include "./elementary.h"    // d_math_*_sqrt and its _c form,
-                             // d_internal_math_*_abs, d_internal_math_*_nan
-#include "./float_order.h"   // d_internal_math_*_binade_of,
-                             // d_internal_math_*_pow2
-#include "./math_common.h"   // D_MATH_FN
+#include "./complex_number.h"  // struct dj_complex_*, d_complex_make_*,
+                               // _mul_* and _div_*: the eigenvalues and
+                               // eigenvectors
+#include "./elementary.h"      // d_math_sqrt_*, d_internal_math_sqrt_pure_*,
+                               // d_internal_math_abs_*, _nan_*
+#include "./float_order.h"     // d_internal_math_binade_of_*, _pow2_*
+#include "./math_common.h"     // D_MATH_FN
 """
 
 DECOMP_TAIL = r"""
@@ -3022,7 +3022,7 @@ def decomp():
         "as the elementary functions do: the _c form a constant expression from",
         "C++14, the plain one on the C library's root.",
     ]
-    text = banner("decomp.h", lines, DATE, "2026.11.28")
+    text = banner("decomp.h", lines, DATE, "2026.11.29")
     text += "\n" + DECOMP_HEAD
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):
         upper = prose.upper()

@@ -550,11 +550,11 @@ TABLE OF CONTENTS
 #define DJINTERP_C_MATH_COORD_H 1
 
 // djinterp
-#include "./circular.h"      // d_math_sin_dbl, _cos and their _c forms, double's
-#include "./elementary.h"    // d_math_*_sqrt, _sin, _cos and their _c forms
+#include "./circular.h"      // d_math_sin_dbl, _cos_dbl and ours, double's
+#include "./elementary.h"    // d_math_sqrt_*, _sin_*, _cos_* and ours
 #include "./math_common.h"   // D_MATH_FN
-#include "./remainder.h"     // d_math_*_fmod_c
-#include "./tangent.h"       // d_math_*_atan2 and its _c form
+#include "./remainder.h"     // d_math_fmod_*
+#include "./tangent.h"       // d_math_atan2_* and ours
 """
 
 COORD_TAIL = r"""
@@ -638,7 +638,7 @@ def coord():
         "constant expression from C++14, the plain one on the C library's. The",
         "angles' canonical forms are exact, so one form serves.",
     ]
-    text = banner("coord.h", lines, DATE, "2026.11.28")
+    text = banner("coord.h", lines, DATE, "2026.11.29")
     text += "\n" + COORD_HEAD
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):
         upper = prose.upper()

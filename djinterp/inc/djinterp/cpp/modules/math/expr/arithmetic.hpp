@@ -71,7 +71,7 @@
 * they are exact and y is 0; real, imag and conj give a number's parts and
 * conjugate, a real number's imaginary part a 0 of its kind; arg its angle in
 * (-pi, pi], exactly 0 for an exact real number not negative, and otherwise
-* complex_number.h's arg_c in the tower's kind; abs and the bars its modulus, exact where
+* complex_number.h's d_internal_complex_arg_pure in the tower's kind; abs and the bars its modulus, exact where
 * it is rational, |3 + 4im| being 5. Each function of a complex argument gives
 * its principal value, with C99 Annex G's cuts (S271): exact where it is a
 * Gaussian rational, sqrt(2im) being 1 + im, sqrt(3 + 4im) 2 + im and sign(3 +
@@ -109,7 +109,7 @@
 * exact whole r by repeated squaring, inv(q)'s for a negative one; an exact
 * rational p/s where q's principal s-th root is a quaternion of rationals,
 * (-46 + 3im + 6jm + 6km) ^ (1/3) being 2 + im + 2jm + 2km; otherwise
-* quaternion.h's pow_c in the tower's type. A quaternion exponent, of any base, and
+* quaternion.h's d_internal_quaternion_pow_pure in the tower's type. A quaternion exponent, of any base, and
 * a complex one of a quaternion are a domain error, as their two orders give
 * two values; so are imag, arg and complex(x, y) of a quaternion, whose
 * parts parts gives, the functions of the real line's order, and the
@@ -156,7 +156,7 @@
 * path:      /inc/djinterp/cpp/modules/math/expr/arithmetic.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.11.29
 *******************************************************************************/
 
 /*

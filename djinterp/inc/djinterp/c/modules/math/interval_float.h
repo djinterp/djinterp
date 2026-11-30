@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/c/modules/math/interval_float.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.11.29
 *******************************************************************************/
 
 /*
@@ -88,7 +88,8 @@ TABLE OF CONTENTS
 #include <stddef.h>          // size_t, NULL
 #include <stdio.h>           // sprintf, sscanf
 // djinterp
-#include "./float_order.h"   // d_math_*_next_up, _next_down, _steps, _advance
+#include "./float_order.h"   // d_math_next_up_*, _next_down_*, _steps_*,
+                             // _advance_*
 #include "./interval.h"      // dj_interval_bound, the formatting helpers
 #include "./math_common.h"   // D_MATH_FN, dj_math_umax, dj_math_ratio
 

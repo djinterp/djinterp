@@ -502,7 +502,7 @@ TABLE OF CONTENTS
 #include <math.h>              // fabsf ... frexpl, isfinite
 // djinterp
 #include "./math_common.h"     // D_MATH_FN, D_MATH_FN_RT
-#include "./float_order.h"     // d_internal_math_*_pow2, _binade_of
+#include "./float_order.h"     // d_internal_math_pow2_*, _binade_of_*
 """
 
 SCALAR_TAIL = r"""
@@ -561,7 +561,7 @@ def scalar():
         "a constant expression from C++14, and the plain form the C library's,",
         "the two agreeing bit for bit; the rest, which C99 lacks, once.",
     ]
-    text = banner("scalar.h", lines, "2026.11.24", "2026.11.28")
+    text = banner("scalar.h", lines, "2026.11.24", "2026.11.29")
     text += "\n" + SCALAR_HEAD
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):
         body = SCALAR_TEMPLATE.replace("@SECTION@", str(i + 1)).replace(

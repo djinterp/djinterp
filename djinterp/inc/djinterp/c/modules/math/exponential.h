@@ -35,8 +35,8 @@
 * ----------
 *   Include it from C or C++; it includes its six parts. d_math_exp_dbl, _log,
 * _exp2, _log2, _log10, _log1p and _expm1 call the C library, but for
-* d_math_exp_dbl and d_math_log_dbl, which are d_math_exp_c_dbl and
-* d_math_log_c_dbl, correctly rounded, wherever double is evaluated in double
+* d_math_exp_dbl and d_math_log_dbl, which are d_internal_math_exp_pure_dbl and
+* d_internal_math_log_pure_dbl, correctly rounded, wherever double is evaluated in double
 * (S478, S496), and d_math_exp_fast_dbl and d_math_log_fast_dbl, e^x within
 * 0.511 of an ulp and log x within 0.53 of one, at the C library's time (S490,
 * S500); their _c forms compute the same in pure arithmetic, the double

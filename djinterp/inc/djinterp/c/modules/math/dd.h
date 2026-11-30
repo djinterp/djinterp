@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/c/modules/math/dd.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.11.29
 *******************************************************************************/
 
 /*
@@ -71,7 +71,7 @@ TABLE OF CONTENTS
 #define DJINTERP_C_MATH_DD_H 1
 
 // djinterp
-#include "./elementary.h"    // d_math_sqrt_c_dbl
+#include "./elementary.h"    // d_internal_math_sqrt_pure_dbl
 #include "./float_order.h"   // d_internal_math_veltkamp_dbl
 #include "./math_common.h"   // D_MATH_FN, D_MATH_DBL_FMA
 
@@ -409,13 +409,13 @@ d_math_dd_sqrt(
 
     if (!(_x.high > 0.0))
     {
-        result.high = (_x.high == 0.0) ? _x.high : d_math_sqrt_c_dbl(-1.0);
+        result.high = (_x.high == 0.0) ? _x.high : d_internal_math_sqrt_pure_dbl(-1.0);
 
         return result;
     }
 
     {
-        const double            s  = d_math_sqrt_c_dbl(_x.high);
+        const double            s  = d_internal_math_sqrt_pure_dbl(_x.high);
         const struct dj_math_dd sq = d_math_dd_two_product(s, s);
         // xh - s^2's high part is exact
         const double            e  = ((_x.high - sq.high) - sq.low) + _x.low;

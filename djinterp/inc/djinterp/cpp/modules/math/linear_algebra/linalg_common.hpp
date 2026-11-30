@@ -77,7 +77,7 @@
 * path:      /inc/djinterp/cpp/modules/math/linear_algebra/linalg_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.11.29
 *******************************************************************************/
 
 /*
@@ -664,7 +664,7 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                return d_math_sqrt_c(_x);
+                return d_internal_math_sqrt_pure(_x);
             }
 
             return d_math_sqrt(_x);
@@ -673,7 +673,7 @@ NS_INTERNAL
         static constexpr Type
         sqrt(Type _x) noexcept
         {
-            return d_math_sqrt_c(_x);
+            return d_internal_math_sqrt_pure(_x);
         }
 #else
         static Type
@@ -692,7 +692,7 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                return d_vector_norm_c(_a, _n);
+                return d_internal_vector_norm_pure(_a, _n);
             }
 
             return d_vector_norm(_a, _n);
@@ -703,7 +703,7 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                return d_vector_distance_c(_a, _b, _n);
+                return d_internal_vector_distance_pure(_a, _b, _n);
             }
 
             return d_vector_distance(_a, _b, _n);
@@ -714,7 +714,7 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                d_vector_normalize_c(_out, _a, _n);
+                d_internal_vector_normalize_pure(_out, _a, _n);
             }
             else
             {
@@ -727,7 +727,7 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                return d_vector_cos_angle_c(_a, _b, _n);
+                return d_internal_vector_cos_angle_pure(_a, _b, _n);
             }
 
             return d_vector_cos_angle(_a, _b, _n);
@@ -736,25 +736,25 @@ NS_INTERNAL
         static constexpr Type
         norm(const Type* _a, std::size_t _n) noexcept
         {
-            return d_vector_norm_c(_a, _n);
+            return d_internal_vector_norm_pure(_a, _n);
         }
 
         static constexpr Type
         distance(const Type* _a, const Type* _b, std::size_t _n) noexcept
         {
-            return d_vector_distance_c(_a, _b, _n);
+            return d_internal_vector_distance_pure(_a, _b, _n);
         }
 
         static constexpr void
         normalize(Type* _out, const Type* _a, std::size_t _n) noexcept
         {
-            d_vector_normalize_c(_out, _a, _n);
+            d_internal_vector_normalize_pure(_out, _a, _n);
         }
 
         static constexpr Type
         cos_angle(const Type* _a, const Type* _b, std::size_t _n) noexcept
         {
-            return d_vector_cos_angle_c(_a, _b, _n);
+            return d_internal_vector_cos_angle_pure(_a, _b, _n);
         }
 #else
         static Type
@@ -790,7 +790,7 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                return d_math_acos_c(_x);
+                return d_internal_math_acos_pure(_x);
             }
 
             return d_math_acos(_x);
@@ -801,7 +801,7 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                return d_math_sin_c(_x);
+                return d_internal_math_sin_pure(_x);
             }
 
             return d_math_sin(_x);
@@ -812,7 +812,7 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                return d_math_cos_c(_x);
+                return d_internal_math_cos_pure(_x);
             }
 
             return d_math_cos(_x);
@@ -1366,31 +1366,31 @@ NS_INTERNAL
                    const Type* _b,
                    Type        _t) D_NOEXCEPT
         {
-            d_quaternion_slerp_c(_out, _a, _b, _t);
+            d_internal_quaternion_slerp_pure(_out, _a, _b, _t);
         }
 
         static D_CONSTEXPR_CPP14 void
         quat_exp(Type* _out, const Type* _q) D_NOEXCEPT
         {
-            d_quaternion_exp_c(_out, _q);
+            d_internal_quaternion_exp_pure(_out, _q);
         }
 
         static D_CONSTEXPR_CPP14 void
         quat_log(Type* _out, const Type* _q) D_NOEXCEPT
         {
-            d_quaternion_log_c(_out, _q);
+            d_internal_quaternion_log_pure(_out, _q);
         }
 
         static D_CONSTEXPR_CPP14 void
         quat_sqrt(Type* _out, const Type* _q) D_NOEXCEPT
         {
-            d_quaternion_sqrt_c(_out, _q);
+            d_internal_quaternion_sqrt_pure(_out, _q);
         }
 
         static D_CONSTEXPR_CPP14 void
         quat_pow(Type* _out, const Type* _q, Type _p) D_NOEXCEPT
         {
-            d_quaternion_pow_c(_out, _q, _p);
+            d_internal_quaternion_pow_pure(_out, _q, _p);
         }
 
         // what takes a root alone, and the sines' library forms, by level:
@@ -1402,7 +1402,7 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                return d_quaternion_norm_c(_q);
+                return d_internal_quaternion_norm_pure(_q);
             }
 
             return d_quaternion_norm(_q);
@@ -1413,7 +1413,7 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                d_quaternion_normalize_c(_out, _q);
+                d_internal_quaternion_normalize_pure(_out, _q);
             }
             else
             {
@@ -1426,7 +1426,7 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                d_quaternion_from_matrix3_c(_out, _m);
+                d_internal_quaternion_from_matrix3_pure(_out, _m);
             }
             else
             {
@@ -1441,7 +1441,7 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                d_quaternion_from_two_vectors_c(_out, _a, _b);
+                d_internal_quaternion_from_two_vectors_pure(_out, _a, _b);
             }
             else
             {
@@ -1457,7 +1457,7 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                d_quaternion_nlerp_c(_out, _a, _b, _t);
+                d_internal_quaternion_nlerp_pure(_out, _a, _b, _t);
             }
             else
             {
@@ -1472,7 +1472,7 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                d_quaternion_from_axis_angle_c(_out, _axis, _angle);
+                d_internal_quaternion_from_axis_angle_pure(_out, _axis, _angle);
             }
             else
             {
@@ -1487,7 +1487,7 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                d_quaternion_from_unit_axis_angle_c(_out, _axis, _angle);
+                d_internal_quaternion_from_unit_axis_angle_pure(_out, _axis, _angle);
             }
             else
             {
@@ -1503,7 +1503,7 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                d_quaternion_slerp_c(_out, _a, _b, _t);
+                d_internal_quaternion_slerp_pure(_out, _a, _b, _t);
             }
             else
             {
@@ -1515,19 +1515,19 @@ NS_INTERNAL
         static constexpr Type
         quat_norm(const Type* _q) noexcept
         {
-            return d_quaternion_norm_c(_q);
+            return d_internal_quaternion_norm_pure(_q);
         }
 
         static constexpr void
         quat_normalize(Type* _out, const Type* _q) noexcept
         {
-            d_quaternion_normalize_c(_out, _q);
+            d_internal_quaternion_normalize_pure(_out, _q);
         }
 
         static constexpr void
         quat_from_matrix3(Type* _out, const Type* _m) noexcept
         {
-            d_quaternion_from_matrix3_c(_out, _m);
+            d_internal_quaternion_from_matrix3_pure(_out, _m);
         }
 
         static constexpr void
@@ -1535,7 +1535,7 @@ NS_INTERNAL
                               const Type* _a,
                               const Type* _b) noexcept
         {
-            d_quaternion_from_two_vectors_c(_out, _a, _b);
+            d_internal_quaternion_from_two_vectors_pure(_out, _a, _b);
         }
 
         static constexpr void
@@ -1544,7 +1544,7 @@ NS_INTERNAL
                    const Type* _b,
                    Type        _t) noexcept
         {
-            d_quaternion_nlerp_c(_out, _a, _b, _t);
+            d_internal_quaternion_nlerp_pure(_out, _a, _b, _t);
         }
 #else
         static Type
@@ -3227,7 +3227,7 @@ NS_INTERNAL
 
             to_doubles(a, _a, 4);
             to_doubles(b, _b, 4);
-            d_quaternion_slerp_c(r, a, b, traits::to_double(_t));
+            d_internal_quaternion_slerp_pure(r, a, b, traits::to_double(_t));
             from_doubles(_out, r, 4);
         }
 
@@ -3244,7 +3244,7 @@ NS_INTERNAL
             double r[4] = { 0.0, 0.0, 0.0, 0.0 };
 
             to_doubles(q, _q, 4);
-            d_quaternion_exp_c(r, q);
+            d_internal_quaternion_exp_pure(r, q);
             from_doubles(_out, r, 4);
         }
 
@@ -3255,7 +3255,7 @@ NS_INTERNAL
             double r[4] = { 0.0, 0.0, 0.0, 0.0 };
 
             to_doubles(q, _q, 4);
-            d_quaternion_log_c(r, q);
+            d_internal_quaternion_log_pure(r, q);
             from_doubles(_out, r, 4);
         }
 
@@ -3266,7 +3266,7 @@ NS_INTERNAL
             double r[4] = { 0.0, 0.0, 0.0, 0.0 };
 
             to_doubles(q, _q, 4);
-            d_quaternion_sqrt_c(r, q);
+            d_internal_quaternion_sqrt_pure(r, q);
             from_doubles(_out, r, 4);
         }
 
@@ -3277,7 +3277,7 @@ NS_INTERNAL
             double r[4] = { 0.0, 0.0, 0.0, 0.0 };
 
             to_doubles(q, _q, 4);
-            d_quaternion_pow_c(r, q, traits::to_double(_p));
+            d_internal_quaternion_pow_pure(r, q, traits::to_double(_p));
             from_doubles(_out, r, 4);
         }
 
@@ -3590,7 +3590,7 @@ NS_INTERNAL
     inline D_CONSTEXPR_CPP14 double
     sqrt_c(double _x) D_NOEXCEPT
     {
-        return (_x <= 0.0) ? 0.0 : d_math_sqrt_c(_x);
+        return (_x <= 0.0) ? 0.0 : d_internal_math_sqrt_pure(_x);
     }
 
     // acos_c
@@ -3599,7 +3599,7 @@ NS_INTERNAL
     inline D_CONSTEXPR_CPP14 double
     acos_c(double _x) D_NOEXCEPT
     {
-        return d_math_acos_c( (_x < -1.0) ? -1.0 :
+        return d_internal_math_acos_pure( (_x < -1.0) ? -1.0 :
                                 (_x >  1.0) ?  1.0 : _x );
     }
 

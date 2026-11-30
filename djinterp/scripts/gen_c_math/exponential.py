@@ -1076,8 +1076,9 @@ TABLE OF CONTENTS
 #include <math.h>            // expf ... expm1l, HUGE_VAL
 // djinterp
 #include "./dd.h"            // dj_math_dd, d_math_dd_two_sum, ...
-#include "./elementary.h"    // d_internal_math_two_sum_ldbl, *_round_pair
-#include "./float_order.h"   // d_internal_math_*_pow2, *_binade_of
+#include "./elementary.h"    // d_internal_math_two_sum_ldbl,
+                             // _round_pair_*
+#include "./float_order.h"   // d_internal_math_pow2_*, _binade_of_*
 #include "./math_common.h"   // D_MATH_FN
 #include "../../../config/c/modules/math/cfg_exponential.h"  // D_CFG_MATH_*_FAST
 """
@@ -1134,7 +1135,7 @@ def exponential():
         "forms are the _c ones. No overflow is evaluated, as a constant",
         "expression forbids: an infinity is HUGE_VAL, a NaN NAN.",
     ]
-    text = banner("exponential.h", lines, "2026.10.08", "2026.11.28")
+    text = banner("exponential.h", lines, "2026.10.08", "2026.11.29")
     text += "\n" + EXPONENTIAL_HEAD
     text += EXPONENTIAL_KERNELS
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):

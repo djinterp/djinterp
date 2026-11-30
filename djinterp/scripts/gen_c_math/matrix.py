@@ -1387,7 +1387,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../config/c/modules/math/cfg_mat.h"  // D_CFG_MATH_MAT_*
 #include "./math_common.h"   // D_MATH_FN
-#include "./vector.h"           // d_vec_*_fill, _dot, the compensated sums
+#include "./vector.h"        // d_vector_fill_*, _dot_*, the compensated
+                             // sums
 """
 
 MAT_TAIL = r"""
@@ -1442,7 +1443,7 @@ def matrix():
         "refines its solution with extra precision; their _fast forms are the",
         "formulas as written (S404, S406).",
     ]
-    text = banner("matrix.h", lines, revised_on="2026.11.28")
+    text = banner("matrix.h", lines, revised_on="2026.11.29")
     text += "\n" + MAT_HEAD
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):
         upper = prose.upper()

@@ -44,15 +44,15 @@ TABLE OF CONTENTS
 #include <float.h>               // FLT_MAX ... LDBL_MAX, LDBL_MANT_DIG
 #include <string.h>              // memcpy, for _Complex's conversions
 // djinterp
-#include "./circular.h"          // d_math_sin_c_dbl, d_math_cos_c_dbl, double's
-#include "./elementary.h"        // d_math_*_sqrt_c, *_sin_c, *_asin_c, *_nan
-#include "./exponential.h"       // d_math_*_exp_c, *_log1p_c, *_infinity
-#include "./float_order.h"       // d_internal_math_*_pow2, *_binade_of
-#include "./hyperbolic.h"        // d_math_*_sinh_c, *_atanh_c
+#include "./circular.h"          // ours of double's sin and cos
+#include "./elementary.h"        // ours of sqrt, sin and asin; NaN
+#include "./exponential.h"       // ours of exp and log1p; the infinities
+#include "./float_order.h"       // d_internal_math_pow2_*, _binade_of_*
+#include "./hyperbolic.h"        // ours of sinh and atanh
 #include "./math_common.h"       // D_MATH_FN
-#include "./nearest_integer.h"   // d_math_*_floor_c
-#include "./power.h"             // d_math_*_hypot_c, *_pow_c
-#include "./tangent.h"           // d_math_*_atan2_c, *_negative
+#include "./nearest_integer.h"   // ours of floor
+#include "./power.h"             // ours of hypot and pow
+#include "./tangent.h"           // ours of atan2; d_internal_math_negative_*
 // the parts before this one whose names it uses
 #include "./complex_arith.h"
 
@@ -68,7 +68,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  THE KERNELS
 //==============================================================================
-// C99's functions, once in pure arithmetic in long double, the _c forms'
+// C99's functions, once in pure arithmetic in long double, the pure forms'
 // kernel, and once in each family's type on the C library's real
 // functions, the plain forms': one text, the same algorithms.
 
@@ -77,219 +77,219 @@ TABLE OF CONTENTS
 //------------------------------------------------------------------------------
 
 // The real functions the kernels call, each once: a wrapper of the core's
-// _c function, shared, so that a translation unit compiles each real kernel
+// pure function, shared, so that a translation unit compiles each real kernel
 // once rather than into every complex kernel that calls it (math_common.h's
 // D_MATH_FN_KERNEL). The value is the core's own, bit for bit.
 
-// d_internal_complex_real_acos_c_ldbl
-//   d_math_acos_c_ldbl, shared.
+// d_internal_complex_real_acos_ldbl
+//   d_internal_math_acos_pure_ldbl, shared.
 D_MATH_FN_KERNEL long double
-d_internal_complex_real_acos_c_ldbl(
+d_internal_complex_real_acos_ldbl(
     long double _x
 )
 {
-    return d_math_acos_c_ldbl(_x);
+    return d_internal_math_acos_pure_ldbl(_x);
 }
 
-// d_internal_complex_real_asin_c_ldbl
-//   d_math_asin_c_ldbl, shared.
+// d_internal_complex_real_asin_ldbl
+//   d_internal_math_asin_pure_ldbl, shared.
 D_MATH_FN_KERNEL long double
-d_internal_complex_real_asin_c_ldbl(
+d_internal_complex_real_asin_ldbl(
     long double _x
 )
 {
-    return d_math_asin_c_ldbl(_x);
+    return d_internal_math_asin_pure_ldbl(_x);
 }
 
-// d_internal_complex_real_atan_c_ldbl
-//   d_math_atan_c_ldbl, shared.
+// d_internal_complex_real_atan_ldbl
+//   d_internal_math_atan_pure_ldbl, shared.
 D_MATH_FN_KERNEL long double
-d_internal_complex_real_atan_c_ldbl(
+d_internal_complex_real_atan_ldbl(
     long double _x
 )
 {
-    return d_math_atan_c_ldbl(_x);
+    return d_internal_math_atan_pure_ldbl(_x);
 }
 
-// d_internal_complex_real_atan2_c_ldbl
-//   d_math_atan2_c_ldbl, shared.
+// d_internal_complex_real_atan2_ldbl
+//   d_internal_math_atan2_pure_ldbl, shared.
 D_MATH_FN_KERNEL long double
-d_internal_complex_real_atan2_c_ldbl(
+d_internal_complex_real_atan2_ldbl(
     long double _a,
     long double _b
 )
 {
-    return d_math_atan2_c_ldbl(_a, _b);
+    return d_internal_math_atan2_pure_ldbl(_a, _b);
 }
 
-// d_internal_complex_real_atanh_c_ldbl
-//   d_math_atanh_c_ldbl, shared.
+// d_internal_complex_real_atanh_ldbl
+//   d_internal_math_atanh_pure_ldbl, shared.
 D_MATH_FN_KERNEL long double
-d_internal_complex_real_atanh_c_ldbl(
+d_internal_complex_real_atanh_ldbl(
     long double _x
 )
 {
-    return d_math_atanh_c_ldbl(_x);
+    return d_internal_math_atanh_pure_ldbl(_x);
 }
 
-// d_internal_complex_real_cos_c_ldbl
-//   d_math_cos_c_ldbl, shared.
+// d_internal_complex_real_cos_ldbl
+//   d_internal_math_cos_pure_ldbl, shared.
 D_MATH_FN_KERNEL long double
-d_internal_complex_real_cos_c_ldbl(
+d_internal_complex_real_cos_ldbl(
     long double _x
 )
 {
-    return d_math_cos_c_ldbl(_x);
+    return d_internal_math_cos_pure_ldbl(_x);
 }
 
-// d_internal_complex_real_cosh_c_ldbl
-//   d_math_cosh_c_ldbl, shared.
+// d_internal_complex_real_cosh_ldbl
+//   d_internal_math_cosh_pure_ldbl, shared.
 D_MATH_FN_KERNEL long double
-d_internal_complex_real_cosh_c_ldbl(
+d_internal_complex_real_cosh_ldbl(
     long double _x
 )
 {
-    return d_math_cosh_c_ldbl(_x);
+    return d_internal_math_cosh_pure_ldbl(_x);
 }
 
-// d_internal_complex_real_exp_c_ldbl
-//   d_math_exp_c_ldbl, shared.
+// d_internal_complex_real_exp_ldbl
+//   d_internal_math_exp_pure_ldbl, shared.
 D_MATH_FN_KERNEL long double
-d_internal_complex_real_exp_c_ldbl(
+d_internal_complex_real_exp_ldbl(
     long double _x
 )
 {
-    return d_math_exp_c_ldbl(_x);
+    return d_internal_math_exp_pure_ldbl(_x);
 }
 
-// d_internal_complex_real_floor_c_ldbl
-//   d_math_floor_c_ldbl, shared.
+// d_internal_complex_real_floor_ldbl
+//   d_internal_math_floor_pure_ldbl, shared.
 D_MATH_FN_KERNEL long double
-d_internal_complex_real_floor_c_ldbl(
+d_internal_complex_real_floor_ldbl(
     long double _x
 )
 {
-    return d_math_floor_c_ldbl(_x);
+    return d_internal_math_floor_pure_ldbl(_x);
 }
 
-// d_internal_complex_real_hypot_c_ldbl
-//   d_math_hypot_c_ldbl, shared.
+// d_internal_complex_real_hypot_ldbl
+//   d_internal_math_hypot_pure_ldbl, shared.
 D_MATH_FN_KERNEL long double
-d_internal_complex_real_hypot_c_ldbl(
+d_internal_complex_real_hypot_ldbl(
     long double _a,
     long double _b
 )
 {
-    return d_math_hypot_c_ldbl(_a, _b);
+    return d_internal_math_hypot_pure_ldbl(_a, _b);
 }
 
-// d_internal_complex_real_log_c_ldbl
-//   d_math_log_c_ldbl, shared.
+// d_internal_complex_real_log_ldbl
+//   d_internal_math_log_pure_ldbl, shared.
 D_MATH_FN_KERNEL long double
-d_internal_complex_real_log_c_ldbl(
+d_internal_complex_real_log_ldbl(
     long double _x
 )
 {
-    return d_math_log_c_ldbl(_x);
+    return d_internal_math_log_pure_ldbl(_x);
 }
 
-// d_internal_complex_real_log10_c_ldbl
-//   d_math_log10_c_ldbl, shared.
+// d_internal_complex_real_log10_ldbl
+//   d_internal_math_log10_pure_ldbl, shared.
 D_MATH_FN_KERNEL long double
-d_internal_complex_real_log10_c_ldbl(
+d_internal_complex_real_log10_ldbl(
     long double _x
 )
 {
-    return d_math_log10_c_ldbl(_x);
+    return d_internal_math_log10_pure_ldbl(_x);
 }
 
-// d_internal_complex_real_log1p_c_ldbl
-//   d_math_log1p_c_ldbl, shared.
+// d_internal_complex_real_log1p_ldbl
+//   d_internal_math_log1p_pure_ldbl, shared.
 D_MATH_FN_KERNEL long double
-d_internal_complex_real_log1p_c_ldbl(
+d_internal_complex_real_log1p_ldbl(
     long double _x
 )
 {
-    return d_math_log1p_c_ldbl(_x);
+    return d_internal_math_log1p_pure_ldbl(_x);
 }
 
-// d_internal_complex_real_log2_c_ldbl
-//   d_math_log2_c_ldbl, shared.
+// d_internal_complex_real_log2_ldbl
+//   d_internal_math_log2_pure_ldbl, shared.
 D_MATH_FN_KERNEL long double
-d_internal_complex_real_log2_c_ldbl(
+d_internal_complex_real_log2_ldbl(
     long double _x
 )
 {
-    return d_math_log2_c_ldbl(_x);
+    return d_internal_math_log2_pure_ldbl(_x);
 }
 
-// d_internal_complex_real_pow_c_ldbl
-//   d_math_pow_c_ldbl, shared.
+// d_internal_complex_real_pow_ldbl
+//   d_internal_math_pow_pure_ldbl, shared.
 D_MATH_FN_KERNEL long double
-d_internal_complex_real_pow_c_ldbl(
+d_internal_complex_real_pow_ldbl(
     long double _a,
     long double _b
 )
 {
-    return d_math_pow_c_ldbl(_a, _b);
+    return d_internal_math_pow_pure_ldbl(_a, _b);
 }
 
-// d_internal_complex_real_sin_c_ldbl
-//   d_math_sin_c_ldbl, shared.
+// d_internal_complex_real_sin_ldbl
+//   d_internal_math_sin_pure_ldbl, shared.
 D_MATH_FN_KERNEL long double
-d_internal_complex_real_sin_c_ldbl(
+d_internal_complex_real_sin_ldbl(
     long double _x
 )
 {
-    return d_math_sin_c_ldbl(_x);
+    return d_internal_math_sin_pure_ldbl(_x);
 }
 
-// d_internal_complex_real_sinh_c_ldbl
-//   d_math_sinh_c_ldbl, shared.
+// d_internal_complex_real_sinh_ldbl
+//   d_internal_math_sinh_pure_ldbl, shared.
 D_MATH_FN_KERNEL long double
-d_internal_complex_real_sinh_c_ldbl(
+d_internal_complex_real_sinh_ldbl(
     long double _x
 )
 {
-    return d_math_sinh_c_ldbl(_x);
+    return d_internal_math_sinh_pure_ldbl(_x);
 }
 
-// d_internal_complex_real_sqrt_c_ldbl
-//   d_math_sqrt_c_ldbl, shared.
+// d_internal_complex_real_sqrt_ldbl
+//   d_internal_math_sqrt_pure_ldbl, shared.
 D_MATH_FN_KERNEL long double
-d_internal_complex_real_sqrt_c_ldbl(
+d_internal_complex_real_sqrt_ldbl(
     long double _x
 )
 {
-    return d_math_sqrt_c_ldbl(_x);
+    return d_internal_math_sqrt_pure_ldbl(_x);
 }
 
-// d_internal_complex_real_tan_c_ldbl
-//   d_math_tan_c_ldbl, shared.
+// d_internal_complex_real_tan_ldbl
+//   d_internal_math_tan_pure_ldbl, shared.
 D_MATH_FN_KERNEL long double
-d_internal_complex_real_tan_c_ldbl(
+d_internal_complex_real_tan_ldbl(
     long double _x
 )
 {
-    return d_math_tan_c_ldbl(_x);
+    return d_internal_math_tan_pure_ldbl(_x);
 }
 
-// d_internal_complex_real_tanh_c_ldbl
-//   d_math_tanh_c_ldbl, shared.
+// d_internal_complex_real_tanh_ldbl
+//   d_internal_math_tanh_pure_ldbl, shared.
 D_MATH_FN_KERNEL long double
-d_internal_complex_real_tanh_c_ldbl(
+d_internal_complex_real_tanh_ldbl(
     long double _x
 )
 {
-    return d_math_tanh_c_ldbl(_x);
+    return d_internal_math_tanh_pure_ldbl(_x);
 }
 
 
-// d_internal_complex_exp_times_c_ldbl
+// d_internal_complex_exp_times_pure_ldbl
 //   e^_x _c, _x finite, without the overflow of e^_x where the product is in
 // range: past ln(MAX) as (e^(x/2) _c) e^(x/2), x/2 exact, within 3 ulps.
 D_MATH_FN_KERNEL long double
-d_internal_complex_exp_times_c_ldbl(
+d_internal_complex_exp_times_pure_ldbl(
     long double _x,
     long double _c
 )
@@ -297,21 +297,21 @@ d_internal_complex_exp_times_c_ldbl(
     // within range: the exponential itself
     if (_x <= ((long double)(LDBL_MAX_EXP - 1) * (long double)0.6931L))
     {
-        return d_internal_complex_real_exp_c_ldbl(_x) * _c;
+        return d_internal_complex_real_exp_ldbl(_x) * _c;
     }
 
     {
-        const long double h = d_internal_complex_real_exp_c_ldbl(_x / (long double)2);
+        const long double h = d_internal_complex_real_exp_ldbl(_x / (long double)2);
 
         return (h * _c) * h;
     }
 }
 
-// d_internal_complex_exp_c_ldbl
+// d_internal_complex_exp_kernel_pure_ldbl
 //   e^_z: e^x (cos y + i sin y), and Annex G's values (G.6.3.1) where a part
 // is an infinity or a NaN: conj(exp z) = exp(conj z) throughout.
 D_MATH_FN_KERNEL struct dj_complex_ldbl
-d_internal_complex_exp_c_ldbl(
+d_internal_complex_exp_kernel_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -322,7 +322,7 @@ d_internal_complex_exp_c_ldbl(
     // a zero imaginary part: e^x and that zero, NaN + i0 among them
     if (y == (long double)0)
     {
-        return d_internal_complex_make_ldbl(d_internal_complex_real_exp_c_ldbl(x), y);
+        return d_internal_complex_make_ldbl(d_internal_complex_real_exp_ldbl(x), y);
     }
 
     // x a NaN, y not 0: NaNs
@@ -354,23 +354,23 @@ d_internal_complex_exp_c_ldbl(
     {
         const long double m = (x < (long double)0) ? (long double)0 : x;
 
-        return d_internal_complex_make_ldbl(m * d_internal_complex_real_cos_c_ldbl(y),
-                                        m * d_internal_complex_real_sin_c_ldbl(y));
+        return d_internal_complex_make_ldbl(m * d_internal_complex_real_cos_ldbl(y),
+                                        m * d_internal_complex_real_sin_ldbl(y));
     }
 
     return d_internal_complex_make_ldbl(
-        d_internal_complex_exp_times_c_ldbl(x, d_internal_complex_real_cos_c_ldbl(y)),
-        d_internal_complex_exp_times_c_ldbl(x, d_internal_complex_real_sin_c_ldbl(y)));
+        d_internal_complex_exp_times_pure_ldbl(x, d_internal_complex_real_cos_ldbl(y)),
+        d_internal_complex_exp_times_pure_ldbl(x, d_internal_complex_real_sin_ldbl(y)));
 }
 
-// d_internal_complex_log_modulus_c_ldbl
+// d_internal_complex_log_modulus_pure_ldbl
 //   log |_z|, both parts finite and one nonzero: near the unit circle, for
 // |z|^2 in [1/2, 2], log1p(x^2 + y^2 - 1) / 2, the argument's terms exact
 // and summed so that only small ones round; elsewhere log(hypot(x, y)),
 // scaled by a power of 2 past half the range or into the normal numbers, the
 // scale's ln 2 added back.
 D_MATH_FN_KERNEL long double
-d_internal_complex_log_modulus_c_ldbl(
+d_internal_complex_log_modulus_pure_ldbl(
     long double _x,
     long double _y
 )
@@ -405,14 +405,14 @@ d_internal_complex_log_modulus_c_ldbl(
             const long double v = head.high +
                           (((head.low + t1.low) + bb.low) + ss.low);
 
-            return d_internal_complex_real_log1p_c_ldbl(v) / (long double)2;
+            return d_internal_complex_real_log1p_ldbl(v) / (long double)2;
         }
     }
 
     // past half the range: both halved, ln 2 added
     if (big > (LDBL_MAX / (long double)2))
     {
-        return d_internal_complex_real_log_c_ldbl(d_internal_complex_real_hypot_c_ldbl(_x / (long double)2,
+        return d_internal_complex_real_log_ldbl(d_internal_complex_real_hypot_ldbl(_x / (long double)2,
                                                      _y / (long double)2)) +
                (long double)0.693147180559945309417232121458176568L;
     }
@@ -422,25 +422,25 @@ d_internal_complex_log_modulus_c_ldbl(
     {
         const long double lift = d_internal_math_pow2_ldbl(LDBL_MANT_DIG);
 
-        return d_internal_complex_real_log_c_ldbl(d_internal_complex_real_hypot_c_ldbl(_x * lift, _y * lift)) -
+        return d_internal_complex_real_log_ldbl(d_internal_complex_real_hypot_ldbl(_x * lift, _y * lift)) -
                ((long double)LDBL_MANT_DIG * (long double)0.693147180559945309417232121458176568L);
     }
 
-    return d_internal_complex_real_log_c_ldbl(d_internal_complex_real_hypot_c_ldbl(_x, _y));
+    return d_internal_complex_real_log_ldbl(d_internal_complex_real_hypot_ldbl(_x, _y));
 }
 
-// d_internal_complex_log_c_ldbl
+// d_internal_complex_log_kernel_pure_ldbl
 //   log _z: log |z| + i arg z, the angle atan2's, so that Annex G's values
 // (G.6.3.2) follow from hypot's and atan2's own - log(+-0 + i0) is -inf + i0
 // or i pi, an infinite part gives +inf, a NaN with a finite part NaNs.
 D_MATH_FN_KERNEL struct dj_complex_ldbl
-d_internal_complex_log_c_ldbl(
+d_internal_complex_log_kernel_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     const long double x = _z.part[0];
     const long double y = _z.part[1];
-    const long double angle = d_internal_complex_real_atan2_c_ldbl(y, x);
+    const long double angle = d_internal_complex_real_atan2_ldbl(y, x);
 
     // zero, an infinite part or a NaN: hypot's logarithm
     if ( ( (x == (long double)0) &&
@@ -448,23 +448,23 @@ d_internal_complex_log_c_ldbl(
          (!d_internal_complex_finite_ldbl(_z)) )
     {
         return d_internal_complex_make_ldbl(
-            d_internal_complex_real_log_c_ldbl(d_internal_complex_real_hypot_c_ldbl(x, y)),
+            d_internal_complex_real_log_ldbl(d_internal_complex_real_hypot_ldbl(x, y)),
             angle);
     }
 
     return d_internal_complex_make_ldbl(
-        d_internal_complex_log_modulus_c_ldbl(x, y),
+        d_internal_complex_log_modulus_pure_ldbl(x, y),
         angle);
 }
 
-// d_internal_complex_sqrt_c_ldbl
+// d_internal_complex_sqrt_kernel_pure_ldbl
 //   sqrt _z, the principal root, Kahan's: t = sqrt((|x| + |z|) / 2), then
 // (t, y / 2t) for x >= 0 and (|y| / 2t, +-t) for x < 0, the sign y's;
 // scaled by 4^k where |x| + |z| would overflow or underflow. Annex G's values
 // (G.6.4.2): an infinite y gives +inf + i y, a NaN with a finite part NaNs,
 // -inf gives +0 + i(+-inf) and +inf gives +inf + i(+-0).
 D_MATH_FN_KERNEL struct dj_complex_ldbl
-d_internal_complex_sqrt_c_ldbl(
+d_internal_complex_sqrt_kernel_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -534,8 +534,8 @@ d_internal_complex_sqrt_c_ldbl(
         const int k    = up - down;
         const long double sa   = d_internal_complex_scale_ldbl(a, 2 * k);
         const long double sb   = d_internal_complex_scale_ldbl(b, 2 * k);
-        const long double m    = d_internal_complex_real_hypot_c_ldbl(sa, sb);
-        const long double st   = d_internal_complex_real_sqrt_c_ldbl((sa + m) / (long double)2);
+        const long double m    = d_internal_complex_real_hypot_ldbl(sa, sb);
+        const long double st   = d_internal_complex_real_sqrt_ldbl((sa + m) / (long double)2);
         // t and |y| / 2t in the scaled numbers, then back
         const long double other = (sb / st) / (long double)2;
         const long double t     = d_internal_complex_scale_ldbl(st, -k);
@@ -554,13 +554,13 @@ d_internal_complex_sqrt_c_ldbl(
     }
 }
 
-// d_internal_complex_cispi_c_ldbl
+// d_internal_complex_cispi_pure_ldbl
 //   cos(pi _r) + i sin(pi _r), |_r| <= 1, by the octant of _r: its distance
 // from 0, 1/2 or 1, exact by Sterbenz's lemma, times pi, so that the angle
 // handed to sin and cos is small and accurate, and 0, 1/2 and 1 give their
 // exact values.
 D_MATH_FN_KERNEL struct dj_complex_ldbl
-d_internal_complex_cispi_c_ldbl(
+d_internal_complex_cispi_pure_ldbl(
     long double _r
 )
 {
@@ -573,51 +573,51 @@ d_internal_complex_cispi_c_ldbl(
     // [0, 1/4]: cos(pi r), sin(pi r)
     if (r <= (long double)0.25)
     {
-        c = d_internal_complex_real_cos_c_ldbl(pi * r);
-        s = d_internal_complex_real_sin_c_ldbl(pi * r);
+        c = d_internal_complex_real_cos_ldbl(pi * r);
+        s = d_internal_complex_real_sin_ldbl(pi * r);
     }
     // (1/4, 3/4]: sin(pi (1/2 - r)), cos(pi (1/2 - r))
     else if (r <= (long double)0.75)
     {
         const long double t = (long double)0.5 - r;
 
-        c = d_internal_complex_real_sin_c_ldbl(pi * t);
-        s = d_internal_complex_real_cos_c_ldbl(pi * t);
+        c = d_internal_complex_real_sin_ldbl(pi * t);
+        s = d_internal_complex_real_cos_ldbl(pi * t);
     }
     // (3/4, 1]: -cos(pi (1 - r)), sin(pi (1 - r))
     else
     {
         const long double t = (long double)1 - r;
 
-        c = -d_internal_complex_real_cos_c_ldbl(pi * t);
-        s = d_internal_complex_real_sin_c_ldbl(pi * t);
+        c = -d_internal_complex_real_cos_ldbl(pi * t);
+        s = d_internal_complex_real_sin_ldbl(pi * t);
     }
 
     return d_internal_complex_make_ldbl(c, negative ? -s : s);
 }
 
-// d_internal_complex_turn_c_ldbl
+// d_internal_complex_turn_pure_ldbl
 //   cos(pi _a) + i sin(pi _a) for any finite _a: _a less its nearest even
 // integer, exact, into [-1, 1], then cispi.
 D_MATH_FN_KERNEL struct dj_complex_ldbl
-d_internal_complex_turn_c_ldbl(
+d_internal_complex_turn_pure_ldbl(
     long double _a
 )
 {
     const long double half = _a / (long double)2;
-    const long double k    = d_internal_complex_real_floor_c_ldbl(half + (long double)0.5);
+    const long double k    = d_internal_complex_real_floor_ldbl(half + (long double)0.5);
     const long double r    = _a - ((long double)2 * k);
 
-    return d_internal_complex_cispi_c_ldbl(r);
+    return d_internal_complex_cispi_pure_ldbl(r);
 }
 
-// d_internal_complex_scale_pair_c_ldbl
+// d_internal_complex_scale_pair_ldbl
 //   _p 2^_k rounded once, _p a pair: its magnitude as m 2^e, m in [1/sqrt(2),
 // sqrt(2)], exactly, then scaled as the exponential scales its own (its
 // section 4.1), into the subnormals and past the largest finite value; the
 // sign last. A zero pair is a zero of its high part's sign.
 D_MATH_FN_KERNEL long double
-d_internal_complex_scale_pair_c_ldbl(
+d_internal_complex_scale_pair_ldbl(
     struct dj_internal_math_pair_ldbl _p,
     int                               _k
 )
@@ -646,7 +646,7 @@ d_internal_complex_scale_pair_c_ldbl(
     }
 }
 
-// d_internal_complex_log_modulus_pair_c_ldbl
+// d_internal_complex_log_modulus_pair_ldbl
 //   log |(_x + _x_lo) + i _y| as a pair, both parts finite and one nonzero,
 // _x_lo below _x's last place (0 but where x is itself a pair): half the
 // logarithm of |z|^2, the larger part scaled into [1, 2) by a power of 2 -
@@ -655,7 +655,7 @@ d_internal_complex_scale_pair_c_ldbl(
 // by the logarithm past long double's precision (power.h's section 1.5), the
 // square in [1, 8): a normal value.
 D_MATH_FN_KERNEL struct dj_internal_math_pair_ldbl
-d_internal_complex_log_modulus_pair_c_ldbl(
+d_internal_complex_log_modulus_pair_ldbl(
     long double _x,
     long double _x_lo,
     long double _y
@@ -688,7 +688,7 @@ d_internal_complex_log_modulus_pair_c_ldbl(
     return d_internal_math_pair_of_ldbl(twice.high / 2.0L, twice.low / 2.0L);
 }
 
-// d_internal_complex_pow_general_c_ldbl
+// d_internal_complex_pow_general_pure_ldbl
 //   _z^_w = exp(w log z), with w log z carried as pairs, so that the error
 // exp magnifies by |w log z| is the pairs' own, some 2^-(2P - 8) of it: log
 // |z| as log_modulus_pair's (above); arg z as the arc-tangent's pair
@@ -700,7 +700,7 @@ d_internal_complex_log_modulus_pair_c_ldbl(
 // of _z or _w infinite or NaN, for _z = 0 and past |w| = 2^(EMAX/2), where
 // Dekker's products could overflow, exp(w log z) itself, Annex G's values.
 D_MATH_FN_KERNEL struct dj_complex_ldbl
-d_internal_complex_pow_general_c_ldbl(
+d_internal_complex_pow_general_pure_ldbl(
     struct dj_complex_ldbl _z,
     struct dj_complex_ldbl _w
 )
@@ -719,14 +719,14 @@ d_internal_complex_pow_general_c_ldbl(
          (d_internal_complex_abs_ldbl(a) > big) ||
          (d_internal_complex_abs_ldbl(b) > big) )
     {
-        return d_internal_complex_exp_c_ldbl(
-            d_complex_mul_ldbl(_w, d_internal_complex_log_c_ldbl(_z)));
+        return d_internal_complex_exp_kernel_pure_ldbl(
+            d_complex_mul_ldbl(_w, d_internal_complex_log_kernel_pure_ldbl(_z)));
     }
 
     {
         // log |z|, as a pair
         const struct dj_internal_math_pair_ldbl lr =
-            d_internal_complex_log_modulus_pair_c_ldbl(x, (long double)0, y);
+            d_internal_complex_log_modulus_pair_ldbl(x, (long double)0, y);
         struct dj_internal_math_pair_ldbl li = { 0.0L, 0.0L };
 
         // arg z: on an axis a multiple of pi/2, else the arc-tangent's pair
@@ -854,9 +854,9 @@ d_internal_complex_pow_general_c_ldbl(
                     d_internal_math_pair_of_ldbl(e.y, e.y_lo);
 
                 return d_internal_complex_make_ldbl(
-                    d_internal_complex_scale_pair_c_ldbl(
+                    d_internal_complex_scale_pair_ldbl(
                         d_internal_math_pair_product_ldbl(m, c), e.k),
-                    d_internal_complex_scale_pair_c_ldbl(
+                    d_internal_complex_scale_pair_ldbl(
                         d_internal_math_pair_product_ldbl(m, s), e.k));
             }
         }
@@ -864,23 +864,23 @@ d_internal_complex_pow_general_c_ldbl(
 }
 
 
-// dj_internal_complex_power_c_ldbl
+// dj_internal_complex_power_ldbl
 //   struct: a whole power as it is formed, (re + i im) 2^e, each part a pair,
 // high + low, carried to some 2^-2P of the larger part (S370).
-struct dj_internal_complex_power_c_ldbl
+struct dj_internal_complex_power_ldbl
 {
     struct dj_internal_math_pair_ldbl re;
     struct dj_internal_math_pair_ldbl im;
     long                            e;
 };
 
-// d_internal_complex_pair_dot_c_ldbl
+// d_internal_complex_pair_dot_ldbl
 //   _a _b + _c _d, each operand a pair, as a pair, by power.h's products and
 // sums of pairs: to some 2^-2P of the larger term. Where the sum is exactly
 // 0, the highs' own formula's zero, so that its sign is the one
 // d_complex_mul_ldbl's exact products give (section 2.3).
 D_MATH_FN_KERNEL struct dj_internal_math_pair_ldbl
-d_internal_complex_pair_dot_c_ldbl(
+d_internal_complex_pair_dot_ldbl(
     struct dj_internal_math_pair_ldbl _a,
     struct dj_internal_math_pair_ldbl _b,
     struct dj_internal_math_pair_ldbl _c,
@@ -903,24 +903,24 @@ d_internal_complex_pair_dot_c_ldbl(
     return s;
 }
 
-// d_internal_complex_pair_negated_c_ldbl
+// d_internal_complex_pair_negated_ldbl
 //   -_p, exactly.
 D_MATH_FN_KERNEL struct dj_internal_math_pair_ldbl
-d_internal_complex_pair_negated_c_ldbl(
+d_internal_complex_pair_negated_ldbl(
     struct dj_internal_math_pair_ldbl _p
 )
 {
     return d_internal_math_pair_of_ldbl(-_p.high, -_p.low);
 }
 
-// d_internal_complex_pair_over_c_ldbl
+// d_internal_complex_pair_over_ldbl
 //   _u / _n, both pairs, |_u| <= _n and _n in [1, 8), as a pair: the
 // magnitudes' quotient by elementary.h's ratio, renormalized, the sign
 // _u's. Where _u is exactly 0, _zero, the formula's zero, over _n, as
 // d_internal_complex_over_ldbl takes a zero, so that the sign is the division's,
 // the formula's (S382).
 D_MATH_FN_KERNEL struct dj_internal_math_pair_ldbl
-d_internal_complex_pair_over_c_ldbl(
+d_internal_complex_pair_over_ldbl(
     struct dj_internal_math_pair_ldbl _u,
     long double                       _zero,
     struct dj_internal_math_pair_ldbl _n
@@ -937,77 +937,77 @@ d_internal_complex_pair_over_c_ldbl(
     {
         const bool negative = (_u.high < (long double)0);
         const struct dj_internal_math_pair_ldbl a =
-            negative ? d_internal_complex_pair_negated_c_ldbl(_u) : _u;
+            negative ? d_internal_complex_pair_negated_ldbl(_u) : _u;
         const struct dj_internal_math_pair_ldbl r =
             d_internal_math_ratio_ldbl(a.high, a.low, _n.high, _n.low);
         const struct dj_internal_math_pair_ldbl q =
             d_internal_math_two_sum_ldbl(r.high, r.low);
 
-        return negative ? d_internal_complex_pair_negated_c_ldbl(q) : q;
+        return negative ? d_internal_complex_pair_negated_ldbl(q) : q;
     }
 }
 
-// d_internal_complex_power_times_c_ldbl
+// d_internal_complex_power_times_ldbl
 //   _m _w, as pairs: (a + bi)(c + di) = (ac - bd) + (ad + bc)i, each part by
-// d_internal_complex_pair_dot_c_ldbl, its terms in d_complex_mul_ldbl's order;
+// d_internal_complex_pair_dot_ldbl, its terms in d_complex_mul_ldbl's order;
 // _m's exponent kept.
-D_MATH_FN_KERNEL struct dj_internal_complex_power_c_ldbl
-d_internal_complex_power_times_c_ldbl(
-    struct dj_internal_complex_power_c_ldbl _m,
-    struct dj_internal_complex_power_c_ldbl _w
+D_MATH_FN_KERNEL struct dj_internal_complex_power_ldbl
+d_internal_complex_power_times_ldbl(
+    struct dj_internal_complex_power_ldbl _m,
+    struct dj_internal_complex_power_ldbl _w
 )
 {
-    struct dj_internal_complex_power_c_ldbl result = _m;
+    struct dj_internal_complex_power_ldbl result = _m;
 
-    result.re = d_internal_complex_pair_dot_c_ldbl(
-        _m.re, _w.re, d_internal_complex_pair_negated_c_ldbl(_m.im), _w.im);
-    result.im = d_internal_complex_pair_dot_c_ldbl(_m.re, _w.im, _m.im, _w.re);
+    result.re = d_internal_complex_pair_dot_ldbl(
+        _m.re, _w.re, d_internal_complex_pair_negated_ldbl(_m.im), _w.im);
+    result.im = d_internal_complex_pair_dot_ldbl(_m.re, _w.im, _m.im, _w.re);
 
     return result;
 }
 
-// d_internal_complex_power_inverse_c_ldbl
+// d_internal_complex_power_inverse_ldbl
 //   1 / _m, as pairs, as d_complex_div_ldbl takes 1 over _m: the conjugate over
 // the squared modulus n = re^2 + im^2, a pair in [1, 8) where _m's larger
 // part lies in [1, 2), so that neither part exceeds it; each part's quotient
-// by d_internal_complex_pair_over_c_ldbl, its zero the division's. _m's
+// by d_internal_complex_pair_over_ldbl, its zero the division's. _m's
 // exponent kept.
-D_MATH_FN_KERNEL struct dj_internal_complex_power_c_ldbl
-d_internal_complex_power_inverse_c_ldbl(
-    struct dj_internal_complex_power_c_ldbl _m
+D_MATH_FN_KERNEL struct dj_internal_complex_power_ldbl
+d_internal_complex_power_inverse_ldbl(
+    struct dj_internal_complex_power_ldbl _m
 )
 {
     const struct dj_internal_math_pair_ldbl n =
-        d_internal_complex_pair_dot_c_ldbl(_m.re, _m.re, _m.im, _m.im);
-    struct dj_internal_complex_power_c_ldbl result = _m;
+        d_internal_complex_pair_dot_ldbl(_m.re, _m.re, _m.im, _m.im);
+    struct dj_internal_complex_power_ldbl result = _m;
 
     // the numerator (1 + 0i)(re - im i): 1 re + 0 im, and 0 re - 1 im
-    result.re = d_internal_complex_pair_over_c_ldbl(
+    result.re = d_internal_complex_pair_over_ldbl(
         _m.re,
         ((long double)1 * _m.re.high) + ((long double)0 * _m.im.high),
         n);
-    result.im = d_internal_complex_pair_over_c_ldbl(
-        d_internal_complex_pair_negated_c_ldbl(_m.im),
+    result.im = d_internal_complex_pair_over_ldbl(
+        d_internal_complex_pair_negated_ldbl(_m.im),
         ((long double)0 * _m.re.high) + ((long double)-1 * _m.im.high),
         n);
 
     return result;
 }
 
-// d_internal_complex_power_rescaled_c_ldbl
+// d_internal_complex_power_rescaled_ldbl
 //   _m with the binade E of its larger part's high taken out of both parts,
 // high and low, exactly, and added to its exponent: that part into [1, 2),
 // so that the next product neither overflows nor underflows but far below
 // it. _m not 0.
-D_MATH_FN_KERNEL struct dj_internal_complex_power_c_ldbl
-d_internal_complex_power_rescaled_c_ldbl(
-    struct dj_internal_complex_power_c_ldbl _m
+D_MATH_FN_KERNEL struct dj_internal_complex_power_ldbl
+d_internal_complex_power_rescaled_ldbl(
+    struct dj_internal_complex_power_ldbl _m
 )
 {
     const long double a = d_internal_complex_abs_ldbl(_m.re.high);
     const long double b = d_internal_complex_abs_ldbl(_m.im.high);
     const int k = d_internal_complex_exponent_ldbl((a > b) ? a : b);
-    struct dj_internal_complex_power_c_ldbl result = _m;
+    struct dj_internal_complex_power_ldbl result = _m;
 
     result.re = d_internal_math_pair_of_ldbl(
         d_internal_complex_scale_ldbl(_m.re.high, -k),
@@ -1020,7 +1020,7 @@ d_internal_complex_power_rescaled_c_ldbl(
     return result;
 }
 
-// d_internal_complex_pow_int_pairs_c_ldbl
+// d_internal_complex_pow_int_pairs_ldbl
 //   _z^_n, _z finite and not 0, _n an int not 0, as pairs and a power of 2:
 // repeated squaring from the exponent's highest bit down, as the matrix
 // power is (S262), each product of pairs and rescaled after it so that no
@@ -1029,8 +1029,8 @@ d_internal_complex_power_rescaled_c_ldbl(
 // Each product is within some 2^-2P of its larger part, so that a part that
 // cancels keeps its own precision to within that, and a power exact in twice
 // long double's precision comes exactly (S370).
-D_MATH_FN_KERNEL struct dj_internal_complex_power_c_ldbl
-d_internal_complex_pow_int_pairs_c_ldbl(
+D_MATH_FN_KERNEL struct dj_internal_complex_power_ldbl
+d_internal_complex_pow_int_pairs_ldbl(
     struct dj_complex_ldbl _z,
     int                    _n
 )
@@ -1041,11 +1041,11 @@ d_internal_complex_pow_int_pairs_c_ldbl(
         4L * ((long)LDBL_MAX_EXP + (long)LDBL_MANT_DIG);
     const int                e0    = d_internal_complex_magnitude_exponent_ldbl(_z);
     const struct dj_complex_ldbl z     = d_internal_complex_scaled_by_ldbl(_z, -e0);
-    struct dj_internal_complex_power_c_ldbl base =
+    struct dj_internal_complex_power_ldbl base =
         { { (long double)0, (long double)0 },
           { (long double)0, (long double)0 },
           0L };
-    struct dj_internal_complex_power_c_ldbl m =
+    struct dj_internal_complex_power_ldbl m =
         { { (long double)0, (long double)0 },
           { (long double)0, (long double)0 },
           0L };
@@ -1064,15 +1064,15 @@ d_internal_complex_pow_int_pairs_c_ldbl(
 
     for (bit = bit / 2u; bit > 0u; bit = bit / 2u)
     {
-        m   = d_internal_complex_power_times_c_ldbl(m, m);
+        m   = d_internal_complex_power_times_ldbl(m, m);
         m.e = 2L * m.e;
-        m   = d_internal_complex_power_rescaled_c_ldbl(m);
+        m   = d_internal_complex_power_rescaled_ldbl(m);
 
         if ((count & bit) != 0u)
         {
-            m   = d_internal_complex_power_times_c_ldbl(m, base);
+            m   = d_internal_complex_power_times_ldbl(m, base);
             m.e = m.e + (long)e0;
-            m   = d_internal_complex_power_rescaled_c_ldbl(m);
+            m   = d_internal_complex_power_rescaled_ldbl(m);
         }
 
         // far past either end: the clamp keeps e in a long
@@ -1088,40 +1088,40 @@ d_internal_complex_pow_int_pairs_c_ldbl(
 
     if (_n < 0)
     {
-        m   = d_internal_complex_power_inverse_c_ldbl(m);
+        m   = d_internal_complex_power_inverse_ldbl(m);
         m.e = -m.e;
     }
 
     return m;
 }
 
-// d_internal_complex_pow_int_c_ldbl
+// d_internal_complex_pow_int_pure_ldbl
 //   _z^_n, _z finite and not 0, _n an int not 0: the pairs of
-// d_internal_complex_pow_int_pairs_c_ldbl, each part rounded once
-// (d_internal_complex_scale_pair_c_ldbl), into the subnormals and past the
+// d_internal_complex_pow_int_pairs_ldbl, each part rounded once
+// (d_internal_complex_scale_pair_ldbl), into the subnormals and past the
 // largest finite value.
 D_MATH_FN_KERNEL struct dj_complex_ldbl
-d_internal_complex_pow_int_c_ldbl(
+d_internal_complex_pow_int_pure_ldbl(
     struct dj_complex_ldbl _z,
     int                    _n
 )
 {
-    const struct dj_internal_complex_power_c_ldbl m =
-        d_internal_complex_pow_int_pairs_c_ldbl(_z, _n);
+    const struct dj_internal_complex_power_ldbl m =
+        d_internal_complex_pow_int_pairs_ldbl(_z, _n);
 
     return d_internal_complex_make_ldbl(
-        d_internal_complex_scale_pair_c_ldbl(m.re, (int)m.e),
-        d_internal_complex_scale_pair_c_ldbl(m.im, (int)m.e));
+        d_internal_complex_scale_pair_ldbl(m.re, (int)m.e),
+        d_internal_complex_scale_pair_ldbl(m.im, (int)m.e));
 }
 
-// d_internal_complex_pow_c_ldbl
+// d_internal_complex_pow_kernel_pure_ldbl
 //   _z^_w, the principal value exp(w log z), with these exact: z^0 is 1 for
 // every z; a whole w, from -2^30 to 2^30, repeated squaring; a positive real
 // z to a real w the real pow, and a negative real or imaginary one |z|^w
 // times cos + i sin of w pi or w pi/2, by turns, so that (-4)^(1/2) is 2i;
 // 0^w is 0 for Re w > 0, +inf for a real w < 0, and NaNs otherwise.
 D_MATH_FN_KERNEL struct dj_complex_ldbl
-d_internal_complex_pow_c_ldbl(
+d_internal_complex_pow_kernel_pure_ldbl(
     struct dj_complex_ldbl _z,
     struct dj_complex_ldbl _w
 )
@@ -1152,14 +1152,14 @@ d_internal_complex_pow_c_ldbl(
     if (b == (long double)0)
     {
         // whole, of an int: repeated squaring of a finite z not 0
-        if ( (d_internal_complex_real_floor_c_ldbl(a) == a) &&
+        if ( (d_internal_complex_real_floor_ldbl(a) == a) &&
              (a >= (long double)-1073741824.0L) &&
              (a <= (long double)1073741824.0L) &&
              (d_internal_complex_finite_ldbl(_z)) &&
              ( (x != (long double)0) ||
                (y != (long double)0) ) )
         {
-            return d_internal_complex_pow_int_c_ldbl(_z, (int)a);
+            return d_internal_complex_pow_int_pure_ldbl(_z, (int)a);
         }
 
         // a real z
@@ -1168,15 +1168,15 @@ d_internal_complex_pow_c_ldbl(
             // a positive one: the real pow, the zero's sign by w's
             if (x > (long double)0)
             {
-                return d_internal_complex_make_ldbl(d_internal_complex_real_pow_c_ldbl(x, a),
+                return d_internal_complex_make_ldbl(d_internal_complex_real_pow_ldbl(x, a),
                                                 a * y);
             }
 
             // a negative one: |x|^w (cos + i sin)(w pi), the sign of pi y's
             if (x < (long double)0)
             {
-                const long double r = d_internal_complex_real_pow_c_ldbl(-x, a);
-                const struct dj_complex_ldbl c = d_internal_complex_turn_c_ldbl(
+                const long double r = d_internal_complex_real_pow_ldbl(-x, a);
+                const struct dj_complex_ldbl c = d_internal_complex_turn_pure_ldbl(
                     d_internal_math_negative_ldbl(y) ? -a : a);
 
                 return d_complex_mul_real_ldbl(c, r);
@@ -1188,8 +1188,8 @@ d_internal_complex_pow_c_ldbl(
              (y != (long double)0) &&
              (!d_internal_complex_is_inf_ldbl(y)) )
         {
-            const long double r = d_internal_complex_real_pow_c_ldbl(d_internal_complex_abs_ldbl(y), a);
-            const struct dj_complex_ldbl c = d_internal_complex_turn_c_ldbl(
+            const long double r = d_internal_complex_real_pow_ldbl(d_internal_complex_abs_ldbl(y), a);
+            const struct dj_complex_ldbl c = d_internal_complex_turn_pure_ldbl(
                 (y < (long double)0) ? (-a / (long double)2) : (a / (long double)2));
 
             return d_complex_mul_real_ldbl(c, r);
@@ -1215,15 +1215,15 @@ d_internal_complex_pow_c_ldbl(
         return d_internal_complex_make_ldbl(nan, nan);
     }
 
-    return d_internal_complex_pow_general_c_ldbl(_z, _w);
+    return d_internal_complex_pow_general_pure_ldbl(_z, _w);
 }
 
-// d_internal_complex_cosh_sinh_times_c_ldbl
+// d_internal_complex_cosh_sinh_times_pure_ldbl
 //   cosh(_x) _c and sinh(_x) _c at once, _x finite: past ln(MAX) both are
 // e^|x| / 2 times _c, by the exponential's scaled product, the sine's sign
 // x's.
 D_MATH_FN_KERNEL struct dj_complex_ldbl
-d_internal_complex_cosh_sinh_times_c_ldbl(
+d_internal_complex_cosh_sinh_times_pure_ldbl(
     long double _x,
     long double _c,
     long double _s
@@ -1234,14 +1234,14 @@ d_internal_complex_cosh_sinh_times_c_ldbl(
     // within range: cosh x _c and sinh x _s themselves
     if (ax <= ((long double)(LDBL_MAX_EXP - 1) * (long double)0.6931L))
     {
-        return d_internal_complex_make_ldbl(d_internal_complex_real_cosh_c_ldbl(_x) * _c,
-                                        d_internal_complex_real_sinh_c_ldbl(_x) * _s);
+        return d_internal_complex_make_ldbl(d_internal_complex_real_cosh_ldbl(_x) * _c,
+                                        d_internal_complex_real_sinh_ldbl(_x) * _s);
     }
 
     {
-        const long double half_c = d_internal_complex_exp_times_c_ldbl(ax,
+        const long double half_c = d_internal_complex_exp_times_pure_ldbl(ax,
                                                              _c / (long double)2);
-        const long double half_s = d_internal_complex_exp_times_c_ldbl(ax,
+        const long double half_s = d_internal_complex_exp_times_pure_ldbl(ax,
                                                              _s / (long double)2);
 
         return d_internal_complex_make_ldbl(half_c,
@@ -1249,11 +1249,11 @@ d_internal_complex_cosh_sinh_times_c_ldbl(
     }
 }
 
-// d_internal_complex_sinh_c_ldbl
+// d_internal_complex_sinh_kernel_pure_ldbl
 //   sinh _z = sinh x cos y + i cosh x sin y, Annex G's values (G.6.2.5) at
 // the infinities and NaNs: it is odd and conj(sinh z) = sinh(conj z).
 D_MATH_FN_KERNEL struct dj_complex_ldbl
-d_internal_complex_sinh_c_ldbl(
+d_internal_complex_sinh_kernel_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -1267,15 +1267,15 @@ d_internal_complex_sinh_c_ldbl(
         // y = 0: sinh x and y's zero
         if (y == (long double)0)
         {
-            return d_internal_complex_make_ldbl(d_internal_complex_real_sinh_c_ldbl(x), y);
+            return d_internal_complex_make_ldbl(d_internal_complex_real_sinh_ldbl(x), y);
         }
 
         {
             const struct dj_complex_ldbl ch =
-                d_internal_complex_cosh_sinh_times_c_ldbl(
+                d_internal_complex_cosh_sinh_times_pure_ldbl(
                     x,
-                    d_internal_complex_real_sin_c_ldbl(y),
-                    d_internal_complex_real_cos_c_ldbl(y));
+                    d_internal_complex_real_sin_ldbl(y),
+                    d_internal_complex_real_cos_ldbl(y));
 
             return d_internal_complex_make_ldbl(ch.part[1], ch.part[0]);
         }
@@ -1304,10 +1304,10 @@ d_internal_complex_sinh_c_ldbl(
         }
 
         // y finite: inf cis(y), the real part's sign x's
-        return d_internal_complex_make_ldbl(x * d_internal_complex_real_cos_c_ldbl(y),
+        return d_internal_complex_make_ldbl(x * d_internal_complex_real_cos_ldbl(y),
                                         d_internal_complex_copysign_ldbl(
                                             x, (long double)1) *
-                                        d_internal_complex_real_sin_c_ldbl(y));
+                                        d_internal_complex_real_sin_ldbl(y));
     }
 
     // x NaN: NaN + i0 for y = 0, else NaNs
@@ -1320,11 +1320,11 @@ d_internal_complex_sinh_c_ldbl(
     return d_internal_complex_make_ldbl(nan, nan);
 }
 
-// d_internal_complex_cosh_c_ldbl
+// d_internal_complex_cosh_kernel_pure_ldbl
 //   cosh _z = cosh x cos y + i sinh x sin y, Annex G's values (G.6.2.4) at
 // the infinities and NaNs: it is even and conj(cosh z) = cosh(conj z).
 D_MATH_FN_KERNEL struct dj_complex_ldbl
-d_internal_complex_cosh_c_ldbl(
+d_internal_complex_cosh_kernel_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -1338,13 +1338,13 @@ d_internal_complex_cosh_c_ldbl(
         // y = 0: cosh x and the zero x y gives
         if (y == (long double)0)
         {
-            return d_internal_complex_make_ldbl(d_internal_complex_real_cosh_c_ldbl(x), x * y);
+            return d_internal_complex_make_ldbl(d_internal_complex_real_cosh_ldbl(x), x * y);
         }
 
-        return d_internal_complex_cosh_sinh_times_c_ldbl(
+        return d_internal_complex_cosh_sinh_times_pure_ldbl(
             x,
-            d_internal_complex_real_cos_c_ldbl(y),
-            d_internal_complex_real_sin_c_ldbl(y));
+            d_internal_complex_real_cos_ldbl(y),
+            d_internal_complex_real_sin_ldbl(y));
     }
 
     // x 0, y infinite or NaN: NaN + i0
@@ -1374,8 +1374,8 @@ d_internal_complex_cosh_c_ldbl(
         }
 
         // y finite: +inf cis(y), the sine's term signed by x
-        return d_internal_complex_make_ldbl(inf * d_internal_complex_real_cos_c_ldbl(y),
-                                        x * d_internal_complex_real_sin_c_ldbl(y));
+        return d_internal_complex_make_ldbl(inf * d_internal_complex_real_cos_ldbl(y),
+                                        x * d_internal_complex_real_sin_ldbl(y));
     }
 
     // x NaN: NaN + i0 for y = 0, else NaNs
@@ -1387,7 +1387,7 @@ d_internal_complex_cosh_c_ldbl(
     return d_internal_complex_make_ldbl(nan, nan);
 }
 
-// d_internal_complex_tanh_c_ldbl
+// d_internal_complex_tanh_kernel_pure_ldbl
 //   tanh _z by Kahan's formula: t = tan y, b = 1 + t^2, s = sinh x, r =
 // sqrt(1 + s^2), tanh z = (b r s + i t) / (1 + b s^2); past (P + 4) ln 2 / 2,
 // where tanh x is +-1 in the type, +-1 + i 4 sin y cos y e^(-2|x|). Annex G's
@@ -1395,7 +1395,7 @@ d_internal_complex_cosh_c_ldbl(
 // tanh(conj z), +inf + iy gives 1 + i0 sin 2y, +-0 + i(inf or NaN) +-0 +
 // iNaN.
 D_MATH_FN_KERNEL struct dj_complex_ldbl
-d_internal_complex_tanh_c_ldbl(
+d_internal_complex_tanh_kernel_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -1418,7 +1418,7 @@ d_internal_complex_tanh_c_ldbl(
             one,
             d_internal_complex_copysign_ldbl(
                 (long double)0,
-                d_internal_complex_real_sin_c_ldbl(y) * d_internal_complex_real_cos_c_ldbl(y)));
+                d_internal_complex_real_sin_ldbl(y) * d_internal_complex_real_cos_ldbl(y)));
     }
 
     // y infinite or NaN, x finite: +-0 + iNaN for x 0, else NaNs
@@ -1447,24 +1447,24 @@ d_internal_complex_tanh_c_ldbl(
     // y = 0: tanh x and y's zero
     if (y == (long double)0)
     {
-        return d_internal_complex_make_ldbl(d_internal_complex_real_tanh_c_ldbl(x), y);
+        return d_internal_complex_make_ldbl(d_internal_complex_real_tanh_ldbl(x), y);
     }
 
     // far from 0: +-1 + i 4 sin y cos y e^(-2|x|)
     if (d_internal_complex_abs_ldbl(x) > ((long double)(LDBL_MANT_DIG + 4) * (long double)0.3466L))
     {
-        const long double e = d_internal_complex_real_exp_c_ldbl((long double)-2 * d_internal_complex_abs_ldbl(x));
+        const long double e = d_internal_complex_real_exp_ldbl((long double)-2 * d_internal_complex_abs_ldbl(x));
 
         return d_internal_complex_make_ldbl(
             (x < (long double)0) ? (long double)-1 : (long double)1,
-            (((long double)4 * d_internal_complex_real_sin_c_ldbl(y)) * d_internal_complex_real_cos_c_ldbl(y)) * e);
+            (((long double)4 * d_internal_complex_real_sin_ldbl(y)) * d_internal_complex_real_cos_ldbl(y)) * e);
     }
 
     {
-        const long double t     = d_internal_complex_real_tan_c_ldbl(y);
+        const long double t     = d_internal_complex_real_tan_ldbl(y);
         const long double beta  = (long double)1 + (t * t);
-        const long double s     = d_internal_complex_real_sinh_c_ldbl(x);
-        const long double rho   = d_internal_complex_real_sqrt_c_ldbl((long double)1 + (s * s));
+        const long double s     = d_internal_complex_real_sinh_ldbl(x);
+        const long double rho   = d_internal_complex_real_sqrt_ldbl((long double)1 + (s * s));
         const long double denom = (long double)1 + ((beta * s) * s);
 
         return d_internal_complex_make_ldbl(((beta * rho) * s) / denom,
@@ -1472,12 +1472,12 @@ d_internal_complex_tanh_c_ldbl(
     }
 }
 
-// d_internal_complex_half_excess_c_ldbl
+// d_internal_complex_half_excess_pure_ldbl
 //   f(_a, _b) of Hull, Fairgrieve and Tang, with _h = hypot(_a, _b): half of
 // _h - _b, written so that it never subtracts nearly equal values: (_h - _b)
 // / 2 for _b < 0, _a / 2 for _b = 0, and _a^2 / (_h + _b) / 2 otherwise.
 D_MATH_FN_KERNEL long double
-d_internal_complex_half_excess_c_ldbl(
+d_internal_complex_half_excess_pure_ldbl(
     long double _a,
     long double _b,
     long double _h
@@ -1497,11 +1497,11 @@ d_internal_complex_half_excess_c_ldbl(
 }
 
 // dj_internal_complex_hard_work_ldbl
-//   struct: what dj_internal_complex_hard_work_c_ldbl finds of z = x + iy, x
+//   struct: what d_internal_complex_hard_work_of_ldbl finds of z = x + iy, x
 // and y nonnegative: the real part of asinh z (rx), and the imaginary
 // part's two ways, B = y / A where it is usable, else the arguments of an
 // atan2.
-struct dj_internal_complex_hard_work_c_ldbl
+struct dj_internal_complex_hard_work_ldbl
 {
     long double  rx;           // Re asinh(x + iy) = log(A + sqrt(A^2 - 1))
     bool b_is_usable;  // whether asin(B) gives the imaginary part
@@ -1510,27 +1510,27 @@ struct dj_internal_complex_hard_work_c_ldbl
     long double  new_y;        // y, scaled with it
 };
 
-// d_internal_complex_hard_work_of_c_ldbl
+// d_internal_complex_hard_work_of_pure_ldbl
 //   Hull, Fairgrieve and Tang's A and B of x + iy, x and y nonnegative and
 // finite, below 1/EPSILON: R = |z + i|, S = |z - i|, A = (R + S) / 2 and B =
 // y / A, so that asinh z = log(A + sqrt(A^2 - 1)) + i asin B, with A - 1
 // and A - y written to keep their accuracy where A is near 1 or y, as
 // FreeBSD's catrig.c writes them: A below 10 takes log1p of A - 1, B past
 // 0.6417 takes atan2 of y and sqrt(A^2 - y^2).
-D_MATH_FN_KERNEL struct dj_internal_complex_hard_work_c_ldbl
-d_internal_complex_hard_work_of_c_ldbl(
+D_MATH_FN_KERNEL struct dj_internal_complex_hard_work_ldbl
+d_internal_complex_hard_work_of_pure_ldbl(
     long double _x,
     long double _y
 )
 {
     const long double eps          = LDBL_EPSILON;
     const long double four_sqrt_min = d_internal_math_pow2_ldbl(((LDBL_MIN_EXP - 1) / 2) + 2);
-    const long double r            = d_internal_complex_real_hypot_c_ldbl(_x, _y + (long double)1);
-    const long double s            = d_internal_complex_real_hypot_c_ldbl(_x, _y - (long double)1);
+    const long double r            = d_internal_complex_real_hypot_ldbl(_x, _y + (long double)1);
+    const long double s            = d_internal_complex_real_hypot_ldbl(_x, _y - (long double)1);
     const long double a0           = (r + s) / (long double)2;
     // A >= 1 in exact arithmetic; so it is made here
     const long double a            = (a0 < (long double)1) ? (long double)1 : a0;
-    struct dj_internal_complex_hard_work_c_ldbl result =
+    struct dj_internal_complex_hard_work_ldbl result =
         { (long double)0, false, (long double)0, (long double)0, (long double)0 };
 
     // the real part
@@ -1540,33 +1540,33 @@ d_internal_complex_hard_work_of_c_ldbl(
              (_x < ((eps * eps) / (long double)128)) )
         {
             // A - 1 of order x / 2, A = 1 inexactly
-            result.rx = d_internal_complex_real_sqrt_c_ldbl(_x);
+            result.rx = d_internal_complex_real_sqrt_ldbl(_x);
         }
         else if (_x >= (eps * d_internal_complex_abs_ldbl(_y - (long double)1)))
         {
             const long double am1 =
-                d_internal_complex_half_excess_c_ldbl(_x, (long double)1 + _y, r) +
-                d_internal_complex_half_excess_c_ldbl(_x, (long double)1 - _y, s);
+                d_internal_complex_half_excess_pure_ldbl(_x, (long double)1 + _y, r) +
+                d_internal_complex_half_excess_pure_ldbl(_x, (long double)1 - _y, s);
 
-            result.rx = d_internal_complex_real_log1p_c_ldbl(
-                am1 + d_internal_complex_real_sqrt_c_ldbl(am1 * (a + (long double)1)));
+            result.rx = d_internal_complex_real_log1p_ldbl(
+                am1 + d_internal_complex_real_sqrt_ldbl(am1 * (a + (long double)1)));
         }
         else if (_y < (long double)1)
         {
-            result.rx = _x / d_internal_complex_real_sqrt_c_ldbl(((long double)1 - _y) *
+            result.rx = _x / d_internal_complex_real_sqrt_ldbl(((long double)1 - _y) *
                                                 ((long double)1 + _y));
         }
         else
         {
-            result.rx = d_internal_complex_real_log1p_c_ldbl(
+            result.rx = d_internal_complex_real_log1p_ldbl(
                 (_y - (long double)1) +
-                d_internal_complex_real_sqrt_c_ldbl((_y - (long double)1) * (_y + (long double)1)));
+                d_internal_complex_real_sqrt_ldbl((_y - (long double)1) * (_y + (long double)1)));
         }
     }
     else
     {
-        result.rx = d_internal_complex_real_log_c_ldbl(
-            a + d_internal_complex_real_sqrt_c_ldbl((a * a) - (long double)1));
+        result.rx = d_internal_complex_real_log_ldbl(
+            a + d_internal_complex_real_sqrt_ldbl((a * a) - (long double)1));
     }
 
     result.new_y = _y;
@@ -1592,29 +1592,29 @@ d_internal_complex_hard_work_of_c_ldbl(
         if ( (_y == (long double)1) &&
              (_x < (eps / (long double)128)) )
         {
-            result.sqrt_a2my2 = d_internal_complex_real_sqrt_c_ldbl(_x) *
-                                d_internal_complex_real_sqrt_c_ldbl((a + _y) / (long double)2);
+            result.sqrt_a2my2 = d_internal_complex_real_sqrt_ldbl(_x) *
+                                d_internal_complex_real_sqrt_ldbl((a + _y) / (long double)2);
         }
         else if (_x >= (eps * d_internal_complex_abs_ldbl(_y - (long double)1)))
         {
             const long double amy =
-                d_internal_complex_half_excess_c_ldbl(_x, _y + (long double)1, r) +
-                d_internal_complex_half_excess_c_ldbl(_x, _y - (long double)1, s);
+                d_internal_complex_half_excess_pure_ldbl(_x, _y + (long double)1, r) +
+                d_internal_complex_half_excess_pure_ldbl(_x, _y - (long double)1, s);
 
-            result.sqrt_a2my2 = d_internal_complex_real_sqrt_c_ldbl(amy * (a + _y));
+            result.sqrt_a2my2 = d_internal_complex_real_sqrt_ldbl(amy * (a + _y));
         }
         else if (_y > (long double)1)
         {
             const long double lift = (long double)4 / (eps * eps);
 
             result.sqrt_a2my2 = ((_x * lift) * _y) /
-                                d_internal_complex_real_sqrt_c_ldbl((_y + (long double)1) *
+                                d_internal_complex_real_sqrt_ldbl((_y + (long double)1) *
                                                    (_y - (long double)1));
             result.new_y      = _y * lift;
         }
         else
         {
-            result.sqrt_a2my2 = d_internal_complex_real_sqrt_c_ldbl(((long double)1 - _y) *
+            result.sqrt_a2my2 = d_internal_complex_real_sqrt_ldbl(((long double)1 - _y) *
                                                    ((long double)1 + _y));
         }
     }
@@ -1622,26 +1622,26 @@ d_internal_complex_hard_work_of_c_ldbl(
     return result;
 }
 
-// d_internal_complex_log_large_c_ldbl
+// d_internal_complex_log_large_pure_ldbl
 //   log _z for |_z| past 1/EPSILON and finite, without hypot's overflow:
 // past half the range both parts halved and ln 2 added, as for log |z|.
 D_MATH_FN_KERNEL struct dj_complex_ldbl
-d_internal_complex_log_large_c_ldbl(
+d_internal_complex_log_large_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_make_ldbl(
-        d_internal_complex_log_modulus_c_ldbl(_z.part[0], _z.part[1]),
-        d_internal_complex_real_atan2_c_ldbl(_z.part[1], _z.part[0]));
+        d_internal_complex_log_modulus_pure_ldbl(_z.part[0], _z.part[1]),
+        d_internal_complex_real_atan2_ldbl(_z.part[1], _z.part[0]));
 }
 
-// d_internal_complex_asinh_c_ldbl
+// d_internal_complex_asinh_kernel_pure_ldbl
 //   asinh _z: Hull, Fairgrieve and Tang's algorithm, as FreeBSD's catrig.c
 // has it, on |x| and |y|, the signs put back: past 1/EPSILON log(2z) by the
 // logarithm of large values; below sqrt(6 EPSILON) / 4 in both parts z
 // itself; and Annex G's values (G.6.2.2) at the infinities and NaNs.
 D_MATH_FN_KERNEL struct dj_complex_ldbl
-d_internal_complex_asinh_c_ldbl(
+d_internal_complex_asinh_kernel_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -1680,7 +1680,7 @@ d_internal_complex_asinh_c_ldbl(
     if ( (ax > recip_eps) ||
          (ay > recip_eps) )
     {
-        const struct dj_complex_ldbl w = d_internal_complex_log_large_c_ldbl(
+        const struct dj_complex_ldbl w = d_internal_complex_log_large_pure_ldbl(
             d_internal_math_negative_ldbl(x) ? d_complex_neg_ldbl(_z) : _z);
 
         return d_internal_complex_make_ldbl(
@@ -1693,30 +1693,30 @@ d_internal_complex_asinh_c_ldbl(
     // 0, and values whose next term lies below their last place
     if ( ( (x == (long double)0) &&
            (y == (long double)0) ) ||
-         ( (ax < (d_internal_complex_real_sqrt_c_ldbl((long double)6 * LDBL_EPSILON) / (long double)4)) &&
-           (ay < (d_internal_complex_real_sqrt_c_ldbl((long double)6 * LDBL_EPSILON) / (long double)4)) ) )
+         ( (ax < (d_internal_complex_real_sqrt_ldbl((long double)6 * LDBL_EPSILON) / (long double)4)) &&
+           (ay < (d_internal_complex_real_sqrt_ldbl((long double)6 * LDBL_EPSILON) / (long double)4)) ) )
     {
         return _z;
     }
 
     {
-        const struct dj_internal_complex_hard_work_c_ldbl h =
-            d_internal_complex_hard_work_of_c_ldbl(ax, ay);
+        const struct dj_internal_complex_hard_work_ldbl h =
+            d_internal_complex_hard_work_of_pure_ldbl(ax, ay);
         const long double ry = h.b_is_usable
-                           ? d_internal_complex_real_asin_c_ldbl(h.b)
-                           : d_internal_complex_real_atan2_c_ldbl(h.new_y, h.sqrt_a2my2);
+                           ? d_internal_complex_real_asin_ldbl(h.b)
+                           : d_internal_complex_real_atan2_ldbl(h.new_y, h.sqrt_a2my2);
 
         return d_internal_complex_make_ldbl(d_internal_complex_copysign_ldbl(h.rx, x),
                                         d_internal_complex_copysign_ldbl(ry, y));
     }
 }
 
-// d_internal_complex_acos_c_ldbl
+// d_internal_complex_acos_kernel_pure_ldbl
 //   acos _z: Hull, Fairgrieve and Tang's algorithm on |y| and |x|, as
 // FreeBSD's catrig.c has it: the real part from B or atan2, signed by x, the
 // imaginary part -sign(y) Re asinh; and Annex G's values (G.6.1.1).
 D_MATH_FN_KERNEL struct dj_complex_ldbl
-d_internal_complex_acos_c_ldbl(
+d_internal_complex_acos_kernel_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -1760,7 +1760,7 @@ d_internal_complex_acos_c_ldbl(
     if ( (ax > recip_eps) ||
          (ay > recip_eps) )
     {
-        const struct dj_complex_ldbl w = d_internal_complex_log_large_c_ldbl(_z);
+        const struct dj_complex_ldbl w = d_internal_complex_log_large_pure_ldbl(_z);
         const long double rx = d_internal_complex_abs_ldbl(w.part[1]);
         const long double ry = w.part[0] +
                        (long double)0.693147180559945309417232121458176568L;
@@ -1776,34 +1776,34 @@ d_internal_complex_acos_c_ldbl(
     }
 
     // near 0: pi/2 - x - iy
-    if ( (ax < (d_internal_complex_real_sqrt_c_ldbl((long double)6 * LDBL_EPSILON) / (long double)4)) &&
-         (ay < (d_internal_complex_real_sqrt_c_ldbl((long double)6 * LDBL_EPSILON) / (long double)4)) )
+    if ( (ax < (d_internal_complex_real_sqrt_ldbl((long double)6 * LDBL_EPSILON) / (long double)4)) &&
+         (ay < (d_internal_complex_real_sqrt_ldbl((long double)6 * LDBL_EPSILON) / (long double)4)) )
     {
         return d_internal_complex_make_ldbl(pio2 - x, -y);
     }
 
     {
-        const struct dj_internal_complex_hard_work_c_ldbl h =
-            d_internal_complex_hard_work_of_c_ldbl(ay, ax);
+        const struct dj_internal_complex_hard_work_ldbl h =
+            d_internal_complex_hard_work_of_pure_ldbl(ay, ax);
         const long double rx = h.b_is_usable
-                           ? d_internal_complex_real_acos_c_ldbl(sx ? -h.b : h.b)
-                           : d_internal_complex_real_atan2_c_ldbl(h.sqrt_a2my2,
+                           ? d_internal_complex_real_acos_ldbl(sx ? -h.b : h.b)
+                           : d_internal_complex_real_atan2_ldbl(h.sqrt_a2my2,
                                                  sx ? -h.new_y : h.new_y);
 
         return d_internal_complex_make_ldbl(rx, sy ? h.rx : -h.rx);
     }
 }
 
-// d_internal_complex_acosh_c_ldbl
+// d_internal_complex_acosh_kernel_pure_ldbl
 //   acosh _z from acos _z, as FreeBSD's catrig.c takes it: i acos z or
 // -i acos z, whichever has a nonnegative real part, and Annex G's values
 // (G.6.2.1) where a part is a NaN.
 D_MATH_FN_KERNEL struct dj_complex_ldbl
-d_internal_complex_acosh_c_ldbl(
+d_internal_complex_acosh_kernel_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
-    const struct dj_complex_ldbl w = d_internal_complex_acos_c_ldbl(_z);
+    const struct dj_complex_ldbl w = d_internal_complex_acos_kernel_pure_ldbl(_z);
     const long double rx = w.part[0];
     const long double ry = w.part[1];
 
@@ -1837,7 +1837,7 @@ d_internal_complex_acosh_c_ldbl(
 // their high parts summed with -1 exactly, so that the cancellation near
 // the unit circle loses nothing but the last rounding.
 D_MATH_FN long double
-d_internal_complex_one_less_squares_c_ldbl(
+d_internal_complex_one_less_squares_pure_ldbl(
     long double _a,
     long double _b
 )
@@ -1854,14 +1854,14 @@ d_internal_complex_one_less_squares_c_ldbl(
     return t2.high + ((t1.low + t2.low) - (aa.low + bb.low));
 }
 
-// d_internal_complex_atanh_c_ldbl
+// d_internal_complex_atanh_kernel_pure_ldbl
 //   atanh _z: as FreeBSD's catrig.c has it, Kahan's formulas - Re =
 // log1p(4|x| / ((|x| - 1)^2 + y^2)) / 4, Im = atan2(2|y|, 1 - x^2 - y^2) / 2
 // - the second's 1 - x^2 - y^2 here taken exactly; far from 0, Re (1/z) +
 // i(+-pi/2), by the quotient; near 0, z itself; and Annex G's values
 // (G.6.2.3) at the infinities and NaNs.
 D_MATH_FN_KERNEL struct dj_complex_ldbl
-d_internal_complex_atanh_c_ldbl(
+d_internal_complex_atanh_kernel_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -1879,13 +1879,13 @@ d_internal_complex_atanh_c_ldbl(
     if ( (y == (long double)0) &&
          (ax <= (long double)1) )
     {
-        return d_internal_complex_make_ldbl(d_internal_complex_real_atanh_c_ldbl(x), y);
+        return d_internal_complex_make_ldbl(d_internal_complex_real_atanh_ldbl(x), y);
     }
 
     // the imaginary axis: x's zero and atan y, as accurate as atan
     if (x == (long double)0)
     {
-        return d_internal_complex_make_ldbl(x, d_internal_complex_real_atan_c_ldbl(y));
+        return d_internal_complex_make_ldbl(x, d_internal_complex_real_atan_ldbl(y));
     }
 
     // a NaN part
@@ -1924,8 +1924,8 @@ d_internal_complex_atanh_c_ldbl(
     }
 
     // near 0: z itself
-    if ( (ax < (d_internal_complex_real_sqrt_c_ldbl((long double)3 * eps) / (long double)2)) &&
-         (ay < (d_internal_complex_real_sqrt_c_ldbl((long double)3 * eps) / (long double)2)) )
+    if ( (ax < (d_internal_complex_real_sqrt_ldbl((long double)3 * eps) / (long double)2)) &&
+         (ay < (d_internal_complex_real_sqrt_ldbl((long double)3 * eps) / (long double)2)) )
     {
         return _z;
     }
@@ -1938,7 +1938,7 @@ d_internal_complex_atanh_c_ldbl(
         if ( (ax == (long double)1) &&
              (ay < eps) )
         {
-            rx = (ln2 - d_internal_complex_real_log_c_ldbl(ay)) / (long double)2;
+            rx = (ln2 - d_internal_complex_real_log_ldbl(ay)) / (long double)2;
         }
         else
         {
@@ -1947,19 +1947,19 @@ d_internal_complex_atanh_c_ldbl(
                                  ? (xm1 * xm1)
                                  : ((xm1 * xm1) + (ay * ay));
 
-            rx = d_internal_complex_real_log1p_c_ldbl(((long double)4 * ax) / sum2) / (long double)4;
+            rx = d_internal_complex_real_log1p_ldbl(((long double)4 * ax) / sum2) / (long double)4;
         }
 
         // the imaginary part
         if (ax == (long double)1)
         {
-            ry = d_internal_complex_real_atan2_c_ldbl((long double)2, -ay) / (long double)2;
+            ry = d_internal_complex_real_atan2_ldbl((long double)2, -ay) / (long double)2;
         }
         else
         {
-            ry = d_internal_complex_real_atan2_c_ldbl(
+            ry = d_internal_complex_real_atan2_ldbl(
                      (long double)2 * ay,
-                     d_internal_complex_one_less_squares_c_ldbl(ax, ay)) /
+                     d_internal_complex_one_less_squares_pure_ldbl(ax, ay)) /
                  (long double)2;
         }
 
@@ -1968,56 +1968,56 @@ d_internal_complex_atanh_c_ldbl(
     }
 }
 
-// d_internal_complex_sin_c_ldbl, d_internal_complex_cos_c_ldbl,
-// d_internal_complex_tan_c_ldbl
+// d_internal_complex_sin_kernel_pure_ldbl, d_internal_complex_cos_kernel_pure_ldbl,
+// d_internal_complex_tan_kernel_pure_ldbl
 //   sin z = -i sinh(iz), cos z = cosh(iz), tan z = -i tanh(iz): Annex G's
 // definitions (G.6, its first paragraph), so that their special values are
 // the hyperbolic functions' turned.
 D_MATH_FN_KERNEL struct dj_complex_ldbl
-d_internal_complex_sin_c_ldbl(
+d_internal_complex_sin_kernel_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_unturned_ldbl(
-        d_internal_complex_sinh_c_ldbl(d_internal_complex_turned_ldbl(_z)));
+        d_internal_complex_sinh_kernel_pure_ldbl(d_internal_complex_turned_ldbl(_z)));
 }
 
 D_MATH_FN_KERNEL struct dj_complex_ldbl
-d_internal_complex_cos_c_ldbl(
+d_internal_complex_cos_kernel_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
-    return d_internal_complex_cosh_c_ldbl(d_internal_complex_turned_ldbl(_z));
+    return d_internal_complex_cosh_kernel_pure_ldbl(d_internal_complex_turned_ldbl(_z));
 }
 
 D_MATH_FN_KERNEL struct dj_complex_ldbl
-d_internal_complex_tan_c_ldbl(
+d_internal_complex_tan_kernel_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_unturned_ldbl(
-        d_internal_complex_tanh_c_ldbl(d_internal_complex_turned_ldbl(_z)));
+        d_internal_complex_tanh_kernel_pure_ldbl(d_internal_complex_turned_ldbl(_z)));
 }
 
-// d_internal_complex_asin_c_ldbl, d_internal_complex_atan_c_ldbl
+// d_internal_complex_asin_kernel_pure_ldbl, d_internal_complex_atan_kernel_pure_ldbl
 //   asin z = -i asinh(iz) and atan z = -i atanh(iz), each the swapped
 // function of the swapped argument (Annex G, G.6).
 D_MATH_FN_KERNEL struct dj_complex_ldbl
-d_internal_complex_asin_c_ldbl(
+d_internal_complex_asin_kernel_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_swapped_ldbl(
-        d_internal_complex_asinh_c_ldbl(d_internal_complex_swapped_ldbl(_z)));
+        d_internal_complex_asinh_kernel_pure_ldbl(d_internal_complex_swapped_ldbl(_z)));
 }
 
 D_MATH_FN_KERNEL struct dj_complex_ldbl
-d_internal_complex_atan_c_ldbl(
+d_internal_complex_atan_kernel_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_swapped_ldbl(
-        d_internal_complex_atanh_c_ldbl(d_internal_complex_swapped_ldbl(_z)));
+        d_internal_complex_atanh_kernel_pure_ldbl(d_internal_complex_swapped_ldbl(_z)));
 }
 
 // The five functions C99 has only for real arguments, of a complex one:
@@ -2028,10 +2028,10 @@ d_internal_complex_atan_c_ldbl(
 // this one is a form of: clog's for log2, log10 and log1p, cexp's for exp2
 // and expm1 (G.6.3.1, G.6.3.2).
 
-// d_internal_complex_times_pair_c_ldbl
+// d_internal_complex_times_pair_ldbl
 //   _p _k rounded once, _p and _k pairs: a zero _p its own zero, of its sign.
 D_MATH_FN_KERNEL long double
-d_internal_complex_times_pair_c_ldbl(
+d_internal_complex_times_pair_ldbl(
     struct dj_internal_math_pair_ldbl _p,
     struct dj_internal_math_pair_ldbl _k
 )
@@ -2045,7 +2045,7 @@ d_internal_complex_times_pair_c_ldbl(
     return d_internal_math_pair_product_ldbl(_p, _k).high;
 }
 
-// d_internal_complex_arg_pair_c_ldbl
+// d_internal_complex_arg_pair_ldbl
 //   arg(_x + i _y) as a pair, neither part a NaN: an infinite part taken as
 // +-1 and a finite one beside it as a zero of its sign, so that the angle is
 // atan2's at the infinities (G.6.3.2); on the real axis 0 for a positive x
@@ -2053,7 +2053,7 @@ d_internal_complex_times_pair_c_ldbl(
 // its pair holds it; else the arc-tangent's pair (tangent.h's section 1.3);
 // y's sign last, a zero's among them.
 D_MATH_FN_KERNEL struct dj_internal_math_pair_ldbl
-d_internal_complex_arg_pair_c_ldbl(
+d_internal_complex_arg_pair_ldbl(
     long double _x,
     long double _y
 )
@@ -2099,7 +2099,7 @@ d_internal_complex_arg_pair_c_ldbl(
     return result;
 }
 
-// d_internal_complex_log_in_c_ldbl
+// d_internal_complex_log_in_ldbl
 //   log _z / ln 2 for _ten false, log _z / ln 10 for _ten true: log |z| and
 // arg z as pairs, each times 1/ln b as a pair - a head of 32 bits, exact as
 // written, and the rest, as exponential.h's section 1.4 holds them - and
@@ -2108,7 +2108,7 @@ d_internal_complex_arg_pair_c_ldbl(
 // infinite part, clog's real part, -inf or +inf, and atan2's angle over ln
 // b; at a NaN, clog's NaNs.
 D_MATH_FN_KERNEL struct dj_complex_ldbl
-d_internal_complex_log_in_c_ldbl(
+d_internal_complex_log_in_ldbl(
     struct dj_complex_ldbl _z,
     bool                   _ten
 )
@@ -2128,7 +2128,7 @@ d_internal_complex_log_in_c_ldbl(
     if ( (x != x) ||
          (y != y) )
     {
-        return d_internal_complex_log_c_ldbl(_z);
+        return d_internal_complex_log_kernel_pure_ldbl(_z);
     }
 
     // zero or an infinite part: log |z| is -inf or +inf
@@ -2136,12 +2136,12 @@ d_internal_complex_log_in_c_ldbl(
            (y == (long double)0) ) ||
          (!d_internal_complex_finite_ldbl(_z)) )
     {
-        const long double size = d_internal_complex_real_hypot_c_ldbl(x, y);
+        const long double size = d_internal_complex_real_hypot_ldbl(x, y);
 
         return d_internal_complex_make_ldbl(
-            d_internal_complex_real_log_c_ldbl(size),
-            d_internal_complex_times_pair_c_ldbl(
-                d_internal_complex_arg_pair_c_ldbl(x, y), k));
+            d_internal_complex_real_log_ldbl(size),
+            d_internal_complex_times_pair_ldbl(
+                d_internal_complex_arg_pair_ldbl(x, y), k));
     }
 
     // an axis: |z| a part's magnitude, the real function's logarithm of it
@@ -2152,38 +2152,38 @@ d_internal_complex_log_in_c_ldbl(
                                                                   : y);
 
         return d_internal_complex_make_ldbl(
-            _ten ? d_internal_complex_real_log10_c_ldbl(m)
-                 : d_internal_complex_real_log2_c_ldbl(m),
-            d_internal_complex_times_pair_c_ldbl(
-                d_internal_complex_arg_pair_c_ldbl(x, y), k));
+            _ten ? d_internal_complex_real_log10_ldbl(m)
+                 : d_internal_complex_real_log2_ldbl(m),
+            d_internal_complex_times_pair_ldbl(
+                d_internal_complex_arg_pair_ldbl(x, y), k));
     }
 
     return d_internal_complex_make_ldbl(
-        d_internal_complex_times_pair_c_ldbl(
-            d_internal_complex_log_modulus_pair_c_ldbl(x, (long double)0, y), k),
-        d_internal_complex_times_pair_c_ldbl(
-            d_internal_complex_arg_pair_c_ldbl(x, y), k));
+        d_internal_complex_times_pair_ldbl(
+            d_internal_complex_log_modulus_pair_ldbl(x, (long double)0, y), k),
+        d_internal_complex_times_pair_ldbl(
+            d_internal_complex_arg_pair_ldbl(x, y), k));
 }
 
-// d_internal_complex_log2_c_ldbl, d_internal_complex_log10_c_ldbl
+// d_internal_complex_log2_ldbl, d_internal_complex_log10_ldbl
 //   log2 _z and log10 _z (above).
 D_MATH_FN_KERNEL struct dj_complex_ldbl
-d_internal_complex_log2_c_ldbl(
+d_internal_complex_log2_ldbl(
     struct dj_complex_ldbl _z
 )
 {
-    return d_internal_complex_log_in_c_ldbl(_z, false);
+    return d_internal_complex_log_in_ldbl(_z, false);
 }
 
 D_MATH_FN_KERNEL struct dj_complex_ldbl
-d_internal_complex_log10_c_ldbl(
+d_internal_complex_log10_ldbl(
     struct dj_complex_ldbl _z
 )
 {
-    return d_internal_complex_log_in_c_ldbl(_z, true);
+    return d_internal_complex_log_in_ldbl(_z, true);
 }
 
-// d_internal_complex_log1p_c_ldbl
+// d_internal_complex_log1p_ldbl
 //   log(1 + _z), 1 + z never rounded: 1 + x is the pair two-sum gives, and
 // its arc-tangent with y the pair's to first order in its low part. log |1 +
 // z| is half the logarithm of |1 + z|^2 = 1 + w, w = 2x + x^2 + y^2 summed
@@ -2195,7 +2195,7 @@ d_internal_complex_log10_c_ldbl(
 // by under 2^-(P+1) of it. At an infinite or NaN part, clog's value at 1 +
 // z; at z = -1, -inf with y's zero.
 D_MATH_FN_KERNEL struct dj_complex_ldbl
-d_internal_complex_log1p_c_ldbl(
+d_internal_complex_log1p_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -2206,7 +2206,7 @@ d_internal_complex_log1p_c_ldbl(
     // an infinite or NaN part: clog of 1 + z, which keeps it
     if (!d_internal_complex_finite_ldbl(_z))
     {
-        return d_internal_complex_log_c_ldbl(
+        return d_internal_complex_log_kernel_pure_ldbl(
             d_internal_complex_make_ldbl(x + (long double)1, y));
     }
 
@@ -2230,7 +2230,7 @@ d_internal_complex_log1p_c_ldbl(
         if ( (ax >= big) ||
              (ay >= big) )
         {
-            half = d_internal_complex_log_modulus_pair_c_ldbl(u.high, (long double)0,
+            half = d_internal_complex_log_modulus_pair_ldbl(u.high, (long double)0,
                                                             y);
         }
         else
@@ -2281,7 +2281,7 @@ d_internal_complex_log1p_c_ldbl(
             }
             else
             {
-                half = d_internal_complex_log_modulus_pair_c_ldbl(u.high,
+                half = d_internal_complex_log_modulus_pair_ldbl(u.high,
                                                                 u.low, y);
             }
         }
@@ -2324,7 +2324,7 @@ d_internal_complex_log1p_c_ldbl(
     }
 }
 
-// d_internal_complex_sin_cos_series_c_ldbl
+// d_internal_complex_sin_cos_series_ldbl
 //   sin _r and cos _r as pairs, |_r| <= pi/4 (a last place past it does no
 // harm), in the struct's sine and cosine, its quadrant 0: their Taylor series
 // in pairs, z = r^2 - sin r = r (1 + z (-1/6 + z (1/120 + ... + z (1/11! + z
@@ -2335,7 +2335,7 @@ d_internal_complex_log1p_c_ldbl(
 // long double: where two such values are subtracted, as e^z - 1 subtracts
 // them, the difference keeps that precision.
 D_MATH_FN_KERNEL struct dj_internal_math_sin_cos_ldbl
-d_internal_complex_sin_cos_series_c_ldbl(
+d_internal_complex_sin_cos_series_ldbl(
     long double _r
 )
 {
@@ -2455,7 +2455,7 @@ d_internal_complex_sin_cos_series_c_ldbl(
     return result;
 }
 
-// d_internal_complex_angle_c_ldbl
+// d_internal_complex_angle_ldbl
 //   cos and sin of _q pi/2 + _r + _r_lo as pairs, in the struct's cosine and
 // sine, its quadrant 0: _r finite, reduced by pi/2 (elementary.h's section
 // 1.3) and the remainder's sine and cosine taken by the series above, _q
@@ -2463,7 +2463,7 @@ d_internal_complex_sin_cos_series_c_ldbl(
 // reduction's own low part, to first order, their squares past the pairs'
 // precision.
 D_MATH_FN_KERNEL struct dj_internal_math_sin_cos_ldbl
-d_internal_complex_angle_c_ldbl(
+d_internal_complex_angle_ldbl(
     long double _r,
     long double _r_lo,
     int         _q
@@ -2472,7 +2472,7 @@ d_internal_complex_angle_c_ldbl(
     const struct dj_internal_math_reduced_ldbl reduced =
         d_internal_math_reduce_ldbl(_r);
     const struct dj_internal_math_sin_cos_ldbl sc =
-        d_internal_complex_sin_cos_series_c_ldbl(reduced.r);
+        d_internal_complex_sin_cos_series_ldbl(reduced.r);
     const long double low = reduced.r_lo + _r_lo;
     const int q = (reduced.quadrant + _q) % 4;
     // cos: c, -s, -c, s; sin: s, c, -s, -c, by quadrant
@@ -2659,7 +2659,7 @@ d_internal_complex_ln2_turns_digit_ldbl(
            (long double)(unsigned char)bytes[(3 * _index) + 2];
 }
 
-// d_internal_complex_ln2_reduced_c_ldbl
+// d_internal_complex_ln2_reduced_ldbl
 //   _y ln 2 = n pi/2 + (r + r_lo), |r| <= pi/4, for |_y| >= 1 and finite:
 // elementary.h's reduction by Payne and Hanek's method (its section 1.3),
 // with 2 ln 2 / pi's digits in 2/pi's place - y's digits, base 2^24, times
@@ -2669,7 +2669,7 @@ d_internal_complex_ln2_turns_digit_ldbl(
 // so that y ln 2 is reduced exactly for every y, as no product y ln 2 in any
 // precision could be past 2^P.
 D_MATH_FN_KERNEL struct dj_internal_math_reduced_ldbl
-d_internal_complex_ln2_reduced_c_ldbl(
+d_internal_complex_ln2_reduced_ldbl(
     long double _y
 )
 {
@@ -2812,12 +2812,12 @@ d_internal_complex_ln2_reduced_c_ldbl(
     return result;
 }
 
-// d_internal_complex_cis_ln2_c_ldbl
+// d_internal_complex_cis_ln2_ldbl
 //   cos(_y ln 2) and sin(_y ln 2) as pairs (angle's), _y finite: below 1 in
 // magnitude, y ln 2 itself as a pair, ln 2 held as the exponential holds it,
 // within pi/4; past it, reduced by pi/2 exactly (ln2_reduced).
 D_MATH_FN_KERNEL struct dj_internal_math_sin_cos_ldbl
-d_internal_complex_cis_ln2_c_ldbl(
+d_internal_complex_cis_ln2_ldbl(
     long double _y
 )
 {
@@ -2833,18 +2833,18 @@ d_internal_complex_cis_ln2_c_ldbl(
         const struct dj_internal_math_pair_ldbl t =
             d_internal_math_two_sum_ldbl(p.high, p.low + (_y * ln2_lo));
 
-        return d_internal_complex_angle_c_ldbl(t.high, t.low, 0);
+        return d_internal_complex_angle_ldbl(t.high, t.low, 0);
     }
 
     {
         const struct dj_internal_math_reduced_ldbl r =
-            d_internal_complex_ln2_reduced_c_ldbl(_y);
+            d_internal_complex_ln2_reduced_ldbl(_y);
 
-        return d_internal_complex_angle_c_ldbl(r.r, r.r_lo, r.quadrant);
+        return d_internal_complex_angle_ldbl(r.r, r.r_lo, r.quadrant);
     }
 }
 
-// d_internal_complex_exp2_c_ldbl
+// d_internal_complex_exp2_ldbl
 //   2^_z = 2^x (cos(y ln 2) + i sin(y ln 2)): 2^x as (m + m_lo) 2^k, the
 // base-2 exponential's pair (power.h's section 1.6), times each of the
 // angle's pairs (cis_ln2), each part rounded once by its scaling (pow's
@@ -2855,7 +2855,7 @@ d_internal_complex_cis_ln2_c_ldbl(
 // part is infinite or NaN, cexp's values (G.6.3.1) with y ln 2 for y. y is
 // not 0: the real axis is each family's real function's (section 4).
 D_MATH_FN_KERNEL struct dj_complex_ldbl
-d_internal_complex_exp2_c_ldbl(
+d_internal_complex_exp2_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -2890,7 +2890,7 @@ d_internal_complex_exp2_c_ldbl(
 
     {
         const struct dj_internal_math_sin_cos_ldbl a =
-            d_internal_complex_cis_ln2_c_ldbl(y);
+            d_internal_complex_cis_ln2_ldbl(y);
 
         // x infinite, y finite and not 0: +0 or +inf in the angle's
         // directions; and past either end of every family's range
@@ -2931,21 +2931,21 @@ d_internal_complex_exp2_c_ldbl(
                                                p.low + (ys * ln2_lo));
 
                 return d_internal_complex_make_ldbl(
-                    d_internal_complex_scale_pair_c_ldbl(m, e.k),
-                    d_internal_complex_scale_pair_c_ldbl(
+                    d_internal_complex_scale_pair_ldbl(m, e.k),
+                    d_internal_complex_scale_pair_ldbl(
                         d_internal_math_pair_product_ldbl(m, t), e.k - 200));
             }
 
             return d_internal_complex_make_ldbl(
-                d_internal_complex_scale_pair_c_ldbl(
+                d_internal_complex_scale_pair_ldbl(
                     d_internal_math_pair_product_ldbl(m, a.cosine), e.k),
-                d_internal_complex_scale_pair_c_ldbl(
+                d_internal_complex_scale_pair_ldbl(
                     d_internal_math_pair_product_ldbl(m, a.sine), e.k));
         }
     }
 }
 
-// d_internal_complex_expm1_pair_c_ldbl
+// d_internal_complex_expm1_pair_ldbl
 //   e^_r - 1 as a pair, |_r| <= ln 2 / 2 (a last place past it does no
 // harm): the exponential's series in pairs, as power.h's section 1.6 has it
 // but to r^8 - r + r^2 (1/2 + r (1/3! + r (1/4! + ... + r (1/8! + r g)))),
@@ -2953,7 +2953,7 @@ d_internal_complex_exp2_c_ldbl(
 // r/10 (1 + r/11 (...))) in long double - without its leading 1, so that the
 // pair keeps its precision relative to e^r - 1 itself, some 2^-(P+28) of it.
 D_MATH_FN_KERNEL struct dj_internal_math_pair_ldbl
-d_internal_complex_expm1_pair_c_ldbl(
+d_internal_complex_expm1_pair_ldbl(
     long double _r
 )
 {
@@ -3006,7 +3006,7 @@ d_internal_complex_expm1_pair_c_ldbl(
         r, d_internal_math_pair_product_ldbl(r2, series));
 }
 
-// d_internal_complex_exp_split_c_ldbl
+// d_internal_complex_exp_split_ldbl
 //   e^_x as (y + y_lo) 2^k, for |_x| below 2^14, to some 2^-(P+28) of it:
 // k the integer nearest x / ln 2, r = x - k ln 2 with ln 2 in three parts -
 // two heads of 32 bits and the rest, so that k times either head is exact
@@ -3015,7 +3015,7 @@ d_internal_complex_expm1_pair_c_ldbl(
 // two parts and whose series rounds from r^6 on in long double, is good to
 // some 2^-(P+18), which a difference near e^x cos y = 1 would lose.
 D_MATH_FN_KERNEL struct dj_internal_math_exp_split_ldbl
-d_internal_complex_exp_split_c_ldbl(
+d_internal_complex_exp_split_ldbl(
     long double _x
 )
 {
@@ -3038,7 +3038,7 @@ d_internal_complex_exp_split_c_ldbl(
         d_internal_math_pair_sum_ldbl(
             a, d_internal_math_pair_of_ldbl(-b.high, -b.low));
     const struct dj_internal_math_pair_ldbl e =
-        d_internal_complex_expm1_pair_c_ldbl(r.high);
+        d_internal_complex_expm1_pair_ldbl(r.high);
     // 1 + e (1 + r_lo) + r_lo: r_lo below 2^-60, its square past the pair
     const struct dj_internal_math_pair_ldbl tail =
         d_internal_math_pair_sum_ldbl(
@@ -3056,7 +3056,7 @@ d_internal_complex_exp_split_c_ldbl(
     return result;
 }
 
-// d_internal_complex_expm1_c_ldbl
+// d_internal_complex_expm1_ldbl
 //   e^_z - 1, as pairs throughout and rounded once. Within ln 2 / 2 of the
 // imaginary axis, Re = (e^x - 1) - 2 e^x sin^2(y/2) and Im = 2 e^x sin(y/2)
 // cos(y/2), e^x - 1 by the series above and y/2's sine and cosine pairs, so
@@ -3073,7 +3073,7 @@ d_internal_complex_exp_split_c_ldbl(
 // below e^-16000, infinities in the angle's directions and -1. Where a part
 // is infinite or NaN, cexp's value (G.6.3.1) less 1.
 D_MATH_FN_KERNEL struct dj_complex_ldbl
-d_internal_complex_expm1_c_ldbl(
+d_internal_complex_expm1_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -3086,7 +3086,7 @@ d_internal_complex_expm1_c_ldbl(
     // an infinite or NaN part: cexp's value, less 1
     if (!d_internal_complex_finite_ldbl(_z))
     {
-        const struct dj_complex_ldbl e = d_internal_complex_exp_c_ldbl(_z);
+        const struct dj_complex_ldbl e = d_internal_complex_exp_kernel_pure_ldbl(_z);
 
         return d_internal_complex_make_ldbl(e.part[0] - (long double)1, e.part[1]);
     }
@@ -3095,7 +3095,7 @@ d_internal_complex_expm1_c_ldbl(
     if (ax <= (long double)0.346573590279972654708616060729088284L)
     {
         const struct dj_internal_math_pair_ldbl e1 =
-            d_internal_complex_expm1_pair_c_ldbl(x);
+            d_internal_complex_expm1_pair_ldbl(x);
         const struct dj_internal_math_pair_ldbl one =
             d_internal_math_two_sum_ldbl(1.0L, e1.high);
         const struct dj_internal_math_pair_ldbl ex =
@@ -3112,7 +3112,7 @@ d_internal_complex_expm1_c_ldbl(
 
         {
             const struct dj_internal_math_sin_cos_ldbl h =
-                d_internal_complex_angle_c_ldbl(y / (long double)2, 0.0L, 0);
+                d_internal_complex_angle_ldbl(y / (long double)2, 0.0L, 0);
             const struct dj_internal_math_pair_ldbl es =
                 d_internal_math_pair_product_ldbl(ex, h.sine);
             // 2 e^x sin^2(y/2) and 2 e^x sin(y/2) cos(y/2), doubled exactly
@@ -3135,7 +3135,7 @@ d_internal_complex_expm1_c_ldbl(
 
     {
         const struct dj_internal_math_sin_cos_ldbl a =
-            d_internal_complex_angle_c_ldbl(y, 0.0L, 0);
+            d_internal_complex_angle_ldbl(y, 0.0L, 0);
 
         // far past the range: infinities in the angle's directions, or -1
         if (x >= (long double)16000)
@@ -3153,12 +3153,12 @@ d_internal_complex_expm1_c_ldbl(
 
         {
             const struct dj_internal_math_exp_split_ldbl e =
-                d_internal_complex_exp_split_c_ldbl(x);
+                d_internal_complex_exp_split_ldbl(x);
             const struct dj_internal_math_pair_ldbl m =
                 d_internal_math_pair_of_ldbl(e.y, e.y_lo);
             const struct dj_internal_math_pair_ldbl mc =
                 d_internal_math_pair_product_ldbl(m, a.cosine);
-            const long double im = d_internal_complex_scale_pair_c_ldbl(
+            const long double im = d_internal_complex_scale_pair_ldbl(
                 d_internal_math_pair_product_ldbl(m, a.sine), e.k);
 
             // e^x cos y below half of 1's last place
@@ -3171,11 +3171,11 @@ d_internal_complex_expm1_c_ldbl(
             if (e.k > 16000)
             {
                 return d_internal_complex_make_ldbl(
-                    d_internal_complex_scale_pair_c_ldbl(mc, e.k), im);
+                    d_internal_complex_scale_pair_ldbl(mc, e.k), im);
             }
 
             return d_internal_complex_make_ldbl(
-                d_internal_complex_scale_pair_c_ldbl(
+                d_internal_complex_scale_pair_ldbl(
                     d_internal_math_pair_sum_ldbl(
                         mc,
                         d_internal_math_pair_of_ldbl(

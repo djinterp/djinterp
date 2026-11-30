@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/cpp/modules/math/number_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.29
 *******************************************************************************/
 
 /*
@@ -83,7 +83,7 @@ TABLE OF CONTENTS
                                       // LDBL_EPSILON
 // djinterp
 #include "../../djinterp.hpp"                    // framework root
-#include "../../../c/modules/math/elementary.h"  // d_math_sqrt, d_math_sqrt_c
+#include "../../../c/modules/math/elementary.h"  // d_math_sqrt, d_internal_math_sqrt_pure
 #include "./math_common.hpp"                     // NS_MATH
 // re_std
 #include "../../../../re_std/cpp/type_traits/is_arithmetic.hpp"  // is_arithmetic
@@ -126,12 +126,12 @@ NS_INTERNAL
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
         if (std::is_constant_evaluated())
         {
-            return d_math_sqrt_c(_x);
+            return d_internal_math_sqrt_pure(_x);
         }
 
         return d_math_sqrt(_x);
 #elif D_ENV_LANG_IS_CPP14_OR_HIGHER
-        return d_math_sqrt_c(_x);
+        return d_internal_math_sqrt_pure(_x);
 #else
         return d_math_sqrt(_x);
 #endif

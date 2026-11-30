@@ -42,15 +42,15 @@ TABLE OF CONTENTS
 #include <float.h>               // FLT_MAX ... LDBL_MAX, LDBL_MANT_DIG
 #include <string.h>              // memcpy, for _Complex's conversions
 // djinterp
-#include "./circular.h"          // d_math_sin_c_dbl, d_math_cos_c_dbl, double's
-#include "./elementary.h"        // d_math_*_sqrt_c, *_sin_c, *_asin_c, *_nan
-#include "./exponential.h"       // d_math_*_exp_c, *_log1p_c, *_infinity
-#include "./float_order.h"       // d_internal_math_*_pow2, *_binade_of
-#include "./hyperbolic.h"        // d_math_*_sinh_c, *_atanh_c
+#include "./circular.h"          // ours of double's sin and cos
+#include "./elementary.h"        // ours of sqrt, sin and asin; NaN
+#include "./exponential.h"       // ours of exp and log1p; the infinities
+#include "./float_order.h"       // d_internal_math_pow2_*, _binade_of_*
+#include "./hyperbolic.h"        // ours of sinh and atanh
 #include "./math_common.h"       // D_MATH_FN
-#include "./nearest_integer.h"   // d_math_*_floor_c
-#include "./power.h"             // d_math_*_hypot_c, *_pow_c
-#include "./tangent.h"           // d_math_*_atan2_c, *_negative
+#include "./nearest_integer.h"   // ours of floor
+#include "./power.h"             // ours of hypot and pow
+#include "./tangent.h"           // ours of atan2; d_internal_math_negative_*
 // the parts before this one whose names it uses
 #include "./complex_arith.h"
 #include "./complex_functions.h"
@@ -223,14 +223,14 @@ d_complex_equal(
 }
 
 D_MATH_FN float
-d_complex_abs_c(
+d_internal_complex_abs_pure(
     struct dj_complex_f _z
 )
 {
-    return d_complex_abs_c_f(_z);
+    return d_internal_complex_abs_pure_f(_z);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_complex_abs(
     struct dj_complex_f _z
 )
@@ -239,14 +239,14 @@ d_complex_abs(
 }
 
 D_MATH_FN float
-d_complex_arg_c(
+d_internal_complex_arg_pure(
     struct dj_complex_f _z
 )
 {
-    return d_complex_arg_c_f(_z);
+    return d_internal_complex_arg_pure_f(_z);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_complex_arg(
     struct dj_complex_f _z
 )
@@ -255,14 +255,14 @@ d_complex_arg(
 }
 
 D_MATH_FN struct dj_complex_f
-d_complex_exp_c(
+d_internal_complex_exp_pure(
     struct dj_complex_f _z
 )
 {
-    return d_complex_exp_c_f(_z);
+    return d_internal_complex_exp_pure_f(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_f
+D_MATH_FN_EITHER struct dj_complex_f
 d_complex_exp(
     struct dj_complex_f _z
 )
@@ -271,14 +271,14 @@ d_complex_exp(
 }
 
 D_MATH_FN struct dj_complex_f
-d_complex_log_c(
+d_internal_complex_log_pure(
     struct dj_complex_f _z
 )
 {
-    return d_complex_log_c_f(_z);
+    return d_internal_complex_log_pure_f(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_f
+D_MATH_FN_EITHER struct dj_complex_f
 d_complex_log(
     struct dj_complex_f _z
 )
@@ -287,14 +287,14 @@ d_complex_log(
 }
 
 D_MATH_FN struct dj_complex_f
-d_complex_sqrt_c(
+d_internal_complex_sqrt_pure(
     struct dj_complex_f _z
 )
 {
-    return d_complex_sqrt_c_f(_z);
+    return d_internal_complex_sqrt_pure_f(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_f
+D_MATH_FN_EITHER struct dj_complex_f
 d_complex_sqrt(
     struct dj_complex_f _z
 )
@@ -303,14 +303,14 @@ d_complex_sqrt(
 }
 
 D_MATH_FN struct dj_complex_f
-d_complex_sin_c(
+d_internal_complex_sin_pure(
     struct dj_complex_f _z
 )
 {
-    return d_complex_sin_c_f(_z);
+    return d_internal_complex_sin_pure_f(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_f
+D_MATH_FN_EITHER struct dj_complex_f
 d_complex_sin(
     struct dj_complex_f _z
 )
@@ -319,14 +319,14 @@ d_complex_sin(
 }
 
 D_MATH_FN struct dj_complex_f
-d_complex_cos_c(
+d_internal_complex_cos_pure(
     struct dj_complex_f _z
 )
 {
-    return d_complex_cos_c_f(_z);
+    return d_internal_complex_cos_pure_f(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_f
+D_MATH_FN_EITHER struct dj_complex_f
 d_complex_cos(
     struct dj_complex_f _z
 )
@@ -335,14 +335,14 @@ d_complex_cos(
 }
 
 D_MATH_FN struct dj_complex_f
-d_complex_tan_c(
+d_internal_complex_tan_pure(
     struct dj_complex_f _z
 )
 {
-    return d_complex_tan_c_f(_z);
+    return d_internal_complex_tan_pure_f(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_f
+D_MATH_FN_EITHER struct dj_complex_f
 d_complex_tan(
     struct dj_complex_f _z
 )
@@ -351,14 +351,14 @@ d_complex_tan(
 }
 
 D_MATH_FN struct dj_complex_f
-d_complex_asin_c(
+d_internal_complex_asin_pure(
     struct dj_complex_f _z
 )
 {
-    return d_complex_asin_c_f(_z);
+    return d_internal_complex_asin_pure_f(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_f
+D_MATH_FN_EITHER struct dj_complex_f
 d_complex_asin(
     struct dj_complex_f _z
 )
@@ -367,14 +367,14 @@ d_complex_asin(
 }
 
 D_MATH_FN struct dj_complex_f
-d_complex_acos_c(
+d_internal_complex_acos_pure(
     struct dj_complex_f _z
 )
 {
-    return d_complex_acos_c_f(_z);
+    return d_internal_complex_acos_pure_f(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_f
+D_MATH_FN_EITHER struct dj_complex_f
 d_complex_acos(
     struct dj_complex_f _z
 )
@@ -383,14 +383,14 @@ d_complex_acos(
 }
 
 D_MATH_FN struct dj_complex_f
-d_complex_atan_c(
+d_internal_complex_atan_pure(
     struct dj_complex_f _z
 )
 {
-    return d_complex_atan_c_f(_z);
+    return d_internal_complex_atan_pure_f(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_f
+D_MATH_FN_EITHER struct dj_complex_f
 d_complex_atan(
     struct dj_complex_f _z
 )
@@ -399,14 +399,14 @@ d_complex_atan(
 }
 
 D_MATH_FN struct dj_complex_f
-d_complex_sinh_c(
+d_internal_complex_sinh_pure(
     struct dj_complex_f _z
 )
 {
-    return d_complex_sinh_c_f(_z);
+    return d_internal_complex_sinh_pure_f(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_f
+D_MATH_FN_EITHER struct dj_complex_f
 d_complex_sinh(
     struct dj_complex_f _z
 )
@@ -415,14 +415,14 @@ d_complex_sinh(
 }
 
 D_MATH_FN struct dj_complex_f
-d_complex_cosh_c(
+d_internal_complex_cosh_pure(
     struct dj_complex_f _z
 )
 {
-    return d_complex_cosh_c_f(_z);
+    return d_internal_complex_cosh_pure_f(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_f
+D_MATH_FN_EITHER struct dj_complex_f
 d_complex_cosh(
     struct dj_complex_f _z
 )
@@ -431,14 +431,14 @@ d_complex_cosh(
 }
 
 D_MATH_FN struct dj_complex_f
-d_complex_tanh_c(
+d_internal_complex_tanh_pure(
     struct dj_complex_f _z
 )
 {
-    return d_complex_tanh_c_f(_z);
+    return d_internal_complex_tanh_pure_f(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_f
+D_MATH_FN_EITHER struct dj_complex_f
 d_complex_tanh(
     struct dj_complex_f _z
 )
@@ -447,14 +447,14 @@ d_complex_tanh(
 }
 
 D_MATH_FN struct dj_complex_f
-d_complex_asinh_c(
+d_internal_complex_asinh_pure(
     struct dj_complex_f _z
 )
 {
-    return d_complex_asinh_c_f(_z);
+    return d_internal_complex_asinh_pure_f(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_f
+D_MATH_FN_EITHER struct dj_complex_f
 d_complex_asinh(
     struct dj_complex_f _z
 )
@@ -463,14 +463,14 @@ d_complex_asinh(
 }
 
 D_MATH_FN struct dj_complex_f
-d_complex_acosh_c(
+d_internal_complex_acosh_pure(
     struct dj_complex_f _z
 )
 {
-    return d_complex_acosh_c_f(_z);
+    return d_internal_complex_acosh_pure_f(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_f
+D_MATH_FN_EITHER struct dj_complex_f
 d_complex_acosh(
     struct dj_complex_f _z
 )
@@ -479,14 +479,14 @@ d_complex_acosh(
 }
 
 D_MATH_FN struct dj_complex_f
-d_complex_atanh_c(
+d_internal_complex_atanh_pure(
     struct dj_complex_f _z
 )
 {
-    return d_complex_atanh_c_f(_z);
+    return d_internal_complex_atanh_pure_f(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_f
+D_MATH_FN_EITHER struct dj_complex_f
 d_complex_atanh(
     struct dj_complex_f _z
 )
@@ -495,15 +495,15 @@ d_complex_atanh(
 }
 
 D_MATH_FN struct dj_complex_f
-d_complex_pow_c(
+d_internal_complex_pow_pure(
     struct dj_complex_f _z,
     struct dj_complex_f _w
 )
 {
-    return d_complex_pow_c_f(_z, _w);
+    return d_internal_complex_pow_pure_f(_z, _w);
 }
 
-D_MATH_FN_RT struct dj_complex_f
+D_MATH_FN_EITHER struct dj_complex_f
 d_complex_pow(
     struct dj_complex_f _z,
     struct dj_complex_f _w
@@ -513,14 +513,14 @@ d_complex_pow(
 }
 
 D_MATH_FN struct dj_complex_f
-d_complex_exp2_c(
+d_internal_complex_exp2_pure(
     struct dj_complex_f _z
 )
 {
-    return d_complex_exp2_c_f(_z);
+    return d_internal_complex_exp2_pure_f(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_f
+D_MATH_FN_EITHER struct dj_complex_f
 d_complex_exp2(
     struct dj_complex_f _z
 )
@@ -529,14 +529,14 @@ d_complex_exp2(
 }
 
 D_MATH_FN struct dj_complex_f
-d_complex_log2_c(
+d_internal_complex_log2_pure(
     struct dj_complex_f _z
 )
 {
-    return d_complex_log2_c_f(_z);
+    return d_internal_complex_log2_pure_f(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_f
+D_MATH_FN_EITHER struct dj_complex_f
 d_complex_log2(
     struct dj_complex_f _z
 )
@@ -545,14 +545,14 @@ d_complex_log2(
 }
 
 D_MATH_FN struct dj_complex_f
-d_complex_log10_c(
+d_internal_complex_log10_pure(
     struct dj_complex_f _z
 )
 {
-    return d_complex_log10_c_f(_z);
+    return d_internal_complex_log10_pure_f(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_f
+D_MATH_FN_EITHER struct dj_complex_f
 d_complex_log10(
     struct dj_complex_f _z
 )
@@ -561,14 +561,14 @@ d_complex_log10(
 }
 
 D_MATH_FN struct dj_complex_f
-d_complex_log1p_c(
+d_internal_complex_log1p_pure(
     struct dj_complex_f _z
 )
 {
-    return d_complex_log1p_c_f(_z);
+    return d_internal_complex_log1p_pure_f(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_f
+D_MATH_FN_EITHER struct dj_complex_f
 d_complex_log1p(
     struct dj_complex_f _z
 )
@@ -577,14 +577,14 @@ d_complex_log1p(
 }
 
 D_MATH_FN struct dj_complex_f
-d_complex_expm1_c(
+d_internal_complex_expm1_pure(
     struct dj_complex_f _z
 )
 {
-    return d_complex_expm1_c_f(_z);
+    return d_internal_complex_expm1_pure_f(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_f
+D_MATH_FN_EITHER struct dj_complex_f
 d_complex_expm1(
     struct dj_complex_f _z
 )
@@ -741,14 +741,14 @@ d_complex_equal(
 }
 
 D_MATH_FN double
-d_complex_abs_c(
+d_internal_complex_abs_pure(
     struct dj_complex_dbl _z
 )
 {
-    return d_complex_abs_c_dbl(_z);
+    return d_internal_complex_abs_pure_dbl(_z);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_complex_abs(
     struct dj_complex_dbl _z
 )
@@ -757,14 +757,14 @@ d_complex_abs(
 }
 
 D_MATH_FN double
-d_complex_arg_c(
+d_internal_complex_arg_pure(
     struct dj_complex_dbl _z
 )
 {
-    return d_complex_arg_c_dbl(_z);
+    return d_internal_complex_arg_pure_dbl(_z);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_complex_arg(
     struct dj_complex_dbl _z
 )
@@ -773,14 +773,14 @@ d_complex_arg(
 }
 
 D_MATH_FN struct dj_complex_dbl
-d_complex_exp_c(
+d_internal_complex_exp_pure(
     struct dj_complex_dbl _z
 )
 {
-    return d_complex_exp_c_dbl(_z);
+    return d_internal_complex_exp_pure_dbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_MATH_FN_EITHER struct dj_complex_dbl
 d_complex_exp(
     struct dj_complex_dbl _z
 )
@@ -789,14 +789,14 @@ d_complex_exp(
 }
 
 D_MATH_FN struct dj_complex_dbl
-d_complex_log_c(
+d_internal_complex_log_pure(
     struct dj_complex_dbl _z
 )
 {
-    return d_complex_log_c_dbl(_z);
+    return d_internal_complex_log_pure_dbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_MATH_FN_EITHER struct dj_complex_dbl
 d_complex_log(
     struct dj_complex_dbl _z
 )
@@ -805,14 +805,14 @@ d_complex_log(
 }
 
 D_MATH_FN struct dj_complex_dbl
-d_complex_sqrt_c(
+d_internal_complex_sqrt_pure(
     struct dj_complex_dbl _z
 )
 {
-    return d_complex_sqrt_c_dbl(_z);
+    return d_internal_complex_sqrt_pure_dbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_MATH_FN_EITHER struct dj_complex_dbl
 d_complex_sqrt(
     struct dj_complex_dbl _z
 )
@@ -821,14 +821,14 @@ d_complex_sqrt(
 }
 
 D_MATH_FN struct dj_complex_dbl
-d_complex_sin_c(
+d_internal_complex_sin_pure(
     struct dj_complex_dbl _z
 )
 {
-    return d_complex_sin_c_dbl(_z);
+    return d_internal_complex_sin_pure_dbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_MATH_FN_EITHER struct dj_complex_dbl
 d_complex_sin(
     struct dj_complex_dbl _z
 )
@@ -837,14 +837,14 @@ d_complex_sin(
 }
 
 D_MATH_FN struct dj_complex_dbl
-d_complex_cos_c(
+d_internal_complex_cos_pure(
     struct dj_complex_dbl _z
 )
 {
-    return d_complex_cos_c_dbl(_z);
+    return d_internal_complex_cos_pure_dbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_MATH_FN_EITHER struct dj_complex_dbl
 d_complex_cos(
     struct dj_complex_dbl _z
 )
@@ -853,14 +853,14 @@ d_complex_cos(
 }
 
 D_MATH_FN struct dj_complex_dbl
-d_complex_tan_c(
+d_internal_complex_tan_pure(
     struct dj_complex_dbl _z
 )
 {
-    return d_complex_tan_c_dbl(_z);
+    return d_internal_complex_tan_pure_dbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_MATH_FN_EITHER struct dj_complex_dbl
 d_complex_tan(
     struct dj_complex_dbl _z
 )
@@ -869,14 +869,14 @@ d_complex_tan(
 }
 
 D_MATH_FN struct dj_complex_dbl
-d_complex_asin_c(
+d_internal_complex_asin_pure(
     struct dj_complex_dbl _z
 )
 {
-    return d_complex_asin_c_dbl(_z);
+    return d_internal_complex_asin_pure_dbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_MATH_FN_EITHER struct dj_complex_dbl
 d_complex_asin(
     struct dj_complex_dbl _z
 )
@@ -885,14 +885,14 @@ d_complex_asin(
 }
 
 D_MATH_FN struct dj_complex_dbl
-d_complex_acos_c(
+d_internal_complex_acos_pure(
     struct dj_complex_dbl _z
 )
 {
-    return d_complex_acos_c_dbl(_z);
+    return d_internal_complex_acos_pure_dbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_MATH_FN_EITHER struct dj_complex_dbl
 d_complex_acos(
     struct dj_complex_dbl _z
 )
@@ -901,14 +901,14 @@ d_complex_acos(
 }
 
 D_MATH_FN struct dj_complex_dbl
-d_complex_atan_c(
+d_internal_complex_atan_pure(
     struct dj_complex_dbl _z
 )
 {
-    return d_complex_atan_c_dbl(_z);
+    return d_internal_complex_atan_pure_dbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_MATH_FN_EITHER struct dj_complex_dbl
 d_complex_atan(
     struct dj_complex_dbl _z
 )
@@ -917,14 +917,14 @@ d_complex_atan(
 }
 
 D_MATH_FN struct dj_complex_dbl
-d_complex_sinh_c(
+d_internal_complex_sinh_pure(
     struct dj_complex_dbl _z
 )
 {
-    return d_complex_sinh_c_dbl(_z);
+    return d_internal_complex_sinh_pure_dbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_MATH_FN_EITHER struct dj_complex_dbl
 d_complex_sinh(
     struct dj_complex_dbl _z
 )
@@ -933,14 +933,14 @@ d_complex_sinh(
 }
 
 D_MATH_FN struct dj_complex_dbl
-d_complex_cosh_c(
+d_internal_complex_cosh_pure(
     struct dj_complex_dbl _z
 )
 {
-    return d_complex_cosh_c_dbl(_z);
+    return d_internal_complex_cosh_pure_dbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_MATH_FN_EITHER struct dj_complex_dbl
 d_complex_cosh(
     struct dj_complex_dbl _z
 )
@@ -949,14 +949,14 @@ d_complex_cosh(
 }
 
 D_MATH_FN struct dj_complex_dbl
-d_complex_tanh_c(
+d_internal_complex_tanh_pure(
     struct dj_complex_dbl _z
 )
 {
-    return d_complex_tanh_c_dbl(_z);
+    return d_internal_complex_tanh_pure_dbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_MATH_FN_EITHER struct dj_complex_dbl
 d_complex_tanh(
     struct dj_complex_dbl _z
 )
@@ -965,14 +965,14 @@ d_complex_tanh(
 }
 
 D_MATH_FN struct dj_complex_dbl
-d_complex_asinh_c(
+d_internal_complex_asinh_pure(
     struct dj_complex_dbl _z
 )
 {
-    return d_complex_asinh_c_dbl(_z);
+    return d_internal_complex_asinh_pure_dbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_MATH_FN_EITHER struct dj_complex_dbl
 d_complex_asinh(
     struct dj_complex_dbl _z
 )
@@ -981,14 +981,14 @@ d_complex_asinh(
 }
 
 D_MATH_FN struct dj_complex_dbl
-d_complex_acosh_c(
+d_internal_complex_acosh_pure(
     struct dj_complex_dbl _z
 )
 {
-    return d_complex_acosh_c_dbl(_z);
+    return d_internal_complex_acosh_pure_dbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_MATH_FN_EITHER struct dj_complex_dbl
 d_complex_acosh(
     struct dj_complex_dbl _z
 )
@@ -997,14 +997,14 @@ d_complex_acosh(
 }
 
 D_MATH_FN struct dj_complex_dbl
-d_complex_atanh_c(
+d_internal_complex_atanh_pure(
     struct dj_complex_dbl _z
 )
 {
-    return d_complex_atanh_c_dbl(_z);
+    return d_internal_complex_atanh_pure_dbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_MATH_FN_EITHER struct dj_complex_dbl
 d_complex_atanh(
     struct dj_complex_dbl _z
 )
@@ -1013,15 +1013,15 @@ d_complex_atanh(
 }
 
 D_MATH_FN struct dj_complex_dbl
-d_complex_pow_c(
+d_internal_complex_pow_pure(
     struct dj_complex_dbl _z,
     struct dj_complex_dbl _w
 )
 {
-    return d_complex_pow_c_dbl(_z, _w);
+    return d_internal_complex_pow_pure_dbl(_z, _w);
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_MATH_FN_EITHER struct dj_complex_dbl
 d_complex_pow(
     struct dj_complex_dbl _z,
     struct dj_complex_dbl _w
@@ -1031,14 +1031,14 @@ d_complex_pow(
 }
 
 D_MATH_FN struct dj_complex_dbl
-d_complex_exp2_c(
+d_internal_complex_exp2_pure(
     struct dj_complex_dbl _z
 )
 {
-    return d_complex_exp2_c_dbl(_z);
+    return d_internal_complex_exp2_pure_dbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_MATH_FN_EITHER struct dj_complex_dbl
 d_complex_exp2(
     struct dj_complex_dbl _z
 )
@@ -1047,14 +1047,14 @@ d_complex_exp2(
 }
 
 D_MATH_FN struct dj_complex_dbl
-d_complex_log2_c(
+d_internal_complex_log2_pure(
     struct dj_complex_dbl _z
 )
 {
-    return d_complex_log2_c_dbl(_z);
+    return d_internal_complex_log2_pure_dbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_MATH_FN_EITHER struct dj_complex_dbl
 d_complex_log2(
     struct dj_complex_dbl _z
 )
@@ -1063,14 +1063,14 @@ d_complex_log2(
 }
 
 D_MATH_FN struct dj_complex_dbl
-d_complex_log10_c(
+d_internal_complex_log10_pure(
     struct dj_complex_dbl _z
 )
 {
-    return d_complex_log10_c_dbl(_z);
+    return d_internal_complex_log10_pure_dbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_MATH_FN_EITHER struct dj_complex_dbl
 d_complex_log10(
     struct dj_complex_dbl _z
 )
@@ -1079,14 +1079,14 @@ d_complex_log10(
 }
 
 D_MATH_FN struct dj_complex_dbl
-d_complex_log1p_c(
+d_internal_complex_log1p_pure(
     struct dj_complex_dbl _z
 )
 {
-    return d_complex_log1p_c_dbl(_z);
+    return d_internal_complex_log1p_pure_dbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_MATH_FN_EITHER struct dj_complex_dbl
 d_complex_log1p(
     struct dj_complex_dbl _z
 )
@@ -1095,14 +1095,14 @@ d_complex_log1p(
 }
 
 D_MATH_FN struct dj_complex_dbl
-d_complex_expm1_c(
+d_internal_complex_expm1_pure(
     struct dj_complex_dbl _z
 )
 {
-    return d_complex_expm1_c_dbl(_z);
+    return d_internal_complex_expm1_pure_dbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_dbl
+D_MATH_FN_EITHER struct dj_complex_dbl
 d_complex_expm1(
     struct dj_complex_dbl _z
 )
@@ -1259,14 +1259,14 @@ d_complex_equal(
 }
 
 D_MATH_FN long double
-d_complex_abs_c(
+d_internal_complex_abs_pure(
     struct dj_complex_ldbl _z
 )
 {
-    return d_complex_abs_c_ldbl(_z);
+    return d_internal_complex_abs_pure_ldbl(_z);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_complex_abs(
     struct dj_complex_ldbl _z
 )
@@ -1275,14 +1275,14 @@ d_complex_abs(
 }
 
 D_MATH_FN long double
-d_complex_arg_c(
+d_internal_complex_arg_pure(
     struct dj_complex_ldbl _z
 )
 {
-    return d_complex_arg_c_ldbl(_z);
+    return d_internal_complex_arg_pure_ldbl(_z);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_complex_arg(
     struct dj_complex_ldbl _z
 )
@@ -1291,14 +1291,14 @@ d_complex_arg(
 }
 
 D_MATH_FN struct dj_complex_ldbl
-d_complex_exp_c(
+d_internal_complex_exp_pure(
     struct dj_complex_ldbl _z
 )
 {
-    return d_complex_exp_c_ldbl(_z);
+    return d_internal_complex_exp_pure_ldbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_ldbl
+D_MATH_FN_EITHER struct dj_complex_ldbl
 d_complex_exp(
     struct dj_complex_ldbl _z
 )
@@ -1307,14 +1307,14 @@ d_complex_exp(
 }
 
 D_MATH_FN struct dj_complex_ldbl
-d_complex_log_c(
+d_internal_complex_log_pure(
     struct dj_complex_ldbl _z
 )
 {
-    return d_complex_log_c_ldbl(_z);
+    return d_internal_complex_log_pure_ldbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_ldbl
+D_MATH_FN_EITHER struct dj_complex_ldbl
 d_complex_log(
     struct dj_complex_ldbl _z
 )
@@ -1323,14 +1323,14 @@ d_complex_log(
 }
 
 D_MATH_FN struct dj_complex_ldbl
-d_complex_sqrt_c(
+d_internal_complex_sqrt_pure(
     struct dj_complex_ldbl _z
 )
 {
-    return d_complex_sqrt_c_ldbl(_z);
+    return d_internal_complex_sqrt_pure_ldbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_ldbl
+D_MATH_FN_EITHER struct dj_complex_ldbl
 d_complex_sqrt(
     struct dj_complex_ldbl _z
 )
@@ -1339,14 +1339,14 @@ d_complex_sqrt(
 }
 
 D_MATH_FN struct dj_complex_ldbl
-d_complex_sin_c(
+d_internal_complex_sin_pure(
     struct dj_complex_ldbl _z
 )
 {
-    return d_complex_sin_c_ldbl(_z);
+    return d_internal_complex_sin_pure_ldbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_ldbl
+D_MATH_FN_EITHER struct dj_complex_ldbl
 d_complex_sin(
     struct dj_complex_ldbl _z
 )
@@ -1355,14 +1355,14 @@ d_complex_sin(
 }
 
 D_MATH_FN struct dj_complex_ldbl
-d_complex_cos_c(
+d_internal_complex_cos_pure(
     struct dj_complex_ldbl _z
 )
 {
-    return d_complex_cos_c_ldbl(_z);
+    return d_internal_complex_cos_pure_ldbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_ldbl
+D_MATH_FN_EITHER struct dj_complex_ldbl
 d_complex_cos(
     struct dj_complex_ldbl _z
 )
@@ -1371,14 +1371,14 @@ d_complex_cos(
 }
 
 D_MATH_FN struct dj_complex_ldbl
-d_complex_tan_c(
+d_internal_complex_tan_pure(
     struct dj_complex_ldbl _z
 )
 {
-    return d_complex_tan_c_ldbl(_z);
+    return d_internal_complex_tan_pure_ldbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_ldbl
+D_MATH_FN_EITHER struct dj_complex_ldbl
 d_complex_tan(
     struct dj_complex_ldbl _z
 )
@@ -1387,14 +1387,14 @@ d_complex_tan(
 }
 
 D_MATH_FN struct dj_complex_ldbl
-d_complex_asin_c(
+d_internal_complex_asin_pure(
     struct dj_complex_ldbl _z
 )
 {
-    return d_complex_asin_c_ldbl(_z);
+    return d_internal_complex_asin_pure_ldbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_ldbl
+D_MATH_FN_EITHER struct dj_complex_ldbl
 d_complex_asin(
     struct dj_complex_ldbl _z
 )
@@ -1403,14 +1403,14 @@ d_complex_asin(
 }
 
 D_MATH_FN struct dj_complex_ldbl
-d_complex_acos_c(
+d_internal_complex_acos_pure(
     struct dj_complex_ldbl _z
 )
 {
-    return d_complex_acos_c_ldbl(_z);
+    return d_internal_complex_acos_pure_ldbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_ldbl
+D_MATH_FN_EITHER struct dj_complex_ldbl
 d_complex_acos(
     struct dj_complex_ldbl _z
 )
@@ -1419,14 +1419,14 @@ d_complex_acos(
 }
 
 D_MATH_FN struct dj_complex_ldbl
-d_complex_atan_c(
+d_internal_complex_atan_pure(
     struct dj_complex_ldbl _z
 )
 {
-    return d_complex_atan_c_ldbl(_z);
+    return d_internal_complex_atan_pure_ldbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_ldbl
+D_MATH_FN_EITHER struct dj_complex_ldbl
 d_complex_atan(
     struct dj_complex_ldbl _z
 )
@@ -1435,14 +1435,14 @@ d_complex_atan(
 }
 
 D_MATH_FN struct dj_complex_ldbl
-d_complex_sinh_c(
+d_internal_complex_sinh_pure(
     struct dj_complex_ldbl _z
 )
 {
-    return d_complex_sinh_c_ldbl(_z);
+    return d_internal_complex_sinh_pure_ldbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_ldbl
+D_MATH_FN_EITHER struct dj_complex_ldbl
 d_complex_sinh(
     struct dj_complex_ldbl _z
 )
@@ -1451,14 +1451,14 @@ d_complex_sinh(
 }
 
 D_MATH_FN struct dj_complex_ldbl
-d_complex_cosh_c(
+d_internal_complex_cosh_pure(
     struct dj_complex_ldbl _z
 )
 {
-    return d_complex_cosh_c_ldbl(_z);
+    return d_internal_complex_cosh_pure_ldbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_ldbl
+D_MATH_FN_EITHER struct dj_complex_ldbl
 d_complex_cosh(
     struct dj_complex_ldbl _z
 )
@@ -1467,14 +1467,14 @@ d_complex_cosh(
 }
 
 D_MATH_FN struct dj_complex_ldbl
-d_complex_tanh_c(
+d_internal_complex_tanh_pure(
     struct dj_complex_ldbl _z
 )
 {
-    return d_complex_tanh_c_ldbl(_z);
+    return d_internal_complex_tanh_pure_ldbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_ldbl
+D_MATH_FN_EITHER struct dj_complex_ldbl
 d_complex_tanh(
     struct dj_complex_ldbl _z
 )
@@ -1483,14 +1483,14 @@ d_complex_tanh(
 }
 
 D_MATH_FN struct dj_complex_ldbl
-d_complex_asinh_c(
+d_internal_complex_asinh_pure(
     struct dj_complex_ldbl _z
 )
 {
-    return d_complex_asinh_c_ldbl(_z);
+    return d_internal_complex_asinh_pure_ldbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_ldbl
+D_MATH_FN_EITHER struct dj_complex_ldbl
 d_complex_asinh(
     struct dj_complex_ldbl _z
 )
@@ -1499,14 +1499,14 @@ d_complex_asinh(
 }
 
 D_MATH_FN struct dj_complex_ldbl
-d_complex_acosh_c(
+d_internal_complex_acosh_pure(
     struct dj_complex_ldbl _z
 )
 {
-    return d_complex_acosh_c_ldbl(_z);
+    return d_internal_complex_acosh_pure_ldbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_ldbl
+D_MATH_FN_EITHER struct dj_complex_ldbl
 d_complex_acosh(
     struct dj_complex_ldbl _z
 )
@@ -1515,14 +1515,14 @@ d_complex_acosh(
 }
 
 D_MATH_FN struct dj_complex_ldbl
-d_complex_atanh_c(
+d_internal_complex_atanh_pure(
     struct dj_complex_ldbl _z
 )
 {
-    return d_complex_atanh_c_ldbl(_z);
+    return d_internal_complex_atanh_pure_ldbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_ldbl
+D_MATH_FN_EITHER struct dj_complex_ldbl
 d_complex_atanh(
     struct dj_complex_ldbl _z
 )
@@ -1531,15 +1531,15 @@ d_complex_atanh(
 }
 
 D_MATH_FN struct dj_complex_ldbl
-d_complex_pow_c(
+d_internal_complex_pow_pure(
     struct dj_complex_ldbl _z,
     struct dj_complex_ldbl _w
 )
 {
-    return d_complex_pow_c_ldbl(_z, _w);
+    return d_internal_complex_pow_pure_ldbl(_z, _w);
 }
 
-D_MATH_FN_RT struct dj_complex_ldbl
+D_MATH_FN_EITHER struct dj_complex_ldbl
 d_complex_pow(
     struct dj_complex_ldbl _z,
     struct dj_complex_ldbl _w
@@ -1549,14 +1549,14 @@ d_complex_pow(
 }
 
 D_MATH_FN struct dj_complex_ldbl
-d_complex_exp2_c(
+d_internal_complex_exp2_pure(
     struct dj_complex_ldbl _z
 )
 {
-    return d_complex_exp2_c_ldbl(_z);
+    return d_internal_complex_exp2_pure_ldbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_ldbl
+D_MATH_FN_EITHER struct dj_complex_ldbl
 d_complex_exp2(
     struct dj_complex_ldbl _z
 )
@@ -1565,14 +1565,14 @@ d_complex_exp2(
 }
 
 D_MATH_FN struct dj_complex_ldbl
-d_complex_log2_c(
+d_internal_complex_log2_pure(
     struct dj_complex_ldbl _z
 )
 {
-    return d_complex_log2_c_ldbl(_z);
+    return d_internal_complex_log2_pure_ldbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_ldbl
+D_MATH_FN_EITHER struct dj_complex_ldbl
 d_complex_log2(
     struct dj_complex_ldbl _z
 )
@@ -1581,14 +1581,14 @@ d_complex_log2(
 }
 
 D_MATH_FN struct dj_complex_ldbl
-d_complex_log10_c(
+d_internal_complex_log10_pure(
     struct dj_complex_ldbl _z
 )
 {
-    return d_complex_log10_c_ldbl(_z);
+    return d_internal_complex_log10_pure_ldbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_ldbl
+D_MATH_FN_EITHER struct dj_complex_ldbl
 d_complex_log10(
     struct dj_complex_ldbl _z
 )
@@ -1597,14 +1597,14 @@ d_complex_log10(
 }
 
 D_MATH_FN struct dj_complex_ldbl
-d_complex_log1p_c(
+d_internal_complex_log1p_pure(
     struct dj_complex_ldbl _z
 )
 {
-    return d_complex_log1p_c_ldbl(_z);
+    return d_internal_complex_log1p_pure_ldbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_ldbl
+D_MATH_FN_EITHER struct dj_complex_ldbl
 d_complex_log1p(
     struct dj_complex_ldbl _z
 )
@@ -1613,14 +1613,14 @@ d_complex_log1p(
 }
 
 D_MATH_FN struct dj_complex_ldbl
-d_complex_expm1_c(
+d_internal_complex_expm1_pure(
     struct dj_complex_ldbl _z
 )
 {
-    return d_complex_expm1_c_ldbl(_z);
+    return d_internal_complex_expm1_pure_ldbl(_z);
 }
 
-D_MATH_FN_RT struct dj_complex_ldbl
+D_MATH_FN_EITHER struct dj_complex_ldbl
 d_complex_expm1(
     struct dj_complex_ldbl _z
 )

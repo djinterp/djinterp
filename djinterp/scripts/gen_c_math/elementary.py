@@ -1767,7 +1767,8 @@ TABLE OF CONTENTS
 #include <float.h>           // LDBL_MANT_DIG, LDBL_MAX_EXP, LDBL_EPSILON
 #include <math.h>            // sqrtf ... cosl, HUGE_VAL, NAN
 // djinterp
-#include "./float_order.h"   // d_math_*_next_up, d_internal_math_*_binade_of
+#include "./float_order.h"   // d_math_next_up_*,
+                             // d_internal_math_binade_of_*
 #include "./math_common.h"   // D_MATH_FN
 
 
@@ -1821,7 +1822,7 @@ def elementary():
         "have picked. The double family's sine and cosine are circular.h's,",
         "correctly rounded in doubles (chunk 71).",
     ]
-    text = banner("elementary.h", lines, DATE, "2026.11.28")
+    text = banner("elementary.h", lines, DATE, "2026.11.29")
     text += "\n" + ELEMENTARY_HEAD
     text += ELEMENTARY_KERNELS.replace("@TWO_OVER_PI@", two_over_pi_literal()) \
                               .replace("@DIGITS@", str(TWO_OVER_PI_DIGITS)) \

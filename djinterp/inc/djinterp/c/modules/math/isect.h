@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/c/modules/math/isect.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.11.29
 *******************************************************************************/
 
 /*
@@ -54,9 +54,9 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>          // size_t
 // djinterp
-#include "./exponential.h"   // d_internal_math_*_infinity
+#include "./exponential.h"   // d_internal_math_infinity_*
 #include "./math_common.h"   // D_MATH_FN
-#include "./vector.h"           // d_vector_*_sub, _cross, _dot
+#include "./vector.h"        // d_vector_sub_*, _cross_*, _dot_*
 
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,

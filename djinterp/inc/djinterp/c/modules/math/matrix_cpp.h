@@ -43,7 +43,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../config/c/modules/math/cfg_mat.h"  // D_CFG_MATH_MATRIX_*
 #include "./math_common.h"   // D_MATH_FN
-#include "./vector.h"           // d_vector_*_fill, _dot, the compensated sums
+#include "./vector.h"        // d_vector_fill_*, _dot_*, the compensated
+                             // sums
 // the parts before this one whose names it uses
 #include "./matrix_f.h"
 #include "./matrix_d.h"

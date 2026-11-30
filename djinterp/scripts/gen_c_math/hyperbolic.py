@@ -793,9 +793,11 @@ TABLE OF CONTENTS
 #include <float.h>           // FLT_MAX ... LDBL_MAX, LDBL_MANT_DIG
 #include <math.h>            // sinhf ... atanhl
 // djinterp
-#include "./elementary.h"    // d_internal_math_product_exact_ldbl, *_ratio
-#include "./exponential.h"   // d_internal_math_exp_split_of_ldbl, *_log1p_of
-#include "./float_order.h"   // d_internal_math_*_pow2
+#include "./elementary.h"    // d_internal_math_product_exact_ldbl,
+                             // _ratio_ldbl
+#include "./exponential.h"   // d_internal_math_exp_split_of_ldbl,
+                             // _log1p_of_ldbl
+#include "./float_order.h"   // d_internal_math_pow2_*
 #include "./math_common.h"   // D_MATH_FN
 """
 
@@ -839,7 +841,7 @@ def hyperbolic():
         "bits. C++ before C++11 has no asinh, acosh or atanh, and there the",
         "plain forms are the _c ones.",
     ]
-    text = banner("hyperbolic.h", lines, "2026.10.09", "2026.11.28")
+    text = banner("hyperbolic.h", lines, "2026.10.09", "2026.11.29")
     text += "\n" + HYPERBOLIC_HEAD
     text += HYPERBOLIC_KERNELS
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):

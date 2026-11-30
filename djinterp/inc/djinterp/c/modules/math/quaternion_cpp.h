@@ -42,16 +42,20 @@ TABLE OF CONTENTS
 #include <float.h>           // LDBL_MANT_DIG, LDBL_MIN, LDBL_MIN_EXP, ...
 #include <stddef.h>          // size_t
 // djinterp
-#include "./circular.h"      // d_math_sin_dbl, _cos and their _c forms, double's
-#include "./complex_number.h"          // d_complex_*_exp, _log, _sqrt, _pow, their kernels
-#include "./elementary.h"    // d_math_*_sin, _cos, _sqrt, pairs, round_pair
-#include "./exponential.h"   // d_internal_math_*_infinity
-#include "./float_order.h"   // d_internal_math_*_pow2
-#include "./matrix.h"           // d_matrix_*_identity
-#include "./math_common.h"   // D_MATH_FN, D_MATH_FN_KERNEL, D_MATH_FN_RT
-#include "./power.h"         // d_internal_math_pair_sum_ldbl, _pair_product
-#include "./tangent.h"       // d_math_*_atan2 and its _c form
-#include "./vector.h"           // d_vector_*_cross, _dot, _norm, _scale, _add
+#include "./circular.h"        // d_math_sin_dbl, _cos_dbl and ours, double's
+#include "./complex_number.h"  // d_complex_exp_*, _log_*, _sqrt_*, _pow_*,
+                               // their kernels
+#include "./elementary.h"      // d_math_sin_*, _cos_*, _sqrt_*, the pairs,
+                               // d_internal_math_round_pair_*
+#include "./exponential.h"     // d_internal_math_infinity_*
+#include "./float_order.h"     // d_internal_math_pow2_*
+#include "./matrix.h"          // d_matrix_identity_*
+#include "./math_common.h"     // D_MATH_FN, D_MATH_FN_KERNEL, D_MATH_FN_RT
+#include "./power.h"           // d_internal_math_pair_sum_ldbl,
+                               // _pair_product_ldbl
+#include "./tangent.h"         // d_math_atan2_* and ours
+#include "./vector.h"          // d_vector_cross_*, _dot_*, _norm_*,
+                               // _scale_*, _add_*
 // the parts before this one whose names it uses
 #include "./quaternion_f.h"
 #include "./quaternion_d.h"
@@ -135,14 +139,14 @@ d_quaternion_left_divide(
 }
 
 D_MATH_FN float
-d_quaternion_norm_c(
+d_internal_quaternion_norm_pure(
     const float* _q
 )
 {
-    return d_quaternion_norm_c_f(_q);
+    return d_internal_quaternion_norm_pure_f(_q);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_quaternion_norm(
     const float* _q
 )
@@ -151,15 +155,15 @@ d_quaternion_norm(
 }
 
 D_MATH_FN void
-d_quaternion_normalize_c(
+d_internal_quaternion_normalize_pure(
     float*       _out,
     const float* _q
 )
 {
-    return d_quaternion_normalize_c_f(_out, _q);
+    return d_internal_quaternion_normalize_pure_f(_out, _q);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_normalize(
     float*       _out,
     const float* _q
@@ -234,113 +238,113 @@ d_quaternion_to_matrix4(
 }
 
 D_MATH_FN void
-d_quaternion_from_matrix3_c(
+d_internal_quaternion_from_matrix3_pure(
     float*       _out,
     const float* _m
 )
 {
-    return d_quaternion_from_matrix3_c_f(_out, _m);
+    return d_internal_quaternion_from_matrix3_pure_f(_out, _m);
 }
 
 D_MATH_FN void
-d_quaternion_from_matrix4_c(
+d_internal_quaternion_from_matrix4_pure(
     float*       _out,
     const float* _m
 )
 {
-    return d_quaternion_from_matrix4_c_f(_out, _m);
+    return d_internal_quaternion_from_matrix4_pure_f(_out, _m);
 }
 
 D_MATH_FN void
-d_quaternion_from_two_vectors_c(
+d_internal_quaternion_from_two_vectors_pure(
     float*       _out,
     const float* _a,
     const float* _b
 )
 {
-    return d_quaternion_from_two_vectors_c_f(_out, _a, _b);
+    return d_internal_quaternion_from_two_vectors_pure_f(_out, _a, _b);
 }
 
 D_MATH_FN void
-d_quaternion_from_axis_angle_c(
+d_internal_quaternion_from_axis_angle_pure(
     float*       _out,
     const float* _axis,
     float        _angle
 )
 {
-    return d_quaternion_from_axis_angle_c_f(_out, _axis, _angle);
+    return d_internal_quaternion_from_axis_angle_pure_f(_out, _axis, _angle);
 }
 
 D_MATH_FN void
-d_quaternion_from_unit_axis_angle_c(
+d_internal_quaternion_from_unit_axis_angle_pure(
     float*       _out,
     const float* _axis,
     float        _angle
 )
 {
-    return d_quaternion_from_unit_axis_angle_c_f(_out, _axis, _angle);
+    return d_internal_quaternion_from_unit_axis_angle_pure_f(_out, _axis, _angle);
 }
 
 D_MATH_FN void
-d_quaternion_nlerp_c(
+d_internal_quaternion_nlerp_pure(
     float*       _out,
     const float* _a,
     const float* _b,
     float        _t
 )
 {
-    return d_quaternion_nlerp_c_f(_out, _a, _b, _t);
+    return d_internal_quaternion_nlerp_pure_f(_out, _a, _b, _t);
 }
 
 D_MATH_FN void
-d_quaternion_slerp_c(
+d_internal_quaternion_slerp_pure(
     float*       _out,
     const float* _a,
     const float* _b,
     float        _t
 )
 {
-    return d_quaternion_slerp_c_f(_out, _a, _b, _t);
+    return d_internal_quaternion_slerp_pure_f(_out, _a, _b, _t);
 }
 
 D_MATH_FN void
-d_quaternion_exp_c(
+d_internal_quaternion_exp_pure(
     float*       _out,
     const float* _q
 )
 {
-    return d_quaternion_exp_c_f(_out, _q);
+    return d_internal_quaternion_exp_pure_f(_out, _q);
 }
 
 D_MATH_FN void
-d_quaternion_log_c(
+d_internal_quaternion_log_pure(
     float*       _out,
     const float* _q
 )
 {
-    return d_quaternion_log_c_f(_out, _q);
+    return d_internal_quaternion_log_pure_f(_out, _q);
 }
 
 D_MATH_FN void
-d_quaternion_sqrt_c(
+d_internal_quaternion_sqrt_pure(
     float*       _out,
     const float* _q
 )
 {
-    return d_quaternion_sqrt_c_f(_out, _q);
+    return d_internal_quaternion_sqrt_pure_f(_out, _q);
 }
 
 D_MATH_FN void
-d_quaternion_pow_c(
+d_internal_quaternion_pow_pure(
     float*       _out,
     const float* _q,
     float        _p
 )
 {
-    return d_quaternion_pow_c_f(_out, _q, _p);
+    return d_internal_quaternion_pow_pure_f(_out, _q, _p);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_from_matrix3(
     float*       _out,
     const float* _m
@@ -349,7 +353,7 @@ d_quaternion_from_matrix3(
     return d_quaternion_from_matrix3_f(_out, _m);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_from_matrix4(
     float*       _out,
     const float* _m
@@ -358,7 +362,7 @@ d_quaternion_from_matrix4(
     return d_quaternion_from_matrix4_f(_out, _m);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_from_two_vectors(
     float*       _out,
     const float* _a,
@@ -368,7 +372,7 @@ d_quaternion_from_two_vectors(
     return d_quaternion_from_two_vectors_f(_out, _a, _b);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_from_axis_angle(
     float*       _out,
     const float* _axis,
@@ -378,7 +382,7 @@ d_quaternion_from_axis_angle(
     return d_quaternion_from_axis_angle_f(_out, _axis, _angle);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_from_unit_axis_angle(
     float*       _out,
     const float* _axis,
@@ -388,7 +392,7 @@ d_quaternion_from_unit_axis_angle(
     return d_quaternion_from_unit_axis_angle_f(_out, _axis, _angle);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_nlerp(
     float*       _out,
     const float* _a,
@@ -399,7 +403,7 @@ d_quaternion_nlerp(
     return d_quaternion_nlerp_f(_out, _a, _b, _t);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_slerp(
     float*       _out,
     const float* _a,
@@ -410,7 +414,7 @@ d_quaternion_slerp(
     return d_quaternion_slerp_f(_out, _a, _b, _t);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_exp(
     float*       _out,
     const float* _q
@@ -419,7 +423,7 @@ d_quaternion_exp(
     return d_quaternion_exp_f(_out, _q);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_log(
     float*       _out,
     const float* _q
@@ -428,7 +432,7 @@ d_quaternion_log(
     return d_quaternion_log_f(_out, _q);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_sqrt(
     float*       _out,
     const float* _q
@@ -437,7 +441,7 @@ d_quaternion_sqrt(
     return d_quaternion_sqrt_f(_out, _q);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_pow(
     float*       _out,
     const float* _q,
@@ -506,14 +510,14 @@ d_quaternion_left_divide(
 }
 
 D_MATH_FN double
-d_quaternion_norm_c(
+d_internal_quaternion_norm_pure(
     const double* _q
 )
 {
-    return d_quaternion_norm_c_dbl(_q);
+    return d_internal_quaternion_norm_pure_dbl(_q);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_quaternion_norm(
     const double* _q
 )
@@ -522,15 +526,15 @@ d_quaternion_norm(
 }
 
 D_MATH_FN void
-d_quaternion_normalize_c(
+d_internal_quaternion_normalize_pure(
     double*       _out,
     const double* _q
 )
 {
-    return d_quaternion_normalize_c_dbl(_out, _q);
+    return d_internal_quaternion_normalize_pure_dbl(_out, _q);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_normalize(
     double*       _out,
     const double* _q
@@ -605,113 +609,113 @@ d_quaternion_to_matrix4(
 }
 
 D_MATH_FN void
-d_quaternion_from_matrix3_c(
+d_internal_quaternion_from_matrix3_pure(
     double*       _out,
     const double* _m
 )
 {
-    return d_quaternion_from_matrix3_c_dbl(_out, _m);
+    return d_internal_quaternion_from_matrix3_pure_dbl(_out, _m);
 }
 
 D_MATH_FN void
-d_quaternion_from_matrix4_c(
+d_internal_quaternion_from_matrix4_pure(
     double*       _out,
     const double* _m
 )
 {
-    return d_quaternion_from_matrix4_c_dbl(_out, _m);
+    return d_internal_quaternion_from_matrix4_pure_dbl(_out, _m);
 }
 
 D_MATH_FN void
-d_quaternion_from_two_vectors_c(
+d_internal_quaternion_from_two_vectors_pure(
     double*       _out,
     const double* _a,
     const double* _b
 )
 {
-    return d_quaternion_from_two_vectors_c_dbl(_out, _a, _b);
+    return d_internal_quaternion_from_two_vectors_pure_dbl(_out, _a, _b);
 }
 
 D_MATH_FN void
-d_quaternion_from_axis_angle_c(
+d_internal_quaternion_from_axis_angle_pure(
     double*       _out,
     const double* _axis,
     double        _angle
 )
 {
-    return d_quaternion_from_axis_angle_c_dbl(_out, _axis, _angle);
+    return d_internal_quaternion_from_axis_angle_pure_dbl(_out, _axis, _angle);
 }
 
 D_MATH_FN void
-d_quaternion_from_unit_axis_angle_c(
+d_internal_quaternion_from_unit_axis_angle_pure(
     double*       _out,
     const double* _axis,
     double        _angle
 )
 {
-    return d_quaternion_from_unit_axis_angle_c_dbl(_out, _axis, _angle);
+    return d_internal_quaternion_from_unit_axis_angle_pure_dbl(_out, _axis, _angle);
 }
 
 D_MATH_FN void
-d_quaternion_nlerp_c(
+d_internal_quaternion_nlerp_pure(
     double*       _out,
     const double* _a,
     const double* _b,
     double        _t
 )
 {
-    return d_quaternion_nlerp_c_dbl(_out, _a, _b, _t);
+    return d_internal_quaternion_nlerp_pure_dbl(_out, _a, _b, _t);
 }
 
 D_MATH_FN void
-d_quaternion_slerp_c(
+d_internal_quaternion_slerp_pure(
     double*       _out,
     const double* _a,
     const double* _b,
     double        _t
 )
 {
-    return d_quaternion_slerp_c_dbl(_out, _a, _b, _t);
+    return d_internal_quaternion_slerp_pure_dbl(_out, _a, _b, _t);
 }
 
 D_MATH_FN void
-d_quaternion_exp_c(
+d_internal_quaternion_exp_pure(
     double*       _out,
     const double* _q
 )
 {
-    return d_quaternion_exp_c_dbl(_out, _q);
+    return d_internal_quaternion_exp_pure_dbl(_out, _q);
 }
 
 D_MATH_FN void
-d_quaternion_log_c(
+d_internal_quaternion_log_pure(
     double*       _out,
     const double* _q
 )
 {
-    return d_quaternion_log_c_dbl(_out, _q);
+    return d_internal_quaternion_log_pure_dbl(_out, _q);
 }
 
 D_MATH_FN void
-d_quaternion_sqrt_c(
+d_internal_quaternion_sqrt_pure(
     double*       _out,
     const double* _q
 )
 {
-    return d_quaternion_sqrt_c_dbl(_out, _q);
+    return d_internal_quaternion_sqrt_pure_dbl(_out, _q);
 }
 
 D_MATH_FN void
-d_quaternion_pow_c(
+d_internal_quaternion_pow_pure(
     double*       _out,
     const double* _q,
     double        _p
 )
 {
-    return d_quaternion_pow_c_dbl(_out, _q, _p);
+    return d_internal_quaternion_pow_pure_dbl(_out, _q, _p);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_from_matrix3(
     double*       _out,
     const double* _m
@@ -720,7 +724,7 @@ d_quaternion_from_matrix3(
     return d_quaternion_from_matrix3_dbl(_out, _m);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_from_matrix4(
     double*       _out,
     const double* _m
@@ -729,7 +733,7 @@ d_quaternion_from_matrix4(
     return d_quaternion_from_matrix4_dbl(_out, _m);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_from_two_vectors(
     double*       _out,
     const double* _a,
@@ -739,7 +743,7 @@ d_quaternion_from_two_vectors(
     return d_quaternion_from_two_vectors_dbl(_out, _a, _b);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_from_axis_angle(
     double*       _out,
     const double* _axis,
@@ -749,7 +753,7 @@ d_quaternion_from_axis_angle(
     return d_quaternion_from_axis_angle_dbl(_out, _axis, _angle);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_from_unit_axis_angle(
     double*       _out,
     const double* _axis,
@@ -759,7 +763,7 @@ d_quaternion_from_unit_axis_angle(
     return d_quaternion_from_unit_axis_angle_dbl(_out, _axis, _angle);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_nlerp(
     double*       _out,
     const double* _a,
@@ -770,7 +774,7 @@ d_quaternion_nlerp(
     return d_quaternion_nlerp_dbl(_out, _a, _b, _t);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_slerp(
     double*       _out,
     const double* _a,
@@ -781,7 +785,7 @@ d_quaternion_slerp(
     return d_quaternion_slerp_dbl(_out, _a, _b, _t);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_exp(
     double*       _out,
     const double* _q
@@ -790,7 +794,7 @@ d_quaternion_exp(
     return d_quaternion_exp_dbl(_out, _q);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_log(
     double*       _out,
     const double* _q
@@ -799,7 +803,7 @@ d_quaternion_log(
     return d_quaternion_log_dbl(_out, _q);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_sqrt(
     double*       _out,
     const double* _q
@@ -808,7 +812,7 @@ d_quaternion_sqrt(
     return d_quaternion_sqrt_dbl(_out, _q);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_pow(
     double*       _out,
     const double* _q,
@@ -877,14 +881,14 @@ d_quaternion_left_divide(
 }
 
 D_MATH_FN long double
-d_quaternion_norm_c(
+d_internal_quaternion_norm_pure(
     const long double* _q
 )
 {
-    return d_quaternion_norm_c_ldbl(_q);
+    return d_internal_quaternion_norm_pure_ldbl(_q);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_quaternion_norm(
     const long double* _q
 )
@@ -893,15 +897,15 @@ d_quaternion_norm(
 }
 
 D_MATH_FN void
-d_quaternion_normalize_c(
+d_internal_quaternion_normalize_pure(
     long double*       _out,
     const long double* _q
 )
 {
-    return d_quaternion_normalize_c_ldbl(_out, _q);
+    return d_internal_quaternion_normalize_pure_ldbl(_out, _q);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_normalize(
     long double*       _out,
     const long double* _q
@@ -976,113 +980,113 @@ d_quaternion_to_matrix4(
 }
 
 D_MATH_FN void
-d_quaternion_from_matrix3_c(
+d_internal_quaternion_from_matrix3_pure(
     long double*       _out,
     const long double* _m
 )
 {
-    return d_quaternion_from_matrix3_c_ldbl(_out, _m);
+    return d_internal_quaternion_from_matrix3_pure_ldbl(_out, _m);
 }
 
 D_MATH_FN void
-d_quaternion_from_matrix4_c(
+d_internal_quaternion_from_matrix4_pure(
     long double*       _out,
     const long double* _m
 )
 {
-    return d_quaternion_from_matrix4_c_ldbl(_out, _m);
+    return d_internal_quaternion_from_matrix4_pure_ldbl(_out, _m);
 }
 
 D_MATH_FN void
-d_quaternion_from_two_vectors_c(
+d_internal_quaternion_from_two_vectors_pure(
     long double*       _out,
     const long double* _a,
     const long double* _b
 )
 {
-    return d_quaternion_from_two_vectors_c_ldbl(_out, _a, _b);
+    return d_internal_quaternion_from_two_vectors_pure_ldbl(_out, _a, _b);
 }
 
 D_MATH_FN void
-d_quaternion_from_axis_angle_c(
+d_internal_quaternion_from_axis_angle_pure(
     long double*       _out,
     const long double* _axis,
     long double        _angle
 )
 {
-    return d_quaternion_from_axis_angle_c_ldbl(_out, _axis, _angle);
+    return d_internal_quaternion_from_axis_angle_pure_ldbl(_out, _axis, _angle);
 }
 
 D_MATH_FN void
-d_quaternion_from_unit_axis_angle_c(
+d_internal_quaternion_from_unit_axis_angle_pure(
     long double*       _out,
     const long double* _axis,
     long double        _angle
 )
 {
-    return d_quaternion_from_unit_axis_angle_c_ldbl(_out, _axis, _angle);
+    return d_internal_quaternion_from_unit_axis_angle_pure_ldbl(_out, _axis, _angle);
 }
 
 D_MATH_FN void
-d_quaternion_nlerp_c(
+d_internal_quaternion_nlerp_pure(
     long double*       _out,
     const long double* _a,
     const long double* _b,
     long double        _t
 )
 {
-    return d_quaternion_nlerp_c_ldbl(_out, _a, _b, _t);
+    return d_internal_quaternion_nlerp_pure_ldbl(_out, _a, _b, _t);
 }
 
 D_MATH_FN void
-d_quaternion_slerp_c(
+d_internal_quaternion_slerp_pure(
     long double*       _out,
     const long double* _a,
     const long double* _b,
     long double        _t
 )
 {
-    return d_quaternion_slerp_c_ldbl(_out, _a, _b, _t);
+    return d_internal_quaternion_slerp_pure_ldbl(_out, _a, _b, _t);
 }
 
 D_MATH_FN void
-d_quaternion_exp_c(
+d_internal_quaternion_exp_pure(
     long double*       _out,
     const long double* _q
 )
 {
-    return d_quaternion_exp_c_ldbl(_out, _q);
+    return d_internal_quaternion_exp_pure_ldbl(_out, _q);
 }
 
 D_MATH_FN void
-d_quaternion_log_c(
+d_internal_quaternion_log_pure(
     long double*       _out,
     const long double* _q
 )
 {
-    return d_quaternion_log_c_ldbl(_out, _q);
+    return d_internal_quaternion_log_pure_ldbl(_out, _q);
 }
 
 D_MATH_FN void
-d_quaternion_sqrt_c(
+d_internal_quaternion_sqrt_pure(
     long double*       _out,
     const long double* _q
 )
 {
-    return d_quaternion_sqrt_c_ldbl(_out, _q);
+    return d_internal_quaternion_sqrt_pure_ldbl(_out, _q);
 }
 
 D_MATH_FN void
-d_quaternion_pow_c(
+d_internal_quaternion_pow_pure(
     long double*       _out,
     const long double* _q,
     long double        _p
 )
 {
-    return d_quaternion_pow_c_ldbl(_out, _q, _p);
+    return d_internal_quaternion_pow_pure_ldbl(_out, _q, _p);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_from_matrix3(
     long double*       _out,
     const long double* _m
@@ -1091,7 +1095,7 @@ d_quaternion_from_matrix3(
     return d_quaternion_from_matrix3_ldbl(_out, _m);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_from_matrix4(
     long double*       _out,
     const long double* _m
@@ -1100,7 +1104,7 @@ d_quaternion_from_matrix4(
     return d_quaternion_from_matrix4_ldbl(_out, _m);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_from_two_vectors(
     long double*       _out,
     const long double* _a,
@@ -1110,7 +1114,7 @@ d_quaternion_from_two_vectors(
     return d_quaternion_from_two_vectors_ldbl(_out, _a, _b);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_from_axis_angle(
     long double*       _out,
     const long double* _axis,
@@ -1120,7 +1124,7 @@ d_quaternion_from_axis_angle(
     return d_quaternion_from_axis_angle_ldbl(_out, _axis, _angle);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_from_unit_axis_angle(
     long double*       _out,
     const long double* _axis,
@@ -1130,7 +1134,7 @@ d_quaternion_from_unit_axis_angle(
     return d_quaternion_from_unit_axis_angle_ldbl(_out, _axis, _angle);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_nlerp(
     long double*       _out,
     const long double* _a,
@@ -1141,7 +1145,7 @@ d_quaternion_nlerp(
     return d_quaternion_nlerp_ldbl(_out, _a, _b, _t);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_slerp(
     long double*       _out,
     const long double* _a,
@@ -1152,7 +1156,7 @@ d_quaternion_slerp(
     return d_quaternion_slerp_ldbl(_out, _a, _b, _t);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_exp(
     long double*       _out,
     const long double* _q
@@ -1161,7 +1165,7 @@ d_quaternion_exp(
     return d_quaternion_exp_ldbl(_out, _q);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_log(
     long double*       _out,
     const long double* _q
@@ -1170,7 +1174,7 @@ d_quaternion_log(
     return d_quaternion_log_ldbl(_out, _q);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_sqrt(
     long double*       _out,
     const long double* _q
@@ -1179,7 +1183,7 @@ d_quaternion_sqrt(
     return d_quaternion_sqrt_ldbl(_out, _q);
 }
 
-D_MATH_FN_RT void
+D_MATH_FN_EITHER void
 d_quaternion_pow(
     long double*       _out,
     const long double* _q,

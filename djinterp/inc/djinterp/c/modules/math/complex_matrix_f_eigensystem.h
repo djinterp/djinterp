@@ -37,15 +37,15 @@
                              // limits
 #include <stddef.h>          // size_t
 // djinterp
-#include "./complex_number.h"          // struct dj_complex_*, its arithmetic
-#include "./decomp.h"        // d_internal_decomp_*_hypot, _cnorm and
-                             // _scaling: the real helpers
-#include "./elementary.h"    // d_math_*_sqrt and its _c form,
-                             // d_internal_math_*_abs, d_internal_math_*_nan
-#include "./float_order.h"   // d_internal_math_*_binade_of,
-                             // d_internal_math_*_pow2
-#include "./math_common.h"   // D_MATH_FN, D_MATH_FN_KERNEL
-#include "./vector.h"           // d_internal_vector_*_acc_*: the compensated sums
+#include "./complex_number.h"  // struct dj_complex_*, its arithmetic
+#include "./decomp.h"          // d_internal_decomp_hypot_*, _cnorm_* and
+                               // _scaling_of_*: the real helpers
+#include "./elementary.h"      // d_math_sqrt_*, d_internal_math_sqrt_pure_*,
+                               // d_internal_math_abs_*, _nan_*
+#include "./float_order.h"     // d_internal_math_binade_of_*, _pow2_*
+#include "./math_common.h"     // D_MATH_FN, D_MATH_FN_KERNEL
+#include "./vector.h"          // d_internal_vector_acc_*: the compensated
+                               // sums
 #include "../../../config/c/modules/math/cfg_mat.h"  // D_CFG_MATH_MATRIX_*
 // the parts before this one whose names it uses
 #include "./complex_matrix_f.h"
@@ -276,24 +276,24 @@ d_internal_complex_matrix_turn_f(
     return;
 }
 
-// d_internal_complex_matrix_abs_c_f
-//   |_z|, the modulus, by d_internal_decomp_hypot_c_f: neither
+// d_internal_complex_matrix_abs_pure_f
+//   |_z|, the modulus, by d_internal_decomp_hypot_pure_f: neither
 // overflowing nor underflowing on the way, the same bits in both forms.
 D_MATH_FN float
-d_internal_complex_matrix_abs_c_f(
+d_internal_complex_matrix_abs_pure_f(
     struct dj_complex_f _z
 )
 {
-    return d_internal_decomp_hypot_c_f(_z.part[0], _z.part[1]);
+    return d_internal_decomp_hypot_pure_f(_z.part[0], _z.part[1]);
 }
 
-// d_internal_complex_matrix_sqrt_c_f
+// d_internal_complex_matrix_sqrt_pure_f
 //   the principal square root of _z, as the shifts need it: t = sqrt((|z| +
 // |x|) / 2), each half taken first, then (t, y / (2 t)) where x >= 0, else
 // (|y| / (2 t), +-t) with y's sign - on the core's real roots, the same bits
 // in both forms; 0 for 0.
 D_MATH_FN struct dj_complex_f
-d_internal_complex_matrix_sqrt_c_f(
+d_internal_complex_matrix_sqrt_pure_f(
     struct dj_complex_f _z
 )
 {
@@ -307,12 +307,12 @@ d_internal_complex_matrix_sqrt_c_f(
     }
 
     {
-        const float m    = d_internal_decomp_hypot_c_f(x, y);
+        const float m    = d_internal_decomp_hypot_pure_f(x, y);
         const float ax   = d_internal_math_abs_f(x);
         const float hm   = m / (float)2;
         const float hx   = ax / (float)2;
         const float sum  = hm + hx;
-        const float t    = d_math_sqrt_c_f(sum);
+        const float t    = d_internal_math_sqrt_pure_f(sum);
         const float twot = (float)2 * t;
 
         if (x >= (float)0)
@@ -328,12 +328,12 @@ d_internal_complex_matrix_sqrt_c_f(
     }
 }
 
-// d_internal_complex_matrix_hypot3_c_f
+// d_internal_complex_matrix_hypot3_pure_f
 //   sqrt(_x^2 + _y^2 + _z^2), as LAPACK's dlapy3: the largest magnitude
 // times the root of the sum of the squared ratios to it; the sum of the
 // magnitudes where that is zero.
 D_MATH_FN float
-d_internal_complex_matrix_hypot3_c_f(
+d_internal_complex_matrix_hypot3_pure_f(
     float _x,
     float _y,
     float _z
@@ -363,22 +363,22 @@ d_internal_complex_matrix_hypot3_c_f(
         const float zz = rz * rz;
         const float s1 = xx + yy;
         const float s2 = s1 + zz;
-        const float r  = d_math_sqrt_c_f(s2);
+        const float r  = d_internal_math_sqrt_pure_f(s2);
 
         return w * r;
     }
 }
 
-// d_complex_matrix_balance_c_f
+// d_internal_complex_matrix_balance_pure_f
 //   balances the complex n-by-n _a in place, as LAPACK's zgebal does with
-// job 'B', and decomp.h's d_decomp_balance_c_f for a real one: the rows
+// job 'B', and decomp.h's d_internal_decomp_balance_pure_f for a real one: the rows
 // and columns that isolate an eigenvalue permuted to the ends, then each
 // row and column inside *_ilo..*_ihi scaled by a power of two while that
 // brings the sum of their norms below 0.95 of what it was. _scale (n)
 // receives the factors, 1 outside; _perm (n), unless NULL, each row's swap.
 // Indices count from 0.
 D_MATH_FN_KERNEL void
-d_complex_matrix_balance_c_f(
+d_internal_complex_matrix_balance_pure_f(
     struct dj_complex_f* _a,
     size_t               _n,
     size_t*              _perm,
@@ -525,9 +525,9 @@ d_complex_matrix_balance_c_f(
         for (i = k; i <= l; ++i)
         {
             const size_t count = (l - k) + 1u;
-            float          c     = d_internal_decomp_cnorm_c_f(
+            float          c     = d_internal_decomp_cnorm_pure_f(
                                      _a + ((k * _n) + i), count, _n);
-            float          r     = d_internal_decomp_cnorm_c_f(
+            float          r     = d_internal_decomp_cnorm_pure_f(
                                      _a + ((i * _n) + k), count, 1u);
             float          ca    = (float)0;
             float          ra    = (float)0;
@@ -548,7 +548,7 @@ d_complex_matrix_balance_c_f(
                     }
                 }
 
-                ca = d_internal_complex_matrix_abs_c_f(_a[(best * _n) + i]);
+                ca = d_internal_complex_matrix_abs_pure_f(_a[(best * _n) + i]);
                 best = k;
 
                 for (j = k + 1u; j < _n; ++j)
@@ -560,7 +560,7 @@ d_complex_matrix_balance_c_f(
                     }
                 }
 
-                ra = d_internal_complex_matrix_abs_c_f(_a[(i * _n) + best]);
+                ra = d_internal_complex_matrix_abs_pure_f(_a[(i * _n) + best]);
             }
 
             // a zero norm, through underflow: nothing to bring near
@@ -675,7 +675,7 @@ d_complex_matrix_balance_c_f(
     return;
 }
 
-// d_internal_complex_matrix_reflector_c_f
+// d_internal_complex_matrix_reflector_pure_f
 //   the elementary reflector H = I - tau v v^H, v = (1, x), x the _count
 // entries _x[0], _x[_stride], ..., that takes (*_alpha, x) to (beta, 0) with
 // beta real, as LAPACK's zlarfg: beta = -sign(re alpha) times the norm of
@@ -685,7 +685,7 @@ d_complex_matrix_balance_c_f(
 // becomes beta, _x v's tail, and tau is returned: 0, H = I, where x is zero
 // and alpha real.
 D_MATH_FN_KERNEL struct dj_complex_f
-d_internal_complex_matrix_reflector_c_f(
+d_internal_complex_matrix_reflector_pure_f(
     struct dj_complex_f* _alpha,
     struct dj_complex_f* _x,
     size_t               _count,
@@ -694,7 +694,7 @@ d_internal_complex_matrix_reflector_c_f(
 {
     const float safmin = FLT_MIN / (FLT_EPSILON / (float)2);
     const float rsafmn = (float)1 / safmin;
-    float       xnorm  = d_internal_decomp_cnorm_c_f(_x, _count, _stride);
+    float       xnorm  = d_internal_decomp_cnorm_pure_f(_x, _count, _stride);
     float       alphr  = _alpha->part[0];
     float       alphi  = _alpha->part[1];
     float       beta   = (float)0;
@@ -710,7 +710,7 @@ d_internal_complex_matrix_reflector_c_f(
     }
 
     {
-        const float h = d_internal_complex_matrix_hypot3_c_f(alphr, alphi, xnorm);
+        const float h = d_internal_complex_matrix_hypot3_pure_f(alphr, alphi, xnorm);
 
         beta = (alphr < (float)0) ? h : -h;
     }
@@ -735,10 +735,10 @@ d_internal_complex_matrix_reflector_c_f(
         while ( (d_internal_math_abs_f(beta) < safmin) &&
                 (knt < 20u) );
 
-        xnorm = d_internal_decomp_cnorm_c_f(_x, _count, _stride);
+        xnorm = d_internal_decomp_cnorm_pure_f(_x, _count, _stride);
 
         {
-            const float h = d_internal_complex_matrix_hypot3_c_f(alphr, alphi, xnorm);
+            const float h = d_internal_complex_matrix_hypot3_pure_f(alphr, alphi, xnorm);
 
             beta = (alphr < (float)0) ? h : -h;
         }
@@ -770,7 +770,7 @@ d_internal_complex_matrix_reflector_c_f(
     return tau;
 }
 
-// d_complex_matrix_hessenberg_q_c_f
+// d_internal_complex_matrix_hessenberg_q_pure_f
 //   reduces rows and columns _ilo to _ihi of the complex n-by-n _h to upper
 // Hessenberg form in place by Householder reflectors, as LAPACK's zgehd2:
 // for each column from _ilo, the reflector H that zeroes it below the
@@ -780,7 +780,7 @@ d_internal_complex_matrix_reflector_c_f(
 // receives Q, each reflector multiplied in on the right as it is made. The
 // entries below the subdiagonal end exactly zero.
 D_MATH_FN_KERNEL void
-d_complex_matrix_hessenberg_q_c_f(
+d_internal_complex_matrix_hessenberg_q_pure_f(
     struct dj_complex_f* _h,
     size_t               _n,
     size_t               _ilo,
@@ -801,7 +801,7 @@ d_complex_matrix_hessenberg_q_c_f(
     {
         const size_t             below = _ihi - i - 1u;
         struct dj_complex_f       alpha = _h[((i + 1u) * _n) + i];
-        const struct dj_complex_f tau   = d_internal_complex_matrix_reflector_c_f(
+        const struct dj_complex_f tau   = d_internal_complex_matrix_reflector_pure_f(
             &alpha,
             _h + (((((i + 2u) < _n) ? (i + 2u) : (_n - 1u)) * _n) + i),
             below,
@@ -912,7 +912,7 @@ d_complex_matrix_hessenberg_q_c_f(
     return;
 }
 
-// d_complex_matrix_schur_c_f
+// d_internal_complex_matrix_schur_pure_f
 //   the eigenvalues of the complex n-by-n upper Hessenberg _h, rows and
 // columns _ilo to _ihi its unreduced part (the rest triangular), into
 // _values, by single-shift complex QR, as LAPACK's zlahqr: the subdiagonal
@@ -930,7 +930,7 @@ d_complex_matrix_hessenberg_q_c_f(
 // order of T's diagonal. Returns whether all were found; if not, the rows
 // not reached take their diagonal entries.
 D_MATH_FN_KERNEL bool
-d_complex_matrix_schur_c_f(
+d_internal_complex_matrix_schur_pure_f(
     struct dj_complex_f* _h,
     size_t               _n,
     size_t               _ilo,
@@ -1008,11 +1008,11 @@ d_complex_matrix_schur_c_f(
                     d_complex_div_real_f(h, d_internal_complex_matrix_abs1_f(h));
                 const struct dj_complex_f sc =
                     d_complex_div_real_f(d_complex_conj_f(s1),
-                                        d_internal_complex_matrix_abs_c_f(s1));
+                                        d_internal_complex_matrix_abs_pure_f(s1));
                 const size_t last = (jhi < (i + 1u)) ? jhi : (i + 1u);
 
                 _h[(i * _n) + (i - 1u)] =
-                    d_complex_make_f(d_internal_complex_matrix_abs_c_f(h), (float)0);
+                    d_complex_make_f(d_internal_complex_matrix_abs_pure_f(h), (float)0);
                 d_internal_complex_matrix_turn_f(_h + ((i * _n) + i), (jhi - i) + 1u,
                                          1u, sc);
                 d_internal_complex_matrix_turn_f(_h + ((jlo * _n) + i),
@@ -1180,8 +1180,8 @@ d_complex_matrix_schur_c_f(
             else
             {
                 const struct dj_complex_f u = d_internal_complex_matrix_mul_f(
-                    d_internal_complex_matrix_sqrt_c_f(_h[((i - 1u) * _n) + i]),
-                    d_internal_complex_matrix_sqrt_c_f(_h[(i * _n) + (i - 1u)]));
+                    d_internal_complex_matrix_sqrt_pure_f(_h[((i - 1u) * _n) + i]),
+                    d_internal_complex_matrix_sqrt_pure_f(_h[(i * _n) + (i - 1u)]));
                 float s = d_internal_complex_matrix_abs1_f(u);
 
                 t = _h[(i * _n) + i];
@@ -1203,7 +1203,7 @@ d_complex_matrix_schur_c_f(
                             d_internal_complex_matrix_mul_f(xs, xs), d_internal_complex_matrix_mul_f(us, us));
 
                         y = d_complex_mul_real_f(
-                            d_internal_complex_matrix_sqrt_c_f(sq), s);
+                            d_internal_complex_matrix_sqrt_pure_f(sq), s);
                     }
 
                     // y's sign: the root nearer x
@@ -1303,7 +1303,7 @@ d_complex_matrix_schur_c_f(
                     v[1] = _h[((k + 1u) * _n) + (k - 1u)];
                 }
 
-                t1 = d_internal_complex_matrix_reflector_c_f(&v[0], &v[1], 1u, 1u);
+                t1 = d_internal_complex_matrix_reflector_pure_f(&v[0], &v[1], 1u, 1u);
 
                 if (k > m)
                 {
@@ -1364,7 +1364,7 @@ d_complex_matrix_schur_c_f(
                     const struct dj_complex_f one_less = d_complex_sub_f(
                         d_complex_make_f((float)1, (float)0), t1);
                     const struct dj_complex_f temp = d_complex_div_real_f(
-                        one_less, d_internal_complex_matrix_abs_c_f(one_less));
+                        one_less, d_internal_complex_matrix_abs_pure_f(one_less));
                     const struct dj_complex_f ctemp = d_complex_conj_f(temp);
 
                     _h[((m + 1u) * _n) + m] =
@@ -1407,7 +1407,7 @@ d_complex_matrix_schur_c_f(
 
                 if (temp0.part[1] != (float)0)
                 {
-                    const float rtemp = d_internal_complex_matrix_abs_c_f(temp0);
+                    const float rtemp = d_internal_complex_matrix_abs_pure_f(temp0);
                     const struct dj_complex_f temp =
                         d_complex_div_real_f(temp0, rtemp);
 
@@ -1440,7 +1440,7 @@ d_complex_matrix_schur_c_f(
     return true;
 }
 
-// d_complex_matrix_schur_vectors_c_f
+// d_internal_complex_matrix_schur_vectors_pure_f
 //   the right eigenvectors of the n-by-n upper triangular complex Schur
 // form _t, back-transformed by the Schur vectors, as LAPACK's ztrevc with
 // job 'B': _vr holds Z on entry, and on exit the eigenvectors of Z T Z^H,
@@ -1450,7 +1450,7 @@ d_complex_matrix_schur_c_f(
 // the next step could overflow, as LAPACK's dtrevc does for its blocks of
 // one; then Z x. _x (n entries) and _norms (n) are scratch.
 D_MATH_FN_KERNEL void
-d_complex_matrix_schur_vectors_c_f(
+d_internal_complex_matrix_schur_vectors_pure_f(
     const struct dj_complex_f* _t,
     size_t                     _n,
     struct dj_complex_f*       _vr,
@@ -1629,12 +1629,12 @@ d_complex_matrix_schur_vectors_c_f(
     return;
 }
 
-// d_internal_complex_matrix_unit_vectors_c_f
+// d_internal_complex_matrix_unit_vectors_pure_f
 //   the eigenvectors in the columns of the n-by-n _v made of unit length,
 // in place, each turned so that its entry of largest modulus (the first
 // among equals) is real and positive.
 D_MATH_FN_KERNEL void
-d_internal_complex_matrix_unit_vectors_c_f(
+d_internal_complex_matrix_unit_vectors_pure_f(
     struct dj_complex_f* _v,
     size_t               _n
 )
@@ -1665,7 +1665,7 @@ d_internal_complex_matrix_unit_vectors_c_f(
             }
         }
 
-        modulus = d_internal_complex_matrix_abs_c_f(_v[(best * _n) + j]);
+        modulus = d_internal_complex_matrix_abs_pure_f(_v[(best * _n) + j]);
 
         // turned so that the largest entry is real and positive
         {
@@ -1681,7 +1681,7 @@ d_internal_complex_matrix_unit_vectors_c_f(
             }
         }
 
-        norm = d_internal_decomp_cnorm_c_f(_v + j, _n, _n);
+        norm = d_internal_decomp_cnorm_pure_f(_v + j, _n, _n);
 
         for (r = 0u; r < _n; ++r)
         {
@@ -1694,16 +1694,16 @@ d_internal_complex_matrix_unit_vectors_c_f(
     return;
 }
 
-// d_complex_matrix_eigensystem_c_f
+// d_internal_complex_matrix_eigensystem_pure_f
 //   the eigenvalues of the complex n-by-n _a and, unless _vectors is NULL,
 // an eigenvector for each, as LAPACK's zgeev finds them, and decomp.h's
-// d_decomp_eigensystem_c_f a real matrix's: _a scaled by a power of two to a
-// largest part in [1, 2), exactly; balanced (d_complex_matrix_balance_c_f);
-// reduced to Hessenberg form (d_complex_matrix_hessenberg_q_c_f); its complex
-// Schur form found by single-shift QR (d_complex_matrix_schur_c_f), at most
+// d_internal_decomp_eigensystem_pure_f a real matrix's: _a scaled by a power of two to a
+// largest part in [1, 2), exactly; balanced (d_internal_complex_matrix_balance_pure_f);
+// reduced to Hessenberg form (d_internal_complex_matrix_hessenberg_q_pure_f); its complex
+// Schur form found by single-shift QR (d_internal_complex_matrix_schur_pure_f), at most
 // _max_iter steps, _tol its deflation's tolerance (the epsilon where
 // smaller); and each eigenvector from the Schur form by back-substitution
-// (d_complex_matrix_schur_vectors_c_f), back-transformed, of unit length with its
+// (d_internal_complex_matrix_schur_vectors_pure_f), back-transformed, of unit length with its
 // entry of largest modulus real and positive (the first among equals).
 // _values receives the eigenvalues, ascending by real part, then by
 // imaginary part, and column j of the row-major n-by-n _vectors the
@@ -1716,7 +1716,7 @@ d_internal_complex_matrix_unit_vectors_c_f(
 // and returns false; the zero matrix has zero eigenvalues and the
 // identity's columns.
 D_MATH_FN_KERNEL bool
-d_complex_matrix_eigensystem_c_f(
+d_internal_complex_matrix_eigensystem_pure_f(
     struct dj_complex_f* _a,
     size_t               _n,
     struct dj_complex_f* _values,
@@ -1801,7 +1801,7 @@ d_complex_matrix_eigensystem_c_f(
         }
     }
 
-    d_complex_matrix_balance_c_f(_a, _n, _perm, scale, &ilo, &ihi);
+    d_internal_complex_matrix_balance_pure_f(_a, _n, _perm, scale, &ilo, &ihi);
 
     // Q, then Z, from the identity
     if (_vectors != NULL)
@@ -1818,9 +1818,9 @@ d_complex_matrix_eigensystem_c_f(
         }
     }
 
-    d_complex_matrix_hessenberg_q_c_f(_a, _n, ilo, ihi, z);
+    d_internal_complex_matrix_hessenberg_q_pure_f(_a, _n, ilo, ihi, z);
 
-    converged = d_complex_matrix_schur_c_f(_a, _n, ilo, ihi, z, _values, _max_iter,
+    converged = d_internal_complex_matrix_schur_pure_f(_a, _n, ilo, ihi, z, _values, _max_iter,
                                     _tol);
 
     // the eigenvectors, or NaNs where the iteration stopped short
@@ -1828,7 +1828,7 @@ d_complex_matrix_eigensystem_c_f(
     {
         if (converged)
         {
-            d_complex_matrix_schur_vectors_c_f(_a, _n, z, z + (_n * _n),
+            d_internal_complex_matrix_schur_vectors_pure_f(_a, _n, z, z + (_n * _n),
                                         _rwork + _n);
             d_complex_matrix_balance_back_f(z, _n, _n, _perm, scale, ilo, ihi);
 
@@ -1837,7 +1837,7 @@ d_complex_matrix_eigensystem_c_f(
                 _vectors[i] = z[i];
             }
 
-            d_internal_complex_matrix_unit_vectors_c_f(_vectors, _n);
+            d_internal_complex_matrix_unit_vectors_pure_f(_vectors, _n);
         }
         else
         {
@@ -1900,24 +1900,46 @@ d_complex_matrix_eigensystem_c_f(
     return converged;
 }
 
-// d_internal_complex_matrix_abs_f
+// d_internal_complex_matrix_abs_lib_f
 //   |_z|, the modulus, by d_internal_decomp_hypot_f: neither
 // overflowing nor underflowing on the way, the same bits in both forms.
 D_MATH_FN_RT float
-d_internal_complex_matrix_abs_f(
+d_internal_complex_matrix_abs_lib_f(
     struct dj_complex_f _z
 )
 {
     return d_internal_decomp_hypot_f(_z.part[0], _z.part[1]);
 }
 
-// d_internal_complex_matrix_sqrt_f
+// d_internal_complex_matrix_abs_f
+//   function: ours, d_internal_complex_matrix_abs_pure_f, or the C library's
+// body, d_internal_complex_matrix_abs_lib_f, as D_CFG_MATH_LIBRARY says
+// (math_common.h); ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_internal_complex_matrix_abs_f(
+    struct dj_complex_f _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_matrix_abs_pure_f(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_matrix_abs_pure_f(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_matrix_abs_lib_f(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_matrix_sqrt_lib_f
 //   the principal square root of _z, as the shifts need it: t = sqrt((|z| +
 // |x|) / 2), each half taken first, then (t, y / (2 t)) where x >= 0, else
 // (|y| / (2 t), +-t) with y's sign - on the core's real roots, the same bits
 // in both forms; 0 for 0.
 D_MATH_FN_RT struct dj_complex_f
-d_internal_complex_matrix_sqrt_f(
+d_internal_complex_matrix_sqrt_lib_f(
     struct dj_complex_f _z
 )
 {
@@ -1952,12 +1974,34 @@ d_internal_complex_matrix_sqrt_f(
     }
 }
 
-// d_internal_complex_matrix_hypot3_f
+// d_internal_complex_matrix_sqrt_f
+//   function: ours, d_internal_complex_matrix_sqrt_pure_f, or the C library's
+// body, d_internal_complex_matrix_sqrt_lib_f, as D_CFG_MATH_LIBRARY says
+// (math_common.h); ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_f
+d_internal_complex_matrix_sqrt_f(
+    struct dj_complex_f _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_matrix_sqrt_pure_f(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_matrix_sqrt_pure_f(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_matrix_sqrt_lib_f(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_matrix_hypot3_lib_f
 //   sqrt(_x^2 + _y^2 + _z^2), as LAPACK's dlapy3: the largest magnitude
 // times the root of the sum of the squared ratios to it; the sum of the
 // magnitudes where that is zero.
 D_MATH_FN_RT float
-d_internal_complex_matrix_hypot3_f(
+d_internal_complex_matrix_hypot3_lib_f(
     float _x,
     float _y,
     float _z
@@ -1993,7 +2037,31 @@ d_internal_complex_matrix_hypot3_f(
     }
 }
 
-// d_complex_matrix_balance_f
+// d_internal_complex_matrix_hypot3_f
+//   function: ours, d_internal_complex_matrix_hypot3_pure_f, or the C library's
+// body, d_internal_complex_matrix_hypot3_lib_f, as D_CFG_MATH_LIBRARY says
+// (math_common.h); ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_internal_complex_matrix_hypot3_f(
+    float _x,
+    float _y,
+    float _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_matrix_hypot3_pure_f(_x, _y, _z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_matrix_hypot3_pure_f(_x, _y, _z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_matrix_hypot3_lib_f(_x, _y, _z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_matrix_balance_lib_f
 //   balances the complex n-by-n _a in place, as LAPACK's zgebal does with
 // job 'B', and decomp.h's d_decomp_balance_f for a real one: the rows
 // and columns that isolate an eigenvalue permuted to the ends, then each
@@ -2002,7 +2070,7 @@ d_internal_complex_matrix_hypot3_f(
 // receives the factors, 1 outside; _perm (n), unless NULL, each row's swap.
 // Indices count from 0.
 D_MATH_FN_KERNEL_RT void
-d_complex_matrix_balance_f(
+d_internal_complex_matrix_balance_lib_f(
     struct dj_complex_f* _a,
     size_t               _n,
     size_t*              _perm,
@@ -2299,7 +2367,38 @@ d_complex_matrix_balance_f(
     return;
 }
 
-// d_internal_complex_matrix_reflector_f
+// d_complex_matrix_balance_f
+//   function: ours, d_internal_complex_matrix_balance_pure_f, or the C
+// library's body, d_internal_complex_matrix_balance_lib_f, as
+// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
+// (S536).
+D_MATH_FN_EITHER void
+d_complex_matrix_balance_f(
+    struct dj_complex_f* _a,
+    size_t               _n,
+    size_t*              _perm,
+    float*               _scale,
+    size_t*              _ilo,
+    size_t*              _ihi
+)
+{
+#if D_MATH_OURS
+    d_internal_complex_matrix_balance_pure_f(_a, _n, _perm, _scale, _ilo, _ihi);
+    return;
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        d_internal_complex_matrix_balance_pure_f(_a, _n, _perm, _scale, _ilo, _ihi);
+        return;
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    d_internal_complex_matrix_balance_lib_f(_a, _n, _perm, _scale, _ilo, _ihi);
+    return;
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_matrix_reflector_lib_f
 //   the elementary reflector H = I - tau v v^H, v = (1, x), x the _count
 // entries _x[0], _x[_stride], ..., that takes (*_alpha, x) to (beta, 0) with
 // beta real, as LAPACK's zlarfg: beta = -sign(re alpha) times the norm of
@@ -2309,7 +2408,7 @@ d_complex_matrix_balance_f(
 // becomes beta, _x v's tail, and tau is returned: 0, H = I, where x is zero
 // and alpha real.
 D_MATH_FN_KERNEL_RT struct dj_complex_f
-d_internal_complex_matrix_reflector_f(
+d_internal_complex_matrix_reflector_lib_f(
     struct dj_complex_f* _alpha,
     struct dj_complex_f* _x,
     size_t               _count,
@@ -2394,7 +2493,33 @@ d_internal_complex_matrix_reflector_f(
     return tau;
 }
 
-// d_complex_matrix_hessenberg_q_f
+// d_internal_complex_matrix_reflector_f
+//   function: ours, d_internal_complex_matrix_reflector_pure_f, or the C
+// library's body, d_internal_complex_matrix_reflector_lib_f, as
+// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
+// (S536).
+D_MATH_FN_EITHER struct dj_complex_f
+d_internal_complex_matrix_reflector_f(
+    struct dj_complex_f* _alpha,
+    struct dj_complex_f* _x,
+    size_t               _count,
+    size_t               _stride
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_matrix_reflector_pure_f(_alpha, _x, _count, _stride);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_matrix_reflector_pure_f(_alpha, _x, _count, _stride);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_matrix_reflector_lib_f(_alpha, _x, _count, _stride);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_matrix_hessenberg_q_lib_f
 //   reduces rows and columns _ilo to _ihi of the complex n-by-n _h to upper
 // Hessenberg form in place by Householder reflectors, as LAPACK's zgehd2:
 // for each column from _ilo, the reflector H that zeroes it below the
@@ -2404,7 +2529,7 @@ d_internal_complex_matrix_reflector_f(
 // receives Q, each reflector multiplied in on the right as it is made. The
 // entries below the subdiagonal end exactly zero.
 D_MATH_FN_KERNEL_RT void
-d_complex_matrix_hessenberg_q_f(
+d_internal_complex_matrix_hessenberg_q_lib_f(
     struct dj_complex_f* _h,
     size_t               _n,
     size_t               _ilo,
@@ -2536,7 +2661,37 @@ d_complex_matrix_hessenberg_q_f(
     return;
 }
 
-// d_complex_matrix_schur_f
+// d_complex_matrix_hessenberg_q_f
+//   function: ours, d_internal_complex_matrix_hessenberg_q_pure_f, or the C
+// library's body, d_internal_complex_matrix_hessenberg_q_lib_f, as
+// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
+// (S536).
+D_MATH_FN_EITHER void
+d_complex_matrix_hessenberg_q_f(
+    struct dj_complex_f* _h,
+    size_t               _n,
+    size_t               _ilo,
+    size_t               _ihi,
+    struct dj_complex_f* _q
+)
+{
+#if D_MATH_OURS
+    d_internal_complex_matrix_hessenberg_q_pure_f(_h, _n, _ilo, _ihi, _q);
+    return;
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        d_internal_complex_matrix_hessenberg_q_pure_f(_h, _n, _ilo, _ihi, _q);
+        return;
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    d_internal_complex_matrix_hessenberg_q_lib_f(_h, _n, _ilo, _ihi, _q);
+    return;
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_matrix_schur_lib_f
 //   the eigenvalues of the complex n-by-n upper Hessenberg _h, rows and
 // columns _ilo to _ihi its unreduced part (the rest triangular), into
 // _values, by single-shift complex QR, as LAPACK's zlahqr: the subdiagonal
@@ -2554,7 +2709,7 @@ d_complex_matrix_hessenberg_q_f(
 // order of T's diagonal. Returns whether all were found; if not, the rows
 // not reached take their diagonal entries.
 D_MATH_FN_KERNEL_RT bool
-d_complex_matrix_schur_f(
+d_internal_complex_matrix_schur_lib_f(
     struct dj_complex_f* _h,
     size_t               _n,
     size_t               _ilo,
@@ -3064,7 +3219,36 @@ d_complex_matrix_schur_f(
     return true;
 }
 
-// d_complex_matrix_schur_vectors_f
+// d_complex_matrix_schur_f
+//   function: ours, d_internal_complex_matrix_schur_pure_f, or the C library's
+// body, d_internal_complex_matrix_schur_lib_f, as D_CFG_MATH_LIBRARY says
+// (math_common.h); ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER bool
+d_complex_matrix_schur_f(
+    struct dj_complex_f* _h,
+    size_t               _n,
+    size_t               _ilo,
+    size_t               _ihi,
+    struct dj_complex_f* _z,
+    struct dj_complex_f* _values,
+    size_t               _max_iter,
+    float                _tol
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_matrix_schur_pure_f(_h, _n, _ilo, _ihi, _z, _values, _max_iter, _tol);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_matrix_schur_pure_f(_h, _n, _ilo, _ihi, _z, _values, _max_iter, _tol);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_matrix_schur_lib_f(_h, _n, _ilo, _ihi, _z, _values, _max_iter, _tol);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_matrix_schur_vectors_lib_f
 //   the right eigenvectors of the n-by-n upper triangular complex Schur
 // form _t, back-transformed by the Schur vectors, as LAPACK's ztrevc with
 // job 'B': _vr holds Z on entry, and on exit the eigenvectors of Z T Z^H,
@@ -3074,7 +3258,7 @@ d_complex_matrix_schur_f(
 // the next step could overflow, as LAPACK's dtrevc does for its blocks of
 // one; then Z x. _x (n entries) and _norms (n) are scratch.
 D_MATH_FN_KERNEL_RT void
-d_complex_matrix_schur_vectors_f(
+d_internal_complex_matrix_schur_vectors_lib_f(
     const struct dj_complex_f* _t,
     size_t                     _n,
     struct dj_complex_f*       _vr,
@@ -3253,12 +3437,42 @@ d_complex_matrix_schur_vectors_f(
     return;
 }
 
-// d_internal_complex_matrix_unit_vectors_f
+// d_complex_matrix_schur_vectors_f
+//   function: ours, d_internal_complex_matrix_schur_vectors_pure_f, or the C
+// library's body, d_internal_complex_matrix_schur_vectors_lib_f, as
+// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
+// (S536).
+D_MATH_FN_EITHER void
+d_complex_matrix_schur_vectors_f(
+    const struct dj_complex_f* _t,
+    size_t                     _n,
+    struct dj_complex_f*       _vr,
+    struct dj_complex_f*       _x,
+    float*                     _norms
+)
+{
+#if D_MATH_OURS
+    d_internal_complex_matrix_schur_vectors_pure_f(_t, _n, _vr, _x, _norms);
+    return;
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        d_internal_complex_matrix_schur_vectors_pure_f(_t, _n, _vr, _x, _norms);
+        return;
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    d_internal_complex_matrix_schur_vectors_lib_f(_t, _n, _vr, _x, _norms);
+    return;
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_matrix_unit_vectors_lib_f
 //   the eigenvectors in the columns of the n-by-n _v made of unit length,
 // in place, each turned so that its entry of largest modulus (the first
 // among equals) is real and positive.
 D_MATH_FN_KERNEL_RT void
-d_internal_complex_matrix_unit_vectors_f(
+d_internal_complex_matrix_unit_vectors_lib_f(
     struct dj_complex_f* _v,
     size_t               _n
 )
@@ -3318,7 +3532,34 @@ d_internal_complex_matrix_unit_vectors_f(
     return;
 }
 
-// d_complex_matrix_eigensystem_f
+// d_internal_complex_matrix_unit_vectors_f
+//   function: ours, d_internal_complex_matrix_unit_vectors_pure_f, or the C
+// library's body, d_internal_complex_matrix_unit_vectors_lib_f, as
+// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
+// (S536).
+D_MATH_FN_EITHER void
+d_internal_complex_matrix_unit_vectors_f(
+    struct dj_complex_f* _v,
+    size_t               _n
+)
+{
+#if D_MATH_OURS
+    d_internal_complex_matrix_unit_vectors_pure_f(_v, _n);
+    return;
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        d_internal_complex_matrix_unit_vectors_pure_f(_v, _n);
+        return;
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    d_internal_complex_matrix_unit_vectors_lib_f(_v, _n);
+    return;
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_matrix_eigensystem_lib_f
 //   the eigenvalues of the complex n-by-n _a and, unless _vectors is NULL,
 // an eigenvector for each, as LAPACK's zgeev finds them, and decomp.h's
 // d_decomp_eigensystem_f a real matrix's: _a scaled by a power of two to a
@@ -3340,7 +3581,7 @@ d_internal_complex_matrix_unit_vectors_f(
 // and returns false; the zero matrix has zero eigenvalues and the
 // identity's columns.
 D_MATH_FN_KERNEL_RT bool
-d_complex_matrix_eigensystem_f(
+d_internal_complex_matrix_eigensystem_lib_f(
     struct dj_complex_f* _a,
     size_t               _n,
     struct dj_complex_f* _values,
@@ -3522,6 +3763,37 @@ d_complex_matrix_eigensystem_f(
     }
 
     return converged;
+}
+
+// d_complex_matrix_eigensystem_f
+//   function: ours, d_internal_complex_matrix_eigensystem_pure_f, or the C
+// library's body, d_internal_complex_matrix_eigensystem_lib_f, as
+// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
+// (S536).
+D_MATH_FN_EITHER bool
+d_complex_matrix_eigensystem_f(
+    struct dj_complex_f* _a,
+    size_t               _n,
+    struct dj_complex_f* _values,
+    struct dj_complex_f* _vectors,
+    struct dj_complex_f* _work,
+    float*               _rwork,
+    size_t*              _perm,
+    size_t               _max_iter,
+    float                _tol
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_matrix_eigensystem_pure_f(_a, _n, _values, _vectors, _work, _rwork, _perm, _max_iter, _tol);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_matrix_eigensystem_pure_f(_a, _n, _values, _vectors, _work, _rwork, _perm, _max_iter, _tol);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_matrix_eigensystem_lib_f(_a, _n, _values, _vectors, _work, _rwork, _perm, _max_iter, _tol);
+#endif  // D_MATH_OURS
 }
 
 // gcc's -Warray-bounds, restored

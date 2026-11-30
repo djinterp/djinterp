@@ -25,7 +25,7 @@
 * path:      /tests/djinterp/cpp/modules/math/t_constants_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.08
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.11.29
 *******************************************************************************/
 #include "../../../../../inc/djinterp/cpp/modules/math/constants.hpp"  // tested
 // djinterp
@@ -218,29 +218,29 @@ namespace
         // evaluated wider (S418)
 #if !D_MATH_DBL_EVAL_WIDE
         D_TESTS_EXPECT( (d_tests_same(dk::of<double>::e(),
-                                      d_math_exp_c(1.0))) &&
+                                      d_internal_math_exp_pure(1.0))) &&
                         (d_tests_same(dk::of<double>::ln2(),
-                                      d_math_log_c(2.0))) &&
+                                      d_internal_math_log_pure(2.0))) &&
                         (d_tests_same(dk::of<double>::ln10(),
-                                      d_math_log_c(10.0))),
+                                      d_internal_math_log_pure(10.0))),
                         "double: e, ln2, ln10 as the C core's");
 #endif  // !D_MATH_DBL_EVAL_WIDE
         D_TESTS_EXPECT( (d_tests_same(dk::of<double>::sqrt2(),
-                                      d_math_sqrt_c(2.0))) &&
+                                      d_internal_math_sqrt_pure(2.0))) &&
                         (d_tests_same(dk::of<double>::sqrt3(),
-                                      d_math_sqrt_c(3.0))),
+                                      d_internal_math_sqrt_pure(3.0))),
                         "double: sqrt2, sqrt3 as the C core's");
         D_TESTS_EXPECT( (d_tests_same(dk::of<float>::e(),
-                                      d_math_exp_c_f(1.0f))) &&
+                                      d_internal_math_exp_pure_f(1.0f))) &&
                         (d_tests_same(dk::of<float>::ln2(),
-                                      d_math_log_c_f(2.0f))) &&
+                                      d_internal_math_log_pure_f(2.0f))) &&
                         (d_tests_same(dk::of<float>::ln10(),
-                                      d_math_log_c_f(10.0f))) &&
+                                      d_internal_math_log_pure_f(10.0f))) &&
                         (d_tests_same(dk::of<float>::sqrt2(),
-                                      d_math_sqrt_c_f(2.0f))),
+                                      d_internal_math_sqrt_pure_f(2.0f))),
                         "float: e, ln2, ln10, sqrt2 as the C core's");
         D_TESTS_EXPECT(d_tests_same(dk::of<long double>::sqrt2(),
-                                    d_math_sqrt_c_ldbl(2.0L)),
+                                    d_internal_math_sqrt_pure_ldbl(2.0L)),
                        "long double: sqrt2 as the C core's");
 
         // the default type is double; any arithmetic type converts once

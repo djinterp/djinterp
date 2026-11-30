@@ -32,7 +32,7 @@
 * path:      /tests/djinterp/cpp/modules/math/t_complex_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.11.29
 *******************************************************************************/
 #include "../../../../../inc/djinterp/cpp/modules/math/complex.hpp"  // tested
 // djinterp
@@ -521,30 +521,30 @@ namespace
         static C f_abs_c(C _z)   { return C(abs_c(_z), T(0)); }
         static C f_arg_c(C _z)   { return C(arg_c(_z), T(0)); }
 
-        static K c_exp(K _z)   { return d_complex_exp_c(_z); }
-        static K c_log(K _z)   { return d_complex_log_c(_z); }
-        static K c_sqrt(K _z)  { return d_complex_sqrt_c(_z); }
-        static K c_sin(K _z)   { return d_complex_sin_c(_z); }
-        static K c_cos(K _z)   { return d_complex_cos_c(_z); }
-        static K c_tan(K _z)   { return d_complex_tan_c(_z); }
-        static K c_asin(K _z)  { return d_complex_asin_c(_z); }
-        static K c_acos(K _z)  { return d_complex_acos_c(_z); }
-        static K c_atan(K _z)  { return d_complex_atan_c(_z); }
-        static K c_sinh(K _z)  { return d_complex_sinh_c(_z); }
-        static K c_cosh(K _z)  { return d_complex_cosh_c(_z); }
-        static K c_tanh(K _z)  { return d_complex_tanh_c(_z); }
-        static K c_asinh(K _z) { return d_complex_asinh_c(_z); }
-        static K c_acosh(K _z) { return d_complex_acosh_c(_z); }
-        static K c_atanh(K _z) { return d_complex_atanh_c(_z); }
-        static K c_exp2(K _z)  { return d_complex_exp2_c(_z); }
-        static K c_log2(K _z)  { return d_complex_log2_c(_z); }
-        static K c_log10(K _z) { return d_complex_log10_c(_z); }
-        static K c_log1p(K _z) { return d_complex_log1p_c(_z); }
-        static K c_expm1(K _z) { return d_complex_expm1_c(_z); }
+        static K c_exp(K _z)   { return d_internal_complex_exp_pure(_z); }
+        static K c_log(K _z)   { return d_internal_complex_log_pure(_z); }
+        static K c_sqrt(K _z)  { return d_internal_complex_sqrt_pure(_z); }
+        static K c_sin(K _z)   { return d_internal_complex_sin_pure(_z); }
+        static K c_cos(K _z)   { return d_internal_complex_cos_pure(_z); }
+        static K c_tan(K _z)   { return d_internal_complex_tan_pure(_z); }
+        static K c_asin(K _z)  { return d_internal_complex_asin_pure(_z); }
+        static K c_acos(K _z)  { return d_internal_complex_acos_pure(_z); }
+        static K c_atan(K _z)  { return d_internal_complex_atan_pure(_z); }
+        static K c_sinh(K _z)  { return d_internal_complex_sinh_pure(_z); }
+        static K c_cosh(K _z)  { return d_internal_complex_cosh_pure(_z); }
+        static K c_tanh(K _z)  { return d_internal_complex_tanh_pure(_z); }
+        static K c_asinh(K _z) { return d_internal_complex_asinh_pure(_z); }
+        static K c_acosh(K _z) { return d_internal_complex_acosh_pure(_z); }
+        static K c_atanh(K _z) { return d_internal_complex_atanh_pure(_z); }
+        static K c_exp2(K _z)  { return d_internal_complex_exp2_pure(_z); }
+        static K c_log2(K _z)  { return d_internal_complex_log2_pure(_z); }
+        static K c_log10(K _z) { return d_internal_complex_log10_pure(_z); }
+        static K c_log1p(K _z) { return d_internal_complex_log1p_pure(_z); }
+        static K c_expm1(K _z) { return d_internal_complex_expm1_pure(_z); }
         static K c_conj(K _z)  { return d_complex_conj(_z); }
         static K c_proj(K _z)  { return d_complex_proj(_z); }
-        static K c_abs(K _z)   { return d_complex_make(d_complex_abs_c(_z), T(0)); }
-        static K c_arg(K _z)   { return d_complex_make(d_complex_arg_c(_z), T(0)); }
+        static K c_abs(K _z)   { return d_complex_make(d_internal_complex_abs_pure(_z), T(0)); }
+        static K c_arg(K _z)   { return d_complex_make(d_internal_complex_arg_pure(_z), T(0)); }
 
         static K p_exp(K _z)   { return d_complex_exp(_z); }
         static K p_log(K _z)   { return d_complex_log(_z); }
@@ -667,9 +667,15 @@ namespace
                         "on the x87 (S37)");
         D_TESTS_EXPECT(c, "abs_c, arg_c and the 21 functions' _c names: "
                           "complex_number.h's _c forms, bit for bit");
+#if D_MATH_OURS
+        // under D_CFG_MATH_LIBRARY 0 the names are ours too (S536)
+        D_TESTS_EXPECT(apart == 0, "under D_CFG_MATH_LIBRARY 0 the two forms "
+                                   "give the same bits: one answer, ours");
+#else
         D_TESTS_EXPECT(apart > 0, "the two forms give other bits at some "
                                   "points: two answers, each within its "
                                   "bound");
+#endif  // D_MATH_OURS
 
         return;
     }
@@ -721,13 +727,13 @@ namespace
                                        d_complex_pow(d_complex_make(x, T(0)),
                                                   z.c_value()))) &&
                          (d_tests_same(pow_c(z, w),
-                                       d_complex_pow_c(z.c_value(),
+                                       d_internal_complex_pow_pure(z.c_value(),
                                                     w.c_value()))) &&
                          (d_tests_same(pow_c(z, x),
-                                       d_complex_pow_c(z.c_value(),
+                                       d_internal_complex_pow_pure(z.c_value(),
                                                     d_complex_make(x, T(0))))) &&
                          (d_tests_same(pow_c(x, z),
-                                       d_complex_pow_c(d_complex_make(x, T(0)),
+                                       d_internal_complex_pow_pure(d_complex_make(x, T(0)),
                                                     z.c_value()))) );
             }
         }

@@ -46,13 +46,13 @@ TABLE OF CONTENTS
                              // limits
 #include <stddef.h>          // size_t
 // djinterp
-#include "./complex_number.h"          // struct dj_complex_*, d_complex_*_make, _mul and
-                             // _div: the eigenvalues and eigenvectors
-#include "./elementary.h"    // d_math_*_sqrt and its _c form,
-                             // d_internal_math_*_abs, d_internal_math_*_nan
-#include "./float_order.h"   // d_internal_math_*_binade_of,
-                             // d_internal_math_*_pow2
-#include "./math_common.h"   // D_MATH_FN
+#include "./complex_number.h"  // struct dj_complex_*, d_complex_make_*,
+                               // _mul_* and _div_*: the eigenvalues and
+                               // eigenvectors
+#include "./elementary.h"      // d_math_sqrt_*, d_internal_math_sqrt_pure_*,
+                               // d_internal_math_abs_*, _nan_*
+#include "./float_order.h"     // d_internal_math_binade_of_*, _pow2_*
+#include "./math_common.h"     // D_MATH_FN
 
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
@@ -408,15 +408,15 @@ d_decomp_qt_mul_dbl(
 
 // 2.2    QR, the SVD, the symmetric eigensolver and Cholesky
 //------------------------------------------------------------------------------
-// Each takes square roots, and comes twice: the _c form a constant
+// Each takes square roots, and comes twice: the pure form a constant
 // expression from C++14, the plain one on the C library's root.
 
-// d_decomp_qr_c_dbl
+// d_internal_decomp_qr_pure_dbl
 //   Householder QR of the m-by-n _r (m >= n) in place, A = Q R: _q, the
 // m-by-m identity on entry, receives Q, and _r becomes R. _v is scratch of m
 // elements. A column already zero below the diagonal is left as it is.
 D_MATH_FN void
-d_decomp_qr_c_dbl(
+d_internal_decomp_qr_pure_dbl(
     double* _q,
     double* _r,
     size_t  _m,
@@ -446,7 +446,7 @@ d_decomp_qr_c_dbl(
             norm_sq = norm_sq + sq;
         }
 
-        normx = d_math_sqrt_c_dbl(norm_sq);
+        normx = d_internal_math_sqrt_pure_dbl(norm_sq);
 
         // nothing below the diagonal to reflect away
         if (normx == (double)0)
@@ -530,7 +530,7 @@ d_decomp_qr_c_dbl(
     return;
 }
 
-// d_decomp_svd_c_dbl
+// d_internal_decomp_svd_pure_dbl
 //   the thin SVD of the m-by-n _work (m >= n), A = U S V^T, by one-sided
 // (Hestenes) Jacobi: column pairs rotated until each pair's correlation
 // |gamma| is within _tol of the product of their norms, at most 60 sweeps.
@@ -539,7 +539,7 @@ d_decomp_qr_c_dbl(
 // normalized columns, a zero one for a zero singular value. U's and V's
 // columns follow their values in the sort.
 D_MATH_FN void
-d_decomp_svd_c_dbl(
+d_internal_decomp_svd_pure_dbl(
     double* _work,
     double* _u,
     double* _s,
@@ -581,7 +581,7 @@ d_decomp_svd_c_dbl(
 
                 {
                     const double ab_sq   = alpha * beta;
-                    const double product = d_math_sqrt_c_dbl(ab_sq);
+                    const double product = d_internal_math_sqrt_pure_dbl(ab_sq);
                     const double bound   = _tol * product;
 
                     // the pair is orthogonal enough: no rotation
@@ -619,7 +619,7 @@ d_decomp_svd_c_dbl(
                                                          : (double)-1;
                         const double zz   = zeta * zeta;
                         const double one  = (double)1 + zz;
-                        const double root = d_math_sqrt_c_dbl(one);
+                        const double root = d_internal_math_sqrt_pure_dbl(one);
                         const double mag  = d_internal_math_abs_dbl(zeta);
                         const double den  = mag + root;
 
@@ -629,7 +629,7 @@ d_decomp_svd_c_dbl(
                     {
                         const double tt   = t * t;
                         const double one  = (double)1 + tt;
-                        const double root = d_math_sqrt_c_dbl(one);
+                        const double root = d_internal_math_sqrt_pure_dbl(one);
 
                         c = (double)1 / root;
                         s = c * t;
@@ -685,7 +685,7 @@ d_decomp_svd_c_dbl(
             norm_sq = norm_sq + sq;
         }
 
-        sigma  = d_math_sqrt_c_dbl(norm_sq);
+        sigma  = d_internal_math_sqrt_pure_dbl(norm_sq);
         _s[j]  = sigma;
 
         for (k = 0u; k < _m; ++k)
@@ -737,7 +737,7 @@ d_decomp_svd_c_dbl(
     return;
 }
 
-// d_decomp_sym_eigensystem_c_dbl
+// d_internal_decomp_sym_eigensystem_pure_dbl
 //   the eigenvalues and eigenvectors of the symmetric n-by-n _work by the
 // cyclic Jacobi method: sweeps of plane rotations, each annihilating an
 // off-diagonal pair, until the off-diagonal norm is within _threshold, at
@@ -745,7 +745,7 @@ d_decomp_svd_c_dbl(
 // entry, receives the eigenvectors as columns; _values the eigenvalues,
 // ascending (the first smallest, among equals), the columns following.
 D_MATH_FN void
-d_decomp_sym_eigensystem_c_dbl(
+d_internal_decomp_sym_eigensystem_pure_dbl(
     double* _work,
     double* _values,
     double* _vectors,
@@ -773,7 +773,7 @@ d_decomp_sym_eigensystem_c_dbl(
         }
 
         // the off-diagonal part is small enough: converged
-        if (d_math_sqrt_c_dbl(off_sq) <= _threshold)
+        if (d_internal_math_sqrt_pure_dbl(off_sq) <= _threshold)
         {
             break;
         }
@@ -818,7 +818,7 @@ d_decomp_sym_eigensystem_c_dbl(
                                                           : (double)-1;
                         const double tt   = theta * theta;
                         const double one  = tt + (double)1;
-                        const double root = d_math_sqrt_c_dbl(one);
+                        const double root = d_internal_math_sqrt_pure_dbl(one);
                         const double mag  = d_internal_math_abs_dbl(theta);
                         const double den  = mag + root;
 
@@ -828,7 +828,7 @@ d_decomp_sym_eigensystem_c_dbl(
                     {
                         const double tt   = t * t;
                         const double one  = tt + (double)1;
-                        const double root = d_math_sqrt_c_dbl(one);
+                        const double root = d_internal_math_sqrt_pure_dbl(one);
 
                         c = (double)1 / root;
                         s = t * c;
@@ -917,12 +917,12 @@ d_decomp_sym_eigensystem_c_dbl(
     return;
 }
 
-// d_decomp_cholesky_c_dbl
+// d_internal_decomp_cholesky_pure_dbl
 //   the Cholesky factor of the symmetric n-by-n _a (its lower triangle
 // read) into _l, zero on entry: A = L L^T. Returns whether A is positive
 // definite; at the first non-positive pivot it stops, _l filled to there.
 D_MATH_FN bool
-d_decomp_cholesky_c_dbl(
+d_internal_decomp_cholesky_pure_dbl(
     double*       _l,
     const double* _a,
     size_t        _n
@@ -954,7 +954,7 @@ d_decomp_cholesky_c_dbl(
                     return false;
                 }
 
-                _l[(i * _n) + j] = d_math_sqrt_c_dbl(sum);
+                _l[(i * _n) + j] = d_internal_math_sqrt_pure_dbl(sum);
             }
             else
             {
@@ -966,12 +966,12 @@ d_decomp_cholesky_c_dbl(
     return true;
 }
 
-// d_decomp_qr_dbl
+// d_internal_decomp_qr_lib_dbl
 //   Householder QR of the m-by-n _r (m >= n) in place, A = Q R: _q, the
 // m-by-m identity on entry, receives Q, and _r becomes R. _v is scratch of m
 // elements. A column already zero below the diagonal is left as it is.
 D_MATH_FN_RT void
-d_decomp_qr_dbl(
+d_internal_decomp_qr_lib_dbl(
     double* _q,
     double* _r,
     size_t  _m,
@@ -1085,7 +1085,36 @@ d_decomp_qr_dbl(
     return;
 }
 
-// d_decomp_svd_dbl
+// d_decomp_qr_dbl
+//   function: ours, d_internal_decomp_qr_pure_dbl, or the C library's body,
+// d_internal_decomp_qr_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER void
+d_decomp_qr_dbl(
+    double* _q,
+    double* _r,
+    size_t  _m,
+    size_t  _n,
+    double* _v
+)
+{
+#if D_MATH_OURS
+    d_internal_decomp_qr_pure_dbl(_q, _r, _m, _n, _v);
+    return;
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        d_internal_decomp_qr_pure_dbl(_q, _r, _m, _n, _v);
+        return;
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    d_internal_decomp_qr_lib_dbl(_q, _r, _m, _n, _v);
+    return;
+#endif  // D_MATH_OURS
+}
+
+// d_internal_decomp_svd_lib_dbl
 //   the thin SVD of the m-by-n _work (m >= n), A = U S V^T, by one-sided
 // (Hestenes) Jacobi: column pairs rotated until each pair's correlation
 // |gamma| is within _tol of the product of their norms, at most 60 sweeps.
@@ -1094,7 +1123,7 @@ d_decomp_qr_dbl(
 // normalized columns, a zero one for a zero singular value. U's and V's
 // columns follow their values in the sort.
 D_MATH_FN_RT void
-d_decomp_svd_dbl(
+d_internal_decomp_svd_lib_dbl(
     double* _work,
     double* _u,
     double* _s,
@@ -1292,7 +1321,38 @@ d_decomp_svd_dbl(
     return;
 }
 
-// d_decomp_sym_eigensystem_dbl
+// d_decomp_svd_dbl
+//   function: ours, d_internal_decomp_svd_pure_dbl, or the C library's body,
+// d_internal_decomp_svd_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER void
+d_decomp_svd_dbl(
+    double* _work,
+    double* _u,
+    double* _s,
+    double* _v,
+    size_t  _m,
+    size_t  _n,
+    double  _tol
+)
+{
+#if D_MATH_OURS
+    d_internal_decomp_svd_pure_dbl(_work, _u, _s, _v, _m, _n, _tol);
+    return;
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        d_internal_decomp_svd_pure_dbl(_work, _u, _s, _v, _m, _n, _tol);
+        return;
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    d_internal_decomp_svd_lib_dbl(_work, _u, _s, _v, _m, _n, _tol);
+    return;
+#endif  // D_MATH_OURS
+}
+
+// d_internal_decomp_sym_eigensystem_lib_dbl
 //   the eigenvalues and eigenvectors of the symmetric n-by-n _work by the
 // cyclic Jacobi method: sweeps of plane rotations, each annihilating an
 // off-diagonal pair, until the off-diagonal norm is within _threshold, at
@@ -1300,7 +1360,7 @@ d_decomp_svd_dbl(
 // entry, receives the eigenvectors as columns; _values the eigenvalues,
 // ascending (the first smallest, among equals), the columns following.
 D_MATH_FN_RT void
-d_decomp_sym_eigensystem_dbl(
+d_internal_decomp_sym_eigensystem_lib_dbl(
     double* _work,
     double* _values,
     double* _vectors,
@@ -1472,12 +1532,42 @@ d_decomp_sym_eigensystem_dbl(
     return;
 }
 
-// d_decomp_cholesky_dbl
+// d_decomp_sym_eigensystem_dbl
+//   function: ours, d_internal_decomp_sym_eigensystem_pure_dbl, or the C
+// library's body, d_internal_decomp_sym_eigensystem_lib_dbl, as
+// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
+// (S536).
+D_MATH_FN_EITHER void
+d_decomp_sym_eigensystem_dbl(
+    double* _work,
+    double* _values,
+    double* _vectors,
+    size_t  _n,
+    double  _threshold
+)
+{
+#if D_MATH_OURS
+    d_internal_decomp_sym_eigensystem_pure_dbl(_work, _values, _vectors, _n, _threshold);
+    return;
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        d_internal_decomp_sym_eigensystem_pure_dbl(_work, _values, _vectors, _n, _threshold);
+        return;
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    d_internal_decomp_sym_eigensystem_lib_dbl(_work, _values, _vectors, _n, _threshold);
+    return;
+#endif  // D_MATH_OURS
+}
+
+// d_internal_decomp_cholesky_lib_dbl
 //   the Cholesky factor of the symmetric n-by-n _a (its lower triangle
 // read) into _l, zero on entry: A = L L^T. Returns whether A is positive
 // definite; at the first non-positive pivot it stops, _l filled to there.
 D_MATH_FN_RT bool
-d_decomp_cholesky_dbl(
+d_internal_decomp_cholesky_lib_dbl(
     double*       _l,
     const double* _a,
     size_t        _n
@@ -1519,6 +1609,30 @@ d_decomp_cholesky_dbl(
     }
 
     return true;
+}
+
+// d_decomp_cholesky_dbl
+//   function: ours, d_internal_decomp_cholesky_pure_dbl, or the C library's
+// body, d_internal_decomp_cholesky_lib_dbl, as D_CFG_MATH_LIBRARY says
+// (math_common.h); ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER bool
+d_decomp_cholesky_dbl(
+    double*       _l,
+    const double* _a,
+    size_t        _n
+)
+{
+#if D_MATH_OURS
+    return d_internal_decomp_cholesky_pure_dbl(_l, _a, _n);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_decomp_cholesky_pure_dbl(_l, _a, _n);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_decomp_cholesky_lib_dbl(_l, _a, _n);
+#endif  // D_MATH_OURS
 }
 
 // the including file's own fusing again

@@ -49,7 +49,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../config/c/modules/math/cfg_mat.h"  // D_CFG_MATH_MATRIX_*
 #include "./math_common.h"   // D_MATH_FN
-#include "./vector.h"           // d_vector_*_fill, _dot, the compensated sums
+#include "./vector.h"        // d_vector_fill_*, _dot_*, the compensated
+                             // sums
 
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,

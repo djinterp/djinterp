@@ -2338,10 +2338,10 @@ TABLE OF CONTENTS
 #include <float.h>           // DBL_MAX_EXP ... LDBL_MIN_EXP: the scaling
 #include <stddef.h>          // size_t
 // djinterp
-#include "./elementary.h"    // d_math_*_sqrt, _sqrt_c, _acos, _acos_c,
-                             // the long double pairs, *_round_pair
-#include "./float_order.h"   // d_internal_math_*_binade_of,
-                             // d_internal_math_*_pow2: the scaling
+#include "./elementary.h"    // d_math_sqrt_*, _acos_* and ours, the long
+                             // double pairs, d_internal_math_round_pair_*
+#include "./float_order.h"   // d_internal_math_binade_of_*, _pow2_*: the
+                             // scaling
 #include "./math_common.h"   // D_MATH_FN
 """
 
@@ -2431,7 +2431,7 @@ def vector():
         "whose terms are not arrays of one family, complex_matrix.h's and linalg's complex",
         "sums (S410, S411).",
     ]
-    text = banner("vector.h", lines, DATE, "2026.11.28")
+    text = banner("vector.h", lines, DATE, "2026.11.29")
     text += "\n" + VEC_HEAD + VEC_SHARED
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):
         upper = prose.upper()

@@ -26,7 +26,7 @@
 * cancels, at exponents from 2 to 2^30 of both signs: a part at least |n|
 * 2^(4 - P) of the larger within a step of the part correctly rounded, a
 * smaller one within a step or within |n| 2^(3 - 2P) of the larger, P long
-* double's precision; the plain form's the _c form's, bit for bit; and at
+* double's precision; the plain form's the pure form's, bit for bit; and at
 * exact points on and off the axes, z^n for n from -6 to 6 the bits of the
 * family's own products and quotient it stands for, each zero's sign among
 * them (S382).
@@ -48,7 +48,7 @@
 * axis -0 where it underflows. In C, where the compiler has _Complex, the
 * conversions to and from it; in C++, the one-name overloads; from C++14, every
 * function a constant expression, for every family, with the bits it has at run
-* time, pow_c's at a whole exponent of each sign among them.
+* time, pow_pure's at a whole exponent of each sign among them.
 *
 *   Build (from the repo root), at any language level from C99:
 *     cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic-errors -Iinc             \
@@ -58,7 +58,7 @@
 * path:      /tests/djinterp/c/modules/math/t_complex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.27
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.11.29
 *******************************************************************************/
 // std
 #include <float.h>   // the families' digits and least exponents
@@ -185,7 +185,7 @@ struct dj_tests_result
 };
 
 // D_TESTS_COMPLEX_CALL
-//   stamps d_tests_call_<S>: the operation _op of the family, its _c form
+//   stamps d_tests_call_<S>: the operation _op of the family, its pure form
 // where _pure, on _in[0] + _in[1] i and, for the binary operations,
 // _in[2] + _in[3] i or the real _in[2]. The functions are reached through
 // tables of pointers, each compiled once on its own: called directly, every
@@ -201,13 +201,13 @@ typedef T (*d_tests_real_##S)(struct dj_complex_##S);                          \
                                                                                \
 static const d_tests_unary_##S g_pure_##S[D_TESTS_POW] =                       \
 {                                                                              \
-    d_complex_exp_c_##S,   d_complex_log_c_##S,   d_complex_sqrt_c_##S,        \
-    d_complex_sin_c_##S,   d_complex_cos_c_##S,   d_complex_tan_c_##S,         \
-    d_complex_asin_c_##S,  d_complex_acos_c_##S,  d_complex_atan_c_##S,        \
-    d_complex_sinh_c_##S,  d_complex_cosh_c_##S,  d_complex_tanh_c_##S,        \
-    d_complex_asinh_c_##S, d_complex_acosh_c_##S, d_complex_atanh_c_##S,       \
-    d_complex_exp2_c_##S,  d_complex_log2_c_##S,  d_complex_log10_c_##S,       \
-    d_complex_log1p_c_##S, d_complex_expm1_c_##S                               \
+    d_internal_complex_exp_pure_##S,   d_internal_complex_log_pure_##S,   d_internal_complex_sqrt_pure_##S,        \
+    d_internal_complex_sin_pure_##S,   d_internal_complex_cos_pure_##S,   d_internal_complex_tan_pure_##S,         \
+    d_internal_complex_asin_pure_##S,  d_internal_complex_acos_pure_##S,  d_internal_complex_atan_pure_##S,        \
+    d_internal_complex_sinh_pure_##S,  d_internal_complex_cosh_pure_##S,  d_internal_complex_tanh_pure_##S,        \
+    d_internal_complex_asinh_pure_##S, d_internal_complex_acosh_pure_##S, d_internal_complex_atanh_pure_##S,       \
+    d_internal_complex_exp2_pure_##S,  d_internal_complex_log2_pure_##S,  d_internal_complex_log10_pure_##S,       \
+    d_internal_complex_log1p_pure_##S, d_internal_complex_expm1_pure_##S                               \
 };                                                                             \
                                                                                \
 static const d_tests_unary_##S g_plain_##S[D_TESTS_POW] =                      \
@@ -221,10 +221,10 @@ static const d_tests_unary_##S g_plain_##S[D_TESTS_POW] =                      \
     d_complex_log1p_##S, d_complex_expm1_##S                                   \
 };                                                                             \
                                                                                \
-/* pow_c, pow, mul, div, add, sub */                                           \
+/* pow_pure, pow, mul, div, add, sub */                                           \
 static const d_tests_binary_##S g_binary_##S[6] =                              \
 {                                                                              \
-    d_complex_pow_c_##S, d_complex_pow_##S, d_complex_mul_##S,                 \
+    d_internal_complex_pow_pure_##S, d_complex_pow_##S, d_complex_mul_##S,                 \
     d_complex_div_##S,   d_complex_add_##S, d_complex_sub_##S                  \
 };                                                                             \
                                                                                \
@@ -240,11 +240,11 @@ static const d_tests_left_##S g_left_##S[2] =                                  \
     d_complex_real_sub_##S, d_complex_real_div_##S                             \
 };                                                                             \
                                                                                \
-/* abs_c, abs, arg_c, arg */                                                   \
+/* abs_pure, abs, arg_pure, arg */                                                   \
 static const d_tests_real_##S g_real_##S[4] =                                  \
 {                                                                              \
-    d_complex_abs_c_##S, d_complex_abs_##S,                                    \
-    d_complex_arg_c_##S, d_complex_arg_##S                                     \
+    d_internal_complex_abs_pure_##S, d_complex_abs_##S,                                    \
+    d_internal_complex_arg_pure_##S, d_complex_arg_##S                                     \
 };                                                                             \
                                                                                \
 /* conj, proj, neg */                                                          \
@@ -482,12 +482,12 @@ d_tests_same(
 // 2.  AGAINST THE REFERENCES
 //==============================================================================
 // The bounds, in steps of each part, for float, double and long double, the
-// _c forms' first and the plain forms' after. A _c form is the long double
+// pure forms' first and the plain forms' after. A pure form is the long double
 // kernel rounded once to the family: within 1 step for float and double,
 // where long double carries 11 bits past double's, and its own bound for
 // long double. A plain form is the same algorithm in the family's type on
 // the C library's real functions: their error, a few steps, and the kernel's;
-// the plain pow's general case is the _c kernel's (complex_number.h, S266). The five
+// the plain pow's general case is the pure kernel's (complex_number.h, S266). The five
 // are the kernel rounded once in both forms, off the real axis, where the
 // references lie: within a step of the part correctly rounded, the kernel's
 // pairs carrying it past twice the family's precision (complex_number.h, S342).
@@ -700,7 +700,7 @@ d_tests_report(
 // d_tests_check_ref
 //   one point of one operation, both forms, the families _first to _last:
 // each part's distance against the bound; the largest kept in _worst, family
-// by family, the _c form's first. The product's and the quotient's float
+// by family, the pure form's first. The product's and the quotient's float
 // and double parts, which have one form, measured once against
 // D_TESTS_HALF_BOUND as well (d_tests_check_half).
 static void
@@ -783,7 +783,7 @@ d_tests_check_ref(
 }
 
 // d_tests_print_worst
-//   the largest distances of one operation, the _c form's and the plain
+//   the largest distances of one operation, the pure form's and the plain
 // form's, for each family.
 static void
 d_tests_print_worst(
@@ -1190,7 +1190,7 @@ d_tests_full_width(void)
 // 2^(4 - P) of the larger part, P long double's precision, within a step of
 // the part correctly rounded; each smaller part, which may cancel past what
 // long double's pairs carry to a step, within a step or within |n|
-// 2^(3 - 2P) of the larger part; and the plain form's parts the _c form's,
+// 2^(3 - 2P) of the larger part; and the plain form's parts the pure form's,
 // bit for bit. Then, at exact points on and off the axes, whose powers and
 // inverses are exact, z^n the bits of the products and the quotient it
 // stands for, each zero's sign among them: the family's own d_complex_<S>_mul
@@ -1287,7 +1287,7 @@ d_tests_power_part(
 // d_tests_check_powers
 //   one family's whole powers, _rows: each row's parts, in both forms,
 // within a step of the reference above the threshold and within the
-// allowance below it; the plain form's parts the _c form's, bit for bit;
+// allowance below it; the plain form's parts the pure form's, bit for bit;
 // each form's tally printed.
 static void
 d_tests_check_powers(
@@ -1344,7 +1344,7 @@ d_tests_check_powers(
 
         D_TESTS_EXPECT( (d_tests_same(got[0].part[0], got[1].part[0])) &&
                         (d_tests_same(got[0].part[1], got[1].part[1])),
-                        "a whole power's plain form the _c form's, bit for "
+                        "a whole power's plain form the pure form's, bit for "
                         "bit" );
     }
 
@@ -2426,19 +2426,19 @@ d_tests_real_of_##S(                                                           \
     switch (_op)                                                               \
     {                                                                          \
     case D_TESTS_EXP2:                                                         \
-        r = _pure ? d_math_exp2_c_##S(x) : d_math_exp2_##S(x);                 \
+        r = _pure ? d_internal_math_exp2_pure_##S(x) : d_math_exp2_##S(x);                 \
         break;                                                                 \
     case D_TESTS_LOG2:                                                         \
-        r = _pure ? d_math_log2_c_##S(x) : d_math_log2_##S(x);                 \
+        r = _pure ? d_internal_math_log2_pure_##S(x) : d_math_log2_##S(x);                 \
         break;                                                                 \
     case D_TESTS_LOG10:                                                        \
-        r = _pure ? d_math_log10_c_##S(x) : d_math_log10_##S(x);               \
+        r = _pure ? d_internal_math_log10_pure_##S(x) : d_math_log10_##S(x);               \
         break;                                                                 \
     case D_TESTS_LOG1P:                                                        \
-        r = _pure ? d_math_log1p_c_##S(x) : d_math_log1p_##S(x);               \
+        r = _pure ? d_internal_math_log1p_pure_##S(x) : d_math_log1p_##S(x);               \
         break;                                                                 \
     default:                                                                   \
-        r = _pure ? d_math_expm1_c_##S(x) : d_math_expm1_##S(x);               \
+        r = _pure ? d_internal_math_expm1_pure_##S(x) : d_math_expm1_##S(x);               \
         break;                                                                 \
     }                                                                          \
                                                                                \
@@ -2962,21 +2962,21 @@ d_tests_overloads(void)
     const struct dj_complex_ldbl l = d_complex_make_ldbl(0.75L, -1.25L);
 
     D_TESTS_EXPECT( (d_complex_equal_f(d_complex_exp_dbl(f), d_complex_exp_f(f))) &&
-                    (d_complex_equal_dbl(d_complex_exp_c_dbl(d), d_complex_exp_c_dbl(d))) &&
+                    (d_complex_equal_dbl(d_internal_complex_exp_pure_dbl(d), d_internal_complex_exp_pure_dbl(d))) &&
                     (d_complex_equal_ldbl(d_complex_log_dbl(l), d_complex_log_ldbl(l))) &&
-                    (d_complex_equal_f(d_complex_atanh_c_dbl(f),
-                                    d_complex_atanh_c_f(f))) &&
+                    (d_complex_equal_f(d_internal_complex_atanh_pure_dbl(f),
+                                    d_internal_complex_atanh_pure_f(f))) &&
                     (d_complex_equal_dbl(d_complex_mul_dbl(d, d), d_complex_mul_dbl(d, d))) &&
-                    (d_complex_equal_ldbl(d_complex_pow_c_dbl(l, l),
-                                     d_complex_pow_c_ldbl(l, l))) &&
+                    (d_complex_equal_ldbl(d_internal_complex_pow_pure_dbl(l, l),
+                                     d_internal_complex_pow_pure_ldbl(l, l))) &&
                     (d_complex_abs_dbl(f) == d_complex_abs_f(f)) &&
-                    (d_complex_arg_c_dbl(l) == d_complex_arg_c_ldbl(l)) &&
+                    (d_internal_complex_arg_pure_dbl(l) == d_internal_complex_arg_pure_ldbl(l)) &&
                     (d_complex_equal_f(d_complex_exp2_dbl(f), d_complex_exp2_f(f))) &&
-                    (d_complex_equal_dbl(d_complex_log2_c_dbl(d),
-                                  d_complex_log2_c_dbl(d))) &&
+                    (d_complex_equal_dbl(d_internal_complex_log2_pure_dbl(d),
+                                  d_internal_complex_log2_pure_dbl(d))) &&
                     (d_complex_equal_ldbl(d_complex_log10_dbl(l), d_complex_log10_ldbl(l))) &&
-                    (d_complex_equal_f(d_complex_log1p_c_dbl(f),
-                                    d_complex_log1p_c_f(f))) &&
+                    (d_complex_equal_f(d_internal_complex_log1p_pure_dbl(f),
+                                    d_internal_complex_log1p_pure_f(f))) &&
                     (d_complex_equal_dbl(d_complex_expm1_dbl(d), d_complex_expm1_dbl(d))),
                     "the C++ overloads are the families' functions" );
 
@@ -2989,8 +2989,8 @@ d_tests_overloads(void)
       (__cplusplus >= 201402L) )
 
 // D_TESTS_COMPLEX_CONSTANT
-//   stamps, for one family, every function's _c form at one point as a
-// constant expression, pow_c's at a whole exponent of each sign too, and
+//   stamps, for one family, every function's pure form at one point as a
+// constant expression, pow_pure's at a whole exponent of each sign too, and
 // d_tests_constant_<S>, which compares each with the run time's result at
 // the same point, read through volatiles.
 #define D_TESTS_COMPLEX_CONSTANT(T, S, X, Y, U, V)                             \
@@ -2998,23 +2998,23 @@ static constexpr struct dj_complex_##S g_cz_##S = d_complex_make_##S(X, Y);    \
 static constexpr struct dj_complex_##S g_cw_##S = d_complex_make_##S(U, V);    \
 static constexpr struct dj_complex_##S g_cr_##S[] =                            \
 {                                                                              \
-    d_complex_exp_c_##S(g_cz_##S),   d_complex_log_c_##S(g_cz_##S),            \
-    d_complex_sqrt_c_##S(g_cz_##S),  d_complex_sin_c_##S(g_cz_##S),            \
-    d_complex_cos_c_##S(g_cz_##S),   d_complex_tan_c_##S(g_cz_##S),            \
-    d_complex_asin_c_##S(g_cz_##S),  d_complex_acos_c_##S(g_cz_##S),           \
-    d_complex_atan_c_##S(g_cz_##S),  d_complex_sinh_c_##S(g_cz_##S),           \
-    d_complex_cosh_c_##S(g_cz_##S),  d_complex_tanh_c_##S(g_cz_##S),           \
-    d_complex_asinh_c_##S(g_cz_##S), d_complex_acosh_c_##S(g_cz_##S),          \
-    d_complex_atanh_c_##S(g_cz_##S), d_complex_exp2_c_##S(g_cz_##S),           \
-    d_complex_log2_c_##S(g_cz_##S),  d_complex_log10_c_##S(g_cz_##S),          \
-    d_complex_log1p_c_##S(g_cz_##S), d_complex_expm1_c_##S(g_cz_##S),          \
-    d_complex_pow_c_##S(g_cz_##S, g_cw_##S),                                   \
-    d_complex_pow_c_##S(g_cz_##S, d_complex_make_##S((T)7, (T)0)),             \
-    d_complex_pow_c_##S(g_cz_##S, d_complex_make_##S((T)-3, (T)0)),            \
+    d_internal_complex_exp_pure_##S(g_cz_##S),   d_internal_complex_log_pure_##S(g_cz_##S),            \
+    d_internal_complex_sqrt_pure_##S(g_cz_##S),  d_internal_complex_sin_pure_##S(g_cz_##S),            \
+    d_internal_complex_cos_pure_##S(g_cz_##S),   d_internal_complex_tan_pure_##S(g_cz_##S),            \
+    d_internal_complex_asin_pure_##S(g_cz_##S),  d_internal_complex_acos_pure_##S(g_cz_##S),           \
+    d_internal_complex_atan_pure_##S(g_cz_##S),  d_internal_complex_sinh_pure_##S(g_cz_##S),           \
+    d_internal_complex_cosh_pure_##S(g_cz_##S),  d_internal_complex_tanh_pure_##S(g_cz_##S),           \
+    d_internal_complex_asinh_pure_##S(g_cz_##S), d_internal_complex_acosh_pure_##S(g_cz_##S),          \
+    d_internal_complex_atanh_pure_##S(g_cz_##S), d_internal_complex_exp2_pure_##S(g_cz_##S),           \
+    d_internal_complex_log2_pure_##S(g_cz_##S),  d_internal_complex_log10_pure_##S(g_cz_##S),          \
+    d_internal_complex_log1p_pure_##S(g_cz_##S), d_internal_complex_expm1_pure_##S(g_cz_##S),          \
+    d_internal_complex_pow_pure_##S(g_cz_##S, g_cw_##S),                                   \
+    d_internal_complex_pow_pure_##S(g_cz_##S, d_complex_make_##S((T)7, (T)0)),             \
+    d_internal_complex_pow_pure_##S(g_cz_##S, d_complex_make_##S((T)-3, (T)0)),            \
     d_complex_mul_##S(g_cz_##S, g_cw_##S),                                     \
     d_complex_div_##S(g_cz_##S, g_cw_##S),                                     \
-    d_complex_make_##S(d_complex_abs_c_##S(g_cz_##S),                          \
-                      d_complex_arg_c_##S(g_cz_##S))                           \
+    d_complex_make_##S(d_internal_complex_abs_pure_##S(g_cz_##S),                          \
+                      d_internal_complex_arg_pure_##S(g_cz_##S))                           \
 };                                                                             \
                                                                                \
 static void                                                                    \
@@ -3028,21 +3028,21 @@ d_tests_constant_##S(void)                                                     \
     const struct dj_complex_##S w = d_complex_make_##S(u, v);                  \
     const struct dj_complex_##S r[] =                                          \
     {                                                                          \
-        d_complex_exp_c_##S(z),   d_complex_log_c_##S(z),                      \
-        d_complex_sqrt_c_##S(z),  d_complex_sin_c_##S(z),                      \
-        d_complex_cos_c_##S(z),   d_complex_tan_c_##S(z),                      \
-        d_complex_asin_c_##S(z),  d_complex_acos_c_##S(z),                     \
-        d_complex_atan_c_##S(z),  d_complex_sinh_c_##S(z),                     \
-        d_complex_cosh_c_##S(z),  d_complex_tanh_c_##S(z),                     \
-        d_complex_asinh_c_##S(z), d_complex_acosh_c_##S(z),                    \
-        d_complex_atanh_c_##S(z), d_complex_exp2_c_##S(z),                     \
-        d_complex_log2_c_##S(z),  d_complex_log10_c_##S(z),                    \
-        d_complex_log1p_c_##S(z), d_complex_expm1_c_##S(z),                    \
-        d_complex_pow_c_##S(z, w),                                             \
-        d_complex_pow_c_##S(z, d_complex_make_##S((T)7, (T)0)),                \
-        d_complex_pow_c_##S(z, d_complex_make_##S((T)-3, (T)0)),               \
+        d_internal_complex_exp_pure_##S(z),   d_internal_complex_log_pure_##S(z),                      \
+        d_internal_complex_sqrt_pure_##S(z),  d_internal_complex_sin_pure_##S(z),                      \
+        d_internal_complex_cos_pure_##S(z),   d_internal_complex_tan_pure_##S(z),                      \
+        d_internal_complex_asin_pure_##S(z),  d_internal_complex_acos_pure_##S(z),                     \
+        d_internal_complex_atan_pure_##S(z),  d_internal_complex_sinh_pure_##S(z),                     \
+        d_internal_complex_cosh_pure_##S(z),  d_internal_complex_tanh_pure_##S(z),                     \
+        d_internal_complex_asinh_pure_##S(z), d_internal_complex_acosh_pure_##S(z),                    \
+        d_internal_complex_atanh_pure_##S(z), d_internal_complex_exp2_pure_##S(z),                     \
+        d_internal_complex_log2_pure_##S(z),  d_internal_complex_log10_pure_##S(z),                    \
+        d_internal_complex_log1p_pure_##S(z), d_internal_complex_expm1_pure_##S(z),                    \
+        d_internal_complex_pow_pure_##S(z, w),                                             \
+        d_internal_complex_pow_pure_##S(z, d_complex_make_##S((T)7, (T)0)),                \
+        d_internal_complex_pow_pure_##S(z, d_complex_make_##S((T)-3, (T)0)),               \
         d_complex_mul_##S(z, w),  d_complex_div_##S(z, w),                     \
-        d_complex_make_##S(d_complex_abs_c_##S(z), d_complex_arg_c_##S(z))     \
+        d_complex_make_##S(d_internal_complex_abs_pure_##S(z), d_internal_complex_arg_pure_##S(z))     \
     };                                                                         \
     bool   ok = true;                                                          \
     size_t k  = 0u;                                                            \

@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/c/modules/math/remainder.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.11.29
 *******************************************************************************/
 
 /*
@@ -75,7 +75,7 @@ TABLE OF CONTENTS
 #include <math.h>            // fmodf ... remquol
 #include <stddef.h>          // NULL
 // djinterp
-#include "./elementary.h"    // d_internal_math_*_nan
+#include "./elementary.h"    // d_internal_math_nan_*
 #include "./math_common.h"   // D_MATH_FN
 
 // no multiply and add fused by the compiler in this header, where it can be
@@ -94,7 +94,7 @@ TABLE OF CONTENTS
 
 // 1.1    The truncated remainder
 //------------------------------------------------------------------------------
-// fmod_c is x - n y, n the quotient x / y truncated toward 0, exactly -
+// fmod_pure is x - n y, n the quotient x / y truncated toward 0, exactly -
 // the remainder of two values of the family is a value of it - in pure
 // arithmetic, a constant expression from C++14. m = |y| 2^j, the largest
 // not past |x|, is taken away where it fits, then halved, down to |y|: the
@@ -106,12 +106,12 @@ TABLE OF CONTENTS
 // exact too: the two agree bit for bit.
 
 D_MATH_FN float
-d_math_fmod_c_f(
+d_internal_math_fmod_pure_f(
     float _x,
     float _y
 )
 {
-    // NaN gives NaN: the argument itself, as in pow_c
+    // NaN gives NaN: the argument itself, as in pow_pure
     if (_x != _x)
     {
         return _x;
@@ -178,7 +178,7 @@ d_math_fmod_c_f(
 }
 
 D_MATH_FN_RT float
-d_math_fmod_f(
+d_internal_math_fmod_lib_f(
     float _x,
     float _y
 )
@@ -190,22 +190,45 @@ d_math_fmod_f(
 #endif
 }
 
+// d_math_fmod_f
+//   function: ours, d_internal_math_fmod_pure_f, or the C library's body,
+// d_internal_math_fmod_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_fmod_f(
+    float _x,
+    float _y
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_fmod_pure_f(_x, _y);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_fmod_pure_f(_x, _y);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_fmod_lib_f(_x, _y);
+#endif  // D_MATH_OURS
+}
+
 // 1.2    The rounded remainder
 //------------------------------------------------------------------------------
-// remainder_c is IEEE's remainder, C's remainder: x - n y, n the quotient
+// remainder_pure is IEEE's remainder, C's remainder: x - n y, n the quotient
 // x / y rounded to the nearest integer, a half to the even one - exactly,
 // so that it lies within |y| / 2 of zero. In pure arithmetic, a constant
-// expression from C++14: fmod_c by 2|y| first, which keeps the quotient's
+// expression from C++14: fmod_pure by 2|y| first, which keeps the quotient's
 // parity, then |y| taken away where the remainder is past |y| / 2, and
 // again where it is past it still - each difference exact (Sterbenz's
 // lemma). A zero result has x's sign. The rest is C's (Annex F): an
 // infinite x, or y zero, gives NaN; an infinite y gives x; NaN gives NaN,
 // the argument itself. remainder is the C library's, exact too: the two
 // agree bit for bit. C++ before C++11 has no remainder, so there it is
-// remainder_c.
+// remainder_pure.
 
 D_MATH_FN float
-d_math_remainder_c_f(
+d_internal_math_remainder_pure_f(
     float _x,
     float _y
 )
@@ -244,7 +267,7 @@ d_math_remainder_c_f(
         // overflow, |x| is below it already
         if (b <= (FLT_MAX / (float)2))
         {
-            r = d_math_fmod_c_f(r, b + b);
+            r = d_internal_math_fmod_pure_f(r, b + b);
         }
 
         // past b / 2 take b away, and again past it still: a half stays
@@ -283,7 +306,7 @@ d_math_remainder_c_f(
 }
 
 D_MATH_FN_RT float
-d_math_remainder_f(
+d_internal_math_remainder_lib_f(
     float _x,
     float _y
 )
@@ -292,31 +315,54 @@ d_math_remainder_f(
     return std::remainder(_x, _y);
 #elif defined(__cplusplus)
     // C++ before C++11 has no remainder: the pure-arithmetic form serves
-    return d_math_remainder_c_f(_x, _y);
+    return d_internal_math_remainder_pure_f(_x, _y);
 #else
     return remainderf(_x, _y);
 #endif
 }
 
+// d_math_remainder_f
+//   function: ours, d_internal_math_remainder_pure_f, or the C library's body,
+// d_internal_math_remainder_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_remainder_f(
+    float _x,
+    float _y
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_remainder_pure_f(_x, _y);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_remainder_pure_f(_x, _y);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_remainder_lib_f(_x, _y);
+#endif  // D_MATH_OURS
+}
+
 // 1.3    The rounded remainder and its quotient
 //------------------------------------------------------------------------------
-// remquo_c is C's remquo: remainder_c's result, and through _quo the last
+// remquo_pure is C's remquo: remainder_pure's result, and through _quo the last
 // three bits of the quotient n it rounded - |n| mod 8, 0 to 7, with the
 // sign of x / y - what C asks for at least, and what a reduction by a
 // quarter turn wants for its quadrant. Pure arithmetic, a constant
 // expression from C++14 where the int _quo points to is the evaluation's
-// own, as with C++23's std::remquo: fmod_c by 8|y| first, which keeps the
+// own, as with C++23's std::remquo: fmod_pure by 8|y| first, which keeps the
 // quotient's last three bits (where 8|y| would overflow, |x| is below it
 // already); then 4|y| and 2|y| taken away where they fit, and |y| as
-// remainder_c takes it, each difference exact and each counted. The special
-// values are remainder_c's, with the quotient 0. A null _quo stores
+// remainder_pure takes it, each difference exact and each counted. The special
+// values are remainder_pure's, with the quotient 0. A null _quo stores
 // nothing. remquo is the C library's: the same remainder, and a quotient
 // with the same last three bits - glibc's on x86-64 gives 8 or -8 where
-// remquo_c gives 0. C++ before C++11 has no remquo, so there it is
-// remquo_c.
+// remquo_pure gives 0. C++ before C++11 has no remquo, so there it is
+// remquo_pure.
 
 D_MATH_FN float
-d_math_remquo_c_f(
+d_internal_math_remquo_pure_f(
     float _x,
     float _y,
     int*  _quo
@@ -355,7 +401,7 @@ d_math_remquo_c_f(
         // overflow, |x| is below it already
         if (b <= (FLT_MAX / (float)8))
         {
-            r = d_math_fmod_c_f(r, b * (float)8);
+            r = d_internal_math_fmod_pure_f(r, b * (float)8);
         }
 
         // 4b taken away where it fits, then 2b: below 8b and 4b, each
@@ -375,7 +421,7 @@ d_math_remquo_c_f(
         }
 
         // r below 2b and the count even: past b / 2 take b away, and again
-        // past it still, as remainder_c does - a half stays where the
+        // past it still, as remainder_pure does - a half stays where the
         // quotient is even. Below twice the least normal value b / 2 may not
         // be exact, but 2r is
         if (b < (FLT_MIN + FLT_MIN))
@@ -430,13 +476,13 @@ d_math_remquo_c_f(
 }
 
 D_MATH_FN_RT float
-d_math_remquo_f(
+d_internal_math_remquo_lib_f(
     float _x,
     float _y,
     int*  _quo
 )
 {
-    // a null _quo: the remainder alone, as remquo_c gives it - the
+    // a null _quo: the remainder alone, as remquo_pure gives it - the
     // library's must have somewhere to store
     int  quotient = 0;
     int* where    = (_quo != NULL) ? _quo : &quotient;
@@ -445,10 +491,34 @@ d_math_remquo_f(
     return std::remquo(_x, _y, where);
 #elif defined(__cplusplus)
     // C++ before C++11 has no remquo: the pure-arithmetic form serves
-    return d_math_remquo_c_f(_x, _y, where);
+    return d_internal_math_remquo_pure_f(_x, _y, where);
 #else
     return remquof(_x, _y, where);
 #endif
+}
+
+// d_math_remquo_f
+//   function: ours, d_internal_math_remquo_pure_f, or the C library's body,
+// d_internal_math_remquo_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_remquo_f(
+    float _x,
+    float _y,
+    int*  _quo
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_remquo_pure_f(_x, _y, _quo);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_remquo_pure_f(_x, _y, _quo);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_remquo_lib_f(_x, _y, _quo);
+#endif  // D_MATH_OURS
 }
 
 //==============================================================================
@@ -458,7 +528,7 @@ d_math_remquo_f(
 
 // 2.1    The truncated remainder
 //------------------------------------------------------------------------------
-// fmod_c is x - n y, n the quotient x / y truncated toward 0, exactly -
+// fmod_pure is x - n y, n the quotient x / y truncated toward 0, exactly -
 // the remainder of two values of the family is a value of it - in pure
 // arithmetic, a constant expression from C++14. m = |y| 2^j, the largest
 // not past |x|, is taken away where it fits, then halved, down to |y|: the
@@ -470,12 +540,12 @@ d_math_remquo_f(
 // exact too: the two agree bit for bit.
 
 D_MATH_FN double
-d_math_fmod_c_dbl(
+d_internal_math_fmod_pure_dbl(
     double _x,
     double _y
 )
 {
-    // NaN gives NaN: the argument itself, as in pow_c
+    // NaN gives NaN: the argument itself, as in pow_pure
     if (_x != _x)
     {
         return _x;
@@ -542,7 +612,7 @@ d_math_fmod_c_dbl(
 }
 
 D_MATH_FN_RT double
-d_math_fmod_dbl(
+d_internal_math_fmod_lib_dbl(
     double _x,
     double _y
 )
@@ -554,22 +624,45 @@ d_math_fmod_dbl(
 #endif
 }
 
+// d_math_fmod_dbl
+//   function: ours, d_internal_math_fmod_pure_dbl, or the C library's body,
+// d_internal_math_fmod_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_fmod_dbl(
+    double _x,
+    double _y
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_fmod_pure_dbl(_x, _y);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_fmod_pure_dbl(_x, _y);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_fmod_lib_dbl(_x, _y);
+#endif  // D_MATH_OURS
+}
+
 // 2.2    The rounded remainder
 //------------------------------------------------------------------------------
-// remainder_c is IEEE's remainder, C's remainder: x - n y, n the quotient
+// remainder_pure is IEEE's remainder, C's remainder: x - n y, n the quotient
 // x / y rounded to the nearest integer, a half to the even one - exactly,
 // so that it lies within |y| / 2 of zero. In pure arithmetic, a constant
-// expression from C++14: fmod_c by 2|y| first, which keeps the quotient's
+// expression from C++14: fmod_pure by 2|y| first, which keeps the quotient's
 // parity, then |y| taken away where the remainder is past |y| / 2, and
 // again where it is past it still - each difference exact (Sterbenz's
 // lemma). A zero result has x's sign. The rest is C's (Annex F): an
 // infinite x, or y zero, gives NaN; an infinite y gives x; NaN gives NaN,
 // the argument itself. remainder is the C library's, exact too: the two
 // agree bit for bit. C++ before C++11 has no remainder, so there it is
-// remainder_c.
+// remainder_pure.
 
 D_MATH_FN double
-d_math_remainder_c_dbl(
+d_internal_math_remainder_pure_dbl(
     double _x,
     double _y
 )
@@ -608,7 +701,7 @@ d_math_remainder_c_dbl(
         // overflow, |x| is below it already
         if (b <= (DBL_MAX / (double)2))
         {
-            r = d_math_fmod_c_dbl(r, b + b);
+            r = d_internal_math_fmod_pure_dbl(r, b + b);
         }
 
         // past b / 2 take b away, and again past it still: a half stays
@@ -647,7 +740,7 @@ d_math_remainder_c_dbl(
 }
 
 D_MATH_FN_RT double
-d_math_remainder_dbl(
+d_internal_math_remainder_lib_dbl(
     double _x,
     double _y
 )
@@ -656,31 +749,54 @@ d_math_remainder_dbl(
     return std::remainder(_x, _y);
 #elif defined(__cplusplus)
     // C++ before C++11 has no remainder: the pure-arithmetic form serves
-    return d_math_remainder_c_dbl(_x, _y);
+    return d_internal_math_remainder_pure_dbl(_x, _y);
 #else
     return remainder(_x, _y);
 #endif
 }
 
+// d_math_remainder_dbl
+//   function: ours, d_internal_math_remainder_pure_dbl, or the C library's
+// body, d_internal_math_remainder_lib_dbl, as D_CFG_MATH_LIBRARY says
+// (math_common.h); ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_remainder_dbl(
+    double _x,
+    double _y
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_remainder_pure_dbl(_x, _y);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_remainder_pure_dbl(_x, _y);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_remainder_lib_dbl(_x, _y);
+#endif  // D_MATH_OURS
+}
+
 // 2.3    The rounded remainder and its quotient
 //------------------------------------------------------------------------------
-// remquo_c is C's remquo: remainder_c's result, and through _quo the last
+// remquo_pure is C's remquo: remainder_pure's result, and through _quo the last
 // three bits of the quotient n it rounded - |n| mod 8, 0 to 7, with the
 // sign of x / y - what C asks for at least, and what a reduction by a
 // quarter turn wants for its quadrant. Pure arithmetic, a constant
 // expression from C++14 where the int _quo points to is the evaluation's
-// own, as with C++23's std::remquo: fmod_c by 8|y| first, which keeps the
+// own, as with C++23's std::remquo: fmod_pure by 8|y| first, which keeps the
 // quotient's last three bits (where 8|y| would overflow, |x| is below it
 // already); then 4|y| and 2|y| taken away where they fit, and |y| as
-// remainder_c takes it, each difference exact and each counted. The special
-// values are remainder_c's, with the quotient 0. A null _quo stores
+// remainder_pure takes it, each difference exact and each counted. The special
+// values are remainder_pure's, with the quotient 0. A null _quo stores
 // nothing. remquo is the C library's: the same remainder, and a quotient
 // with the same last three bits - glibc's on x86-64 gives 8 or -8 where
-// remquo_c gives 0. C++ before C++11 has no remquo, so there it is
-// remquo_c.
+// remquo_pure gives 0. C++ before C++11 has no remquo, so there it is
+// remquo_pure.
 
 D_MATH_FN double
-d_math_remquo_c_dbl(
+d_internal_math_remquo_pure_dbl(
     double _x,
     double _y,
     int*   _quo
@@ -719,7 +835,7 @@ d_math_remquo_c_dbl(
         // overflow, |x| is below it already
         if (b <= (DBL_MAX / (double)8))
         {
-            r = d_math_fmod_c_dbl(r, b * (double)8);
+            r = d_internal_math_fmod_pure_dbl(r, b * (double)8);
         }
 
         // 4b taken away where it fits, then 2b: below 8b and 4b, each
@@ -739,7 +855,7 @@ d_math_remquo_c_dbl(
         }
 
         // r below 2b and the count even: past b / 2 take b away, and again
-        // past it still, as remainder_c does - a half stays where the
+        // past it still, as remainder_pure does - a half stays where the
         // quotient is even. Below twice the least normal value b / 2 may not
         // be exact, but 2r is
         if (b < (DBL_MIN + DBL_MIN))
@@ -794,13 +910,13 @@ d_math_remquo_c_dbl(
 }
 
 D_MATH_FN_RT double
-d_math_remquo_dbl(
+d_internal_math_remquo_lib_dbl(
     double _x,
     double _y,
     int*   _quo
 )
 {
-    // a null _quo: the remainder alone, as remquo_c gives it - the
+    // a null _quo: the remainder alone, as remquo_pure gives it - the
     // library's must have somewhere to store
     int  quotient = 0;
     int* where    = (_quo != NULL) ? _quo : &quotient;
@@ -809,10 +925,34 @@ d_math_remquo_dbl(
     return std::remquo(_x, _y, where);
 #elif defined(__cplusplus)
     // C++ before C++11 has no remquo: the pure-arithmetic form serves
-    return d_math_remquo_c_dbl(_x, _y, where);
+    return d_internal_math_remquo_pure_dbl(_x, _y, where);
 #else
     return remquo(_x, _y, where);
 #endif
+}
+
+// d_math_remquo_dbl
+//   function: ours, d_internal_math_remquo_pure_dbl, or the C library's body,
+// d_internal_math_remquo_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_remquo_dbl(
+    double _x,
+    double _y,
+    int*   _quo
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_remquo_pure_dbl(_x, _y, _quo);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_remquo_pure_dbl(_x, _y, _quo);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_remquo_lib_dbl(_x, _y, _quo);
+#endif  // D_MATH_OURS
 }
 
 //==============================================================================
@@ -822,7 +962,7 @@ d_math_remquo_dbl(
 
 // 3.1    The truncated remainder
 //------------------------------------------------------------------------------
-// fmod_c is x - n y, n the quotient x / y truncated toward 0, exactly -
+// fmod_pure is x - n y, n the quotient x / y truncated toward 0, exactly -
 // the remainder of two values of the family is a value of it - in pure
 // arithmetic, a constant expression from C++14. m = |y| 2^j, the largest
 // not past |x|, is taken away where it fits, then halved, down to |y|: the
@@ -834,12 +974,12 @@ d_math_remquo_dbl(
 // exact too: the two agree bit for bit.
 
 D_MATH_FN long double
-d_math_fmod_c_ldbl(
+d_internal_math_fmod_pure_ldbl(
     long double _x,
     long double _y
 )
 {
-    // NaN gives NaN: the argument itself, as in pow_c
+    // NaN gives NaN: the argument itself, as in pow_pure
     if (_x != _x)
     {
         return _x;
@@ -906,7 +1046,7 @@ d_math_fmod_c_ldbl(
 }
 
 D_MATH_FN_RT long double
-d_math_fmod_ldbl(
+d_internal_math_fmod_lib_ldbl(
     long double _x,
     long double _y
 )
@@ -918,22 +1058,45 @@ d_math_fmod_ldbl(
 #endif
 }
 
+// d_math_fmod_ldbl
+//   function: ours, d_internal_math_fmod_pure_ldbl, or the C library's body,
+// d_internal_math_fmod_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER long double
+d_math_fmod_ldbl(
+    long double _x,
+    long double _y
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_fmod_pure_ldbl(_x, _y);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_fmod_pure_ldbl(_x, _y);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_fmod_lib_ldbl(_x, _y);
+#endif  // D_MATH_OURS
+}
+
 // 3.2    The rounded remainder
 //------------------------------------------------------------------------------
-// remainder_c is IEEE's remainder, C's remainder: x - n y, n the quotient
+// remainder_pure is IEEE's remainder, C's remainder: x - n y, n the quotient
 // x / y rounded to the nearest integer, a half to the even one - exactly,
 // so that it lies within |y| / 2 of zero. In pure arithmetic, a constant
-// expression from C++14: fmod_c by 2|y| first, which keeps the quotient's
+// expression from C++14: fmod_pure by 2|y| first, which keeps the quotient's
 // parity, then |y| taken away where the remainder is past |y| / 2, and
 // again where it is past it still - each difference exact (Sterbenz's
 // lemma). A zero result has x's sign. The rest is C's (Annex F): an
 // infinite x, or y zero, gives NaN; an infinite y gives x; NaN gives NaN,
 // the argument itself. remainder is the C library's, exact too: the two
 // agree bit for bit. C++ before C++11 has no remainder, so there it is
-// remainder_c.
+// remainder_pure.
 
 D_MATH_FN long double
-d_math_remainder_c_ldbl(
+d_internal_math_remainder_pure_ldbl(
     long double _x,
     long double _y
 )
@@ -972,7 +1135,7 @@ d_math_remainder_c_ldbl(
         // overflow, |x| is below it already
         if (b <= (LDBL_MAX / (long double)2))
         {
-            r = d_math_fmod_c_ldbl(r, b + b);
+            r = d_internal_math_fmod_pure_ldbl(r, b + b);
         }
 
         // past b / 2 take b away, and again past it still: a half stays
@@ -1011,7 +1174,7 @@ d_math_remainder_c_ldbl(
 }
 
 D_MATH_FN_RT long double
-d_math_remainder_ldbl(
+d_internal_math_remainder_lib_ldbl(
     long double _x,
     long double _y
 )
@@ -1020,31 +1183,54 @@ d_math_remainder_ldbl(
     return std::remainder(_x, _y);
 #elif defined(__cplusplus)
     // C++ before C++11 has no remainder: the pure-arithmetic form serves
-    return d_math_remainder_c_ldbl(_x, _y);
+    return d_internal_math_remainder_pure_ldbl(_x, _y);
 #else
     return remainderl(_x, _y);
 #endif
 }
 
+// d_math_remainder_ldbl
+//   function: ours, d_internal_math_remainder_pure_ldbl, or the C library's
+// body, d_internal_math_remainder_lib_ldbl, as D_CFG_MATH_LIBRARY says
+// (math_common.h); ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER long double
+d_math_remainder_ldbl(
+    long double _x,
+    long double _y
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_remainder_pure_ldbl(_x, _y);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_remainder_pure_ldbl(_x, _y);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_remainder_lib_ldbl(_x, _y);
+#endif  // D_MATH_OURS
+}
+
 // 3.3    The rounded remainder and its quotient
 //------------------------------------------------------------------------------
-// remquo_c is C's remquo: remainder_c's result, and through _quo the last
+// remquo_pure is C's remquo: remainder_pure's result, and through _quo the last
 // three bits of the quotient n it rounded - |n| mod 8, 0 to 7, with the
 // sign of x / y - what C asks for at least, and what a reduction by a
 // quarter turn wants for its quadrant. Pure arithmetic, a constant
 // expression from C++14 where the int _quo points to is the evaluation's
-// own, as with C++23's std::remquo: fmod_c by 8|y| first, which keeps the
+// own, as with C++23's std::remquo: fmod_pure by 8|y| first, which keeps the
 // quotient's last three bits (where 8|y| would overflow, |x| is below it
 // already); then 4|y| and 2|y| taken away where they fit, and |y| as
-// remainder_c takes it, each difference exact and each counted. The special
-// values are remainder_c's, with the quotient 0. A null _quo stores
+// remainder_pure takes it, each difference exact and each counted. The special
+// values are remainder_pure's, with the quotient 0. A null _quo stores
 // nothing. remquo is the C library's: the same remainder, and a quotient
 // with the same last three bits - glibc's on x86-64 gives 8 or -8 where
-// remquo_c gives 0. C++ before C++11 has no remquo, so there it is
-// remquo_c.
+// remquo_pure gives 0. C++ before C++11 has no remquo, so there it is
+// remquo_pure.
 
 D_MATH_FN long double
-d_math_remquo_c_ldbl(
+d_internal_math_remquo_pure_ldbl(
     long double _x,
     long double _y,
     int*        _quo
@@ -1083,7 +1269,7 @@ d_math_remquo_c_ldbl(
         // overflow, |x| is below it already
         if (b <= (LDBL_MAX / (long double)8))
         {
-            r = d_math_fmod_c_ldbl(r, b * (long double)8);
+            r = d_internal_math_fmod_pure_ldbl(r, b * (long double)8);
         }
 
         // 4b taken away where it fits, then 2b: below 8b and 4b, each
@@ -1103,7 +1289,7 @@ d_math_remquo_c_ldbl(
         }
 
         // r below 2b and the count even: past b / 2 take b away, and again
-        // past it still, as remainder_c does - a half stays where the
+        // past it still, as remainder_pure does - a half stays where the
         // quotient is even. Below twice the least normal value b / 2 may not
         // be exact, but 2r is
         if (b < (LDBL_MIN + LDBL_MIN))
@@ -1158,13 +1344,13 @@ d_math_remquo_c_ldbl(
 }
 
 D_MATH_FN_RT long double
-d_math_remquo_ldbl(
+d_internal_math_remquo_lib_ldbl(
     long double _x,
     long double _y,
     int*        _quo
 )
 {
-    // a null _quo: the remainder alone, as remquo_c gives it - the
+    // a null _quo: the remainder alone, as remquo_pure gives it - the
     // library's must have somewhere to store
     int  quotient = 0;
     int* where    = (_quo != NULL) ? _quo : &quotient;
@@ -1173,10 +1359,34 @@ d_math_remquo_ldbl(
     return std::remquo(_x, _y, where);
 #elif defined(__cplusplus)
     // C++ before C++11 has no remquo: the pure-arithmetic form serves
-    return d_math_remquo_c_ldbl(_x, _y, where);
+    return d_internal_math_remquo_pure_ldbl(_x, _y, where);
 #else
     return remquol(_x, _y, where);
 #endif
+}
+
+// d_math_remquo_ldbl
+//   function: ours, d_internal_math_remquo_pure_ldbl, or the C library's body,
+// d_internal_math_remquo_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER long double
+d_math_remquo_ldbl(
+    long double _x,
+    long double _y,
+    int*        _quo
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_remquo_pure_ldbl(_x, _y, _quo);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_remquo_pure_ldbl(_x, _y, _quo);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_remquo_lib_ldbl(_x, _y, _quo);
+#endif  // D_MATH_OURS
 }
 
 
@@ -1191,34 +1401,34 @@ d_math_remquo_ldbl(
 
 
 D_MATH_FN float
-d_math_fmod_c(
+d_internal_math_fmod_pure(
     float _x,
     float _y
 )
 {
-    return d_math_fmod_c_f(_x, _y);
+    return d_internal_math_fmod_pure_f(_x, _y);
 }
 
 D_MATH_FN float
-d_math_remainder_c(
+d_internal_math_remainder_pure(
     float _x,
     float _y
 )
 {
-    return d_math_remainder_c_f(_x, _y);
+    return d_internal_math_remainder_pure_f(_x, _y);
 }
 
 D_MATH_FN float
-d_math_remquo_c(
+d_internal_math_remquo_pure(
     float _x,
     float _y,
     int*  _quo
 )
 {
-    return d_math_remquo_c_f(_x, _y, _quo);
+    return d_internal_math_remquo_pure_f(_x, _y, _quo);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_fmod(
     float _x,
     float _y
@@ -1227,7 +1437,7 @@ d_math_fmod(
     return d_math_fmod_f(_x, _y);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_remainder(
     float _x,
     float _y
@@ -1236,7 +1446,7 @@ d_math_remainder(
     return d_math_remainder_f(_x, _y);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_remquo(
     float _x,
     float _y,
@@ -1247,34 +1457,34 @@ d_math_remquo(
 }
 
 D_MATH_FN double
-d_math_fmod_c(
+d_internal_math_fmod_pure(
     double _x,
     double _y
 )
 {
-    return d_math_fmod_c_dbl(_x, _y);
+    return d_internal_math_fmod_pure_dbl(_x, _y);
 }
 
 D_MATH_FN double
-d_math_remainder_c(
+d_internal_math_remainder_pure(
     double _x,
     double _y
 )
 {
-    return d_math_remainder_c_dbl(_x, _y);
+    return d_internal_math_remainder_pure_dbl(_x, _y);
 }
 
 D_MATH_FN double
-d_math_remquo_c(
+d_internal_math_remquo_pure(
     double _x,
     double _y,
     int*   _quo
 )
 {
-    return d_math_remquo_c_dbl(_x, _y, _quo);
+    return d_internal_math_remquo_pure_dbl(_x, _y, _quo);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_fmod(
     double _x,
     double _y
@@ -1283,7 +1493,7 @@ d_math_fmod(
     return d_math_fmod_dbl(_x, _y);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_remainder(
     double _x,
     double _y
@@ -1292,7 +1502,7 @@ d_math_remainder(
     return d_math_remainder_dbl(_x, _y);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_remquo(
     double _x,
     double _y,
@@ -1303,34 +1513,34 @@ d_math_remquo(
 }
 
 D_MATH_FN long double
-d_math_fmod_c(
+d_internal_math_fmod_pure(
     long double _x,
     long double _y
 )
 {
-    return d_math_fmod_c_ldbl(_x, _y);
+    return d_internal_math_fmod_pure_ldbl(_x, _y);
 }
 
 D_MATH_FN long double
-d_math_remainder_c(
+d_internal_math_remainder_pure(
     long double _x,
     long double _y
 )
 {
-    return d_math_remainder_c_ldbl(_x, _y);
+    return d_internal_math_remainder_pure_ldbl(_x, _y);
 }
 
 D_MATH_FN long double
-d_math_remquo_c(
+d_internal_math_remquo_pure(
     long double _x,
     long double _y,
     int*        _quo
 )
 {
-    return d_math_remquo_c_ldbl(_x, _y, _quo);
+    return d_internal_math_remquo_pure_ldbl(_x, _y, _quo);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_fmod(
     long double _x,
     long double _y
@@ -1339,7 +1549,7 @@ d_math_fmod(
     return d_math_fmod_ldbl(_x, _y);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_remainder(
     long double _x,
     long double _y
@@ -1348,7 +1558,7 @@ d_math_remainder(
     return d_math_remainder_ldbl(_x, _y);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_remquo(
     long double _x,
     long double _y,

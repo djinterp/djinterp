@@ -53,8 +53,9 @@ TABLE OF CONTENTS
 #include <math.h>            // expf ... expm1l, HUGE_VAL
 // djinterp
 #include "./dd.h"            // dj_math_dd, d_math_dd_two_sum, ...
-#include "./elementary.h"    // d_internal_math_two_sum_ldbl, *_round_pair
-#include "./float_order.h"   // d_internal_math_*_pow2, *_binade_of
+#include "./elementary.h"    // d_internal_math_two_sum_ldbl,
+                             // _round_pair_*
+#include "./float_order.h"   // d_internal_math_pow2_*, _binade_of_*
 #include "./math_common.h"   // D_MATH_FN
 #include "../../../config/c/modules/math/cfg_exponential.h"  // D_CFG_MATH_*_FAST
 // the parts before this one whose names it uses
@@ -191,13 +192,13 @@ d_internal_math_log_arg_of_f(
 
 // 2.2    Exponential
 //------------------------------------------------------------------------------
-// exp_c is the exponential in pure arithmetic, a constant expression from
+// exp_pure is the exponential in pure arithmetic, a constant expression from
 // C++14: the kernel's (y + y_lo) 2^k (section 1.1), scaled by 2^k and rounded
 // once to the family. A result past the largest finite value is +inf, one
 // below half the least subnormal +0; NaN gives NaN. exp is the C library's.
 
 D_MATH_FN float
-d_math_exp_c_f(
+d_internal_math_exp_pure_f(
     float _x
 )
 {
@@ -225,7 +226,7 @@ d_math_exp_c_f(
 }
 
 D_MATH_FN_RT float
-d_math_exp_f(
+d_internal_math_exp_lib_f(
     float _x
 )
 {
@@ -236,16 +237,38 @@ d_math_exp_f(
 #endif
 }
 
+// d_math_exp_f
+//   function: ours, d_internal_math_exp_pure_f, or the C library's body,
+// d_internal_math_exp_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_exp_f(
+    float _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_exp_pure_f(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_exp_pure_f(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_exp_lib_f(_x);
+#endif  // D_MATH_OURS
+}
+
 // 2.3    Natural logarithm
 //------------------------------------------------------------------------------
-// log_c is the natural logarithm in pure arithmetic, a constant expression
+// log_pure is the natural logarithm in pure arithmetic, a constant expression
 // from C++14: x = m 2^e with m in [1/sqrt(2), sqrt(2)], found exactly by the
 // binade's search (float_order.h), and the kernel's log(m 2^e) (section 1.2)
 // rounded once to the family. log(1) is +0, log(+-0) is -inf, +inf stays
 // +inf, and a negative value or NaN gives NaN. log is the C library's.
 
 D_MATH_FN float
-d_math_log_c_f(
+d_internal_math_log_pure_f(
     float _x
 )
 {
@@ -279,7 +302,7 @@ d_math_log_c_f(
 }
 
 D_MATH_FN_RT float
-d_math_log_f(
+d_internal_math_log_lib_f(
     float _x
 )
 {
@@ -290,18 +313,40 @@ d_math_log_f(
 #endif
 }
 
+// d_math_log_f
+//   function: ours, d_internal_math_log_pure_f, or the C library's body,
+// d_internal_math_log_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_log_f(
+    float _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_log_pure_f(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_log_pure_f(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_log_lib_f(_x);
+#endif  // D_MATH_OURS
+}
+
 // 2.4    Base-2 exponential
 //------------------------------------------------------------------------------
-// exp2_c is 2^x in pure arithmetic, a constant expression from C++14: the
+// exp2_pure is 2^x in pure arithmetic, a constant expression from C++14: the
 // kernel's (y + y_lo) 2^k (section 1.3), scaled and rounded once to the
-// family as exp_c's is. 2^x for an integer x is exact; a result past the
+// family as exp_pure's is. 2^x for an integer x is exact; a result past the
 // largest finite value is +inf, one at or below half the least subnormal +0
 // (at half, the tie goes to the even 0); NaN gives NaN. exp2 is the C
 // library's, from C++11 in C++; C++ before it has none, and there exp2 is
-// exp2_c.
+// exp2_pure.
 
 D_MATH_FN float
-d_math_exp2_c_f(
+d_internal_math_exp2_pure_f(
     float _x
 )
 {
@@ -330,7 +375,7 @@ d_math_exp2_c_f(
 }
 
 D_MATH_FN_RT float
-d_math_exp2_f(
+d_internal_math_exp2_lib_f(
     float _x
 )
 {
@@ -338,24 +383,46 @@ d_math_exp2_f(
     return std::exp2(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no exp2: the pure-arithmetic form serves
-    return d_math_exp2_c_f(_x);
+    return d_internal_math_exp2_pure_f(_x);
 #else
     return exp2f(_x);
 #endif
 }
 
+// d_math_exp2_f
+//   function: ours, d_internal_math_exp2_pure_f, or the C library's body,
+// d_internal_math_exp2_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_exp2_f(
+    float _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_exp2_pure_f(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_exp2_pure_f(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_exp2_lib_f(_x);
+#endif  // D_MATH_OURS
+}
+
 // 2.5    Base-2 and base-10 logarithms
 //------------------------------------------------------------------------------
-// log2_c and log10_c are the logarithms to bases 2 and 10 in pure
-// arithmetic, constant expressions from C++14: x = m 2^e as log_c finds it,
+// log2_pure and log10_pure are the logarithms to bases 2 and 10 in pure
+// arithmetic, constant expressions from C++14: x = m 2^e as log_pure finds it,
 // and the kernel's log2 or log10 of m 2^e (section 1.4) rounded once to the
-// family. A power of 2 has its exponent as its log2_c, and a power of 10 its
-// own as its log10_c, exactly; both are +0 at 1 and -inf at +-0, +inf stays
+// family. A power of 2 has its exponent as its log2_pure, and a power of 10 its
+// own as its log10_pure, exactly; both are +0 at 1 and -inf at +-0, +inf stays
 // +inf, and a negative value or NaN gives NaN. log2 and log10 are the C
-// library's; C++ before C++11 has no log2, and there log2 is log2_c.
+// library's; C++ before C++11 has no log2, and there log2 is log2_pure.
 
 D_MATH_FN float
-d_math_log2_c_f(
+d_internal_math_log2_pure_f(
     float _x
 )
 {
@@ -389,7 +456,7 @@ d_math_log2_c_f(
 }
 
 D_MATH_FN_RT float
-d_math_log2_f(
+d_internal_math_log2_lib_f(
     float _x
 )
 {
@@ -397,14 +464,36 @@ d_math_log2_f(
     return std::log2(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no log2: the pure-arithmetic form serves
-    return d_math_log2_c_f(_x);
+    return d_internal_math_log2_pure_f(_x);
 #else
     return log2f(_x);
 #endif
 }
 
+// d_math_log2_f
+//   function: ours, d_internal_math_log2_pure_f, or the C library's body,
+// d_internal_math_log2_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_log2_f(
+    float _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_log2_pure_f(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_log2_pure_f(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_log2_lib_f(_x);
+#endif  // D_MATH_OURS
+}
+
 D_MATH_FN float
-d_math_log10_c_f(
+d_internal_math_log10_pure_f(
     float _x
 )
 {
@@ -438,7 +527,7 @@ d_math_log10_c_f(
 }
 
 D_MATH_FN_RT float
-d_math_log10_f(
+d_internal_math_log10_lib_f(
     float _x
 )
 {
@@ -449,17 +538,39 @@ d_math_log10_f(
 #endif
 }
 
+// d_math_log10_f
+//   function: ours, d_internal_math_log10_pure_f, or the C library's body,
+// d_internal_math_log10_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_log10_f(
+    float _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_log10_pure_f(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_log10_pure_f(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_log10_lib_f(_x);
+#endif  // D_MATH_OURS
+}
+
 // 2.6    Logarithm of 1 + x
 //------------------------------------------------------------------------------
-// log1p_c is log(1 + x) in pure arithmetic, a constant expression from
+// log1p_pure is log(1 + x) in pure arithmetic, a constant expression from
 // C++14: the kernel's pair (section 1.5) rounded once to the family. Below
 // 2^-P in magnitude, P long double's precision, a value is its own - the
 // square's term lies below half its last place - the zeros among them; +inf
 // stays +inf, -1 gives -inf, and a value below -1 or NaN gives NaN. log1p is
-// the C library's; C++ before C++11 has none, and there log1p is log1p_c.
+// the C library's; C++ before C++11 has none, and there log1p is log1p_pure.
 
 D_MATH_FN float
-d_math_log1p_c_f(
+d_internal_math_log1p_pure_f(
     float _x
 )
 {
@@ -490,7 +601,7 @@ d_math_log1p_c_f(
 }
 
 D_MATH_FN_RT float
-d_math_log1p_f(
+d_internal_math_log1p_lib_f(
     float _x
 )
 {
@@ -498,23 +609,45 @@ d_math_log1p_f(
     return std::log1p(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no log1p: the pure-arithmetic form serves
-    return d_math_log1p_c_f(_x);
+    return d_internal_math_log1p_pure_f(_x);
 #else
     return log1pf(_x);
 #endif
 }
 
+// d_math_log1p_f
+//   function: ours, d_internal_math_log1p_pure_f, or the C library's body,
+// d_internal_math_log1p_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_log1p_f(
+    float _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_log1p_pure_f(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_log1p_pure_f(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_log1p_lib_f(_x);
+#endif  // D_MATH_OURS
+}
+
 // 2.7    Exponential less 1
 //------------------------------------------------------------------------------
-// expm1_c is e^x - 1 in pure arithmetic, a constant expression from C++14:
+// expm1_pure is e^x - 1 in pure arithmetic, a constant expression from C++14:
 // the kernel's pair (section 1.5) rounded once to the family. Below 2^-P in
 // magnitude a value is its own, the zeros among them; past (P + 2) ln 2 it
-// is exp_c's, the overflow and +inf among them; below -(P + 3) ln 2 it is -1,
+// is exp_pure's, the overflow and +inf among them; below -(P + 3) ln 2 it is -1,
 // -inf among them; NaN gives NaN. expm1 is the C library's; C++ before C++11
-// has none, and there expm1 is expm1_c.
+// has none, and there expm1 is expm1_pure.
 
 D_MATH_FN float
-d_math_expm1_c_f(
+d_internal_math_expm1_pure_f(
     float _x
 )
 {
@@ -538,7 +671,7 @@ d_math_expm1_c_f(
     // far above 0: the 1 lies below half of e^x's last place
     if (x > ((long double)(LDBL_MANT_DIG + 2) * 0.6931L))
     {
-        return d_math_exp_c_f(_x);
+        return d_internal_math_exp_pure_f(_x);
     }
 
     {
@@ -550,7 +683,7 @@ d_math_expm1_c_f(
 }
 
 D_MATH_FN_RT float
-d_math_expm1_f(
+d_internal_math_expm1_lib_f(
     float _x
 )
 {
@@ -558,10 +691,32 @@ d_math_expm1_f(
     return std::expm1(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no expm1: the pure-arithmetic form serves
-    return d_math_expm1_c_f(_x);
+    return d_internal_math_expm1_pure_f(_x);
 #else
     return expm1f(_x);
 #endif
+}
+
+// d_math_expm1_f
+//   function: ours, d_internal_math_expm1_pure_f, or the C library's body,
+// d_internal_math_expm1_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_expm1_f(
+    float _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_expm1_pure_f(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_expm1_pure_f(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_expm1_lib_f(_x);
+#endif  // D_MATH_OURS
 }
 
 // the including file's own fusing again

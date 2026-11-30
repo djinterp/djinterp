@@ -32,7 +32,7 @@
 * path:      /tests/djinterp/cpp/modules/math/t_reify_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.11.29
 *******************************************************************************/
 #include "../../../../../inc/djinterp/cpp/modules/math/expr/reify.hpp"  // the
                                                                 // tested
@@ -388,10 +388,11 @@ namespace
                     d_tests_within_ulp(d_tests_value(dm::reify(dm::atan(dv::x)),
                                                      a, b, c),
                                        dm::atan(dv::x)(a));
-    #if !D_MATH_DBL_EVAL_WIDE
+    #if ( !D_MATH_DBL_EVAL_WIDE && !D_MATH_LIBRARY_EVERYWHERE )
             // exp, log, sin and cos bit for bit: the plain exp, log, sin
-            // and cos are exp_c, log_c, sin_c and cos_c (ruling 12, S478,
-            // S496, S526)
+            // and cos are exp_pure, log_pure, sin_pure and cos_pure (ruling
+            // 12, S478, S496, S526), but under D_CFG_MATH_LIBRARY 1, where
+            // they are the C library's (S536)
             fns   = fns &&
                     d_tests_same_bits(d_tests_value(dm::reify(dm::exp(dv::x)),
                                                     a, b, c),
@@ -405,7 +406,7 @@ namespace
                     d_tests_same_bits(d_tests_value(dm::reify(dm::cos(dv::x)),
                                                     a, b, c),
                                       dm::cos(dv::x)(a));
-    #endif  // !D_MATH_DBL_EVAL_WIDE
+    #endif  // ( !D_MATH_DBL_EVAL_WIDE && !D_MATH_LIBRARY_EVERYWHERE )
         }
 
     #if !D_MATH_DBL_EVAL_WIDE
@@ -419,7 +420,8 @@ namespace
         D_TESTS_EXPECT( fns,
                         "sin, cos, tan and atan within an ulp of the C core's "
                         "kernels, and where double is evaluated as double "
-                        "exp, log, sin and cos bit for bit, at 200 points");
+                        "exp, log, sin and cos bit for bit (but under "
+                        "D_CFG_MATH_LIBRARY 1), at 200 points");
 
         return;
     }

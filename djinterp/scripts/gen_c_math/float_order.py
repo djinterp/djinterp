@@ -1461,7 +1461,8 @@ TABLE OF CONTENTS
 #include <stddef.h>          // size_t, NULL
 #include <stdio.h>           // sprintf, sscanf
 // djinterp
-#include "./float_order.h"   // d_math_*_next_up, _next_down, _steps, _advance
+#include "./float_order.h"   // d_math_next_up_*, _next_down_*, _steps_*,
+                             // _advance_*
 #include "./interval.h"      // dj_interval_bound, the formatting helpers
 #include "./math_common.h"   // D_MATH_FN, dj_math_umax, dj_math_ratio
 """
@@ -1491,7 +1492,7 @@ def interval_float():
         "is in no interval.",
         "Every kernel but formatting is pure arithmetic, so constexpr from C++14.",
     ]
-    text = banner("interval_float.h", lines, DATE, "2026.11.28")
+    text = banner("interval_float.h", lines, DATE, "2026.11.29")
     text += "\n" + INTERVAL_FLOAT_HEAD
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):
         upper = prose.upper()

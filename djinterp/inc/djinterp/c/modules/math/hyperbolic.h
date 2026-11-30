@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/c/modules/math/hyperbolic.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.11.29
 *******************************************************************************/
 
 /*
@@ -92,9 +92,11 @@ TABLE OF CONTENTS
 #include <float.h>           // FLT_MAX ... LDBL_MAX, LDBL_MANT_DIG
 #include <math.h>            // sinhf ... atanhl
 // djinterp
-#include "./elementary.h"    // d_internal_math_product_exact_ldbl, *_ratio
-#include "./exponential.h"   // d_internal_math_exp_split_of_ldbl, *_log1p_of
-#include "./float_order.h"   // d_internal_math_*_pow2
+#include "./elementary.h"    // d_internal_math_product_exact_ldbl,
+                             // _ratio_ldbl
+#include "./exponential.h"   // d_internal_math_exp_split_of_ldbl,
+                             // _log1p_of_ldbl
+#include "./float_order.h"   // d_internal_math_pow2_*
 #include "./math_common.h"   // D_MATH_FN
 
 // no multiply and add fused by the compiler in this header, where it can be
@@ -281,7 +283,7 @@ d_internal_math_sqrt_pair_ldbl(
     struct dj_internal_math_pair_ldbl _s
 )
 {
-    const long double t = d_math_sqrt_c_ldbl(_s.high);
+    const long double t = d_internal_math_sqrt_pure_ldbl(_s.high);
     const struct dj_internal_math_pair_ldbl square =
         d_internal_math_product_exact_ldbl(t, t);
     struct dj_internal_math_pair_ldbl result = { 0.0L, 0.0L };
@@ -499,7 +501,7 @@ d_internal_math_scale_pair_f(
 
 // 2.2    Hyperbolic sine
 //------------------------------------------------------------------------------
-// sinh_c is the hyperbolic sine in pure arithmetic, a constant expression from
+// sinh_pure is the hyperbolic sine in pure arithmetic, a constant expression from
 // C++14: the kernel's pair (section 1.1) rounded once to the family. It is
 // odd; below 2^-(P/2 + 1), P long double's precision, a value is its own -
 // the cube's term lies below half its last place - and so are the zeros and
@@ -507,7 +509,7 @@ d_internal_math_scale_pair_f(
 // sinh is the C library's.
 
 D_MATH_FN float
-d_math_sinh_c_f(
+d_internal_math_sinh_pure_f(
     float _x
 )
 {
@@ -546,7 +548,7 @@ d_math_sinh_c_f(
 }
 
 D_MATH_FN_RT float
-d_math_sinh_f(
+d_internal_math_sinh_lib_f(
     float _x
 )
 {
@@ -557,16 +559,38 @@ d_math_sinh_f(
 #endif
 }
 
+// d_math_sinh_f
+//   function: ours, d_internal_math_sinh_pure_f, or the C library's body,
+// d_internal_math_sinh_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_sinh_f(
+    float _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_sinh_pure_f(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_sinh_pure_f(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_sinh_lib_f(_x);
+#endif  // D_MATH_OURS
+}
+
 // 2.3    Hyperbolic cosine
 //------------------------------------------------------------------------------
-// cosh_c is the hyperbolic cosine in pure arithmetic, a constant expression
+// cosh_pure is the hyperbolic cosine in pure arithmetic, a constant expression
 // from C++14: the kernel's pair (section 1.1) rounded once to the family. It
 // is even; below 2^-(P/2 + 1) it is 1, the zeros among them; past the largest
 // finite result it is +inf, the infinities among them; NaN gives NaN. cosh
 // is the C library's.
 
 D_MATH_FN float
-d_math_cosh_c_f(
+d_internal_math_cosh_pure_f(
     float _x
 )
 {
@@ -601,7 +625,7 @@ d_math_cosh_c_f(
 }
 
 D_MATH_FN_RT float
-d_math_cosh_f(
+d_internal_math_cosh_lib_f(
     float _x
 )
 {
@@ -612,9 +636,31 @@ d_math_cosh_f(
 #endif
 }
 
+// d_math_cosh_f
+//   function: ours, d_internal_math_cosh_pure_f, or the C library's body,
+// d_internal_math_cosh_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_cosh_f(
+    float _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_cosh_pure_f(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_cosh_pure_f(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_cosh_lib_f(_x);
+#endif  // D_MATH_OURS
+}
+
 // 2.4    Hyperbolic tangent
 //------------------------------------------------------------------------------
-// tanh_c is the hyperbolic tangent in pure arithmetic, a constant expression
+// tanh_pure is the hyperbolic tangent in pure arithmetic, a constant expression
 // from C++14: the kernel's sine pair divided by its cosine pair, as a pair
 // (elementary.h's ratio), rounded once to the family. It is odd; below
 // 2^-(P/2 + 1) a value is its own, the zeros among them; past (P + 4) ln 2 / 2
@@ -622,7 +668,7 @@ d_math_cosh_f(
 // gives NaN. tanh is the C library's.
 
 D_MATH_FN float
-d_math_tanh_c_f(
+d_internal_math_tanh_pure_f(
     float _x
 )
 {
@@ -665,7 +711,7 @@ d_math_tanh_c_f(
 }
 
 D_MATH_FN_RT float
-d_math_tanh_f(
+d_internal_math_tanh_lib_f(
     float _x
 )
 {
@@ -676,16 +722,38 @@ d_math_tanh_f(
 #endif
 }
 
+// d_math_tanh_f
+//   function: ours, d_internal_math_tanh_pure_f, or the C library's body,
+// d_internal_math_tanh_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_tanh_f(
+    float _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_tanh_pure_f(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_tanh_pure_f(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_tanh_lib_f(_x);
+#endif  // D_MATH_OURS
+}
+
 // 2.5    Inverse hyperbolic sine
 //------------------------------------------------------------------------------
-// asinh_c is the inverse hyperbolic sine in pure arithmetic, a constant
+// asinh_pure is the inverse hyperbolic sine in pure arithmetic, a constant
 // expression from C++14: the kernel's pair (section 1.2) rounded once to the
 // family. It is odd; below 2^-(P/2 + 1) a value is its own, the zeros among
 // them, and so are the infinities; NaN gives NaN. asinh is the C library's;
-// C++ before C++11 has none, and there asinh is asinh_c.
+// C++ before C++11 has none, and there asinh is asinh_pure.
 
 D_MATH_FN float
-d_math_asinh_c_f(
+d_internal_math_asinh_pure_f(
     float _x
 )
 {
@@ -711,7 +779,7 @@ d_math_asinh_c_f(
 }
 
 D_MATH_FN_RT float
-d_math_asinh_f(
+d_internal_math_asinh_lib_f(
     float _x
 )
 {
@@ -719,22 +787,44 @@ d_math_asinh_f(
     return std::asinh(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no asinh: the pure-arithmetic form serves
-    return d_math_asinh_c_f(_x);
+    return d_internal_math_asinh_pure_f(_x);
 #else
     return asinhf(_x);
 #endif
 }
 
+// d_math_asinh_f
+//   function: ours, d_internal_math_asinh_pure_f, or the C library's body,
+// d_internal_math_asinh_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_asinh_f(
+    float _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_asinh_pure_f(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_asinh_pure_f(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_asinh_lib_f(_x);
+#endif  // D_MATH_OURS
+}
+
 // 2.6    Inverse hyperbolic cosine
 //------------------------------------------------------------------------------
-// acosh_c is the inverse hyperbolic cosine in pure arithmetic, a constant
+// acosh_pure is the inverse hyperbolic cosine in pure arithmetic, a constant
 // expression from C++14: the kernel's pair (section 1.2) rounded once to the
 // family. 1 gives +0 and +inf stays +inf; a value below 1, -inf among them,
 // or NaN gives NaN. acosh is the C library's; C++ before C++11 has none, and
-// there acosh is acosh_c.
+// there acosh is acosh_pure.
 
 D_MATH_FN float
-d_math_acosh_c_f(
+d_internal_math_acosh_pure_f(
     float _x
 )
 {
@@ -761,7 +851,7 @@ d_math_acosh_c_f(
 }
 
 D_MATH_FN_RT float
-d_math_acosh_f(
+d_internal_math_acosh_lib_f(
     float _x
 )
 {
@@ -769,22 +859,44 @@ d_math_acosh_f(
     return std::acosh(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no acosh: the pure-arithmetic form serves
-    return d_math_acosh_c_f(_x);
+    return d_internal_math_acosh_pure_f(_x);
 #else
     return acoshf(_x);
 #endif
 }
 
+// d_math_acosh_f
+//   function: ours, d_internal_math_acosh_pure_f, or the C library's body,
+// d_internal_math_acosh_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_acosh_f(
+    float _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_acosh_pure_f(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_acosh_pure_f(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_acosh_lib_f(_x);
+#endif  // D_MATH_OURS
+}
+
 // 2.7    Inverse hyperbolic tangent
 //------------------------------------------------------------------------------
-// atanh_c is the inverse hyperbolic tangent in pure arithmetic, a constant
+// atanh_pure is the inverse hyperbolic tangent in pure arithmetic, a constant
 // expression from C++14: the kernel's pair (section 1.2) rounded once to the
 // family. It is odd; below 2^-(P/2 + 1) a value is its own, the zeros among
 // them; +-1 gives +-inf, and a value past them, or NaN, gives NaN. atanh is
-// the C library's; C++ before C++11 has none, and there atanh is atanh_c.
+// the C library's; C++ before C++11 has none, and there atanh is atanh_pure.
 
 D_MATH_FN float
-d_math_atanh_c_f(
+d_internal_math_atanh_pure_f(
     float _x
 )
 {
@@ -821,7 +933,7 @@ d_math_atanh_c_f(
 }
 
 D_MATH_FN_RT float
-d_math_atanh_f(
+d_internal_math_atanh_lib_f(
     float _x
 )
 {
@@ -829,10 +941,32 @@ d_math_atanh_f(
     return std::atanh(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no atanh: the pure-arithmetic form serves
-    return d_math_atanh_c_f(_x);
+    return d_internal_math_atanh_pure_f(_x);
 #else
     return atanhf(_x);
 #endif
+}
+
+// d_math_atanh_f
+//   function: ours, d_internal_math_atanh_pure_f, or the C library's body,
+// d_internal_math_atanh_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_atanh_f(
+    float _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_atanh_pure_f(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_atanh_pure_f(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_atanh_lib_f(_x);
+#endif  // D_MATH_OURS
 }
 
 //==============================================================================
@@ -870,7 +1004,7 @@ d_internal_math_scale_pair_dbl(
 
 // 3.2    Hyperbolic sine
 //------------------------------------------------------------------------------
-// sinh_c is the hyperbolic sine in pure arithmetic, a constant expression from
+// sinh_pure is the hyperbolic sine in pure arithmetic, a constant expression from
 // C++14: the kernel's pair (section 1.1) rounded once to the family. It is
 // odd; below 2^-(P/2 + 1), P long double's precision, a value is its own -
 // the cube's term lies below half its last place - and so are the zeros and
@@ -878,7 +1012,7 @@ d_internal_math_scale_pair_dbl(
 // sinh is the C library's.
 
 D_MATH_FN double
-d_math_sinh_c_dbl(
+d_internal_math_sinh_pure_dbl(
     double _x
 )
 {
@@ -917,7 +1051,7 @@ d_math_sinh_c_dbl(
 }
 
 D_MATH_FN_RT double
-d_math_sinh_dbl(
+d_internal_math_sinh_lib_dbl(
     double _x
 )
 {
@@ -928,16 +1062,38 @@ d_math_sinh_dbl(
 #endif
 }
 
+// d_math_sinh_dbl
+//   function: ours, d_internal_math_sinh_pure_dbl, or the C library's body,
+// d_internal_math_sinh_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_sinh_dbl(
+    double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_sinh_pure_dbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_sinh_pure_dbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_sinh_lib_dbl(_x);
+#endif  // D_MATH_OURS
+}
+
 // 3.3    Hyperbolic cosine
 //------------------------------------------------------------------------------
-// cosh_c is the hyperbolic cosine in pure arithmetic, a constant expression
+// cosh_pure is the hyperbolic cosine in pure arithmetic, a constant expression
 // from C++14: the kernel's pair (section 1.1) rounded once to the family. It
 // is even; below 2^-(P/2 + 1) it is 1, the zeros among them; past the largest
 // finite result it is +inf, the infinities among them; NaN gives NaN. cosh
 // is the C library's.
 
 D_MATH_FN double
-d_math_cosh_c_dbl(
+d_internal_math_cosh_pure_dbl(
     double _x
 )
 {
@@ -972,7 +1128,7 @@ d_math_cosh_c_dbl(
 }
 
 D_MATH_FN_RT double
-d_math_cosh_dbl(
+d_internal_math_cosh_lib_dbl(
     double _x
 )
 {
@@ -983,9 +1139,31 @@ d_math_cosh_dbl(
 #endif
 }
 
+// d_math_cosh_dbl
+//   function: ours, d_internal_math_cosh_pure_dbl, or the C library's body,
+// d_internal_math_cosh_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_cosh_dbl(
+    double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_cosh_pure_dbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_cosh_pure_dbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_cosh_lib_dbl(_x);
+#endif  // D_MATH_OURS
+}
+
 // 3.4    Hyperbolic tangent
 //------------------------------------------------------------------------------
-// tanh_c is the hyperbolic tangent in pure arithmetic, a constant expression
+// tanh_pure is the hyperbolic tangent in pure arithmetic, a constant expression
 // from C++14: the kernel's sine pair divided by its cosine pair, as a pair
 // (elementary.h's ratio), rounded once to the family. It is odd; below
 // 2^-(P/2 + 1) a value is its own, the zeros among them; past (P + 4) ln 2 / 2
@@ -993,7 +1171,7 @@ d_math_cosh_dbl(
 // gives NaN. tanh is the C library's.
 
 D_MATH_FN double
-d_math_tanh_c_dbl(
+d_internal_math_tanh_pure_dbl(
     double _x
 )
 {
@@ -1036,7 +1214,7 @@ d_math_tanh_c_dbl(
 }
 
 D_MATH_FN_RT double
-d_math_tanh_dbl(
+d_internal_math_tanh_lib_dbl(
     double _x
 )
 {
@@ -1047,16 +1225,38 @@ d_math_tanh_dbl(
 #endif
 }
 
+// d_math_tanh_dbl
+//   function: ours, d_internal_math_tanh_pure_dbl, or the C library's body,
+// d_internal_math_tanh_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_tanh_dbl(
+    double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_tanh_pure_dbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_tanh_pure_dbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_tanh_lib_dbl(_x);
+#endif  // D_MATH_OURS
+}
+
 // 3.5    Inverse hyperbolic sine
 //------------------------------------------------------------------------------
-// asinh_c is the inverse hyperbolic sine in pure arithmetic, a constant
+// asinh_pure is the inverse hyperbolic sine in pure arithmetic, a constant
 // expression from C++14: the kernel's pair (section 1.2) rounded once to the
 // family. It is odd; below 2^-(P/2 + 1) a value is its own, the zeros among
 // them, and so are the infinities; NaN gives NaN. asinh is the C library's;
-// C++ before C++11 has none, and there asinh is asinh_c.
+// C++ before C++11 has none, and there asinh is asinh_pure.
 
 D_MATH_FN double
-d_math_asinh_c_dbl(
+d_internal_math_asinh_pure_dbl(
     double _x
 )
 {
@@ -1082,7 +1282,7 @@ d_math_asinh_c_dbl(
 }
 
 D_MATH_FN_RT double
-d_math_asinh_dbl(
+d_internal_math_asinh_lib_dbl(
     double _x
 )
 {
@@ -1090,22 +1290,44 @@ d_math_asinh_dbl(
     return std::asinh(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no asinh: the pure-arithmetic form serves
-    return d_math_asinh_c_dbl(_x);
+    return d_internal_math_asinh_pure_dbl(_x);
 #else
     return asinh(_x);
 #endif
 }
 
+// d_math_asinh_dbl
+//   function: ours, d_internal_math_asinh_pure_dbl, or the C library's body,
+// d_internal_math_asinh_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_asinh_dbl(
+    double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_asinh_pure_dbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_asinh_pure_dbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_asinh_lib_dbl(_x);
+#endif  // D_MATH_OURS
+}
+
 // 3.6    Inverse hyperbolic cosine
 //------------------------------------------------------------------------------
-// acosh_c is the inverse hyperbolic cosine in pure arithmetic, a constant
+// acosh_pure is the inverse hyperbolic cosine in pure arithmetic, a constant
 // expression from C++14: the kernel's pair (section 1.2) rounded once to the
 // family. 1 gives +0 and +inf stays +inf; a value below 1, -inf among them,
 // or NaN gives NaN. acosh is the C library's; C++ before C++11 has none, and
-// there acosh is acosh_c.
+// there acosh is acosh_pure.
 
 D_MATH_FN double
-d_math_acosh_c_dbl(
+d_internal_math_acosh_pure_dbl(
     double _x
 )
 {
@@ -1132,7 +1354,7 @@ d_math_acosh_c_dbl(
 }
 
 D_MATH_FN_RT double
-d_math_acosh_dbl(
+d_internal_math_acosh_lib_dbl(
     double _x
 )
 {
@@ -1140,22 +1362,44 @@ d_math_acosh_dbl(
     return std::acosh(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no acosh: the pure-arithmetic form serves
-    return d_math_acosh_c_dbl(_x);
+    return d_internal_math_acosh_pure_dbl(_x);
 #else
     return acosh(_x);
 #endif
 }
 
+// d_math_acosh_dbl
+//   function: ours, d_internal_math_acosh_pure_dbl, or the C library's body,
+// d_internal_math_acosh_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_acosh_dbl(
+    double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_acosh_pure_dbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_acosh_pure_dbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_acosh_lib_dbl(_x);
+#endif  // D_MATH_OURS
+}
+
 // 3.7    Inverse hyperbolic tangent
 //------------------------------------------------------------------------------
-// atanh_c is the inverse hyperbolic tangent in pure arithmetic, a constant
+// atanh_pure is the inverse hyperbolic tangent in pure arithmetic, a constant
 // expression from C++14: the kernel's pair (section 1.2) rounded once to the
 // family. It is odd; below 2^-(P/2 + 1) a value is its own, the zeros among
 // them; +-1 gives +-inf, and a value past them, or NaN, gives NaN. atanh is
-// the C library's; C++ before C++11 has none, and there atanh is atanh_c.
+// the C library's; C++ before C++11 has none, and there atanh is atanh_pure.
 
 D_MATH_FN double
-d_math_atanh_c_dbl(
+d_internal_math_atanh_pure_dbl(
     double _x
 )
 {
@@ -1192,7 +1436,7 @@ d_math_atanh_c_dbl(
 }
 
 D_MATH_FN_RT double
-d_math_atanh_dbl(
+d_internal_math_atanh_lib_dbl(
     double _x
 )
 {
@@ -1200,10 +1444,32 @@ d_math_atanh_dbl(
     return std::atanh(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no atanh: the pure-arithmetic form serves
-    return d_math_atanh_c_dbl(_x);
+    return d_internal_math_atanh_pure_dbl(_x);
 #else
     return atanh(_x);
 #endif
+}
+
+// d_math_atanh_dbl
+//   function: ours, d_internal_math_atanh_pure_dbl, or the C library's body,
+// d_internal_math_atanh_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_atanh_dbl(
+    double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_atanh_pure_dbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_atanh_pure_dbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_atanh_lib_dbl(_x);
+#endif  // D_MATH_OURS
 }
 
 //==============================================================================
@@ -1241,7 +1507,7 @@ d_internal_math_scale_pair_ldbl(
 
 // 4.2    Hyperbolic sine
 //------------------------------------------------------------------------------
-// sinh_c is the hyperbolic sine in pure arithmetic, a constant expression from
+// sinh_pure is the hyperbolic sine in pure arithmetic, a constant expression from
 // C++14: the kernel's pair (section 1.1) rounded once to the family. It is
 // odd; below 2^-(P/2 + 1), P long double's precision, a value is its own -
 // the cube's term lies below half its last place - and so are the zeros and
@@ -1249,7 +1515,7 @@ d_internal_math_scale_pair_ldbl(
 // sinh is the C library's.
 
 D_MATH_FN long double
-d_math_sinh_c_ldbl(
+d_internal_math_sinh_pure_ldbl(
     long double _x
 )
 {
@@ -1288,7 +1554,7 @@ d_math_sinh_c_ldbl(
 }
 
 D_MATH_FN_RT long double
-d_math_sinh_ldbl(
+d_internal_math_sinh_lib_ldbl(
     long double _x
 )
 {
@@ -1299,16 +1565,38 @@ d_math_sinh_ldbl(
 #endif
 }
 
+// d_math_sinh_ldbl
+//   function: ours, d_internal_math_sinh_pure_ldbl, or the C library's body,
+// d_internal_math_sinh_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER long double
+d_math_sinh_ldbl(
+    long double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_sinh_pure_ldbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_sinh_pure_ldbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_sinh_lib_ldbl(_x);
+#endif  // D_MATH_OURS
+}
+
 // 4.3    Hyperbolic cosine
 //------------------------------------------------------------------------------
-// cosh_c is the hyperbolic cosine in pure arithmetic, a constant expression
+// cosh_pure is the hyperbolic cosine in pure arithmetic, a constant expression
 // from C++14: the kernel's pair (section 1.1) rounded once to the family. It
 // is even; below 2^-(P/2 + 1) it is 1, the zeros among them; past the largest
 // finite result it is +inf, the infinities among them; NaN gives NaN. cosh
 // is the C library's.
 
 D_MATH_FN long double
-d_math_cosh_c_ldbl(
+d_internal_math_cosh_pure_ldbl(
     long double _x
 )
 {
@@ -1343,7 +1631,7 @@ d_math_cosh_c_ldbl(
 }
 
 D_MATH_FN_RT long double
-d_math_cosh_ldbl(
+d_internal_math_cosh_lib_ldbl(
     long double _x
 )
 {
@@ -1354,9 +1642,31 @@ d_math_cosh_ldbl(
 #endif
 }
 
+// d_math_cosh_ldbl
+//   function: ours, d_internal_math_cosh_pure_ldbl, or the C library's body,
+// d_internal_math_cosh_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER long double
+d_math_cosh_ldbl(
+    long double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_cosh_pure_ldbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_cosh_pure_ldbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_cosh_lib_ldbl(_x);
+#endif  // D_MATH_OURS
+}
+
 // 4.4    Hyperbolic tangent
 //------------------------------------------------------------------------------
-// tanh_c is the hyperbolic tangent in pure arithmetic, a constant expression
+// tanh_pure is the hyperbolic tangent in pure arithmetic, a constant expression
 // from C++14: the kernel's sine pair divided by its cosine pair, as a pair
 // (elementary.h's ratio), rounded once to the family. It is odd; below
 // 2^-(P/2 + 1) a value is its own, the zeros among them; past (P + 4) ln 2 / 2
@@ -1364,7 +1674,7 @@ d_math_cosh_ldbl(
 // gives NaN. tanh is the C library's.
 
 D_MATH_FN long double
-d_math_tanh_c_ldbl(
+d_internal_math_tanh_pure_ldbl(
     long double _x
 )
 {
@@ -1407,7 +1717,7 @@ d_math_tanh_c_ldbl(
 }
 
 D_MATH_FN_RT long double
-d_math_tanh_ldbl(
+d_internal_math_tanh_lib_ldbl(
     long double _x
 )
 {
@@ -1418,16 +1728,38 @@ d_math_tanh_ldbl(
 #endif
 }
 
+// d_math_tanh_ldbl
+//   function: ours, d_internal_math_tanh_pure_ldbl, or the C library's body,
+// d_internal_math_tanh_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER long double
+d_math_tanh_ldbl(
+    long double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_tanh_pure_ldbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_tanh_pure_ldbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_tanh_lib_ldbl(_x);
+#endif  // D_MATH_OURS
+}
+
 // 4.5    Inverse hyperbolic sine
 //------------------------------------------------------------------------------
-// asinh_c is the inverse hyperbolic sine in pure arithmetic, a constant
+// asinh_pure is the inverse hyperbolic sine in pure arithmetic, a constant
 // expression from C++14: the kernel's pair (section 1.2) rounded once to the
 // family. It is odd; below 2^-(P/2 + 1) a value is its own, the zeros among
 // them, and so are the infinities; NaN gives NaN. asinh is the C library's;
-// C++ before C++11 has none, and there asinh is asinh_c.
+// C++ before C++11 has none, and there asinh is asinh_pure.
 
 D_MATH_FN long double
-d_math_asinh_c_ldbl(
+d_internal_math_asinh_pure_ldbl(
     long double _x
 )
 {
@@ -1453,7 +1785,7 @@ d_math_asinh_c_ldbl(
 }
 
 D_MATH_FN_RT long double
-d_math_asinh_ldbl(
+d_internal_math_asinh_lib_ldbl(
     long double _x
 )
 {
@@ -1461,22 +1793,44 @@ d_math_asinh_ldbl(
     return std::asinh(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no asinh: the pure-arithmetic form serves
-    return d_math_asinh_c_ldbl(_x);
+    return d_internal_math_asinh_pure_ldbl(_x);
 #else
     return asinhl(_x);
 #endif
 }
 
+// d_math_asinh_ldbl
+//   function: ours, d_internal_math_asinh_pure_ldbl, or the C library's body,
+// d_internal_math_asinh_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER long double
+d_math_asinh_ldbl(
+    long double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_asinh_pure_ldbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_asinh_pure_ldbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_asinh_lib_ldbl(_x);
+#endif  // D_MATH_OURS
+}
+
 // 4.6    Inverse hyperbolic cosine
 //------------------------------------------------------------------------------
-// acosh_c is the inverse hyperbolic cosine in pure arithmetic, a constant
+// acosh_pure is the inverse hyperbolic cosine in pure arithmetic, a constant
 // expression from C++14: the kernel's pair (section 1.2) rounded once to the
 // family. 1 gives +0 and +inf stays +inf; a value below 1, -inf among them,
 // or NaN gives NaN. acosh is the C library's; C++ before C++11 has none, and
-// there acosh is acosh_c.
+// there acosh is acosh_pure.
 
 D_MATH_FN long double
-d_math_acosh_c_ldbl(
+d_internal_math_acosh_pure_ldbl(
     long double _x
 )
 {
@@ -1503,7 +1857,7 @@ d_math_acosh_c_ldbl(
 }
 
 D_MATH_FN_RT long double
-d_math_acosh_ldbl(
+d_internal_math_acosh_lib_ldbl(
     long double _x
 )
 {
@@ -1511,22 +1865,44 @@ d_math_acosh_ldbl(
     return std::acosh(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no acosh: the pure-arithmetic form serves
-    return d_math_acosh_c_ldbl(_x);
+    return d_internal_math_acosh_pure_ldbl(_x);
 #else
     return acoshl(_x);
 #endif
 }
 
+// d_math_acosh_ldbl
+//   function: ours, d_internal_math_acosh_pure_ldbl, or the C library's body,
+// d_internal_math_acosh_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER long double
+d_math_acosh_ldbl(
+    long double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_acosh_pure_ldbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_acosh_pure_ldbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_acosh_lib_ldbl(_x);
+#endif  // D_MATH_OURS
+}
+
 // 4.7    Inverse hyperbolic tangent
 //------------------------------------------------------------------------------
-// atanh_c is the inverse hyperbolic tangent in pure arithmetic, a constant
+// atanh_pure is the inverse hyperbolic tangent in pure arithmetic, a constant
 // expression from C++14: the kernel's pair (section 1.2) rounded once to the
 // family. It is odd; below 2^-(P/2 + 1) a value is its own, the zeros among
 // them; +-1 gives +-inf, and a value past them, or NaN, gives NaN. atanh is
-// the C library's; C++ before C++11 has none, and there atanh is atanh_c.
+// the C library's; C++ before C++11 has none, and there atanh is atanh_pure.
 
 D_MATH_FN long double
-d_math_atanh_c_ldbl(
+d_internal_math_atanh_pure_ldbl(
     long double _x
 )
 {
@@ -1563,7 +1939,7 @@ d_math_atanh_c_ldbl(
 }
 
 D_MATH_FN_RT long double
-d_math_atanh_ldbl(
+d_internal_math_atanh_lib_ldbl(
     long double _x
 )
 {
@@ -1571,10 +1947,32 @@ d_math_atanh_ldbl(
     return std::atanh(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no atanh: the pure-arithmetic form serves
-    return d_math_atanh_c_ldbl(_x);
+    return d_internal_math_atanh_pure_ldbl(_x);
 #else
     return atanhl(_x);
 #endif
+}
+
+// d_math_atanh_ldbl
+//   function: ours, d_internal_math_atanh_pure_ldbl, or the C library's body,
+// d_internal_math_atanh_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER long double
+d_math_atanh_ldbl(
+    long double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_atanh_pure_ldbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_atanh_pure_ldbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_atanh_lib_ldbl(_x);
+#endif  // D_MATH_OURS
 }
 
 
@@ -1589,14 +1987,14 @@ d_math_atanh_ldbl(
 
 
 D_MATH_FN float
-d_math_sinh_c(
+d_internal_math_sinh_pure(
     float _x
 )
 {
-    return d_math_sinh_c_f(_x);
+    return d_internal_math_sinh_pure_f(_x);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_sinh(
     float _x
 )
@@ -1605,14 +2003,14 @@ d_math_sinh(
 }
 
 D_MATH_FN float
-d_math_cosh_c(
+d_internal_math_cosh_pure(
     float _x
 )
 {
-    return d_math_cosh_c_f(_x);
+    return d_internal_math_cosh_pure_f(_x);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_cosh(
     float _x
 )
@@ -1621,14 +2019,14 @@ d_math_cosh(
 }
 
 D_MATH_FN float
-d_math_tanh_c(
+d_internal_math_tanh_pure(
     float _x
 )
 {
-    return d_math_tanh_c_f(_x);
+    return d_internal_math_tanh_pure_f(_x);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_tanh(
     float _x
 )
@@ -1637,14 +2035,14 @@ d_math_tanh(
 }
 
 D_MATH_FN float
-d_math_asinh_c(
+d_internal_math_asinh_pure(
     float _x
 )
 {
-    return d_math_asinh_c_f(_x);
+    return d_internal_math_asinh_pure_f(_x);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_asinh(
     float _x
 )
@@ -1653,14 +2051,14 @@ d_math_asinh(
 }
 
 D_MATH_FN float
-d_math_acosh_c(
+d_internal_math_acosh_pure(
     float _x
 )
 {
-    return d_math_acosh_c_f(_x);
+    return d_internal_math_acosh_pure_f(_x);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_acosh(
     float _x
 )
@@ -1669,14 +2067,14 @@ d_math_acosh(
 }
 
 D_MATH_FN float
-d_math_atanh_c(
+d_internal_math_atanh_pure(
     float _x
 )
 {
-    return d_math_atanh_c_f(_x);
+    return d_internal_math_atanh_pure_f(_x);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_atanh(
     float _x
 )
@@ -1685,14 +2083,14 @@ d_math_atanh(
 }
 
 D_MATH_FN double
-d_math_sinh_c(
+d_internal_math_sinh_pure(
     double _x
 )
 {
-    return d_math_sinh_c_dbl(_x);
+    return d_internal_math_sinh_pure_dbl(_x);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_sinh(
     double _x
 )
@@ -1701,14 +2099,14 @@ d_math_sinh(
 }
 
 D_MATH_FN double
-d_math_cosh_c(
+d_internal_math_cosh_pure(
     double _x
 )
 {
-    return d_math_cosh_c_dbl(_x);
+    return d_internal_math_cosh_pure_dbl(_x);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_cosh(
     double _x
 )
@@ -1717,14 +2115,14 @@ d_math_cosh(
 }
 
 D_MATH_FN double
-d_math_tanh_c(
+d_internal_math_tanh_pure(
     double _x
 )
 {
-    return d_math_tanh_c_dbl(_x);
+    return d_internal_math_tanh_pure_dbl(_x);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_tanh(
     double _x
 )
@@ -1733,14 +2131,14 @@ d_math_tanh(
 }
 
 D_MATH_FN double
-d_math_asinh_c(
+d_internal_math_asinh_pure(
     double _x
 )
 {
-    return d_math_asinh_c_dbl(_x);
+    return d_internal_math_asinh_pure_dbl(_x);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_asinh(
     double _x
 )
@@ -1749,14 +2147,14 @@ d_math_asinh(
 }
 
 D_MATH_FN double
-d_math_acosh_c(
+d_internal_math_acosh_pure(
     double _x
 )
 {
-    return d_math_acosh_c_dbl(_x);
+    return d_internal_math_acosh_pure_dbl(_x);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_acosh(
     double _x
 )
@@ -1765,14 +2163,14 @@ d_math_acosh(
 }
 
 D_MATH_FN double
-d_math_atanh_c(
+d_internal_math_atanh_pure(
     double _x
 )
 {
-    return d_math_atanh_c_dbl(_x);
+    return d_internal_math_atanh_pure_dbl(_x);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_atanh(
     double _x
 )
@@ -1781,14 +2179,14 @@ d_math_atanh(
 }
 
 D_MATH_FN long double
-d_math_sinh_c(
+d_internal_math_sinh_pure(
     long double _x
 )
 {
-    return d_math_sinh_c_ldbl(_x);
+    return d_internal_math_sinh_pure_ldbl(_x);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_sinh(
     long double _x
 )
@@ -1797,14 +2195,14 @@ d_math_sinh(
 }
 
 D_MATH_FN long double
-d_math_cosh_c(
+d_internal_math_cosh_pure(
     long double _x
 )
 {
-    return d_math_cosh_c_ldbl(_x);
+    return d_internal_math_cosh_pure_ldbl(_x);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_cosh(
     long double _x
 )
@@ -1813,14 +2211,14 @@ d_math_cosh(
 }
 
 D_MATH_FN long double
-d_math_tanh_c(
+d_internal_math_tanh_pure(
     long double _x
 )
 {
-    return d_math_tanh_c_ldbl(_x);
+    return d_internal_math_tanh_pure_ldbl(_x);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_tanh(
     long double _x
 )
@@ -1829,14 +2227,14 @@ d_math_tanh(
 }
 
 D_MATH_FN long double
-d_math_asinh_c(
+d_internal_math_asinh_pure(
     long double _x
 )
 {
-    return d_math_asinh_c_ldbl(_x);
+    return d_internal_math_asinh_pure_ldbl(_x);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_asinh(
     long double _x
 )
@@ -1845,14 +2243,14 @@ d_math_asinh(
 }
 
 D_MATH_FN long double
-d_math_acosh_c(
+d_internal_math_acosh_pure(
     long double _x
 )
 {
-    return d_math_acosh_c_ldbl(_x);
+    return d_internal_math_acosh_pure_ldbl(_x);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_acosh(
     long double _x
 )
@@ -1861,14 +2259,14 @@ d_math_acosh(
 }
 
 D_MATH_FN long double
-d_math_atanh_c(
+d_internal_math_atanh_pure(
     long double _x
 )
 {
-    return d_math_atanh_c_ldbl(_x);
+    return d_internal_math_atanh_pure_ldbl(_x);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_atanh(
     long double _x
 )

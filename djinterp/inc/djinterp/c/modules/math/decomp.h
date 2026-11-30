@@ -74,37 +74,38 @@ TABLE OF CONTENTS
 /*
 THE PARTS
 =========
-decomp_f.h                 the float family's LU, QR, SVD, symmetric
-                           eigensolver and Cholesky
-decomp_f_eigensystem_c.h   the float family's general eigensolver, its _c forms
-decomp_f_eigensystem.h     the float family's general eigensolver, its plain
-                           forms
-decomp_d.h                 the double family's LU, QR, SVD, symmetric
-                           eigensolver and Cholesky
-decomp_d_eigensystem_c.h   the double family's general eigensolver, its _c
-                           forms
-decomp_d_eigensystem.h     the double family's general eigensolver, its plain
-                           forms
-decomp_ld.h                the long double family's LU, QR, SVD, symmetric
-                           eigensolver and Cholesky
-decomp_ld_eigensystem_c.h  the long double family's general eigensolver, its _c
-                           forms
-decomp_ld_eigensystem.h    the long double family's general eigensolver, its
-                           plain forms
-decomp_cpp.h               one name for every family (C++)
+decomp_f.h                    the float family's LU, QR, SVD, symmetric
+                              eigensolver and Cholesky
+decomp_f_eigensystem_pure.h   the float family's general eigensolver in pure
+                              arithmetic
+decomp_f_eigensystem.h        the float family's general eigensolver on the C
+                              library, and its names
+decomp_d.h                    the double family's LU, QR, SVD, symmetric
+                              eigensolver and Cholesky
+decomp_d_eigensystem_pure.h   the double family's general eigensolver in pure
+                              arithmetic
+decomp_d_eigensystem.h        the double family's general eigensolver on the C
+                              library, and its names
+decomp_ld.h                   the long double family's LU, QR, SVD, symmetric
+                              eigensolver and Cholesky
+decomp_ld_eigensystem_pure.h  the long double family's general eigensolver in
+                              pure arithmetic
+decomp_ld_eigensystem.h       the long double family's general eigensolver on
+                              the C library, and its names
+decomp_cpp.h                  one name for every family (C++)
 */
 
 #ifndef DJINTERP_C_MATH_DECOMP_H
 #define DJINTERP_C_MATH_DECOMP_H 1
 
 #include "./decomp_f.h"
-#include "./decomp_f_eigensystem_c.h"
+#include "./decomp_f_eigensystem_pure.h"
 #include "./decomp_f_eigensystem.h"
 #include "./decomp_d.h"
-#include "./decomp_d_eigensystem_c.h"
+#include "./decomp_d_eigensystem_pure.h"
 #include "./decomp_d_eigensystem.h"
 #include "./decomp_ld.h"
-#include "./decomp_ld_eigensystem_c.h"
+#include "./decomp_ld_eigensystem_pure.h"
 #include "./decomp_ld_eigensystem.h"
 #include "./decomp_cpp.h"
 

@@ -1649,7 +1649,7 @@ d_internal_cplx_@S@_half_excess@KS@(
 }
 
 // dj_internal_cplx_@S@_hard_work
-//   struct: what dj_internal_cplx_@S@_hard_work@KS@ finds of z = x + iy, x
+//   struct: what d_internal_cplx_@S@_hard_work_of finds of z = x + iy, x
 // and y nonnegative: the real part of asinh z (rx), and the imaginary
 // part's two ways, B = y / A where it is usable, else the arguments of an
 // atan2.

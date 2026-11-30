@@ -47,10 +47,10 @@ TABLE OF CONTENTS
 #include <float.h>           // DBL_MAX_EXP ... LDBL_MIN_EXP: the scaling
 #include <stddef.h>          // size_t
 // djinterp
-#include "./elementary.h"    // d_math_*_sqrt, _sqrt_c, _acos, _acos_c,
-                             // the long double pairs, *_round_pair
-#include "./float_order.h"   // d_internal_math_*_binade_of,
-                             // d_internal_math_*_pow2: the scaling
+#include "./elementary.h"    // d_math_sqrt_*, _acos_* and ours, the long
+                             // double pairs, d_internal_math_round_pair_*
+#include "./float_order.h"   // d_internal_math_binade_of_*, _pow2_*: the
+                             // scaling
 #include "./math_common.h"   // D_MATH_FN
 // the parts before this one whose names it uses
 #include "./vector_f.h"
@@ -1604,7 +1604,7 @@ d_vector_max_dbl(
 // 3.4    Norms and distances
 //------------------------------------------------------------------------------
 // Each root comes in two forms, the same value bit for bit (elementary.h's
-// two square roots are both correctly rounded): the _c form a constant
+// two square roots are both correctly rounded): the pure form a constant
 // expression from C++14, the plain one the C library's root. A norm is the
 // root of the sum of squares wherever that root is in range - at most the
 // family's largest value, and at least the root of its least normal over its
@@ -1740,29 +1740,29 @@ d_vector_norm_squared_dbl(
     return d_vector_dot_fast_dbl(_a, _a, _count);
 }
 
-// d_internal_vector_in_range_c_dbl
+// d_internal_vector_in_range_pure_dbl
 //   whether _norm, the root of a sum of squares, is in the range where no
 // square overflowed or lost its precision to underflow: at most the family's
 // largest value, and at least the root of its least normal over its epsilon.
 D_MATH_FN bool
-d_internal_vector_in_range_c_dbl(
+d_internal_vector_in_range_pure_dbl(
     double _norm
 )
 {
-    const double small = d_math_sqrt_c_dbl(DBL_MIN / DBL_EPSILON);
+    const double small = d_internal_math_sqrt_pure_dbl(DBL_MIN / DBL_EPSILON);
 
     return ( (_norm <= DBL_MAX) &&
              (!(_norm < small)) );
 }
 
-// d_internal_vector_rescued_c_dbl
+// d_internal_vector_rescued_pure_dbl
 //   _norm, the root of the sum of squares of the entries _a[i] - _b[i] (or
 // _a[i] where _b is NULL), where it is in range; elsewhere the norm of the
 // entries scaled by a power of two to a largest magnitude in [1, 2), scaled
 // back; _norm itself for the zero vector or where an entry is a NaN or an
 // infinity.
 D_MATH_FN double
-d_internal_vector_rescued_c_dbl(
+d_internal_vector_rescued_pure_dbl(
     const double* _a,
     const double* _b,
     size_t        _count,
@@ -1774,7 +1774,7 @@ d_internal_vector_rescued_c_dbl(
     double       power   = (double)1;
 
     // in range, or nothing to scale
-    if ( (d_internal_vector_in_range_c_dbl(_norm)) ||
+    if ( (d_internal_vector_in_range_pure_dbl(_norm)) ||
          (!(largest > (double)0)) )
     {
         return _norm;
@@ -1785,7 +1785,7 @@ d_internal_vector_rescued_c_dbl(
     {
         const double sum      = d_internal_vector_scaled_sum_dbl(_a, _b, _count,
                                                            pre, power);
-        const double root     = d_math_sqrt_c_dbl(sum);
+        const double root     = d_internal_math_sqrt_pure_dbl(sum);
         const double restored = root * power;
 
         return restored / pre;
@@ -1793,23 +1793,23 @@ d_internal_vector_rescued_c_dbl(
 }
 
 D_MATH_FN double
-d_vector_norm_c_dbl(
+d_internal_vector_norm_pure_dbl(
     const double* _a,
     size_t        _count
 )
 {
     const double norm =
-        d_math_sqrt_c_dbl(d_vector_norm_squared_dbl(_a, _count));
+        d_internal_math_sqrt_pure_dbl(d_vector_norm_squared_dbl(_a, _count));
 
-    return d_internal_vector_rescued_c_dbl(_a, NULL, _count, norm);
+    return d_internal_vector_rescued_pure_dbl(_a, NULL, _count, norm);
 }
 
-// d_internal_vector_in_range_dbl
+// d_internal_vector_in_range_lib_dbl
 //   whether _norm, the root of a sum of squares, is in the range where no
 // square overflowed or lost its precision to underflow: at most the family's
 // largest value, and at least the root of its least normal over its epsilon.
 D_MATH_FN_RT bool
-d_internal_vector_in_range_dbl(
+d_internal_vector_in_range_lib_dbl(
     double _norm
 )
 {
@@ -1819,14 +1819,36 @@ d_internal_vector_in_range_dbl(
              (!(_norm < small)) );
 }
 
-// d_internal_vector_rescued_dbl
+// d_internal_vector_in_range_dbl
+//   function: ours, d_internal_vector_in_range_pure_dbl, or the C library's
+// body, d_internal_vector_in_range_lib_dbl, as D_CFG_MATH_LIBRARY says
+// (math_common.h); ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER bool
+d_internal_vector_in_range_dbl(
+    double _norm
+)
+{
+#if D_MATH_OURS
+    return d_internal_vector_in_range_pure_dbl(_norm);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_vector_in_range_pure_dbl(_norm);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_vector_in_range_lib_dbl(_norm);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_vector_rescued_lib_dbl
 //   _norm, the root of the sum of squares of the entries _a[i] - _b[i] (or
 // _a[i] where _b is NULL), where it is in range; elsewhere the norm of the
 // entries scaled by a power of two to a largest magnitude in [1, 2), scaled
 // back; _norm itself for the zero vector or where an entry is a NaN or an
 // infinity.
 D_MATH_FN_RT double
-d_internal_vector_rescued_dbl(
+d_internal_vector_rescued_lib_dbl(
     const double* _a,
     const double* _b,
     size_t        _count,
@@ -1856,8 +1878,33 @@ d_internal_vector_rescued_dbl(
     }
 }
 
+// d_internal_vector_rescued_dbl
+//   function: ours, d_internal_vector_rescued_pure_dbl, or the C library's
+// body, d_internal_vector_rescued_lib_dbl, as D_CFG_MATH_LIBRARY says
+// (math_common.h); ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_internal_vector_rescued_dbl(
+    const double* _a,
+    const double* _b,
+    size_t        _count,
+    double        _norm
+)
+{
+#if D_MATH_OURS
+    return d_internal_vector_rescued_pure_dbl(_a, _b, _count, _norm);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_vector_rescued_pure_dbl(_a, _b, _count, _norm);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_vector_rescued_lib_dbl(_a, _b, _count, _norm);
+#endif  // D_MATH_OURS
+}
+
 D_MATH_FN_RT double
-d_vector_norm_dbl(
+d_internal_vector_norm_lib_dbl(
     const double* _a,
     size_t        _count
 )
@@ -1865,6 +1912,29 @@ d_vector_norm_dbl(
     const double norm = d_math_sqrt_dbl(d_vector_norm_squared_dbl(_a, _count));
 
     return d_internal_vector_rescued_dbl(_a, NULL, _count, norm);
+}
+
+// d_vector_norm_dbl
+//   function: ours, d_internal_vector_norm_pure_dbl, or the C library's body,
+// d_internal_vector_norm_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_vector_norm_dbl(
+    const double* _a,
+    size_t        _count
+)
+{
+#if D_MATH_OURS
+    return d_internal_vector_norm_pure_dbl(_a, _count);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_vector_norm_pure_dbl(_a, _count);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_vector_norm_lib_dbl(_a, _count);
+#endif  // D_MATH_OURS
 }
 
 D_MATH_FN double
@@ -1890,20 +1960,20 @@ d_vector_distance_squared_dbl(
 }
 
 D_MATH_FN double
-d_vector_distance_c_dbl(
+d_internal_vector_distance_pure_dbl(
     const double* _a,
     const double* _b,
     size_t        _count
 )
 {
     const double norm =
-        d_math_sqrt_c_dbl(d_vector_distance_squared_dbl(_a, _b, _count));
+        d_internal_math_sqrt_pure_dbl(d_vector_distance_squared_dbl(_a, _b, _count));
 
-    return d_internal_vector_rescued_c_dbl(_a, _b, _count, norm);
+    return d_internal_vector_rescued_pure_dbl(_a, _b, _count, norm);
 }
 
 D_MATH_FN_RT double
-d_vector_distance_dbl(
+d_internal_vector_distance_lib_dbl(
     const double* _a,
     const double* _b,
     size_t        _count
@@ -1915,18 +1985,42 @@ d_vector_distance_dbl(
     return d_internal_vector_rescued_dbl(_a, _b, _count, norm);
 }
 
+// d_vector_distance_dbl
+//   function: ours, d_internal_vector_distance_pure_dbl, or the C library's
+// body, d_internal_vector_distance_lib_dbl, as D_CFG_MATH_LIBRARY says
+// (math_common.h); ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_vector_distance_dbl(
+    const double* _a,
+    const double* _b,
+    size_t        _count
+)
+{
+#if D_MATH_OURS
+    return d_internal_vector_distance_pure_dbl(_a, _b, _count);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_vector_distance_pure_dbl(_a, _b, _count);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_vector_distance_lib_dbl(_a, _b, _count);
+#endif  // D_MATH_OURS
+}
+
 D_MATH_FN void
-d_vector_normalize_c_dbl(
+d_internal_vector_normalize_pure_dbl(
     double*       _out,
     const double* _a,
     size_t        _count
 )
 {
-    const double n = d_math_sqrt_c_dbl(d_vector_norm_squared_dbl(_a, _count));
+    const double n = d_internal_math_sqrt_pure_dbl(d_vector_norm_squared_dbl(_a, _count));
     double       largest = (double)0;
 
     // in range: over the norm, as ever
-    if (d_internal_vector_in_range_c_dbl(n))
+    if (d_internal_vector_in_range_pure_dbl(n))
     {
         d_vector_divide_dbl(_out, _a, n, _count);
 
@@ -1954,7 +2048,7 @@ d_vector_normalize_c_dbl(
         size_t i     = 0u;
 
         d_internal_vector_power_of_dbl(largest, &pre, &power);
-        root = d_math_sqrt_c_dbl(
+        root = d_internal_math_sqrt_pure_dbl(
                    d_internal_vector_scaled_sum_dbl(_a, NULL, _count, pre,
                                                  power));
 
@@ -1969,7 +2063,7 @@ d_vector_normalize_c_dbl(
 }
 
 D_MATH_FN_RT void
-d_vector_normalize_dbl(
+d_internal_vector_normalize_lib_dbl(
     double*       _out,
     const double* _a,
     size_t        _count
@@ -2019,6 +2113,33 @@ d_vector_normalize_dbl(
     }
 
     return;
+}
+
+// d_vector_normalize_dbl
+//   function: ours, d_internal_vector_normalize_pure_dbl, or the C library's
+// body, d_internal_vector_normalize_lib_dbl, as D_CFG_MATH_LIBRARY says
+// (math_common.h); ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER void
+d_vector_normalize_dbl(
+    double*       _out,
+    const double* _a,
+    size_t        _count
+)
+{
+#if D_MATH_OURS
+    d_internal_vector_normalize_pure_dbl(_out, _a, _count);
+    return;
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        d_internal_vector_normalize_pure_dbl(_out, _a, _count);
+        return;
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    d_internal_vector_normalize_lib_dbl(_out, _a, _count);
+    return;
+#endif  // D_MATH_OURS
 }
 
 // 3.5    Projection and angle
@@ -2149,21 +2270,21 @@ d_vector_reject_dbl(
 }
 
 D_MATH_FN double
-d_vector_cos_angle_c_dbl(
+d_internal_vector_cos_angle_pure_dbl(
     const double* _a,
     const double* _b,
     size_t        _count
 )
 {
-    const double na = d_math_sqrt_c_dbl(d_vector_norm_squared_dbl(_a, _count));
-    const double nb = d_math_sqrt_c_dbl(d_vector_norm_squared_dbl(_b, _count));
+    const double na = d_internal_math_sqrt_pure_dbl(d_vector_norm_squared_dbl(_a, _count));
+    const double nb = d_internal_math_sqrt_pure_dbl(d_vector_norm_squared_dbl(_b, _count));
     const double d  = na * nb;
     double       la = (double)0;
     double       lb = (double)0;
 
     // in range: the dot product over the norms' product, as ever
-    if ( (d_internal_vector_in_range_c_dbl(na)) &&
-         (d_internal_vector_in_range_c_dbl(nb)) &&
+    if ( (d_internal_vector_in_range_pure_dbl(na)) &&
+         (d_internal_vector_in_range_pure_dbl(nb)) &&
          (d <= DBL_MAX) )
     {
         return d_vector_dot_dbl(_a, _b, _count) / d;
@@ -2210,10 +2331,10 @@ d_vector_cos_angle_c_dbl(
         }
 
         {
-            const double sa = d_math_sqrt_c_dbl(
+            const double sa = d_internal_math_sqrt_pure_dbl(
                                d_internal_vector_scaled_sum_dbl(_a, NULL, _count,
                                                              pa, wa));
-            const double sb = d_math_sqrt_c_dbl(
+            const double sb = d_internal_math_sqrt_pure_dbl(
                                d_internal_vector_scaled_sum_dbl(_b, NULL, _count,
                                                              pb, wb));
             const double ds = sa * sb;
@@ -2224,7 +2345,7 @@ d_vector_cos_angle_c_dbl(
 }
 
 D_MATH_FN_RT double
-d_vector_cos_angle_dbl(
+d_internal_vector_cos_angle_lib_dbl(
     const double* _a,
     const double* _b,
     size_t        _count
@@ -2298,21 +2419,45 @@ d_vector_cos_angle_dbl(
     }
 }
 
-D_MATH_FN double
-d_vector_angle_c_dbl(
+// d_vector_cos_angle_dbl
+//   function: ours, d_internal_vector_cos_angle_pure_dbl, or the C library's
+// body, d_internal_vector_cos_angle_lib_dbl, as D_CFG_MATH_LIBRARY says
+// (math_common.h); ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_vector_cos_angle_dbl(
     const double* _a,
     const double* _b,
     size_t        _count
 )
 {
-    const double c = d_vector_cos_angle_c_dbl(_a, _b, _count);
+#if D_MATH_OURS
+    return d_internal_vector_cos_angle_pure_dbl(_a, _b, _count);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_vector_cos_angle_pure_dbl(_a, _b, _count);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_vector_cos_angle_lib_dbl(_a, _b, _count);
+#endif  // D_MATH_OURS
+}
 
-    return d_math_acos_c_dbl( (c > (double)1)  ? (double)1  :
+D_MATH_FN double
+d_internal_vector_angle_pure_dbl(
+    const double* _a,
+    const double* _b,
+    size_t        _count
+)
+{
+    const double c = d_internal_vector_cos_angle_pure_dbl(_a, _b, _count);
+
+    return d_internal_math_acos_pure_dbl( (c > (double)1)  ? (double)1  :
                               (c < (double)-1) ? (double)-1 : c );
 }
 
 D_MATH_FN_RT double
-d_vector_angle_dbl(
+d_internal_vector_angle_lib_dbl(
     const double* _a,
     const double* _b,
     size_t        _count
@@ -2322,6 +2467,30 @@ d_vector_angle_dbl(
 
     return d_math_acos_dbl( (c > (double)1)  ? (double)1  :
                             (c < (double)-1) ? (double)-1 : c );
+}
+
+// d_vector_angle_dbl
+//   function: ours, d_internal_vector_angle_pure_dbl, or the C library's body,
+// d_internal_vector_angle_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_vector_angle_dbl(
+    const double* _a,
+    const double* _b,
+    size_t        _count
+)
+{
+#if D_MATH_OURS
+    return d_internal_vector_angle_pure_dbl(_a, _b, _count);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_vector_angle_pure_dbl(_a, _b, _count);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_vector_angle_lib_dbl(_a, _b, _count);
+#endif  // D_MATH_OURS
 }
 
 // 3.6    Comparison

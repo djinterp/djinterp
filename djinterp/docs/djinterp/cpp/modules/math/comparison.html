@@ -512,8 +512,10 @@ tools</td>
 <tr class="odd">
 <td>The same bits at every language level and in constant evaluation as
 at run time</td>
-<td>done for the correctly rounded functions; all of them from step 36
-(G6)</td>
+<td>done for the correctly rounded functions; all of them from step 36,
+as the roadmap's row G6 has it; under <code>D_CFG_MATH_LIBRARY</code> 0
+every function ours, the same bits wherever its type has the same format
+(chunk 73)</td>
 <td>the same bits on every platform at run time; constant evaluation
 through the compilers adopting it</td>
 <td>no promise</td>
@@ -524,7 +526,8 @@ through the compilers adopting it</td>
 </tr>
 <tr class="even">
 <td>Constant expressions</td>
-<td>from C++14, the <code>_c</code> forms (done)</td>
+<td>from C++14, ours (done); by the one name where the compiler can tell
+a constant evaluation (chunk 73)</td>
 <td>through clang and MSVC adopting LLVM libc</td>
 <td>no</td>
 <td>C++23 with <code>/Zc:cmath</code></td>

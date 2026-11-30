@@ -35,7 +35,7 @@
 * root of the exact c^2 + d^2, exact where it is the square of a rational of
 * the family, |3 + 4im| being 5, and otherwise the long double nearest the
 * root of the long double nearest it, as norm([c, d]) is (S257); of
-* floating-point parts complex_number.h's abs_c, within a step of the modulus
+* floating-point parts complex_number.h's d_internal_complex_abs_pure, within a step of the modulus
 * correctly rounded, as math::complex<T>'s is (S313).
 *   COMPARISON is by the parts, in value.h's exact order: a complex number
 * equals a number whose parts are each equal to its own, a real number's
@@ -102,7 +102,7 @@
 * path:      /inc/djinterp/cpp/modules/math/expr/complex_kind.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.31
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.11.29
 *******************************************************************************/
 
 /*
@@ -162,7 +162,7 @@ TABLE OF CONTENTS
 #include <sstream>    // std::ostringstream
 #include <string>     // std::string
 // djinterp
-#include "../../../../c/modules/math/complex_number.h"   // struct dj_complex_*, abs_c and arg_c
+#include "../../../../c/modules/math/complex_number.h"   // struct dj_complex_*, ours of abs and arg
 #include "../../../../c/modules/math/value.h"  // dj_math_boxed_kind, holders
 #include "../complex.hpp"                      // math::complex<T>, complex_number.h's face
 #include "../math_common.hpp"                  // NS_MATH
@@ -646,7 +646,8 @@ NS_INTERNAL
         unsigned                   _flags
     )
     {
-        // the modulus: complex_number.h's abs_c, in Type (S336)
+        // the modulus: complex_number.h's d_internal_complex_abs_pure, in
+        // Type (S336)
         if (_op == D_MATH_VALUE_OP_ABS)
         {
             return expr_complex_flagged(value(abs_c(_z)), _flags);
@@ -1581,7 +1582,7 @@ expr_conj(
  *         among them, as C's carg(0) and every system's arg(0) are, and pi in
  *         long double where it is negative; of a float, a double or a long
  *         double x, carg(x + 0i) in its type: +0, or pi where x is negative
- *         or -0, a NaN for a NaN; of a complex number, complex_number.h's arg_c of its
+ *         or -0, a NaN for a NaN; of a complex number, complex_number.h's d_internal_complex_arg_pure of its
  *         parts in their type, exact ones' nearest long doubles, as a
  *         function's value is in the tower's kind (S271), never exact, as
  *         atan2(b, a) is rational only where b is 0 (Lindemann); an error,
@@ -1662,7 +1663,7 @@ expr_arg(
 //------------------------------------------------------------------------------
 // A function's principal complex value in the parts' floating-point type, as
 // the language's functions of a complex number take it (arithmetic.hpp, S271,
-// S336): the operation is math::complex<T>'s _c form, F_c, so complex_number.h's _c
+// S336): the operation is math::complex<T>'s _c form, F_c, so complex_number.h's pure
 // form, one answer at every level, where the face's own name and the fold in
 // a complex type give the plain form at run time (S336).
 NS_INTERNAL

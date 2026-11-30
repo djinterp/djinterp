@@ -1433,11 +1433,13 @@ TABLE OF CONTENTS
 #include <float.h>           // FLT_MAX ... LDBL_MAX, LDBL_EPSILON
 #include <math.h>            // cbrtf ... hypotl
 // djinterp
-#include "./elementary.h"    // d_internal_math_two_sum_ldbl, *_product_exact
-#include "./exponential.h"   // d_internal_math_*_exp_scale, *_log_arg_of
-#include "./float_order.h"   // d_internal_math_*_binade_of, d_math_*_next_up
+#include "./elementary.h"    // d_internal_math_two_sum_ldbl,
+                             // _product_exact_ldbl
+#include "./exponential.h"   // d_internal_math_exp_scale_*, _log_arg_of_*
+#include "./float_order.h"   // d_internal_math_binade_of_*,
+                             // d_math_next_up_*
 #include "./math_common.h"   // D_MATH_FN
-#include "./tangent.h"       // d_internal_math_*_negative
+#include "./tangent.h"       // d_internal_math_negative_*
 """
 
 POWER_TAIL = r"""
@@ -1476,7 +1478,7 @@ def power():
         "double, its last bit settled by an exact sum, with no overflow or",
         "underflow on the way; C++ before C++11 has no hypot either.",
     ]
-    text = banner("power.h", lines, "2026.10.10", "2026.11.28")
+    text = banner("power.h", lines, "2026.10.10", "2026.11.29")
     text += "\n" + POWER_HEAD
     text += POWER_KERNELS
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):

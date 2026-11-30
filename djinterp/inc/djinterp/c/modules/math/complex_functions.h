@@ -35,11 +35,11 @@ TABLE OF CONTENTS
 4.  THE FUNCTIONS
     -------------
     1.  The float family (_f)
-         1.  d_complex_abs_c_f, d_complex_abs_f, d_complex_arg_c_f, d_complex_arg_f
+         1.  d_internal_complex_abs_pure_f, d_complex_abs_f, d_internal_complex_arg_pure_f, d_complex_arg_f
     2.  The double family (_dbl)
-         1.  d_complex_abs_c_dbl, d_complex_abs_dbl, d_complex_arg_c_dbl, d_complex_arg_dbl
+         1.  d_internal_complex_abs_pure_dbl, d_complex_abs_dbl, d_internal_complex_arg_pure_dbl, d_complex_arg_dbl
     3.  The long double family (_ldbl)
-         1.  d_complex_abs_c_ldbl, d_complex_abs_ldbl, d_complex_arg_c_ldbl, d_complex_arg_ldbl
+         1.  d_internal_complex_abs_pure_ldbl, d_complex_abs_ldbl, d_internal_complex_arg_pure_ldbl, d_complex_arg_ldbl
 5.  C99'S _Complex (C ONLY)
     -----------------------
     1.  The float family (_f)
@@ -54,15 +54,15 @@ TABLE OF CONTENTS
 #include <float.h>               // FLT_MAX ... LDBL_MAX, LDBL_MANT_DIG
 #include <string.h>              // memcpy, for _Complex's conversions
 // djinterp
-#include "./circular.h"          // d_math_sin_c_dbl, d_math_cos_c_dbl, double's
-#include "./elementary.h"        // d_math_*_sqrt_c, *_sin_c, *_asin_c, *_nan
-#include "./exponential.h"       // d_math_*_exp_c, *_log1p_c, *_infinity
-#include "./float_order.h"       // d_internal_math_*_pow2, *_binade_of
-#include "./hyperbolic.h"        // d_math_*_sinh_c, *_atanh_c
+#include "./circular.h"          // ours of double's sin and cos
+#include "./elementary.h"        // ours of sqrt, sin and asin; NaN
+#include "./exponential.h"       // ours of exp and log1p; the infinities
+#include "./float_order.h"       // d_internal_math_pow2_*, _binade_of_*
+#include "./hyperbolic.h"        // ours of sinh and atanh
 #include "./math_common.h"       // D_MATH_FN
-#include "./nearest_integer.h"   // d_math_*_floor_c
-#include "./power.h"             // d_math_*_hypot_c, *_pow_c
-#include "./tangent.h"           // d_math_*_atan2_c, *_negative
+#include "./nearest_integer.h"   // ours of floor
+#include "./power.h"             // ours of hypot and pow
+#include "./tangent.h"           // ours of atan2; d_internal_math_negative_*
 // the parts before this one whose names it uses
 #include "./complex_arith.h"
 #include "./complex_kernels_pure.h"
@@ -85,7 +85,7 @@ TABLE OF CONTENTS
 
 // 4.1    The float family (_f)
 //------------------------------------------------------------------------------
-// Each function twice, as every real function in the core: the _c form a
+// Each function twice, as every real function in the core: the pure form a
 // constant expression from C++14, the long double kernel of pure arithmetic
 // (section 3.1) rounded once to the family - a float or double part within
 // half an ulp but where the kernel's error reaches a midpoint, a long double
@@ -116,21 +116,21 @@ d_internal_complex_narrow_f(
 }
 
 // 4.1.1
-// d_complex_abs_c_f, d_complex_abs_f, d_complex_arg_c_f, d_complex_arg_f
+// d_internal_complex_abs_pure_f, d_complex_abs_f, d_internal_complex_arg_pure_f, d_complex_arg_f
 //   function: the modulus, hypot(x, y), and the argument, atan2(y, x), in
 // (-pi, pi], the family's own (C99's cabs and carg): +inf for an infinite
 // part, the other a NaN or not.
 D_MATH_FN float
-d_complex_abs_c_f(
+d_internal_complex_abs_pure_f(
     struct dj_complex_f _z
 )
 {
-    return d_math_hypot_c_f(_z.part[0],
+    return d_internal_math_hypot_pure_f(_z.part[0],
                               _z.part[1]);
 }
 
 D_MATH_FN_RT float
-d_complex_abs_f(
+d_internal_complex_abs_lib_f(
     struct dj_complex_f _z
 )
 {
@@ -138,17 +138,39 @@ d_complex_abs_f(
                             _z.part[1]);
 }
 
-D_MATH_FN float
-d_complex_arg_c_f(
+// d_complex_abs_f
+//   function: ours, d_internal_complex_abs_pure_f, or the C library's body,
+// d_internal_complex_abs_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_complex_abs_f(
     struct dj_complex_f _z
 )
 {
-    return d_math_atan2_c_f(_z.part[1],
+#if D_MATH_OURS
+    return d_internal_complex_abs_pure_f(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_abs_pure_f(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_abs_lib_f(_z);
+#endif  // D_MATH_OURS
+}
+
+D_MATH_FN float
+d_internal_complex_arg_pure_f(
+    struct dj_complex_f _z
+)
+{
+    return d_internal_math_atan2_pure_f(_z.part[1],
                               _z.part[0]);
 }
 
 D_MATH_FN_RT float
-d_complex_arg_f(
+d_internal_complex_arg_lib_f(
     struct dj_complex_f _z
 )
 {
@@ -156,312 +178,664 @@ d_complex_arg_f(
                             _z.part[0]);
 }
 
-// d_complex_exp_c_f, d_complex_exp_f
+// d_complex_arg_f
+//   function: ours, d_internal_complex_arg_pure_f, or the C library's body,
+// d_internal_complex_arg_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_complex_arg_f(
+    struct dj_complex_f _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_arg_pure_f(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_arg_pure_f(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_arg_lib_f(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_exp_pure_f, d_complex_exp_f
 //   function: e^z, e^x (cos y + i sin y) (C99's cexp).
 D_MATH_FN struct dj_complex_f
-d_complex_exp_c_f(
+d_internal_complex_exp_pure_f(
     struct dj_complex_f _z
 )
 {
     return d_internal_complex_narrow_f(
-        d_internal_complex_exp_c_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_exp_kernel_pure_ldbl(d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
-d_complex_exp_f(
+d_internal_complex_exp_lib_f(
     struct dj_complex_f _z
 )
 {
     return d_internal_complex_exp_f(_z);
 }
 
-// d_complex_log_c_f, d_complex_log_f
+// d_complex_exp_f
+//   function: ours, d_internal_complex_exp_pure_f, or the C library's body,
+// d_internal_complex_exp_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_f
+d_complex_exp_f(
+    struct dj_complex_f _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_exp_pure_f(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_exp_pure_f(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_exp_lib_f(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_log_pure_f, d_complex_log_f
 //   function: the principal logarithm, log |z| + i arg z, its imaginary part in
 // (-pi, pi] (C99's clog).
 D_MATH_FN struct dj_complex_f
-d_complex_log_c_f(
+d_internal_complex_log_pure_f(
     struct dj_complex_f _z
 )
 {
     return d_internal_complex_narrow_f(
-        d_internal_complex_log_c_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_log_kernel_pure_ldbl(d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
-d_complex_log_f(
+d_internal_complex_log_lib_f(
     struct dj_complex_f _z
 )
 {
     return d_internal_complex_log_f(_z);
 }
 
-// d_complex_sqrt_c_f, d_complex_sqrt_f
+// d_complex_log_f
+//   function: ours, d_internal_complex_log_pure_f, or the C library's body,
+// d_internal_complex_log_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_f
+d_complex_log_f(
+    struct dj_complex_f _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_log_pure_f(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_log_pure_f(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_log_lib_f(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_sqrt_pure_f, d_complex_sqrt_f
 //   function: the principal square root, its real part nonnegative (C99's
 // csqrt).
 D_MATH_FN struct dj_complex_f
-d_complex_sqrt_c_f(
+d_internal_complex_sqrt_pure_f(
     struct dj_complex_f _z
 )
 {
     return d_internal_complex_narrow_f(
-        d_internal_complex_sqrt_c_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_sqrt_kernel_pure_ldbl(d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
-d_complex_sqrt_f(
+d_internal_complex_sqrt_lib_f(
     struct dj_complex_f _z
 )
 {
     return d_internal_complex_sqrt_f(_z);
 }
 
-// d_complex_sin_c_f, d_complex_sin_f
+// d_complex_sqrt_f
+//   function: ours, d_internal_complex_sqrt_pure_f, or the C library's body,
+// d_internal_complex_sqrt_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_f
+d_complex_sqrt_f(
+    struct dj_complex_f _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_sqrt_pure_f(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_sqrt_pure_f(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_sqrt_lib_f(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_sin_pure_f, d_complex_sin_f
 //   function: the sine, -i sinh(iz) (C99's csin).
 D_MATH_FN struct dj_complex_f
-d_complex_sin_c_f(
+d_internal_complex_sin_pure_f(
     struct dj_complex_f _z
 )
 {
     return d_internal_complex_narrow_f(
-        d_internal_complex_sin_c_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_sin_kernel_pure_ldbl(d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
-d_complex_sin_f(
+d_internal_complex_sin_lib_f(
     struct dj_complex_f _z
 )
 {
     return d_internal_complex_sin_f(_z);
 }
 
-// d_complex_cos_c_f, d_complex_cos_f
+// d_complex_sin_f
+//   function: ours, d_internal_complex_sin_pure_f, or the C library's body,
+// d_internal_complex_sin_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_f
+d_complex_sin_f(
+    struct dj_complex_f _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_sin_pure_f(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_sin_pure_f(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_sin_lib_f(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_cos_pure_f, d_complex_cos_f
 //   function: the cosine, cosh(iz) (C99's ccos).
 D_MATH_FN struct dj_complex_f
-d_complex_cos_c_f(
+d_internal_complex_cos_pure_f(
     struct dj_complex_f _z
 )
 {
     return d_internal_complex_narrow_f(
-        d_internal_complex_cos_c_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_cos_kernel_pure_ldbl(d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
-d_complex_cos_f(
+d_internal_complex_cos_lib_f(
     struct dj_complex_f _z
 )
 {
     return d_internal_complex_cos_f(_z);
 }
 
-// d_complex_tan_c_f, d_complex_tan_f
+// d_complex_cos_f
+//   function: ours, d_internal_complex_cos_pure_f, or the C library's body,
+// d_internal_complex_cos_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_f
+d_complex_cos_f(
+    struct dj_complex_f _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_cos_pure_f(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_cos_pure_f(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_cos_lib_f(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_tan_pure_f, d_complex_tan_f
 //   function: the tangent, -i tanh(iz) (C99's ctan).
 D_MATH_FN struct dj_complex_f
-d_complex_tan_c_f(
+d_internal_complex_tan_pure_f(
     struct dj_complex_f _z
 )
 {
     return d_internal_complex_narrow_f(
-        d_internal_complex_tan_c_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_tan_kernel_pure_ldbl(d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
-d_complex_tan_f(
+d_internal_complex_tan_lib_f(
     struct dj_complex_f _z
 )
 {
     return d_internal_complex_tan_f(_z);
 }
 
-// d_complex_asin_c_f, d_complex_asin_f
+// d_complex_tan_f
+//   function: ours, d_internal_complex_tan_pure_f, or the C library's body,
+// d_internal_complex_tan_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_f
+d_complex_tan_f(
+    struct dj_complex_f _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_tan_pure_f(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_tan_pure_f(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_tan_lib_f(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_asin_pure_f, d_complex_asin_f
 //   function: the principal arc-sine, -i asinh(iz) (C99's casin).
 D_MATH_FN struct dj_complex_f
-d_complex_asin_c_f(
+d_internal_complex_asin_pure_f(
     struct dj_complex_f _z
 )
 {
     return d_internal_complex_narrow_f(
-        d_internal_complex_asin_c_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_asin_kernel_pure_ldbl(d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
-d_complex_asin_f(
+d_internal_complex_asin_lib_f(
     struct dj_complex_f _z
 )
 {
     return d_internal_complex_asin_f(_z);
 }
 
-// d_complex_acos_c_f, d_complex_acos_f
+// d_complex_asin_f
+//   function: ours, d_internal_complex_asin_pure_f, or the C library's body,
+// d_internal_complex_asin_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_f
+d_complex_asin_f(
+    struct dj_complex_f _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_asin_pure_f(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_asin_pure_f(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_asin_lib_f(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_acos_pure_f, d_complex_acos_f
 //   function: the principal arc-cosine, its real part in [0, pi] (C99's
 // cacos).
 D_MATH_FN struct dj_complex_f
-d_complex_acos_c_f(
+d_internal_complex_acos_pure_f(
     struct dj_complex_f _z
 )
 {
     return d_internal_complex_narrow_f(
-        d_internal_complex_acos_c_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_acos_kernel_pure_ldbl(d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
-d_complex_acos_f(
+d_internal_complex_acos_lib_f(
     struct dj_complex_f _z
 )
 {
     return d_internal_complex_acos_f(_z);
 }
 
-// d_complex_atan_c_f, d_complex_atan_f
+// d_complex_acos_f
+//   function: ours, d_internal_complex_acos_pure_f, or the C library's body,
+// d_internal_complex_acos_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_f
+d_complex_acos_f(
+    struct dj_complex_f _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_acos_pure_f(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_acos_pure_f(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_acos_lib_f(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_atan_pure_f, d_complex_atan_f
 //   function: the principal arc-tangent, -i atanh(iz) (C99's catan).
 D_MATH_FN struct dj_complex_f
-d_complex_atan_c_f(
+d_internal_complex_atan_pure_f(
     struct dj_complex_f _z
 )
 {
     return d_internal_complex_narrow_f(
-        d_internal_complex_atan_c_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_atan_kernel_pure_ldbl(d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
-d_complex_atan_f(
+d_internal_complex_atan_lib_f(
     struct dj_complex_f _z
 )
 {
     return d_internal_complex_atan_f(_z);
 }
 
-// d_complex_sinh_c_f, d_complex_sinh_f
+// d_complex_atan_f
+//   function: ours, d_internal_complex_atan_pure_f, or the C library's body,
+// d_internal_complex_atan_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_f
+d_complex_atan_f(
+    struct dj_complex_f _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_atan_pure_f(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_atan_pure_f(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_atan_lib_f(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_sinh_pure_f, d_complex_sinh_f
 //   function: the hyperbolic sine (C99's csinh).
 D_MATH_FN struct dj_complex_f
-d_complex_sinh_c_f(
+d_internal_complex_sinh_pure_f(
     struct dj_complex_f _z
 )
 {
     return d_internal_complex_narrow_f(
-        d_internal_complex_sinh_c_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_sinh_kernel_pure_ldbl(d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
-d_complex_sinh_f(
+d_internal_complex_sinh_lib_f(
     struct dj_complex_f _z
 )
 {
     return d_internal_complex_sinh_f(_z);
 }
 
-// d_complex_cosh_c_f, d_complex_cosh_f
+// d_complex_sinh_f
+//   function: ours, d_internal_complex_sinh_pure_f, or the C library's body,
+// d_internal_complex_sinh_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_f
+d_complex_sinh_f(
+    struct dj_complex_f _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_sinh_pure_f(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_sinh_pure_f(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_sinh_lib_f(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_cosh_pure_f, d_complex_cosh_f
 //   function: the hyperbolic cosine (C99's ccosh).
 D_MATH_FN struct dj_complex_f
-d_complex_cosh_c_f(
+d_internal_complex_cosh_pure_f(
     struct dj_complex_f _z
 )
 {
     return d_internal_complex_narrow_f(
-        d_internal_complex_cosh_c_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_cosh_kernel_pure_ldbl(d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
-d_complex_cosh_f(
+d_internal_complex_cosh_lib_f(
     struct dj_complex_f _z
 )
 {
     return d_internal_complex_cosh_f(_z);
 }
 
-// d_complex_tanh_c_f, d_complex_tanh_f
+// d_complex_cosh_f
+//   function: ours, d_internal_complex_cosh_pure_f, or the C library's body,
+// d_internal_complex_cosh_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_f
+d_complex_cosh_f(
+    struct dj_complex_f _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_cosh_pure_f(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_cosh_pure_f(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_cosh_lib_f(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_tanh_pure_f, d_complex_tanh_f
 //   function: the hyperbolic tangent (C99's ctanh).
 D_MATH_FN struct dj_complex_f
-d_complex_tanh_c_f(
+d_internal_complex_tanh_pure_f(
     struct dj_complex_f _z
 )
 {
     return d_internal_complex_narrow_f(
-        d_internal_complex_tanh_c_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_tanh_kernel_pure_ldbl(d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
-d_complex_tanh_f(
+d_internal_complex_tanh_lib_f(
     struct dj_complex_f _z
 )
 {
     return d_internal_complex_tanh_f(_z);
 }
 
-// d_complex_asinh_c_f, d_complex_asinh_f
+// d_complex_tanh_f
+//   function: ours, d_internal_complex_tanh_pure_f, or the C library's body,
+// d_internal_complex_tanh_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_f
+d_complex_tanh_f(
+    struct dj_complex_f _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_tanh_pure_f(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_tanh_pure_f(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_tanh_lib_f(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_asinh_pure_f, d_complex_asinh_f
 //   function: the principal inverse hyperbolic sine (C99's casinh).
 D_MATH_FN struct dj_complex_f
-d_complex_asinh_c_f(
+d_internal_complex_asinh_pure_f(
     struct dj_complex_f _z
 )
 {
     return d_internal_complex_narrow_f(
-        d_internal_complex_asinh_c_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_asinh_kernel_pure_ldbl(d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
-d_complex_asinh_f(
+d_internal_complex_asinh_lib_f(
     struct dj_complex_f _z
 )
 {
     return d_internal_complex_asinh_f(_z);
 }
 
-// d_complex_acosh_c_f, d_complex_acosh_f
+// d_complex_asinh_f
+//   function: ours, d_internal_complex_asinh_pure_f, or the C library's body,
+// d_internal_complex_asinh_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_f
+d_complex_asinh_f(
+    struct dj_complex_f _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_asinh_pure_f(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_asinh_pure_f(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_asinh_lib_f(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_acosh_pure_f, d_complex_acosh_f
 //   function: the principal inverse hyperbolic cosine, its real part
 // nonnegative (C99's cacosh).
 D_MATH_FN struct dj_complex_f
-d_complex_acosh_c_f(
+d_internal_complex_acosh_pure_f(
     struct dj_complex_f _z
 )
 {
     return d_internal_complex_narrow_f(
-        d_internal_complex_acosh_c_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_acosh_kernel_pure_ldbl(d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
-d_complex_acosh_f(
+d_internal_complex_acosh_lib_f(
     struct dj_complex_f _z
 )
 {
     return d_internal_complex_acosh_f(_z);
 }
 
-// d_complex_atanh_c_f, d_complex_atanh_f
+// d_complex_acosh_f
+//   function: ours, d_internal_complex_acosh_pure_f, or the C library's body,
+// d_internal_complex_acosh_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_f
+d_complex_acosh_f(
+    struct dj_complex_f _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_acosh_pure_f(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_acosh_pure_f(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_acosh_lib_f(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_atanh_pure_f, d_complex_atanh_f
 //   function: the principal inverse hyperbolic tangent (C99's catanh).
 D_MATH_FN struct dj_complex_f
-d_complex_atanh_c_f(
+d_internal_complex_atanh_pure_f(
     struct dj_complex_f _z
 )
 {
     return d_internal_complex_narrow_f(
-        d_internal_complex_atanh_c_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_atanh_kernel_pure_ldbl(d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
-d_complex_atanh_f(
+d_internal_complex_atanh_lib_f(
     struct dj_complex_f _z
 )
 {
     return d_internal_complex_atanh_f(_z);
 }
 
-// d_complex_pow_c_f, d_complex_pow_f
+// d_complex_atanh_f
+//   function: ours, d_internal_complex_atanh_pure_f, or the C library's body,
+// d_internal_complex_atanh_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_f
+d_complex_atanh_f(
+    struct dj_complex_f _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_atanh_pure_f(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_atanh_pure_f(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_atanh_lib_f(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_pow_pure_f, d_complex_pow_f
 //   function: the principal power, exp(w log z) (C99's cpow), with z^0 = 1,
 // whole powers by repeated squaring, and the real and imaginary cases exact
 // where their value is (section 3's pow).
 D_MATH_FN struct dj_complex_f
-d_complex_pow_c_f(
+d_internal_complex_pow_pure_f(
     struct dj_complex_f _z,
     struct dj_complex_f _w
 )
 {
     return d_internal_complex_narrow_f(
-        d_internal_complex_pow_c_ldbl(d_internal_complex_widen_f(_z),
+        d_internal_complex_pow_kernel_pure_ldbl(d_internal_complex_widen_f(_z),
                                  d_internal_complex_widen_f(_w)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
-d_complex_pow_f(
+d_internal_complex_pow_lib_f(
     struct dj_complex_f _z,
     struct dj_complex_f _w
 )
@@ -470,32 +844,55 @@ d_complex_pow_f(
                                    _w);
 }
 
+// d_complex_pow_f
+//   function: ours, d_internal_complex_pow_pure_f, or the C library's body,
+// d_internal_complex_pow_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_f
+d_complex_pow_f(
+    struct dj_complex_f _z,
+    struct dj_complex_f _w
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_pow_pure_f(_z, _w);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_pow_pure_f(_z, _w);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_pow_lib_f(_z, _w);
+#endif  // D_MATH_OURS
+}
+
 // The five C99 has only for real arguments, of a complex one: exp2, log2,
 // log10, log1p and expm1.
 
-// d_complex_exp2_c_f, d_complex_exp2_f
+// d_internal_complex_exp2_pure_f, d_complex_exp2_f
 //   function: 2^z, 2^x (cos(y ln 2) + i sin(y ln 2)), y ln 2 reduced
 // by pi/2 exactly for every y. On the real axis, the real function's value
-// and y's zero, the _c form's _c and the plain form's plain; else, in both
+// and y's zero, the pure form's _c and the plain form's plain; else, in both
 // forms, the long double kernel (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_complex_f
-d_complex_exp2_c_f(
+d_internal_complex_exp2_pure_f(
     struct dj_complex_f _z
 )
 {
     // on the real axis: the real function's own value
     if (_z.part[1] == (float)0)
     {
-        return d_internal_complex_make_f(d_math_exp2_c_f(_z.part[0]),
+        return d_internal_complex_make_f(d_internal_math_exp2_pure_f(_z.part[0]),
                                         _z.part[1]);
     }
 
     return d_internal_complex_narrow_f(
-        d_internal_complex_exp2_c_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_exp2_ldbl(d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
-d_complex_exp2_f(
+d_internal_complex_exp2_lib_f(
     struct dj_complex_f _z
 )
 {
@@ -507,16 +904,38 @@ d_complex_exp2_f(
     }
 
     return d_internal_complex_narrow_f(
-        d_internal_complex_exp2_c_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_exp2_ldbl(d_internal_complex_widen_f(_z)));
 }
 
-// d_complex_log2_c_f, d_complex_log2_f
+// d_complex_exp2_f
+//   function: ours, d_internal_complex_exp2_pure_f, or the C library's body,
+// d_internal_complex_exp2_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_f
+d_complex_exp2_f(
+    struct dj_complex_f _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_exp2_pure_f(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_exp2_pure_f(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_exp2_lib_f(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_log2_pure_f, d_complex_log2_f
 //   function: the principal base-2 logarithm, log z / ln 2. On the
 // real axis, x positive, the real function's value and y's zero, the _c
 // form's _c and the plain form's plain; else, in both forms, the long
 // double kernel (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_complex_f
-d_complex_log2_c_f(
+d_internal_complex_log2_pure_f(
     struct dj_complex_f _z
 )
 {
@@ -524,16 +943,16 @@ d_complex_log2_c_f(
     if ( (_z.part[1] == (float)0) &&
          (_z.part[0] > (float)0) )
     {
-        return d_internal_complex_make_f(d_math_log2_c_f(_z.part[0]),
+        return d_internal_complex_make_f(d_internal_math_log2_pure_f(_z.part[0]),
                                         _z.part[1]);
     }
 
     return d_internal_complex_narrow_f(
-        d_internal_complex_log2_c_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_log2_ldbl(d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
-d_complex_log2_f(
+d_internal_complex_log2_lib_f(
     struct dj_complex_f _z
 )
 {
@@ -546,16 +965,38 @@ d_complex_log2_f(
     }
 
     return d_internal_complex_narrow_f(
-        d_internal_complex_log2_c_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_log2_ldbl(d_internal_complex_widen_f(_z)));
 }
 
-// d_complex_log10_c_f, d_complex_log10_f
+// d_complex_log2_f
+//   function: ours, d_internal_complex_log2_pure_f, or the C library's body,
+// d_internal_complex_log2_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_f
+d_complex_log2_f(
+    struct dj_complex_f _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_log2_pure_f(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_log2_pure_f(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_log2_lib_f(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_log10_pure_f, d_complex_log10_f
 //   function: the principal base-10 logarithm, log z / ln 10. On the
 // real axis, x positive, the real function's value and y's zero, the _c
 // form's _c and the plain form's plain; else, in both forms, the long
 // double kernel (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_complex_f
-d_complex_log10_c_f(
+d_internal_complex_log10_pure_f(
     struct dj_complex_f _z
 )
 {
@@ -563,16 +1004,16 @@ d_complex_log10_c_f(
     if ( (_z.part[1] == (float)0) &&
          (_z.part[0] > (float)0) )
     {
-        return d_internal_complex_make_f(d_math_log10_c_f(_z.part[0]),
+        return d_internal_complex_make_f(d_internal_math_log10_pure_f(_z.part[0]),
                                         _z.part[1]);
     }
 
     return d_internal_complex_narrow_f(
-        d_internal_complex_log10_c_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_log10_ldbl(d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
-d_complex_log10_f(
+d_internal_complex_log10_lib_f(
     struct dj_complex_f _z
 )
 {
@@ -585,16 +1026,38 @@ d_complex_log10_f(
     }
 
     return d_internal_complex_narrow_f(
-        d_internal_complex_log10_c_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_log10_ldbl(d_internal_complex_widen_f(_z)));
 }
 
-// d_complex_log1p_c_f, d_complex_log1p_f
+// d_complex_log10_f
+//   function: ours, d_internal_complex_log10_pure_f, or the C library's body,
+// d_internal_complex_log10_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_f
+d_complex_log10_f(
+    struct dj_complex_f _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_log10_pure_f(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_log10_pure_f(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_log10_lib_f(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_log1p_pure_f, d_complex_log1p_f
 //   function: the principal logarithm of 1 + z, 1 + z never rounded.
 // On the real axis, x past -1, the real function's value and y's zero, the
-// _c form's _c and the plain form's plain; else, in both forms, the long
+// pure form's _c and the plain form's plain; else, in both forms, the long
 // double kernel (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_complex_f
-d_complex_log1p_c_f(
+d_internal_complex_log1p_pure_f(
     struct dj_complex_f _z
 )
 {
@@ -602,16 +1065,16 @@ d_complex_log1p_c_f(
     if ( (_z.part[1] == (float)0) &&
          (_z.part[0] > (float)-1) )
     {
-        return d_internal_complex_make_f(d_math_log1p_c_f(_z.part[0]),
+        return d_internal_complex_make_f(d_internal_math_log1p_pure_f(_z.part[0]),
                                         _z.part[1]);
     }
 
     return d_internal_complex_narrow_f(
-        d_internal_complex_log1p_c_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_log1p_ldbl(d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
-d_complex_log1p_f(
+d_internal_complex_log1p_lib_f(
     struct dj_complex_f _z
 )
 {
@@ -624,32 +1087,54 @@ d_complex_log1p_f(
     }
 
     return d_internal_complex_narrow_f(
-        d_internal_complex_log1p_c_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_log1p_ldbl(d_internal_complex_widen_f(_z)));
 }
 
-// d_complex_expm1_c_f, d_complex_expm1_f
+// d_complex_log1p_f
+//   function: ours, d_internal_complex_log1p_pure_f, or the C library's body,
+// d_internal_complex_log1p_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_f
+d_complex_log1p_f(
+    struct dj_complex_f _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_log1p_pure_f(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_log1p_pure_f(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_log1p_lib_f(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_expm1_pure_f, d_complex_expm1_f
 //   function: e^z - 1, without the cancellation of e^z less 1. On
-// the real axis, the real function's value and y's zero, the _c form's _c
+// the real axis, the real function's value and y's zero, the pure form's _c
 // and the plain form's plain; else, in both forms, the long double kernel
 // (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_complex_f
-d_complex_expm1_c_f(
+d_internal_complex_expm1_pure_f(
     struct dj_complex_f _z
 )
 {
     // on the real axis: the real function's own value
     if (_z.part[1] == (float)0)
     {
-        return d_internal_complex_make_f(d_math_expm1_c_f(_z.part[0]),
+        return d_internal_complex_make_f(d_internal_math_expm1_pure_f(_z.part[0]),
                                         _z.part[1]);
     }
 
     return d_internal_complex_narrow_f(
-        d_internal_complex_expm1_c_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_expm1_ldbl(d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
-d_complex_expm1_f(
+d_internal_complex_expm1_lib_f(
     struct dj_complex_f _z
 )
 {
@@ -661,12 +1146,34 @@ d_complex_expm1_f(
     }
 
     return d_internal_complex_narrow_f(
-        d_internal_complex_expm1_c_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_expm1_ldbl(d_internal_complex_widen_f(_z)));
+}
+
+// d_complex_expm1_f
+//   function: ours, d_internal_complex_expm1_pure_f, or the C library's body,
+// d_internal_complex_expm1_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_f
+d_complex_expm1_f(
+    struct dj_complex_f _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_expm1_pure_f(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_expm1_pure_f(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_expm1_lib_f(_z);
+#endif  // D_MATH_OURS
 }
 
 // 4.2    The double family (_dbl)
 //------------------------------------------------------------------------------
-// Each function twice, as every real function in the core: the _c form a
+// Each function twice, as every real function in the core: the pure form a
 // constant expression from C++14, the long double kernel of pure arithmetic
 // (section 3.1) rounded once to the family - a float or double part within
 // half an ulp but where the kernel's error reaches a midpoint, a long double
@@ -697,21 +1204,21 @@ d_internal_complex_narrow_dbl(
 }
 
 // 4.2.1
-// d_complex_abs_c_dbl, d_complex_abs_dbl, d_complex_arg_c_dbl, d_complex_arg_dbl
+// d_internal_complex_abs_pure_dbl, d_complex_abs_dbl, d_internal_complex_arg_pure_dbl, d_complex_arg_dbl
 //   function: the modulus, hypot(x, y), and the argument, atan2(y, x), in
 // (-pi, pi], the family's own (C99's cabs and carg): +inf for an infinite
 // part, the other a NaN or not.
 D_MATH_FN double
-d_complex_abs_c_dbl(
+d_internal_complex_abs_pure_dbl(
     struct dj_complex_dbl _z
 )
 {
-    return d_math_hypot_c_dbl(_z.part[0],
+    return d_internal_math_hypot_pure_dbl(_z.part[0],
                               _z.part[1]);
 }
 
 D_MATH_FN_RT double
-d_complex_abs_dbl(
+d_internal_complex_abs_lib_dbl(
     struct dj_complex_dbl _z
 )
 {
@@ -719,17 +1226,39 @@ d_complex_abs_dbl(
                             _z.part[1]);
 }
 
-D_MATH_FN double
-d_complex_arg_c_dbl(
+// d_complex_abs_dbl
+//   function: ours, d_internal_complex_abs_pure_dbl, or the C library's body,
+// d_internal_complex_abs_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_complex_abs_dbl(
     struct dj_complex_dbl _z
 )
 {
-    return d_math_atan2_c_dbl(_z.part[1],
+#if D_MATH_OURS
+    return d_internal_complex_abs_pure_dbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_abs_pure_dbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_abs_lib_dbl(_z);
+#endif  // D_MATH_OURS
+}
+
+D_MATH_FN double
+d_internal_complex_arg_pure_dbl(
+    struct dj_complex_dbl _z
+)
+{
+    return d_internal_math_atan2_pure_dbl(_z.part[1],
                               _z.part[0]);
 }
 
 D_MATH_FN_RT double
-d_complex_arg_dbl(
+d_internal_complex_arg_lib_dbl(
     struct dj_complex_dbl _z
 )
 {
@@ -737,312 +1266,664 @@ d_complex_arg_dbl(
                             _z.part[0]);
 }
 
-// d_complex_exp_c_dbl, d_complex_exp_dbl
+// d_complex_arg_dbl
+//   function: ours, d_internal_complex_arg_pure_dbl, or the C library's body,
+// d_internal_complex_arg_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_complex_arg_dbl(
+    struct dj_complex_dbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_arg_pure_dbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_arg_pure_dbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_arg_lib_dbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_exp_pure_dbl, d_complex_exp_dbl
 //   function: e^z, e^x (cos y + i sin y) (C99's cexp).
 D_MATH_FN struct dj_complex_dbl
-d_complex_exp_c_dbl(
+d_internal_complex_exp_pure_dbl(
     struct dj_complex_dbl _z
 )
 {
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_exp_c_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_exp_kernel_pure_ldbl(d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
-d_complex_exp_dbl(
+d_internal_complex_exp_lib_dbl(
     struct dj_complex_dbl _z
 )
 {
     return d_internal_complex_exp_dbl(_z);
 }
 
-// d_complex_log_c_dbl, d_complex_log_dbl
+// d_complex_exp_dbl
+//   function: ours, d_internal_complex_exp_pure_dbl, or the C library's body,
+// d_internal_complex_exp_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_dbl
+d_complex_exp_dbl(
+    struct dj_complex_dbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_exp_pure_dbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_exp_pure_dbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_exp_lib_dbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_log_pure_dbl, d_complex_log_dbl
 //   function: the principal logarithm, log |z| + i arg z, its imaginary part in
 // (-pi, pi] (C99's clog).
 D_MATH_FN struct dj_complex_dbl
-d_complex_log_c_dbl(
+d_internal_complex_log_pure_dbl(
     struct dj_complex_dbl _z
 )
 {
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_log_c_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_log_kernel_pure_ldbl(d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
-d_complex_log_dbl(
+d_internal_complex_log_lib_dbl(
     struct dj_complex_dbl _z
 )
 {
     return d_internal_complex_log_dbl(_z);
 }
 
-// d_complex_sqrt_c_dbl, d_complex_sqrt_dbl
+// d_complex_log_dbl
+//   function: ours, d_internal_complex_log_pure_dbl, or the C library's body,
+// d_internal_complex_log_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_dbl
+d_complex_log_dbl(
+    struct dj_complex_dbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_log_pure_dbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_log_pure_dbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_log_lib_dbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_sqrt_pure_dbl, d_complex_sqrt_dbl
 //   function: the principal square root, its real part nonnegative (C99's
 // csqrt).
 D_MATH_FN struct dj_complex_dbl
-d_complex_sqrt_c_dbl(
+d_internal_complex_sqrt_pure_dbl(
     struct dj_complex_dbl _z
 )
 {
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_sqrt_c_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_sqrt_kernel_pure_ldbl(d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
-d_complex_sqrt_dbl(
+d_internal_complex_sqrt_lib_dbl(
     struct dj_complex_dbl _z
 )
 {
     return d_internal_complex_sqrt_dbl(_z);
 }
 
-// d_complex_sin_c_dbl, d_complex_sin_dbl
+// d_complex_sqrt_dbl
+//   function: ours, d_internal_complex_sqrt_pure_dbl, or the C library's body,
+// d_internal_complex_sqrt_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_dbl
+d_complex_sqrt_dbl(
+    struct dj_complex_dbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_sqrt_pure_dbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_sqrt_pure_dbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_sqrt_lib_dbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_sin_pure_dbl, d_complex_sin_dbl
 //   function: the sine, -i sinh(iz) (C99's csin).
 D_MATH_FN struct dj_complex_dbl
-d_complex_sin_c_dbl(
+d_internal_complex_sin_pure_dbl(
     struct dj_complex_dbl _z
 )
 {
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_sin_c_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_sin_kernel_pure_ldbl(d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
-d_complex_sin_dbl(
+d_internal_complex_sin_lib_dbl(
     struct dj_complex_dbl _z
 )
 {
     return d_internal_complex_sin_dbl(_z);
 }
 
-// d_complex_cos_c_dbl, d_complex_cos_dbl
+// d_complex_sin_dbl
+//   function: ours, d_internal_complex_sin_pure_dbl, or the C library's body,
+// d_internal_complex_sin_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_dbl
+d_complex_sin_dbl(
+    struct dj_complex_dbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_sin_pure_dbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_sin_pure_dbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_sin_lib_dbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_cos_pure_dbl, d_complex_cos_dbl
 //   function: the cosine, cosh(iz) (C99's ccos).
 D_MATH_FN struct dj_complex_dbl
-d_complex_cos_c_dbl(
+d_internal_complex_cos_pure_dbl(
     struct dj_complex_dbl _z
 )
 {
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_cos_c_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_cos_kernel_pure_ldbl(d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
-d_complex_cos_dbl(
+d_internal_complex_cos_lib_dbl(
     struct dj_complex_dbl _z
 )
 {
     return d_internal_complex_cos_dbl(_z);
 }
 
-// d_complex_tan_c_dbl, d_complex_tan_dbl
+// d_complex_cos_dbl
+//   function: ours, d_internal_complex_cos_pure_dbl, or the C library's body,
+// d_internal_complex_cos_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_dbl
+d_complex_cos_dbl(
+    struct dj_complex_dbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_cos_pure_dbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_cos_pure_dbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_cos_lib_dbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_tan_pure_dbl, d_complex_tan_dbl
 //   function: the tangent, -i tanh(iz) (C99's ctan).
 D_MATH_FN struct dj_complex_dbl
-d_complex_tan_c_dbl(
+d_internal_complex_tan_pure_dbl(
     struct dj_complex_dbl _z
 )
 {
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_tan_c_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_tan_kernel_pure_ldbl(d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
-d_complex_tan_dbl(
+d_internal_complex_tan_lib_dbl(
     struct dj_complex_dbl _z
 )
 {
     return d_internal_complex_tan_dbl(_z);
 }
 
-// d_complex_asin_c_dbl, d_complex_asin_dbl
+// d_complex_tan_dbl
+//   function: ours, d_internal_complex_tan_pure_dbl, or the C library's body,
+// d_internal_complex_tan_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_dbl
+d_complex_tan_dbl(
+    struct dj_complex_dbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_tan_pure_dbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_tan_pure_dbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_tan_lib_dbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_asin_pure_dbl, d_complex_asin_dbl
 //   function: the principal arc-sine, -i asinh(iz) (C99's casin).
 D_MATH_FN struct dj_complex_dbl
-d_complex_asin_c_dbl(
+d_internal_complex_asin_pure_dbl(
     struct dj_complex_dbl _z
 )
 {
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_asin_c_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_asin_kernel_pure_ldbl(d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
-d_complex_asin_dbl(
+d_internal_complex_asin_lib_dbl(
     struct dj_complex_dbl _z
 )
 {
     return d_internal_complex_asin_dbl(_z);
 }
 
-// d_complex_acos_c_dbl, d_complex_acos_dbl
+// d_complex_asin_dbl
+//   function: ours, d_internal_complex_asin_pure_dbl, or the C library's body,
+// d_internal_complex_asin_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_dbl
+d_complex_asin_dbl(
+    struct dj_complex_dbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_asin_pure_dbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_asin_pure_dbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_asin_lib_dbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_acos_pure_dbl, d_complex_acos_dbl
 //   function: the principal arc-cosine, its real part in [0, pi] (C99's
 // cacos).
 D_MATH_FN struct dj_complex_dbl
-d_complex_acos_c_dbl(
+d_internal_complex_acos_pure_dbl(
     struct dj_complex_dbl _z
 )
 {
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_acos_c_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_acos_kernel_pure_ldbl(d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
-d_complex_acos_dbl(
+d_internal_complex_acos_lib_dbl(
     struct dj_complex_dbl _z
 )
 {
     return d_internal_complex_acos_dbl(_z);
 }
 
-// d_complex_atan_c_dbl, d_complex_atan_dbl
+// d_complex_acos_dbl
+//   function: ours, d_internal_complex_acos_pure_dbl, or the C library's body,
+// d_internal_complex_acos_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_dbl
+d_complex_acos_dbl(
+    struct dj_complex_dbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_acos_pure_dbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_acos_pure_dbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_acos_lib_dbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_atan_pure_dbl, d_complex_atan_dbl
 //   function: the principal arc-tangent, -i atanh(iz) (C99's catan).
 D_MATH_FN struct dj_complex_dbl
-d_complex_atan_c_dbl(
+d_internal_complex_atan_pure_dbl(
     struct dj_complex_dbl _z
 )
 {
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_atan_c_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_atan_kernel_pure_ldbl(d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
-d_complex_atan_dbl(
+d_internal_complex_atan_lib_dbl(
     struct dj_complex_dbl _z
 )
 {
     return d_internal_complex_atan_dbl(_z);
 }
 
-// d_complex_sinh_c_dbl, d_complex_sinh_dbl
+// d_complex_atan_dbl
+//   function: ours, d_internal_complex_atan_pure_dbl, or the C library's body,
+// d_internal_complex_atan_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_dbl
+d_complex_atan_dbl(
+    struct dj_complex_dbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_atan_pure_dbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_atan_pure_dbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_atan_lib_dbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_sinh_pure_dbl, d_complex_sinh_dbl
 //   function: the hyperbolic sine (C99's csinh).
 D_MATH_FN struct dj_complex_dbl
-d_complex_sinh_c_dbl(
+d_internal_complex_sinh_pure_dbl(
     struct dj_complex_dbl _z
 )
 {
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_sinh_c_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_sinh_kernel_pure_ldbl(d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
-d_complex_sinh_dbl(
+d_internal_complex_sinh_lib_dbl(
     struct dj_complex_dbl _z
 )
 {
     return d_internal_complex_sinh_dbl(_z);
 }
 
-// d_complex_cosh_c_dbl, d_complex_cosh_dbl
+// d_complex_sinh_dbl
+//   function: ours, d_internal_complex_sinh_pure_dbl, or the C library's body,
+// d_internal_complex_sinh_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_dbl
+d_complex_sinh_dbl(
+    struct dj_complex_dbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_sinh_pure_dbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_sinh_pure_dbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_sinh_lib_dbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_cosh_pure_dbl, d_complex_cosh_dbl
 //   function: the hyperbolic cosine (C99's ccosh).
 D_MATH_FN struct dj_complex_dbl
-d_complex_cosh_c_dbl(
+d_internal_complex_cosh_pure_dbl(
     struct dj_complex_dbl _z
 )
 {
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_cosh_c_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_cosh_kernel_pure_ldbl(d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
-d_complex_cosh_dbl(
+d_internal_complex_cosh_lib_dbl(
     struct dj_complex_dbl _z
 )
 {
     return d_internal_complex_cosh_dbl(_z);
 }
 
-// d_complex_tanh_c_dbl, d_complex_tanh_dbl
+// d_complex_cosh_dbl
+//   function: ours, d_internal_complex_cosh_pure_dbl, or the C library's body,
+// d_internal_complex_cosh_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_dbl
+d_complex_cosh_dbl(
+    struct dj_complex_dbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_cosh_pure_dbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_cosh_pure_dbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_cosh_lib_dbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_tanh_pure_dbl, d_complex_tanh_dbl
 //   function: the hyperbolic tangent (C99's ctanh).
 D_MATH_FN struct dj_complex_dbl
-d_complex_tanh_c_dbl(
+d_internal_complex_tanh_pure_dbl(
     struct dj_complex_dbl _z
 )
 {
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_tanh_c_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_tanh_kernel_pure_ldbl(d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
-d_complex_tanh_dbl(
+d_internal_complex_tanh_lib_dbl(
     struct dj_complex_dbl _z
 )
 {
     return d_internal_complex_tanh_dbl(_z);
 }
 
-// d_complex_asinh_c_dbl, d_complex_asinh_dbl
+// d_complex_tanh_dbl
+//   function: ours, d_internal_complex_tanh_pure_dbl, or the C library's body,
+// d_internal_complex_tanh_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_dbl
+d_complex_tanh_dbl(
+    struct dj_complex_dbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_tanh_pure_dbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_tanh_pure_dbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_tanh_lib_dbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_asinh_pure_dbl, d_complex_asinh_dbl
 //   function: the principal inverse hyperbolic sine (C99's casinh).
 D_MATH_FN struct dj_complex_dbl
-d_complex_asinh_c_dbl(
+d_internal_complex_asinh_pure_dbl(
     struct dj_complex_dbl _z
 )
 {
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_asinh_c_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_asinh_kernel_pure_ldbl(d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
-d_complex_asinh_dbl(
+d_internal_complex_asinh_lib_dbl(
     struct dj_complex_dbl _z
 )
 {
     return d_internal_complex_asinh_dbl(_z);
 }
 
-// d_complex_acosh_c_dbl, d_complex_acosh_dbl
+// d_complex_asinh_dbl
+//   function: ours, d_internal_complex_asinh_pure_dbl, or the C library's body,
+// d_internal_complex_asinh_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_dbl
+d_complex_asinh_dbl(
+    struct dj_complex_dbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_asinh_pure_dbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_asinh_pure_dbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_asinh_lib_dbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_acosh_pure_dbl, d_complex_acosh_dbl
 //   function: the principal inverse hyperbolic cosine, its real part
 // nonnegative (C99's cacosh).
 D_MATH_FN struct dj_complex_dbl
-d_complex_acosh_c_dbl(
+d_internal_complex_acosh_pure_dbl(
     struct dj_complex_dbl _z
 )
 {
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_acosh_c_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_acosh_kernel_pure_ldbl(d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
-d_complex_acosh_dbl(
+d_internal_complex_acosh_lib_dbl(
     struct dj_complex_dbl _z
 )
 {
     return d_internal_complex_acosh_dbl(_z);
 }
 
-// d_complex_atanh_c_dbl, d_complex_atanh_dbl
+// d_complex_acosh_dbl
+//   function: ours, d_internal_complex_acosh_pure_dbl, or the C library's body,
+// d_internal_complex_acosh_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_dbl
+d_complex_acosh_dbl(
+    struct dj_complex_dbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_acosh_pure_dbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_acosh_pure_dbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_acosh_lib_dbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_atanh_pure_dbl, d_complex_atanh_dbl
 //   function: the principal inverse hyperbolic tangent (C99's catanh).
 D_MATH_FN struct dj_complex_dbl
-d_complex_atanh_c_dbl(
+d_internal_complex_atanh_pure_dbl(
     struct dj_complex_dbl _z
 )
 {
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_atanh_c_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_atanh_kernel_pure_ldbl(d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
-d_complex_atanh_dbl(
+d_internal_complex_atanh_lib_dbl(
     struct dj_complex_dbl _z
 )
 {
     return d_internal_complex_atanh_dbl(_z);
 }
 
-// d_complex_pow_c_dbl, d_complex_pow_dbl
+// d_complex_atanh_dbl
+//   function: ours, d_internal_complex_atanh_pure_dbl, or the C library's body,
+// d_internal_complex_atanh_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_dbl
+d_complex_atanh_dbl(
+    struct dj_complex_dbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_atanh_pure_dbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_atanh_pure_dbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_atanh_lib_dbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_pow_pure_dbl, d_complex_pow_dbl
 //   function: the principal power, exp(w log z) (C99's cpow), with z^0 = 1,
 // whole powers by repeated squaring, and the real and imaginary cases exact
 // where their value is (section 3's pow).
 D_MATH_FN struct dj_complex_dbl
-d_complex_pow_c_dbl(
+d_internal_complex_pow_pure_dbl(
     struct dj_complex_dbl _z,
     struct dj_complex_dbl _w
 )
 {
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_pow_c_ldbl(d_internal_complex_widen_dbl(_z),
+        d_internal_complex_pow_kernel_pure_ldbl(d_internal_complex_widen_dbl(_z),
                                  d_internal_complex_widen_dbl(_w)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
-d_complex_pow_dbl(
+d_internal_complex_pow_lib_dbl(
     struct dj_complex_dbl _z,
     struct dj_complex_dbl _w
 )
@@ -1051,32 +1932,55 @@ d_complex_pow_dbl(
                                    _w);
 }
 
+// d_complex_pow_dbl
+//   function: ours, d_internal_complex_pow_pure_dbl, or the C library's body,
+// d_internal_complex_pow_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_dbl
+d_complex_pow_dbl(
+    struct dj_complex_dbl _z,
+    struct dj_complex_dbl _w
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_pow_pure_dbl(_z, _w);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_pow_pure_dbl(_z, _w);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_pow_lib_dbl(_z, _w);
+#endif  // D_MATH_OURS
+}
+
 // The five C99 has only for real arguments, of a complex one: exp2, log2,
 // log10, log1p and expm1.
 
-// d_complex_exp2_c_dbl, d_complex_exp2_dbl
+// d_internal_complex_exp2_pure_dbl, d_complex_exp2_dbl
 //   function: 2^z, 2^x (cos(y ln 2) + i sin(y ln 2)), y ln 2 reduced
 // by pi/2 exactly for every y. On the real axis, the real function's value
-// and y's zero, the _c form's _c and the plain form's plain; else, in both
+// and y's zero, the pure form's _c and the plain form's plain; else, in both
 // forms, the long double kernel (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_complex_dbl
-d_complex_exp2_c_dbl(
+d_internal_complex_exp2_pure_dbl(
     struct dj_complex_dbl _z
 )
 {
     // on the real axis: the real function's own value
     if (_z.part[1] == (double)0)
     {
-        return d_internal_complex_make_dbl(d_math_exp2_c_dbl(_z.part[0]),
+        return d_internal_complex_make_dbl(d_internal_math_exp2_pure_dbl(_z.part[0]),
                                         _z.part[1]);
     }
 
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_exp2_c_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_exp2_ldbl(d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
-d_complex_exp2_dbl(
+d_internal_complex_exp2_lib_dbl(
     struct dj_complex_dbl _z
 )
 {
@@ -1088,16 +1992,38 @@ d_complex_exp2_dbl(
     }
 
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_exp2_c_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_exp2_ldbl(d_internal_complex_widen_dbl(_z)));
 }
 
-// d_complex_log2_c_dbl, d_complex_log2_dbl
+// d_complex_exp2_dbl
+//   function: ours, d_internal_complex_exp2_pure_dbl, or the C library's body,
+// d_internal_complex_exp2_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_dbl
+d_complex_exp2_dbl(
+    struct dj_complex_dbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_exp2_pure_dbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_exp2_pure_dbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_exp2_lib_dbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_log2_pure_dbl, d_complex_log2_dbl
 //   function: the principal base-2 logarithm, log z / ln 2. On the
 // real axis, x positive, the real function's value and y's zero, the _c
 // form's _c and the plain form's plain; else, in both forms, the long
 // double kernel (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_complex_dbl
-d_complex_log2_c_dbl(
+d_internal_complex_log2_pure_dbl(
     struct dj_complex_dbl _z
 )
 {
@@ -1105,16 +2031,16 @@ d_complex_log2_c_dbl(
     if ( (_z.part[1] == (double)0) &&
          (_z.part[0] > (double)0) )
     {
-        return d_internal_complex_make_dbl(d_math_log2_c_dbl(_z.part[0]),
+        return d_internal_complex_make_dbl(d_internal_math_log2_pure_dbl(_z.part[0]),
                                         _z.part[1]);
     }
 
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_log2_c_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_log2_ldbl(d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
-d_complex_log2_dbl(
+d_internal_complex_log2_lib_dbl(
     struct dj_complex_dbl _z
 )
 {
@@ -1127,16 +2053,38 @@ d_complex_log2_dbl(
     }
 
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_log2_c_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_log2_ldbl(d_internal_complex_widen_dbl(_z)));
 }
 
-// d_complex_log10_c_dbl, d_complex_log10_dbl
+// d_complex_log2_dbl
+//   function: ours, d_internal_complex_log2_pure_dbl, or the C library's body,
+// d_internal_complex_log2_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_dbl
+d_complex_log2_dbl(
+    struct dj_complex_dbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_log2_pure_dbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_log2_pure_dbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_log2_lib_dbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_log10_pure_dbl, d_complex_log10_dbl
 //   function: the principal base-10 logarithm, log z / ln 10. On the
 // real axis, x positive, the real function's value and y's zero, the _c
 // form's _c and the plain form's plain; else, in both forms, the long
 // double kernel (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_complex_dbl
-d_complex_log10_c_dbl(
+d_internal_complex_log10_pure_dbl(
     struct dj_complex_dbl _z
 )
 {
@@ -1144,16 +2092,16 @@ d_complex_log10_c_dbl(
     if ( (_z.part[1] == (double)0) &&
          (_z.part[0] > (double)0) )
     {
-        return d_internal_complex_make_dbl(d_math_log10_c_dbl(_z.part[0]),
+        return d_internal_complex_make_dbl(d_internal_math_log10_pure_dbl(_z.part[0]),
                                         _z.part[1]);
     }
 
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_log10_c_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_log10_ldbl(d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
-d_complex_log10_dbl(
+d_internal_complex_log10_lib_dbl(
     struct dj_complex_dbl _z
 )
 {
@@ -1166,16 +2114,38 @@ d_complex_log10_dbl(
     }
 
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_log10_c_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_log10_ldbl(d_internal_complex_widen_dbl(_z)));
 }
 
-// d_complex_log1p_c_dbl, d_complex_log1p_dbl
+// d_complex_log10_dbl
+//   function: ours, d_internal_complex_log10_pure_dbl, or the C library's body,
+// d_internal_complex_log10_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_dbl
+d_complex_log10_dbl(
+    struct dj_complex_dbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_log10_pure_dbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_log10_pure_dbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_log10_lib_dbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_log1p_pure_dbl, d_complex_log1p_dbl
 //   function: the principal logarithm of 1 + z, 1 + z never rounded.
 // On the real axis, x past -1, the real function's value and y's zero, the
-// _c form's _c and the plain form's plain; else, in both forms, the long
+// pure form's _c and the plain form's plain; else, in both forms, the long
 // double kernel (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_complex_dbl
-d_complex_log1p_c_dbl(
+d_internal_complex_log1p_pure_dbl(
     struct dj_complex_dbl _z
 )
 {
@@ -1183,16 +2153,16 @@ d_complex_log1p_c_dbl(
     if ( (_z.part[1] == (double)0) &&
          (_z.part[0] > (double)-1) )
     {
-        return d_internal_complex_make_dbl(d_math_log1p_c_dbl(_z.part[0]),
+        return d_internal_complex_make_dbl(d_internal_math_log1p_pure_dbl(_z.part[0]),
                                         _z.part[1]);
     }
 
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_log1p_c_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_log1p_ldbl(d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
-d_complex_log1p_dbl(
+d_internal_complex_log1p_lib_dbl(
     struct dj_complex_dbl _z
 )
 {
@@ -1205,32 +2175,54 @@ d_complex_log1p_dbl(
     }
 
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_log1p_c_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_log1p_ldbl(d_internal_complex_widen_dbl(_z)));
 }
 
-// d_complex_expm1_c_dbl, d_complex_expm1_dbl
+// d_complex_log1p_dbl
+//   function: ours, d_internal_complex_log1p_pure_dbl, or the C library's body,
+// d_internal_complex_log1p_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_dbl
+d_complex_log1p_dbl(
+    struct dj_complex_dbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_log1p_pure_dbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_log1p_pure_dbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_log1p_lib_dbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_expm1_pure_dbl, d_complex_expm1_dbl
 //   function: e^z - 1, without the cancellation of e^z less 1. On
-// the real axis, the real function's value and y's zero, the _c form's _c
+// the real axis, the real function's value and y's zero, the pure form's _c
 // and the plain form's plain; else, in both forms, the long double kernel
 // (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_complex_dbl
-d_complex_expm1_c_dbl(
+d_internal_complex_expm1_pure_dbl(
     struct dj_complex_dbl _z
 )
 {
     // on the real axis: the real function's own value
     if (_z.part[1] == (double)0)
     {
-        return d_internal_complex_make_dbl(d_math_expm1_c_dbl(_z.part[0]),
+        return d_internal_complex_make_dbl(d_internal_math_expm1_pure_dbl(_z.part[0]),
                                         _z.part[1]);
     }
 
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_expm1_c_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_expm1_ldbl(d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
-d_complex_expm1_dbl(
+d_internal_complex_expm1_lib_dbl(
     struct dj_complex_dbl _z
 )
 {
@@ -1242,12 +2234,34 @@ d_complex_expm1_dbl(
     }
 
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_expm1_c_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_expm1_ldbl(d_internal_complex_widen_dbl(_z)));
+}
+
+// d_complex_expm1_dbl
+//   function: ours, d_internal_complex_expm1_pure_dbl, or the C library's body,
+// d_internal_complex_expm1_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_dbl
+d_complex_expm1_dbl(
+    struct dj_complex_dbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_expm1_pure_dbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_expm1_pure_dbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_expm1_lib_dbl(_z);
+#endif  // D_MATH_OURS
 }
 
 // 4.3    The long double family (_ldbl)
 //------------------------------------------------------------------------------
-// Each function twice, as every real function in the core: the _c form a
+// Each function twice, as every real function in the core: the pure form a
 // constant expression from C++14, the long double kernel of pure arithmetic
 // (section 3.1) rounded once to the family - a float or double part within
 // half an ulp but where the kernel's error reaches a midpoint, a long double
@@ -1278,21 +2292,21 @@ d_internal_complex_narrow_ldbl(
 }
 
 // 4.3.1
-// d_complex_abs_c_ldbl, d_complex_abs_ldbl, d_complex_arg_c_ldbl, d_complex_arg_ldbl
+// d_internal_complex_abs_pure_ldbl, d_complex_abs_ldbl, d_internal_complex_arg_pure_ldbl, d_complex_arg_ldbl
 //   function: the modulus, hypot(x, y), and the argument, atan2(y, x), in
 // (-pi, pi], the family's own (C99's cabs and carg): +inf for an infinite
 // part, the other a NaN or not.
 D_MATH_FN long double
-d_complex_abs_c_ldbl(
+d_internal_complex_abs_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
-    return d_math_hypot_c_ldbl(_z.part[0],
+    return d_internal_math_hypot_pure_ldbl(_z.part[0],
                               _z.part[1]);
 }
 
 D_MATH_FN_RT long double
-d_complex_abs_ldbl(
+d_internal_complex_abs_lib_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -1300,17 +2314,39 @@ d_complex_abs_ldbl(
                             _z.part[1]);
 }
 
-D_MATH_FN long double
-d_complex_arg_c_ldbl(
+// d_complex_abs_ldbl
+//   function: ours, d_internal_complex_abs_pure_ldbl, or the C library's body,
+// d_internal_complex_abs_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER long double
+d_complex_abs_ldbl(
     struct dj_complex_ldbl _z
 )
 {
-    return d_math_atan2_c_ldbl(_z.part[1],
+#if D_MATH_OURS
+    return d_internal_complex_abs_pure_ldbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_abs_pure_ldbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_abs_lib_ldbl(_z);
+#endif  // D_MATH_OURS
+}
+
+D_MATH_FN long double
+d_internal_complex_arg_pure_ldbl(
+    struct dj_complex_ldbl _z
+)
+{
+    return d_internal_math_atan2_pure_ldbl(_z.part[1],
                               _z.part[0]);
 }
 
 D_MATH_FN_RT long double
-d_complex_arg_ldbl(
+d_internal_complex_arg_lib_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -1318,312 +2354,664 @@ d_complex_arg_ldbl(
                             _z.part[0]);
 }
 
-// d_complex_exp_c_ldbl, d_complex_exp_ldbl
+// d_complex_arg_ldbl
+//   function: ours, d_internal_complex_arg_pure_ldbl, or the C library's body,
+// d_internal_complex_arg_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER long double
+d_complex_arg_ldbl(
+    struct dj_complex_ldbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_arg_pure_ldbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_arg_pure_ldbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_arg_lib_ldbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_exp_pure_ldbl, d_complex_exp_ldbl
 //   function: e^z, e^x (cos y + i sin y) (C99's cexp).
 D_MATH_FN struct dj_complex_ldbl
-d_complex_exp_c_ldbl(
+d_internal_complex_exp_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_exp_c_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_exp_kernel_pure_ldbl(d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
-d_complex_exp_ldbl(
+d_internal_complex_exp_lib_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_exp_ldbl(_z);
 }
 
-// d_complex_log_c_ldbl, d_complex_log_ldbl
+// d_complex_exp_ldbl
+//   function: ours, d_internal_complex_exp_pure_ldbl, or the C library's body,
+// d_internal_complex_exp_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_ldbl
+d_complex_exp_ldbl(
+    struct dj_complex_ldbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_exp_pure_ldbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_exp_pure_ldbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_exp_lib_ldbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_log_pure_ldbl, d_complex_log_ldbl
 //   function: the principal logarithm, log |z| + i arg z, its imaginary part in
 // (-pi, pi] (C99's clog).
 D_MATH_FN struct dj_complex_ldbl
-d_complex_log_c_ldbl(
+d_internal_complex_log_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_log_c_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_log_kernel_pure_ldbl(d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
-d_complex_log_ldbl(
+d_internal_complex_log_lib_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_log_ldbl(_z);
 }
 
-// d_complex_sqrt_c_ldbl, d_complex_sqrt_ldbl
+// d_complex_log_ldbl
+//   function: ours, d_internal_complex_log_pure_ldbl, or the C library's body,
+// d_internal_complex_log_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_ldbl
+d_complex_log_ldbl(
+    struct dj_complex_ldbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_log_pure_ldbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_log_pure_ldbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_log_lib_ldbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_sqrt_pure_ldbl, d_complex_sqrt_ldbl
 //   function: the principal square root, its real part nonnegative (C99's
 // csqrt).
 D_MATH_FN struct dj_complex_ldbl
-d_complex_sqrt_c_ldbl(
+d_internal_complex_sqrt_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_sqrt_c_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_sqrt_kernel_pure_ldbl(d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
-d_complex_sqrt_ldbl(
+d_internal_complex_sqrt_lib_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_sqrt_ldbl(_z);
 }
 
-// d_complex_sin_c_ldbl, d_complex_sin_ldbl
+// d_complex_sqrt_ldbl
+//   function: ours, d_internal_complex_sqrt_pure_ldbl, or the C library's body,
+// d_internal_complex_sqrt_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_ldbl
+d_complex_sqrt_ldbl(
+    struct dj_complex_ldbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_sqrt_pure_ldbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_sqrt_pure_ldbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_sqrt_lib_ldbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_sin_pure_ldbl, d_complex_sin_ldbl
 //   function: the sine, -i sinh(iz) (C99's csin).
 D_MATH_FN struct dj_complex_ldbl
-d_complex_sin_c_ldbl(
+d_internal_complex_sin_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_sin_c_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_sin_kernel_pure_ldbl(d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
-d_complex_sin_ldbl(
+d_internal_complex_sin_lib_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_sin_ldbl(_z);
 }
 
-// d_complex_cos_c_ldbl, d_complex_cos_ldbl
+// d_complex_sin_ldbl
+//   function: ours, d_internal_complex_sin_pure_ldbl, or the C library's body,
+// d_internal_complex_sin_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_ldbl
+d_complex_sin_ldbl(
+    struct dj_complex_ldbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_sin_pure_ldbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_sin_pure_ldbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_sin_lib_ldbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_cos_pure_ldbl, d_complex_cos_ldbl
 //   function: the cosine, cosh(iz) (C99's ccos).
 D_MATH_FN struct dj_complex_ldbl
-d_complex_cos_c_ldbl(
+d_internal_complex_cos_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_cos_c_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_cos_kernel_pure_ldbl(d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
-d_complex_cos_ldbl(
+d_internal_complex_cos_lib_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_cos_ldbl(_z);
 }
 
-// d_complex_tan_c_ldbl, d_complex_tan_ldbl
+// d_complex_cos_ldbl
+//   function: ours, d_internal_complex_cos_pure_ldbl, or the C library's body,
+// d_internal_complex_cos_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_ldbl
+d_complex_cos_ldbl(
+    struct dj_complex_ldbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_cos_pure_ldbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_cos_pure_ldbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_cos_lib_ldbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_tan_pure_ldbl, d_complex_tan_ldbl
 //   function: the tangent, -i tanh(iz) (C99's ctan).
 D_MATH_FN struct dj_complex_ldbl
-d_complex_tan_c_ldbl(
+d_internal_complex_tan_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_tan_c_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_tan_kernel_pure_ldbl(d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
-d_complex_tan_ldbl(
+d_internal_complex_tan_lib_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_tan_ldbl(_z);
 }
 
-// d_complex_asin_c_ldbl, d_complex_asin_ldbl
+// d_complex_tan_ldbl
+//   function: ours, d_internal_complex_tan_pure_ldbl, or the C library's body,
+// d_internal_complex_tan_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_ldbl
+d_complex_tan_ldbl(
+    struct dj_complex_ldbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_tan_pure_ldbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_tan_pure_ldbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_tan_lib_ldbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_asin_pure_ldbl, d_complex_asin_ldbl
 //   function: the principal arc-sine, -i asinh(iz) (C99's casin).
 D_MATH_FN struct dj_complex_ldbl
-d_complex_asin_c_ldbl(
+d_internal_complex_asin_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_asin_c_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_asin_kernel_pure_ldbl(d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
-d_complex_asin_ldbl(
+d_internal_complex_asin_lib_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_asin_ldbl(_z);
 }
 
-// d_complex_acos_c_ldbl, d_complex_acos_ldbl
+// d_complex_asin_ldbl
+//   function: ours, d_internal_complex_asin_pure_ldbl, or the C library's body,
+// d_internal_complex_asin_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_ldbl
+d_complex_asin_ldbl(
+    struct dj_complex_ldbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_asin_pure_ldbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_asin_pure_ldbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_asin_lib_ldbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_acos_pure_ldbl, d_complex_acos_ldbl
 //   function: the principal arc-cosine, its real part in [0, pi] (C99's
 // cacos).
 D_MATH_FN struct dj_complex_ldbl
-d_complex_acos_c_ldbl(
+d_internal_complex_acos_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_acos_c_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_acos_kernel_pure_ldbl(d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
-d_complex_acos_ldbl(
+d_internal_complex_acos_lib_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_acos_ldbl(_z);
 }
 
-// d_complex_atan_c_ldbl, d_complex_atan_ldbl
+// d_complex_acos_ldbl
+//   function: ours, d_internal_complex_acos_pure_ldbl, or the C library's body,
+// d_internal_complex_acos_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_ldbl
+d_complex_acos_ldbl(
+    struct dj_complex_ldbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_acos_pure_ldbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_acos_pure_ldbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_acos_lib_ldbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_atan_pure_ldbl, d_complex_atan_ldbl
 //   function: the principal arc-tangent, -i atanh(iz) (C99's catan).
 D_MATH_FN struct dj_complex_ldbl
-d_complex_atan_c_ldbl(
+d_internal_complex_atan_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_atan_c_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_atan_kernel_pure_ldbl(d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
-d_complex_atan_ldbl(
+d_internal_complex_atan_lib_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_atan_ldbl(_z);
 }
 
-// d_complex_sinh_c_ldbl, d_complex_sinh_ldbl
+// d_complex_atan_ldbl
+//   function: ours, d_internal_complex_atan_pure_ldbl, or the C library's body,
+// d_internal_complex_atan_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_ldbl
+d_complex_atan_ldbl(
+    struct dj_complex_ldbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_atan_pure_ldbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_atan_pure_ldbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_atan_lib_ldbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_sinh_pure_ldbl, d_complex_sinh_ldbl
 //   function: the hyperbolic sine (C99's csinh).
 D_MATH_FN struct dj_complex_ldbl
-d_complex_sinh_c_ldbl(
+d_internal_complex_sinh_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_sinh_c_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_sinh_kernel_pure_ldbl(d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
-d_complex_sinh_ldbl(
+d_internal_complex_sinh_lib_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_sinh_ldbl(_z);
 }
 
-// d_complex_cosh_c_ldbl, d_complex_cosh_ldbl
+// d_complex_sinh_ldbl
+//   function: ours, d_internal_complex_sinh_pure_ldbl, or the C library's body,
+// d_internal_complex_sinh_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_ldbl
+d_complex_sinh_ldbl(
+    struct dj_complex_ldbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_sinh_pure_ldbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_sinh_pure_ldbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_sinh_lib_ldbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_cosh_pure_ldbl, d_complex_cosh_ldbl
 //   function: the hyperbolic cosine (C99's ccosh).
 D_MATH_FN struct dj_complex_ldbl
-d_complex_cosh_c_ldbl(
+d_internal_complex_cosh_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_cosh_c_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_cosh_kernel_pure_ldbl(d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
-d_complex_cosh_ldbl(
+d_internal_complex_cosh_lib_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_cosh_ldbl(_z);
 }
 
-// d_complex_tanh_c_ldbl, d_complex_tanh_ldbl
+// d_complex_cosh_ldbl
+//   function: ours, d_internal_complex_cosh_pure_ldbl, or the C library's body,
+// d_internal_complex_cosh_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_ldbl
+d_complex_cosh_ldbl(
+    struct dj_complex_ldbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_cosh_pure_ldbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_cosh_pure_ldbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_cosh_lib_ldbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_tanh_pure_ldbl, d_complex_tanh_ldbl
 //   function: the hyperbolic tangent (C99's ctanh).
 D_MATH_FN struct dj_complex_ldbl
-d_complex_tanh_c_ldbl(
+d_internal_complex_tanh_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_tanh_c_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_tanh_kernel_pure_ldbl(d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
-d_complex_tanh_ldbl(
+d_internal_complex_tanh_lib_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_tanh_ldbl(_z);
 }
 
-// d_complex_asinh_c_ldbl, d_complex_asinh_ldbl
+// d_complex_tanh_ldbl
+//   function: ours, d_internal_complex_tanh_pure_ldbl, or the C library's body,
+// d_internal_complex_tanh_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_ldbl
+d_complex_tanh_ldbl(
+    struct dj_complex_ldbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_tanh_pure_ldbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_tanh_pure_ldbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_tanh_lib_ldbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_asinh_pure_ldbl, d_complex_asinh_ldbl
 //   function: the principal inverse hyperbolic sine (C99's casinh).
 D_MATH_FN struct dj_complex_ldbl
-d_complex_asinh_c_ldbl(
+d_internal_complex_asinh_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_asinh_c_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_asinh_kernel_pure_ldbl(d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
-d_complex_asinh_ldbl(
+d_internal_complex_asinh_lib_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_asinh_ldbl(_z);
 }
 
-// d_complex_acosh_c_ldbl, d_complex_acosh_ldbl
+// d_complex_asinh_ldbl
+//   function: ours, d_internal_complex_asinh_pure_ldbl, or the C library's
+// body, d_internal_complex_asinh_lib_ldbl, as D_CFG_MATH_LIBRARY says
+// (math_common.h); ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_ldbl
+d_complex_asinh_ldbl(
+    struct dj_complex_ldbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_asinh_pure_ldbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_asinh_pure_ldbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_asinh_lib_ldbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_acosh_pure_ldbl, d_complex_acosh_ldbl
 //   function: the principal inverse hyperbolic cosine, its real part
 // nonnegative (C99's cacosh).
 D_MATH_FN struct dj_complex_ldbl
-d_complex_acosh_c_ldbl(
+d_internal_complex_acosh_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_acosh_c_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_acosh_kernel_pure_ldbl(d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
-d_complex_acosh_ldbl(
+d_internal_complex_acosh_lib_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_acosh_ldbl(_z);
 }
 
-// d_complex_atanh_c_ldbl, d_complex_atanh_ldbl
+// d_complex_acosh_ldbl
+//   function: ours, d_internal_complex_acosh_pure_ldbl, or the C library's
+// body, d_internal_complex_acosh_lib_ldbl, as D_CFG_MATH_LIBRARY says
+// (math_common.h); ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_ldbl
+d_complex_acosh_ldbl(
+    struct dj_complex_ldbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_acosh_pure_ldbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_acosh_pure_ldbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_acosh_lib_ldbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_atanh_pure_ldbl, d_complex_atanh_ldbl
 //   function: the principal inverse hyperbolic tangent (C99's catanh).
 D_MATH_FN struct dj_complex_ldbl
-d_complex_atanh_c_ldbl(
+d_internal_complex_atanh_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_atanh_c_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_atanh_kernel_pure_ldbl(d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
-d_complex_atanh_ldbl(
+d_internal_complex_atanh_lib_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_atanh_ldbl(_z);
 }
 
-// d_complex_pow_c_ldbl, d_complex_pow_ldbl
+// d_complex_atanh_ldbl
+//   function: ours, d_internal_complex_atanh_pure_ldbl, or the C library's
+// body, d_internal_complex_atanh_lib_ldbl, as D_CFG_MATH_LIBRARY says
+// (math_common.h); ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_ldbl
+d_complex_atanh_ldbl(
+    struct dj_complex_ldbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_atanh_pure_ldbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_atanh_pure_ldbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_atanh_lib_ldbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_pow_pure_ldbl, d_complex_pow_ldbl
 //   function: the principal power, exp(w log z) (C99's cpow), with z^0 = 1,
 // whole powers by repeated squaring, and the real and imaginary cases exact
 // where their value is (section 3's pow).
 D_MATH_FN struct dj_complex_ldbl
-d_complex_pow_c_ldbl(
+d_internal_complex_pow_pure_ldbl(
     struct dj_complex_ldbl _z,
     struct dj_complex_ldbl _w
 )
 {
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_pow_c_ldbl(d_internal_complex_widen_ldbl(_z),
+        d_internal_complex_pow_kernel_pure_ldbl(d_internal_complex_widen_ldbl(_z),
                                  d_internal_complex_widen_ldbl(_w)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
-d_complex_pow_ldbl(
+d_internal_complex_pow_lib_ldbl(
     struct dj_complex_ldbl _z,
     struct dj_complex_ldbl _w
 )
@@ -1632,32 +3020,55 @@ d_complex_pow_ldbl(
                                    _w);
 }
 
+// d_complex_pow_ldbl
+//   function: ours, d_internal_complex_pow_pure_ldbl, or the C library's body,
+// d_internal_complex_pow_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_ldbl
+d_complex_pow_ldbl(
+    struct dj_complex_ldbl _z,
+    struct dj_complex_ldbl _w
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_pow_pure_ldbl(_z, _w);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_pow_pure_ldbl(_z, _w);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_pow_lib_ldbl(_z, _w);
+#endif  // D_MATH_OURS
+}
+
 // The five C99 has only for real arguments, of a complex one: exp2, log2,
 // log10, log1p and expm1.
 
-// d_complex_exp2_c_ldbl, d_complex_exp2_ldbl
+// d_internal_complex_exp2_pure_ldbl, d_complex_exp2_ldbl
 //   function: 2^z, 2^x (cos(y ln 2) + i sin(y ln 2)), y ln 2 reduced
 // by pi/2 exactly for every y. On the real axis, the real function's value
-// and y's zero, the _c form's _c and the plain form's plain; else, in both
+// and y's zero, the pure form's _c and the plain form's plain; else, in both
 // forms, the long double kernel (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_complex_ldbl
-d_complex_exp2_c_ldbl(
+d_internal_complex_exp2_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     // on the real axis: the real function's own value
     if (_z.part[1] == (long double)0)
     {
-        return d_internal_complex_make_ldbl(d_math_exp2_c_ldbl(_z.part[0]),
+        return d_internal_complex_make_ldbl(d_internal_math_exp2_pure_ldbl(_z.part[0]),
                                         _z.part[1]);
     }
 
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_exp2_c_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_exp2_ldbl(d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
-d_complex_exp2_ldbl(
+d_internal_complex_exp2_lib_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -1669,16 +3080,38 @@ d_complex_exp2_ldbl(
     }
 
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_exp2_c_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_exp2_ldbl(d_internal_complex_widen_ldbl(_z)));
 }
 
-// d_complex_log2_c_ldbl, d_complex_log2_ldbl
+// d_complex_exp2_ldbl
+//   function: ours, d_internal_complex_exp2_pure_ldbl, or the C library's body,
+// d_internal_complex_exp2_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_ldbl
+d_complex_exp2_ldbl(
+    struct dj_complex_ldbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_exp2_pure_ldbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_exp2_pure_ldbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_exp2_lib_ldbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_log2_pure_ldbl, d_complex_log2_ldbl
 //   function: the principal base-2 logarithm, log z / ln 2. On the
 // real axis, x positive, the real function's value and y's zero, the _c
 // form's _c and the plain form's plain; else, in both forms, the long
 // double kernel (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_complex_ldbl
-d_complex_log2_c_ldbl(
+d_internal_complex_log2_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -1686,16 +3119,16 @@ d_complex_log2_c_ldbl(
     if ( (_z.part[1] == (long double)0) &&
          (_z.part[0] > (long double)0) )
     {
-        return d_internal_complex_make_ldbl(d_math_log2_c_ldbl(_z.part[0]),
+        return d_internal_complex_make_ldbl(d_internal_math_log2_pure_ldbl(_z.part[0]),
                                         _z.part[1]);
     }
 
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_log2_c_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_log2_ldbl(d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
-d_complex_log2_ldbl(
+d_internal_complex_log2_lib_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -1708,16 +3141,38 @@ d_complex_log2_ldbl(
     }
 
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_log2_c_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_log2_ldbl(d_internal_complex_widen_ldbl(_z)));
 }
 
-// d_complex_log10_c_ldbl, d_complex_log10_ldbl
+// d_complex_log2_ldbl
+//   function: ours, d_internal_complex_log2_pure_ldbl, or the C library's body,
+// d_internal_complex_log2_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_ldbl
+d_complex_log2_ldbl(
+    struct dj_complex_ldbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_log2_pure_ldbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_log2_pure_ldbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_log2_lib_ldbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_log10_pure_ldbl, d_complex_log10_ldbl
 //   function: the principal base-10 logarithm, log z / ln 10. On the
 // real axis, x positive, the real function's value and y's zero, the _c
 // form's _c and the plain form's plain; else, in both forms, the long
 // double kernel (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_complex_ldbl
-d_complex_log10_c_ldbl(
+d_internal_complex_log10_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -1725,16 +3180,16 @@ d_complex_log10_c_ldbl(
     if ( (_z.part[1] == (long double)0) &&
          (_z.part[0] > (long double)0) )
     {
-        return d_internal_complex_make_ldbl(d_math_log10_c_ldbl(_z.part[0]),
+        return d_internal_complex_make_ldbl(d_internal_math_log10_pure_ldbl(_z.part[0]),
                                         _z.part[1]);
     }
 
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_log10_c_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_log10_ldbl(d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
-d_complex_log10_ldbl(
+d_internal_complex_log10_lib_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -1747,16 +3202,38 @@ d_complex_log10_ldbl(
     }
 
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_log10_c_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_log10_ldbl(d_internal_complex_widen_ldbl(_z)));
 }
 
-// d_complex_log1p_c_ldbl, d_complex_log1p_ldbl
+// d_complex_log10_ldbl
+//   function: ours, d_internal_complex_log10_pure_ldbl, or the C library's
+// body, d_internal_complex_log10_lib_ldbl, as D_CFG_MATH_LIBRARY says
+// (math_common.h); ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_ldbl
+d_complex_log10_ldbl(
+    struct dj_complex_ldbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_log10_pure_ldbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_log10_pure_ldbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_log10_lib_ldbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_log1p_pure_ldbl, d_complex_log1p_ldbl
 //   function: the principal logarithm of 1 + z, 1 + z never rounded.
 // On the real axis, x past -1, the real function's value and y's zero, the
-// _c form's _c and the plain form's plain; else, in both forms, the long
+// pure form's _c and the plain form's plain; else, in both forms, the long
 // double kernel (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_complex_ldbl
-d_complex_log1p_c_ldbl(
+d_internal_complex_log1p_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -1764,16 +3241,16 @@ d_complex_log1p_c_ldbl(
     if ( (_z.part[1] == (long double)0) &&
          (_z.part[0] > (long double)-1) )
     {
-        return d_internal_complex_make_ldbl(d_math_log1p_c_ldbl(_z.part[0]),
+        return d_internal_complex_make_ldbl(d_internal_math_log1p_pure_ldbl(_z.part[0]),
                                         _z.part[1]);
     }
 
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_log1p_c_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_log1p_ldbl(d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
-d_complex_log1p_ldbl(
+d_internal_complex_log1p_lib_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -1786,32 +3263,54 @@ d_complex_log1p_ldbl(
     }
 
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_log1p_c_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_log1p_ldbl(d_internal_complex_widen_ldbl(_z)));
 }
 
-// d_complex_expm1_c_ldbl, d_complex_expm1_ldbl
+// d_complex_log1p_ldbl
+//   function: ours, d_internal_complex_log1p_pure_ldbl, or the C library's
+// body, d_internal_complex_log1p_lib_ldbl, as D_CFG_MATH_LIBRARY says
+// (math_common.h); ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_ldbl
+d_complex_log1p_ldbl(
+    struct dj_complex_ldbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_log1p_pure_ldbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_log1p_pure_ldbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_log1p_lib_ldbl(_z);
+#endif  // D_MATH_OURS
+}
+
+// d_internal_complex_expm1_pure_ldbl, d_complex_expm1_ldbl
 //   function: e^z - 1, without the cancellation of e^z less 1. On
-// the real axis, the real function's value and y's zero, the _c form's _c
+// the real axis, the real function's value and y's zero, the pure form's _c
 // and the plain form's plain; else, in both forms, the long double kernel
 // (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_complex_ldbl
-d_complex_expm1_c_ldbl(
+d_internal_complex_expm1_pure_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     // on the real axis: the real function's own value
     if (_z.part[1] == (long double)0)
     {
-        return d_internal_complex_make_ldbl(d_math_expm1_c_ldbl(_z.part[0]),
+        return d_internal_complex_make_ldbl(d_internal_math_expm1_pure_ldbl(_z.part[0]),
                                         _z.part[1]);
     }
 
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_expm1_c_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_expm1_ldbl(d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
-d_complex_expm1_ldbl(
+d_internal_complex_expm1_lib_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -1823,7 +3322,29 @@ d_complex_expm1_ldbl(
     }
 
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_expm1_c_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_expm1_ldbl(d_internal_complex_widen_ldbl(_z)));
+}
+
+// d_complex_expm1_ldbl
+//   function: ours, d_internal_complex_expm1_pure_ldbl, or the C library's
+// body, d_internal_complex_expm1_lib_ldbl, as D_CFG_MATH_LIBRARY says
+// (math_common.h); ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER struct dj_complex_ldbl
+d_complex_expm1_ldbl(
+    struct dj_complex_ldbl _z
+)
+{
+#if D_MATH_OURS
+    return d_internal_complex_expm1_pure_ldbl(_z);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_complex_expm1_pure_ldbl(_z);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_complex_expm1_lib_ldbl(_z);
+#endif  // D_MATH_OURS
 }
 
 

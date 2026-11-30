@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/c/modules/math/tangent.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.11.29
 *******************************************************************************/
 
 /*
@@ -236,13 +236,13 @@ d_internal_math_atan2_of_ldbl(
 
 // 2.1    Tangent
 //------------------------------------------------------------------------------
-// tan_c is the tangent in pure arithmetic, a constant expression from C++14,
+// tan_pure is the tangent in pure arithmetic, a constant expression from C++14,
 // at every finite argument: the kernel's pair (section 1.1) rounded once to
 // the family (elementary.h's round_pair). NaN and an infinity give NaN; -0
 // stays -0. tan is the C library's.
 
 D_MATH_FN float
-d_math_tan_c_f(
+d_internal_math_tan_pure_f(
     float _x
 )
 {
@@ -268,7 +268,7 @@ d_math_tan_c_f(
 }
 
 D_MATH_FN_RT float
-d_math_tan_f(
+d_internal_math_tan_lib_f(
     float _x
 )
 {
@@ -279,15 +279,37 @@ d_math_tan_f(
 #endif
 }
 
+// d_math_tan_f
+//   function: ours, d_internal_math_tan_pure_f, or the C library's body,
+// d_internal_math_tan_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_tan_f(
+    float _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_tan_pure_f(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_tan_pure_f(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_tan_lib_f(_x);
+#endif  // D_MATH_OURS
+}
+
 // 2.2    Arc-tangent
 //------------------------------------------------------------------------------
-// atan_c is the arc-tangent in pure arithmetic, a constant expression from
+// atan_pure is the arc-tangent in pure arithmetic, a constant expression from
 // C++14: the kernel's pair (section 1.2) rounded once to the family. An
 // infinity gives +-pi/2, rounded to the family; NaN gives NaN; -0 stays -0.
 // atan is the C library's.
 
 D_MATH_FN float
-d_math_atan_c_f(
+d_internal_math_atan_pure_f(
     float _x
 )
 {
@@ -307,7 +329,7 @@ d_math_atan_c_f(
 }
 
 D_MATH_FN_RT float
-d_math_atan_f(
+d_internal_math_atan_lib_f(
     float _x
 )
 {
@@ -318,9 +340,31 @@ d_math_atan_f(
 #endif
 }
 
+// d_math_atan_f
+//   function: ours, d_internal_math_atan_pure_f, or the C library's body,
+// d_internal_math_atan_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_atan_f(
+    float _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_atan_pure_f(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_atan_pure_f(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_atan_lib_f(_x);
+#endif  // D_MATH_OURS
+}
+
 // 2.3    Two-argument arc-tangent
 //------------------------------------------------------------------------------
-// atan2_c is the angle of (_x, _y) in pure arithmetic, a constant expression
+// atan2_pure is the angle of (_x, _y) in pure arithmetic, a constant expression
 // from C++14: the kernel's pair (section 1.3) rounded once to the family, and
 // the zeros and infinities as C99's Annex F has them - atan2(+-0, x) is +-0
 // for x +0 or positive and +-pi for x -0 or negative; a zero x, or an
@@ -373,7 +417,7 @@ d_internal_math_turns_f(
 }
 
 D_MATH_FN float
-d_math_atan2_c_f(
+d_internal_math_atan2_pure_f(
     float _y,
     float _x
 )
@@ -443,7 +487,7 @@ d_math_atan2_c_f(
 }
 
 D_MATH_FN_RT float
-d_math_atan2_f(
+d_internal_math_atan2_lib_f(
     float _y,
     float _x
 )
@@ -455,6 +499,29 @@ d_math_atan2_f(
 #endif
 }
 
+// d_math_atan2_f
+//   function: ours, d_internal_math_atan2_pure_f, or the C library's body,
+// d_internal_math_atan2_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_atan2_f(
+    float _y,
+    float _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_atan2_pure_f(_y, _x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_atan2_pure_f(_y, _x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_atan2_lib_f(_y, _x);
+#endif  // D_MATH_OURS
+}
+
 //==============================================================================
 // 3.  THE DOUBLE FAMILY (_d)
 //==============================================================================
@@ -462,13 +529,13 @@ d_math_atan2_f(
 
 // 3.1    Tangent
 //------------------------------------------------------------------------------
-// tan_c is the tangent in pure arithmetic, a constant expression from C++14,
+// tan_pure is the tangent in pure arithmetic, a constant expression from C++14,
 // at every finite argument: the kernel's pair (section 1.1) rounded once to
 // the family (elementary.h's round_pair). NaN and an infinity give NaN; -0
 // stays -0. tan is the C library's.
 
 D_MATH_FN double
-d_math_tan_c_dbl(
+d_internal_math_tan_pure_dbl(
     double _x
 )
 {
@@ -494,7 +561,7 @@ d_math_tan_c_dbl(
 }
 
 D_MATH_FN_RT double
-d_math_tan_dbl(
+d_internal_math_tan_lib_dbl(
     double _x
 )
 {
@@ -505,15 +572,37 @@ d_math_tan_dbl(
 #endif
 }
 
+// d_math_tan_dbl
+//   function: ours, d_internal_math_tan_pure_dbl, or the C library's body,
+// d_internal_math_tan_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_tan_dbl(
+    double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_tan_pure_dbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_tan_pure_dbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_tan_lib_dbl(_x);
+#endif  // D_MATH_OURS
+}
+
 // 3.2    Arc-tangent
 //------------------------------------------------------------------------------
-// atan_c is the arc-tangent in pure arithmetic, a constant expression from
+// atan_pure is the arc-tangent in pure arithmetic, a constant expression from
 // C++14: the kernel's pair (section 1.2) rounded once to the family. An
 // infinity gives +-pi/2, rounded to the family; NaN gives NaN; -0 stays -0.
 // atan is the C library's.
 
 D_MATH_FN double
-d_math_atan_c_dbl(
+d_internal_math_atan_pure_dbl(
     double _x
 )
 {
@@ -533,7 +622,7 @@ d_math_atan_c_dbl(
 }
 
 D_MATH_FN_RT double
-d_math_atan_dbl(
+d_internal_math_atan_lib_dbl(
     double _x
 )
 {
@@ -544,9 +633,31 @@ d_math_atan_dbl(
 #endif
 }
 
+// d_math_atan_dbl
+//   function: ours, d_internal_math_atan_pure_dbl, or the C library's body,
+// d_internal_math_atan_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_atan_dbl(
+    double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_atan_pure_dbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_atan_pure_dbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_atan_lib_dbl(_x);
+#endif  // D_MATH_OURS
+}
+
 // 3.3    Two-argument arc-tangent
 //------------------------------------------------------------------------------
-// atan2_c is the angle of (_x, _y) in pure arithmetic, a constant expression
+// atan2_pure is the angle of (_x, _y) in pure arithmetic, a constant expression
 // from C++14: the kernel's pair (section 1.3) rounded once to the family, and
 // the zeros and infinities as C99's Annex F has them - atan2(+-0, x) is +-0
 // for x +0 or positive and +-pi for x -0 or negative; a zero x, or an
@@ -599,7 +710,7 @@ d_internal_math_turns_dbl(
 }
 
 D_MATH_FN double
-d_math_atan2_c_dbl(
+d_internal_math_atan2_pure_dbl(
     double _y,
     double _x
 )
@@ -669,7 +780,7 @@ d_math_atan2_c_dbl(
 }
 
 D_MATH_FN_RT double
-d_math_atan2_dbl(
+d_internal_math_atan2_lib_dbl(
     double _y,
     double _x
 )
@@ -681,6 +792,29 @@ d_math_atan2_dbl(
 #endif
 }
 
+// d_math_atan2_dbl
+//   function: ours, d_internal_math_atan2_pure_dbl, or the C library's body,
+// d_internal_math_atan2_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_atan2_dbl(
+    double _y,
+    double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_atan2_pure_dbl(_y, _x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_atan2_pure_dbl(_y, _x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_atan2_lib_dbl(_y, _x);
+#endif  // D_MATH_OURS
+}
+
 //==============================================================================
 // 4.  THE LONG DOUBLE FAMILY (_ld)
 //==============================================================================
@@ -688,13 +822,13 @@ d_math_atan2_dbl(
 
 // 4.1    Tangent
 //------------------------------------------------------------------------------
-// tan_c is the tangent in pure arithmetic, a constant expression from C++14,
+// tan_pure is the tangent in pure arithmetic, a constant expression from C++14,
 // at every finite argument: the kernel's pair (section 1.1) rounded once to
 // the family (elementary.h's round_pair). NaN and an infinity give NaN; -0
 // stays -0. tan is the C library's.
 
 D_MATH_FN long double
-d_math_tan_c_ldbl(
+d_internal_math_tan_pure_ldbl(
     long double _x
 )
 {
@@ -720,7 +854,7 @@ d_math_tan_c_ldbl(
 }
 
 D_MATH_FN_RT long double
-d_math_tan_ldbl(
+d_internal_math_tan_lib_ldbl(
     long double _x
 )
 {
@@ -731,15 +865,37 @@ d_math_tan_ldbl(
 #endif
 }
 
+// d_math_tan_ldbl
+//   function: ours, d_internal_math_tan_pure_ldbl, or the C library's body,
+// d_internal_math_tan_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER long double
+d_math_tan_ldbl(
+    long double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_tan_pure_ldbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_tan_pure_ldbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_tan_lib_ldbl(_x);
+#endif  // D_MATH_OURS
+}
+
 // 4.2    Arc-tangent
 //------------------------------------------------------------------------------
-// atan_c is the arc-tangent in pure arithmetic, a constant expression from
+// atan_pure is the arc-tangent in pure arithmetic, a constant expression from
 // C++14: the kernel's pair (section 1.2) rounded once to the family. An
 // infinity gives +-pi/2, rounded to the family; NaN gives NaN; -0 stays -0.
 // atan is the C library's.
 
 D_MATH_FN long double
-d_math_atan_c_ldbl(
+d_internal_math_atan_pure_ldbl(
     long double _x
 )
 {
@@ -759,7 +915,7 @@ d_math_atan_c_ldbl(
 }
 
 D_MATH_FN_RT long double
-d_math_atan_ldbl(
+d_internal_math_atan_lib_ldbl(
     long double _x
 )
 {
@@ -770,9 +926,31 @@ d_math_atan_ldbl(
 #endif
 }
 
+// d_math_atan_ldbl
+//   function: ours, d_internal_math_atan_pure_ldbl, or the C library's body,
+// d_internal_math_atan_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER long double
+d_math_atan_ldbl(
+    long double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_atan_pure_ldbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_atan_pure_ldbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_atan_lib_ldbl(_x);
+#endif  // D_MATH_OURS
+}
+
 // 4.3    Two-argument arc-tangent
 //------------------------------------------------------------------------------
-// atan2_c is the angle of (_x, _y) in pure arithmetic, a constant expression
+// atan2_pure is the angle of (_x, _y) in pure arithmetic, a constant expression
 // from C++14: the kernel's pair (section 1.3) rounded once to the family, and
 // the zeros and infinities as C99's Annex F has them - atan2(+-0, x) is +-0
 // for x +0 or positive and +-pi for x -0 or negative; a zero x, or an
@@ -825,7 +1003,7 @@ d_internal_math_turns_ldbl(
 }
 
 D_MATH_FN long double
-d_math_atan2_c_ldbl(
+d_internal_math_atan2_pure_ldbl(
     long double _y,
     long double _x
 )
@@ -895,7 +1073,7 @@ d_math_atan2_c_ldbl(
 }
 
 D_MATH_FN_RT long double
-d_math_atan2_ldbl(
+d_internal_math_atan2_lib_ldbl(
     long double _y,
     long double _x
 )
@@ -905,6 +1083,29 @@ d_math_atan2_ldbl(
 #else
     return atan2l(_y, _x);
 #endif
+}
+
+// d_math_atan2_ldbl
+//   function: ours, d_internal_math_atan2_pure_ldbl, or the C library's body,
+// d_internal_math_atan2_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER long double
+d_math_atan2_ldbl(
+    long double _y,
+    long double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_atan2_pure_ldbl(_y, _x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_atan2_pure_ldbl(_y, _x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_atan2_lib_ldbl(_y, _x);
+#endif  // D_MATH_OURS
 }
 
 
@@ -919,14 +1120,14 @@ d_math_atan2_ldbl(
 
 
 D_MATH_FN float
-d_math_tan_c(
+d_internal_math_tan_pure(
     float _x
 )
 {
-    return d_math_tan_c_f(_x);
+    return d_internal_math_tan_pure_f(_x);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_tan(
     float _x
 )
@@ -935,14 +1136,14 @@ d_math_tan(
 }
 
 D_MATH_FN float
-d_math_atan_c(
+d_internal_math_atan_pure(
     float _x
 )
 {
-    return d_math_atan_c_f(_x);
+    return d_internal_math_atan_pure_f(_x);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_atan(
     float _x
 )
@@ -951,15 +1152,15 @@ d_math_atan(
 }
 
 D_MATH_FN float
-d_math_atan2_c(
+d_internal_math_atan2_pure(
     float _y,
     float _x
 )
 {
-    return d_math_atan2_c_f(_y, _x);
+    return d_internal_math_atan2_pure_f(_y, _x);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_atan2(
     float _y,
     float _x
@@ -969,14 +1170,14 @@ d_math_atan2(
 }
 
 D_MATH_FN double
-d_math_tan_c(
+d_internal_math_tan_pure(
     double _x
 )
 {
-    return d_math_tan_c_dbl(_x);
+    return d_internal_math_tan_pure_dbl(_x);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_tan(
     double _x
 )
@@ -985,14 +1186,14 @@ d_math_tan(
 }
 
 D_MATH_FN double
-d_math_atan_c(
+d_internal_math_atan_pure(
     double _x
 )
 {
-    return d_math_atan_c_dbl(_x);
+    return d_internal_math_atan_pure_dbl(_x);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_atan(
     double _x
 )
@@ -1001,15 +1202,15 @@ d_math_atan(
 }
 
 D_MATH_FN double
-d_math_atan2_c(
+d_internal_math_atan2_pure(
     double _y,
     double _x
 )
 {
-    return d_math_atan2_c_dbl(_y, _x);
+    return d_internal_math_atan2_pure_dbl(_y, _x);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_atan2(
     double _y,
     double _x
@@ -1019,14 +1220,14 @@ d_math_atan2(
 }
 
 D_MATH_FN long double
-d_math_tan_c(
+d_internal_math_tan_pure(
     long double _x
 )
 {
-    return d_math_tan_c_ldbl(_x);
+    return d_internal_math_tan_pure_ldbl(_x);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_tan(
     long double _x
 )
@@ -1035,14 +1236,14 @@ d_math_tan(
 }
 
 D_MATH_FN long double
-d_math_atan_c(
+d_internal_math_atan_pure(
     long double _x
 )
 {
-    return d_math_atan_c_ldbl(_x);
+    return d_internal_math_atan_pure_ldbl(_x);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_atan(
     long double _x
 )
@@ -1051,15 +1252,15 @@ d_math_atan(
 }
 
 D_MATH_FN long double
-d_math_atan2_c(
+d_internal_math_atan2_pure(
     long double _y,
     long double _x
 )
 {
-    return d_math_atan2_c_ldbl(_y, _x);
+    return d_internal_math_atan2_pure_ldbl(_y, _x);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_atan2(
     long double _y,
     long double _x

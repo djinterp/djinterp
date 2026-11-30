@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [c][math]                                                   t_power.c
 *
-*   Conformance harness for c/math/power.h. cbrt_c must be the correctly
+*   Conformance harness for c/math/power.h. cbrt_pure must be the correctly
 * rounded cube root. For float that is checked exactly: |x| must lie strictly
 * between the cubes of the midpoints about the result, each cube taken as an
 * exact long double pair - at one float pattern in 509 across the whole
@@ -20,7 +20,7 @@
 * either side of them, where the approximation cannot decide it and the exact
 * sum must. NaN, the zeros, the infinities and the subnormals, every family.
 *
-*   pow_c must be correctly rounded too. For float, at a million pairs over
+*   pow_pure must be correctly rounded too. For float, at a million pairs over
 * six ranges - x about 1, any x with x^y anywhere in range, integer powers
 * of either sign, x near 1 to a large y, subnormal results, subnormal x -
 * against the double library's pow rounded to float wherever that decides,
@@ -36,14 +36,14 @@
 * the square root, the reciprocal and the least subnormal. Annex F's special
 * values, every family.
 *
-*   hypot_c must be correctly rounded. For float that is checked exactly: the
+*   hypot_pure must be correctly rounded. For float that is checked exactly: the
 * midpoints about the result squared against x^2 + y^2, each exact in long
 * double - at a million pairs over six ranges: any two values, the
 * subnormals among them; y/x from 2^-30 to 1; the smaller about where it
 * stops mattering; both subnormal; x in the top binade; integers, many
 * results exact - and the result within an ulp of hypotf. For double, two
 * million pairs within an ulp of hypot, how many differ printed, and pairs
-* of integers below 2^26 against sqrt_c of their squares' exact sum; for long
+* of integers below 2^26 against sqrt_pure of their squares' exact sum; for long
 * double, in whatever format, a million within an ulp of hypotl and the
 * integers below 2^(P/2 - 1) the same way. Exact, every family, at values
 * from rational arithmetic (tools/edge_values9.py): Pythagorean midpoints,
@@ -52,10 +52,10 @@
 * squares. Annex F's special values, every family.
 *
 *   With the argument "exhaustive" it checks every float, all 2^32 patterns,
-* for cbrt_c, every positive float to the powers 2.5 and -0.3 for pow_c, and
-* every positive float with 1 and with 3/4 of itself for hypot_c (its count
+* for cbrt_pure, every positive float to the powers 2.5 and -0.3 for pow_pure, and
+* every positive float with 1 and with 3/4 of itself for hypot_pure (its count
 * wants a 64-bit long). Compiled as C++, it checks the overloads; from C++14,
-* that cbrt_c, pow_c and hypot_c are constant expressions, for every family,
+* that cbrt_pure, pow_pure and hypot_pure are constant expressions, for every family,
 * with the bits they have at run time. It needs no 64-bit integer - its
 * random numbers come from math_tests_random.h, the same in every build -
 * so that ISO-strict C++98 on a 32-bit target, where dj_math_umax has 32
@@ -69,7 +69,7 @@
 * path:      /tests/djinterp/c/modules/math/t_power.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.11.29
 *******************************************************************************/
 // std
 #include <float.h>   // FLT_MAX, DBL_MAX, LDBL_MAX, LDBL_MANT_DIG
@@ -97,6 +97,15 @@ static float       (*volatile g_hypotf)(float, float)     = hypotf;
 static double      (*volatile g_hypot)(double, double)    = hypot;
 static long double (*volatile g_hypotl)(long double,
                                         long double)      = hypotl;
+
+// the plain forms of the functions C99's library has and C++'s only from
+// C++11: ours before C++11, and where D_CFG_MATH_LIBRARY is 0 (S536)
+#if ( D_MATH_OURS ||                                                          \
+      ( defined(__cplusplus) && !D_ENV_LANG_IS_CPP11_OR_HIGHER ) )
+    #define D_TESTS_PLAIN_C99_IS_OURS 1
+#else
+    #define D_TESTS_PLAIN_C99_IS_OURS 0
+#endif
 
 static long g_checks   = 0;
 static long g_failures = 0;
@@ -251,17 +260,17 @@ d_tests_cbrt_correct_f(float _x, float _r)
 }
 
 // d_tests_float_one
-//   one float: cbrt_c correctly rounded, by the exact check, and within an
+//   one float: cbrt_pure correctly rounded, by the exact check, and within an
 // ulp of cbrtf.
 static void
 d_tests_float_one(float _x)
 {
-    const float r = d_math_cbrt_c_f(_x);
+    const float r = d_internal_math_cbrt_pure_f(_x);
 
     D_TESTS_EXPECT(d_tests_cbrt_correct_f(_x, r),
-                   "f cbrt_c correctly rounded", _x);
+                   "f cbrt_pure correctly rounded", _x);
     D_TESTS_EXPECT(D_TESTS_ULPS_F(r, g_cbrtf(_x)) <= 1.0,
-                   "f cbrt_c within an ulp of cbrtf", _x);
+                   "f cbrt_pure within an ulp of cbrtf", _x);
 
     return;
 }
@@ -326,7 +335,7 @@ d_tests_float(bool _exhaustive)
 }
 
 // d_tests_double
-//   cbrt_c within three ulps of cbrt over random arguments; prints how many
+//   cbrt_pure within three ulps of cbrt over random arguments; prints how many
 // differ at all, and the largest difference.
 static void
 d_tests_double(void)
@@ -353,13 +362,13 @@ d_tests_double(void)
             continue;
         }
 
-        e = D_TESTS_ULPS_D(d_math_cbrt_c_dbl(x), g_cbrt(x));
+        e = D_TESTS_ULPS_D(d_internal_math_cbrt_pure_dbl(x), g_cbrt(x));
         worst = (e > worst) ? e : worst;
         diff += (e > 0.0) ? 1 : 0;
-        D_TESTS_EXPECT(e <= 3.0, "d cbrt_c within three ulps of cbrt", x);
+        D_TESTS_EXPECT(e <= 3.0, "d cbrt_pure within three ulps of cbrt", x);
     }
 
-    printf("double: cbrt_c differs from cbrt at %ld of 3000000 arguments, by "
+    printf("double: cbrt_pure differs from cbrt at %ld of 3000000 arguments, by "
            "%.3g ulps at most\n", diff, worst);
 
     return;
@@ -402,12 +411,12 @@ d_tests_double_edges(void)
 
     for (i = 0; i < (sizeof(roots) / sizeof(roots[0])); ++i)
     {
-        D_TESTS_EXPECT(d_tests_same_dbl(d_math_cbrt_c_dbl(roots[i][0]),
+        D_TESTS_EXPECT(d_tests_same_dbl(d_internal_math_cbrt_pure_dbl(roots[i][0]),
                                       roots[i][1]),
-                       "d cbrt_c correctly rounded", roots[i][0]);
-        D_TESTS_EXPECT(d_tests_same_dbl(d_math_cbrt_c_dbl(-roots[i][0]),
+                       "d cbrt_pure correctly rounded", roots[i][0]);
+        D_TESTS_EXPECT(d_tests_same_dbl(d_internal_math_cbrt_pure_dbl(-roots[i][0]),
                                       -roots[i][1]),
-                       "d cbrt_c correctly rounded, negated", roots[i][0]);
+                       "d cbrt_pure correctly rounded, negated", roots[i][0]);
     }
 
     // n^3 for every n below 2^17 + 2 whose cube a double holds, a stride
@@ -416,31 +425,31 @@ d_tests_double_edges(void)
     {
         const double c = (double)n * (double)n * (double)n;
 
-        D_TESTS_EXPECT(d_tests_same_dbl(d_math_cbrt_c_dbl(c), (double)n),
-                       "d cbrt_c of a perfect cube", c);
-        D_TESTS_EXPECT(d_tests_same_dbl(d_math_cbrt_c_dbl(-c), -(double)n),
-                       "d cbrt_c of a perfect cube, negated", c);
+        D_TESTS_EXPECT(d_tests_same_dbl(d_internal_math_cbrt_pure_dbl(c), (double)n),
+                       "d cbrt_pure of a perfect cube", c);
+        D_TESTS_EXPECT(d_tests_same_dbl(d_internal_math_cbrt_pure_dbl(-c), -(double)n),
+                       "d cbrt_pure of a perfect cube, negated", c);
     }
 
-    D_TESTS_EXPECT(d_tests_same_dbl(d_math_cbrt_c_dbl(2251851353686017.0),
+    D_TESTS_EXPECT(d_tests_same_dbl(d_internal_math_cbrt_pure_dbl(2251851353686017.0),
                                   131073.0),
-                   "d cbrt_c(131073^3)", 0);
+                   "d cbrt_pure(131073^3)", 0);
 
     for (n = -1074; n <= 1023; ++n)
     {
         const double p = ldexp(1.0, (int)n);
-        const double r = d_math_cbrt_c_dbl(p);
+        const double r = d_internal_math_cbrt_pure_dbl(p);
 
         // 2^n's root is 2^(n/3) exactly where 3 divides n
         if ((((n % 3) + 3) % 3) == 0)
         {
             D_TESTS_EXPECT(d_tests_same_dbl(r, ldexp(1.0, (int)(n / 3))),
-                           "d cbrt_c of a power of 8", p);
+                           "d cbrt_pure of a power of 8", p);
         }
         else
         {
             D_TESTS_EXPECT(D_TESTS_ULPS_D(r, g_cbrt(p)) <= 3.0,
-                           "d cbrt_c of a power of 2", p);
+                           "d cbrt_pure of a power of 2", p);
         }
     }
 
@@ -465,11 +474,11 @@ d_tests_long_double(void)
         const int         p = (int)d_tests_below(binades) +
                               (LDBL_MIN_EXP - LDBL_MANT_DIG + 1);
         const long double x = ((i % 2) == 0) ? ldexpl(m, p) : -ldexpl(m, p);
-        const double      e = D_TESTS_ULPS_LD(d_math_cbrt_c_ldbl(x),
+        const double      e = D_TESTS_ULPS_LD(d_internal_math_cbrt_pure_ldbl(x),
                                               g_cbrtl(x));
 
         worst = (e > worst) ? e : worst;
-        D_TESTS_EXPECT(e <= 3.0, "ld cbrt_c within three ulps of cbrtl", x);
+        D_TESTS_EXPECT(e <= 3.0, "ld cbrt_pure within three ulps of cbrtl", x);
     }
 
     // the cubes of the integers to a thousand: exact in any long double
@@ -477,27 +486,27 @@ d_tests_long_double(void)
     {
         const long double n = (long double)i;
 
-        D_TESTS_EXPECT(d_tests_same_ldbl(d_math_cbrt_c_ldbl(n * n * n), n),
-                       "ld cbrt_c of a perfect cube", n);
-        D_TESTS_EXPECT(d_tests_same_ldbl(d_math_cbrt_c_ldbl(-(n * n * n)), -n),
-                       "ld cbrt_c of a perfect cube, negated", n);
+        D_TESTS_EXPECT(d_tests_same_ldbl(d_internal_math_cbrt_pure_ldbl(n * n * n), n),
+                       "ld cbrt_pure of a perfect cube", n);
+        D_TESTS_EXPECT(d_tests_same_ldbl(d_internal_math_cbrt_pure_ldbl(-(n * n * n)), -n),
+                       "ld cbrt_pure of a perfect cube, negated", n);
     }
 
     // the edges: the largest long double and the least subnormal
-    D_TESTS_EXPECT(D_TESTS_ULPS_LD(d_math_cbrt_c_ldbl(LDBL_MAX),
+    D_TESTS_EXPECT(D_TESTS_ULPS_LD(d_internal_math_cbrt_pure_ldbl(LDBL_MAX),
                                    g_cbrtl(LDBL_MAX)) <= 3.0,
-                   "ld cbrt_c(LDBL_MAX)", 0);
-    D_TESTS_EXPECT(D_TESTS_ULPS_LD(d_math_cbrt_c_ldbl(LDBL_MIN * LDBL_EPSILON),
+                   "ld cbrt_pure(LDBL_MAX)", 0);
+    D_TESTS_EXPECT(D_TESTS_ULPS_LD(d_internal_math_cbrt_pure_ldbl(LDBL_MIN * LDBL_EPSILON),
                                    g_cbrtl(LDBL_MIN * LDBL_EPSILON)) <= 3.0,
-                   "ld cbrt_c of the least subnormal", 0);
+                   "ld cbrt_pure of the least subnormal", 0);
 
-    printf("long double: cbrt_c within %.3g ulps of cbrtl\n", worst);
+    printf("long double: cbrt_pure within %.3g ulps of cbrtl\n", worst);
 
     return;
 }
 
 // d_tests_cube_sign_exact
-//   the sign test cbrt_c settles its last bit by: at t + h of few bits, so
+//   the sign test cbrt_pure settles its last bit by: at t + h of few bits, so
 // that (t + h)^3 is exact in any long double, against that cube and the
 // long doubles either side of it - 0, -1 and 1 - where the approximation
 // lies within its error bound of 0 and the exact sum decides.
@@ -542,51 +551,50 @@ d_tests_specials(void)
     volatile double ten   = 10.0;
     volatile float  three = 3.0f;
 
-    D_TESTS_EXPECT( (isnan(d_math_cbrt_c_f(nanf("")))) &&
-                    (isnan(d_math_cbrt_c_dbl(nan("")))) &&
-                    (isnan(d_math_cbrt_c_ldbl(nanl("")))),
-                    "cbrt_c(NaN) is NaN", 0);
-    D_TESTS_EXPECT( (d_tests_same_f(d_math_cbrt_c_f(0.0f), 0.0f)) &&
-                    (d_tests_same_f(d_math_cbrt_c_f(-0.0f), -0.0f)) &&
-                    (d_tests_same_dbl(d_math_cbrt_c_dbl(0.0), 0.0)) &&
-                    (d_tests_same_dbl(d_math_cbrt_c_dbl(-0.0), -0.0)) &&
-                    (d_tests_same_ldbl(d_math_cbrt_c_ldbl(0.0L), 0.0L)) &&
-                    (d_tests_same_ldbl(d_math_cbrt_c_ldbl(-0.0L), -0.0L)),
-                    "cbrt_c of the zeros keeps their sign", 0);
-    D_TESTS_EXPECT( (d_tests_same_f(d_math_cbrt_c_f((float)inf),
+    D_TESTS_EXPECT( (isnan(d_internal_math_cbrt_pure_f(nanf("")))) &&
+                    (isnan(d_internal_math_cbrt_pure_dbl(nan("")))) &&
+                    (isnan(d_internal_math_cbrt_pure_ldbl(nanl("")))),
+                    "cbrt_pure(NaN) is NaN", 0);
+    D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_cbrt_pure_f(0.0f), 0.0f)) &&
+                    (d_tests_same_f(d_internal_math_cbrt_pure_f(-0.0f), -0.0f)) &&
+                    (d_tests_same_dbl(d_internal_math_cbrt_pure_dbl(0.0), 0.0)) &&
+                    (d_tests_same_dbl(d_internal_math_cbrt_pure_dbl(-0.0), -0.0)) &&
+                    (d_tests_same_ldbl(d_internal_math_cbrt_pure_ldbl(0.0L), 0.0L)) &&
+                    (d_tests_same_ldbl(d_internal_math_cbrt_pure_ldbl(-0.0L), -0.0L)),
+                    "cbrt_pure of the zeros keeps their sign", 0);
+    D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_cbrt_pure_f((float)inf),
                                     (float)inf)) &&
-                    (d_tests_same_f(d_math_cbrt_c_f(-(float)inf),
+                    (d_tests_same_f(d_internal_math_cbrt_pure_f(-(float)inf),
                                     -(float)inf)) &&
-                    (d_tests_same_dbl(d_math_cbrt_c_dbl(inf), inf)) &&
-                    (d_tests_same_dbl(d_math_cbrt_c_dbl(-inf), -inf)) &&
-                    (d_tests_same_ldbl(d_math_cbrt_c_ldbl((long double)inf),
+                    (d_tests_same_dbl(d_internal_math_cbrt_pure_dbl(inf), inf)) &&
+                    (d_tests_same_dbl(d_internal_math_cbrt_pure_dbl(-inf), -inf)) &&
+                    (d_tests_same_ldbl(d_internal_math_cbrt_pure_ldbl((long double)inf),
                                      (long double)inf)) &&
-                    (d_tests_same_ldbl(d_math_cbrt_c_ldbl(-(long double)inf),
+                    (d_tests_same_ldbl(d_internal_math_cbrt_pure_ldbl(-(long double)inf),
                                      -(long double)inf)),
-                    "cbrt_c of the infinities", 0);
-    D_TESTS_EXPECT( (d_tests_same_f(d_math_cbrt_c_f(-27.0f), -3.0f)) &&
-                    (d_tests_same_f(d_math_cbrt_c_f(0.125f), 0.5f)) &&
-                    (d_tests_same_dbl(d_math_cbrt_c_dbl(-8.0), -2.0)) &&
-                    (d_tests_same_ldbl(d_math_cbrt_c_ldbl(64.0L), 4.0L)),
-                    "cbrt_c of small cubes", 0);
+                    "cbrt_pure of the infinities", 0);
+    D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_cbrt_pure_f(-27.0f), -3.0f)) &&
+                    (d_tests_same_f(d_internal_math_cbrt_pure_f(0.125f), 0.5f)) &&
+                    (d_tests_same_dbl(d_internal_math_cbrt_pure_dbl(-8.0), -2.0)) &&
+                    (d_tests_same_ldbl(d_internal_math_cbrt_pure_ldbl(64.0L), 4.0L)),
+                    "cbrt_pure of small cubes", 0);
     // the least subnormals: 2^-149's root is 2^(-149/3), not a power of 2
     D_TESTS_EXPECT( (d_tests_cbrt_correct_f(FLT_MIN * FLT_EPSILON,
-                                            d_math_cbrt_c_f(FLT_MIN *
+                                            d_internal_math_cbrt_pure_f(FLT_MIN *
                                                             FLT_EPSILON))) &&
-                    (d_tests_same_dbl(d_math_cbrt_c_dbl(4.9406564584124654e-324),
+                    (d_tests_same_dbl(d_internal_math_cbrt_pure_dbl(4.9406564584124654e-324),
                                     1.7031839360032603e-108)),
-                    "cbrt_c of the least subnormal", 0);
+                    "cbrt_pure of the least subnormal", 0);
 
     // the plain form is the C library's - read through volatiles, so that
     // no compiler folds the call into its own correctly rounded constant -
-    // but in C++ before C++11, which has no cbrt, where it is cbrt_c
-#if ( defined(__cplusplus) &&                                                 \
-      !D_ENV_LANG_IS_CPP11_OR_HIGHER )
+    // but in C++ before C++11, which has no cbrt, where it is cbrt_pure
+#if D_TESTS_PLAIN_C99_IS_OURS
     D_TESTS_EXPECT( (d_tests_same_dbl(d_math_cbrt_dbl(ten),
-                                    d_math_cbrt_c_dbl(ten))) &&
+                                    d_internal_math_cbrt_pure_dbl(ten))) &&
                     (d_tests_same_f(d_math_cbrt_f(three),
-                                    d_math_cbrt_c_f(three))),
-                    "cbrt is cbrt_c before C++11", 0);
+                                    d_internal_math_cbrt_pure_f(three))),
+                    "cbrt is cbrt_pure before C++11", 0);
 #else
     D_TESTS_EXPECT( (d_tests_same_dbl(d_math_cbrt_dbl(ten), g_cbrt(ten))) &&
                     (d_tests_same_f(d_math_cbrt_f(three), g_cbrtf(three))),
@@ -734,7 +742,7 @@ d_tests_pow_args(
 }
 
 // d_tests_pow_float
-//   pow_c correctly rounded, against the double library's reference wherever
+//   pow_pure correctly rounded, against the double library's reference wherever
 // it decides (d_tests_pow_reference_f), and within two ulps of powf: a
 // million argument pairs, in six ranges; with _exhaustive, besides, every
 // positive float to the powers 2.5 and -0.3.
@@ -764,12 +772,12 @@ d_tests_pow_float(
                          &ly);
         x   = (float)lx;
         y   = (float)ly;
-        got = d_math_pow_c_f(x, y);
+        got = d_internal_math_pow_pure_f(x, y);
 
         if (d_tests_pow_reference_f(x, y, &want))
         {
             D_TESTS_EXPECT(d_tests_same_f(got, want),
-                           "f pow_c correctly rounded", x);
+                           "f pow_pure correctly rounded", x);
         }
         else
         {
@@ -777,7 +785,7 @@ d_tests_pow_float(
         }
 
         D_TESTS_EXPECT(D_TESTS_ULPS_F(got, g_powf(x, y)) <= 2.0,
-                       "f pow_c within two ulps of powf", x);
+                       "f pow_pure within two ulps of powf", x);
     }
 
     // every positive float, finite, to two powers
@@ -791,8 +799,8 @@ d_tests_pow_float(
 
         if (d_tests_pow_reference_f(x, 2.5f, &want))
         {
-            D_TESTS_EXPECT(d_tests_same_f(d_math_pow_c_f(x, 2.5f), want),
-                           "f pow_c(x, 2.5) correctly rounded", x);
+            D_TESTS_EXPECT(d_tests_same_f(d_internal_math_pow_pure_f(x, 2.5f), want),
+                           "f pow_pure(x, 2.5) correctly rounded", x);
         }
         else
         {
@@ -801,8 +809,8 @@ d_tests_pow_float(
 
         if (d_tests_pow_reference_f(x, -0.3f, &want))
         {
-            D_TESTS_EXPECT(d_tests_same_f(d_math_pow_c_f(x, -0.3f), want),
-                           "f pow_c(x, -0.3) correctly rounded", x);
+            D_TESTS_EXPECT(d_tests_same_f(d_internal_math_pow_pure_f(x, -0.3f), want),
+                           "f pow_pure(x, -0.3) correctly rounded", x);
         }
         else
         {
@@ -810,14 +818,14 @@ d_tests_pow_float(
         }
     }
 
-    printf("float: pow_c, %ld pairs the double library's pow could not "
+    printf("float: pow_pure, %ld pairs the double library's pow could not "
            "decide\n", undecided);
 
     return;
 }
 
 // d_tests_pow_double
-//   pow_c within two ulps of pow - glibc's is within a little over half an
+//   pow_pure within two ulps of pow - glibc's is within a little over half an
 // ulp - at two million argument pairs in six ranges; how many differ at all
 // printed.
 static void
@@ -845,13 +853,13 @@ d_tests_pow_double(void)
         x   = (double)lx;
         y   = (double)ly;
         lib = g_pow(x, y);
-        e   = D_TESTS_ULPS_D(d_math_pow_c_dbl(x, y), lib);
+        e   = D_TESTS_ULPS_D(d_internal_math_pow_pure_dbl(x, y), lib);
         worst = (e > worst) ? e : worst;
         diff += (e > 0.0) ? 1 : 0;
-        D_TESTS_EXPECT(e <= 2.0, "d pow_c within two ulps of pow", x);
+        D_TESTS_EXPECT(e <= 2.0, "d pow_pure within two ulps of pow", x);
     }
 
-    printf("double: pow_c differs from pow at %ld of 2000000 pairs, by %.3g "
+    printf("double: pow_pure differs from pow at %ld of 2000000 pairs, by %.3g "
            "ulps at most\n", diff, worst);
 
     return;
@@ -999,18 +1007,18 @@ d_tests_pow_edges(void)
 
     for (i = 0; i < (sizeof(powers_d) / sizeof(powers_d[0])); ++i)
     {
-        D_TESTS_EXPECT(d_tests_same_dbl(d_math_pow_c_dbl(powers_d[i][0],
+        D_TESTS_EXPECT(d_tests_same_dbl(d_internal_math_pow_pure_dbl(powers_d[i][0],
                                                    powers_d[i][1]),
                                       powers_d[i][2]),
-                       "d pow_c correctly rounded", powers_d[i][0]);
+                       "d pow_pure correctly rounded", powers_d[i][0]);
     }
 
     for (i = 0; i < (sizeof(powers_f) / sizeof(powers_f[0])); ++i)
     {
-        D_TESTS_EXPECT(d_tests_same_f(d_math_pow_c_f(powers_f[i][0],
+        D_TESTS_EXPECT(d_tests_same_f(d_internal_math_pow_pure_f(powers_f[i][0],
                                                      powers_f[i][1]),
                                       powers_f[i][2]),
-                       "f pow_c correctly rounded", powers_f[i][0]);
+                       "f pow_pure correctly rounded", powers_f[i][0]);
     }
 
     return;
@@ -1069,12 +1077,12 @@ d_tests_pow_exact(void)
         // any double, for its reciprocal
         double         r  = 0.0;
 
-        D_TESTS_EXPECT(d_tests_same_dbl(d_math_pow_c_dbl(x, 2.0), x * x),
-                       "d pow_c(x, 2) exact", x);
-        D_TESTS_EXPECT(d_tests_same_dbl(d_math_pow_c_dbl(-x, 3.0), -(x * x * x)),
-                       "d pow_c(-x, 3) exact", x);
-        D_TESTS_EXPECT(d_tests_same_f(d_math_pow_c_f(xf, 2.0f), square),
-                       "f pow_c(x, 2) correctly rounded", xf);
+        D_TESTS_EXPECT(d_tests_same_dbl(d_internal_math_pow_pure_dbl(x, 2.0), x * x),
+                       "d pow_pure(x, 2) exact", x);
+        D_TESTS_EXPECT(d_tests_same_dbl(d_internal_math_pow_pure_dbl(-x, 3.0), -(x * x * x)),
+                       "d pow_pure(-x, 3) exact", x);
+        D_TESTS_EXPECT(d_tests_same_f(d_internal_math_pow_pure_f(xf, 2.0f), square),
+                       "f pow_pure(x, 2) correctly rounded", xf);
 
         d_tests_pattern_d(&r, 0);
         r = fabs(r);
@@ -1085,8 +1093,8 @@ d_tests_pow_exact(void)
              (r >= DBL_MIN) &&
              (r <= (1.0 / DBL_MIN)) )
         {
-            D_TESTS_EXPECT(d_tests_reciprocal_d(r, d_math_pow_c_dbl(r, -1.0)),
-                           "d pow_c(x, -1) the quotient, rounded once", r);
+            D_TESTS_EXPECT(d_tests_reciprocal_d(r, d_internal_math_pow_pure_dbl(r, -1.0)),
+                           "d pow_pure(x, -1) the quotient, rounded once", r);
         }
     }
 
@@ -1096,10 +1104,10 @@ d_tests_pow_exact(void)
         const double want = (n >= 1024) ? (double)HUGE_VAL
                           : ((n < -1074) ? 0.0 : ldexp(1.0, n));
 
-        D_TESTS_EXPECT(d_tests_same_dbl(d_math_pow_c_dbl(2.0, (double)n), want),
-                       "d pow_c(2, n)", n);
-        D_TESTS_EXPECT(d_tests_same_dbl(d_math_pow_c_dbl(0.5, (double)-n), want),
-                       "d pow_c(1/2, -n)", n);
+        D_TESTS_EXPECT(d_tests_same_dbl(d_internal_math_pow_pure_dbl(2.0, (double)n), want),
+                       "d pow_pure(2, n)", n);
+        D_TESTS_EXPECT(d_tests_same_dbl(d_internal_math_pow_pure_dbl(0.5, (double)-n), want),
+                       "d pow_pure(1/2, -n)", n);
     }
 
     for (n = -155; n <= 130; ++n)
@@ -1107,8 +1115,8 @@ d_tests_pow_exact(void)
         const float want = (n >= 128) ? (float)HUGE_VAL
                          : ((n < -149) ? 0.0f : (float)ldexp(1.0, n));
 
-        D_TESTS_EXPECT(d_tests_same_f(d_math_pow_c_f(2.0f, (float)n), want),
-                       "f pow_c(2, n)", n);
+        D_TESTS_EXPECT(d_tests_same_f(d_internal_math_pow_pure_f(2.0f, (float)n), want),
+                       "f pow_pure(2, n)", n);
     }
 
     // 3^n to 3^33 and 10^n to 10^22, exact in a double and in any long
@@ -1125,36 +1133,36 @@ d_tests_pow_exact(void)
         {
             p3 *= 3.0;
             l3 *= 3.0L;
-            D_TESTS_EXPECT(d_tests_same_dbl(d_math_pow_c_dbl(3.0, (double)n), p3),
-                           "d pow_c(3, n) exact", n);
-            D_TESTS_EXPECT(d_tests_same_ldbl(d_math_pow_c_ldbl(3.0L,
+            D_TESTS_EXPECT(d_tests_same_dbl(d_internal_math_pow_pure_dbl(3.0, (double)n), p3),
+                           "d pow_pure(3, n) exact", n);
+            D_TESTS_EXPECT(d_tests_same_ldbl(d_internal_math_pow_pure_ldbl(3.0L,
                                                            (long double)n),
                                            l3),
-                           "ld pow_c(3, n) exact", n);
+                           "ld pow_pure(3, n) exact", n);
         }
 
         for (n = 1; n <= 22; ++n)
         {
             p10 *= 10.0;
             l10 *= 10.0L;
-            D_TESTS_EXPECT(d_tests_same_dbl(d_math_pow_c_dbl(10.0, (double)n),
+            D_TESTS_EXPECT(d_tests_same_dbl(d_internal_math_pow_pure_dbl(10.0, (double)n),
                                           p10),
-                           "d pow_c(10, n) exact", n);
-            D_TESTS_EXPECT(d_tests_same_ldbl(d_math_pow_c_ldbl(10.0L,
+                           "d pow_pure(10, n) exact", n);
+            D_TESTS_EXPECT(d_tests_same_ldbl(d_internal_math_pow_pure_ldbl(10.0L,
                                                            (long double)n),
                                            l10),
-                           "ld pow_c(10, n) exact", n);
+                           "ld pow_pure(10, n) exact", n);
         }
 
         for (n = 1; n <= 10; ++n)
         {
             f5  *= 5.0f;
             f10 *= 10.0f;
-            D_TESTS_EXPECT(d_tests_same_f(d_math_pow_c_f(5.0f, (float)n), f5),
-                           "f pow_c(5, n) exact", n);
-            D_TESTS_EXPECT(d_tests_same_f(d_math_pow_c_f(10.0f, (float)n),
+            D_TESTS_EXPECT(d_tests_same_f(d_internal_math_pow_pure_f(5.0f, (float)n), f5),
+                           "f pow_pure(5, n) exact", n);
+            D_TESTS_EXPECT(d_tests_same_f(d_internal_math_pow_pure_f(10.0f, (float)n),
                                           f10),
-                           "f pow_c(10, n) exact", n);
+                           "f pow_pure(10, n) exact", n);
         }
     }
 
@@ -1162,7 +1170,7 @@ d_tests_pow_exact(void)
 }
 
 // d_tests_pow_long_double
-//   pow_c within two ulps of powl at a million argument pairs in six
+//   pow_pure within two ulps of powl at a million argument pairs in six
 // ranges; and, in whatever format long double has, the results that lie on
 // a midpoint or a hair past one: t^n with P + 1 bits, from t^(n-1) t
 // rounded once by the multiplication; (1 - e/2)^y and (1 + e)^y, e long
@@ -1189,12 +1197,12 @@ d_tests_pow_long_double(void)
                          LDBL_MANT_DIG,
                          &x,
                          &y);
-        er    = D_TESTS_ULPS_LD(d_math_pow_c_ldbl(x, y), g_powl(x, y));
+        er    = D_TESTS_ULPS_LD(d_internal_math_pow_pure_ldbl(x, y), g_powl(x, y));
         worst = (er > worst) ? er : worst;
-        D_TESTS_EXPECT(er <= 2.0, "ld pow_c within two ulps of powl", x);
+        D_TESTS_EXPECT(er <= 2.0, "ld pow_pure within two ulps of powl", x);
     }
 
-    printf("long double: pow_c within %.3g ulps of powl\n", worst);
+    printf("long double: pow_pure within %.3g ulps of powl\n", worst);
 
     // a midpoint: 3^34, 3^41 or 5^49 in a double's, an x87's or a quad's
     // precision, against 3^33 3, 3^40 3 or 5^48 5 rounded once
@@ -1214,57 +1222,57 @@ d_tests_pow_long_double(void)
             }
 
             power = power * t;
-            D_TESTS_EXPECT(d_tests_same_ldbl(d_math_pow_c_ldbl(t, (long double)n),
+            D_TESTS_EXPECT(d_tests_same_ldbl(d_internal_math_pow_pure_ldbl(t, (long double)n),
                                            power),
-                           "ld pow_c on a midpoint, to even", n);
-            D_TESTS_EXPECT(d_tests_same_ldbl(d_math_pow_c_ldbl(-t,
+                           "ld pow_pure on a midpoint, to even", n);
+            D_TESTS_EXPECT(d_tests_same_ldbl(d_internal_math_pow_pure_ldbl(-t,
                                                            (long double)n),
                                            ((n % 2) == 1) ? -power : power),
-                           "ld pow_c on a midpoint, negative", n);
+                           "ld pow_pure on a midpoint, negative", n);
         }
     }
 
     // a hair past a midpoint: (1 - e/2)^1.5 = 1 - 1.5 (e/2) + (3/8)(e/2)^2,
     // past the midpoint between 1 - e/2 and 1 - e, so 1 - e/2; and so on
-    D_TESTS_EXPECT( (d_tests_same_ldbl(d_math_pow_c_ldbl(below, 1.5L), below)) &&
-                    (d_tests_same_ldbl(d_math_pow_c_ldbl(below, -3.0L),
+    D_TESTS_EXPECT( (d_tests_same_ldbl(d_internal_math_pow_pure_ldbl(below, 1.5L), below)) &&
+                    (d_tests_same_ldbl(d_internal_math_pow_pure_ldbl(below, -3.0L),
                                      1.0L + (2.0L * e))) &&
-                    (d_tests_same_ldbl(d_math_pow_c_ldbl(below, -1.0L), above)) &&
-                    (d_tests_same_ldbl(d_math_pow_c_ldbl(below, 0.5L), below)) &&
-                    (d_tests_same_ldbl(d_math_pow_c_ldbl(above, 1.5L),
+                    (d_tests_same_ldbl(d_internal_math_pow_pure_ldbl(below, -1.0L), above)) &&
+                    (d_tests_same_ldbl(d_internal_math_pow_pure_ldbl(below, 0.5L), below)) &&
+                    (d_tests_same_ldbl(d_internal_math_pow_pure_ldbl(above, 1.5L),
                                      1.0L + (2.0L * e))) &&
-                    (d_tests_same_ldbl(d_math_pow_c_ldbl(above, 2.5L),
+                    (d_tests_same_ldbl(d_internal_math_pow_pure_ldbl(above, 2.5L),
                                      1.0L + (3.0L * e))),
-                    "ld pow_c a hair past a midpoint", 0);
+                    "ld pow_pure a hair past a midpoint", 0);
 
     // the square root and the reciprocal, each rounded once
     for (i = 1; i < 2000; ++i)
     {
         const long double x = (long double)i * 1.0009765625L;
 
-        D_TESTS_EXPECT(d_tests_same_ldbl(d_math_pow_c_ldbl(x, 0.5L),
-                                       d_math_sqrt_c_ldbl(x)),
-                       "ld pow_c(x, 1/2) is sqrt_c", x);
-        D_TESTS_EXPECT(d_tests_same_ldbl(d_math_pow_c_ldbl(x, -1.0L), 1.0L / x),
-                       "ld pow_c(x, -1) the quotient", x);
+        D_TESTS_EXPECT(d_tests_same_ldbl(d_internal_math_pow_pure_ldbl(x, 0.5L),
+                                       d_internal_math_sqrt_pure_ldbl(x)),
+                       "ld pow_pure(x, 1/2) is sqrt_pure", x);
+        D_TESTS_EXPECT(d_tests_same_ldbl(d_internal_math_pow_pure_ldbl(x, -1.0L), 1.0L / x),
+                       "ld pow_pure(x, -1) the quotient", x);
     }
 
     // the least subnormal, as a power of 2 and as a power of 1/2; half of
     // it, a midpoint, to the even 0
     D_TESTS_EXPECT( (d_tests_same_ldbl(
-                         d_math_pow_c_ldbl(2.0L, (long double)(LDBL_MIN_EXP -
+                         d_internal_math_pow_pure_ldbl(2.0L, (long double)(LDBL_MIN_EXP -
                                                              LDBL_MANT_DIG)),
                          LDBL_MIN * LDBL_EPSILON)) &&
                     (d_tests_same_ldbl(
-                         d_math_pow_c_ldbl(0.5L, (long double)(LDBL_MANT_DIG -
+                         d_internal_math_pow_pure_ldbl(0.5L, (long double)(LDBL_MANT_DIG -
                                                              LDBL_MIN_EXP)),
                          LDBL_MIN * LDBL_EPSILON)) &&
                     (d_tests_same_ldbl(
-                         d_math_pow_c_ldbl(2.0L, (long double)(LDBL_MIN_EXP -
+                         d_internal_math_pow_pure_ldbl(2.0L, (long double)(LDBL_MIN_EXP -
                                                              LDBL_MANT_DIG -
                                                              1)),
                          0.0L)),
-                    "ld pow_c at the least subnormal", 0);
+                    "ld pow_pure at the least subnormal", 0);
 
     return;
 }
@@ -1278,63 +1286,63 @@ d_tests_pow_long_double(void)
         const T inf  = (T)HUGE_VAL;                                           \
         const T qnan = (T)nan("");                                            \
                                                                               \
-        D_TESTS_EXPECT( SAME(d_math_pow_c_##S(qnan, (T)0), (T)1) &&           \
-                        SAME(d_math_pow_c_##S(qnan, -(T)0), (T)1) &&          \
-                        SAME(d_math_pow_c_##S((T)1, qnan), (T)1) &&           \
-                        SAME(d_math_pow_c_##S((T)1, inf), (T)1) &&            \
-                        SAME(d_math_pow_c_##S((T)1, -inf), (T)1) &&           \
-                        SAME(d_math_pow_c_##S(inf, (T)0), (T)1) &&            \
-                        SAME(d_math_pow_c_##S(-inf, -(T)0), (T)1),            \
-                        #S " pow_c: x^0 and 1^y are 1", 0);                   \
-        D_TESTS_EXPECT( isnan(d_math_pow_c_##S(qnan, (T)2)) &&                \
-                        isnan(d_math_pow_c_##S((T)2, qnan)) &&                \
-                        isnan(d_math_pow_c_##S(-(T)1, qnan)) &&               \
-                        isnan(d_math_pow_c_##S(-(T)2, (T)0.5)) &&             \
-                        isnan(d_math_pow_c_##S(-(T)3, (T)2.25)),              \
-                        #S " pow_c: NaN, and a negative x to a fraction", 0); \
-        D_TESTS_EXPECT( SAME(d_math_pow_c_##S((T)0, -(T)3), inf) &&           \
-                        SAME(d_math_pow_c_##S(-(T)0, -(T)3), -inf) &&         \
-                        SAME(d_math_pow_c_##S((T)0, -(T)2), inf) &&           \
-                        SAME(d_math_pow_c_##S(-(T)0, -(T)2), inf) &&          \
-                        SAME(d_math_pow_c_##S(-(T)0, -(T)0.5), inf) &&        \
-                        SAME(d_math_pow_c_##S(-(T)0, -inf), inf) &&           \
-                        SAME(d_math_pow_c_##S((T)0, (T)3), (T)0) &&           \
-                        SAME(d_math_pow_c_##S(-(T)0, (T)3), -(T)0) &&         \
-                        SAME(d_math_pow_c_##S(-(T)0, (T)2), (T)0) &&          \
-                        SAME(d_math_pow_c_##S(-(T)0, (T)0.5), (T)0) &&        \
-                        SAME(d_math_pow_c_##S(-(T)0, inf), (T)0) &&           \
-                        SAME(d_math_pow_c_##S(-(T)0, MAXV), (T)0),            \
-                        #S " pow_c: the zeros", 0);                           \
-        D_TESTS_EXPECT( SAME(d_math_pow_c_##S(-(T)1, inf), (T)1) &&           \
-                        SAME(d_math_pow_c_##S(-(T)1, -inf), (T)1) &&          \
-                        SAME(d_math_pow_c_##S(-(T)1, (T)3), -(T)1) &&         \
-                        SAME(d_math_pow_c_##S(-(T)1, MAXV), (T)1) &&          \
-                        SAME(d_math_pow_c_##S((T)0.5, inf), (T)0) &&          \
-                        SAME(d_math_pow_c_##S((T)0.5, -inf), inf) &&          \
-                        SAME(d_math_pow_c_##S(-(T)2, inf), inf) &&            \
-                        SAME(d_math_pow_c_##S(-(T)2, -inf), (T)0),            \
-                        #S " pow_c: |x| about 1 to the infinities", 0);       \
-        D_TESTS_EXPECT( SAME(d_math_pow_c_##S(inf, (T)-0.5), (T)0) &&         \
-                        SAME(d_math_pow_c_##S(inf, (T)3), inf) &&             \
-                        SAME(d_math_pow_c_##S(-inf, -(T)3), -(T)0) &&         \
-                        SAME(d_math_pow_c_##S(-inf, -(T)2), (T)0) &&          \
-                        SAME(d_math_pow_c_##S(-inf, -(T)0.5), (T)0) &&        \
-                        SAME(d_math_pow_c_##S(-inf, (T)3), -inf) &&           \
-                        SAME(d_math_pow_c_##S(-inf, (T)2), inf) &&            \
-                        SAME(d_math_pow_c_##S(-inf, (T)0.5), inf),            \
-                        #S " pow_c: the infinities", 0);                      \
-        D_TESTS_EXPECT( SAME(d_math_pow_c_##S(-(T)2, (T)3), -(T)8) &&         \
-                        SAME(d_math_pow_c_##S(-(T)2, -(T)3), -(T)0.125) &&    \
-                        SAME(d_math_pow_c_##S(-(T)3, (T)2), (T)9) &&          \
-                        SAME(d_math_pow_c_##S((T)7, (T)1), (T)7) &&           \
-                        SAME(d_math_pow_c_##S(-(T)7, (T)1), -(T)7) &&         \
-                        SAME(d_math_pow_c_##S((T)16, (T)0.25), (T)2) &&       \
-                        SAME(d_math_pow_c_##S((T)16, (T)0.75), (T)8) &&       \
-                        SAME(d_math_pow_c_##S((T)8, -(T)1), (T)0.125) &&      \
-                        SAME(d_math_pow_c_##S(MAXV, (T)2), inf) &&            \
-                        SAME(d_math_pow_c_##S(MAXV, -(T)2), (T)0) &&          \
-                        SAME(d_math_pow_c_##S(-MAXV, (T)3), -inf),            \
-                        #S " pow_c: small and large", 0);                     \
+        D_TESTS_EXPECT( SAME(d_internal_math_pow_pure_##S(qnan, (T)0), (T)1) &&           \
+                        SAME(d_internal_math_pow_pure_##S(qnan, -(T)0), (T)1) &&          \
+                        SAME(d_internal_math_pow_pure_##S((T)1, qnan), (T)1) &&           \
+                        SAME(d_internal_math_pow_pure_##S((T)1, inf), (T)1) &&            \
+                        SAME(d_internal_math_pow_pure_##S((T)1, -inf), (T)1) &&           \
+                        SAME(d_internal_math_pow_pure_##S(inf, (T)0), (T)1) &&            \
+                        SAME(d_internal_math_pow_pure_##S(-inf, -(T)0), (T)1),            \
+                        #S " pow_pure: x^0 and 1^y are 1", 0);                   \
+        D_TESTS_EXPECT( isnan(d_internal_math_pow_pure_##S(qnan, (T)2)) &&                \
+                        isnan(d_internal_math_pow_pure_##S((T)2, qnan)) &&                \
+                        isnan(d_internal_math_pow_pure_##S(-(T)1, qnan)) &&               \
+                        isnan(d_internal_math_pow_pure_##S(-(T)2, (T)0.5)) &&             \
+                        isnan(d_internal_math_pow_pure_##S(-(T)3, (T)2.25)),              \
+                        #S " pow_pure: NaN, and a negative x to a fraction", 0); \
+        D_TESTS_EXPECT( SAME(d_internal_math_pow_pure_##S((T)0, -(T)3), inf) &&           \
+                        SAME(d_internal_math_pow_pure_##S(-(T)0, -(T)3), -inf) &&         \
+                        SAME(d_internal_math_pow_pure_##S((T)0, -(T)2), inf) &&           \
+                        SAME(d_internal_math_pow_pure_##S(-(T)0, -(T)2), inf) &&          \
+                        SAME(d_internal_math_pow_pure_##S(-(T)0, -(T)0.5), inf) &&        \
+                        SAME(d_internal_math_pow_pure_##S(-(T)0, -inf), inf) &&           \
+                        SAME(d_internal_math_pow_pure_##S((T)0, (T)3), (T)0) &&           \
+                        SAME(d_internal_math_pow_pure_##S(-(T)0, (T)3), -(T)0) &&         \
+                        SAME(d_internal_math_pow_pure_##S(-(T)0, (T)2), (T)0) &&          \
+                        SAME(d_internal_math_pow_pure_##S(-(T)0, (T)0.5), (T)0) &&        \
+                        SAME(d_internal_math_pow_pure_##S(-(T)0, inf), (T)0) &&           \
+                        SAME(d_internal_math_pow_pure_##S(-(T)0, MAXV), (T)0),            \
+                        #S " pow_pure: the zeros", 0);                           \
+        D_TESTS_EXPECT( SAME(d_internal_math_pow_pure_##S(-(T)1, inf), (T)1) &&           \
+                        SAME(d_internal_math_pow_pure_##S(-(T)1, -inf), (T)1) &&          \
+                        SAME(d_internal_math_pow_pure_##S(-(T)1, (T)3), -(T)1) &&         \
+                        SAME(d_internal_math_pow_pure_##S(-(T)1, MAXV), (T)1) &&          \
+                        SAME(d_internal_math_pow_pure_##S((T)0.5, inf), (T)0) &&          \
+                        SAME(d_internal_math_pow_pure_##S((T)0.5, -inf), inf) &&          \
+                        SAME(d_internal_math_pow_pure_##S(-(T)2, inf), inf) &&            \
+                        SAME(d_internal_math_pow_pure_##S(-(T)2, -inf), (T)0),            \
+                        #S " pow_pure: |x| about 1 to the infinities", 0);       \
+        D_TESTS_EXPECT( SAME(d_internal_math_pow_pure_##S(inf, (T)-0.5), (T)0) &&         \
+                        SAME(d_internal_math_pow_pure_##S(inf, (T)3), inf) &&             \
+                        SAME(d_internal_math_pow_pure_##S(-inf, -(T)3), -(T)0) &&         \
+                        SAME(d_internal_math_pow_pure_##S(-inf, -(T)2), (T)0) &&          \
+                        SAME(d_internal_math_pow_pure_##S(-inf, -(T)0.5), (T)0) &&        \
+                        SAME(d_internal_math_pow_pure_##S(-inf, (T)3), -inf) &&           \
+                        SAME(d_internal_math_pow_pure_##S(-inf, (T)2), inf) &&            \
+                        SAME(d_internal_math_pow_pure_##S(-inf, (T)0.5), inf),            \
+                        #S " pow_pure: the infinities", 0);                      \
+        D_TESTS_EXPECT( SAME(d_internal_math_pow_pure_##S(-(T)2, (T)3), -(T)8) &&         \
+                        SAME(d_internal_math_pow_pure_##S(-(T)2, -(T)3), -(T)0.125) &&    \
+                        SAME(d_internal_math_pow_pure_##S(-(T)3, (T)2), (T)9) &&          \
+                        SAME(d_internal_math_pow_pure_##S((T)7, (T)1), (T)7) &&           \
+                        SAME(d_internal_math_pow_pure_##S(-(T)7, (T)1), -(T)7) &&         \
+                        SAME(d_internal_math_pow_pure_##S((T)16, (T)0.25), (T)2) &&       \
+                        SAME(d_internal_math_pow_pure_##S((T)16, (T)0.75), (T)8) &&       \
+                        SAME(d_internal_math_pow_pure_##S((T)8, -(T)1), (T)0.125) &&      \
+                        SAME(d_internal_math_pow_pure_##S(MAXV, (T)2), inf) &&            \
+                        SAME(d_internal_math_pow_pure_##S(MAXV, -(T)2), (T)0) &&          \
+                        SAME(d_internal_math_pow_pure_##S(-MAXV, (T)3), -inf),            \
+                        #S " pow_pure: small and large", 0);                     \
     }
 
 // d_tests_pow_specials
@@ -1352,11 +1360,20 @@ d_tests_pow_specials(void)
 
     // the plain form is the C library's (std::pow in C++, which C++98 has),
     // read through volatiles so that no compiler folds the call
+#if D_MATH_OURS
+    // under D_CFG_MATH_LIBRARY 0, ours
+    D_TESTS_EXPECT( (d_tests_same_dbl(d_math_pow_dbl(ten, third),
+                                    d_internal_math_pow_pure_dbl(ten, third))) &&
+                    (d_tests_same_f(d_math_pow_f(two, (float)third),
+                                    d_internal_math_pow_pure_f(two, (float)third))),
+                    "pow is the C library's", 0);
+#else
     D_TESTS_EXPECT( (d_tests_same_dbl(d_math_pow_dbl(ten, third),
                                     g_pow(ten, third))) &&
                     (d_tests_same_f(d_math_pow_f(two, (float)third),
                                     g_powf(two, (float)third))),
                     "pow is the C library's", 0);
+#endif  // D_MATH_OURS
 
     return;
 }
@@ -1539,7 +1556,7 @@ d_tests_hypot_correct_f(
 }
 
 // d_tests_hypot_float
-//   hypot_c correctly rounded, by the exact check, and within an ulp of
+//   hypot_pure correctly rounded, by the exact check, and within an ulp of
 // hypotf: a million argument pairs in six ranges; with _exhaustive,
 // besides, every positive float with 1 and with the float nearest 3/4 of
 // it.
@@ -1568,12 +1585,12 @@ d_tests_hypot_float(
                            &ly);
         x = (float)lx;
         y = (float)ly;
-        r = d_math_hypot_c_f(x, y);
+        r = d_internal_math_hypot_pure_f(x, y);
 
         D_TESTS_EXPECT(d_tests_hypot_correct_f(x, y, r),
-                       "f hypot_c correctly rounded", x);
+                       "f hypot_pure correctly rounded", x);
         D_TESTS_EXPECT(D_TESTS_ULPS_F(r, g_hypotf(x, y)) <= 1.0,
-                       "f hypot_c within an ulp of hypotf", x);
+                       "f hypot_pure within an ulp of hypotf", x);
         differ += d_tests_same_f(r, g_hypotf(x, y)) ? 0 : 1;
     }
 
@@ -1585,26 +1602,26 @@ d_tests_hypot_float(
         memcpy(&x, &b, sizeof(x));
         D_TESTS_EXPECT(d_tests_hypot_correct_f(x,
                                                1.0f,
-                                               d_math_hypot_c_f(x, 1.0f)),
-                       "f hypot_c(x, 1) correctly rounded", x);
+                                               d_internal_math_hypot_pure_f(x, 1.0f)),
+                       "f hypot_pure(x, 1) correctly rounded", x);
         D_TESTS_EXPECT(d_tests_hypot_correct_f(x,
                                                x * 0.75f,
-                                               d_math_hypot_c_f(x,
+                                               d_internal_math_hypot_pure_f(x,
                                                                 x * 0.75f)),
-                       "f hypot_c(x, 3x/4) correctly rounded", x);
+                       "f hypot_pure(x, 3x/4) correctly rounded", x);
     }
 
-    printf("float: hypot_c differs from hypotf at %ld of 1000000 pairs\n",
+    printf("float: hypot_pure differs from hypotf at %ld of 1000000 pairs\n",
            differ);
 
     return;
 }
 
 // d_tests_hypot_double
-//   hypot_c within an ulp of hypot - glibc's is within one - at two million
+//   hypot_pure within an ulp of hypot - glibc's is within one - at two million
 // argument pairs in six ranges, how many differ at all printed; and, at
 // pairs of integers below 2^26 in a random binade, whose squares' sum is
-// exact in a double, the square root of that sum: sqrt_c's, correctly
+// exact in a double, the square root of that sum: sqrt_pure's, correctly
 // rounded.
 static void
 d_tests_hypot_double(void)
@@ -1628,10 +1645,10 @@ d_tests_hypot_double(void)
                            &ly);
         x = (double)lx;
         y = (double)ly;
-        r = d_math_hypot_c_dbl(x, y);
+        r = d_internal_math_hypot_pure_dbl(x, y);
 
         D_TESTS_EXPECT(D_TESTS_ULPS_D(r, g_hypot(x, y)) <= 1.0,
-                       "d hypot_c within an ulp of hypot", x);
+                       "d hypot_pure within an ulp of hypot", x);
         differ += d_tests_same_dbl(r, g_hypot(x, y)) ? 0 : 1;
     }
 
@@ -1641,14 +1658,14 @@ d_tests_hypot_double(void)
         const double b = (double)d_tests_top(26);
         const int    e = (int)d_tests_below(1800u) - 900;
 
-        D_TESTS_EXPECT(d_tests_same_dbl(d_math_hypot_c_dbl(ldexp(a, e),
+        D_TESTS_EXPECT(d_tests_same_dbl(d_internal_math_hypot_pure_dbl(ldexp(a, e),
                                                      ldexp(b, e)),
-                                      ldexp(d_math_sqrt_c_dbl((a * a) + (b * b)),
+                                      ldexp(d_internal_math_sqrt_pure_dbl((a * a) + (b * b)),
                                             e)),
-                       "d hypot_c of integers, the root of the exact sum", a);
+                       "d hypot_pure of integers, the root of the exact sum", a);
     }
 
-    printf("double: hypot_c differs from hypot at %ld of 2000000 pairs\n",
+    printf("double: hypot_pure differs from hypot at %ld of 2000000 pairs\n",
            differ);
 
     return;
@@ -1669,10 +1686,10 @@ d_tests_hypot_double(void)
             const T want = (ROWS[k][4] < 0) ? (T)HUGE_VAL                     \
                          : (T)LDEXP(ROWS[k][4], (int)ROWS[k][5]);             \
                                                                               \
-            D_TESTS_EXPECT( SAME(d_math_hypot_c_##S(x, y), want) &&           \
-                            SAME(d_math_hypot_c_##S(y, x), want) &&           \
-                            SAME(d_math_hypot_c_##S(-x, y), want) &&          \
-                            SAME(d_math_hypot_c_##S(y, -x), want),            \
+            D_TESTS_EXPECT( SAME(d_internal_math_hypot_pure_##S(x, y), want) &&           \
+                            SAME(d_internal_math_hypot_pure_##S(y, x), want) &&           \
+                            SAME(d_internal_math_hypot_pure_##S(-x, y), want) &&          \
+                            SAME(d_internal_math_hypot_pure_##S(y, -x), want),            \
                             WHAT, (long double)k);                            \
         }                                                                     \
     }
@@ -2036,23 +2053,23 @@ d_tests_hypot_edges(void)
 #endif
 
     D_TESTS_HYPOT_TABLE(float, f, d_tests_same_f, ldexp, floats,
-                        "f hypot_c at an edge value")
+                        "f hypot_pure at an edge value")
     D_TESTS_HYPOT_TABLE(double, dbl, d_tests_same_dbl, ldexp, doubles,
-                        "d hypot_c at an edge value")
+                        "d hypot_pure at an edge value")
 #if ( (LDBL_MANT_DIG == 53) ||                                                \
       (LDBL_MANT_DIG == 64) ||                                                \
       (LDBL_MANT_DIG == 113) )
     D_TESTS_HYPOT_TABLE(long double, ldbl, d_tests_same_ldbl, ldexpl, longs,
-                        "ld hypot_c at an edge value")
+                        "ld hypot_pure at an edge value")
 #endif
 
     return;
 }
 
 // d_tests_hypot_long_double
-//   hypot_c within an ulp of hypotl at a million argument pairs in six
+//   hypot_pure within an ulp of hypotl at a million argument pairs in six
 // ranges, how many differ printed; and at pairs of integers below 2^(P/2 -
-// 1), whose squares' sum is exact in any long double, sqrt_c of that sum.
+// 1), whose squares' sum is exact in any long double, sqrt_pure of that sum.
 static void
 d_tests_hypot_long_double(void)
 {
@@ -2072,10 +2089,10 @@ d_tests_hypot_long_double(void)
                            LDBL_MANT_DIG,
                            &x,
                            &y);
-        r = d_math_hypot_c_ldbl(x, y);
+        r = d_internal_math_hypot_pure_ldbl(x, y);
 
         D_TESTS_EXPECT(D_TESTS_ULPS_LD(r, g_hypotl(x, y)) <= 1.0,
-                       "ld hypot_c within an ulp of hypotl", x);
+                       "ld hypot_pure within an ulp of hypotl", x);
         differ += d_tests_same_ldbl(r, g_hypotl(x, y)) ? 0 : 1;
     }
 
@@ -2088,13 +2105,13 @@ d_tests_hypot_long_double(void)
         const int         e = (int)d_tests_below(2000u) - 1000;
 
         D_TESTS_EXPECT(d_tests_same_ldbl(
-                           d_math_hypot_c_ldbl(ldexpl(a, e), ldexpl(b, e)),
-                           ldexpl(d_math_sqrt_c_ldbl((a * a) + (b * b)), e)),
-                       "ld hypot_c of integers, the root of the exact sum",
+                           d_internal_math_hypot_pure_ldbl(ldexpl(a, e), ldexpl(b, e)),
+                           ldexpl(d_internal_math_sqrt_pure_ldbl((a * a) + (b * b)), e)),
+                       "ld hypot_pure of integers, the root of the exact sum",
                        a);
     }
 
-    printf("long double: hypot_c differs from hypotl at %ld of 1000000 "
+    printf("long double: hypot_pure differs from hypotl at %ld of 1000000 "
            "pairs\n", differ);
 
     return;
@@ -2169,36 +2186,36 @@ d_tests_hypot_sign(void)
         const T inf  = (T)HUGE_VAL;                                           \
         const T qnan = (T)nan("");                                            \
                                                                               \
-        D_TESTS_EXPECT( SAME(d_math_hypot_c_##S(inf, qnan), inf) &&           \
-                        SAME(d_math_hypot_c_##S(qnan, -inf), inf) &&          \
-                        SAME(d_math_hypot_c_##S(-inf, (T)1), inf) &&          \
-                        SAME(d_math_hypot_c_##S((T)0, -inf), inf) &&          \
-                        SAME(d_math_hypot_c_##S(inf, inf), inf),              \
-                        #S " hypot_c: an infinity gives +inf", 0);            \
-        D_TESTS_EXPECT( isnan(d_math_hypot_c_##S(qnan, (T)1)) &&              \
-                        isnan(d_math_hypot_c_##S((T)0, qnan)) &&              \
-                        isnan(d_math_hypot_c_##S(qnan, qnan)),                \
-                        #S " hypot_c: NaN gives NaN", 0);                     \
-        D_TESTS_EXPECT( SAME(d_math_hypot_c_##S(-(T)3, (T)0), (T)3) &&        \
-                        SAME(d_math_hypot_c_##S((T)0, -(T)3), (T)3) &&        \
-                        SAME(d_math_hypot_c_##S(-(T)0, -(T)0), (T)0) &&       \
-                        SAME(d_math_hypot_c_##S((T)0, -(T)0), (T)0) &&        \
-                        SAME(d_math_hypot_c_##S(-LEAST, -(T)0), LEAST) &&     \
-                        SAME(d_math_hypot_c_##S(-MAXV, (T)0), MAXV),          \
-                        #S " hypot_c: x and a zero is |x|", 0);               \
-        D_TESTS_EXPECT( SAME(d_math_hypot_c_##S((T)3, (T)4), (T)5) &&         \
-                        SAME(d_math_hypot_c_##S(-(T)4, -(T)3), (T)5) &&       \
-                        SAME(d_math_hypot_c_##S((T)5, -(T)12), (T)13) &&      \
-                        SAME(d_math_hypot_c_##S(MAXV, MAXV), inf) &&          \
-                        SAME(d_math_hypot_c_##S(MAXV, (T)1), MAXV) &&         \
-                        SAME(d_math_hypot_c_##S(-LEAST, LEAST), LEAST) &&     \
-                        SAME(d_math_hypot_c_##S((T)1, LEAST), (T)1),          \
-                        #S " hypot_c: small and large", 0);                   \
+        D_TESTS_EXPECT( SAME(d_internal_math_hypot_pure_##S(inf, qnan), inf) &&           \
+                        SAME(d_internal_math_hypot_pure_##S(qnan, -inf), inf) &&          \
+                        SAME(d_internal_math_hypot_pure_##S(-inf, (T)1), inf) &&          \
+                        SAME(d_internal_math_hypot_pure_##S((T)0, -inf), inf) &&          \
+                        SAME(d_internal_math_hypot_pure_##S(inf, inf), inf),              \
+                        #S " hypot_pure: an infinity gives +inf", 0);            \
+        D_TESTS_EXPECT( isnan(d_internal_math_hypot_pure_##S(qnan, (T)1)) &&              \
+                        isnan(d_internal_math_hypot_pure_##S((T)0, qnan)) &&              \
+                        isnan(d_internal_math_hypot_pure_##S(qnan, qnan)),                \
+                        #S " hypot_pure: NaN gives NaN", 0);                     \
+        D_TESTS_EXPECT( SAME(d_internal_math_hypot_pure_##S(-(T)3, (T)0), (T)3) &&        \
+                        SAME(d_internal_math_hypot_pure_##S((T)0, -(T)3), (T)3) &&        \
+                        SAME(d_internal_math_hypot_pure_##S(-(T)0, -(T)0), (T)0) &&       \
+                        SAME(d_internal_math_hypot_pure_##S((T)0, -(T)0), (T)0) &&        \
+                        SAME(d_internal_math_hypot_pure_##S(-LEAST, -(T)0), LEAST) &&     \
+                        SAME(d_internal_math_hypot_pure_##S(-MAXV, (T)0), MAXV),          \
+                        #S " hypot_pure: x and a zero is |x|", 0);               \
+        D_TESTS_EXPECT( SAME(d_internal_math_hypot_pure_##S((T)3, (T)4), (T)5) &&         \
+                        SAME(d_internal_math_hypot_pure_##S(-(T)4, -(T)3), (T)5) &&       \
+                        SAME(d_internal_math_hypot_pure_##S((T)5, -(T)12), (T)13) &&      \
+                        SAME(d_internal_math_hypot_pure_##S(MAXV, MAXV), inf) &&          \
+                        SAME(d_internal_math_hypot_pure_##S(MAXV, (T)1), MAXV) &&         \
+                        SAME(d_internal_math_hypot_pure_##S(-LEAST, LEAST), LEAST) &&     \
+                        SAME(d_internal_math_hypot_pure_##S((T)1, LEAST), (T)1),          \
+                        #S " hypot_pure: small and large", 0);                   \
     }
 
 // d_tests_hypot_specials
 //   every family's special values; the plain form, the library's, but in
-// C++ before C++11, which has no hypot, where it is hypot_c.
+// C++ before C++11, which has no hypot, where it is hypot_pure.
 static void
 d_tests_hypot_specials(void)
 {
@@ -2213,13 +2230,12 @@ d_tests_hypot_specials(void)
     D_TESTS_HYPOT_SPECIALS(long double, ldbl, d_tests_same_ldbl, LDBL_MAX,
                            LDBL_MIN * LDBL_EPSILON)
 
-#if ( defined(__cplusplus) &&                                                 \
-      !D_ENV_LANG_IS_CPP11_OR_HIGHER )
+#if D_TESTS_PLAIN_C99_IS_OURS
     D_TESTS_EXPECT( (d_tests_same_dbl(d_math_hypot_dbl(ten, third),
-                                    d_math_hypot_c_dbl(ten, third))) &&
+                                    d_internal_math_hypot_pure_dbl(ten, third))) &&
                     (d_tests_same_f(d_math_hypot_f(two, (float)third),
-                                    d_math_hypot_c_f(two, (float)third))),
-                    "hypot is hypot_c before C++11", 0);
+                                    d_internal_math_hypot_pure_f(two, (float)third))),
+                    "hypot is hypot_pure before C++11", 0);
 #else
     D_TESTS_EXPECT( (d_tests_same_dbl(d_math_hypot_dbl(ten, third),
                                     g_hypot(ten, third))) &&
@@ -2238,33 +2254,33 @@ d_tests_hypot_specials(void)
 static void
 d_tests_overloads(void)
 {
-    D_TESTS_EXPECT( (d_tests_same_f(d_math_cbrt_c_dbl(3.0f),
-                                    d_math_cbrt_c_f(3.0f))) &&
-                    (d_tests_same_dbl(d_math_cbrt_c_dbl(3.0),
-                                    d_math_cbrt_c_dbl(3.0))) &&
-                    (d_tests_same_ldbl(d_math_cbrt_c_dbl(3.0L),
-                                     d_math_cbrt_c_ldbl(3.0L))) &&
+    D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_cbrt_pure_dbl(3.0f),
+                                    d_internal_math_cbrt_pure_f(3.0f))) &&
+                    (d_tests_same_dbl(d_internal_math_cbrt_pure_dbl(3.0),
+                                    d_internal_math_cbrt_pure_dbl(3.0))) &&
+                    (d_tests_same_ldbl(d_internal_math_cbrt_pure_dbl(3.0L),
+                                     d_internal_math_cbrt_pure_ldbl(3.0L))) &&
                     (d_tests_same_dbl(d_math_cbrt_dbl(3.0), d_math_cbrt_dbl(3.0))) &&
                     (d_tests_same_ldbl(d_math_cbrt_dbl(3.0L),
                                      d_math_cbrt_ldbl(3.0L))),
                     "the C++ overloads are the families' functions", 0);
-    D_TESTS_EXPECT( (d_tests_same_f(d_math_pow_c_dbl(3.0f, 2.5f),
-                                    d_math_pow_c_f(3.0f, 2.5f))) &&
-                    (d_tests_same_dbl(d_math_pow_c_dbl(3.0, 2.5),
-                                    d_math_pow_c_dbl(3.0, 2.5))) &&
-                    (d_tests_same_ldbl(d_math_pow_c_dbl(3.0L, 2.5L),
-                                     d_math_pow_c_ldbl(3.0L, 2.5L))) &&
+    D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_pow_pure_dbl(3.0f, 2.5f),
+                                    d_internal_math_pow_pure_f(3.0f, 2.5f))) &&
+                    (d_tests_same_dbl(d_internal_math_pow_pure_dbl(3.0, 2.5),
+                                    d_internal_math_pow_pure_dbl(3.0, 2.5))) &&
+                    (d_tests_same_ldbl(d_internal_math_pow_pure_dbl(3.0L, 2.5L),
+                                     d_internal_math_pow_pure_ldbl(3.0L, 2.5L))) &&
                     (d_tests_same_dbl(d_math_pow_dbl(3.0, 2.5),
                                     d_math_pow_dbl(3.0, 2.5))) &&
                     (d_tests_same_ldbl(d_math_pow_dbl(3.0L, 2.5L),
                                      d_math_pow_ldbl(3.0L, 2.5L))),
                     "the C++ overloads of pow are the families' functions", 0);
-    D_TESTS_EXPECT( (d_tests_same_f(d_math_hypot_c_dbl(3.0f, 2.5f),
-                                    d_math_hypot_c_f(3.0f, 2.5f))) &&
-                    (d_tests_same_dbl(d_math_hypot_c_dbl(3.0, 2.5),
-                                    d_math_hypot_c_dbl(3.0, 2.5))) &&
-                    (d_tests_same_ldbl(d_math_hypot_c_dbl(3.0L, 2.5L),
-                                     d_math_hypot_c_ldbl(3.0L, 2.5L))) &&
+    D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_hypot_pure_dbl(3.0f, 2.5f),
+                                    d_internal_math_hypot_pure_f(3.0f, 2.5f))) &&
+                    (d_tests_same_dbl(d_internal_math_hypot_pure_dbl(3.0, 2.5),
+                                    d_internal_math_hypot_pure_dbl(3.0, 2.5))) &&
+                    (d_tests_same_ldbl(d_internal_math_hypot_pure_dbl(3.0L, 2.5L),
+                                     d_internal_math_hypot_pure_ldbl(3.0L, 2.5L))) &&
                     (d_tests_same_dbl(d_math_hypot_dbl(3.0, 2.5),
                                     d_math_hypot_dbl(3.0, 2.5))) &&
                     (d_tests_same_ldbl(d_math_hypot_dbl(3.0L, 2.5L),
@@ -2280,96 +2296,96 @@ d_tests_overloads(void)
 #if ( defined(__cplusplus) &&                                                 \
       (__cplusplus >= 201402L) )
 
-// from C++14, cbrt_c is a constant expression: every family, the edges and
+// from C++14, cbrt_pure is a constant expression: every family, the edges and
 // the specials among them
-static constexpr float       g_ccbrt_f   = d_math_cbrt_c_f(3.0f);
-static constexpr double      g_ccbrt_d   = d_math_cbrt_c_dbl(10.0);
-static constexpr long double g_ccbrt_ld  = d_math_cbrt_c_ldbl(2.0L);
+static constexpr float       g_ccbrt_f   = d_internal_math_cbrt_pure_f(3.0f);
+static constexpr double      g_ccbrt_d   = d_internal_math_cbrt_pure_dbl(10.0);
+static constexpr long double g_ccbrt_ld  = d_internal_math_cbrt_pure_ldbl(2.0L);
 static constexpr double      g_ccbrt_top =
-    d_math_cbrt_c_dbl(1.7976931348623157e308);
+    d_internal_math_cbrt_pure_dbl(1.7976931348623157e308);
 static constexpr double      g_ccbrt_sub =
-    d_math_cbrt_c_dbl(4.9406564584124654e-324);
-static constexpr double      g_ccbrt_mid = d_math_cbrt_c_dbl(2.3790087208658548);
+    d_internal_math_cbrt_pure_dbl(4.9406564584124654e-324);
+static constexpr double      g_ccbrt_mid = d_internal_math_cbrt_pure_dbl(2.3790087208658548);
 static constexpr float       g_ccbrt_fsub =
-    d_math_cbrt_c_f(1.40129846e-45f);
-static constexpr long double g_ccbrt_ldtop = d_math_cbrt_c_ldbl(LDBL_MAX);
+    d_internal_math_cbrt_pure_f(1.40129846e-45f);
+static constexpr long double g_ccbrt_ldtop = d_internal_math_cbrt_pure_ldbl(LDBL_MAX);
 
-static_assert(d_math_cbrt_c_dbl(27.0) == 3.0, "cbrt_c(27) is 3");
-static_assert(d_math_cbrt_c_dbl(-0.125) == -0.5, "cbrt_c(-1/8) is -1/2");
-static_assert(d_math_cbrt_c_dbl(2.0) == (double)1.2599210498948732,
-              "cbrt_c(2), correctly rounded");
-static_assert(d_math_cbrt_c_dbl(1e-300) == (double)1e-100,
-              "cbrt_c(1e-300), correctly rounded");
-static_assert(d_math_cbrt_c_dbl(8.0) == 2.0, "cbrt_c(8) is 2");
-static_assert(d_math_cbrt_c_dbl(64.0f) == 4.0f, "the C++ overloads, float");
+static_assert(d_internal_math_cbrt_pure_dbl(27.0) == 3.0, "cbrt_pure(27) is 3");
+static_assert(d_internal_math_cbrt_pure_dbl(-0.125) == -0.5, "cbrt_pure(-1/8) is -1/2");
+static_assert(d_internal_math_cbrt_pure_dbl(2.0) == (double)1.2599210498948732,
+              "cbrt_pure(2), correctly rounded");
+static_assert(d_internal_math_cbrt_pure_dbl(1e-300) == (double)1e-100,
+              "cbrt_pure(1e-300), correctly rounded");
+static_assert(d_internal_math_cbrt_pure_dbl(8.0) == 2.0, "cbrt_pure(8) is 2");
+static_assert(d_internal_math_cbrt_pure_dbl(64.0f) == 4.0f, "the C++ overloads, float");
 
-// from C++14, pow_c is a constant expression: every family, its exact
+// from C++14, pow_pure is a constant expression: every family, its exact
 // routes, its midpoints, the zeros and infinities among them
-static constexpr double      g_cpow_mid  = d_math_pow_c_dbl(25.0, 11.5);
-static constexpr float       g_cpow_f    = d_math_pow_c_f(4097.0f, 2.0f);
-static constexpr long double g_cpow_ld   = d_math_pow_c_ldbl(3.0L, 2.5L);
-static constexpr double      g_cpow_any  = d_math_pow_c_dbl(1.6075, 2.5);
-static constexpr double      g_cpow_sub  = d_math_pow_c_dbl(2.0, -1074.5);
-static constexpr double      g_cpow_rec  = d_math_pow_c_dbl(10.0, -1.0);
-static constexpr double      g_cpow_neg  = d_math_pow_c_dbl(-7.0, 19.0);
-static constexpr double      g_cpow_root = d_math_pow_c_dbl(1e-300, 0.25);
+static constexpr double      g_cpow_mid  = d_internal_math_pow_pure_dbl(25.0, 11.5);
+static constexpr float       g_cpow_f    = d_internal_math_pow_pure_f(4097.0f, 2.0f);
+static constexpr long double g_cpow_ld   = d_internal_math_pow_pure_ldbl(3.0L, 2.5L);
+static constexpr double      g_cpow_any  = d_internal_math_pow_pure_dbl(1.6075, 2.5);
+static constexpr double      g_cpow_sub  = d_internal_math_pow_pure_dbl(2.0, -1074.5);
+static constexpr double      g_cpow_rec  = d_internal_math_pow_pure_dbl(10.0, -1.0);
+static constexpr double      g_cpow_neg  = d_internal_math_pow_pure_dbl(-7.0, 19.0);
+static constexpr double      g_cpow_root = d_internal_math_pow_pure_dbl(1e-300, 0.25);
 
-static_assert(d_math_pow_c_dbl(2.0, 10.0) == 1024.0, "pow_c(2, 10) is 1024");
-static_assert(d_math_pow_c_dbl(25.0, 11.5) == 11920928955078124.0,
-              "pow_c(25, 11.5), 5^23, a midpoint, to even");
-static_assert(d_math_pow_c_f(4097.0f, 2.0f) == 16785408.0f,
-              "pow_c(4097, 2), a midpoint, to even");
-static_assert(d_math_pow_c_dbl(-2.0, -3.0) == -0.125, "pow_c(-2, -3)");
-static_assert(d_math_pow_c_dbl(-0.0, -3.0) == -(double)HUGE_VAL,
-              "pow_c(-0, -3) is -inf");
-static_assert(d_math_pow_c_dbl(2.0, -1075.0) == 0.0,
-              "pow_c(2, -1075), half the least subnormal, is 0");
-static_assert(d_math_pow_c_dbl(-8.0, 0.5) != d_math_pow_c_dbl(-8.0, 0.5),
-              "pow_c(-8, 1/2) is NaN");
-static_assert(d_math_pow_c_dbl(3.0f, 2.0f) == 9.0f, "the C++ overloads, pow");
-static_assert(d_math_pow_c_dbl((double)NAN, 2.0) !=
-              d_math_pow_c_dbl((double)NAN, 2.0),
-              "pow_c(NaN, 2) is NaN, as a constant");
-static_assert(d_math_pow_c_dbl(2.0, (double)NAN) !=
-              d_math_pow_c_dbl(2.0, (double)NAN),
-              "pow_c(2, NaN) is NaN, as a constant");
+static_assert(d_internal_math_pow_pure_dbl(2.0, 10.0) == 1024.0, "pow_pure(2, 10) is 1024");
+static_assert(d_internal_math_pow_pure_dbl(25.0, 11.5) == 11920928955078124.0,
+              "pow_pure(25, 11.5), 5^23, a midpoint, to even");
+static_assert(d_internal_math_pow_pure_f(4097.0f, 2.0f) == 16785408.0f,
+              "pow_pure(4097, 2), a midpoint, to even");
+static_assert(d_internal_math_pow_pure_dbl(-2.0, -3.0) == -0.125, "pow_pure(-2, -3)");
+static_assert(d_internal_math_pow_pure_dbl(-0.0, -3.0) == -(double)HUGE_VAL,
+              "pow_pure(-0, -3) is -inf");
+static_assert(d_internal_math_pow_pure_dbl(2.0, -1075.0) == 0.0,
+              "pow_pure(2, -1075), half the least subnormal, is 0");
+static_assert(d_internal_math_pow_pure_dbl(-8.0, 0.5) != d_internal_math_pow_pure_dbl(-8.0, 0.5),
+              "pow_pure(-8, 1/2) is NaN");
+static_assert(d_internal_math_pow_pure_dbl(3.0f, 2.0f) == 9.0f, "the C++ overloads, pow");
+static_assert(d_internal_math_pow_pure_dbl((double)NAN, 2.0) !=
+              d_internal_math_pow_pure_dbl((double)NAN, 2.0),
+              "pow_pure(NaN, 2) is NaN, as a constant");
+static_assert(d_internal_math_pow_pure_dbl(2.0, (double)NAN) !=
+              d_internal_math_pow_pure_dbl(2.0, (double)NAN),
+              "pow_pure(2, NaN) is NaN, as a constant");
 
-// from C++14, hypot_c is a constant expression: every family, a midpoint,
+// from C++14, hypot_pure is a constant expression: every family, a midpoint,
 // the overflow, the subnormals, a negligible leg
-static constexpr double      g_chyp_d    = d_math_hypot_c_dbl(1.0, 1.0);
-static constexpr float       g_chyp_f    = d_math_hypot_c_f(16777215.0f,
+static constexpr double      g_chyp_d    = d_internal_math_hypot_pure_dbl(1.0, 1.0);
+static constexpr float       g_chyp_f    = d_internal_math_hypot_pure_f(16777215.0f,
                                                             8192.0f);
-static constexpr long double g_chyp_ld   = d_math_hypot_c_ldbl(2.0L, 3.0L);
+static constexpr long double g_chyp_ld   = d_internal_math_hypot_pure_ldbl(2.0L, 3.0L);
 static constexpr double      g_chyp_mid  =
-    d_math_hypot_c_dbl(9007199254710947.0, 1603346457804.0);
+    d_internal_math_hypot_pure_dbl(9007199254710947.0, 1603346457804.0);
 static constexpr double      g_chyp_top  =
-    d_math_hypot_c_dbl(1.7976931348623157e308, 1.7976931348623157e308);
+    d_internal_math_hypot_pure_dbl(1.7976931348623157e308, 1.7976931348623157e308);
 static constexpr double      g_chyp_sub  =
-    d_math_hypot_c_dbl(4.9406564584124654e-324, 1.4821969375237396e-323);
-static constexpr double      g_chyp_tiny = d_math_hypot_c_dbl(1.0, 1e-10);
+    d_internal_math_hypot_pure_dbl(4.9406564584124654e-324, 1.4821969375237396e-323);
+static constexpr double      g_chyp_tiny = d_internal_math_hypot_pure_dbl(1.0, 1e-10);
 static constexpr long double g_chyp_ldtop =
-    d_math_hypot_c_ldbl(LDBL_MAX, LDBL_MAX / 2.0L);
+    d_internal_math_hypot_pure_ldbl(LDBL_MAX, LDBL_MAX / 2.0L);
 
-static_assert(d_math_hypot_c_dbl(3.0, 4.0) == 5.0, "hypot_c(3, 4) is 5");
-static_assert(d_math_hypot_c_dbl(9007199254710947.0, 1603346457804.0) ==
+static_assert(d_internal_math_hypot_pure_dbl(3.0, 4.0) == 5.0, "hypot_pure(3, 4) is 5");
+static_assert(d_internal_math_hypot_pure_dbl(9007199254710947.0, 1603346457804.0) ==
               9007199397414564.0,
-              "hypot_c on a midpoint, to even");
-static_assert(d_math_hypot_c_f(16777215.0f, 8192.0f) == 16777216.0f,
-              "hypot_c(2^24 - 1, 2^13), a midpoint, to even");
-static_assert(d_math_hypot_c_dbl(-0.0, -0.0) == 0.0, "hypot_c of the zeros");
-static_assert(d_math_hypot_c_dbl(1.0, 1.4901161193847656e-8) == 1.0,
-              "hypot_c(1, 2^-26), a hair short of a midpoint, is 1");
-static_assert(d_math_hypot_c_dbl(1.7976931348623157e308, 1.0) ==
+              "hypot_pure on a midpoint, to even");
+static_assert(d_internal_math_hypot_pure_f(16777215.0f, 8192.0f) == 16777216.0f,
+              "hypot_pure(2^24 - 1, 2^13), a midpoint, to even");
+static_assert(d_internal_math_hypot_pure_dbl(-0.0, -0.0) == 0.0, "hypot_pure of the zeros");
+static_assert(d_internal_math_hypot_pure_dbl(1.0, 1.4901161193847656e-8) == 1.0,
+              "hypot_pure(1, 2^-26), a hair short of a midpoint, is 1");
+static_assert(d_internal_math_hypot_pure_dbl(1.7976931348623157e308, 1.0) ==
               1.7976931348623157e308,
-              "hypot_c(DBL_MAX, 1) is DBL_MAX");
-static_assert(d_math_hypot_c_dbl(5.0f, 12.0f) == 13.0f,
+              "hypot_pure(DBL_MAX, 1) is DBL_MAX");
+static_assert(d_internal_math_hypot_pure_dbl(5.0f, 12.0f) == 13.0f,
               "the C++ overloads, hypot");
-static_assert(d_math_hypot_c_dbl(1.0, (double)NAN) !=
-              d_math_hypot_c_dbl(1.0, (double)NAN),
-              "hypot_c(1, NaN) is NaN, as a constant");
-static_assert(d_math_hypot_c_dbl((double)NAN, -(double)HUGE_VAL) ==
+static_assert(d_internal_math_hypot_pure_dbl(1.0, (double)NAN) !=
+              d_internal_math_hypot_pure_dbl(1.0, (double)NAN),
+              "hypot_pure(1, NaN) is NaN, as a constant");
+static_assert(d_internal_math_hypot_pure_dbl((double)NAN, -(double)HUGE_VAL) ==
               (double)HUGE_VAL,
-              "hypot_c(NaN, -inf) is +inf, as a constant");
+              "hypot_pure(NaN, -inf) is +inf, as a constant");
 
 // d_tests_constant_evaluation
 //   the constants are the run time's results, bit for bit: the arguments
@@ -2399,45 +2415,45 @@ d_tests_constant_evaluation(void)
     volatile long double ld2     = 2.0L;
     volatile double      leg     = 9007199254710947.0;
 
-    D_TESTS_EXPECT( (d_tests_same_f(g_ccbrt_f, d_math_cbrt_c_f(three_f))) &&
-                    (d_tests_same_dbl(g_ccbrt_d, d_math_cbrt_c_dbl(ten_d))) &&
-                    (d_tests_same_ldbl(g_ccbrt_ld, d_math_cbrt_c_ldbl(two_ld))) &&
-                    (d_tests_same_dbl(g_ccbrt_top, d_math_cbrt_c_dbl(top))) &&
-                    (d_tests_same_dbl(g_ccbrt_sub, d_math_cbrt_c_dbl(least))) &&
-                    (d_tests_same_dbl(g_ccbrt_mid, d_math_cbrt_c_dbl(mid))) &&
+    D_TESTS_EXPECT( (d_tests_same_f(g_ccbrt_f, d_internal_math_cbrt_pure_f(three_f))) &&
+                    (d_tests_same_dbl(g_ccbrt_d, d_internal_math_cbrt_pure_dbl(ten_d))) &&
+                    (d_tests_same_ldbl(g_ccbrt_ld, d_internal_math_cbrt_pure_ldbl(two_ld))) &&
+                    (d_tests_same_dbl(g_ccbrt_top, d_internal_math_cbrt_pure_dbl(top))) &&
+                    (d_tests_same_dbl(g_ccbrt_sub, d_internal_math_cbrt_pure_dbl(least))) &&
+                    (d_tests_same_dbl(g_ccbrt_mid, d_internal_math_cbrt_pure_dbl(mid))) &&
                     (d_tests_same_f(g_ccbrt_fsub,
-                                    d_math_cbrt_c_f(fleast))) &&
+                                    d_internal_math_cbrt_pure_f(fleast))) &&
                     (d_tests_same_ldbl(g_ccbrt_ldtop,
-                                     d_math_cbrt_c_ldbl(ldtop))),
+                                     d_internal_math_cbrt_pure_ldbl(ldtop))),
                     "constant evaluation agrees with the run time", 0);
-    D_TESTS_EXPECT( (d_tests_same_dbl(g_cpow_mid, d_math_pow_c_dbl(p25, p11))) &&
-                    (d_tests_same_f(g_cpow_f, d_math_pow_c_f(f4097, 2.0f))) &&
-                    (d_tests_same_ldbl(g_cpow_ld, d_math_pow_c_ldbl(ld3, 2.5L))) &&
-                    (d_tests_same_dbl(g_cpow_any, d_math_pow_c_dbl(super, 2.5))) &&
+    D_TESTS_EXPECT( (d_tests_same_dbl(g_cpow_mid, d_internal_math_pow_pure_dbl(p25, p11))) &&
+                    (d_tests_same_f(g_cpow_f, d_internal_math_pow_pure_f(f4097, 2.0f))) &&
+                    (d_tests_same_ldbl(g_cpow_ld, d_internal_math_pow_pure_ldbl(ld3, 2.5L))) &&
+                    (d_tests_same_dbl(g_cpow_any, d_internal_math_pow_pure_dbl(super, 2.5))) &&
                     (d_tests_same_dbl(g_cpow_sub,
-                                    d_math_pow_c_dbl(two, -1074.5))) &&
-                    (d_tests_same_dbl(g_cpow_rec, d_math_pow_c_dbl(ten, -1.0))) &&
-                    (d_tests_same_dbl(g_cpow_neg, d_math_pow_c_dbl(seven, 19.0))) &&
+                                    d_internal_math_pow_pure_dbl(two, -1074.5))) &&
+                    (d_tests_same_dbl(g_cpow_rec, d_internal_math_pow_pure_dbl(ten, -1.0))) &&
+                    (d_tests_same_dbl(g_cpow_neg, d_internal_math_pow_pure_dbl(seven, 19.0))) &&
                     (d_tests_same_dbl(g_cpow_root,
-                                    d_math_pow_c_dbl(tiny, 0.25))),
-                    "pow_c: constant evaluation agrees with the run time", 0);
-    D_TESTS_EXPECT( (d_tests_same_dbl(g_chyp_d, d_math_hypot_c_dbl(one, one))) &&
+                                    d_internal_math_pow_pure_dbl(tiny, 0.25))),
+                    "pow_pure: constant evaluation agrees with the run time", 0);
+    D_TESTS_EXPECT( (d_tests_same_dbl(g_chyp_d, d_internal_math_hypot_pure_dbl(one, one))) &&
                     (d_tests_same_f(g_chyp_f,
-                                    d_math_hypot_c_f(f24, 8192.0f))) &&
+                                    d_internal_math_hypot_pure_f(f24, 8192.0f))) &&
                     (d_tests_same_ldbl(g_chyp_ld,
-                                     d_math_hypot_c_ldbl(ld2, 3.0L))) &&
+                                     d_internal_math_hypot_pure_ldbl(ld2, 3.0L))) &&
                     (d_tests_same_dbl(g_chyp_mid,
-                                    d_math_hypot_c_dbl(leg, 1603346457804.0))) &&
-                    (d_tests_same_dbl(g_chyp_top, d_math_hypot_c_dbl(top, top))) &&
+                                    d_internal_math_hypot_pure_dbl(leg, 1603346457804.0))) &&
+                    (d_tests_same_dbl(g_chyp_top, d_internal_math_hypot_pure_dbl(top, top))) &&
                     (d_tests_same_dbl(g_chyp_sub,
-                                    d_math_hypot_c_dbl(least,
+                                    d_internal_math_hypot_pure_dbl(least,
                                                    3.0 * least))) &&
                     (d_tests_same_dbl(g_chyp_tiny,
-                                    d_math_hypot_c_dbl(one, 1e-10))) &&
+                                    d_internal_math_hypot_pure_dbl(one, 1e-10))) &&
                     (d_tests_same_ldbl(g_chyp_ldtop,
-                                     d_math_hypot_c_ldbl(ldtop,
+                                     d_internal_math_hypot_pure_ldbl(ldtop,
                                                        ldtop / 2.0L))),
-                    "hypot_c: constant evaluation agrees with the run time",
+                    "hypot_pure: constant evaluation agrees with the run time",
                     0);
 
     return;

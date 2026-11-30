@@ -41,8 +41,9 @@
 #include <math.h>            // expf ... expm1l, HUGE_VAL
 // djinterp
 #include "./dd.h"            // dj_math_dd, d_math_dd_two_sum, ...
-#include "./elementary.h"    // d_internal_math_two_sum_ldbl, *_round_pair
-#include "./float_order.h"   // d_internal_math_*_pow2, *_binade_of
+#include "./elementary.h"    // d_internal_math_two_sum_ldbl,
+                             // _round_pair_*
+#include "./float_order.h"   // d_internal_math_pow2_*, _binade_of_*
 #include "./math_common.h"   // D_MATH_FN
 #include "../../../config/c/modules/math/cfg_exponential.h"  // D_CFG_MATH_*_FAST
 // the parts before this one whose names it uses
@@ -60,7 +61,7 @@
 
 // 3.3    Natural logarithm
 //------------------------------------------------------------------------------
-// log_c is the natural logarithm correctly rounded, in double arithmetic
+// log_pure is the natural logarithm correctly rounded, in double arithmetic
 // alone - no long double and no C library - and a constant expression from
 // C++14 (S424). x = m 2^e, m in [1, 2), a subnormal first lifted by 2^54; i,
 // from 0 to 128, picks the c = 1 + i/128 nearest m, and from c > sqrt(2), i
@@ -81,9 +82,9 @@
 // from one. The bounds hold whether or not the compiler fuses a multiply
 // and an add (math_common.h, section 5). NaN and +inf are their own
 // logarithms, log(+-0) is -inf, a negative x gives NaN, and log(1) is +0.
-// Where double is evaluated wider than double, a 32-bit x87, log_c refuses
+// Where double is evaluated wider than double, a 32-bit x87, log_pure refuses
 // to compile: build with -msse2 -mfpmath=sse (math_common.h,
-// D_MATH_DBL_REFUSE). The plain log is log_c, as ruling 12 has a plain
+// D_MATH_DBL_REFUSE). The plain log is log_pure, as ruling 12 has a plain
 // double function once its correctly rounded form is within about twice the
 // C library's time (S496), but where double is evaluated wider than double,
 // where it is the C library's (S497).
@@ -487,7 +488,7 @@
 
 #ifdef __cplusplus
 // dj_internal_math_ln_table_dbl
-//   struct: the table as a template's static member, as exp_c's is (S420).
+//   struct: the table as a template's static member, as exp_pure's is (S420).
 template <int Unused>
 struct dj_internal_math_ln_table_dbl
 {
@@ -541,7 +542,7 @@ struct dj_internal_math_ln_split_dbl
       ( defined(__cplusplus) && defined(UINT64_MAX) &&                         \
         defined(D_INTERNAL_MATH_HAS_BIT_CAST) ) )
     // D_INTERNAL_MATH_LN_BITS_DBL
-    //   1 where log_c reads a double's bits: in C with a 64-bit integer, by a
+    //   1 where log_pure reads a double's bits: in C with a 64-bit integer, by a
     // union, and in C++ by __builtin_bit_cast, a constant expression. A test
     // may define it 0 first, to take the other path where it is 1.
     #ifndef D_INTERNAL_MATH_LN_BITS_DBL
@@ -887,7 +888,7 @@ d_internal_math_ln_phase2_dbl(
             (1.0 / 1267650600228229401496703205376.0));
 }
 
-// The third phase computes in fixed point, as exp_c's does (section 3.2),
+// The third phase computes in fixed point, as exp_pure's does (section 3.2),
 // with its values and their operations: e ln2 is |128 e| ln2/128 from ln2/128
 // at 240 bits, truncated; |L_i| is held to 224 bits, as digits (below); r =
 // rh + rl exactly, a multiple of 2^-106; log1p(r) by its series, summed
@@ -1152,7 +1153,7 @@ d_internal_math_ln_phase3_dbl(
 // d_internal_math_ln_slow_dbl
 //   log(_x 2^_lift), _x positive, normal and finite, by the second phase
 // and, where it does not decide, the third: the arguments the first leaves.
-// Out of line, so that log_c's common path, inlined into its callers, keeps
+// Out of line, so that log_pure's common path, inlined into its callers, keeps
 // the small frame the first phase needs.
 D_MATH_FN_COLD double
 d_internal_math_ln_slow_dbl(
@@ -1183,12 +1184,12 @@ d_internal_math_ln_of_dbl(
     return one.decided ? one.value : d_internal_math_ln_slow_dbl(_x, _lift);
 }
 
-// d_math_log_c_dbl
+// d_internal_math_log_pure_dbl
 //   log(_x), correctly rounded; see above. A positive normal _x, every
 // double but the rest, is taken in one test (S432); log(1) is +0 as the
 // phases give it.
 D_MATH_FN double
-d_math_log_c_dbl(
+d_internal_math_log_pure_dbl(
     double _x
 )
 {
@@ -1225,21 +1226,43 @@ d_math_log_c_dbl(
     return d_internal_math_ln_of_dbl(_x * lift, -54);
 }
 
-// d_math_log_dbl
-//   log(_x), correctly rounded: log_c; the C library's where double is
+// d_internal_math_log_lib_dbl
+//   log(_x), correctly rounded: log_pure; the C library's where double is
 // evaluated wider than double; see above.
 D_MATH_FN_RT double
-d_math_log_dbl(
+d_internal_math_log_lib_dbl(
     double _x
 )
 {
-#if !D_MATH_DBL_EVAL_WIDE
-    return d_math_log_c_dbl(_x);
+#if !D_MATH_DBL_EVAL_WIDE && !D_MATH_LIBRARY_EVERYWHERE
+    return d_internal_math_log_pure_dbl(_x);
 #elif defined(__cplusplus)
     return std::log(_x);
 #else
     return log(_x);
-#endif  // !D_MATH_DBL_EVAL_WIDE
+#endif  // !D_MATH_DBL_EVAL_WIDE && !D_MATH_LIBRARY_EVERYWHERE
+}
+
+// d_math_log_dbl
+//   function: ours, d_internal_math_log_pure_dbl, or the C library's body,
+// d_internal_math_log_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_log_dbl(
+    double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_log_pure_dbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_log_pure_dbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_log_lib_dbl(_x);
+#endif  // D_MATH_OURS
 }
 
 // log_fast is the natural logarithm within 0.53 of an ulp, at the C
@@ -1256,7 +1279,7 @@ d_math_log_dbl(
 // of degree 4, k LN2H + L1 exact, the result at least 2^-4 there.
 // The bounds hold whether or not the compiler fuses a multiply and an add
 // (chunk 67's record, proofs/). A subnormal, zero, negative, infinite or NaN
-// x, log_c's answer, and log_c's too where the language cannot read a
+// x, log_pure's answer, and log_pure's too where the language cannot read a
 // double's bits (D_INTERNAL_MATH_LN_BITS_DBL); where double is evaluated wider
 // than double, the C library's log. Double alone: no float, long double or
 // C++ overload, and never a constant expression (S501). It is the C
@@ -1918,7 +1941,7 @@ d_math_log_dbl(
 
 #ifdef __cplusplus
 // dj_internal_math_ln_fast_table_dbl
-//   struct: log_fast's table as a template's static member, as log_c's is.
+//   struct: log_fast's table as a template's static member, as log_pure's is.
 template <int Unused>
 struct dj_internal_math_ln_fast_table_dbl
 {
@@ -1941,7 +1964,7 @@ constexpr double dj_internal_math_ln_fast_table_dbl<Unused>::value[640];
 
 // d_internal_math_ln_fast_row_dbl
 //   log_fast's table's row _i, its five values from the pointer returned;
-// in C a function's own table, as log_c's.
+// in C a function's own table, as log_pure's.
 D_MATH_FN_RT const double*
 d_internal_math_ln_fast_row_dbl(
     int _i
@@ -2077,7 +2100,7 @@ d_internal_math_ln_fast_dbl(
     }
 #endif  // D_INTERNAL_MATH_LN_BITS_DBL
 
-    return d_math_log_c_dbl(_x);
+    return d_internal_math_log_pure_dbl(_x);
 }
 #endif  // !D_MATH_DBL_EVAL_WIDE
 
@@ -2137,16 +2160,16 @@ d_math_log_fast_with_dbl(
 
 // 3.4    Base-2 exponential
 //------------------------------------------------------------------------------
-// exp2_c is 2^x in pure arithmetic, a constant expression from C++14: the
+// exp2_pure is 2^x in pure arithmetic, a constant expression from C++14: the
 // kernel's (y + y_lo) 2^k (section 1.3), scaled and rounded once to the
-// family as exp_c's is. 2^x for an integer x is exact; a result past the
+// family as exp_pure's is. 2^x for an integer x is exact; a result past the
 // largest finite value is +inf, one at or below half the least subnormal +0
 // (at half, the tie goes to the even 0); NaN gives NaN. exp2 is the C
 // library's, from C++11 in C++; C++ before it has none, and there exp2 is
-// exp2_c.
+// exp2_pure.
 
 D_MATH_FN double
-d_math_exp2_c_dbl(
+d_internal_math_exp2_pure_dbl(
     double _x
 )
 {
@@ -2175,7 +2198,7 @@ d_math_exp2_c_dbl(
 }
 
 D_MATH_FN_RT double
-d_math_exp2_dbl(
+d_internal_math_exp2_lib_dbl(
     double _x
 )
 {
@@ -2183,24 +2206,46 @@ d_math_exp2_dbl(
     return std::exp2(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no exp2: the pure-arithmetic form serves
-    return d_math_exp2_c_dbl(_x);
+    return d_internal_math_exp2_pure_dbl(_x);
 #else
     return exp2(_x);
 #endif
 }
 
+// d_math_exp2_dbl
+//   function: ours, d_internal_math_exp2_pure_dbl, or the C library's body,
+// d_internal_math_exp2_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_exp2_dbl(
+    double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_exp2_pure_dbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_exp2_pure_dbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_exp2_lib_dbl(_x);
+#endif  // D_MATH_OURS
+}
+
 // 3.5    Base-2 and base-10 logarithms
 //------------------------------------------------------------------------------
-// log2_c and log10_c are the logarithms to bases 2 and 10 in pure
-// arithmetic, constant expressions from C++14: x = m 2^e as log_c finds it,
+// log2_pure and log10_pure are the logarithms to bases 2 and 10 in pure
+// arithmetic, constant expressions from C++14: x = m 2^e as log_pure finds it,
 // and the kernel's log2 or log10 of m 2^e (section 1.4) rounded once to the
-// family. A power of 2 has its exponent as its log2_c, and a power of 10 its
-// own as its log10_c, exactly; both are +0 at 1 and -inf at +-0, +inf stays
+// family. A power of 2 has its exponent as its log2_pure, and a power of 10 its
+// own as its log10_pure, exactly; both are +0 at 1 and -inf at +-0, +inf stays
 // +inf, and a negative value or NaN gives NaN. log2 and log10 are the C
-// library's; C++ before C++11 has no log2, and there log2 is log2_c.
+// library's; C++ before C++11 has no log2, and there log2 is log2_pure.
 
 D_MATH_FN double
-d_math_log2_c_dbl(
+d_internal_math_log2_pure_dbl(
     double _x
 )
 {
@@ -2234,7 +2279,7 @@ d_math_log2_c_dbl(
 }
 
 D_MATH_FN_RT double
-d_math_log2_dbl(
+d_internal_math_log2_lib_dbl(
     double _x
 )
 {
@@ -2242,14 +2287,36 @@ d_math_log2_dbl(
     return std::log2(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no log2: the pure-arithmetic form serves
-    return d_math_log2_c_dbl(_x);
+    return d_internal_math_log2_pure_dbl(_x);
 #else
     return log2(_x);
 #endif
 }
 
+// d_math_log2_dbl
+//   function: ours, d_internal_math_log2_pure_dbl, or the C library's body,
+// d_internal_math_log2_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_log2_dbl(
+    double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_log2_pure_dbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_log2_pure_dbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_log2_lib_dbl(_x);
+#endif  // D_MATH_OURS
+}
+
 D_MATH_FN double
-d_math_log10_c_dbl(
+d_internal_math_log10_pure_dbl(
     double _x
 )
 {
@@ -2283,7 +2350,7 @@ d_math_log10_c_dbl(
 }
 
 D_MATH_FN_RT double
-d_math_log10_dbl(
+d_internal_math_log10_lib_dbl(
     double _x
 )
 {
@@ -2294,17 +2361,39 @@ d_math_log10_dbl(
 #endif
 }
 
+// d_math_log10_dbl
+//   function: ours, d_internal_math_log10_pure_dbl, or the C library's body,
+// d_internal_math_log10_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_log10_dbl(
+    double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_log10_pure_dbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_log10_pure_dbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_log10_lib_dbl(_x);
+#endif  // D_MATH_OURS
+}
+
 // 3.6    Logarithm of 1 + x
 //------------------------------------------------------------------------------
-// log1p_c is log(1 + x) in pure arithmetic, a constant expression from
+// log1p_pure is log(1 + x) in pure arithmetic, a constant expression from
 // C++14: the kernel's pair (section 1.5) rounded once to the family. Below
 // 2^-P in magnitude, P long double's precision, a value is its own - the
 // square's term lies below half its last place - the zeros among them; +inf
 // stays +inf, -1 gives -inf, and a value below -1 or NaN gives NaN. log1p is
-// the C library's; C++ before C++11 has none, and there log1p is log1p_c.
+// the C library's; C++ before C++11 has none, and there log1p is log1p_pure.
 
 D_MATH_FN double
-d_math_log1p_c_dbl(
+d_internal_math_log1p_pure_dbl(
     double _x
 )
 {
@@ -2335,7 +2424,7 @@ d_math_log1p_c_dbl(
 }
 
 D_MATH_FN_RT double
-d_math_log1p_dbl(
+d_internal_math_log1p_lib_dbl(
     double _x
 )
 {
@@ -2343,23 +2432,45 @@ d_math_log1p_dbl(
     return std::log1p(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no log1p: the pure-arithmetic form serves
-    return d_math_log1p_c_dbl(_x);
+    return d_internal_math_log1p_pure_dbl(_x);
 #else
     return log1p(_x);
 #endif
 }
 
+// d_math_log1p_dbl
+//   function: ours, d_internal_math_log1p_pure_dbl, or the C library's body,
+// d_internal_math_log1p_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_log1p_dbl(
+    double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_log1p_pure_dbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_log1p_pure_dbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_log1p_lib_dbl(_x);
+#endif  // D_MATH_OURS
+}
+
 // 3.7    Exponential less 1
 //------------------------------------------------------------------------------
-// expm1_c is e^x - 1 in pure arithmetic, a constant expression from C++14:
+// expm1_pure is e^x - 1 in pure arithmetic, a constant expression from C++14:
 // the kernel's pair (section 1.5) rounded once to the family. Below 2^-P in
 // magnitude a value is its own, the zeros among them; past (P + 2) ln 2 it
-// is exp_c's, the overflow and +inf among them; below -(P + 3) ln 2 it is -1,
+// is exp_pure's, the overflow and +inf among them; below -(P + 3) ln 2 it is -1,
 // -inf among them; NaN gives NaN. expm1 is the C library's; C++ before C++11
-// has none, and there expm1 is expm1_c.
+// has none, and there expm1 is expm1_pure.
 
 D_MATH_FN double
-d_math_expm1_c_dbl(
+d_internal_math_expm1_pure_dbl(
     double _x
 )
 {
@@ -2381,9 +2492,9 @@ d_math_expm1_c_dbl(
     }
 
     // far above 0: the 1 lies below half of e^x's last place; where double
-    // is evaluated wider, the long double kernel's e^x, as exp_c refuses
+    // is evaluated wider, the long double kernel's e^x, as exp_pure refuses
     // there (section 3.2): +inf well past the largest finite result, +inf
-    // among them, so that k fits an int, as chunk 50's exp_c had it
+    // among them, so that k fits an int, as chunk 50's exp_pure had it
     if (x > ((long double)(LDBL_MANT_DIG + 2) * 0.6931L))
     {
 #if D_MATH_DBL_EVAL_WIDE
@@ -2394,7 +2505,7 @@ d_math_expm1_c_dbl(
 
         return d_internal_math_exp_scale_dbl(d_internal_math_exp_split_of_ldbl(x));
 #else
-        return d_math_exp_c_dbl(_x);
+        return d_internal_math_exp_pure_dbl(_x);
 #endif  // D_MATH_DBL_EVAL_WIDE
     }
 
@@ -2407,7 +2518,7 @@ d_math_expm1_c_dbl(
 }
 
 D_MATH_FN_RT double
-d_math_expm1_dbl(
+d_internal_math_expm1_lib_dbl(
     double _x
 )
 {
@@ -2415,10 +2526,32 @@ d_math_expm1_dbl(
     return std::expm1(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no expm1: the pure-arithmetic form serves
-    return d_math_expm1_c_dbl(_x);
+    return d_internal_math_expm1_pure_dbl(_x);
 #else
     return expm1(_x);
 #endif
+}
+
+// d_math_expm1_dbl
+//   function: ours, d_internal_math_expm1_pure_dbl, or the C library's body,
+// d_internal_math_expm1_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_expm1_dbl(
+    double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_expm1_pure_dbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_expm1_pure_dbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_expm1_lib_dbl(_x);
+#endif  // D_MATH_OURS
 }
 
 // the including file's own fusing again

@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/c/modules/math/scalar.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.11.29
 *******************************************************************************/
 
 /*
@@ -86,7 +86,7 @@ TABLE OF CONTENTS
 #include <math.h>              // fabsf ... frexpl, isfinite
 // djinterp
 #include "./math_common.h"     // D_MATH_FN, D_MATH_FN_RT
-#include "./float_order.h"     // d_internal_math_*_pow2, _binade_of
+#include "./float_order.h"     // d_internal_math_pow2_*, _binade_of_*
 
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
@@ -136,16 +136,16 @@ d_internal_math_sign_set_f(
 
 // 1.2    Sign and finiteness
 //------------------------------------------------------------------------------
-// abs_c is |_x|, +0 for either zero, a NaN with its sign cleared; copysign_c
+// abs_pure is |_x|, +0 for either zero, a NaN with its sign cleared; copysign_pure
 // is _x's magnitude with _y's sign, a zero's and a NaN's sign among them;
-// is_finite_c is true for every value but the infinities and NaN. Each is
+// is_finite_pure is true for every value but the infinities and NaN. Each is
 // pure arithmetic, a constant expression from C++14; the plain forms are the
 // C library's fabs, copysign and isfinite, and the two agree bit for bit.
 // C++ before C++11 has no copysign or isfinite, so there those are the _c
 // forms.
 
 D_MATH_FN float
-d_math_abs_c_f(
+d_internal_math_abs_pure_f(
     float _x
 )
 {
@@ -154,7 +154,7 @@ d_math_abs_c_f(
 }
 
 D_MATH_FN float
-d_math_copysign_c_f(
+d_internal_math_copysign_pure_f(
     float _x,
     float _y
 )
@@ -164,7 +164,7 @@ d_math_copysign_c_f(
 }
 
 D_MATH_FN bool
-d_math_is_finite_c_f(
+d_internal_math_is_finite_pure_f(
     float _x
 )
 {
@@ -175,7 +175,7 @@ d_math_is_finite_c_f(
 }
 
 D_MATH_FN_RT float
-d_math_abs_f(
+d_internal_math_abs_lib_f(
     float _x
 )
 {
@@ -186,8 +186,30 @@ d_math_abs_f(
 #endif
 }
 
+// d_math_abs_f
+//   function: ours, d_internal_math_abs_pure_f, or the C library's body,
+// d_internal_math_abs_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_abs_f(
+    float _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_abs_pure_f(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_abs_pure_f(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_abs_lib_f(_x);
+#endif  // D_MATH_OURS
+}
+
 D_MATH_FN_RT float
-d_math_copysign_f(
+d_internal_math_copysign_lib_f(
     float _x,
     float _y
 )
@@ -196,14 +218,37 @@ d_math_copysign_f(
     return std::copysign(_x, _y);
 #elif defined(__cplusplus)
     // C++ before C++11 has no copysign: the pure-arithmetic form serves
-    return d_math_copysign_c_f(_x, _y);
+    return d_internal_math_copysign_pure_f(_x, _y);
 #else
     return copysignf(_x, _y);
 #endif
 }
 
+// d_math_copysign_f
+//   function: ours, d_internal_math_copysign_pure_f, or the C library's body,
+// d_internal_math_copysign_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_copysign_f(
+    float _x,
+    float _y
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_copysign_pure_f(_x, _y);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_copysign_pure_f(_x, _y);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_copysign_lib_f(_x, _y);
+#endif  // D_MATH_OURS
+}
+
 D_MATH_FN_RT bool
-d_math_is_finite_f(
+d_internal_math_is_finite_lib_f(
     float _x
 )
 {
@@ -211,10 +256,32 @@ d_math_is_finite_f(
     return std::isfinite(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no isfinite: the pure-arithmetic form serves
-    return d_math_is_finite_c_f(_x);
+    return d_internal_math_is_finite_pure_f(_x);
 #else
     return (isfinite(_x) != 0);
 #endif
+}
+
+// d_math_is_finite_f
+//   function: ours, d_internal_math_is_finite_pure_f, or the C library's body,
+// d_internal_math_is_finite_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER bool
+d_math_is_finite_f(
+    float _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_is_finite_pure_f(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_is_finite_pure_f(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_is_finite_lib_f(_x);
+#endif  // D_MATH_OURS
 }
 
 // 1.3    The least and the greatest
@@ -404,22 +471,22 @@ d_math_lerp_f(
 
 // 1.5    Powers of two
 //------------------------------------------------------------------------------
-// ldexp_c is _x 2^_n, rounded once - exact but where it overflows or falls
-// among the subnormals - and frexp_c the fraction in [1/2, 1) and exponent
+// ldexp_pure is _x 2^_n, rounded once - exact but where it overflows or falls
+// among the subnormals - and frexp_pure the fraction in [1/2, 1) and exponent
 // _x is made of, the fraction with _x's sign: a zero, an infinity and NaN
 // give themselves and exponent 0. Pure arithmetic, a constant expression
 // from C++14, by float_order.h's exact powers; the plain forms are the C
 // library's ldexp and frexp, exact too, and the two agree bit for bit.
 
 D_MATH_FN float
-d_math_ldexp_c_f(
+d_internal_math_ldexp_pure_f(
     float _x,
     int   _n
 )
 {
     // a zero, an infinity, NaN: itself
     if ( (_x == (float)0) ||
-         (!d_math_is_finite_c_f(_x)) )
+         (!d_internal_math_is_finite_pure_f(_x)) )
     {
         return _x;
     }
@@ -477,14 +544,14 @@ d_math_ldexp_c_f(
 }
 
 D_MATH_FN float
-d_math_frexp_c_f(
+d_internal_math_frexp_pure_f(
     float _x,
     int*  _exponent
 )
 {
     // a zero, an infinity, NaN: itself, exponent 0
     if ( (_x == (float)0) ||
-         (!d_math_is_finite_c_f(_x)) )
+         (!d_internal_math_is_finite_pure_f(_x)) )
     {
         *_exponent = 0;
 
@@ -516,7 +583,7 @@ d_math_frexp_c_f(
 }
 
 D_MATH_FN_RT float
-d_math_ldexp_f(
+d_internal_math_ldexp_lib_f(
     float _x,
     int   _n
 )
@@ -528,8 +595,31 @@ d_math_ldexp_f(
 #endif
 }
 
+// d_math_ldexp_f
+//   function: ours, d_internal_math_ldexp_pure_f, or the C library's body,
+// d_internal_math_ldexp_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_ldexp_f(
+    float _x,
+    int   _n
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_ldexp_pure_f(_x, _n);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_ldexp_pure_f(_x, _n);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_ldexp_lib_f(_x, _n);
+#endif  // D_MATH_OURS
+}
+
 D_MATH_FN_RT float
-d_math_frexp_f(
+d_internal_math_frexp_lib_f(
     float _x,
     int*  _exponent
 )
@@ -539,6 +629,29 @@ d_math_frexp_f(
 #else
     return frexpf(_x, _exponent);
 #endif
+}
+
+// d_math_frexp_f
+//   function: ours, d_internal_math_frexp_pure_f, or the C library's body,
+// d_internal_math_frexp_lib_f, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER float
+d_math_frexp_f(
+    float _x,
+    int*  _exponent
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_frexp_pure_f(_x, _exponent);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_frexp_pure_f(_x, _exponent);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_frexp_lib_f(_x, _exponent);
+#endif  // D_MATH_OURS
 }
 
 //==============================================================================
@@ -580,16 +693,16 @@ d_internal_math_sign_set_dbl(
 
 // 2.2    Sign and finiteness
 //------------------------------------------------------------------------------
-// abs_c is |_x|, +0 for either zero, a NaN with its sign cleared; copysign_c
+// abs_pure is |_x|, +0 for either zero, a NaN with its sign cleared; copysign_pure
 // is _x's magnitude with _y's sign, a zero's and a NaN's sign among them;
-// is_finite_c is true for every value but the infinities and NaN. Each is
+// is_finite_pure is true for every value but the infinities and NaN. Each is
 // pure arithmetic, a constant expression from C++14; the plain forms are the
 // C library's fabs, copysign and isfinite, and the two agree bit for bit.
 // C++ before C++11 has no copysign or isfinite, so there those are the _c
 // forms.
 
 D_MATH_FN double
-d_math_abs_c_dbl(
+d_internal_math_abs_pure_dbl(
     double _x
 )
 {
@@ -598,7 +711,7 @@ d_math_abs_c_dbl(
 }
 
 D_MATH_FN double
-d_math_copysign_c_dbl(
+d_internal_math_copysign_pure_dbl(
     double _x,
     double _y
 )
@@ -608,7 +721,7 @@ d_math_copysign_c_dbl(
 }
 
 D_MATH_FN bool
-d_math_is_finite_c_dbl(
+d_internal_math_is_finite_pure_dbl(
     double _x
 )
 {
@@ -619,7 +732,7 @@ d_math_is_finite_c_dbl(
 }
 
 D_MATH_FN_RT double
-d_math_abs_dbl(
+d_internal_math_abs_lib_dbl(
     double _x
 )
 {
@@ -630,8 +743,30 @@ d_math_abs_dbl(
 #endif
 }
 
+// d_math_abs_dbl
+//   function: ours, d_internal_math_abs_pure_dbl, or the C library's body,
+// d_internal_math_abs_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_abs_dbl(
+    double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_abs_pure_dbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_abs_pure_dbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_abs_lib_dbl(_x);
+#endif  // D_MATH_OURS
+}
+
 D_MATH_FN_RT double
-d_math_copysign_dbl(
+d_internal_math_copysign_lib_dbl(
     double _x,
     double _y
 )
@@ -640,14 +775,37 @@ d_math_copysign_dbl(
     return std::copysign(_x, _y);
 #elif defined(__cplusplus)
     // C++ before C++11 has no copysign: the pure-arithmetic form serves
-    return d_math_copysign_c_dbl(_x, _y);
+    return d_internal_math_copysign_pure_dbl(_x, _y);
 #else
     return copysign(_x, _y);
 #endif
 }
 
+// d_math_copysign_dbl
+//   function: ours, d_internal_math_copysign_pure_dbl, or the C library's body,
+// d_internal_math_copysign_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_copysign_dbl(
+    double _x,
+    double _y
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_copysign_pure_dbl(_x, _y);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_copysign_pure_dbl(_x, _y);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_copysign_lib_dbl(_x, _y);
+#endif  // D_MATH_OURS
+}
+
 D_MATH_FN_RT bool
-d_math_is_finite_dbl(
+d_internal_math_is_finite_lib_dbl(
     double _x
 )
 {
@@ -655,10 +813,32 @@ d_math_is_finite_dbl(
     return std::isfinite(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no isfinite: the pure-arithmetic form serves
-    return d_math_is_finite_c_dbl(_x);
+    return d_internal_math_is_finite_pure_dbl(_x);
 #else
     return (isfinite(_x) != 0);
 #endif
+}
+
+// d_math_is_finite_dbl
+//   function: ours, d_internal_math_is_finite_pure_dbl, or the C library's
+// body, d_internal_math_is_finite_lib_dbl, as D_CFG_MATH_LIBRARY says
+// (math_common.h); ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER bool
+d_math_is_finite_dbl(
+    double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_is_finite_pure_dbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_is_finite_pure_dbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_is_finite_lib_dbl(_x);
+#endif  // D_MATH_OURS
 }
 
 // 2.3    The least and the greatest
@@ -848,22 +1028,22 @@ d_math_lerp_dbl(
 
 // 2.5    Powers of two
 //------------------------------------------------------------------------------
-// ldexp_c is _x 2^_n, rounded once - exact but where it overflows or falls
-// among the subnormals - and frexp_c the fraction in [1/2, 1) and exponent
+// ldexp_pure is _x 2^_n, rounded once - exact but where it overflows or falls
+// among the subnormals - and frexp_pure the fraction in [1/2, 1) and exponent
 // _x is made of, the fraction with _x's sign: a zero, an infinity and NaN
 // give themselves and exponent 0. Pure arithmetic, a constant expression
 // from C++14, by float_order.h's exact powers; the plain forms are the C
 // library's ldexp and frexp, exact too, and the two agree bit for bit.
 
 D_MATH_FN double
-d_math_ldexp_c_dbl(
+d_internal_math_ldexp_pure_dbl(
     double _x,
     int    _n
 )
 {
     // a zero, an infinity, NaN: itself
     if ( (_x == (double)0) ||
-         (!d_math_is_finite_c_dbl(_x)) )
+         (!d_internal_math_is_finite_pure_dbl(_x)) )
     {
         return _x;
     }
@@ -921,14 +1101,14 @@ d_math_ldexp_c_dbl(
 }
 
 D_MATH_FN double
-d_math_frexp_c_dbl(
+d_internal_math_frexp_pure_dbl(
     double _x,
     int*   _exponent
 )
 {
     // a zero, an infinity, NaN: itself, exponent 0
     if ( (_x == (double)0) ||
-         (!d_math_is_finite_c_dbl(_x)) )
+         (!d_internal_math_is_finite_pure_dbl(_x)) )
     {
         *_exponent = 0;
 
@@ -960,7 +1140,7 @@ d_math_frexp_c_dbl(
 }
 
 D_MATH_FN_RT double
-d_math_ldexp_dbl(
+d_internal_math_ldexp_lib_dbl(
     double _x,
     int    _n
 )
@@ -972,8 +1152,31 @@ d_math_ldexp_dbl(
 #endif
 }
 
+// d_math_ldexp_dbl
+//   function: ours, d_internal_math_ldexp_pure_dbl, or the C library's body,
+// d_internal_math_ldexp_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_ldexp_dbl(
+    double _x,
+    int    _n
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_ldexp_pure_dbl(_x, _n);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_ldexp_pure_dbl(_x, _n);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_ldexp_lib_dbl(_x, _n);
+#endif  // D_MATH_OURS
+}
+
 D_MATH_FN_RT double
-d_math_frexp_dbl(
+d_internal_math_frexp_lib_dbl(
     double _x,
     int*   _exponent
 )
@@ -983,6 +1186,29 @@ d_math_frexp_dbl(
 #else
     return frexp(_x, _exponent);
 #endif
+}
+
+// d_math_frexp_dbl
+//   function: ours, d_internal_math_frexp_pure_dbl, or the C library's body,
+// d_internal_math_frexp_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_frexp_dbl(
+    double _x,
+    int*   _exponent
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_frexp_pure_dbl(_x, _exponent);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_frexp_pure_dbl(_x, _exponent);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_frexp_lib_dbl(_x, _exponent);
+#endif  // D_MATH_OURS
 }
 
 //==============================================================================
@@ -1024,16 +1250,16 @@ d_internal_math_sign_set_ldbl(
 
 // 3.2    Sign and finiteness
 //------------------------------------------------------------------------------
-// abs_c is |_x|, +0 for either zero, a NaN with its sign cleared; copysign_c
+// abs_pure is |_x|, +0 for either zero, a NaN with its sign cleared; copysign_pure
 // is _x's magnitude with _y's sign, a zero's and a NaN's sign among them;
-// is_finite_c is true for every value but the infinities and NaN. Each is
+// is_finite_pure is true for every value but the infinities and NaN. Each is
 // pure arithmetic, a constant expression from C++14; the plain forms are the
 // C library's fabs, copysign and isfinite, and the two agree bit for bit.
 // C++ before C++11 has no copysign or isfinite, so there those are the _c
 // forms.
 
 D_MATH_FN long double
-d_math_abs_c_ldbl(
+d_internal_math_abs_pure_ldbl(
     long double _x
 )
 {
@@ -1042,7 +1268,7 @@ d_math_abs_c_ldbl(
 }
 
 D_MATH_FN long double
-d_math_copysign_c_ldbl(
+d_internal_math_copysign_pure_ldbl(
     long double _x,
     long double _y
 )
@@ -1052,7 +1278,7 @@ d_math_copysign_c_ldbl(
 }
 
 D_MATH_FN bool
-d_math_is_finite_c_ldbl(
+d_internal_math_is_finite_pure_ldbl(
     long double _x
 )
 {
@@ -1063,7 +1289,7 @@ d_math_is_finite_c_ldbl(
 }
 
 D_MATH_FN_RT long double
-d_math_abs_ldbl(
+d_internal_math_abs_lib_ldbl(
     long double _x
 )
 {
@@ -1074,8 +1300,30 @@ d_math_abs_ldbl(
 #endif
 }
 
+// d_math_abs_ldbl
+//   function: ours, d_internal_math_abs_pure_ldbl, or the C library's body,
+// d_internal_math_abs_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER long double
+d_math_abs_ldbl(
+    long double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_abs_pure_ldbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_abs_pure_ldbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_abs_lib_ldbl(_x);
+#endif  // D_MATH_OURS
+}
+
 D_MATH_FN_RT long double
-d_math_copysign_ldbl(
+d_internal_math_copysign_lib_ldbl(
     long double _x,
     long double _y
 )
@@ -1084,14 +1332,37 @@ d_math_copysign_ldbl(
     return std::copysign(_x, _y);
 #elif defined(__cplusplus)
     // C++ before C++11 has no copysign: the pure-arithmetic form serves
-    return d_math_copysign_c_ldbl(_x, _y);
+    return d_internal_math_copysign_pure_ldbl(_x, _y);
 #else
     return copysignl(_x, _y);
 #endif
 }
 
+// d_math_copysign_ldbl
+//   function: ours, d_internal_math_copysign_pure_ldbl, or the C library's
+// body, d_internal_math_copysign_lib_ldbl, as D_CFG_MATH_LIBRARY says
+// (math_common.h); ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER long double
+d_math_copysign_ldbl(
+    long double _x,
+    long double _y
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_copysign_pure_ldbl(_x, _y);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_copysign_pure_ldbl(_x, _y);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_copysign_lib_ldbl(_x, _y);
+#endif  // D_MATH_OURS
+}
+
 D_MATH_FN_RT bool
-d_math_is_finite_ldbl(
+d_internal_math_is_finite_lib_ldbl(
     long double _x
 )
 {
@@ -1099,10 +1370,32 @@ d_math_is_finite_ldbl(
     return std::isfinite(_x);
 #elif defined(__cplusplus)
     // C++ before C++11 has no isfinite: the pure-arithmetic form serves
-    return d_math_is_finite_c_ldbl(_x);
+    return d_internal_math_is_finite_pure_ldbl(_x);
 #else
     return (isfinite(_x) != 0);
 #endif
+}
+
+// d_math_is_finite_ldbl
+//   function: ours, d_internal_math_is_finite_pure_ldbl, or the C library's
+// body, d_internal_math_is_finite_lib_ldbl, as D_CFG_MATH_LIBRARY says
+// (math_common.h); ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER bool
+d_math_is_finite_ldbl(
+    long double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_is_finite_pure_ldbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_is_finite_pure_ldbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_is_finite_lib_ldbl(_x);
+#endif  // D_MATH_OURS
 }
 
 // 3.3    The least and the greatest
@@ -1292,22 +1585,22 @@ d_math_lerp_ldbl(
 
 // 3.5    Powers of two
 //------------------------------------------------------------------------------
-// ldexp_c is _x 2^_n, rounded once - exact but where it overflows or falls
-// among the subnormals - and frexp_c the fraction in [1/2, 1) and exponent
+// ldexp_pure is _x 2^_n, rounded once - exact but where it overflows or falls
+// among the subnormals - and frexp_pure the fraction in [1/2, 1) and exponent
 // _x is made of, the fraction with _x's sign: a zero, an infinity and NaN
 // give themselves and exponent 0. Pure arithmetic, a constant expression
 // from C++14, by float_order.h's exact powers; the plain forms are the C
 // library's ldexp and frexp, exact too, and the two agree bit for bit.
 
 D_MATH_FN long double
-d_math_ldexp_c_ldbl(
+d_internal_math_ldexp_pure_ldbl(
     long double _x,
     int         _n
 )
 {
     // a zero, an infinity, NaN: itself
     if ( (_x == (long double)0) ||
-         (!d_math_is_finite_c_ldbl(_x)) )
+         (!d_internal_math_is_finite_pure_ldbl(_x)) )
     {
         return _x;
     }
@@ -1365,14 +1658,14 @@ d_math_ldexp_c_ldbl(
 }
 
 D_MATH_FN long double
-d_math_frexp_c_ldbl(
+d_internal_math_frexp_pure_ldbl(
     long double _x,
     int*        _exponent
 )
 {
     // a zero, an infinity, NaN: itself, exponent 0
     if ( (_x == (long double)0) ||
-         (!d_math_is_finite_c_ldbl(_x)) )
+         (!d_internal_math_is_finite_pure_ldbl(_x)) )
     {
         *_exponent = 0;
 
@@ -1404,7 +1697,7 @@ d_math_frexp_c_ldbl(
 }
 
 D_MATH_FN_RT long double
-d_math_ldexp_ldbl(
+d_internal_math_ldexp_lib_ldbl(
     long double _x,
     int         _n
 )
@@ -1416,8 +1709,31 @@ d_math_ldexp_ldbl(
 #endif
 }
 
+// d_math_ldexp_ldbl
+//   function: ours, d_internal_math_ldexp_pure_ldbl, or the C library's body,
+// d_internal_math_ldexp_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER long double
+d_math_ldexp_ldbl(
+    long double _x,
+    int         _n
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_ldexp_pure_ldbl(_x, _n);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_ldexp_pure_ldbl(_x, _n);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_ldexp_lib_ldbl(_x, _n);
+#endif  // D_MATH_OURS
+}
+
 D_MATH_FN_RT long double
-d_math_frexp_ldbl(
+d_internal_math_frexp_lib_ldbl(
     long double _x,
     int*        _exponent
 )
@@ -1427,6 +1743,29 @@ d_math_frexp_ldbl(
 #else
     return frexpl(_x, _exponent);
 #endif
+}
+
+// d_math_frexp_ldbl
+//   function: ours, d_internal_math_frexp_pure_ldbl, or the C library's body,
+// d_internal_math_frexp_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
+// ours in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER long double
+d_math_frexp_ldbl(
+    long double _x,
+    int*        _exponent
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_frexp_pure_ldbl(_x, _exponent);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_frexp_pure_ldbl(_x, _exponent);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_frexp_lib_ldbl(_x, _exponent);
+#endif  // D_MATH_OURS
 }
 
 
@@ -1441,31 +1780,31 @@ d_math_frexp_ldbl(
 
 
 D_MATH_FN float
-d_math_abs_c(
+d_internal_math_abs_pure(
     float _x
 )
 {
-    return d_math_abs_c_f(_x);
+    return d_internal_math_abs_pure_f(_x);
 }
 
 D_MATH_FN float
-d_math_copysign_c(
+d_internal_math_copysign_pure(
     float _x,
     float _y
 )
 {
-    return d_math_copysign_c_f(_x, _y);
+    return d_internal_math_copysign_pure_f(_x, _y);
 }
 
 D_MATH_FN bool
-d_math_is_finite_c(
+d_internal_math_is_finite_pure(
     float _x
 )
 {
-    return d_math_is_finite_c_f(_x);
+    return d_internal_math_is_finite_pure_f(_x);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_abs(
     float _x
 )
@@ -1473,7 +1812,7 @@ d_math_abs(
     return d_math_abs_f(_x);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_copysign(
     float _x,
     float _y
@@ -1482,7 +1821,7 @@ d_math_copysign(
     return d_math_copysign_f(_x, _y);
 }
 
-D_MATH_FN_RT bool
+D_MATH_FN_EITHER bool
 d_math_is_finite(
     float _x
 )
@@ -1547,24 +1886,24 @@ d_math_lerp(
 }
 
 D_MATH_FN float
-d_math_ldexp_c(
+d_internal_math_ldexp_pure(
     float _x,
     int   _n
 )
 {
-    return d_math_ldexp_c_f(_x, _n);
+    return d_internal_math_ldexp_pure_f(_x, _n);
 }
 
 D_MATH_FN float
-d_math_frexp_c(
+d_internal_math_frexp_pure(
     float _x,
     int*  _exponent
 )
 {
-    return d_math_frexp_c_f(_x, _exponent);
+    return d_internal_math_frexp_pure_f(_x, _exponent);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_ldexp(
     float _x,
     int   _n
@@ -1573,7 +1912,7 @@ d_math_ldexp(
     return d_math_ldexp_f(_x, _n);
 }
 
-D_MATH_FN_RT float
+D_MATH_FN_EITHER float
 d_math_frexp(
     float _x,
     int*  _exponent
@@ -1583,31 +1922,31 @@ d_math_frexp(
 }
 
 D_MATH_FN double
-d_math_abs_c(
+d_internal_math_abs_pure(
     double _x
 )
 {
-    return d_math_abs_c_dbl(_x);
+    return d_internal_math_abs_pure_dbl(_x);
 }
 
 D_MATH_FN double
-d_math_copysign_c(
+d_internal_math_copysign_pure(
     double _x,
     double _y
 )
 {
-    return d_math_copysign_c_dbl(_x, _y);
+    return d_internal_math_copysign_pure_dbl(_x, _y);
 }
 
 D_MATH_FN bool
-d_math_is_finite_c(
+d_internal_math_is_finite_pure(
     double _x
 )
 {
-    return d_math_is_finite_c_dbl(_x);
+    return d_internal_math_is_finite_pure_dbl(_x);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_abs(
     double _x
 )
@@ -1615,7 +1954,7 @@ d_math_abs(
     return d_math_abs_dbl(_x);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_copysign(
     double _x,
     double _y
@@ -1624,7 +1963,7 @@ d_math_copysign(
     return d_math_copysign_dbl(_x, _y);
 }
 
-D_MATH_FN_RT bool
+D_MATH_FN_EITHER bool
 d_math_is_finite(
     double _x
 )
@@ -1689,24 +2028,24 @@ d_math_lerp(
 }
 
 D_MATH_FN double
-d_math_ldexp_c(
+d_internal_math_ldexp_pure(
     double _x,
     int    _n
 )
 {
-    return d_math_ldexp_c_dbl(_x, _n);
+    return d_internal_math_ldexp_pure_dbl(_x, _n);
 }
 
 D_MATH_FN double
-d_math_frexp_c(
+d_internal_math_frexp_pure(
     double _x,
     int*   _exponent
 )
 {
-    return d_math_frexp_c_dbl(_x, _exponent);
+    return d_internal_math_frexp_pure_dbl(_x, _exponent);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_ldexp(
     double _x,
     int    _n
@@ -1715,7 +2054,7 @@ d_math_ldexp(
     return d_math_ldexp_dbl(_x, _n);
 }
 
-D_MATH_FN_RT double
+D_MATH_FN_EITHER double
 d_math_frexp(
     double _x,
     int*   _exponent
@@ -1725,31 +2064,31 @@ d_math_frexp(
 }
 
 D_MATH_FN long double
-d_math_abs_c(
+d_internal_math_abs_pure(
     long double _x
 )
 {
-    return d_math_abs_c_ldbl(_x);
+    return d_internal_math_abs_pure_ldbl(_x);
 }
 
 D_MATH_FN long double
-d_math_copysign_c(
+d_internal_math_copysign_pure(
     long double _x,
     long double _y
 )
 {
-    return d_math_copysign_c_ldbl(_x, _y);
+    return d_internal_math_copysign_pure_ldbl(_x, _y);
 }
 
 D_MATH_FN bool
-d_math_is_finite_c(
+d_internal_math_is_finite_pure(
     long double _x
 )
 {
-    return d_math_is_finite_c_ldbl(_x);
+    return d_internal_math_is_finite_pure_ldbl(_x);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_abs(
     long double _x
 )
@@ -1757,7 +2096,7 @@ d_math_abs(
     return d_math_abs_ldbl(_x);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_copysign(
     long double _x,
     long double _y
@@ -1766,7 +2105,7 @@ d_math_copysign(
     return d_math_copysign_ldbl(_x, _y);
 }
 
-D_MATH_FN_RT bool
+D_MATH_FN_EITHER bool
 d_math_is_finite(
     long double _x
 )
@@ -1831,24 +2170,24 @@ d_math_lerp(
 }
 
 D_MATH_FN long double
-d_math_ldexp_c(
+d_internal_math_ldexp_pure(
     long double _x,
     int         _n
 )
 {
-    return d_math_ldexp_c_ldbl(_x, _n);
+    return d_internal_math_ldexp_pure_ldbl(_x, _n);
 }
 
 D_MATH_FN long double
-d_math_frexp_c(
+d_internal_math_frexp_pure(
     long double _x,
     int*        _exponent
 )
 {
-    return d_math_frexp_c_ldbl(_x, _exponent);
+    return d_internal_math_frexp_pure_ldbl(_x, _exponent);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_ldexp(
     long double _x,
     int         _n
@@ -1857,7 +2196,7 @@ d_math_ldexp(
     return d_math_ldexp_ldbl(_x, _n);
 }
 
-D_MATH_FN_RT long double
+D_MATH_FN_EITHER long double
 d_math_frexp(
     long double _x,
     int*        _exponent
