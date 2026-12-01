@@ -225,6 +225,7 @@ endfunction()
 # djinterp_add_test_executable
 #   Test-flavored wrapper.  Same shape as djinterp_add_executable plus:
 #       - automatically defines D_TESTING=1
+#       - links DTest's C face, djinterp_c_test, where the build has it
 #       - registers the target as a CTest test
 #       - records the target in a global registry so aggregates can find it
 # -----------------------------------------------------------------------------
@@ -284,6 +285,17 @@ function(djinterp_add_test_executable _target)
     if (MSVC)
         target_sources(${_target} PRIVATE
             "${DJINTERP_TESTS_ROOT}/djinterp/msvc_no_dialog.cpp")
+    endif()
+
+    # ---- DTest's C face ----------------------------------------------------
+    #   Every runner reaches test_suite.c: a C one through d_test_run_modules,
+    # a C++ one through run_module, which installs the C face's check sink
+    # while it runs each test (test_suite.h). A leaf that compiles
+    # test_suite.c itself still links: the archive's copy is then never
+    # pulled. A build without the library, such as vparse's own tests, links
+    # what its leaves list.
+    if (TARGET djinterp_c_test)
+        target_link_libraries(${_target} PRIVATE djinterp_c_test)
     endif()
 
     # CTest registration: enables `ctest -R <target>` from the build dir
