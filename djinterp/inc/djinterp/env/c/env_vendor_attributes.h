@@ -28,7 +28,7 @@
 * path:      /inc/djinterp/env/c/env_vendor_attributes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.11.12
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.11.30
 *******************************************************************************/
 
 /*
@@ -630,8 +630,8 @@ TABLE OF CONTENTS
 //
 //     D_RUNTIME_API
 //     int64_t
-//     d_counter_value(
-//         const struct dj_counter* _counter
+//     d_counter_ref_value_i64(
+//         struct dj_counter_ref _ref
 //     );
 //
 //   Static, the macro is empty. A library that links another publicly is
