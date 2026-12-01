@@ -1,0 +1,48 @@
+#*******************************************************************************
+# djinterp [wasm]                                                      flags.txt
+#
+# The flags of every wasm32 build of djinterp: the small C library's, and
+# every object linked with it. build.sh, wasm.mk and the CMake toolchain
+# (build/cmake/toolchains/wasm32.cmake) read this file, and hold no flag of
+# their own, so the three build alike.
+#   One flag a line, after the word that says when it applies:
+#     compile   clang's, for every object;
+#     link      wasm-ld's own (through clang's driver, each takes -Wl,).
+# A line that begins with # is a comment, and a comment is a whole line. A
+# flag holds no space and no path: the readers add the paths, which are the
+# library's headers and djinterp's (-isystem), and imports.txt (the link's
+# allow-list).
+#   A program may add its own flags after these, as another -O or -std, for
+# its own objects.
+#
+#
+# path:      /build/wasm/flags.txt
+# link(s):   TBA
+# author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
+#                                                            revised: 2026.11.18
+#*******************************************************************************
+
+# a module with no system: the host is all it has
+compile --target=wasm32-unknown-unknown
+compile -std=c11
+compile -O2
+
+# no C library but the small one, and no call turned into one it lacks
+compile -ffreestanding
+compile -fno-builtin
+compile -nostdlib
+
+# memory.copy and memory.fill, which every engine in use has
+compile -mbulk-memory
+
+# a*b+c rounded twice, as written, on every platform: no fused multiply-add
+compile -ffp-contract=off
+
+# a module exports what it marks, and nothing else
+compile -fvisibility=hidden
+
+# a library, with no main
+link --no-entry
+
+# the stack, 1 MiB
+link -zstack-size=1048576

@@ -1,0 +1,27 @@
+#*******************************************************************************
+# djinterp [wasm]                                                    imports.txt
+#
+# The host's imports: the only functions a wasm32 link leaves undefined, for
+# the host to supply from the module "env". A function the program calls and
+# nothing defines fails the link, by name, rather than becoming an import no
+# host has. The readers pass this file to wasm-ld as
+# --allow-undefined-file; a program with imports of its own passes its own
+# list beside it.
+#   One name a line. A line that begins with # is a comment, and a comment is
+# a whole line: wasm-ld reads a name with anything after it as one name.
+#
+#
+# path:      /build/wasm/imports.txt
+# link(s):   TBA
+# author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
+#                                                            revised: 2026.11.18
+#*******************************************************************************
+
+# a real written as printf's conversion would write it
+gt_host_format_real
+
+# a real read as strtod reads it
+gt_host_strtod
+
+# an environment variable's value
+gt_host_getenv
