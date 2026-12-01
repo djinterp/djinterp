@@ -10,6 +10,9 @@
 # needs-server against real servers: PostgreSQL and MariaDB as service
 # containers, MongoDB's replica set and standalone server started by
 # scripts/ci/mongodb_up.sh, and Dovecot's LMTP by scripts/ci/lmtp_up.sh.
+# And the wasm module's checks: its small C library and the module, built
+# for wasm32 with clang 18 and run in node 22, against the same programs
+# built natively.
 #   One run says every failure it can: each gate runs whatever an earlier gate
 # found, the build keeps going past a unit that fails, and the tests run over
 # whatever was built (a test whose program didn't build fails as not run).
@@ -266,3 +269,28 @@ jobs:
           ctest --test-dir "$RUNNER_TEMP/build" -C Debug
           --label-regex needs-server --output-on-failure --parallel 2
           --timeout 600
+
+  wasm:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      #   clang 18 with its wasm32 target, wasm-ld and llvm-ar, first on the
+      # PATH: the kit's flags (build/wasm/flags.txt) are clang 18's
+      - name: clang, wasm-ld and llvm-ar
+        working-directory: .
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 lld-18 llvm-18
+          echo /usr/lib/llvm-18/bin >> "$GITHUB_PATH"
+
+      - name: the small C library's checks
+        run: bash tests/djinterp/c/modules/wasm/check/libc.sh
+
+      - name: the module's checks
+        if: ${{ !cancelled() }}
+        run: bash tests/djinterp/c/modules/wasm/check/module.sh
