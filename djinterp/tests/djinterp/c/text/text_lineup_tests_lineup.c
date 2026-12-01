@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/c/text/text_lineup_tests_lineup.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.28
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.11.24
 *******************************************************************************/
 // djinterp
 #include "./text_lineup_tests.h"
@@ -72,7 +72,7 @@ bool d_tests_text_lineup_null_inputs(struct dj_test_suite* _suite)
     bool                   test_empty_tokens;
     bool                   test_valid_minimal;
 
-    buf    = d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY);
+    (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY, &buf);
     tokens = d_string_array_new(4);
 
     // test 1: NULL template pointer
@@ -215,7 +215,7 @@ bool d_tests_text_lineup_no_wrap(struct dj_test_suite* _suite)
     tokens = NULL;
 
     // test 1 & 2: tokens and separator present
-    buf    = d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY);
+    (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY, &buf);
     tokens = d_string_array_new(4);
     test_tokens_present = false;
     test_separator      = false;
@@ -250,7 +250,7 @@ bool d_tests_text_lineup_no_wrap(struct dj_test_suite* _suite)
     }
 
     // test 3: prefix written at front
-    buf    = d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY);
+    (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY, &buf);
     tokens = d_string_array_new(2);
     test_prefix = false;
 
@@ -276,7 +276,7 @@ bool d_tests_text_lineup_no_wrap(struct dj_test_suite* _suite)
     }
 
     // test 4: suffix written at end
-    buf    = d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY);
+    (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY, &buf);
     tokens = d_string_array_new(2);
     test_suffix = false;
 
@@ -302,7 +302,7 @@ bool d_tests_text_lineup_no_wrap(struct dj_test_suite* _suite)
     }
 
     // test 5: separator_before inserts sep before first token
-    buf    = d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY);
+    (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY, &buf);
     tokens = d_string_array_new(2);
     test_sep_before = false;
 
@@ -331,7 +331,7 @@ bool d_tests_text_lineup_no_wrap(struct dj_test_suite* _suite)
     }
 
     // test 6: separator_after inserts sep after last token
-    buf    = d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY);
+    (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY, &buf);
     tokens = d_string_array_new(2);
     test_sep_after = false;
 
@@ -360,7 +360,7 @@ bool d_tests_text_lineup_no_wrap(struct dj_test_suite* _suite)
     }
 
     // test 7: single token — no separator between tokens
-    buf    = d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY);
+    (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY, &buf);
     tokens = d_string_array_new(2);
     test_single_token = false;
 
@@ -450,7 +450,7 @@ bool d_tests_text_lineup_wrapping(struct dj_test_suite* _suite)
 
     // create 10 tokens of 5 chars each → 10*6 = 60 chars on one line;
     // with line_width 40 this must wrap.
-    buf    = d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY);
+    (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY, &buf);
     tokens = d_string_array_new(16);
 
     test_newline   = false;
@@ -523,7 +523,7 @@ bool d_tests_text_lineup_wrapping(struct dj_test_suite* _suite)
     }
 
     // test 4: very wide line_width → no newline
-    buf    = d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY);
+    (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY, &buf);
     tokens = d_string_array_new(4);
     test_wide = false;
 
@@ -554,7 +554,7 @@ bool d_tests_text_lineup_wrapping(struct dj_test_suite* _suite)
     }
 
     // test 5: very narrow → newline after every token
-    buf    = d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY);
+    (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY, &buf);
     tokens = d_string_array_new(4);
     test_narrow = false;
 
@@ -655,7 +655,7 @@ bool d_tests_text_lineup_prefix_suffix(struct dj_test_suite* _suite)
         }                           \
     } while (0)
 
-    buf    = d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY);
+    (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY, &buf);
     tokens = d_string_array_new(4);
 
     if (tokens)
@@ -806,7 +806,7 @@ bool d_tests_text_lineup_line_prefix_suffix(struct dj_test_suite* _suite)
         }                           \
     } while (0)
 
-    buf    = d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY);
+    (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY, &buf);
     tokens = d_string_array_new(8);
 
     if (tokens)
@@ -964,7 +964,7 @@ bool d_tests_text_lineup_separators(struct dj_test_suite* _suite)
         }                           \
     } while (0)
 
-    buf    = d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY);
+    (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY, &buf);
     tokens = d_string_array_new(4);
 
     if (tokens)
@@ -1139,9 +1139,9 @@ bool d_tests_text_lineup_token_alignment(struct dj_test_suite* _suite)
     bool                   test_same_width;
     bool                   test_mixed;
 
-    buf_right  = d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY);
-    buf_left   = d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY);
-    buf_center = d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY);
+    (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY, &buf_right);
+    (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY, &buf_left);
+    (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY, &buf_center);
 
     // tokens with different lengths: "i", "ab", "xyz"
     tokens = d_string_array_new(4);
@@ -1282,7 +1282,7 @@ bool d_tests_text_lineup_flags(struct dj_test_suite* _suite)
         }                           \
     } while (0)
 
-    buf    = d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY);
+    (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY, &buf);
     tokens = d_string_array_new(8);
 
     if (tokens)
@@ -1458,8 +1458,8 @@ bool d_tests_text_lineup_min_token_width(struct dj_test_suite* _suite)
     bool                   test_zero;
     bool                   test_tokens_present;
 
-    buf_narrow = d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY);
-    buf_wide   = d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY);
+    (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY, &buf_narrow);
+    (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY, &buf_wide);
     tokens     = d_string_array_new(4);
 
     if (tokens)
@@ -1602,8 +1602,8 @@ bool d_tests_text_lineup_indent_outdent(struct dj_test_suite* _suite)
     char                   line_prefix[] = "  ";
     char                   line_suffix[] = " \\";
 
-    buf_a  = d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY);
-    buf_b  = d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY);
+    (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY, &buf_a);
+    (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY, &buf_b);
     tokens = d_string_array_new(8);
 
     if (tokens)

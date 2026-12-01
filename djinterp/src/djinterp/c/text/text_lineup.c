@@ -14,7 +14,7 @@
 * path:      /src/djinterp/c/text/text_lineup.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.17
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.11.24
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/text_lineup.h"  // corresponding
                                                           // header
@@ -400,7 +400,8 @@ d_internal_lineup_put(
     const char*            _string
 )
 {
-    return (_string == NULL) || d_text_buffer_append_string(_out, _string);
+    return (_string == NULL) ||
+           d_container_ok(d_text_buffer_append_string(_out, _string));
 }
 
 /*
@@ -413,7 +414,8 @@ d_internal_lineup_spaces(
     size_t                 _count
 )
 {
-    return (_count == 0u) || d_text_buffer_append_chars(_out, ' ', _count);
+    return (_count == 0u) ||
+           d_container_ok(d_text_buffer_append_chars(_out, ' ', _count));
 }
 
 /*

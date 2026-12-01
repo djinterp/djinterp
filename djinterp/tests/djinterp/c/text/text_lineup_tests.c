@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/c/text/text_lineup_tests.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.28
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.11.24
 *******************************************************************************/
 // djinterp
 #include "./text_lineup_tests.h"
@@ -58,7 +58,14 @@ struct dj_text_buffer* d_tests_text_lineup_make_buffer(
     size_t _capacity
 )
 {
-    return d_text_buffer_new(_capacity);
+    struct dj_text_buffer* buffer;
+
+    buffer = NULL;
+
+    // NULL when the buffer cannot be made
+    (void)d_text_buffer_new(_capacity, &buffer);
+
+    return buffer;
 }
 
 /*
