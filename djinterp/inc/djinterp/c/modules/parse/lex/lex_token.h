@@ -24,7 +24,7 @@
 * path:      /inc/djinterp/c/modules/parse/lex/lex_token.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.11.30
 *******************************************************************************/
 
 /*
@@ -188,29 +188,40 @@ enum dj_token_kind
 // forbids only a repeated name, so this is well formed - and it is what lets
 // D_TOKEN_C_IDENTIFIER be compared with D_TOKEN_CPP_IDENTIFIER, which is a
 // reasonable thing to write and which two enumerations would warn about.
-#define D_TOKEN_ALIAS_(_tag, _name)  D_TOKEN_##_tag##_##_name = D_TOKEN_##_name,
+//     Each form pastes the list's name where the list hands it over, as the
+// neutral forms above do.  Handed on to a second macro, the name would be
+// expanded first, and a platform's header may define it: windows.h defines
+// ERROR as 0, and D_TOKEN_ERROR would become D_TOKEN_0.
 
 enum dj_token_kind_tagged
 {
     // ---- the C spellings ----------------------------------------------------
-#define D_TOKEN_CLASS(_name, _label)                 D_TOKEN_ALIAS_(C, _name)
-#define D_TOKEN_PUNCT(_name, _spelling)              D_TOKEN_ALIAS_(C, _name)
-#define D_TOKEN_KEYWORD(_name, _spelling, _c, _cpp)  D_TOKEN_ALIAS_(C, _name)
+#define D_TOKEN_CLASS(_name, _label) \
+    D_TOKEN_C_##_name = D_TOKEN_##_name,
+#define D_TOKEN_PUNCT(_name, _spelling) \
+    D_TOKEN_C_##_name = D_TOKEN_##_name,
+#define D_TOKEN_KEYWORD(_name, _spelling, _c, _cpp) \
+    D_TOKEN_C_##_name = D_TOKEN_##_name,
 #include "./token_shared.def"
 #undef D_TOKEN_KEYWORD
-#define D_TOKEN_KEYWORD(_name, _spelling, _c)        D_TOKEN_ALIAS_(C, _name)
+#define D_TOKEN_KEYWORD(_name, _spelling, _c) \
+    D_TOKEN_C_##_name = D_TOKEN_##_name,
 #include "./token_c.def"
 #undef D_TOKEN_CLASS
 #undef D_TOKEN_PUNCT
 #undef D_TOKEN_KEYWORD
 
     // ---- the C++ spellings --------------------------------------------------
-#define D_TOKEN_CLASS(_name, _label)                 D_TOKEN_ALIAS_(CPP, _name)
-#define D_TOKEN_PUNCT(_name, _spelling)              D_TOKEN_ALIAS_(CPP, _name)
-#define D_TOKEN_KEYWORD(_name, _spelling, _c, _cpp)  D_TOKEN_ALIAS_(CPP, _name)
+#define D_TOKEN_CLASS(_name, _label) \
+    D_TOKEN_CPP_##_name = D_TOKEN_##_name,
+#define D_TOKEN_PUNCT(_name, _spelling) \
+    D_TOKEN_CPP_##_name = D_TOKEN_##_name,
+#define D_TOKEN_KEYWORD(_name, _spelling, _c, _cpp) \
+    D_TOKEN_CPP_##_name = D_TOKEN_##_name,
 #include "./token_shared.def"
 #undef D_TOKEN_KEYWORD
-#define D_TOKEN_KEYWORD(_name, _spelling, _cpp)      D_TOKEN_ALIAS_(CPP, _name)
+#define D_TOKEN_KEYWORD(_name, _spelling, _cpp) \
+    D_TOKEN_CPP_##_name = D_TOKEN_##_name,
 #include "./token_cpp.def"
 #undef D_TOKEN_CLASS
 #undef D_TOKEN_PUNCT

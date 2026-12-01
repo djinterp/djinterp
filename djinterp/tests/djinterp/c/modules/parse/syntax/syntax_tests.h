@@ -34,7 +34,7 @@
 * path:      /tests/djinterp/c/modules/parse/syntax/syntax_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.11.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_PARSE_SYNTAX_TESTS_H
@@ -197,6 +197,7 @@ bool d_tests_syntax_cpp_c_unchanged(void);
 bool d_tests_syntax_case_blocks(void);
 bool d_tests_syntax_lex_scope(void);
 bool d_tests_syntax_lex_splice(void);
+bool d_tests_syntax_lex_names(void);
 
 
 //==============================================================================
@@ -270,7 +271,10 @@ static const struct dj_test_case_spec d_tests_parse_syntax_lex_rows[] =
       d_tests_syntax_lex_scope },
     { "d_tests_syntax_lex_splice",
       "a comment a splice comes before begins there, flagged spliced",
-      d_tests_syntax_lex_splice }
+      d_tests_syntax_lex_splice },
+    { "d_tests_syntax_lex_names",
+      "the tagged kinds where a platform defines the lists' names",
+      d_tests_syntax_lex_names }
 };
 
 // d_tests_parse_syntax_blocks

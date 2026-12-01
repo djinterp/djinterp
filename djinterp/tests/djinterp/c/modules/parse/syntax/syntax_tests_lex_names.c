@@ -1,0 +1,83 @@
+/*******************************************************************************
+* djinterp [c][parse]                                   syntax_tests_lex_names.c
+*
+* Parse's syntax suite, block "lex", in a unit of its own: the token kinds'
+* header read where a platform's header has defined the lists' names as
+* macros, as windows.h defines ERROR.  Every form the header gives a list
+* meets one such name, so a form that hands a name on to a second macro,
+* which expands it, fails to build here.
+*
+*
+* path:      /tests/djinterp/c/modules/parse/syntax/syntax_tests_lex_names.c
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
+*                                                            revised: 2026.11.30
+*******************************************************************************/
+
+// windows.h's own, as it defines them (wingdi.h, winnt.h, minwindef.h)
+#define ERROR     0
+#define DELETE    (0x00010000L)
+#define IN
+#define OUT
+#define OPTIONAL
+#define CONST     const
+#define VOID      void
+
+// one of the lists' names for each of the header's eight forms: the class,
+// punctuator and keyword forms of each language, over the shared list, and
+// the keyword form over each language's own list; ERROR, above, is a class
+#define DOT          0
+#define KW_CONST     0
+#define KW_RESTRICT  0
+#define RAW_STRING   0
+#define SCOPE        0
+#define KW_DELETE    0
+
+// djinterp
+#include "../../../../../../inc/djinterp/c/modules/parse/lex/lex_token.h"  // dj_token_kind_tagged
+
+#undef ERROR
+#undef DELETE
+#undef IN
+#undef OUT
+#undef OPTIONAL
+#undef CONST
+#undef VOID
+#undef DOT
+#undef KW_CONST
+#undef KW_RESTRICT
+#undef RAW_STRING
+#undef SCOPE
+#undef KW_DELETE
+
+#include "./syntax_tests.h"  // corresponding header
+
+
+/*
+d_tests_syntax_lex_names
+  The tagged kinds where a platform defines the lists' names.
+  Tests the following:
+  - the header builds with those names defined, as this unit's first lines
+    define them before it
+  - each tagged kind is the neutral kind of the same name, in each form:
+    ERROR, DOT and KW_CONST in both languages, KW_RESTRICT in C, and
+    RAW_STRING, SCOPE and KW_DELETE in C++
+*/
+bool
+d_tests_syntax_lex_names(void)
+{
+    D_TEST_REQUIRE( ((int)D_TOKEN_C_ERROR      == (int)D_TOKEN_ERROR) &&
+                    ((int)D_TOKEN_CPP_ERROR    == (int)D_TOKEN_ERROR) &&
+                    ((int)D_TOKEN_C_DOT        == (int)D_TOKEN_DOT) &&
+                    ((int)D_TOKEN_CPP_DOT      == (int)D_TOKEN_DOT) &&
+                    ((int)D_TOKEN_C_KW_CONST   == (int)D_TOKEN_KW_CONST) &&
+                    ((int)D_TOKEN_CPP_KW_CONST == (int)D_TOKEN_KW_CONST) );
+
+    D_TEST_REQUIRE(
+        ((int)D_TOKEN_C_KW_RESTRICT   == (int)D_TOKEN_KW_RESTRICT) &&
+        ((int)D_TOKEN_CPP_RAW_STRING  == (int)D_TOKEN_RAW_STRING) &&
+        ((int)D_TOKEN_CPP_SCOPE       == (int)D_TOKEN_SCOPE) &&
+        ((int)D_TOKEN_CPP_KW_DELETE   == (int)D_TOKEN_KW_DELETE) );
+
+    return true;
+}
