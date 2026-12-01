@@ -149,6 +149,18 @@ jobs:
           sudo apt-get install -y libssl-dev libcurl4-openssl-dev \
                                   libssh2-1-dev zlib1g-dev $MORE
 
+      #   zlib, from the runner's vcpkg: CMake finds it through ZLIB_ROOT,
+      # and the tests load its DLL from the PATH, so that the gzip code
+      # builds and runs on Windows as it does on Linux
+      - name: the outside libraries (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          "$VCPKG_INSTALLATION_ROOT/vcpkg" install zlib:x64-windows
+          root="$(cygpath -m "$VCPKG_INSTALLATION_ROOT")/installed/x64-windows"
+          test -f "$root/include/zlib.h"
+          echo "ZLIB_ROOT=$root" >> "$GITHUB_ENV"
+          cygpath -w "$root/bin" >> "$GITHUB_PATH"
+
       - name: configure
         id: configure
         env:

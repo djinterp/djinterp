@@ -108,6 +108,16 @@ else()
         D_CFG_COMPRESS_CODEC_BROTLI=0)
 endif()
 
+#   The build links each codec it found, above, so MSVC's auto-link
+# requests (env_compress_link.h), which name a library by its file and its
+# build type, are off: they would ask for a file the build did not find,
+# such as zlibd.lib in a Debug build where vcpkg's lib/ holds zlib.lib. A
+# program built without CMake keeps them, as the header's default.
+if(MSVC)
+    target_compile_definitions(djinterp_c_runtime PUBLIC
+        D_CFG_ENV_AUTOLINK=0)
+endif()
+
 
 target_include_directories(djinterp_c_runtime PUBLIC
     "${DJINTERP_INC_ROOT}"
