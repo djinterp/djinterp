@@ -9,10 +9,18 @@
 * path:      /src/djinterp/c/memory/pool.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.31
+*                                                            revised: 2026.11.23
 *******************************************************************************/
 
 #include "../../../../inc/djinterp/c/memory/pool.h"
+
+// the abstract machine's, only when a build opts in (pool.h, section VIII)
+#if (D_INTERNAL_POOL_MACHINE == 1)
+    // std
+    #include <string.h>  // strlen
+    // djinterp
+    #include "../../../../inc/djinterp/c/option/option_env.h"
+#endif  // D_INTERNAL_POOL_MACHINE
 
 
 //==============================================================================
@@ -587,6 +595,67 @@ enum dj_mem_status d_internal_pool_free_check(
     return D_MEM_OK;
 }
 
+
+/*
+d_internal_pool_bands_past_link
+  Checks the guard-band bytes a free-list link doesn't occupy: the whole
+rear band, and the leading band from the end of the link on. A first release
+writes its link at the slot's base, which may reach into the leading band;
+no release touches any other band byte, so damage there is damage.
+
+Parameter(s):
+  _pool:    the pool; must not be NULL.
+  _payload: the slot's payload pointer, already proved to be the pool's.
+Return:
+  true when those bytes are intact, or there are no bands; false when one is
+not.
+*/
+static
+bool d_internal_pool_bands_past_link(
+    const struct dj_pool* _pool,
+    const void*           _payload
+)
+{
+#   if (D_INTERNAL_MEM_REDZONE == 1)
+    const unsigned char* const payload  = (const unsigned char*)_payload;
+    const unsigned char* const link_end =
+        (const unsigned char*)D_INTERNAL_POOL_BASE_OF(_pool, _payload) +
+        (size_t)D_INTERNAL_POOL_LINK_SIZE;
+    const unsigned char*       cursor   = payload -
+                                          (size_t)D_MEM_REDZONE_BYTES;
+    dj_mem_size                index;
+
+    // the leading band, from wherever the link ends
+    if (cursor < link_end)
+    {
+        cursor = link_end;
+    }
+
+    for (; cursor < payload; ++cursor)
+    {
+        if (*cursor != (unsigned char)D_MEM_REDZONE_FILL)
+        {
+            return false;
+        }
+    }
+
+    // the rear band, whole
+    for (index = 0; index < D_MEM_REDZONE_BYTES; ++index)
+    {
+        if (payload[(size_t)_pool->payload + (size_t)index] !=
+            (unsigned char)D_MEM_REDZONE_FILL)
+        {
+            return false;
+        }
+    }
+#   else
+    (void)_pool;
+    (void)_payload;
+#   endif
+
+    return true;
+}
+
 #endif  // D_INTERNAL_POOL_DOUBLE_FREE_CHECK
 
 #endif  // D_INTERNAL_POOL_FREE_LIST
@@ -759,8 +828,69 @@ struct dj_pool_config d_pool_config_default(
 #else
     config.policy         = D_POOL_POLICY_MONOTONIC;
 #endif
+    config.double_release = D_POOL_DOUBLE_RELEASE_DEFAULT;
 
     return config;
+}
+
+
+/*
+d_internal_pool_reading
+  Resolves a configuration's reading of a second release: its own, or the
+knob's for D_POOL_DOUBLE_RELEASE_DEFAULT.
+
+Parameter(s):
+  _asked: the configuration's double_release.
+  _out:   where the reading goes; must not be NULL.
+Return:
+  D_MEM_OK, or D_MEM_ERR_INVALID for a value that is no reading, or a
+reading whose checks this build doesn't have: refused, not exchanged for
+another, as a policy is.
+*/
+static
+enum dj_mem_status d_internal_pool_reading(
+    uint8_t  _asked,
+    uint8_t* _out
+)
+{
+    const int bands = (D_INTERNAL_MEM_REDZONE == 1);
+    const int walk  = (D_INTERNAL_POOL_DOUBLE_FREE_CHECK == 1);
+
+    switch (_asked)
+    {
+        case D_POOL_DOUBLE_RELEASE_DEFAULT:
+        {
+            *_out = (uint8_t)D_INTERNAL_POOL_DOUBLE_RELEASE;
+
+            return D_MEM_OK;
+        }
+
+        case D_POOL_DOUBLE_RELEASE_BANDS_FIRST:
+        {
+            *_out = _asked;
+
+            return (bands) ? D_MEM_OK : D_MEM_ERR_INVALID;
+        }
+
+        case D_POOL_DOUBLE_RELEASE_FREE_LIST_FIRST:
+        {
+            *_out = _asked;
+
+            return (walk) ? D_MEM_OK : D_MEM_ERR_INVALID;
+        }
+
+        case D_POOL_DOUBLE_RELEASE_EXACT:
+        {
+            *_out = _asked;
+
+            return ( (bands) && (walk) ) ? D_MEM_OK : D_MEM_ERR_INVALID;
+        }
+
+        default:
+        {
+            return D_MEM_ERR_INVALID;
+        }
+    }
 }
 
 
@@ -776,8 +906,9 @@ Parameter(s):
            slot size is not a pool.
 Return:
   D_MEM_OK on success, D_MEM_ERR_NULL when a pointer argument is NULL,
-D_MEM_ERR_INVALID when the geometry is inadmissible or the named release
-policy was not compiled, D_MEM_ERR_OVERFLOW when the geometry does not fit, or
+D_MEM_ERR_INVALID when the geometry is inadmissible, or the named release
+policy or reading of a second release was not compiled, D_MEM_ERR_OVERFLOW
+when the geometry does not fit, or
 D_MEM_ERR_EXHAUSTED when initial slots were requested and could not be taken.
 */
 enum dj_mem_status
@@ -789,12 +920,20 @@ d_pool_init(
     dj_mem_size          align;
     dj_mem_size          stride;
     enum dj_pool_policy policy;
+    uint8_t             reading = 0;
 
     D_MEM_REQUIRE(_pool != NULL, D_MEM_ERR_NULL);
     D_MEM_REQUIRE(_config != NULL, D_MEM_ERR_NULL);
     D_MEM_REQUIRE(_config->slot_size != 0, D_MEM_ERR_INVALID);
 
     policy = _config->policy;
+
+    // a reading of a second release the build can't make is refused too
+    if (d_internal_pool_reading(_config->double_release,
+                                &reading) != D_MEM_OK)
+    {
+        return D_MEM_ERR_INVALID;
+    }
 
     // a policy the build did not compile is refused rather than silently
     // exchanged for another: a caller who asked for generational checking and
@@ -846,7 +985,8 @@ d_pool_init(
     _pool->bump        = 0;
     _pool->max_slots   = _config->max_slots;
     _pool->block_count = 0;
-    _pool->policy     = (uint8_t)policy;
+    _pool->policy         = (uint8_t)policy;
+    _pool->double_release = reading;
 
     // every block holds the same number of slots, so that index-to-block is a
     // division. A configured block size wins; failing that, the initial
@@ -1248,6 +1388,11 @@ D_MEM_ERR_FOREIGN when the pointer names no slot of this pool,
 D_MEM_ERR_CORRUPT when a guard band was overwritten or the free list loops, or
 D_MEM_ERR_RELEASED when the slot was already free. The last two of the free
 list are found only where D_CFG_POOL_DOUBLE_FREE_CHECK compiles the walk.
+  A slot released twice is named by the pool's reading (cfg_pool.h, section
+6): BANDS_FIRST checks the bands first, and the first release's link broke
+the leading one, so CORRUPT; FREE_LIST_FIRST walks the list first, so
+RELEASED; EXACT walks it first and then checks the bands the link doesn't
+occupy, so RELEASED, or CORRUPT if one of those is broken too.
 
   ON THE ORDER OF THE CHECKS. Ownership is established BEFORE anything reads
 the memory around the pointer, and that ordering is load-bearing rather than
@@ -1297,7 +1442,29 @@ d_pool_release_slot(
         return D_MEM_ERR_FOREIGN;
     }
 
-    // (3) now the guard bands may safely be read - and are read before the
+#   if (D_INTERNAL_POOL_DOUBLE_FREE_CHECK == 1)
+    // (3) under FREE_LIST_FIRST and EXACT, the free list first: a slot on it
+    // was released already, and EXACT then asks its bands whether memory was
+    // damaged as well
+    if (_pool->double_release != (uint8_t)D_POOL_DOUBLE_RELEASE_BANDS_FIRST)
+    {
+        status = d_internal_pool_free_check(_pool, index);
+
+        if ( (status == D_MEM_ERR_RELEASED) &&
+             (_pool->double_release == (uint8_t)D_POOL_DOUBLE_RELEASE_EXACT) &&
+             (!d_internal_pool_bands_past_link(_pool, _slot)) )
+        {
+            return D_MEM_ERR_CORRUPT;
+        }
+
+        if (status != D_MEM_OK)
+        {
+            return status;
+        }
+    }
+#   endif
+
+    // (4) now the guard bands may safely be read - and are read before the
     // slot is recycled, so a report names the block that overran rather than
     // whatever lands there next
     if (!d_mem_redzone_verify(_slot, _pool->payload))
@@ -1306,11 +1473,15 @@ d_pool_release_slot(
     }
 
 #   if (D_INTERNAL_POOL_DOUBLE_FREE_CHECK == 1)
-    status = d_internal_pool_free_check(_pool, index);
-
-    if (status != D_MEM_OK)
+    // (5) under BANDS_FIRST, the free list after the bands
+    if (_pool->double_release == (uint8_t)D_POOL_DOUBLE_RELEASE_BANDS_FIRST)
     {
-        return status;
+        status = d_internal_pool_free_check(_pool, index);
+
+        if (status != D_MEM_OK)
+        {
+            return status;
+        }
     }
 #   endif
 
@@ -2154,6 +2325,25 @@ d_pool_stats(
 #if (D_INTERNAL_POOL_OWNS == 1)
 
 /*
+d_pool_double_release
+  The reading of a second release the pool took at init.
+
+Parameter(s):
+  _pool: the pool; may be NULL.
+Return:
+  D_POOL_DOUBLE_RELEASE_BANDS_FIRST, _FREE_LIST_FIRST or _EXACT; 0 when the
+build has neither check, or _pool is NULL.
+*/
+uint8_t
+d_pool_double_release(
+    const struct dj_pool* _pool
+)
+{
+    return (_pool) ? _pool->double_release : (uint8_t)0;
+}
+
+
+/*
 d_pool_owns
   Reports whether a pointer names a slot of this pool.
 
@@ -2174,3 +2364,131 @@ bool d_pool_owns(
 }
 
 #endif  // D_INTERNAL_POOL_OWNS
+
+
+///////////////////////////////////////////////////////////////////////////////
+///                  XI.   THE ABSTRACT MACHINE (OPT-IN)                    ///
+///////////////////////////////////////////////////////////////////////////////
+
+#if (D_INTERNAL_POOL_MACHINE == 1)
+
+// d_internal_pool_readings
+//   constant: the readings this build can make, by name, with their values;
+// with neither check built, "none", which is the only reading there is.
+static const struct dj_option_env_name d_internal_pool_readings[] =
+{
+#   if (D_INTERNAL_MEM_REDZONE == 1) && (D_INTERNAL_POOL_DOUBLE_FREE_CHECK == 1)
+    { "bands_first",     (int64_t)D_POOL_DOUBLE_RELEASE_BANDS_FIRST },
+    { "free_list_first", (int64_t)D_POOL_DOUBLE_RELEASE_FREE_LIST_FIRST },
+    { "exact",           (int64_t)D_POOL_DOUBLE_RELEASE_EXACT }
+#   elif (D_INTERNAL_MEM_REDZONE == 1)
+    { "bands_first",     (int64_t)D_POOL_DOUBLE_RELEASE_BANDS_FIRST }
+#   elif (D_INTERNAL_POOL_DOUBLE_FREE_CHECK == 1)
+    { "free_list_first", (int64_t)D_POOL_DOUBLE_RELEASE_FREE_LIST_FIRST }
+#   else
+    { "none",            (int64_t)0 }
+#   endif
+};
+
+// d_internal_pool_unbuilt / D_INTERNAL_POOL_UNBUILT_COUNT
+//   constant: the readings ruled but not built here, refused by name.
+#   if (D_INTERNAL_MEM_REDZONE == 1) && (D_INTERNAL_POOL_DOUBLE_FREE_CHECK == 1)
+#       define D_INTERNAL_POOL_UNBUILT        NULL
+#       define D_INTERNAL_POOL_UNBUILT_COUNT  0u
+#   else
+static const struct dj_option_env_name d_internal_pool_unbuilt[] =
+{
+#       if (D_INTERNAL_MEM_REDZONE == 1)
+    { "free_list_first", (int64_t)D_POOL_DOUBLE_RELEASE_FREE_LIST_FIRST },
+#       elif (D_INTERNAL_POOL_DOUBLE_FREE_CHECK == 1)
+    { "bands_first",     (int64_t)D_POOL_DOUBLE_RELEASE_BANDS_FIRST },
+#       else
+    { "bands_first",     (int64_t)D_POOL_DOUBLE_RELEASE_BANDS_FIRST },
+    { "free_list_first", (int64_t)D_POOL_DOUBLE_RELEASE_FREE_LIST_FIRST },
+#       endif
+    { "exact",           (int64_t)D_POOL_DOUBLE_RELEASE_EXACT }
+};
+#       define D_INTERNAL_POOL_UNBUILT        d_internal_pool_unbuilt
+#       define D_INTERNAL_POOL_UNBUILT_COUNT                                  \
+            (sizeof(d_internal_pool_unbuilt) /                                \
+             sizeof(d_internal_pool_unbuilt[0]))
+#   endif
+
+// d_internal_pool_env_vars
+//   constant: the schema; the row's default is the knob's reading.
+static const struct dj_option_env_var
+d_internal_pool_env_vars[D_POOL_ENV_VAR_COUNT] =
+{
+    D_OPTION_ENV_ROW_REFUSING(D_OPTION_ENV_KIND_CHOICE,
+                              "double_release",
+                              d_internal_pool_readings,
+                              sizeof(d_internal_pool_readings) /
+                                  sizeof(d_internal_pool_readings[0]),
+                              D_INTERNAL_POOL_UNBUILT,
+                              D_INTERNAL_POOL_UNBUILT_COUNT,
+                              NULL,
+                              D_INTERNAL_POOL_DOUBLE_RELEASE,
+                              INT64_MIN,
+                              INT64_MAX,
+                              0.0,
+                              NULL,
+                              "D_CFG_POOL_DOUBLE_RELEASE",
+                              "how a pool reads a second release of a slot",
+                              0u)
+};
+
+
+/*
+d_pool_env_vars
+  The table is constant, so frames may borrow it for as long as they live.
+*/
+const struct dj_option_env_var*
+d_pool_env_vars(void)
+{
+    return d_internal_pool_env_vars;
+}
+
+
+/*
+d_pool_config_from_env
+  Takes double_release from the frame when it declares the schema; a frame
+that doesn't, or no frame, leaves the configuration's own. The frame holds a
+reading this build has, since binding any other fails by name.
+*/
+bool
+d_pool_config_from_env(
+    const struct dj_option_env* _env,
+    uint32_t                    _scope,
+    struct dj_pool_config*      _config
+)
+{
+    // parameter validation
+    if (!_config)
+    {
+        return false;
+    }
+
+    // a missing frame leaves the configuration as it is
+    if (!_env)
+    {
+        return true;
+    }
+
+    const struct dj_option_result found =
+        d_option_env_find(_env,
+                          "double_release",
+                          strlen("double_release"));
+
+    // a frame without the schema leaves it too
+    if (found.is_ok)
+    {
+        _config->double_release =
+            (uint8_t)d_option_env_int(_env,
+                                      _scope,
+                                      found.payload.value);
+    }
+
+    return true;
+}
+
+#endif  // D_INTERNAL_POOL_MACHINE

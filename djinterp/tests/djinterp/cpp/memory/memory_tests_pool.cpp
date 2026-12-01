@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/cpp/memory/memory_tests_pool.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.11.23
 *******************************************************************************/
 #include "./memory_tests.hpp"  // corresponding header
 
@@ -111,12 +111,14 @@ tests_memory_pool_refusals()
 
 #if (D_INTERNAL_POOL_DOUBLE_FREE_CHECK == 1)
         D_TEST_REQUIRE(p.release_slot(slot) == D_MEM_OK);
-        D_TEST_REQUIRE(p.release_slot(slot) != D_MEM_OK);
-#   if (D_INTERNAL_MEM_REDZONE == 0)
-        // with guard bands, the check of the bands comes first and reports a
-        // freed slot as corrupt; without them, the free check names it
-        D_TEST_REQUIRE(p.release_slot(slot) == D_MEM_ERR_RELEASED);
-#   endif  // D_INTERNAL_MEM_REDZONE
+        // the build's reading names it: CORRUPT under BANDS_FIRST, since the
+        // link broke the leading band, and RELEASED under the others
+        // (memory_tests_release.cpp has each reading)
+        D_TEST_REQUIRE(p.release_slot(slot) ==
+                       ( (D_INTERNAL_POOL_DOUBLE_RELEASE ==
+                          D_POOL_DOUBLE_RELEASE_BANDS_FIRST)
+                             ? D_MEM_ERR_CORRUPT
+                             : D_MEM_ERR_RELEASED ));
 #else
         D_TEST_REQUIRE(p.release_slot(slot) == D_MEM_OK);
 #endif  // D_INTERNAL_POOL_DOUBLE_FREE_CHECK

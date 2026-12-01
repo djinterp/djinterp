@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/memory/memory_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.11.23
 *******************************************************************************/
 
 /*
@@ -195,6 +195,15 @@ tests_memory_pool_handles();
 bool
 tests_memory_pool_lifetime();
 
+bool
+tests_memory_pool_double_release();
+
+bool
+tests_memory_pool_release_setting();
+
+bool
+tests_memory_pool_release_machine();
+
 
 // 2.5    The allocators
 //------------------------------------------------------------------------------
@@ -329,7 +338,16 @@ static const struct dj_test_case_spec memory_tests_pool_rows[] =
       &tests_memory_pool_handles },
     { "tests_memory_pool_lifetime",
       "a move takes the slots and leaves the source empty and usable",
-      &tests_memory_pool_lifetime }
+      &tests_memory_pool_lifetime },
+    { "tests_memory_pool_double_release",
+      "each reading of a second release, against three cases",
+      &tests_memory_pool_double_release },
+    { "tests_memory_pool_release_setting",
+      "the knob's reading by default; a pool's own when it names one",
+      &tests_memory_pool_release_setting },
+    { "tests_memory_pool_release_machine",
+      "the machine's row: the knob's default, readings by name",
+      &tests_memory_pool_release_machine }
 };
 
 // memory_tests_allocator_rows

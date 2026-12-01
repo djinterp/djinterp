@@ -33,14 +33,15 @@
 *             D_INTERNAL_POOL_INDEX_BITS, D_INTERNAL_POOL_GENERATION_BITS,
 *             D_INTERNAL_POOL_BLOCK_TABLE, D_INTERNAL_POOL_SLOTS_PER_BLOCK,
 *             D_INTERNAL_POOL_DOUBLE_FREE_CHECK, D_INTERNAL_POOL_OWNS,
-*             D_INTERNAL_POOL_ITERATE
+*             D_INTERNAL_POOL_ITERATE, D_INTERNAL_POOL_DOUBLE_RELEASE,
+*             D_INTERNAL_POOL_MACHINE
 *   requires: cfg_mem_common.h (vocabulary knobs, presets); cfg_mem_source.h
 *
 *
 * path:      /inc/djinterp/config/c/memory/cfg_pool.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.11.01
+*                                                            revised: 2026.11.23
 *******************************************************************************/
 
 /*
@@ -56,9 +57,11 @@ TABLE OF CONTENTS
     ----------------------------------
 5.  OPTIONAL CAPABILITIES
     ---------------------
-6.  VALIDATION
+6.  A SECOND RELEASE: HOW IT IS READ
+    --------------------------------
+7.  VALIDATION
     ----------
-7.  DERIVED VALUES
+8.  DERIVED VALUES
     --------------
 */
 
@@ -80,8 +83,9 @@ TABLE OF CONTENTS
 //    3.  free-list threading
 //    4.  block geometry and the block table
 //    5.  optional capabilities
-//    6.  validation
-//    7.  derived values
+//    6.  a second release: how it is read
+//    7.  validation
+//    8.  derived values
 // ---------------------------------------------------------------------------
 
 
@@ -258,7 +262,75 @@ TABLE OF CONTENTS
 
 
 //==============================================================================
-// 6.  VALIDATION
+// 6.  A SECOND RELEASE: HOW IT IS READ
+//==============================================================================
+//   A slot released twice is found by the guard bands (D_CFG_MEM_REDZONE),
+// whose leading band the first release's free-list link overwrote, by the
+// free-list walk (D_CFG_POOL_DOUBLE_FREE_CHECK), or by both. Which one
+// speaks first decides the status, so it is a setting, at every layer: this
+// knob, a pool's own dj_pool_config.double_release, and, with
+// D_CFG_POOL_MACHINE, an option_env schema row (pool.h, section VIII).
+//   Ownership is checked first under every reading, so none reads outside
+// the pool.
+
+// D_POOL_DOUBLE_RELEASE_BANDS_FIRST / _FREE_LIST_FIRST / _EXACT
+//   brief: the readings, as macros so a #if can read them; they are also the
+// values of dj_pool_config.double_release, whose 0,
+// D_POOL_DOUBLE_RELEASE_DEFAULT, means the knob's.
+//     BANDS_FIRST      the bands are checked first: a second release, whose
+//                      link broke the leading band, is D_MEM_ERR_CORRUPT.
+//                      Needs the bands.
+//     FREE_LIST_FIRST  the free list is walked first: a slot on it is
+//                      D_MEM_ERR_RELEASED, whatever its bands hold. Needs the
+//                      walk.
+//     EXACT            the free list is walked first; a slot on it is
+//                      D_MEM_ERR_RELEASED if every band byte the link doesn't
+//                      occupy is intact, and D_MEM_ERR_CORRUPT if any is
+//                      not. A slot not on it has its bands checked whole.
+//                      Needs both.
+#define D_POOL_DOUBLE_RELEASE_DEFAULT          0
+#define D_POOL_DOUBLE_RELEASE_BANDS_FIRST      1
+#define D_POOL_DOUBLE_RELEASE_FREE_LIST_FIRST  2
+#define D_POOL_DOUBLE_RELEASE_EXACT            3
+
+// D_CFG_POOL_DOUBLE_RELEASE
+//   brief: how a pool reads a second release, unless its configuration
+// names another reading. EXACT where both checks are built, otherwise the
+// reading of the check that is; with neither, 0, and there is nothing to
+// read. A reading whose checks aren't built is an #error.
+//   EXACT by default because it is the one that never misnames: a double
+// release is named as one, and real corruption is never hidden behind it.
+#ifndef D_CFG_POOL_DOUBLE_RELEASE
+#   if ( (D_CFG_IS_ON(D_CFG_POOL_FREE_LIST) ||                                 \
+          D_CFG_IS_ON(D_CFG_POOL_GENERATIONAL)) &&                             \
+         D_CFG_IS_ON(D_CFG_POOL_DOUBLE_FREE_CHECK) )
+#       if D_CFG_IS_ON(D_CFG_MEM_REDZONE)
+#           define D_CFG_POOL_DOUBLE_RELEASE D_POOL_DOUBLE_RELEASE_EXACT
+#       else
+#           define D_CFG_POOL_DOUBLE_RELEASE                                \
+                D_POOL_DOUBLE_RELEASE_FREE_LIST_FIRST
+#       endif
+#   elif D_CFG_IS_ON(D_CFG_MEM_REDZONE)
+#       define D_CFG_POOL_DOUBLE_RELEASE D_POOL_DOUBLE_RELEASE_BANDS_FIRST
+#   else
+#       define D_CFG_POOL_DOUBLE_RELEASE 0
+#   endif
+#endif
+
+// D_CFG_POOL_MACHINE
+//   brief: 1 compiles the pool's option_env schema, whose row double_release
+// (bands_first, free_list_first or exact; a reading this build doesn't have
+// is listed as unbuilt, and refused by name) defaults to the knob above, and
+// d_pool_config_from_env, which reads it into a configuration. A frame, and
+// so a file, the environment or the command line, can then choose a pool's
+// reading. Off by default, so a pool links nothing of option_env.
+#ifndef D_CFG_POOL_MACHINE
+#   define D_CFG_POOL_MACHINE 0
+#endif
+
+
+//==============================================================================
+// 7.  VALIDATION
 //==============================================================================
 
 #if !D_CFG_IS_ON(D_CFG_POOL_FREE_LIST) && !D_CFG_IS_OFF(D_CFG_POOL_FREE_LIST)
@@ -300,10 +372,33 @@ TABLE OF CONTENTS
 #if !D_CFG_IS_ON(D_CFG_POOL_ITERATE) && !D_CFG_IS_OFF(D_CFG_POOL_ITERATE)
 #   error "D_CFG_POOL_ITERATE must be 0 or 1"
 #endif
+#if !D_CFG_IS_ON(D_CFG_POOL_MACHINE) && !D_CFG_IS_OFF(D_CFG_POOL_MACHINE)
+#   error "D_CFG_POOL_MACHINE must be 0 or 1"
+#endif
+#if ( (D_CFG_NORM(D_CFG_POOL_DOUBLE_RELEASE) < 0) ||                          \
+      (D_CFG_NORM(D_CFG_POOL_DOUBLE_RELEASE) > 3) )
+#   error "D_CFG_POOL_DOUBLE_RELEASE must be 0 or one of the three readings"
+#endif
+#if ( (D_CFG_NORM(D_CFG_POOL_DOUBLE_RELEASE) ==                               \
+       D_POOL_DOUBLE_RELEASE_BANDS_FIRST) ||                                  \
+      (D_CFG_NORM(D_CFG_POOL_DOUBLE_RELEASE) ==                               \
+       D_POOL_DOUBLE_RELEASE_EXACT) ) &&                                      \
+    !D_CFG_IS_ON(D_CFG_MEM_REDZONE)
+#   error "D_CFG_POOL_DOUBLE_RELEASE: BANDS_FIRST and EXACT need the bands"
+#endif
+#if ( (D_CFG_NORM(D_CFG_POOL_DOUBLE_RELEASE) ==                               \
+       D_POOL_DOUBLE_RELEASE_FREE_LIST_FIRST) ||                              \
+      (D_CFG_NORM(D_CFG_POOL_DOUBLE_RELEASE) ==                               \
+       D_POOL_DOUBLE_RELEASE_EXACT) ) &&                                      \
+    !( (D_CFG_IS_ON(D_CFG_POOL_FREE_LIST) ||                                  \
+        D_CFG_IS_ON(D_CFG_POOL_GENERATIONAL)) &&                              \
+       D_CFG_IS_ON(D_CFG_POOL_DOUBLE_FREE_CHECK) )
+#   error "D_CFG_POOL_DOUBLE_RELEASE: FREE_LIST_FIRST and EXACT need the walk"
+#endif
 
 
 //==============================================================================
-// 7.  DERIVED VALUES
+// 8.  DERIVED VALUES
 //==============================================================================
 
 // D_INTERNAL_POOL_FREE_LIST
@@ -359,6 +454,15 @@ TABLE OF CONTENTS
 //   brief: 1 when the corresponding optional capability is compiled.
 #define D_INTERNAL_POOL_OWNS          D_CFG_NORM(D_CFG_POOL_OWNS)
 #define D_INTERNAL_POOL_ITERATE       D_CFG_NORM(D_CFG_POOL_ITERATE)
+
+// D_INTERNAL_POOL_DOUBLE_RELEASE
+//   brief: the knob's reading, which a pool whose configuration names none
+// takes at init.
+#define D_INTERNAL_POOL_DOUBLE_RELEASE D_CFG_NORM(D_CFG_POOL_DOUBLE_RELEASE)
+
+// D_INTERNAL_POOL_MACHINE
+//   brief: 1 when the pool's option_env schema is compiled.
+#define D_INTERNAL_POOL_MACHINE       D_CFG_NORM(D_CFG_POOL_MACHINE)
 
 
 #endif  // DJINTERP_CONFIG_C_MEMORY_CFG_POOL_H

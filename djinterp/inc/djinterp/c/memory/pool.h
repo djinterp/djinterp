@@ -37,6 +37,16 @@
 * moves a slot it has handed out. Interior pointers, intrusive lists, and
 * graphs built out of pooled nodes all stay valid across any amount of growth.
 *
+* A SECOND RELEASE:
+*   Where the free-list walk or the guard bands are built, releasing a slot
+* twice is reported, and the pool's reading decides how (cfg_pool.h, section
+* 6): BANDS_FIRST names it D_MEM_ERR_CORRUPT, since the first release's link
+* broke the leading band; FREE_LIST_FIRST names it D_MEM_ERR_RELEASED;
+* EXACT, the default where both are built, names it D_MEM_ERR_RELEASED when
+* every band byte the link doesn't occupy is intact, and D_MEM_ERR_CORRUPT
+* when one is not. A pool takes its reading at init, from its configuration
+* or the knob, and keeps it.
+*
 * WHAT THE POOL DOES NOT DO:
 *   It does not construct or destroy anything. Slots are raw aligned storage,
 * and object lifetime is the caller's - or, in C++, the wrapper's. It is not
@@ -50,7 +60,7 @@
 * path:      /inc/djinterp/c/memory/pool.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.11.23
 *******************************************************************************/
 
 /*
@@ -85,7 +95,10 @@ VI.   ITERATION
 VII.  QUERIES
       -------
       a. d_pool_size / _capacity / _slot_size / _slot_align / _block_count
-      b. d_pool_owns / _utilization / _stats
+      b. d_pool_owns / _utilization / _stats / _double_release
+VIII. THE ABSTRACT MACHINE (OPT-IN)
+      -----------------------------
+      a. d_pool_env_vars / d_pool_config_from_env
 */
 
 #ifndef DJINTERP_C_MEMORY_POOL_H
@@ -234,6 +247,7 @@ struct dj_pool
 #endif
 
     uint8_t               policy;           // enum dj_pool_policy, narrowed
+    uint8_t               double_release;   // the reading, resolved at init
 
 #if (D_INTERNAL_MEM_STATS == 1)
     struct dj_mem_stats    stats;
@@ -272,6 +286,13 @@ struct dj_pool_config
 
     // what release() does with a slot
     enum dj_pool_policy policy;
+
+    // how a second release of a slot is read: D_POOL_DOUBLE_RELEASE_DEFAULT
+    // (0) for the knob's reading, or BANDS_FIRST, FREE_LIST_FIRST or EXACT
+    // (cfg_pool.h, section 6). A reading this build can't make fails init
+    // with D_MEM_ERR_INVALID. Added last, so a configuration zeroed by a
+    // caller who never heard of it takes the knob's
+    uint8_t             double_release;
 };
 
 #if (D_INTERNAL_POOL_ITERATE == 1)
@@ -418,6 +439,9 @@ bool d_pool_owns(
     const void*           _slot
 );
 #endif
+uint8_t d_pool_double_release(
+    const struct dj_pool* _pool
+);
 
 // VII.  geometry helpers (usable before a pool exists)
 dj_mem_size d_pool_stride_for(
@@ -432,7 +456,56 @@ dj_mem_size d_pool_align_for(
 
 
 ///////////////////////////////////////////////////////////////////////////////
-///                    VIII.   LAYOUT ASSERTIONS                            ///
+///                    VIII.   THE ABSTRACT MACHINE (OPT-IN)                ///
+///////////////////////////////////////////////////////////////////////////////
+//   With D_CFG_POOL_MACHINE, the pool's settings as variables of an
+// option_env frame (c/option/option_env.h): a program declares the schema in
+// its machine's frame, binds what it likes (double_release=exact by text, a
+// script, the environment, the command line), and reads the result into a
+// configuration. The row's default is the knob's reading, so a frame that
+// binds nothing reads the knob; a reading this build doesn't have is listed
+// as unbuilt, and binding it fails by name with
+// D_OPTION_STATUS_POLICY_REJECTED.
+
+#if (D_INTERNAL_POOL_MACHINE == 1)
+
+// forward declarations: option_env's, which only a machine build includes
+struct dj_option_env;
+struct dj_option_env_var;
+
+// D_POOL_ENV_VAR_COUNT
+//   constant: the rows of d_pool_env_vars: double_release.
+#define D_POOL_ENV_VAR_COUNT 1u
+
+/**
+ * @brief The pool's schema, for d_option_env_declare_all.
+ *
+ * @return the D_POOL_ENV_VAR_COUNT rows; constant, and borrowed by any frame
+ *         that declares them.
+ */
+const struct dj_option_env_var* d_pool_env_vars(void);
+
+/**
+ * @brief Reads the schema's settings from a frame into a configuration.
+ *
+ * @param[in]     _env     the frame; a setting it doesn't declare leaves
+ *                         the configuration's as it was.
+ * @param[in]     _scope   the scope to read in; D_OPTION_ENV_GLOBAL for none.
+ * @param[in,out] _config  the configuration, from d_pool_config_default or
+ *                         the caller.
+ * @return `true` when read; `false` when `_config` is `NULL`.
+ */
+bool d_pool_config_from_env(
+    const struct dj_option_env* _env,
+    uint32_t                    _scope,
+    struct dj_pool_config*      _config
+);
+
+#endif  // D_INTERNAL_POOL_MACHINE
+
+
+///////////////////////////////////////////////////////////////////////////////
+///                    IX.   LAYOUT ASSERTIONS                              ///
 ///////////////////////////////////////////////////////////////////////////////
 
 #if (D_INTERNAL_MEM_ASSERT_LAYOUT == 1)
