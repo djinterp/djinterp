@@ -9,7 +9,7 @@
 # with GCC, Clang and MSVC; and, with GCC and Clang, the suites labelled
 # needs-server against real servers: PostgreSQL and MariaDB as service
 # containers, MongoDB's replica set and standalone server started by
-# scripts/ci/mongodb_up.sh.
+# scripts/ci/mongodb_up.sh, and Dovecot's LMTP by scripts/ci/lmtp_up.sh.
 #   One run says every failure it can: each gate runs whatever an earlier gate
 # found, the build keeps going past a unit that fails, and the tests run over
 # whatever was built (a test whose program didn't build fails as not run).
@@ -236,6 +236,11 @@ jobs:
 
       - name: MongoDB, a replica set and a standalone server
         run: bash scripts/ci/mongodb_up.sh 8.0 >> "$GITHUB_ENV"
+
+      #   Dovecot's LMTP for LMTP's live tests: on a socket and on TCP, as
+      # the runner's user; its six settings are all the script prints
+      - name: Dovecot's LMTP
+        run: bash scripts/ci/lmtp_up.sh >> "$GITHUB_ENV"
 
       - name: configure
         id: configure
