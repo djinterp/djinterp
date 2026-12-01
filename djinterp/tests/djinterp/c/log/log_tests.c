@@ -23,6 +23,7 @@
 // djinterp
 #include "../../../../inc/djinterp/c/log/log.h"             // the log
 #include "../../../../inc/djinterp/c/log/log_codes.h"       // below it
+#include "../../../../inc/djinterp/c/log/codes/container_codes.h"  // a table
 #include "../../../../inc/djinterp/c/event/event_common.h"  // keys
 #include "../../../../inc/djinterp/c/filesys/file_open.h"   // the file
 #include "../../../../inc/djinterp/c/option/option_env.h"   // the reader
@@ -1106,6 +1107,46 @@ d_tests_log_checked(
     return;
 }
 
+/*
+d_tests_log_below
+  Checks the following:
+  - the tables below the log register: d_log_codes_add
+  - each one's templates compile: c/container's
+  - a code is found by its module and the number its enum gives it, sign
+    and all; an answer (D_CONTAINER_STATUS_NO) and OK have no row
+*/
+static void
+d_tests_log_below(
+    struct dj_test_suite* _suite
+)
+{
+    const struct dj_log_code* bad = NULL;
+
+    (void)d_test_suite_test(_suite, "the tables below the log");
+    D_TEST_CHECK(_suite, d_log_codes_add() == 0);
+    D_TEST_CHECK(_suite, d_log_module_check(&d_log_module_container, &bad,
+                                            NULL) ==
+                         (int32_t)D_OSTREAM_TEMPLATE_OK);
+    D_TEST_CHECK(_suite, bad == NULL);
+    D_TEST_CHECK(_suite,
+                 d_log_code_find("container", 9u,
+                                 (int32_t)D_CONTAINER_STATUS_INDEX_RANGE) ==
+                     &d_log_code_container_index_range);
+    D_TEST_CHECK(_suite,
+                 d_log_code_find("container", 9u,
+                                 (int32_t)D_CONTAINER_STATUS_OVERWRITTEN) ==
+                     &d_log_code_container_overwritten);
+    D_TEST_CHECK(_suite,
+                 d_log_code_find("container", 9u,
+                                 (int32_t)D_CONTAINER_STATUS_NO) == NULL);
+    D_TEST_CHECK(_suite,
+                 d_log_code_find("container", 9u,
+                                 (int32_t)D_CONTAINER_STATUS_OK) == NULL);
+    D_TEST_CHECK(_suite, d_log_grade_container_empty == D_LOG_GRADE_SOFT);
+
+    return;
+}
+
 
 //==============================================================================
 // THE SECTION
@@ -1133,6 +1174,7 @@ d_tests_log(
     d_tests_log_times(_suite);
     d_tests_log_held(_suite);
     d_tests_log_checked(_suite);
+    d_tests_log_below(_suite);
 
     d_log_set_stream(NULL);
     d_log_set_clock(NULL, NULL);

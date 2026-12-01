@@ -26,6 +26,7 @@
 // djinterp
 #include "../../../../inc/djinterp/c/event/event_common.h"      // keys
 #include "../../../../inc/djinterp/c/log/log_codes.h"            // below
+#include "../../../../inc/djinterp/c/log/codes/container_codes.h"  // c/container
 #include "../../../../inc/djinterp/c/util/ostream/ostream_console.h"  // stderr
 #include "../../../../inc/djinterp/c/util/ostream/ostream_file.h"  // files
 #if D_CFG_LOG_THREADSAFE
@@ -942,9 +943,10 @@ d_log_module_add(
 // d_internal_log_codes_below
 //   constant: the code tables of the modules below the log (log_codes.h),
 // a row a module as its table lands, each with its header above and its
-// unit in log_codes.cmake; the null ends it. None has landed yet.
+// unit in log_codes.cmake; the null ends it.
 static const struct dj_log_module* const d_internal_log_codes_below[] =
 {
+    &d_log_module_container,
     NULL
 };
 

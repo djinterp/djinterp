@@ -75,8 +75,9 @@ D_EXTERN_C_BEGIN
  *        Register before reading settings.
  *
  * @note The log calls it from d_log_register and d_log_init where
- *       D_CFG_LOG_CODES_BELOW is 1. None has landed yet: the stream's,
- *       compress's and archive's come in the window their tables land.
+ *       D_CFG_LOG_CODES_BELOW is 1. c/container's is the first; the
+ *       stream's, compress's and archive's come in the window their tables
+ *       land.
  *
  * @return 0 when every table is registered; -1 when one was refused (a
  *         number twice, a name another module's, or no room under
