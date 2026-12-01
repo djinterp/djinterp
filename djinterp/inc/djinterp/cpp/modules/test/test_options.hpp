@@ -7,7 +7,7 @@
 * same members, `get<test_option::K>()` and `set<test_option::K>(v)`.  The
 * framework reads it through free accessors.
 *
-*   One shape (lane B, 2026.11.05). Until this revision the set was an
+*   One shape (2026.11.05). Until this revision the set was an
 * option_set<> at C++20 and a plain struct below, so a level changed what a
 * shared type was, which the C++ guide rules out ("no level changes what a
 * shared type is"), and code that wrote an option needed an #if at each site:

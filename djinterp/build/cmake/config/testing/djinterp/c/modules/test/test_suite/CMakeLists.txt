@@ -4,7 +4,7 @@
 #   Test leaf for DTest's C face, c/modules/test/test_suite.h, in the C spec
 # form: the runner in this directory, the section translation units globbed
 # from the tests tree, and the module's one source, which djinterp_c_runtime
-# does not yet carry (a request to lane A).
+# does not carry, so the leaf compiles it.
 #
 # author(s): Samuel 'teer' Neal-Blim                            date: 2026.11.05
 # =============================================================================

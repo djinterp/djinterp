@@ -4,7 +4,7 @@
 #   Test leaf for c/memory/dmemory.h, in DTest's C face: the runner
 # in this directory, the section translation units globbed from the tests
 # tree, the sources under test, and DTest's C face, which
-# djinterp_c_runtime does not yet carry (a request to lane A).
+# djinterp_c_runtime does not carry, so the leaf compiles it.
 #
 # author(s): Samuel 'teer' Neal-Blim                            date: 2026.11.06
 # =============================================================================

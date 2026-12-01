@@ -194,7 +194,7 @@ bool d_tests_test_suite_text_spec(void);
 
 bool d_tests_test_suite_text_current(void);
 
-bool d_tests_test_suite_text_lane_g(void);
+bool d_tests_test_suite_text_local_compares(void);
 
 
 //==============================================================================
@@ -354,8 +354,8 @@ static const struct dj_test_case_spec d_tests_test_suite_text_rows[] =
                 "the spec macros: REQUIRE stops, EXPECT goes on, both placed"),
     D_TEST_CASE(d_tests_test_suite_text_current,
                 "with no suite, a text check goes to the spec test running"),
-    D_TEST_CASE(d_tests_test_suite_text_lane_g,
-                "lane G's two compares, run through the helper")
+    D_TEST_CASE(d_tests_test_suite_text_local_compares,
+                "two suites' local compares, through the helper")
 };
 
 // d_tests_test_suite_blocks

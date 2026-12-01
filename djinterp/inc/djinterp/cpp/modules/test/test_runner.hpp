@@ -49,8 +49,8 @@
 * summary.  Hierarchical numbering / depth indentation would need a
 * depth-carrying event and are intentionally left to a richer reporter; the
 * runner exposes handler() so such a reporter can be bound alongside.  Line
-* width is clamped here; production layout (alignment / word-wrap under
-* line_width) composes the cli_string algebra.
+* width is clamped here, by truncation; alignment and word-wrap under
+* line_width belong to a richer reporter, which this runner does not build.
 *
 * PORTABILITY
 * -----------
@@ -623,8 +623,8 @@ private:
         internal::runner_subst_helper(line, "{duration}", std::string());
         internal::runner_subst_helper(line, "{timing}",   std::string());
 
-        // bound to the resolved width (production composes the cli_string
-        // layout algebra for real alignment / word-wrap)
+        // bound to the resolved width, by truncation (alignment and
+        // word-wrap belong to a richer reporter)
         if ( (_r.line_width > 0) && (line.size() > _r.line_width) )
         {
             line = line.substr(0, _r.line_width);

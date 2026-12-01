@@ -4,8 +4,8 @@
 #   Test leaf for c/modules/test/test_common.h, the DTest vocabulary, in the C
 # spec form: the runner in this directory and the section translation units
 # globbed from the tests tree. test_common.h is header-only, so the only source
-# is DTest's C face, which djinterp_c_runtime does not yet carry (a request to
-# lane A).
+# is DTest's C face, which djinterp_c_runtime does not carry, so the leaf
+# compiles it.
 #
 # author(s): Samuel 'teer' Neal-Blim                            date: 2026.11.06
 # =============================================================================

@@ -309,7 +309,7 @@ d_tests_test_suite_text_same(void)
 d_tests_test_suite_text_line
   A line that differs is named, with its column and both lines.
   Tests the following:
-  - lane G's example: line 4, column 8, both lines quoted
+  - the agreed example: line 4, column 8, both lines quoted
   - a difference in the first byte is column 1
   - a line that begins the other: the column is one past its end, either way
   - CRs before LFs on one side do not move the line or the column
@@ -1015,8 +1015,8 @@ d_tests_test_suite_text_current(void)
 }
 
 /*
-d_tests_test_suite_text_lane_g
-  Lane G's two local compares, as their suites will call the helper.
+d_tests_test_suite_text_local_compares
+  Two suites' local compares, as those suites will call the helper.
   Tests the following:
   - the djin list, from djin_tests_text.c: a sink's buffer, read to its
     written length, against the text in the source; then one space too many
@@ -1024,7 +1024,7 @@ d_tests_test_suite_text_lane_g
     (NULL, 0) against an expected usage, and an actual cut short
 */
 bool
-d_tests_test_suite_text_lane_g(void)
+d_tests_test_suite_text_local_compares(void)
 {
     static const char expected[] =
         "awk      0.9.0  the awk machine\n"

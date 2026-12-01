@@ -223,7 +223,7 @@ bool tests_integration_drive_report()
     {
         const dt::report_module& mod = rep.modules[0];
         ok = D_TD_CHECK(mod.name == "M")          && ok;
-        ok = D_TD_CHECK(mod.units.size() == 2)    && ok;   // one unit per block (B1, B2)
+        ok = D_TD_CHECK(mod.units.size() == 2)    && ok;   // one unit per block, of two
         ok = D_TD_CHECK(mod.total_checks()  == 3) && ok;   // one check per test
         ok = D_TD_CHECK(mod.passed_checks() == 2) && ok;   // ok, ok2
         ok = D_TD_CHECK(mod.failed_checks() == 1) && ok;   // bad

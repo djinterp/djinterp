@@ -1622,10 +1622,9 @@ class="sourceCode cmake"><code class="sourceCode cmake"><span id="cb17-1"><a hre
 <p>The glob takes <code>bar_tests.c</code> as well as
 <code>bar_tests_*.c</code>: a suite converted from the standalone form
 keeps its aggregator there (14.2). Until <code>djinterp_c_runtime</code>
-carries <code>test_suite.c</code> (requested of lane A on 2026-11-06),
-each leaf lists it. Prefix C targets with <code>c_</code>: target names
-are global, and the C++ suite of the same header takes the bare
-name.</p>
+carries <code>test_suite.c</code>, each leaf lists it. Prefix C targets
+with <code>c_</code>: target names are global, and the C++ suite of the
+same header takes the bare name.</p>
 <h3 id="125-notes-not-prints">12.5 Notes, not prints</h3>
 <p>A suite does not print. What a check cannot carry — the value a
 failed check got, the build a module ran on — goes in a note, which the
@@ -2133,10 +2132,11 @@ name a C-face suite already has is left in place and reported. What is
 left by hand:</p>
 <ul>
 <li><strong>Merging into a C-face suite.</strong> Where the module has
-one, the converted header's body goes into its header (lane B put it in
-a third section, outside spec mode, with the entry points declared in
-the spec section, where the runner sees them), and a function name a
-register test already has takes a suffix (<code>_cases</code>).</li>
+one, the converted header's body goes into its header (the converted
+suites put it in a third section, outside spec mode, with the entry
+points declared in the spec section, where the runner sees them), and a
+function name a register test already has takes a suffix
+(<code>_cases</code>).</li>
 <li><strong>The runner and the leaf.</strong> The runner of 12.3 creates
 the suite, adds the spec if there is one, and calls each entry point: a
 function no other one calls. A module without a spec opens its module in
@@ -2147,7 +2147,7 @@ that checks nothing (the face counts it as failed), and placeholders. A
 section that only prints TODO is not a test: drop it, with what only it
 fed.</li>
 </ul>
-<p>Lane B converted its fifteen suites this way on 2026-11-07;
+<p>Fifteen suites were converted this way on 2026-11-07;
 <code>docs/</code> has no per-file record, but each suite's runner lists
 its entry points.</p>
 <h3 id="143-the-programs-in-testsunintegrated---from-program">14.3 The
@@ -2168,7 +2168,7 @@ already — and gets a second runner over
 <code>d_test_run_modules</code>.</p>
 <h3 id="145-the-dj_tests_section-tables---from-section">14.5 The
 <code>dj_tests_section</code> tables (<code>--from section</code>)</h3>
-<p>Lanes F and G wrote suites as tables of
+<p>Some suites were written as tables of
 <code>struct dj_tests_section { name, run }</code>
 (<code>tests/.../modules/parse/tests_section.h</code>) walked by a
 runner of their own. <code>--from section</code> turns each table into
