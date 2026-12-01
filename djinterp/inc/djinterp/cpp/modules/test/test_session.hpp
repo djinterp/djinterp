@@ -82,7 +82,7 @@
 *
 * path:      /inc/djinterp/cpp/modules/test/test_session.hpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
+* author(s): TBA                                             created: 2026.04.12
 *                                                            revised: 2026.11.10
 *******************************************************************************/
 

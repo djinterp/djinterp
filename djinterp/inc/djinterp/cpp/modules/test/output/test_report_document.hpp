@@ -84,7 +84,7 @@ TABLE OF CONTENTS
 #include <cstddef>
 #include <string>
 // djinterp
-#include "../../../djinterp.hpp"                  // NS_*, D_NODISCARD
+#include "../../../djinterp.hpp"                  // framework root
 #include "../../../util/document/templates/document_renderer.hpp"
                                                     // DDocumentRenderer
 #include "../../../util/document/templates/document_attributes.hpp"

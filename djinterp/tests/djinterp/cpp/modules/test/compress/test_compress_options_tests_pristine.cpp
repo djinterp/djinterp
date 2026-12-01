@@ -4,7 +4,7 @@
 *
 * path:      /tests/djinterp/cpp/modules/test/compress/test_compress_options_tests_pristine.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
+* author(s): TBA                                             created: 2026.07.25
 *                                                            revised: 2026.11.09
 *******************************************************************************/
 // djinterp

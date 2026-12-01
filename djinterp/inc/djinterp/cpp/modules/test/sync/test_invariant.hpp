@@ -84,7 +84,7 @@ TABLE OF CONTENTS
 #include <string>
 
 // djinterp
-#include "../../../djinterp.hpp"  // framework root: env, read by the gates below
+#include "../../../djinterp.hpp"  // framework root
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t, int64_t
 

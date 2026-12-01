@@ -13,7 +13,7 @@
 *
 * path:      /tests/djinterp/cpp/modules/test/sync/test_sync_tests_rendezvous.cpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                                created: TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 

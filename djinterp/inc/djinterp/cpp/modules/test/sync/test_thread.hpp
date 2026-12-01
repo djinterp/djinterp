@@ -105,7 +105,7 @@ VI.   THREADSAFE-TESTABLE CONCEPTS    (folded: test_thread_concepts.hpp)
 #include <string>
 
 // djinterp
-#include "../../../djinterp.hpp"  // framework root: env, read by the gates below
+#include "../../../djinterp.hpp"  // framework root
 #include "../../../meta/type_utility.hpp"  // void_t
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // fixed-width integers

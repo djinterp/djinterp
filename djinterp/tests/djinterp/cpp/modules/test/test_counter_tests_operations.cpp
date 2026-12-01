@@ -7,7 +7,7 @@
 *
 * path:      /tests/djinterp/cpp/modules/test/test_counter_tests_operations.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
+* author(s): TBA                                             created: 2026.06.26
 *                                                            revised: 2026.11.10
 *******************************************************************************/
 // djinterp

@@ -101,7 +101,7 @@ TABLE OF CONTENTS
 #include <utility>
 #include <vector>
 // djinterp
-#include "../../../djinterp.hpp"                     // NS_*, gates, D_NODISCARD
+#include "../../../djinterp.hpp"                     // framework root
 #include "../../../util/document/report_dialect.hpp" // DReportOp, the combinator
                                                        //   surface, make_report_signature
 #include "../../../util/document/layout/layout_interpret.hpp"

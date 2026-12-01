@@ -1,4 +1,4 @@
-/******************************************************************************
+/*******************************************************************************
 * djinterp [cpp][test]                            write_only_container_tests.hpp
 *
 *   Suite header for write_only_container.hpp - the append-only sink, the
@@ -71,8 +71,9 @@
 * path:      /tests/djinterp/cpp/modules/test/write_only_container_tests.hpp
 *                write_only_container_tests.hpp
 * link(s):   TBA
-* author(s): DTest contributors                            created: 2026.07.23
-******************************************************************************/
+* author(s): DTest contributors                              created: 2026.07.23
+*                                                            revised: 2026.11.12
+*******************************************************************************/
 
 #ifndef DJINTERP_TESTS_WRITE_ONLY_CONTAINER_TESTS_
 #define DJINTERP_TESTS_WRITE_ONLY_CONTAINER_TESTS_ 1

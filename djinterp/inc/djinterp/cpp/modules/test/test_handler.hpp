@@ -965,6 +965,7 @@ protected:
 // D_TEST_FIRE
 //   macro: shorthand for immediate dispatch.  Mirrors
 // `_handler.fire<Event>(...)`.
+D_ENV_PP_VARIADIC_QUIET_BEGIN
 #define D_TEST_FIRE(_handler, Event, ...)                                    \
     (_handler).template fire<Event>(__VA_ARGS__)
 
@@ -973,6 +974,7 @@ protected:
 // `_handler.queue<Event>(...)`.
 #define D_TEST_QUEUE(_handler, Event, ...)                                   \
     (_handler).template queue<Event>(__VA_ARGS__)
+D_ENV_PP_VARIADIC_QUIET_END
 
 
 NS_END  // test

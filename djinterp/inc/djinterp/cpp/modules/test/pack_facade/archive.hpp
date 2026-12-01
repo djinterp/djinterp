@@ -68,7 +68,7 @@
 // djinterp
 // djinterp  - angle-bracket paths so the double is location-independent; the
 // sibling compress double is reached by basename (it sits next to this file).
-#include <djinterp/cpp/djinterp.hpp>              // NS_*, D_INLINE
+#include <djinterp/cpp/djinterp.hpp>              // framework root
 #include <djinterp/cpp/util/archive/archive_options.hpp>  // archive_options
 #include "compress.hpp"                            // byte_blob, status, tags
 

@@ -50,7 +50,7 @@
 #include <vector>
 // djinterp
 // djinterp  - framework header first, then mode-gated.
-#include <djinterp/cpp/djinterp.hpp>            // NS_*, D_* qualifiers, language gates
+#include <djinterp/cpp/djinterp.hpp>            // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/modules/test/test_kind.hpp"   // the header under test (normal mode)
 #endif

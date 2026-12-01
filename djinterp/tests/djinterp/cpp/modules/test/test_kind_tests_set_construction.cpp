@@ -4,7 +4,7 @@
 *
 * path:      /tests/djinterp/cpp/modules/test/test_kind_tests_set_construction.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
+* author(s): TBA                                             created: 2026.06.23
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // std

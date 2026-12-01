@@ -11,7 +11,7 @@
 *
 * path:      /src/djinterp/c/modules/test/test_cvar.c
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
+* author(s): TBA                                             created: 2026.02.19
 *                                                            revised: 2026.11.08
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/modules/test/test_cvar.h"  // corresponding header

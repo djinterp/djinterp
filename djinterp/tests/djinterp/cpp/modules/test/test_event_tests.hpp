@@ -66,7 +66,7 @@
 // no extra include dirs.  The two test headers are bare, resolved by the leaf's
 // INCLUDES (inc/djinterp/test).  djinterp.hpp must come first: DEventDispatcher
 // #errors out unless DJINTERP_ is already defined.
-#include "djinterp/cpp/djinterp.hpp"                // NS_*, D_* qualifiers, language gates
+#include "djinterp/cpp/djinterp.hpp"                // framework root
 #ifndef DTEST_SPEC_MODE
 #include "djinterp/cpp/event/event_dispatcher.hpp"  // DEventDispatcher: bind / fire - the
                                                      //   substrate the tags plug into

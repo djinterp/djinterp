@@ -182,6 +182,7 @@ NS_TEST
 //   D_TEST_TYPE_PROBE(p_value_type, typename Type::value_type)
 //   ...
 //   is_detected<p_value_type, my_type>::value
+D_ENV_PP_VARIADIC_QUIET_BEGIN
 #define D_TEST_TYPE_PROBE(PROBE_NAME, ...)                                    \
     template<typename Type>                                                  \
     using PROBE_NAME = __VA_ARGS__;
@@ -275,6 +276,7 @@ NS_TEST
     template<typename Type>                                                  \
     using PROBE_NAME =                                                        \
         std::integral_constant<int, ((void)(__VA_ARGS__), 0)>;
+D_ENV_PP_VARIADIC_QUIET_END
 
 
 //==============================================================================
@@ -670,10 +672,14 @@ struct trait_is_well_formed
 //   D_TEST_TRAIT_V_AGREES(is_test_kind_set, kind_set_type)
 //   D_TEST_TRAIT_V_AGREES(::djinterp::test::is_test_kind_set, int)
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
+    D_ENV_PP_VARIADIC_QUIET_BEGIN
     #define D_TEST_TRAIT_V_AGREES(TRAIT, ...)                                 \
         ( (TRAIT##_v<__VA_ARGS__>) == (TRAIT<__VA_ARGS__>::value) )
+    D_ENV_PP_VARIADIC_QUIET_END
 #else
+    D_ENV_PP_VARIADIC_QUIET_BEGIN
     #define D_TEST_TRAIT_V_AGREES(TRAIT, ...)   (true)
+    D_ENV_PP_VARIADIC_QUIET_END
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
 
@@ -1277,8 +1283,10 @@ NS_END  // fixtures
 //
 // Usage:
 //   D_TEST_STATIC(is_bool_trait<is_test_kind_set<int>>::value);
+D_ENV_PP_VARIADIC_QUIET_BEGIN
 #define D_TEST_STATIC(...)                                                    \
     static_assert((__VA_ARGS__), "djinterp test: " #__VA_ARGS__)
+D_ENV_PP_VARIADIC_QUIET_END
 
 
 //==============================================================================
@@ -1302,8 +1310,10 @@ NS_END  // fixtures
 //
 // Usage:
 //   D_TEST_TRAIT_CONCEPT_AGREE(is_test_evaluable, test_evaluable, basic_test)
+D_ENV_PP_VARIADIC_QUIET_BEGIN
 #define D_TEST_TRAIT_CONCEPT_AGREE(TRAIT, CONCEPT, ...)                       \
     ( (TRAIT<__VA_ARGS__>::value) == (CONCEPT<__VA_ARGS__>) )
+D_ENV_PP_VARIADIC_QUIET_END
 
 // D_TEST_DECLARE_SUBSUMES
 //   macro: emits `TRAIT_NAME<Type>` - a trait true iff `Type` satisfies BOTH

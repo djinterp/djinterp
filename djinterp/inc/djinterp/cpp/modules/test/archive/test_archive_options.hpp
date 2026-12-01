@@ -98,7 +98,7 @@ TABLE OF CONTENTS
 
 
 // djinterp
-#include "../../../djinterp.hpp"                             // namespace macros
+#include "../../../djinterp.hpp"                             // framework root
 #include "../../../util/archive/archive_options.hpp"    // the real surface
 #include "../compress/test_compress_options.hpp"          // the codec surface
 

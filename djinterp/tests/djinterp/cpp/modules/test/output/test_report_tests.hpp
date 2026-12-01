@@ -57,7 +57,7 @@
 #include <string>
 #include <vector>
 // djinterp
-#include "djinterp/cpp/djinterp.hpp"   // NS_*, D_* qualifiers
+#include "djinterp/cpp/djinterp.hpp"   // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../../inc/djinterp/cpp/modules/test/output/test_report.hpp"              // THE HEADER UNDER TEST
 #endif

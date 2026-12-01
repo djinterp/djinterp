@@ -34,7 +34,7 @@
 *
 * path:      /tests/djinterp/cpp/modules/test/test_session_tests.hpp
 * link(s):   TBA
-* author(s): djinterp test-suite                                    created: TBA
+* author(s): djinterp test-suite                             created: 2026.06.26
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 

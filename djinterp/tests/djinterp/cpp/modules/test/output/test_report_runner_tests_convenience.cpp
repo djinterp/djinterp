@@ -4,7 +4,7 @@
 *
 * path:      /tests/djinterp/cpp/modules/test/output/test_report_runner_tests_convenience.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
+* author(s): TBA                                             created: 2026.09.21
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // std

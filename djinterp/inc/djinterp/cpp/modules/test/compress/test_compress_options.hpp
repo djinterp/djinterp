@@ -79,7 +79,7 @@ TABLE OF CONTENTS
 
 
 // djinterp
-#include "../../../djinterp.hpp"                               // namespace macros
+#include "../../../djinterp.hpp"                               // framework root
 #include "../../../util/compress/compress_options.hpp"    // the real surface
 
 

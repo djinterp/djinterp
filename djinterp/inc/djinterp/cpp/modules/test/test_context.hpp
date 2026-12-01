@@ -76,7 +76,7 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>
 // djinterp
-#include "../../djinterp.hpp"      // NS_*, D_NODISCARD, language gates
+#include "../../djinterp.hpp"      // framework root
 #include "./output/test_report.hpp"  // test_report, report_module, report_unit,
                                      //   report_check (the focus pointees)
 

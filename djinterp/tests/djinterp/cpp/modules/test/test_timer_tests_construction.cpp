@@ -4,7 +4,7 @@
 *
 * path:      /tests/djinterp/cpp/modules/test/test_timer_tests_construction.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
+* author(s): TBA                                             created: 2026.06.26
 *                                                            revised: 2026.11.10
 *******************************************************************************/
 // djinterp

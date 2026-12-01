@@ -107,7 +107,7 @@ TABLE OF CONTENTS
 #include <cstddef>
 #include <tuple>
 // djinterp
-#include "../../djinterp.hpp"      // NS_*, D_* qualifiers
+#include "../../djinterp.hpp"      // framework root
 #include "../../event/event_common.hpp"   // verdict, event_traits, D_EVENT[_EMPTY]
 #include "./test_common.hpp"         // test_status (status-change payload),
                                      // DTestMetadata alias (basic_test below)

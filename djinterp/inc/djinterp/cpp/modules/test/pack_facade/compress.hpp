@@ -63,7 +63,7 @@
 // djinterp  - angle-bracket paths so the double is location-independent (a
 // relative include would resolve against this file's own directory, not the
 // real tree).
-#include <djinterp/cpp/djinterp.hpp>               // NS_*, D_INLINE
+#include <djinterp/cpp/djinterp.hpp>               // framework root
 #include <djinterp/cpp/util/compress/compress_options.hpp>  // compress_options
 
 

@@ -87,7 +87,7 @@ IV.   AVAILABILITY
 #include <string>
 #include <vector>
 // djinterp
-#include "../../../djinterp.hpp"            // namespace macros
+#include "../../../djinterp.hpp"            // framework root
 #include "../../../util/compress/compress.hpp"
 #include "../../../util/compress/compress_detect.hpp"   // the framing rules       // the facade under exercise
 // re_std

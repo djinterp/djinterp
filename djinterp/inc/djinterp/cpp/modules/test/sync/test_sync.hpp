@@ -82,7 +82,7 @@ TABLE OF CONTENTS
 #include <cstddef>
 
 // djinterp
-#include "../../../djinterp.hpp"  // framework root: env, read by the gates below
+#include "../../../djinterp.hpp"  // framework root
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     // std

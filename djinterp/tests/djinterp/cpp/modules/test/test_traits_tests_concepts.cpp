@@ -4,7 +4,7 @@
 *
 * path:      /tests/djinterp/cpp/modules/test/test_traits_tests_concepts.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
+* author(s): TBA                                             created: 2026.07.14
 *                                                            revised: 2026.11.05
 *******************************************************************************/
 // std

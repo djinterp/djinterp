@@ -674,6 +674,7 @@ bool d_test_suite_check_text(struct dj_test_suite* _suite,
 // as in std::is_same<A, B>::value, needs no parentheses; but a comma outside
 // them is the comma operator, not a message: a message goes in D_TEST_NOTE.
 #if D_ENV_PP_HAS_VARIADIC_MACROS
+    D_ENV_PP_VARIADIC_QUIET_BEGIN
     #define D_TEST_REQUIRE(...)                                               \
         do                                                                    \
         {                                                                     \
@@ -685,6 +686,7 @@ bool d_test_suite_check_text(struct dj_test_suite* _suite,
                 return false;                                                 \
             }                                                                 \
         } while (0)
+    D_ENV_PP_VARIADIC_QUIET_END
 #else
     #define D_TEST_REQUIRE(_expr)                                             \
         do                                                                    \
@@ -719,8 +721,10 @@ bool d_test_suite_check_text(struct dj_test_suite* _suite,
 // the preprocessor has variadic macros (not ISO C++98); without them, a
 // test calls d_test_suite_note_current, which the macro names.
 #if D_ENV_PP_HAS_VARIADIC_MACROS
+    D_ENV_PP_VARIADIC_QUIET_BEGIN
     #define D_TEST_NOTE(...)                                                  \
         d_test_suite_note_current(__VA_ARGS__)
+    D_ENV_PP_VARIADIC_QUIET_END
 #endif  // D_ENV_PP_HAS_VARIADIC_MACROS
 
 // 4.2.4
@@ -735,11 +739,13 @@ bool d_test_suite_check_text(struct dj_test_suite* _suite,
 // test run there keeps the results, `ok = D_TEST_EXPECT(x == 1) && ok;`, and
 // returns ok.
 #if D_ENV_PP_HAS_VARIADIC_MACROS
+    D_ENV_PP_VARIADIC_QUIET_BEGIN
     #define D_TEST_EXPECT(...)                                                \
         d_test_suite_require(((__VA_ARGS__) ? true : false),                  \
                              #__VA_ARGS__,                                    \
                              __FILE__,                                        \
                              __LINE__)
+    D_ENV_PP_VARIADIC_QUIET_END
 #else
     #define D_TEST_EXPECT(_expr)                                              \
         d_test_suite_require(((_expr) ? true : false),                        \
