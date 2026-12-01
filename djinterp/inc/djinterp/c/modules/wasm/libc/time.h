@@ -13,11 +13,26 @@
 * clock_gettime and timespec_get fail with ENOSYS. No clock is ever fed to a
 * hash.
 *
+* HOW TO USE
+* ----------
+*   A unit compiled with the wasm32 kit's flags (build/wasm/build.sh
+* --cflags, or wasm.mk's DJINTERP_WASM_CFLAGS) has this folder on
+* -isystem, so it includes <time.h> as C's own; the program links the
+* kit's archive, libdjinterp_wasm_libc.a.
+*
+* OPTIONS
+* -------
+*   None.
+*
+* CONFIGURATION
+* -------------
+*   None.
+*
 *
 * path:      /inc/djinterp/c/modules/wasm/libc/time.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.11.30
 *******************************************************************************/
 
 #ifndef DJINTERP_C_WASM_LIBC_TIME_H

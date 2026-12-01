@@ -15,11 +15,28 @@
 * written: fopen for reading, fread, fgetc, fgets, ungetc, fseek, ftell. A
 * mode that writes, remove, rename and tmpfile get EROFS.
 *
+* HOW TO USE
+* ----------
+*   A unit compiled with the wasm32 kit's flags (build/wasm/build.sh
+* --cflags, or wasm.mk's DJINTERP_WASM_CFLAGS) has this folder on
+* -isystem, so it includes <stdio.h> as C's own; the program links the
+* kit's archive, libdjinterp_wasm_libc.a.
+*
+* OPTIONS
+* -------
+*   None.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_WASM_REALS, given to the library's own build with -D (build.sh's
+* FLAGs, wasm.mk's DJINTERP_WASM_LIBC_FLAGS): D_CFG_WASM_REALS_C, the
+* default, writes reals in C; D_CFG_WASM_REALS_HOST asks the host.
+*
 *
 * path:      /inc/djinterp/c/modules/wasm/libc/stdio.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.11.30
 *******************************************************************************/
 
 #ifndef DJINTERP_C_WASM_LIBC_STDIO_H

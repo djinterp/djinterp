@@ -12,11 +12,30 @@
 *   qsort is a stable merge sort, so that equal elements keep their order
 * and a sort gives one answer in every build.
 *
+* HOW TO USE
+* ----------
+*   A unit compiled with the wasm32 kit's flags (build/wasm/build.sh
+* --cflags, or wasm.mk's DJINTERP_WASM_CFLAGS) has this folder on
+* -isystem, so it includes <stdlib.h> as C's own; the program links the
+* kit's archive, libdjinterp_wasm_libc.a.
+*
+* OPTIONS
+* -------
+*   None.
+*
+* CONFIGURATION
+* -------------
+*   Given to the library's own build with -D (build.sh's FLAGs, wasm.mk's
+* DJINTERP_WASM_LIBC_FLAGS): D_CFG_WASM_HEAP_MAX, the bytes of memory the
+* heap may grow to (0, the default, leaves the engine's limit); and
+* D_CFG_WASM_REALS, which reads reals in C (D_CFG_WASM_REALS_C, the
+* default) or asks the host (D_CFG_WASM_REALS_HOST).
+*
 *
 * path:      /inc/djinterp/c/modules/wasm/libc/stdlib.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.11.30
 *******************************************************************************/
 
 #ifndef DJINTERP_C_WASM_LIBC_STDLIB_H

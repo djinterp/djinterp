@@ -6,11 +6,26 @@
 *   Unlike C's, this header is guarded: it reads NDEBUG the first time it is
 * included in a unit, not each time.
 *
+* HOW TO USE
+* ----------
+*   A unit compiled with the wasm32 kit's flags (build/wasm/build.sh
+* --cflags, or wasm.mk's DJINTERP_WASM_CFLAGS) has this folder on
+* -isystem, so it includes <assert.h> as C's own; the program links the
+* kit's archive, libdjinterp_wasm_libc.a.
+*
+* OPTIONS
+* -------
+*   None.
+*
+* CONFIGURATION
+* -------------
+*   None.
+*
 *
 * path:      /inc/djinterp/c/modules/wasm/libc/assert.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.11.30
 *******************************************************************************/
 
 #ifndef DJINTERP_C_WASM_LIBC_ASSERT_H
