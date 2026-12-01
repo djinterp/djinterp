@@ -25,7 +25,9 @@
 # condition in it, keeps its line on the list. So is a call in the files that
 # make the portable forms (EXEMPT), each of which keeps its own runtime calls
 # from MSVC's /sdl build; filesys is checked like any other code, since what
-# it keeps from MSVC it keeps behind the conditions above.
+# it keeps from MSVC it keeps behind the conditions above. The wasm module's
+# small C library, a wasm32 build's C runtime, and its checks, which call
+# that runtime, are exempt as well (EXEMPT_DIRS): MSVC compiles neither.
 #   Comments, strings and member calls (x.read(), p->close()) are not calls
 # of the runtime and are not counted.
 #   The tree still has calls, until each lane replaces its own. --known
@@ -48,7 +50,7 @@
 # path:      /scripts/ci/check_crt_calls.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-#                                                            revised: 2026.11.28
+#                                                            revised: 2026.11.30
 #*******************************************************************************
 import argparse
 import os
@@ -99,6 +101,11 @@ EXEMPT = {
 EXEMPT_DIRS = (
     # bitwisedom's platform checks build against the platform alone
     'tests/djinterp/tools/bitwisedom/platform/',
+    # the wasm module's small C library, a wasm32 build's C runtime, and
+    # its checks, which call that runtime; MSVC compiles neither
+    'inc/djinterp/c/modules/wasm/libc/',
+    'src/djinterp/c/modules/wasm/libc/',
+    'tests/djinterp/c/modules/wasm/check/',
 )
 
 # a condition that holds only off MSVC: off Windows, or on a system MSVC

@@ -8,7 +8,9 @@
 # file cstdint/cstdint.hpp. dstdint.h, which wraps the system's header, and
 # its conformance harness, which compares against it, are the two files the
 # rule exempts, with bitwisedom's platform checks, which compile against the
-# platform's own headers alone.
+# platform's own headers alone, and the wasm module's small C library and
+# its checks: the library is a wasm32 build's C runtime, and the checks
+# compile against it or the system's.
 #   Some files still include the system's headers, until they are swept.
 # --known holds a run to that list: a file the list has is allowed, a
 # new one fails the run, and a file on the list that no longer includes one
@@ -28,7 +30,7 @@
 # path:      /scripts/ci/check_stdint_includes.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-#                                                            revised: 2026.11.11
+#                                                            revised: 2026.11.30
 #*******************************************************************************
 import argparse
 import os
@@ -45,7 +47,12 @@ EXEMPT = {'inc/re_std/c/cstdint/dstdint.h',
 # bitwisedom's platform checks compile against the platform's own headers
 # alone (check_platform.cmake gives them nothing of djinterp), so they may
 # include <stdint.h> as the platform has it
-EXEMPT_DIRS = ('tests/djinterp/tools/bitwisedom/platform/',)
+EXEMPT_DIRS = ('tests/djinterp/tools/bitwisedom/platform/',
+               # the wasm module's small C library, a wasm32 build's C
+               # runtime, and its checks, built against it or the system's
+               'inc/djinterp/c/modules/wasm/libc/',
+               'src/djinterp/c/modules/wasm/libc/',
+               'tests/djinterp/c/modules/wasm/check/')
 
 
 def main():

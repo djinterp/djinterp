@@ -11,7 +11,7 @@
 #           includes, which are never installed (.h, .hpp); and .def tables.
 #   tests/  code (.c, .cpp, .h, .hpp, .inc) and what a test needs beside it:
 #           its data (.expected, .says, .expr, .dss, .json, .txt) and its
-#           drivers (.sh, .py, .php, .cmake, .ninja).
+#           drivers (.sh, .py, .php, .cmake, .ninja, and node's .mjs).
 #   docs/   the documents. A document is HTML, and lives in docs/ alone.
 # Anywhere: no Markdown (a document is HTML, in docs/), no archive (a zip
 # is how a change travels, not what the tree keeps), and Python only in
@@ -32,7 +32,7 @@
 # path:      /scripts/ci/check_file_kinds.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.26
-#                                                            revised: 2026.11.26
+#                                                            revised: 2026.11.30
 #*******************************************************************************
 import argparse
 import collections
@@ -48,7 +48,7 @@ SOURCES = ('.c', '.cpp')
 TABLE = ('.def',)
 TEST_CODE = SOURCES + HEADERS + ('.inc',)
 TEST_DATA = ('.expected', '.says', '.expr', '.dss', '.json', '.txt')
-TEST_DRIVERS = ('.sh', '.py', '.php', '.cmake', '.ninja')
+TEST_DRIVERS = ('.sh', '.py', '.php', '.cmake', '.ninja', '.mjs')
 DOCUMENT = ('.html', '.htm')
 MARKDOWN = ('.md', '.markdown', '.mdown', '.mkd')
 ARCHIVE = ('.zip', '.gz', '.tgz', '.tar', '.bz2', '.tbz2', '.xz', '.txz',

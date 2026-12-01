@@ -9,7 +9,9 @@
 # levels.
 #   A unit is a library file: each .h and .c of the C tree, and each .hpp and
 # .cpp of the C++ tree, under inc/djinterp/ and src/djinterp/ (the generated
-# tables under c/util/macro/ excepted), as the upgrade audit counted them;
+# tables under c/util/macro/ excepted, and the wasm module's small C library
+# under c/modules/wasm/libc/, whose headers are a wasm32 build's system
+# headers and which check/libc.sh builds), as the upgrade audit counted them;
 # and, in their own groups, the headers of env/, config/ and inc/re_std/, and
 # the tools' units: each .h, .c, .hpp and .cpp under inc/djinterp/tools/ and
 # src/djinterp/tools/ (the CLI kit, dawk, the djinterp program, bitwisedom,
@@ -70,7 +72,7 @@
 # path:      /scripts/ci/ladder.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-#                                                            revised: 2026.11.21
+#                                                            revised: 2026.11.30
 #*******************************************************************************
 import argparse
 import collections
@@ -107,6 +109,10 @@ MSVC_FLAGS = ['/nologo', '/Zs', '/permissive-', '/Zc:preprocessor',
               '/Zc:__cplusplus', '/utf-8', '/W4', '/we4668',
               '/external:anglebrackets', '/external:W0']
 GENERATED = re.compile(r'/c/util/macro/\w*\d+\.h$')
+# the wasm module's small C library: a wasm32 build's system headers and
+# their sources, compiled for wasm32 alone
+WASM_LIBC = ('inc/djinterp/c/modules/wasm/libc/',
+             'src/djinterp/c/modules/wasm/libc/')
 INCLUDE = re.compile(r'^\s*#\s*include\s*"([^"]+)"', re.M)
 GNU_DIAG = re.compile(r'^(.*?):(\d+):(?:\d+:)? (warning|error|fatal error): '
                       r'(.*)$')
@@ -129,7 +135,8 @@ def walk(top, extensions):
         for name in sorted(files):
             if name.endswith(extensions):
                 path = rel(os.path.join(directory, name))
-                if not GENERATED.search('/' + path):
+                if not (GENERATED.search('/' + path) or
+                        path.startswith(WASM_LIBC)):
                     found.append(path)
 
     return found
