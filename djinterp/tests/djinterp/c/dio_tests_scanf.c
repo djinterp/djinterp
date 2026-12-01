@@ -11,13 +11,16 @@
 * path:      /tests/djinterp/c/dio_tests_scanf.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.11.30
 *******************************************************************************/
 #include "./dio_tests.h"  // corresponding header
 
 // std
-#include <stdio.h>   // EOF, tmpfile, fputs, rewind
+#include <stdio.h>   // EOF, fputs, rewind
 #include <string.h>  // memset, strcmp, memcmp
+
+// djinterp
+#include "../../../inc/djinterp/c/filesys/file_temp.h"  // d_file_temp_stream
 
 
 /*
@@ -211,7 +214,7 @@ d_tests_dio_fscanf_s_stream(void)
     char  word[4];
     int   number;
 
-    stream = tmpfile();
+    stream = d_file_temp_stream();
     D_TEST_REQUIRE(stream != NULL);
     fputs("hi 5 toolong", stream);
     rewind(stream);
