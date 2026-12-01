@@ -116,9 +116,16 @@ jobs:
       matrix:
         include:
           # keep: the native tool's keep-going switch (MSBuild keeps going)
+          # flags: added to the compilers' default flags; tests: ctest's
+          # selection. gcc-strict builds the tree with the C containers'
+          # status as a one-member struct, so a caller that reads a status
+          # without d_container_failed, _ok or _yes does not compile, and
+          # runs the container suites.
           - { name: gcc,   os: ubuntu-24.04, cc: gcc,   cxx: g++,     keep: -k }
           - { name: clang, os: ubuntu-24.04, cc: clang, cxx: clang++, keep: -k }
           - { name: msvc,  os: windows-2022, cc: cl,    cxx: cl,      keep: '' }
+          - { name: gcc-strict, os: ubuntu-24.04, cc: gcc, cxx: g++, keep: -k,
+              flags: -DD_CFG_CONTAINER_STRICT_STATUS=1, tests: -L container }
     name: build (${{ matrix.name }})
     runs-on: ${{ matrix.os }}
     continue-on-error: ${{ matrix.name == 'msvc' }}
@@ -142,6 +149,8 @@ jobs:
         env:
           CC: ${{ matrix.cc }}
           CXX: ${{ matrix.cxx }}
+          CFLAGS: ${{ matrix.flags }}
+          CXXFLAGS: ${{ matrix.flags }}
         run: >
           cmake -S build/cmake/config -B "$RUNNER_TEMP/build"
           -DCMAKE_BUILD_TYPE=Debug -DDJINTERP_MEM_TALLY=ON
@@ -158,7 +167,7 @@ jobs:
         run: >
           ctest --test-dir "$RUNNER_TEMP/build" -C Debug
           --label-exclude needs-server --output-on-failure --parallel 4
-          --timeout 600
+          --timeout 600 ${{ matrix.tests }}
 
   servers:
     strategy:
