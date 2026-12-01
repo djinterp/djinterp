@@ -310,84 +310,17 @@ dj_container_status_t d_array_new_copy(
 }
 
 /*
-d_array_new_copy_reverse
-  Allocate and initialize a new dj_array by copying another dj_array in reverse
-  order within the specified range.
-
-Parameter(s):
-  _source:       pointer to the dj_array to copy from.
-  _element_size: the size, in bytes, of each individual element.
-  _start:        starting index for the range (supports negative indexing).
-  _end:          ending index for the range (supports negative indexing).
-  _out:          receives the result; must not be NULL.
-Return:
-  D_CONTAINER_STATUS_OK, with *_out pointing to the newly created reversed
-  dj_array copy; NULL_ARGUMENT if _source or _out is NULL; INVALID_ARGUMENT
-  if _element_size is 0; INDEX_RANGE if an index or a range is past the end;
-  NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a count
-  does not fit. On a failure, *_out is NULL.
-*/
-dj_container_status_t d_array_new_copy_reverse(
-    const struct dj_array* _source,
-    size_t                 _element_size,
-    dj_index               _start,
-    dj_index               _end,
-    struct dj_array**      _out
-)
-{
-    void*                 out_ptr;
-    dj_container_status_t status;
-    struct dj_array*      arr;
-
-    if (!_out)
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
-    }
-
-    *_out = NULL;
-
-    if (!_source)
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
-    }
-
-    if (!_element_size)
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
-    }
-
-    status = d_array_common_alloc(sizeof(struct dj_array), &out_ptr);
-    arr = out_ptr;
-
-    if (d_container_failed(status))
-    {
-        return status;
-    }
-
-    status = d_array_common_init_copy_reverse(&(arr->elements), &(arr->count), _element_size, _source->elements, _source->count, _start, _end);
-
-    if (d_container_failed(status))
-    {
-        free(arr);
-
-        return status;
-    }
-
-    *_out = arr;
-
-    return d_container_status_of(D_CONTAINER_STATUS_OK);
-}
-
-/*
-d_array_new_copy_range
+d_array_new_copy_through
   Allocate and initialize a new dj_array by copying a range from another
   dj_array.
 
 Parameter(s):
   _source:       pointer to the dj_array to copy from.
   _element_size: the size, in bytes, of each individual element.
-  _start:        starting index for the range (supports negative indexing).
-  _end:          ending index for the range (supports negative indexing).
+  _start:        the first index of the range; a negative index counts from
+                 the end
+  _end:          the last index of the range, which is included; a negative
+                 index counts from the end
   _out:          receives the result; must not be NULL.
 Return:
   D_CONTAINER_STATUS_OK, with *_out pointing to the newly created dj_array
@@ -396,7 +329,7 @@ Return:
   NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a count
   does not fit. On a failure, *_out is NULL.
 */
-dj_container_status_t d_array_new_copy_range(
+dj_container_status_t d_array_new_copy_through(
     const struct dj_array* _source,
     size_t                 _element_size,
     dj_index               _start,
@@ -434,7 +367,7 @@ dj_container_status_t d_array_new_copy_range(
         return status;
     }
 
-    status = d_array_common_init_copy_range(&(arr->elements), &(arr->count), _element_size, _source->elements, _source->count, _start, _end);
+    status = d_array_common_init_copy_through(&(arr->elements), &(arr->count), _element_size, _source->elements, _source->count, _start, _end);
 
     if (d_container_failed(status))
     {
@@ -449,15 +382,17 @@ dj_container_status_t d_array_new_copy_range(
 }
 
 /*
-d_array_new_copy_range_reverse
+d_array_new_copy_through_reverse
   Allocate and initialize a new dj_array by copying a range from another
   dj_array in reverse order.
 
 Parameter(s):
   _source:       pointer to the dj_array to copy from.
   _element_size: the size, in bytes, of each individual element.
-  _start:        starting index for the range (supports negative indexing).
-  _end:          ending index for the range (supports negative indexing).
+  _start:        the first index of the range; a negative index counts from
+                 the end
+  _end:          the last index of the range, which is included; a negative
+                 index counts from the end
   _out:          receives the result; must not be NULL.
 Return:
   D_CONTAINER_STATUS_OK, with *_out pointing to the newly created reversed
@@ -466,7 +401,7 @@ Return:
   NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a count
   does not fit. On a failure, *_out is NULL.
 */
-dj_container_status_t d_array_new_copy_range_reverse(
+dj_container_status_t d_array_new_copy_through_reverse(
     const struct dj_array* _source,
     size_t                 _element_size,
     dj_index               _start,
@@ -504,7 +439,7 @@ dj_container_status_t d_array_new_copy_range_reverse(
         return status;
     }
 
-    status = d_array_common_init_copy_range_reverse(&(arr->elements), &(arr->count), _element_size, _source->elements, _source->count, _start, _end);
+    status = d_array_common_init_copy_through_reverse(&(arr->elements), &(arr->count), _element_size, _source->elements, _source->count, _start, _end);
 
     if (d_container_failed(status))
     {
@@ -819,7 +754,7 @@ dj_container_status_t d_array_new_slice_reverse(
     }
     else
     {
-        status = d_array_common_init_copy_reverse(
+        status = d_array_common_init_copy_through_reverse(
                      &(arr->elements),
                      &(arr->count),
                      _element_size,
@@ -842,14 +777,16 @@ dj_container_status_t d_array_new_slice_reverse(
 }
 
 /*
-d_array_new_slice_range
+d_array_new_slice_through
   Allocate and initialize a new dj_array as a slice within the specified range.
 
 Parameter(s):
   _source:       pointer to the source dj_array.
   _element_size: the size, in bytes, of each individual element.
-  _start:        starting index for the range (supports negative indexing).
-  _end:          ending index for the range (supports negative indexing).
+  _start:        the first index of the range; a negative index counts from
+                 the end
+  _end:          the last index of the range, which is included; a negative
+                 index counts from the end
   _out:          receives the result; must not be NULL.
 Return:
   D_CONTAINER_STATUS_OK, with *_out pointing to the newly created dj_array
@@ -858,7 +795,7 @@ Return:
   NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a count
   does not fit. On a failure, *_out is NULL.
 */
-dj_container_status_t d_array_new_slice_range(
+dj_container_status_t d_array_new_slice_through(
     const struct dj_array* _source,
     size_t                 _element_size,
     dj_index               _start,
@@ -896,7 +833,7 @@ dj_container_status_t d_array_new_slice_range(
         return status;
     }
 
-    status = d_array_common_init_slice_range(&(arr->elements), &(arr->count), _element_size, (const void**)&_source->elements, _source->count, _start, _end);
+    status = d_array_common_init_slice_through(&(arr->elements), &(arr->count), _element_size, (const void**)&_source->elements, _source->count, _start, _end);
 
     if (d_container_failed(status))
     {
@@ -911,15 +848,17 @@ dj_container_status_t d_array_new_slice_range(
 }
 
 /*
-d_array_new_slice_range_reverse
+d_array_new_slice_through_reverse
   Allocate and initialize a new dj_array as a reversed slice within the
   specified range.
 
 Parameter(s):
   _source:       pointer to the source dj_array.
   _element_size: the size, in bytes, of each individual element.
-  _start:        starting index for the range (supports negative indexing).
-  _end:          ending index for the range (supports negative indexing).
+  _start:        the first index of the range; a negative index counts from
+                 the end
+  _end:          the last index of the range, which is included; a negative
+                 index counts from the end
   _out:          receives the result; must not be NULL.
 Return:
   D_CONTAINER_STATUS_OK, with *_out pointing to the newly created reversed
@@ -928,7 +867,7 @@ Return:
   NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a count
   does not fit. On a failure, *_out is NULL.
 */
-dj_container_status_t d_array_new_slice_range_reverse(
+dj_container_status_t d_array_new_slice_through_reverse(
     const struct dj_array* _source,
     size_t                 _element_size,
     dj_index               _start,
@@ -966,7 +905,7 @@ dj_container_status_t d_array_new_slice_range_reverse(
         return status;
     }
 
-    status = d_array_common_init_slice_range_reverse(&(arr->elements), &(arr->count), _element_size, (const void**)&_source->elements, _source->count, _start, _end);
+    status = d_array_common_init_slice_through_reverse(&(arr->elements), &(arr->count), _element_size, (const void**)&_source->elements, _source->count, _start, _end);
 
     if (d_container_failed(status))
     {
@@ -1281,87 +1220,17 @@ dj_container_status_t d_array_s_new_copy(
 }
 
 /*
-d_array_s_new_copy_reverse
-  Allocate and initialize a new dj_array_s by copying another dj_array in reverse
-  order within the specified range.
-
-Parameter(s):
-  _source:       pointer to the dj_array to copy from.
-  _element_size: the size, in bytes, of each individual element.
-  _start:        starting index for the range (supports negative indexing).
-  _end:          ending index for the range (supports negative indexing).
-  _out:          receives the result; must not be NULL.
-Return:
-  D_CONTAINER_STATUS_OK, with *_out pointing to the newly created reversed
-  dj_array_s copy; NULL_ARGUMENT if _source or _out is NULL; INVALID_ARGUMENT
-  if _element_size is 0; INDEX_RANGE if an index or a range is past the end;
-  NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a count
-  does not fit. On a failure, *_out is NULL.
-*/
-dj_container_status_t d_array_s_new_copy_reverse(
-    const struct dj_array* _source,
-    size_t                 _element_size,
-    dj_index               _start,
-    dj_index               _end,
-    struct dj_array_s**    _out
-)
-{
-    void*                 out_ptr;
-    dj_container_status_t status;
-    struct dj_array_s*    arr;
-
-    if (!_out)
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
-    }
-
-    *_out = NULL;
-
-    if (!_source)
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
-    }
-
-    if (!_element_size)
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
-    }
-
-    status = d_array_common_alloc(sizeof(struct dj_array_s), &out_ptr);
-    arr = out_ptr;
-
-    // ensure that memory allocation was successful
-    if (d_container_failed(status))
-    {
-        return status;
-    }
-
-    status = d_array_common_init_copy_reverse(&(arr->elements), &(arr->count), _element_size, _source->elements, _source->count, _start, _end);
-
-    if (d_container_failed(status))
-    {
-        free(arr);
-
-        return status;
-    }
-
-    arr->element_size = _element_size;
-
-    *_out = arr;
-
-    return d_container_status_of(D_CONTAINER_STATUS_OK);
-}
-
-/*
-d_array_s_new_copy_range
+d_array_s_new_copy_through
   Allocate and initialize a new `dj_array_s` by copying a range from another
 `dj_array`.
 
 Parameter(s):
   _source:       pointer to the dj_array to copy from.
   _element_size: the size, in bytes, of each individual element.
-  _start:        starting index for the range (supports negative indexing).
-  _end:          ending index for the range (supports negative indexing).
+  _start:        the first index of the range; a negative index counts from
+                 the end
+  _end:          the last index of the range, which is included; a negative
+                 index counts from the end
   _out:          receives the result; must not be NULL.
 Return:
   D_CONTAINER_STATUS_OK, with *_out pointing to the newly created dj_array_s
@@ -1370,7 +1239,7 @@ Return:
   NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a count
   does not fit. On a failure, *_out is NULL.
 */
-dj_container_status_t d_array_s_new_copy_range(
+dj_container_status_t d_array_s_new_copy_through(
     const struct dj_array* _source,
     size_t                 _element_size,
     dj_index               _start,
@@ -1408,7 +1277,7 @@ dj_container_status_t d_array_s_new_copy_range(
         return status;
     }
 
-    status = d_array_common_init_copy_range(&(arr->elements), &(arr->count), _element_size, _source->elements, _source->count, _start, _end);
+    status = d_array_common_init_copy_through(&(arr->elements), &(arr->count), _element_size, _source->elements, _source->count, _start, _end);
 
     if (d_container_failed(status))
     {
@@ -1425,15 +1294,17 @@ dj_container_status_t d_array_s_new_copy_range(
 }
 
 /*
-d_array_s_new_copy_range_reverse
+d_array_s_new_copy_through_reverse
   Allocate and initialize a new dj_array_s by copying a range from another
   dj_array in reverse order.
 
 Parameter(s):
   _source:       pointer to the dj_array to copy from.
   _element_size: the size, in bytes, of each individual element.
-  _start:        starting index for the range (supports negative indexing).
-  _end:          ending index for the range (supports negative indexing).
+  _start:        the first index of the range; a negative index counts from
+                 the end
+  _end:          the last index of the range, which is included; a negative
+                 index counts from the end
   _out:          receives the result; must not be NULL.
 Return:
   D_CONTAINER_STATUS_OK, with *_out pointing to the newly created reversed
@@ -1442,7 +1313,7 @@ Return:
   NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a count
   does not fit. On a failure, *_out is NULL.
 */
-dj_container_status_t d_array_s_new_copy_range_reverse(
+dj_container_status_t d_array_s_new_copy_through_reverse(
     const struct dj_array* _source,
     size_t                 _element_size,
     dj_index               _start,
@@ -1480,7 +1351,7 @@ dj_container_status_t d_array_s_new_copy_range_reverse(
         return status;
     }
 
-    status = d_array_common_init_copy_range_reverse(&(arr->elements), &(arr->count), _element_size, _source->elements, _source->count, _start, _end);
+    status = d_array_common_init_copy_through_reverse(&(arr->elements), &(arr->count), _element_size, _source->elements, _source->count, _start, _end);
 
     if (d_container_failed(status))
     {
@@ -1813,7 +1684,7 @@ dj_container_status_t d_array_s_new_slice_reverse(
     }
     else
     {
-        status = d_array_common_init_copy_reverse(
+        status = d_array_common_init_copy_through_reverse(
                      &(arr->elements),
                      &(arr->count),
                      _element_size,
@@ -1838,15 +1709,17 @@ dj_container_status_t d_array_s_new_slice_reverse(
 }
 
 /*
-d_array_s_new_slice_range
+d_array_s_new_slice_through
   Allocate and initialize a new dj_array_s as a slice within the specified
 range.
 
 Parameter(s):
   _source:       pointer to the source dj_array.
   _element_size: the size, in bytes, of each individual element.
-  _start:        starting index for the range (supports negative indexing).
-  _end:          ending index for the range (supports negative indexing).
+  _start:        the first index of the range; a negative index counts from
+                 the end
+  _end:          the last index of the range, which is included; a negative
+                 index counts from the end
   _out:          receives the result; must not be NULL.
 Return:
   D_CONTAINER_STATUS_OK, with *_out pointing to the newly created dj_array_s
@@ -1855,7 +1728,7 @@ Return:
   NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a count
   does not fit. On a failure, *_out is NULL.
 */
-dj_container_status_t d_array_s_new_slice_range(
+dj_container_status_t d_array_s_new_slice_through(
     const struct dj_array* _source,
     size_t                 _element_size,
     dj_index               _start,
@@ -1893,7 +1766,7 @@ dj_container_status_t d_array_s_new_slice_range(
         return status;
     }
 
-    status = d_array_common_init_slice_range(&(arr->elements), &(arr->count), _element_size, (const void**)&_source->elements, _source->count, _start, _end);
+    status = d_array_common_init_slice_through(&(arr->elements), &(arr->count), _element_size, (const void**)&_source->elements, _source->count, _start, _end);
 
     if (d_container_failed(status))
     {
@@ -1910,15 +1783,17 @@ dj_container_status_t d_array_s_new_slice_range(
 }
 
 /*
-d_array_s_new_slice_range_reverse
+d_array_s_new_slice_through_reverse
   Allocate and initialize a new dj_array_s as a reversed slice within the
 specified range.
 
 Parameter(s):
   _source:       pointer to the source dj_array.
   _element_size: the size, in bytes, of each individual element.
-  _start:        starting index for the range (supports negative indexing).
-  _end:          ending index for the range (supports negative indexing).
+  _start:        the first index of the range; a negative index counts from
+                 the end
+  _end:          the last index of the range, which is included; a negative
+                 index counts from the end
   _out:          receives the result; must not be NULL.
 Return:
   D_CONTAINER_STATUS_OK, with *_out pointing to the newly created reversed
@@ -1927,7 +1802,7 @@ Return:
   is past the end; NO_MEMORY if an allocation fails; OVERFLOW if a size
   computed from a count does not fit. On a failure, *_out is NULL.
 */
-dj_container_status_t d_array_s_new_slice_range_reverse(
+dj_container_status_t d_array_s_new_slice_through_reverse(
     const struct dj_array* _source,
     size_t                 _element_size,
     dj_index               _start,
@@ -1965,7 +1840,7 @@ dj_container_status_t d_array_s_new_slice_range_reverse(
         return status;
     }
 
-    status = d_array_common_init_slice_range_reverse(&(arr->elements), &(arr->count), _element_size, (const void**)&_source->elements, _source->count, _start, _end);
+    status = d_array_common_init_slice_through_reverse(&(arr->elements), &(arr->count), _element_size, (const void**)&_source->elements, _source->count, _start, _end);
 
     if (d_container_failed(status))
     {

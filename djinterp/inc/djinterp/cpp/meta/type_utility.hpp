@@ -103,8 +103,10 @@ struct DAbsValue
     D_STATIC_ASSERT(std::numeric_limits<Type>::is_integer,
                     "Type parameter `Type` must be an integral type.");
 
+    // `Type(0) - N`, not `-N`: the same value, and no unary minus on an
+    // unsigned Type, which MSVC rejects (C4146) even where N < 0 is false
     static D_CONSTEXPR_VAR Type value = (N < 0)
-                                        ? -(N)
+                                        ? static_cast<Type>(Type(0) - N)
                                         : N;
 };
 

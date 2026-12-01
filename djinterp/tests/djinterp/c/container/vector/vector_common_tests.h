@@ -108,7 +108,7 @@ bool d_tests_vector_common_insert_elements(
 bool d_tests_vector_common_erase(
     struct dj_test_suite* _suite
 );
-bool d_tests_vector_common_erase_range(
+bool d_tests_vector_common_erase_through(
     struct dj_test_suite* _suite
 );
 

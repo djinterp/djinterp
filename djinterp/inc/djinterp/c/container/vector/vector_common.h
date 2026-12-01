@@ -249,7 +249,7 @@ dj_container_status_t d_vector_common_erase(
     size_t   _element_size,
     dj_index _index
 );
-dj_container_status_t d_vector_common_erase_range(
+dj_container_status_t d_vector_common_erase_through(
     void*    _destination,
     size_t*  _count,
     size_t   _element_size,

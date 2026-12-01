@@ -105,6 +105,17 @@ bool d_tests_text_buffer_append_buffer_chunked(
                                   d_container_code(d_text_buffer_append_buffer_chunked(buffer, NULL, 4, 64)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL data should return false") && result;
 
+        // a NULL source with no characters adds nothing
+        {
+            size_t before = d_text_buffer_length(buffer);
+
+            result = D_TEST_CHECK_MSG(_suite,
+                                      "append_buf_chunked_null_zero",
+                                      d_container_yes(d_text_buffer_append_buffer_chunked(buffer, NULL, 0, 64)) &&
+                                      (d_text_buffer_length(buffer) == before),
+                                      "A NULL source with no characters should add nothing") && result;
+        }
+
         // test 3: successful chunked append
         data[0] = 'C';
         data[1] = 'D';

@@ -148,29 +148,29 @@ bool d_tests_array_negative_indexing(
         return false;
     }
 
-    // test d_array_new_copy_range with negative indices
+    // test d_array_new_copy_through with negative indices
     // -3 to -1 -> indices 2 to 4 -> [3, 4, 5]
-    (void)d_array_new_copy_range(source, sizeof(int), -3, -1, &arr);
+    (void)d_array_new_copy_through(source, sizeof(int), -3, -1, &arr);
     int_elements = arr ? (int*)arr->elements : NULL;
 
     test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "d_array_new_copy_range handles negative indices correctly",
+                                    "d_array_new_copy_through handles negative indices correctly",
                                     arr != NULL && arr->count == 3 && int_elements[0] == 3 && int_elements[2] == 5,
-                                    "d_array_new_copy_range failed with negative indices");
+                                    "d_array_new_copy_through failed with negative indices");
 
     if (arr)
     {
         d_array_free(arr);
     }
 
-    // test d_array_new_copy_reverse with negative indices
-    (void)d_array_new_copy_reverse(source, sizeof(int), -3, -1, &arr);
+    // test d_array_new_copy_through_reverse with negative indices
+    (void)d_array_new_copy_through_reverse(source, sizeof(int), -3, -1, &arr);
     int_elements = arr ? (int*)arr->elements : NULL;
 
     test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "d_array_new_copy_reverse handles negative indices correctly",
+                                    "d_array_new_copy_through_reverse handles negative indices correctly",
                                     arr != NULL && arr->count == 3 && int_elements[0] == 5 && int_elements[2] == 3,
-                                    "d_array_new_copy_reverse failed with negative indices");
+                                    "d_array_new_copy_through_reverse failed with negative indices");
 
     if (arr)
     {

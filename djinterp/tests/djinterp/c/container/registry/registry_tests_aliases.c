@@ -175,6 +175,17 @@ bool d_tests_registry_add_aliases(
                                   d_container_code(d_registry_add_aliases(reg, "alpha", NULL, 1)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL aliases array should return false") && result;
 
+        // a NULL array with a count of 0 is the empty batch; the key is still
+        // needed
+        result = D_TEST_CHECK_MSG(_suite,
+                                  "aliases_null_arr_zero",
+                                  d_container_yes(d_registry_add_aliases(reg, "alpha", NULL, 0)),
+                                  "A NULL aliases array with a count of 0 should add nothing") && result;
+        result = D_TEST_CHECK_MSG(_suite,
+                                  "aliases_null_key_zero",
+                                  d_container_code(d_registry_add_aliases(reg, NULL, NULL, 0)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                                  "A NULL key should fail, even with no aliases") && result;
+
         // test 4: zero count adds nothing
         result = D_TEST_CHECK_MSG(_suite,
                                   "aliases_zero",

@@ -173,7 +173,7 @@ dj_container_status_t d_vector_erase(
     struct dj_vector* _vector,
     dj_index          _index
 );
-dj_container_status_t d_vector_erase_range(
+dj_container_status_t d_vector_erase_through(
     struct dj_vector* _vector,
     dj_index          _start,
     dj_index          _end

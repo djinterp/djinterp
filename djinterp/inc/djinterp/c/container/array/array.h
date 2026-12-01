@@ -49,30 +49,28 @@ TABLE OF CONTENTS
             3.    d_array_new_from_arr
             4.    d_array_new_from_args
             5.    d_array_new_copy
-            6.    d_array_new_copy_reverse
-            7.    d_array_new_copy_range
-            8.    d_array_new_copy_range_reverse
-            9.    d_array_new_fill
-            10.   d_array_new_merge
-            11.   d_array_new_slice
-            12.   d_array_new_slice_reverse
-            13.   d_array_new_slice_range
-            14.   d_array_new_slice_range_reverse
+            6.    d_array_new_copy_through
+            7.    d_array_new_copy_through_reverse
+            8.    d_array_new_fill
+            9.    d_array_new_merge
+            10.   d_array_new_slice
+            11.   d_array_new_slice_reverse
+            12.   d_array_new_slice_through
+            13.   d_array_new_slice_through_reverse
       ii.   dj_array_s
             1.    d_array_s_new
             2.    d_array_s_new_default_size
             3.    d_array_s_new_from_arr
             4.    d_array_s_new_from_args
             5.    d_array_s_new_copy
-            6.    d_array_s_new_copy_reverse
-            7.    d_array_s_new_copy_range
-            8.    d_array_s_new_copy_range_reverse
-            9.    d_array_s_new_fill
-            10.   d_array_s_new_merge
-            11.   d_array_s_new_slice
-            12.   d_array_s_new_slice_reverse
-            13.   d_array_s_new_slice_range
-            14.   d_array_s_new_slice_range_reverse
+            6.    d_array_s_new_copy_through
+            7.    d_array_s_new_copy_through_reverse
+            8.    d_array_s_new_fill
+            9.    d_array_s_new_merge
+            10.   d_array_s_new_slice
+            11.   d_array_s_new_slice_reverse
+            12.   d_array_s_new_slice_through
+            13.   d_array_s_new_slice_through_reverse
 
       manipulation functions
             1.    d_array_append_element
@@ -201,21 +199,14 @@ dj_container_status_t d_array_new_copy(
     size_t                 _element_size,
     struct dj_array**      _out
 );
-dj_container_status_t d_array_new_copy_reverse(
+dj_container_status_t d_array_new_copy_through(
     const struct dj_array* _other,
     size_t                 _element_size,
     dj_index               _start,
     dj_index               _end,
     struct dj_array**      _out
 );
-dj_container_status_t d_array_new_copy_range(
-    const struct dj_array* _other,
-    size_t                 _element_size,
-    dj_index               _start,
-    dj_index               _end,
-    struct dj_array**      _out
-);
-dj_container_status_t d_array_new_copy_range_reverse(
+dj_container_status_t d_array_new_copy_through_reverse(
     const struct dj_array* _other,
     size_t                 _element_size,
     dj_index               _start,
@@ -246,14 +237,14 @@ dj_container_status_t d_array_new_slice_reverse(
     dj_index               _start,
     struct dj_array**      _out
 );
-dj_container_status_t d_array_new_slice_range(
+dj_container_status_t d_array_new_slice_through(
     const struct dj_array* _other,
     size_t                 _element_size,
     dj_index               _start,
     dj_index               _end,
     struct dj_array**      _out
 );
-dj_container_status_t d_array_new_slice_range_reverse(
+dj_container_status_t d_array_new_slice_through_reverse(
     const struct dj_array* _other,
     size_t                 _element_size,
     dj_index               _start,
@@ -288,21 +279,14 @@ dj_container_status_t d_array_s_new_copy(
     size_t                 _element_size,
     struct dj_array_s**    _out
 );
-dj_container_status_t d_array_s_new_copy_reverse(
+dj_container_status_t d_array_s_new_copy_through(
     const struct dj_array* _other,
     size_t                 _element_size,
     dj_index               _start,
     dj_index               _end,
     struct dj_array_s**    _out
 );
-dj_container_status_t d_array_s_new_copy_range(
-    const struct dj_array* _other,
-    size_t                 _element_size,
-    dj_index               _start,
-    dj_index               _end,
-    struct dj_array_s**    _out
-);
-dj_container_status_t d_array_s_new_copy_range_reverse(
+dj_container_status_t d_array_s_new_copy_through_reverse(
     const struct dj_array* _other,
     size_t                 _element_size,
     dj_index               _start,
@@ -333,14 +317,14 @@ dj_container_status_t d_array_s_new_slice_reverse(
     dj_index               _start,
     struct dj_array_s**    _out
 );
-dj_container_status_t d_array_s_new_slice_range(
+dj_container_status_t d_array_s_new_slice_through(
     const struct dj_array* _other,
     size_t                 _element_size,
     dj_index               _start,
     dj_index               _end,
     struct dj_array_s**    _out
 );
-dj_container_status_t d_array_s_new_slice_range_reverse(
+dj_container_status_t d_array_s_new_slice_through_reverse(
     const struct dj_array* _other,
     size_t                 _element_size,
     dj_index               _start,

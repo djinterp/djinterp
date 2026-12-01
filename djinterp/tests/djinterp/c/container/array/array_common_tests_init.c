@@ -9,14 +9,14 @@
 *   - d_array_common_init_from_array
 *   - d_array_common_init_from_args
 *   - d_array_common_init_copy
-*   - d_array_common_init_copy_reverse
-*   - d_array_common_init_copy_range
-*   - d_array_common_init_copy_range_reverse
+*   - d_array_common_init_copy_through_reverse
+*   - d_array_common_init_copy_through
+*   - d_array_common_init_copy_through_reverse
 *   - d_array_common_init_fill
 *   - d_array_common_init_slice
 *   - d_array_common_init_slice_reverse
-*   - d_array_common_init_slice_range
-*   - d_array_common_init_slice_range_reverse
+*   - d_array_common_init_slice_through
+*   - d_array_common_init_slice_through_reverse
 *
 *   Each test function covers:
 *   - Normal operation with valid inputs
@@ -682,8 +682,8 @@ bool d_tests_array_common_init_copy(
 }
 
 /*
-d_tests_array_common_init_copy_reverse
-  Tests the `d_array_common_init_copy_reverse` function.
+d_tests_array_common_init_copy_through_reverse_full
+  Tests the `d_array_common_init_copy_through_reverse` function.
   Tests the following:
   - copying elements in reverse order with positive indices
   - copying elements in reverse order with negative indices
@@ -691,7 +691,7 @@ d_tests_array_common_init_copy_reverse
   - invalid index handling (start > end, out of bounds)
   - NULL source handling
 */
-bool d_tests_array_common_init_copy_reverse(
+bool d_tests_array_common_init_copy_through_reverse_full(
     struct dj_test_suite* _suite
 )
 {
@@ -709,7 +709,7 @@ bool d_tests_array_common_init_copy_reverse(
         return false;
     }
 
-    d_test_suite_test(_suite, "array_common_init_copy_reverse");
+    d_test_suite_test(_suite, "array_common_init_copy_through_reverse_full");
 
     test_result  = true;
     result       = false;
@@ -724,7 +724,7 @@ bool d_tests_array_common_init_copy_reverse(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_container_ok(d_array_common_init_copy_reverse(&elements,
+    result = d_container_ok(d_array_common_init_copy_through_reverse(&elements,
                                               &count,
                                               sizeof(int),
                                               source,
@@ -753,7 +753,7 @@ bool d_tests_array_common_init_copy_reverse(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_container_ok(d_array_common_init_copy_reverse(&elements,
+    result = d_container_ok(d_array_common_init_copy_through_reverse(&elements,
                                               &count,
                                               sizeof(int),
                                               source,
@@ -782,7 +782,7 @@ bool d_tests_array_common_init_copy_reverse(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_container_ok(d_array_common_init_copy_reverse(&elements,
+    result = d_container_ok(d_array_common_init_copy_through_reverse(&elements,
                                               &count,
                                               sizeof(int),
                                               source,
@@ -802,7 +802,7 @@ bool d_tests_array_common_init_copy_reverse(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_container_ok(d_array_common_init_copy_reverse(&elements,
+    result = d_container_ok(d_array_common_init_copy_through_reverse(&elements,
                                               &count,
                                               sizeof(int),
                                               source,
@@ -822,7 +822,7 @@ bool d_tests_array_common_init_copy_reverse(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_container_ok(d_array_common_init_copy_reverse(&elements,
+    result = d_container_ok(d_array_common_init_copy_through_reverse(&elements,
                                               &count,
                                               sizeof(int),
                                               NULL,
@@ -842,7 +842,7 @@ bool d_tests_array_common_init_copy_reverse(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_container_ok(d_array_common_init_copy_reverse(&elements,
+    result = d_container_ok(d_array_common_init_copy_through_reverse(&elements,
                                               &count,
                                               sizeof(int),
                                               source,
@@ -868,15 +868,15 @@ bool d_tests_array_common_init_copy_reverse(
 }
 
 /*
-d_tests_array_common_init_copy_range
-  Tests the `d_array_common_init_copy_range` function.
+d_tests_array_common_init_copy_through
+  Tests the `d_array_common_init_copy_through` function.
   Tests the following:
   - copying a range with positive indices
   - copying a range with negative indices
   - proper dj_index validation and conversion
   - invalid index handling
 */
-bool d_tests_array_common_init_copy_range(
+bool d_tests_array_common_init_copy_through(
     struct dj_test_suite* _suite
 )
 {
@@ -894,7 +894,7 @@ bool d_tests_array_common_init_copy_range(
         return false;
     }
 
-    d_test_suite_test(_suite, "array_common_init_copy_range");
+    d_test_suite_test(_suite, "array_common_init_copy_through");
 
     test_result  = true;
     result       = false;
@@ -908,7 +908,7 @@ bool d_tests_array_common_init_copy_range(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_container_ok(d_array_common_init_copy_range(&elements,
+    result = d_container_ok(d_array_common_init_copy_through(&elements,
                                             &count,
                                             sizeof(int),
                                             source,
@@ -937,7 +937,7 @@ bool d_tests_array_common_init_copy_range(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_container_ok(d_array_common_init_copy_range(&elements,
+    result = d_container_ok(d_array_common_init_copy_through(&elements,
                                             &count,
                                             sizeof(int),
                                             source,
@@ -966,7 +966,7 @@ bool d_tests_array_common_init_copy_range(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_container_ok(d_array_common_init_copy_range(&elements,
+    result = d_container_ok(d_array_common_init_copy_through(&elements,
                                             &count,
                                             sizeof(int),
                                             source,
@@ -985,7 +985,7 @@ bool d_tests_array_common_init_copy_range(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_container_ok(d_array_common_init_copy_range(&elements,
+    result = d_container_ok(d_array_common_init_copy_through(&elements,
                                             &count,
                                             sizeof(int),
                                             source,
@@ -1014,7 +1014,7 @@ bool d_tests_array_common_init_copy_range(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_container_ok(d_array_common_init_copy_range(&elements,
+    result = d_container_ok(d_array_common_init_copy_through(&elements,
                                             &count,
                                             sizeof(int),
                                             source,
@@ -1040,14 +1040,14 @@ bool d_tests_array_common_init_copy_range(
 }
 
 /*
-d_tests_array_common_init_copy_range_reverse
-  Tests the `d_array_common_init_copy_range_reverse` function.
+d_tests_array_common_init_copy_through_reverse
+  Tests the `d_array_common_init_copy_through_reverse` function.
   Tests the following:
   - copying a range in reverse with positive indices
   - copying a range in reverse with negative indices
   - verification as alias to init_copy_reverse
 */
-bool d_tests_array_common_init_copy_range_reverse(
+bool d_tests_array_common_init_copy_through_reverse(
     struct dj_test_suite* _suite
 )
 {
@@ -1065,7 +1065,7 @@ bool d_tests_array_common_init_copy_range_reverse(
         return false;
     }
 
-    d_test_suite_test(_suite, "array_common_init_copy_range_reverse");
+    d_test_suite_test(_suite, "array_common_init_copy_through_reverse");
 
     test_result  = true;
     result       = false;
@@ -1080,7 +1080,7 @@ bool d_tests_array_common_init_copy_range_reverse(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_container_ok(d_array_common_init_copy_range_reverse(&elements,
+    result = d_container_ok(d_array_common_init_copy_through_reverse(&elements,
                                                     &count,
                                                     sizeof(int),
                                                     source,
@@ -1109,7 +1109,7 @@ bool d_tests_array_common_init_copy_range_reverse(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_container_ok(d_array_common_init_copy_range_reverse(&elements,
+    result = d_container_ok(d_array_common_init_copy_through_reverse(&elements,
                                                     &count,
                                                     sizeof(int),
                                                     source,
@@ -1605,15 +1605,15 @@ bool d_tests_array_common_init_slice_reverse(
 }
 
 /*
-d_tests_array_common_init_slice_range
-  Tests the `d_array_common_init_slice_range` function.
+d_tests_array_common_init_slice_through
+  Tests the `d_array_common_init_slice_through` function.
   Tests the following:
   - slicing a range with positive indices
   - slicing a range with negative indices
   - proper dj_index validation and conversion
   Note: This function operates on arrays of pointers (void**).
 */
-bool d_tests_array_common_init_slice_range(
+bool d_tests_array_common_init_slice_through(
     struct dj_test_suite* _suite
 )
 {
@@ -1633,7 +1633,7 @@ bool d_tests_array_common_init_slice_range(
         return false;
     }
 
-    d_test_suite_test(_suite, "array_common_init_slice_range");
+    d_test_suite_test(_suite, "array_common_init_slice_through");
 
     test_result = true;
     result      = false;
@@ -1664,7 +1664,7 @@ bool d_tests_array_common_init_slice_range(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_container_ok(d_array_common_init_slice_range(&elements,
+    result = d_container_ok(d_array_common_init_slice_through(&elements,
                                              &count,
                                              sizeof(void*),
                                              &source,
@@ -1692,7 +1692,7 @@ bool d_tests_array_common_init_slice_range(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_container_ok(d_array_common_init_slice_range(&elements,
+    result = d_container_ok(d_array_common_init_slice_through(&elements,
                                              &count,
                                              sizeof(void*),
                                              &source,
@@ -1718,15 +1718,15 @@ bool d_tests_array_common_init_slice_range(
 }
 
 /*
-d_tests_array_common_init_slice_range_reverse
-  Tests the `d_array_common_init_slice_range_reverse` function.
+d_tests_array_common_init_slice_through_reverse
+  Tests the `d_array_common_init_slice_through_reverse` function.
   Tests the following:
   - slicing a range in reverse order with positive indices
   - slicing a range in reverse order with negative indices
   - proper dj_index validation and conversion
   Note: This function operates on arrays of pointers (void**).
 */
-bool d_tests_array_common_init_slice_range_reverse(
+bool d_tests_array_common_init_slice_through_reverse(
     struct dj_test_suite* _suite
 )
 {
@@ -1746,7 +1746,7 @@ bool d_tests_array_common_init_slice_range_reverse(
         return false;
     }
 
-    d_test_suite_test(_suite, "array_common_init_slice_range_reverse");
+    d_test_suite_test(_suite, "array_common_init_slice_through_reverse");
 
     test_result = true;
     result      = false;
@@ -1778,7 +1778,7 @@ bool d_tests_array_common_init_slice_range_reverse(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_container_ok(d_array_common_init_slice_range_reverse(&elements,
+    result = d_container_ok(d_array_common_init_slice_through_reverse(&elements,
                                                      &count,
                                                      sizeof(void*),
                                                      &source,
@@ -1807,7 +1807,7 @@ bool d_tests_array_common_init_slice_range_reverse(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_container_ok(d_array_common_init_slice_range_reverse(&elements,
+    result = d_container_ok(d_array_common_init_slice_through_reverse(&elements,
                                                      &count,
                                                      sizeof(void*),
                                                      &source,
@@ -1872,14 +1872,14 @@ bool d_tests_array_common_run_init_tests(
     overall_result &= d_tests_array_common_init_from_array(_suite);
     overall_result &= d_tests_array_common_init_from_args(_suite);
     overall_result &= d_tests_array_common_init_copy(_suite);
-    overall_result &= d_tests_array_common_init_copy_reverse(_suite);
-    overall_result &= d_tests_array_common_init_copy_range(_suite);
-    overall_result &= d_tests_array_common_init_copy_range_reverse(_suite);
+    overall_result &= d_tests_array_common_init_copy_through_reverse_full(_suite);
+    overall_result &= d_tests_array_common_init_copy_through(_suite);
+    overall_result &= d_tests_array_common_init_copy_through_reverse(_suite);
     overall_result &= d_tests_array_common_init_fill(_suite);
     overall_result &= d_tests_array_common_init_slice(_suite);
     overall_result &= d_tests_array_common_init_slice_reverse(_suite);
-    overall_result &= d_tests_array_common_init_slice_range(_suite);
-    overall_result &= d_tests_array_common_init_slice_range_reverse(_suite);
+    overall_result &= d_tests_array_common_init_slice_through(_suite);
+    overall_result &= d_tests_array_common_init_slice_through_reverse(_suite);
 
     return overall_result;
 }

@@ -63,7 +63,7 @@ dj_container_status_t d_array_common_init_copy(
     const void* _source,
     size_t      _source_count
 );
-dj_container_status_t d_array_common_init_copy_reverse(
+dj_container_status_t d_array_common_init_copy_through_reverse(
     void**      _destination,
     size_t*     _count,
     size_t      _element_size,
@@ -72,16 +72,7 @@ dj_container_status_t d_array_common_init_copy_reverse(
     dj_index    _start,
     dj_index    _end
 );
-dj_container_status_t d_array_common_init_copy_range(
-    void**      _destination,
-    size_t*     _count,
-    size_t      _element_size,
-    const void* _source,
-    size_t      _source_count,
-    dj_index    _start,
-    dj_index    _end
-);
-dj_container_status_t d_array_common_init_copy_range_reverse(
+dj_container_status_t d_array_common_init_copy_through(
     void**      _destination,
     size_t*     _count,
     size_t      _element_size,
@@ -112,7 +103,7 @@ dj_container_status_t d_array_common_init_slice_reverse(
     const void** _source,
     size_t       _source_count
 );
-dj_container_status_t d_array_common_init_slice_range(
+dj_container_status_t d_array_common_init_slice_through(
     void**       _destination,
     size_t*      _count,
     size_t       _element_size,
@@ -121,7 +112,7 @@ dj_container_status_t d_array_common_init_slice_range(
     dj_index     _start,
     dj_index     _end
 );
-dj_container_status_t d_array_common_init_slice_range_reverse(
+dj_container_status_t d_array_common_init_slice_through_reverse(
     void**       _destination,
     size_t*      _count,
     size_t       _element_size,

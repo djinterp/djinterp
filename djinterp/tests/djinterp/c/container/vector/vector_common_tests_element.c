@@ -529,12 +529,30 @@ bool d_tests_vector_common_insert_element(
                               ((int*)elements)[count - 1] == 40,
                               "40 should be at end") && result;
 
-    // test 5: negative index
+    // test 5: negative index; -1 goes before the last element
     value  = 99;
     result = D_TEST_CHECK_MSG(_suite,
                               "insert_negative_success",
                               d_container_ok(d_vector_common_insert_element(&elements, &count, &capacity, sizeof(int), -1, &value)),
                               "Insert with negative index should succeed") && result;
+
+    result = D_TEST_CHECK_MSG(_suite,
+                              "insert_negative_before_last",
+                              (count >= 2) &&
+                              (((int*)elements)[count - 2] == 99) &&
+                              (((int*)elements)[count - 1] == 40),
+                              "99 should be before 40, the last element") && result;
+
+    // test 6: past the end position is INDEX_RANGE, and changes nothing
+    {
+        size_t before = count;
+
+        result = D_TEST_CHECK_MSG(_suite,
+                                  "insert_past_end",
+                                  (d_container_code(d_vector_common_insert_element(&elements, &count, &capacity, sizeof(int), (dj_index)count + 1, &value)) == D_CONTAINER_STATUS_INDEX_RANGE) &&
+                                  (count == before),
+                                  "One past the end position should be INDEX_RANGE") && result;
+    }
 
     if (elements)
     {
@@ -620,6 +638,26 @@ bool d_tests_vector_common_insert_elements(
                                   "insert_range_order",
                                   correct,
                                   "Elements should be [10, 100, 200, 300, 40]") && result;
+    }
+
+    // test 5: a batch at -1 goes before the last element
+    {
+        int more[2] = {50, 60};
+        int* arr;
+        bool correct;
+
+        result = D_TEST_CHECK_MSG(_suite,
+                                  "insert_range_negative_success",
+                                  d_container_ok(d_vector_common_insert_elements(&elements, &count, &capacity, sizeof(int), -1, more, 2)),
+                                  "A batch at -1 should succeed") && result;
+
+        arr     = (int*)elements;
+        correct = (count == 7) && (arr[4] == 50) && (arr[5] == 60) && (arr[6] == 40);
+
+        result = D_TEST_CHECK_MSG(_suite,
+                                  "insert_range_negative_before_last",
+                                  correct,
+                                  "Elements should be [10, 100, 200, 300, 50, 60, 40]") && result;
     }
 
     if (elements)
@@ -727,15 +765,15 @@ bool d_tests_vector_common_erase(
 
 
 /*
-d_tests_vector_common_erase_range
-  Tests the d_vector_common_erase_range function for removing element ranges.
+d_tests_vector_common_erase_through
+  Tests the d_vector_common_erase_through function for removing element ranges.
   Tests the following:
   - NULL parameter handling
   - empty vector rejection
   - invalid range handling
   - successful range erase
 */
-bool d_tests_vector_common_erase_range(
+bool d_tests_vector_common_erase_through(
     struct dj_test_suite* _suite
 )
 {
@@ -744,7 +782,7 @@ bool d_tests_vector_common_erase_range(
     size_t count;
     size_t capacity;
 
-    d_test_suite_test(_suite, "vector_common_erase_range");
+    d_test_suite_test(_suite, "vector_common_erase_through");
 
     result = true;
 
@@ -752,7 +790,7 @@ bool d_tests_vector_common_erase_range(
     count  = 5;
     result = D_TEST_CHECK_MSG(_suite,
                               "erase_range_null_elements",
-                              d_container_code(d_vector_common_erase_range(NULL, &count, sizeof(int), 0, 2)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                              d_container_code(d_vector_common_erase_through(NULL, &count, sizeof(int), 0, 2)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL elements should return D_FAILURE") && result;
 
     // test 2: empty vector should fail
@@ -760,7 +798,7 @@ bool d_tests_vector_common_erase_range(
     count    = 0;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "erase_range_empty",
-                                d_container_code(d_vector_common_erase_range(elements, &count, sizeof(int), 0, 0)) == D_CONTAINER_STATUS_INDEX_RANGE,
+                                d_container_code(d_vector_common_erase_through(elements, &count, sizeof(int), 0, 0)) == D_CONTAINER_STATUS_INDEX_RANGE,
                                 "Empty vector should return D_FAILURE") && result;
 
     free(elements);
@@ -783,13 +821,13 @@ bool d_tests_vector_common_erase_range(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "erase_range_invalid",
-                              d_container_code(d_vector_common_erase_range(elements, &count, sizeof(int), 3, 1)) == D_CONTAINER_STATUS_INDEX_RANGE,
+                              d_container_code(d_vector_common_erase_through(elements, &count, sizeof(int), 3, 1)) == D_CONTAINER_STATUS_INDEX_RANGE,
                               "start > end should return D_FAILURE") && result;
 
     // test 4: successful range erase in middle
     result = D_TEST_CHECK_MSG(_suite,
                               "erase_range_middle_success",
-                              d_container_ok(d_vector_common_erase_range(elements, &count, sizeof(int), 1, 2)),
+                              d_container_ok(d_vector_common_erase_through(elements, &count, sizeof(int), 1, 2)),
                               "Erase range [1,2] should succeed") && result;
 
     {
@@ -806,7 +844,7 @@ bool d_tests_vector_common_erase_range(
     // test 5: erase entire remaining vector
     result = D_TEST_CHECK_MSG(_suite,
                               "erase_range_all_success",
-                              d_container_ok(d_vector_common_erase_range(elements, &count, sizeof(int), 0, (dj_index)(count - 1))),
+                              d_container_ok(d_vector_common_erase_through(elements, &count, sizeof(int), 0, (dj_index)(count - 1))),
                               "Erase all elements should succeed") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
@@ -844,7 +882,7 @@ bool d_tests_vector_common_element_all(
     result = d_tests_vector_common_insert_element(_suite) && result;
     result = d_tests_vector_common_insert_elements(_suite) && result;
     result = d_tests_vector_common_erase(_suite) && result;
-    result = d_tests_vector_common_erase_range(_suite) && result;
+    result = d_tests_vector_common_erase_through(_suite) && result;
 
     return result;
 }

@@ -45,9 +45,8 @@ namespace
 tests_radix_tree_common_key_kinds
   which keys are text, which binary, and their category
   Tests the following:
-  - const char*, a char array and re_std::string_view are text keys; a
-    std::string is one exactly when it converts to re_std::string_view (it
-    does not, today)
+  - const char*, a char array, re_std::string_view and a std::string are
+    text keys (re_std's view takes a std::string at every level)
   - const char* is a binary key too, as every pointer; text wins its
     category
   - integers and pointers are binary keys, and not text
@@ -62,9 +61,7 @@ bool tests_radix_tree_common_key_kinds()
     D_RX_CHECK(is_binary_key<const char*>::value);
     D_RX_CHECK(radix_key_category_of<const char*>::value ==
                DRadixKeyCategory::text);
-    D_RX_CHECK(is_text_key<std::string>::value ==
-               std::is_convertible<const std::string&,
-                                   re_std::string_view>::value);
+    D_RX_CHECK(is_text_key<std::string>::value);
     D_RX_CHECK(!is_binary_key<std::string>::value);
 
     D_RX_CHECK(is_binary_key<int>::value);

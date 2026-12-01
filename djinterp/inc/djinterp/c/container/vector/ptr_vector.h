@@ -159,7 +159,7 @@ dj_container_status_t d_ptr_vector_erase(
     struct dj_ptr_vector* _ptr_vector,
     dj_index              _index
 );
-dj_container_status_t d_ptr_vector_erase_range(
+dj_container_status_t d_ptr_vector_erase_through(
     struct dj_ptr_vector* _ptr_vector,
     dj_index              _start,
     dj_index              _end

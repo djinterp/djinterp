@@ -328,6 +328,13 @@ bool d_tests_buffer_common_append_data_chunked(
                               d_container_code(d_buffer_common_append_data_chunked(&list, sizeof(int), NULL, 5, 8)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL data should return false") && result;
 
+    // NULL data with a count of 0 is the empty list
+    result = D_TEST_CHECK_MSG(_suite,
+                              "append_data_chunked_null_zero",
+                              d_container_yes(d_buffer_common_append_data_chunked(&list, sizeof(int), NULL, 0, 8)) &&
+                              (list.head == NULL),
+                              "NULL data with a count of 0 should append nothing") && result;
+
     // test 3: zero data_count is a no-op success
     result = D_TEST_CHECK_MSG(_suite,
                               "append_data_chunked_zero_count",

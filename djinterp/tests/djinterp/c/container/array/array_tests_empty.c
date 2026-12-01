@@ -251,7 +251,7 @@ bool d_tests_array_zero_constructors(
     // a range of an empty array names no element
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "new_copy_range_of_empty",
-                                    d_container_code(d_array_new_copy_range(empty, sizeof(int), 0, 0, &arr)) == D_CONTAINER_STATUS_INDEX_RANGE,
+                                    d_container_code(d_array_new_copy_through(empty, sizeof(int), 0, 0, &arr)) == D_CONTAINER_STATUS_INDEX_RANGE,
                                     "a range of an empty array was not refused");
 
     // the reversed slice from index 2, from -2, and from the end position

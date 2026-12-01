@@ -96,7 +96,7 @@ bool d_tests_vector_without_storage(
     D_TESTS_VECTOR_BOTH("erase", D_CONTAINER_STATUS_INDEX_RANGE,
                         d_vector_erase(v, 0));
     D_TESTS_VECTOR_BOTH("erase_range", D_CONTAINER_STATUS_INDEX_RANGE,
-                        d_vector_erase_range(v, 0, 0));
+                        d_vector_erase_through(v, 0, 0));
     D_TESTS_VECTOR_BOTH("append_elements", D_CONTAINER_STATUS_OK,
                         d_vector_append_elements(v, xs, 2));
     D_TESTS_VECTOR_BOTH("prepend_elements", D_CONTAINER_STATUS_OK,

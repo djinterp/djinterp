@@ -129,6 +129,17 @@ bool d_tests_text_buffer_append_string_n(
                                   d_container_code(d_text_buffer_append_string_n(buffer, NULL, 5)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL string should return false") && result;
 
+        // a NULL source with no characters adds nothing
+        {
+            size_t before = d_text_buffer_length(buffer);
+
+            result = D_TEST_CHECK_MSG(_suite,
+                                      "append_str_n_null_zero",
+                                      d_container_yes(d_text_buffer_append_string_n(buffer, NULL, 0)) &&
+                                      (d_text_buffer_length(buffer) == before),
+                                      "A NULL source with no characters should add nothing") && result;
+        }
+
         // test 3: zero length -> a no-op success
         result = D_TEST_CHECK_MSG(_suite,
                                   "append_str_n_zero",
@@ -195,6 +206,17 @@ bool d_tests_text_buffer_append_buffer(
                                   "append_buf_null_data",
                                   d_container_code(d_text_buffer_append_buffer(buffer, NULL, 5)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL data should return false") && result;
+
+        // a NULL source with no characters adds nothing
+        {
+            size_t before = d_text_buffer_length(buffer);
+
+            result = D_TEST_CHECK_MSG(_suite,
+                                      "append_buf_null_zero",
+                                      d_container_yes(d_text_buffer_append_buffer(buffer, NULL, 0)) &&
+                                      (d_text_buffer_length(buffer) == before),
+                                      "A NULL source with no characters should add nothing") && result;
+        }
 
         // test 3: zero length -> a no-op success
         result = D_TEST_CHECK_MSG(_suite,
@@ -604,6 +626,17 @@ bool d_tests_text_buffer_prepend_buffer(
                                   d_container_code(d_text_buffer_prepend_buffer(buffer, NULL, 3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL data should return false") && result;
 
+        // a NULL source with no characters adds nothing
+        {
+            size_t before = d_text_buffer_length(buffer);
+
+            result = D_TEST_CHECK_MSG(_suite,
+                                      "prepend_buf_null_zero",
+                                      d_container_yes(d_text_buffer_prepend_buffer(buffer, NULL, 0)) &&
+                                      (d_text_buffer_length(buffer) == before),
+                                      "A NULL source with no characters should add nothing") && result;
+        }
+
         // test 3: raw data prepend
         prefix[0] = 'A';
         prefix[1] = 'B';
@@ -794,6 +827,17 @@ bool d_tests_text_buffer_insert_buffer(
                                   "insert_buf_null_data",
                                   d_container_code(d_text_buffer_insert_buffer(buffer, 1, NULL, 3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL data should return false") && result;
+
+        // a NULL source with no characters adds nothing
+        {
+            size_t before = d_text_buffer_length(buffer);
+
+            result = D_TEST_CHECK_MSG(_suite,
+                                      "insert_buf_null_zero",
+                                      d_container_yes(d_text_buffer_insert_buffer(buffer, 0, NULL, 0)) &&
+                                      (d_text_buffer_length(buffer) == before),
+                                      "A NULL source with no characters should add nothing") && result;
+        }
 
         // test 3: insert raw data
         data[0] = 'B';

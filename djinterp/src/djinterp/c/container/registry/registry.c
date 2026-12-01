@@ -578,15 +578,15 @@ d_registry_new_from_array
 
 Parameter(s):
   _rows:     pointer to the first element of a contiguous array of user- defined
-             row structures. Must not be NULL.
+             row structures. May be NULL only when _count is 0.
   _row_size: the size in bytes of each row structure.
   _count:    the number of rows in the array.
   _out:      receives the result; must not be NULL.
 Return:
   D_CONTAINER_STATUS_OK, with *_out pointing to the newly allocated and
-  populated registry; NULL_ARGUMENT if _rows or _out is NULL;
-  INVALID_ARGUMENT if _row_size is 0; NO_MEMORY if an allocation fails. On a
-  failure, *_out is NULL.
+  populated registry; NULL_ARGUMENT if _out is NULL, or _rows is NULL with a
+  nonzero _count; INVALID_ARGUMENT if _row_size is 0; NO_MEMORY if an
+  allocation fails. On a failure, *_out is NULL.
 */
 dj_container_status_t d_registry_new_from_array(
     const void* _rows,
@@ -605,7 +605,9 @@ dj_container_status_t d_registry_new_from_array(
 
     *_out = NULL;
 
-    if (!_rows)
+    // the rows may be NULL only when there are none
+    if ( (!_rows) &&
+         (_count) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
@@ -1175,12 +1177,13 @@ Parameter(s):
   _rows:     pointer to a contiguous array of row structures; may be NULL.
   _count:    the number of rows to add.
 Return:
-  D_CONTAINER_STATUS_OK if all rows were added; NULL_ARGUMENT if _registry or
-  _rows is NULL; INVALID_ARGUMENT if a row has no key; NO_MEMORY if an
-  allocation fails; OVERFLOW if a size computed from a count does not fit;
-  DUPLICATE if a key is already there, or twice in the batch; FROZEN if the
-  registry is frozen. A failure changes nothing, unless the batch keeps
-  what it added (D_REGISTRY_FLAG_BATCH_PARTIAL, or the knob at 0).
+  D_CONTAINER_STATUS_OK if all rows were added; NULL_ARGUMENT if _registry is
+  NULL, or _rows is NULL with a nonzero _count; INVALID_ARGUMENT if a row has
+  no key; NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a
+  count does not fit; DUPLICATE if a key is already there, or twice in the
+  batch; FROZEN if the registry is frozen. A failure changes nothing, unless
+  the batch keeps what it added (D_REGISTRY_FLAG_BATCH_PARTIAL, or the knob at
+  0).
 */
 dj_container_status_t d_registry_add_rows(
     struct dj_registry* _registry,
@@ -1215,12 +1218,12 @@ Parameter(s):
              or, on a failure, 0 all or nothing and the rows before the
              failure one at a time.
 Return:
-  D_CONTAINER_STATUS_OK if all rows were added; NULL_ARGUMENT if _registry or
-  _rows is NULL; INVALID_ARGUMENT if _mode is not a batch mode, or a row has
-  no key; NO_MEMORY if an allocation fails; OVERFLOW if a size computed from
-  a count does not fit; DUPLICATE if a key is already there, or twice in the
-  batch; FROZEN if the registry is frozen. All or nothing, a failure changes
-  nothing.
+  D_CONTAINER_STATUS_OK if all rows were added; NULL_ARGUMENT if _registry is
+  NULL, or _rows is NULL with a nonzero _count; INVALID_ARGUMENT if _mode is
+  not a batch mode, or a row has no key; NO_MEMORY if an allocation fails;
+  OVERFLOW if a size computed from a count does not fit; DUPLICATE if a key is
+  already there, or twice in the batch; FROZEN if the registry is frozen. All
+  or nothing, a failure changes nothing.
 */
 dj_container_status_t d_registry_add_rows_with(
     struct dj_registry*     _registry,
@@ -1242,8 +1245,7 @@ dj_container_status_t d_registry_add_rows_with(
         *_added = 0;
     }
 
-    if ( (!_registry) ||
-         (!_rows) )
+    if (!_registry)
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
@@ -1259,6 +1261,12 @@ dj_container_status_t d_registry_add_rows_with(
     if (_count == 0)
     {
         return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    // a source may be NULL only when it has no elements
+    if (!_rows)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     // one at a time: the batch stops at its first failure; the rows before
@@ -1664,13 +1672,13 @@ Parameter(s):
   _aliases:  array of alias strings; may be NULL.
   _count:    the number of aliases in the array.
 Return:
-  D_CONTAINER_STATUS_OK if all aliases were added; NO if the key is not
-  there; NULL_ARGUMENT if _registry, _key, _aliases or an alias is NULL;
-  NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a count
-  does not fit; DUPLICATE if an alias is already there, or twice in the
-  batch; FROZEN if the registry is frozen. A failure or NO changes nothing,
-  unless the batch keeps what it added (D_REGISTRY_FLAG_BATCH_PARTIAL, or
-  the knob at 0).
+  D_CONTAINER_STATUS_OK if all aliases were added; NO if the key is not there;
+  NULL_ARGUMENT if _registry, _key or an alias is NULL, or _aliases is NULL
+  with a nonzero _count; NO_MEMORY if an allocation fails; OVERFLOW if a size
+  computed from a count does not fit; DUPLICATE if an alias is already there,
+  or twice in the batch; FROZEN if the registry is frozen. A failure or NO
+  changes nothing, unless the batch keeps what it added
+  (D_REGISTRY_FLAG_BATCH_PARTIAL, or the knob at 0).
 */
 dj_container_status_t d_registry_add_aliases(
     struct dj_registry* _registry,
@@ -1708,12 +1716,13 @@ Parameter(s):
              or, on a failure or NO, 0 all or nothing and the aliases before
              the one not added one at a time.
 Return:
-  D_CONTAINER_STATUS_OK if all aliases were added; NO if the key is not
-  there; NULL_ARGUMENT if _registry, _key, _aliases or an alias is NULL;
-  INVALID_ARGUMENT if _mode is not a batch mode; NO_MEMORY if an allocation
-  fails; OVERFLOW if a size computed from a count does not fit; DUPLICATE if
-  an alias is already there, or twice in the batch; FROZEN if the registry
-  is frozen. All or nothing, a failure or NO changes nothing.
+  D_CONTAINER_STATUS_OK if all aliases were added; NO if the key is not there;
+  NULL_ARGUMENT if _registry, _key or an alias is NULL, or _aliases is NULL
+  with a nonzero _count; INVALID_ARGUMENT if _mode is not a batch mode;
+  NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a count
+  does not fit; DUPLICATE if an alias is already there, or twice in the batch;
+  FROZEN if the registry is frozen. All or nothing, a failure or NO changes
+  nothing.
 */
 dj_container_status_t d_registry_add_aliases_with(
     struct dj_registry*     _registry,
@@ -1738,8 +1747,7 @@ dj_container_status_t d_registry_add_aliases_with(
     }
 
     if ( (!_registry) ||
-         (!_key) ||
-         (!_aliases) )
+         (!_key) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
@@ -1755,6 +1763,12 @@ dj_container_status_t d_registry_add_aliases_with(
     if (_count == 0)
     {
         return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    // a source may be NULL only when it has no elements
+    if (!_aliases)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     // one at a time: stops at the first alias not added, a failure, or NO

@@ -642,8 +642,8 @@ bool d_tests_ptr_array_new_slice(
 
 
 /*
-d_tests_ptr_array_new_slice_range
-  Tests the d_ptr_array_new_slice_range function.
+d_tests_ptr_array_new_slice_through
+  Tests the d_ptr_array_new_slice_through function.
   Tests the following:
   - NULL input returns NULL
   - valid positive range
@@ -652,7 +652,7 @@ d_tests_ptr_array_new_slice_range
   - single element range
   - invalid range (end before start)
 */
-bool d_tests_ptr_array_new_slice_range(
+bool d_tests_ptr_array_new_slice_through(
     struct dj_test_suite* _suite
 )
 {
@@ -661,7 +661,7 @@ bool d_tests_ptr_array_new_slice_range(
     struct dj_ptr_array*  slice;
     int                  values[5];
 
-    d_test_suite_test(_suite, "ptr_array_new_slice_range");
+    d_test_suite_test(_suite, "ptr_array_new_slice_through");
 
     result = true;
 
@@ -673,7 +673,7 @@ bool d_tests_ptr_array_new_slice_range(
     values[4] = 50;
 
     // test 1: NULL input returns NULL
-    (void)d_ptr_array_new_slice_range(NULL, 0, 2, &slice);
+    (void)d_ptr_array_new_slice_through(NULL, 0, 2, &slice);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_slice_range_null",
                               slice == NULL,
@@ -691,7 +691,7 @@ bool d_tests_ptr_array_new_slice_range(
     if (original)
     {
         // test 2: valid positive range
-        (void)d_ptr_array_new_slice_range(original, 1, 3, &slice);
+        (void)d_ptr_array_new_slice_through(original, 1, 3, &slice);
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_slice_range_positive",
                                   slice != NULL,
@@ -713,7 +713,7 @@ bool d_tests_ptr_array_new_slice_range(
         }
 
         // test 3: valid negative range
-        (void)d_ptr_array_new_slice_range(original, -3, -1, &slice);
+        (void)d_ptr_array_new_slice_through(original, -3, -1, &slice);
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_slice_range_negative",
                                   slice != NULL,
@@ -735,7 +735,7 @@ bool d_tests_ptr_array_new_slice_range(
         }
 
         // test 4: mixed positive and negative indices
-        (void)d_ptr_array_new_slice_range(original, 1, -1, &slice);
+        (void)d_ptr_array_new_slice_through(original, 1, -1, &slice);
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_slice_range_mixed",
                                   slice != NULL,
@@ -752,7 +752,7 @@ bool d_tests_ptr_array_new_slice_range(
         }
 
         // test 5: single element range
-        (void)d_ptr_array_new_slice_range(original, 2, 2, &slice);
+        (void)d_ptr_array_new_slice_through(original, 2, 2, &slice);
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_slice_range_single",
                                   slice != NULL,
@@ -796,7 +796,7 @@ bool d_tests_ptr_array_constructor_all(
     result = d_tests_ptr_array_new_copy(_suite) && result;
     result = d_tests_ptr_array_new_merge(_suite) && result;
     result = d_tests_ptr_array_new_slice(_suite) && result;
-    result = d_tests_ptr_array_new_slice_range(_suite) && result;
+    result = d_tests_ptr_array_new_slice_through(_suite) && result;
 
     return result;
 }

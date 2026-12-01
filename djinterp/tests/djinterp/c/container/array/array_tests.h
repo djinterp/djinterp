@@ -75,13 +75,13 @@ bool d_tests_array_new_from_args(
 bool d_tests_array_new_copy(
     struct dj_test_suite* _suite
 );
-bool d_tests_array_new_copy_reverse(
+bool d_tests_array_new_copy_through_reverse_full(
     struct dj_test_suite* _suite
 );
-bool d_tests_array_new_copy_range(
+bool d_tests_array_new_copy_through(
     struct dj_test_suite* _suite
 );
-bool d_tests_array_new_copy_range_reverse(
+bool d_tests_array_new_copy_through_reverse(
     struct dj_test_suite* _suite
 );
 bool d_tests_array_new_fill(
@@ -96,10 +96,10 @@ bool d_tests_array_new_slice(
 bool d_tests_array_new_slice_reverse(
     struct dj_test_suite* _suite
 );
-bool d_tests_array_new_slice_range(
+bool d_tests_array_new_slice_through(
     struct dj_test_suite* _suite
 );
-bool d_tests_array_new_slice_range_reverse(
+bool d_tests_array_new_slice_through_reverse(
     struct dj_test_suite* _suite
 );
 
@@ -124,13 +124,13 @@ bool d_tests_array_s_new_from_args(
 bool d_tests_array_s_new_copy(
     struct dj_test_suite* _suite
 );
-bool d_tests_array_s_new_copy_reverse(
+bool d_tests_array_s_new_copy_through_reverse_full(
     struct dj_test_suite* _suite
 );
-bool d_tests_array_s_new_copy_range(
+bool d_tests_array_s_new_copy_through(
     struct dj_test_suite* _suite
 );
-bool d_tests_array_s_new_copy_range_reverse(
+bool d_tests_array_s_new_copy_through_reverse(
     struct dj_test_suite* _suite
 );
 bool d_tests_array_s_new_fill(
@@ -145,10 +145,10 @@ bool d_tests_array_s_new_slice(
 bool d_tests_array_s_new_slice_reverse(
     struct dj_test_suite* _suite
 );
-bool d_tests_array_s_new_slice_range(
+bool d_tests_array_s_new_slice_through(
     struct dj_test_suite* _suite
 );
-bool d_tests_array_s_new_slice_range_reverse(
+bool d_tests_array_s_new_slice_through_reverse(
     struct dj_test_suite* _suite
 );
 

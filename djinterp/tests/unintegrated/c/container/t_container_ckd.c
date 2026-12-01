@@ -605,11 +605,11 @@ d_tests_ckd_sites_array(void)
                                               bytes, bytes));
     D_TESTS_CKD_CHECK( (data == NULL) && (count == 0) );
     count = 99;
-    D_TESTS_CKD_CHECK(d_container_failed(d_array_common_init_copy_reverse(&data, &count,
+    D_TESTS_CKD_CHECK(d_container_failed(d_array_common_init_copy_through_reverse(&data, &count,
                                                         D_TESTS_CKD_HALF,
                                                         bytes, 4u, 0, 3)));
     D_TESTS_CKD_CHECK(data == NULL);
-    D_TESTS_CKD_CHECK(d_container_failed(d_array_common_init_copy_range(&data, &count,
+    D_TESTS_CKD_CHECK(d_container_failed(d_array_common_init_copy_through(&data, &count,
                                                       D_TESTS_CKD_HALF,
                                                       bytes, 4u, 0, 3)));
     D_TESTS_CKD_CHECK(data == NULL);
@@ -641,7 +641,7 @@ d_tests_ckd_sites_array(void)
     // an ordinary copy of a range still works
     data  = NULL;
     count = 0;
-    D_TESTS_CKD_CHECK(d_container_ok(d_array_common_init_copy_range(&data, &count, 1u,
+    D_TESTS_CKD_CHECK(d_container_ok(d_array_common_init_copy_through(&data, &count, 1u,
                                                      bytes, 4u, 0, 3)));
     D_TESTS_CKD_CHECK( (data != NULL) && (count > 0) );
     free(data);
@@ -1224,6 +1224,39 @@ d_tests_ckd_codes(void)
                             2)) == D_CONTAINER_STATUS_OK) &&
                        (ring != NULL) &&
                        (d_circular_array_mtx_count(ring) == 2) );
+    d_circular_array_mtx_free(ring);
+
+    // C99 (a): a NULL source with no elements is the empty list; with
+    // elements it is NULL_ARGUMENT
+    ring = NULL;
+    D_TESTS_CKD_CHECK(d_container_yes(d_circular_array_mtx_new(4,
+                                                               sizeof(int),
+                                                               &ring)));
+    D_TESTS_CKD_CHECK(d_container_yes(d_circular_array_mtx_push_all(ring,
+                                                                    NULL,
+                                                                    0)));
+    D_TESTS_CKD_CHECK(d_container_yes(d_circular_array_mtx_push_all_front(
+                          ring,
+                          NULL,
+                          0)));
+    D_TESTS_CKD_CHECK(d_container_yes(d_circular_array_mtx_push_all_overwrite(
+                          ring,
+                          NULL,
+                          0)));
+    D_TESTS_CKD_CHECK(d_circular_array_mtx_count(ring) == 0);
+    D_TESTS_CKD_CHECK(d_container_code(d_circular_array_mtx_push_all(
+                          ring,
+                          NULL,
+                          2)) == D_CONTAINER_STATUS_NULL_ARGUMENT);
+    D_TESTS_CKD_CHECK(d_container_code(d_circular_array_mtx_push_all_front(
+                          ring,
+                          NULL,
+                          2)) == D_CONTAINER_STATUS_NULL_ARGUMENT);
+    D_TESTS_CKD_CHECK(d_container_code(d_circular_array_mtx_push_all_overwrite(
+                          ring,
+                          NULL,
+                          2)) == D_CONTAINER_STATUS_NULL_ARGUMENT);
+    D_TESTS_CKD_CHECK(d_circular_array_mtx_count(ring) == 0);
     d_circular_array_mtx_free(ring);
 
     return;

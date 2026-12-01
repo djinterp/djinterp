@@ -388,6 +388,17 @@ struct pe_is_resolvable
                                                           _Pack...>::type; }>
 {};
 
+// pe_is_resolvable<_Index>
+//   trait: an empty pack never resolves.  pack_element needs at least one
+// type, so pack_element<_Index> cannot even be named: GCC and Clang take that
+// as an unsatisfied requirement, MSVC as a hard error.  The empty pack is
+// answered here instead, without naming it; pe_binds_indexed checks the
+// signature that needs the one type.
+template<std::size_t _Index>
+struct pe_is_resolvable<_Index>
+    : std::false_type
+{};
+
 // pe_binds_indexed
 //   trait: true when _Op has the STRUCT's exact template signature - a
 // std::size_t index, one required type, then a pack.  Binding a template

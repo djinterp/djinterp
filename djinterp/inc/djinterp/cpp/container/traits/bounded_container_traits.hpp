@@ -95,9 +95,13 @@ NS_DJINTERP
 
 // has_fixed_extent_signal
 //   trait: detects a static `extent` constant - the djinterp compile-time
-// fixed-capacity convention. A promoting (bounded) signal.
+// fixed-capacity convention. A promoting (bounded) signal. The probe takes
+// `extent` as a std::size_t template argument, so only a constant does: a
+// static constant or an enumerator. A data member or a function named
+// `extent` is no constant, and every compiler declines it; probed with
+// decltype, compilers differed on both.
 D_TYPE_TRAIT_TRUE(has_fixed_extent_signal,
-    decltype(clean_t<Type>::extent))
+    std::integral_constant<std::size_t, clean_t<Type>::extent>)
 
 // has_tuple_size_signal
 //   trait: detects a std::tuple_size specialization - the canonical mark of a

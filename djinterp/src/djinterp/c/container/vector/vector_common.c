@@ -1185,7 +1185,8 @@ Parameter(s):
   _count:        pointer to count variable (incremented on success)
   _capacity:     pointer to capacity variable (may be updated)
   _element_size: size in bytes of each element
-  _index:        index where to insert (supports negative indexing)
+  _index:        the element the new one goes before; -1 is the last
+                 element, and the count (the end position) appends
   _value:        pointer to value to insert
 Return:
   D_CONTAINER_STATUS_OK if element was inserted; NULL_ARGUMENT if
@@ -1220,10 +1221,15 @@ dj_container_status_t d_vector_common_insert_element(
         return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
-    // convert negative index to positive
-    if (!d_index_convert_safe(_index,
-                              (*(_count) + 1),
-                              &(insert_idx)))
+    // the end position, after the last element, appends; otherwise the
+    // index names the element the new one goes before: -1 puts it
+    // before the last element, as in the arrays
+    if ( (_index >= 0) &&
+         ((size_t)_index == *(_count)) )
+    {
+        insert_idx = *(_count);
+    }
+    else if (!d_index_convert_safe(_index, *(_count), &insert_idx))
     {
         return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
@@ -1271,7 +1277,8 @@ Parameter(s):
   _count:        pointer to count variable (updated on success)
   _capacity:     pointer to capacity variable (may be updated)
   _element_size: size in bytes of each element
-  _index:        index where to insert (supports negative indexing)
+  _index:        the element the new one goes before; -1 is the last
+                 element, and the count (the end position) appends
   _source:       pointer to source array to insert
   _source_count: number of elements to insert
 Return:
@@ -1318,9 +1325,15 @@ dj_container_status_t d_vector_common_insert_elements(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    // convert negative index to positive, ensure index is valid
-    // also ensure that there is sufficient space
-    if (!d_index_convert_safe(_index, *(_count) + 1, &insert_idx))
+    // the end position, after the last element, appends; otherwise the
+    // index names the element the new one goes before: -1 puts it
+    // before the last element, as in the arrays
+    if ( (_index >= 0) &&
+         ((size_t)_index == *(_count)) )
+    {
+        insert_idx = *(_count);
+    }
+    else if (!d_index_convert_safe(_index, *(_count), &insert_idx))
     {
         return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
@@ -1420,21 +1433,23 @@ dj_container_status_t d_vector_common_erase(
 }
 
 /*
-d_vector_common_erase_range
+d_vector_common_erase_through
   Removes elements in the specified index range [_start, _end].
 
 Parameter(s):
   _elements:     pointer to elements array
   _count:        pointer to count variable (updated on success)
   _element_size: size in bytes of each element
-  _start:        starting index (supports negative indexing)
-  _end:          ending index, inclusive (supports negative indexing)
+  _start:        the first index of the range; a negative index counts from
+                 the end
+  _end:          the last index of the range, which is included; a negative
+                 index counts from the end
 Return:
   D_CONTAINER_STATUS_OK if elements were removed; NULL_ARGUMENT if _elements
   or _count is NULL; INVALID_ARGUMENT if _element_size is 0; INDEX_RANGE if
   an index or a range is past the end.
 */
-dj_container_status_t d_vector_common_erase_range(
+dj_container_status_t d_vector_common_erase_through(
     void*    _elements,
     size_t*  _count,
     size_t   _element_size,

@@ -27,9 +27,9 @@ tests_bounded_extent_disjunct
   Tests the following:
   - an extent alone promotes, with no other signal present
   - an extent of ZERO promotes (the empty container is bounded)
-  - the promotion survives every shape the extent probe accepts, which
-    includes shapes it should not accept (see tests_signal_fixed_extent_shapes):
-    a plain data member named `extent` is enough to make a type "bounded"
+  - the promotion follows the extent probe (see
+    tests_signal_fixed_extent_shapes): a constant promotes, an enumerator
+    included; a data member or a function named `extent` does not
 */
 bool tests_bounded_extent_disjunct()
 {
@@ -37,11 +37,11 @@ bool tests_bounded_extent_disjunct()
 
     D_BCT_CHECK(is_bounded_container<extent_static_member>::value);
     D_BCT_CHECK(is_bounded_container<extent_zero>::value);
-
-    // the disjunct inherits the probe's false positives wholesale
-    D_BCT_CHECK(is_bounded_container<extent_data_member>::value);
-    D_BCT_CHECK(is_bounded_container<extent_static_function>::value);
     D_BCT_CHECK(is_bounded_container<extent_enumerator>::value);
+
+    // no constant, no promotion
+    D_BCT_CHECK(!is_bounded_container<extent_data_member>::value);
+    D_BCT_CHECK(!is_bounded_container<extent_static_function>::value);
 
     // and its correct declinings
     D_BCT_CHECK(!is_bounded_container<extent_member_function>::value);

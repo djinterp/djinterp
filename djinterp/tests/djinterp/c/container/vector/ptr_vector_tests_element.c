@@ -315,6 +315,29 @@ bool d_tests_ptr_vector_insert(
                                   d_container_ok(d_ptr_vector_insert(vec, -1, &g_elem_test_values[1])),
                                   "Insert with negative index should work") && result;
 
+        // -1 goes before the last element, as in the arrays
+        result = D_TEST_CHECK_MSG(_suite,
+                                  "insert_negative_before_last",
+                                  (vec->count == 3) &&
+                                  (vec->elements[0] == &g_elem_test_values[0]) &&
+                                  (vec->elements[1] == &g_elem_test_values[1]) &&
+                                  (vec->elements[2] == &g_elem_test_values[2]),
+                                  "-1 should insert before the last element") && result;
+
+        // a batch at -1 goes there too
+        {
+            const void* batch[2] = { &g_elem_test_values[3], &g_elem_test_values[4] };
+
+            result = D_TEST_CHECK_MSG(_suite,
+                                      "insert_range_negative_before_last",
+                                      d_container_ok(d_ptr_vector_insert_range(vec, -1, batch, 2)) &&
+                                      (vec->count == 5) &&
+                                      (vec->elements[2] == &g_elem_test_values[3]) &&
+                                      (vec->elements[3] == &g_elem_test_values[4]) &&
+                                      (vec->elements[4] == &g_elem_test_values[2]),
+                                      "A batch at -1 should go before the last element") && result;
+        }
+
         d_ptr_vector_free(vec);
     }
 
@@ -458,21 +481,21 @@ bool d_tests_ptr_vector_erase(
 }
 
 
-bool d_tests_ptr_vector_erase_range(
+bool d_tests_ptr_vector_erase_through(
     struct dj_test_suite* _suite
 )
 {
     bool                 result;
     struct dj_ptr_vector* vec;
 
-    d_test_suite_test(_suite, "ptr_vector_erase_range");
+    d_test_suite_test(_suite, "ptr_vector_erase_through");
 
     result = true;
 
     /* test 1: NULL vector should fail */
     result = D_TEST_CHECK_MSG(_suite,
                               "erase_range_null_vector",
-                              d_container_code(d_ptr_vector_erase_range(NULL, 0, 1)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                              d_container_code(d_ptr_vector_erase_through(NULL, 0, 1)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     /* test 2: valid range erase */
@@ -487,7 +510,7 @@ bool d_tests_ptr_vector_erase_range(
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "erase_range_success",
-                                  d_container_ok(d_ptr_vector_erase_range(vec, 1, 3)) && vec->count == 2 && vec->elements[0] == &g_elem_test_values[0] && vec->elements[1] == &g_elem_test_values[4],
+                                  d_container_ok(d_ptr_vector_erase_through(vec, 1, 3)) && vec->count == 2 && vec->elements[0] == &g_elem_test_values[0] && vec->elements[1] == &g_elem_test_values[4],
                                   "Erase range should remove middle elements") && result;
 
         d_ptr_vector_free(vec);
@@ -625,7 +648,7 @@ bool d_tests_ptr_vector_element_all(
     result = d_tests_ptr_vector_insert(_suite) && result;
     result = d_tests_ptr_vector_insert_range(_suite) && result;
     result = d_tests_ptr_vector_erase(_suite) && result;
-    result = d_tests_ptr_vector_erase_range(_suite) && result;
+    result = d_tests_ptr_vector_erase_through(_suite) && result;
     result = d_tests_ptr_vector_remove(_suite) && result;
     result = d_tests_ptr_vector_clear(_suite) && result;
 

@@ -39,6 +39,8 @@
 /*
 TABLE OF CONTENTS
 =================
+1.  CONTIGUOUS FILTER RESULT
+    ------------------------
 2.  SINGLE-OPERATION FILTER FUNCTIONS
     ---------------------------------
     1.  take operations
@@ -62,6 +64,14 @@ TABLE OF CONTENTS
     3.  search
 6.  RESULT MANAGEMENT
     -----------------
+    1.  result access
+    2.  result ownership transfer
+    3.  result cleanup
+7.  CONVENIENCE MACROS
+    ------------------
+8.  FLUENT BUILDER HELPERS
+    ----------------------
+    1.  builder application
 */
 
 #ifndef DJINTERP_C_CONTAINER_ARRAY_ARRAY_FILTER_H
@@ -84,7 +94,9 @@ TABLE OF CONTENTS
 #include "../container_codes.h"  // dj_container_status_t
 
 
-// I.     contiguous filter result
+//==============================================================================
+// 1.  CONTIGUOUS FILTER RESULT
+//==============================================================================
 
 // dj_contiguous_filter_result
 //   struct: result of a contiguous filter operation. Wraps the generic
@@ -363,7 +375,8 @@ dj_container_status_t d_contiguous_filter_find_last(
 // 6.  RESULT MANAGEMENT
 //==============================================================================
 
-// i.    result access
+// 6.1    result access
+//------------------------------------------------------------------------------
 dj_container_status_t d_contiguous_filter_result_data(
     const struct dj_contiguous_filter_result* _result,
     void**                                    _out
@@ -375,20 +388,24 @@ dj_container_status_t d_contiguous_filter_result_ok(
     const struct dj_contiguous_filter_result* _result
 );
 
-// ii.   result ownership transfer
+// 6.2    result ownership transfer
+//------------------------------------------------------------------------------
 dj_container_status_t d_contiguous_filter_result_release(
     struct dj_contiguous_filter_result* _result,
     size_t*                             _out_count,
     void**                              _out
 );
 
-// iii.  result cleanup
+// 6.3    result cleanup
+//------------------------------------------------------------------------------
 void d_contiguous_filter_result_free(
     struct dj_contiguous_filter_result* _result
 );
 
 
-// VII.   convenience macros
+//==============================================================================
+// 7.  CONVENIENCE MACROS
+//==============================================================================
 
 // D_CONTIGUOUS_FILTER_WHERE
 //   macro: applies `predicate` to every element of `arr`, deriving the element
@@ -498,7 +515,9 @@ void d_contiguous_filter_result_free(
                             NULL)
 
 
-// VIII.  fluent builder helpers
+//==============================================================================
+// 8.  FLUENT BUILDER HELPERS
+//==============================================================================
 
 // D_CONTIGUOUS_FILTER_BEGIN
 //   macro: opens a filter chain by allocating a builder; pair it with
@@ -517,7 +536,8 @@ void d_contiguous_filter_result_free(
                                  (count),        \
                                  sizeof(type))
 
-// II.   mutation and reordering
+// 8.1    builder application
+//------------------------------------------------------------------------------
 struct dj_contiguous_filter_result d_contiguous_filter_apply_builder(
     struct dj_filter_builder* _builder,
     const void*               _elements,

@@ -128,6 +128,13 @@ bool d_tests_text_buffer_set_buffer(
                                   d_container_code(d_text_buffer_set_buffer(buffer, NULL, 5)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL data should return false") && result;
 
+        // NULL data with no characters sets the empty text, as "" does
+        result = D_TEST_CHECK_MSG(_suite,
+                                  "set_buf_null_zero",
+                                  d_container_yes(d_text_buffer_set_buffer(buffer, NULL, 0)) &&
+                                  (d_text_buffer_length(buffer) == 0),
+                                  "NULL data with no characters should give the empty text") && result;
+
         // test 3: set with raw data
         data[0] = 'X';
         data[1] = 'Y';

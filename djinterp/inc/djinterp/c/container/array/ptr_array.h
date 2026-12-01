@@ -103,7 +103,7 @@ dj_container_status_t d_ptr_array_new_slice(
     dj_index                   _start,
     struct dj_ptr_array**      _out
 );
-dj_container_status_t d_ptr_array_new_slice_range(
+dj_container_status_t d_ptr_array_new_slice_through(
     const struct dj_ptr_array* _ptr_array,
     dj_index                   _start,
     dj_index                   _end,

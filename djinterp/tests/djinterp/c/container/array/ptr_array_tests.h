@@ -50,7 +50,7 @@ bool d_tests_ptr_array_new_merge(
 bool d_tests_ptr_array_new_slice(
     struct dj_test_suite* _suite
 );
-bool d_tests_ptr_array_new_slice_range(
+bool d_tests_ptr_array_new_slice_through(
     struct dj_test_suite* _suite
 );
 

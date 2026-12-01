@@ -392,15 +392,15 @@ bool d_tests_array_new_copy(
 }
 
 /*
-d_tests_array_new_copy_reverse
-  Tests the `d_array_new_copy_reverse` function.
+d_tests_array_new_copy_through_reverse_full
+  Tests the `d_array_new_copy_through_reverse` function.
   Tests the following:
   - creating reversed copy with positive indices
   - creating reversed copy with negative indices
   - NULL source rejection
   - invalid range rejection
 */
-bool d_tests_array_new_copy_reverse(
+bool d_tests_array_new_copy_through_reverse_full(
     struct dj_test_suite* _suite
 )
 {
@@ -410,7 +410,7 @@ bool d_tests_array_new_copy_reverse(
     int             test_data[] = { 1, 2, 3, 4, 5 };
     int*            int_elements;
 
-    d_test_suite_test(_suite, "array_new_copy_reverse");
+    d_test_suite_test(_suite, "array_new_copy_through_reverse_full");
 
     (void)d_array_new_from_arr(sizeof(int), test_data, 5, &original);
 
@@ -425,13 +425,13 @@ bool d_tests_array_new_copy_reverse(
     }
 
     // test reversed copy with full range
-    (void)d_array_new_copy_reverse(original, sizeof(int), 0, 4, &copy);
+    (void)d_array_new_copy_through_reverse(original, sizeof(int), 0, 4, &copy);
     int_elements = copy ? (int*)copy->elements : NULL;
 
     test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_new_copy_reverse` creates reversed copy",
+                                    "`d_array_new_copy_through_reverse` creates reversed copy",
                                     copy != NULL && copy->count == 5 && int_elements[0] == 5 && int_elements[4] == 1,
-                                    "`d_array_new_copy_reverse` failed to create reversed copy");
+                                    "`d_array_new_copy_through_reverse` failed to create reversed copy");
 
     if (copy)
     {
@@ -439,13 +439,13 @@ bool d_tests_array_new_copy_reverse(
     }
 
     // test with negative indices
-    (void)d_array_new_copy_reverse(original, sizeof(int), -3, -1, &copy);
+    (void)d_array_new_copy_through_reverse(original, sizeof(int), -3, -1, &copy);
     int_elements = copy ? (int*)copy->elements : NULL;
 
     test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_new_copy_reverse` handles negative indices",
+                                    "`d_array_new_copy_through_reverse` handles negative indices",
                                     copy != NULL && copy->count == 3 && int_elements[0] == 5 && int_elements[2] == 3,
-                                    "`d_array_new_copy_reverse` failed with negative indices");
+                                    "`d_array_new_copy_through_reverse` failed with negative indices");
 
     if (copy)
     {
@@ -453,12 +453,12 @@ bool d_tests_array_new_copy_reverse(
     }
 
     // test NULL source
-    (void)d_array_new_copy_reverse(NULL, sizeof(int), 0, 4, &copy);
+    (void)d_array_new_copy_through_reverse(NULL, sizeof(int), 0, 4, &copy);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_new_copy_reverse` rejects NULL source",
+                                    "`d_array_new_copy_through_reverse` rejects NULL source",
                                     copy == NULL,
-                                    "`d_array_new_copy_reverse` accepted NULL source");
+                                    "`d_array_new_copy_through_reverse` accepted NULL source");
 
     d_array_free(original);
 
@@ -466,14 +466,14 @@ bool d_tests_array_new_copy_reverse(
 }
 
 /*
-d_tests_array_new_copy_range
-  Tests the `d_array_new_copy_range` function.
+d_tests_array_new_copy_through
+  Tests the `d_array_new_copy_through` function.
   Tests the following:
   - creating copy of range with positive indices
   - creating copy of range with negative indices
   - NULL source rejection
 */
-bool d_tests_array_new_copy_range(
+bool d_tests_array_new_copy_through(
     struct dj_test_suite* _suite
 )
 {
@@ -483,7 +483,7 @@ bool d_tests_array_new_copy_range(
     int             test_data[] = { 1, 2, 3, 4, 5 };
     int*            int_elements;
 
-    d_test_suite_test(_suite, "array_new_copy_range");
+    d_test_suite_test(_suite, "array_new_copy_through");
 
     (void)d_array_new_from_arr(sizeof(int), test_data, 5, &original);
 
@@ -498,13 +498,13 @@ bool d_tests_array_new_copy_range(
     }
 
     // test range copy with positive indices (1 to 3 -> [2, 3, 4])
-    (void)d_array_new_copy_range(original, sizeof(int), 1, 3, &copy);
+    (void)d_array_new_copy_through(original, sizeof(int), 1, 3, &copy);
     int_elements = copy ? (int*)copy->elements : NULL;
 
     test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_new_copy_range` creates range copy",
+                                    "`d_array_new_copy_through` creates range copy",
                                     copy != NULL && copy->count == 3 && int_elements[0] == 2 && int_elements[2] == 4,
-                                    "`d_array_new_copy_range` failed to create range copy");
+                                    "`d_array_new_copy_through` failed to create range copy");
 
     if (copy)
     {
@@ -512,13 +512,13 @@ bool d_tests_array_new_copy_range(
     }
 
     // test with negative indices (-3 to -1 -> indices 2 to 4 -> [3, 4, 5])
-    (void)d_array_new_copy_range(original, sizeof(int), -3, -1, &copy);
+    (void)d_array_new_copy_through(original, sizeof(int), -3, -1, &copy);
     int_elements = copy ? (int*)copy->elements : NULL;
 
     test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_new_copy_range` handles negative indices",
+                                    "`d_array_new_copy_through` handles negative indices",
                                     copy != NULL && copy->count == 3 && int_elements[0] == 3 && int_elements[2] == 5,
-                                    "`d_array_new_copy_range` failed with negative indices");
+                                    "`d_array_new_copy_through` failed with negative indices");
 
     if (copy)
     {
@@ -526,12 +526,12 @@ bool d_tests_array_new_copy_range(
     }
 
     // test NULL source
-    (void)d_array_new_copy_range(NULL, sizeof(int), 0, 2, &copy);
+    (void)d_array_new_copy_through(NULL, sizeof(int), 0, 2, &copy);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_new_copy_range` rejects NULL source",
+                                    "`d_array_new_copy_through` rejects NULL source",
                                     copy == NULL,
-                                    "`d_array_new_copy_range` accepted NULL source");
+                                    "`d_array_new_copy_through` accepted NULL source");
 
     d_array_free(original);
 
@@ -539,14 +539,14 @@ bool d_tests_array_new_copy_range(
 }
 
 /*
-d_tests_array_new_copy_range_reverse
-  Tests the `d_array_new_copy_range_reverse` function.
+d_tests_array_new_copy_through_reverse
+  Tests the `d_array_new_copy_through_reverse` function.
   Tests the following:
   - creating reversed range copy
   - handling negative indices
   - NULL source rejection
 */
-bool d_tests_array_new_copy_range_reverse(
+bool d_tests_array_new_copy_through_reverse(
     struct dj_test_suite* _suite
 )
 {
@@ -556,7 +556,7 @@ bool d_tests_array_new_copy_range_reverse(
     int             test_data[] = { 1, 2, 3, 4, 5 };
     int*            int_elements;
 
-    d_test_suite_test(_suite, "array_new_copy_range_reverse");
+    d_test_suite_test(_suite, "array_new_copy_through_reverse");
 
     (void)d_array_new_from_arr(sizeof(int), test_data, 5, &original);
 
@@ -571,13 +571,13 @@ bool d_tests_array_new_copy_range_reverse(
     }
 
     // test range reverse copy (1 to 3 -> [2, 3, 4] reversed -> [4, 3, 2])
-    (void)d_array_new_copy_range_reverse(original, sizeof(int), 1, 3, &copy);
+    (void)d_array_new_copy_through_reverse(original, sizeof(int), 1, 3, &copy);
     int_elements = copy ? (int*)copy->elements : NULL;
 
     test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_new_copy_range_reverse` creates reversed range copy",
+                                    "`d_array_new_copy_through_reverse` creates reversed range copy",
                                     copy != NULL && copy->count == 3 && int_elements[0] == 4 && int_elements[2] == 2,
-                                    "`d_array_new_copy_range_reverse` failed");
+                                    "`d_array_new_copy_through_reverse` failed");
 
     if (copy)
     {
@@ -585,12 +585,12 @@ bool d_tests_array_new_copy_range_reverse(
     }
 
     // test NULL source
-    (void)d_array_new_copy_range_reverse(NULL, sizeof(int), 0, 2, &copy);
+    (void)d_array_new_copy_through_reverse(NULL, sizeof(int), 0, 2, &copy);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_new_copy_range_reverse` rejects NULL source",
+                                    "`d_array_new_copy_through_reverse` rejects NULL source",
                                     copy == NULL,
-                                    "`d_array_new_copy_range_reverse` accepted NULL source");
+                                    "`d_array_new_copy_through_reverse` accepted NULL source");
 
     d_array_free(original);
 
@@ -857,13 +857,13 @@ bool d_tests_array_new_slice_reverse(
 }
 
 /*
-d_tests_array_new_slice_range
-  Tests the `d_array_new_slice_range` function.
+d_tests_array_new_slice_through
+  Tests the `d_array_new_slice_through` function.
   Tests the following:
   - creating range slice
   - NULL source rejection
 */
-bool d_tests_array_new_slice_range(
+bool d_tests_array_new_slice_through(
     struct dj_test_suite* _suite
 )
 {
@@ -872,7 +872,7 @@ bool d_tests_array_new_slice_range(
     struct dj_array* slice;
     int             test_data[] = { 1, 2, 3, 4, 5 };
 
-    d_test_suite_test(_suite, "array_new_slice_range");
+    d_test_suite_test(_suite, "array_new_slice_through");
 
     (void)d_array_new_from_arr(sizeof(int), test_data, 5, &original);
 
@@ -887,12 +887,12 @@ bool d_tests_array_new_slice_range(
     }
 
     // test range slice (1 to 3)
-    (void)d_array_new_slice_range(original, sizeof(int), 1, 3, &slice);
+    (void)d_array_new_slice_through(original, sizeof(int), 1, 3, &slice);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_new_slice_range` creates range slice",
+                                    "`d_array_new_slice_through` creates range slice",
                                     slice != NULL,
-                                    "`d_array_new_slice_range` failed");
+                                    "`d_array_new_slice_through` failed");
 
     if (slice)
     {
@@ -900,12 +900,12 @@ bool d_tests_array_new_slice_range(
     }
 
     // test NULL source
-    (void)d_array_new_slice_range(NULL, sizeof(int), 0, 2, &slice);
+    (void)d_array_new_slice_through(NULL, sizeof(int), 0, 2, &slice);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_new_slice_range` rejects NULL source",
+                                    "`d_array_new_slice_through` rejects NULL source",
                                     slice == NULL,
-                                    "`d_array_new_slice_range` accepted NULL source");
+                                    "`d_array_new_slice_through` accepted NULL source");
 
     d_array_free(original);
 
@@ -913,13 +913,13 @@ bool d_tests_array_new_slice_range(
 }
 
 /*
-d_tests_array_new_slice_range_reverse
-  Tests the `d_array_new_slice_range_reverse` function.
+d_tests_array_new_slice_through_reverse
+  Tests the `d_array_new_slice_through_reverse` function.
   Tests the following:
   - creating reversed range slice
   - NULL source rejection
 */
-bool d_tests_array_new_slice_range_reverse(
+bool d_tests_array_new_slice_through_reverse(
     struct dj_test_suite* _suite
 )
 {
@@ -928,7 +928,7 @@ bool d_tests_array_new_slice_range_reverse(
     struct dj_array* slice;
     int             test_data[] = { 1, 2, 3, 4, 5 };
 
-    d_test_suite_test(_suite, "array_new_slice_range_reverse");
+    d_test_suite_test(_suite, "array_new_slice_through_reverse");
 
     (void)d_array_new_from_arr(sizeof(int), test_data, 5, &original);
 
@@ -943,12 +943,12 @@ bool d_tests_array_new_slice_range_reverse(
     }
 
     // test reversed range slice
-    (void)d_array_new_slice_range_reverse(original, sizeof(int), 1, 3, &slice);
+    (void)d_array_new_slice_through_reverse(original, sizeof(int), 1, 3, &slice);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_new_slice_range_reverse` creates reversed range slice",
+                                    "`d_array_new_slice_through_reverse` creates reversed range slice",
                                     slice != NULL,
-                                    "`d_array_new_slice_range_reverse` failed");
+                                    "`d_array_new_slice_through_reverse` failed");
 
     if (slice)
     {
@@ -956,12 +956,12 @@ bool d_tests_array_new_slice_range_reverse(
     }
 
     // test NULL source
-    (void)d_array_new_slice_range_reverse(NULL, sizeof(int), 0, 2, &slice);
+    (void)d_array_new_slice_through_reverse(NULL, sizeof(int), 0, 2, &slice);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_new_slice_range_reverse` rejects NULL source",
+                                    "`d_array_new_slice_through_reverse` rejects NULL source",
                                     slice == NULL,
-                                    "`d_array_new_slice_range_reverse` accepted NULL source");
+                                    "`d_array_new_slice_through_reverse` accepted NULL source");
 
     d_array_free(original);
 
@@ -995,15 +995,15 @@ bool d_tests_array_run_creation_tests(
     overall_result &= d_tests_array_new_from_arr(_suite);
     overall_result &= d_tests_array_new_from_args(_suite);
     overall_result &= d_tests_array_new_copy(_suite);
-    overall_result &= d_tests_array_new_copy_reverse(_suite);
-    overall_result &= d_tests_array_new_copy_range(_suite);
-    overall_result &= d_tests_array_new_copy_range_reverse(_suite);
+    overall_result &= d_tests_array_new_copy_through_reverse_full(_suite);
+    overall_result &= d_tests_array_new_copy_through(_suite);
+    overall_result &= d_tests_array_new_copy_through_reverse(_suite);
     overall_result &= d_tests_array_new_fill(_suite);
     overall_result &= d_tests_array_new_merge(_suite);
     overall_result &= d_tests_array_new_slice(_suite);
     overall_result &= d_tests_array_new_slice_reverse(_suite);
-    overall_result &= d_tests_array_new_slice_range(_suite);
-    overall_result &= d_tests_array_new_slice_range_reverse(_suite);
+    overall_result &= d_tests_array_new_slice_through(_suite);
+    overall_result &= d_tests_array_new_slice_through_reverse(_suite);
 
     return overall_result;
 }

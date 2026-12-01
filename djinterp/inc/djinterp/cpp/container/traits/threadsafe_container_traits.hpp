@@ -698,6 +698,24 @@ using lock_policy_of_t =
 
 NS_INTERNAL
 
+    // DPolicyLevelOrNone
+    //   trait: a lock policy's own `level`, or none when it declares no level.
+    // `Policy::level` is named only in the specialization chosen when the
+    // policy has one, so no compiler instantiates it for a policy without one.
+    template<typename Policy,
+             bool     HasLevel = policy_has_level<Policy>::value>
+    struct DPolicyLevelOrNone
+    {
+        static constexpr thread_safety_level::value value =
+            thread_safety_level::none;
+    };
+
+    template<typename Policy>
+    struct DPolicyLevelOrNone<Policy, true>
+    {
+        static constexpr thread_safety_level::value value = Policy::level;
+    };
+
     template<typename Type>
     struct DThreadSafetyLevelImpl
     {
@@ -709,7 +727,7 @@ NS_INTERNAL
             // policy with explicit level
             ( has_valid_lock_policy_v<clean_type> &&
               policy_has_level<policy>::value )
-                ? policy::level
+                ? DPolicyLevelOrNone<policy>::value
 
             // directly shared + timed lockable
             : ( is_directly_shared_lockable_v<

@@ -478,15 +478,16 @@ dj_container_status_t d_ptr_array_new_slice(
 
 
 /*
-d_ptr_array_new_slice_range
+d_ptr_array_new_slice_through
   Allocate and initialize a new `dj_ptr_array` as a slice within the specified
 range.
 
 Parameter(s):
   _ptr_array: pointer to the source `dj_ptr_array`.
-  _start:     starting index for the range (supports negative indexing).
-  _end:       ending index for the range, inclusive (supports negative
-              indexing).
+  _start:     the first index of the range; a negative index counts from the
+              end
+  _end:       the last index of the range, which is included; a negative index
+              counts from the end
   _out:       receives the result; must not be NULL.
 Return:
   D_CONTAINER_STATUS_OK, with *_out pointing to the newly created
@@ -496,7 +497,7 @@ Return:
   OVERFLOW if a size computed from a count does not fit. On a failure, *_out
   is NULL.
 */
-dj_container_status_t d_ptr_array_new_slice_range(
+dj_container_status_t d_ptr_array_new_slice_through(
     const struct dj_ptr_array* _ptr_array,
     dj_index                   _start,
     dj_index                   _end,

@@ -125,32 +125,33 @@ bool tests_extent_basic()
 
 /*
 tests_extent_shapes
-  What ELSE `decltype(clean_t<_Type>::extent)` accepts.
+  What the probe, `std::integral_constant<std::size_t, clean_t<_Type>::extent>`,
+  accepts: a constant named `extent`, and nothing else so named.
   Tests the following:
-  - a NON-STATIC data member named `extent` fires the signal
-  - a STATIC member FUNCTION named `extent` fires the signal
-  - an ENUMERATOR named `extent` fires the signal
+  - a STATIC constant fires the signal
+  - an ENUMERATOR named `extent` fires the signal (a constant too)
+  - a NON-STATIC data member named `extent` does NOT (no constant)
+  - a STATIC member FUNCTION named `extent` does NOT (no std::size_t)
   - a non-static member function does NOT (ill-formed without an object)
-  - a nested TYPE does NOT (decltype takes an expression)
+  - a nested TYPE does NOT (a template argument here takes a value)
   - a PRIVATE extent does NOT
 
-  The first three are false positives against the trait's stated contract - "a
-  compile-time `extent` static member".  This is the same probe, and therefore
-  the same three false positives, as bounded_container_traits.hpp's
-  has_fixed_extent_signal: two names for one expression, in one namespace, with
-  one bug.  Tightening either should tighten both.
+  The same probe as bounded_container_traits.hpp's has_fixed_extent_signal,
+  tightened with it: as `decltype(clean_t<_Type>::extent)`, both accepted the
+  data member and the function, against the contract - "a compile-time
+  `extent` static member" - and compilers differed on them.
 */
 bool tests_extent_shapes()
 {
     bool ok = true;
 
-    // fires - intended
+    // fires: the constants
     D_CCT_CHECK(has_constexpr_extent<extent_static>::value);
-
-    // fires - NOT intended
-    D_CCT_CHECK(has_constexpr_extent<extent_data_member>::value);
-    D_CCT_CHECK(has_constexpr_extent<extent_static_function>::value);
     D_CCT_CHECK(has_constexpr_extent<extent_enumerator>::value);
+
+    // declines: no constant
+    D_CCT_CHECK(!has_constexpr_extent<extent_data_member>::value);
+    D_CCT_CHECK(!has_constexpr_extent<extent_static_function>::value);
 
     // declines - correctly
     D_CCT_CHECK(!has_constexpr_extent<extent_member_function>::value);
@@ -213,15 +214,15 @@ bool tests_size_expression_constness()
 
 /*
 tests_size_expression_return_value
-  The probe's result must survive conversion to std::size_t as a NON-TYPE
-  TEMPLATE ARGUMENT, which is stricter than an ordinary conversion.
+  The probe's result must be a size: of an integral type other than bool, and
+  not negative.  The probe states both rules itself; it once left them to the
+  narrowing rule of a std::size_t template argument, which MSVC applied
+  differently from GCC and Clang.
   Tests the following:
-  - size() returning int fires (4 converts cleanly)
-  - size() returning a NEGATIVE int does NOT: converting -1 to size_t in a
-    converted constant expression is a narrowing, and narrowing is ill-formed
-    there.  A container claiming a negative size is rejected - on a
-    technicality, but rejected
-  - size() returning a pointer does NOT (not convertible to size_t at all)
+  - size() returning int fires (4 is a size)
+  - size() returning a NEGATIVE int does NOT: a container claiming a negative
+    size is rejected, by rule and on every compiler
+  - size() returning a pointer does NOT (not an integral type)
 */
 bool tests_size_expression_return_value()
 {

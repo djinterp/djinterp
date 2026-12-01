@@ -70,8 +70,9 @@
 *   4. C++17 WAS REQUIRED FOR NO REASON.  std::bool_constant (8 uses) and
 *      inline variables (27) are C++17; re_std::bool_constant is C++11+ and the
 *      framework already gates inline variables.  The binary half of this
-* module now builds at C++14. The TEXT half still needs re_std::string_view,
-* which is genuinely C++17 - see the note at section VI. 5. HOUSE STYLE.
+* module now builds at C++14, and so does the TEXT half: its
+* re_std::string_view is back-ported to C++98 (see the note at the includes).
+* 5. HOUSE STYLE.
 * #pragma once -> include guards; raw `namespace djinterp {` -> NS_DJINTERP;
 * PascalCase DContainerOption / DRadixKeyCategory -> snake_case (the old
 * spellings are kept as aliases); the two D_RADIX_* object-like macros ->
@@ -182,8 +183,8 @@ TABLE OF CONTENTS
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uintptr_t
 #include "../../../../../re_std/cpp/type_traits/bool_constant.hpp"  // portable,
                                                                 // C++11+
-// re_std::string_view - basic_string_view<char>, available from C++11. This
-// used to be re_std::string_view, which is C++17, and the TEXT half of this
+// re_std::string_view - basic_string_view<char>, back-ported to C++98. This
+// used to be std::string_view, which is C++17, and the TEXT half of this
 // module was gated away below that. THE GATE IS GONE: re_std back-ports the
 // view, so text keys now work everywhere binary keys do, and nothing here has
 // a C++17 floor any more.
@@ -234,10 +235,9 @@ NS_END  // internal
 
 // is_text_key
 //   trait: a key the TEXT tree can descend - one convertible to a
-// re_std::string_view (const char*, a literal, a re_std::string_view). The
-// label alphabet is then the byte, and the child slot is the byte's value.
-//   A std::string is not one: re_std::string_view has no constructor from it,
-// so it is passed as re_std::string_view(s.data(), s.size()).
+// re_std::string_view (const char*, a literal, a re_std::string_view, a
+// std::string: re_std's view takes one at every level from C++98). The label
+// alphabet is then the byte, and the child slot is the byte's value.
 template<typename Type>
 struct is_text_key
     : re_std::bool_constant<internal::is_text_key_helper<Type>::value>

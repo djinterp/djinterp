@@ -240,8 +240,9 @@ dj_container_status_t d_array_common_init_copy(
 }
 
 /*
-d_array_common_init_copy_reverse
-  Initialize a new array by copying elements from source array in reverse order.
+d_array_common_init_copy_through_reverse
+  Initialize a new array with the elements from _start through _end, both
+  included, in reverse order.
 
 Parameter(s):
   _destination:  pointer to elements pointer to be initialized
@@ -249,15 +250,17 @@ Parameter(s):
   _element_size: the size, in bytes, of each individual element.
   _source:       pointer to source array
   _source_count: total number of elements in the source array
-  _start:        starting index (supports negative indexing)
-  _end:          ending index (supports negative indexing)
+  _start:        the first index of the range; a negative index counts from
+                 the end
+  _end:          the last index of the range, which is included; a negative
+                 index counts from the end
 Return:
   D_CONTAINER_STATUS_OK if initialization was successful; NULL_ARGUMENT if a
   required pointer is NULL; INVALID_ARGUMENT if an argument is outside its
   domain; INDEX_RANGE if an index or a range is past the end; NO_MEMORY if an
   allocation fails; OVERFLOW if a size computed from a count does not fit.
 */
-dj_container_status_t d_array_common_init_copy_reverse(
+dj_container_status_t d_array_common_init_copy_through_reverse(
     void**      _destination,
     size_t*     _count,
     size_t      _element_size,
@@ -374,7 +377,7 @@ dj_container_status_t d_array_common_init_copy_reverse(
 }
 
 /*
-d_array_common_init_copy_range
+d_array_common_init_copy_through
   Initialize a new array by copying a range of elements from source array.
 
 Parameter(s):
@@ -383,15 +386,17 @@ Parameter(s):
   _element_size: the size, in bytes, of each individual element.
   _source:       pointer to source array
   _source_count: total number of elements in the source array
-  _start:        starting index (supports negative indexing)
-  _end:          ending index (supports negative indexing)
+  _start:        the first index of the range; a negative index counts from
+                 the end
+  _end:          the last index of the range, which is included; a negative
+                 index counts from the end
 Return:
   D_CONTAINER_STATUS_OK if initialization was successful; NULL_ARGUMENT if a
   required pointer is NULL; INVALID_ARGUMENT if an argument is outside its
   domain; INDEX_RANGE if an index or a range is past the end; NO_MEMORY if an
   allocation fails; OVERFLOW if a size computed from a count does not fit.
 */
-dj_container_status_t d_array_common_init_copy_range(
+dj_container_status_t d_array_common_init_copy_through(
     void**      _destination,
     size_t*     _count,
     size_t      _element_size,
@@ -500,43 +505,6 @@ dj_container_status_t d_array_common_init_copy_range(
     *(_count) = copy_count;
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
-}
-
-/*
-d_array_common_init_copy_range_reverse
-  Initialize a new array by copying a range from source array in reverse order.
-
-Parameter(s):
-  _destination:  pointer to elements pointer to be initialized
-  _count:        pointer to count variable to be set
-  _element_size: the size, in bytes, of each individual element.
-  _source:       pointer to source array
-  _source_count: total number of elements in the source array
-  _start:        starting index (supports negative indexing)
-  _end:          ending index (supports negative indexing)
-Return:
-  D_CONTAINER_STATUS_OK if initialization was successful; NULL_ARGUMENT if a
-  required pointer is NULL; INVALID_ARGUMENT if an argument is outside its
-  domain; INDEX_RANGE if an index or a range is past the end; NO_MEMORY if an
-  allocation fails; OVERFLOW if a size computed from a count does not fit.
-*/
-dj_container_status_t d_array_common_init_copy_range_reverse(
-    void**      _destination,
-    size_t*     _count,
-    size_t      _element_size,
-    const void* _source,
-    size_t      _source_count,
-    dj_index    _start,
-    dj_index    _end
-)
-{
-    return d_array_common_init_copy_reverse(_destination,
-                                            _count,
-                                            _element_size,
-                                            _source,
-                                            _source_count,
-                                            _start,
-                                            _end);
 }
 
 /*
@@ -768,7 +736,7 @@ dj_container_status_t d_array_common_init_slice_reverse(
         return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
-    return d_array_common_init_copy_reverse(_destination,
+    return d_array_common_init_copy_through_reverse(_destination,
                                             _count,
                                             _element_size,
                                             (_source) ? *(_source) : NULL,
@@ -778,7 +746,7 @@ dj_container_status_t d_array_common_init_slice_reverse(
 }
 
 /*
-d_array_common_init_slice_range
+d_array_common_init_slice_through
   Initialize an array by slicing a range from source.
 
 Parameter(s):
@@ -788,15 +756,17 @@ Parameter(s):
   _source:       the address of the source's elements pointer
                  (&array->elements); the elements are read through it
   _source_count: total number of elements in the source array
-  _start:        starting index (supports negative indexing)
-  _end:          ending index (supports negative indexing)
+  _start:        the first index of the range; a negative index counts from
+                 the end
+  _end:          the last index of the range, which is included; a negative
+                 index counts from the end
 Return:
   D_CONTAINER_STATUS_OK if initialization was successful; NULL_ARGUMENT if a
   required pointer is NULL; INVALID_ARGUMENT if an argument is outside its
   domain; INDEX_RANGE if an index or a range is past the end; NO_MEMORY if an
   allocation fails; OVERFLOW if a size computed from a count does not fit.
 */
-dj_container_status_t d_array_common_init_slice_range(
+dj_container_status_t d_array_common_init_slice_through(
     void**       _destination,
     size_t*      _count,
     size_t       _element_size,
@@ -806,7 +776,7 @@ dj_container_status_t d_array_common_init_slice_range(
     dj_index     _end
 )
 {
-    return d_array_common_init_copy_range(_destination,
+    return d_array_common_init_copy_through(_destination,
                                           _count,
                                           _element_size,
                                           (_source) ? *(_source) : NULL,
@@ -816,7 +786,7 @@ dj_container_status_t d_array_common_init_slice_range(
 }
 
 /*
-d_array_common_init_slice_range_reverse
+d_array_common_init_slice_through_reverse
   Initialize an array by slicing a range from source in reverse order.
 
 Parameter(s):
@@ -826,15 +796,17 @@ Parameter(s):
   _source:       the address of the source's elements pointer
                  (&array->elements); the elements are read through it
   _source_count: total number of elements in the source array
-  _start:        starting index (supports negative indexing)
-  _end:          ending index (supports negative indexing)
+  _start:        the first index of the range; a negative index counts from
+                 the end
+  _end:          the last index of the range, which is included; a negative
+                 index counts from the end
 Return:
   D_CONTAINER_STATUS_OK if initialization was successful; NULL_ARGUMENT if a
   required pointer is NULL; INVALID_ARGUMENT if an argument is outside its
   domain; INDEX_RANGE if an index or a range is past the end; NO_MEMORY if an
   allocation fails; OVERFLOW if a size computed from a count does not fit.
 */
-dj_container_status_t d_array_common_init_slice_range_reverse(
+dj_container_status_t d_array_common_init_slice_through_reverse(
     void**       _destination,
     size_t*      _count,
     size_t       _element_size,
@@ -844,7 +816,7 @@ dj_container_status_t d_array_common_init_slice_range_reverse(
     dj_index     _end
 )
 {
-    return d_array_common_init_copy_range_reverse(_destination,
+    return d_array_common_init_copy_through_reverse(_destination,
                                                   _count,
                                                   _element_size,
                                                   (_source) ? *(_source) : NULL,
@@ -1345,7 +1317,8 @@ Parameter(s):
   _count:        pointer to current number of elements
   _element_size: the size, in bytes, of each individual element.
   _value:        pointer to value to insert
-  _index:        index where to insert (supports negative indexing)
+  _index:        the element the new one goes before; -1 is the last
+                 element, and the count (the end position) appends
 Return:
   D_CONTAINER_STATUS_OK if element was inserted; NULL_ARGUMENT if _elements,
   _count or _value is NULL; INVALID_ARGUMENT if _element_size is 0;
@@ -1452,7 +1425,8 @@ Parameter(s):
   _element_size: the size, in bytes, of each individual element.
   _value:        pointer to source array to insert
   _source_count: number of elements to insert
-  _index:        index where to insert (supports negative indexing)
+  _index:        the element the new one goes before; -1 is the last
+                 element, and the count (the end position) appends
 Return:
   D_CONTAINER_STATUS_OK if elements were inserted; NULL_ARGUMENT if
   _elements, _count or _value is NULL; INVALID_ARGUMENT if _element_size is

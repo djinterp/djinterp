@@ -113,19 +113,66 @@ D_TYPE_TRAIT_VALUE_BOOL(has_constexpr_container_tag)
 
 // has_constexpr_extent
 //   trait: detects a compile-time `extent` static member (mirrors our
-// array<>::extent and std::span<>::extent conventions).
+// array<>::extent and std::span<>::extent conventions). The same probe as
+// bounded_container_traits.hpp's has_fixed_extent_signal: `extent` as a
+// std::size_t template argument, so only a constant does - a static constant
+// or an enumerator, not a data member or a function named `extent`.
 D_TYPE_TRAIT_TRUE(has_constexpr_extent,
-    decltype(clean_t<Type>::extent))
+    std::integral_constant<std::size_t, clean_t<Type>::extent>)
+
+NS_INTERNAL
+
+    // d_constexpr_size_nonnegative
+    //   function: whether a size() result is not negative; an unsigned one
+    // always is, and is not compared.
+    template<typename Value>
+    constexpr bool
+    d_constexpr_size_nonnegative(
+        Value _value
+    ) noexcept
+    {
+        if constexpr (std::is_signed_v<Value>)
+        {
+            return (_value >= 0);
+        }
+        else
+        {
+            return true;
+        }
+    }
+
+    // DConstexprSizeValue
+    //   trait: true when `Type{}.size()` is a constant expression of an
+    // integral type other than bool, and not negative - a size. The rules are
+    // stated here, and the value is never converted: a std::size_t template
+    // argument left the negative and the pointer results to the narrowing
+    // rule, which compilers apply differently. Never an error; false instead.
+    template<typename Type,
+             typename = void>
+    struct DConstexprSizeValue : std::false_type
+    {};
+
+    template<typename Type>
+    struct DConstexprSizeValue<Type,
+        std::void_t<
+            std::enable_if_t<
+                ( std::is_integral_v<std::decay_t<decltype(Type{}.size())>> &&
+                  !std::is_same_v<std::decay_t<decltype(Type{}.size())>,
+                                  bool> )>,
+            std::integral_constant<std::decay_t<decltype(Type{}.size())>,
+                                   Type{}.size()>>>
+        : std::bool_constant<d_constexpr_size_nonnegative(Type{}.size())>
+    {};
+
+NS_END  // internal
 
 // has_constexpr_size_expression
-//   trait: structural test that `T{}.size()` yields a value usable in a
-// constant expression. Requires Type to be BOTH default-constructible AND a
-// type whose size() is constexpr; reports false otherwise - never errors. The
-// detection type is a single std::integral_constant whose value argument is
-// the probed size(); the comma is interior to its template-id and the variadic
-// engine re-emits it verbatim into the void_t sink.
+//   trait: structural test that `T{}.size()` yields a size usable in a
+// constant expression: of an integral type other than bool, and not negative.
+// Requires Type to be BOTH default-constructible AND a type whose size() is
+// constexpr; reports false otherwise - never errors.
 D_TYPE_TRAIT_TRUE(has_constexpr_size_expression,
-    std::integral_constant<std::size_t, clean_t<Type>{}.size()>)
+    std::enable_if_t<internal::DConstexprSizeValue<clean_t<Type>>::value>)
 
 // has_tuple_size
 //   trait: detects a std::tuple_size specialization - the canonical mark of a

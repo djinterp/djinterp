@@ -310,6 +310,21 @@ bool d_tests_registry_new_from_array(
                               d_container_code(d_registry_new_from_array(NULL, sizeof(struct test_row), 3, &got_registry)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL rows should return NULL") && result;
 
+    // NULL rows with a count of 0 is an empty registry
+    got_registry = NULL;
+    result = D_TEST_CHECK_MSG(_suite,
+                              "from_arr_null_zero",
+                              d_container_yes(d_registry_new_from_array(NULL, sizeof(struct test_row), 0, &got_registry)) &&
+                              (got_registry != NULL) &&
+                              (d_registry_count(got_registry) == 0),
+                              "NULL rows with a count of 0 should give an empty registry") && result;
+
+    if (got_registry)
+    {
+        d_registry_free(got_registry);
+        got_registry = NULL;
+    }
+
     // test 2: zero row_size
     result = D_TEST_CHECK_MSG(_suite,
                               "from_arr_zero_rowsize",

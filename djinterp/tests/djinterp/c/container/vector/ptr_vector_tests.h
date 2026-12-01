@@ -109,7 +109,7 @@ bool d_tests_ptr_vector_insert_range(
 bool d_tests_ptr_vector_erase(
     struct dj_test_suite* _suite
 );
-bool d_tests_ptr_vector_erase_range(
+bool d_tests_ptr_vector_erase_through(
     struct dj_test_suite* _suite
 );
 bool d_tests_ptr_vector_remove(

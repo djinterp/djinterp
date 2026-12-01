@@ -783,7 +783,8 @@ d_ptr_vector_insert
 
 Parameter(s):
   _ptr_vector: pointer to the `dj_ptr_vector` to modify
-  _index:      index where to insert (supports negative indexing)
+  _index:      the element the new one goes before; -1 is the last
+               element, and the count (the end position) appends
   _value:      pointer value to insert
 Return:
   D_CONTAINER_STATUS_OK if the pointer was inserted; NULL_ARGUMENT if
@@ -825,7 +826,8 @@ d_ptr_vector_insert_range
 
 Parameter(s):
   _ptr_vector: pointer to the `dj_ptr_vector` to modify
-  _index:      index where to insert (supports negative indexing)
+  _index:      the element the new one goes before; -1 is the last
+               element, and the count (the end position) appends
   _source:     pointer to array of pointers to insert
   _count:      number of pointers to insert
 Return:
@@ -892,19 +894,21 @@ dj_container_status_t d_ptr_vector_erase(
 }
 
 /*
-d_ptr_vector_erase_range
+d_ptr_vector_erase_through
   Removes pointers in the specified index range [_start, _end].
 
 Parameter(s):
   _ptr_vector: pointer to the `dj_ptr_vector` to modify
-  _start:      starting index (supports negative indexing)
-  _end:        ending index, inclusive (supports negative indexing)
+  _start:      the first index of the range; a negative index counts from the
+               end
+  _end:        the last index of the range, which is included; a negative
+               index counts from the end
 Return:
   D_CONTAINER_STATUS_OK if the pointers were removed; NULL_ARGUMENT if
   _ptr_vector is NULL; INVALID_ARGUMENT if an argument is outside its domain;
   INDEX_RANGE if an index or a range is past the end.
 */
-dj_container_status_t d_ptr_vector_erase_range(
+dj_container_status_t d_ptr_vector_erase_through(
     struct dj_ptr_vector* _ptr_vector,
     dj_index              _start,
     dj_index              _end
@@ -915,7 +919,7 @@ dj_container_status_t d_ptr_vector_erase_range(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    return d_vector_common_erase_range(_ptr_vector->elements,
+    return d_vector_common_erase_through(_ptr_vector->elements,
                                        &_ptr_vector->count,
                                        sizeof(void*),
                                        _start,

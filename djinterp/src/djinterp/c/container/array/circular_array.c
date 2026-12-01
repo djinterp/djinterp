@@ -931,9 +931,9 @@ Parameter(s):
   _elements:       pointer to elements to add
   _count:          number of elements to add
 Return:
-  D_CONTAINER_STATUS_OK if all elements were added successfully;
-  NULL_ARGUMENT if _circular_array or _elements is NULL; FULL if there is no
-  room, and the capacity is fixed.
+  D_CONTAINER_STATUS_OK if all elements were added successfully; NULL_ARGUMENT
+  if _circular_array is NULL, or _elements is NULL with a nonzero _count; FULL
+  if there is no room, and the capacity is fixed.
 */
 dj_container_status_t d_circular_array_push_all(
     struct dj_circular_array* _circular_array,
@@ -948,8 +948,7 @@ dj_container_status_t d_circular_array_push_all(
     const char*  src;
     char*        dest;
 
-    if ( (!_circular_array) ||
-         (!_elements) )
+    if (!_circular_array)
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
@@ -958,6 +957,12 @@ dj_container_status_t d_circular_array_push_all(
     if (_count == 0)
     {
         return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    // a source may be NULL only when it has no elements
+    if (!_elements)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     available = d_circular_array_available_space(_circular_array);
@@ -998,9 +1003,9 @@ Parameter(s):
   _elements:       pointer to elements to add
   _count:          number of elements to add
 Return:
-  D_CONTAINER_STATUS_OK if all elements were added successfully;
-  NULL_ARGUMENT if _circular_array or _elements is NULL; FULL if there is no
-  room, and the capacity is fixed.
+  D_CONTAINER_STATUS_OK if all elements were added successfully; NULL_ARGUMENT
+  if _circular_array is NULL, or _elements is NULL with a nonzero _count; FULL
+  if there is no room, and the capacity is fixed.
 */
 dj_container_status_t d_circular_array_push_all_front(
     struct dj_circular_array* _circular_array,
@@ -1015,8 +1020,7 @@ dj_container_status_t d_circular_array_push_all_front(
     const char*  src;
     char*        dest;
 
-    if ( (!_circular_array) ||
-         (!_elements) )
+    if (!_circular_array)
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
@@ -1025,6 +1029,12 @@ dj_container_status_t d_circular_array_push_all_front(
     if (_count == 0)
     {
         return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    // a source may be NULL only when it has no elements
+    if (!_elements)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     available = d_circular_array_available_space(_circular_array);
@@ -1406,9 +1416,9 @@ Parameter(s):
   _count:          number of elements to add
 Return:
   D_CONTAINER_STATUS_OK if the elements were added; OVERWRITTEN if there was
-  room for fewer than _count of them and the oldest elements were dropped
-  (of more than the capacity, only the last ones are kept); NULL_ARGUMENT if
-  _circular_array or _elements is NULL.
+  room for fewer than _count of them and the oldest elements were dropped (of
+  more than the capacity, only the last ones are kept); NULL_ARGUMENT if
+  _circular_array is NULL, or _elements is NULL with a nonzero _count.
 */
 dj_container_status_t d_circular_array_push_all_overwrite(
     struct dj_circular_array* _circular_array,
@@ -1420,8 +1430,7 @@ dj_container_status_t d_circular_array_push_all_overwrite(
     size_t      i;
     bool        dropped;
 
-    if ( (!_circular_array) ||
-         (!_elements) )
+    if (!_circular_array)
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
@@ -1430,6 +1439,12 @@ dj_container_status_t d_circular_array_push_all_overwrite(
     if (_count == 0)
     {
         return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    // a source may be NULL only when it has no elements
+    if (!_elements)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     src = (const char*)_elements;

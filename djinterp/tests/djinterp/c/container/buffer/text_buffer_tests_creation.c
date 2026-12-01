@@ -263,20 +263,25 @@ bool d_tests_text_buffer_new_from_string_n(
 
     result = true;
 
-    // test 1: NULL string -> returns empty buffer (not NULL)
-    (void)d_text_buffer_new_from_string_n(NULL, 5, &buffer);
+    // test 1: a NULL source with characters claimed is an error
+    buffer = (struct dj_text_buffer*)1;
     result = D_TEST_CHECK_MSG(_suite,
                               "from_string_n_null",
-                              buffer != NULL,
-                              "NULL string should return empty buffer") && result;
+                              d_container_code(d_text_buffer_new_from_string_n(NULL, 5, &buffer)) == D_CONTAINER_STATUS_NULL_ARGUMENT &&
+                              (buffer == NULL),
+                              "A NULL string with characters should be NULL_ARGUMENT, with no buffer") && result;
+
+    // a NULL source with no characters is an empty buffer
+    buffer = NULL;
+    result = D_TEST_CHECK_MSG(_suite,
+                              "from_string_n_null_zero",
+                              d_container_yes(d_text_buffer_new_from_string_n(NULL, 0, &buffer)) &&
+                              (buffer != NULL) &&
+                              (d_text_buffer_length(buffer) == 0),
+                              "A NULL string with no characters should give an empty buffer") && result;
 
     if (buffer)
     {
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "from_string_n_null_empty",
-                                  d_text_buffer_length(buffer) == 0,
-                                  "NULL string buffer should have zero length") && result;
-
         d_text_buffer_free(buffer);
     }
 
@@ -409,20 +414,25 @@ bool d_tests_text_buffer_new_from_buffer(
 
     result = true;
 
-    // test 1: NULL buffer -> returns empty buffer (not NULL)
-    (void)d_text_buffer_new_from_buffer(NULL, 5, &buffer);
+    // test 1: a NULL source with characters claimed is an error
+    buffer = (struct dj_text_buffer*)1;
     result = D_TEST_CHECK_MSG(_suite,
                               "from_buffer_null",
-                              buffer != NULL,
-                              "NULL buffer data should return empty buffer") && result;
+                              d_container_code(d_text_buffer_new_from_buffer(NULL, 5, &buffer)) == D_CONTAINER_STATUS_NULL_ARGUMENT &&
+                              (buffer == NULL),
+                              "A NULL buffer data with characters should be NULL_ARGUMENT, with no buffer") && result;
+
+    // a NULL source with no characters is an empty buffer
+    buffer = NULL;
+    result = D_TEST_CHECK_MSG(_suite,
+                              "from_buffer_null_zero",
+                              d_container_yes(d_text_buffer_new_from_buffer(NULL, 0, &buffer)) &&
+                              (buffer != NULL) &&
+                              (d_text_buffer_length(buffer) == 0),
+                              "A NULL buffer data with no characters should give an empty buffer") && result;
 
     if (buffer)
     {
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "from_buffer_null_empty",
-                                  d_text_buffer_length(buffer) == 0,
-                                  "NULL buffer data should have zero length") && result;
-
         d_text_buffer_free(buffer);
     }
 

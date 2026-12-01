@@ -89,7 +89,7 @@ bool d_tests_ptr_vector_without_storage(
     D_TESTS_PTR_VECTOR_BOTH("erase", D_CONTAINER_STATUS_INDEX_RANGE,
                             d_ptr_vector_erase(v, 0));
     D_TESTS_PTR_VECTOR_BOTH("erase_range", D_CONTAINER_STATUS_INDEX_RANGE,
-                            d_ptr_vector_erase_range(v, 0, 0));
+                            d_ptr_vector_erase_through(v, 0, 0));
     D_TESTS_PTR_VECTOR_BOTH("append", D_CONTAINER_STATUS_OK,
                             d_ptr_vector_append(v, px, 2));
     D_TESTS_PTR_VECTOR_BOTH("prepend", D_CONTAINER_STATUS_OK,

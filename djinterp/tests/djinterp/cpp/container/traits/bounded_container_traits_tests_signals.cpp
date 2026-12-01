@@ -49,37 +49,37 @@ bool tests_signal_fixed_extent()
 
 /*
 tests_signal_fixed_extent_shapes
-  What ELSE `decltype(clean_t<_Type>::extent)` accepts.
+  What the probe, `std::integral_constant<std::size_t, clean_t<_Type>::extent>`,
+  accepts: a constant named `extent`, and nothing else so named.
   Tests the following:
-  - a NON-STATIC data member named `extent` fires the signal
-  - a STATIC member FUNCTION named `extent` fires the signal
-  - an ENUMERATOR named `extent` fires the signal
+  - a STATIC constant fires the signal
+  - an ENUMERATOR named `extent` fires the signal (a constant too)
+  - a NON-STATIC data member named `extent` does NOT (no constant)
+  - a STATIC member FUNCTION named `extent` does NOT (a function converts to
+    no std::size_t)
   - a non-static member function does NOT (naming it without an object is
     ill-formed)
-  - a nested TYPE does NOT (decltype takes an expression, not a type)
+  - a nested TYPE does NOT (a template argument here takes a value)
   - a PRIVATE extent does NOT (access checking is part of substitution, so the
     failure is a substitution failure and not a diagnostic)
 
-  The first three are false positives against the trait's stated contract - "a
-  static `extent` constant - the djinterp compile-time fixed-capacity
-  convention".  They are pinned rather than papered over: a type carrying an
-  ordinary field called `extent` is currently classified BOUNDED.  Tightening
-  the probe to `std::integral_constant<std::size_t, clean_t<_Type>::extent>`
-  (or an is_const/is_integral guard on the decltype) would reject the data
-  member and the function while keeping the constant and the enumerator; these
-  three checks are the ones that would then flip.
+  The probe was `decltype(clean_t<_Type>::extent)`, which also accepted the data
+  member and the function, against the trait's stated contract - "a static
+  `extent` constant" - and on which compilers differed (MSVC declined what GCC
+  and Clang accepted).  As a template argument, every compiler takes the
+  constants and declines the rest.
 */
 bool tests_signal_fixed_extent_shapes()
 {
     bool ok = true;
 
-    // fires - intended
+    // fires: the constants
     D_BCT_CHECK(has_fixed_extent_signal<extent_static_member>::value);
-
-    // fires - NOT intended (see the comment above)
-    D_BCT_CHECK(has_fixed_extent_signal<extent_data_member>::value);
-    D_BCT_CHECK(has_fixed_extent_signal<extent_static_function>::value);
     D_BCT_CHECK(has_fixed_extent_signal<extent_enumerator>::value);
+
+    // declines: no constant
+    D_BCT_CHECK(!has_fixed_extent_signal<extent_data_member>::value);
+    D_BCT_CHECK(!has_fixed_extent_signal<extent_static_function>::value);
 
     // declines - correctly
     D_BCT_CHECK(!has_fixed_extent_signal<extent_member_function>::value);

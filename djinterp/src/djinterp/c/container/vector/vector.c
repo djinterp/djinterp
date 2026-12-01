@@ -685,7 +685,8 @@ d_vector_insert_element
 
 Parameter(s):
   _vector: pointer to the `dj_vector` to modify
-  _index:  index where to insert (supports negative indexing)
+  _index:  the element the new one goes before; -1 is the last
+           element, and the count (the end position) appends
   _value:  pointer to element value to insert
 Return:
   D_CONTAINER_STATUS_OK if the element was inserted; NULL_ARGUMENT if _vector
@@ -719,7 +720,8 @@ d_vector_insert_elements
 
 Parameter(s):
   _vector: pointer to the `dj_vector` to modify
-  _index:  index where to insert (supports negative indexing)
+  _index:  the element the new one goes before; -1 is the last
+           element, and the count (the end position) appends
   _source: pointer to array of elements to insert
   _count:  number of elements to insert
 Return:
@@ -778,19 +780,20 @@ dj_container_status_t d_vector_erase(
 }
 
 /*
-d_vector_erase_range
+d_vector_erase_through
   Removes elements in the specified index range [_start, _end].
 
 Parameter(s):
   _vector: pointer to the `dj_vector` to modify
-  _start:  starting index (supports negative indexing)
-  _end:    ending index, inclusive (supports negative indexing)
+  _start:  the first index of the range; a negative index counts from the end
+  _end:    the last index of the range, which is included; a negative index
+           counts from the end
 Return:
   D_CONTAINER_STATUS_OK if the elements were removed; NULL_ARGUMENT if
   _vector is NULL; INVALID_ARGUMENT if an argument is outside its domain;
   INDEX_RANGE if an index or a range is past the end.
 */
-dj_container_status_t d_vector_erase_range(
+dj_container_status_t d_vector_erase_through(
     struct dj_vector* _vector,
     dj_index          _start,
     dj_index          _end
@@ -801,7 +804,7 @@ dj_container_status_t d_vector_erase_range(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    return d_vector_common_erase_range(_vector->elements,
+    return d_vector_common_erase_through(_vector->elements,
                                        &_vector->count,
                                        _vector->element_size,
                                        _start,

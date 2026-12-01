@@ -160,10 +160,10 @@ bool d_tests_array_s_new_copy(
 }
 
 /*
-d_tests_array_s_new_copy_reverse
-  Tests the `d_array_s_new_copy_reverse` function.
+d_tests_array_s_new_copy_through_reverse_full
+  Tests the `d_array_s_new_copy_through_reverse` function.
 */
-bool d_tests_array_s_new_copy_reverse(
+bool d_tests_array_s_new_copy_through_reverse_full(
     struct dj_test_suite* _suite
 )
 {
@@ -173,7 +173,7 @@ bool d_tests_array_s_new_copy_reverse(
     int               data[] = { 1, 2, 3, 4, 5 };
     int*              int_elements;
 
-    d_test_suite_test(_suite, "array_s_new_copy_reverse");
+    d_test_suite_test(_suite, "array_s_new_copy_through_reverse_full");
 
     (void)d_array_new_from_arr(sizeof(int), data, 5, &original);
 
@@ -182,13 +182,13 @@ bool d_tests_array_s_new_copy_reverse(
         return false;
     }
 
-    (void)d_array_s_new_copy_reverse(original, sizeof(int), 0, 4, &copy);
+    (void)d_array_s_new_copy_through_reverse(original, sizeof(int), 0, 4, &copy);
     int_elements = copy ? (int*)copy->elements : NULL;
 
     test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_s_new_copy_reverse` creates reversed copy",
+                                    "`d_array_s_new_copy_through_reverse` creates reversed copy",
                                     copy != NULL && int_elements[0] == 5 && int_elements[4] == 1,
-                                    "`d_array_s_new_copy_reverse` failed");
+                                    "`d_array_s_new_copy_through_reverse` failed");
 
     if (copy) d_array_s_free(copy);
     d_array_free(original);
@@ -197,10 +197,10 @@ bool d_tests_array_s_new_copy_reverse(
 }
 
 /*
-d_tests_array_s_new_copy_range
-  Tests the `d_array_s_new_copy_range` function.
+d_tests_array_s_new_copy_through
+  Tests the `d_array_s_new_copy_through` function.
 */
-bool d_tests_array_s_new_copy_range(
+bool d_tests_array_s_new_copy_through(
     struct dj_test_suite* _suite
 )
 {
@@ -210,7 +210,7 @@ bool d_tests_array_s_new_copy_range(
     int               data[] = { 1, 2, 3, 4, 5 };
     int*              int_elements;
 
-    d_test_suite_test(_suite, "array_s_new_copy_range");
+    d_test_suite_test(_suite, "array_s_new_copy_through");
 
     (void)d_array_new_from_arr(sizeof(int), data, 5, &original);
 
@@ -219,13 +219,13 @@ bool d_tests_array_s_new_copy_range(
         return false;
     }
 
-    (void)d_array_s_new_copy_range(original, sizeof(int), 1, 3, &copy);
+    (void)d_array_s_new_copy_through(original, sizeof(int), 1, 3, &copy);
     int_elements = copy ? (int*)copy->elements : NULL;
 
     test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_s_new_copy_range` creates range copy",
+                                    "`d_array_s_new_copy_through` creates range copy",
                                     copy != NULL && copy->count == 3 && int_elements[0] == 2,
-                                    "`d_array_s_new_copy_range` failed");
+                                    "`d_array_s_new_copy_through` failed");
 
     if (copy) d_array_s_free(copy);
     d_array_free(original);
@@ -234,10 +234,10 @@ bool d_tests_array_s_new_copy_range(
 }
 
 /*
-d_tests_array_s_new_copy_range_reverse
-  Tests the `d_array_s_new_copy_range_reverse` function.
+d_tests_array_s_new_copy_through_reverse
+  Tests the `d_array_s_new_copy_through_reverse` function.
 */
-bool d_tests_array_s_new_copy_range_reverse(
+bool d_tests_array_s_new_copy_through_reverse(
     struct dj_test_suite* _suite
 )
 {
@@ -247,7 +247,7 @@ bool d_tests_array_s_new_copy_range_reverse(
     int               data[] = { 1, 2, 3, 4, 5 };
     int*              int_elements;
 
-    d_test_suite_test(_suite, "array_s_new_copy_range_reverse");
+    d_test_suite_test(_suite, "array_s_new_copy_through_reverse");
 
     (void)d_array_new_from_arr(sizeof(int), data, 5, &original);
 
@@ -256,13 +256,13 @@ bool d_tests_array_s_new_copy_range_reverse(
         return false;
     }
 
-    (void)d_array_s_new_copy_range_reverse(original, sizeof(int), 1, 3, &copy);
+    (void)d_array_s_new_copy_through_reverse(original, sizeof(int), 1, 3, &copy);
     int_elements = copy ? (int*)copy->elements : NULL;
 
     test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_s_new_copy_range_reverse` creates reversed range",
+                                    "`d_array_s_new_copy_through_reverse` creates reversed range",
                                     copy != NULL && copy->count == 3 && int_elements[0] == 4,
-                                    "`d_array_s_new_copy_range_reverse` failed");
+                                    "`d_array_s_new_copy_through_reverse` failed");
 
     if (copy) d_array_s_free(copy);
     d_array_free(original);
@@ -411,10 +411,10 @@ bool d_tests_array_s_new_slice_reverse(
 }
 
 /*
-d_tests_array_s_new_slice_range
-  Tests the `d_array_s_new_slice_range` function.
+d_tests_array_s_new_slice_through
+  Tests the `d_array_s_new_slice_through` function.
 */
-bool d_tests_array_s_new_slice_range(
+bool d_tests_array_s_new_slice_through(
     struct dj_test_suite* _suite
 )
 {
@@ -423,7 +423,7 @@ bool d_tests_array_s_new_slice_range(
     struct dj_array_s* slice;
     int               data[] = { 1, 2, 3, 4, 5 };
 
-    d_test_suite_test(_suite, "array_s_new_slice_range");
+    d_test_suite_test(_suite, "array_s_new_slice_through");
 
     (void)d_array_new_from_arr(sizeof(int), data, 5, &original);
 
@@ -432,12 +432,12 @@ bool d_tests_array_s_new_slice_range(
         return false;
     }
 
-    (void)d_array_s_new_slice_range(original, sizeof(int), 1, 3, &slice);
+    (void)d_array_s_new_slice_through(original, sizeof(int), 1, 3, &slice);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_s_new_slice_range` creates range slice",
+                                    "`d_array_s_new_slice_through` creates range slice",
                                     slice != NULL,
-                                    "`d_array_s_new_slice_range` failed");
+                                    "`d_array_s_new_slice_through` failed");
 
     if (slice) d_array_s_free(slice);
     d_array_free(original);
@@ -446,10 +446,10 @@ bool d_tests_array_s_new_slice_range(
 }
 
 /*
-d_tests_array_s_new_slice_range_reverse
-  Tests the `d_array_s_new_slice_range_reverse` function.
+d_tests_array_s_new_slice_through_reverse
+  Tests the `d_array_s_new_slice_through_reverse` function.
 */
-bool d_tests_array_s_new_slice_range_reverse(
+bool d_tests_array_s_new_slice_through_reverse(
     struct dj_test_suite* _suite
 )
 {
@@ -458,7 +458,7 @@ bool d_tests_array_s_new_slice_range_reverse(
     struct dj_array_s* slice;
     int               data[] = { 1, 2, 3, 4, 5 };
 
-    d_test_suite_test(_suite, "array_s_new_slice_range_reverse");
+    d_test_suite_test(_suite, "array_s_new_slice_through_reverse");
 
     (void)d_array_new_from_arr(sizeof(int), data, 5, &original);
 
@@ -467,12 +467,12 @@ bool d_tests_array_s_new_slice_range_reverse(
         return false;
     }
 
-    (void)d_array_s_new_slice_range_reverse(original, sizeof(int), 1, 3, &slice);
+    (void)d_array_s_new_slice_through_reverse(original, sizeof(int), 1, 3, &slice);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "`d_array_s_new_slice_range_reverse` creates reversed range slice",
+                                    "`d_array_s_new_slice_through_reverse` creates reversed range slice",
                                     slice != NULL,
-                                    "`d_array_s_new_slice_range_reverse` failed");
+                                    "`d_array_s_new_slice_through_reverse` failed");
 
     if (slice) d_array_s_free(slice);
     d_array_free(original);
@@ -507,15 +507,15 @@ bool d_tests_array_run_creation_s_tests(
     overall_result &= d_tests_array_s_new_from_arr(_suite);
     overall_result &= d_tests_array_s_new_from_args(_suite);
     overall_result &= d_tests_array_s_new_copy(_suite);
-    overall_result &= d_tests_array_s_new_copy_reverse(_suite);
-    overall_result &= d_tests_array_s_new_copy_range(_suite);
-    overall_result &= d_tests_array_s_new_copy_range_reverse(_suite);
+    overall_result &= d_tests_array_s_new_copy_through_reverse_full(_suite);
+    overall_result &= d_tests_array_s_new_copy_through(_suite);
+    overall_result &= d_tests_array_s_new_copy_through_reverse(_suite);
     overall_result &= d_tests_array_s_new_fill(_suite);
     overall_result &= d_tests_array_s_new_merge(_suite);
     overall_result &= d_tests_array_s_new_slice(_suite);
     overall_result &= d_tests_array_s_new_slice_reverse(_suite);
-    overall_result &= d_tests_array_s_new_slice_range(_suite);
-    overall_result &= d_tests_array_s_new_slice_range_reverse(_suite);
+    overall_result &= d_tests_array_s_new_slice_through(_suite);
+    overall_result &= d_tests_array_s_new_slice_through_reverse(_suite);
 
     return overall_result;
 }

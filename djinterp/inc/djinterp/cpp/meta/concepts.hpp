@@ -833,8 +833,27 @@ concept NoneOf = !(... || Bs::value);
 // xor_of has cumulative pairwise XOR semantics.  For e.g. <T, F, F, F>
 // exactly_one_of is true but xor_of is false; for <T, F> they agree
 // (both true); for <T, T, T> both are false but for different reasons.
+NS_INTERNAL
+    // exactly_one_of_count
+    //   trait: how many of the type predicates in `Bs` are true; 0 for none.
+    // A recursive count, not a fold: a fold over `+` has no value for an
+    // empty pack, and MSVC rejected the fold this concept used.
+    template<typename...>
+    struct exactly_one_of_count
+        : std::integral_constant<unsigned, 0U>
+    {};
+
+    template<typename    B1,
+             typename... Bs>
+    struct exactly_one_of_count<B1, Bs...>
+        : std::integral_constant<unsigned,
+            (bool(B1::value) ? 1U : 0U) +
+            exactly_one_of_count<Bs...>::value>
+    {};
+NS_END  // internal
+
 template<typename... Bs>
-concept exactly_one_of = (((Bs::value ? 1U : 0U) + ...) == 1U);
+concept exactly_one_of = (internal::exactly_one_of_count<Bs...>::value == 1U);
 
 NS_INTERNAL
     // xor_of_impl

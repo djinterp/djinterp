@@ -151,6 +151,31 @@ bool d_tests_buffer_common_append_data(
                                   "append_data_null_data",
                                   d_container_code(d_buffer_common_append_data(buf, &count, 10, sizeof(int), NULL, 3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL data should return false") && result;
+
+        // NULL data with a count of 0 is the empty list: nothing changes
+        result = D_TEST_CHECK_MSG(_suite,
+                                  "append_data_null_zero",
+                                  d_container_yes(d_buffer_common_append_data(buf, &count, 10, sizeof(int), NULL, 0)) &&
+                                  (count == 0),
+                                  "NULL data with a count of 0 should append nothing") && result;
+        result = D_TEST_CHECK_MSG(_suite,
+                                  "prepend_data_null_zero",
+                                  d_container_yes(d_buffer_common_prepend_data(buf, &count, 10, sizeof(int), NULL, 0)) &&
+                                  (count == 0),
+                                  "NULL data with a count of 0 should prepend nothing") && result;
+        result = D_TEST_CHECK_MSG(_suite,
+                                  "insert_data_null_zero",
+                                  d_container_yes(d_buffer_common_insert_data(buf, &count, 10, sizeof(int), NULL, 0, 0)) &&
+                                  (count == 0),
+                                  "NULL data with a count of 0 should insert nothing") && result;
+        result = D_TEST_CHECK_MSG(_suite,
+                                  "prepend_data_null_data",
+                                  d_container_code(d_buffer_common_prepend_data(buf, &count, 10, sizeof(int), NULL, 3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                                  "NULL data with a count should fail") && result;
+        result = D_TEST_CHECK_MSG(_suite,
+                                  "insert_data_null_data",
+                                  d_container_code(d_buffer_common_insert_data(buf, &count, 10, sizeof(int), NULL, 3, 0)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                                  "NULL data with a count should fail") && result;
     }
 
     // initialize buffer with some data

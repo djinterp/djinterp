@@ -121,14 +121,14 @@ bool d_test_verify_array_reversed(
  *   - d_array_common_init_from_array
  *   - d_array_common_init_from_args
  *   - d_array_common_init_copy
- *   - d_array_common_init_copy_reverse
- *   - d_array_common_init_copy_range
- *   - d_array_common_init_copy_range_reverse
+ *   - d_array_common_init_copy_through_reverse
+ *   - d_array_common_init_copy_through
+ *   - d_array_common_init_copy_through_reverse
  *   - d_array_common_init_fill
  *   - d_array_common_init_slice
  *   - d_array_common_init_slice_reverse
- *   - d_array_common_init_slice_range
- *   - d_array_common_init_slice_range_reverse
+ *   - d_array_common_init_slice_through
+ *   - d_array_common_init_slice_through_reverse
  *****************************************************************************/
 
 // basic initialization functions
@@ -146,13 +146,13 @@ bool d_tests_array_common_init_copy(
 );
 
 // reverse and range copy functions
-bool d_tests_array_common_init_copy_reverse(
+bool d_tests_array_common_init_copy_through_reverse_full(
     struct dj_test_suite* _suite
 );
-bool d_tests_array_common_init_copy_range(
+bool d_tests_array_common_init_copy_through(
     struct dj_test_suite* _suite
 );
-bool d_tests_array_common_init_copy_range_reverse(
+bool d_tests_array_common_init_copy_through_reverse(
     struct dj_test_suite* _suite
 );
 
@@ -168,10 +168,10 @@ bool d_tests_array_common_init_slice(
 bool d_tests_array_common_init_slice_reverse(
     struct dj_test_suite* _suite
 );
-bool d_tests_array_common_init_slice_range(
+bool d_tests_array_common_init_slice_through(
     struct dj_test_suite* _suite
 );
-bool d_tests_array_common_init_slice_range_reverse(
+bool d_tests_array_common_init_slice_through_reverse(
     struct dj_test_suite* _suite
 );
 

@@ -283,6 +283,31 @@ bool d_tests_circular_array_push_all(
                                   d_container_code(d_circular_array_push_all(arr, NULL, 3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "Push all with NULL elements should fail") && result;
 
+        // a NULL source with no elements is the empty list: nothing changes
+        result = D_TEST_CHECK_MSG(_suite,
+                                  "push_all_null_zero",
+                                  d_container_yes(d_circular_array_push_all(arr, NULL, 0)) &&
+                                  (arr->count == 0),
+                                  "Push all of NULL and 0 should succeed, pushing nothing") && result;
+        result = D_TEST_CHECK_MSG(_suite,
+                                  "push_all_front_null_zero",
+                                  d_container_yes(d_circular_array_push_all_front(arr, NULL, 0)) &&
+                                  (arr->count == 0),
+                                  "Push all to the front of NULL and 0 should succeed, pushing nothing") && result;
+        result = D_TEST_CHECK_MSG(_suite,
+                                  "push_all_overwrite_null_zero",
+                                  d_container_yes(d_circular_array_push_all_overwrite(arr, NULL, 0)) &&
+                                  (arr->count == 0),
+                                  "Push all, overwriting, of NULL and 0 should succeed, pushing nothing") && result;
+        result = D_TEST_CHECK_MSG(_suite,
+                                  "push_all_front_null_elements",
+                                  d_container_code(d_circular_array_push_all_front(arr, NULL, 3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                                  "Push all to the front with NULL elements should fail") && result;
+        result = D_TEST_CHECK_MSG(_suite,
+                                  "push_all_overwrite_null_elements",
+                                  d_container_code(d_circular_array_push_all_overwrite(arr, NULL, 3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                                  "Push all, overwriting, with NULL elements should fail") && result;
+
         d_circular_array_free(arr);
     }
 

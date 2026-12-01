@@ -970,9 +970,10 @@ Parameter(s):
   _data:         pointer to the data to append.
   _data_count:   number of elements to append.
 Return:
-  D_CONTAINER_STATUS_OK if the data was appended; NULL_ARGUMENT if _elements,
-  _count or _data is NULL; INVALID_ARGUMENT if _element_size is 0; FULL if
-  there is no room, and the capacity is fixed.
+  D_CONTAINER_STATUS_OK if the data was appended; NULL_ARGUMENT if _elements
+  or _count is NULL, or _data is NULL with a nonzero _data_count;
+  INVALID_ARGUMENT if _element_size is 0; FULL if there is no room, and the
+  capacity is fixed.
 */
 dj_container_status_t d_buffer_common_append_data(
     void*       _elements,
@@ -985,8 +986,7 @@ dj_container_status_t d_buffer_common_append_data(
 {
     // validate parameters
     if ( (!_elements) ||
-         (!_count) ||
-         (!_data) )
+         (!_count) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
@@ -994,6 +994,18 @@ dj_container_status_t d_buffer_common_append_data(
     if (!_element_size)
     {
         return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    // no data adds nothing, and its pointer may then be NULL
+    if (!_data_count)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    // a NULL pointer to data that is there is an error
+    if (!_data)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     // check capacity, without a sum that could wrap
@@ -1084,9 +1096,10 @@ Parameter(s):
   _data:         pointer to the data to prepend.
   _data_count:   number of elements to prepend.
 Return:
-  D_CONTAINER_STATUS_OK if the data was prepended; NULL_ARGUMENT if
-  _elements, _count or _data is NULL; INVALID_ARGUMENT if _element_size is 0;
-  FULL if there is no room, and the capacity is fixed.
+  D_CONTAINER_STATUS_OK if the data was prepended; NULL_ARGUMENT if _elements
+  or _count is NULL, or _data is NULL with a nonzero _data_count;
+  INVALID_ARGUMENT if _element_size is 0; FULL if there is no room, and the
+  capacity is fixed.
 */
 dj_container_status_t d_buffer_common_prepend_data(
     void*       _elements,
@@ -1099,8 +1112,7 @@ dj_container_status_t d_buffer_common_prepend_data(
 {
     // validate parameters
     if ( (!_elements) ||
-         (!_count) ||
-         (!_data) )
+         (!_count) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
@@ -1108,6 +1120,18 @@ dj_container_status_t d_buffer_common_prepend_data(
     if (!_element_size)
     {
         return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    // no data adds nothing, and its pointer may then be NULL
+    if (!_data_count)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    // a NULL pointer to data that is there is an error
+    if (!_data)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     // check capacity, without a sum that could wrap
@@ -1221,10 +1245,10 @@ Parameter(s):
   _data_count:   number of elements to insert.
   _index:        index at which to insert.
 Return:
-  D_CONTAINER_STATUS_OK if the data was inserted; NULL_ARGUMENT if _elements,
-  _count or _data is NULL; INVALID_ARGUMENT if _element_size is 0;
-  INDEX_RANGE if an index or a range is past the end; FULL if there is no
-  room, and the capacity is fixed.
+  D_CONTAINER_STATUS_OK if the data was inserted; NULL_ARGUMENT if _elements
+  or _count is NULL, or _data is NULL with a nonzero _data_count;
+  INVALID_ARGUMENT if _element_size is 0; INDEX_RANGE if an index or a range
+  is past the end; FULL if there is no room, and the capacity is fixed.
 */
 dj_container_status_t d_buffer_common_insert_data(
     void*       _elements,
@@ -1240,8 +1264,7 @@ dj_container_status_t d_buffer_common_insert_data(
 
     // validate parameters
     if ( (!_elements) ||
-         (!_count) ||
-         (!_data) )
+         (!_count) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
@@ -1257,6 +1280,18 @@ dj_container_status_t d_buffer_common_insert_data(
     if (idx > *(_count))
     {
         return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
+    }
+
+    // no data adds nothing, and its pointer may then be NULL
+    if (!_data_count)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    // a NULL pointer to data that is there is an error
+    if (!_data)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     // check capacity, without a sum that could wrap
@@ -1540,9 +1575,10 @@ Parameter(s):
   _data_count:     number of elements to append.
   _chunk_capacity: capacity for new chunks (if needed).
 Return:
-  D_CONTAINER_STATUS_OK if the data was appended; NULL_ARGUMENT if _list or
-  _data is NULL; INVALID_ARGUMENT if _element_size is 0; NO_MEMORY if an
-  allocation fails; OVERFLOW if a size computed from a count does not fit.
+  D_CONTAINER_STATUS_OK if the data was appended; NULL_ARGUMENT if _list is
+  NULL, or _data is NULL with a nonzero _data_count; INVALID_ARGUMENT if
+  _element_size is 0; NO_MEMORY if an allocation fails; OVERFLOW if a size
+  computed from a count does not fit.
 */
 dj_container_status_t d_buffer_common_append_data_chunked(
     struct dj_buffer_chunk_list* _list,
@@ -1561,8 +1597,7 @@ dj_container_status_t d_buffer_common_append_data_chunked(
     struct dj_buffer_chunk* chunk;
 
     // validate parameters
-    if ( (!_list) ||
-         (!_data) )
+    if (!_list)
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
@@ -1571,6 +1606,12 @@ dj_container_status_t d_buffer_common_append_data_chunked(
     if (_data_count == 0)
     {
         return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    // a source may be NULL only when it has no elements
+    if (!_data)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     if (_element_size == 0)

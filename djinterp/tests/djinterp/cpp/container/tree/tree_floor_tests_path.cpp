@@ -84,9 +84,9 @@ bool tests_tree_floor_path_resolve_and_build()
     D_TF_CHECK(path.resolve(t.src, std::string("main")) == t.main);
     D_TF_CHECK(path.resolve(t.root, std::string("src/none")) == null_node);
 
-    const std::string built = path.build(t.util);
-
-    D_TF_CHECK(built.find("src/util") != std::string::npos);
+    // the default separator is the platform's: '\\' on Windows, '/' elsewhere
+    D_TF_CHECK(path.build(t.util) == path.build(t.util, path_separator));
+    D_TF_CHECK(path.build(t.util, '/').find("src/util") != std::string::npos);
     D_TF_CHECK(path.build(t.util, '\\').find("src\\util") !=
                std::string::npos);
 

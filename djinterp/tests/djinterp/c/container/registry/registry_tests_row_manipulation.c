@@ -227,6 +227,23 @@ bool d_tests_registry_add_rows(
                                   d_container_code(d_registry_add_rows(reg, NULL, 3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL rows should return false") && result;
 
+        // NULL rows with a count of 0 is the empty batch
+        result = D_TEST_CHECK_MSG(_suite,
+                                  "add_rows_null_zero",
+                                  d_container_yes(d_registry_add_rows(reg, NULL, 0)) &&
+                                  (d_registry_count(reg) == 0),
+                                  "NULL rows with a count of 0 should add nothing") && result;
+        {
+            size_t added = 99;
+
+            result = D_TEST_CHECK_MSG(_suite,
+                                      "add_rows_with_null_zero",
+                                      d_container_yes(d_registry_add_rows_with(reg, NULL, 0, D_CONTAINER_BATCH_PARTIAL, &added)) &&
+                                      (added == 0) &&
+                                      (d_registry_count(reg) == 0),
+                                      "NULL rows with a count of 0 should add nothing, one at a time too") && result;
+        }
+
         // test 3: zero count adds nothing
         result = D_TEST_CHECK_MSG(_suite,
                                   "add_rows_zero",

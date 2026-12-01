@@ -183,6 +183,12 @@ tests_memory_allocator_pool_containers()
         std::list<int, DPoolAllocator<int> > values(
             (DPoolAllocator<int>(list_nodes)));
 
+        // a list may take a node from its allocator when it is made (MSVC's
+        // takes its sentinel) and keep it after clear(); clear() gives back
+        // the elements' nodes, so the count before the first push is the
+        // one it returns to
+        const ::dj_pool_index before = list_nodes.size();
+
         for (int i = 0; i < 100; ++i)
         {
             values.push_back(i);
@@ -190,11 +196,11 @@ tests_memory_allocator_pool_containers()
 
         D_TEST_REQUIRE(values.size() == 100);
         D_TEST_REQUIRE(list_nodes.is_configured());
-        D_TEST_REQUIRE(list_nodes.size() >= 100);
+        D_TEST_REQUIRE(list_nodes.size() >= before + 100);
         D_TEST_REQUIRE( (values.front() == 0) && (values.back() == 99) );
 
         values.clear();
-        D_TEST_REQUIRE(list_nodes.size() == 0);
+        D_TEST_REQUIRE(list_nodes.size() == before);
     }
 
     {

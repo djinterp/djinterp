@@ -806,9 +806,9 @@ Parameter(s):
   _elements: pointer to elements to add
   _count:    number of elements to add
 Return:
-  D_CONTAINER_STATUS_OK if all elements were added successfully;
-  NULL_ARGUMENT if _mtx is NULL; FULL if there is no room, and the capacity
-  is fixed.
+  D_CONTAINER_STATUS_OK if all elements were added successfully; NULL_ARGUMENT
+  if _mtx is NULL, or _elements is NULL with a nonzero _count; FULL if there
+  is no room, and the capacity is fixed.
 */
 dj_container_status_t d_circular_array_mtx_push_all(
     struct dj_circular_array_mtx* _mtx,
@@ -843,9 +843,9 @@ Parameter(s):
   _elements: pointer to elements to add
   _count:    number of elements to add
 Return:
-  D_CONTAINER_STATUS_OK if all elements were added successfully;
-  NULL_ARGUMENT if _mtx is NULL; FULL if there is no room, and the capacity
-  is fixed.
+  D_CONTAINER_STATUS_OK if all elements were added successfully; NULL_ARGUMENT
+  if _mtx is NULL, or _elements is NULL with a nonzero _count; FULL if there
+  is no room, and the capacity is fixed.
 */
 dj_container_status_t d_circular_array_mtx_push_all_front(
     struct dj_circular_array_mtx* _mtx,
@@ -1032,7 +1032,8 @@ Parameter(s):
   _count:    number of elements to add
 Return:
   D_CONTAINER_STATUS_OK if elements were added; OVERWRITTEN when the oldest
-  element was dropped to make room; NULL_ARGUMENT if _mtx is NULL.
+  element was dropped to make room; NULL_ARGUMENT if _mtx is NULL, or
+  _elements is NULL with a nonzero _count.
 */
 dj_container_status_t d_circular_array_mtx_push_all_overwrite(
     struct dj_circular_array_mtx* _mtx,

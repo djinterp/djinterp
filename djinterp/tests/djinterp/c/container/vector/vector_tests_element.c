@@ -375,12 +375,54 @@ bool d_tests_vector_insert_element(
                                       "Elements should be [10, 20, 30]") && result;
         }
 
-        // test 4: negative index
+        // test 4: negative index; -1 goes before the last element
         value  = 25;
         result = D_TEST_CHECK_MSG(_suite,
                                   "insert_negative_success",
                                   d_container_ok(d_vector_insert_element(vec, -1, &value)),
                                   "Insert with negative index should succeed") && result;
+
+        {
+            int* arr     = (int*)vec->elements;
+            bool correct = (vec->count == 4) &&
+                           (arr[0] == 10) && (arr[1] == 20) &&
+                           (arr[2] == 25) && (arr[3] == 30);
+
+            result = D_TEST_CHECK_MSG(_suite,
+                                      "insert_negative_before_last",
+                                      correct,
+                                      "-1 should insert before the last element: [10, 20, 25, 30]") && result;
+        }
+
+        // test 5: the count, the end position, appends
+        value  = 40;
+        result = D_TEST_CHECK_MSG(_suite,
+                                  "insert_end_position_appends",
+                                  d_container_ok(d_vector_insert_element(vec, (dj_index)vec->count, &value)) &&
+                                  (vec->count == 5) && (((int*)vec->elements)[4] == 40),
+                                  "The count should append") && result;
+
+        d_vector_free(vec);
+    }
+
+    // test 6: an empty vector has no last element; its end position is 0
+    vec = NULL;
+    (void)d_vector_new(sizeof(int), 4, &vec);
+
+    if (vec)
+    {
+        value  = 7;
+        result = D_TEST_CHECK_MSG(_suite,
+                                  "insert_negative_empty",
+                                  d_container_code(d_vector_insert_element(vec, -1, &value)) == D_CONTAINER_STATUS_INDEX_RANGE &&
+                                  (vec->count == 0),
+                                  "-1 into an empty vector should be INDEX_RANGE, and change nothing") && result;
+
+        result = D_TEST_CHECK_MSG(_suite,
+                                  "insert_zero_empty",
+                                  d_container_ok(d_vector_insert_element(vec, 0, &value)) &&
+                                  (vec->count == 1) && (((int*)vec->elements)[0] == 7),
+                                  "0 into an empty vector should append") && result;
 
         d_vector_free(vec);
     }
@@ -519,28 +561,28 @@ bool d_tests_vector_erase(
 
 
 /*
-d_tests_vector_erase_range
-  Tests the d_vector_erase_range function.
+d_tests_vector_erase_through
+  Tests the d_vector_erase_through function.
   Tests the following:
   - NULL vector rejection
   - invalid range rejection
   - successful range erase
 */
-bool d_tests_vector_erase_range(
+bool d_tests_vector_erase_through(
     struct dj_test_suite* _suite
 )
 {
     bool             result;
     struct dj_vector* vec;
 
-    d_test_suite_test(_suite, "vector_erase_range");
+    d_test_suite_test(_suite, "vector_erase_through");
 
     result = true;
 
     // test 1: NULL vector should fail
     result = D_TEST_CHECK_MSG(_suite,
                               "erase_range_null_vector",
-                              d_container_code(d_vector_erase_range(NULL, 0, 1)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                              d_container_code(d_vector_erase_through(NULL, 0, 1)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     // test 2: successful range erase
@@ -550,7 +592,7 @@ bool d_tests_vector_erase_range(
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "erase_range_success",
-                                  d_container_ok(d_vector_erase_range(vec, 1, 3)),
+                                  d_container_ok(d_vector_erase_through(vec, 1, 3)),
                                   "Erase range [1,3] should succeed") && result;
 
         {
@@ -643,7 +685,7 @@ bool d_tests_vector_element_all(
     result = d_tests_vector_insert_element(_suite) && result;
     result = d_tests_vector_insert_elements(_suite) && result;
     result = d_tests_vector_erase(_suite) && result;
-    result = d_tests_vector_erase_range(_suite) && result;
+    result = d_tests_vector_erase_through(_suite) && result;
     result = d_tests_vector_clear(_suite) && result;
 
     return result;
