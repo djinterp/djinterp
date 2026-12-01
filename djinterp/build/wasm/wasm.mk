@@ -31,7 +31,7 @@
 # path:      /build/wasm/wasm.mk
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-#                                                            revised: 2026.11.18
+#                                                            revised: 2026.11.30
 #*******************************************************************************
 
 DJINTERP_WASM_DIR  := $(patsubst %/,%, \
@@ -49,9 +49,10 @@ DJINTERP_WASM_LD   ?= wasm-ld
 DJINTERP_WASM_LIBC_FLAGS ?=
 
 # flags.txt's flags of one kind ($(1): compile or link), a carriage return
-# and the comments left out
+# and the comments left out; awk is given '#' as \043, since make passes
+# a \# through whole, which gawk and nawk warn of
 djinterp_wasm_flags = $(shell awk '{ sub(/\r$$/, "") } \
-    /^[ \t]*(\#|$$)/ { next } $$1 == "$(1)" { print $$2 }' \
+    /^[ \t]*(\043|$$)/ { next } $$1 == "$(1)" { print $$2 }' \
     $(DJINTERP_WASM_DIR)/flags.txt)
 
 DJINTERP_WASM_CFLAGS  := $(call djinterp_wasm_flags,compile) \
