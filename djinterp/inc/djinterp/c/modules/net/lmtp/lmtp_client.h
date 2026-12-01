@@ -35,6 +35,15 @@
 *     d_smtp_client_quit(&client.smtp);
 *     d_smtp_client_close(&client.smtp);
 *
+* OPTIONS
+* -------
+*   The SMTP kernel's, dj_smtp_client_options (smtp_client.h), with LMTP's
+* defaults from d_lmtp_client_options_init(): the dialect LMTP's, no port,
+* and STARTTLS where the server offers it. `local` makes `host` a
+* unix-domain socket's path; over TCP, `port` must be given, and is never
+* 25. The connect and I/O limits are D_SMTP_CLIENT_CONNECT_TIMEOUT_MS and
+* D_SMTP_CLIENT_IO_TIMEOUT_MS unless the options give others.
+*
 * CONFIGURATION
 * -------------
 *   None of its own: the SMTP kernel's, and through it tcp.h's and the TLS
@@ -46,7 +55,7 @@
 * path:      /inc/djinterp/c/modules/net/lmtp/lmtp_client.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 
 /*
@@ -65,8 +74,8 @@ TABLE OF CONTENTS
     3.  Mail transactions
 */
 
-#ifndef DJINTERP_C_NET_LMTP_LMTP_CLIENT_H
-#define DJINTERP_C_NET_LMTP_LMTP_CLIENT_H 1
+#ifndef DJINTERP_C_NET_LMTP_CLIENT_H
+#define DJINTERP_C_NET_LMTP_CLIENT_H 1
 
 // std
 #include <stdbool.h>  // bool
@@ -232,4 +241,4 @@ D_EXTERN_C_END
     #error "lmtp_client.h: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"
 #endif  // D_INTERNAL_NET_HAS_INT64
 
-#endif  // DJINTERP_C_NET_LMTP_LMTP_CLIENT_H
+#endif  // DJINTERP_C_NET_LMTP_CLIENT_H

@@ -9,15 +9,34 @@
 * and errors are SMTP's. Include the individual headers instead to take
 * less.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/c/modules/net/lmtp/lmtp.h"
+*   then the client, as lmtp_client.h shows, or the server, as
+* lmtp_server.h does.
+*
+* OPTIONS
+* -------
+*   None of its own: the client's and the server's, each the SMTP kernel's
+* in LMTP's dialect (lmtp_client.h, lmtp_server.h).
+*
+* CONFIGURATION
+* -------------
+*   None of its own: the SMTP kernel's, and through it tcp.h's (cfg_tcp.h)
+* and the TLS kernel's (cfg_tls.h). Where D_INTERNAL_NET_HAS_INT64 is 0,
+* with no 64-bit integer type, it compiles to nothing, unless
+* D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of the
+* register).
+*
 *
 * path:      /inc/djinterp/c/modules/net/lmtp/lmtp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 
-#ifndef DJINTERP_C_NET_LMTP_LMTP_H
-#define DJINTERP_C_NET_LMTP_LMTP_H 1
+#ifndef DJINTERP_C_NET_LMTP_H
+#define DJINTERP_C_NET_LMTP_H 1
 
 // djinterp
 #include "../../../djinterp.h"                  // framework root
@@ -26,4 +45,4 @@
 #include "./lmtp_server.h"                     // server sessions
 
 
-#endif  // DJINTERP_C_NET_LMTP_LMTP_H
+#endif  // DJINTERP_C_NET_LMTP_H

@@ -19,11 +19,40 @@
 * caller accepts connections - on a unix-domain socket, as LMTP's are
 * usually offered, or TCP on any port but 25 - and runs each session.
 *
+* HOW TO USE
+* ----------
+*     struct dj_smtp_server_config  c;
+*     struct dj_smtp_server_handler h;
+*     d_lmtp_server_config_init(&c);
+*     c.domain = "mail.example";
+*     d_smtp_server_handler_init(&h);
+*     h.deliver = each_mailbox;            // one verdict a recipient
+*     h.context = &store;
+*     // for each connection accepted:
+*     d_lmtp_server_session(connection, &c, &h);
+*
+* OPTIONS
+* -------
+*   The SMTP kernel's, dj_smtp_server_config (smtp_server.h), in LMTP's
+* dialect: the domain it names itself, the largest message and the most
+* recipients it takes (by default D_SMTP_SERVER_MESSAGE_MAX and
+* D_SMTP_SERVER_RECIPIENTS_MAX), a TLS context for STARTTLS, and AUTH's
+* mechanisms and demands. The handler's callbacks are its policy: `rcpt`
+* for each recipient at RCPT, then `deliver`, or `message`, after the data.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: the SMTP kernel's, and through it tcp.h's (cfg_tcp.h)
+* and the TLS kernel's (cfg_tls.h). Where D_INTERNAL_NET_HAS_INT64 is 0,
+* with no 64-bit integer type, it compiles to nothing, unless
+* D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of the
+* register).
+*
 *
 * path:      /inc/djinterp/c/modules/net/lmtp/lmtp_server.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 
 /*
@@ -35,8 +64,8 @@ TABLE OF CONTENTS
     2.  Running a session
 */
 
-#ifndef DJINTERP_C_NET_LMTP_LMTP_SERVER_H
-#define DJINTERP_C_NET_LMTP_LMTP_SERVER_H 1
+#ifndef DJINTERP_C_NET_LMTP_SERVER_H
+#define DJINTERP_C_NET_LMTP_SERVER_H 1
 
 // djinterp
 #include "../../../djinterp.h"  // framework root
@@ -85,4 +114,4 @@ enum dj_smtp_error d_lmtp_server_session(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_LMTP_LMTP_SERVER_H
+#endif  // DJINTERP_C_NET_LMTP_SERVER_H

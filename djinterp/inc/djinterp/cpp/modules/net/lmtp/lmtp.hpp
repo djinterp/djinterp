@@ -24,7 +24,30 @@
 * smtp.hpp names; the C module lmtp.h is not needed, as the dialect is the
 * SMTP kernel's.
 *
-*   Where D_INTERNAL_NET_HAS_INT64 is 0, with no 64-bit integer type, it
+* HOW TO USE
+* ----------
+*     lmtp::client_options o;
+*     o.host  = "/run/dovecot/lmtp";
+*     o.local = true;
+*     lmtp::client client;
+*     lmtp::void_result opened = client.open(o);
+*     lmtp::report_result sent = client.send(envelope, message);
+*     // sent->deliveries[i]: recipient i's own final reply; after a
+*     // failure, client.last_report() still says which were delivered
+*     client.quit();
+*
+* OPTIONS
+* -------
+*   smtp::client_options, smtp::attach_options and smtp::server_options,
+* derived with LMTP's defaults: the dialect LMTP's, whatever is set in it;
+* for a client no port, so TCP needs one, never 25, and STARTTLS where the
+* server offers it, not attempted over a socket with no name to verify; a
+* server's limits and TLS as SMTP's.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: the SMTP kernel's and the TLS kernel's (cfg_tls.h).
+* Where D_INTERNAL_NET_HAS_INT64 is 0, with no 64-bit integer type, it
 * compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error
 * (decision 101 of the register).
 *
@@ -32,7 +55,7 @@
 * path:      /inc/djinterp/cpp/modules/net/lmtp/lmtp.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 
 /*
@@ -57,8 +80,8 @@ TABLE OF CONTENTS
          1.  server
 */
 
-#ifndef DJINTERP_NET_LMTP_LMTP_HPP
-#define DJINTERP_NET_LMTP_LMTP_HPP 1
+#ifndef DJINTERP_NET_LMTP_HPP
+#define DJINTERP_NET_LMTP_HPP 1
 
 // std
 #include <cstddef>  // std::size_t
@@ -332,4 +355,4 @@ NS_END  // djinterp
     #error "lmtp.hpp: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"
 #endif  // D_INTERNAL_NET_HAS_INT64
 
-#endif  // DJINTERP_NET_LMTP_LMTP_HPP
+#endif  // DJINTERP_NET_LMTP_HPP
