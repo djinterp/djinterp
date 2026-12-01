@@ -200,27 +200,44 @@ bool tests_protected_type_aliases_identify_the_strategy()
 }
 
 /*
-tests_protected_read_guard_is_not_copyable_or_movable
-  the reader token cannot be copied or moved - the root of the C++17 note.
+tests_protected_read_guard_moves_but_does_not_copy
+  the guard read_lock() returns can be moved, never copied.
   Tests the following:
-  - DRcuProtected<int>::DRcuReadGuard is not copy-constructible
-  - it is not move-constructible either: its move ctor is declared `= default`,
-    but that default is DELETED because the epoch_guard it holds is non-movable
-  This is why read_lock(), which returns the guard by value, needs C++17's
-  guaranteed copy elision - see the header section.
+  - DRcuReadGuard is neither copy-constructible nor copy-assignable
+  - it is move-constructible, so read_lock() returns it at C++11 and C++14
+  - a moved-from guard ends nothing: the read stays open until the guard it
+    moved into is destroyed, and the value read under it is still current
 */
-bool tests_protected_read_guard_is_not_copyable_or_movable()
+bool tests_protected_read_guard_moves_but_does_not_copy()
 {
     typedef DRcuProtected<int>::DRcuReadGuard guard_type;
 
-    D_CONSTEXPR bool pinned =
+    D_CONSTEXPR bool traits =
         ( !std::is_copy_constructible<guard_type>::value &&
-          !std::is_move_constructible<guard_type>::value );
+          !std::is_copy_assignable<guard_type>::value &&
+          std::is_move_constructible<guard_type>::value );
 
-    static_assert(pinned,
-                  "rcu_read_guard must be neither copyable nor movable");
+    // a first chunk of one slot: a scan runs at every second retire
+    DRcuProtected<int> value(7, 1);
+    bool               held     = false;
+    bool               released = false;
 
-    return pinned;
+    {
+        guard_type first = value.read_lock();
+        guard_type moved(std::move(first));
+
+        value.update(8);
+        value.update(9);
+
+        // the scan at the second retire freed nothing: the read is open
+        held = (value.pending_reclamation() == 2);
+    }
+
+    // the next scan finds no reader, and frees all three
+    value.update(10);
+    released = (value.pending_reclamation() == 0);
+
+    return traits && held && released;
 }
 
 /*

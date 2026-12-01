@@ -212,36 +212,31 @@ bool tests_std_rcu_delegation_is_off_on_this_build()
 }
 
 /*
-tests_read_lock_availability_is_cpp17
-  the reader entry point is, in practice, C++17+ - a banner-vs-reality note.
+tests_read_lock_is_available_from_cpp11
+  read_lock() returns its guard by value at every level from C++11.
   Tests the following:
-  - DRcuReadGuard is neither copy- nor move-constructible (its move ctor is
-    declared `= default` but is DELETED, because its epoch_guard member cannot
-    be moved) - true at every standard
-  - because read_lock() returns that guard BY VALUE, and returning a non-movable
-    type by value is well-formed only under C++17's guaranteed copy elision,
-    read_lock() compiles from C++17 onward but NOT at C++11/14 - even though the
-    file's banner lists all custom types as available at C++11
-  So this pins the ROOT CAUSE (a non-movable guard) and, where the standard
-  allows it, that the entry point is live: the C++17+ read-side tests in the
-  DRcuProtected section actually call read_lock(), and their mere compilation at
-  C++17+ is the other half of this fact.
+  - DRcuReadGuard is not copyable, so two guards never end one read twice
+  - DRcuReadGuard is move-constructible and move-assignable, which is what a
+    return by value needs before C++17's guaranteed copy elision
+  The suite's own read-side tests call read_lock() at whatever level it is
+  built at, so their compiling is the other half of this fact.
 */
-bool tests_read_lock_availability_is_cpp17()
+bool tests_read_lock_is_available_from_cpp11()
 {
     typedef DRcuProtected<int>::DRcuReadGuard guard_type;
 
-    D_CONSTEXPR bool guard_is_pinned =
+    D_CONSTEXPR bool moves_but_never_copies =
         ( !std::is_copy_constructible<guard_type>::value &&
-          !std::is_move_constructible<guard_type>::value );
+          !std::is_copy_assignable<guard_type>::value &&
+          std::is_move_constructible<guard_type>::value &&
+          std::is_move_assignable<guard_type>::value );
 
-    static_assert(guard_is_pinned,
-                  "rcu_read_guard must be neither copyable nor movable");
+    static_assert(moves_but_never_copies,
+                  "the read guard moves, and never copies");
 
-    // At C++17+ the entry point is additionally known to compile (the read-side
-    // tests exercise it); below C++17 only the root-cause trait above holds.
-    return guard_is_pinned;
+    return moves_but_never_copies;
 }
+
 
 
 NS_END  // testing

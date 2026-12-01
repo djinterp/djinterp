@@ -300,7 +300,7 @@ bool tests_header_is_gated_to_cpp11();
 
 bool tests_std_rcu_delegation_is_off_on_this_build();
 
-bool tests_read_lock_availability_is_cpp17();
+bool tests_read_lock_is_available_from_cpp11();
 
 // b.   II.  epoch_counter
 //////////////////////////////////////////
@@ -346,7 +346,7 @@ bool tests_registry_register_returns_a_slot();
 
 bool tests_registry_fresh_slot_is_inactive();
 
-bool tests_registry_registers_until_full();
+bool tests_registry_grows_when_full();
 
 bool tests_registry_unregister_frees_the_slot();
 
@@ -408,7 +408,7 @@ bool tests_protected_is_not_copyable();
 
 bool tests_protected_type_aliases_identify_the_strategy();
 
-bool tests_protected_read_guard_is_not_copyable_or_movable();
+bool tests_protected_read_guard_moves_but_does_not_copy();
 
 bool tests_protected_read_returns_the_current_value();
 
@@ -420,11 +420,25 @@ bool tests_protected_modify_is_visible_to_readers();
 //////////////////////////////////////////
 bool tests_registry_concurrent_registration_is_distinct();
 
-bool tests_registry_concurrent_registration_respects_capacity();
+bool tests_registry_concurrent_registration_grows_to_fit();
 
 bool tests_concurrent_readers_never_observe_reclaimed_data();
 
 bool tests_concurrent_retire_and_scan_make_progress();
+
+// h.   per-thread slots (DRcuProtected's readers)
+//////////////////////////////////////////
+bool tests_threads_two_readers_and_a_writer_run_clean();
+
+bool tests_threads_nested_reads_hold_the_outer_value();
+
+bool tests_threads_more_readers_than_the_first_chunk();
+
+bool tests_threads_a_slot_is_released_when_its_thread_exits();
+
+bool tests_threads_overflow_reads_hold_back_reclamation();
+
+bool tests_threads_a_read_after_overflow_takes_a_slot_again();
 
 
 NS_END  // testing

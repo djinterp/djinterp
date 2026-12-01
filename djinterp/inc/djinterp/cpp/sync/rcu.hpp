@@ -17,8 +17,9 @@
 * TYPES:
 *   epoch_counter          - global epoch tracker (advance / current)
 *   epoch_guard            - RAII reader critical section marker
-*   epoch_registry         - thread registry for determining safe
-*                            reclamation epochs
+*   epoch_registry         - readers' slots, one per reading thread, in
+*                            chunks that grow, with an overflow count, for
+*                            determining safe reclamation epochs
 *   DDeferredReclaimer<T>  - combines epoch_counter, epoch_registry,
 *                            and DRetiredList into a single reclamation
 *                            engine
@@ -26,16 +27,24 @@
 *                            pointer + reclamation engine, providing
 *                            read() / update() / snapshot() operations
 *
+* READERS:
+*   Any number of threads read at once. Each holds a slot of its own in the
+*   value's registry, from its first read until it exits, and its reads nest.
+*   The registry grows by chunks (cfg_rcu.h sets the first), and a thread that
+*   can get no slot because memory has run out reads under the registry's
+*   overflow count, so read_lock() never fails and never waits.
+*
 * VERSIONING:
 *   C++98/03:  unavailable (requires <atomic>)
-*   C++11:     all custom types available
+*   C++11:     all custom types available; read_lock() returns a guard that
+*              moves
 *   C++23:     DRcuProtected delegates to std::rcu_domain when available
 *
 *
 * path:      /inc/djinterp/cpp/sync/rcu.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.11.22
 *******************************************************************************/
 
 /*
@@ -104,6 +113,7 @@ VI.   RCU PROTECTED VALUE
 #include "./concurrency_strategy_tags.hpp"
 #include "./sync_common.hpp"
 #include "./reclamation_common.hpp"
+#include "../../config/cpp/sync/cfg_rcu.h"  // D_CFG_RCU_FIRST_CHUNK
 // re_std
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
 
@@ -172,10 +182,15 @@ public:
 
     // current
     //   returns the current global epoch.
+    //   Sequentially consistent, as advance() is: a
+    // reader's epoch, its slot's store and its load of
+    // the data take one order with a writer's publish,
+    // advance and scan, which is what makes a retired
+    // value's tag no earlier than any reader holding it.
     re_std::uint64_t current() const noexcept
     {
         return m_global_epoch.load(
-            std::memory_order_acquire);
+            std::memory_order_seq_cst);
     }
 
     // advance
@@ -184,7 +199,7 @@ public:
     // previous epoch.
     re_std::uint64_t advance() noexcept
     {
-        return m_global_epoch.bump();
+        return m_global_epoch.bump(std::memory_order_seq_cst);
     }
 
 private:
@@ -237,13 +252,189 @@ private:
 
 
 // IV.   Epoch registry
-// Tracks per-thread local epoch values. Each thread
-// that participates in RCU reads registers a slot.
-// The writer scans all slots to determine the minimum
-// active epoch - any retired node from an epoch strictly
-// less than this minimum is safe to reclaim.
+// Tracks each reading thread's local epoch. A thread
+// that reads holds a slot, in which it records the
+// epoch its outermost read began in, and its nesting.
+// The writer scans every slot for the minimum active
+// epoch: any retired node from an epoch strictly less
+// than this minimum is safe to reclaim.
 //
-// Slot allocation is lock-free (CAS on the active flag).
+//   ONE SLOT PER THREAD. thread_slot() claims the
+// calling thread's slot on its first read, keeps it in
+// a thread-local list, and releases it when the thread
+// exits, so another thread can take it. A slot's depth
+// counts the thread's nested reads: only the outermost
+// read records an epoch, and only its end clears it.
+//
+//   GROWTH. Slots come in chunks. When all are taken,
+// a new chunk twice the size of the last is linked in
+// with one atomic step, so claiming a slot never waits.
+// The first chunk's size is the constructor's argument,
+// D_CFG_RCU_FIRST_CHUNK by default (cfg_rcu.h).
+//
+//   OVERFLOW. If memory runs out, so that no chunk can
+// be added, a thread with no slot reads under the
+// registry's overflow count instead: the count, and the
+// epoch read just before it last rose from zero, hold
+// back what was retired since, until the count is zero
+// again. A read never fails and never waits; the thread
+// tries for a slot again on its next read.
+//
+//   LIFETIME. The chunks live in a shared state that
+// the registry and each thread holding a slot in it
+// count, so a thread that exits after the registry is
+// destroyed still releases its slot into live memory.
+//
+// Every operation is noexcept: memory comes from
+// new (std::nothrow), and running out of it is the
+// overflow case, not an error.
+
+namespace internal
+{
+
+    // rcu_registry_state
+    //   struct: a registry's chunks, shared by the
+    // registry and every thread that holds a slot in it.
+    struct rcu_registry_state;
+
+    // rcu_release_thread_slot
+    //   function: releases a thread's slot in _state,
+    // and drops the thread's count on it.
+    inline void rcu_release_thread_slot(
+        rcu_registry_state* _state,
+        void*               _slot
+    ) noexcept;
+
+    // rcu_state_is_alive
+    //   function: whether _state's registry still exists.
+    inline bool rcu_state_is_alive(
+        const rcu_registry_state* _state
+    ) noexcept;
+
+    // rcu_thread_slots
+    //   class: the calling thread's slots, one per
+    // registry it has read from; released at thread exit.
+    class rcu_thread_slots
+    {
+    public:
+        rcu_thread_slots() noexcept
+            : m_entries(m_inline)
+            , m_count(0)
+            , m_capacity(sizeof(m_inline) / sizeof(m_inline[0]))
+        {}
+
+        rcu_thread_slots(const rcu_thread_slots&) = delete;
+        rcu_thread_slots& operator=(const rcu_thread_slots&) = delete;
+
+        ~rcu_thread_slots()
+        {
+            for (std::size_t i = 0; i < m_count; ++i)
+            {
+                rcu_release_thread_slot(m_entries[i].state,
+                                        m_entries[i].slot);
+            }
+
+            if (m_entries != m_inline)
+            {
+                ::operator delete(m_entries, std::nothrow);
+            }
+        }
+
+        // find
+        //   the thread's slot in _state, or nullptr. Drops
+        // the entries of registries that no longer exist.
+        void* find(
+            const rcu_registry_state* _state
+        ) noexcept
+        {
+            std::size_t i = 0;
+
+            while (i < m_count)
+            {
+                if (m_entries[i].state == _state)
+                {
+                    return m_entries[i].slot;
+                }
+
+                if (!rcu_state_is_alive(m_entries[i].state))
+                {
+                    rcu_release_thread_slot(m_entries[i].state,
+                                            m_entries[i].slot);
+                    m_entries[i] = m_entries[--m_count];
+
+                    continue;
+                }
+
+                ++i;
+            }
+
+            return nullptr;
+        }
+
+        // add
+        //   records the thread's slot in _state. False
+        // when the list can't grow.
+        bool add(
+            rcu_registry_state* _state,
+            void*               _slot
+        ) noexcept
+        {
+            if (m_count == m_capacity)
+            {
+                const std::size_t wider = m_capacity * 2;
+                entry* more = static_cast<entry*>(
+                    ::operator new(wider * sizeof(entry), std::nothrow));
+
+                if (!more)
+                {
+                    return false;
+                }
+
+                for (std::size_t i = 0; i < m_count; ++i)
+                {
+                    more[i] = m_entries[i];
+                }
+
+                if (m_entries != m_inline)
+                {
+                    ::operator delete(m_entries, std::nothrow);
+                }
+
+                m_entries  = more;
+                m_capacity = wider;
+            }
+
+            m_entries[m_count].state = _state;
+            m_entries[m_count].slot  = _slot;
+            ++m_count;
+
+            return true;
+        }
+
+    private:
+        struct entry
+        {
+            rcu_registry_state* state;
+            void*               slot;
+        };
+
+        entry       m_inline[4];
+        entry*      m_entries;
+        std::size_t m_count;
+        std::size_t m_capacity;
+    };
+
+    // rcu_this_thread
+    //   function: the calling thread's list of slots.
+    inline rcu_thread_slots& rcu_this_thread() noexcept
+    {
+        static thread_local rcu_thread_slots slots;
+
+        return slots;
+    }
+
+}   // namespace internal
+
 
 class epoch_registry
 {
@@ -256,146 +447,593 @@ public:
     // optimization and would grow every one of them.
     D_NONMOVABLE(epoch_registry)
 
+    // slot
+    //   struct: one reader's record. local_epoch holds the
+    // epoch its outermost read began in, or inactive;
+    // depth counts its nested reads, and only its owning
+    // thread reads or writes it.
     struct slot
     {
         std::atomic<re_std::uint64_t> local_epoch;
         std::atomic<bool>             active;
+        std::size_t                   depth;
 
         slot() noexcept
             : local_epoch(epoch_counter::inactive)
             , active(false)
+            , depth(0)
         {}
     };
 
     explicit epoch_registry(
-        std::size_t _max_threads = 64) noexcept
-        : m_slots(nullptr)
-        , m_capacity(_max_threads)
-    {
-        m_slots = new (std::nothrow)
-            slot[_max_threads];
-    }
+        std::size_t _first_chunk = D_CFG_RCU_FIRST_CHUNK) noexcept;
 
-    ~epoch_registry()
-    {
-        delete[] m_slots;
-    }
+    ~epoch_registry();
 
 
-    // --- slot management ---
+    // --- the calling thread's slot ---
 
-    // register_thread
-    //   claims a slot for the calling thread. Returns
-    // a pointer to the slot's local_epoch atomic, or
-    // nullptr if all slots are in use.
-    std::atomic<re_std::uint64_t>* register_thread() noexcept
-    {
-        if (!m_slots)
-        {
-            return nullptr;
-        }
+    // thread_slot
+    //   the calling thread's slot in this registry,
+    // claimed on its first call and kept until the thread
+    // exits. nullptr only when memory has run out.
+    slot* thread_slot() noexcept;
 
-        for (std::size_t i = 0;
-             i < m_capacity; ++i)
-        {
-            bool expected = false;
-
-            if (m_slots[i].active
-                    .compare_exchange_strong(
-                        expected, true,
-                        std::memory_order_acq_rel))
-            {
-                m_slots[i].local_epoch.store(
-                    epoch_counter::inactive,
-                    std::memory_order_release);
-
-                return &m_slots[i].local_epoch;
-            }
-        }
-
-        return nullptr;
-    }
-
-    // unregister_thread
-    //   releases a slot back to the pool.
-    void unregister_thread(
-        std::atomic<re_std::uint64_t>* _slot
+    // enter
+    //   begins a read on _slot, the calling thread's own:
+    // the outermost read records the current epoch.
+    static void enter(
+        slot&                _slot,
+        const epoch_counter& _counter
     ) noexcept
     {
-        if ( (!_slot) ||
-             (!m_slots) )
+        if (_slot.depth++ == 0)
         {
-            return;
+            _slot.local_epoch.store(_counter.current(),
+                                    std::memory_order_seq_cst);
         }
+    }
 
-        // find the slot index
-        for (std::size_t i = 0;
-             i < m_capacity; ++i)
+    // leave
+    //   ends a read on _slot; the end of the outermost
+    // read clears its epoch.
+    static void leave(
+        slot& _slot
+    ) noexcept
+    {
+        if (--_slot.depth == 0)
         {
-            if (&m_slots[i].local_epoch == _slot)
-            {
-                m_slots[i].local_epoch.store(
-                    epoch_counter::inactive,
-                    std::memory_order_release);
+            _slot.local_epoch.store(epoch_counter::inactive,
+                                    std::memory_order_release);
+        }
+    }
 
-                m_slots[i].active.store(
-                    false,
-                    std::memory_order_release);
+
+    // --- overflow ---
+
+    // overflow_enter
+    //   begins a read by a thread with no slot. The epoch
+    // is read before the count rises, so it is no later
+    // than any value this read can see.
+    void overflow_enter(
+        const epoch_counter& _counter
+    ) noexcept
+    {
+        const re_std::uint64_t now = _counter.current();
+        re_std::uint64_t       word =
+            m_overflow.load(std::memory_order_seq_cst);
+
+        for (;;)
+        {
+            const bool from_zero = (overflow_count(word) == 0);
+            const re_std::uint64_t next = from_zero
+                ? ((overflow_generation(word) + 1) << 32) | 1u
+                : word + 1;
+
+            if (m_overflow.compare_exchange_weak(
+                    word, next, std::memory_order_seq_cst))
+            {
+                if (from_zero)
+                {
+                    m_overflow_epoch[overflow_generation(next) & 1u]
+                        .store(now, std::memory_order_seq_cst);
+                }
 
                 return;
             }
         }
     }
 
+    // overflow_leave
+    //   ends a read begun by overflow_enter.
+    void overflow_leave() noexcept
+    {
+        m_overflow.fetch_sub(1, std::memory_order_seq_cst);
+    }
+
+    // overflow_readers
+    //   how many reads hold the overflow count now.
+    std::size_t overflow_readers() const noexcept
+    {
+        return static_cast<std::size_t>(overflow_count(
+            m_overflow.load(std::memory_order_acquire)));
+    }
+
+
+    // --- explicit slots ---
+
+    // register_thread
+    //   claims a free slot, adding a chunk if all are
+    // taken, and returns its local_epoch; the caller
+    // releases it with unregister_thread. nullptr only
+    // when memory has run out.
+    std::atomic<re_std::uint64_t>* register_thread() noexcept;
+
+    // unregister_thread
+    //   releases a slot register_thread returned.
+    void unregister_thread(
+        std::atomic<re_std::uint64_t>* _slot
+    ) noexcept;
+
+
     // --- scanning ---
 
     // min_active_epoch
-    //   returns the minimum epoch among all active
-    // reader slots. Retired nodes from epochs strictly
-    // less than this value are safe to reclaim.
-    // Returns epoch_counter::inactive if no readers
-    // are active (all retired nodes are safe).
-    re_std::uint64_t min_active_epoch() const noexcept
-    {
-        re_std::uint64_t min_epoch =
-            epoch_counter::inactive;
+    //   returns the minimum epoch among active readers,
+    // the overflow count's included. Retired nodes from
+    // epochs strictly less than this value are safe to
+    // reclaim. Returns epoch_counter::inactive if no
+    // reader is active.
+    re_std::uint64_t min_active_epoch() const noexcept;
 
-        if (!m_slots)
-        {
-            return min_epoch;
-        }
-
-        for (std::size_t i = 0;
-             i < m_capacity; ++i)
-        {
-            if (m_slots[i].active.load(
-                    std::memory_order_acquire))
-            {
-                re_std::uint64_t e =
-                    m_slots[i].local_epoch.load(
-                        std::memory_order_acquire);
-
-                if (e < min_epoch)
-                {
-                    min_epoch = e;
-                }
-            }
-        }
-
-        return min_epoch;
-    }
 
     // --- queries ---
 
-    std::size_t capacity() const noexcept
-    {
-        return m_capacity;
-    }
+    // capacity
+    //   the slots in every chunk so far.
+    std::size_t capacity() const noexcept;
+
+    // chunks
+    //   how many chunks the registry has linked in.
+    std::size_t chunks() const noexcept;
+
+#if defined(D_TESTING) && D_TESTING
+    // fail_next_chunks_for_testing
+    //   makes the next _count chunk allocations, in any
+    // registry, fail as if memory had run out.
+    static void fail_next_chunks_for_testing(
+        int _count
+    ) noexcept;
+#endif
 
 private:
-    slot*       m_slots;
-    std::size_t m_capacity;
+    static re_std::uint64_t overflow_count(
+        re_std::uint64_t _word
+    ) noexcept
+    {
+        return _word & 0xFFFFFFFFu;
+    }
+
+    static re_std::uint64_t overflow_generation(
+        re_std::uint64_t _word
+    ) noexcept
+    {
+        return (_word >> 32) & 0xFFFFFFFFu;
+    }
+
+    internal::rcu_registry_state*  m_state;
+    // the overflow count in the low 32 bits, and the
+    // generation it last rose from zero in above them
+    std::atomic<re_std::uint64_t>  m_overflow;
+    // the epoch each generation began in, by parity
+    std::atomic<re_std::uint64_t>  m_overflow_epoch[2];
 };
+
+
+namespace internal
+{
+
+    // rcu_chunk
+    //   struct: one chunk of slots, linked after the last.
+    struct rcu_chunk
+    {
+        epoch_registry::slot*    slots;
+        std::size_t              count;
+        std::atomic<rcu_chunk*>  next;
+
+        rcu_chunk() noexcept
+            : slots(nullptr)
+            , count(0)
+            , next(nullptr)
+        {}
+    };
+
+#if defined(D_TESTING) && D_TESTING
+    // rcu_failing_chunks
+    //   function: how many chunk allocations are still to
+    // fail (testing builds only).
+    inline std::atomic<int>& rcu_failing_chunks() noexcept
+    {
+        static std::atomic<int> count(0);
+
+        return count;
+    }
+#endif
+
+    // rcu_new_chunk
+    //   function: a chunk of _count slots, or nullptr when
+    // memory has run out.
+    inline rcu_chunk* rcu_new_chunk(
+        std::size_t _count
+    ) noexcept
+    {
+#if defined(D_TESTING) && D_TESTING
+        std::atomic<int>& failing = rcu_failing_chunks();
+        int               left    = failing.load();
+
+        while (left > 0)
+        {
+            if (failing.compare_exchange_weak(left, left - 1))
+            {
+                return nullptr;
+            }
+        }
+#endif
+        rcu_chunk* chunk = new (std::nothrow) rcu_chunk();
+
+        if (!chunk)
+        {
+            return nullptr;
+        }
+
+        chunk->slots = new (std::nothrow) epoch_registry::slot[_count];
+
+        if (!chunk->slots)
+        {
+            delete chunk;
+
+            return nullptr;
+        }
+
+        chunk->count = _count;
+
+        return chunk;
+    }
+
+    struct rcu_registry_state
+    {
+        std::atomic<std::size_t> refs;       // the registry, and each thread
+        std::atomic<bool>        alive;      // false once the registry is gone
+        std::atomic<rcu_chunk*>  first;
+        std::atomic<std::size_t> capacity;
+        std::atomic<std::size_t> chunks;
+        std::size_t              first_size;
+
+        explicit rcu_registry_state(
+            std::size_t _first_size
+        ) noexcept
+            : refs(1)
+            , alive(true)
+            , first(nullptr)
+            , capacity(0)
+            , chunks(0)
+            , first_size(_first_size)
+        {
+            rcu_chunk* chunk = rcu_new_chunk(_first_size);
+
+            if (chunk)
+            {
+                first.store(chunk, std::memory_order_release);
+                capacity.store(chunk->count, std::memory_order_release);
+                chunks.store(1, std::memory_order_release);
+            }
+        }
+
+        ~rcu_registry_state()
+        {
+            rcu_chunk* chunk = first.load(std::memory_order_acquire);
+
+            while (chunk)
+            {
+                rcu_chunk* next = chunk->next.load(std::memory_order_acquire);
+
+                delete[] chunk->slots;
+                delete chunk;
+                chunk = next;
+            }
+        }
+
+        // claim
+        //   takes a free slot, linking in a chunk twice the
+        // size of the last when all are taken; nullptr only
+        // when memory has run out.
+        epoch_registry::slot* claim() noexcept
+        {
+            rcu_chunk* chunk = first.load(std::memory_order_acquire);
+
+            if (!chunk)
+            {
+                // the first chunk failed when the registry was built
+                rcu_chunk* fresh = rcu_new_chunk(first_size);
+
+                if (!fresh)
+                {
+                    return nullptr;
+                }
+
+                rcu_chunk* none = nullptr;
+
+                if (first.compare_exchange_strong(none, fresh,
+                        std::memory_order_acq_rel))
+                {
+                    capacity.fetch_add(fresh->count, std::memory_order_acq_rel);
+                    chunks.fetch_add(1, std::memory_order_acq_rel);
+                }
+                else
+                {
+                    delete[] fresh->slots;
+                    delete fresh;
+                }
+
+                chunk = first.load(std::memory_order_acquire);
+            }
+
+            for (;;)
+            {
+                for (std::size_t i = 0; i < chunk->count; ++i)
+                {
+                    bool expected = false;
+
+                    if (chunk->slots[i].active.compare_exchange_strong(
+                            expected, true, std::memory_order_acq_rel))
+                    {
+                        chunk->slots[i].depth = 0;
+                        chunk->slots[i].local_epoch.store(
+                            epoch_counter::inactive,
+                            std::memory_order_release);
+
+                        return &chunk->slots[i];
+                    }
+                }
+
+                rcu_chunk* next = chunk->next.load(std::memory_order_acquire);
+
+                if (!next)
+                {
+                    const std::size_t most =
+                        static_cast<std::size_t>(-1) / 2;
+                    const std::size_t wider = (chunk->count <= most)
+                        ? chunk->count * 2
+                        : chunk->count;
+                    rcu_chunk* fresh = rcu_new_chunk(wider);
+
+                    if (!fresh)
+                    {
+                        return nullptr;
+                    }
+
+                    if (chunk->next.compare_exchange_strong(next, fresh,
+                            std::memory_order_acq_rel))
+                    {
+                        capacity.fetch_add(fresh->count,
+                                           std::memory_order_acq_rel);
+                        chunks.fetch_add(1, std::memory_order_acq_rel);
+                        next = fresh;
+                    }
+                    else
+                    {
+                        // another thread linked one first; use it
+                        delete[] fresh->slots;
+                        delete fresh;
+                    }
+                }
+
+                chunk = next;
+            }
+        }
+
+        // release
+        //   frees _slot for another thread.
+        static void release(
+            epoch_registry::slot* _slot
+        ) noexcept
+        {
+            _slot->depth = 0;
+            _slot->local_epoch.store(epoch_counter::inactive,
+                                     std::memory_order_release);
+            _slot->active.store(false, std::memory_order_release);
+        }
+
+        // unref
+        //   drops one count; the last frees the state.
+        void unref() noexcept
+        {
+            if (refs.fetch_sub(1, std::memory_order_acq_rel) == 1)
+            {
+                delete this;
+            }
+        }
+    };
+
+    inline void rcu_release_thread_slot(
+        rcu_registry_state* _state,
+        void*               _slot
+    ) noexcept
+    {
+        rcu_registry_state::release(
+            static_cast<epoch_registry::slot*>(_slot));
+        _state->unref();
+    }
+
+    inline bool rcu_state_is_alive(
+        const rcu_registry_state* _state
+    ) noexcept
+    {
+        return _state->alive.load(std::memory_order_acquire);
+    }
+
+}   // namespace internal
+
+
+inline epoch_registry::epoch_registry(
+    std::size_t _first_chunk
+) noexcept
+    : m_state(nullptr)
+    , m_overflow(0)
+{
+    // 0 until a generation begins: below every epoch, so a scan that reads
+    // the count before its generation's epoch is stored holds back more,
+    // never less
+    m_overflow_epoch[0].store(0, std::memory_order_relaxed);
+    m_overflow_epoch[1].store(0, std::memory_order_relaxed);
+
+    m_state = new (std::nothrow) internal::rcu_registry_state(
+        (_first_chunk > 0) ? _first_chunk : 1);
+}
+
+inline epoch_registry::~epoch_registry()
+{
+    if (m_state)
+    {
+        m_state->alive.store(false, std::memory_order_release);
+        m_state->unref();
+    }
+}
+
+inline epoch_registry::slot* epoch_registry::thread_slot() noexcept
+{
+    if (!m_state)
+    {
+        return nullptr;
+    }
+
+    internal::rcu_thread_slots& mine = internal::rcu_this_thread();
+    slot* own = static_cast<slot*>(mine.find(m_state));
+
+    if (own)
+    {
+        return own;
+    }
+
+    own = m_state->claim();
+
+    if (!own)
+    {
+        return nullptr;
+    }
+
+    m_state->refs.fetch_add(1, std::memory_order_acq_rel);
+
+    if (!mine.add(m_state, own))
+    {
+        internal::rcu_release_thread_slot(m_state, own);
+
+        return nullptr;
+    }
+
+    return own;
+}
+
+inline std::atomic<re_std::uint64_t>* epoch_registry::register_thread() noexcept
+{
+    slot* own = m_state ? m_state->claim() : nullptr;
+
+    return own ? &own->local_epoch : nullptr;
+}
+
+inline void epoch_registry::unregister_thread(
+    std::atomic<re_std::uint64_t>* _slot
+) noexcept
+{
+    if ( (!_slot) ||
+         (!m_state) )
+    {
+        return;
+    }
+
+    for (internal::rcu_chunk* chunk =
+             m_state->first.load(std::memory_order_acquire);
+         chunk;
+         chunk = chunk->next.load(std::memory_order_acquire))
+    {
+        for (std::size_t i = 0; i < chunk->count; ++i)
+        {
+            if (&chunk->slots[i].local_epoch == _slot)
+            {
+                internal::rcu_registry_state::release(&chunk->slots[i]);
+
+                return;
+            }
+        }
+    }
+}
+
+inline re_std::uint64_t epoch_registry::min_active_epoch() const noexcept
+{
+    re_std::uint64_t min_epoch = epoch_counter::inactive;
+
+    if (m_state)
+    {
+        for (internal::rcu_chunk* chunk =
+                 m_state->first.load(std::memory_order_acquire);
+             chunk;
+             chunk = chunk->next.load(std::memory_order_acquire))
+        {
+            for (std::size_t i = 0; i < chunk->count; ++i)
+            {
+                if (chunk->slots[i].active.load(std::memory_order_acquire))
+                {
+                    const re_std::uint64_t e =
+                        chunk->slots[i].local_epoch.load(
+                            std::memory_order_seq_cst);
+
+                    if (e < min_epoch)
+                    {
+                        min_epoch = e;
+                    }
+                }
+            }
+        }
+    }
+
+    // the overflow count holds back what was retired since
+    // the epoch its generation began in
+    const re_std::uint64_t word =
+        m_overflow.load(std::memory_order_seq_cst);
+
+    if (overflow_count(word) > 0)
+    {
+        const re_std::uint64_t e =
+            m_overflow_epoch[overflow_generation(word) & 1u].load(
+                std::memory_order_seq_cst);
+
+        if (e < min_epoch)
+        {
+            min_epoch = e;
+        }
+    }
+
+    return min_epoch;
+}
+
+inline std::size_t epoch_registry::capacity() const noexcept
+{
+    return m_state ? m_state->capacity.load(std::memory_order_acquire) : 0;
+}
+
+inline std::size_t epoch_registry::chunks() const noexcept
+{
+    return m_state ? m_state->chunks.load(std::memory_order_acquire) : 0;
+}
+
+#if defined(D_TESTING) && D_TESTING
+inline void epoch_registry::fail_next_chunks_for_testing(
+    int _count
+) noexcept
+{
+    internal::rcu_failing_chunks().store(_count);
+}
+#endif
 
 
 // V.    Deferred reclaimer
@@ -418,7 +1056,7 @@ private:
 // scans itself - only the owner holds the predicate. So
 // the automatic scan on retire lives here, exactly as it
 // did before; the engine merely counts. The threshold is
-// still max_threads * 2.
+// twice the registry's first chunk.
 
 template<typename Type>
 class DDeferredReclaimer
@@ -433,11 +1071,11 @@ public:
         typename DReclaimList<Type>::deleter_fn;
 
     explicit DDeferredReclaimer(
-        std::size_t _max_threads = 64)
-        : m_registry(_max_threads)
+        std::size_t _first_chunk = D_CFG_RCU_FIRST_CHUNK)
+        : m_registry(_first_chunk)
     {
         m_retired.set_scan_threshold(
-            _max_threads * 2);
+            ((_first_chunk > 0) ? _first_chunk : 1) * 2);
     }
 
     // --- reader API ---
@@ -466,6 +1104,19 @@ public:
     const epoch_counter& epoch() const noexcept
     {
         return m_epoch;
+    }
+
+    // registry
+    //   the readers' registry: each reading thread's
+    // slot, and the overflow count.
+    epoch_registry& registry() noexcept
+    {
+        return m_registry;
+    }
+
+    const epoch_registry& registry() const noexcept
+    {
+        return m_registry;
     }
 
     // --- writer API ---
@@ -600,69 +1251,120 @@ public:
     // --- reader token ---
 
     // DRcuReadGuard
-    //   RAII token returned by read_lock(). Holds
-    // the calling thread in the current epoch.
+    //   RAII token returned by read_lock(). Holds the
+    // calling thread's read open until it is destroyed.
+    // It moves, so read_lock() returns it at every level
+    // from C++11, and it nests: a thread may take another
+    // guard while one is open, and the read stays open
+    // until the last of them ends. A guard is used and
+    // destroyed on the thread that took it.
     class DRcuReadGuard
     {
     public:
-        DRcuReadGuard(
-            const epoch_counter&           _counter,
-            std::atomic<re_std::uint64_t>& _slot)
-            noexcept
-            : m_guard(_counter, _slot)
-        {}
-
         DRcuReadGuard(
             const DRcuReadGuard&
         ) = delete;
         DRcuReadGuard& operator=(
             const DRcuReadGuard&
         ) = delete;
+
         DRcuReadGuard(
-            DRcuReadGuard&&
-        ) = default;
+            DRcuReadGuard&& _other
+        ) noexcept
+            : m_registry(_other.m_registry)
+            , m_slot(_other.m_slot)
+        {
+            _other.m_registry = nullptr;
+            _other.m_slot     = nullptr;
+        }
+
+        DRcuReadGuard& operator=(
+            DRcuReadGuard&& _other
+        ) noexcept
+        {
+            if (this != &_other)
+            {
+                end();
+                m_registry        = _other.m_registry;
+                m_slot            = _other.m_slot;
+                _other.m_registry = nullptr;
+                _other.m_slot     = nullptr;
+            }
+
+            return *this;
+        }
+
+        ~DRcuReadGuard()
+        {
+            end();
+        }
+
+        // overflowed
+        //   whether this read holds the overflow count,
+        // because its thread could get no slot.
+        bool overflowed() const noexcept
+        {
+            return (m_registry != nullptr) && (m_slot == nullptr);
+        }
 
     private:
-        epoch_guard m_guard;
+        friend class DRcuProtected;
+
+        DRcuReadGuard(
+            epoch_registry&       _registry,
+            epoch_registry::slot* _slot
+        ) noexcept
+            : m_registry(&_registry)
+            , m_slot(_slot)
+        {}
+
+        void end() noexcept
+        {
+            if (m_slot)
+            {
+                epoch_registry::leave(*m_slot);
+            }
+            else if (m_registry)
+            {
+                m_registry->overflow_leave();
+            }
+
+            m_registry = nullptr;
+            m_slot     = nullptr;
+        }
+
+        epoch_registry*       m_registry;  // null once moved from
+        epoch_registry::slot* m_slot;      // null for an overflow read
     };
 
     // --- constructors ---
 
-    explicit DRcuProtected(const Type& _initial)
-        : m_reclaimer(64)
+    //   _first_chunk is the readers' registry's first
+    // chunk of slots (cfg_rcu.h); it grows past it.
+    explicit DRcuProtected(
+        const Type& _initial,
+        std::size_t _first_chunk = D_CFG_RCU_FIRST_CHUNK)
+        : m_reclaimer(_first_chunk)
     {
-        Type* p = new Type(_initial);
-        m_data.store(p);
-
-        m_reader_slot =
-            m_reclaimer.register_reader();
+        m_data.store(new Type(_initial), std::memory_order_seq_cst);
     }
 
-    explicit DRcuProtected(Type&& _initial)
-        : m_reclaimer(64)
+    explicit DRcuProtected(
+        Type&&      _initial,
+        std::size_t _first_chunk = D_CFG_RCU_FIRST_CHUNK)
+        : m_reclaimer(_first_chunk)
     {
-        Type* p = new Type(std::move(_initial));
-        m_data.store(p);
-
-        m_reader_slot =
-            m_reclaimer.register_reader();
+        m_data.store(new Type(std::move(_initial)),
+                     std::memory_order_seq_cst);
     }
 
     ~DRcuProtected()
     {
         // reclaim the current value
-        Type* p = m_data.load();
-
-        delete p;
+        delete m_data.load();
 
         // reclaim any pending retired values
         m_reclaimer.force_reclaim();
-
-        if (m_reader_slot)
-        {
-            m_reclaimer.unregister_reader(
-                m_reader_slot);
-        }
     }
 
 
@@ -671,12 +1373,26 @@ public:
     // read_lock
     //   enters a read-side critical section. The
     // returned guard must be kept alive for the
-    // duration of the read.
-    DRcuReadGuard read_lock()
+    // duration of the read. Any number of threads may
+    // read at once, and a thread's reads nest. It never
+    // fails and never waits: a thread that can get no
+    // slot, because memory has run out, reads under the
+    // registry's overflow count.
+    DRcuReadGuard read_lock() noexcept
     {
-        return DRcuReadGuard(
-            m_reclaimer.epoch(),
-            *m_reader_slot);
+        epoch_registry&       readers = m_reclaimer.registry();
+        epoch_registry::slot* own     = readers.thread_slot();
+
+        if (own)
+        {
+            epoch_registry::enter(*own, m_reclaimer.epoch());
+        }
+        else
+        {
+            readers.overflow_enter(m_reclaimer.epoch());
+        }
+
+        return DRcuReadGuard(readers, own);
     }
 
     // read
@@ -685,7 +1401,7 @@ public:
     const Type& read(
         const DRcuReadGuard& /*guard*/) const noexcept
     {
-        return *m_data.load();
+        return *m_data.load(std::memory_order_seq_cst);
     }
 
     // --- writer API ---
@@ -699,7 +1415,7 @@ public:
     )
     {
         Type* fresh = new Type(_new_value);
-        Type* old   = m_data.publish(fresh);
+        Type* old   = m_data.publish(fresh, std::memory_order_seq_cst);
 
         m_reclaimer.retire(old);
     }
@@ -710,7 +1426,7 @@ public:
     )
     {
         Type* fresh = new Type(std::move(_new_value));
-        Type* old   = m_data.publish(fresh);
+        Type* old   = m_data.publish(fresh, std::memory_order_seq_cst);
 
         m_reclaimer.retire(old);
     }
@@ -731,7 +1447,7 @@ public:
 
         std::forward<Fn>(_fn)(*fresh);
 
-        Type* old = m_data.publish(fresh);
+        Type* old = m_data.publish(fresh, std::memory_order_seq_cst);
 
         m_reclaimer.retire(old);
     }
@@ -743,6 +1459,14 @@ public:
         return m_reclaimer.pending();
     }
 
+    // reader_capacity
+    //   the reader slots the registry holds now: its
+    // first chunk, and any it has grown by.
+    std::size_t reader_capacity() const noexcept
+    {
+        return m_reclaimer.registry().capacity();
+    }
+
     re_std::uint64_t current_epoch() const noexcept
     {
         return m_reclaimer.current_epoch();
@@ -751,7 +1475,6 @@ public:
 private:
     DPublishedPtr<Type>                m_data;
     DDeferredReclaimer<Type>           m_reclaimer;
-    std::atomic<re_std::uint64_t>*      m_reader_slot;
 };
 
 #endif  // !D_HAS_STD_RCU

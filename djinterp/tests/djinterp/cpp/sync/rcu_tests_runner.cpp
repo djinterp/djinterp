@@ -33,45 +33,26 @@ int main()
         "current epoch; writers copy-modify-swap the data pointer and retire the "
         "old copy, which is reclaimed only once every reader from the retiring "
         "epoch has exited. The suite tests the pieces in isolation and the "
-        "reclamation PROTOCOL they combine into, across seven sections: the "
+        "reclamation PROTOCOL they combine into, across eight sections: the "
         "header contract, the epoch_counter, the epoch_guard, the epoch_registry, "
-        "the deferred_reclaimer, the rcu_protected value, and a concurrency "
-        "section that puts real threads on the safety and liveness invariants. "
-        "The reclamation-safety tests are DETERMINISTIC: a reader pinned in an "
-        "epoch holds a node back, and releasing it lets the next scan collect it "
-        "-- no threads needed to show the rule -- while the concurrency section "
-        "adds genuine contention and is validated under ThreadSanitizer and "
-        "AddressSanitizer. Several sharp edges are pinned. EVERYTHING here is "
-        "non-copyable AND non-movable: the counter and the registry slots hold "
-        "atomics (which do not move); epoch_guard owns a reference and the "
-        "registry a raw slot array, with special members declared to match; a "
-        "reclamation engine that could be copied would double-free. rcu_read_guard "
-        "is the subtle one -- it declares its move constructor '= default', which "
-        "reads as movable, but that default is DELETED because its epoch_guard "
-        "member is non-movable, so the guard is neither copyable nor movable. "
-        "That carries a VERSION consequence, recorded rather than judged: because "
-        "read_lock() returns the guard BY VALUE, and returning a non-movable type "
-        "by value is well-formed only under C++17's guaranteed copy elision, "
-        "read_lock() compiles from C++17 onward but NOT at C++11/14 -- even though "
-        "the file's banner lists all custom types as available at C++11. So the "
-        "suite floors at C++11 (rcu.hpp needs <atomic> and #errors below it), runs "
-        "the counter / guard / registry / reclaimer and rcu_protected's "
-        "construction / update / modify / queries from C++11, and gates the "
-        "read-side tests to C++17+, degrading them to a stated no-op below it. "
-        "advance() and retire() return / record the PREVIOUS epoch (fetch_add "
-        "semantics), and the reclamation boundary is 'retire_epoch < "
-        "min_active_epoch' -- strictly less -- so a reader in epoch E holds back "
-        "everything retired at epoch >= E, while force_reclaim() bypasses the "
-        "check entirely (shutdown only). rcu_protected holds a SINGLE reader slot, "
-        "so its read API is single-reader by construction; the concurrent safety "
-        "test therefore builds the RCU pattern from the primitives with a "
-        "per-thread slot each, not through rcu_protected. The C++23 std::rcu "
-        "delegation path is not exercised: this toolchain ships no <rcu>, so "
-        "D_HAS_STD_RCU is 0 and the custom rcu_protected is what is under test. "
-        "Like lock_policy.hpp and hazard_pointer.hpp, rcu.hpp keeps a LIVE "
-        "env-first #error and does not include the core itself, so it cannot be "
-        "the first djinterp header in a TU -- every section includes the core "
-        "before it. Verified under C++11, C++14, C++17 and C++20; "
+        "the deferred_reclaimer, the rcu_protected value, a concurrency section "
+        "that puts real threads on the safety and liveness invariants, and the "
+        "per-thread slots rcu_protected's readers hold. The reclamation-safety "
+        "tests are DETERMINISTIC: a reader pinned in an epoch holds a node back, "
+        "and releasing it lets the next scan collect it - no threads needed to "
+        "show the rule - while the concurrency and per-thread sections add "
+        "genuine contention. The counter, the epoch guard, the registry, the "
+        "reclaimer and the value are non-copyable AND non-movable: others hold "
+        "pointers into them. The read guard moves and never copies, so "
+        "read_lock() returns it at every level from C++11. Each thread that reads "
+        "holds a slot of its own from its first read until it exits, its reads "
+        "nest, the registry grows by chunks past its first, and a thread that can "
+        "get no slot because memory has run out reads under the registry's "
+        "overflow count, which the last two tests inject. advance() and retire() "
+        "return / record the PREVIOUS epoch (fetch_add semantics), and the "
+        "reclamation boundary is 'retire_epoch < min_active_epoch' - strictly "
+        "less - so a reader in epoch E holds back everything retired at epoch "
+        ">= E, while force_reclaim() bypasses the rule entirely. "
         "ThreadSanitizer- and AddressSanitizer-clean.");
 
     rb.use_pdf("rcu_tests_report.pdf");
@@ -87,7 +68,7 @@ int main()
     rb.run("no stray macros (D_HAS_STD_RCU aside)",        &tests_header_defines_no_stray_macros);
     rb.run("the types are gated to C++11",                 &tests_header_is_gated_to_cpp11);
     rb.run("std::rcu delegation is off on this build",     &tests_std_rcu_delegation_is_off_on_this_build);
-    rb.run("read_lock is, in practice, C++17+",            &tests_read_lock_availability_is_cpp17);
+    rb.run("read_lock is available from C++11",            &tests_read_lock_is_available_from_cpp11);
 
     // - II. the epoch counter ---------------------------------------------
     rb.module("II. epoch_counter",
@@ -119,7 +100,7 @@ int main()
     rb.run("a custom capacity is honored",                 &tests_registry_custom_capacity);
     rb.run("register_thread returns a slot",               &tests_registry_register_returns_a_slot);
     rb.run("a fresh slot is inactive",                     &tests_registry_fresh_slot_is_inactive);
-    rb.run("it registers until full, then nullptr",        &tests_registry_registers_until_full);
+    rb.run("a full registry grows by a chunk",             &tests_registry_grows_when_full);
     rb.run("unregister frees the slot for reuse",          &tests_registry_unregister_frees_the_slot);
     rb.run("unregister(nullptr) is safe",                  &tests_registry_unregister_null_is_safe);
     rb.run("min_active_epoch is inactive with no readers", &tests_registry_min_active_epoch_with_no_readers);
@@ -147,7 +128,7 @@ int main()
 
     // - VI. the DRcuProtected value ---------------------------------------
     rb.module("VI. rcu_protected",
-              "the complete value; read [C++17+] / update / modify, single-reader");
+              "the complete value; read / update / modify");
     rb.run("it constructs from an lvalue",                 &tests_protected_constructs_from_an_lvalue);
     rb.run("it constructs from an rvalue",                 &tests_protected_constructs_from_an_rvalue);
     rb.run("update advances the epoch",                    &tests_protected_update_advances_the_epoch);
@@ -156,7 +137,7 @@ int main()
     rb.run("successive updates accumulate pending",        &tests_protected_updates_accumulate_pending);
     rb.run("rcu_protected is not copyable",                &tests_protected_is_not_copyable);
     rb.run("its type aliases identify the strategy",       &tests_protected_type_aliases_identify_the_strategy);
-    rb.run("the read guard is not copyable or movable",    &tests_protected_read_guard_is_not_copyable_or_movable);
+    rb.run("the read guard moves, and never copies",       &tests_protected_read_guard_moves_but_does_not_copy);
     rb.run("read returns the current value [C++17+]",      &tests_protected_read_returns_the_current_value);
     rb.run("updates are visible to readers [C++17+]",      &tests_protected_updates_are_visible_to_readers);
     rb.run("a modify is visible to readers [C++17+]",      &tests_protected_modify_is_visible_to_readers);
@@ -165,9 +146,19 @@ int main()
     rb.module("Concurrency",
               "the protocol under threads: distinct slots, no UAF, and progress");
     rb.run("concurrent registration hands out distinct slots", &tests_registry_concurrent_registration_is_distinct);
-    rb.run("concurrent registration respects capacity",    &tests_registry_concurrent_registration_respects_capacity);
+    rb.run("concurrent registration grows to fit",         &tests_registry_concurrent_registration_grows_to_fit);
     rb.run("readers never observe reclaimed data",         &tests_concurrent_readers_never_observe_reclaimed_data);
     rb.run("retire and scan make progress under readers",  &tests_concurrent_retire_and_scan_make_progress);
+
+    // - VII. per-thread slots -----------------------------------------------
+    rb.module("VII. per-thread slots",
+              "a slot per reading thread, nested reads, growth, and overflow");
+    rb.run("two readers and a writer run clean",           &tests_threads_two_readers_and_a_writer_run_clean);
+    rb.run("a nested read holds the outer value",          &tests_threads_nested_reads_hold_the_outer_value);
+    rb.run("more readers than the first chunk",            &tests_threads_more_readers_than_the_first_chunk);
+    rb.run("a slot is released when its thread exits",     &tests_threads_a_slot_is_released_when_its_thread_exits);
+    rb.run("an overflow read holds back reclamation",      &tests_threads_overflow_reads_hold_back_reclamation);
+    rb.run("a read after overflow takes a slot again",     &tests_threads_a_read_after_overflow_takes_a_slot_again);
 
     return rb.finish();
 }

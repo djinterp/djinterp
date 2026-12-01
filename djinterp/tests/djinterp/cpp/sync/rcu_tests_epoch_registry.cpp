@@ -94,43 +94,53 @@ bool tests_registry_fresh_slot_is_inactive()
 }
 
 /*
-tests_registry_registers_until_full
-  the pool hands out exactly capacity slots, then reports exhaustion.
+tests_registry_grows_when_full
+  a full registry links in a chunk twice the size of the last.
   Tests the following:
-  - on a capacity-3 registry, three register_thread() calls all succeed
-  - the fourth returns nullptr (all slots in use)
+  - on a registry whose first chunk holds 3, three register_thread() calls take
+    its three slots, all distinct
+  - the fourth succeeds too: a second chunk of 6 is linked in
+  - capacity() is then 9 and chunks() is 2
+  A reader never waits for a slot, and never fails short of running out of
+  memory.
 */
-bool tests_registry_registers_until_full()
+bool tests_registry_grows_when_full()
 {
     epoch_registry registry(3);
 
     std::atomic<std::uint64_t>* a = registry.register_thread();
     std::atomic<std::uint64_t>* b = registry.register_thread();
     std::atomic<std::uint64_t>* c = registry.register_thread();
+    const bool one_chunk = (registry.chunks() == 1);
     std::atomic<std::uint64_t>* d = registry.register_thread();
 
-    const bool three_ok = (a && b && c);
-    const bool full      = (d == NULL);
+    const bool four_ok  = (a && b && c && d);
+    const bool distinct = ( (a != b) && (a != c) && (a != d) &&
+                            (b != c) && (b != d) && (c != d) );
+    const bool grown    = ( one_chunk &&
+                            (registry.chunks() == 2) &&
+                            (registry.capacity() == 9) );
 
-    return (three_ok && full);
+    return (four_ok && distinct && grown);
 }
 
 /*
 tests_registry_unregister_frees_the_slot
-  releasing a slot returns it to the pool.
+  releasing a slot returns it to the pool, before any growth.
   Tests the following:
-  - a full (capacity-1) registry hands back nullptr, but after unregistering the
-    one slot a fresh register_thread() succeeds again
-  Slot reuse is what lets a bounded pool serve threads that come and go.
+  - on a registry whose first chunk holds 1, a slot taken, released and taken
+    again is the same slot
+  - the registry did not grow: capacity() is still 1, chunks() still 1
+  Slot reuse is what lets a registry serve threads that come and go without
+  growing.
 */
 bool tests_registry_unregister_frees_the_slot()
 {
     epoch_registry registry(1);
 
     std::atomic<std::uint64_t>* first = registry.register_thread();
-    std::atomic<std::uint64_t>* full  = registry.register_thread();
 
-    if (!first || full)
+    if (!first)
     {
         return false;
     }
@@ -139,7 +149,9 @@ bool tests_registry_unregister_frees_the_slot()
 
     std::atomic<std::uint64_t>* again = registry.register_thread();
 
-    return (again != NULL);
+    return ( (again == first) &&
+             (registry.capacity() == 1) &&
+             (registry.chunks() == 1) );
 }
 
 /*
@@ -237,23 +249,23 @@ bool tests_registry_idle_slot_does_not_lower_the_minimum()
 
 /*
 tests_registry_capacity_zero_is_handled
-  a zero-capacity registry is inert but well-behaved.
+  a first chunk of 0 is taken as 1.
   Tests the following:
-  - capacity() reports 0
-  - register_thread() returns nullptr (there is nothing to hand out)
+  - capacity() reports 1
+  - register_thread() returns a slot
   - min_active_epoch() returns inactive (no active readers)
-  A degenerate size must not misbehave.
+  A degenerate size must not leave a registry that can't hold a reader.
 */
 bool tests_registry_capacity_zero_is_handled()
 {
     epoch_registry registry(0);
 
-    const bool cap_zero   = (registry.capacity() == 0);
-    const bool no_slot    = (registry.register_thread() == NULL);
+    const bool cap_one    = (registry.capacity() == 1);
+    const bool a_slot     = (registry.register_thread() != NULL);
     const bool min_is_inf =
         (registry.min_active_epoch() == epoch_counter::inactive);
 
-    return (cap_zero && no_slot && min_is_inf);
+    return (cap_one && a_slot && min_is_inf);
 }
 
 /*

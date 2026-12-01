@@ -94,34 +94,32 @@ bool tests_registry_concurrent_registration_is_distinct()
 }
 
 /*
-tests_registry_concurrent_registration_respects_capacity
-  under oversubscription, exactly capacity claims succeed.
+tests_registry_concurrent_registration_grows_to_fit
+  under oversubscription, the registry grows until every claim succeeds.
   Tests the following:
-  - with capacity 2 and 2*k_agents threads all racing to claim, precisely 2
-    register_thread() calls return non-null and the rest get nullptr
-  The pool never over-commits, no matter how many threads contend.
+  - with a first chunk of 2 and 2*k_agents threads all racing to claim, every
+    register_thread() call returns a slot, and no two the same
+  - capacity() is at least the number of claims
+  Two threads that find the registry full at once both try to link a chunk;
+  one wins, the other uses it, and neither waits.
 */
-bool tests_registry_concurrent_registration_respects_capacity()
+bool tests_registry_concurrent_registration_grows_to_fit()
 {
-    const int capacity = 2;
-    const int agents   = k_agents * 2;
+    const int agents = k_agents * 2;
 
-    epoch_registry registry(capacity);
+    epoch_registry registry(2);
 
-    std::atomic<int>         successes(0);
+    std::vector<std::atomic<std::uint64_t>*> slots(agents, NULL);
     std::atomic<bool>        go(false);
     std::vector<std::thread> workers;
 
     for (int i = 0; i < agents; ++i)
     {
         workers.push_back(std::thread(
-            [&registry, &successes, &go]()
+            [&registry, &slots, &go, i]()
             {
                 spin_until(go, k_deadline_ms);
-                if (registry.register_thread() != NULL)
-                {
-                    successes.fetch_add(1);
-                }
+                slots[i] = registry.register_thread();
             }));
     }
 
@@ -131,7 +129,23 @@ bool tests_registry_concurrent_registration_respects_capacity()
         workers[i].join();
     }
 
-    return (successes.load() == capacity);
+    for (int i = 0; i < agents; ++i)
+    {
+        if (!slots[i])
+        {
+            return false;
+        }
+
+        for (int j = 0; j < i; ++j)
+        {
+            if (slots[i] == slots[j])
+            {
+                return false;
+            }
+        }
+    }
+
+    return (registry.capacity() >= static_cast<std::size_t>(agents));
 }
 
 /*
