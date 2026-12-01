@@ -69,13 +69,13 @@ bool d_tests_buffer_common_is_empty(
     // test 1: zero count is empty
     result = D_TEST_CHECK_MSG(_suite,
                               "is_empty_zero",
-                              d_buffer_common_is_empty(0) == true,
+                              d_container_yes(d_buffer_common_is_empty(0)),
                               "Zero count should return true") && result;
 
     // test 2: non-zero count is not empty
     result = D_TEST_CHECK_MSG(_suite,
                               "is_empty_nonzero",
-                              d_buffer_common_is_empty(5) == false,
+                              d_container_code(d_buffer_common_is_empty(5)) == D_CONTAINER_STATUS_NO,
                               "Non-zero count should return false") && result;
 
     return result;
@@ -103,19 +103,19 @@ bool d_tests_buffer_common_is_full(
     // test 1: count < capacity
     result = D_TEST_CHECK_MSG(_suite,
                               "is_full_under",
-                              d_buffer_common_is_full(3, 10) == false,
+                              d_container_code(d_buffer_common_is_full(3, 10)) == D_CONTAINER_STATUS_NO,
                               "count < capacity should return false") && result;
 
     // test 2: count == capacity
     result = D_TEST_CHECK_MSG(_suite,
                               "is_full_equal",
-                              d_buffer_common_is_full(10, 10) == true,
+                              d_container_yes(d_buffer_common_is_full(10, 10)),
                               "count == capacity should return true") && result;
 
     // test 3: count > capacity (edge case)
     result = D_TEST_CHECK_MSG(_suite,
                               "is_full_over",
-                              d_buffer_common_is_full(15, 10) == true,
+                              d_container_yes(d_buffer_common_is_full(15, 10)),
                               "count > capacity should return true") && result;
 
     return result;

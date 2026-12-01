@@ -118,6 +118,7 @@ TABLE OF CONTENTS
 #include "../../memory/dmemory.h"
 #include "../container.h"
 #include "./array_common.h"
+#include "../container_codes.h"  // dj_container_status_t
 
 
 #if D_ENV_PP_HAS_VARIADIC_MACROS
@@ -174,269 +175,300 @@ struct dj_array_s
 
 
 // `dj_array` creation functions
-struct dj_array* d_array_new(
+dj_container_status_t d_array_new(
     size_t _element_size,
-    size_t _initial_size
+    size_t _initial_size,
+    struct dj_array** _out
 );
-struct dj_array* d_array_new_default_size(
-    size_t _element_size
+dj_container_status_t d_array_new_default_size(
+    size_t _element_size,
+    struct dj_array** _out
 );
-struct dj_array* d_array_new_from_arr(
+dj_container_status_t d_array_new_from_arr(
     size_t      _element_size,
     const void* _source,
-    size_t      _source_count
+    size_t      _source_count,
+    struct dj_array** _out
 );
-struct dj_array* d_array_new_from_args(
+dj_container_status_t d_array_new_from_args(
     size_t _element_size,
     size_t _arg_count,
+    struct dj_array** _out,
     ...
 );
-struct dj_array* d_array_new_copy(
+dj_container_status_t d_array_new_copy(
     const struct dj_array* _other,
-    size_t                 _element_size
+    size_t                 _element_size,
+    struct dj_array**      _out
 );
-struct dj_array* d_array_new_copy_reverse(
+dj_container_status_t d_array_new_copy_reverse(
     const struct dj_array* _other,
     size_t                 _element_size,
     dj_index               _start,
-    dj_index               _end
+    dj_index               _end,
+    struct dj_array**      _out
 );
-struct dj_array* d_array_new_copy_range(
+dj_container_status_t d_array_new_copy_range(
     const struct dj_array* _other,
     size_t                 _element_size,
     dj_index               _start,
-    dj_index               _end
+    dj_index               _end,
+    struct dj_array**      _out
 );
-struct dj_array* d_array_new_copy_range_reverse(
+dj_container_status_t d_array_new_copy_range_reverse(
     const struct dj_array* _other,
     size_t                 _element_size,
     dj_index               _start,
-    dj_index               _end
+    dj_index               _end,
+    struct dj_array**      _out
 );
-struct dj_array* d_array_new_fill(
+dj_container_status_t d_array_new_fill(
     size_t      _element_size,
     size_t      _initial_size,
-    const void* _value
+    const void* _value,
+    struct dj_array** _out
 );
-struct dj_array* d_array_new_merge(
+dj_container_status_t d_array_new_merge(
     size_t _element_size,
     size_t _count,
+    struct dj_array** _out,
     ...
 );
-struct dj_array* d_array_new_slice(
-    const struct dj_array* _other,
-    size_t                 _element_size,
-    dj_index               _start
-);
-struct dj_array* d_array_new_slice_reverse(
-    const struct dj_array* _other,
-    size_t                 _element_size,
-    dj_index               _start
-);
-struct dj_array* d_array_new_slice_range(
+dj_container_status_t d_array_new_slice(
     const struct dj_array* _other,
     size_t                 _element_size,
     dj_index               _start,
-    dj_index               _end
+    struct dj_array**      _out
 );
-struct dj_array* d_array_new_slice_range_reverse(
+dj_container_status_t d_array_new_slice_reverse(
     const struct dj_array* _other,
     size_t                 _element_size,
     dj_index               _start,
-    dj_index               _end
+    struct dj_array**      _out
+);
+dj_container_status_t d_array_new_slice_range(
+    const struct dj_array* _other,
+    size_t                 _element_size,
+    dj_index               _start,
+    dj_index               _end,
+    struct dj_array**      _out
+);
+dj_container_status_t d_array_new_slice_range_reverse(
+    const struct dj_array* _other,
+    size_t                 _element_size,
+    dj_index               _start,
+    dj_index               _end,
+    struct dj_array**      _out
 );
 
 // `dj_array_s` creation functions
-struct dj_array_s* d_array_s_new(
+dj_container_status_t d_array_s_new(
     size_t _element_size,
-    size_t _initial_size
+    size_t _initial_size,
+    struct dj_array_s** _out
 );
-struct dj_array_s* d_array_s_new_default_size(
-    size_t _element_size
+dj_container_status_t d_array_s_new_default_size(
+    size_t _element_size,
+    struct dj_array_s** _out
 );
-struct dj_array_s* d_array_s_new_from_arr(
+dj_container_status_t d_array_s_new_from_arr(
     size_t      _element_size,
     const void* _source,
-    size_t      _source_count
+    size_t      _source_count,
+    struct dj_array_s** _out
 );
-struct dj_array_s* d_array_s_new_from_args(
+dj_container_status_t d_array_s_new_from_args(
     size_t _element_size,
     size_t _arg_count,
+    struct dj_array_s** _out,
     ...
 );
-struct dj_array_s* d_array_s_new_copy(
+dj_container_status_t d_array_s_new_copy(
     const struct dj_array* _other,
-    size_t                 _element_size
+    size_t                 _element_size,
+    struct dj_array_s**    _out
 );
-struct dj_array_s* d_array_s_new_copy_reverse(
+dj_container_status_t d_array_s_new_copy_reverse(
     const struct dj_array* _other,
     size_t                 _element_size,
     dj_index               _start,
-    dj_index               _end
+    dj_index               _end,
+    struct dj_array_s**    _out
 );
-struct dj_array_s* d_array_s_new_copy_range(
+dj_container_status_t d_array_s_new_copy_range(
     const struct dj_array* _other,
     size_t                 _element_size,
     dj_index               _start,
-    dj_index               _end
+    dj_index               _end,
+    struct dj_array_s**    _out
 );
-struct dj_array_s* d_array_s_new_copy_range_reverse(
+dj_container_status_t d_array_s_new_copy_range_reverse(
     const struct dj_array* _other,
     size_t                 _element_size,
     dj_index               _start,
-    dj_index               _end
+    dj_index               _end,
+    struct dj_array_s**    _out
 );
-struct dj_array_s* d_array_s_new_fill(
+dj_container_status_t d_array_s_new_fill(
     size_t      _element_size,
     size_t      _initial_size,
-    const void* _value
+    const void* _value,
+    struct dj_array_s** _out
 );
-struct dj_array_s* d_array_s_new_merge(
+dj_container_status_t d_array_s_new_merge(
     size_t _element_size,
     size_t _count,
+    struct dj_array_s** _out,
     ...
 );
-struct dj_array_s* d_array_s_new_slice(
-    const struct dj_array* _other,
-    size_t                 _element_size,
-    dj_index               _start
-);
-struct dj_array_s* d_array_s_new_slice_reverse(
-    const struct dj_array* _other,
-    size_t                 _element_size,
-    dj_index               _start
-);
-struct dj_array_s* d_array_s_new_slice_range(
+dj_container_status_t d_array_s_new_slice(
     const struct dj_array* _other,
     size_t                 _element_size,
     dj_index               _start,
-    dj_index               _end
+    struct dj_array_s**    _out
 );
-struct dj_array_s* d_array_s_new_slice_range_reverse(
+dj_container_status_t d_array_s_new_slice_reverse(
     const struct dj_array* _other,
     size_t                 _element_size,
     dj_index               _start,
-    dj_index               _end
+    struct dj_array_s**    _out
+);
+dj_container_status_t d_array_s_new_slice_range(
+    const struct dj_array* _other,
+    size_t                 _element_size,
+    dj_index               _start,
+    dj_index               _end,
+    struct dj_array_s**    _out
+);
+dj_container_status_t d_array_s_new_slice_range_reverse(
+    const struct dj_array* _other,
+    size_t                 _element_size,
+    dj_index               _start,
+    dj_index               _end,
+    struct dj_array_s**    _out
 );
 
 // `dj_array` manipulation functions
-bool d_array_append_element(
+dj_container_status_t d_array_append_element(
     struct dj_array* _array,
     size_t           _element_size,
     const void*      _element
 );
-bool d_array_append_elements(
+dj_container_status_t d_array_append_elements(
     struct dj_array* _array,
     size_t           _element_size,
     const void*      _elements,
     size_t           _count
 );
-bool d_array_append_array(
+dj_container_status_t d_array_append_array(
     struct dj_array* _array,
     size_t           _element_size,
     const void*      _elements,
     size_t           _count,
     dj_index         _index
 );
-bool d_array_contains(
+dj_container_status_t d_array_contains(
     const struct dj_array* _array,
     size_t                 _element_size,
     const void*            _value
 );
-bool d_array_fill(
+dj_container_status_t d_array_fill(
     struct dj_array* _array,
     size_t           _element_size,
     const void*      _fill_element
 );
-ssize_t d_array_find(
+dj_container_status_t d_array_find(
     struct dj_array* _array,
     size_t           _element_size,
-    const void*      _value
+    const void*      _value,
+    size_t*          _out
 );
-bool d_array_insert_element(
+dj_container_status_t d_array_insert_element(
     struct dj_array* _array,
     size_t           _element_size,
     const void*      _element,
     dj_index         _index
 );
-bool d_array_insert_elements(
+dj_container_status_t d_array_insert_elements(
     struct dj_array* _array,
     size_t           _element_size,
     const void*      _elements,
     size_t           _count,
     dj_index         _index
 );
-bool d_array_insert_array(
+dj_container_status_t d_array_insert_array(
     struct dj_array*       _destination,
     size_t                 _element_size,
     const struct dj_array* _source,
     dj_index               _index
 );
-bool d_array_is_empty(
+dj_container_status_t d_array_is_empty(
     const struct dj_array* _array
 );
-bool d_array_prepend_element(
+dj_container_status_t d_array_prepend_element(
     struct dj_array* _array,
     size_t           _element_size,
     const void*      _element
 );
-bool d_array_prepend_elements(
+dj_container_status_t d_array_prepend_elements(
     struct dj_array* _array,
     size_t           _element_size,
     const void*      _elements,
     size_t           _count
 );
-bool d_array_prepend_array(
+dj_container_status_t d_array_prepend_array(
     struct dj_array*       _destination,
     size_t                 _element_size,
     const struct dj_array* _source
 );
-bool d_array_resize_amount(
+dj_container_status_t d_array_resize_amount(
     struct dj_array* _array,
     size_t           _element_size,
     ssize_t          _amount
 );
-bool d_array_resize_factor(
+dj_container_status_t d_array_resize_factor(
     struct dj_array* _array,
     size_t           _element_size,
     double           _factor
 );
-bool d_array_reverse(
+dj_container_status_t d_array_reverse(
     struct dj_array* _array,
     size_t           _element_size
 );
-bool d_array_shift_left(
+dj_container_status_t d_array_shift_left(
     struct dj_array* _array,
     size_t           _element_size,
     size_t           _amount
 );
-bool d_array_shift_left_circular(
+dj_container_status_t d_array_shift_left_circular(
     struct dj_array* _array,
     size_t           _element_size,
     size_t           _amount
 );
-bool d_array_shift_right(
+dj_container_status_t d_array_shift_right(
     struct dj_array* _array,
     size_t           _element_size,
     size_t           _amount
 );
-bool d_array_shift_right_circular(
+dj_container_status_t d_array_shift_right_circular(
     struct dj_array* _array,
     size_t           _element_size,
     size_t           _amount
 );
-void* d_array_slice(
+dj_container_status_t d_array_slice(
     void*    _source,
     size_t   _length,
-    dj_index index,
-    size_t   _element_size
+    dj_index _index,
+    size_t   _element_size,
+    void**   _out
 );
-void* d_array_slice_range(
+dj_container_status_t d_array_slice_range(
     void*    _source,
     size_t   _length,
     dj_index _start,
     dj_index _end,
-    size_t   _element_size
+    size_t   _element_size,
+    void**   _out
 );
 void d_array_sort(
     struct dj_array* _array,

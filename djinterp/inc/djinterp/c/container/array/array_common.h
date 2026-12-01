@@ -22,6 +22,7 @@
 #include "../../djinterp.h"
 #include "../../memory/dmemory.h"
 #include "../container.h"
+#include "../container_codes.h"  // dj_container_status_t
 
 
 #ifndef D_ARRAY_DEFAULT_CAPACITY
@@ -35,34 +36,34 @@
 
 // I.    creation and initialization
 // I.    creation and initialization
-bool d_array_common_init_sized(
+dj_container_status_t d_array_common_init_sized(
     void**  _destination,
     size_t* _count,
     size_t  _element_size,
     size_t  _size
 );
-bool d_array_common_init_from_array(
+dj_container_status_t d_array_common_init_from_array(
     void**      _destination,
     size_t*     _count,
     size_t      _element_size,
     const void* _source,
     size_t      _source_count
 );
-bool d_array_common_init_from_args(
+dj_container_status_t d_array_common_init_from_args(
     void**  _destination,
     size_t* _count,
     size_t  _element_size,
     size_t  _arg_count,
     va_list _args
 );
-bool d_array_common_init_copy(
+dj_container_status_t d_array_common_init_copy(
     void**      _destination,
     size_t*     _count,
     size_t      _element_size,
     const void* _source,
     size_t      _source_count
 );
-bool d_array_common_init_copy_reverse(
+dj_container_status_t d_array_common_init_copy_reverse(
     void**      _destination,
     size_t*     _count,
     size_t      _element_size,
@@ -71,7 +72,7 @@ bool d_array_common_init_copy_reverse(
     dj_index    _start,
     dj_index    _end
 );
-bool d_array_common_init_copy_range(
+dj_container_status_t d_array_common_init_copy_range(
     void**      _destination,
     size_t*     _count,
     size_t      _element_size,
@@ -80,7 +81,7 @@ bool d_array_common_init_copy_range(
     dj_index    _start,
     dj_index    _end
 );
-bool d_array_common_init_copy_range_reverse(
+dj_container_status_t d_array_common_init_copy_range_reverse(
     void**      _destination,
     size_t*     _count,
     size_t      _element_size,
@@ -89,14 +90,14 @@ bool d_array_common_init_copy_range_reverse(
     dj_index    _start,
     dj_index    _end
 );
-bool d_array_common_init_fill(
+dj_container_status_t d_array_common_init_fill(
     void**      _destination,
     size_t*     _count,
     size_t      _element_size,
     size_t      _size,
     const void* _value
 );
-bool d_array_common_init_slice(
+dj_container_status_t d_array_common_init_slice(
     void**       _destination,
     size_t*      _count,
     size_t       _element_size,
@@ -104,14 +105,14 @@ bool d_array_common_init_slice(
     size_t       _source_count,
     dj_index     _start
 );
-bool d_array_common_init_slice_reverse(
+dj_container_status_t d_array_common_init_slice_reverse(
     void**       _destination,
     size_t*      _count,
     size_t       _element_size,
     const void** _source,
     size_t       _source_count
 );
-bool d_array_common_init_slice_range(
+dj_container_status_t d_array_common_init_slice_range(
     void**       _destination,
     size_t*      _count,
     size_t       _element_size,
@@ -120,7 +121,7 @@ bool d_array_common_init_slice_range(
     dj_index     _start,
     dj_index     _end
 );
-bool d_array_common_init_slice_range_reverse(
+dj_container_status_t d_array_common_init_slice_range_reverse(
     void**       _destination,
     size_t*      _count,
     size_t       _element_size,
@@ -129,32 +130,33 @@ bool d_array_common_init_slice_range_reverse(
     dj_index     _start,
     dj_index     _end
 );
-void* d_array_common_alloc(
-    size_t _element_size
+dj_container_status_t d_array_common_alloc(
+    size_t _element_size,
+    void** _out
 );
 
 // II.   insertion and removal
-bool d_array_common_append_element(
+dj_container_status_t d_array_common_append_element(
     void**      _elements,
     size_t*     _count,
     size_t      _element_size,
     const void* _value
 );
-bool d_array_common_append_elements(
+dj_container_status_t d_array_common_append_elements(
     void**      _elements,
     size_t*     _count,
     size_t      _element_size,
     const void* _value,
     size_t      _source_count
 );
-bool d_array_common_insert_element(
+dj_container_status_t d_array_common_insert_element(
     void**      _elements,
     size_t*     _count,
     size_t      _element_size,
     const void* _value,
     dj_index    _index
 );
-bool d_array_common_insert_elements(
+dj_container_status_t d_array_common_insert_elements(
     void**      _elements,
     size_t*     _count,
     size_t      _element_size,
@@ -162,13 +164,13 @@ bool d_array_common_insert_elements(
     size_t      _source_count,
     dj_index    _index
 );
-bool d_array_common_prepend_element(
+dj_container_status_t d_array_common_prepend_element(
     void**      _elements,
     size_t*     _count,
     size_t      _element_size,
     const void* _value
 );
-bool d_array_common_prepend_elements(
+dj_container_status_t d_array_common_prepend_elements(
     void**      _elements,
     size_t*     _count,
     size_t      _element_size,
@@ -177,38 +179,40 @@ bool d_array_common_prepend_elements(
 );
 
 // III.  search
-bool d_array_common_contains(
+dj_container_status_t d_array_common_contains(
     void*         _elements,
     size_t        _count,
     size_t        _element_size,
     const void*   _value,
     fn_comparator _comparator
 );
-ssize_t d_array_common_find(
+dj_container_status_t d_array_common_find(
     const void*   _elements,
     size_t        _count,
     size_t        _element_size,
     const void*   _value,
-    fn_comparator _comparator
+    fn_comparator _comparator,
+    size_t*       _out
 );
-ssize_t d_array_common_find_closest(
+dj_container_status_t d_array_common_find_closest(
     const void*   _elements,
     size_t        _count,
     size_t        _element_size,
     const void*   _value,
-    fn_comparator _comparator
+    fn_comparator _comparator,
+    size_t*       _out
 );
 
 // IV.   capacity and state queries
 size_t d_array_common_calc_capacity(
     size_t _requested_size
 );
-bool d_array_common_is_valid_resize_amount(
+dj_container_status_t d_array_common_is_valid_resize_amount(
     size_t  _count,
     ssize_t _amount,
     size_t* _result
 );
-bool d_array_common_is_valid_resize_factor(
+dj_container_status_t d_array_common_is_valid_resize_factor(
     size_t  _count,
     double  _factor,
     double* _result,
@@ -222,42 +226,44 @@ int d_array_common_fill(
     size_t      _element_size,
     const void* _fill_value
 );
-ssize_t d_array_common_resize_amount(
+dj_container_status_t d_array_common_resize_amount(
     void*   _elements,
     size_t  _count,
     size_t  _element_size,
-    ssize_t _amount
+    ssize_t _amount,
+    size_t* _out
 );
-ssize_t d_array_common_resize_factor(
+dj_container_status_t d_array_common_resize_factor(
     void*  _elements,
     size_t _count,
     size_t _element_size,
-    double _factor
+    double _factor,
+    size_t* _out
 );
-bool d_array_common_reverse(
+dj_container_status_t d_array_common_reverse(
     void*  _elements,
     size_t _count,
     size_t _element_size
 );
-bool d_array_common_shift_left(
+dj_container_status_t d_array_common_shift_left(
     void*  _elements,
     size_t _count,
     size_t _element_size,
     size_t _amount
 );
-bool d_array_common_shift_left_circular(
+dj_container_status_t d_array_common_shift_left_circular(
     void*  _elements,
     size_t _count,
     size_t _element_size,
     size_t _amount
 );
-bool d_array_common_shift_right(
+dj_container_status_t d_array_common_shift_right(
     void*  _elements,
     size_t _count,
     size_t _element_size,
     size_t _amount
 );
-bool d_array_common_shift_right_circular(
+dj_container_status_t d_array_common_shift_right_circular(
     void*  _elements,
     size_t _count,
     size_t _element_size,

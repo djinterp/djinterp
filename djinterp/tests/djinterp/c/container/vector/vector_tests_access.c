@@ -35,18 +35,18 @@ bool d_tests_vector_at(
     result = true;
 
     // test 1: NULL vector returns NULL
-    ptr    = d_vector_at(NULL, 0);
+    (void)d_vector_at(NULL, 0, &ptr);
     result = D_TEST_CHECK_MSG(_suite,
                               "at_null_vector",
                               ptr == NULL,
                               "NULL vector should return NULL") && result;
 
     // test 2: empty vector returns NULL
-    vec = d_vector_new(sizeof(int), 10);
+    (void)d_vector_new(sizeof(int), 10, &vec);
 
     if (vec)
     {
-        ptr    = d_vector_at(vec, 0);
+        (void)d_vector_at(vec, 0, &ptr);
         result = D_TEST_CHECK_MSG(_suite,
                                   "at_empty_vector",
                                   ptr == NULL,
@@ -56,25 +56,25 @@ bool d_tests_vector_at(
     }
 
     // test 3: valid positive index
-    vec = d_vector_new_from_args(sizeof(int), 3, 100, 200, 300);
+    (void)d_vector_new_from_args(sizeof(int), 3, &vec, 100, 200, 300);
 
     if (vec)
     {
-        ptr    = d_vector_at(vec, 1);
+        (void)d_vector_at(vec, 1, &ptr);
         result = D_TEST_CHECK_MSG(_suite,
                                   "at_positive_index",
                                   ptr != NULL && *(int*)ptr == 200,
                                   "Index 1 should return pointer to 200") && result;
 
         // test 4: valid negative index
-        ptr    = d_vector_at(vec, -1);
+        (void)d_vector_at(vec, -1, &ptr);
         result = D_TEST_CHECK_MSG(_suite,
                                   "at_negative_index",
                                   ptr != NULL && *(int*)ptr == 300,
                                   "Index -1 should return pointer to 300") && result;
 
         // test 5: out-of-bounds returns NULL
-        ptr    = d_vector_at(vec, 10);
+        (void)d_vector_at(vec, 10, &ptr);
         result = D_TEST_CHECK_MSG(_suite,
                                   "at_out_of_bounds",
                                   ptr == NULL,
@@ -108,18 +108,18 @@ bool d_tests_vector_front(
     result = true;
 
     // test 1: NULL vector returns NULL
-    ptr    = d_vector_front(NULL);
+    (void)d_vector_front(NULL, &ptr);
     result = D_TEST_CHECK_MSG(_suite,
                               "front_null_vector",
                               ptr == NULL,
                               "NULL vector should return NULL") && result;
 
     // test 2: empty vector returns NULL
-    vec = d_vector_new(sizeof(int), 10);
+    (void)d_vector_new(sizeof(int), 10, &vec);
 
     if (vec)
     {
-        ptr    = d_vector_front(vec);
+        (void)d_vector_front(vec, &ptr);
         result = D_TEST_CHECK_MSG(_suite,
                                   "front_empty_vector",
                                   ptr == NULL,
@@ -129,11 +129,11 @@ bool d_tests_vector_front(
     }
 
     // test 3: valid front access
-    vec = d_vector_new_from_args(sizeof(int), 3, 111, 222, 333);
+    (void)d_vector_new_from_args(sizeof(int), 3, &vec, 111, 222, 333);
 
     if (vec)
     {
-        ptr    = d_vector_front(vec);
+        (void)d_vector_front(vec, &ptr);
         result = D_TEST_CHECK_MSG(_suite,
                                   "front_valid",
                                   ptr != NULL && *(int*)ptr == 111,
@@ -167,18 +167,18 @@ bool d_tests_vector_back(
     result = true;
 
     // test 1: NULL vector returns NULL
-    ptr    = d_vector_back(NULL);
+    (void)d_vector_back(NULL, &ptr);
     result = D_TEST_CHECK_MSG(_suite,
                               "back_null_vector",
                               ptr == NULL,
                               "NULL vector should return NULL") && result;
 
     // test 2: empty vector returns NULL
-    vec = d_vector_new(sizeof(int), 10);
+    (void)d_vector_new(sizeof(int), 10, &vec);
 
     if (vec)
     {
-        ptr    = d_vector_back(vec);
+        (void)d_vector_back(vec, &ptr);
         result = D_TEST_CHECK_MSG(_suite,
                                   "back_empty_vector",
                                   ptr == NULL,
@@ -188,11 +188,11 @@ bool d_tests_vector_back(
     }
 
     // test 3: valid back access
-    vec = d_vector_new_from_args(sizeof(int), 3, 111, 222, 333);
+    (void)d_vector_new_from_args(sizeof(int), 3, &vec, 111, 222, 333);
 
     if (vec)
     {
-        ptr    = d_vector_back(vec);
+        (void)d_vector_back(vec, &ptr);
         result = D_TEST_CHECK_MSG(_suite,
                                   "back_valid",
                                   ptr != NULL && *(int*)ptr == 333,
@@ -225,18 +225,18 @@ bool d_tests_vector_data(
     result = true;
 
     // test 1: NULL vector returns NULL
-    ptr    = d_vector_data(NULL);
+    (void)d_vector_data(NULL, &ptr);
     result = D_TEST_CHECK_MSG(_suite,
                               "data_null_vector",
                               ptr == NULL,
                               "NULL vector should return NULL") && result;
 
     // test 2: valid data access
-    vec = d_vector_new_from_args(sizeof(int), 3, 1, 2, 3);
+    (void)d_vector_new_from_args(sizeof(int), 3, &vec, 1, 2, 3);
 
     if (vec)
     {
-        ptr    = d_vector_data(vec);
+        (void)d_vector_data(vec, &ptr);
         result = D_TEST_CHECK_MSG(_suite,
                                   "data_valid",
                                   ptr == vec->elements,
@@ -273,24 +273,24 @@ bool d_tests_vector_get(
     // test 1: NULL vector should fail
     result = D_TEST_CHECK_MSG(_suite,
                               "get_null_vector",
-                              d_vector_get(NULL, 0, &out_value) == D_FAILURE,
+                              d_container_code(d_vector_get(NULL, 0, &out_value)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     // test 2: NULL out_value should fail
-    vec = d_vector_new_from_args(sizeof(int), 3, 10, 20, 30);
+    (void)d_vector_new_from_args(sizeof(int), 3, &vec, 10, 20, 30);
 
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "get_null_out",
-                                  d_vector_get(vec, 0, NULL) == D_FAILURE,
+                                  d_container_code(d_vector_get(vec, 0, NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL out_value should return D_FAILURE") && result;
 
         // test 3: successful get
         out_value = 0;
         result    = D_TEST_CHECK_MSG(_suite,
                                      "get_success",
-                                     d_vector_get(vec, 1, &out_value) == D_SUCCESS,
+                                     d_container_ok(d_vector_get(vec, 1, &out_value)),
                                      "Get should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -302,7 +302,7 @@ bool d_tests_vector_get(
         out_value = 0;
         result    = D_TEST_CHECK_MSG(_suite,
                                      "get_negative",
-                                     d_vector_get(vec, -1, &out_value) == D_SUCCESS && out_value == 30,
+                                     d_container_ok(d_vector_get(vec, -1, &out_value)) && out_value == 30,
                                      "Get with -1 should return 30") && result;
 
         d_vector_free(vec);
@@ -337,24 +337,24 @@ bool d_tests_vector_set(
     value  = 42;
     result = D_TEST_CHECK_MSG(_suite,
                               "set_null_vector",
-                              d_vector_set(NULL, 0, &value) == D_FAILURE,
+                              d_container_code(d_vector_set(NULL, 0, &value)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     // test 2: NULL value should fail
-    vec = d_vector_new_from_args(sizeof(int), 3, 10, 20, 30);
+    (void)d_vector_new_from_args(sizeof(int), 3, &vec, 10, 20, 30);
 
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_null_value",
-                                  d_vector_set(vec, 0, NULL) == D_FAILURE,
+                                  d_container_code(d_vector_set(vec, 0, NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL value should return D_FAILURE") && result;
 
         // test 3: successful set
         value  = 999;
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_success",
-                                  d_vector_set(vec, 1, &value) == D_SUCCESS,
+                                  d_container_ok(d_vector_set(vec, 1, &value)),
                                   "Set should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -366,7 +366,7 @@ bool d_tests_vector_set(
         value  = 888;
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_negative",
-                                  d_vector_set(vec, -1, &value) == D_SUCCESS,
+                                  d_container_ok(d_vector_set(vec, -1, &value)),
                                   "Set with negative index should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,

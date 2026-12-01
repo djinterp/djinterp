@@ -43,7 +43,7 @@ bool d_tests_array_filter_result_data(
                                     D_TEST_ARRAY_FILTER_DATA_SIZE,
                                     sizeof(int),
                                     5);
-    ptr = d_contiguous_filter_result_data(&res);
+    (void)d_contiguous_filter_result_data(&res, &ptr);
 
     result = D_TEST_CHECK_MSG(_suite,
                               "result_data_valid",
@@ -57,7 +57,7 @@ bool d_tests_array_filter_result_data(
                                     D_TEST_ARRAY_FILTER_DATA_SIZE,
                                     sizeof(int),
                                     0);
-    ptr = d_contiguous_filter_result_data(&res);
+    (void)d_contiguous_filter_result_data(&res, &ptr);
 
     result = D_TEST_CHECK_MSG(_suite,
                               "result_data_empty",
@@ -67,7 +67,7 @@ bool d_tests_array_filter_result_data(
     d_contiguous_filter_result_free(&res);
 
     // test 3: NULL result pointer
-    ptr = d_contiguous_filter_result_data(NULL);
+    (void)d_contiguous_filter_result_data(NULL, &ptr);
 
     result = D_TEST_CHECK_MSG(_suite,
                               "result_data_null",
@@ -170,7 +170,7 @@ bool d_tests_array_filter_result_ok(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "result_ok_success",
-                              d_contiguous_filter_result_ok(&res) == true,
+                              d_container_yes(d_contiguous_filter_result_ok(&res)),
                               "result_ok should be true for successful operation") && result;
 
     d_contiguous_filter_result_free(&res);
@@ -183,7 +183,7 @@ bool d_tests_array_filter_result_ok(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "result_ok_empty",
-                              d_contiguous_filter_result_ok(&res) == true,
+                              d_container_yes(d_contiguous_filter_result_ok(&res)),
                               "result_ok should be true for empty (non-error) result") && result;
 
     d_contiguous_filter_result_free(&res);
@@ -197,7 +197,7 @@ bool d_tests_array_filter_result_ok(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "result_ok_error",
-                              d_contiguous_filter_result_ok(&res) == false,
+                              d_container_code(d_contiguous_filter_result_ok(&res)) == D_CONTAINER_STATUS_NO,
                               "result_ok should be false for error result") && result;
 
     d_contiguous_filter_result_free(&res);
@@ -205,7 +205,7 @@ bool d_tests_array_filter_result_ok(
     // test 4: NULL pointer -> false
     result = D_TEST_CHECK_MSG(_suite,
                               "result_ok_null",
-                              d_contiguous_filter_result_ok(NULL) == false,
+                              d_container_code(d_contiguous_filter_result_ok(NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "result_ok(NULL) should be false") && result;
 
     return result;
@@ -245,7 +245,7 @@ bool d_tests_array_filter_result_release(
                                     4);
 
     out_count = 0;
-    released = d_contiguous_filter_result_release(&res, &out_count);
+    (void)d_contiguous_filter_result_release(&res, &out_count, &released);
 
     result = D_TEST_CHECK_MSG(_suite,
                               "release_returns_data",
@@ -278,7 +278,7 @@ bool d_tests_array_filter_result_release(
     }
 
     // test 4: NULL result
-    released = d_contiguous_filter_result_release(NULL, &out_count);
+    (void)d_contiguous_filter_result_release(NULL, &out_count, &released);
 
     result = D_TEST_CHECK_MSG(_suite,
                               "release_null",
@@ -291,7 +291,7 @@ bool d_tests_array_filter_result_release(
                                     sizeof(int),
                                     2);
 
-    released = d_contiguous_filter_result_release(&res, NULL);
+    (void)d_contiguous_filter_result_release(&res, NULL, &released);
 
     result = D_TEST_CHECK_MSG(_suite,
                               "release_null_out_count",

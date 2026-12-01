@@ -8,8 +8,12 @@
 * d_vector_common_reserve (SIZE_MAX / 16 + 2 elements of 16 bytes wrapped to
 * 16, realloc shrank the buffer and the vector recorded the capacity asked
 * for, so the second push_back wrote past it). Each now refuses a size that
-* does not fit, through d_ckd_mul (c/dckdint.h). This harness holds both to
-* that, and checks that ordinary calls still work; built with
+* does not fit, through d_ckd_mul (c/dckdint.h). A third, found reading the
+* containers' codes on 2026.11.28: d_array_common_insert_elements read its
+* index against the grown count, so -1, or an index past the old end, placed
+* the batch past the end of the buffer it had grown; it now reads the index
+* against the count it has. This harness holds all three to that, and checks
+* that ordinary calls still work; built with
 * -fsanitize=address it also proves nothing is written out of bounds. A
 * standalone program, as the other tests not yet in DTest are
 * (docs/tests/unintegrated/README.html): it prints a line per failed check, ends
@@ -85,22 +89,22 @@ d_tests_overflow_fill(void)
     bool           made;
 
     // the audit's call: SIZE_MAX / 2 + 2 elements of 2 bytes
-    made = d_array_common_init_fill(&data, &count, sizeof(value),
-                                    (D_TESTS_OVERFLOW_MAX / 2u) + 2u, &value);
+    made = d_container_ok(d_array_common_init_fill(&data, &count, sizeof(value),
+                                    (D_TESTS_OVERFLOW_MAX / 2u) + 2u, &value));
     D_TESTS_OVERFLOW_CHECK(!made);
     D_TESTS_OVERFLOW_CHECK(data == NULL);
     D_TESTS_OVERFLOW_CHECK(count == 0);
 
     // the largest count, of the smallest element that can wrap
     count = 99;
-    made  = d_array_common_init_fill(&data, &count, 2u,
-                                     D_TESTS_OVERFLOW_MAX, &value);
+    made  = d_container_ok(d_array_common_init_fill(&data, &count, 2u,
+                                     D_TESTS_OVERFLOW_MAX, &value));
     D_TESTS_OVERFLOW_CHECK(!made);
     D_TESTS_OVERFLOW_CHECK(data == NULL);
     D_TESTS_OVERFLOW_CHECK(count == 0);
 
     // an ordinary fill still works, element by element
-    made = d_array_common_init_fill(&data, &count, sizeof(value), 5u, &value);
+    made = d_container_ok(d_array_common_init_fill(&data, &count, sizeof(value), 5u, &value));
     D_TESTS_OVERFLOW_CHECK(made);
     D_TESTS_OVERFLOW_CHECK(count == 5u);
     D_TESTS_OVERFLOW_CHECK(data != NULL);
@@ -137,21 +141,21 @@ d_tests_overflow_reserve(void)
 
     memset(&value, 0x5A, sizeof(value));
 
-    D_TESTS_OVERFLOW_CHECK(d_vector_common_init(&elements, &count, &capacity,
-                                                sizeof(value), 4u));
+    D_TESTS_OVERFLOW_CHECK(d_container_ok(d_vector_common_init(&elements, &count, &capacity,
+                                                sizeof(value), 4u)));
     before = elements;
 
     // the audit's call: SIZE_MAX / 16 + 2 elements of 16 bytes
-    reserved = d_vector_common_reserve(&elements, count, &capacity,
+    reserved = d_container_ok(d_vector_common_reserve(&elements, count, &capacity,
                                        sizeof(value),
-                                       (D_TESTS_OVERFLOW_MAX / 16u) + 2u);
+                                       (D_TESTS_OVERFLOW_MAX / 16u) + 2u));
     D_TESTS_OVERFLOW_CHECK(!reserved);
     D_TESTS_OVERFLOW_CHECK(elements == before);
     D_TESTS_OVERFLOW_CHECK(capacity == 4u);
 
     // the largest capacity
-    reserved = d_vector_common_reserve(&elements, count, &capacity,
-                                       sizeof(value), D_TESTS_OVERFLOW_MAX);
+    reserved = d_container_ok(d_vector_common_reserve(&elements, count, &capacity,
+                                       sizeof(value), D_TESTS_OVERFLOW_MAX));
     D_TESTS_OVERFLOW_CHECK(!reserved);
     D_TESTS_OVERFLOW_CHECK(capacity == 4u);
 
@@ -162,22 +166,72 @@ d_tests_overflow_reserve(void)
 
         for (i = 0; i < 6u; ++i)
         {
-            D_TESTS_OVERFLOW_CHECK(d_vector_common_push_back(&elements,
+            D_TESTS_OVERFLOW_CHECK(d_container_ok(d_vector_common_push_back(&elements,
                                                              &count,
                                                              &capacity,
                                                              sizeof(value),
-                                                             &value));
+                                                             &value)));
         }
     }
     D_TESTS_OVERFLOW_CHECK(count == 6u);
     D_TESTS_OVERFLOW_CHECK(capacity >= 6u);
 
     // an ordinary reserve still works
-    reserved = d_vector_common_reserve(&elements, count, &capacity,
-                                       sizeof(value), 64u);
+    reserved = d_container_ok(d_vector_common_reserve(&elements, count, &capacity,
+                                       sizeof(value), 64u));
     D_TESTS_OVERFLOW_CHECK(reserved);
     D_TESTS_OVERFLOW_CHECK(capacity == 64u);
 
+    free(elements);
+
+    return;
+}
+
+
+// d_tests_overflow_insert
+//   group: d_array_common_insert_elements places a batch before the element
+// its index names, -1 included, and refuses an index past the end, leaving
+// the array as it was; the end position appends.
+static void
+d_tests_overflow_insert(void)
+{
+    static const int data[3]   = { 1, 2, 3 };
+    static const int batch[2]  = { 8, 9 };
+    static const int before[5] = { 1, 2, 8, 9, 3 };
+    static const int after[5]  = { 1, 2, 3, 8, 9 };
+    void*            elements;
+    size_t           count;
+
+    // -1: before the last element, inside the buffer
+    elements = NULL;
+    count    = 0;
+    D_TESTS_OVERFLOW_CHECK(d_container_ok(d_array_common_init_from_array(
+        &elements, &count, sizeof(int), data, 3u)));
+    D_TESTS_OVERFLOW_CHECK(d_container_ok(d_array_common_insert_elements(
+        &elements, &count, sizeof(int), batch, 2u, -1)));
+    D_TESTS_OVERFLOW_CHECK(count == 5u);
+    D_TESTS_OVERFLOW_CHECK( (elements) &&
+                            (memcmp(elements, before, sizeof(before)) == 0) );
+    free(elements);
+
+    // past the end: refused, and the array as it was
+    elements = NULL;
+    count    = 0;
+    (void)d_array_common_init_from_array(&elements, &count, sizeof(int),
+                                         data, 3u);
+    D_TESTS_OVERFLOW_CHECK(d_container_code(d_array_common_insert_elements(
+        &elements, &count, sizeof(int), batch, 2u, 4)) ==
+                           D_CONTAINER_STATUS_INDEX_RANGE);
+    D_TESTS_OVERFLOW_CHECK(count == 3u);
+    D_TESTS_OVERFLOW_CHECK( (elements) &&
+                            (memcmp(elements, data, sizeof(data)) == 0) );
+
+    // the end position appends
+    D_TESTS_OVERFLOW_CHECK(d_container_ok(d_array_common_insert_elements(
+        &elements, &count, sizeof(int), batch, 2u, 3)));
+    D_TESTS_OVERFLOW_CHECK(count == 5u);
+    D_TESTS_OVERFLOW_CHECK( (elements) &&
+                            (memcmp(elements, after, sizeof(after)) == 0) );
     free(elements);
 
     return;
@@ -189,6 +243,7 @@ main(void)
 {
     d_tests_overflow_fill();
     d_tests_overflow_reserve();
+    d_tests_overflow_insert();
 
     printf("container overflow: %lu checks, %lu failed\n",
            d_tests_overflow_checks,

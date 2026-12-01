@@ -37,7 +37,7 @@ bool d_tests_circular_array_clear(
 
     result = true;
 
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
@@ -50,7 +50,7 @@ bool d_tests_circular_array_clear(
         // test 1: clear populated array
         result = D_TEST_CHECK_MSG(_suite,
                                   "clear_success",
-                                  d_circular_array_clear(arr) == true,
+                                  d_container_ok(d_circular_array_clear(arr)),
                                   "Clear should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -71,7 +71,7 @@ bool d_tests_circular_array_clear(
         // test 2: clear already empty array
         result = D_TEST_CHECK_MSG(_suite,
                                   "clear_empty",
-                                  d_circular_array_clear(arr) == true,
+                                  d_container_ok(d_circular_array_clear(arr)),
                                   "Clear on empty should succeed") && result;
 
         d_circular_array_free(arr);
@@ -80,7 +80,7 @@ bool d_tests_circular_array_clear(
     // test 3: clear NULL array
     result = D_TEST_CHECK_MSG(_suite,
                               "clear_null",
-                              d_circular_array_clear(NULL) == false,
+                              d_container_code(d_circular_array_clear(NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "Clear on NULL should fail") && result;
 
     return result;
@@ -108,7 +108,7 @@ bool d_tests_circular_array_fill(
 
     result = true;
 
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
@@ -121,16 +121,16 @@ bool d_tests_circular_array_fill(
         // test 1: fill replaces all elements and fills to capacity
         result = D_TEST_CHECK_MSG(_suite,
                                   "fill_success",
-                                  d_circular_array_fill(arr, &fill_value) == true,
+                                  d_container_ok(d_circular_array_fill(arr, &fill_value)),
                                   "Fill should succeed") && result;
 
-        elem = (int*)d_circular_array_get(arr, 0);
+        (void)d_circular_array_get(arr, 0, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "fill_first",
                                   elem != NULL && *elem == 99,
                                   "First element should be 99") && result;
 
-        elem = (int*)d_circular_array_get(arr, 4);
+        (void)d_circular_array_get(arr, 4, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "fill_last",
                                   elem != NULL && *elem == 99,
@@ -146,13 +146,13 @@ bool d_tests_circular_array_fill(
     }
 
     // test 2: fill empty array
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "fill_empty",
-                                  d_circular_array_fill(arr, &fill_value) == true,
+                                  d_container_ok(d_circular_array_fill(arr, &fill_value)),
                                   "Fill on empty should succeed (no-op)") && result;
 
         d_circular_array_free(arr);
@@ -161,7 +161,7 @@ bool d_tests_circular_array_fill(
     // test 3: fill NULL array
     result = D_TEST_CHECK_MSG(_suite,
                               "fill_null",
-                              d_circular_array_fill(NULL, &fill_value) == false,
+                              d_container_code(d_circular_array_fill(NULL, &fill_value)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "Fill on NULL should fail") && result;
 
     return result;
@@ -189,7 +189,7 @@ bool d_tests_circular_array_rotate_left(
 
     result = true;
 
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
@@ -201,17 +201,17 @@ bool d_tests_circular_array_rotate_left(
         // test 1: rotate left by 1
         result = D_TEST_CHECK_MSG(_suite,
                                   "rotate_left_1",
-                                  d_circular_array_rotate_left(arr, 1) == true,
+                                  d_container_ok(d_circular_array_rotate_left(arr, 1)),
                                   "Rotate left by 1 should succeed") && result;
 
         // after rotate left by 1: 20, 30, 40, 50, 10
-        elem = (int*)d_circular_array_get(arr, 0);
+        (void)d_circular_array_get(arr, 0, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "rotate_left_first",
                                   elem != NULL && *elem == 20,
                                   "First element should be 20") && result;
 
-        elem = (int*)d_circular_array_get(arr, 4);
+        (void)d_circular_array_get(arr, 4, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "rotate_left_last",
                                   elem != NULL && *elem == 10,
@@ -220,20 +220,20 @@ bool d_tests_circular_array_rotate_left(
         // test 2: rotate left by 0
         result = D_TEST_CHECK_MSG(_suite,
                                   "rotate_left_0",
-                                  d_circular_array_rotate_left(arr, 0) == true,
+                                  d_container_ok(d_circular_array_rotate_left(arr, 0)),
                                   "Rotate left by 0 should succeed") && result;
 
         d_circular_array_free(arr);
     }
 
     // test 3: rotate left on empty array
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "rotate_left_empty",
-                                  d_circular_array_rotate_left(arr, 1) == true,
+                                  d_container_ok(d_circular_array_rotate_left(arr, 1)),
                                   "Rotate left on empty should succeed (no-op)") && result;
 
         d_circular_array_free(arr);
@@ -242,7 +242,7 @@ bool d_tests_circular_array_rotate_left(
     // test 4: NULL array
     result = D_TEST_CHECK_MSG(_suite,
                               "rotate_left_null",
-                              d_circular_array_rotate_left(NULL, 1) == false,
+                              d_container_code(d_circular_array_rotate_left(NULL, 1)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "Rotate left on NULL should fail") && result;
 
     return result;
@@ -269,7 +269,7 @@ bool d_tests_circular_array_rotate_right(
 
     result = true;
 
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
@@ -281,17 +281,17 @@ bool d_tests_circular_array_rotate_right(
         // test 1: rotate right by 1
         result = D_TEST_CHECK_MSG(_suite,
                                   "rotate_right_1",
-                                  d_circular_array_rotate_right(arr, 1) == true,
+                                  d_container_ok(d_circular_array_rotate_right(arr, 1)),
                                   "Rotate right by 1 should succeed") && result;
 
         // after rotate right by 1: 50, 10, 20, 30, 40
-        elem = (int*)d_circular_array_get(arr, 0);
+        (void)d_circular_array_get(arr, 0, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "rotate_right_first",
                                   elem != NULL && *elem == 50,
                                   "First element should be 50") && result;
 
-        elem = (int*)d_circular_array_get(arr, 1);
+        (void)d_circular_array_get(arr, 1, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "rotate_right_second",
                                   elem != NULL && *elem == 10,
@@ -303,7 +303,7 @@ bool d_tests_circular_array_rotate_right(
     // test 2: NULL array
     result = D_TEST_CHECK_MSG(_suite,
                               "rotate_right_null",
-                              d_circular_array_rotate_right(NULL, 1) == false,
+                              d_container_code(d_circular_array_rotate_right(NULL, 1)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "Rotate right on NULL should fail") && result;
 
     return result;
@@ -331,7 +331,7 @@ bool d_tests_circular_array_reverse(
 
     result = true;
 
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
@@ -343,17 +343,17 @@ bool d_tests_circular_array_reverse(
         // test 1: reverse
         result = D_TEST_CHECK_MSG(_suite,
                                   "reverse_success",
-                                  d_circular_array_reverse(arr) == true,
+                                  d_container_ok(d_circular_array_reverse(arr)),
                                   "Reverse should succeed") && result;
 
         // after reverse: 50, 40, 30, 20, 10
-        elem = (int*)d_circular_array_get(arr, 0);
+        (void)d_circular_array_get(arr, 0, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "reverse_first",
                                   elem != NULL && *elem == 50,
                                   "First element should be 50") && result;
 
-        elem = (int*)d_circular_array_get(arr, 4);
+        (void)d_circular_array_get(arr, 4, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "reverse_last",
                                   elem != NULL && *elem == 10,
@@ -363,7 +363,7 @@ bool d_tests_circular_array_reverse(
     }
 
     // test 2: reverse single element
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
@@ -371,10 +371,10 @@ bool d_tests_circular_array_reverse(
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "reverse_single",
-                                  d_circular_array_reverse(arr) == true,
+                                  d_container_ok(d_circular_array_reverse(arr)),
                                   "Reverse on single element should succeed") && result;
 
-        elem = (int*)d_circular_array_get(arr, 0);
+        (void)d_circular_array_get(arr, 0, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "reverse_single_unchanged",
                                   elem != NULL && *elem == 10,
@@ -384,13 +384,13 @@ bool d_tests_circular_array_reverse(
     }
 
     // test 3: reverse empty array
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "reverse_empty",
-                                  d_circular_array_reverse(arr) == true,
+                                  d_container_ok(d_circular_array_reverse(arr)),
                                   "Reverse on empty should succeed") && result;
 
         d_circular_array_free(arr);
@@ -399,7 +399,7 @@ bool d_tests_circular_array_reverse(
     // test 4: NULL array
     result = D_TEST_CHECK_MSG(_suite,
                               "reverse_null",
-                              d_circular_array_reverse(NULL) == false,
+                              d_container_code(d_circular_array_reverse(NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "Reverse on NULL should fail") && result;
 
     return result;
@@ -428,7 +428,7 @@ bool d_tests_circular_array_swap(
 
     result = true;
 
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
@@ -440,16 +440,16 @@ bool d_tests_circular_array_swap(
         // test 1: swap two elements
         result = D_TEST_CHECK_MSG(_suite,
                                   "swap_success",
-                                  d_circular_array_swap(arr, 0, 4) == true,
+                                  d_container_ok(d_circular_array_swap(arr, 0, 4)),
                                   "Swap should succeed") && result;
 
-        elem = (int*)d_circular_array_get(arr, 0);
+        (void)d_circular_array_get(arr, 0, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "swap_first",
                                   elem != NULL && *elem == 50,
                                   "First element should be 50 after swap") && result;
 
-        elem = (int*)d_circular_array_get(arr, 4);
+        (void)d_circular_array_get(arr, 4, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "swap_last",
                                   elem != NULL && *elem == 10,
@@ -458,19 +458,19 @@ bool d_tests_circular_array_swap(
         // test 2: swap with negative indices
         result = D_TEST_CHECK_MSG(_suite,
                                   "swap_negative",
-                                  d_circular_array_swap(arr, 1, -1) == true,
+                                  d_container_ok(d_circular_array_swap(arr, 1, -1)),
                                   "Swap with negative index should succeed") && result;
 
         // test 3: swap same index
         result = D_TEST_CHECK_MSG(_suite,
                                   "swap_same",
-                                  d_circular_array_swap(arr, 2, 2) == true,
+                                  d_container_ok(d_circular_array_swap(arr, 2, 2)),
                                   "Swap same index should succeed") && result;
 
         // test 4: swap out of bounds
         result = D_TEST_CHECK_MSG(_suite,
                                   "swap_out_of_bounds",
-                                  d_circular_array_swap(arr, 0, 10) == false,
+                                  d_container_code(d_circular_array_swap(arr, 0, 10)) == D_CONTAINER_STATUS_INDEX_RANGE,
                                   "Swap out of bounds should fail") && result;
 
         d_circular_array_free(arr);
@@ -479,7 +479,7 @@ bool d_tests_circular_array_swap(
     // test 5: NULL array
     result = D_TEST_CHECK_MSG(_suite,
                               "swap_null",
-                              d_circular_array_swap(NULL, 0, 1) == false,
+                              d_container_code(d_circular_array_swap(NULL, 0, 1)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "Swap on NULL should fail") && result;
 
     return result;

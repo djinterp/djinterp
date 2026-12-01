@@ -47,5 +47,6 @@ bool d_tests_text_buffer_run_all(
            d_tests_text_buffer_filter_all(_suite)          &&
            d_tests_text_buffer_utility_all(_suite)         &&
            d_tests_text_buffer_conversion_all(_suite)      &&
-           d_tests_text_buffer_memory_all(_suite);
+           d_tests_text_buffer_memory_all(_suite)          &&
+           d_tests_text_buffer_storage_all(_suite);
 }

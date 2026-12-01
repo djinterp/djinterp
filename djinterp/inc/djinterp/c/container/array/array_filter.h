@@ -81,6 +81,7 @@ TABLE OF CONTENTS
 #if D_CFG_IS_ON(D_CFG_CONTAINER_ARRAY_FILTER)
 #include "../../memory/dmemory.h"
 #include "../../functional/filter.h"
+#include "../container_codes.h"  // dj_container_status_t
 
 
 // I.     contiguous filter result
@@ -316,21 +317,21 @@ size_t d_contiguous_filter_count_where(
 
 // 5.2    existence
 //------------------------------------------------------------------------------
-bool d_contiguous_filter_any_match(
+dj_container_status_t d_contiguous_filter_any_match(
     const void*  _elements,
     size_t       _count,
     size_t       _element_size,
     fn_predicate _test,
     void*        _context
 );
-bool d_contiguous_filter_all_match(
+dj_container_status_t d_contiguous_filter_all_match(
     const void*  _elements,
     size_t       _count,
     size_t       _element_size,
     fn_predicate _test,
     void*        _context
 );
-bool d_contiguous_filter_none_match(
+dj_container_status_t d_contiguous_filter_none_match(
     const void*  _elements,
     size_t       _count,
     size_t       _element_size,
@@ -340,19 +341,21 @@ bool d_contiguous_filter_none_match(
 
 // 5.3    search
 //------------------------------------------------------------------------------
-void* d_contiguous_filter_find_first(
+dj_container_status_t d_contiguous_filter_find_first(
     const void*  _elements,
     size_t       _count,
     size_t       _element_size,
     fn_predicate _test,
-    void*        _context
+    void*        _context,
+    void**       _out
 );
-void* d_contiguous_filter_find_last(
+dj_container_status_t d_contiguous_filter_find_last(
     const void*  _elements,
     size_t       _count,
     size_t       _element_size,
     fn_predicate _test,
-    void*        _context
+    void*        _context,
+    void**       _out
 );
 
 
@@ -361,20 +364,22 @@ void* d_contiguous_filter_find_last(
 //==============================================================================
 
 // i.    result access
-void* d_contiguous_filter_result_data(
-    const struct dj_contiguous_filter_result* _result
+dj_container_status_t d_contiguous_filter_result_data(
+    const struct dj_contiguous_filter_result* _result,
+    void**                                    _out
 );
 size_t d_contiguous_filter_result_count(
     const struct dj_contiguous_filter_result* _result
 );
-bool d_contiguous_filter_result_ok(
+dj_container_status_t d_contiguous_filter_result_ok(
     const struct dj_contiguous_filter_result* _result
 );
 
 // ii.   result ownership transfer
-void* d_contiguous_filter_result_release(
+dj_container_status_t d_contiguous_filter_result_release(
     struct dj_contiguous_filter_result* _result,
-    size_t*                             _out_count
+    size_t*                             _out_count,
+    void**                              _out
 );
 
 // iii.  result cleanup

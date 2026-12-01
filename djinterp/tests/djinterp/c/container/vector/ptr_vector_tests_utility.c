@@ -62,32 +62,33 @@ bool d_tests_ptr_vector_swap(
     /* test 1: NULL vector should fail */
     result = D_TEST_CHECK_MSG(_suite,
                               "swap_null_vector",
-                              d_ptr_vector_swap(NULL, 0, 1) == D_FAILURE,
+                              d_container_code(d_ptr_vector_swap(NULL, 0, 1)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     /* test 2: swap elements */
-    vec = d_ptr_vector_new_from_args(3,
+    (void)d_ptr_vector_new_from_args(3,
+        &vec,
         &g_util_test_values[0], &g_util_test_values[1], &g_util_test_values[2]);
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "swap_success",
-                                  d_ptr_vector_swap(vec, 0, 2) == D_SUCCESS && vec->elements[0] == &g_util_test_values[2] && vec->elements[2] == &g_util_test_values[0],
+                                  d_container_ok(d_ptr_vector_swap(vec, 0, 2)) && vec->elements[0] == &g_util_test_values[2] && vec->elements[2] == &g_util_test_values[0],
                                   "Swap should exchange elements") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "swap_same_index",
-                                  d_ptr_vector_swap(vec, 1, 1) == D_SUCCESS,
+                                  d_container_ok(d_ptr_vector_swap(vec, 1, 1)),
                                   "Swap same index should succeed (no-op)") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "swap_negative_index",
-                                  d_ptr_vector_swap(vec, -1, 0) == D_SUCCESS,
+                                  d_container_ok(d_ptr_vector_swap(vec, -1, 0)),
                                   "Swap with negative index should work") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "swap_oob",
-                                  d_ptr_vector_swap(vec, 0, 100) == D_FAILURE,
+                                  d_container_code(d_ptr_vector_swap(vec, 0, 100)) == D_CONTAINER_STATUS_INDEX_RANGE,
                                   "Out-of-bounds swap should fail") && result;
 
         d_ptr_vector_free(vec);
@@ -111,30 +112,31 @@ bool d_tests_ptr_vector_reverse(
     /* test 1: NULL vector should fail */
     result = D_TEST_CHECK_MSG(_suite,
                               "reverse_null_vector",
-                              d_ptr_vector_reverse(NULL) == D_FAILURE,
+                              d_container_code(d_ptr_vector_reverse(NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     /* test 2: reverse elements */
-    vec = d_ptr_vector_new_from_args(5,
+    (void)d_ptr_vector_new_from_args(5,
+        &vec,
         &g_util_test_values[0], &g_util_test_values[1], &g_util_test_values[2],
         &g_util_test_values[3], &g_util_test_values[4]);
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "reverse_success",
-                                  d_ptr_vector_reverse(vec) == D_SUCCESS && vec->elements[0] == &g_util_test_values[4] && vec->elements[1] == &g_util_test_values[3] && vec->elements[2] == &g_util_test_values[2] && vec->elements[3] == &g_util_test_values[1] && vec->elements[4] == &g_util_test_values[0],
+                                  d_container_ok(d_ptr_vector_reverse(vec)) && vec->elements[0] == &g_util_test_values[4] && vec->elements[1] == &g_util_test_values[3] && vec->elements[2] == &g_util_test_values[2] && vec->elements[3] == &g_util_test_values[1] && vec->elements[4] == &g_util_test_values[0],
                                   "Reverse should reverse element order") && result;
 
         d_ptr_vector_free(vec);
     }
 
     /* test 3: single element */
-    vec = d_ptr_vector_new_from_args(1, &g_util_test_values[0]);
+    (void)d_ptr_vector_new_from_args(1, &vec, &g_util_test_values[0]);
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "reverse_single",
-                                  d_ptr_vector_reverse(vec) == D_SUCCESS && vec->elements[0] == &g_util_test_values[0],
+                                  d_container_ok(d_ptr_vector_reverse(vec)) && vec->elements[0] == &g_util_test_values[0],
                                   "Reverse single element should succeed") && result;
 
         d_ptr_vector_free(vec);
@@ -163,7 +165,8 @@ bool d_tests_ptr_vector_sort(
                               "Sort NULL vector should not crash") && result;
 
     /* test 2: sort elements */
-    vec = d_ptr_vector_new_from_args(5,
+    (void)d_ptr_vector_new_from_args(5,
+        &vec,
         &g_util_test_values[0], &g_util_test_values[1], &g_util_test_values[2],
         &g_util_test_values[3], &g_util_test_values[4]);  /* 50, 10, 40, 20, 30 */
     if (vec)
@@ -180,7 +183,7 @@ bool d_tests_ptr_vector_sort(
     }
 
     /* test 3: empty vector */
-    vec = d_ptr_vector_new(10);
+    (void)d_ptr_vector_new(10, &vec);
     if (vec)
     {
         d_ptr_vector_sort(vec, int_ptr_comparator);
@@ -211,27 +214,28 @@ bool d_tests_ptr_vector_copy_to(
     /* test 1: NULL vector should fail */
     result = D_TEST_CHECK_MSG(_suite,
                               "copy_to_null_vector",
-                              d_ptr_vector_copy_to(NULL, dest, 10) == D_FAILURE,
+                              d_container_code(d_ptr_vector_copy_to(NULL, dest, 10)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     /* test 2: copy tests */
-    vec = d_ptr_vector_new_from_args(3,
+    (void)d_ptr_vector_new_from_args(3,
+        &vec,
         &g_util_test_values[0], &g_util_test_values[1], &g_util_test_values[2]);
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "copy_to_null_dest",
-                                  d_ptr_vector_copy_to(vec, NULL, 10) == D_FAILURE,
+                                  d_container_code(d_ptr_vector_copy_to(vec, NULL, 10)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL destination should return D_FAILURE") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "copy_to_small_dest",
-                                  d_ptr_vector_copy_to(vec, dest, 2) == D_FAILURE,
+                                  d_container_code(d_ptr_vector_copy_to(vec, dest, 2)) == D_CONTAINER_STATUS_INDEX_RANGE,
                                   "Too small destination should fail") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "copy_to_success",
-                                  d_ptr_vector_copy_to(vec, dest, 10) == D_SUCCESS && dest[0] == &g_util_test_values[0] && dest[1] == &g_util_test_values[1] && dest[2] == &g_util_test_values[2],
+                                  d_container_ok(d_ptr_vector_copy_to(vec, dest, 10)) && dest[0] == &g_util_test_values[0] && dest[1] == &g_util_test_values[1] && dest[2] == &g_util_test_values[2],
                                   "Copy to should copy all elements") && result;
 
         d_ptr_vector_free(vec);

@@ -32,18 +32,18 @@ bool d_tests_vector_common_is_empty(
     // test 1: zero count should return true
     result = D_TEST_CHECK_MSG(_suite,
                               "is_empty_zero",
-                              d_vector_common_is_empty(0) == true,
+                              d_container_yes(d_vector_common_is_empty(0)),
                               "Zero count should return true (empty)") && result;
 
     // test 2: non-zero count should return false
     result = D_TEST_CHECK_MSG(_suite,
                               "is_empty_one",
-                              d_vector_common_is_empty(1) == false,
+                              d_container_code(d_vector_common_is_empty(1)) == D_CONTAINER_STATUS_NO,
                               "Count of 1 should return false (not empty)") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
                               "is_empty_many",
-                              d_vector_common_is_empty(100) == false,
+                              d_container_code(d_vector_common_is_empty(100)) == D_CONTAINER_STATUS_NO,
                               "Count of 100 should return false (not empty)") && result;
 
     return result;
@@ -71,31 +71,31 @@ bool d_tests_vector_common_is_full(
     // test 1: count < capacity should return false
     result = D_TEST_CHECK_MSG(_suite,
                               "is_full_not_full",
-                              d_vector_common_is_full(5, 10) == false,
+                              d_container_code(d_vector_common_is_full(5, 10)) == D_CONTAINER_STATUS_NO,
                               "Count < capacity should return false (not full)") && result;
 
     // test 2: count == capacity should return true
     result = D_TEST_CHECK_MSG(_suite,
                               "is_full_equal",
-                              d_vector_common_is_full(10, 10) == true,
+                              d_container_yes(d_vector_common_is_full(10, 10)),
                               "Count == capacity should return true (full)") && result;
 
     // test 3: count > capacity (edge case) should return true
     result = D_TEST_CHECK_MSG(_suite,
                               "is_full_overflow",
-                              d_vector_common_is_full(15, 10) == true,
+                              d_container_yes(d_vector_common_is_full(15, 10)),
                               "Count > capacity should return true") && result;
 
     // test 4: both zero should return true
     result = D_TEST_CHECK_MSG(_suite,
                               "is_full_both_zero",
-                              d_vector_common_is_full(0, 0) == true,
+                              d_container_yes(d_vector_common_is_full(0, 0)),
                               "Both zero should return true (0 >= 0)") && result;
 
     // test 5: count zero, capacity non-zero should return false
     result = D_TEST_CHECK_MSG(_suite,
                               "is_full_empty",
-                              d_vector_common_is_full(0, 10) == false,
+                              d_container_code(d_vector_common_is_full(0, 10)) == D_CONTAINER_STATUS_NO,
                               "Empty vector with capacity should return false") && result;
 
     return result;

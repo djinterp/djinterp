@@ -28,6 +28,7 @@ bool d_tests_array_all(
     d_tests_array_run_creation_s_tests(_suite);
     d_tests_array_run_manipulation_tests(_suite);
     d_tests_array_run_memory_tests(_suite);
+    d_tests_array_run_empty_tests(_suite);
 
     return true;
 }
@@ -44,6 +45,7 @@ bool d_tests_array_all_extended(
     d_tests_array_run_creation_s_tests(_suite);
     d_tests_array_run_manipulation_tests(_suite);
     d_tests_array_run_memory_tests(_suite);
+    d_tests_array_run_empty_tests(_suite);
     d_tests_array_run_integration_tests(_suite);
 
     return true;

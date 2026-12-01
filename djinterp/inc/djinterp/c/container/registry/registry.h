@@ -28,6 +28,7 @@
 #include "../../djinterp.h"
 #include "../../memory/dmemory.h"
 #include "../container.h"
+#include "../container_codes.h"  // dj_container_status_t
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint8_t
 
@@ -73,8 +74,14 @@ enum dj_registry_flag
     D_REGISTRY_FLAG_OWNS_ROWS        = 0x02,  // registry frees row memory
     D_REGISTRY_FLAG_STATIC_ROWS      = 0x04,  // rows are static, never free
     D_REGISTRY_FLAG_SORTED           = 0x08,  // rows maintained in key order
-    D_REGISTRY_FLAG_FROZEN           = 0x10   // no modifications allowed
+    D_REGISTRY_FLAG_FROZEN           = 0x10,  // no modifications allowed
+    D_REGISTRY_FLAG_BATCH_ATOMIC     = 0x20,  // a batch is all or nothing
+    D_REGISTRY_FLAG_BATCH_PARTIAL    = 0x40   // a batch keeps what it added
 };
+
+//   A batch call given D_CONTAINER_BATCH_DEFAULT reads the two batch flags:
+// BATCH_ATOMIC, then BATCH_PARTIAL; with neither, the knob
+// D_CFG_CONTAINER_BATCH_ATOMIC (cfg_container.h) decides.
 
 // D_REGISTRY_FLAG_DEFAULT
 //   constant: default flags for newly created registries.
@@ -388,10 +395,11 @@ D_ENV_PP_VARIADIC_QUIET_END
     ((row_type*)((char*)(registry)->rows + ((index) * (registry)->row_size)))
 
 // D_REGISTRY_GET
-//   macro: looks up a row by key and casts to the specified type. Returns NULL
-// if not found.
+//   macro: looks up a row by key and casts it to row_type: the row, or NULL
+// when the key is not there or the lookup was called wrongly. d_registry_get
+// tells those two apart.
 #define D_REGISTRY_GET(registry, key_str, row_type) \
-    ((row_type*)d_registry_get(registry, key_str))
+    ((row_type*)d_internal_registry_row(registry, key_str))
 
 // D_REGISTRY_GET_VALUE
 //   macro: looks up a row by key and returns a specific field value. Evaluates
@@ -415,26 +423,48 @@ D_ENV_PP_VARIADIC_QUIET_END
              var_name != NULL;                                                \
              var_name = NULL)
 
+// D_REGISTRY_FOREACH_FILTERED
+//   macro: iterates over the rows `filter` accepts, in order, declaring
+// var_name as a row_type*. A NULL registry iterates over nothing. Usage:
+// D_REGISTRY_FOREACH_FILTERED(&reg, is_config_row, NULL, struct my_row, row) {
+//       printf("%s\n", row->key); }
+#define D_REGISTRY_FOREACH_FILTERED(reg, filter, context, row_type,           \
+                                    var_name)                                 \
+    for (struct dj_registry_iterator D_CONCAT(var_name, _iter) =              \
+             d_registry_iterator_filtered((reg), (filter), (context));        \
+         D_CONCAT(var_name, _iter).registry != NULL;                          \
+         D_CONCAT(var_name, _iter).registry = NULL)                           \
+        for (void* D_CONCAT(var_name, _row) = NULL;                           \
+             d_container_yes(d_registry_iterator_next(                        \
+                 &D_CONCAT(var_name, _iter), &D_CONCAT(var_name, _row))); )   \
+            for (row_type* var_name = (row_type*)D_CONCAT(var_name, _row);    \
+                 var_name != NULL;                                            \
+                 var_name = NULL)
+
 
 /******************************************************************************
  * CONSTRUCTOR FUNCTIONS
  *****************************************************************************/
 
 // II.   creation and initialization
-struct dj_registry* d_registry_new(
-    size_t _row_size
-);
-struct dj_registry* d_registry_new_with_capacity(
+dj_container_status_t d_registry_new(
     size_t _row_size,
-    size_t _capacity
+    struct dj_registry** _out
 );
-struct dj_registry* d_registry_new_copy(
-    const struct dj_registry* _other
+dj_container_status_t d_registry_new_with_capacity(
+    size_t _row_size,
+    size_t _capacity,
+    struct dj_registry** _out
 );
-struct dj_registry* d_registry_new_from_array(
+dj_container_status_t d_registry_new_copy(
+    const struct dj_registry* _other,
+    struct dj_registry**      _out
+);
+dj_container_status_t d_registry_new_from_array(
     const void* _rows,
     size_t      _row_size,
-    size_t      _count
+    size_t      _count,
+    struct dj_registry** _out
 );
 
 
@@ -445,9 +475,10 @@ struct dj_registry* d_registry_new_from_array(
 // d_registry_get
 //   function: binary searches the lookup array for the key and returns the
 // matching row, or NULL if not found. This is the primary access method.
-void* d_registry_get(
+dj_container_status_t d_registry_get(
     const struct dj_registry* _registry,
-    const char*               _key
+    const char*               _key,
+    void**                    _out
 );
 
 
@@ -456,27 +487,34 @@ void* d_registry_get(
  *****************************************************************************/
 
 // adding rows
-bool d_registry_add(
+dj_container_status_t d_registry_add(
     struct dj_registry* _registry,
     const void*         _row
 );
-bool d_registry_add_rows(
+dj_container_status_t d_registry_add_rows(
     struct dj_registry* _registry,
     const void*         _rows,
     size_t              _count
 );
-bool d_registry_set(
+dj_container_status_t d_registry_add_rows_with(
+    struct dj_registry*     _registry,
+    const void*             _rows,
+    size_t                  _count,
+    enum dj_container_batch _mode,
+    size_t*                 _added
+);
+dj_container_status_t d_registry_set(
     struct dj_registry* _registry,
     const char*         _key,
     const void*         _row
 );
 
 // removing rows
-bool d_registry_remove(
+dj_container_status_t d_registry_remove(
     struct dj_registry* _registry,
     const char*         _key
 );
-bool d_registry_remove_at(
+dj_container_status_t d_registry_remove_at(
     struct dj_registry* _registry,
     size_t              _index
 );
@@ -490,18 +528,26 @@ void d_registry_clear(
  *****************************************************************************/
 
 // III.  insertion and removal
-bool d_registry_add_alias(
+dj_container_status_t d_registry_add_alias(
     struct dj_registry* _registry,
     const char*         _key,
     const char*         _alias
 );
-bool d_registry_add_aliases(
+dj_container_status_t d_registry_add_aliases(
     struct dj_registry* _registry,
     const char*         _key,
     const char**        _aliases,
     size_t              _count
 );
-bool d_registry_remove_alias(
+dj_container_status_t d_registry_add_aliases_with(
+    struct dj_registry*     _registry,
+    const char*             _key,
+    const char**            _aliases,
+    size_t                  _count,
+    enum dj_container_batch _mode,
+    size_t*                 _added
+);
+dj_container_status_t d_registry_remove_alias(
     struct dj_registry* _registry,
     const char*         _alias
 );
@@ -518,17 +564,19 @@ size_t d_registry_alias_count(
  *****************************************************************************/
 
 // IV.   capacity and state queries
-bool d_registry_contains(
+dj_container_status_t d_registry_contains(
     const struct dj_registry* _registry,
     const char*               _key
 );
-ssize_t d_registry_index_of(
+dj_container_status_t d_registry_index_of(
     const struct dj_registry* _registry,
-    const char*               _key
+    const char*               _key,
+    size_t*                   _out
 );
-void* d_registry_at(
+dj_container_status_t d_registry_at(
     const struct dj_registry* _registry,
-    size_t                    _index
+    size_t                    _index,
+    void**                    _out
 );
 size_t d_registry_count(
     const struct dj_registry* _registry
@@ -536,7 +584,7 @@ size_t d_registry_count(
 size_t d_registry_capacity(
     const struct dj_registry* _registry
 );
-bool d_registry_is_empty(
+dj_container_status_t d_registry_is_empty(
     const struct dj_registry* _registry
 );
 
@@ -575,11 +623,12 @@ struct dj_registry_iterator d_registry_iterator_filtered(
 );
 
 // VI.   capacity and state queries (cont.)
-bool d_registry_iterator_has_next(
+dj_container_status_t d_registry_iterator_has_next(
     const struct dj_registry_iterator* _iter
 );
-void* d_registry_iterator_next(
-    struct dj_registry_iterator* _iter
+dj_container_status_t d_registry_iterator_next(
+    struct dj_registry_iterator* _iter,
+    void**                       _out
 );
 void d_registry_iterator_reset(
     struct dj_registry_iterator* _iter
@@ -605,28 +654,29 @@ void d_registry_foreach_if(
  *****************************************************************************/
 
 // VII.  operations (cont.)
-bool d_registry_reserve(
+dj_container_status_t d_registry_reserve(
     struct dj_registry* _registry,
     size_t              _capacity
 );
-bool d_registry_reserve_lookup(
+dj_container_status_t d_registry_reserve_lookup(
     struct dj_registry* _registry,
     size_t              _capacity
 );
-bool d_registry_shrink_to_fit(
+dj_container_status_t d_registry_shrink_to_fit(
     struct dj_registry* _registry
 );
-bool d_registry_freeze(
+dj_container_status_t d_registry_freeze(
     struct dj_registry* _registry
 );
-bool d_registry_thaw(
+dj_container_status_t d_registry_thaw(
     struct dj_registry* _registry
 );
 
 // get all keys (including aliases)
-const char** d_registry_get_all_keys(
+dj_container_status_t d_registry_get_all_keys(
     const struct dj_registry* _registry,
-    size_t*                   _out_count
+    size_t*                   _out_count,
+    const char***             _out
 );
 
 
@@ -653,5 +703,21 @@ int d_registry_lookup_compare_nocase(
     const void* _b
 );
 
+// d_internal_registry_row
+//   function: D_REGISTRY_GET's lookup: the row for _key, or NULL however the
+// lookup ends. Not part of the API; call d_registry_get.
+D_INLINE void*
+d_internal_registry_row
+(
+    const struct dj_registry* _registry,
+    const char*               _key
+)
+{
+    void* row = NULL;
+
+    (void)d_registry_get(_registry, _key, &row);
+
+    return row;
+}
 
 #endif  // DJINTERP_C_CONTAINER_REGISTRY_REGISTRY_H

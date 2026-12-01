@@ -30,6 +30,7 @@ bool d_tests_registry_rebuild_lookup(
     bool               result;
     struct dj_registry* reg;
     struct test_row    row;
+    void*              got;
 
     d_test_suite_test(_suite, "registry_rebuild_lookup");
 
@@ -42,7 +43,7 @@ bool d_tests_registry_rebuild_lookup(
                               true,
                               "NULL registry rebuild should not crash") && result;
 
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {
@@ -57,7 +58,7 @@ bool d_tests_registry_rebuild_lookup(
         // verify alias exists before rebuild
         result = D_TEST_CHECK_MSG(_suite,
                                   "rebuild_alias_before",
-                                  d_registry_get(reg, "a") != NULL,
+                                  d_container_yes(d_registry_get(reg, "a", &got)),
                                   "Alias 'a' should exist before rebuild") && result;
 
         // test 2: rebuild
@@ -72,13 +73,13 @@ bool d_tests_registry_rebuild_lookup(
         // test 4: canonical keys findable
         result = D_TEST_CHECK_MSG(_suite,
                                   "rebuild_canon_ok",
-                                  d_registry_get(reg, "alpha") != NULL && d_registry_get(reg, "beta") != NULL,
+                                  d_container_yes(d_registry_get(reg, "alpha", &got)) && d_container_yes(d_registry_get(reg, "beta", &got)),
                                   "Canonical keys should be findable after rebuild") && result;
 
         // test 5: aliases dropped
         result = D_TEST_CHECK_MSG(_suite,
                                   "rebuild_alias_dropped",
-                                  d_registry_get(reg, "a") == NULL,
+                                  d_container_code(d_registry_get(reg, "a", &got)) == D_CONTAINER_STATUS_NO,
                                   "Alias 'a' should be dropped after rebuild") && result;
 
         // test 6: empty registry
@@ -114,6 +115,7 @@ bool d_tests_registry_sort_lookup(
     struct test_row    row;
     size_t             i;
     bool               sorted;
+    void*              got;
 
     d_test_suite_test(_suite, "registry_sort_lookup");
 
@@ -126,7 +128,7 @@ bool d_tests_registry_sort_lookup(
                               true,
                               "NULL registry sort should not crash") && result;
 
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {
@@ -175,7 +177,7 @@ bool d_tests_registry_sort_lookup(
         // just verify it completes without crash and keys findable
         result = D_TEST_CHECK_MSG(_suite,
                                   "sort_nocase",
-                                  d_registry_get(reg, "APPLE") != NULL,
+                                  d_container_yes(d_registry_get(reg, "APPLE", &got)),
                                   "Case-insensitive sort should enable nocase lookup") && result;
 
         reg->flags &= (uint8_t)~D_REGISTRY_FLAG_CASE_INSENSITIVE;

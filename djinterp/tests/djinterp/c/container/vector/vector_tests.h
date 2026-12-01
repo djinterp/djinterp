@@ -270,6 +270,9 @@ bool d_tests_vector_free_deep(
 bool d_tests_vector_destructor_all(
     struct dj_test_suite* _suite
 );
+bool d_tests_vector_storage_all(
+    struct dj_test_suite* _suite
+);
 
 
 /******************************************************************************

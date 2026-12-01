@@ -35,7 +35,7 @@ bool d_tests_min_enum_map_clear(struct dj_test_suite* _suite)
     test_null_safe = true;
     d_min_enum_map_clear(NULL);  // should not crash
 
-    map = d_min_enum_map_new();
+    (void)d_min_enum_map_new(&map);
     d_min_enum_map_clear(map);
     test_empty = (map && map->count == 0);
 
@@ -51,7 +51,7 @@ bool d_tests_min_enum_map_clear(struct dj_test_suite* _suite)
 
     if (map)
     {
-        bool result = d_min_enum_map_put(map, 3, value);
+        bool result = d_container_ok(d_min_enum_map_put(map, 3, value));
         test_reusable = result && (map->count == 1);
     }
     else
@@ -121,7 +121,7 @@ bool d_tests_min_enum_map_free(struct dj_test_suite* _suite)
     d_min_enum_map_free(NULL);  // should not crash
 
     // test 2: empty map freed
-    map = d_min_enum_map_new();
+    (void)d_min_enum_map_new(&map);
 
     if (map)
     {
@@ -134,7 +134,7 @@ bool d_tests_min_enum_map_free(struct dj_test_suite* _suite)
     }
 
     // test 3: map with entries freed
-    map = d_min_enum_map_new();
+    (void)d_min_enum_map_new(&map);
     value = d_test_min_enum_map_create_int(42);
 
     if (map)
@@ -158,7 +158,7 @@ bool d_tests_min_enum_map_free(struct dj_test_suite* _suite)
 
     for (i = 0; i < 5; i++)
     {
-        temp = d_min_enum_map_new();
+        (void)d_min_enum_map_new(&temp);
 
         if (!temp)
         {
@@ -252,17 +252,17 @@ bool d_tests_min_enum_map_merge(struct dj_test_suite* _suite)
     // test 1: NULL dest with empty src returns true (no-op)
     // Note: Current implementation treats this as "nothing to merge"
     // Alternative: could return false since dest is invalid
-    src = d_min_enum_map_new();
-    result = d_min_enum_map_merge(NULL, src, false);
+    (void)d_min_enum_map_new(&src);
+    result = d_container_ok(d_min_enum_map_merge(NULL, src, false));
     test_null_dest = result;  // Changed: implementation returns true here
 
     // test 2: NULL src returns true (nothing to merge)
-    dest = d_min_enum_map_new();
-    result = d_min_enum_map_merge(dest, NULL, false);
+    (void)d_min_enum_map_new(&dest);
+    result = d_container_ok(d_min_enum_map_merge(dest, NULL, false));
     test_null_src = result;
 
     // test 3: empty src returns true
-    result = dest ? d_min_enum_map_merge(dest, src, false) : false;
+    result = dest ? d_container_ok(d_min_enum_map_merge(dest, src, false)) : false;
     test_empty_src = result;
 
     // test 4: no overlap
@@ -271,10 +271,10 @@ bool d_tests_min_enum_map_merge(struct dj_test_suite* _suite)
     {
         d_min_enum_map_put(dest, 1, val1);
         d_min_enum_map_put(src, 2, val2);
-        result = d_min_enum_map_merge(dest, src, false);
+        result = d_container_ok(d_min_enum_map_merge(dest, src, false));
         bool count_ok = (dest->count == 2);
-        bool has_both = d_min_enum_map_contains(dest, 1) &&
-                       d_min_enum_map_contains(dest, 2);
+        bool has_both = d_container_yes(d_min_enum_map_contains(dest, 1)) &&
+                       d_container_yes(d_min_enum_map_contains(dest, 2));
         test_no_overlap = result && count_ok && has_both;
     }
     else
@@ -291,9 +291,10 @@ bool d_tests_min_enum_map_merge(struct dj_test_suite* _suite)
         d_min_enum_map_put(dest, 1, val1);
         d_min_enum_map_put(src, 1, val2);
 
-        result = d_min_enum_map_merge(dest, src, false);
+        result = d_container_ok(d_min_enum_map_merge(dest, src, false));
 
-        void* retrieved = d_min_enum_map_get(dest, 1);
+        void* retrieved = NULL;
+        (void)d_min_enum_map_get(dest, 1, &retrieved);
         test_with_overlap_no_overwrite = result && (retrieved == val1);
     }
     else
@@ -309,8 +310,9 @@ bool d_tests_min_enum_map_merge(struct dj_test_suite* _suite)
         d_min_enum_map_clear(src);
         d_min_enum_map_put(dest, 1, val1);
         d_min_enum_map_put(src, 1, val2);
-        result = d_min_enum_map_merge(dest, src, true);
-        void* retrieved = d_min_enum_map_get(dest, 1);
+        result = d_container_ok(d_min_enum_map_merge(dest, src, true));
+        void* retrieved = NULL;
+        (void)d_min_enum_map_get(dest, 1, &retrieved);
         test_with_overlap_overwrite = result && (retrieved == val2);
     }
     else
@@ -328,7 +330,7 @@ bool d_tests_min_enum_map_merge(struct dj_test_suite* _suite)
         d_min_enum_map_put(dest, 30, val1);
         d_min_enum_map_put(src, 20, val2);
         d_min_enum_map_put(src, 40, val2);
-        result = d_min_enum_map_merge(dest, src, false);
+        result = d_container_ok(d_min_enum_map_merge(dest, src, false));
 
         test_sorted_after_merge = false;
         if (result && dest->entries && dest->count == 4)
@@ -479,7 +481,7 @@ bool d_tests_min_enum_map_ordering(struct dj_test_suite* _suite)
     bool                   test_negative_keys;
 
     val = d_test_min_enum_map_create_int(42);
-    map = d_min_enum_map_new();
+    (void)d_min_enum_map_new(&map);
 
     // test insert in reverse order, should still be sorted
     if (map)
@@ -500,7 +502,8 @@ bool d_tests_min_enum_map_ordering(struct dj_test_suite* _suite)
     // test binary search works correctly
     if (map)
     {
-        void* found = d_min_enum_map_get(map, 20);
+        void* found = NULL;
+        (void)d_min_enum_map_get(map, 20, &found);
 
         test_binary_search = (found == val);
     }
@@ -602,7 +605,7 @@ bool d_tests_min_enum_map_edge_cases(struct dj_test_suite* _suite)
     bool                   test_extreme_keys;
 
     val = d_test_min_enum_map_create_int(42);
-    map = d_min_enum_map_new();
+    (void)d_min_enum_map_new(&map);
 
     // duplicate puts (update)
     if (map)
@@ -621,7 +624,7 @@ bool d_tests_min_enum_map_edge_cases(struct dj_test_suite* _suite)
 
     // remove nonexistent
     bool result = map
-                  ? d_min_enum_map_remove(map, 999)
+                  ? d_container_ok(d_min_enum_map_remove(map, 999))
                   : true;
     test_remove_nonexistent = !result;
 
@@ -630,7 +633,8 @@ bool d_tests_min_enum_map_edge_cases(struct dj_test_suite* _suite)
     {
         d_min_enum_map_put(map, 2, val);
         d_min_enum_map_remove(map, 2);
-        void* retrieved = d_min_enum_map_get(map, 2);
+        void* retrieved = NULL;
+        (void)d_min_enum_map_get(map, 2, &retrieved);
         test_get_after_remove = (retrieved == NULL);
     }
     else
@@ -642,8 +646,9 @@ bool d_tests_min_enum_map_edge_cases(struct dj_test_suite* _suite)
     if (map)
     {
         d_min_enum_map_clear(map);
-        bool put_ok = d_min_enum_map_put(map, 3, val);
-        void* retrieved = d_min_enum_map_get(map, 3);
+        bool put_ok = d_container_ok(d_min_enum_map_put(map, 3, val));
+        void* retrieved = NULL;
+        (void)d_min_enum_map_get(map, 3, &retrieved);
         test_clear_then_use = ( (put_ok) &&
                                 (retrieved == val) );
     }
@@ -661,8 +666,8 @@ bool d_tests_min_enum_map_edge_cases(struct dj_test_suite* _suite)
         d_min_enum_map_put(map, 0, val);
 
         test_extreme_keys = ( (d_min_enum_map_count(map) == 3) &&
-                              d_min_enum_map_contains(map, INT_MIN + 1) &&
-                              d_min_enum_map_contains(map, INT_MAX) );
+                              d_container_yes(d_min_enum_map_contains(map, INT_MIN + 1)) &&
+                              d_container_yes(d_min_enum_map_contains(map, INT_MAX)) );
     }
     else
     {
@@ -722,7 +727,7 @@ bool d_tests_min_enum_map_stress(struct dj_test_suite* _suite)
         values[i] = d_test_min_enum_map_create_int((int)i);
     }
 
-    map = d_min_enum_map_new();
+    (void)d_min_enum_map_new(&map);
 
     // many inserts
     test_many_inserts = true;
@@ -730,7 +735,7 @@ bool d_tests_min_enum_map_stress(struct dj_test_suite* _suite)
     {
         for (i = 0; i < D_TEST_MIN_ENUM_MAP_LARGE_SIZE; i++)
         {
-            if (!d_min_enum_map_put(map, (int)i, values[i]))
+            if (d_container_failed(d_min_enum_map_put(map, (int)i, values[i])))
             {
                 test_many_inserts = false;
 
@@ -753,7 +758,8 @@ bool d_tests_min_enum_map_stress(struct dj_test_suite* _suite)
     {
         for (i = 0; i < D_TEST_MIN_ENUM_MAP_LARGE_SIZE; i++)
         {
-            void* val = d_min_enum_map_get(map, (int)i);
+            void* val = NULL;
+            (void)d_min_enum_map_get(map, (int)i, &val);
 
             if (val != values[i])
             {
@@ -774,7 +780,7 @@ bool d_tests_min_enum_map_stress(struct dj_test_suite* _suite)
     {
         for (i = 0; i < D_TEST_MIN_ENUM_MAP_LARGE_SIZE; i++)
         {
-            if (!d_min_enum_map_remove(map, (int)i))
+            if (d_container_failed(d_min_enum_map_remove(map, (int)i)))
             {
                 test_many_removes = false;
 
@@ -795,14 +801,14 @@ bool d_tests_min_enum_map_stress(struct dj_test_suite* _suite)
     {
         for (i = 0; i < D_TEST_MIN_ENUM_MAP_MEDIUM_SIZE; i++)
         {
-            if (!d_min_enum_map_put(map, (int)i, values[i]))
+            if (d_container_failed(d_min_enum_map_put(map, (int)i, values[i])))
             {
                 test_alternating_ops = false;
 
                 break;
             }
 
-            if (!d_min_enum_map_remove(map, (int)i))
+            if (d_container_failed(d_min_enum_map_remove(map, (int)i)))
             {
                 test_alternating_ops = false;
 
@@ -828,7 +834,7 @@ bool d_tests_min_enum_map_stress(struct dj_test_suite* _suite)
         {
             for (i = 0; i < D_TEST_MIN_ENUM_MAP_SMALL_SIZE; i++)
             {
-                if (!d_min_enum_map_put(map, (int)i, values[i]))
+                if (d_container_failed(d_min_enum_map_put(map, (int)i, values[i])))
                 {
                     test_memory_stable = false;
 

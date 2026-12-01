@@ -24,7 +24,10 @@
 * past a first allocation of those that start from a constant, and the
 * hand-written guards moved onto the kit; the sites that
 * size a copy of something that already exists cannot be handed a count that
-* wraps, and are listed in the handoff note instead. array_filter.c's sites
+* wraps, and are listed in the handoff note instead.
+*   Section "the codes" checks the codes of two containers no DTest suite
+* covers yet: the file tree's lookup and scan, and the locked ring's
+* constructors. array_filter.c's sites
 * are checked where D_CFG_CONTAINER_ARRAY_FILTER is 1, in the test and the
 * library both.
 *   Built with -fsanitize=address,undefined it also proves nothing is read or
@@ -66,6 +69,11 @@
 #include "../../../../inc/djinterp/c/functional/fn_builder.h"
 #include "../../../../inc/djinterp/c/functional/pipeline.h"
 #include "../../../../inc/djinterp/c/dstring.h"
+// posix
+#if !defined(_WIN32)
+    #include <sys/stat.h>   // mkdir
+    #include <unistd.h>     // geteuid, getpid, rmdir
+#endif
 
 
 // D_TESTS_CKD_CHECK
@@ -122,16 +130,16 @@ d_tests_ckd_array_common(void)
     bool           made;
 
     // a source count whose size wraps to 2 bytes
-    made = d_array_common_init_from_array(&data, &count, sizeof(source[0]),
+    made = d_container_ok(d_array_common_init_from_array(&data, &count, sizeof(source[0]),
                                           source,
-                                          (D_TESTS_CKD_MAX / 2u) + 2u);
+                                          (D_TESTS_CKD_MAX / 2u) + 2u));
     D_TESTS_CKD_CHECK(!made);
     D_TESTS_CKD_CHECK(data == NULL);
     D_TESTS_CKD_CHECK(count == 0);
 
     // an ordinary one still copies
-    made = d_array_common_init_from_array(&data, &count, sizeof(source[0]),
-                                          source, 4u);
+    made = d_container_ok(d_array_common_init_from_array(&data, &count, sizeof(source[0]),
+                                          source, 4u));
     D_TESTS_CKD_CHECK(made);
     D_TESTS_CKD_CHECK(count == 4u);
     D_TESTS_CKD_CHECK( (data) &&
@@ -142,23 +150,23 @@ d_tests_ckd_array_common(void)
     {
         void* before = data;
 
-        D_TESTS_CKD_CHECK(!d_array_common_append_elements(
+        D_TESTS_CKD_CHECK(d_container_failed(d_array_common_append_elements(
                               &data, &count, sizeof(source[0]), source,
-                              D_TESTS_CKD_MAX / 2u));
-        D_TESTS_CKD_CHECK(!d_array_common_append_elements(
+                              D_TESTS_CKD_MAX / 2u)));
+        D_TESTS_CKD_CHECK(d_container_failed(d_array_common_append_elements(
                               &data, &count, sizeof(source[0]), source,
-                              D_TESTS_CKD_MAX));
-        D_TESTS_CKD_CHECK(!d_array_common_insert_elements(
+                              D_TESTS_CKD_MAX)));
+        D_TESTS_CKD_CHECK(d_container_failed(d_array_common_insert_elements(
                               &data, &count, sizeof(source[0]), source,
-                              D_TESTS_CKD_MAX / 2u, 0));
+                              D_TESTS_CKD_MAX / 2u, 0)));
         D_TESTS_CKD_CHECK(data == before);
         D_TESTS_CKD_CHECK(count == 4u);
     }
 
     // an ordinary append still grows it
-    D_TESTS_CKD_CHECK(d_array_common_append_elements(&data, &count,
+    D_TESTS_CKD_CHECK(d_container_ok(d_array_common_append_elements(&data, &count,
                                                      sizeof(source[0]),
-                                                     source, 2u));
+                                                     source, 2u)));
     D_TESTS_CKD_CHECK(count == 6u);
     D_TESTS_CKD_CHECK( (data) &&
                        (((unsigned short*)data)[5] == 2u) );
@@ -180,7 +188,7 @@ d_tests_ckd_slice(void)
     struct dj_array* source;
     struct dj_array* slice;
 
-    source = d_array_new_from_arr(sizeof(int), values, 5u);
+    (void)d_array_new_from_arr(sizeof(int), values, 5u, &source);
     D_TESTS_CKD_CHECK(source != NULL);
 
     if (!source)
@@ -188,7 +196,7 @@ d_tests_ckd_slice(void)
         return;
     }
 
-    slice = d_array_new_slice(source, sizeof(int), 2);
+    (void)d_array_new_slice(source, sizeof(int), 2, &slice);
     D_TESTS_CKD_CHECK(slice != NULL);
 
     if (slice)
@@ -201,7 +209,7 @@ d_tests_ckd_slice(void)
     }
 
     // a negative start counts from the end
-    slice = d_array_new_slice(source, sizeof(int), -2);
+    (void)d_array_new_slice(source, sizeof(int), -2, &slice);
     D_TESTS_CKD_CHECK( (slice) &&
                        (slice->count == 2u) &&
                        (((int*)slice->elements)[0] == 40) );
@@ -229,7 +237,7 @@ d_tests_ckd_ptr_array(void)
     const void*          two[2] = { &a, &b };
     struct dj_ptr_array* array;
 
-    array = d_ptr_array_new(2u);
+    (void)d_ptr_array_new(2u, &array);
     D_TESTS_CKD_CHECK(array != NULL);
 
     if (!array)
@@ -237,12 +245,12 @@ d_tests_ckd_ptr_array(void)
         return;
     }
 
-    D_TESTS_CKD_CHECK(d_ptr_array_prepend_elements(array, two, 2u));
+    D_TESTS_CKD_CHECK(d_container_ok(d_ptr_array_prepend_elements(array, two, 2u)));
     D_TESTS_CKD_CHECK(array->count == 2u);
-    D_TESTS_CKD_CHECK(!d_ptr_array_prepend_elements(array, two,
-                                                    D_TESTS_CKD_MAX));
-    D_TESTS_CKD_CHECK(!d_ptr_array_prepend_elements(array, two,
-                                                    D_TESTS_CKD_MAX / 4u));
+    D_TESTS_CKD_CHECK(d_container_failed(d_ptr_array_prepend_elements(array, two,
+                                                    D_TESTS_CKD_MAX)));
+    D_TESTS_CKD_CHECK(d_container_failed(d_ptr_array_prepend_elements(array, two,
+                                                    D_TESTS_CKD_MAX / 4u)));
     D_TESTS_CKD_CHECK(array->count == 2u);
     D_TESTS_CKD_CHECK( (array->elements) &&
                        (array->elements[0] == &a) &&
@@ -270,16 +278,16 @@ d_tests_ckd_vector(void)
 
     memset(source, 0x5A, sizeof(source));
 
-    made = d_vector_common_init_from_array(&elements, &count, &capacity,
+    made = d_container_ok(d_vector_common_init_from_array(&elements, &count, &capacity,
                                            16u, source,
-                                           (D_TESTS_CKD_MAX / 16u) + 2u);
+                                           (D_TESTS_CKD_MAX / 16u) + 2u));
     D_TESTS_CKD_CHECK(!made);
     D_TESTS_CKD_CHECK(count == 0);
     D_TESTS_CKD_CHECK(capacity == 0);
 
     // an ordinary one still copies
-    made = d_vector_common_init_from_array(&elements, &count, &capacity,
-                                           16u, source, 2u);
+    made = d_container_ok(d_vector_common_init_from_array(&elements, &count, &capacity,
+                                           16u, source, 2u));
     D_TESTS_CKD_CHECK(made);
     D_TESTS_CKD_CHECK(count == 2u);
     D_TESTS_CKD_CHECK(capacity >= 2u);
@@ -299,13 +307,13 @@ static void
 d_tests_ckd_buffer(void)
 {
     void* mem;
+    void* got;
 
-    D_TESTS_CKD_CHECK(d_buffer_common_alloc(16u,
-                                            (D_TESTS_CKD_MAX / 16u) + 2u)
-                      == NULL);
-    D_TESTS_CKD_CHECK(d_buffer_common_alloc(2u, D_TESTS_CKD_MAX) == NULL);
+    D_TESTS_CKD_CHECK(!d_container_yes(d_buffer_common_alloc(16u,
+                                            (D_TESTS_CKD_MAX / 16u) + 2u, &got)));
+    D_TESTS_CKD_CHECK(!d_container_yes(d_buffer_common_alloc(2u, D_TESTS_CKD_MAX, &got)));
 
-    mem = d_buffer_common_alloc(16u, 4u);
+    (void)d_buffer_common_alloc(16u, 4u, &mem);
     D_TESTS_CKD_CHECK(mem != NULL);
     free(mem);
 
@@ -324,7 +332,7 @@ d_tests_ckd_text_buffer(void)
     char                   dest[16];
     size_t                 copied;
 
-    buffer = d_text_buffer_new_from_string("Hello, World!");
+    (void)d_text_buffer_new_from_string("Hello, World!", &buffer);
     D_TESTS_CKD_CHECK(buffer != NULL);
 
     if (!buffer)
@@ -333,9 +341,9 @@ d_tests_ckd_text_buffer(void)
     }
 
     // the old doubling wrapped to zero here and never finished
-    D_TESTS_CKD_CHECK(!d_text_buffer_ensure_capacity(buffer,
-                          (D_TESTS_CKD_MAX / 2u) + 2u));
-    D_TESTS_CKD_CHECK(d_text_buffer_ensure_capacity(buffer, 64u));
+    D_TESTS_CKD_CHECK(d_container_failed(d_text_buffer_ensure_capacity(buffer,
+                          (D_TESTS_CKD_MAX / 2u) + 2u)));
+    D_TESTS_CKD_CHECK(d_container_ok(d_text_buffer_ensure_capacity(buffer, 64u)));
 
     // capped by _max_chars (10) and by the destination (4, less its
     // terminator): the old code took only the first and wrote 11 bytes
@@ -373,8 +381,9 @@ d_tests_ckd_min_enum_map(void)
     struct dj_enum_map_entry e3 = { 2, NULL };
     struct dj_enum_map_entry* seed[4];
     int                      v[4] = { 10, 20, 30, 40 };
+    void*                    got;
 
-    map = d_min_enum_map_new();
+    (void)d_min_enum_map_new(&map);
     D_TESTS_CKD_CHECK(map != NULL);
 
     if (!map)
@@ -383,13 +392,13 @@ d_tests_ckd_min_enum_map(void)
     }
 
     // three entries in a map whose capacity is larger
-    D_TESTS_CKD_CHECK(d_min_enum_map_put(map, 1, &v[0]));
-    D_TESTS_CKD_CHECK(d_min_enum_map_put(map, 2, &v[1]));
-    D_TESTS_CKD_CHECK(d_min_enum_map_put(map, 3, &v[2]));
+    D_TESTS_CKD_CHECK(d_container_ok(d_min_enum_map_put(map, 1, &v[0])));
+    D_TESTS_CKD_CHECK(d_container_ok(d_min_enum_map_put(map, 2, &v[1])));
+    D_TESTS_CKD_CHECK(d_container_ok(d_min_enum_map_put(map, 3, &v[2])));
     D_TESTS_CKD_CHECK(map->capacity > map->count);
 
     // the old copy returned NULL here, after a successful copy
-    copy = d_min_enum_map_new_copy(map);
+    (void)d_min_enum_map_new_copy(map, &copy);
     D_TESTS_CKD_CHECK(copy != NULL);
 
     if (copy)
@@ -398,15 +407,15 @@ d_tests_ckd_min_enum_map(void)
         D_TESTS_CKD_CHECK(copy->capacity == copy->count);
 
         // with the source's capacity recorded, this put wrote past the copy
-        D_TESTS_CKD_CHECK(d_min_enum_map_put(copy, 4, &v[3]));
-        D_TESTS_CKD_CHECK(d_min_enum_map_get(copy, 4) == &v[3]);
-        D_TESTS_CKD_CHECK(d_min_enum_map_get(copy, 1) == &v[0]);
+        D_TESTS_CKD_CHECK(d_container_ok(d_min_enum_map_put(copy, 4, &v[3])));
+        D_TESTS_CKD_CHECK((d_container_yes(d_min_enum_map_get(copy, 4, &got)) && (got == &v[3])));
+        D_TESTS_CKD_CHECK((d_container_yes(d_min_enum_map_get(copy, 1, &got)) && (got == &v[0])));
         d_min_enum_map_free(copy);
     }
 
     // an empty map copies to an empty one
     d_min_enum_map_clear(map);
-    copy = d_min_enum_map_new_copy(map);
+    (void)d_min_enum_map_new_copy(map, &copy);
     D_TESTS_CKD_CHECK( (copy) &&
                        (copy->count == 0) );
 
@@ -425,7 +434,7 @@ d_tests_ckd_min_enum_map(void)
     seed[1]  = NULL;
     seed[2]  = &e2;
     seed[3]  = &e3;
-    map      = d_min_enum_map_new_arr(seed, 4u);
+    (void)d_min_enum_map_new_arr(seed, 4u, &map);
     D_TESTS_CKD_CHECK(map != NULL);
 
     if (map)
@@ -435,7 +444,7 @@ d_tests_ckd_min_enum_map(void)
                            (map->entries[0].key == 1) &&
                            (map->entries[1].key == 2) &&
                            (map->entries[2].key == 3) );
-        D_TESTS_CKD_CHECK(d_min_enum_map_get(map, 3) == &v[2]);
+        D_TESTS_CKD_CHECK((d_container_yes(d_min_enum_map_get(map, 3, &got)) && (got == &v[2])));
         d_min_enum_map_free(map);
     }
 
@@ -532,11 +541,11 @@ d_tests_ckd_args_array(
     bool    made;
 
     va_start(args, _arg_count);
-    made = d_array_common_init_from_args(_destination,
+    made = d_container_ok(d_array_common_init_from_args(_destination,
                                          _count,
                                          _element_size,
                                          _arg_count,
-                                         args);
+                                         args));
     va_end(args);
 
     return made;
@@ -560,12 +569,12 @@ d_tests_ckd_args_vector(
     bool    made;
 
     va_start(args, _arg_count);
-    made = d_vector_common_init_from_args(_elements,
+    made = d_container_ok(d_vector_common_init_from_args(_elements,
                                           _count,
                                           _capacity,
                                           _element_size,
                                           _arg_count,
-                                          args);
+                                          args));
     va_end(args);
 
     return made;
@@ -583,11 +592,12 @@ d_tests_ckd_sites_array(void)
     const void*    from  = d_tests_ckd_bytes;
     void*          data  = NULL;
     size_t         count = 99;
+    void*          got;
 
     // array.c
-    D_TESTS_CKD_CHECK(d_array_slice(bytes, 4u, 0, D_TESTS_CKD_HALF) == NULL);
-    D_TESTS_CKD_CHECK(d_array_slice_range(bytes, 4u, 0, 3,
-                                          D_TESTS_CKD_HALF) == NULL);
+    D_TESTS_CKD_CHECK(!d_container_yes(d_array_slice(bytes, 4u, 0, D_TESTS_CKD_HALF, &got)));
+    D_TESTS_CKD_CHECK(!d_container_yes(d_array_slice_range(bytes, 4u, 0, 3,
+                                          D_TESTS_CKD_HALF, &got)));
 
     // array_common.c's initialisers: each fails and leaves an empty array
     D_TESTS_CKD_CHECK(!d_tests_ckd_args_array(&data, &count,
@@ -595,44 +605,44 @@ d_tests_ckd_sites_array(void)
                                               bytes, bytes));
     D_TESTS_CKD_CHECK( (data == NULL) && (count == 0) );
     count = 99;
-    D_TESTS_CKD_CHECK(!d_array_common_init_copy_reverse(&data, &count,
+    D_TESTS_CKD_CHECK(d_container_failed(d_array_common_init_copy_reverse(&data, &count,
                                                         D_TESTS_CKD_HALF,
-                                                        bytes, 4u, 0, 3));
+                                                        bytes, 4u, 0, 3)));
     D_TESTS_CKD_CHECK(data == NULL);
-    D_TESTS_CKD_CHECK(!d_array_common_init_copy_range(&data, &count,
+    D_TESTS_CKD_CHECK(d_container_failed(d_array_common_init_copy_range(&data, &count,
                                                       D_TESTS_CKD_HALF,
-                                                      bytes, 4u, 0, 3));
+                                                      bytes, 4u, 0, 3)));
     D_TESTS_CKD_CHECK(data == NULL);
-    D_TESTS_CKD_CHECK(!d_array_common_init_slice(&data, &count,
+    D_TESTS_CKD_CHECK(d_container_failed(d_array_common_init_slice(&data, &count,
                                                  D_TESTS_CKD_HALF,
-                                                 &from, 4u, 0));
+                                                 &from, 4u, 0)));
     D_TESTS_CKD_CHECK(data == NULL);
 
     // one more element than one whose size is half the space
     data  = malloc(8u);
     count = 1u;
-    D_TESTS_CKD_CHECK(!d_array_common_append_element(&data, &count,
+    D_TESTS_CKD_CHECK(d_container_failed(d_array_common_append_element(&data, &count,
                                                      D_TESTS_CKD_HALF,
-                                                     bytes));
-    D_TESTS_CKD_CHECK(!d_array_common_insert_element(&data, &count,
+                                                     bytes)));
+    D_TESTS_CKD_CHECK(d_container_failed(d_array_common_insert_element(&data, &count,
                                                      D_TESTS_CKD_HALF,
-                                                     bytes, 0));
+                                                     bytes, 0)));
     D_TESTS_CKD_CHECK( (data != NULL) && (count == 1u) );
     free(data);
 
     // a shift by two elements needs two elements of scratch
-    D_TESTS_CKD_CHECK(!d_array_common_shift_left_circular(bytes, 4u,
+    D_TESTS_CKD_CHECK(d_container_failed(d_array_common_shift_left_circular(bytes, 4u,
                                                           D_TESTS_CKD_HALF,
-                                                          2u));
-    D_TESTS_CKD_CHECK(!d_array_common_shift_right_circular(bytes, 4u,
+                                                          2u)));
+    D_TESTS_CKD_CHECK(d_container_failed(d_array_common_shift_right_circular(bytes, 4u,
                                                            D_TESTS_CKD_HALF,
-                                                           2u));
+                                                           2u)));
 
     // an ordinary copy of a range still works
     data  = NULL;
     count = 0;
-    D_TESTS_CKD_CHECK(d_array_common_init_copy_range(&data, &count, 1u,
-                                                     bytes, 4u, 0, 3));
+    D_TESTS_CKD_CHECK(d_container_ok(d_array_common_init_copy_range(&data, &count, 1u,
+                                                     bytes, 4u, 0, 3)));
     D_TESTS_CKD_CHECK( (data != NULL) && (count > 0) );
     free(data);
 
@@ -705,23 +715,25 @@ d_tests_ckd_sites_sized(void)
     struct dj_registry*  registry;
     void*                block;
     size_t               capacity;
+    struct dj_registry*  got_registry;
+    struct dj_circular_array_mtx* got_mtx;
 
-    D_TESTS_CKD_CHECK(d_circular_array_mtx_new_from_args(2u,
+    D_TESTS_CKD_CHECK(!d_container_yes(d_circular_array_mtx_new_from_args(2u,
                                                          D_TESTS_CKD_HALF,
-                                                         0u) == NULL);
+                                                         0u, &got_mtx)));
 
     // a resize that would hold more pointers than a size_t can count bytes
-    pointers = d_ptr_array_new(2u);
+    (void)d_ptr_array_new(2u, &pointers);
     D_TESTS_CKD_CHECK(pointers != NULL);
 
     if (pointers)
     {
-        D_TESTS_CKD_CHECK(d_ptr_array_append_element(pointers,
-                                                     d_tests_ckd_bytes));
-        D_TESTS_CKD_CHECK(!d_ptr_array_resize_amount(
+        D_TESTS_CKD_CHECK(d_container_ok(d_ptr_array_append_element(pointers,
+                                                     d_tests_ckd_bytes)));
+        D_TESTS_CKD_CHECK(d_container_failed(d_ptr_array_resize_amount(
                               pointers,
-                              (ssize_t)(D_TESTS_CKD_MAX >> 2)));
-        D_TESTS_CKD_CHECK(!d_ptr_array_resize_factor(pointers, 1e30));
+                              (ssize_t)(D_TESTS_CKD_MAX >> 2))));
+        D_TESTS_CKD_CHECK(d_container_failed(d_ptr_array_resize_factor(pointers, 1e30)));
         D_TESTS_CKD_CHECK(pointers->count == 1u);
         d_ptr_array_free(pointers);
     }
@@ -729,29 +741,28 @@ d_tests_ckd_sites_sized(void)
     // buffer_common: a capacity that wraps, grown into or shrunk to
     block    = NULL;
     capacity = 0;
-    D_TESTS_CKD_CHECK(!d_buffer_common_ensure_capacity(&block, &capacity,
+    D_TESTS_CKD_CHECK(d_container_failed(d_buffer_common_ensure_capacity(&block, &capacity,
                                                        D_TESTS_CKD_HALF,
-                                                       2u));
+                                                       2u)));
     D_TESTS_CKD_CHECK( (block == NULL) && (capacity == 0) );
     block    = malloc(8u);
     capacity = 4u;
-    D_TESTS_CKD_CHECK(!d_buffer_common_resize_to_fit(&block, &capacity,
-                                                     D_TESTS_CKD_HALF, 2u));
+    D_TESTS_CKD_CHECK(d_container_failed(d_buffer_common_resize_to_fit(&block, &capacity,
+                                                     D_TESTS_CKD_HALF, 2u)));
     D_TESTS_CKD_CHECK( (block != NULL) && (capacity == 4u) );
     free(block);
 
     // registry: rows or lookup entries past what a size_t can count
-    D_TESTS_CKD_CHECK(d_registry_new_with_capacity(D_TESTS_CKD_HALF, 2u)
-                      == NULL);
-    registry = d_registry_new(sizeof(const char*));
+    D_TESTS_CKD_CHECK(!d_container_yes(d_registry_new_with_capacity(D_TESTS_CKD_HALF, 2u, &got_registry)));
+    (void)d_registry_new(sizeof(const char*), &registry);
     D_TESTS_CKD_CHECK(registry != NULL);
 
     if (registry)
     {
-        D_TESTS_CKD_CHECK(!d_registry_reserve(registry, D_TESTS_CKD_MAX));
-        D_TESTS_CKD_CHECK(!d_registry_reserve_lookup(registry,
-                                                     D_TESTS_CKD_MAX));
-        D_TESTS_CKD_CHECK(d_registry_reserve(registry, 8u));
+        D_TESTS_CKD_CHECK(d_container_failed(d_registry_reserve(registry, D_TESTS_CKD_MAX)));
+        D_TESTS_CKD_CHECK(d_container_failed(d_registry_reserve_lookup(registry,
+                                                     D_TESTS_CKD_MAX)));
+        D_TESTS_CKD_CHECK(d_container_ok(d_registry_reserve(registry, 8u)));
         d_registry_free(registry);
     }
 
@@ -776,27 +787,27 @@ d_tests_ckd_sites_vector(void)
                                                D_TESTS_CKD_HALF, 2u,
                                                bytes, bytes));
     D_TESTS_CKD_CHECK(elements == NULL);
-    D_TESTS_CKD_CHECK(!d_vector_common_init_copy(&elements, &count,
+    D_TESTS_CKD_CHECK(d_container_failed(d_vector_common_init_copy(&elements, &count,
                                                  &capacity,
                                                  D_TESTS_CKD_HALF,
-                                                 bytes, 4u, 4u));
+                                                 bytes, 4u, 4u)));
     D_TESTS_CKD_CHECK(elements == NULL);
-    D_TESTS_CKD_CHECK(!d_vector_common_init_fill(&elements, &count,
+    D_TESTS_CKD_CHECK(d_container_failed(d_vector_common_init_fill(&elements, &count,
                                                  &capacity,
                                                  D_TESTS_CKD_HALF,
-                                                 2u, bytes));
+                                                 2u, bytes)));
     D_TESTS_CKD_CHECK(elements == NULL);
 
     elements = malloc(8u);
     capacity = 4u;
-    D_TESTS_CKD_CHECK(!d_vector_common_shrink_to_fit(&elements, 2u,
+    D_TESTS_CKD_CHECK(d_container_failed(d_vector_common_shrink_to_fit(&elements, 2u,
                                                      &capacity,
-                                                     D_TESTS_CKD_HALF));
+                                                     D_TESTS_CKD_HALF)));
     D_TESTS_CKD_CHECK(capacity == 4u);
     capacity = 64u;
-    D_TESTS_CKD_CHECK(d_vector_common_maybe_shrink(&elements, 2u,
+    D_TESTS_CKD_CHECK(d_container_ok(d_vector_common_maybe_shrink(&elements, 2u,
                                                    &capacity,
-                                                   D_TESTS_CKD_HALF));
+                                                   D_TESTS_CKD_HALF)));
     D_TESTS_CKD_CHECK( (elements != NULL) && (capacity == 64u) );
     free(elements);
 
@@ -1092,7 +1103,7 @@ d_tests_ckd_sites_file_tree(void)
     size_t                    seen[2] = { 0u, 0u };
     int                       i;
 
-    tree = d_file_tree_new("root");
+    (void)d_file_tree_new("root", &tree);
     D_TESTS_CKD_CHECK(tree != NULL);
 
     if (!tree)
@@ -1114,12 +1125,106 @@ d_tests_ckd_sites_file_tree(void)
     D_TESTS_CKD_CHECK(seen[0] == d_file_tree_size(tree));
     D_TESTS_CKD_CHECK(seen[1] == 20u);
 
-    node = d_file_tree_get_node(tree, deep);
-    path = d_file_tree_node_path(tree, node);
+    (void)d_file_tree_get_node(tree, deep, &node);
+    (void)d_file_tree_node_path(tree, node, &path);
     D_TESTS_CKD_CHECK( (path) &&
                        (strcmp(d_string_cstr(path), deep) == 0) );
     d_string_free(path);
     d_file_tree_free(tree);
+
+    return;
+}
+
+/*
+d_tests_ckd_codes
+  The codes of the containers no DTest suite covers yet. The file tree's
+lookup answers NO for a path with no node; its scan answers INVALID_ARGUMENT
+for a path that is not a directory and IO for one that is there but cannot be
+read (checked where the process is not root, which can read any directory).
+The locked ring made from no arguments, or from an empty array, is empty.
+*/
+static void
+d_tests_ckd_codes(void)
+{
+    struct dj_file_tree*          tree;
+    struct dj_file_tree_node*     node;
+    struct dj_circular_array_mtx* ring;
+    int                           values[2] = { 1, 2 };
+
+    (void)d_file_tree_new("root", &tree);
+    D_TESTS_CKD_CHECK(tree != NULL);
+
+    if (tree)
+    {
+        D_TESTS_CKD_CHECK(d_file_tree_add_dir(tree, "a") == 0);
+
+        node = (struct dj_file_tree_node*)values;
+        D_TESTS_CKD_CHECK( (d_container_code(d_file_tree_get_node(tree,
+                                                                  "b",
+                                                                  &node)) ==
+                            D_CONTAINER_STATUS_NO) &&
+                           (node == NULL) );
+        D_TESTS_CKD_CHECK( (d_container_yes(d_file_tree_get_node(tree,
+                                                                 "a",
+                                                                 &node))) &&
+                           (node != NULL) );
+        d_file_tree_free(tree);
+    }
+
+    D_TESTS_CKD_CHECK(d_container_code(d_file_tree_new_from_path(
+                          "t_container_ckd: no such directory",
+                          false,
+                          &tree)) == D_CONTAINER_STATUS_INVALID_ARGUMENT);
+
+#if !defined(_WIN32)
+    if (geteuid() != 0)
+    {
+        char dir[64];
+
+        snprintf(dir, sizeof(dir), "/tmp/t_container_ckd_%ld", (long)getpid());
+
+        if (mkdir(dir, 0) == 0)
+        {
+            D_TESTS_CKD_CHECK( (d_container_code(d_file_tree_new_from_path(
+                                    dir,
+                                    false,
+                                    &tree)) == D_CONTAINER_STATUS_IO) &&
+                               (tree == NULL) );
+            (void)rmdir(dir);
+        }
+    }
+#endif
+
+    D_TESTS_CKD_CHECK( (d_container_code(d_circular_array_mtx_new_from_args(
+                            4,
+                            sizeof(int),
+                            0,
+                            &ring)) == D_CONTAINER_STATUS_OK) &&
+                       (ring != NULL) &&
+                       (d_circular_array_mtx_count(ring) == 0) &&
+                       (d_circular_array_mtx_capacity(ring) == 4) );
+    d_circular_array_mtx_free(ring);
+
+    D_TESTS_CKD_CHECK( (d_container_code(d_circular_array_mtx_new_from_arr(
+                            4,
+                            sizeof(int),
+                            NULL,
+                            0,
+                            &ring)) == D_CONTAINER_STATUS_OK) &&
+                       (ring != NULL) &&
+                       (d_circular_array_mtx_count(ring) == 0) );
+    d_circular_array_mtx_free(ring);
+
+    D_TESTS_CKD_CHECK( (d_container_code(d_circular_array_mtx_new_from_args(
+                            4,
+                            sizeof(int),
+                            2,
+                            &ring,
+                            1,
+                            2)) == D_CONTAINER_STATUS_OK) &&
+                       (ring != NULL) &&
+                       (d_circular_array_mtx_count(ring) == 2) );
+    d_circular_array_mtx_free(ring);
 
     return;
 }
@@ -1224,6 +1329,7 @@ d_tests_ckd_sites_guards(void)
     struct dj_circular_array*     ring;
     size_t                        result;
     bool                          valid;
+    struct dj_circular_array*     got_array;
 
     // a capacity past the largest power of two saturates
     D_TESTS_CKD_CHECK(d_array_common_calc_capacity(D_TESTS_CKD_MAX)
@@ -1231,14 +1337,14 @@ d_tests_ckd_sites_guards(void)
     D_TESTS_CKD_CHECK(d_array_common_calc_capacity(5u) == 8u);
 
     result = 7u;
-    valid  = d_array_common_is_valid_resize_amount(D_TESTS_CKD_MAX - 1u, 2,
-                                                   &result);
+    valid  = d_container_yes(d_array_common_is_valid_resize_amount(D_TESTS_CKD_MAX - 1u, 2,
+                                                   &result));
     D_TESTS_CKD_CHECK( (!valid) && (result == 7u) );
-    valid  = d_array_common_is_valid_resize_amount(4u, 2, &result);
+    valid  = d_container_yes(d_array_common_is_valid_resize_amount(4u, 2, &result));
     D_TESTS_CKD_CHECK( (valid) && (result == 6u) );
 
-    D_TESTS_CKD_CHECK(d_circular_array_new(2u, D_TESTS_CKD_HALF) == NULL);
-    ring = d_circular_array_new(4u, 1u);
+    D_TESTS_CKD_CHECK(!d_container_yes(d_circular_array_new(2u, D_TESTS_CKD_HALF, &got_array)));
+    (void)d_circular_array_new(4u, 1u, &ring);
     D_TESTS_CKD_CHECK(ring != NULL);
     d_circular_array_free(ring);
 
@@ -1289,6 +1395,7 @@ main(void)
     d_tests_ckd_sites_file_tree();
     d_tests_ckd_sites_fn_builder();
     d_tests_ckd_sites_guards();
+    d_tests_ckd_codes();
 
     printf("container ckd: %lu checks, %lu failed\n",
            d_tests_ckd_checks,

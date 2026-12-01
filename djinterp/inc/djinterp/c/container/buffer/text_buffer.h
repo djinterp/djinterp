@@ -41,6 +41,7 @@
 #include "../../functional/filter.h"
 #include "../container.h"
 #include "./buffer_common.h"
+#include "../container_codes.h"  // dj_container_status_t
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its
                                                  // floor
@@ -69,72 +70,85 @@ struct dj_text_buffer
 // I.    creation
 // I.    creation and initialization
 // I.    creation and initialization
-struct dj_text_buffer* d_text_buffer_new(
-    size_t _initial_capacity
+dj_container_status_t d_text_buffer_new(
+    size_t                  _initial_capacity,
+    struct dj_text_buffer** _out
 );
-struct dj_text_buffer* d_text_buffer_new_default_capacity(void);
-struct dj_text_buffer* d_text_buffer_new_from_string(
-    const char* _string
+dj_container_status_t d_text_buffer_new_default_capacity(
+    struct dj_text_buffer** _out
 );
-struct dj_text_buffer* d_text_buffer_new_from_string_n(
+dj_container_status_t d_text_buffer_new_from_string(
     const char* _string,
-    size_t      _length
+    struct dj_text_buffer** _out
 );
-struct dj_text_buffer* d_text_buffer_new_from_strings(
+dj_container_status_t d_text_buffer_new_from_string_n(
+    const char* _string,
+    size_t      _length,
+    struct dj_text_buffer** _out
+);
+dj_container_status_t d_text_buffer_new_from_strings(
     size_t _count,
+    struct dj_text_buffer** _out,
     ...
 );
-struct dj_text_buffer* d_text_buffer_new_from_buffer(
+dj_container_status_t d_text_buffer_new_from_buffer(
     const char* _buffer,
-    size_t      _length
+    size_t      _length,
+    struct dj_text_buffer** _out
 );
-struct dj_text_buffer* d_text_buffer_new_copy(
-    const struct dj_text_buffer* _other
+dj_container_status_t d_text_buffer_new_copy(
+    const struct dj_text_buffer* _other,
+    struct dj_text_buffer**      _out
 );
-struct dj_text_buffer* d_text_buffer_new_copy_range(
+dj_container_status_t d_text_buffer_new_copy_range(
     const struct dj_text_buffer* _other,
     dj_index                     _start,
-    dj_index                     _end
+    dj_index                     _end,
+    struct dj_text_buffer**      _out
 );
-struct dj_text_buffer* d_text_buffer_new_fill(
+dj_container_status_t d_text_buffer_new_fill(
     size_t _length,
-    char   _fill_char
+    char   _fill_char,
+    struct dj_text_buffer** _out
 );
-struct dj_text_buffer* d_text_buffer_new_formatted(
+dj_container_status_t d_text_buffer_new_formatted(
     const char* _format,
+    struct dj_text_buffer** _out,
     ...
 );
-ssize_t d_text_buffer_find_char_from(
+dj_container_status_t d_text_buffer_find_char_from(
     const struct dj_text_buffer* _buffer,
     char                         _character,
-    dj_index                     _start
+    dj_index                     _start,
+    size_t*                      _out
 );
-ssize_t d_text_buffer_find_string_from(
+dj_container_status_t d_text_buffer_find_string_from(
     const struct dj_text_buffer* _buffer,
     const char*                  _string,
-    dj_index                     _start
+    dj_index                     _start,
+    size_t*                      _out
 );
 
 // II.   element access
-bool d_text_buffer_set_string(
+dj_container_status_t d_text_buffer_set_string(
     struct dj_text_buffer* _buffer,
     const char*            _string
 );
-bool d_text_buffer_set_buffer(
+dj_container_status_t d_text_buffer_set_buffer(
     struct dj_text_buffer* _buffer,
     const char*            _data,
     size_t                 _length
 );
-bool d_text_buffer_set_formatted(
+dj_container_status_t d_text_buffer_set_formatted(
     struct dj_text_buffer* _buffer,
     const char*            _format,
     ...
 );
-bool d_text_buffer_consume_front(
+dj_container_status_t d_text_buffer_consume_front(
     struct dj_text_buffer* _buffer,
     size_t                 _amount
 );
-bool d_text_buffer_consume_back(
+dj_container_status_t d_text_buffer_consume_back(
     struct dj_text_buffer* _buffer,
     size_t                 _amount
 );
@@ -142,155 +156,161 @@ char d_text_buffer_get_char(
     const struct dj_text_buffer* _buffer,
     dj_index                     _index
 );
-bool d_text_buffer_set_char(
+dj_container_status_t d_text_buffer_set_char(
     struct dj_text_buffer* _buffer,
     dj_index               _index,
     char                   _character
 );
-char* d_text_buffer_get_string(
-    const struct dj_text_buffer* _buffer
+dj_container_status_t d_text_buffer_get_string(
+    const struct dj_text_buffer* _buffer,
+    char**                       _out
 );
-char* d_text_buffer_get_range_string(
+dj_container_status_t d_text_buffer_get_range_string(
     const struct dj_text_buffer* _buffer,
     dj_index                     _start,
-    dj_index                     _end
+    dj_index                     _end,
+    char**                       _out
 );
-bool d_text_buffer_trim_front(
+dj_container_status_t d_text_buffer_trim_front(
     struct dj_text_buffer* _buffer
 );
-bool d_text_buffer_trim_back(
+dj_container_status_t d_text_buffer_trim_back(
     struct dj_text_buffer* _buffer
 );
 
 // III.  insertion and removal
-bool d_text_buffer_append_string(
+dj_container_status_t d_text_buffer_append_string(
     struct dj_text_buffer* _buffer,
     const char*            _string
 );
-bool d_text_buffer_append_string_n(
+dj_container_status_t d_text_buffer_append_string_n(
     struct dj_text_buffer* _buffer,
     const char*            _string,
     size_t                 _length
 );
-bool d_text_buffer_append_buffer(
+dj_container_status_t d_text_buffer_append_buffer(
     struct dj_text_buffer* _buffer,
     const char*            _data,
     size_t                 _length
 );
-bool d_text_buffer_append_char(
+dj_container_status_t d_text_buffer_append_char(
     struct dj_text_buffer* _buffer,
     char                   _character
 );
-bool d_text_buffer_append_chars(
+dj_container_status_t d_text_buffer_append_chars(
     struct dj_text_buffer* _buffer,
     char                   _character,
     size_t                 _count
 );
-bool d_text_buffer_append_formatted(
+dj_container_status_t d_text_buffer_append_formatted(
     struct dj_text_buffer* _buffer,
     const char*            _format,
     ...
 );
-bool d_text_buffer_append_buffer_obj(
+dj_container_status_t d_text_buffer_append_buffer_obj(
     struct dj_text_buffer*       _destination,
     const struct dj_text_buffer* _source
 );
-bool d_text_buffer_prepend_string(
+dj_container_status_t d_text_buffer_prepend_string(
     struct dj_text_buffer* _buffer,
     const char*            _string
 );
-bool d_text_buffer_prepend_buffer(
+dj_container_status_t d_text_buffer_prepend_buffer(
     struct dj_text_buffer* _buffer,
     const char*            _data,
     size_t                 _length
 );
-bool d_text_buffer_prepend_char(
+dj_container_status_t d_text_buffer_prepend_char(
     struct dj_text_buffer* _buffer,
     char                   _character
 );
-bool d_text_buffer_insert_string(
+dj_container_status_t d_text_buffer_insert_string(
     struct dj_text_buffer* _buffer,
     dj_index               _index,
     const char*            _string
 );
-bool d_text_buffer_insert_buffer(
+dj_container_status_t d_text_buffer_insert_buffer(
     struct dj_text_buffer* _buffer,
     dj_index               _index,
     const char*            _data,
     size_t                 _length
 );
-bool d_text_buffer_insert_char(
+dj_container_status_t d_text_buffer_insert_char(
     struct dj_text_buffer* _buffer,
     dj_index               _index,
     char                   _character
 );
-bool d_text_buffer_append_string_chunked(
+dj_container_status_t d_text_buffer_append_string_chunked(
     struct dj_text_buffer* _buffer,
     const char*            _string,
     size_t                 _chunk_capacity
 );
-bool d_text_buffer_append_buffer_chunked(
+dj_container_status_t d_text_buffer_append_buffer_chunked(
     struct dj_text_buffer* _buffer,
     const char*            _data,
     size_t                 _length,
     size_t                 _chunk_capacity
 );
-bool d_text_buffer_append_char_chunked(
+dj_container_status_t d_text_buffer_append_char_chunked(
     struct dj_text_buffer* _buffer,
     char                   _character,
     size_t                 _chunk_capacity
 );
-bool d_text_buffer_append_formatted_chunked(
+dj_container_status_t d_text_buffer_append_formatted_chunked(
     struct dj_text_buffer* _buffer,
     size_t                 _chunk_capacity,
     const char*            _format,
     ...
 );
-bool d_text_buffer_remove_char(
+dj_container_status_t d_text_buffer_remove_char(
     struct dj_text_buffer* _buffer,
     dj_index               _index
 );
-bool d_text_buffer_remove_range(
+dj_container_status_t d_text_buffer_remove_range(
     struct dj_text_buffer* _buffer,
     dj_index               _start,
     dj_index               _end
 );
 
 // IV.   search
-ssize_t d_text_buffer_find_char(
+dj_container_status_t d_text_buffer_find_char(
+    const struct dj_text_buffer* _buffer,
+    char                         _character,
+    size_t*                      _out
+);
+dj_container_status_t d_text_buffer_find_string(
+    const struct dj_text_buffer* _buffer,
+    const char*                  _string,
+    size_t*                      _out
+);
+dj_container_status_t d_text_buffer_find_last_char(
+    const struct dj_text_buffer* _buffer,
+    char                         _character,
+    size_t*                      _out
+);
+dj_container_status_t d_text_buffer_find_last_string(
+    const struct dj_text_buffer* _buffer,
+    const char*                  _string,
+    size_t*                      _out
+);
+dj_container_status_t d_text_buffer_contains_char(
     const struct dj_text_buffer* _buffer,
     char                         _character
 );
-ssize_t d_text_buffer_find_string(
-    const struct dj_text_buffer* _buffer,
-    const char*                  _string
-);
-ssize_t d_text_buffer_find_last_char(
-    const struct dj_text_buffer* _buffer,
-    char                         _character
-);
-ssize_t d_text_buffer_find_last_string(
-    const struct dj_text_buffer* _buffer,
-    const char*                  _string
-);
-bool d_text_buffer_contains_char(
-    const struct dj_text_buffer* _buffer,
-    char                         _character
-);
-bool d_text_buffer_contains_string(
+dj_container_status_t d_text_buffer_contains_string(
     const struct dj_text_buffer* _buffer,
     const char*                  _string
 );
 
 // V.    capacity and state queries
-bool d_text_buffer_ensure_capacity(
+dj_container_status_t d_text_buffer_ensure_capacity(
     struct dj_text_buffer* _buffer,
     size_t                 _required_capacity
 );
 size_t d_text_buffer_total_length(
     const struct dj_text_buffer* _buffer
 );
-bool d_text_buffer_has_chunks(
+dj_container_status_t d_text_buffer_has_chunks(
     const struct dj_text_buffer* _buffer
 );
 size_t d_text_buffer_count_char(
@@ -305,7 +325,7 @@ size_t d_text_buffer_count_matching(
     const struct dj_text_buffer*  _buffer,
     const struct dj_filter_chain* _chain
 );
-bool d_text_buffer_is_empty(
+dj_container_status_t d_text_buffer_is_empty(
     const struct dj_text_buffer* _buffer
 );
 size_t d_text_buffer_length(
@@ -316,11 +336,11 @@ size_t d_text_buffer_capacity(
 );
 
 // VI.   mutation and reordering
-bool d_text_buffer_reserve(
+dj_container_status_t d_text_buffer_reserve(
     struct dj_text_buffer* _buffer,
     size_t                 _additional_capacity
 );
-bool d_text_buffer_reverse(
+dj_container_status_t d_text_buffer_reverse(
     struct dj_text_buffer* _buffer
 );
 void d_text_buffer_clear(
@@ -328,19 +348,20 @@ void d_text_buffer_clear(
 );
 
 // VII.  conversion and reporting
-bool d_text_buffer_resize_to_fit(
+dj_container_status_t d_text_buffer_resize_to_fit(
     struct dj_text_buffer* _buffer
 );
-bool d_text_buffer_to_upper(
+dj_container_status_t d_text_buffer_to_upper(
     struct dj_text_buffer* _buffer
 );
-bool d_text_buffer_to_lower(
+dj_container_status_t d_text_buffer_to_lower(
     struct dj_text_buffer* _buffer
 );
-char* d_text_buffer_to_cstring(
-    const struct dj_text_buffer* _buffer
+dj_container_status_t d_text_buffer_to_cstring(
+    const struct dj_text_buffer* _buffer,
+    char**                       _out
 );
-bool d_text_buffer_copy_to_buffer(
+dj_container_status_t d_text_buffer_copy_to_buffer(
     const struct dj_text_buffer* _source,
     char*                        _destination,
     size_t                       _destination_size
@@ -351,35 +372,36 @@ size_t d_text_buffer_copy_to_buffer_n(
     size_t                       _destination_size,
     size_t                       _max_chars
 );
-struct dj_string* d_text_buffer_to_d_string(
-    const struct dj_text_buffer* _buffer
+dj_container_status_t d_text_buffer_to_d_string(
+    const struct dj_text_buffer* _buffer,
+    struct dj_string**           _out
 );
 
 // VIII. operations
-bool d_text_buffer_consolidate(
+dj_container_status_t d_text_buffer_consolidate(
     struct dj_text_buffer* _buffer
 );
-bool d_text_buffer_replace_char(
+dj_container_status_t d_text_buffer_replace_char(
     struct dj_text_buffer* _buffer,
     char                   _old_char,
     char                   _new_char
 );
-bool d_text_buffer_replace_string(
+dj_container_status_t d_text_buffer_replace_string(
     struct dj_text_buffer* _buffer,
     const char*            _old_string,
     const char*            _new_string
 );
-bool d_text_buffer_replace_range(
+dj_container_status_t d_text_buffer_replace_range(
     struct dj_text_buffer* _buffer,
     dj_index               _start,
     dj_index               _end,
     const char*            _replacement
 );
-bool d_text_buffer_starts_with(
+dj_container_status_t d_text_buffer_starts_with(
     const struct dj_text_buffer* _buffer,
     const char*                  _prefix
 );
-bool d_text_buffer_ends_with(
+dj_container_status_t d_text_buffer_ends_with(
     const struct dj_text_buffer* _buffer,
     const char*                  _suffix
 );
@@ -396,48 +418,50 @@ int d_text_buffer_compare_n(
     const struct dj_text_buffer* _buffer2,
     size_t                       _n
 );
-bool d_text_buffer_equals(
+dj_container_status_t d_text_buffer_equals(
     const struct dj_text_buffer* _buffer1,
     const struct dj_text_buffer* _buffer2
 );
-bool d_text_buffer_equals_string(
+dj_container_status_t d_text_buffer_equals_string(
     const struct dj_text_buffer* _buffer,
     const char*                  _string
 );
-bool d_text_buffer_trim_whitespace(
+dj_container_status_t d_text_buffer_trim_whitespace(
     struct dj_text_buffer* _buffer
 );
-bool d_text_buffer_trim_chars(
+dj_container_status_t d_text_buffer_trim_chars(
     struct dj_text_buffer* _buffer,
     const char*            _chars
 );
-bool d_text_buffer_pad_left(
+dj_container_status_t d_text_buffer_pad_left(
     struct dj_text_buffer* _buffer,
     size_t                 _width,
     char                   _pad_char
 );
-bool d_text_buffer_pad_right(
+dj_container_status_t d_text_buffer_pad_right(
     struct dj_text_buffer* _buffer,
     size_t                 _width,
     char                   _pad_char
 );
-struct dj_text_buffer* d_text_buffer_filter(
+dj_container_status_t d_text_buffer_filter(
     const struct dj_text_buffer*  _buffer,
-    const struct dj_filter_chain* _chain
+    const struct dj_filter_chain* _chain,
+    struct dj_text_buffer**       _out
 );
-bool d_text_buffer_filter_in_place(
+dj_container_status_t d_text_buffer_filter_in_place(
     struct dj_text_buffer*        _buffer,
     const struct dj_filter_chain* _chain
 );
-bool d_text_buffer_filter_indices(
+dj_container_status_t d_text_buffer_filter_indices(
     const struct dj_text_buffer*  _buffer,
     const struct dj_filter_chain* _chain,
     dj_index**                    _out_indices,
     size_t*                       _out_count
 );
-struct dj_text_buffer* d_text_buffer_filter_chunked(
+dj_container_status_t d_text_buffer_filter_chunked(
     const struct dj_text_buffer*  _buffer,
-    const struct dj_filter_chain* _chain
+    const struct dj_filter_chain* _chain,
+    struct dj_text_buffer**       _out
 );
 double d_text_buffer_utilization(
     const struct dj_text_buffer* _buffer

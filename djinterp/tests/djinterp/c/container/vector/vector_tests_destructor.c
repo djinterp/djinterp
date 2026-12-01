@@ -38,7 +38,7 @@ bool d_tests_vector_free(
                               "NULL vector should not crash") && result;
 
     // test 2: successful free of valid vector
-    vec = d_vector_new_from_args(sizeof(int), 3, 10, 20, 30);
+    (void)d_vector_new_from_args(sizeof(int), 3, &vec, 10, 20, 30);
 
     if (vec)
     {
@@ -50,7 +50,7 @@ bool d_tests_vector_free(
     }
 
     // test 3: free of empty vector
-    vec = d_vector_new(sizeof(int), 0);
+    (void)d_vector_new(sizeof(int), 0, &vec);
 
     if (vec)
     {
@@ -95,7 +95,7 @@ bool d_tests_vector_free_deep(
                               "NULL vector should not crash") && result;
 
     // test 2: NULL free_fn should not crash (but won't free elements)
-    vec = d_vector_new(sizeof(void*), 10);
+    (void)d_vector_new(sizeof(void*), 10, &vec);
 
     if (vec)
     {
@@ -110,7 +110,7 @@ bool d_tests_vector_free_deep(
     }
 
     // test 3: successful deep free of pointer vector
-    vec = d_vector_new(sizeof(void*), 10);
+    (void)d_vector_new(sizeof(void*), 10, &vec);
 
     if (vec)
     {

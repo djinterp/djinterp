@@ -179,25 +179,39 @@ d_min_enum_map_new
 
 Parameter(s):
   none
+  _out: receives the result; must not be NULL.
 Return:
-  Either a pointer to a new, empty dj_min_enum_map, or NULL if allocation failed.
+  D_CONTAINER_STATUS_OK, with *_out pointing to a new, empty dj_min_enum_map;
+  NULL_ARGUMENT if _out is NULL; NO_MEMORY if an allocation fails. On a
+  failure, *_out is NULL.
 */
-struct dj_min_enum_map* d_min_enum_map_new(void)
+dj_container_status_t d_min_enum_map_new(
+    struct dj_min_enum_map** _out
+)
 {
-    struct dj_min_enum_map* new_min_enum_map =
-        malloc(sizeof(struct dj_min_enum_map));
+    struct dj_min_enum_map* new_min_enum_map;
+
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out            = NULL;
+    new_min_enum_map = malloc(sizeof(struct dj_min_enum_map));
 
     // ensure that memory allocation was successful
     if (!new_min_enum_map)
     {
-        return new_min_enum_map;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     new_min_enum_map->entries  = NULL;
     new_min_enum_map->count    = 0;
     new_min_enum_map->capacity = 0;
 
-    return new_min_enum_map;
+    *_out = new_min_enum_map;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -209,32 +223,44 @@ d_min_enum_map_new_arr
 Parameter(s):
   _enum_map_entries: array of entry pointers to seed the map with.
   _count:            the number of entries at `_enum_map_entries`.
+  _out:              receives the result; must not be NULL.
 Return:
-  A newly allocated `dj_min_enum_map` holding the given entries, or the result of
-  the default creation function when the arguments are invalid; NULL if
-  allocation failed.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the new dj_min_enum_map
+  holding the given entries; NULL_ARGUMENT if _out is NULL; NO_MEMORY if an
+  allocation fails. On a failure, *_out is NULL.
 */
-struct dj_min_enum_map* d_min_enum_map_new_arr(
+dj_container_status_t d_min_enum_map_new_arr(
     struct dj_enum_map_entry** _enum_map_entries,
-    size_t                     _count
+    size_t                     _count,
+    struct dj_min_enum_map**   _out
 )
 {
+    dj_container_status_t status;
     size_t i;
     struct dj_min_enum_map* new_min_enum_map;
+
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    new_min_enum_map = NULL;
 
     // ensure that parameters are valid; if not use default creation function
     if ( (!_enum_map_entries) ||
          (_count == 0) )
     {
-        return d_min_enum_map_new();
+        return d_min_enum_map_new(_out);
     }
 
-    new_min_enum_map = d_min_enum_map_new();
+    status = d_min_enum_map_new(&new_min_enum_map);
 
     // ensure that memory allocation of `struct dj_min_enum_map` was successful
-    if (!new_min_enum_map)
+    if (d_container_failed(status))
     {
-        return NULL;
+        return status;
     }
 
     // seed through put, which keeps the entries sorted by key, grows them
@@ -247,17 +273,19 @@ struct dj_min_enum_map* d_min_enum_map_new_arr(
             continue;
         }
 
-        if (!d_min_enum_map_put(new_min_enum_map,
-                                _enum_map_entries[i]->key,
-                                _enum_map_entries[i]->value))
+        status = d_min_enum_map_put(new_min_enum_map, _enum_map_entries[i]->key, _enum_map_entries[i]->value);
+
+        if (d_container_failed(status))
         {
             d_min_enum_map_free(new_min_enum_map);
 
-            return NULL;
+            return status;
         }
     }
 
-    return new_min_enum_map;
+    *_out = new_min_enum_map;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -268,27 +296,38 @@ d_min_enum_map_new_copy
 
 Parameter(s):
   _source: the map to copy; must not be NULL.
+  _out:    receives the result; must not be NULL.
 Return:
-  A newly allocated `dj_min_enum_map` holding a copy of the source's entries, or
-  NULL if `_source` was NULL or allocation failed.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the new dj_min_enum_map
+  holding a copy of the source's entries; NULL_ARGUMENT if _source or _out is
+  NULL; NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a
+  count does not fit. On a failure, *_out is NULL.
 */
-struct dj_min_enum_map* d_min_enum_map_new_copy(
-    const struct dj_min_enum_map* _source
+dj_container_status_t d_min_enum_map_new_copy(
+    const struct dj_min_enum_map* _source,
+    struct dj_min_enum_map**      _out
 )
 {
     size_t entries_size;
     struct dj_min_enum_map* new_min_enum_map;
 
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
     // cannot copy a `dj_min_enum_map` that points to NULL
     if (!_source)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     // an empty source copies to an empty map, with nothing to allocate
     if (_source->count == 0)
     {
-        return d_min_enum_map_new();
+        return d_min_enum_map_new(_out);
     }
 
     // a size that wraps means a corrupt count: the source's entries could not
@@ -297,7 +336,7 @@ struct dj_min_enum_map* d_min_enum_map_new_copy(
                   sizeof(struct dj_enum_map_entry),
                   _source->count))
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     new_min_enum_map = malloc(sizeof(struct dj_min_enum_map));
@@ -305,7 +344,7 @@ struct dj_min_enum_map* d_min_enum_map_new_copy(
     // ensure that memory allocation of `dj_min_enum_map` was successful
     if (!new_min_enum_map)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     new_min_enum_map->entries = malloc(entries_size);
@@ -321,7 +360,7 @@ struct dj_min_enum_map* d_min_enum_map_new_copy(
         free(new_min_enum_map->entries);
         free(new_min_enum_map);
 
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     //   the capacity is what was allocated here, the source's count, not the
@@ -330,7 +369,9 @@ struct dj_min_enum_map* d_min_enum_map_new_copy(
     new_min_enum_map->count    = _source->count;
     new_min_enum_map->capacity = _source->count;
 
-    return new_min_enum_map;
+    *_out = new_min_enum_map;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -372,10 +413,12 @@ Parameter(s):
   _source:      source map (not modified)
   _overwrite:   conflict policy when keys exist in both maps
 Return:
-  true if successful; false on invalid state, if the bytes needed do not
-  fit in a size_t, or on allocation failure.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _destination is NULL;
+  INVALID_ARGUMENT if a map's entries are missing under its count; NO_MEMORY
+  if an allocation fails; OVERFLOW if a size computed from a count does not
+  fit.
 */
-bool d_min_enum_map_merge(
+dj_container_status_t d_min_enum_map_merge(
     struct dj_min_enum_map*       _destination,
     const struct dj_min_enum_map* _source,
     bool                          _overwrite
@@ -396,20 +439,23 @@ bool d_min_enum_map_merge(
          (!_source)                ||
          (_source->count == 0) )
     {
-        return true;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
     // in order to merge, all of the following must be true:
     // 1. `_destination` must be non-NULL,
     // 2. `_source` must have non-NULL `entries` if it has a non-zero count,
     // 3. `_destination` must have non-NULL `entries` if it has a non-zero
     //    count.
-    else if ( (!_destination) ||
-              ( (_source->count > 0) &&
-                (!_source->entries) ) ||
-              ( (_destination->count > 0) &&
-                (!_destination->entries) ) )
+    else if (!_destination)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // entries missing under a count: a broken map
+    if ( ((_source->count > 0) && (!_source->entries)) ||
+         ((_destination->count > 0) && (!_destination->entries)) )
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     size_t bytes = 0;
@@ -418,14 +464,14 @@ bool d_min_enum_map_merge(
     if ( (d_ckd_add(&max_count, _destination->count, _source->count)) ||
          (d_ckd_mul(&bytes, max_count, sizeof(struct dj_enum_map_entry))) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     new_entries = malloc(bytes);
 
     if (!new_entries)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     dst_i = 0;
@@ -479,7 +525,7 @@ bool d_min_enum_map_merge(
     _destination->count    = out_i;
     _destination->capacity = max_count;
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -493,9 +539,10 @@ Parameter(s):
   _key:   the key to insert/update
   _value: the value to associate with the key
 Return:
-  true if successful, false otherwise.
+  D_CONTAINER_STATUS_OK, or the failure: NULL_ARGUMENT, or NO_MEMORY when
+  the map cannot grow.
 */
-bool d_min_enum_map_put(
+dj_container_status_t d_min_enum_map_put(
     struct dj_min_enum_map* _map,
     int                     _key,
     void*                   _value
@@ -506,7 +553,7 @@ bool d_min_enum_map_put(
 
     if (!_map)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     // check if key already exists
@@ -517,7 +564,7 @@ bool d_min_enum_map_put(
         // update existing entry
         _map->entries[index].value = _value;
 
-        return true;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     // ensure capacity for new entry
@@ -525,7 +572,7 @@ bool d_min_enum_map_put(
     {
         if (!d_internal_min_enum_map_grow(_map))
         {
-            return false;
+            return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
         }
     }
 
@@ -546,7 +593,7 @@ bool d_min_enum_map_put(
     _map->entries[insert_pos].value = _value;
     _map->count++;
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -556,24 +603,42 @@ d_min_enum_map_get
 Parameter(s):
   _map: pointer to the enum map
   _key: the key to look up
+  _out: receives the result; must not be NULL.
 Return:
-  The value associated with the key, or NULL if not found.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the key's value; NO if not
+  found; NULL_ARGUMENT if _map or _out is NULL. On a failure or NO, *_out is
+  NULL.
 */
-void* d_min_enum_map_get(
+dj_container_status_t d_min_enum_map_get(
     const struct dj_min_enum_map* _map,
-    int                           _key
+    int                           _key,
+    void**                        _out
 )
 {
     ssize_t index;
+
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    if (!_map)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
 
     index = d_internal_min_enum_map_find_index(_map, _key);
 
     if (index < 0)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
-    return _map->entries[index].value;
+    *_out = _map->entries[index].value;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -584,9 +649,11 @@ Parameter(s):
   _map: pointer to the enum map
   _key: the key to remove
 Return:
-  true if the entry was removed, false if not found or error.
+  D_CONTAINER_STATUS_OK if the entry was removed, false if not found;
+  NULL_ARGUMENT if _map is NULL; INDEX_RANGE if an index or a range is past
+  the end.
 */
-bool d_min_enum_map_remove(
+dj_container_status_t d_min_enum_map_remove(
     struct dj_min_enum_map* _map,
     int                     _key
 )
@@ -595,14 +662,14 @@ bool d_min_enum_map_remove(
 
     if (!_map)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     index = d_internal_min_enum_map_find_index(_map, _key);
 
     if (index < 0)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     // shift remaining entries to maintain sorted order
@@ -617,7 +684,7 @@ bool d_min_enum_map_remove(
 
     _map->count--;
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -628,14 +695,22 @@ Parameter(s):
   _map: pointer to the enum map
   _key: the key to search for
 Return:
-  true if the key exists in the map, false otherwise.
+  D_CONTAINER_STATUS_OK if the key exists in the map, false otherwise; NO if
+  not; NULL_ARGUMENT if _map is NULL.
 */
-bool d_min_enum_map_contains(
+dj_container_status_t d_min_enum_map_contains(
     const struct dj_min_enum_map* _map,
     int                           _key
 )
 {
-    return (d_internal_min_enum_map_find_index(_map, _key) >= 0);
+    if (!_map)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    return d_container_status_of((d_internal_min_enum_map_find_index(_map, _key) >= 0)
+                                 ? D_CONTAINER_STATUS_OK
+                                 : D_CONTAINER_STATUS_NO);
 }
 
 /*

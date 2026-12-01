@@ -55,7 +55,7 @@ bool d_tests_circular_array_contains(
 
     result = true;
 
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
@@ -63,7 +63,7 @@ bool d_tests_circular_array_contains(
         search_value = 10;
         result = D_TEST_CHECK_MSG(_suite,
                                   "contains_empty",
-                                  d_circular_array_contains(arr, &search_value, int_comparator) == false,
+                                  d_container_code(d_circular_array_contains(arr, &search_value, int_comparator)) == D_CONTAINER_STATUS_NO,
                                   "Contains on empty should return false") && result;
 
         // add elements
@@ -76,14 +76,14 @@ bool d_tests_circular_array_contains(
         search_value = 30;
         result = D_TEST_CHECK_MSG(_suite,
                                   "contains_found",
-                                  d_circular_array_contains(arr, &search_value, int_comparator) == true,
+                                  d_container_yes(d_circular_array_contains(arr, &search_value, int_comparator)),
                                   "Contains should find existing value") && result;
 
         // test 3: contains returns false for non-existing
         search_value = 99;
         result = D_TEST_CHECK_MSG(_suite,
                                   "contains_not_found",
-                                  d_circular_array_contains(arr, &search_value, int_comparator) == false,
+                                  d_container_code(d_circular_array_contains(arr, &search_value, int_comparator)) == D_CONTAINER_STATUS_NO,
                                   "Contains should not find non-existing value") && result;
 
         d_circular_array_free(arr);
@@ -93,7 +93,7 @@ bool d_tests_circular_array_contains(
     search_value = 10;
     result = D_TEST_CHECK_MSG(_suite,
                               "contains_null",
-                              d_circular_array_contains(NULL, &search_value, int_comparator) == false,
+                              d_container_code(d_circular_array_contains(NULL, &search_value, int_comparator)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "Contains on NULL should return false") && result;
 
     return result;
@@ -116,12 +116,13 @@ bool d_tests_circular_array_find(
     struct dj_circular_array*  arr;
     int                       values[] = {10, 20, 30, 20, 50};
     int                       search_value;
+    size_t                    at;
 
     d_test_suite_test(_suite, "circular_array_find");
 
     result = true;
 
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
@@ -135,35 +136,35 @@ bool d_tests_circular_array_find(
         search_value = 30;
         result = D_TEST_CHECK_MSG(_suite,
                                   "find_index",
-                                  d_circular_array_find(arr, &search_value, int_comparator) == 2,
+                                  (d_container_yes(d_circular_array_find(arr, &search_value, int_comparator, &at)) && (at == 2)),
                                   "Find should return index 2 for value 30") && result;
 
         // test 2: find returns first occurrence
         search_value = 20;
         result = D_TEST_CHECK_MSG(_suite,
                                   "find_first_occurrence",
-                                  d_circular_array_find(arr, &search_value, int_comparator) == 1,
+                                  (d_container_yes(d_circular_array_find(arr, &search_value, int_comparator, &at)) && (at == 1)),
                                   "Find should return first occurrence (index 1)") && result;
 
         // test 3: find returns -1 for non-existing
         search_value = 99;
         result = D_TEST_CHECK_MSG(_suite,
                                   "find_not_found",
-                                  d_circular_array_find(arr, &search_value, int_comparator) == -1,
+                                  d_container_code(d_circular_array_find(arr, &search_value, int_comparator, &at)) == D_CONTAINER_STATUS_NO,
                                   "Find should return -1 for non-existing") && result;
 
         d_circular_array_free(arr);
     }
 
     // test 4: find on empty array
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
         search_value = 10;
         result = D_TEST_CHECK_MSG(_suite,
                                   "find_empty",
-                                  d_circular_array_find(arr, &search_value, int_comparator) == -1,
+                                  d_container_code(d_circular_array_find(arr, &search_value, int_comparator, &at)) == D_CONTAINER_STATUS_NO,
                                   "Find on empty should return -1") && result;
 
         d_circular_array_free(arr);
@@ -173,7 +174,7 @@ bool d_tests_circular_array_find(
     search_value = 10;
     result = D_TEST_CHECK_MSG(_suite,
                               "find_null",
-                              d_circular_array_find(NULL, &search_value, int_comparator) == -1,
+                              d_container_code(d_circular_array_find(NULL, &search_value, int_comparator, &at)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "Find on NULL should return -1") && result;
 
     return result;
@@ -195,12 +196,13 @@ bool d_tests_circular_array_find_last(
     struct dj_circular_array*  arr;
     int                       values[] = {10, 20, 30, 20, 50};
     int                       search_value;
+    size_t                    at;
 
     d_test_suite_test(_suite, "circular_array_find_last");
 
     result = true;
 
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
@@ -214,21 +216,21 @@ bool d_tests_circular_array_find_last(
         search_value = 20;
         result = D_TEST_CHECK_MSG(_suite,
                                   "find_last_occurrence",
-                                  d_circular_array_find_last(arr, &search_value, int_comparator) == 3,
+                                  (d_container_yes(d_circular_array_find_last(arr, &search_value, int_comparator, &at)) && (at == 3)),
                                   "Find last should return last occurrence (index 3)") && result;
 
         // test 2: find_last returns -1 for non-existing
         search_value = 99;
         result = D_TEST_CHECK_MSG(_suite,
                                   "find_last_not_found",
-                                  d_circular_array_find_last(arr, &search_value, int_comparator) == -1,
+                                  d_container_code(d_circular_array_find_last(arr, &search_value, int_comparator, &at)) == D_CONTAINER_STATUS_NO,
                                   "Find last should return -1 for non-existing") && result;
 
         // test 3: find_last with single occurrence
         search_value = 10;
         result = D_TEST_CHECK_MSG(_suite,
                                   "find_last_single",
-                                  d_circular_array_find_last(arr, &search_value, int_comparator) == 0,
+                                  (d_container_yes(d_circular_array_find_last(arr, &search_value, int_comparator, &at)) && (at == 0)),
                                   "Find last with single occurrence should return that index") && result;
 
         d_circular_array_free(arr);
@@ -238,7 +240,7 @@ bool d_tests_circular_array_find_last(
     search_value = 10;
     result = D_TEST_CHECK_MSG(_suite,
                               "find_last_null",
-                              d_circular_array_find_last(NULL, &search_value, int_comparator) == -1,
+                              d_container_code(d_circular_array_find_last(NULL, &search_value, int_comparator, &at)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "Find last on NULL should return -1") && result;
 
     return result;
@@ -266,7 +268,7 @@ bool d_tests_circular_array_count_value(
 
     result = true;
 
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
@@ -301,7 +303,7 @@ bool d_tests_circular_array_count_value(
     }
 
     // test 4: count_value on empty array
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {

@@ -43,10 +43,10 @@ bool d_tests_registry_add_alias(
     // test 1: NULL registry
     result = D_TEST_CHECK_MSG(_suite,
                               "alias_null_reg",
-                              d_registry_add_alias(NULL, "k", "a") == false,
+                              d_container_code(d_registry_add_alias(NULL, "k", "a")) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL registry should return false") && result;
 
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {
@@ -59,28 +59,28 @@ bool d_tests_registry_add_alias(
         // test 2: NULL key
         result = D_TEST_CHECK_MSG(_suite,
                                   "alias_null_key",
-                                  d_registry_add_alias(reg, NULL, "a") == false,
+                                  d_container_code(d_registry_add_alias(reg, NULL, "a")) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL key should return false") && result;
 
         // test 3: NULL alias
         result = D_TEST_CHECK_MSG(_suite,
                                   "alias_null_alias",
-                                  d_registry_add_alias(reg, "alpha", NULL) == false,
+                                  d_container_code(d_registry_add_alias(reg, "alpha", NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL alias should return false") && result;
 
         // test 4: key not found
         result = D_TEST_CHECK_MSG(_suite,
                                   "alias_key_not_found",
-                                  d_registry_add_alias(reg, "missing", "m") == false,
+                                  d_container_code(d_registry_add_alias(reg, "missing", "m")) == D_CONTAINER_STATUS_NO,
                                   "Non-existent key should return false") && result;
 
         // test 5: successful add
         result = D_TEST_CHECK_MSG(_suite,
                                   "alias_success",
-                                  d_registry_add_alias(reg, "alpha", "a") == true,
+                                  d_container_yes(d_registry_add_alias(reg, "alpha", "a")),
                                   "Adding alias 'a' for 'alpha' should succeed") && result;
 
-        found = (struct test_row*)d_registry_get(reg, "a");
+        (void)d_registry_get(reg, "a", (void**)&found);
         result = D_TEST_CHECK_MSG(_suite,
                                   "alias_lookup",
                                   found != NULL && found->value == 10,
@@ -89,22 +89,22 @@ bool d_tests_registry_add_alias(
         // test 6: alias already in use (as existing key)
         result = D_TEST_CHECK_MSG(_suite,
                                   "alias_dup_key",
-                                  d_registry_add_alias(reg, "alpha", "beta") == false,
+                                  d_container_code(d_registry_add_alias(reg, "alpha", "beta")) == D_CONTAINER_STATUS_DUPLICATE,
                                   "Alias that matches existing key should be rejected") && result;
 
         // test 7: alias already in use (as existing alias)
         result = D_TEST_CHECK_MSG(_suite,
                                   "alias_dup_alias",
-                                  d_registry_add_alias(reg, "beta", "a") == false,
+                                  d_container_code(d_registry_add_alias(reg, "beta", "a")) == D_CONTAINER_STATUS_DUPLICATE,
                                   "Alias that matches existing alias should be rejected") && result;
 
         // test 8: multiple aliases for same row
         result = D_TEST_CHECK_MSG(_suite,
                                   "alias_multi",
-                                  d_registry_add_alias(reg, "alpha", "A") == true,
+                                  d_container_yes(d_registry_add_alias(reg, "alpha", "A")),
                                   "Second alias 'A' for 'alpha' should succeed") && result;
 
-        found = (struct test_row*)d_registry_get(reg, "A");
+        (void)d_registry_get(reg, "A", (void**)&found);
         result = D_TEST_CHECK_MSG(_suite,
                                   "alias_multi_lookup",
                                   found != NULL && found->value == 10,
@@ -114,7 +114,7 @@ bool d_tests_registry_add_alias(
         d_registry_freeze(reg);
         result = D_TEST_CHECK_MSG(_suite,
                                   "alias_frozen",
-                                  d_registry_add_alias(reg, "beta", "b") == false,
+                                  d_container_code(d_registry_add_alias(reg, "beta", "b")) == D_CONTAINER_STATUS_FROZEN,
                                   "Frozen registry should reject add_alias") && result;
         d_registry_thaw(reg);
 
@@ -131,7 +131,7 @@ d_tests_registry_add_aliases
   - NULL registry returns false
   - NULL key returns false
   - NULL aliases array returns false
-  - zero count returns false
+  - zero count adds nothing
   - successful batch add of multiple aliases
   - partial failure if one alias is a duplicate
 */
@@ -143,6 +143,7 @@ bool d_tests_registry_add_aliases(
     struct dj_registry* reg;
     struct test_row    row;
     const char*        aliases[3];
+    void*              got;
 
     d_test_suite_test(_suite, "registry_add_aliases");
 
@@ -152,10 +153,10 @@ bool d_tests_registry_add_aliases(
     aliases[0] = "a";
     result = D_TEST_CHECK_MSG(_suite,
                               "aliases_null_reg",
-                              d_registry_add_aliases(NULL, "k", aliases, 1) == false,
+                              d_container_code(d_registry_add_aliases(NULL, "k", aliases, 1)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL registry should return false") && result;
 
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {
@@ -165,20 +166,20 @@ bool d_tests_registry_add_aliases(
         // test 2: NULL key
         result = D_TEST_CHECK_MSG(_suite,
                                   "aliases_null_key",
-                                  d_registry_add_aliases(reg, NULL, aliases, 1) == false,
+                                  d_container_code(d_registry_add_aliases(reg, NULL, aliases, 1)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL key should return false") && result;
 
         // test 3: NULL aliases array
         result = D_TEST_CHECK_MSG(_suite,
                                   "aliases_null_arr",
-                                  d_registry_add_aliases(reg, "alpha", NULL, 1) == false,
+                                  d_container_code(d_registry_add_aliases(reg, "alpha", NULL, 1)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL aliases array should return false") && result;
 
-        // test 4: zero count
+        // test 4: zero count adds nothing
         result = D_TEST_CHECK_MSG(_suite,
                                   "aliases_zero",
-                                  d_registry_add_aliases(reg, "alpha", aliases, 0) == false,
-                                  "Zero count should return false") && result;
+                                  d_container_yes(d_registry_add_aliases(reg, "alpha", aliases, 0)),
+                                  "Zero count should succeed, adding nothing") && result;
 
         // test 5: successful batch
         aliases[0] = "a";
@@ -187,12 +188,12 @@ bool d_tests_registry_add_aliases(
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "aliases_batch",
-                                  d_registry_add_aliases(reg, "alpha", aliases, 3) == true,
+                                  d_container_yes(d_registry_add_aliases(reg, "alpha", aliases, 3)),
                                   "Batch add of 3 aliases should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "aliases_batch_lookup",
-                                  d_registry_get(reg, "a") != NULL && d_registry_get(reg, "al") != NULL && d_registry_get(reg, "alp") != NULL,
+                                  d_container_yes(d_registry_get(reg, "a", &got)) && d_container_yes(d_registry_get(reg, "al", &got)) && d_container_yes(d_registry_get(reg, "alp", &got)),
                                   "All 3 aliases should be findable") && result;
 
         // test 6: partial failure (duplicate)
@@ -202,8 +203,14 @@ bool d_tests_registry_add_aliases(
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "aliases_partial_fail",
-                                  d_registry_add_aliases(reg, "alpha", aliases, 3) == false,
+                                  d_container_code(d_registry_add_aliases(reg, "alpha", aliases, 3)) == D_CONTAINER_STATUS_DUPLICATE,
                                   "Batch with duplicate should fail") && result;
+
+        // all or nothing, the default: "new1" was not added
+        result = D_TEST_CHECK_MSG(_suite,
+                                  "aliases_partial_unchanged",
+                                  d_container_code(d_registry_contains(reg, "new1")) == D_CONTAINER_STATUS_NO,
+                                  "A failed batch should add no alias") && result;
 
         d_registry_free(reg);
     }
@@ -231,6 +238,7 @@ bool d_tests_registry_remove_alias(
     bool               result;
     struct dj_registry* reg;
     struct test_row    row;
+    void*              got;
 
     d_test_suite_test(_suite, "registry_remove_alias");
 
@@ -239,10 +247,10 @@ bool d_tests_registry_remove_alias(
     // test 1: NULL registry
     result = D_TEST_CHECK_MSG(_suite,
                               "rm_alias_null_reg",
-                              d_registry_remove_alias(NULL, "a") == false,
+                              d_container_code(d_registry_remove_alias(NULL, "a")) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL registry should return false") && result;
 
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {
@@ -254,49 +262,49 @@ bool d_tests_registry_remove_alias(
         // test 2: NULL alias
         result = D_TEST_CHECK_MSG(_suite,
                                   "rm_alias_null_alias",
-                                  d_registry_remove_alias(reg, NULL) == false,
+                                  d_container_code(d_registry_remove_alias(reg, NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL alias should return false") && result;
 
         // test 3: alias not found
         result = D_TEST_CHECK_MSG(_suite,
                                   "rm_alias_not_found",
-                                  d_registry_remove_alias(reg, "missing") == false,
+                                  d_container_code(d_registry_remove_alias(reg, "missing")) == D_CONTAINER_STATUS_NO,
                                   "Non-existent alias should return false") && result;
 
         // test 4: removing canonical key should fail
         result = D_TEST_CHECK_MSG(_suite,
                                   "rm_alias_canonical",
-                                  d_registry_remove_alias(reg, "alpha") == false,
+                                  d_container_code(d_registry_remove_alias(reg, "alpha")) == D_CONTAINER_STATUS_INVALID_ARGUMENT,
                                   "Removing canonical key via remove_alias should fail") && result;
 
         // test 5: successful removal
         result = D_TEST_CHECK_MSG(_suite,
                                   "rm_alias_success",
-                                  d_registry_remove_alias(reg, "a") == true,
+                                  d_container_yes(d_registry_remove_alias(reg, "a")),
                                   "Removing alias 'a' should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "rm_alias_gone",
-                                  d_registry_get(reg, "a") == NULL,
+                                  d_container_code(d_registry_get(reg, "a", &got)) == D_CONTAINER_STATUS_NO,
                                   "Removed alias 'a' should not be findable") && result;
 
         // test 6: canonical key still works
         result = D_TEST_CHECK_MSG(_suite,
                                   "rm_alias_canon_ok",
-                                  d_registry_get(reg, "alpha") != NULL,
+                                  d_container_yes(d_registry_get(reg, "alpha", &got)),
                                   "Canonical key 'alpha' should still work") && result;
 
         // test 7: other alias still works
         result = D_TEST_CHECK_MSG(_suite,
                                   "rm_alias_other_ok",
-                                  d_registry_get(reg, "al") != NULL,
+                                  d_container_yes(d_registry_get(reg, "al", &got)),
                                   "Other alias 'al' should still work") && result;
 
         // test 8: frozen
         d_registry_freeze(reg);
         result = D_TEST_CHECK_MSG(_suite,
                                   "rm_alias_frozen",
-                                  d_registry_remove_alias(reg, "al") == false,
+                                  d_container_code(d_registry_remove_alias(reg, "al")) == D_CONTAINER_STATUS_FROZEN,
                                   "Frozen registry should reject remove_alias") && result;
         d_registry_thaw(reg);
 
@@ -323,6 +331,7 @@ bool d_tests_registry_clear_aliases(
     bool               result;
     struct dj_registry* reg;
     struct test_row    row;
+    void*              got;
 
     d_test_suite_test(_suite, "registry_clear_aliases");
 
@@ -335,7 +344,7 @@ bool d_tests_registry_clear_aliases(
                               true,
                               "NULL registry clear_aliases should not crash") && result;
 
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {
@@ -365,13 +374,13 @@ bool d_tests_registry_clear_aliases(
         // test 3: canonical keys still work
         result = D_TEST_CHECK_MSG(_suite,
                                   "clr_aliases_canon_ok",
-                                  d_registry_get(reg, "alpha") != NULL && d_registry_get(reg, "beta") != NULL,
+                                  d_container_yes(d_registry_get(reg, "alpha", &got)) && d_container_yes(d_registry_get(reg, "beta", &got)),
                                   "Canonical keys should still work") && result;
 
         // test 4: aliases no longer work
         result = D_TEST_CHECK_MSG(_suite,
                                   "clr_aliases_gone",
-                                  d_registry_get(reg, "a") == NULL && d_registry_get(reg, "b") == NULL,
+                                  !d_container_yes(d_registry_get(reg, "a", &got)) && !d_container_yes(d_registry_get(reg, "b", &got)),
                                   "Aliases should no longer be findable") && result;
 
         d_registry_free(reg);
@@ -408,7 +417,7 @@ bool d_tests_registry_alias_count(
                               d_registry_alias_count(NULL) == 0,
                               "NULL registry should return 0") && result;
 
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {

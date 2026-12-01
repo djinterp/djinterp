@@ -35,7 +35,7 @@ bool d_tests_text_buffer_clear(
     result = true;
 
     // test 1: clear populated buffer
-    buffer = d_text_buffer_new_from_string("Hello, World!");
+    (void)d_text_buffer_new_from_string("Hello, World!", &buffer);
 
     if (buffer)
     {
@@ -55,7 +55,7 @@ bool d_tests_text_buffer_clear(
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "clear_is_empty",
-                                  d_text_buffer_is_empty(buffer) == true,
+                                  d_container_yes(d_text_buffer_is_empty(buffer)),
                                   "Buffer should be empty after clear") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -72,7 +72,7 @@ bool d_tests_text_buffer_clear(
     }
 
     // test 2: clear already-empty buffer
-    buffer = d_text_buffer_new_default_capacity();
+    (void)d_text_buffer_new_default_capacity(&buffer);
 
     if (buffer)
     {
@@ -93,7 +93,7 @@ bool d_tests_text_buffer_clear(
 d_tests_text_buffer_is_empty
   Tests the d_text_buffer_is_empty function.
   Tests the following:
-  - NULL buffer returns true
+  - NULL buffer gives NULL_ARGUMENT
   - newly created buffer is empty
   - buffer with content is not empty
   - buffer after clear is empty
@@ -109,33 +109,34 @@ bool d_tests_text_buffer_is_empty(
 
     result = true;
 
-    // test 1: NULL buffer
+    // test 1: NULL buffer is a misuse, not an empty buffer
     result = D_TEST_CHECK_MSG(_suite,
                               "is_empty_null",
-                              d_text_buffer_is_empty(NULL) == true,
-                              "NULL buffer should be empty") && result;
+                              d_container_code(d_text_buffer_is_empty(NULL)) ==
+                                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                              "NULL buffer should give NULL_ARGUMENT") && result;
 
     // test 2: new default buffer
-    buffer = d_text_buffer_new_default_capacity();
+    (void)d_text_buffer_new_default_capacity(&buffer);
 
     if (buffer)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "is_empty_new",
-                                  d_text_buffer_is_empty(buffer) == true,
+                                  d_container_yes(d_text_buffer_is_empty(buffer)),
                                   "New buffer should be empty") && result;
 
         d_text_buffer_free(buffer);
     }
 
     // test 3: buffer with content
-    buffer = d_text_buffer_new_from_string("data");
+    (void)d_text_buffer_new_from_string("data", &buffer);
 
     if (buffer)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "is_empty_with_content",
-                                  d_text_buffer_is_empty(buffer) == false,
+                                  d_container_code(d_text_buffer_is_empty(buffer)) == D_CONTAINER_STATUS_NO,
                                   "Buffer with content should not be empty") && result;
 
         // test 4: after clear
@@ -143,7 +144,7 @@ bool d_tests_text_buffer_is_empty(
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "is_empty_after_clear",
-                                  d_text_buffer_is_empty(buffer) == true,
+                                  d_container_yes(d_text_buffer_is_empty(buffer)),
                                   "Buffer after clear should be empty") && result;
 
         d_text_buffer_free(buffer);
@@ -179,7 +180,7 @@ bool d_tests_text_buffer_length(
                               "NULL buffer should return 0") && result;
 
     // test 2: empty buffer
-    buffer = d_text_buffer_new_default_capacity();
+    (void)d_text_buffer_new_default_capacity(&buffer);
 
     if (buffer)
     {
@@ -192,7 +193,7 @@ bool d_tests_text_buffer_length(
     }
 
     // test 3: populated buffer
-    buffer = d_text_buffer_new_from_string("Hello");
+    (void)d_text_buffer_new_from_string("Hello", &buffer);
 
     if (buffer)
     {
@@ -243,7 +244,7 @@ bool d_tests_text_buffer_capacity(
                               "NULL buffer should return 0") && result;
 
     // test 2: default capacity
-    buffer = d_text_buffer_new_default_capacity();
+    (void)d_text_buffer_new_default_capacity(&buffer);
 
     if (buffer)
     {
@@ -258,7 +259,7 @@ bool d_tests_text_buffer_capacity(
     }
 
     // test 3: custom capacity
-    buffer = d_text_buffer_new(512);
+    (void)d_text_buffer_new(512, &buffer);
 
     if (buffer)
     {
@@ -271,7 +272,7 @@ bool d_tests_text_buffer_capacity(
     }
 
     // test 4: capacity >= length
-    buffer = d_text_buffer_new_from_string("Hello, World!");
+    (void)d_text_buffer_new_from_string("Hello, World!", &buffer);
 
     if (buffer)
     {
@@ -314,7 +315,7 @@ bool d_tests_text_buffer_utilization(
                               "NULL buffer should return 0.0") && result;
 
     // test 2: empty buffer
-    buffer = d_text_buffer_new_default_capacity();
+    (void)d_text_buffer_new_default_capacity(&buffer);
 
     if (buffer)
     {
@@ -327,7 +328,7 @@ bool d_tests_text_buffer_utilization(
     }
 
     // test 3: populated buffer
-    buffer = d_text_buffer_new(100);
+    (void)d_text_buffer_new(100, &buffer);
 
     if (buffer)
     {
@@ -381,8 +382,8 @@ bool d_tests_text_buffer_hash(
                               "NULL buffer hash should be 0") && result;
 
     // test 2: equal content produces equal hashes
-    buf1 = d_text_buffer_new_from_string("Hello, World!");
-    buf2 = d_text_buffer_new_from_string("Hello, World!");
+    (void)d_text_buffer_new_from_string("Hello, World!", &buf1);
+    (void)d_text_buffer_new_from_string("Hello, World!", &buf2);
 
     if (buf1 && buf2)
     {
@@ -398,7 +399,7 @@ bool d_tests_text_buffer_hash(
     }
 
     // test 3: different content likely produces different hashes
-    buf2 = d_text_buffer_new_from_string("Goodbye, World!");
+    (void)d_text_buffer_new_from_string("Goodbye, World!", &buf2);
 
     if (buf1 && buf2)
     {
@@ -419,8 +420,8 @@ bool d_tests_text_buffer_hash(
     }
 
     // test 4: empty buffer hash consistency
-    buf1 = d_text_buffer_new_default_capacity();
-    buf2 = d_text_buffer_new_default_capacity();
+    (void)d_text_buffer_new_default_capacity(&buf1);
+    (void)d_text_buffer_new_default_capacity(&buf2);
 
     if (buf1 && buf2)
     {

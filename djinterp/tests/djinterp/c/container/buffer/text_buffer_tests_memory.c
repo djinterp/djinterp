@@ -44,7 +44,7 @@ bool d_tests_text_buffer_free(
                               "Freeing NULL should not crash") && result;
 
     // test 2: free newly created buffer
-    buffer = d_text_buffer_new_default_capacity();
+    (void)d_text_buffer_new_default_capacity(&buffer);
 
     if (buffer)
     {
@@ -57,7 +57,7 @@ bool d_tests_text_buffer_free(
     }
 
     // test 3: free populated buffer
-    buffer = d_text_buffer_new_from_string("Hello, World!");
+    (void)d_text_buffer_new_from_string("Hello, World!", &buffer);
 
     if (buffer)
     {
@@ -70,7 +70,7 @@ bool d_tests_text_buffer_free(
     }
 
     // test 4: free buffer with chunks
-    buffer = d_text_buffer_new(8);
+    (void)d_text_buffer_new(8, &buffer);
 
     if (buffer)
     {
@@ -85,7 +85,7 @@ bool d_tests_text_buffer_free(
     }
 
     // test 5: free buffer after multiple operations
-    buffer = d_text_buffer_new_from_string("start");
+    (void)d_text_buffer_new_from_string("start", &buffer);
 
     if (buffer)
     {

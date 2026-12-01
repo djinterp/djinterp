@@ -29,7 +29,7 @@ bool d_tests_array_s_new(
 
     d_test_suite_test(_suite, "array_s_new");
 
-    arr = d_array_s_new(sizeof(int), 10);
+    (void)d_array_s_new(sizeof(int), 10, &arr);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "`d_array_s_new` creates array with correct fields",
@@ -38,7 +38,7 @@ bool d_tests_array_s_new(
 
     if (arr) d_array_s_free(arr);
 
-    arr = d_array_s_new(0, 10);
+    (void)d_array_s_new(0, 10, &arr);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "`d_array_s_new` rejects zero element size",
@@ -61,7 +61,7 @@ bool d_tests_array_s_new_default_size(
 
     d_test_suite_test(_suite, "array_s_new_default_size");
 
-    arr = d_array_s_new_default_size(sizeof(int));
+    (void)d_array_s_new_default_size(sizeof(int), &arr);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "`d_array_s_new_default_size` creates array correctly",
@@ -87,7 +87,7 @@ bool d_tests_array_s_new_from_arr(
 
     d_test_suite_test(_suite, "array_s_new_from_arr");
 
-    arr = d_array_s_new_from_arr(sizeof(int), data, 5);
+    (void)d_array_s_new_from_arr(sizeof(int), data, 5, &arr);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "`d_array_s_new_from_arr` creates array correctly",
@@ -112,7 +112,7 @@ bool d_tests_array_s_new_from_args(
 
     d_test_suite_test(_suite, "array_s_new_from_args");
 
-    arr = d_array_s_new_from_args(sizeof(int), 5, 1, 2, 3, 4, 5);
+    (void)d_array_s_new_from_args(sizeof(int), 5, &arr, 1, 2, 3, 4, 5);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "`d_array_s_new_from_args` creates array correctly",
@@ -139,14 +139,14 @@ bool d_tests_array_s_new_copy(
 
     d_test_suite_test(_suite, "array_s_new_copy");
 
-    original = d_array_new_from_arr(sizeof(int), data, 5);
+    (void)d_array_new_from_arr(sizeof(int), data, 5, &original);
 
     if (!original)
     {
         return false;
     }
 
-    copy = d_array_s_new_copy(original, sizeof(int));
+    (void)d_array_s_new_copy(original, sizeof(int), &copy);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "`d_array_s_new_copy` creates copy correctly",
@@ -175,14 +175,14 @@ bool d_tests_array_s_new_copy_reverse(
 
     d_test_suite_test(_suite, "array_s_new_copy_reverse");
 
-    original = d_array_new_from_arr(sizeof(int), data, 5);
+    (void)d_array_new_from_arr(sizeof(int), data, 5, &original);
 
     if (!original)
     {
         return false;
     }
 
-    copy = d_array_s_new_copy_reverse(original, sizeof(int), 0, 4);
+    (void)d_array_s_new_copy_reverse(original, sizeof(int), 0, 4, &copy);
     int_elements = copy ? (int*)copy->elements : NULL;
 
     test_result &= D_TEST_CHECK_MSG(_suite,
@@ -212,14 +212,14 @@ bool d_tests_array_s_new_copy_range(
 
     d_test_suite_test(_suite, "array_s_new_copy_range");
 
-    original = d_array_new_from_arr(sizeof(int), data, 5);
+    (void)d_array_new_from_arr(sizeof(int), data, 5, &original);
 
     if (!original)
     {
         return false;
     }
 
-    copy = d_array_s_new_copy_range(original, sizeof(int), 1, 3);
+    (void)d_array_s_new_copy_range(original, sizeof(int), 1, 3, &copy);
     int_elements = copy ? (int*)copy->elements : NULL;
 
     test_result &= D_TEST_CHECK_MSG(_suite,
@@ -249,14 +249,14 @@ bool d_tests_array_s_new_copy_range_reverse(
 
     d_test_suite_test(_suite, "array_s_new_copy_range_reverse");
 
-    original = d_array_new_from_arr(sizeof(int), data, 5);
+    (void)d_array_new_from_arr(sizeof(int), data, 5, &original);
 
     if (!original)
     {
         return false;
     }
 
-    copy = d_array_s_new_copy_range_reverse(original, sizeof(int), 1, 3);
+    (void)d_array_s_new_copy_range_reverse(original, sizeof(int), 1, 3, &copy);
     int_elements = copy ? (int*)copy->elements : NULL;
 
     test_result &= D_TEST_CHECK_MSG(_suite,
@@ -285,7 +285,7 @@ bool d_tests_array_s_new_fill(
 
     d_test_suite_test(_suite, "array_s_new_fill");
 
-    arr = d_array_s_new_fill(sizeof(int), 5, &fill_value);
+    (void)d_array_s_new_fill(sizeof(int), 5, &fill_value, &arr);
     int_elements = arr ? (int*)arr->elements : NULL;
 
     test_result &= D_TEST_CHECK_MSG(_suite,
@@ -315,8 +315,8 @@ bool d_tests_array_s_new_merge(
 
     d_test_suite_test(_suite, "array_s_new_merge");
 
-    arr1 = d_array_s_new_from_arr(sizeof(int), data1, 3);
-    arr2 = d_array_s_new_from_arr(sizeof(int), data2, 2);
+    (void)d_array_s_new_from_arr(sizeof(int), data1, 3, &arr1);
+    (void)d_array_s_new_from_arr(sizeof(int), data2, 2, &arr2);
 
     if (!arr1 || !arr2)
     {
@@ -326,7 +326,7 @@ bool d_tests_array_s_new_merge(
         return false;
     }
 
-    merged = d_array_s_new_merge(sizeof(int), 2, arr1, arr2);
+    (void)d_array_s_new_merge(sizeof(int), 2, &merged, arr1, arr2);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "`d_array_s_new_merge` creates merged array",
@@ -355,14 +355,14 @@ bool d_tests_array_s_new_slice(
 
     d_test_suite_test(_suite, "array_s_new_slice");
 
-    original = d_array_new_from_arr(sizeof(int), data, 5);
+    (void)d_array_new_from_arr(sizeof(int), data, 5, &original);
 
     if (!original)
     {
         return false;
     }
 
-    slice = d_array_s_new_slice(original, sizeof(int), 2);
+    (void)d_array_s_new_slice(original, sizeof(int), 2, &slice);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "`d_array_s_new_slice` creates slice",
@@ -390,14 +390,14 @@ bool d_tests_array_s_new_slice_reverse(
 
     d_test_suite_test(_suite, "array_s_new_slice_reverse");
 
-    original = d_array_new_from_arr(sizeof(int), data, 5);
+    (void)d_array_new_from_arr(sizeof(int), data, 5, &original);
 
     if (!original)
     {
         return false;
     }
 
-    slice = d_array_s_new_slice_reverse(original, sizeof(int), 0);
+    (void)d_array_s_new_slice_reverse(original, sizeof(int), 0, &slice);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "`d_array_s_new_slice_reverse` creates reversed slice",
@@ -425,14 +425,14 @@ bool d_tests_array_s_new_slice_range(
 
     d_test_suite_test(_suite, "array_s_new_slice_range");
 
-    original = d_array_new_from_arr(sizeof(int), data, 5);
+    (void)d_array_new_from_arr(sizeof(int), data, 5, &original);
 
     if (!original)
     {
         return false;
     }
 
-    slice = d_array_s_new_slice_range(original, sizeof(int), 1, 3);
+    (void)d_array_s_new_slice_range(original, sizeof(int), 1, 3, &slice);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "`d_array_s_new_slice_range` creates range slice",
@@ -460,14 +460,14 @@ bool d_tests_array_s_new_slice_range_reverse(
 
     d_test_suite_test(_suite, "array_s_new_slice_range_reverse");
 
-    original = d_array_new_from_arr(sizeof(int), data, 5);
+    (void)d_array_new_from_arr(sizeof(int), data, 5, &original);
 
     if (!original)
     {
         return false;
     }
 
-    slice = d_array_s_new_slice_range_reverse(original, sizeof(int), 1, 3);
+    (void)d_array_s_new_slice_range_reverse(original, sizeof(int), 1, 3, &slice);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "`d_array_s_new_slice_range_reverse` creates reversed range slice",

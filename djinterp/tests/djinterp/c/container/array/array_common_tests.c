@@ -56,11 +56,11 @@ bool d_test_init_from_args_wrapper(
 
     va_start(args, _arg_count);
 
-    result = d_array_common_init_from_args(_elements,
+    result = d_container_ok(d_array_common_init_from_args(_elements,
                                            _count,
                                            _element_size,
                                            _arg_count,
-                                           args);
+                                           args));
     va_end(args);
 
     return result;

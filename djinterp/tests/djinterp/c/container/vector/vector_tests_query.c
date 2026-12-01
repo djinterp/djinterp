@@ -16,7 +16,7 @@
 d_tests_vector_is_empty
   Tests the d_vector_is_empty function.
   Tests the following:
-  - NULL vector returns true
+  - NULL vector gives NULL_ARGUMENT
   - empty vector returns true
   - non-empty vector returns false
 */
@@ -31,33 +31,34 @@ bool d_tests_vector_is_empty(
 
     result = true;
 
-    // test 1: NULL vector returns true
+    // test 1: NULL vector is a misuse, not an empty vector
     result = D_TEST_CHECK_MSG(_suite,
                               "is_empty_null",
-                              d_vector_is_empty(NULL) == true,
-                              "NULL vector should return true") && result;
+                              d_container_code(d_vector_is_empty(NULL)) ==
+                                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                              "NULL vector should give NULL_ARGUMENT") && result;
 
     // test 2: empty vector returns true
-    vec = d_vector_new(sizeof(int), 10);
+    (void)d_vector_new(sizeof(int), 10, &vec);
 
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "is_empty_empty",
-                                  d_vector_is_empty(vec) == true,
+                                  d_container_yes(d_vector_is_empty(vec)),
                                   "Empty vector should return true") && result;
 
         d_vector_free(vec);
     }
 
     // test 3: non-empty vector returns false
-    vec = d_vector_new_from_args(sizeof(int), 3, 1, 2, 3);
+    (void)d_vector_new_from_args(sizeof(int), 3, &vec, 1, 2, 3);
 
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "is_empty_nonempty",
-                                  d_vector_is_empty(vec) == false,
+                                  d_container_code(d_vector_is_empty(vec)) == D_CONTAINER_STATUS_NO,
                                   "Non-empty vector should return false") && result;
 
         d_vector_free(vec);
@@ -90,11 +91,11 @@ bool d_tests_vector_is_full(
     // test 1: NULL vector returns false
     result = D_TEST_CHECK_MSG(_suite,
                               "is_full_null",
-                              d_vector_is_full(NULL) == false,
+                              d_container_code(d_vector_is_full(NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return false") && result;
 
     // test 2: full vector returns true
-    vec = d_vector_new_fill(sizeof(int), 5, &fill);
+    (void)d_vector_new_fill(sizeof(int), 5, &fill, &vec);
 
     if (vec)
     {
@@ -102,14 +103,14 @@ bool d_tests_vector_is_full(
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "is_full_full",
-                                  d_vector_is_full(vec) == true,
+                                  d_container_yes(d_vector_is_full(vec)),
                                   "Full vector should return true") && result;
 
         d_vector_free(vec);
     }
 
     // test 3: non-full vector returns false
-    vec = d_vector_new(sizeof(int), 10);
+    (void)d_vector_new(sizeof(int), 10, &vec);
 
     if (vec)
     {
@@ -117,7 +118,7 @@ bool d_tests_vector_is_full(
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "is_full_partial",
-                                  d_vector_is_full(vec) == false,
+                                  d_container_code(d_vector_is_full(vec)) == D_CONTAINER_STATUS_NO,
                                   "Partially filled vector should return false") && result;
 
         d_vector_free(vec);
@@ -153,7 +154,7 @@ bool d_tests_vector_size(
                               "NULL vector should return 0") && result;
 
     // test 2: empty vector returns 0
-    vec = d_vector_new(sizeof(int), 10);
+    (void)d_vector_new(sizeof(int), 10, &vec);
 
     if (vec)
     {
@@ -166,7 +167,7 @@ bool d_tests_vector_size(
     }
 
     // test 3: non-empty vector returns correct count
-    vec = d_vector_new_from_args(sizeof(int), 5, 1, 2, 3, 4, 5);
+    (void)d_vector_new_from_args(sizeof(int), 5, &vec, 1, 2, 3, 4, 5);
 
     if (vec)
     {
@@ -207,7 +208,7 @@ bool d_tests_vector_capacity_query(
                               "NULL vector should return 0") && result;
 
     // test 2: valid vector returns correct capacity
-    vec = d_vector_new(sizeof(int), 50);
+    (void)d_vector_new(sizeof(int), 50, &vec);
 
     if (vec)
     {
@@ -248,7 +249,7 @@ bool d_tests_vector_element_size(
                               "NULL vector should return 0") && result;
 
     // test 2: valid vector returns correct element size
-    vec = d_vector_new(sizeof(double), 10);
+    (void)d_vector_new(sizeof(double), 10, &vec);
 
     if (vec)
     {

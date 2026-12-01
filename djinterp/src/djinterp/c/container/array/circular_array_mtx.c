@@ -22,27 +22,38 @@
 
 /*
 d_circular_array_mtx_internal_wrap
-  Wraps an existing dj_circular_array in a new dj_circular_array_mtx, initializing
-the mutex. On failure, the provided buffer is freed.
+  Wraps a circular array in a new thread-safe container with its own mutex.
+Ownership of _buffer passes to the wrapper; on failure this function frees
+it.
 
 Parameter(s):
-  _buffer: pointer to an already-constructed dj_circular_array. Must not be NULL.
-           Ownership is transferred to the returned wrapper; on failure the
-           buffer is freed by this function.
+  _buffer: the circular array to wrap; must not be NULL.
+  _out:    receives the wrapper; must not be NULL.
 Return:
-  - Pointer to new dj_circular_array_mtx on success
-  - NULL if _buffer is NULL, wrapper allocation fails, or mutex init fails
+  D_CONTAINER_STATUS_OK, with *_out the wrapper; NULL_ARGUMENT if _buffer or
+  _out is NULL; NO_MEMORY if the wrapper cannot be allocated; LOCK if its
+  mutex cannot be initialized. On a failure, *_out is NULL.
 */
 D_STATIC
-struct dj_circular_array_mtx* d_circular_array_mtx_internal_wrap(
-    struct dj_circular_array* _buffer
+dj_container_status_t d_circular_array_mtx_internal_wrap(
+    struct dj_circular_array*      _buffer,
+    struct dj_circular_array_mtx** _out
 )
 {
     struct dj_circular_array_mtx* result;
 
+    if (!_out)
+    {
+        d_circular_array_free(_buffer);
+
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
     if (!_buffer)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     result = malloc(sizeof(struct dj_circular_array_mtx));
@@ -52,7 +63,7 @@ struct dj_circular_array_mtx* d_circular_array_mtx_internal_wrap(
     {
         d_circular_array_free(_buffer);
 
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     // initialize the mutex
@@ -61,12 +72,13 @@ struct dj_circular_array_mtx* d_circular_array_mtx_internal_wrap(
         d_circular_array_free(_buffer);
         free(result);
 
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_LOCK);
     }
 
     result->buffer = _buffer;
+    *_out          = result;
 
-    return result;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -83,25 +95,38 @@ Parameter(s):
   _capacity:     maximum number of elements the buffer can contain. Must be
                  greater than 0.
   _element_size: size in bytes of each element. Must be > 0.
+  _out:          receives the result; must not be NULL.
 Return:
-  - Pointer to new dj_circular_array_mtx on success
-  - NULL if either parameter is 0, memory allocation fails, or mutex init fails
+  D_CONTAINER_STATUS_OK, with *_out pointing to new dj_circular_array_mtx;
+  NULL_ARGUMENT if _out is NULL; INVALID_ARGUMENT if an argument is outside
+  its domain; NO_MEMORY if an allocation fails; OVERFLOW if a size computed
+  from a count does not fit; LOCK if a lock cannot be taken. On a failure,
+  *_out is NULL.
 */
-struct dj_circular_array_mtx* d_circular_array_mtx_new(
+dj_container_status_t d_circular_array_mtx_new(
     size_t _capacity,
-    size_t _element_size
+    size_t _element_size,
+    struct dj_circular_array_mtx** _out
 )
 {
+    dj_container_status_t     status;
     struct dj_circular_array* buffer;
 
-    buffer = d_circular_array_new(_capacity, _element_size);
-
-    if (!buffer)
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    return d_circular_array_mtx_internal_wrap(buffer);
+    *_out = NULL;
+
+    status = d_circular_array_new(_capacity, _element_size, &buffer);
+
+    if (d_container_failed(status))
+    {
+        return status;
+    }
+
+    return d_circular_array_mtx_internal_wrap(buffer, _out);
 }
 
 /*
@@ -110,16 +135,29 @@ d_circular_array_mtx_new_default_capacity
 
 Parameter(s):
   _element_size: size in bytes of each element. Must be > 0.
+  _out:          receives the result; must not be NULL.
 Return:
-  - Pointer to new dj_circular_array_mtx on success
-  - NULL if _element_size is 0, memory allocation fails, or mutex init fails
+  D_CONTAINER_STATUS_OK, with *_out pointing to new dj_circular_array_mtx;
+  NULL_ARGUMENT if _out is NULL; INVALID_ARGUMENT if an argument is outside
+  its domain; NO_MEMORY if an allocation fails; OVERFLOW if a size computed
+  from a count does not fit; LOCK if a lock cannot be taken. On a failure,
+  *_out is NULL.
 */
-struct dj_circular_array_mtx* d_circular_array_mtx_new_default_capacity(
-    size_t _element_size
+dj_container_status_t d_circular_array_mtx_new_default_capacity(
+    size_t _element_size,
+    struct dj_circular_array_mtx** _out
 )
 {
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
     return d_circular_array_mtx_new(D_CIRCULAR_ARRAY_DEFAULT_CAPACITY,
-                                   _element_size);
+                                    _element_size,
+                                    _out);
 }
 
 /*
@@ -132,31 +170,43 @@ Parameter(s):
   _element_size: size in bytes of each element. Must be > 0.
   _source:       source array to copy elements from. Must not be NULL.
   _source_count: number of elements in the source array.
+  _out:          receives the result; must not be NULL.
 Return:
-  - Pointer to new dj_circular_array_mtx pre-populated with array data on success
-  - NULL if any parameter is invalid, memory allocation fails, or mutex init
-    fails
+  D_CONTAINER_STATUS_OK, with *_out pointing to new dj_circular_array_mtx
+  pre-populated with array data; NULL_ARGUMENT if _out is NULL;
+  INVALID_ARGUMENT if an argument is outside its domain; NO_MEMORY if an
+  allocation fails; OVERFLOW if a size computed from a count does not fit;
+  LOCK if a lock cannot be taken. On a failure, *_out is NULL.
 */
-struct dj_circular_array_mtx* d_circular_array_mtx_new_from_arr(
+dj_container_status_t d_circular_array_mtx_new_from_arr(
     size_t      _capacity,
     size_t      _element_size,
     const void* _source,
-    size_t      _source_count
+    size_t      _source_count,
+    struct dj_circular_array_mtx** _out
 )
 {
+    dj_container_status_t     status;
     struct dj_circular_array* buffer;
 
-    buffer = d_circular_array_new_from_arr(_capacity,
-                                           _element_size,
-                                           _source,
-                                           _source_count);
-
-    if (!buffer)
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    return d_circular_array_mtx_internal_wrap(buffer);
+    *_out = NULL;
+
+    status = d_circular_array_new_from_arr(_capacity,
+                                           _element_size,
+                                           _source,
+                                           _source_count, &buffer);
+
+    if (d_container_failed(status))
+    {
+        return status;
+    }
+
+    return d_circular_array_mtx_internal_wrap(buffer, _out);
 }
 
 /*
@@ -171,18 +221,23 @@ Parameter(s):
   _element_size: size in bytes of each element. Must be > 0.
   _arg_count:    number of variadic arguments to process. ...: variadic
                  arguments containing the element data.
+  _out:          receives the result; must not be NULL.
 Return:
-  - Pointer to new dj_circular_array_mtx on success
-  - NULL if parameters are invalid, the bytes needed do not fit in a
-    size_t, or allocation fails
+  D_CONTAINER_STATUS_OK, with *_out pointing to new dj_circular_array_mtx;
+  NULL_ARGUMENT if _out is NULL; INVALID_ARGUMENT if _capacity is 0 or
+  _element_size is 0; NO_MEMORY if an allocation fails; OVERFLOW if a size
+  computed from a count does not fit; LOCK if a lock cannot be taken. On a
+  failure, *_out is NULL.
 */
-struct dj_circular_array_mtx* d_circular_array_mtx_new_from_args(
+dj_container_status_t d_circular_array_mtx_new_from_args(
     size_t _capacity,
     size_t _element_size,
     size_t _arg_count,
+    struct dj_circular_array_mtx** _out,
     ...
 )
 {
+    dj_container_status_t status;
     struct dj_circular_array* buffer;
     va_list                  args;
     void*                    temp_arr;
@@ -190,22 +245,40 @@ struct dj_circular_array_mtx* d_circular_array_mtx_new_from_args(
     size_t                   elements_to_copy;
     size_t                   i;
 
-    // validate input parameters
-    if ( (_capacity == 0)     ||
-         (_element_size == 0) ||
-         (_arg_count == 0) )
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    // validate input parameters; from no arguments, the ring is empty
+    if ( (_capacity == 0) ||
+         (_element_size == 0) )
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     elements_to_copy = (_arg_count < _capacity) ? _arg_count : _capacity;
+
+    if (elements_to_copy == 0)
+    {
+        status = d_circular_array_new(_capacity, _element_size, &buffer);
+
+        if (d_container_failed(status))
+        {
+            return status;
+        }
+
+        return d_circular_array_mtx_internal_wrap(buffer, _out);
+    }
 
     size_t bytes = 0;
 
     // a size that wraps would write past a short allocation
     if (d_ckd_mul(&bytes, elements_to_copy, _element_size))
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     // allocate temporary linear array for collecting variadic arguments
@@ -214,12 +287,12 @@ struct dj_circular_array_mtx* d_circular_array_mtx_new_from_args(
     // ensure that memory allocation was successful
     if (!temp_arr)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     dest = (char*)temp_arr;
 
-    va_start(args, _arg_count);
+    va_start(args, _out);
 
     for (i = 0; i < elements_to_copy; i++)
     {
@@ -255,19 +328,19 @@ struct dj_circular_array_mtx* d_circular_array_mtx_new_from_args(
     va_end(args);
 
     // delegate to new_from_arr for the inner buffer
-    buffer = d_circular_array_new_from_arr(_capacity,
-                                            _element_size,
-                                            temp_arr,
-                                            elements_to_copy);
+    status = d_circular_array_new_from_arr(_capacity,
+                                               _element_size,
+                                               temp_arr,
+                                               elements_to_copy, &buffer);
 
     free(temp_arr);
 
-    if (!buffer)
+    if (d_container_failed(status))
     {
-        return NULL;
+        return status;
     }
 
-    return d_circular_array_mtx_internal_wrap(buffer);
+    return d_circular_array_mtx_internal_wrap(buffer, _out);
 }
 
 /*
@@ -277,36 +350,49 @@ Note: acquires the source mutex for the duration of the copy.
 
 Parameter(s):
   _other: pointer to the dj_circular_array_mtx to copy. Must not be NULL.
+  _out:   receives the result; must not be NULL.
 Return:
-  - Pointer to new dj_circular_array_mtx that is a copy of the source
-  - NULL if _other is NULL, memory allocation fails, or mutex init fails
+  D_CONTAINER_STATUS_OK, with *_out pointing to new dj_circular_array_mtx
+  that is a copy of the source; NULL_ARGUMENT if _other or _out is NULL;
+  INVALID_ARGUMENT if an argument is outside its domain; NO_MEMORY if an
+  allocation fails; OVERFLOW if a size computed from a count does not fit;
+  LOCK if a lock cannot be taken. On a failure, *_out is NULL.
 */
-struct dj_circular_array_mtx* d_circular_array_mtx_new_copy(
-    const struct dj_circular_array_mtx* _other
+dj_container_status_t d_circular_array_mtx_new_copy(
+    const struct dj_circular_array_mtx* _other,
+    struct dj_circular_array_mtx**      _out
 )
 {
+    dj_container_status_t         status;
     struct dj_circular_array_mtx* mtx;
     struct dj_circular_array*     buffer;
 
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
     if (!_other)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     mtx = (struct dj_circular_array_mtx*)_other;
 
     d_mutex_lock(&mtx->mutex);
 
-    buffer = d_circular_array_new_copy(_other->buffer);
+    status = d_circular_array_new_copy(_other->buffer, &buffer);
 
     d_mutex_unlock(&mtx->mutex);
 
-    if (!buffer)
+    if (d_container_failed(status))
     {
-        return NULL;
+        return status;
     }
 
-    return d_circular_array_mtx_internal_wrap(buffer);
+    return d_circular_array_mtx_internal_wrap(buffer, _out);
 }
 
 /*
@@ -317,37 +403,53 @@ different capacity. Acquires the source mutex for the duration of the copy.
 Parameter(s):
   _other:        pointer to the dj_circular_array_mtx to copy. Must not be NULL.
   _new_capacity: new capacity for the copy. Must be >= current count.
+  _out:          receives the result; must not be NULL.
 Return:
-  - Pointer to new dj_circular_array_mtx with the new capacity
-  - NULL if parameters are invalid, memory allocation fails, or mutex init fails
+  D_CONTAINER_STATUS_OK, with *_out pointing to new dj_circular_array_mtx
+  with the new capacity; NULL_ARGUMENT if _other or _out is NULL;
+  INVALID_ARGUMENT if an argument is outside its domain; INDEX_RANGE if an
+  index or a range is past the end; NO_MEMORY if an allocation fails;
+  OVERFLOW if a size computed from a count does not fit; LOCK if a lock
+  cannot be taken. On a failure, *_out is NULL.
 */
-struct dj_circular_array_mtx* d_circular_array_mtx_new_copy_resized(
+dj_container_status_t d_circular_array_mtx_new_copy_resized(
     const struct dj_circular_array_mtx* _other,
-    size_t                              _new_capacity
+    size_t                              _new_capacity,
+    struct dj_circular_array_mtx**      _out
 )
 {
+    dj_container_status_t status;
     struct dj_circular_array_mtx* mt;
     struct dj_circular_array*    buffer;
 
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
     if (!_other)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     mt = (struct dj_circular_array_mtx*)_other;
 
     d_mutex_lock(&mt->mutex);
 
-    buffer = d_circular_array_new_copy_resized(_other->buffer, _new_capacity);
+    status = d_circular_array_new_copy_resized(_other->buffer,
+                                               _new_capacity,
+                                               &buffer);
 
     d_mutex_unlock(&mt->mutex);
 
-    if (!buffer)
+    if (d_container_failed(status))
     {
-        return NULL;
+        return status;
     }
 
-    return d_circular_array_mtx_internal_wrap(buffer);
+    return d_circular_array_mtx_internal_wrap(buffer, _out);
 }
 
 /*
@@ -358,28 +460,41 @@ Parameter(s):
   _capacity:     capacity of the new circular array
   _element_size: size of each element
   _fill_value:   pointer to the value to fill with
+  _out:          receives the result; must not be NULL.
 Return:
-  - Pointer to new dj_circular_array_mtx filled with the value
-  - NULL if parameters are invalid, memory allocation fails, or mutex init fails
+  D_CONTAINER_STATUS_OK, with *_out pointing to new dj_circular_array_mtx
+  filled with the value; NULL_ARGUMENT if _out is NULL; INVALID_ARGUMENT if
+  an argument is outside its domain; NO_MEMORY if an allocation fails;
+  OVERFLOW if a size computed from a count does not fit; LOCK if a lock
+  cannot be taken. On a failure, *_out is NULL.
 */
-struct dj_circular_array_mtx* d_circular_array_mtx_new_fill(
+dj_container_status_t d_circular_array_mtx_new_fill(
     size_t      _capacity,
     size_t      _element_size,
-    const void* _fill_value
+    const void* _fill_value,
+    struct dj_circular_array_mtx** _out
 )
 {
+    dj_container_status_t     status;
     struct dj_circular_array* buffer;
 
-    buffer = d_circular_array_new_fill(_capacity,
-                                       _element_size,
-                                       _fill_value);
-
-    if (!buffer)
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    return d_circular_array_mtx_internal_wrap(buffer);
+    *_out = NULL;
+
+    status = d_circular_array_new_fill(_capacity,
+                                       _element_size,
+                                       _fill_value, &buffer);
+
+    if (d_container_failed(status))
+    {
+        return status;
+    }
+
+    return d_circular_array_mtx_internal_wrap(buffer, _out);
 }
 
 
@@ -396,39 +511,40 @@ Parameter(s):
   _index:     logical index (supports negative indexing)
   _out_value: pointer to buffer to receive the element copy
 Return:
-  - true if element was copied successfully
-  - false if parameters are invalid or index is out of bounds
+  D_CONTAINER_STATUS_OK if element was copied; NULL_ARGUMENT if _mtx or
+  _out_value is NULL; INDEX_RANGE if an index or a range is past the end.
 */
-bool d_circular_array_mtx_get(
+dj_container_status_t d_circular_array_mtx_get(
     struct dj_circular_array_mtx* _mtx,
     dj_index                      _index,
     void*                         _out_value
 )
 {
-    void* elem;
+    dj_container_status_t status;
+    void*                 elem;
 
     if ( (!_mtx) ||
          (!_out_value) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     d_mutex_lock(&_mtx->mutex);
 
-    elem = d_circular_array_get(_mtx->buffer, _index);
+    status = d_circular_array_get(_mtx->buffer, _index, &elem);
 
-    if (!elem)
+    if (d_container_failed(status))
     {
         d_mutex_unlock(&_mtx->mutex);
 
-        return D_FAILURE;
+        return status;
     }
 
     d_memcpy(_out_value, elem, _mtx->buffer->element_size);
 
     d_mutex_unlock(&_mtx->mutex);
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -440,20 +556,20 @@ Parameter(s):
   _index: logical index (supports negative indexing)
   _value: pointer to value to set
 Return:
-  - true if value was successfully set
-  - false if parameters are invalid or index is out of bounds
+  D_CONTAINER_STATUS_OK if value was set; NULL_ARGUMENT if _mtx is NULL;
+  INDEX_RANGE if an index or a range is past the end.
 */
-bool d_circular_array_mtx_set(
+dj_container_status_t d_circular_array_mtx_set(
     struct dj_circular_array_mtx* _mtx,
     dj_index                      _index,
     const void*                   _value
 )
 {
-    bool result;
+    dj_container_status_t result;
 
     if (!_mtx)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     d_mutex_lock(&_mtx->mutex);
@@ -473,38 +589,39 @@ Parameter(s):
   _mtx:       pointer to thread-safe circular array
   _out_value: pointer to buffer to receive the element copy
 Return:
-  - true if element was copied successfully
-  - false if circular array is NULL, empty, or _out_value is NULL
+  D_CONTAINER_STATUS_OK if element was copied; NULL_ARGUMENT if _mtx or
+  _out_value is NULL; EMPTY if there is no element to give back.
 */
-bool d_circular_array_mtx_front(
+dj_container_status_t d_circular_array_mtx_front(
     struct dj_circular_array_mtx* _mtx,
     void*                         _out_value
 )
 {
-    void* elem;
+    dj_container_status_t status;
+    void*                 elem;
 
     if ( (!_mtx)        ||
          (!_out_value) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     d_mutex_lock(&_mtx->mutex);
 
-    elem = d_circular_array_front(_mtx->buffer);
+    status = d_circular_array_front(_mtx->buffer, &elem);
 
-    if (!elem)
+    if (d_container_failed(status))
     {
         d_mutex_unlock(&_mtx->mutex);
 
-        return D_FAILURE;
+        return status;
     }
 
     d_memcpy(_out_value, elem, _mtx->buffer->element_size);
 
     d_mutex_unlock(&_mtx->mutex);
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -515,38 +632,39 @@ Parameter(s):
   _mtx:       pointer to thread-safe circular array
   _out_value: pointer to buffer to receive the element copy
 Return:
-  - true if element was copied successfully
-  - false if circular array is NULL, empty, or _out_value is NULL
+  D_CONTAINER_STATUS_OK if element was copied; NULL_ARGUMENT if _mtx or
+  _out_value is NULL; EMPTY if there is no element to give back.
 */
-bool d_circular_array_mtx_back(
+dj_container_status_t d_circular_array_mtx_back(
     struct dj_circular_array_mtx* _mtx,
     void*                         _out_value
 )
 {
-    void* elem;
+    dj_container_status_t status;
+    void*                 elem;
 
     if ( (!_mtx)        ||
          (!_out_value) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     d_mutex_lock(&_mtx->mutex);
 
-    elem = d_circular_array_back(_mtx->buffer);
+    status = d_circular_array_back(_mtx->buffer, &elem);
 
-    if (!elem)
+    if (d_container_failed(status))
     {
         d_mutex_unlock(&_mtx->mutex);
 
-        return D_FAILURE;
+        return status;
     }
 
     d_memcpy(_out_value, elem, _mtx->buffer->element_size);
 
     d_mutex_unlock(&_mtx->mutex);
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -558,10 +676,10 @@ Parameter(s):
   _mtx:       pointer to thread-safe circular array
   _out_value: pointer to buffer to receive the element copy
 Return:
-  - true if element was copied successfully
-  - false if circular array is NULL, empty, or _out_value is NULL
+  D_CONTAINER_STATUS_OK if element was copied; NULL_ARGUMENT if a required
+  pointer is NULL; EMPTY if there is no element to give back.
 */
-bool d_circular_array_mtx_peek(
+dj_container_status_t d_circular_array_mtx_peek(
     struct dj_circular_array_mtx* _mtx,
     void*                         _out_value
 )
@@ -578,10 +696,10 @@ Parameter(s):
   _mtx:       pointer to thread-safe circular array
   _out_value: pointer to buffer to receive the element copy
 Return:
-  - true if element was copied successfully
-  - false if circular array is NULL, empty, or _out_value is NULL
+  D_CONTAINER_STATUS_OK if element was copied; NULL_ARGUMENT if a required
+  pointer is NULL; EMPTY if there is no element to give back.
 */
-bool d_circular_array_mtx_peek_back(
+dj_container_status_t d_circular_array_mtx_peek_back(
     struct dj_circular_array_mtx* _mtx,
     void*                         _out_value
 )
@@ -603,10 +721,10 @@ Parameter(s):
   _mtx:     pointer to thread-safe circular array
   _element: pointer to element to add
 Return:
-  - true if element was added successfully
-  - false if buffer is full or parameters are invalid
+  D_CONTAINER_STATUS_OK if element was added; NULL_ARGUMENT if a required
+  pointer is NULL; FULL if there is no room, and the capacity is fixed.
 */
-bool d_circular_array_mtx_push(
+dj_container_status_t d_circular_array_mtx_push(
     struct dj_circular_array_mtx* _mtx,
     const void*                   _element
 )
@@ -622,19 +740,19 @@ Parameter(s):
   _mtx:     pointer to thread-safe circular array
   _element: pointer to element to add
 Return:
-  - true if element was added successfully
-  - false if buffer is full or parameters are invalid
+  D_CONTAINER_STATUS_OK if element was added; NULL_ARGUMENT if _mtx is NULL;
+  FULL if there is no room, and the capacity is fixed.
 */
-bool d_circular_array_mtx_push_front(
+dj_container_status_t d_circular_array_mtx_push_front(
     struct dj_circular_array_mtx* _mtx,
     const void*                   _element
 )
 {
-    bool result;
+    dj_container_status_t result;
 
     if (!_mtx)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     d_mutex_lock(&_mtx->mutex);
@@ -654,19 +772,19 @@ Parameter(s):
   _mtx:     pointer to thread-safe circular array
   _element: pointer to element to add
 Return:
-  - true if element was added successfully
-  - false if buffer is full or parameters are invalid
+  D_CONTAINER_STATUS_OK if element was added; NULL_ARGUMENT if _mtx is NULL;
+  FULL if there is no room, and the capacity is fixed.
 */
-bool d_circular_array_mtx_push_back(
+dj_container_status_t d_circular_array_mtx_push_back(
     struct dj_circular_array_mtx* _mtx,
     const void*                   _element
 )
 {
-    bool result;
+    dj_container_status_t result;
 
     if (!_mtx)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     d_mutex_lock(&_mtx->mutex);
@@ -688,20 +806,21 @@ Parameter(s):
   _elements: pointer to elements to add
   _count:    number of elements to add
 Return:
-  - true if all elements were added successfully
-  - false if insufficient space or parameters are invalid
+  D_CONTAINER_STATUS_OK if all elements were added successfully;
+  NULL_ARGUMENT if _mtx is NULL; FULL if there is no room, and the capacity
+  is fixed.
 */
-bool d_circular_array_mtx_push_all(
+dj_container_status_t d_circular_array_mtx_push_all(
     struct dj_circular_array_mtx* _mtx,
     const void*                   _elements,
     size_t                        _count
 )
 {
-    bool result;
+    dj_container_status_t result;
 
     if (!_mtx)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     d_mutex_lock(&_mtx->mutex);
@@ -724,20 +843,21 @@ Parameter(s):
   _elements: pointer to elements to add
   _count:    number of elements to add
 Return:
-  - true if all elements were added successfully
-  - false if insufficient space or parameters are invalid
+  D_CONTAINER_STATUS_OK if all elements were added successfully;
+  NULL_ARGUMENT if _mtx is NULL; FULL if there is no room, and the capacity
+  is fixed.
 */
-bool d_circular_array_mtx_push_all_front(
+dj_container_status_t d_circular_array_mtx_push_all_front(
     struct dj_circular_array_mtx* _mtx,
     const void*                   _elements,
     size_t                        _count
 )
 {
-    bool result;
+    dj_container_status_t result;
 
     if (!_mtx)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     d_mutex_lock(&_mtx->mutex);
@@ -758,10 +878,10 @@ Parameter(s):
   _mtx:       pointer to thread-safe circular array
   _out_value: pointer to buffer to receive the element
 Return:
-  - true if element was removed and copied
-  - false if buffer is empty or parameters are invalid
+  D_CONTAINER_STATUS_OK if element was removed and copied; NULL_ARGUMENT if a
+  required pointer is NULL; EMPTY if there is no element to give back.
 */
-bool d_circular_array_mtx_pop_to(
+dj_container_status_t d_circular_array_mtx_pop_to(
     struct dj_circular_array_mtx* _mtx,
     void*                         _out_value
 )
@@ -777,19 +897,19 @@ Parameter(s):
   _mtx:       pointer to thread-safe circular array
   _out_value: pointer to buffer to receive the element
 Return:
-  - true if element was removed and copied
-  - false if buffer is empty or parameters are invalid
+  D_CONTAINER_STATUS_OK if element was removed and copied; NULL_ARGUMENT if
+  _mtx is NULL; EMPTY if there is no element to give back.
 */
-bool d_circular_array_mtx_pop_front_to(
+dj_container_status_t d_circular_array_mtx_pop_front_to(
     struct dj_circular_array_mtx* _mtx,
     void*                         _out_value
 )
 {
-    bool result;
+    dj_container_status_t result;
 
     if (!_mtx)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     d_mutex_lock(&_mtx->mutex);
@@ -809,19 +929,19 @@ Parameter(s):
   _mtx:       pointer to thread-safe circular array
   _out_value: pointer to buffer to receive the element
 Return:
-  - true if element was removed and copied
-  - false if buffer is empty or parameters are invalid
+  D_CONTAINER_STATUS_OK if element was removed and copied; NULL_ARGUMENT if
+  _mtx is NULL; EMPTY if there is no element to give back.
 */
-bool d_circular_array_mtx_pop_back_to(
+dj_container_status_t d_circular_array_mtx_pop_back_to(
     struct dj_circular_array_mtx* _mtx,
     void*                         _out_value
 )
 {
-    bool result;
+    dj_container_status_t result;
 
     if (!_mtx)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     d_mutex_lock(&_mtx->mutex);
@@ -846,19 +966,19 @@ Parameter(s):
   _mtx:     pointer to thread-safe circular array
   _element: pointer to element to add
 Return:
-  - true if element was added
-  - false if parameters are invalid
+  D_CONTAINER_STATUS_OK if element was added; OVERWRITTEN when the oldest
+  element was dropped to make room; NULL_ARGUMENT if _mtx is NULL.
 */
-bool d_circular_array_mtx_push_overwrite(
+dj_container_status_t d_circular_array_mtx_push_overwrite(
     struct dj_circular_array_mtx* _mtx,
     const void*                   _element
 )
 {
-    bool result;
+    dj_container_status_t result;
 
     if (!_mtx)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     d_mutex_lock(&_mtx->mutex);
@@ -878,19 +998,19 @@ Parameter(s):
   _mtx:     pointer to thread-safe circular array
   _element: pointer to element to add
 Return:
-  - true if element was added
-  - false if parameters are invalid
+  D_CONTAINER_STATUS_OK if element was added; OVERWRITTEN when the oldest
+  element was dropped to make room; NULL_ARGUMENT if _mtx is NULL.
 */
-bool d_circular_array_mtx_push_front_overwrite(
+dj_container_status_t d_circular_array_mtx_push_front_overwrite(
     struct dj_circular_array_mtx* _mtx,
     const void*                   _element
 )
 {
-    bool result;
+    dj_container_status_t result;
 
     if (!_mtx)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     d_mutex_lock(&_mtx->mutex);
@@ -911,20 +1031,20 @@ Parameter(s):
   _elements: pointer to elements to add
   _count:    number of elements to add
 Return:
-  - true if elements were added
-  - false if parameters are invalid
+  D_CONTAINER_STATUS_OK if elements were added; OVERWRITTEN when the oldest
+  element was dropped to make room; NULL_ARGUMENT if _mtx is NULL.
 */
-bool d_circular_array_mtx_push_all_overwrite(
+dj_container_status_t d_circular_array_mtx_push_all_overwrite(
     struct dj_circular_array_mtx* _mtx,
     const void*                   _elements,
     size_t                        _count
 )
 {
-    bool result;
+    dj_container_status_t result;
 
     if (!_mtx)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     d_mutex_lock(&_mtx->mutex);
@@ -950,18 +1070,18 @@ d_circular_array_mtx_clear
 Parameter(s):
   _mtx: pointer to thread-safe circular array
 Return:
-  - true if cleared successfully
-  - false if _mtx is NULL
+  D_CONTAINER_STATUS_OK if cleared successfully; NULL_ARGUMENT if _mtx is
+  NULL.
 */
-bool d_circular_array_mtx_clear(
+dj_container_status_t d_circular_array_mtx_clear(
     struct dj_circular_array_mtx* _mtx
 )
 {
-    bool result;
+    dj_container_status_t result;
 
     if (!_mtx)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     d_mutex_lock(&_mtx->mutex);
@@ -981,19 +1101,19 @@ Parameter(s):
   _mtx:        pointer to thread-safe circular array
   _fill_value: pointer to value to fill with
 Return:
-  - true if filled successfully
-  - false if parameters are invalid
+  D_CONTAINER_STATUS_OK if filled successfully; NULL_ARGUMENT if _mtx is
+  NULL.
 */
-bool d_circular_array_mtx_fill(
+dj_container_status_t d_circular_array_mtx_fill(
     struct dj_circular_array_mtx* _mtx,
     const void*                   _fill_value
 )
 {
-    bool result;
+    dj_container_status_t result;
 
     if (!_mtx)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     d_mutex_lock(&_mtx->mutex);
@@ -1013,19 +1133,19 @@ Parameter(s):
   _mtx:    pointer to thread-safe circular array
   _amount: number of positions to rotate
 Return:
-  - true if rotated successfully
-  - false if parameters are invalid
+  D_CONTAINER_STATUS_OK if rotated successfully; NULL_ARGUMENT if _mtx is
+  NULL.
 */
-bool d_circular_array_mtx_rotate_left(
+dj_container_status_t d_circular_array_mtx_rotate_left(
     struct dj_circular_array_mtx* _mtx,
     size_t                        _amount
 )
 {
-    bool result;
+    dj_container_status_t result;
 
     if (!_mtx)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     d_mutex_lock(&_mtx->mutex);
@@ -1045,19 +1165,19 @@ Parameter(s):
   _mtx:    pointer to thread-safe circular array
   _amount: number of positions to rotate
 Return:
-  - true if rotated successfully
-  - false if parameters are invalid
+  D_CONTAINER_STATUS_OK if rotated successfully; NULL_ARGUMENT if _mtx is
+  NULL.
 */
-bool d_circular_array_mtx_rotate_right(
+dj_container_status_t d_circular_array_mtx_rotate_right(
     struct dj_circular_array_mtx* _mtx,
     size_t                        _amount
 )
 {
-    bool result;
+    dj_container_status_t result;
 
     if (!_mtx)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     d_mutex_lock(&_mtx->mutex);
@@ -1076,18 +1196,18 @@ d_circular_array_mtx_reverse
 Parameter(s):
   _mtx: pointer to thread-safe circular array
 Return:
-  - true if reversed successfully
-  - false if parameters are invalid
+  D_CONTAINER_STATUS_OK if reversed successfully; NULL_ARGUMENT if _mtx is
+  NULL; NO_MEMORY if an allocation fails.
 */
-bool d_circular_array_mtx_reverse(
+dj_container_status_t d_circular_array_mtx_reverse(
     struct dj_circular_array_mtx* _mtx
 )
 {
-    bool result;
+    dj_container_status_t result;
 
     if (!_mtx)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     d_mutex_lock(&_mtx->mutex);
@@ -1108,20 +1228,21 @@ Parameter(s):
   _index_a: first index (supports negative indexing)
   _index_b: second index (supports negative indexing)
 Return:
-  - true if swapped successfully
-  - false if parameters are invalid or indices out of bounds
+  D_CONTAINER_STATUS_OK if swapped successfully; NULL_ARGUMENT if _mtx is
+  NULL; INDEX_RANGE if an index or a range is past the end; NO_MEMORY if an
+  allocation fails.
 */
-bool d_circular_array_mtx_swap(
+dj_container_status_t d_circular_array_mtx_swap(
     struct dj_circular_array_mtx* _mtx,
     dj_index                      _index_a,
     dj_index                      _index_b
 )
 {
-    bool result;
+    dj_container_status_t result;
 
     if (!_mtx)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     d_mutex_lock(&_mtx->mutex);
@@ -1145,27 +1266,26 @@ d_circular_array_mtx_is_empty
 Parameter(s):
   _mtx: pointer to thread-safe circular array
 Return:
-  - true if empty
-  - false if not empty or NULL
+  D_CONTAINER_STATUS_OK if empty; NO if not; NULL_ARGUMENT if _mtx is NULL.
 */
-bool d_circular_array_mtx_is_empty(
+dj_container_status_t d_circular_array_mtx_is_empty(
     struct dj_circular_array_mtx* _mtx
 )
 {
-    bool result;
+    dj_container_status_t status;
 
     if (!_mtx)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     d_mutex_lock(&_mtx->mutex);
 
-    result = d_circular_array_is_empty(_mtx->buffer);
+    status = d_circular_array_is_empty(_mtx->buffer);
 
     d_mutex_unlock(&_mtx->mutex);
 
-    return result;
+    return status;
 }
 
 /*
@@ -1175,27 +1295,26 @@ d_circular_array_mtx_is_full
 Parameter(s):
   _mtx: pointer to thread-safe circular array
 Return:
-  - true if full
-  - false if not full or NULL
+  D_CONTAINER_STATUS_OK if full; NO if not; NULL_ARGUMENT if _mtx is NULL.
 */
-bool d_circular_array_mtx_is_full(
+dj_container_status_t d_circular_array_mtx_is_full(
     struct dj_circular_array_mtx* _mtx
 )
 {
-    bool result;
+    dj_container_status_t status;
 
     if (!_mtx)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     d_mutex_lock(&_mtx->mutex);
 
-    result = d_circular_array_is_full(_mtx->buffer);
+    status = d_circular_array_is_full(_mtx->buffer);
 
     d_mutex_unlock(&_mtx->mutex);
 
-    return result;
+    return status;
 }
 
 /*
@@ -1328,29 +1447,29 @@ Parameter(s):
   _value:      pointer to value to search for
   _comparator: comparison function
 Return:
-  - true if value is found
-  - false if not found or parameters are invalid
+  D_CONTAINER_STATUS_OK if value is found; NO if not; NULL_ARGUMENT if _mtx
+  is NULL.
 */
-bool d_circular_array_mtx_contains(
+dj_container_status_t d_circular_array_mtx_contains(
     struct dj_circular_array_mtx* _mtx,
     const void*                   _value,
     fn_comparator                 _comparator
 )
 {
-    bool result;
+    dj_container_status_t status;
 
     if (!_mtx)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     d_mutex_lock(&_mtx->mutex);
 
-    result = d_circular_array_contains(_mtx->buffer, _value, _comparator);
+    status = d_circular_array_contains(_mtx->buffer, _value, _comparator);
 
     d_mutex_unlock(&_mtx->mutex);
 
-    return result;
+    return status;
 }
 
 /*
@@ -1361,30 +1480,40 @@ Parameter(s):
   _mtx:        pointer to thread-safe circular array
   _value:      pointer to value to search for
   _comparator: comparison function
+  _out:        receives the position; must not be NULL.
 Return:
-  - Logical index of first occurrence (>= 0)
-  - -1 if not found or parameters are invalid
+  D_CONTAINER_STATUS_OK, with *_out the index of the first occurrence; NO if
+  not found; NULL_ARGUMENT if _mtx or _out is NULL. On a failure or NO, *_out
+  is 0.
 */
-ssize_t d_circular_array_mtx_find(
+dj_container_status_t d_circular_array_mtx_find(
     struct dj_circular_array_mtx* _mtx,
     const void*                   _value,
-    fn_comparator                 _comparator
+    fn_comparator                 _comparator,
+    size_t*                       _out
 )
 {
-    ssize_t result;
+    dj_container_status_t status;
+
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = 0;
 
     if (!_mtx)
     {
-        return -1;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     d_mutex_lock(&_mtx->mutex);
 
-    result = d_circular_array_find(_mtx->buffer, _value, _comparator);
+    status = d_circular_array_find(_mtx->buffer, _value, _comparator, _out);
 
     d_mutex_unlock(&_mtx->mutex);
 
-    return result;
+    return status;
 }
 
 /*
@@ -1395,30 +1524,40 @@ Parameter(s):
   _mtx:        pointer to thread-safe circular array
   _value:      pointer to value to search for
   _comparator: comparison function
+  _out:        receives the position; must not be NULL.
 Return:
-  - Logical index of last occurrence (>= 0)
-  - -1 if not found or parameters are invalid
+  D_CONTAINER_STATUS_OK, with *_out the index of the last occurrence; NO if
+  not found; NULL_ARGUMENT if _mtx or _out is NULL. On a failure or NO, *_out
+  is 0.
 */
-ssize_t d_circular_array_mtx_find_last(
+dj_container_status_t d_circular_array_mtx_find_last(
     struct dj_circular_array_mtx* _mtx,
     const void*                   _value,
-    fn_comparator                 _comparator
+    fn_comparator                 _comparator,
+    size_t*                       _out
 )
 {
-    ssize_t result;
+    dj_container_status_t status;
+
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = 0;
 
     if (!_mtx)
     {
-        return -1;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     d_mutex_lock(&_mtx->mutex);
 
-    result = d_circular_array_find_last(_mtx->buffer, _value, _comparator);
+    status = d_circular_array_find_last(_mtx->buffer, _value, _comparator, _out);
 
     d_mutex_unlock(&_mtx->mutex);
 
-    return result;
+    return status;
 }
 
 /*
@@ -1465,30 +1604,39 @@ d_circular_array_mtx_to_linear_array
 
 Parameter(s):
   _mtx: pointer to thread-safe circular array
+  _out: receives the result; must not be NULL.
 Return:
-  - Pointer to newly allocated array
-  - NULL if empty or allocation fails
-Notes:
-  Caller is responsible for freeing the returned array.
+  D_CONTAINER_STATUS_OK, with *_out pointing to newly allocated array, or
+  NULL for an empty ring; NULL_ARGUMENT if _mtx or _out is NULL; NO_MEMORY if
+  an allocation fails; OVERFLOW if a size computed from a count does not fit.
+  On a failure, *_out is NULL.
 */
-void* d_circular_array_mtx_to_linear_array(
-    struct dj_circular_array_mtx* _mtx
+dj_container_status_t d_circular_array_mtx_to_linear_array(
+    struct dj_circular_array_mtx* _mtx,
+    void**                        _out
 )
 {
-    void* result;
+    dj_container_status_t status;
+
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
 
     if (!_mtx)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     d_mutex_lock(&_mtx->mutex);
 
-    result = d_circular_array_to_linear_array(_mtx->buffer);
+    status = d_circular_array_to_linear_array(_mtx->buffer, _out);
 
     d_mutex_unlock(&_mtx->mutex);
 
-    return result;
+    return status;
 }
 
 /*
@@ -1500,20 +1648,20 @@ Parameter(s):
   _destination:   pointer to destination buffer
   _dest_capacity: capacity of destination in elements
 Return:
-  - true if copied successfully
-  - false if destination too small or parameters invalid
+  D_CONTAINER_STATUS_OK if copied successfully; NULL_ARGUMENT if _mtx is
+  NULL; INDEX_RANGE if an index or a range is past the end.
 */
-bool d_circular_array_mtx_copy_to(
+dj_container_status_t d_circular_array_mtx_copy_to(
     struct dj_circular_array_mtx* _mtx,
     void*                         _destination,
     size_t                        _dest_capacity
 )
 {
-    bool result;
+    dj_container_status_t result;
 
     if (!_mtx)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     d_mutex_lock(&_mtx->mutex);
@@ -1638,18 +1786,19 @@ d_circular_array_mtx_linearize
 Parameter(s):
   _mtx: pointer to thread-safe circular array
 Return:
-  - true if linearized successfully
-  - false if allocation fails or parameter invalid
+  D_CONTAINER_STATUS_OK if linearized successfully; NULL_ARGUMENT if _mtx is
+  NULL; NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a
+  count does not fit.
 */
-bool d_circular_array_mtx_linearize(
+dj_container_status_t d_circular_array_mtx_linearize(
     struct dj_circular_array_mtx* _mtx
 )
 {
-    bool result;
+    dj_container_status_t result;
 
     if (!_mtx)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     d_mutex_lock(&_mtx->mutex);

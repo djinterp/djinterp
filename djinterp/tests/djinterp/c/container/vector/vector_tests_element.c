@@ -38,24 +38,24 @@ bool d_tests_vector_push_back(
     value  = 42;
     result = D_TEST_CHECK_MSG(_suite,
                               "push_back_null_vector",
-                              d_vector_push_back(NULL, &value) == D_FAILURE,
+                              d_container_code(d_vector_push_back(NULL, &value)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     // test 2: NULL value should fail
-    vec = d_vector_new(sizeof(int), 10);
+    (void)d_vector_new(sizeof(int), 10, &vec);
 
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "push_back_null_value",
-                                  d_vector_push_back(vec, NULL) == D_FAILURE,
+                                  d_container_code(d_vector_push_back(vec, NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL value should return D_FAILURE") && result;
 
         // test 3: successful push to empty vector
         value  = 100;
         result = D_TEST_CHECK_MSG(_suite,
                                   "push_back_empty_success",
-                                  d_vector_push_back(vec, &value) == D_SUCCESS,
+                                  d_container_ok(d_vector_push_back(vec, &value)),
                                   "Push to empty vector should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -67,7 +67,7 @@ bool d_tests_vector_push_back(
         value  = 200;
         result = D_TEST_CHECK_MSG(_suite,
                                   "push_back_nonempty_success",
-                                  d_vector_push_back(vec, &value) == D_SUCCESS,
+                                  d_container_ok(d_vector_push_back(vec, &value)),
                                   "Push to non-empty vector should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -79,7 +79,7 @@ bool d_tests_vector_push_back(
     }
 
     // test 5: automatic growth when full
-    vec = d_vector_new(sizeof(int), 2);
+    (void)d_vector_new(sizeof(int), 2, &vec);
 
     if (vec)
     {
@@ -93,7 +93,7 @@ bool d_tests_vector_push_back(
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "push_back_grow_success",
-                                  d_vector_push_back(vec, &value) == D_SUCCESS,
+                                  d_container_ok(d_vector_push_back(vec, &value)),
                                   "Push beyond capacity should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -133,18 +133,18 @@ bool d_tests_vector_push_front(
     value  = 42;
     result = D_TEST_CHECK_MSG(_suite,
                               "push_front_null_vector",
-                              d_vector_push_front(NULL, &value) == D_FAILURE,
+                              d_container_code(d_vector_push_front(NULL, &value)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     // test 2: successful push front
-    vec = d_vector_new_from_args(sizeof(int), 2, 20, 30);
+    (void)d_vector_new_from_args(sizeof(int), 2, &vec, 20, 30);
 
     if (vec)
     {
         value  = 10;
         result = D_TEST_CHECK_MSG(_suite,
                                   "push_front_success",
-                                  d_vector_push_front(vec, &value) == D_SUCCESS,
+                                  d_container_ok(d_vector_push_front(vec, &value)),
                                   "Push front should succeed") && result;
 
         {
@@ -188,31 +188,31 @@ bool d_tests_vector_pop_back(
     // test 1: NULL vector should fail
     result = D_TEST_CHECK_MSG(_suite,
                               "pop_back_null_vector",
-                              d_vector_pop_back(NULL, &out_value) == D_FAILURE,
+                              d_container_code(d_vector_pop_back(NULL, &out_value)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     // test 2: empty vector should fail
-    vec = d_vector_new(sizeof(int), 10);
+    (void)d_vector_new(sizeof(int), 10, &vec);
 
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "pop_back_empty",
-                                  d_vector_pop_back(vec, &out_value) == D_FAILURE,
+                                  d_container_code(d_vector_pop_back(vec, &out_value)) == D_CONTAINER_STATUS_EMPTY,
                                   "Empty vector should return D_FAILURE") && result;
 
         d_vector_free(vec);
     }
 
     // test 3: successful pop with output
-    vec = d_vector_new_from_args(sizeof(int), 3, 10, 20, 30);
+    (void)d_vector_new_from_args(sizeof(int), 3, &vec, 10, 20, 30);
 
     if (vec)
     {
         out_value = 0;
         result    = D_TEST_CHECK_MSG(_suite,
                                      "pop_back_success",
-                                     d_vector_pop_back(vec, &out_value) == D_SUCCESS,
+                                     d_container_ok(d_vector_pop_back(vec, &out_value)),
                                      "Pop back should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -223,7 +223,7 @@ bool d_tests_vector_pop_back(
         // test 4: pop without output
         result = D_TEST_CHECK_MSG(_suite,
                                   "pop_back_null_out",
-                                  d_vector_pop_back(vec, NULL) == D_SUCCESS,
+                                  d_container_ok(d_vector_pop_back(vec, NULL)),
                                   "Pop with NULL out should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -262,31 +262,31 @@ bool d_tests_vector_pop_front(
     // test 1: NULL vector should fail
     result = D_TEST_CHECK_MSG(_suite,
                               "pop_front_null_vector",
-                              d_vector_pop_front(NULL, &out_value) == D_FAILURE,
+                              d_container_code(d_vector_pop_front(NULL, &out_value)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     // test 2: empty vector should fail
-    vec = d_vector_new(sizeof(int), 10);
+    (void)d_vector_new(sizeof(int), 10, &vec);
 
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "pop_front_empty",
-                                  d_vector_pop_front(vec, &out_value) == D_FAILURE,
+                                  d_container_code(d_vector_pop_front(vec, &out_value)) == D_CONTAINER_STATUS_EMPTY,
                                   "Empty vector should return D_FAILURE") && result;
 
         d_vector_free(vec);
     }
 
     // test 3: successful pop
-    vec = d_vector_new_from_args(sizeof(int), 3, 10, 20, 30);
+    (void)d_vector_new_from_args(sizeof(int), 3, &vec, 10, 20, 30);
 
     if (vec)
     {
         out_value = 0;
         result    = D_TEST_CHECK_MSG(_suite,
                                      "pop_front_success",
-                                     d_vector_pop_front(vec, &out_value) == D_SUCCESS,
+                                     d_container_ok(d_vector_pop_front(vec, &out_value)),
                                      "Pop front should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -337,24 +337,24 @@ bool d_tests_vector_insert_element(
     value  = 42;
     result = D_TEST_CHECK_MSG(_suite,
                               "insert_null_vector",
-                              d_vector_insert_element(NULL, 0, &value) == D_FAILURE,
+                              d_container_code(d_vector_insert_element(NULL, 0, &value)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     // test 2: NULL value should fail
-    vec = d_vector_new(sizeof(int), 10);
+    (void)d_vector_new(sizeof(int), 10, &vec);
 
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "insert_null_value",
-                                  d_vector_insert_element(vec, 0, NULL) == D_FAILURE,
+                                  d_container_code(d_vector_insert_element(vec, 0, NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL value should return D_FAILURE") && result;
 
         d_vector_free(vec);
     }
 
     // test 3: insert at various positions
-    vec = d_vector_new_from_args(sizeof(int), 2, 10, 30);
+    (void)d_vector_new_from_args(sizeof(int), 2, &vec, 10, 30);
 
     if (vec)
     {
@@ -362,7 +362,7 @@ bool d_tests_vector_insert_element(
         value  = 20;
         result = D_TEST_CHECK_MSG(_suite,
                                   "insert_middle_success",
-                                  d_vector_insert_element(vec, 1, &value) == D_SUCCESS,
+                                  d_container_ok(d_vector_insert_element(vec, 1, &value)),
                                   "Insert at middle should succeed") && result;
 
         {
@@ -379,7 +379,7 @@ bool d_tests_vector_insert_element(
         value  = 25;
         result = D_TEST_CHECK_MSG(_suite,
                                   "insert_negative_success",
-                                  d_vector_insert_element(vec, -1, &value) == D_SUCCESS,
+                                  d_container_ok(d_vector_insert_element(vec, -1, &value)),
                                   "Insert with negative index should succeed") && result;
 
         d_vector_free(vec);
@@ -412,23 +412,23 @@ bool d_tests_vector_insert_elements(
     // test 1: NULL vector should fail
     result = D_TEST_CHECK_MSG(_suite,
                               "insert_range_null_vector",
-                              d_vector_insert_elements(NULL, 0, source, 3) == D_FAILURE,
+                              d_container_code(d_vector_insert_elements(NULL, 0, source, 3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     // test 2: zero count no-op
-    vec = d_vector_new_from_args(sizeof(int), 2, 10, 40);
+    (void)d_vector_new_from_args(sizeof(int), 2, &vec, 10, 40);
 
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "insert_range_zero_count",
-                                  d_vector_insert_elements(vec, 1, source, 0) == D_SUCCESS,
+                                  d_container_ok(d_vector_insert_elements(vec, 1, source, 0)),
                                   "Zero count should return D_SUCCESS") && result;
 
         // test 3: successful range insert
         result = D_TEST_CHECK_MSG(_suite,
                                   "insert_range_success",
-                                  d_vector_insert_elements(vec, 1, source, 3) == D_SUCCESS,
+                                  d_container_ok(d_vector_insert_elements(vec, 1, source, 3)),
                                   "Insert range should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -477,17 +477,17 @@ bool d_tests_vector_erase(
     // test 1: NULL vector should fail
     result = D_TEST_CHECK_MSG(_suite,
                               "erase_null_vector",
-                              d_vector_erase(NULL, 0) == D_FAILURE,
+                              d_container_code(d_vector_erase(NULL, 0)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     // test 2: successful erase
-    vec = d_vector_new_from_args(sizeof(int), 3, 10, 20, 30);
+    (void)d_vector_new_from_args(sizeof(int), 3, &vec, 10, 20, 30);
 
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "erase_middle_success",
-                                  d_vector_erase(vec, 1) == D_SUCCESS,
+                                  d_container_ok(d_vector_erase(vec, 1)),
                                   "Erase at middle should succeed") && result;
 
         {
@@ -503,7 +503,7 @@ bool d_tests_vector_erase(
         // test 3: erase with negative index
         result = D_TEST_CHECK_MSG(_suite,
                                   "erase_negative_success",
-                                  d_vector_erase(vec, -1) == D_SUCCESS,
+                                  d_container_ok(d_vector_erase(vec, -1)),
                                   "Erase with negative index should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -540,17 +540,17 @@ bool d_tests_vector_erase_range(
     // test 1: NULL vector should fail
     result = D_TEST_CHECK_MSG(_suite,
                               "erase_range_null_vector",
-                              d_vector_erase_range(NULL, 0, 1) == D_FAILURE,
+                              d_container_code(d_vector_erase_range(NULL, 0, 1)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     // test 2: successful range erase
-    vec = d_vector_new_from_args(sizeof(int), 5, 10, 20, 30, 40, 50);
+    (void)d_vector_new_from_args(sizeof(int), 5, &vec, 10, 20, 30, 40, 50);
 
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "erase_range_success",
-                                  d_vector_erase_range(vec, 1, 3) == D_SUCCESS,
+                                  d_container_ok(d_vector_erase_range(vec, 1, 3)),
                                   "Erase range [1,3] should succeed") && result;
 
         {
@@ -597,7 +597,7 @@ bool d_tests_vector_clear(
                               "NULL vector should not crash") && result;
 
     // test 2: successful clear
-    vec = d_vector_new_from_args(sizeof(int), 5, 1, 2, 3, 4, 5);
+    (void)d_vector_new_from_args(sizeof(int), 5, &vec, 1, 2, 3, 4, 5);
 
     if (vec)
     {

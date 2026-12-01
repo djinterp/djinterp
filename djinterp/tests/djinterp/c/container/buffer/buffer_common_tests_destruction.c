@@ -51,7 +51,7 @@ bool d_tests_buffer_common_free_data(
                               "NULL free should not crash") && result;
 
     // test 2: valid allocation freed
-    elements = d_buffer_common_alloc(sizeof(int), 16);
+    (void)d_buffer_common_alloc(sizeof(int), 16, &elements);
 
     if (elements)
     {

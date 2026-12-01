@@ -32,25 +32,25 @@ bool d_tests_ptr_vector_reserve(
     /* test 1: NULL vector should fail */
     result = D_TEST_CHECK_MSG(_suite,
                               "reserve_null_vector",
-                              d_ptr_vector_reserve(NULL, 10) == D_FAILURE,
+                              d_container_code(d_ptr_vector_reserve(NULL, 10)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     /* test 2: reserve smaller than current capacity (no-op) */
-    vec = d_ptr_vector_new(20);
+    (void)d_ptr_vector_new(20, &vec);
     if (vec)
     {
         original_capacity = vec->capacity;
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "reserve_smaller",
-                                  d_ptr_vector_reserve(vec, 5) == D_SUCCESS && vec->capacity == original_capacity,
+                                  d_container_ok(d_ptr_vector_reserve(vec, 5)) && vec->capacity == original_capacity,
                                   "Reserve smaller should succeed, capacity unchanged") && result;
 
         d_ptr_vector_free(vec);
     }
 
     /* test 3: reserve larger than current capacity */
-    vec = d_ptr_vector_new(5);
+    (void)d_ptr_vector_new(5, &vec);
     if (vec)
     {
         d_ptr_vector_push_back(vec, &g_cap_test_values[0]);
@@ -59,19 +59,19 @@ bool d_tests_ptr_vector_reserve(
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "reserve_larger",
-                                  d_ptr_vector_reserve(vec, 50) == D_SUCCESS && vec->capacity >= 50 && vec->count == 3 && vec->elements[0] == &g_cap_test_values[0],
+                                  d_container_ok(d_ptr_vector_reserve(vec, 50)) && vec->capacity >= 50 && vec->count == 3 && vec->elements[0] == &g_cap_test_values[0],
                                   "Reserve larger should grow capacity, preserve data") && result;
 
         d_ptr_vector_free(vec);
     }
 
     /* test 4: reserve on empty vector with zero capacity */
-    vec = d_ptr_vector_new(0);
+    (void)d_ptr_vector_new(0, &vec);
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "reserve_from_zero",
-                                  d_ptr_vector_reserve(vec, 100) == D_SUCCESS && vec->capacity >= 100,
+                                  d_container_ok(d_ptr_vector_reserve(vec, 100)) && vec->capacity >= 100,
                                   "Reserve on zero-capacity vector should succeed") && result;
 
         d_ptr_vector_free(vec);
@@ -95,11 +95,11 @@ bool d_tests_ptr_vector_shrink_to_fit(
     /* test 1: NULL vector should fail */
     result = D_TEST_CHECK_MSG(_suite,
                               "shrink_null_vector",
-                              d_ptr_vector_shrink_to_fit(NULL) == D_FAILURE,
+                              d_container_code(d_ptr_vector_shrink_to_fit(NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     /* test 2: shrink when count < capacity */
-    vec = d_ptr_vector_new(100);
+    (void)d_ptr_vector_new(100, &vec);
     if (vec)
     {
         d_ptr_vector_push_back(vec, &g_cap_test_values[0]);
@@ -108,19 +108,19 @@ bool d_tests_ptr_vector_shrink_to_fit(
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "shrink_success",
-                                  d_ptr_vector_shrink_to_fit(vec) == D_SUCCESS && vec->capacity == 3 && vec->count == 3 && vec->elements[0] == &g_cap_test_values[0],
+                                  d_container_ok(d_ptr_vector_shrink_to_fit(vec)) && vec->capacity == 3 && vec->count == 3 && vec->elements[0] == &g_cap_test_values[0],
                                   "Shrink should reduce capacity to count, preserve data") && result;
 
         d_ptr_vector_free(vec);
     }
 
     /* test 3: shrink empty vector */
-    vec = d_ptr_vector_new(50);
+    (void)d_ptr_vector_new(50, &vec);
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "shrink_empty",
-                                  d_ptr_vector_shrink_to_fit(vec) == D_SUCCESS && vec->capacity == 0 && vec->count == 0,
+                                  d_container_ok(d_ptr_vector_shrink_to_fit(vec)) && vec->capacity == 0 && vec->count == 0,
                                   "Shrink empty vector should have capacity=0") && result;
 
         d_ptr_vector_free(vec);
@@ -145,25 +145,25 @@ bool d_tests_ptr_vector_ensure_capacity(
     /* test 1: NULL vector should fail */
     result = D_TEST_CHECK_MSG(_suite,
                               "ensure_null_vector",
-                              d_ptr_vector_ensure_capacity(NULL, 10) == D_FAILURE,
+                              d_container_code(d_ptr_vector_ensure_capacity(NULL, 10)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     /* test 2: ensure when capacity already sufficient */
-    vec = d_ptr_vector_new(50);
+    (void)d_ptr_vector_new(50, &vec);
     if (vec)
     {
         original_capacity = vec->capacity;
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "ensure_sufficient",
-                                  d_ptr_vector_ensure_capacity(vec, 30) == D_SUCCESS && vec->capacity == original_capacity,
+                                  d_container_ok(d_ptr_vector_ensure_capacity(vec, 30)) && vec->capacity == original_capacity,
                                   "Ensure with sufficient capacity should not change it") && result;
 
         d_ptr_vector_free(vec);
     }
 
     /* test 3: ensure when capacity needs to grow */
-    vec = d_ptr_vector_new(5);
+    (void)d_ptr_vector_new(5, &vec);
     if (vec)
     {
         d_ptr_vector_push_back(vec, &g_cap_test_values[0]);
@@ -171,7 +171,7 @@ bool d_tests_ptr_vector_ensure_capacity(
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "ensure_grow",
-                                  d_ptr_vector_ensure_capacity(vec, 100) == D_SUCCESS && vec->capacity >= 100 && vec->count == 2 && vec->elements[0] == &g_cap_test_values[0],
+                                  d_container_ok(d_ptr_vector_ensure_capacity(vec, 100)) && vec->capacity >= 100 && vec->count == 2 && vec->elements[0] == &g_cap_test_values[0],
                                   "Ensure should grow capacity, preserve data") && result;
 
         d_ptr_vector_free(vec);
@@ -199,7 +199,7 @@ bool d_tests_ptr_vector_available(
                               "NULL vector should return 0 available") && result;
 
     /* test 2: newly created vector */
-    vec = d_ptr_vector_new(10);
+    (void)d_ptr_vector_new(10, &vec);
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
@@ -211,7 +211,7 @@ bool d_tests_ptr_vector_available(
     }
 
     /* test 3: available after adding elements */
-    vec = d_ptr_vector_new(10);
+    (void)d_ptr_vector_new(10, &vec);
     if (vec)
     {
         d_ptr_vector_push_back(vec, &g_cap_test_values[0]);
@@ -227,7 +227,7 @@ bool d_tests_ptr_vector_available(
     }
 
     /* test 4: available when full */
-    vec = d_ptr_vector_new(3);
+    (void)d_ptr_vector_new(3, &vec);
     if (vec)
     {
         d_ptr_vector_push_back(vec, &g_cap_test_values[0]);

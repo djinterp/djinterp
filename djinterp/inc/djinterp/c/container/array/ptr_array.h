@@ -24,6 +24,7 @@
 #include "../../memory/dmemory.h"
 #include "../container.h"
 #include "./array_common.h"
+#include "../container_codes.h"  // dj_container_status_t
 
 
 #ifndef D_PTR_ARRAY_DEFAULT_CAPACITY
@@ -71,107 +72,117 @@ struct dj_ptr_array
 //
 // I.    creation and initialization
 // I.    creation and initialization
-struct dj_ptr_array* d_ptr_array_new(
-    size_t _initial_size
+dj_container_status_t d_ptr_array_new(
+    size_t _initial_size,
+    struct dj_ptr_array** _out
 );
-struct dj_ptr_array* d_ptr_array_new_default_size(void);
-struct dj_ptr_array* d_ptr_array_new_from_arr(
+dj_container_status_t d_ptr_array_new_default_size(
+    struct dj_ptr_array** _out
+);
+dj_container_status_t d_ptr_array_new_from_arr(
     const void** _source,
-    size_t       _count
+    size_t       _count,
+    struct dj_ptr_array** _out
 );
-struct dj_ptr_array* d_ptr_array_new_from_args(
+dj_container_status_t d_ptr_array_new_from_args(
     size_t _arg_count,
+    struct dj_ptr_array** _out,
     ...
 );
-struct dj_ptr_array* d_ptr_array_new_copy(
-    const struct dj_ptr_array* _other
+dj_container_status_t d_ptr_array_new_copy(
+    const struct dj_ptr_array* _other,
+    struct dj_ptr_array**      _out
 );
-struct dj_ptr_array* d_ptr_array_new_merge(
+dj_container_status_t d_ptr_array_new_merge(
     size_t _count,
+    struct dj_ptr_array** _out,
     ...
 );
-struct dj_ptr_array* d_ptr_array_new_slice(
-    const struct dj_ptr_array* _ptr_array,
-    dj_index                   _start
-);
-struct dj_ptr_array* d_ptr_array_new_slice_range(
+dj_container_status_t d_ptr_array_new_slice(
     const struct dj_ptr_array* _ptr_array,
     dj_index                   _start,
-    dj_index                   _end
+    struct dj_ptr_array**      _out
+);
+dj_container_status_t d_ptr_array_new_slice_range(
+    const struct dj_ptr_array* _ptr_array,
+    dj_index                   _start,
+    dj_index                   _end,
+    struct dj_ptr_array**      _out
 );
 
 // II.   insertion and removal
-bool d_ptr_array_append_element(
+dj_container_status_t d_ptr_array_append_element(
     struct dj_ptr_array* _ptr_array,
     const void*          _element
 );
-bool d_ptr_array_append_elements(
+dj_container_status_t d_ptr_array_append_elements(
     struct dj_ptr_array* _ptr_array,
     const void**         _elements,
     size_t               _count
 );
-bool d_ptr_array_append_array(
+dj_container_status_t d_ptr_array_append_array(
     struct dj_ptr_array*       _ptr_array,
     const struct dj_ptr_array* _source
 );
-bool d_ptr_array_insert_element(
+dj_container_status_t d_ptr_array_insert_element(
     struct dj_ptr_array* _ptr_array,
     const void*          _element,
     dj_index             _index
 );
-bool d_ptr_array_insert_elements(
+dj_container_status_t d_ptr_array_insert_elements(
     struct dj_ptr_array* _ptr_array,
     const void**         _elements,
     size_t               _count,
     dj_index             _index
 );
-bool d_ptr_array_insert_array(
+dj_container_status_t d_ptr_array_insert_array(
     struct dj_ptr_array*       _destination,
     const struct dj_ptr_array* _source,
     dj_index                   _index
 );
-bool d_ptr_array_prepend_element(
+dj_container_status_t d_ptr_array_prepend_element(
     struct dj_ptr_array* _ptr_array,
     const void*          _element
 );
-bool d_ptr_array_prepend_elements(
+dj_container_status_t d_ptr_array_prepend_elements(
     struct dj_ptr_array* _ptr_array,
     const void**         _elements,
     size_t               _count
 );
-bool d_ptr_array_prepend_array(
+dj_container_status_t d_ptr_array_prepend_array(
     struct dj_ptr_array*       _destination,
     const struct dj_ptr_array* _source
 );
 
 // III.  search
-bool d_ptr_array_contains(
+dj_container_status_t d_ptr_array_contains(
     const struct dj_ptr_array* _ptr_array,
     const void*                _value
 );
-ssize_t d_ptr_array_find(
+dj_container_status_t d_ptr_array_find(
     struct dj_ptr_array* _ptr_array,
-    const void*          _value
+    const void*          _value,
+    size_t*              _out
 );
 
 // IV.   capacity and state queries
-bool d_ptr_array_is_empty(
+dj_container_status_t d_ptr_array_is_empty(
     const struct dj_ptr_array* _ptr_array
 );
 
 // V.    mutation and reordering
-bool d_ptr_array_fill(
+dj_container_status_t d_ptr_array_fill(
     struct dj_ptr_array* _ptr_array,
     const void*          _fill_element
 );
-bool d_ptr_array_reverse(
+dj_container_status_t d_ptr_array_reverse(
     struct dj_ptr_array* _ptr_array
 );
-bool d_ptr_array_resize_amount(
+dj_container_status_t d_ptr_array_resize_amount(
     struct dj_ptr_array* _ptr_array,
     ssize_t              _amount
 );
-bool d_ptr_array_resize_factor(
+dj_container_status_t d_ptr_array_resize_factor(
     struct dj_ptr_array* _ptr_array,
     double               _factor
 );

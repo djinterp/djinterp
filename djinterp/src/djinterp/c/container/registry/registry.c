@@ -397,16 +397,27 @@ d_registry_new
 Parameter(s):
   _row_size: the size in bytes of the user-defined row structure. Must be
              greater than zero.
+  _out:      receives the result; must not be NULL.
 Return:
-  A pointer to the newly allocated registry, or NULL if _row_size is zero
-  or allocation fails.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the newly allocated registry;
+  NULL_ARGUMENT if _out is NULL; INVALID_ARGUMENT if an argument is outside
+  its domain; NO_MEMORY if an allocation fails. On a failure, *_out is NULL.
 */
-struct dj_registry* d_registry_new(
-    size_t _row_size
+dj_container_status_t d_registry_new(
+    size_t _row_size,
+    struct dj_registry** _out
 )
 {
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
     return d_registry_new_with_capacity(_row_size,
-                                        D_REGISTRY_DEFAULT_CAPACITY);
+                                        D_REGISTRY_DEFAULT_CAPACITY,
+                                        _out);
 }
 
 /*
@@ -419,27 +430,37 @@ Parameter(s):
              greater than zero.
   _capacity: the initial number of rows to pre-allocate. Zero is valid and
              results in an empty registry with no pre-allocated storage.
+  _out:      receives the result; must not be NULL.
 Return:
-  A pointer to the newly allocated registry, or NULL if _row_size is zero
-  or allocation fails.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the newly allocated registry;
+  NULL_ARGUMENT if _out is NULL; INVALID_ARGUMENT if _row_size is 0;
+  NO_MEMORY if an allocation fails. On a failure, *_out is NULL.
 */
-struct dj_registry* d_registry_new_with_capacity(
+dj_container_status_t d_registry_new_with_capacity(
     size_t _row_size,
-    size_t _capacity
+    size_t _capacity,
+    struct dj_registry** _out
 )
 {
     struct dj_registry* new_registry;
 
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
     if (_row_size == 0)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     new_registry = malloc(sizeof(struct dj_registry));
 
     if (!new_registry)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     // zero-initialize all fields before setting known values; this
@@ -452,24 +473,20 @@ struct dj_registry* d_registry_new_with_capacity(
 
     if (_capacity > 0)
     {
-        // pre-allocate row storage
-        if (!d_registry_reserve(new_registry, _capacity))
+        // pre-allocate row and lookup storage; a new registry is not
+        // frozen, so the capacity helpers are called directly
+        if ( (!d_registry_ensure_row_capacity(new_registry, _capacity)) ||
+             (!d_registry_ensure_lookup_capacity(new_registry, _capacity)) )
         {
             d_registry_free(new_registry);
 
-            return NULL;
-        }
-
-        // pre-allocate lookup storage
-        if (!d_registry_reserve_lookup(new_registry, _capacity))
-        {
-            d_registry_free(new_registry);
-
-            return NULL;
+            return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
         }
     }
 
-    return new_registry;
+    *_out = new_registry;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -480,26 +497,38 @@ d_registry_new_copy
 
 Parameter(s):
   _other: the source registry to copy; may be NULL.
+  _out:   receives the result; must not be NULL.
 Return:
-  A pointer to the newly allocated copy, or NULL if _other is NULL or
-  allocation fails.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the newly allocated copy;
+  NULL_ARGUMENT if _other or _out is NULL; INVALID_ARGUMENT if an argument is
+  outside its domain; NO_MEMORY if an allocation fails. On a failure, *_out
+  is NULL.
 */
-struct dj_registry* d_registry_new_copy(
-    const struct dj_registry* _other
+dj_container_status_t d_registry_new_copy(
+    const struct dj_registry* _other,
+    struct dj_registry**      _out
 )
 {
-    struct dj_registry* new_registry;
+    dj_container_status_t status;
+    struct dj_registry*   new_registry;
+
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
 
     if (!_other)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    new_registry = d_registry_new_with_capacity(_other->row_size,
-                                                _other->count);
-    if (!new_registry)
+    status = d_registry_new_with_capacity(_other->row_size,
+                                                _other->count, &new_registry);
+    if (d_container_failed(status))
     {
-        return NULL;
+        return status;
     }
 
     new_registry->flags    = (uint8_t)(_other->flags
@@ -520,12 +549,13 @@ struct dj_registry* d_registry_new_copy(
     if ( (_other->lookup_count > 0) &&
          (_other->lookup) )
     {
-        if (!d_registry_reserve_lookup(new_registry,
-                                       _other->lookup_count))
+        // the copy is new, so not frozen: the helper is called directly
+        if (!d_registry_ensure_lookup_capacity(new_registry,
+                                               _other->lookup_count))
         {
             d_registry_free(new_registry);
 
-            return NULL;
+            return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
         }
 
         memcpy(new_registry->lookup,
@@ -536,7 +566,9 @@ struct dj_registry* d_registry_new_copy(
         new_registry->lookup_count = _other->lookup_count;
     }
 
-    return new_registry;
+    *_out = new_registry;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -549,29 +581,45 @@ Parameter(s):
              row structures. Must not be NULL.
   _row_size: the size in bytes of each row structure.
   _count:    the number of rows in the array.
+  _out:      receives the result; must not be NULL.
 Return:
-  A pointer to the newly allocated and populated registry, or NULL if
-  _rows is NULL, _row_size is zero, or allocation fails.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the newly allocated and
+  populated registry; NULL_ARGUMENT if _rows or _out is NULL;
+  INVALID_ARGUMENT if _row_size is 0; NO_MEMORY if an allocation fails. On a
+  failure, *_out is NULL.
 */
-struct dj_registry* d_registry_new_from_array(
+dj_container_status_t d_registry_new_from_array(
     const void* _rows,
     size_t      _row_size,
-    size_t      _count
+    size_t      _count,
+    struct dj_registry** _out
 )
 {
-    struct dj_registry* new_registry;
+    dj_container_status_t status;
+    struct dj_registry*   new_registry;
 
-    if ( (!_rows) ||
-         (_row_size == 0) )
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    new_registry = d_registry_new_with_capacity(_row_size, _count);
+    *_out = NULL;
 
-    if (!new_registry)
+    if (!_rows)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (_row_size == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    status = d_registry_new_with_capacity(_row_size, _count, &new_registry);
+
+    if (d_container_failed(status))
+    {
+        return status;
     }
 
     if (_count > 0)
@@ -585,7 +633,9 @@ struct dj_registry* d_registry_new_from_array(
         d_registry_rebuild_lookup(new_registry);
     }
 
-    return new_registry;
+    *_out = new_registry;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -735,21 +785,31 @@ d_registry_get
 Parameter(s):
   _registry: the registry to search; may be NULL.
   _key:      the key (or alias) to look up; may be NULL.
+  _out:      receives the result; must not be NULL.
 Return:
-  A void pointer to the matching row, or NULL if _registry is NULL, _key
-  is NULL, or no matching entry is found.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the matching row; NO if not
+  found; NULL_ARGUMENT if _registry, _key or _out is NULL. On a failure or
+  NO, *_out is NULL.
 */
-void* d_registry_get(
+dj_container_status_t d_registry_get(
     const struct dj_registry* _registry,
-    const char*               _key
+    const char*               _key,
+    void**                    _out
 )
 {
     struct dj_registry_lookup_entry* e;
 
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
     if ( (!_registry) ||
          (!_key) )
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     e = d_registry_find_lookup_entry(_registry, _key);
@@ -757,10 +817,12 @@ void* d_registry_get(
     if ( (!e) ||
          (e->row_index >= _registry->count) )
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
-    return d_registry_row_ptr(_registry, e->row_index);
+    *_out = d_registry_row_ptr(_registry, e->row_index);
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -812,71 +874,29 @@ d_internal_registry_insert_at(
 }
 
 /*
-d_registry_add
-  Adds a new row to the registry. The row is copied into the internal
-  array and a canonical lookup entry is created for its key. Duplicate
-  keys are rejected.
+d_internal_registry_place_row
+  Copies a row into the registry and appends its key's lookup entry, leaving
+the lookup unsorted. The caller has checked the row's key (there, and not in
+the registry) and made room for one more row and one more lookup entry, so
+nothing here can fail.
 
 Parameter(s):
-  _registry: the registry to add the row to; may be NULL.
-  _row:      pointer to the user-defined row to copy; may be NULL.
+  _registry: the registry; not NULL.
+  _row:      the row to copy; not NULL, with a key.
 Return:
-  A boolean value corresponding to either:
-  - true, if the row was successfully added, or
-  - false, if any of the following were true:
-    - _registry or _row is NULL,
-    - the registry is frozen or static,
-    - the row's key is NULL or already exists,
-    - memory allocation failed.
+  none.
 */
-bool d_registry_add(
+static void
+d_internal_registry_place_row(
     struct dj_registry* _registry,
     const void*         _row
 )
 {
-    const char* key;
-    size_t      insert_at;
-    size_t      i;
+    size_t insert_at;
+    size_t i;
 
-    if ( (!_registry) ||
-         (!_row) )
-    {
-        return false;
-    }
-
-    if (d_registry_is_frozen(_registry) ||
-        d_registry_is_static(_registry))
-    {
-        return false;
-    }
-
-    key = D_REGISTRY_ROW_KEY(_row);
-
-    if (!key)
-    {
-        return false;
-    }
-
-    // reject duplicate keys
-    if (d_registry_contains(_registry, key))
-    {
-        return false;
-    }
-
-    insert_at = d_internal_registry_insert_at(_registry, key);
-
-    // ensure row and lookup capacity
-    if (!d_registry_ensure_row_capacity(_registry,
-                                        _registry->count + 1))
-    {
-        return false;
-    }
-
-    if (!d_registry_ensure_lookup_capacity(_registry,
-                                           _registry->lookup_count + 1))
-    {
-        return false;
-    }
+    insert_at = d_internal_registry_insert_at(_registry,
+                                              D_REGISTRY_ROW_KEY(_row));
 
     // make space in rows if inserting in the middle
     if (insert_at < _registry->count)
@@ -913,55 +933,421 @@ bool d_registry_add(
     _registry->lookup[_registry->lookup_count].row_index = insert_at;
     _registry->lookup_count += 1;
 
+    return;
+}
+
+/*
+d_registry_add
+  Adds a new row to the registry. The row is copied into the internal
+  array and a canonical lookup entry is created for its key. Duplicate
+  keys are rejected.
+
+Parameter(s):
+  _registry: the registry to add the row to; may be NULL.
+  _row:      pointer to the user-defined row to copy; may be NULL.
+Return:
+  D_CONTAINER_STATUS_OK if the row was added; NULL_ARGUMENT if _registry or
+  _row is NULL; INVALID_ARGUMENT if the row has no key; NO_MEMORY if an
+  allocation fails; DUPLICATE if the key or alias is already there; FROZEN if
+  the registry is frozen.
+*/
+dj_container_status_t d_registry_add(
+    struct dj_registry* _registry,
+    const void*         _row
+)
+{
+    const char* key;
+
+    if ( (!_registry) ||
+         (!_row) )
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (d_registry_is_frozen(_registry) ||
+        d_registry_is_static(_registry))
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_FROZEN);
+    }
+
+    key = D_REGISTRY_ROW_KEY(_row);
+
+    // a row without a key cannot be registered
+    if (!key)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    // reject duplicate keys
+    if (d_container_yes(d_registry_contains(_registry, key)))
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_DUPLICATE);
+    }
+
+    // ensure row and lookup capacity
+    if (!d_registry_ensure_row_capacity(_registry,
+                                        _registry->count + 1))
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
+    }
+
+    if (!d_registry_ensure_lookup_capacity(_registry,
+                                           _registry->lookup_count + 1))
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
+    }
+
+    d_internal_registry_place_row(_registry, _row);
     d_registry_sort_lookup(_registry);
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
+}
+
+/*
+d_internal_registry_batch_is_atomic
+  Resolves how a batch ends: the call's mode, then the registry's batch
+flags (BATCH_ATOMIC before BATCH_PARTIAL), then the knob
+D_CFG_CONTAINER_BATCH_ATOMIC.
+
+Parameter(s):
+  _registry: the registry; not NULL.
+  _mode:     the call's mode; one of enum dj_container_batch.
+Return:
+  A boolean value corresponding to either:
+  - true, if the batch is all or nothing, or
+  - false, if it keeps what it added before a failure.
+*/
+static bool
+d_internal_registry_batch_is_atomic(
+    const struct dj_registry* _registry,
+    enum dj_container_batch   _mode
+)
+{
+    if (_mode == D_CONTAINER_BATCH_ATOMIC)
+    {
+        return true;
+    }
+
+    if (_mode == D_CONTAINER_BATCH_PARTIAL)
+    {
+        return false;
+    }
+
+    if ((_registry->flags & D_REGISTRY_FLAG_BATCH_ATOMIC) != 0)
+    {
+        return true;
+    }
+
+    if ((_registry->flags & D_REGISTRY_FLAG_BATCH_PARTIAL) != 0)
+    {
+        return false;
+    }
+
+    return (D_CFG_CONTAINER_BATCH_ATOMIC != 0);
+}
+
+/*
+d_internal_registry_check_batch
+  Checks a batch's keys before any of them is added: each must be there, not
+in the registry as a key or an alias, and not twice in the batch, by the
+registry's case rule. The code is the one the first key that would fail, in
+the batch's order, would get from a one-at-a-time add.
+
+Parameter(s):
+  _registry: the registry; not NULL.
+  _entries:  the batch's keys, each with its place in the batch as its
+             row_index; sorted by this function.
+  _count:    the number of entries; at least 1.
+  _missing:  the code for a missing key: INVALID_ARGUMENT for a row,
+             NULL_ARGUMENT for an alias.
+Return:
+  D_CONTAINER_STATUS_OK if every key can be added; _missing if a key is
+  NULL; DUPLICATE if a key is in the registry or twice in the batch.
+*/
+static dj_container_status_t
+d_internal_registry_check_batch(
+    const struct dj_registry*        _registry,
+    struct dj_registry_lookup_entry* _entries,
+    size_t                           _count,
+    enum dj_container_status         _missing
+)
+{
+    enum dj_container_status code;
+    size_t                   first;
+    size_t                   i;
+    size_t                   j;
+    size_t                   k;
+    size_t                   low;
+    size_t                   second;
+    int                    (*keycmp)(const char*, const char*);
+
+    first  = _count;
+    code   = D_CONTAINER_STATUS_OK;
+    keycmp = ((_registry->flags & D_REGISTRY_FLAG_CASE_INSENSITIVE) == 0)
+             ? d_registry_keycmp_case_sensitive
+             : d_registry_keycmp_nocase;
+
+    // a key that is missing, or already in the registry
+    for (i = 0; i < _count; ++i)
+    {
+        if (!_entries[i].key)
+        {
+            first = i;
+            code  = _missing;
+
+            break;
+        }
+
+        if (d_container_yes(d_registry_contains(_registry, _entries[i].key)))
+        {
+            first = i;
+            code  = D_CONTAINER_STATUS_DUPLICATE;
+
+            break;
+        }
+    }
+
+    // a key twice in the batch fails at its second place; only places
+    // before the first failure found above can come earlier
+    if (_count > 1)
+    {
+        qsort(_entries,
+              _count,
+              sizeof(struct dj_registry_lookup_entry),
+              ((_registry->flags & D_REGISTRY_FLAG_CASE_INSENSITIVE) == 0)
+                  ? d_registry_lookup_compare
+                  : d_registry_lookup_compare_nocase);
+
+        for (i = 0; i < _count; i = j)
+        {
+            // the run of equal keys from i
+            j = i + 1;
+
+            while ( (j < _count) &&
+                    (_entries[i].key) &&
+                    (keycmp(_entries[i].key, _entries[j].key) == 0) )
+            {
+                ++j;
+            }
+
+            if ( (!_entries[i].key) ||
+                 (j - i < 2) )
+            {
+                continue;
+            }
+
+            // the run's two earliest places in the batch
+            low    = _count;
+            second = _count;
+
+            for (k = i; k < j; ++k)
+            {
+                if (_entries[k].row_index < low)
+                {
+                    second = low;
+                    low    = _entries[k].row_index;
+                }
+                else if (_entries[k].row_index < second)
+                {
+                    second = _entries[k].row_index;
+                }
+            }
+
+            if (second < first)
+            {
+                first = second;
+                code  = D_CONTAINER_STATUS_DUPLICATE;
+            }
+        }
+    }
+
+    return d_container_status_of(code);
 }
 
 /*
 d_registry_add_rows
-  Adds multiple rows to the registry in sequence. Each row is added
-  individually via d_registry_add. If any row fails to add (e.g. due
-  to a duplicate key), the function returns false; partial adds may have
-  occurred.
+  Adds multiple rows to the registry, as d_registry_add_rows_with does with
+D_CONTAINER_BATCH_DEFAULT: all or nothing unless the registry's flags or
+the knob D_CFG_CONTAINER_BATCH_ATOMIC say otherwise.
 
 Parameter(s):
   _registry: the registry to add rows to; may be NULL.
   _rows:     pointer to a contiguous array of row structures; may be NULL.
   _count:    the number of rows to add.
 Return:
-  A boolean value corresponding to either:
-  - true, if all rows were successfully added, or
-  - false, if any row failed to add, or parameters are invalid.
+  D_CONTAINER_STATUS_OK if all rows were added; NULL_ARGUMENT if _registry or
+  _rows is NULL; INVALID_ARGUMENT if a row has no key; NO_MEMORY if an
+  allocation fails; OVERFLOW if a size computed from a count does not fit;
+  DUPLICATE if a key is already there, or twice in the batch; FROZEN if the
+  registry is frozen. A failure changes nothing, unless the batch keeps
+  what it added (D_REGISTRY_FLAG_BATCH_PARTIAL, or the knob at 0).
 */
-bool d_registry_add_rows(
+dj_container_status_t d_registry_add_rows(
     struct dj_registry* _registry,
     const void*         _rows,
     size_t              _count
 )
 {
-    size_t i;
+    return d_registry_add_rows_with(_registry,
+                                    _rows,
+                                    _count,
+                                    D_CONTAINER_BATCH_DEFAULT,
+                                    NULL);
+}
+
+/*
+d_registry_add_rows_with
+  Adds multiple rows to the registry, ending a failure partway as _mode
+says. All or nothing (D_CONTAINER_BATCH_ATOMIC) checks every row's key, in
+the registry and in the batch, and makes room for all of them before adding
+any, so a failure changes nothing. One at a time
+(D_CONTAINER_BATCH_PARTIAL) adds each row with d_registry_add and stops at
+the first that fails, keeping the rows before it.
+D_CONTAINER_BATCH_DEFAULT takes the registry's batch flags, then the knob
+D_CFG_CONTAINER_BATCH_ATOMIC.
+
+Parameter(s):
+  _registry: the registry to add rows to; may be NULL.
+  _rows:     pointer to a contiguous array of row structures; may be NULL.
+  _count:    the number of rows to add.
+  _mode:     how a failure partway ends; one of enum dj_container_batch.
+  _added:    if not NULL, receives the number of rows added: all of them,
+             or, on a failure, 0 all or nothing and the rows before the
+             failure one at a time.
+Return:
+  D_CONTAINER_STATUS_OK if all rows were added; NULL_ARGUMENT if _registry or
+  _rows is NULL; INVALID_ARGUMENT if _mode is not a batch mode, or a row has
+  no key; NO_MEMORY if an allocation fails; OVERFLOW if a size computed from
+  a count does not fit; DUPLICATE if a key is already there, or twice in the
+  batch; FROZEN if the registry is frozen. All or nothing, a failure changes
+  nothing.
+*/
+dj_container_status_t d_registry_add_rows_with(
+    struct dj_registry*     _registry,
+    const void*             _rows,
+    size_t                  _count,
+    enum dj_container_batch _mode,
+    size_t*                 _added
+)
+{
+    dj_container_status_t            status;
+    struct dj_registry_lookup_entry* entries;
+    size_t                           bytes;
+    size_t                           needed_rows;
+    size_t                           needed_lookup;
+    size_t                           i;
+
+    if (_added)
+    {
+        *_added = 0;
+    }
 
     if ( (!_registry) ||
-         (!_rows)     ||
-         (_count == 0) )
+         (!_rows) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if ( (_mode != D_CONTAINER_BATCH_DEFAULT) &&
+         (_mode != D_CONTAINER_BATCH_ATOMIC) &&
+         (_mode != D_CONTAINER_BATCH_PARTIAL) )
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    // an empty batch adds nothing
+    if (_count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    // one at a time: the batch stops at its first failure; the rows before
+    // it stay
+    if (!d_internal_registry_batch_is_atomic(_registry, _mode))
+    {
+        for (i = 0; i < _count; ++i)
+        {
+            status = d_registry_add(
+                         _registry,
+                         (const char*)_rows + (i * _registry->row_size));
+
+            if (d_container_failed(status))
+            {
+                return status;
+            }
+
+            if (_added)
+            {
+                *_added = i + 1;
+            }
+        }
+
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    // all or nothing: check the whole batch first
+    if (d_registry_is_frozen(_registry) ||
+        d_registry_is_static(_registry))
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_FROZEN);
+    }
+
+    if ( (d_ckd_add(&needed_rows, _registry->count, _count)) ||
+         (d_ckd_add(&needed_lookup, _registry->lookup_count, _count)) ||
+         (d_ckd_mul(&bytes, _count, sizeof(struct dj_registry_lookup_entry))) )
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
+    }
+
+    entries = malloc(bytes);
+
+    if (!entries)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     for (i = 0; i < _count; ++i)
     {
-        const void* row = (const void*)(
-            (const char*)_rows + (i * _registry->row_size));
-
-        // partial adds may have occurred on failure
-        if (!d_registry_add(_registry, row))
-        {
-            return false;
-        }
+        entries[i].key       = D_REGISTRY_ROW_KEY(
+                                   (const char*)_rows
+                                   + (i * _registry->row_size));
+        entries[i].row_index = i;
     }
 
-    return true;
+    status = d_internal_registry_check_batch(
+                 _registry,
+                 entries,
+                 _count,
+                 D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    free(entries);
+
+    if (d_container_failed(status))
+    {
+        return status;
+    }
+
+    // room for all of them, so that adding cannot fail
+    if ( (!d_registry_ensure_row_capacity(_registry, needed_rows)) ||
+         (!d_registry_ensure_lookup_capacity(_registry, needed_lookup)) )
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
+    }
+
+    for (i = 0; i < _count; ++i)
+    {
+        d_internal_registry_place_row(
+            _registry,
+            (const char*)_rows + (i * _registry->row_size));
+    }
+
+    d_registry_sort_lookup(_registry);
+
+    if (_added)
+    {
+        *_added = _count;
+    }
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -974,12 +1360,11 @@ Parameter(s):
   _key:      the key identifying the row to update; may be NULL.
   _row:      pointer to the replacement row data; may be NULL.
 Return:
-  A boolean value corresponding to either:
-  - true, if the row was found and updated, or
-  - false, if any parameter is NULL, the registry is frozen/static, or
-    the key was not found.
+  D_CONTAINER_STATUS_OK if the row was found and updated; NO if the key is
+  not there; NULL_ARGUMENT if _registry, _key or _row is NULL; FROZEN if the
+  registry is frozen.
 */
-bool d_registry_set(
+dj_container_status_t d_registry_set(
     struct dj_registry* _registry,
     const char*         _key,
     const void*         _row
@@ -993,13 +1378,13 @@ bool d_registry_set(
          (!_key)      ||
          (!_row) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     if (d_registry_is_frozen(_registry) ||
         d_registry_is_static(_registry))
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_FROZEN);
     }
 
     e = d_registry_find_lookup_entry(_registry, _key);
@@ -1007,7 +1392,7 @@ bool d_registry_set(
     if ( (!e) ||
          (e->row_index >= _registry->count) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
     dst = d_registry_row_ptr(_registry, e->row_index);
@@ -1018,7 +1403,7 @@ bool d_registry_set(
     memcpy(dst, _row, _registry->row_size);
     *((const char**)dst) = existing_key;
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1031,12 +1416,11 @@ Parameter(s):
   _registry: the registry to remove from; may be NULL.
   _index:    the zero-based index of the row to remove.
 Return:
-  A boolean value corresponding to either:
-  - true, if the row was successfully removed, or
-  - false, if _registry is NULL, the registry is frozen/static, or
-    _index is out of range.
+  D_CONTAINER_STATUS_OK if the row was removed; NULL_ARGUMENT if _registry is
+  NULL; INDEX_RANGE if an index or a range is past the end; FROZEN if the
+  registry is frozen.
 */
-bool d_registry_remove_at(
+dj_container_status_t d_registry_remove_at(
     struct dj_registry* _registry,
     size_t              _index
 )
@@ -1046,18 +1430,18 @@ bool d_registry_remove_at(
 
     if (!_registry)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     if (d_registry_is_frozen(_registry) ||
         d_registry_is_static(_registry))
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_FROZEN);
     }
 
     if (_index >= _registry->count)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     // call row destructor if OWNS_ROWS is set
@@ -1107,7 +1491,7 @@ bool d_registry_remove_at(
 
     d_registry_sort_lookup(_registry);
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1119,11 +1503,11 @@ Parameter(s):
   _registry: the registry to remove from; may be NULL.
   _key:      the key (or alias) identifying the row; may be NULL.
 Return:
-  A boolean value corresponding to either:
-  - true, if the row was found and removed, or
-  - false, if _registry or _key is NULL, or the key was not found.
+  D_CONTAINER_STATUS_OK if the row was found and removed; NO if the key is
+  not there; NULL_ARGUMENT if _registry or _key is NULL; INDEX_RANGE if an
+  index or a range is past the end; FROZEN if the registry is frozen.
 */
-bool d_registry_remove(
+dj_container_status_t d_registry_remove(
     struct dj_registry* _registry,
     const char*         _key
 )
@@ -1133,14 +1517,14 @@ bool d_registry_remove(
     if ( (!_registry) ||
          (!_key) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     e = d_registry_find_lookup_entry(_registry, _key);
 
     if (!e)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
     return d_registry_remove_at(_registry, e->row_index);
@@ -1208,12 +1592,12 @@ Parameter(s):
   _key:      the existing canonical key to alias; may be NULL.
   _alias:    the alias string to add; may be NULL.
 Return:
-  A boolean value corresponding to either:
-  - true, if the alias was successfully added, or
-  - false, if any parameter is NULL, the registry is frozen, the key was
-    not found, the alias already exists, or allocation failed.
+  D_CONTAINER_STATUS_OK if the alias was added; NO if the key is not there;
+  NULL_ARGUMENT if _registry, _key or _alias is NULL; NO_MEMORY if an
+  allocation fails; DUPLICATE if the key or alias is already there; FROZEN if
+  the registry is frozen.
 */
-bool d_registry_add_alias(
+dj_container_status_t d_registry_add_alias(
     struct dj_registry* _registry,
     const char*         _key,
     const char*         _alias
@@ -1226,13 +1610,13 @@ bool d_registry_add_alias(
          (!_key)      ||
          (!_alias) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     // frozen registries reject all modifications
     if (d_registry_is_frozen(_registry))
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_FROZEN);
     }
 
     // find the canonical key
@@ -1240,22 +1624,22 @@ bool d_registry_add_alias(
 
     if (!e)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
     row_index = e->row_index;
 
     // reject if alias string already in use
-    if (d_registry_contains(_registry, _alias))
+    if (d_container_yes(d_registry_contains(_registry, _alias)))
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_DUPLICATE);
     }
 
     // ensure lookup capacity for the new entry
     if (!d_registry_ensure_lookup_capacity(_registry,
                                            _registry->lookup_count + 1))
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     // insert the alias entry
@@ -1265,14 +1649,14 @@ bool d_registry_add_alias(
 
     d_registry_sort_lookup(_registry);
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
 d_registry_add_aliases
-  Adds multiple aliases for a single key. Each alias is added individually
-  via d_registry_add_alias. If any alias fails, the function returns
-  false; partial adds may have occurred.
+  Adds multiple aliases for a single key, as d_registry_add_aliases_with
+does with D_CONTAINER_BATCH_DEFAULT: all or nothing unless the registry's
+flags or the knob D_CFG_CONTAINER_BATCH_ATOMIC say otherwise.
 
 Parameter(s):
   _registry: the registry to modify; may be NULL.
@@ -1280,36 +1664,188 @@ Parameter(s):
   _aliases:  array of alias strings; may be NULL.
   _count:    the number of aliases in the array.
 Return:
-  A boolean value corresponding to either:
-  - true, if all aliases were successfully added, or
-  - false, if any alias failed to add, or parameters are invalid.
+  D_CONTAINER_STATUS_OK if all aliases were added; NO if the key is not
+  there; NULL_ARGUMENT if _registry, _key, _aliases or an alias is NULL;
+  NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a count
+  does not fit; DUPLICATE if an alias is already there, or twice in the
+  batch; FROZEN if the registry is frozen. A failure or NO changes nothing,
+  unless the batch keeps what it added (D_REGISTRY_FLAG_BATCH_PARTIAL, or
+  the knob at 0).
 */
-bool d_registry_add_aliases(
+dj_container_status_t d_registry_add_aliases(
     struct dj_registry* _registry,
     const char*         _key,
     const char**        _aliases,
     size_t              _count
 )
 {
-    size_t i;
+    return d_registry_add_aliases_with(_registry,
+                                       _key,
+                                       _aliases,
+                                       _count,
+                                       D_CONTAINER_BATCH_DEFAULT,
+                                       NULL);
+}
+
+/*
+d_registry_add_aliases_with
+  Adds multiple aliases for a single key, ending a failure partway as _mode
+says. All or nothing (D_CONTAINER_BATCH_ATOMIC) checks the key and every
+alias, in the registry and in the batch, and makes room for all of them
+before adding any, so a failure changes nothing. One at a time
+(D_CONTAINER_BATCH_PARTIAL) adds each alias with d_registry_add_alias and
+stops at the first not added, keeping the aliases before it.
+D_CONTAINER_BATCH_DEFAULT takes the registry's batch flags, then the knob
+D_CFG_CONTAINER_BATCH_ATOMIC.
+
+Parameter(s):
+  _registry: the registry to modify; may be NULL.
+  _key:      the canonical key to alias; may be NULL.
+  _aliases:  array of alias strings; may be NULL.
+  _count:    the number of aliases in the array.
+  _mode:     how a failure partway ends; one of enum dj_container_batch.
+  _added:    if not NULL, receives the number of aliases added: all of them,
+             or, on a failure or NO, 0 all or nothing and the aliases before
+             the one not added one at a time.
+Return:
+  D_CONTAINER_STATUS_OK if all aliases were added; NO if the key is not
+  there; NULL_ARGUMENT if _registry, _key, _aliases or an alias is NULL;
+  INVALID_ARGUMENT if _mode is not a batch mode; NO_MEMORY if an allocation
+  fails; OVERFLOW if a size computed from a count does not fit; DUPLICATE if
+  an alias is already there, or twice in the batch; FROZEN if the registry
+  is frozen. All or nothing, a failure or NO changes nothing.
+*/
+dj_container_status_t d_registry_add_aliases_with(
+    struct dj_registry*     _registry,
+    const char*             _key,
+    const char**            _aliases,
+    size_t                  _count,
+    enum dj_container_batch _mode,
+    size_t*                 _added
+)
+{
+    dj_container_status_t            status;
+    struct dj_registry_lookup_entry* e;
+    struct dj_registry_lookup_entry* entries;
+    size_t                           bytes;
+    size_t                           needed_lookup;
+    size_t                           row_index;
+    size_t                           i;
+
+    if (_added)
+    {
+        *_added = 0;
+    }
 
     if ( (!_registry) ||
-         (!_key)      ||
-         (!_aliases)  ||
-         (_count == 0) )
+         (!_key) ||
+         (!_aliases) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if ( (_mode != D_CONTAINER_BATCH_DEFAULT) &&
+         (_mode != D_CONTAINER_BATCH_ATOMIC) &&
+         (_mode != D_CONTAINER_BATCH_PARTIAL) )
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    // an empty batch adds nothing
+    if (_count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    // one at a time: stops at the first alias not added, a failure, or NO
+    // when _key is not in the registry; the aliases before it stay
+    if (!d_internal_registry_batch_is_atomic(_registry, _mode))
+    {
+        for (i = 0; i < _count; ++i)
+        {
+            status = d_registry_add_alias(_registry, _key, _aliases[i]);
+
+            if (!d_container_yes(status))
+            {
+                return status;
+            }
+
+            if (_added)
+            {
+                *_added = i + 1;
+            }
+        }
+
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    // all or nothing: check the whole batch first
+    if (d_registry_is_frozen(_registry))
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_FROZEN);
+    }
+
+    e = d_registry_find_lookup_entry(_registry, _key);
+
+    if (!e)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
+    }
+
+    row_index = e->row_index;
+
+    if ( (d_ckd_add(&needed_lookup, _registry->lookup_count, _count)) ||
+         (d_ckd_mul(&bytes, _count, sizeof(struct dj_registry_lookup_entry))) )
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
+    }
+
+    entries = malloc(bytes);
+
+    if (!entries)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     for (i = 0; i < _count; ++i)
     {
-        if (!d_registry_add_alias(_registry, _key, _aliases[i]))
-        {
-            return false;
-        }
+        entries[i].key       = _aliases[i];
+        entries[i].row_index = i;
     }
 
-    return true;
+    status = d_internal_registry_check_batch(
+                 _registry,
+                 entries,
+                 _count,
+                 D_CONTAINER_STATUS_NULL_ARGUMENT);
+    free(entries);
+
+    if (d_container_failed(status))
+    {
+        return status;
+    }
+
+    // room for all of them, so that adding cannot fail
+    if (!d_registry_ensure_lookup_capacity(_registry, needed_lookup))
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
+    }
+
+    for (i = 0; i < _count; ++i)
+    {
+        _registry->lookup[_registry->lookup_count].key       = _aliases[i];
+        _registry->lookup[_registry->lookup_count].row_index = row_index;
+        _registry->lookup_count += 1;
+    }
+
+    d_registry_sort_lookup(_registry);
+
+    if (_added)
+    {
+        *_added = _count;
+    }
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1321,12 +1857,11 @@ Parameter(s):
   _registry: the registry to modify; may be NULL.
   _alias:    the alias string to remove; may be NULL.
 Return:
-  A boolean value corresponding to either:
-  - true, if the alias was found and removed, or
-  - false, if any parameter is NULL, the registry is frozen, the alias
-    was not found, or the alias is actually a canonical key.
+  D_CONTAINER_STATUS_OK if the alias was found and removed; NO if the key is
+  not there; NULL_ARGUMENT if _registry or _alias is NULL; INVALID_ARGUMENT
+  if an argument is outside its domain; FROZEN if the registry is frozen.
 */
-bool d_registry_remove_alias(
+dj_container_status_t d_registry_remove_alias(
     struct dj_registry* _registry,
     const char*         _alias
 )
@@ -1338,25 +1873,25 @@ bool d_registry_remove_alias(
     if ( (!_registry) ||
          (!_alias) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     if (d_registry_is_frozen(_registry))
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_FROZEN);
     }
 
     e = d_registry_find_lookup_entry(_registry, _alias);
 
     if (!e)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
     // don't remove canonical keys via remove_alias
     if (d_registry_lookup_entry_is_canonical(_registry, e))
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     // shift remaining entries down
@@ -1369,7 +1904,7 @@ bool d_registry_remove_alias(
 
     _registry->lookup_count -= 1;
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1463,17 +1998,20 @@ d_registry_contains
   Checks whether a key or alias exists in the registry.
 
 Parameter(s):
-  _registry: the registry to search; may be NULL.
-  _key:      the key or alias to look up; may be NULL.
+  _registry: the registry to search; must not be NULL.
+  _key:      the key or alias to look up; must not be NULL.
 Return:
-  true if the key is found, false otherwise.
+  D_CONTAINER_STATUS_OK if the key or alias is in the registry; NO if it
+  is not; NULL_ARGUMENT if _registry or _key is NULL.
 */
-bool d_registry_contains(
+dj_container_status_t d_registry_contains(
     const struct dj_registry* _registry,
     const char*               _key
 )
 {
-    return (d_registry_index_of(_registry, _key) >= 0);
+    size_t found_index;
+
+    return d_registry_index_of(_registry, _key, &found_index);
 }
 
 /*
@@ -1481,33 +2019,45 @@ d_registry_index_of
   Returns the row index associated with a key or alias.
 
 Parameter(s):
-  _registry: the registry to search; may be NULL.
-  _key:      the key or alias to look up; may be NULL.
+  _registry: the registry to search; must not be NULL.
+  _key:      the key or alias to look up; must not be NULL.
+  _out:      receives the row's zero-based index.
 Return:
-  The zero-based row index if found, or (ssize_t)-1 if the registry is
-  NULL, the key is NULL, or the key was not found.
+  D_CONTAINER_STATUS_OK, with *_out the row's index, if the key or alias is
+  in the registry; NO if it is not; NULL_ARGUMENT if _registry, _key or
+  _out is NULL. *_out is 0 unless the status is OK.
 */
-ssize_t d_registry_index_of(
+dj_container_status_t d_registry_index_of(
     const struct dj_registry* _registry,
-    const char*               _key
+    const char*               _key,
+    size_t*                   _out
 )
 {
     struct dj_registry_lookup_entry* e;
 
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = 0;
+
     if ( (!_registry) ||
          (!_key) )
     {
-        return (ssize_t)-1;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     e = d_registry_find_lookup_entry(_registry, _key);
 
     if (!e)
     {
-        return (ssize_t)-1;
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
-    return (ssize_t)e->row_index;
+    *_out = (size_t)(e->row_index);
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1517,22 +2067,38 @@ d_registry_at
 Parameter(s):
   _registry: the registry to access; may be NULL.
   _index:    the zero-based row index.
+  _out:      receives the result; must not be NULL.
 Return:
-  A void pointer to the row, or NULL if _registry is NULL or _index is
-  out of range.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the row; NULL_ARGUMENT if
+  _registry or _out is NULL; INDEX_RANGE if an index or a range is past the
+  end. On a failure, *_out is NULL.
 */
-void* d_registry_at(
+dj_container_status_t d_registry_at(
     const struct dj_registry* _registry,
-    size_t                    _index
+    size_t                    _index,
+    void**                    _out
 )
 {
-    if ( (!_registry) ||
-         (_index >= _registry->count) )
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    return d_registry_row_ptr(_registry, _index);
+    *_out = NULL;
+
+    if (!_registry)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (_index >= _registry->count)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
+    }
+
+    *_out = d_registry_row_ptr(_registry, _index);
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1574,13 +2140,21 @@ d_registry_is_empty
 Parameter(s):
   _registry: the registry to query; may be NULL.
 Return:
-  true if _registry is NULL or has zero rows, false otherwise.
+  D_CONTAINER_STATUS_OK if _registry is NULL; NO if not; NULL_ARGUMENT if
+  _registry is NULL.
 */
-bool d_registry_is_empty(
+dj_container_status_t d_registry_is_empty(
     const struct dj_registry* _registry
 )
 {
-    return !_registry || _registry->count == 0;
+    if (!_registry)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    return d_container_status_of((_registry->count == 0)
+                                     ? D_CONTAINER_STATUS_OK
+                                     : D_CONTAINER_STATUS_NO);
 }
 
 
@@ -1648,9 +2222,10 @@ d_registry_iterator_has_next
 Parameter(s):
   _iter: the iterator to check; may be NULL.
 Return:
-  true if at least one more row can be yielded, false otherwise.
+  D_CONTAINER_STATUS_OK if at least one more row can be yielded, false
+  otherwise; NO if not; NULL_ARGUMENT if _iter is NULL.
 */
-bool d_registry_iterator_has_next(
+dj_container_status_t d_registry_iterator_has_next(
     const struct dj_registry_iterator* _iter
 )
 {
@@ -1659,13 +2234,15 @@ bool d_registry_iterator_has_next(
     if ( (!_iter) ||
          (!_iter->registry) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     // unfiltered: simple index check
     if (!_iter->filter)
     {
-        return _iter->current < _iter->registry->count;
+        return d_container_status_of((_iter->current < _iter->registry->count)
+                                     ? D_CONTAINER_STATUS_OK
+                                     : D_CONTAINER_STATUS_NO);
     }
 
     // filtered: scan ahead for a matching row
@@ -1675,11 +2252,11 @@ bool d_registry_iterator_has_next(
 
         if (_iter->filter(row, _iter->filter_ctx))
         {
-            return true;
+            return d_container_status_of(D_CONTAINER_STATUS_OK);
         }
     }
 
-    return false;
+    return d_container_status_of(D_CONTAINER_STATUS_NO);
 }
 
 /*
@@ -1689,18 +2266,27 @@ d_registry_iterator_next
 
 Parameter(s):
   _iter: the iterator to advance; may be NULL.
+  _out:  receives the next row, or NULL.
 Return:
-  A void pointer to the next row, or NULL if the iterator is exhausted
-  or invalid.
+  D_CONTAINER_STATUS_OK, or the failure: NULL_ARGUMENT, or EMPTY when the
+  iterator is at its end.
 */
-void* d_registry_iterator_next(
-    struct dj_registry_iterator* _iter
+dj_container_status_t d_registry_iterator_next(
+    struct dj_registry_iterator* _iter,
+    void**                       _out
 )
 {
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
     if ( (!_iter) ||
          (!_iter->registry) )
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     while (_iter->current < _iter->registry->count)
@@ -1712,11 +2298,13 @@ void* d_registry_iterator_next(
         if ( (!_iter->filter) ||
              (_iter->filter(row, _iter->filter_ctx)) )
         {
-            return row;
+            *_out = row;
+
+            return d_container_status_of(D_CONTAINER_STATUS_OK);
         }
     }
 
-    return NULL;
+    return d_container_status_of(D_CONTAINER_STATUS_EMPTY);
 }
 
 /*
@@ -1846,33 +2434,35 @@ Parameter(s):
   _registry: the registry to reserve capacity for; may be NULL.
   _capacity: the minimum required row capacity.
 Return:
-  A boolean value corresponding to either:
-  - true, if capacity was already sufficient or growth succeeded, or
-  - false, if _registry is NULL, the registry is frozen/static, or
-    allocation failed.
+  D_CONTAINER_STATUS_OK if capacity was already sufficient; NULL_ARGUMENT if
+  _registry is NULL; NO_MEMORY if an allocation fails; FROZEN if the registry
+  is frozen.
 */
-bool d_registry_reserve(
+dj_container_status_t d_registry_reserve(
     struct dj_registry* _registry,
     size_t              _capacity
 )
 {
     if (!_registry)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     if (d_registry_is_frozen(_registry) ||
         d_registry_is_static(_registry))
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_FROZEN);
     }
 
     if (_capacity <= _registry->capacity)
     {
-        return true;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
-    return d_registry_ensure_row_capacity(_registry, _capacity);
+    return d_container_status_of(
+               d_registry_ensure_row_capacity(_registry, _capacity)
+                   ? D_CONTAINER_STATUS_OK
+                   : D_CONTAINER_STATUS_NO_MEMORY);
 }
 
 /*
@@ -1883,33 +2473,35 @@ Parameter(s):
   _registry: the registry to reserve lookup capacity for; may be NULL.
   _capacity: the minimum required lookup capacity.
 Return:
-  A boolean value corresponding to either:
-  - true, if capacity was already sufficient or growth succeeded, or
-  - false, if _registry is NULL, the registry is frozen/static, or
-    allocation failed.
+  D_CONTAINER_STATUS_OK if capacity was already sufficient; NULL_ARGUMENT if
+  _registry is NULL; NO_MEMORY if an allocation fails; FROZEN if the registry
+  is frozen.
 */
-bool d_registry_reserve_lookup(
+dj_container_status_t d_registry_reserve_lookup(
     struct dj_registry* _registry,
     size_t              _capacity
 )
 {
     if (!_registry)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     if (d_registry_is_frozen(_registry) ||
         d_registry_is_static(_registry))
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_FROZEN);
     }
 
     if (_capacity <= _registry->lookup_capacity)
     {
-        return true;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
-    return d_registry_ensure_lookup_capacity(_registry, _capacity);
+    return d_container_status_of(
+               d_registry_ensure_lookup_capacity(_registry, _capacity)
+                   ? D_CONTAINER_STATUS_OK
+                   : D_CONTAINER_STATUS_NO_MEMORY);
 }
 
 /*
@@ -1920,12 +2512,12 @@ d_registry_shrink_to_fit
 Parameter(s):
   _registry: the registry to shrink; may be NULL.
 Return:
-  A boolean value corresponding to either:
-  - true, if shrink succeeded (or no shrinking was needed), or
-  - false, if _registry is NULL, the registry is frozen/static, the bytes
-    needed do not fit in a size_t, or realloc failed.
+  D_CONTAINER_STATUS_OK if shrink succeeded (or no shrinking was needed);
+  NULL_ARGUMENT if _registry is NULL; NO_MEMORY if an allocation fails;
+  OVERFLOW if a size computed from a count does not fit; FROZEN if the
+  registry is frozen.
 */
-bool d_registry_shrink_to_fit(
+dj_container_status_t d_registry_shrink_to_fit(
     struct dj_registry* _registry
 )
 {
@@ -1934,13 +2526,13 @@ bool d_registry_shrink_to_fit(
 
     if (!_registry)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     if (d_registry_is_frozen(_registry) ||
         d_registry_is_static(_registry))
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_FROZEN);
     }
 
     // shrink row array
@@ -1952,14 +2544,14 @@ bool d_registry_shrink_to_fit(
         // corrupt count
         if (d_ckd_mul(&bytes, _registry->count, _registry->row_size))
         {
-            return false;
+            return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
         }
 
         rows_new = realloc(_registry->rows, bytes);
 
         if (_registry->count != 0 && !rows_new)
         {
-            return false;
+            return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
         }
 
         _registry->rows     = rows_new;
@@ -1977,7 +2569,7 @@ bool d_registry_shrink_to_fit(
                       _registry->lookup_count,
                       sizeof(struct dj_registry_lookup_entry)))
         {
-            return false;
+            return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
         }
 
         lookup_new = (struct dj_registry_lookup_entry*)realloc(
@@ -1987,14 +2579,14 @@ bool d_registry_shrink_to_fit(
 
         if (_registry->lookup_count != 0 && !lookup_new)
         {
-            return false;
+            return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
         }
 
         _registry->lookup          = lookup_new;
         _registry->lookup_capacity = _registry->lookup_count;
     }
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -2004,22 +2596,21 @@ d_registry_freeze
 Parameter(s):
   _registry: the registry to freeze; may be NULL.
 Return:
-  A boolean value corresponding to either:
-  - true, if the flag was set (or was already set), or
-  - false, if _registry is NULL.
+  D_CONTAINER_STATUS_OK if the flag was set (or was already set);
+  NULL_ARGUMENT if _registry is NULL.
 */
-bool d_registry_freeze(
+dj_container_status_t d_registry_freeze(
     struct dj_registry* _registry
 )
 {
     if (!_registry)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     _registry->flags |= (uint8_t)D_REGISTRY_FLAG_FROZEN;
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -2029,22 +2620,21 @@ d_registry_thaw
 Parameter(s):
   _registry: the registry to thaw; may be NULL.
 Return:
-  A boolean value corresponding to either:
-  - true, if the flag was cleared (or was already clear), or
-  - false, if _registry is NULL.
+  D_CONTAINER_STATUS_OK if the flag was cleared (or was already clear);
+  NULL_ARGUMENT if _registry is NULL.
 */
-bool d_registry_thaw(
+dj_container_status_t d_registry_thaw(
     struct dj_registry* _registry
 )
 {
     if (!_registry)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     _registry->flags &= (uint8_t)~D_REGISTRY_FLAG_FROZEN;
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -2056,28 +2646,43 @@ d_registry_get_all_keys
 Parameter(s):
   _registry:  the registry to query; may be NULL.
   _out_count: pointer to receive the number of keys; may be NULL.
+  _out:       receives the result; must not be NULL.
 Return:
-  A newly allocated array of key string pointers, or NULL if the registry
-  is NULL or empty, the bytes needed do not fit in a size_t, or allocation
-  fails. Sets *_out_count to the number of keys returned.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the new array of key string
+  pointers, or NULL with a count of 0 for an empty registry; NULL_ARGUMENT
+  if _registry or _out is NULL; NO_MEMORY if an allocation fails; OVERFLOW
+  if a size computed from a count does not fit. On a failure, *_out is NULL.
 */
-const char** d_registry_get_all_keys(
+dj_container_status_t d_registry_get_all_keys(
     const struct dj_registry* _registry,
-    size_t*                   _out_count
+    size_t*                   _out_count,
+    const char***             _out
 )
 {
     const char** out;
     size_t       i;
+
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
 
     if (_out_count)
     {
         *_out_count = 0;
     }
 
-    if ( (!_registry) ||
-         (_registry->lookup_count == 0) )
+    if (!_registry)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // the list of no keys is empty: NULL, with a count of 0
+    if (_registry->lookup_count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     size_t bytes = 0;
@@ -2085,14 +2690,14 @@ const char** d_registry_get_all_keys(
     // a size that wraps would write past a short allocation
     if (d_ckd_mul(&bytes, _registry->lookup_count, sizeof(const char*)))
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     out = malloc(bytes);
 
     if (!out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     for (i = 0; i < _registry->lookup_count; ++i)
@@ -2105,7 +2710,9 @@ const char** d_registry_get_all_keys(
         *(_out_count) = _registry->lookup_count;
     }
 
-    return out;
+    *_out = out;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 

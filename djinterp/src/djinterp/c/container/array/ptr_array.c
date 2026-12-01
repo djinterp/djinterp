@@ -26,40 +26,56 @@ d_ptr_array_new
 
 Parameter(s):
   _initial_size: initial capacity to allocate for the array.
+  _out:          receives the result; must not be NULL.
 Return:
-  A pointer to the newly created `dj_ptr_array`, or NULL if allocation failed.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the newly created
+  dj_ptr_array; NULL_ARGUMENT if _out is NULL; INVALID_ARGUMENT if an
+  argument is outside its domain; NO_MEMORY if an allocation fails. On a
+  failure, *_out is NULL.
 */
-struct dj_ptr_array* d_ptr_array_new(
-    size_t _initial_size
+dj_container_status_t d_ptr_array_new(
+    size_t _initial_size,
+    struct dj_ptr_array** _out
 )
 {
+    void* out_ptr;
+    dj_container_status_t status;
     struct dj_ptr_array* arr;
     void*               elements;
 
-    arr = d_array_common_alloc(sizeof(struct dj_ptr_array));
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    status = d_array_common_alloc(sizeof(struct dj_ptr_array), &out_ptr);
+    arr = out_ptr;
 
     // ensure that memory allocation was successful
-    if (!arr)
+    if (d_container_failed(status))
     {
-        return NULL;
+        return status;
     }
 
     // the helper stores a `void*` through its first argument, so it must be
     // given the address of a `void*` object rather than of the `void**`
     // member; the member is set from this local afterwards
-    if (!d_array_common_init_sized(&elements,
-                                   &(arr->count),
-                                   sizeof(void*),
-                                   _initial_size))
+    status = d_array_common_init_sized(&elements, &(arr->count), sizeof(void*), _initial_size);
+
+    if (d_container_failed(status))
     {
         free(arr);
 
-        return NULL;
+        return status;
     }
 
     arr->elements = elements;
 
-    return arr;
+    *_out = arr;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -69,12 +85,25 @@ d_ptr_array_new_default_size
 
 Parameter(s):
   none
+  _out: receives the result; must not be NULL.
 Return:
-  A pointer to the newly created `dj_ptr_array`, or NULL if allocation failed.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the newly created
+  dj_ptr_array; NULL_ARGUMENT if _out is NULL; INVALID_ARGUMENT if an
+  argument is outside its domain; NO_MEMORY if an allocation fails. On a
+  failure, *_out is NULL.
 */
-struct dj_ptr_array* d_ptr_array_new_default_size(void)
+dj_container_status_t d_ptr_array_new_default_size(
+    struct dj_ptr_array** _out
+)
 {
-    return d_ptr_array_new(D_PTR_ARRAY_DEFAULT_CAPACITY);
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    return d_ptr_array_new(D_PTR_ARRAY_DEFAULT_CAPACITY, _out);
 }
 
 
@@ -86,46 +115,62 @@ existing array.
 Parameter(s):
   _source: pointer to the source array of pointers to copy from.
   _count:  number of pointers in the source array.
+  _out:    receives the result; must not be NULL.
 Return:
-  A pointer to the newly created `dj_ptr_array`, or NULL if allocation failed.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the newly created
+  dj_ptr_array; NULL_ARGUMENT if _source or _out is NULL; INVALID_ARGUMENT if
+  an argument is outside its domain; NO_MEMORY if an allocation fails;
+  OVERFLOW if a size computed from a count does not fit. On a failure, *_out
+  is NULL.
 */
-struct dj_ptr_array* d_ptr_array_new_from_arr(
+dj_container_status_t d_ptr_array_new_from_arr(
     const void** _source,
-    size_t       _count
+    size_t       _count,
+    struct dj_ptr_array** _out
 )
 {
+    void* out_ptr;
+    dj_container_status_t status;
     struct dj_ptr_array* arr;
     void*               elements;
+
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
 
     if ( (!_source) &&
          (_count > 0) )
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    arr = d_array_common_alloc(sizeof(struct dj_ptr_array));
+    status = d_array_common_alloc(sizeof(struct dj_ptr_array), &out_ptr);
+    arr = out_ptr;
 
     // ensure that memory allocation was successful
-    if (!arr)
+    if (d_container_failed(status))
     {
-        return NULL;
+        return status;
     }
 
     // relayed through a `void*` local; see d_ptr_array_new
-    if (!d_array_common_init_from_array(&elements,
-                                        &(arr->count),
-                                        sizeof(void*),
-                                        _source,
-                                        _count))
+    status = d_array_common_init_from_array(&elements, &(arr->count), sizeof(void*), _source, _count);
+
+    if (d_container_failed(status))
     {
         free(arr);
 
-        return NULL;
+        return status;
     }
 
     arr->elements = elements;
 
-    return arr;
+    *_out = arr;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -136,46 +181,62 @@ d_ptr_array_new_from_args
 Parameter(s):
   _arg_count: number of variadic pointer arguments to process. ...: variadic
               arguments containing pointers.
+  _out:       receives the result; must not be NULL.
 Return:
-  A pointer to the newly created `dj_ptr_array`, or NULL if allocation failed.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the newly created
+  dj_ptr_array; NULL_ARGUMENT if _out is NULL; INVALID_ARGUMENT if an
+  argument is outside its domain; NO_MEMORY if an allocation fails; OVERFLOW
+  if a size computed from a count does not fit. On a failure, *_out is NULL.
 */
-struct dj_ptr_array* d_ptr_array_new_from_args(
+dj_container_status_t d_ptr_array_new_from_args(
     size_t _arg_count,
+    struct dj_ptr_array** _out,
     ...
 )
 {
-    bool                success;
+    void* out_ptr;
+    dj_container_status_t status;
     va_list             args;
     struct dj_ptr_array* arr;
     void*               elements;
 
-    arr = d_array_common_alloc(sizeof(struct dj_ptr_array));
-
-    if (!arr)
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    va_start(args, _arg_count);
+    *_out = NULL;
+
+    status = d_array_common_alloc(sizeof(struct dj_ptr_array), &out_ptr);
+    arr = out_ptr;
+
+    if (d_container_failed(status))
+    {
+        return status;
+    }
+
+    va_start(args, _out);
 
     // relayed through a `void*` local; see d_ptr_array_new
-    success = d_array_common_init_from_args(&elements,
-                                            &(arr->count),
-                                            sizeof(void*),
-                                            _arg_count,
-                                            args);
+    status = d_array_common_init_from_args(&elements,
+                                           &(arr->count),
+                                           sizeof(void*),
+                                           _arg_count,
+                                           args);
     va_end(args);
 
-    if (!success)
+    if (d_container_failed(status))
     {
         free(arr);
 
-        return NULL;
+        return status;
     }
 
     arr->elements = elements;
 
-    return arr;
+    *_out = arr;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -186,44 +247,59 @@ d_ptr_array_new_copy
 
 Parameter(s):
   _other: pointer to the `dj_ptr_array` to copy from.
+  _out:   receives the result; must not be NULL.
 Return:
-  A pointer to the newly created `dj_ptr_array` copy, or NULL if allocation
-  failed.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the newly created
+  dj_ptr_array copy; NULL_ARGUMENT if _other or _out is NULL;
+  INVALID_ARGUMENT if an argument is outside its domain; NO_MEMORY if an
+  allocation fails; OVERFLOW if a size computed from a count does not fit. On
+  a failure, *_out is NULL.
 */
-struct dj_ptr_array* d_ptr_array_new_copy(
-    const struct dj_ptr_array* _other
+dj_container_status_t d_ptr_array_new_copy(
+    const struct dj_ptr_array* _other,
+    struct dj_ptr_array**      _out
 )
 {
+    void* out_ptr;
+    dj_container_status_t status;
     struct dj_ptr_array* arr;
     void*               elements;
 
-    if (!_other)
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    arr = d_array_common_alloc(sizeof(struct dj_ptr_array));
+    *_out = NULL;
 
-    if (!arr)
+    if (!_other)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    status = d_array_common_alloc(sizeof(struct dj_ptr_array), &out_ptr);
+    arr = out_ptr;
+
+    if (d_container_failed(status))
+    {
+        return status;
     }
 
     // relayed through a `void*` local; see d_ptr_array_new
-    if (!d_array_common_init_copy(&elements,
-                                  &(arr->count),
-                                  sizeof(void*),
-                                  _other->elements,
-                                  _other->count))
+    status = d_array_common_init_copy(&elements, &(arr->count), sizeof(void*), _other->elements, _other->count);
+
+    if (d_container_failed(status))
     {
         free(arr);
 
-        return NULL;
+        return status;
     }
 
     arr->elements = elements;
 
-    return arr;
+    *_out = arr;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -235,15 +311,20 @@ arrays.
 Parameter(s):
   _count: number of arrays to merge. ...: variadic arguments containing pointers
           to `dj_ptr_array` structures.
+  _out:   receives the result; must not be NULL.
 Return:
-  A pointer to the newly created merged `dj_ptr_array`, or NULL if allocation
-  failed.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the newly created merged
+  dj_ptr_array; NULL_ARGUMENT if _out is NULL; INVALID_ARGUMENT if an
+  argument is outside its domain; NO_MEMORY if an allocation fails. On a
+  failure, *_out is NULL.
 */
-struct dj_ptr_array* d_ptr_array_new_merge(
+dj_container_status_t d_ptr_array_new_merge(
     size_t _count,
+    struct dj_ptr_array** _out,
     ...
 )
 {
+    dj_container_status_t status;
     struct dj_ptr_array* result;
     struct dj_ptr_array* current;
     va_list             args;
@@ -251,15 +332,22 @@ struct dj_ptr_array* d_ptr_array_new_merge(
     size_t              current_offset;
     size_t              i;
 
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
     if (_count == 0)
     {
-        return d_ptr_array_new_default_size();
+        return d_ptr_array_new_default_size(_out);
     }
 
     // first pass: calculate total size needed
     total_size = 0;
 
-    va_start(args, _count);
+    va_start(args, _out);
 
     for (i = 0; i < _count; i++)
     {
@@ -273,18 +361,18 @@ struct dj_ptr_array* d_ptr_array_new_merge(
 
     va_end(args);
 
-    result = d_ptr_array_new(total_size);
+    status = d_ptr_array_new(total_size, &result);
 
     // ensure that memory allocation was successful
-    if (!result)
+    if (d_container_failed(status))
     {
-        return NULL;
+        return status;
     }
 
     // second pass: copy all elements
     current_offset = 0;
 
-    va_start(args, _count);
+    va_start(args, _out);
 
     for (i = 0; i < _count; i++)
     {
@@ -305,7 +393,9 @@ struct dj_ptr_array* d_ptr_array_new_merge(
 
     result->count = total_size;
 
-    return result;
+    *_out = result;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -317,57 +407,73 @@ specified index.
 Parameter(s):
   _ptr_array: pointer to the source `dj_ptr_array`.
   _start:     starting index for the slice (supports negative indexing).
+  _out:       receives the result; must not be NULL.
 Return:
-  A pointer to the newly created `dj_ptr_array` slice, or NULL if allocation
-  failed.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the newly created
+  dj_ptr_array slice; NULL_ARGUMENT if _ptr_array or _out is NULL;
+  INVALID_ARGUMENT if an argument is outside its domain; INDEX_RANGE if an
+  index or a range is past the end; NO_MEMORY if an allocation fails;
+  OVERFLOW if a size computed from a count does not fit. On a failure, *_out
+  is NULL.
 */
-struct dj_ptr_array* d_ptr_array_new_slice(
+dj_container_status_t d_ptr_array_new_slice(
     const struct dj_ptr_array* _ptr_array,
-    dj_index                   _start
+    dj_index                   _start,
+    struct dj_ptr_array**      _out
 )
 {
+    void* out_ptr;
+    dj_container_status_t status;
     struct dj_ptr_array* arr;
     void*               elements;
     size_t              start_idx;
     size_t              slice_count;
 
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
     if (!_ptr_array)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     // convert negative index to positive
     if (!d_index_convert_safe(_start, _ptr_array->count, &start_idx))
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     // calculate slice length
     slice_count = (_ptr_array->count - start_idx);
 
-    arr = d_array_common_alloc(sizeof(struct dj_ptr_array));
+    status = d_array_common_alloc(sizeof(struct dj_ptr_array), &out_ptr);
+    arr = out_ptr;
 
     // ensure that memory allocation was successful
-    if (!arr)
+    if (d_container_failed(status))
     {
-        return NULL;
+        return status;
     }
 
     // relayed through a `void*` local; see d_ptr_array_new
-    if (!d_array_common_init_from_array(&elements,
-                                        &(arr->count),
-                                        sizeof(void*),
-                                        (const void*)(_ptr_array->elements + start_idx),
-                                        slice_count))
+    status = d_array_common_init_from_array(&elements, &(arr->count), sizeof(void*), (const void*)(_ptr_array->elements + start_idx), slice_count);
+
+    if (d_container_failed(status))
     {
         free(arr);
 
-        return NULL;
+        return status;
     }
 
     arr->elements = elements;
 
-    return arr;
+    *_out = arr;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -381,66 +487,82 @@ Parameter(s):
   _start:     starting index for the range (supports negative indexing).
   _end:       ending index for the range, inclusive (supports negative
               indexing).
+  _out:       receives the result; must not be NULL.
 Return:
-  A pointer to the newly created `dj_ptr_array` slice, or NULL if allocation
-  failed.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the newly created
+  dj_ptr_array slice; NULL_ARGUMENT if _ptr_array or _out is NULL;
+  INVALID_ARGUMENT if an argument is outside its domain; INDEX_RANGE if an
+  index or a range is past the end; NO_MEMORY if an allocation fails;
+  OVERFLOW if a size computed from a count does not fit. On a failure, *_out
+  is NULL.
 */
-struct dj_ptr_array* d_ptr_array_new_slice_range(
+dj_container_status_t d_ptr_array_new_slice_range(
     const struct dj_ptr_array* _ptr_array,
     dj_index                   _start,
-    dj_index                   _end
+    dj_index                   _end,
+    struct dj_ptr_array**      _out
 )
 {
+    void* out_ptr;
+    dj_container_status_t status;
     struct dj_ptr_array* arr;
     void*               elements;
     size_t              start_idx;
     size_t              end_idx;
     size_t              slice_count;
 
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
     if (!_ptr_array)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     // convert negative indices to positive
     if ( (!d_index_convert_safe(_start, _ptr_array->count, &start_idx)) ||
          (!d_index_convert_safe(_end, _ptr_array->count, &end_idx)) )
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     // validate range (end must be >= start)
     if (end_idx < start_idx)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     // calculate slice length (inclusive of end)
     slice_count = (end_idx - start_idx + 1);
 
-    arr = d_array_common_alloc(sizeof(struct dj_ptr_array));
+    status = d_array_common_alloc(sizeof(struct dj_ptr_array), &out_ptr);
+    arr = out_ptr;
 
     // ensure that memory allocation was successful
-    if (!arr)
+    if (d_container_failed(status))
     {
-        return NULL;
+        return status;
     }
 
     // relayed through a `void*` local; see d_ptr_array_new
-    if (!d_array_common_init_from_array(&elements,
-                                        &(arr->count),
-                                        sizeof(void*),
-                                        (const void*)(_ptr_array->elements + start_idx),
-                                        slice_count))
+    status = d_array_common_init_from_array(&elements, &(arr->count), sizeof(void*), (const void*)(_ptr_array->elements + start_idx), slice_count);
+
+    if (d_container_failed(status))
     {
         free(arr);
 
-        return NULL;
+        return status;
     }
 
     arr->elements = elements;
 
-    return arr;
+    *_out = arr;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -456,34 +578,35 @@ Parameter(s):
   _ptr_array: pointer to the `dj_ptr_array` to modify.
   _element:   pointer to append.
 Return:
-  A boolean value corresponding to either:
-  - true, if the pointer was successfully appended, or
-  - false, if the operation failed.
+  D_CONTAINER_STATUS_OK if the pointer was appended; NULL_ARGUMENT if
+  _ptr_array is NULL; INVALID_ARGUMENT if an argument is outside its domain;
+  NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a count
+  does not fit.
 */
-bool d_ptr_array_append_element(
+dj_container_status_t d_ptr_array_append_element(
     struct dj_ptr_array* _ptr_array,
     const void*          _element
 )
 {
-    void* elements;
-    bool  success;
+    void*                 elements;
+    dj_container_status_t status;
 
     if (!_ptr_array)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     // relayed through a `void*` local, and written back whatever the result,
     // since the helper may have moved the storage; see d_ptr_array_new
     elements = _ptr_array->elements;
-    success  = d_array_common_append_element(&elements,
+    status  = d_array_common_append_element(&elements,
                                              &(_ptr_array->count),
                                              sizeof(void*),
                                              &_element);
 
     _ptr_array->elements = elements;
 
-    return success;
+    return status;
 }
 
 
@@ -496,29 +619,30 @@ Parameter(s):
   _elements:  pointer to the array of pointers to append.
   _count:     number of pointers to append.
 Return:
-  A boolean value corresponding to either:
-  - true, if the pointers were successfully appended, or
-  - false, if the operation failed.
+  D_CONTAINER_STATUS_OK if the pointers were appended; NULL_ARGUMENT if
+  _ptr_array or _elements is NULL; INVALID_ARGUMENT if an argument is outside
+  its domain; NO_MEMORY if an allocation fails; OVERFLOW if a size computed
+  from a count does not fit.
 */
-bool d_ptr_array_append_elements(
+dj_container_status_t d_ptr_array_append_elements(
     struct dj_ptr_array* _ptr_array,
     const void**         _elements,
     size_t               _count
 )
 {
-    void* elements;
-    bool  success;
+    void*                 elements;
+    dj_container_status_t status;
 
     if ( (!_ptr_array) ||
          ( (!_elements) &&
            (_count > 0) ) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     // relayed through a `void*` local; see d_ptr_array_append_element
     elements = _ptr_array->elements;
-    success  = d_array_common_append_elements(&elements,
+    status  = d_array_common_append_elements(&elements,
                                               &(_ptr_array->count),
                                               sizeof(void*),
                                               _elements,
@@ -526,7 +650,7 @@ bool d_ptr_array_append_elements(
 
     _ptr_array->elements = elements;
 
-    return success;
+    return status;
 }
 
 
@@ -538,18 +662,17 @@ Parameter(s):
   _ptr_array: pointer to the destination `dj_ptr_array`.
   _source:    pointer to the source `dj_ptr_array` to append from.
 Return:
-  A boolean value corresponding to either:
-  - true, if the pointers were successfully appended, or
-  - false, if the operation failed.
+  D_CONTAINER_STATUS_OK if the pointers were appended; NULL_ARGUMENT if a
+  required pointer is NULL.
 */
-bool d_ptr_array_append_array(
+dj_container_status_t d_ptr_array_append_array(
     struct dj_ptr_array*       _ptr_array,
     const struct dj_ptr_array* _source
 )
 {
     return ( (!_ptr_array) ||
              (!_source) )
-        ? false
+        ? d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT)
         : d_ptr_array_append_elements(_ptr_array,
                                       (const void**)_source->elements,
                                       _source->count);
@@ -564,32 +687,35 @@ Parameter(s):
   _ptr_array: pointer to the `dj_ptr_array` to search.
   _value:     pointer value to search for.
 Return:
-  A boolean value corresponding to either:
-  - true, if the pointer was found in the array, or
-  - false, if the pointer was not found or parameters are invalid.
+  D_CONTAINER_STATUS_OK if the pointer was found in the array; NO if not;
+  NULL_ARGUMENT if _ptr_array is NULL.
 */
-bool d_ptr_array_contains(
+dj_container_status_t d_ptr_array_contains(
     const struct dj_ptr_array* _ptr_array,
     const void*                _value
 )
 {
     size_t i;
 
-    if ( (!_ptr_array) ||
-         (!_ptr_array->elements) )
+    if (!_ptr_array)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_ptr_array->elements)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
     for (i = 0; i < _ptr_array->count; i++)
     {
         if (_ptr_array->elements[i] == _value)
         {
-            return true;
+            return d_container_status_of(D_CONTAINER_STATUS_OK);
         }
     }
 
-    return false;
+    return d_container_status_of(D_CONTAINER_STATUS_NO);
 }
 
 
@@ -601,11 +727,10 @@ Parameter(s):
   _ptr_array:    pointer to the `dj_ptr_array` to fill.
   _fill_element: pointer value to fill the array with.
 Return:
-  A boolean value corresponding to either:
-  - true, if the array was successfully filled, or
-  - false, if the operation failed.
+  D_CONTAINER_STATUS_OK if the array was filled; NULL_ARGUMENT if _ptr_array
+  is NULL.
 */
-bool d_ptr_array_fill(
+dj_container_status_t d_ptr_array_fill(
     struct dj_ptr_array* _ptr_array,
     const void*          _fill_element
 )
@@ -614,7 +739,7 @@ bool d_ptr_array_fill(
 
     if (!_ptr_array)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     for (i = 0; i < _ptr_array->count; i++)
@@ -622,7 +747,7 @@ bool d_ptr_array_fill(
         _ptr_array->elements[i] = (void*)_fill_element;
     }
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -633,32 +758,48 @@ d_ptr_array_find
 Parameter(s):
   _ptr_array: pointer to the `dj_ptr_array` to search.
   _value:     pointer value to search for.
+  _out:       receives the position; must not be NULL.
 Return:
-  The index of the first occurrence, or -1 if not found or parameters are
-  invalid.
+  D_CONTAINER_STATUS_OK, with *_out the index of the first occurrence; NO if
+  not found; NULL_ARGUMENT if _ptr_array or _out is NULL. On a failure or NO,
+  *_out is 0.
 */
-ssize_t d_ptr_array_find(
+dj_container_status_t d_ptr_array_find(
     struct dj_ptr_array* _ptr_array,
-    const void*          _value
+    const void*          _value,
+    size_t*              _out
 )
 {
     size_t i;
 
-    if ( (!_ptr_array) ||
-         (!_ptr_array->elements) )
+    if (!_out)
     {
-        return -1;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = 0;
+
+    if (!_ptr_array)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_ptr_array->elements)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
     for (i = 0; i < _ptr_array->count; i++)
     {
         if (_ptr_array->elements[i] == _value)
         {
-            return (ssize_t)i;
+            *_out = (size_t)i;
+
+            return d_container_status_of(D_CONTAINER_STATUS_OK);
         }
     }
 
-    return -1;
+    return d_container_status_of(D_CONTAINER_STATUS_NO);
 }
 
 
@@ -671,27 +812,28 @@ Parameter(s):
   _element:   pointer to insert.
   _index:     index where to insert (supports negative indexing).
 Return:
-  A boolean value corresponding to either:
-  - true, if the pointer was successfully inserted, or
-  - false, if the operation failed.
+  D_CONTAINER_STATUS_OK if the pointer was inserted; NULL_ARGUMENT if
+  _ptr_array is NULL; INVALID_ARGUMENT if an argument is outside its domain;
+  INDEX_RANGE if an index or a range is past the end; NO_MEMORY if an
+  allocation fails; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_ptr_array_insert_element(
+dj_container_status_t d_ptr_array_insert_element(
     struct dj_ptr_array* _ptr_array,
     const void*          _element,
     dj_index             _index
 )
 {
-    void* elements;
-    bool  success;
+    void*                 elements;
+    dj_container_status_t status;
 
     if (!_ptr_array)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     // relayed through a `void*` local; see d_ptr_array_append_element
     elements = _ptr_array->elements;
-    success  = d_array_common_insert_element(&elements,
+    status  = d_array_common_insert_element(&elements,
                                              &(_ptr_array->count),
                                              sizeof(void*),
                                              &_element,
@@ -699,7 +841,7 @@ bool d_ptr_array_insert_element(
 
     _ptr_array->elements = elements;
 
-    return success;
+    return status;
 }
 
 
@@ -713,30 +855,32 @@ Parameter(s):
   _count:     number of pointers to insert.
   _index:     index where to insert (supports negative indexing).
 Return:
-  A boolean value corresponding to either:
-  - true, if the pointers were successfully inserted, or
-  - false, if the operation failed.
+  D_CONTAINER_STATUS_OK if the pointers were inserted; NULL_ARGUMENT if
+  _ptr_array or _elements is NULL; INVALID_ARGUMENT if an argument is outside
+  its domain; INDEX_RANGE if an index or a range is past the end; NO_MEMORY
+  if an allocation fails; OVERFLOW if a size computed from a count does not
+  fit.
 */
-bool d_ptr_array_insert_elements(
+dj_container_status_t d_ptr_array_insert_elements(
     struct dj_ptr_array* _ptr_array,
     const void**         _elements,
     size_t               _count,
     dj_index             _index
 )
 {
-    void* elements;
-    bool  success;
+    void*                 elements;
+    dj_container_status_t status;
 
     if ( (!_ptr_array) ||
          ( (!_elements) &&
            (_count > 0) ) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     // relayed through a `void*` local; see d_ptr_array_append_element
     elements = _ptr_array->elements;
-    success  = d_array_common_insert_elements(&elements,
+    status  = d_array_common_insert_elements(&elements,
                                               &(_ptr_array->count),
                                               sizeof(void*),
                                               _elements,
@@ -745,7 +889,7 @@ bool d_ptr_array_insert_elements(
 
     _ptr_array->elements = elements;
 
-    return success;
+    return status;
 }
 
 
@@ -758,11 +902,10 @@ Parameter(s):
   _source:      pointer to the source `dj_ptr_array` to insert from.
   _index:       index where to insert (supports negative indexing).
 Return:
-  A boolean value corresponding to either:
-  - true, if the pointers were successfully inserted, or
-  - false, if the operation failed.
+  D_CONTAINER_STATUS_OK if the pointers were inserted; NULL_ARGUMENT if a
+  required pointer is NULL.
 */
-bool d_ptr_array_insert_array(
+dj_container_status_t d_ptr_array_insert_array(
     struct dj_ptr_array*       _destination,
     const struct dj_ptr_array* _source,
     dj_index                   _index
@@ -770,7 +913,7 @@ bool d_ptr_array_insert_array(
 {
     return ( (!_destination) ||
              (!_source) )
-        ? false
+        ? d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT)
         : d_ptr_array_insert_elements(_destination,
                                       (const void**)_source->elements,
                                       _source->count,
@@ -785,16 +928,21 @@ d_ptr_array_is_empty
 Parameter(s):
   _ptr_array: pointer to the `dj_ptr_array` to check.
 Return:
-  A boolean value corresponding to either:
-  - true, if the array is empty or NULL, or
-  - false, if the array contains elements.
+  D_CONTAINER_STATUS_OK if the array is empty; NO if not; NULL_ARGUMENT if
+  _ptr_array is NULL.
 */
-bool d_ptr_array_is_empty(
+dj_container_status_t d_ptr_array_is_empty(
     const struct dj_ptr_array* _ptr_array
 )
 {
-    return ( (!_ptr_array) ||
-             (_ptr_array->count == 0) );
+    if (!_ptr_array)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    return d_container_status_of((_ptr_array->count == 0)
+                                     ? D_CONTAINER_STATUS_OK
+                                     : D_CONTAINER_STATUS_NO);
 }
 
 
@@ -806,11 +954,11 @@ Parameter(s):
   _ptr_array: pointer to the `dj_ptr_array` to modify.
   _element:   pointer to prepend.
 Return:
-  A boolean value corresponding to either:
-  - true, if the pointer was successfully prepended, or
-  - false, if the operation failed.
+  D_CONTAINER_STATUS_OK if the pointer was prepended; NULL_ARGUMENT if
+  _ptr_array is NULL; NO_MEMORY if an allocation fails; OVERFLOW if a size
+  computed from a count does not fit.
 */
-bool d_ptr_array_prepend_element(
+dj_container_status_t d_ptr_array_prepend_element(
     struct dj_ptr_array* _ptr_array,
     const void*          _element
 )
@@ -821,7 +969,7 @@ bool d_ptr_array_prepend_element(
 
     if (!_ptr_array)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     size_t bytes = 0;
@@ -830,7 +978,7 @@ bool d_ptr_array_prepend_element(
     if ( (d_ckd_add(&new_count, _ptr_array->count, 1)) ||
          (d_ckd_mul(&bytes, new_count, sizeof(void*))) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     // reallocate the array with space for one more element
@@ -839,7 +987,7 @@ bool d_ptr_array_prepend_element(
 
     if (!new_elements)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     // shift existing elements to the right
@@ -854,7 +1002,7 @@ bool d_ptr_array_prepend_element(
     _ptr_array->elements = new_elements;
     _ptr_array->count    = new_count;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -867,11 +1015,11 @@ Parameter(s):
   _elements:  pointer to the array of pointers to prepend.
   _count:     number of pointers to prepend.
 Return:
-  A boolean value corresponding to either:
-  - true, if the pointers were successfully prepended, or
-  - false, if the operation failed.
+  D_CONTAINER_STATUS_OK if the pointers were prepended; NULL_ARGUMENT if
+  _ptr_array or _elements is NULL; NO_MEMORY if an allocation fails; OVERFLOW
+  if a size computed from a count does not fit.
 */
-bool d_ptr_array_prepend_elements(
+dj_container_status_t d_ptr_array_prepend_elements(
     struct dj_ptr_array* _ptr_array,
     const void**         _elements,
     size_t               _count
@@ -883,18 +1031,18 @@ bool d_ptr_array_prepend_elements(
 
     if (!_ptr_array)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     // prepending zero elements is a no-op success
     if (_count == 0)
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     if (!_elements)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     size_t bytes = 0;
@@ -903,7 +1051,7 @@ bool d_ptr_array_prepend_elements(
     if ( (d_ckd_add(&new_count, _ptr_array->count, _count)) ||
          (d_ckd_mul(&bytes, new_count, sizeof(void*))) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     // reallocate the array
@@ -912,7 +1060,7 @@ bool d_ptr_array_prepend_elements(
 
     if (!new_elements)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     // shift existing elements to the right by _count positions
@@ -930,7 +1078,7 @@ bool d_ptr_array_prepend_elements(
     _ptr_array->elements = new_elements;
     _ptr_array->count    = new_count;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -942,18 +1090,17 @@ Parameter(s):
   _destination: pointer to the destination `dj_ptr_array`.
   _source:      pointer to the source `dj_ptr_array` to prepend from.
 Return:
-  A boolean value corresponding to either:
-  - true, if the pointers were successfully prepended, or
-  - false, if the operation failed.
+  D_CONTAINER_STATUS_OK if the pointers were prepended; NULL_ARGUMENT if a
+  required pointer is NULL.
 */
-bool d_ptr_array_prepend_array(
+dj_container_status_t d_ptr_array_prepend_array(
     struct dj_ptr_array*       _destination,
     const struct dj_ptr_array* _source
 )
 {
     return ( (!_destination) ||
              (!_source) )
-        ? false
+        ? d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT)
         : d_ptr_array_prepend_elements(_destination,
                                        (const void**)_source->elements,
                                        _source->count);
@@ -967,16 +1114,15 @@ d_ptr_array_reverse
 Parameter(s):
   _ptr_array: pointer to the `dj_ptr_array` to reverse.
 Return:
-  A boolean value corresponding to either:
-  - true, if the array was successfully reversed, or
-  - false, if the operation failed.
+  D_CONTAINER_STATUS_OK if the array was reversed; NULL_ARGUMENT if a
+  required pointer is NULL.
 */
-bool d_ptr_array_reverse(
+dj_container_status_t d_ptr_array_reverse(
     struct dj_ptr_array* _ptr_array
 )
 {
     return (!_ptr_array)
-        ? false
+        ? d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT)
         : d_array_common_reverse(_ptr_array->elements,
                                  _ptr_array->count,
                                  sizeof(void*));
@@ -992,35 +1138,36 @@ Parameter(s):
   _amount:    amount to change the size by (positive to grow, negative to
               shrink).
 Return:
-  A boolean value corresponding to either:
-  - true, if the array was successfully resized, or
-  - false, if the operation failed.
+  D_CONTAINER_STATUS_OK if the array was resized; NULL_ARGUMENT if _ptr_array
+  is NULL; INDEX_RANGE if an index or a range is past the end; NO_MEMORY if
+  an allocation fails; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_ptr_array_resize_amount(
+dj_container_status_t d_ptr_array_resize_amount(
     struct dj_ptr_array* _ptr_array,
     ssize_t              _amount
 )
 {
-    size_t new_count;
-    void*  new_elements;
+    dj_container_status_t status;
+    size_t                new_count;
+    void*                 new_elements;
 
     if (!_ptr_array)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     // calculate new count
-    if (!d_array_common_is_valid_resize_amount(_ptr_array->count,
-                                               _amount,
-                                               &new_count))
+    status = d_array_common_is_valid_resize_amount(_ptr_array->count, _amount, &new_count);
+
+    if (d_container_failed(status))
     {
-        return D_FAILURE;
+        return status;
     }
 
     // if no change, return success
     if (new_count == _ptr_array->count)
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     size_t bytes = 0;
@@ -1028,7 +1175,7 @@ bool d_ptr_array_resize_amount(
     // a valid count may still have a size that wraps
     if (d_ckd_mul(&bytes, new_count, sizeof(void*)))
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     // reallocate
@@ -1037,13 +1184,13 @@ bool d_ptr_array_resize_amount(
     if ( (!new_elements) &&
          (new_count > 0) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     _ptr_array->elements = (void**)new_elements;
     _ptr_array->count    = new_count;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -1055,32 +1202,37 @@ Parameter(s):
   _ptr_array: pointer to the `dj_ptr_array` to resize.
   _factor:    multiplication factor (> 1.0 to grow, < 1.0 to shrink).
 Return:
-  A boolean value corresponding to either:
-  - true, if the array was successfully resized, or
-  - false, if the operation failed.
+  D_CONTAINER_STATUS_OK if the array was resized; NULL_ARGUMENT if _ptr_array
+  is NULL; INVALID_ARGUMENT if _factor is negative or not a number; NO_MEMORY
+  if an allocation fails; OVERFLOW if a size computed from a count does not
+  fit.
 */
-bool d_ptr_array_resize_factor(
+dj_container_status_t d_ptr_array_resize_factor(
     struct dj_ptr_array* _ptr_array,
     double               _factor
 )
 {
-    double new_count_d;
-    size_t new_count;
-    void*  new_elements;
+    dj_container_status_t status;
+    double                new_count_d;
+    size_t                new_count;
+    void*                 new_elements;
 
-    if ( (!_ptr_array) ||
-         (_factor < 0.0) )
+    if (!_ptr_array)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (_factor < 0.0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     // calculate new count
-    if (!d_array_common_is_valid_resize_factor(_ptr_array->count,
-                                               _factor,
-                                               &new_count_d,
-                                               true))
+    status = d_array_common_is_valid_resize_factor(_ptr_array->count, _factor, &new_count_d, true);
+
+    if (d_container_failed(status))
     {
-        return D_FAILURE;
+        return status;
     }
 
     new_count = (size_t)new_count_d;
@@ -1088,7 +1240,7 @@ bool d_ptr_array_resize_factor(
     // if no change, return success
     if (new_count == _ptr_array->count)
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     size_t bytes = 0;
@@ -1096,7 +1248,7 @@ bool d_ptr_array_resize_factor(
     // a valid count may still have a size that wraps
     if (d_ckd_mul(&bytes, new_count, sizeof(void*)))
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     // reallocate
@@ -1105,13 +1257,13 @@ bool d_ptr_array_resize_factor(
     if ( (!new_elements) &&
          (new_count > 0) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     _ptr_array->elements = (void**)new_elements;
     _ptr_array->count    = new_count;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 

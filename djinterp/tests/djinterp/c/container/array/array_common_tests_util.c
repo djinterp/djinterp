@@ -68,7 +68,7 @@ bool d_tests_array_common_alloc(
     // Test 1: Allocate with valid size (int)
     //   Expected: non-NULL pointer
     //=========================================================================
-    result = d_array_common_alloc(sizeof(int));
+    (void)d_array_common_alloc(sizeof(int), &result);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "allocates memory for valid element size (int)",
@@ -86,7 +86,7 @@ bool d_tests_array_common_alloc(
     // Test 2: Allocate with zero size
     //   Expected: NULL pointer (zero-size allocation is invalid)
     //=========================================================================
-    result = d_array_common_alloc(0);
+    (void)d_array_common_alloc(0, &result);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "returns NULL for zero element size",
@@ -97,7 +97,7 @@ bool d_tests_array_common_alloc(
     // Test 3: Allocate with larger element size (double)
     //   Expected: non-NULL pointer
     //=========================================================================
-    result = d_array_common_alloc(sizeof(double));
+    (void)d_array_common_alloc(sizeof(double), &result);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "allocates memory for larger element size (double)",
@@ -115,7 +115,7 @@ bool d_tests_array_common_alloc(
     // Test 4: Allocate with struct size
     //   Expected: non-NULL pointer for compound types
     //=========================================================================
-    result = d_array_common_alloc(D_TEST_AC_STRUCT_SIZE);
+    (void)d_array_common_alloc(D_TEST_AC_STRUCT_SIZE, &result);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "allocates memory for struct-sized elements",
@@ -178,10 +178,10 @@ bool d_tests_array_common_append_element(
         elements[2] = 3;
         count       = 3;
 
-        result = d_array_common_append_element((void**)&elements,
+        result = d_container_ok(d_array_common_append_element((void**)&elements,
                                                &count,
                                                sizeof(int),
-                                               &value);
+                                               &value));
 
         test_result &= D_TEST_CHECK_MSG(_suite,
                                         "appends single element correctly",
@@ -205,10 +205,10 @@ bool d_tests_array_common_append_element(
     //   Expected: failure
     //=========================================================================
     count  = 3;
-    result = d_array_common_append_element(NULL,
+    result = d_container_ok(d_array_common_append_element(NULL,
                                            &count,
                                            sizeof(int),
-                                           &value);
+                                           &value));
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles NULL elements pointer correctly",
@@ -224,10 +224,10 @@ bool d_tests_array_common_append_element(
     if (elements)
     {
         count  = 3;
-        result = d_array_common_append_element((void**)&elements,
+        result = d_container_ok(d_array_common_append_element((void**)&elements,
                                                &count,
                                                sizeof(int),
-                                               NULL);
+                                               NULL));
 
         test_result &= D_TEST_CHECK_MSG(_suite,
                                         "handles NULL value correctly",
@@ -248,10 +248,10 @@ bool d_tests_array_common_append_element(
     if (elements)
     {
         count  = 3;
-        result = d_array_common_append_element((void**)&elements,
+        result = d_container_ok(d_array_common_append_element((void**)&elements,
                                                &count,
                                                0,
-                                               &value);
+                                               &value));
 
         test_result &= D_TEST_CHECK_MSG(_suite,
                                         "handles zero element size correctly",
@@ -274,16 +274,16 @@ bool d_tests_array_common_append_element(
         count       = 1;
 
         value  = 200;
-        result = d_array_common_append_element((void**)&elements,
+        result = d_container_ok(d_array_common_append_element((void**)&elements,
                                                &count,
                                                sizeof(int),
-                                               &value);
+                                               &value));
 
         value = 300;
-        result &= d_array_common_append_element((void**)&elements,
-                                                &count,
-                                                sizeof(int),
-                                                &value);
+        result &= d_container_ok(d_array_common_append_element((void**)&elements,
+                                                               &count,
+                                                               sizeof(int),
+                                                               &value));
 
         test_result &= D_TEST_CHECK_MSG(_suite,
                                         "handles multiple appends correctly",
@@ -348,11 +348,11 @@ d_internal_tests_array_common_append_elements_part1(
         elements[2] = 3;
         count       = 3;
 
-        result = d_array_common_append_elements((void**)&elements,
+        result = d_container_ok(d_array_common_append_elements((void**)&elements,
                                                 &count,
                                                 sizeof(int),
                                                 values,
-                                                3);
+                                                3));
 
         test_result &= D_TEST_CHECK_MSG(_suite,
                                         "appends multiple elements correctly",
@@ -377,11 +377,11 @@ d_internal_tests_array_common_append_elements_part1(
         elements[2] = 3;
         count       = 3;
 
-        result = d_array_common_append_elements((void**)&elements,
+        result = d_container_ok(d_array_common_append_elements((void**)&elements,
                                                 &count,
                                                 sizeof(int),
                                                 values,
-                                                0);
+                                                0));
 
         test_result &= D_TEST_CHECK_MSG(_suite,
                                         "handles zero count correctly (returns true)",
@@ -398,11 +398,11 @@ d_internal_tests_array_common_append_elements_part1(
     //   Expected: failure
     //=========================================================================
     count  = 3;
-    result = d_array_common_append_elements(NULL,
+    result = d_container_ok(d_array_common_append_elements(NULL,
                                             &count,
                                             sizeof(int),
                                             values,
-                                            3);
+                                            3));
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles NULL elements pointer correctly",
@@ -450,11 +450,11 @@ d_internal_tests_array_common_append_elements_part2(
     if (elements)
     {
         count  = 3;
-        result = d_array_common_append_elements((void**)&elements,
+        result = d_container_ok(d_array_common_append_elements((void**)&elements,
                                                 &count,
                                                 sizeof(int),
                                                 NULL,
-                                                3);
+                                                3));
 
         test_result &= D_TEST_CHECK_MSG(_suite,
                                         "handles NULL value correctly",
@@ -639,11 +639,11 @@ bool d_tests_array_common_contains(
     //=========================================================================
     search_val = 30;
 
-    result = d_array_common_contains(elements,
+    result = d_container_yes(d_array_common_contains(elements,
                                      5,
                                      sizeof(int),
                                      &search_val,
-                                     d_test_int_comparator);
+                                     d_test_int_comparator));
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "returns true for existing element",
@@ -656,11 +656,11 @@ bool d_tests_array_common_contains(
     //=========================================================================
     not_found = 99;
 
-    result = d_array_common_contains(elements,
+    result = d_container_yes(d_array_common_contains(elements,
                                      5,
                                      sizeof(int),
                                      &not_found,
-                                     d_test_int_comparator);
+                                     d_test_int_comparator));
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "returns false for non-existent element",
@@ -673,11 +673,11 @@ bool d_tests_array_common_contains(
     //=========================================================================
     search_val = 10;
 
-    result = d_array_common_contains(elements,
+    result = d_container_yes(d_array_common_contains(elements,
                                      5,
                                      sizeof(int),
                                      &search_val,
-                                     d_test_int_comparator);
+                                     d_test_int_comparator));
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "finds first element",
@@ -690,11 +690,11 @@ bool d_tests_array_common_contains(
     //=========================================================================
     search_val = 50;
 
-    result = d_array_common_contains(elements,
+    result = d_container_yes(d_array_common_contains(elements,
                                      5,
                                      sizeof(int),
                                      &search_val,
-                                     d_test_int_comparator);
+                                     d_test_int_comparator));
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "finds last element",
@@ -705,11 +705,11 @@ bool d_tests_array_common_contains(
     // Test 5: Empty array
     //   Expected: returns false
     //=========================================================================
-    result = d_array_common_contains(elements,
+    result = d_container_yes(d_array_common_contains(elements,
                                      0,
                                      sizeof(int),
                                      &search_val,
-                                     d_test_int_comparator);
+                                     d_test_int_comparator));
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "returns false for empty array",
@@ -847,6 +847,7 @@ bool d_tests_array_common_find(
     int     dup_elements[5];
     int     search_val;
     int     not_found;
+    size_t  at;
 
     // validate parameters
     if (!_suite)
@@ -878,11 +879,12 @@ bool d_tests_array_common_find(
     //=========================================================================
     search_val = 30;
 
-    result = d_array_common_find(elements,
-                                 5,
-                                 sizeof(int),
-                                 &search_val,
-                                 d_test_int_comparator);
+    result = d_container_yes(d_array_common_find(elements,
+                                                 5,
+                                                 sizeof(int),
+                                                 &search_val,
+                                                 d_test_int_comparator,
+                                                 &at)) ? (ssize_t)at : -1;
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "returns correct index for existing element",
@@ -895,11 +897,12 @@ bool d_tests_array_common_find(
     //=========================================================================
     not_found = 99;
 
-    result = d_array_common_find(elements,
-                                 5,
-                                 sizeof(int),
-                                 &not_found,
-                                 d_test_int_comparator);
+    result = d_container_yes(d_array_common_find(elements,
+                                                 5,
+                                                 sizeof(int),
+                                                 &not_found,
+                                                 d_test_int_comparator,
+                                                 &at)) ? (ssize_t)at : -1;
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "returns -1 for missing element",
@@ -912,11 +915,12 @@ bool d_tests_array_common_find(
     //=========================================================================
     search_val = 2;
 
-    result = d_array_common_find(dup_elements,
-                                 5,
-                                 sizeof(int),
-                                 &search_val,
-                                 d_test_int_comparator);
+    result = d_container_yes(d_array_common_find(dup_elements,
+                                                 5,
+                                                 sizeof(int),
+                                                 &search_val,
+                                                 d_test_int_comparator,
+                                                 &at)) ? (ssize_t)at : -1;
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "returns first occurrence with duplicates",
@@ -927,11 +931,12 @@ bool d_tests_array_common_find(
     // Test 4: Test with NULL comparator
     //   Expected: returns -1
     //=========================================================================
-    result = d_array_common_find(elements,
-                                 5,
-                                 sizeof(int),
-                                 &search_val,
-                                 NULL);
+    result = d_container_yes(d_array_common_find(elements,
+                                                 5,
+                                                 sizeof(int),
+                                                 &search_val,
+                                                 NULL,
+                                                 &at)) ? (ssize_t)at : -1;
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "returns -1 for NULL comparator",
@@ -942,11 +947,12 @@ bool d_tests_array_common_find(
     // Test 5: Test with NULL elements
     //   Expected: returns -1
     //=========================================================================
-    result = d_array_common_find(NULL,
-                                 5,
-                                 sizeof(int),
-                                 &search_val,
-                                 d_test_int_comparator);
+    result = d_container_yes(d_array_common_find(NULL,
+                                                 5,
+                                                 sizeof(int),
+                                                 &search_val,
+                                                 d_test_int_comparator,
+                                                 &at)) ? (ssize_t)at : -1;
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "returns -1 for NULL elements",
@@ -959,11 +965,12 @@ bool d_tests_array_common_find(
     //=========================================================================
     search_val = 10;
 
-    result = d_array_common_find(elements,
-                                 5,
-                                 sizeof(int),
-                                 &search_val,
-                                 d_test_int_comparator);
+    result = d_container_yes(d_array_common_find(elements,
+                                                 5,
+                                                 sizeof(int),
+                                                 &search_val,
+                                                 d_test_int_comparator,
+                                                 &at)) ? (ssize_t)at : -1;
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "returns 0 for first element",
@@ -976,11 +983,12 @@ bool d_tests_array_common_find(
     //=========================================================================
     search_val = 50;
 
-    result = d_array_common_find(elements,
-                                 5,
-                                 sizeof(int),
-                                 &search_val,
-                                 d_test_int_comparator);
+    result = d_container_yes(d_array_common_find(elements,
+                                                 5,
+                                                 sizeof(int),
+                                                 &search_val,
+                                                 d_test_int_comparator,
+                                                 &at)) ? (ssize_t)at : -1;
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "returns correct index for last element",
@@ -1012,6 +1020,7 @@ bool d_tests_array_common_find_closest(
     int     between;
     int     below;
     int     above;
+    size_t  at;
 
     // validate parameters
     if (!_suite)
@@ -1037,11 +1046,12 @@ bool d_tests_array_common_find_closest(
     //=========================================================================
     exact = 30;
 
-    result = d_array_common_find_closest(elements,
-                                         5,
-                                         sizeof(int),
-                                         &exact,
-                                         d_test_int_comparator);
+    result = d_container_yes(d_array_common_find_closest(elements,
+                                                         5,
+                                                         sizeof(int),
+                                                         &exact,
+                                                         d_test_int_comparator,
+                                                         &at)) ? (ssize_t)at : -1;
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "finds exact match",
@@ -1054,11 +1064,12 @@ bool d_tests_array_common_find_closest(
     //=========================================================================
     between = 25;
 
-    result = d_array_common_find_closest(elements,
-                                         5,
-                                         sizeof(int),
-                                         &between,
-                                         d_test_int_comparator);
+    result = d_container_yes(d_array_common_find_closest(elements,
+                                                         5,
+                                                         sizeof(int),
+                                                         &between,
+                                                         d_test_int_comparator,
+                                                         &at)) ? (ssize_t)at : -1;
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "returns closest index for between value",
@@ -1071,11 +1082,12 @@ bool d_tests_array_common_find_closest(
     //=========================================================================
     below = 5;
 
-    result = d_array_common_find_closest(elements,
-                                         5,
-                                         sizeof(int),
-                                         &below,
-                                         d_test_int_comparator);
+    result = d_container_yes(d_array_common_find_closest(elements,
+                                                         5,
+                                                         sizeof(int),
+                                                         &below,
+                                                         d_test_int_comparator,
+                                                         &at)) ? (ssize_t)at : -1;
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles below-range value correctly",
@@ -1088,11 +1100,12 @@ bool d_tests_array_common_find_closest(
     //=========================================================================
     above = 55;
 
-    result = d_array_common_find_closest(elements,
-                                         5,
-                                         sizeof(int),
-                                         &above,
-                                         d_test_int_comparator);
+    result = d_container_yes(d_array_common_find_closest(elements,
+                                                         5,
+                                                         sizeof(int),
+                                                         &above,
+                                                         d_test_int_comparator,
+                                                         &at)) ? (ssize_t)at : -1;
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles above-range value correctly",
@@ -1103,11 +1116,12 @@ bool d_tests_array_common_find_closest(
     // Test 5: Test with empty array
     //   Expected: returns -1
     //=========================================================================
-    result = d_array_common_find_closest(elements,
-                                         0,
-                                         sizeof(int),
-                                         &exact,
-                                         d_test_int_comparator);
+    result = d_container_yes(d_array_common_find_closest(elements,
+                                                         0,
+                                                         sizeof(int),
+                                                         &exact,
+                                                         d_test_int_comparator,
+                                                         &at)) ? (ssize_t)at : -1;
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "returns -1 for empty array",
@@ -1118,11 +1132,12 @@ bool d_tests_array_common_find_closest(
     // Test 6: Test with NULL elements
     //   Expected: returns -1
     //=========================================================================
-    result = d_array_common_find_closest(NULL,
-                                         5,
-                                         sizeof(int),
-                                         &exact,
-                                         d_test_int_comparator);
+    result = d_container_yes(d_array_common_find_closest(NULL,
+                                                         5,
+                                                         sizeof(int),
+                                                         &exact,
+                                                         d_test_int_comparator,
+                                                         &at)) ? (ssize_t)at : -1;
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "returns -1 for NULL elements",
@@ -1133,11 +1148,12 @@ bool d_tests_array_common_find_closest(
     // Test 7: Test with single element array
     //   Expected: returns 0 (the only option)
     //=========================================================================
-    result = d_array_common_find_closest(elements,
-                                         1,
-                                         sizeof(int),
-                                         &above,
-                                         d_test_int_comparator);
+    result = d_container_yes(d_array_common_find_closest(elements,
+                                                         1,
+                                                         sizeof(int),
+                                                         &above,
+                                                         d_test_int_comparator,
+                                                         &at)) ? (ssize_t)at : -1;
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles single element array",

@@ -22,43 +22,54 @@ d_ptr_vector_new
 
 Parameter(s):
   _initial_capacity: the initial capacity in number of pointer elements
+  _out:              receives the result; must not be NULL.
 Return:
-  A pointer to either:
-  - a newly allocated `dj_ptr_vector` structure, or
-  - NULL, if memory allocation failed.
+  D_CONTAINER_STATUS_OK, with *_out pointing to a newly allocated
+  dj_ptr_vector structure; NULL_ARGUMENT if _out is NULL; INVALID_ARGUMENT if
+  an argument is outside its domain; NO_MEMORY if an allocation fails. On a
+  failure, *_out is NULL.
 */
-struct dj_ptr_vector* d_ptr_vector_new(
-    size_t _initial_capacity
+dj_container_status_t d_ptr_vector_new(
+    size_t _initial_capacity,
+    struct dj_ptr_vector** _out
 )
 {
+    dj_container_status_t status;
     struct dj_ptr_vector* result;
     void*                elements;
     size_t               count;
     size_t               capacity;
 
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
     result = (struct dj_ptr_vector*)malloc(sizeof(struct dj_ptr_vector));
 
     if (!result)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
-    if (!d_vector_common_init(&elements,
-                              &count,
-                              &capacity,
-                              sizeof(void*),
-                              _initial_capacity))
+    status = d_vector_common_init(&elements, &count, &capacity, sizeof(void*), _initial_capacity);
+
+    if (d_container_failed(status))
     {
         free(result);
 
-        return NULL;
+        return status;
     }
 
     result->elements = (void**)elements;
     result->count    = count;
     result->capacity = capacity;
 
-    return result;
+    *_out = result;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -67,14 +78,25 @@ d_ptr_vector_new_default
 
 Parameter(s):
   none
+  _out: receives the result; must not be NULL.
 Return:
-  A pointer to either:
-  - a newly allocated `dj_ptr_vector` structure, or
-  - NULL, if memory allocation failed.
+  D_CONTAINER_STATUS_OK, with *_out pointing to a newly allocated
+  dj_ptr_vector structure; NULL_ARGUMENT if _out is NULL; INVALID_ARGUMENT if
+  an argument is outside its domain; NO_MEMORY if an allocation fails. On a
+  failure, *_out is NULL.
 */
-struct dj_ptr_vector* d_ptr_vector_new_default(void)
+dj_container_status_t d_ptr_vector_new_default(
+    struct dj_ptr_vector** _out
+)
 {
-    return d_ptr_vector_new(D_VECTOR_DEFAULT_CAPACITY);
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    return d_ptr_vector_new(D_VECTOR_DEFAULT_CAPACITY, _out);
 }
 
 /*
@@ -84,52 +106,62 @@ d_ptr_vector_new_from_array
 Parameter(s):
   _source: pointer to array of pointers to copy from
   _count:  number of pointers in the source array
+  _out:    receives the result; must not be NULL.
 Return:
-  A pointer to either:
-  - a newly allocated `dj_ptr_vector` structure containing copies of the source
-    pointers, or
-  - NULL, if memory allocation failed or parameters are invalid.
+  D_CONTAINER_STATUS_OK, with *_out pointing to a newly allocated
+  dj_ptr_vector structure containing copies of the source pointers;
+  NULL_ARGUMENT if _source or _out is NULL; INVALID_ARGUMENT if an argument
+  is outside its domain; NO_MEMORY if an allocation fails; OVERFLOW if a size
+  computed from a count does not fit. On a failure, *_out is NULL.
 */
-struct dj_ptr_vector* d_ptr_vector_new_from_array(
+dj_container_status_t d_ptr_vector_new_from_array(
     const void** _source,
-    size_t       _count
+    size_t       _count,
+    struct dj_ptr_vector** _out
 )
 {
+    dj_container_status_t status;
     struct dj_ptr_vector* result;
     void*                elements;
     size_t               count;
     size_t               capacity;
 
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
     if ( (!_source) &&
          (_count > 0) )
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     result = (struct dj_ptr_vector*)malloc(sizeof(struct dj_ptr_vector));
 
     if (!result)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
-    if (!d_vector_common_init_from_array(&elements,
-                                         &count,
-                                         &capacity,
-                                         sizeof(void*),
-                                         _source,
-                                         _count))
+    status = d_vector_common_init_from_array(&elements, &count, &capacity, sizeof(void*), _source, _count);
+
+    if (d_container_failed(status))
     {
         free(result);
 
-        return NULL;
+        return status;
     }
 
     result->elements = (void**)elements;
     result->count    = count;
     result->capacity = capacity;
 
-    return result;
+    *_out = result;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -139,42 +171,51 @@ d_ptr_vector_new_from_args
 Parameter(s):
   _arg_count: number of pointer arguments that follow ...: variadic pointer
               arguments to initialize the vector with
+  _out:       receives the result; must not be NULL.
 Return:
-  A pointer to either:
-  - a newly allocated `dj_ptr_vector` structure, or
-  - NULL, if memory allocation failed.
+  D_CONTAINER_STATUS_OK, with *_out pointing to a newly allocated
+  dj_ptr_vector structure; NULL_ARGUMENT if _out is NULL; INVALID_ARGUMENT if
+  an argument is outside its domain; NO_MEMORY if an allocation fails;
+  OVERFLOW if a size computed from a count does not fit. On a failure, *_out
+  is NULL.
 */
-struct dj_ptr_vector* d_ptr_vector_new_from_args(
+dj_container_status_t d_ptr_vector_new_from_args(
     size_t _arg_count,
+    struct dj_ptr_vector** _out,
     ...
 )
 {
+    dj_container_status_t status;
     struct dj_ptr_vector* result;
     void*                elements;
     size_t               count;
     size_t               capacity;
     va_list              args;
 
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
     result = (struct dj_ptr_vector*)malloc(sizeof(struct dj_ptr_vector));
 
     if (!result)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
-    va_start(args, _arg_count);
+    va_start(args, _out);
 
-    if (!d_vector_common_init_from_args(&elements,
-                                        &count,
-                                        &capacity,
-                                        sizeof(void*),
-                                        _arg_count,
-                                        args))
+    status = d_vector_common_init_from_args(&elements, &count, &capacity, sizeof(void*), _arg_count, args);
+
+    if (d_container_failed(status))
     {
         va_end(args);
         free(result);
 
-        return NULL;
+        return status;
     }
 
     va_end(args);
@@ -183,7 +224,9 @@ struct dj_ptr_vector* d_ptr_vector_new_from_args(
     result->count    = count;
     result->capacity = capacity;
 
-    return result;
+    *_out = result;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -192,51 +235,60 @@ d_ptr_vector_new_copy
 
 Parameter(s):
   _other: pointer to the source `dj_ptr_vector` to copy from
+  _out:   receives the result; must not be NULL.
 Return:
-  A pointer to either:
-  - a newly allocated `dj_ptr_vector` structure containing copies of the source
-    pointers, or
-  - NULL, if memory allocation failed or _other is NULL.
+  D_CONTAINER_STATUS_OK, with *_out pointing to a newly allocated
+  dj_ptr_vector structure containing copies of the source pointers;
+  NULL_ARGUMENT if _other or _out is NULL; INVALID_ARGUMENT if an argument is
+  outside its domain; NO_MEMORY if an allocation fails; OVERFLOW if a size
+  computed from a count does not fit. On a failure, *_out is NULL.
 */
-struct dj_ptr_vector* d_ptr_vector_new_copy(
-    const struct dj_ptr_vector* _other
+dj_container_status_t d_ptr_vector_new_copy(
+    const struct dj_ptr_vector* _other,
+    struct dj_ptr_vector**      _out
 )
 {
+    dj_container_status_t status;
     struct dj_ptr_vector* result;
     void*                elements;
     size_t               count;
     size_t               capacity;
 
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
     if (!_other)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     result = (struct dj_ptr_vector*)malloc(sizeof(struct dj_ptr_vector));
 
     if (!result)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
-    if (!d_vector_common_init_copy(&elements,
-                                   &count,
-                                   &capacity,
-                                   sizeof(void*),
-                                   _other->elements,
-                                   _other->count,
-                                   _other->capacity))
+    status = d_vector_common_init_copy(&elements, &count, &capacity, sizeof(void*), _other->elements, _other->count, _other->capacity);
+
+    if (d_container_failed(status))
     {
         free(result);
 
-        return NULL;
+        return status;
     }
 
     result->elements = (void**)elements;
     result->count    = count;
     result->capacity = capacity;
 
-    return result;
+    *_out = result;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -246,45 +298,56 @@ d_ptr_vector_new_fill
 Parameter(s):
   _count: number of elements to create
   _value: pointer value to fill the vector with
+  _out:   receives the result; must not be NULL.
 Return:
-  A pointer to either:
-  - a newly allocated `dj_ptr_vector` structure, or
-  - NULL, if memory allocation failed.
+  D_CONTAINER_STATUS_OK, with *_out pointing to a newly allocated
+  dj_ptr_vector structure; NULL_ARGUMENT if _out is NULL; INVALID_ARGUMENT if
+  an argument is outside its domain; NO_MEMORY if an allocation fails;
+  OVERFLOW if a size computed from a count does not fit. On a failure, *_out
+  is NULL.
 */
-struct dj_ptr_vector* d_ptr_vector_new_fill(
+dj_container_status_t d_ptr_vector_new_fill(
     size_t _count,
-    void*  _value
+    void*  _value,
+    struct dj_ptr_vector** _out
 )
 {
+    dj_container_status_t status;
     struct dj_ptr_vector* result;
     void*                elements;
     size_t               count;
     size_t               capacity;
 
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
     result = (struct dj_ptr_vector*)malloc(sizeof(struct dj_ptr_vector));
 
     if (!result)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
-    if (!d_vector_common_init_fill(&elements,
-                                   &count,
-                                   &capacity,
-                                   sizeof(void*),
-                                   _count,
-                                   &_value))
+    status = d_vector_common_init_fill(&elements, &count, &capacity, sizeof(void*), _count, &_value);
+
+    if (d_container_failed(status))
     {
         free(result);
 
-        return NULL;
+        return status;
     }
 
     result->elements = (void**)elements;
     result->count    = count;
     result->capacity = capacity;
 
-    return result;
+    *_out = result;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -294,32 +357,43 @@ d_ptr_vector_new_merge
 Parameter(s):
   _count: number of `dj_ptr_vector` arguments that follow ...: variadic
           `dj_ptr_vector*` arguments to merge together
+  _out:   receives the result; must not be NULL.
 Return:
-  A pointer to either:
-  - a newly allocated `dj_ptr_vector` structure containing all pointers from all
-    input vectors in order, or
-  - NULL, if memory allocation failed.
+  D_CONTAINER_STATUS_OK, with *_out pointing to a newly allocated
+  dj_ptr_vector structure containing all pointers from all input vectors in
+  order; NULL_ARGUMENT if _out is NULL; INVALID_ARGUMENT if an argument is
+  outside its domain; NO_MEMORY if an allocation fails; OVERFLOW if a size
+  computed from a count does not fit. On a failure, *_out is NULL.
 */
-struct dj_ptr_vector* d_ptr_vector_new_merge(
+dj_container_status_t d_ptr_vector_new_merge(
     size_t _count,
+    struct dj_ptr_vector** _out,
     ...
 )
 {
+    dj_container_status_t status;
     struct dj_ptr_vector* result;
     struct dj_ptr_vector* current;
     va_list              args;
     size_t               total_count;
     size_t               i;
 
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
     if (_count == 0)
     {
-        return d_ptr_vector_new_default();
+        return d_ptr_vector_new_default(_out);
     }
 
     // first pass: calculate total size needed
     total_count = 0;
 
-    va_start(args, _count);
+    va_start(args, _out);
 
     for (i = 0; i < _count; i++)
     {
@@ -333,15 +407,15 @@ struct dj_ptr_vector* d_ptr_vector_new_merge(
 
     va_end(args);
 
-    result = d_ptr_vector_new(total_count);
+    status = d_ptr_vector_new(total_count, &result);
 
-    if (!result)
+    if (d_container_failed(status))
     {
-        return NULL;
+        return status;
     }
 
     // second pass: copy all elements
-    va_start(args, _count);
+    va_start(args, _out);
 
     for (i = 0; i < _count; i++)
     {
@@ -351,21 +425,23 @@ struct dj_ptr_vector* d_ptr_vector_new_merge(
              (current->count > 0)   &&
              (current->elements) )
         {
-            if (!d_ptr_vector_append(result,
-                                     (const void**)current->elements,
-                                     current->count))
+            status = d_ptr_vector_append(result, (const void**)current->elements, current->count);
+
+            if (d_container_failed(status))
             {
                 va_end(args);
                 d_ptr_vector_free(result);
 
-                return NULL;
+                return status;
             }
         }
     }
 
     va_end(args);
 
-    return result;
+    *_out = result;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -381,36 +457,36 @@ Parameter(s):
   _ptr_vector:   pointer to the `dj_ptr_vector` to modify
   _new_capacity: minimum capacity to reserve
 Return:
-  A boolean value corresponding to either:
-  - true, if reservation was successful, or
-  - false, if reallocation failed or _ptr_vector is NULL.
+  D_CONTAINER_STATUS_OK if reservation was successful; NULL_ARGUMENT if
+  _ptr_vector is NULL; INVALID_ARGUMENT if an argument is outside its domain;
+  NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a count
+  does not fit.
 */
-bool d_ptr_vector_reserve(
+dj_container_status_t d_ptr_vector_reserve(
     struct dj_ptr_vector* _ptr_vector,
     size_t                _new_capacity
 )
 {
-    void* elements;
+    dj_container_status_t status;
+    void*                 elements;
 
     if (!_ptr_vector)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     elements = (void*)_ptr_vector->elements;
 
-    if (!d_vector_common_reserve(&elements,
-                                 _ptr_vector->count,
-                                 &_ptr_vector->capacity,
-                                 sizeof(void*),
-                                 _new_capacity))
+    status = d_vector_common_reserve(&elements, _ptr_vector->count, &_ptr_vector->capacity, sizeof(void*), _new_capacity);
+
+    if (d_container_failed(status))
     {
-        return D_FAILURE;
+        return status;
     }
 
     _ptr_vector->elements = (void**)elements;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -420,34 +496,35 @@ d_ptr_vector_shrink_to_fit
 Parameter(s):
   _ptr_vector: pointer to the `dj_ptr_vector` to shrink
 Return:
-  A boolean value corresponding to either:
-  - true, if shrink was successful, or
-  - false, if reallocation failed or _ptr_vector is NULL.
+  D_CONTAINER_STATUS_OK if shrink was successful; NULL_ARGUMENT if
+  _ptr_vector is NULL; INVALID_ARGUMENT if an argument is outside its domain;
+  NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a count
+  does not fit.
 */
-bool d_ptr_vector_shrink_to_fit(
+dj_container_status_t d_ptr_vector_shrink_to_fit(
     struct dj_ptr_vector* _ptr_vector
 )
 {
-    void* elements;
+    dj_container_status_t status;
+    void*                 elements;
 
     if (!_ptr_vector)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     elements = (void*)_ptr_vector->elements;
 
-    if (!d_vector_common_shrink_to_fit(&elements,
-                                       _ptr_vector->count,
-                                       &_ptr_vector->capacity,
-                                       sizeof(void*)))
+    status = d_vector_common_shrink_to_fit(&elements, _ptr_vector->count, &_ptr_vector->capacity, sizeof(void*));
+
+    if (d_container_failed(status))
     {
-        return D_FAILURE;
+        return status;
     }
 
     _ptr_vector->elements = (void**)elements;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -458,36 +535,36 @@ Parameter(s):
   _ptr_vector: pointer to the `dj_ptr_vector` to modify
   _required:   minimum capacity required
 Return:
-  A boolean value corresponding to either:
-  - true, if sufficient capacity exists or was allocated, or
-  - false, if reallocation failed or _ptr_vector is NULL.
+  D_CONTAINER_STATUS_OK if sufficient capacity exists; NULL_ARGUMENT if
+  _ptr_vector is NULL; INVALID_ARGUMENT if an argument is outside its domain;
+  NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a count
+  does not fit.
 */
-bool d_ptr_vector_ensure_capacity(
+dj_container_status_t d_ptr_vector_ensure_capacity(
     struct dj_ptr_vector* _ptr_vector,
     size_t                _required
 )
 {
-    void* elements;
+    dj_container_status_t status;
+    void*                 elements;
 
     if (!_ptr_vector)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     elements = (void*)_ptr_vector->elements;
 
-    if (!d_vector_common_ensure_capacity(&elements,
-                                         _ptr_vector->count,
-                                         &_ptr_vector->capacity,
-                                         sizeof(void*),
-                                         _required))
+    status = d_vector_common_ensure_capacity(&elements, _ptr_vector->count, &_ptr_vector->capacity, sizeof(void*), _required);
+
+    if (d_container_failed(status))
     {
-        return D_FAILURE;
+        return status;
     }
 
     _ptr_vector->elements = (void**)elements;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -524,36 +601,36 @@ Parameter(s):
   _ptr_vector: pointer to the `dj_ptr_vector` to modify
   _value:      pointer value to append
 Return:
-  A boolean value corresponding to either:
-  - true, if the pointer was successfully appended, or
-  - false, if reallocation failed or _ptr_vector is NULL.
+  D_CONTAINER_STATUS_OK if the pointer was appended; NULL_ARGUMENT if
+  _ptr_vector is NULL; INVALID_ARGUMENT if an argument is outside its domain;
+  NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a count
+  does not fit.
 */
-bool d_ptr_vector_push_back(
+dj_container_status_t d_ptr_vector_push_back(
     struct dj_ptr_vector* _ptr_vector,
     void*                 _value
 )
 {
-    void* elements;
+    dj_container_status_t status;
+    void*                 elements;
 
     if (!_ptr_vector)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     elements = (void*)_ptr_vector->elements;
 
-    if (!d_vector_common_push_back(&elements,
-                                   &_ptr_vector->count,
-                                   &_ptr_vector->capacity,
-                                   sizeof(void*),
-                                   &_value))
+    status = d_vector_common_push_back(&elements, &_ptr_vector->count, &_ptr_vector->capacity, sizeof(void*), &_value);
+
+    if (d_container_failed(status))
     {
-        return D_FAILURE;
+        return status;
     }
 
     _ptr_vector->elements = (void**)elements;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -564,36 +641,36 @@ Parameter(s):
   _ptr_vector: pointer to the `dj_ptr_vector` to modify
   _value:      pointer value to prepend
 Return:
-  A boolean value corresponding to either:
-  - true, if the pointer was successfully prepended, or
-  - false, if reallocation failed or _ptr_vector is NULL.
+  D_CONTAINER_STATUS_OK if the pointer was prepended; NULL_ARGUMENT if
+  _ptr_vector is NULL; INVALID_ARGUMENT if an argument is outside its domain;
+  NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a count
+  does not fit.
 */
-bool d_ptr_vector_push_front(
+dj_container_status_t d_ptr_vector_push_front(
     struct dj_ptr_vector* _ptr_vector,
     void*                 _value
 )
 {
-    void* elements;
+    dj_container_status_t status;
+    void*                 elements;
 
     if (!_ptr_vector)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     elements = (void*)_ptr_vector->elements;
 
-    if (!d_vector_common_push_front(&elements,
-                                    &_ptr_vector->count,
-                                    &_ptr_vector->capacity,
-                                    sizeof(void*),
-                                    &_value))
+    status = d_vector_common_push_front(&elements, &_ptr_vector->count, &_ptr_vector->capacity, sizeof(void*), &_value);
+
+    if (d_container_failed(status))
     {
-        return D_FAILURE;
+        return status;
     }
 
     _ptr_vector->elements = (void**)elements;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -602,32 +679,50 @@ d_ptr_vector_pop_back
 
 Parameter(s):
   _ptr_vector: pointer to the `dj_ptr_vector` to modify
+  _out:        receives the result; must not be NULL.
 Return:
-  The removed pointer value, or NULL if the vector is empty or NULL.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the removed pointer;
+  NULL_ARGUMENT if _ptr_vector or _out is NULL; INVALID_ARGUMENT if an
+  argument is outside its domain; EMPTY if there is no element to give back.
+  On a failure, *_out is NULL.
 */
-void* d_ptr_vector_pop_back(
-    struct dj_ptr_vector* _ptr_vector
+dj_container_status_t d_ptr_vector_pop_back(
+    struct dj_ptr_vector* _ptr_vector,
+    void**                _out
 )
 {
-    void* result;
+    dj_container_status_t status;
+    void*                 result;
 
-    if ( (!_ptr_vector)            ||
-         (_ptr_vector->count == 0) )
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    if (!_ptr_vector)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (_ptr_vector->count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_EMPTY);
     }
 
     result = NULL;
 
-    if (!d_vector_common_pop_back(_ptr_vector->elements,
-                                  &_ptr_vector->count,
-                                  sizeof(void*),
-                                  &result))
+    status = d_vector_common_pop_back(_ptr_vector->elements, &_ptr_vector->count, sizeof(void*), &result);
+
+    if (d_container_failed(status))
     {
-        return NULL;
+        return status;
     }
 
-    return result;
+    *_out = result;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -636,32 +731,50 @@ d_ptr_vector_pop_front
 
 Parameter(s):
   _ptr_vector: pointer to the `dj_ptr_vector` to modify
+  _out:        receives the result; must not be NULL.
 Return:
-  The removed pointer value, or NULL if the vector is empty or NULL.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the removed pointer;
+  NULL_ARGUMENT if _ptr_vector or _out is NULL; INVALID_ARGUMENT if an
+  argument is outside its domain; EMPTY if there is no element to give back.
+  On a failure, *_out is NULL.
 */
-void* d_ptr_vector_pop_front(
-    struct dj_ptr_vector* _ptr_vector
+dj_container_status_t d_ptr_vector_pop_front(
+    struct dj_ptr_vector* _ptr_vector,
+    void**                _out
 )
 {
-    void* result;
+    dj_container_status_t status;
+    void*                 result;
 
-    if ( (!_ptr_vector)            ||
-         (_ptr_vector->count == 0) )
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    if (!_ptr_vector)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (_ptr_vector->count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_EMPTY);
     }
 
     result = NULL;
 
-    if (!d_vector_common_pop_front(_ptr_vector->elements,
-                                   &_ptr_vector->count,
-                                   sizeof(void*),
-                                   &result))
+    status = d_vector_common_pop_front(_ptr_vector->elements, &_ptr_vector->count, sizeof(void*), &result);
+
+    if (d_container_failed(status))
     {
-        return NULL;
+        return status;
     }
 
-    return result;
+    *_out = result;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -673,38 +786,37 @@ Parameter(s):
   _index:      index where to insert (supports negative indexing)
   _value:      pointer value to insert
 Return:
-  A boolean value corresponding to either:
-  - true, if the pointer was successfully inserted, or
-  - false, if reallocation failed or parameters are invalid.
+  D_CONTAINER_STATUS_OK if the pointer was inserted; NULL_ARGUMENT if
+  _ptr_vector is NULL; INVALID_ARGUMENT if an argument is outside its domain;
+  INDEX_RANGE if an index or a range is past the end; NO_MEMORY if an
+  allocation fails; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_ptr_vector_insert(
+dj_container_status_t d_ptr_vector_insert(
     struct dj_ptr_vector* _ptr_vector,
     dj_index              _index,
     void*                 _value
 )
 {
-    void* elements;
+    dj_container_status_t status;
+    void*                 elements;
 
     if (!_ptr_vector)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     elements = (void*)_ptr_vector->elements;
 
-    if (!d_vector_common_insert_element(&elements,
-                                        &_ptr_vector->count,
-                                        &_ptr_vector->capacity,
-                                        sizeof(void*),
-                                        _index,
-                                        &_value))
+    status = d_vector_common_insert_element(&elements, &_ptr_vector->count, &_ptr_vector->capacity, sizeof(void*), _index, &_value);
+
+    if (d_container_failed(status))
     {
-        return D_FAILURE;
+        return status;
     }
 
     _ptr_vector->elements = (void**)elements;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -717,40 +829,38 @@ Parameter(s):
   _source:     pointer to array of pointers to insert
   _count:      number of pointers to insert
 Return:
-  A boolean value corresponding to either:
-  - true, if the pointers were successfully inserted, or
-  - false, if reallocation failed or parameters are invalid.
+  D_CONTAINER_STATUS_OK if the pointers were inserted; NULL_ARGUMENT if
+  _ptr_vector is NULL; INVALID_ARGUMENT if an argument is outside its domain;
+  INDEX_RANGE if an index or a range is past the end; NO_MEMORY if an
+  allocation fails; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_ptr_vector_insert_range(
+dj_container_status_t d_ptr_vector_insert_range(
     struct dj_ptr_vector* _ptr_vector,
     dj_index              _index,
     const void**          _source,
     size_t                _count
 )
 {
-    void* elements;
+    dj_container_status_t status;
+    void*                 elements;
 
     if (!_ptr_vector)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     elements = (void*)_ptr_vector->elements;
 
-    if (!d_vector_common_insert_elements(&elements,
-                                         &_ptr_vector->count,
-                                         &_ptr_vector->capacity,
-                                         sizeof(void*),
-                                         _index,
-                                         _source,
-                                         _count))
+    status = d_vector_common_insert_elements(&elements, &_ptr_vector->count, &_ptr_vector->capacity, sizeof(void*), _index, _source, _count);
+
+    if (d_container_failed(status))
     {
-        return D_FAILURE;
+        return status;
     }
 
     _ptr_vector->elements = (void**)elements;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -761,18 +871,18 @@ Parameter(s):
   _ptr_vector: pointer to the `dj_ptr_vector` to modify
   _index:      index of pointer to remove (supports negative indexing)
 Return:
-  A boolean value corresponding to either:
-  - true, if the pointer was successfully removed, or
-  - false, if index is invalid or _ptr_vector is NULL.
+  D_CONTAINER_STATUS_OK if the pointer was removed; NULL_ARGUMENT if
+  _ptr_vector is NULL; INVALID_ARGUMENT if an argument is outside its domain;
+  INDEX_RANGE if an index or a range is past the end.
 */
-bool d_ptr_vector_erase(
+dj_container_status_t d_ptr_vector_erase(
     struct dj_ptr_vector* _ptr_vector,
     dj_index              _index
 )
 {
     if (!_ptr_vector)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     return d_vector_common_erase(_ptr_vector->elements,
@@ -790,11 +900,11 @@ Parameter(s):
   _start:      starting index (supports negative indexing)
   _end:        ending index, inclusive (supports negative indexing)
 Return:
-  A boolean value corresponding to either:
-  - true, if the pointers were successfully removed, or
-  - false, if indices are invalid or _ptr_vector is NULL.
+  D_CONTAINER_STATUS_OK if the pointers were removed; NULL_ARGUMENT if
+  _ptr_vector is NULL; INVALID_ARGUMENT if an argument is outside its domain;
+  INDEX_RANGE if an index or a range is past the end.
 */
-bool d_ptr_vector_erase_range(
+dj_container_status_t d_ptr_vector_erase_range(
     struct dj_ptr_vector* _ptr_vector,
     dj_index              _start,
     dj_index              _end
@@ -802,7 +912,7 @@ bool d_ptr_vector_erase_range(
 {
     if (!_ptr_vector)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     return d_vector_common_erase_range(_ptr_vector->elements,
@@ -819,42 +929,61 @@ d_ptr_vector_remove
 Parameter(s):
   _ptr_vector: pointer to the `dj_ptr_vector` to modify
   _index:      index of pointer to remove (supports negative indexing)
+  _out:        receives the result; must not be NULL.
 Return:
-  The removed pointer value, or NULL if index is invalid or _ptr_vector is NULL.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the removed pointer;
+  NULL_ARGUMENT if _ptr_vector or _out is NULL; INVALID_ARGUMENT if an
+  argument is outside its domain; INDEX_RANGE if an index or a range is past
+  the end. On a failure, *_out is NULL.
 */
-void* d_ptr_vector_remove(
+dj_container_status_t d_ptr_vector_remove(
     struct dj_ptr_vector* _ptr_vector,
-    dj_index              _index
+    dj_index              _index,
+    void**                _out
 )
 {
-    size_t actual_idx;
-    void*  result;
+    dj_container_status_t status;
+    size_t                actual_idx;
+    void*                 result;
 
-    if ( (!_ptr_vector)            ||
-         (_ptr_vector->count == 0) )
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    if (!_ptr_vector)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // no elements: no index is in range
+    if (_ptr_vector->count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     // convert negative index to positive
     if (!d_index_convert_safe(_index, _ptr_vector->count, &actual_idx))
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     // save the pointer before erasing
     result = _ptr_vector->elements[actual_idx];
 
     // erase the element
-    if (!d_vector_common_erase(_ptr_vector->elements,
-                               &_ptr_vector->count,
-                               sizeof(void*),
-                               (dj_index)actual_idx))
+    status = d_vector_common_erase(_ptr_vector->elements, &_ptr_vector->count, sizeof(void*), (dj_index)actual_idx);
+
+    if (d_container_failed(status))
     {
-        return NULL;
+        return status;
     }
 
-    return result;
+    *_out = result;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -892,38 +1021,37 @@ Parameter(s):
   _source:     pointer to array of pointers to append
   _count:      number of pointers to append
 Return:
-  A boolean value corresponding to either:
-  - true, if the pointers were successfully appended, or
-  - false, if reallocation failed or parameters are invalid.
+  D_CONTAINER_STATUS_OK if the pointers were appended; NULL_ARGUMENT if
+  _ptr_vector is NULL; INVALID_ARGUMENT if an argument is outside its domain;
+  NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a count
+  does not fit.
 */
-bool d_ptr_vector_append(
+dj_container_status_t d_ptr_vector_append(
     struct dj_ptr_vector* _ptr_vector,
     const void**          _source,
     size_t                _count
 )
 {
-    void* elements;
+    dj_container_status_t status;
+    void*                 elements;
 
     if (!_ptr_vector)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     elements = (void*)_ptr_vector->elements;
 
-    if (!d_vector_common_append_elements(&elements,
-                                         &_ptr_vector->count,
-                                         &_ptr_vector->capacity,
-                                         sizeof(void*),
-                                         _source,
-                                         _count))
+    status = d_vector_common_append_elements(&elements, &_ptr_vector->count, &_ptr_vector->capacity, sizeof(void*), _source, _count);
+
+    if (d_container_failed(status))
     {
-        return D_FAILURE;
+        return status;
     }
 
     _ptr_vector->elements = (void**)elements;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -934,11 +1062,12 @@ Parameter(s):
   _destination: pointer to the destination `dj_ptr_vector`
   _source:      pointer to the source `dj_ptr_vector` to append from
 Return:
-  A boolean value corresponding to either:
-  - true, if all pointers were successfully appended, or
-  - false, if reallocation failed or parameters are invalid.
+  D_CONTAINER_STATUS_OK if all pointers were appended; NULL_ARGUMENT if
+  _destination or _source is NULL; INVALID_ARGUMENT if an argument is outside
+  its domain; NO_MEMORY if an allocation fails; OVERFLOW if a size computed
+  from a count does not fit.
 */
-bool d_ptr_vector_append_vector(
+dj_container_status_t d_ptr_vector_append_vector(
     struct dj_ptr_vector*       _destination,
     const struct dj_ptr_vector* _source
 )
@@ -946,7 +1075,7 @@ bool d_ptr_vector_append_vector(
     if ( (!_destination) ||
          (!_source) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     return d_ptr_vector_append(_destination,
@@ -963,38 +1092,37 @@ Parameter(s):
   _source:     pointer to array of pointers to prepend
   _count:      number of pointers to prepend
 Return:
-  A boolean value corresponding to either:
-  - true, if the pointers were successfully prepended, or
-  - false, if reallocation failed or parameters are invalid.
+  D_CONTAINER_STATUS_OK if the pointers were prepended; NULL_ARGUMENT if
+  _ptr_vector is NULL; INVALID_ARGUMENT if an argument is outside its domain;
+  INDEX_RANGE if an index or a range is past the end; NO_MEMORY if an
+  allocation fails; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_ptr_vector_prepend(
+dj_container_status_t d_ptr_vector_prepend(
     struct dj_ptr_vector* _ptr_vector,
     const void**          _source,
     size_t                _count
 )
 {
-    void* elements;
+    dj_container_status_t status;
+    void*                 elements;
 
     if (!_ptr_vector)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     elements = (void*)_ptr_vector->elements;
 
-    if (!d_vector_common_prepend_elements(&elements,
-                                          &_ptr_vector->count,
-                                          &_ptr_vector->capacity,
-                                          sizeof(void*),
-                                          _source,
-                                          _count))
+    status = d_vector_common_prepend_elements(&elements, &_ptr_vector->count, &_ptr_vector->capacity, sizeof(void*), _source, _count);
+
+    if (d_container_failed(status))
     {
-        return D_FAILURE;
+        return status;
     }
 
     _ptr_vector->elements = (void**)elements;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1005,11 +1133,13 @@ Parameter(s):
   _destination: pointer to the destination `dj_ptr_vector`
   _source:      pointer to the source `dj_ptr_vector` to prepend from
 Return:
-  A boolean value corresponding to either:
-  - true, if all pointers were successfully prepended, or
-  - false, if reallocation failed or parameters are invalid.
+  D_CONTAINER_STATUS_OK if all pointers were prepended; NULL_ARGUMENT if
+  _destination or _source is NULL; INVALID_ARGUMENT if an argument is outside
+  its domain; INDEX_RANGE if an index or a range is past the end; NO_MEMORY
+  if an allocation fails; OVERFLOW if a size computed from a count does not
+  fit.
 */
-bool d_ptr_vector_prepend_vector(
+dj_container_status_t d_ptr_vector_prepend_vector(
     struct dj_ptr_vector*       _destination,
     const struct dj_ptr_vector* _source
 )
@@ -1017,7 +1147,7 @@ bool d_ptr_vector_prepend_vector(
     if ( (!_destination) ||
          (!_source) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     return d_ptr_vector_prepend(_destination,
@@ -1039,36 +1169,36 @@ Parameter(s):
   _ptr_vector: pointer to the `dj_ptr_vector` to resize
   _new_count:  new number of pointers
 Return:
-  A boolean value corresponding to either:
-  - true, if resize was successful, or
-  - false, if reallocation failed or _ptr_vector is NULL.
+  D_CONTAINER_STATUS_OK if resize was successful; NULL_ARGUMENT if
+  _ptr_vector is NULL; INVALID_ARGUMENT if an argument is outside its domain;
+  NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a count
+  does not fit.
 */
-bool d_ptr_vector_resize(
+dj_container_status_t d_ptr_vector_resize(
     struct dj_ptr_vector* _ptr_vector,
     size_t                _new_count
 )
 {
-    void* elements;
+    dj_container_status_t status;
+    void*                 elements;
 
     if (!_ptr_vector)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     elements = (void*)_ptr_vector->elements;
 
-    if (!d_vector_common_resize(&elements,
-                                &_ptr_vector->count,
-                                &_ptr_vector->capacity,
-                                sizeof(void*),
-                                _new_count))
+    status = d_vector_common_resize(&elements, &_ptr_vector->count, &_ptr_vector->capacity, sizeof(void*), _new_count);
+
+    if (d_container_failed(status))
     {
-        return D_FAILURE;
+        return status;
     }
 
     _ptr_vector->elements = (void**)elements;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1081,38 +1211,37 @@ Parameter(s):
   _new_count:  new number of pointers
   _fill_value: pointer value to fill new slots with
 Return:
-  A boolean value corresponding to either:
-  - true, if resize was successful, or
-  - false, if reallocation failed or _ptr_vector is NULL.
+  D_CONTAINER_STATUS_OK if resize was successful; NULL_ARGUMENT if
+  _ptr_vector is NULL; INVALID_ARGUMENT if an argument is outside its domain;
+  NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a count
+  does not fit.
 */
-bool d_ptr_vector_resize_fill(
+dj_container_status_t d_ptr_vector_resize_fill(
     struct dj_ptr_vector* _ptr_vector,
     size_t                _new_count,
     void*                 _fill_value
 )
 {
-    void* elements;
+    dj_container_status_t status;
+    void*                 elements;
 
     if (!_ptr_vector)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     elements = (void*)_ptr_vector->elements;
 
-    if (!d_vector_common_resize_fill(&elements,
-                                     &_ptr_vector->count,
-                                     &_ptr_vector->capacity,
-                                     sizeof(void*),
-                                     _new_count,
-                                     &_fill_value))
+    status = d_vector_common_resize_fill(&elements, &_ptr_vector->count, &_ptr_vector->capacity, sizeof(void*), _new_count, &_fill_value);
+
+    if (d_container_failed(status))
     {
-        return D_FAILURE;
+        return status;
     }
 
     _ptr_vector->elements = (void**)elements;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -1127,28 +1256,46 @@ d_ptr_vector_at
 Parameter(s):
   _ptr_vector: pointer to the `dj_ptr_vector` to access
   _index:      index of pointer to retrieve (supports negative indexing)
+  _out:        receives the result; must not be NULL.
 Return:
-  The pointer at the specified index, or NULL if index is invalid.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the pointer at the specified
+  index; NULL_ARGUMENT if _ptr_vector or _out is NULL; INDEX_RANGE if an
+  index or a range is past the end. On a failure, *_out is NULL.
 */
-void* d_ptr_vector_at(
+dj_container_status_t d_ptr_vector_at(
     const struct dj_ptr_vector* _ptr_vector,
-    dj_index                    _index
+    dj_index                    _index,
+    void**                      _out
 )
 {
     size_t actual_idx;
 
-    if ( (!_ptr_vector) ||
-         (_ptr_vector->count == 0) )
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    if (!_ptr_vector)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // no elements: no index is in range
+    if (_ptr_vector->count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     if (!d_index_convert_safe(_index, _ptr_vector->count, &actual_idx))
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
-    return _ptr_vector->elements[actual_idx];
+    *_out = _ptr_vector->elements[actual_idx];
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1157,20 +1304,37 @@ d_ptr_vector_front
 
 Parameter(s):
   _ptr_vector: pointer to the `dj_ptr_vector` to access
+  _out:        receives the result; must not be NULL.
 Return:
-  The first pointer, or NULL if the vector is empty or NULL.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the first pointer;
+  NULL_ARGUMENT if _ptr_vector or _out is NULL; EMPTY if there is no element
+  to give back. On a failure, *_out is NULL.
 */
-void* d_ptr_vector_front(
-    const struct dj_ptr_vector* _ptr_vector
+dj_container_status_t d_ptr_vector_front(
+    const struct dj_ptr_vector* _ptr_vector,
+    void**                      _out
 )
 {
-    if ( (!_ptr_vector) ||
-         (_ptr_vector->count == 0) )
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    return _ptr_vector->elements[0];
+    *_out = NULL;
+
+    if (!_ptr_vector)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (_ptr_vector->count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_EMPTY);
+    }
+
+    *_out = _ptr_vector->elements[0];
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1179,20 +1343,37 @@ d_ptr_vector_back
 
 Parameter(s):
   _ptr_vector: pointer to the `dj_ptr_vector` to access
+  _out:        receives the result; must not be NULL.
 Return:
-  The last pointer, or NULL if the vector is empty or NULL.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the last pointer;
+  NULL_ARGUMENT if _ptr_vector or _out is NULL; EMPTY if there is no element
+  to give back. On a failure, *_out is NULL.
 */
-void* d_ptr_vector_back(
-    const struct dj_ptr_vector* _ptr_vector
+dj_container_status_t d_ptr_vector_back(
+    const struct dj_ptr_vector* _ptr_vector,
+    void**                      _out
 )
 {
-    if ( (!_ptr_vector) ||
-         (_ptr_vector->count == 0) )
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    return _ptr_vector->elements[_ptr_vector->count - 1];
+    *_out = NULL;
+
+    if (!_ptr_vector)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (_ptr_vector->count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_EMPTY);
+    }
+
+    *_out = _ptr_vector->elements[_ptr_vector->count - 1];
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1201,15 +1382,31 @@ d_ptr_vector_data
 
 Parameter(s):
   _ptr_vector: pointer to the `dj_ptr_vector` to access
+  _out:        receives the result; must not be NULL.
 Return:
-  Pointer to the underlying void** array, or NULL if _ptr_vector is NULL.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the underlying void** array;
+  NULL_ARGUMENT if _ptr_vector or _out is NULL. On a failure, *_out is NULL.
 */
-void** d_ptr_vector_data(
-    const struct dj_ptr_vector* _ptr_vector
+dj_container_status_t d_ptr_vector_data(
+    const struct dj_ptr_vector* _ptr_vector,
+    void***                     _out
 )
 {
-    return _ptr_vector ? _ptr_vector->elements :
-                         NULL;
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    if (!_ptr_vector)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = _ptr_vector->elements;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1219,15 +1416,26 @@ d_ptr_vector_get
 Parameter(s):
   _ptr_vector: pointer to the `dj_ptr_vector` to access
   _index:      index of pointer to retrieve (supports negative indexing)
+  _out:        receives the result; must not be NULL.
 Return:
-  The pointer at the specified index, or NULL if index is invalid.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the pointer at the specified
+  index; NULL_ARGUMENT if _out is NULL; INDEX_RANGE if an index or a range is
+  past the end. On a failure, *_out is NULL.
 */
-void* d_ptr_vector_get(
+dj_container_status_t d_ptr_vector_get(
     const struct dj_ptr_vector* _ptr_vector,
-    dj_index                    _index
+    dj_index                    _index,
+    void**                      _out
 )
 {
-    return d_ptr_vector_at(_ptr_vector, _index);
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    return d_ptr_vector_at(_ptr_vector, _index, _out);
 }
 
 /*
@@ -1239,11 +1447,10 @@ Parameter(s):
   _index:      index of pointer to set (supports negative indexing)
   _value:      new pointer value to assign
 Return:
-  A boolean value corresponding to either:
-  - true, if the pointer was successfully set, or
-  - false, if index is invalid or _ptr_vector is NULL.
+  D_CONTAINER_STATUS_OK if the pointer was set; NULL_ARGUMENT if _ptr_vector
+  is NULL; INDEX_RANGE if an index or a range is past the end.
 */
-bool d_ptr_vector_set(
+dj_container_status_t d_ptr_vector_set(
     struct dj_ptr_vector* _ptr_vector,
     dj_index              _index,
     void*                 _value
@@ -1251,20 +1458,25 @@ bool d_ptr_vector_set(
 {
     size_t actual_idx;
 
-    if ( (!_ptr_vector)            ||
-         (_ptr_vector->count == 0) )
+    if (!_ptr_vector)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // no elements: no index is in range
+    if (_ptr_vector->count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     if (!d_index_convert_safe(_index, _ptr_vector->count, &actual_idx))
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     _ptr_vector->elements[actual_idx] = _value;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -1279,15 +1491,21 @@ d_ptr_vector_is_empty
 Parameter(s):
   _ptr_vector: pointer to the `dj_ptr_vector` to query
 Return:
-  A boolean value corresponding to either:
-  - true, if the vector is empty or NULL, or
-  - false, if the vector contains pointers.
+  D_CONTAINER_STATUS_OK if the vector is empty; NO if not; NULL_ARGUMENT if
+  _ptr_vector is NULL.
 */
-bool d_ptr_vector_is_empty(
+dj_container_status_t d_ptr_vector_is_empty(
     const struct dj_ptr_vector* _ptr_vector
 )
 {
-    return (!_ptr_vector) || (_ptr_vector->count == 0);
+    if (!_ptr_vector)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    return d_container_status_of((_ptr_vector->count == 0)
+                                     ? D_CONTAINER_STATUS_OK
+                                     : D_CONTAINER_STATUS_NO);
 }
 
 /*
@@ -1297,17 +1515,16 @@ d_ptr_vector_is_full
 Parameter(s):
   _ptr_vector: pointer to the `dj_ptr_vector` to query
 Return:
-  A boolean value corresponding to either:
-  - true, if count equals capacity, or
-  - false, if there is available capacity or _ptr_vector is NULL.
+  D_CONTAINER_STATUS_OK if count equals capacity; NO if not; NULL_ARGUMENT if
+  _ptr_vector is NULL.
 */
-bool d_ptr_vector_is_full(
+dj_container_status_t d_ptr_vector_is_full(
     const struct dj_ptr_vector* _ptr_vector
 )
 {
     if (!_ptr_vector)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     return d_vector_common_is_full(_ptr_vector->count, _ptr_vector->capacity);
@@ -1358,32 +1575,49 @@ Parameter(s):
   _ptr_vector: pointer to the `dj_ptr_vector` to search
   _value:      pointer to value to search for
   _comparator: function to compare pointed-to values
+  _out:        receives the position; must not be NULL.
 Return:
-  Index of first occurrence, or -1 if not found or parameters are invalid.
+  D_CONTAINER_STATUS_OK, with *_out the index of the first occurrence; NO if
+  not found; NULL_ARGUMENT if _ptr_vector, _comparator or _out is NULL. On a
+  failure or NO, *_out is 0.
 */
-ssize_t d_ptr_vector_find(
+dj_container_status_t d_ptr_vector_find(
     const struct dj_ptr_vector* _ptr_vector,
     const void*                 _value,
-    fn_comparator               _comparator
+    fn_comparator               _comparator,
+    size_t*                     _out
 )
 {
     size_t i;
 
-    if ( (!_ptr_vector)  ||
-         (!_comparator) )
+    if (!_out)
     {
-        return -1;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = 0;
+
+    if (!_ptr_vector)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_comparator)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     for (i = 0; i < _ptr_vector->count; i++)
     {
         if (_comparator(_ptr_vector->elements[i], _value) == 0)
         {
-            return (ssize_t)i;
+            *_out = (size_t)i;
+
+            return d_container_status_of(D_CONTAINER_STATUS_OK);
         }
     }
 
-    return -1;
+    return d_container_status_of(D_CONTAINER_STATUS_NO);
 }
 
 /*
@@ -1394,33 +1628,54 @@ Parameter(s):
   _ptr_vector: pointer to the `dj_ptr_vector` to search
   _value:      pointer to value to search for
   _comparator: function to compare pointed-to values
+  _out:        receives the position; must not be NULL.
 Return:
-  Index of last occurrence, or -1 if not found or parameters are invalid.
+  D_CONTAINER_STATUS_OK, with *_out the index of the last occurrence; NO if
+  not found; NULL_ARGUMENT if _ptr_vector, _comparator or _out is NULL. On a
+  failure or NO, *_out is 0.
 */
-ssize_t d_ptr_vector_find_last(
+dj_container_status_t d_ptr_vector_find_last(
     const struct dj_ptr_vector* _ptr_vector,
     const void*                 _value,
-    fn_comparator               _comparator
+    fn_comparator               _comparator,
+    size_t*                     _out
 )
 {
     size_t i;
 
-    if ( (!_ptr_vector)            ||
-         (!_comparator)            ||
-         (_ptr_vector->count == 0) )
+    if (!_out)
     {
-        return -1;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = 0;
+
+    if (!_ptr_vector)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_comparator)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (_ptr_vector->count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
     for (i = _ptr_vector->count; i > 0; i--)
     {
         if (_comparator(_ptr_vector->elements[i - 1], _value) == 0)
         {
-            return (ssize_t)(i - 1);
+            *_out = (size_t)(i - 1);
+
+            return d_container_status_of(D_CONTAINER_STATUS_OK);
         }
     }
 
-    return -1;
+    return d_container_status_of(D_CONTAINER_STATUS_NO);
 }
 
 /*
@@ -1430,30 +1685,43 @@ d_ptr_vector_find_ptr
 Parameter(s):
   _ptr_vector: pointer to the `dj_ptr_vector` to search
   _ptr:        pointer to search for (by identity)
+  _out:        receives the position; must not be NULL.
 Return:
-  Index of first occurrence, or -1 if not found or _ptr_vector is NULL.
+  D_CONTAINER_STATUS_OK, with *_out the index of the first occurrence; NO if
+  not found; NULL_ARGUMENT if _ptr_vector or _out is NULL. On a failure or
+  NO, *_out is 0.
 */
-ssize_t d_ptr_vector_find_ptr(
+dj_container_status_t d_ptr_vector_find_ptr(
     const struct dj_ptr_vector* _ptr_vector,
-    const void*                 _ptr
+    const void*                 _ptr,
+    size_t*                     _out
 )
 {
     size_t i;
 
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = 0;
+
     if (!_ptr_vector)
     {
-        return -1;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     for (i = 0; i < _ptr_vector->count; i++)
     {
         if (_ptr_vector->elements[i] == _ptr)
         {
-            return (ssize_t)i;
+            *_out = (size_t)i;
+
+            return d_container_status_of(D_CONTAINER_STATUS_OK);
         }
     }
 
-    return -1;
+    return d_container_status_of(D_CONTAINER_STATUS_NO);
 }
 
 /*
@@ -1465,17 +1733,18 @@ Parameter(s):
   _value:      pointer to value to search for
   _comparator: function to compare pointed-to values
 Return:
-  A boolean value corresponding to either:
-  - true, if the value was found, or
-  - false, if the value was not found or parameters are invalid.
+  D_CONTAINER_STATUS_OK if the value was found; NO if not; NULL_ARGUMENT if a
+  required pointer is NULL.
 */
-bool d_ptr_vector_contains(
+dj_container_status_t d_ptr_vector_contains(
     const struct dj_ptr_vector* _ptr_vector,
     const void*                 _value,
     fn_comparator               _comparator
 )
 {
-    return (d_ptr_vector_find(_ptr_vector, _value, _comparator) != -1);
+    size_t found_index;
+
+    return d_ptr_vector_find(_ptr_vector, _value, _comparator, &found_index);
 }
 
 /*
@@ -1486,16 +1755,17 @@ Parameter(s):
   _ptr_vector: pointer to the `dj_ptr_vector` to search
   _ptr:        pointer to search for (by identity)
 Return:
-  A boolean value corresponding to either:
-  - true, if the pointer was found, or
-  - false, if the pointer was not found or _ptr_vector is NULL.
+  D_CONTAINER_STATUS_OK if the pointer was found; NO if not; NULL_ARGUMENT if
+  a required pointer is NULL.
 */
-bool d_ptr_vector_contains_ptr(
+dj_container_status_t d_ptr_vector_contains_ptr(
     const struct dj_ptr_vector* _ptr_vector,
     const void*                 _ptr
 )
 {
-    return (d_ptr_vector_find_ptr(_ptr_vector, _ptr) != -1);
+    size_t found_index;
+
+    return d_ptr_vector_find_ptr(_ptr_vector, _ptr, &found_index);
 }
 
 /*
@@ -1551,11 +1821,10 @@ Parameter(s):
   _index_a:    index of first pointer (supports negative indexing)
   _index_b:    index of second pointer (supports negative indexing)
 Return:
-  A boolean value corresponding to either:
-  - true, if swap was successful, or
-  - false, if indices are invalid or _ptr_vector is NULL.
+  D_CONTAINER_STATUS_OK if swap was successful; NULL_ARGUMENT if _ptr_vector
+  is NULL; INDEX_RANGE if an index or a range is past the end.
 */
-bool d_ptr_vector_swap(
+dj_container_status_t d_ptr_vector_swap(
     struct dj_ptr_vector* _ptr_vector,
     dj_index              _index_a,
     dj_index              _index_b
@@ -1565,29 +1834,34 @@ bool d_ptr_vector_swap(
     size_t idx_b;
     void*  temp;
 
-    if ( (!_ptr_vector)            ||
-         (_ptr_vector->count == 0) )
+    if (!_ptr_vector)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // no elements: no index is in range
+    if (_ptr_vector->count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     if ( (!d_index_convert_safe(_index_a, _ptr_vector->count, &idx_a)) ||
          (!d_index_convert_safe(_index_b, _ptr_vector->count, &idx_b)) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     // same index: no swap needed
     if (idx_a == idx_b)
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     temp = _ptr_vector->elements[idx_a];
     _ptr_vector->elements[idx_a] = _ptr_vector->elements[idx_b];
     _ptr_vector->elements[idx_b] = temp;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1597,17 +1871,17 @@ d_ptr_vector_reverse
 Parameter(s):
   _ptr_vector: pointer to the `dj_ptr_vector` to reverse
 Return:
-  A boolean value corresponding to either:
-  - true, if reverse was successful, or
-  - false, if _ptr_vector is NULL.
+  D_CONTAINER_STATUS_OK if reverse was successful; NULL_ARGUMENT if
+  _ptr_vector is NULL; INVALID_ARGUMENT if an argument is outside its domain;
+  NO_MEMORY if an allocation fails.
 */
-bool d_ptr_vector_reverse(
+dj_container_status_t d_ptr_vector_reverse(
     struct dj_ptr_vector* _ptr_vector
 )
 {
     if (!_ptr_vector)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     return d_array_common_reverse(_ptr_vector->elements,
@@ -1653,11 +1927,11 @@ Parameter(s):
   _destination:   pointer to destination buffer
   _dest_capacity: capacity of destination buffer (in pointers)
 Return:
-  A boolean value corresponding to either:
-  - true, if copy was successful, or
-  - false, if destination is too small or parameters are invalid.
+  D_CONTAINER_STATUS_OK if copy was successful; NULL_ARGUMENT if _ptr_vector
+  or _destination is NULL; INVALID_ARGUMENT if an argument is outside its
+  domain; INDEX_RANGE if an index or a range is past the end.
 */
-bool d_ptr_vector_copy_to(
+dj_container_status_t d_ptr_vector_copy_to(
     const struct dj_ptr_vector* _ptr_vector,
     void**                      _destination,
     size_t                      _dest_capacity
@@ -1666,7 +1940,7 @@ bool d_ptr_vector_copy_to(
     if ( (!_ptr_vector)  ||
          (!_destination) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     return d_vector_common_copy_to(_ptr_vector->elements,

@@ -20,15 +20,23 @@ structure optimized to occupy minimal space.
 
 Parameter(s):
   none
+  _out: receives the result; must not be NULL.
 Return:
-  A `struct dj_min_stack` pointer corresponding to either:
-  1. an address in memory corresponding to the newly-initialized `struct
-     dj_min_stack`, if memory allocation was successful, or
-  2. NULL, if memory allocation was unsuccessful.
+  D_CONTAINER_STATUS_OK, with *_out set; NULL_ARGUMENT if _out is NULL. On a
+  failure, *_out is NULL.
 */
-struct dj_min_stack* d_min_stack_new(void)
+dj_container_status_t d_min_stack_new(
+    struct dj_min_stack** _out
+)
 {
     struct dj_min_stack* new_min_stack = malloc(sizeof(struct dj_min_stack));
+
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
 
     // ensure that memory allocation was successful
     if (new_min_stack)
@@ -36,7 +44,9 @@ struct dj_min_stack* d_min_stack_new(void)
         new_min_stack->top = NULL;
     }
 
-    return new_min_stack;
+    *_out = new_min_stack;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -88,16 +98,37 @@ first-out) principle.
 
 Parameter(s):
   _min_stack: the stack whose top element is being returned
+  _out:       receives the result; must not be NULL.
 Return:
-  a pointer to the value on the top of the stack, or NULL if stack is empty or NULL
+  D_CONTAINER_STATUS_OK, with *_out pointing to the value on the top of the
+  stack; NULL_ARGUMENT if _min_stack or _out is NULL; EMPTY if there is no
+  element to give back. On a failure, *_out is NULL.
 */
-void* d_min_stack_peek(
-    struct dj_min_stack* _min_stack
+dj_container_status_t d_min_stack_peek(
+    struct dj_min_stack* _min_stack,
+    void**               _out
 )
 {
-    return ( (_min_stack) && (_min_stack->top) )
-           ? _min_stack->top->value
-           : NULL;
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    if (!_min_stack)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_min_stack->top)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_EMPTY);
+    }
+
+    *_out = _min_stack->top->value;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -107,29 +138,36 @@ d_min_stack_pop
 Parameter(s):
   _min_stack: the `dj_min_stack` being modified by this operation by having the
               top element removed.
+  _out:       receives the result; must not be NULL.
 Return:
-  A `void` pointer corresponding to either:
-  - a memory address pointing to the value assigned to the top-most node that
-    was removed by this operation (if `_min_stack` was non-NULL and non-empty),
-    or
-  - NULL, if any of the following is true:
-    1. the given `dj_min_stack` was NULL, or
-    2. the given `dj_min_stack` was empty, or
-    3. the given `dj_min_stack` was non-NULL and non-empty, but the value of
-       the node removed was itself NULL.
+  D_CONTAINER_STATUS_OK, with *_out set; NULL_ARGUMENT if _min_stack or _out
+  is NULL; EMPTY if there is no element to give back. On a failure, *_out is
+  NULL.
 */
-void* d_min_stack_pop(
-    struct dj_min_stack* _min_stack
+dj_container_status_t d_min_stack_pop(
+    struct dj_min_stack* _min_stack,
+    void**               _out
 )
 {
     struct dj_linked_node* node;
     void* value;
 
-    // required that parameter is a non-NULL reference to a non-empty min stack
-    if ( (!_min_stack) ||
-         (!_min_stack->top) )
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    // required that parameter is a non-NULL reference to a non-empty min stack
+    if (!_min_stack)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_min_stack->top)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_EMPTY);
     }
 
     // store node
@@ -144,7 +182,9 @@ void* d_min_stack_pop(
     // free memory associated with redundant node
     d_linked_node_free(node);
 
-    return value;
+    *_out = value;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -154,40 +194,50 @@ d_min_stack_push
 Parameter(s):
   _value:     a pointer to a value being added to the top of the `dj_min_stack`.
   _min_stack: the `dj_min_stack` being modified by this operation.
+  _out:       receives the result; must not be NULL.
 Return:
-  A `void` pointer corresponding to either:
-  1. the memory address pointed to by `_value`, if the `push` operation was
-     successful, or
-  2. NULL, if memory allocation was unsuccessful.
+  D_CONTAINER_STATUS_OK, with *_out set; NULL_ARGUMENT if _min_stack or _out
+  is NULL. On a failure, *_out is NULL.
 */
-void* d_min_stack_push(
+dj_container_status_t d_min_stack_push(
     struct dj_min_stack* _min_stack,
-    void*                _value
+    void*                _value,
+    void**               _out
 )
 {
+    dj_container_status_t  status;
     struct dj_linked_node* new_node;
+
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
 
     // _min_stack cannot be null
     if (!_min_stack)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     //   attempt to allocate and initialize a new `dj_linked_node` with the
     // value provided and linked to the current top
-    new_node = d_linked_node_new(_value, _min_stack->top);
+    status = d_linked_node_new(_value, _min_stack->top, &new_node);
 
     // ensure allocation of new `dj_linked_node` allocation was successful
-    if (!new_node)
+    if (d_container_failed(status))
     {
-        return NULL;
+        return status;
     }
 
     // make the top of `_min_stack` the new node, linked to the previous top
     _min_stack->top = new_node;
 
     // return the original value
-    return _value;
+    *_out = _value;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*

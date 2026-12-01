@@ -34,6 +34,7 @@ bool d_tests_registry_get(
     struct dj_registry* reg;
     struct test_row    row;
     struct test_row*   found;
+    void*              got;
 
     d_test_suite_test(_suite, "registry_get");
 
@@ -42,23 +43,23 @@ bool d_tests_registry_get(
     // test 1: NULL registry
     result = D_TEST_CHECK_MSG(_suite,
                               "get_null_reg",
-                              d_registry_get(NULL, "key") == NULL,
+                              d_container_code(d_registry_get(NULL, "key", &got)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL registry should return NULL") && result;
 
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {
         // test 2: NULL key
         result = D_TEST_CHECK_MSG(_suite,
                                   "get_null_key",
-                                  d_registry_get(reg, NULL) == NULL,
+                                  d_container_code(d_registry_get(reg, NULL, &got)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL key should return NULL") && result;
 
         // test 3: empty registry
         result = D_TEST_CHECK_MSG(_suite,
                                   "get_empty",
-                                  d_registry_get(reg, "missing") == NULL,
+                                  d_container_code(d_registry_get(reg, "missing", &got)) == D_CONTAINER_STATUS_NO,
                                   "Empty registry lookup should return NULL") && result;
 
         // add rows
@@ -75,7 +76,7 @@ bool d_tests_registry_get(
         d_registry_add(reg, &row);
 
         // test 4: find by canonical key
-        found = (struct test_row*)d_registry_get(reg, "alpha");
+        (void)d_registry_get(reg, "alpha", (void**)&found);
         result = D_TEST_CHECK_MSG(_suite,
                                   "get_canonical",
                                   found != NULL && found->value == 100,
@@ -84,12 +85,12 @@ bool d_tests_registry_get(
         // test 5: not found
         result = D_TEST_CHECK_MSG(_suite,
                                   "get_not_found",
-                                  d_registry_get(reg, "omega") == NULL,
+                                  d_container_code(d_registry_get(reg, "omega", &got)) == D_CONTAINER_STATUS_NO,
                                   "'omega' should not be found") && result;
 
         // test 6: find by alias
         d_registry_add_alias(reg, "beta", "b");
-        found = (struct test_row*)d_registry_get(reg, "b");
+        (void)d_registry_get(reg, "b", (void**)&found);
         result = D_TEST_CHECK_MSG(_suite,
                                   "get_alias",
                                   found != NULL && found->value == 200,
@@ -99,7 +100,7 @@ bool d_tests_registry_get(
         reg->flags |= (uint8_t)D_REGISTRY_FLAG_CASE_INSENSITIVE;
         d_registry_sort_lookup(reg);
 
-        found = (struct test_row*)d_registry_get(reg, "GAMMA");
+        (void)d_registry_get(reg, "GAMMA", (void**)&found);
         result = D_TEST_CHECK_MSG(_suite,
                                   "get_nocase",
                                   found != NULL && found->value == 300,
@@ -111,16 +112,16 @@ bool d_tests_registry_get(
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "get_case_sensitive",
-                                  d_registry_get(reg, "GAMMA") == NULL,
+                                  d_container_code(d_registry_get(reg, "GAMMA", &got)) == D_CONTAINER_STATUS_NO,
                                   "Case-sensitive 'GAMMA' should not find 'gamma'") && result;
 
         // test 9: returned pointer is mutable
-        found = (struct test_row*)d_registry_get(reg, "alpha");
+        (void)d_registry_get(reg, "alpha", (void**)&found);
 
         if (found)
         {
             found->value = 999;
-            found = (struct test_row*)d_registry_get(reg, "alpha");
+            (void)d_registry_get(reg, "alpha", (void**)&found);
 
             result = D_TEST_CHECK_MSG(_suite,
                                       "get_mutable",

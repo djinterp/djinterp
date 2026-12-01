@@ -40,14 +40,14 @@ bool d_tests_vector_common_reserve(
     capacity = 10;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "reserve_null_elements",
-                                d_vector_common_reserve(NULL, 5, &capacity, sizeof(int), 20) == D_FAILURE,
+                                d_container_code(d_vector_common_reserve(NULL, 5, &capacity, sizeof(int), 20)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                 "NULL elements pointer should return D_FAILURE") && result;
 
     // test 2: NULL capacity pointer should fail
     elements = malloc(10 * sizeof(int));
     result   = D_TEST_CHECK_MSG(_suite,
                                 "reserve_null_capacity",
-                                d_vector_common_reserve(&elements, 5, NULL, sizeof(int), 20) == D_FAILURE,
+                                d_container_code(d_vector_common_reserve(&elements, 5, NULL, sizeof(int), 20)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                 "NULL capacity pointer should return D_FAILURE") && result;
 
     free(elements);
@@ -57,7 +57,7 @@ bool d_tests_vector_common_reserve(
     capacity = 10;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "reserve_zero_element_size",
-                                d_vector_common_reserve(&elements, 5, &capacity, 0, 20) == D_FAILURE,
+                                d_container_code(d_vector_common_reserve(&elements, 5, &capacity, 0, 20)) == D_CONTAINER_STATUS_INVALID_ARGUMENT,
                                 "Zero element_size should return D_FAILURE") && result;
 
     free(elements);
@@ -67,7 +67,7 @@ bool d_tests_vector_common_reserve(
     capacity = 20;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "reserve_no_op_success",
-                                d_vector_common_reserve(&elements, 5, &capacity, sizeof(int), 10) == D_SUCCESS,
+                                d_container_ok(d_vector_common_reserve(&elements, 5, &capacity, sizeof(int), 10)),
                                 "Smaller capacity should return D_SUCCESS (no-op)") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
@@ -96,7 +96,7 @@ bool d_tests_vector_common_reserve(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "reserve_grow_success",
-                              d_vector_common_reserve(&elements, count, &capacity, sizeof(int), 50) == D_SUCCESS,
+                              d_container_ok(d_vector_common_reserve(&elements, count, &capacity, sizeof(int), 50)),
                               "Growing capacity should return D_SUCCESS") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
@@ -154,14 +154,14 @@ bool d_tests_vector_common_shrink_to_fit(
     capacity = 10;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "shrink_null_elements",
-                                d_vector_common_shrink_to_fit(NULL, 5, &capacity, sizeof(int)) == D_FAILURE,
+                                d_container_code(d_vector_common_shrink_to_fit(NULL, 5, &capacity, sizeof(int))) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                 "NULL elements pointer should return D_FAILURE") && result;
 
     // test 2: NULL capacity pointer should fail
     elements = malloc(10 * sizeof(int));
     result   = D_TEST_CHECK_MSG(_suite,
                                 "shrink_null_capacity",
-                                d_vector_common_shrink_to_fit(&elements, 5, NULL, sizeof(int)) == D_FAILURE,
+                                d_container_code(d_vector_common_shrink_to_fit(&elements, 5, NULL, sizeof(int))) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                 "NULL capacity pointer should return D_FAILURE") && result;
 
     free(elements);
@@ -171,7 +171,7 @@ bool d_tests_vector_common_shrink_to_fit(
     capacity = 10;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "shrink_zero_element_size",
-                                d_vector_common_shrink_to_fit(&elements, 5, &capacity, 0) == D_FAILURE,
+                                d_container_code(d_vector_common_shrink_to_fit(&elements, 5, &capacity, 0)) == D_CONTAINER_STATUS_INVALID_ARGUMENT,
                                 "Zero element_size should return D_FAILURE") && result;
 
     free(elements);
@@ -181,7 +181,7 @@ bool d_tests_vector_common_shrink_to_fit(
     capacity = 5;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "shrink_equal_no_op",
-                                d_vector_common_shrink_to_fit(&elements, 5, &capacity, sizeof(int)) == D_SUCCESS,
+                                d_container_ok(d_vector_common_shrink_to_fit(&elements, 5, &capacity, sizeof(int))),
                                 "Equal capacity and count should return D_SUCCESS") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
@@ -196,7 +196,7 @@ bool d_tests_vector_common_shrink_to_fit(
     capacity = 10;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "shrink_empty_success",
-                                d_vector_common_shrink_to_fit(&elements, 0, &capacity, sizeof(int)) == D_SUCCESS,
+                                d_container_ok(d_vector_common_shrink_to_fit(&elements, 0, &capacity, sizeof(int))),
                                 "Shrinking empty vector should return D_SUCCESS") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
@@ -226,7 +226,7 @@ bool d_tests_vector_common_shrink_to_fit(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "shrink_valid_success",
-                              d_vector_common_shrink_to_fit(&elements, count, &capacity, sizeof(int)) == D_SUCCESS,
+                              d_container_ok(d_vector_common_shrink_to_fit(&elements, count, &capacity, sizeof(int))),
                               "Shrinking valid vector should return D_SUCCESS") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
@@ -286,14 +286,14 @@ bool d_tests_vector_common_ensure_capacity(
     capacity = 10;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "ensure_null_elements",
-                                d_vector_common_ensure_capacity(NULL, 5, &capacity, sizeof(int), 20) == D_FAILURE,
+                                d_container_code(d_vector_common_ensure_capacity(NULL, 5, &capacity, sizeof(int), 20)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                 "NULL elements pointer should return D_FAILURE") && result;
 
     // test 2: NULL capacity pointer should fail
     elements = malloc(10 * sizeof(int));
     result   = D_TEST_CHECK_MSG(_suite,
                                 "ensure_null_capacity",
-                                d_vector_common_ensure_capacity(&elements, 5, NULL, sizeof(int), 20) == D_FAILURE,
+                                d_container_code(d_vector_common_ensure_capacity(&elements, 5, NULL, sizeof(int), 20)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                 "NULL capacity pointer should return D_FAILURE") && result;
 
     free(elements);
@@ -303,7 +303,7 @@ bool d_tests_vector_common_ensure_capacity(
     capacity = 10;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "ensure_zero_element_size",
-                                d_vector_common_ensure_capacity(&elements, 5, &capacity, 0, 20) == D_FAILURE,
+                                d_container_code(d_vector_common_ensure_capacity(&elements, 5, &capacity, 0, 20)) == D_CONTAINER_STATUS_INVALID_ARGUMENT,
                                 "Zero element_size should return D_FAILURE") && result;
 
     free(elements);
@@ -313,7 +313,7 @@ bool d_tests_vector_common_ensure_capacity(
     capacity = 20;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "ensure_sufficient_no_op",
-                                d_vector_common_ensure_capacity(&elements, 5, &capacity, sizeof(int), 10) == D_SUCCESS,
+                                d_container_ok(d_vector_common_ensure_capacity(&elements, 5, &capacity, sizeof(int), 10)),
                                 "Sufficient capacity should return D_SUCCESS (no-op)") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
@@ -328,7 +328,7 @@ bool d_tests_vector_common_ensure_capacity(
     capacity = 0;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "ensure_from_zero_success",
-                                d_vector_common_ensure_capacity(&elements, 0, &capacity, sizeof(int), 10) == D_SUCCESS,
+                                d_container_ok(d_vector_common_ensure_capacity(&elements, 0, &capacity, sizeof(int), 10)),
                                 "Growing from zero capacity should succeed") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
@@ -354,7 +354,7 @@ bool d_tests_vector_common_ensure_capacity(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "ensure_growth_factor_success",
-                              d_vector_common_ensure_capacity(&elements, count, &capacity, sizeof(int), 15) == D_SUCCESS,
+                              d_container_ok(d_vector_common_ensure_capacity(&elements, count, &capacity, sizeof(int), 15)),
                               "Growth with factor should succeed") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
@@ -417,14 +417,14 @@ bool d_tests_vector_common_grow(
     capacity = 10;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "grow_null_elements",
-                                d_vector_common_grow(NULL, 5, &capacity, sizeof(int)) == D_FAILURE,
+                                d_container_code(d_vector_common_grow(NULL, 5, &capacity, sizeof(int))) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                 "NULL elements pointer should return D_FAILURE") && result;
 
     // test 2: NULL capacity pointer should fail
     elements = malloc(10 * sizeof(int));
     result   = D_TEST_CHECK_MSG(_suite,
                                 "grow_null_capacity",
-                                d_vector_common_grow(&elements, 5, NULL, sizeof(int)) == D_FAILURE,
+                                d_container_code(d_vector_common_grow(&elements, 5, NULL, sizeof(int))) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                 "NULL capacity pointer should return D_FAILURE") && result;
 
     free(elements);
@@ -434,7 +434,7 @@ bool d_tests_vector_common_grow(
     capacity = 10;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "grow_zero_element_size",
-                                d_vector_common_grow(&elements, 5, &capacity, 0) == D_FAILURE,
+                                d_container_code(d_vector_common_grow(&elements, 5, &capacity, 0)) == D_CONTAINER_STATUS_INVALID_ARGUMENT,
                                 "Zero element_size should return D_FAILURE") && result;
 
     free(elements);
@@ -444,7 +444,7 @@ bool d_tests_vector_common_grow(
     capacity = 0;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "grow_from_zero_success",
-                                d_vector_common_grow(&elements, 0, &capacity, sizeof(int)) == D_SUCCESS,
+                                d_container_ok(d_vector_common_grow(&elements, 0, &capacity, sizeof(int))),
                                 "Growing from zero capacity should succeed") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
@@ -474,7 +474,7 @@ bool d_tests_vector_common_grow(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "grow_factor_success",
-                              d_vector_common_grow(&elements, count, &capacity, sizeof(int)) == D_SUCCESS,
+                              d_container_ok(d_vector_common_grow(&elements, count, &capacity, sizeof(int))),
                               "Growing with factor should succeed") && result;
 
     // 16 grows by the ratio, and by at least one: to 32 at the default 2/1,
@@ -537,14 +537,14 @@ bool d_tests_vector_common_maybe_shrink(
     capacity = 10;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "maybe_shrink_null_elements",
-                                d_vector_common_maybe_shrink(NULL, 1, &capacity, sizeof(int)) == D_FAILURE,
+                                d_container_code(d_vector_common_maybe_shrink(NULL, 1, &capacity, sizeof(int))) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                 "NULL elements pointer should return D_FAILURE") && result;
 
     // test 2: NULL capacity pointer should fail
     elements = malloc(10 * sizeof(int));
     result   = D_TEST_CHECK_MSG(_suite,
                                 "maybe_shrink_null_capacity",
-                                d_vector_common_maybe_shrink(&elements, 1, NULL, sizeof(int)) == D_FAILURE,
+                                d_container_code(d_vector_common_maybe_shrink(&elements, 1, NULL, sizeof(int))) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                 "NULL capacity pointer should return D_FAILURE") && result;
 
     free(elements);
@@ -554,7 +554,7 @@ bool d_tests_vector_common_maybe_shrink(
     capacity = 10;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "maybe_shrink_zero_element_size",
-                                d_vector_common_maybe_shrink(&elements, 1, &capacity, 0) == D_FAILURE,
+                                d_container_code(d_vector_common_maybe_shrink(&elements, 1, &capacity, 0)) == D_CONTAINER_STATUS_INVALID_ARGUMENT,
                                 "Zero element_size should return D_FAILURE") && result;
 
     free(elements);
@@ -565,7 +565,7 @@ bool d_tests_vector_common_maybe_shrink(
     count    = 1;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "maybe_shrink_at_min_success",
-                                d_vector_common_maybe_shrink(&elements, count, &capacity, sizeof(int)) == D_SUCCESS,
+                                d_container_ok(d_vector_common_maybe_shrink(&elements, count, &capacity, sizeof(int))),
                                 "At minimum capacity should return D_SUCCESS") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
@@ -584,7 +584,7 @@ bool d_tests_vector_common_maybe_shrink(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "maybe_shrink_above_threshold_success",
-                              d_vector_common_maybe_shrink(&elements, count, &capacity, sizeof(int)) == D_SUCCESS,
+                              d_container_ok(d_vector_common_maybe_shrink(&elements, count, &capacity, sizeof(int))),
                               "Above threshold should return D_SUCCESS") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
@@ -613,7 +613,7 @@ bool d_tests_vector_common_maybe_shrink(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "maybe_shrink_below_threshold_success",
-                              d_vector_common_maybe_shrink(&elements, count, &capacity, sizeof(int)) == D_SUCCESS,
+                              d_container_ok(d_vector_common_maybe_shrink(&elements, count, &capacity, sizeof(int))),
                               "Below threshold should return D_SUCCESS") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
@@ -806,9 +806,8 @@ bool d_tests_vector_common_next_capacity(
     capacity = 4;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "grow_at_cap",
-                                ( (d_vector_common_grow(&elements, 0,
-                                                        &capacity, big) ==
-                                   D_FAILURE) &&
+                                ( (d_container_failed(d_vector_common_grow(&elements, 0,
+                                                        &capacity, big))) &&
                                   (capacity == 4) &&
                                   (elements == &capacity) ),
                                 "grow() at the cap fails, changing nothing") &&

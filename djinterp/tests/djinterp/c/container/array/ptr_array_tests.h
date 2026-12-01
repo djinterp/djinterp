@@ -135,6 +135,9 @@ bool d_tests_ptr_array_deep_free(
 bool d_tests_ptr_array_destructor_all(
     struct dj_test_suite* _suite
 );
+bool d_tests_ptr_array_storage_all(
+    struct dj_test_suite* _suite
+);
 
 
 /******************************************************************************

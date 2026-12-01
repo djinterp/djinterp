@@ -143,7 +143,7 @@ bool d_tests_array_filter_any_match(
     // test 1: at least one even in {0..9} -> true
     result = D_TEST_CHECK_MSG(_suite,
                               "any_match_even",
-                              d_contiguous_filter_any_match(data, D_TEST_ARRAY_FILTER_DATA_SIZE, sizeof(int), d_test_af_is_even, NULL) == true,
+                              d_container_yes(d_contiguous_filter_any_match(data, D_TEST_ARRAY_FILTER_DATA_SIZE, sizeof(int), d_test_af_is_even, NULL)),
                               "any_match(is_even) on {0..9} should be true") && result;
 
     // test 2: none > 100 -> false
@@ -151,13 +151,13 @@ bool d_tests_array_filter_any_match(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "any_match_none",
-                              d_contiguous_filter_any_match(data, D_TEST_ARRAY_FILTER_DATA_SIZE, sizeof(int), d_test_af_is_greater_than, &threshold) == false,
+                              d_container_code(d_contiguous_filter_any_match(data, D_TEST_ARRAY_FILTER_DATA_SIZE, sizeof(int), d_test_af_is_greater_than, &threshold)) == D_CONTAINER_STATUS_NO,
                               "any_match(>100) on {0..9} should be false") && result;
 
     // test 3: empty array -> false
     result = D_TEST_CHECK_MSG(_suite,
                               "any_match_empty",
-                              d_contiguous_filter_any_match(data, 0, sizeof(int), d_test_af_is_even, NULL) == false,
+                              d_container_code(d_contiguous_filter_any_match(data, 0, sizeof(int), d_test_af_is_even, NULL)) == D_CONTAINER_STATUS_NO,
                               "any_match on empty array should be false") && result;
 
     // test 4: single matching element
@@ -168,7 +168,7 @@ bool d_tests_array_filter_any_match(
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "any_match_single",
-                                  d_contiguous_filter_any_match(&single, 1, sizeof(int), d_test_af_is_even, NULL) == true,
+                                  d_container_yes(d_contiguous_filter_any_match(&single, 1, sizeof(int), d_test_af_is_even, NULL)),
                                   "any_match(is_even) on {4} should be true") && result;
     }
 
@@ -201,7 +201,7 @@ bool d_tests_array_filter_all_match(
     // test 1: not all even in {0..9} -> false
     result = D_TEST_CHECK_MSG(_suite,
                               "all_match_mixed",
-                              d_contiguous_filter_all_match(data, D_TEST_ARRAY_FILTER_DATA_SIZE, sizeof(int), d_test_af_is_even, NULL) == false,
+                              d_container_code(d_contiguous_filter_all_match(data, D_TEST_ARRAY_FILTER_DATA_SIZE, sizeof(int), d_test_af_is_even, NULL)) == D_CONTAINER_STATUS_NO,
                               "all_match(is_even) on {0..9} should be false") && result;
 
     // test 2: all even in {2, 4, 6, 8} -> true
@@ -212,7 +212,7 @@ bool d_tests_array_filter_all_match(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "all_match_all_even",
-                              d_contiguous_filter_all_match(all_even, 4, sizeof(int), d_test_af_is_even, NULL) == true,
+                              d_container_yes(d_contiguous_filter_all_match(all_even, 4, sizeof(int), d_test_af_is_even, NULL)),
                               "all_match(is_even) on {2,4,6,8} should be true") && result;
 
     // test 3: all > -1 in {0..9} -> true
@@ -220,13 +220,13 @@ bool d_tests_array_filter_all_match(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "all_match_ctx",
-                              d_contiguous_filter_all_match(data, D_TEST_ARRAY_FILTER_DATA_SIZE, sizeof(int), d_test_af_is_greater_than, &threshold) == true,
+                              d_container_yes(d_contiguous_filter_all_match(data, D_TEST_ARRAY_FILTER_DATA_SIZE, sizeof(int), d_test_af_is_greater_than, &threshold)),
                               "all_match(>-1) on {0..9} should be true") && result;
 
     // test 4: empty array -> true (vacuous truth)
     result = D_TEST_CHECK_MSG(_suite,
                               "all_match_empty",
-                              d_contiguous_filter_all_match(data, 0, sizeof(int), d_test_af_is_even, NULL) == true,
+                              d_container_yes(d_contiguous_filter_all_match(data, 0, sizeof(int), d_test_af_is_even, NULL)),
                               "all_match on empty array should be true (vacuous truth)") && result;
 
     return result;
@@ -259,19 +259,19 @@ bool d_tests_array_filter_none_match(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "none_match_true",
-                              d_contiguous_filter_none_match(data, D_TEST_ARRAY_FILTER_DATA_SIZE, sizeof(int), d_test_af_is_greater_than, &threshold) == true,
+                              d_container_yes(d_contiguous_filter_none_match(data, D_TEST_ARRAY_FILTER_DATA_SIZE, sizeof(int), d_test_af_is_greater_than, &threshold)),
                               "none_match(>100) on {0..9} should be true") && result;
 
     // test 2: none even in {0..9} -> false (there are even numbers)
     result = D_TEST_CHECK_MSG(_suite,
                               "none_match_false",
-                              d_contiguous_filter_none_match(data, D_TEST_ARRAY_FILTER_DATA_SIZE, sizeof(int), d_test_af_is_even, NULL) == false,
+                              d_container_code(d_contiguous_filter_none_match(data, D_TEST_ARRAY_FILTER_DATA_SIZE, sizeof(int), d_test_af_is_even, NULL)) == D_CONTAINER_STATUS_NO,
                               "none_match(is_even) on {0..9} should be false") && result;
 
     // test 3: empty array -> true
     result = D_TEST_CHECK_MSG(_suite,
                               "none_match_empty",
-                              d_contiguous_filter_none_match(data, 0, sizeof(int), d_test_af_is_even, NULL) == true,
+                              d_container_yes(d_contiguous_filter_none_match(data, 0, sizeof(int), d_test_af_is_even, NULL)),
                               "none_match on empty array should be true") && result;
 
     return result;
@@ -303,11 +303,11 @@ bool d_tests_array_filter_find_first(
     d_test_af_fill_sequential(data, D_TEST_ARRAY_FILTER_DATA_SIZE);
 
     // test 1: first even in {0..9} -> pointer to 0
-    found = (int*)d_contiguous_filter_find_first(data,
+    (void)d_contiguous_filter_find_first(data,
                                             D_TEST_ARRAY_FILTER_DATA_SIZE,
                                             sizeof(int),
                                             d_test_af_is_even,
-                                            NULL);
+                                            NULL, (void**)&found);
 
     result = D_TEST_CHECK_MSG(_suite,
                               "find_first_even",
@@ -316,11 +316,11 @@ bool d_tests_array_filter_find_first(
 
     // test 2: first > 5 -> pointer to 6
     threshold = 5;
-    found = (int*)d_contiguous_filter_find_first(data,
+    (void)d_contiguous_filter_find_first(data,
                                             D_TEST_ARRAY_FILTER_DATA_SIZE,
                                             sizeof(int),
                                             d_test_af_is_greater_than,
-                                            &threshold);
+                                            &threshold, (void**)&found);
 
     result = D_TEST_CHECK_MSG(_suite,
                               "find_first_ctx",
@@ -329,11 +329,11 @@ bool d_tests_array_filter_find_first(
 
     // test 3: no match -> NULL
     threshold = 100;
-    found = (int*)d_contiguous_filter_find_first(data,
+    (void)d_contiguous_filter_find_first(data,
                                             D_TEST_ARRAY_FILTER_DATA_SIZE,
                                             sizeof(int),
                                             d_test_af_is_greater_than,
-                                            &threshold);
+                                            &threshold, (void**)&found);
 
     result = D_TEST_CHECK_MSG(_suite,
                               "find_first_no_match",
@@ -341,11 +341,11 @@ bool d_tests_array_filter_find_first(
                               "find_first(>100) should return NULL") && result;
 
     // test 4: empty array -> NULL
-    found = (int*)d_contiguous_filter_find_first(data,
+    (void)d_contiguous_filter_find_first(data,
                                             0,
                                             sizeof(int),
                                             d_test_af_is_even,
-                                            NULL);
+                                            NULL, (void**)&found);
 
     result = D_TEST_CHECK_MSG(_suite,
                               "find_first_empty",
@@ -353,11 +353,11 @@ bool d_tests_array_filter_find_first(
                               "find_first on empty array should return NULL") && result;
 
     // test 5: NULL input -> NULL
-    found = (int*)d_contiguous_filter_find_first(NULL,
+    (void)d_contiguous_filter_find_first(NULL,
                                             D_TEST_ARRAY_FILTER_DATA_SIZE,
                                             sizeof(int),
                                             d_test_af_is_even,
-                                            NULL);
+                                            NULL, (void**)&found);
 
     result = D_TEST_CHECK_MSG(_suite,
                               "find_first_null",
@@ -391,11 +391,11 @@ bool d_tests_array_filter_find_last(
     d_test_af_fill_sequential(data, D_TEST_ARRAY_FILTER_DATA_SIZE);
 
     // test 1: last even in {0..9} -> pointer to 8
-    found = (int*)d_contiguous_filter_find_last(data,
+    (void)d_contiguous_filter_find_last(data,
                                            D_TEST_ARRAY_FILTER_DATA_SIZE,
                                            sizeof(int),
                                            d_test_af_is_even,
-                                           NULL);
+                                           NULL, (void**)&found);
 
     result = D_TEST_CHECK_MSG(_suite,
                               "find_last_even",
@@ -404,11 +404,11 @@ bool d_tests_array_filter_find_last(
 
     // test 2: last > 5 -> pointer to 9
     threshold = 5;
-    found = (int*)d_contiguous_filter_find_last(data,
+    (void)d_contiguous_filter_find_last(data,
                                            D_TEST_ARRAY_FILTER_DATA_SIZE,
                                            sizeof(int),
                                            d_test_af_is_greater_than,
-                                           &threshold);
+                                           &threshold, (void**)&found);
 
     result = D_TEST_CHECK_MSG(_suite,
                               "find_last_ctx",
@@ -417,11 +417,11 @@ bool d_tests_array_filter_find_last(
 
     // test 3: no match -> NULL
     threshold = 100;
-    found = (int*)d_contiguous_filter_find_last(data,
+    (void)d_contiguous_filter_find_last(data,
                                            D_TEST_ARRAY_FILTER_DATA_SIZE,
                                            sizeof(int),
                                            d_test_af_is_greater_than,
-                                           &threshold);
+                                           &threshold, (void**)&found);
 
     result = D_TEST_CHECK_MSG(_suite,
                               "find_last_no_match",

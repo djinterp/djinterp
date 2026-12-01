@@ -74,12 +74,13 @@ bool d_tests_circular_array_to_linear_array(
     struct dj_circular_array*  arr;
     int                       values[] = {10, 20, 30, 40, 50};
     int*                      linear;
+    void*                     got;
 
     d_test_suite_test(_suite, "circular_array_to_linear_array");
 
     result = true;
 
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
@@ -90,7 +91,7 @@ bool d_tests_circular_array_to_linear_array(
         }
 
         // test 1: convert to linear array
-        linear = (int*)d_circular_array_to_linear_array(arr);
+        (void)d_circular_array_to_linear_array(arr, (void**)&linear);
         result = D_TEST_CHECK_MSG(_suite,
                                   "to_linear_valid",
                                   linear != NULL,
@@ -109,8 +110,23 @@ bool d_tests_circular_array_to_linear_array(
         d_circular_array_free(arr);
     }
 
+    // test 1b: an empty ring's copy is empty: NULL, with OK
+    (void)d_circular_array_new(5, sizeof(int), &arr);
+
+    if (arr)
+    {
+        linear = (int*)values;
+        result = D_TEST_CHECK_MSG(_suite,
+                                  "to_linear_empty",
+                                  (d_container_code(d_circular_array_to_linear_array(arr, (void**)&linear)) == D_CONTAINER_STATUS_OK) &&
+                                  (linear == NULL),
+                                  "An empty ring's copy should be NULL with OK") && result;
+
+        d_circular_array_free(arr);
+    }
+
     // test 2: with wraparound
-    arr = d_circular_array_new(3, sizeof(int));
+    (void)d_circular_array_new(3, sizeof(int), &arr);
 
     if (arr)
     {
@@ -119,11 +135,11 @@ bool d_tests_circular_array_to_linear_array(
             d_circular_array_push(arr, &values[i]);
         }
 
-        d_circular_array_pop(arr);
+        (void)d_circular_array_pop(arr, &got);
         d_circular_array_push(arr, &values[3]);
 
         // logical order: 20, 30, 40
-        linear = (int*)d_circular_array_to_linear_array(arr);
+        (void)d_circular_array_to_linear_array(arr, (void**)&linear);
         result = D_TEST_CHECK_MSG(_suite,
                                   "to_linear_wraparound",
                                   linear != NULL,
@@ -143,11 +159,11 @@ bool d_tests_circular_array_to_linear_array(
     }
 
     // test 3: empty array
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
-        linear = (int*)d_circular_array_to_linear_array(arr);
+        (void)d_circular_array_to_linear_array(arr, (void**)&linear);
         result = D_TEST_CHECK_MSG(_suite,
                                   "to_linear_empty",
                                   linear == NULL,
@@ -157,7 +173,7 @@ bool d_tests_circular_array_to_linear_array(
     }
 
     // test 4: NULL array
-    linear = (int*)d_circular_array_to_linear_array(NULL);
+    (void)d_circular_array_to_linear_array(NULL, (void**)&linear);
     result = D_TEST_CHECK_MSG(_suite,
                               "to_linear_null",
                               linear == NULL,
@@ -187,7 +203,7 @@ bool d_tests_circular_array_copy_to(
 
     result = true;
 
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
@@ -199,7 +215,7 @@ bool d_tests_circular_array_copy_to(
         // test 1: copy to sufficient buffer
         result = D_TEST_CHECK_MSG(_suite,
                                   "copy_to_success",
-                                  d_circular_array_copy_to(arr, dest, 10) == true,
+                                  d_container_ok(d_circular_array_copy_to(arr, dest, 10)),
                                   "Copy to should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -210,7 +226,7 @@ bool d_tests_circular_array_copy_to(
         // test 2: copy to insufficient buffer
         result = D_TEST_CHECK_MSG(_suite,
                                   "copy_to_insufficient",
-                                  d_circular_array_copy_to(arr, dest, 2) == false,
+                                  d_container_code(d_circular_array_copy_to(arr, dest, 2)) == D_CONTAINER_STATUS_INDEX_RANGE,
                                   "Copy to insufficient buffer should fail") && result;
 
         d_circular_array_free(arr);
@@ -219,11 +235,11 @@ bool d_tests_circular_array_copy_to(
     // test 3: NULL array
     result = D_TEST_CHECK_MSG(_suite,
                               "copy_to_null_array",
-                              d_circular_array_copy_to(NULL, dest, 10) == false,
+                              d_container_code(d_circular_array_copy_to(NULL, dest, 10)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "Copy to from NULL should fail") && result;
 
     // test 4: NULL destination
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
@@ -231,7 +247,7 @@ bool d_tests_circular_array_copy_to(
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "copy_to_null_dest",
-                                  d_circular_array_copy_to(arr, NULL, 10) == false,
+                                  d_container_code(d_circular_array_copy_to(arr, NULL, 10)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "Copy to NULL destination should fail") && result;
 
         d_circular_array_free(arr);
@@ -287,7 +303,7 @@ bool d_tests_circular_array_sort(
 
     result = true;
 
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
@@ -299,13 +315,13 @@ bool d_tests_circular_array_sort(
         // test 1: sort orders elements
         d_circular_array_sort(arr, int_comparator_util);
 
-        elem = (int*)d_circular_array_get(arr, 0);
+        (void)d_circular_array_get(arr, 0, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "sort_first",
                                   elem != NULL && *elem == 10,
                                   "First element should be 10 after sort") && result;
 
-        elem = (int*)d_circular_array_get(arr, 4);
+        (void)d_circular_array_get(arr, 4, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "sort_last",
                                   elem != NULL && *elem == 50,
@@ -321,7 +337,7 @@ bool d_tests_circular_array_sort(
     }
 
     // test 3: sort empty array (should not crash)
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
@@ -361,12 +377,13 @@ bool d_tests_circular_array_linearize(
     struct dj_circular_array*  arr;
     int                       values[] = {10, 20, 30, 40};
     int*                      elem;
+    void*                     got;
 
     d_test_suite_test(_suite, "circular_array_linearize");
 
     result = true;
 
-    arr = d_circular_array_new(3, sizeof(int));
+    (void)d_circular_array_new(3, sizeof(int), &arr);
 
     if (arr)
     {
@@ -376,7 +393,7 @@ bool d_tests_circular_array_linearize(
             d_circular_array_push(arr, &values[i]);
         }
 
-        d_circular_array_pop(arr);
+        (void)d_circular_array_pop(arr, &got);
         d_circular_array_push(arr, &values[3]);
 
         // logical order: 20, 30, 40 but head != 0
@@ -388,7 +405,7 @@ bool d_tests_circular_array_linearize(
         // test 1: linearize
         result = D_TEST_CHECK_MSG(_suite,
                                   "linearize_success",
-                                  d_circular_array_linearize(arr) == true,
+                                  d_container_ok(d_circular_array_linearize(arr)),
                                   "Linearize should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -396,7 +413,7 @@ bool d_tests_circular_array_linearize(
                                   arr->head == 0,
                                   "Head should be 0 after linearize") && result;
 
-        elem = (int*)d_circular_array_get(arr, 0);
+        (void)d_circular_array_get(arr, 0, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "linearize_order",
                                   elem != NULL && *elem == 20,
@@ -406,7 +423,7 @@ bool d_tests_circular_array_linearize(
     }
 
     // test 2: linearize already linear array
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
@@ -417,20 +434,20 @@ bool d_tests_circular_array_linearize(
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "linearize_already_linear",
-                                  d_circular_array_linearize(arr) == true,
+                                  d_container_ok(d_circular_array_linearize(arr)),
                                   "Linearize on linear array should succeed") && result;
 
         d_circular_array_free(arr);
     }
 
     // test 3: linearize empty array
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "linearize_empty",
-                                  d_circular_array_linearize(arr) == true,
+                                  d_container_ok(d_circular_array_linearize(arr)),
                                   "Linearize on empty should succeed") && result;
 
         d_circular_array_free(arr);
@@ -439,7 +456,7 @@ bool d_tests_circular_array_linearize(
     // test 4: linearize NULL array
     result = D_TEST_CHECK_MSG(_suite,
                               "linearize_null",
-                              d_circular_array_linearize(NULL) == false,
+                              d_container_code(d_circular_array_linearize(NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "Linearize on NULL should fail") && result;
 
     return result;
@@ -474,7 +491,7 @@ bool d_tests_circular_array_free(
                               "Free NULL should not crash") && result;
 
     // test 2: free empty array
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
@@ -486,7 +503,7 @@ bool d_tests_circular_array_free(
     }
 
     // test 3: free populated array
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
@@ -533,7 +550,7 @@ bool d_tests_circular_array_free_deep(
                               "Free deep NULL should not crash") && result;
 
     // test 2: free_deep with NULL free function
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
@@ -555,7 +572,7 @@ bool d_tests_circular_array_free_deep(
         *(int*)heap_values[1] = 200;
         *(int*)heap_values[2] = 300;
 
-        arr = d_circular_array_new(5, sizeof(void*));
+        (void)d_circular_array_new(5, sizeof(void*), &arr);
 
         if (arr)
         {
@@ -587,7 +604,7 @@ bool d_tests_circular_array_free_deep(
     }
 
     // test 4: free_deep on empty array
-    arr = d_circular_array_new(5, sizeof(void*));
+    (void)d_circular_array_new(5, sizeof(void*), &arr);
 
     if (arr)
     {

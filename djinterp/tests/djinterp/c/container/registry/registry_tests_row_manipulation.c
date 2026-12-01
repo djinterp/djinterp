@@ -46,17 +46,17 @@ bool d_tests_registry_add(
     row.value = 1;
     result = D_TEST_CHECK_MSG(_suite,
                               "add_null_reg",
-                              d_registry_add(NULL, &row) == false,
+                              d_container_code(d_registry_add(NULL, &row)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL registry should return false") && result;
 
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {
         // test 2: NULL row
         result = D_TEST_CHECK_MSG(_suite,
                                   "add_null_row",
-                                  d_registry_add(reg, NULL) == false,
+                                  d_container_code(d_registry_add(reg, NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL row should return false") && result;
 
         // test 3: row with NULL key
@@ -64,7 +64,7 @@ bool d_tests_registry_add(
         row.value = 0;
         result = D_TEST_CHECK_MSG(_suite,
                                   "add_null_key",
-                                  d_registry_add(reg, &row) == false,
+                                  d_container_code(d_registry_add(reg, &row)) == D_CONTAINER_STATUS_INVALID_ARGUMENT,
                                   "Row with NULL key should return false") && result;
 
         // test 4: successful add
@@ -72,7 +72,7 @@ bool d_tests_registry_add(
         row.value = 2;
         result = D_TEST_CHECK_MSG(_suite,
                                   "add_success",
-                                  d_registry_add(reg, &row) == true,
+                                  d_container_ok(d_registry_add(reg, &row)),
                                   "Adding valid row should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -81,7 +81,7 @@ bool d_tests_registry_add(
                                   "Count should be 1 after add") && result;
 
         // test 5: row is findable
-        found = (struct test_row*)d_registry_get(reg, "beta");
+        (void)d_registry_get(reg, "beta", (void**)&found);
         result = D_TEST_CHECK_MSG(_suite,
                                   "add_findable",
                                   found != NULL && found->value == 2,
@@ -92,7 +92,7 @@ bool d_tests_registry_add(
         row.value = 99;
         result = D_TEST_CHECK_MSG(_suite,
                                   "add_duplicate",
-                                  d_registry_add(reg, &row) == false,
+                                  d_container_code(d_registry_add(reg, &row)) == D_CONTAINER_STATUS_DUPLICATE,
                                   "Duplicate key should return false") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -106,7 +106,7 @@ bool d_tests_registry_add(
         row.value = 3;
         result = D_TEST_CHECK_MSG(_suite,
                                   "add_frozen",
-                                  d_registry_add(reg, &row) == false,
+                                  d_container_code(d_registry_add(reg, &row)) == D_CONTAINER_STATUS_FROZEN,
                                   "Frozen registry should reject add") && result;
         d_registry_thaw(reg);
 
@@ -115,7 +115,7 @@ bool d_tests_registry_add(
         row.value = 1;
         result = D_TEST_CHECK_MSG(_suite,
                                   "add_alpha",
-                                  d_registry_add(reg, &row) == true,
+                                  d_container_ok(d_registry_add(reg, &row)),
                                   "Adding 'alpha' should succeed") && result;
 
         row.key   = "gamma";
@@ -131,7 +131,7 @@ bool d_tests_registry_add(
     }
 
     // test 9: sorted-flag registry inserts in key order
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {
@@ -147,13 +147,13 @@ bool d_tests_registry_add(
         d_registry_add(reg, &row);
 
         // in sorted mode, row 0 should be "apple"
-        found = (struct test_row*)d_registry_at(reg, 0);
+        (void)d_registry_at(reg, 0, (void**)&found);
         result = D_TEST_CHECK_MSG(_suite,
                                   "add_sorted_order",
                                   found != NULL && d_strcmp_n(found->key, strlen(found->key), "apple", 5) == 0,
                                   "Sorted registry should have 'apple' at index 0") && result;
 
-        found = (struct test_row*)d_registry_at(reg, 1);
+        (void)d_registry_at(reg, 1, (void**)&found);
         result = D_TEST_CHECK_MSG(_suite,
                                   "add_sorted_mid",
                                   found != NULL && d_strcmp_n(found->key, strlen(found->key), "banana", 6) == 0,
@@ -163,7 +163,7 @@ bool d_tests_registry_add(
     }
 
     // test 10: static registry rejects add
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {
@@ -173,7 +173,7 @@ bool d_tests_registry_add(
         row.value = 1;
         result = D_TEST_CHECK_MSG(_suite,
                                   "add_static",
-                                  d_registry_add(reg, &row) == false,
+                                  d_container_code(d_registry_add(reg, &row)) == D_CONTAINER_STATUS_FROZEN,
                                   "Static registry should reject add") && result;
 
         reg->flags &= (uint8_t)~D_REGISTRY_FLAG_STATIC_ROWS;
@@ -189,7 +189,7 @@ d_tests_registry_add_rows
   Tests the following:
   - NULL registry returns false
   - NULL rows pointer returns false
-  - zero count returns false
+  - zero count adds nothing
   - successfully adds multiple rows at once
   - all added rows are findable
   - partial failure returns false (duplicate in batch)
@@ -214,29 +214,30 @@ bool d_tests_registry_add_rows(
     // test 1: NULL registry
     result = D_TEST_CHECK_MSG(_suite,
                               "add_rows_null_reg",
-                              d_registry_add_rows(NULL, batch, 3) == false,
+                              d_container_code(d_registry_add_rows(NULL, batch, 3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL registry should return false") && result;
 
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {
         // test 2: NULL rows
         result = D_TEST_CHECK_MSG(_suite,
                                   "add_rows_null_rows",
-                                  d_registry_add_rows(reg, NULL, 3) == false,
+                                  d_container_code(d_registry_add_rows(reg, NULL, 3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL rows should return false") && result;
 
-        // test 3: zero count
+        // test 3: zero count adds nothing
         result = D_TEST_CHECK_MSG(_suite,
                                   "add_rows_zero",
-                                  d_registry_add_rows(reg, batch, 0) == false,
-                                  "Zero count should return false") && result;
+                                  d_container_yes(d_registry_add_rows(reg, batch, 0)) &&
+                                      (d_registry_count(reg) == 0),
+                                  "Zero count should succeed, adding nothing") && result;
 
         // test 4: successful batch add
         result = D_TEST_CHECK_MSG(_suite,
                                   "add_rows_success",
-                                  d_registry_add_rows(reg, batch, 3) == true,
+                                  d_container_ok(d_registry_add_rows(reg, batch, 3)),
                                   "Batch add of 3 rows should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -245,7 +246,7 @@ bool d_tests_registry_add_rows(
                                   "Count should be 3") && result;
 
         // test 5: all findable
-        found = (struct test_row*)d_registry_get(reg, "y");
+        (void)d_registry_get(reg, "y", (void**)&found);
         result = D_TEST_CHECK_MSG(_suite,
                                   "add_rows_findable",
                                   found != NULL && found->value == 20,
@@ -258,14 +259,15 @@ bool d_tests_registry_add_rows(
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "add_rows_partial_fail",
-                                  d_registry_add_rows(reg, batch, 3) == false,
+                                  d_container_code(d_registry_add_rows(reg, batch, 3)) == D_CONTAINER_STATUS_DUPLICATE,
                                   "Batch with duplicate should return false") && result;
 
-        // "a" may or may not have been added (partial); count >= 3
+        // all or nothing, the default: "a" was not added
         result = D_TEST_CHECK_MSG(_suite,
                                   "add_rows_partial_count",
-                                  d_registry_count(reg) >= 3,
-                                  "Count should be >= 3 after partial failure") && result;
+                                  (d_registry_count(reg) == 3) &&
+                                  (d_container_code(d_registry_contains(reg, "a")) == D_CONTAINER_STATUS_NO),
+                                  "A failed batch should add nothing") && result;
 
         d_registry_free(reg);
     }
@@ -306,23 +308,23 @@ bool d_tests_registry_set(
     row.value = 0;
     result = D_TEST_CHECK_MSG(_suite,
                               "set_null_reg",
-                              d_registry_set(NULL, "k", &row) == false,
+                              d_container_code(d_registry_set(NULL, "k", &row)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL registry should return false") && result;
 
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {
         // test 2: NULL key
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_null_key",
-                                  d_registry_set(reg, NULL, &row) == false,
+                                  d_container_code(d_registry_set(reg, NULL, &row)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL key should return false") && result;
 
         // test 3: NULL row
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_null_row",
-                                  d_registry_set(reg, "k", NULL) == false,
+                                  d_container_code(d_registry_set(reg, "k", NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL row should return false") && result;
 
         // add a row
@@ -335,7 +337,7 @@ bool d_tests_registry_set(
         replacement.value = 99;
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_not_found",
-                                  d_registry_set(reg, "missing", &replacement) == false,
+                                  d_container_code(d_registry_set(reg, "missing", &replacement)) == D_CONTAINER_STATUS_NO,
                                   "Non-existent key should return false") && result;
 
         // test 5: successful set
@@ -343,10 +345,10 @@ bool d_tests_registry_set(
         replacement.value = 777;
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_success",
-                                  d_registry_set(reg, "alpha", &replacement) == true,
+                                  d_container_yes(d_registry_set(reg, "alpha", &replacement)),
                                   "Set should succeed on existing key") && result;
 
-        found = (struct test_row*)d_registry_get(reg, "alpha");
+        (void)d_registry_get(reg, "alpha", (void**)&found);
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_value_updated",
                                   found != NULL && found->value == 777,
@@ -362,7 +364,7 @@ bool d_tests_registry_set(
         d_registry_freeze(reg);
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_frozen",
-                                  d_registry_set(reg, "alpha", &replacement) == false,
+                                  d_container_code(d_registry_set(reg, "alpha", &replacement)) == D_CONTAINER_STATUS_FROZEN,
                                   "Frozen registry should reject set") && result;
         d_registry_thaw(reg);
 
@@ -372,10 +374,10 @@ bool d_tests_registry_set(
         replacement.value = 888;
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_via_alias",
-                                  d_registry_set(reg, "a", &replacement) == true,
+                                  d_container_yes(d_registry_set(reg, "a", &replacement)),
                                   "Set via alias should succeed") && result;
 
-        found = (struct test_row*)d_registry_get(reg, "alpha");
+        (void)d_registry_get(reg, "alpha", (void**)&found);
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_via_alias_value",
                                   found != NULL && found->value == 888,
@@ -406,6 +408,7 @@ bool d_tests_registry_remove(
     bool               result;
     struct dj_registry* reg;
     struct test_row    row;
+    void*              got;
 
     d_test_suite_test(_suite, "registry_remove");
 
@@ -414,23 +417,23 @@ bool d_tests_registry_remove(
     // test 1: NULL registry
     result = D_TEST_CHECK_MSG(_suite,
                               "remove_null_reg",
-                              d_registry_remove(NULL, "key") == false,
+                              d_container_code(d_registry_remove(NULL, "key")) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL registry should return false") && result;
 
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {
         // test 2: NULL key
         result = D_TEST_CHECK_MSG(_suite,
                                   "remove_null_key",
-                                  d_registry_remove(reg, NULL) == false,
+                                  d_container_code(d_registry_remove(reg, NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL key should return false") && result;
 
         // test 3: not found
         result = D_TEST_CHECK_MSG(_suite,
                                   "remove_not_found",
-                                  d_registry_remove(reg, "ghost") == false,
+                                  d_container_code(d_registry_remove(reg, "ghost")) == D_CONTAINER_STATUS_NO,
                                   "Non-existent key should return false") && result;
 
         // populate
@@ -447,7 +450,7 @@ bool d_tests_registry_remove(
         // test 4: successful remove
         result = D_TEST_CHECK_MSG(_suite,
                                   "remove_success",
-                                  d_registry_remove(reg, "beta") == true,
+                                  d_container_yes(d_registry_remove(reg, "beta")),
                                   "Removing 'beta' should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -458,19 +461,19 @@ bool d_tests_registry_remove(
         // test 5: removed key not findable
         result = D_TEST_CHECK_MSG(_suite,
                                   "remove_gone",
-                                  d_registry_get(reg, "beta") == NULL,
+                                  d_container_code(d_registry_get(reg, "beta", &got)) == D_CONTAINER_STATUS_NO,
                                   "'beta' should no longer be findable") && result;
 
         // test 6: alias also removed
         result = D_TEST_CHECK_MSG(_suite,
                                   "remove_alias_gone",
-                                  d_registry_get(reg, "b") == NULL,
+                                  d_container_code(d_registry_get(reg, "b", &got)) == D_CONTAINER_STATUS_NO,
                                   "Alias 'b' should also be removed") && result;
 
         // test 7: other rows still accessible
         result = D_TEST_CHECK_MSG(_suite,
                                   "remove_others_remain",
-                                  d_registry_get(reg, "alpha") != NULL && d_registry_get(reg, "gamma") != NULL,
+                                  d_container_yes(d_registry_get(reg, "alpha", &got)) && d_container_yes(d_registry_get(reg, "gamma", &got)),
                                   "'alpha' and 'gamma' should still be accessible") && result;
 
         d_registry_free(reg);
@@ -499,6 +502,7 @@ bool d_tests_registry_remove_at(
     struct dj_registry* reg;
     struct test_row    row;
     struct test_row*   found;
+    void*              got;
 
     d_test_suite_test(_suite, "registry_remove_at");
 
@@ -507,17 +511,17 @@ bool d_tests_registry_remove_at(
     // test 1: NULL registry
     result = D_TEST_CHECK_MSG(_suite,
                               "remove_at_null",
-                              d_registry_remove_at(NULL, 0) == false,
+                              d_container_code(d_registry_remove_at(NULL, 0)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL registry should return false") && result;
 
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {
         // test 2: out of range on empty
         result = D_TEST_CHECK_MSG(_suite,
                                   "remove_at_empty",
-                                  d_registry_remove_at(reg, 0) == false,
+                                  d_container_code(d_registry_remove_at(reg, 0)) == D_CONTAINER_STATUS_INDEX_RANGE,
                                   "Index 0 on empty registry should return false") && result;
 
         // populate 3 rows
@@ -531,21 +535,21 @@ bool d_tests_registry_remove_at(
         // test 3: out of range
         result = D_TEST_CHECK_MSG(_suite,
                                   "remove_at_oob",
-                                  d_registry_remove_at(reg, 5) == false,
+                                  d_container_code(d_registry_remove_at(reg, 5)) == D_CONTAINER_STATUS_INDEX_RANGE,
                                   "Index 5 should return false (only 3 rows)") && result;
 
         // test 4: frozen
         d_registry_freeze(reg);
         result = D_TEST_CHECK_MSG(_suite,
                                   "remove_at_frozen",
-                                  d_registry_remove_at(reg, 0) == false,
+                                  d_container_code(d_registry_remove_at(reg, 0)) == D_CONTAINER_STATUS_FROZEN,
                                   "Frozen registry should reject remove_at") && result;
         d_registry_thaw(reg);
 
         // test 5: remove middle row (index 1 = "bbb")
         result = D_TEST_CHECK_MSG(_suite,
                                   "remove_at_mid",
-                                  d_registry_remove_at(reg, 1) == true,
+                                  d_container_ok(d_registry_remove_at(reg, 1)),
                                   "Removing index 1 should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -554,13 +558,13 @@ bool d_tests_registry_remove_at(
                                   "Count should be 2") && result;
 
         // test 6: remaining rows shifted
-        found = (struct test_row*)d_registry_at(reg, 0);
+        (void)d_registry_at(reg, 0, (void**)&found);
         result = D_TEST_CHECK_MSG(_suite,
                                   "remove_at_shift_0",
                                   found != NULL && d_strcmp_n(found->key, strlen(found->key), "aaa", 3) == 0,
                                   "Index 0 should still be 'aaa'") && result;
 
-        found = (struct test_row*)d_registry_at(reg, 1);
+        (void)d_registry_at(reg, 1, (void**)&found);
         result = D_TEST_CHECK_MSG(_suite,
                                   "remove_at_shift_1",
                                   found != NULL && d_strcmp_n(found->key, strlen(found->key), "ccc", 3) == 0,
@@ -569,7 +573,7 @@ bool d_tests_registry_remove_at(
         // test 7: lookup still works for remaining
         result = D_TEST_CHECK_MSG(_suite,
                                   "remove_at_lookup_ok",
-                                  d_registry_get(reg, "aaa") != NULL && d_registry_get(reg, "ccc") != NULL && d_registry_get(reg, "bbb") == NULL,
+                                  d_container_yes(d_registry_get(reg, "aaa", &got)) && d_container_yes(d_registry_get(reg, "ccc", &got)) && !d_container_yes(d_registry_get(reg, "bbb", &got)),
                                   "Lookup should find 'aaa','ccc' but not 'bbb'") && result;
 
         d_registry_free(reg);
@@ -610,7 +614,7 @@ bool d_tests_registry_clear(
                               true,
                               "NULL registry clear should not crash") && result;
 
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {
@@ -640,7 +644,7 @@ bool d_tests_registry_clear(
         // test 3: is empty
         result = D_TEST_CHECK_MSG(_suite,
                                   "clear_empty",
-                                  d_registry_is_empty(reg) == true,
+                                  d_container_yes(d_registry_is_empty(reg)),
                                   "Registry should be empty after clear") && result;
 
         // test 4: capacity preserved
@@ -653,7 +657,7 @@ bool d_tests_registry_clear(
         row.key = "new";  row.value = 99;
         result = D_TEST_CHECK_MSG(_suite,
                                   "clear_reuse",
-                                  d_registry_add(reg, &row) == true,
+                                  d_container_ok(d_registry_add(reg, &row)),
                                   "Should be able to add after clear") && result;
 
         d_registry_free(reg);

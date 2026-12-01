@@ -37,26 +37,26 @@ bool d_tests_text_buffer_set_string(
     // test 1: NULL buffer
     result = D_TEST_CHECK_MSG(_suite,
                               "set_str_null_buf",
-                              d_text_buffer_set_string(NULL, "test") == false,
+                              d_container_code(d_text_buffer_set_string(NULL, "test")) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL buffer should return false") && result;
 
-    buffer = d_text_buffer_new_from_string("Original");
+    (void)d_text_buffer_new_from_string("Original", &buffer);
 
     if (buffer)
     {
         // test 2: NULL string
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_str_null_str",
-                                  d_text_buffer_set_string(buffer, NULL) == false,
+                                  d_container_code(d_text_buffer_set_string(buffer, NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL string should return false") && result;
 
         // test 3: replace content
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_str_replace",
-                                  d_text_buffer_set_string(buffer, "Replaced") == true,
+                                  d_container_ok(d_text_buffer_set_string(buffer, "Replaced")),
                                   "Set string should succeed") && result;
 
-        str = d_text_buffer_get_string(buffer);
+        (void)d_text_buffer_get_string(buffer, (char**)&str);
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_str_replace_content",
                                   d_text_buffer_length(buffer) == 8 && d_strcasecmp(str, "Replaced") == 0,
@@ -65,7 +65,7 @@ bool d_tests_text_buffer_set_string(
         // test 4: set with empty string
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_str_empty",
-                                  d_text_buffer_set_string(buffer, "") == true,
+                                  d_container_ok(d_text_buffer_set_string(buffer, "")),
                                   "Set empty string should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -76,7 +76,7 @@ bool d_tests_text_buffer_set_string(
         // test 5: set with longer string
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_str_longer",
-                                  d_text_buffer_set_string(buffer, "A much longer replacement string") == true,
+                                  d_container_ok(d_text_buffer_set_string(buffer, "A much longer replacement string")),
                                   "Set with longer string should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -115,17 +115,17 @@ bool d_tests_text_buffer_set_buffer(
     // test 1: NULL buffer
     result = D_TEST_CHECK_MSG(_suite,
                               "set_buf_null",
-                              d_text_buffer_set_buffer(NULL, "ab", 2) == false,
+                              d_container_code(d_text_buffer_set_buffer(NULL, "ab", 2)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL buffer should return false") && result;
 
-    buffer = d_text_buffer_new_from_string("Original");
+    (void)d_text_buffer_new_from_string("Original", &buffer);
 
     if (buffer)
     {
         // test 2: NULL data
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_buf_null_data",
-                                  d_text_buffer_set_buffer(buffer, NULL, 5) == false,
+                                  d_container_code(d_text_buffer_set_buffer(buffer, NULL, 5)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL data should return false") && result;
 
         // test 3: set with raw data
@@ -135,25 +135,25 @@ bool d_tests_text_buffer_set_buffer(
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_buf_success",
-                                  d_text_buffer_set_buffer(buffer, data, 3) == true,
+                                  d_container_ok(d_text_buffer_set_buffer(buffer, data, 3)),
                                   "Set buffer should succeed") && result;
 
-        str = d_text_buffer_get_string(buffer);
+        (void)d_text_buffer_get_string(buffer, (char**)&str);
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_buf_content",
                                   d_text_buffer_length(buffer) == 3 && str[0] == 'X' && str[1] == 'Y' && str[2] == 'Z',
                                   "Content should be 'XYZ'") && result;
 
-        // test 4: set with zero length -> returns false (no-op)
+        // test 4: set with zero length -> the text becomes empty
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_buf_zero",
-                                  d_text_buffer_set_buffer(buffer, data, 0) == false,
-                                  "Set with zero length should return false") && result;
+                                  d_container_yes(d_text_buffer_set_buffer(buffer, data, 0)),
+                                  "Set with zero length should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_buf_zero_len",
-                                  d_text_buffer_length(buffer) == 3,
-                                  "Length should remain 3 after failed zero-length set") && result;
+                                  d_text_buffer_length(buffer) == 0,
+                                  "Length should be 0 after a zero-length set") && result;
 
         d_text_buffer_free(buffer);
     }
@@ -185,26 +185,26 @@ bool d_tests_text_buffer_set_formatted(
     // test 1: NULL buffer
     result = D_TEST_CHECK_MSG(_suite,
                               "set_fmt_null",
-                              d_text_buffer_set_formatted(NULL, "test") == false,
+                              d_container_code(d_text_buffer_set_formatted(NULL, "test")) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL buffer should return false") && result;
 
-    buffer = d_text_buffer_new_from_string("Original");
+    (void)d_text_buffer_new_from_string("Original", &buffer);
 
     if (buffer)
     {
         // test 2: NULL format
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_fmt_null_fmt",
-                                  d_text_buffer_set_formatted(buffer, NULL) == false,
+                                  d_container_code(d_text_buffer_set_formatted(buffer, NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL format should return false") && result;
 
         // test 3: formatted set
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_fmt_success",
-                                  d_text_buffer_set_formatted(buffer, "x=%d, y=%d", 10, 20) == true,
+                                  d_container_ok(d_text_buffer_set_formatted(buffer, "x=%d, y=%d", 10, 20)),
                                   "Formatted set should succeed") && result;
 
-        str = d_text_buffer_get_string(buffer);
+        (void)d_text_buffer_get_string(buffer, (char**)&str);
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_fmt_content",
                                   d_strcasecmp(str, "x=10, y=20") == 0,
@@ -232,6 +232,7 @@ bool d_tests_text_buffer_replace_char(
     bool                  result;
     struct dj_text_buffer* buffer;
     const char*           str;
+    char*                 got_char;
 
     d_test_suite_test(_suite, "text_buffer_replace_char");
 
@@ -240,20 +241,20 @@ bool d_tests_text_buffer_replace_char(
     // test 1: NULL buffer
     result = D_TEST_CHECK_MSG(_suite,
                               "replace_char_null",
-                              d_text_buffer_replace_char(NULL, 'a', 'b') == false,
+                              d_container_code(d_text_buffer_replace_char(NULL, 'a', 'b')) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL buffer should return false") && result;
 
-    buffer = d_text_buffer_new_from_string("banana");
+    (void)d_text_buffer_new_from_string("banana", &buffer);
 
     if (buffer)
     {
         // test 2: replace 'a' with 'o'
         result = D_TEST_CHECK_MSG(_suite,
                                   "replace_char_success",
-                                  d_text_buffer_replace_char(buffer, 'a', 'o') == true,
+                                  d_container_ok(d_text_buffer_replace_char(buffer, 'a', 'o')),
                                   "Replace char should succeed") && result;
 
-        str = d_text_buffer_get_string(buffer);
+        (void)d_text_buffer_get_string(buffer, (char**)&str);
         result = D_TEST_CHECK_MSG(_suite,
                                   "replace_char_content",
                                   d_strcasecmp(str, "bonono") == 0,
@@ -267,12 +268,12 @@ bool d_tests_text_buffer_replace_char(
         // test 3: no match
         result = D_TEST_CHECK_MSG(_suite,
                                   "replace_char_no_match",
-                                  d_text_buffer_replace_char(buffer, 'z', 'x') == true,
+                                  d_container_ok(d_text_buffer_replace_char(buffer, 'z', 'x')),
                                   "Replace with no match should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "replace_char_no_match_content",
-                                  d_strcasecmp(d_text_buffer_get_string(buffer), "bonono") == 0,
+                                  (d_container_yes(d_text_buffer_get_string(buffer, &got_char)) && (d_strcasecmp(got_char, "bonono") == 0)),
                                   "Content should be unchanged") && result;
 
         d_text_buffer_free(buffer);
@@ -307,32 +308,32 @@ bool d_tests_text_buffer_replace_string(
     // test 1: NULL buffer
     result = D_TEST_CHECK_MSG(_suite,
                               "replace_str_null",
-                              d_text_buffer_replace_string(NULL, "a", "b") == false,
+                              d_container_code(d_text_buffer_replace_string(NULL, "a", "b")) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL buffer should return false") && result;
 
-    buffer = d_text_buffer_new_from_string("foo bar foo baz foo");
+    (void)d_text_buffer_new_from_string("foo bar foo baz foo", &buffer);
 
     if (buffer)
     {
         // test 2: NULL old string
         result = D_TEST_CHECK_MSG(_suite,
                                   "replace_str_null_old",
-                                  d_text_buffer_replace_string(buffer, NULL, "x") == false,
+                                  d_container_code(d_text_buffer_replace_string(buffer, NULL, "x")) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL old string should return false") && result;
 
         // test 3: NULL new string
         result = D_TEST_CHECK_MSG(_suite,
                                   "replace_str_null_new",
-                                  d_text_buffer_replace_string(buffer, "x", NULL) == false,
+                                  d_container_code(d_text_buffer_replace_string(buffer, "x", NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL new string should return false") && result;
 
         // test 4: replace all "foo" with "qux"
         result = D_TEST_CHECK_MSG(_suite,
                                   "replace_str_all",
-                                  d_text_buffer_replace_string(buffer, "foo", "qux") == true,
+                                  d_container_ok(d_text_buffer_replace_string(buffer, "foo", "qux")),
                                   "Replace all should succeed") && result;
 
-        str = d_text_buffer_get_string(buffer);
+        (void)d_text_buffer_get_string(buffer, (char**)&str);
         result = D_TEST_CHECK_MSG(_suite,
                                   "replace_str_all_content",
                                   d_strcasecmp(str, "qux bar qux baz qux") == 0,
@@ -342,13 +343,13 @@ bool d_tests_text_buffer_replace_string(
     }
 
     // test 5: replace with shorter string
-    buffer = d_text_buffer_new_from_string("aaa bbb aaa");
+    (void)d_text_buffer_new_from_string("aaa bbb aaa", &buffer);
 
     if (buffer)
     {
         d_text_buffer_replace_string(buffer, "aaa", "x");
 
-        str = d_text_buffer_get_string(buffer);
+        (void)d_text_buffer_get_string(buffer, (char**)&str);
         result = D_TEST_CHECK_MSG(_suite,
                                   "replace_str_shorter",
                                   d_strcasecmp(str, "x bbb x") == 0,
@@ -386,26 +387,26 @@ bool d_tests_text_buffer_replace_range(
     // test 1: NULL buffer
     result = D_TEST_CHECK_MSG(_suite,
                               "replace_range_null",
-                              d_text_buffer_replace_range(NULL, 0, 3, "abc") == false,
+                              d_container_code(d_text_buffer_replace_range(NULL, 0, 3, "abc")) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL buffer should return false") && result;
 
-    buffer = d_text_buffer_new_from_string("Hello, World!");
+    (void)d_text_buffer_new_from_string("Hello, World!", &buffer);
 
     if (buffer)
     {
         // test 2: NULL replacement
         result = D_TEST_CHECK_MSG(_suite,
                                   "replace_range_null_repl",
-                                  d_text_buffer_replace_range(buffer, 0, 5, NULL) == false,
+                                  d_container_code(d_text_buffer_replace_range(buffer, 0, 5, NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL replacement should return false") && result;
 
         // test 3: replace "Hello" with "Greetings"
         result = D_TEST_CHECK_MSG(_suite,
                                   "replace_range_longer",
-                                  d_text_buffer_replace_range(buffer, 0, 5, "Greetings") == true,
+                                  d_container_ok(d_text_buffer_replace_range(buffer, 0, 5, "Greetings")),
                                   "Replacing with longer string should succeed") && result;
 
-        str = d_text_buffer_get_string(buffer);
+        (void)d_text_buffer_get_string(buffer, (char**)&str);
         result = D_TEST_CHECK_MSG(_suite,
                                   "replace_range_longer_content",
                                   d_strcasecmp(str, "Greetings, World!") == 0,
@@ -415,13 +416,13 @@ bool d_tests_text_buffer_replace_range(
     }
 
     // test 4: replace with shorter
-    buffer = d_text_buffer_new_from_string("ABCDEF");
+    (void)d_text_buffer_new_from_string("ABCDEF", &buffer);
 
     if (buffer)
     {
         d_text_buffer_replace_range(buffer, 2, 4, "X");
 
-        str = d_text_buffer_get_string(buffer);
+        (void)d_text_buffer_get_string(buffer, (char**)&str);
         result = D_TEST_CHECK_MSG(_suite,
                                   "replace_range_shorter",
                                   d_strcasecmp(str, "ABXEF") == 0,
@@ -459,20 +460,20 @@ bool d_tests_text_buffer_remove_char(
     // test 1: NULL buffer
     result = D_TEST_CHECK_MSG(_suite,
                               "remove_char_null",
-                              d_text_buffer_remove_char(NULL, 0) == false,
+                              d_container_code(d_text_buffer_remove_char(NULL, 0)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL buffer should return false") && result;
 
-    buffer = d_text_buffer_new_from_string("ABCDE");
+    (void)d_text_buffer_new_from_string("ABCDE", &buffer);
 
     if (buffer)
     {
         // test 2: remove middle character (index 2 = 'C')
         result = D_TEST_CHECK_MSG(_suite,
                                   "remove_char_middle",
-                                  d_text_buffer_remove_char(buffer, 2) == true,
+                                  d_container_ok(d_text_buffer_remove_char(buffer, 2)),
                                   "Remove middle char should succeed") && result;
 
-        str = d_text_buffer_get_string(buffer);
+        (void)d_text_buffer_get_string(buffer, (char**)&str);
         result = D_TEST_CHECK_MSG(_suite,
                                   "remove_char_middle_content",
                                   d_text_buffer_length(buffer) == 4 && d_strcasecmp(str, "ABDE") == 0,
@@ -480,7 +481,7 @@ bool d_tests_text_buffer_remove_char(
 
         // test 3: remove first character
         d_text_buffer_remove_char(buffer, 0);
-        str = d_text_buffer_get_string(buffer);
+        (void)d_text_buffer_get_string(buffer, (char**)&str);
         result = D_TEST_CHECK_MSG(_suite,
                                   "remove_char_first",
                                   d_strcasecmp(str, "BDE") == 0,
@@ -489,7 +490,7 @@ bool d_tests_text_buffer_remove_char(
         // test 4: remove last character
         d_text_buffer_remove_char(
             buffer, (dj_index)(d_text_buffer_length(buffer) - 1));
-        str = d_text_buffer_get_string(buffer);
+        (void)d_text_buffer_get_string(buffer, (char**)&str);
         result = D_TEST_CHECK_MSG(_suite,
                                   "remove_char_last",
                                   d_strcasecmp(str, "BD") == 0,
@@ -526,20 +527,20 @@ bool d_tests_text_buffer_remove_range(
     // test 1: NULL buffer
     result = D_TEST_CHECK_MSG(_suite,
                               "remove_range_null",
-                              d_text_buffer_remove_range(NULL, 0, 5) == false,
+                              d_container_code(d_text_buffer_remove_range(NULL, 0, 5)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL buffer should return false") && result;
 
-    buffer = d_text_buffer_new_from_string("Hello, World!");
+    (void)d_text_buffer_new_from_string("Hello, World!", &buffer);
 
     if (buffer)
     {
         // test 2: remove middle range [5, 12) => ", World"
         result = D_TEST_CHECK_MSG(_suite,
                                   "remove_range_middle",
-                                  d_text_buffer_remove_range(buffer, 5, 12) == true,
+                                  d_container_ok(d_text_buffer_remove_range(buffer, 5, 12)),
                                   "Remove middle range should succeed") && result;
 
-        str = d_text_buffer_get_string(buffer);
+        (void)d_text_buffer_get_string(buffer, (char**)&str);
         result = D_TEST_CHECK_MSG(_suite,
                                   "remove_range_middle_content",
                                   d_strcasecmp(str, "Hello!") == 0,
@@ -549,12 +550,12 @@ bool d_tests_text_buffer_remove_range(
     }
 
     // test 3: remove from beginning
-    buffer = d_text_buffer_new_from_string("ABCDEF");
+    (void)d_text_buffer_new_from_string("ABCDEF", &buffer);
 
     if (buffer)
     {
         d_text_buffer_remove_range(buffer, 0, 3);
-        str = d_text_buffer_get_string(buffer);
+        (void)d_text_buffer_get_string(buffer, (char**)&str);
         result = D_TEST_CHECK_MSG(_suite,
                                   "remove_range_begin",
                                   d_strcasecmp(str, "DEF") == 0,
@@ -591,17 +592,17 @@ bool d_tests_text_buffer_consume_front(
     // test 1: NULL buffer
     result = D_TEST_CHECK_MSG(_suite,
                               "consume_front_null",
-                              d_text_buffer_consume_front(NULL, 3) == false,
+                              d_container_code(d_text_buffer_consume_front(NULL, 3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL buffer should return false") && result;
 
-    buffer = d_text_buffer_new_from_string("Hello, World!");
+    (void)d_text_buffer_new_from_string("Hello, World!", &buffer);
 
     if (buffer)
     {
         // test 2: zero amount
         result = D_TEST_CHECK_MSG(_suite,
                                   "consume_front_zero",
-                                  d_text_buffer_consume_front(buffer, 0) == true,
+                                  d_container_ok(d_text_buffer_consume_front(buffer, 0)),
                                   "Zero consume should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -612,10 +613,10 @@ bool d_tests_text_buffer_consume_front(
         // test 3: consume 7 from front
         result = D_TEST_CHECK_MSG(_suite,
                                   "consume_front_partial",
-                                  d_text_buffer_consume_front(buffer, 7) == true,
+                                  d_container_ok(d_text_buffer_consume_front(buffer, 7)),
                                   "Partial consume should succeed") && result;
 
-        str = d_text_buffer_get_string(buffer);
+        (void)d_text_buffer_get_string(buffer, (char**)&str);
         result = D_TEST_CHECK_MSG(_suite,
                                   "consume_front_partial_content",
                                   d_text_buffer_length(buffer) == 6 && d_strcasecmp(str, "World!") == 0,
@@ -625,7 +626,7 @@ bool d_tests_text_buffer_consume_front(
         d_text_buffer_consume_front(buffer, 6);
         result = D_TEST_CHECK_MSG(_suite,
                                   "consume_front_all",
-                                  d_text_buffer_length(buffer) == 0 && d_text_buffer_is_empty(buffer) == true,
+                                  d_text_buffer_length(buffer) == 0 && d_container_yes(d_text_buffer_is_empty(buffer)) == true,
                                   "Consuming all should empty the buffer") && result;
 
         d_text_buffer_free(buffer);
@@ -658,26 +659,26 @@ bool d_tests_text_buffer_consume_back(
     // test 1: NULL buffer
     result = D_TEST_CHECK_MSG(_suite,
                               "consume_back_null",
-                              d_text_buffer_consume_back(NULL, 3) == false,
+                              d_container_code(d_text_buffer_consume_back(NULL, 3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL buffer should return false") && result;
 
-    buffer = d_text_buffer_new_from_string("Hello, World!");
+    (void)d_text_buffer_new_from_string("Hello, World!", &buffer);
 
     if (buffer)
     {
         // test 2: zero amount
         result = D_TEST_CHECK_MSG(_suite,
                                   "consume_back_zero",
-                                  d_text_buffer_consume_back(buffer, 0) == true,
+                                  d_container_ok(d_text_buffer_consume_back(buffer, 0)),
                                   "Zero consume should succeed") && result;
 
         // test 3: consume 8 from back
         result = D_TEST_CHECK_MSG(_suite,
                                   "consume_back_partial",
-                                  d_text_buffer_consume_back(buffer, 8) == true,
+                                  d_container_ok(d_text_buffer_consume_back(buffer, 8)),
                                   "Partial consume should succeed") && result;
 
-        str = d_text_buffer_get_string(buffer);
+        (void)d_text_buffer_get_string(buffer, (char**)&str);
         result = D_TEST_CHECK_MSG(_suite,
                                   "consume_back_partial_content",
                                   d_text_buffer_length(buffer) == 5 && d_strcasecmp(str, "Hello") == 0,
@@ -687,7 +688,7 @@ bool d_tests_text_buffer_consume_back(
         d_text_buffer_consume_back(buffer, 5);
         result = D_TEST_CHECK_MSG(_suite,
                                   "consume_back_all",
-                                  d_text_buffer_is_empty(buffer) == true,
+                                  d_container_yes(d_text_buffer_is_empty(buffer)),
                                   "Consuming all should empty the buffer") && result;
 
         d_text_buffer_free(buffer);

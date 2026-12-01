@@ -25,6 +25,7 @@
 #include "../../memory/dmemory.h"
 #include "../container.h"
 #include "./array_common.h"
+#include "../container_codes.h"  // dj_container_status_t
 
 
 #ifndef D_CIRCULAR_ARRAY_DEFAULT_CAPACITY
@@ -86,134 +87,151 @@ struct dj_circular_array
 // =============================================================================
 // I.    creation and initialization
 // I.    creation and initialization
-struct dj_circular_array* d_circular_array_new(
+dj_container_status_t d_circular_array_new(
     size_t _capacity,
-    size_t _element_size
+    size_t _element_size,
+    struct dj_circular_array** _out
 );
-struct dj_circular_array* d_circular_array_new_default_capacity(
-    size_t _element_size
+dj_container_status_t d_circular_array_new_default_capacity(
+    size_t _element_size,
+    struct dj_circular_array** _out
 );
-struct dj_circular_array* d_circular_array_new_from_arr(
+dj_container_status_t d_circular_array_new_from_arr(
     size_t      _capacity,
     size_t      _element_size,
     const void* _source,
-    size_t      _source_count
+    size_t      _source_count,
+    struct dj_circular_array** _out
 );
-struct dj_circular_array* d_circular_array_new_from_args(
+dj_container_status_t d_circular_array_new_from_args(
     size_t _capacity,
     size_t _element_size,
     size_t _arg_count,
+    struct dj_circular_array** _out,
     ...
 );
-struct dj_circular_array* d_circular_array_new_copy(
-    const struct dj_circular_array* _other
-);
-struct dj_circular_array* d_circular_array_new_copy_resized(
+dj_container_status_t d_circular_array_new_copy(
     const struct dj_circular_array* _other,
-    size_t                          _new_capacity
+    struct dj_circular_array**      _out
 );
-struct dj_circular_array* d_circular_array_new_fill(
+dj_container_status_t d_circular_array_new_copy_resized(
+    const struct dj_circular_array* _other,
+    size_t                          _new_capacity,
+    struct dj_circular_array**      _out
+);
+dj_container_status_t d_circular_array_new_fill(
     size_t      _capacity,
     size_t      _element_size,
-    const void* _fill_value
+    const void* _fill_value,
+    struct dj_circular_array** _out
 );
 
 // II.   element access
-void* d_circular_array_get(
+dj_container_status_t d_circular_array_get(
     const struct dj_circular_array* _circular_array,
-    dj_index                        _index
+    dj_index                        _index,
+    void**                          _out
 );
-bool d_circular_array_set(
+dj_container_status_t d_circular_array_set(
     struct dj_circular_array* _circular_array,
     dj_index                  _index,
     const void*               _value
 );
-void* d_circular_array_front(
-    const struct dj_circular_array* _circular_array
+dj_container_status_t d_circular_array_front(
+    const struct dj_circular_array* _circular_array,
+    void**                          _out
 );
-void* d_circular_array_back(
-    const struct dj_circular_array* _circular_array
+dj_container_status_t d_circular_array_back(
+    const struct dj_circular_array* _circular_array,
+    void**                          _out
 );
-void* d_circular_array_peek(
-    const struct dj_circular_array* _circular_array
+dj_container_status_t d_circular_array_peek(
+    const struct dj_circular_array* _circular_array,
+    void**                          _out
 );
-void* d_circular_array_peek_back(
-    const struct dj_circular_array* _circular_array
+dj_container_status_t d_circular_array_peek_back(
+    const struct dj_circular_array* _circular_array,
+    void**                          _out
 );
-bool d_circular_array_push_front(
+dj_container_status_t d_circular_array_push_front(
     struct dj_circular_array* _circular_array,
     const void*               _element
 );
-bool d_circular_array_push_back(
+dj_container_status_t d_circular_array_push_back(
     struct dj_circular_array* _circular_array,
     const void*               _element
 );
-bool d_circular_array_push_all_front(
+dj_container_status_t d_circular_array_push_all_front(
     struct dj_circular_array* _circular_array,
     const void*               _elements,
     size_t                    _count
 );
-void* d_circular_array_pop_front(
-    struct dj_circular_array* _circular_array
+dj_container_status_t d_circular_array_pop_front(
+    struct dj_circular_array* _circular_array,
+    void**                    _out
 );
-void* d_circular_array_pop_back(
-    struct dj_circular_array* _circular_array
+dj_container_status_t d_circular_array_pop_back(
+    struct dj_circular_array* _circular_array,
+    void**                    _out
 );
-bool d_circular_array_pop_front_to(
+dj_container_status_t d_circular_array_pop_front_to(
     struct dj_circular_array* _circular_array,
     void*                     _out_value
 );
-bool d_circular_array_pop_back_to(
+dj_container_status_t d_circular_array_pop_back_to(
     struct dj_circular_array* _circular_array,
     void*                     _out_value
 );
-bool d_circular_array_push_front_overwrite(
+dj_container_status_t d_circular_array_push_front_overwrite(
     struct dj_circular_array* _circular_array,
     const void*               _element
 );
 
 // III.  insertion and removal
-bool d_circular_array_push(
+dj_container_status_t d_circular_array_push(
     struct dj_circular_array* _circular_array,
     const void*               _element
 );
-bool d_circular_array_push_all(
+dj_container_status_t d_circular_array_push_all(
     struct dj_circular_array* _circular_array,
     const void*               _elements,
     size_t                    _count
 );
-void* d_circular_array_pop(
-    struct dj_circular_array* _circular_array
+dj_container_status_t d_circular_array_pop(
+    struct dj_circular_array* _circular_array,
+    void**                    _out
 );
-bool d_circular_array_pop_to(
+dj_container_status_t d_circular_array_pop_to(
     struct dj_circular_array* _circular_array,
     void*                     _out_value
 );
-bool d_circular_array_push_overwrite(
+dj_container_status_t d_circular_array_push_overwrite(
     struct dj_circular_array* _circular_array,
     const void*               _element
 );
-bool d_circular_array_push_all_overwrite(
+dj_container_status_t d_circular_array_push_all_overwrite(
     struct dj_circular_array* _circular_array,
     const void*               _elements,
     size_t                    _count
 );
 
 // IV.   search
-bool d_circular_array_contains(
+dj_container_status_t d_circular_array_contains(
     const struct dj_circular_array* _circular_array,
     const void*                     _value,
     fn_comparator                   _comparator
 );
-ssize_t d_circular_array_find(
+dj_container_status_t d_circular_array_find(
     const struct dj_circular_array* _circular_array,
     const void*                     _value,
-    fn_comparator                   _comparator
+    fn_comparator                   _comparator,
+    size_t*                         _out
 );
-ssize_t d_circular_array_find_last(
+dj_container_status_t d_circular_array_find_last(
     const struct dj_circular_array* _circular_array,
     const void*                     _value,
-    fn_comparator                   _comparator
+    fn_comparator                   _comparator,
+    size_t*                         _out
 );
 size_t d_circular_array_count_value(
     const struct dj_circular_array* _circular_array,
@@ -222,10 +240,10 @@ size_t d_circular_array_count_value(
 );
 
 // V.    capacity and state queries
-bool d_circular_array_is_empty(
+dj_container_status_t d_circular_array_is_empty(
     const struct dj_circular_array* _circular_array
 );
-bool d_circular_array_is_full(
+dj_container_status_t d_circular_array_is_full(
     const struct dj_circular_array* _circular_array
 );
 size_t d_circular_array_count(
@@ -252,25 +270,25 @@ void d_circular_array_foreach_reverse(
 );
 
 // VII.  mutation and reordering
-bool d_circular_array_clear(
+dj_container_status_t d_circular_array_clear(
     struct dj_circular_array* _circular_array
 );
-bool d_circular_array_fill(
+dj_container_status_t d_circular_array_fill(
     struct dj_circular_array* _circular_array,
     const void*               _fill_value
 );
-bool d_circular_array_rotate_left(
+dj_container_status_t d_circular_array_rotate_left(
     struct dj_circular_array* _circular_array,
     size_t                    _amount
 );
-bool d_circular_array_rotate_right(
+dj_container_status_t d_circular_array_rotate_right(
     struct dj_circular_array* _circular_array,
     size_t                    _amount
 );
-bool d_circular_array_reverse(
+dj_container_status_t d_circular_array_reverse(
     struct dj_circular_array* _circular_array
 );
-bool d_circular_array_swap(
+dj_container_status_t d_circular_array_swap(
     struct dj_circular_array* _circular_array,
     dj_index                  _index_a,
     dj_index                  _index_b
@@ -279,15 +297,16 @@ void d_circular_array_sort(
     struct dj_circular_array* _circular_array,
     fn_comparator             _comparator
 );
-bool d_circular_array_linearize(
+dj_container_status_t d_circular_array_linearize(
     struct dj_circular_array* _circular_array
 );
 
 // VIII. conversion and reporting
-void* d_circular_array_to_linear_array(
-    const struct dj_circular_array* _circular_array
+dj_container_status_t d_circular_array_to_linear_array(
+    const struct dj_circular_array* _circular_array,
+    void**                          _out
 );
-bool d_circular_array_copy_to(
+dj_container_status_t d_circular_array_copy_to(
     const struct dj_circular_array* _circular_array,
     void*                           _destination,
     size_t                          _dest_capacity

@@ -34,17 +34,17 @@ bool d_tests_vector_resize(
     // test 1: NULL vector should fail
     result = D_TEST_CHECK_MSG(_suite,
                               "resize_null_vector",
-                              d_vector_resize(NULL, 10) == D_FAILURE,
+                              d_container_code(d_vector_resize(NULL, 10)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     // test 2: successful shrink
-    vec = d_vector_new_from_args(sizeof(int), 5, 10, 20, 30, 40, 50);
+    (void)d_vector_new_from_args(sizeof(int), 5, &vec, 10, 20, 30, 40, 50);
 
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "resize_shrink_success",
-                                  d_vector_resize(vec, 3) == D_SUCCESS,
+                                  d_container_ok(d_vector_resize(vec, 3)),
                                   "Resize shrink should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -65,7 +65,7 @@ bool d_tests_vector_resize(
         // test 3: successful grow (zero-initialized)
         result = D_TEST_CHECK_MSG(_suite,
                                   "resize_grow_success",
-                                  d_vector_resize(vec, 5) == D_SUCCESS,
+                                  d_container_ok(d_vector_resize(vec, 5)),
                                   "Resize grow should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -116,18 +116,18 @@ bool d_tests_vector_resize_fill(
     fill_value = 99;
     result     = D_TEST_CHECK_MSG(_suite,
                                   "resize_fill_null_vector",
-                                  d_vector_resize_fill(NULL, 10, &fill_value) == D_FAILURE,
+                                  d_container_code(d_vector_resize_fill(NULL, 10, &fill_value)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL vector should return D_FAILURE") && result;
 
     // test 2: successful shrink (fill ignored)
-    vec = d_vector_new_from_args(sizeof(int), 5, 10, 20, 30, 40, 50);
+    (void)d_vector_new_from_args(sizeof(int), 5, &vec, 10, 20, 30, 40, 50);
 
     if (vec)
     {
         fill_value = 999;
         result     = D_TEST_CHECK_MSG(_suite,
                                       "resize_fill_shrink_success",
-                                      d_vector_resize_fill(vec, 2, &fill_value) == D_SUCCESS,
+                                      d_container_ok(d_vector_resize_fill(vec, 2, &fill_value)),
                                       "Resize fill shrink should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -139,7 +139,7 @@ bool d_tests_vector_resize_fill(
         fill_value = 777;
         result     = D_TEST_CHECK_MSG(_suite,
                                       "resize_fill_grow_success",
-                                      d_vector_resize_fill(vec, 5, &fill_value) == D_SUCCESS,
+                                      d_container_ok(d_vector_resize_fill(vec, 5, &fill_value)),
                                       "Resize fill grow should succeed") && result;
 
         {
@@ -156,7 +156,7 @@ bool d_tests_vector_resize_fill(
         // test 4: NULL fill when growing should fail
         result = D_TEST_CHECK_MSG(_suite,
                                   "resize_fill_null_grow",
-                                  d_vector_resize_fill(vec, 10, NULL) == D_FAILURE,
+                                  d_container_code(d_vector_resize_fill(vec, 10, NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL fill when growing should fail") && result;
 
         d_vector_free(vec);

@@ -95,6 +95,7 @@ VIII. UTILITY
 #include "../../../filesys/dfile.h"
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // int64_t, uint32_t,
+#include "../../container_codes.h"  // dj_container_status_t
                                                     // uint64_t
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
@@ -162,61 +163,74 @@ typedef void (*fn_file_tree_visitor)(struct dj_file_tree_node* _node,
 *******************************************************************************/
 
 // II.   node creation and destruction
-struct dj_file_tree_node* d_file_tree_node_new_file(
-    const char* _name
-);
-struct dj_file_tree_node* d_file_tree_node_new_dir(
-    const char* _name
-);
-struct dj_file_tree_node* d_file_tree_node_new_dir_with_capacity(
+dj_container_status_t d_file_tree_node_new_file(
     const char* _name,
-    size_t      _capacity
+    struct dj_file_tree_node** _out
 );
-struct dj_file_tree_node* d_file_tree_node_new_symlink(
+dj_container_status_t d_file_tree_node_new_dir(
     const char* _name,
-    const char* _target
+    struct dj_file_tree_node** _out
+);
+dj_container_status_t d_file_tree_node_new_dir_with_capacity(
+    const char* _name,
+    size_t      _capacity,
+    struct dj_file_tree_node** _out
+);
+dj_container_status_t d_file_tree_node_new_symlink(
+    const char* _name,
+    const char* _target,
+    struct dj_file_tree_node** _out
 );
 void d_file_tree_node_free(
     struct dj_file_tree_node* _node
 );
 
 // III.  tree creation and destruction
-struct dj_file_tree* d_file_tree_new(
-    const char* _root_name
-);
-struct dj_file_tree* d_file_tree_new_with_separator(
+dj_container_status_t d_file_tree_new(
     const char* _root_name,
-    char        _separator
+    struct dj_file_tree** _out
 );
-struct dj_file_tree* d_file_tree_new_from_path(
+dj_container_status_t d_file_tree_new_with_separator(
+    const char* _root_name,
+    char        _separator,
+    struct dj_file_tree** _out
+);
+dj_container_status_t d_file_tree_new_from_path(
     const char* _filesystem_path,
-    bool        _recursive
+    bool        _recursive,
+    struct dj_file_tree** _out
 );
-struct dj_file_tree* d_file_tree_new_copy(
-    const struct dj_file_tree* _other
+dj_container_status_t d_file_tree_new_copy(
+    const struct dj_file_tree* _other,
+    struct dj_file_tree**      _out
 );
 void d_file_tree_free(
     struct dj_file_tree* _tree
 );
 
 // IV.   navigation
-struct dj_file_tree_node* d_file_tree_get_root(
-    const struct dj_file_tree* _tree
-);
-struct dj_file_tree_node* d_file_tree_get_node(
+dj_container_status_t d_file_tree_get_root(
     const struct dj_file_tree* _tree,
-    const char*                _path
+    struct dj_file_tree_node** _out
 );
-struct dj_file_tree_node* d_file_tree_get_parent(
-    const struct dj_file_tree_node* _node
+dj_container_status_t d_file_tree_get_node(
+    const struct dj_file_tree* _tree,
+    const char*                _path,
+    struct dj_file_tree_node** _out
 );
-struct dj_file_tree_node* d_file_tree_get_child(
+dj_container_status_t d_file_tree_get_parent(
     const struct dj_file_tree_node* _node,
-    size_t                          _index
+    struct dj_file_tree_node**      _out
 );
-struct dj_file_tree_node* d_file_tree_get_child_by_name(
+dj_container_status_t d_file_tree_get_child(
     const struct dj_file_tree_node* _node,
-    const char*                     _name
+    size_t                          _index,
+    struct dj_file_tree_node**      _out
+);
+dj_container_status_t d_file_tree_get_child_by_name(
+    const struct dj_file_tree_node* _node,
+    const char*                     _name,
+    struct dj_file_tree_node**      _out
 );
 
 // V.    modification
@@ -251,21 +265,21 @@ void d_file_tree_clear(
 );
 
 // VI.   query
-bool d_file_tree_is_empty(
+dj_container_status_t d_file_tree_is_empty(
     const struct dj_file_tree* _tree
 );
 size_t d_file_tree_size(
     const struct dj_file_tree* _tree
 );
-bool d_file_tree_contains(
+dj_container_status_t d_file_tree_contains(
     const struct dj_file_tree* _tree,
     const char*                _path
 );
-bool d_file_tree_is_file(
+dj_container_status_t d_file_tree_is_file(
     const struct dj_file_tree* _tree,
     const char*                _path
 );
-bool d_file_tree_is_dir(
+dj_container_status_t d_file_tree_is_dir(
     const struct dj_file_tree* _tree,
     const char*                _path
 );
@@ -295,12 +309,14 @@ void d_file_tree_traverse_breadth_first(
 );
 
 // VIII. utility
-struct dj_string* d_file_tree_node_path(
+dj_container_status_t d_file_tree_node_path(
     const struct dj_file_tree*      _tree,
-    const struct dj_file_tree_node* _node
+    const struct dj_file_tree_node* _node,
+    struct dj_string**              _out
 );
-const struct dj_string* d_file_tree_node_name(
-    const struct dj_file_tree_node* _node
+dj_container_status_t d_file_tree_node_name(
+    const struct dj_file_tree_node* _node,
+    const struct dj_string**        _out
 );
 void d_file_tree_print(
     const struct dj_file_tree* _tree,

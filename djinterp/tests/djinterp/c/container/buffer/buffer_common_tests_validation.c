@@ -33,25 +33,25 @@ bool d_tests_buffer_common_validate_params(
     // test 1: zero element_size
     result = D_TEST_CHECK_MSG(_suite,
                               "validate_params_zero",
-                              d_buffer_common_validate_params(0) == false,
+                              d_container_code(d_buffer_common_validate_params(0)) == D_CONTAINER_STATUS_NO,
                               "Zero element_size should return false") && result;
 
     // test 2: sizeof(int) is valid
     result = D_TEST_CHECK_MSG(_suite,
                               "validate_params_int",
-                              d_buffer_common_validate_params(sizeof(int)) == true,
+                              d_container_yes(d_buffer_common_validate_params(sizeof(int))),
                               "sizeof(int) should return true") && result;
 
     // test 3: sizeof(char) is valid
     result = D_TEST_CHECK_MSG(_suite,
                               "validate_params_char",
-                              d_buffer_common_validate_params(sizeof(char)) == true,
+                              d_container_yes(d_buffer_common_validate_params(sizeof(char))),
                               "sizeof(char) should return true") && result;
 
     // test 4: large size is valid
     result = D_TEST_CHECK_MSG(_suite,
                               "validate_params_large",
-                              d_buffer_common_validate_params(1024) == true,
+                              d_container_yes(d_buffer_common_validate_params(1024)),
                               "Large element_size should return true") && result;
 
     return result;
@@ -78,19 +78,19 @@ bool d_tests_buffer_common_validate_capacity(
     // test 1: zero capacity
     result = D_TEST_CHECK_MSG(_suite,
                               "validate_capacity_zero",
-                              d_buffer_common_validate_capacity(0) == false,
+                              d_container_code(d_buffer_common_validate_capacity(0)) == D_CONTAINER_STATUS_NO,
                               "Zero capacity should return false") && result;
 
     // test 2: positive capacity
     result = D_TEST_CHECK_MSG(_suite,
                               "validate_capacity_one",
-                              d_buffer_common_validate_capacity(1) == true,
+                              d_container_yes(d_buffer_common_validate_capacity(1)),
                               "Capacity=1 should return true") && result;
 
     // test 3: large capacity
     result = D_TEST_CHECK_MSG(_suite,
                               "validate_capacity_large",
-                              d_buffer_common_validate_capacity(100000) == true,
+                              d_container_yes(d_buffer_common_validate_capacity(100000)),
                               "Large capacity should return true") && result;
 
     return result;
@@ -120,31 +120,31 @@ bool d_tests_buffer_common_validate_index(
     // test 1: index 0 with count 5 is valid
     result = D_TEST_CHECK_MSG(_suite,
                               "validate_index_first",
-                              d_buffer_common_validate_index(0, 5) == true,
+                              d_container_yes(d_buffer_common_validate_index(0, 5)),
                               "Index 0, count 5 should return true") && result;
 
     // test 2: last valid index
     result = D_TEST_CHECK_MSG(_suite,
                               "validate_index_last",
-                              d_buffer_common_validate_index(4, 5) == true,
+                              d_container_yes(d_buffer_common_validate_index(4, 5)),
                               "Index 4, count 5 should return true") && result;
 
     // test 3: index at boundary (equal to count)
     result = D_TEST_CHECK_MSG(_suite,
                               "validate_index_boundary",
-                              d_buffer_common_validate_index(5, 5) == false,
+                              d_container_code(d_buffer_common_validate_index(5, 5)) == D_CONTAINER_STATUS_NO,
                               "Index 5, count 5 should return false") && result;
 
     // test 4: index beyond bounds
     result = D_TEST_CHECK_MSG(_suite,
                               "validate_index_beyond",
-                              d_buffer_common_validate_index(10, 5) == false,
+                              d_container_code(d_buffer_common_validate_index(10, 5)) == D_CONTAINER_STATUS_NO,
                               "Index 10, count 5 should return false") && result;
 
     // test 5: zero count
     result = D_TEST_CHECK_MSG(_suite,
                               "validate_index_zero_count",
-                              d_buffer_common_validate_index(0, 0) == false,
+                              d_container_code(d_buffer_common_validate_index(0, 0)) == D_CONTAINER_STATUS_NO,
                               "Any index with count 0 should return false") && result;
 
     return result;

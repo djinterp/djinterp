@@ -26,6 +26,7 @@ bool d_tests_buffer_common_chunk_new(
 {
     bool                   result;
     struct dj_buffer_chunk* chunk;
+    struct dj_buffer_chunk* got_chunk;
 
     d_test_suite_test(_suite, "buffer_common_chunk_new");
 
@@ -34,17 +35,17 @@ bool d_tests_buffer_common_chunk_new(
     // test 1: zero element_size
     result = D_TEST_CHECK_MSG(_suite,
                               "chunk_new_zero_size",
-                              d_buffer_common_chunk_new(0, 10) == NULL,
+                              d_container_code(d_buffer_common_chunk_new(0, 10, &got_chunk)) == D_CONTAINER_STATUS_INVALID_ARGUMENT,
                               "Zero element_size should return NULL") && result;
 
     // test 2: zero capacity
     result = D_TEST_CHECK_MSG(_suite,
                               "chunk_new_zero_cap",
-                              d_buffer_common_chunk_new(sizeof(int), 0) == NULL,
+                              d_container_code(d_buffer_common_chunk_new(sizeof(int), 0, &got_chunk)) == D_CONTAINER_STATUS_INVALID_ARGUMENT,
                               "Zero capacity should return NULL") && result;
 
     // test 3: successful allocation
-    chunk = d_buffer_common_chunk_new(sizeof(int), 8);
+    (void)d_buffer_common_chunk_new(sizeof(int), 8, &chunk);
     result = D_TEST_CHECK_MSG(_suite,
                               "chunk_new_success",
                               chunk != NULL,
@@ -105,7 +106,7 @@ bool d_tests_buffer_common_chunk_free(
                               "NULL chunk free should not crash") && result;
 
     // test 2: valid chunk freed
-    chunk = d_buffer_common_chunk_new(sizeof(int), 4);
+    (void)d_buffer_common_chunk_new(sizeof(int), 4, &chunk);
 
     if (chunk)
     {
@@ -245,20 +246,20 @@ bool d_tests_buffer_common_append_element_chunked(
     value  = 42;
     result = D_TEST_CHECK_MSG(_suite,
                               "append_elem_chunked_null_list",
-                              d_buffer_common_append_element_chunked(NULL, sizeof(int), &value, 4) == false,
+                              d_container_code(d_buffer_common_append_element_chunked(NULL, sizeof(int), &value, 4)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL list should return false") && result;
 
     // test 2: NULL value should fail
     d_buffer_common_chunk_list_init(&list);
     result = D_TEST_CHECK_MSG(_suite,
                               "append_elem_chunked_null_value",
-                              d_buffer_common_append_element_chunked(&list, sizeof(int), NULL, 4) == false,
+                              d_container_code(d_buffer_common_append_element_chunked(&list, sizeof(int), NULL, 4)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL value should return false") && result;
 
     // test 3: zero element_size should fail
     result = D_TEST_CHECK_MSG(_suite,
                               "append_elem_chunked_zero_size",
-                              d_buffer_common_append_element_chunked(&list, 0, &value, 4) == false,
+                              d_container_code(d_buffer_common_append_element_chunked(&list, 0, &value, 4)) == D_CONTAINER_STATUS_INVALID_ARGUMENT,
                               "Zero element_size should return false") && result;
 
     // test 4: successful append
@@ -266,7 +267,7 @@ bool d_tests_buffer_common_append_element_chunked(
     value  = 100;
     result = D_TEST_CHECK_MSG(_suite,
                               "append_elem_chunked_success",
-                              d_buffer_common_append_element_chunked(&list, sizeof(int), &value, 4) == true,
+                              d_container_ok(d_buffer_common_append_element_chunked(&list, sizeof(int), &value, 4)),
                               "Append should succeed") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
@@ -278,7 +279,7 @@ bool d_tests_buffer_common_append_element_chunked(
     value  = 200;
     result = D_TEST_CHECK_MSG(_suite,
                               "append_elem_chunked_fill_tail",
-                              d_buffer_common_append_element_chunked(&list, sizeof(int), &value, 4) == true,
+                              d_container_ok(d_buffer_common_append_element_chunked(&list, sizeof(int), &value, 4)),
                               "Second append should fill existing chunk") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
@@ -317,27 +318,27 @@ bool d_tests_buffer_common_append_data_chunked(
     // test 1: NULL list should fail
     result = D_TEST_CHECK_MSG(_suite,
                               "append_data_chunked_null_list",
-                              d_buffer_common_append_data_chunked(NULL, sizeof(int), data, 5, 8) == false,
+                              d_container_code(d_buffer_common_append_data_chunked(NULL, sizeof(int), data, 5, 8)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL list should return false") && result;
 
     // test 2: NULL data should fail
     d_buffer_common_chunk_list_init(&list);
     result = D_TEST_CHECK_MSG(_suite,
                               "append_data_chunked_null_data",
-                              d_buffer_common_append_data_chunked(&list, sizeof(int), NULL, 5, 8) == false,
+                              d_container_code(d_buffer_common_append_data_chunked(&list, sizeof(int), NULL, 5, 8)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL data should return false") && result;
 
-    // test 3: zero data_count should fail
+    // test 3: zero data_count is a no-op success
     result = D_TEST_CHECK_MSG(_suite,
                               "append_data_chunked_zero_count",
-                              d_buffer_common_append_data_chunked(&list, sizeof(int), data, 0, 8) == false,
-                              "Zero data_count should return false") && result;
+                              d_container_yes(d_buffer_common_append_data_chunked(&list, sizeof(int), data, 0, 8)),
+                              "Zero data_count should succeed, appending nothing") && result;
 
     // test 4: successful append
     d_buffer_common_chunk_list_init(&list);
     result = D_TEST_CHECK_MSG(_suite,
                               "append_data_chunked_success",
-                              d_buffer_common_append_data_chunked(&list, sizeof(int), data, 5, 8) == true,
+                              d_container_ok(d_buffer_common_append_data_chunked(&list, sizeof(int), data, 5, 8)),
                               "Chunked data append should succeed") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
@@ -352,8 +353,9 @@ bool d_tests_buffer_common_append_data_chunked(
 
         for (i = 0; i < 5; ++i)
         {
-            void* elem = d_buffer_common_get_element_chunked(
-                             NULL, 0, sizeof(int), &list, (dj_index)i);
+            void* elem = NULL;
+            (void)d_buffer_common_get_element_chunked(
+                             NULL, 0, sizeof(int), &list, (dj_index)i, &elem);
 
             if ( (!elem) ||
                  (*(int*)elem != data[i]) )
@@ -405,7 +407,7 @@ bool d_tests_buffer_common_consolidate(
     d_buffer_common_chunk_list_init(&list);
     result = D_TEST_CHECK_MSG(_suite,
                               "consolidate_null_elements",
-                              d_buffer_common_consolidate(NULL, &count, &capacity, sizeof(int), &list) == false,
+                              d_container_code(d_buffer_common_consolidate(NULL, &count, &capacity, sizeof(int), &list)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL elements should return false") && result;
 
     // test 2: empty chunk list no-op
@@ -420,7 +422,7 @@ bool d_tests_buffer_common_consolidate(
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "consolidate_empty_list",
-                                  d_buffer_common_consolidate(&elements, &count, &capacity, sizeof(int), &list) == true,
+                                  d_container_ok(d_buffer_common_consolidate(&elements, &count, &capacity, sizeof(int), &list)),
                                   "Empty chunk list should return true") && result;
 
         d_buffer_common_free_data(elements);
@@ -451,7 +453,7 @@ bool d_tests_buffer_common_consolidate(
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "consolidate_success",
-                                  d_buffer_common_consolidate(&elements, &count, &capacity, sizeof(int), &list) == true,
+                                  d_container_ok(d_buffer_common_consolidate(&elements, &count, &capacity, sizeof(int), &list)),
                                   "Consolidation should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -578,44 +580,44 @@ bool d_tests_buffer_common_get_element_chunked(
     if (elements)
     {
         // test 1: index in primary range
-        got = d_buffer_common_get_element_chunked(elements, count,
+        (void)d_buffer_common_get_element_chunked(elements, count,
                                                    sizeof(int),
-                                                   &list, 1);
+                                                   &list, 1, &got);
         result = D_TEST_CHECK_MSG(_suite,
                                   "get_chunked_primary",
                                   got != NULL && *(int*)got == 20,
                                   "Primary index 1 should be 20") && result;
 
         // test 2: index in chunk range
-        got = d_buffer_common_get_element_chunked(elements, count,
+        (void)d_buffer_common_get_element_chunked(elements, count,
                                                    sizeof(int),
-                                                   &list, 3);
+                                                   &list, 3, &got);
         result = D_TEST_CHECK_MSG(_suite,
                                   "get_chunked_chunk",
                                   got != NULL && *(int*)got == 40,
                                   "Chunk index 3 should be 40") && result;
 
-        got = d_buffer_common_get_element_chunked(elements, count,
+        (void)d_buffer_common_get_element_chunked(elements, count,
                                                    sizeof(int),
-                                                   &list, 4);
+                                                   &list, 4, &got);
         result = D_TEST_CHECK_MSG(_suite,
                                   "get_chunked_chunk_last",
                                   got != NULL && *(int*)got == 50,
                                   "Chunk index 4 should be 50") && result;
 
         // test 3: out-of-bounds returns NULL
-        got = d_buffer_common_get_element_chunked(elements, count,
+        (void)d_buffer_common_get_element_chunked(elements, count,
                                                    sizeof(int),
-                                                   &list, 5);
+                                                   &list, 5, &got);
         result = D_TEST_CHECK_MSG(_suite,
                                   "get_chunked_oob",
                                   got == NULL,
                                   "Out-of-bounds should return NULL") && result;
 
         // test 4: NULL list beyond primary returns NULL
-        got = d_buffer_common_get_element_chunked(elements, count,
+        (void)d_buffer_common_get_element_chunked(elements, count,
                                                    sizeof(int),
-                                                   NULL, 3);
+                                                   NULL, 3, &got);
         result = D_TEST_CHECK_MSG(_suite,
                                   "get_chunked_null_list",
                                   got == NULL,

@@ -304,6 +304,9 @@ bool d_tests_ptr_vector_clear_deep(
 bool d_tests_ptr_vector_destructor_all(
     struct dj_test_suite* _suite
 );
+bool d_tests_ptr_vector_storage_all(
+    struct dj_test_suite* _suite
+);
 
 
 /******************************************************************************

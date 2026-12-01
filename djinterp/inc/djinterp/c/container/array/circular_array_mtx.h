@@ -83,6 +83,7 @@ XI.   MEMORY MANAGEMENT
 #include "../container.h"
 #include "array_common.h"
 #include "circular_array.h"
+#include "../container_codes.h"  // dj_container_status_t
 
 D_EXTERN_C_BEGIN
 
@@ -103,142 +104,149 @@ struct dj_circular_array_mtx
 
 
 // II.   Construction
-struct dj_circular_array_mtx* d_circular_array_mtx_new(
+dj_container_status_t d_circular_array_mtx_new(
     size_t _capacity,
-    size_t _element_size
+    size_t _element_size,
+    struct dj_circular_array_mtx** _out
 );
-struct dj_circular_array_mtx* d_circular_array_mtx_new_default_capacity(
-    size_t _element_size
+dj_container_status_t d_circular_array_mtx_new_default_capacity(
+    size_t _element_size,
+    struct dj_circular_array_mtx** _out
 );
-struct dj_circular_array_mtx* d_circular_array_mtx_new_from_arr(
+dj_container_status_t d_circular_array_mtx_new_from_arr(
     size_t      _capacity,
     size_t      _element_size,
     const void* _source,
-    size_t      _source_count
+    size_t      _source_count,
+    struct dj_circular_array_mtx** _out
 );
-struct dj_circular_array_mtx* d_circular_array_mtx_new_from_args(
+dj_container_status_t d_circular_array_mtx_new_from_args(
     size_t _capacity,
     size_t _element_size,
     size_t _arg_count,
+    struct dj_circular_array_mtx** _out,
     ...
 );
-struct dj_circular_array_mtx* d_circular_array_mtx_new_copy(
-    const struct dj_circular_array_mtx* _other
-);
-struct dj_circular_array_mtx* d_circular_array_mtx_new_copy_resized(
+dj_container_status_t d_circular_array_mtx_new_copy(
     const struct dj_circular_array_mtx* _other,
-    size_t                              _new_capacity
+    struct dj_circular_array_mtx**      _out
 );
-struct dj_circular_array_mtx* d_circular_array_mtx_new_fill(
+dj_container_status_t d_circular_array_mtx_new_copy_resized(
+    const struct dj_circular_array_mtx* _other,
+    size_t                              _new_capacity,
+    struct dj_circular_array_mtx**      _out
+);
+dj_container_status_t d_circular_array_mtx_new_fill(
     size_t      _capacity,
     size_t      _element_size,
-    const void* _fill_value
+    const void* _fill_value,
+    struct dj_circular_array_mtx** _out
 );
 // III.  Element access
-bool d_circular_array_mtx_get(
+dj_container_status_t d_circular_array_mtx_get(
     struct dj_circular_array_mtx* _mtx,
     dj_index                      _index,
     void*                         _out_value
 );
-bool d_circular_array_mtx_set(
+dj_container_status_t d_circular_array_mtx_set(
     struct dj_circular_array_mtx* _mtx,
     dj_index                      _index,
     const void*                   _value
 );
-bool d_circular_array_mtx_front(
+dj_container_status_t d_circular_array_mtx_front(
     struct dj_circular_array_mtx* _mtx,
     void*                         _out_value
 );
-bool d_circular_array_mtx_back(
+dj_container_status_t d_circular_array_mtx_back(
     struct dj_circular_array_mtx* _mtx,
     void*                         _out_value
 );
-bool d_circular_array_mtx_peek(
+dj_container_status_t d_circular_array_mtx_peek(
     struct dj_circular_array_mtx* _mtx,
     void*                         _out_value
 );
-bool d_circular_array_mtx_peek_back(
+dj_container_status_t d_circular_array_mtx_peek_back(
     struct dj_circular_array_mtx* _mtx,
     void*                         _out_value
 );
 // IV.1  Push and pop
-bool d_circular_array_mtx_push(
+dj_container_status_t d_circular_array_mtx_push(
     struct dj_circular_array_mtx* _mtx,
     const void*                   _element
 );
-bool d_circular_array_mtx_push_front(
+dj_container_status_t d_circular_array_mtx_push_front(
     struct dj_circular_array_mtx* _mtx,
     const void*                   _element
 );
-bool d_circular_array_mtx_push_back(
+dj_container_status_t d_circular_array_mtx_push_back(
     struct dj_circular_array_mtx* _mtx,
     const void*                   _element
 );
-bool d_circular_array_mtx_push_all(
+dj_container_status_t d_circular_array_mtx_push_all(
     struct dj_circular_array_mtx* _mtx,
     const void*                   _elements,
     size_t                        _count
 );
-bool d_circular_array_mtx_push_all_front(
+dj_container_status_t d_circular_array_mtx_push_all_front(
     struct dj_circular_array_mtx* _mtx,
     const void*                   _elements,
     size_t                        _count
 );
-bool d_circular_array_mtx_pop_to(
+dj_container_status_t d_circular_array_mtx_pop_to(
     struct dj_circular_array_mtx* _mtx,
     void*                         _out_value
 );
-bool d_circular_array_mtx_pop_front_to(
+dj_container_status_t d_circular_array_mtx_pop_front_to(
     struct dj_circular_array_mtx* _mtx,
     void*                         _out_value
 );
-bool d_circular_array_mtx_pop_back_to(
+dj_container_status_t d_circular_array_mtx_pop_back_to(
     struct dj_circular_array_mtx* _mtx,
     void*                         _out_value
 );
 // IV.2  Overwriting pushes
-bool d_circular_array_mtx_push_overwrite(
+dj_container_status_t d_circular_array_mtx_push_overwrite(
     struct dj_circular_array_mtx* _mtx,
     const void*                   _element
 );
-bool d_circular_array_mtx_push_front_overwrite(
+dj_container_status_t d_circular_array_mtx_push_front_overwrite(
     struct dj_circular_array_mtx* _mtx,
     const void*                   _element
 );
-bool d_circular_array_mtx_push_all_overwrite(
+dj_container_status_t d_circular_array_mtx_push_all_overwrite(
     struct dj_circular_array_mtx* _mtx,
     const void*                   _elements,
     size_t                        _count
 );
 // IV.3  Bulk operations
-bool d_circular_array_mtx_clear(
+dj_container_status_t d_circular_array_mtx_clear(
     struct dj_circular_array_mtx* _mtx
 );
-bool d_circular_array_mtx_fill(
+dj_container_status_t d_circular_array_mtx_fill(
     struct dj_circular_array_mtx* _mtx,
     const void*                   _fill_value
 );
-bool d_circular_array_mtx_rotate_left(
+dj_container_status_t d_circular_array_mtx_rotate_left(
     struct dj_circular_array_mtx* _mtx,
     size_t                        _amount
 );
-bool d_circular_array_mtx_rotate_right(
+dj_container_status_t d_circular_array_mtx_rotate_right(
     struct dj_circular_array_mtx* _mtx,
     size_t                        _amount
 );
-bool d_circular_array_mtx_reverse(
+dj_container_status_t d_circular_array_mtx_reverse(
     struct dj_circular_array_mtx* _mtx
 );
-bool d_circular_array_mtx_swap(
+dj_container_status_t d_circular_array_mtx_swap(
     struct dj_circular_array_mtx* _mtx,
     dj_index                      _index_a,
     dj_index                      _index_b
 );
 // V.    Queries
-bool d_circular_array_mtx_is_empty(
+dj_container_status_t d_circular_array_mtx_is_empty(
     struct dj_circular_array_mtx* _mtx
 );
-bool d_circular_array_mtx_is_full(
+dj_container_status_t d_circular_array_mtx_is_full(
     struct dj_circular_array_mtx* _mtx
 );
 size_t d_circular_array_mtx_count(
@@ -254,20 +262,22 @@ size_t d_circular_array_mtx_element_size(
     struct dj_circular_array_mtx* _mtx
 );
 // VI.   Search
-bool d_circular_array_mtx_contains(
+dj_container_status_t d_circular_array_mtx_contains(
     struct dj_circular_array_mtx* _mtx,
     const void*                   _value,
     fn_comparator                 _comparator
 );
-ssize_t d_circular_array_mtx_find(
+dj_container_status_t d_circular_array_mtx_find(
     struct dj_circular_array_mtx* _mtx,
     const void*                   _value,
-    fn_comparator                 _comparator
+    fn_comparator                 _comparator,
+    size_t*                       _out
 );
-ssize_t d_circular_array_mtx_find_last(
+dj_container_status_t d_circular_array_mtx_find_last(
     struct dj_circular_array_mtx* _mtx,
     const void*                   _value,
-    fn_comparator                 _comparator
+    fn_comparator                 _comparator,
+    size_t*                       _out
 );
 size_t d_circular_array_mtx_count_value(
     struct dj_circular_array_mtx* _mtx,
@@ -275,10 +285,11 @@ size_t d_circular_array_mtx_count_value(
     fn_comparator                 _comparator
 );
 // VII.  Conversion
-void* d_circular_array_mtx_to_linear_array(
-    struct dj_circular_array_mtx* _mtx
+dj_container_status_t d_circular_array_mtx_to_linear_array(
+    struct dj_circular_array_mtx* _mtx,
+    void**                        _out
 );
-bool d_circular_array_mtx_copy_to(
+dj_container_status_t d_circular_array_mtx_copy_to(
     struct dj_circular_array_mtx* _mtx,
     void*                         _destination,
     size_t                        _dest_capacity
@@ -297,7 +308,7 @@ void d_circular_array_mtx_sort(
     struct dj_circular_array_mtx* _mtx,
     fn_comparator                 _comparator
 );
-bool d_circular_array_mtx_linearize(
+dj_container_status_t d_circular_array_mtx_linearize(
     struct dj_circular_array_mtx* _mtx
 );
 // X.    Locking

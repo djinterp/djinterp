@@ -33,14 +33,14 @@ bool d_tests_vector_new(
     result = true;
 
     // test 1: zero element_size should return NULL
-    vec    = d_vector_new(0, 10);
+    (void)d_vector_new(0, 10, &vec);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_zero_element_size",
                               vec == NULL,
                               "Zero element_size should return NULL") && result;
 
     // test 2: successful creation with int elements
-    vec    = d_vector_new(sizeof(int), 10);
+    (void)d_vector_new(sizeof(int), 10, &vec);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_int_success",
                               vec != NULL,
@@ -72,7 +72,7 @@ bool d_tests_vector_new(
     }
 
     // test 3: zero initial capacity should succeed
-    vec    = d_vector_new(sizeof(int), 0);
+    (void)d_vector_new(sizeof(int), 0, &vec);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_zero_capacity_success",
                               vec != NULL,
@@ -96,7 +96,7 @@ bool d_tests_vector_new(
             double values[50];
         };
 
-        vec    = d_vector_new(sizeof(struct large_struct), 5);
+        (void)d_vector_new(sizeof(struct large_struct), 5, &vec);
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_large_struct_success",
                                   vec != NULL,
@@ -137,14 +137,14 @@ bool d_tests_vector_new_default(
     result = true;
 
     // test 1: zero element_size should return NULL
-    vec    = d_vector_new_default(0);
+    (void)d_vector_new_default(0, &vec);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_default_zero_element_size",
                               vec == NULL,
                               "Zero element_size should return NULL") && result;
 
     // test 2: successful creation with default capacity
-    vec    = d_vector_new_default(sizeof(int));
+    (void)d_vector_new_default(sizeof(int), &vec);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_default_success",
                               vec != NULL,
@@ -192,21 +192,21 @@ bool d_tests_vector_new_from_array(
     result = true;
 
     // test 1: zero element_size should return NULL
-    vec    = d_vector_new_from_array(0, source, 5);
+    (void)d_vector_new_from_array(0, source, 5, &vec);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_from_array_zero_element_size",
                               vec == NULL,
                               "Zero element_size should return NULL") && result;
 
     // test 2: NULL source with non-zero count should return NULL
-    vec    = d_vector_new_from_array(sizeof(int), NULL, 5);
+    (void)d_vector_new_from_array(sizeof(int), NULL, 5, &vec);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_from_array_null_source",
                               vec == NULL,
                               "NULL source with non-zero count should return NULL") && result;
 
     // test 3: NULL source with zero count should succeed
-    vec    = d_vector_new_from_array(sizeof(int), NULL, 0);
+    (void)d_vector_new_from_array(sizeof(int), NULL, 0, &vec);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_from_array_null_zero_count",
                               vec != NULL,
@@ -223,7 +223,7 @@ bool d_tests_vector_new_from_array(
     }
 
     // test 4: successful creation from valid array
-    vec    = d_vector_new_from_array(sizeof(int), source, 5);
+    (void)d_vector_new_from_array(sizeof(int), source, 5, &vec);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_from_array_valid_success",
                               vec != NULL,
@@ -290,14 +290,14 @@ bool d_tests_vector_new_from_args(
     result = true;
 
     // test 1: zero element_size should return NULL
-    vec    = d_vector_new_from_args(0, 3, 1, 2, 3);
+    (void)d_vector_new_from_args(0, 3, &vec, 1, 2, 3);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_from_args_zero_element_size",
                               vec == NULL,
                               "Zero element_size should return NULL") && result;
 
     // test 2: zero arg_count should succeed with empty vector
-    vec    = d_vector_new_from_args(sizeof(int), 0);
+    (void)d_vector_new_from_args(sizeof(int), 0, &vec);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_from_args_zero_count_success",
                               vec != NULL,
@@ -314,7 +314,7 @@ bool d_tests_vector_new_from_args(
     }
 
     // test 3: successful creation with int arguments
-    vec    = d_vector_new_from_args(sizeof(int), 3, 100, 200, 300);
+    (void)d_vector_new_from_args(sizeof(int), 3, &vec, 100, 200, 300);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_from_args_int_success",
                               vec != NULL,
@@ -366,18 +366,18 @@ bool d_tests_vector_new_copy(
     result = true;
 
     // test 1: NULL source should return NULL
-    copy   = d_vector_new_copy(NULL);
+    (void)d_vector_new_copy(NULL, &copy);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_copy_null_source",
                               copy == NULL,
                               "NULL source should return NULL") && result;
 
     // test 2: successful copy of non-empty vector
-    original = d_vector_new_from_args(sizeof(int), 3, 10, 20, 30);
+    (void)d_vector_new_from_args(sizeof(int), 3, &original, 10, 20, 30);
 
     if (original)
     {
-        copy   = d_vector_new_copy(original);
+        (void)d_vector_new_copy(original, &copy);
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_copy_success",
                                   copy != NULL,
@@ -421,11 +421,11 @@ bool d_tests_vector_new_copy(
     }
 
     // test 3: copy of empty vector
-    original = d_vector_new(sizeof(int), 10);
+    (void)d_vector_new(sizeof(int), 10, &original);
 
     if (original)
     {
-        copy   = d_vector_new_copy(original);
+        (void)d_vector_new_copy(original, &copy);
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_copy_empty_success",
                                   copy != NULL,
@@ -472,14 +472,14 @@ bool d_tests_vector_new_fill(
 
     // test 1: zero element_size should return NULL
     fill_value = 42;
-    vec        = d_vector_new_fill(0, 5, &fill_value);
+    (void)d_vector_new_fill(0, 5, &fill_value, &vec);
     result     = D_TEST_CHECK_MSG(_suite,
                                   "new_fill_zero_element_size",
                                   vec == NULL,
                                   "Zero element_size should return NULL") && result;
 
     // test 2: zero count should succeed with empty vector
-    vec    = d_vector_new_fill(sizeof(int), 0, &fill_value);
+    (void)d_vector_new_fill(sizeof(int), 0, &fill_value, &vec);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_fill_zero_count_success",
                               vec != NULL,
@@ -496,7 +496,7 @@ bool d_tests_vector_new_fill(
     }
 
     // test 3: NULL fill value with non-zero count should return NULL
-    vec    = d_vector_new_fill(sizeof(int), 5, NULL);
+    (void)d_vector_new_fill(sizeof(int), 5, NULL, &vec);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_fill_null_value",
                               vec == NULL,
@@ -504,7 +504,7 @@ bool d_tests_vector_new_fill(
 
     // test 4: successful fill creation
     fill_value = 777;
-    vec        = d_vector_new_fill(sizeof(int), 5, &fill_value);
+    (void)d_vector_new_fill(sizeof(int), 5, &fill_value, &vec);
     result     = D_TEST_CHECK_MSG(_suite,
                                   "new_fill_valid_success",
                                   vec != NULL,

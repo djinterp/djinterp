@@ -62,8 +62,8 @@ bool d_tests_array_common_insert_element(
         elements[3] = 4; elements[4] = 5;
         count = 5;
 
-        result = d_array_common_insert_element((void**)&elements, &count,
-                                               sizeof(int), &value, 0);
+        result = d_container_ok(d_array_common_insert_element((void**)&elements, &count,
+                                               sizeof(int), &value, 0));
 
         test_result &= D_TEST_CHECK_MSG(_suite,
                                         "inserts at beginning correctly",
@@ -82,8 +82,8 @@ bool d_tests_array_common_insert_element(
         elements[3] = 4; elements[4] = 5;
         count = 5;
 
-        result = d_array_common_insert_element((void**)&elements, &count,
-                                               sizeof(int), &value, 2);
+        result = d_container_ok(d_array_common_insert_element((void**)&elements, &count,
+                                               sizeof(int), &value, 2));
 
         test_result &= D_TEST_CHECK_MSG(_suite,
                                         "inserts in middle correctly",
@@ -96,7 +96,7 @@ bool d_tests_array_common_insert_element(
     // Test 3: NULL elements pointer - Expected: failure
     //=========================================================================
     count = 5;
-    result = d_array_common_insert_element(NULL, &count, sizeof(int), &value, 0);
+    result = d_container_ok(d_array_common_insert_element(NULL, &count, sizeof(int), &value, 0));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles NULL elements correctly",
                                     (result == false),
@@ -112,8 +112,8 @@ bool d_tests_array_common_insert_element(
         elements[3] = 4; elements[4] = 5;
         count = 5;
 
-        result = d_array_common_insert_element((void**)&elements, &count,
-                                               sizeof(int), &value, -1);
+        result = d_container_ok(d_array_common_insert_element((void**)&elements, &count,
+                                               sizeof(int), &value, -1));
 
         test_result &= D_TEST_CHECK_MSG(_suite,
                                         "handles negative index (-1) correctly",
@@ -161,8 +161,8 @@ bool d_tests_array_common_insert_elements(
         elements[3] = 4; elements[4] = 5;
         count = 5;
 
-        result = d_array_common_insert_elements((void**)&elements, &count,
-                                                sizeof(int), values, 2, 0);
+        result = d_container_ok(d_array_common_insert_elements((void**)&elements, &count,
+                                                sizeof(int), values, 2, 0));
 
         test_result &= D_TEST_CHECK_MSG(_suite,
                                         "inserts multiple at beginning correctly",
@@ -181,8 +181,8 @@ bool d_tests_array_common_insert_elements(
         elements[3] = 4; elements[4] = 5;
         count = 5;
 
-        result = d_array_common_insert_elements((void**)&elements, &count,
-                                                sizeof(int), values, 0, 2);
+        result = d_container_ok(d_array_common_insert_elements((void**)&elements, &count,
+                                                sizeof(int), values, 0, 2));
 
         test_result &= D_TEST_CHECK_MSG(_suite,
                                         "handles zero count correctly",
@@ -229,8 +229,8 @@ bool d_tests_array_common_prepend_element(
         elements[3] = 4; elements[4] = 5;
         count = 5;
 
-        result = d_array_common_prepend_element((void**)&elements, &count,
-                                                sizeof(int), &value);
+        result = d_container_ok(d_array_common_prepend_element((void**)&elements, &count,
+                                                sizeof(int), &value));
 
         test_result &= D_TEST_CHECK_MSG(_suite,
                                         "prepends element correctly",
@@ -243,7 +243,7 @@ bool d_tests_array_common_prepend_element(
     // Test 2: NULL parameters - Expected: failure
     //=========================================================================
     count = 5;
-    result = d_array_common_prepend_element(NULL, &count, sizeof(int), &value);
+    result = d_container_ok(d_array_common_prepend_element(NULL, &count, sizeof(int), &value));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles NULL elements correctly",
                                     (result == false),
@@ -287,8 +287,8 @@ bool d_tests_array_common_prepend_elements(
         elements[0] = 1; elements[1] = 2; elements[2] = 3;
         count = 3;
 
-        result = d_array_common_prepend_elements((void**)&elements, &count,
-                                                 sizeof(int), values, 2);
+        result = d_container_ok(d_array_common_prepend_elements((void**)&elements, &count,
+                                                 sizeof(int), values, 2));
 
         test_result &= D_TEST_CHECK_MSG(_suite,
                                         "prepends multiple elements correctly",
@@ -330,7 +330,7 @@ bool d_tests_array_common_is_valid_resize_amount(
     //=========================================================================
     // Test 1: Valid positive resize (10 + 5 = 15)
     //=========================================================================
-    result = d_array_common_is_valid_resize_amount(10, 5, &result_size);
+    result = d_container_yes(d_array_common_is_valid_resize_amount(10, 5, &result_size));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles positive resize correctly",
                                     ((result == true) && (result_size == 15)),
@@ -339,7 +339,7 @@ bool d_tests_array_common_is_valid_resize_amount(
     //=========================================================================
     // Test 2: Valid negative resize (10 - 3 = 7)
     //=========================================================================
-    result = d_array_common_is_valid_resize_amount(10, -3, &result_size);
+    result = d_container_yes(d_array_common_is_valid_resize_amount(10, -3, &result_size));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles negative resize correctly",
                                     ((result == true) && (result_size == 7)),
@@ -348,7 +348,7 @@ bool d_tests_array_common_is_valid_resize_amount(
     //=========================================================================
     // Test 3: Underflow detection (5 - 10 < 0) - Expected: failure
     //=========================================================================
-    result = d_array_common_is_valid_resize_amount(5, -10, &result_size);
+    result = d_container_yes(d_array_common_is_valid_resize_amount(5, -10, &result_size));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "detects underflow correctly",
                                     (result == false),
@@ -357,7 +357,7 @@ bool d_tests_array_common_is_valid_resize_amount(
     //=========================================================================
     // Test 4: NULL result pointer - Expected: failure
     //=========================================================================
-    result = d_array_common_is_valid_resize_amount(10, 5, NULL);
+    result = d_container_yes(d_array_common_is_valid_resize_amount(10, 5, NULL));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles NULL result pointer",
                                     (result == false),
@@ -366,7 +366,7 @@ bool d_tests_array_common_is_valid_resize_amount(
     //=========================================================================
     // Test 5: Resize by 0 (no change)
     //=========================================================================
-    result = d_array_common_is_valid_resize_amount(10, 0, &result_size);
+    result = d_container_yes(d_array_common_is_valid_resize_amount(10, 0, &result_size));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles zero resize correctly",
                                     ((result == true) && (result_size == 10)),
@@ -400,7 +400,7 @@ bool d_tests_array_common_is_valid_resize_factor(
     //=========================================================================
     // Test 1: Growth factor (2x)
     //=========================================================================
-    result = d_array_common_is_valid_resize_factor(10, 2.0, &result_size, false);
+    result = d_container_yes(d_array_common_is_valid_resize_factor(10, 2.0, &result_size, false));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles 2x growth factor",
                                     ((result == true) && (result_size == 20.0)),
@@ -409,7 +409,7 @@ bool d_tests_array_common_is_valid_resize_factor(
     //=========================================================================
     // Test 2: Shrink factor (0.5x)
     //=========================================================================
-    result = d_array_common_is_valid_resize_factor(10, 0.5, &result_size, false);
+    result = d_container_yes(d_array_common_is_valid_resize_factor(10, 0.5, &result_size, false));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles 0.5x shrink factor",
                                     ((result == true) && (result_size == 5.0)),
@@ -418,7 +418,7 @@ bool d_tests_array_common_is_valid_resize_factor(
     //=========================================================================
     // Test 3: Negative factor - Expected: failure
     //=========================================================================
-    result = d_array_common_is_valid_resize_factor(10, -1.0, &result_size, false);
+    result = d_container_yes(d_array_common_is_valid_resize_factor(10, -1.0, &result_size, false));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "rejects negative factor",
                                     (result == false),
@@ -427,7 +427,7 @@ bool d_tests_array_common_is_valid_resize_factor(
     //=========================================================================
     // Test 4: NULL result pointer - Expected: failure
     //=========================================================================
-    result = d_array_common_is_valid_resize_factor(10, 2.0, NULL, false);
+    result = d_container_yes(d_array_common_is_valid_resize_factor(10, 2.0, NULL, false));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles NULL result pointer",
                                     (result == false),
@@ -447,6 +447,7 @@ bool d_tests_array_common_resize_amount(
     bool    test_result;
     ssize_t result;
     int     elements[5];
+    size_t  at;
 
     if (!_suite)
     {
@@ -460,7 +461,7 @@ bool d_tests_array_common_resize_amount(
     //=========================================================================
     // Test 1: Positive resize (10 + 5 = 15)
     //=========================================================================
-    result = d_array_common_resize_amount(elements, 10, sizeof(int), 5);
+    result = d_container_yes(d_array_common_resize_amount(elements, 10, sizeof(int), 5, &at)) ? (ssize_t)at : -1;
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "calculates positive resize correctly",
                                     (result == 15),
@@ -469,7 +470,7 @@ bool d_tests_array_common_resize_amount(
     //=========================================================================
     // Test 2: Negative resize (10 - 3 = 7)
     //=========================================================================
-    result = d_array_common_resize_amount(elements, 10, sizeof(int), -3);
+    result = d_container_yes(d_array_common_resize_amount(elements, 10, sizeof(int), -3, &at)) ? (ssize_t)at : -1;
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "calculates negative resize correctly",
                                     (result == 7),
@@ -478,7 +479,7 @@ bool d_tests_array_common_resize_amount(
     //=========================================================================
     // Test 3: NULL elements - Expected: -1
     //=========================================================================
-    result = d_array_common_resize_amount(NULL, 10, sizeof(int), 5);
+    result = d_container_yes(d_array_common_resize_amount(NULL, 10, sizeof(int), 5, &at)) ? (ssize_t)at : -1;
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles NULL elements correctly",
                                     (result == -1),
@@ -487,7 +488,7 @@ bool d_tests_array_common_resize_amount(
     //=========================================================================
     // Test 4: Underflow (5 - 10) - Expected: -1
     //=========================================================================
-    result = d_array_common_resize_amount(elements, 5, sizeof(int), -10);
+    result = d_container_yes(d_array_common_resize_amount(elements, 5, sizeof(int), -10, &at)) ? (ssize_t)at : -1;
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "detects underflow correctly",
                                     (result == -1),
@@ -507,6 +508,7 @@ bool d_tests_array_common_resize_factor(
     bool    test_result;
     ssize_t result;
     int     elements[5];
+    size_t  at;
 
     if (!_suite)
     {
@@ -520,7 +522,7 @@ bool d_tests_array_common_resize_factor(
     //=========================================================================
     // Test 1: Double factor (2x): 10 * 2.0 = 20
     //=========================================================================
-    result = d_array_common_resize_factor(elements, 10, sizeof(int), 2.0);
+    result = d_container_yes(d_array_common_resize_factor(elements, 10, sizeof(int), 2.0, &at)) ? (ssize_t)at : -1;
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "calculates 2x factor correctly",
                                     (result == 20),
@@ -529,7 +531,7 @@ bool d_tests_array_common_resize_factor(
     //=========================================================================
     // Test 2: Half factor (0.5x): 10 * 0.5 = 5
     //=========================================================================
-    result = d_array_common_resize_factor(elements, 10, sizeof(int), 0.5);
+    result = d_container_yes(d_array_common_resize_factor(elements, 10, sizeof(int), 0.5, &at)) ? (ssize_t)at : -1;
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "calculates 0.5x factor correctly",
                                     (result == 5),
@@ -538,7 +540,7 @@ bool d_tests_array_common_resize_factor(
     //=========================================================================
     // Test 3: NULL elements - Expected: -1
     //=========================================================================
-    result = d_array_common_resize_factor(NULL, 10, sizeof(int), 2.0);
+    result = d_container_yes(d_array_common_resize_factor(NULL, 10, sizeof(int), 2.0, &at)) ? (ssize_t)at : -1;
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles NULL elements correctly",
                                     (result == -1),
@@ -547,7 +549,7 @@ bool d_tests_array_common_resize_factor(
     //=========================================================================
     // Test 4: Negative factor - Expected: -1
     //=========================================================================
-    result = d_array_common_resize_factor(elements, 10, sizeof(int), -1.0);
+    result = d_container_yes(d_array_common_resize_factor(elements, 10, sizeof(int), -1.0, &at)) ? (ssize_t)at : -1;
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "rejects negative factor",
                                     (result == -1),
@@ -586,7 +588,7 @@ bool d_tests_array_common_reverse(
     // Test 1: Reverse 5-element array (odd)
     //=========================================================================
     arr[0] = 1; arr[1] = 2; arr[2] = 3; arr[3] = 4; arr[4] = 5;
-    result = d_array_common_reverse(arr, 5, sizeof(int));
+    result = d_container_ok(d_array_common_reverse(arr, 5, sizeof(int)));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "reverses odd-length array correctly",
                                     ((result == true) && (arr[0] == 5) && (arr[2] == 3) && (arr[4] == 1)),
@@ -596,7 +598,7 @@ bool d_tests_array_common_reverse(
     // Test 2: Reverse 6-element array (even)
     //=========================================================================
     arr[0] = 1; arr[1] = 2; arr[2] = 3; arr[3] = 4; arr[4] = 5; arr[5] = 6;
-    result = d_array_common_reverse(arr, 6, sizeof(int));
+    result = d_container_ok(d_array_common_reverse(arr, 6, sizeof(int)));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "reverses even-length array correctly",
                                     ((result == true) && (arr[0] == 6) && (arr[5] == 1)),
@@ -606,7 +608,7 @@ bool d_tests_array_common_reverse(
     // Test 3: Single element (trivially successful)
     //=========================================================================
     arr[0] = 42;
-    result = d_array_common_reverse(arr, 1, sizeof(int));
+    result = d_container_ok(d_array_common_reverse(arr, 1, sizeof(int)));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles single element (no-op)",
                                     ((result == true) && (arr[0] == 42)),
@@ -615,7 +617,7 @@ bool d_tests_array_common_reverse(
     //=========================================================================
     // Test 4: NULL elements - Expected: failure
     //=========================================================================
-    result = d_array_common_reverse(NULL, 5, sizeof(int));
+    result = d_container_ok(d_array_common_reverse(NULL, 5, sizeof(int)));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles NULL elements correctly",
                                     (result == false),
@@ -649,7 +651,7 @@ bool d_tests_array_common_shift_left(
     // Test 1: Shift left by 2
     //=========================================================================
     arr[0] = 1; arr[1] = 2; arr[2] = 3; arr[3] = 4; arr[4] = 5;
-    result = d_array_common_shift_left(arr, 5, sizeof(int), 2);
+    result = d_container_ok(d_array_common_shift_left(arr, 5, sizeof(int), 2));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "shifts left by 2 correctly",
                                     ((result == true) && (arr[0] == 3) && (arr[1] == 4) && (arr[2] == 5)),
@@ -659,7 +661,7 @@ bool d_tests_array_common_shift_left(
     // Test 2: Shift by amount >= count - Expected: failure
     //=========================================================================
     arr[0] = 1; arr[1] = 2; arr[2] = 3;
-    result = d_array_common_shift_left(arr, 3, sizeof(int), 5);
+    result = d_container_ok(d_array_common_shift_left(arr, 3, sizeof(int), 5));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "rejects shift >= count",
                                     (result == false),
@@ -669,7 +671,7 @@ bool d_tests_array_common_shift_left(
     // Test 3: Zero shift (no-op)
     //=========================================================================
     arr[0] = 1; arr[1] = 2; arr[2] = 3;
-    result = d_array_common_shift_left(arr, 3, sizeof(int), 0);
+    result = d_container_ok(d_array_common_shift_left(arr, 3, sizeof(int), 0));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles zero shift (no-op)",
                                     ((result == true) && (arr[0] == 1)),
@@ -704,7 +706,7 @@ bool d_tests_array_common_shift_left_circular(
     //   [1, 2, 3, 4, 5] -> [3, 4, 5, 1, 2]
     //=========================================================================
     arr[0] = 1; arr[1] = 2; arr[2] = 3; arr[3] = 4; arr[4] = 5;
-    result = d_array_common_shift_left_circular(arr, 5, sizeof(int), 2);
+    result = d_container_ok(d_array_common_shift_left_circular(arr, 5, sizeof(int), 2));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "circular shifts left correctly",
                                     ((result == true) && (arr[0] == 3) && (arr[3] == 1) && (arr[4] == 2)),
@@ -714,7 +716,7 @@ bool d_tests_array_common_shift_left_circular(
     // Test 2: Shift by exact count (returns to original)
     //=========================================================================
     arr[0] = 10; arr[1] = 20; arr[2] = 30;
-    result = d_array_common_shift_left_circular(arr, 3, sizeof(int), 3);
+    result = d_container_ok(d_array_common_shift_left_circular(arr, 3, sizeof(int), 3));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles shift by count (returns to original)",
                                     ((result == true) && (arr[0] == 10) && (arr[2] == 30)),
@@ -748,7 +750,7 @@ bool d_tests_array_common_shift_right(
     // Test 1: Shift right by 2
     //=========================================================================
     arr[0] = 1; arr[1] = 2; arr[2] = 3; arr[3] = 4; arr[4] = 5;
-    result = d_array_common_shift_right(arr, 5, sizeof(int), 2);
+    result = d_container_ok(d_array_common_shift_right(arr, 5, sizeof(int), 2));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "shifts right by 2 correctly",
                                     ((result == true) && (arr[2] == 1) && (arr[3] == 2) && (arr[4] == 3)),
@@ -758,7 +760,7 @@ bool d_tests_array_common_shift_right(
     // Test 2: Shift by amount >= count - Expected: failure
     //=========================================================================
     arr[0] = 1; arr[1] = 2; arr[2] = 3;
-    result = d_array_common_shift_right(arr, 3, sizeof(int), 5);
+    result = d_container_ok(d_array_common_shift_right(arr, 3, sizeof(int), 5));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "rejects shift >= count",
                                     (result == false),
@@ -793,7 +795,7 @@ bool d_tests_array_common_shift_right_circular(
     //   [1, 2, 3, 4, 5] -> [4, 5, 1, 2, 3]
     //=========================================================================
     arr[0] = 1; arr[1] = 2; arr[2] = 3; arr[3] = 4; arr[4] = 5;
-    result = d_array_common_shift_right_circular(arr, 5, sizeof(int), 2);
+    result = d_container_ok(d_array_common_shift_right_circular(arr, 5, sizeof(int), 2));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "circular shifts right correctly",
                                     ((result == true) && (arr[0] == 4) && (arr[1] == 5) && (arr[2] == 1)),
@@ -803,7 +805,7 @@ bool d_tests_array_common_shift_right_circular(
     // Test 2: Shift by exact count (returns to original)
     //=========================================================================
     arr[0] = 10; arr[1] = 20; arr[2] = 30;
-    result = d_array_common_shift_right_circular(arr, 3, sizeof(int), 3);
+    result = d_container_ok(d_array_common_shift_right_circular(arr, 3, sizeof(int), 3));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles shift by count (returns to original)",
                                     ((result == true) && (arr[0] == 10) && (arr[2] == 30)),

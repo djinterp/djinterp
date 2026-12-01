@@ -20,16 +20,25 @@ pointer to the next node.
 Parameter(s):
   _value:     the value held by this node
   _next_node: the next node in this sequence of `dj_linked_node`s.
+  _out:       receives the result; must not be NULL.
 Return:
-  Either: a pointer to the newly-created `dj_linked_node` (if successful);
-otherwise NULL if not.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the newly-created
+  dj_linked_node; NULL_ARGUMENT if _out is NULL. On a failure, *_out is NULL.
 */
-struct dj_linked_node* d_linked_node_new(
+dj_container_status_t d_linked_node_new(
     void*                  _value,
-    struct dj_linked_node* _next_node
+    struct dj_linked_node* _next_node,
+    struct dj_linked_node** _out
 )
 {
     struct dj_linked_node* new_node = malloc(sizeof(struct dj_linked_node));
+
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
 
     if (new_node)
     {
@@ -37,7 +46,9 @@ struct dj_linked_node* d_linked_node_new(
         new_node->next  = _next_node;
     }
 
-    return new_node;
+    *_out = new_node;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*

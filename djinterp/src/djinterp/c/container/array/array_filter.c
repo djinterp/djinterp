@@ -1403,84 +1403,84 @@ struct dj_contiguous_filter_result d_cf_apply_single_op(
     {
         case D_FILTER_OP_TAKE_FIRST:
             return d_contiguous_filter_take_first(_elements, _count,
-                                            _element_size,
-                                            _op->params.count);
+                                                  _element_size,
+                                                  _op->params.count);
 
         case D_FILTER_OP_TAKE_LAST:
             return d_contiguous_filter_take_last(_elements, _count,
-                                           _element_size,
-                                           _op->params.count);
+                                                 _element_size,
+                                                 _op->params.count);
 
         case D_FILTER_OP_TAKE_NTH:
             return d_contiguous_filter_take_nth(_elements, _count,
-                                          _element_size,
-                                          _op->params.step);
+                                                _element_size,
+                                                _op->params.step);
 
         case D_FILTER_OP_HEAD:
             return d_contiguous_filter_head(_elements, _count,
-                                      _element_size);
+                                            _element_size);
 
         case D_FILTER_OP_TAIL:
             return d_contiguous_filter_tail(_elements, _count,
-                                      _element_size);
+                                            _element_size);
 
         case D_FILTER_OP_SKIP_FIRST:
             return d_contiguous_filter_skip_first(_elements, _count,
-                                            _element_size,
-                                            _op->params.count);
+                                                  _element_size,
+                                                  _op->params.count);
 
         case D_FILTER_OP_SKIP_LAST:
             return d_contiguous_filter_skip_last(_elements, _count,
-                                           _element_size,
-                                           _op->params.count);
+                                                 _element_size,
+                                                 _op->params.count);
 
         case D_FILTER_OP_INIT:
             return d_contiguous_filter_init(_elements, _count,
-                                      _element_size);
+                                            _element_size);
 
         case D_FILTER_OP_REST:
             return d_contiguous_filter_rest(_elements, _count,
-                                      _element_size);
+                                            _element_size);
 
         case D_FILTER_OP_RANGE:
             return d_contiguous_filter_range(_elements, _count,
-                                       _element_size,
-                                       _op->params.start,
-                                       _op->params.end);
+                                             _element_size,
+                                             _op->params.start,
+                                             _op->params.end);
 
         case D_FILTER_OP_SLICE:
             return d_contiguous_filter_slice(_elements, _count,
-                                       _element_size,
-                                       _op->params.start,
-                                       _op->params.end,
-                                       _op->params.step);
+                                             _element_size,
+                                             _op->params.start,
+                                             _op->params.end,
+                                             _op->params.step);
 
         case D_FILTER_OP_WHERE:
             return d_contiguous_filter_where(_elements, _count,
-                                       _element_size,
-                                       _op->params.test,
-                                       _op->params.context);
+                                             _element_size,
+                                             _op->params.test,
+                                             _op->params.context);
 
         case D_FILTER_OP_WHERE_NOT:
             return d_contiguous_filter_where_not(_elements, _count,
-                                           _element_size,
-                                           _op->params.test,
-                                           _op->params.context);
+                                                 _element_size,
+                                                 _op->params.test,
+                                                 _op->params.context);
 
         case D_FILTER_OP_INDICES:
             return d_contiguous_filter_at_indices(_elements, _count,
-                                            _element_size,
-                                            _op->params.indices,
-                                            _op->params.indices_count);
+                                                  _element_size,
+                                                  _op->params.indices,
+                                                  _op->params.indices_count);
 
         case D_FILTER_OP_DISTINCT:
             return d_contiguous_filter_distinct(_elements, _count,
-                                          _element_size,
-                                          _op->params.comparator);
+                                                _element_size,
+                                                _op->params.comparator);
 
         case D_FILTER_OP_REVERSE:
             return d_contiguous_filter_reverse(_elements, _count,
-                                         _element_size);
+                                               _element_size);
 
         case D_FILTER_OP_NONE:
         default:
@@ -2177,9 +2177,11 @@ Parameter(s):
   _test:         predicate function.
   _context:      opaque context.
 Return:
-  true if any element matches, false otherwise.
+  D_CONTAINER_STATUS_OK if an element matches; NO if none does, or there
+  are no elements; NULL_ARGUMENT if there are elements and _elements or
+  _test is NULL.
 */
-bool d_contiguous_filter_any_match(
+dj_container_status_t d_contiguous_filter_any_match(
     const void*  _elements,
     size_t       _count,
     size_t       _element_size,
@@ -2189,22 +2191,27 @@ bool d_contiguous_filter_any_match(
 {
     size_t i;
 
-    if ( (!_elements) ||
-         (!_test)     ||
-         (_count == 0) )
+    // no elements: none match
+    if (_count == 0)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
+    }
+
+    if ( (!_elements) ||
+         (!_test) )
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     for (i = 0; i < _count; ++i)
     {
         if (_test(D_ARRAY_FILTER_ELEM(_elements, i, _element_size), _context))
         {
-            return true;
+            return d_container_status_of(D_CONTAINER_STATUS_OK);
         }
     }
 
-    return false;
+    return d_container_status_of(D_CONTAINER_STATUS_NO);
 }
 
 
@@ -2220,9 +2227,11 @@ Parameter(s):
   _test:         predicate function.
   _context:      opaque context.
 Return:
-  true if all elements match, false otherwise.
+  D_CONTAINER_STATUS_OK if every element matches, or there are no
+  elements; NO if one does not; NULL_ARGUMENT if there are elements and
+  _elements or _test is NULL.
 */
-bool d_contiguous_filter_all_match(
+dj_container_status_t d_contiguous_filter_all_match(
     const void*  _elements,
     size_t       _count,
     size_t       _element_size,
@@ -2235,24 +2244,24 @@ bool d_contiguous_filter_all_match(
     // vacuous truth
     if (_count == 0)
     {
-        return true;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     if ( (!_elements) ||
          (!_test) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     for (i = 0; i < _count; ++i)
     {
         if (!_test(D_ARRAY_FILTER_ELEM(_elements, i, _element_size), _context))
         {
-            return false;
+            return d_container_status_of(D_CONTAINER_STATUS_NO);
         }
     }
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -2268,9 +2277,11 @@ Parameter(s):
   _test:         predicate function.
   _context:      opaque context.
 Return:
-  true if no elements match, false otherwise.
+  D_CONTAINER_STATUS_OK if no element matches, or there are no elements;
+  NO if one does; NULL_ARGUMENT if there are elements and _elements or
+  _test is NULL.
 */
-bool d_contiguous_filter_none_match(
+dj_container_status_t d_contiguous_filter_none_match(
     const void*  _elements,
     size_t       _count,
     size_t       _element_size,
@@ -2278,15 +2289,29 @@ bool d_contiguous_filter_none_match(
     void*        _context
 )
 {
-    return !d_contiguous_filter_any_match(_elements, _count,
-                                     _element_size, _test, _context);
+    dj_container_status_t status;
+
+    status = d_contiguous_filter_any_match(_elements,
+                                           _count,
+                                           _element_size,
+                                           _test,
+                                           _context);
+
+    if (d_container_failed(status))
+    {
+        return status;
+    }
+
+    return d_container_status_of(d_container_yes(status)
+                                 ? D_CONTAINER_STATUS_NO
+                                 : D_CONTAINER_STATUS_OK);
 }
 
 
 /*
 d_contiguous_filter_find_first
-  Returns a pointer to the first matching element in the source array.
-  Does NOT allocate; the returned pointer points into the original array.
+  Finds the first element of the source array that matches.
+  Does NOT allocate; *_out points into the original array.
 
 Parameter(s):
   _elements:     source array.
@@ -2294,24 +2319,41 @@ Parameter(s):
   _element_size: element size in bytes.
   _test:         predicate function.
   _context:      opaque context.
+  _out:          receives the matching element.
 Return:
-  Pointer into _elements, or NULL if no match.
+  D_CONTAINER_STATUS_OK, with *_out pointing into _elements at the first
+  match; NO if no element matches, or there are no elements; NULL_ARGUMENT
+  if _out is NULL, or there are elements and _elements or _test is NULL.
+  *_out is NULL unless the status is OK.
 */
-void* d_contiguous_filter_find_first(
+dj_container_status_t d_contiguous_filter_find_first(
     const void*  _elements,
     size_t       _count,
     size_t       _element_size,
     fn_predicate _test,
-    void*        _context
+    void*        _context,
+    void**       _out
 )
 {
     size_t i;
 
-    if ( (!_elements) ||
-         (!_test)     ||
-         (_count == 0) )
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    // no elements: nothing to find
+    if (_count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
+    }
+
+    if ( (!_elements) ||
+         (!_test) )
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     for (i = 0; i < _count; ++i)
@@ -2320,18 +2362,20 @@ void* d_contiguous_filter_find_first(
         {
             // cast away const: caller received const void* but
             // the returned pointer is to the original mutable source
-            return (void*)D_ARRAY_FILTER_ELEM(_elements, i, _element_size);
+            *_out = (void*)D_ARRAY_FILTER_ELEM(_elements, i, _element_size);
+
+            return d_container_status_of(D_CONTAINER_STATUS_OK);
         }
     }
 
-    return NULL;
+    return d_container_status_of(D_CONTAINER_STATUS_NO);
 }
 
 
 /*
 d_contiguous_filter_find_last
-  Returns a pointer to the last matching element in the source array.
-  Does NOT allocate; the returned pointer points into the original array.
+  Finds the last element of the source array that matches.
+  Does NOT allocate; *_out points into the original array.
 
 Parameter(s):
   _elements:     source array.
@@ -2339,24 +2383,41 @@ Parameter(s):
   _element_size: element size in bytes.
   _test:         predicate function.
   _context:      opaque context.
+  _out:          receives the matching element.
 Return:
-  Pointer into _elements, or NULL if no match.
+  D_CONTAINER_STATUS_OK, with *_out pointing into _elements at the last
+  match; NO if no element matches, or there are no elements; NULL_ARGUMENT
+  if _out is NULL, or there are elements and _elements or _test is NULL.
+  *_out is NULL unless the status is OK.
 */
-void* d_contiguous_filter_find_last(
+dj_container_status_t d_contiguous_filter_find_last(
     const void*  _elements,
     size_t       _count,
     size_t       _element_size,
     fn_predicate _test,
-    void*        _context
+    void*        _context,
+    void**       _out
 )
 {
     size_t i;
 
-    if ( (!_elements) ||
-         (!_test)     ||
-         (_count == 0) )
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    // no elements: nothing to find
+    if (_count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
+    }
+
+    if ( (!_elements) ||
+         (!_test) )
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     // iterate backwards
@@ -2368,11 +2429,13 @@ void* d_contiguous_filter_find_last(
 
         if (_test(D_ARRAY_FILTER_ELEM(_elements, i, _element_size), _context))
         {
-            return (void*)D_ARRAY_FILTER_ELEM(_elements, i, _element_size);
+            *_out = (void*)D_ARRAY_FILTER_ELEM(_elements, i, _element_size);
+
+            return d_container_status_of(D_CONTAINER_STATUS_OK);
         }
     }
 
-    return NULL;
+    return d_container_status_of(D_CONTAINER_STATUS_NO);
 }
 
 
@@ -2386,19 +2449,31 @@ d_contiguous_filter_result_data
 
 Parameter(s):
   _result: pointer to the result.
+  _out:    receives the result; must not be NULL.
 Return:
-  The internal data pointer, or NULL if _result is NULL or has no data.
+  D_CONTAINER_STATUS_OK, with *_out set to the result's data, NULL when it
+  has none; NULL_ARGUMENT if _result or _out is NULL.
 */
-void* d_contiguous_filter_result_data(
-    const struct dj_contiguous_filter_result* _result
+dj_container_status_t d_contiguous_filter_result_data(
+    const struct dj_contiguous_filter_result* _result,
+    void**                                    _out
 )
 {
-    if (!_result)
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    return _result->data;
+    *_out = NULL;
+
+    if (!_result)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = _result->data;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -2431,18 +2506,21 @@ d_contiguous_filter_result_ok
 Parameter(s):
   _result: pointer to the result.
 Return:
-  true if OK, false on error or NULL.
+  D_CONTAINER_STATUS_OK if the result's status is SUCCESS or EMPTY; NO if
+  it is an error; NULL_ARGUMENT if _result is NULL.
 */
-bool d_contiguous_filter_result_ok(
+dj_container_status_t d_contiguous_filter_result_ok(
     const struct dj_contiguous_filter_result* _result
 )
 {
     if (!_result)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    return _result->status >= 0;
+    return d_container_status_of((_result->status >= 0)
+                                 ? D_CONTAINER_STATUS_OK
+                                 : D_CONTAINER_STATUS_NO);
 }
 
 
@@ -2454,27 +2532,37 @@ d_contiguous_filter_result_release
 Parameter(s):
   _result:    pointer to the result.
   _out_count: (optional) receives the element count.
+  _out:       receives the data.
 Return:
-  The data pointer (caller must free), or NULL.
+  D_CONTAINER_STATUS_OK, with *_out set to the data, which the caller now
+  owns and must free (NULL when the result had none); NULL_ARGUMENT if
+  _result or _out is NULL. *_out_count, when given, receives the count, or
+  0 on failure.
 */
-void* d_contiguous_filter_result_release(
+dj_container_status_t d_contiguous_filter_result_release(
     struct dj_contiguous_filter_result* _result,
-    size_t*                             _out_count
+    size_t*                             _out_count,
+    void**                              _out
 )
 {
-    void* data;
+    if (_out_count)
+    {
+        *_out_count = 0;
+    }
+
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
 
     if (!_result)
     {
-        if (_out_count)
-        {
-            *_out_count = 0;
-        }
-
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    data = _result->data;
+    *_out = _result->data;
 
     if (_out_count)
     {
@@ -2485,7 +2573,7 @@ void* d_contiguous_filter_result_release(
     _result->data  = NULL;
     _result->count = 0;
 
-    return data;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 

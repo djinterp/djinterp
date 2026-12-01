@@ -53,26 +53,33 @@ Parameter(s):
   _capacity:     maximum number of elements the circular array can contain. Must
                  be greater than 0.
   _element_size: size in bytes of each element. Must be > 0.
+  _out:          receives the result; must not be NULL.
 Return:
-  - Pointer to new `dj_circular_array` on success
-  - NULL if either parameter is 0 or memory allocation fails
-Notes:
-  - Caller is responsible for calling d_circular_array_free() to release memory
-  - Circular array is initialized to empty state (count = 0, head = tail = 0)
-  - Uses calloc() to zero-initialize the internal buffer
+  D_CONTAINER_STATUS_OK, with *_out pointing to new dj_circular_array;
+  NULL_ARGUMENT if _out is NULL; INVALID_ARGUMENT if _capacity is 0 or
+  _element_size is 0; NO_MEMORY if an allocation fails; OVERFLOW if a size
+  computed from a count does not fit. On a failure, *_out is NULL.
 */
-struct dj_circular_array* d_circular_array_new(
+dj_container_status_t d_circular_array_new(
     size_t _capacity,
-    size_t _element_size
+    size_t _element_size,
+    struct dj_circular_array** _out
 )
 {
     struct dj_circular_array* result;
+
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
 
     // validate input parameters
     if ( (_capacity == 0)     ||
          (_element_size == 0) )
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     size_t bytes = 0;
@@ -81,7 +88,7 @@ struct dj_circular_array* d_circular_array_new(
     // checks it too, but the struct is not allocated for nothing
     if (d_ckd_mul(&bytes, _capacity, _element_size))
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     // allocate memory for the circular array structure
@@ -90,7 +97,7 @@ struct dj_circular_array* d_circular_array_new(
     // ensure that memory allocation was successful
     if (!result)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     // allocate memory for the buffer data
@@ -100,7 +107,7 @@ struct dj_circular_array* d_circular_array_new(
     {
         free(result);
 
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     // initialize the circular buffer fields
@@ -110,7 +117,9 @@ struct dj_circular_array* d_circular_array_new(
     result->tail         = 0;
     result->count        = 0;
 
-    return result;
+    *_out = result;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -119,16 +128,28 @@ d_circular_array_new_default_capacity
 
 Parameter(s):
   _element_size: size in bytes of each element. Must be > 0.
+  _out:          receives the result; must not be NULL.
 Return:
-  - Pointer to new `dj_circular_array` on success
-  - NULL if _element_size is 0 or memory allocation fails
+  D_CONTAINER_STATUS_OK, with *_out pointing to new dj_circular_array;
+  NULL_ARGUMENT if _out is NULL; INVALID_ARGUMENT if an argument is outside
+  its domain; NO_MEMORY if an allocation fails; OVERFLOW if a size computed
+  from a count does not fit. On a failure, *_out is NULL.
 */
-struct dj_circular_array* d_circular_array_new_default_capacity(
-    size_t _element_size
+dj_container_status_t d_circular_array_new_default_capacity(
+    size_t _element_size,
+    struct dj_circular_array** _out
 )
 {
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
     return d_circular_array_new(D_CIRCULAR_ARRAY_DEFAULT_CAPACITY,
-                                _element_size);
+                                _element_size,
+                                _out);
 }
 
 /*
@@ -140,54 +161,77 @@ elements from the source array up to the minimum of capacity and source count.
 Parameter(s):
   _capacity:     maximum number of elements the buffer can contain. Must be > 0.
   _element_size: size in bytes of each element. Must be > 0.
-  _source:       source array to copy elements from. Must not be NULL.
+  _source:       source array to copy elements from; may be NULL when
+                 _source_count is 0.
   _source_count: number of elements in the source array.
+  _out:          receives the result; must not be NULL.
 Return:
-  - Pointer to new dj_circular_array pre-populated with array data on success
-  - NULL if any parameter is invalid or memory allocation fails
-Notes:
-  - If _source_count > _capacity, only the first _capacity elements are copied
-  - If _source_count < _capacity, buffer will be partially filled
+  D_CONTAINER_STATUS_OK, with *_out pointing to new dj_circular_array
+  pre-populated with array data (empty for a _source_count of 0);
+  NULL_ARGUMENT if _out is NULL, or _source is NULL and _source_count is not
+  0; INVALID_ARGUMENT if _capacity is 0 or _element_size is 0; NO_MEMORY if
+  an allocation fails; OVERFLOW if a size computed from a count does not fit.
+  On a failure, *_out is NULL.
 */
-struct dj_circular_array* d_circular_array_new_from_arr(
+dj_container_status_t d_circular_array_new_from_arr(
     size_t      _capacity,
     size_t      _element_size,
     const void* _source,
-    size_t      _source_count
+    size_t      _source_count,
+    struct dj_circular_array** _out
 )
 {
+    dj_container_status_t status;
     struct dj_circular_array* result;
     size_t                   elements_to_copy;
 
-    // validate input parameters
-    if ( (_capacity == 0)     ||
-         (_element_size == 0) ||
-         (!_source)           ||
-         (_source_count == 0) )
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    // validate input parameters
+    if ( (_capacity == 0) ||
+         (_element_size == 0) )
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    // a source may be NULL only when it has no elements; from none, the
+    // ring is empty
+    if ( (!_source) &&
+         (_source_count) )
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     // create the buffer structure
-    result = d_circular_array_new(_capacity, _element_size);
+    status = d_circular_array_new(_capacity, _element_size, &result);
 
-    if (!result)
+    if (d_container_failed(status))
     {
-        return NULL;
+        return status;
     }
 
     // determine how many elements to copy
     elements_to_copy = (_source_count < _capacity) ? _source_count : _capacity;
 
     // copy elements from source array
-    d_memcpy(result->elements, _source, elements_to_copy * _element_size);
+    if (elements_to_copy)
+    {
+        d_memcpy(result->elements, _source, elements_to_copy * _element_size);
+    }
 
     // update buffer state
     result->count = elements_to_copy;
     result->head  = 0;
     result->tail  = (elements_to_copy == _capacity) ? 0 : elements_to_copy;
 
-    return result;
+    *_out = result;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -199,42 +243,53 @@ Parameter(s):
   _element_size: size in bytes of each element. Must be > 0.
   _arg_count:    number of variadic arguments to process. ...: variadic
                  arguments containing the element data.
+  _out:          receives the result; must not be NULL.
 Return:
-  - Pointer to new dj_circular_array on success
-  - NULL if allocation fails or parameters are invalid
+  D_CONTAINER_STATUS_OK, with *_out pointing to new dj_circular_array;
+  NULL_ARGUMENT if _out is NULL; INVALID_ARGUMENT if _capacity is 0 or
+  _element_size is 0; NO_MEMORY if an allocation fails; OVERFLOW if a size
+  computed from a count does not fit. On a failure, *_out is NULL.
 */
-struct dj_circular_array* d_circular_array_new_from_args(
+dj_container_status_t d_circular_array_new_from_args(
     size_t _capacity,
     size_t _element_size,
     size_t _arg_count,
+    struct dj_circular_array** _out,
     ...
 )
 {
+    dj_container_status_t status;
     struct dj_circular_array* result;
     va_list                  args;
     size_t                   elements_to_copy;
     size_t                   i;
     char*                    elem_ptr;
 
-    // validate input parameters
-    if ( (_capacity == 0)     ||
-         (_element_size == 0) ||
-         (_arg_count == 0) )
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    result = d_circular_array_new(_capacity, _element_size);
+    *_out = NULL;
 
-    if (!result)
+    // validate input parameters; from no arguments, the ring is empty
+    if ( (_capacity == 0) ||
+         (_element_size == 0) )
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    status = d_circular_array_new(_capacity, _element_size, &result);
+
+    if (d_container_failed(status))
+    {
+        return status;
     }
 
     elements_to_copy = (_arg_count < _capacity) ? _arg_count : _capacity;
     elem_ptr = (char*)result->elements;
 
-    va_start(args, _arg_count);
+    va_start(args, _out);
 
     for (i = 0; i < elements_to_copy; i++)
     {
@@ -272,7 +327,9 @@ struct dj_circular_array* d_circular_array_new_from_args(
     result->count = elements_to_copy;
     result->tail  = (elements_to_copy == _capacity) ? 0 : elements_to_copy;
 
-    return result;
+    *_out = result;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -281,36 +338,51 @@ d_circular_array_new_copy
 
 Parameter(s):
   _other: pointer to the circular array to copy. Must not be NULL.
+  _out:   receives the result; must not be NULL.
 Return:
-  - Pointer to new dj_circular_array that is a copy of the source
-  - NULL if _other is NULL or memory allocation fails
+  D_CONTAINER_STATUS_OK, with *_out pointing to new dj_circular_array that is
+  a copy of the source; NULL_ARGUMENT if _other or _out is NULL;
+  INVALID_ARGUMENT if an argument is outside its domain; NO_MEMORY if an
+  allocation fails; OVERFLOW if a size computed from a count does not fit. On
+  a failure, *_out is NULL.
 */
-struct dj_circular_array* d_circular_array_new_copy(
-    const struct dj_circular_array* _other
+dj_container_status_t d_circular_array_new_copy(
+    const struct dj_circular_array* _other,
+    struct dj_circular_array**      _out
 )
 {
+    dj_container_status_t status;
     struct dj_circular_array* result;
     size_t                   i;
     size_t                   src_index;
     const char*              src_data;
     char*                    dest_data;
 
-    if (!_other)
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    result = d_circular_array_new(_other->capacity, _other->element_size);
+    *_out = NULL;
 
-    if (!result)
+    if (!_other)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    status = d_circular_array_new(_other->capacity, _other->element_size, &result);
+
+    if (d_container_failed(status))
+    {
+        return status;
     }
 
     // if source is empty, return empty copy
     if (_other->count == 0)
     {
-        return result;
+        *_out = result;
+
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     // copy elements maintaining logical order
@@ -331,7 +403,9 @@ struct dj_circular_array* d_circular_array_new_copy(
     result->head  = 0;
     result->tail  = (_other->count == _other->capacity) ? 0 : _other->count;
 
-    return result;
+    *_out = result;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -341,37 +415,56 @@ d_circular_array_new_copy_resized
 Parameter(s):
   _other:        pointer to the circular array to copy. Must not be NULL.
   _new_capacity: new capacity for the copy. Must be >= _other->count.
+  _out:          receives the result; must not be NULL.
 Return:
-  - Pointer to new dj_circular_array with the new capacity
-  - NULL if parameters are invalid or memory allocation fails
+  D_CONTAINER_STATUS_OK, with *_out pointing to new dj_circular_array with
+  the new capacity; NULL_ARGUMENT if _other or _out is NULL; INVALID_ARGUMENT
+  if an argument is outside its domain; INDEX_RANGE if an index or a range is
+  past the end; NO_MEMORY if an allocation fails; OVERFLOW if a size computed
+  from a count does not fit. On a failure, *_out is NULL.
 */
-struct dj_circular_array* d_circular_array_new_copy_resized(
+dj_container_status_t d_circular_array_new_copy_resized(
     const struct dj_circular_array* _other,
-    size_t                          _new_capacity
+    size_t                          _new_capacity,
+    struct dj_circular_array**      _out
 )
 {
+    dj_container_status_t status;
     struct dj_circular_array* result;
     size_t                   i;
     size_t                   src_index;
     const char*              src_data;
     char*                    dest_data;
 
-    if ( (!_other)                       ||
-         (_new_capacity < _other->count) )
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    result = d_circular_array_new(_new_capacity, _other->element_size);
+    *_out = NULL;
 
-    if (!result)
+    if (!_other)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (_new_capacity < _other->count)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
+    }
+
+    status = d_circular_array_new(_new_capacity, _other->element_size, &result);
+
+    if (d_container_failed(status))
+    {
+        return status;
     }
 
     if (_other->count == 0)
     {
-        return result;
+        *_out = result;
+
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     src_data  = (const char*)_other->elements;
@@ -390,7 +483,9 @@ struct dj_circular_array* d_circular_array_new_copy_resized(
     result->head  = 0;
     result->tail  = _other->count;
 
-    return result;
+    *_out = result;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -401,32 +496,49 @@ Parameter(s):
   _capacity:     capacity of the new circular array
   _element_size: size of each element
   _fill_value:   pointer to the value to fill with
+  _out:          receives the result; must not be NULL.
 Return:
-  - Pointer to new dj_circular_array filled with the value
-  - NULL if parameters are invalid or memory allocation fails
+  D_CONTAINER_STATUS_OK, with *_out pointing to new dj_circular_array filled
+  with the value; NULL_ARGUMENT if _fill_value or _out is NULL;
+  INVALID_ARGUMENT if _capacity is 0 or _element_size is 0; NO_MEMORY if an
+  allocation fails; OVERFLOW if a size computed from a count does not fit. On
+  a failure, *_out is NULL.
 */
-struct dj_circular_array* d_circular_array_new_fill(
+dj_container_status_t d_circular_array_new_fill(
     size_t      _capacity,
     size_t      _element_size,
-    const void* _fill_value
+    const void* _fill_value,
+    struct dj_circular_array** _out
 )
 {
+    dj_container_status_t status;
     struct dj_circular_array* result;
     size_t                   i;
     char*                    elem_ptr;
 
-    if ( (_capacity == 0)     ||
-         (_element_size == 0) ||
-         (!_fill_value) )
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    result = d_circular_array_new(_capacity, _element_size);
+    *_out = NULL;
 
-    if (!result)
+    if ( (_capacity == 0) ||
+         (_element_size == 0) )
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    if (!_fill_value)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    status = d_circular_array_new(_capacity, _element_size, &result);
+
+    if (d_container_failed(status))
+    {
+        return status;
     }
 
     elem_ptr = (char*)result->elements;
@@ -439,7 +551,9 @@ struct dj_circular_array* d_circular_array_new_fill(
     result->count = _capacity;
     result->tail  = 0;  // full buffer wraps tail to 0
 
-    return result;
+    *_out = result;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -454,34 +568,51 @@ d_circular_array_get
 Parameter(s):
   _circular_array: pointer to circular array
   _index:          logical index (supports negative indexing)
+  _out:            receives the result; must not be NULL.
 Return:
-  - Pointer to element at the specified index
-  - NULL if circular array is NULL, empty, or index is out of bounds
+  D_CONTAINER_STATUS_OK, with *_out pointing to element at the specified
+  index; NULL_ARGUMENT if _circular_array or _out is NULL; INDEX_RANGE if an
+  index or a range is past the end. On a failure, *_out is NULL.
 */
-void* d_circular_array_get(
+dj_container_status_t d_circular_array_get(
     const struct dj_circular_array* _circular_array,
-    dj_index                        _index
+    dj_index                        _index,
+    void**                          _out
 )
 {
     size_t logical_index;
     size_t physical_index;
 
-    if ( (!_circular_array)            ||
-         (_circular_array->count == 0) )
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    if (!_circular_array)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // no elements: no index is in range
+    if (_circular_array->count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     if (!d_index_convert_safe(_index, _circular_array->count, &logical_index))
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     physical_index = d_circular_array_internal_get_physical_index(_circular_array,
                                                                    logical_index);
 
-    return (char*)_circular_array->elements +
+    *_out = (char*)_circular_array->elements +
            (physical_index * _circular_array->element_size);
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -493,10 +624,10 @@ Parameter(s):
   _index:          logical index (supports negative indexing)
   _value:          pointer to value to set
 Return:
-  - true if value was successfully set
-  - false if parameters are invalid or index is out of bounds
+  D_CONTAINER_STATUS_OK if value was set; NULL_ARGUMENT if _circular_array or
+  _value is NULL; INDEX_RANGE if an index or a range is past the end.
 */
-bool d_circular_array_set(
+dj_container_status_t d_circular_array_set(
     struct dj_circular_array* _circular_array,
     dj_index                  _index,
     const void*               _value
@@ -506,16 +637,21 @@ bool d_circular_array_set(
     size_t physical_index;
     char*  dest;
 
-    if ( (!_circular_array)            ||
-         (!_value)                     ||
-         (_circular_array->count == 0) )
+    if ( (!_circular_array) ||
+         (!_value) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // no elements: no index is in range
+    if (_circular_array->count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     if (!d_index_convert_safe(_index, _circular_array->count, &logical_index))
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     physical_index = d_circular_array_internal_get_physical_index(_circular_array,
@@ -525,7 +661,7 @@ bool d_circular_array_set(
 
     d_memcpy(dest, _value, _circular_array->element_size);
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -534,22 +670,38 @@ d_circular_array_front
 
 Parameter(s):
   _circular_array: pointer to circular array
+  _out:            receives the result; must not be NULL.
 Return:
-  - Pointer to front element
-  - NULL if circular array is NULL or empty
+  D_CONTAINER_STATUS_OK, with *_out pointing to front element; NULL_ARGUMENT
+  if _circular_array or _out is NULL; EMPTY if there is no element to give
+  back. On a failure, *_out is NULL.
 */
-void* d_circular_array_front(
-    const struct dj_circular_array* _circular_array
+dj_container_status_t d_circular_array_front(
+    const struct dj_circular_array* _circular_array,
+    void**                          _out
 )
 {
-    if ( (!_circular_array)            ||
-         (_circular_array->count == 0) )
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    return (char*)_circular_array->elements +
+    *_out = NULL;
+
+    if (!_circular_array)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (_circular_array->count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_EMPTY);
+    }
+
+    *_out = (char*)_circular_array->elements +
            (_circular_array->head * _circular_array->element_size);
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -558,20 +710,34 @@ d_circular_array_back
 
 Parameter(s):
   _circular_array: pointer to circular array
+  _out:            receives the result; must not be NULL.
 Return:
-  - Pointer to back element
-  - NULL if circular array is NULL or empty
+  D_CONTAINER_STATUS_OK, with *_out pointing to back element; NULL_ARGUMENT
+  if _circular_array or _out is NULL; EMPTY if there is no element to give
+  back. On a failure, *_out is NULL.
 */
-void* d_circular_array_back(
-    const struct dj_circular_array* _circular_array
+dj_container_status_t d_circular_array_back(
+    const struct dj_circular_array* _circular_array,
+    void**                          _out
 )
 {
     size_t back_index;
 
-    if ( (!_circular_array)            ||
-         (_circular_array->count == 0) )
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    if (!_circular_array)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (_circular_array->count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_EMPTY);
     }
 
     // tail points to next write position, so back is one before
@@ -579,8 +745,10 @@ void* d_circular_array_back(
                  ? _circular_array->capacity - 1
                  : _circular_array->tail - 1;
 
-    return (char*)_circular_array->elements +
+    *_out = (char*)_circular_array->elements +
            (back_index * _circular_array->element_size);
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -590,15 +758,25 @@ Alias for d_circular_array_front.
 
 Parameter(s):
   _circular_array: pointer to circular array
+  _out:            receives the result; must not be NULL.
 Return:
-  - Pointer to front element
-  - NULL if circular array is NULL or empty
+  D_CONTAINER_STATUS_OK, with *_out pointing to front element; NULL_ARGUMENT
+  if _out is NULL; EMPTY if there is no element to give back. On a failure,
+  *_out is NULL.
 */
-void* d_circular_array_peek(
-    const struct dj_circular_array* _circular_array
+dj_container_status_t d_circular_array_peek(
+    const struct dj_circular_array* _circular_array,
+    void**                          _out
 )
 {
-    return d_circular_array_front(_circular_array);
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    return d_circular_array_front(_circular_array, _out);
 }
 
 /*
@@ -608,15 +786,25 @@ Alias for d_circular_array_back.
 
 Parameter(s):
   _circular_array: pointer to circular array
+  _out:            receives the result; must not be NULL.
 Return:
-  - Pointer to back element
-  - NULL if circular array is NULL or empty
+  D_CONTAINER_STATUS_OK, with *_out pointing to back element; NULL_ARGUMENT
+  if _out is NULL; EMPTY if there is no element to give back. On a failure,
+  *_out is NULL.
 */
-void* d_circular_array_peek_back(
-    const struct dj_circular_array* _circular_array
+dj_container_status_t d_circular_array_peek_back(
+    const struct dj_circular_array* _circular_array,
+    void**                          _out
 )
 {
-    return d_circular_array_back(_circular_array);
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    return d_circular_array_back(_circular_array, _out);
 }
 
 
@@ -633,10 +821,10 @@ Parameter(s):
   _circular_array: pointer to circular array
   _element:        pointer to element to add
 Return:
-  - true if element was added successfully
-  - false if buffer is full or parameters are invalid
+  D_CONTAINER_STATUS_OK if element was added; NULL_ARGUMENT if a required
+  pointer is NULL; FULL if there is no room, and the capacity is fixed.
 */
-bool d_circular_array_push(
+dj_container_status_t d_circular_array_push(
     struct dj_circular_array* _circular_array,
     const void*               _element
 )
@@ -652,10 +840,11 @@ Parameter(s):
   _circular_array: pointer to circular array
   _element:        pointer to element to add
 Return:
-  - true if element was added successfully
-  - false if buffer is full or parameters are invalid
+  D_CONTAINER_STATUS_OK if element was added; NULL_ARGUMENT if
+  _circular_array or _element is NULL; FULL if there is no room, and the
+  capacity is fixed.
 */
-bool d_circular_array_push_front(
+dj_container_status_t d_circular_array_push_front(
     struct dj_circular_array* _circular_array,
     const void*               _element
 )
@@ -666,12 +855,12 @@ bool d_circular_array_push_front(
     if ( (!_circular_array) ||
          (!_element) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    if (d_circular_array_is_full(_circular_array))
+    if (d_container_yes(d_circular_array_is_full(_circular_array)))
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_FULL);
     }
 
     // move head back one position (with wrap)
@@ -687,7 +876,7 @@ bool d_circular_array_push_front(
     _circular_array->head = new_head;
     _circular_array->count++;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -698,10 +887,11 @@ Parameter(s):
   _circular_array: pointer to circular array
   _element:        pointer to element to add
 Return:
-  - true if element was added successfully
-  - false if buffer is full or parameters are invalid
+  D_CONTAINER_STATUS_OK if element was added; NULL_ARGUMENT if
+  _circular_array or _element is NULL; FULL if there is no room, and the
+  capacity is fixed.
 */
-bool d_circular_array_push_back(
+dj_container_status_t d_circular_array_push_back(
     struct dj_circular_array* _circular_array,
     const void*               _element
 )
@@ -711,12 +901,12 @@ bool d_circular_array_push_back(
     if ( (!_circular_array) ||
          (!_element) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    if (d_circular_array_is_full(_circular_array))
+    if (d_container_yes(d_circular_array_is_full(_circular_array)))
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_FULL);
     }
 
     dest = (char*)_circular_array->elements +
@@ -728,7 +918,7 @@ bool d_circular_array_push_back(
                             _circular_array->capacity;
     _circular_array->count++;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -741,10 +931,11 @@ Parameter(s):
   _elements:       pointer to elements to add
   _count:          number of elements to add
 Return:
-  - true if all elements were added successfully
-  - false if insufficient space or parameters are invalid
+  D_CONTAINER_STATUS_OK if all elements were added successfully;
+  NULL_ARGUMENT if _circular_array or _elements is NULL; FULL if there is no
+  room, and the capacity is fixed.
 */
-bool d_circular_array_push_all(
+dj_container_status_t d_circular_array_push_all(
     struct dj_circular_array* _circular_array,
     const void*               _elements,
     size_t                    _count
@@ -758,17 +949,23 @@ bool d_circular_array_push_all(
     char*        dest;
 
     if ( (!_circular_array) ||
-         (!_elements)       ||
-         (_count == 0) )
+         (!_elements) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // nothing to push
+    if (_count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     available = d_circular_array_available_space(_circular_array);
 
+    // no room for all of them, and the capacity is fixed
     if (_count > available)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_FULL);
     }
 
     src          = (const char*)_elements;
@@ -787,7 +984,7 @@ bool d_circular_array_push_all(
     _circular_array->tail = (current_tail + _count) % _circular_array->capacity;
     _circular_array->count += _count;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -801,10 +998,11 @@ Parameter(s):
   _elements:       pointer to elements to add
   _count:          number of elements to add
 Return:
-  - true if all elements were added successfully
-  - false if insufficient space or parameters are invalid
+  D_CONTAINER_STATUS_OK if all elements were added successfully;
+  NULL_ARGUMENT if _circular_array or _elements is NULL; FULL if there is no
+  room, and the capacity is fixed.
 */
-bool d_circular_array_push_all_front(
+dj_container_status_t d_circular_array_push_all_front(
     struct dj_circular_array* _circular_array,
     const void*               _elements,
     size_t                    _count
@@ -818,17 +1016,23 @@ bool d_circular_array_push_all_front(
     char*        dest;
 
     if ( (!_circular_array) ||
-         (!_elements)       ||
-         (_count == 0) )
+         (!_elements) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // pushing none changes nothing
+    if (_count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     available = d_circular_array_available_space(_circular_array);
 
+    // no room for all of them, and the capacity is fixed
     if (_count > available)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_FULL);
     }
 
     src  = (const char*)_elements;
@@ -852,7 +1056,7 @@ bool d_circular_array_push_all_front(
     _circular_array->head = new_head;
     _circular_array->count += _count;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -862,15 +1066,25 @@ Alias for d_circular_array_pop_front.
 
 Parameter(s):
   _circular_array: pointer to circular array
+  _out:            receives the result; must not be NULL.
 Return:
-  - Pointer to the removed element (valid until next push)
-  - NULL if buffer is empty or parameter is invalid
+  D_CONTAINER_STATUS_OK, with *_out pointing to the removed element (valid
+  until next push); NULL_ARGUMENT if _out is NULL; EMPTY if there is no
+  element to give back. On a failure, *_out is NULL.
 */
-void* d_circular_array_pop(
-    struct dj_circular_array* _circular_array
+dj_container_status_t d_circular_array_pop(
+    struct dj_circular_array* _circular_array,
+    void**                    _out
 )
 {
-    return d_circular_array_pop_front(_circular_array);
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    return d_circular_array_pop_front(_circular_array, _out);
 }
 
 /*
@@ -879,20 +1093,34 @@ d_circular_array_pop_front
 
 Parameter(s):
   _circular_array: pointer to circular array
+  _out:            receives the result; must not be NULL.
 Return:
-  - Pointer to the removed element (valid until next push)
-  - NULL if buffer is empty or parameter is invalid
+  D_CONTAINER_STATUS_OK, with *_out pointing to the removed element (valid
+  until next push); NULL_ARGUMENT if _circular_array or _out is NULL; EMPTY
+  if there is no element to give back. On a failure, *_out is NULL.
 */
-void* d_circular_array_pop_front(
-    struct dj_circular_array* _circular_array
+dj_container_status_t d_circular_array_pop_front(
+    struct dj_circular_array* _circular_array,
+    void**                    _out
 )
 {
     void* item;
 
-    if ( (!_circular_array)            ||
-         (_circular_array->count == 0) )
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    if (!_circular_array)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (_circular_array->count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_EMPTY);
     }
 
     item = (char*)_circular_array->elements +
@@ -902,7 +1130,9 @@ void* d_circular_array_pop_front(
                             _circular_array->capacity;
     _circular_array->count--;
 
-    return item;
+    *_out = item;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -911,20 +1141,34 @@ d_circular_array_pop_back
 
 Parameter(s):
   _circular_array: pointer to circular array
+  _out:            receives the result; must not be NULL.
 Return:
-  - Pointer to the removed element (valid until next push)
-  - NULL if buffer is empty or parameter is invalid
+  D_CONTAINER_STATUS_OK, with *_out pointing to the removed element (valid
+  until next push); NULL_ARGUMENT if _circular_array or _out is NULL; EMPTY
+  if there is no element to give back. On a failure, *_out is NULL.
 */
-void* d_circular_array_pop_back(
-    struct dj_circular_array* _circular_array
+dj_container_status_t d_circular_array_pop_back(
+    struct dj_circular_array* _circular_array,
+    void**                    _out
 )
 {
     size_t back_index;
 
-    if ( (!_circular_array)            ||
-         (_circular_array->count == 0) )
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    if (!_circular_array)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (_circular_array->count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_EMPTY);
     }
 
     _circular_array->tail = (_circular_array->tail == 0)
@@ -934,8 +1178,10 @@ void* d_circular_array_pop_back(
 
     back_index = _circular_array->tail;
 
-    return (char*)_circular_array->elements +
+    *_out = (char*)_circular_array->elements +
            (back_index * _circular_array->element_size);
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -946,10 +1192,10 @@ Parameter(s):
   _circular_array: pointer to circular array
   _out_value:      pointer to buffer to receive the element
 Return:
-  - true if element was removed and copied
-  - false if buffer is empty or parameters are invalid
+  D_CONTAINER_STATUS_OK if element was removed and copied; NULL_ARGUMENT if a
+  required pointer is NULL; EMPTY if there is no element to give back.
 */
-bool d_circular_array_pop_to(
+dj_container_status_t d_circular_array_pop_to(
     struct dj_circular_array* _circular_array,
     void*                     _out_value
 )
@@ -965,10 +1211,11 @@ Parameter(s):
   _circular_array: pointer to circular array
   _out_value:      pointer to buffer to receive the element
 Return:
-  - true if element was removed and copied
-  - false if buffer is empty or parameters are invalid
+  D_CONTAINER_STATUS_OK if element was removed and copied; NULL_ARGUMENT if
+  _circular_array or _out_value is NULL; EMPTY if there is no element to give
+  back.
 */
-bool d_circular_array_pop_front_to(
+dj_container_status_t d_circular_array_pop_front_to(
     struct dj_circular_array* _circular_array,
     void*                     _out_value
 )
@@ -976,10 +1223,14 @@ bool d_circular_array_pop_front_to(
     void* item;
 
     if ( (!_circular_array) ||
-         (!_out_value)      ||
-         (_circular_array->count == 0) )
+         (!_out_value) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (_circular_array->count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_EMPTY);
     }
 
     item = (char*)_circular_array->elements +
@@ -991,7 +1242,7 @@ bool d_circular_array_pop_front_to(
                             _circular_array->capacity;
     _circular_array->count--;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1002,10 +1253,11 @@ Parameter(s):
   _circular_array: pointer to circular array
   _out_value:      pointer to buffer to receive the element
 Return:
-  - true if element was removed and copied
-  - false if buffer is empty or parameters are invalid
+  D_CONTAINER_STATUS_OK if element was removed and copied; NULL_ARGUMENT if
+  _circular_array or _out_value is NULL; EMPTY if there is no element to give
+  back.
 */
-bool d_circular_array_pop_back_to(
+dj_container_status_t d_circular_array_pop_back_to(
     struct dj_circular_array* _circular_array,
     void*                     _out_value
 )
@@ -1014,10 +1266,14 @@ bool d_circular_array_pop_back_to(
     void*  item;
 
     if ( (!_circular_array) ||
-         (!_out_value)      ||
-         (_circular_array->count == 0) )
+         (!_out_value) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (_circular_array->count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_EMPTY);
     }
 
     _circular_array->tail = (_circular_array->tail == 0)
@@ -1032,7 +1288,7 @@ bool d_circular_array_pop_back_to(
 
     _circular_array->count--;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -1048,10 +1304,11 @@ Parameter(s):
   _circular_array: pointer to circular array
   _element:        pointer to element to add
 Return:
-  - true if element was added
-  - false if parameters are invalid
+  D_CONTAINER_STATUS_OK if the element was added; OVERWRITTEN if the array
+  was full and its oldest element was dropped to make room; NULL_ARGUMENT if
+  _circular_array or _element is NULL.
 */
-bool d_circular_array_push_overwrite(
+dj_container_status_t d_circular_array_push_overwrite(
     struct dj_circular_array* _circular_array,
     const void*               _element
 )
@@ -1061,7 +1318,7 @@ bool d_circular_array_push_overwrite(
     if ( (!_circular_array) ||
          (!_element) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     dest = (char*)_circular_array->elements +
@@ -1080,9 +1337,11 @@ bool d_circular_array_push_overwrite(
     {
         // overwriting oldest element, move head forward
         _circular_array->head = _circular_array->tail;
+
+        return d_container_status_of(D_CONTAINER_STATUS_OVERWRITTEN);
     }
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1093,10 +1352,11 @@ Parameter(s):
   _circular_array: pointer to circular array
   _element:        pointer to element to add
 Return:
-  - true if element was added
-  - false if parameters are invalid
+  D_CONTAINER_STATUS_OK if the element was added; OVERWRITTEN if the array
+  was full and its newest element was dropped to make room; NULL_ARGUMENT
+  if _circular_array or _element is NULL.
 */
-bool d_circular_array_push_front_overwrite(
+dj_container_status_t d_circular_array_push_front_overwrite(
     struct dj_circular_array* _circular_array,
     const void*               _element
 )
@@ -1107,7 +1367,7 @@ bool d_circular_array_push_front_overwrite(
     if ( (!_circular_array) ||
          (!_element) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     new_head = (_circular_array->head == 0)
@@ -1129,9 +1389,11 @@ bool d_circular_array_push_front_overwrite(
     {
         // overwriting newest element, move tail back
         _circular_array->tail = new_head;
+
+        return d_container_status_of(D_CONTAINER_STATUS_OVERWRITTEN);
     }
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1143,10 +1405,12 @@ Parameter(s):
   _elements:       pointer to elements to add
   _count:          number of elements to add
 Return:
-  - true if elements were added
-  - false if parameters are invalid
+  D_CONTAINER_STATUS_OK if the elements were added; OVERWRITTEN if there was
+  room for fewer than _count of them and the oldest elements were dropped
+  (of more than the capacity, only the last ones are kept); NULL_ARGUMENT if
+  _circular_array or _elements is NULL.
 */
-bool d_circular_array_push_all_overwrite(
+dj_container_status_t d_circular_array_push_all_overwrite(
     struct dj_circular_array* _circular_array,
     const void*               _elements,
     size_t                    _count
@@ -1154,15 +1418,24 @@ bool d_circular_array_push_all_overwrite(
 {
     const char* src;
     size_t      i;
+    bool        dropped;
 
     if ( (!_circular_array) ||
-         (!_elements)       ||
-         (_count == 0) )
+         (!_elements) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // nothing to push
+    if (_count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     src = (const char*)_elements;
+
+    // more than there is room for: the oldest are dropped
+    dropped = (_count > (_circular_array->capacity - _circular_array->count));
 
     // if pushing more than capacity, only keep the last 'capacity' elements
     if (_count >= _circular_array->capacity)
@@ -1177,17 +1450,22 @@ bool d_circular_array_push_all_overwrite(
         _circular_array->tail  = 0;
         _circular_array->count = _circular_array->capacity;
 
-        return D_SUCCESS;
+        return d_container_status_of(dropped
+                                     ? D_CONTAINER_STATUS_OVERWRITTEN
+                                     : D_CONTAINER_STATUS_OK);
     }
 
     // push each element with overwrite
     for (i = 0; i < _count; i++)
     {
-        d_circular_array_push_overwrite(_circular_array,
-                                        src + (i * _circular_array->element_size));
+        (void)d_circular_array_push_overwrite(
+            _circular_array,
+            src + (i * _circular_array->element_size));
     }
 
-    return D_SUCCESS;
+    return d_container_status_of(dropped
+                                 ? D_CONTAINER_STATUS_OVERWRITTEN
+                                 : D_CONTAINER_STATUS_OK);
 }
 
 
@@ -1202,23 +1480,23 @@ d_circular_array_clear
 Parameter(s):
   _circular_array: pointer to circular array
 Return:
-  - true if cleared successfully
-  - false if _circular_array is NULL
+  D_CONTAINER_STATUS_OK if cleared successfully; NULL_ARGUMENT if
+  _circular_array is NULL.
 */
-bool d_circular_array_clear(
+dj_container_status_t d_circular_array_clear(
     struct dj_circular_array* _circular_array
 )
 {
     if (!_circular_array)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     _circular_array->head  = 0;
     _circular_array->tail  = 0;
     _circular_array->count = 0;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1229,10 +1507,10 @@ Parameter(s):
   _circular_array: pointer to circular array
   _fill_value:     pointer to value to fill with
 Return:
-  - true if filled successfully
-  - false if parameters are invalid
+  D_CONTAINER_STATUS_OK if filled successfully; NULL_ARGUMENT if
+  _circular_array or _fill_value is NULL.
 */
-bool d_circular_array_fill(
+dj_container_status_t d_circular_array_fill(
     struct dj_circular_array* _circular_array,
     const void*               _fill_value
 )
@@ -1243,7 +1521,7 @@ bool d_circular_array_fill(
     if ( (!_circular_array) ||
          (!_fill_value) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     dest = (char*)_circular_array->elements;
@@ -1259,7 +1537,7 @@ bool d_circular_array_fill(
     _circular_array->tail  = 0;
     _circular_array->count = _circular_array->capacity;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1270,32 +1548,37 @@ Parameter(s):
   _circular_array: pointer to circular array
   _amount:         number of positions to rotate
 Return:
-  - true if rotated successfully
-  - false if parameters are invalid
+  D_CONTAINER_STATUS_OK if rotated successfully; NULL_ARGUMENT if
+  _circular_array is NULL.
 */
-bool d_circular_array_rotate_left(
+dj_container_status_t d_circular_array_rotate_left(
     struct dj_circular_array* _circular_array,
     size_t                    _amount
 )
 {
     size_t effective_amount;
 
-    if ( (!_circular_array)            ||
-         (_circular_array->count == 0) )
+    if (!_circular_array)
     {
-        return (_circular_array != NULL);
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // nothing to rotate
+    if (_circular_array->count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     if (_amount == 0)
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     effective_amount = _amount % _circular_array->count;
 
     if (effective_amount == 0)
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     // rotating left just moves the head forward
@@ -1304,7 +1587,7 @@ bool d_circular_array_rotate_left(
     _circular_array->tail = (_circular_array->tail + effective_amount) %
                             _circular_array->capacity;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1315,32 +1598,37 @@ Parameter(s):
   _circular_array: pointer to circular array
   _amount:         number of positions to rotate
 Return:
-  - true if rotated successfully
-  - false if parameters are invalid
+  D_CONTAINER_STATUS_OK if rotated successfully; NULL_ARGUMENT if
+  _circular_array is NULL.
 */
-bool d_circular_array_rotate_right(
+dj_container_status_t d_circular_array_rotate_right(
     struct dj_circular_array* _circular_array,
     size_t                    _amount
 )
 {
     size_t effective_amount;
 
-    if ( (!_circular_array)            ||
-         (_circular_array->count == 0) )
+    if (!_circular_array)
     {
-        return (_circular_array != NULL);
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // nothing to rotate
+    if (_circular_array->count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     if (_amount == 0)
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     effective_amount = _amount % _circular_array->count;
 
     if (effective_amount == 0)
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     // rotating right moves head backward
@@ -1353,7 +1641,7 @@ bool d_circular_array_rotate_right(
                             : _circular_array->capacity -
                               (effective_amount - _circular_array->tail);
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1363,10 +1651,10 @@ d_circular_array_reverse
 Parameter(s):
   _circular_array: pointer to circular array
 Return:
-  - true if reversed successfully
-  - false if parameters are invalid
+  D_CONTAINER_STATUS_OK if reversed successfully; NULL_ARGUMENT if
+  _circular_array is NULL; NO_MEMORY if an allocation fails.
 */
-bool d_circular_array_reverse(
+dj_container_status_t d_circular_array_reverse(
     struct dj_circular_array* _circular_array
 )
 {
@@ -1379,12 +1667,12 @@ bool d_circular_array_reverse(
 
     if (!_circular_array)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     if (_circular_array->count <= 1)
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     temp = malloc(_circular_array->element_size);
@@ -1392,7 +1680,7 @@ bool d_circular_array_reverse(
     // ensure that memory allocation was successful
     if (!temp)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     for (i = 0; i < _circular_array->count / 2; i++)
@@ -1415,7 +1703,7 @@ bool d_circular_array_reverse(
 
     free(temp);
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1427,10 +1715,11 @@ Parameter(s):
   _index_a:        first index (supports negative indexing)
   _index_b:        second index (supports negative indexing)
 Return:
-  - true if swapped successfully
-  - false if parameters are invalid or indices out of bounds
+  D_CONTAINER_STATUS_OK if swapped successfully; NULL_ARGUMENT if
+  _circular_array is NULL; INDEX_RANGE if an index or a range is past the
+  end; NO_MEMORY if an allocation fails.
 */
-bool d_circular_array_swap(
+dj_container_status_t d_circular_array_swap(
     struct dj_circular_array* _circular_array,
     dj_index                  _index_a,
     dj_index                  _index_b
@@ -1444,21 +1733,26 @@ bool d_circular_array_swap(
     char*  ptr_b;
     char*  temp;
 
-    if ( (!_circular_array)            ||
-         (_circular_array->count == 0) )
+    if (!_circular_array)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // no elements: no index is in range
+    if (_circular_array->count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     if ( (!d_index_convert_safe(_index_a, _circular_array->count, &logical_a)) ||
          (!d_index_convert_safe(_index_b, _circular_array->count, &logical_b)) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     if (logical_a == logical_b)
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     physical_a = d_circular_array_internal_get_physical_index(_circular_array,
@@ -1476,7 +1770,7 @@ bool d_circular_array_swap(
     // ensure that memory allocation was successful
     if (!temp)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     d_memcpy(temp, ptr_a, _circular_array->element_size);
@@ -1485,7 +1779,7 @@ bool d_circular_array_swap(
 
     free(temp);
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -1500,19 +1794,21 @@ d_circular_array_is_empty
 Parameter(s):
   _circular_array: pointer to circular array
 Return:
-  - true if empty
-  - false if not empty or NULL
+  D_CONTAINER_STATUS_OK if empty; NO if not; NULL_ARGUMENT if _circular_array
+  is NULL.
 */
-bool d_circular_array_is_empty(
+dj_container_status_t d_circular_array_is_empty(
     const struct dj_circular_array* _circular_array
 )
 {
     if (!_circular_array)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    return (_circular_array->count == 0);
+    return d_container_status_of((_circular_array->count == 0)
+                                 ? D_CONTAINER_STATUS_OK
+                                 : D_CONTAINER_STATUS_NO);
 }
 
 /*
@@ -1522,19 +1818,21 @@ d_circular_array_is_full
 Parameter(s):
   _circular_array: pointer to circular array
 Return:
-  - true if full
-  - false if not full or NULL
+  D_CONTAINER_STATUS_OK if full; NO if not; NULL_ARGUMENT if _circular_array
+  is NULL.
 */
-bool d_circular_array_is_full(
+dj_container_status_t d_circular_array_is_full(
     const struct dj_circular_array* _circular_array
 )
 {
     if (!_circular_array)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    return (_circular_array->count == _circular_array->capacity);
+    return d_container_status_of((_circular_array->count == _circular_array->capacity)
+                                 ? D_CONTAINER_STATUS_OK
+                                 : D_CONTAINER_STATUS_NO);
 }
 
 /*
@@ -1635,16 +1933,18 @@ Parameter(s):
   _value:          pointer to value to search for
   _comparator:     comparison function
 Return:
-  - true if value is found
-  - false if not found or parameters are invalid
+  D_CONTAINER_STATUS_OK if value is found; NO if not; NULL_ARGUMENT if a
+  required pointer is NULL.
 */
-bool d_circular_array_contains(
+dj_container_status_t d_circular_array_contains(
     const struct dj_circular_array* _circular_array,
     const void*                     _value,
     fn_comparator                   _comparator
 )
 {
-    return (d_circular_array_find(_circular_array, _value, _comparator) >= 0);
+    size_t found_index;
+
+    return d_circular_array_find(_circular_array, _value, _comparator, &found_index);
 }
 
 /*
@@ -1655,26 +1955,44 @@ Parameter(s):
   _circular_array: pointer to circular array
   _value:          pointer to value to search for
   _comparator:     comparison function
+  _out:            receives the position; must not be NULL.
 Return:
-  - Logical index of first occurrence (>= 0)
-  - -1 if not found or parameters are invalid
+  D_CONTAINER_STATUS_OK, with *_out the index of the first occurrence; NO if
+  not found; NULL_ARGUMENT if _circular_array, _value, _comparator or _out is
+  NULL. On a failure or NO, *_out is 0.
 */
-ssize_t d_circular_array_find(
+dj_container_status_t d_circular_array_find(
     const struct dj_circular_array* _circular_array,
     const void*                     _value,
-    fn_comparator                   _comparator
+    fn_comparator                   _comparator,
+    size_t*                         _out
 )
 {
     size_t      i;
     size_t      physical_idx;
     const char* elem_ptr;
 
-    if ( (!_circular_array) ||
-         (!_value)          ||
-         (!_comparator)     ||
-         (_circular_array->count == 0) )
+    if (!_out)
     {
-        return -1;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = 0;
+
+    if ( (!_circular_array) ||
+         (!_value) )
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_comparator)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (_circular_array->count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
     for (i = 0; i < _circular_array->count; i++)
@@ -1686,11 +2004,13 @@ ssize_t d_circular_array_find(
 
         if (_comparator(elem_ptr, _value) == 0)
         {
-            return (ssize_t)i;
+            *_out = (size_t)i;
+
+            return d_container_status_of(D_CONTAINER_STATUS_OK);
         }
     }
 
-    return -1;
+    return d_container_status_of(D_CONTAINER_STATUS_NO);
 }
 
 /*
@@ -1701,26 +2021,44 @@ Parameter(s):
   _circular_array: pointer to circular array
   _value:          pointer to value to search for
   _comparator:     comparison function
+  _out:            receives the position; must not be NULL.
 Return:
-  - Logical index of last occurrence (>= 0)
-  - -1 if not found or parameters are invalid
+  D_CONTAINER_STATUS_OK, with *_out the index of the last occurrence; NO if
+  not found; NULL_ARGUMENT if _circular_array, _value, _comparator or _out is
+  NULL. On a failure or NO, *_out is 0.
 */
-ssize_t d_circular_array_find_last(
+dj_container_status_t d_circular_array_find_last(
     const struct dj_circular_array* _circular_array,
     const void*                     _value,
-    fn_comparator                   _comparator
+    fn_comparator                   _comparator,
+    size_t*                         _out
 )
 {
     size_t      i;
     size_t      physical_idx;
     const char* elem_ptr;
 
-    if ( (!_circular_array) ||
-         (!_value)          ||
-         (!_comparator)     ||
-         (_circular_array->count == 0) )
+    if (!_out)
     {
-        return -1;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = 0;
+
+    if ( (!_circular_array) ||
+         (!_value) )
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_comparator)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (_circular_array->count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
     for (i = _circular_array->count; i > 0; i--)
@@ -1732,11 +2070,13 @@ ssize_t d_circular_array_find_last(
 
         if (_comparator(elem_ptr, _value) == 0)
         {
-            return (ssize_t)(i - 1);
+            *_out = (size_t)(i - 1);
+
+            return d_container_status_of(D_CONTAINER_STATUS_OK);
         }
     }
 
-    return -1;
+    return d_container_status_of(D_CONTAINER_STATUS_NO);
 }
 
 /*
@@ -1797,15 +2137,16 @@ d_circular_array_to_linear_array
 
 Parameter(s):
   _circular_array: pointer to circular array
+  _out:            receives the result; must not be NULL.
 Return:
-  - Pointer to newly allocated array
-  - NULL if empty, the bytes needed do not fit in a size_t, or allocation
-    fails
-Notes:
-  Caller is responsible for freeing the returned array.
+  D_CONTAINER_STATUS_OK, with *_out pointing to newly allocated array, or
+  NULL for an empty ring; NULL_ARGUMENT if _circular_array or _out is NULL;
+  NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a count
+  does not fit. On a failure, *_out is NULL.
 */
-void* d_circular_array_to_linear_array(
-    const struct dj_circular_array* _circular_array
+dj_container_status_t d_circular_array_to_linear_array(
+    const struct dj_circular_array* _circular_array,
+    void**                          _out
 )
 {
     void*       result;
@@ -1814,10 +2155,22 @@ void* d_circular_array_to_linear_array(
     const char* src;
     char*       dest;
 
-    if ( (!_circular_array) ||
-         (_circular_array->count == 0) )
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    if (!_circular_array)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // the copy of no elements is empty: NULL
+    if (_circular_array->count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     size_t bytes = 0;
@@ -1828,7 +2181,7 @@ void* d_circular_array_to_linear_array(
                   _circular_array->count,
                   _circular_array->element_size))
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     result = malloc(bytes);
@@ -1836,7 +2189,7 @@ void* d_circular_array_to_linear_array(
     // ensure that memory allocation was successful
     if (!result)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     dest = (char*)result;
@@ -1852,7 +2205,9 @@ void* d_circular_array_to_linear_array(
                  _circular_array->element_size);
     }
 
-    return result;
+    *_out = result;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1864,10 +2219,11 @@ Parameter(s):
   _destination:    pointer to destination buffer
   _dest_capacity:  capacity of destination in elements
 Return:
-  - true if copied successfully
-  - false if destination too small or parameters invalid
+  D_CONTAINER_STATUS_OK if copied successfully; NULL_ARGUMENT if
+  _circular_array or _destination is NULL; INDEX_RANGE if an index or a range
+  is past the end.
 */
-bool d_circular_array_copy_to(
+dj_container_status_t d_circular_array_copy_to(
     const struct dj_circular_array* _circular_array,
     void*                           _destination,
     size_t                          _dest_capacity
@@ -1881,17 +2237,17 @@ bool d_circular_array_copy_to(
     if ( (!_circular_array) ||
          (!_destination) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     if (_dest_capacity < _circular_array->count)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     if (_circular_array->count == 0)
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     dest = (char*)_destination;
@@ -1907,7 +2263,7 @@ bool d_circular_array_copy_to(
                  _circular_array->element_size);
     }
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -2019,7 +2375,7 @@ void d_circular_array_sort(
     }
 
     // first linearize, then sort
-    if (!d_circular_array_linearize(_circular_array))
+    if (d_container_failed(d_circular_array_linearize(_circular_array)))
     {
         return;
     }
@@ -2039,13 +2395,11 @@ d_circular_array_linearize
 Parameter(s):
   _circular_array: pointer to circular array
 Return:
-  - true if linearized successfully
-  - false if the parameter is invalid, the bytes needed do not fit in a
-    size_t, or allocation fails
-Notes:
-  This may allocate temporary memory.
+  D_CONTAINER_STATUS_OK if linearized successfully; NULL_ARGUMENT if
+  _circular_array is NULL; NO_MEMORY if an allocation fails; OVERFLOW if a
+  size computed from a count does not fit.
 */
-bool d_circular_array_linearize(
+dj_container_status_t d_circular_array_linearize(
     struct dj_circular_array* _circular_array
 )
 {
@@ -2057,14 +2411,14 @@ bool d_circular_array_linearize(
 
     if (!_circular_array)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     // already linearized
     if ( (_circular_array->head == 0)         ||
          (_circular_array->count == 0) )
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     size_t bytes = 0;
@@ -2075,7 +2429,7 @@ bool d_circular_array_linearize(
                   _circular_array->count,
                   _circular_array->element_size))
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     // allocate temporary buffer
@@ -2084,7 +2438,7 @@ bool d_circular_array_linearize(
     // ensure that memory allocation was successful
     if (!temp)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     src  = (const char*)_circular_array->elements;
@@ -2114,7 +2468,7 @@ bool d_circular_array_linearize(
                             ? 0
                             : _circular_array->count;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 

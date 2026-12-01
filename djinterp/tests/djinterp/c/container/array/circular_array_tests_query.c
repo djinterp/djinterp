@@ -36,14 +36,14 @@ bool d_tests_circular_array_is_empty(
 
     result = true;
 
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
         // test 1: is_empty on empty array
         result = D_TEST_CHECK_MSG(_suite,
                                   "is_empty_true",
-                                  d_circular_array_is_empty(arr) == true,
+                                  d_container_yes(d_circular_array_is_empty(arr)),
                                   "Empty array should return true") && result;
 
         // add element
@@ -52,7 +52,7 @@ bool d_tests_circular_array_is_empty(
         // test 2: is_empty on non-empty array
         result = D_TEST_CHECK_MSG(_suite,
                                   "is_empty_false",
-                                  d_circular_array_is_empty(arr) == false,
+                                  d_container_code(d_circular_array_is_empty(arr)) == D_CONTAINER_STATUS_NO,
                                   "Non-empty array should return false") && result;
 
         d_circular_array_free(arr);
@@ -61,7 +61,7 @@ bool d_tests_circular_array_is_empty(
     // test 3: is_empty on NULL returns false (per implementation)
     result = D_TEST_CHECK_MSG(_suite,
                               "is_empty_null",
-                              d_circular_array_is_empty(NULL) == false,
+                              d_container_code(d_circular_array_is_empty(NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL array should return false") && result;
 
     return result;
@@ -88,14 +88,14 @@ bool d_tests_circular_array_is_full(
 
     result = true;
 
-    arr = d_circular_array_new(3, sizeof(int));
+    (void)d_circular_array_new(3, sizeof(int), &arr);
 
     if (arr)
     {
         // test 1: is_full on empty array
         result = D_TEST_CHECK_MSG(_suite,
                                   "is_full_empty",
-                                  d_circular_array_is_full(arr) == false,
+                                  d_container_code(d_circular_array_is_full(arr)) == D_CONTAINER_STATUS_NO,
                                   "Empty array should not be full") && result;
 
         // add one element
@@ -104,7 +104,7 @@ bool d_tests_circular_array_is_full(
         // test 2: is_full on partially filled
         result = D_TEST_CHECK_MSG(_suite,
                                   "is_full_partial",
-                                  d_circular_array_is_full(arr) == false,
+                                  d_container_code(d_circular_array_is_full(arr)) == D_CONTAINER_STATUS_NO,
                                   "Partially filled array should not be full") && result;
 
         // fill it up
@@ -114,7 +114,7 @@ bool d_tests_circular_array_is_full(
         // test 3: is_full on full array
         result = D_TEST_CHECK_MSG(_suite,
                                   "is_full_true",
-                                  d_circular_array_is_full(arr) == true,
+                                  d_container_yes(d_circular_array_is_full(arr)),
                                   "Full array should return true") && result;
 
         d_circular_array_free(arr);
@@ -123,7 +123,7 @@ bool d_tests_circular_array_is_full(
     // test 4: is_full on NULL
     result = D_TEST_CHECK_MSG(_suite,
                               "is_full_null",
-                              d_circular_array_is_full(NULL) == false,
+                              d_container_code(d_circular_array_is_full(NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL array should return false") && result;
 
     return result;
@@ -145,12 +145,13 @@ bool d_tests_circular_array_count(
     bool                      result;
     struct dj_circular_array*  arr;
     int                       values[] = {10, 20, 30};
+    void*                     got;
 
     d_test_suite_test(_suite, "circular_array_count");
 
     result = true;
 
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
@@ -172,7 +173,7 @@ bool d_tests_circular_array_count(
                                   "Count should be 3 after 3 pushes") && result;
 
         // pop one element
-        d_circular_array_pop(arr);
+        (void)d_circular_array_pop(arr, &got);
 
         // test 3: count after pop
         result = D_TEST_CHECK_MSG(_suite,
@@ -212,7 +213,7 @@ bool d_tests_circular_array_capacity(
 
     result = true;
 
-    arr = d_circular_array_new(10, sizeof(int));
+    (void)d_circular_array_new(10, sizeof(int), &arr);
 
     if (arr)
     {
@@ -264,7 +265,7 @@ bool d_tests_circular_array_available_space(
 
     result = true;
 
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
@@ -326,7 +327,7 @@ bool d_tests_circular_array_element_size(
     result = true;
 
     // test 1: element_size for int
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
@@ -339,7 +340,7 @@ bool d_tests_circular_array_element_size(
     }
 
     // test 2: element_size for double
-    arr = d_circular_array_new(5, sizeof(double));
+    (void)d_circular_array_new(5, sizeof(double), &arr);
 
     if (arr)
     {

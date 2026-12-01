@@ -31,6 +31,7 @@ bool d_tests_registry_reserve(
     struct dj_registry* reg;
     struct test_row    row;
     size_t             old_cap;
+    void*              got;
 
     d_test_suite_test(_suite, "registry_reserve");
 
@@ -39,10 +40,10 @@ bool d_tests_registry_reserve(
     // test 1: NULL
     result = D_TEST_CHECK_MSG(_suite,
                               "reserve_null",
-                              d_registry_reserve(NULL, 100) == false,
+                              d_container_code(d_registry_reserve(NULL, 100)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL registry should return false") && result;
 
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {
@@ -50,7 +51,7 @@ bool d_tests_registry_reserve(
         d_registry_freeze(reg);
         result = D_TEST_CHECK_MSG(_suite,
                                   "reserve_frozen",
-                                  d_registry_reserve(reg, 100) == false,
+                                  d_container_code(d_registry_reserve(reg, 100)) == D_CONTAINER_STATUS_FROZEN,
                                   "Frozen registry should return false") && result;
         d_registry_thaw(reg);
 
@@ -58,13 +59,13 @@ bool d_tests_registry_reserve(
         old_cap = d_registry_capacity(reg);
         result = D_TEST_CHECK_MSG(_suite,
                                   "reserve_sufficient",
-                                  d_registry_reserve(reg, old_cap) == true,
+                                  d_container_ok(d_registry_reserve(reg, old_cap)),
                                   "Reserve at current capacity should succeed (no-op)") && result;
 
         // test 4: grow
         result = D_TEST_CHECK_MSG(_suite,
                                   "reserve_grow",
-                                  d_registry_reserve(reg, 256) == true,
+                                  d_container_ok(d_registry_reserve(reg, 256)),
                                   "Reserve 256 should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -79,7 +80,7 @@ bool d_tests_registry_reserve(
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "reserve_data_ok",
-                                  d_registry_get(reg, "alpha") != NULL,
+                                  d_container_yes(d_registry_get(reg, "alpha", &got)),
                                   "Data should be preserved after growth") && result;
 
         d_registry_free(reg);
@@ -112,10 +113,10 @@ bool d_tests_registry_reserve_lookup_fn(
     // test 1: NULL
     result = D_TEST_CHECK_MSG(_suite,
                               "reserve_lkp_null",
-                              d_registry_reserve_lookup(NULL, 100) == false,
+                              d_container_code(d_registry_reserve_lookup(NULL, 100)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL registry should return false") && result;
 
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {
@@ -123,20 +124,20 @@ bool d_tests_registry_reserve_lookup_fn(
         d_registry_freeze(reg);
         result = D_TEST_CHECK_MSG(_suite,
                                   "reserve_lkp_frozen",
-                                  d_registry_reserve_lookup(reg, 100) == false,
+                                  d_container_code(d_registry_reserve_lookup(reg, 100)) == D_CONTAINER_STATUS_FROZEN,
                                   "Frozen registry should return false") && result;
         d_registry_thaw(reg);
 
         // test 3: already sufficient
         result = D_TEST_CHECK_MSG(_suite,
                                   "reserve_lkp_sufficient",
-                                  d_registry_reserve_lookup(reg, reg->lookup_capacity) == true,
+                                  d_container_ok(d_registry_reserve_lookup(reg, reg->lookup_capacity)),
                                   "Reserve at current lookup capacity should succeed") && result;
 
         // test 4: grow
         result = D_TEST_CHECK_MSG(_suite,
                                   "reserve_lkp_grow",
-                                  d_registry_reserve_lookup(reg, 256) == true,
+                                  d_container_ok(d_registry_reserve_lookup(reg, 256)),
                                   "Reserve lookup 256 should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -169,6 +170,7 @@ bool d_tests_registry_shrink_to_fit(
     bool               result;
     struct dj_registry* reg;
     struct test_row    row;
+    void*              got;
 
     d_test_suite_test(_suite, "registry_shrink_to_fit");
 
@@ -177,10 +179,10 @@ bool d_tests_registry_shrink_to_fit(
     // test 1: NULL
     result = D_TEST_CHECK_MSG(_suite,
                               "shrink_null",
-                              d_registry_shrink_to_fit(NULL) == false,
+                              d_container_code(d_registry_shrink_to_fit(NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL registry should return false") && result;
 
-    reg = d_registry_new_with_capacity(sizeof(struct test_row), 128);
+    (void)d_registry_new_with_capacity(sizeof(struct test_row), 128, &reg);
 
     if (reg)
     {
@@ -192,7 +194,7 @@ bool d_tests_registry_shrink_to_fit(
         // test 2: shrink
         result = D_TEST_CHECK_MSG(_suite,
                                   "shrink_success",
-                                  d_registry_shrink_to_fit(reg) == true,
+                                  d_container_ok(d_registry_shrink_to_fit(reg)),
                                   "Shrink should succeed") && result;
 
         // test 3: capacity reduced
@@ -209,14 +211,14 @@ bool d_tests_registry_shrink_to_fit(
         // test 4: data still valid
         result = D_TEST_CHECK_MSG(_suite,
                                   "shrink_data_ok",
-                                  d_registry_get(reg, "a") != NULL && d_registry_get(reg, "b") != NULL,
+                                  d_container_yes(d_registry_get(reg, "a", &got)) && d_container_yes(d_registry_get(reg, "b", &got)),
                                   "Data should still be valid after shrink") && result;
 
         // test 5: frozen
         d_registry_freeze(reg);
         result = D_TEST_CHECK_MSG(_suite,
                                   "shrink_frozen",
-                                  d_registry_shrink_to_fit(reg) == false,
+                                  d_container_code(d_registry_shrink_to_fit(reg)) == D_CONTAINER_STATUS_FROZEN,
                                   "Frozen registry should return false") && result;
         d_registry_thaw(reg);
 
@@ -224,13 +226,13 @@ bool d_tests_registry_shrink_to_fit(
     }
 
     // test 6: empty registry shrink
-    reg = d_registry_new_with_capacity(sizeof(struct test_row), 64);
+    (void)d_registry_new_with_capacity(sizeof(struct test_row), 64, &reg);
 
     if (reg)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "shrink_empty",
-                                  d_registry_shrink_to_fit(reg) == true,
+                                  d_container_ok(d_registry_shrink_to_fit(reg)),
                                   "Empty registry shrink should succeed") && result;
 
         d_registry_free(reg);
@@ -263,10 +265,10 @@ bool d_tests_registry_freeze(
     // test 1: NULL
     result = D_TEST_CHECK_MSG(_suite,
                               "freeze_null",
-                              d_registry_freeze(NULL) == false,
+                              d_container_code(d_registry_freeze(NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL registry should return false") && result;
 
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {
@@ -276,7 +278,7 @@ bool d_tests_registry_freeze(
         // test 2: freeze
         result = D_TEST_CHECK_MSG(_suite,
                                   "freeze_success",
-                                  d_registry_freeze(reg) == true,
+                                  d_container_ok(d_registry_freeze(reg)),
                                   "Freeze should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -288,18 +290,18 @@ bool d_tests_registry_freeze(
         row.key = "b";  row.value = 2;
         result = D_TEST_CHECK_MSG(_suite,
                                   "freeze_rejects_add",
-                                  d_registry_add(reg, &row) == false,
+                                  d_container_code(d_registry_add(reg, &row)) == D_CONTAINER_STATUS_FROZEN,
                                   "Frozen registry should reject add") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "freeze_rejects_remove",
-                                  d_registry_remove(reg, "a") == false,
+                                  d_container_code(d_registry_remove(reg, "a")) == D_CONTAINER_STATUS_FROZEN,
                                   "Frozen registry should reject remove") && result;
 
         // test 4: double-freeze
         result = D_TEST_CHECK_MSG(_suite,
                                   "freeze_double",
-                                  d_registry_freeze(reg) == true,
+                                  d_container_ok(d_registry_freeze(reg)),
                                   "Double-freeze should succeed (idempotent)") && result;
 
         d_registry_thaw(reg);
@@ -333,10 +335,10 @@ bool d_tests_registry_thaw(
     // test 1: NULL
     result = D_TEST_CHECK_MSG(_suite,
                               "thaw_null",
-                              d_registry_thaw(NULL) == false,
+                              d_container_code(d_registry_thaw(NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL registry should return false") && result;
 
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {
@@ -345,7 +347,7 @@ bool d_tests_registry_thaw(
         // test 2: thaw
         result = D_TEST_CHECK_MSG(_suite,
                                   "thaw_success",
-                                  d_registry_thaw(reg) == true,
+                                  d_container_ok(d_registry_thaw(reg)),
                                   "Thaw should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -357,13 +359,13 @@ bool d_tests_registry_thaw(
         row.key = "a";  row.value = 1;
         result = D_TEST_CHECK_MSG(_suite,
                                   "thaw_add_resumes",
-                                  d_registry_add(reg, &row) == true,
+                                  d_container_ok(d_registry_add(reg, &row)),
                                   "Add should succeed after thaw") && result;
 
         // test 4: thaw on non-frozen
         result = D_TEST_CHECK_MSG(_suite,
                                   "thaw_nonfrozen",
-                                  d_registry_thaw(reg) == true,
+                                  d_container_ok(d_registry_thaw(reg)),
                                   "Thaw on non-frozen should succeed (idempotent)") && result;
 
         d_registry_free(reg);
@@ -399,19 +401,19 @@ bool d_tests_registry_get_all_keys(
 
     // test 1: NULL registry
     count = 999;
-    keys  = d_registry_get_all_keys(NULL, &count);
+    (void)d_registry_get_all_keys(NULL, &count, &keys);
     result = D_TEST_CHECK_MSG(_suite,
                               "all_keys_null_reg",
                               keys == NULL && count == 0,
                               "NULL registry should return NULL and count 0") && result;
 
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {
         // test 2: empty registry
         count = 999;
-        keys  = d_registry_get_all_keys(reg, &count);
+        (void)d_registry_get_all_keys(reg, &count, &keys);
         result = D_TEST_CHECK_MSG(_suite,
                                   "all_keys_empty",
                                   keys == NULL && count == 0,
@@ -427,7 +429,7 @@ bool d_tests_registry_get_all_keys(
 
         // test 3: returns all keys
         count = 0;
-        keys  = d_registry_get_all_keys(reg, &count);
+        (void)d_registry_get_all_keys(reg, &count, &keys);
         result = D_TEST_CHECK_MSG(_suite,
                                   "all_keys_count",
                                   keys != NULL && count == 3,
@@ -439,7 +441,7 @@ bool d_tests_registry_get_all_keys(
         }
 
         // test 4: NULL out_count pointer
-        keys = d_registry_get_all_keys(reg, NULL);
+        (void)d_registry_get_all_keys(reg, NULL, &keys);
         result = D_TEST_CHECK_MSG(_suite,
                                   "all_keys_null_outcount",
                                   keys != NULL,

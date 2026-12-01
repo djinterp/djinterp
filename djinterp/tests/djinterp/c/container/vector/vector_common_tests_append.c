@@ -41,7 +41,7 @@ bool d_tests_vector_common_append_element(
     value    = 42;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "append_element_null_elements",
-                                d_vector_common_append_element(NULL, &count, &capacity, sizeof(int), &value) == D_FAILURE,
+                                d_container_code(d_vector_common_append_element(NULL, &count, &capacity, sizeof(int), &value)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                 "NULL elements pointer should return D_FAILURE") && result;
 
     // test 2: NULL count pointer should fail
@@ -49,7 +49,7 @@ bool d_tests_vector_common_append_element(
     capacity = 10;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "append_element_null_count",
-                                d_vector_common_append_element(&elements, NULL, &capacity, sizeof(int), &value) == D_FAILURE,
+                                d_container_code(d_vector_common_append_element(&elements, NULL, &capacity, sizeof(int), &value)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                 "NULL count pointer should return D_FAILURE") && result;
 
     free(elements);
@@ -59,7 +59,7 @@ bool d_tests_vector_common_append_element(
     count    = 0;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "append_element_null_capacity",
-                                d_vector_common_append_element(&elements, &count, NULL, sizeof(int), &value) == D_FAILURE,
+                                d_container_code(d_vector_common_append_element(&elements, &count, NULL, sizeof(int), &value)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                 "NULL capacity pointer should return D_FAILURE") && result;
 
     free(elements);
@@ -70,7 +70,7 @@ bool d_tests_vector_common_append_element(
     capacity = 10;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "append_element_zero_element_size",
-                                d_vector_common_append_element(&elements, &count, &capacity, 0, &value) == D_FAILURE,
+                                d_container_code(d_vector_common_append_element(&elements, &count, &capacity, 0, &value)) == D_CONTAINER_STATUS_INVALID_ARGUMENT,
                                 "Zero element_size should return D_FAILURE") && result;
 
     free(elements);
@@ -84,7 +84,7 @@ bool d_tests_vector_common_append_element(
     value  = 100;
     result = D_TEST_CHECK_MSG(_suite,
                               "append_element_empty_success",
-                              d_vector_common_append_element(&elements, &count, &capacity, sizeof(int), &value) == D_SUCCESS,
+                              d_container_ok(d_vector_common_append_element(&elements, &count, &capacity, sizeof(int), &value)),
                               "Append to empty vector should return D_SUCCESS") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
@@ -96,7 +96,7 @@ bool d_tests_vector_common_append_element(
     value  = 200;
     result = D_TEST_CHECK_MSG(_suite,
                               "append_element_nonempty_success",
-                              d_vector_common_append_element(&elements, &count, &capacity, sizeof(int), &value) == D_SUCCESS,
+                              d_container_ok(d_vector_common_append_element(&elements, &count, &capacity, sizeof(int), &value)),
                               "Append to non-empty vector should succeed") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
@@ -144,7 +144,7 @@ bool d_tests_vector_common_append_elements(
     capacity = 10;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "append_elements_null_elements",
-                                d_vector_common_append_elements(NULL, &count, &capacity, sizeof(int), source, 3) == D_FAILURE,
+                                d_container_code(d_vector_common_append_elements(NULL, &count, &capacity, sizeof(int), source, 3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                 "NULL elements pointer should return D_FAILURE") && result;
 
     // test 2: NULL count pointer should fail
@@ -152,7 +152,7 @@ bool d_tests_vector_common_append_elements(
     capacity = 10;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "append_elements_null_count",
-                                d_vector_common_append_elements(&elements, NULL, &capacity, sizeof(int), source, 3) == D_FAILURE,
+                                d_container_code(d_vector_common_append_elements(&elements, NULL, &capacity, sizeof(int), source, 3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                 "NULL count pointer should return D_FAILURE") && result;
 
     free(elements);
@@ -162,7 +162,7 @@ bool d_tests_vector_common_append_elements(
     count    = 0;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "append_elements_null_capacity",
-                                d_vector_common_append_elements(&elements, &count, NULL, sizeof(int), source, 3) == D_FAILURE,
+                                d_container_code(d_vector_common_append_elements(&elements, &count, NULL, sizeof(int), source, 3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                 "NULL capacity pointer should return D_FAILURE") && result;
 
     free(elements);
@@ -173,7 +173,7 @@ bool d_tests_vector_common_append_elements(
     capacity = 10;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "append_elements_zero_element_size",
-                                d_vector_common_append_elements(&elements, &count, &capacity, 0, source, 3) == D_FAILURE,
+                                d_container_code(d_vector_common_append_elements(&elements, &count, &capacity, 0, source, 3)) == D_CONTAINER_STATUS_INVALID_ARGUMENT,
                                 "Zero element_size should return D_FAILURE") && result;
 
     free(elements);
@@ -186,7 +186,7 @@ bool d_tests_vector_common_append_elements(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "append_elements_zero_count",
-                              d_vector_common_append_elements(&elements, &count, &capacity, sizeof(int), source, 0) == D_SUCCESS,
+                              d_container_ok(d_vector_common_append_elements(&elements, &count, &capacity, sizeof(int), source, 0)),
                               "Zero source_count should return D_SUCCESS (no-op)") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
@@ -197,13 +197,13 @@ bool d_tests_vector_common_append_elements(
     // test 6: NULL source with non-zero count should fail
     result = D_TEST_CHECK_MSG(_suite,
                               "append_elements_null_source",
-                              d_vector_common_append_elements(&elements, &count, &capacity, sizeof(int), NULL, 3) == D_FAILURE,
+                              d_container_code(d_vector_common_append_elements(&elements, &count, &capacity, sizeof(int), NULL, 3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL source with non-zero count should return D_FAILURE") && result;
 
     // test 7: successful append to empty vector
     result = D_TEST_CHECK_MSG(_suite,
                               "append_elements_empty_success",
-                              d_vector_common_append_elements(&elements, &count, &capacity, sizeof(int), source, 3) == D_SUCCESS,
+                              d_container_ok(d_vector_common_append_elements(&elements, &count, &capacity, sizeof(int), source, 3)),
                               "Append to empty vector should return D_SUCCESS") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
@@ -225,7 +225,7 @@ bool d_tests_vector_common_append_elements(
     int more_source[2] = {400, 500};
     result             = D_TEST_CHECK_MSG(_suite,
                                           "append_elements_nonempty_success",
-                                          d_vector_common_append_elements(&elements, &count, &capacity, sizeof(int), more_source, 2) == D_SUCCESS,
+                                          d_container_ok(d_vector_common_append_elements(&elements, &count, &capacity, sizeof(int), more_source, 2)),
                                           "Append to non-empty vector should return D_SUCCESS") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
@@ -264,7 +264,7 @@ bool d_tests_vector_common_append_elements(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "append_elements_grow_success",
-                              d_vector_common_append_elements(&elements, &count, &capacity, sizeof(int), large_source, 10) == D_SUCCESS,
+                              d_container_ok(d_vector_common_append_elements(&elements, &count, &capacity, sizeof(int), large_source, 10)),
                               "Append beyond capacity should succeed (with growth)") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
@@ -314,7 +314,7 @@ bool d_tests_vector_common_prepend_element(
     value    = 42;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "prepend_element_null_elements",
-                                d_vector_common_prepend_element(NULL, &count, &capacity, sizeof(int), &value) == D_FAILURE,
+                                d_container_code(d_vector_common_prepend_element(NULL, &count, &capacity, sizeof(int), &value)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                 "NULL elements pointer should return D_FAILURE") && result;
 
     // test 2: successful prepend to empty vector
@@ -326,7 +326,7 @@ bool d_tests_vector_common_prepend_element(
     value  = 100;
     result = D_TEST_CHECK_MSG(_suite,
                               "prepend_element_empty_success",
-                              d_vector_common_prepend_element(&elements, &count, &capacity, sizeof(int), &value) == D_SUCCESS,
+                              d_container_ok(d_vector_common_prepend_element(&elements, &count, &capacity, sizeof(int), &value)),
                               "Prepend to empty vector should return D_SUCCESS") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
@@ -338,7 +338,7 @@ bool d_tests_vector_common_prepend_element(
     value  = 50;
     result = D_TEST_CHECK_MSG(_suite,
                               "prepend_element_nonempty_success",
-                              d_vector_common_prepend_element(&elements, &count, &capacity, sizeof(int), &value) == D_SUCCESS,
+                              d_container_ok(d_vector_common_prepend_element(&elements, &count, &capacity, sizeof(int), &value)),
                               "Prepend to non-empty vector should succeed") && result;
 
     {
@@ -390,7 +390,7 @@ bool d_tests_vector_common_prepend_elements(
     capacity = 10;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "prepend_elements_null_elements",
-                                d_vector_common_prepend_elements(NULL, &count, &capacity, sizeof(int), source, 3) == D_FAILURE,
+                                d_container_code(d_vector_common_prepend_elements(NULL, &count, &capacity, sizeof(int), source, 3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                 "NULL elements pointer should return D_FAILURE") && result;
 
     // test 2: NULL count pointer should fail
@@ -398,7 +398,7 @@ bool d_tests_vector_common_prepend_elements(
     capacity = 10;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "prepend_elements_null_count",
-                                d_vector_common_prepend_elements(&elements, NULL, &capacity, sizeof(int), source, 3) == D_FAILURE,
+                                d_container_code(d_vector_common_prepend_elements(&elements, NULL, &capacity, sizeof(int), source, 3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                 "NULL count pointer should return D_FAILURE") && result;
 
     free(elements);
@@ -411,19 +411,19 @@ bool d_tests_vector_common_prepend_elements(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "prepend_elements_zero_count",
-                              d_vector_common_prepend_elements(&elements, &count, &capacity, sizeof(int), source, 0) == D_SUCCESS,
+                              d_container_ok(d_vector_common_prepend_elements(&elements, &count, &capacity, sizeof(int), source, 0)),
                               "Zero source_count should return D_SUCCESS (no-op)") && result;
 
     // test 4: NULL source with non-zero count should fail
     result = D_TEST_CHECK_MSG(_suite,
                               "prepend_elements_null_source",
-                              d_vector_common_prepend_elements(&elements, &count, &capacity, sizeof(int), NULL, 3) == D_FAILURE,
+                              d_container_code(d_vector_common_prepend_elements(&elements, &count, &capacity, sizeof(int), NULL, 3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL source with non-zero count should fail") && result;
 
     // test 5: successful prepend to empty vector
     result = D_TEST_CHECK_MSG(_suite,
                               "prepend_elements_empty_success",
-                              d_vector_common_prepend_elements(&elements, &count, &capacity, sizeof(int), source, 3) == D_SUCCESS,
+                              d_container_ok(d_vector_common_prepend_elements(&elements, &count, &capacity, sizeof(int), source, 3)),
                               "Prepend to empty vector should return D_SUCCESS") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
@@ -445,7 +445,7 @@ bool d_tests_vector_common_prepend_elements(
     int prepend_source[2] = {1, 2};
     result                = D_TEST_CHECK_MSG(_suite,
                                              "prepend_elements_nonempty_success",
-                                             d_vector_common_prepend_elements(&elements, &count, &capacity, sizeof(int), prepend_source, 2) == D_SUCCESS,
+                                             d_container_ok(d_vector_common_prepend_elements(&elements, &count, &capacity, sizeof(int), prepend_source, 2)),
                                              "Prepend to non-empty vector should return D_SUCCESS") && result;
 
     result = D_TEST_CHECK_MSG(_suite,

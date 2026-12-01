@@ -49,30 +49,30 @@ bool d_tests_vector_swap(
     // test 1: NULL vector should fail
     result = D_TEST_CHECK_MSG(_suite,
                               "swap_null_vector",
-                              d_vector_swap(NULL, 0, 1) == D_FAILURE,
+                              d_container_code(d_vector_swap(NULL, 0, 1)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     // test 2: empty vector should fail
-    vec = d_vector_new(sizeof(int), 10);
+    (void)d_vector_new(sizeof(int), 10, &vec);
 
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "swap_empty_vector",
-                                  d_vector_swap(vec, 0, 1) == D_FAILURE,
+                                  d_container_code(d_vector_swap(vec, 0, 1)) == D_CONTAINER_STATUS_INDEX_RANGE,
                                   "Empty vector should return D_FAILURE") && result;
 
         d_vector_free(vec);
     }
 
     // test 3: successful swap
-    vec = d_vector_new_from_args(sizeof(int), 3, 10, 20, 30);
+    (void)d_vector_new_from_args(sizeof(int), 3, &vec, 10, 20, 30);
 
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "swap_success",
-                                  d_vector_swap(vec, 0, 2) == D_SUCCESS,
+                                  d_container_ok(d_vector_swap(vec, 0, 2)),
                                   "Swap should succeed") && result;
 
         {
@@ -88,7 +88,7 @@ bool d_tests_vector_swap(
         // test 4: negative index support
         result = D_TEST_CHECK_MSG(_suite,
                                   "swap_negative",
-                                  d_vector_swap(vec, 0, -1) == D_SUCCESS,
+                                  d_container_ok(d_vector_swap(vec, 0, -1)),
                                   "Swap with negative index should succeed") && result;
 
         d_vector_free(vec);
@@ -119,17 +119,17 @@ bool d_tests_vector_reverse(
     // test 1: NULL vector should fail
     result = D_TEST_CHECK_MSG(_suite,
                               "reverse_null_vector",
-                              d_vector_reverse(NULL) == D_FAILURE,
+                              d_container_code(d_vector_reverse(NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     // test 2: successful reverse
-    vec = d_vector_new_from_args(sizeof(int), 5, 1, 2, 3, 4, 5);
+    (void)d_vector_new_from_args(sizeof(int), 5, &vec, 1, 2, 3, 4, 5);
 
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "reverse_success",
-                                  d_vector_reverse(vec) == D_SUCCESS,
+                                  d_container_ok(d_vector_reverse(vec)),
                                   "Reverse should succeed") && result;
 
         {
@@ -177,7 +177,7 @@ bool d_tests_vector_sort(
                               "NULL vector should not crash") && result;
 
     // test 2: NULL comparator should not crash
-    vec = d_vector_new_from_args(sizeof(int), 3, 30, 10, 20);
+    (void)d_vector_new_from_args(sizeof(int), 3, &vec, 30, 10, 20);
 
     if (vec)
     {
@@ -231,30 +231,30 @@ bool d_tests_vector_copy_to(
     // test 1: NULL vector should fail
     result = D_TEST_CHECK_MSG(_suite,
                               "copy_to_null_vector",
-                              d_vector_copy_to(NULL, dest, 10) == D_FAILURE,
+                              d_container_code(d_vector_copy_to(NULL, dest, 10)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     // test 2: NULL destination should fail
-    vec = d_vector_new_from_args(sizeof(int), 3, 10, 20, 30);
+    (void)d_vector_new_from_args(sizeof(int), 3, &vec, 10, 20, 30);
 
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "copy_to_null_dest",
-                                  d_vector_copy_to(vec, NULL, 10) == D_FAILURE,
+                                  d_container_code(d_vector_copy_to(vec, NULL, 10)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL destination should return D_FAILURE") && result;
 
         // test 3: destination too small should fail
         result = D_TEST_CHECK_MSG(_suite,
                                   "copy_to_small_dest",
-                                  d_vector_copy_to(vec, dest, 2) == D_FAILURE,
+                                  d_container_code(d_vector_copy_to(vec, dest, 2)) == D_CONTAINER_STATUS_INDEX_RANGE,
                                   "Small destination should return D_FAILURE") && result;
 
         // test 4: successful copy
         memset(dest, 0, sizeof(dest));
         result = D_TEST_CHECK_MSG(_suite,
                                   "copy_to_success",
-                                  d_vector_copy_to(vec, dest, 10) == D_SUCCESS,
+                                  d_container_ok(d_vector_copy_to(vec, dest, 10)),
                                   "Copy should succeed") && result;
 
         {

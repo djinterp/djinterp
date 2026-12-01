@@ -63,7 +63,7 @@ bool d_tests_buffer_common_reverse(
     // test 1: NULL elements
     result = D_TEST_CHECK_MSG(_suite,
                               "reverse_null",
-                              d_buffer_common_reverse(NULL, 5, sizeof(int)) == false,
+                              d_container_code(d_buffer_common_reverse(NULL, 5, sizeof(int))) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL elements should return false") && result;
 
     // test 2: single element no-op
@@ -72,7 +72,7 @@ bool d_tests_buffer_common_reverse(
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "reverse_single",
-                                  d_buffer_common_reverse(&single, 1, sizeof(int)) == true,
+                                  d_container_ok(d_buffer_common_reverse(&single, 1, sizeof(int))),
                                   "Single element should return true") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -96,7 +96,7 @@ bool d_tests_buffer_common_reverse(
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "reverse_even_success",
-                                  d_buffer_common_reverse(elements, count, sizeof(int)) == true,
+                                  d_container_ok(d_buffer_common_reverse(elements, count, sizeof(int))),
                                   "Even-length reverse should succeed") && result;
 
         {
@@ -128,7 +128,7 @@ bool d_tests_buffer_common_reverse(
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "reverse_odd_success",
-                                  d_buffer_common_reverse(elements, count, sizeof(int)) == true,
+                                  d_container_ok(d_buffer_common_reverse(elements, count, sizeof(int))),
                                   "Odd-length reverse should succeed") && result;
 
         {

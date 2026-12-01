@@ -67,7 +67,8 @@ bool d_tests_ptr_vector_foreach(
                               "Foreach NULL vector should not call function") && result;
 
     /* test 2: foreach with NULL function */
-    vec = d_ptr_vector_new_from_args(3,
+    (void)d_ptr_vector_new_from_args(3,
+        &vec,
         &g_iter_test_values[0], &g_iter_test_values[1], &g_iter_test_values[2]);
     if (vec)
     {
@@ -81,7 +82,8 @@ bool d_tests_ptr_vector_foreach(
     }
 
     /* test 3: foreach applies to all elements */
-    vec = d_ptr_vector_new_from_args(3,
+    (void)d_ptr_vector_new_from_args(3,
+        &vec,
         &g_iter_test_values[0], &g_iter_test_values[1], &g_iter_test_values[2]);
     if (vec)
     {
@@ -97,7 +99,7 @@ bool d_tests_ptr_vector_foreach(
     }
 
     /* test 4: empty vector */
-    vec = d_ptr_vector_new(10);
+    (void)d_ptr_vector_new(10, &vec);
     if (vec)
     {
         g_apply_count = 0;

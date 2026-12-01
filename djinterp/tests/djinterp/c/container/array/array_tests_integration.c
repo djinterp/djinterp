@@ -30,11 +30,12 @@ bool d_tests_array_null_parameter_safety(
     bool            test_result = true;
     struct dj_array* arr;
     int             value = 42;
+    size_t          at;
 
     d_test_suite_test(_suite, "array_null_parameter_safety");
 
     // test d_array_new_copy with NULL
-    arr = d_array_new_copy(NULL, sizeof(int));
+    (void)d_array_new_copy(NULL, sizeof(int), &arr);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "d_array_new_copy rejects NULL source",
@@ -44,19 +45,19 @@ bool d_tests_array_null_parameter_safety(
     // test d_array_append_element with NULL array
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "d_array_append_element rejects NULL array",
-                                    d_array_append_element(NULL, sizeof(int), &value) == false,
+                                    d_container_code(d_array_append_element(NULL, sizeof(int), &value)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                     "d_array_append_element accepted NULL array");
 
     // test d_array_contains with NULL array
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "d_array_contains rejects NULL array",
-                                    d_array_contains(NULL, sizeof(int), &value) == false,
+                                    d_container_code(d_array_contains(NULL, sizeof(int), &value)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                     "d_array_contains accepted NULL array");
 
     // test d_array_find with NULL array
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "d_array_find returns -1 for NULL array",
-                                    d_array_find(NULL, sizeof(int), &value) == -1,
+                                    d_container_code(d_array_find(NULL, sizeof(int), &value, &at)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                     "d_array_find did not return -1 for NULL array");
 
     return test_result;
@@ -81,7 +82,7 @@ bool d_tests_array_zero_element_size_safety(
 
     d_test_suite_test(_suite, "array_zero_element_size_safety");
 
-    test_arr = d_array_new_from_arr(sizeof(int), data, 5);
+    (void)d_array_new_from_arr(sizeof(int), data, 5, &test_arr);
 
     if (!test_arr)
     {
@@ -89,7 +90,7 @@ bool d_tests_array_zero_element_size_safety(
     }
 
     // test d_array_new with zero element size
-    arr = d_array_new(0, 10);
+    (void)d_array_new(0, 10, &arr);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "d_array_new rejects zero element size",
@@ -97,7 +98,7 @@ bool d_tests_array_zero_element_size_safety(
                                     "d_array_new accepted zero element size");
 
     // test d_array_new_from_arr with zero element size
-    arr = d_array_new_from_arr(0, data, 5);
+    (void)d_array_new_from_arr(0, data, 5, &arr);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "d_array_new_from_arr rejects zero element size",
@@ -107,13 +108,13 @@ bool d_tests_array_zero_element_size_safety(
     // test d_array_append_element with zero element size
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "d_array_append_element rejects zero element size",
-                                    d_array_append_element(test_arr, 0, &value) == false,
+                                    d_container_code(d_array_append_element(test_arr, 0, &value)) == D_CONTAINER_STATUS_INVALID_ARGUMENT,
                                     "d_array_append_element accepted zero element size");
 
     // test d_array_contains with zero element size
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "d_array_contains rejects zero element size",
-                                    d_array_contains(test_arr, 0, &value) == false,
+                                    d_container_code(d_array_contains(test_arr, 0, &value)) == D_CONTAINER_STATUS_INVALID_ARGUMENT,
                                     "d_array_contains accepted zero element size");
 
     d_array_free(test_arr);
@@ -140,7 +141,7 @@ bool d_tests_array_negative_indexing(
 
     d_test_suite_test(_suite, "array_negative_indexing");
 
-    source = d_array_new_from_arr(sizeof(int), data, 5);
+    (void)d_array_new_from_arr(sizeof(int), data, 5, &source);
 
     if (!source)
     {
@@ -149,7 +150,7 @@ bool d_tests_array_negative_indexing(
 
     // test d_array_new_copy_range with negative indices
     // -3 to -1 -> indices 2 to 4 -> [3, 4, 5]
-    arr = d_array_new_copy_range(source, sizeof(int), -3, -1);
+    (void)d_array_new_copy_range(source, sizeof(int), -3, -1, &arr);
     int_elements = arr ? (int*)arr->elements : NULL;
 
     test_result &= D_TEST_CHECK_MSG(_suite,
@@ -163,7 +164,7 @@ bool d_tests_array_negative_indexing(
     }
 
     // test d_array_new_copy_reverse with negative indices
-    arr = d_array_new_copy_reverse(source, sizeof(int), -3, -1);
+    (void)d_array_new_copy_reverse(source, sizeof(int), -3, -1, &arr);
     int_elements = arr ? (int*)arr->elements : NULL;
 
     test_result &= D_TEST_CHECK_MSG(_suite,
@@ -202,7 +203,7 @@ bool d_tests_array_large_data_sets(
 
     // test creating large filled array using d_array_new_fill
     // (d_array_new only allocates space but sets count=0)
-    arr = d_array_new_fill(sizeof(int), large_size, &fill_value);
+    (void)d_array_new_fill(sizeof(int), large_size, &fill_value, &arr);
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "d_array_new_fill handles large size",

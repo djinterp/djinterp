@@ -29,21 +29,22 @@ bool d_tests_text_buffer_to_cstring(
     struct dj_text_buffer* buffer;
     char*                 str;
     bool                  result = true;
+    char*                 got_char;
 
     // test 1: NULL buffer
     d_test_suite_test(_suite, "text_buffer_to_cstring");
 
     result = D_TEST_CHECK_MSG(_suite,
                               "to_cstr_null",
-                              d_text_buffer_to_cstring(NULL) == NULL,
+                              d_container_code(d_text_buffer_to_cstring(NULL, &got_char)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL buffer should return NULL") && result;
 
     // test 2: normal conversion
-    buffer = d_text_buffer_new_from_string("Hello, World!");
+    (void)d_text_buffer_new_from_string("Hello, World!", &buffer);
 
     if (buffer)
     {
-        str = d_text_buffer_to_cstring(buffer);
+        (void)d_text_buffer_to_cstring(buffer, &str);
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "to_cstr_not_null",
@@ -72,11 +73,11 @@ bool d_tests_text_buffer_to_cstring(
     }
 
     // test 4: empty buffer
-    buffer = d_text_buffer_new_default_capacity();
+    (void)d_text_buffer_new_default_capacity(&buffer);
 
     if (buffer)
     {
-        str = d_text_buffer_to_cstring(buffer);
+        (void)d_text_buffer_to_cstring(buffer, &str);
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "to_cstr_empty_not_null",
@@ -125,23 +126,23 @@ bool d_tests_text_buffer_copy_to_buffer(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "copy_to_buf_null_src",
-                              d_text_buffer_copy_to_buffer(NULL, dest, sizeof(dest)) == false,
+                              d_container_code(d_text_buffer_copy_to_buffer(NULL, dest, sizeof(dest))) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL source should return false") && result;
 
     // test 2: NULL destination
-    buffer = d_text_buffer_new_from_string("test");
+    (void)d_text_buffer_new_from_string("test", &buffer);
 
     if (buffer)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "copy_to_buf_null_dest",
-                                  d_text_buffer_copy_to_buffer(buffer, NULL, 64) == false,
+                                  d_container_code(d_text_buffer_copy_to_buffer(buffer, NULL, 64)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL destination should return false") && result;
 
         // test 3: zero size
         result = D_TEST_CHECK_MSG(_suite,
                                   "copy_to_buf_zero_size",
-                                  d_text_buffer_copy_to_buffer(buffer, dest, 0) == false,
+                                  d_container_code(d_text_buffer_copy_to_buffer(buffer, dest, 0)) == D_CONTAINER_STATUS_INDEX_RANGE,
                                   "Zero destination size should return false") && result;
 
         // test 4: successful copy
@@ -149,7 +150,7 @@ bool d_tests_text_buffer_copy_to_buffer(
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "copy_to_buf_success",
-                                  d_text_buffer_copy_to_buffer(buffer, dest, sizeof(dest)) == true,
+                                  d_container_ok(d_text_buffer_copy_to_buffer(buffer, dest, sizeof(dest))),
                                   "Copy should succeed with sufficient space") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -161,7 +162,7 @@ bool d_tests_text_buffer_copy_to_buffer(
     }
 
     // test 5: copy with exact-fit destination
-    buffer = d_text_buffer_new_from_string("abc");
+    (void)d_text_buffer_new_from_string("abc", &buffer);
 
     if (buffer)
     {
@@ -170,7 +171,7 @@ bool d_tests_text_buffer_copy_to_buffer(
         // destination size 4 = 3 chars + null terminator
         result = D_TEST_CHECK_MSG(_suite,
                                   "copy_to_buf_exact",
-                                  d_text_buffer_copy_to_buffer(buffer, dest, 4) == true,
+                                  d_container_ok(d_text_buffer_copy_to_buffer(buffer, dest, 4)),
                                   "Copy with exact fit should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -212,7 +213,7 @@ bool d_tests_text_buffer_copy_to_buffer_n(
                               "NULL source should return 0") && result;
 
     // test 2: copy with max_chars limit
-    buffer = d_text_buffer_new_from_string("Hello, World!");
+    (void)d_text_buffer_new_from_string("Hello, World!", &buffer);
 
     if (buffer)
     {
@@ -271,21 +272,22 @@ bool d_tests_text_buffer_to_d_string(
     struct dj_text_buffer* buffer;
     struct dj_string*      str;
     bool                  result = true;
+    struct dj_string*     got_string;
 
     // test 1: NULL buffer
     d_test_suite_test(_suite, "text_buffer_to_d_string");
 
     result = D_TEST_CHECK_MSG(_suite,
                               "to_dstr_null",
-                              d_text_buffer_to_d_string(NULL) == NULL,
+                              d_container_code(d_text_buffer_to_d_string(NULL, &got_string)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL buffer should return NULL") && result;
 
     // test 2: normal conversion
-    buffer = d_text_buffer_new_from_string("Hello, World!");
+    (void)d_text_buffer_new_from_string("Hello, World!", &buffer);
 
     if (buffer)
     {
-        str = d_text_buffer_to_d_string(buffer);
+        (void)d_text_buffer_to_d_string(buffer, &str);
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "to_dstr_not_null",
@@ -326,11 +328,11 @@ bool d_tests_text_buffer_to_d_string(
     }
 
     // test 6: empty buffer conversion
-    buffer = d_text_buffer_new_default_capacity();
+    (void)d_text_buffer_new_default_capacity(&buffer);
 
     if (buffer)
     {
-        str = d_text_buffer_to_d_string(buffer);
+        (void)d_text_buffer_to_d_string(buffer, &str);
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "to_dstr_empty_not_null",

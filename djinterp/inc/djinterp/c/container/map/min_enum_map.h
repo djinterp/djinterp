@@ -25,6 +25,7 @@
 #include "../../memory/dmemory.h"
 #include "../container.h"
 #include "./enum_map_entry.h"
+#include "../container_codes.h"  // dj_container_status_t
 
 
 // D_MIN_ENUM_MAP_DEFAULT_CAPACITY
@@ -46,34 +47,39 @@ struct dj_min_enum_map
 // creation function
 // I.    creation and initialization
 // I.    creation and initialization
-struct dj_min_enum_map* d_min_enum_map_new(void);
-struct dj_min_enum_map* d_min_enum_map_new_arr(
-    struct dj_enum_map_entry** _enum_map_entries,
-    size_t                     _count
+dj_container_status_t d_min_enum_map_new(
+    struct dj_min_enum_map** _out
 );
-struct dj_min_enum_map* d_min_enum_map_new_copy(
-    const struct dj_min_enum_map* _source
+dj_container_status_t d_min_enum_map_new_arr(
+    struct dj_enum_map_entry** _enum_map_entries,
+    size_t                     _count,
+    struct dj_min_enum_map**   _out
+);
+dj_container_status_t d_min_enum_map_new_copy(
+    const struct dj_min_enum_map* _source,
+    struct dj_min_enum_map**      _out
 );
 
 // II.   element access
-void* d_min_enum_map_get(
+dj_container_status_t d_min_enum_map_get(
     const struct dj_min_enum_map* _map,
-    int                           _key
+    int                           _key,
+    void**                        _out
 );
 
 // III.  insertion and removal
-bool d_min_enum_map_put(
+dj_container_status_t d_min_enum_map_put(
     struct dj_min_enum_map* _map,
     int                     _key,
     void*                   _value
 );
-bool d_min_enum_map_remove(
+dj_container_status_t d_min_enum_map_remove(
     struct dj_min_enum_map* _map,
     int                     _key
 );
 
 // IV.   search
-bool d_min_enum_map_contains(
+dj_container_status_t d_min_enum_map_contains(
     const struct dj_min_enum_map* _map,
     int                           _key
 );
@@ -87,7 +93,7 @@ size_t d_min_enum_map_count(
 void d_min_enum_map_clear(
     struct dj_min_enum_map* _map
 );
-bool d_min_enum_map_merge(
+dj_container_status_t d_min_enum_map_merge(
     struct dj_min_enum_map*       _destination,
     const struct dj_min_enum_map* _source,
     bool                          _overwrite

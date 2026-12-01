@@ -47,7 +47,7 @@ bool d_tests_array_filter_macro_where(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "macro_where_ok",
-                              d_contiguous_filter_result_ok(&res) == true,
+                              d_container_yes(d_contiguous_filter_result_ok(&res)),
                               "D_CONTIGUOUS_FILTER_WHERE result should be ok") && result;
 
     d_contiguous_filter_result_free(&res);

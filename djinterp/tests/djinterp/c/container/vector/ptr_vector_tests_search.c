@@ -39,6 +39,7 @@ bool d_tests_ptr_vector_find(
     bool                 result;
     struct dj_ptr_vector* vec;
     int                  search_val;
+    size_t               at;
 
     d_test_suite_test(_suite, "ptr_vector_find");
 
@@ -48,11 +49,12 @@ bool d_tests_ptr_vector_find(
     search_val = 20;
     result = D_TEST_CHECK_MSG(_suite,
                               "find_null_vector",
-                              d_ptr_vector_find(NULL, &search_val, int_ptr_comparator) == -1,
+                              d_container_code(d_ptr_vector_find(NULL, &search_val, int_ptr_comparator, &at)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return -1") && result;
 
     /* test 2: find existing value */
-    vec = d_ptr_vector_new_from_args(6,
+    (void)d_ptr_vector_new_from_args(6,
+        &vec,
         &g_search_test_values[0], &g_search_test_values[1], &g_search_test_values[2],
         &g_search_test_values[3], &g_search_test_values[4], &g_search_test_values[5]);
     if (vec)
@@ -60,13 +62,13 @@ bool d_tests_ptr_vector_find(
         search_val = 20;
         result = D_TEST_CHECK_MSG(_suite,
                                   "find_first_occurrence",
-                                  d_ptr_vector_find(vec, &search_val, int_ptr_comparator) == 1,
+                                  (d_container_yes(d_ptr_vector_find(vec, &search_val, int_ptr_comparator, &at)) && (at == 1)),
                                   "Find 20 should return index 1") && result;
 
         search_val = 999;
         result = D_TEST_CHECK_MSG(_suite,
                                   "find_not_found",
-                                  d_ptr_vector_find(vec, &search_val, int_ptr_comparator) == -1,
+                                  d_container_code(d_ptr_vector_find(vec, &search_val, int_ptr_comparator, &at)) == D_CONTAINER_STATUS_NO,
                                   "Find non-existent should return -1") && result;
 
         d_ptr_vector_free(vec);
@@ -83,6 +85,7 @@ bool d_tests_ptr_vector_find_last(
     bool                 result;
     struct dj_ptr_vector* vec;
     int                  search_val;
+    size_t               at;
 
     d_test_suite_test(_suite, "ptr_vector_find_last");
 
@@ -92,11 +95,12 @@ bool d_tests_ptr_vector_find_last(
     search_val = 20;
     result = D_TEST_CHECK_MSG(_suite,
                               "find_last_null_vector",
-                              d_ptr_vector_find_last(NULL, &search_val, int_ptr_comparator) == -1,
+                              d_container_code(d_ptr_vector_find_last(NULL, &search_val, int_ptr_comparator, &at)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return -1") && result;
 
     /* test 2: find last occurrence */
-    vec = d_ptr_vector_new_from_args(6,
+    (void)d_ptr_vector_new_from_args(6,
+        &vec,
         &g_search_test_values[0], &g_search_test_values[1], &g_search_test_values[2],
         &g_search_test_values[3], &g_search_test_values[4], &g_search_test_values[5]);
     if (vec)
@@ -104,13 +108,13 @@ bool d_tests_ptr_vector_find_last(
         search_val = 20;
         result = D_TEST_CHECK_MSG(_suite,
                                   "find_last_occurrence",
-                                  d_ptr_vector_find_last(vec, &search_val, int_ptr_comparator) == 5,
+                                  (d_container_yes(d_ptr_vector_find_last(vec, &search_val, int_ptr_comparator, &at)) && (at == 5)),
                                   "Find last 20 should return index 5") && result;
 
         search_val = 10;
         result = D_TEST_CHECK_MSG(_suite,
                                   "find_last_single",
-                                  d_ptr_vector_find_last(vec, &search_val, int_ptr_comparator) == 0,
+                                  (d_container_yes(d_ptr_vector_find_last(vec, &search_val, int_ptr_comparator, &at)) && (at == 0)),
                                   "Find last 10 should return index 0") && result;
 
         d_ptr_vector_free(vec);
@@ -127,6 +131,7 @@ bool d_tests_ptr_vector_find_ptr(
     bool                 result;
     struct dj_ptr_vector* vec;
     int                  other_val;
+    size_t               at;
 
     d_test_suite_test(_suite, "ptr_vector_find_ptr");
 
@@ -136,22 +141,23 @@ bool d_tests_ptr_vector_find_ptr(
     /* test 1: NULL vector should return -1 */
     result = D_TEST_CHECK_MSG(_suite,
                               "find_ptr_null_vector",
-                              d_ptr_vector_find_ptr(NULL, &g_search_test_values[0]) == -1,
+                              d_container_code(d_ptr_vector_find_ptr(NULL, &g_search_test_values[0], &at)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return -1") && result;
 
     /* test 2: find by pointer identity */
-    vec = d_ptr_vector_new_from_args(3,
+    (void)d_ptr_vector_new_from_args(3,
+        &vec,
         &g_search_test_values[0], &g_search_test_values[1], &g_search_test_values[2]);
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "find_ptr_found",
-                                  d_ptr_vector_find_ptr(vec, &g_search_test_values[1]) == 1,
+                                  (d_container_yes(d_ptr_vector_find_ptr(vec, &g_search_test_values[1], &at)) && (at == 1)),
                                   "Find by ptr should return correct index") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "find_ptr_not_found",
-                                  d_ptr_vector_find_ptr(vec, &other_val) == -1,
+                                  d_container_code(d_ptr_vector_find_ptr(vec, &other_val, &at)) == D_CONTAINER_STATUS_NO,
                                   "Different ptr with same value should return -1") && result;
 
         d_ptr_vector_free(vec);
@@ -177,24 +183,25 @@ bool d_tests_ptr_vector_contains(
     search_val = 20;
     result = D_TEST_CHECK_MSG(_suite,
                               "contains_null_vector",
-                              d_ptr_vector_contains(NULL, &search_val, int_ptr_comparator) == false,
+                              d_container_code(d_ptr_vector_contains(NULL, &search_val, int_ptr_comparator)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return false") && result;
 
     /* test 2: contains tests */
-    vec = d_ptr_vector_new_from_args(3,
+    (void)d_ptr_vector_new_from_args(3,
+        &vec,
         &g_search_test_values[0], &g_search_test_values[1], &g_search_test_values[2]);
     if (vec)
     {
         search_val = 20;
         result = D_TEST_CHECK_MSG(_suite,
                                   "contains_found",
-                                  d_ptr_vector_contains(vec, &search_val, int_ptr_comparator) == true,
+                                  d_container_yes(d_ptr_vector_contains(vec, &search_val, int_ptr_comparator)),
                                   "Contains existing should return true") && result;
 
         search_val = 999;
         result = D_TEST_CHECK_MSG(_suite,
                                   "contains_not_found",
-                                  d_ptr_vector_contains(vec, &search_val, int_ptr_comparator) == false,
+                                  d_container_code(d_ptr_vector_contains(vec, &search_val, int_ptr_comparator)) == D_CONTAINER_STATUS_NO,
                                   "Contains non-existent should return false") && result;
 
         d_ptr_vector_free(vec);
@@ -218,18 +225,19 @@ bool d_tests_ptr_vector_contains_ptr(
     other_val = 10;
 
     /* test 1: contains by pointer identity */
-    vec = d_ptr_vector_new_from_args(3,
+    (void)d_ptr_vector_new_from_args(3,
+        &vec,
         &g_search_test_values[0], &g_search_test_values[1], &g_search_test_values[2]);
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "contains_ptr_found",
-                                  d_ptr_vector_contains_ptr(vec, &g_search_test_values[0]) == true,
+                                  d_container_yes(d_ptr_vector_contains_ptr(vec, &g_search_test_values[0])),
                                   "Contains ptr should return true") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "contains_ptr_not_found",
-                                  d_ptr_vector_contains_ptr(vec, &other_val) == false,
+                                  d_container_code(d_ptr_vector_contains_ptr(vec, &other_val)) == D_CONTAINER_STATUS_NO,
                                   "Different ptr should return false") && result;
 
         d_ptr_vector_free(vec);
@@ -259,7 +267,8 @@ bool d_tests_ptr_vector_count_value(
                               "NULL vector should return 0") && result;
 
     /* test 2: count occurrences */
-    vec = d_ptr_vector_new_from_args(6,
+    (void)d_ptr_vector_new_from_args(6,
+        &vec,
         &g_search_test_values[0], &g_search_test_values[1], &g_search_test_values[2],
         &g_search_test_values[3], &g_search_test_values[4], &g_search_test_values[5]);
     if (vec)

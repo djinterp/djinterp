@@ -39,7 +39,7 @@ bool d_tests_ptr_vector_new(
     result = true;
 
     /* test 1: zero capacity should succeed and create empty vector */
-    vec = d_ptr_vector_new(0);
+    (void)d_ptr_vector_new(0, &vec);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_zero_capacity_not_null",
                               vec != NULL,
@@ -56,7 +56,7 @@ bool d_tests_ptr_vector_new(
     }
 
     /* test 2: valid capacity should allocate correctly */
-    vec = d_ptr_vector_new(10);
+    (void)d_ptr_vector_new(10, &vec);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_valid_not_null",
                               vec != NULL,
@@ -73,7 +73,7 @@ bool d_tests_ptr_vector_new(
     }
 
     /* test 3: large capacity should allocate correctly */
-    vec = d_ptr_vector_new(1000);
+    (void)d_ptr_vector_new(1000, &vec);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_large_capacity",
                               vec != NULL && vec->capacity == 1000,
@@ -103,7 +103,7 @@ bool d_tests_ptr_vector_new_default(
 
     result = true;
 
-    vec = d_ptr_vector_new_default();
+    (void)d_ptr_vector_new_default(&vec);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_default_not_null",
                               vec != NULL,
@@ -154,14 +154,14 @@ bool d_tests_ptr_vector_new_from_array(
     source[2] = &g_test_values[2];
 
     /* test 1: NULL source with non-zero count should fail */
-    vec = d_ptr_vector_new_from_array(NULL, 5);
+    (void)d_ptr_vector_new_from_array(NULL, 5, &vec);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_from_array_null_source_nonzero",
                               vec == NULL,
                               "NULL source with non-zero count should return NULL") && result;
 
     /* test 2: NULL source with zero count should succeed */
-    vec = d_ptr_vector_new_from_array(NULL, 0);
+    (void)d_ptr_vector_new_from_array(NULL, 0, &vec);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_from_array_null_source_zero",
                               vec != NULL && vec->count == 0,
@@ -173,7 +173,7 @@ bool d_tests_ptr_vector_new_from_array(
     }
 
     /* test 3: valid source with zero count */
-    vec = d_ptr_vector_new_from_array((const void**)source, 0);
+    (void)d_ptr_vector_new_from_array((const void**)source, 0, &vec);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_from_array_zero_count",
                               vec != NULL && vec->count == 0,
@@ -185,7 +185,7 @@ bool d_tests_ptr_vector_new_from_array(
     }
 
     /* test 4: successful creation from valid array */
-    vec = d_ptr_vector_new_from_array((const void**)source, 3);
+    (void)d_ptr_vector_new_from_array((const void**)source, 3, &vec);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_from_array_valid_not_null",
                               vec != NULL,
@@ -231,7 +231,7 @@ bool d_tests_ptr_vector_new_from_args(
     result = true;
 
     /* test 1: zero arg count should create empty vector */
-    vec = d_ptr_vector_new_from_args(0);
+    (void)d_ptr_vector_new_from_args(0, &vec);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_from_args_zero",
                               vec != NULL && vec->count == 0,
@@ -243,7 +243,8 @@ bool d_tests_ptr_vector_new_from_args(
     }
 
     /* test 2: successful creation with variadic arguments */
-    vec = d_ptr_vector_new_from_args(3,
+    (void)d_ptr_vector_new_from_args(3,
+                                     &vec,
                                      &g_test_values[0],
                                      &g_test_values[1],
                                      &g_test_values[2]);
@@ -263,7 +264,7 @@ bool d_tests_ptr_vector_new_from_args(
     }
 
     /* test 3: single argument */
-    vec = d_ptr_vector_new_from_args(1, &g_test_values[4]);
+    (void)d_ptr_vector_new_from_args(1, &vec, &g_test_values[4]);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_from_args_single",
                               vec != NULL && vec->count == 1 && *(int*)vec->elements[0] == 500,
@@ -295,17 +296,17 @@ bool d_tests_ptr_vector_new_copy(
     result = true;
 
     /* test 1: NULL source should fail */
-    copy = d_ptr_vector_new_copy(NULL);
+    (void)d_ptr_vector_new_copy(NULL, &copy);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_copy_null_source",
                               copy == NULL,
                               "NULL source should return NULL") && result;
 
     /* test 2: copy empty vector */
-    original = d_ptr_vector_new(5);
+    (void)d_ptr_vector_new(5, &original);
     if (original)
     {
-        copy = d_ptr_vector_new_copy(original);
+        (void)d_ptr_vector_new_copy(original, &copy);
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_copy_empty",
                                   copy != NULL && copy->count == 0,
@@ -320,13 +321,14 @@ bool d_tests_ptr_vector_new_copy(
     }
 
     /* test 3: copy non-empty vector (shallow copy verification) */
-    original = d_ptr_vector_new_from_args(3,
+    (void)d_ptr_vector_new_from_args(3,
+                                          &original,
                                           &g_test_values[0],
                                           &g_test_values[1],
                                           &g_test_values[2]);
     if (original)
     {
-        copy = d_ptr_vector_new_copy(original);
+        (void)d_ptr_vector_new_copy(original, &copy);
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_copy_valid",
                                   copy != NULL && copy->count == original->count,
@@ -376,7 +378,7 @@ bool d_tests_ptr_vector_new_fill(
     fill_ptr = &g_test_values[3];
 
     /* test 1: zero count should create empty vector */
-    vec = d_ptr_vector_new_fill(0, fill_ptr);
+    (void)d_ptr_vector_new_fill(0, fill_ptr, &vec);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_fill_zero_count",
                               vec != NULL && vec->count == 0,
@@ -388,7 +390,7 @@ bool d_tests_ptr_vector_new_fill(
     }
 
     /* test 2: NULL fill value should work (fill with NULL) */
-    vec = d_ptr_vector_new_fill(5, NULL);
+    (void)d_ptr_vector_new_fill(5, NULL, &vec);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_fill_null_value",
                               vec != NULL && vec->count == 5,
@@ -415,7 +417,7 @@ bool d_tests_ptr_vector_new_fill(
     }
 
     /* test 3: successful fill with valid pointer */
-    vec = d_ptr_vector_new_fill(5, fill_ptr);
+    (void)d_ptr_vector_new_fill(5, fill_ptr, &vec);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_fill_valid",
                               vec != NULL && vec->count == 5 && vec->capacity >= 5,
@@ -469,7 +471,7 @@ bool d_tests_ptr_vector_new_merge(
     result = true;
 
     /* test 1: zero count should return default vector */
-    merged = d_ptr_vector_new_merge(0);
+    (void)d_ptr_vector_new_merge(0, &merged);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_merge_zero_count",
                               merged != NULL && merged->count == 0,
@@ -481,14 +483,14 @@ bool d_tests_ptr_vector_new_merge(
     }
 
     /* Setup vectors for merge tests */
-    vec1 = d_ptr_vector_new_from_args(2, &g_test_values[0], &g_test_values[1]);
-    vec2 = d_ptr_vector_new_from_args(2, &g_test_values[2], &g_test_values[3]);
-    vec3 = d_ptr_vector_new_from_args(1, &g_test_values[4]);
+    (void)d_ptr_vector_new_from_args(2, &vec1, &g_test_values[0], &g_test_values[1]);
+    (void)d_ptr_vector_new_from_args(2, &vec2, &g_test_values[2], &g_test_values[3]);
+    (void)d_ptr_vector_new_from_args(1, &vec3, &g_test_values[4]);
 
     if (vec1 && vec2 && vec3)
     {
         /* test 2: merge with NULL vector in arguments */
-        merged = d_ptr_vector_new_merge(3, vec1, NULL, vec2);
+        (void)d_ptr_vector_new_merge(3, &merged, vec1, NULL, vec2);
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_merge_with_null",
                                   merged != NULL && merged->count == 4,
@@ -500,7 +502,7 @@ bool d_tests_ptr_vector_new_merge(
         }
 
         /* test 3: successful merge of all three vectors */
-        merged = d_ptr_vector_new_merge(3, vec1, vec2, vec3);
+        (void)d_ptr_vector_new_merge(3, &merged, vec1, vec2, vec3);
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_merge_all",
                                   merged != NULL && merged->count == 5,

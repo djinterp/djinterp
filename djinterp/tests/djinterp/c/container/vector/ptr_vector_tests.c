@@ -37,6 +37,7 @@ bool d_tests_ptr_vector_run_all(
     result = d_tests_ptr_vector_search_all(_suite) && result;
     result = d_tests_ptr_vector_utility_all(_suite) && result;
     result = d_tests_ptr_vector_iteration_all(_suite) && result;
+    result = d_tests_ptr_vector_storage_all(_suite) && result;
     result = d_tests_ptr_vector_destructor_all(_suite) && result;
 
     return result;

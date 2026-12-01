@@ -58,7 +58,7 @@ bool d_tests_ptr_array_new(
     result = true;
 
     // test 1: creation with zero initial size
-    arr = d_ptr_array_new(0);
+    (void)d_ptr_array_new(0, &arr);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_zero_size",
                               arr != NULL,
@@ -75,7 +75,7 @@ bool d_tests_ptr_array_new(
     }
 
     // test 2: creation with positive initial size
-    arr = d_ptr_array_new(10);
+    (void)d_ptr_array_new(10, &arr);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_positive_size",
                               arr != NULL,
@@ -97,7 +97,7 @@ bool d_tests_ptr_array_new(
     }
 
     // test 3: creation with large initial size
-    arr = d_ptr_array_new(1000);
+    (void)d_ptr_array_new(1000, &arr);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_large_size",
                               arr != NULL,
@@ -131,7 +131,7 @@ bool d_tests_ptr_array_new_default_size(
     result = true;
 
     // test 1: creation with default capacity
-    arr = d_ptr_array_new_default_size();
+    (void)d_ptr_array_new_default_size(&arr);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_default_size",
                               arr != NULL,
@@ -187,14 +187,14 @@ bool d_tests_ptr_array_new_from_arr(
     source[2] = &values[2];
 
     // test 1: NULL source with count > 0 returns NULL
-    arr = d_ptr_array_new_from_arr(NULL, 5);
+    (void)d_ptr_array_new_from_arr(NULL, 5, &arr);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_from_arr_null_source_nonzero",
                               arr == NULL,
                               "NULL source with count > 0 should return NULL") && result;
 
     // test 2: NULL source with count == 0 returns valid array
-    arr = d_ptr_array_new_from_arr(NULL, 0);
+    (void)d_ptr_array_new_from_arr(NULL, 0, &arr);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_from_arr_null_source_zero",
                               arr != NULL,
@@ -211,7 +211,7 @@ bool d_tests_ptr_array_new_from_arr(
     }
 
     // test 3: valid source array is copied correctly
-    arr = d_ptr_array_new_from_arr(source, 3);
+    (void)d_ptr_array_new_from_arr(source, 3, &arr);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_from_arr_valid",
                               arr != NULL,
@@ -270,7 +270,7 @@ bool d_tests_ptr_array_new_from_args(
     values[3] = 40;
 
     // test 1: creation with zero arguments
-    arr = d_ptr_array_new_from_args(0);
+    (void)d_ptr_array_new_from_args(0, &arr);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_from_args_zero",
                               arr != NULL,
@@ -287,7 +287,8 @@ bool d_tests_ptr_array_new_from_args(
     }
 
     // test 2: creation with multiple arguments
-    arr = d_ptr_array_new_from_args(4,
+    (void)d_ptr_array_new_from_args(4,
+                                    &arr,
                                     &values[0],
                                     &values[1],
                                     &values[2],
@@ -351,21 +352,22 @@ bool d_tests_ptr_array_new_copy(
     values[2] = 333;
 
     // test 1: NULL input returns NULL
-    copy = d_ptr_array_new_copy(NULL);
+    (void)d_ptr_array_new_copy(NULL, &copy);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_copy_null",
                               copy == NULL,
                               "NULL input should return NULL") && result;
 
     // test 2: valid input creates a proper copy
-    original = d_ptr_array_new_from_args(3,
+    (void)d_ptr_array_new_from_args(3,
+                                         &original,
                                          &values[0],
                                          &values[1],
                                          &values[2]);
 
     if (original)
     {
-        copy = d_ptr_array_new_copy(original);
+        (void)d_ptr_array_new_copy(original, &copy);
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_copy_valid",
                                   copy != NULL,
@@ -433,7 +435,7 @@ bool d_tests_ptr_array_new_merge(
     values2[2] = 50;
 
     // test 1: merge with zero count returns empty array
-    merged = d_ptr_array_new_merge(0);
+    (void)d_ptr_array_new_merge(0, &merged);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_merge_zero",
                               merged != NULL,
@@ -450,13 +452,13 @@ bool d_tests_ptr_array_new_merge(
     }
 
     // create test arrays
-    arr1 = d_ptr_array_new_from_args(2, &values1[0], &values1[1]);
-    arr2 = d_ptr_array_new_from_args(3, &values2[0], &values2[1], &values2[2]);
+    (void)d_ptr_array_new_from_args(2, &arr1, &values1[0], &values1[1]);
+    (void)d_ptr_array_new_from_args(3, &arr2, &values2[0], &values2[1], &values2[2]);
 
     if (arr1 && arr2)
     {
         // test 2: merge with single array
-        merged = d_ptr_array_new_merge(1, arr1);
+        (void)d_ptr_array_new_merge(1, &merged, arr1);
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_merge_single",
                                   merged != NULL,
@@ -473,7 +475,7 @@ bool d_tests_ptr_array_new_merge(
         }
 
         // test 3: merge with multiple arrays
-        merged = d_ptr_array_new_merge(2, arr1, arr2);
+        (void)d_ptr_array_new_merge(2, &merged, arr1, arr2);
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_merge_multiple",
                                   merged != NULL,
@@ -496,7 +498,7 @@ bool d_tests_ptr_array_new_merge(
         }
 
         // test 4: merge with NULL array in list (should be skipped)
-        merged = d_ptr_array_new_merge(3, arr1, NULL, arr2);
+        (void)d_ptr_array_new_merge(3, &merged, arr1, NULL, arr2);
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_merge_with_null",
                                   merged != NULL,
@@ -559,14 +561,15 @@ bool d_tests_ptr_array_new_slice(
     values[4] = 5;
 
     // test 1: NULL input returns NULL
-    slice = d_ptr_array_new_slice(NULL, 0);
+    (void)d_ptr_array_new_slice(NULL, 0, &slice);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_slice_null",
                               slice == NULL,
                               "NULL input should return NULL") && result;
 
     // create test array
-    original = d_ptr_array_new_from_args(5,
+    (void)d_ptr_array_new_from_args(5,
+                                         &original,
                                          &values[0],
                                          &values[1],
                                          &values[2],
@@ -576,7 +579,7 @@ bool d_tests_ptr_array_new_slice(
     if (original)
     {
         // test 2: valid positive start index
-        slice = d_ptr_array_new_slice(original, 2);
+        (void)d_ptr_array_new_slice(original, 2, &slice);
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_slice_positive",
                                   slice != NULL,
@@ -598,7 +601,7 @@ bool d_tests_ptr_array_new_slice(
         }
 
         // test 3: valid negative start index
-        slice = d_ptr_array_new_slice(original, -2);
+        (void)d_ptr_array_new_slice(original, -2, &slice);
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_slice_negative",
                                   slice != NULL,
@@ -620,7 +623,7 @@ bool d_tests_ptr_array_new_slice(
         }
 
         // test 4: start at 0 returns full copy
-        slice = d_ptr_array_new_slice(original, 0);
+        (void)d_ptr_array_new_slice(original, 0, &slice);
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_slice_from_start",
                                   slice != NULL && slice->count == 5,
@@ -670,14 +673,15 @@ bool d_tests_ptr_array_new_slice_range(
     values[4] = 50;
 
     // test 1: NULL input returns NULL
-    slice = d_ptr_array_new_slice_range(NULL, 0, 2);
+    (void)d_ptr_array_new_slice_range(NULL, 0, 2, &slice);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_slice_range_null",
                               slice == NULL,
                               "NULL input should return NULL") && result;
 
     // create test array
-    original = d_ptr_array_new_from_args(5,
+    (void)d_ptr_array_new_from_args(5,
+                                         &original,
                                          &values[0],
                                          &values[1],
                                          &values[2],
@@ -687,7 +691,7 @@ bool d_tests_ptr_array_new_slice_range(
     if (original)
     {
         // test 2: valid positive range
-        slice = d_ptr_array_new_slice_range(original, 1, 3);
+        (void)d_ptr_array_new_slice_range(original, 1, 3, &slice);
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_slice_range_positive",
                                   slice != NULL,
@@ -709,7 +713,7 @@ bool d_tests_ptr_array_new_slice_range(
         }
 
         // test 3: valid negative range
-        slice = d_ptr_array_new_slice_range(original, -3, -1);
+        (void)d_ptr_array_new_slice_range(original, -3, -1, &slice);
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_slice_range_negative",
                                   slice != NULL,
@@ -731,7 +735,7 @@ bool d_tests_ptr_array_new_slice_range(
         }
 
         // test 4: mixed positive and negative indices
-        slice = d_ptr_array_new_slice_range(original, 1, -1);
+        (void)d_ptr_array_new_slice_range(original, 1, -1, &slice);
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_slice_range_mixed",
                                   slice != NULL,
@@ -748,7 +752,7 @@ bool d_tests_ptr_array_new_slice_range(
         }
 
         // test 5: single element range
-        slice = d_ptr_array_new_slice_range(original, 2, 2);
+        (void)d_ptr_array_new_slice_range(original, 2, 2, &slice);
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_slice_range_single",
                                   slice != NULL,

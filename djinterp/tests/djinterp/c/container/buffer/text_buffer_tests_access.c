@@ -36,7 +36,7 @@ bool d_tests_text_buffer_get_char(
                               d_text_buffer_get_char(NULL, 0) == '\0',
                               "NULL buffer should return '\\0'") && result;
 
-    buffer = d_text_buffer_new_from_string("ABCDE");
+    (void)d_text_buffer_new_from_string("ABCDE", &buffer);
 
     if (buffer)
     {
@@ -98,27 +98,27 @@ bool d_tests_text_buffer_set_char(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "set_char_null",
-                              d_text_buffer_set_char(NULL, 0, 'X') == false,
+                              d_container_code(d_text_buffer_set_char(NULL, 0, 'X')) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL buffer should return false") && result;
 
-    buffer = d_text_buffer_new_from_string("ABCDE");
+    (void)d_text_buffer_new_from_string("ABCDE", &buffer);
 
     if (buffer)
     {
         // test 2: set first character
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_char_first",
-                                  d_text_buffer_set_char(buffer, 0, 'X') == true,
+                                  d_container_ok(d_text_buffer_set_char(buffer, 0, 'X')),
                                   "Set first char should succeed") && result;
 
         // test 3: set last character
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_char_last",
-                                  d_text_buffer_set_char(buffer, 4, 'Z') == true,
+                                  d_container_ok(d_text_buffer_set_char(buffer, 4, 'Z')),
                                   "Set last char should succeed") && result;
 
         // test 4: verify content
-        str = d_text_buffer_get_string(buffer);
+        (void)d_text_buffer_get_string(buffer, (char**)&str);
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_char_content",
                                   str[0] == 'X' && str[1] == 'B' && str[2] == 'C' && str[3] == 'D' && str[4] == 'Z',
@@ -127,7 +127,7 @@ bool d_tests_text_buffer_set_char(
         // test 5: set with negative index
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_char_neg",
-                                  d_text_buffer_set_char(buffer, -1, '!') == true,
+                                  d_container_ok(d_text_buffer_set_char(buffer, -1, '!')),
                                   "Set with negative index should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -157,21 +157,22 @@ bool d_tests_text_buffer_get_string(
     struct dj_text_buffer* buffer;
     const char*           str;
     bool                  result = true;
+    char*                 got_char;
 
     // test 1: NULL buffer
     d_test_suite_test(_suite, "text_buffer_get_string");
 
     result = D_TEST_CHECK_MSG(_suite,
                               "get_string_null",
-                              d_text_buffer_get_string(NULL) == NULL,
+                              d_container_code(d_text_buffer_get_string(NULL, &got_char)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL buffer should return NULL") && result;
 
     // test 2: empty buffer
-    buffer = d_text_buffer_new(16);
+    (void)d_text_buffer_new(16, &buffer);
 
     if (buffer)
     {
-        str = d_text_buffer_get_string(buffer);
+        (void)d_text_buffer_get_string(buffer, (char**)&str);
         result = D_TEST_CHECK_MSG(_suite,
                                   "get_string_empty",
                                   str != NULL && str[0] == '\0',
@@ -181,11 +182,11 @@ bool d_tests_text_buffer_get_string(
     }
 
     // test 3: non-empty buffer
-    buffer = d_text_buffer_new_from_string("Test Data");
+    (void)d_text_buffer_new_from_string("Test Data", &buffer);
 
     if (buffer)
     {
-        str = d_text_buffer_get_string(buffer);
+        (void)d_text_buffer_get_string(buffer, (char**)&str);
         result = D_TEST_CHECK_MSG(_suite,
                                   "get_string_nonempty",
                                   str != NULL && d_strcasecmp(str, "Test Data") == 0,
@@ -214,21 +215,22 @@ bool d_tests_text_buffer_get_range_string(
     struct dj_text_buffer* buffer;
     char*                 substr;
     bool                  result = true;
+    char*                 got_char;
 
     // test 1: NULL buffer
     d_test_suite_test(_suite, "text_buffer_get_range_string");
 
     result = D_TEST_CHECK_MSG(_suite,
                               "get_range_null",
-                              d_text_buffer_get_range_string(NULL, 0, 5) == NULL,
+                              d_container_code(d_text_buffer_get_range_string(NULL, 0, 5, &got_char)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL buffer should return NULL") && result;
 
-    buffer = d_text_buffer_new_from_string("Hello, World!");
+    (void)d_text_buffer_new_from_string("Hello, World!", &buffer);
 
     if (buffer)
     {
         // test 2: valid range
-        substr = d_text_buffer_get_range_string(buffer, 7, 12);
+        (void)d_text_buffer_get_range_string(buffer, 7, 12, &substr);
         result = D_TEST_CHECK_MSG(_suite,
                                   "get_range_valid",
                                   substr != NULL && d_strcasecmp(substr, "World") == 0,
@@ -240,7 +242,7 @@ bool d_tests_text_buffer_get_range_string(
         }
 
         // test 3: single character range
-        substr = d_text_buffer_get_range_string(buffer, 0, 1);
+        (void)d_text_buffer_get_range_string(buffer, 0, 1, &substr);
         result = D_TEST_CHECK_MSG(_suite,
                                   "get_range_single",
                                   substr != NULL && substr[0] == 'H' && substr[1] == '\0',
@@ -252,7 +254,7 @@ bool d_tests_text_buffer_get_range_string(
         }
 
         // test 4: full range
-        substr = d_text_buffer_get_range_string(buffer, 0, 13);
+        (void)d_text_buffer_get_range_string(buffer, 0, 13, &substr);
         result = D_TEST_CHECK_MSG(_suite,
                                   "get_range_full",
                                   substr != NULL && d_strcasecmp(substr, "Hello, World!") == 0,

@@ -45,6 +45,7 @@ bool d_tests_vector_run_all(
     result = d_tests_vector_query_all(_suite) && result;
     result = d_tests_vector_search_all(_suite) && result;
     result = d_tests_vector_utility_all(_suite) && result;
+    result = d_tests_vector_storage_all(_suite) && result;
     result = d_tests_vector_destructor_all(_suite) && result;
 
     return result;

@@ -28,11 +28,10 @@ Parameter(s):
   _element_size: the size, in bytes, of each individual element.
   _size:         initial size to allocate
 Return:
-  A boolean value corresponding to either:
-  - true, if initialization was successful, or
-  - false, if memory allocation failed.
+  D_CONTAINER_STATUS_OK if initialization was successful; NO_MEMORY if an
+  allocation fails.
 */
-bool d_array_common_init_sized(
+dj_container_status_t d_array_common_init_sized(
     void**  _destination,
     size_t* _count,
     size_t  _element_size,
@@ -44,19 +43,19 @@ bool d_array_common_init_sized(
         *(_destination) = NULL;
         *(_count) = 0;
 
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     *(_destination) = calloc(_size, _element_size);
 
     if (!*(_destination))
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     *(_count) = 0;  // no elements initially, just allocated space
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -70,12 +69,11 @@ Parameter(s):
   _source:       pointer to the source array data to copy from
   _source_count: number of elements in the source array
 Return:
-  A boolean value corresponding to either:
-  - true, if initialization was successful, or
-  - false, if _source is NULL, the bytes needed do not fit in a size_t, or
-    memory allocation failed.
+  D_CONTAINER_STATUS_OK if initialization was successful; INVALID_ARGUMENT if
+  an argument is outside its domain; NO_MEMORY if an allocation fails;
+  OVERFLOW if a size computed from a count does not fit.
 */
-bool d_array_common_init_from_array(
+dj_container_status_t d_array_common_init_from_array(
     void**      _destination,
     size_t*     _count,
     size_t      _element_size,
@@ -89,7 +87,7 @@ bool d_array_common_init_from_array(
         *(_destination) = NULL;
         *(_count) = 0;
 
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     size_t bytes = 0;
@@ -100,22 +98,24 @@ bool d_array_common_init_from_array(
         *(_destination) = NULL;
         *(_count) = 0;
 
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     *(_destination) = malloc(bytes);
 
-    if ( (!*(_destination)) ||
-         (!d_memcpy(*(_destination),
-                    _source,
-                    bytes)) )
+    if (!*(_destination))
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
+    }
+
+    if (!d_memcpy(*(_destination), _source, bytes))
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     *(_count) = _source_count;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -129,12 +129,10 @@ Parameter(s):
   _arg_count:    number of variadic arguments to process
   _args:         va_list containing the variadic arguments
 Return:
-  A boolean value corresponding to either:
-  - true, if initialization was successful, or
-  - false, if the bytes needed do not fit in a size_t, or memory allocation
-    failed.
+  D_CONTAINER_STATUS_OK if initialization was successful; NO_MEMORY if an
+  allocation fails; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_array_common_init_from_args(
+dj_container_status_t d_array_common_init_from_args(
     void**  _destination,
     size_t* _count,
     size_t  _element_size,
@@ -149,7 +147,7 @@ bool d_array_common_init_from_args(
         *(_destination) = NULL;
         *(_count) = 0;
 
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     size_t bytes = 0;
@@ -160,7 +158,7 @@ bool d_array_common_init_from_args(
         *(_destination) = NULL;
         *(_count) = 0;
 
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     *(_destination) = malloc(bytes);
@@ -168,7 +166,7 @@ bool d_array_common_init_from_args(
     // ensure that memory allocation was successful
     if (!*(_destination))
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     char* elem_ptr = (char*)*(_destination);
@@ -208,7 +206,7 @@ bool d_array_common_init_from_args(
 
     *(_count) = _arg_count;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -222,11 +220,11 @@ Parameter(s):
   _source:       pointer to the source elements to copy from
   _source_count: number of elements in the source
 Return:
-  A boolean value corresponding to either:
-  - true, if copy initialization was successful, or
-  - false, if memory allocation failed.
+  D_CONTAINER_STATUS_OK if copy initialization was successful;
+  INVALID_ARGUMENT if an argument is outside its domain; NO_MEMORY if an
+  allocation fails; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_array_common_init_copy(
+dj_container_status_t d_array_common_init_copy(
     void**      _destination,
     size_t*     _count,
     size_t      _element_size,
@@ -254,12 +252,12 @@ Parameter(s):
   _start:        starting index (supports negative indexing)
   _end:          ending index (supports negative indexing)
 Return:
-  A boolean value corresponding to either:
-  - true, if initialization was successful, or
-  - false, if parameters are invalid, the bytes needed do not fit in a
-    size_t, or memory allocation failed.
+  D_CONTAINER_STATUS_OK if initialization was successful; NULL_ARGUMENT if a
+  required pointer is NULL; INVALID_ARGUMENT if an argument is outside its
+  domain; INDEX_RANGE if an index or a range is past the end; NO_MEMORY if an
+  allocation fails; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_array_common_init_copy_reverse(
+dj_container_status_t d_array_common_init_copy_reverse(
     void**      _destination,
     size_t*     _count,
     size_t      _element_size,
@@ -273,11 +271,8 @@ bool d_array_common_init_copy_reverse(
     const char* src_ptr;
     char* dest_ptr;
 
-    if ( (!_destination)  ||
-         (!_count)        ||
-         (!_element_size) ||
-         (!_source)       ||
-         (!_source_count) )
+    if ( (!_destination) ||
+         (!_count) )
     {
         if (_destination)
         {
@@ -289,7 +284,40 @@ bool d_array_common_init_copy_reverse(
             *(_count) = 0;
         }
 
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        if (_destination)
+        {
+            *(_destination) = NULL;
+        }
+
+        if (_count)
+        {
+            *(_count) = 0;
+        }
+
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    // a source may be NULL only when it has no elements; a range of an
+    // empty source names no element, so it is past the end
+    if ( (!_source) &&
+         (_source_count) )
+    {
+        if (_destination)
+        {
+            *(_destination) = NULL;
+        }
+
+        if (_count)
+        {
+            *(_count) = 0;
+        }
+
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     // convert negative indices to positive
@@ -299,7 +327,7 @@ bool d_array_common_init_copy_reverse(
         *(_destination) = NULL;
         *(_count) = 0;
 
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     if (start_idx > end_idx)
@@ -307,7 +335,7 @@ bool d_array_common_init_copy_reverse(
         *(_destination) = NULL;
         *(_count) = 0;
 
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     copy_count = end_idx - start_idx + 1;
@@ -320,7 +348,7 @@ bool d_array_common_init_copy_reverse(
         *(_destination) = NULL;
         *(_count) = 0;
 
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     *(_destination) = malloc(bytes);
@@ -328,7 +356,7 @@ bool d_array_common_init_copy_reverse(
     if (!*(_destination))
     {
         *(_count) = 0;
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     dest_ptr = (char*)*(_destination);
@@ -342,7 +370,7 @@ bool d_array_common_init_copy_reverse(
 
     *(_count) = copy_count;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -358,12 +386,12 @@ Parameter(s):
   _start:        starting index (supports negative indexing)
   _end:          ending index (supports negative indexing)
 Return:
-  A boolean value corresponding to either:
-  - true, if initialization was successful, or
-  - false, if parameters are invalid, the bytes needed do not fit in a
-    size_t, or memory allocation failed.
+  D_CONTAINER_STATUS_OK if initialization was successful; NULL_ARGUMENT if a
+  required pointer is NULL; INVALID_ARGUMENT if an argument is outside its
+  domain; INDEX_RANGE if an index or a range is past the end; NO_MEMORY if an
+  allocation fails; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_array_common_init_copy_range(
+dj_container_status_t d_array_common_init_copy_range(
     void**      _destination,
     size_t*     _count,
     size_t      _element_size,
@@ -378,11 +406,8 @@ bool d_array_common_init_copy_range(
            copy_count;
     const char* src_ptr;
 
-    if ( (!_destination)  ||
-         (!_count)        ||
-         (!_element_size) ||
-         (!_source)       ||
-         (!_source_count) )
+    if ( (!_destination) ||
+         (!_count) )
     {
         if (_destination)
         {
@@ -394,7 +419,40 @@ bool d_array_common_init_copy_range(
             *(_count) = 0;
         }
 
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        if (_destination)
+        {
+            *(_destination) = NULL;
+        }
+
+        if (_count)
+        {
+            *(_count) = 0;
+        }
+
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    // a source may be NULL only when it has no elements; a range of an
+    // empty source names no element, so it is past the end
+    if ( (!_source) &&
+         (_source_count) )
+    {
+        if (_destination)
+        {
+            *(_destination) = NULL;
+        }
+
+        if (_count)
+        {
+            *(_count) = 0;
+        }
+
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     // convert negative indices to positive
@@ -404,7 +462,7 @@ bool d_array_common_init_copy_range(
         *(_destination) = NULL;
         *(_count) = 0;
 
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     if (start_idx > end_idx)
@@ -412,7 +470,7 @@ bool d_array_common_init_copy_range(
         *(_destination) = NULL;
         *(_count) = 0;
 
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     copy_count = end_idx - start_idx + 1;
@@ -425,7 +483,7 @@ bool d_array_common_init_copy_range(
         *(_destination) = NULL;
         *(_count) = 0;
 
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     *(_destination) = malloc(bytes);
@@ -433,7 +491,7 @@ bool d_array_common_init_copy_range(
     {
         *(_count) = 0;
 
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     src_ptr = (const char*)_source + (start_idx * _element_size);
@@ -441,7 +499,7 @@ bool d_array_common_init_copy_range(
 
     *(_count) = copy_count;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -457,11 +515,12 @@ Parameter(s):
   _start:        starting index (supports negative indexing)
   _end:          ending index (supports negative indexing)
 Return:
-  A boolean value corresponding to either:
-  - true, if initialization was successful, or
-  - false, if memory allocation failed or parameters are invalid.
+  D_CONTAINER_STATUS_OK if initialization was successful; NULL_ARGUMENT if a
+  required pointer is NULL; INVALID_ARGUMENT if an argument is outside its
+  domain; INDEX_RANGE if an index or a range is past the end; NO_MEMORY if an
+  allocation fails; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_array_common_init_copy_range_reverse(
+dj_container_status_t d_array_common_init_copy_range_reverse(
     void**      _destination,
     size_t*     _count,
     size_t      _element_size,
@@ -491,12 +550,11 @@ Parameter(s):
   _size:         number of elements to create
   _value:        pointer to value to fill with
 Return:
-  A boolean value corresponding to either:
-  - true, if initialization was successful, or
-  - false, if _size elements of _element_size bytes do not fit in a size_t,
-    or memory allocation failed; the array is then empty.
+  D_CONTAINER_STATUS_OK if initialization was successful; NULL_ARGUMENT if
+  _value is NULL; NO_MEMORY if an allocation fails; OVERFLOW if a size
+  computed from a count does not fit.
 */
-bool d_array_common_init_fill(
+dj_container_status_t d_array_common_init_fill(
     void**      _destination,
     size_t*     _count,
     size_t      _element_size,
@@ -513,7 +571,7 @@ bool d_array_common_init_fill(
         *(_destination) = NULL;
         *(_count) = 0;
 
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     if (!_value)
@@ -521,7 +579,7 @@ bool d_array_common_init_fill(
         *(_destination) = NULL;
         *(_count) = 0;
 
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     // a size that wraps would allocate less than the loop below writes
@@ -530,7 +588,7 @@ bool d_array_common_init_fill(
         *(_destination) = NULL;
         *(_count) = 0;
 
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     *(_destination) = malloc(bytes);
@@ -538,7 +596,7 @@ bool d_array_common_init_fill(
     {
         *(_count) = 0;
 
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     elem_ptr = (char*)*(_destination);
@@ -550,7 +608,7 @@ bool d_array_common_init_fill(
 
     *(_count) = _size;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -566,12 +624,12 @@ Parameter(s):
   _source_count: total number of elements in the source array
   _start:        starting index (supports negative indexing)
 Return:
-  A boolean value corresponding to either:
-  - true, if initialization was successful, or
-  - false, if parameters are invalid, the bytes needed do not fit in a
-    size_t, or memory allocation failed.
+  D_CONTAINER_STATUS_OK if initialization was successful; NULL_ARGUMENT if a
+  required pointer is NULL; INVALID_ARGUMENT if an argument is outside its
+  domain; INDEX_RANGE if an index or a range is past the end; NO_MEMORY if an
+  allocation fails; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_array_common_init_slice(
+dj_container_status_t d_array_common_init_slice(
     void**       _destination,
     size_t*      _count,
     size_t       _element_size,
@@ -584,12 +642,9 @@ bool d_array_common_init_slice(
            copy_count;
     const char* src_ptr;
 
-    if ( (!_destination)  ||
-         (!_count)        ||
-         (!_element_size) ||
-         (!_source)       ||
-         (!*(_source))    ||
-         (!_source_count) )
+    if ( (!_destination) ||
+         (!_count) ||
+         (!_source) )
     {
         if (_destination)
         {
@@ -601,19 +656,51 @@ bool d_array_common_init_slice(
             *(_count) = 0;
         }
 
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    // convert negative index to positive
-    if (!d_index_convert_safe(_start, _source_count, &start_idx))
+    // the elements may be missing only when there are none
+    if ( (!_element_size) ||
+         ( (!*(_source)) &&
+           (_source_count) ) )
+    {
+        if (_destination)
+        {
+            *(_destination) = NULL;
+        }
+
+        if (_count)
+        {
+            *(_count) = 0;
+        }
+
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    // a position from 0 to _source_count; at the end, the slice is empty
+    if ( (_start >= 0) &&
+         ((size_t)_start == _source_count) )
+    {
+        start_idx = _source_count;
+    }
+    else if (!d_index_convert_safe(_start, _source_count, &start_idx))
     {
         *(_destination) = NULL;
         *(_count) = 0;
 
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     copy_count = _source_count - start_idx;
+
+    // an empty slice is NULL
+    if (copy_count == 0)
+    {
+        *(_destination) = NULL;
+        *(_count)       = 0;
+
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
 
     size_t bytes = 0;
 
@@ -623,7 +710,7 @@ bool d_array_common_init_slice(
         *(_destination) = NULL;
         *(_count) = 0;
 
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     *(_destination) = malloc(bytes);
@@ -631,7 +718,7 @@ bool d_array_common_init_slice(
     {
         *(_count) = 0;
 
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     //   _source points at the source's elements pointer, as every caller
@@ -641,7 +728,7 @@ bool d_array_common_init_slice(
 
     *(_count) = copy_count;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -656,11 +743,12 @@ Parameter(s):
                  (&array->elements); the elements are read through it
   _source_count: total number of elements in the source array
 Return:
-  A boolean value corresponding to either:
-  - true, if initialization was successful, or
-  - false, if memory allocation failed or parameters are invalid.
+  D_CONTAINER_STATUS_OK if initialization was successful; NULL_ARGUMENT if a
+  required pointer is NULL; INVALID_ARGUMENT if an argument is outside its
+  domain; INDEX_RANGE if an index or a range is past the end; NO_MEMORY if an
+  allocation fails; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_array_common_init_slice_reverse(
+dj_container_status_t d_array_common_init_slice_reverse(
     void**       _destination,
     size_t*      _count,
     size_t       _element_size,
@@ -668,13 +756,25 @@ bool d_array_common_init_slice_reverse(
     size_t       _source_count
 )
 {
+    // the reverse of no elements is an empty array
+    if ( (_destination) &&
+         (_count) &&
+         (_element_size) &&
+         (!_source_count) )
+    {
+        *(_destination) = NULL;
+        *(_count)       = 0;
+
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
     return d_array_common_init_copy_reverse(_destination,
                                             _count,
                                             _element_size,
                                             (_source) ? *(_source) : NULL,
                                             _source_count,
                                             0,
-                                            _source_count - 1);
+                                            (dj_index)(_source_count - 1));
 }
 
 /*
@@ -691,11 +791,12 @@ Parameter(s):
   _start:        starting index (supports negative indexing)
   _end:          ending index (supports negative indexing)
 Return:
-  A boolean value corresponding to either:
-  - true, if initialization was successful, or
-  - false, if memory allocation failed or parameters are invalid.
+  D_CONTAINER_STATUS_OK if initialization was successful; NULL_ARGUMENT if a
+  required pointer is NULL; INVALID_ARGUMENT if an argument is outside its
+  domain; INDEX_RANGE if an index or a range is past the end; NO_MEMORY if an
+  allocation fails; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_array_common_init_slice_range(
+dj_container_status_t d_array_common_init_slice_range(
     void**       _destination,
     size_t*      _count,
     size_t       _element_size,
@@ -728,11 +829,12 @@ Parameter(s):
   _start:        starting index (supports negative indexing)
   _end:          ending index (supports negative indexing)
 Return:
-  A boolean value corresponding to either:
-  - true, if initialization was successful, or
-  - false, if memory allocation failed or parameters are invalid.
+  D_CONTAINER_STATUS_OK if initialization was successful; NULL_ARGUMENT if a
+  required pointer is NULL; INVALID_ARGUMENT if an argument is outside its
+  domain; INDEX_RANGE if an index or a range is past the end; NO_MEMORY if an
+  allocation fails; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_array_common_init_slice_range_reverse(
+dj_container_status_t d_array_common_init_slice_range_reverse(
     void**       _destination,
     size_t*      _count,
     size_t       _element_size,
@@ -758,19 +860,34 @@ d_array_common_alloc
 Parameter(s):
   _element_size: the size, in bytes, of a single element.
   _struct_size:  size in bytes of each individual array element.
+  _out:          receives the result; must not be NULL.
 Return:
-  Pointer to allocated memory, or NULL if allocation failed.
+  D_CONTAINER_STATUS_OK, with *_out pointing to allocated memory;
+  NULL_ARGUMENT if _out is NULL; INVALID_ARGUMENT if _element_size is 0;
+  NO_MEMORY if an allocation fails. On a failure, *_out is NULL.
 */
-void* d_array_common_alloc(
-    size_t _element_size
+dj_container_status_t d_array_common_alloc(
+    size_t _element_size,
+    void** _out
 )
 {
-    if (!_element_size)
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    return calloc(1, _element_size);
+    *_out = NULL;
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    *_out = calloc(1, _element_size);
+
+    return d_container_status_of((*_out)
+                                     ? D_CONTAINER_STATUS_OK
+                                     : D_CONTAINER_STATUS_NO_MEMORY);
 }
 
 /*
@@ -783,12 +900,12 @@ Parameter(s):
   _element_size: the size, in bytes, of each individual element.
   _value:        pointer to value to append
 Return:
-  A boolean value corresponding to either:
-  - true, if element was successfully appended, or
-  - false, if parameters are invalid, the bytes needed do not fit in a
-    size_t, or reallocation failed.
+  D_CONTAINER_STATUS_OK if element was appended; NULL_ARGUMENT if _elements,
+  _count or _value is NULL; INVALID_ARGUMENT if _element_size is 0; NO_MEMORY
+  if an allocation fails; OVERFLOW if a size computed from a count does not
+  fit.
 */
-bool d_array_common_append_element(
+dj_container_status_t d_array_common_append_element(
     void**      _elements,
     size_t*     _count,
     size_t      _element_size,
@@ -798,13 +915,32 @@ bool d_array_common_append_element(
     char* elem_ptr;
     void* new_elements;
 
-    if ( (!_elements)     ||
-         (!*(_elements))  ||
-         (!_count)        ||
-         (!_element_size) ||
-         (!_value) )
+    if (!_elements)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_count)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // an array without storage is empty; storage missing under elements
+    // means a broken array
+    if ( (!*(_elements)) &&
+         (*(_count) > 0) )
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    if (!_value)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     size_t new_count = 0;
@@ -814,7 +950,7 @@ bool d_array_common_append_element(
     if ( (d_ckd_add(&new_count, *(_count), 1)) ||
          (d_ckd_mul(&bytes, new_count, _element_size)) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     // reallocate to hold one more element
@@ -823,7 +959,7 @@ bool d_array_common_append_element(
     // ensure that memory allocation was successful
     if (!new_elements)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     *(_elements) = new_elements;
@@ -834,7 +970,7 @@ bool d_array_common_append_element(
 
     (*_count)++;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -848,12 +984,12 @@ Parameter(s):
   _value:        pointer to source array to append
   _source_count: number of elements to append
 Return:
-  A boolean value corresponding to either:
-  - true, if elements were successfully appended, or
-  - false, if parameters are invalid, the bytes needed do not fit in a
-    size_t, or reallocation failed.
+  D_CONTAINER_STATUS_OK if elements were appended; NULL_ARGUMENT if
+  _elements, _count or _value is NULL; INVALID_ARGUMENT if _element_size is
+  0; NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a
+  count does not fit.
 */
-bool d_array_common_append_elements(
+dj_container_status_t d_array_common_append_elements(
     void**      _elements,
     size_t*     _count,
     size_t      _element_size,
@@ -864,14 +1000,37 @@ bool d_array_common_append_elements(
     char* elem_ptr;
     void* new_elements;
 
-    if ( (!_elements)     ||
-         (!*(_elements))  ||
-         (!_count)        ||
-         (!_element_size) ||
-         (!_value)        ||
-         (!_source_count) )
+    if (!_source_count)
     {
-        return (_source_count == 0);
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    if (!_elements)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_count)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // an array without storage is empty; storage missing under elements
+    // means a broken array
+    if ( (!*(_elements)) &&
+         (*(_count) > 0) )
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    if (!_value)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     size_t new_count = 0;
@@ -881,7 +1040,7 @@ bool d_array_common_append_elements(
     if ( (d_ckd_add(&new_count, *(_count), _source_count)) ||
          (d_ckd_mul(&bytes, new_count, _element_size)) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     // reallocate to hold additional elements
@@ -890,7 +1049,7 @@ bool d_array_common_append_elements(
     // ensure that memory reallocation was successful
     if (!new_elements)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     *(_elements) = new_elements;
@@ -901,7 +1060,7 @@ bool d_array_common_append_elements(
 
     *(_count) += _source_count;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -948,11 +1107,11 @@ Parameter(s):
   _value:        pointer to value to search for
   _comparator:   function to compare elements
 Return:
-  A boolean value corresponding to either:
-  - true, if the value was found in the array, or
-  - false, if the value was not found or parameters are invalid.
+  D_CONTAINER_STATUS_OK if the value was found in the array; NO if not;
+  NULL_ARGUMENT if a required pointer is NULL; INVALID_ARGUMENT if an
+  argument is outside its domain.
 */
-bool d_array_common_contains(
+dj_container_status_t d_array_common_contains(
     void*         _elements,
     size_t        _count,
     size_t        _element_size,
@@ -960,7 +1119,9 @@ bool d_array_common_contains(
     fn_comparator _comparator
 )
 {
-    return (d_array_common_find(_elements, _count, _element_size, _value, _comparator) != -1);
+    size_t found_index;
+
+    return d_array_common_find(_elements, _count, _element_size, _value, _comparator, &found_index);
 }
 
 /*
@@ -985,7 +1146,9 @@ int d_array_common_fill(
     size_t i;
     char* elem_ptr;
 
-    if ( (!_elements)         ||
+    // an array without storage is empty: nothing to fill
+    if ( ( (!_elements) &&
+           (_count > 0) ) ||
          (!_element_size) ||
          (!_fill_value) )
     {
@@ -1012,26 +1175,51 @@ Parameter(s):
   _element_size: the size, in bytes, of each individual element.
   _value:        pointer to value to search for
   _comparator:   function to compare elements
+  _out:          receives the position; must not be NULL.
 Return:
-  Index of first occurrence, or -1 if not found or parameters are invalid.
+  D_CONTAINER_STATUS_OK, with *_out the index of the first occurrence; NO if
+  not found; NULL_ARGUMENT if _elements, _value, _comparator or _out is NULL;
+  INVALID_ARGUMENT if _element_size is 0. On a failure or NO, *_out is 0.
 */
-ssize_t d_array_common_find(
+dj_container_status_t d_array_common_find(
     const void*   _elements,
     size_t        _count,
     size_t        _element_size,
     const void*   _value,
-    fn_comparator _comparator
+    fn_comparator _comparator,
+    size_t*       _out
 )
 {
     size_t i;
     const char* elem_ptr;
 
-    if ( (!_elements)     ||
-         (!_element_size) ||
-         (!_value)        ||
-         (!_comparator) )
+    if (!_out)
     {
-        return -1;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = 0;
+
+    // an array without storage is empty
+    if ( (!_elements) &&
+         (_count > 0) )
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    if (!_value)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_comparator)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     elem_ptr = (const char*)_elements;
@@ -1040,11 +1228,13 @@ ssize_t d_array_common_find(
     {
         if (_comparator(elem_ptr + (i * _element_size), _value) == 0)
         {
-            return (ssize_t)i;
+            *_out = (size_t)i;
+
+            return d_container_status_of(D_CONTAINER_STATUS_OK);
         }
     }
 
-    return -1;
+    return d_container_status_of(D_CONTAINER_STATUS_NO);
 }
 
 /*
@@ -1057,28 +1247,57 @@ Parameter(s):
   _element_size: the size, in bytes, of each individual element.
   _value:        pointer to value to search for
   _comparator:   function to compare elements
+  _out:          receives the position; must not be NULL.
 Return:
-  Index of closest match, or -1 if parameters are invalid.
+  D_CONTAINER_STATUS_OK, with *_out the index of the closest match; NO if not
+  found; NULL_ARGUMENT if _elements, _value, _comparator or _out is NULL;
+  INVALID_ARGUMENT if _element_size is 0. On a failure or NO, *_out is 0.
 */
-ssize_t d_array_common_find_closest(
+dj_container_status_t d_array_common_find_closest(
     const void*   _elements,
     size_t        _count,
     size_t        _element_size,
     const void*   _value,
-    fn_comparator _comparator
+    fn_comparator _comparator,
+    size_t*       _out
 )
 {
     size_t left, right, mid;
     const char* elem_ptr;
     int cmp_result;
 
-    if ( (!_elements)     ||
-         (!_element_size) ||
-         (!_value)        ||
-         (!_comparator)   ||
-         (_count == 0) )
+    if (!_out)
     {
-        return -1;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = 0;
+
+    // an array without storage is empty
+    if ( (!_elements) &&
+         (_count > 0) )
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    if (!_value)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_comparator)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (_count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
     elem_ptr = (const char*)_elements;
@@ -1092,7 +1311,9 @@ ssize_t d_array_common_find_closest(
 
         if (cmp_result == 0)
         {
-            return (ssize_t)mid;
+            *_out = (size_t)mid;
+
+            return d_container_status_of(D_CONTAINER_STATUS_OK);
         }
         else if (cmp_result < 0)
         {
@@ -1110,7 +1331,9 @@ ssize_t d_array_common_find_closest(
     }
 
     // Return the closest index
-    return (ssize_t)((left < _count) ? left : _count - 1);
+    *_out = (size_t)((left < _count) ? left : _count - 1);
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1124,12 +1347,12 @@ Parameter(s):
   _value:        pointer to value to insert
   _index:        index where to insert (supports negative indexing)
 Return:
-  A boolean value corresponding to either:
-  - true, if element was successfully inserted, or
-  - false, if parameters are invalid, the bytes needed do not fit in a
-    size_t, or reallocation failed.
+  D_CONTAINER_STATUS_OK if element was inserted; NULL_ARGUMENT if _elements,
+  _count or _value is NULL; INVALID_ARGUMENT if _element_size is 0;
+  INDEX_RANGE if an index or a range is past the end; NO_MEMORY if an
+  allocation fails; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_array_common_insert_element(
+dj_container_status_t d_array_common_insert_element(
     void**      _elements,
     size_t*     _count,
     size_t      _element_size,
@@ -1141,15 +1364,44 @@ bool d_array_common_insert_element(
     char*  elem_ptr;
     void*  new_elements;
 
-    if ( (!_elements)     ||
-         (!*(_elements))  ||
-         (!_count)        ||
-         (!_element_size) ||
-         (!_value)        ||
-         // convert negative index to positive
-        (!d_index_convert_safe(_index, *(_count), &insert_idx)))
+    if (!_elements)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_count)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // an array without storage is empty; storage missing under elements
+    // means a broken array
+    if ( (!*(_elements)) &&
+         (*(_count) > 0) )
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    if (!_value)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // the end position, after the last element, appends; otherwise the
+    // index names the element the new one goes before
+    if ( (_index >= 0) &&
+         ((size_t)_index == *(_count)) )
+    {
+        insert_idx = *(_count);
+    }
+    else if (!d_index_convert_safe(_index, *(_count), &insert_idx))
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     size_t new_count = 0;
@@ -1159,7 +1411,7 @@ bool d_array_common_insert_element(
     if ( (d_ckd_add(&new_count, *(_count), 1)) ||
          (d_ckd_mul(&bytes, new_count, _element_size)) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     // reallocate to hold one more element
@@ -1168,7 +1420,7 @@ bool d_array_common_insert_element(
     // ensure that memory reallocation was successful
     if (!new_elements)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     *(_elements) = new_elements;
@@ -1187,7 +1439,7 @@ bool d_array_common_insert_element(
 
     (*_count)++;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1202,12 +1454,12 @@ Parameter(s):
   _source_count: number of elements to insert
   _index:        index where to insert (supports negative indexing)
 Return:
-  A boolean value corresponding to either:
-  - true, if elements were successfully inserted, or
-  - false, if parameters are invalid, the bytes needed do not fit in a
-    size_t, or reallocation failed.
+  D_CONTAINER_STATUS_OK if elements were inserted; NULL_ARGUMENT if
+  _elements, _count or _value is NULL; INVALID_ARGUMENT if _element_size is
+  0; INDEX_RANGE if an index or a range is past the end; NO_MEMORY if an
+  allocation fails; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_array_common_insert_elements(
+dj_container_status_t d_array_common_insert_elements(
     void**      _elements,
     size_t*     _count,
     size_t      _element_size,
@@ -1220,14 +1472,37 @@ bool d_array_common_insert_elements(
     char*  elem_ptr;
     void*  new_elements;
 
-    if ( (!_elements)     ||
-         (!*(_elements))  ||
-         (!_count)        ||
-         (!_element_size) ||
-         (!_value)        ||
-         (!_source_count) )
+    if (!_source_count)
     {
-        return (_source_count == 0);
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    if (!_elements)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_count)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // an array without storage is empty; storage missing under elements
+    // means a broken array
+    if ( (!*(_elements)) &&
+         (*(_count) > 0) )
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    if (!_value)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     size_t new_count = 0;
@@ -1237,13 +1512,21 @@ bool d_array_common_insert_elements(
     if ( (d_ckd_add(&new_count, *(_count), _source_count)) ||
          (d_ckd_mul(&bytes, new_count, _element_size)) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
-    // convert negative index to positive
-    if (!d_index_convert_safe(_index, new_count, &insert_idx))
+    // the end position, after the last element, appends; otherwise the
+    // index names the element the new ones go before (an index read against
+    // the grown count could name a place past the old end, and the copy
+    // would run past the buffer)
+    if ( (_index >= 0) &&
+         ((size_t)_index == *(_count)) )
     {
-        return D_FAILURE;
+        insert_idx = *(_count);
+    }
+    else if (!d_index_convert_safe(_index, *(_count), &insert_idx))
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     // reallocate to hold additional elements
@@ -1252,7 +1535,7 @@ bool d_array_common_insert_elements(
     // ensure that memory reallocation was successful
     if (!new_elements)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     *(_elements) = new_elements;
@@ -1273,7 +1556,7 @@ bool d_array_common_insert_elements(
 
     *(_count) += _source_count;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1285,11 +1568,11 @@ Parameter(s):
   _amount: amount to resize by (can be negative)
   _result: pointer to store the calculated result
 Return:
-  A boolean value corresponding to either:
-  - true, if the resize amount is valid, or
-  - false, if the resize would result in overflow/underflow.
+  D_CONTAINER_STATUS_OK, with *_result the new size; NULL_ARGUMENT if
+  _result is NULL; INDEX_RANGE if the new size would be negative; OVERFLOW
+  if it does not fit in a size_t.
 */
-bool d_array_common_is_valid_resize_amount(
+dj_container_status_t d_array_common_is_valid_resize_amount(
     size_t  _count,
     ssize_t _amount,
     size_t* _result
@@ -1299,7 +1582,7 @@ bool d_array_common_is_valid_resize_amount(
 
     if (!_result)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     if (_amount >= 0)
@@ -1309,26 +1592,27 @@ bool d_array_common_is_valid_resize_amount(
         // growing: a total that does not fit is refused, and *_result kept
         if (d_ckd_add(&total, _count, (size_t)_amount))
         {
-            return D_FAILURE;
+            return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
         }
 
         *(_result) = total;
 
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
     else
     {
-        // shrinking: check for underflow
-        abs_amount = (size_t)(-_amount);
+        // shrinking: check for underflow; negated in size_t, since
+        // -_amount overflows for the most negative ssize_t
+        abs_amount = (size_t)0 - (size_t)_amount;
 
         if (_count < abs_amount)
         {
-            return D_FAILURE;
+            return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
         }
 
         *(_result) = _count - abs_amount;
 
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 }
 
@@ -1342,11 +1626,11 @@ Parameter(s):
   _result:     pointer to store the calculated result
   _round_down: whether to round down fractional results
 Return:
-  A boolean value corresponding to either:
-  - true, if the resize factor is valid, or
-  - false, if the resize would result in overflow or invalid factor.
+  D_CONTAINER_STATUS_OK, with *_result the new size; NULL_ARGUMENT if
+  _result is NULL; INVALID_ARGUMENT if _factor is negative or not a number;
+  OVERFLOW if the new size does not fit in a size_t.
 */
-bool d_array_common_is_valid_resize_factor(
+dj_container_status_t d_array_common_is_valid_resize_factor(
     size_t  _count,
     double  _factor,
     double* _result,
@@ -1355,17 +1639,24 @@ bool d_array_common_is_valid_resize_factor(
 {
     double calculated_size;
 
-    if ( (!_result) ||
-         (_factor < 0.0) )
+    if (!_result)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // negative, or not a number (every comparison with NaN is false)
+    if (!(_factor >= 0.0))
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     calculated_size = (double)_count * _factor;
 
-    if (calculated_size > (double)SIZE_MAX)
+    // (double)SIZE_MAX rounds up to 2^64 where size_t has 64 bits, which
+    // already does not fit
+    if (calculated_size >= (double)SIZE_MAX)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     if (_round_down)
@@ -1377,7 +1668,7 @@ bool d_array_common_is_valid_resize_factor(
         *(_result) = calculated_size;
     }
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 /*
 d_array_common_prepend_element
@@ -1389,11 +1680,12 @@ Parameter(s):
   _element_size: the size, in bytes, of each individual element.
   _value:        pointer to value to prepend
 Return:
-  A boolean value corresponding to either:
-  - true, if element was successfully prepended, or
-  - false, if parameters are invalid.
+  D_CONTAINER_STATUS_OK if element was prepended; NULL_ARGUMENT if a required
+  pointer is NULL; INVALID_ARGUMENT if an argument is outside its domain;
+  INDEX_RANGE if an index or a range is past the end; NO_MEMORY if an
+  allocation fails; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_array_common_prepend_element(
+dj_container_status_t d_array_common_prepend_element(
     void**      _elements,
     size_t*     _count,
     size_t      _element_size,
@@ -1418,11 +1710,12 @@ Parameter(s):
   _value:        pointer to source array to prepend
   _source_count: number of elements to prepend
 Return:
-  A boolean value corresponding to either:
-  - true, if elements were successfully prepended, or
-  - false, if parameters are invalid.
+  D_CONTAINER_STATUS_OK if elements were prepended; NULL_ARGUMENT if a
+  required pointer is NULL; INVALID_ARGUMENT if an argument is outside its
+  domain; INDEX_RANGE if an index or a range is past the end; NO_MEMORY if an
+  allocation fails; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_array_common_prepend_elements(
+dj_container_status_t d_array_common_prepend_elements(
     void**      _elements,
     size_t*     _count,
     size_t      _element_size,
@@ -1447,30 +1740,54 @@ Parameter(s):
   _count:        current number of elements
   _element_size: the size, in bytes, of each individual element.
   _amount:       amount to resize by (can be negative)
+  _out:          receives the new size.
 Return:
-  New size if successful, or -1 if failed.
+  D_CONTAINER_STATUS_OK, with *_out the new size; NULL_ARGUMENT if
+  _elements or _out is NULL; INVALID_ARGUMENT if _element_size is 0; or the
+  size check's failure: INDEX_RANGE if the new size would be negative,
+  OVERFLOW if it does not fit. *_out is 0 unless the status is OK.
 */
-ssize_t d_array_common_resize_amount(
+dj_container_status_t d_array_common_resize_amount(
     void*   _elements,
     size_t  _count,
     size_t  _element_size,
-    ssize_t _amount
+    ssize_t _amount,
+    size_t* _out
 )
 {
-    size_t result;
+    dj_container_status_t status;
+    size_t                result;
 
-    if ( (!_elements) ||
-         (!_element_size) )
+    if (!_out)
     {
-        return -1;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    if (d_array_common_is_valid_resize_amount(_count, _amount, &result))
+    *_out = 0;
+
+    // an array without storage is empty
+    if ( (!_elements) &&
+         (_count > 0) )
     {
-        return (ssize_t)result;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    return -1;
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    status = d_array_common_is_valid_resize_amount(_count, _amount, &result);
+
+    // the check's code says why the new size is refused
+    if (d_container_failed(status))
+    {
+        return status;
+    }
+
+    *_out = (size_t)result;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1482,34 +1799,58 @@ Parameter(s):
   _count:        current number of elements
   _element_size: the size, in bytes, of each individual element.
   _factor:       multiplication factor
+  _out:          receives the new size.
 Return:
-  New size if successful, or -1 if failed.
+  D_CONTAINER_STATUS_OK, with *_out the new size; NULL_ARGUMENT if
+  _elements or _out is NULL; INVALID_ARGUMENT if _element_size is 0; or the
+  size check's failure: INVALID_ARGUMENT for a factor that is negative or
+  not a number, OVERFLOW if the new size does not fit. *_out is 0 unless
+  the status is OK.
 */
-ssize_t d_array_common_resize_factor(
-    void*  _elements,
-    size_t _count,
-    size_t _element_size,
-    double _factor
+dj_container_status_t d_array_common_resize_factor(
+    void*   _elements,
+    size_t  _count,
+    size_t  _element_size,
+    double  _factor,
+    size_t* _out
 )
 {
-    double result;
+    dj_container_status_t status;
+    double                result;
 
-    // p
-    if ( (!_elements) ||
-         (!_element_size) )
+    if (!_out)
     {
-        return -1;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    if (d_array_common_is_valid_resize_factor(_count,
-                                              _factor,
-                                              &result,
-                                              true))
+    *_out = 0;
+
+    // an array without storage is empty
+    if ( (!_elements) &&
+         (_count > 0) )
     {
-        return (ssize_t)result;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    return -1;
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    status = d_array_common_is_valid_resize_factor(_count,
+                                                   _factor,
+                                                   &result,
+                                                   true);
+
+    // the check's code says why the new size is refused
+    if (d_container_failed(status))
+    {
+        return status;
+    }
+
+    *_out = (size_t)result;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1521,11 +1862,11 @@ Parameter(s):
   _count:        number of elements
   _element_size: the size, in bytes, of each individual element.
 Return:
-  A boolean value corresponding to either:
-  - true, if reverse was successful, or
-  - false, if parameters are invalid.
+  D_CONTAINER_STATUS_OK if reverse was successful; NULL_ARGUMENT if _elements
+  is NULL; INVALID_ARGUMENT if _element_size is 0; NO_MEMORY if an allocation
+  fails.
 */
-bool d_array_common_reverse(
+dj_container_status_t d_array_common_reverse(
     void*  _elements,
     size_t _count,
     size_t _element_size
@@ -1536,18 +1877,26 @@ bool d_array_common_reverse(
     char*  right_ptr;
     char*  temp_buffer;
 
-    if ( (!_elements)     ||
-         (!_element_size) ||
-         (_count <= 1) )
+    if (_count <= 1)
     {
-        return (_count <= 1);  // trivially successful for 0 or 1 elements
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    if (!_elements)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     temp_buffer = malloc(_element_size);
 
     if (!temp_buffer)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     left_ptr  = (char*)_elements;
@@ -1567,13 +1916,13 @@ bool d_array_common_reverse(
         {
             free(temp_buffer);
 
-            return D_FAILURE;
+            return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
         }
     }
 
     free(temp_buffer);
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1586,33 +1935,43 @@ Parameter(s):
   _element_size: the size, in bytes, of each individual element.
   _amount:       number of positions to shift
 Return:
-  A boolean value corresponding to either:
-  - true, if shift was successful, or
-  - false, if parameters are invalid.
+  D_CONTAINER_STATUS_OK if shift was successful; NULL_ARGUMENT if _elements
+  is NULL; INVALID_ARGUMENT if _element_size is 0; INDEX_RANGE if an index or
+  a range is past the end.
 */
-bool d_array_common_shift_left(
+dj_container_status_t d_array_common_shift_left(
     void*  _elements,
     size_t _count,
     size_t _element_size,
     size_t _amount
 )
 {
-    if ( (!_elements)     ||
-         (!_element_size) ||
-         (_amount == 0) )
+    if (_amount == 0)
     {
-        return (_amount == 0);
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    // an array without storage is empty
+    if ( (!_elements) &&
+         (_count > 0) )
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
     else if (_amount >= _count)
     {
-        return D_FAILURE;  // would shift all elements out
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);  // would shift all elements out
     }
 
     memmove(_elements,
             (char*)_elements + (_amount * _element_size),
             (_count - _amount) * _element_size);
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -1627,12 +1986,11 @@ Parameter(s):
   _element_size: the size, in bytes, of each individual element.
   _amount:       number of positions to shift left
 Return:
-  A boolean value corresponding to either:
-  - true, if shift was successful, or
-  - false, if parameters are invalid, the bytes needed do not fit in a
-    size_t, or the temporary buffer's allocation failed.
+  D_CONTAINER_STATUS_OK if shift was successful; NULL_ARGUMENT if _elements
+  is NULL; INVALID_ARGUMENT if _element_size is 0; NO_MEMORY if an allocation
+  fails; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_array_common_shift_left_circular(
+dj_container_status_t d_array_common_shift_left_circular(
     void*  _elements,
     size_t _count,
     size_t _element_size,
@@ -1643,16 +2001,24 @@ bool d_array_common_shift_left_circular(
     char* temp_buffer;
     char* elem_ptr;
 
-    if ( (!_elements)     ||
-         (!_element_size) ||
-         (_count == 0) )
+    if (_count == 0)
     {
-        return (_count == 0);
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    if (!_elements)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     if (_amount == 0)
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     // reduce amount to within array bounds using modulo
@@ -1660,7 +2026,7 @@ bool d_array_common_shift_left_circular(
 
     if (effective_shift == 0)
     {
-        return D_SUCCESS;  // no actual shift needed
+        return d_container_status_of(D_CONTAINER_STATUS_OK);  // no actual shift needed
     }
 
     size_t bytes = 0;
@@ -1669,7 +2035,7 @@ bool d_array_common_shift_left_circular(
     // whose own size cannot exist
     if (d_ckd_mul(&bytes, effective_shift, _element_size))
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     // allocate temporary buffer for the elements that will wrap around
@@ -1677,7 +2043,7 @@ bool d_array_common_shift_left_circular(
 
     if (!temp_buffer)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     elem_ptr = (char*)_elements;
@@ -1698,7 +2064,7 @@ bool d_array_common_shift_left_circular(
 
     free(temp_buffer);
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1711,34 +2077,44 @@ Parameter(s):
   _element_size: the size, in bytes, of each individual element.
   _amount:       number of positions to shift
 Return:
-  A boolean value corresponding to either:
-  - true, if shift was successful, or
-  - false, if parameters are invalid.
+  D_CONTAINER_STATUS_OK if shift was successful; NULL_ARGUMENT if _elements
+  is NULL; INVALID_ARGUMENT if _element_size is 0; INDEX_RANGE if an index or
+  a range is past the end.
 */
-bool d_array_common_shift_right(
+dj_container_status_t d_array_common_shift_right(
     void*  _elements,
     size_t _count,
     size_t _element_size,
     size_t _amount
 )
 {
-    if ( (!_elements)     ||
-         (!_element_size) ||
-         (_amount == 0) )
+    if (_amount == 0)
     {
-        return _amount == 0;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    // an array without storage is empty
+    if ( (!_elements) &&
+         (_count > 0) )
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     if (_amount >= _count)
     {
-        return D_FAILURE;  // would shift all elements out
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);  // would shift all elements out
     }
 
     memmove((char*)_elements + (_amount * _element_size),
             _elements,
             (_count - _amount) * _element_size);
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -1753,12 +2129,11 @@ Parameter(s):
   _element_size: the size, in bytes, of each individual element.
   _amount:       number of positions to shift right
 Return:
-  A boolean value corresponding to either:
-  - true, if shift was successful, or
-  - false, if parameters are invalid, the bytes needed do not fit in a
-    size_t, or the temporary buffer's allocation failed.
+  D_CONTAINER_STATUS_OK if shift was successful; NULL_ARGUMENT if _elements
+  is NULL; INVALID_ARGUMENT if _element_size is 0; NO_MEMORY if an allocation
+  fails; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_array_common_shift_right_circular(
+dj_container_status_t d_array_common_shift_right_circular(
     void*  _elements,
     size_t _count,
     size_t _element_size,
@@ -1769,16 +2144,24 @@ bool d_array_common_shift_right_circular(
     char* temp_buffer;
     char* elem_ptr;
 
-    if ( (!_elements)     ||
-         (!_element_size) ||
-         (!_count) )
+    if (!_count)
     {
-        return (_count == 0);
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    if (!_elements)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     if (_amount == 0)
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     // Reduce amount to within array bounds using modulo
@@ -1786,7 +2169,7 @@ bool d_array_common_shift_right_circular(
 
     if (effective_shift == 0)
     {
-        return D_SUCCESS;  // no actual shift needed
+        return d_container_status_of(D_CONTAINER_STATUS_OK);  // no actual shift needed
     }
 
     size_t bytes = 0;
@@ -1795,14 +2178,14 @@ bool d_array_common_shift_right_circular(
     // whose own size cannot exist
     if (d_ckd_mul(&bytes, effective_shift, _element_size))
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     // Allocate temporary buffer for the elements that will wrap around
     temp_buffer = malloc(bytes);
     if (!temp_buffer)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     elem_ptr = (char*)_elements;
@@ -1822,7 +2205,7 @@ bool d_array_common_shift_right_circular(
 
     free(temp_buffer);
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*

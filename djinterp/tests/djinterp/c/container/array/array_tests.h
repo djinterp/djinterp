@@ -281,6 +281,9 @@ bool d_tests_array_run_memory_tests(
 bool d_tests_array_run_integration_tests(
     struct dj_test_suite* _suite
 );
+bool d_tests_array_run_empty_tests(
+    struct dj_test_suite* _suite
+);
 
 
 /******************************************************************************

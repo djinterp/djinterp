@@ -33,7 +33,7 @@ bool d_tests_array_free(
     d_test_suite_test(_suite, "array_free");
 
     // test freeing allocated array
-    arr = d_array_new(sizeof(int), 10);
+    (void)d_array_new(sizeof(int), 10, &arr);
 
     if (arr)
     {
@@ -73,7 +73,7 @@ bool d_tests_array_s_free(
     d_test_suite_test(_suite, "array_s_free");
 
     // test freeing allocated array
-    arr = d_array_s_new(sizeof(int), 10);
+    (void)d_array_s_new(sizeof(int), 10, &arr);
 
     if (arr)
     {

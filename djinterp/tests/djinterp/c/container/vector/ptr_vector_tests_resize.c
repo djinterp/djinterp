@@ -33,18 +33,19 @@ bool d_tests_ptr_vector_resize(
     /* test 1: NULL vector should fail */
     result = D_TEST_CHECK_MSG(_suite,
                               "resize_null_vector",
-                              d_ptr_vector_resize(NULL, 10) == D_FAILURE,
+                              d_container_code(d_ptr_vector_resize(NULL, 10)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     /* test 2: resize to larger (new elements NULL) */
-    vec = d_ptr_vector_new_from_args(2,
+    (void)d_ptr_vector_new_from_args(2,
+                                     &vec,
                                      &g_resize_test_values[0],
                                      &g_resize_test_values[1]);
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "resize_larger",
-                                  d_ptr_vector_resize(vec, 5) == D_SUCCESS && vec->count == 5 && vec->elements[0] == &g_resize_test_values[0] && vec->elements[1] == &g_resize_test_values[1],
+                                  d_container_ok(d_ptr_vector_resize(vec, 5)) && vec->count == 5 && vec->elements[0] == &g_resize_test_values[0] && vec->elements[1] == &g_resize_test_values[1],
                                   "Resize larger should preserve original elements") && result;
 
         all_null = true;
@@ -66,7 +67,8 @@ bool d_tests_ptr_vector_resize(
     }
 
     /* test 3: resize to smaller (truncates) */
-    vec = d_ptr_vector_new_from_args(5,
+    (void)d_ptr_vector_new_from_args(5,
+                                     &vec,
                                      &g_resize_test_values[0],
                                      &g_resize_test_values[1],
                                      &g_resize_test_values[2],
@@ -76,14 +78,15 @@ bool d_tests_ptr_vector_resize(
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "resize_smaller",
-                                  d_ptr_vector_resize(vec, 2) == D_SUCCESS && vec->count == 2 && vec->elements[0] == &g_resize_test_values[0] && vec->elements[1] == &g_resize_test_values[1],
+                                  d_container_ok(d_ptr_vector_resize(vec, 2)) && vec->count == 2 && vec->elements[0] == &g_resize_test_values[0] && vec->elements[1] == &g_resize_test_values[1],
                                   "Resize smaller should truncate") && result;
 
         d_ptr_vector_free(vec);
     }
 
     /* test 4: resize to zero */
-    vec = d_ptr_vector_new_from_args(3,
+    (void)d_ptr_vector_new_from_args(3,
+                                     &vec,
                                      &g_resize_test_values[0],
                                      &g_resize_test_values[1],
                                      &g_resize_test_values[2]);
@@ -91,7 +94,7 @@ bool d_tests_ptr_vector_resize(
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "resize_to_zero",
-                                  d_ptr_vector_resize(vec, 0) == D_SUCCESS && vec->count == 0,
+                                  d_container_ok(d_ptr_vector_resize(vec, 0)) && vec->count == 0,
                                   "Resize to zero should succeed") && result;
 
         d_ptr_vector_free(vec);
@@ -119,18 +122,19 @@ bool d_tests_ptr_vector_resize_fill(
     /* test 1: NULL vector should fail */
     result = D_TEST_CHECK_MSG(_suite,
                               "resize_fill_null_vector",
-                              d_ptr_vector_resize_fill(NULL, 10, fill_ptr) == D_FAILURE,
+                              d_container_code(d_ptr_vector_resize_fill(NULL, 10, fill_ptr)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     /* test 2: resize larger with fill value */
-    vec = d_ptr_vector_new_from_args(2,
+    (void)d_ptr_vector_new_from_args(2,
+                                     &vec,
                                      &g_resize_test_values[0],
                                      &g_resize_test_values[1]);
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "resize_fill_larger",
-                                  d_ptr_vector_resize_fill(vec, 5, fill_ptr) == D_SUCCESS && vec->count == 5 && vec->elements[0] == &g_resize_test_values[0] && vec->elements[1] == &g_resize_test_values[1],
+                                  d_container_ok(d_ptr_vector_resize_fill(vec, 5, fill_ptr)) && vec->count == 5 && vec->elements[0] == &g_resize_test_values[0] && vec->elements[1] == &g_resize_test_values[1],
                                   "Resize fill larger should preserve original") && result;
 
         all_match = true;
@@ -152,14 +156,15 @@ bool d_tests_ptr_vector_resize_fill(
     }
 
     /* test 3: resize with NULL fill value */
-    vec = d_ptr_vector_new_from_args(2,
+    (void)d_ptr_vector_new_from_args(2,
+                                     &vec,
                                      &g_resize_test_values[0],
                                      &g_resize_test_values[1]);
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "resize_fill_null_fill",
-                                  d_ptr_vector_resize_fill(vec, 5, NULL) == D_SUCCESS && vec->count == 5 && vec->elements[2] == NULL && vec->elements[3] == NULL && vec->elements[4] == NULL,
+                                  d_container_ok(d_ptr_vector_resize_fill(vec, 5, NULL)) && vec->count == 5 && vec->elements[2] == NULL && vec->elements[3] == NULL && vec->elements[4] == NULL,
                                   "Resize with NULL fill should work") && result;
 
         d_ptr_vector_free(vec);

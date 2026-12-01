@@ -24,6 +24,7 @@
 #include "../../memory/dmemory.h"
 #include "../container.h"
 #include "./vector_common.h"
+#include "../container_codes.h"  // dj_container_status_t
 
 
 #if D_ENV_PP_HAS_VARIADIC_MACROS
@@ -79,133 +80,145 @@ struct dj_vector
 // constructor functions
 // I.    creation and initialization
 // I.    creation and initialization
-struct dj_vector* d_vector_new(
+dj_container_status_t d_vector_new(
     size_t _element_size,
-    size_t _initial_capacity
+    size_t _initial_capacity,
+    struct dj_vector** _out
 );
-struct dj_vector* d_vector_new_default(
-    size_t _element_size
+dj_container_status_t d_vector_new_default(
+    size_t _element_size,
+    struct dj_vector** _out
 );
-struct dj_vector* d_vector_new_from_array(
+dj_container_status_t d_vector_new_from_array(
     size_t      _element_size,
     const void* _source,
-    size_t      _count
+    size_t      _count,
+    struct dj_vector** _out
 );
-struct dj_vector* d_vector_new_from_args(
+dj_container_status_t d_vector_new_from_args(
     size_t _element_size,
     size_t _arg_count,
+    struct dj_vector** _out,
     ...
 );
-struct dj_vector* d_vector_new_copy(
-    const struct dj_vector* _other
+dj_container_status_t d_vector_new_copy(
+    const struct dj_vector* _other,
+    struct dj_vector**      _out
 );
-struct dj_vector* d_vector_new_fill(
+dj_container_status_t d_vector_new_fill(
     size_t      _element_size,
     size_t      _count,
-    const void* _value
+    const void* _value,
+    struct dj_vector** _out
 );
 
 // II.   element access
-bool d_vector_push_back(
+dj_container_status_t d_vector_push_back(
     struct dj_vector* _vector,
     const void*       _value
 );
-bool d_vector_push_front(
+dj_container_status_t d_vector_push_front(
     struct dj_vector* _vector,
     const void*       _value
 );
-bool d_vector_pop_back(
+dj_container_status_t d_vector_pop_back(
     struct dj_vector* _vector,
     void*             _out_value
 );
-bool d_vector_pop_front(
+dj_container_status_t d_vector_pop_front(
     struct dj_vector* _vector,
     void*             _out_value
 );
-void* d_vector_at(
+dj_container_status_t d_vector_at(
     const struct dj_vector* _vector,
-    dj_index                _index
+    dj_index                _index,
+    void**                  _out
 );
-void* d_vector_front(
-    const struct dj_vector* _vector
+dj_container_status_t d_vector_front(
+    const struct dj_vector* _vector,
+    void**                  _out
 );
-void* d_vector_back(
-    const struct dj_vector* _vector
+dj_container_status_t d_vector_back(
+    const struct dj_vector* _vector,
+    void**                  _out
 );
-void* d_vector_data(
-    const struct dj_vector* _vector
+dj_container_status_t d_vector_data(
+    const struct dj_vector* _vector,
+    void**                  _out
 );
-bool d_vector_get(
+dj_container_status_t d_vector_get(
     const struct dj_vector* _vector,
     dj_index                _index,
     void*                   _out_value
 );
-bool d_vector_set(
+dj_container_status_t d_vector_set(
     struct dj_vector* _vector,
     dj_index          _index,
     const void*       _value
 );
 
 // III.  insertion and removal
-bool d_vector_insert_element(
+dj_container_status_t d_vector_insert_element(
     struct dj_vector* _vector,
     dj_index          _index,
     const void*       _value
 );
-bool d_vector_insert_elements(
+dj_container_status_t d_vector_insert_elements(
     struct dj_vector* _vector,
     dj_index          _index,
     const void*       _source,
     size_t            _count
 );
-bool d_vector_erase(
+dj_container_status_t d_vector_erase(
     struct dj_vector* _vector,
     dj_index          _index
 );
-bool d_vector_erase_range(
+dj_container_status_t d_vector_erase_range(
     struct dj_vector* _vector,
     dj_index          _start,
     dj_index          _end
 );
-bool d_vector_append_element(
+dj_container_status_t d_vector_append_element(
     struct dj_vector* _vector,
     const void*       _element
 );
-bool d_vector_append_elements(
+dj_container_status_t d_vector_append_elements(
     struct dj_vector* _vector,
     const void*       _source,
     size_t            _count
 );
-bool d_vector_append_vector(
+dj_container_status_t d_vector_append_vector(
     struct dj_vector*       _destination,
     const struct dj_vector* _source
 );
-bool d_vector_prepend_element(
+dj_container_status_t d_vector_prepend_element(
     struct dj_vector* _vector,
     const void*       _element
 );
-bool d_vector_prepend_elements(
+dj_container_status_t d_vector_prepend_elements(
     struct dj_vector* _vector,
     const void*       _source,
     size_t            _count
 );
-bool d_vector_prepend_vector(
+dj_container_status_t d_vector_prepend_vector(
     struct dj_vector*       _destination,
     const struct dj_vector* _source
 );
 
 // IV.   search
-ssize_t d_vector_find(
+dj_container_status_t d_vector_find(
     const struct dj_vector* _vector,
     const void*             _value,
-    fn_comparator           _comparator
+    fn_comparator           _comparator,
+    size_t*                 _out
 );
-ssize_t d_vector_find_last(
+dj_container_status_t d_vector_find_last(
     const struct dj_vector* _vector,
     const void*             _value,
-    fn_comparator           _comparator
+    fn_comparator           _comparator,
+    size_t*                 _out
 );
-bool d_vector_contains(
+dj_container_status_t d_vector_contains(
     const struct dj_vector* _vector,
     const void*             _value,
     fn_comparator           _comparator
@@ -217,14 +230,14 @@ size_t d_vector_count_value(
 );
 
 // V.    capacity and state queries
-bool d_vector_ensure_capacity(
+dj_container_status_t d_vector_ensure_capacity(
     struct dj_vector* _vector,
     size_t            _required
 );
-bool d_vector_is_empty(
+dj_container_status_t d_vector_is_empty(
     const struct dj_vector* _vector
 );
-bool d_vector_is_full(
+dj_container_status_t d_vector_is_full(
     const struct dj_vector* _vector
 );
 size_t d_vector_size(
@@ -238,34 +251,34 @@ size_t d_vector_element_size(
 );
 
 // VI.   mutation and reordering
-bool d_vector_reserve(
+dj_container_status_t d_vector_reserve(
     struct dj_vector* _vector,
     size_t            _new_capacity
 );
-bool d_vector_grow(
+dj_container_status_t d_vector_grow(
     struct dj_vector* _vector
 );
-bool d_vector_maybe_shrink(
+dj_container_status_t d_vector_maybe_shrink(
     struct dj_vector* _vector
 );
 void d_vector_clear(
     struct dj_vector* _vector
 );
-bool d_vector_resize(
+dj_container_status_t d_vector_resize(
     struct dj_vector* _vector,
     size_t            _new_count
 );
-bool d_vector_resize_fill(
+dj_container_status_t d_vector_resize_fill(
     struct dj_vector* _vector,
     size_t            _new_count,
     const void*       _fill_value
 );
-bool d_vector_swap(
+dj_container_status_t d_vector_swap(
     struct dj_vector* _vector,
     dj_index          _index_a,
     dj_index          _index_b
 );
-bool d_vector_reverse(
+dj_container_status_t d_vector_reverse(
     struct dj_vector* _vector
 );
 void d_vector_sort(
@@ -274,10 +287,10 @@ void d_vector_sort(
 );
 
 // VII.  conversion and reporting
-bool d_vector_shrink_to_fit(
+dj_container_status_t d_vector_shrink_to_fit(
     struct dj_vector* _vector
 );
-bool d_vector_copy_to(
+dj_container_status_t d_vector_copy_to(
     const struct dj_vector* _vector,
     void*                   _destination,
     size_t                  _dest_capacity

@@ -34,17 +34,18 @@ bool d_tests_circular_array_get(
     struct dj_circular_array*  arr;
     int                       values[] = {10, 20, 30, 40, 50};
     int*                      elem;
+    void*                     got;
 
     d_test_suite_test(_suite, "circular_array_get");
 
     result = true;
 
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
         // test 1: get on empty array
-        elem = (int*)d_circular_array_get(arr, 0);
+        (void)d_circular_array_get(arr, 0, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "get_empty",
                                   elem == NULL,
@@ -57,39 +58,39 @@ bool d_tests_circular_array_get(
         }
 
         // test 2: get with valid positive index
-        elem = (int*)d_circular_array_get(arr, 0);
+        (void)d_circular_array_get(arr, 0, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "get_index_0",
                                   elem != NULL && *elem == 10,
                                   "Get index 0 should return first element") && result;
 
-        elem = (int*)d_circular_array_get(arr, 2);
+        (void)d_circular_array_get(arr, 2, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "get_index_2",
                                   elem != NULL && *elem == 30,
                                   "Get index 2 should return third element") && result;
 
         // test 3: get with negative index
-        elem = (int*)d_circular_array_get(arr, -1);
+        (void)d_circular_array_get(arr, -1, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "get_negative_1",
                                   elem != NULL && *elem == 30,
                                   "Get index -1 should return last element") && result;
 
-        elem = (int*)d_circular_array_get(arr, -3);
+        (void)d_circular_array_get(arr, -3, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "get_negative_3",
                                   elem != NULL && *elem == 10,
                                   "Get index -3 should return first element") && result;
 
         // test 4: out of bounds returns NULL
-        elem = (int*)d_circular_array_get(arr, 5);
+        (void)d_circular_array_get(arr, 5, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "get_out_of_bounds",
                                   elem == NULL,
                                   "Get out of bounds should return NULL") && result;
 
-        elem = (int*)d_circular_array_get(arr, -10);
+        (void)d_circular_array_get(arr, -10, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "get_negative_out_of_bounds",
                                   elem == NULL,
@@ -99,7 +100,7 @@ bool d_tests_circular_array_get(
     }
 
     // test 5: get with wraparound
-    arr = d_circular_array_new(3, sizeof(int));
+    (void)d_circular_array_new(3, sizeof(int), &arr);
 
     if (arr)
     {
@@ -110,7 +111,7 @@ bool d_tests_circular_array_get(
         }
         // Physical: [10, 20, 30], head=0, tail=0, count=3
 
-        d_circular_array_pop(arr);
+        (void)d_circular_array_pop(arr, &got);
         // Physical: [10, 20, 30], head=1, tail=0, count=2
         // Logical: 20, 30
 
@@ -118,13 +119,13 @@ bool d_tests_circular_array_get(
         // Physical: [40, 20, 30], head=1, tail=1, count=3
         // Logical: 20, 30, 40
 
-        elem = (int*)d_circular_array_get(arr, 0);
+        (void)d_circular_array_get(arr, 0, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "get_wraparound_0",
                                   elem != NULL && *elem == 20,
                                   "Get with wraparound should return correct element") && result;
 
-        elem = (int*)d_circular_array_get(arr, 2);
+        (void)d_circular_array_get(arr, 2, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "get_wraparound_2",
                                   elem != NULL && *elem == 40,
@@ -134,7 +135,7 @@ bool d_tests_circular_array_get(
     }
 
     // test 6: NULL array
-    elem = (int*)d_circular_array_get(NULL, 0);
+    (void)d_circular_array_get(NULL, 0, (void**)&elem);
     result = D_TEST_CHECK_MSG(_suite,
                               "get_null_array",
                               elem == NULL,
@@ -167,14 +168,14 @@ bool d_tests_circular_array_set(
 
     result = true;
 
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
         // test 1: set on empty array
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_empty",
-                                  d_circular_array_set(arr, 0, &new_value) == false,
+                                  d_container_code(d_circular_array_set(arr, 0, &new_value)) == D_CONTAINER_STATUS_INDEX_RANGE,
                                   "Set on empty array should fail") && result;
 
         // add elements
@@ -186,10 +187,10 @@ bool d_tests_circular_array_set(
         // test 2: set with valid index
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_valid_index",
-                                  d_circular_array_set(arr, 1, &new_value) == true,
+                                  d_container_ok(d_circular_array_set(arr, 1, &new_value)),
                                   "Set with valid index should succeed") && result;
 
-        elem = (int*)d_circular_array_get(arr, 1);
+        (void)d_circular_array_get(arr, 1, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_verify",
                                   elem != NULL && *elem == 99,
@@ -199,10 +200,10 @@ bool d_tests_circular_array_set(
         new_value = 77;
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_negative_index",
-                                  d_circular_array_set(arr, -1, &new_value) == true,
+                                  d_container_ok(d_circular_array_set(arr, -1, &new_value)),
                                   "Set with negative index should succeed") && result;
 
-        elem = (int*)d_circular_array_get(arr, -1);
+        (void)d_circular_array_get(arr, -1, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_negative_verify",
                                   elem != NULL && *elem == 77,
@@ -211,7 +212,7 @@ bool d_tests_circular_array_set(
         // test 4: set out of bounds
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_out_of_bounds",
-                                  d_circular_array_set(arr, 10, &new_value) == false,
+                                  d_container_code(d_circular_array_set(arr, 10, &new_value)) == D_CONTAINER_STATUS_INDEX_RANGE,
                                   "Set out of bounds should fail") && result;
 
         d_circular_array_free(arr);
@@ -220,7 +221,7 @@ bool d_tests_circular_array_set(
     // test 5: NULL array
     result = D_TEST_CHECK_MSG(_suite,
                               "set_null_array",
-                              d_circular_array_set(NULL, 0, &new_value) == false,
+                              d_container_code(d_circular_array_set(NULL, 0, &new_value)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "Set on NULL array should fail") && result;
 
     return result;
@@ -243,17 +244,18 @@ bool d_tests_circular_array_front(
     struct dj_circular_array*  arr;
     int                       values[] = {100, 200, 300};
     int*                      elem;
+    void*                     got;
 
     d_test_suite_test(_suite, "circular_array_front");
 
     result = true;
 
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
         // test 1: front on empty array
-        elem = (int*)d_circular_array_front(arr);
+        (void)d_circular_array_front(arr, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "front_empty",
                                   elem == NULL,
@@ -266,7 +268,7 @@ bool d_tests_circular_array_front(
         }
 
         // test 2: front returns first element
-        elem = (int*)d_circular_array_front(arr);
+        (void)d_circular_array_front(arr, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "front_value",
                                   elem != NULL && *elem == 100,
@@ -274,7 +276,7 @@ bool d_tests_circular_array_front(
 
         // test 3: front doesn't modify array
         size_t count_before = arr->count;
-        d_circular_array_front(arr);
+        (void)d_circular_array_front(arr, &got);
         result = D_TEST_CHECK_MSG(_suite,
                                   "front_no_modify",
                                   arr->count == count_before,
@@ -284,7 +286,7 @@ bool d_tests_circular_array_front(
     }
 
     // test 4: NULL array
-    elem = (int*)d_circular_array_front(NULL);
+    (void)d_circular_array_front(NULL, (void**)&elem);
     result = D_TEST_CHECK_MSG(_suite,
                               "front_null",
                               elem == NULL,
@@ -310,17 +312,18 @@ bool d_tests_circular_array_back(
     struct dj_circular_array*  arr;
     int                       values[] = {100, 200, 300, 400};
     int*                      elem;
+    void*                     got;
 
     d_test_suite_test(_suite, "circular_array_back");
 
     result = true;
 
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
         // test 1: back on empty array
-        elem = (int*)d_circular_array_back(arr);
+        (void)d_circular_array_back(arr, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "back_empty",
                                   elem == NULL,
@@ -333,7 +336,7 @@ bool d_tests_circular_array_back(
         }
 
         // test 2: back returns last element
-        elem = (int*)d_circular_array_back(arr);
+        (void)d_circular_array_back(arr, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "back_value",
                                   elem != NULL && *elem == 300,
@@ -343,7 +346,7 @@ bool d_tests_circular_array_back(
     }
 
     // test 3: back with wraparound
-    arr = d_circular_array_new(3, sizeof(int));
+    (void)d_circular_array_new(3, sizeof(int), &arr);
 
     if (arr)
     {
@@ -352,10 +355,10 @@ bool d_tests_circular_array_back(
             d_circular_array_push(arr, &values[i]);
         }
 
-        d_circular_array_pop(arr);
+        (void)d_circular_array_pop(arr, &got);
         d_circular_array_push(arr, &values[3]);
 
-        elem = (int*)d_circular_array_back(arr);
+        (void)d_circular_array_back(arr, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "back_wraparound",
                                   elem != NULL && *elem == 400,
@@ -365,7 +368,7 @@ bool d_tests_circular_array_back(
     }
 
     // test 4: NULL array
-    elem = (int*)d_circular_array_back(NULL);
+    (void)d_circular_array_back(NULL, (void**)&elem);
     result = D_TEST_CHECK_MSG(_suite,
                               "back_null",
                               elem == NULL,
@@ -391,17 +394,18 @@ bool d_tests_circular_array_peek(
     struct dj_circular_array*  arr;
     int                       values[] = {100, 200, 300};
     int*                      elem;
+    void*                     got;
 
     d_test_suite_test(_suite, "circular_array_peek");
 
     result = true;
 
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
         // test 1: peek on empty array
-        elem = (int*)d_circular_array_peek(arr);
+        (void)d_circular_array_peek(arr, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "peek_empty",
                                   elem == NULL,
@@ -414,7 +418,7 @@ bool d_tests_circular_array_peek(
         }
 
         // test 2: peek returns front element
-        elem = (int*)d_circular_array_peek(arr);
+        (void)d_circular_array_peek(arr, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "peek_value",
                                   elem != NULL && *elem == 100,
@@ -423,7 +427,7 @@ bool d_tests_circular_array_peek(
         // test 3: peek doesn't modify array
         size_t count_before = arr->count;
         size_t head_before = arr->head;
-        d_circular_array_peek(arr);
+        (void)d_circular_array_peek(arr, &got);
         result = D_TEST_CHECK_MSG(_suite,
                                   "peek_no_modify",
                                   arr->count == count_before && arr->head == head_before,
@@ -433,7 +437,7 @@ bool d_tests_circular_array_peek(
     }
 
     // test 4: NULL array
-    elem = (int*)d_circular_array_peek(NULL);
+    (void)d_circular_array_peek(NULL, (void**)&elem);
     result = D_TEST_CHECK_MSG(_suite,
                               "peek_null",
                               elem == NULL,
@@ -459,17 +463,18 @@ bool d_tests_circular_array_peek_back(
     struct dj_circular_array*  arr;
     int                       values[] = {100, 200, 300};
     int*                      elem;
+    void*                     got;
 
     d_test_suite_test(_suite, "circular_array_peek_back");
 
     result = true;
 
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
 
     if (arr)
     {
         // test 1: peek_back on empty array
-        elem = (int*)d_circular_array_peek_back(arr);
+        (void)d_circular_array_peek_back(arr, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "peek_back_empty",
                                   elem == NULL,
@@ -482,7 +487,7 @@ bool d_tests_circular_array_peek_back(
         }
 
         // test 2: peek_back returns last element
-        elem = (int*)d_circular_array_peek_back(arr);
+        (void)d_circular_array_peek_back(arr, (void**)&elem);
         result = D_TEST_CHECK_MSG(_suite,
                                   "peek_back_value",
                                   elem != NULL && *elem == 300,
@@ -490,7 +495,7 @@ bool d_tests_circular_array_peek_back(
 
         // test 3: peek_back doesn't modify array
         size_t count_before = arr->count;
-        d_circular_array_peek_back(arr);
+        (void)d_circular_array_peek_back(arr, &got);
         result = D_TEST_CHECK_MSG(_suite,
                                   "peek_back_no_modify",
                                   arr->count == count_before,
@@ -500,7 +505,7 @@ bool d_tests_circular_array_peek_back(
     }
 
     // test 4: NULL array
-    elem = (int*)d_circular_array_peek_back(NULL);
+    (void)d_circular_array_peek_back(NULL, (void**)&elem);
     result = D_TEST_CHECK_MSG(_suite,
                               "peek_back_null",
                               elem == NULL,

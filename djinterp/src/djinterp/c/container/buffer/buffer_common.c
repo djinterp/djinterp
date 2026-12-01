@@ -121,11 +121,11 @@ Parameter(s):
   _initial_capacity: desired initial capacity; defaults to
                      D_BUFFER_DEFAULT_CAPACITY if 0.
 Return:
-  A boolean value corresponding to either:
-  - true, if initialization succeeded, or
-  - false, if allocation failed or parameters are invalid.
+  D_CONTAINER_STATUS_OK if initialization succeeded; NULL_ARGUMENT if
+  _destination, _count or _capacity is NULL; INVALID_ARGUMENT if
+  _element_size is 0; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_buffer_common_init_sized(
+dj_container_status_t d_buffer_common_init_sized(
     void**  _destination,
     size_t* _count,
     size_t* _capacity,
@@ -133,15 +133,20 @@ bool d_buffer_common_init_sized(
     size_t  _initial_capacity
 )
 {
-    size_t cap;
+    dj_container_status_t status;
+    size_t                cap;
 
     // validate parameters
     if ( (!_destination) ||
-         (!_count)       ||
-         (!_capacity)    ||
-         (!_element_size) )
+         (!_count) ||
+         (!_capacity) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     // default capacity
@@ -153,18 +158,18 @@ bool d_buffer_common_init_sized(
     }
 
     // allocate
-    *(_destination) = d_buffer_common_alloc(_element_size, cap);
+    status = d_buffer_common_alloc(_element_size, cap, _destination);
 
     // ensure that memory allocation was successful
-    if (!*(_destination))
+    if (d_container_failed(status))
     {
-        return false;
+        return status;
     }
 
     *(_count)    = 0;
     *(_capacity) = cap;
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -180,11 +185,11 @@ Parameter(s):
   _source_count:   number of elements in source.
   _extra_capacity: additional capacity beyond source count.
 Return:
-  A boolean value corresponding to either:
-  - true, if initialization succeeded, or
-  - false, if allocation failed or parameters are invalid.
+  D_CONTAINER_STATUS_OK if initialization succeeded; NULL_ARGUMENT if
+  _destination, _count, _capacity or _source is NULL; INVALID_ARGUMENT if
+  _element_size is 0; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_buffer_common_init_from_data(
+dj_container_status_t d_buffer_common_init_from_data(
     void**      _destination,
     size_t*     _count,
     size_t*     _capacity,
@@ -194,22 +199,27 @@ bool d_buffer_common_init_from_data(
     size_t      _extra_capacity
 )
 {
-    size_t total;
+    dj_container_status_t status;
+    size_t                total;
 
     // validate parameters
     if ( (!_destination) ||
-         (!_count)       ||
-         (!_capacity)    ||
-         (!_element_size) )
+         (!_count) ||
+         (!_capacity) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     // validate source
     if ( (!_source) &&
          (_source_count > 0) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     // calculate total capacity
@@ -221,12 +231,12 @@ bool d_buffer_common_init_from_data(
     }
 
     // allocate
-    *(_destination) = d_buffer_common_alloc(_element_size, total);
+    status = d_buffer_common_alloc(_element_size, total, _destination);
 
     // ensure that memory allocation was successful
-    if (!*(_destination))
+    if (d_container_failed(status))
     {
-        return false;
+        return status;
     }
 
     // copy source data
@@ -238,7 +248,7 @@ bool d_buffer_common_init_from_data(
     *(_count)    = _source_count;
     *(_capacity) = total;
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -253,11 +263,11 @@ Parameter(s):
   _arg_count:    number of variadic arguments.
   _args:         va_list of element pointers.
 Return:
-  A boolean value corresponding to either:
-  - true, if initialization succeeded, or
-  - false, if allocation failed or parameters are invalid.
+  D_CONTAINER_STATUS_OK if initialization succeeded; NULL_ARGUMENT if
+  _destination, _count or _capacity is NULL; INVALID_ARGUMENT if
+  _element_size is 0; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_buffer_common_init_from_args(
+dj_container_status_t d_buffer_common_init_from_args(
     void**  _destination,
     size_t* _count,
     size_t* _capacity,
@@ -266,17 +276,22 @@ bool d_buffer_common_init_from_args(
     va_list _args
 )
 {
-    size_t cap;
-    size_t i;
-    void*  arg;
+    dj_container_status_t status;
+    size_t                cap;
+    size_t                i;
+    void*                 arg;
 
     // validate parameters
     if ( (!_destination) ||
-         (!_count)       ||
-         (!_capacity)    ||
-         (!_element_size) )
+         (!_count) ||
+         (!_capacity) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     // calculate capacity
@@ -285,12 +300,12 @@ bool d_buffer_common_init_from_args(
               : D_BUFFER_DEFAULT_CAPACITY;
 
     // allocate
-    *(_destination) = d_buffer_common_alloc(_element_size, cap);
+    status = d_buffer_common_alloc(_element_size, cap, _destination);
 
     // ensure that memory allocation was successful
-    if (!*(_destination))
+    if (d_container_failed(status))
     {
-        return false;
+        return status;
     }
 
     // copy each argument
@@ -308,7 +323,7 @@ bool d_buffer_common_init_from_args(
     *(_count)    = _arg_count;
     *(_capacity) = cap;
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -323,11 +338,11 @@ Parameter(s):
   _source:       pointer to source data.
   _source_count: number of elements in source.
 Return:
-  A boolean value corresponding to either:
-  - true, if initialization succeeded, or
-  - false, if allocation failed or parameters are invalid.
+  D_CONTAINER_STATUS_OK if initialization succeeded; NULL_ARGUMENT if a
+  required pointer is NULL; INVALID_ARGUMENT if an argument is outside its
+  domain; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_buffer_common_init_copy(
+dj_container_status_t d_buffer_common_init_copy(
     void**      _destination,
     size_t*     _count,
     size_t*     _capacity,
@@ -357,11 +372,11 @@ Parameter(s):
   _size:         number of copies to make.
   _value:        pointer to the value to replicate.
 Return:
-  A boolean value corresponding to either:
-  - true, if initialization succeeded, or
-  - false, if allocation failed or parameters are invalid.
+  D_CONTAINER_STATUS_OK if initialization succeeded; NULL_ARGUMENT if
+  _destination, _count, _capacity or _value is NULL; INVALID_ARGUMENT if
+  _element_size is 0; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_buffer_common_init_fill(
+dj_container_status_t d_buffer_common_init_fill(
     void**      _destination,
     size_t*     _count,
     size_t*     _capacity,
@@ -370,17 +385,26 @@ bool d_buffer_common_init_fill(
     const void* _value
 )
 {
-    size_t cap;
-    size_t i;
+    dj_container_status_t status;
+    size_t                cap;
+    size_t                i;
 
     // validate parameters
     if ( (!_destination) ||
-         (!_count)       ||
-         (!_capacity)    ||
-         (_element_size == 0) ||
-         (!_value) )
+         (!_count) ||
+         (!_capacity) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (_element_size == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    if (!_value)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     // calculate capacity
@@ -389,12 +413,12 @@ bool d_buffer_common_init_fill(
               : D_BUFFER_DEFAULT_CAPACITY;
 
     // allocate
-    *(_destination) = d_buffer_common_alloc(_element_size, cap);
+    status = d_buffer_common_alloc(_element_size, cap, _destination);
 
     // ensure that memory allocation was successful
-    if (!*(_destination))
+    if (d_container_failed(status))
     {
-        return false;
+        return status;
     }
 
     // fill with copies of _value
@@ -410,7 +434,7 @@ bool d_buffer_common_init_fill(
     *(_count)    = _size;
     *(_capacity) = cap;
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -425,21 +449,33 @@ d_buffer_common_alloc
 Parameter(s):
   _element_size: size of each element in bytes.
   _capacity:     number of elements to allocate.
+  _out:          receives the result; must not be NULL.
 Return:
-  A pointer to the allocated memory, or NULL on failure.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the allocated memory;
+  NULL_ARGUMENT if _out is NULL; INVALID_ARGUMENT if _element_size is 0 or
+  _capacity is 0; OVERFLOW if a size computed from a count does not fit. On a
+  failure, *_out is NULL.
 */
-void* d_buffer_common_alloc(
+dj_container_status_t d_buffer_common_alloc(
     size_t _element_size,
-    size_t _capacity
+    size_t _capacity,
+    void** _out
 )
 {
     void* mem;
+
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
 
     // validate parameters
     if ( (_element_size == 0) ||
          (_capacity == 0) )
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     size_t bytes = 0;
@@ -447,7 +483,7 @@ void* d_buffer_common_alloc(
     // a size that wraps would allocate less than the capacity promises
     if (d_ckd_mul(&bytes, _capacity, _element_size))
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     // allocate
@@ -460,7 +496,9 @@ void* d_buffer_common_alloc(
         d_memset(mem, 0, (_capacity * _element_size));
     }
 
-    return mem;
+    *_out = mem;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -511,12 +549,12 @@ Parameter(s):
   _element_size:      size of each element in bytes.
   _required_capacity: minimum required capacity.
 Return:
-  A boolean value corresponding to either:
-  - true, if the capacity is sufficient or reallocation succeeded, or
-  - false, if parameters are invalid, the bytes needed do not fit in a
-    size_t, or reallocation failed.
+  D_CONTAINER_STATUS_OK if the capacity is sufficient; NULL_ARGUMENT if
+  _elements or _capacity is NULL; INVALID_ARGUMENT if _element_size is 0;
+  NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a count
+  does not fit.
 */
-bool d_buffer_common_ensure_capacity(
+dj_container_status_t d_buffer_common_ensure_capacity(
     void**  _elements,
     size_t* _capacity,
     size_t  _element_size,
@@ -528,16 +566,20 @@ bool d_buffer_common_ensure_capacity(
 
     // validate parameters
     if ( (!_elements) ||
-         (!_capacity) ||
-         (!_element_size) )
+         (!_capacity) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     // already have enough capacity
     if (*(_capacity) >= _required_capacity)
     {
-        return true;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     // calculate new capacity
@@ -548,7 +590,7 @@ bool d_buffer_common_ensure_capacity(
     // a size that wraps would shrink the buffer it grows
     if (d_ckd_mul(&bytes, new_cap, _element_size))
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     // reallocate
@@ -557,7 +599,7 @@ bool d_buffer_common_ensure_capacity(
     // ensure that memory reallocation was successful
     if (!new_mem)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     // zero-initialize new space
@@ -568,7 +610,7 @@ bool d_buffer_common_ensure_capacity(
     *(_elements) = new_mem;
     *(_capacity) = new_cap;
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -581,12 +623,11 @@ Parameter(s):
   _element_size: size of each element in bytes.
   _count:        current number of elements.
 Return:
-  A boolean value corresponding to either:
-  - true, if the resize succeeded, or
-  - false, if parameters are invalid, the bytes needed do not fit in a
-    size_t, or reallocation failed.
+  D_CONTAINER_STATUS_OK if the resize succeeded; NULL_ARGUMENT if _elements
+  or _capacity is NULL; INVALID_ARGUMENT if _element_size is 0; NO_MEMORY if
+  an allocation fails; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_buffer_common_resize_to_fit(
+dj_container_status_t d_buffer_common_resize_to_fit(
     void**  _elements,
     size_t* _capacity,
     size_t  _element_size,
@@ -597,10 +638,14 @@ bool d_buffer_common_resize_to_fit(
 
     // validate parameters
     if ( (!_elements) ||
-         (!_capacity) ||
-         (!_element_size) )
+         (!_capacity) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     // handle empty buffer
@@ -611,13 +656,13 @@ bool d_buffer_common_resize_to_fit(
         *(_elements) = NULL;
         *(_capacity) = 0;
 
-        return true;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     // already the right size
     if (*(_capacity) == _count)
     {
-        return true;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     size_t bytes = 0;
@@ -626,7 +671,7 @@ bool d_buffer_common_resize_to_fit(
     // corrupt count
     if (d_ckd_mul(&bytes, _count, _element_size))
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     // reallocate
@@ -635,13 +680,13 @@ bool d_buffer_common_resize_to_fit(
     // ensure that memory reallocation was successful
     if (!new_mem)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     *(_elements) = new_mem;
     *(_capacity) = _count;
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -658,28 +703,49 @@ Parameter(s):
   _count:        number of occupied elements.
   _element_size: size of each element in bytes.
   _index:        index of the desired element.
+  _out:          receives the result; must not be NULL.
 Return:
-  A pointer to the element, or NULL if out of bounds or parameters are
-invalid.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the element; NULL_ARGUMENT if
+  _elements or _out is NULL; INVALID_ARGUMENT if _element_size is 0;
+  INDEX_RANGE if an index or a range is past the end. On a failure, *_out is
+  NULL.
 */
-void* d_buffer_common_get_element(
+dj_container_status_t d_buffer_common_get_element(
     const void* _elements,
     size_t      _count,
     size_t      _element_size,
-    dj_index    _index
+    dj_index    _index,
+    void**      _out
 )
 {
-    // validate parameters
-    if ( (!_elements)         ||
-         (_element_size == 0) ||
-         ((size_t)_index >= _count) )
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    return d_internal_buffer_common_element_at(_elements,
+    *_out = NULL;
+
+    // validate parameters
+    if (!_elements)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (_element_size == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    if ((size_t)_index >= _count)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
+    }
+
+    *_out = d_internal_buffer_common_element_at(_elements,
                                                (size_t)_index,
                                                _element_size);
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -693,11 +759,11 @@ Parameter(s):
   _index:        index of the element to set.
   _value:        pointer to the new value.
 Return:
-  A boolean value corresponding to either:
-  - true, if the element was set successfully, or
-  - false, if out of bounds or parameters are invalid.
+  D_CONTAINER_STATUS_OK if the element was set successfully; NULL_ARGUMENT if
+  _elements or _value is NULL; INVALID_ARGUMENT if _element_size is 0;
+  INDEX_RANGE if an index or a range is past the end.
 */
-bool d_buffer_common_set_element(
+dj_container_status_t d_buffer_common_set_element(
     void*       _elements,
     size_t      _count,
     size_t      _element_size,
@@ -706,12 +772,20 @@ bool d_buffer_common_set_element(
 )
 {
     // validate parameters
-    if ( (!_elements)         ||
-         (!_value)            ||
-         (_element_size == 0) ||
-         ((size_t)_index >= _count) )
+    if ( (!_elements) ||
+         (!_value) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (_element_size == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    if ((size_t)_index >= _count)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     d_memcpy(d_internal_buffer_common_element_at(_elements,
@@ -720,7 +794,7 @@ bool d_buffer_common_set_element(
              _value,
              _element_size);
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -731,25 +805,46 @@ Parameter(s):
   _elements:     pointer to the buffer data.
   _count:        number of occupied elements.
   _element_size: size of each element in bytes.
+  _out:          receives the result; must not be NULL.
 Return:
-  A pointer to the first element, or NULL if empty or parameters are
-invalid.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the first element;
+  NULL_ARGUMENT if _elements or _out is NULL; INVALID_ARGUMENT if
+  _element_size is 0; EMPTY if there is no element to give back. On a
+  failure, *_out is NULL.
 */
-void* d_buffer_common_peek_front(
+dj_container_status_t d_buffer_common_peek_front(
     const void* _elements,
     size_t      _count,
-    size_t      _element_size
+    size_t      _element_size,
+    void**      _out
 )
 {
-    // validate parameters
-    if ( (!_elements)  ||
-         (_count == 0) ||
-         (!_element_size) )
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    return (void*)_elements;
+    *_out = NULL;
+
+    // validate parameters
+    if (!_elements)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (_count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_EMPTY);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    *_out = (void*)_elements;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -760,27 +855,48 @@ Parameter(s):
   _elements:     pointer to the buffer data.
   _count:        number of occupied elements.
   _element_size: size of each element in bytes.
+  _out:          receives the result; must not be NULL.
 Return:
-  A pointer to the last element, or NULL if empty or parameters are
-invalid.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the last element;
+  NULL_ARGUMENT if _elements or _out is NULL; INVALID_ARGUMENT if
+  _element_size is 0; EMPTY if there is no element to give back. On a
+  failure, *_out is NULL.
 */
-void* d_buffer_common_peek_back(
+dj_container_status_t d_buffer_common_peek_back(
     const void* _elements,
     size_t      _count,
-    size_t      _element_size
+    size_t      _element_size,
+    void**      _out
 )
 {
-    // validate parameters
-    if ( (!_elements)  ||
-         (_count == 0) ||
-         (!_element_size) )
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    return d_internal_buffer_common_element_at(_elements,
+    *_out = NULL;
+
+    // validate parameters
+    if (!_elements)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (_count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_EMPTY);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    *_out = d_internal_buffer_common_element_at(_elements,
                                                (_count - 1),
                                                _element_size);
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -799,11 +915,11 @@ Parameter(s):
   _element_size: size of each element in bytes.
   _value:        pointer to the value to append.
 Return:
-  A boolean value corresponding to either:
-  - true, if the element was appended successfully, or
-  - false, if capacity is insufficient or parameters are invalid.
+  D_CONTAINER_STATUS_OK if the element was appended; NULL_ARGUMENT if
+  _elements, _count or _value is NULL; INVALID_ARGUMENT if _element_size is
+  0; FULL if there is no room, and the capacity is fixed.
 */
-bool d_buffer_common_append_element(
+dj_container_status_t d_buffer_common_append_element(
     void*       _elements,
     size_t*     _count,
     size_t      _capacity,
@@ -813,17 +929,21 @@ bool d_buffer_common_append_element(
 {
     // validate parameters
     if ( (!_elements) ||
-         (!_count)    ||
-         (!_value)    ||
-         (!_element_size) )
+         (!_count) ||
+         (!_value) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     // check capacity
     if (*(_count) >= _capacity)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_FULL);
     }
 
     // copy element
@@ -835,7 +955,7 @@ bool d_buffer_common_append_element(
 
     ++(*(_count));
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -850,11 +970,11 @@ Parameter(s):
   _data:         pointer to the data to append.
   _data_count:   number of elements to append.
 Return:
-  A boolean value corresponding to either:
-  - true, if the data was appended successfully, or
-  - false, if capacity is insufficient or parameters are invalid.
+  D_CONTAINER_STATUS_OK if the data was appended; NULL_ARGUMENT if _elements,
+  _count or _data is NULL; INVALID_ARGUMENT if _element_size is 0; FULL if
+  there is no room, and the capacity is fixed.
 */
-bool d_buffer_common_append_data(
+dj_container_status_t d_buffer_common_append_data(
     void*       _elements,
     size_t*     _count,
     size_t      _capacity,
@@ -865,17 +985,22 @@ bool d_buffer_common_append_data(
 {
     // validate parameters
     if ( (!_elements) ||
-         (!_count)    ||
-         (!_data)     ||
-         (!_element_size) )
+         (!_count) ||
+         (!_data) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    // check capacity
-    if ( (*(_count)+_data_count) > _capacity)
+    if (!_element_size)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    // check capacity, without a sum that could wrap
+    if ( (*(_count) > _capacity) ||
+         (_data_count > (_capacity - *(_count))) )
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_FULL);
     }
 
     // copy data
@@ -887,7 +1012,7 @@ bool d_buffer_common_append_data(
 
     *(_count) += _data_count;
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -901,11 +1026,11 @@ Parameter(s):
   _element_size: size of each element in bytes.
   _value:        pointer to the value to prepend.
 Return:
-  A boolean value corresponding to either:
-  - true, if the element was prepended successfully, or
-  - false, if capacity is insufficient or parameters are invalid.
+  D_CONTAINER_STATUS_OK if the element was prepended; NULL_ARGUMENT if
+  _elements, _count or _value is NULL; INVALID_ARGUMENT if _element_size is
+  0; FULL if there is no room, and the capacity is fixed.
 */
-bool d_buffer_common_prepend_element(
+dj_container_status_t d_buffer_common_prepend_element(
     void*       _elements,
     size_t*     _count,
     size_t      _capacity,
@@ -915,17 +1040,21 @@ bool d_buffer_common_prepend_element(
 {
     // validate parameters
     if ( (!_elements) ||
-         (!_count)    ||
-         (!_value)    ||
-         (!_element_size) )
+         (!_count) ||
+         (!_value) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     // check capacity
     if (*(_count) >= _capacity)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_FULL);
     }
 
     // shift existing elements
@@ -940,7 +1069,7 @@ bool d_buffer_common_prepend_element(
 
     ++(*(_count));
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -955,11 +1084,11 @@ Parameter(s):
   _data:         pointer to the data to prepend.
   _data_count:   number of elements to prepend.
 Return:
-  A boolean value corresponding to either:
-  - true, if the data was prepended successfully, or
-  - false, if capacity is insufficient or parameters are invalid.
+  D_CONTAINER_STATUS_OK if the data was prepended; NULL_ARGUMENT if
+  _elements, _count or _data is NULL; INVALID_ARGUMENT if _element_size is 0;
+  FULL if there is no room, and the capacity is fixed.
 */
-bool d_buffer_common_prepend_data(
+dj_container_status_t d_buffer_common_prepend_data(
     void*       _elements,
     size_t*     _count,
     size_t      _capacity,
@@ -970,17 +1099,22 @@ bool d_buffer_common_prepend_data(
 {
     // validate parameters
     if ( (!_elements) ||
-         (!_count)    ||
-         (!_data)     ||
-         (!_element_size) )
+         (!_count) ||
+         (!_data) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    // check capacity
-    if ( (*(_count)+_data_count) > _capacity)
+    if (!_element_size)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    // check capacity, without a sum that could wrap
+    if ( (*(_count) > _capacity) ||
+         (_data_count > (_capacity - *(_count))) )
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_FULL);
     }
 
     // shift existing elements
@@ -995,7 +1129,7 @@ bool d_buffer_common_prepend_data(
 
     *(_count) += _data_count;
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1010,12 +1144,12 @@ Parameter(s):
   _value:        pointer to the value to insert.
   _index:        index at which to insert.
 Return:
-  A boolean value corresponding to either:
-  - true, if the element was inserted successfully, or
-  - false, if capacity is insufficient, out of bounds, or parameters are
-invalid.
+  D_CONTAINER_STATUS_OK if the element was inserted; NULL_ARGUMENT if
+  _elements, _count or _value is NULL; INVALID_ARGUMENT if _element_size is
+  0; INDEX_RANGE if an index or a range is past the end; FULL if there is no
+  room, and the capacity is fixed.
 */
-bool d_buffer_common_insert_element(
+dj_container_status_t d_buffer_common_insert_element(
     void*       _elements,
     size_t*     _count,
     size_t      _capacity,
@@ -1028,20 +1162,28 @@ bool d_buffer_common_insert_element(
 
     // validate parameters
     if ( (!_elements) ||
-         (!_count)    ||
-         (!_value)    ||
-         (!_element_size) )
+         (!_count) ||
+         (!_value) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     idx = (size_t)_index;
 
     // validate index and capacity
-    if ( (idx > *(_count)) ||
-         (*(_count) >= _capacity))
+    if (idx > *(_count))
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
+    }
+
+    if (*(_count) >= _capacity)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_FULL);
     }
 
     // shift elements if inserting before end
@@ -1063,7 +1205,7 @@ bool d_buffer_common_insert_element(
 
     ++(*(_count));
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1079,12 +1221,12 @@ Parameter(s):
   _data_count:   number of elements to insert.
   _index:        index at which to insert.
 Return:
-  A boolean value corresponding to either:
-  - true, if the data was inserted successfully, or
-  - false, if capacity is insufficient, out of bounds, or parameters are
-invalid.
+  D_CONTAINER_STATUS_OK if the data was inserted; NULL_ARGUMENT if _elements,
+  _count or _data is NULL; INVALID_ARGUMENT if _element_size is 0;
+  INDEX_RANGE if an index or a range is past the end; FULL if there is no
+  room, and the capacity is fixed.
 */
-bool d_buffer_common_insert_data(
+dj_container_status_t d_buffer_common_insert_data(
     void*       _elements,
     size_t*     _count,
     size_t      _capacity,
@@ -1098,20 +1240,30 @@ bool d_buffer_common_insert_data(
 
     // validate parameters
     if ( (!_elements) ||
-         (!_count)    ||
-         (!_data)     ||
-         (!_element_size) )
+         (!_count) ||
+         (!_data) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     idx = (size_t)_index;
 
-    // validate index and capacity
-    if ( (idx > *(_count)) ||
-         (*(_count)+_data_count > _capacity))
+    // validate index
+    if (idx > *(_count))
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
+    }
+
+    // check capacity, without a sum that could wrap
+    if ( (*(_count) > _capacity) ||
+         (_data_count > (_capacity - *(_count))) )
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_FULL);
     }
 
     // shift elements if inserting before end
@@ -1133,7 +1285,7 @@ bool d_buffer_common_insert_data(
 
     *(_count) += _data_count;
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -1148,21 +1300,34 @@ d_buffer_common_chunk_new
 Parameter(s):
   _element_size: size of each element in bytes.
   _capacity:     number of elements the chunk can hold.
+  _out:          receives the result; must not be NULL.
 Return:
-  A pointer to the new chunk, or NULL on failure.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the new chunk; NULL_ARGUMENT
+  if _out is NULL; INVALID_ARGUMENT if _element_size is 0 or _capacity is 0;
+  NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a count
+  does not fit. On a failure, *_out is NULL.
 */
-struct dj_buffer_chunk* d_buffer_common_chunk_new(
+dj_container_status_t d_buffer_common_chunk_new(
     size_t _element_size,
-    size_t _capacity
+    size_t _capacity,
+    struct dj_buffer_chunk** _out
 )
 {
+    dj_container_status_t   status;
     struct dj_buffer_chunk* chunk;
+
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
 
     // validate parameters
     if ( (!_element_size) ||
          (!_capacity) )
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     // allocate chunk structure
@@ -1171,25 +1336,27 @@ struct dj_buffer_chunk* d_buffer_common_chunk_new(
     // ensure that memory allocation was successful
     if (!chunk)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     // allocate chunk payload
-    chunk->elements = d_buffer_common_alloc(_element_size, _capacity);
+    status = d_buffer_common_alloc(_element_size, _capacity, &chunk->elements);
 
     // ensure that memory allocation was successful
-    if (!chunk->elements)
+    if (d_container_failed(status))
     {
         free(chunk);
 
-        return NULL;
+        return status;
     }
 
     chunk->count    = 0;
     chunk->capacity = _capacity;
     chunk->next     = NULL;
 
-    return chunk;
+    *_out = chunk;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1293,26 +1460,31 @@ Parameter(s):
   _value:          pointer to the value to append.
   _chunk_capacity: capacity for new chunks (if needed).
 Return:
-  A boolean value corresponding to either:
-  - true, if the element was appended successfully, or
-  - false, if allocation failed or parameters are invalid.
+  D_CONTAINER_STATUS_OK if the element was appended; NULL_ARGUMENT if _list
+  or _value is NULL; INVALID_ARGUMENT if _element_size is 0; NO_MEMORY if an
+  allocation fails; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_buffer_common_append_element_chunked(
+dj_container_status_t d_buffer_common_append_element_chunked(
     struct dj_buffer_chunk_list* _list,
     size_t                       _element_size,
     const void*                  _value,
     size_t                       _chunk_capacity
 )
 {
+    dj_container_status_t status;
     size_t                 cap;
     struct dj_buffer_chunk* chunk;
 
     // validate parameters
-    if ( (!_list)  ||
-         (!_value) ||
-         (!_element_size) )
+    if ( (!_list) ||
+         (!_value) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     // use existing tail if it has space
@@ -1328,7 +1500,7 @@ bool d_buffer_common_append_element_chunked(
         ++_list->tail->count;
         ++_list->total_count;
 
-        return true;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     // allocate a new chunk: at least 1, at least _chunk_capacity
@@ -1336,12 +1508,12 @@ bool d_buffer_common_append_element_chunked(
           ? _chunk_capacity
           : 1;
 
-    chunk = d_buffer_common_chunk_new(_element_size, cap);
+    status = d_buffer_common_chunk_new(_element_size, cap, &chunk);
 
     // ensure that memory allocation was successful
-    if (!chunk)
+    if (d_container_failed(status))
     {
-        return false;
+        return status;
     }
 
     // copy element
@@ -1354,7 +1526,7 @@ bool d_buffer_common_append_element_chunked(
 
     _list->total_count += 1;
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1368,11 +1540,11 @@ Parameter(s):
   _data_count:     number of elements to append.
   _chunk_capacity: capacity for new chunks (if needed).
 Return:
-  A boolean value corresponding to either:
-  - true, if the data was appended successfully, or
-  - false, if allocation failed or parameters are invalid.
+  D_CONTAINER_STATUS_OK if the data was appended; NULL_ARGUMENT if _list or
+  _data is NULL; INVALID_ARGUMENT if _element_size is 0; NO_MEMORY if an
+  allocation fails; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_buffer_common_append_data_chunked(
+dj_container_status_t d_buffer_common_append_data_chunked(
     struct dj_buffer_chunk_list* _list,
     size_t                       _element_size,
     const void*                  _data,
@@ -1380,6 +1552,7 @@ bool d_buffer_common_append_data_chunked(
     size_t                       _chunk_capacity
 )
 {
+    dj_container_status_t status;
     const char*            src;
     size_t                 remaining;
     size_t                 space;
@@ -1388,12 +1561,21 @@ bool d_buffer_common_append_data_chunked(
     struct dj_buffer_chunk* chunk;
 
     // validate parameters
-    if ( (!_list)             ||
-         (!_data)             ||
-         (_element_size == 0) ||
-         (_data_count == 0) )
+    if ( (!_list) ||
+         (!_data) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // nothing to append
+    if (_data_count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    if (_element_size == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     src       = (const char*)_data;
@@ -1429,12 +1611,12 @@ bool d_buffer_common_append_data_chunked(
                   ? _chunk_capacity
                   : remaining;
 
-        chunk = d_buffer_common_chunk_new(_element_size, cap);
+        status = d_buffer_common_chunk_new(_element_size, cap, &chunk);
 
         // ensure that memory allocation was successful
-        if (!chunk)
+        if (d_container_failed(status))
         {
-            return false;
+            return status;
         }
 
         batch = (remaining < cap)
@@ -1454,7 +1636,7 @@ bool d_buffer_common_append_data_chunked(
         remaining -= batch;
     }
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1468,12 +1650,12 @@ Parameter(s):
   _element_size: size of each element in bytes.
   _list:         pointer to the chunk list.
 Return:
-  A boolean value corresponding to either:
-  - true, if consolidation succeeded, or
-  - false, if parameters are invalid, the bytes needed do not fit in a
-    size_t, or reallocation failed.
+  D_CONTAINER_STATUS_OK if consolidation succeeded; NULL_ARGUMENT if
+  _elements, _count, _capacity or _list is NULL; INVALID_ARGUMENT if
+  _element_size is 0; NO_MEMORY if an allocation fails; OVERFLOW if a size
+  computed from a count does not fit.
 */
-bool d_buffer_common_consolidate(
+dj_container_status_t d_buffer_common_consolidate(
     void**                       _elements,
     size_t*                      _count,
     size_t*                      _capacity,
@@ -1488,24 +1670,28 @@ bool d_buffer_common_consolidate(
 
     // validate parameters
     if ( (!_elements) ||
-         (!_count)    ||
+         (!_count) ||
          (!_capacity) ||
-         (!_list)     ||
-         (!_element_size) )
+         (!_list) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     // no chunks to consolidate
     if (_list->chunk_count == 0)
     {
-        return true;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     // a total that wraps would shrink the buffer the chunks are copied into
     if (d_ckd_add(&total, *(_count), _list->total_count))
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     // grow if necessary
@@ -1516,7 +1702,7 @@ bool d_buffer_common_consolidate(
         // a size that wraps would shrink the buffer it grows
         if (d_ckd_mul(&bytes, total, _element_size))
         {
-            return false;
+            return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
         }
 
         new_mem = realloc(*(_elements), bytes);
@@ -1524,7 +1710,7 @@ bool d_buffer_common_consolidate(
         // ensure that memory reallocation was successful
         if (!new_mem)
         {
-            return false;
+            return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
         }
 
         *(_elements) = new_mem;
@@ -1551,7 +1737,7 @@ bool d_buffer_common_consolidate(
 
     d_buffer_common_chunk_list_free(_list);
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1591,28 +1777,41 @@ Parameter(s):
   _element_size:     size of each element in bytes.
   _list:             pointer to the chunk list; may be NULL.
   _index:            index of the desired element.
+  _out:              receives the result; must not be NULL.
 Return:
-  A pointer to the element, or NULL if out of bounds.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the element; NULL_ARGUMENT if
+  _list or _out is NULL; INDEX_RANGE if an index or a range is past the end.
+  On a failure, *_out is NULL.
 */
-void* d_buffer_common_get_element_chunked(
+dj_container_status_t d_buffer_common_get_element_chunked(
     const void*                        _primary_elements,
     size_t                             _primary_count,
     size_t                             _element_size,
     const struct dj_buffer_chunk_list* _list,
-    dj_index                           _index
+    dj_index                           _index,
+    void**                             _out
 )
 {
     size_t                       idx;
     const struct dj_buffer_chunk* cur;
+
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
 
     idx = (size_t)_index;
 
     // check primary buffer
     if (idx < _primary_count)
     {
-        return d_internal_buffer_common_element_at(_primary_elements,
+        *_out = d_internal_buffer_common_element_at(_primary_elements,
                                                    idx,
                                                    _element_size);
+
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     idx -= _primary_count;
@@ -1620,7 +1819,7 @@ void* d_buffer_common_get_element_chunked(
     // check chunk list
     if (!_list)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     cur = _list->head;
@@ -1629,16 +1828,19 @@ void* d_buffer_common_get_element_chunked(
     {
         if (idx < cur->count)
         {
-            return d_internal_buffer_common_element_at(cur->elements,
+            *_out = d_internal_buffer_common_element_at(cur->elements,
                                                        idx,
                                                        _element_size);
+
+            return d_container_status_of(D_CONTAINER_STATUS_OK);
         }
 
         idx -= cur->count;
         cur  = cur->next;
     }
 
-    return NULL;
+    // past the last chunk's last element
+    return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
 }
 
 
@@ -1656,11 +1858,11 @@ Parameter(s):
   _element_size: size of each element in bytes.
   _index:        index of the element to remove.
 Return:
-  A boolean value corresponding to either:
-  - true, if the element was removed successfully, or
-  - false, if out of bounds or parameters are invalid.
+  D_CONTAINER_STATUS_OK if the element was removed; NULL_ARGUMENT if
+  _elements or _count is NULL; INVALID_ARGUMENT if _element_size is 0;
+  INDEX_RANGE if an index or a range is past the end.
 */
-bool d_buffer_common_remove_element(
+dj_container_status_t d_buffer_common_remove_element(
     void*    _elements,
     size_t*  _count,
     size_t   _element_size,
@@ -1671,10 +1873,14 @@ bool d_buffer_common_remove_element(
 
     // validate parameters
     if ( (!_elements) ||
-         (!_count)    ||
-         (!_element_size) )
+         (!_count) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     idx = (size_t)_index;
@@ -1682,7 +1888,7 @@ bool d_buffer_common_remove_element(
     // validate index
     if (idx >= *(_count))
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     // shift elements if not removing last
@@ -1704,7 +1910,7 @@ bool d_buffer_common_remove_element(
              0,
              _element_size);
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1718,11 +1924,11 @@ Parameter(s):
   _start:        first index to remove.
   _end:          one-past-last index to remove.
 Return:
-  A boolean value corresponding to either:
-  - true, if the range was removed successfully, or
-  - false, if out of bounds or parameters are invalid.
+  D_CONTAINER_STATUS_OK if the range was removed; NULL_ARGUMENT if _elements
+  or _count is NULL; INVALID_ARGUMENT if _element_size is 0; INDEX_RANGE if
+  an index or a range is past the end.
 */
-bool d_buffer_common_remove_range(
+dj_container_status_t d_buffer_common_remove_range(
     void*    _elements,
     size_t*  _count,
     size_t   _element_size,
@@ -1736,10 +1942,14 @@ bool d_buffer_common_remove_range(
 
     // validate parameters
     if ( (!_elements) ||
-         (!_count)    ||
-         (!_element_size) )
+         (!_count) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     s = (size_t)_start;
@@ -1749,7 +1959,7 @@ bool d_buffer_common_remove_range(
     if ( (s > e) ||
          (e > *(_count)) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     removed = e - s;
@@ -1757,7 +1967,7 @@ bool d_buffer_common_remove_range(
     // no-op if removing zero elements
     if (removed == 0)
     {
-        return true;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     // shift elements if not removing from end
@@ -1779,7 +1989,7 @@ bool d_buffer_common_remove_range(
              0,
              (removed * _element_size));
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1792,11 +2002,11 @@ Parameter(s):
   _element_size: size of each element in bytes.
   _amount:       number of elements to remove.
 Return:
-  A boolean value corresponding to either:
-  - true, if elements were removed successfully, or
-  - false, if insufficient elements or parameters are invalid.
+  D_CONTAINER_STATUS_OK if elements were removed successfully; NULL_ARGUMENT
+  if _elements or _count is NULL; INVALID_ARGUMENT if _element_size is 0;
+  INDEX_RANGE if an index or a range is past the end.
 */
-bool d_buffer_common_consume_front(
+dj_container_status_t d_buffer_common_consume_front(
     void*   _elements,
     size_t* _count,
     size_t  _element_size,
@@ -1805,22 +2015,26 @@ bool d_buffer_common_consume_front(
 {
     // validate parameters
     if ( (!_elements) ||
-         (!_count)    ||
-         (!_element_size) )
+         (!_count) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     // validate amount
     if (_amount > *(_count))
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     // no-op if removing zero elements
     if (_amount == 0)
     {
-        return true;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     // shift remaining elements
@@ -1839,7 +2053,7 @@ bool d_buffer_common_consume_front(
              0,
              (_amount * _element_size));
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1852,11 +2066,11 @@ Parameter(s):
   _element_size: size of each element in bytes.
   _amount:       number of elements to remove.
 Return:
-  A boolean value corresponding to either:
-  - true, if elements were removed successfully, or
-  - false, if insufficient elements or parameters are invalid.
+  D_CONTAINER_STATUS_OK if elements were removed successfully; NULL_ARGUMENT
+  if _elements or _count is NULL; INVALID_ARGUMENT if _element_size is 0;
+  INDEX_RANGE if an index or a range is past the end.
 */
-bool d_buffer_common_consume_back(
+dj_container_status_t d_buffer_common_consume_back(
     void*   _elements,
     size_t* _count,
     size_t  _element_size,
@@ -1865,16 +2079,20 @@ bool d_buffer_common_consume_back(
 {
     // validate parameters
     if ( (!_elements) ||
-         (!_count)    ||
-         (!_element_size) )
+         (!_count) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     // validate amount
     if (_amount > *(_count))
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     *(_count) -= _amount;
@@ -1886,7 +2104,7 @@ bool d_buffer_common_consume_back(
              0,
              (_amount * _element_size));
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -1923,15 +2141,15 @@ d_buffer_common_is_empty
 Parameter(s):
   _count: element count.
 Return:
-  A boolean value corresponding to either:
-  - true, if _count is zero, or
-  - false, otherwise.
+  D_CONTAINER_STATUS_OK if _count is zero; NO if not.
 */
-bool d_buffer_common_is_empty(
+dj_container_status_t d_buffer_common_is_empty(
     size_t _count
 )
 {
-    return (_count == 0);
+    return d_container_status_of((_count == 0)
+                                 ? D_CONTAINER_STATUS_OK
+                                 : D_CONTAINER_STATUS_NO);
 }
 
 /*
@@ -1942,16 +2160,16 @@ Parameter(s):
   _count:    element count.
   _capacity: buffer capacity.
 Return:
-  A boolean value corresponding to either:
-  - true, if _count >= _capacity, or
-  - false, otherwise.
+  D_CONTAINER_STATUS_OK if _count >= _capacity; NO if not.
 */
-bool d_buffer_common_is_full(
+dj_container_status_t d_buffer_common_is_full(
     size_t _count,
     size_t _capacity
 )
 {
-    return (_count >= _capacity);
+    return d_container_status_of((_count >= _capacity)
+                                 ? D_CONTAINER_STATUS_OK
+                                 : D_CONTAINER_STATUS_NO);
 }
 
 /*
@@ -1991,11 +2209,11 @@ Parameter(s):
   _value:        pointer to the value to search for.
   _comparator:   comparison function.
 Return:
-  A boolean value corresponding to either:
-  - true, if the value was found, or
-  - false, otherwise.
+  D_CONTAINER_STATUS_OK if the value was found; NO if not; NULL_ARGUMENT if a
+  required pointer is NULL; INVALID_ARGUMENT if an argument is outside its
+  domain.
 */
-bool d_buffer_common_contains(
+dj_container_status_t d_buffer_common_contains(
     const void*   _elements,
     size_t        _count,
     size_t        _element_size,
@@ -2003,11 +2221,9 @@ bool d_buffer_common_contains(
     fn_comparator _comparator
 )
 {
-    return d_buffer_common_find(_elements,
-                                _count,
-                                _element_size,
-                                _value,
-                                _comparator) >= 0;
+    size_t found_index;
+
+    return d_buffer_common_find(_elements, _count, _element_size, _value, _comparator, &found_index);
 }
 
 /*
@@ -2020,26 +2236,45 @@ Parameter(s):
   _element_size: size of each element in bytes.
   _value:        pointer to the value to search for.
   _comparator:   comparison function.
+  _out:          receives the position; must not be NULL.
 Return:
-  The index of the first occurrence, or -1 if not found.
+  D_CONTAINER_STATUS_OK, with *_out the index of the first occurrence; NO if
+  not found; NULL_ARGUMENT if _elements, _value, _comparator or _out is NULL;
+  INVALID_ARGUMENT if _element_size is 0. On a failure or NO, *_out is 0.
 */
-ssize_t d_buffer_common_find(
+dj_container_status_t d_buffer_common_find(
     const void*   _elements,
     size_t        _count,
     size_t        _element_size,
     const void*   _value,
-    fn_comparator _comparator
+    fn_comparator _comparator,
+    size_t*       _out
 )
 {
     size_t i;
 
-    // validate parameters
-    if ( (!_elements)   ||
-         (!_value)      ||
-         (!_comparator) ||
-         (!_element_size) )
+    if (!_out)
     {
-        return -1;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = 0;
+
+    // validate parameters
+    if ( (!_elements) ||
+         (!_value) )
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_comparator)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     // search for value
@@ -2050,11 +2285,13 @@ ssize_t d_buffer_common_find(
                                                             _element_size),
                         _value) == 0)
         {
-            return (ssize_t)i;
+            *_out = (size_t)i;
+
+            return d_container_status_of(D_CONTAINER_STATUS_OK);
         }
     }
 
-    return -1;
+    return d_container_status_of(D_CONTAINER_STATUS_NO);
 }
 
 /*
@@ -2067,27 +2304,50 @@ Parameter(s):
   _element_size: size of each element in bytes.
   _value:        pointer to the value to search for.
   _comparator:   comparison function.
+  _out:          receives the position; must not be NULL.
 Return:
-  The index of the last occurrence, or -1 if not found.
+  D_CONTAINER_STATUS_OK, with *_out the index of the last occurrence; NO if
+  not found; NULL_ARGUMENT if _elements, _value, _comparator or _out is NULL;
+  INVALID_ARGUMENT if _element_size is 0. On a failure or NO, *_out is 0.
 */
-ssize_t d_buffer_common_find_last(
+dj_container_status_t d_buffer_common_find_last(
     const void*   _elements,
     size_t        _count,
     size_t        _element_size,
     const void*   _value,
-    fn_comparator _comparator
+    fn_comparator _comparator,
+    size_t*       _out
 )
 {
     size_t i;
 
-    // validate parameters
-    if ( (!_elements)   ||
-         (!_value)      ||
-         (!_comparator) ||
-         (_element_size == 0) ||
-         (_count == 0) )
+    if (!_out)
     {
-        return -1;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = 0;
+
+    // validate parameters
+    if ( (!_elements) ||
+         (!_value) )
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_comparator)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (_element_size == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    if (_count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
     // search backwards for value
@@ -2098,11 +2358,13 @@ ssize_t d_buffer_common_find_last(
                                                             _element_size),
                         _value) == 0)
         {
-            return (ssize_t)(i - 1);
+            *_out = (size_t)(i - 1);
+
+            return d_container_status_of(D_CONTAINER_STATUS_OK);
         }
     }
 
-    return -1;
+    return d_container_status_of(D_CONTAINER_STATUS_NO);
 }
 
 
@@ -2122,12 +2384,12 @@ Parameter(s):
   _out_elements: out pointer to receive the result allocation.
   _out_count:    out pointer to receive the match count.
 Return:
-  A boolean value corresponding to either:
-  - true, if filtering succeeded (including zero matches), or
-  - false, if output pointers are NULL, the bytes needed do not fit in a
-    size_t, or allocation failed.
+  D_CONTAINER_STATUS_OK if filtering succeeded (including zero matches);
+  NULL_ARGUMENT if _elements, _chain, _out_elements or _out_count is NULL;
+  INVALID_ARGUMENT if _element_size is 0; NO_MEMORY if an allocation fails;
+  OVERFLOW if a size computed from a count does not fit.
 */
-bool d_buffer_common_filter(
+dj_container_status_t d_buffer_common_filter(
     const void*                   _elements,
     size_t                        _count,
     size_t                        _element_size,
@@ -2146,19 +2408,27 @@ bool d_buffer_common_filter(
     if ( (!_out_elements) ||
          (!_out_count) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     *(_out_elements) = NULL;
     *(_out_count)    = 0;
 
-    // vacuous success on empty input
-    if ( (!_elements)  ||
-         (_count == 0) ||
-         (!_chain)     ||
-         (!_element_size) )
+    // nothing to filter; nothing matches
+    if (_count == 0)
     {
-        return true;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    if ( (!_elements) ||
+         (!_chain) )
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     // first pass: count matches
@@ -2180,7 +2450,7 @@ bool d_buffer_common_filter(
     // no matches
     if (matches == 0)
     {
-        return true;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     size_t bytes = 0;
@@ -2189,7 +2459,7 @@ bool d_buffer_common_filter(
     // count
     if (d_ckd_mul(&bytes, matches, _element_size))
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     // allocate result
@@ -2198,7 +2468,7 @@ bool d_buffer_common_filter(
     // ensure that memory allocation was successful
     if (!out)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     // second pass: copy matching elements
@@ -2227,7 +2497,7 @@ bool d_buffer_common_filter(
     *(_out_elements) = out;
     *(_out_count)    = matches;
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -2241,11 +2511,10 @@ Parameter(s):
   _element_size: size of each element in bytes.
   _chain:        filter chain to evaluate.
 Return:
-  A boolean value corresponding to either:
-  - true, if filtering succeeded, or
-  - false, if parameters are invalid.
+  D_CONTAINER_STATUS_OK if filtering succeeded; NULL_ARGUMENT if _elements,
+  _count or _chain is NULL; INVALID_ARGUMENT if _element_size is 0.
 */
-bool d_buffer_common_filter_in_place(
+dj_container_status_t d_buffer_common_filter_in_place(
     void*                         _elements,
     size_t*                       _count,
     size_t                        _element_size,
@@ -2258,11 +2527,19 @@ bool d_buffer_common_filter_in_place(
 
     // validate parameters
     if ( (!_elements) ||
-         (!_count)    ||
-         (_element_size == 0) ||
-         (!_chain) )
+         (!_count) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (_element_size == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    if (!_chain)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     write = 0;
@@ -2303,7 +2580,7 @@ bool d_buffer_common_filter_in_place(
 
     *(_count) = write;
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -2318,12 +2595,12 @@ Parameter(s):
   _out_indices:  out pointer to receive the index array.
   _out_count:    out pointer to receive the match count.
 Return:
-  A boolean value corresponding to either:
-  - true, if filtering succeeded (including zero matches), or
-  - false, if output pointers are NULL, the bytes needed do not fit in a
-    size_t, or allocation failed.
+  D_CONTAINER_STATUS_OK if filtering succeeded (including zero matches);
+  NULL_ARGUMENT if _elements, _chain, _out_indices or _out_count is NULL;
+  INVALID_ARGUMENT if _element_size is 0; NO_MEMORY if an allocation fails;
+  OVERFLOW if a size computed from a count does not fit.
 */
-bool d_buffer_common_filter_indices(
+dj_container_status_t d_buffer_common_filter_indices(
     const void*                   _elements,
     size_t                        _count,
     size_t                        _element_size,
@@ -2341,19 +2618,27 @@ bool d_buffer_common_filter_indices(
     if ( (!_out_indices) ||
          (!_out_count) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     *(_out_indices) = NULL;
     *(_out_count) = 0;
 
-    // vacuous success on empty input
-    if ( (!_elements)  ||
-         (_count == 0) ||
-         (!_chain)     ||
-         (!_element_size) )
+    // nothing to filter; nothing matches
+    if (_count == 0)
     {
-        return true;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    if ( (!_elements) ||
+         (!_chain) )
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     // first pass: count matches
@@ -2375,7 +2660,7 @@ bool d_buffer_common_filter_indices(
     // no matches
     if (matches == 0)
     {
-        return true;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     size_t bytes = 0;
@@ -2384,7 +2669,7 @@ bool d_buffer_common_filter_indices(
     // not fit where the matches do
     if (d_ckd_mul(&bytes, matches, sizeof(dj_index)))
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     // allocate index array
@@ -2393,7 +2678,7 @@ bool d_buffer_common_filter_indices(
     // ensure that memory allocation was successful
     if (!indices)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     // second pass: record indices
@@ -2415,7 +2700,7 @@ bool d_buffer_common_filter_indices(
     *(_out_indices) = indices;
     *(_out_count)   = matches;
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -2587,12 +2872,12 @@ Parameter(s):
   _out_elements:     out pointer to receive the result allocation.
   _out_count:        out pointer to receive the match count.
 Return:
-  A boolean value corresponding to either:
-  - true, if filtering succeeded (including zero matches), or
-  - false, if output pointers are NULL, the bytes needed do not fit in a
-    size_t, or allocation failed.
+  D_CONTAINER_STATUS_OK if filtering succeeded (including zero matches);
+  NULL_ARGUMENT if _chain, _out_elements or _out_count is NULL;
+  INVALID_ARGUMENT if _element_size is 0; NO_MEMORY if an allocation fails;
+  OVERFLOW if a size computed from a count does not fit.
 */
-bool d_buffer_common_filter_chunked(
+dj_container_status_t d_buffer_common_filter_chunked(
     const void*                        _primary_elements,
     size_t                             _primary_count,
     size_t                             _element_size,
@@ -2610,23 +2895,27 @@ bool d_buffer_common_filter_chunked(
     if ( (!_out_elements) ||
          (!_out_count) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     *(_out_elements) = NULL;
     *(_out_count)    = 0;
 
     // vacuous success
-    if ( (!_chain) ||
-         (!_element_size) )
+    if (!_chain)
     {
-        return true;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     // empty input
     if (d_buffer_common_total_count(_primary_count, _list) == 0)
     {
-        return true;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     // first pass: count matches across primary + chunks
@@ -2640,7 +2929,7 @@ bool d_buffer_common_filter_chunked(
     // no matches
     if (matches == 0)
     {
-        return true;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     bytes = 0;
@@ -2649,7 +2938,7 @@ bool d_buffer_common_filter_chunked(
     // count
     if (d_ckd_mul(&bytes, matches, _element_size))
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     // allocate result
@@ -2658,7 +2947,7 @@ bool d_buffer_common_filter_chunked(
     // ensure that memory allocation was successful
     if (!out)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     // second pass: copy matching elements
@@ -2672,7 +2961,7 @@ bool d_buffer_common_filter_chunked(
     *(_out_elements) = out;
     *(_out_count)    = matches;
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -2692,11 +2981,10 @@ Parameter(s):
   _destination_capacity: capacity of destination in elements.
   _copied_count:         out pointer to receive the copy count; may be NULL.
 Return:
-  A boolean value corresponding to either:
-  - true, if the copy succeeded, or
-  - false, if parameters are invalid.
+  D_CONTAINER_STATUS_OK if the copy succeeded; NULL_ARGUMENT if _source or
+  _destination is NULL; INVALID_ARGUMENT if _element_size is 0.
 */
-bool d_buffer_common_copy_to(
+dj_container_status_t d_buffer_common_copy_to(
     const void* _source,
     size_t      _source_count,
     size_t      _element_size,
@@ -2708,11 +2996,15 @@ bool d_buffer_common_copy_to(
     size_t to_copy;
 
     // validate parameters
-    if ( (!_source)      ||
-         (!_destination) ||
-         (!_element_size) )
+    if ( (!_source) ||
+         (!_destination) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     to_copy = (_source_count < _destination_capacity)
@@ -2726,7 +3018,7 @@ bool d_buffer_common_copy_to(
         *(_copied_count) = to_copy;
     }
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -2743,11 +3035,11 @@ Parameter(s):
   _destination_capacity: capacity of destination in elements.
   _copied_count:         out pointer to receive the copy count; may be NULL.
 Return:
-  A boolean value corresponding to either:
-  - true, if the copy succeeded, or
-  - false, if out of range or parameters are invalid.
+  D_CONTAINER_STATUS_OK if the copy succeeded; NULL_ARGUMENT if _source or
+  _destination is NULL; INVALID_ARGUMENT if _element_size is 0; INDEX_RANGE
+  if an index or a range is past the end.
 */
-bool d_buffer_common_copy_range_to(
+dj_container_status_t d_buffer_common_copy_range_to(
     const void* _source,
     size_t      _source_count,
     size_t      _element_size,
@@ -2764,11 +3056,15 @@ bool d_buffer_common_copy_range_to(
     size_t to_copy;
 
     // validate parameters
-    if ( (!_source)      ||
-         (!_destination) ||
-         (!_element_size) )
+    if ( (!_source) ||
+         (!_destination) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     s = (size_t)_start;
@@ -2778,7 +3074,7 @@ bool d_buffer_common_copy_range_to(
     if ( (s > e) ||
          (e > _source_count) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     range   = e - s;
@@ -2795,7 +3091,7 @@ bool d_buffer_common_copy_range_to(
         *(_copied_count) = to_copy;
     }
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -2812,11 +3108,11 @@ Parameter(s):
   _count:        number of occupied elements.
   _element_size: size of each element in bytes.
 Return:
-  A boolean value corresponding to either:
-  - true, if the reversal succeeded or was a no-op, or
-  - false, if _elements is NULL.
+  D_CONTAINER_STATUS_OK if the reversal succeeded; NULL_ARGUMENT if _elements
+  is NULL; INVALID_ARGUMENT if _element_size is 0; NO_MEMORY if an allocation
+  fails.
 */
-bool d_buffer_common_reverse(
+dj_container_status_t d_buffer_common_reverse(
     void*  _elements,
     size_t _count,
     size_t _element_size
@@ -2832,14 +3128,18 @@ bool d_buffer_common_reverse(
     // validate parameters
     if (!_elements)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    // trivial case
-    if ( (_element_size == 0) ||
-         (_count < 2) )
+    if (_element_size == 0)
     {
-        return true;
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    // trivial case: one element or none is its own reverse
+    if (_count < 2)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     // use stack for small elements, heap for large
@@ -2850,7 +3150,7 @@ bool d_buffer_common_reverse(
     // ensure that memory allocation was successful
     if (!tmp)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     // swap from ends toward centre
@@ -2876,7 +3176,7 @@ bool d_buffer_common_reverse(
         free(tmp);
     }
 
-    return true;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -2924,15 +3224,15 @@ d_buffer_common_validate_params
 Parameter(s):
   _element_size: size of each element in bytes.
 Return:
-  A boolean value corresponding to either:
-  - true, if _element_size > 0, or
-  - false, otherwise.
+  D_CONTAINER_STATUS_OK if _element_size > 0; NO if not.
 */
-bool d_buffer_common_validate_params(
+dj_container_status_t d_buffer_common_validate_params(
     size_t _element_size
 )
 {
-    return _element_size > 0;
+    return d_container_status_of((_element_size > 0)
+                                 ? D_CONTAINER_STATUS_OK
+                                 : D_CONTAINER_STATUS_NO);
 }
 
 /*
@@ -2942,15 +3242,15 @@ d_buffer_common_validate_capacity
 Parameter(s):
   _capacity: capacity to validate.
 Return:
-  A boolean value corresponding to either:
-  - true, if _capacity > 0, or
-  - false, otherwise.
+  D_CONTAINER_STATUS_OK if _capacity > 0; NO if not.
 */
-bool d_buffer_common_validate_capacity(
+dj_container_status_t d_buffer_common_validate_capacity(
     size_t _capacity
 )
 {
-    return _capacity > 0;
+    return d_container_status_of((_capacity > 0)
+                                 ? D_CONTAINER_STATUS_OK
+                                 : D_CONTAINER_STATUS_NO);
 }
 
 /*
@@ -2961,16 +3261,16 @@ Parameter(s):
   _index: index to validate.
   _count: number of occupied elements.
 Return:
-  A boolean value corresponding to either:
-  - true, if _index < _count, or
-  - false, otherwise.
+  D_CONTAINER_STATUS_OK if _index < _count; NO if not.
 */
-bool d_buffer_common_validate_index(
+dj_container_status_t d_buffer_common_validate_index(
     dj_index _index,
     size_t   _count
 )
 {
-    return (size_t)_index < _count;
+    return d_container_status_of(((size_t)_index < _count)
+                                 ? D_CONTAINER_STATUS_OK
+                                 : D_CONTAINER_STATUS_NO);
 }
 
 

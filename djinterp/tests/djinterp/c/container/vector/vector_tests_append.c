@@ -35,18 +35,18 @@ bool d_tests_vector_append_element(
     value  = 42;
     result = D_TEST_CHECK_MSG(_suite,
                               "append_element_null_vector",
-                              d_vector_append_element(NULL, &value) == D_FAILURE,
+                              d_container_code(d_vector_append_element(NULL, &value)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     // test 2: successful append to empty vector
-    vec = d_vector_new(sizeof(int), 10);
+    (void)d_vector_new(sizeof(int), 10, &vec);
 
     if (vec)
     {
         value  = 100;
         result = D_TEST_CHECK_MSG(_suite,
                                   "append_element_success",
-                                  d_vector_append_element(vec, &value) == D_SUCCESS,
+                                  d_container_ok(d_vector_append_element(vec, &value)),
                                   "Append element should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -58,7 +58,7 @@ bool d_tests_vector_append_element(
         value  = 200;
         result = D_TEST_CHECK_MSG(_suite,
                                   "append_element_nonempty_success",
-                                  d_vector_append_element(vec, &value) == D_SUCCESS,
+                                  d_container_ok(d_vector_append_element(vec, &value)),
                                   "Append to non-empty should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -97,17 +97,17 @@ bool d_tests_vector_append_elements(
     // test 1: NULL vector should fail
     result = D_TEST_CHECK_MSG(_suite,
                               "append_elements_null_vector",
-                              d_vector_append_elements(NULL, source, 3) == D_FAILURE,
+                              d_container_code(d_vector_append_elements(NULL, source, 3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     // test 2: zero count no-op
-    vec = d_vector_new_from_args(sizeof(int), 3, 10, 20, 30);
+    (void)d_vector_new_from_args(sizeof(int), 3, &vec, 10, 20, 30);
 
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "append_elements_zero_count",
-                                  d_vector_append_elements(vec, source, 0) == D_SUCCESS,
+                                  d_container_ok(d_vector_append_elements(vec, source, 0)),
                                   "Zero count should return D_SUCCESS") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -118,7 +118,7 @@ bool d_tests_vector_append_elements(
         // test 3: successful append
         result = D_TEST_CHECK_MSG(_suite,
                                   "append_elements_success",
-                                  d_vector_append_elements(vec, source, 3) == D_SUCCESS,
+                                  d_container_ok(d_vector_append_elements(vec, source, 3)),
                                   "Append should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -167,10 +167,10 @@ bool d_tests_vector_append_vector(
     result = true;
 
     // test 1: NULL destination should fail
-    src    = d_vector_new_from_args(sizeof(int), 2, 40, 50);
+    (void)d_vector_new_from_args(sizeof(int), 2, &src, 40, 50);
     result = D_TEST_CHECK_MSG(_suite,
                               "append_vector_null_dest",
-                              d_vector_append_vector(NULL, src) == D_FAILURE,
+                              d_container_code(d_vector_append_vector(NULL, src)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL destination should return D_FAILURE") && result;
 
     if (src)
@@ -179,10 +179,10 @@ bool d_tests_vector_append_vector(
     }
 
     // test 2: NULL source should fail
-    dest   = d_vector_new_from_args(sizeof(int), 2, 10, 20);
+    (void)d_vector_new_from_args(sizeof(int), 2, &dest, 10, 20);
     result = D_TEST_CHECK_MSG(_suite,
                               "append_vector_null_src",
-                              d_vector_append_vector(dest, NULL) == D_FAILURE,
+                              d_container_code(d_vector_append_vector(dest, NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL source should return D_FAILURE") && result;
 
     if (dest)
@@ -191,15 +191,15 @@ bool d_tests_vector_append_vector(
     }
 
     // test 3: element size mismatch should fail
-    dest       = d_vector_new_from_args(sizeof(int), 2, 10, 20);
-    wrong_size = d_vector_new(sizeof(double), 5);
+    (void)d_vector_new_from_args(sizeof(int), 2, &dest, 10, 20);
+    (void)d_vector_new(sizeof(double), 5, &wrong_size);
 
     if ( (dest) &&
          (wrong_size) )
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "append_vector_size_mismatch",
-                                  d_vector_append_vector(dest, wrong_size) == D_FAILURE,
+                                  d_container_code(d_vector_append_vector(dest, wrong_size)) == D_CONTAINER_STATUS_INVALID_ARGUMENT,
                                   "Element size mismatch should return D_FAILURE") && result;
 
         d_vector_free(dest);
@@ -219,15 +219,15 @@ bool d_tests_vector_append_vector(
     }
 
     // test 4: successful vector append
-    dest = d_vector_new_from_args(sizeof(int), 2, 10, 20);
-    src  = d_vector_new_from_args(sizeof(int), 3, 30, 40, 50);
+    (void)d_vector_new_from_args(sizeof(int), 2, &dest, 10, 20);
+    (void)d_vector_new_from_args(sizeof(int), 3, &src, 30, 40, 50);
 
     if ( (dest) &&
          (src) )
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "append_vector_success",
-                                  d_vector_append_vector(dest, src) == D_SUCCESS,
+                                  d_container_ok(d_vector_append_vector(dest, src)),
                                   "Append vector should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -277,18 +277,18 @@ bool d_tests_vector_prepend_element(
     value  = 42;
     result = D_TEST_CHECK_MSG(_suite,
                               "prepend_element_null_vector",
-                              d_vector_prepend_element(NULL, &value) == D_FAILURE,
+                              d_container_code(d_vector_prepend_element(NULL, &value)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     // test 2: successful prepend to empty vector
-    vec = d_vector_new(sizeof(int), 10);
+    (void)d_vector_new(sizeof(int), 10, &vec);
 
     if (vec)
     {
         value  = 100;
         result = D_TEST_CHECK_MSG(_suite,
                                   "prepend_element_success",
-                                  d_vector_prepend_element(vec, &value) == D_SUCCESS,
+                                  d_container_ok(d_vector_prepend_element(vec, &value)),
                                   "Prepend element should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -300,7 +300,7 @@ bool d_tests_vector_prepend_element(
         value  = 50;
         result = D_TEST_CHECK_MSG(_suite,
                                   "prepend_element_nonempty_success",
-                                  d_vector_prepend_element(vec, &value) == D_SUCCESS,
+                                  d_container_ok(d_vector_prepend_element(vec, &value)),
                                   "Prepend to non-empty should succeed") && result;
 
         {
@@ -343,23 +343,23 @@ bool d_tests_vector_prepend_elements(
     // test 1: NULL vector should fail
     result = D_TEST_CHECK_MSG(_suite,
                               "prepend_elements_null_vector",
-                              d_vector_prepend_elements(NULL, source, 2) == D_FAILURE,
+                              d_container_code(d_vector_prepend_elements(NULL, source, 2)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     // test 2: zero count no-op
-    vec = d_vector_new_from_args(sizeof(int), 3, 10, 20, 30);
+    (void)d_vector_new_from_args(sizeof(int), 3, &vec, 10, 20, 30);
 
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "prepend_elements_zero_count",
-                                  d_vector_prepend_elements(vec, source, 0) == D_SUCCESS,
+                                  d_container_ok(d_vector_prepend_elements(vec, source, 0)),
                                   "Zero count should return D_SUCCESS") && result;
 
         // test 3: successful prepend
         result = D_TEST_CHECK_MSG(_suite,
                                   "prepend_elements_success",
-                                  d_vector_prepend_elements(vec, source, 2) == D_SUCCESS,
+                                  d_container_ok(d_vector_prepend_elements(vec, source, 2)),
                                   "Prepend should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -406,10 +406,10 @@ bool d_tests_vector_prepend_vector(
     result = true;
 
     // test 1: NULL destination should fail
-    src    = d_vector_new_from_args(sizeof(int), 2, 1, 2);
+    (void)d_vector_new_from_args(sizeof(int), 2, &src, 1, 2);
     result = D_TEST_CHECK_MSG(_suite,
                               "prepend_vector_null_dest",
-                              d_vector_prepend_vector(NULL, src) == D_FAILURE,
+                              d_container_code(d_vector_prepend_vector(NULL, src)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL destination should return D_FAILURE") && result;
 
     if (src)
@@ -418,10 +418,10 @@ bool d_tests_vector_prepend_vector(
     }
 
     // test 2: NULL source should fail
-    dest   = d_vector_new_from_args(sizeof(int), 2, 10, 20);
+    (void)d_vector_new_from_args(sizeof(int), 2, &dest, 10, 20);
     result = D_TEST_CHECK_MSG(_suite,
                               "prepend_vector_null_src",
-                              d_vector_prepend_vector(dest, NULL) == D_FAILURE,
+                              d_container_code(d_vector_prepend_vector(dest, NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL source should return D_FAILURE") && result;
 
     if (dest)
@@ -430,15 +430,15 @@ bool d_tests_vector_prepend_vector(
     }
 
     // test 3: successful vector prepend
-    dest = d_vector_new_from_args(sizeof(int), 2, 30, 40);
-    src  = d_vector_new_from_args(sizeof(int), 2, 10, 20);
+    (void)d_vector_new_from_args(sizeof(int), 2, &dest, 30, 40);
+    (void)d_vector_new_from_args(sizeof(int), 2, &src, 10, 20);
 
     if ( (dest) &&
          (src) )
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "prepend_vector_success",
-                                  d_vector_prepend_vector(dest, src) == D_SUCCESS,
+                                  d_container_ok(d_vector_prepend_vector(dest, src)),
                                   "Prepend vector should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,

@@ -36,17 +36,17 @@ bool d_tests_text_buffer_trim_whitespace(
     // test 1: NULL buffer
     result = D_TEST_CHECK_MSG(_suite,
                               "trim_ws_null",
-                              d_text_buffer_trim_whitespace(NULL) == false,
+                              d_container_code(d_text_buffer_trim_whitespace(NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL buffer should return false") && result;
 
     // test 2: trim both sides
-    buffer = d_text_buffer_new_from_string("  hello world  ");
+    (void)d_text_buffer_new_from_string("  hello world  ", &buffer);
 
     if (buffer)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "trim_ws_both",
-                                  d_text_buffer_trim_whitespace(buffer) == true,
+                                  d_container_ok(d_text_buffer_trim_whitespace(buffer)),
                                   "Trim should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -63,13 +63,13 @@ bool d_tests_text_buffer_trim_whitespace(
     }
 
     // test 3: no whitespace to trim
-    buffer = d_text_buffer_new_from_string("hello");
+    (void)d_text_buffer_new_from_string("hello", &buffer);
 
     if (buffer)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "trim_ws_none",
-                                  d_text_buffer_trim_whitespace(buffer) == true,
+                                  d_container_ok(d_text_buffer_trim_whitespace(buffer)),
                                   "Trim with no whitespace should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -81,13 +81,13 @@ bool d_tests_text_buffer_trim_whitespace(
     }
 
     // test 4: only whitespace
-    buffer = d_text_buffer_new_from_string("   \t\n  ");
+    (void)d_text_buffer_new_from_string("   \t\n  ", &buffer);
 
     if (buffer)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "trim_ws_all",
-                                  d_text_buffer_trim_whitespace(buffer) == true,
+                                  d_container_ok(d_text_buffer_trim_whitespace(buffer)),
                                   "Trimming all-whitespace should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -99,13 +99,13 @@ bool d_tests_text_buffer_trim_whitespace(
     }
 
     // test 5: mixed whitespace chars
-    buffer = d_text_buffer_new_from_string("\t\n  data \r\n ");
+    (void)d_text_buffer_new_from_string("\t\n  data \r\n ", &buffer);
 
     if (buffer)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "trim_ws_mixed",
-                                  d_text_buffer_trim_whitespace(buffer) == true,
+                                  d_container_ok(d_text_buffer_trim_whitespace(buffer)),
                                   "Trim mixed whitespace should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -141,17 +141,17 @@ bool d_tests_text_buffer_trim_front(
     // test 1: NULL buffer
     result = D_TEST_CHECK_MSG(_suite,
                               "trim_front_null",
-                              d_text_buffer_trim_front(NULL) == false,
+                              d_container_code(d_text_buffer_trim_front(NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL buffer should return false") && result;
 
     // test 2: trim leading only
-    buffer = d_text_buffer_new_from_string("   hello   ");
+    (void)d_text_buffer_new_from_string("   hello   ", &buffer);
 
     if (buffer)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "trim_front_success",
-                                  d_text_buffer_trim_front(buffer) == true,
+                                  d_container_ok(d_text_buffer_trim_front(buffer)),
                                   "Trim front should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -168,13 +168,13 @@ bool d_tests_text_buffer_trim_front(
     }
 
     // test 3: no leading whitespace
-    buffer = d_text_buffer_new_from_string("hello   ");
+    (void)d_text_buffer_new_from_string("hello   ", &buffer);
 
     if (buffer)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "trim_front_noop",
-                                  d_text_buffer_trim_front(buffer) == true,
+                                  d_container_ok(d_text_buffer_trim_front(buffer)),
                                   "Trim front with no leading ws should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -210,17 +210,17 @@ bool d_tests_text_buffer_trim_back(
     // test 1: NULL buffer
     result = D_TEST_CHECK_MSG(_suite,
                               "trim_back_null",
-                              d_text_buffer_trim_back(NULL) == false,
+                              d_container_code(d_text_buffer_trim_back(NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL buffer should return false") && result;
 
     // test 2: trim trailing only
-    buffer = d_text_buffer_new_from_string("   hello   ");
+    (void)d_text_buffer_new_from_string("   hello   ", &buffer);
 
     if (buffer)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "trim_back_success",
-                                  d_text_buffer_trim_back(buffer) == true,
+                                  d_container_ok(d_text_buffer_trim_back(buffer)),
                                   "Trim back should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -237,13 +237,13 @@ bool d_tests_text_buffer_trim_back(
     }
 
     // test 3: no trailing whitespace
-    buffer = d_text_buffer_new_from_string("   hello");
+    (void)d_text_buffer_new_from_string("   hello", &buffer);
 
     if (buffer)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "trim_back_noop",
-                                  d_text_buffer_trim_back(buffer) == true,
+                                  d_container_ok(d_text_buffer_trim_back(buffer)),
                                   "Trim back with no trailing ws should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -280,17 +280,17 @@ bool d_tests_text_buffer_trim_chars(
     // test 1: NULL buffer
     result = D_TEST_CHECK_MSG(_suite,
                               "trim_chars_null_buf",
-                              d_text_buffer_trim_chars(NULL, "xy") == false,
+                              d_container_code(d_text_buffer_trim_chars(NULL, "xy")) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL buffer should return false") && result;
 
     // test 2: trim custom characters
-    buffer = d_text_buffer_new_from_string("xxyhelloxyyx");
+    (void)d_text_buffer_new_from_string("xxyhelloxyyx", &buffer);
 
     if (buffer)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "trim_chars_success",
-                                  d_text_buffer_trim_chars(buffer, "xy") == true,
+                                  d_container_ok(d_text_buffer_trim_chars(buffer, "xy")),
                                   "Trim chars should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -302,13 +302,13 @@ bool d_tests_text_buffer_trim_chars(
     }
 
     // test 3: no matching chars to trim
-    buffer = d_text_buffer_new_from_string("hello");
+    (void)d_text_buffer_new_from_string("hello", &buffer);
 
     if (buffer)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "trim_chars_noop",
-                                  d_text_buffer_trim_chars(buffer, "xy") == true,
+                                  d_container_ok(d_text_buffer_trim_chars(buffer, "xy")),
                                   "Trim with no matching chars should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -320,13 +320,13 @@ bool d_tests_text_buffer_trim_chars(
     }
 
     // test 4: trim all characters
-    buffer = d_text_buffer_new_from_string("aaabbb");
+    (void)d_text_buffer_new_from_string("aaabbb", &buffer);
 
     if (buffer)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "trim_chars_all",
-                                  d_text_buffer_trim_chars(buffer, "ab") == true,
+                                  d_container_ok(d_text_buffer_trim_chars(buffer, "ab")),
                                   "Trimming all chars should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -363,17 +363,17 @@ bool d_tests_text_buffer_to_upper(
     // test 1: NULL buffer
     result = D_TEST_CHECK_MSG(_suite,
                               "to_upper_null",
-                              d_text_buffer_to_upper(NULL) == false,
+                              d_container_code(d_text_buffer_to_upper(NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL buffer should return false") && result;
 
     // test 2: convert to uppercase
-    buffer = d_text_buffer_new_from_string("hello world 123");
+    (void)d_text_buffer_new_from_string("hello world 123", &buffer);
 
     if (buffer)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "to_upper_success",
-                                  d_text_buffer_to_upper(buffer) == true,
+                                  d_container_ok(d_text_buffer_to_upper(buffer)),
                                   "to_upper should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -391,13 +391,13 @@ bool d_tests_text_buffer_to_upper(
     }
 
     // test 3: already uppercase
-    buffer = d_text_buffer_new_from_string("ABC");
+    (void)d_text_buffer_new_from_string("ABC", &buffer);
 
     if (buffer)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "to_upper_noop",
-                                  d_text_buffer_to_upper(buffer) == true,
+                                  d_container_ok(d_text_buffer_to_upper(buffer)),
                                   "to_upper on uppercase should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -434,17 +434,17 @@ bool d_tests_text_buffer_to_lower(
     // test 1: NULL buffer
     result = D_TEST_CHECK_MSG(_suite,
                               "to_lower_null",
-                              d_text_buffer_to_lower(NULL) == false,
+                              d_container_code(d_text_buffer_to_lower(NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL buffer should return false") && result;
 
     // test 2: convert to lowercase
-    buffer = d_text_buffer_new_from_string("HELLO WORLD 123");
+    (void)d_text_buffer_new_from_string("HELLO WORLD 123", &buffer);
 
     if (buffer)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "to_lower_success",
-                                  d_text_buffer_to_lower(buffer) == true,
+                                  d_container_ok(d_text_buffer_to_lower(buffer)),
                                   "to_lower should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -461,7 +461,7 @@ bool d_tests_text_buffer_to_lower(
     }
 
     // test 3: mixed case
-    buffer = d_text_buffer_new_from_string("HeLLo");
+    (void)d_text_buffer_new_from_string("HeLLo", &buffer);
 
     if (buffer)
     {
@@ -502,17 +502,17 @@ bool d_tests_text_buffer_reverse(
     // test 1: NULL buffer
     result = D_TEST_CHECK_MSG(_suite,
                               "reverse_null",
-                              d_text_buffer_reverse(NULL) == false,
+                              d_container_code(d_text_buffer_reverse(NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL buffer should return false") && result;
 
     // test 2: reverse a string
-    buffer = d_text_buffer_new_from_string("abcde");
+    (void)d_text_buffer_new_from_string("abcde", &buffer);
 
     if (buffer)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "reverse_success",
-                                  d_text_buffer_reverse(buffer) == true,
+                                  d_container_ok(d_text_buffer_reverse(buffer)),
                                   "Reverse should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -529,13 +529,13 @@ bool d_tests_text_buffer_reverse(
     }
 
     // test 3: single character
-    buffer = d_text_buffer_new_from_string("X");
+    (void)d_text_buffer_new_from_string("X", &buffer);
 
     if (buffer)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "reverse_single",
-                                  d_text_buffer_reverse(buffer) == true,
+                                  d_container_ok(d_text_buffer_reverse(buffer)),
                                   "Reverse single char should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -547,7 +547,7 @@ bool d_tests_text_buffer_reverse(
     }
 
     // test 4: palindrome
-    buffer = d_text_buffer_new_from_string("racecar");
+    (void)d_text_buffer_new_from_string("racecar", &buffer);
 
     if (buffer)
     {
@@ -562,7 +562,7 @@ bool d_tests_text_buffer_reverse(
     }
 
     // test 5: double reverse restores original
-    buffer = d_text_buffer_new_from_string("Hello");
+    (void)d_text_buffer_new_from_string("Hello", &buffer);
 
     if (buffer)
     {
@@ -603,17 +603,17 @@ bool d_tests_text_buffer_pad_left(
     // test 1: NULL buffer
     result = D_TEST_CHECK_MSG(_suite,
                               "pad_left_null",
-                              d_text_buffer_pad_left(NULL, 10, ' ') == false,
+                              d_container_code(d_text_buffer_pad_left(NULL, 10, ' ')) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL buffer should return false") && result;
 
     // test 2: pad left
-    buffer = d_text_buffer_new_from_string("hello");
+    (void)d_text_buffer_new_from_string("hello", &buffer);
 
     if (buffer)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "pad_left_success",
-                                  d_text_buffer_pad_left(buffer, 10, '*') == true,
+                                  d_container_ok(d_text_buffer_pad_left(buffer, 10, '*')),
                                   "Pad left should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -630,13 +630,13 @@ bool d_tests_text_buffer_pad_left(
     }
 
     // test 3: width <= current length (no-op)
-    buffer = d_text_buffer_new_from_string("hello");
+    (void)d_text_buffer_new_from_string("hello", &buffer);
 
     if (buffer)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "pad_left_noop",
-                                  d_text_buffer_pad_left(buffer, 3, '*') == true,
+                                  d_container_ok(d_text_buffer_pad_left(buffer, 3, '*')),
                                   "Pad left with small width should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -653,7 +653,7 @@ bool d_tests_text_buffer_pad_left(
     }
 
     // test 4: pad with spaces
-    buffer = d_text_buffer_new_from_string("42");
+    (void)d_text_buffer_new_from_string("42", &buffer);
 
     if (buffer)
     {
@@ -693,17 +693,17 @@ bool d_tests_text_buffer_pad_right(
     // test 1: NULL buffer
     result = D_TEST_CHECK_MSG(_suite,
                               "pad_right_null",
-                              d_text_buffer_pad_right(NULL, 10, ' ') == false,
+                              d_container_code(d_text_buffer_pad_right(NULL, 10, ' ')) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL buffer should return false") && result;
 
     // test 2: pad right
-    buffer = d_text_buffer_new_from_string("hello");
+    (void)d_text_buffer_new_from_string("hello", &buffer);
 
     if (buffer)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "pad_right_success",
-                                  d_text_buffer_pad_right(buffer, 10, '.') == true,
+                                  d_container_ok(d_text_buffer_pad_right(buffer, 10, '.')),
                                   "Pad right should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -720,13 +720,13 @@ bool d_tests_text_buffer_pad_right(
     }
 
     // test 3: width <= current length (no-op)
-    buffer = d_text_buffer_new_from_string("hello");
+    (void)d_text_buffer_new_from_string("hello", &buffer);
 
     if (buffer)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "pad_right_noop",
-                                  d_text_buffer_pad_right(buffer, 5, '.') == true,
+                                  d_container_ok(d_text_buffer_pad_right(buffer, 5, '.')),
                                   "Pad right at exact width should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -738,13 +738,13 @@ bool d_tests_text_buffer_pad_right(
     }
 
     // test 4: pad empty buffer
-    buffer = d_text_buffer_new_default_capacity();
+    (void)d_text_buffer_new_default_capacity(&buffer);
 
     if (buffer)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "pad_right_empty",
-                                  d_text_buffer_pad_right(buffer, 4, '-') == true,
+                                  d_container_ok(d_text_buffer_pad_right(buffer, 4, '-')),
                                   "Pad right on empty buffer should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,

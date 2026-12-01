@@ -29,16 +29,17 @@ bool d_tests_text_buffer_ensure_capacity(
     struct dj_text_buffer* buffer;
     size_t                old_cap;
     bool                  result = true;
+    char*                 got_char;
 
     // test 1: NULL buffer
     d_test_suite_test(_suite, "text_buffer_ensure_capacity");
 
     result = D_TEST_CHECK_MSG(_suite,
                               "ensure_cap_null",
-                              d_text_buffer_ensure_capacity(NULL, 100) == false,
+                              d_container_code(d_text_buffer_ensure_capacity(NULL, 100)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL buffer should return false") && result;
 
-    buffer = d_text_buffer_new_from_string("Hello");
+    (void)d_text_buffer_new_from_string("Hello", &buffer);
 
     if (buffer)
     {
@@ -47,7 +48,7 @@ bool d_tests_text_buffer_ensure_capacity(
         // test 2: request less than current
         result = D_TEST_CHECK_MSG(_suite,
                                   "ensure_cap_less",
-                                  d_text_buffer_ensure_capacity(buffer, 1) == true,
+                                  d_container_ok(d_text_buffer_ensure_capacity(buffer, 1)),
                                   "Requesting less should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -58,7 +59,7 @@ bool d_tests_text_buffer_ensure_capacity(
         // test 3: request much more than current
         result = D_TEST_CHECK_MSG(_suite,
                                   "ensure_cap_grow",
-                                  d_text_buffer_ensure_capacity(buffer, 1024) == true,
+                                  d_container_ok(d_text_buffer_ensure_capacity(buffer, 1024)),
                                   "Growing capacity should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -69,7 +70,7 @@ bool d_tests_text_buffer_ensure_capacity(
         // test 4: data integrity
         result = D_TEST_CHECK_MSG(_suite,
                                   "ensure_cap_data_intact",
-                                  d_text_buffer_length(buffer) == 5 && d_strcasecmp(d_text_buffer_get_string(buffer), "Hello") == 0,
+                                  d_text_buffer_length(buffer) == 5 && (d_container_yes(d_text_buffer_get_string(buffer, &got_char)) && (d_strcasecmp(got_char, "Hello") == 0)),
                                   "Data should be intact after growth") && result;
 
         d_text_buffer_free(buffer);
@@ -93,17 +94,18 @@ bool d_tests_text_buffer_resize_to_fit(
 {
     struct dj_text_buffer* buffer;
     bool                  result = true;
+    char*                 got_char;
 
     // test 1: NULL buffer
     d_test_suite_test(_suite, "text_buffer_resize_to_fit");
 
     result = D_TEST_CHECK_MSG(_suite,
                               "resize_fit_null",
-                              d_text_buffer_resize_to_fit(NULL) == false,
+                              d_container_code(d_text_buffer_resize_to_fit(NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL buffer should return false") && result;
 
     // create buffer with large initial capacity
-    buffer = d_text_buffer_new(1024);
+    (void)d_text_buffer_new(1024, &buffer);
 
     if (buffer)
     {
@@ -118,7 +120,7 @@ bool d_tests_text_buffer_resize_to_fit(
         // test 2: shrink to fit
         result = D_TEST_CHECK_MSG(_suite,
                                   "resize_fit_success",
-                                  d_text_buffer_resize_to_fit(buffer) == true,
+                                  d_container_ok(d_text_buffer_resize_to_fit(buffer)),
                                   "Resize to fit should succeed") && result;
 
         // test 3: capacity should be reduced
@@ -130,7 +132,7 @@ bool d_tests_text_buffer_resize_to_fit(
         // test 4: data intact
         result = D_TEST_CHECK_MSG(_suite,
                                   "resize_fit_data",
-                                  d_text_buffer_length(buffer) == 2 && d_strcasecmp(d_text_buffer_get_string(buffer), "Hi") == 0,
+                                  d_text_buffer_length(buffer) == 2 && (d_container_yes(d_text_buffer_get_string(buffer, &got_char)) && (d_strcasecmp(got_char, "Hi") == 0)),
                                   "Data should be intact after shrink") && result;
 
         d_text_buffer_free(buffer);
@@ -155,16 +157,17 @@ bool d_tests_text_buffer_reserve(
     struct dj_text_buffer* buffer;
     size_t                old_cap;
     bool                  result = true;
+    char*                 got_char;
 
     // test 1: NULL buffer
     d_test_suite_test(_suite, "text_buffer_reserve");
 
     result = D_TEST_CHECK_MSG(_suite,
                               "reserve_null",
-                              d_text_buffer_reserve(NULL, 100) == false,
+                              d_container_code(d_text_buffer_reserve(NULL, 100)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL buffer should return false") && result;
 
-    buffer = d_text_buffer_new_from_string("Test");
+    (void)d_text_buffer_new_from_string("Test", &buffer);
 
     if (buffer)
     {
@@ -173,13 +176,13 @@ bool d_tests_text_buffer_reserve(
         // test 2: zero additional
         result = D_TEST_CHECK_MSG(_suite,
                                   "reserve_zero",
-                                  d_text_buffer_reserve(buffer, 0) == true,
+                                  d_container_ok(d_text_buffer_reserve(buffer, 0)),
                                   "Zero additional should succeed") && result;
 
         // test 3: reserve additional space
         result = D_TEST_CHECK_MSG(_suite,
                                   "reserve_grow",
-                                  d_text_buffer_reserve(buffer, 500) == true,
+                                  d_container_ok(d_text_buffer_reserve(buffer, 500)),
                                   "Reserving additional space should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -190,7 +193,7 @@ bool d_tests_text_buffer_reserve(
         // test 4: data intact
         result = D_TEST_CHECK_MSG(_suite,
                                   "reserve_data_intact",
-                                  d_text_buffer_length(buffer) == 4 && d_strcasecmp(d_text_buffer_get_string(buffer), "Test") == 0,
+                                  d_text_buffer_length(buffer) == 4 && (d_container_yes(d_text_buffer_get_string(buffer, &got_char)) && (d_strcasecmp(got_char, "Test") == 0)),
                                   "Data should be intact after reserve") && result;
 
         d_text_buffer_free(buffer);

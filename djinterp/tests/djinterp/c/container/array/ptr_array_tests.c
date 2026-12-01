@@ -31,6 +31,7 @@ bool d_tests_ptr_array_run_all(
     // run all test categories
     result = d_tests_ptr_array_constructor_all(_suite) && result;
     result = d_tests_ptr_array_element_all(_suite) && result;
+    result = d_tests_ptr_array_storage_all(_suite) && result;
     result = d_tests_ptr_array_destructor_all(_suite) && result;
 
     return result;

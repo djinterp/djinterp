@@ -79,10 +79,10 @@ d_internal_tests_array_common_init_sized_part1(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_sized(&elements,
+    result = d_container_ok(d_array_common_init_sized(&elements,
                                        &count,
                                        sizeof(int),
-                                       0);
+                                       0));
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "zero size initialization returns NULL elements and count = 0",
@@ -98,10 +98,10 @@ d_internal_tests_array_common_init_sized_part1(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_sized(&elements,
+    result = d_container_ok(d_array_common_init_sized(&elements,
                                        &count,
                                        sizeof(int),
-                                       10);
+                                       10));
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "valid size allocates memory with count initialized to 0",
@@ -122,10 +122,10 @@ d_internal_tests_array_common_init_sized_part1(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_sized(&elements,
+    result = d_container_ok(d_array_common_init_sized(&elements,
                                        &count,
                                        sizeof(double),
-                                       5);
+                                       5));
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "different element sizes (double) are handled correctly",
@@ -181,10 +181,10 @@ d_internal_tests_array_common_init_sized_part2(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_sized(&elements,
+    result = d_container_ok(d_array_common_init_sized(&elements,
                                        &count,
                                        sizeof(char),
-                                       D_TEST_AC_LARGE_ALLOCATION);
+                                       D_TEST_AC_LARGE_ALLOCATION));
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "large allocations are handled correctly",
@@ -205,10 +205,10 @@ d_internal_tests_array_common_init_sized_part2(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_sized(&elements,
+    result = d_container_ok(d_array_common_init_sized(&elements,
                                        &count,
                                        sizeof(int),
-                                       1);
+                                       1));
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "size of 1 allocates correctly",
@@ -301,11 +301,11 @@ bool d_tests_array_common_init_from_array(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_from_array(&elements,
+    result = d_container_ok(d_array_common_init_from_array(&elements,
                                             &count,
                                             sizeof(int),
                                             source,
-                                            5);
+                                            5));
 
     int_elements = (int*)elements;
 
@@ -328,11 +328,11 @@ bool d_tests_array_common_init_from_array(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_from_array(&elements,
+    result = d_container_ok(d_array_common_init_from_array(&elements,
                                             &count,
                                             sizeof(int),
                                             source,
-                                            0);
+                                            0));
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "zero count returns NULL elements correctly",
@@ -346,11 +346,11 @@ bool d_tests_array_common_init_from_array(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_from_array(&elements,
+    result = d_container_ok(d_array_common_init_from_array(&elements,
                                             &count,
                                             sizeof(int),
                                             NULL,
-                                            5);
+                                            5));
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "NULL source returns NULL elements correctly",
@@ -364,11 +364,11 @@ bool d_tests_array_common_init_from_array(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_from_array(&elements,
+    result = d_container_ok(d_array_common_init_from_array(&elements,
                                             &count,
                                             sizeof(int),
                                             source,
-                                            5);
+                                            5));
 
     int_elements = (int*)elements;
 
@@ -631,11 +631,11 @@ bool d_tests_array_common_init_copy(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_copy(&elements,
+    result = d_container_ok(d_array_common_init_copy(&elements,
                                       &count,
                                       sizeof(int),
                                       source,
-                                      3);
+                                      3));
 
     int_elements = (int*)elements;
 
@@ -658,11 +658,11 @@ bool d_tests_array_common_init_copy(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_copy(&elements,
+    result = d_container_ok(d_array_common_init_copy(&elements,
                                       &count,
                                       sizeof(int),
                                       source,
-                                      3);
+                                      3));
 
     int_elements = (int*)elements;
 
@@ -724,13 +724,13 @@ bool d_tests_array_common_init_copy_reverse(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_copy_reverse(&elements,
+    result = d_container_ok(d_array_common_init_copy_reverse(&elements,
                                               &count,
                                               sizeof(int),
                                               source,
                                               5,
                                               1,
-                                              3);
+                                              3));
 
     int_elements = (int*)elements;
 
@@ -753,13 +753,13 @@ bool d_tests_array_common_init_copy_reverse(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_copy_reverse(&elements,
+    result = d_container_ok(d_array_common_init_copy_reverse(&elements,
                                               &count,
                                               sizeof(int),
                                               source,
                                               5,
                                               -3,
-                                              -1);
+                                              -1));
 
     int_elements = (int*)elements;
 
@@ -782,13 +782,13 @@ bool d_tests_array_common_init_copy_reverse(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_copy_reverse(&elements,
+    result = d_container_ok(d_array_common_init_copy_reverse(&elements,
                                               &count,
                                               sizeof(int),
                                               source,
                                               5,
                                               3,
-                                              1);
+                                              1));
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "rejects invalid range (start > end)",
@@ -802,13 +802,13 @@ bool d_tests_array_common_init_copy_reverse(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_copy_reverse(&elements,
+    result = d_container_ok(d_array_common_init_copy_reverse(&elements,
                                               &count,
                                               sizeof(int),
                                               source,
                                               5,
                                               0,
-                                              10);
+                                              10));
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "rejects out-of-bounds indices",
@@ -822,13 +822,13 @@ bool d_tests_array_common_init_copy_reverse(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_copy_reverse(&elements,
+    result = d_container_ok(d_array_common_init_copy_reverse(&elements,
                                               &count,
                                               sizeof(int),
                                               NULL,
                                               5,
                                               0,
-                                              2);
+                                              2));
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles NULL source correctly",
@@ -842,13 +842,13 @@ bool d_tests_array_common_init_copy_reverse(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_copy_reverse(&elements,
+    result = d_container_ok(d_array_common_init_copy_reverse(&elements,
                                               &count,
                                               sizeof(int),
                                               source,
                                               5,
                                               0,
-                                              4);
+                                              4));
 
     int_elements = (int*)elements;
 
@@ -908,13 +908,13 @@ bool d_tests_array_common_init_copy_range(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_copy_range(&elements,
+    result = d_container_ok(d_array_common_init_copy_range(&elements,
                                             &count,
                                             sizeof(int),
                                             source,
                                             5,
                                             1,
-                                            3);
+                                            3));
 
     int_elements = (int*)elements;
 
@@ -937,13 +937,13 @@ bool d_tests_array_common_init_copy_range(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_copy_range(&elements,
+    result = d_container_ok(d_array_common_init_copy_range(&elements,
                                             &count,
                                             sizeof(int),
                                             source,
                                             5,
                                             -2,
-                                            -1);
+                                            -1));
 
     int_elements = (int*)elements;
 
@@ -966,13 +966,13 @@ bool d_tests_array_common_init_copy_range(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_copy_range(&elements,
+    result = d_container_ok(d_array_common_init_copy_range(&elements,
                                             &count,
                                             sizeof(int),
                                             source,
                                             5,
                                             4,
-                                            1);
+                                            1));
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "rejects invalid range (start > end)",
@@ -985,13 +985,13 @@ bool d_tests_array_common_init_copy_range(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_copy_range(&elements,
+    result = d_container_ok(d_array_common_init_copy_range(&elements,
                                             &count,
                                             sizeof(int),
                                             source,
                                             5,
                                             2,
-                                            2);
+                                            2));
 
     int_elements = (int*)elements;
 
@@ -1014,13 +1014,13 @@ bool d_tests_array_common_init_copy_range(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_copy_range(&elements,
+    result = d_container_ok(d_array_common_init_copy_range(&elements,
                                             &count,
                                             sizeof(int),
                                             source,
                                             5,
                                             1,
-                                            -2);
+                                            -2));
 
     int_elements = (int*)elements;
 
@@ -1080,13 +1080,13 @@ bool d_tests_array_common_init_copy_range_reverse(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_copy_range_reverse(&elements,
+    result = d_container_ok(d_array_common_init_copy_range_reverse(&elements,
                                                     &count,
                                                     sizeof(int),
                                                     source,
                                                     5,
                                                     1,
-                                                    3);
+                                                    3));
 
     int_elements = (int*)elements;
 
@@ -1109,13 +1109,13 @@ bool d_tests_array_common_init_copy_range_reverse(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_copy_range_reverse(&elements,
+    result = d_container_ok(d_array_common_init_copy_range_reverse(&elements,
                                                     &count,
                                                     sizeof(int),
                                                     source,
                                                     5,
                                                     -3,
-                                                    -1);
+                                                    -1));
 
     int_elements = (int*)elements;
 
@@ -1176,11 +1176,11 @@ d_internal_tests_array_common_init_fill_part1(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_fill(&elements,
+    result = d_container_ok(d_array_common_init_fill(&elements,
                                       &count,
                                       sizeof(int),
                                       5,
-                                      &fill_value);
+                                      &fill_value));
 
     int_elements = (int*)elements;
 
@@ -1203,11 +1203,11 @@ d_internal_tests_array_common_init_fill_part1(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_fill(&elements,
+    result = d_container_ok(d_array_common_init_fill(&elements,
                                       &count,
                                       sizeof(int),
                                       0,
-                                      &fill_value);
+                                      &fill_value));
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles zero size correctly",
@@ -1221,11 +1221,11 @@ d_internal_tests_array_common_init_fill_part1(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_fill(&elements,
+    result = d_container_ok(d_array_common_init_fill(&elements,
                                       &count,
                                       sizeof(int),
                                       5,
-                                      NULL);
+                                      NULL));
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles NULL value correctly",
@@ -1278,11 +1278,11 @@ d_internal_tests_array_common_init_fill_part2(
     count      = SIZE_MAX;
     fill_value = -999;
 
-    result = d_array_common_init_fill(&elements,
+    result = d_container_ok(d_array_common_init_fill(&elements,
                                       &count,
                                       sizeof(int),
                                       3,
-                                      &fill_value);
+                                      &fill_value));
 
     int_elements = (int*)elements;
 
@@ -1305,11 +1305,11 @@ d_internal_tests_array_common_init_fill_part2(
     count      = SIZE_MAX;
     fill_value = 777;
 
-    result = d_array_common_init_fill(&elements,
+    result = d_container_ok(d_array_common_init_fill(&elements,
                                       &count,
                                       sizeof(int),
                                       1,
-                                      &fill_value);
+                                      &fill_value));
 
     int_elements = (int*)elements;
 
@@ -1420,12 +1420,12 @@ bool d_tests_array_common_init_slice(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_slice(&elements,
+    result = d_container_ok(d_array_common_init_slice(&elements,
                                        &count,
                                        sizeof(void*),
                                        &source,
                                        5,
-                                       2);
+                                       2));
 
     result_ptrs = (void**)elements;
 
@@ -1448,12 +1448,12 @@ bool d_tests_array_common_init_slice(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_slice(&elements,
+    result = d_container_ok(d_array_common_init_slice(&elements,
                                        &count,
                                        sizeof(void*),
                                        &source,
                                        5,
-                                       -2);
+                                       -2));
 
     result_ptrs = (void**)elements;
 
@@ -1475,12 +1475,12 @@ bool d_tests_array_common_init_slice(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_slice(&elements,
+    result = d_container_ok(d_array_common_init_slice(&elements,
                                        &count,
                                        sizeof(void*),
                                        &source,
                                        5,
-                                       0);
+                                       0));
 
     result_ptrs = (void**)elements;
 
@@ -1502,12 +1502,12 @@ bool d_tests_array_common_init_slice(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_slice(&elements,
+    result = d_container_ok(d_array_common_init_slice(&elements,
                                        &count,
                                        sizeof(void*),
                                        &source,
                                        5,
-                                       -1);
+                                       -1));
 
     result_ptrs = (void**)elements;
 
@@ -1581,11 +1581,11 @@ bool d_tests_array_common_init_slice_reverse(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_slice_reverse(&elements,
+    result = d_container_ok(d_array_common_init_slice_reverse(&elements,
                                                &count,
                                                sizeof(void*),
                                                &source,
-                                               3);
+                                               3));
 
     result_ptrs = (void**)elements;
 
@@ -1664,13 +1664,13 @@ bool d_tests_array_common_init_slice_range(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_slice_range(&elements,
+    result = d_container_ok(d_array_common_init_slice_range(&elements,
                                              &count,
                                              sizeof(void*),
                                              &source,
                                              5,
                                              1,
-                                             3);
+                                             3));
 
     result_ptrs = (void**)elements;
 
@@ -1692,13 +1692,13 @@ bool d_tests_array_common_init_slice_range(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_slice_range(&elements,
+    result = d_container_ok(d_array_common_init_slice_range(&elements,
                                              &count,
                                              sizeof(void*),
                                              &source,
                                              5,
                                              -2,
-                                             -1);
+                                             -1));
 
     result_ptrs = (void**)elements;
 
@@ -1778,13 +1778,13 @@ bool d_tests_array_common_init_slice_range_reverse(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_slice_range_reverse(&elements,
+    result = d_container_ok(d_array_common_init_slice_range_reverse(&elements,
                                                      &count,
                                                      sizeof(void*),
                                                      &source,
                                                      5,
                                                      0,
-                                                     2);
+                                                     2));
 
     result_ptrs = (void**)elements;
 
@@ -1807,13 +1807,13 @@ bool d_tests_array_common_init_slice_range_reverse(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_array_common_init_slice_range_reverse(&elements,
+    result = d_container_ok(d_array_common_init_slice_range_reverse(&elements,
                                                      &count,
                                                      sizeof(void*),
                                                      &source,
                                                      5,
                                                      -3,
-                                                     -2);
+                                                     -2));
 
     result_ptrs = (void**)elements;
 

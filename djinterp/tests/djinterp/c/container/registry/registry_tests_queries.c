@@ -38,23 +38,23 @@ bool d_tests_registry_contains(
     // test 1: NULL registry
     result = D_TEST_CHECK_MSG(_suite,
                               "contains_null_reg",
-                              d_registry_contains(NULL, "key") == false,
+                              d_container_code(d_registry_contains(NULL, "key")) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL registry should return false") && result;
 
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {
         // test 2: NULL key
         result = D_TEST_CHECK_MSG(_suite,
                                   "contains_null_key",
-                                  d_registry_contains(reg, NULL) == false,
+                                  d_container_code(d_registry_contains(reg, NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL key should return false") && result;
 
         // test 3: empty
         result = D_TEST_CHECK_MSG(_suite,
                                   "contains_empty",
-                                  d_registry_contains(reg, "alpha") == false,
+                                  d_container_code(d_registry_contains(reg, "alpha")) == D_CONTAINER_STATUS_NO,
                                   "Empty registry should return false") && result;
 
         row.key = "alpha";  row.value = 1;
@@ -63,20 +63,20 @@ bool d_tests_registry_contains(
         // test 4: found
         result = D_TEST_CHECK_MSG(_suite,
                                   "contains_found",
-                                  d_registry_contains(reg, "alpha") == true,
+                                  d_container_yes(d_registry_contains(reg, "alpha")),
                                   "'alpha' should be found") && result;
 
         // test 5: not found
         result = D_TEST_CHECK_MSG(_suite,
                                   "contains_not_found",
-                                  d_registry_contains(reg, "beta") == false,
+                                  d_container_code(d_registry_contains(reg, "beta")) == D_CONTAINER_STATUS_NO,
                                   "'beta' should not be found") && result;
 
         // test 6: via alias
         d_registry_add_alias(reg, "alpha", "a");
         result = D_TEST_CHECK_MSG(_suite,
                                   "contains_alias",
-                                  d_registry_contains(reg, "a") == true,
+                                  d_container_yes(d_registry_contains(reg, "a")),
                                   "Alias 'a' should be found") && result;
 
         d_registry_free(reg);
@@ -103,6 +103,7 @@ bool d_tests_registry_index_of(
     struct dj_registry* reg;
     struct test_row    row;
     ssize_t            idx;
+    size_t             at;
 
     d_test_suite_test(_suite, "registry_index_of");
 
@@ -111,23 +112,23 @@ bool d_tests_registry_index_of(
     // test 1: NULL registry
     result = D_TEST_CHECK_MSG(_suite,
                               "indexof_null_reg",
-                              d_registry_index_of(NULL, "key") == (ssize_t)-1,
+                              d_container_code(d_registry_index_of(NULL, "key", &at)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL registry should return -1") && result;
 
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {
         // test 2: NULL key
         result = D_TEST_CHECK_MSG(_suite,
                                   "indexof_null_key",
-                                  d_registry_index_of(reg, NULL) == (ssize_t)-1,
+                                  d_container_code(d_registry_index_of(reg, NULL, &at)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL key should return -1") && result;
 
         // test 3: not found
         result = D_TEST_CHECK_MSG(_suite,
                                   "indexof_not_found",
-                                  d_registry_index_of(reg, "x") == (ssize_t)-1,
+                                  d_container_code(d_registry_index_of(reg, "x", &at)) == D_CONTAINER_STATUS_NO,
                                   "Non-existent key should return -1") && result;
 
         // add rows
@@ -139,13 +140,13 @@ bool d_tests_registry_index_of(
         d_registry_add(reg, &row);
 
         // test 4: correct index
-        idx = d_registry_index_of(reg, "alpha");
+        idx = d_container_yes(d_registry_index_of(reg, "alpha", &at)) ? (ssize_t)at : -1;
         result = D_TEST_CHECK_MSG(_suite,
                                   "indexof_alpha",
                                   idx == 0,
                                   "'alpha' should be at index 0") && result;
 
-        idx = d_registry_index_of(reg, "gamma");
+        idx = d_container_yes(d_registry_index_of(reg, "gamma", &at)) ? (ssize_t)at : -1;
         result = D_TEST_CHECK_MSG(_suite,
                                   "indexof_gamma",
                                   idx == 2,
@@ -153,10 +154,11 @@ bool d_tests_registry_index_of(
 
         // test 5: alias returns same row index
         d_registry_add_alias(reg, "beta", "b");
-        idx = d_registry_index_of(reg, "b");
+        idx = d_container_yes(d_registry_index_of(reg, "b", &at)) ? (ssize_t)at : -1;
         result = D_TEST_CHECK_MSG(_suite,
                                   "indexof_alias",
-                                  idx == d_registry_index_of(reg, "beta"),
+                                  (d_container_yes(d_registry_index_of(reg, "beta", &at)) &&
+                                   (idx == (ssize_t)at)),
                                   "Alias 'b' should return same index as 'beta'") && result;
 
         d_registry_free(reg);
@@ -182,6 +184,7 @@ bool d_tests_registry_at(
     struct dj_registry* reg;
     struct test_row    row;
     struct test_row*   found;
+    void*              got;
 
     d_test_suite_test(_suite, "registry_at");
 
@@ -190,17 +193,17 @@ bool d_tests_registry_at(
     // test 1: NULL registry
     result = D_TEST_CHECK_MSG(_suite,
                               "at_null_reg",
-                              d_registry_at(NULL, 0) == NULL,
+                              d_container_code(d_registry_at(NULL, 0, &got)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL registry should return NULL") && result;
 
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {
         // test 2: out of range on empty
         result = D_TEST_CHECK_MSG(_suite,
                                   "at_empty",
-                                  d_registry_at(reg, 0) == NULL,
+                                  d_container_code(d_registry_at(reg, 0, &got)) == D_CONTAINER_STATUS_INDEX_RANGE,
                                   "Index 0 on empty registry should return NULL") && result;
 
         row.key = "alpha";  row.value = 10;
@@ -211,17 +214,17 @@ bool d_tests_registry_at(
         // test 3: out of range
         result = D_TEST_CHECK_MSG(_suite,
                                   "at_oob",
-                                  d_registry_at(reg, 5) == NULL,
+                                  d_container_code(d_registry_at(reg, 5, &got)) == D_CONTAINER_STATUS_INDEX_RANGE,
                                   "Index 5 should return NULL (only 2 rows)") && result;
 
         // test 4: valid index
-        found = (struct test_row*)d_registry_at(reg, 0);
+        (void)d_registry_at(reg, 0, (void**)&found);
         result = D_TEST_CHECK_MSG(_suite,
                                   "at_valid",
                                   found != NULL && d_strcmp_n(found->key, strlen(found->key), "alpha", 5) == 0 && found->value == 10,
                                   "Index 0 should be 'alpha' with value 10") && result;
 
-        found = (struct test_row*)d_registry_at(reg, 1);
+        (void)d_registry_at(reg, 1, (void**)&found);
         result = D_TEST_CHECK_MSG(_suite,
                                   "at_valid_1",
                                   found != NULL && d_strcmp_n(found->key, strlen(found->key), "beta", 4) == 0 && found->value == 20,
@@ -260,7 +263,7 @@ bool d_tests_registry_count(
                               d_registry_count(NULL) == 0,
                               "NULL registry should return 0") && result;
 
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {
@@ -320,7 +323,7 @@ bool d_tests_registry_capacity_fn(
                               "NULL registry should return 0") && result;
 
     // test 2: reflects initial
-    reg = d_registry_new_with_capacity(sizeof(struct test_row), 64);
+    (void)d_registry_new_with_capacity(sizeof(struct test_row), 64, &reg);
 
     if (reg)
     {
@@ -345,7 +348,7 @@ bool d_tests_registry_capacity_fn(
 d_tests_registry_is_empty
   Tests the d_registry_is_empty function.
   Tests the following:
-  - NULL registry returns true
+  - NULL registry gives NULL_ARGUMENT
   - new registry is empty
   - after add, not empty
   - after clear, empty again
@@ -362,20 +365,21 @@ bool d_tests_registry_is_empty(
 
     result = true;
 
-    // test 1: NULL
+    // test 1: NULL is a misuse, not an empty registry
     result = D_TEST_CHECK_MSG(_suite,
                               "empty_null",
-                              d_registry_is_empty(NULL) == true,
-                              "NULL registry should return true") && result;
+                              d_container_code(d_registry_is_empty(NULL)) ==
+                                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                              "NULL registry should give NULL_ARGUMENT") && result;
 
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {
         // test 2: new
         result = D_TEST_CHECK_MSG(_suite,
                                   "empty_new",
-                                  d_registry_is_empty(reg) == true,
+                                  d_container_yes(d_registry_is_empty(reg)),
                                   "New registry should be empty") && result;
 
         // test 3: after add
@@ -384,14 +388,14 @@ bool d_tests_registry_is_empty(
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "empty_after_add",
-                                  d_registry_is_empty(reg) == false,
+                                  d_container_code(d_registry_is_empty(reg)) == D_CONTAINER_STATUS_NO,
                                   "Registry with rows should not be empty") && result;
 
         // test 4: after clear
         d_registry_clear(reg);
         result = D_TEST_CHECK_MSG(_suite,
                                   "empty_after_clear",
-                                  d_registry_is_empty(reg) == true,
+                                  d_container_yes(d_registry_is_empty(reg)),
                                   "Cleared registry should be empty") && result;
 
         d_registry_free(reg);

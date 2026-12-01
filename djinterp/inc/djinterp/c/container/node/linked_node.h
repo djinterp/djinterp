@@ -27,6 +27,7 @@
 // djinterp
 #include "../../djinterp.h"
 #include "../container.h"
+#include "../container_codes.h"  // dj_container_status_t
 
 
 // dj_linked_node
@@ -40,10 +41,9 @@ struct dj_linked_node
     struct dj_linked_node* next;
 };
 
-struct dj_linked_node* d_linked_node_new(
+dj_container_status_t d_linked_node_new(
     void*,
-    struct dj_linked_node*
-);
+    struct dj_linked_node*, struct dj_linked_node** _out);
 
 void d_linked_node_free(
     struct dj_linked_node*

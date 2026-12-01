@@ -63,7 +63,7 @@ bool d_tests_registry_free(
                               "NULL registry free should not crash") && result;
 
     // test 2: empty registry
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
     d_registry_free(reg);
     result = D_TEST_CHECK_MSG(_suite,
                               "free_empty",
@@ -71,7 +71,7 @@ bool d_tests_registry_free(
                               "Freeing empty registry should not crash") && result;
 
     // test 3: populated registry
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {
@@ -90,7 +90,7 @@ bool d_tests_registry_free(
     }
 
     // test 4: registry with aliases
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {
@@ -108,7 +108,7 @@ bool d_tests_registry_free(
     }
 
     // test 5: OWNS_ROWS flag triggers row_free
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {

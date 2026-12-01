@@ -230,4 +230,45 @@ TABLE OF CONTENTS
     D_CFG_CONTAINER_FILTER_##type_upper
 
 
+// D_CFG_CONTAINER_STRICT_STATUS
+//   knob: when 1, dj_container_status_t (container_codes.h) is a one-member
+// struct, so a status read without d_container_failed, d_container_ok or
+// d_container_yes does not compile. For a CI build that guards every caller;
+// default 0, the enum.
+#ifndef D_CFG_CONTAINER_STRICT_STATUS
+    #define D_CFG_CONTAINER_STRICT_STATUS 0
+#endif
+
+// D_CFG_CONTAINER_LOG
+//   knob: when 1, a container logs, through log.h, the conditions a caller
+// cannot see in its code, a broken invariant above all, at the point where
+// they happen. Default 0: the containers return their codes, and their
+// callers log them.
+#ifndef D_CFG_CONTAINER_LOG
+    #define D_CFG_CONTAINER_LOG 0
+#endif
+
+// D_CFG_CONTAINER_BATCH_ATOMIC
+//   knob: how a batch (a registry's add_rows or add_aliases) that fails
+// partway ends, when neither the call (D_CONTAINER_BATCH_ATOMIC or
+// D_CONTAINER_BATCH_PARTIAL, container.h) nor the registry (its flags
+// D_REGISTRY_FLAG_BATCH_ATOMIC or D_REGISTRY_FLAG_BATCH_PARTIAL) chooses.
+// Default 1, all or nothing: the batch is checked whole before any of it is
+// added, and a failure changes nothing. 0 keeps what was added before the
+// failure.
+#ifndef D_CFG_CONTAINER_BATCH_ATOMIC
+    #define D_CFG_CONTAINER_BATCH_ATOMIC 1
+#endif
+
+// validation: the three knobs are booleans
+#if !D_CFG_IS_BOOL(D_CFG_CONTAINER_STRICT_STATUS)
+    #error "D_CFG_CONTAINER_STRICT_STATUS must be 0 or 1"
+#endif
+#if !D_CFG_IS_BOOL(D_CFG_CONTAINER_LOG)
+    #error "D_CFG_CONTAINER_LOG must be 0 or 1"
+#endif
+#if !D_CFG_IS_BOOL(D_CFG_CONTAINER_BATCH_ATOMIC)
+    #error "D_CFG_CONTAINER_BATCH_ATOMIC must be 0 or 1"
+#endif
+
 #endif  // DJINTERP_CONFIG_C_CONTAINER_CFG_CONTAINER_H

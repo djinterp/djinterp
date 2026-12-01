@@ -74,7 +74,7 @@ bool d_tests_ptr_array_free(
                               "NULL array should not crash") && result;
 
     // test 2: free empty array
-    arr = d_ptr_array_new(10);
+    (void)d_ptr_array_new(10, &arr);
 
     if (arr)
     {
@@ -88,7 +88,7 @@ bool d_tests_ptr_array_free(
 
     // test 3: free array with elements (shallow free)
     // the values are stack-allocated, so they should NOT be freed
-    arr = d_ptr_array_new_from_args(3, &values[0], &values[1], &values[2]);
+    (void)d_ptr_array_new_from_args(3, &arr, &values[0], &values[1], &values[2]);
 
     if (arr)
     {
@@ -140,7 +140,7 @@ bool d_tests_ptr_array_deep_free(
                               "NULL array should not crash") && result;
 
     // test 2: NULL free function does nothing (no crash)
-    arr = d_ptr_array_new(10);
+    (void)d_ptr_array_new(10, &arr);
 
     if (arr)
     {
@@ -167,7 +167,8 @@ bool d_tests_ptr_array_deep_free(
         *(heap_values[1]) = 200;
         *(heap_values[2]) = 300;
 
-        arr = d_ptr_array_new_from_args(3,
+        (void)d_ptr_array_new_from_args(3,
+                                        &arr,
                                         heap_values[0],
                                         heap_values[1],
                                         heap_values[2]);
@@ -229,7 +230,8 @@ bool d_tests_ptr_array_deep_free(
         *(heap_values[0]) = 111;
         *(heap_values[2]) = 333;
 
-        arr = d_ptr_array_new_from_args(3,
+        (void)d_ptr_array_new_from_args(3,
+                                        &arr,
                                         heap_values[0],
                                         heap_values[1],
                                         heap_values[2]);

@@ -23,6 +23,7 @@
 #include "../../djinterp.h"
 #include "../container.h"
 #include "../node/linked_node.h"
+#include "../container_codes.h"  // dj_container_status_t
 
 
 // dj_min_stack
@@ -36,20 +37,25 @@ struct dj_min_stack
 // creation function
 // I.    creation and initialization
 // I.    creation and initialization
-struct dj_min_stack* d_min_stack_new(void);
+dj_container_status_t d_min_stack_new(
+    struct dj_min_stack** _out
+);
 
 // II.   element access
-void* d_min_stack_peek(
-    struct dj_min_stack* _min_stack
+dj_container_status_t d_min_stack_peek(
+    struct dj_min_stack* _min_stack,
+    void**               _out
 );
 
 // III.  insertion and removal
-void* d_min_stack_pop(
-    struct dj_min_stack* _min_stack
-);
-void* d_min_stack_push(
+dj_container_status_t d_min_stack_pop(
     struct dj_min_stack* _min_stack,
-    void*                _value
+    void**               _out
+);
+dj_container_status_t d_min_stack_push(
+    struct dj_min_stack* _min_stack,
+    void*                _value,
+    void**               _out
 );
 
 // IV.   mutation and reordering

@@ -49,7 +49,8 @@ bool d_tests_ptr_vector_free(
                               "Free NULL vector should not crash") && result;
 
     /* test 2: free non-empty vector */
-    vec = d_ptr_vector_new_from_args(3,
+    (void)d_ptr_vector_new_from_args(3,
+        &vec,
         &test_values[0], &test_values[1], &test_values[2]);
     if (vec)
     {
@@ -61,7 +62,7 @@ bool d_tests_ptr_vector_free(
     }
 
     /* test 3: free empty vector */
-    vec = d_ptr_vector_new(10);
+    (void)d_ptr_vector_new(10, &vec);
     if (vec)
     {
         d_ptr_vector_free(vec);
@@ -98,7 +99,7 @@ bool d_tests_ptr_vector_free_deep(
 
     /* test 2: free deep with allocated elements */
     g_free_count = 0;
-    vec = d_ptr_vector_new(10);
+    (void)d_ptr_vector_new(10, &vec);
     if (vec)
     {
         ptr1 = (int*)malloc(sizeof(int)); *ptr1 = 100;
@@ -118,7 +119,7 @@ bool d_tests_ptr_vector_free_deep(
 
     /* test 3: free deep with NULL elements */
     g_free_count = 0;
-    vec = d_ptr_vector_new(10);
+    (void)d_ptr_vector_new(10, &vec);
     if (vec)
     {
         d_ptr_vector_push_back(vec, NULL);
@@ -131,7 +132,7 @@ bool d_tests_ptr_vector_free_deep(
     }
 
     /* test 4: free deep with NULL free function */
-    vec = d_ptr_vector_new(10);
+    (void)d_ptr_vector_new(10, &vec);
     if (vec)
     {
         d_ptr_vector_free_deep(vec, NULL);
@@ -170,7 +171,7 @@ bool d_tests_ptr_vector_clear_deep(
 
     /* test 2: clear deep with allocated elements */
     g_free_count = 0;
-    vec = d_ptr_vector_new(10);
+    (void)d_ptr_vector_new(10, &vec);
     if (vec)
     {
         ptr1 = (int*)malloc(sizeof(int)); *ptr1 = 100;

@@ -144,7 +144,7 @@ bool d_tests_registry_iterator_new(
 
     result = true;
 
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {
@@ -197,7 +197,7 @@ bool d_tests_registry_iterator_filtered(
     result = true;
     ctx    = 42;
 
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {
@@ -256,7 +256,7 @@ bool d_tests_registry_iterator_has_next(
     // test 1: NULL iterator
     result = D_TEST_CHECK_MSG(_suite,
                               "has_next_null",
-                              d_registry_iterator_has_next(NULL) == false,
+                              d_container_code(d_registry_iterator_has_next(NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL iterator should return false") && result;
 
     // test 2: NULL registry in iterator
@@ -267,10 +267,10 @@ bool d_tests_registry_iterator_has_next(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "has_next_null_reg",
-                              d_registry_iterator_has_next(&it) == false,
+                              d_container_code(d_registry_iterator_has_next(&it)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "Iterator with NULL registry should return false") && result;
 
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {
@@ -278,7 +278,7 @@ bool d_tests_registry_iterator_has_next(
         it = d_registry_iterator_new(reg);
         result = D_TEST_CHECK_MSG(_suite,
                                   "has_next_empty",
-                                  d_registry_iterator_has_next(&it) == false,
+                                  d_container_code(d_registry_iterator_has_next(&it)) == D_CONTAINER_STATUS_NO,
                                   "Empty registry iterator should return false") && result;
 
         // populate
@@ -293,28 +293,28 @@ bool d_tests_registry_iterator_has_next(
         it = d_registry_iterator_new(reg);
         result = D_TEST_CHECK_MSG(_suite,
                                   "has_next_populated",
-                                  d_registry_iterator_has_next(&it) == true,
+                                  d_container_yes(d_registry_iterator_has_next(&it)),
                                   "Populated registry iterator should return true") && result;
 
         // test 5: exhausted
         it.current = 3;
         result = D_TEST_CHECK_MSG(_suite,
                                   "has_next_exhausted",
-                                  d_registry_iterator_has_next(&it) == false,
+                                  d_container_code(d_registry_iterator_has_next(&it)) == D_CONTAINER_STATUS_NO,
                                   "Exhausted iterator should return false") && result;
 
         // test 6: filtered (only value > 0 => row "b")
         it = d_registry_iterator_filtered(reg, pred_value_positive, NULL);
         result = D_TEST_CHECK_MSG(_suite,
                                   "has_next_filtered",
-                                  d_registry_iterator_has_next(&it) == true,
+                                  d_container_yes(d_registry_iterator_has_next(&it)),
                                   "Filtered iterator should find row with value > 0") && result;
 
         // advance past all rows
         it.current = 3;
         result = D_TEST_CHECK_MSG(_suite,
                                   "has_next_filt_exhausted",
-                                  d_registry_iterator_has_next(&it) == false,
+                                  d_container_code(d_registry_iterator_has_next(&it)) == D_CONTAINER_STATUS_NO,
                                   "Filtered exhausted iterator should return false") && result;
 
         d_registry_free(reg);
@@ -343,6 +343,7 @@ bool d_tests_registry_iterator_next(
     struct test_row            row;
     struct test_row*           r;
     int                        visit_count;
+    void*                      got;
 
     d_test_suite_test(_suite, "registry_iterator_next");
 
@@ -351,10 +352,10 @@ bool d_tests_registry_iterator_next(
     // test 1: NULL iterator
     result = D_TEST_CHECK_MSG(_suite,
                               "next_null",
-                              d_registry_iterator_next(NULL) == NULL,
+                              d_container_code(d_registry_iterator_next(NULL, &got)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL iterator should return NULL") && result;
 
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {
@@ -369,9 +370,10 @@ bool d_tests_registry_iterator_next(
         it = d_registry_iterator_new(reg);
         visit_count = 0;
 
-        while (d_registry_iterator_has_next(&it))
+        while (d_container_yes(d_registry_iterator_has_next(&it)))
         {
-            r = (struct test_row*)d_registry_iterator_next(&it);
+            (void)d_registry_iterator_next(&it, &got);
+            r = (struct test_row*)got;
 
             if (r)
             {
@@ -387,15 +389,17 @@ bool d_tests_registry_iterator_next(
         // test 3: exhausted returns NULL
         result = D_TEST_CHECK_MSG(_suite,
                                   "next_exhausted",
-                                  d_registry_iterator_next(&it) == NULL,
+                                  d_container_code(d_registry_iterator_next(&it, &got)) == D_CONTAINER_STATUS_EMPTY,
                                   "Exhausted iterator should return NULL") && result;
 
         // test 4: filtered iterator skips beta (value < 0)
         it = d_registry_iterator_filtered(reg, pred_value_positive, NULL);
         visit_count = 0;
 
-        while ((r = (struct test_row*)d_registry_iterator_next(&it)) != NULL)
+        while (d_container_yes(d_registry_iterator_next(&it, &got)))
         {
+            r = (struct test_row*)got;
+
             result = D_TEST_CHECK_MSG(_suite,
                                       "next_filt_positive",
                                       r->value > 0,
@@ -433,6 +437,7 @@ bool d_tests_registry_iterator_reset(
     struct test_row            row;
     int                        count1;
     int                        count2;
+    void*                      got;
 
     d_test_suite_test(_suite, "registry_iterator_reset");
 
@@ -445,7 +450,7 @@ bool d_tests_registry_iterator_reset(
                               true,
                               "NULL iterator reset should not crash") && result;
 
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {
@@ -458,7 +463,7 @@ bool d_tests_registry_iterator_reset(
         it = d_registry_iterator_new(reg);
         count1 = 0;
 
-        while (d_registry_iterator_next(&it) != NULL)
+        while (d_container_yes(d_registry_iterator_next(&it, &got)))
         {
             count1++;
         }
@@ -474,7 +479,7 @@ bool d_tests_registry_iterator_reset(
         // test 3: iterate again
         count2 = 0;
 
-        while (d_registry_iterator_next(&it) != NULL)
+        while (d_container_yes(d_registry_iterator_next(&it, &got)))
         {
             count2++;
         }
@@ -521,7 +526,7 @@ bool d_tests_registry_foreach(
                               true,
                               "NULL registry foreach should not crash") && result;
 
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {
@@ -598,7 +603,7 @@ bool d_tests_registry_foreach_if(
                               true,
                               "NULL registry foreach_if should not crash") && result;
 
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
 
     if (reg)
     {

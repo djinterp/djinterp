@@ -31,23 +31,23 @@ bool d_tests_ptr_vector_push_back(
     /* test 1: NULL vector should fail */
     result = D_TEST_CHECK_MSG(_suite,
                               "push_back_null_vector",
-                              d_ptr_vector_push_back(NULL, &g_elem_test_values[0]) == D_FAILURE,
+                              d_container_code(d_ptr_vector_push_back(NULL, &g_elem_test_values[0])) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     /* test 2: push to empty vector */
-    vec = d_ptr_vector_new(10);
+    (void)d_ptr_vector_new(10, &vec);
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "push_back_empty",
-                                  d_ptr_vector_push_back(vec, &g_elem_test_values[0]) == D_SUCCESS && vec->count == 1 && vec->elements[0] == &g_elem_test_values[0],
+                                  d_container_ok(d_ptr_vector_push_back(vec, &g_elem_test_values[0])) && vec->count == 1 && vec->elements[0] == &g_elem_test_values[0],
                                   "Push to empty vector should succeed") && result;
 
         d_ptr_vector_free(vec);
     }
 
     /* test 3: push multiple elements */
-    vec = d_ptr_vector_new(10);
+    (void)d_ptr_vector_new(10, &vec);
     if (vec)
     {
         d_ptr_vector_push_back(vec, &g_elem_test_values[0]);
@@ -63,19 +63,19 @@ bool d_tests_ptr_vector_push_back(
     }
 
     /* test 4: push NULL pointer (should be valid) */
-    vec = d_ptr_vector_new(10);
+    (void)d_ptr_vector_new(10, &vec);
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "push_back_null_ptr",
-                                  d_ptr_vector_push_back(vec, NULL) == D_SUCCESS && vec->elements[0] == NULL,
+                                  d_container_ok(d_ptr_vector_push_back(vec, NULL)) && vec->elements[0] == NULL,
                                   "Push NULL pointer should succeed") && result;
 
         d_ptr_vector_free(vec);
     }
 
     /* test 5: automatic capacity growth */
-    vec = d_ptr_vector_new(2);
+    (void)d_ptr_vector_new(2, &vec);
     if (vec)
     {
         d_ptr_vector_push_back(vec, &g_elem_test_values[0]);
@@ -83,7 +83,7 @@ bool d_tests_ptr_vector_push_back(
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "push_back_grow",
-                                  d_ptr_vector_push_back(vec, &g_elem_test_values[2]) == D_SUCCESS && vec->count == 3 && vec->capacity > 2,
+                                  d_container_ok(d_ptr_vector_push_back(vec, &g_elem_test_values[2])) && vec->count == 3 && vec->capacity > 2,
                                   "Push beyond capacity should trigger growth") && result;
 
         d_ptr_vector_free(vec);
@@ -107,30 +107,31 @@ bool d_tests_ptr_vector_push_front(
     /* test 1: NULL vector should fail */
     result = D_TEST_CHECK_MSG(_suite,
                               "push_front_null_vector",
-                              d_ptr_vector_push_front(NULL, &g_elem_test_values[0]) == D_FAILURE,
+                              d_container_code(d_ptr_vector_push_front(NULL, &g_elem_test_values[0])) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     /* test 2: push to empty vector */
-    vec = d_ptr_vector_new(10);
+    (void)d_ptr_vector_new(10, &vec);
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "push_front_empty",
-                                  d_ptr_vector_push_front(vec, &g_elem_test_values[0]) == D_SUCCESS && vec->count == 1 && vec->elements[0] == &g_elem_test_values[0],
+                                  d_container_ok(d_ptr_vector_push_front(vec, &g_elem_test_values[0])) && vec->count == 1 && vec->elements[0] == &g_elem_test_values[0],
                                   "Push to empty vector should succeed") && result;
 
         d_ptr_vector_free(vec);
     }
 
     /* test 3: push to non-empty vector (shifts existing) */
-    vec = d_ptr_vector_new_from_args(2,
+    (void)d_ptr_vector_new_from_args(2,
+                                     &vec,
                                      &g_elem_test_values[1],
                                      &g_elem_test_values[2]);
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "push_front_shift",
-                                  d_ptr_vector_push_front(vec, &g_elem_test_values[0]) == D_SUCCESS && vec->count == 3 && vec->elements[0] == &g_elem_test_values[0] && vec->elements[1] == &g_elem_test_values[1] && vec->elements[2] == &g_elem_test_values[2],
+                                  d_container_ok(d_ptr_vector_push_front(vec, &g_elem_test_values[0])) && vec->count == 3 && vec->elements[0] == &g_elem_test_values[0] && vec->elements[1] == &g_elem_test_values[1] && vec->elements[2] == &g_elem_test_values[2],
                                   "Push front should shift existing elements") && result;
 
         d_ptr_vector_free(vec);
@@ -147,6 +148,7 @@ bool d_tests_ptr_vector_pop_back(
     bool                 result;
     struct dj_ptr_vector* vec;
     void*                popped;
+    void*                got;
 
     d_test_suite_test(_suite, "ptr_vector_pop_back");
 
@@ -155,35 +157,36 @@ bool d_tests_ptr_vector_pop_back(
     /* test 1: NULL vector should return NULL */
     result = D_TEST_CHECK_MSG(_suite,
                               "pop_back_null_vector",
-                              d_ptr_vector_pop_back(NULL) == NULL,
+                              d_container_code(d_ptr_vector_pop_back(NULL, &got)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return NULL") && result;
 
     /* test 2: pop from empty vector */
-    vec = d_ptr_vector_new(10);
+    (void)d_ptr_vector_new(10, &vec);
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "pop_back_empty",
-                                  d_ptr_vector_pop_back(vec) == NULL,
+                                  d_container_code(d_ptr_vector_pop_back(vec, &got)) == D_CONTAINER_STATUS_EMPTY,
                                   "Pop from empty vector should return NULL") && result;
 
         d_ptr_vector_free(vec);
     }
 
     /* test 3: pop from non-empty vector */
-    vec = d_ptr_vector_new_from_args(3,
+    (void)d_ptr_vector_new_from_args(3,
+                                     &vec,
                                      &g_elem_test_values[0],
                                      &g_elem_test_values[1],
                                      &g_elem_test_values[2]);
     if (vec)
     {
-        popped = d_ptr_vector_pop_back(vec);
+        (void)d_ptr_vector_pop_back(vec, &popped);
         result = D_TEST_CHECK_MSG(_suite,
                                   "pop_back_value",
                                   popped == &g_elem_test_values[2] && vec->count == 2,
                                   "Pop should return last element") && result;
 
-        popped = d_ptr_vector_pop_back(vec);
+        (void)d_ptr_vector_pop_back(vec, &popped);
         result = D_TEST_CHECK_MSG(_suite,
                                   "pop_back_second",
                                   popped == &g_elem_test_values[1] && vec->count == 1,
@@ -203,6 +206,7 @@ bool d_tests_ptr_vector_pop_front(
     bool                 result;
     struct dj_ptr_vector* vec;
     void*                popped;
+    void*                got;
 
     d_test_suite_test(_suite, "ptr_vector_pop_front");
 
@@ -211,29 +215,30 @@ bool d_tests_ptr_vector_pop_front(
     /* test 1: NULL vector should return NULL */
     result = D_TEST_CHECK_MSG(_suite,
                               "pop_front_null_vector",
-                              d_ptr_vector_pop_front(NULL) == NULL,
+                              d_container_code(d_ptr_vector_pop_front(NULL, &got)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return NULL") && result;
 
     /* test 2: pop from empty vector */
-    vec = d_ptr_vector_new(10);
+    (void)d_ptr_vector_new(10, &vec);
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "pop_front_empty",
-                                  d_ptr_vector_pop_front(vec) == NULL,
+                                  d_container_code(d_ptr_vector_pop_front(vec, &got)) == D_CONTAINER_STATUS_EMPTY,
                                   "Pop from empty vector should return NULL") && result;
 
         d_ptr_vector_free(vec);
     }
 
     /* test 3: pop from non-empty vector */
-    vec = d_ptr_vector_new_from_args(3,
+    (void)d_ptr_vector_new_from_args(3,
+                                     &vec,
                                      &g_elem_test_values[0],
                                      &g_elem_test_values[1],
                                      &g_elem_test_values[2]);
     if (vec)
     {
-        popped = d_ptr_vector_pop_front(vec);
+        (void)d_ptr_vector_pop_front(vec, &popped);
         result = D_TEST_CHECK_MSG(_suite,
                                   "pop_front_value",
                                   popped == &g_elem_test_values[0] && vec->count == 2,
@@ -265,60 +270,64 @@ bool d_tests_ptr_vector_insert(
     /* test 1: NULL vector should fail */
     result = D_TEST_CHECK_MSG(_suite,
                               "insert_null_vector",
-                              d_ptr_vector_insert(NULL, 0, &g_elem_test_values[0]) == D_FAILURE,
+                              d_container_code(d_ptr_vector_insert(NULL, 0, &g_elem_test_values[0])) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     /* test 2: insert at beginning */
-    vec = d_ptr_vector_new_from_args(2,
+    (void)d_ptr_vector_new_from_args(2,
+                                     &vec,
                                      &g_elem_test_values[1],
                                      &g_elem_test_values[2]);
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "insert_beginning",
-                                  d_ptr_vector_insert(vec, 0, &g_elem_test_values[0]) == D_SUCCESS && vec->count == 3 && vec->elements[0] == &g_elem_test_values[0],
+                                  d_container_ok(d_ptr_vector_insert(vec, 0, &g_elem_test_values[0])) && vec->count == 3 && vec->elements[0] == &g_elem_test_values[0],
                                   "Insert at beginning should work") && result;
 
         d_ptr_vector_free(vec);
     }
 
     /* test 3: insert in middle */
-    vec = d_ptr_vector_new_from_args(2,
+    (void)d_ptr_vector_new_from_args(2,
+                                     &vec,
                                      &g_elem_test_values[0],
                                      &g_elem_test_values[2]);
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "insert_middle",
-                                  d_ptr_vector_insert(vec, 1, &g_elem_test_values[1]) == D_SUCCESS && vec->elements[1] == &g_elem_test_values[1],
+                                  d_container_ok(d_ptr_vector_insert(vec, 1, &g_elem_test_values[1])) && vec->elements[1] == &g_elem_test_values[1],
                                   "Insert in middle should work") && result;
 
         d_ptr_vector_free(vec);
     }
 
     /* test 4: insert with negative index */
-    vec = d_ptr_vector_new_from_args(2,
+    (void)d_ptr_vector_new_from_args(2,
+                                     &vec,
                                      &g_elem_test_values[0],
                                      &g_elem_test_values[2]);
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "insert_negative",
-                                  d_ptr_vector_insert(vec, -1, &g_elem_test_values[1]) == D_SUCCESS,
+                                  d_container_ok(d_ptr_vector_insert(vec, -1, &g_elem_test_values[1])),
                                   "Insert with negative index should work") && result;
 
         d_ptr_vector_free(vec);
     }
 
     /* test 5: out-of-bounds should fail */
-    vec = d_ptr_vector_new_from_args(2,
+    (void)d_ptr_vector_new_from_args(2,
+                                     &vec,
                                      &g_elem_test_values[0],
                                      &g_elem_test_values[1]);
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "insert_oob",
-                                  d_ptr_vector_insert(vec, 100, &g_elem_test_values[2]) == D_FAILURE,
+                                  d_container_code(d_ptr_vector_insert(vec, 100, &g_elem_test_values[2])) == D_CONTAINER_STATUS_INDEX_RANGE,
                                   "Out-of-bounds insert should fail") && result;
 
         d_ptr_vector_free(vec);
@@ -347,44 +356,46 @@ bool d_tests_ptr_vector_insert_range(
     /* test 1: NULL vector should fail */
     result = D_TEST_CHECK_MSG(_suite,
                               "insert_range_null_vector",
-                              d_ptr_vector_insert_range(NULL, 0, (const void**)source, 3) == D_FAILURE,
+                              d_container_code(d_ptr_vector_insert_range(NULL, 0, (const void**)source, 3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     /* test 2: NULL source with non-zero count should fail */
-    vec = d_ptr_vector_new(10);
+    (void)d_ptr_vector_new(10, &vec);
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "insert_range_null_source",
-                                  d_ptr_vector_insert_range(vec, 0, NULL, 3) == D_FAILURE,
+                                  d_container_code(d_ptr_vector_insert_range(vec, 0, NULL, 3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                   "NULL source with non-zero count should fail") && result;
 
         d_ptr_vector_free(vec);
     }
 
     /* test 3: zero count should succeed (no-op) */
-    vec = d_ptr_vector_new_from_args(2,
+    (void)d_ptr_vector_new_from_args(2,
+                                     &vec,
                                      &g_elem_test_values[0],
                                      &g_elem_test_values[1]);
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "insert_range_zero_count",
-                                  d_ptr_vector_insert_range(vec, 1, (const void**)source, 0) == D_SUCCESS && vec->count == 2,
+                                  d_container_ok(d_ptr_vector_insert_range(vec, 1, (const void**)source, 0)) && vec->count == 2,
                                   "Zero count should be no-op") && result;
 
         d_ptr_vector_free(vec);
     }
 
     /* test 4: successful range insert */
-    vec = d_ptr_vector_new_from_args(2,
+    (void)d_ptr_vector_new_from_args(2,
+                                     &vec,
                                      &g_elem_test_values[0],
                                      &g_elem_test_values[5]);
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "insert_range_success",
-                                  d_ptr_vector_insert_range(vec, 1, (const void**)source, 3) == D_SUCCESS && vec->count == 5,
+                                  d_container_ok(d_ptr_vector_insert_range(vec, 1, (const void**)source, 3)) && vec->count == 5,
                                   "Insert range should succeed") && result;
 
         d_ptr_vector_free(vec);
@@ -408,11 +419,12 @@ bool d_tests_ptr_vector_erase(
     /* test 1: NULL vector should fail */
     result = D_TEST_CHECK_MSG(_suite,
                               "erase_null_vector",
-                              d_ptr_vector_erase(NULL, 0) == D_FAILURE,
+                              d_container_code(d_ptr_vector_erase(NULL, 0)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     /* test 2: erase valid index */
-    vec = d_ptr_vector_new_from_args(3,
+    (void)d_ptr_vector_new_from_args(3,
+                                     &vec,
                                      &g_elem_test_values[0],
                                      &g_elem_test_values[1],
                                      &g_elem_test_values[2]);
@@ -420,14 +432,15 @@ bool d_tests_ptr_vector_erase(
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "erase_middle",
-                                  d_ptr_vector_erase(vec, 1) == D_SUCCESS && vec->count == 2 && vec->elements[0] == &g_elem_test_values[0] && vec->elements[1] == &g_elem_test_values[2],
+                                  d_container_ok(d_ptr_vector_erase(vec, 1)) && vec->count == 2 && vec->elements[0] == &g_elem_test_values[0] && vec->elements[1] == &g_elem_test_values[2],
                                   "Erase middle element should work") && result;
 
         d_ptr_vector_free(vec);
     }
 
     /* test 3: erase with negative index */
-    vec = d_ptr_vector_new_from_args(3,
+    (void)d_ptr_vector_new_from_args(3,
+                                     &vec,
                                      &g_elem_test_values[0],
                                      &g_elem_test_values[1],
                                      &g_elem_test_values[2]);
@@ -435,7 +448,7 @@ bool d_tests_ptr_vector_erase(
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "erase_negative",
-                                  d_ptr_vector_erase(vec, -1) == D_SUCCESS && vec->count == 2,
+                                  d_container_ok(d_ptr_vector_erase(vec, -1)) && vec->count == 2,
                                   "Erase with negative index should work") && result;
 
         d_ptr_vector_free(vec);
@@ -459,11 +472,12 @@ bool d_tests_ptr_vector_erase_range(
     /* test 1: NULL vector should fail */
     result = D_TEST_CHECK_MSG(_suite,
                               "erase_range_null_vector",
-                              d_ptr_vector_erase_range(NULL, 0, 1) == D_FAILURE,
+                              d_container_code(d_ptr_vector_erase_range(NULL, 0, 1)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     /* test 2: valid range erase */
-    vec = d_ptr_vector_new_from_args(5,
+    (void)d_ptr_vector_new_from_args(5,
+                                     &vec,
                                      &g_elem_test_values[0],
                                      &g_elem_test_values[1],
                                      &g_elem_test_values[2],
@@ -473,7 +487,7 @@ bool d_tests_ptr_vector_erase_range(
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "erase_range_success",
-                                  d_ptr_vector_erase_range(vec, 1, 3) == D_SUCCESS && vec->count == 2 && vec->elements[0] == &g_elem_test_values[0] && vec->elements[1] == &g_elem_test_values[4],
+                                  d_container_ok(d_ptr_vector_erase_range(vec, 1, 3)) && vec->count == 2 && vec->elements[0] == &g_elem_test_values[0] && vec->elements[1] == &g_elem_test_values[4],
                                   "Erase range should remove middle elements") && result;
 
         d_ptr_vector_free(vec);
@@ -490,6 +504,7 @@ bool d_tests_ptr_vector_remove(
     bool                 result;
     struct dj_ptr_vector* vec;
     void*                removed;
+    void*                got;
 
     d_test_suite_test(_suite, "ptr_vector_remove");
 
@@ -498,29 +513,30 @@ bool d_tests_ptr_vector_remove(
     /* test 1: NULL vector should return NULL */
     result = D_TEST_CHECK_MSG(_suite,
                               "remove_null_vector",
-                              d_ptr_vector_remove(NULL, 0) == NULL,
+                              d_container_code(d_ptr_vector_remove(NULL, 0, &got)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return NULL") && result;
 
     /* test 2: empty vector should return NULL */
-    vec = d_ptr_vector_new(10);
+    (void)d_ptr_vector_new(10, &vec);
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "remove_empty",
-                                  d_ptr_vector_remove(vec, 0) == NULL,
+                                  d_container_code(d_ptr_vector_remove(vec, 0, &got)) == D_CONTAINER_STATUS_INDEX_RANGE,
                                   "Empty vector should return NULL") && result;
 
         d_ptr_vector_free(vec);
     }
 
     /* test 3: valid removal */
-    vec = d_ptr_vector_new_from_args(3,
+    (void)d_ptr_vector_new_from_args(3,
+                                     &vec,
                                      &g_elem_test_values[0],
                                      &g_elem_test_values[1],
                                      &g_elem_test_values[2]);
     if (vec)
     {
-        removed = d_ptr_vector_remove(vec, 1);
+        (void)d_ptr_vector_remove(vec, 1, &removed);
         result = D_TEST_CHECK_MSG(_suite,
                                   "remove_value",
                                   removed == &g_elem_test_values[1] && vec->count == 2,
@@ -530,13 +546,14 @@ bool d_tests_ptr_vector_remove(
     }
 
     /* test 4: remove with negative index */
-    vec = d_ptr_vector_new_from_args(3,
+    (void)d_ptr_vector_new_from_args(3,
+                                     &vec,
                                      &g_elem_test_values[0],
                                      &g_elem_test_values[1],
                                      &g_elem_test_values[2]);
     if (vec)
     {
-        removed = d_ptr_vector_remove(vec, -1);
+        (void)d_ptr_vector_remove(vec, -1, &removed);
         result = D_TEST_CHECK_MSG(_suite,
                                   "remove_negative",
                                   removed == &g_elem_test_values[2],
@@ -569,7 +586,8 @@ bool d_tests_ptr_vector_clear(
                               "Clear NULL vector should not crash") && result;
 
     /* test 2: clear non-empty vector */
-    vec = d_ptr_vector_new_from_args(3,
+    (void)d_ptr_vector_new_from_args(3,
+                                     &vec,
                                      &g_elem_test_values[0],
                                      &g_elem_test_values[1],
                                      &g_elem_test_values[2]);

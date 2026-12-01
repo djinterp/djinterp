@@ -279,6 +279,9 @@ bool d_tests_registry_schema_max_enum_key(
 bool d_tests_registry_common_all(
     struct dj_test_suite* _suite
 );
+bool d_tests_registry_batch_all(
+    struct dj_test_suite* _suite
+);
 
 
 /******************************************************************************

@@ -48,6 +48,7 @@ bool d_tests_registry_run_all(
     result = d_tests_registry_destructor_all(_suite) && result;
     result = d_tests_registry_comparison_all(_suite) && result;
     result = d_tests_registry_common_all(_suite) && result;
+    result = d_tests_registry_batch_all(_suite) && result;
 
     return result;
 }

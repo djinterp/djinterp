@@ -35,11 +35,11 @@ Parameter(s):
   _element_size:     size in bytes of each element
   _initial_capacity: initial capacity to allocate
 Return:
-  A boolean value corresponding to either:
-  - true, if initialization was successful, or
-  - false, if memory allocation failed or parameters are invalid.
+  D_CONTAINER_STATUS_OK if initialization was successful; NULL_ARGUMENT if
+  _elements, _count or _capacity is NULL; INVALID_ARGUMENT if _element_size
+  is 0; NO_MEMORY if an allocation fails.
 */
-bool d_vector_common_init(
+dj_container_status_t d_vector_common_init(
     void**  _elements,
     size_t* _count,
     size_t* _capacity,
@@ -48,11 +48,15 @@ bool d_vector_common_init(
 )
 {
     if ( (!_elements) ||
-         (!_count)    ||
-         (!_capacity) ||
-         (!_element_size) )
+         (!_count) ||
+         (!_capacity) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     if (_initial_capacity == 0)
@@ -61,7 +65,7 @@ bool d_vector_common_init(
         *(_count)    = 0;
         *(_capacity) = 0;
 
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     *(_elements) = calloc(_initial_capacity, _element_size);
@@ -72,13 +76,13 @@ bool d_vector_common_init(
         *(_count)    = 0;
         *(_capacity) = 0;
 
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     *(_count)    = 0;
     *(_capacity) = _initial_capacity;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -93,12 +97,12 @@ Parameter(s):
   _source:       pointer to source array to copy from
   _source_count: number of elements in the source array
 Return:
-  A boolean value corresponding to either:
-  - true, if initialization was successful, or
-  - false, if parameters are invalid, the bytes needed do not fit in a
-    size_t, or memory allocation failed.
+  D_CONTAINER_STATUS_OK if initialization was successful; NULL_ARGUMENT if
+  _destination, _count or _capacity is NULL; INVALID_ARGUMENT if
+  _element_size is 0; NO_MEMORY if an allocation fails; OVERFLOW if a size
+  computed from a count does not fit.
 */
-bool d_vector_common_init_from_array(
+dj_container_status_t d_vector_common_init_from_array(
     void**      _destination,
     size_t*     _count,
     size_t*     _capacity,
@@ -110,11 +114,15 @@ bool d_vector_common_init_from_array(
     size_t alloc_capacity;
 
     if ( (!_destination) ||
-         (!_count)       ||
-         (!_capacity)    ||
-         (!_element_size) )
+         (!_count) ||
+         (!_capacity) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     if ( (!_source) ||
@@ -124,7 +132,7 @@ bool d_vector_common_init_from_array(
         *(_count)       = 0;
         *(_capacity)    = 0;
 
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     // allocate with some extra capacity for future growth
@@ -139,7 +147,7 @@ bool d_vector_common_init_from_array(
         *(_count)    = 0;
         *(_capacity) = 0;
 
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     *(_destination) = malloc(bytes);
@@ -150,7 +158,7 @@ bool d_vector_common_init_from_array(
         *(_count)    = 0;
         *(_capacity) = 0;
 
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     if (!d_memcpy(*(_destination),
@@ -163,7 +171,7 @@ bool d_vector_common_init_from_array(
     *(_count)    = _source_count;
     *(_capacity) = alloc_capacity;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -178,12 +186,12 @@ Parameter(s):
   _arg_count:    number of variadic arguments
   _args:         va_list containing the variadic arguments
 Return:
-  A boolean value corresponding to either:
-  - true, if initialization was successful, or
-  - false, if parameters are invalid, the bytes needed do not fit in a
-    size_t, or memory allocation failed.
+  D_CONTAINER_STATUS_OK if initialization was successful; NULL_ARGUMENT if
+  _elements, _count or _capacity is NULL; INVALID_ARGUMENT if _element_size
+  is 0; NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a
+  count does not fit.
 */
-bool d_vector_common_init_from_args(
+dj_container_status_t d_vector_common_init_from_args(
     void**  _elements,
     size_t* _count,
     size_t* _capacity,
@@ -197,11 +205,15 @@ bool d_vector_common_init_from_args(
     char*  elem_ptr;
 
     if ( (!_elements) ||
-         (!_count)    ||
-         (!_capacity) ||
-         (!_element_size) )
+         (!_count) ||
+         (!_capacity) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     // if arg_count is zero
@@ -211,7 +223,7 @@ bool d_vector_common_init_from_args(
         *(_count)    = 0;
         *(_capacity) = 0;
 
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     // allocate with some extra capacity for future growth
@@ -226,7 +238,7 @@ bool d_vector_common_init_from_args(
         *(_count)    = 0;
         *(_capacity) = 0;
 
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     *(_elements) = malloc(bytes);
@@ -237,7 +249,7 @@ bool d_vector_common_init_from_args(
         *(_count)    = 0;
         *(_capacity) = 0;
 
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     elem_ptr = (char*)*(_elements);
@@ -276,7 +288,7 @@ bool d_vector_common_init_from_args(
     *(_count)    = _arg_count;
     *(_capacity) = alloc_capacity;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -292,12 +304,12 @@ Parameter(s):
   _source_count:    number of elements in the source
   _source_capacity: capacity of the source (preserved in copy)
 Return:
-  A boolean value corresponding to either:
-  - true, if copy initialization was successful, or
-  - false, if parameters are invalid, the bytes needed do not fit in a
-    size_t, or memory allocation failed.
+  D_CONTAINER_STATUS_OK if copy initialization was successful; NULL_ARGUMENT
+  if _elements, _count or _capacity is NULL; INVALID_ARGUMENT if
+  _element_size is 0; NO_MEMORY if an allocation fails; OVERFLOW if a size
+  computed from a count does not fit.
 */
-bool d_vector_common_init_copy(
+dj_container_status_t d_vector_common_init_copy(
     void**      _elements,
     size_t*     _count,
     size_t*     _capacity,
@@ -310,11 +322,15 @@ bool d_vector_common_init_copy(
     size_t alloc_capacity;
 
     if ( (!_elements) ||
-         (!_count)    ||
-         (!_capacity) ||
-         (!_element_size) )
+         (!_count) ||
+         (!_capacity) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     if ( (!_source) ||
@@ -324,7 +340,7 @@ bool d_vector_common_init_copy(
         *(_count)    = 0;
         *(_capacity) = 0;
 
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     // use source capacity if provided and valid, otherwise calculate
@@ -341,7 +357,7 @@ bool d_vector_common_init_copy(
         *(_count)    = 0;
         *(_capacity) = 0;
 
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     *(_elements) = malloc(bytes);
@@ -352,7 +368,7 @@ bool d_vector_common_init_copy(
         *(_count)    = 0;
         *(_capacity) = 0;
 
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     d_memcpy(*(_elements), _source, _source_count * _element_size);
@@ -360,7 +376,7 @@ bool d_vector_common_init_copy(
     *(_count)    = _source_count;
     *(_capacity) = alloc_capacity;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -375,12 +391,12 @@ Parameter(s):
   _size:         number of elements to create
   _value:        pointer to value to fill with
 Return:
-  A boolean value corresponding to either:
-  - true, if initialization was successful, or
-  - false, if parameters are invalid, the bytes needed do not fit in a
-    size_t, or memory allocation failed.
+  D_CONTAINER_STATUS_OK if initialization was successful; NULL_ARGUMENT if
+  _elements, _count, _capacity or _value is NULL; INVALID_ARGUMENT if
+  _element_size is 0; NO_MEMORY if an allocation fails; OVERFLOW if a size
+  computed from a count does not fit.
 */
-bool d_vector_common_init_fill(
+dj_container_status_t d_vector_common_init_fill(
     void**      _elements,
     size_t*     _count,
     size_t*     _capacity,
@@ -394,11 +410,15 @@ bool d_vector_common_init_fill(
     char*  elem_ptr;
 
     if ( (!_elements) ||
-         (!_count)    ||
-         (!_capacity) ||
-         (!_element_size) )
+         (!_count) ||
+         (!_capacity) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     if (_size == 0)
@@ -407,12 +427,12 @@ bool d_vector_common_init_fill(
         *(_count)    = 0;
         *(_capacity) = 0;
 
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     if (!_value)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     // allocate with some extra capacity for future growth
@@ -428,7 +448,7 @@ bool d_vector_common_init_fill(
         *(_count)    = 0;
         *(_capacity) = 0;
 
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     *(_elements) = malloc(bytes);
@@ -438,7 +458,7 @@ bool d_vector_common_init_fill(
         *(_count)    = 0;
         *(_capacity) = 0;
 
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     elem_ptr = (char*)*(_elements);
@@ -453,7 +473,7 @@ bool d_vector_common_init_fill(
     *(_count)    = _size;
     *(_capacity) = alloc_capacity;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -473,13 +493,12 @@ Parameter(s):
   _element_size: size in bytes of each element
   _new_capacity: minimum capacity to reserve
 Return:
-  A boolean value corresponding to either:
-  - true, if reservation was successful (or already sufficient), or
-  - false, if _new_capacity elements of _element_size bytes do not fit in a
-    size_t, reallocation failed or parameters are invalid; the vector is
-    then unchanged.
+  D_CONTAINER_STATUS_OK if reservation was successful (or already
+  sufficient); NULL_ARGUMENT if _elements or _capacity is NULL;
+  INVALID_ARGUMENT if _element_size is 0; NO_MEMORY if an allocation fails;
+  OVERFLOW if a size computed from a count does not fit.
 */
-bool d_vector_common_reserve(
+dj_container_status_t d_vector_common_reserve(
     void**  _elements,
     size_t  _count,
     size_t* _capacity,
@@ -494,22 +513,26 @@ bool d_vector_common_reserve(
     (void)_count;
 
     if ( (!_elements) ||
-         (!_capacity) ||
-         (!_element_size) )
+         (!_capacity) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     // already have sufficient capacity
     if (_new_capacity <= *(_capacity))
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     // a size that wraps would shrink the buffer while the capacity grew
     if (d_ckd_mul(&bytes, _new_capacity, _element_size))
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     new_elements = realloc(*(_elements), bytes);
@@ -517,13 +540,13 @@ bool d_vector_common_reserve(
     // ensure that memory reallocation was successful
     if (!new_elements)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     *(_elements) = new_elements;
     *(_capacity) = _new_capacity;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -536,12 +559,12 @@ Parameter(s):
   _capacity:     pointer to capacity variable (updated if reallocated)
   _element_size: size in bytes of each element
 Return:
-  A boolean value corresponding to either:
-  - true, if shrink was successful (or no change needed), or
-  - false, if parameters are invalid, the bytes needed do not fit in a
-    size_t, or reallocation failed.
+  D_CONTAINER_STATUS_OK if shrink was successful (or no change needed);
+  NULL_ARGUMENT if _elements or _capacity is NULL; INVALID_ARGUMENT if
+  _element_size is 0; NO_MEMORY if an allocation fails; OVERFLOW if a size
+  computed from a count does not fit.
 */
-bool d_vector_common_shrink_to_fit(
+dj_container_status_t d_vector_common_shrink_to_fit(
     void**  _elements,
     size_t  _count,
     size_t* _capacity,
@@ -551,16 +574,20 @@ bool d_vector_common_shrink_to_fit(
     void* new_elements;
 
     if ( (!_elements) ||
-         (!_capacity) ||
-         (!_element_size) )
+         (!_capacity) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     // already at minimum size
     if (*(_capacity) == _count)
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     // handle empty vector case
@@ -575,7 +602,7 @@ bool d_vector_common_shrink_to_fit(
 
         *(_capacity) = 0;
 
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     size_t bytes = 0;
@@ -584,7 +611,7 @@ bool d_vector_common_shrink_to_fit(
     // corrupt count
     if (d_ckd_mul(&bytes, _count, _element_size))
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     new_elements = realloc(*(_elements), bytes);
@@ -592,13 +619,13 @@ bool d_vector_common_shrink_to_fit(
     // ensure that memory reallocation was successful
     if (!new_elements)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     *(_elements) = new_elements;
     *(_capacity) = _count;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -612,11 +639,12 @@ Parameter(s):
   _element_size: size in bytes of each element
   _required:     minimum capacity required
 Return:
-  A boolean value corresponding to either:
-  - true, if sufficient capacity exists or was allocated, or
-  - false, if reallocation failed or parameters are invalid.
+  D_CONTAINER_STATUS_OK if sufficient capacity exists; NULL_ARGUMENT if
+  _elements or _capacity is NULL; INVALID_ARGUMENT if _element_size is 0;
+  NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a count
+  does not fit.
 */
-bool d_vector_common_ensure_capacity(
+dj_container_status_t d_vector_common_ensure_capacity(
     void**  _elements,
     size_t  _count,
     size_t* _capacity,
@@ -626,17 +654,21 @@ bool d_vector_common_ensure_capacity(
 {
     size_t new_capacity;
 
-    if ( (!_elements)         ||
-         (!_capacity)         ||
-         (!_element_size) )
+    if ( (!_elements) ||
+         (!_capacity) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     // already have sufficient capacity
     if (_required <= *(_capacity))
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     // grow by the ratio until the requirement fits
@@ -748,11 +780,11 @@ Parameter(s):
   _capacity:     pointer to capacity variable (updated if reallocated)
   _element_size: size in bytes of each element
 Return:
-  A boolean value corresponding to either:
-  - true, if growth was successful, or
-  - false, if reallocation failed or parameters are invalid.
+  D_CONTAINER_STATUS_OK if growth was successful; NULL_ARGUMENT if _elements
+  or _capacity is NULL; INVALID_ARGUMENT if _element_size is 0; NO_MEMORY if
+  an allocation fails; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_vector_common_grow(
+dj_container_status_t d_vector_common_grow(
     void**  _elements,
     size_t  _count,
     size_t* _capacity,
@@ -762,10 +794,14 @@ bool d_vector_common_grow(
     size_t new_capacity;
 
     if ( (!_elements) ||
-         (!_capacity) ||
-         (!_element_size) )
+         (!_capacity) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     new_capacity = d_vector_common_next_capacity(*(_capacity), _element_size);
@@ -773,7 +809,7 @@ bool d_vector_common_grow(
     // no larger capacity fits
     if (new_capacity == *(_capacity))
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     return d_vector_common_reserve(_elements,
@@ -793,13 +829,11 @@ Parameter(s):
   _capacity:     pointer to capacity variable (updated if reallocated)
   _element_size: size in bytes of each element
 Return:
-  A boolean value corresponding to either:
-  - true, if no shrink was needed, the shrink succeeded, or it could not
-    be made (the new size does not fit in a size_t, or reallocation
-    failed), in which case the vector is left as it was, or
-  - false, if parameters are invalid.
+  D_CONTAINER_STATUS_OK if no shrink was needed, the shrink succeeded;
+  NULL_ARGUMENT if _elements or _capacity is NULL; INVALID_ARGUMENT if
+  _element_size is 0.
 */
-bool d_vector_common_maybe_shrink(
+dj_container_status_t d_vector_common_maybe_shrink(
     void**  _elements,
     size_t  _count,
     size_t* _capacity,
@@ -811,16 +845,20 @@ bool d_vector_common_maybe_shrink(
     double usage_ratio;
 
     if ( (!_elements) ||
-         (!_capacity) ||
-         (!_element_size) )
+         (!_capacity) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     // don't shrink if capacity is already at or below minimum
     if (*(_capacity) <= D_VECTOR_MIN_CAPACITY)
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     // calculate usage ratio
@@ -829,7 +867,7 @@ bool d_vector_common_maybe_shrink(
     // don't shrink if usage is above threshold
     if (usage_ratio >= D_VECTOR_SHRINK_THRESHOLD)
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     // calculate new capacity (half of current, but not below minimum or count)
@@ -848,7 +886,7 @@ bool d_vector_common_maybe_shrink(
     // no actual change needed
     if (new_capacity >= *(_capacity))
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     size_t bytes = 0;
@@ -857,7 +895,7 @@ bool d_vector_common_maybe_shrink(
     // and the vector is left as it is
     if (d_ckd_mul(&bytes, new_capacity, _element_size))
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     new_elements = realloc(*(_elements), bytes);
@@ -866,13 +904,13 @@ bool d_vector_common_maybe_shrink(
     if (!new_elements)
     {
         // shrinking failed, but vector is still valid
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     *(_elements) = new_elements;
     *(_capacity) = new_capacity;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -911,11 +949,12 @@ Parameter(s):
   _element_size: size in bytes of each element
   _value:        pointer to value to append
 Return:
-  A boolean value corresponding to either:
-  - true, if element was successfully appended, or
-  - false, if reallocation failed or parameters are invalid.
+  D_CONTAINER_STATUS_OK if element was appended; NULL_ARGUMENT if _elements,
+  _count, _capacity or _value is NULL; INVALID_ARGUMENT if _element_size is
+  0; NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a
+  count does not fit.
 */
-bool d_vector_common_push_back(
+dj_container_status_t d_vector_common_push_back(
     void**      _elements,
     size_t*     _count,
     size_t*     _capacity,
@@ -923,18 +962,30 @@ bool d_vector_common_push_back(
     const void* _value
 )
 {
-    if ( (!_elements)     ||
-         (!_count)        ||
-         (!_capacity)     ||
-         (!_element_size) ||
-         (!_value)        ||
-         (!d_vector_common_ensure_capacity(_elements,
-                                           *(_count),
-                                           _capacity,
-                                           _element_size,
-                                           *(_count) + 1)) )
+    dj_container_status_t status;
+
+    if ( (!_elements) ||
+         (!_count) ||
+         (!_capacity) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    if (!_value)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    status = d_vector_common_ensure_capacity(_elements, *(_count), _capacity, _element_size, *(_count) + 1);
+
+    if (d_container_failed(status))
+    {
+        return status;
     }
 
     d_memcpy((char*)*(_elements)+(*(_count)*_element_size),
@@ -943,7 +994,7 @@ bool d_vector_common_push_back(
 
     (*_count)++;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -958,11 +1009,12 @@ Parameter(s):
   _element_size: size in bytes of each element
   _value:        pointer to value to prepend
 Return:
-  A boolean value corresponding to either:
-  - true, if element was successfully prepended, or
-  - false, if reallocation failed or parameters are invalid.
+  D_CONTAINER_STATUS_OK if element was prepended; NULL_ARGUMENT if _elements,
+  _count, _capacity or _value is NULL; INVALID_ARGUMENT if _element_size is
+  0; NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a
+  count does not fit.
 */
-bool d_vector_common_push_front(
+dj_container_status_t d_vector_common_push_front(
     void**      _elements,
     size_t*     _count,
     size_t*     _capacity,
@@ -970,25 +1022,32 @@ bool d_vector_common_push_front(
     const void* _value
 )
 {
-    char* elem_ptr;
+    dj_container_status_t status;
+    char*                 elem_ptr;
 
-    if ( (!_elements)         ||
-         (!_count)            ||
-         (!_capacity)         ||
-         (!_element_size) ||
-         (!_value) )
+    if ( (!_elements) ||
+         (!_count) ||
+         (!_capacity) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    if (!_value)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     // ensure we have space for one more element
-    if (!d_vector_common_ensure_capacity(_elements,
-                                         *(_count),
-                                         _capacity,
-                                         _element_size,
-                                         *(_count) + 1))
+    status = d_vector_common_ensure_capacity(_elements, *(_count), _capacity, _element_size, *(_count) + 1);
+
+    if (d_container_failed(status))
     {
-        return D_FAILURE;
+        return status;
     }
 
     elem_ptr = (char*)*(_elements);
@@ -1004,7 +1063,7 @@ bool d_vector_common_push_front(
 
     (*_count)++;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1017,11 +1076,11 @@ Parameter(s):
   _element_size: size in bytes of each element
   _out_value:    optional pointer to receive the removed element (may be NULL)
 Return:
-  A boolean value corresponding to either:
-  - true, if element was successfully removed, or
-  - false, if vector is empty or parameters are invalid.
+  D_CONTAINER_STATUS_OK if element was removed; NULL_ARGUMENT if _elements or
+  _count is NULL; INVALID_ARGUMENT if _element_size is 0; EMPTY if there is
+  no element to give back.
 */
-bool d_vector_common_pop_back(
+dj_container_status_t d_vector_common_pop_back(
     void*   _elements,
     size_t* _count,
     size_t  _element_size,
@@ -1030,12 +1089,20 @@ bool d_vector_common_pop_back(
 {
     char* elem_ptr;
 
-    if ( (!_elements)         ||
-         (!_count)            ||
-         (!_element_size) ||
-         (*(_count) == 0) )
+    if ( (!_elements) ||
+         (!_count) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    if (*(_count) == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_EMPTY);
     }
 
     // copy the last element to output if requested
@@ -1047,7 +1114,7 @@ bool d_vector_common_pop_back(
 
     (*_count)--;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1060,11 +1127,11 @@ Parameter(s):
   _element_size: size in bytes of each element
   _out_value:    optional pointer to receive the removed element (may be NULL)
 Return:
-  A boolean value corresponding to either:
-  - true, if element was successfully removed, or
-  - false, if vector is empty or parameters are invalid.
+  D_CONTAINER_STATUS_OK if element was removed; NULL_ARGUMENT if _elements or
+  _count is NULL; INVALID_ARGUMENT if _element_size is 0; EMPTY if there is
+  no element to give back.
 */
-bool d_vector_common_pop_front(
+dj_container_status_t d_vector_common_pop_front(
     void*   _elements,
     size_t* _count,
     size_t  _element_size,
@@ -1073,12 +1140,20 @@ bool d_vector_common_pop_front(
 {
     char* elem_ptr;
 
-    if ( (!_elements)         ||
-         (!_count)            ||
-         (!_element_size) ||
-         (*(_count) == 0) )
+    if ( (!_elements) ||
+         (!_count) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    if (*(_count) == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_EMPTY);
     }
 
     elem_ptr = (char*)_elements;
@@ -1097,7 +1172,7 @@ bool d_vector_common_pop_front(
 
     (*_count)--;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1113,11 +1188,13 @@ Parameter(s):
   _index:        index where to insert (supports negative indexing)
   _value:        pointer to value to insert
 Return:
-  A boolean value corresponding to either:
-  - true, if element was successfully inserted, or
-  - false, if reallocation failed or parameters are invalid.
+  D_CONTAINER_STATUS_OK if element was inserted; NULL_ARGUMENT if
+  _destination, _count, _capacity or _value is NULL; INVALID_ARGUMENT if
+  _element_size is 0; INDEX_RANGE if an index or a range is past the end;
+  NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a count
+  does not fit.
 */
-bool d_vector_common_insert_element(
+dj_container_status_t d_vector_common_insert_element(
     void**      _destination,
     size_t*     _count,
     size_t*     _capacity,
@@ -1126,25 +1203,40 @@ bool d_vector_common_insert_element(
     const void* _value
 )
 {
-    size_t insert_idx;
-    char*  elem_ptr;
+    dj_container_status_t status;
+    size_t                insert_idx;
+    char*                 elem_ptr;
 
-    if ( (!_destination)  ||
-         (!_count)        ||
-         (!_capacity)     ||
-         (!_element_size) ||
-         (!_value)        ||
-         // convert negative index to positive
-         (!d_index_convert_safe(_index,
-                               (*(_count) + 1),
-                               &(insert_idx))) ||
-         (!d_vector_common_ensure_capacity(_destination,
-                                           *(_count),
-                                           _capacity,
-                                           _element_size,
-                                           *(_count) + 1)) )
+    if ( (!_destination) ||
+         (!_count)       ||
+         (!_capacity)    ||
+         (!_value) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    // convert negative index to positive
+    if (!d_index_convert_safe(_index,
+                              (*(_count) + 1),
+                              &(insert_idx)))
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
+    }
+
+    status = d_vector_common_ensure_capacity(_destination,
+                                             *(_count),
+                                             _capacity,
+                                             _element_size,
+                                             *(_count) + 1);
+
+    if (d_container_failed(status))
+    {
+        return status;
     }
 
     elem_ptr = (char*)*(_destination);
@@ -1162,12 +1254,12 @@ bool d_vector_common_insert_element(
                   _value,
                   _element_size))
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     (*_count)++;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1183,11 +1275,13 @@ Parameter(s):
   _source:       pointer to source array to insert
   _source_count: number of elements to insert
 Return:
-  A boolean value corresponding to either:
-  - true, if elements were successfully inserted, or
-  - false, if reallocation failed or parameters are invalid.
+  D_CONTAINER_STATUS_OK if elements were inserted; NULL_ARGUMENT if
+  _destination, _count, _capacity or _source is NULL; INVALID_ARGUMENT if
+  _element_size is 0; INDEX_RANGE if an index or a range is past the end;
+  NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a count
+  does not fit.
 */
-bool d_vector_common_insert_elements(
+dj_container_status_t d_vector_common_insert_elements(
     void**      _destination,
     size_t*     _count,
     size_t*     _capacity,
@@ -1197,34 +1291,45 @@ bool d_vector_common_insert_elements(
     size_t      _source_count
 )
 {
-    size_t insert_idx;
-    char*  elem_ptr;
+    dj_container_status_t status;
+    size_t                insert_idx;
+    char*                 elem_ptr;
 
     if ( (!_destination) ||
-         (!_count)       ||
-         (!_capacity)    ||
-         (!_element_size) )
+         (!_count) ||
+         (!_capacity) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     // inserting zero elements is a no-op success
-    if ( (_source_count == 0) ||
-         (!_source) )
+    if (_source_count == 0)
     {
-        return (_source_count == 0);
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    if (!_source)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     // convert negative index to positive, ensure index is valid
     // also ensure that there is sufficient space
-    if ( (!d_index_convert_safe(_index, *(_count) + 1, &insert_idx)) ||
-         (!d_vector_common_ensure_capacity(_destination,
-                                           *(_count),
-                                           _capacity,
-                                           _element_size,
-                                           *(_count) + _source_count)) )
+    if (!d_index_convert_safe(_index, *(_count) + 1, &insert_idx))
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
+    }
+
+    status = d_vector_common_ensure_capacity(_destination, *(_count), _capacity, _element_size, *(_count) + _source_count);
+
+    if (d_container_failed(status))
+    {
+        return status;
     }
 
     elem_ptr = (char*)*(_destination);
@@ -1242,12 +1347,12 @@ bool d_vector_common_insert_elements(
                   _source,
                   _source_count * _element_size) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     *(_count) += _source_count;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1260,11 +1365,11 @@ Parameter(s):
   _element_size: size in bytes of each element
   _index:        index of element to remove (supports negative indexing)
 Return:
-  A boolean value corresponding to either:
-  - true, if element was successfully removed, or
-  - false, if index is invalid or parameters are invalid.
+  D_CONTAINER_STATUS_OK if element was removed; NULL_ARGUMENT if _elements or
+  _count is NULL; INVALID_ARGUMENT if _element_size is 0; INDEX_RANGE if an
+  index or a range is past the end.
 */
-bool d_vector_common_erase(
+dj_container_status_t d_vector_common_erase(
     void*    _elements,
     size_t*  _count,
     size_t   _element_size,
@@ -1274,18 +1379,29 @@ bool d_vector_common_erase(
     size_t erase_idx;
     char*  elem_ptr;
 
-    if ( (!_elements)         ||
-         (!_count)            ||
-         (!_element_size) ||
-         (*(_count) == 0) )
+    // a vector without storage is empty
+    if ( (!_count) ||
+         ( (!_elements) &&
+           (*(_count) > 0) ) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    // no elements: no index is in range
+    if (*(_count) == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     // convert negative index to positive
     if (!d_index_convert_safe(_index, *(_count), &erase_idx))
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     elem_ptr = (char*)_elements;
@@ -1300,7 +1416,7 @@ bool d_vector_common_erase(
 
     (*_count)--;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1314,11 +1430,11 @@ Parameter(s):
   _start:        starting index (supports negative indexing)
   _end:          ending index, inclusive (supports negative indexing)
 Return:
-  A boolean value corresponding to either:
-  - true, if elements were successfully removed, or
-  - false, if indices are invalid or parameters are invalid.
+  D_CONTAINER_STATUS_OK if elements were removed; NULL_ARGUMENT if _elements
+  or _count is NULL; INVALID_ARGUMENT if _element_size is 0; INDEX_RANGE if
+  an index or a range is past the end.
 */
-bool d_vector_common_erase_range(
+dj_container_status_t d_vector_common_erase_range(
     void*    _elements,
     size_t*  _count,
     size_t   _element_size,
@@ -1331,25 +1447,36 @@ bool d_vector_common_erase_range(
     size_t erase_count;
     char*  elem_ptr;
 
-    if ( (!_elements)         ||
-         (!_count)            ||
-         (!_element_size) ||
-         (*(_count) == 0) )
+    // a vector without storage is empty
+    if ( (!_count) ||
+         ( (!_elements) &&
+           (*(_count) > 0) ) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    // no elements: no index is in range
+    if (*(_count) == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     // convert negative indices to positive
     if ( (!d_index_convert_safe(_start, *(_count), &start_idx)) ||
          (!d_index_convert_safe(_end, *(_count), &end_idx)) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     // validate range
     if (start_idx > end_idx)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     erase_count = end_idx - start_idx + 1;
@@ -1365,7 +1492,7 @@ bool d_vector_common_erase_range(
 
     *(_count) -= erase_count;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -1385,11 +1512,12 @@ Parameter(s):
   _element_size: size in bytes of each element
   _source:       pointer to source array to append
 Return:
-  A boolean value corresponding to either:
-  - D_SUCCESS, if elements were successfully appended, or
-  - D_FAILURE, if parameters are invalid, or if memory reallocation failed.
+  D_CONTAINER_STATUS_OK if elements were appended; NULL_ARGUMENT if
+  _destination, _count or _capacity is NULL; INVALID_ARGUMENT if
+  _element_size is 0; NO_MEMORY if an allocation fails; OVERFLOW if a size
+  computed from a count does not fit.
 */
-bool d_vector_common_append_element(
+dj_container_status_t d_vector_common_append_element(
     void**      _destination,
     size_t*     _count,
     size_t*     _capacity,
@@ -1397,19 +1525,27 @@ bool d_vector_common_append_element(
     const void* _element
 )
 {
+    dj_container_status_t status;
+
     // all parameters must be non-NULL or non-zero EXCEPT `_element`, and there
     // must be sufficient space
-    if ( (!_destination)  ||
-         (!_count)        ||
-         (!_capacity)     ||
-         (!_element_size) ||
-         (!d_vector_common_ensure_capacity(_destination,
-                                           *(_count),
-                                           _capacity,
-                                           _element_size,
-                                           (*(_count) + 1))) )
+    if ( (!_destination) ||
+         (!_count) ||
+         (!_capacity) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    status = d_vector_common_ensure_capacity(_destination, *(_count), _capacity, _element_size, (*(_count) + 1));
+
+    if (d_container_failed(status))
+    {
+        return status;
     }
 
     // ensure that memory copying was successful
@@ -1417,12 +1553,12 @@ bool d_vector_common_append_element(
                   _element,
                   _element_size))
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     *(_count) += 1;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1437,11 +1573,12 @@ Parameter(s):
   _source:       pointer to source array to append
   _source_count: number of elements to append
 Return:
-  A boolean value corresponding to either:
-  - true, if elements were successfully appended, or
-  - false, if reallocation failed or parameters are invalid.
+  D_CONTAINER_STATUS_OK if elements were appended; NULL_ARGUMENT if
+  _destination, _count, _capacity or _source is NULL; INVALID_ARGUMENT if
+  _element_size is 0; NO_MEMORY if an allocation fails; OVERFLOW if a size
+  computed from a count does not fit.
 */
-bool d_vector_common_append_elements(
+dj_container_status_t d_vector_common_append_elements(
     void**      _destination,
     size_t*     _count,
     size_t*     _capacity,
@@ -1450,30 +1587,38 @@ bool d_vector_common_append_elements(
     size_t      _source_count
 )
 {
+    dj_container_status_t status;
+
     // all parameters must be non-NULL or non-zero
     if ( (!_destination) ||
-         (!_count)       ||
-         (!_capacity)    ||
-         (!_element_size) )
+         (!_count) ||
+         (!_capacity) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     // appending zero elements is a no-op success
-    if ( (!_source) ||
-         (!_source_count) )
+    if (!_source_count)
     {
-        return (_source_count == 0);
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    if (!_source)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     // ensure there is space for the new elements
-    if (!d_vector_common_ensure_capacity(_destination,
-                                         *(_count),
-                                         _capacity,
-                                         _element_size,
-                                         (*(_count) + _source_count)) )
+    status = d_vector_common_ensure_capacity(_destination, *(_count), _capacity, _element_size, (*(_count) + _source_count));
+
+    if (d_container_failed(status))
     {
-        return D_FAILURE;
+        return status;
     }
 
     // ensure that memory copying was successful
@@ -1481,13 +1626,13 @@ bool d_vector_common_append_elements(
                   _source,
                   (_source_count * _element_size)))
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     // increment count
     *(_count) += _source_count;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1502,11 +1647,12 @@ Parameter(s):
   _element_size: size in bytes of each element
   _source:       pointer to source array to append
 Return:
-  A boolean value corresponding to either:
-  - D_SUCCESS, if elements were successfully appended, or
-  - D_FAILURE, if parameters are invalid, or if memory reallocation failed.
+  D_CONTAINER_STATUS_OK if elements were appended; NULL_ARGUMENT if a
+  required pointer is NULL; INVALID_ARGUMENT if an argument is outside its
+  domain; INDEX_RANGE if an index or a range is past the end; NO_MEMORY if an
+  allocation fails; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_vector_common_prepend_element(
+dj_container_status_t d_vector_common_prepend_element(
     void**      _destination,
     size_t*     _count,
     size_t*     _capacity,
@@ -1534,11 +1680,12 @@ Parameter(s):
   _source:       pointer to source array to prepend
   _source_count: number of elements to prepend
 Return:
-  A boolean value corresponding to either:
-  - true, if elements were successfully prepended, or
-  - false, if reallocation failed or parameters are invalid.
+  D_CONTAINER_STATUS_OK if elements were prepended; NULL_ARGUMENT if a
+  required pointer is NULL; INVALID_ARGUMENT if an argument is outside its
+  domain; INDEX_RANGE if an index or a range is past the end; NO_MEMORY if an
+  allocation fails; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_vector_common_prepend_elements(
+dj_container_status_t d_vector_common_prepend_elements(
     void**      _elements,
     size_t*     _count,
     size_t*     _capacity,
@@ -1548,12 +1695,12 @@ bool d_vector_common_prepend_elements(
 )
 {
     return d_vector_common_insert_elements(_elements,
-                                        _count,
-                                        _capacity,
-                                        _element_size,
-                                        0,
-                                        _source,
-                                        _source_count);
+                                           _count,
+                                           _capacity,
+                                           _element_size,
+                                           0,
+                                           _source,
+                                           _source_count);
 }
 
 
@@ -1573,11 +1720,12 @@ Parameter(s):
   _element_size: size in bytes of each element
   _new_count:    new number of elements
 Return:
-  A boolean value corresponding to either:
-  - true, if resize was successful, or
-  - false, if reallocation failed or parameters are invalid.
+  D_CONTAINER_STATUS_OK if resize was successful; NULL_ARGUMENT if _elements,
+  _count or _capacity is NULL; INVALID_ARGUMENT if _element_size is 0;
+  NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a count
+  does not fit.
 */
-bool d_vector_common_resize(
+dj_container_status_t d_vector_common_resize(
     void**  _elements,
     size_t* _count,
     size_t* _capacity,
@@ -1585,14 +1733,19 @@ bool d_vector_common_resize(
     size_t  _new_count
 )
 {
-    char* elem_ptr;
+    dj_container_status_t status;
+    char*                 elem_ptr;
 
-    if ( (!_elements)         ||
-         (!_count)            ||
-         (!_capacity)         ||
-         (!_element_size) )
+    if ( (!_elements) ||
+         (!_count) ||
+         (!_capacity) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     // shrinking: just update count
@@ -1600,17 +1753,15 @@ bool d_vector_common_resize(
     {
         *(_count) = _new_count;
 
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     // growing: ensure capacity and zero-initialize new elements
-    if (!d_vector_common_ensure_capacity(_elements,
-                                         *(_count),
-                                         _capacity,
-                                         _element_size,
-                                         _new_count))
+    status = d_vector_common_ensure_capacity(_elements, *(_count), _capacity, _element_size, _new_count);
+
+    if (d_container_failed(status))
     {
-        return D_FAILURE;
+        return status;
     }
 
     // zero-initialize the new elements
@@ -1619,7 +1770,7 @@ bool d_vector_common_resize(
 
     *(_count) = _new_count;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1635,11 +1786,12 @@ Parameter(s):
   _new_count:    new number of elements
   _fill_value:   pointer to value to fill new elements with
 Return:
-  A boolean value corresponding to either:
-  - true, if resize was successful, or
-  - false, if reallocation failed or parameters are invalid.
+  D_CONTAINER_STATUS_OK if resize was successful; NULL_ARGUMENT if
+  _destination, _count, _capacity or _fill_value is NULL; INVALID_ARGUMENT if
+  _element_size is 0; NO_MEMORY if an allocation fails; OVERFLOW if a size
+  computed from a count does not fit.
 */
-bool d_vector_common_resize_fill(
+dj_container_status_t d_vector_common_resize_fill(
     void**      _destination,
     size_t*     _count,
     size_t*     _capacity,
@@ -1648,15 +1800,20 @@ bool d_vector_common_resize_fill(
     const void* _fill_value
 )
 {
-    size_t i;
-    char*  elem_ptr;
+    dj_container_status_t status;
+    size_t                i;
+    char*                 elem_ptr;
 
     if ( (!_destination) ||
-         (!_count)       ||
-         (!_capacity)    ||
-         (!_element_size) )
+         (!_count) ||
+         (!_capacity) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     // shrinking: just update count
@@ -1664,19 +1821,21 @@ bool d_vector_common_resize_fill(
     {
         *(_count) = _new_count;
 
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     // fill value required when growing
     // growing: ensure capacity and fill new elements
-    if ( (!_fill_value) ||
-         (!d_vector_common_ensure_capacity(_destination,
-                                           *(_count),
-                                           _capacity,
-                                           _element_size,
-                                           _new_count)) )
+    if (!_fill_value)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    status = d_vector_common_ensure_capacity(_destination, *(_count), _capacity, _element_size, _new_count);
+
+    if (d_container_failed(status))
+    {
+        return status;
     }
 
     // fill the new elements with the specified value
@@ -1688,13 +1847,13 @@ bool d_vector_common_resize_fill(
                       _fill_value,
                       _element_size))
         {
-            return D_FAILURE;
+            return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
         }
     }
 
     *(_count) = _new_count;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 // =============================================================================
@@ -1710,32 +1869,55 @@ Parameter(s):
   _count:        number of elements
   _element_size: size in bytes of each element
   _index:        index of element to access (supports negative indexing)
+  _out:          receives the result; must not be NULL.
 Return:
-  Pointer to the element, or NULL if index is out of bounds.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the element; NULL_ARGUMENT if
+  _elements or _out is NULL; INVALID_ARGUMENT if _element_size is 0;
+  INDEX_RANGE if an index or a range is past the end. On a failure, *_out is
+  NULL.
 */
-void* d_vector_common_at(
+dj_container_status_t d_vector_common_at(
     const void* _elements,
     size_t      _count,
     size_t      _element_size,
-    dj_index    _index
+    dj_index    _index,
+    void**      _out
 )
 {
     size_t actual_idx;
 
-    if ( (!_elements)         ||
-         (!_element_size) ||
-         (_count == 0) )
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    if (!_elements)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    // no elements: no index is in range
+    if (_count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     // convert negative index to positive
     if (!d_index_convert_safe(_index, _count, &actual_idx))
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
-    return (char*)_elements + (actual_idx * _element_size);
+    *_out = (char*)_elements + (actual_idx * _element_size);
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1745,21 +1927,38 @@ d_vector_common_front
 Parameter(s):
   _elements: pointer to elements array
   _count:    number of elements
+  _out:      receives the result; must not be NULL.
 Return:
-  Pointer to the first element, or NULL if vector is empty.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the first element;
+  NULL_ARGUMENT if _elements or _out is NULL; EMPTY if there is no element to
+  give back. On a failure, *_out is NULL.
 */
-void* d_vector_common_front(
+dj_container_status_t d_vector_common_front(
     const void* _elements,
-    size_t      _count
+    size_t      _count,
+    void**      _out
 )
 {
-    if ( (!_elements) ||
-         (_count == 0) )
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    return (void*)_elements;
+    *_out = NULL;
+
+    if (!_elements)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (_count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_EMPTY);
+    }
+
+    *_out = (void*)_elements;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1770,23 +1969,45 @@ Parameter(s):
   _elements:     pointer to elements array
   _count:        number of elements
   _element_size: size in bytes of each element
+  _out:          receives the result; must not be NULL.
 Return:
-  Pointer to the last element, or NULL if vector is empty.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the last element;
+  NULL_ARGUMENT if _elements or _out is NULL; INVALID_ARGUMENT if
+  _element_size is 0; EMPTY if there is no element to give back. On a
+  failure, *_out is NULL.
 */
-void* d_vector_common_back(
+dj_container_status_t d_vector_common_back(
     const void* _elements,
     size_t      _count,
-    size_t      _element_size
+    size_t      _element_size,
+    void**      _out
 )
 {
-    if ( (!_elements)         ||
-         (_count == 0)        ||
-         (!_element_size) )
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    return (char*)_elements + ((_count - 1) * _element_size);
+    *_out = NULL;
+
+    if (!_elements)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (_count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_EMPTY);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    *_out = (char*)_elements + ((_count - 1) * _element_size);
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1795,14 +2016,26 @@ d_vector_common_data
 
 Parameter(s):
   _elements: pointer to elements array
+  _out:      receives the result; must not be NULL.
 Return:
-  Pointer to the underlying array, or NULL if elements is NULL.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the underlying array;
+  NULL_ARGUMENT if _out is NULL. On a failure, *_out is NULL.
 */
-void* d_vector_common_data(
-    const void* _elements
+dj_container_status_t d_vector_common_data(
+    const void* _elements,
+    void**      _out
 )
 {
-    return (void*)_elements;
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    *_out = (void*)_elements;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 
@@ -1817,15 +2050,15 @@ d_vector_common_is_empty
 Parameter(s):
   _count: number of elements
 Return:
-  A boolean value corresponding to either:
-  - true, if the vector is empty (count == 0), or
-  - false, if the vector contains elements.
+  D_CONTAINER_STATUS_OK if the vector is empty (count == 0); NO if not.
 */
-bool d_vector_common_is_empty(
+dj_container_status_t d_vector_common_is_empty(
     size_t _count
 )
 {
-    return (_count == 0);
+    return d_container_status_of((_count == 0)
+                                 ? D_CONTAINER_STATUS_OK
+                                 : D_CONTAINER_STATUS_NO);
 }
 
 /*
@@ -1836,16 +2069,16 @@ Parameter(s):
   _count:    number of elements
   _capacity: current capacity
 Return:
-  A boolean value corresponding to either:
-  - true, if count equals capacity, or
-  - false, if there is available capacity.
+  D_CONTAINER_STATUS_OK if count equals capacity; NO if not.
 */
-bool d_vector_common_is_full(
+dj_container_status_t d_vector_common_is_full(
     size_t _count,
     size_t _capacity
 )
 {
-    return (_count >= _capacity);
+    return d_container_status_of((_count >= _capacity)
+                                 ? D_CONTAINER_STATUS_OK
+                                 : D_CONTAINER_STATUS_NO);
 }
 
 /*
@@ -1896,11 +2129,11 @@ Parameter(s):
   _index_a:      index of first element (supports negative indexing)
   _index_b:      index of second element (supports negative indexing)
 Return:
-  A boolean value corresponding to either:
-  - true, if swap was successful, or
-  - false, if indices are invalid or parameters are invalid.
+  D_CONTAINER_STATUS_OK if swap was successful; NULL_ARGUMENT if _elements is
+  NULL; INVALID_ARGUMENT if _element_size is 0; INDEX_RANGE if an index or a
+  range is past the end; NO_MEMORY if an allocation fails.
 */
-bool d_vector_common_swap(
+dj_container_status_t d_vector_common_swap(
     void*    _elements,
     size_t   _count,
     size_t   _element_size,
@@ -1914,31 +2147,40 @@ bool d_vector_common_swap(
     char*  elem_b;
     char*  temp;
 
-    if ( (!_elements)         ||
-         (!_element_size) ||
-         (_count == 0) )
+    if (!_elements)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+    }
+
+    // no elements: no index is in range
+    if (_count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     // convert negative indices to positive
     if ( (!d_index_convert_safe(_index_a, _count, &idx_a)) ||
          (!d_index_convert_safe(_index_b, _count, &idx_b)) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     // same index: no swap needed
     if (idx_a == idx_b)
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     temp = malloc(_element_size);
 
     if (!temp)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     elem_a = (char*)_elements + (idx_a * _element_size);
@@ -1950,7 +2192,7 @@ bool d_vector_common_swap(
 
     free(temp);
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1964,11 +2206,11 @@ Parameter(s):
   _destination:   pointer to destination buffer
   _dest_capacity: capacity of destination buffer (in elements)
 Return:
-  A boolean value corresponding to either:
-  - true, if copy was successful, or
-  - false, if destination is too small or parameters are invalid.
+  D_CONTAINER_STATUS_OK if copy was successful; NULL_ARGUMENT if _destination
+  is NULL; INVALID_ARGUMENT if _element_size is 0; INDEX_RANGE if an index or
+  a range is past the end.
 */
-bool d_vector_common_copy_to(
+dj_container_status_t d_vector_common_copy_to(
     const void* _source,
     size_t      _count,
     size_t      _element_size,
@@ -1976,28 +2218,32 @@ bool d_vector_common_copy_to(
     size_t      _dest_capacity
 )
 {
-    if ( (!_destination)      ||
-         (!_element_size) )
+    if (!_destination)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_element_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
     // nothing to copy
     if ( (_count == 0) ||
          (!_source) )
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     // destination too small
     if (_dest_capacity < _count)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     d_memcpy(_destination, _source, _count * _element_size);
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 

@@ -103,7 +103,7 @@ bool d_tests_min_enum_map_new(struct dj_test_suite* _suite)
     bool                   test_multiple_maps;
 
     // test 1: allocation succeeds
-    map1 = d_min_enum_map_new();
+    (void)d_min_enum_map_new(&map1);
     test_allocation = (map1 != NULL);
 
     // test 2: entries initialized to NULL
@@ -124,7 +124,7 @@ bool d_tests_min_enum_map_new(struct dj_test_suite* _suite)
     if (map1)
     {
         int* value = d_test_min_enum_map_create_int(42);
-        bool result = d_min_enum_map_put(map1, D_TEST_COLOR_MIN_ENUM_MAP_RED, value);
+        bool result = d_container_ok(d_min_enum_map_put(map1, D_TEST_COLOR_MIN_ENUM_MAP_RED, value));
         test_ready_for_use = result;
 
         if (value)
@@ -134,7 +134,7 @@ bool d_tests_min_enum_map_new(struct dj_test_suite* _suite)
     }
 
     // test 6: multiple maps can be created
-    map2 = d_min_enum_map_new();
+    (void)d_min_enum_map_new(&map2);
     test_multiple_maps = ( (map2 != NULL) &&
                            (map2 != map1) );
 
@@ -228,15 +228,15 @@ bool d_tests_min_enum_map_put(struct dj_test_suite* _suite)
     value3 = d_test_min_enum_map_create_int(30);
 
     // test 1: NULL map returns false
-    result = d_min_enum_map_put(NULL, D_TEST_COLOR_MIN_ENUM_MAP_RED, value1);
+    result = d_container_ok(d_min_enum_map_put(NULL, D_TEST_COLOR_MIN_ENUM_MAP_RED, value1));
     test_null_map = !(result);
 
     // test 2: single insert succeeds
-    map = d_min_enum_map_new();
+    (void)d_min_enum_map_new(&map);
 
     if (map)
     {
-        result = d_min_enum_map_put(map, D_TEST_COLOR_MIN_ENUM_MAP_RED, value1);
+        result = d_container_ok(d_min_enum_map_put(map, D_TEST_COLOR_MIN_ENUM_MAP_RED, value1));
     }
     else
     {
@@ -252,7 +252,7 @@ bool d_tests_min_enum_map_put(struct dj_test_suite* _suite)
     // test 4: can retrieve inserted value
     if (map)
     {
-        retrieved = d_min_enum_map_get(map, D_TEST_COLOR_MIN_ENUM_MAP_RED);
+        (void)d_min_enum_map_get(map, D_TEST_COLOR_MIN_ENUM_MAP_RED, &retrieved);
     }
     else
     {
@@ -265,9 +265,9 @@ bool d_tests_min_enum_map_put(struct dj_test_suite* _suite)
     if (map)
     {
         // get old value before replacing
-        old_value = (int*)d_min_enum_map_get(map, D_TEST_COLOR_MIN_ENUM_MAP_RED);
+        (void)d_min_enum_map_get(map, D_TEST_COLOR_MIN_ENUM_MAP_RED, (void**)&old_value);
         d_min_enum_map_put(map, D_TEST_COLOR_MIN_ENUM_MAP_RED, value2);
-        retrieved = d_min_enum_map_get(map, D_TEST_COLOR_MIN_ENUM_MAP_RED);
+        (void)d_min_enum_map_get(map, D_TEST_COLOR_MIN_ENUM_MAP_RED, &retrieved);
     }
     else
     {
@@ -442,14 +442,17 @@ bool d_tests_min_enum_map_get(struct dj_test_suite* _suite)
     bool                   test_null_value;
 
     // test 1: NULL map returns NULL
-    result = d_min_enum_map_get(NULL, D_TEST_COLOR_MIN_ENUM_MAP_RED);
+    (void)d_min_enum_map_get(NULL, D_TEST_COLOR_MIN_ENUM_MAP_RED, &result);
     test_null_map = (result == NULL);
 
     // test 2: empty map returns NULL
-    map = d_min_enum_map_new();
-    result = map
-             ? d_min_enum_map_get(map, D_TEST_COLOR_MIN_ENUM_MAP_RED)
-             : NULL;
+    (void)d_min_enum_map_new(&map);
+    result = NULL;
+
+    if (map)
+    {
+        (void)d_min_enum_map_get(map, D_TEST_COLOR_MIN_ENUM_MAP_RED, &result);
+    }
     test_empty_map = (result == NULL);
 
     // test 3: retrieves existing value
@@ -458,7 +461,7 @@ bool d_tests_min_enum_map_get(struct dj_test_suite* _suite)
     if (map)
     {
         d_min_enum_map_put(map, D_TEST_COLOR_MIN_ENUM_MAP_RED, value1);
-        result = d_min_enum_map_get(map, D_TEST_COLOR_MIN_ENUM_MAP_RED);
+        (void)d_min_enum_map_get(map, D_TEST_COLOR_MIN_ENUM_MAP_RED, &result);
     }
     else
     {
@@ -468,9 +471,12 @@ bool d_tests_min_enum_map_get(struct dj_test_suite* _suite)
     test_existing_value = (result == value1);
 
     // test 4: returns NULL for missing key
-    result = map
-             ? d_min_enum_map_get(map, D_TEST_COLOR_MIN_ENUM_MAP_BLUE)
-             : NULL;
+    result = NULL;
+
+    if (map)
+    {
+        (void)d_min_enum_map_get(map, D_TEST_COLOR_MIN_ENUM_MAP_BLUE, &result);
+    }
     test_missing_key = (result == NULL);
 
     // test 5: retrieves correct value among many
@@ -482,7 +488,7 @@ bool d_tests_min_enum_map_get(struct dj_test_suite* _suite)
         d_min_enum_map_put(map, D_TEST_COLOR_MIN_ENUM_MAP_BLUE, value1);
         d_min_enum_map_put(map, D_TEST_COLOR_MIN_ENUM_MAP_YELLOW, value2);
 
-        result = d_min_enum_map_get(map, D_TEST_COLOR_MIN_ENUM_MAP_GREEN);
+        (void)d_min_enum_map_get(map, D_TEST_COLOR_MIN_ENUM_MAP_GREEN, &result);
     }
     else
     {
@@ -496,7 +502,7 @@ bool d_tests_min_enum_map_get(struct dj_test_suite* _suite)
     {
         d_min_enum_map_put(map, D_TEST_COLOR_MIN_ENUM_MAP_PURPLE, NULL);
 
-        result = d_min_enum_map_get(map, D_TEST_COLOR_MIN_ENUM_MAP_PURPLE);
+        (void)d_min_enum_map_get(map, D_TEST_COLOR_MIN_ENUM_MAP_PURPLE, &result);
     }
     else
     {
@@ -506,7 +512,7 @@ bool d_tests_min_enum_map_get(struct dj_test_suite* _suite)
     // Note: getting NULL could mean "not found" or "value is NULL"
     // We need to use contains to distinguish
     bool contains = map
-                    ? d_min_enum_map_contains(map, D_TEST_COLOR_MIN_ENUM_MAP_PURPLE)
+                    ? d_container_yes(d_min_enum_map_contains(map, D_TEST_COLOR_MIN_ENUM_MAP_PURPLE))
                     : false;
     test_null_value = ( (result == NULL) &&
                         (contains) );
@@ -582,13 +588,13 @@ bool d_tests_min_enum_map_contains(struct dj_test_suite* _suite)
     bool                   test_after_removal;
 
     // test 1: NULL map returns false
-    result = d_min_enum_map_contains(NULL, D_TEST_COLOR_MIN_ENUM_MAP_RED);
+    result = d_container_yes(d_min_enum_map_contains(NULL, D_TEST_COLOR_MIN_ENUM_MAP_RED));
     test_null_map = !(result);
 
     // test 2: empty map returns false
-    map = d_min_enum_map_new();
+    (void)d_min_enum_map_new(&map);
     result = map
-             ? d_min_enum_map_contains(map, D_TEST_COLOR_MIN_ENUM_MAP_RED)
+             ? d_container_yes(d_min_enum_map_contains(map, D_TEST_COLOR_MIN_ENUM_MAP_RED))
              : false;
     test_empty_map = !(result);
 
@@ -598,7 +604,7 @@ bool d_tests_min_enum_map_contains(struct dj_test_suite* _suite)
     if (map)
     {
         d_min_enum_map_put(map, D_TEST_COLOR_MIN_ENUM_MAP_RED, value1);
-        result = d_min_enum_map_contains(map, D_TEST_COLOR_MIN_ENUM_MAP_RED);
+        result = d_container_yes(d_min_enum_map_contains(map, D_TEST_COLOR_MIN_ENUM_MAP_RED));
     }
     else
     {
@@ -608,7 +614,7 @@ bool d_tests_min_enum_map_contains(struct dj_test_suite* _suite)
     test_existing_key = result;
 
     // test 4: returns false for missing key
-    result = map ? d_min_enum_map_contains(map, D_TEST_COLOR_MIN_ENUM_MAP_BLUE) : true;
+    result = map ? d_container_yes(d_min_enum_map_contains(map, D_TEST_COLOR_MIN_ENUM_MAP_BLUE)) : true;
     test_missing_key = !result;
 
     // test 5: distinguishes NULL value from missing key
@@ -618,10 +624,10 @@ bool d_tests_min_enum_map_contains(struct dj_test_suite* _suite)
     }
 
     bool contains_null = map
-                         ? d_min_enum_map_contains(map, D_TEST_COLOR_MIN_ENUM_MAP_GREEN)
+                         ? d_container_yes(d_min_enum_map_contains(map, D_TEST_COLOR_MIN_ENUM_MAP_GREEN))
                          : false;
     bool contains_missing = map
-                            ? d_min_enum_map_contains(map, D_TEST_COLOR_MIN_ENUM_MAP_PURPLE)
+                            ? d_container_yes(d_min_enum_map_contains(map, D_TEST_COLOR_MIN_ENUM_MAP_PURPLE))
                             : true;
     test_null_value_distinction = contains_null && !contains_missing;
 
@@ -630,7 +636,7 @@ bool d_tests_min_enum_map_contains(struct dj_test_suite* _suite)
     {
         d_min_enum_map_remove(map, D_TEST_COLOR_MIN_ENUM_MAP_RED);
 
-        result = d_min_enum_map_contains(map, D_TEST_COLOR_MIN_ENUM_MAP_RED);
+        result = d_container_yes(d_min_enum_map_contains(map, D_TEST_COLOR_MIN_ENUM_MAP_RED));
     }
     else
     {
@@ -709,7 +715,7 @@ bool d_tests_min_enum_map_count(struct dj_test_suite* _suite)
     test_null_map = (count == 0);
 
     // test 2: empty map returns 0
-    map            = d_min_enum_map_new();
+    (void)d_min_enum_map_new(&map);
     count          = d_min_enum_map_count(map);
     test_empty_map = (count == 0);
 
@@ -845,13 +851,13 @@ bool d_tests_min_enum_map_remove(struct dj_test_suite* _suite)
     bool                   test_remove_beginning;
 
     // test 1: NULL map returns false
-    result = d_min_enum_map_remove(NULL, D_TEST_COLOR_MIN_ENUM_MAP_RED);
+    result = d_container_ok(d_min_enum_map_remove(NULL, D_TEST_COLOR_MIN_ENUM_MAP_RED));
     test_null_map = !(result);
 
     // test 2: empty map returns false
-    map = d_min_enum_map_new();
+    (void)d_min_enum_map_new(&map);
     result = map
-             ? d_min_enum_map_remove(map, D_TEST_COLOR_MIN_ENUM_MAP_RED)
+             ? d_container_ok(d_min_enum_map_remove(map, D_TEST_COLOR_MIN_ENUM_MAP_RED))
              : false;
     test_empty_map = !result;
 
@@ -861,8 +867,8 @@ bool d_tests_min_enum_map_remove(struct dj_test_suite* _suite)
     if (map)
     {
         d_min_enum_map_put(map, D_TEST_COLOR_MIN_ENUM_MAP_RED, value1);
-        result = d_min_enum_map_remove(map, D_TEST_COLOR_MIN_ENUM_MAP_RED);
-        bool still_contains = d_min_enum_map_contains(map, D_TEST_COLOR_MIN_ENUM_MAP_RED);
+        result = d_container_ok(d_min_enum_map_remove(map, D_TEST_COLOR_MIN_ENUM_MAP_RED));
+        bool still_contains = d_container_yes(d_min_enum_map_contains(map, D_TEST_COLOR_MIN_ENUM_MAP_RED));
         test_existing_entry = result && !still_contains;
     }
     else
@@ -872,7 +878,7 @@ bool d_tests_min_enum_map_remove(struct dj_test_suite* _suite)
 
     // test 4: returns false for missing key
     result = map
-             ? d_min_enum_map_remove(map, D_TEST_COLOR_MIN_ENUM_MAP_BLUE)
+             ? d_container_ok(d_min_enum_map_remove(map, D_TEST_COLOR_MIN_ENUM_MAP_BLUE))
              : true;
     test_missing_key = !result;
 
@@ -903,7 +909,7 @@ bool d_tests_min_enum_map_remove(struct dj_test_suite* _suite)
     // test 7: remove from end
     if (map)
     {
-        result = d_min_enum_map_remove(map, 40);
+        result = d_container_ok(d_min_enum_map_remove(map, 40));
     }
     else
     {
@@ -922,7 +928,7 @@ bool d_tests_min_enum_map_remove(struct dj_test_suite* _suite)
     // test 8: remove from beginning
     if (map)
     {
-        result = d_min_enum_map_remove(map, 10);
+        result = d_container_ok(d_min_enum_map_remove(map, 10));
     }
     else
     {
@@ -1026,12 +1032,12 @@ bool d_tests_min_enum_map_new_copy(struct dj_test_suite* _suite)
     value4 = d_test_min_enum_map_create_int(40);
 
     // test 1: NULL source returns NULL
-    copy = d_min_enum_map_new_copy(NULL);
+    (void)d_min_enum_map_new_copy(NULL, &copy);
     test_null_source = (copy == NULL);
 
     // test 2: copy of empty map
-    original = d_min_enum_map_new();
-    copy = d_min_enum_map_new_copy(original);
+    (void)d_min_enum_map_new(&original);
+    (void)d_min_enum_map_new_copy(original, &copy);
     test_empty_copy = ( (copy != NULL)      &&
                         (copy != original)  &&
                         (copy->count == 0) );
@@ -1051,7 +1057,7 @@ bool d_tests_min_enum_map_new_copy(struct dj_test_suite* _suite)
         d_min_enum_map_put(original, D_TEST_COLOR_MIN_ENUM_MAP_RED,    value4);
     }
 
-    copy = d_min_enum_map_new_copy(original);
+    (void)d_min_enum_map_new_copy(original, &copy);
 
     // test 3: count matches
     test_count_matches = ( (original)   &&
@@ -1070,10 +1076,14 @@ bool d_tests_min_enum_map_new_copy(struct dj_test_suite* _suite)
     if ( (original) &&
          (copy) )
     {
-        void* v1 = d_min_enum_map_get(copy, D_TEST_COLOR_MIN_ENUM_MAP_BLUE);
-        void* v2 = d_min_enum_map_get(copy, D_TEST_COLOR_MIN_ENUM_MAP_GREEN);
-        void* v3 = d_min_enum_map_get(copy, D_TEST_COLOR_MIN_ENUM_MAP_YELLOW);
-        void* v4 = d_min_enum_map_get(copy, D_TEST_COLOR_MIN_ENUM_MAP_RED);
+        void* v1 = NULL;
+        (void)d_min_enum_map_get(copy, D_TEST_COLOR_MIN_ENUM_MAP_BLUE, &v1);
+        void* v2 = NULL;
+        (void)d_min_enum_map_get(copy, D_TEST_COLOR_MIN_ENUM_MAP_GREEN, &v2);
+        void* v3 = NULL;
+        (void)d_min_enum_map_get(copy, D_TEST_COLOR_MIN_ENUM_MAP_YELLOW, &v3);
+        void* v4 = NULL;
+        (void)d_min_enum_map_get(copy, D_TEST_COLOR_MIN_ENUM_MAP_RED, &v4);
 
         test_values_match = ( (v1 == value1) &&
                               (v2 == value2) &&
@@ -1104,8 +1114,8 @@ bool d_tests_min_enum_map_new_copy(struct dj_test_suite* _suite)
 
         test_copy_independent =
             ( (d_min_enum_map_count(original) == 4) &&
-              (!d_min_enum_map_contains(original, D_TEST_COLOR_MIN_ENUM_MAP_PURPLE)) &&
-              (d_min_enum_map_contains(original, D_TEST_COLOR_MIN_ENUM_MAP_RED)) );
+              (!d_container_yes(d_min_enum_map_contains(original, D_TEST_COLOR_MIN_ENUM_MAP_PURPLE))) &&
+              (d_container_yes(d_min_enum_map_contains(original, D_TEST_COLOR_MIN_ENUM_MAP_RED))) );
     }
 
     // test 8: modifying original doesn't affect copy
@@ -1118,8 +1128,8 @@ bool d_tests_min_enum_map_new_copy(struct dj_test_suite* _suite)
         d_min_enum_map_remove(original, D_TEST_COLOR_MIN_ENUM_MAP_BLUE);
 
         test_original_independent =
-            ( (!d_min_enum_map_contains(copy, D_TEST_COLOR_MIN_ENUM_MAP_ORANGE)) &&
-              (d_min_enum_map_contains(copy, D_TEST_COLOR_MIN_ENUM_MAP_BLUE)) );
+            ( (!d_container_yes(d_min_enum_map_contains(copy, D_TEST_COLOR_MIN_ENUM_MAP_ORANGE))) &&
+              (d_container_yes(d_min_enum_map_contains(copy, D_TEST_COLOR_MIN_ENUM_MAP_BLUE))) );
     }
 
     // cleanup

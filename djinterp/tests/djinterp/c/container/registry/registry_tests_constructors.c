@@ -37,14 +37,14 @@ bool d_tests_registry_new(
     result = true;
 
     // test 1: zero row_size
-    reg = d_registry_new(0);
+    (void)d_registry_new(0, &reg);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_zero_rowsize",
                               reg == NULL,
                               "Zero row_size should return NULL") && result;
 
     // test 2: valid row_size
-    reg = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &reg);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_valid",
                               reg != NULL,
@@ -67,7 +67,7 @@ bool d_tests_registry_new(
         // test 5: is empty
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_is_empty",
-                                  d_registry_is_empty(reg) == true,
+                                  d_container_yes(d_registry_is_empty(reg)),
                                   "New registry should be empty") && result;
 
         // test 6: flags
@@ -116,14 +116,14 @@ bool d_tests_registry_new_with_capacity(
     result = true;
 
     // test 1: zero row_size
-    reg = d_registry_new_with_capacity(0, 64);
+    (void)d_registry_new_with_capacity(0, 64, &reg);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_cap_zero_rowsize",
                               reg == NULL,
                               "Zero row_size should return NULL") && result;
 
     // test 2: zero capacity
-    reg = d_registry_new_with_capacity(sizeof(struct test_row), 0);
+    (void)d_registry_new_with_capacity(sizeof(struct test_row), 0, &reg);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_cap_zero_cap",
                               reg != NULL,
@@ -140,7 +140,7 @@ bool d_tests_registry_new_with_capacity(
     }
 
     // test 3: custom capacity
-    reg = d_registry_new_with_capacity(sizeof(struct test_row), 128);
+    (void)d_registry_new_with_capacity(sizeof(struct test_row), 128, &reg);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_cap_custom",
                               reg != NULL,
@@ -188,6 +188,7 @@ bool d_tests_registry_new_copy(
     struct dj_registry* cpy;
     struct test_row    row;
     struct test_row*   found;
+    struct dj_registry* got_registry;
 
     d_test_suite_test(_suite, "registry_new_copy");
 
@@ -196,11 +197,11 @@ bool d_tests_registry_new_copy(
     // test 1: NULL source
     result = D_TEST_CHECK_MSG(_suite,
                               "copy_null",
-                              d_registry_new_copy(NULL) == NULL,
+                              d_container_code(d_registry_new_copy(NULL, &got_registry)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL source should return NULL") && result;
 
     // set up source with rows
-    src = d_registry_new(sizeof(struct test_row));
+    (void)d_registry_new(sizeof(struct test_row), &src);
 
     if (src)
     {
@@ -220,7 +221,7 @@ bool d_tests_registry_new_copy(
         src->flags |= (uint8_t)D_REGISTRY_FLAG_CASE_INSENSITIVE;
 
         // test 2: copy succeeds
-        cpy = d_registry_new_copy(src);
+        (void)d_registry_new_copy(src, &cpy);
         result = D_TEST_CHECK_MSG(_suite,
                                   "copy_success",
                                   cpy != NULL,
@@ -235,7 +236,7 @@ bool d_tests_registry_new_copy(
                                       "Copy count should be 3") && result;
 
             // test 4: data accessible by key
-            found = (struct test_row*)d_registry_get(cpy, "beta");
+            (void)d_registry_get(cpy, "beta", (void**)&found);
             result = D_TEST_CHECK_MSG(_suite,
                                       "copy_data_beta",
                                       found != NULL && found->value == 20,
@@ -292,6 +293,8 @@ bool d_tests_registry_new_from_array(
     struct dj_registry* reg;
     struct test_row    rows[3];
     struct test_row*   found;
+    void*              got;
+    struct dj_registry* got_registry;
 
     d_test_suite_test(_suite, "registry_new_from_array");
 
@@ -304,18 +307,18 @@ bool d_tests_registry_new_from_array(
     // test 1: NULL rows
     result = D_TEST_CHECK_MSG(_suite,
                               "from_arr_null_rows",
-                              d_registry_new_from_array(NULL, sizeof(struct test_row), 3) == NULL,
+                              d_container_code(d_registry_new_from_array(NULL, sizeof(struct test_row), 3, &got_registry)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL rows should return NULL") && result;
 
     // test 2: zero row_size
     result = D_TEST_CHECK_MSG(_suite,
                               "from_arr_zero_rowsize",
-                              d_registry_new_from_array(rows, 0, 3) == NULL,
+                              d_container_code(d_registry_new_from_array(rows, 0, 3, &got_registry)) == D_CONTAINER_STATUS_INVALID_ARGUMENT,
                               "Zero row_size should return NULL") && result;
 
     // test 3: valid array
-    reg = d_registry_new_from_array(rows,
-                                     sizeof(struct test_row), 3);
+    (void)d_registry_new_from_array(rows,
+                                     sizeof(struct test_row), 3, &reg);
     result = D_TEST_CHECK_MSG(_suite,
                               "from_arr_valid",
                               reg != NULL,
@@ -330,19 +333,19 @@ bool d_tests_registry_new_from_array(
                                   "Count should be 3") && result;
 
         // test 5: lookup built and sorted (all keys findable)
-        found = (struct test_row*)d_registry_get(reg, "apple");
+        (void)d_registry_get(reg, "apple", (void**)&found);
         result = D_TEST_CHECK_MSG(_suite,
                                   "from_arr_lookup_apple",
                                   found != NULL && found->value == 2,
                                   "'apple' should be found with value 2") && result;
 
-        found = (struct test_row*)d_registry_get(reg, "banana");
+        (void)d_registry_get(reg, "banana", (void**)&found);
         result = D_TEST_CHECK_MSG(_suite,
                                   "from_arr_lookup_banana",
                                   found != NULL && found->value == 3,
                                   "'banana' should be found with value 3") && result;
 
-        found = (struct test_row*)d_registry_get(reg, "cherry");
+        (void)d_registry_get(reg, "cherry", (void**)&found);
         result = D_TEST_CHECK_MSG(_suite,
                                   "from_arr_lookup_cherry",
                                   found != NULL && found->value == 1,
@@ -351,7 +354,7 @@ bool d_tests_registry_new_from_array(
         // test 6: non-existent key
         result = D_TEST_CHECK_MSG(_suite,
                                   "from_arr_not_found",
-                                  d_registry_get(reg, "grape") == NULL,
+                                  d_container_code(d_registry_get(reg, "grape", &got)) == D_CONTAINER_STATUS_NO,
                                   "Non-existent key should return NULL") && result;
 
         d_registry_free(reg);

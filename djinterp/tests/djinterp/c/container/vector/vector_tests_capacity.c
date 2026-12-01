@@ -36,17 +36,17 @@ bool d_tests_vector_reserve(
     // test 1: NULL vector should fail
     result = D_TEST_CHECK_MSG(_suite,
                               "reserve_null_vector",
-                              d_vector_reserve(NULL, 100) == D_FAILURE,
+                              d_container_code(d_vector_reserve(NULL, 100)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     // test 2: no-op when new capacity <= current capacity
-    vec = d_vector_new(sizeof(int), 50);
+    (void)d_vector_new(sizeof(int), 50, &vec);
 
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "reserve_smaller_success",
-                                  d_vector_reserve(vec, 30) == D_SUCCESS,
+                                  d_container_ok(d_vector_reserve(vec, 30)),
                                   "Smaller capacity should return D_SUCCESS (no-op)") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -58,7 +58,7 @@ bool d_tests_vector_reserve(
     }
 
     // test 3: successful reservation with larger capacity
-    vec = d_vector_new(sizeof(int), 10);
+    (void)d_vector_new(sizeof(int), 10, &vec);
 
     if (vec)
     {
@@ -72,7 +72,7 @@ bool d_tests_vector_reserve(
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "reserve_larger_success",
-                                  d_vector_reserve(vec, 100) == D_SUCCESS,
+                                  d_container_ok(d_vector_reserve(vec, 100)),
                                   "Larger capacity reservation should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -122,11 +122,11 @@ bool d_tests_vector_shrink_to_fit(
     // test 1: NULL vector should fail
     result = D_TEST_CHECK_MSG(_suite,
                               "shrink_null_vector",
-                              d_vector_shrink_to_fit(NULL) == D_FAILURE,
+                              d_container_code(d_vector_shrink_to_fit(NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     // test 2: successful shrink
-    vec = d_vector_new(sizeof(int), 100);
+    (void)d_vector_new(sizeof(int), 100, &vec);
 
     if (vec)
     {
@@ -145,7 +145,7 @@ bool d_tests_vector_shrink_to_fit(
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "shrink_success",
-                                  d_vector_shrink_to_fit(vec) == D_SUCCESS,
+                                  d_container_ok(d_vector_shrink_to_fit(vec)),
                                   "shrink_to_fit should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -168,13 +168,13 @@ bool d_tests_vector_shrink_to_fit(
     }
 
     // test 4: shrink empty vector
-    vec = d_vector_new(sizeof(int), 50);
+    (void)d_vector_new(sizeof(int), 50, &vec);
 
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "shrink_empty_success",
-                                  d_vector_shrink_to_fit(vec) == D_SUCCESS,
+                                  d_container_ok(d_vector_shrink_to_fit(vec)),
                                   "Shrinking empty vector should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -211,17 +211,17 @@ bool d_tests_vector_ensure_capacity(
     // test 1: NULL vector should fail
     result = D_TEST_CHECK_MSG(_suite,
                               "ensure_null_vector",
-                              d_vector_ensure_capacity(NULL, 100) == D_FAILURE,
+                              d_container_code(d_vector_ensure_capacity(NULL, 100)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should return D_FAILURE") && result;
 
     // test 2: no-op when sufficient capacity exists
-    vec = d_vector_new(sizeof(int), 50);
+    (void)d_vector_new(sizeof(int), 50, &vec);
 
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "ensure_sufficient_success",
-                                  d_vector_ensure_capacity(vec, 30) == D_SUCCESS,
+                                  d_container_ok(d_vector_ensure_capacity(vec, 30)),
                                   "Sufficient capacity should return D_SUCCESS") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -233,13 +233,13 @@ bool d_tests_vector_ensure_capacity(
     }
 
     // test 3: growth when needed
-    vec = d_vector_new(sizeof(int), 10);
+    (void)d_vector_new(sizeof(int), 10, &vec);
 
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "ensure_growth_success",
-                                  d_vector_ensure_capacity(vec, 100) == D_SUCCESS,
+                                  d_container_ok(d_vector_ensure_capacity(vec, 100)),
                                   "Growth should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -284,7 +284,7 @@ bool d_tests_vector_available(
                               "NULL vector should return 0") && result;
 
     // test 2: empty vector returns full capacity
-    vec = d_vector_new(sizeof(int), 10);
+    (void)d_vector_new(sizeof(int), 10, &vec);
 
     if (vec)
     {
@@ -310,7 +310,7 @@ bool d_tests_vector_available(
     }
 
     // test 4: full vector
-    vec = d_vector_new_fill(sizeof(int), 5, &value);
+    (void)d_vector_new_fill(sizeof(int), 5, &value, &vec);
 
     if (vec)
     {

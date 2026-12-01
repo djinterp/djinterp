@@ -28,13 +28,14 @@ bool d_tests_text_buffer_new(
 {
     bool                  result;
     struct dj_text_buffer* buffer;
+    char*                  got_char;
 
     d_test_suite_test(_suite, "text_buffer_new");
 
     result = true;
 
     // test 1: create with zero capacity
-    buffer = d_text_buffer_new(0);
+    (void)d_text_buffer_new(0, &buffer);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_zero_cap",
                               buffer != NULL,
@@ -51,7 +52,7 @@ bool d_tests_text_buffer_new(
     }
 
     // test 2: create with small capacity
-    buffer = d_text_buffer_new(16);
+    (void)d_text_buffer_new(16, &buffer);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_small_cap",
                               buffer != NULL,
@@ -72,14 +73,14 @@ bool d_tests_text_buffer_new(
         // verify null-termination
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_small_cap_null_term",
-                                  d_text_buffer_get_string(buffer) != NULL && d_text_buffer_get_string(buffer)[0] == '\0',
+                                  d_container_yes(d_text_buffer_get_string(buffer, &got_char)) && got_char[0] == '\0',
                                   "New buffer data should be null-terminated") && result;
 
         d_text_buffer_free(buffer);
     }
 
     // test 3: create with large capacity
-    buffer = d_text_buffer_new(4096);
+    (void)d_text_buffer_new(4096, &buffer);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_large_cap",
                               buffer != NULL,
@@ -113,12 +114,13 @@ bool d_tests_text_buffer_new_default_capacity(
 {
     bool                  result;
     struct dj_text_buffer* buffer;
+    char*                  got_char;
 
     d_test_suite_test(_suite, "text_buffer_new_default_capacity");
 
     result = true;
 
-    buffer = d_text_buffer_new_default_capacity();
+    (void)d_text_buffer_new_default_capacity(&buffer);
 
     // test 1: non-NULL result
     result = D_TEST_CHECK_MSG(_suite,
@@ -143,7 +145,7 @@ bool d_tests_text_buffer_new_default_capacity(
         // test 4: null-terminated
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_default_null_term",
-                                  d_text_buffer_get_string(buffer)[0] == '\0',
+                                  (d_container_yes(d_text_buffer_get_string(buffer, &got_char)) && (got_char[0] == '\0')),
                                   "Default buffer should be null-terminated") && result;
 
         d_text_buffer_free(buffer);
@@ -175,7 +177,7 @@ bool d_tests_text_buffer_new_from_string(
     result = true;
 
     // test 1: NULL string -> returns empty buffer (not NULL)
-    buffer = d_text_buffer_new_from_string(NULL);
+    (void)d_text_buffer_new_from_string(NULL, &buffer);
     result = D_TEST_CHECK_MSG(_suite,
                               "from_string_null",
                               buffer != NULL,
@@ -192,7 +194,7 @@ bool d_tests_text_buffer_new_from_string(
     }
 
     // test 2: empty string
-    buffer = d_text_buffer_new_from_string("");
+    (void)d_text_buffer_new_from_string("", &buffer);
     result = D_TEST_CHECK_MSG(_suite,
                               "from_string_empty",
                               buffer != NULL,
@@ -209,7 +211,7 @@ bool d_tests_text_buffer_new_from_string(
     }
 
     // test 3: normal string
-    buffer = d_text_buffer_new_from_string("Hello, World!");
+    (void)d_text_buffer_new_from_string("Hello, World!", &buffer);
     result = D_TEST_CHECK_MSG(_suite,
                               "from_string_normal",
                               buffer != NULL,
@@ -222,7 +224,7 @@ bool d_tests_text_buffer_new_from_string(
                                   d_text_buffer_length(buffer) == 13,
                                   "Length should be 13") && result;
 
-        str = d_text_buffer_get_string(buffer);
+        (void)d_text_buffer_get_string(buffer, (char**)&str);
         result = D_TEST_CHECK_MSG(_suite,
                                   "from_string_normal_content",
                                   str != NULL && d_strncasecmp(str, "Hello, World!", 13) == 0,
@@ -262,7 +264,7 @@ bool d_tests_text_buffer_new_from_string_n(
     result = true;
 
     // test 1: NULL string -> returns empty buffer (not NULL)
-    buffer = d_text_buffer_new_from_string_n(NULL, 5);
+    (void)d_text_buffer_new_from_string_n(NULL, 5, &buffer);
     result = D_TEST_CHECK_MSG(_suite,
                               "from_string_n_null",
                               buffer != NULL,
@@ -279,7 +281,7 @@ bool d_tests_text_buffer_new_from_string_n(
     }
 
     // test 2: zero length
-    buffer = d_text_buffer_new_from_string_n("Hello", 0);
+    (void)d_text_buffer_new_from_string_n("Hello", 0, &buffer);
     result = D_TEST_CHECK_MSG(_suite,
                               "from_string_n_zero",
                               buffer != NULL,
@@ -296,7 +298,7 @@ bool d_tests_text_buffer_new_from_string_n(
     }
 
     // test 3: partial copy
-    buffer = d_text_buffer_new_from_string_n("Hello, World!", 5);
+    (void)d_text_buffer_new_from_string_n("Hello, World!", 5, &buffer);
     result = D_TEST_CHECK_MSG(_suite,
                               "from_string_n_partial",
                               buffer != NULL,
@@ -309,7 +311,7 @@ bool d_tests_text_buffer_new_from_string_n(
                                   d_text_buffer_length(buffer) == 5,
                                   "Length should be 5") && result;
 
-        str = d_text_buffer_get_string(buffer);
+        (void)d_text_buffer_get_string(buffer, (char**)&str);
         result = D_TEST_CHECK_MSG(_suite,
                                   "from_string_n_partial_content",
                                   str != NULL && d_strncasecmp(str, "Hello", 5) == 0 && str[5] == '\0',
@@ -343,7 +345,7 @@ bool d_tests_text_buffer_new_from_strings(
     result = true;
 
     // test 1: single string
-    buffer = d_text_buffer_new_from_strings(1, "Hello");
+    (void)d_text_buffer_new_from_strings(1, &buffer, "Hello");
     result = D_TEST_CHECK_MSG(_suite,
                               "from_strings_single",
                               buffer != NULL,
@@ -360,7 +362,7 @@ bool d_tests_text_buffer_new_from_strings(
     }
 
     // test 2: multiple strings
-    buffer = d_text_buffer_new_from_strings(3, "Hello", ", ", "World!");
+    (void)d_text_buffer_new_from_strings(3, &buffer, "Hello", ", ", "World!");
     result = D_TEST_CHECK_MSG(_suite,
                               "from_strings_multi",
                               buffer != NULL,
@@ -368,7 +370,7 @@ bool d_tests_text_buffer_new_from_strings(
 
     if (buffer)
     {
-        str = d_text_buffer_get_string(buffer);
+        (void)d_text_buffer_get_string(buffer, (char**)&str);
         result = D_TEST_CHECK_MSG(_suite,
                                   "from_strings_multi_len",
                                   d_text_buffer_length(buffer) == 13,
@@ -408,7 +410,7 @@ bool d_tests_text_buffer_new_from_buffer(
     result = true;
 
     // test 1: NULL buffer -> returns empty buffer (not NULL)
-    buffer = d_text_buffer_new_from_buffer(NULL, 5);
+    (void)d_text_buffer_new_from_buffer(NULL, 5, &buffer);
     result = D_TEST_CHECK_MSG(_suite,
                               "from_buffer_null",
                               buffer != NULL,
@@ -425,7 +427,7 @@ bool d_tests_text_buffer_new_from_buffer(
     }
 
     // test 2: zero length
-    buffer = d_text_buffer_new_from_buffer("data", 0);
+    (void)d_text_buffer_new_from_buffer("data", 0, &buffer);
     result = D_TEST_CHECK_MSG(_suite,
                               "from_buffer_zero_len",
                               buffer != NULL,
@@ -449,7 +451,7 @@ bool d_tests_text_buffer_new_from_buffer(
     raw_data[3] = 'C';
     raw_data[4] = 'D';
 
-    buffer = d_text_buffer_new_from_buffer(raw_data, 5);
+    (void)d_text_buffer_new_from_buffer(raw_data, 5, &buffer);
     result = D_TEST_CHECK_MSG(_suite,
                               "from_buffer_raw",
                               buffer != NULL,
@@ -462,7 +464,7 @@ bool d_tests_text_buffer_new_from_buffer(
                                   d_text_buffer_length(buffer) == 5,
                                   "Length should be 5 (including embedded null)") && result;
 
-        str = d_text_buffer_get_string(buffer);
+        (void)d_text_buffer_get_string(buffer, (char**)&str);
         result = D_TEST_CHECK_MSG(_suite,
                                   "from_buffer_raw_content",
                                   str != NULL && str[0] == 'A' && str[1] == 'B' && str[3] == 'C' && str[4] == 'D',
@@ -498,18 +500,18 @@ bool d_tests_text_buffer_new_copy(
     result = true;
 
     // test 1: NULL other
-    copy = d_text_buffer_new_copy(NULL);
+    (void)d_text_buffer_new_copy(NULL, &copy);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_copy_null",
                               copy == NULL,
                               "NULL other should return NULL") && result;
 
     // test 2: successful deep copy
-    original = d_text_buffer_new_from_string("Test String");
+    (void)d_text_buffer_new_from_string("Test String", &original);
 
     if (original)
     {
-        copy = d_text_buffer_new_copy(original);
+        (void)d_text_buffer_new_copy(original, &copy);
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_copy_success",
                                   copy != NULL,
@@ -522,8 +524,8 @@ bool d_tests_text_buffer_new_copy(
                                       d_text_buffer_length(copy) == d_text_buffer_length(original),
                                       "Copy length should match original") && result;
 
-            orig_str = d_text_buffer_get_string(original);
-            copy_str = d_text_buffer_get_string(copy);
+            (void)d_text_buffer_get_string(original, (char**)&orig_str);
+            (void)d_text_buffer_get_string(copy, (char**)&copy_str);
             result = D_TEST_CHECK_MSG(_suite,
                                       "new_copy_independent_ptrs",
                                       orig_str != copy_str,
@@ -574,18 +576,18 @@ bool d_tests_text_buffer_new_copy_range(
     result = true;
 
     // test 1: NULL other
-    sub = d_text_buffer_new_copy_range(NULL, 0, 5);
+    (void)d_text_buffer_new_copy_range(NULL, 0, 5, &sub);
     result = D_TEST_CHECK_MSG(_suite,
                               "copy_range_null",
                               sub == NULL,
                               "NULL other should return NULL") && result;
 
-    original = d_text_buffer_new_from_string("Hello, World!");
+    (void)d_text_buffer_new_from_string("Hello, World!", &original);
 
     if (original)
     {
         // test 2: valid range [7, 12) => "World"
-        sub = d_text_buffer_new_copy_range(original, 7, 12);
+        (void)d_text_buffer_new_copy_range(original, 7, 12, &sub);
         result = D_TEST_CHECK_MSG(_suite,
                                   "copy_range_valid",
                                   sub != NULL,
@@ -598,7 +600,7 @@ bool d_tests_text_buffer_new_copy_range(
                                       d_text_buffer_length(sub) == 5,
                                       "Range length should be 5") && result;
 
-            str = d_text_buffer_get_string(sub);
+            (void)d_text_buffer_get_string(sub, (char**)&str);
             result = D_TEST_CHECK_MSG(_suite,
                                       "copy_range_content",
                                       str != NULL && d_strncasecmp(str, "World", 5) == 0,
@@ -608,7 +610,7 @@ bool d_tests_text_buffer_new_copy_range(
         }
 
         // test 3: start == end => returns NULL (empty range)
-        sub = d_text_buffer_new_copy_range(original, 3, 3);
+        (void)d_text_buffer_new_copy_range(original, 3, 3, &sub);
         result = D_TEST_CHECK_MSG(_suite,
                                   "copy_range_empty",
                                   sub == NULL,
@@ -648,7 +650,7 @@ bool d_tests_text_buffer_new_fill(
     result = true;
 
     // test 1: zero length
-    buffer = d_text_buffer_new_fill(0, 'X');
+    (void)d_text_buffer_new_fill(0, 'X', &buffer);
     result = D_TEST_CHECK_MSG(_suite,
                               "fill_zero",
                               buffer != NULL && d_text_buffer_length(buffer) == 0,
@@ -660,7 +662,7 @@ bool d_tests_text_buffer_new_fill(
     }
 
     // test 2: fill with character
-    buffer = d_text_buffer_new_fill(10, 'A');
+    (void)d_text_buffer_new_fill(10, 'A', &buffer);
     result = D_TEST_CHECK_MSG(_suite,
                               "fill_normal",
                               buffer != NULL,
@@ -673,7 +675,7 @@ bool d_tests_text_buffer_new_fill(
                                   d_text_buffer_length(buffer) == 10,
                                   "Fill length should be 10") && result;
 
-        str = d_text_buffer_get_string(buffer);
+        (void)d_text_buffer_get_string(buffer, (char**)&str);
         all_match = true;
         for (i = 0; i < 10; i++)
         {
@@ -717,14 +719,14 @@ bool d_tests_text_buffer_new_formatted(
     result = true;
 
     // test 1: NULL format
-    buffer = d_text_buffer_new_formatted(NULL);
+    (void)d_text_buffer_new_formatted(NULL, &buffer);
     result = D_TEST_CHECK_MSG(_suite,
                               "formatted_null",
                               buffer == NULL,
                               "NULL format should return NULL") && result;
 
     // test 2: simple format
-    buffer = d_text_buffer_new_formatted("Hello");
+    (void)d_text_buffer_new_formatted("Hello", &buffer);
     result = D_TEST_CHECK_MSG(_suite,
                               "formatted_simple",
                               buffer != NULL,
@@ -732,7 +734,7 @@ bool d_tests_text_buffer_new_formatted(
 
     if (buffer)
     {
-        str = d_text_buffer_get_string(buffer);
+        (void)d_text_buffer_get_string(buffer, (char**)&str);
         result = D_TEST_CHECK_MSG(_suite,
                                   "formatted_simple_content",
                                   d_text_buffer_length(buffer) == 5 && d_strcasecmp(str, "Hello") == 0,
@@ -742,7 +744,7 @@ bool d_tests_text_buffer_new_formatted(
     }
 
     // test 3: format with integer
-    buffer = d_text_buffer_new_formatted("Value: %d", 42);
+    (void)d_text_buffer_new_formatted("Value: %d", &buffer, 42);
     result = D_TEST_CHECK_MSG(_suite,
                               "formatted_int",
                               buffer != NULL,
@@ -750,7 +752,7 @@ bool d_tests_text_buffer_new_formatted(
 
     if (buffer)
     {
-        str = d_text_buffer_get_string(buffer);
+        (void)d_text_buffer_get_string(buffer, (char**)&str);
         result = D_TEST_CHECK_MSG(_suite,
                                   "formatted_int_content",
                                   d_strcasecmp(str, "Value: 42") == 0,
@@ -760,7 +762,8 @@ bool d_tests_text_buffer_new_formatted(
     }
 
     // test 4: format with multiple arguments
-    buffer = d_text_buffer_new_formatted("%s=%d, %s=%d",
+    (void)d_text_buffer_new_formatted("%s=%d, %s=%d",
+                                      &buffer,
                                       "x", 10, "y", 20);
     result = D_TEST_CHECK_MSG(_suite,
                               "formatted_multi",
@@ -769,7 +772,7 @@ bool d_tests_text_buffer_new_formatted(
 
     if (buffer)
     {
-        str = d_text_buffer_get_string(buffer);
+        (void)d_text_buffer_get_string(buffer, (char**)&str);
         result = D_TEST_CHECK_MSG(_suite,
                                   "formatted_multi_content",
                                   d_strcasecmp(str, "x=10, y=20") == 0,

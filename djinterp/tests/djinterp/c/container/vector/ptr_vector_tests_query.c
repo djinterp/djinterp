@@ -28,40 +28,43 @@ bool d_tests_ptr_vector_is_empty(
 
     result = true;
 
-    /* test 1: NULL vector should return true */
+    /* test 1: NULL vector is a misuse, not an empty vector */
     result = D_TEST_CHECK_MSG(_suite,
                               "is_empty_null_vector",
-                              d_ptr_vector_is_empty(NULL) == true,
-                              "NULL vector should be considered empty") && result;
+                              d_container_code(d_ptr_vector_is_empty(NULL)) ==
+                                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                              "NULL vector should give NULL_ARGUMENT") && result;
 
     /* test 2: newly created empty vector */
-    vec = d_ptr_vector_new(10);
+    (void)d_ptr_vector_new(10, &vec);
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "is_empty_new_vector",
-                                  d_ptr_vector_is_empty(vec) == true,
+                                  d_container_yes(d_ptr_vector_is_empty(vec)),
                                   "New vector should be empty") && result;
 
         d_ptr_vector_free(vec);
     }
 
     /* test 3: non-empty vector */
-    vec = d_ptr_vector_new_from_args(2,
+    (void)d_ptr_vector_new_from_args(2,
+                                     &vec,
                                      &g_query_test_values[0],
                                      &g_query_test_values[1]);
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "is_empty_nonempty",
-                                  d_ptr_vector_is_empty(vec) == false,
+                                  d_container_code(d_ptr_vector_is_empty(vec)) == D_CONTAINER_STATUS_NO,
                                   "Non-empty vector should not be empty") && result;
 
         d_ptr_vector_free(vec);
     }
 
     /* test 4: after clearing */
-    vec = d_ptr_vector_new_from_args(2,
+    (void)d_ptr_vector_new_from_args(2,
+                                     &vec,
                                      &g_query_test_values[0],
                                      &g_query_test_values[1]);
     if (vec)
@@ -69,7 +72,7 @@ bool d_tests_ptr_vector_is_empty(
         d_ptr_vector_clear(vec);
         result = D_TEST_CHECK_MSG(_suite,
                                   "is_empty_after_clear",
-                                  d_ptr_vector_is_empty(vec) == true,
+                                  d_container_yes(d_ptr_vector_is_empty(vec)),
                                   "Cleared vector should be empty") && result;
 
         d_ptr_vector_free(vec);
@@ -93,23 +96,23 @@ bool d_tests_ptr_vector_is_full(
     /* test 1: NULL vector should return false */
     result = D_TEST_CHECK_MSG(_suite,
                               "is_full_null_vector",
-                              d_ptr_vector_is_full(NULL) == false,
+                              d_container_code(d_ptr_vector_is_full(NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL vector should not be full") && result;
 
     /* test 2: empty vector with capacity should not be full */
-    vec = d_ptr_vector_new(10);
+    (void)d_ptr_vector_new(10, &vec);
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "is_full_empty",
-                                  d_ptr_vector_is_full(vec) == false,
+                                  d_container_code(d_ptr_vector_is_full(vec)) == D_CONTAINER_STATUS_NO,
                                   "Empty vector should not be full") && result;
 
         d_ptr_vector_free(vec);
     }
 
     /* test 3: full vector (count == capacity) */
-    vec = d_ptr_vector_new(3);
+    (void)d_ptr_vector_new(3, &vec);
     if (vec)
     {
         d_ptr_vector_push_back(vec, &g_query_test_values[0]);
@@ -118,7 +121,7 @@ bool d_tests_ptr_vector_is_full(
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "is_full_full",
-                                  d_ptr_vector_is_full(vec) == true,
+                                  d_container_yes(d_ptr_vector_is_full(vec)),
                                   "Full vector should be full") && result;
 
         d_ptr_vector_free(vec);
@@ -146,7 +149,7 @@ bool d_tests_ptr_vector_size(
                               "NULL vector should have size 0") && result;
 
     /* test 2: empty vector */
-    vec = d_ptr_vector_new(10);
+    (void)d_ptr_vector_new(10, &vec);
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
@@ -158,7 +161,7 @@ bool d_tests_ptr_vector_size(
     }
 
     /* test 3: after adding elements */
-    vec = d_ptr_vector_new(10);
+    (void)d_ptr_vector_new(10, &vec);
     if (vec)
     {
         d_ptr_vector_push_back(vec, &g_query_test_values[0]);
@@ -194,7 +197,7 @@ bool d_tests_ptr_vector_capacity_query(
                               "NULL vector should have capacity 0") && result;
 
     /* test 2: specified initial capacity */
-    vec = d_ptr_vector_new(50);
+    (void)d_ptr_vector_new(50, &vec);
     if (vec)
     {
         result = D_TEST_CHECK_MSG(_suite,
@@ -206,7 +209,7 @@ bool d_tests_ptr_vector_capacity_query(
     }
 
     /* test 3: capacity after reserve */
-    vec = d_ptr_vector_new(10);
+    (void)d_ptr_vector_new(10, &vec);
     if (vec)
     {
         d_ptr_vector_reserve(vec, 100);

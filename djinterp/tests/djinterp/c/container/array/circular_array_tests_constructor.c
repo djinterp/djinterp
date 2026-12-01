@@ -38,7 +38,7 @@ bool d_tests_circular_array_new(
     result = true;
 
     // test 1: creation with valid parameters
-    arr = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &arr);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_valid",
                               arr != NULL,
@@ -80,21 +80,21 @@ bool d_tests_circular_array_new(
     }
 
     // test 2: zero capacity returns NULL
-    arr = d_circular_array_new(0, sizeof(int));
+    (void)d_circular_array_new(0, sizeof(int), &arr);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_zero_capacity",
                               arr == NULL,
                               "Zero capacity should return NULL") && result;
 
     // test 3: zero element_size returns NULL
-    arr = d_circular_array_new(5, 0);
+    (void)d_circular_array_new(5, 0, &arr);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_zero_element_size",
                               arr == NULL,
                               "Zero element_size should return NULL") && result;
 
     // test 4: overflow protection
-    arr = d_circular_array_new(SIZE_MAX / 2, 3);
+    (void)d_circular_array_new(SIZE_MAX / 2, 3, &arr);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_overflow",
                               arr == NULL,
@@ -123,7 +123,7 @@ bool d_tests_circular_array_new_default_capacity(
     result = true;
 
     // test 1: creation with default capacity
-    arr = d_circular_array_new_default_capacity(sizeof(int));
+    (void)d_circular_array_new_default_capacity(sizeof(int), &arr);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_default_valid",
                               arr != NULL,
@@ -145,7 +145,7 @@ bool d_tests_circular_array_new_default_capacity(
     }
 
     // test 2: zero element_size returns NULL
-    arr = d_circular_array_new_default_capacity(0);
+    (void)d_circular_array_new_default_capacity(0, &arr);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_default_zero_element_size",
                               arr == NULL,
@@ -179,7 +179,7 @@ bool d_tests_circular_array_new_from_arr(
     result = true;
 
     // test 1: array fits exactly
-    arr = d_circular_array_new_from_arr(5, sizeof(int), test_data, 5);
+    (void)d_circular_array_new_from_arr(5, sizeof(int), test_data, 5, &arr);
     result = D_TEST_CHECK_MSG(_suite,
                               "from_arr_exact_fit",
                               arr != NULL,
@@ -207,7 +207,7 @@ bool d_tests_circular_array_new_from_arr(
     }
 
     // test 2: array smaller than capacity
-    arr = d_circular_array_new_from_arr(10, sizeof(int), test_data, 3);
+    (void)d_circular_array_new_from_arr(10, sizeof(int), test_data, 3, &arr);
     result = D_TEST_CHECK_MSG(_suite,
                               "from_arr_partial",
                               arr != NULL,
@@ -229,7 +229,7 @@ bool d_tests_circular_array_new_from_arr(
     }
 
     // test 3: array larger than capacity (truncation)
-    arr = d_circular_array_new_from_arr(3, sizeof(int), test_data, 5);
+    (void)d_circular_array_new_from_arr(3, sizeof(int), test_data, 5, &arr);
     result = D_TEST_CHECK_MSG(_suite,
                               "from_arr_truncate",
                               arr != NULL,
@@ -252,18 +252,38 @@ bool d_tests_circular_array_new_from_arr(
     }
 
     // test 4: NULL source returns NULL
-    arr = d_circular_array_new_from_arr(5, sizeof(int), NULL, 3);
+    (void)d_circular_array_new_from_arr(5, sizeof(int), NULL, 3, &arr);
     result = D_TEST_CHECK_MSG(_suite,
                               "from_arr_null_source",
                               arr == NULL,
                               "NULL source should return NULL") && result;
 
-    // test 5: zero source count returns NULL
-    arr = d_circular_array_new_from_arr(5, sizeof(int), test_data, 0);
+    // test 5: from an empty array, the ring is empty
     result = D_TEST_CHECK_MSG(_suite,
                               "from_arr_zero_count",
-                              arr == NULL,
-                              "Zero source count should return NULL") && result;
+                              d_container_code(d_circular_array_new_from_arr(5, sizeof(int), test_data, 0, &arr)) == D_CONTAINER_STATUS_OK,
+                              "Zero source count should make an empty ring") && result;
+
+    result = D_TEST_CHECK_MSG(_suite,
+                              "from_arr_zero_count_empty",
+                              (arr != NULL) && (arr->count == 0) && (arr->capacity == 5),
+                              "The ring should be empty, with its capacity") && result;
+
+    if (arr)
+    {
+        d_circular_array_free(arr);
+    }
+
+    // test 6: a NULL source with no elements is the empty array
+    result = D_TEST_CHECK_MSG(_suite,
+                              "from_arr_null_zero",
+                              d_container_code(d_circular_array_new_from_arr(5, sizeof(int), NULL, 0, &arr)) == D_CONTAINER_STATUS_OK,
+                              "NULL source with zero count should make an empty ring") && result;
+
+    if (arr)
+    {
+        d_circular_array_free(arr);
+    }
 
     return result;
 }
@@ -290,7 +310,7 @@ bool d_tests_circular_array_new_from_args(
     result = true;
 
     // test 1: creation from variadic arguments
-    arr = d_circular_array_new_from_args(5, sizeof(int), 3, 100, 200, 300);
+    (void)d_circular_array_new_from_args(5, sizeof(int), 3, &arr, 100, 200, 300);
     result = D_TEST_CHECK_MSG(_suite,
                               "from_args_valid",
                               arr != NULL,
@@ -313,7 +333,7 @@ bool d_tests_circular_array_new_from_args(
     }
 
     // test 2: more args than capacity
-    arr = d_circular_array_new_from_args(2, sizeof(int), 5, 1, 2, 3, 4, 5);
+    (void)d_circular_array_new_from_args(2, sizeof(int), 5, &arr, 1, 2, 3, 4, 5);
     result = D_TEST_CHECK_MSG(_suite,
                               "from_args_truncate",
                               arr != NULL,
@@ -329,12 +349,21 @@ bool d_tests_circular_array_new_from_args(
         d_circular_array_free(arr);
     }
 
-    // test 3: zero arg count returns NULL
-    arr = d_circular_array_new_from_args(5, sizeof(int), 0);
+    // test 3: from no arguments, the ring is empty
     result = D_TEST_CHECK_MSG(_suite,
                               "from_args_zero_count",
-                              arr == NULL,
-                              "Zero arg count should return NULL") && result;
+                              d_container_code(d_circular_array_new_from_args(5, sizeof(int), 0, &arr)) == D_CONTAINER_STATUS_OK,
+                              "Zero arg count should make an empty ring") && result;
+
+    result = D_TEST_CHECK_MSG(_suite,
+                              "from_args_zero_count_empty",
+                              (arr != NULL) && (arr->count == 0) && (arr->capacity == 5),
+                              "The ring should be empty, with its capacity") && result;
+
+    if (arr)
+    {
+        d_circular_array_free(arr);
+    }
 
     return result;
 }
@@ -359,17 +388,18 @@ bool d_tests_circular_array_new_copy(
     struct dj_circular_array*  copy;
     int                       values[5] = {10, 20, 30, 40, 50};
     int*                      data_ptr;
+    void*                     got;
 
     d_test_suite_test(_suite, "circular_array_new_copy");
 
     result = true;
 
     // test 1: copy of empty array
-    source = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &source);
 
     if (source)
     {
-        copy = d_circular_array_new_copy(source);
+        (void)d_circular_array_new_copy(source, &copy);
         result = D_TEST_CHECK_MSG(_suite,
                                   "copy_empty",
                                   copy != NULL,
@@ -394,7 +424,7 @@ bool d_tests_circular_array_new_copy(
     }
 
     // test 2: copy of partially filled array
-    source = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &source);
 
     if (source)
     {
@@ -403,7 +433,7 @@ bool d_tests_circular_array_new_copy(
             d_circular_array_push(source, &values[i]);
         }
 
-        copy = d_circular_array_new_copy(source);
+        (void)d_circular_array_new_copy(source, &copy);
         result = D_TEST_CHECK_MSG(_suite,
                                   "copy_partial",
                                   copy != NULL,
@@ -434,7 +464,7 @@ bool d_tests_circular_array_new_copy(
     }
 
     // test 3: copy with wraparound preserves logical order
-    source = d_circular_array_new(3, sizeof(int));
+    (void)d_circular_array_new(3, sizeof(int), &source);
 
     if (source)
     {
@@ -446,14 +476,14 @@ bool d_tests_circular_array_new_copy(
 
         // After push 10, 20, 30: head=0, tail=0 (wrapped), count=3
         // Elements at physical [0,1,2] = [10, 20, 30]
-        d_circular_array_pop(source);
+        (void)d_circular_array_pop(source, &got);
         // After pop: head=1, tail=0, count=2
         // Logical order: 20, 30
         d_circular_array_push(source, &values[3]);
         // After push 40: head=1, tail=1, count=3
         // Physical [0,1,2] = [40, 20, 30], logical order: 20, 30, 40
 
-        copy = d_circular_array_new_copy(source);
+        (void)d_circular_array_new_copy(source, &copy);
         result = D_TEST_CHECK_MSG(_suite,
                                   "copy_wraparound",
                                   copy != NULL,
@@ -475,7 +505,7 @@ bool d_tests_circular_array_new_copy(
     }
 
     // test 4: NULL source returns NULL
-    copy = d_circular_array_new_copy(NULL);
+    (void)d_circular_array_new_copy(NULL, &copy);
     result = D_TEST_CHECK_MSG(_suite,
                               "copy_null_source",
                               copy == NULL,
@@ -507,7 +537,7 @@ bool d_tests_circular_array_new_copy_resized(
     result = true;
 
     // test 1: copy with larger capacity
-    source = d_circular_array_new(3, sizeof(int));
+    (void)d_circular_array_new(3, sizeof(int), &source);
 
     if (source)
     {
@@ -516,7 +546,7 @@ bool d_tests_circular_array_new_copy_resized(
             d_circular_array_push(source, &values[i]);
         }
 
-        copy = d_circular_array_new_copy_resized(source, 10);
+        (void)d_circular_array_new_copy_resized(source, 10, &copy);
         result = D_TEST_CHECK_MSG(_suite,
                                   "copy_resized_larger",
                                   copy != NULL,
@@ -536,7 +566,7 @@ bool d_tests_circular_array_new_copy_resized(
     }
 
     // test 2: copy with smaller capacity returns NULL (doesn't truncate)
-    source = d_circular_array_new(5, sizeof(int));
+    (void)d_circular_array_new(5, sizeof(int), &source);
 
     if (source)
     {
@@ -546,7 +576,7 @@ bool d_tests_circular_array_new_copy_resized(
         }
 
         // Implementation returns NULL if new_capacity < count
-        copy = d_circular_array_new_copy_resized(source, 3);
+        (void)d_circular_array_new_copy_resized(source, 3, &copy);
         result = D_TEST_CHECK_MSG(_suite,
                                   "copy_resized_smaller",
                                   copy == NULL,
@@ -556,7 +586,7 @@ bool d_tests_circular_array_new_copy_resized(
     }
 
     // test 3: NULL source returns NULL
-    copy = d_circular_array_new_copy_resized(NULL, 5);
+    (void)d_circular_array_new_copy_resized(NULL, 5, &copy);
     result = D_TEST_CHECK_MSG(_suite,
                               "copy_resized_null",
                               copy == NULL,
@@ -588,7 +618,7 @@ bool d_tests_circular_array_new_fill(
     result = true;
 
     // test 1: creation with fill value
-    arr = d_circular_array_new_fill(5, sizeof(int), &fill_value);
+    (void)d_circular_array_new_fill(5, sizeof(int), &fill_value, &arr);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_fill_valid",
                               arr != NULL,
@@ -611,14 +641,14 @@ bool d_tests_circular_array_new_fill(
     }
 
     // test 2: NULL fill value returns NULL
-    arr = d_circular_array_new_fill(5, sizeof(int), NULL);
+    (void)d_circular_array_new_fill(5, sizeof(int), NULL, &arr);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_fill_null_value",
                               arr == NULL,
                               "NULL fill value should return NULL") && result;
 
     // test 3: zero capacity returns NULL
-    arr = d_circular_array_new_fill(0, sizeof(int), &fill_value);
+    (void)d_circular_array_new_fill(0, sizeof(int), &fill_value, &arr);
     result = D_TEST_CHECK_MSG(_suite,
                               "new_fill_zero_capacity",
                               arr == NULL,

@@ -48,7 +48,7 @@ d_internal_tests_vector_common_push_back_part1(
     value    = 42;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "push_back_null_elements",
-                                d_vector_common_push_back(NULL, &count, &capacity, sizeof(int), &value) == D_FAILURE,
+                                d_container_code(d_vector_common_push_back(NULL, &count, &capacity, sizeof(int), &value)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                 "NULL elements pointer should return D_FAILURE") && result;
 
     // test 2: NULL count pointer should fail
@@ -56,7 +56,7 @@ d_internal_tests_vector_common_push_back_part1(
     capacity = 10;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "push_back_null_count",
-                                d_vector_common_push_back(&elements, NULL, &capacity, sizeof(int), &value) == D_FAILURE,
+                                d_container_code(d_vector_common_push_back(&elements, NULL, &capacity, sizeof(int), &value)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                 "NULL count pointer should return D_FAILURE") && result;
 
     free(elements);
@@ -67,7 +67,7 @@ d_internal_tests_vector_common_push_back_part1(
     capacity = 10;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "push_back_null_value",
-                                d_vector_common_push_back(&elements, &count, &capacity, sizeof(int), NULL) == D_FAILURE,
+                                d_container_code(d_vector_common_push_back(&elements, &count, &capacity, sizeof(int), NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                 "NULL value should return D_FAILURE") && result;
 
     free(elements);
@@ -81,7 +81,7 @@ d_internal_tests_vector_common_push_back_part1(
     value  = 100;
     result = D_TEST_CHECK_MSG(_suite,
                               "push_back_empty_success",
-                              d_vector_common_push_back(&elements, &count, &capacity, sizeof(int), &value) == D_SUCCESS,
+                              d_container_ok(d_vector_common_push_back(&elements, &count, &capacity, sizeof(int), &value)),
                               "Push to empty vector should return D_SUCCESS") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
@@ -98,7 +98,7 @@ d_internal_tests_vector_common_push_back_part1(
     value  = 200;
     result = D_TEST_CHECK_MSG(_suite,
                               "push_back_nonempty_success",
-                              d_vector_common_push_back(&elements, &count, &capacity, sizeof(int), &value) == D_SUCCESS,
+                              d_container_ok(d_vector_common_push_back(&elements, &count, &capacity, sizeof(int), &value)),
                               "Push to non-empty vector should return D_SUCCESS") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
@@ -156,7 +156,7 @@ d_internal_tests_vector_common_push_back_part2(
     value               = 3;
     result              = D_TEST_CHECK_MSG(_suite,
                                            "push_back_grow_success",
-                                           d_vector_common_push_back(&elements, &count, &capacity, sizeof(int), &value) == D_SUCCESS,
+                                           d_container_ok(d_vector_common_push_back(&elements, &count, &capacity, sizeof(int), &value)),
                                            "Push beyond capacity should succeed (with growth)") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
@@ -229,7 +229,7 @@ bool d_tests_vector_common_push_front(
     value    = 42;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "push_front_null_elements",
-                                d_vector_common_push_front(NULL, &count, &capacity, sizeof(int), &value) == D_FAILURE,
+                                d_container_code(d_vector_common_push_front(NULL, &count, &capacity, sizeof(int), &value)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                 "NULL elements pointer should return D_FAILURE") && result;
 
     // test 2: successful push to empty vector
@@ -241,7 +241,7 @@ bool d_tests_vector_common_push_front(
     value  = 100;
     result = D_TEST_CHECK_MSG(_suite,
                               "push_front_empty_success",
-                              d_vector_common_push_front(&elements, &count, &capacity, sizeof(int), &value) == D_SUCCESS,
+                              d_container_ok(d_vector_common_push_front(&elements, &count, &capacity, sizeof(int), &value)),
                               "Push front to empty vector should return D_SUCCESS") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
@@ -253,7 +253,7 @@ bool d_tests_vector_common_push_front(
     value  = 200;
     result = D_TEST_CHECK_MSG(_suite,
                               "push_front_nonempty_success",
-                              d_vector_common_push_front(&elements, &count, &capacity, sizeof(int), &value) == D_SUCCESS,
+                              d_container_ok(d_vector_common_push_front(&elements, &count, &capacity, sizeof(int), &value)),
                               "Push front to non-empty vector should succeed") && result;
 
     {
@@ -302,7 +302,7 @@ bool d_tests_vector_common_pop_back(
     count  = 1;
     result = D_TEST_CHECK_MSG(_suite,
                               "pop_back_null_elements",
-                              d_vector_common_pop_back(NULL, &count, sizeof(int), &out_value) == D_FAILURE,
+                              d_container_code(d_vector_common_pop_back(NULL, &count, sizeof(int), &out_value)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL elements should return D_FAILURE") && result;
 
     // test 2: empty vector should fail
@@ -310,7 +310,7 @@ bool d_tests_vector_common_pop_back(
     count    = 0;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "pop_back_empty",
-                                d_vector_common_pop_back(elements, &count, sizeof(int), &out_value) == D_FAILURE,
+                                d_container_code(d_vector_common_pop_back(elements, &count, sizeof(int), &out_value)) == D_CONTAINER_STATUS_EMPTY,
                                 "Empty vector should return D_FAILURE") && result;
 
     free(elements);
@@ -332,7 +332,7 @@ bool d_tests_vector_common_pop_back(
     out_value = 0;
     result    = D_TEST_CHECK_MSG(_suite,
                                  "pop_back_valid_success",
-                                 d_vector_common_pop_back(elements, &count, sizeof(int), &out_value) == D_SUCCESS,
+                                 d_container_ok(d_vector_common_pop_back(elements, &count, sizeof(int), &out_value)),
                                  "Pop back should return D_SUCCESS") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
@@ -343,7 +343,7 @@ bool d_tests_vector_common_pop_back(
     // test 4: pop with NULL out_value
     result = D_TEST_CHECK_MSG(_suite,
                               "pop_back_null_out",
-                              d_vector_common_pop_back(elements, &count, sizeof(int), NULL) == D_SUCCESS,
+                              d_container_ok(d_vector_common_pop_back(elements, &count, sizeof(int), NULL)),
                               "Pop with NULL out_value should succeed") && result;
 
     if (elements)
@@ -382,7 +382,7 @@ bool d_tests_vector_common_pop_front(
     count  = 1;
     result = D_TEST_CHECK_MSG(_suite,
                               "pop_front_null_elements",
-                              d_vector_common_pop_front(NULL, &count, sizeof(int), &out_value) == D_FAILURE,
+                              d_container_code(d_vector_common_pop_front(NULL, &count, sizeof(int), &out_value)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL elements should return D_FAILURE") && result;
 
     // test 2: empty vector should fail
@@ -390,7 +390,7 @@ bool d_tests_vector_common_pop_front(
     count    = 0;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "pop_front_empty",
-                                d_vector_common_pop_front(elements, &count, sizeof(int), &out_value) == D_FAILURE,
+                                d_container_code(d_vector_common_pop_front(elements, &count, sizeof(int), &out_value)) == D_CONTAINER_STATUS_EMPTY,
                                 "Empty vector should return D_FAILURE") && result;
 
     free(elements);
@@ -412,7 +412,7 @@ bool d_tests_vector_common_pop_front(
     out_value = 0;
     result    = D_TEST_CHECK_MSG(_suite,
                                  "pop_front_valid_success",
-                                 d_vector_common_pop_front(elements, &count, sizeof(int), &out_value) == D_SUCCESS,
+                                 d_container_ok(d_vector_common_pop_front(elements, &count, sizeof(int), &out_value)),
                                  "Pop front should return D_SUCCESS") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
@@ -468,7 +468,7 @@ bool d_tests_vector_common_insert_element(
     value    = 42;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "insert_null_elements",
-                                d_vector_common_insert_element(NULL, &count, &capacity, sizeof(int), 0, &value) == D_FAILURE,
+                                d_container_code(d_vector_common_insert_element(NULL, &count, &capacity, sizeof(int), 0, &value)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                 "NULL elements should return D_FAILURE") && result;
 
     // test 2: successful insert at beginning
@@ -487,7 +487,7 @@ bool d_tests_vector_common_insert_element(
     value  = 10;
     result = D_TEST_CHECK_MSG(_suite,
                               "insert_beginning_success",
-                              d_vector_common_insert_element(&elements, &count, &capacity, sizeof(int), 0, &value) == D_SUCCESS,
+                              d_container_ok(d_vector_common_insert_element(&elements, &count, &capacity, sizeof(int), 0, &value)),
                               "Insert at beginning should succeed") && result;
 
     {
@@ -504,7 +504,7 @@ bool d_tests_vector_common_insert_element(
     value  = 25;
     result = D_TEST_CHECK_MSG(_suite,
                               "insert_middle_success",
-                              d_vector_common_insert_element(&elements, &count, &capacity, sizeof(int), 2, &value) == D_SUCCESS,
+                              d_container_ok(d_vector_common_insert_element(&elements, &count, &capacity, sizeof(int), 2, &value)),
                               "Insert at middle should succeed") && result;
 
     {
@@ -521,7 +521,7 @@ bool d_tests_vector_common_insert_element(
     value  = 40;
     result = D_TEST_CHECK_MSG(_suite,
                               "insert_end_success",
-                              d_vector_common_insert_element(&elements, &count, &capacity, sizeof(int), (dj_index)count, &value) == D_SUCCESS,
+                              d_container_ok(d_vector_common_insert_element(&elements, &count, &capacity, sizeof(int), (dj_index)count, &value)),
                               "Insert at end should succeed") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
@@ -533,7 +533,7 @@ bool d_tests_vector_common_insert_element(
     value  = 99;
     result = D_TEST_CHECK_MSG(_suite,
                               "insert_negative_success",
-                              d_vector_common_insert_element(&elements, &count, &capacity, sizeof(int), -1, &value) == D_SUCCESS,
+                              d_container_ok(d_vector_common_insert_element(&elements, &count, &capacity, sizeof(int), -1, &value)),
                               "Insert with negative index should succeed") && result;
 
     if (elements)
@@ -573,7 +573,7 @@ bool d_tests_vector_common_insert_elements(
     capacity = 10;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "insert_range_null_elements",
-                                d_vector_common_insert_elements(NULL, &count, &capacity, sizeof(int), 0, source, 3) == D_FAILURE,
+                                d_container_code(d_vector_common_insert_elements(NULL, &count, &capacity, sizeof(int), 0, source, 3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                 "NULL elements should return D_FAILURE") && result;
 
     // test 2: zero source_count is no-op success
@@ -584,13 +584,13 @@ bool d_tests_vector_common_insert_elements(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "insert_range_zero_count",
-                              d_vector_common_insert_elements(&elements, &count, &capacity, sizeof(int), 0, source, 0) == D_SUCCESS,
+                              d_container_ok(d_vector_common_insert_elements(&elements, &count, &capacity, sizeof(int), 0, source, 0)),
                               "Zero source_count should return D_SUCCESS") && result;
 
     // test 3: NULL source with non-zero count should fail
     result = D_TEST_CHECK_MSG(_suite,
                               "insert_range_null_source",
-                              d_vector_common_insert_elements(&elements, &count, &capacity, sizeof(int), 0, NULL, 3) == D_FAILURE,
+                              d_container_code(d_vector_common_insert_elements(&elements, &count, &capacity, sizeof(int), 0, NULL, 3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL source with non-zero count should fail") && result;
 
     // test 4: successful range insert
@@ -603,7 +603,7 @@ bool d_tests_vector_common_insert_elements(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "insert_range_valid_success",
-                              d_vector_common_insert_elements(&elements, &count, &capacity, sizeof(int), 1, source, 3) == D_SUCCESS,
+                              d_container_ok(d_vector_common_insert_elements(&elements, &count, &capacity, sizeof(int), 1, source, 3)),
                               "Insert range should succeed") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
@@ -658,7 +658,7 @@ bool d_tests_vector_common_erase(
     count  = 1;
     result = D_TEST_CHECK_MSG(_suite,
                               "erase_null_elements",
-                              d_vector_common_erase(NULL, &count, sizeof(int), 0) == D_FAILURE,
+                              d_container_code(d_vector_common_erase(NULL, &count, sizeof(int), 0)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL elements should return D_FAILURE") && result;
 
     // test 2: empty vector should fail
@@ -666,7 +666,7 @@ bool d_tests_vector_common_erase(
     count    = 0;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "erase_empty",
-                                d_vector_common_erase(elements, &count, sizeof(int), 0) == D_FAILURE,
+                                d_container_code(d_vector_common_erase(elements, &count, sizeof(int), 0)) == D_CONTAINER_STATUS_INDEX_RANGE,
                                 "Empty vector should return D_FAILURE") && result;
 
     free(elements);
@@ -687,13 +687,13 @@ bool d_tests_vector_common_erase(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "erase_invalid_index",
-                              d_vector_common_erase(elements, &count, sizeof(int), 10) == D_FAILURE,
+                              d_container_code(d_vector_common_erase(elements, &count, sizeof(int), 10)) == D_CONTAINER_STATUS_INDEX_RANGE,
                               "Invalid index should return D_FAILURE") && result;
 
     // test 4: successful erase at beginning
     result = D_TEST_CHECK_MSG(_suite,
                               "erase_beginning_success",
-                              d_vector_common_erase(elements, &count, sizeof(int), 0) == D_SUCCESS,
+                              d_container_ok(d_vector_common_erase(elements, &count, sizeof(int), 0)),
                               "Erase at beginning should succeed") && result;
 
     {
@@ -709,7 +709,7 @@ bool d_tests_vector_common_erase(
     // test 5: erase at end
     result = D_TEST_CHECK_MSG(_suite,
                               "erase_end_success",
-                              d_vector_common_erase(elements, &count, sizeof(int), -1) == D_SUCCESS,
+                              d_container_ok(d_vector_common_erase(elements, &count, sizeof(int), -1)),
                               "Erase at end (negative index) should succeed") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
@@ -752,7 +752,7 @@ bool d_tests_vector_common_erase_range(
     count  = 5;
     result = D_TEST_CHECK_MSG(_suite,
                               "erase_range_null_elements",
-                              d_vector_common_erase_range(NULL, &count, sizeof(int), 0, 2) == D_FAILURE,
+                              d_container_code(d_vector_common_erase_range(NULL, &count, sizeof(int), 0, 2)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL elements should return D_FAILURE") && result;
 
     // test 2: empty vector should fail
@@ -760,7 +760,7 @@ bool d_tests_vector_common_erase_range(
     count    = 0;
     result   = D_TEST_CHECK_MSG(_suite,
                                 "erase_range_empty",
-                                d_vector_common_erase_range(elements, &count, sizeof(int), 0, 0) == D_FAILURE,
+                                d_container_code(d_vector_common_erase_range(elements, &count, sizeof(int), 0, 0)) == D_CONTAINER_STATUS_INDEX_RANGE,
                                 "Empty vector should return D_FAILURE") && result;
 
     free(elements);
@@ -783,13 +783,13 @@ bool d_tests_vector_common_erase_range(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "erase_range_invalid",
-                              d_vector_common_erase_range(elements, &count, sizeof(int), 3, 1) == D_FAILURE,
+                              d_container_code(d_vector_common_erase_range(elements, &count, sizeof(int), 3, 1)) == D_CONTAINER_STATUS_INDEX_RANGE,
                               "start > end should return D_FAILURE") && result;
 
     // test 4: successful range erase in middle
     result = D_TEST_CHECK_MSG(_suite,
                               "erase_range_middle_success",
-                              d_vector_common_erase_range(elements, &count, sizeof(int), 1, 2) == D_SUCCESS,
+                              d_container_ok(d_vector_common_erase_range(elements, &count, sizeof(int), 1, 2)),
                               "Erase range [1,2] should succeed") && result;
 
     {
@@ -806,7 +806,7 @@ bool d_tests_vector_common_erase_range(
     // test 5: erase entire remaining vector
     result = D_TEST_CHECK_MSG(_suite,
                               "erase_range_all_success",
-                              d_vector_common_erase_range(elements, &count, sizeof(int), 0, (dj_index)(count - 1)) == D_SUCCESS,
+                              d_container_ok(d_vector_common_erase_range(elements, &count, sizeof(int), 0, (dj_index)(count - 1))),
                               "Erase all elements should succeed") && result;
 
     result = D_TEST_CHECK_MSG(_suite,

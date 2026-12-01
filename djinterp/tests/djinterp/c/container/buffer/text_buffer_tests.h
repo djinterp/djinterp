@@ -363,6 +363,9 @@ bool d_tests_text_buffer_free(
 bool d_tests_text_buffer_memory_all(
     struct dj_test_suite* _suite
 );
+bool d_tests_text_buffer_storage_all(
+    struct dj_test_suite* _suite
+);
 
 
 // module-level aggregation

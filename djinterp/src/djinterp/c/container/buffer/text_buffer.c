@@ -28,20 +28,29 @@ d_text_buffer_new
 
 Parameter(s):
   _initial_capacity: the initial capacity in characters.
+  _out:              receives the new buffer, or NULL on failure.
 Return:
-  A newly allocated text buffer, or NULL on failure.
+  D_CONTAINER_STATUS_OK, or the failure: NULL_ARGUMENT when _out is NULL,
+  NO_MEMORY when an allocation is refused.
 */
-struct dj_text_buffer* d_text_buffer_new(
-    size_t _initial_capacity
+dj_container_status_t d_text_buffer_new(
+    size_t                  _initial_capacity,
+    struct dj_text_buffer** _out
 )
 {
     struct dj_text_buffer* buffer;
 
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out  = NULL;
     buffer = malloc(sizeof(struct dj_text_buffer));
 
     if (!buffer)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     buffer->count    = 0;
@@ -52,10 +61,12 @@ struct dj_text_buffer* d_text_buffer_new(
     if (_initial_capacity > 0)
     {
         buffer->data = calloc(_initial_capacity, sizeof(char));
+
         if (!buffer->data)
         {
             free(buffer);
-            return NULL;
+
+            return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
         }
     }
     else
@@ -63,7 +74,9 @@ struct dj_text_buffer* d_text_buffer_new(
         buffer->data = NULL;
     }
 
-    return buffer;
+    *_out = buffer;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -72,12 +85,24 @@ d_text_buffer_new_default_capacity
 
 Parameter(s):
   none.
+  _out: receives the result; must not be NULL.
 Return:
-  A newly allocated text buffer, or NULL on failure.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the new text buffer;
+  NULL_ARGUMENT if _out is NULL; NO_MEMORY if an allocation fails. On a
+  failure, *_out is NULL.
 */
-struct dj_text_buffer* d_text_buffer_new_default_capacity(void)
+dj_container_status_t d_text_buffer_new_default_capacity(
+    struct dj_text_buffer** _out
+)
 {
-    return d_text_buffer_new(D_BUFFER_DEFAULT_CAPACITY);
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    return d_text_buffer_new(D_BUFFER_DEFAULT_CAPACITY, _out);
 }
 
 /*
@@ -86,31 +111,45 @@ d_text_buffer_new_from_string
 
 Parameter(s):
   _string: the null-terminated string to use; must not be NULL.
+  _out:    receives the result; must not be NULL.
 Return:
-  A newly allocated text buffer, or NULL on failure.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the new text buffer;
+  NULL_ARGUMENT if _out is NULL; NO_MEMORY if an allocation fails. On a
+  failure, *_out is NULL.
 */
-struct dj_text_buffer* d_text_buffer_new_from_string(
-    const char* _string
+dj_container_status_t d_text_buffer_new_from_string(
+    const char* _string,
+    struct dj_text_buffer** _out
 )
 {
+    dj_container_status_t status;
     struct dj_text_buffer* buffer;
     size_t                len;
 
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
     if (!_string)
     {
-        return d_text_buffer_new_default_capacity();
+        return d_text_buffer_new_default_capacity(_out);
     }
 
     len    = strlen(_string);
-    buffer = d_text_buffer_new(len + 1);
-    if (!buffer)
+    status = d_text_buffer_new(len + 1, &buffer);
+    if (d_container_failed(status))
     {
-        return NULL;
+        return status;
     }
 
     d_memcpy(buffer->data, _string, len + 1);  // includes null
     buffer->count = len;
-    return buffer;
+    *_out = buffer;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -120,21 +159,32 @@ d_text_buffer_new_from_string_n
 Parameter(s):
   _string: the null-terminated string to use; must not be NULL.
   _length: the number of characters to use from the input.
+  _out:    receives the result; must not be NULL.
 Return:
-  A newly allocated text buffer, or NULL on failure.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the new text buffer;
+  NULL_ARGUMENT if _out is NULL; NO_MEMORY if an allocation fails. On a
+  failure, *_out is NULL.
 */
-struct dj_text_buffer* d_text_buffer_new_from_string_n(
+dj_container_status_t d_text_buffer_new_from_string_n(
     const char* _string,
-    size_t      _length
+    size_t      _length,
+    struct dj_text_buffer** _out
 )
 {
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
     if ( (!_string) ||
          (_length == 0) )
     {
-        return d_text_buffer_new_default_capacity();
+        return d_text_buffer_new_default_capacity(_out);
     }
 
-    return d_text_buffer_new_from_buffer(_string, _length);
+    return d_text_buffer_new_from_buffer(_string, _length, _out);
 }
 
 /*
@@ -144,28 +194,40 @@ d_text_buffer_new_from_strings
 Parameter(s):
   _count: the number of variadic string arguments that follow. ...: additional
           variadic arguments.
+  _out:   receives the result; must not be NULL.
 Return:
-  A newly allocated text buffer, or NULL on failure.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the new text buffer;
+  NULL_ARGUMENT if _out is NULL; NO_MEMORY if an allocation fails. On a
+  failure, *_out is NULL.
 */
-struct dj_text_buffer* d_text_buffer_new_from_strings(
+dj_container_status_t d_text_buffer_new_from_strings(
     size_t _count,
+    struct dj_text_buffer** _out,
     ...
 )
 {
+    dj_container_status_t  status;
     struct dj_text_buffer* buffer;
-    va_list               args;
-    size_t                total_length;
-    const char*           cur;
+    va_list                args;
+    size_t                 total_length;
+    const char*            cur;
+    char*                  dst;
 
-    char* dst;
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
     if (_count == 0)
     {
-        return d_text_buffer_new_default_capacity();
+        return d_text_buffer_new_default_capacity(_out);
     }
 
     // first pass: compute total length
     total_length = 0;
-    va_start(args, _count);
+    va_start(args, _out);
     for (size_t i = 0; i < _count; ++i)
     {
         cur = va_arg(args, const char*);
@@ -176,15 +238,15 @@ struct dj_text_buffer* d_text_buffer_new_from_strings(
     }
     va_end(args);
 
-    buffer = d_text_buffer_new(total_length + 1);
-    if (!buffer)
+    status = d_text_buffer_new(total_length + 1, &buffer);
+    if (d_container_failed(status))
     {
-        return NULL;
+        return status;
     }
 
     // second pass: copy via pointer walk (avoids repeated strlen + strcat)
     dst = buffer->data;
-    va_start(args, _count);
+    va_start(args, _out);
     for (size_t i = 0; i < _count; ++i)
     {
         cur = va_arg(args, const char*);
@@ -199,7 +261,9 @@ struct dj_text_buffer* d_text_buffer_new_from_strings(
 
     *dst = '\0';
     buffer->count = total_length;
-    return buffer;
+    *_out = buffer;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -209,32 +273,46 @@ d_text_buffer_new_from_buffer
 Parameter(s):
   _buffer: the text buffer to operate on; must not be NULL.
   _length: the number of characters to use from the input.
+  _out:    receives the result; must not be NULL.
 Return:
-  A newly allocated text buffer, or NULL on failure.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the new text buffer;
+  NULL_ARGUMENT if _out is NULL; NO_MEMORY if an allocation fails. On a
+  failure, *_out is NULL.
 */
-struct dj_text_buffer* d_text_buffer_new_from_buffer(
+dj_container_status_t d_text_buffer_new_from_buffer(
     const char* _buffer,
-    size_t      _length
+    size_t      _length,
+    struct dj_text_buffer** _out
 )
 {
+    dj_container_status_t  status;
     struct dj_text_buffer* text_buffer;
+
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
 
     if ( (!_buffer) ||
          (_length == 0) )
     {
-        return d_text_buffer_new_default_capacity();
+        return d_text_buffer_new_default_capacity(_out);
     }
 
-    text_buffer = d_text_buffer_new(_length + 1);
-    if (!text_buffer)
+    status = d_text_buffer_new(_length + 1, &text_buffer);
+    if (d_container_failed(status))
     {
-        return NULL;
+        return status;
     }
 
     d_memcpy(text_buffer->data, _buffer, _length);
     text_buffer->data[_length] = '\0';
     text_buffer->count = _length;
-    return text_buffer;
+    *_out = text_buffer;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -243,24 +321,36 @@ d_text_buffer_new_copy
 
 Parameter(s):
   _other: the source text buffer to copy from; must not be NULL.
+  _out:   receives the result; must not be NULL.
 Return:
-  A newly allocated text buffer, or NULL on failure.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the new text buffer;
+  NULL_ARGUMENT if _other or _out is NULL; NO_MEMORY if an allocation fails.
+  On a failure, *_out is NULL.
 */
-struct dj_text_buffer* d_text_buffer_new_copy(
-    const struct dj_text_buffer* _other
+dj_container_status_t d_text_buffer_new_copy(
+    const struct dj_text_buffer* _other,
+    struct dj_text_buffer**      _out
 )
 {
+    dj_container_status_t  status;
     struct dj_text_buffer* buffer;
+
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
 
     if (!_other)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    buffer = d_text_buffer_new(_other->capacity);
-    if (!buffer)
+    status = d_text_buffer_new(_other->capacity, &buffer);
+    if (d_container_failed(status))
     {
-        return NULL;
+        return status;
     }
 
     if ( (_other->data) &&
@@ -271,7 +361,9 @@ struct dj_text_buffer* d_text_buffer_new_copy(
         buffer->count = _other->count;
     }
 
-    return buffer;
+    *_out = buffer;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -282,24 +374,41 @@ Parameter(s):
   _other: the source text buffer to copy from; must not be NULL.
   _start: the start index.
   _end:   the end index.
+  _out:   receives the result; must not be NULL.
 Return:
-  A newly allocated text buffer, or NULL on failure.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the new text buffer;
+  NULL_ARGUMENT if _other or _out is NULL; INDEX_RANGE if an index or a range
+  is past the end; NO_MEMORY if an allocation fails. On a failure, *_out is
+  NULL.
 */
-struct dj_text_buffer* d_text_buffer_new_copy_range(
+dj_container_status_t d_text_buffer_new_copy_range(
     const struct dj_text_buffer* _other,
     dj_index                     _start,
-    dj_index                     _end
+    dj_index                     _end,
+    struct dj_text_buffer**      _out
 )
 {
+    dj_container_status_t status;
     struct dj_text_buffer* buffer;
     size_t                start_pos;
     size_t                end_pos;
     size_t                range_length;
 
-    if ( (!_other) ||
-         (!_other->data) )
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    if (!_other)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_other->data)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     start_pos = D_NEG_IDX(_start, _other->count);
@@ -307,19 +416,21 @@ struct dj_text_buffer* d_text_buffer_new_copy_range(
 
     if (start_pos >= _other->count || end_pos > _other->count ||
         start_pos >= end_pos)
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
 
     range_length = end_pos - start_pos;
-    buffer = d_text_buffer_new(range_length + 1);
-    if (!buffer)
+    status = d_text_buffer_new(range_length + 1, &buffer);
+    if (d_container_failed(status))
     {
-        return NULL;
+        return status;
     }
 
     d_memcpy(buffer->data, _other->data + start_pos, range_length);
     buffer->data[range_length] = '\0';
     buffer->count = range_length;
-    return buffer;
+    *_out = buffer;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -329,31 +440,45 @@ d_text_buffer_new_fill
 Parameter(s):
   _length:    the number of characters to use from the input.
   _fill_char: parameter.
+  _out:       receives the result; must not be NULL.
 Return:
-  A newly allocated text buffer, or NULL on failure.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the new text buffer;
+  NULL_ARGUMENT if _out is NULL; NO_MEMORY if an allocation fails. On a
+  failure, *_out is NULL.
 */
-struct dj_text_buffer* d_text_buffer_new_fill(
+dj_container_status_t d_text_buffer_new_fill(
     size_t _length,
-    char   _fill_char
+    char   _fill_char,
+    struct dj_text_buffer** _out
 )
 {
+    dj_container_status_t  status;
     struct dj_text_buffer* buffer;
+
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
 
     if (_length == 0)
     {
-        return d_text_buffer_new_default_capacity();
+        return d_text_buffer_new_default_capacity(_out);
     }
 
-    buffer = d_text_buffer_new(_length + 1);
-    if (!buffer)
+    status = d_text_buffer_new(_length + 1, &buffer);
+    if (d_container_failed(status))
     {
-        return NULL;
+        return status;
     }
 
     d_memset(buffer->data, _fill_char, _length);
     buffer->data[_length] = '\0';
     buffer->count = _length;
-    return buffer;
+    *_out = buffer;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -363,25 +488,38 @@ d_text_buffer_new_formatted
 Parameter(s):
   _format: printf-style format string; must not be NULL. ...: additional
            variadic arguments.
+  _out:    receives the result; must not be NULL.
 Return:
-  A newly allocated text buffer, or NULL on failure.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the new text buffer;
+  NULL_ARGUMENT if _format or _out is NULL; INDEX_RANGE if an index or a
+  range is past the end; NO_MEMORY if an allocation fails. On a failure,
+  *_out is NULL.
 */
-struct dj_text_buffer* d_text_buffer_new_formatted(
+dj_container_status_t d_text_buffer_new_formatted(
     const char* _format,
+    struct dj_text_buffer** _out,
     ...
 )
 {
+    dj_container_status_t status;
     struct dj_text_buffer* buffer;
     va_list               args;
     va_list               args_copy;
     int                   required_size;
 
-    if (!_format)
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    va_start(args, _format);
+    *_out = NULL;
+
+    if (!_format)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    va_start(args, _out);
     va_copy(args_copy, args);
     required_size = vsnprintf(NULL, 0, _format, args_copy);
     va_end(args_copy);
@@ -389,20 +527,22 @@ struct dj_text_buffer* d_text_buffer_new_formatted(
     if (required_size < 0)
     {
         va_end(args);
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
-    buffer = d_text_buffer_new((size_t)required_size + 1);
-    if (!buffer)
+    status = d_text_buffer_new((size_t)required_size + 1, &buffer);
+    if (d_container_failed(status))
     {
         va_end(args);
-        return NULL;
+        return status;
     }
 
     vsnprintf(buffer->data, buffer->capacity, _format, args);
     buffer->count = (size_t)required_size;
     va_end(args);
-    return buffer;
+    *_out = buffer;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 // ----------------------------------------------------------------------------
@@ -417,9 +557,10 @@ Parameter(s):
   _buffer:            the text buffer to operate on; must not be NULL.
   _required_capacity: parameter.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer is NULL; NO_MEMORY if an
+  allocation fails.
 */
-bool d_text_buffer_ensure_capacity(
+dj_container_status_t d_text_buffer_ensure_capacity(
     struct dj_text_buffer* _buffer,
     size_t                 _required_capacity
 )
@@ -429,12 +570,12 @@ bool d_text_buffer_ensure_capacity(
 
     if (!_buffer)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     if (_buffer->capacity >= _required_capacity)
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     // grow by doubling (fast for text workloads)
@@ -457,12 +598,12 @@ bool d_text_buffer_ensure_capacity(
     new_data = realloc(_buffer->data, new_capacity);
     if (!new_data)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     _buffer->data     = new_data;
     _buffer->capacity = new_capacity;
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -472,9 +613,10 @@ d_text_buffer_resize_to_fit
 Parameter(s):
   _buffer: the text buffer to operate on; must not be NULL.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer is NULL; NO_MEMORY if an
+  allocation fails; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_text_buffer_resize_to_fit(
+dj_container_status_t d_text_buffer_resize_to_fit(
     struct dj_text_buffer* _buffer
 )
 {
@@ -483,7 +625,7 @@ bool d_text_buffer_resize_to_fit(
 
     if (!_buffer)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     if (_buffer->count == 0)
@@ -494,29 +636,29 @@ bool d_text_buffer_resize_to_fit(
             _buffer->data     = NULL;
             _buffer->capacity = 0;
         }
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     // the count is below the capacity; a sum that wraps means a corrupt count
     if (d_ckd_add(&new_capacity, _buffer->count, 1))
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     if (new_capacity == _buffer->capacity)
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     new_data = realloc(_buffer->data, new_capacity);
     if (!new_data)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     _buffer->data     = new_data;
     _buffer->capacity = new_capacity;
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -527,20 +669,21 @@ Parameter(s):
   _buffer:              the text buffer to operate on; must not be NULL.
   _additional_capacity: the additional capacity to reserve in characters.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer is NULL; NO_MEMORY if an
+  allocation fails.
 */
-bool d_text_buffer_reserve(
+dj_container_status_t d_text_buffer_reserve(
     struct dj_text_buffer* _buffer,
     size_t                 _additional_capacity
 )
 {
     if (!_buffer)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
     else if (_additional_capacity == 0)
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     return d_text_buffer_ensure_capacity(_buffer,
@@ -554,44 +697,48 @@ bool d_text_buffer_reserve(
 
 /*
 d_text_buffer_append_string
-  Appends data to the end of a text buffer.
+  Appends a null-terminated string to the end of a text buffer.
 
 Parameter(s):
   _buffer: the text buffer to operate on; must not be NULL.
-  _string: the null-terminated string to use.
+  _string: the null-terminated string to append; must not be NULL.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK (an empty string appends nothing), or the failure:
+  NULL_ARGUMENT, or NO_MEMORY when the buffer cannot grow.
 */
-bool d_text_buffer_append_string(
+dj_container_status_t d_text_buffer_append_string(
     struct dj_text_buffer* _buffer,
     const char*            _string
 )
 {
-    size_t len;
+    dj_container_status_t status;
+    size_t                len;
 
     if ( (!_buffer) ||
          (!_string) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     len = strlen(_string);
 
     if (len == 0)
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
-    if (!d_text_buffer_ensure_capacity(_buffer, _buffer->count + len + 1))
+    status = d_text_buffer_ensure_capacity(_buffer, _buffer->count + len + 1);
+
+    if (d_container_failed(status))
     {
-        return D_FAILURE;
+        return status;
     }
 
     d_memcpy(_buffer->data + _buffer->count, _string, len);
     _buffer->count += len;
     _buffer->data[_buffer->count] = '\0';
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -603,21 +750,34 @@ Parameter(s):
   _string: the null-terminated string to use.
   _length: the number of characters to use from the input.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer or _string is NULL;
+  NO_MEMORY if an allocation fails.
 */
-bool d_text_buffer_append_string_n(
+dj_container_status_t d_text_buffer_append_string_n(
     struct dj_text_buffer* _buffer,
     const char*            _string,
     size_t                 _length
 )
 {
-    if ( (!_buffer)     ||
-         (!_string)     ||
-         (_length == 0) ||
-         (!d_text_buffer_ensure_capacity(_buffer,
-                                         _buffer->count + _length + 1)) )
+    dj_container_status_t status;
+
+    if ( (!_buffer) ||
+         (!_string) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // nothing to add
+    if (_length == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    status = d_text_buffer_ensure_capacity(_buffer, _buffer->count + _length + 1);
+
+    if (d_container_failed(status))
+    {
+        return status;
     }
 
     d_memcpy(_buffer->data + _buffer->count, _string, _length);
@@ -625,7 +785,7 @@ bool d_text_buffer_append_string_n(
     _buffer->count += _length;
     _buffer->data[_buffer->count] = '\0';
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -637,20 +797,34 @@ Parameter(s):
   _data:   parameter.
   _length: the number of characters to use from the input.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer or _data is NULL; NO_MEMORY
+  if an allocation fails.
 */
-bool d_text_buffer_append_buffer(
+dj_container_status_t d_text_buffer_append_buffer(
     struct dj_text_buffer* _buffer,
     const char*            _data,
     size_t                 _length
 )
 {
-    if ( (!_buffer)     ||
-         (!_data)       ||
-         (_length == 0) ||
-         (!d_text_buffer_ensure_capacity(_buffer, _buffer->count + _length + 1)) )
+    dj_container_status_t status;
+
+    if ( (!_buffer) ||
+         (!_data) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // nothing to add
+    if (_length == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    status = d_text_buffer_ensure_capacity(_buffer, _buffer->count + _length + 1);
+
+    if (d_container_failed(status))
+    {
+        return status;
     }
 
     d_memcpy(_buffer->data + _buffer->count, _data, _length);
@@ -658,7 +832,7 @@ bool d_text_buffer_append_buffer(
     _buffer->count += _length;
     _buffer->data[_buffer->count] = '\0';
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -669,47 +843,68 @@ Parameter(s):
   _buffer:    the text buffer to operate on; must not be NULL.
   _character: the character to operate on.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer is NULL; NO_MEMORY if an
+  allocation fails.
 */
-bool d_text_buffer_append_char(
+dj_container_status_t d_text_buffer_append_char(
     struct dj_text_buffer* _buffer,
     char                   _character
 )
 {
-    if ( (!_buffer) ||
-         (!d_text_buffer_ensure_capacity(_buffer, _buffer->count + 2)) )
+    dj_container_status_t status;
+
+    if (!_buffer)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    status = d_text_buffer_ensure_capacity(_buffer, _buffer->count + 2);
+
+    if (d_container_failed(status))
+    {
+        return status;
     }
 
     _buffer->data[_buffer->count++] = _character;
     _buffer->data[_buffer->count]   = '\0';
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
 d_text_buffer_append_chars
-  Appends data to the end of a text buffer.
+  Appends _count copies of a character to the end of a text buffer.
 
 Parameter(s):
   _buffer:    the text buffer to operate on; must not be NULL.
-  _character: the character to operate on.
-  _count:     the number of variadic string arguments that follow.
+  _character: the character to append.
+  _count:     how many copies; 0 appends nothing.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK, or the failure: NULL_ARGUMENT, or NO_MEMORY when
+  the buffer cannot grow.
 */
-bool d_text_buffer_append_chars(
+dj_container_status_t d_text_buffer_append_chars(
     struct dj_text_buffer* _buffer,
     char                   _character,
     size_t                 _count
 )
 {
-    if ( (!_buffer)    ||
-         (_count == 0) ||
-         (!d_text_buffer_ensure_capacity(_buffer, _buffer->count + _count + 1)) )
+    dj_container_status_t status;
+    if (!_buffer)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (_count == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    status = d_text_buffer_ensure_capacity(_buffer, _buffer->count + _count + 1);
+
+    if (d_container_failed(status))
+    {
+        return status;
     }
 
     d_memset(_buffer->data + _buffer->count, _character, _count);
@@ -717,7 +912,7 @@ bool d_text_buffer_append_chars(
     _buffer->count += _count;
     _buffer->data[_buffer->count] = '\0';
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -728,22 +923,25 @@ Parameter(s):
   _buffer: the text buffer to operate on; must not be NULL.
   _format: printf-style format string. ...: additional variadic arguments.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer or _format is NULL;
+  INDEX_RANGE if an index or a range is past the end; NO_MEMORY if an
+  allocation fails.
 */
-bool d_text_buffer_append_formatted(
+dj_container_status_t d_text_buffer_append_formatted(
     struct dj_text_buffer* _buffer,
     const char*            _format,
     ...
 )
 {
-    va_list args;
-    va_list args_copy;
-    int     required_size;
+    dj_container_status_t status;
+    va_list               args;
+    va_list               args_copy;
+    int                   required_size;
 
     if ( (!_buffer) ||
          (!_format) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     va_start(args, _format);
@@ -755,15 +953,16 @@ bool d_text_buffer_append_formatted(
     {
         va_end(args);
 
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
-    if (!d_text_buffer_ensure_capacity(_buffer,
-            _buffer->count + (size_t)required_size + 1))
+    status = d_text_buffer_ensure_capacity(_buffer, _buffer->count + (size_t)required_size + 1);
+
+    if (d_container_failed(status))
     {
         va_end(args);
 
-        return D_FAILURE;
+        return status;
     }
 
     vsnprintf(_buffer->data + _buffer->count,
@@ -772,7 +971,7 @@ bool d_text_buffer_append_formatted(
     _buffer->count += (size_t)required_size;
     va_end(args);
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -783,18 +982,24 @@ Parameter(s):
   _destination: the destination buffer to write into; must not be NULL.
   _source:      the source text buffer to copy from.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _destination or _source is NULL;
+  NO_MEMORY if an allocation fails.
 */
-bool d_text_buffer_append_buffer_obj(
+dj_container_status_t d_text_buffer_append_buffer_obj(
     struct dj_text_buffer*       _destination,
     const struct dj_text_buffer* _source
 )
 {
     if ( (!_destination) ||
-         (!_source)      ||
-         (!_source->data) )
+         (!_source) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // a buffer without storage holds no text: nothing to append
+    if (!_source->data)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     return d_text_buffer_append_buffer(_destination,
@@ -810,30 +1015,34 @@ Parameter(s):
   _buffer: the text buffer to operate on; must not be NULL.
   _string: the null-terminated string to use.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer or _string is NULL;
+  NO_MEMORY if an allocation fails.
 */
-bool d_text_buffer_prepend_string(
+dj_container_status_t d_text_buffer_prepend_string(
     struct dj_text_buffer* _buffer,
     const char*            _string
 )
 {
-    size_t len;
+    dj_container_status_t status;
+    size_t                len;
 
     if ( (!_buffer) ||
          (!_string) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     len = strlen(_string);
     if (len == 0)
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
-    if (!d_text_buffer_ensure_capacity(_buffer, _buffer->count + len + 1))
+    status = d_text_buffer_ensure_capacity(_buffer, _buffer->count + len + 1);
+
+    if (d_container_failed(status))
     {
-        return D_FAILURE;
+        return status;
     }
 
     if (_buffer->count > 0)
@@ -844,7 +1053,7 @@ bool d_text_buffer_prepend_string(
     d_memcpy(_buffer->data, _string, len);
     _buffer->count += len;
     _buffer->data[_buffer->count] = '\0';
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -856,21 +1065,34 @@ Parameter(s):
   _data:   parameter.
   _length: the number of characters to use from the input.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer or _data is NULL; NO_MEMORY
+  if an allocation fails.
 */
-bool d_text_buffer_prepend_buffer(
+dj_container_status_t d_text_buffer_prepend_buffer(
     struct dj_text_buffer* _buffer,
     const char*            _data,
     size_t                 _length
 )
 {
-    if ( (!_buffer)     ||
-         (!_data)       ||
-         (_length == 0) ||
-         (!d_text_buffer_ensure_capacity(_buffer,
-                                         _buffer->count + _length + 1)) )
+    dj_container_status_t status;
+
+    if ( (!_buffer) ||
+         (!_data) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // nothing to add
+    if (_length == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    status = d_text_buffer_ensure_capacity(_buffer, _buffer->count + _length + 1);
+
+    if (d_container_failed(status))
+    {
+        return status;
     }
 
     if (_buffer->count > 0)
@@ -883,7 +1105,7 @@ bool d_text_buffer_prepend_buffer(
     _buffer->count += _length;
     _buffer->data[_buffer->count] = '\0';
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -894,17 +1116,26 @@ Parameter(s):
   _buffer:    the text buffer to operate on; must not be NULL.
   _character: the character to operate on.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer is NULL; NO_MEMORY if an
+  allocation fails.
 */
-bool d_text_buffer_prepend_char(
+dj_container_status_t d_text_buffer_prepend_char(
     struct dj_text_buffer* _buffer,
     char                   _character
 )
 {
-    if ( (!_buffer) ||
-         (!d_text_buffer_ensure_capacity(_buffer, _buffer->count + 2)) )
+    dj_container_status_t status;
+
+    if (!_buffer)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    status = d_text_buffer_ensure_capacity(_buffer, _buffer->count + 2);
+
+    if (d_container_failed(status))
+    {
+        return status;
     }
 
     if (_buffer->count > 0)
@@ -915,7 +1146,7 @@ bool d_text_buffer_prepend_char(
     _buffer->data[0] = _character;
     _buffer->count++;
     _buffer->data[_buffer->count] = '\0';
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -927,38 +1158,43 @@ Parameter(s):
   _index:  the index into the buffer.
   _string: the null-terminated string to use.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer or _string is NULL;
+  INDEX_RANGE if an index or a range is past the end; NO_MEMORY if an
+  allocation fails.
 */
-bool d_text_buffer_insert_string(
+dj_container_status_t d_text_buffer_insert_string(
     struct dj_text_buffer* _buffer,
     dj_index               _index,
     const char*            _string
 )
 {
-    size_t insert_pos;
-    size_t len;
+    dj_container_status_t status;
+    size_t                insert_pos;
+    size_t                len;
 
     if ( (!_buffer) ||
          (!_string) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     insert_pos = D_NEG_IDX(_index, _buffer->count);
     if (insert_pos > _buffer->count)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     len = strlen(_string);
     if (len == 0)
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
-    if (!d_text_buffer_ensure_capacity(_buffer, _buffer->count + len + 1))
+    status = d_text_buffer_ensure_capacity(_buffer, _buffer->count + len + 1);
+
+    if (d_container_failed(status))
     {
-        return D_FAILURE;
+        return status;
     }
 
     if (insert_pos < _buffer->count)
@@ -971,7 +1207,7 @@ bool d_text_buffer_insert_string(
     d_memcpy(_buffer->data + insert_pos, _string, len);
     _buffer->count += len;
     _buffer->data[_buffer->count] = '\0';
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -984,33 +1220,43 @@ Parameter(s):
   _data:   parameter.
   _length: the number of characters to use from the input.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer or _data is NULL;
+  INDEX_RANGE if an index or a range is past the end; NO_MEMORY if an
+  allocation fails.
 */
-bool d_text_buffer_insert_buffer(
+dj_container_status_t d_text_buffer_insert_buffer(
     struct dj_text_buffer* _buffer,
     dj_index               _index,
     const char*            _data,
     size_t                 _length
 )
 {
-    size_t insert_pos;
+    dj_container_status_t status;
+    size_t                insert_pos;
 
     if ( (!_buffer) ||
-         (!_data) ||
-         (_length == 0) )
+         (!_data) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // nothing to add
+    if (_length == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     insert_pos = D_NEG_IDX(_index, _buffer->count);
     if (insert_pos > _buffer->count)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
-    if (!d_text_buffer_ensure_capacity(_buffer, _buffer->count + _length + 1))
+    status = d_text_buffer_ensure_capacity(_buffer, _buffer->count + _length + 1);
+
+    if (d_container_failed(status))
     {
-        return D_FAILURE;
+        return status;
     }
 
     if (insert_pos < _buffer->count)
@@ -1023,7 +1269,7 @@ bool d_text_buffer_insert_buffer(
     d_memcpy(_buffer->data + insert_pos, _data, _length);
     _buffer->count += _length;
     _buffer->data[_buffer->count] = '\0';
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1035,30 +1281,34 @@ Parameter(s):
   _index:     the index into the buffer.
   _character: the character to operate on.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer is NULL; INDEX_RANGE if an
+  index or a range is past the end; NO_MEMORY if an allocation fails.
 */
-bool d_text_buffer_insert_char(
+dj_container_status_t d_text_buffer_insert_char(
     struct dj_text_buffer* _buffer,
     dj_index               _index,
     char                   _character
 )
 {
-    size_t insert_pos;
+    dj_container_status_t status;
+    size_t                insert_pos;
 
     if (!_buffer)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     insert_pos = D_NEG_IDX(_index, _buffer->count);
     if (insert_pos > _buffer->count)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
-    if (!d_text_buffer_ensure_capacity(_buffer, _buffer->count + 2))
+    status = d_text_buffer_ensure_capacity(_buffer, _buffer->count + 2);
+
+    if (d_container_failed(status))
     {
-        return D_FAILURE;
+        return status;
     }
 
     if (insert_pos < _buffer->count)
@@ -1071,7 +1321,7 @@ bool d_text_buffer_insert_char(
     _buffer->data[insert_pos] = _character;
     _buffer->count++;
     _buffer->data[_buffer->count] = '\0';
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 // ----------------------------------------------------------------------------
@@ -1087,9 +1337,11 @@ Parameter(s):
   _string:         the null-terminated string to use.
   _chunk_capacity: parameter.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer or _string is NULL;
+  INVALID_ARGUMENT if an argument is outside its domain; NO_MEMORY if an
+  allocation fails; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_text_buffer_append_string_chunked(
+dj_container_status_t d_text_buffer_append_string_chunked(
     struct dj_text_buffer* _buffer,
     const char*            _string,
     size_t                 _chunk_capacity
@@ -1100,13 +1352,13 @@ bool d_text_buffer_append_string_chunked(
     if ( (!_buffer) ||
          (!_string) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     len = strlen(_string);
     if (len == 0)
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     return d_buffer_common_append_data_chunked(&_buffer->chunks,
@@ -1126,9 +1378,11 @@ Parameter(s):
   _length:         the number of characters to use from the input.
   _chunk_capacity: parameter.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer or _data is NULL;
+  INVALID_ARGUMENT if an argument is outside its domain; NO_MEMORY if an
+  allocation fails; OVERFLOW if a size computed from a count does not fit.
 */
-bool d_text_buffer_append_buffer_chunked(
+dj_container_status_t d_text_buffer_append_buffer_chunked(
     struct dj_text_buffer* _buffer,
     const char*            _data,
     size_t                 _length,
@@ -1136,10 +1390,15 @@ bool d_text_buffer_append_buffer_chunked(
 )
 {
     if ( (!_buffer) ||
-         (!_data) ||
-         (_length == 0) )
+         (!_data) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // nothing to add
+    if (_length == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     return d_buffer_common_append_data_chunked(&_buffer->chunks,
@@ -1158,20 +1417,25 @@ Parameter(s):
   _character:      the character to operate on.
   _chunk_capacity: parameter.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer is NULL; INVALID_ARGUMENT
+  if an argument is outside its domain; NO_MEMORY if an allocation fails;
+  OVERFLOW if a size computed from a count does not fit.
 */
-bool d_text_buffer_append_char_chunked(
+dj_container_status_t d_text_buffer_append_char_chunked(
     struct dj_text_buffer* _buffer,
     char                   _character,
     size_t                 _chunk_capacity
 )
 {
-    return (_buffer)
-        ? d_buffer_common_append_element_chunked(&_buffer->chunks,
-                                                 sizeof(char),
-                                                 &_character,
-                                                 _chunk_capacity)
-        : D_FAILURE;
+    if (!_buffer)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    return d_buffer_common_append_element_chunked(&_buffer->chunks,
+                                                  sizeof(char),
+                                                  &_character,
+                                                  _chunk_capacity);
 }
 
 /*
@@ -1184,25 +1448,28 @@ Parameter(s):
   _format:         printf-style format string. ...: additional variadic
                    arguments.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer or _format is NULL;
+  INVALID_ARGUMENT if an argument is outside its domain; INDEX_RANGE if an
+  index or a range is past the end; NO_MEMORY if an allocation fails;
+  OVERFLOW if a size computed from a count does not fit.
 */
-bool d_text_buffer_append_formatted_chunked(
+dj_container_status_t d_text_buffer_append_formatted_chunked(
     struct dj_text_buffer* _buffer,
     size_t                 _chunk_capacity,
     const char*            _format,
     ...
 )
 {
-    va_list args;
-    va_list args_copy;
-    int     required_size;
-    char*   tmp;
-    bool    result;
+    va_list               args;
+    va_list               args_copy;
+    int                   required_size;
+    char*                 tmp;
+    dj_container_status_t result;
 
     if ( (!_buffer) ||
          (!_format) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     va_start(args, _format);
@@ -1213,7 +1480,7 @@ bool d_text_buffer_append_formatted_chunked(
     if (required_size < 0)
     {
         va_end(args);
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     tmp = malloc((size_t)required_size + 1);
@@ -1221,7 +1488,7 @@ bool d_text_buffer_append_formatted_chunked(
     {
         va_end(args);
 
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     vsnprintf(tmp, (size_t)required_size + 1, _format, args);
@@ -1244,32 +1511,36 @@ d_text_buffer_consolidate
 Parameter(s):
   _buffer: the text buffer to operate on; must not be NULL.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer is NULL; NO_MEMORY if an
+  allocation fails.
 */
-bool d_text_buffer_consolidate(
+dj_container_status_t d_text_buffer_consolidate(
     struct dj_text_buffer* _buffer
 )
 {
+    dj_container_status_t status;
     size_t total;
     char* dst;
     struct dj_buffer_chunk* cur;
 
     if (!_buffer)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     if (_buffer->chunks.chunk_count == 0)
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     total = _buffer->count + _buffer->chunks.total_count;
 
     // ensure space for all data + null terminator
-    if (!d_text_buffer_ensure_capacity(_buffer, total + 1))
+    status = d_text_buffer_ensure_capacity(_buffer, total + 1);
+
+    if (d_container_failed(status))
     {
-        return D_FAILURE;
+        return status;
     }
 
     // copy chunk data after the primary content
@@ -1291,7 +1562,7 @@ bool d_text_buffer_consolidate(
 
     d_buffer_common_chunk_list_free(&_buffer->chunks);
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1319,15 +1590,21 @@ d_text_buffer_has_chunks
 Parameter(s):
   _buffer: the text buffer to operate on; must not be NULL.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK if the buffer has overflow chunks; NO if not;
+  NULL_ARGUMENT if _buffer is NULL.
 */
-bool d_text_buffer_has_chunks(
+dj_container_status_t d_text_buffer_has_chunks(
     const struct dj_text_buffer* _buffer
 )
 {
-    return (_buffer)
-        ? _buffer->chunks.chunk_count > 0
-        : false;
+    if (!_buffer)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    return d_container_status_of((_buffer->chunks.chunk_count > 0)
+                                     ? D_CONTAINER_STATUS_OK
+                                     : D_CONTAINER_STATUS_NO);
 }
 
 // ----------------------------------------------------------------------------
@@ -1342,32 +1619,36 @@ Parameter(s):
   _buffer: the text buffer to operate on; must not be NULL.
   _string: the null-terminated string to use.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer or _string is NULL;
+  NO_MEMORY if an allocation fails.
 */
-bool d_text_buffer_set_string(
+dj_container_status_t d_text_buffer_set_string(
     struct dj_text_buffer* _buffer,
     const char*            _string
 )
 {
-    size_t len;
+    dj_container_status_t status;
+    size_t                len;
 
     if ( (!_buffer) ||
          (!_string) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     len = strlen(_string);
 
-    if (!d_text_buffer_ensure_capacity(_buffer, len + 1))
+    status = d_text_buffer_ensure_capacity(_buffer, len + 1);
+
+    if (d_container_failed(status))
     {
-        return D_FAILURE;
+        return status;
     }
 
     d_memcpy(_buffer->data, _string, len + 1);
     _buffer->count = len;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1379,27 +1660,48 @@ Parameter(s):
   _data:   parameter.
   _length: the number of characters to use from the input.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer or _data is NULL; NO_MEMORY
+  if an allocation fails.
 */
-bool d_text_buffer_set_buffer(
+dj_container_status_t d_text_buffer_set_buffer(
     struct dj_text_buffer* _buffer,
     const char*            _data,
     size_t                 _length
 )
 {
-    if ( (!_buffer)     ||
-         (!_data)       ||
-         (_length == 0) ||
-         (!d_text_buffer_ensure_capacity(_buffer, _length + 1)) )
+    dj_container_status_t status;
+
+    if ( (!_buffer) ||
+         (!_data) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // nothing to copy: the text becomes empty
+    if (_length == 0)
+    {
+        if (_buffer->data)
+        {
+            _buffer->data[0] = '\0';
+        }
+
+        _buffer->count = 0;
+
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    status = d_text_buffer_ensure_capacity(_buffer, _length + 1);
+
+    if (d_container_failed(status))
+    {
+        return status;
     }
 
     d_memcpy(_buffer->data, _data, _length);
     _buffer->data[_length] = '\0';
     _buffer->count = _length;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1410,22 +1712,25 @@ Parameter(s):
   _buffer: the text buffer to operate on; must not be NULL.
   _format: printf-style format string. ...: additional variadic arguments.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer or _format is NULL;
+  INDEX_RANGE if an index or a range is past the end; NO_MEMORY if an
+  allocation fails.
 */
-bool d_text_buffer_set_formatted(
+dj_container_status_t d_text_buffer_set_formatted(
     struct dj_text_buffer* _buffer,
     const char*            _format,
     ...
 )
 {
-    va_list args;
-    va_list args_copy;
-    int     required_size;
+    dj_container_status_t status;
+    va_list               args;
+    va_list               args_copy;
+    int                   required_size;
 
     if ( (!_buffer) ||
          (!_format) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     va_start(args, _format);
@@ -1438,19 +1743,21 @@ bool d_text_buffer_set_formatted(
     if (required_size < 0)
     {
         va_end(args);
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
-    if (!d_text_buffer_ensure_capacity(_buffer, (size_t)required_size + 1))
+    status = d_text_buffer_ensure_capacity(_buffer, (size_t)required_size + 1);
+
+    if (d_container_failed(status))
     {
         va_end(args);
-        return D_FAILURE;
+        return status;
     }
 
     vsnprintf(_buffer->data, _buffer->capacity, _format, args);
     _buffer->count = (size_t)required_size;
     va_end(args);
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1462,9 +1769,9 @@ Parameter(s):
   _old_char: parameter.
   _new_char: parameter.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer is NULL.
 */
-bool d_text_buffer_replace_char(
+dj_container_status_t d_text_buffer_replace_char(
     struct dj_text_buffer* _buffer,
     char                   _old_char,
     char                   _new_char
@@ -1472,10 +1779,15 @@ bool d_text_buffer_replace_char(
 {
     char*       p;
 
-    if ( (!_buffer) ||
-         (!_buffer->data) )
+    if (!_buffer)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // a buffer without storage holds no text, so there is nothing to replace
+    if (!_buffer->data)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     // tight loop: single branch per byte
@@ -1492,7 +1804,7 @@ bool d_text_buffer_replace_char(
         ++p;
     }
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1504,37 +1816,45 @@ Parameter(s):
   _old_string: parameter.
   _new_string: parameter.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer, _old_string or _new_string
+  is NULL; NO_MEMORY if an allocation fails; OVERFLOW if a size computed from
+  a count does not fit.
 */
-bool d_text_buffer_replace_string(
+dj_container_status_t d_text_buffer_replace_string(
     struct dj_text_buffer* _buffer,
     const char*            _old_string,
     const char*            _new_string
 )
 {
-    char*  temp;
-    char*  rp;
-    char*  wp;
-    char*  fp;
-    size_t old_len;
-    size_t new_len;
-    size_t occurrences;
-    size_t new_size;
-    size_t tail;
+    dj_container_status_t status;
+    char*                 temp;
+    char*                 rp;
+    char*                 wp;
+    char*                 fp;
+    size_t                old_len;
+    size_t                new_len;
+    size_t                occurrences;
+    size_t                new_size;
+    size_t                tail;
 
-    if ( (!_buffer)     ||
+    if ( (!_buffer) ||
          (!_old_string) ||
-         (!_new_string) ||
-         (!_buffer->data) )
+         (!_new_string) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // a buffer without storage holds no text, so there is nothing to replace
+    if (!_buffer->data)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     old_len = strlen(_old_string);
 
     if (old_len == 0)
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     new_len = strlen(_new_string);
@@ -1551,7 +1871,7 @@ bool d_text_buffer_replace_string(
 
     if (occurrences == 0)
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     size_t added   = 0;
@@ -1566,7 +1886,7 @@ bool d_text_buffer_replace_string(
          (d_ckd_add(&new_size, new_size, added))              ||
          (d_ckd_add(&bytes, new_size, 1)) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     temp = malloc(bytes);
@@ -1574,7 +1894,7 @@ bool d_text_buffer_replace_string(
     // ensure that memory allocation was successful
     if (!temp)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
     rp = _buffer->data;
@@ -1595,10 +1915,12 @@ bool d_text_buffer_replace_string(
     d_memcpy(wp, rp, tail);
     wp[tail] = '\0';
 
-    if (!d_text_buffer_ensure_capacity(_buffer, new_size + 1))
+    status = d_text_buffer_ensure_capacity(_buffer, new_size + 1);
+
+    if (d_container_failed(status))
     {
         free(temp);
-        return D_FAILURE;
+        return status;
     }
 
     d_memcpy(_buffer->data, temp, new_size + 1);
@@ -1606,7 +1928,7 @@ bool d_text_buffer_replace_string(
     _buffer->count = new_size;
     free(temp);
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1619,25 +1941,28 @@ Parameter(s):
   _end:         the end index.
   _replacement: parameter.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer or _replacement is NULL;
+  INDEX_RANGE if an index or a range is past the end; NO_MEMORY if an
+  allocation fails.
 */
-bool d_text_buffer_replace_range(
+dj_container_status_t d_text_buffer_replace_range(
     struct dj_text_buffer* _buffer,
     dj_index               _start,
     dj_index               _end,
     const char*            _replacement
 )
 {
-    size_t start_pos;
-    size_t end_pos;
-    size_t range_length;
-    size_t rep_len;
-    size_t new_size;
+    dj_container_status_t status;
+    size_t                start_pos;
+    size_t                end_pos;
+    size_t                range_length;
+    size_t                rep_len;
+    size_t                new_size;
 
     if ( (!_buffer) ||
          (!_replacement) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     start_pos = D_NEG_IDX(_start, _buffer->count);
@@ -1647,16 +1972,18 @@ bool d_text_buffer_replace_range(
          (end_pos > _buffer->count)   ||
          (start_pos > end_pos) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     range_length = end_pos - start_pos;
     rep_len  = strlen(_replacement);
     new_size = _buffer->count - range_length + rep_len;
 
-    if (!d_text_buffer_ensure_capacity(_buffer, new_size + 1))
+    status = d_text_buffer_ensure_capacity(_buffer, new_size + 1);
+
+    if (d_container_failed(status))
     {
-        return D_FAILURE;
+        return status;
     }
 
     if (end_pos < _buffer->count)
@@ -1669,7 +1996,7 @@ bool d_text_buffer_replace_range(
     d_memcpy(_buffer->data + start_pos, _replacement, rep_len);
     _buffer->count = new_size;
     _buffer->data[_buffer->count] = '\0';
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1680,27 +2007,33 @@ Parameter(s):
   _buffer: the text buffer to operate on; must not be NULL.
   _index:  the index into the buffer.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer is NULL; INDEX_RANGE if
+  _index is past the end, as every index into the empty text is.
 */
-bool d_text_buffer_remove_char(
+dj_container_status_t d_text_buffer_remove_char(
     struct dj_text_buffer* _buffer,
     dj_index               _index
 )
 {
     size_t pos;
 
-    if ( (!_buffer) ||
-         (!_buffer->data) ||
+    if (!_buffer)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // the empty text, with or without storage: no index is in range
+    if ( (!_buffer->data) ||
          (_buffer->count == 0) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     pos = D_NEG_IDX(_index, _buffer->count);
 
     if (pos >= _buffer->count)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     if (pos < _buffer->count - 1)
@@ -1713,7 +2046,7 @@ bool d_text_buffer_remove_char(
     _buffer->count--;
     _buffer->data[_buffer->count] = '\0';
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1725,9 +2058,11 @@ Parameter(s):
   _start:  the start index.
   _end:    the end index.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK, an empty range removing nothing; NULL_ARGUMENT if
+  _buffer is NULL; INDEX_RANGE if an index or a range is past the end, or
+  _end is before _start.
 */
-bool d_text_buffer_remove_range(
+dj_container_status_t d_text_buffer_remove_range(
     struct dj_text_buffer* _buffer,
     dj_index               _start,
     dj_index               _end
@@ -1737,10 +2072,9 @@ bool d_text_buffer_remove_range(
     size_t end_pos;
     size_t range_length;
 
-    if ( (!_buffer) ||
-         (!_buffer->data) )
+    if (!_buffer)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     start_pos = D_NEG_IDX(_start, _buffer->count);
@@ -1748,12 +2082,19 @@ bool d_text_buffer_remove_range(
 
     if ( (start_pos > _buffer->count) ||
          (end_pos > _buffer->count)   ||
-         (start_pos >= end_pos) )
+         (start_pos > end_pos) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     range_length = end_pos - start_pos;
+
+    // an empty range removes nothing; a buffer without storage holds the
+    // empty text, so only an empty range fits it
+    if (range_length == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
 
     if (end_pos < _buffer->count)
     {
@@ -1765,39 +2106,52 @@ bool d_text_buffer_remove_range(
     _buffer->count -= range_length;
     _buffer->data[_buffer->count] = '\0';
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
 d_text_buffer_consume_front
-  Consumes characters from the front or back of a text buffer.
+  Removes _amount characters from the front of a text buffer.
 
 Parameter(s):
   _buffer: the text buffer to operate on; must not be NULL.
-  _amount: parameter.
+  _amount: how many characters to remove; 0 removes nothing.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; TRUNCATED when fewer than _amount were there (all
+  of them are removed); or the failure: NULL_ARGUMENT, or EMPTY when there
+  was nothing to remove.
 */
-bool d_text_buffer_consume_front(
+dj_container_status_t d_text_buffer_consume_front(
     struct dj_text_buffer* _buffer,
     size_t                 _amount
 )
 {
-    if ( (!_buffer) ||
-         (!_buffer->data) )
+    if (!_buffer)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
-    else if (_amount == 0)
+
+    if (_amount == 0)
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
-    else if (_amount >= _buffer->count)
+
+    if ( (!_buffer->data) ||
+         (_buffer->count == 0) )
     {
+        return d_container_status_of(D_CONTAINER_STATUS_EMPTY);
+    }
+
+    if (_amount >= _buffer->count)
+    {
+        const bool short_of = (_amount > _buffer->count);
+
         _buffer->count   = 0;
         _buffer->data[0] = '\0';
 
-        return D_SUCCESS;
+        return d_container_status_of(short_of
+                                     ? D_CONTAINER_STATUS_TRUNCATED
+                                     : D_CONTAINER_STATUS_OK);
     }
 
     memmove(_buffer->data,
@@ -1806,44 +2160,58 @@ bool d_text_buffer_consume_front(
     _buffer->count -= _amount;
     _buffer->data[_buffer->count] = '\0';
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
 d_text_buffer_consume_back
-  Consumes characters from the front or back of a text buffer.
+  Removes _amount characters from the back of a text buffer.
 
 Parameter(s):
   _buffer: the text buffer to operate on; must not be NULL.
-  _amount: parameter.
+  _amount: how many characters to remove; 0 removes nothing.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; TRUNCATED when fewer than _amount were there (all
+  of them are removed); or the failure: NULL_ARGUMENT, or EMPTY when there
+  was nothing to remove.
 */
-bool d_text_buffer_consume_back(
+dj_container_status_t d_text_buffer_consume_back(
     struct dj_text_buffer* _buffer,
     size_t                 _amount
 )
 {
-    if ( (!_buffer) ||
-         (!_buffer->data) )
+    if (!_buffer)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
-    else if (_amount == 0)
+
+    if (_amount == 0)
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
-    else if (_amount >= _buffer->count)
+
+    if ( (!_buffer->data) ||
+         (_buffer->count == 0) )
     {
+        return d_container_status_of(D_CONTAINER_STATUS_EMPTY);
+    }
+
+    if (_amount >= _buffer->count)
+    {
+        const bool short_of = (_amount > _buffer->count);
+
         _buffer->count   = 0;
         _buffer->data[0] = '\0';
-        return D_SUCCESS;
+
+        return d_container_status_of(short_of
+                                     ? D_CONTAINER_STATUS_TRUNCATED
+                                     : D_CONTAINER_STATUS_OK);
     }
 
     _buffer->count -= _amount;
     _buffer->data[_buffer->count] = '\0';
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 // ----------------------------------------------------------------------------
@@ -1893,9 +2261,10 @@ Parameter(s):
   _index:     the index into the buffer.
   _character: the character to operate on.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer is NULL; INDEX_RANGE if an
+  index or a range is past the end.
 */
-bool d_text_buffer_set_char(
+dj_container_status_t d_text_buffer_set_char(
     struct dj_text_buffer* _buffer,
     dj_index               _index,
     char                   _character
@@ -1903,23 +2272,28 @@ bool d_text_buffer_set_char(
 {
     size_t pos;
 
-    if ( (!_buffer)       ||
-         (!_buffer->data) ||
+    if (!_buffer)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // no text: no index is in range
+    if ( (!_buffer->data) ||
          (_buffer->count == 0) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     pos = D_NEG_IDX(_index, _buffer->count);
 
     if (pos >= _buffer->count)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     _buffer->data[pos] = _character;
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1928,17 +2302,38 @@ d_text_buffer_get_string
 
 Parameter(s):
   _buffer: the text buffer to operate on; must not be NULL.
+  _out:    receives the result; must not be NULL.
 Return:
-  A pointer to the internal null-terminated string, or NULL on failure.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the internal null-terminated
+  string; NULL_ARGUMENT if _buffer or _out is NULL; EMPTY if there is no
+  element to give back. On a failure, *_out is NULL.
 */
-char* d_text_buffer_get_string(
-    const struct dj_text_buffer* _buffer
+dj_container_status_t d_text_buffer_get_string(
+    const struct dj_text_buffer* _buffer,
+    char**                       _out
 )
 {
-    return ( (_buffer) &&
-             (_buffer->data) )
-        ? _buffer->data
-        : NULL;
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    if (!_buffer)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // a buffer without storage has no string to point at
+    if (!_buffer->data)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_EMPTY);
+    }
+
+    *_out = _buffer->data;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1949,14 +2344,19 @@ Parameter(s):
   _buffer: the text buffer to operate on; must not be NULL.
   _start:  the start index.
   _end:    the end index.
+  _out:    receives the result; must not be NULL.
 Return:
-  A newly allocated null-terminated string for the requested range, or NULL on
-  failure.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the new null-terminated
+  string for the requested range ("" for an empty one); NULL_ARGUMENT if
+  _buffer or _out is NULL; INDEX_RANGE if an index or a range is past the
+  end, or _end is before _start; NO_MEMORY if an allocation fails; OVERFLOW
+  if a size computed from a count does not fit. On a failure, *_out is NULL.
 */
-char* d_text_buffer_get_range_string(
+dj_container_status_t d_text_buffer_get_range_string(
     const struct dj_text_buffer* _buffer,
     dj_index                     _start,
-    dj_index                     _end
+    dj_index                     _end,
+    char**                       _out
 )
 {
     size_t start_pos;
@@ -1964,10 +2364,16 @@ char* d_text_buffer_get_range_string(
     size_t range_length;
     char*  result;
 
-    if ( (!_buffer) ||
-         (!_buffer->data) )
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    if (!_buffer)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     start_pos = D_NEG_IDX(_start, _buffer->count);
@@ -1975,9 +2381,9 @@ char* d_text_buffer_get_range_string(
 
     if ( (start_pos > _buffer->count) ||
          (end_pos > _buffer->count) ||
-         (start_pos >= end_pos) )
+         (start_pos > end_pos) )
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
     range_length = end_pos - start_pos;
@@ -1987,7 +2393,7 @@ char* d_text_buffer_get_range_string(
     // the range is within the count; a sum that wraps means a corrupt count
     if (d_ckd_add(&bytes, range_length, 1))
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     result = malloc(bytes);
@@ -1995,13 +2401,20 @@ char* d_text_buffer_get_range_string(
     // ensure that memory allocation was successful
     if (!result)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
-    d_memcpy(result, _buffer->data + start_pos, range_length);
+    // a buffer without storage holds the empty text; an empty range gives ""
+    if (range_length > 0)
+    {
+        d_memcpy(result, _buffer->data + start_pos, range_length);
+    }
+
     result[range_length] = '\0';
 
-    return result;
+    *_out = result;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 // ----------------------------------------------------------------------------
@@ -2015,18 +2428,32 @@ d_text_buffer_find_char
 Parameter(s):
   _buffer:    the text buffer to operate on; must not be NULL.
   _character: the character to operate on.
+  _out:       receives the position; must not be NULL.
 Return:
-  The zero-based index of the match, or -1 if not found.
+  D_CONTAINER_STATUS_OK, with *_out the index of the match; NO if not found;
+  NULL_ARGUMENT if _buffer or _out is NULL. On a failure or NO, *_out is 0.
 */
-ssize_t d_text_buffer_find_char(
+dj_container_status_t d_text_buffer_find_char(
     const struct dj_text_buffer* _buffer,
-    char                         _character
+    char                         _character,
+    size_t*                      _out
 )
 {
-    if ( (!_buffer) ||
-         (!_buffer->data) )
+    if (!_out)
     {
-        return -1;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = 0;
+
+    if (!_buffer)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_buffer->data)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
     // use memchr for speed
@@ -2036,10 +2463,12 @@ ssize_t d_text_buffer_find_char(
 
     if (!p)
     {
-        return -1;
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
-    return (ssize_t)(p - _buffer->data);
+    *_out = (size_t)(p - _buffer->data);
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -2050,28 +2479,42 @@ Parameter(s):
   _buffer:    the text buffer to operate on; must not be NULL.
   _character: the character to operate on.
   _start:     the start index.
+  _out:       receives the position; must not be NULL.
 Return:
-  The zero-based index of the match, or -1 if not found.
+  D_CONTAINER_STATUS_OK, with *_out the index of the match; NO if not found;
+  NULL_ARGUMENT if _buffer or _out is NULL. On a failure or NO, *_out is 0.
 */
-ssize_t d_text_buffer_find_char_from(
+dj_container_status_t d_text_buffer_find_char_from(
     const struct dj_text_buffer* _buffer,
     char                         _character,
-    dj_index                     _start
+    dj_index                     _start,
+    size_t*                      _out
 )
 {
     size_t start_pos;
 
-    if ( (!_buffer) ||
-         (!_buffer->data) )
+    if (!_out)
     {
-        return -1;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = 0;
+
+    if (!_buffer)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_buffer->data)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
     start_pos = D_NEG_IDX(_start, _buffer->count);
 
     if (start_pos >= _buffer->count)
     {
-        return -1;
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
     const char* p = (const char*)memchr(_buffer->data + start_pos,
@@ -2080,10 +2523,12 @@ ssize_t d_text_buffer_find_char_from(
 
     if (!p)
     {
-        return -1;
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
-    return (ssize_t)(p - _buffer->data);
+    *_out = (size_t)(p - _buffer->data);
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -2093,31 +2538,52 @@ d_text_buffer_find_string
 Parameter(s):
   _buffer: the text buffer to operate on; must not be NULL.
   _string: the null-terminated string to use.
+  _out:    receives the position; must not be NULL.
 Return:
-  The zero-based index of the match, or -1 if not found.
+  D_CONTAINER_STATUS_OK, with *_out the index of the match; NO if not found;
+  NULL_ARGUMENT if _buffer, _string or _out is NULL. On a failure or NO,
+  *_out is 0.
 */
-ssize_t d_text_buffer_find_string(
+dj_container_status_t d_text_buffer_find_string(
     const struct dj_text_buffer* _buffer,
-    const char*                  _string
+    const char*                  _string,
+    size_t*                      _out
 )
 {
     char* fp;
 
-    if ( (!_buffer)       ||
-         (!_buffer->data) ||
-         (!_string) )
+    if (!_out)
     {
-        return -1;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = 0;
+
+    if (!_buffer)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_buffer->data)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
+    }
+
+    if (!_string)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     fp = strstr(_buffer->data, _string);
 
     if (!fp)
     {
-        return -1;
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
-    return (ssize_t)(fp - _buffer->data);
+    *_out = (size_t)(fp - _buffer->data);
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -2128,40 +2594,61 @@ Parameter(s):
   _buffer: the text buffer to operate on; must not be NULL.
   _string: the null-terminated string to use.
   _start:  the start index.
+  _out:    receives the position; must not be NULL.
 Return:
-  The zero-based index of the match, or -1 if not found.
+  D_CONTAINER_STATUS_OK, with *_out the index of the match; NO if not found;
+  NULL_ARGUMENT if _buffer, _string or _out is NULL. On a failure or NO,
+  *_out is 0.
 */
-ssize_t d_text_buffer_find_string_from(
+dj_container_status_t d_text_buffer_find_string_from(
     const struct dj_text_buffer* _buffer,
     const char*                  _string,
-    dj_index                     _start
+    dj_index                     _start,
+    size_t*                      _out
 )
 {
     size_t start_pos;
     char*  fp;
 
-    if ( (!_buffer) ||
-         (!_buffer->data) ||
-         (!_string) )
+    if (!_out)
     {
-        return -1;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = 0;
+
+    if (!_buffer)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_buffer->data)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
+    }
+
+    if (!_string)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     start_pos = D_NEG_IDX(_start, _buffer->count);
 
     if (start_pos >= _buffer->count)
     {
-        return -1;
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
     fp = strstr(_buffer->data + start_pos, _string);
 
     if (!fp)
     {
-        return -1;
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
-    return (ssize_t)(fp - _buffer->data);
+    *_out = (size_t)(fp - _buffer->data);
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -2171,19 +2658,33 @@ d_text_buffer_find_last_char
 Parameter(s):
   _buffer:    the text buffer to operate on; must not be NULL.
   _character: the character to operate on.
+  _out:       receives the position; must not be NULL.
 Return:
-  The zero-based index of the match, or -1 if not found.
+  D_CONTAINER_STATUS_OK, with *_out the index of the match; NO if not found;
+  NULL_ARGUMENT if _buffer or _out is NULL. On a failure or NO, *_out is 0.
 */
-ssize_t d_text_buffer_find_last_char(
+dj_container_status_t d_text_buffer_find_last_char(
     const struct dj_text_buffer* _buffer,
-    char                         _character
+    char                         _character,
+    size_t*                      _out
 )
 {
-    if ( (!_buffer)       ||
-         (!_buffer->data) ||
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = 0;
+
+    if (!_buffer)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if ( (!_buffer->data) ||
          (_buffer->count == 0) )
     {
-        return -1;
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
     // scan backwards
@@ -2193,11 +2694,13 @@ ssize_t d_text_buffer_find_last_char(
     {
         if (*p == _character)
         {
-            return (ssize_t)(p - _buffer->data);
+            *_out = (size_t)(p - _buffer->data);
+
+            return d_container_status_of(D_CONTAINER_STATUS_OK);
         }
     }
 
-    return -1;
+    return d_container_status_of(D_CONTAINER_STATUS_NO);
 }
 
 /*
@@ -2207,30 +2710,49 @@ d_text_buffer_find_last_string
 Parameter(s):
   _buffer: the text buffer to operate on; must not be NULL.
   _string: the null-terminated string to use.
+  _out:    receives the position; must not be NULL.
 Return:
-  The zero-based index of the match, or -1 if not found.
+  D_CONTAINER_STATUS_OK, with *_out the index of the match; NO if not found;
+  NULL_ARGUMENT if _buffer, _string or _out is NULL. On a failure or NO,
+  *_out is 0.
 */
-ssize_t d_text_buffer_find_last_string(
+dj_container_status_t d_text_buffer_find_last_string(
     const struct dj_text_buffer* _buffer,
-    const char*                  _string
+    const char*                  _string,
+    size_t*                      _out
 )
 {
     char*  fp;
     char*  last_found;
     size_t slen;
 
-    if ( (!_buffer)       ||
-         (!_buffer->data) ||
-         (!_string) )
+    if (!_out)
     {
-        return -1;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = 0;
+
+    if (!_buffer)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_buffer->data)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
+    }
+
+    if (!_string)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     slen = strlen(_string);
 
     if (slen > _buffer->count)
     {
-        return -1;
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
     last_found = NULL;
@@ -2244,10 +2766,12 @@ ssize_t d_text_buffer_find_last_string(
 
     if (!last_found)
     {
-        return -1;
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
-    return (ssize_t)(last_found - _buffer->data);
+    *_out = (size_t)(last_found - _buffer->data);
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -2258,14 +2782,17 @@ Parameter(s):
   _buffer:    the text buffer to operate on.
   _character: the character to operate on.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK if the character is in the text; NO if not;
+  NULL_ARGUMENT if a required pointer is NULL.
 */
-bool d_text_buffer_contains_char(
+dj_container_status_t d_text_buffer_contains_char(
     const struct dj_text_buffer* _buffer,
     char                         _character
 )
 {
-    return d_text_buffer_find_char(_buffer, _character) != -1;
+    size_t found_index;
+
+    return d_text_buffer_find_char(_buffer, _character, &found_index);
 }
 
 /*
@@ -2276,14 +2803,17 @@ Parameter(s):
   _buffer: the text buffer to operate on.
   _string: the null-terminated string to use.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK if the string is in the text; NO if not;
+  NULL_ARGUMENT if a required pointer is NULL.
 */
-bool d_text_buffer_contains_string(
+dj_container_status_t d_text_buffer_contains_string(
     const struct dj_text_buffer* _buffer,
     const char*                  _string
 )
 {
-    return d_text_buffer_find_string(_buffer, _string) != -1;
+    size_t found_index;
+
+    return d_text_buffer_find_string(_buffer, _string, &found_index);
 }
 
 /*
@@ -2294,30 +2824,43 @@ Parameter(s):
   _buffer: the text buffer to operate on; must not be NULL.
   _prefix: parameter.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK if the text starts with _prefix; NO if not;
+  NULL_ARGUMENT if _buffer or _prefix is NULL.
 */
-bool d_text_buffer_starts_with(
+dj_container_status_t d_text_buffer_starts_with(
     const struct dj_text_buffer* _buffer,
     const char*                  _prefix
 )
 {
     size_t plen;
 
-    if ( (!_buffer)       ||
-         (!_buffer->data) ||
-         (!_prefix) )
+    if (!_buffer)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+
+    if (!_prefix)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     plen = strlen(_prefix);
 
     if (plen > _buffer->count)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
-    return memcmp(_buffer->data, _prefix, plen) == 0;
+    // every text starts with the empty string, even with no storage
+    if (plen == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    return d_container_status_of((memcmp(_buffer->data, _prefix, plen) == 0)
+                                 ? D_CONTAINER_STATUS_OK
+                                 : D_CONTAINER_STATUS_NO);
 }
 
 /*
@@ -2328,30 +2871,43 @@ Parameter(s):
   _buffer: the text buffer to operate on; must not be NULL.
   _suffix: parameter.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK if the text ends with _suffix; NO if not;
+  NULL_ARGUMENT if _buffer or _suffix is NULL.
 */
-bool d_text_buffer_ends_with(
+dj_container_status_t d_text_buffer_ends_with(
     const struct dj_text_buffer* _buffer,
     const char*                  _suffix
 )
 {
     size_t slen;
 
-    if ( (!_buffer)       ||
-         (!_buffer->data) ||
-         (!_suffix) )
+    if (!_buffer)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+
+    if (!_suffix)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     slen = strlen(_suffix);
 
     if (slen > _buffer->count)
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
-    return memcmp(_buffer->data + _buffer->count - slen, _suffix, slen) == 0;
+    // every text ends with the empty string, even with no storage
+    if (slen == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    return d_container_status_of((memcmp(_buffer->data + _buffer->count - slen, _suffix, slen) == 0)
+                                 ? D_CONTAINER_STATUS_OK
+                                 : D_CONTAINER_STATUS_NO);
 }
 
 /*
@@ -2591,46 +3147,55 @@ int d_text_buffer_compare_n(
 
 /*
 d_text_buffer_equals
-  Checks whether two buffers or a buffer and a string are equal.
+  Checks whether two buffers hold the same text.
 
 Parameter(s):
-  _buffer1: parameter.
-  _buffer2: parameter.
+  _buffer1: a text buffer; may be NULL.
+  _buffer2: a text buffer; may be NULL.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK if they hold the same text, or are both NULL; NO
+  otherwise. As d_text_buffer_compare orders them, NULL equals only NULL.
 */
-bool d_text_buffer_equals(
+dj_container_status_t d_text_buffer_equals(
     const struct dj_text_buffer* _buffer1,
     const struct dj_text_buffer* _buffer2
 )
 {
-    // fast path: length mismatch
+    // NULL is allowed, as d_text_buffer_compare orders it: equal only to
+    // NULL. Fast path: length mismatch
     if ( (_buffer1) &&
          (_buffer2) &&
          (_buffer1->count != _buffer2->count) )
     {
-        return false;
+        return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
-    return (d_text_buffer_compare(_buffer1, _buffer2) == 0);
+    return d_container_status_of((d_text_buffer_compare(_buffer1, _buffer2) == 0)
+                                 ? D_CONTAINER_STATUS_OK
+                                 : D_CONTAINER_STATUS_NO);
 }
 
 /*
 d_text_buffer_equals_string
-  Checks whether two buffers or a buffer and a string are equal.
+  Checks whether a buffer holds the given string.
 
 Parameter(s):
-  _buffer: the text buffer to operate on.
-  _string: the null-terminated string to use.
+  _buffer: the text buffer; may be NULL.
+  _string: the null-terminated string; may be NULL.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK if the buffer holds the string, or both are NULL;
+  NO otherwise, as d_text_buffer_compare_string orders them.
 */
-bool d_text_buffer_equals_string(
+dj_container_status_t d_text_buffer_equals_string(
     const struct dj_text_buffer* _buffer,
     const char*                  _string
 )
 {
-    return (d_text_buffer_compare_string(_buffer, _string) == 0);
+    // NULL is allowed, as d_text_buffer_compare_string orders it
+    return d_container_status_of(
+               (d_text_buffer_compare_string(_buffer, _string) == 0)
+                   ? D_CONTAINER_STATUS_OK
+                   : D_CONTAINER_STATUS_NO);
 }
 
 // ----------------------------------------------------------------------------
@@ -2644,9 +3209,9 @@ d_text_buffer_trim_whitespace
 Parameter(s):
   _buffer: the text buffer to operate on; must not be NULL.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer is NULL.
 */
-bool d_text_buffer_trim_whitespace(
+dj_container_status_t d_text_buffer_trim_whitespace(
     struct dj_text_buffer* _buffer
 )
 {
@@ -2654,15 +3219,20 @@ bool d_text_buffer_trim_whitespace(
     size_t end;
     size_t new_length;
 
-    if ( (!_buffer) ||
-         (!_buffer->data) )
+    if (!_buffer)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // a buffer without storage holds no text: nothing to change
+    if (!_buffer->data)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     if (_buffer->count == 0)
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     start = 0;
@@ -2678,7 +3248,7 @@ bool d_text_buffer_trim_whitespace(
         _buffer->count   = 0;
         _buffer->data[0] = '\0';
 
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     end = _buffer->count - 1;
@@ -2699,7 +3269,7 @@ bool d_text_buffer_trim_whitespace(
     _buffer->count = new_length;
     _buffer->data[_buffer->count] = '\0';
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -2709,22 +3279,24 @@ d_text_buffer_trim_front
 Parameter(s):
   _buffer: the text buffer to operate on; must not be NULL.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer is NULL.
 */
-bool d_text_buffer_trim_front(
+dj_container_status_t d_text_buffer_trim_front(
     struct dj_text_buffer* _buffer
 )
 {
     size_t start;
 
-    if ( (!_buffer) ||
-         (!_buffer->data) )
+    if (!_buffer)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
-    else if (_buffer->count == 0)
+
+    // no storage or no text: nothing to change
+    if ( (!_buffer->data) ||
+         (_buffer->count == 0) )
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     start = 0;
@@ -2737,7 +3309,7 @@ bool d_text_buffer_trim_front(
 
     if (start == 0)
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     if (start == _buffer->count)
@@ -2745,14 +3317,14 @@ bool d_text_buffer_trim_front(
         _buffer->count   = 0;
         _buffer->data[0] = '\0';
 
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     memmove(_buffer->data, _buffer->data + start, _buffer->count - start);
     _buffer->count -= start;
     _buffer->data[_buffer->count] = '\0';
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -2762,22 +3334,24 @@ d_text_buffer_trim_back
 Parameter(s):
   _buffer: the text buffer to operate on; must not be NULL.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer is NULL.
 */
-bool d_text_buffer_trim_back(
+dj_container_status_t d_text_buffer_trim_back(
     struct dj_text_buffer* _buffer
 )
 {
     size_t end;
 
-    if ( (!_buffer) ||
-         (!_buffer->data) )
+    if (!_buffer)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
-    else if (_buffer->count == 0)
+
+    // no storage or no text: nothing to change
+    if ( (!_buffer->data) ||
+         (_buffer->count == 0) )
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     end = _buffer->count;
@@ -2791,7 +3365,7 @@ bool d_text_buffer_trim_back(
     _buffer->count = end;
     _buffer->data[_buffer->count] = '\0';
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -2802,9 +3376,9 @@ Parameter(s):
   _buffer: the text buffer to operate on; must not be NULL.
   _chars:  the set of characters to match.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer or _chars is NULL.
 */
-bool d_text_buffer_trim_chars(
+dj_container_status_t d_text_buffer_trim_chars(
     struct dj_text_buffer* _buffer,
     const char*            _chars
 )
@@ -2813,15 +3387,17 @@ bool d_text_buffer_trim_chars(
     size_t end;
     size_t new_length;
 
-    if ( (!_buffer)       ||
-         (!_buffer->data) ||
+    if ( (!_buffer) ||
          (!_chars) )
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
-    else if (_buffer->count == 0)
+
+    // no storage or no text: nothing to change
+    if ( (!_buffer->data) ||
+         (_buffer->count == 0) )
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     start = 0;
@@ -2836,7 +3412,7 @@ bool d_text_buffer_trim_chars(
         _buffer->count   = 0;
         _buffer->data[0] = '\0';
 
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     end = _buffer->count - 1;
@@ -2857,7 +3433,7 @@ bool d_text_buffer_trim_chars(
     _buffer->count = new_length;
     _buffer->data[_buffer->count] = '\0';
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -2867,18 +3443,23 @@ d_text_buffer_to_upper
 Parameter(s):
   _buffer: the text buffer to operate on; must not be NULL.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer is NULL.
 */
-bool d_text_buffer_to_upper(
+dj_container_status_t d_text_buffer_to_upper(
     struct dj_text_buffer* _buffer
 )
 {
     char*       p;
 
-    if ( (!_buffer) ||
-         (!_buffer->data) )
+    if (!_buffer)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // a buffer without storage holds no text: nothing to change
+    if (!_buffer->data)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     p = _buffer->data;
@@ -2890,7 +3471,7 @@ bool d_text_buffer_to_upper(
         ++p;
     }
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -2900,18 +3481,23 @@ d_text_buffer_to_lower
 Parameter(s):
   _buffer: the text buffer to operate on; must not be NULL.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer is NULL.
 */
-bool d_text_buffer_to_lower(
+dj_container_status_t d_text_buffer_to_lower(
     struct dj_text_buffer* _buffer
 )
 {
     char*       p;
 
-    if ( (!_buffer) ||
-         (!_buffer->data) )
+    if (!_buffer)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // a buffer without storage holds no text: nothing to change
+    if (!_buffer->data)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     p = _buffer->data;
@@ -2923,7 +3509,7 @@ bool d_text_buffer_to_lower(
         ++p;
     }
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -2933,23 +3519,25 @@ d_text_buffer_reverse
 Parameter(s):
   _buffer: the text buffer to operate on; must not be NULL.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer is NULL.
 */
-bool d_text_buffer_reverse(
+dj_container_status_t d_text_buffer_reverse(
     struct dj_text_buffer* _buffer
 )
 {
     char* lo;
     char* hi;
 
-    if ( (!_buffer) ||
-         (!_buffer->data) )
+    if (!_buffer)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
-    else if (_buffer->count <= 1)
+
+    // no storage, or one character or none: already reversed
+    if ( (!_buffer->data) ||
+         (_buffer->count <= 1) )
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     lo = _buffer->data;
@@ -2963,7 +3551,7 @@ bool d_text_buffer_reverse(
         *hi-- = t;
     }
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -2975,29 +3563,33 @@ Parameter(s):
   _width:    parameter.
   _pad_char: parameter.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer is NULL; NO_MEMORY if an
+  allocation fails.
 */
-bool d_text_buffer_pad_left(
+dj_container_status_t d_text_buffer_pad_left(
     struct dj_text_buffer* _buffer,
     size_t                 _width,
     char                   _pad_char
 )
 {
-    size_t pad;
+    dj_container_status_t status;
+    size_t                pad;
     if (!_buffer)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
     else if (_buffer->count >= _width)
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     pad = _width - _buffer->count;
 
-    if (!d_text_buffer_ensure_capacity(_buffer, _width + 1))
+    status = d_text_buffer_ensure_capacity(_buffer, _width + 1);
+
+    if (d_container_failed(status))
     {
-        return D_FAILURE;
+        return status;
     }
 
     memmove(_buffer->data + pad, _buffer->data, _buffer->count);
@@ -3005,7 +3597,7 @@ bool d_text_buffer_pad_left(
     _buffer->count = _width;
     _buffer->data[_buffer->count] = '\0';
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -3017,37 +3609,41 @@ Parameter(s):
   _width:    parameter.
   _pad_char: parameter.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer is NULL; NO_MEMORY if an
+  allocation fails.
 */
-bool d_text_buffer_pad_right(
+dj_container_status_t d_text_buffer_pad_right(
     struct dj_text_buffer* _buffer,
     size_t                 _width,
     char                   _pad_char
 )
 {
-    size_t pad;
+    dj_container_status_t status;
+    size_t                pad;
 
     if (!_buffer)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
     else if (_buffer->count >= _width)
     {
-        return D_SUCCESS;
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
     pad = (_width - _buffer->count);
 
-    if (!d_text_buffer_ensure_capacity(_buffer, _width + 1))
+    status = d_text_buffer_ensure_capacity(_buffer, _width + 1);
+
+    if (d_container_failed(status))
     {
-        return D_FAILURE;
+        return status;
     }
 
     d_memset(_buffer->data + _buffer->count, _pad_char, pad);
     _buffer->count = _width;
     _buffer->data[_buffer->count] = '\0';
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 // ----------------------------------------------------------------------------
@@ -3061,40 +3657,57 @@ d_text_buffer_filter
 Parameter(s):
   _buffer: the text buffer to operate on; must not be NULL.
   _chain:  the filter chain each character is tested against.
+  _out:    receives the result; must not be NULL.
 Return:
-  A newly allocated text buffer, or NULL on failure.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the new text buffer;
+  NULL_ARGUMENT if _buffer, _chain or _out is NULL; INVALID_ARGUMENT if an
+  argument is outside its domain; NO_MEMORY if an allocation fails; OVERFLOW
+  if a size computed from a count does not fit. On a failure, *_out is NULL.
 */
-struct dj_text_buffer* d_text_buffer_filter(
+dj_container_status_t d_text_buffer_filter(
     const struct dj_text_buffer*  _buffer,
-    const struct dj_filter_chain* _chain
+    const struct dj_filter_chain* _chain,
+    struct dj_text_buffer**       _out
 )
 {
-    void*  out_data  = NULL;
-    size_t out_count = 0;
+    dj_container_status_t status;
+    void*                 out_data  = NULL;
+    size_t                out_count = 0;
 
     struct dj_text_buffer* result;
 
-    if ( (!_buffer)       ||
-         (!_buffer->data) ||
-         (!_chain)        ||
-         (!d_buffer_common_filter(_buffer->data,
-                                  _buffer->count,
-                                  sizeof(char),
-                                  _chain,
-                                  &out_data,
-                                  &out_count)) )
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    if (!_buffer)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    if (!_chain)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    status = d_buffer_common_filter(_buffer->data, _buffer->count, sizeof(char), _chain, &out_data, &out_count);
+
+    if (d_container_failed(status))
+    {
+        return status;
     }
 
     // wrap in a text_buffer
-    result = d_text_buffer_new(out_count + 1);
+    status = d_text_buffer_new(out_count + 1, &result);
 
-    if (!result)
+    if (d_container_failed(status))
     {
         free(out_data);
 
-        return NULL;
+        return status;
     }
 
     if ( (out_count > 0) &&
@@ -3107,7 +3720,9 @@ struct dj_text_buffer* d_text_buffer_filter(
 
     free(out_data);
 
-    return result;
+    *_out = result;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -3118,28 +3733,43 @@ Parameter(s):
   _buffer: the text buffer to operate on; must not be NULL.
   _chain:  the filter chain each character is tested against.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer or _chain is NULL;
+  INVALID_ARGUMENT if an argument is outside its domain.
 */
-bool d_text_buffer_filter_in_place(
+dj_container_status_t d_text_buffer_filter_in_place(
     struct dj_text_buffer*        _buffer,
     const struct dj_filter_chain* _chain
 )
 {
-    if ( (!_buffer)       ||
-         (!_buffer->data) ||
-         (!_chain)        ||
-         (!d_buffer_common_filter_in_place(_buffer->data,
-                                         &_buffer->count,
-                                         sizeof(char),
-                                         _chain)) )
+    dj_container_status_t status;
+
+    if (!_buffer)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // a buffer without storage holds no text: nothing to change
+    if (!_buffer->data)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    if (!_chain)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    status = d_buffer_common_filter_in_place(_buffer->data, &_buffer->count, sizeof(char), _chain);
+
+    if (d_container_failed(status))
+    {
+        return status;
     }
 
     // re-null-terminate
     _buffer->data[_buffer->count] = '\0';
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -3152,25 +3782,29 @@ Parameter(s):
   _out_indices: receives the allocated array of matching indices.
   _out_count:   receives the number of matching indices.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _buffer is NULL; INVALID_ARGUMENT
+  if an argument is outside its domain; NO_MEMORY if an allocation fails;
+  OVERFLOW if a size computed from a count does not fit.
 */
-bool d_text_buffer_filter_indices(
+dj_container_status_t d_text_buffer_filter_indices(
     const struct dj_text_buffer*  _buffer,
     const struct dj_filter_chain* _chain,
     dj_index**                    _out_indices,
     size_t*                       _out_count
 )
 {
-    return ( (_buffer)       &&
-             (_buffer->data) &&
-             (_chain) )
-        ? d_buffer_common_filter_indices(_buffer->data,
-                                         _buffer->count,
-                                         sizeof(char),
-                                         _chain,
-                                         _out_indices,
-                                         _out_count)
-        : D_FAILURE;
+    if (!_buffer)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // a buffer without storage has a count of 0, which matches nothing
+    return d_buffer_common_filter_indices(_buffer->data,
+                                          _buffer->count,
+                                          sizeof(char),
+                                          _chain,
+                                          _out_indices,
+                                          _out_count);
 }
 
 /*
@@ -3206,39 +3840,52 @@ filter chain.
 Parameter(s):
   _buffer: the text buffer to operate on; must not be NULL.
   _chain:  the filter chain each character is tested against.
+  _out:    receives the result; must not be NULL.
 Return:
-  A newly allocated text buffer, or NULL on failure.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the new text buffer;
+  NULL_ARGUMENT if _buffer, _chain or _out is NULL; INVALID_ARGUMENT if an
+  argument is outside its domain; NO_MEMORY if an allocation fails; OVERFLOW
+  if a size computed from a count does not fit. On a failure, *_out is NULL.
 */
-struct dj_text_buffer* d_text_buffer_filter_chunked(
+dj_container_status_t d_text_buffer_filter_chunked(
     const struct dj_text_buffer*  _buffer,
-    const struct dj_filter_chain* _chain
+    const struct dj_filter_chain* _chain,
+    struct dj_text_buffer**       _out
 )
 {
-    void*  out_data  = NULL;
-    size_t out_count = 0;
+    dj_container_status_t status;
+    void*                 out_data  = NULL;
+    size_t                out_count = 0;
 
     struct dj_text_buffer* result;
 
-    if ( (!_buffer) ||
-         (!_chain)  ||
-         (!d_buffer_common_filter_chunked(_buffer->data,
-                                        _buffer->count,
-                                        sizeof(char),
-                                        &_buffer->chunks,
-                                        _chain,
-                                        &out_data,
-                                        &out_count)) )
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    result = d_text_buffer_new(out_count + 1);
+    *_out = NULL;
 
-    if (!result)
+    if ( (!_buffer) ||
+         (!_chain) )
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    status = d_buffer_common_filter_chunked(_buffer->data, _buffer->count, sizeof(char), &_buffer->chunks, _chain, &out_data, &out_count);
+
+    if (d_container_failed(status))
+    {
+        return status;
+    }
+
+    status = d_text_buffer_new(out_count + 1, &result);
+
+    if (d_container_failed(status))
     {
         free(out_data);
 
-        return NULL;
+        return status;
     }
 
     if ( (out_count > 0) &&
@@ -3251,7 +3898,9 @@ struct dj_text_buffer* d_text_buffer_filter_chunked(
 
     free(out_data);
 
-    return result;
+    *_out = result;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 // ----------------------------------------------------------------------------
@@ -3288,20 +3937,23 @@ d_text_buffer_is_empty
 Parameter(s):
   _buffer: the text buffer to operate on; may be NULL.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK if the buffer holds no text (or has no storage); NO
+  if not; NULL_ARGUMENT if _buffer is NULL.
 */
-bool d_text_buffer_is_empty(
+dj_container_status_t d_text_buffer_is_empty(
     const struct dj_text_buffer* _buffer
 )
 {
-    if ( (!_buffer)       ||
-         (!_buffer->data) ||
-         (_buffer->count == 0) )
+    if (!_buffer)
     {
-        return true;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    return false;
+    // a buffer without storage holds no text
+    return d_container_status_of(( (!_buffer->data) ||
+                                   (_buffer->count == 0) )
+                                 ? D_CONTAINER_STATUS_OK
+                                 : D_CONTAINER_STATUS_NO);
 }
 
 /*
@@ -3404,19 +4056,30 @@ d_text_buffer_to_cstring
 
 Parameter(s):
   _buffer: the text buffer to operate on; must not be NULL.
+  _out:    receives the result; must not be NULL.
 Return:
-  A newly allocated null-terminated string, or NULL on failure.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the new null-terminated
+  string; NULL_ARGUMENT if _buffer or _out is NULL; NO_MEMORY if an
+  allocation fails; OVERFLOW if a size computed from a count does not fit. On
+  a failure, *_out is NULL.
 */
-char* d_text_buffer_to_cstring(
-    const struct dj_text_buffer* _buffer
+dj_container_status_t d_text_buffer_to_cstring(
+    const struct dj_text_buffer* _buffer,
+    char**                       _out
 )
 {
     char* result;
 
-    if ( (!_buffer) ||
-         (!_buffer->data) )
+    if (!_out)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    if (!_buffer)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
     size_t bytes = 0;
@@ -3424,7 +4087,7 @@ char* d_text_buffer_to_cstring(
     // the count is below the capacity; a sum that wraps means a corrupt count
     if (d_ckd_add(&bytes, _buffer->count, 1))
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
     result = malloc(bytes);
@@ -3432,14 +4095,20 @@ char* d_text_buffer_to_cstring(
     // ensure that memory allocation was successful
     if (!result)
     {
-        return NULL;
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
-    d_memcpy(result, _buffer->data, _buffer->count);
+    // a buffer without storage gives the empty string
+    if (_buffer->count > 0)
+    {
+        d_memcpy(result, _buffer->data, _buffer->count);
+    }
 
     result[_buffer->count] = '\0';
 
-    return result;
+    *_out = result;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -3451,27 +4120,44 @@ Parameter(s):
   _destination:      the destination buffer to write into.
   _destination_size: the size of the destination buffer in bytes.
 Return:
-  A boolean value indicating success.
+  D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _source or _destination is NULL;
+  INDEX_RANGE if an index or a range is past the end.
 */
-bool d_text_buffer_copy_to_buffer(
+dj_container_status_t d_text_buffer_copy_to_buffer(
     const struct dj_text_buffer* _source,
     char*                        _destination,
     size_t                       _destination_size
 )
 {
-    if ( (!_source)               ||
-         (!_source->data)         ||
-         (!_destination)          ||
-         (_destination_size == 0) ||
-         (_source->count + 1 > _destination_size) )
+    if (!_source)
     {
-        return D_FAILURE;
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    d_memcpy(_destination, _source->data, _source->count);
+    if (!_destination)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // no room even for the terminator
+    if (_destination_size == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
+    }
+
+    if (_source->count + 1 > _destination_size)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
+    }
+
+    // a buffer without storage copies the empty string
+    if (_source->count > 0)
+    {
+        d_memcpy(_destination, _source->data, _source->count);
+    }
     _destination[_source->count] = '\0';
 
-    return D_SUCCESS;
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -3531,17 +4217,37 @@ d_text_buffer_to_d_string
 
 Parameter(s):
   _buffer: the text buffer to operate on; must not be NULL.
+  _out:    receives the result; must not be NULL.
 Return:
-  A newly allocated dj_string, or NULL on failure.
+  D_CONTAINER_STATUS_OK, with *_out pointing to the new dj_string;
+  NULL_ARGUMENT if _buffer or _out is NULL; NO_MEMORY if an allocation fails.
+  On a failure, *_out is NULL.
 */
-struct dj_string* d_text_buffer_to_d_string(
-    const struct dj_text_buffer* _buffer
+dj_container_status_t d_text_buffer_to_d_string(
+    const struct dj_text_buffer* _buffer,
+    struct dj_string**           _out
 )
 {
-    return ( (_buffer) &&
-             (_buffer->data) )
-        ? d_string_new_from_buffer(_buffer->data, _buffer->count)
-        : NULL;
+    if (!_out)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    *_out = NULL;
+
+    if (!_buffer)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // a buffer without storage holds the empty text
+    *_out = (_buffer->data)
+            ? d_string_new_from_buffer(_buffer->data, _buffer->count)
+            : d_string_new();
+
+    return d_container_status_of((*_out)
+                                 ? D_CONTAINER_STATUS_OK
+                                 : D_CONTAINER_STATUS_NO_MEMORY);
 }
 
 // ----------------------------------------------------------------------------

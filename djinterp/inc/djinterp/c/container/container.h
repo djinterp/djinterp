@@ -2,10 +2,11 @@
 * djinterp [c][container]                                            container.h
 *
 *   The root of the C container module: its configuration
-* (djinterp/config/c/container/cfg_container.h) and the merge-conflict flags
-* its maps and registries share. Each container has its own header, under array/,
-* buffer/, map/, node/, registry/, stack/, table/, tree/ and vector/, and is
-* included by name where it is used.
+* (djinterp/config/c/container/cfg_container.h), the merge-conflict flags
+* its maps and registries share, and how a batch that fails partway ends.
+* Each container has its own header, under array/, buffer/, map/, node/,
+* registry/, stack/, table/, tree/ and vector/, and is included by name where
+* it is used.
 *   Thread safety: no function in the module keeps state of its own. Each
 * container is its caller's to synchronise; circular_array_mtx.h is the
 * circular array with a lock of its own.
@@ -49,6 +50,19 @@ enum dj_merge_conflict_flag
     D_MERGE_CONFLICT_FLAG_IGNORE    = 0x00,
     D_MERGE_CONFLICT_FLAG_OVERWRITE,
     D_MERGE_CONFLICT_FLAG_KEEP_BOTH
+};
+
+// dj_container_batch
+//   enum: how a batch that fails partway ends, chosen per call. DEFAULT
+// defers to the container (a registry's batch flags), then to the knob
+// D_CFG_CONTAINER_BATCH_ATOMIC; ATOMIC checks the whole batch before adding
+// any of it, so a failure changes nothing; PARTIAL adds one at a time and
+// keeps what was added before the first failure.
+enum dj_container_batch
+{
+    D_CONTAINER_BATCH_DEFAULT = 0,
+    D_CONTAINER_BATCH_ATOMIC,
+    D_CONTAINER_BATCH_PARTIAL
 };
 
 

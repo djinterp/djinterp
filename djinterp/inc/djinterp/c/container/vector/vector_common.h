@@ -28,6 +28,7 @@
 #include "../../memory/dmemory.h"
 #include "../container.h"
 #include "../array/array_common.h"
+#include "../container_codes.h"  // dj_container_status_t
 
 
 #ifndef D_VECTOR_DEFAULT_CAPACITY
@@ -133,14 +134,14 @@
 // initialization functions
 // I.    creation and initialization
 // I.    creation and initialization
-bool d_vector_common_init(
+dj_container_status_t d_vector_common_init(
     void**  _elements,
     size_t* _count,
     size_t* _capacity,
     size_t  _element_size,
     size_t  _initial_capacity
 );
-bool d_vector_common_init_from_array(
+dj_container_status_t d_vector_common_init_from_array(
     void**      _elements,
     size_t*     _count,
     size_t*     _capacity,
@@ -148,7 +149,7 @@ bool d_vector_common_init_from_array(
     const void* _source,
     size_t      _source_count
 );
-bool d_vector_common_init_from_args(
+dj_container_status_t d_vector_common_init_from_args(
     void**  _elements,
     size_t* _count,
     size_t* _capacity,
@@ -156,7 +157,7 @@ bool d_vector_common_init_from_args(
     size_t  _arg_count,
     va_list _args
 );
-bool d_vector_common_init_copy(
+dj_container_status_t d_vector_common_init_copy(
     void**      _elements,
     size_t*     _count,
     size_t*     _capacity,
@@ -165,7 +166,7 @@ bool d_vector_common_init_copy(
     size_t      _source_count,
     size_t      _source_capacity
 );
-bool d_vector_common_init_fill(
+dj_container_status_t d_vector_common_init_fill(
     void**      _elements,
     size_t*     _count,
     size_t*     _capacity,
@@ -175,53 +176,57 @@ bool d_vector_common_init_fill(
 );
 
 // II.   element access
-bool d_vector_common_push_back(
+dj_container_status_t d_vector_common_push_back(
     void**      _elements,
     size_t*     _count,
     size_t*     _capacity,
     size_t      _element_size,
     const void* _value
 );
-bool d_vector_common_push_front(
+dj_container_status_t d_vector_common_push_front(
     void**      _elements,
     size_t*     _count,
     size_t*     _capacity,
     size_t      _element_size,
     const void* _value
 );
-bool d_vector_common_pop_back(
+dj_container_status_t d_vector_common_pop_back(
     void*   _elements,
     size_t* _count,
     size_t  _element_size,
     void*   _out_value
 );
-bool d_vector_common_pop_front(
+dj_container_status_t d_vector_common_pop_front(
     void*   _elements,
     size_t* _count,
     size_t  _element_size,
     void*   _out_value
 );
-void* d_vector_common_at(
+dj_container_status_t d_vector_common_at(
     const void* _elements,
     size_t      _count,
     size_t      _element_size,
-    dj_index    _index
+    dj_index    _index,
+    void**      _out
 );
-void* d_vector_common_front(
-    const void* _elements,
-    size_t      _count
-);
-void* d_vector_common_back(
+dj_container_status_t d_vector_common_front(
     const void* _elements,
     size_t      _count,
-    size_t      _element_size
+    void**      _out
 );
-void* d_vector_common_data(
-    const void* _elements
+dj_container_status_t d_vector_common_back(
+    const void* _elements,
+    size_t      _count,
+    size_t      _element_size,
+    void**      _out
+);
+dj_container_status_t d_vector_common_data(
+    const void* _elements,
+    void**      _out
 );
 
 // III.  insertion and removal
-bool d_vector_common_insert_element(
+dj_container_status_t d_vector_common_insert_element(
     void**      _destination,
     size_t*     _count,
     size_t*     _capacity,
@@ -229,7 +234,7 @@ bool d_vector_common_insert_element(
     dj_index    _index,
     const void* _value
 );
-bool d_vector_common_insert_elements(
+dj_container_status_t d_vector_common_insert_elements(
     void**      _destination,
     size_t*     _count,
     size_t*     _capacity,
@@ -238,27 +243,27 @@ bool d_vector_common_insert_elements(
     const void* _source,
     size_t      _source_count
 );
-bool d_vector_common_erase(
+dj_container_status_t d_vector_common_erase(
     void*    _destination,
     size_t*  _count,
     size_t   _element_size,
     dj_index _index
 );
-bool d_vector_common_erase_range(
+dj_container_status_t d_vector_common_erase_range(
     void*    _destination,
     size_t*  _count,
     size_t   _element_size,
     dj_index _start,
     dj_index _end
 );
-bool d_vector_common_append_element(
+dj_container_status_t d_vector_common_append_element(
     void**      _destination,
     size_t*     _count,
     size_t*     _capacity,
     size_t      _element_size,
     const void* _element
 );
-bool d_vector_common_append_elements(
+dj_container_status_t d_vector_common_append_elements(
     void**      _destination,
     size_t*     _count,
     size_t*     _capacity,
@@ -266,14 +271,14 @@ bool d_vector_common_append_elements(
     const void* _source,
     size_t      _source_count
 );
-bool d_vector_common_prepend_element(
+dj_container_status_t d_vector_common_prepend_element(
     void**      _destination,
     size_t*     _count,
     size_t*     _capacity,
     size_t      _element_size,
     const void* _element
 );
-bool d_vector_common_prepend_elements(
+dj_container_status_t d_vector_common_prepend_elements(
     void**      _destination,
     size_t*     _count,
     size_t*     _capacity,
@@ -283,17 +288,17 @@ bool d_vector_common_prepend_elements(
 );
 
 // IV.   capacity and state queries
-bool d_vector_common_ensure_capacity(
+dj_container_status_t d_vector_common_ensure_capacity(
     void**  _elements,
     size_t  _count,
     size_t* _capacity,
     size_t  _element_size,
     size_t  _required
 );
-bool d_vector_common_is_empty(
+dj_container_status_t d_vector_common_is_empty(
     size_t _count
 );
-bool d_vector_common_is_full(
+dj_container_status_t d_vector_common_is_full(
     size_t _count,
     size_t _capacity
 );
@@ -305,7 +310,7 @@ size_t d_vector_common_capacity(
 );
 
 // V.    mutation and reordering
-bool d_vector_common_reserve(
+dj_container_status_t d_vector_common_reserve(
     void**  _elements,
     size_t  _count,
     size_t* _capacity,
@@ -316,26 +321,26 @@ size_t d_vector_common_next_capacity(
     size_t _current,
     size_t _element_size
 );
-bool d_vector_common_grow(
+dj_container_status_t d_vector_common_grow(
     void**  _elements,
     size_t  _count,
     size_t* _capacity,
     size_t  _element_size
 );
-bool d_vector_common_maybe_shrink(
+dj_container_status_t d_vector_common_maybe_shrink(
     void**  _elements,
     size_t  _count,
     size_t* _capacity,
     size_t  _element_size
 );
-bool d_vector_common_resize(
+dj_container_status_t d_vector_common_resize(
     void**  _elements,
     size_t* _count,
     size_t* _capacity,
     size_t  _element_size,
     size_t  _new_count
 );
-bool d_vector_common_resize_fill(
+dj_container_status_t d_vector_common_resize_fill(
     void**      _elements,
     size_t*     _count,
     size_t*     _capacity,
@@ -343,7 +348,7 @@ bool d_vector_common_resize_fill(
     size_t      _new_count,
     const void* _fill_value
 );
-bool d_vector_common_swap(
+dj_container_status_t d_vector_common_swap(
     void*    _elements,
     size_t   _count,
     size_t   _element_size,
@@ -352,13 +357,13 @@ bool d_vector_common_swap(
 );
 
 // VI.   conversion and reporting
-bool d_vector_common_shrink_to_fit(
+dj_container_status_t d_vector_common_shrink_to_fit(
     void**  _elements,
     size_t  _count,
     size_t* _capacity,
     size_t  _element_size
 );
-bool d_vector_common_copy_to(
+dj_container_status_t d_vector_common_copy_to(
     const void* _source,
     size_t      _count,
     size_t      _element_size,

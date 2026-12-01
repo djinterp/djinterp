@@ -39,13 +39,13 @@ bool d_tests_buffer_common_get_element(
     // test 1: NULL elements should return NULL
     result = D_TEST_CHECK_MSG(_suite,
                               "get_element_null",
-                              d_buffer_common_get_element(NULL, 5, sizeof(int), 0) == NULL,
+                              d_container_code(d_buffer_common_get_element(NULL, 5, sizeof(int), 0, &got)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL elements should return NULL") && result;
 
     // test 2: zero element_size should return NULL
     result = D_TEST_CHECK_MSG(_suite,
                               "get_element_zero_size",
-                              d_buffer_common_get_element(source, 5, 0, 0) == NULL,
+                              d_container_code(d_buffer_common_get_element(source, 5, 0, 0, &got)) == D_CONTAINER_STATUS_INVALID_ARGUMENT,
                               "Zero element_size should return NULL") && result;
 
     // initialize test buffer
@@ -60,28 +60,28 @@ bool d_tests_buffer_common_get_element(
         // test 3: out-of-bounds index returns NULL
         result = D_TEST_CHECK_MSG(_suite,
                                   "get_element_oob",
-                                  d_buffer_common_get_element(elements, count, sizeof(int), 5) == NULL,
+                                  d_container_code(d_buffer_common_get_element(elements, count, sizeof(int), 5, &got)) == D_CONTAINER_STATUS_INDEX_RANGE,
                                   "Out-of-bounds index should return NULL") && result;
 
         // test 4: get first element
-        got = d_buffer_common_get_element(elements, count,
-                                           sizeof(int), 0);
+        (void)d_buffer_common_get_element(elements, count,
+                                           sizeof(int), 0, &got);
         result = D_TEST_CHECK_MSG(_suite,
                                   "get_element_first",
                                   got != NULL && *(int*)got == 10,
                                   "First element should be 10") && result;
 
         // test 5: get middle element
-        got = d_buffer_common_get_element(elements, count,
-                                           sizeof(int), 2);
+        (void)d_buffer_common_get_element(elements, count,
+                                           sizeof(int), 2, &got);
         result = D_TEST_CHECK_MSG(_suite,
                                   "get_element_middle",
                                   got != NULL && *(int*)got == 30,
                                   "Middle element should be 30") && result;
 
         // test 6: get last element
-        got = d_buffer_common_get_element(elements, count,
-                                           sizeof(int), 4);
+        (void)d_buffer_common_get_element(elements, count,
+                                           sizeof(int), 4, &got);
         result = D_TEST_CHECK_MSG(_suite,
                                   "get_element_last",
                                   got != NULL && *(int*)got == 50,
@@ -123,19 +123,19 @@ bool d_tests_buffer_common_set_element(
     new_val = 99;
     result  = D_TEST_CHECK_MSG(_suite,
                                "set_element_null_elements",
-                               d_buffer_common_set_element(NULL, 3, sizeof(int), 0, &new_val) == false,
+                               d_container_code(d_buffer_common_set_element(NULL, 3, sizeof(int), 0, &new_val)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL elements should return false") && result;
 
     // test 2: NULL value should fail
     result = D_TEST_CHECK_MSG(_suite,
                               "set_element_null_value",
-                              d_buffer_common_set_element(source, 3, sizeof(int), 0, NULL) == false,
+                              d_container_code(d_buffer_common_set_element(source, 3, sizeof(int), 0, NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL value should return false") && result;
 
     // test 3: zero element_size should fail
     result = D_TEST_CHECK_MSG(_suite,
                               "set_element_zero_size",
-                              d_buffer_common_set_element(source, 3, 0, 0, &new_val) == false,
+                              d_container_code(d_buffer_common_set_element(source, 3, 0, 0, &new_val)) == D_CONTAINER_STATUS_INVALID_ARGUMENT,
                               "Zero element_size should return false") && result;
 
     // initialize test buffer
@@ -150,14 +150,14 @@ bool d_tests_buffer_common_set_element(
         // test 4: out-of-bounds index should fail
         result = D_TEST_CHECK_MSG(_suite,
                                   "set_element_oob",
-                                  d_buffer_common_set_element(elements, count, sizeof(int), 3, &new_val) == false,
+                                  d_container_code(d_buffer_common_set_element(elements, count, sizeof(int), 3, &new_val)) == D_CONTAINER_STATUS_INDEX_RANGE,
                                   "Out-of-bounds index should return false") && result;
 
         // test 5: successful set
         new_val = 999;
         result  = D_TEST_CHECK_MSG(_suite,
                                    "set_element_success",
-                                   d_buffer_common_set_element(elements, count, sizeof(int), 1, &new_val) == true,
+                                   d_container_ok(d_buffer_common_set_element(elements, count, sizeof(int), 1, &new_val)),
                                    "Set element should succeed") && result;
 
         result = D_TEST_CHECK_MSG(_suite,
@@ -197,6 +197,7 @@ bool d_tests_buffer_common_peek_front(
     size_t capacity;
     int    source[3] = {11, 22, 33};
     void*  front;
+    void*  got;
 
     d_test_suite_test(_suite, "buffer_common_peek_front");
 
@@ -205,19 +206,19 @@ bool d_tests_buffer_common_peek_front(
     // test 1: NULL elements
     result = D_TEST_CHECK_MSG(_suite,
                               "peek_front_null",
-                              d_buffer_common_peek_front(NULL, 3, sizeof(int)) == NULL,
+                              d_container_code(d_buffer_common_peek_front(NULL, 3, sizeof(int), &got)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL elements should return NULL") && result;
 
     // test 2: zero count
     result = D_TEST_CHECK_MSG(_suite,
                               "peek_front_zero_count",
-                              d_buffer_common_peek_front(source, 0, sizeof(int)) == NULL,
+                              d_container_code(d_buffer_common_peek_front(source, 0, sizeof(int), &got)) == D_CONTAINER_STATUS_EMPTY,
                               "Zero count should return NULL") && result;
 
     // test 3: zero element_size
     result = D_TEST_CHECK_MSG(_suite,
                               "peek_front_zero_size",
-                              d_buffer_common_peek_front(source, 3, 0) == NULL,
+                              d_container_code(d_buffer_common_peek_front(source, 3, 0, &got)) == D_CONTAINER_STATUS_INVALID_ARGUMENT,
                               "Zero element_size should return NULL") && result;
 
     // initialize test buffer
@@ -230,8 +231,8 @@ bool d_tests_buffer_common_peek_front(
     if (elements)
     {
         // test 4: successful peek
-        front = d_buffer_common_peek_front(elements, count,
-                                            sizeof(int));
+        (void)d_buffer_common_peek_front(elements, count,
+                                            sizeof(int), &front);
         result = D_TEST_CHECK_MSG(_suite,
                                   "peek_front_success",
                                   front != NULL && *(int*)front == 11,
@@ -263,6 +264,7 @@ bool d_tests_buffer_common_peek_back(
     size_t capacity;
     int    source[3] = {11, 22, 33};
     void*  back;
+    void*  got;
 
     d_test_suite_test(_suite, "buffer_common_peek_back");
 
@@ -271,19 +273,19 @@ bool d_tests_buffer_common_peek_back(
     // test 1: NULL elements
     result = D_TEST_CHECK_MSG(_suite,
                               "peek_back_null",
-                              d_buffer_common_peek_back(NULL, 3, sizeof(int)) == NULL,
+                              d_container_code(d_buffer_common_peek_back(NULL, 3, sizeof(int), &got)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                               "NULL elements should return NULL") && result;
 
     // test 2: zero count
     result = D_TEST_CHECK_MSG(_suite,
                               "peek_back_zero_count",
-                              d_buffer_common_peek_back(source, 0, sizeof(int)) == NULL,
+                              d_container_code(d_buffer_common_peek_back(source, 0, sizeof(int), &got)) == D_CONTAINER_STATUS_EMPTY,
                               "Zero count should return NULL") && result;
 
     // test 3: zero element_size
     result = D_TEST_CHECK_MSG(_suite,
                               "peek_back_zero_size",
-                              d_buffer_common_peek_back(source, 3, 0) == NULL,
+                              d_container_code(d_buffer_common_peek_back(source, 3, 0, &got)) == D_CONTAINER_STATUS_INVALID_ARGUMENT,
                               "Zero element_size should return NULL") && result;
 
     // initialize test buffer
@@ -296,8 +298,8 @@ bool d_tests_buffer_common_peek_back(
     if (elements)
     {
         // test 4: successful peek
-        back = d_buffer_common_peek_back(elements, count,
-                                          sizeof(int));
+        (void)d_buffer_common_peek_back(elements, count,
+                                          sizeof(int), &back);
         result = D_TEST_CHECK_MSG(_suite,
                                   "peek_back_success",
                                   back != NULL && *(int*)back == 33,

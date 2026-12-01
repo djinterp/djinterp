@@ -31,8 +31,8 @@ bool d_tests_text_buffer_compare(
 
     d_test_suite_test(_suite, "text_buffer_compare");
 
-    buf1 = d_text_buffer_new_from_string("abc");
-    buf2 = d_text_buffer_new_from_string("abc");
+    (void)d_text_buffer_new_from_string("abc", &buf1);
+    (void)d_text_buffer_new_from_string("abc", &buf2);
 
     if (buf1 && buf2)
     {
@@ -45,7 +45,7 @@ bool d_tests_text_buffer_compare(
         d_text_buffer_free(buf2);
 
         // test 2: buf1 < "abd"
-        buf2 = d_text_buffer_new_from_string("abd");
+        (void)d_text_buffer_new_from_string("abd", &buf2);
 
         if (buf2)
         {
@@ -64,7 +64,7 @@ bool d_tests_text_buffer_compare(
         }
 
         // test 4: shorter vs longer
-        buf2 = d_text_buffer_new_from_string("abcdef");
+        (void)d_text_buffer_new_from_string("abcdef", &buf2);
 
         if (buf2)
         {
@@ -103,7 +103,7 @@ bool d_tests_text_buffer_compare_string(
 
     d_test_suite_test(_suite, "text_buffer_compare_string");
 
-    buffer = d_text_buffer_new_from_string("hello");
+    (void)d_text_buffer_new_from_string("hello", &buffer);
 
     if (buffer)
     {
@@ -149,8 +149,8 @@ bool d_tests_text_buffer_compare_n(
 
     d_test_suite_test(_suite, "text_buffer_compare_n");
 
-    buf1 = d_text_buffer_new_from_string("abcXYZ");
-    buf2 = d_text_buffer_new_from_string("abc123");
+    (void)d_text_buffer_new_from_string("abcXYZ", &buf1);
+    (void)d_text_buffer_new_from_string("abc123", &buf2);
 
     if ( (buf1) &&
          (buf2) )
@@ -206,11 +206,11 @@ bool d_tests_text_buffer_equals(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "equals_null_null",
-                              d_text_buffer_equals(NULL, NULL) == true,
+                              d_container_yes(d_text_buffer_equals(NULL, NULL)),
                               "NULL == NULL should return true") && result;
 
-    buf1 = d_text_buffer_new_from_string("test");
-    buf2 = d_text_buffer_new_from_string("test");
+    (void)d_text_buffer_new_from_string("test", &buf1);
+    (void)d_text_buffer_new_from_string("test", &buf2);
 
     if ( (buf1) &&
          (buf2) )
@@ -218,25 +218,25 @@ bool d_tests_text_buffer_equals(
         // test 2: equal
         result = D_TEST_CHECK_MSG(_suite,
                                   "equals_match",
-                                  d_text_buffer_equals(buf1, buf2) == true,
+                                  d_container_yes(d_text_buffer_equals(buf1, buf2)),
                                   "Equal buffers should return true") && result;
 
         // test 3: same pointer
         result = D_TEST_CHECK_MSG(_suite,
                                   "equals_same_ptr",
-                                  d_text_buffer_equals(buf1, buf1) == true,
+                                  d_container_yes(d_text_buffer_equals(buf1, buf1)),
                                   "Same pointer should return true") && result;
 
         d_text_buffer_free(buf2);
 
         // test 4: different
-        buf2 = d_text_buffer_new_from_string("other");
+        (void)d_text_buffer_new_from_string("other", &buf2);
 
         if (buf2)
         {
             result = D_TEST_CHECK_MSG(_suite,
                                       "equals_differ",
-                                      d_text_buffer_equals(buf1, buf2) == false,
+                                      !d_container_yes(d_text_buffer_equals(buf1, buf2)),
                                       "Different buffers should return false") && result;
 
             d_text_buffer_free(buf2);
@@ -272,29 +272,29 @@ bool d_tests_text_buffer_equals_string(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "equals_str_null_buf",
-                              d_text_buffer_equals_string(NULL, "test") == false,
-                              "NULL buffer should return false") && result;
+                              d_container_code(d_text_buffer_equals_string(NULL, "test")) == D_CONTAINER_STATUS_NO,
+                              "NULL buffer should not equal a string") && result;
 
-    buffer = d_text_buffer_new_from_string("Hello");
+    (void)d_text_buffer_new_from_string("Hello", &buffer);
 
     if (buffer)
     {
         // test 2: matching
         result = D_TEST_CHECK_MSG(_suite,
                                   "equals_str_match",
-                                  d_text_buffer_equals_string(buffer, "Hello") == true,
+                                  d_container_yes(d_text_buffer_equals_string(buffer, "Hello")),
                                   "Matching string should return true") && result;
 
         // test 3: non-matching
         result = D_TEST_CHECK_MSG(_suite,
                                   "equals_str_no_match",
-                                  d_text_buffer_equals_string(buffer, "World") == false,
+                                  d_container_code(d_text_buffer_equals_string(buffer, "World")) == D_CONTAINER_STATUS_NO,
                                   "Non-matching should return false") && result;
 
         // test 4: different length
         result = D_TEST_CHECK_MSG(_suite,
                                   "equals_str_diff_len",
-                                  d_text_buffer_equals_string(buffer, "Hell") == false,
+                                  d_container_code(d_text_buffer_equals_string(buffer, "Hell")) == D_CONTAINER_STATUS_NO,
                                   "Different length should return false") && result;
 
         d_text_buffer_free(buffer);
