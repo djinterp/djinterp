@@ -1,0 +1,777 @@
+/*******************************************************************************
+* djinterp [c][wasm]                                                     stdio.c
+*
+* Formatting, and the two streams, for a wasm32 build.
+*   One formatter serves both. Into a string, it writes what fits and counts
+* the rest; into a stream, it fills a small buffer and drains it to the
+* stream whenever it is full. Integers, text and characters are converted
+* here; a real goes to the host, whose formatting is exact.
+*   A stream writes through the host's d_host_write and holds nothing back.
+*
+*
+* path:      /src/djinterp/c/modules/wasm/libc/stdio.c
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
+*                                                            revised: 2026.11.18
+*******************************************************************************/
+
+#include <stdio.h>      // corresponding header
+#include <ctype.h>      // isdigit
+#include <errno.h>      // errno, EBADF, EINVAL, ENOSPC
+#include <stdarg.h>     // va_list, va_arg, va_copy
+#include <stddef.h>     // size_t, NULL
+#include <stdint.h>     // int32_t, uint32_t
+#include <stdlib.h>     // malloc, free
+#include <string.h>     // strlen
+#include <sys/types.h>  // ssize_t
+#include "internal.h"   // d_host_write, gt_host_format_real, d_libc_write
+
+
+//==============================================================================
+// 1.  THE STREAMS
+//==============================================================================
+
+// the most bytes one d_host_write is given, so its count fits its int32_t
+#define D_LIBC_WRITE_MAX 0x40000000u
+
+struct dj_libc_stream
+{
+    int32_t handle;  // the host's stream: 1 standard output, 2 standard error
+    int     error;   // set by a write the host could not take, until clearerr
+};
+
+static FILE g_stdout = { 1, 0 };
+static FILE g_stderr = { 2, 0 };
+
+FILE* const stdout = &g_stdout;
+FILE* const stderr = &g_stderr;
+
+/*
+d_libc_write
+  Writes _size bytes to _stream through the host, in parts the host's count
+can hold, and returns how many it took. When it took fewer, the stream's
+error is set, and errno says why: ENOSPC when the host had nowhere to put
+the rest, EBADF when it has no such stream (or there is none).
+*/
+size_t
+d_libc_write(FILE* _stream, const void* _bytes, size_t _size)
+{
+    const unsigned char* bytes = (const unsigned char*)_bytes;
+    size_t               done  = 0u;
+
+    if (_stream == NULL)
+    {
+        errno = EBADF;
+
+        return 0u;
+    }
+
+    while (done < _size)
+    {
+        const uint32_t part = (_size - done > D_LIBC_WRITE_MAX)
+                                  ? D_LIBC_WRITE_MAX
+                                  : (uint32_t)(_size - done);
+        const int32_t  took = d_host_write(_stream->handle, bytes + done,
+                                           part);
+
+        if (took < 0)
+        {
+            errno          = EBADF;
+            _stream->error = 1;
+
+            break;
+        }
+
+        // a host that says it took more than it was given took it all
+        done += ((uint32_t)took < part) ? (uint32_t)took : part;
+
+        if ((uint32_t)took < part)
+        {
+            errno          = ENOSPC;
+            _stream->error = 1;
+
+            break;
+        }
+    }
+
+    return done;
+}
+
+int
+fputc(int _c, FILE* _stream)
+{
+    const unsigned char c = (unsigned char)_c;
+
+    return (d_libc_write(_stream, &c, 1u) == 1u) ? (int)c : EOF;
+}
+
+int putc(int _c, FILE* _stream) { return fputc(_c, _stream); }
+int putchar(int _c)             { return fputc(_c, stdout); }
+
+int
+fputs(const char* _text, FILE* _stream)
+{
+    const size_t size = strlen(_text);
+
+    return (d_libc_write(_stream, _text, size) == size) ? 0 : EOF;
+}
+
+int
+puts(const char* _text)
+{
+    return ( (fputs(_text, stdout) == 0) &&
+             (fputc('\n', stdout) == '\n') ) ? 0 : EOF;
+}
+
+size_t
+fwrite(const void* _data, size_t _size, size_t _count, FILE* _stream)
+{
+    if ( (_size == 0u) ||
+         (_count == 0u) )
+    {
+        return 0u;
+    }
+
+    // more than memory holds: no such data can have been given
+    if (_count > (size_t)-1 / _size)
+    {
+        errno = EINVAL;
+
+        if (_stream != NULL)
+        {
+            _stream->error = 1;
+        }
+
+        return 0u;
+    }
+
+    return d_libc_write(_stream, _data, _size * _count) / _size;
+}
+
+// nothing is held back, so there is nothing to flush
+int
+fflush(FILE* _stream)
+{
+    (void)_stream;
+
+    return 0;
+}
+
+int
+ferror(FILE* _stream)
+{
+    return (_stream != NULL) && _stream->error;
+}
+
+void
+clearerr(FILE* _stream)
+{
+    if (_stream != NULL)
+    {
+        _stream->error = 0;
+    }
+
+    return;
+}
+
+
+//==============================================================================
+// 2.  THE FORMATTER
+//==============================================================================
+
+// where the formatter's text goes: a string, or a stream through a buffer
+struct dj_libc_out
+{
+    char*  buffer;    // the string, or the stream's buffer
+    size_t capacity;  // the buffer's size
+    size_t length;    // the text's length: written, or that would have been
+    FILE*  stream;    // NULL for a string
+    size_t held;      // for a stream: the bytes in the buffer, not yet written
+    int    failed;    // for a stream: a write fell short
+};
+
+// one conversion's specification
+struct dj_libc_spec
+{
+    int  left;       // the flag '-'
+    int  plus;       // '+'
+    int  space;      // ' '
+    int  alt;        // '#'
+    int  zero;       // '0'
+    int  width;      // 0 when none is given
+    int  precision;  // -1 when none is given
+    int  length;     // -2 char, -1 short, 0 int, 1 long, 2 long long,
+                     // 3 size_t
+    char conv;       // the conversion's character
+};
+
+// writes the buffer's bytes to the stream, unless a write already failed
+static void
+d_libc_drain(struct dj_libc_out* _out)
+{
+    if ( (_out->held > 0u) &&
+         (!_out->failed) &&
+         (d_libc_write(_out->stream, _out->buffer, _out->held) !=
+              _out->held) )
+    {
+        _out->failed = 1;
+    }
+
+    _out->held = 0u;
+
+    return;
+}
+
+static void
+d_libc_put(struct dj_libc_out* _out, char _c)
+{
+    if (_out->stream == NULL)
+    {
+        if (_out->length + 1u < _out->capacity)
+        {
+            _out->buffer[_out->length] = _c;
+        }
+    }
+    else
+    {
+        if (_out->held == _out->capacity)
+        {
+            d_libc_drain(_out);
+        }
+
+        _out->buffer[_out->held] = _c;
+        ++_out->held;
+    }
+
+    ++_out->length;
+
+    return;
+}
+
+static void
+d_libc_put_n(struct dj_libc_out* _out, char _c, int _count)
+{
+    for (int i = 0; i < _count; ++i)
+    {
+        d_libc_put(_out, _c);
+    }
+
+    return;
+}
+
+/*
+d_libc_emit
+  Writes one converted field: its sign or prefix, then the zeros a precision
+asks for, then its digits, padded to the width. A '0' flag pads with zeros
+between the prefix and the digits, as printf does, and '-' pads with spaces
+on the right instead.
+*/
+static void
+d_libc_emit(struct dj_libc_out*        _out,
+            const struct dj_libc_spec* _spec,
+            const char*                _prefix,
+            int                        _zeros,
+            const char*                _body,
+            int                        _body_length,
+            int                        _zero_pad)
+{
+    const int prefix_length = (int)strlen(_prefix);
+    const int used          = prefix_length + _zeros + _body_length;
+    const int pad           = (_spec->width > used) ? _spec->width - used : 0;
+
+    if ( (!_spec->left) &&
+         (!_zero_pad) )
+    {
+        d_libc_put_n(_out, ' ', pad);
+    }
+
+    for (int i = 0; i < prefix_length; ++i)
+    {
+        d_libc_put(_out, _prefix[i]);
+    }
+
+    if ( (!_spec->left) &&
+         _zero_pad )
+    {
+        d_libc_put_n(_out, '0', pad);
+    }
+
+    d_libc_put_n(_out, '0', _zeros);
+
+    for (int i = 0; i < _body_length; ++i)
+    {
+        d_libc_put(_out, _body[i]);
+    }
+
+    if (_spec->left)
+    {
+        d_libc_put_n(_out, ' ', pad);
+    }
+
+    return;
+}
+
+/*
+d_libc_read_spec
+  Reads a conversion's specification from just past its '%' to its
+conversion character, taking a width or a precision of '*' from _args.
+Returns where the conversion character is ('\0' when the format ends first).
+*/
+static const char*
+d_libc_read_spec(const char*          _f,
+                 struct dj_libc_spec* _spec,
+                 va_list*             _args)
+{
+    // flags
+    for (;; ++_f)
+    {
+        if (*_f == '-')      { _spec->left  = 1; }
+        else if (*_f == '+') { _spec->plus  = 1; }
+        else if (*_f == ' ') { _spec->space = 1; }
+        else if (*_f == '#') { _spec->alt   = 1; }
+        else if (*_f == '0') { _spec->zero  = 1; }
+        else                 { break; }
+    }
+
+    if (*_f == '*')
+    {
+        _spec->width = va_arg(*_args, int);
+
+        if (_spec->width < 0)
+        {
+            _spec->left  = 1;
+            _spec->width = -_spec->width;
+        }
+
+        ++_f;
+    }
+    else
+    {
+        while (isdigit((unsigned char)*_f))
+        {
+            _spec->width = _spec->width * 10 + (*_f++ - '0');
+        }
+    }
+
+    if (*_f == '.')
+    {
+        ++_f;
+        _spec->precision = 0;
+
+        if (*_f == '*')
+        {
+            _spec->precision = va_arg(*_args, int);
+            ++_f;
+        }
+        else
+        {
+            while (isdigit((unsigned char)*_f))
+            {
+                _spec->precision = _spec->precision * 10 + (*_f++ - '0');
+            }
+        }
+    }
+
+    // the length: hh and h read an int, as printf's promotion leaves it,
+    // and convert it back
+    if ( (_f[0] == 'h') &&
+         (_f[1] == 'h') )
+    {
+        _spec->length  = -2;
+        _f            += 2;
+    }
+    else if (_f[0] == 'h')
+    {
+        _spec->length  = -1;
+        _f            += 1;
+    }
+    else if ( (_f[0] == 'l') &&
+              (_f[1] == 'l') )
+    {
+        _spec->length  = 2;
+        _f            += 2;
+    }
+    else if ( (_f[0] == 'l') ||
+              (_f[0] == 'L') )
+    {
+        _spec->length  = 1;
+        _f            += 1;
+    }
+    else if ( (_f[0] == 'z') ||
+              (_f[0] == 't') )
+    {
+        _spec->length  = 3;
+        _f            += 1;
+    }
+    else if (_f[0] == 'j')
+    {
+        _spec->length  = 2;
+        _f            += 1;
+    }
+
+    _spec->conv = *_f;
+
+    return _f;
+}
+
+// %s
+static void
+d_libc_convert_text(struct dj_libc_out*        _out,
+                    const struct dj_libc_spec* _spec,
+                    va_list*                   _args)
+{
+    const char* s      = va_arg(*_args, const char*);
+    int         length = 0;
+
+    if (s == NULL)
+    {
+        s = "(null)";
+    }
+
+    while ( (s[length] != '\0') &&
+            ( (_spec->precision < 0) ||
+              (length < _spec->precision) ) )
+    {
+        ++length;
+    }
+
+    d_libc_emit(_out, _spec, "", 0, s, length, 0);
+
+    return;
+}
+
+/*
+d_libc_convert_integer
+  %d and %i (signed), %u, %o, %x, %X and %p: the magnitude's digits in its
+base, after its sign or its 0x, with zeros to the precision. A precision of
+0 writes no digit for 0; '#' gives %o a leading 0, and %x and %X a 0x for
+all but 0.
+*/
+static void
+d_libc_convert_integer(struct dj_libc_out*        _out,
+                       const struct dj_libc_spec* _spec,
+                       va_list*                   _args)
+{
+    const char         conv      = _spec->conv;
+    const int          length    = _spec->length;
+    const int          is_signed = (conv == 'd') || (conv == 'i');
+    const char*        prefix    = "";
+    unsigned long long m         = 0u;
+
+    if (is_signed)
+    {
+        const long long v =
+            (length == 2)  ? va_arg(*_args, long long)
+          : (length == 1)  ? (long long)va_arg(*_args, long)
+          : (length == 3)  ? (long long)va_arg(*_args, ssize_t)
+          : (length == -1) ? (long long)(short)va_arg(*_args, int)
+          : (length == -2) ? (long long)(signed char)va_arg(*_args, int)
+                           : (long long)va_arg(*_args, int);
+
+        m      = (v < 0) ? (0u - (unsigned long long)v)
+                         : (unsigned long long)v;
+        prefix = (v < 0)        ? "-"
+               : _spec->plus  ? "+"
+               : _spec->space ? " "
+                              : "";
+    }
+    else
+    {
+        m = (conv == 'p')   ? (unsigned long long)(size_t)
+                                  va_arg(*_args, void*)
+          : (length == 2)   ? va_arg(*_args, unsigned long long)
+          : (length == 1)   ? (unsigned long long)
+                                  va_arg(*_args, unsigned long)
+          : (length == 3)   ? (unsigned long long)va_arg(*_args, size_t)
+          : (length == -1)  ? (unsigned long long)
+                                  (unsigned short)va_arg(*_args, unsigned int)
+          : (length == -2)  ? (unsigned long long)
+                                  (unsigned char)va_arg(*_args, unsigned int)
+                            : (unsigned long long)
+                                  va_arg(*_args, unsigned int);
+    }
+
+    const unsigned base = ( (conv == 'u') || is_signed ) ? 10u
+                        : (conv == 'o')                  ? 8u
+                                                         : 16u;
+    const char*    set  = (conv == 'X') ? "0123456789ABCDEF"
+                                        : "0123456789abcdef";
+
+    if ( (conv == 'p') ||
+         ( _spec->alt &&
+           (m != 0u) &&
+           (base == 16u) ) )
+    {
+        prefix = (conv == 'X') ? "0X" : "0x";
+    }
+
+    // the digits, last first, then turned
+    char tmp[24];
+    char digits[24];
+    int  t = 0;
+    int  n = 0;
+
+    while (m != 0u)
+    {
+        tmp[t++] = set[m % base];
+        m       /= base;
+    }
+
+    // 0 is the digit 0, unless the precision is 0
+    if ( (t == 0) &&
+         (_spec->precision != 0) )
+    {
+        tmp[t++] = '0';
+    }
+
+    while (t > 0)
+    {
+        digits[n++] = tmp[--t];
+    }
+
+    int zeros = (_spec->precision > n) ? _spec->precision - n : 0;
+
+    // '#' with %o: the first digit a 0
+    if ( _spec->alt &&
+         (conv == 'o') &&
+         (zeros == 0) &&
+         ( (n == 0) ||
+           (digits[0] != '0') ) )
+    {
+        zeros = 1;
+    }
+
+    d_libc_emit(_out, _spec, prefix, zeros, digits, n,
+                _spec->zero && (_spec->precision < 0));
+
+    return;
+}
+
+/*
+d_libc_convert_real
+  %f %F %e %E %g %G %a %A: the host writes the real, and its sign becomes
+the prefix, so that a '0' flag's zeros go after it. A text longer than the
+small buffer is asked for again in one that holds it; with no memory for
+one, what the small buffer holds is written.
+*/
+static void
+d_libc_convert_real(struct dj_libc_out*        _out,
+                    const struct dj_libc_spec* _spec,
+                    va_list*                   _args)
+{
+    const double v     = va_arg(*_args, double);
+    const int    flags = (_spec->plus ? 1 : 0) | (_spec->space ? 2 : 0) |
+                         (_spec->alt ? 4 : 0);
+    char         small[128];
+    char*        text  = small;
+    int          room  = (int)sizeof(small);
+    int          made  = gt_host_format_real(v, _spec->conv, _spec->precision,
+                                             flags, small, room);
+
+    if (made >= room)
+    {
+        char* const big = (char*)malloc((size_t)made + 1u);
+
+        if (big != NULL)
+        {
+            text = big;
+            room = made + 1;
+            made = gt_host_format_real(v, _spec->conv, _spec->precision,
+                                       flags, big, room);
+        }
+    }
+
+    made = (made < 0)    ? 0
+         : (made >= room) ? room - 1
+                          : made;
+
+    const char* prefix = "";
+    int         skip   = 0;
+
+    if ( (made > 0) &&
+         ( (text[0] == '-') ||
+           (text[0] == '+') ||
+           (text[0] == ' ') ) )
+    {
+        prefix = (text[0] == '-') ? "-"
+               : (text[0] == '+') ? "+"
+                                  : " ";
+        skip   = 1;
+    }
+
+    d_libc_emit(_out, _spec, prefix, 0, text + skip, made - skip,
+                _spec->zero && __builtin_isfinite(v));
+
+    if (text != small)
+    {
+        free(text);
+    }
+
+    return;
+}
+
+// the format, conversion by conversion, into _out
+static void
+d_libc_format(struct dj_libc_out* _out, const char* _format, va_list _args)
+{
+    va_list args;
+
+    va_copy(args, _args);
+
+    for (const char* f = _format; *f != '\0'; ++f)
+    {
+        if (*f != '%')
+        {
+            d_libc_put(_out, *f);
+
+            continue;
+        }
+
+        struct dj_libc_spec spec = { 0, 0, 0, 0, 0, 0, -1, 0, '\0' };
+
+        f = d_libc_read_spec(f + 1, &spec, &args);
+
+        if (spec.conv == '\0')
+        {
+            break;
+        }
+
+        switch (spec.conv)
+        {
+            case '%':
+                d_libc_put(_out, '%');
+                break;
+
+            case 'c':
+            {
+                const char c = (char)va_arg(args, int);
+
+                d_libc_emit(_out, &spec, "", 0, &c, 1, 0);
+                break;
+            }
+
+            case 's':
+                d_libc_convert_text(_out, &spec, &args);
+                break;
+
+            case 'd':
+            case 'i':
+            case 'u':
+            case 'o':
+            case 'x':
+            case 'X':
+            case 'p':
+                d_libc_convert_integer(_out, &spec, &args);
+                break;
+
+            case 'f':
+            case 'F':
+            case 'e':
+            case 'E':
+            case 'g':
+            case 'G':
+            case 'a':
+            case 'A':
+                d_libc_convert_real(_out, &spec, &args);
+                break;
+
+            default:
+                // an unknown conversion is written as it stands
+                d_libc_put(_out, '%');
+                d_libc_put(_out, spec.conv);
+                break;
+        }
+    }
+
+    va_end(args);
+
+    return;
+}
+
+
+//==============================================================================
+// 3.  INTO A STRING, AND TO A STREAM
+//==============================================================================
+
+int
+vsnprintf(char* _buffer, size_t _capacity, const char* _format, va_list _args)
+{
+    struct dj_libc_out out = { _buffer, _capacity, 0u, NULL, 0u, 0 };
+
+    d_libc_format(&out, _format, _args);
+
+    if (_capacity > 0u)
+    {
+        _buffer[(out.length < _capacity) ? out.length : _capacity - 1u] =
+            '\0';
+    }
+
+    return (int)out.length;
+}
+
+int
+snprintf(char* _buffer, size_t _capacity, const char* _format, ...)
+{
+    va_list args;
+
+    va_start(args, _format);
+
+    const int n = vsnprintf(_buffer, _capacity, _format, args);
+
+    va_end(args);
+
+    return n;
+}
+
+int
+vfprintf(FILE* _stream, const char* _format, va_list _args)
+{
+    char               chunk[256];
+    struct dj_libc_out out = { chunk, sizeof(chunk), 0u, _stream, 0u, 0 };
+
+    if (_stream == NULL)
+    {
+        errno = EBADF;
+
+        return EOF;
+    }
+
+    d_libc_format(&out, _format, _args);
+    d_libc_drain(&out);
+
+    return out.failed ? EOF : (int)out.length;
+}
+
+int
+fprintf(FILE* _stream, const char* _format, ...)
+{
+    va_list args;
+
+    va_start(args, _format);
+
+    const int n = vfprintf(_stream, _format, args);
+
+    va_end(args);
+
+    return n;
+}
+
+int
+vprintf(const char* _format, va_list _args)
+{
+    return vfprintf(stdout, _format, _args);
+}
+
+int
+printf(const char* _format, ...)
+{
+    va_list args;
+
+    va_start(args, _format);
+
+    const int n = vfprintf(stdout, _format, args);
+
+    va_end(args);
+
+    return n;
+}

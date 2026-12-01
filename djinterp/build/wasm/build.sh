@@ -17,8 +17,12 @@
 # --allow-undefined-file. The flags hold the tree's paths as they are, so a
 # tree whose path holds a space cannot be built this way.
 #
-#   usage:   bash build/wasm/build.sh [OUT]      the archive, into OUT
-#                                                   (default: out/wasm)
+#   usage:   bash build/wasm/build.sh [OUT [FLAG ...]]
+#                                                   the archive, into OUT
+#                                                   (default: out/wasm), its
+#                                                   sources compiled with the
+#                                                   FLAGs too, as
+#                                                   -DD_CFG_WASM_HEAP_MAX=N
 #            bash build/wasm/build.sh --cflags   the compile flags
 #            bash build/wasm/build.sh --ldflags  wasm-ld's flags
 #   needs:   clang with the wasm32 target, and llvm-ar; CC and AR name others
@@ -68,11 +72,13 @@ ldflags() {
 case "${1:-}" in
     --cflags)  cflags;  exit 0 ;;
     --ldflags) ldflags; exit 0 ;;
-    -*)        echo "usage: build.sh [OUT | --cflags | --ldflags]" >&2
+    -*)        echo "usage: build.sh [OUT [FLAG ...] | --cflags" \
+                    "| --ldflags]" >&2
                exit 2 ;;
 esac
 
 out=${1:-out/wasm}
+[ "$#" -gt 0 ] && shift
 cc=${CC:-clang}
 ar=${AR:-llvm-ar}
 
@@ -90,7 +96,7 @@ objects=()
 for source in "$libc_src"/*.c; do
     object="$out/obj/libc_$(basename "$source" .c).o"
     # shellcheck disable=SC2086
-    $cc $compile_flags -c "$source" -o "$object" || exit 1
+    $cc $compile_flags "$@" -c "$source" -o "$object" || exit 1
     objects+=("$object")
 done
 

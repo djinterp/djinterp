@@ -7,6 +7,11 @@
 # host has. The readers pass this file to wasm-ld as
 # --allow-undefined-file; a program with imports of its own passes its own
 # list beside it.
+#   The five d_host_* are the host's interface, and every host supplies all
+# five, since a module that imports one its host lacks cannot start; a
+# module imports only those it calls. The two gt_host_* are the library's
+# number conversions, through the host, until the library makes them
+# itself. js/host.mjs implements all of them.
 #   One name a line. A line that begins with # is a comment, and a comment is
 # a whole line: wasm-ld reads a name with anything after it as one name.
 #
@@ -17,11 +22,23 @@
 #                                                            revised: 2026.11.18
 #*******************************************************************************
 
+# bytes to standard output (1) or standard error (2)
+d_host_write
+
+# an environment variable's value
+d_host_getenv
+
+# bytes of a file the host holds
+d_host_read
+
+# the real time, or a monotonic count, in nanoseconds
+d_host_clock
+
+# why the module stops, just before it traps
+d_host_abort
+
 # a real written as printf's conversion would write it
 gt_host_format_real
 
 # a real read as strtod reads it
 gt_host_strtod
-
-# an environment variable's value
-gt_host_getenv

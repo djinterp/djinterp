@@ -1,8 +1,15 @@
 /*******************************************************************************
 * djinterp [c][wasm]                                                     stdio.h
 *
-* snprintf and vsnprintf for a wasm32 build: integers, text and characters
-* are formatted here; reals go to the host, whose formatting is exact.
+* Formatting into a buffer, and two streams, for a wasm32 build. Integers,
+* text and characters are formatted here; reals go to the host, whose
+* formatting is exact.
+*   The streams are standard output and standard error, written through the
+* host's d_host_write. Nothing is held back: each call writes what it has,
+* so fflush has nothing to do. A write the host cannot take whole sets the
+* stream's error, and errno to ENOSPC (it had nowhere to put the rest) or
+* EBADF (it has no such stream). A module reads no standard input: its
+* input comes through its exports, so there is no stdin.
 *
 *
 * path:      /inc/djinterp/c/modules/wasm/libc/stdio.h
@@ -23,11 +30,36 @@ extern "C" {
 
 #define EOF (-1)
 
-int snprintf(char* _buffer, size_t _capacity, const char* _format, ...);
-int vsnprintf(char*       _buffer,
-              size_t      _capacity,
-              const char* _format,
-              va_list     _args);
+// a stream: opaque, and only ever used through a pointer
+typedef struct dj_libc_stream FILE;
+
+extern FILE* const stdout;
+extern FILE* const stderr;
+
+#define stdout (stdout)
+#define stderr (stderr)
+
+// into a buffer
+int    snprintf(char* _buffer, size_t _capacity, const char* _format, ...);
+int    vsnprintf(char*       _buffer,
+                 size_t      _capacity,
+                 const char* _format,
+                 va_list     _args);
+
+// to a stream
+int    fprintf(FILE* _stream, const char* _format, ...);
+int    vfprintf(FILE* _stream, const char* _format, va_list _args);
+int    printf(const char* _format, ...);
+int    vprintf(const char* _format, va_list _args);
+int    fputc(int _c, FILE* _stream);
+int    putc(int _c, FILE* _stream);
+int    putchar(int _c);
+int    fputs(const char* _text, FILE* _stream);
+int    puts(const char* _text);
+size_t fwrite(const void* _data, size_t _size, size_t _count, FILE* _stream);
+int    fflush(FILE* _stream);
+int    ferror(FILE* _stream);
+void   clearerr(FILE* _stream);
 
 #ifdef __cplusplus
 }

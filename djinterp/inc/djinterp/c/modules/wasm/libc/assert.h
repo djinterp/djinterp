@@ -1,7 +1,10 @@
 /*******************************************************************************
 * djinterp [c][wasm]                                                    assert.h
 *
-* assert, for a wasm32 build: a failed one traps.
+* assert, for a wasm32 build: a failed one tells the host which, where, and
+* in what function (d_host_abort), then traps. static_assert is C11's.
+*   Unlike C's, this header is guarded: it reads NDEBUG the first time it is
+* included in a unit, not each time.
 *
 *
 * path:      /inc/djinterp/c/modules/wasm/libc/assert.h
@@ -13,10 +16,31 @@
 #ifndef DJINTERP_C_WASM_LIBC_ASSERT_H
 #define DJINTERP_C_WASM_LIBC_ASSERT_H 1
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+// says "FILE:LINE: FUNCTION: assertion failed: EXPRESSION" to the host, then
+// traps
+__attribute__((noreturn)) void d_libc_assert_fail(const char* _expression,
+                                                  const char* _file,
+                                                  int         _line,
+                                                  const char* _function);
+
+#ifdef __cplusplus
+}
+#endif
+
 #ifdef NDEBUG
     #define assert(x) ((void)0)
 #else
-    #define assert(x) ((x) ? (void)0 : __builtin_trap())
+    #define assert(x)                                                          \
+        ((x) ? (void)0                                                         \
+             : d_libc_assert_fail(#x, __FILE__, __LINE__, __func__))
+#endif
+
+#ifndef __cplusplus
+    #define static_assert _Static_assert
 #endif
 
 #endif  // DJINTERP_C_WASM_LIBC_ASSERT_H

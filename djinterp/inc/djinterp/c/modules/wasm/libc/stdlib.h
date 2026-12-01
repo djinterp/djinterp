@@ -4,6 +4,10 @@
 * Memory, number reading and the environment for a wasm32 build. strtod and
 * getenv ask the host: its number reading is exact, and its environment is
 * whatever the page gives it.
+*   The heap grows the module's memory as it needs, up to D_CFG_WASM_HEAP_MAX
+* bytes of memory when the library is built with it set (0, the default,
+* leaves the engine's own limit). A size it cannot hold, or one that would
+* pass that limit, gets NULL and ENOMEM, never a short block.
 *
 *
 * path:      /inc/djinterp/c/modules/wasm/libc/stdlib.h
@@ -24,6 +28,7 @@ extern "C" {
 void*              malloc(size_t _size);
 void*              calloc(size_t _count, size_t _size);
 void*              realloc(void* _block, size_t _size);
+void*              aligned_alloc(size_t _alignment, size_t _size);
 void               free(void* _block);
 double             strtod(const char* _text, char** _end);
 long               strtol(const char* _text, char** _end, int _base);

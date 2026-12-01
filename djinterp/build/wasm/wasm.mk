@@ -20,6 +20,9 @@
 #            DJINTERP_WASM_CC      clang, with the wasm32 target
 #            DJINTERP_WASM_AR      llvm-ar
 #            DJINTERP_WASM_LD      wasm-ld
+#            DJINTERP_WASM_LIBC_FLAGS
+#                                  the library's sources compiled with these
+#                                  too, as -DD_CFG_WASM_HEAP_MAX=N
 #   gives:   DJINTERP_WASM_CFLAGS, DJINTERP_WASM_LDFLAGS, and
 #            DJINTERP_WASM_LIBC, the archive, with the rules that build it
 #   needs:   GNU make and awk
@@ -31,7 +34,8 @@
 #                                                            revised: 2026.11.18
 #*******************************************************************************
 
-DJINTERP_WASM_DIR  := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
+DJINTERP_WASM_DIR  := $(patsubst %/,%, \
+                      $(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
 DJINTERP_WASM_TREE := $(abspath $(DJINTERP_WASM_DIR)/../..)
 DJINTERP_WASM_LIBC_INC := \
     $(DJINTERP_WASM_TREE)/inc/djinterp/c/modules/wasm/libc
@@ -42,6 +46,7 @@ DJINTERP_WASM_OUT  ?= out/wasm
 DJINTERP_WASM_CC   ?= clang
 DJINTERP_WASM_AR   ?= llvm-ar
 DJINTERP_WASM_LD   ?= wasm-ld
+DJINTERP_WASM_LIBC_FLAGS ?=
 
 # flags.txt's flags of one kind ($(1): compile or link), a carriage return
 # and the comments left out
@@ -55,9 +60,12 @@ DJINTERP_WASM_CFLAGS  := $(call djinterp_wasm_flags,compile) \
 DJINTERP_WASM_LDFLAGS := $(call djinterp_wasm_flags,link) \
                          --allow-undefined-file=$(DJINTERP_WASM_DIR)/imports.txt
 
-DJINTERP_WASM_LIBC_SOURCES := $(sort $(wildcard $(DJINTERP_WASM_LIBC_SRC)/*.c))
-DJINTERP_WASM_LIBC_HEADERS := $(wildcard $(DJINTERP_WASM_LIBC_INC)/*.h \
-                                         $(DJINTERP_WASM_LIBC_INC)/*/*.h)
+DJINTERP_WASM_LIBC_SOURCES := $(sort \
+                              $(wildcard $(DJINTERP_WASM_LIBC_SRC)/*.c))
+DJINTERP_WASM_LIBC_HEADERS := $(wildcard \
+                              $(DJINTERP_WASM_LIBC_INC)/*.h \
+                              $(DJINTERP_WASM_LIBC_INC)/*/*.h \
+                              $(DJINTERP_WASM_LIBC_SRC)/*.h)
 DJINTERP_WASM_LIBC_OBJECTS := $(patsubst $(DJINTERP_WASM_LIBC_SRC)/%.c, \
                                          $(DJINTERP_WASM_OUT)/obj/libc_%.o, \
                                          $(DJINTERP_WASM_LIBC_SOURCES))
@@ -70,7 +78,8 @@ $(DJINTERP_WASM_OUT)/obj/libc_%.o: $(DJINTERP_WASM_LIBC_SRC)/%.c \
                                    $(DJINTERP_WASM_LIBC_HEADERS) \
                                    $(DJINTERP_WASM_DIR)/flags.txt
 	@mkdir -p $(@D)
-	$(DJINTERP_WASM_CC) $(DJINTERP_WASM_CFLAGS) -c $< -o $@
+	$(DJINTERP_WASM_CC) $(DJINTERP_WASM_CFLAGS) $(DJINTERP_WASM_LIBC_FLAGS) \
+	    -c $< -o $@
 
 $(DJINTERP_WASM_LIBC): $(DJINTERP_WASM_LIBC_OBJECTS)
 	@rm -f $@
