@@ -70,7 +70,7 @@
 * path:      /inc/djinterp/cpp/modules/test/output/test_report.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.26
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.11.22
 *******************************************************************************/
 
 /*
@@ -223,6 +223,17 @@ struct report_check
     std::string expected;     // rendered expected value    (EXPECTED column)
     std::string actual;       // rendered actual value      (ACTUAL column)
 
+    // Counted checks, for a row that stands for a whole test function, as
+    // run_module's rows do (test_defaults.hpp): whether its checks were
+    // counted, how many it made, how many of those failed, and what it said,
+    // in order (each failed check as "FAIL file:line: text", a skip's reason,
+    // its notes). A row whose checks were not counted is one check, of its own
+    // status; every constructor makes one.
+    bool                     counted;
+    std::size_t              count;
+    std::size_t              count_failed;
+    std::vector<std::string> said;
+
     // report_check
     //   constructor: an empty, pending check.
     report_check()
@@ -230,7 +241,11 @@ struct report_check
           status(test_status::pending),
           expression(),
           expected(),
-          actual()
+          actual(),
+          counted(false),
+          count(0),
+          count_failed(0),
+          said()
     {}
 
     // report_check
@@ -243,7 +258,11 @@ struct report_check
           status(_status),
           expression(),
           expected(),
-          actual()
+          actual(),
+          counted(false),
+          count(0),
+          count_failed(0),
+          said()
     {}
 
     // report_check
@@ -260,7 +279,11 @@ struct report_check
           status(_status),
           expression(static_cast<std::string&&>(_expression)),
           expected(static_cast<std::string&&>(_expected)),
-          actual(static_cast<std::string&&>(_actual))
+          actual(static_cast<std::string&&>(_actual)),
+          counted(false),
+          count(0),
+          count_failed(0),
+          said()
     {}
 
     // passed
@@ -268,6 +291,36 @@ struct report_check
     D_NODISCARD bool passed() const D_NOEXCEPT
     {
         return (status == test_status::passed);
+    }
+
+    // checks_made / checks_passed / checks_failed
+    //   how many checks the row stands for: its counted ones, or itself. An
+    // uncounted row that is skipped or pending is made but neither passed nor
+    // failed; failed takes in errored.
+    D_NODISCARD std::size_t checks_made() const D_NOEXCEPT
+    {
+        return counted ? count : std::size_t(1);
+    }
+
+    D_NODISCARD std::size_t checks_passed() const D_NOEXCEPT
+    {
+        if (counted)
+        {
+            return (count >= count_failed) ? (count - count_failed) : 0;
+        }
+
+        return (status == test_status::passed) ? std::size_t(1) : 0;
+    }
+
+    D_NODISCARD std::size_t checks_failed() const D_NOEXCEPT
+    {
+        if (counted)
+        {
+            return count_failed;
+        }
+
+        return ( (status == test_status::failed) ||
+                 (status == test_status::error) ) ? std::size_t(1) : 0;
     }
 };
 
@@ -339,6 +392,23 @@ struct report_unit
     {
         checks.push_back(
             report_check(static_cast<std::string&&>(_description), _status));
+
+        if (!m_verdict_explicit)
+        {
+            verdict = derive_verdict();
+        }
+
+        return;
+    }
+
+    // add_check (whole row)
+    //   appends a check built whole, such as a counted row, re-deriving the
+    // unit verdict unless it was pinned explicitly.
+    void add_check(
+        report_check _check
+    )
+    {
+        checks.push_back(static_cast<report_check&&>(_check));
 
         if (!m_verdict_explicit)
         {
@@ -436,11 +506,22 @@ struct report_unit
     }
 
     // total_checks / passed_checks / failed_checks
-    //   the per-unit assertion tally.  failed_checks counts both failed
-    // and errored checks (the two non-pass terminal states).
+    //   the per-unit assertion tally: a counted row adds the checks it
+    // counted, any other row one (report_check's checks_made and kin), so a
+    // unit whose rows are all uncounted tallies a check a row.  failed_checks
+    // counts both failed and errored checks (the two non-pass terminal
+    // states).
     D_NODISCARD std::size_t total_checks() const D_NOEXCEPT
     {
-        return checks.size();
+        std::size_t n = 0;
+        std::size_t i = 0;
+
+        for (i = 0; i < checks.size(); ++i)
+        {
+            n += checks[i].checks_made();
+        }
+
+        return n;
     }
 
     D_NODISCARD std::size_t passed_checks() const
@@ -450,10 +531,7 @@ struct report_unit
 
         for (i = 0; i < checks.size(); ++i)
         {
-            if (checks[i].status == test_status::passed)
-            {
-                ++n;
-            }
+            n += checks[i].checks_passed();
         }
 
         return n;
@@ -466,11 +544,7 @@ struct report_unit
 
         for (i = 0; i < checks.size(); ++i)
         {
-            if ( (checks[i].status == test_status::failed) ||
-                 (checks[i].status == test_status::error) )
-            {
-                ++n;
-            }
+            n += checks[i].checks_failed();
         }
 
         return n;

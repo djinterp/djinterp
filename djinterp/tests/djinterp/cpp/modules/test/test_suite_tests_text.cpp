@@ -2,7 +2,8 @@
 * djinterp [cpp][test]                                 test_suite_tests_text.cpp
 *
 * test_suite.h from C++, section 3: text checks on C++'s strings, and a text
-* check made under C++'s run_module, where no C suite is running.
+* check made under C++'s run_module, where no C suite is running and its check
+* sink takes the check.
 *
 *
 * path:      /tests/djinterp/cpp/modules/test/test_suite_tests_text.cpp
@@ -74,31 +75,125 @@ tests_suite_text_in_cpp()
     return true;
 }
 
+// text_sink_tally
+//   struct: what the text test's own sink was given.
+struct text_sink_tally
+{
+    int         checks;
+    int         failed;
+    std::string note;
+};
+
+/*
+text_sink_check
+  The text test's sink's check function.
+*/
+static void
+text_sink_check(
+    void*       _context,
+    bool        _result,
+    const char* _text,
+    const char* _message,
+    const char* _file,
+    int         _line
+)
+{
+    text_sink_tally* const tally = static_cast<text_sink_tally*>(_context);
+
+    (void)_text;
+    (void)_message;
+    (void)_file;
+    (void)_line;
+    ++tally->checks;
+
+    if (!_result)
+    {
+        ++tally->failed;
+    }
+
+    return;
+}
+
+/*
+text_sink_note
+  The text test's sink's note function.
+*/
+static void
+text_sink_note(
+    void*       _context,
+    const char* _text
+)
+{
+    static_cast<text_sink_tally*>(_context)->note += (_text) ? _text : "";
+
+    return;
+}
+
 /*
 tests_suite_text_no_suite
-  Under run_module no C suite is running, so a text check with a NULL suite
-answers by its return alone, and writes a failure to stderr.
+  A text check with a NULL suite goes to the check sink installed: run_module
+installs one, and this test installs its own over it, so its expected
+failures are counted there and not against this test. With no sink, and no C
+suite running, it answers by its return alone and writes a failure to stderr.
   Tests the following:
-  - the same texts: true
-  - texts that differ, and a file that is not there: false (two lines on
-    stderr say so, named as expected failures)
+  - under its own sink: the same texts, then texts that differ: two checks,
+    one failed, and the note says where, after the check
+  - with no sink: the same texts: true; texts that differ, and a file that is
+    not there: false (two lines on stderr say so, named as expected failures)
+  - run_module's sink is installed again after
 */
 bool
 tests_suite_text_no_suite()
 {
-    D_TEST_REQUIRE(d_test_suite_check_text(NULL,
-                                           "same",
-                                           d_test_text_cstr("a\r\nb\r\n"),
-                                           d_test_text_cstr("a\nb\n")));
-    D_TEST_REQUIRE(!d_test_suite_check_text(NULL,
-                                            "an expected failure",
-                                            d_test_text_cstr("a\n"),
-                                            d_test_text_cstr("b\n")));
-    D_TEST_REQUIRE(!d_test_suite_check_text(NULL,
-                                            "an expected failure",
-                                            d_test_text_cstr("a\n"),
-                                            d_test_text_file(
-                                                "test_suite_not_there")));
+    text_sink_tally                 tally = { 0, 0, std::string() };
+    const struct dj_test_check_sink sink  = { &text_sink_check,
+                                              NULL,
+                                              &text_sink_note,
+                                              &tally };
+
+    const struct dj_test_check_sink* const outer =
+        d_test_suite_set_check_sink(&sink);
+
+    const bool same   = d_test_suite_check_text(NULL,
+                                                "same",
+                                                d_test_text_cstr("a\r\nb\r\n"),
+                                                d_test_text_cstr("a\nb\n"));
+    const bool differ = d_test_suite_check_text(NULL,
+                                                "differs",
+                                                d_test_text_cstr("a\n"),
+                                                d_test_text_cstr("b\n"));
+
+    // no sink: the return alone, and stderr
+    (void)d_test_suite_set_check_sink(NULL);
+
+    const bool alone   = d_test_suite_check_text(NULL,
+                                                 "same",
+                                                 d_test_text_cstr("a\n"),
+                                                 d_test_text_cstr("a\n"));
+    const bool failure = d_test_suite_check_text(NULL,
+                                                 "an expected failure",
+                                                 d_test_text_cstr("a\n"),
+                                                 d_test_text_cstr("b\n"));
+    const bool missing = d_test_suite_check_text(NULL,
+                                                 "an expected failure",
+                                                 d_test_text_cstr("a\n"),
+                                                 d_test_text_file(
+                                                     "test_suite_not_there"));
+
+    const struct dj_test_check_sink* const none =
+        d_test_suite_set_check_sink(outer);
+
+    // run_module's sink is back: this test's own checks
+    D_TEST_REQUIRE(outer != NULL);
+    D_TEST_REQUIRE(none == NULL);
+    D_TEST_REQUIRE(same);
+    D_TEST_REQUIRE(!differ);
+    D_TEST_REQUIRE(tally.checks == 2);
+    D_TEST_REQUIRE(tally.failed == 1);
+    D_TEST_REQUIRE(tally.note.find("differs: line 1 differs") == 0);
+    D_TEST_REQUIRE(alone);
+    D_TEST_REQUIRE(!failure);
+    D_TEST_REQUIRE(!missing);
 
     return true;
 }

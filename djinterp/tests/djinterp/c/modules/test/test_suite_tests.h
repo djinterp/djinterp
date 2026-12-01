@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/c/modules/test/test_suite_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.11.15
+*                                                            revised: 2026.11.22
 *******************************************************************************/
 
 /*
@@ -135,6 +135,8 @@ bool d_tests_test_suite_spec_expect(void);
 bool d_tests_test_suite_spec_variadic(void);
 
 bool d_tests_test_suite_spec_case(void);
+
+bool d_tests_test_suite_spec_sink(void);
 
 // 2.3    Report and options
 //------------------------------------------------------------------------------
@@ -268,7 +270,9 @@ static const struct dj_test_case_spec d_tests_test_suite_spec_rows[] =
     D_TEST_CASE(d_tests_test_suite_spec_variadic,
                 "D_TEST_REQUIRE takes an expression with a bare comma"),
     D_TEST_CASE(d_tests_test_suite_spec_case,
-                "D_TEST_CASE writes a row named after its function")
+                "D_TEST_CASE writes a row named after its function"),
+    D_TEST_CASE(d_tests_test_suite_spec_sink,
+                "a check sink takes the checks; a spec run hides it")
 };
 
 // d_tests_test_suite_report_rows

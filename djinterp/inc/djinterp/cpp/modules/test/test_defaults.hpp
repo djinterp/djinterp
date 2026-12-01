@@ -44,8 +44,8 @@
 * ------------------
 *   module_spec / block_spec / test_spec are plain-data descriptions of a
 * module's tests (each test carries a name, a descriptor, and its bool()
-* pointer).  build_enriched_tree() lowers a module_spec into a six-kind
-* test_tree, running each function once and evaluating its test_fn leaf, so
+* pointer).  build_enriched_tree() lowers a module_spec, or a run of one, into
+* a six-kind test_tree, each test_fn leaf carrying its function's verdict, so
 * the forest carries both structure and verdicts with per-node metadata.
 * A runner then hands that same spec to a report_builder for the PDF (name
 * -> unit header, descriptor -> the unit's assertion line).
@@ -60,6 +60,18 @@
 * the console and an optional PDF (view 2: the roll-up the document renders).
 * describe_tree / tree_summary / drive_report are the lower-level pieces, so a
 * runner can compose its own flow.
+*
+* ONE RUN, COUNTED CHECKS
+* -----------------------
+*   The runners run each test once (run_module_tests, a test_run per test) and
+* build the tree, the report and the |...| table from that run. run_test
+* installs the C face's check sink (test_suite.h) for the test's length, so
+* its D_TEST_REQUIRE, D_TEST_EXPECT, D_TEST_SKIP and D_TEST_NOTE are counted
+* and kept as a C suite counts and keeps them: a failed expectation fails the
+* test, a test with no check is one check of its return, and a skip is
+* neither passed nor failed. Each report row carries its test's count, so the
+* report's assertion figures are the checks the suite made. Every runner
+* links DTest's C face, djinterp_c_test, for the sink.
 *
 *   Bringing the runners here means this header now pulls in the report / PDF
 * stack (test_report_runner.hpp) - the reporter is no longer opt-in per
@@ -103,7 +115,7 @@
 * path:      /inc/djinterp/cpp/modules/test/test_defaults.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.26
-*                                                            revised: 2026.10.03
+*                                                            revised: 2026.11.22
 *******************************************************************************/
 
 /*
@@ -168,13 +180,16 @@ XV.   ENTRY POINTS                (run_module, run_suite)
 
 // std
 #include <algorithm>
+#include <atomic>
 #include <cstddef>
 #include <cstdio>
 #include <string>
 #include <type_traits>
+#include <utility>
 #include <vector>
 // djinterp
 #include "../../djinterp.hpp"
+#include "../../../c/modules/test/test_suite.h"  // dj_test_check_sink
 #include "./test_common.hpp"
 #include "./test_event.hpp"
 #include "./test_handler.hpp"
@@ -678,16 +693,16 @@ D_STATIC const char* const D_TEST_TPL_MASTER_SUITE =
 // (module_spec / block_spec / test_spec - trivially constructible aggregates
 // of string literals and function pointers), then lower that data into a
 // six-kind test_tree.  The lowering stamps a "name" and a "descriptor" onto
-// every node and runs each test function exactly once, recording its verdict
-// on a test_fn leaf.  The very same spec is what a runner hands to a
-// report_builder for the PDF - so the tree and the document are two views of
-// one description, and the name / descriptor reach both.
+// every node and records each test function's verdict on a test_fn leaf,
+// from one run of the module (run_module_tests).  The very same run is what
+// a runner hands to a report_builder for the PDF - so the tree and the
+// document are two views of one description and one run, and the name /
+// descriptor reach both.
 //
-//   The spec deliberately models today's reality: a tests_* function reports
-// a single aggregate bool, so each maps to one unit_test wrapping one test_fn
-// leaf.  The assert leaf (rank 0) is a valid child of unit_test and is ready
-// for the day a function surfaces its individual checks; make_assert builds
-// one directly in the meantime.
+//   A tests_* function returns a single aggregate bool, and its checks are
+// counted by run_test (below) for the report; in the tree each maps to one
+// unit_test wrapping one test_fn leaf carrying its verdict.  The assert leaf
+// (rank 0) is a valid child of unit_test; make_assert builds one directly.
 
 // test_fn_ptr
 //   type: the signature every unit test presents - a nullary predicate
@@ -727,20 +742,302 @@ struct module_spec
     std::vector<block_spec> blocks;
 };
 
+// test_run
+//   aggregate: what one run of a test function gave: its status (passed,
+// failed or skipped), the checks it made, counted as the C face counts them,
+// how many of those failed, and what it said, in order (each failed check as
+// "FAIL file:line: text", a skip's reason, its notes).  run_test makes one,
+// and every view of a run is built from these, so a test runs once.
+struct test_run
+{
+    test_status              status        = test_status::pending;
+    std::size_t              checks        = 0;
+    std::size_t              checks_failed = 0;
+    std::vector<std::string> said;
+
+    // passed
+    //   true iff the test passed.
+    D_NODISCARD bool passed() const D_NOEXCEPT
+    {
+        return (status == test_status::passed);
+    }
+};
+
+// module_run
+//   aggregate: a module_spec's tests, each run once: a test_run per test, per
+// block, in the spec's order.  It refers to its spec, which must outlive it.
+struct module_run
+{
+    const module_spec*                 module = nullptr;
+    std::vector<std::vector<test_run>> blocks;
+};
+
+namespace internal
+{
+    // test_run_tally
+    //   the check sink's context while run_test runs one test.  A thread the
+    // test starts may check too, so the counts are atomic and the lines are
+    // taken under a lock; the test joins its threads before it returns, which
+    // is when run_test reads them.
+    struct test_run_tally
+    {
+        std::atomic<std::size_t> checks;
+        std::atomic<std::size_t> failed;
+        std::atomic_flag         lock;
+        bool                     skipped;
+        std::vector<std::string> said;
+
+        test_run_tally()
+            : checks(0),
+              failed(0),
+              skipped(false),
+              said()
+        {
+            lock.clear();
+        }
+
+        // say
+        //   keeps a line, and marks the test skipped if _skip.
+        void say(
+            std::string _line,
+            bool        _skip
+        )
+        {
+            while (lock.test_and_set(std::memory_order_acquire))
+            {
+                // another thread of the test is saying something
+            }
+
+            said.push_back(static_cast<std::string&&>(_line));
+
+            if (_skip)
+            {
+                skipped = true;
+            }
+
+            lock.clear(std::memory_order_release);
+
+            return;
+        }
+    };
+
+    // test_run_check / test_run_skip / test_run_note
+    //   the check sink's three functions: a check is counted, and a failed
+    // one kept as a line; a skip and a note are kept as lines.
+    inline
+    void test_run_check(
+        void*       _context,
+        bool        _result,
+        const char* _text,
+        const char* _message,
+        const char* _file,
+        int         _line
+    )
+    {
+        test_run_tally* const tally = static_cast<test_run_tally*>(_context);
+
+        tally->checks.fetch_add(1, std::memory_order_relaxed);
+
+        if (_result)
+        {
+            return;
+        }
+
+        tally->failed.fetch_add(1, std::memory_order_relaxed);
+
+        std::string line("FAIL ");
+
+        if (_file != nullptr)
+        {
+            line += _file;
+            line += ':';
+            line += std::to_string(_line);
+            line += ": ";
+        }
+
+        line += (_text != nullptr) ? _text : "";
+
+        if (_message != nullptr)
+        {
+            line += " - ";
+            line += _message;
+        }
+
+        tally->say(static_cast<std::string&&>(line), false);
+
+        return;
+    }
+
+    inline
+    void test_run_skip(
+        void*       _context,
+        const char* _reason
+    )
+    {
+        static_cast<test_run_tally*>(_context)->say(
+            std::string("skipped: ") +
+                ((_reason != nullptr) ? _reason : "no reason given"),
+            true);
+
+        return;
+    }
+
+    inline
+    void test_run_note(
+        void*       _context,
+        const char* _text
+    )
+    {
+        static_cast<test_run_tally*>(_context)->say(
+            std::string((_text != nullptr) ? _text : ""),
+            false);
+
+        return;
+    }
+
+    // test_run_sink_guard
+    //   installs a check sink for its scope, and gives back the one it found
+    // when the scope ends, the test having returned or thrown.
+    class test_run_sink_guard
+    {
+    public:
+        explicit test_run_sink_guard(
+            const dj_test_check_sink* _sink
+        )
+            : m_previous(d_test_suite_set_check_sink(_sink))
+        {}
+
+        ~test_run_sink_guard()
+        {
+            d_test_suite_set_check_sink(m_previous);
+        }
+
+        test_run_sink_guard(const test_run_sink_guard&)            = delete;
+        test_run_sink_guard& operator=(const test_run_sink_guard&) = delete;
+
+    private:
+        const dj_test_check_sink* m_previous;
+    };
+}
+
+// run_test
+//   function: runs one test function once, with a check sink installed for
+// its length (test_suite.h), so its D_TEST_REQUIRE, D_TEST_EXPECT,
+// D_TEST_SKIP and D_TEST_NOTE are counted and kept as a C suite counts and
+// keeps them, and returns what it gave.  As in a C suite: returning false
+// fails the test unless a check already did, a failed D_TEST_EXPECT fails it
+// whatever it returns, a test that made no check is one check of its return,
+// and a skip is neither passed nor failed.  A spec row with no function
+// fails, as one failed check.
+inline
+test_run run_test(
+    const test_spec& _test
+)
+{
+    test_run run;
+
+    // a row with no function fails its test
+    if (_test.fn == nullptr)
+    {
+        run.status        = test_status::failed;
+        run.checks        = 1;
+        run.checks_failed = 1;
+        run.said.push_back("FAIL no test function");
+
+        return run;
+    }
+
+    internal::test_run_tally tally;
+
+    const dj_test_check_sink sink = { &internal::test_run_check,
+                                      &internal::test_run_skip,
+                                      &internal::test_run_note,
+                                      &tally };
+
+    bool returned = false;
+
+    {
+        internal::test_run_sink_guard guard(&sink);
+
+        returned = _test.fn();
+    }
+
+    run.checks        = tally.checks.load(std::memory_order_relaxed);
+    run.checks_failed = tally.failed.load(std::memory_order_relaxed);
+    run.said          = static_cast<std::vector<std::string>&&>(tally.said);
+
+    // returning false fails the test, unless a check already did; a test
+    // that made no check, and was not skipped, is one check of its return
+    if ( (!returned) &&
+         (run.checks_failed == 0) )
+    {
+        ++run.checks;
+        ++run.checks_failed;
+        run.said.push_back("FAIL the test returned false");
+    }
+    else if ( (returned)         &&
+              (run.checks == 0)  &&
+              (!tally.skipped) )
+    {
+        run.checks = 1;
+    }
+
+    // a skip is neither passed nor failed, as in a C suite
+    run.status = (tally.skipped)          ? test_status::skipped
+               : (run.checks_failed != 0) ? test_status::failed
+                                          : test_status::passed;
+
+    return run;
+}
+
+// run_module_tests
+//   function: runs every test of a module_spec once, in order (run_test), and
+// returns the runs.  The tree, the report and the |...| table are all built
+// from what it returns.
+inline
+module_run run_module_tests(
+    const module_spec& _module
+)
+{
+    module_run run;
+
+    run.module = &_module;
+    run.blocks.resize(_module.blocks.size());
+
+    std::size_t bi = 0;
+    for (bi = 0; bi < _module.blocks.size(); ++bi)
+    {
+        const block_spec& b = _module.blocks[bi];
+
+        run.blocks[bi].reserve(b.tests.size());
+
+        std::size_t ti = 0;
+        for (ti = 0; ti < b.tests.size(); ++ti)
+        {
+            run.blocks[bi].push_back(run_test(b.tests[ti]));
+        }
+    }
+
+    return run;
+}
+
 // build_module_subtree
-//   function: lowers one module_spec into _tree beneath _parent (normally the
-// suite root), creating test_module > test_block > unit_test > test_fn nodes,
-// stamping name + descriptor at every level, and running each predicate once
-// so its test_fn leaf carries the verdict.  Every insertion goes through the
-// tree's rank-checked append_child, so the nesting is validated, not assumed.
-// Returns the new test_module node (nullptr if _parent was rejected).
+//   function: lowers a module run (run_module_tests) into _tree beneath
+// _parent (normally the suite root), creating test_module > test_block >
+// unit_test > test_fn nodes, stamping name + descriptor at every level, each
+// test_fn leaf carrying its test's verdict from the run, which runs nothing
+// again.  Every insertion goes through the tree's rank-checked append_child,
+// so the nesting is validated, not assumed.  Returns the new test_module node
+// (nullptr if _parent was rejected).
 inline
 DEnrichedTree::node_type* build_module_subtree(
     DEnrichedTree&            _tree,
     DEnrichedTree::node_type* _parent,
-    const module_spec&        _module
+    const module_run&         _run
 )
 {
+    const module_spec& _module = *_run.module;
+
     DEnrichedTree::node_type* mod =
         _tree.append_child(_parent,
                            make_test_module(_module.name, _module.descriptor));
@@ -777,8 +1074,9 @@ DEnrichedTree::node_type* build_module_subtree(
                 continue;
             }
 
-            // run the predicate exactly once; its return is the leaf verdict.
-            const bool verdict = (t.fn != nullptr) ? t.fn() : false;
+            // the run's verdict; a skip is not a failure
+            const bool verdict =
+                (_run.blocks[bi][ti].status != test_status::failed);
 
             _tree.append_child(ut,
                                make_test_fn(verdict, t.name, t.descriptor));
@@ -786,6 +1084,21 @@ DEnrichedTree::node_type* build_module_subtree(
     }
 
     return mod;
+}
+
+// build_module_subtree (from a spec)
+//   convenience overload: runs the spec's tests once (run_module_tests), then
+// lowers that run.
+inline
+DEnrichedTree::node_type* build_module_subtree(
+    DEnrichedTree&            _tree,
+    DEnrichedTree::node_type* _parent,
+    const module_spec&        _module
+)
+{
+    return build_module_subtree(_tree,
+                                _parent,
+                                run_module_tests(_module));
 }
 
 // build_enriched_tree
@@ -810,6 +1123,30 @@ DEnrichedTree build_enriched_tree(
     for (i = 0; i < _modules.size(); ++i)
     {
         build_module_subtree(tree, suite, _modules[i]);
+    }
+
+    return tree;
+}
+
+// build_enriched_tree (from runs)
+//   the same whole-run tree, lowered from modules already run
+// (run_module_tests), so nothing runs again.
+inline
+DEnrichedTree build_enriched_tree(
+    const char*                    _suite_name,
+    const char*                    _suite_descriptor,
+    const std::vector<module_run>& _runs
+)
+{
+    DEnrichedTree tree = make_enriched_tree();
+
+    DEnrichedTree::node_type* suite =
+        tree.add_root(make_test_suite(_suite_name, _suite_descriptor));
+
+    std::size_t i = 0;
+    for (i = 0; i < _runs.size(); ++i)
+    {
+        build_module_subtree(tree, suite, _runs[i]);
     }
 
     return tree;
@@ -1569,21 +1906,26 @@ void tree_summary(
 ///////////////////////////////////////////////////////////////////////////////
 
 // drive_report
-//   projects one module_spec onto a report_builder, PRESERVING the block level
-// so the whole nested tree reaches the document: one module band, then one
-// UNIT per block (its "name" the card header, its "descriptor" the card
-// description line), each carrying one CHECK per test (the test's "name" the
-// TEST cell, its "descriptor" the DESCRIPTION cell).  So module > block > test
-// lands as report module > unit > check, and every name + descriptor the
-// runner authored is rendered.  Each predicate runs once to produce its verdict.
+//   projects a module run (run_module_tests) onto a report_builder,
+// PRESERVING the block level so the whole nested tree reaches the document:
+// one module band, then one UNIT per block (its "name" the card header, its
+// "descriptor" the card description line), each carrying one row per test
+// (the test's "name" the TEST cell, its "descriptor" the DESCRIPTION cell).
+// So module > block > test lands as report module > unit > check, and every
+// name + descriptor the runner authored is rendered.  Each row is counted: it
+// carries the checks its test made, so the report's assertion figures are
+// the checks the suite made, and what the test said follows its console
+// line.  Nothing runs again.
 inline
 void drive_report(
-    report_builder&    _rb,
-    const module_spec& _module
+    report_builder&   _rb,
+    const module_run& _run
 )
 {
     // const char* -> std::string, tolerating a null descriptor.
     struct DToStr { static std::string of(const char* _p) { return _p ? std::string(_p) : std::string(); } };
+
+    const module_spec& _module = *_run.module;
 
     _rb.module(_module.name, DToStr::of(_module.descriptor));
 
@@ -1598,14 +1940,35 @@ void drive_report(
         for (ti = 0; ti < b.tests.size(); ++ti)
         {
             const test_spec& t = b.tests[ti];
+            const test_run&  r = _run.blocks[bi][ti];
 
-            const bool ok = (t.fn != nullptr) ? t.fn() : false;
+            report_check row(DToStr::of(t.descriptor), r.status);   // test -> row
 
-            _rb.check(DToStr::of(t.name), DToStr::of(t.descriptor), ok);   // test -> row
+            row.expression   = DToStr::of(t.name);
+            row.counted      = true;
+            row.count        = r.checks;
+            row.count_failed = r.checks_failed;
+            row.said         = r.said;
+
+            _rb.check(row);
         }
 
         _rb.close_unit();
     }
+
+    return;
+}
+
+// drive_report (from a spec)
+//   convenience overload: runs the spec's tests once (run_module_tests), then
+// projects that run.
+inline
+void drive_report(
+    report_builder&    _rb,
+    const module_spec& _module
+)
+{
+    drive_report(_rb, run_module_tests(_module));
 
     return;
 }
@@ -1699,21 +2062,18 @@ namespace internal
 }
 
 
-// render_spec_pipe_table
-//   renders a module_spec's tests as a |...| table with columns
-// RESULT | # | TEST | DESCRIPTION, one row per test across every block.  Each
-// predicate is run once to fill its RESULT cell (PASS / FAIL).
-//
-//   NOTE: this runs every predicate.  drive_report() also runs them once, so a
-// caller that has already driven the report (run_module / run_suite below) runs
-// each predicate TWICE when it emits this table.  That is harmless for the pure
-// bool() predicates DTest expects; a caller holding a populated report can use
-// render_report_pipe_table() instead, which runs nothing.
+// render_run_pipe_table
+//   renders a module run's tests (run_module_tests) as a |...| table with
+// columns RESULT | # | TEST | DESCRIPTION, one row per test across every
+// block, each RESULT cell (PASS / FAIL / SKIP) from the run, which runs
+// nothing again.  The columns are the C face's, so tooling reads both.
 inline
-std::string render_spec_pipe_table(
-    const module_spec& _module
+std::string render_run_pipe_table(
+    const module_run& _run
 )
 {
+    const module_spec& _module = *_run.module;
+
     struct cell { static std::string of(const char* _p)
         { return pipe_escape(_p ? std::string(_p) : std::string()); } };
 
@@ -1733,10 +2093,12 @@ std::string render_spec_pipe_table(
         for (ti = 0; ti < _b.tests.size(); ++ti)
         {
             const test_spec& _t = _b.tests[ti];
-            const bool        _ok = (_t.fn != nullptr) ? _t.fn() : false;
+            const test_run&  _r = _run.blocks[bi][ti];
 
             ++_n;
-            _res.push_back(_ok ? "PASS" : "FAIL");
+            _res.push_back((_r.status == test_status::skipped) ? "SKIP"
+                           : _r.passed()                        ? "PASS"
+                                                                : "FAIL");
             _num.push_back(std::to_string(_n));
             _name.push_back(cell::of(_t.name));
             _desc.push_back(cell::of(_t.descriptor));
@@ -1776,6 +2138,19 @@ std::string render_spec_pipe_table(
     }
 
     return _out;
+}
+
+
+// render_spec_pipe_table
+//   convenience overload: runs the spec's tests once (run_module_tests), then
+// renders that run.  A caller that has run them already renders its run with
+// render_run_pipe_table, so nothing runs twice.
+inline
+std::string render_spec_pipe_table(
+    const module_spec& _module
+)
+{
+    return render_run_pipe_table(run_module_tests(_module));
 }
 
 
@@ -1870,13 +2245,15 @@ namespace internal
 {
     inline
     void emit_spec_pipe_table(
-        const module_spec& _module
+        const module_run& _run
     )
     {
+        const module_spec& _module = *_run.module;
+
         std::fputs("\n|-- results table (", stdout);
         std::fputs((_module.name != nullptr) ? _module.name : "", stdout);
         std::fputs(") --|\n", stdout);
-        std::fputs(render_spec_pipe_table(_module).c_str(), stdout);
+        std::fputs(render_run_pipe_table(_run).c_str(), stdout);
 
         return;
     }
@@ -1888,10 +2265,11 @@ namespace internal
 ///////////////////////////////////////////////////////////////////////////////
 
 // run_module
-//   the whole flow for ONE suite: lower the spec into the six-kind tree and
-// describe it, then project the same spec onto a report_builder feeding the
-// console and (when _pdf is non-null) a PDF.  Returns the report's process
-// exit code.
+//   the whole flow for ONE suite: run each test once (run_module_tests), its
+// checks counted through the C face's check sink, then lower the run into the
+// six-kind tree and describe it, and project the same run onto a
+// report_builder feeding the console and (when _pdf is non-null) a PDF, and
+// onto the |...| table.  Returns the report's process exit code.
 inline
 int run_module(
     const module_spec& _module,
@@ -1900,11 +2278,13 @@ int run_module(
     const char*        _pdf = nullptr
 )
 {
+    const std::vector<module_run> runs(1, run_module_tests(_module));
+
     // view 1: the six-kind tree ---------------------------------------------
     DEnrichedTree tree =
         build_enriched_tree(_module.name,
                             (_module.descriptor != nullptr) ? _module.descriptor : "",
-                            _module);
+                            runs);
     describe_tree(tree);
 
     // view 2: the report + optional PDF -------------------------------------
@@ -1914,17 +2294,18 @@ int run_module(
     rb.set_description(_module.descriptor);
     if (_pdf != nullptr)      { rb.use_pdf(_pdf); }
 
-    drive_report(rb, _module);
-    internal::emit_spec_pipe_table(_module);      // the |...| results table
+    drive_report(rb, runs[0]);
+    internal::emit_spec_pipe_table(runs[0]);      // the |...| results table
 
     return rb.finish();
 }
 
 // run_suite
-//   the whole flow for the UNION of suites: build one tree rooted at a
-// test_suite carrying every module as a subtree (compact summary), then a
-// single report with one module band per spec, to the console and (when _pdf
-// is non-null) one PDF covering them all.  Returns the report's exit code.
+//   the whole flow for the UNION of suites: run every module's tests once,
+// then build one tree rooted at a test_suite carrying every module as a
+// subtree (compact summary), then a single report with one module band per
+// spec, to the console and (when _pdf is non-null) one PDF covering them
+// all.  Returns the report's exit code.
 inline
 int run_suite(
     const char*                     _suite_name,
@@ -1934,9 +2315,18 @@ int run_suite(
     const char*                     _pdf = nullptr
 )
 {
+    std::vector<module_run> runs;
+    runs.reserve(_modules.size());
+
+    std::size_t m = 0;
+    for (m = 0; m < _modules.size(); ++m)
+    {
+        runs.push_back(run_module_tests(_modules[m]));
+    }
+
     // view 1: one tree over every module ------------------------------------
     DEnrichedTree tree =
-        build_enriched_tree(_suite_name, _suite_descriptor, _modules);
+        build_enriched_tree(_suite_name, _suite_descriptor, runs);
     tree_summary(tree);
 
     // view 2: one report, a band per module ---------------------------------
@@ -1946,10 +2336,10 @@ int run_suite(
     if (_pdf != nullptr) { rb.use_pdf(_pdf); }
 
     std::size_t i = 0;
-    for (i = 0; i < _modules.size(); ++i)
+    for (i = 0; i < runs.size(); ++i)
     {
-        drive_report(rb, _modules[i]);
-        internal::emit_spec_pipe_table(_modules[i]);   // the |...| results table
+        drive_report(rb, runs[i]);
+        internal::emit_spec_pipe_table(runs[i]);   // the |...| results table
     }
 
     return rb.finish();
@@ -1968,7 +2358,7 @@ int run_suite(
 // - or leave `document` at its `text` default for a console-only run.  The
 // six-kind tree view is identical to the convenience overload; only the report
 // configuration seam differs (a caller-owned option set vs the framework
-// default plus use_pdf()).
+// default plus use_pdf()).  Each test runs once, as there.
 inline
 int run_module(
     const module_spec&     _module,
@@ -1977,11 +2367,13 @@ int run_module(
     const test_option_set& _opts
 )
 {
+    const std::vector<module_run> runs(1, run_module_tests(_module));
+
     // view 1: the six-kind tree ---------------------------------------------
     DEnrichedTree tree =
         build_enriched_tree(_module.name,
                             (_module.descriptor != nullptr) ? _module.descriptor : "",
-                            _module);
+                            runs);
     describe_tree(tree);
 
     // view 2: the report, configured by the option set ----------------------
@@ -1991,8 +2383,8 @@ int run_module(
     rb.set_description(_module.descriptor);
     // no use_pdf(): _opts already decides document / output_file / split
 
-    drive_report(rb, _module);
-    internal::emit_spec_pipe_table(_module);      // the |...| results table
+    drive_report(rb, runs[0]);
+    internal::emit_spec_pipe_table(runs[0]);      // the |...| results table
 
     return rb.finish();
 }
@@ -2003,7 +2395,7 @@ int run_module(
 // output_file / split / show, so the builder is seeded from it and use_pdf()
 // is not called.  With split == per_module the run writes one document per
 // module; whole_run (the default) writes a single document covering every
-// suite.
+// suite.  Each test runs once, as there.
 inline
 int run_suite(
     const char*                     _suite_name,
@@ -2013,9 +2405,18 @@ int run_suite(
     const test_option_set&          _opts
 )
 {
+    std::vector<module_run> runs;
+    runs.reserve(_modules.size());
+
+    std::size_t m = 0;
+    for (m = 0; m < _modules.size(); ++m)
+    {
+        runs.push_back(run_module_tests(_modules[m]));
+    }
+
     // view 1: one tree over every module ------------------------------------
     DEnrichedTree tree =
-        build_enriched_tree(_suite_name, _suite_descriptor, _modules);
+        build_enriched_tree(_suite_name, _suite_descriptor, runs);
     tree_summary(tree);
 
     // view 2: one report, a band per module, configured by the option set ---
@@ -2024,10 +2425,10 @@ int run_suite(
     rb.set_description(_suite_descriptor);
 
     std::size_t i = 0;
-    for (i = 0; i < _modules.size(); ++i)
+    for (i = 0; i < runs.size(); ++i)
     {
-        drive_report(rb, _modules[i]);
-        internal::emit_spec_pipe_table(_modules[i]);   // the |...| results table
+        drive_report(rb, runs[i]);
+        internal::emit_spec_pipe_table(runs[i]);   // the |...| results table
     }
 
     return rb.finish();

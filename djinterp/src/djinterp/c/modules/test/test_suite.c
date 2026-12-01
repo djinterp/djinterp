@@ -23,11 +23,15 @@
 * an LF, less a CR just before it, so neither side is copied to drop its CRs.
 * A file is read whole first. The check's note is written only when it fails.
 *
+*   A check sink takes the place of every suite while it is installed: the
+* spec macros, and a check made with no suite, hand it what they would have
+* counted or kept. A spec test this file runs hides it, and gives it back.
+*
 *
 * path:      /src/djinterp/c/modules/test/test_suite.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.11.21
+*                                                            revised: 2026.11.22
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // corresponding header
 
@@ -104,6 +108,12 @@ struct dj_test_suite
 // outside d_test_suite_add_module's call of a test function. Calls nest: each
 // restores the suite it found.
 static struct dj_test_suite* g_d_test_suite_current = NULL;
+
+// g_d_test_suite_sink
+//   variable: the check sink installed (d_test_suite_set_check_sink), which
+// takes the place of any suite; NULL when none is. A spec test hides it for
+// its length.
+static const struct dj_test_check_sink* g_d_test_suite_sink = NULL;
 
 //==============================================================================
 // 1.  STORAGE
@@ -948,28 +958,29 @@ d_test_suite_describe(
              (_descriptor == NULL) );
 }
 
-/*
-d_test_suite_vnote
-  Measures, then formats into a buffer of that size: a note has no length
-limit, and nothing is truncated. A format vsnprintf refuses records nothing
-and is not a suite error, since the checks are unaffected.
-*/
-bool
-d_test_suite_vnote(
-    struct dj_test_suite* _suite,
-    const char*           _format,
-    va_list               _args
+/**
+ * @brief Formats a note into a buffer of its own length.
+ *
+ * @param[in]  _format     the printf format.
+ * @param[in]  _args       its arguments, which are used up.
+ * @param[out] _no_memory  set to whether a `NULL` return was for want of
+ *                         memory.
+ * @return the text, which the caller frees; `NULL` if vsnprintf refused the
+ *         format, or memory ran out.
+ *
+ * Measures, then formats: a note has no length limit, and nothing is
+ * truncated.
+ */
+static char*
+d_internal_test_suite_vformat(
+    const char* _format,
+    va_list     _args,
+    bool*       _no_memory
 )
 {
     va_list measure;
 
-    // parameter validation; a note needs a node
-    if ( (!_suite)  ||
-         (!_format) ||
-         (_suite->open_last == D_INTERNAL_TEST_SUITE_NONE) )
-    {
-        return false;
-    }
+    *_no_memory = false;
 
     va_copy(measure,
             _args);
@@ -981,29 +992,69 @@ d_test_suite_vnote(
 
     va_end(measure);
 
-    // a format vsnprintf refuses records nothing
+    // a format vsnprintf refuses gives no text
     if (length < 0)
     {
-        return false;
+        return NULL;
     }
 
     char* text = (char*)malloc((size_t)length + 1);
 
-    // allocation failed: the suite records the error
+    // allocation failed, which the caller may record
     if (!text)
     {
-        _suite->error = true;
+        *_no_memory = true;
 
-        return false;
+        return NULL;
     }
 
-    // a second pass that disagrees with the first records nothing
+    // a second pass that disagrees with the first gives no text
     if (vsnprintf(text,
                   (size_t)length + 1,
                   _format,
                   _args) != length)
     {
         free(text);
+
+        return NULL;
+    }
+
+    return text;
+}
+
+/*
+d_test_suite_vnote
+  A format vsnprintf refuses records nothing and is not a suite error, since
+the checks are unaffected; memory that runs out is.
+*/
+bool
+d_test_suite_vnote(
+    struct dj_test_suite* _suite,
+    const char*           _format,
+    va_list               _args
+)
+{
+    bool no_memory = false;
+
+    // parameter validation; a note needs a node
+    if ( (!_suite)  ||
+         (!_format) ||
+         (_suite->open_last == D_INTERNAL_TEST_SUITE_NONE) )
+    {
+        return false;
+    }
+
+    char* const text = d_internal_test_suite_vformat(_format,
+                                                     _args,
+                                                     &no_memory);
+
+    // no text: the suite records the error if memory ran out
+    if (!text)
+    {
+        if (no_memory)
+        {
+            _suite->error = true;
+        }
 
         return false;
     }
@@ -1103,7 +1154,24 @@ d_internal_test_suite_count(
     int                   _line
 )
 {
-    // no suite: a failure has nowhere to go but stderr
+    // no suite: the sink installed takes the check, if one is
+    if ( (!_suite) &&
+         (g_d_test_suite_sink) )
+    {
+        if (g_d_test_suite_sink->check)
+        {
+            g_d_test_suite_sink->check(g_d_test_suite_sink->context,
+                                       _result,
+                                       (_text) ? _text : "",
+                                       _message,
+                                       _file,
+                                       _line);
+        }
+
+        return _result;
+    }
+
+    // no suite and no sink: a failure has nowhere to go but stderr
     if (!_suite)
     {
         // a passing check without a suite says nothing
@@ -1245,8 +1313,9 @@ d_test_suite_skip(
 /*
 d_test_suite_require
   The spec macros' way in: the suite is the one d_test_suite_add_module set,
-or none, in which case d_internal_test_suite_count writes a failure to
-stderr.
+or none, in which case d_internal_test_suite_count hands the check to the
+sink installed, or writes a failure to stderr. A sink takes the place of the
+suite.
 */
 bool
 d_test_suite_require(
@@ -1256,7 +1325,9 @@ d_test_suite_require(
     int         _line
 )
 {
-    return d_internal_test_suite_count(g_d_test_suite_current,
+    return d_internal_test_suite_count((g_d_test_suite_sink)
+                                           ? NULL
+                                           : g_d_test_suite_current,
                                        _result,
                                        _expr,
                                        NULL,
@@ -1288,13 +1359,26 @@ d_test_suite_str_equal(
 
 /*
 d_test_suite_skip_current
-  Outside a spec run there is no test to mark, and nothing to say.
+  A sink takes the skip; outside a spec run, with none, there is no test to
+mark, and nothing to say.
 */
 void
 d_test_suite_skip_current(
     const char* _reason
 )
 {
+    // a sink takes the place of the suite
+    if (g_d_test_suite_sink)
+    {
+        if (g_d_test_suite_sink->skip)
+        {
+            g_d_test_suite_sink->skip(g_d_test_suite_sink->context,
+                                      _reason);
+        }
+
+        return;
+    }
+
     // outside a spec run there is no test to mark
     if (g_d_test_suite_current)
     {
@@ -1307,8 +1391,8 @@ d_test_suite_skip_current(
 
 /*
 d_test_suite_note_current
-  Outside a spec run there is no suite, and d_test_suite_vnote refuses a NULL
-one, so the note is dropped.
+  A sink takes the note, formatted. Outside a spec run, with none, there is no
+suite, and d_test_suite_vnote refuses a NULL one, so the note is dropped.
 */
 bool
 d_test_suite_note_current(
@@ -1317,17 +1401,60 @@ d_test_suite_note_current(
 )
 {
     va_list args;
+    bool    recorded = false;
 
     va_start(args,
              _format);
 
-    const bool recorded = d_test_suite_vnote(g_d_test_suite_current,
-                                             _format,
-                                             args);
+    // a sink takes the place of the suite; with no note function, it drops it
+    if (g_d_test_suite_sink)
+    {
+        bool  no_memory = false;
+        char* text      = NULL;
+
+        if ( (g_d_test_suite_sink->note) &&
+             (_format) )
+        {
+            text = d_internal_test_suite_vformat(_format,
+                                                 args,
+                                                 &no_memory);
+        }
+
+        if (text)
+        {
+            g_d_test_suite_sink->note(g_d_test_suite_sink->context,
+                                      text);
+            free(text);
+            recorded = true;
+        }
+    }
+    else
+    {
+        recorded = d_test_suite_vnote(g_d_test_suite_current,
+                                      _format,
+                                      args);
+    }
 
     va_end(args);
 
     return recorded;
+}
+
+/*
+d_test_suite_set_check_sink
+  The pointer is kept, not the struct copied, so a sink's context may change
+while it is installed.
+*/
+const struct dj_test_check_sink*
+d_test_suite_set_check_sink(
+    const struct dj_test_check_sink* _sink
+)
+{
+    const struct dj_test_check_sink* const previous = g_d_test_suite_sink;
+
+    g_d_test_suite_sink = _sink;
+
+    return previous;
 }
 
 //==============================================================================
@@ -1423,14 +1550,18 @@ d_internal_test_suite_run_case(
     }
 
     // restored, not cleared: a test may run a suite of its own (DTest's own
-    // suite does), and the outer test's requires must still reach the outer
-    struct dj_test_suite* outer = g_d_test_suite_current;
+    // suite does), and the outer test's requires must still reach the outer;
+    // a sink installed outside is hidden, and given back, the same way
+    struct dj_test_suite*                  outer      = g_d_test_suite_current;
+    const struct dj_test_check_sink* const outer_sink = g_d_test_suite_sink;
 
     g_d_test_suite_current = _suite;
+    g_d_test_suite_sink    = NULL;
 
     const bool returned = _case->fn();
 
     g_d_test_suite_current = outer;
+    g_d_test_suite_sink    = outer_sink;
 
     // the function may have grown the array: take the node again
     test = &_suite->nodes[_suite->open_test];
@@ -3071,8 +3202,8 @@ d_internal_test_suite_put_unread(
 /*
 d_test_suite_check_text_at
   The note is written before the check is counted and kept after it, so the
-report shows the failing check, then where the texts differ. Outside a spec
-run, with no suite, both go to stderr.
+report shows the failing check, then where the texts differ. A NULL suite is
+the sink installed, or the suite being run; with neither, both go to stderr.
 */
 bool
 d_test_suite_check_text_at(
@@ -3084,8 +3215,9 @@ d_test_suite_check_text_at(
     int                   _line
 )
 {
-    struct dj_test_suite* const suite = (_suite) ? _suite
-                                                 : g_d_test_suite_current;
+    struct dj_test_suite* const suite = (_suite)              ? _suite
+                                      : (g_d_test_suite_sink) ? NULL
+                                      : g_d_test_suite_current;
     const char* const           name  = (_name) ? _name : "text";
     struct dj_test_suite_writer note  = { NULL, 0, 0, false };
     struct dj_test_suite_side   got   = {0};
@@ -3154,8 +3286,18 @@ d_test_suite_check_text_at(
          (note.text)    &&
          (!note.failed) )
     {
-        // no suite: stderr; a suite: the check's test, which is open now
-        if (!suite)
+        // no suite: the sink, or stderr; a suite: the check's test, which
+        // is open now
+        if ( (!suite) &&
+             (g_d_test_suite_sink) )
+        {
+            if (g_d_test_suite_sink->note)
+            {
+                g_d_test_suite_sink->note(g_d_test_suite_sink->context,
+                                          note.text);
+            }
+        }
+        else if (!suite)
         {
             fprintf(stderr,
                     "%s\n",

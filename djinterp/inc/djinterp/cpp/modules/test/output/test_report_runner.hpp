@@ -94,7 +94,7 @@
 * path:      /inc/djinterp/cpp/modules/test/output/test_report_runner.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.26
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.11.22
 *******************************************************************************/
 
 /*
@@ -504,6 +504,55 @@ public:
         {
             emit(std::string("    ") + symbol(_ok) + " " + _expression +
                  "  " + _description + "\n");
+        }
+
+        return;
+    }
+
+    // check (counted-row overload)
+    //   records a row built whole, as run_module builds one per test: a
+    // named test (_row.expression its name, _row.description its descriptor)
+    // whose checks were counted (report_check's counted fields), passed,
+    // failed or skipped.  The console line gives the count, and what the test
+    // said follows it, a line each.  No-op if no unit is open.
+    void check(
+        const report_check& _row
+    )
+    {
+        if ( (!m_have_module) ||
+             (m_report.modules[m_module_index].units.empty()) )
+        {
+            return;
+        }
+
+        report_unit& u =
+            m_report.modules[m_module_index].units.back();
+
+        u.add_check(_row);
+
+        if (m_console)
+        {
+            std::string line = std::string("    ") + status_symbol(_row.status) +
+                               " " + _row.expression;
+
+            if (!_row.description.empty())
+            {
+                line += "  ";
+                line += _row.description;
+            }
+
+            if (_row.counted)
+            {
+                line += "  (" + count_text(_row) + ")";
+            }
+
+            emit(line + "\n");
+
+            std::size_t i = 0;
+            for (i = 0; i < _row.said.size(); ++i)
+            {
+                emit(std::string("          ") + _row.said[i] + "\n");
+            }
         }
 
         return;
@@ -1146,6 +1195,42 @@ private:
         }
 
         return;
+    }
+
+    // status_symbol
+    //   the console tag for a row's status: [PASS], [FAIL] (failed or
+    // errored), [SKIP], or [....] while pending.
+    static
+    const char* status_symbol(
+        test_status _status
+    ) D_NOEXCEPT
+    {
+        switch (_status)
+        {
+            case test_status::passed:  { return "[PASS]"; }
+            case test_status::skipped: { return "[SKIP]"; }
+            case test_status::pending: { return "[....]"; }
+            default:                   { return "[FAIL]"; }
+        }
+    }
+
+    // count_text
+    //   a counted row's checks for its console line: "1 check", "12 checks",
+    // "12 checks, 2 failed".
+    static
+    std::string count_text(
+        const report_check& _row
+    )
+    {
+        std::string text = size_str(_row.count) +
+                           ((_row.count == 1) ? " check" : " checks");
+
+        if (_row.count_failed != 0)
+        {
+            text += ", " + size_str(_row.count_failed) + " failed";
+        }
+
+        return text;
     }
 
     // symbol

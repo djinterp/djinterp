@@ -4,13 +4,15 @@
 * test_suite.h's suite, section 2: running declarative module specs.
 *   The specs under test are built here from small inner test functions, and
 * run in inner suites; the inner functions' requires reach the inner suite,
-* and the outer test's reach the outer one again afterwards.
+* and the outer test's reach the outer one again afterwards. The check sink's
+* test installs one of its own, and makes its own checks only once it has
+* given the suite back.
 *
 *
 * path:      /tests/djinterp/c/modules/test/test_suite_tests_specs.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.11.15
+*                                                            revised: 2026.11.22
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -542,6 +544,224 @@ d_tests_test_suite_spec_case(void)
     D_TEST_REQUIRE(d_tests_test_suite_contains(report,
                                                "[FAIL] d_tests_test_suite_"
                                                "inner_returns_false\n"));
+    free(report);
+
+    return true;
+}
+
+// d_tests_test_suite_sink_tally
+//   struct: what the sink's test's sink was given.
+struct d_tests_test_suite_sink_tally
+{
+    int  checks;
+    int  failed;
+    int  skips;
+    int  notes;
+    int  line;
+    bool file_given;
+    bool text_kept;
+    bool reason_kept;
+    bool note_kept;
+    bool diff_noted;
+};
+
+/*
+d_tests_test_suite_sink_check
+  The sink's check function: counts the check, and keeps what the first
+failed one said.
+*/
+static void
+d_tests_test_suite_sink_check(
+    void*       _context,
+    bool        _result,
+    const char* _text,
+    const char* _message,
+    const char* _file,
+    int         _line
+)
+{
+    struct d_tests_test_suite_sink_tally* tally = _context;
+
+    (void)_message;
+    tally->checks++;
+
+    // the first failed check's text, file and line
+    if ( (!_result) &&
+         (tally->failed++ == 0) )
+    {
+        tally->line       = _line;
+        tally->file_given = (_file != NULL);
+        tally->text_kept  = ( (_text) &&
+                              (strcmp(_text,
+                                      "1 == 2") == 0) );
+    }
+
+    return;
+}
+
+/*
+d_tests_test_suite_sink_skip
+  The sink's skip function.
+*/
+static void
+d_tests_test_suite_sink_skip(
+    void*       _context,
+    const char* _reason
+)
+{
+    struct d_tests_test_suite_sink_tally* tally = _context;
+
+    tally->skips++;
+    tally->reason_kept = ( (_reason) &&
+                           (strcmp(_reason,
+                                   "not here") == 0) );
+
+    return;
+}
+
+/*
+d_tests_test_suite_sink_note
+  The sink's note function: a formatted note, or a text check's.
+*/
+static void
+d_tests_test_suite_sink_note(
+    void*       _context,
+    const char* _text
+)
+{
+    struct d_tests_test_suite_sink_tally* tally = _context;
+
+    tally->notes++;
+
+    // the formatted note, or the text check's, which says where
+    if ( (_text) &&
+         (strcmp(_text,
+                 "note 7") == 0) )
+    {
+        tally->note_kept = true;
+    }
+    else if ( (_text) &&
+              (d_tests_test_suite_contains(_text,
+                                           "line 1 differs")) )
+    {
+        tally->diff_noted = true;
+    }
+
+    return;
+}
+
+/*
+d_tests_test_suite_inner_sink_checks
+  An inner test, run by a C suite while the sink's test has its sink
+installed, whose require fails: the inner suite counts it, not the sink.
+*/
+static bool
+d_tests_test_suite_inner_sink_checks(void)
+{
+    D_TEST_REQUIRE(1 == 2);
+
+    return true;
+}
+
+/*
+d_tests_test_suite_spec_sink
+  While a check sink is installed, the spec macros, a check with no suite and
+a text check with no suite go to it; a spec run hides it, and gives it back.
+  Tests the following:
+  - installing gives back the sink before, and installing that again gives
+    back this one
+  - a passing and a failing require, an expectation, a check with no suite
+    and a failed text check with no suite: five checks, two failed, the
+    first failure's text, file and line kept
+  - a skip, with its reason, and two notes: a formatted one and the text
+    check's, which says where the texts differ
+  - a C suite run meanwhile counts its own test's failed require, and the
+    sink nothing of it
+  - a sink with no functions drops what it is given
+*/
+bool
+d_tests_test_suite_spec_sink(void)
+{
+    struct d_tests_test_suite_sink_tally tally  = {0};
+    const struct dj_test_check_sink      sink   = { d_tests_test_suite_sink_check,
+                                                    d_tests_test_suite_sink_skip,
+                                                    d_tests_test_suite_sink_note,
+                                                    &tally };
+    const struct dj_test_check_sink      silent = { NULL, NULL, NULL, NULL };
+    struct dj_test_case_spec             row    = { "inner", "fails a require",
+                                                    d_tests_test_suite_inner_sink_checks };
+    struct dj_test_summary               summary = {0};
+    int                                  code    = 0;
+    int                                  line    = 0;
+    bool                                 values  = false;
+
+    const struct dj_test_check_sink* const before =
+        d_test_suite_set_check_sink(&sink);
+
+    // what the spec macros would have counted against this test; each
+    // macro's value is the check's
+    values = d_test_suite_require(1 == 1,
+                                  "1 == 1",
+                                  __FILE__,
+                                  __LINE__);
+    line   = __LINE__ + 1;
+    values = ( (!d_test_suite_require(1 == 2,
+                                      "1 == 2",
+                                      __FILE__,
+                                      line)) &&
+               (values) );
+    values = ( (D_TEST_EXPECT(2 == 2)) &&
+               (values) );
+    values = ( (D_TEST_CHECK(NULL,
+                             3 == 3)) &&
+               (values) );
+    values = ( (!d_test_suite_check_text(NULL,
+                                         "differs",
+                                         d_test_text_cstr("a\n"),
+                                         d_test_text_cstr("b\n"))) &&
+               (values) );
+    d_test_suite_skip_current("not here");
+    (void)d_test_suite_note_current("note %d",
+                                    7);
+
+    // a spec run meanwhile keeps its own checks
+    char* const report = d_tests_test_suite_run_row(&row,
+                                                    NULL,
+                                                    &summary,
+                                                    &code);
+
+    // a sink with nothing to call drops all of it
+    const struct dj_test_check_sink* const mine =
+        d_test_suite_set_check_sink(&silent);
+
+    (void)d_test_suite_require(1 == 2,
+                               "dropped",
+                               __FILE__,
+                               __LINE__);
+    d_test_suite_skip_current("dropped");
+    (void)d_test_suite_note_current("dropped");
+
+    const struct dj_test_check_sink* const was_silent =
+        d_test_suite_set_check_sink(before);
+
+    // the suite is back: this test's own checks
+    D_TEST_REQUIRE(mine == &sink);
+    D_TEST_REQUIRE(was_silent == &silent);
+    D_TEST_REQUIRE(values);
+    D_TEST_REQUIRE(tally.checks == 5);
+    D_TEST_REQUIRE(tally.failed == 2);
+    D_TEST_REQUIRE(tally.line == line);
+    D_TEST_REQUIRE(tally.file_given);
+    D_TEST_REQUIRE(tally.text_kept);
+    D_TEST_REQUIRE(tally.skips == 1);
+    D_TEST_REQUIRE(tally.reason_kept);
+    D_TEST_REQUIRE(tally.notes == 2);
+    D_TEST_REQUIRE(tally.note_kept);
+    D_TEST_REQUIRE(tally.diff_noted);
+    D_TEST_REQUIRE(report != NULL);
+    D_TEST_REQUIRE(summary.checks == 1);
+    D_TEST_REQUIRE(summary.checks_failed == 1);
+    D_TEST_REQUIRE(code == D_TEST_SUITE_EXIT_FAILED);
     free(report);
 
     return true;

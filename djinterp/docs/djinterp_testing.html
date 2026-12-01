@@ -1549,13 +1549,27 @@ that makes no check counts its return as its one check, which is exactly
 a C++ spec test's <code>bool</code>, so <strong>a C++ suite's test
 functions can be listed in a C spec table</strong> and run at every C++
 level.</p>
-<p><strong>Under C++'s <code>run_module</code></strong>, until it
-records these checks (scheduled for 2026-11-20), no C suite is running:
-a failed <code>D_TEST_REQUIRE</code> writes
+<p><strong>Under C++'s <code>run_module</code></strong> (from
+2026-11-23) the checks count the same way. <code>run_module</code> runs
+each test once, with a check sink installed for its length
+(<code>dj_test_check_sink</code>,
+<code>d_test_suite_set_check_sink</code>), so the test's
+<code>D_TEST_REQUIRE</code>, <code>D_TEST_EXPECT</code>,
+<code>D_TEST_SKIP</code> and <code>D_TEST_NOTE</code> are counted and
+kept as a C suite counts and keeps them: a failed expectation fails the
+test whatever it returns, a test that makes no check is one check of its
+return, and a skip is neither passed nor failed. The report's assertion
+figures are the checks made, each test's console line gives its count,
+and each failed check follows it with its file and line, then the test's
+notes. The tree, the report and the <code>|...|</code> table are built
+from that one run. A C suite run from inside such a test keeps its own
+checks: a spec run hides the sink, and gives it back.</p>
+<p>With no suite and no sink, as in a test called from a plain
+<code>main</code>, a failed <code>D_TEST_REQUIRE</code> writes
 <code>file:line: check failed (no suite): expr</code> to stderr and
-returns <code>false</code> from the test, which is what fails it; a
-failed <code>D_TEST_EXPECT</code> only writes the line, so a test run
-there keeps the results,
+returns <code>false</code> from the test; a failed
+<code>D_TEST_EXPECT</code> only writes the line, so a test that may run
+that way keeps the results,
 <code>ok = D_TEST_EXPECT(x) &amp;&amp; ok;</code>, and returns
 <code>ok</code>.</p>
 <p>The runner chooses options and nothing else:</p>
@@ -1712,7 +1726,8 @@ differ</td>
 </tbody>
 </table>
 <p>The spec macros name the check by the first argument's source text. A
-<code>NULL</code> suite is the one a spec run is in; outside one, a
+<code>NULL</code> suite is the check sink installed, as under
+<code>run_module</code>, or the one a spec run is in; with neither, a
 failure and its note go to stderr, and the result is returned.</p>
 <div class="sourceCode" id="cb19"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>D_TEST_REQUIRE_TEXT<span class="op">(</span>d_test_text_buffer<span class="op">(</span>sink<span class="op">.</span>buffer<span class="op">,</span> sink<span class="op">.</span>written<span class="op">),</span></span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>                    d_test_text_cstr<span class="op">(</span>expected<span class="op">));</span></span></code></pre></div>
@@ -1784,7 +1799,10 @@ where the preprocessor allows (12.2); and the text check of 12.6,
 <code>_cstr</code> and <code>_file</code>,
 <code>d_test_suite_check_text</code>, <code>D_TEST_CHECK_TEXT</code>,
 <code>D_TEST_REQUIRE_TEXT</code> and <code>D_TEST_EXPECT_TEXT</code>,
-with its notes' wording. (<code>d_test_suite_require</code>,
+with its notes' wording. Added 2026-11-23: the check sink,
+<code>dj_test_check_sink</code> and
+<code>d_test_suite_set_check_sink</code>, for a runner that is not a C
+suite. (<code>d_test_suite_require</code>,
 <code>d_test_suite_skip_current</code>,
 <code>d_test_suite_note_current</code> and
 <code>d_test_suite_check_text_at</code> exist for the macros and are not
@@ -1795,9 +1813,11 @@ C++98, where <code>D_TEST_NOTE</code> is absent.)</p>
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>
 idiom; <code>test_spec</code>, <code>block_spec</code>,
 <code>module_spec</code>; <code>run_module</code> and
-<code>run_suite</code> in both their overloads;
-<code>test_option_set</code> in its one shape, the
-<code>test_option</code> keys,
+<code>run_suite</code> in both their overloads, each test run once and
+its checks counted (from 2026-11-23, with <code>test_run</code>,
+<code>module_run</code>, <code>run_test</code> and
+<code>run_module_tests</code>); <code>test_option_set</code> in its one
+shape, the <code>test_option</code> keys,
 <code>get&lt;&gt;</code>/<code>set&lt;&gt;</code>, the members of
 Section 9 and <code>default_test_options()</code>; the two
 <code>|...|</code> tables of 8.2; and the exit code

@@ -5,8 +5,9 @@
 * test functions, and D_TEST_CASE writing rows of C++'s tables as well as C's.
 *   The C face's own suite (tests/djinterp/c/modules/test) holds its behaviour;
 * this one holds what only C++ can show: a template's comma inside a check, a
-* row of C++'s test_spec, and a text check made under C++'s run_module, where
-* no C suite is running. Each check of a C suite's counts runs that suite as
+* row of C++'s test_spec, a text check made under C++'s run_module, where no
+* C suite is running, and run_module's check sink, which counts its tests'
+* checks. Each check of a C suite's counts runs that suite as
 * an inner one, reporting to a temporary file, as the C face's suite does.
 *   The suite's own rows are written with D_TEST_CASE, and its runner hands
 * them to run_module, so the suite runs only if those rows are right.
@@ -15,7 +16,7 @@
 * path:      /tests/djinterp/cpp/modules/test/test_suite_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.15
-*                                                            revised: 2026.11.15
+*                                                            revised: 2026.11.22
 *******************************************************************************/
 
 /*
@@ -29,6 +30,7 @@ TABLE OF CONTENTS
     1.  Checks
     2.  Rows
     3.  Text
+    4.  The check sink
 3.  SPEC
     ----
     1.  The provider
@@ -162,6 +164,12 @@ bool tests_suite_text_no_suite();
 
 bool tests_suite_text_parity();
 
+// 2.4    The check sink
+//------------------------------------------------------------------------------
+bool tests_suite_sink_counts();
+
+bool tests_suite_sink_once();
+
 
 //==============================================================================
 // 3.  SPEC
@@ -208,9 +216,19 @@ suite_spec()
                     D_TEST_CASE(tests_suite_text_in_cpp,
                                 "REQUIRE_TEXT on std::string's bytes"),
                     D_TEST_CASE(tests_suite_text_no_suite,
-                                "under run_module, a text check answers alone"),
+                                "a text check goes to the sink, or answers alone"),
                     D_TEST_CASE(tests_suite_text_parity,
                                 "check_text gives the C face's verdict and note")
+                }
+            },
+            ::djinterp::test::block_spec{
+                "sink",
+                "run_module's check sink",
+                {
+                    D_TEST_CASE(tests_suite_sink_counts,
+                                "run_test counts checks as a C suite does"),
+                    D_TEST_CASE(tests_suite_sink_once,
+                                "each test runs once; the report counts checks")
                 }
             }
         }

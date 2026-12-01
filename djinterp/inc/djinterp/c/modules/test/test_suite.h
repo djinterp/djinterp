@@ -27,8 +27,9 @@
 * NOT THREAD-SAFE
 * ---------------
 *   A suite is built and run by one thread, and D_TEST_REQUIRE reaches the suite
-* being run through a file-scope pointer, so one suite runs at a time in a
-* process. Tests that start threads join them before they return.
+* being run, or the check sink installed, through a file-scope pointer, so one
+* suite runs at a time in a process. Tests that start threads join them before
+* they return.
 *
 * HOW TO USE
 * ----------
@@ -71,7 +72,7 @@
 * path:      /inc/djinterp/c/modules/test/test_suite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.11.15
+*                                                            revised: 2026.11.22
 *******************************************************************************/
 
 /*
@@ -101,6 +102,8 @@ TABLE OF CONTENTS
          4.  dj_test_module_spec
     4.  Text
          1.  dj_test_text
+    5.  Sinks
+         1.  dj_test_check_sink
 3.  FUNCTIONS
     ---------
     1.  Lifetime and options
@@ -281,6 +284,33 @@ struct dj_test_text
     const char* text;    // the bytes, or NULL for a file
     size_t      length;  // how many bytes text holds
     const char* path;    // the file, when text is NULL
+};
+
+// 2.5    Sinks
+//------------------------------------------------------------------------------
+// 2.5.1
+// dj_test_check_sink
+//   struct: where the spec macros' checks, skips and notes go while it is
+// installed (d_test_suite_set_check_sink): a runner that is not a C suite,
+// such as C++'s run_module, installs one while it runs a test, so the test's
+// D_TEST_REQUIRE, D_TEST_EXPECT, D_TEST_SKIP and D_TEST_NOTE are counted and
+// kept there as a C suite counts and keeps them. Any of the three functions
+// may be NULL, and what it would have taken is then dropped. A note arrives
+// formatted, and a text check's note follows its check. Each is called on
+// the thread that made the check.
+struct dj_test_check_sink
+{
+    void  (*check)(void*       _context,
+                   bool        _result,
+                   const char* _text,
+                   const char* _message,
+                   const char* _file,
+                   int         _line);
+    void  (*skip)(void*       _context,
+                  const char* _reason);
+    void  (*note)(void*       _context,
+                  const char* _text);
+    void* context;
 };
 
 
@@ -511,9 +541,10 @@ int  d_test_run_modules(int                                      _argc,
 //------------------------------------------------------------------------------
 // The spec macros below reach the suite being run, which
 // d_test_suite_add_module sets for the length of each test function, through
-// these. Outside a spec run there is no such suite: a failure is then written
-// to stderr (a text check's note with it), and D_TEST_REQUIRE still returns
-// false from the test; a note is dropped. d_test_suite_check_text_at is
+// these; or, while one is installed, a check sink (2.5.1), which takes the
+// place of any suite. With neither, a failure is written to stderr (a text
+// check's note with it), and D_TEST_REQUIRE still returns false from the
+// test; a note is dropped. d_test_suite_check_text_at is
 // d_test_suite_check_text with the place the check was made, which the text
 // macros pass.
 bool d_test_suite_require(bool        _result,
@@ -532,6 +563,26 @@ bool d_test_suite_check_text_at(struct dj_test_suite* _suite,
                                 struct dj_test_text   _expected,
                                 const char*           _file,
                                 int                   _line);
+
+/**
+ * @brief Installs a check sink, until the call that gives back the one it
+ *        returns.
+ *
+ * @param[in] _sink  the sink, which must outlive its installation; `NULL`
+ *                   installs none, so the spec macros reach the suite being
+ *                   run, or stderr.
+ * @return the sink installed before, to install again when this one is done;
+ *         `NULL` if there was none.
+ *
+ * While a sink is installed, the spec macros' checks, skips and notes go to
+ * it and to no suite, as does a check made with a `NULL` suite. A spec test
+ * that d_test_suite_add_module runs meanwhile hides it for its length, so a
+ * C suite run from inside a sink's test keeps its own checks. Calls nest: a
+ * runner installs its sink, runs the test, and installs again what it was
+ * given back.
+ */
+const struct dj_test_check_sink*
+d_test_suite_set_check_sink(const struct dj_test_check_sink* _sink);
 
 // 3.5    Check helpers
 //------------------------------------------------------------------------------
@@ -733,11 +784,11 @@ bool d_test_suite_check_text(struct dj_test_suite* _suite,
 // on either way: under d_test_suite_add_module, a failed expectation fails the
 // test when the test ends, whatever it returns. Its value is the check's
 // result. Takes its expression as D_TEST_REQUIRE does, variadic where the
-// preprocessor allows.
-//   Outside a spec run (C++'s run_module, until it records these checks) a
-// failure only goes to stderr and the test's verdict is what it returns, so a
-// test run there keeps the results, `ok = D_TEST_EXPECT(x == 1) && ok;`, and
-// returns ok.
+// preprocessor allows. C++'s run_module counts it the same way, through its
+// check sink (2.5.1).
+//   With no suite and no sink, a failure only goes to stderr and the test's
+// verdict is what it returns, so a test that may run that way keeps the
+// results, `ok = D_TEST_EXPECT(x == 1) && ok;`, and returns ok.
 #if D_ENV_PP_HAS_VARIADIC_MACROS
     D_ENV_PP_VARIADIC_QUIET_BEGIN
     #define D_TEST_EXPECT(...)                                                \
