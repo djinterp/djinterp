@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/c/sync/dmutex_tests_thread_ops.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 // djinterp
 #include "dmutex_tests.h"
@@ -25,6 +25,33 @@ dj_thread_result_t d_test_thread_set_flag(
 
     flag  = (volatile int*)_arg;
     *flag = 1;
+
+    return D_THREAD_SUCCESS;
+}
+
+// helper struct: a flag a detached thread sets under a lock. Static, so a
+// thread that outlives its test still writes into live memory.
+struct dj_test_thread_detach_data
+{
+    dj_mutex_t lock;
+    int        flag;
+};
+
+static struct dj_test_thread_detach_data g_test_thread_detach_data;
+
+// helper: a detached thread's work: it sets the flag under the lock
+static
+dj_thread_result_t d_test_thread_set_flag_locked(
+    void* _arg
+)
+{
+    struct dj_test_thread_detach_data* data;
+
+    data = (struct dj_test_thread_detach_data*)_arg;
+
+    d_mutex_lock(&data->lock);
+    data->flag = 1;
+    d_mutex_unlock(&data->lock);
 
     return D_THREAD_SUCCESS;
 }
@@ -231,20 +258,35 @@ bool d_tests_thread_detach(
     struct dj_test_suite* _suite
 )
 {
-    bool            result;
-    dj_thread_t      thd;
-    int             rc;
-    volatile int    detach_flag;
-    struct timespec sleep_dur;
+    bool                               result;
+    dj_thread_t                        thd;
+    int                                rc;
+    int                                ran;
+    int                                tries;
+    struct timespec                    sleep_dur;
+    struct dj_test_thread_detach_data* data;
 
     d_test_suite_test(_suite, "thread_detach");
 
-    result      = true;
-    detach_flag = 0;
+    result = true;
+    data   = &g_test_thread_detach_data;
 
-    rc = d_thread_create(&thd,
-                                 d_test_thread_set_flag,
-                         (void*)&detach_flag);
+    data->flag = 0;
+    rc         = d_mutex_init(&data->lock);
+    result     = D_TEST_CHECK_MSG(_suite,
+                                  "thread_detach_lock",
+                                  rc == D_MUTEX_SUCCESS,
+                                  "the flag's lock should initialize") && result;
+
+    if (rc != D_MUTEX_SUCCESS)
+    {
+        return result;
+    }
+
+    ran = 0;
+    rc  = d_thread_create(&thd,
+                          d_test_thread_set_flag_locked,
+                          (void*)data);
 
     if (rc == D_MUTEX_SUCCESS)
     {
@@ -252,17 +294,37 @@ bool d_tests_thread_detach(
         result = D_TEST_CHECK_MSG(_suite,
                                   "thread_detach_success",
                                   rc == D_MUTEX_SUCCESS,
-                                  "d_thread_detach should return D_MUTEX_SUCCESS") && result;
+                                  "d_thread_detach should return "
+                                  "D_MUTEX_SUCCESS") && result;
 
-        // give the detached thread time to run
+        // wait for the detached thread, up to 2 s, reading the flag under
+        // its lock (a sleep alone orders nothing)
         sleep_dur.tv_sec  = 0;
-        sleep_dur.tv_nsec = 50 * D_TIME_NSEC_PER_MSEC;
-        d_nanosleep(&sleep_dur, NULL);
+        sleep_dur.tv_nsec = 10 * D_TIME_NSEC_PER_MSEC;
+
+        for (tries = 0; (tries < 200) && (!ran); ++tries)
+        {
+            d_mutex_lock(&data->lock);
+            ran = data->flag;
+            d_mutex_unlock(&data->lock);
+
+            if (!ran)
+            {
+                d_nanosleep(&sleep_dur, NULL);
+            }
+        }
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "thread_detach_ran",
-                                  detach_flag == 1,
+                                  ran == 1,
                                   "Detached thread should have executed") && result;
+    }
+
+    // a thread that never ran may still take the lock: keep it then
+    if ( (rc != D_MUTEX_SUCCESS) ||
+         (ran == 1) )
+    {
+        d_mutex_destroy(&data->lock);
     }
 
     return result;

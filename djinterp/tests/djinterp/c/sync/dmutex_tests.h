@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/sync/dmutex_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.09
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_SYNC_DMUTEX_TESTS_H
@@ -244,6 +244,9 @@ bool d_tests_sync_all(
  * IX. UTILITY FUNCTION TESTS
  *****************************************************************************/
 bool d_tests_hardware_concurrency(
+    struct dj_test_suite* _suite
+);
+bool d_tests_backend(
     struct dj_test_suite* _suite
 );
 

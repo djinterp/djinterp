@@ -7,7 +7,7 @@
 * path:      /src/djinterp/c/sync/dmutex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.06
-*                                                            revised: 2026.09.29
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/sync/dmutex.h"
 
@@ -578,8 +578,14 @@ int d_thread_create(
     wrapper->func = _func;
     wrapper->arg = _arg;
 
-    _thread->handle = (HANDLE)_beginthreadex(
-        NULL, 0, d_win_thread_wrapper, wrapper, 0, &_thread->id);
+    // _beginthreadex writes an unsigned; the id is a DWORD
+    {
+        unsigned id = 0;
+
+        _thread->handle = (HANDLE)_beginthreadex(
+            NULL, 0, d_win_thread_wrapper, wrapper, 0, &id);
+        _thread->id = (DWORD)id;
+    }
 
     if (_thread->handle == NULL)
     {

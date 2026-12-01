@@ -16,7 +16,7 @@
 * path:      /inc/djinterp/c/sync/dmutex.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.06
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*
@@ -86,13 +86,23 @@ D_EXTERN_C_BEGIN
 
 
 // D_MUTEX_HAS_C11_THREADS
-//   feature: 1 when C11 <threads.h> is usable..h
+//   feature: 1 when C11's <threads.h> is used: at C11 or later, where
+// __STDC_NO_THREADS__ is not defined and, where __has_include can say, the
+// header is there. Windows takes its own threads instead (below), under MSVC
+// and MinGW-w64 alike, at every C level: MinGW-w64's GCC neither defines
+// __STDC_NO_THREADS__ nor has <threads.h>.
 #ifndef D_MUTEX_HAS_C11_THREADS
-    #if defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 201112L)
-        #if !defined(__STDC_NO_THREADS__)
-            #define D_MUTEX_HAS_C11_THREADS 1
+    #if ( defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 201112L) &&     \
+          !defined(__STDC_NO_THREADS__)                              &&     \
+          !defined(_WIN32) && !defined(_WIN64) )
+        #if defined(__has_include)
+            #if __has_include(<threads.h>)
+                #define D_MUTEX_HAS_C11_THREADS 1
+            #else
+                #define D_MUTEX_HAS_C11_THREADS 0
+            #endif
         #else
-            #define D_MUTEX_HAS_C11_THREADS 0
+            #define D_MUTEX_HAS_C11_THREADS 1
         #endif
     #else
         #define D_MUTEX_HAS_C11_THREADS 0
