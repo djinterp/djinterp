@@ -23,12 +23,12 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <cstring>
-#include <tuple>
-#include <type_traits>
+#include <cstddef>      // std::size_t
+#include <cstring>      // std::strcmp
+#include <tuple>        // std::tuple, std::tuple_size
+#include <type_traits>  // std::is_same
 // djinterp
-#include "test_event_tests.hpp"
+#include "test_event_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -46,7 +46,8 @@ bool tests_event_on_session_start_has_empty_payload()
     D_TE_CHECK((std::is_same<payload_of<dt::DOnSessionStart>,
                              std::tuple<> >::value));
     D_TE_CHECK(::djinterp::event_traits<dt::DOnSessionStart>::arity == 0u);
-    D_TE_CHECK(::djinterp::event_traits<dt::DOnSessionStart>::has_args == false);
+    D_TE_CHECK(::djinterp::event_traits<dt::DOnSessionStart>::has_args
+               == false);
 
     return true;
 }
@@ -68,8 +69,10 @@ bool tests_event_on_session_end_carries_two_counts()
 //   the interior-node lifecycle pair.
 bool tests_event_module_tags_carry_the_node()
 {
-    D_TE_CHECK((std::is_same<payload_of<dt::DOnModuleStart>, DNodePayload>::value));
-    D_TE_CHECK((std::is_same<payload_of<dt::DOnModuleEnd>,   DNodePayload>::value));
+    D_TE_CHECK(
+        (std::is_same<payload_of<dt::DOnModuleStart>, DNodePayload>::value));
+    D_TE_CHECK(
+        (std::is_same<payload_of<dt::DOnModuleEnd>, DNodePayload>::value));
 
     return true;
 }
@@ -79,8 +82,9 @@ bool tests_event_module_tags_carry_the_node()
 //   the leaf lifecycle pair (fired around the status-specific event).
 bool tests_event_test_lifecycle_tags_carry_the_node()
 {
-    D_TE_CHECK((std::is_same<payload_of<dt::DOnTestStart>, DNodePayload>::value));
-    D_TE_CHECK((std::is_same<payload_of<dt::DOnTestEnd>,   DNodePayload>::value));
+    D_TE_CHECK(
+        (std::is_same<payload_of<dt::DOnTestStart>, DNodePayload>::value));
+    D_TE_CHECK((std::is_same<payload_of<dt::DOnTestEnd>, DNodePayload>::value));
 
     return true;
 }
@@ -92,9 +96,12 @@ bool tests_event_test_lifecycle_tags_carry_the_node()
 // exception: it adds a message; see below.)
 bool tests_event_terminal_status_tags_carry_the_node()
 {
-    D_TE_CHECK((std::is_same<payload_of<dt::DOnTestPassed>,  DNodePayload>::value));
-    D_TE_CHECK((std::is_same<payload_of<dt::DOnTestFailed>,  DNodePayload>::value));
-    D_TE_CHECK((std::is_same<payload_of<dt::DOnTestSkipped>, DNodePayload>::value));
+    D_TE_CHECK(
+        (std::is_same<payload_of<dt::DOnTestPassed>,  DNodePayload>::value));
+    D_TE_CHECK(
+        (std::is_same<payload_of<dt::DOnTestFailed>,  DNodePayload>::value));
+    D_TE_CHECK(
+        (std::is_same<payload_of<dt::DOnTestSkipped>, DNodePayload>::value));
 
     return true;
 }
@@ -130,7 +137,8 @@ bool tests_event_on_status_change_carries_node_and_both_statuses()
 
 
 // tests_event_on_listener_threw_carries_two_c_strings
-//   the diagnostic summand: (event_name, what).  Note it does NOT carry a node -
+//   the diagnostic summand: (event_name, what).  Note it does NOT carry a node
+//   -
 // it is the only non-session tag that is not node-scoped, because the listener
 // that threw may have been bound to an event that has no node.
 bool tests_event_on_listener_threw_carries_two_c_strings()
@@ -151,18 +159,29 @@ bool tests_event_on_listener_threw_carries_two_c_strings()
 // the event's key, depend on this.
 bool tests_event_every_tag_gives_its_table_name()
 {
-    D_TE_CHECK(std::strcmp(dt::DOnSessionStart::name(),  "test.session_start") == 0);
-    D_TE_CHECK(std::strcmp(dt::DOnSessionEnd::name(),    "test.session_end") == 0);
-    D_TE_CHECK(std::strcmp(dt::DOnModuleStart::name(),   "test.module_start") == 0);
-    D_TE_CHECK(std::strcmp(dt::DOnModuleEnd::name(),     "test.module_end") == 0);
-    D_TE_CHECK(std::strcmp(dt::DOnTestStart::name(),     "test.test_start") == 0);
+    D_TE_CHECK(std::strcmp(dt::DOnSessionStart::name(),  "test.session_start")
+               == 0);
+    D_TE_CHECK(std::strcmp(dt::DOnSessionEnd::name(),    "test.session_end")
+               == 0);
+    D_TE_CHECK(std::strcmp(dt::DOnModuleStart::name(),   "test.module_start")
+               == 0);
+    D_TE_CHECK(std::strcmp(dt::DOnModuleEnd::name(),     "test.module_end")
+               == 0);
+    D_TE_CHECK(std::strcmp(dt::DOnTestStart::name(),     "test.test_start")
+               == 0);
     D_TE_CHECK(std::strcmp(dt::DOnTestEnd::name(),       "test.test_end") == 0);
-    D_TE_CHECK(std::strcmp(dt::DOnTestPassed::name(),    "test.test_passed") == 0);
-    D_TE_CHECK(std::strcmp(dt::DOnTestFailed::name(),    "test.test_failed") == 0);
-    D_TE_CHECK(std::strcmp(dt::DOnTestSkipped::name(),   "test.test_skipped") == 0);
-    D_TE_CHECK(std::strcmp(dt::DOnTestError::name(),     "test.test_error") == 0);
-    D_TE_CHECK(std::strcmp(dt::DOnStatusChange::name(),  "test.status_change") == 0);
-    D_TE_CHECK(std::strcmp(dt::DOnListenerThrew::name(), "test.listener_threw") == 0);
+    D_TE_CHECK(std::strcmp(dt::DOnTestPassed::name(),    "test.test_passed")
+               == 0);
+    D_TE_CHECK(std::strcmp(dt::DOnTestFailed::name(),    "test.test_failed")
+               == 0);
+    D_TE_CHECK(std::strcmp(dt::DOnTestSkipped::name(),   "test.test_skipped")
+               == 0);
+    D_TE_CHECK(std::strcmp(dt::DOnTestError::name(),     "test.test_error")
+               == 0);
+    D_TE_CHECK(std::strcmp(dt::DOnStatusChange::name(),  "test.status_change")
+               == 0);
+    D_TE_CHECK(std::strcmp(dt::DOnListenerThrew::name(), "test.listener_threw")
+               == 0);
 
     return true;
 }
@@ -170,8 +189,8 @@ bool tests_event_every_tag_gives_its_table_name()
 
 // tests_event_every_tag_is_a_distinct_type
 //   THE TYPE IS THE REGISTRATION - so two tags collapsing onto one type would
-// silently merge two channels.  All 66 pairs are checked.  (Several tags share a
-// payload SHAPE, which is exactly why identity cannot be inferred from it.)
+// silently merge two channels.  All 66 pairs are checked.  (Several tags share
+// a payload SHAPE, which is exactly why identity cannot be inferred from it.)
 bool tests_event_every_tag_is_a_distinct_type()
 {
     // pairwise distinctness, expressed as a fold over a type list
@@ -253,7 +272,8 @@ bool tests_event_every_tag_satisfies_event_traits()
     // args_type is the legacy spelling of payload_type; the alphabet must be
     // readable through either
     D_TE_CHECK((std::is_same<
-                    typename ::djinterp::event_traits<dt::DOnTestFailed>::args_type,
+                    typename ::djinterp::event_traits<
+                        dt::DOnTestFailed>::args_type,
                     payload_of<dt::DOnTestFailed> >::value));
 
     return true;
@@ -292,22 +312,34 @@ bool tests_event_arity_agrees_with_payload_size()
 // tests_event_node_tags_all_share_one_payload_shape
 //   the PAYLOAD CONVENTION from the header: every node-scoped lifecycle tag
 // carries exactly `const basic_test*` and nothing else - seven tags, one shape.
-// That uniformity is what lets a single generic listener be bound to any of them.
+// That uniformity is what lets a single generic listener be bound to any of
+// them.
 bool tests_event_node_tags_all_share_one_payload_shape()
 {
-    D_TE_CHECK((std::is_same<payload_of<dt::DOnModuleStart>,  DNodePayload>::value));
-    D_TE_CHECK((std::is_same<payload_of<dt::DOnModuleEnd>,    DNodePayload>::value));
-    D_TE_CHECK((std::is_same<payload_of<dt::DOnTestStart>,    DNodePayload>::value));
-    D_TE_CHECK((std::is_same<payload_of<dt::DOnTestEnd>,      DNodePayload>::value));
-    D_TE_CHECK((std::is_same<payload_of<dt::DOnTestPassed>,   DNodePayload>::value));
-    D_TE_CHECK((std::is_same<payload_of<dt::DOnTestFailed>,   DNodePayload>::value));
-    D_TE_CHECK((std::is_same<payload_of<dt::DOnTestSkipped>,  DNodePayload>::value));
+    D_TE_CHECK(
+        (std::is_same<payload_of<dt::DOnModuleStart>,  DNodePayload>::value));
+    D_TE_CHECK(
+        (std::is_same<payload_of<dt::DOnModuleEnd>,   DNodePayload>::value));
+    D_TE_CHECK(
+        (std::is_same<payload_of<dt::DOnTestStart>,   DNodePayload>::value));
+    D_TE_CHECK(
+        (std::is_same<payload_of<dt::DOnTestEnd>,     DNodePayload>::value));
+    D_TE_CHECK(
+        (std::is_same<payload_of<dt::DOnTestPassed>,  DNodePayload>::value));
+    D_TE_CHECK(
+        (std::is_same<payload_of<dt::DOnTestFailed>,  DNodePayload>::value));
+    D_TE_CHECK(
+        (std::is_same<payload_of<dt::DOnTestSkipped>, DNodePayload>::value));
 
     // the tags that deliberately DEPART from the convention
-    D_TE_CHECK(!(std::is_same<payload_of<dt::DOnTestError>,     DNodePayload>::value));
-    D_TE_CHECK(!(std::is_same<payload_of<dt::DOnStatusChange>,  DNodePayload>::value));
-    D_TE_CHECK(!(std::is_same<payload_of<dt::DOnSessionStart>,  DNodePayload>::value));
-    D_TE_CHECK(!(std::is_same<payload_of<dt::DOnListenerThrew>, DNodePayload>::value));
+    D_TE_CHECK(
+        !(std::is_same<payload_of<dt::DOnTestError>,     DNodePayload>::value));
+    D_TE_CHECK(
+        !(std::is_same<payload_of<dt::DOnStatusChange>,  DNodePayload>::value));
+    D_TE_CHECK(
+        !(std::is_same<payload_of<dt::DOnSessionStart>,  DNodePayload>::value));
+    D_TE_CHECK(
+        !(std::is_same<payload_of<dt::DOnListenerThrew>, DNodePayload>::value));
 
     return true;
 }
@@ -318,7 +350,8 @@ bool tests_event_node_tags_all_share_one_payload_shape()
 // argument-carrying ones.
 bool tests_event_has_args_partitions_the_alphabet()
 {
-    D_TE_CHECK(::djinterp::event_traits<dt::DOnSessionStart>::has_args == false);
+    D_TE_CHECK(::djinterp::event_traits<dt::DOnSessionStart>::has_args
+               == false);
 
     D_TE_CHECK(::djinterp::event_traits<dt::DOnSessionEnd>::has_args);
     D_TE_CHECK(::djinterp::event_traits<dt::DOnModuleStart>::has_args);
@@ -376,7 +409,7 @@ bool tests_event_tags_satisfy_the_event_concepts()
 
 #else
 
-    D_TE_CHECK(true);   // no concept face below C++20; the traits cases cover it
+    D_TE_CHECK(true);  // no concept face below C++20; the traits cases cover it
 
 #endif
 

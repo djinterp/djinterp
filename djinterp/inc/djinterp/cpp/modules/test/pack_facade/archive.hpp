@@ -1,7 +1,8 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                               archive.hpp
 *
-* Instrumented drop-in for core/util/archive/archive.hpp, used by the test_pack suite:
+* Instrumented drop-in for core/util/archive/archive.hpp, used by the test_pack
+* suite:
 *   The archive-side companion to pack_facade/compress.hpp. It stands in for
 * the production archive facade when a test build defines
 * DTEST_PACK_USE_FACADE_DOUBLE: core/util/archive/archive.hpp then includes
@@ -61,10 +62,10 @@
 #define DJINTERP_TEST_PACK_FACADE_ARCHIVE_HPP 1
 
 // std
-#include <cstddef>
-#include <sstream>
-#include <string>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <sstream>  // std::ostringstream
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
 // djinterp  - angle-bracket paths so the double is location-independent; the
 // sibling compress double is reached by basename (it sits next to this file).
@@ -191,17 +192,23 @@ NS_INTERNAL
     //   trait: maps a format tag to the short id string the recorder emits (one
     // trivial specialization per tag).  These are the enum-style ids the tests
     // expect ("tar_gz", "sevenzip"), NOT the production format_traits::name()
-    // spellings ("tar.gz", "7z").  The primary is undefined so an unknown tag is
-    // a compile error.
+    // spellings ("tar.gz", "7z").  The primary is undefined so an unknown tag
+    // is a compile error.
     template<typename Format>
     struct format_label;
 
-    template<> struct format_label<formats::zip>      { static const char* name() { return "zip";      } };
-    template<> struct format_label<formats::tar>      { static const char* name() { return "tar";      } };
-    template<> struct format_label<formats::gz>       { static const char* name() { return "gz";       } };
-    template<> struct format_label<formats::tar_gz>   { static const char* name() { return "tar_gz";   } };
-    template<> struct format_label<formats::sevenzip> { static const char* name() { return "sevenzip"; } };
-    template<> struct format_label<formats::rar>      { static const char* name() { return "rar";      } };
+    template<> struct format_label<formats::zip>      {
+        static const char* name() { return "zip";      } };
+    template<> struct format_label<formats::tar>      {
+        static const char* name() { return "tar";      } };
+    template<> struct format_label<formats::gz>       {
+        static const char* name() { return "gz";       } };
+    template<> struct format_label<formats::tar_gz>   {
+        static const char* name() { return "tar_gz";   } };
+    template<> struct format_label<formats::sevenzip> {
+        static const char* name() { return "sevenzip"; } };
+    template<> struct format_label<formats::rar> {
+        static const char* name() { return "rar"; } };
 
 NS_END  // internal
 
@@ -213,8 +220,8 @@ NS_END  // internal
 // fmt_stat
 //   function: the mutable status slot for format Format, status_ok by default.
 // try_archive<Format> and format_is_writable<Format> both read it, and a test
-// writes it to force a format's outcome.  Each format type owns exactly one slot
-// for the life of the program.
+// writes it to force a format's outcome.  Each format type owns exactly one
+// slot for the life of the program.
 template<typename Format>
 status& fmt_stat()
 {
@@ -249,8 +256,8 @@ void reset_format_hooks()
 // try_archive
 //   function: RECORDS an archive request instead of building it.  On a
 // status_ok slot it writes "A|<tag>|<count>|<first entry name>" into _out;
-// otherwise it empties _out.  The container knob-set is accepted but not part of
-// the recorded surface.  Returns fmt_stat<Format>() and never throws.
+// otherwise it empties _out.  The container knob-set is accepted but not part
+// of the recorded surface.  Returns fmt_stat<Format>() and never throws.
 template<typename Format>
 status try_archive(
     const entry_list&      _items,
@@ -300,11 +307,11 @@ bool format_is_writable()
 // The production facade routes runtime format_id selections through these
 // internal leaves; document_bundle::dispatch_archive calls archive_create
 // directly.  As on the compress side, the output / document_bundle suites
-// compile against this double, so it must carry these leaves too.  archive_create
-// RECORDS the SAME observable line try_archive emits
+// compile against this double, so it must carry these leaves too.
+// archive_create RECORDS the SAME observable line try_archive emits
 // ("A|<id>|<count>|<first entry name>") and routes through the SAME per-format
-// status slot, so runtime and tag dispatch of one format compare identically and
-// fmt_stat<> / reset_format_hooks() steer both.
+// status slot, so runtime and tag dispatch of one format compare identically
+// and fmt_stat<> / reset_format_hooks() steer both.
 
 NS_INTERNAL
 
@@ -351,10 +358,10 @@ NS_INTERNAL
 
     // archive_create
     //   function: the runtime-dispatch archive-creation leaf.  RECORDS
-    // "A|<id>|<count>|<first entry name>" into _out on a status_ok slot; empties
-    // _out and returns the forced status otherwise.  A null base is valid only
-    // at count 0.  The signature mirrors the production internal::archive_create
-    // exactly.
+    // "A|<id>|<count>|<first entry name>" into _out on a status_ok slot;
+    // empties _out and returns the forced status otherwise.  A null base is
+    // valid only at count 0.  The signature mirrors the production
+    // internal::archive_create exactly.
     D_INLINE
     status archive_create(
         format_id              _format,
@@ -405,10 +412,10 @@ NS_INTERNAL
 
     // archive_extract
     //   function: the runtime-dispatch extraction leaf.  On a status_ok slot it
-    // yields a single synthetic entry whose name is the format id and whose data
-    // is the input blob, so a caller can observe the request; empties _out
-    // otherwise.  The signature mirrors the production internal::archive_extract
-    // exactly.
+    // yields a single synthetic entry whose name is the format id and whose
+    // data is the input blob, so a caller can observe the request; empties _out
+    // otherwise.  The signature mirrors the production
+    // internal::archive_extract exactly.
     D_INLINE
     status archive_extract(
         format_id   _format,

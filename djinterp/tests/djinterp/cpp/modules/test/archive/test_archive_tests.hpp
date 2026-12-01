@@ -91,18 +91,18 @@ VI.   ROUNDTRIP    (test_archive_tests_roundtrip.cpp)
 #define DJINTERP_TESTS_TEST_ARCHIVE_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <cstdio>
-#include <string>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <cstdio>   // std::printf
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
 // - (part 1) mode-gated includes ------------------------------------------
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../../inc/djinterp/cpp/modules/test/archive/test_archive.hpp"
+#include "../../../../../../inc/djinterp/cpp/modules/test/archive/test_archive.hpp"  // make_text_entry
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"
+#include "djinterp/cpp/modules/test/test_defaults.hpp"  // module_spec
 #endif
 
 

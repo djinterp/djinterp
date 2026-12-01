@@ -18,12 +18,12 @@
 *******************************************************************************/
 
 // std
-#include <atomic>
-#include <chrono>
-#include <string>
-#include <thread>
+#include <atomic>  // std::atomic, std::memory_order_release
+#include <chrono>  // std::chrono::steady_clock
+#include <string>  // std::string
+#include <thread>  // std::thread, std::this_thread::sleep_for
 // djinterp
-#include "test_sync_tests.hpp"
+#include "test_sync_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

@@ -14,12 +14,12 @@
 *******************************************************************************/
 
 // std
-#include <atomic>
-#include <chrono>
-#include <thread>
-#include <vector>
+#include <atomic>  // std::atomic, std::memory_order_acq_rel
+#include <chrono>  // std::chrono::steady_clock
+#include <thread>  // std::this_thread::yield, std::thread
+#include <vector>  // std::vector
 // djinterp
-#include "test_sync_tests.hpp"
+#include "test_sync_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

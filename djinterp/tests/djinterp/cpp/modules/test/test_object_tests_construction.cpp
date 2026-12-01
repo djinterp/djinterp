@@ -8,12 +8,12 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // std
-#include <cstdint>
-#include <string>
-#include <type_traits>
-#include <utility>
+#include <cstdint>      // INT32_MAX, std::int32_t
+#include <string>       // unused here
+#include <type_traits>  // std::is_nothrow_default_constructible
+#include <utility>      // std::move
 // djinterp
-#include "test_object_tests.hpp"
+#include "test_object_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

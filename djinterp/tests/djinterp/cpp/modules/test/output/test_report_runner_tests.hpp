@@ -9,9 +9,9 @@
 *   Build prerequisite.
 *   test_report_runner.hpp does not compile at C++17 or higher unless
 * D_TEST_REPORT_ENABLE_ARCHIVE is defined.  Its DPendingDoc::bytes member and
-* its write_bytes_to_file parameter are both spelled `byte_blob`, and
-* byte_blob is typedef'd in core/util/compress/compress.hpp, which the header reaches
-* only through the archive include guarded by that macro:
+* its write_bytes_to_file parameter are both spelled `byte_blob`, and byte_blob
+* is typedef'd in core/util/compress/compress.hpp, which the header reaches only
+* through the archive include guarded by that macro:
 *
 *     #if defined(D_TEST_REPORT_ENABLE_ARCHIVE) &&
 *         D_ENV_LANG_IS_CPP17_OR_HIGHER
@@ -98,18 +98,18 @@ IX.   COMPRESS         (test_report_runner_tests_compress.cpp)
 #define DJINTERP_TESTS_TEST_REPORT_RUNNER_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <cstdio>
-#include <string>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <cstdio>   // std::printf, std::FILE, std::fopen, std::fread
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
 // - (part 1) mode-gated includes ------------------------------------------
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../../inc/djinterp/cpp/modules/test/output/test_report_runner.hpp"
+#include "../../../../../../inc/djinterp/cpp/modules/test/output/test_report_runner.hpp"  // report_builder
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"
+#include "djinterp/cpp/modules/test/test_defaults.hpp"  // module_spec
 #endif
 
 

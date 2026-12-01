@@ -1,7 +1,8 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                 test_threadsafe_tests.hpp
 *
-*   DTest suite header for inc/djinterp/cpp/modules/test/sync/test_threadsafe.hpp - the
+*   DTest suite header for
+*   inc/djinterp/cpp/modules/test/sync/test_threadsafe.hpp - the
 * umbrella that pulls the whole test/sync subframework (and the production
 * threadsafe subframework it sits on) into one include.
 *
@@ -41,19 +42,20 @@
 #define DJINTERP_TESTS_TEST_THREADSAFE_TESTS_ 1
 
 // std
-#include <atomic>
-#include <chrono>
-#include <cstdio>
-#include <string>
-#include <type_traits>
+#include <atomic>       // unused here
+#include <chrono>       // unused here
+#include <cstdio>       // std::printf
+#include <string>       // unused here
+#include <type_traits>  // unused here
 // djinterp
 // - (part 1) mode-gated includes ------------------------------------------
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../../inc/djinterp/cpp/modules/test/sync/test_threadsafe.hpp"                    // THE UMBRELLA - and nothing else
+#include "../../../../../../inc/djinterp/cpp/modules/test/sync/test_threadsafe.hpp"  // THE UMBRELLA - and nothing else
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"        // module_spec + run_module (spec)
+#include "djinterp/cpp/modules/test/test_defaults.hpp"  // module_spec +
+                                                        // run_module (spec)
 #endif
 
 

@@ -68,7 +68,7 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_TEST_CFG_TEST_OBJECT_H 1
 
 // djinterp
-#include "../../../cfg_common.h"
+#include "../../../cfg_common.h"  // D_CFG_IS_BOOL, D_CFG_IS_ON, D_CFG_TESTING
 
 
 //==============================================================================

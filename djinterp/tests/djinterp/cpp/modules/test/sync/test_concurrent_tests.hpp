@@ -1,7 +1,8 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                 test_concurrent_tests.hpp
 *
-*   DTest suite header for inc/djinterp/cpp/modules/test/sync/test_concurrent.hpp - the
+*   DTest suite header for
+*   inc/djinterp/cpp/modules/test/sync/test_concurrent.hpp - the
 * concurrent execution harness (run reports, the runner, execution patterns,
 * the phase pipeline, and the factory).
 *
@@ -24,8 +25,9 @@
 * delivery.  Apply the substitution below, then build with
 * -DD_HC_FACTORY_RETURNABLE=1 to enable the block.
 *
-*   Exact substitution, in inc/djinterp/cpp/modules/test/sync/test_concurrent.hpp, in
-*   class DConcurrentRunner, immediately after the two deleted-copy lines:
+*   Exact substitution, in
+*   inc/djinterp/cpp/modules/test/sync/test_concurrent.hpp, in class
+*   DConcurrentRunner, immediately after the two deleted-copy lines:
 *
 *       DConcurrentRunner(const DConcurrentRunner&)            = delete;
 *       DConcurrentRunner& operator=(const DConcurrentRunner&) = delete;
@@ -62,20 +64,21 @@
 #define DJINTERP_TESTS_TEST_CONCURRENT_TESTS_ 1
 
 // std
-#include <atomic>
-#include <chrono>
-#include <cstdio>
-#include <string>
-#include <thread>
-#include <vector>
+#include <atomic>  // std::atomic, std::memory_order_acq_rel
+#include <chrono>  // std::chrono::milliseconds
+#include <cstdio>  // std::printf
+#include <string>  // std::string
+#include <thread>  // std::this_thread::sleep_for
+#include <vector>  // unused here
 // djinterp
 // - (part 1) mode-gated includes ------------------------------------------
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../../inc/djinterp/cpp/modules/test/sync/test_concurrent.hpp"                    // the header under test (normal)
+#include "../../../../../../inc/djinterp/cpp/modules/test/sync/test_concurrent.hpp"  // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"        // module_spec + run_module (spec)
+#include "djinterp/cpp/modules/test/test_defaults.hpp"  // module_spec +
+                                                        // run_module (spec)
 #endif
 
 
@@ -125,7 +128,8 @@ inline dt::DTestTypeId hc_type_id() { return static_cast<dt::DTestTypeId>(1); }
 // hc_short / hc_long_ms
 //   fixtures: a join timeout that is certain to expire, and the worker sleep
 // that outlasts it by a wide margin.
-inline std::chrono::milliseconds hc_short()   { return std::chrono::milliseconds(20); }
+inline std::chrono::milliseconds hc_short()   {
+    return std::chrono::milliseconds(20); }
 inline unsigned                  hc_long_ms() { return 400u; }
 
 // DHcCounter
@@ -211,7 +215,7 @@ bool tests_creport_to_test_object_not_started();
 
 bool tests_creport_to_test_object_custom_name();
 
-// II.  CONCURRENT RUNNER               (test_concurrent_tests_concurrent_runner.cpp)
+// II.  CONCURRENT RUNNER          (test_concurrent_tests_concurrent_runner.cpp)
 bool tests_crunner_default_construct();
 
 bool tests_crunner_explicit_construct();
@@ -304,20 +308,20 @@ dt::module_spec concurrent_spec()
                 "enum, and lowering a report into a test object.",
                 {
                     { "tests_creport_outcome_enum_values",
-                      "concurrent_run_outcome enumerators are the five distinct "
-                      "documented values.",
+                      "concurrent_run_outcome enumerators are the five "
+                      "distinct documented values.",
                       &tests_creport_outcome_enum_values },
                     { "tests_creport_thread_report_defaults",
-                      "a default thread_report is idle, unfailed, zero-elapsed, "
-                      "with empty strings.",
+                      "a default thread_report is idle, unfailed, "
+                      "zero-elapsed, with empty strings.",
                       &tests_creport_thread_report_defaults },
                     { "tests_creport_thread_report_fields",
                       "thread_report fields are plain and independently "
                       "assignable.",
                       &tests_creport_thread_report_fields },
                     { "tests_creport_run_report_defaults",
-                      "a default run report is not_started with zero counts and "
-                      "no captured exception.",
+                      "a default run report is not_started with zero counts "
+                      "and no captured exception.",
                       &tests_creport_run_report_defaults },
                     { "tests_creport_success_predicate",
                       "success() is true only for the success outcome.",
@@ -330,8 +334,8 @@ dt::module_spec concurrent_spec()
                       "the throw.",
                       &tests_creport_to_test_object_thread_threw },
                     { "tests_creport_to_test_object_timed_out",
-                      "a timed_out report lowers to a failing object naming the "
-                      "timeout.",
+                      "a timed_out report lowers to a failing object naming "
+                      "the timeout.",
                       &tests_creport_to_test_object_timed_out },
                     { "tests_creport_to_test_object_not_started",
                       "a not_started report lowers to a failing object.",
@@ -430,8 +434,8 @@ dt::module_spec concurrent_spec()
                       "fits the window.",
                       &tests_cpatterns_with_timeout_success },
                     { "tests_cpatterns_with_timeout_expires",
-                      "run_simultaneous_with_timeout reports timed_out when the "
-                      "work overruns.",
+                      "run_simultaneous_with_timeout reports timed_out when "
+                      "the work overruns.",
                       &tests_cpatterns_with_timeout_expires },
                     { "tests_cpatterns_reader_writer_counts",
                       "run_reader_writer spawns readers plus writers threads.",

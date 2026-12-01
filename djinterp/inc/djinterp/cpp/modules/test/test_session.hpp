@@ -108,16 +108,16 @@ II.   Test session
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <chrono>
-#include <cstddef>
-#include <utility>
+#include <chrono>   // unused here
+#include <cstddef>  // std::size_t
+#include <utility>  // unused here
 // djinterp
-#include "../../djinterp.hpp"
-#include "./test_common.hpp"
-#include "./test_tree.hpp"
-#include "./test_counter.hpp"
-#include "./test_handler.hpp"
-#include "./test_timer.hpp"
+#include "../../djinterp.hpp"  // framework root
+#include "./test_common.hpp"   // skipped
+#include "./test_tree.hpp"     // test_tree
+#include "./test_counter.hpp"  // counter_type, test_counter, test_tally
+#include "./test_handler.hpp"  // DSessionResult, session_verdict, test_handler
+#include "./test_timer.hpp"    // DTestTimer
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
 

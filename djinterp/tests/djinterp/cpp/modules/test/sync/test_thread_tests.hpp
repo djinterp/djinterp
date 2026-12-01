@@ -30,23 +30,24 @@
 #define DJINTERP_TESTS_TEST_THREAD_TESTS_ 1
 
 // std
-#include <atomic>
-#include <chrono>
-#include <cstdio>
-#include <functional>
-#include <stdexcept>
-#include <string>
-#include <type_traits>
+#include <atomic>       // std::atomic, std::memory_order_release
+#include <chrono>       // std::chrono::milliseconds
+#include <cstdio>       // std::printf
+#include <functional>   // unused here
+#include <stdexcept>    // std::runtime_error
+#include <string>       // std::string
+#include <type_traits>  // unused here
 // djinterp
 // - (part 1) mode-gated includes ------------------------------------------
 // djinterp core is ALWAYS first and unconditional (NS_*, D_* qualifiers,
 // language gates), so both faces have it.
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../../inc/djinterp/cpp/modules/test/sync/test_thread.hpp"                        // the header under test (normal)
+#include "../../../../../../inc/djinterp/cpp/modules/test/sync/test_thread.hpp"  // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"        // module_spec + run_module (spec)
+#include "djinterp/cpp/modules/test/test_defaults.hpp"  // module_spec +
+                                                        // run_module (spec)
 #endif
 
 
@@ -566,8 +567,8 @@ dt::module_spec thread_spec()
                 "constructors.",
                 {
                     { "tests_factory_make_test_thread",
-                      "make_test_thread binds a worker with the given id and an "
-                      "empty name.",
+                      "make_test_thread binds a worker with the given id and "
+                      "an empty name.",
                       &tests_factory_make_test_thread },
                     { "tests_factory_make_named_test_thread",
                       "make_named_test_thread binds a worker with id and name.",
@@ -599,8 +600,8 @@ dt::module_spec thread_spec()
                       "concurrency_strategy_tag alias.",
                       &tests_traits_has_concurrency_strategy_tag },
                     { "tests_traits_has_lock_policy_type",
-                      "has_lock_policy_type detects the nested lock_policy_type "
-                      "alias.",
+                      "has_lock_policy_type detects the nested "
+                      "lock_policy_type alias.",
                       &tests_traits_has_lock_policy_type },
                     { "tests_traits_has_mutex_type",
                       "has_mutex_type (renamed re-export) detects the nested "
@@ -652,16 +653,16 @@ dt::module_spec thread_spec()
                       "marker.",
                       &tests_traits_is_locked_testable },
                     { "tests_traits_is_lock_free_testable",
-                      "is_lock_free_testable holds for the atomic interface and "
-                      "for RCU/hazard markers.",
+                      "is_lock_free_testable holds for the atomic interface "
+                      "and for RCU/hazard markers.",
                       &tests_traits_is_lock_free_testable },
                     { "tests_traits_is_threadsafe_testable",
                       "is_threadsafe_testable holds for any recognised marker "
                       "and is false for none.",
                       &tests_traits_is_threadsafe_testable },
                     { "tests_traits_thread_test_class_flags",
-                      "thread_test_class exposes per-axis flags consistent with "
-                      "the individual probes.",
+                      "thread_test_class exposes per-axis flags consistent "
+                      "with the individual probes.",
                       &tests_traits_thread_test_class_flags },
                 }
             },
@@ -678,8 +679,8 @@ dt::module_spec thread_spec()
                       "alias.",
                       &tests_concepts_safety_level_aware },
                     { "tests_concepts_strategy_tagged",
-                      "strategy_tagged_type holds for a concurrency_strategy_tag "
-                      "alias.",
+                      "strategy_tagged_type holds for a "
+                      "concurrency_strategy_tag alias.",
                       &tests_concepts_strategy_tagged },
                     { "tests_concepts_lock_policy_aware",
                       "lock_policy_aware_type holds for a lock_policy_type "
@@ -692,8 +693,8 @@ dt::module_spec thread_spec()
                       "cow_state_aware_type holds for a cow_state_type alias.",
                       &tests_concepts_cow_state_aware },
                     { "tests_concepts_rcu_protected_aware",
-                      "rcu_protected_aware_type holds for an rcu_protected_type "
-                      "alias.",
+                      "rcu_protected_aware_type holds for an "
+                      "rcu_protected_type alias.",
                       &tests_concepts_rcu_protected_aware },
                     { "tests_concepts_hazard_domain_aware",
                       "hazard_domain_aware_type holds for a hazard_domain_type "

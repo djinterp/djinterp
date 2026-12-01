@@ -44,7 +44,8 @@ d_tests_cvar_value_union_ptr(
     result = D_TEST_CHECK_MSG(_suite,
                               "value_union_ptr_stores_pointer",
                               val.ptr == &dummy,
-                              "ptr member should store a valid pointer") && result;
+                              "ptr member should store a valid pointer")
+             && result;
 
     // test 2: ptr member stores NULL
     val.ptr = NULL;
@@ -205,7 +206,8 @@ d_tests_cvar_value_union_int32(
     result = D_TEST_CHECK_MSG(_suite,
                               "value_union_int32_negative",
                               val.i32 == -42,
-                              "i32 member should store negative values") && result;
+                              "i32 member should store negative values")
+             && result;
 
     // test 3: i32 member stores positive value
     val.i32 = INT32_MAX;

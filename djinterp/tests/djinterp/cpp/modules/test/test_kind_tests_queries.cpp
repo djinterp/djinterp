@@ -8,13 +8,13 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // std
-#include <cstdint>
-#include <string>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <cstdint>      // std::uint16_t
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <utility>      // std::declval
+#include <vector>       // std::vector
 // djinterp
-#include "test_kind_tests.hpp"
+#include "test_kind_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -24,7 +24,7 @@ using namespace ::djinterp::test;
 
 
 ///////////////////////////////////////////////////////////////////////////////
-///   shared fixture                                                          ///
+///   shared fixture
 ///////////////////////////////////////////////////////////////////////////////
 
 namespace

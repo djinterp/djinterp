@@ -13,11 +13,11 @@
 *******************************************************************************/
 
 // std
-#include <atomic>
-#include <chrono>
-#include <thread>
+#include <atomic>  // std::atomic, std::memory_order_release
+#include <chrono>  // unused here
+#include <thread>  // std::thread, std::this_thread::sleep_for
 // djinterp
-#include "test_sync_tests.hpp"
+#include "test_sync_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

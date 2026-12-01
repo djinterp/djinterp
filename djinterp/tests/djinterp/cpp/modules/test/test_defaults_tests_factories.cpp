@@ -18,7 +18,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_defaults_tests.hpp"
+#include "test_defaults_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -124,7 +124,8 @@ bool tests_factory_interior_nodes()
     dt::basic_test u = dt::make_unit_test("u", "ud");
     ok = D_TD_CHECK(u.type_id() == dt::D_TEST_KIND_UNIT_TEST)   && ok;
     ok = D_TD_CHECK(u.status()  == dt::basic_test::status_pending) && ok;
-    ok = D_TD_CHECK(dt::node_name(u) == "u" && dt::node_descriptor(u) == "ud") && ok;
+    ok = D_TD_CHECK(dt::node_name(u) == "u" && dt::node_descriptor(u) == "ud")
+         && ok;
 
     dt::basic_test b = dt::make_test_block("b", "bd");
     ok = D_TD_CHECK(b.type_id() == dt::D_TEST_KIND_TEST_BLOCK)  && ok;
@@ -135,7 +136,8 @@ bool tests_factory_interior_nodes()
 
     dt::basic_test s = dt::make_test_suite("s", "sd");
     ok = D_TD_CHECK(s.type_id() == dt::D_TEST_KIND_TEST_SUITE)  && ok;
-    ok = D_TD_CHECK(dt::node_name(s) == "s" && dt::node_descriptor(s) == "sd") && ok;
+    ok = D_TD_CHECK(dt::node_name(s) == "s" && dt::node_descriptor(s) == "sd")
+         && ok;
 
     return ok;
 }
@@ -147,11 +149,16 @@ bool tests_factory_leaf_verdicts()
 {
     bool ok = true;
 
-    ok = D_TD_CHECK(dt::make_assert(true).status()   == dt::basic_test::status_passed) && ok;
-    ok = D_TD_CHECK(dt::make_assert(false).status()  == dt::basic_test::status_failed) && ok;
-    ok = D_TD_CHECK(dt::make_test_fn(true).status()  == dt::basic_test::status_passed) && ok;
-    ok = D_TD_CHECK(dt::make_test_fn(false).status() == dt::basic_test::status_failed) && ok;
-    ok = D_TD_CHECK(dt::make_unit_test("u").status() == dt::basic_test::status_pending) && ok;
+    ok = D_TD_CHECK(dt::make_assert(true).status()
+                    == dt::basic_test::status_passed) && ok;
+    ok = D_TD_CHECK(dt::make_assert(false).status()
+                    == dt::basic_test::status_failed) && ok;
+    ok = D_TD_CHECK(dt::make_test_fn(true).status()
+                    == dt::basic_test::status_passed) && ok;
+    ok = D_TD_CHECK(dt::make_test_fn(false).status()
+                    == dt::basic_test::status_failed) && ok;
+    ok = D_TD_CHECK(dt::make_unit_test("u").status()
+                    == dt::basic_test::status_pending) && ok;
 
     return ok;
 }

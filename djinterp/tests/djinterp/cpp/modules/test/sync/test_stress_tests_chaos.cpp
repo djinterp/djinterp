@@ -17,11 +17,11 @@
 *******************************************************************************/
 
 // std
-#include <atomic>
-#include <string>
-#include <vector>
+#include <atomic>  // std::atomic, std::memory_order_relaxed
+#include <string>  // std::string
+#include <vector>  // std::vector
 // djinterp
-#include "test_stress_tests.hpp"
+#include "test_stress_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

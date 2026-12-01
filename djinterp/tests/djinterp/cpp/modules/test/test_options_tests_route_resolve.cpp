@@ -3,13 +3,13 @@
 *
 *   Sections A.IV / A.V / B.V - test_route + make_route, apply_tribool_helper,
 * and resolve.  A default route matches everything and overrides nothing;
-* make_route sets only the guard.  apply_tribool_helper keeps the inherited value
-* on `inherit` and forces it otherwise.  resolve first seeds a DTestResolved from
-* the base knobs (checked field by field against the defaults), then folds every
-* matching route in declaration order: the tristate toggles fold, the guarded
-* scalars overwrite (later wins), and sinks either union (add) or replace.  A
-* non-matching route contributes nothing, and a predicate-guarded route reaches
-* only the nodes it matches.
+* make_route sets only the guard.  apply_tribool_helper keeps the inherited
+* value on `inherit` and forces it otherwise.  resolve first seeds a
+* DTestResolved from the base knobs (checked field by field against the
+* defaults), then folds every matching route in declaration order: the tristate
+* toggles fold, the guarded scalars overwrite (later wins), and sinks either
+* union (add) or replace.  A non-matching route contributes nothing, and a
+* predicate-guarded route reaches only the nodes it matches.
 *
 *
 * path:      /tests/djinterp/cpp/modules/test/test_options_tests_route_resolve.cpp
@@ -19,7 +19,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_options_tests.hpp"
+#include "test_options_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -33,7 +33,8 @@ bool tests_route_default()
     dt::test_route r;
 
     ok = D_TO_CHECK(r.match.evaluate(make_ctx("anything"))) && ok;
-    ok = D_TO_CHECK(!r.has_sinks && !r.has_show && !r.has_format && !r.has_document) && ok;
+    ok = D_TO_CHECK(!r.has_sinks && !r.has_show && !r.has_format
+                    && !r.has_document) && ok;
     ok = D_TO_CHECK(r.timing    == dt::DTestTribool::inherit) && ok;
     ok = D_TO_CHECK(r.numbering == dt::DTestTribool::inherit) && ok;
     ok = D_TO_CHECK(r.color     == dt::DTestTribool::inherit) && ok;
@@ -51,7 +52,8 @@ bool tests_route_make()
 
     ok = D_TO_CHECK( r.match.evaluate(make_ctx("login"))) && ok;
     ok = D_TO_CHECK(!r.match.evaluate(make_ctx("other"))) && ok;
-    ok = D_TO_CHECK(!r.has_show && r.numbering == dt::DTestTribool::inherit) && ok;
+    ok = D_TO_CHECK(!r.has_show && r.numbering == dt::DTestTribool::inherit)
+         && ok;
 
     return ok;
 }
@@ -62,10 +64,14 @@ bool tests_tribool_helper()
 {
     bool ok = true;
 
-    ok = D_TO_CHECK(dt::internal::apply_tribool_helper(true,  dt::DTestTribool::inherit) == true)  && ok;
-    ok = D_TO_CHECK(dt::internal::apply_tribool_helper(false, dt::DTestTribool::inherit) == false) && ok;
-    ok = D_TO_CHECK(dt::internal::apply_tribool_helper(false, dt::DTestTribool::on)      == true)  && ok;
-    ok = D_TO_CHECK(dt::internal::apply_tribool_helper(true,  dt::DTestTribool::off)     == false) && ok;
+    ok = D_TO_CHECK(dt::internal::apply_tribool_helper(
+        true,  dt::DTestTribool::inherit) == true)  && ok;
+    ok = D_TO_CHECK(dt::internal::apply_tribool_helper(
+        false, dt::DTestTribool::inherit) == false) && ok;
+    ok = D_TO_CHECK(dt::internal::apply_tribool_helper(
+        false, dt::DTestTribool::on)  == true)  && ok;
+    ok = D_TO_CHECK(dt::internal::apply_tribool_helper(
+        true,  dt::DTestTribool::off) == false) && ok;
 
     return ok;
 }
@@ -86,7 +92,8 @@ bool tests_resolve_seed()
     ok = D_TO_CHECK(r.sinks        == dt::DTestSink::console)        && ok;
     ok = D_TO_CHECK(r.show         == dt::DTestShow::all)            && ok;
     ok = D_TO_CHECK(r.document     == dt::test_doc_type::text)        && ok;
-    ok = D_TO_CHECK(r.format       == "{index}. {name} [{status}] {duration}") && ok;
+    ok = D_TO_CHECK(r.format       == "{index}. {name} [{status}] {duration}")
+         && ok;
     ok = D_TO_CHECK(r.line_width   == static_cast<std::size_t>(80))  && ok;
     ok = D_TO_CHECK(r.word_wrap    == true)                          && ok;
     ok = D_TO_CHECK(r.wrap_mode    == dt::DTestWrapMode::word)      && ok;
@@ -100,7 +107,8 @@ bool tests_resolve_seed()
 bool tests_resolve_tribool_fold()
 {
     bool ok = true;
-    dt::test_option_set o = dt::default_test_options();   // number=true, timing=false, color=true
+    // number=true, timing=false, color=true
+    dt::test_option_set o = dt::default_test_options();
 
     dt::test_route rt;                                    // matches everything
     rt.numbering = dt::DTestTribool::off;                 // -> false
@@ -189,8 +197,10 @@ bool tests_resolve_sinks_add()
     set_routes(o, routes);
 
     dt::DTestResolved r = dt::resolve(o, make_ctx("n"));
-    ok = D_TO_CHECK(dt::test_sink_has(r.sinks, dt::DTestSink::console)) && ok;  // kept
-    ok = D_TO_CHECK(dt::test_sink_has(r.sinks, dt::DTestSink::file))    && ok;  // added
+    // kept
+    ok = D_TO_CHECK(dt::test_sink_has(r.sinks, dt::DTestSink::console)) && ok;
+    // added
+    ok = D_TO_CHECK(dt::test_sink_has(r.sinks, dt::DTestSink::file))    && ok;
 
     return ok;
 }
@@ -210,8 +220,10 @@ bool tests_resolve_sinks_replace()
     set_routes(o, routes);
 
     dt::DTestResolved r = dt::resolve(o, make_ctx("n"));
-    ok = D_TO_CHECK( dt::test_sink_has(r.sinks, dt::DTestSink::file))    && ok;  // set
-    ok = D_TO_CHECK(!dt::test_sink_has(r.sinks, dt::DTestSink::console)) && ok;  // replaced away
+    // set
+    ok = D_TO_CHECK( dt::test_sink_has(r.sinks, dt::DTestSink::file))    && ok;
+    // replaced away
+    ok = D_TO_CHECK(!dt::test_sink_has(r.sinks, dt::DTestSink::console)) && ok;
 
     return ok;
 }
@@ -229,8 +241,8 @@ bool tests_resolve_nonmatch_skipped()
     std::vector<dt::test_route> routes; routes.push_back(rt);
     set_routes(o, routes);
 
-    dt::DTestResolved r = dt::resolve(o, make_ctx("other"));   // name != nomatch
-    ok = D_TO_CHECK(r.show == dt::DTestShow::all) && ok;       // untouched
+    dt::DTestResolved r = dt::resolve(o, make_ctx("other"));  // name != nomatch
+    ok = D_TO_CHECK(r.show == dt::DTestShow::all) && ok;      // untouched
 
     return ok;
 }
@@ -243,8 +255,10 @@ bool tests_resolve_order_later_wins()
     dt::test_option_set o = dt::default_test_options();
 
     dt::test_route r1; r1.has_show = true; r1.show = dt::DTestShow::silent;
-    dt::test_route r2; r2.has_show = true; r2.show = dt::DTestShow::summary_only;
-    std::vector<dt::test_route> routes; routes.push_back(r1); routes.push_back(r2);
+    dt::test_route r2; r2.has_show = true;
+    r2.show = dt::DTestShow::summary_only;
+    std::vector<dt::test_route> routes; routes.push_back(r1);
+    routes.push_back(r2);
     set_routes(o, routes);
 
     dt::DTestResolved r = dt::resolve(o, make_ctx("n"));
@@ -269,7 +283,8 @@ bool tests_resolve_predicate_selectivity()
     dt::DTestResolved r_login = dt::resolve(o, make_ctx("login"));
     dt::DTestResolved r_other = dt::resolve(o, make_ctx("other"));
     ok = D_TO_CHECK(r_login.show == dt::DTestShow::silent) && ok;  // matched
-    ok = D_TO_CHECK(r_other.show == dt::DTestShow::all)    && ok;  // not matched
+    // not matched
+    ok = D_TO_CHECK(r_other.show == dt::DTestShow::all)    && ok;
 
     return ok;
 }

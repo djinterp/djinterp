@@ -48,7 +48,8 @@ d_tests_cvar_row_struct_key(
                               "row_struct_key_offset_zero",
                               offsetof(struct dj_test_registry_row,
                                        key) == 0,
-                              "key must be the first member (offset 0) for registry lookup") && result;
+                              "key must be the first member (offset 0) for "
+                              "registry lookup") && result;
 
     return result;
 }
@@ -77,7 +78,8 @@ d_tests_cvar_row_struct_flag(
     result = D_TEST_CHECK_MSG(_suite,
                               "row_struct_flag_accessible",
                               row.flag == D_TEST_OPTIONS_ENABLED,
-                              "flag member should store DTestConfigKey value") && result;
+                              "flag member should store DTestConfigKey value")
+             && result;
 
     // test 2: flag member stores metadata flag
     row.flag = D_TEST_METADATA_AUTHORS;
@@ -85,7 +87,8 @@ d_tests_cvar_row_struct_flag(
     result = D_TEST_CHECK_MSG(_suite,
                               "row_struct_flag_metadata",
                               row.flag == D_TEST_METADATA_AUTHORS,
-                              "flag member should store DTestMetadataFlag value") && result;
+                              "flag member should store "
+                              "DTestMetadataFlag value") && result;
 
     return result;
 }
@@ -113,7 +116,8 @@ d_tests_cvar_row_struct_command_flags(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "row_struct_command_flags_config",
-                              row.command_flags == D_TEST_REGISTRY_FLAG_IS_CONFIG,
+                              row.command_flags
+                                  == D_TEST_REGISTRY_FLAG_IS_CONFIG,
                               "command_flags should store IS_CONFIG") && result;
 
     // test 2: command_flags supports bitwise combination
@@ -122,8 +126,10 @@ d_tests_cvar_row_struct_command_flags(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "row_struct_command_flags_bitwise",
-                              (row.command_flags & D_TEST_REGISTRY_FLAG_IS_CONFIG) != 0,
-                              "command_flags should support bitwise combinations") && result;
+                              (row.command_flags
+                               & D_TEST_REGISTRY_FLAG_IS_CONFIG) != 0,
+                              "command_flags should support bitwise "
+                              "combinations") && result;
 
     return result;
 }
@@ -152,7 +158,8 @@ d_tests_cvar_row_struct_value_type(
     result = D_TEST_CHECK_MSG(_suite,
                               "row_struct_value_type_bool",
                               row.value_type == D_TYPE_INFO_BOOL,
-                              "value_type should store D_TYPE_INFO_BOOL") && result;
+                              "value_type should store D_TYPE_INFO_BOOL")
+             && result;
 
     // test 2: value_type stores string type
     row.value_type = D_TYPE_INFO_STRING;
@@ -160,7 +167,8 @@ d_tests_cvar_row_struct_value_type(
     result = D_TEST_CHECK_MSG(_suite,
                               "row_struct_value_type_string",
                               row.value_type == D_TYPE_INFO_STRING,
-                              "value_type should store D_TYPE_INFO_STRING") && result;
+                              "value_type should store D_TYPE_INFO_STRING")
+             && result;
 
     return result;
 }
@@ -189,7 +197,8 @@ d_tests_cvar_row_struct_value_help(
     result = D_TEST_CHECK_MSG(_suite,
                               "row_struct_value_accessible",
                               row.value.b == true,
-                              "value union member should be accessible through row") && result;
+                              "value union member should be "
+                              "accessible through row") && result;
 
     // test 2: help member stores a string
     row.help = "Some help text";
@@ -197,7 +206,8 @@ d_tests_cvar_row_struct_value_help(
     result = D_TEST_CHECK_MSG(_suite,
                               "row_struct_help_accessible",
                               row.help != NULL,
-                              "help member should store a string pointer") && result;
+                              "help member should store a string pointer")
+             && result;
 
     return result;
 }

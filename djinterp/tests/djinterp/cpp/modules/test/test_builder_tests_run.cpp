@@ -22,7 +22,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_builder_tests.hpp"
+#include "test_builder_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -65,16 +65,18 @@ bool tests_run_pending_is_leaf_only()
     bool ok = true;
 
     dt::test_builder<> b;
-    b.test_module("m1").test_block("b1");                              // interiors only
-    b.test_module("m2").test_block("b2").test("impl").assert_(true);  // one implemented test
-    b.test_module("m3");                                              // empty module
+    b.test_module("m1").test_block("b1");  // interiors only
+    // one implemented test
+    b.test_module("m2").test_block("b2").test("impl").assert_(true);
+    b.test_module("m3");  // empty module
     dt::DTestSummary s = b.run();
 
     ok = D_TB_CHECK(s.modules == 3) && ok;
     ok = D_TB_CHECK(s.blocks == 2)  && ok;
     ok = D_TB_CHECK(s.tests == 1)   && ok;
     ok = D_TB_CHECK(s.passed == 1)  && ok;
-    ok = D_TB_CHECK(s.pending == 0) && ok;   // every pending node here is structural
+    // every pending node here is structural
+    ok = D_TB_CHECK(s.pending == 0) && ok;
 
     // add one unimplemented leaf: now pending counts exactly it
     b.test_module("m4").test("todo");
@@ -99,7 +101,8 @@ bool tests_run_evaluate_throw_error_message()
     ok = D_TB_CHECK(s.errored == 1)                 && ok;
     ok = D_TB_CHECK(s.passed == 0 && s.failed == 0) && ok;
 
-    auto has_err = [](const dt::basic_test& n){ return n.metadata().get("error") == std::string("kaboom"); };
+    auto has_err = [](const dt::basic_test& n){ return n.metadata().get("error")
+                                                == std::string("kaboom"); };
     ok = D_TB_CHECK(b.count_if(has_err) == std::size_t(1)) && ok;
 
     // a non-std::exception throw is captured as "unknown exception"
@@ -158,12 +161,14 @@ bool tests_traversal_each_visits_all()
 
     // mutating visitor
     b.each([](dt::basic_test& n){ n.metadata().set("visited", "yes"); });
-    auto is_visited = [](const dt::basic_test& n){ return n.metadata().get("visited") == std::string("yes"); };
+    auto is_visited = [](const dt::basic_test& n){
+        return n.metadata().get("visited") == std::string("yes"); };
     ok = D_TB_CHECK(b.count_if(is_visited) == std::size_t(4)) && ok;
 
     // chainable: two passes over four nodes
     int again = 0;
-    b.each([&again](dt::basic_test&){ ++again; }).each([&again](dt::basic_test&){ ++again; });
+    b.each([&again](dt::basic_test&){ ++again; }).each(
+        [&again](dt::basic_test&){ ++again; });
     ok = D_TB_CHECK(again == 8) && ok;
 
     return ok;
@@ -179,14 +184,16 @@ bool tests_traversal_count_if()
     b.test_module("m").test("p").assert_(true).test("f").assert_(false);
     b.run();
 
-    auto is_test   = [](const dt::basic_test& n){ return n.type_id() == dt::k_kind_test; };
+    auto is_test   = [](const dt::basic_test& n){ return n.type_id()
+                                                  == dt::k_kind_test; };
     auto is_passed = [](const dt::basic_test& n){ return n.passed(); };
     auto always    = [](const dt::basic_test&){ return true;  };
     auto never     = [](const dt::basic_test&){ return false; };
 
     ok = D_TB_CHECK(b.count_if(is_test)   == std::size_t(2)) && ok;   // p, f
     ok = D_TB_CHECK(b.count_if(is_passed) == std::size_t(1)) && ok;   // p
-    ok = D_TB_CHECK(b.count_if(always)    == std::size_t(4)) && ok;   // root, m, p, f
+    // root, m, p, f
+    ok = D_TB_CHECK(b.count_if(always)    == std::size_t(4)) && ok;
     ok = D_TB_CHECK(b.count_if(never)     == std::size_t(0)) && ok;
 
     return ok;
@@ -213,7 +220,8 @@ bool tests_traversal_fold()
 
     // sum of type ids: root(0) + m(1000) + p1(1002) + p2(1002) + f(1002)
     long sum = b.fold(0L,
-        [](long acc, const dt::basic_test& n){ return acc + static_cast<long>(n.type_id()); });
+        [](long acc, const dt::basic_test& n){
+            return acc + static_cast<long>(n.type_id()); });
     ok = D_TB_CHECK(sum == 4006L) && ok;
 
     return ok;
@@ -258,8 +266,10 @@ bool tests_accessors_tree_and_callables()
     dt::test_builder<> b;
     b.test_module("m").test("t1").assert_(true).test("t2").assert_(true);
 
-    ok = D_TB_CHECK(b.callables().size() == std::size_t(2)) && ok;   // one row per test
-    ok = D_TB_CHECK(b.tree().size() == std::size_t(4))      && ok;   // root + m + t1 + t2
+    // one row per test
+    ok = D_TB_CHECK(b.callables().size() == std::size_t(2)) && ok;
+    // root + m + t1 + t2
+    ok = D_TB_CHECK(b.tree().size() == std::size_t(4))      && ok;
 
     const dt::test_builder<>& cb = b;
     ok = D_TB_CHECK(cb.callables().size() == std::size_t(2)) && ok;

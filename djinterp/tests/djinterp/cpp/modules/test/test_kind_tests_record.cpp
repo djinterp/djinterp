@@ -8,11 +8,11 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // std
-#include <cstdint>
-#include <string>
-#include <type_traits>
+#include <cstdint>      // std::uint16_t, INT32_MAX
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
 // djinterp
-#include "test_kind_tests.hpp"
+#include "test_kind_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -28,7 +28,8 @@ using namespace ::djinterp::test;
 // member types
 static_assert(std::is_same<decltype(test_kind::id), DTestTypeId>::value, "");
 static_assert(std::is_same<decltype(test_kind::name), const char*>::value, "");
-static_assert(std::is_same<decltype(test_kind::rank), std::uint16_t>::value, "");
+static_assert(std::is_same<decltype(test_kind::rank), std::uint16_t>::value,
+              "");
 static_assert(std::is_same<decltype(test_kind::is_leaf), bool>::value, "");
 static_assert(std::is_same<decltype(test_kind::default_options),
                            const test_option_set*>::value, "");

@@ -54,19 +54,23 @@
 #define DJINTERP_TEST_CONTAINER_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <cstdint>
-#include <cstdio>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <cstdint>  // std::int32_t
+#include <cstdio>   // std::printf
+#include <vector>   // std::vector
 // djinterp
 // djinterp  - framework header FIRST, then the header under test (normal mode)
 // or the enriched authoring surface (spec mode).
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include <djinterp/cpp/modules/test/test_container.hpp>   // the contract under test
+#include <djinterp/cpp/modules/test/test_container.hpp>  // the contract
+                                                         // under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include <djinterp/cpp/modules/test/test_defaults.hpp>    // spec mode: module_spec + run_module / run_suite
+#include <djinterp/cpp/modules/test/test_defaults.hpp>  // spec mode:
+                                                        // module_spec +
+                                                        // run_module /
+                                                        // run_suite
 #endif
 
 
@@ -80,7 +84,8 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 
-#ifndef DTEST_SPEC_MODE  // fixtures + check helper: normal (section-file) mode only
+// fixtures + check helper: normal (section-file) mode only
+#ifndef DTEST_SPEC_MODE
 
 
 // =========================================================================
@@ -443,7 +448,8 @@ dt::module_spec container_spec()
                       "has_empty_method detects empty() on a const lvalue",
                       &tests_probe_has_empty_method },
                     { "probe_has_begin_end",
-                      "has_begin_end detects begin()/end() on a non-const lvalue",
+                      "has_begin_end detects begin()/end() on a "
+                      "non-const lvalue",
                       &tests_probe_has_begin_end },
                     { "probe_has_root_method",
                       "has_root_method detects root()",
@@ -452,7 +458,8 @@ dt::module_spec container_spec()
                       "has_clear_method detects clear()",
                       &tests_probe_has_clear_method },
                     { "probe_has_append_child_method",
-                      "has_append_child_method detects append_child(node_type*, value_type)",
+                      "has_append_child_method detects "
+                      "append_child(node_type*, value_type)",
                       &tests_probe_has_append_child_method },
                     { "probe_value_type_cv_normalized",
                       "has_value_type strips cv/ref before inspecting",
@@ -467,7 +474,8 @@ dt::module_spec container_spec()
                 "The guarded element protocol (container_element_evaluable).",
                 {
                     { "element_evaluable_positive",
-                      "is_test_evaluable holds for elements meeting the protocol",
+                      "is_test_evaluable holds for elements meeting "
+                      "the protocol",
                       &tests_element_evaluable_positive },
                     { "element_evaluable_negative",
                       "is_test_evaluable rejects elements missing the protocol",
@@ -476,13 +484,15 @@ dt::module_spec container_spec()
                       "the primary (no value_type) is false",
                       &tests_element_guard_primary_no_value_type },
                     { "element_guard_specialization_evaluable",
-                      "the specialization defers to is_test_evaluable (evaluable element)",
+                      "the specialization defers to is_test_evaluable "
+                      "(evaluable element)",
                       &tests_element_guard_specialization_evaluable },
                     { "element_guard_specialization_non_evaluable",
                       "the specialization is false for a non-evaluable element",
                       &tests_element_guard_specialization_non_evaluable },
                     { "element_guard_wellformed_without_value_type",
-                      "naming the guard on a type without value_type is well-formed",
+                      "naming the guard on a type without value_type "
+                      "is well-formed",
                       &tests_element_guard_wellformed_without_value_type },
                 }
             },
@@ -492,19 +502,24 @@ dt::module_spec container_spec()
                 "is_rooted_test_container, is_buildable_test_container.",
                 {
                     { "contract_object_positive",
-                      "is_test_object_container accepts a minimal object container",
+                      "is_test_object_container accepts a minimal "
+                      "object container",
                       &tests_contract_object_positive },
                     { "contract_object_missing_members",
-                      "withholding any one member defeats is_test_object_container",
+                      "withholding any one member defeats "
+                      "is_test_object_container",
                       &tests_contract_object_missing_members },
                     { "contract_object_element_gate",
-                      "a non-evaluable element defeats is_test_object_container",
+                      "a non-evaluable element defeats "
+                      "is_test_object_container",
                       &tests_contract_object_element_gate },
                     { "contract_rooted_positive_negative",
-                      "is_rooted_test_container adds root() atop the object floor",
+                      "is_rooted_test_container adds root() atop the "
+                      "object floor",
                       &tests_contract_rooted_positive_negative },
                     { "contract_buildable_positive_negative",
-                      "is_buildable_test_container adds append_child() atop the rooted floor",
+                      "is_buildable_test_container adds append_child() atop "
+                      "the rooted floor",
                       &tests_contract_buildable_positive_negative },
                     { "contract_ladder_monotonicity",
                       "buildable implies rooted implies object container",
@@ -513,10 +528,12 @@ dt::module_spec container_spec()
                       "the contract predicates strip cv/ref before inspecting",
                       &tests_contract_cv_ref_normalization },
                     { "contract_raw_probe_vs_contract_asymmetry",
-                      "raw probes query the type directly; the contract normalizes",
+                      "raw probes query the type directly; the "
+                      "contract normalizes",
                       &tests_contract_raw_probe_vs_contract_asymmetry },
                     { "contract_v_companions",
-                      "each contract predicate's _v companion agrees with ::value",
+                      "each contract predicate's _v companion agrees "
+                      "with ::value",
                       &tests_contract_v_companions },
                 }
             },

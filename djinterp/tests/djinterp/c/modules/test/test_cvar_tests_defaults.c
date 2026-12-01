@@ -53,20 +53,25 @@ d_tests_cvar_default_by_flag(
     // test 1: default for config-enabled is true
     result = D_TEST_CHECK_MSG(_suite,
                               "default_by_flag_enabled",
-                              D_TEST_REGISTRY_VALUE_BOOL("config-enabled") == true,
-                              "After reset_all, 'config-enabled' should be true") && result;
+                              D_TEST_REGISTRY_VALUE_BOOL("config-enabled")
+                                  == true,
+                              "After reset_all, 'config-enabled' "
+                              "should be true") && result;
 
     // test 2: default for timeout
     result = D_TEST_CHECK_MSG(_suite,
                               "default_by_flag_timeout",
-                              D_TEST_REGISTRY_VALUE_SIZE_T("timeout") == D_TEST_DEFAULT_TIMEOUT,
-                              "After reset_all, 'timeout' should be D_TEST_DEFAULT_TIMEOUT") && result;
+                              D_TEST_REGISTRY_VALUE_SIZE_T("timeout")
+                                  == D_TEST_DEFAULT_TIMEOUT,
+                              "After reset_all, 'timeout' should be "
+                              "D_TEST_DEFAULT_TIMEOUT") && result;
 
     // test 3: default for skip is false
     result = D_TEST_CHECK_MSG(_suite,
                               "default_by_flag_skip",
                               D_TEST_REGISTRY_VALUE_BOOL("skip") == false,
-                              "After reset_all, 'skip' should be false") && result;
+                              "After reset_all, 'skip' should be false")
+             && result;
 
     return result;
 }
@@ -95,20 +100,25 @@ d_tests_cvar_default_by_key(
     // test 1: default for "config-enabled"
     result = D_TEST_CHECK_MSG(_suite,
                               "default_by_key_enabled",
-                              D_TEST_REGISTRY_VALUE_BOOL("config-enabled") == true,
-                              "After reset_all, 'config-enabled' should be true") && result;
+                              D_TEST_REGISTRY_VALUE_BOOL("config-enabled")
+                                  == true,
+                              "After reset_all, 'config-enabled' "
+                              "should be true") && result;
 
     // test 2: default for "timeout"
     result = D_TEST_CHECK_MSG(_suite,
                               "default_by_key_timeout",
-                              D_TEST_REGISTRY_VALUE_SIZE_T("timeout") == D_TEST_DEFAULT_TIMEOUT,
-                              "After reset_all, 'timeout' should be default timeout") && result;
+                              D_TEST_REGISTRY_VALUE_SIZE_T("timeout")
+                                  == D_TEST_DEFAULT_TIMEOUT,
+                              "After reset_all, 'timeout' should be "
+                              "default timeout") && result;
 
     // test 3: default for "authors" (metadata, ptr is NULL)
     result = D_TEST_CHECK_MSG(_suite,
                               "default_by_key_authors",
                               D_TEST_REGISTRY_VALUE_PTR("authors") == NULL,
-                              "After reset_all, 'authors' should be NULL") && result;
+                              "After reset_all, 'authors' should be NULL")
+             && result;
 
     return result;
 }
@@ -154,7 +164,8 @@ d_tests_cvar_default_after_set(
     result = D_TEST_CHECK_MSG(_suite,
                               "default_after_set_enabled",
                               val.b == true,
-                              "reset_all should restore ENABLED to true after set(false)") && result;
+                              "reset_all should restore ENABLED to true "
+                              "after set(false)") && result;
 
     // test 2: TIMEOUT_MS restored to default
     val = d_test_registry_get(D_TEST_OPTIONS_TIMEOUT_MS);
@@ -162,7 +173,8 @@ d_tests_cvar_default_after_set(
     result = D_TEST_CHECK_MSG(_suite,
                               "default_after_set_timeout",
                               val.z == D_TEST_DEFAULT_TIMEOUT,
-                              "reset_all should restore TIMEOUT_MS to default after set") && result;
+                              "reset_all should restore TIMEOUT_MS to "
+                              "default after set") && result;
 
     return result;
 }
@@ -195,7 +207,8 @@ d_tests_cvar_default_known_values(
     result = D_TEST_CHECK_MSG(_suite,
                               "default_known_max_failures",
                               val.z == D_TEST_DEFAULT_MAX_FAILURES,
-                              "After reset_all, MAX_FAILURES should be D_TEST_DEFAULT_MAX_FAILURES") && result;
+                              "After reset_all, MAX_FAILURES should be "
+                              "D_TEST_DEFAULT_MAX_FAILURES") && result;
 
     // test 2: INDENT_MAX_LEVEL default
     val = d_test_registry_get(D_TEST_OPTIONS_INDENT_MAX_LEVEL);
@@ -203,7 +216,8 @@ d_tests_cvar_default_known_values(
     result = D_TEST_CHECK_MSG(_suite,
                               "default_known_max_indent",
                               val.u16 == D_TEST_DEFAULT_MAX_INDENT,
-                              "After reset_all, INDENT_MAX_LEVEL should be D_TEST_DEFAULT_MAX_INDENT") && result;
+                              "After reset_all, INDENT_MAX_LEVEL should be "
+                              "D_TEST_DEFAULT_MAX_INDENT") && result;
 
     // test 3: MESSAGE_FLAGS default is 0
     val = d_test_registry_get(D_TEST_OPTIONS_MESSAGE_FLAGS);
@@ -211,7 +225,8 @@ d_tests_cvar_default_known_values(
     result = D_TEST_CHECK_MSG(_suite,
                               "default_known_message_flags",
                               val.u32 == 0,
-                              "After reset_all, MESSAGE_FLAGS should be 0") && result;
+                              "After reset_all, MESSAGE_FLAGS should be 0")
+             && result;
 
     // test 4: PRIORITY default is 0
     val = d_test_registry_get(D_TEST_OPTIONS_PRIORITY);
@@ -219,7 +234,8 @@ d_tests_cvar_default_known_values(
     result = D_TEST_CHECK_MSG(_suite,
                               "default_known_priority",
                               val.i32 == 0,
-                              "After reset_all, PRIORITY should be 0") && result;
+                              "After reset_all, PRIORITY should be 0")
+             && result;
 
     return result;
 }

@@ -52,30 +52,38 @@ d_tests_options_has_flag(
     // test 1: exact single flag match
     result = D_TEST_CHECK_MSG(_suite,
                               "has_flag_single_set",
-                              D_TEST_HAS_FLAG(config,
-                                              D_TEST_MSG_FLAG_COUNT_ASSERTS_FAIL) == true,
-                              "HAS_FLAG should be true when single flag is set") && result;
+                              D_TEST_HAS_FLAG(
+                                  config,
+                                  D_TEST_MSG_FLAG_COUNT_ASSERTS_FAIL) == true,
+                              "HAS_FLAG should be true when single flag is set")
+             && result;
 
     // test 2: multi-bit flag_mask - all bits present
     result = D_TEST_CHECK_MSG(_suite,
                               "has_flag_multi_all_set",
-                              D_TEST_HAS_FLAG(config,
-                                              D_TEST_MSG_FLAG_COUNT_ASSERTS_FAIL | D_TEST_MSG_FLAG_COUNT_TESTS_FAIL) == true,
-                              "HAS_FLAG should be true when all mask bits are set") && result;
+                              D_TEST_HAS_FLAG(
+                                  config, D_TEST_MSG_FLAG_COUNT_ASSERTS_FAIL
+                                  | D_TEST_MSG_FLAG_COUNT_TESTS_FAIL) == true,
+                              "HAS_FLAG should be true when all mask "
+                              "bits are set") && result;
 
     // test 3: multi-bit flag_mask - only some bits present
     result = D_TEST_CHECK_MSG(_suite,
                               "has_flag_multi_partial",
-                              D_TEST_HAS_FLAG(config,
-                                              D_TEST_MSG_FLAG_COUNT_ASSERTS_FAIL | D_TEST_MSG_FLAG_COUNT_BLOCKS_FAIL) == false,
-                              "HAS_FLAG should be false when only some mask bits set") && result;
+                              D_TEST_HAS_FLAG(
+                                  config, D_TEST_MSG_FLAG_COUNT_ASSERTS_FAIL
+                                  | D_TEST_MSG_FLAG_COUNT_BLOCKS_FAIL) == false,
+                              "HAS_FLAG should be false when only some "
+                              "mask bits set") && result;
 
     // test 4: flag not set at all
     result = D_TEST_CHECK_MSG(_suite,
                               "has_flag_not_set",
-                              D_TEST_HAS_FLAG(config,
-                                              D_TEST_MSG_FLAG_PRINT_ASSERTS_PASS) == false,
-                              "HAS_FLAG should be false when flag is not set") && result;
+                              D_TEST_HAS_FLAG(
+                                  config,
+                                  D_TEST_MSG_FLAG_PRINT_ASSERTS_PASS) == false,
+                              "HAS_FLAG should be false when flag is not set")
+             && result;
 
     d_test_options_free(config);
 
@@ -114,16 +122,20 @@ d_tests_options_has_any_flag(
     // test 1: any match succeeds
     result = D_TEST_CHECK_MSG(_suite,
                               "has_any_flag_partial_match",
-                              D_TEST_HAS_ANY_FLAG(config,
-                                                  D_TEST_MSG_FLAG_COUNT_ASSERTS_FAIL | D_TEST_MSG_FLAG_COUNT_BLOCKS_FAIL) == true,
-                              "HAS_ANY_FLAG should be true when any bit matches") && result;
+                              D_TEST_HAS_ANY_FLAG(
+                                  config, D_TEST_MSG_FLAG_COUNT_ASSERTS_FAIL
+                                  | D_TEST_MSG_FLAG_COUNT_BLOCKS_FAIL) == true,
+                              "HAS_ANY_FLAG should be true when "
+                              "any bit matches") && result;
 
     // test 2: no match fails
     result = D_TEST_CHECK_MSG(_suite,
                               "has_any_flag_no_match",
-                              D_TEST_HAS_ANY_FLAG(config,
-                                                  D_TEST_MSG_FLAG_PRINT_ASSERTS_PASS | D_TEST_MSG_FLAG_PRINT_TESTS_PASS) == false,
-                              "HAS_ANY_FLAG should be false when no bits match") && result;
+                              D_TEST_HAS_ANY_FLAG(
+                                  config, D_TEST_MSG_FLAG_PRINT_ASSERTS_PASS
+                                  | D_TEST_MSG_FLAG_PRINT_TESTS_PASS) == false,
+                              "HAS_ANY_FLAG should be false when no bits match")
+             && result;
 
     d_test_options_free(config);
 
@@ -166,13 +178,15 @@ d_tests_options_get_message_flags(
     result = D_TEST_CHECK_MSG(_suite,
                               "get_msg_flags_value",
                               msg_flags == D_TEST_MODE_NORMAL,
-                              "GET_MESSAGE_FLAGS should extract only message portion") && result;
+                              "GET_MESSAGE_FLAGS should extract only "
+                              "message portion") && result;
 
     // test 2: no settings bits in result
     result = D_TEST_CHECK_MSG(_suite,
                               "get_msg_flags_no_settings",
                               (msg_flags & D_TEST_MASK_SETTINGS_FLAGS) == 0,
-                              "GET_MESSAGE_FLAGS result should have no settings bits") && result;
+                              "GET_MESSAGE_FLAGS result should have no "
+                              "settings bits") && result;
 
     d_test_options_free(config);
 
@@ -215,13 +229,15 @@ d_tests_options_get_settings_flags(
     result = D_TEST_CHECK_MSG(_suite,
                               "get_settings_flags_value",
                               settings_flags == D_TEST_SETTINGS_STACK_PUSH_ALL,
-                              "GET_SETTINGS_FLAGS should extract only settings portion") && result;
+                              "GET_SETTINGS_FLAGS should extract only "
+                              "settings portion") && result;
 
     // test 2: no message bits in result
     result = D_TEST_CHECK_MSG(_suite,
                               "get_settings_flags_no_message",
                               (settings_flags & D_TEST_MASK_MESSAGE_FLAGS) == 0,
-                              "GET_SETTINGS_FLAGS result should have no message bits") && result;
+                              "GET_SETTINGS_FLAGS result should have no "
+                              "message bits") && result;
 
     d_test_options_free(config);
 
@@ -270,18 +286,21 @@ d_tests_options_is_silent(
     result = D_TEST_CHECK_MSG(_suite,
                               "is_silent_true",
                               D_TEST_IS_SILENT(silent) == true,
-                              "IS_SILENT should be true for silent mode") && result;
+                              "IS_SILENT should be true for silent mode")
+             && result;
 
     result = D_TEST_CHECK_MSG(_suite,
                               "is_silent_false_normal",
                               D_TEST_IS_SILENT(normal) == false,
-                              "IS_SILENT should be false for normal mode") && result;
+                              "IS_SILENT should be false for normal mode")
+             && result;
 
     // settings-only has no message flags, so IS_SILENT is true
     result = D_TEST_CHECK_MSG(_suite,
                               "is_silent_settings_only",
                               D_TEST_IS_SILENT(settings_only) == true,
-                              "IS_SILENT should be true when only settings set") && result;
+                              "IS_SILENT should be true when only settings set")
+             && result;
 
     d_test_options_free(silent);
     d_test_options_free(normal);
@@ -330,17 +349,20 @@ d_tests_options_is_verbose(
     result = D_TEST_CHECK_MSG(_suite,
                               "is_verbose_true",
                               D_TEST_IS_VERBOSE(verbose) == true,
-                              "IS_VERBOSE should be true for verbose mode") && result;
+                              "IS_VERBOSE should be true for verbose mode")
+             && result;
 
     result = D_TEST_CHECK_MSG(_suite,
                               "is_verbose_false_normal",
                               D_TEST_IS_VERBOSE(normal) == false,
-                              "IS_VERBOSE should be false for normal mode") && result;
+                              "IS_VERBOSE should be false for normal mode")
+             && result;
 
     result = D_TEST_CHECK_MSG(_suite,
                               "is_verbose_false_silent",
                               D_TEST_IS_VERBOSE(silent) == false,
-                              "IS_VERBOSE should be false for silent mode") && result;
+                              "IS_VERBOSE should be false for silent mode")
+             && result;
 
     d_test_options_free(verbose);
     d_test_options_free(normal);
@@ -385,21 +407,24 @@ d_tests_options_is_mode(
                               "is_mode_exact_match",
                               D_TEST_IS_MODE(config,
                                              D_TEST_MODE_NORMAL) == true,
-                              "IS_MODE should match NORMAL even with settings") && result;
+                              "IS_MODE should match NORMAL even with settings")
+             && result;
 
     // test 2: mismatch
     result = D_TEST_CHECK_MSG(_suite,
                               "is_mode_mismatch",
                               D_TEST_IS_MODE(config,
                                              D_TEST_MODE_VERBOSE) == false,
-                              "IS_MODE should not match VERBOSE for NORMAL config") && result;
+                              "IS_MODE should not match VERBOSE for "
+                              "NORMAL config") && result;
 
     // test 3: silent mode mismatch
     result = D_TEST_CHECK_MSG(_suite,
                               "is_mode_silent_mismatch",
                               D_TEST_IS_MODE(config,
                                              D_TEST_MODE_SILENT) == false,
-                              "IS_MODE should not match SILENT for NORMAL config") && result;
+                              "IS_MODE should not match SILENT for "
+                              "NORMAL config") && result;
 
     d_test_options_free(config);
 

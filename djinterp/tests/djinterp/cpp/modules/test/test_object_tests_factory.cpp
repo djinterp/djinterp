@@ -8,11 +8,11 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // std
-#include <cstdint>
-#include <string>
-#include <type_traits>
+#include <cstdint>      // INT32_MAX
+#include <string>       // unused here
+#include <type_traits>  // std::is_same
 // djinterp
-#include "test_object_tests.hpp"
+#include "test_object_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

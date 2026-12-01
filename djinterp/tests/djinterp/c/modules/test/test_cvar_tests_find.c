@@ -43,7 +43,8 @@ d_tests_cvar_find_valid_key(
     result = D_TEST_CHECK_MSG(_suite,
                               "find_valid_config_key",
                               row != NULL,
-                              "find('config-enabled') should return non-NULL") && result;
+                              "find('config-enabled') should return non-NULL")
+             && result;
 
     // test 2: metadata key returns non-NULL
     row = d_test_registry_find("authors");
@@ -51,7 +52,8 @@ d_tests_cvar_find_valid_key(
     result = D_TEST_CHECK_MSG(_suite,
                               "find_valid_metadata_key",
                               row != NULL,
-                              "find('authors') should return non-NULL") && result;
+                              "find('authors') should return non-NULL")
+             && result;
 
     // test 3: another config key
     row = d_test_registry_find("timeout");
@@ -59,7 +61,8 @@ d_tests_cvar_find_valid_key(
     result = D_TEST_CHECK_MSG(_suite,
                               "find_valid_timeout_key",
                               row != NULL,
-                              "find('timeout') should return non-NULL") && result;
+                              "find('timeout') should return non-NULL")
+             && result;
 
     return result;
 }
@@ -98,7 +101,8 @@ d_tests_cvar_find_key_matches(
                               "find_flag_matches_skip",
                               ( (row != NULL) &&
                                 (row->flag == D_TEST_OPTIONS_SKIP) ),
-                              "Returned row flag should be D_TEST_OPTIONS_SKIP") && result;
+                              "Returned row flag should be D_TEST_OPTIONS_SKIP")
+             && result;
 
     // test 3: metadata row key matches
     row = d_test_registry_find("name");
@@ -168,7 +172,8 @@ d_tests_cvar_find_invalid_key(
     result = D_TEST_CHECK_MSG(_suite,
                               "find_invalid_key",
                               row == NULL,
-                              "find('nonexistent-key-xyz') should return NULL") && result;
+                              "find('nonexistent-key-xyz') should return NULL")
+             && result;
 
     // test 2: empty string returns NULL
     row = d_test_registry_find("");
@@ -208,14 +213,16 @@ d_tests_cvar_find_by_flag_valid(
     result = D_TEST_CHECK_MSG(_suite,
                               "find_by_flag_config_enabled",
                               row != NULL,
-                              "find_by_flag(D_TEST_OPTIONS_ENABLED) should return non-NULL") && result;
+                              "find_by_flag(D_TEST_OPTIONS_ENABLED) should "
+                              "return non-NULL") && result;
 
     // test 2: returned row flag matches queried flag
     result = D_TEST_CHECK_MSG(_suite,
                               "find_by_flag_config_enabled_matches",
                               ( (row != NULL) &&
                                 (row->flag == D_TEST_OPTIONS_ENABLED) ),
-                              "Returned row flag should match D_TEST_OPTIONS_ENABLED") && result;
+                              "Returned row flag should match "
+                              "D_TEST_OPTIONS_ENABLED") && result;
 
     // test 3: metadata flag returns non-NULL
     row = d_test_registry_find_by_flag(D_TEST_METADATA_AUTHORS);
@@ -223,7 +230,8 @@ d_tests_cvar_find_by_flag_valid(
     result = D_TEST_CHECK_MSG(_suite,
                               "find_by_flag_metadata_authors",
                               row != NULL,
-                              "find_by_flag(D_TEST_METADATA_AUTHORS) should return non-NULL") && result;
+                              "find_by_flag(D_TEST_METADATA_AUTHORS) should "
+                              "return non-NULL") && result;
 
     return result;
 }
@@ -253,7 +261,8 @@ d_tests_cvar_find_by_flag_invalid(
     result = D_TEST_CHECK_MSG(_suite,
                               "find_by_flag_invalid_max",
                               row == NULL,
-                              "find_by_flag(0xFFFFFFFF) should return NULL") && result;
+                              "find_by_flag(0xFFFFFFFF) should return NULL")
+             && result;
 
     // test 2: arbitrary invalid flag returns NULL
     row = d_test_registry_find_by_flag(9999);
@@ -261,7 +270,8 @@ d_tests_cvar_find_by_flag_invalid(
     result = D_TEST_CHECK_MSG(_suite,
                               "find_by_flag_invalid_9999",
                               row == NULL,
-                              "find_by_flag(9999) should return NULL") && result;
+                              "find_by_flag(9999) should return NULL")
+             && result;
 
     return result;
 }

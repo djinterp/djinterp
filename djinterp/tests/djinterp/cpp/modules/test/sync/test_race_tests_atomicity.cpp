@@ -15,10 +15,10 @@
 *******************************************************************************/
 
 // std
-#include <atomic>
-#include <string>
+#include <atomic>  // std::atomic, std::memory_order_relaxed
+#include <string>  // std::string
 // djinterp
-#include "test_race_tests.hpp"
+#include "test_race_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

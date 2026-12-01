@@ -12,14 +12,14 @@
 *******************************************************************************/
 
 // std
-#include <atomic>
-#include <chrono>
-#include <mutex>
-#include <set>
-#include <string>
-#include <vector>
+#include <atomic>  // std::memory_order_acquire
+#include <chrono>  // std::chrono::milliseconds
+#include <mutex>   // std::mutex, std::lock_guard
+#include <set>     // std::set
+#include <string>  // std::string
+#include <vector>  // unused here
 // djinterp
-#include "test_concurrent_tests.hpp"
+#include "test_concurrent_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

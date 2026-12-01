@@ -18,7 +18,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_callable_tests.hpp"
+#include "test_callable_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -50,13 +50,13 @@ bool tests_invoke_unbound_and_sentinel_false()
     dt::DTestCallableTable tbl;
     tbl.add([]{ return true; });   // id 1 is live
 
-    ok = D_CALL_CHECK(!tbl.invoke(dt::k_no_callable))                        && ok;
-    ok = D_CALL_CHECK(!tbl.invoke(dt::DTestCallableId(2)))                  && ok;
-    ok = D_CALL_CHECK(!tbl.invoke(dt::DTestCallableId(9999)))              && ok;
-    ok = D_CALL_CHECK(!tbl.invoke(static_cast<dt::DTestCallableId>(-1)))    && ok;
+    ok = D_CALL_CHECK(!tbl.invoke(dt::k_no_callable))                     && ok;
+    ok = D_CALL_CHECK(!tbl.invoke(dt::DTestCallableId(2)))                && ok;
+    ok = D_CALL_CHECK(!tbl.invoke(dt::DTestCallableId(9999)))             && ok;
+    ok = D_CALL_CHECK(!tbl.invoke(static_cast<dt::DTestCallableId>(-1)))  && ok;
 
     dt::DTestCallableTable e;
-    ok = D_CALL_CHECK(!e.invoke(dt::DTestCallableId(1)))                    && ok;
+    ok = D_CALL_CHECK(!e.invoke(dt::DTestCallableId(1)))                  && ok;
 
     return ok;
 }
@@ -72,7 +72,7 @@ bool tests_invoke_empty_row_false()
     dt::DTestCallableId id = tbl.add(thunk_type{});   // empty row
 
     ok = D_CALL_CHECK(!tbl.has(id))     && ok;
-    ok = D_CALL_CHECK(!tbl.invoke(id))  && ok;         // false, not a thrown exception
+    ok = D_CALL_CHECK(!tbl.invoke(id))  && ok;  // false, not a thrown exception
 
     return ok;
 }

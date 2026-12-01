@@ -59,7 +59,7 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <chrono>
+#include <chrono>  // std::chrono::steady_clock
 // djinterp
 #include "../../djinterp.hpp"          // framework root
 #include "../../util/timer/timer.hpp"  // timer

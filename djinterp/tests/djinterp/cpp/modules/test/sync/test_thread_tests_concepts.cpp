@@ -17,7 +17,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_thread_tests.hpp"
+#include "test_thread_tests.hpp"  // corresponding header
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

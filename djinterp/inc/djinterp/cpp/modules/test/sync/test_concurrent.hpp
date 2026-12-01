@@ -99,28 +99,28 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <exception>
-#include <string>
+#include <cstddef>    // std::size_t
+#include <exception>  // std::exception_ptr
+#include <string>     // std::string
 
 // djinterp
 #include "../../../djinterp.hpp"  // framework root
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     // std
-    #include <atomic>
-    #include <chrono>
-    #include <functional>
-    #include <utility>
-    #include <vector>
+    #include <atomic>      // unused here
+    #include <chrono>      // std::chrono::duration
+    #include <functional>  // std::function
+    #include <utility>     // unused here
+    #include <vector>      // std::vector
 #endif
 
 // djinterp
-#include "../../../sync/condvar.hpp"
-#include "../test_common.hpp"
-#include "../test_object.hpp"
-#include "./test_thread.hpp"
-#include "./test_sync.hpp"
+#include "../../../sync/condvar.hpp"  // unused here
+#include "../test_common.hpp"         // DTestTypeId
+#include "../test_object.hpp"         // basic_test
+#include "./test_thread.hpp"          // DTestThreadState, DTestThreadGroup
+#include "./test_sync.hpp"            // DSimultaneousStart, test_barrier
 
 
 NS_DJINTERP

@@ -90,8 +90,8 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <string>
+#include <cstddef>  // unused here
+#include <string>   // std::string
 // djinterp
 #include "../../djinterp.hpp"       // framework root
 // ---- swappable compress/archive facade (test seam) -------------------------
@@ -106,7 +106,8 @@ TABLE OF CONTENTS
 // codec_is_available<>/format_is_writable<>.
 #include "../../util/archive/archive.hpp"    // entry_list, formats::
 #include "../../util/compress/compress.hpp"  // byte_blob, codecs::
-#include "./test_options.hpp"         // test_option_set + the packaging enums + accessors
+#include "./test_options.hpp"                // test_option_set + the packaging
+                                             // enums + accessors
 
 
 NS_DJINTERP

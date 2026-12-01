@@ -18,7 +18,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_defaults_tests.hpp"
+#include "test_defaults_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -46,7 +46,8 @@ bool tests_authoring_spec_shape()
     ok = D_TD_CHECK(std::string(ts.descriptor) == "checks the thing") && ok;
     ok = D_TD_CHECK(ts.fn != nullptr && ts.fn() == true)        && ok;
 
-    dt::test_spec  tf; tf.name = "u2"; tf.descriptor = "d2"; tf.fn = &spec_false;
+    dt::test_spec  tf; tf.name = "u2"; tf.descriptor = "d2";
+    tf.fn = &spec_false;
     dt::block_spec bs;
     bs.name       = "block";
     bs.descriptor = "a section";
@@ -89,7 +90,8 @@ bool tests_authoring_tally_default()
     ok = D_TD_CHECK(t.total  == static_cast<std::size_t>(0)) && ok;
     ok = D_TD_CHECK(t.passed == static_cast<std::size_t>(0)) && ok;
     ok = D_TD_CHECK(t.failed == static_cast<std::size_t>(0)) && ok;
-    ok = D_TD_CHECK(double_eq(t.pass_rate(), 0.0))           && ok;   // empty -> 0, not NaN
+    // empty -> 0, not NaN
+    ok = D_TD_CHECK(double_eq(t.pass_rate(), 0.0))           && ok;
 
     return ok;
 }
@@ -121,11 +123,16 @@ bool tests_authoring_status_word()
 {
     bool ok = true;
 
-    ok = D_TD_CHECK(std::string(dt::status_word(dt::basic_test::status_passed))  == "passed")  && ok;
-    ok = D_TD_CHECK(std::string(dt::status_word(dt::basic_test::status_failed))  == "failed")  && ok;
-    ok = D_TD_CHECK(std::string(dt::status_word(dt::basic_test::status_skipped)) == "skipped") && ok;
-    ok = D_TD_CHECK(std::string(dt::status_word(dt::basic_test::status_pending)) == "pending") && ok;
-    ok = D_TD_CHECK(std::string(dt::status_word(dt::basic_test::status_error))   == "error")   && ok;
+    ok = D_TD_CHECK(std::string(dt::status_word(dt::basic_test::status_passed))
+                    == "passed")  && ok;
+    ok = D_TD_CHECK(std::string(dt::status_word(dt::basic_test::status_failed))
+                    == "failed")  && ok;
+    ok = D_TD_CHECK(std::string(dt::status_word(dt::basic_test::status_skipped))
+                    == "skipped") && ok;
+    ok = D_TD_CHECK(std::string(dt::status_word(dt::basic_test::status_pending))
+                    == "pending") && ok;
+    ok = D_TD_CHECK(std::string(dt::status_word(dt::basic_test::status_error))
+                    == "error") && ok;
     // any out-of-range code also falls to the default label
     ok = D_TD_CHECK(std::string(dt::status_word(
         static_cast<dt::basic_test::status_type>(99))) == "error") && ok;

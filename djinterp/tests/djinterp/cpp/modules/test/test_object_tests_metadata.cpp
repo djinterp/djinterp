@@ -8,11 +8,11 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // std
-#include <cstddef>
-#include <string>
-#include <type_traits>
+#include <cstddef>      // unused here
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
 // djinterp
-#include "test_object_tests.hpp"
+#include "test_object_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -26,12 +26,14 @@ using namespace ::djinterp::test;
 ///////////////////////////////////////////////////////////////////////////////
 
 static_assert(std::is_same<DTestMetadata::value_type,
-                           ::djinterp::DKvPair<std::string, std::string> >::value,
+                           ::djinterp::DKvPair<std::string,
+                                               std::string> >::value,
               "test_metadata::value_type must be kv_pair<string, string>");
 static_assert(std::is_default_constructible<DTestMetadata>::value,
               "test_metadata must be default-constructible");
 static_assert(!std::is_trivially_copyable<DTestMetadata>::value,
-              "test_metadata owns a std::vector, so it is not trivially copyable");
+              "test_metadata owns a std::vector, so it is not "
+              "trivially copyable");
 static_assert(noexcept(std::declval<const DTestMetadata&>().size()),
               "test_metadata::size() must be noexcept");
 
@@ -53,7 +55,8 @@ bool tests_test_metadata_types()
     bool ok = true;
 
     ok = D_TO_CHECK(std::is_same<DTestMetadata::value_type,
-                    ::djinterp::DKvPair<std::string, std::string> >::value) && ok;
+                    ::djinterp::DKvPair<std::string, std::string> >::value)
+         && ok;
     ok = D_TO_CHECK(std::is_same<DTestMetadata::value_type::key_type,
                                  std::string>::value) && ok;
     ok = D_TO_CHECK(std::is_same<DTestMetadata::value_type::value_type,

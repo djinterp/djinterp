@@ -8,13 +8,13 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // std
-#include <cstdint>
-#include <string>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <cstdint>      // std::uint16_t
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <utility>      // std::declval
+#include <vector>       // std::vector
 // djinterp
-#include "test_object_tests.hpp"
+#include "test_object_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -37,7 +37,7 @@ namespace
 
 
 ///////////////////////////////////////////////////////////////////////////////
-///   compile-time invariants - aliases / status constants / storage / traits ///
+///   compile-time invariants - aliases / status constants / storage / traits
 ///////////////////////////////////////////////////////////////////////////////
 
 // - type aliases -------------------------------------------------------------
@@ -49,7 +49,8 @@ static_assert(std::is_same<basic_test::metadata_type,
 
 static_assert(std::is_same<DTaggedTest::metadata_container_type,
                            std::vector<std::int32_t> >::value, "");
-static_assert(std::is_same<DTaggedTest::metadata_type, std::int32_t>::value, "");
+static_assert(std::is_same<DTaggedTest::metadata_type, std::int32_t>::value,
+              "");
 
 // - status constants : values are fixed by contract --------------------------
 static_assert(static_cast<int>(basic_test::status_passed)  == 0, "");
@@ -79,7 +80,8 @@ static_assert(std::is_same<decltype(basic_test::m_callable_id),
                            DTestCallableId>::value, "");
 static_assert(std::is_same<decltype(basic_test::m_metadata),
                            DTestMetadata>::value, "");
-static_assert(std::is_same<decltype(DLitObject::m_metadata), DLitmeta>::value, "");
+static_assert(std::is_same<decltype(DLitObject::m_metadata), DLitmeta>::value,
+              "");
 
 // - traits : triviality tracks the metadata container ------------------------
 static_assert(!std::is_trivially_copyable<basic_test>::value, "");
@@ -126,7 +128,8 @@ bool tests_object_aliases()
     ok = D_TO_CHECK(std::is_same<basic_test::metadata_container_type,
                                  DTestMetadata>::value) && ok;
     ok = D_TO_CHECK(std::is_same<basic_test::metadata_type,
-                    ::djinterp::DKvPair<std::string, std::string> >::value) && ok;
+                    ::djinterp::DKvPair<std::string, std::string> >::value)
+         && ok;
 
     ok = D_TO_CHECK(std::is_same<DTaggedTest::metadata_container_type,
                                  std::vector<std::int32_t> >::value) && ok;

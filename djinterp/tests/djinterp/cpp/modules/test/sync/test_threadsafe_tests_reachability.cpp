@@ -16,11 +16,11 @@
 *******************************************************************************/
 
 // std
-#include <atomic>
-#include <chrono>
-#include <string>
+#include <atomic>  // std::atomic, std::memory_order_acq_rel
+#include <chrono>  // unused here
+#include <string>  // std::string
 // djinterp
-#include "test_threadsafe_tests.hpp"
+#include "test_threadsafe_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

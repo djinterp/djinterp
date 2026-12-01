@@ -12,10 +12,10 @@
 *******************************************************************************/
 
 // std
-#include <chrono>
-#include <thread>
+#include <chrono>  // std::chrono::milliseconds
+#include <thread>  // unused here
 // djinterp
-#include "test_deadlock_tests.hpp"
+#include "test_deadlock_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

@@ -12,10 +12,10 @@
 *******************************************************************************/
 
 // std
-#include <thread>
-#include <vector>
+#include <thread>  // std::thread
+#include <vector>  // std::vector
 // djinterp
-#include "test_invariant_tests.hpp"
+#include "test_invariant_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

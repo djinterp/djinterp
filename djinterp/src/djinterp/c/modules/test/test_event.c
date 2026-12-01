@@ -11,7 +11,7 @@
 *                                                            revised: 2026.11.17
 *******************************************************************************/
 
-#include "../../../../../inc/djinterp/c/modules/test/test_event.h"
+#include "../../../../../inc/djinterp/c/modules/test/test_event.h"  // corresponding header
 
 D_EXTERN_C_BEGIN
 
@@ -93,7 +93,8 @@ D_STATIC_ASSERT(D_TEST_EVENT_ARITY_STATUS_CHANGE == 3,
 
 /* =============================================================================
    III. THE ALPHABET
-   ============================================================================= */
+   =============================================================================
+   */
 
 const char*
 d_test_event_kind_name(
@@ -164,7 +165,8 @@ d_test_event_payload_make(
 
 /* =============================================================================
    V.   DISPATCH
-   ============================================================================= */
+   =============================================================================
+   */
 
 enum dj_test_dispatch_result
 d_test_dispatch_init(
@@ -277,11 +279,11 @@ d_test_dispatch_fire(
        construction.  The field is carried anyway because a later table that
        compacts or reorders would break that agreement silently, and the
        parity body records both so the day it stops holding is a diff. */
-    /*   THE FOLD.  Verdicts combine under D_TEST_VERDICT_COMBINE with `consume` as
-       the left zero, so the first listener to consume halts the rest - and
-       the accumulator can never return to `pass` afterwards, which is what
-       "left zero" means and what a plain boolean flag would have got wrong the
-       first time someone reordered the loop. */
+    /*  THE FOLD.  Verdicts combine under D_TEST_VERDICT_COMBINE with
+       `consume` as the left zero, so the first listener to consume halts the
+       rest - and the accumulator can never return to `pass` afterwards, which
+       is what "left zero" means and what a plain boolean flag would have got
+       wrong the first time someone reordered the loop. */
     {
         int verdict = (int)D_TEST_VERDICT_PASS;
 

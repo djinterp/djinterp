@@ -54,8 +54,10 @@ d_tests_cvar_predicate_config_true(
     result = D_TEST_CHECK_MSG(_suite,
                               "predicate_config_true_enabled",
                               ( (row != NULL) &&
-                                ((row->command_flags & D_TEST_REGISTRY_FLAG_IS_CONFIG) != 0) ),
-                              "'config-enabled' should have IS_CONFIG command flag") && result;
+                                ((row->command_flags
+                                  & D_TEST_REGISTRY_FLAG_IS_CONFIG) != 0) ),
+                              "'config-enabled' should have IS_CONFIG "
+                              "command flag") && result;
 
     // test 2: timeout has IS_CONFIG
     row = d_test_registry_find("timeout");
@@ -63,8 +65,10 @@ d_tests_cvar_predicate_config_true(
     result = D_TEST_CHECK_MSG(_suite,
                               "predicate_config_true_timeout",
                               ( (row != NULL) &&
-                                ((row->command_flags & D_TEST_REGISTRY_FLAG_IS_CONFIG) != 0) ),
-                              "'timeout' should have IS_CONFIG command flag") && result;
+                                ((row->command_flags
+                                  & D_TEST_REGISTRY_FLAG_IS_CONFIG) != 0) ),
+                              "'timeout' should have IS_CONFIG command flag")
+             && result;
 
     return result;
 }
@@ -94,8 +98,10 @@ d_tests_cvar_predicate_config_false(
     result = D_TEST_CHECK_MSG(_suite,
                               "predicate_config_false_authors",
                               ( (row != NULL) &&
-                                ((row->command_flags & D_TEST_REGISTRY_FLAG_IS_CONFIG) == 0) ),
-                              "'authors' should not have IS_CONFIG command flag") && result;
+                                ((row->command_flags
+                                  & D_TEST_REGISTRY_FLAG_IS_CONFIG) == 0) ),
+                              "'authors' should not have IS_CONFIG "
+                              "command flag") && result;
 
     // test 2: name does NOT have IS_CONFIG
     row = d_test_registry_find("name");
@@ -103,8 +109,10 @@ d_tests_cvar_predicate_config_false(
     result = D_TEST_CHECK_MSG(_suite,
                               "predicate_config_false_name",
                               ( (row != NULL) &&
-                                ((row->command_flags & D_TEST_REGISTRY_FLAG_IS_CONFIG) == 0) ),
-                              "'name' should not have IS_CONFIG command flag") && result;
+                                ((row->command_flags
+                                  & D_TEST_REGISTRY_FLAG_IS_CONFIG) == 0) ),
+                              "'name' should not have IS_CONFIG command flag")
+             && result;
 
     return result;
 }
@@ -134,8 +142,10 @@ d_tests_cvar_predicate_metadata_true(
     result = D_TEST_CHECK_MSG(_suite,
                               "predicate_metadata_true_authors",
                               ( (row != NULL) &&
-                                ((row->command_flags & D_TEST_REGISTRY_FLAG_IS_METADATA) != 0) ),
-                              "'authors' should have IS_METADATA command flag") && result;
+                                ((row->command_flags
+                                  & D_TEST_REGISTRY_FLAG_IS_METADATA) != 0) ),
+                              "'authors' should have IS_METADATA command flag")
+             && result;
 
     // test 2: description has IS_METADATA
     row = d_test_registry_find("description");
@@ -143,8 +153,10 @@ d_tests_cvar_predicate_metadata_true(
     result = D_TEST_CHECK_MSG(_suite,
                               "predicate_metadata_true_description",
                               ( (row != NULL) &&
-                                ((row->command_flags & D_TEST_REGISTRY_FLAG_IS_METADATA) != 0) ),
-                              "'description' should have IS_METADATA command flag") && result;
+                                ((row->command_flags
+                                  & D_TEST_REGISTRY_FLAG_IS_METADATA) != 0) ),
+                              "'description' should have IS_METADATA "
+                              "command flag") && result;
 
     return result;
 }
@@ -174,8 +186,10 @@ d_tests_cvar_predicate_metadata_false(
     result = D_TEST_CHECK_MSG(_suite,
                               "predicate_metadata_false_enabled",
                               ( (row != NULL) &&
-                                ((row->command_flags & D_TEST_REGISTRY_FLAG_IS_METADATA) == 0) ),
-                              "'config-enabled' should not have IS_METADATA command flag") && result;
+                                ((row->command_flags
+                                  & D_TEST_REGISTRY_FLAG_IS_METADATA) == 0) ),
+                              "'config-enabled' should not have IS_METADATA "
+                              "command flag") && result;
 
     // test 2: skip does NOT have IS_METADATA
     row = d_test_registry_find("skip");
@@ -183,8 +197,10 @@ d_tests_cvar_predicate_metadata_false(
     result = D_TEST_CHECK_MSG(_suite,
                               "predicate_metadata_false_skip",
                               ( (row != NULL) &&
-                                ((row->command_flags & D_TEST_REGISTRY_FLAG_IS_METADATA) == 0) ),
-                              "'skip' should not have IS_METADATA command flag") && result;
+                                ((row->command_flags
+                                  & D_TEST_REGISTRY_FLAG_IS_METADATA) == 0) ),
+                              "'skip' should not have IS_METADATA command flag")
+             && result;
 
     return result;
 }
@@ -215,8 +231,10 @@ d_tests_cvar_predicate_required_false(
     result = D_TEST_CHECK_MSG(_suite,
                               "predicate_required_false_enabled",
                               ( (row != NULL) &&
-                                ((row->command_flags & D_TEST_REGISTRY_FLAG_IS_REQUIRED) == 0) ),
-                              "'config-enabled' should not have IS_REQUIRED flag") && result;
+                                ((row->command_flags
+                                  & D_TEST_REGISTRY_FLAG_IS_REQUIRED) == 0) ),
+                              "'config-enabled' should not have "
+                              "IS_REQUIRED flag") && result;
 
     // test 2: authors is NOT required
     row = d_test_registry_find("authors");
@@ -224,8 +242,10 @@ d_tests_cvar_predicate_required_false(
     result = D_TEST_CHECK_MSG(_suite,
                               "predicate_required_false_authors",
                               ( (row != NULL) &&
-                                ((row->command_flags & D_TEST_REGISTRY_FLAG_IS_REQUIRED) == 0) ),
-                              "'authors' should not have IS_REQUIRED flag") && result;
+                                ((row->command_flags
+                                  & D_TEST_REGISTRY_FLAG_IS_REQUIRED) == 0) ),
+                              "'authors' should not have IS_REQUIRED flag")
+             && result;
 
     // test 3: name is NOT required
     row = d_test_registry_find("name");
@@ -233,8 +253,10 @@ d_tests_cvar_predicate_required_false(
     result = D_TEST_CHECK_MSG(_suite,
                               "predicate_required_false_name",
                               ( (row != NULL) &&
-                                ((row->command_flags & D_TEST_REGISTRY_FLAG_IS_REQUIRED) == 0) ),
-                              "'name' should not have IS_REQUIRED flag") && result;
+                                ((row->command_flags
+                                  & D_TEST_REGISTRY_FLAG_IS_REQUIRED) == 0) ),
+                              "'name' should not have IS_REQUIRED flag")
+             && result;
 
     return result;
 }

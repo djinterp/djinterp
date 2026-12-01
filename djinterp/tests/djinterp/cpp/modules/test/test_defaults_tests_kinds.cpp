@@ -16,7 +16,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_defaults_tests.hpp"
+#include "test_defaults_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -45,8 +45,10 @@ bool tests_kinds_aliases()
 {
     bool ok = true;
 
-    ok = D_TD_CHECK(dt::D_TEST_KIND_TEST   == dt::D_TEST_KIND_UNIT_TEST)   && ok;
-    ok = D_TD_CHECK(dt::D_TEST_KIND_MODULE == dt::D_TEST_KIND_TEST_MODULE) && ok;
+    ok = D_TD_CHECK(dt::D_TEST_KIND_TEST   == dt::D_TEST_KIND_UNIT_TEST)
+         && ok;
+    ok = D_TD_CHECK(dt::D_TEST_KIND_MODULE == dt::D_TEST_KIND_TEST_MODULE)
+         && ok;
 
     return ok;
 }
@@ -58,7 +60,8 @@ bool tests_kinds_default_set_size()
     bool ok = true;
     std::vector<dt::test_kind> k = dt::default_test_kinds();
 
-    ok = D_TD_CHECK(k.size() == static_cast<std::size_t>(dt::D_TEST_KIND_COUNT)) && ok;
+    ok = D_TD_CHECK(k.size() == static_cast<std::size_t>(dt::D_TEST_KIND_COUNT))
+         && ok;
 
     return ok;
 }
@@ -104,12 +107,18 @@ bool tests_kinds_default_names()
     bool ok = true;
     std::vector<dt::test_kind> k = dt::default_test_kinds();
 
-    ok = D_TD_CHECK(std::string(dt::name_of(k, dt::D_TEST_KIND_ASSERT))      == "assert")      && ok;
-    ok = D_TD_CHECK(std::string(dt::name_of(k, dt::D_TEST_KIND_TEST_FN))     == "test_fn")     && ok;
-    ok = D_TD_CHECK(std::string(dt::name_of(k, dt::D_TEST_KIND_UNIT_TEST))   == "unit_test")   && ok;
-    ok = D_TD_CHECK(std::string(dt::name_of(k, dt::D_TEST_KIND_TEST_BLOCK))  == "test_block")  && ok;
-    ok = D_TD_CHECK(std::string(dt::name_of(k, dt::D_TEST_KIND_TEST_MODULE)) == "test_module") && ok;
-    ok = D_TD_CHECK(std::string(dt::name_of(k, dt::D_TEST_KIND_TEST_SUITE))  == "test_suite")  && ok;
+    ok = D_TD_CHECK(std::string(dt::name_of(k, dt::D_TEST_KIND_ASSERT))
+                    == "assert")      && ok;
+    ok = D_TD_CHECK(std::string(dt::name_of(k, dt::D_TEST_KIND_TEST_FN))
+                    == "test_fn")     && ok;
+    ok = D_TD_CHECK(std::string(dt::name_of(k, dt::D_TEST_KIND_UNIT_TEST))
+                    == "unit_test")   && ok;
+    ok = D_TD_CHECK(std::string(dt::name_of(k, dt::D_TEST_KIND_TEST_BLOCK))
+                    == "test_block")  && ok;
+    ok = D_TD_CHECK(std::string(dt::name_of(k, dt::D_TEST_KIND_TEST_MODULE))
+                    == "test_module") && ok;
+    ok = D_TD_CHECK(std::string(dt::name_of(k, dt::D_TEST_KIND_TEST_SUITE))
+                    == "test_suite")  && ok;
 
     return ok;
 }

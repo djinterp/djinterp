@@ -190,7 +190,8 @@ d_tests_options_semantic_print(
     result = D_TEST_CHECK_MSG(_suite,
                               "print_asserts_pass_normal",
                               D_TEST_SHOULD_PRINT_ASSERTS_PASS(normal) == false,
-                              "Normal should not print assert passes") && result;
+                              "Normal should not print assert passes")
+             && result;
 
     result = D_TEST_CHECK_MSG(_suite,
                               "print_tests_fail_normal",
@@ -210,7 +211,8 @@ d_tests_options_semantic_print(
     result = D_TEST_CHECK_MSG(_suite,
                               "print_modules_pass_normal",
                               D_TEST_SHOULD_PRINT_MODULES_PASS(normal) == false,
-                              "Normal should not print module passes") && result;
+                              "Normal should not print module passes")
+             && result;
 
     d_test_options_free(normal);
     d_test_options_free(verbose);
@@ -283,23 +285,29 @@ d_tests_options_semantic_push(
     result = D_TEST_CHECK_MSG(_suite,
                               "push_failures_none",
                               D_TEST_SHOULD_PUSH_FAILURES(no_push) == false,
-                              "No-push config should not push failures") && result;
+                              "No-push config should not push failures")
+             && result;
 
     result = D_TEST_CHECK_MSG(_suite,
                               "push_passes_none",
                               D_TEST_SHOULD_PUSH_PASSES(no_push) == false,
-                              "No-push config should not push passes") && result;
+                              "No-push config should not push passes")
+             && result;
 
     // test 3: push_fail_only has only PUSH_FAIL
     result = D_TEST_CHECK_MSG(_suite,
                               "push_fail_only_failures",
-                              D_TEST_SHOULD_PUSH_FAILURES(push_fail_only) == true,
-                              "Push-fail config should push failures") && result;
+                              D_TEST_SHOULD_PUSH_FAILURES(push_fail_only)
+                                  == true,
+                              "Push-fail config should push failures")
+             && result;
 
     result = D_TEST_CHECK_MSG(_suite,
                               "push_fail_only_passes",
-                              D_TEST_SHOULD_PUSH_PASSES(push_fail_only) == false,
-                              "Push-fail config should not push passes") && result;
+                              D_TEST_SHOULD_PUSH_PASSES(push_fail_only)
+                                  == false,
+                              "Push-fail config should not push passes")
+             && result;
 
     d_test_options_free(push_all);
     d_test_options_free(no_push);

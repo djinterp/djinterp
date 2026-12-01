@@ -19,10 +19,10 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <cstring>
+#include <cstddef>  // std::size_t
+#include <cstring>  // std::strcmp, std::strncmp
 // djinterp
-#include "test_event_tests.hpp"
+#include "test_event_tests.hpp"                  // corresponding header
 #include "djinterp/c/event/event_common.h"       // d_event_key_of_name
 #include "djinterp/c/modules/test/test_event.h"  // C's alphabet and its names
 

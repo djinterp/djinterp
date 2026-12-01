@@ -60,7 +60,7 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_TEST_CFG_TEST_METADATA_H 1
 
 // djinterp
-#include "../../../cfg_common.h"
+#include "../../../cfg_common.h"  // D_CFG_IS_BOOL, D_CFG_NORM, D_CFG_IS_ON
 
 
 //==============================================================================

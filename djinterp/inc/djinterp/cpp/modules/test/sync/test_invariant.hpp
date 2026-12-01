@@ -80,8 +80,8 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <string>
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
 
 // djinterp
 #include "../../../djinterp.hpp"  // framework root
@@ -90,21 +90,21 @@ TABLE OF CONTENTS
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     // std
-    #include <atomic>
-    #include <chrono>
-    #include <condition_variable>
-    #include <functional>
-    #include <mutex>
-    #include <thread>
-    #include <utility>
-    #include <vector>
+    #include <atomic>              // std::memory_order_acquire, std::atomic
+    #include <chrono>              // std::chrono::milliseconds
+    #include <condition_variable>  // unused here
+    #include <functional>          // std::function
+    #include <mutex>               // std::lock_guard, std::mutex
+    #include <thread>              // std::thread, std::this_thread::sleep_for
+    #include <utility>             // unused here
+    #include <vector>              // std::vector
 #endif
 
 // djinterp
-#include "../../../sync/atomic.hpp"
-#include "../test_common.hpp"
-#include "../test_object.hpp"
-#include "./test_thread.hpp"
+#include "../../../sync/atomic.hpp"  // atomic_size
+#include "../test_common.hpp"        // DTestTypeId
+#include "../test_object.hpp"        // basic_test
+#include "./test_thread.hpp"         // test_thread, running
 
 
 NS_DJINTERP

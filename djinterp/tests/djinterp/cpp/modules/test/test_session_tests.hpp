@@ -42,23 +42,25 @@
 #define DJINTERP_TEST_SESSION_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <cstdint>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <cstddef>      // unused here
+#include <cstdint>      // unused here
+#include <type_traits>  // unused here
+#include <utility>      // unused here
+#include <vector>       // unused here
 // djinterp
 // djinterp  - framework header first, then mode-gated.
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/modules/test/test_session.hpp"
-#include "../../../../../inc/djinterp/cpp/modules/test/test_handler.hpp"
-#include "../../../../../inc/djinterp/cpp/modules/test/test_object.hpp"
-#include "../../../../../inc/djinterp/cpp/modules/test/test_common.hpp"
-#include "../../../../../inc/djinterp/cpp/modules/test/test_kind.hpp"
+#include "../../../../../inc/djinterp/cpp/modules/test/test_session.hpp"  // DSessionState
+#include "../../../../../inc/djinterp/cpp/modules/test/test_handler.hpp"  // session_verdict
+#include "../../../../../inc/djinterp/cpp/modules/test/test_object.hpp"  // basic_test
+#include "../../../../../inc/djinterp/cpp/modules/test/test_common.hpp"  // DTestTypeId
+#include "../../../../../inc/djinterp/cpp/modules/test/test_kind.hpp"  // test_kind
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"   // spec mode: module_spec + run_module
+#include "djinterp/cpp/modules/test/test_defaults.hpp"  // spec mode:
+                                                        // module_spec +
+                                                        // run_module
 #endif
 
 
@@ -66,11 +68,13 @@ NS_DJINTERP
 NS_TESTING
 
 // dt names the entities under test (djinterp::test); the tests live here in
-// djinterp::testing.  (Spec mode also uses it for dt::module_spec / run_module.)
+// djinterp::testing.  (Spec mode also uses it for dt::module_spec /
+// run_module.)
 namespace dt = ::djinterp::test;
 
 
-#ifndef DTEST_SPEC_MODE  // fixtures + brought-in names: normal (section-file) mode only
+// fixtures + brought-in names: normal (section-file) mode only
+#ifndef DTEST_SPEC_MODE
 
 
 // ---------------------------------------------------------------------------
@@ -239,9 +243,9 @@ dt::module_spec session_spec()
 {
     return dt::module_spec{
         "test_session",
-        "test_session.hpp - the top-level run context: the owned six-kind tree, "
-        "the per-status counters, the timer, the lifecycle state machine, the "
-        "handler-driven walk, and the verdict decision.",
+        "test_session.hpp - the top-level run context: the owned six-kind "
+        "tree, the per-status counters, the timer, the lifecycle state "
+        "machine, the handler-driven walk, and the verdict decision.",
         {
             dt::block_spec{
                 "construction",
@@ -254,7 +258,8 @@ dt::module_spec session_spec()
                       "every status counter (and the total) starts at zero",
                       &tests_session_default_counters_zero },
                     { "tests_session_default_tree_and_timer",
-                      "the owned tree is empty and the timer idle on construction",
+                      "the owned tree is empty and the timer idle on "
+                      "construction",
                       &tests_session_default_tree_and_timer },
                     { "tests_session_type_aliases",
                       "the public type aliases resolve as documented",
@@ -263,14 +268,15 @@ dt::module_spec session_spec()
             },
             dt::block_spec{
                 "accessors",
-                "The tree / counter / total / timer / elapsed accessors and the "
-                "stubbed save / load.",
+                "The tree / counter / total / timer / elapsed accessors and "
+                "the stubbed save / load.",
                 {
                     { "tests_session_tree_accessor_mutable_and_const",
                       "both overloads of tree() expose the one owned tree",
                       &tests_session_tree_accessor_mutable_and_const },
                     { "tests_session_counter_accessors_mutable_and_const",
-                      "every status counter is reachable through both the const and mutable overloads",
+                      "every status counter is reachable through both the "
+                      "const and mutable overloads",
                       &tests_session_counter_accessors_mutable_and_const },
                     { "tests_session_total_sums_counters",
                       "total() returns the sum of all five status counters",
@@ -279,10 +285,12 @@ dt::module_spec session_spec()
                       "both overloads of timer() expose the one owned timer",
                       &tests_session_timer_accessor_mutable_and_const },
                     { "tests_session_elapsed_initial_zero",
-                      "elapsed() forwards the timer's accumulated duration, zero on a fresh session",
+                      "elapsed() forwards the timer's accumulated duration, "
+                      "zero on a fresh session",
                       &tests_session_elapsed_initial_zero },
                     { "tests_session_save_load_are_noops",
-                      "the stubbed save() / load() are inert - callable and state-preserving",
+                      "the stubbed save() / load() are inert - callable and "
+                      "state-preserving",
                       &tests_session_save_load_are_noops },
                 }
             },
@@ -292,19 +300,24 @@ dt::module_spec session_spec()
                 "reset, their legal transitions, and their no-ops.",
                 {
                     { "tests_session_run_transitions_and_noops",
-                      "run(): idle -> running, and a no-op from every other state",
+                      "run(): idle -> running, and a no-op from "
+                      "every other state",
                       &tests_session_run_transitions_and_noops },
                     { "tests_session_pause_transitions_and_noops",
-                      "pause(): running -> paused, and a no-op from every other state",
+                      "pause(): running -> paused, and a no-op from "
+                      "every other state",
                       &tests_session_pause_transitions_and_noops },
                     { "tests_session_resume_transitions_and_noops",
-                      "resume(): paused -> running, and a no-op from every other state",
+                      "resume(): paused -> running, and a no-op from "
+                      "every other state",
                       &tests_session_resume_transitions_and_noops },
                     { "tests_session_finish_transitions_and_noops",
-                      "finish(): valid from running or paused, a no-op from idle or finished",
+                      "finish(): valid from running or paused, a no-op from "
+                      "idle or finished",
                       &tests_session_finish_transitions_and_noops },
                     { "tests_session_reset_clears_state",
-                      "reset() returns the session to idle and clears the tree, counters, and timer",
+                      "reset() returns the session to idle and clears the "
+                      "tree, counters, and timer",
                       &tests_session_reset_clears_state },
                     { "tests_session_lifecycle_sequence",
                       "a full lifecycle walk through every state in order",
@@ -316,48 +329,59 @@ dt::module_spec session_spec()
             },
             dt::block_spec{
                 "run",
-                "The handler-driven run: run(handler) and run(handler, tree), the "
-                "conjunctive-root accounting, and the not-idle early return.",
+                "The handler-driven run: run(handler) and run(handler, tree), "
+                "the conjunctive-root accounting, and the not-idle early "
+                "return.",
                 {
                     { "tests_session_run_handler_empty_tree",
-                      "running an empty session observes nothing and the verdict stays empty",
+                      "running an empty session observes nothing and the "
+                      "verdict stays empty",
                       &tests_session_run_handler_empty_tree },
                     { "tests_session_run_handler_all_statuses",
-                      "the full sync path counts one observed leaf of every status",
+                      "the full sync path counts one observed leaf of "
+                      "every status",
                       &tests_session_run_handler_all_statuses },
                     { "tests_session_run_handler_all_pass_pending_root",
-                      "an all-passing leaf set still yields pending - the conjunctive root is itself pending",
+                      "an all-passing leaf set still yields pending - the "
+                      "conjunctive root is itself pending",
                       &tests_session_run_handler_all_pass_pending_root },
                     { "tests_session_run_handler_and_tree_prebuilt_passed",
-                      "run(handler, tree) moves in a pre-built forest and runs it to a passed verdict",
+                      "run(handler, tree) moves in a pre-built forest and runs "
+                      "it to a passed verdict",
                       &tests_session_run_handler_and_tree_prebuilt_passed },
                     { "tests_session_run_handler_not_idle_skips_walk",
-                      "run(handler) is a no-op when not idle - it early-returns the verdict without walking",
+                      "run(handler) is a no-op when not idle - it "
+                      "early-returns the verdict without walking",
                       &tests_session_run_handler_not_idle_skips_walk },
                     { "tests_session_run_handler_and_tree_not_idle_no_move",
-                      "run(handler, tree) is a no-op when not idle - the supplied tree is left untouched",
+                      "run(handler, tree) is a no-op when not idle - the "
+                      "supplied tree is left untouched",
                       &tests_session_run_handler_and_tree_not_idle_no_move },
                 }
             },
             dt::block_spec{
                 "verdict",
-                "The verdict decision logic, reached through the non-idle early "
-                "return with counters set directly.",
+                "The verdict decision logic, reached through the non-idle "
+                "early return with counters set directly.",
                 {
                     { "tests_session_current_verdict_empty",
-                      "the verdict is empty when nothing has been observed (total == 0)",
+                      "the verdict is empty when nothing has been observed "
+                      "(total == 0)",
                       &tests_session_current_verdict_empty },
                     { "tests_session_current_verdict_failed_on_failed",
                       "a non-zero failed count yields a failed verdict",
                       &tests_session_current_verdict_failed_on_failed },
                     { "tests_session_current_verdict_failed_on_error",
-                      "a non-zero error count (with failed == 0) yields a failed verdict",
+                      "a non-zero error count (with failed == 0) yields a "
+                      "failed verdict",
                       &tests_session_current_verdict_failed_on_error },
                     { "tests_session_current_verdict_pending",
-                      "a non-zero pending count (no failures or errors) yields pending",
+                      "a non-zero pending count (no failures or errors) "
+                      "yields pending",
                       &tests_session_current_verdict_pending },
                     { "tests_session_current_verdict_passed",
-                      "passed when work was observed and nothing failed, errored, or is pending",
+                      "passed when work was observed and nothing failed, "
+                      "errored, or is pending",
                       &tests_session_current_verdict_passed },
                 }
             },

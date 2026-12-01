@@ -16,7 +16,7 @@
 // std
 #include <string>  // std::string
 // djinterp
-#include "../../../../../inc/djinterp/cpp/modules/test/test_text.hpp"
+#include "../../../../../inc/djinterp/cpp/modules/test/test_text.hpp"  // d_test_suite_check_text
 
 
 NS_DJINTERP

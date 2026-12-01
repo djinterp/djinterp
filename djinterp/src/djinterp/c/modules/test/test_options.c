@@ -19,7 +19,7 @@
 #include <stdlib.h>  // calloc, free
 // djinterp
 #include "../../../../../inc/djinterp/c/container/registry/registry.h"  // dj_registry
-#include "../../../../../inc/djinterp/c/meta/type_info.h"               // D_TYPE_INFO_*
+#include "../../../../../inc/djinterp/c/meta/type_info.h"       // D_TYPE_INFO_*
 
 
 //==============================================================================

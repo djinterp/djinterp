@@ -8,9 +8,9 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // std
-#include <type_traits>
+#include <type_traits>  // std::integral_constant
 // djinterp
-#include "test_common_tests.hpp"
+#include "test_common_tests.hpp"  // corresponding header
 
 
 // Both macros must be defined by test_common.hpp regardless of language level

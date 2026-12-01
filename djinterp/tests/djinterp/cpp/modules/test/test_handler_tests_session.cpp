@@ -22,7 +22,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_handler_tests.hpp"
+#include "test_handler_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -34,8 +34,8 @@ D_EVENT_EMPTY(DProbeEvt, "t.test.handler.probe");
 
 // DProbeHandler
 //   a test_handler subclass whose install hook binds one DProbeEvt listener and
-// records its id on the (protected) id vector, so the base uninstall unbinds it.
-// This stands in for a real DDefaultTestHandler's printer bundle without
+// records its id on the (protected) id vector, so the base uninstall unbinds
+// it. This stands in for a real DDefaultTestHandler's printer bundle without
 // pulling in test_printer.hpp.
 struct DProbeHandler : public dt::test_handler
 {
@@ -59,8 +59,9 @@ bool tests_session_start_resets_and_fires()
 
     h.start_session();
 
-    ok = D_TH_CHECK(h.total() == 0 && h.failed() == 0 && h.passed() == 0) && ok;   // reset
-    ok = D_TH_CHECK(rec.session_start == 1) && ok;                                 // fired
+    // reset
+    ok = D_TH_CHECK(h.total() == 0 && h.failed() == 0 && h.passed() == 0) && ok;
+    ok = D_TH_CHECK(rec.session_start == 1) && ok;  // fired
 
     return ok;
 }
@@ -80,8 +81,10 @@ bool tests_session_end_fires_with_counts()
     h.end_session();
 
     ok = D_TH_CHECK(rec.session_end == 1) && ok;
-    ok = D_TH_CHECK(rec.end_passed == 2 && rec.end_failed == 1) && ok;   // payload = (passed, failed)
-    ok = D_TH_CHECK(h.passed() == 2 && h.failed() == 1) && ok;           // counters left intact
+    // payload = (passed, failed)
+    ok = D_TH_CHECK(rec.end_passed == 2 && rec.end_failed == 1) && ok;
+    // counters left intact
+    ok = D_TH_CHECK(h.passed() == 2 && h.failed() == 1) && ok;
 
     return ok;
 }
@@ -157,10 +160,12 @@ bool tests_printer_install_uninstall_hooks()
 
     ok = D_TH_CHECK(!h.has_listeners_for<DProbeEvt>()) && ok;   // no bundle yet
     h.set_printer(p);
-    ok = D_TH_CHECK(h.has_listeners_for<DProbeEvt>()) && ok;    // install bound it
+    // install bound it
+    ok = D_TH_CHECK(h.has_listeners_for<DProbeEvt>()) && ok;
     ok = D_TH_CHECK(h.printer() == p) && ok;
     h.clear_printer();
-    ok = D_TH_CHECK(!h.has_listeners_for<DProbeEvt>()) && ok;   // uninstall unbound it
+    // uninstall unbound it
+    ok = D_TH_CHECK(!h.has_listeners_for<DProbeEvt>()) && ok;
     ok = D_TH_CHECK(h.printer() == nullptr) && ok;
 
     return ok;
@@ -182,7 +187,8 @@ bool tests_printer_dtor_unbinds()
         bound_before = h.has_listeners_for<DProbeEvt>();
     }   // ~test_handler -> clear_printer -> uninstall_printer_listeners
 
-    ok = D_TH_CHECK(bound_before) && ok;   // the bundle was present before teardown
+    // the bundle was present before teardown
+    ok = D_TH_CHECK(bound_before) && ok;
 
     DProbeHandler fresh;
     ok = D_TH_CHECK(!fresh.has_listeners_for<DProbeEvt>()) && ok;
@@ -210,8 +216,10 @@ bool tests_sink_push_and_enumerate()
     const dt::test_handler& ch = h;
     ok = D_TH_CHECK(ch.sink().size() == 2) && ok;    // const overload
 
-    ok = D_TH_CHECK(h.sink()[0].status() == dt::basic_test::status_passed) && ok;
-    ok = D_TH_CHECK(h.sink()[1].status() == dt::basic_test::status_failed) && ok;
+    ok = D_TH_CHECK(h.sink()[0].status() == dt::basic_test::status_passed)
+         && ok;
+    ok = D_TH_CHECK(h.sink()[1].status() == dt::basic_test::status_failed)
+         && ok;
 
     h.sink().push_back(n1);                          // mutable overload
     ok = D_TH_CHECK(h.sink().size() == 3) && ok;

@@ -13,10 +13,10 @@
 *******************************************************************************/
 
 // std
-#include <chrono>
-#include <string>
+#include <chrono>  // std::chrono::steady_clock
+#include <string>  // std::string
 // djinterp
-#include "test_deadlock_tests.hpp"
+#include "test_deadlock_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

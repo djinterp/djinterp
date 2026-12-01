@@ -17,7 +17,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_pack_tests.hpp"
+#include "test_pack_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -49,15 +49,24 @@ bool tests_avail_codec_routing()
     bool ok = true;
     using namespace dj::codecs;
 
-    ok = D_TP_CHECK(dt::report_codec_available(dt::test_compressor::store)   == dj::codec_is_available<store>())   && ok;
-    ok = D_TP_CHECK(dt::report_codec_available(dt::test_compressor::deflate) == dj::codec_is_available<deflate>()) && ok;
-    ok = D_TP_CHECK(dt::report_codec_available(dt::test_compressor::zlib)    == dj::codec_is_available<zlib>())    && ok;
-    ok = D_TP_CHECK(dt::report_codec_available(dt::test_compressor::gzip)    == dj::codec_is_available<gzip>())    && ok;
-    ok = D_TP_CHECK(dt::report_codec_available(dt::test_compressor::bzip2)   == dj::codec_is_available<bzip2>())   && ok;
-    ok = D_TP_CHECK(dt::report_codec_available(dt::test_compressor::xz)      == dj::codec_is_available<xz>())      && ok;
-    ok = D_TP_CHECK(dt::report_codec_available(dt::test_compressor::zstd)    == dj::codec_is_available<zstd>())    && ok;
-    ok = D_TP_CHECK(dt::report_codec_available(dt::test_compressor::lz4)     == dj::codec_is_available<lz4>())     && ok;
-    ok = D_TP_CHECK(dt::report_codec_available(dt::test_compressor::brotli)  == dj::codec_is_available<brotli>())  && ok;
+    ok = D_TP_CHECK(dt::report_codec_available(dt::test_compressor::store)
+                    == dj::codec_is_available<store>())   && ok;
+    ok = D_TP_CHECK(dt::report_codec_available(dt::test_compressor::deflate)
+                    == dj::codec_is_available<deflate>()) && ok;
+    ok = D_TP_CHECK(dt::report_codec_available(dt::test_compressor::zlib)
+                    == dj::codec_is_available<zlib>())   && ok;
+    ok = D_TP_CHECK(dt::report_codec_available(dt::test_compressor::gzip)
+                    == dj::codec_is_available<gzip>())   && ok;
+    ok = D_TP_CHECK(dt::report_codec_available(dt::test_compressor::bzip2)
+                    == dj::codec_is_available<bzip2>())  && ok;
+    ok = D_TP_CHECK(dt::report_codec_available(dt::test_compressor::xz)
+                    == dj::codec_is_available<xz>())     && ok;
+    ok = D_TP_CHECK(dt::report_codec_available(dt::test_compressor::zstd)
+                    == dj::codec_is_available<zstd>())   && ok;
+    ok = D_TP_CHECK(dt::report_codec_available(dt::test_compressor::lz4)
+                    == dj::codec_is_available<lz4>())    && ok;
+    ok = D_TP_CHECK(dt::report_codec_available(dt::test_compressor::brotli)
+                    == dj::codec_is_available<brotli>()) && ok;
 
     return ok;
 }
@@ -68,7 +77,8 @@ bool tests_avail_codec_default()
 {
     bool ok = true;
 
-    ok = D_TP_CHECK(!dt::report_codec_available(static_cast<dt::test_compressor>(99))) && ok;
+    ok = D_TP_CHECK(!dt::report_codec_available(
+        static_cast<dt::test_compressor>(99))) && ok;
 
     return ok;
 }
@@ -80,12 +90,19 @@ bool tests_avail_format_routing()
     bool ok = true;
     using namespace dj::formats;
 
-    ok = D_TP_CHECK(dt::report_format_available(dt::test_archive_format::zip)      == dj::format_is_writable<zip>())      && ok;
-    ok = D_TP_CHECK(dt::report_format_available(dt::test_archive_format::tar)      == dj::format_is_writable<tar>())      && ok;
-    ok = D_TP_CHECK(dt::report_format_available(dt::test_archive_format::tar_gz)   == dj::format_is_writable<tar_gz>())   && ok;
-    ok = D_TP_CHECK(dt::report_format_available(dt::test_archive_format::gz)       == dj::format_is_writable<gz>())       && ok;
-    ok = D_TP_CHECK(dt::report_format_available(dt::test_archive_format::sevenzip) == dj::format_is_writable<sevenzip>()) && ok;
-    ok = D_TP_CHECK(dt::report_format_available(dt::test_archive_format::rar)      == dj::format_is_writable<rar>())      && ok;
+    ok = D_TP_CHECK(dt::report_format_available(dt::test_archive_format::zip)
+                    == dj::format_is_writable<zip>())      && ok;
+    ok = D_TP_CHECK(dt::report_format_available(dt::test_archive_format::tar)
+                    == dj::format_is_writable<tar>())      && ok;
+    ok = D_TP_CHECK(dt::report_format_available(dt::test_archive_format::tar_gz)
+                    == dj::format_is_writable<tar_gz>())   && ok;
+    ok = D_TP_CHECK(dt::report_format_available(dt::test_archive_format::gz)
+                    == dj::format_is_writable<gz>())       && ok;
+    ok = D_TP_CHECK(
+        dt::report_format_available(dt::test_archive_format::sevenzip)
+        == dj::format_is_writable<sevenzip>()) && ok;
+    ok = D_TP_CHECK(dt::report_format_available(dt::test_archive_format::rar)
+                    == dj::format_is_writable<rar>()) && ok;
 
     return ok;
 }
@@ -96,7 +113,8 @@ bool tests_avail_format_default()
 {
     bool ok = true;
 
-    ok = D_TP_CHECK(!dt::report_format_available(static_cast<dt::test_archive_format>(99))) && ok;
+    ok = D_TP_CHECK(!dt::report_format_available(
+        static_cast<dt::test_archive_format>(99))) && ok;
 
     return ok;
 }

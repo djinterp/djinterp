@@ -44,50 +44,73 @@ d_tests_options_key_from_string_valid(
     // test 1: "config-enabled"
     result = D_TEST_CHECK_MSG(_suite,
                               "key_from_string_enabled",
-                              (uint32_t)d_test_options_key_from_string("config-enabled") == (uint32_t)D_TEST_OPTIONS_ENABLED,
-                              "\"config-enabled\" should resolve to D_TEST_OPTIONS_ENABLED") && result;
+                              (uint32_t)d_test_options_key_from_string(
+                                  "config-enabled")
+                                  == (uint32_t)D_TEST_OPTIONS_ENABLED,
+                              "\"config-enabled\" should resolve to "
+                              "D_TEST_OPTIONS_ENABLED") && result;
 
     // test 2: "skip"
     result = D_TEST_CHECK_MSG(_suite,
                               "key_from_string_skip",
-                              (uint32_t)d_test_options_key_from_string("skip") == (uint32_t)D_TEST_OPTIONS_SKIP,
-                              "\"skip\" should resolve to D_TEST_OPTIONS_SKIP") && result;
+                              (uint32_t)d_test_options_key_from_string("skip")
+                                  == (uint32_t)D_TEST_OPTIONS_SKIP,
+                              "\"skip\" should resolve to D_TEST_OPTIONS_SKIP")
+             && result;
 
     // test 3: "timeout"
     result = D_TEST_CHECK_MSG(_suite,
                               "key_from_string_timeout",
-                              (uint32_t)d_test_options_key_from_string("timeout") == (uint32_t)D_TEST_OPTIONS_TIMEOUT_MS,
-                              "\"timeout\" should resolve to D_TEST_OPTIONS_TIMEOUT_MS") && result;
+                              (uint32_t)d_test_options_key_from_string(
+                                  "timeout")
+                                  == (uint32_t)D_TEST_OPTIONS_TIMEOUT_MS,
+                              "\"timeout\" should resolve to "
+                              "D_TEST_OPTIONS_TIMEOUT_MS") && result;
 
     // test 4: "indent-string"
     result = D_TEST_CHECK_MSG(_suite,
                               "key_from_string_indent",
-                              (uint32_t)d_test_options_key_from_string("indent-string") == (uint32_t)D_TEST_OPTIONS_INDENT_STR,
-                              "\"indent-string\" should resolve to D_TEST_OPTIONS_INDENT_STR") && result;
+                              (uint32_t)d_test_options_key_from_string(
+                                  "indent-string")
+                                  == (uint32_t)D_TEST_OPTIONS_INDENT_STR,
+                              "\"indent-string\" should resolve to "
+                              "D_TEST_OPTIONS_INDENT_STR") && result;
 
     // test 5: "max-failures"
     result = D_TEST_CHECK_MSG(_suite,
                               "key_from_string_max_failures",
-                              (uint32_t)d_test_options_key_from_string("max-failures") == (uint32_t)D_TEST_OPTIONS_MAX_FAILURES,
-                              "\"max-failures\" should resolve to D_TEST_OPTIONS_MAX_FAILURES") && result;
+                              (uint32_t)d_test_options_key_from_string(
+                                  "max-failures")
+                                  == (uint32_t)D_TEST_OPTIONS_MAX_FAILURES,
+                              "\"max-failures\" should resolve to "
+                              "D_TEST_OPTIONS_MAX_FAILURES") && result;
 
     // test 6: "priority"
     result = D_TEST_CHECK_MSG(_suite,
                               "key_from_string_priority",
-                              (uint32_t)d_test_options_key_from_string("priority") == (uint32_t)D_TEST_OPTIONS_PRIORITY,
-                              "\"priority\" should resolve to D_TEST_OPTIONS_PRIORITY") && result;
+                              (uint32_t)d_test_options_key_from_string(
+                                  "priority")
+                                  == (uint32_t)D_TEST_OPTIONS_PRIORITY,
+                              "\"priority\" should resolve to "
+                              "D_TEST_OPTIONS_PRIORITY") && result;
 
     // test 7: "message-flags"
     result = D_TEST_CHECK_MSG(_suite,
                               "key_from_string_msg_flags",
-                              (uint32_t)d_test_options_key_from_string("message-flags") == (uint32_t)D_TEST_OPTIONS_MESSAGE_FLAGS,
-                              "\"message-flags\" should resolve to D_TEST_OPTIONS_MESSAGE_FLAGS") && result;
+                              (uint32_t)d_test_options_key_from_string(
+                                  "message-flags")
+                                  == (uint32_t)D_TEST_OPTIONS_MESSAGE_FLAGS,
+                              "\"message-flags\" should resolve to "
+                              "D_TEST_OPTIONS_MESSAGE_FLAGS") && result;
 
     // test 8: "max-indent"
     result = D_TEST_CHECK_MSG(_suite,
                               "key_from_string_max_indent",
-                              (uint32_t)d_test_options_key_from_string("max-indent") == (uint32_t)D_TEST_OPTIONS_INDENT_MAX_LEVEL,
-                              "\"max-indent\" should resolve to D_TEST_OPTIONS_INDENT_MAX_LEVEL") && result;
+                              (uint32_t)d_test_options_key_from_string(
+                                  "max-indent")
+                                  == (uint32_t)D_TEST_OPTIONS_INDENT_MAX_LEVEL,
+                              "\"max-indent\" should resolve to "
+                              "D_TEST_OPTIONS_INDENT_MAX_LEVEL") && result;
 
     return result;
 }
@@ -112,7 +135,8 @@ d_tests_options_key_from_string_null(
     result = D_TEST_CHECK_MSG(_suite,
                               "key_from_string_null",
                               (uint32_t)key == UINT32_MAX,
-                              "NULL key should return INVALID (UINT32_MAX)") && result;
+                              "NULL key should return INVALID (UINT32_MAX)")
+             && result;
 
     return result;
 }
@@ -136,12 +160,14 @@ d_tests_options_key_from_string_invalid(
     bool result = true;
 
     // test 1: non-existent key
-    enum DTestConfigKey key = d_test_options_key_from_string("this-key-does-not-exist");
+    enum DTestConfigKey key = d_test_options_key_from_string(
+        "this-key-does-not-exist");
 
     result = D_TEST_CHECK_MSG(_suite,
                               "key_from_string_nonexistent",
                               (uint32_t)key == UINT32_MAX,
-                              "Non-existent key should return INVALID") && result;
+                              "Non-existent key should return INVALID")
+             && result;
 
     // test 2: metadata-only key should return INVALID
     key = d_test_options_key_from_string("description");
@@ -149,7 +175,8 @@ d_tests_options_key_from_string_invalid(
     result = D_TEST_CHECK_MSG(_suite,
                               "key_from_string_metadata_only",
                               (uint32_t)key == UINT32_MAX,
-                              "Metadata-only key should return INVALID") && result;
+                              "Metadata-only key should return INVALID")
+             && result;
 
     // test 3: another metadata key
     key = d_test_options_key_from_string("authors");
@@ -157,7 +184,8 @@ d_tests_options_key_from_string_invalid(
     result = D_TEST_CHECK_MSG(_suite,
                               "key_from_string_authors",
                               (uint32_t)key == UINT32_MAX,
-                              "\"authors\" (metadata) should return INVALID") && result;
+                              "\"authors\" (metadata) should return INVALID")
+             && result;
 
     // test 4: "name" is metadata, not config
     key = d_test_options_key_from_string("name");
@@ -165,7 +193,8 @@ d_tests_options_key_from_string_invalid(
     result = D_TEST_CHECK_MSG(_suite,
                               "key_from_string_name_metadata",
                               (uint32_t)key == UINT32_MAX,
-                              "\"name\" (metadata) should return INVALID") && result;
+                              "\"name\" (metadata) should return INVALID")
+             && result;
 
     return result;
 }
@@ -193,32 +222,46 @@ d_tests_options_key_from_string_alias(
     // test 1: "enabled" alias
     result = D_TEST_CHECK_MSG(_suite,
                               "key_from_alias_enabled",
-                              (uint32_t)d_test_options_key_from_string("enabled") == (uint32_t)D_TEST_OPTIONS_ENABLED,
-                              "\"enabled\" alias should resolve to CONFIG_ENABLED") && result;
+                              (uint32_t)d_test_options_key_from_string(
+                                  "enabled")
+                                  == (uint32_t)D_TEST_OPTIONS_ENABLED,
+                              "\"enabled\" alias should resolve to "
+                              "CONFIG_ENABLED") && result;
 
     // test 2: "indent" alias
     result = D_TEST_CHECK_MSG(_suite,
                               "key_from_alias_indent",
-                              (uint32_t)d_test_options_key_from_string("indent") == (uint32_t)D_TEST_OPTIONS_INDENT_STR,
-                              "\"indent\" alias should resolve to CONFIG_INDENT_STR") && result;
+                              (uint32_t)d_test_options_key_from_string("indent")
+                                  == (uint32_t)D_TEST_OPTIONS_INDENT_STR,
+                              "\"indent\" alias should resolve to "
+                              "CONFIG_INDENT_STR") && result;
 
     // test 3: "indent-max" alias
     result = D_TEST_CHECK_MSG(_suite,
                               "key_from_alias_indent_max",
-                              (uint32_t)d_test_options_key_from_string("indent-max") == (uint32_t)D_TEST_OPTIONS_INDENT_MAX_LEVEL,
-                              "\"indent-max\" alias should resolve to INDENT_MAX_LEVEL") && result;
+                              (uint32_t)d_test_options_key_from_string(
+                                  "indent-max")
+                                  == (uint32_t)D_TEST_OPTIONS_INDENT_MAX_LEVEL,
+                              "\"indent-max\" alias should resolve to "
+                              "INDENT_MAX_LEVEL") && result;
 
     // test 4: "indent-level" alias
     result = D_TEST_CHECK_MSG(_suite,
                               "key_from_alias_indent_level",
-                              (uint32_t)d_test_options_key_from_string("indent-level") == (uint32_t)D_TEST_OPTIONS_INDENT_MAX_LEVEL,
-                              "\"indent-level\" alias should resolve to INDENT_MAX_LEVEL") && result;
+                              (uint32_t)d_test_options_key_from_string(
+                                  "indent-level")
+                                  == (uint32_t)D_TEST_OPTIONS_INDENT_MAX_LEVEL,
+                              "\"indent-level\" alias should resolve to "
+                              "INDENT_MAX_LEVEL") && result;
 
     // test 5: "timeout-ms" alias
     result = D_TEST_CHECK_MSG(_suite,
                               "key_from_alias_timeout_ms",
-                              (uint32_t)d_test_options_key_from_string("timeout-ms") == (uint32_t)D_TEST_OPTIONS_TIMEOUT_MS,
-                              "\"timeout-ms\" alias should resolve to TIMEOUT_MS") && result;
+                              (uint32_t)d_test_options_key_from_string(
+                                  "timeout-ms")
+                                  == (uint32_t)D_TEST_OPTIONS_TIMEOUT_MS,
+                              "\"timeout-ms\" alias should resolve "
+                              "to TIMEOUT_MS") && result;
 
     return result;
 }

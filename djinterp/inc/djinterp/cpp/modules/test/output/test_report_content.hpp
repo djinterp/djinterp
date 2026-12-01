@@ -5,8 +5,8 @@
 * named by the report's layout term resolves to.  The layout term
 * (test_layout.hpp) carries only structure - a cover, a toc, a section per
 * module, a section per unit - and names its content by key.  This header binds
-* those keys to render_actions that drive a DDocumentRenderer, and it is the only
-* place in the render path that knows what a report_check looks like.
+* those keys to render_actions that drive a DDocumentRenderer, and it is the
+* only place in the render path that knows what a report_check looks like.
 *
 * WHY IT IS ITS OWN HEADER
 * ------------------------
@@ -92,15 +92,13 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <string>
+#include <cstddef>  // std::size_t
+#include <string>   // std::string, std::to_string
 // djinterp
 #include "../../../djinterp.hpp"                  // framework root
-#include "../../../util/document/templates/document_renderer.hpp"
-                                                    // DDocumentRenderer
-#include "../../../util/document/templates/document_attributes.hpp"
-                                                    // DDocAttributes, doc_attr_*
-#include "./test_report.hpp"                        // test_report + the model
+#include "../../../util/document/templates/document_renderer.hpp"  // DDocumentRenderer
+#include "../../../util/document/templates/document_attributes.hpp"  // DDocAttributes, doc_attr_*
+#include "./test_report.hpp"                      // test_report + the model
 
 
 NS_DJINTERP

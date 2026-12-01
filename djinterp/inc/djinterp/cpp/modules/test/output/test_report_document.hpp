@@ -81,14 +81,12 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <string>
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
 // djinterp
-#include "../../../djinterp.hpp"                  // framework root
-#include "../../../util/document/templates/document_renderer.hpp"
-                                                    // DDocumentRenderer
-#include "../../../util/document/templates/document_attributes.hpp"
-                                                    // DDocAttributes, doc_attr_*
+#include "../../../djinterp.hpp"                    // framework root
+#include "../../../util/document/templates/document_renderer.hpp"  // DDocumentRenderer
+#include "../../../util/document/templates/document_attributes.hpp"  // DDocAttributes, doc_attr_*
 #include "./test_report_content.hpp"                // the emitters + key scheme
 #include "./test_report.hpp"                        // test_report + the model
 
@@ -236,8 +234,8 @@ NS_END  // internal
 //   Renderer-agnostic by construction: hand it the canvas-backed PDF renderer
 // and the bands are filled strips and the tables are ruled grids; hand it the
 // HTML one and the same call sequence becomes styled divs and real <table>s.
-// The document frame (begin_document / end_document) is the CALLER's, so several
-// documents may be composed into one.
+// The document frame (begin_document / end_document) is the CALLER's, so
+// several documents may be composed into one.
 inline
 void render_report_document(
     const test_report&            _report,

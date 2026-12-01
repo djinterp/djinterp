@@ -60,7 +60,7 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_TEST_CFG_TEST_EVENT_H 1
 
 // djinterp
-#include "../../../cfg_common.h"
+#include "../../../cfg_common.h"  // D_CFG_NORM
 
 
 //==============================================================================

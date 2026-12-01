@@ -8,19 +8,20 @@
 *                                                            revised: 2026.11.05
 *******************************************************************************/
 // std
-#include <type_traits>
+#include <type_traits>  // std::is_same
 // djinterp
-#include "test_traits_tests.hpp"
+#include "test_traits_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
 NS_TESTING
 
 
-// the cv-ref cells live in test_traits.hpp's own `internal` namespace.  They are
-// tested here anyway: they are what makes trait_across_cvref TOTAL, the totality
-// is the property most easily lost, and a change to a cell would show up nowhere
-// else until some suite handed the matrix a function type and the build stopped.
+// the cv-ref cells live in test_traits.hpp's own `internal` namespace.  They
+// are tested here anyway: they are what makes trait_across_cvref TOTAL, the
+// totality is the property most easily lost, and a change to a cell would show
+// up nowhere else until some suite handed the matrix a function type and the
+// build stopped.
 namespace tt_cells = ::djinterp::test::internal;
 
 
@@ -38,7 +39,8 @@ tests_cvref_cells
 
   Tests the following:
   - the cells produce the types they say they do, for an ordinary object type
-  - const on a FUNCTION type is a no-op (a const-qualified function type is not a
+  - const on a FUNCTION type is a no-op (a const-qualified function type is not
+    a
     thing; std::add_const is specified to return the type unchanged)
   - a reference to VOID is not a thing either, and add_lvalue_reference returns
     void unchanged
@@ -47,7 +49,8 @@ tests_cvref_cells
   - REFERENCE COLLAPSING: adding an lvalue reference to `int&` is `int&`, and
     adding an rvalue reference to `int&` is ALSO `int&` - so the lvalue_ref and
     rvalue_ref cells of a report about a reference type are the SAME type, and
-    the matrix necessarily agrees on them.  Worth knowing before reading a report
+    the matrix necessarily agrees on them.  Worth knowing before reading a
+    report
     about a reference and concluding the trait is reference-agnostic
 */
 bool tests_cvref_cells()
@@ -112,10 +115,13 @@ tests_cvref_report_accessors
     print the failing cell's name at run time
   - all(), none() and agrees() on the all-true, all-false and mixed reports
   - THE IDENTITY: agrees() is equivalent to (all() || none()).  agrees() means
-    every cell equals the bare cell; if bare is true they are all true, and if it
+    every cell equals the bare cell; if bare is true they are all true, and if
+    it
     is false they are all false.  A trait that is uniformly FALSE therefore
-    "agrees" just as well as one that is uniformly true - which is why the header
-    tells a caller to pair agrees() with all() or none() to pin the polarity, and
+    "agrees" just as well as one that is uniformly true - which is why the
+    header
+    tells a caller to pair agrees() with all() or none() to pin the polarity,
+    and
     why a suite that checked only agrees() would call a trait cv-ref agnostic on
     the strength of it answering no to everything
 */
@@ -180,7 +186,8 @@ tests_cvref_report_first_disagreement
   failed cv-ref check from "something is wrong" into "`const volatile _Type` is
   wrong", which is the difference between a report line and a debugging session.
 
-  Eight branches.  Here they are exercised on hand-built reports, one per branch,
+  Eight branches.  Here they are exercised on hand-built reports, one per
+  branch,
   each with exactly ONE cell flipped, in the chain's own order - so a chain that
   tested the cells in the wrong order, or dropped one, is caught by name.
 
@@ -196,13 +203,20 @@ bool tests_cvref_report_first_disagreement()
     bool ok = true;
 
     // one cell flipped, in chain order.  bare = true throughout.
-    D_CONSTEXPR DCvrefReport c1{true, false, true, true, true, true, true, true};
-    D_CONSTEXPR DCvrefReport c2{true, true, false, true, true, true, true, true};
-    D_CONSTEXPR DCvrefReport c3{true, true, true, false, true, true, true, true};
-    D_CONSTEXPR DCvrefReport c4{true, true, true, true, false, true, true, true};
-    D_CONSTEXPR DCvrefReport c5{true, true, true, true, true, false, true, true};
-    D_CONSTEXPR DCvrefReport c6{true, true, true, true, true, true, false, true};
-    D_CONSTEXPR DCvrefReport c7{true, true, true, true, true, true, true, false};
+    D_CONSTEXPR DCvrefReport c1{true, false, true, true, true, true, true,
+                                true};
+    D_CONSTEXPR DCvrefReport c2{true, true, false, true, true, true, true,
+                                true};
+    D_CONSTEXPR DCvrefReport c3{true, true, true, false, true, true, true,
+                                true};
+    D_CONSTEXPR DCvrefReport c4{true, true, true, true, false, true, true,
+                                true};
+    D_CONSTEXPR DCvrefReport c5{true, true, true, true, true, false, true,
+                                true};
+    D_CONSTEXPR DCvrefReport c6{true, true, true, true, true, true, false,
+                                true};
+    D_CONSTEXPR DCvrefReport c7{true, true, true, true, true, true, true,
+                                false};
 
     D_TT_CHECK(tt_names_match("const Type", c1.first_disagreement()));
     D_TT_CHECK(tt_names_match("volatile Type", c2.first_disagreement()));
@@ -253,7 +267,8 @@ tests_trait_across_cvref
   instantiations, the report, the chain - is exercised end to end.
 
   Tests the following:
-  - a cv-ref agnostic trait agrees, and all() holds (it is uniformly TRUE for int)
+  - a cv-ref agnostic trait agrees, and all() holds (it is uniformly TRUE for
+    int)
   - a trait that is uniformly FALSE also agrees, and none() holds - the polarity
     check the header warns about
   - each of the seven named cells is reported when the trait is blind to exactly

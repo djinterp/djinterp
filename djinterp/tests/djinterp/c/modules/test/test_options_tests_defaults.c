@@ -38,21 +38,24 @@ d_tests_options_default_indent(
     result = D_TEST_CHECK_MSG(_suite,
                               "default_indent_not_null",
                               D_TEST_DEFAULT_INDENT != NULL,
-                              "D_TEST_DEFAULT_INDENT should not be NULL") && result;
+                              "D_TEST_DEFAULT_INDENT should not be NULL")
+             && result;
 
     // test 2: is two spaces
     result = D_TEST_CHECK_MSG(_suite,
                               "default_indent_value",
                               d_strcasecmp(D_TEST_DEFAULT_INDENT,
                                            "  ") == 0,
-                              "D_TEST_DEFAULT_INDENT should be two spaces") && result;
+                              "D_TEST_DEFAULT_INDENT should be two spaces")
+             && result;
 
     // test 3: length is 2
     result = D_TEST_CHECK_MSG(_suite,
                               "default_indent_length",
                               d_strnlen(D_TEST_DEFAULT_INDENT,
                                         16) == 2,
-                              "D_TEST_DEFAULT_INDENT should have length 2") && result;
+                              "D_TEST_DEFAULT_INDENT should have length 2")
+             && result;
 
     return result;
 }
@@ -79,13 +82,15 @@ d_tests_options_default_max_indent(
     result = D_TEST_CHECK_MSG(_suite,
                               "default_max_indent_value",
                               val == 10,
-                              "D_TEST_DEFAULT_MAX_INDENT should be 10") && result;
+                              "D_TEST_DEFAULT_MAX_INDENT should be 10")
+             && result;
 
     // test 2: fits in uint16_t (no truncation)
     result = D_TEST_CHECK_MSG(_suite,
                               "default_max_indent_range",
                               D_TEST_DEFAULT_MAX_INDENT <= UINT16_MAX,
-                              "D_TEST_DEFAULT_MAX_INDENT should fit in uint16_t") && result;
+                              "D_TEST_DEFAULT_MAX_INDENT should "
+                              "fit in uint16_t") && result;
 
     return result;
 }
@@ -111,7 +116,8 @@ d_tests_options_default_max_failures(
     result = D_TEST_CHECK_MSG(_suite,
                               "default_max_failures_value",
                               val == 0,
-                              "D_TEST_DEFAULT_MAX_FAILURES should be 0 (unlimited)") && result;
+                              "D_TEST_DEFAULT_MAX_FAILURES should be "
+                              "0 (unlimited)") && result;
 
     return result;
 }
@@ -137,13 +143,15 @@ d_tests_options_default_timeout(
     result = D_TEST_CHECK_MSG(_suite,
                               "default_timeout_value",
                               val == 1000,
-                              "D_TEST_DEFAULT_TIMEOUT should be 1000 ms") && result;
+                              "D_TEST_DEFAULT_TIMEOUT should be 1000 ms")
+             && result;
 
     // test 2: positive value
     result = D_TEST_CHECK_MSG(_suite,
                               "default_timeout_positive",
                               val > 0,
-                              "D_TEST_DEFAULT_TIMEOUT should be positive") && result;
+                              "D_TEST_DEFAULT_TIMEOUT should be positive")
+             && result;
 
     return result;
 }

@@ -8,9 +8,9 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // std
-#include <ostream>
+#include <ostream>  // std::ostream
 // djinterp
-#include "test_report_runner_tests.hpp"
+#include "test_report_runner_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING

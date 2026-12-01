@@ -114,20 +114,21 @@ TABLE OF CONTENTS
 #define DJINTERP_TEST_TRAITS_HPP 1
 
 // djinterp
-#include "../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: this header's floor
+#include "../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: this header's
+                               // floor
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 
 // std
-#include <cstddef>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::size_t, std::nullptr_t
+#include <type_traits>  // std::integral_constant
+#include <utility>      // std::declval
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../meta/trait_detect.hpp"   // D_VOID_T + the D_TYPE_TRAIT_* family
-#include "../../meta/type_traits.hpp"    // the detection idiom this header reads
-#include "./test_common.hpp"
+#include "../../djinterp.hpp"           // framework root
+#include "../../meta/trait_detect.hpp"  // D_VOID_T + the D_TYPE_TRAIT_* family
+#include "../../meta/type_traits.hpp"   // the detection idiom this header reads
+#include "./test_common.hpp"            // unused here
 
 
 #ifndef D_KEYWORD_FIXTURES
@@ -286,11 +287,11 @@ D_ENV_PP_VARIADIC_QUIET_END
 //   The plain readings are already spelled, in type_traits.hpp section 0.2,
 // and are used from here unchanged:
 //
-//     is_detected<P, T...>                is the probe well-formed?
-//     is_detected_exact<X, P, T...>       ...and is its result exactly X?
-//     is_detected_convertible<X, P, T...> ...and is its result convertible to X?
-//     detected_t<P, T...>                 the result type, or `nonesuch`
-//     detected_or_t<D, P, T...>           the result type, or D
+//    is_detected<P, T...>                is the probe well-formed?
+//    is_detected_exact<X, P, T...>       ...and is its result exactly X?
+//    is_detected_convertible<X, P, T...> ...and is its result convertible to X?
+//    detected_t<P, T...>                 the result type, or `nonesuch`
+//    detected_or_t<D, P, T...>           the result type, or D
 //
 //   What follows is only what those cannot say.
 

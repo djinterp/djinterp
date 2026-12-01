@@ -19,12 +19,12 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_concurrent_tests.hpp"
+#include "test_concurrent_tests.hpp"  // corresponding header
 
 #if D_HC_FACTORY_RETURNABLE
 
 // std
-#include <atomic>
+#include <atomic>  // std::memory_order_acquire
 
 
 NS_DJINTERP
@@ -39,7 +39,7 @@ bool tests_cfactory_make_concurrent_runner()
         dt::make_concurrent_runner(3, hc_bump(sink));
 
     D_HC_CHECK(runner.thread_count() == 3u);
-    D_HC_CHECK(sink.calls.load(std::memory_order_acquire) == 0);   // not run yet
+    D_HC_CHECK(sink.calls.load(std::memory_order_acquire) == 0);  // not run yet
 
     return true;
 }

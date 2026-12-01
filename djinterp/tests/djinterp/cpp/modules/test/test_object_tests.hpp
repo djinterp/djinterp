@@ -47,16 +47,18 @@
 #define DJINTERP_TESTING_TEST_OBJECT_ 1
 
 // std
-#include <cstdint>
-#include <cstdio>
+#include <cstdint>  // std::uint8_t
+#include <cstdio>   // std::printf
 // djinterp
 // djinterp  - framework header first, then mode-gated.
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include <djinterp/cpp/modules/test/test_object.hpp>
+#include <djinterp/cpp/modules/test/test_object.hpp>  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"   // spec mode: module_spec + run_module
+#include "djinterp/cpp/modules/test/test_defaults.hpp"  // spec mode:
+                                                        // module_spec +
+                                                        // run_module
 #endif
 
 
@@ -64,11 +66,13 @@ NS_DJINTERP
 NS_TESTING
 
 // dt names the entities under test (djinterp::test); the tests live here in
-// djinterp::testing.  (Spec mode also uses it for dt::module_spec / run_module.)
+// djinterp::testing.  (Spec mode also uses it for dt::module_spec /
+// run_module.)
 namespace dt = ::djinterp::test;
 
 
-#ifndef DTEST_SPEC_MODE  // fixtures + check helper: normal (section-file) mode only
+// fixtures + check helper: normal (section-file) mode only
+#ifndef DTEST_SPEC_MODE
 
 
 // test_object_check
@@ -230,17 +234,20 @@ dt::module_spec object_spec()
         {
             dt::block_spec{
                 "metadata",
-                "test_metadata, the node's key-value store: its aliases and its "
-                "set / get / contains surface.",
+                "test_metadata, the node's key-value store: its aliases and "
+                "its set / get / contains surface.",
                 {
                     { "tests_test_metadata_types",
-                      "test_metadata exposes the expected value_type / key_type aliases",
+                      "test_metadata exposes the expected value_type / "
+                      "key_type aliases",
                       &tests_test_metadata_types },
                     { "tests_test_metadata_set",
-                      "set inserts a key-value pair and the size grows to match",
+                      "set inserts a key-value pair and the size "
+                      "grows to match",
                       &tests_test_metadata_set },
                     { "tests_test_metadata_get",
-                      "get returns the stored value, and the empty string for an absent key",
+                      "get returns the stored value, and the empty string for "
+                      "an absent key",
                       &tests_test_metadata_get },
                     { "tests_test_metadata_contains",
                       "contains reports whether a key is present",
@@ -249,20 +256,25 @@ dt::module_spec object_spec()
             },
             dt::block_spec{
                 "object",
-                "The object's type surface: nested aliases, the status constants "
-                "and their values, the storage members, and the type traits.",
+                "The object's type surface: nested aliases, the status "
+                "constants and their values, the storage members, and the type "
+                "traits.",
                 {
                     { "tests_object_aliases",
-                      "the nested aliases (status_type, metadata_type, ...) are the expected types",
+                      "the nested aliases (status_type, metadata_type, ...) "
+                      "are the expected types",
                       &tests_object_aliases },
                     { "tests_object_status_constants",
-                      "the status constants carry their documented integer values (passed = 0, ...)",
+                      "the status constants carry their documented integer "
+                      "values (passed = 0, ...)",
                       &tests_object_status_constants },
                     { "tests_object_storage",
-                      "the storage members (result / status / id / metadata) have the expected types",
+                      "the storage members (result / status / id / metadata) "
+                      "have the expected types",
                       &tests_object_storage },
                     { "tests_object_traits",
-                      "the type traits reflect the object's non-trivial, metadata-owning storage",
+                      "the type traits reflect the object's non-trivial, "
+                      "metadata-owning storage",
                       &tests_object_traits },
                 }
             },
@@ -272,19 +284,23 @@ dt::module_spec object_spec()
                 "type + metadata, and their noexcept specifications.",
                 {
                     { "tests_object_ctor_default",
-                      "a default-constructed object is pending with a false result",
+                      "a default-constructed object is pending with a "
+                      "false result",
                       &tests_object_ctor_default },
                     { "tests_object_ctor_type_id",
                       "the type-id constructor stores the given kind id",
                       &tests_object_ctor_type_id },
                     { "tests_object_ctor_type_result",
-                      "the type + result constructor stores the id and the evaluated result",
+                      "the type + result constructor stores the id and the "
+                      "evaluated result",
                       &tests_object_ctor_type_result },
                     { "tests_object_ctor_metadata",
-                      "the metadata constructor stores the id and the supplied metadata",
+                      "the metadata constructor stores the id and the "
+                      "supplied metadata",
                       &tests_object_ctor_metadata },
                     { "tests_object_ctor_noexcept",
-                      "the constructors' noexcept specifications match the metadata container's",
+                      "the constructors' noexcept specifications match the "
+                      "metadata container's",
                       &tests_object_ctor_noexcept },
                 }
             },
@@ -306,7 +322,8 @@ dt::module_spec object_spec()
                       "type_id() returns the stored kind id",
                       &tests_object_type_id },
                     { "tests_object_callable_query",
-                      "callable_id() / has_callable() report the bound callable, sentinel when none",
+                      "callable_id() / has_callable() report the bound "
+                      "callable, sentinel when none",
                       &tests_object_callable_query },
                 }
             },
@@ -316,7 +333,8 @@ dt::module_spec object_spec()
                 "set_callable_id, and their composition.",
                 {
                     { "tests_object_evaluate",
-                      "evaluate(true) sets the result and drives the status to passed",
+                      "evaluate(true) sets the result and drives the "
+                      "status to passed",
                       &tests_object_evaluate },
                     { "tests_object_skip",
                       "skip() marks the object skipped with a false result",
@@ -331,26 +349,30 @@ dt::module_spec object_spec()
                       "set_callable_id() binds a callable id to the node",
                       &tests_object_set_callable_id },
                     { "tests_object_mutation_sequence",
-                      "a sequence of mutations composes, each observable in the final state",
+                      "a sequence of mutations composes, each observable in "
+                      "the final state",
                       &tests_object_mutation_sequence },
                 }
             },
             dt::block_spec{
                 "metadata_access",
-                "metadata() and set_metadata (copy / move), with their noexcept "
-                "specifications.",
+                "metadata() and set_metadata (copy / move), with their "
+                "noexcept specifications.",
                 {
                     { "tests_object_metadata_accessor",
-                      "metadata() exposes the object's metadata store for read and write",
+                      "metadata() exposes the object's metadata store for "
+                      "read and write",
                       &tests_object_metadata_accessor },
                     { "tests_object_set_metadata_copy",
-                      "set_metadata copies a metadata container into the object",
+                      "set_metadata copies a metadata container "
+                      "into the object",
                       &tests_object_set_metadata_copy },
                     { "tests_object_set_metadata_move",
                       "set_metadata moves a metadata container into the object",
                       &tests_object_set_metadata_move },
                     { "tests_object_metadata_noexcept",
-                      "set_metadata's noexcept specification tracks the container's",
+                      "set_metadata's noexcept specification tracks "
+                      "the container's",
                       &tests_object_metadata_noexcept },
                 }
             },
@@ -372,13 +394,15 @@ dt::module_spec object_spec()
                 "interior form.",
                 {
                     { "tests_make_test",
-                      "make_test builds a leaf object with the given id and result",
+                      "make_test builds a leaf object with the given "
+                      "id and result",
                       &tests_make_test },
                     { "tests_make_interior",
                       "make_interior builds an interior (non-leaf) object",
                       &tests_make_interior },
                     { "tests_make_interior_named",
-                      "make_interior with a name records the name in the object's metadata",
+                      "make_interior with a name records the name in the "
+                      "object's metadata",
                       &tests_make_interior_named },
                 }
             },

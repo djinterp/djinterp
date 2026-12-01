@@ -12,12 +12,12 @@
 *******************************************************************************/
 
 // std
-#include <atomic>
-#include <mutex>
-#include <thread>
-#include <vector>
+#include <atomic>  // unused here
+#include <mutex>   // std::mutex, std::lock_guard
+#include <thread>  // std::thread
+#include <vector>  // std::vector
 // djinterp
-#include "test_invariant_tests.hpp"
+#include "test_invariant_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

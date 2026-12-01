@@ -34,8 +34,8 @@
 *                  .test("is flat, static, mutable")
 *                      .assert_(cond)
 *                      .test_fn(&test_flat_static_mutable)
-*              .add_if(want_extra, [](test_builder<>& s){ s.test_block("extra"); })
-*              .test_block("container properties")
+*              .add_if(want_extra, [](test_builder<>& s){ s.test_block("extra");
+*              }) .test_block("container properties")
 *                  .test("holds elements")
 *                      .assert_([]{ return true; })
 *                      .test_fn(&test_holds_elements)
@@ -152,30 +152,31 @@ VI.   FACTORY FUNCTIONS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // djinterp
-#include "../../../env/env.h"  // D_ENV_LANG_IS_CPP11_OR_HIGHER: this header's floor
+#include "../../../env/env.h"  // D_ENV_LANG_IS_CPP11_OR_HIGHER: this header's
+                               // floor
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 
 // std
-#include <cstddef>
-#include <exception>
-#include <functional>
-#include <string>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <exception>    // std::exception
+#include <functional>   // std::function
+#include <string>       // std::string
+#include <type_traits>  // std::false_type
+#include <utility>      // std::declval, std::forward
+#include <vector>       // std::vector
 // djinterp
-#include "../../djinterp.hpp"
+#include "../../djinterp.hpp"           // framework root
 #include "../../meta/type_utility.hpp"  // void_t
-#include "../../event/event_common.hpp"
-#include "../../event/event_dispatcher.hpp"
-#include "./test_common.hpp"
-#include "./test_object.hpp"
-#include "./test_kind.hpp"
-#include "./test_callable.hpp"
-#include "./test_event.hpp"
-#include "./test_tree.hpp"
+#include "../../event/event_common.hpp"  // verdict
+#include "../../event/event_dispatcher.hpp"  // DEventDispatcher, events, fire
+#include "./test_common.hpp"            // DTestTypeId, DTestCallableId
+#include "./test_object.hpp"            // basic_test
+#include "./test_kind.hpp"              // test_kind
+#include "./test_callable.hpp"          // DTestCallableTable, thunk_type
+#include "./test_event.hpp"             // basic_test
+#include "./test_tree.hpp"              // all_passed, any_failed, test_tree
 
 
 NS_DJINTERP

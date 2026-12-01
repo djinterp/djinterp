@@ -123,47 +123,50 @@ II.   FREE-FUNCTION CONVENIENCE
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // djinterp
-#include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP11_OR_HIGHER: this header's floor
+#include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP11_OR_HIGHER: this
+                                  // header's floor
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 
 // std
-#include <cstddef>
-#include <cstdio>
-#include <sstream>
-#include <string>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <cstdio>   // stdout, std::FILE, std::fopen, std::fwrite, std::fclose
+#include <sstream>  // std::ostringstream
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
-#include "../../../djinterp.hpp"
-#include "../../../container/buffer/byte_buffer.hpp"
-#include "../../../util/document/document_bundle.hpp"
-                                        // DDocumentBundle, output_config,
-                                        //   write_to_disk - the packaging
-                                        //   engine this runner defers to
-#include "./test_packaging.hpp"          // to_output_config
-#include "../test_common.hpp"      // test_status
-#include "../test_options.hpp"     // test_option_set + accessors + defaults
-#include "./test_report.hpp"       // test_report model + tallies +
-                                   //   expand_report_file_name
-#include "./test_report_pdf.hpp"      // render_report_pdf_bytes_table - the
-                                       //   banded/ruled PDF face, now composed
-                                       //   via test_report_document + the
-                                       //   canvas-backed DDocumentRenderer
+#include "../../../djinterp.hpp"       // framework root
+#include "../../../container/buffer/byte_buffer.hpp"  // bytes
+#include "../../../util/document/document_bundle.hpp"  // DDocumentBundle,
+                                                       // output_config,
+                                                       // write_to_disk - the
+                                                       // packaging engine this
+                                                       // runner defers to
+#include "./test_packaging.hpp"        // to_output_config
+#include "../test_common.hpp"          // test_status
+#include "../test_options.hpp"         // test_option_set + accessors + defaults
+#include "./test_report.hpp"           // test_report model + tallies +
+                                       // expand_report_file_name
+#include "./test_report_pdf.hpp"       // render_report_pdf_bytes_table - the
+                                       // banded/ruled PDF face, now composed
+                                       // via test_report_document + the
+                                       // canvas-backed DDocumentRenderer
 
 // Output packaging is OPT-IN: define D_TEST_REPORT_ENABLE_ARCHIVE before
-// including this header to pull in the archive facade and have write_pdf_report()
-// honor the `pack` / `archive_format` / `archive_opts` slots (the .7z path).
-// Left undefined (the default), the builder compiles exactly as before, with no
-// dependency on the archive backend - so a console-only or single-PDF runner
-// pays nothing for a feature it does not use.  See PDF RENDERING in the header
-// banner: the archive path.  The DDocumentBundle route now exists as
-// test_packaging.hpp (emit_report_to_disk / _to_buffer), which adds a naming
-// policy, both pack modes and a sink abstraction; prefer it for new work.  The
-// direct facade calls below remain for the per-format capability checks; every
-// format, ZIP included, now goes through the facade.
+// including this header to pull in the archive facade and have
+// write_pdf_report() honor the `pack` / `archive_format` / `archive_opts` slots
+// (the .7z path).  Left undefined (the default), the builder compiles exactly
+// as before, with no dependency on the archive backend - so a console-only or
+// single-PDF runner pays nothing for a feature it does not use.  See PDF
+// RENDERING in the header banner: the archive path.  The DDocumentBundle route
+// now exists as test_packaging.hpp (emit_report_to_disk / _to_buffer), which
+// adds a naming policy, both pack modes and a sink abstraction; prefer it for
+// new work.  The direct facade calls below remain for the per-format capability
+// checks; every format, ZIP included, now goes through the facade.
 #if defined(D_TEST_REPORT_ENABLE_ARCHIVE) && D_ENV_LANG_IS_CPP17_OR_HIGHER
-    #include "../../../util/archive/archive.hpp"   // entry, entry_list, try_archive<>,
+    #include "../../../util/archive/archive.hpp"   // entry, entry_list,
+                                                   // try_archive<>,
                                              //   formats::*, archive_options,
                                              //   format_is_writable<>
 #endif
@@ -252,7 +255,8 @@ public:
     void set_title(const std::string& _t)    { m_report.title = _t;    return; }
     void set_subtitle(const std::string& _t) { m_report.subtitle = _t; return; }
     void set_author(const std::string& _t)   { m_report.author = _t;   return; }
-    void set_description(const std::string& _t) { m_report.description = _t; return; }
+    void set_description(const std::string& _t) { m_report.description = _t;
+    return; }
     void set_notes(const std::string& _t)    { m_report.notes = _t;    return; }
 
     // console control
@@ -532,7 +536,8 @@ public:
 
         if (m_console)
         {
-            std::string line = std::string("    ") + status_symbol(_row.status) +
+            std::string line = std::string("    ") + status_symbol(_row.status)
+                               +
                                " " + _row.expression;
 
             if (!_row.description.empty())
@@ -859,7 +864,8 @@ private:
             for (mi = 0; mi < m_report.modules.size(); ++mi)
             {
                 // a single-module report carrying the run's cover metadata,
-                // rendered through the same real-table renderer as the whole run.
+                // rendered through the same real-table renderer as the whole
+                // run.
                 test_report one;
                 one.title    = m_report.title;
                 one.subtitle = m_report.subtitle;
@@ -1344,8 +1350,10 @@ namespace report_detail
     // C-strings pass through, bool prints true / false, and everything else is
     // formatted through operator<< on a stringstream.
     inline std::string to_report_string(const std::string& _v) { return _v; }
-    inline std::string to_report_string(const char* _v)        { return std::string(_v ? _v : ""); }
-    inline std::string to_report_string(bool _v)               { return _v ? "true" : "false"; }
+    inline std::string to_report_string(const char* _v)        {
+        return std::string(_v ? _v : ""); }
+    inline std::string to_report_string(bool _v) { return _v ? "true" : "false";
+    }
 
     template <typename T>
     inline
@@ -1374,17 +1382,18 @@ NS_END  // djinterp
 //   report_builder rb;  rb.module("Suite");  rb.open_unit("Case");
 //   D_CHECK_EQ(rb, tokens.size(), 4u);
 //   rb.close_unit();
-#define D_CHECK_EQ(_rb, _expr, _expected)                                        \
-    do                                                                           \
-    {                                                                            \
-        const auto _dj_actual_val   = (_expr);                                   \
-        const auto _dj_expected_val = (_expected);                               \
-        (_rb).check(                                                             \
-            #_expr,                                                              \
-            ::djinterp::test::report_detail::to_report_string(_dj_expected_val), \
-            ::djinterp::test::report_detail::to_report_string(_dj_actual_val),   \
-            (_dj_actual_val == _dj_expected_val));                               \
-    }                                                                            \
+#define D_CHECK_EQ(_rb, _expr, _expected)                                      \
+    do                                                                         \
+    {                                                                          \
+        const auto _dj_actual_val   = (_expr);                                 \
+        const auto _dj_expected_val = (_expected);                             \
+        (_rb).check(                                                           \
+            #_expr,                                                            \
+            ::djinterp::test::report_detail::to_report_string(                 \
+                _dj_expected_val), \
+            ::djinterp::test::report_detail::to_report_string(_dj_actual_val), \
+            (_dj_actual_val == _dj_expected_val));                             \
+    }                                                                          \
     while (false)
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER

@@ -18,7 +18,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_pack_tests.hpp"
+#include "test_pack_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -26,9 +26,11 @@ NS_TESTING
 namespace
 {
     // expected compress output for a tag id, opt.level 5, payload "X"
-    std::string cexp(const char* _id) { return std::string("C|") + _id + "|5|X"; }
+    std::string cexp(const char* _id) { return std::string("C|") + _id + "|5|X";
+    }
     // expected archive output for a tag id, one entry named "foo"
-    std::string aexp(const char* _id) { return std::string("A|") + _id + "|1|foo"; }
+    std::string aexp(const char* _id) { return std::string("A|") + _id
+                                        + "|1|foo"; }
 }
 
 
@@ -42,11 +44,11 @@ bool tests_dispatch_compress_routing()
     dj::compress_options co; co.level = 5;
     dj::byte_blob in = "X", out;
 
-    #define TP_C(_enum, _id)                                                    \
-        do {                                                                    \
-            dj::status s = dt::internal::pack_compress_helper(                  \
-                dt::test_compressor::_enum, in, co, out);                       \
-            ok = D_TP_CHECK(s == dj::status_ok && out == cexp(_id)) && ok;      \
+    #define TP_C(_enum, _id)                                                   \
+        do {                                                                   \
+            dj::status s = dt::internal::pack_compress_helper(                 \
+                dt::test_compressor::_enum, in, co, out);                      \
+            ok = D_TP_CHECK(s == dj::status_ok && out == cexp(_id)) && ok;     \
         } while (0)
 
     TP_C(store,   "store");
@@ -106,15 +108,16 @@ bool tests_dispatch_archive_routing()
     dj::reset_format_hooks();
 
     dj::archive_options ao;
-    dj::entry           e;  e.name = "foo"; e.data = "data"; e.is_directory = false;
+    dj::entry           e; e.name = "foo"; e.data = "data";
+    e.is_directory = false;
     dj::entry_list      items; items.push_back(e);
     dj::byte_blob     out;
 
-    #define TP_A(_enum, _id)                                                    \
-        do {                                                                    \
-            dj::status s = dt::internal::pack_archive_helper(                   \
+    #define TP_A(_enum, _id)                                                   \
+        do {                                                                   \
+            dj::status s = dt::internal::pack_archive_helper(                  \
                 dt::test_archive_format::_enum, items, ao, out);               \
-            ok = D_TP_CHECK(s == dj::status_ok && out == aexp(_id)) && ok;      \
+            ok = D_TP_CHECK(s == dj::status_ok && out == aexp(_id)) && ok;     \
         } while (0)
 
     TP_A(zip,      "zip");

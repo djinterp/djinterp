@@ -20,7 +20,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_callable_tests.hpp"
+#include "test_callable_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -77,7 +77,8 @@ bool tests_transform_receives_current_thunk()
     dt::DTestCallableId id = tbl.add(DCountingThunk{true, &calls});
 
     tbl.transform(id, [](thunk_type t) -> thunk_type {
-        return thunk_type([t]() -> bool { return t() && t(); });   // inner called twice
+        // inner called twice
+        return thunk_type([t]() -> bool { return t() && t(); });
     });
 
     ok = D_CALL_CHECK(tbl.invoke(id))  && ok;   // true && true
@@ -144,7 +145,8 @@ bool tests_transform_empty_row_is_noop()
         return thunk_type([]() -> bool { return true; });
     });
 
-    ok = D_CALL_CHECK(mapper_calls == 0) && ok;   // guard returned before the mapper
+    // guard returned before the mapper
+    ok = D_CALL_CHECK(mapper_calls == 0) && ok;
     ok = D_CALL_CHECK(!tbl.has(id))      && ok;   // row still empty
     ok = D_CALL_CHECK(!tbl.invoke(id))   && ok;
 

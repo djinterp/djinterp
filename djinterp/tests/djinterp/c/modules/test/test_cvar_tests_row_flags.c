@@ -76,8 +76,10 @@ d_tests_cvar_row_flag_is_config(
     // test 2: IS_CONFIG does not overlap IS_REQUIRED
     result = D_TEST_CHECK_MSG(_suite,
                               "row_flag_is_config_no_overlap_required",
-                              (D_TEST_REGISTRY_FLAG_IS_CONFIG & D_TEST_REGISTRY_FLAG_IS_REQUIRED) == 0,
-                              "IS_CONFIG should not overlap IS_REQUIRED") && result;
+                              (D_TEST_REGISTRY_FLAG_IS_CONFIG
+                               & D_TEST_REGISTRY_FLAG_IS_REQUIRED) == 0,
+                              "IS_CONFIG should not overlap IS_REQUIRED")
+             && result;
 
     return result;
 }
@@ -108,8 +110,11 @@ d_tests_cvar_row_flag_is_metadata(
     // test 2: IS_METADATA does not overlap IS_CONFIG or IS_REQUIRED
     result = D_TEST_CHECK_MSG(_suite,
                               "row_flag_is_metadata_no_overlap",
-                              (D_TEST_REGISTRY_FLAG_IS_METADATA & (D_TEST_REGISTRY_FLAG_IS_CONFIG | D_TEST_REGISTRY_FLAG_IS_REQUIRED)) == 0,
-                              "IS_METADATA should not overlap IS_CONFIG or IS_REQUIRED") && result;
+                              (D_TEST_REGISTRY_FLAG_IS_METADATA
+                               & (D_TEST_REGISTRY_FLAG_IS_CONFIG
+                                  | D_TEST_REGISTRY_FLAG_IS_REQUIRED)) == 0,
+                              "IS_METADATA should not overlap IS_CONFIG "
+                              "or IS_REQUIRED") && result;
 
     return result;
 }
@@ -149,7 +154,8 @@ d_tests_cvar_row_flag_unique_bits(
                                   "row_flag_power_of_2",
                                   ( (flags[i] != 0) &&
                                     ((flags[i] & (flags[i] - 1)) == 0) ),
-                                  "Each registry row flag should be a power of 2") && result;
+                                  "Each registry row flag should be "
+                                  "a power of 2") && result;
     }
 
     // test 2: all flags are distinct
@@ -172,7 +178,8 @@ d_tests_cvar_row_flag_unique_bits(
     result = D_TEST_CHECK_MSG(_suite,
                               "row_flag_all_distinct",
                               all_unique,
-                              "All 9 registry row flags should have distinct values") && result;
+                              "All 9 registry row flags should have "
+                              "distinct values") && result;
 
     return result;
 }
@@ -225,7 +232,8 @@ d_tests_cvar_row_flag_no_overlap(
     result = D_TEST_CHECK_MSG(_suite,
                               "row_flag_9_bits_set",
                               bit_count == 9,
-                              "Combined flags should have exactly 9 bits set") && result;
+                              "Combined flags should have exactly 9 bits set")
+             && result;
 
     return result;
 }

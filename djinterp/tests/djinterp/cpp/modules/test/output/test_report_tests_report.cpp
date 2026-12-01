@@ -3,21 +3,24 @@
 *
 *   Section V of the test_report suite: the run.
 *
-*   The top of the fold.  test_report rolls the modules up into the comprehensive
+*   The top of the fold.  test_report rolls the modules up into the
+*   comprehensive
 * figures the summary page prints, and produces the process exit code.
 *
-*   The thing this section is really about is what `empty` means, because the two
+*   The thing this section is really about is what `empty` means, because the
+*   two
 * levels of the model answer that differently and nobody wrote it down:
 *
-*       report_module::failed_units()    excludes empty units   (verdict != empty)
-*       test_report::failed_modules()    counts  !passed()       - no such guard
+*     report_module::failed_units()    excludes empty units   (verdict != empty)
+*     test_report::failed_modules()    counts  !passed()       - no such guard
 *
 *   `empty` is not a pass, so an empty module lands in failed_modules() while an
-* empty unit lands in neither of its module's counts.  The unit counts therefore do
-* not partition their total and the module counts always do - the same word, two
-* rules, one level apart.
+* empty unit lands in neither of its module's counts.  The unit counts therefore
+* do not partition their total and the module counts always do - the same word,
+* two rules, one level apart.
 *
-*   Its sharpest form is a report of nothing but empty modules, which simultaneously
+*   Its sharpest form is a report of nothing but empty modules, which
+*   simultaneously
 * reports verdict empty, n failed modules, and exit code 1.  Pinned below.
 *
 *
@@ -28,11 +31,11 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <string>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+#include <vector>   // unused here
 // djinterp
-#include "test_report_tests.hpp"
+#include "test_report_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -58,7 +61,8 @@ bool tests_report_report_defaults_to_empty_metadata()
     D_RT_CHECK(_r.verdict() == dt::report_verdict::empty);
     D_RT_CHECK(!_r.passed());
 
-    //   a report that ran nothing exits NON-ZERO.  Deliberate (nothing was proven)
+    //   a report that ran nothing exits NON-ZERO.  Deliberate (nothing was
+    //   proven)
     // and worth knowing: an empty run is a red build, not a vacuous green one.
     D_RT_CHECK(_r.exit_code() == 1);
 
@@ -67,7 +71,8 @@ bool tests_report_report_defaults_to_empty_metadata()
 
 
 // tests_report_report_carries_its_metadata_verbatim
-//   the five metadata strings are pure payload - the model never inspects, trims,
+//   the five metadata strings are pure payload - the model never inspects,
+//   trims,
 // defaults, or sanitizes them.  (The PDF cover supplies its own "Test Report"
 // fallback for an empty title; that is the RENDERER's policy, not the model's.)
 bool tests_report_report_carries_its_metadata_verbatim()
@@ -97,13 +102,15 @@ bool tests_report_report_carries_its_metadata_verbatim()
 
 
 // tests_report_report_add_module_and_the_module_convenience
-//   module(name, desc) is add_module(report_module(name, desc)); both return the
+//   module(name, desc) is add_module(report_module(name, desc)); both return
+//   the
 // stored module for population.
 bool tests_report_report_add_module_and_the_module_convenience()
 {
     dt::test_report _r;
 
-    dt::report_module& _a = _r.add_module(dt::report_module("a", "the a module"));
+    dt::report_module& _a = _r.add_module(
+        dt::report_module("a", "the a module"));
 
     D_RT_CHECK(_r.total_modules() == 1u);
     D_RT_CHECK(&_a == &_r.modules[0]);
@@ -134,7 +141,8 @@ bool tests_report_report_add_module_and_the_module_convenience()
 
 
 // tests_report_report_add_module_invalidates_the_previous_reference
-//   the same vector-reallocation hazard as report_module::add_unit, one level up:
+//   the same vector-reallocation hazard as report_module::add_unit, one level
+//   up:
 // add_module() hands back a reference into `modules`, and the next add_module()
 // may move the buffer out from under it.
 //
@@ -173,7 +181,8 @@ bool tests_report_report_add_module_invalidates_the_previous_reference()
     D_RT_CHECK(_r.total_modules() == _adds + 1u);
     D_RT_CHECK(_r.modules[0].name == "a");
 
-    // the safe idiom: finish with one module before starting the next, or re-index
+    // the safe idiom: finish with one module before starting the next, or
+    // re-index
     _r.modules[0].add_result_unit("late", true);
 
     D_RT_CHECK(_r.modules[0].total_units() == 1u);
@@ -203,14 +212,17 @@ bool tests_report_report_module_tally()
 // tests_report_report_failed_modules_counts_an_empty_module_as_failed
 //   A FINDING, pinned as fact.
 //
-//   failed_modules() is `if (!modules[i].passed()) ++n;` - with NO guard for the
+//   failed_modules() is `if (!modules[i].passed()) ++n;` - with NO guard for
+//   the
 // empty case, unlike its counterpart failed_units() one level down.  An empty
 // module's verdict is `empty`, and empty is not a pass, so an empty module is
 // counted as a FAILED module.
 //
-//   A module that was declared but never populated - a stub, a filtered-out group,
-// a module whose units all got skipped at registration - is therefore reported as a
-// failure.  The same emptiness at the UNIT level is reported as nothing at all.
+//   A module that was declared but never populated - a stub, a filtered-out
+//   group,
+// a module whose units all got skipped at registration - is therefore reported
+// as a failure.  The same emptiness at the UNIT level is reported as nothing at
+// all.
 bool tests_report_report_failed_modules_counts_an_empty_module_as_failed()
 {
     dt::test_report _r;
@@ -222,14 +234,17 @@ bool tests_report_report_failed_modules_counts_an_empty_module_as_failed()
     D_RT_CHECK(!_r.modules[0].passed());
 
     D_RT_CHECK(_r.passed_modules() == 0u);
-    D_RT_CHECK(_r.failed_modules() == 1u);      // <- the empty module, counted as FAILED
+    // <- the empty module, counted as FAILED
+    D_RT_CHECK(_r.failed_modules() == 1u);
 
     //   ...while the equivalent emptiness one level down is counted as NEITHER
-    const dt::report_module _m = module_of("m", { dt::report_unit("empty_unit") });
+    const dt::report_module _m = module_of("m",
+                                           { dt::report_unit("empty_unit") });
 
     D_RT_CHECK(_m.total_units()  == 1u);
     D_RT_CHECK(_m.passed_units() == 0u);
-    D_RT_CHECK(_m.failed_units() == 0u);        // <- the empty unit, counted as NOTHING
+    // <- the empty unit, counted as NOTHING
+    D_RT_CHECK(_m.failed_units() == 0u);
 
     //   the same word, two rules, one level apart
 
@@ -241,23 +256,25 @@ bool tests_report_report_failed_modules_counts_an_empty_module_as_failed()
 //   the structural consequence of the finding above, stated as an invariant a
 // renderer would want and only half gets:
 //
-//       passed_modules() + failed_modules()  ==  total_modules()      ALWAYS
-//       passed_units()   + failed_units()    ==  total_units()        NOT always
+//       passed_modules() + failed_modules()  ==  total_modules()     ALWAYS
+//       passed_units()   + failed_units()    ==  total_units()       NOT always
 //
-//   because failed_modules() is a strict `!passed()` complement while failed_units()
-// carves `empty` out of both buckets.  A summary page that prints both lines in the
-// same format is printing two figures that do not mean the same thing.
+//   because failed_modules() is a strict `!passed()` complement while
+//   failed_units()
+// carves `empty` out of both buckets.  A summary page that prints both lines in
+// the same format is printing two figures that do not mean the same thing.
 bool tests_report_report_module_counts_partition_but_unit_counts_do_not()
 {
-    //   a report with an empty module, an empty unit, and one real passing unit -
+    //   a report with an empty module, an empty unit, and one real passing unit
+    //   -
     // every degenerate shape at once
     dt::test_report _r;
 
-    _r.add_module(dt::report_module("stub", ""));                  // empty MODULE
+    _r.add_module(dt::report_module("stub", ""));  // empty MODULE
     _r.add_module(module_of("real",
     {
-        unit_of("k", { dt::test_status::passed }),                 // a real unit
-        dt::report_unit("empty_unit")                              // empty UNIT
+        unit_of("k", { dt::test_status::passed }),  // a real unit
+        dt::report_unit("empty_unit")               // empty UNIT
     }));
 
     // - modules: a strict partition ------------------------------------------
@@ -313,7 +330,8 @@ bool tests_report_report_unit_tally_sums_across_modules()
 
 
 // tests_report_report_check_tally_sums_across_modules
-//   the comprehensive assertion figures - the ones the summary's "X/Y assertions"
+//   the comprehensive assertion figures - the ones the summary's "X/Y
+//   assertions"
 // line is built from.
 bool tests_report_report_check_tally_sums_across_modules()
 {
@@ -389,13 +407,15 @@ bool tests_report_report_verdict_ignores_empty_modules()
     dt::test_report _r;
 
     _r.module("stub");                                         // empty
-    _r.add_module(module_of("real", { unit_of("u", { dt::test_status::passed }) }));
+    _r.add_module(
+        module_of("real", { unit_of("u", { dt::test_status::passed }) }));
 
     D_RT_CHECK(_r.verdict() == dt::report_verdict::passed);    // still green
     D_RT_CHECK(_r.passed());
     D_RT_CHECK(_r.exit_code() == 0);
 
-    //   ...even though that same empty module IS counted in failed_modules().  The
+    //   ...even though that same empty module IS counted in failed_modules().
+    //   The
     // verdict says the run passed; the module tally says one module failed.
     D_RT_CHECK(_r.failed_modules() == 1u);
 
@@ -406,21 +426,23 @@ bool tests_report_report_verdict_ignores_empty_modules()
 // tests_report_report_of_only_empty_modules_contradicts_itself
 //   THE FINDING, in its sharpest form.
 //
-//   Take a run of nothing but declared-and-never-populated modules.  Three of the
+//   Take a run of nothing but declared-and-never-populated modules.  Three of
+//   the
 // report's own accessors then describe it three incompatible ways:
 //
 //       verdict()         ==  EMPTY      (the fold ignored the empty modules)
 //       failed_modules()  ==  N > 0      (!passed() counted every one of them)
 //       exit_code()       ==  1          (because empty is not a pass)
 //
-//   So the run "observed nothing", "had N failed modules", and "failed" - all at
+//   So the run "observed nothing", "had N failed modules", and "failed" - all
+//   at
 // once, from one object.  A summary page reading all three prints a report that
 // says EMPTY at the top and "0 passed, 3 failed" underneath.
 //
 //   The exit code is defensible on its own (nothing was proven, so do not go
-// green).  The contradiction is between verdict() and failed_modules(), which have
-// simply made different decisions about what emptiness means - and only one of them
-// matches the unit level.
+// green).  The contradiction is between verdict() and failed_modules(), which
+// have simply made different decisions about what emptiness means - and only
+// one of them matches the unit level.
 bool tests_report_report_of_only_empty_modules_contradicts_itself()
 {
     dt::test_report _r;
@@ -455,8 +477,9 @@ bool tests_report_report_of_only_empty_modules_contradicts_itself()
         dt::report_unit("e3")
     });
 
-    D_RT_CHECK(_m.verdict() == dt::report_verdict::empty);   // agrees with the run...
-    D_RT_CHECK(_m.failed_units() == 0u);                     // ...but counts nothing failed
+    // agrees with the run...
+    D_RT_CHECK(_m.verdict() == dt::report_verdict::empty);
+    D_RT_CHECK(_m.failed_units() == 0u);  // ...but counts nothing failed
 
     return true;
 }
@@ -508,15 +531,17 @@ bool tests_report_report_exit_code_is_zero_only_on_a_clean_pass()
 
 
 // tests_report_report_tallies_agree_end_to_end
-//   the whole model, on one realistic report: every figure the summary page prints,
-// checked against the shape it was built from.  This is the integration test the
-// renderers implicitly rely on - if these numbers are wrong, all four output
-// formats are wrong together and none of them will disagree.
+//   the whole model, on one realistic report: every figure the summary page
+//   prints,
+// checked against the shape it was built from.  This is the integration test
+// the renderers implicitly rely on - if these numbers are wrong, all four
+// output formats are wrong together and none of them will disagree.
 bool tests_report_report_tallies_agree_end_to_end()
 {
     const dt::test_report _r = report_of(
     {
-        //  module a: 2 units, 4 checks (2 passed, 1 failed, 1 skipped) -> FAILED
+        //  module a: 2 units, 4 checks (2 passed, 1 failed, 1 skipped) ->
+        //  FAILED
         module_of("a",
         {
             unit_of("a1", { dt::test_status::passed,
@@ -545,16 +570,19 @@ bool tests_report_report_tallies_agree_end_to_end()
     // assertions
     D_RT_CHECK(_r.total_checks()  == 6u);
     D_RT_CHECK(_r.passed_checks() == 4u);
-    D_RT_CHECK(_r.failed_checks() == 1u);        // the skip is in neither bucket
+    D_RT_CHECK(_r.failed_checks() == 1u);  // the skip is in neither bucket
 
     // the verdict, and the figures a summary would print from it
     D_RT_CHECK(_r.verdict() == dt::report_verdict::failed);
     D_RT_CHECK(_r.exit_code() == 1);
 
-    D_RT_CHECK(dt::report_ratio(_r.passed_checks(), _r.total_checks()) == "4/6");
-    D_RT_CHECK(dt::report_pass_rate(_r.passed_checks(), _r.total_checks()) == "66.67%");
+    D_RT_CHECK(dt::report_ratio(_r.passed_checks(), _r.total_checks())
+               == "4/6");
+    D_RT_CHECK(dt::report_pass_rate(_r.passed_checks(), _r.total_checks())
+               == "66.67%");
     D_RT_CHECK(dt::report_ratio(_r.passed_units(), _r.total_units()) == "3/4");
-    D_RT_CHECK(dt::report_ratio(_r.passed_modules(), _r.total_modules()) == "1/2");
+    D_RT_CHECK(dt::report_ratio(_r.passed_modules(), _r.total_modules())
+               == "1/2");
 
     // the per-module figures the module table would print
     D_RT_CHECK(_r.modules[0].total_checks()  == 4u);

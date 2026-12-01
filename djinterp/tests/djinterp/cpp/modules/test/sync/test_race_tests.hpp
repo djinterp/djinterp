@@ -24,8 +24,8 @@
 * delivery.  Apply the substitution below, then build with
 * -DD_HR_FACTORY_RETURNABLE=1 to enable the block.
 *
-*   Exact substitution, in inc/djinterp/cpp/modules/test/sync/test_race.hpp, in class
-*   DRaceProbe, immediately after the two deleted-copy lines:
+*   Exact substitution, in inc/djinterp/cpp/modules/test/sync/test_race.hpp, in
+*   class DRaceProbe, immediately after the two deleted-copy lines:
 *
 *       DRaceProbe(const DRaceProbe&)            = delete;
 *       DRaceProbe& operator=(const DRaceProbe&) = delete;
@@ -70,20 +70,21 @@
 #define DJINTERP_TESTS_TEST_RACE_TESTS_ 1
 
 // std
-#include <atomic>
-#include <chrono>
-#include <cstdio>
-#include <string>
-#include <thread>
-#include <vector>
+#include <atomic>  // std::atomic, std::memory_order_relaxed
+#include <chrono>  // unused here
+#include <cstdio>  // std::printf
+#include <string>  // std::string
+#include <thread>  // unused here
+#include <vector>  // unused here
 // djinterp
 // - (part 1) mode-gated includes ------------------------------------------
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../../inc/djinterp/cpp/modules/test/sync/test_race.hpp"                          // the header under test (normal)
+#include "../../../../../../inc/djinterp/cpp/modules/test/sync/test_race.hpp"  // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"        // module_spec + run_module (spec)
+#include "djinterp/cpp/modules/test/test_defaults.hpp"  // module_spec +
+                                                        // run_module (spec)
 #endif
 
 
@@ -380,8 +381,8 @@ dt::module_spec race_spec()
                       "running without a classifier observes nothing.",
                       &tests_ratomicity_run_without_allowed },
                     { "tests_ratomicity_run_all_allowed",
-                      "a classifier that accepts everything yields no forbidden "
-                      "observations.",
+                      "a classifier that accepts everything yields no "
+                      "forbidden observations.",
                       &tests_ratomicity_run_all_allowed },
                     { "tests_ratomicity_run_all_forbidden",
                       "a classifier that rejects everything fails the run.",
@@ -391,7 +392,8 @@ dt::module_spec race_spec()
                       "observations.",
                       &tests_ratomicity_run_counts_partition },
                     { "tests_ratomicity_run_reader_invoked",
-                      "the reader is invoked once per observation per observer.",
+                      "the reader is invoked once per observation "
+                      "per observer.",
                       &tests_ratomicity_run_reader_invoked },
                 }
             },
@@ -454,8 +456,8 @@ dt::module_spec race_spec()
                       "events_examined equals the number of logged events.",
                       &tests_rconsistency_counts_events },
                     { "tests_rconsistency_interval_violation",
-                      "an event completing before it was invoked is an interval "
-                      "violation.",
+                      "an event completing before it was invoked is an "
+                      "interval violation.",
                       &tests_rconsistency_interval_violation },
                     { "tests_rconsistency_ordering_violation",
                       "overlapping operations on one thread are an ordering "

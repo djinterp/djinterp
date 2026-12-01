@@ -18,7 +18,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_builder_tests.hpp"
+#include "test_builder_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -41,7 +41,8 @@ bool tests_inline_check_immediate()
     ok = D_TB_CHECK(s.inline_checks == 3) && ok;
     ok = D_TB_CHECK(s.passed == 2)        && ok;   // the two trues
     ok = D_TB_CHECK(s.failed == 1)        && ok;   // the one false
-    ok = D_TB_CHECK(s.tests == 0)         && ok;   // inline checks are not named tests
+    // inline checks are not named tests
+    ok = D_TB_CHECK(s.tests == 0)         && ok;
 
     return ok;
 }
@@ -83,7 +84,8 @@ bool tests_inline_check_not_current_test()
 
     ok = D_TB_CHECK(s.inline_checks == 1) && ok;
     ok = D_TB_CHECK(s.tests == 1)         && ok;
-    ok = D_TB_CHECK(s.passed == 2)        && ok;   // "real" (bound) + inline check
+    // "real" (bound) + inline check
+    ok = D_TB_CHECK(s.passed == 2)        && ok;
     ok = D_TB_CHECK(s.pending == 0)       && ok;   // "real" got its clause
 
     return ok;
@@ -139,8 +141,10 @@ bool tests_nodeops_tag()
     dt::DTestSummary s = b.run();
     ok = D_TB_CHECK(s.passed == 1) && ok;
 
-    auto has_owner  = [](const dt::basic_test& n){ return n.metadata().get("owner")  == std::string("alice"); };
-    auto has_ticket = [](const dt::basic_test& n){ return n.metadata().get("ticket") == std::string("T-42");  };
+    auto has_owner  = [](const dt::basic_test& n){
+        return n.metadata().get("owner")  == std::string("alice"); };
+    auto has_ticket = [](const dt::basic_test& n){
+        return n.metadata().get("ticket") == std::string("T-42");  };
     ok = D_TB_CHECK(b.count_if(has_owner)  == std::size_t(1)) && ok;
     ok = D_TB_CHECK(b.count_if(has_ticket) == std::size_t(1)) && ok;
 
@@ -161,7 +165,8 @@ bool tests_nodeops_skip_tag_no_test_noop()
     ok = D_TB_CHECK(s.tests == 0)   && ok;
     ok = D_TB_CHECK(s.skipped == 0) && ok;
 
-    auto has_k = [](const dt::basic_test& n){ return n.metadata().contains("k"); };
+    auto has_k = [](const dt::basic_test& n){ return n.metadata().contains("k");
+    };
     ok = D_TB_CHECK(b.count_if(has_k) == std::size_t(0)) && ok;
 
     return ok;
@@ -186,7 +191,8 @@ bool tests_compose_add_runs_body()
     ok = D_TB_CHECK(s.tests == 1)   && ok;
     ok = D_TB_CHECK(s.passed == 1)  && ok;
 
-    // the cursor persisted at "added" -> a further test nests there (no new block)
+    // the cursor persisted at "added" -> a further test nests there (no new
+    // block)
     b.test("t2").assert_(true);
     dt::DTestSummary s2 = b.run();
     ok = D_TB_CHECK(s2.tests == 2)  && ok;

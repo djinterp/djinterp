@@ -115,16 +115,16 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // unused here
+#include <type_traits>  // std::false_type
+#include <utility>      // std::declval, std::move
 // djinterp
-#include "../../djinterp.hpp"
+#include "../../djinterp.hpp"           // framework root
 #include "../../meta/type_utility.hpp"  // void_t, clean_t
-#include "../../meta/type_traits.hpp"
-#include "../../container/set/set.hpp"
-#include "./test_common.hpp"
-#include "./test_options.hpp"
+#include "../../meta/type_traits.hpp"   // void_t
+#include "../../container/set/set.hpp"  // is_set_like
+#include "./test_common.hpp"            // DTestTypeId
+#include "./test_options.hpp"           // test_option_set
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t
 

@@ -3,7 +3,8 @@
 *
 *   Section III of the test_report suite: the unit.
 *
-*   A unit is the first place the model folds: its checks derive its verdict.  Two
+*   A unit is the first place the model folds: its checks derive its verdict.
+*   Two
 * behaviours here are worth more than the rest of the section put together, and
 * both are traps rather than bugs:
 *
@@ -29,13 +30,13 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <cstdint>
-#include <string>
-#include <type_traits>
-#include <vector>
+#include <cstddef>      // unused here
+#include <cstdint>      // std::int64_t
+#include <string>       // std::string
+#include <type_traits>  // std::is_convertible
+#include <vector>       // unused here
 // djinterp
-#include "test_report_tests.hpp"
+#include "test_report_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -43,7 +44,8 @@ NS_TESTING
 
 
 // tests_report_unit_defaults_to_an_empty_pending_free_unit
-//   a fresh unit is EMPTY, not pending and not passed - it has observed nothing.
+//   a fresh unit is EMPTY, not pending and not passed - it has observed
+//   nothing.
 bool tests_report_unit_defaults_to_an_empty_pending_free_unit()
 {
     const dt::report_unit _u;
@@ -71,7 +73,8 @@ bool tests_report_unit_named_constructor()
     D_RT_CHECK(_u.checks.empty());
     D_RT_CHECK(_u.verdict == dt::report_verdict::empty);
 
-    // the constructor is explicit - a bare string does not silently become a unit
+    // the constructor is explicit - a bare string does not silently become a
+    // unit
     D_RT_CHECK((!std::is_convertible<std::string, dt::report_unit>::value));
 
     return true;
@@ -79,7 +82,8 @@ bool tests_report_unit_named_constructor()
 
 
 // tests_report_unit_add_check_appends_and_derives
-//   the ordinary path: adding a check both records it and re-derives the verdict.
+//   the ordinary path: adding a check both records it and re-derives the
+//   verdict.
 bool tests_report_unit_add_check_appends_and_derives()
 {
     dt::report_unit _u("u");
@@ -91,7 +95,7 @@ bool tests_report_unit_add_check_appends_and_derives()
     D_RT_CHECK(_u.total_checks() == 1u);
     D_RT_CHECK(_u.checks[0].description == "one");
     D_RT_CHECK(_u.checks[0].status == dt::test_status::passed);
-    D_RT_CHECK(_u.verdict == dt::report_verdict::passed);   // derived, not empty
+    D_RT_CHECK(_u.verdict == dt::report_verdict::passed);  // derived, not empty
     D_RT_CHECK(_u.passed());
 
     return true;
@@ -99,9 +103,10 @@ bool tests_report_unit_add_check_appends_and_derives()
 
 
 // tests_report_unit_add_check_rederives_on_every_call
-//   the verdict tracks the checks as they accumulate - it is not computed once and
-// cached.  A unit that was passing goes red the moment a failure lands, and STAYS
-// red when a later check passes.
+//   the verdict tracks the checks as they accumulate - it is not computed once
+//   and
+// cached.  A unit that was passing goes red the moment a failure lands, and
+// STAYS red when a later check passes.
 bool tests_report_unit_add_check_rederives_on_every_call()
 {
     dt::report_unit _u("u");
@@ -124,7 +129,8 @@ bool tests_report_unit_add_check_rederives_on_every_call()
 
 
 // tests_report_unit_add_result_maps_bool_to_status
-//   the boolean convenience: true -> passed, false -> failed.  It cannot produce
+//   the boolean convenience: true -> passed, false -> failed.  It cannot
+//   produce
 // any of the other three statuses, which is the point - it is for leaf runners
 // whose tests are simply true or false.
 bool tests_report_unit_add_result_maps_bool_to_status()
@@ -158,8 +164,8 @@ bool tests_report_unit_add_result_maps_bool_to_status()
 
 // tests_report_unit_set_verdict_pins_it_against_later_checks
 //   set_verdict() raises the private latch, so the unit's conclusion stops
-// tracking its checks.  This is the supported way to say "this unit failed for a
-// reason that is not in its assertion list" - a crash, a timeout, a bail-out.
+// tracking its checks.  This is the supported way to say "this unit failed for
+// a reason that is not in its assertion list" - a crash, a timeout, a bail-out.
 bool tests_report_unit_set_verdict_pins_it_against_later_checks()
 {
     dt::report_unit _u("u");
@@ -174,12 +180,13 @@ bool tests_report_unit_set_verdict_pins_it_against_later_checks()
     D_RT_CHECK(_u.verdict == dt::report_verdict::failed);   // still pinned
     D_RT_CHECK(!_u.passed());
 
-    // the check WAS still recorded - pinning the verdict does not stop the tally
+    // the check WAS still recorded - pinning the verdict does not stop the
+    // tally
     D_RT_CHECK(_u.total_checks()  == 1u);
     D_RT_CHECK(_u.passed_checks() == 1u);
 
-    // so a pinned unit can report a failing verdict over a wholly passing tally,
-    // which is exactly what a crashed-but-asserted unit looks like
+    // so a pinned unit can report a failing verdict over a wholly passing
+    // tally, which is exactly what a crashed-but-asserted unit looks like
     D_RT_CHECK(_u.failed_checks() == 0u);
 
     // the latch works for any verdict, including pinning a PASS over failures
@@ -206,10 +213,11 @@ bool tests_report_unit_set_verdict_pins_it_against_later_checks()
 //   It is not right.  The latch that stops add_check() from re-deriving is
 // PRIVATE (m_verdict_explicit) and only set_verdict() raises it - so the next
 // add_check() recomputes the verdict from the checks and SILENTLY DISCARDS the
-// assignment.  Two spellings that read identically at the call site; one of them
-// quietly does nothing.
+// assignment.  Two spellings that read identically at the call site; one of
+// them quietly does nothing.
 //
-//   The field-assignment form is only safe if no check is ever added afterwards,
+//   The field-assignment form is only safe if no check is ever added
+//   afterwards,
 // which is invisible from the assignment itself.  set_verdict() is the one that
 // means what it says.
 bool tests_report_unit_assigning_the_verdict_field_does_not_pin_it()
@@ -219,13 +227,14 @@ bool tests_report_unit_assigning_the_verdict_field_does_not_pin_it()
 
     _assigned.verdict = dt::report_verdict::failed;
 
-    D_RT_CHECK(_assigned.verdict == dt::report_verdict::failed);   // ...so far so good
+    // ...so far so good
+    D_RT_CHECK(_assigned.verdict == dt::report_verdict::failed);
 
     _assigned.add_check("x", dt::test_status::passed);
 
     //   the assignment is GONE - re-derived from the checks
     D_RT_CHECK(_assigned.verdict == dt::report_verdict::passed);
-    D_RT_CHECK(_assigned.passed());                                // silently green
+    D_RT_CHECK(_assigned.passed());  // silently green
 
     // - the supported form: set_verdict(), then add a check -------------------
     dt::report_unit _pinned("p");
@@ -236,7 +245,8 @@ bool tests_report_unit_assigning_the_verdict_field_does_not_pin_it()
     D_RT_CHECK(_pinned.verdict == dt::report_verdict::failed);     // held
     D_RT_CHECK(!_pinned.passed());
 
-    //   the two units carry IDENTICAL checks and report OPPOSITE verdicts, and the
+    //   the two units carry IDENTICAL checks and report OPPOSITE verdicts, and
+    //   the
     // only difference is which spelling the caller reached for
     D_RT_CHECK(_assigned.total_checks() == _pinned.total_checks());
     D_RT_CHECK(_assigned.passed() != _pinned.passed());
@@ -255,7 +265,8 @@ bool tests_report_unit_assigning_the_verdict_field_does_not_pin_it()
 
 
 // tests_report_unit_check_tallies
-//   total / passed / failed over a mixed unit.  Note the three do NOT partition:
+//   total / passed / failed over a mixed unit.  Note the three do NOT
+//   partition:
 // skipped and pending checks are in `total` but in neither of the other two.
 bool tests_report_unit_check_tallies()
 {
@@ -302,10 +313,11 @@ bool tests_report_unit_failed_checks_counts_errors_too()
 
 
 // tests_report_unit_failed_checks_ignores_skipped_and_pending
-//   the counterpart: a skipped or pending check is NOT a failure.  So a unit can
-// have zero failed checks and still not be a pass (it would be pending), and - the
-// stranger direction - it can have zero failed checks, zero passed checks, and BE
-// a pass (all skipped; see below).
+//   the counterpart: a skipped or pending check is NOT a failure.  So a unit
+//   can
+// have zero failed checks and still not be a pass (it would be pending), and -
+// the stranger direction - it can have zero failed checks, zero passed checks,
+// and BE a pass (all skipped; see below).
 bool tests_report_unit_failed_checks_ignores_skipped_and_pending()
 {
     const dt::report_unit _s = unit_of("s",
@@ -326,12 +338,14 @@ bool tests_report_unit_failed_checks_ignores_skipped_and_pending()
 // tests_report_unit_an_all_skipped_unit_reads_as_passed
 //   A FINDING, on a real object this time.
 //
-//   Every check skipped -> the fold finds no failure and no pending -> `passed`.
+//   Every check skipped -> the fold finds no failure and no pending ->
+//   `passed`.
 // The unit reports a CLEAN PASS with zero passed checks behind it.  A renderer
-// asking "did this unit pass?" is told yes; a renderer asking "how many assertions
-// passed?" is told none.  Both are reading this same object.
+// asking "did this unit pass?" is told yes; a renderer asking "how many
+// assertions passed?" is told none.  Both are reading this same object.
 //
-//   See tests_report_counts_helper_skipped_alone_reads_as_passed for the fold that
+//   See tests_report_counts_helper_skipped_alone_reads_as_passed for the fold
+//   that
 // causes it and the design question it raises.
 bool tests_report_unit_an_all_skipped_unit_reads_as_passed()
 {
@@ -349,7 +363,8 @@ bool tests_report_unit_an_all_skipped_unit_reads_as_passed()
     D_RT_CHECK(_u.passed_checks() == 0u);                     // ...over nothing
     D_RT_CHECK(_u.failed_checks() == 0u);
 
-    //   one skipped check among passing ones is invisible, which is the same rule
+    //   one skipped check among passing ones is invisible, which is the same
+    //   rule
     // and much less alarming
     const dt::report_unit _mostly = unit_of("m",
         { dt::test_status::passed, dt::test_status::skipped });
@@ -363,7 +378,8 @@ bool tests_report_unit_an_all_skipped_unit_reads_as_passed()
 
 
 // tests_report_unit_derives_every_status
-//   the derivation swept over each status ALONE, so every arm of derive_verdict's
+//   the derivation swept over each status ALONE, so every arm of
+//   derive_verdict's
 // switch is exercised.
 bool tests_report_unit_derives_every_status()
 {
@@ -394,18 +410,18 @@ bool tests_report_unit_derives_every_status()
 //   derive_verdict() and failed_checks() classify an out-of-range status
 // DIFFERENTLY, because they are written differently:
 //
-//       derive_verdict()   switches, with `default:` folding into the ERROR count
-//       failed_checks()    tests  == failed || == error,  explicitly
+//     derive_verdict()   switches, with `default:` folding into the ERROR count
+//     failed_checks()    tests  == failed || == error,  explicitly
 //
 //   So an unknown status is an error to the VERDICT (the unit goes red) and is
-// nothing at all to the TALLY (it counts as neither passed nor failed).  The unit
-// then reports FAIL with zero failed checks - the verdict and the tally disagree
-// about the same object.
+// nothing at all to the TALLY (it counts as neither passed nor failed).  The
+// unit then reports FAIL with zero failed checks - the verdict and the tally
+// disagree about the same object.
 //
 //   On the five real statuses the two agree, so this is only reachable with a
-// corrupt or out-of-range value.  It is pinned anyway because it shows the two code
-// paths do not share a classification, and a sixth status added to the enum would
-// land in exactly this gap: red verdict, invisible in every count.
+// corrupt or out-of-range value.  It is pinned anyway because it shows the two
+// code paths do not share a classification, and a sixth status added to the
+// enum would land in exactly this gap: red verdict, invisible in every count.
 bool tests_report_unit_an_unknown_status_splits_the_verdict_from_the_tally()
 {
     dt::report_unit _u("u");
@@ -421,7 +437,8 @@ bool tests_report_unit_an_unknown_status_splits_the_verdict_from_the_tally()
     D_RT_CHECK(_u.failed_checks() == 0u);      // <- disagrees with the verdict
     D_RT_CHECK(_u.passed_checks() == 0u);
 
-    //   a renderer printing "FAIL (0/1 assertions passed, 0 failed)" is reading a
+    //   a renderer printing "FAIL (0/1 assertions passed, 0 failed)" is reading
+    //   a
     // consistent object and producing a nonsensical line
     D_RT_CHECK(!dt::report_verdict_is_pass(_u.verdict));
     D_RT_CHECK(_u.failed_checks() == 0u);

@@ -18,7 +18,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_handler_tests.hpp"
+#include "test_handler_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -74,10 +74,13 @@ bool tests_dispatch_fire_consume_halts()
     dt::test_handler h;
     int first = 0;
     int second = 0;
-    h.on<DEvPing>([&first]()  { ++first;  return verdict::consume; });   // consumes
-    h.on<DEvPing>([&second]() { ++second; return verdict::pass;    });   // should not run
+    // consumes
+    h.on<DEvPing>([&first]()  { ++first;  return verdict::consume; });
+    // should not run
+    h.on<DEvPing>([&second]() { ++second; return verdict::pass;    });
 
-    ok = D_TH_CHECK(h.fire<DEvPing>() == 1) && ok;   // fold halted after the consumer
+    // fold halted after the consumer
+    ok = D_TH_CHECK(h.fire<DEvPing>() == 1) && ok;
     ok = D_TH_CHECK(first == 1)  && ok;
     ok = D_TH_CHECK(second == 0) && ok;
 
@@ -210,13 +213,16 @@ bool tests_dispatch_macros()
     int fired = 0;
     int queued_sum = 0;
 
-    DHandlerId id = D_TEST_ON(h, DEvVal, ([&fired](int) { ++fired; return verdict::pass; }));
+    DHandlerId id = D_TEST_ON(
+        h, DEvVal, ([&fired](int) { ++fired; return verdict::pass; }));
     (void)id;
-    ok = D_TH_CHECK(D_TEST_FIRE(h, DEvVal, 1) == 1) && ok;   // immediate dispatch with a payload
+    // immediate dispatch with a payload
+    ok = D_TH_CHECK(D_TEST_FIRE(h, DEvVal, 1) == 1) && ok;
     ok = D_TH_CHECK(fired == 1) && ok;
 
-    D_TEST_ON(h, DEvVal, ([&queued_sum](int _x) { queued_sum += _x; return verdict::pass; }));
-    D_TEST_QUEUE(h, DEvVal, 5);                              // deferred dispatch with a payload
+    D_TEST_ON(h, DEvVal, (
+        [&queued_sum](int _x) { queued_sum += _x; return verdict::pass; }));
+    D_TEST_QUEUE(h, DEvVal, 5);  // deferred dispatch with a payload
     h.process_all();
     ok = D_TH_CHECK(queued_sum == 5) && ok;
 

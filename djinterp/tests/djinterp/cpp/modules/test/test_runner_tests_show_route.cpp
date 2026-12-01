@@ -19,9 +19,10 @@
 *******************************************************************************/
 
 // std
-#include <iostream>    // std::cout (redirected for the default-console free function)
+#include <iostream>    // std::cout (redirected for the default-console free
+                       // function)
 // djinterp
-#include "test_runner_tests.hpp"
+#include "test_runner_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -154,7 +155,8 @@ bool tests_show_silent()
 }
 
 // tests_route_file_stream
-//   the file sink streams the report to output_path (pack none), and a file-only
+//   the file sink streams the report to output_path (pack none), and a
+//   file-only
 // sink leaves the console untouched.
 bool tests_route_file_stream()
 {
@@ -177,7 +179,8 @@ bool tests_route_file_stream()
     const std::string body = slurp(path);
     std::remove(path.c_str());
 
-    ok = D_TR_CHECK(contains(body, "LEAF alpha")) && ok;   // rendered line in the file
+    // rendered line in the file
+    ok = D_TR_CHECK(contains(body, "LEAF alpha")) && ok;
     ok = D_TR_CHECK(oss.str().empty())            && ok;   // console untouched
 
     return ok;
@@ -206,8 +209,8 @@ bool tests_route_console_and_file()
     const std::string body = slurp(path);
     std::remove(path.c_str());
 
-    ok = D_TR_CHECK(contains(oss.str(), "LEAF alpha")) && ok;   // console got it
-    ok = D_TR_CHECK(contains(body, "LEAF alpha"))      && ok;   // file got it
+    ok = D_TR_CHECK(contains(oss.str(), "LEAF alpha")) && ok;  // console got it
+    ok = D_TR_CHECK(contains(body, "LEAF alpha"))      && ok;  // file got it
 
     return ok;
 }
@@ -229,7 +232,8 @@ bool tests_route_no_output_path()
     t.push_back(make_leaf(dt::test_status::passed, "alpha"));
     r.run(t);   // must complete without a file to open
 
-    ok = D_TR_CHECK(oss.str().empty()) && ok;   // file-only sink, no console output
+    // file-only sink, no console output
+    ok = D_TR_CHECK(oss.str().empty()) && ok;
     ok = D_TR_CHECK(r.exit_code() == 0) && ok;  // and the run still resolves
 
     return ok;
@@ -258,7 +262,8 @@ bool tests_route_pack_compress()
     const std::string body = slurp(path);
     std::remove(path.c_str());
 
-    ok = D_TR_CHECK(!body.empty()) && ok;   // packed (or, if unavailable, unpacked) - never lost
+    // packed (or, if unavailable, unpacked) - never lost
+    ok = D_TR_CHECK(!body.empty()) && ok;
 
     return ok;
 }
@@ -314,7 +319,7 @@ bool tests_free_run_tests()
         const int code = dt::run_tests(t, opts);
         ok = D_TR_CHECK(code == 1) && ok;
     }
-    {   // default-options overload writes to std::cout; redirect it while we run
+    {  // default-options overload writes to std::cout; redirect it while we run
         std::ostringstream sink;
         std::streambuf* saved = std::cout.rdbuf(sink.rdbuf());
         std::vector<dt::basic_test> t;

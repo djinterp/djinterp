@@ -8,10 +8,10 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // std
-#include <type_traits>
-#include <utility>
+#include <type_traits>  // std::is_same
+#include <utility>      // unused here
 // djinterp
-#include "test_traits_tests.hpp"
+#include "test_traits_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -161,7 +161,8 @@ tests_expr_probe_2
   Tests the following:
   - both parameters are usable in the body
   - the second argument's TYPE is what is being probed, not merely its presence:
-    `sized::at(int)` is callable with an int and with a char (which converts) and
+    `sized::at(int)` is callable with an int and with a char (which converts)
+    and
     not with a plain (which does not)
   - the result type comes back
 */
@@ -196,7 +197,8 @@ tests_noexcept_probe
   never see, and it is the row that proves the probe is reporting noexcept-ness
   rather than merely well-formedness.  DThrowingSwap exists for it.
 
-  The reason the two facts cannot be separated: `noexcept(EXPR)` on an ill-formed
+  The reason the two facts cannot be separated: `noexcept(EXPR)` on an
+  ill-formed
   EXPR is a HARD ERROR, so "is it noexcept" is only askable of an expression
   already known to be valid.  Wrapping the noexcept operator inside the alias is
   what turns that hard error into a substitution failure.

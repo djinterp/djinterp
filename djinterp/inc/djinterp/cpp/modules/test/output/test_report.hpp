@@ -96,20 +96,21 @@ TABLE OF CONTENTS
 #define DJINTERP_TEST_OUTPUT_TEST_REPORT_HPP 1
 
 // djinterp
-#include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP11_OR_HIGHER: this header's floor
+#include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP11_OR_HIGHER: this
+                                  // header's floor
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 
 // std
-#include <cstddef>
-#include <cstdio>
-#include <ctime>
-#include <string>
-#include <utility>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <cstdio>   // std::snprintf
+#include <ctime>    // std::time_t, std::time, std::tm, std::strftime
+#include <string>   // std::string
+#include <utility>  // unused here
+#include <vector>   // std::vector
 // djinterp
-#include "../../../djinterp.hpp"
+#include "../../../djinterp.hpp"  // framework root
 #include "../test_common.hpp"   // test_status
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t

@@ -19,13 +19,13 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_stress_tests.hpp"
+#include "test_stress_tests.hpp"  // corresponding header
 
 #if D_HS_FACTORY_RETURNABLE
 
 // std
-#include <atomic>
-#include <chrono>
+#include <atomic>  // std::memory_order_relaxed
+#include <chrono>  // unused here
 
 
 NS_DJINTERP
@@ -41,7 +41,7 @@ bool tests_sfactory_make_stress()
 
     D_HS_CHECK(runner.thread_count() == 3u);
     D_HS_CHECK(runner.iterations() == 25u);
-    D_HS_CHECK(sink.calls.load(std::memory_order_relaxed) == 0);   // not run yet
+    D_HS_CHECK(sink.calls.load(std::memory_order_relaxed) == 0);  // not run yet
 
     return true;
 }

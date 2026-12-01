@@ -8,10 +8,10 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // std
-#include <cstdint>
-#include <type_traits>
+#include <cstdint>      // unused here
+#include <type_traits>  // unused here
 // djinterp
-#include "test_kind_tests.hpp"
+#include "test_kind_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -107,7 +107,8 @@ bool tests_set_contains_detection()
 
     ok = D_TK_CHECK(::djinterp::test::internal::has_set_contains<DIdSet>::value)
          && ok;
-    ok = D_TK_CHECK(!::djinterp::test::internal::has_set_contains<DIdSetNc>::value)
+    ok = D_TK_CHECK(
+        !::djinterp::test::internal::has_set_contains<DIdSetNc>::value)
          && ok;
 
     return ok;

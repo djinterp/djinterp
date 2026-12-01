@@ -42,13 +42,17 @@ d_tests_options_mode_silent(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "mode_silent_no_messages",
-                              (D_TEST_MODE_SILENT & D_TEST_MASK_MESSAGE_FLAGS) == 0,
-                              "Silent mode should have no message flags") && result;
+                              (D_TEST_MODE_SILENT & D_TEST_MASK_MESSAGE_FLAGS)
+                                  == 0,
+                              "Silent mode should have no message flags")
+             && result;
 
     result = D_TEST_CHECK_MSG(_suite,
                               "mode_silent_no_settings",
-                              (D_TEST_MODE_SILENT & D_TEST_MASK_SETTINGS_FLAGS) == 0,
-                              "Silent mode should have no settings flags") && result;
+                              (D_TEST_MODE_SILENT & D_TEST_MASK_SETTINGS_FLAGS)
+                                  == 0,
+                              "Silent mode should have no settings flags")
+             && result;
 
     return result;
 }
@@ -76,14 +80,17 @@ d_tests_options_mode_minimal(
     // test 1: all 4 counter fail flags are set
     result = D_TEST_CHECK_MSG(_suite,
                               "mode_minimal_count_fail",
-                              (mode & D_TEST_MSG_COUNT_FAIL_ALL) == D_TEST_MSG_COUNT_FAIL_ALL,
-                              "Minimal should have all counter fail flags") && result;
+                              (mode & D_TEST_MSG_COUNT_FAIL_ALL)
+                                  == D_TEST_MSG_COUNT_FAIL_ALL,
+                              "Minimal should have all counter fail flags")
+             && result;
 
     // test 2: no counter pass flags
     result = D_TEST_CHECK_MSG(_suite,
                               "mode_minimal_no_count_pass",
                               (mode & D_TEST_MSG_COUNT_PASS_ALL) == 0,
-                              "Minimal should have no counter pass flags") && result;
+                              "Minimal should have no counter pass flags")
+             && result;
 
     // test 3: only PRINT_TESTS_FAIL is set
     result = D_TEST_CHECK_MSG(_suite,
@@ -94,13 +101,15 @@ d_tests_options_mode_minimal(
     result = D_TEST_CHECK_MSG(_suite,
                               "mode_minimal_no_print_asserts",
                               (mode & D_TEST_MSG_FLAG_PRINT_ASSERTS_FAIL) == 0,
-                              "Minimal should not print assert failures") && result;
+                              "Minimal should not print assert failures")
+             && result;
 
     // test 4: no settings flags
     result = D_TEST_CHECK_MSG(_suite,
                               "mode_minimal_no_settings",
                               (mode & D_TEST_MASK_SETTINGS_FLAGS) == 0,
-                              "Minimal should have no settings flags") && result;
+                              "Minimal should have no settings flags")
+             && result;
 
     return result;
 }
@@ -127,26 +136,32 @@ d_tests_options_mode_normal(
     // test 1: all counter flags set
     result = D_TEST_CHECK_MSG(_suite,
                               "mode_normal_count_all",
-                              (mode & D_TEST_MSG_COUNT_ALL) == D_TEST_MSG_COUNT_ALL,
+                              (mode & D_TEST_MSG_COUNT_ALL)
+                                  == D_TEST_MSG_COUNT_ALL,
                               "Normal should have all counter flags") && result;
 
     // test 2: all print fail flags set
     result = D_TEST_CHECK_MSG(_suite,
                               "mode_normal_print_fail_all",
-                              (mode & D_TEST_MSG_PRINT_FAIL_ALL) == D_TEST_MSG_PRINT_FAIL_ALL,
-                              "Normal should have all print fail flags") && result;
+                              (mode & D_TEST_MSG_PRINT_FAIL_ALL)
+                                  == D_TEST_MSG_PRINT_FAIL_ALL,
+                              "Normal should have all print fail flags")
+             && result;
 
     // test 3: no print pass flags
     result = D_TEST_CHECK_MSG(_suite,
                               "mode_normal_no_print_pass",
                               (mode & D_TEST_MSG_PRINT_PASS_ALL) == 0,
-                              "Normal should have no print pass flags") && result;
+                              "Normal should have no print pass flags")
+             && result;
 
     // test 4: equals COUNT_ALL | PRINT_FAIL_ALL
     result = D_TEST_CHECK_MSG(_suite,
                               "mode_normal_composition",
-                              mode == (D_TEST_MSG_COUNT_ALL | D_TEST_MSG_PRINT_FAIL_ALL),
-                              "Normal should be COUNT_ALL | PRINT_FAIL_ALL") && result;
+                              mode == (D_TEST_MSG_COUNT_ALL
+                                       | D_TEST_MSG_PRINT_FAIL_ALL),
+                              "Normal should be COUNT_ALL | PRINT_FAIL_ALL")
+             && result;
 
     return result;
 }
@@ -205,23 +220,31 @@ d_tests_options_presets(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "preset_silent",
-                              D_TEST_OPTIONS_PRESET_SILENT == D_TEST_MODE_SILENT,
-                              "PRESET_SILENT should equal MODE_SILENT") && result;
+                              D_TEST_OPTIONS_PRESET_SILENT
+                                  == D_TEST_MODE_SILENT,
+                              "PRESET_SILENT should equal MODE_SILENT")
+             && result;
 
     result = D_TEST_CHECK_MSG(_suite,
                               "preset_minimal",
-                              D_TEST_OPTIONS_PRESET_MINIMAL == D_TEST_MODE_MINIMAL,
-                              "PRESET_MINIMAL should equal MODE_MINIMAL") && result;
+                              D_TEST_OPTIONS_PRESET_MINIMAL
+                                  == D_TEST_MODE_MINIMAL,
+                              "PRESET_MINIMAL should equal MODE_MINIMAL")
+             && result;
 
     result = D_TEST_CHECK_MSG(_suite,
                               "preset_normal",
-                              D_TEST_OPTIONS_PRESET_NORMAL == D_TEST_MODE_NORMAL,
-                              "PRESET_NORMAL should equal MODE_NORMAL") && result;
+                              D_TEST_OPTIONS_PRESET_NORMAL
+                                  == D_TEST_MODE_NORMAL,
+                              "PRESET_NORMAL should equal MODE_NORMAL")
+             && result;
 
     result = D_TEST_CHECK_MSG(_suite,
                               "preset_verbose",
-                              D_TEST_OPTIONS_PRESET_VERBOSE == D_TEST_MODE_VERBOSE,
-                              "PRESET_VERBOSE should equal MODE_VERBOSE") && result;
+                              D_TEST_OPTIONS_PRESET_VERBOSE
+                                  == D_TEST_MODE_VERBOSE,
+                              "PRESET_VERBOSE should equal MODE_VERBOSE")
+             && result;
 
     return result;
 }
@@ -247,29 +270,39 @@ d_tests_options_settings_stack_push_all(
     // test 1: all four push flags present
     result = D_TEST_CHECK_MSG(_suite,
                               "stack_push_all_has_fail",
-                              (push_all & D_TEST_SETTINGS_TO_FLAGS( D_TEST_SETTINGS_FLAG_STACK_PUSH_FAIL)) != 0,
-                              "STACK_PUSH_ALL should include PUSH_FAIL") && result;
+                              (push_all & D_TEST_SETTINGS_TO_FLAGS(
+                                  D_TEST_SETTINGS_FLAG_STACK_PUSH_FAIL)) != 0,
+                              "STACK_PUSH_ALL should include PUSH_FAIL")
+             && result;
 
     result = D_TEST_CHECK_MSG(_suite,
                               "stack_push_all_has_pass",
-                              (push_all & D_TEST_SETTINGS_TO_FLAGS( D_TEST_SETTINGS_FLAG_STACK_PUSH_PASS)) != 0,
-                              "STACK_PUSH_ALL should include PUSH_PASS") && result;
+                              (push_all & D_TEST_SETTINGS_TO_FLAGS(
+                                  D_TEST_SETTINGS_FLAG_STACK_PUSH_PASS)) != 0,
+                              "STACK_PUSH_ALL should include PUSH_PASS")
+             && result;
 
     result = D_TEST_CHECK_MSG(_suite,
                               "stack_push_all_has_warning",
-                              (push_all & D_TEST_SETTINGS_TO_FLAGS( D_TEST_SETTINGS_FLAG_STACK_PUSH_WARNING)) != 0,
-                              "STACK_PUSH_ALL should include PUSH_WARNING") && result;
+                              (push_all & D_TEST_SETTINGS_TO_FLAGS(
+                                  D_TEST_SETTINGS_FLAG_STACK_PUSH_WARNING))
+                                  != 0,
+                              "STACK_PUSH_ALL should include PUSH_WARNING")
+             && result;
 
     result = D_TEST_CHECK_MSG(_suite,
                               "stack_push_all_has_info",
-                              (push_all & D_TEST_SETTINGS_TO_FLAGS( D_TEST_SETTINGS_FLAG_STACK_PUSH_INFO)) != 0,
-                              "STACK_PUSH_ALL should include PUSH_INFO") && result;
+                              (push_all & D_TEST_SETTINGS_TO_FLAGS(
+                                  D_TEST_SETTINGS_FLAG_STACK_PUSH_INFO)) != 0,
+                              "STACK_PUSH_ALL should include PUSH_INFO")
+             && result;
 
     // test 2: resides within stack mask
     result = D_TEST_CHECK_MSG(_suite,
                               "stack_push_all_in_mask",
                               (push_all & ~D_TEST_MASK_STACK_FLAGS) == 0,
-                              "STACK_PUSH_ALL should reside within stack mask") && result;
+                              "STACK_PUSH_ALL should reside within stack mask")
+             && result;
 
     // test 3: equals 0x000F0000
     result = D_TEST_CHECK_MSG(_suite,

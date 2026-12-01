@@ -39,19 +39,23 @@ d_tests_options_mask_message(
     result = D_TEST_CHECK_MSG(_suite,
                               "mask_message_value",
                               D_TEST_MASK_MESSAGE_FLAGS == 0x0000FFFFu,
-                              "D_TEST_MASK_MESSAGE_FLAGS should be 0x0000FFFF") && result;
+                              "D_TEST_MASK_MESSAGE_FLAGS should be 0x0000FFFF")
+             && result;
 
     // test 2: all 16 lower bits are set
     result = D_TEST_CHECK_MSG(_suite,
                               "mask_message_lower_bits",
-                              (D_TEST_MASK_MESSAGE_FLAGS & 0x0000FFFFu) == 0x0000FFFFu,
-                              "Message mask should cover all lower 16 bits") && result;
+                              (D_TEST_MASK_MESSAGE_FLAGS & 0x0000FFFFu)
+                                  == 0x0000FFFFu,
+                              "Message mask should cover all lower 16 bits")
+             && result;
 
     // test 3: no upper bits set
     result = D_TEST_CHECK_MSG(_suite,
                               "mask_message_no_upper",
                               (D_TEST_MASK_MESSAGE_FLAGS & 0xFFFF0000u) == 0,
-                              "Message mask should not set any upper bits") && result;
+                              "Message mask should not set any upper bits")
+             && result;
 
     return result;
 }
@@ -78,13 +82,15 @@ d_tests_options_mask_settings(
     result = D_TEST_CHECK_MSG(_suite,
                               "mask_settings_value",
                               D_TEST_MASK_SETTINGS_FLAGS == 0xFFFF0000u,
-                              "D_TEST_MASK_SETTINGS_FLAGS should be 0xFFFF0000") && result;
+                              "D_TEST_MASK_SETTINGS_FLAGS should be 0xFFFF0000")
+             && result;
 
     // test 2: no lower bits set
     result = D_TEST_CHECK_MSG(_suite,
                               "mask_settings_no_lower",
                               (D_TEST_MASK_SETTINGS_FLAGS & 0x0000FFFFu) == 0,
-                              "Settings mask should not set any lower bits") && result;
+                              "Settings mask should not set any lower bits")
+             && result;
 
     return result;
 }
@@ -110,13 +116,17 @@ d_tests_options_mask_counter(
     result = D_TEST_CHECK_MSG(_suite,
                               "mask_counter_value",
                               D_TEST_MASK_COUNTER_FLAGS == 0x000000FFu,
-                              "D_TEST_MASK_COUNTER_FLAGS should be 0x000000FF") && result;
+                              "D_TEST_MASK_COUNTER_FLAGS should be 0x000000FF")
+             && result;
 
     // test 2: is a subset of message mask
     result = D_TEST_CHECK_MSG(_suite,
                               "mask_counter_subset_of_message",
-                              (D_TEST_MASK_COUNTER_FLAGS & D_TEST_MASK_MESSAGE_FLAGS) == D_TEST_MASK_COUNTER_FLAGS,
-                              "Counter mask should be a subset of message mask") && result;
+                              (D_TEST_MASK_COUNTER_FLAGS
+                               & D_TEST_MASK_MESSAGE_FLAGS)
+                                  == D_TEST_MASK_COUNTER_FLAGS,
+                              "Counter mask should be a subset of message mask")
+             && result;
 
     return result;
 }
@@ -143,19 +153,25 @@ d_tests_options_mask_print(
     result = D_TEST_CHECK_MSG(_suite,
                               "mask_print_value",
                               D_TEST_MASK_PRINT_FLAGS == 0x0000FF00u,
-                              "D_TEST_MASK_PRINT_FLAGS should be 0x0000FF00") && result;
+                              "D_TEST_MASK_PRINT_FLAGS should be 0x0000FF00")
+             && result;
 
     // test 2: is a subset of message mask
     result = D_TEST_CHECK_MSG(_suite,
                               "mask_print_subset_of_message",
-                              (D_TEST_MASK_PRINT_FLAGS & D_TEST_MASK_MESSAGE_FLAGS) == D_TEST_MASK_PRINT_FLAGS,
-                              "Print mask should be a subset of message mask") && result;
+                              (D_TEST_MASK_PRINT_FLAGS
+                               & D_TEST_MASK_MESSAGE_FLAGS)
+                                  == D_TEST_MASK_PRINT_FLAGS,
+                              "Print mask should be a subset of message mask")
+             && result;
 
     // test 3: no overlap with counter mask
     result = D_TEST_CHECK_MSG(_suite,
                               "mask_print_no_overlap_counter",
-                              (D_TEST_MASK_PRINT_FLAGS & D_TEST_MASK_COUNTER_FLAGS) == 0,
-                              "Print mask should not overlap with counter mask") && result;
+                              (D_TEST_MASK_PRINT_FLAGS
+                               & D_TEST_MASK_COUNTER_FLAGS) == 0,
+                              "Print mask should not overlap with counter mask")
+             && result;
 
     return result;
 }
@@ -182,19 +198,25 @@ d_tests_options_mask_stack(
     result = D_TEST_CHECK_MSG(_suite,
                               "mask_stack_value",
                               D_TEST_MASK_STACK_FLAGS == 0x000F0000u,
-                              "D_TEST_MASK_STACK_FLAGS should be 0x000F0000") && result;
+                              "D_TEST_MASK_STACK_FLAGS should be 0x000F0000")
+             && result;
 
     // test 2: is a subset of settings mask
     result = D_TEST_CHECK_MSG(_suite,
                               "mask_stack_subset_of_settings",
-                              (D_TEST_MASK_STACK_FLAGS & D_TEST_MASK_SETTINGS_FLAGS) == D_TEST_MASK_STACK_FLAGS,
-                              "Stack mask should be a subset of settings mask") && result;
+                              (D_TEST_MASK_STACK_FLAGS
+                               & D_TEST_MASK_SETTINGS_FLAGS)
+                                  == D_TEST_MASK_STACK_FLAGS,
+                              "Stack mask should be a subset of settings mask")
+             && result;
 
     // test 3: no overlap with message mask
     result = D_TEST_CHECK_MSG(_suite,
                               "mask_stack_no_overlap_message",
-                              (D_TEST_MASK_STACK_FLAGS & D_TEST_MASK_MESSAGE_FLAGS) == 0,
-                              "Stack mask should not overlap with message mask") && result;
+                              (D_TEST_MASK_STACK_FLAGS
+                               & D_TEST_MASK_MESSAGE_FLAGS) == 0,
+                              "Stack mask should not overlap with message mask")
+             && result;
 
     return result;
 }
@@ -219,20 +241,27 @@ d_tests_options_mask_no_overlap(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "mask_full_coverage",
-                              (D_TEST_MASK_MESSAGE_FLAGS | D_TEST_MASK_SETTINGS_FLAGS) == 0xFFFFFFFFu,
-                              "Message + settings masks should cover all 32 bits") && result;
+                              (D_TEST_MASK_MESSAGE_FLAGS
+                               | D_TEST_MASK_SETTINGS_FLAGS) == 0xFFFFFFFFu,
+                              "Message + settings masks should "
+                              "cover all 32 bits") && result;
 
     // test 2: message and settings do not overlap
     result = D_TEST_CHECK_MSG(_suite,
                               "mask_no_overlap_msg_settings",
-                              (D_TEST_MASK_MESSAGE_FLAGS & D_TEST_MASK_SETTINGS_FLAGS) == 0,
-                              "Message and settings masks should not overlap") && result;
+                              (D_TEST_MASK_MESSAGE_FLAGS
+                               & D_TEST_MASK_SETTINGS_FLAGS) == 0,
+                              "Message and settings masks should not overlap")
+             && result;
 
     // test 3: counter and print together cover the message mask
     result = D_TEST_CHECK_MSG(_suite,
                               "mask_counter_print_cover_message",
-                              (D_TEST_MASK_COUNTER_FLAGS | D_TEST_MASK_PRINT_FLAGS) == D_TEST_MASK_MESSAGE_FLAGS,
-                              "Counter + print masks should equal message mask") && result;
+                              (D_TEST_MASK_COUNTER_FLAGS
+                               | D_TEST_MASK_PRINT_FLAGS)
+                                  == D_TEST_MASK_MESSAGE_FLAGS,
+                              "Counter + print masks should equal message mask")
+             && result;
 
     return result;
 }

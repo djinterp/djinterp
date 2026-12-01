@@ -42,7 +42,8 @@ d_tests_cvar_macro_get_row(
     result = D_TEST_CHECK_MSG(_suite,
                               "macro_get_row_non_null",
                               row != NULL,
-                              "D_TEST_REGISTRY_GET('config-enabled') should return non-NULL") && result;
+                              "D_TEST_REGISTRY_GET('config-enabled') should "
+                              "return non-NULL") && result;
 
     // test 2: returned row has matching key
     result = D_TEST_CHECK_MSG(_suite,
@@ -50,7 +51,8 @@ d_tests_cvar_macro_get_row(
                               ( (row != NULL) &&
                                 (d_strcasecmp(row->key,
                                               "config-enabled") == 0) ),
-                              "Returned row key should match 'config-enabled'") && result;
+                              "Returned row key should match 'config-enabled'")
+             && result;
 
     return result;
 }
@@ -78,14 +80,17 @@ d_tests_cvar_macro_value_bool(
     // test 1: config-enabled default is true
     result = D_TEST_CHECK_MSG(_suite,
                               "macro_value_bool_enabled",
-                              D_TEST_REGISTRY_VALUE_BOOL("config-enabled") == true,
-                              "D_TEST_REGISTRY_VALUE_BOOL('config-enabled') should be true") && result;
+                              D_TEST_REGISTRY_VALUE_BOOL("config-enabled")
+                                  == true,
+                              "D_TEST_REGISTRY_VALUE_BOOL('config-enabled') "
+                              "should be true") && result;
 
     // test 2: skip default is false
     result = D_TEST_CHECK_MSG(_suite,
                               "macro_value_bool_skip",
                               D_TEST_REGISTRY_VALUE_BOOL("skip") == false,
-                              "D_TEST_REGISTRY_VALUE_BOOL('skip') should be false") && result;
+                              "D_TEST_REGISTRY_VALUE_BOOL('skip') "
+                              "should be false") && result;
 
     return result;
 }
@@ -113,14 +118,18 @@ d_tests_cvar_macro_value_size_t(
     // test 1: timeout returns default
     result = D_TEST_CHECK_MSG(_suite,
                               "macro_value_size_t_timeout",
-                              D_TEST_REGISTRY_VALUE_SIZE_T("timeout") == D_TEST_DEFAULT_TIMEOUT,
-                              "D_TEST_REGISTRY_VALUE_SIZE_T('timeout') should be default timeout") && result;
+                              D_TEST_REGISTRY_VALUE_SIZE_T("timeout")
+                                  == D_TEST_DEFAULT_TIMEOUT,
+                              "D_TEST_REGISTRY_VALUE_SIZE_T('timeout') should "
+                              "be default timeout") && result;
 
     // test 2: max-failures returns default
     result = D_TEST_CHECK_MSG(_suite,
                               "macro_value_size_t_max_failures",
-                              D_TEST_REGISTRY_VALUE_SIZE_T("max-failures") == D_TEST_DEFAULT_MAX_FAILURES,
-                              "D_TEST_REGISTRY_VALUE_SIZE_T('max-failures') should be default") && result;
+                              D_TEST_REGISTRY_VALUE_SIZE_T("max-failures")
+                                  == D_TEST_DEFAULT_MAX_FAILURES,
+                              "D_TEST_REGISTRY_VALUE_SIZE_T('max-failures') "
+                              "should be default") && result;
 
     return result;
 }
@@ -149,20 +158,25 @@ d_tests_cvar_macro_value_numeric(
     // test 1: message-flags uint32 default
     result = D_TEST_CHECK_MSG(_suite,
                               "macro_value_uint32_msg_flags",
-                              D_TEST_REGISTRY_VALUE_UINT32("message-flags") == 0,
-                              "D_TEST_REGISTRY_VALUE_UINT32('message-flags') should be 0") && result;
+                              D_TEST_REGISTRY_VALUE_UINT32("message-flags")
+                                  == 0,
+                              "D_TEST_REGISTRY_VALUE_UINT32('message-flags') "
+                              "should be 0") && result;
 
     // test 2: max-indent uint16 default
     result = D_TEST_CHECK_MSG(_suite,
                               "macro_value_uint16_max_indent",
-                              D_TEST_REGISTRY_VALUE_UINT16("max-indent") == D_TEST_DEFAULT_MAX_INDENT,
-                              "D_TEST_REGISTRY_VALUE_UINT16('max-indent') should be default") && result;
+                              D_TEST_REGISTRY_VALUE_UINT16("max-indent")
+                                  == D_TEST_DEFAULT_MAX_INDENT,
+                              "D_TEST_REGISTRY_VALUE_UINT16('max-indent') "
+                              "should be default") && result;
 
     // test 3: priority int32 default
     result = D_TEST_CHECK_MSG(_suite,
                               "macro_value_int32_priority",
                               D_TEST_REGISTRY_VALUE_INT32("priority") == 0,
-                              "D_TEST_REGISTRY_VALUE_INT32('priority') should be 0") && result;
+                              "D_TEST_REGISTRY_VALUE_INT32('priority') should "
+                              "be 0") && result;
 
     return result;
 }
@@ -190,14 +204,17 @@ d_tests_cvar_macro_value_ptr(
     // test 1: indent-string returns non-NULL default
     result = D_TEST_CHECK_MSG(_suite,
                               "macro_value_ptr_indent",
-                              D_TEST_REGISTRY_VALUE_PTR("indent-string") != NULL,
-                              "D_TEST_REGISTRY_VALUE_PTR('indent-string') should be non-NULL") && result;
+                              D_TEST_REGISTRY_VALUE_PTR("indent-string")
+                                  != NULL,
+                              "D_TEST_REGISTRY_VALUE_PTR('indent-string') "
+                              "should be non-NULL") && result;
 
     // test 2: authors returns NULL (metadata default)
     result = D_TEST_CHECK_MSG(_suite,
                               "macro_value_ptr_authors",
                               D_TEST_REGISTRY_VALUE_PTR("authors") == NULL,
-                              "D_TEST_REGISTRY_VALUE_PTR('authors') should be NULL") && result;
+                              "D_TEST_REGISTRY_VALUE_PTR('authors') "
+                              "should be NULL") && result;
 
     return result;
 }
@@ -226,19 +243,24 @@ d_tests_cvar_macro_metadata_fields(
     result = D_TEST_CHECK_MSG(_suite,
                               "macro_help_non_null",
                               D_TEST_REGISTRY_HELP("config-enabled") != NULL,
-                              "D_TEST_REGISTRY_HELP('config-enabled') should be non-NULL") && result;
+                              "D_TEST_REGISTRY_HELP('config-enabled') "
+                              "should be non-NULL") && result;
 
     // test 2: FLAG returns D_TEST_OPTIONS_ENABLED
     result = D_TEST_CHECK_MSG(_suite,
                               "macro_flag_config_enabled",
-                              D_TEST_REGISTRY_FLAG("config-enabled") == D_TEST_OPTIONS_ENABLED,
-                              "D_TEST_REGISTRY_FLAG('config-enabled') should be D_TEST_OPTIONS_ENABLED") && result;
+                              D_TEST_REGISTRY_FLAG("config-enabled")
+                                  == D_TEST_OPTIONS_ENABLED,
+                              "D_TEST_REGISTRY_FLAG('config-enabled') should "
+                              "be D_TEST_OPTIONS_ENABLED") && result;
 
     // test 3: TYPE returns D_TYPE_INFO_BOOL for config-enabled
     result = D_TEST_CHECK_MSG(_suite,
                               "macro_type_config_enabled",
-                              D_TEST_REGISTRY_TYPE("config-enabled") == D_TYPE_INFO_BOOL,
-                              "D_TEST_REGISTRY_TYPE('config-enabled') should be D_TYPE_INFO_BOOL") && result;
+                              D_TEST_REGISTRY_TYPE("config-enabled")
+                                  == D_TYPE_INFO_BOOL,
+                              "D_TEST_REGISTRY_TYPE('config-enabled') should "
+                              "be D_TYPE_INFO_BOOL") && result;
 
     return result;
 }
@@ -269,31 +291,37 @@ d_tests_cvar_macro_invalid_key(
     result = D_TEST_CHECK_MSG(_suite,
                               "macro_get_invalid_null",
                               D_TEST_REGISTRY_GET("no-such-key") == NULL,
-                              "D_TEST_REGISTRY_GET('no-such-key') should be NULL") && result;
+                              "D_TEST_REGISTRY_GET('no-such-key') "
+                              "should be NULL") && result;
 
     // test 2: VALUE_BOOL returns false
     result = D_TEST_CHECK_MSG(_suite,
                               "macro_value_bool_invalid",
-                              D_TEST_REGISTRY_VALUE_BOOL("no-such-key") == false,
-                              "D_TEST_REGISTRY_VALUE_BOOL('no-such-key') should be false") && result;
+                              D_TEST_REGISTRY_VALUE_BOOL("no-such-key")
+                                  == false,
+                              "D_TEST_REGISTRY_VALUE_BOOL('no-such-key') "
+                              "should be false") && result;
 
     // test 3: VALUE_SIZE_T returns 0
     result = D_TEST_CHECK_MSG(_suite,
                               "macro_value_size_t_invalid",
                               D_TEST_REGISTRY_VALUE_SIZE_T("no-such-key") == 0,
-                              "D_TEST_REGISTRY_VALUE_SIZE_T('no-such-key') should be 0") && result;
+                              "D_TEST_REGISTRY_VALUE_SIZE_T('no-such-key') "
+                              "should be 0") && result;
 
     // test 4: VALUE_PTR returns NULL
     result = D_TEST_CHECK_MSG(_suite,
                               "macro_value_ptr_invalid",
                               D_TEST_REGISTRY_VALUE_PTR("no-such-key") == NULL,
-                              "D_TEST_REGISTRY_VALUE_PTR('no-such-key') should be NULL") && result;
+                              "D_TEST_REGISTRY_VALUE_PTR('no-such-key') "
+                              "should be NULL") && result;
 
     // test 5: HELP returns NULL
     result = D_TEST_CHECK_MSG(_suite,
                               "macro_help_invalid",
                               D_TEST_REGISTRY_HELP("no-such-key") == NULL,
-                              "D_TEST_REGISTRY_HELP('no-such-key') should be NULL") && result;
+                              "D_TEST_REGISTRY_HELP('no-such-key') "
+                              "should be NULL") && result;
 
     return result;
 }

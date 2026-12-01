@@ -19,7 +19,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_pack_tests.hpp"
+#include "test_pack_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -81,7 +81,8 @@ bool tests_report_compress()
     dj::status s = dt::pack_report(o, report, out);
 
     ok = D_TP_CHECK(s == dj::status_ok)          && ok;
-    ok = D_TP_CHECK(out == "C|zstd|9|RPT")       && ok;   // tag + opt.level + payload
+    // tag + opt.level + payload
+    ok = D_TP_CHECK(out == "C|zstd|9|RPT")       && ok;
 
     return ok;
 }
@@ -104,7 +105,8 @@ bool tests_report_archive()
     dj::status s = dt::pack_report(o, report, out);
 
     ok = D_TP_CHECK(s == dj::status_ok)        && ok;
-    // tag tar | one entry | name derived "r.html" (basename of r.zip, .zip -> .html)
+    // tag tar | one entry | name derived "r.html" (basename of r.zip, .zip ->
+    // .html)
     ok = D_TP_CHECK(out == "A|tar|1|r.html")   && ok;
 
     return ok;
@@ -138,7 +140,8 @@ bool tests_report_compress_failure()
 {
     bool ok = true;
     dj::reset_codec_hooks();
-    dj::codec_stat<dj::codecs::gzip>() = dj::status_unavailable;   // force failure
+    // force failure
+    dj::codec_stat<dj::codecs::gzip>() = dj::status_unavailable;
 
     dt::test_option_set o = dt::default_test_options();
     tp_set_pack(o, dt::DTestOutputPack::compress);
@@ -161,7 +164,7 @@ bool tests_report_archive_failure()
 {
     bool ok = true;
     dj::reset_format_hooks();
-    dj::fmt_stat<dj::formats::zip>() = dj::status_unavailable;   // force failure
+    dj::fmt_stat<dj::formats::zip>() = dj::status_unavailable;  // force failure
 
     dt::test_option_set o = dt::default_test_options();
     tp_set_pack(o, dt::DTestOutputPack::archive);

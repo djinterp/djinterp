@@ -251,7 +251,8 @@ d_tests_test_suite_spec_skip(void)
     D_TEST_REQUIRE(summary.tests_failed == 0);
     D_TEST_REQUIRE(code == D_TEST_SUITE_EXIT_PASSED);
     D_TEST_REQUIRE(d_tests_test_suite_contains(report,
-                                               "needs a feature this build lacks"));
+                                               "needs a feature "
+                                               "this build lacks"));
     free(report);
 
     return true;
@@ -682,14 +683,14 @@ a text check with no suite go to it; a spec run hides it, and gives it back.
 bool
 d_tests_test_suite_spec_sink(void)
 {
-    struct d_tests_test_suite_sink_tally tally  = {0};
-    const struct dj_test_check_sink      sink   = { d_tests_test_suite_sink_check,
-                                                    d_tests_test_suite_sink_skip,
-                                                    d_tests_test_suite_sink_note,
+    struct d_tests_test_suite_sink_tally tally = {0};
+    const struct dj_test_check_sink      sink  = {d_tests_test_suite_sink_check,
+                                                  d_tests_test_suite_sink_skip,
+                                                  d_tests_test_suite_sink_note,
                                                     &tally };
     const struct dj_test_check_sink      silent = { NULL, NULL, NULL, NULL };
-    struct dj_test_case_spec             row    = { "inner", "fails a require",
-                                                    d_tests_test_suite_inner_sink_checks };
+    struct dj_test_case_spec             row    = {
+        "inner", "fails a require", d_tests_test_suite_inner_sink_checks };
     struct dj_test_summary               summary = {0};
     int                                  code    = 0;
     int                                  line    = 0;

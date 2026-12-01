@@ -44,7 +44,8 @@ d_tests_cvar_alias_enabled(
     result = D_TEST_CHECK_MSG(_suite,
                               "alias_enabled_non_null",
                               alias_row != NULL,
-                              "'enabled' alias should resolve to a row") && result;
+                              "'enabled' alias should resolve to a row")
+             && result;
 
     // test 2: alias resolves to the same row as primary key
     result = D_TEST_CHECK_MSG(_suite,
@@ -52,7 +53,8 @@ d_tests_cvar_alias_enabled(
                               ( (alias_row != NULL)   &&
                                 (primary_row != NULL) &&
                                 (alias_row->flag == primary_row->flag) ),
-                              "'enabled' should resolve to same flag as 'config-enabled'") && result;
+                              "'enabled' should resolve to same flag as "
+                              "'config-enabled'") && result;
 
     return result;
 }
@@ -82,14 +84,17 @@ d_tests_cvar_alias_indent(
     result = D_TEST_CHECK_MSG(_suite,
                               "alias_indent_non_null",
                               alias_row != NULL,
-                              "'indent' alias should resolve to a row") && result;
+                              "'indent' alias should resolve to a row")
+             && result;
 
     // test 2: flag matches D_TEST_OPTIONS_INDENT_STR
     result = D_TEST_CHECK_MSG(_suite,
                               "alias_indent_flag_matches",
                               ( (alias_row != NULL) &&
-                                (alias_row->flag == D_TEST_OPTIONS_INDENT_STR) ),
-                              "'indent' should map to D_TEST_OPTIONS_INDENT_STR") && result;
+                                (alias_row->flag
+                                 == D_TEST_OPTIONS_INDENT_STR) ),
+                              "'indent' should map to "
+                              "D_TEST_OPTIONS_INDENT_STR") && result;
 
     return result;
 }
@@ -124,13 +129,15 @@ d_tests_cvar_alias_max_indent(
     result = D_TEST_CHECK_MSG(_suite,
                               "alias_indent_max_non_null",
                               alias_max != NULL,
-                              "'indent-max' alias should resolve to a row") && result;
+                              "'indent-max' alias should resolve to a row")
+             && result;
 
     // test 2: "indent-level" resolves to non-NULL
     result = D_TEST_CHECK_MSG(_suite,
                               "alias_indent_level_non_null",
                               alias_level != NULL,
-                              "'indent-level' alias should resolve to a row") && result;
+                              "'indent-level' alias should resolve to a row")
+             && result;
 
     // test 3: both aliases match the primary row flag
     result = D_TEST_CHECK_MSG(_suite,
@@ -138,14 +145,16 @@ d_tests_cvar_alias_max_indent(
                               ( (alias_max != NULL)   &&
                                 (primary_row != NULL) &&
                                 (alias_max->flag == primary_row->flag) ),
-                              "'indent-max' should map to same flag as 'max-indent'") && result;
+                              "'indent-max' should map to same flag as "
+                              "'max-indent'") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
                               "alias_indent_level_same_flag",
                               ( (alias_level != NULL) &&
                                 (primary_row != NULL) &&
                                 (alias_level->flag == primary_row->flag) ),
-                              "'indent-level' should map to same flag as 'max-indent'") && result;
+                              "'indent-level' should map to same flag as "
+                              "'max-indent'") && result;
 
     return result;
 }
@@ -175,14 +184,17 @@ d_tests_cvar_alias_timeout(
     result = D_TEST_CHECK_MSG(_suite,
                               "alias_timeout_ms_non_null",
                               alias_row != NULL,
-                              "'timeout-ms' alias should resolve to a row") && result;
+                              "'timeout-ms' alias should resolve to a row")
+             && result;
 
     // test 2: flag matches D_TEST_OPTIONS_TIMEOUT_MS
     result = D_TEST_CHECK_MSG(_suite,
                               "alias_timeout_ms_flag_matches",
                               ( (alias_row != NULL) &&
-                                (alias_row->flag == D_TEST_OPTIONS_TIMEOUT_MS) ),
-                              "'timeout-ms' should map to D_TEST_OPTIONS_TIMEOUT_MS") && result;
+                                (alias_row->flag
+                                 == D_TEST_OPTIONS_TIMEOUT_MS) ),
+                              "'timeout-ms' should map to "
+                              "D_TEST_OPTIONS_TIMEOUT_MS") && result;
 
     return result;
 }
@@ -214,7 +226,8 @@ d_tests_cvar_alias_name_shortcuts(
                               "alias_framework_flag",
                               ( (row != NULL) &&
                                 (row->flag == D_TEST_METADATA_FRAMEWORK_NAME) ),
-                              "'framework' should map to D_TEST_METADATA_FRAMEWORK_NAME") && result;
+                              "'framework' should map to "
+                              "D_TEST_METADATA_FRAMEWORK_NAME") && result;
 
     // test 2: "module" alias
     row = d_test_registry_find("module");
@@ -223,7 +236,8 @@ d_tests_cvar_alias_name_shortcuts(
                               "alias_module_flag",
                               ( (row != NULL) &&
                                 (row->flag == D_TEST_METADATA_MODULE_NAME) ),
-                              "'module' should map to D_TEST_METADATA_MODULE_NAME") && result;
+                              "'module' should map to "
+                              "D_TEST_METADATA_MODULE_NAME") && result;
 
     // test 3: "submodule" alias
     row = d_test_registry_find("submodule");
@@ -232,7 +246,8 @@ d_tests_cvar_alias_name_shortcuts(
                               "alias_submodule_flag",
                               ( (row != NULL) &&
                                 (row->flag == D_TEST_METADATA_SUBMODULE_NAME) ),
-                              "'submodule' should map to D_TEST_METADATA_SUBMODULE_NAME") && result;
+                              "'submodule' should map to "
+                              "D_TEST_METADATA_SUBMODULE_NAME") && result;
 
     return result;
 }

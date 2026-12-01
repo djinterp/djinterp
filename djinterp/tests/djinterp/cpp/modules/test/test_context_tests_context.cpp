@@ -22,7 +22,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_context_tests.hpp"
+#include "test_context_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -68,19 +68,19 @@ bool tests_context_aggregate_init()
     // empty braces -> every field at its default member initializer
     dt::test_context e{};
     ok = D_CTX_CHECK(e.run == nullptr && e.module_ == nullptr &&
-                     e.unit == nullptr && e.check == nullptr)               && ok;
+                     e.unit == nullptr && e.check == nullptr)             && ok;
     ok = D_CTX_CHECK(e.module_index == std::size_t(0) &&
                      e.unit_index == std::size_t(0) &&
-                     e.check_index == std::size_t(0))                       && ok;
+                     e.check_index == std::size_t(0))                     && ok;
 
     // one leading field named -> the remainder stays at defaults
     dt::test_context p{&f.run};
-    ok = D_CTX_CHECK(p.run == &f.run)                                       && ok;
+    ok = D_CTX_CHECK(p.run == &f.run)                                     && ok;
     ok = D_CTX_CHECK(p.module_ == nullptr && p.unit == nullptr &&
-                     p.check == nullptr)                                    && ok;
+                     p.check == nullptr)                                  && ok;
     ok = D_CTX_CHECK(p.module_index == std::size_t(0) &&
                      p.unit_index == std::size_t(0) &&
-                     p.check_index == std::size_t(0))                       && ok;
+                     p.check_index == std::size_t(0))                     && ok;
 
     // all seven fields, distinct values -> each lands in its own slot
     dt::test_context full{&f.run, &f.module_, &f.unit, &f.check,
@@ -130,21 +130,21 @@ bool tests_context_field_assignment()
     // isolation, pointer field: set only `unit`
     dt::test_context iso;
     iso.unit = &f.unit;
-    ok = D_CTX_CHECK(iso.unit == &f.unit)                                   && ok;
+    ok = D_CTX_CHECK(iso.unit == &f.unit)                                 && ok;
     ok = D_CTX_CHECK(iso.run == nullptr && iso.module_ == nullptr &&
-                     iso.check == nullptr)                                  && ok;
+                     iso.check == nullptr)                                && ok;
     ok = D_CTX_CHECK(iso.module_index == std::size_t(0) &&
                      iso.unit_index == std::size_t(0) &&
-                     iso.check_index == std::size_t(0))                     && ok;
+                     iso.check_index == std::size_t(0))                   && ok;
 
     // isolation, index field: set only `check_index`
     dt::test_context iso2;
     iso2.check_index = std::size_t(99);
-    ok = D_CTX_CHECK(iso2.check_index == std::size_t(99))                   && ok;
+    ok = D_CTX_CHECK(iso2.check_index == std::size_t(99))                 && ok;
     ok = D_CTX_CHECK(iso2.module_index == std::size_t(0) &&
-                     iso2.unit_index == std::size_t(0))                     && ok;
+                     iso2.unit_index == std::size_t(0))                   && ok;
     ok = D_CTX_CHECK(iso2.run == nullptr && iso2.module_ == nullptr &&
-                     iso2.unit == nullptr && iso2.check == nullptr)         && ok;
+                     iso2.unit == nullptr && iso2.check == nullptr)       && ok;
 #endif
 
     return ok;
@@ -168,22 +168,26 @@ bool tests_context_copy_semantics()
     // copy-construct: equal field-by-field
     dt::test_context cpy = src;
     ok = D_CTX_CHECK(cpy.run == src.run && cpy.module_ == src.module_ &&
-                     cpy.unit == src.unit && cpy.check == src.check)        && ok;
+                     cpy.unit == src.unit && cpy.check == src.check)      && ok;
     ok = D_CTX_CHECK(cpy.module_index == src.module_index &&
                      cpy.unit_index == src.unit_index &&
-                     cpy.check_index == src.check_index)                    && ok;
+                     cpy.check_index == src.check_index)                  && ok;
 
     // mutate the copy: source unaffected
     cpy.run          = nullptr;
     cpy.module_index = std::size_t(100);
-    ok = D_CTX_CHECK(cpy.run == nullptr && cpy.module_index == std::size_t(100)) && ok;
-    ok = D_CTX_CHECK(src.run == &f.run)                    && ok;   // source pointer intact
-    ok = D_CTX_CHECK(src.module_index == std::size_t(2))   && ok;   // source index intact
+    ok = D_CTX_CHECK(cpy.run == nullptr && cpy.module_index == std::size_t(100))
+         && ok;
+    // source pointer intact
+    ok = D_CTX_CHECK(src.run == &f.run)                    && ok;
+    // source index intact
+    ok = D_CTX_CHECK(src.module_index == std::size_t(2))   && ok;
 
     // copy-assign onto a default target
     dt::test_context tgt;
     tgt = src;
-    ok = D_CTX_CHECK(tgt.unit == &f.unit && tgt.check_index == std::size_t(6)) && ok;
+    ok = D_CTX_CHECK(tgt.unit == &f.unit && tgt.check_index == std::size_t(6))
+         && ok;
 #endif
 
     return ok;

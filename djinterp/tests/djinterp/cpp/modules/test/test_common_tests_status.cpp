@@ -8,10 +8,10 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // std
-#include <cstddef>
-#include <type_traits>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::is_enum
 // djinterp
-#include "test_common_tests.hpp"
+#include "test_common_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

@@ -16,12 +16,12 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_race_tests.hpp"
+#include "test_race_tests.hpp"  // corresponding header
 
 #if D_HR_FACTORY_RETURNABLE
 
 // std
-#include <atomic>
+#include <atomic>  // std::atomic, std::memory_order_relaxed
 
 
 NS_DJINTERP

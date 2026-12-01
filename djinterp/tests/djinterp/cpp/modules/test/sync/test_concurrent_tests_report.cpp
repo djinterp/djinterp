@@ -13,9 +13,9 @@
 *******************************************************************************/
 
 // std
-#include <string>
+#include <string>  // std::string
 // djinterp
-#include "test_concurrent_tests.hpp"
+#include "test_concurrent_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

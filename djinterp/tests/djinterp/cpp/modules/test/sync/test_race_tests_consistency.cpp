@@ -17,11 +17,11 @@
 *******************************************************************************/
 
 // std
-#include <chrono>
-#include <string>
-#include <thread>
+#include <chrono>  // std::chrono::milliseconds
+#include <string>  // std::string
+#include <thread>  // std::this_thread::sleep_for
 // djinterp
-#include "test_race_tests.hpp"
+#include "test_race_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

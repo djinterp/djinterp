@@ -45,7 +45,8 @@ d_tests_options_settings_shift(
     result = D_TEST_CHECK_MSG(_suite,
                               "settings_shift_bit_position",
                               (1u << D_TEST_SETTINGS_SHIFT) == 0x00010000u,
-                              "1 << D_TEST_SETTINGS_SHIFT should be 0x00010000") && result;
+                              "1 << D_TEST_SETTINGS_SHIFT should be 0x00010000")
+             && result;
 
     return result;
 }
@@ -75,7 +76,8 @@ d_tests_options_settings_to_flags(
     result = D_TEST_CHECK_MSG(_suite,
                               "to_flags_zero",
                               flags == 0,
-                              "D_TEST_SETTINGS_TO_FLAGS(0) should be 0") && result;
+                              "D_TEST_SETTINGS_TO_FLAGS(0) should be 0")
+             && result;
 
     // test 2: STACK_PUSH_FAIL (0x01) shifts to bit 16
     flags = D_TEST_SETTINGS_TO_FLAGS(D_TEST_SETTINGS_FLAG_STACK_PUSH_FAIL);
@@ -83,7 +85,8 @@ d_tests_options_settings_to_flags(
     result = D_TEST_CHECK_MSG(_suite,
                               "to_flags_push_fail",
                               flags == 0x00010000u,
-                              "STACK_PUSH_FAIL should shift to 0x00010000") && result;
+                              "STACK_PUSH_FAIL should shift to 0x00010000")
+             && result;
 
     // test 3: STACK_PUSH_PASS (0x02) shifts to bit 17
     flags = D_TEST_SETTINGS_TO_FLAGS(D_TEST_SETTINGS_FLAG_STACK_PUSH_PASS);
@@ -91,7 +94,8 @@ d_tests_options_settings_to_flags(
     result = D_TEST_CHECK_MSG(_suite,
                               "to_flags_push_pass",
                               flags == 0x00020000u,
-                              "STACK_PUSH_PASS should shift to 0x00020000") && result;
+                              "STACK_PUSH_PASS should shift to 0x00020000")
+             && result;
 
     // test 4: STACK_PUSH_WARNING (0x04) shifts to bit 18
     flags = D_TEST_SETTINGS_TO_FLAGS(D_TEST_SETTINGS_FLAG_STACK_PUSH_WARNING);
@@ -99,7 +103,8 @@ d_tests_options_settings_to_flags(
     result = D_TEST_CHECK_MSG(_suite,
                               "to_flags_push_warning",
                               flags == 0x00040000u,
-                              "STACK_PUSH_WARNING should shift to 0x00040000") && result;
+                              "STACK_PUSH_WARNING should shift to 0x00040000")
+             && result;
 
     // test 5: STACK_PUSH_INFO (0x08) shifts to bit 19
     flags = D_TEST_SETTINGS_TO_FLAGS(D_TEST_SETTINGS_FLAG_STACK_PUSH_INFO);
@@ -107,7 +112,8 @@ d_tests_options_settings_to_flags(
     result = D_TEST_CHECK_MSG(_suite,
                               "to_flags_push_info",
                               flags == 0x00080000u,
-                              "STACK_PUSH_INFO should shift to 0x00080000") && result;
+                              "STACK_PUSH_INFO should shift to 0x00080000")
+             && result;
 
     // test 6: all four settings combined
     flags = D_TEST_SETTINGS_TO_FLAGS(
@@ -119,7 +125,8 @@ d_tests_options_settings_to_flags(
     result = D_TEST_CHECK_MSG(_suite,
                               "to_flags_all_combined",
                               flags == 0x000F0000u,
-                              "All settings combined should be 0x000F0000") && result;
+                              "All settings combined should be 0x000F0000")
+             && result;
 
     return result;
 }
@@ -149,7 +156,8 @@ d_tests_options_flags_to_settings(
     result = D_TEST_CHECK_MSG(_suite,
                               "from_flags_zero",
                               settings == 0,
-                              "D_TEST_FLAGS_TO_SETTINGS(0) should be 0") && result;
+                              "D_TEST_FLAGS_TO_SETTINGS(0) should be 0")
+             && result;
 
     // test 2: 0x00010000 extracts to STACK_PUSH_FAIL (0x01)
     settings = D_TEST_FLAGS_TO_SETTINGS(0x00010000u);
@@ -157,7 +165,8 @@ d_tests_options_flags_to_settings(
     result = D_TEST_CHECK_MSG(_suite,
                               "from_flags_push_fail",
                               settings == D_TEST_SETTINGS_FLAG_STACK_PUSH_FAIL,
-                              "0x00010000 should extract to STACK_PUSH_FAIL") && result;
+                              "0x00010000 should extract to STACK_PUSH_FAIL")
+             && result;
 
     // test 3: message-only flags (lower 16 bits) produce zero
     settings = D_TEST_FLAGS_TO_SETTINGS(0x0000FFFFu);
@@ -165,7 +174,8 @@ d_tests_options_flags_to_settings(
     result = D_TEST_CHECK_MSG(_suite,
                               "from_flags_message_only",
                               settings == 0,
-                              "Lower 16 bits should produce zero settings") && result;
+                              "Lower 16 bits should produce zero settings")
+             && result;
 
     // test 4: mixed flags extract only settings portion
     settings = D_TEST_FLAGS_TO_SETTINGS(0x000F00FFu);
@@ -173,7 +183,8 @@ d_tests_options_flags_to_settings(
     result = D_TEST_CHECK_MSG(_suite,
                               "from_flags_mixed",
                               settings == 0x0Fu,
-                              "Mixed flags should extract only upper portion") && result;
+                              "Mixed flags should extract only upper portion")
+             && result;
 
     return result;
 }
@@ -203,7 +214,8 @@ d_tests_options_flag_roundtrip(
     result = D_TEST_CHECK_MSG(_suite,
                               "roundtrip_push_fail",
                               recovered == original,
-                              "STACK_PUSH_FAIL should survive round-trip") && result;
+                              "STACK_PUSH_FAIL should survive round-trip")
+             && result;
 
     // test 2: STACK_PUSH_PASS round-trip
     original  = D_TEST_SETTINGS_FLAG_STACK_PUSH_PASS;
@@ -213,7 +225,8 @@ d_tests_options_flag_roundtrip(
     result = D_TEST_CHECK_MSG(_suite,
                               "roundtrip_push_pass",
                               recovered == original,
-                              "STACK_PUSH_PASS should survive round-trip") && result;
+                              "STACK_PUSH_PASS should survive round-trip")
+             && result;
 
     // test 3: all settings combined round-trip
     original  = D_TEST_SETTINGS_FLAG_STACK_PUSH_FAIL    |
@@ -226,7 +239,8 @@ d_tests_options_flag_roundtrip(
     result = D_TEST_CHECK_MSG(_suite,
                               "roundtrip_all_settings",
                               recovered == original,
-                              "All settings combined should survive round-trip") && result;
+                              "All settings combined should survive round-trip")
+             && result;
 
     return result;
 }

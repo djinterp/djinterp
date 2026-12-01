@@ -121,11 +121,11 @@ TABLE OF CONTENTS
 
 // std
 // c
-#include <stddef.h>
-#include <stdint.h>
+#include <stddef.h>  // offsetof
+#include <stdint.h>  // unused here
 // djinterp
-#include "../../djinterp.h"
-#include "../../../config/c/modules/test/cfg_test_object.h"   // D_INTERNAL_TEST_OBJECT_*
+#include "../../djinterp.h"          // framework root
+#include "../../../config/c/modules/test/cfg_test_object.h"  // D_INTERNAL_TEST_OBJECT_*
 #include "test_common.h"             // status, type_id, callable_id
 
 
@@ -239,8 +239,8 @@ struct dj_test_object
 // Equal in every member to what d_test_object_init produces.
 #define D_TEST_OBJECT_INIT                                                     \
 {                                                                              \
-    (dj_test_status)D_TEST_STATUS_PENDING, (dj_test_type_id)0,                   \
-    (dj_test_callable_id)0                                                      \
+    (dj_test_status)D_TEST_STATUS_PENDING, (dj_test_type_id)0,                 \
+    (dj_test_callable_id)0                                                     \
 }
 
 

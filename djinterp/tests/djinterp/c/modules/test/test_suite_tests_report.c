@@ -170,12 +170,14 @@ d_tests_test_suite_table_format(void)
 
     D_TEST_REQUIRE(report != NULL);
     D_TEST_REQUIRE(d_tests_test_suite_contains(report,
-                                               "\n|-- results table (mod) --|\n"));
-    D_TEST_REQUIRE(d_tests_test_suite_contains(report,
-                                               "| RESULT | # | TEST  | DESCRIPTION |\n"
-                                               "|----------------------------------|\n"
-                                               "| PASS   | 1 | alpha | first       |\n"
-                                               "| FAIL   | 2 | b     |             |\n"));
+                                               "\n|-- results "
+                                               "table (mod) --|\n"));
+    D_TEST_REQUIRE(d_tests_test_suite_contains(
+        report,
+        "| RESULT | # | TEST  | DESCRIPTION |\n"
+        "|----------------------------------|\n"
+        "| PASS   | 1 | alpha | first       |\n"
+        "| FAIL   | 2 | b     |             |\n"));
     free(report);
 
     return true;

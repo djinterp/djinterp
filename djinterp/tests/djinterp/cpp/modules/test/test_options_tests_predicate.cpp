@@ -18,7 +18,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_options_tests.hpp"
+#include "test_options_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -32,7 +32,8 @@ bool tests_pred_default_any()
     dt::DTestPredicate p;
 
     ok = D_TO_CHECK(p.evaluate(make_ctx("anything"))) && ok;
-    ok = D_TO_CHECK(p.evaluate(make_ctx()))           && ok;   // even the empty context
+    // even the empty context
+    ok = D_TO_CHECK(p.evaluate(make_ctx()))           && ok;
 
     return ok;
 }
@@ -58,7 +59,8 @@ bool tests_pred_name_eq()
 
     ok = D_TO_CHECK( p.evaluate(make_ctx("login")))      && ok;
     ok = D_TO_CHECK(!p.evaluate(make_ctx("logout")))     && ok;
-    ok = D_TO_CHECK(!p.evaluate(make_ctx("login_test"))) && ok;   // exact, not prefix
+    // exact, not prefix
+    ok = D_TO_CHECK(!p.evaluate(make_ctx("login_test"))) && ok;
 
     return ok;
 }
@@ -73,7 +75,8 @@ bool tests_pred_name_contains()
     ok = D_TO_CHECK( p.evaluate(make_ctx("perf_suite"))) && ok;
     ok = D_TO_CHECK( p.evaluate(make_ctx("my_perf")))    && ok;
     ok = D_TO_CHECK(!p.evaluate(make_ctx("speed")))      && ok;
-    ok = D_TO_CHECK( dt::match_name_contains("").evaluate(make_ctx("whatever"))) && ok;
+    ok = D_TO_CHECK( dt::match_name_contains("").evaluate(make_ctx("whatever")))
+         && ok;
 
     return ok;
 }
@@ -87,7 +90,8 @@ bool tests_pred_name_regex()
 
     ok = D_TO_CHECK( p.evaluate(make_ctx("test_42"))) && ok;
     ok = D_TO_CHECK(!p.evaluate(make_ctx("test_x")))  && ok;
-    ok = D_TO_CHECK( dt::match_name_regex("perf").evaluate(make_ctx("my_perf_run"))) && ok;
+    ok = D_TO_CHECK(
+        dt::match_name_regex("perf").evaluate(make_ctx("my_perf_run"))) && ok;
 
     return ok;
 }
@@ -112,8 +116,10 @@ bool tests_pred_status()
     bool ok = true;
     dt::DTestPredicate p = dt::match_status(dt::test_status::failed);
 
-    ok = D_TO_CHECK( p.evaluate(make_ctx("n", 0, dt::test_status::failed))) && ok;
-    ok = D_TO_CHECK(!p.evaluate(make_ctx("n", 0, dt::test_status::passed))) && ok;
+    ok = D_TO_CHECK( p.evaluate(make_ctx("n", 0, dt::test_status::failed)))
+         && ok;
+    ok = D_TO_CHECK(!p.evaluate(make_ctx("n", 0, dt::test_status::passed)))
+         && ok;
 
     return ok;
 }
@@ -127,10 +133,12 @@ bool tests_pred_tag()
     dt::match_context c = make_ctx("n");
     c.tags.push_back("fast");
     c.tags.push_back("smoke");
-    ok = D_TO_CHECK( dt::match_tag("smoke").evaluate(c)) && ok;   // present among several
+    // present among several
+    ok = D_TO_CHECK( dt::match_tag("smoke").evaluate(c)) && ok;
     ok = D_TO_CHECK(!dt::match_tag("slow").evaluate(c))  && ok;   // absent
 
-    ok = D_TO_CHECK(!dt::match_tag("fast").evaluate(make_ctx("n"))) && ok;   // no tags at all
+    // no tags at all
+    ok = D_TO_CHECK(!dt::match_tag("fast").evaluate(make_ctx("n"))) && ok;
 
     return ok;
 }
@@ -146,10 +154,17 @@ bool tests_pred_all_of()
     kids.push_back(dt::match_status(dt::test_status::passed));
     dt::DTestPredicate p = dt::match_all(kids);
 
-    ok = D_TO_CHECK( p.evaluate(make_ctx("perf_x", 0, dt::test_status::passed))) && ok;  // both
-    ok = D_TO_CHECK(!p.evaluate(make_ctx("perf_x", 0, dt::test_status::failed))) && ok;  // status miss
-    ok = D_TO_CHECK(!p.evaluate(make_ctx("other",  0, dt::test_status::passed))) && ok;  // name miss
-    ok = D_TO_CHECK( dt::match_all(std::vector<dt::DTestPredicate>()).evaluate(make_ctx("z"))) && ok;
+    // both
+    ok = D_TO_CHECK( p.evaluate(make_ctx("perf_x", 0, dt::test_status::passed)))
+         && ok;
+    // status miss
+    ok = D_TO_CHECK(!p.evaluate(make_ctx("perf_x", 0, dt::test_status::failed)))
+         && ok;
+    // name miss
+    ok = D_TO_CHECK(!p.evaluate(make_ctx("other",  0, dt::test_status::passed)))
+         && ok;
+    ok = D_TO_CHECK( dt::match_all(std::vector<dt::DTestPredicate>()).evaluate(
+        make_ctx("z"))) && ok;
 
     return ok;
 }
@@ -168,7 +183,8 @@ bool tests_pred_any_of()
     ok = D_TO_CHECK( p.evaluate(make_ctx("a"))) && ok;
     ok = D_TO_CHECK( p.evaluate(make_ctx("b"))) && ok;
     ok = D_TO_CHECK(!p.evaluate(make_ctx("c"))) && ok;
-    ok = D_TO_CHECK(!dt::match_any_of(std::vector<dt::DTestPredicate>()).evaluate(make_ctx("z"))) && ok;
+    ok = D_TO_CHECK(!dt::match_any_of(
+        std::vector<dt::DTestPredicate>()).evaluate(make_ctx("z"))) && ok;
 
     return ok;
 }
@@ -179,9 +195,14 @@ bool tests_pred_negate()
 {
     bool ok = true;
 
-    ok = D_TO_CHECK(!dt::match_not(dt::match_any()).evaluate(make_ctx("x")))  && ok;  // not true
-    ok = D_TO_CHECK( dt::match_not(dt::match_none()).evaluate(make_ctx("x"))) && ok;  // not false
-    ok = D_TO_CHECK( dt::match_not(dt::match_name("a")).evaluate(make_ctx("b"))) && ok;
+    // not true
+    ok = D_TO_CHECK(!dt::match_not(dt::match_any()).evaluate(make_ctx("x")))
+         && ok;
+    // not false
+    ok = D_TO_CHECK( dt::match_not(dt::match_none()).evaluate(make_ctx("x")))
+         && ok;
+    ok = D_TO_CHECK( dt::match_not(dt::match_name("a")).evaluate(make_ctx("b")))
+         && ok;
 
     dt::DTestPredicate neg;                       // negate with no child
     neg.kind = dt::DTestMatchKind::negate;
@@ -206,9 +227,11 @@ bool tests_pred_nested()
     dt::DTestPredicate p = dt::match_all(outer);
 
     // name login + not skipped -> inner true (name), outer conjunction true
-    ok = D_TO_CHECK( p.evaluate(make_ctx("login", 0, dt::test_status::passed)))  && ok;
+    ok = D_TO_CHECK( p.evaluate(make_ctx("login", 0, dt::test_status::passed)))
+         && ok;
     // name login but skipped -> not(skipped) false -> whole false
-    ok = D_TO_CHECK(!p.evaluate(make_ctx("login", 0, dt::test_status::skipped))) && ok;
+    ok = D_TO_CHECK(!p.evaluate(make_ctx("login", 0, dt::test_status::skipped)))
+         && ok;
 
     // tag critical (name differs) + passed -> inner true (tag) -> whole true
     dt::match_context c = make_ctx("other", 0, dt::test_status::passed);
@@ -216,7 +239,8 @@ bool tests_pred_nested()
     ok = D_TO_CHECK( p.evaluate(c)) && ok;
 
     // neither name nor tag -> inner false -> whole false
-    ok = D_TO_CHECK(!p.evaluate(make_ctx("other", 0, dt::test_status::passed))) && ok;
+    ok = D_TO_CHECK(!p.evaluate(make_ctx("other", 0, dt::test_status::passed)))
+         && ok;
 
     return ok;
 }

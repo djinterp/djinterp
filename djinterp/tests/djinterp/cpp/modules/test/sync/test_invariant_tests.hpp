@@ -45,20 +45,21 @@
 #define DJINTERP_TESTS_TEST_INVARIANT_TESTS_ 1
 
 // std
-#include <atomic>
-#include <chrono>
-#include <cstdio>
-#include <string>
-#include <thread>
-#include <vector>
+#include <atomic>  // std::atomic, std::memory_order_acquire
+#include <chrono>  // std::chrono::milliseconds
+#include <cstdio>  // std::printf
+#include <string>  // unused here
+#include <thread>  // std::this_thread::sleep_for
+#include <vector>  // unused here
 // djinterp
 // - (part 1) mode-gated includes ------------------------------------------
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../../inc/djinterp/cpp/modules/test/sync/test_invariant.hpp"                     // the header under test (normal)
+#include "../../../../../../inc/djinterp/cpp/modules/test/sync/test_invariant.hpp"  // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"        // module_spec + run_module (spec)
+#include "djinterp/cpp/modules/test/test_defaults.hpp"  // module_spec +
+                                                        // run_module (spec)
 #endif
 
 
@@ -267,7 +268,8 @@ dt::module_spec invariant_spec()
                 "lowering.",
                 {
                     { "tests_ireport_violation_defaults",
-                      "a default violation has an epoch stamp and empty detail.",
+                      "a default violation has an epoch stamp and "
+                      "empty detail.",
                       &tests_ireport_violation_defaults },
                     { "tests_ireport_violation_value_construct",
                       "the value ctor records the observation time and detail.",
@@ -284,8 +286,8 @@ dt::module_spec invariant_spec()
                       "a clean report lowers to a passing test object.",
                       &tests_ireport_to_test_object_pass },
                     { "tests_ireport_to_test_object_fail",
-                      "a violated report lowers to a failing test object with a "
-                      "distinct message.",
+                      "a violated report lowers to a failing test object with "
+                      "a distinct message.",
                       &tests_ireport_to_test_object_fail },
                     { "tests_ireport_to_test_object_custom_name",
                       "the supplied name reaches the object's metadata.",
@@ -302,7 +304,8 @@ dt::module_spec invariant_spec()
                       "report.",
                       &tests_imonitor_default_construct },
                     { "tests_imonitor_predicate_construct",
-                      "the predicate ctor binds a predicate usable immediately.",
+                      "the predicate ctor binds a predicate usable "
+                      "immediately.",
                       &tests_imonitor_predicate_construct },
                     { "tests_imonitor_check_now_without_predicate",
                       "check_now with no predicate reports success and records "
@@ -325,8 +328,8 @@ dt::module_spec invariant_spec()
                       "violation.",
                       &tests_imonitor_detail_provider },
                     { "tests_imonitor_detail_provider_throws",
-                      "a throwing detail provider leaves the violation recorded "
-                      "with empty detail.",
+                      "a throwing detail provider leaves the violation "
+                      "recorded with empty detail.",
                       &tests_imonitor_detail_provider_throws },
                     { "tests_imonitor_max_violations_recorded",
                       "the recorded-violation cap bounds stored violations but "

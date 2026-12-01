@@ -80,22 +80,25 @@ TABLE OF CONTENTS
 #define DJINTERP_TEST_CONTAINER_HPP 1
 
 // djinterp
-#include "../../../env/env.h"  // D_ENV_LANG_IS_CPP11_OR_HIGHER: this header's floor
+#include "../../../env/env.h"  // D_ENV_LANG_IS_CPP11_OR_HIGHER: this header's
+                               // floor
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 
 // std
-#include <cstddef>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // unused here
+#include <type_traits>  // unused here
+#include <utility>      // std::declval
 // djinterp
-#include "../../djinterp.hpp"
+#include "../../djinterp.hpp"           // framework root
 #include "../../meta/type_utility.hpp"  // clean_t
-#include "../../meta/type_traits.hpp"
-#include "../../meta/trait_detect.hpp"
-#include "./test_common.hpp"
-#include "./test_object.hpp"   // is_test_evaluable (folded in from test_object_traits; element protocol, section II)
+#include "../../meta/type_traits.hpp"   // unused here
+#include "../../meta/trait_detect.hpp"  // D_TYPE_TRAIT_HAS_TYPE
+#include "./test_common.hpp"            // unused here
+#include "./test_object.hpp"            // is_test_evaluable (folded in from
+                                        // test_object_traits; element protocol,
+                                        // section II)
 
 
 NS_DJINTERP

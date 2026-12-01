@@ -12,7 +12,7 @@
 *                                                            revised: 2026.11.09
 *******************************************************************************/
 // djinterp
-#include "test_report_runner_tests.hpp"
+#include "test_report_runner_tests.hpp"  // corresponding header
 
 // The whole translation unit is inert unless packaging is compiled in.  The
 // same guard fences this block's declarations and its spec rows in the suite

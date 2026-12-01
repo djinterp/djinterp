@@ -11,7 +11,7 @@
 *                                                            revised: 2026.09.20
 *******************************************************************************/
 
-#include "../../../../../inc/djinterp/c/modules/test/test_metadata.h"
+#include "../../../../../inc/djinterp/c/modules/test/test_metadata.h"  // corresponding header
 
 //   Nothing to compile when the module is off. The translation unit stays in
 // every KERNELS line rather than being dropped per-knob: a build system that

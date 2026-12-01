@@ -109,22 +109,29 @@ d_tests_test_common_name
 bool
 d_tests_test_common_name(void)
 {
-    D_TEST_REQUIRE(d_test_suite_str_equal(d_test_status_name(D_TEST_STATUS_PASSED),
+    D_TEST_REQUIRE(
+        d_test_suite_str_equal(d_test_status_name(D_TEST_STATUS_PASSED),
                                           "passed"));
-    D_TEST_REQUIRE(d_test_suite_str_equal(d_test_status_name(D_TEST_STATUS_FAILED),
+    D_TEST_REQUIRE(
+        d_test_suite_str_equal(d_test_status_name(D_TEST_STATUS_FAILED),
                                           "failed"));
-    D_TEST_REQUIRE(d_test_suite_str_equal(d_test_status_name(D_TEST_STATUS_SKIPPED),
+    D_TEST_REQUIRE(
+        d_test_suite_str_equal(d_test_status_name(D_TEST_STATUS_SKIPPED),
                                           "skipped"));
-    D_TEST_REQUIRE(d_test_suite_str_equal(d_test_status_name(D_TEST_STATUS_PENDING),
+    D_TEST_REQUIRE(
+        d_test_suite_str_equal(d_test_status_name(D_TEST_STATUS_PENDING),
                                           "pending"));
-    D_TEST_REQUIRE(d_test_suite_str_equal(d_test_status_name(D_TEST_STATUS_ERROR),
+    D_TEST_REQUIRE(
+        d_test_suite_str_equal(d_test_status_name(D_TEST_STATUS_ERROR),
                                           "error"));
 
     D_TEST_REQUIRE(d_test_suite_str_equal(d_test_status_name(-1),
                                           "unknown"));
-    D_TEST_REQUIRE(d_test_suite_str_equal(d_test_status_name(D_TEST_STATUS_COUNT),
+    D_TEST_REQUIRE(
+        d_test_suite_str_equal(d_test_status_name(D_TEST_STATUS_COUNT),
                                           "unknown"));
-    D_TEST_REQUIRE(d_test_suite_str_equal(d_test_status_name(D_TESTS_TEST_COMMON_WIDE),
+    D_TEST_REQUIRE(
+        d_test_suite_str_equal(d_test_status_name(D_TESTS_TEST_COMMON_WIDE),
                                           "unknown"));
 
     return true;

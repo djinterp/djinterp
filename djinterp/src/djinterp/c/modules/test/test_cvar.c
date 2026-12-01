@@ -17,7 +17,7 @@
 #include "../../../../../inc/djinterp/c/modules/test/test_cvar.h"  // corresponding header
 // djinterp
 #include "../../../../../inc/djinterp/c/container/registry/registry.h"  // d_registry_*
-#include "../../../../../inc/djinterp/c/meta/type_info.h"               // D_TYPE_INFO_*
+#include "../../../../../inc/djinterp/c/meta/type_info.h"       // D_TYPE_INFO_*
 
 
 //==============================================================================
@@ -88,7 +88,8 @@ static struct dj_test_registry_row g_test_registry_rows[] =
                                       D_TEST_REGISTRY_FLAG_IS_CONFIG,
                                       D_TYPE_INFO_BOOL,
                                       true,
-                                      "Whether custom configuration is enabled"),
+                                      "Whether custom "
+                                      "configuration is enabled"),
 
     D_INTERNAL_TEST_REGISTRY_ROW_PTR("custom-data",
                                      D_TEST_METADATA_CUSTOM_DATA,
@@ -144,7 +145,8 @@ static struct dj_test_registry_row g_test_registry_rows[] =
                                         D_TEST_REGISTRY_FLAG_IS_CONFIG,
                                         D_TYPE_INFO_SIZE_T,
                                         D_TEST_DEFAULT_MAX_FAILURES,
-                                        "Maximum failures before stopping (0 = unlimited)"),
+                                        "Maximum failures before stopping (0 "
+                                        "= unlimited)"),
 
     D_INTERNAL_TEST_REGISTRY_ROW_UINT16("max-indent",
                                         D_TEST_OPTIONS_INDENT_MAX_LEVEL,

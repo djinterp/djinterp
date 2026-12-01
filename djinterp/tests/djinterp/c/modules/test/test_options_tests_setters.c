@@ -52,14 +52,17 @@ d_tests_options_set_bool(
                               d_test_options_set_bool(config,
                                                       D_TEST_OPTIONS_SKIP,
                                                       true) == true,
-                              "set_bool should return true on success") && result;
+                              "set_bool should return true on success")
+             && result;
 
     // test 2: value persisted
     result = D_TEST_CHECK_MSG(_suite,
                               "set_bool_persisted",
                               d_test_options_get_bool(config,
-                                                      D_TEST_OPTIONS_SKIP) == true,
-                              "set_bool value should be retrievable via get_bool") && result;
+                                                      D_TEST_OPTIONS_SKIP)
+                                  == true,
+                              "set_bool value should be retrievable "
+                              "via get_bool") && result;
 
     // test 3: toggle back
     d_test_options_set_bool(config,
@@ -69,7 +72,8 @@ d_tests_options_set_bool(
     result = D_TEST_CHECK_MSG(_suite,
                               "set_bool_toggle",
                               d_test_options_get_bool(config,
-                                                      D_TEST_OPTIONS_SKIP) == false,
+                                                      D_TEST_OPTIONS_SKIP)
+                                  == false,
                               "set_bool should allow toggling value") && result;
 
     d_test_options_free(config);
@@ -110,24 +114,26 @@ d_tests_options_set_size_t(
     // test 1: set TIMEOUT_MS (size_t schema type)
     result = D_TEST_CHECK_MSG(_suite,
                               "set_size_t_timeout_success",
-                              d_test_options_set_size_t(config,
-                                                        D_TEST_OPTIONS_TIMEOUT_MS,
+                              d_test_options_set_size_t(
+                                  config, D_TEST_OPTIONS_TIMEOUT_MS,
                                                         2500) == true,
-                              "set_size_t should succeed for TIMEOUT_MS") && result;
+                              "set_size_t should succeed for TIMEOUT_MS")
+             && result;
 
     result = D_TEST_CHECK_MSG(_suite,
                               "set_size_t_timeout_value",
-                              d_test_options_get_size_t(config,
-                                                        D_TEST_OPTIONS_TIMEOUT_MS) == 2500,
+                              d_test_options_get_size_t(
+                                  config, D_TEST_OPTIONS_TIMEOUT_MS) == 2500,
                               "TIMEOUT_MS should reflect set value") && result;
 
     // test 2: set INDENT_MAX_LEVEL (uint16_t schema type)
     result = D_TEST_CHECK_MSG(_suite,
                               "set_size_t_indent_max_success",
-                              d_test_options_set_size_t(config,
-                                                        D_TEST_OPTIONS_INDENT_MAX_LEVEL,
+                              d_test_options_set_size_t(
+                                  config, D_TEST_OPTIONS_INDENT_MAX_LEVEL,
                                                         20) == true,
-                              "set_size_t should succeed for uint16_t key") && result;
+                              "set_size_t should succeed for uint16_t key")
+             && result;
 
     // test 3: set MAX_FAILURES
     d_test_options_set_size_t(config,
@@ -136,9 +142,10 @@ d_tests_options_set_size_t(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "set_size_t_max_failures",
-                              d_test_options_get_size_t(config,
-                                                        D_TEST_OPTIONS_MAX_FAILURES) == 100,
-                              "MAX_FAILURES should reflect set value") && result;
+                              d_test_options_get_size_t(
+                                  config, D_TEST_OPTIONS_MAX_FAILURES) == 100,
+                              "MAX_FAILURES should reflect set value")
+             && result;
 
     d_test_options_free(config);
 
@@ -180,13 +187,16 @@ d_tests_options_set_int32(
                               d_test_options_set_int32(config,
                                                        D_TEST_OPTIONS_PRIORITY,
                                                        10) == true,
-                              "set_int32 should succeed for positive value") && result;
+                              "set_int32 should succeed for positive value")
+             && result;
 
     result = D_TEST_CHECK_MSG(_suite,
                               "set_int32_positive_value",
                               d_test_options_get_int32(config,
-                                                       D_TEST_OPTIONS_PRIORITY) == 10,
-                              "PRIORITY should reflect positive set value") && result;
+                                                       D_TEST_OPTIONS_PRIORITY)
+                                  == 10,
+                              "PRIORITY should reflect positive set value")
+             && result;
 
     // test 2: negative value
     d_test_options_set_int32(config,
@@ -196,8 +206,10 @@ d_tests_options_set_int32(
     result = D_TEST_CHECK_MSG(_suite,
                               "set_int32_negative",
                               d_test_options_get_int32(config,
-                                                       D_TEST_OPTIONS_PRIORITY) == -99,
-                              "PRIORITY should reflect negative set value") && result;
+                                                       D_TEST_OPTIONS_PRIORITY)
+                                  == -99,
+                              "PRIORITY should reflect negative set value")
+             && result;
 
     // test 3: zero value
     d_test_options_set_int32(config,
@@ -207,8 +219,10 @@ d_tests_options_set_int32(
     result = D_TEST_CHECK_MSG(_suite,
                               "set_int32_zero",
                               d_test_options_get_int32(config,
-                                                       D_TEST_OPTIONS_PRIORITY) == 0,
-                              "PRIORITY should reflect zero set value") && result;
+                                                       D_TEST_OPTIONS_PRIORITY)
+                                  == 0,
+                              "PRIORITY should reflect zero set value")
+             && result;
 
     d_test_options_free(config);
 
@@ -246,15 +260,18 @@ d_tests_options_set_uint32(
     // test 1: MESSAGE_FLAGS modifies flags directly
     result = D_TEST_CHECK_MSG(_suite,
                               "set_uint32_msg_flags_success",
-                              d_test_options_set_uint32(config,
-                                                        D_TEST_OPTIONS_MESSAGE_FLAGS,
-                                                        D_TEST_MODE_VERBOSE) == true,
-                              "set_uint32 for MESSAGE_FLAGS should succeed") && result;
+                              d_test_options_set_uint32(
+                                  config, D_TEST_OPTIONS_MESSAGE_FLAGS,
+                                                        D_TEST_MODE_VERBOSE)
+                                  == true,
+                              "set_uint32 for MESSAGE_FLAGS should succeed")
+             && result;
 
     result = D_TEST_CHECK_MSG(_suite,
                               "set_uint32_msg_flags_direct",
                               config->flags == D_TEST_MODE_VERBOSE,
-                              "MESSAGE_FLAGS should modify config->flags directly") && result;
+                              "MESSAGE_FLAGS should modify "
+                              "config->flags directly") && result;
 
     d_test_options_free(config);
 
@@ -293,10 +310,11 @@ d_tests_options_set_string(
     // test 1: set INDENT_STR
     result = D_TEST_CHECK_MSG(_suite,
                               "set_string_indent_success",
-                              d_test_options_set_string(config,
-                                                        D_TEST_OPTIONS_INDENT_STR,
+                              d_test_options_set_string(
+                                  config, D_TEST_OPTIONS_INDENT_STR,
                                                         "    ") == true,
-                              "set_string should succeed for INDENT_STR") && result;
+                              "set_string should succeed for INDENT_STR")
+             && result;
 
     // test 2: value is retrievable
     const char* indent = d_test_options_get_string(config,
@@ -305,7 +323,8 @@ d_tests_options_set_string(
     result = D_TEST_CHECK_MSG(_suite,
                               "set_string_indent_retrievable",
                               indent != NULL,
-                              "Overridden indent should be retrievable") && result;
+                              "Overridden indent should be retrievable")
+             && result;
 
     // test 3: rejects non-string key
     result = D_TEST_CHECK_MSG(_suite,
@@ -313,7 +332,8 @@ d_tests_options_set_string(
                               d_test_options_set_string(config,
                                                         D_TEST_OPTIONS_ENABLED,
                                                         "invalid") == false,
-                              "set_string should reject non-string key") && result;
+                              "set_string should reject non-string key")
+             && result;
 
     d_test_options_free(config);
 
@@ -360,8 +380,10 @@ d_tests_options_set_ptr(
     result = D_TEST_CHECK_MSG(_suite,
                               "set_ptr_value",
                               d_test_options_get_ptr(config,
-                                                     D_TEST_OPTIONS_INDENT_STR) == &dummy,
-                              "get_ptr should return the set pointer") && result;
+                                                     D_TEST_OPTIONS_INDENT_STR)
+                                  == &dummy,
+                              "get_ptr should return the set pointer")
+             && result;
 
     // test 2: set NULL pointer
     d_test_options_set_ptr(config,
@@ -371,8 +393,10 @@ d_tests_options_set_ptr(
     result = D_TEST_CHECK_MSG(_suite,
                               "set_ptr_null",
                               d_test_options_get_ptr(config,
-                                                     D_TEST_OPTIONS_INDENT_STR) == NULL,
-                              "get_ptr should return NULL after setting NULL") && result;
+                                                     D_TEST_OPTIONS_INDENT_STR)
+                                  == NULL,
+                              "get_ptr should return NULL after setting NULL")
+             && result;
 
     d_test_options_free(config);
 
@@ -404,8 +428,8 @@ d_tests_options_set_null_config(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "set_null_size_t",
-                              d_test_options_set_size_t(NULL,
-                                                        D_TEST_OPTIONS_TIMEOUT_MS,
+                              d_test_options_set_size_t(
+                                  NULL, D_TEST_OPTIONS_TIMEOUT_MS,
                                                         1) == false,
                               "set_size_t(NULL) should return false") && result;
 
@@ -418,15 +442,15 @@ d_tests_options_set_null_config(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "set_null_uint32",
-                              d_test_options_set_uint32(NULL,
-                                                        D_TEST_OPTIONS_MESSAGE_FLAGS,
+                              d_test_options_set_uint32(
+                                  NULL, D_TEST_OPTIONS_MESSAGE_FLAGS,
                                                         1) == false,
                               "set_uint32(NULL) should return false") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
                               "set_null_string",
-                              d_test_options_set_string(NULL,
-                                                        D_TEST_OPTIONS_INDENT_STR,
+                              d_test_options_set_string(
+                                  NULL, D_TEST_OPTIONS_INDENT_STR,
                                                         "x") == false,
                               "set_string(NULL) should return false") && result;
 

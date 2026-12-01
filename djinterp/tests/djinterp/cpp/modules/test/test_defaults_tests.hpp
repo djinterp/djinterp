@@ -19,11 +19,12 @@
 *   - test_defaults_tests_factories.cpp   -> V/VI  identity helpers + factories
 *   - test_defaults_tests_authoring.cpp   -> spec aggregates, status_for,
 *                                              DUnitTestTally, status_word
-*   - test_defaults_tests_integration.cpp -> integration tier: build_enriched_tree
-*                                              / drive_report / run_module / run_suite,
-*                                              observed on the real test_tree and
-*                                              report_builder (rb.report() model +
-*                                              exit codes)
+*   - test_defaults_tests_integration.cpp -> integration tier:
+*     build_enriched_tree
+*                                              / drive_report / run_module /
+*                                              run_suite, observed on the real
+*                                              test_tree and report_builder
+*                                              (rb.report() model + exit codes)
 *
 *   Tests live, flat, in djinterp::testing; the authoring surface lives in
 * djinterp::test.
@@ -39,16 +40,17 @@
 #define DJINTERP_TEST_DEFAULTS_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <cstdio>
-#include <string>
-#include <vector>
+#include <cstddef>  // unused here
+#include <cstdio>   // std::printf
+#include <string>   // unused here
+#include <vector>   // unused here
 // djinterp
-// djinterp  - framework header first, then the header under test.  test_defaults.hpp
-// is BOTH the header under test (normal mode) AND the authoring surface that
-// supplies module_spec / run_module (spec mode), so it is included in both modes.
-#include <djinterp/cpp/djinterp.hpp>
-#include <djinterp/cpp/modules/test/test_defaults.hpp>
+// djinterp  - framework header first, then the header under test.
+// test_defaults.hpp is BOTH the header under test (normal mode) AND the
+// authoring surface that supplies module_spec / run_module (spec mode), so it
+// is included in both modes.
+#include <djinterp/cpp/djinterp.hpp>                    // framework root
+#include <djinterp/cpp/modules/test/test_defaults.hpp>  // the header under test
 
 
 NS_DJINTERP
@@ -158,7 +160,8 @@ bool tests_authoring_tally_pass_rate();
 
 bool tests_authoring_status_word();
 
-// integration tier (build_enriched_tree / drive_report / run_module / run_suite)
+// integration tier (build_enriched_tree / drive_report / run_module /
+// run_suite)
 bool tests_integration_tree_shape();
 
 bool tests_integration_tree_kinds();
@@ -195,9 +198,9 @@ dt::module_spec defaults_spec()
     return dt::module_spec{
         "test_defaults",
         "test_defaults.hpp - the top-level authoring surface: the sorted "
-        "tag-metadata helpers, the six kind constants and default kind set with "
-        "its resolved queries, the identity helpers and object factories, the "
-        "authoring aggregates / status_for / tally / status_word, and the "
+        "tag-metadata helpers, the six kind constants and default kind set "
+        "with its resolved queries, the identity helpers and object factories, "
+        "the authoring aggregates / status_for / tally / status_word, and the "
         "integration tier (build_enriched_tree / drive_report / run_module / "
         "run_suite).",
         {
@@ -205,11 +208,21 @@ dt::module_spec defaults_spec()
                 "metadata",
                 "The sorted tag-metadata helpers: insert / contains / remove.",
                 {
-                    { "tests_metadata_insert_sorted",      "metadata_insert keeps the tag list sorted and de-duplicated", &tests_metadata_insert_sorted },
-                    { "tests_metadata_insert_duplicate",   "inserting an existing tag is a no-op (no duplicate)", &tests_metadata_insert_duplicate },
-                    { "tests_metadata_contains",           "metadata_contains reports whether a tag is present", &tests_metadata_contains },
-                    { "tests_metadata_remove",             "metadata_remove erases a present tag and reports whether it removed anything", &tests_metadata_remove },
-                    { "tests_metadata_interleaved_order",  "interleaved inserts still yield a fully sorted tag list", &tests_metadata_interleaved_order },
+                    { "tests_metadata_insert_sorted",
+                      "metadata_insert keeps the tag list sorted and "
+                      "de-duplicated", &tests_metadata_insert_sorted },
+                    { "tests_metadata_insert_duplicate",
+                      "inserting an existing tag is a no-op (no duplicate)",
+                      &tests_metadata_insert_duplicate },
+                    { "tests_metadata_contains",
+                      "metadata_contains reports whether a tag is present",
+                      &tests_metadata_contains },
+                    { "tests_metadata_remove",
+                      "metadata_remove erases a present tag and reports "
+                      "whether it removed anything", &tests_metadata_remove },
+                    { "tests_metadata_interleaved_order",
+                      "interleaved inserts still yield a fully sorted tag list",
+                      &tests_metadata_interleaved_order },
                 }
             },
             dt::block_spec{
@@ -217,27 +230,57 @@ dt::module_spec defaults_spec()
                 "The six kind constants, the back-compat aliases, and "
                 "default_test_kinds with its resolved queries.",
                 {
-                    { "tests_kinds_constant_values",     "the six kind constants carry their documented id values", &tests_kinds_constant_values },
-                    { "tests_kinds_aliases",             "the back-compat kind aliases resolve to their canonical constants", &tests_kinds_aliases },
-                    { "tests_kinds_default_set_size",    "default_test_kinds holds exactly the built-in kinds", &tests_kinds_default_set_size },
-                    { "tests_kinds_default_ranks",       "each default kind carries the hierarchy rank the taxonomy requires", &tests_kinds_default_ranks },
-                    { "tests_kinds_default_leaf_flags",  "the leaf flags mark assert and test_fn as leaves, the rest interior", &tests_kinds_default_leaf_flags },
-                    { "tests_kinds_default_names",       "each default kind resolves to its documented name", &tests_kinds_default_names },
-                    { "tests_kinds_default_options_null","the default kinds carry no per-kind option set (all null)", &tests_kinds_default_options_null },
+                    { "tests_kinds_constant_values",
+                      "the six kind constants carry their documented id values",
+                      &tests_kinds_constant_values },
+                    { "tests_kinds_aliases",
+                      "the back-compat kind aliases resolve to their "
+                      "canonical constants", &tests_kinds_aliases },
+                    { "tests_kinds_default_set_size",
+                      "default_test_kinds holds exactly the built-in kinds",
+                      &tests_kinds_default_set_size },
+                    { "tests_kinds_default_ranks",
+                      "each default kind carries the hierarchy rank the "
+                      "taxonomy requires", &tests_kinds_default_ranks },
+                    { "tests_kinds_default_leaf_flags",
+                      "the leaf flags mark assert and test_fn as leaves, the "
+                      "rest interior", &tests_kinds_default_leaf_flags },
+                    { "tests_kinds_default_names",
+                      "each default kind resolves to its documented name",
+                      &tests_kinds_default_names },
+                    { "tests_kinds_default_options_null",
+                      "the default kinds carry no per-kind option "
+                      "set (all null)", &tests_kinds_default_options_null },
                 }
             },
             dt::block_spec{
                 "factories",
-                "The identity helpers (set_identity / node_name / node_descriptor) "
-                "and the object factories.",
+                "The identity helpers (set_identity / node_name / "
+                "node_descriptor) and the object factories.",
                 {
-                    { "tests_factory_set_identity",         "set_identity stores a node's name and descriptor in its metadata", &tests_factory_set_identity },
-                    { "tests_factory_node_readers",         "node_name / node_descriptor return empty for a node with no identity set", &tests_factory_node_readers },
-                    { "tests_factory_make_assert",          "make_assert builds an assert leaf with the evaluated verdict", &tests_factory_make_assert },
-                    { "tests_factory_make_assert_messages", "make_assert records the pass / fail messages in metadata", &tests_factory_make_assert_messages },
-                    { "tests_factory_make_test_fn",         "make_test_fn builds a test_fn leaf with the evaluated verdict", &tests_factory_make_test_fn },
-                    { "tests_factory_interior_nodes",       "the interior factories (unit_test / block / module / suite) build pending grouping nodes", &tests_factory_interior_nodes },
-                    { "tests_factory_leaf_verdicts",        "a leaf's verdict follows the boolean it was built from", &tests_factory_leaf_verdicts },
+                    { "tests_factory_set_identity",
+                      "set_identity stores a node's name and descriptor in "
+                      "its metadata", &tests_factory_set_identity },
+                    { "tests_factory_node_readers",
+                      "node_name / node_descriptor return empty for a node "
+                      "with no identity set", &tests_factory_node_readers },
+                    { "tests_factory_make_assert",
+                      "make_assert builds an assert leaf with the "
+                      "evaluated verdict", &tests_factory_make_assert },
+                    { "tests_factory_make_assert_messages",
+                      "make_assert records the pass / fail "
+                      "messages in metadata",
+                      &tests_factory_make_assert_messages },
+                    { "tests_factory_make_test_fn",
+                      "make_test_fn builds a test_fn leaf with the "
+                      "evaluated verdict", &tests_factory_make_test_fn },
+                    { "tests_factory_interior_nodes",
+                      "the interior factories (unit_test / block / module / "
+                      "suite) build pending grouping nodes",
+                      &tests_factory_interior_nodes },
+                    { "tests_factory_leaf_verdicts",
+                      "a leaf's verdict follows the boolean it was built from",
+                      &tests_factory_leaf_verdicts },
                 }
             },
             dt::block_spec{
@@ -245,29 +288,68 @@ dt::module_spec defaults_spec()
                 "The authoring aggregates, status_for, the unit_test_tally "
                 "roll-up, and status_word.",
                 {
-                    { "tests_authoring_spec_shape",     "the authoring aggregates (test_spec / block_spec / module_spec) store their name / descriptor / children", &tests_authoring_spec_shape },
-                    { "tests_authoring_status_for",     "status_for maps a boolean to passed / failed", &tests_authoring_status_for },
-                    { "tests_authoring_tally_default",  "a default unit_test_tally starts at all zeros", &tests_authoring_tally_default },
-                    { "tests_authoring_tally_pass_rate","unit_test_tally::pass_rate is the passed/total percentage", &tests_authoring_tally_pass_rate },
-                    { "tests_authoring_status_word",    "status_word maps each status to its lowercase word", &tests_authoring_status_word },
+                    { "tests_authoring_spec_shape",
+                      "the authoring aggregates (test_spec / block_spec / "
+                      "module_spec) store their name / descriptor / children",
+                      &tests_authoring_spec_shape },
+                    { "tests_authoring_status_for",
+                      "status_for maps a boolean to passed / failed",
+                      &tests_authoring_status_for },
+                    { "tests_authoring_tally_default",
+                      "a default unit_test_tally starts at all zeros",
+                      &tests_authoring_tally_default },
+                    { "tests_authoring_tally_pass_rate",
+                      "unit_test_tally::pass_rate is the "
+                      "passed/total percentage",
+                      &tests_authoring_tally_pass_rate },
+                    { "tests_authoring_status_word",
+                      "status_word maps each status to its lowercase word",
+                      &tests_authoring_status_word },
                 }
             },
             dt::block_spec{
                 "integration",
-                "The integration tier: the six-kind tree build, drive_report, and "
-                "the run_module / run_suite entry points.",
+                "The integration tier: the six-kind tree build, drive_report, "
+                "and the run_module / run_suite entry points.",
                 {
-                    { "tests_integration_tree_shape",          "build_enriched_tree lowers a spec into the six-kind tree with the expected node count", &tests_integration_tree_shape },
-                    { "tests_integration_tree_kinds",          "the enriched tree carries one node of each structural kind for a single module", &tests_integration_tree_kinds },
-                    { "tests_integration_tree_all_pass",       "an all-passing spec builds a tree whose leaves all pass", &tests_integration_tree_all_pass },
-                    { "tests_integration_tree_all_fail",       "an all-failing spec builds a tree whose leaves all fail", &tests_integration_tree_all_fail },
-                    { "tests_integration_tree_multi_module",   "a multi-module spec builds one module subtree per module", &tests_integration_tree_multi_module },
-                    { "tests_integration_drive_report",        "drive_report projects a spec onto a report_builder, one check per test", &tests_integration_drive_report },
-                    { "tests_integration_drive_report_events", "drive_report projects module / unit / check into the report model in order", &tests_integration_drive_report_events },
-                    { "tests_integration_run_module_pass",     "run_module returns exit code 0 for an all-passing module", &tests_integration_run_module_pass },
-                    { "tests_integration_run_module_fail",     "run_module returns exit code 1 when a check fails", &tests_integration_run_module_fail },
-                    { "tests_integration_run_suite",           "run_suite drives every module and returns the aggregate exit code", &tests_integration_run_suite },
-                    { "tests_integration_describe_summary",    "describe_tree / tree_summary report the pass / fail roll-up", &tests_integration_describe_summary },
+                    { "tests_integration_tree_shape",
+                      "build_enriched_tree lowers a spec into the six-kind "
+                      "tree with the expected node count",
+                      &tests_integration_tree_shape },
+                    { "tests_integration_tree_kinds",
+                      "the enriched tree carries one node of each structural "
+                      "kind for a single module",
+                      &tests_integration_tree_kinds },
+                    { "tests_integration_tree_all_pass",
+                      "an all-passing spec builds a tree whose leaves all pass",
+                      &tests_integration_tree_all_pass },
+                    { "tests_integration_tree_all_fail",
+                      "an all-failing spec builds a tree whose leaves all fail",
+                      &tests_integration_tree_all_fail },
+                    { "tests_integration_tree_multi_module",
+                      "a multi-module spec builds one module "
+                      "subtree per module",
+                      &tests_integration_tree_multi_module },
+                    { "tests_integration_drive_report",
+                      "drive_report projects a spec onto a report_builder, one "
+                      "check per test", &tests_integration_drive_report },
+                    { "tests_integration_drive_report_events",
+                      "drive_report projects module / unit / check into the "
+                      "report model in order",
+                      &tests_integration_drive_report_events },
+                    { "tests_integration_run_module_pass",
+                      "run_module returns exit code 0 for an "
+                      "all-passing module",
+                      &tests_integration_run_module_pass },
+                    { "tests_integration_run_module_fail",
+                      "run_module returns exit code 1 when a check fails",
+                      &tests_integration_run_module_fail },
+                    { "tests_integration_run_suite",
+                      "run_suite drives every module and returns the "
+                      "aggregate exit code", &tests_integration_run_suite },
+                    { "tests_integration_describe_summary",
+                      "describe_tree / tree_summary report the pass / "
+                      "fail roll-up", &tests_integration_describe_summary },
                 }
             },
         }

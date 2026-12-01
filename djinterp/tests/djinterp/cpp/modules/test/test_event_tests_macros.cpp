@@ -11,12 +11,13 @@
 *     1. Shape.  D_TEST_EVENT carries the node ("matching the built-in lifecycle
 *        shape"); D_TEST_EVENT_MSG carries node + message ("matching the
 *        DOnTestError shape"); D_TEST_EVENT_X carries the node followed by
-*        caller-specified extra domains.  Those are not merely "similar" shapes -
-*        the tests assert they are the same types as the built-ins' payloads.
+*        caller-specified extra domains.  Those are not merely "similar" shapes
+*        - the tests assert they are the same types as the built-ins' payloads.
 *     2. Namespace-agnosticism.  The macros refer to the node by its fully
 *        qualified name, so a custom tag may be declared in the user's own
 *        namespace, at global scope, or alongside the built-ins in
-*        djinterp::test.  All three are exercised below - a tag declared in each.
+*        djinterp::test.  All three are exercised below - a tag declared in
+*        each.
 *     3. Identity.  A custom tag is a new summand: distinct from every built-in
 *        and from every other custom tag, even when the payload shape is
 *        identical.
@@ -32,18 +33,19 @@
 *******************************************************************************/
 
 // std
-#include <cstring>
-#include <tuple>
-#include <type_traits>
+#include <cstring>      // std::strcmp
+#include <tuple>        // std::tuple, std::tuple_element
+#include <type_traits>  // std::is_same
 // djinterp
-#include "test_event_tests.hpp"
+#include "test_event_tests.hpp"  // corresponding header
 
 
 // ---------------------------------------------------------------------------
 //   CUSTOM TAGS, DECLARED IN THREE DIFFERENT SCOPES
 //
 //   This is the namespace-agnosticism claim, made structurally: if the macros
-// did not fully qualify the node type, at most one of these three would compile.
+// did not fully qualify the node type, at most one of these three would
+// compile.
 // ---------------------------------------------------------------------------
 
 // (a) a user's own namespace, outside djinterp entirely - the documented case
@@ -88,7 +90,8 @@ bool tests_event_d_test_event_declares_a_node_tag()
 // tests_event_d_test_event_matches_the_builtin_lifecycle_shape
 //   the header says D_TEST_EVENT matches "the built-in lifecycle shape".  Not
 // approximately - the payload type is the SAME type as the node tags'.  So a
-// listener written against DOnTestFailed can be bound to a custom tag unchanged.
+// listener written against DOnTestFailed can be bound to a custom tag
+// unchanged.
 bool tests_event_d_test_event_matches_the_builtin_lifecycle_shape()
 {
     D_TE_CHECK((std::is_same<payload_of<myproj::DOnFlakyRetry>,
@@ -134,8 +137,10 @@ bool tests_event_d_test_event_x_appends_one_extra_domain()
     D_TE_CHECK(::djinterp::event_traits<myproj::DOnRetry>::arity == 2u);
 
     // the node is element 0, the extra domain element 1
-    using p0 = typename std::tuple_element<0, payload_of<myproj::DOnRetry> >::type;
-    using p1 = typename std::tuple_element<1, payload_of<myproj::DOnRetry> >::type;
+    using p0 =
+        typename std::tuple_element<0, payload_of<myproj::DOnRetry> >::type;
+    using p1 =
+        typename std::tuple_element<1, payload_of<myproj::DOnRetry> >::type;
 
     D_TE_CHECK((std::is_same<p0, const dt::basic_test*>::value));
     D_TE_CHECK((std::is_same<p1, int>::value));
@@ -178,7 +183,8 @@ bool tests_event_custom_tags_give_their_declared_names()
 
     // the name is the declared literal, so neither the identifier nor the
     // qualified name leaks into it
-    D_TE_CHECK(std::strcmp(myproj::DOnFlakyRetry::name(), "DOnFlakyRetry") != 0);
+    D_TE_CHECK(std::strcmp(myproj::DOnFlakyRetry::name(), "DOnFlakyRetry")
+               != 0);
     D_TE_CHECK(std::strcmp(myproj::DOnFlakyRetry::name(),
                            "myproj::DOnFlakyRetry") != 0);
 
@@ -192,10 +198,14 @@ bool tests_event_custom_tags_give_their_declared_names()
 // true because they are different types.
 bool tests_event_custom_tags_are_distinct_from_builtins()
 {
-    D_TE_CHECK(!(std::is_same<myproj::DOnFlakyRetry, dt::DOnTestFailed>::value));
-    D_TE_CHECK(!(std::is_same<myproj::DOnFlakyRetry, dt::DOnTestPassed>::value));
-    D_TE_CHECK(!(std::is_same<myproj::DOnSoftWarning, dt::DOnTestError>::value));
-    D_TE_CHECK(!(std::is_same<dt::DOnAlongsideBuiltin, dt::DOnTestStart>::value));
+    D_TE_CHECK(
+        !(std::is_same<myproj::DOnFlakyRetry, dt::DOnTestFailed>::value));
+    D_TE_CHECK(
+        !(std::is_same<myproj::DOnFlakyRetry, dt::DOnTestPassed>::value));
+    D_TE_CHECK(
+        !(std::is_same<myproj::DOnSoftWarning, dt::DOnTestError>::value));
+    D_TE_CHECK(
+        !(std::is_same<dt::DOnAlongsideBuiltin, dt::DOnTestStart>::value));
 
     // ...even though the payloads are identical types
     D_TE_CHECK((std::is_same<payload_of<myproj::DOnFlakyRetry>,
@@ -208,10 +218,12 @@ bool tests_event_custom_tags_are_distinct_from_builtins()
 // tests_event_custom_tags_are_distinct_from_each_other
 bool tests_event_custom_tags_are_distinct_from_each_other()
 {
-    D_TE_CHECK(!(std::is_same<myproj::DOnFlakyRetry, myproj::DOnSoftWarning>::value));
-    D_TE_CHECK(!(std::is_same<myproj::DOnRetry,       myproj::DOnBudget>::value));
+    D_TE_CHECK(
+        !(std::is_same<myproj::DOnFlakyRetry, myproj::DOnSoftWarning>::value));
+    D_TE_CHECK(!(std::is_same<myproj::DOnRetry,     myproj::DOnBudget>::value));
     D_TE_CHECK(!(std::is_same<myproj::DOnFlakyRetry, ::DOnGlobalProbe>::value));
-    D_TE_CHECK(!(std::is_same<::DOnGlobalProbe, dt::DOnAlongsideBuiltin>::value));
+    D_TE_CHECK(
+        !(std::is_same<::DOnGlobalProbe, dt::DOnAlongsideBuiltin>::value));
 
     // same macro, same payload, three scopes -> three distinct types
     D_TE_CHECK((std::is_same<payload_of<myproj::DOnFlakyRetry>,
@@ -225,15 +237,19 @@ bool tests_event_custom_tags_are_distinct_from_each_other()
 
 // tests_event_macros_are_namespace_agnostic
 //   the claim made structurally: tags declared in a user namespace, at global
-// scope, and inside djinterp::test all resolve their node type correctly and are
-// all well-formed events.  (If the macros did not fully qualify basic_test, the
-// global-scope and myproj declarations at the top of this file would not have
-// compiled at all - so reaching this line is already most of the proof.)
+// scope, and inside djinterp::test all resolve their node type correctly and
+// are all well-formed events.  (If the macros did not fully qualify basic_test,
+// the global-scope and myproj declarations at the top of this file would not
+// have compiled at all - so reaching this line is already most of the proof.)
 bool tests_event_macros_are_namespace_agnostic()
 {
-    D_TE_CHECK((std::is_same<payload_of<myproj::DOnFlakyRetry>,      DNodePayload>::value));
-    D_TE_CHECK((std::is_same<payload_of< ::DOnGlobalProbe>,          DNodePayload>::value));
-    D_TE_CHECK((std::is_same<payload_of<dt::DOnAlongsideBuiltin>,    DNodePayload>::value));
+    D_TE_CHECK(
+        (std::is_same<payload_of<myproj::DOnFlakyRetry>, DNodePayload>::value));
+    D_TE_CHECK(
+        (std::is_same<payload_of< ::DOnGlobalProbe>,     DNodePayload>::value));
+    D_TE_CHECK((
+        std::is_same<payload_of<dt::DOnAlongsideBuiltin>,
+                     DNodePayload>::value));
 
     return true;
 }

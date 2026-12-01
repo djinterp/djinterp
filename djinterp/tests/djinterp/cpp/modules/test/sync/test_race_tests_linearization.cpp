@@ -12,11 +12,11 @@
 *******************************************************************************/
 
 // std
-#include <string>
-#include <thread>
-#include <vector>
+#include <string>  // std::string
+#include <thread>  // std::thread
+#include <vector>  // std::vector
 // djinterp
-#include "test_race_tests.hpp"
+#include "test_race_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

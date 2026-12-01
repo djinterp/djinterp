@@ -24,20 +24,21 @@
 #define DJINTERP_TESTS_TEST_SYNC_TESTS_ 1
 
 // std
-#include <atomic>
-#include <chrono>
-#include <cstdio>
-#include <string>
-#include <thread>
-#include <vector>
+#include <atomic>  // unused here
+#include <chrono>  // std::chrono::milliseconds
+#include <cstdio>  // std::printf
+#include <string>  // unused here
+#include <thread>  // unused here
+#include <vector>  // unused here
 // djinterp
 // - (part 1) mode-gated includes ------------------------------------------
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../../inc/djinterp/cpp/modules/test/sync/test_sync.hpp"                          // the header under test (normal)
+#include "../../../../../../inc/djinterp/cpp/modules/test/sync/test_sync.hpp"  // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"        // module_spec + run_module (spec)
+#include "djinterp/cpp/modules/test/test_defaults.hpp"  // module_spec +
+                                                        // run_module (spec)
 #endif
 
 
@@ -75,7 +76,8 @@ bool hy_check(
 //   fixtures: canonical short timeout for negative (timeout) waits and a
 // generous budget for positive coordination.  Kept small so the suite runs
 // fast while remaining robust on a loaded machine.
-inline std::chrono::milliseconds hy_short()  { return std::chrono::milliseconds(20); }
+inline std::chrono::milliseconds hy_short()  {
+    return std::chrono::milliseconds(20); }
 inline std::chrono::seconds      hy_settle() { return std::chrono::seconds(2); }
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
@@ -227,15 +229,15 @@ dt::module_spec sync_spec()
                       "arrival_count accumulates across count_down calls.",
                       &tests_latch_arrival_count_tracks },
                     { "tests_latch_arrive_and_wait_single",
-                      "arrive_and_wait on a 1-count latch opens it and does not "
-                      "block.",
+                      "arrive_and_wait on a 1-count latch opens it and does "
+                      "not block.",
                       &tests_latch_arrive_and_wait_single },
                     { "tests_latch_is_open_alias",
                       "is_open mirrors try_wait.",
                       &tests_latch_is_open_alias },
                     { "tests_latch_blocks_until_zero_mt",
-                      "a waiter blocks until another thread counts the latch to "
-                      "zero.",
+                      "a waiter blocks until another thread counts the latch "
+                      "to zero.",
                       &tests_latch_blocks_until_zero_mt },
                     { "tests_latch_arrive_and_wait_mt",
                       "N threads arrive_and_wait on an N-count latch and all "
@@ -263,7 +265,8 @@ dt::module_spec sync_spec()
                       "the completion callable runs when the barrier trips.",
                       &tests_barrier_completion_runs },
                     { "tests_barrier_arrive_returns_phase",
-                      "arrive_and_wait returns the phase the caller arrived in.",
+                      "arrive_and_wait returns the phase the "
+                      "caller arrived in.",
                       &tests_barrier_arrive_returns_phase },
                     { "tests_barrier_nway_mt",
                       "N threads meet at an N-way barrier and the phase "
@@ -375,8 +378,8 @@ dt::module_spec sync_spec()
                       "signalled.",
                       &tests_simultaneous_ready_and_go_after_signal },
                     { "tests_simultaneous_full_cycle_mt",
-                      "N workers wait at go until the coordinator signals, then "
-                      "all proceed.",
+                      "N workers wait at go until the coordinator signals, "
+                      "then all proceed.",
                       &tests_simultaneous_full_cycle_mt },
                     { "tests_simultaneous_wait_then_signal_mt",
                       "wait_then_signal blocks for the quorum before releasing "

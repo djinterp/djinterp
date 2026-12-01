@@ -20,7 +20,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_handler_tests.hpp"
+#include "test_handler_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -70,18 +70,24 @@ bool tests_walk_leaf_events_order()
     ok = D_TH_CHECK(rec.test_start == 1) && ok;
     ok = D_TH_CHECK(rec.passed == 1)     && ok;
     ok = D_TH_CHECK(rec.test_end == 1)   && ok;
-    ok = D_TH_CHECK(rec.failed == 0 && rec.skipped == 0 && rec.error == 0) && ok;
-    ok = D_TH_CHECK(rec.module_start == 0 && rec.module_end == 0)          && ok;
+    ok = D_TH_CHECK(rec.failed == 0 && rec.skipped == 0 && rec.error == 0)
+         && ok;
+    ok = D_TH_CHECK(rec.module_start == 0 && rec.module_end == 0)         && ok;
 
     // order: session_start, test_start, passed, test_end, session_end
     ok = D_TH_CHECK(rec.order.size() == 5) && ok;
     if (rec.order.size() == 5)
     {
-        ok = D_TH_CHECK(rec.order[0] == DLifecycleRecorder::m_session_start) && ok;
-        ok = D_TH_CHECK(rec.order[1] == DLifecycleRecorder::m_test_start)    && ok;
-        ok = D_TH_CHECK(rec.order[2] == DLifecycleRecorder::m_passed)        && ok;
-        ok = D_TH_CHECK(rec.order[3] == DLifecycleRecorder::m_test_end)      && ok;
-        ok = D_TH_CHECK(rec.order[4] == DLifecycleRecorder::m_session_end)   && ok;
+        ok = D_TH_CHECK(rec.order[0] == DLifecycleRecorder::m_session_start)
+             && ok;
+        ok = D_TH_CHECK(rec.order[1] == DLifecycleRecorder::m_test_start)
+             && ok;
+        ok = D_TH_CHECK(rec.order[2] == DLifecycleRecorder::m_passed)
+             && ok;
+        ok = D_TH_CHECK(rec.order[3] == DLifecycleRecorder::m_test_end)
+             && ok;
+        ok = D_TH_CHECK(rec.order[4] == DLifecycleRecorder::m_session_end)
+             && ok;
     }
 
     return ok;
@@ -95,21 +101,27 @@ bool tests_walk_status_event_mapping()
 
     {
         DLifecycleRecorder rec; dt::test_handler h; rec.bind_all(h);
-        std::vector<dt::basic_test> t; t.push_back(make_leaf(dt::test_status::failed));
+        std::vector<dt::basic_test> t;
+        t.push_back(make_leaf(dt::test_status::failed));
         h.run(t);
-        ok = D_TH_CHECK(rec.failed == 1 && rec.passed == 0 && rec.skipped == 0 && rec.error == 0) && ok;
+        ok = D_TH_CHECK(rec.failed == 1 && rec.passed == 0 && rec.skipped == 0
+                        && rec.error == 0) && ok;
     }
     {
         DLifecycleRecorder rec; dt::test_handler h; rec.bind_all(h);
-        std::vector<dt::basic_test> t; t.push_back(make_leaf(dt::test_status::skipped));
+        std::vector<dt::basic_test> t;
+        t.push_back(make_leaf(dt::test_status::skipped));
         h.run(t);
-        ok = D_TH_CHECK(rec.skipped == 1 && rec.passed == 0 && rec.failed == 0 && rec.error == 0) && ok;
+        ok = D_TH_CHECK(rec.skipped == 1 && rec.passed == 0 && rec.failed == 0
+                        && rec.error == 0) && ok;
     }
     {
         DLifecycleRecorder rec; dt::test_handler h; rec.bind_all(h);
-        std::vector<dt::basic_test> t; t.push_back(make_leaf(dt::test_status::error));
+        std::vector<dt::basic_test> t;
+        t.push_back(make_leaf(dt::test_status::error));
         h.run(t);
-        ok = D_TH_CHECK(rec.error == 1 && rec.passed == 0 && rec.failed == 0 && rec.skipped == 0) && ok;
+        ok = D_TH_CHECK(rec.error == 1 && rec.passed == 0 && rec.failed == 0
+                        && rec.skipped == 0) && ok;
     }
 
     return ok;
@@ -123,11 +135,13 @@ bool tests_walk_pending_no_status_event()
     bool ok = true;
 
     DLifecycleRecorder rec; dt::test_handler h; rec.bind_all(h);
-    std::vector<dt::basic_test> t; t.push_back(make_leaf(dt::test_status::pending));
+    std::vector<dt::basic_test> t;
+    t.push_back(make_leaf(dt::test_status::pending));
     h.run(t);
 
     ok = D_TH_CHECK(rec.test_start == 1 && rec.test_end == 1) && ok;
-    ok = D_TH_CHECK(rec.passed == 0 && rec.failed == 0 && rec.skipped == 0 && rec.error == 0) && ok;
+    ok = D_TH_CHECK(rec.passed == 0 && rec.failed == 0 && rec.skipped == 0
+                    && rec.error == 0) && ok;
     ok = D_TH_CHECK(h.pending() == 1) && ok;
 
     return ok;
@@ -147,7 +161,8 @@ bool tests_walk_interior_module_events()
     ok = D_TH_CHECK(rec.module_start == 1 && rec.module_end == 1) && ok;
     ok = D_TH_CHECK(rec.test_start == 0 && rec.test_end == 0)     && ok;
     ok = D_TH_CHECK(rec.passed == 0 && rec.failed == 0)           && ok;
-    ok = D_TH_CHECK(h.total() == 0)                              && ok;   // interior not counted
+    // interior not counted
+    ok = D_TH_CHECK(h.total() == 0)                              && ok;
 
     return ok;
 }
@@ -187,7 +202,8 @@ bool tests_walk_to_test_status_default()
     h.run(t);
 
     ok = D_TH_CHECK(h.pending() == 1) && ok;
-    ok = D_TH_CHECK(rec.passed == 0 && rec.failed == 0 && rec.skipped == 0 && rec.error == 0) && ok;
+    ok = D_TH_CHECK(rec.passed == 0 && rec.failed == 0 && rec.skipped == 0
+                    && rec.error == 0) && ok;
     ok = D_TH_CHECK(rec.test_start == 1 && rec.test_end == 1) && ok;
 
     return ok;
@@ -226,9 +242,12 @@ bool tests_walk_session_brackets()
 
     ok = D_TH_CHECK(rec.session_start == 1) && ok;
     ok = D_TH_CHECK(rec.session_end == 1)   && ok;
-    ok = D_TH_CHECK(!rec.order.empty() && rec.order.front() == DLifecycleRecorder::m_session_start) && ok;
-    ok = D_TH_CHECK(!rec.order.empty() && rec.order.back()  == DLifecycleRecorder::m_session_end)   && ok;
-    ok = D_TH_CHECK(rec.end_passed == 1 && rec.end_failed == 1) && ok;   // DOnSessionEnd payload
+    ok = D_TH_CHECK(!rec.order.empty() && rec.order.front()
+                    == DLifecycleRecorder::m_session_start) && ok;
+    ok = D_TH_CHECK(!rec.order.empty() && rec.order.back()
+                    == DLifecycleRecorder::m_session_end) && ok;
+    // DOnSessionEnd payload
+    ok = D_TH_CHECK(rec.end_passed == 1 && rec.end_failed == 1) && ok;
 
     return ok;
 }
@@ -250,10 +269,12 @@ bool tests_walk_mixed_tree()
     t.push_back(make_interior());
     h.run(t);
 
-    ok = D_TH_CHECK(h.passed() == 2 && h.failed() == 1 && h.skipped() == 1 && h.total() == 4) && ok;
+    ok = D_TH_CHECK(h.passed() == 2 && h.failed() == 1 && h.skipped() == 1
+                    && h.total() == 4) && ok;
     ok = D_TH_CHECK(rec.module_start == 2 && rec.module_end == 2) && ok;
     ok = D_TH_CHECK(rec.test_start == 4 && rec.test_end == 4)     && ok;
-    ok = D_TH_CHECK(rec.passed == 2 && rec.failed == 1 && rec.skipped == 1) && ok;
+    ok = D_TH_CHECK(rec.passed == 2 && rec.failed == 1 && rec.skipped == 1)
+         && ok;
     ok = D_TH_CHECK(h.result().verdict() == dt::session_verdict::failed) && ok;
 
     return ok;

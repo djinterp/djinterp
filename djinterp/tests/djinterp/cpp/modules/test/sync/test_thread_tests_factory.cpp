@@ -11,10 +11,10 @@
 *******************************************************************************/
 
 // std
-#include <atomic>
-#include <string>
+#include <atomic>  // std::memory_order_acquire, std::atomic
+#include <string>  // std::string
 // djinterp
-#include "test_thread_tests.hpp"
+#include "test_thread_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -40,7 +40,8 @@ bool tests_factory_make_named_test_thread()
     DHtWorkerRan sink;
 
     dt::test_thread t =
-        dt::make_named_test_thread(8, std::string("named"), ht_make_stamp(sink));
+        dt::make_named_test_thread(8, std::string("named"),
+                                   ht_make_stamp(sink));
 
     D_HT_CHECK(t.id() == 8u);
     D_HT_CHECK(t.name() == "named");

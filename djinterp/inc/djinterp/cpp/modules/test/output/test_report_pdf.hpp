@@ -78,11 +78,10 @@ II.   render_report_pdf_bytes_table (the entry point the runner calls)
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <string>
+#include <string>  // std::string
 // djinterp
-#include "../../../djinterp.hpp"
-#include "../../../util/pdf/pdf_canvas_document_renderer.hpp"
-                                            // DPdfCanvasDocumentRenderer
+#include "../../../djinterp.hpp"            // framework root
+#include "../../../util/pdf/pdf_canvas_document_renderer.hpp"  // DPdfCanvasDocumentRenderer
 #include "./test_report_document.hpp"       // render_report_document
 #include "./test_report.hpp"                // test_report
 

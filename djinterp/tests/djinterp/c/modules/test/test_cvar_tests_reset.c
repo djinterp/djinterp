@@ -52,8 +52,10 @@ d_tests_cvar_reset_single(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "reset_single_enabled",
-                              D_TEST_REGISTRY_VALUE_BOOL("config-enabled") == true,
-                              "reset should restore 'config-enabled' default (true)") && result;
+                              D_TEST_REGISTRY_VALUE_BOOL("config-enabled")
+                                  == true,
+                              "reset should restore 'config-enabled' "
+                              "default (true)") && result;
 
     // test 2: modify timeout to 9999 via row, then reset by flag
     row = d_test_registry_find("timeout");
@@ -68,8 +70,10 @@ d_tests_cvar_reset_single(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "reset_single_timeout",
-                              D_TEST_REGISTRY_VALUE_SIZE_T("timeout") == D_TEST_DEFAULT_TIMEOUT,
-                              "reset should restore 'timeout' to D_TEST_DEFAULT_TIMEOUT") && result;
+                              D_TEST_REGISTRY_VALUE_SIZE_T("timeout")
+                                  == D_TEST_DEFAULT_TIMEOUT,
+                              "reset should restore 'timeout' to "
+                              "D_TEST_DEFAULT_TIMEOUT") && result;
 
     return result;
 }
@@ -169,26 +173,33 @@ d_tests_cvar_reset_all_values(
     // test 1: enabled restored to true
     result = D_TEST_CHECK_MSG(_suite,
                               "reset_all_enabled",
-                              D_TEST_REGISTRY_VALUE_BOOL("config-enabled") == true,
-                              "reset_all should restore 'config-enabled' to true") && result;
+                              D_TEST_REGISTRY_VALUE_BOOL("config-enabled")
+                                  == true,
+                              "reset_all should restore "
+                              "'config-enabled' to true") && result;
 
     // test 2: timeout restored to default
     result = D_TEST_CHECK_MSG(_suite,
                               "reset_all_timeout",
-                              D_TEST_REGISTRY_VALUE_SIZE_T("timeout") == D_TEST_DEFAULT_TIMEOUT,
-                              "reset_all should restore 'timeout' to default") && result;
+                              D_TEST_REGISTRY_VALUE_SIZE_T("timeout")
+                                  == D_TEST_DEFAULT_TIMEOUT,
+                              "reset_all should restore 'timeout' to default")
+             && result;
 
     // test 3: max-failures restored to default (0)
     result = D_TEST_CHECK_MSG(_suite,
                               "reset_all_max_failures",
-                              D_TEST_REGISTRY_VALUE_SIZE_T("max-failures") == D_TEST_DEFAULT_MAX_FAILURES,
-                              "reset_all should restore 'max-failures' to default") && result;
+                              D_TEST_REGISTRY_VALUE_SIZE_T("max-failures")
+                                  == D_TEST_DEFAULT_MAX_FAILURES,
+                              "reset_all should restore "
+                              "'max-failures' to default") && result;
 
     // test 4: priority restored to default (0)
     result = D_TEST_CHECK_MSG(_suite,
                               "reset_all_priority",
                               D_TEST_REGISTRY_VALUE_INT32("priority") == 0,
-                              "reset_all should restore 'priority' to 0") && result;
+                              "reset_all should restore 'priority' to 0")
+             && result;
 
     return result;
 }
@@ -224,8 +235,10 @@ d_tests_cvar_reset_all_idempotent(
     // test 2: values remain at defaults (key-based check)
     result = D_TEST_CHECK_MSG(_suite,
                               "reset_all_idempotent_value",
-                              D_TEST_REGISTRY_VALUE_BOOL("config-enabled") == true,
-                              "Values should remain at defaults after double reset_all") && result;
+                              D_TEST_REGISTRY_VALUE_BOOL("config-enabled")
+                                  == true,
+                              "Values should remain at defaults after "
+                              "double reset_all") && result;
 
     return result;
 }

@@ -8,9 +8,9 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // std
-#include <type_traits>
+#include <type_traits>  // std::is_same
 // djinterp
-#include "test_traits_tests.hpp"
+#include "test_traits_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -28,9 +28,10 @@ NS_TESTING
 // there is nothing worth reporting, and a dead build is the honest outcome.
 //
 //   These are also the coverage of D_TEST_STATIC itself.  It expands to a
-// static_assert whose message is the stringized condition, so a firing pin names
-// itself; that it compiles at all here, with a comma in the condition and with a
-// fully qualified name, is what proves the macro is variadic and paste-clean.
+// static_assert whose message is the stringized condition, so a firing pin
+// names itself; that it compiles at all here, with a comma in the condition and
+// with a fully qualified name, is what proves the macro is variadic and
+// paste-clean.
 
 // the shape checker is itself well-shaped, for every type in the zoo.  If this
 // goes, is_bool_trait cannot be trusted about anything, including itself
@@ -61,7 +62,8 @@ tests_static_pin
   report.
 
   The macro cannot be tested the way everything else here is tested: a pin that
-  holds produces nothing, and a pin that fails produces no report at all.  So the
+  holds produces nothing, and a pin that fails produces no report at all.  So
+  the
   coverage is the four pins at the top of this file - which are real invariants,
   not decorations - plus the two properties of the macro itself that CAN be
   checked from inside a function.
@@ -87,7 +89,8 @@ bool tests_static_pin()
     D_TT_CHECK((trait_ignores_cvref<always_true, void>::value));
     D_TT_CHECK((std::is_same<int, int>::value));
 
-    // a pin inside a function body is legal too - static_assert is a declaration
+    // a pin inside a function body is legal too - static_assert is a
+    // declaration
     D_TEST_STATIC(is_bool_trait<std::true_type>::value);
     D_TEST_STATIC(count_holds<always_true, D_TEST_HOSTILE_TYPES>::value == 26);
     D_TEST_STATIC(!is_bool_trait<value_only<int>>::value);
@@ -126,19 +129,21 @@ tests_build_time_hazards
   ---------------------------------------------------------------------------
   2.  is_nothrow_probe IS NOT TOTAL OVER PROBES
   ---------------------------------------------------------------------------
-  It is spelled `struct is_nothrow_probe : detected_or_t<false_type, ...>`, so it
+  It is spelled `struct is_nothrow_probe : detected_or_t<false_type, ...>`, so
+  it
   derives from whatever the probe YIELDS.  For a D_TEST_NOEXCEPT_PROBE that is a
   bool_constant and all is well; for a probe that fails to detect it is
   std::false_type and all is still well.  For an EXPR probe whose detection
   SUCCEEDS it is the expression's type - and `struct : std::size_t` is a hard
   error.
 
-      SAFE   is_nothrow_probe<p_value_type, plain>     probe fails  -> false_type
-      MINE   is_nothrow_probe<DPSize, sized>           probe yields size_t
+      SAFE   is_nothrow_probe<p_value_type, plain>    probe fails  -> false_type
+      MINE   is_nothrow_probe<DPSize, sized>          probe yields size_t
 
   The header's comment says the trait "reads a D_TEST_NOEXCEPT_PROBE".  It does
   not say what happens if you hand it something else, and what happens is this.
-  A static_assert on the probe's result being a bool_constant would cost one line
+  A static_assert on the probe's result being a bool_constant would cost one
+  line
   and turn the base-clause error into a named diagnostic.
 
   ---------------------------------------------------------------------------
@@ -152,7 +157,8 @@ tests_build_time_hazards
   4.  WHY THE _COMPLETE LISTS EXIST
   ---------------------------------------------------------------------------
   std::is_trivially_destructible MANDATES a complete type.  Run it over
-  D_TEST_HOSTILE_TYPES_COMPLETE and it answers; run it over D_TEST_HOSTILE_TYPES,
+  D_TEST_HOSTILE_TYPES_COMPLETE and it answers; run it over
+  D_TEST_HOSTILE_TYPES,
   which contains the incomplete fixture, and libstdc++ static_asserts.  That is
   not a defect in the list - it is the whole reason the list is split, and it is
   the same failure that constexpr_container_traits.hpp inherits from
@@ -234,8 +240,8 @@ bool tests_build_time_hazards()
     //
     //   std::is_trivially_destructible mandates a complete type.  The full
     // hostile list contains fixtures::incomplete.  Splitting the list is not a
-    // convenience; it is the only way to run a completeness-requiring trait over
-    // a battery at all.
+    // convenience; it is the only way to run a completeness-requiring trait
+    // over a battery at all.
     D_TT_CHECK((count_holds<std::is_trivially_destructible,
                             D_TEST_HOSTILE_TYPES>::value > 0));
 

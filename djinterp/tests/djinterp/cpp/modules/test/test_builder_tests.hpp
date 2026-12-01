@@ -7,20 +7,25 @@
 * passed.  Tests are grouped into translation units by the section of the
 * header they cover:
 *
-*   - test_builder_tests_kinds_summary.cpp -> II default kinds, III DTestSummary,
+*   - test_builder_tests_kinds_summary.cpp -> II default kinds, III
+*     DTestSummary,
 *                                             VI make_suite, the kind constants
-*   - test_builder_tests_structure.cpp     -> V structure: test_module / test_block
+*   - test_builder_tests_structure.cpp  -> V structure: test_module / test_block
 *                                             / test, the scoped module / block
-*                                             forms, cursor discipline, rank safety
+*                                             forms, cursor discipline, rank
+*                                             safety
 *   - test_builder_tests_assertions.cpp    -> V assertions: assert_ / test_fn /
 *                                             assert_all / assert_any, value-vs-
-*                                             predicate wrapping, and conjunction
+*                                             predicate wrapping, and
+*                                             conjunction
 *   - test_builder_tests_inline_ops.cpp    -> V inline check / expect, node ops
-*                                             skip / tag, composition add / add_if
+*                                             skip / tag, composition add /
+*                                             add_if
 *   - test_builder_tests_events.cpp        -> V events: on_* / fire / events(),
-*                                             the run() lifecycle firing, verdict
-*                                             consume, listener-exception capture
-*   - test_builder_tests_run.cpp           -> V run() / summarize, evaluate error
+*                                             the run() lifecycle firing,
+*                                             verdict consume,
+*                                             listener-exception capture
+*   - test_builder_tests_run.cpp          -> V run() / summarize, evaluate error
 *                                             capture, each / count_if / fold,
 *                                             clear, tree / callables accessors
 *
@@ -60,19 +65,21 @@
 #define DJINTERP_TEST_BUILDER_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <cstdio>
-#include <stdexcept>
-#include <string>
-#include <vector>
+#include <cstddef>    // std::size_t
+#include <cstdio>     // std::printf
+#include <stdexcept>  // std::runtime_error
+#include <string>     // std::string
+#include <vector>     // std::vector
 // djinterp
 // djinterp  - framework header first, then the header under test.
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include <djinterp/cpp/modules/test/test_builder.hpp>
+#include <djinterp/cpp/modules/test/test_builder.hpp>  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"   // spec mode: authoring surface + run_module / run_suite
+#include "djinterp/cpp/modules/test/test_defaults.hpp"  // spec mode: authoring
+                                                        // surface + run_module
+                                                        // / run_suite
 #endif
 
 
@@ -83,7 +90,8 @@ NS_TESTING
 // tests live here in djinterp::testing.  Declared once for the whole suite.
 namespace dt = ::djinterp::test;
 
-#ifndef DTEST_SPEC_MODE  // fixtures + check helper: normal (section-file) mode only
+// fixtures + check helper: normal (section-file) mode only
+#ifndef DTEST_SPEC_MODE
 
 
 // =========================================================================
@@ -173,7 +181,8 @@ struct DThrewRecorder
     void operator()(const char* _event, const char* /*what*/) const
     {
         if (calls      != nullptr) { ++*calls; }
-        if (event_name != nullptr) { *event_name = (_event != nullptr) ? _event : ""; }
+        if (event_name != nullptr) { *event_name = (_event != nullptr)
+                                     ? _event : ""; }
     }
 };
 
@@ -239,7 +248,8 @@ std::vector<dt::test_kind> leaf_block_kinds()
     std::vector<dt::test_kind> kinds;
 
     kinds.push_back(dt::make_test_kind(dt::k_kind_module, "module", 30, false));
-    kinds.push_back(dt::make_test_kind(dt::k_kind_block,  "block",  20, true ));  // leaf!
+    // leaf!
+    kinds.push_back(dt::make_test_kind(dt::k_kind_block,  "block",  20, true ));
     kinds.push_back(dt::make_test_kind(dt::k_kind_test,   "test",   10, true ));
 
     return kinds;
@@ -376,7 +386,8 @@ dt::module_spec builder_spec()
                 "Default kinds, the run summary, and the make_suite factory.",
                 {
                     { "default_kinds_records",
-                      "default_kinds seeds module>block>test with the leaf flags",
+                      "default_kinds seeds module>block>test with "
+                      "the leaf flags",
                       &tests_default_kinds_records },
                     { "kind_id_constants",
                       "the reserved kind ids hold their documented values",
@@ -416,7 +427,8 @@ dt::module_spec builder_spec()
                       "a scoped form with an empty body still opens the node",
                       &tests_structure_scoped_empty_body },
                     { "structure_rank_rejection_leaf_block",
-                      "a test under a leaf block is rejected; counters untouched",
+                      "a test under a leaf block is rejected; "
+                      "counters untouched",
                       &tests_structure_rank_rejection_leaf_block },
                     { "structure_explicit_tree_keeps_kinds",
                       "the explicit-tree ctor keeps the caller's kinds",
@@ -443,7 +455,8 @@ dt::module_spec builder_spec()
                       "assert_any passes iff any clause passes",
                       &tests_assert_any_or_semantics },
                     { "assert_all_any_vacuous",
-                      "assert_all() is vacuously true; assert_any() vacuously false",
+                      "assert_all() is vacuously true; assert_any() "
+                      "vacuously false",
                       &tests_assert_all_any_vacuous },
                     { "assert_no_open_test_is_noop",
                       "an assertion with no open test binds nothing",
@@ -488,7 +501,8 @@ dt::module_spec builder_spec()
             },
             dt::block_spec{
                 "events",
-                "The event lifecycle fired by run() and the subscription sugar.",
+                "The event lifecycle fired by run() and the "
+                "subscription sugar.",
                 {
                     { "events_on_passed_failed_counts",
                       "on_passed / on_failed fire once per matching leaf",

@@ -160,19 +160,19 @@ V.    TEST PRINTER
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <cstdio>
-#include <cstring>
-#include <functional>
-#include <limits>
-#include <string>
-#include <string_view>
-#include <utility>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <cstdio>       // std::snprintf, std::fwrite, stdout, std::FILE
+#include <cstring>      // unused here
+#include <functional>   // std::function
+#include <limits>       // std::numeric_limits
+#include <string>       // std::string
+#include <string_view>  // std::string_view
+#include <utility>      // std::pair
+#include <vector>       // std::vector
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../text/text_template.hpp"
-#include "./test_common.hpp"
+#include "../../djinterp.hpp"            // framework root
+#include "../../text/text_template.hpp"  // DTextTemplate, format, render
+#include "./test_common.hpp"             // test_status, skipped
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
 
@@ -327,7 +327,7 @@ private:
 
 
 ///////////////////////////////////////////////////////////////////////////////
-///                III. PRINT CONTEXT                                         ///
+///                III. PRINT CONTEXT
 ///////////////////////////////////////////////////////////////////////////////
 
 // print_context
@@ -522,7 +522,7 @@ struct print_context
 
 
 ///////////////////////////////////////////////////////////////////////////////
-///                IV.  DEFAULT FORMATS                                       ///
+///                IV.  DEFAULT FORMATS
 ///////////////////////////////////////////////////////////////////////////////
 
 static const char* const D_TEST_FMT_NODE_DEFAULT =
@@ -690,7 +690,7 @@ std::string default_elapsed_format(
 
 
 ///////////////////////////////////////////////////////////////////////////////
-///                V.   TEST PRINTER                                          ///
+///                V.   TEST PRINTER
 ///////////////////////////////////////////////////////////////////////////////
 
 using DPrintSink = std::function<void(const char*, std::size_t)>;
@@ -929,37 +929,61 @@ public:
     //  format setters
     // =================================================================
 
-    void set_node_format(const std::string& _f)           { m_node_fmt = _f;    m_node_tmpl.set_format(_f);    return; }
-    void set_summary_format(const std::string& _f)        { m_summary_fmt = _f; m_summary_tmpl.set_format(_f); return; }
-    void set_header_format(const std::string& _f)         { m_header_fmt = _f;  m_header_tmpl.set_format(_f);  return; }
-    void set_footer_format(const std::string& _f)         { m_footer_fmt = _f;  m_footer_tmpl.set_format(_f);  return; }
-    void set_section_header_format(const std::string& _f) { m_sec_hdr_fmt = _f; m_sec_hdr_tmpl.set_format(_f); return; }
-    void set_section_footer_format(const std::string& _f) { m_sec_ftr_fmt = _f; m_sec_ftr_tmpl.set_format(_f); return; }
+    void set_node_format(const std::string& _f)           { m_node_fmt = _f;
+    m_node_tmpl.set_format(_f);    return; }
+    void set_summary_format(const std::string& _f)        { m_summary_fmt = _f;
+    m_summary_tmpl.set_format(_f); return; }
+    void set_header_format(const std::string& _f)         { m_header_fmt = _f;
+    m_header_tmpl.set_format(_f);  return; }
+    void set_footer_format(const std::string& _f)         { m_footer_fmt = _f;
+    m_footer_tmpl.set_format(_f);  return; }
+    void set_section_header_format(const std::string& _f) { m_sec_hdr_fmt = _f;
+    m_sec_hdr_tmpl.set_format(_f); return; }
+    void set_section_footer_format(const std::string& _f) { m_sec_ftr_fmt = _f;
+    m_sec_ftr_tmpl.set_format(_f); return; }
 
-    const std::string& node_format()           const D_NOEXCEPT { return m_node_fmt; }
-    const std::string& summary_format()        const D_NOEXCEPT { return m_summary_fmt; }
-    const std::string& header_format()         const D_NOEXCEPT { return m_header_fmt; }
-    const std::string& footer_format()         const D_NOEXCEPT { return m_footer_fmt; }
-    const std::string& section_header_format() const D_NOEXCEPT { return m_sec_hdr_fmt; }
-    const std::string& section_footer_format() const D_NOEXCEPT { return m_sec_ftr_fmt; }
+    const std::string& node_format()           const D_NOEXCEPT {
+        return m_node_fmt; }
+    const std::string& summary_format()        const D_NOEXCEPT {
+        return m_summary_fmt; }
+    const std::string& header_format()         const D_NOEXCEPT {
+        return m_header_fmt; }
+    const std::string& footer_format()         const D_NOEXCEPT {
+        return m_footer_fmt; }
+    const std::string& section_header_format() const D_NOEXCEPT {
+        return m_sec_hdr_fmt; }
+    const std::string& section_footer_format() const D_NOEXCEPT {
+        return m_sec_ftr_fmt; }
 
 
     // =================================================================
     //  template access
     // =================================================================
 
-    DBoundTemplate&       node_template()                 D_NOEXCEPT { return m_node_tmpl; }
-    const DBoundTemplate& node_template()           const D_NOEXCEPT { return m_node_tmpl; }
-    DBoundTemplate&       summary_template()              D_NOEXCEPT { return m_summary_tmpl; }
-    const DBoundTemplate& summary_template()        const D_NOEXCEPT { return m_summary_tmpl; }
-    DBoundTemplate&       header_template()               D_NOEXCEPT { return m_header_tmpl; }
-    const DBoundTemplate& header_template()         const D_NOEXCEPT { return m_header_tmpl; }
-    DBoundTemplate&       footer_template()               D_NOEXCEPT { return m_footer_tmpl; }
-    const DBoundTemplate& footer_template()         const D_NOEXCEPT { return m_footer_tmpl; }
-    DBoundTemplate&       section_header_template()       D_NOEXCEPT { return m_sec_hdr_tmpl; }
-    const DBoundTemplate& section_header_template() const D_NOEXCEPT { return m_sec_hdr_tmpl; }
-    DBoundTemplate&       section_footer_template()       D_NOEXCEPT { return m_sec_ftr_tmpl; }
-    const DBoundTemplate& section_footer_template() const D_NOEXCEPT { return m_sec_ftr_tmpl; }
+    DBoundTemplate&       node_template()                 D_NOEXCEPT {
+        return m_node_tmpl; }
+    const DBoundTemplate& node_template() const D_NOEXCEPT { return m_node_tmpl;
+    }
+    DBoundTemplate&       summary_template()              D_NOEXCEPT {
+        return m_summary_tmpl; }
+    const DBoundTemplate& summary_template() const D_NOEXCEPT {
+        return m_summary_tmpl; }
+    DBoundTemplate&       header_template()               D_NOEXCEPT {
+        return m_header_tmpl; }
+    const DBoundTemplate& header_template() const D_NOEXCEPT {
+        return m_header_tmpl; }
+    DBoundTemplate&       footer_template()               D_NOEXCEPT {
+        return m_footer_tmpl; }
+    const DBoundTemplate& footer_template() const D_NOEXCEPT {
+        return m_footer_tmpl; }
+    DBoundTemplate&       section_header_template()       D_NOEXCEPT {
+        return m_sec_hdr_tmpl; }
+    const DBoundTemplate& section_header_template() const D_NOEXCEPT {
+        return m_sec_hdr_tmpl; }
+    DBoundTemplate&       section_footer_template()       D_NOEXCEPT {
+        return m_sec_ftr_tmpl; }
+    const DBoundTemplate& section_footer_template() const D_NOEXCEPT {
+        return m_sec_ftr_tmpl; }
 
 
     // =================================================================
@@ -968,8 +992,10 @@ public:
 
     DIndentState&       indent()       D_NOEXCEPT { return m_indent; }
     const DIndentState& indent() const D_NOEXCEPT { return m_indent; }
-    const std::string&  indent_string() const D_NOEXCEPT { return m_indent.indent_string(); }
-    std::size_t         indent_depth()  const D_NOEXCEPT { return m_indent.indent_depth(); }
+    const std::string&  indent_string() const D_NOEXCEPT {
+        return m_indent.indent_string(); }
+    std::size_t indent_depth()  const D_NOEXCEPT {
+        return m_indent.indent_depth(); }
 
     void set_indent(
         const std::string& _unit,
@@ -1023,8 +1049,10 @@ public:
     //  symbol / status functions
     // =================================================================
 
-    const symbol_fn_type& symbol_function()        const D_NOEXCEPT { return m_symbol_fn; }
-    const status_fn_type& status_string_function() const D_NOEXCEPT { return m_status_fn; }
+    const symbol_fn_type& symbol_function()        const D_NOEXCEPT {
+        return m_symbol_fn; }
+    const status_fn_type& status_string_function() const D_NOEXCEPT {
+        return m_status_fn; }
 
     void set_symbol_function(
         symbol_fn_type _fn
@@ -1104,10 +1132,15 @@ public:
     //  sink
     // =================================================================
 
-    void set_sink(DPrintSink _s)            { m_sink = static_cast<DPrintSink&&>(_s); return; }
-    void set_sink_stdout()                  { m_sink = [](const char* d, std::size_t n) { std::fwrite(d, 1, n, stdout); }; return; }
-    void set_sink_string(std::string& _o)   { m_sink = [&_o](const char* d, std::size_t n) { _o.append(d, n); }; return; }
-    void set_sink_file(std::FILE* _f)       { m_sink = [_f](const char* d, std::size_t n) { std::fwrite(d, 1, n, _f); }; return; }
+    void set_sink(DPrintSink _s)          {
+        m_sink = static_cast<DPrintSink&&>(_s); return; }
+    void set_sink_stdout()                {
+        m_sink = [](const char* d,
+                    std::size_t n) { std::fwrite(d, 1, n, stdout); }; return; }
+    void set_sink_string(std::string& _o) { m_sink = [&_o](
+        const char* d, std::size_t n) { _o.append(d, n); }; return; }
+    void set_sink_file(std::FILE* _f) { m_sink = [_f](
+        const char* d, std::size_t n) { std::fwrite(d, 1, n, _f); }; return; }
 
 
     // =================================================================

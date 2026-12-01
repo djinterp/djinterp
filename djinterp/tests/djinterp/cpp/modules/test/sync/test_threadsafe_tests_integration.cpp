@@ -18,10 +18,10 @@
 *******************************************************************************/
 
 // std
-#include <atomic>
-#include <chrono>
+#include <atomic>  // std::atomic, std::memory_order_acq_rel
+#include <chrono>  // unused here
 // djinterp
-#include "test_threadsafe_tests.hpp"
+#include "test_threadsafe_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

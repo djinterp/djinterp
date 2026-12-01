@@ -40,23 +40,29 @@ d_tests_cvar_valid_arg_config(
     // test 1: config-enabled with IS_CONFIG
     result = D_TEST_CHECK_MSG(_suite,
                               "valid_arg_config_enabled",
-                              d_test_registry_is_valid_arg("config-enabled",
-                                                           D_TEST_REGISTRY_FLAG_IS_CONFIG) == true,
-                              "'config-enabled' should be valid with IS_CONFIG flag") && result;
+                              d_test_registry_is_valid_arg(
+                                  "config-enabled",
+                                  D_TEST_REGISTRY_FLAG_IS_CONFIG) == true,
+                              "'config-enabled' should be valid with "
+                              "IS_CONFIG flag") && result;
 
     // test 2: timeout with IS_CONFIG
     result = D_TEST_CHECK_MSG(_suite,
                               "valid_arg_config_timeout",
-                              d_test_registry_is_valid_arg("timeout",
-                                                           D_TEST_REGISTRY_FLAG_IS_CONFIG) == true,
-                              "'timeout' should be valid with IS_CONFIG flag") && result;
+                              d_test_registry_is_valid_arg(
+                                  "timeout",
+                                  D_TEST_REGISTRY_FLAG_IS_CONFIG) == true,
+                              "'timeout' should be valid with IS_CONFIG flag")
+             && result;
 
     // test 3: skip with IS_CONFIG
     result = D_TEST_CHECK_MSG(_suite,
                               "valid_arg_config_skip",
-                              d_test_registry_is_valid_arg("skip",
-                                                           D_TEST_REGISTRY_FLAG_IS_CONFIG) == true,
-                              "'skip' should be valid with IS_CONFIG flag") && result;
+                              d_test_registry_is_valid_arg(
+                                  "skip",
+                                  D_TEST_REGISTRY_FLAG_IS_CONFIG) == true,
+                              "'skip' should be valid with IS_CONFIG flag")
+             && result;
 
     return result;
 }
@@ -83,16 +89,20 @@ d_tests_cvar_valid_arg_metadata(
     // test 1: authors with IS_METADATA
     result = D_TEST_CHECK_MSG(_suite,
                               "valid_arg_metadata_authors",
-                              d_test_registry_is_valid_arg("authors",
-                                                           D_TEST_REGISTRY_FLAG_IS_METADATA) == true,
-                              "'authors' should be valid with IS_METADATA flag") && result;
+                              d_test_registry_is_valid_arg(
+                                  "authors",
+                                  D_TEST_REGISTRY_FLAG_IS_METADATA) == true,
+                              "'authors' should be valid with IS_METADATA flag")
+             && result;
 
     // test 2: name with IS_METADATA
     result = D_TEST_CHECK_MSG(_suite,
                               "valid_arg_metadata_name",
-                              d_test_registry_is_valid_arg("name",
-                                                           D_TEST_REGISTRY_FLAG_IS_METADATA) == true,
-                              "'name' should be valid with IS_METADATA flag") && result;
+                              d_test_registry_is_valid_arg(
+                                  "name",
+                                  D_TEST_REGISTRY_FLAG_IS_METADATA) == true,
+                              "'name' should be valid with IS_METADATA flag")
+             && result;
 
     return result;
 }
@@ -120,23 +130,29 @@ d_tests_cvar_valid_arg_wrong_flag(
     // test 1: config key with IS_METADATA flag
     result = D_TEST_CHECK_MSG(_suite,
                               "valid_arg_config_wrong_flag",
-                              d_test_registry_is_valid_arg("config-enabled",
-                                                           D_TEST_REGISTRY_FLAG_IS_METADATA) == false,
-                              "'config-enabled' with IS_METADATA should return false") && result;
+                              d_test_registry_is_valid_arg(
+                                  "config-enabled",
+                                  D_TEST_REGISTRY_FLAG_IS_METADATA) == false,
+                              "'config-enabled' with IS_METADATA should "
+                              "return false") && result;
 
     // test 2: metadata key with IS_CONFIG flag
     result = D_TEST_CHECK_MSG(_suite,
                               "valid_arg_metadata_wrong_flag",
-                              d_test_registry_is_valid_arg("authors",
-                                                           D_TEST_REGISTRY_FLAG_IS_CONFIG) == false,
-                              "'authors' with IS_CONFIG should return false") && result;
+                              d_test_registry_is_valid_arg(
+                                  "authors",
+                                  D_TEST_REGISTRY_FLAG_IS_CONFIG) == false,
+                              "'authors' with IS_CONFIG should return false")
+             && result;
 
     // test 3: config key with SESSION flag (not set)
     result = D_TEST_CHECK_MSG(_suite,
                               "valid_arg_config_session_flag",
-                              d_test_registry_is_valid_arg("timeout",
-                                                           D_TEST_REGISTRY_FLAG_SESSION) == false,
-                              "'timeout' with SESSION should return false") && result;
+                              d_test_registry_is_valid_arg(
+                                  "timeout",
+                                  D_TEST_REGISTRY_FLAG_SESSION) == false,
+                              "'timeout' with SESSION should return false")
+             && result;
 
     return result;
 }
@@ -162,9 +178,11 @@ d_tests_cvar_valid_arg_null_key(
     // test 1: NULL key returns false
     result = D_TEST_CHECK_MSG(_suite,
                               "valid_arg_null_key",
-                              d_test_registry_is_valid_arg(NULL,
-                                                           D_TEST_REGISTRY_FLAG_IS_CONFIG) == false,
-                              "is_valid_arg(NULL, ...) should return false") && result;
+                              d_test_registry_is_valid_arg(
+                                  NULL,
+                                  D_TEST_REGISTRY_FLAG_IS_CONFIG) == false,
+                              "is_valid_arg(NULL, ...) should return false")
+             && result;
 
     return result;
 }
@@ -191,16 +209,19 @@ d_tests_cvar_valid_arg_invalid_key(
     // test 1: nonexistent key returns false
     result = D_TEST_CHECK_MSG(_suite,
                               "valid_arg_invalid_key",
-                              d_test_registry_is_valid_arg("nonexistent-key",
-                                                           D_TEST_REGISTRY_FLAG_IS_CONFIG) == false,
-                              "is_valid_arg('nonexistent-key', ...) should return false") && result;
+                              d_test_registry_is_valid_arg(
+                                  "nonexistent-key",
+                                  D_TEST_REGISTRY_FLAG_IS_CONFIG) == false,
+                              "is_valid_arg('nonexistent-key', ...) should "
+                              "return false") && result;
 
     // test 2: empty string returns false
     result = D_TEST_CHECK_MSG(_suite,
                               "valid_arg_empty_key",
-                              d_test_registry_is_valid_arg("",
-                                                           D_TEST_REGISTRY_FLAG_IS_CONFIG) == false,
-                              "is_valid_arg('', ...) should return false") && result;
+                              d_test_registry_is_valid_arg(
+                                  "", D_TEST_REGISTRY_FLAG_IS_CONFIG) == false,
+                              "is_valid_arg('', ...) should return false")
+             && result;
 
     return result;
 }

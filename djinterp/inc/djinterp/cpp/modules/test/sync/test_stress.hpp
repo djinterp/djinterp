@@ -87,28 +87,28 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <string>
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
 // djinterp core first: defines the D_ENV_LANG_* gates the std block needs
-#include "../../../djinterp.hpp"
+#include "../../../djinterp.hpp"  // framework root
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     // std
-    #include <atomic>
-    #include <chrono>
-    #include <functional>
-    #include <random>
-    #include <utility>
-    #include <vector>
+    #include <atomic>      // std::memory_order_relaxed, std::atomic
+    #include <chrono>      // std::chrono::duration_cast
+    #include <functional>  // std::function
+    #include <random>      // std::mt19937_64
+    #include <utility>     // unused here
+    #include <vector>      // std::vector
 #endif
-#include "../../../sync/atomic.hpp"
-#include "../../../sync/condvar.hpp"
-#include "../test_common.hpp"
-#include "../test_object.hpp"
-#include "./test_thread.hpp"
-#include "./test_concurrent.hpp"
+#include "../../../sync/atomic.hpp"   // atomic_size
+#include "../../../sync/condvar.hpp"  // unused here
+#include "../test_common.hpp"         // DTestTypeId
+#include "../test_object.hpp"         // basic_test
+#include "./test_thread.hpp"          // test_thread, running
+#include "./test_concurrent.hpp"      // DConcurrentRunner
 
 
 NS_DJINTERP
@@ -206,11 +206,10 @@ struct DStressReport
 // (thread_id, iteration_index).
 //
 // Example:
-//   threadsafe_counter<int, exclusive_lock_policy> counter;
-//   DStressRunner stress;
-//   stress.set_thread_count(8);
-//   stress.set_iterations(10000);
-//   stress.set_operation([&counter](std::size_t /*tid*/, std::size_t /*iter*/) {
+//   threadsafe_counter<int, exclusive_lock_policy> counter; DStressRunner
+//   stress; stress.set_thread_count(8); stress.set_iterations(10000);
+//   stress.set_operation([&counter](std::size_t /*tid*/, std::size_t /*iter*/)
+//   {
 //       counter.increment();
 //   });
 //   auto report = stress.run();

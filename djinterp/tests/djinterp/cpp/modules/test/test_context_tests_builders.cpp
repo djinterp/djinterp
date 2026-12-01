@@ -29,7 +29,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_context_tests.hpp"
+#include "test_context_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -47,12 +47,12 @@ bool tests_builder_at_run()
     DReportFixture f;
 
     dt::test_context c = dt::at_run(&f.run);
-    ok = D_CTX_CHECK(c.run == &f.run)                                      && ok;
+    ok = D_CTX_CHECK(c.run == &f.run)                                     && ok;
     ok = D_CTX_CHECK(c.module_ == nullptr && c.unit == nullptr &&
-                     c.check == nullptr)                                   && ok;
+                     c.check == nullptr)                                  && ok;
     ok = D_CTX_CHECK(c.module_index == std::size_t(0) &&
                      c.unit_index == std::size_t(0) &&
-                     c.check_index == std::size_t(0))                      && ok;
+                     c.check_index == std::size_t(0))                     && ok;
 #endif
 
     return ok;
@@ -71,19 +71,20 @@ bool tests_builder_at_module()
 
     // default index (omitted)
     dt::test_context d = dt::at_module(&f.run, &f.module_);
-    ok = D_CTX_CHECK(d.run == &f.run && d.module_ == &f.module_)           && ok;
-    ok = D_CTX_CHECK(d.module_index == std::size_t(0))                     && ok;  // default
-    ok = D_CTX_CHECK(d.unit == nullptr && d.check == nullptr)              && ok;
+    ok = D_CTX_CHECK(d.run == &f.run && d.module_ == &f.module_)          && ok;
+    // default
+    ok = D_CTX_CHECK(d.module_index == std::size_t(0))                    && ok;
+    ok = D_CTX_CHECK(d.unit == nullptr && d.check == nullptr)             && ok;
     ok = D_CTX_CHECK(d.unit_index == std::size_t(0) &&
-                     d.check_index == std::size_t(0))                      && ok;
+                     d.check_index == std::size_t(0))                     && ok;
 
     // explicit index
     dt::test_context x = dt::at_module(&f.run, &f.module_, std::size_t(4));
-    ok = D_CTX_CHECK(x.module_index == std::size_t(4))                     && ok;
-    ok = D_CTX_CHECK(x.run == &f.run && x.module_ == &f.module_)           && ok;
-    ok = D_CTX_CHECK(x.unit == nullptr && x.check == nullptr)              && ok;
+    ok = D_CTX_CHECK(x.module_index == std::size_t(4))                    && ok;
+    ok = D_CTX_CHECK(x.run == &f.run && x.module_ == &f.module_)          && ok;
+    ok = D_CTX_CHECK(x.unit == nullptr && x.check == nullptr)             && ok;
     ok = D_CTX_CHECK(x.unit_index == std::size_t(0) &&
-                     x.check_index == std::size_t(0))                      && ok;
+                     x.check_index == std::size_t(0))                     && ok;
 #endif
 
     return ok;
@@ -102,21 +103,22 @@ bool tests_builder_at_unit()
     // default indices (omitted)
     dt::test_context d = dt::at_unit(&f.run, &f.module_, &f.unit);
     ok = D_CTX_CHECK(d.run == &f.run && d.module_ == &f.module_ &&
-                     d.unit == &f.unit)                                    && ok;
+                     d.unit == &f.unit)                                   && ok;
     ok = D_CTX_CHECK(d.module_index == std::size_t(0) &&
-                     d.unit_index == std::size_t(0))                       && ok;  // defaults
-    ok = D_CTX_CHECK(d.check == nullptr)                                   && ok;
-    ok = D_CTX_CHECK(d.check_index == std::size_t(0))                      && ok;
+                     // defaults
+                     d.unit_index == std::size_t(0))                      && ok;
+    ok = D_CTX_CHECK(d.check == nullptr)                                  && ok;
+    ok = D_CTX_CHECK(d.check_index == std::size_t(0))                     && ok;
 
     // explicit indices
     dt::test_context x = dt::at_unit(&f.run, &f.module_, &f.unit,
                                      std::size_t(6), std::size_t(9));
     ok = D_CTX_CHECK(x.module_index == std::size_t(6) &&
-                     x.unit_index == std::size_t(9))                       && ok;
+                     x.unit_index == std::size_t(9))                      && ok;
     ok = D_CTX_CHECK(x.run == &f.run && x.module_ == &f.module_ &&
-                     x.unit == &f.unit)                                    && ok;
+                     x.unit == &f.unit)                                   && ok;
     ok = D_CTX_CHECK(x.check == nullptr &&
-                     x.check_index == std::size_t(0))                      && ok;
+                     x.check_index == std::size_t(0))                     && ok;
 #endif
 
     return ok;
@@ -135,19 +137,20 @@ bool tests_builder_at_check()
     // default indices (omitted)
     dt::test_context d = dt::at_check(&f.run, &f.module_, &f.unit, &f.check);
     ok = D_CTX_CHECK(d.run == &f.run && d.module_ == &f.module_ &&
-                     d.unit == &f.unit && d.check == &f.check)             && ok;
+                     d.unit == &f.unit && d.check == &f.check)            && ok;
     ok = D_CTX_CHECK(d.module_index == std::size_t(0) &&
                      d.unit_index == std::size_t(0) &&
-                     d.check_index == std::size_t(0))                      && ok;
+                     d.check_index == std::size_t(0))                     && ok;
 
     // explicit indices
     dt::test_context x = dt::at_check(&f.run, &f.module_, &f.unit, &f.check,
-                                      std::size_t(1), std::size_t(2), std::size_t(3));
+                                      std::size_t(1), std::size_t(2),
+                                      std::size_t(3));
     ok = D_CTX_CHECK(x.run == &f.run && x.module_ == &f.module_ &&
-                     x.unit == &f.unit && x.check == &f.check)             && ok;
+                     x.unit == &f.unit && x.check == &f.check)            && ok;
     ok = D_CTX_CHECK(x.module_index == std::size_t(1) &&
                      x.unit_index == std::size_t(2) &&
-                     x.check_index == std::size_t(3))                      && ok;
+                     x.check_index == std::size_t(3))                     && ok;
 #endif
 
     return ok;
@@ -163,26 +166,28 @@ bool tests_builder_nullptr_accepted()
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     dt::test_context r = dt::at_run(nullptr);
-    ok = D_CTX_CHECK(r.run == nullptr)                                     && ok;
+    ok = D_CTX_CHECK(r.run == nullptr)                                    && ok;
 
     dt::test_context m = dt::at_module(nullptr, nullptr, std::size_t(5));
-    ok = D_CTX_CHECK(m.run == nullptr && m.module_ == nullptr)             && ok;
-    ok = D_CTX_CHECK(m.module_index == std::size_t(5))                     && ok;   // index still recorded
+    ok = D_CTX_CHECK(m.run == nullptr && m.module_ == nullptr)            && ok;
+    // index still recorded
+    ok = D_CTX_CHECK(m.module_index == std::size_t(5))                    && ok;
 
     dt::test_context u = dt::at_unit(nullptr, nullptr, nullptr,
                                      std::size_t(7), std::size_t(8));
     ok = D_CTX_CHECK(u.run == nullptr && u.module_ == nullptr &&
-                     u.unit == nullptr)                                    && ok;
+                     u.unit == nullptr)                                   && ok;
     ok = D_CTX_CHECK(u.module_index == std::size_t(7) &&
-                     u.unit_index == std::size_t(8))                       && ok;
+                     u.unit_index == std::size_t(8))                      && ok;
 
     dt::test_context c = dt::at_check(nullptr, nullptr, nullptr, nullptr,
-                                      std::size_t(1), std::size_t(2), std::size_t(3));
+                                      std::size_t(1), std::size_t(2),
+                                      std::size_t(3));
     ok = D_CTX_CHECK(c.run == nullptr && c.module_ == nullptr &&
-                     c.unit == nullptr && c.check == nullptr)              && ok;
+                     c.unit == nullptr && c.check == nullptr)             && ok;
     ok = D_CTX_CHECK(c.module_index == std::size_t(1) &&
                      c.unit_index == std::size_t(2) &&
-                     c.check_index == std::size_t(3))                      && ok;
+                     c.check_index == std::size_t(3))                     && ok;
 #endif
 
     return ok;
@@ -212,9 +217,9 @@ bool tests_builder_pointer_distinctness()
     const void* pm = c.module_;
     const void* pu = c.unit;
     const void* pc = c.check;
-    ok = D_CTX_CHECK(pr != pm && pr != pu && pr != pc)                     && ok;
-    ok = D_CTX_CHECK(pm != pu && pm != pc)                                 && ok;
-    ok = D_CTX_CHECK(pu != pc)                                             && ok;
+    ok = D_CTX_CHECK(pr != pm && pr != pu && pr != pc)                    && ok;
+    ok = D_CTX_CHECK(pm != pu && pm != pc)                                && ok;
+    ok = D_CTX_CHECK(pu != pc)                                            && ok;
 #endif
 
     return ok;
@@ -234,17 +239,18 @@ bool tests_builder_const_pointees()
     const dt::report_check  cc;
 
     dt::test_context c = dt::at_check(&cr, &cm, &cu, &cc,
-                                      std::size_t(1), std::size_t(1), std::size_t(1));
+                                      std::size_t(1), std::size_t(1),
+                                      std::size_t(1));
     ok = D_CTX_CHECK(c.run == &cr && c.module_ == &cm &&
-                     c.unit == &cu && c.check == &cc)                      && ok;
+                     c.unit == &cu && c.check == &cc)                     && ok;
 
     // the narrower builders accept const pointees too
     dt::test_context r = dt::at_run(&cr);
-    ok = D_CTX_CHECK(r.run == &cr)                                         && ok;
+    ok = D_CTX_CHECK(r.run == &cr)                                        && ok;
     dt::test_context m = dt::at_module(&cr, &cm);
-    ok = D_CTX_CHECK(m.run == &cr && m.module_ == &cm)                     && ok;
+    ok = D_CTX_CHECK(m.run == &cr && m.module_ == &cm)                    && ok;
     dt::test_context u = dt::at_unit(&cr, &cm, &cu);
-    ok = D_CTX_CHECK(u.run == &cr && u.module_ == &cm && u.unit == &cu)    && ok;
+    ok = D_CTX_CHECK(u.run == &cr && u.module_ == &cm && u.unit == &cu)   && ok;
 #endif
 
     return ok;
@@ -264,19 +270,20 @@ bool tests_builder_index_verbatim()
 
     // zero passes through as zero (no hidden offset)
     dt::test_context z = dt::at_module(&f.run, &f.module_, std::size_t(0));
-    ok = D_CTX_CHECK(z.module_index == std::size_t(0))                     && ok;
+    ok = D_CTX_CHECK(z.module_index == std::size_t(0))                    && ok;
 
     // an arbitrary triple round-trips unchanged
     dt::test_context a = dt::at_check(&f.run, &f.module_, &f.unit, &f.check,
-                                      std::size_t(41), std::size_t(42), std::size_t(43));
-    ok = D_CTX_CHECK(a.module_index == std::size_t(41))                    && ok;
-    ok = D_CTX_CHECK(a.unit_index == std::size_t(42))                      && ok;
-    ok = D_CTX_CHECK(a.check_index == std::size_t(43))                     && ok;
+                                      std::size_t(41), std::size_t(42),
+                                      std::size_t(43));
+    ok = D_CTX_CHECK(a.module_index == std::size_t(41))                   && ok;
+    ok = D_CTX_CHECK(a.unit_index == std::size_t(42))                     && ok;
+    ok = D_CTX_CHECK(a.check_index == std::size_t(43))                    && ok;
 
     // the maximum size_t survives (a phantom +1 would wrap it to zero)
     const std::size_t big = static_cast<std::size_t>(-1);
     dt::test_context m = dt::at_unit(&f.run, &f.module_, &f.unit, big, big);
-    ok = D_CTX_CHECK(m.module_index == big && m.unit_index == big)         && ok;
+    ok = D_CTX_CHECK(m.module_index == big && m.unit_index == big)        && ok;
 #endif
 
     return ok;
@@ -298,31 +305,32 @@ bool tests_builder_focus_depth_invariant()
     {
         dt::test_context c = dt::at_run(&f.run);
         ok = D_CTX_CHECK(c.module_ == nullptr && c.unit == nullptr &&
-                         c.check == nullptr)                               && ok;
+                         c.check == nullptr)                              && ok;
         ok = D_CTX_CHECK(c.module_index == std::size_t(0) &&
                          c.unit_index == std::size_t(0) &&
-                         c.check_index == std::size_t(0))                  && ok;
+                         c.check_index == std::size_t(0))                 && ok;
     }
     // at_module (nonzero module_index): unit/check null, their indices zero
     {
         dt::test_context c = dt::at_module(&f.run, &f.module_, std::size_t(5));
-        ok = D_CTX_CHECK(c.unit == nullptr && c.check == nullptr)          && ok;
+        ok = D_CTX_CHECK(c.unit == nullptr && c.check == nullptr)         && ok;
         ok = D_CTX_CHECK(c.unit_index == std::size_t(0) &&
-                         c.check_index == std::size_t(0))                  && ok;
+                         c.check_index == std::size_t(0))                 && ok;
     }
     // at_unit (nonzero module/unit indices): check null, check_index zero
     {
         dt::test_context c = dt::at_unit(&f.run, &f.module_, &f.unit,
                                          std::size_t(5), std::size_t(6));
-        ok = D_CTX_CHECK(c.check == nullptr)                               && ok;
-        ok = D_CTX_CHECK(c.check_index == std::size_t(0))                  && ok;
+        ok = D_CTX_CHECK(c.check == nullptr)                              && ok;
+        ok = D_CTX_CHECK(c.check_index == std::size_t(0))                 && ok;
     }
     // at_check: the invariant bottoms out - nothing deeper remains null
     {
         dt::test_context c = dt::at_check(&f.run, &f.module_, &f.unit, &f.check,
-                                          std::size_t(5), std::size_t(6), std::size_t(7));
+                                          std::size_t(5), std::size_t(6),
+                                          std::size_t(7));
         ok = D_CTX_CHECK(c.run != nullptr && c.module_ != nullptr &&
-                         c.unit != nullptr && c.check != nullptr)          && ok;
+                         c.unit != nullptr && c.check != nullptr)         && ok;
     }
 #endif
 

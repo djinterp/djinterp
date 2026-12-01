@@ -14,10 +14,10 @@
 *******************************************************************************/
 
 // std
-#include <atomic>
-#include <chrono>
+#include <atomic>  // std::memory_order_relaxed
+#include <chrono>  // std::chrono::milliseconds
 // djinterp
-#include "test_stress_tests.hpp"
+#include "test_stress_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

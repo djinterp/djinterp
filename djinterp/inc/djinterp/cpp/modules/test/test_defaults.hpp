@@ -179,32 +179,42 @@ XV.   ENTRY POINTS                (run_module, run_suite)
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <algorithm>
-#include <atomic>
-#include <cstddef>
-#include <cstdio>
-#include <string>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <algorithm>    // std::lower_bound
+#include <atomic>       // std::atomic, std::memory_order_acquire
+#include <cstddef>      // std::size_t
+#include <cstdio>       // std::printf, std::fputs, stdout
+#include <string>       // std::string, std::to_string
+#include <type_traits>  // unused here
+#include <utility>      // unused here
+#include <vector>       // std::vector
 // djinterp
-#include "../../djinterp.hpp"
+#include "../../djinterp.hpp"                    // framework root
 #include "../../../c/modules/test/test_suite.h"  // dj_test_check_sink
-#include "./test_common.hpp"
-#include "./test_event.hpp"
-#include "./test_handler.hpp"
-#include "./test_options.hpp"
-#include "./test_printer.hpp"
-#include "./test_object.hpp"
-#include "./test_callable.hpp"   // deferred thunk table (the test_fn leaves)
-#include "./test_kind.hpp"       // test_kind record + kind-set + resolved queries
-#include "./test_tree.hpp"       // rank-checked forest (supersedes retired test_type.hpp)
-#include "./output/test_report_runner.hpp"  // report_builder - the report / PDF view the
+#include "./test_common.hpp"                     // DTestTypeId, test_status,
+                                                 // skipped
+#include "./test_event.hpp"                      // basic_test
+#include "./test_handler.hpp"                    // DTestPrinter, test_handler
+#include "./test_options.hpp"                    // test_option_set, word
+#include "./test_printer.hpp"                    // DTestPrinter, pass_rate,
+                                                 // print_node
+#include "./test_object.hpp"                     // basic_test, make_interior,
+                                                 // status_type
+#include "./test_callable.hpp"                   // deferred thunk table (the
+                                                 // test_fn leaves)
+#include "./test_kind.hpp"                       // test_kind record + kind-set
+                                                 // + resolved queries
+#include "./test_tree.hpp"                       // rank-checked forest
+                                                 // (supersedes retired
+                                                 // test_type.hpp)
+#include "./output/test_report_runner.hpp"       // report_builder - the report
+                                                 // / PDF view the
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int8_t, int16_t,
+#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int8_t,
+                                                       // int16_t,
                                              // int32_t, int64_t, ...
                                      //   run_module / run_suite bridge drives
-                                     //   (formerly reached via test_spec_runner.hpp)
+                                     //   (formerly reached via
+                                     //   test_spec_runner.hpp)
 
 
 NS_DJINTERP
@@ -348,7 +358,7 @@ D_STATIC_CONSTEXPR DTestTypeId D_TEST_KIND_TEST        = D_TEST_KIND_UNIT_TEST;
 
 // D_TEST_KIND_MODULE
 //   alias: the pre-rename spelling of D_TEST_KIND_TEST_MODULE.
-D_STATIC_CONSTEXPR DTestTypeId D_TEST_KIND_MODULE      = D_TEST_KIND_TEST_MODULE;
+D_STATIC_CONSTEXPR DTestTypeId D_TEST_KIND_MODULE     = D_TEST_KIND_TEST_MODULE;
 
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -372,12 +382,18 @@ std::vector<test_kind> default_test_kinds()
 
     kinds.reserve(D_TEST_KIND_COUNT);
 
-    kinds.push_back(make_test_kind(D_TEST_KIND_ASSERT,      "assert",      0, true));
-    kinds.push_back(make_test_kind(D_TEST_KIND_TEST_FN,     "test_fn",     1, true));
-    kinds.push_back(make_test_kind(D_TEST_KIND_UNIT_TEST,   "unit_test",   2, false));
-    kinds.push_back(make_test_kind(D_TEST_KIND_TEST_BLOCK,  "test_block",  3, false));
-    kinds.push_back(make_test_kind(D_TEST_KIND_TEST_MODULE, "test_module", 4, false));
-    kinds.push_back(make_test_kind(D_TEST_KIND_TEST_SUITE,  "test_suite",  5, false));
+    kinds.push_back(
+        make_test_kind(D_TEST_KIND_ASSERT,      "assert",      0, true));
+    kinds.push_back(
+        make_test_kind(D_TEST_KIND_TEST_FN,     "test_fn",     1, true));
+    kinds.push_back(
+        make_test_kind(D_TEST_KIND_UNIT_TEST,   "unit_test",   2, false));
+    kinds.push_back(
+        make_test_kind(D_TEST_KIND_TEST_BLOCK,  "test_block",  3, false));
+    kinds.push_back(
+        make_test_kind(D_TEST_KIND_TEST_MODULE, "test_module", 4, false));
+    kinds.push_back(
+        make_test_kind(D_TEST_KIND_TEST_SUITE,  "test_suite",  5, false));
 
     return kinds;
 }
@@ -1923,7 +1939,8 @@ void drive_report(
 )
 {
     // const char* -> std::string, tolerating a null descriptor.
-    struct DToStr { static std::string of(const char* _p) { return _p ? std::string(_p) : std::string(); } };
+    struct DToStr { static std::string of(const char* _p) {
+        return _p ? std::string(_p) : std::string(); } };
 
     const module_spec& _module = *_run.module;
 
@@ -1934,7 +1951,8 @@ void drive_report(
     {
         const block_spec& b = _module.blocks[bi];
 
-        _rb.open_unit(DToStr::of(b.name), DToStr::of(b.descriptor));   // block -> card
+        // block -> card
+        _rb.open_unit(DToStr::of(b.name), DToStr::of(b.descriptor));
 
         std::size_t ti = 0;
         for (ti = 0; ti < b.tests.size(); ++ti)
@@ -1942,7 +1960,8 @@ void drive_report(
             const test_spec& t = b.tests[ti];
             const test_run&  r = _run.blocks[bi][ti];
 
-            report_check row(DToStr::of(t.descriptor), r.status);   // test -> row
+            // test -> row
+            report_check row(DToStr::of(t.descriptor), r.status);
 
             row.expression   = DToStr::of(t.name);
             row.counted      = true;
@@ -1978,9 +1997,9 @@ void drive_report(
 ///                XIV-b. PIPE-TABLE VIEW                                   ///
 ///////////////////////////////////////////////////////////////////////////////
 //   A results table in the Markdown |...| grammar that parse_table_text<>()
-// reads back: a header row, a full-width dash rule (the header/body split), then
-// one body row per test.  This is the ONE place the |...| representation is
-// defined, so a format tweak happens here and every runner picks it up (the
+// reads back: a header row, a full-width dash rule (the header/body split),
+// then one body row per test.  This is the ONE place the |...| representation
+// is defined, so a format tweak happens here and every runner picks it up (the
 // runners themselves only choose options).  Kept dependency-free - plain string
 // assembly over <string> / <vector>, no link against the table subframework -
 // so this widely-included header stays light; the text it emits is what that
@@ -2051,7 +2070,8 @@ namespace internal
         const std::string& _header
     )
     {
-        const std::size_t _inner = (_header.size() >= 3) ? (_header.size() - 3) : 0;
+        const std::size_t _inner = (_header.size() >= 3)
+                                   ? (_header.size() - 3) : 0;
 
         std::string _sep = "|";
         _sep.append(_inner, '-');
@@ -2106,7 +2126,8 @@ std::string render_run_pipe_table(
     }
 
     // 2) column widths (header vs widest cell) -------------------------------
-    const std::string _h_res = "RESULT", _h_num = "#", _h_name = "TEST", _h_desc = "DESCRIPTION";
+    const std::string _h_res = "RESULT", _h_num = "#", _h_name = "TEST",
+    _h_desc = "DESCRIPTION";
 
     std::size_t _w_res  = _h_res.size();
     std::size_t _w_num  = _h_num.size();
@@ -2133,8 +2154,10 @@ std::string render_run_pipe_table(
 
     for (i = 0; i < _res.size(); ++i)
     {
-        _out += internal::pipe_table_row_helper(_res[i], _w_res, _num[i], _w_num,
-                                                _name[i], _w_name, _desc[i], _w_desc);
+        _out += internal::pipe_table_row_helper(_res[i], _w_res, _num[i],
+                                                _w_num,
+                                                _name[i], _w_name, _desc[i],
+                                                _w_desc);
     }
 
     return _out;
@@ -2203,7 +2226,8 @@ std::string render_report_pipe_table(
         }
     }
 
-    const std::string _h_mod = "MODULE", _h_unit = "UNIT", _h_res = "RESULT", _h_chk = "CHECK";
+    const std::string _h_mod = "MODULE", _h_unit = "UNIT", _h_res = "RESULT",
+    _h_chk = "CHECK";
 
     std::size_t _w_mod  = _h_mod.size();
     std::size_t _w_unit = _h_unit.size();
@@ -2229,8 +2253,10 @@ std::string render_report_pipe_table(
 
     for (i = 0; i < _res.size(); ++i)
     {
-        _out += internal::pipe_table_row_helper(_mod[i], _w_mod, _unit[i], _w_unit,
-                                                _res[i], _w_res, _chk[i], _w_chk);
+        _out += internal::pipe_table_row_helper(_mod[i], _w_mod, _unit[i],
+                                                _w_unit,
+                                                _res[i], _w_res, _chk[i],
+                                                _w_chk);
     }
 
     return _out;
@@ -2283,7 +2309,8 @@ int run_module(
     // view 1: the six-kind tree ---------------------------------------------
     DEnrichedTree tree =
         build_enriched_tree(_module.name,
-                            (_module.descriptor != nullptr) ? _module.descriptor : "",
+                            (_module.descriptor != nullptr)
+                                ? _module.descriptor : "",
                             runs);
     describe_tree(tree);
 
@@ -2372,7 +2399,8 @@ int run_module(
     // view 1: the six-kind tree ---------------------------------------------
     DEnrichedTree tree =
         build_enriched_tree(_module.name,
-                            (_module.descriptor != nullptr) ? _module.descriptor : "",
+                            (_module.descriptor != nullptr)
+                                ? _module.descriptor : "",
                             runs);
     describe_tree(tree);
 

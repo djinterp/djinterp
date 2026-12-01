@@ -2,25 +2,27 @@
 * djinterp [cpp][test]                                    test_options_tests.hpp
 *
 *   Declarations for the unit-test suite covering test_options.hpp - the option
-* subframework: the value enums (and DTestSink's bitwise algebra), match_context,
-* the runtime predicate IR (DTestPredicate + evaluate + the value-level
-* builders), test_route + make_route, DTestResolved, the option-set accessors +
-* default_test_options, and resolve (the free fold of base knobs and matching
-* routes into a flat per-node configuration).  Each free function exercises one
-* facet and returns true iff every check inside it passed.  Tests are grouped
-* into translation units by the section of the header they cover:
+* subframework: the value enums (and DTestSink's bitwise algebra),
+* match_context, the runtime predicate IR (DTestPredicate + evaluate + the
+* value-level builders), test_route + make_route, DTestResolved, the option-set
+* accessors + default_test_options, and resolve (the free fold of base knobs and
+* matching routes into a flat per-node configuration).  Each free function
+* exercises one facet and returns true iff every check inside it passed.  Tests
+* are grouped into translation units by the section of the header they cover:
 *
 *   - test_options_tests_enums.cpp        -> A.I  the value enums + DTestSink
 *                                              bitwise operators + test_sink_has
 *   - test_options_tests_predicate.cpp    -> A.II/A.III  match_context and the
 *                                              predicate IR: evaluate over every
 *                                              match kind + every builder
-*   - test_options_tests_route_resolve.cpp-> A.IV/A.V/B.V  test_route + make_route,
-*                                              apply_tribool_helper, and resolve
-*                                              (seeding + route folding)
+*   - test_options_tests_route_resolve.cpp -> A.IV/A.V/B.V  test_route +
+*                                              make_route, apply_tribool_helper,
+*                                              and resolve (seeding + route
+*                                              folding)
 *   - test_options_tests_option_set.cpp   -> B.II/B.III/B.IV  the option set's
 *                                              defaults, read through every free
-*                                              accessor, via default_test_options
+*                                              accessor, via
+*                                              default_test_options
 *
 * OBSERVATION
 * -----------
@@ -56,18 +58,19 @@
 #define DJINTERP_TEST_OPTIONS_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <cstdio>
-#include <string>
-#include <vector>
+#include <cstddef>  // unused here
+#include <cstdio>   // std::printf
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
 // djinterp  - framework header first, then the header under test.
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include <djinterp/cpp/modules/test/test_options.hpp>
+#include <djinterp/cpp/modules/test/test_options.hpp>  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"   // spec mode: authoring surface + run_module
+#include "djinterp/cpp/modules/test/test_defaults.hpp"  // spec mode: authoring
+                                                        // surface + run_module
 #endif
 
 
@@ -248,39 +251,63 @@ dt::module_spec options_spec()
 {
     return dt::module_spec{
         "test_options",
-        "The option subframework: value enums + test_sink algebra, the predicate "
-        "IR (evaluate + builders), test_route + make_route, resolve (seeding + "
-        "route folding), and the option-set accessors + defaults.",
+        "The option subframework: value enums + test_sink algebra, the "
+        "predicate IR (evaluate + builders), test_route + make_route, resolve "
+        "(seeding + route folding), and the option-set accessors + defaults.",
         {
             dt::block_spec{
                 "enums",
                 "The value enums and test_sink's bitwise algebra.",
                 {
-                    { "enums_sink_or",        "operator| unions sink sets",            &tests_enums_sink_or },
-                    { "enums_sink_and",       "operator& intersects sink sets",        &tests_enums_sink_and },
-                    { "enums_sink_not",       "operator~ complements within the bits", &tests_enums_sink_not },
-                    { "enums_sink_or_assign", "operator|= unions in place",            &tests_enums_sink_or_assign },
-                    { "enums_sink_has",       "test_sink_has is contains-all, none->false", &tests_enums_sink_has },
-                    { "enums_sink_values",    "the sink bits are 0/1/2 and distinct",  &tests_enums_sink_values },
+                    { "enums_sink_or",        "operator| unions sink sets",
+                      &tests_enums_sink_or },
+                    { "enums_sink_and",       "operator& intersects sink sets",
+                      &tests_enums_sink_and },
+                    { "enums_sink_not",
+                      "operator~ complements within the bits",
+                      &tests_enums_sink_not },
+                    { "enums_sink_or_assign", "operator|= unions in place",
+                      &tests_enums_sink_or_assign },
+                    { "enums_sink_has",
+                      "test_sink_has is contains-all, none->false",
+                      &tests_enums_sink_has },
+                    { "enums_sink_values",
+                      "the sink bits are 0/1/2 and distinct",
+                      &tests_enums_sink_values },
                 }
             },
             dt::block_spec{
                 "predicate",
-                "match_context and the runtime predicate IR: evaluate across every "
-                "match kind and every value-level builder.",
+                "match_context and the runtime predicate IR: evaluate across "
+                "every match kind and every value-level builder.",
                 {
-                    { "pred_default_any",   "a default predicate matches anything",       &tests_pred_default_any },
-                    { "pred_any_none",      "match_any always true, match_none always false", &tests_pred_any_none },
-                    { "pred_name_eq",       "match_name is exact-name equality",          &tests_pred_name_eq },
-                    { "pred_name_contains", "match_name_contains is substring",           &tests_pred_name_contains },
-                    { "pred_name_regex",    "match_name_regex is a regex search",         &tests_pred_name_regex },
-                    { "pred_kind",          "match_kind compares the type id",            &tests_pred_kind },
-                    { "pred_status",        "match_status compares the status",           &tests_pred_status },
-                    { "pred_tag",           "match_tag looks for a tag among the node's", &tests_pred_tag },
-                    { "pred_all_of",        "all_of is conjunction, vacuously true empty", &tests_pred_all_of },
-                    { "pred_any_of",        "any_of is disjunction, false when empty",    &tests_pred_any_of },
-                    { "pred_negate",        "negate inverts; an empty negate is true",    &tests_pred_negate },
-                    { "pred_nested",        "combinators nest and evaluate correctly",    &tests_pred_nested },
+                    { "pred_default_any",
+                      "a default predicate matches anything",
+                      &tests_pred_default_any },
+                    { "pred_any_none",
+                      "match_any always true, match_none always false",
+                      &tests_pred_any_none },
+                    { "pred_name_eq",       "match_name is exact-name equality",
+                      &tests_pred_name_eq },
+                    { "pred_name_contains", "match_name_contains is substring",
+                      &tests_pred_name_contains },
+                    { "pred_name_regex", "match_name_regex is a regex search",
+                      &tests_pred_name_regex },
+                    { "pred_kind",   "match_kind compares the type id",
+                      &tests_pred_kind },
+                    { "pred_status", "match_status compares the status",
+                      &tests_pred_status },
+                    { "pred_tag",    "match_tag looks for a tag "
+                                     "among the node's", &tests_pred_tag },
+                    { "pred_all_of",
+                      "all_of is conjunction, vacuously true empty",
+                      &tests_pred_all_of },
+                    { "pred_any_of", "any_of is disjunction, false when empty",
+                      &tests_pred_any_of },
+                    { "pred_negate", "negate inverts; an empty negate is true",
+                      &tests_pred_negate },
+                    { "pred_nested", "combinators nest and evaluate correctly",
+                      &tests_pred_nested },
                 }
             },
             dt::block_spec{
@@ -288,34 +315,75 @@ dt::module_spec options_spec()
                 "test_route + make_route, apply_tribool_helper, and resolve "
                 "(seeding from the base knobs + folding matching routes).",
                 {
-                    { "route_default",               "a default route matches all, overrides nothing", &tests_route_default },
-                    { "route_make",                  "make_route sets the guard, overrides nothing",   &tests_route_make },
-                    { "tribool_helper",              "apply_tribool_helper folds inherit/on/off",      &tests_tribool_helper },
-                    { "resolve_seed",                "resolve seeds every field from the base knobs",  &tests_resolve_seed },
-                    { "resolve_tribool_fold",        "a matching route folds the tristate toggles",    &tests_resolve_tribool_fold },
-                    { "resolve_show_override",       "a guarded show override wins",                   &tests_resolve_show_override },
-                    { "resolve_format_override",     "a guarded format override wins",                 &tests_resolve_format_override },
-                    { "resolve_document_override",   "a guarded document override wins",               &tests_resolve_document_override },
-                    { "resolve_sinks_add",           "an add-mode sink route unions the set",          &tests_resolve_sinks_add },
-                    { "resolve_sinks_replace",       "a replace-mode sink route overwrites the set",   &tests_resolve_sinks_replace },
-                    { "resolve_nonmatch_skipped",    "a non-matching route contributes nothing",       &tests_resolve_nonmatch_skipped },
-                    { "resolve_order_later_wins",    "a later matching route wins on a scalar",        &tests_resolve_order_later_wins },
-                    { "resolve_predicate_selectivity","a route affects only the nodes it matches",     &tests_resolve_predicate_selectivity },
+                    { "route_default",
+                      "a default route matches all, overrides nothing",
+                      &tests_route_default },
+                    { "route_make",
+                      "make_route sets the guard, overrides nothing",
+                      &tests_route_make },
+                    { "tribool_helper",
+                      "apply_tribool_helper folds inherit/on/off",
+                      &tests_tribool_helper },
+                    { "resolve_seed",
+                      "resolve seeds every field from the base knobs",
+                      &tests_resolve_seed },
+                    { "resolve_tribool_fold",
+                      "a matching route folds the tristate toggles",
+                      &tests_resolve_tribool_fold },
+                    { "resolve_show_override",
+                      "a guarded show override wins",
+                      &tests_resolve_show_override },
+                    { "resolve_format_override",
+                      "a guarded format override wins",
+                      &tests_resolve_format_override },
+                    { "resolve_document_override",
+                      "a guarded document override wins",
+                      &tests_resolve_document_override },
+                    { "resolve_sinks_add",
+                      "an add-mode sink route unions the set",
+                      &tests_resolve_sinks_add },
+                    { "resolve_sinks_replace",
+                      "a replace-mode sink route overwrites the set",
+                      &tests_resolve_sinks_replace },
+                    { "resolve_nonmatch_skipped",
+                      "a non-matching route contributes nothing",
+                      &tests_resolve_nonmatch_skipped },
+                    { "resolve_order_later_wins",
+                      "a later matching route wins on a scalar",
+                      &tests_resolve_order_later_wins },
+                    { "resolve_predicate_selectivity",
+                      "a route affects only the nodes it matches",
+                      &tests_resolve_predicate_selectivity },
                 }
             },
             dt::block_spec{
                 "option_set",
                 "The option set's defaults, read through every free accessor.",
                 {
-                    { "opt_defaults_numbering_timing", "numbering / number_style / timing / time_unit", &tests_opt_defaults_numbering_timing },
-                    { "opt_defaults_layout",           "line_width / word_wrap / wrap_mode / indent",   &tests_opt_defaults_layout },
-                    { "opt_defaults_presentation",     "color / document",                              &tests_opt_defaults_presentation },
-                    { "opt_defaults_destinations",     "sinks / output_path",                           &tests_opt_defaults_destinations },
-                    { "opt_defaults_filtering",        "show / max_failures / stop_on_failure",         &tests_opt_defaults_filtering },
-                    { "opt_defaults_formats",          "format_test / format_module / format_summary",  &tests_opt_defaults_formats },
-                    { "opt_defaults_packaging",        "pack / compressor / archive_format / split",    &tests_opt_defaults_packaging },
-                    { "opt_defaults_routes",           "routes default empty",                          &tests_opt_defaults_routes },
-                    { "opt_keyed_access",              "set<key> writes the member get<key> reads",     &tests_opt_keyed_access },
+                    { "opt_defaults_numbering_timing",
+                      "numbering / number_style / timing / time_unit",
+                      &tests_opt_defaults_numbering_timing },
+                    { "opt_defaults_layout",
+                      "line_width / word_wrap / wrap_mode / indent",
+                      &tests_opt_defaults_layout },
+                    { "opt_defaults_presentation", "color / document",
+                      &tests_opt_defaults_presentation },
+                    { "opt_defaults_destinations", "sinks / output_path",
+                      &tests_opt_defaults_destinations },
+                    { "opt_defaults_filtering",
+                      "show / max_failures / stop_on_failure",
+                      &tests_opt_defaults_filtering },
+                    { "opt_defaults_formats",
+                      "format_test / format_module / format_summary",
+                      &tests_opt_defaults_formats },
+                    { "opt_defaults_packaging",
+                      "pack / compressor / archive_format / split",
+                      &tests_opt_defaults_packaging },
+                    { "opt_defaults_routes", "routes default empty",
+                      &tests_opt_defaults_routes },
+                    { "opt_keyed_access",
+                      "set<key> writes the member get<key> reads",
+                      &tests_opt_keyed_access },
                 }
             },
         }
@@ -331,7 +399,8 @@ NS_END  // djinterp
 // D_TO_CHECK
 //   macro: evaluates its expression exactly once and routes the result through
 // test_options_check, capturing the expression text and source location.
-// Variadic so expressions containing top-level commas need no extra parentheses.
+// Variadic so expressions containing top-level commas need no extra
+// parentheses.
 #define D_TO_CHECK(...)                                                        \
     ::djinterp::testing::test_options_check(                                   \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)

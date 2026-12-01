@@ -8,12 +8,12 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // std
-#include <memory>
-#include <string>
-#include <type_traits>
-#include <utility>
+#include <memory>       // std::addressof
+#include <string>       // unused here
+#include <type_traits>  // std::is_empty
+#include <utility>      // std::declval
 // djinterp
-#include "test_traits_tests.hpp"
+#include "test_traits_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -79,7 +79,8 @@ tests_fixture_private_members
   private_members - a `value_type` and a `size()` that are both PRIVATE.
 
   Access checking is part of substitution, so the failure lands in the immediate
-  context and a correct probe reports false.  A probe that ignored access control
+  context and a correct probe reports false.  A probe that ignored access
+  control
   would not compile.  This fixture is what proves a probe relies on that rather
   than on luck - and the only way to state the claim is to point a probe at a
   type that HAS the member and still must answer no.
@@ -115,7 +116,8 @@ bool tests_fixture_private_members()
 /*
 tests_fixture_ambiguous_members
   ambiguous_members - inherits `value_type` from two bases, so the name is
-  ambiguous.  Lookup fails in the immediate context; another substitution failure
+  ambiguous.  Lookup fails in the immediate context; another substitution
+  failure
   a probe has to survive rather than diagnose.
 
   Tests the following:
@@ -266,9 +268,11 @@ bool tests_fixture_evil()
 
 /*
 tests_fixture_throwing_nothrowing
-  throwing and nothrowing - the negative and positive fixtures for every noexcept
+  throwing and nothrowing - the negative and positive fixtures for every
+  noexcept
   probe.  Same surface, opposite noexcept-ness, so a probe that reported
-  well-formedness where it meant non-throwing would pass for one and fail for the
+  well-formedness where it meant non-throwing would pass for one and fail for
+  the
   other.
 
   THE FINDING.  `throwing` is documented as "default-constructs, copies, assigns
@@ -277,7 +281,8 @@ tests_fixture_throwing_nothrowing
 
       ~throwing();
 
-  has no exception specification - and since C++11 a destructor with no exception
+  has no exception specification - and since C++11 a destructor with no
+  exception
   specification is IMPLICITLY noexcept(true).  So
 
       std::is_nothrow_destructible<fixtures::throwing>::value   ==   TRUE
@@ -377,7 +382,8 @@ tests_fixture_literal_nonliteral
     constant expression, and the constexpr probe detects it
   - nonliteral's constructor and destructor are NOT constexpr, so no expression
     that builds one ever is - and the probe declines
-  - but nonliteral is still CONSTRUCTIBLE: an EXPR probe over the same expression
+  - but nonliteral is still CONSTRUCTIBLE: an EXPR probe over the same
+    expression
     succeeds.  The pair is what separates "ill-formed" from "well-formed but not
     constant", which is the caveat the constexpr declarator carries
 */
@@ -401,8 +407,8 @@ bool tests_fixture_literal_nonliteral()
     D_TT_CHECK(!is_detected<p_default_ce, fixtures::nonliteral>::value);
     D_TT_CHECK(!std::is_trivially_destructible<fixtures::nonliteral>::value);
 
-    // the two probes agree about literal and disagree about nonliteral, which is
-    // exactly the caveat, stated
+    // the two probes agree about literal and disagree about nonliteral, which
+    // is exactly the caveat, stated
     D_TT_CHECK(is_detected<p_default_expr, fixtures::empty>::value ==
                is_detected<p_default_ce, fixtures::empty>::value);
     D_TT_CHECK(is_detected<p_default_expr, fixtures::nonliteral>::value !=
@@ -450,12 +456,15 @@ bool tests_fixture_enums()
 
 /*
 tests_fixture_nonclass_types
-  The twelve non-class aliases.  Each is named so a suite can drop it into a pack
-  without having to remember which of `int[]`, `int(&)(int)` and `int literal::*`
+  The twelve non-class aliases.  Each is named so a suite can drop it into a
+  pack
+  without having to remember which of `int[]`, `int(&)(int)` and `int
+  literal::*`
   needs parentheses - and each is exactly the type it claims.
   Tests the following:
   - every alias names the type its name says it names
-  - the shapes that turn a careless `_Type::value_type` into a hard error - void,
+  - the shapes that turn a careless `_Type::value_type` into a hard error -
+    void,
     functions, arrays, references, member pointers - are all present
 */
 bool tests_fixture_nonclass_types()

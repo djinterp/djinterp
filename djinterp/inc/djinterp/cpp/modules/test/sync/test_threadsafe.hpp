@@ -104,22 +104,23 @@
 // include <djinterp/cpp/sync/threadsafe.hpp> separately.  The
 // individual test submodules also include the specific sync
 // headers they consume.
-#include "../../../djinterp.hpp"            // framework root
-#include "../../../sync/threadsafe.hpp"
+#include "../../../djinterp.hpp"         // framework root
+#include "../../../sync/threadsafe.hpp"  // djinterp's sync primitives,
+                                         // re-exported
 // foundational thread wrapper and group
-#include "./test_thread.hpp"
+#include "./test_thread.hpp"  // test_thread, DTestThreadGroup (re-exported)
 // synchronization primitives
-#include "./test_sync.hpp"
+#include "./test_sync.hpp"  // test_latch, test_barrier (re-exported)
 // concurrent execution drivers
-#include "./test_concurrent.hpp"
+#include "./test_concurrent.hpp"  // DConcurrentRunner (re-exported)
 // stress and chaos drivers
-#include "./test_stress.hpp"
+#include "./test_stress.hpp"  // DStressRunner (re-exported)
 // race observation and linearization
-#include "./test_race.hpp"
+#include "./test_race.hpp"  // DRaceProbe (re-exported)
 // invariant monitoring
-#include "./test_invariant.hpp"
+#include "./test_invariant.hpp"  // DInvariantMonitor (re-exported)
 // deadlock and timeout detection
-#include "./test_deadlock.hpp"
+#include "./test_deadlock.hpp"  // deadlock_watchdog (re-exported)
 
 // NOTE: the SFINAE traits (formerly ./test_thread_traits.hpp) and the
 // C++20 concepts (formerly ./test_thread_concepts.hpp) are now folded

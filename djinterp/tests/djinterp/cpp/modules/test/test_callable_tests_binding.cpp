@@ -17,7 +17,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_callable_tests.hpp"
+#include "test_callable_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -40,7 +40,8 @@ bool tests_binding_add_issues_1based_ids()
     ok = D_CALL_CHECK(a == dt::DTestCallableId(1))           && ok;
     ok = D_CALL_CHECK(b == dt::DTestCallableId(2))           && ok;
     ok = D_CALL_CHECK(c == dt::DTestCallableId(3))           && ok;
-    ok = D_CALL_CHECK(a != dt::k_no_callable)                 && ok;   // never the sentinel
+    // never the sentinel
+    ok = D_CALL_CHECK(a != dt::k_no_callable)                 && ok;
     ok = D_CALL_CHECK(tbl.size() == std::size_t(3))           && ok;
     ok = D_CALL_CHECK(tbl.has(a) && tbl.has(b) && tbl.has(c)) && ok;
 
@@ -85,16 +86,21 @@ bool tests_binding_has_sentinel_and_out_of_range()
     dt::DTestCallableTable tbl;
     dt::DTestCallableId id = tbl.add([]{ return true; });   // id 1, size 1
 
-    ok = D_CALL_CHECK(tbl.has(id))                                          && ok;   // the one live id
-    ok = D_CALL_CHECK(!tbl.has(dt::k_no_callable))                          && ok;   // sentinel
-    ok = D_CALL_CHECK(!tbl.has(dt::DTestCallableId(2)))                    && ok;   // one past the end
-    ok = D_CALL_CHECK(!tbl.has(dt::DTestCallableId(9999)))                 && ok;   // far out of range
-    ok = D_CALL_CHECK(!tbl.has(static_cast<dt::DTestCallableId>(-1)))      && ok;   // maximal id
+    // the one live id
+    ok = D_CALL_CHECK(tbl.has(id))                                        && ok;
+    // sentinel
+    ok = D_CALL_CHECK(!tbl.has(dt::k_no_callable))                        && ok;
+    // one past the end
+    ok = D_CALL_CHECK(!tbl.has(dt::DTestCallableId(2)))                   && ok;
+    // far out of range
+    ok = D_CALL_CHECK(!tbl.has(dt::DTestCallableId(9999)))                && ok;
+    // maximal id
+    ok = D_CALL_CHECK(!tbl.has(static_cast<dt::DTestCallableId>(-1)))     && ok;
 
     // empty table: nothing is present, sentinel included
     dt::DTestCallableTable e;
-    ok = D_CALL_CHECK(!e.has(dt::DTestCallableId(1)))                      && ok;
-    ok = D_CALL_CHECK(!e.has(dt::k_no_callable))                            && ok;
+    ok = D_CALL_CHECK(!e.has(dt::DTestCallableId(1)))                     && ok;
+    ok = D_CALL_CHECK(!e.has(dt::k_no_callable))                          && ok;
 
     return ok;
 }
@@ -110,10 +116,13 @@ bool tests_binding_has_empty_row_is_false()
     dt::DTestCallableTable tbl;
     dt::DTestCallableId id = tbl.add(thunk_type{});         // empty function
 
-    ok = D_CALL_CHECK(id == dt::DTestCallableId(1))         && ok;   // an id was issued
-    ok = D_CALL_CHECK(tbl.size() == std::size_t(1))          && ok;   // the row exists
+    // an id was issued
+    ok = D_CALL_CHECK(id == dt::DTestCallableId(1))         && ok;
+    // the row exists
+    ok = D_CALL_CHECK(tbl.size() == std::size_t(1))          && ok;
     ok = D_CALL_CHECK(!tbl.empty())                          && ok;
-    ok = D_CALL_CHECK(!tbl.has(id))                          && ok;   // ...but reads as absent
+    // ...but reads as absent
+    ok = D_CALL_CHECK(!tbl.has(id))                          && ok;
 
     // a later real add is unaffected and takes the next id
     dt::DTestCallableId id2 = tbl.add([]{ return true; });
@@ -138,8 +147,10 @@ bool tests_binding_clear_empties()
     tbl.clear();
     ok = D_CALL_CHECK(tbl.empty())                           && ok;
     ok = D_CALL_CHECK(tbl.size() == std::size_t(0))          && ok;
-    ok = D_CALL_CHECK(!tbl.has(a) && !tbl.has(b))            && ok;   // prior ids gone
-    ok = D_CALL_CHECK(!tbl.invoke(a))                        && ok;   // and read false
+    // prior ids gone
+    ok = D_CALL_CHECK(!tbl.has(a) && !tbl.has(b))            && ok;
+    // and read false
+    ok = D_CALL_CHECK(!tbl.invoke(a))                        && ok;
 
     return ok;
 }
@@ -161,9 +172,11 @@ bool tests_binding_add_after_clear_reissues()
     int calls = 0;
     dt::DTestCallableId r = tbl.add(DCountingThunk{true, &calls});
 
-    ok = D_CALL_CHECK(r == dt::DTestCallableId(1))          && ok;   // id 1 reissued
+    // id 1 reissued
+    ok = D_CALL_CHECK(r == dt::DTestCallableId(1))          && ok;
     ok = D_CALL_CHECK(tbl.has(r))                            && ok;
-    ok = D_CALL_CHECK(tbl.invoke(r))                         && ok;   // the NEW row (true)
+    // the NEW row (true)
+    ok = D_CALL_CHECK(tbl.invoke(r))                         && ok;
     ok = D_CALL_CHECK(calls == 1)                            && ok;
     ok = D_CALL_CHECK(tbl.size() == std::size_t(1))          && ok;
 

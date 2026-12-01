@@ -39,7 +39,8 @@ d_tests_cvar_init_safe(
     result = D_TEST_CHECK_MSG(_suite,
                               "init_safe",
                               true,
-                              "d_test_registry_init should not crash") && result;
+                              "d_test_registry_init should not crash")
+             && result;
 
     return result;
 }
@@ -68,7 +69,8 @@ d_tests_cvar_init_idempotent(
     result = D_TEST_CHECK_MSG(_suite,
                               "init_idempotent_no_crash",
                               true,
-                              "Double d_test_registry_init should not crash") && result;
+                              "Double d_test_registry_init should not crash")
+             && result;
 
     // test 2: registry pointer is consistent across calls
     struct dj_registry* reg1 = d_test_registry_registry();
@@ -77,7 +79,8 @@ d_tests_cvar_init_idempotent(
     result = D_TEST_CHECK_MSG(_suite,
                               "init_idempotent_same_ptr",
                               reg1 == reg2,
-                              "d_test_registry_registry should return the same pointer") && result;
+                              "d_test_registry_registry should return the "
+                              "same pointer") && result;
 
     return result;
 }
@@ -106,7 +109,8 @@ d_tests_cvar_registry_non_null(
     result = D_TEST_CHECK_MSG(_suite,
                               "registry_non_null",
                               reg != NULL,
-                              "d_test_registry_registry should return non-NULL") && result;
+                              "d_test_registry_registry should return non-NULL")
+             && result;
 
     return result;
 }
@@ -136,7 +140,8 @@ d_tests_cvar_registry_row_count(
                               "registry_row_count_25",
                               ( (reg != NULL) &&
                                 (reg->count == 25) ),
-                              "Registry should contain 25 rows (8 config + 17 metadata)") && result;
+                              "Registry should contain 25 rows (8 config + "
+                              "17 metadata)") && result;
 
     return result;
 }
@@ -165,8 +170,10 @@ d_tests_cvar_registry_static_flag(
     result = D_TEST_CHECK_MSG(_suite,
                               "registry_static_rows_flag",
                               ( (reg != NULL) &&
-                                ((reg->flags & D_REGISTRY_FLAG_STATIC_ROWS) != 0) ),
-                              "Registry should have D_REGISTRY_FLAG_STATIC_ROWS set") && result;
+                                ((reg->flags & D_REGISTRY_FLAG_STATIC_ROWS)
+                                 != 0) ),
+                              "Registry should have "
+                              "D_REGISTRY_FLAG_STATIC_ROWS set") && result;
 
     return result;
 }

@@ -25,11 +25,11 @@
 *******************************************************************************/
 
 // std
-#include <cstdint>
-#include <tuple>
-#include <type_traits>
+#include <cstdint>      // std::uint8_t
+#include <tuple>        // std::tuple, std::tuple_element
+#include <type_traits>  // std::is_same
 // djinterp
-#include "test_event_tests.hpp"
+#include "test_event_tests.hpp"  // corresponding header
 
 
 // ---------------------------------------------------------------------------
@@ -100,7 +100,8 @@ bool tests_event_basic_test_status_type_is_uint8()
 
 
 // tests_event_basic_test_metadata_type_is_test_metadata
-//   and its metadata CONTAINER is test_common.hpp's DBasicMetadata<> alias - the
+//   and its metadata CONTAINER is test_common.hpp's DBasicMetadata<> alias -
+//   the
 // type test_event.hpp names in the alias without ever completing it.  (Note the
 // node's `metadata_type` is the container's value_type, not the container; the
 // alias pins `metadata_container_type`.)

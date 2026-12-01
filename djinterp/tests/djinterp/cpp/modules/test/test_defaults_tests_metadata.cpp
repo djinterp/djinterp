@@ -16,7 +16,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_defaults_tests.hpp"
+#include "test_defaults_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -115,7 +115,8 @@ bool tests_metadata_interleaved_order()
     dt::metadata_insert(m, "c");
 
     ok = D_TD_CHECK(m.size() == 4) && ok;
-    ok = D_TD_CHECK(m[0] == "c" && m[1] == "f" && m[2] == "m" && m[3] == "z") && ok;
+    ok = D_TD_CHECK(m[0] == "c" && m[1] == "f" && m[2] == "m" && m[3] == "z")
+         && ok;
 
     return ok;
 }

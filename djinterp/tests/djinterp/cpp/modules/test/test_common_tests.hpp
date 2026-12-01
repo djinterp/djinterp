@@ -32,15 +32,17 @@
 #define DJINTERP_TEST_COMMON_TESTS_ 1
 
 // std
-#include <cstdio>
+#include <cstdio>  // std::printf
 // djinterp
 // djinterp  - framework header first, then mode-gated.
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/modules/test/test_common.hpp"
+#include "../../../../../inc/djinterp/cpp/modules/test/test_common.hpp"  // NS_TESTING
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"   // spec mode: module_spec + run_module
+#include "djinterp/cpp/modules/test/test_defaults.hpp"  // spec mode:
+                                                        // module_spec +
+                                                        // run_module
 #endif
 
 
@@ -48,7 +50,8 @@ NS_DJINTERP
 NS_TESTING
 
 // dt names the entities under test (djinterp::test); the tests live here in
-// djinterp::testing.  (Spec mode also uses it for dt::module_spec / run_module.)
+// djinterp::testing.  (Spec mode also uses it for dt::module_spec /
+// run_module.)
 namespace dt = ::djinterp::test;
 
 
@@ -115,22 +118,25 @@ dt::module_spec common_spec()
 {
     return dt::module_spec{
         "test_common",
-        "Foundational test types, status classification, and events - the DTest "
-        "common header the rest of the framework is built on.",
+        "Foundational test types, status classification, and events - the "
+        "DTest common header the rest of the framework is built on.",
         {
             dt::block_spec{
                 "type_id",
-                "The node-identity types: the kind id, the callable id, and the "
-                "no-callable sentinel.",
+                "The node-identity types: the kind id, the callable id, and "
+                "the no-callable sentinel.",
                 {
                     { "tests_test_type_id",
-                      "test_type_id is the unsigned id type that tags a node's kind",
+                      "test_type_id is the unsigned id type that tags "
+                      "a node's kind",
                       &tests_test_type_id },
                     { "tests_test_callable_id",
-                      "test_callable_id is the 1-based id keying a node's deferred callable",
+                      "test_callable_id is the 1-based id keying a node's "
+                      "deferred callable",
                       &tests_test_callable_id },
                     { "tests_k_no_callable",
-                      "k_no_callable is the sentinel id (0) meaning 'no callable bound'",
+                      "k_no_callable is the sentinel id (0) meaning 'no "
+                      "callable bound'",
                       &tests_k_no_callable },
                 }
             },
@@ -139,8 +145,9 @@ dt::module_spec common_spec()
                 "Status classification: the terminal-state enum.",
                 {
                     { "tests_test_status",
-                      "test_status enumerates the terminal states (passed / failed / skipped / "
-                      "error / pending) with their documented underlying values",
+                      "test_status enumerates the terminal states (passed / "
+                      "failed / skipped / error / pending) with their "
+                      "documented underlying values",
                       &tests_test_status },
                 }
             },
@@ -149,22 +156,27 @@ dt::module_spec common_spec()
                 "The event system's identity and record types.",
                 {
                     { "tests_test_event_id",
-                      "test_event_id is the identifier type distinguishing event tags",
+                      "test_event_id is the identifier type "
+                      "distinguishing event tags",
                       &tests_test_event_id },
                     { "tests_test_event",
-                      "test_event is the event record pairing an id with its payload",
+                      "test_event is the event record pairing an id "
+                      "with its payload",
                       &tests_test_event },
                 }
             },
             dt::block_spec{
                 "constexpr",
-                "The constexpr-support macros that adapt to the language level.",
+                "The constexpr-support macros that adapt to the "
+                "language level.",
                 {
                     { "tests_d_test_constexpr",
-                      "D_TEST_CONSTEXPR expands to constexpr on standards that allow it",
+                      "D_TEST_CONSTEXPR expands to constexpr on standards "
+                      "that allow it",
                       &tests_d_test_constexpr },
                     { "tests_d_test_static_constexpr",
-                      "D_TEST_STATIC_CONSTEXPR is the static constexpr companion macro",
+                      "D_TEST_STATIC_CONSTEXPR is the static constexpr "
+                      "companion macro",
                       &tests_d_test_static_constexpr },
                 }
             },
@@ -182,7 +194,8 @@ NS_END  // djinterp
 // D_TC_CHECK
 //   macro: evaluates its argument exactly once and routes it through
 // test_common_check, capturing the expression text and source location.
-// Variadic so a top-level comma (e.g. std::is_same<A, B>::value) passes through.
+// Variadic so a top-level comma (e.g. std::is_same<A, B>::value) passes
+// through.
 #define D_TC_CHECK(...)                                                       \
     ::djinterp::testing::test_common_check(                                   \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)

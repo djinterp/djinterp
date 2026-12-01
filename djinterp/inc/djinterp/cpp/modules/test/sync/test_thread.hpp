@@ -105,9 +105,9 @@ VI.   THREADSAFE-TESTABLE CONCEPTS    (folded: test_thread_concepts.hpp)
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <exception>
-#include <string>
+#include <cstddef>    // std::size_t
+#include <exception>  // std::exception_ptr, std::rethrow_exception
+#include <string>     // std::string
 
 // djinterp
 #include "../../../djinterp.hpp"  // framework root
@@ -117,28 +117,28 @@ VI.   THREADSAFE-TESTABLE CONCEPTS    (folded: test_thread_concepts.hpp)
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     // std
-    #include <atomic>
-    #include <chrono>
-    #include <deque>
-    #include <functional>
-    #include <memory>
-    #include <thread>
-    #include <type_traits>
-    #include <utility>
-    #include <vector>
+    #include <atomic>       // std::memory_order_acquire, std::atomic
+    #include <chrono>       // std::chrono::steady_clock
+    #include <deque>        // std::deque
+    #include <functional>   // std::function
+    #include <memory>       // std::make_shared, std::shared_ptr
+    #include <thread>       // std::thread, std::this_thread::sleep_for
+    #include <type_traits>  // std::false_type
+    #include <utility>      // std::declval
+    #include <vector>       // unused here
 #endif
 
 // djinterp
-#include "../../../sync/condvar.hpp"
-#include "../test_common.hpp"
+#include "../../../sync/condvar.hpp"  // unused here
+#include "../test_common.hpp"         // unused here
 
 // --- folded trait/concept dependencies (C++11+) ---
 //   Pulled in only for the traits/concepts sections below; the C++98
 // stub path needs none of them.
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    #include "../../../meta/type_traits.hpp"
-    #include "../../../container/traits/threadsafe_container_traits.hpp"
-    #include "../../../container/traits/concurrency_strategy_traits.hpp"
+    #include "../../../meta/type_traits.hpp"                           // void_t
+    #include "../../../container/traits/threadsafe_container_traits.hpp"  // threadsafe_container_traits
+    #include "../../../container/traits/concurrency_strategy_traits.hpp"  // atomic
 #endif
 
 

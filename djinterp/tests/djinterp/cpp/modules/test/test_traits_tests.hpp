@@ -74,11 +74,11 @@ IV.   TEST DECLARATIONS
 #define DJINTERP_TESTING_TEST_TRAITS_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <cstdio>
-#include <cstring>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::size_t
+#include <cstdio>       // std::printf
+#include <cstring>      // std::strcmp
+#include <type_traits>  // std::true_type
+#include <utility>      // std::declval
 // djinterp
 // djinterp  - framework header first, then mode-gated (same shape as
 // test_common_tests.hpp): the section-file face pulls the subject under test;
@@ -87,10 +87,12 @@ IV.   TEST DECLARATIONS
 // once never compiles this suite's fixtures.
 #include <djinterp/cpp/djinterp.hpp>              // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/modules/test/test_traits.hpp"      // the header under test (section-file mode)
+#include "../../../../../inc/djinterp/cpp/modules/test/test_traits.hpp"  // the header under test (section-file mode)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"   // spec mode: module_spec + run_suite
+#include "djinterp/cpp/modules/test/test_defaults.hpp"  // spec mode:
+                                                        // module_spec +
+                                                        // run_suite
 #endif
 
 
@@ -112,7 +114,8 @@ NS_DJINTERP
 NS_TESTING
 
 
-#ifndef DTEST_SPEC_MODE   // section-file mode only: subject usings, check macros, fixtures
+// section-file mode only: subject usings, check macros, fixtures
+#ifndef DTEST_SPEC_MODE
 
 // the toolkit under test, by name.  djinterp::testing nests inside djinterp, so
 // the detection idiom (is_detected, detected_t, nonesuch, ...) is already
@@ -309,8 +312,8 @@ struct is_the_incomplete_fixture
 // void>` - TWO parameters, the second defaulted.  The quantifiers in section
 // III take a ONE-parameter template-template argument, and this binds to it
 // only because of C++17's P0522.  That is the framework's whole trait style, so
-// if the binding ever stops working every suite stops compiling; this subject is
-// what says so first.
+// if the binding ever stops working every suite stops compiling; this subject
+// is what says so first.
 D_TYPE_TRAIT_HAS_TYPE(has_member_value_type, value_type)
 
 // poison
@@ -337,8 +340,8 @@ struct DPoison
 //
 // expands every cell into a template-argument list, instantiates all three, and
 // does not compile.  That difference is the whole reason this header does not
-// use std::conjunction, and it is the difference between a trait test that finds
-// a non-SFINAE-friendly trait and one that hides it.
+// use std::conjunction, and it is the difference between a trait test that
+// finds a non-SFINAE-friendly trait and one that hides it.
 //
 //   The safe half runs unconditionally (tests_no_short_circuit); the half that
 // breaks the build is gated (tests_build_time_hazards).
@@ -438,7 +441,8 @@ struct DAmbiguousBase : true_base_a,
 // present and the derivation is right; the type/value AGREEMENT predicate is
 // what fails.
 //
-//   A trait whose ::type disagrees with its ::value breaks exactly the code that
+//   A trait whose ::type disagrees with its ::value breaks exactly the code
+//   that
 // tag-dispatches on the former while branching on the latter - which is to say,
 // the code that never gets tested, because both spellings "work".
 template<typename>
@@ -463,7 +467,8 @@ struct nonstatic_value : std::true_type
 // a bool, so the sink's `integral_constant<bool, _Trait::value>` cell FORMS -
 // and then the value_type predicate rejects it, because value_type is int.
 //
-//   This is the shape a type gets by opting in with the wrong integral_constant,
+//   This is the shape a type gets by opting in with the wrong
+//   integral_constant,
 // and it is a shape that silently works everywhere `::value` is read in a
 // boolean context and breaks nowhere until something reads value_type.
 template<typename>
@@ -472,12 +477,14 @@ struct int_valued : std::integral_constant<int, 1>
 };
 
 // wide_valued
-//   trait: derives from integral_constant<int, 3>.  Now `value` is 3, which does
-// NOT fit in a bool, so `integral_constant<bool, 3>` is a narrowing conversion in
-// a converted constant expression - ill-formed - and the SINK rejects it before
-// any predicate is reached.
+//   trait: derives from integral_constant<int, 3>.  Now `value` is 3, which
+//   does
+// NOT fit in a bool, so `integral_constant<bool, 3>` is a narrowing conversion
+// in a converted constant expression - ill-formed - and the SINK rejects it
+// before any predicate is reached.
 //
-//   The pair with int_valued is deliberate: same defect, two different rejection
+//   The pair with int_valued is deliberate: same defect, two different
+//   rejection
 // paths, and only a subject on each path proves both are live.
 template<typename>
 struct wide_valued : std::integral_constant<int, 3>
@@ -486,8 +493,8 @@ struct wide_valued : std::integral_constant<int, 3>
 
 // half_bad
 //   trait: a well-formed bool trait for every type EXCEPT char, for which the
-// explicit specialization degrades to a bare `value`.  trait_is_well_formed must
-// therefore be true for <int> and false for <int, char> - it is a per-TYPE
+// explicit specialization degrades to a bare `value`.  trait_is_well_formed
+// must therefore be true for <int> and false for <int, char> - it is a per-TYPE
 // property, not a property of the template, and a shape check that instantiated
 // the trait once and generalized would get this wrong.
 template<typename>
@@ -664,9 +671,9 @@ struct DThrowingSwap
 //   struct: constructible from an int, and NOT constexpr.  The subject that
 // separates D_TEST_CONSTEXPR_PROBE's two failure modes, which the header's own
 // comment warns it conflates: `DRuntimeValued(7).value` is well-formed - an
-// EXPR probe detects it - and is not a constant expression, so a CONSTEXPR probe
-// does not.  Detected-by-one-and-not-the-other is exactly "compiles, but is not
-// constexpr", and nothing else in the fixture zoo says it.
+// EXPR probe detects it - and is not a constant expression, so a CONSTEXPR
+// probe does not.  Detected-by-one-and-not-the-other is exactly "compiles, but
+// is not constexpr", and nothing else in the fixture zoo says it.
 struct DRuntimeValued
 {
     DRuntimeValued(
@@ -699,11 +706,11 @@ D_TEST_TYPE_PROBE(p_value_type, typename Type::value_type)
 
 // DPCommon
 //   probe: D_TEST_TYPE_PROBE_2, whose body contains a TOP-LEVEL COMMA.  The
-// preprocessor does not treat `<>` as protecting a comma - only parentheses do -
-// so `std::common_type_t<_Type, _Other>` reaches the macro as TWO arguments and
-// is only reassembled because the declarators are variadic.  A non-variadic
-// spelling of these macros would reject this probe, which is the commonest shape
-// a binary type probe takes.
+// preprocessor does not treat `<>` as protecting a comma - only parentheses do
+// - so `std::common_type_t<_Type, _Other>` reaches the macro as TWO arguments
+// and is only reassembled because the declarators are variadic.  A non-variadic
+// spelling of these macros would reject this probe, which is the commonest
+// shape a binary type probe takes.
 D_TEST_TYPE_PROBE_2(DPCommon, std::common_type_t<Type, Other>)
 
 // DPSize
@@ -731,8 +738,8 @@ D_TEST_NOEXCEPT_PROBE(p_swap_noexcept,
 
 // p_default_expr / p_default_ce
 //   probes: the SAME expression under an EXPR probe and a CONSTEXPR probe.  The
-// pair is the only way to tell "ill-formed" from "well-formed but not constant",
-// which the constexpr declarator conflates by design.
+// pair is the only way to tell "ill-formed" from "well-formed but not
+// constant", which the constexpr declarator conflates by design.
 D_TEST_EXPR_PROBE(p_default_expr, Type())
 D_TEST_CONSTEXPR_PROBE(p_default_ce, Type())
 
@@ -745,8 +752,8 @@ D_TEST_CONSTEXPR_PROBE(p_literal_ce, Type(7).value)
 // p_sizeof_ce
 //   probe: D_TEST_CONSTEXPR_PROBE over sizeof - a constant expression for every
 // complete type, INCLUDING a non-literal one, and ill-formed for void.  The
-// subject that shows the constexpr declarator is about the EXPRESSION, not about
-// the type's literalness.
+// subject that shows the constexpr declarator is about the EXPRESSION, not
+// about the type's literalness.
 D_TEST_CONSTEXPR_PROBE(p_sizeof_ce, sizeof(Type))
 
 // p_convertible_to_size
@@ -770,7 +777,8 @@ template<typename _Type>
 concept value_typed_c = has_member_value_type<_Type>::value;
 
 // value_typed_drifted_c
-//   concept: the same face, TIGHTENED - it has grown a clause the trait has not.
+//   concept: the same face, TIGHTENED - it has grown a clause the trait has
+//   not.
 // This is what "the concept and the trait agree by construction" looks like the
 // day after somebody hardens one of them, and D_TEST_TRAIT_CONCEPT_AGREE must
 // report false for it.
@@ -779,7 +787,8 @@ concept value_typed_drifted_c =
     has_member_value_type<_Type>::value && (!std::is_class_v<_Type>);
 
 // sized_refined_c
-//   concept: written IN TERMS OF value_typed_c.  The refinement ladder built the
+//   concept: written IN TERMS OF value_typed_c.  The refinement ladder built
+//   the
 // right way - the atomic constraints of the weaker concept literally appear in
 // the stronger one, so the compiler can see the subsumption.
 template<typename _Type>
@@ -809,10 +818,11 @@ concept sized_restated_c = requires
                            };
 
 // unrelated_c
-//   concept: shares nothing with value_typed_c.  Neither subsumes the other, and
+//   concept: shares nothing with value_typed_c.  Neither subsumes the other,
+//   and
 // a type satisfying only this one satisfies CONCEPT_MORE without satisfying
-// CONCEPT_LESS - the row that proves the emitted trait's `CONCEPT_LESS<_Type> &&`
-// guard is doing work.
+// CONCEPT_LESS - the row that proves the emitted trait's `CONCEPT_LESS<_Type>
+// &&` guard is doing work.
 template<typename _Type>
 concept unrelated_c = requires(const _Type& _subject)
                       {
@@ -994,10 +1004,12 @@ dt::module_spec traits_spec()
                 "Declaring detection probes and where they may be declared.",
                 {
                     { "tests_type_probe",
-                      "a type-member probe detects a nested type on subjects that have it",
+                      "a type-member probe detects a nested type on subjects "
+                      "that have it",
                       &tests_type_probe },
                     { "tests_type_probe_2",
-                      "a second, independent type-member probe resolves on its own axis",
+                      "a second, independent type-member probe resolves on "
+                      "its own axis",
                       &tests_type_probe_2 },
                     { "tests_expr_probe",
                       "an expression probe detects a well-formed expression",
@@ -1006,25 +1018,30 @@ dt::module_spec traits_spec()
                       "a second expression probe resolves independently",
                       &tests_expr_probe_2 },
                     { "tests_noexcept_probe",
-                      "a noexcept probe reports whether the detected expression is non-throwing",
+                      "a noexcept probe reports whether the detected "
+                      "expression is non-throwing",
                       &tests_noexcept_probe },
                     { "tests_constexpr_probe",
-                      "a constexpr probe reports whether the detected expression is constant",
+                      "a constexpr probe reports whether the detected "
+                      "expression is constant",
                       &tests_constexpr_probe },
                     { "tests_probe_scope",
-                      "a probe may be declared at namespace or class scope, as documented",
+                      "a probe may be declared at namespace or class scope, "
+                      "as documented",
                       &tests_probe_scope },
                 }
             },
             dt::block_spec{
                 "reading a probe",
-                "Reading a probe: value companions, nothrow, value-category yields, validity.",
+                "Reading a probe: value companions, nothrow, value-category "
+                "yields, validity.",
                 {
                     { "tests_is_nothrow_probe",
                       "is_nothrow_probe reports the noexcept result of a probe",
                       &tests_is_nothrow_probe },
                     { "tests_yields_lvalue",
-                      "yields_lvalue detects an expression whose result is an lvalue",
+                      "yields_lvalue detects an expression whose result "
+                      "is an lvalue",
                       &tests_yields_lvalue },
                     { "tests_yields_xvalue",
                       "yields_xvalue detects an xvalue result",
@@ -1033,7 +1050,8 @@ dt::module_spec traits_spec()
                       "yields_prvalue detects a prvalue result",
                       &tests_yields_prvalue },
                     { "tests_is_valid",
-                      "is_valid reports whether a probed expression is well-formed",
+                      "is_valid reports whether a probed expression "
+                      "is well-formed",
                       &tests_is_valid },
                     { "tests_is_valid_evil",
                       "is_valid holds up against SFINAE-hostile subjects",
@@ -1045,7 +1063,8 @@ dt::module_spec traits_spec()
             },
             dt::block_spec{
                 "type-set quantifiers",
-                "Quantifying a trait over a type pack: count, all/any/none, binding, short-circuit.",
+                "Quantifying a trait over a type pack: count, all/any/none, "
+                "binding, short-circuit.",
                 {
                     { "tests_count_holds",
                       "count_holds counts the pack members satisfying a trait",
@@ -1054,28 +1073,35 @@ dt::module_spec traits_spec()
                       "count_holds over an empty pack is zero",
                       &tests_count_holds_empty_pack },
                     { "tests_holds_for_all",
-                      "holds_for_all is true iff every member satisfies the trait",
+                      "holds_for_all is true iff every member "
+                      "satisfies the trait",
                       &tests_holds_for_all },
                     { "tests_holds_for_any",
-                      "holds_for_any is true iff some member satisfies the trait",
+                      "holds_for_any is true iff some member "
+                      "satisfies the trait",
                       &tests_holds_for_any },
                     { "tests_holds_for_none",
-                      "holds_for_none is true iff no member satisfies the trait",
+                      "holds_for_none is true iff no member "
+                      "satisfies the trait",
                       &tests_holds_for_none },
                     { "tests_quantifier_binding",
-                      "quantifiers bind their trait argument correctly across packs",
+                      "quantifiers bind their trait argument correctly "
+                      "across packs",
                       &tests_quantifier_binding },
                     { "tests_no_short_circuit",
-                      "quantifiers instantiate the trait for every member (no short-circuit)",
+                      "quantifiers instantiate the trait for every member (no "
+                      "short-circuit)",
                       &tests_no_short_circuit },
                     { "tests_quantifier_value_companions",
-                      "the quantifier _v companions agree with their trait forms",
+                      "the quantifier _v companions agree with "
+                      "their trait forms",
                       &tests_quantifier_value_companions },
                 }
             },
             dt::block_spec{
                 "trait shape",
-                "Bool-trait shape: what counts as a bool trait, sinks, predicates, well-formedness.",
+                "Bool-trait shape: what counts as a bool trait, sinks, "
+                "predicates, well-formedness.",
                 {
                     { "tests_is_bool_trait_positive",
                       "is_bool_trait accepts a properly shaped boolean trait",
@@ -1090,7 +1116,8 @@ dt::module_spec traits_spec()
                       "is_bool_trait rejects non-trait types",
                       &tests_is_bool_trait_non_traits },
                     { "tests_trait_is_well_formed",
-                      "trait_is_well_formed detects a trait that instantiates cleanly",
+                      "trait_is_well_formed detects a trait that "
+                      "instantiates cleanly",
                       &tests_trait_is_well_formed },
                     { "tests_trait_v_agrees",
                       "trait_is_well_formed_v agrees with its trait form",
@@ -1105,7 +1132,8 @@ dt::module_spec traits_spec()
             },
             dt::block_spec{
                 "cv-ref agreement",
-                "cv/ref handling: the disagreement report, its accessors, invariance and tracking.",
+                "cv/ref handling: the disagreement report, its accessors, "
+                "invariance and tracking.",
                 {
                     { "tests_cvref_cells",
                       "cvref_report exposes one cell per cv-ref qualification",
@@ -1114,13 +1142,16 @@ dt::module_spec traits_spec()
                       "cvref_report accessors read the expected cells",
                       &tests_cvref_report_accessors },
                     { "tests_cvref_report_first_disagreement",
-                      "cvref_report names the first qualification where a trait disagrees",
+                      "cvref_report names the first qualification where a "
+                      "trait disagrees",
                       &tests_cvref_report_first_disagreement },
                     { "tests_trait_across_cvref",
-                      "trait_across_cvref evaluates a trait over every cv-ref form",
+                      "trait_across_cvref evaluates a trait over "
+                      "every cv-ref form",
                       &tests_trait_across_cvref },
                     { "tests_trait_ignores_cvref",
-                      "trait_ignores_cvref detects a trait invariant under cv-ref",
+                      "trait_ignores_cvref detects a trait invariant "
+                      "under cv-ref",
                       &tests_trait_ignores_cvref },
                     { "tests_cvref_value_companion",
                       "the cv-ref _v companion agrees with its trait form",
@@ -1141,16 +1172,19 @@ dt::module_spec traits_spec()
                       "detection handles ambiguous member lookups",
                       &tests_fixture_ambiguous_members },
                     { "tests_fixture_greedy",
-                      "detection resists a greedy template that matches anything",
+                      "detection resists a greedy template that "
+                      "matches anything",
                       &tests_fixture_greedy },
                     { "tests_fixture_evil",
                       "detection survives deliberately adversarial fixtures",
                       &tests_fixture_evil },
                     { "tests_fixture_throwing_nothrowing",
-                      "noexcept detection separates throwing from non-throwing fixtures",
+                      "noexcept detection separates throwing from "
+                      "non-throwing fixtures",
                       &tests_fixture_throwing_nothrowing },
                     { "tests_fixture_literal_nonliteral",
-                      "constexpr detection separates literal from non-literal fixtures",
+                      "constexpr detection separates literal from "
+                      "non-literal fixtures",
                       &tests_fixture_literal_nonliteral },
                     { "tests_fixture_enums",
                       "traits behave correctly on enum subjects",
@@ -1159,7 +1193,8 @@ dt::module_spec traits_spec()
                       "traits behave correctly on non-class subjects",
                       &tests_fixture_nonclass_types },
                     { "tests_hostile_list_cardinalities",
-                      "quantifiers handle hostile type lists of varied cardinality",
+                      "quantifiers handle hostile type lists of "
+                      "varied cardinality",
                       &tests_hostile_list_cardinalities },
                     { "tests_hostile_list_complete",
                       "the hostile type list is exercised in full",
@@ -1168,7 +1203,8 @@ dt::module_spec traits_spec()
             },
             dt::block_spec{
                 "build-time pins",
-                "Compile-time pins fixing the toolkit's guarantees at build time.",
+                "Compile-time pins fixing the toolkit's guarantees "
+                "at build time.",
                 {
                     { "tests_static_pin",
                       "the static_assert pins hold at compile time",
@@ -1178,7 +1214,8 @@ dt::module_spec traits_spec()
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
             dt::block_spec{
                 "concept layer",
-                "The C++20 concept layer: trait/concept agreement and concept subsumption.",
+                "The C++20 concept layer: trait/concept agreement and concept "
+                "subsumption.",
                 {
                     { "tests_trait_concept_agree",
                       "each concept agrees with its underlying trait",
@@ -1187,7 +1224,8 @@ dt::module_spec traits_spec()
                       "a refining concept subsumes the one it refines",
                       &tests_declare_subsumes_refines },
                     { "tests_declare_subsumes_implies_only",
-                      "an implies-only relationship does not create subsumption",
+                      "an implies-only relationship does not "
+                      "create subsumption",
                       &tests_declare_subsumes_implies_only },
                     { "tests_declare_subsumes_partial",
                       "partial overlap yields the documented subsumption",

@@ -45,8 +45,10 @@ d_tests_cvar_get_default_value(
     // test 1: config-enabled default is true (key-based)
     result = D_TEST_CHECK_MSG(_suite,
                               "get_default_enabled_true",
-                              D_TEST_REGISTRY_VALUE_BOOL("config-enabled") == true,
-                              "'config-enabled' default should be true") && result;
+                              D_TEST_REGISTRY_VALUE_BOOL("config-enabled")
+                                  == true,
+                              "'config-enabled' default should be true")
+             && result;
 
     // test 2: skip default is false (key-based)
     result = D_TEST_CHECK_MSG(_suite,
@@ -57,8 +59,10 @@ d_tests_cvar_get_default_value(
     // test 3: timeout default is D_TEST_DEFAULT_TIMEOUT (key-based)
     result = D_TEST_CHECK_MSG(_suite,
                               "get_default_timeout",
-                              D_TEST_REGISTRY_VALUE_SIZE_T("timeout") == D_TEST_DEFAULT_TIMEOUT,
-                              "'timeout' default should be D_TEST_DEFAULT_TIMEOUT") && result;
+                              D_TEST_REGISTRY_VALUE_SIZE_T("timeout")
+                                  == D_TEST_DEFAULT_TIMEOUT,
+                              "'timeout' default should be "
+                              "D_TEST_DEFAULT_TIMEOUT") && result;
 
     return result;
 }
@@ -94,14 +98,16 @@ d_tests_cvar_set_then_get(
     result = D_TEST_CHECK_MSG(_suite,
                               "set_max_failures_ok",
                               set_ok == true,
-                              "set(D_TEST_OPTIONS_MAX_FAILURES, 42) should return true") && result;
+                              "set(D_TEST_OPTIONS_MAX_FAILURES, 42) "
+                              "should return true") && result;
 
     val = d_test_registry_get(D_TEST_OPTIONS_MAX_FAILURES);
 
     result = D_TEST_CHECK_MSG(_suite,
                               "get_max_failures_42",
                               val.z == 42,
-                              "get(D_TEST_OPTIONS_MAX_FAILURES) should return 42 after set") && result;
+                              "get(D_TEST_OPTIONS_MAX_FAILURES) should return "
+                              "42 after set") && result;
 
     // test 2: set message-flags and read back
     val.u32 = 0xABCD1234;
@@ -111,14 +117,16 @@ d_tests_cvar_set_then_get(
     result = D_TEST_CHECK_MSG(_suite,
                               "set_message_flags_ok",
                               set_ok == true,
-                              "set(D_TEST_OPTIONS_MESSAGE_FLAGS) should return true") && result;
+                              "set(D_TEST_OPTIONS_MESSAGE_FLAGS) "
+                              "should return true") && result;
 
     val = d_test_registry_get(D_TEST_OPTIONS_MESSAGE_FLAGS);
 
     result = D_TEST_CHECK_MSG(_suite,
                               "get_message_flags_readback",
                               val.u32 == 0xABCD1234,
-                              "get(D_TEST_OPTIONS_MESSAGE_FLAGS) should return 0xABCD1234") && result;
+                              "get(D_TEST_OPTIONS_MESSAGE_FLAGS) should "
+                              "return 0xABCD1234") && result;
 
     // cleanup
     d_test_registry_reset_all();
@@ -165,7 +173,8 @@ d_tests_cvar_set_invalid_flag(
     result = D_TEST_CHECK_MSG(_suite,
                               "set_invalid_flag_max",
                               set_ok == false,
-                              "set(0xFFFFFFFF, ...) should return false") && result;
+                              "set(0xFFFFFFFF, ...) should return false")
+             && result;
 
     return result;
 }
@@ -194,7 +203,8 @@ d_tests_cvar_get_invalid_flag(
     result = D_TEST_CHECK_MSG(_suite,
                               "get_invalid_flag_null",
                               val.ptr == NULL,
-                              "get(9999) should return value with ptr == NULL") && result;
+                              "get(9999) should return value with ptr == NULL")
+             && result;
 
     return result;
 }
@@ -231,7 +241,8 @@ d_tests_cvar_set_get_bool(
     result = D_TEST_CHECK_MSG(_suite,
                               "set_get_bool_false",
                               val.b == false,
-                              "After set(ENABLED, false), get should return false") && result;
+                              "After set(ENABLED, false), get should "
+                              "return false") && result;
 
     // test 2: set enabled back to true
     val.b = true;
@@ -243,7 +254,8 @@ d_tests_cvar_set_get_bool(
     result = D_TEST_CHECK_MSG(_suite,
                               "set_get_bool_true",
                               val.b == true,
-                              "After set(ENABLED, true), get should return true") && result;
+                              "After set(ENABLED, true), get "
+                              "should return true") && result;
 
     // cleanup
     d_test_registry_reset_all();

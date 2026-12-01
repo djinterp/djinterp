@@ -19,8 +19,9 @@
 *                                          vs interior, status->event mapping,
 *                                          to_test_status, counter tallying
 *   - test_handler_tests_session.cpp  -> IV.  start/end_session, printer wiring
-*                                          (set/clear/printer + install/uninstall
-*                                          hooks), and the assertion sink
+*                                          (set/clear/printer +
+*                                          install/uninstall hooks), and the
+*                                          assertion sink
 *
 *   The lone shared check helper, test_handler_check, reports a failing check
 * (with its stringized expression and source location) and forwards the
@@ -53,18 +54,20 @@
 #define DJINTERP_TEST_HANDLER_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <cstdio>
-#include <string>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <cstdio>   // std::printf
+#include <string>   // unused here
+#include <vector>   // std::vector
 // djinterp
 // djinterp  - framework header first, then the header under test.
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include <djinterp/cpp/modules/test/test_handler.hpp>
+#include <djinterp/cpp/modules/test/test_handler.hpp>  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"   // spec mode: authoring surface + run_module / run_suite
+#include "djinterp/cpp/modules/test/test_defaults.hpp"  // spec mode: authoring
+                                                        // surface + run_module
+                                                        // / run_suite
 #endif
 
 
@@ -118,11 +121,16 @@ dt::basic_test make_leaf(
     dt::basic_test _n(dt::DTestTypeId{0});
     switch (_status)
     {
-        case dt::test_status::passed:  _n.set_status(dt::basic_test::status_passed);  break;
-        case dt::test_status::failed:  _n.set_status(dt::basic_test::status_failed);  break;
-        case dt::test_status::skipped: _n.set_status(dt::basic_test::status_skipped); break;
-        case dt::test_status::pending: _n.set_status(dt::basic_test::status_pending); break;
-        case dt::test_status::error:   _n.set_status(dt::basic_test::status_error);   break;
+        case dt::test_status::passed:  _n.set_status(
+            dt::basic_test::status_passed);  break;
+        case dt::test_status::failed:  _n.set_status(
+            dt::basic_test::status_failed);  break;
+        case dt::test_status::skipped: _n.set_status(
+            dt::basic_test::status_skipped); break;
+        case dt::test_status::pending: _n.set_status(
+            dt::basic_test::status_pending); break;
+        case dt::test_status::error: _n.set_status(
+            dt::basic_test::status_error); break;
     }
     return _n;
 }
@@ -206,26 +214,36 @@ struct DLifecycleRecorder
     )
     {
         _h.on<dt::DOnSessionStart>(
-            [this]() { ++session_start; order.push_back(m_session_start); return verdict::pass; });
+            [this]() { ++session_start; order.push_back(m_session_start);
+            return verdict::pass; });
         _h.on<dt::DOnSessionEnd>(
             [this](std::size_t _p, std::size_t _f)
-            { ++session_end; end_passed = _p; end_failed = _f; order.push_back(m_session_end); return verdict::pass; });
+            { ++session_end; end_passed = _p; end_failed = _f;
+            order.push_back(m_session_end); return verdict::pass; });
         _h.on<dt::DOnModuleStart>(
-            [this](const dt::basic_test*) { ++module_start; order.push_back(m_module_start); return verdict::pass; });
+            [this](const dt::basic_test*) { ++module_start;
+            order.push_back(m_module_start); return verdict::pass; });
         _h.on<dt::DOnModuleEnd>(
-            [this](const dt::basic_test*) { ++module_end; order.push_back(m_module_end); return verdict::pass; });
+            [this](const dt::basic_test*) { ++module_end;
+            order.push_back(m_module_end); return verdict::pass; });
         _h.on<dt::DOnTestStart>(
-            [this](const dt::basic_test*) { ++test_start; order.push_back(m_test_start); return verdict::pass; });
+            [this](const dt::basic_test*) { ++test_start;
+            order.push_back(m_test_start); return verdict::pass; });
         _h.on<dt::DOnTestEnd>(
-            [this](const dt::basic_test*) { ++test_end; order.push_back(m_test_end); return verdict::pass; });
+            [this](const dt::basic_test*) { ++test_end;
+            order.push_back(m_test_end); return verdict::pass; });
         _h.on<dt::DOnTestPassed>(
-            [this](const dt::basic_test*) { ++passed; order.push_back(m_passed); return verdict::pass; });
+            [this](const dt::basic_test*) { ++passed; order.push_back(m_passed);
+            return verdict::pass; });
         _h.on<dt::DOnTestFailed>(
-            [this](const dt::basic_test*) { ++failed; order.push_back(m_failed); return verdict::pass; });
+            [this](const dt::basic_test*) { ++failed; order.push_back(m_failed);
+            return verdict::pass; });
         _h.on<dt::DOnTestSkipped>(
-            [this](const dt::basic_test*) { ++skipped; order.push_back(m_skipped); return verdict::pass; });
+            [this](const dt::basic_test*) { ++skipped;
+            order.push_back(m_skipped); return verdict::pass; });
         _h.on<dt::DOnTestError>(
-            [this](const dt::basic_test*, const char*) { ++error; order.push_back(m_error); return verdict::pass; });
+            [this](const dt::basic_test*, const char*) { ++error;
+            order.push_back(m_error); return verdict::pass; });
     }
 };
 
@@ -343,8 +361,8 @@ dt::module_spec handler_spec()
         "test_handler",
         "The DTest session root: a typed event_dispatcher composed with "
         "per-session counters and a tree walker - session results, the counter "
-        "surface, the event facade, the run() walk, and the session/printer/sink "
-        "lifecycle.",
+        "surface, the event facade, the run() walk, and the "
+        "session/printer/sink lifecycle.",
         {
             dt::block_spec{
                 "result",
@@ -352,7 +370,8 @@ dt::module_spec handler_spec()
                 "the three-way verdict.",
                 {
                     { "result_default_zero",
-                      "a default result is all-zero, empty, not passed, not failed",
+                      "a default result is all-zero, empty, not "
+                      "passed, not failed",
                       &tests_result_default_zero },
                     { "result_all_passed",
                       "all_passed iff total > 0 and passed == total",
@@ -376,10 +395,12 @@ dt::module_spec handler_spec()
             },
             dt::block_spec{
                 "counters",
-                "record / reset_counters / result and the per-status accessors.",
+                "record / reset_counters / result and the "
+                "per-status accessors.",
                 {
                     { "counters_record_each_status",
-                      "record routes each status to its counter and bumps total",
+                      "record routes each status to its counter "
+                      "and bumps total",
                       &tests_counters_record_each_status },
                     { "counters_total_accumulates",
                       "total is the running sum across records",
@@ -401,7 +422,8 @@ dt::module_spec handler_spec()
                 "deferred dispatch, presence query, events(), and the macros.",
                 {
                     { "dispatch_on_fire_invoked",
-                      "fire invokes a bound listener and counts it; zero when none",
+                      "fire invokes a bound listener and counts it; "
+                      "zero when none",
                       &tests_dispatch_on_fire_invoked },
                     { "dispatch_fire_multiple",
                       "fire invokes every enabled listener",
@@ -428,7 +450,8 @@ dt::module_spec handler_spec()
                       "process_all on an empty queue dispatches nothing",
                       &tests_dispatch_process_empty },
                     { "dispatch_macros",
-                      "D_TEST_ON / D_TEST_FIRE / D_TEST_QUEUE mirror the methods",
+                      "D_TEST_ON / D_TEST_FIRE / D_TEST_QUEUE "
+                      "mirror the methods",
                       &tests_dispatch_macros },
                     { "dispatch_events_accessor",
                       "events() exposes the underlying dispatcher",
@@ -444,7 +467,8 @@ dt::module_spec handler_spec()
                       "a leaf per status tallies each counter and the total",
                       &tests_walk_leaf_status_counters },
                     { "walk_leaf_events_order",
-                      "a leaf fires start, its status event, then end, in order",
+                      "a leaf fires start, its status event, then "
+                      "end, in order",
                       &tests_walk_leaf_events_order },
                     { "walk_status_event_mapping",
                       "each status fires its matching status event",
@@ -453,7 +477,8 @@ dt::module_spec handler_spec()
                       "a pending leaf fires start/end but no status event",
                       &tests_walk_pending_no_status_event },
                     { "walk_interior_module_events",
-                      "an interior node fires module start/end and is not tallied",
+                      "an interior node fires module start/end and "
+                      "is not tallied",
                       &tests_walk_interior_module_events },
                     { "walk_leaf_vs_interior_boundary",
                       "type_id <= 1 is a leaf; >= 2 is interior",
@@ -484,13 +509,16 @@ dt::module_spec handler_spec()
                 "install/uninstall hooks), and the assertion sink.",
                 {
                     { "session_start_resets_and_fires",
-                      "start_session zeroes counters and fires on_session_start",
+                      "start_session zeroes counters and fires "
+                      "on_session_start",
                       &tests_session_start_resets_and_fires },
                     { "session_end_fires_with_counts",
-                      "end_session fires DOnSessionEnd with the pass/fail counts",
+                      "end_session fires DOnSessionEnd with the "
+                      "pass/fail counts",
                       &tests_session_end_fires_with_counts },
                     { "printer_set_get_clear",
-                      "set_printer stores the pointer; clear_printer forgets it",
+                      "set_printer stores the pointer; "
+                      "clear_printer forgets it",
                       &tests_printer_set_get_clear },
                     { "printer_replace",
                       "re-attaching swaps the printer and its bundle",

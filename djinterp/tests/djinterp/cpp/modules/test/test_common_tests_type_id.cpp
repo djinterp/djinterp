@@ -8,12 +8,12 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // std
-#include <climits>
-#include <cstdint>
-#include <limits>
-#include <type_traits>
+#include <climits>      // CHAR_BIT
+#include <cstdint>      // std::int32_t, INT32_MAX
+#include <limits>       // std::numeric_limits
+#include <type_traits>  // std::is_same
 // djinterp
-#include "test_common_tests.hpp"
+#include "test_common_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

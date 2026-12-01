@@ -21,8 +21,8 @@
 *       test module compiles against: the value enums the knobs range over, the
 *       match_context a node presents to a route, the runtime DTestPredicate IR
 *       (+ value builders), test_route (+ make_route), and DTestResolved.  These
-*       carry no auto NTTP, no carrier, and no option<> of their own, so they sit
-*       at the framework's C++11 floor - test_kind.hpp holds a const
+*       carry no auto NTTP, no carrier, and no option<> of their own, so they
+*       sit at the framework's C++11 floor - test_kind.hpp holds a const
 *       test_option_set* and test_session.hpp owns one.
 *     Part B - configuration set (one shape).  `test_option` keys one member
 *       per aspect; `test_option_set` holds them, and its get<>/set<> reach a
@@ -34,9 +34,10 @@
 *     Part C - route authoring (C++20).  The type-level vocabulary for writing
 *       the conditional override list - a test_match predicate vocabulary and
 *       route_<> - lowered by make_routes<...>() to the std::vector<test_route>
-*       that seeds the `routes` slot.  Routes were always structural (a predicate
-*       is a tree; the list is ordered and repeatable), so they were never an
-*       DOptionGenerator concern; the flat key/value stream does not model them.
+*       that seeds the `routes` slot.  Routes were always structural (a
+*       predicate is a tree; the list is ordered and repeatable), so they were
+*       never an DOptionGenerator concern; the flat key/value stream does not
+*       model them.
 *
 * AUTHORING
 * ---------
@@ -50,8 +51,8 @@
 * ----------------------------------------------------------------
 *   A configuration can ask that the report file be compressed or archived once
 * the run finishes.  The selection knobs (pack, compressor, archive_format) are
-* their own slots; the complete per-codec / per-format tuning rides two aggregate
-* slots, compress_opts and archive_opts, which are the full surface of
+* their own slots; the complete per-codec / per-format tuning rides two
+* aggregate slots, compress_opts and archive_opts, which are the full surface of
 * compress_options.hpp / archive_options.hpp.  Packaging is a whole-report
 * decision, so it sits on the set beside output_file and is deliberately absent
 * from the per-node DTestResolved.
@@ -117,7 +118,7 @@ TABLE OF CONTENTS
 
       B.IV.   default_test_options     (the defaults factory)
 
-      B.V.    resolve                  (free fold: option set + node -> resolved)
+      B.V.    resolve                 (free fold: option set + node -> resolved)
 
       PART C - ROUTE AUTHORING (C++20)
 
@@ -142,23 +143,23 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <regex>
-#include <string>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <regex>    // unused here
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
-#include "../../djinterp.hpp"                // framework root
-#include "../../meta/fixed_string.hpp"       // fixed_string<> (authoring NTTP)
-#include "../../meta/carrier.hpp"            // val_t<>
-#include "../../option/option.hpp"           // option<>
-#include "../../util/document/document_format.hpp" // DDocumentFormat (the single
+#include "../../djinterp.hpp"                       // framework root
+#include "../../meta/fixed_string.hpp"              // fixed_string<> (authoring
+                                                    // NTTP)
+#include "../../meta/carrier.hpp"                   // val_t<>
+#include "../../option/option.hpp"                  // option<>
+#include "../../util/document/document_format.hpp"  // DDocumentFormat (the
+                                                    // single
                                               //   document-format selector)
-#include "../../util/compress/compress_options.hpp"   // compress_options
+#include "../../util/compress/compress_options.hpp"  // compress_options
 #include "../../util/archive/archive_options.hpp"    // archive_options
-#include "../../../config/cpp/modules/test/cfg_test_options.h"
-                                             // D_INTERNAL_TEST_OUTPUT_*: the
-                                             // packaging defaults
-#include "./test_common.hpp"                   // DTestTypeId, test_status
+#include "../../../config/cpp/modules/test/cfg_test_options.h"  // D_INTERNAL_TEST_OUTPUT_*: the packaging defaults
+#include "./test_common.hpp"                         // DTestTypeId, test_status
 
 
 NS_DJINTERP
@@ -209,7 +210,8 @@ D_NODISCARD D_CONSTEXPR DTestSink operator|(
     DTestSink _b
 )
 {
-    return static_cast<DTestSink>(static_cast<unsigned>(_a) | static_cast<unsigned>(_b));
+    return static_cast<DTestSink>(static_cast<unsigned>(_a)
+                                  | static_cast<unsigned>(_b));
 }
 
 // test_sink_and
@@ -219,7 +221,8 @@ D_NODISCARD D_CONSTEXPR DTestSink operator&(
     DTestSink _b
 )
 {
-    return static_cast<DTestSink>(static_cast<unsigned>(_a) & static_cast<unsigned>(_b));
+    return static_cast<DTestSink>(static_cast<unsigned>(_a)
+                                  & static_cast<unsigned>(_b));
 }
 
 // test_sink_not
@@ -1079,31 +1082,55 @@ NS_END  // internal
     }
 
 //   the accessor table.  (accessor, slot key, member, value type.)
-D_INTERNAL_TEST_RO(numbering,       test_option::numbering,       number_tests,    bool)
-D_INTERNAL_TEST_RO(number_style,    test_option::number_style,    number_style,    DTestNumberStyle)
-D_INTERNAL_TEST_RO(show_timing,     test_option::timing,          show_timing,     bool)
-D_INTERNAL_TEST_RO(time_unit,       test_option::time_unit,       time_unit,       DTestTimeUnit)
-D_INTERNAL_TEST_RO(line_width,      test_option::line_width,      line_width,      std::size_t)
-D_INTERNAL_TEST_RO(word_wrap,       test_option::word_wrap,       word_wrap,       bool)
-D_INTERNAL_TEST_RO(wrap_mode,       test_option::wrap_mode,       wrap_mode,       DTestWrapMode)
-D_INTERNAL_TEST_RO(indent_width,    test_option::indent_width,    indent_width,    std::size_t)
-D_INTERNAL_TEST_RO(color,           test_option::color,           color,           bool)
-D_INTERNAL_TEST_RO(document,        test_option::document,        document,        test_doc_type)
-D_INTERNAL_TEST_RO(sinks,           test_option::destination,     sinks,           DTestSink)
-D_INTERNAL_TEST_RO(output_path,     test_option::output_file,     output_path,     std::string)
-D_INTERNAL_TEST_RO(show,            test_option::show,            show,            DTestShow)
-D_INTERNAL_TEST_RO(max_failures,    test_option::max_failures,    max_failures,    std::size_t)
-D_INTERNAL_TEST_RO(stop_on_failure, test_option::stop_on_failure, stop_on_failure, bool)
-D_INTERNAL_TEST_RO(format_test,     test_option::format_test,     format_test,     std::string)
-D_INTERNAL_TEST_RO(format_module,   test_option::format_module,   format_module,   std::string)
-D_INTERNAL_TEST_RO(format_summary,  test_option::format_summary,  format_summary,  std::string)
-D_INTERNAL_TEST_RO(pack,            test_option::pack,            pack,            DTestOutputPack)
-D_INTERNAL_TEST_RO(compressor,      test_option::compressor,      compressor,      test_compressor)
-D_INTERNAL_TEST_RO(archive_format,  test_option::archive_format,  archive_format,  test_archive_format)
-D_INTERNAL_TEST_RO(compress_opts,   test_option::compress_opts,   compress_opts,   compress_options)
-D_INTERNAL_TEST_RO(archive_opts,    test_option::archive_opts,    archive_opts,    archive_options)
-D_INTERNAL_TEST_RO(split,           test_option::split,           split,           DTestOutputSplit)
-D_INTERNAL_TEST_RO(routes,          test_option::routes,          routes,          std::vector<test_route>)
+D_INTERNAL_TEST_RO(numbering,       test_option::numbering,       number_tests,
+                   bool)
+D_INTERNAL_TEST_RO(number_style,    test_option::number_style,    number_style,
+                   DTestNumberStyle)
+D_INTERNAL_TEST_RO(show_timing,     test_option::timing,          show_timing,
+                   bool)
+D_INTERNAL_TEST_RO(time_unit,       test_option::time_unit,       time_unit,
+                   DTestTimeUnit)
+D_INTERNAL_TEST_RO(line_width,      test_option::line_width,      line_width,
+                   std::size_t)
+D_INTERNAL_TEST_RO(word_wrap,       test_option::word_wrap,       word_wrap,
+                   bool)
+D_INTERNAL_TEST_RO(wrap_mode,       test_option::wrap_mode,       wrap_mode,
+                   DTestWrapMode)
+D_INTERNAL_TEST_RO(indent_width,    test_option::indent_width,    indent_width,
+                   std::size_t)
+D_INTERNAL_TEST_RO(color,           test_option::color,           color,
+                   bool)
+D_INTERNAL_TEST_RO(document,        test_option::document,        document,
+                   test_doc_type)
+D_INTERNAL_TEST_RO(sinks,           test_option::destination,     sinks,
+                   DTestSink)
+D_INTERNAL_TEST_RO(output_path,     test_option::output_file,     output_path,
+                   std::string)
+D_INTERNAL_TEST_RO(show,            test_option::show,            show,
+                   DTestShow)
+D_INTERNAL_TEST_RO(max_failures,    test_option::max_failures,    max_failures,
+                   std::size_t)
+D_INTERNAL_TEST_RO(stop_on_failure, test_option::stop_on_failure,
+                   stop_on_failure, bool)
+D_INTERNAL_TEST_RO(format_test,     test_option::format_test,    format_test,
+                   std::string)
+D_INTERNAL_TEST_RO(format_module,  test_option::format_module,  format_module,
+                   std::string)
+D_INTERNAL_TEST_RO(format_summary, test_option::format_summary, format_summary,
+                   std::string)
+D_INTERNAL_TEST_RO(pack,           test_option::pack,           pack,
+                   DTestOutputPack)
+D_INTERNAL_TEST_RO(compressor,     test_option::compressor,     compressor,
+                   test_compressor)
+D_INTERNAL_TEST_RO(archive_format, test_option::archive_format, archive_format,
+                   test_archive_format)
+D_INTERNAL_TEST_RO(compress_opts,  test_option::compress_opts,  compress_opts,
+                   compress_options)
+D_INTERNAL_TEST_RO(archive_opts, test_option::archive_opts, archive_opts,
+                   archive_options)
+D_INTERNAL_TEST_RO(split,  test_option::split,   split,  DTestOutputSplit)
+D_INTERNAL_TEST_RO(routes, test_option::routes,  routes,
+                   std::vector<test_route>)
 
 #undef D_INTERNAL_TEST_RO
 
@@ -1231,7 +1258,8 @@ D_NODISCARD D_INLINE DTestResolved resolve(
 ///                                                                         ///
 ///////////////////////////////////////////////////////////////////////////////
 
-//   The type-level vocabulary for writing the conditional override list, lowered
+//   The type-level vocabulary for writing the conditional override list,
+//   lowered
 // to the std::vector<test_route> that seeds the `routes` slot.  Routes are
 // structural (a predicate is a tree; the list is ordered), so they ride the
 // explicit option<> spelling rather than DOptionGenerator's flat stream.  The
@@ -1303,7 +1331,8 @@ using DFormatTest = option<test_option::format_test, text<Fmt>>;
 // them exclusively there.
 template<DTestSink Sink>
 using DDestination =
-    option<test_option::destination, choice<Sink>, choice<DTestSinkMode::replace>>;
+    option<test_option::destination, choice<Sink>,
+           choice<DTestSinkMode::replace>>;
 
 // DDestinationAdd
 //   type: ADD a destination for the matching tests - "also send these here"
@@ -1623,7 +1652,8 @@ NS_INTERNAL
     };
 
     template<DFixedString Fmt>
-    struct DApplyRouteOverrideHelper<option<test_option::format_test, val_t<Fmt>>>
+    struct DApplyRouteOverrideHelper<option<test_option::format_test,
+                                            val_t<Fmt>>>
     {
         static
         void to(

@@ -100,20 +100,22 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <fstream>
-#include <iostream>
-#include <ostream>
-#include <string>
-#include <utility>
-#include <vector>
+#include <cstddef>   // std::size_t
+#include <fstream>   // std::ofstream
+#include <iostream>  // std::cout
+#include <ostream>   // std::ostream
+#include <string>    // std::string
+#include <utility>   // unused here
+#include <vector>    // std::vector
 // djinterp
-#include "../../djinterp.hpp"
+#include "../../djinterp.hpp"    // framework root
 #include "./test_common.hpp"     // test_status
-#include "./test_event.hpp"      //  alphabet
+#include "./test_event.hpp"      // alphabet
 #include "./test_object.hpp"     // basic_test
-#include "./test_options.hpp"    // test_option_set, DTestResolved, match_context, resolve
-#include "./test_handler.hpp"    // test_handler, DSessionResult, session_verdict, DHandlerId
+#include "./test_options.hpp"    // test_option_set, DTestResolved,
+                                 // match_context, resolve
+#include "./test_handler.hpp"    // test_handler, DSessionResult,
+                                 // session_verdict, DHandlerId
 #include "./test_pack.hpp"       // pack_report, pack_enabled (report packaging)
 
 
@@ -569,9 +571,11 @@ private:
 
         internal::runner_subst_helper(line, "{passed}",  to_string(res.passed));
         internal::runner_subst_helper(line, "{failed}",  to_string(res.failed));
-        internal::runner_subst_helper(line, "{skipped}", to_string(res.skipped));
+        internal::runner_subst_helper(line, "{skipped}",
+                                      to_string(res.skipped));
         internal::runner_subst_helper(line, "{errors}",  to_string(res.errors));
-        internal::runner_subst_helper(line, "{pending}", to_string(res.pending));
+        internal::runner_subst_helper(line, "{pending}",
+                                      to_string(res.pending));
         internal::runner_subst_helper(line, "{total}",   to_string(res.total));
 
         route(line, sinks(m_options));
@@ -611,7 +615,8 @@ private:
     )
     {
         std::string line   = _r.format;
-        std::string number = _r.number_tests ? to_string(m_index) : std::string();
+        std::string number = _r.number_tests
+                             ? to_string(m_index) : std::string();
 
         internal::runner_subst_helper(line, "{index}",    to_string(m_index));
         internal::runner_subst_helper(line, "{number}",   number);

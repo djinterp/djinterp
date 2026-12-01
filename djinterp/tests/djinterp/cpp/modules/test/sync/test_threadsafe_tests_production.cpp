@@ -22,11 +22,11 @@
 *******************************************************************************/
 
 // std
-#include <chrono>
-#include <mutex>
-#include <type_traits>
+#include <chrono>       // std::chrono::milliseconds
+#include <mutex>        // std::mutex
+#include <type_traits>  // std::is_same
 // djinterp
-#include "test_threadsafe_tests.hpp"
+#include "test_threadsafe_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

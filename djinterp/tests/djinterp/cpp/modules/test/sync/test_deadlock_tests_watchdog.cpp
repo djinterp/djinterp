@@ -20,12 +20,12 @@
 *******************************************************************************/
 
 // std
-#include <atomic>
-#include <chrono>
-#include <string>
-#include <thread>
+#include <atomic>  // std::atomic, std::memory_order_acq_rel
+#include <chrono>  // std::chrono::nanoseconds
+#include <string>  // std::string
+#include <thread>  // unused here
 // djinterp
-#include "test_deadlock_tests.hpp"
+#include "test_deadlock_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

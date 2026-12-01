@@ -13,8 +13,8 @@
 * that actually arrives.
 *
 *   This is also the only place a payload mismatch between a tag and a real fire
-* site could be caught, since a listener whose parameters disagree with the tag's
-* payload_type simply will not bind.
+* site could be caught, since a listener whose parameters disagree with the
+* tag's payload_type simply will not bind.
 *
 *   The listener's return is part of the contract too: a void-returning callable
 * is an always-pass, and one returning verdict::consume halts propagation - so
@@ -28,11 +28,11 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <cstring>
-#include <string>
+#include <cstddef>  // std::size_t
+#include <cstring>  // unused here
+#include <string>   // std::string
 // djinterp
-#include "test_event_tests.hpp"
+#include "test_event_tests.hpp"  // corresponding header
 
 
 // a custom tag, declared exactly as a user would, to prove it dispatches on the
@@ -128,8 +128,8 @@ bool tests_event_dispatch_empty_payload_tag_fires_with_no_arguments()
 
 // tests_event_dispatch_two_count_payload_arrives_intact
 //   DOnSessionEnd carries (passed, failed) - and IN THAT ORDER.  Two same-typed
-// arguments are exactly where a transposition would hide, so distinct values are
-// used.
+// arguments are exactly where a transposition would hide, so distinct values
+// are used.
 bool tests_event_dispatch_two_count_payload_arrives_intact()
 {
     ::djinterp::DEventDispatcher _d;
@@ -248,8 +248,8 @@ bool tests_event_dispatch_listener_threw_payload_arrives_intact()
 
 // tests_event_dispatch_custom_tag_binds_exactly_like_a_builtin
 //   THE open-alphabet claim: a D_TEST_EVENT tag declared in a user namespace is
-// bound and fired through the same API, with no enrolment step of any kind - and
-// a D_TEST_EVENT_X tag carries its extra domain through as well.
+// bound and fired through the same API, with no enrolment step of any kind -
+// and a D_TEST_EVENT_X tag carries its extra domain through as well.
 bool tests_event_dispatch_custom_tag_binds_exactly_like_a_builtin()
 {
     ::djinterp::DEventDispatcher _d;
@@ -316,8 +316,9 @@ bool tests_event_dispatch_void_listener_is_an_always_pass()
 
 // tests_event_dispatch_consume_verdict_halts_propagation
 //   a listener returning verdict::consume is the left zero of handler
-// sequencing: the dispatch reports `consume` and the listener bound AFTER it does
-// not run.  The tags carry no opinion about this - but they must not obstruct it.
+// sequencing: the dispatch reports `consume` and the listener bound AFTER it
+// does not run.  The tags carry no opinion about this - but they must not
+// obstruct it.
 bool tests_event_dispatch_consume_verdict_halts_propagation()
 {
     ::djinterp::DEventDispatcher _d;
@@ -359,9 +360,12 @@ bool tests_event_dispatch_every_bound_listener_is_invoked()
     const dt::basic_test         _node = make_node();
     const DLogPtr                _log  = make_log();
 
-    _d.bind<dt::DOnTestSkipped>([_log](const dt::basic_test*) { ++_log->calls; });
-    _d.bind<dt::DOnTestSkipped>([_log](const dt::basic_test*) { ++_log->calls; });
-    _d.bind<dt::DOnTestSkipped>([_log](const dt::basic_test*) { ++_log->calls; });
+    _d.bind<dt::DOnTestSkipped>(
+        [_log](const dt::basic_test*) { ++_log->calls; });
+    _d.bind<dt::DOnTestSkipped>(
+        [_log](const dt::basic_test*) { ++_log->calls; });
+    _d.bind<dt::DOnTestSkipped>(
+        [_log](const dt::basic_test*) { ++_log->calls; });
 
     D_TE_CHECK(_d.has_handlers_for<dt::DOnTestSkipped>());
     D_TE_CHECK(_d.handler_count_for<dt::DOnTestSkipped>() == 3u);
@@ -376,9 +380,10 @@ bool tests_event_dispatch_every_bound_listener_is_invoked()
 
 
 // tests_event_dispatch_tags_are_independent_channels
-//   THE TYPE IS THE REGISTRATION - so binding to one tag must not catch another,
-// even when the two share an identical payload shape.  This is the assertion that
-// would fail if two tags ever collapsed onto one type.
+//   THE TYPE IS THE REGISTRATION - so binding to one tag must not catch
+//   another,
+// even when the two share an identical payload shape.  This is the assertion
+// that would fail if two tags ever collapsed onto one type.
 bool tests_event_dispatch_tags_are_independent_channels()
 {
     ::djinterp::DEventDispatcher _d;
@@ -387,9 +392,12 @@ bool tests_event_dispatch_tags_are_independent_channels()
     const DLogPtr                _passed = make_log();
     const DLogPtr                _custom = make_log();
 
-    _d.bind<dt::DOnTestFailed>([_failed](const dt::basic_test*) { ++_failed->calls; });
-    _d.bind<dt::DOnTestPassed>([_passed](const dt::basic_test*) { ++_passed->calls; });
-    _d.bind<myapp::DOnCustomDispatch>([_custom](const dt::basic_test*) { ++_custom->calls; });
+    _d.bind<dt::DOnTestFailed>(
+        [_failed](const dt::basic_test*) { ++_failed->calls; });
+    _d.bind<dt::DOnTestPassed>(
+        [_passed](const dt::basic_test*) { ++_passed->calls; });
+    _d.bind<myapp::DOnCustomDispatch>(
+        [_custom](const dt::basic_test*) { ++_custom->calls; });
 
     // all three share the SAME payload type...
     D_TE_CHECK((std::is_same<payload_of<dt::DOnTestFailed>,

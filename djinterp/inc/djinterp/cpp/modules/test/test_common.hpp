@@ -77,14 +77,15 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <string>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
-#include "../../djinterp.hpp"
+#include "../../djinterp.hpp"       // framework root
 #include "../../meta/kv_pair.hpp"   // DKvPair (the metadata row type)
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t, uint32_t
+#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
+                                                       // uint32_t
 
 
 #ifndef D_KEYWORD_TESTING

@@ -20,7 +20,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_builder_tests.hpp"
+#include "test_builder_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -69,7 +69,8 @@ bool tests_events_on_skipped_and_error()
     b.on_error(DErrorRecorder{&err_calls, &err_msg});
     b.test_module("m")
         .test("s").skip()
-        .test("e").assert_([]() -> bool { throw std::runtime_error("evaluate boom"); });
+        .test("e").assert_(
+            []() -> bool { throw std::runtime_error("evaluate boom"); });
     dt::DTestSummary s = b.run();
 
     ok = D_TB_CHECK(s.skipped == 1 && s.errored == 1)    && ok;
@@ -91,13 +92,14 @@ bool tests_events_status_change_fired()
 
     dt::test_builder<> b;
     b.on<dt::DOnStatusChange>(
-        [&change_calls](const dt::basic_test*, dt::test_status, dt::test_status){
+        [&change_calls](const dt::basic_test*, dt::test_status,
+                        dt::test_status){
             ++change_calls;
         });
     b.test_module("m")
-        .test("deferred").assert_(true)   // pending -> passed : one change
-        .test("pending2");                // no clause : no change
-    b.check(true);                        // inline : already resolved, no change
+        .test("deferred").assert_(true)  // pending -> passed : one change
+        .test("pending2");               // no clause : no change
+    b.check(true);                       // inline : already resolved, no change
     b.run();
 
     ok = D_TB_CHECK(change_calls == 1) && ok;
@@ -114,7 +116,8 @@ bool tests_events_module_start_per_interior()
     int module_starts = 0;
 
     dt::test_builder<> b;
-    b.on<dt::DOnModuleStart>([&module_starts](const dt::basic_test*){ ++module_starts; });
+    b.on<dt::DOnModuleStart>(
+        [&module_starts](const dt::basic_test*){ ++module_starts; });
     b.test_module("m1")
         .test_block("b1").test("t1").assert_(true)
         .test_block("b2").test("t2").assert_(true);
@@ -161,7 +164,7 @@ bool tests_events_verdict_consume_halts()
     int second = 0;
 
     dt::test_builder<> b;
-    b.on<dt::DOnTestPassed>(DConsumingCounter{&first});        // returns consume
+    b.on<dt::DOnTestPassed>(DConsumingCounter{&first});  // returns consume
     b.on<dt::DOnTestPassed>(DNodeCounter{&second, nullptr});  // must be halted
     b.test_module("m").test("p").assert_(true);
     dt::DTestSummary s = b.run();
@@ -189,9 +192,10 @@ bool tests_events_listener_exception_captured()
     b.test_module("m").test("p").assert_(true);
     dt::DTestSummary s = b.run();
 
-    ok = D_TB_CHECK(s.passed == 1) && ok;                             // run not aborted
-    ok = D_TB_CHECK(threw == 1)    && ok;                             // exception captured
-    ok = D_TB_CHECK(ev == std::string(dt::DOnTestPassed::name())) && ok;  // and named
+    ok = D_TB_CHECK(s.passed == 1) && ok;  // run not aborted
+    ok = D_TB_CHECK(threw == 1)    && ok;  // exception captured
+    // and named
+    ok = D_TB_CHECK(ev == std::string(dt::DOnTestPassed::name())) && ok;
 
     return ok;
 }
@@ -218,7 +222,8 @@ bool tests_events_fire_custom_and_on()
     b.fire<DOnCustomProbe>(&node).fire<DOnCustomProbe>(&node);
     ok = D_TB_CHECK(probe_calls == 3) && ok;
 
-    // events() gives direct dispatcher access; a handler bound through it fires too
+    // events() gives direct dispatcher access; a handler bound through it fires
+    // too
     int direct = 0;
     b.events().bind<DOnCustomProbe>(DNodeCounter{&direct, nullptr});
     b.fire<DOnCustomProbe>(&node);
@@ -246,7 +251,8 @@ bool tests_events_survive_clear()
     b.clear();
     b.test_module("m2").test("p2").assert_(true);
     b.run();
-    ok = D_TB_CHECK(passed_calls == 2) && ok;   // handler still bound after clear
+    // handler still bound after clear
+    ok = D_TB_CHECK(passed_calls == 2) && ok;
 
     return ok;
 }

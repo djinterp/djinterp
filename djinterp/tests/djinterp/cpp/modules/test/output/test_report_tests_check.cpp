@@ -3,11 +3,12 @@
 *
 *   Section II of the test_report suite: the check.
 *
-*   report_check is the leaf of the model - one assertion line - and the smallest
+*   report_check is the leaf of the model - one assertion line - and the
+*   smallest
 * thing in the header.  It has exactly one behaviour worth pinning beyond its
 * fields: a default-constructed check is `pending`, not `passed`.  That is the
-* safe default (an unfilled check does not silently count as a success) and it is
-* the one an aggregate-initialising caller is most likely to get wrong.
+* safe default (an unfilled check does not silently count as a success) and it
+* is the one an aggregate-initialising caller is most likely to get wrong.
 *
 *
 * path:      /tests/djinterp/cpp/modules/test/output/test_report_tests_check.cpp
@@ -17,11 +18,11 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <string>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <string>   // unused here
+#include <vector>   // std::vector
 // djinterp
-#include "test_report_tests.hpp"
+#include "test_report_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -29,7 +30,8 @@ NS_TESTING
 
 
 // tests_report_check_defaults_to_pending
-//   the safe default.  A check nobody filled in is UNFINISHED, not passing - so a
+//   the safe default.  A check nobody filled in is UNFINISHED, not passing - so
+//   a
 // half-built report reads as pending rather than green.
 bool tests_report_check_defaults_to_pending()
 {
@@ -65,8 +67,10 @@ bool tests_report_check_carries_its_description_and_status()
 
 
 // tests_report_check_passed_is_true_only_for_passed
-//   `passed()` means PASSED - not "did not fail".  A skipped check is not a pass,
-// and neither is a pending one.  Swept over every status so no member is missed.
+//   `passed()` means PASSED - not "did not fail".  A skipped check is not a
+//   pass,
+// and neither is a pending one.  Swept over every status so no member is
+// missed.
 bool tests_report_check_passed_is_true_only_for_passed()
 {
     std::size_t _passes = 0;
@@ -95,14 +99,16 @@ bool tests_report_check_passed_is_true_only_for_passed()
     D_RT_CHECK(!dt::report_check("d", dt::test_status::error).passed());
 
     // an out-of-range status is not a pass either
-    D_RT_CHECK(!dt::report_check("d", static_cast<dt::test_status>(99)).passed());
+    D_RT_CHECK(
+        !dt::report_check("d", static_cast<dt::test_status>(99)).passed());
 
     return true;
 }
 
 
 // tests_report_check_is_a_copyable_value
-//   checks are stored BY VALUE in a vector and copied freely by the fixtures and
+//   checks are stored BY VALUE in a vector and copied freely by the fixtures
+//   and
 // the renderers; copying one must not alias its description.
 bool tests_report_check_is_a_copyable_value()
 {

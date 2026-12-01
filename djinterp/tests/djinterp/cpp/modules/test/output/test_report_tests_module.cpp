@@ -4,8 +4,9 @@
 *   Section IV of the test_report suite: the module.
 *
 *   A module folds units into a verdict, and keeps two independent tallies over
-* them: a unit-test tally (over unit verdicts) and an assertion tally (over every
-* check in every unit).  The renderers read both, which is why they both matter.
+* them: a unit-test tally (over unit verdicts) and an assertion tally (over
+* every check in every unit).  The renderers read both, which is why they both
+* matter.
 *
 *   The interesting part is `failed_units()`, and it is doing two things nobody
 * would guess from its name:
@@ -13,10 +14,11 @@
 *       if ( (units[i].verdict == failed) ||
 *            (!units[i].passed() && (units[i].verdict != empty)) )
 *
-*   The second clause is true for failed and for pending.  So (a) pending units are
+*   The second clause is true for failed and for pending.  So (a) pending units
+*   are
 * counted as failed, and (b) the first clause is entirely subsumed by the second
-* and can never fire on its own - it is dead.  Meanwhile `empty` units are excluded
-* from both tallies, so passed_units() + failed_units() does not equal
+* and can never fire on its own - it is dead.  Meanwhile `empty` units are
+* excluded from both tallies, so passed_units() + failed_units() does not equal
 * total_units().  All three properties are pinned below.
 *
 *
@@ -27,11 +29,11 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <string>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <string>   // unused here
+#include <vector>   // unused here
 // djinterp
-#include "test_report_tests.hpp"
+#include "test_report_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -71,7 +73,7 @@ bool tests_report_module_add_unit_appends_and_returns_the_stored_unit()
     dt::report_unit& _stored = _m.add_unit(dt::report_unit("alpha"));
 
     D_RT_CHECK(_m.total_units() == 1u);
-    D_RT_CHECK(&_stored == &_m.units[0]);        // the STORED copy, not a temporary
+    D_RT_CHECK(&_stored == &_m.units[0]);  // the STORED copy, not a temporary
 
     // ...so the caller may keep populating it, as the header intends
     _stored.add_check("a", dt::test_status::passed);
@@ -89,8 +91,8 @@ bool tests_report_module_add_unit_appends_and_returns_the_stored_unit()
 //
 //   add_unit() push_backs into a std::vector and hands back units.back().  A
 // vector REALLOCATES when it outgrows its capacity, and every outstanding
-// reference into it dangles the moment it does.  So the pattern the header's own
-// comment invites -
+// reference into it dangles the moment it does.  So the pattern the header's
+// own comment invites -
 //
 //       "returns a reference to the stored copy so the caller may keep adding
 //        checks to it"
@@ -107,11 +109,13 @@ bool tests_report_module_add_unit_appends_and_returns_the_stored_unit()
 //       auto& b = m.add_unit(report_unit("b"));  // <- may reallocate
 //       a.add_check(...);                        // <- USE AFTER FREE
 //
-//   Nothing in the signature or the comment warns of it, and it will work by luck
-// whenever the vector happens to have spare capacity - which is exactly what makes
-// it worth a test.
+//   Nothing in the signature or the comment warns of it, and it will work by
+//   luck
+// whenever the vector happens to have spare capacity - which is exactly what
+// makes it worth a test.
 //
-//   This test does NOT dereference the stale reference (that would be the very UB
+//   This test does NOT dereference the stale reference (that would be the very
+//   UB
 // it is documenting).  It shows the reallocation happening - the buffer moves -
 // which is the necessary and sufficient condition for the dangle.
 bool tests_report_module_add_unit_invalidates_the_previous_reference()
@@ -121,12 +125,13 @@ bool tests_report_module_add_unit_invalidates_the_previous_reference()
     const dt::report_unit* _first = &_m.add_unit(dt::report_unit("a"));
     const dt::report_unit* _buf_a = _m.units.data();
 
-    D_RT_CHECK(_first == _buf_a);          // the reference points into the buffer
+    D_RT_CHECK(_first == _buf_a);  // the reference points into the buffer
 
-    //   grow the module until the vector is forced to reallocate.  A fresh vector
-    // has capacity 1 after one push_back on every implementation we care about, so
-    // the second add_unit is normally enough - but loop, so the test is about the
-    // GUARANTEE rather than about libstdc++'s growth policy.
+    //   grow the module until the vector is forced to reallocate.  A fresh
+    //   vector
+    // has capacity 1 after one push_back on every implementation we care about,
+    // so the second add_unit is normally enough - but loop, so the test is
+    // about the GUARANTEE rather than about libstdc++'s growth policy.
     std::size_t _adds = 0;
 
     while ( (_m.units.data() == _buf_a) &&
@@ -144,7 +149,8 @@ bool tests_report_module_add_unit_invalidates_the_previous_reference()
     D_RT_CHECK(_first != _m.units.data());      // the stale reference is stale
     D_RT_CHECK(_adds <= 64u);
 
-    //   the module itself is perfectly fine - the units are all there.  Only the
+    //   the module itself is perfectly fine - the units are all there.  Only
+    //   the
     // caller's saved reference was lost.
     D_RT_CHECK(_m.total_units() == _adds + 1u);
     D_RT_CHECK(_m.units[0].name == "a");
@@ -161,9 +167,10 @@ bool tests_report_module_add_unit_invalidates_the_previous_reference()
 // tests_report_module_add_result_unit_names_the_check_after_the_unit
 //   the leaf-runner convenience.  Note it uses _name TWICE - once as the unit's
 // name and once as its single check's description - so a rendered line reads
-// "[PASS] my_test" under a unit also called "my_test".  That is the intended shape
-// for a runner whose tests are themselves the leaves, but it is worth pinning:
-// the check description is NOT independently settable through this entry point.
+// "[PASS] my_test" under a unit also called "my_test".  That is the intended
+// shape for a runner whose tests are themselves the leaves, but it is worth
+// pinning: the check description is NOT independently settable through this
+// entry point.
 bool tests_report_module_add_result_unit_names_the_check_after_the_unit()
 {
     dt::report_module _m("m", "");
@@ -193,7 +200,8 @@ bool tests_report_module_add_result_unit_names_the_check_after_the_unit()
 
 
 // tests_report_module_unit_tally
-//   the ordinary case, where every unit is decisively passed or failed and the two
+//   the ordinary case, where every unit is decisively passed or failed and the
+//   two
 // counts partition the total.
 bool tests_report_module_unit_tally()
 {
@@ -222,16 +230,17 @@ bool tests_report_module_unit_tally()
 // true for `failed` AND for `pending`.  So an unfinished unit is counted as a
 // FAILED one.
 //
-//   That is defensible as a conservative reading (an unfinished unit certainly did
+//   That is defensible as a conservative reading (an unfinished unit certainly
+//   did
 // not pass, and the header is explicit elsewhere that a banner must never claim
 // success on an unfinished run) - but the FIGURE is labelled "failed", and a
 // renderer printing "3 failed" over three merely-pending units is telling the
-// reader something untrue.  The verdict-level vocabulary distinguishes failed from
-// pending; this tally does not.
+// reader something untrue.  The verdict-level vocabulary distinguishes failed
+// from pending; this tally does not.
 //
 //   A second, purely mechanical consequence: because the second clause already
-// covers `verdict == failed`, the FIRST clause is entirely subsumed and can never
-// fire on its own.  It is dead code.
+// covers `verdict == failed`, the FIRST clause is entirely subsumed and can
+// never fire on its own.  It is dead code.
 bool tests_report_module_failed_units_counts_pending_as_failed()
 {
     const dt::report_module _m = module_of("m",
@@ -242,26 +251,31 @@ bool tests_report_module_failed_units_counts_pending_as_failed()
 
     D_RT_CHECK(_m.total_units()  == 2u);
     D_RT_CHECK(_m.passed_units() == 0u);
-    D_RT_CHECK(_m.failed_units() == 2u);      // <- PENDING units, counted as failed
+    D_RT_CHECK(_m.failed_units() == 2u);  // <- PENDING units, counted as failed
 
     //   ...even though NOTHING failed: the module's own verdict correctly says
-    // pending, not failed.  The verdict and the tally disagree about the same units.
+    // pending, not failed.  The verdict and the tally disagree about the same
+    // units.
     D_RT_CHECK(_m.verdict() == dt::report_verdict::pending);
     D_RT_CHECK(_m.failed_checks() == 0u);     // and no check failed either
 
     //   the dead first clause: every unit the first clause would catch
-    // (verdict == failed) is ALSO caught by the second (!passed && != empty), so
-    // removing the first would change nothing.  Demonstrated by showing the second
-    // clause alone accounts for every counted unit.
+    // (verdict == failed) is ALSO caught by the second (!passed && != empty),
+    // so removing the first would change nothing.  Demonstrated by showing the
+    // second clause alone accounts for every counted unit.
     const dt::report_module _mixed = module_of("x",
     {
         unit_with_verdict("f", dt::report_verdict::failed),    // caught by BOTH
-        unit_with_verdict("p", dt::report_verdict::pending),   // caught by the 2nd only
-        unit_with_verdict("k", dt::report_verdict::passed),    // caught by neither
-        unit_with_verdict("e", dt::report_verdict::empty)      // caught by neither
+        // caught by the 2nd only
+        unit_with_verdict("p", dt::report_verdict::pending),
+        // caught by neither
+        unit_with_verdict("k", dt::report_verdict::passed),
+        // caught by neither
+        unit_with_verdict("e", dt::report_verdict::empty)
     });
 
-    D_RT_CHECK(_mixed.failed_units() == 2u);          // the failed one + the pending one
+    // the failed one + the pending one
+    D_RT_CHECK(_mixed.failed_units() == 2u);
 
     std::size_t _second_clause_only = 0;
     std::size_t _i                  = 0;
@@ -284,8 +298,8 @@ bool tests_report_module_failed_units_counts_pending_as_failed()
 
 // tests_report_module_failed_units_excludes_empty_units
 //   the other half of failed_units()'s condition: an EMPTY unit is explicitly
-// excluded (`verdict != empty`).  So it counts as neither passed nor failed, and
-// the two tallies STOP PARTITIONING the total.
+// excluded (`verdict != empty`).  So it counts as neither passed nor failed,
+// and the two tallies STOP PARTITIONING the total.
 //
 //   Remember this, because the report level does the opposite - see
 // tests_report_report_module_counts_partition_but_unit_counts_do_not.
@@ -307,7 +321,8 @@ bool tests_report_module_failed_units_excludes_empty_units()
     D_RT_CHECK(_m.passed_units() + _m.failed_units() == 1u);
     D_RT_CHECK(_m.passed_units() + _m.failed_units() != _m.total_units());
 
-    //   a renderer printing "1 passed, 0 failed of 3 unit tests" is reading this
+    //   a renderer printing "1 passed, 0 failed of 3 unit tests" is reading
+    //   this
     // object correctly and telling the reader nothing about the other two
 
     return true;
@@ -348,20 +363,25 @@ bool tests_report_module_check_tallies_sum_over_units()
 
 
 // tests_report_module_verdict_folds_the_unit_verdicts
-//   the module's conclusion is derived from its units' VERDICTS - not from their
+//   the module's conclusion is derived from its units' VERDICTS - not from
+//   their
 // checks.  A unit whose verdict was pinned carries that pinned value up.
 bool tests_report_module_verdict_folds_the_unit_verdicts()
 {
-    D_RT_CHECK(module_of("a", { unit_with_verdict("u", dt::report_verdict::passed) })
+    D_RT_CHECK(
+        module_of("a", { unit_with_verdict("u", dt::report_verdict::passed) })
                    .verdict() == dt::report_verdict::passed);
 
-    D_RT_CHECK(module_of("b", { unit_with_verdict("u", dt::report_verdict::failed) })
+    D_RT_CHECK(
+        module_of("b", { unit_with_verdict("u", dt::report_verdict::failed) })
                    .verdict() == dt::report_verdict::failed);
 
-    D_RT_CHECK(module_of("c", { unit_with_verdict("u", dt::report_verdict::pending) })
+    D_RT_CHECK(
+        module_of("c", { unit_with_verdict("u", dt::report_verdict::pending) })
                    .verdict() == dt::report_verdict::pending);
 
-    //   the fold reads the unit's VERDICT, so a unit pinned green over red checks
+    //   the fold reads the unit's VERDICT, so a unit pinned green over red
+    //   checks
     // carries green upward - the module never looks at the checks
     dt::report_unit _lying("l");
 
@@ -372,7 +392,7 @@ bool tests_report_module_verdict_folds_the_unit_verdicts()
 
     D_RT_CHECK(_m.verdict() == dt::report_verdict::passed);   // green...
     D_RT_CHECK(_m.passed());
-    D_RT_CHECK(_m.failed_checks() == 1u);                     // ...over a failed check
+    D_RT_CHECK(_m.failed_checks() == 1u);  // ...over a failed check
 
     return true;
 }
@@ -380,8 +400,8 @@ bool tests_report_module_verdict_folds_the_unit_verdicts()
 
 // tests_report_module_verdict_ignores_empty_units
 //   the fold's switch has no case for `empty` - it falls into `default:` and is
-// dropped.  So empty units contribute NOTHING to the module verdict: a module of
-// only empty units is itself empty, and one empty unit among passing ones is
+// dropped.  So empty units contribute NOTHING to the module verdict: a module
+// of only empty units is itself empty, and one empty unit among passing ones is
 // invisible.
 bool tests_report_module_verdict_ignores_empty_units()
 {
@@ -392,8 +412,9 @@ bool tests_report_module_verdict_ignores_empty_units()
         dt::report_unit("e2")
     });
 
-    D_RT_CHECK(_all_empty.total_units() == 2u);              // the units exist...
-    D_RT_CHECK(_all_empty.verdict() == dt::report_verdict::empty);   // ...but count for nothing
+    D_RT_CHECK(_all_empty.total_units() == 2u);  // the units exist...
+    // ...but count for nothing
+    D_RT_CHECK(_all_empty.verdict() == dt::report_verdict::empty);
     D_RT_CHECK(!_all_empty.passed());
 
     // an empty unit alongside a passing one does not spoil the pass
@@ -411,7 +432,8 @@ bool tests_report_module_verdict_ignores_empty_units()
 
 
 // tests_report_module_verdict_precedence
-//   the same precedence the fold applies everywhere: any failure sinks it; failing
+//   the same precedence the fold applies everywhere: any failure sinks it;
+//   failing
 // outranks pending; pending outranks passing.
 bool tests_report_module_verdict_precedence()
 {
@@ -451,8 +473,8 @@ bool tests_report_module_verdict_precedence()
 
 // tests_report_module_of_no_units_is_empty_and_not_passed
 //   the degenerate module.  It is `empty`, and - the part that matters upward -
-// empty is NOT a pass, which is what makes an empty module count as a FAILED module
-// one level up.  See the report section.
+// empty is NOT a pass, which is what makes an empty module count as a FAILED
+// module one level up.  See the report section.
 bool tests_report_module_of_no_units_is_empty_and_not_passed()
 {
     const dt::report_module _m("nothing", "no units at all");

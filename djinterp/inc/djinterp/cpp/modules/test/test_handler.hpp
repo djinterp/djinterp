@@ -148,17 +148,17 @@ V.    CONVENIENCE MACROS
 
 
 // std
-#include <cstddef>
-#include <cstdio>
-#include <utility>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <cstdio>   // unused here
+#include <utility>  // std::forward
+#include <vector>   // std::vector
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../event/event_handler.hpp"
-#include "../../event/event_dispatcher.hpp"
-#include "./test_common.hpp"
-#include "./test_event.hpp"
-#include "./test_object.hpp"
+#include "../../djinterp.hpp"                // framework root
+#include "../../event/event_handler.hpp"     // DHandlerId
+#include "../../event/event_dispatcher.hpp"  // DEventDispatcher, process_all
+#include "./test_common.hpp"                 // DTestTypeId, test_status
+#include "./test_event.hpp"                  // basic_test
+#include "./test_object.hpp"                 // basic_test, status_type
 
 
 // feature gates

@@ -8,11 +8,11 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // std
-#include <cstdint>
-#include <type_traits>
-#include <vector>
+#include <cstdint>      // unused here
+#include <type_traits>  // unused here
+#include <vector>       // std::vector
 // djinterp
-#include "test_kind_tests.hpp"
+#include "test_kind_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

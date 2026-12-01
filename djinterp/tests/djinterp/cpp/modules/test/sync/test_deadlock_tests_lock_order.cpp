@@ -16,10 +16,10 @@
 *******************************************************************************/
 
 // std
-#include <thread>
-#include <vector>
+#include <thread>  // std::thread
+#include <vector>  // std::vector
 // djinterp
-#include "test_deadlock_tests.hpp"
+#include "test_deadlock_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

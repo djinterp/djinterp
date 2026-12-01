@@ -1,7 +1,8 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                            sync_tests.hpp
 *
-*   Aggregate suite header for the whole djinterp/cpp/modules/test/sync subframework.
+*   Aggregate suite header for the whole djinterp/cpp/modules/test/sync
+*   subframework.
 *
 *   Unlike a per-module suite header this one declares no tests of its own and
 * has no fixtures: it exists only to gather the eight module providers into a
@@ -43,19 +44,19 @@
 #endif
 
 // std
-#include <vector>
+#include <vector>  // std::vector
 // djinterp
-#include <djinterp/cpp/djinterp.hpp>
-#include "djinterp/cpp/modules/test/test_defaults.hpp"
+#include <djinterp/cpp/djinterp.hpp>                    // framework root
+#include "djinterp/cpp/modules/test/test_defaults.hpp"  // module_spec
 // the eight module suites, each contributing its provider face
-#include "test_thread_tests.hpp"
-#include "test_sync_tests.hpp"
-#include "test_concurrent_tests.hpp"
-#include "test_stress_tests.hpp"
-#include "test_race_tests.hpp"
-#include "test_invariant_tests.hpp"
-#include "test_deadlock_tests.hpp"
-#include "test_threadsafe_tests.hpp"
+#include "test_thread_tests.hpp"      // thread_spec
+#include "test_sync_tests.hpp"        // sync_spec
+#include "test_concurrent_tests.hpp"  // concurrent_spec
+#include "test_stress_tests.hpp"      // stress_spec
+#include "test_race_tests.hpp"        // race_spec
+#include "test_invariant_tests.hpp"   // invariant_spec
+#include "test_deadlock_tests.hpp"    // deadlock_spec
+#include "test_threadsafe_tests.hpp"  // threadsafe_spec
 
 
 NS_DJINTERP

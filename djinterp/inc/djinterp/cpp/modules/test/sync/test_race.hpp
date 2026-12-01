@@ -87,8 +87,8 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <string>
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
 
 // djinterp
 #include "../../../djinterp.hpp"  // framework root
@@ -97,20 +97,20 @@ TABLE OF CONTENTS
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     // std
-    #include <atomic>
-    #include <chrono>
-    #include <functional>
-    #include <mutex>
-    #include <utility>
-    #include <vector>
+    #include <atomic>      // std::memory_order_relaxed
+    #include <chrono>      // std::chrono::duration
+    #include <functional>  // std::function
+    #include <mutex>       // std::lock_guard, std::mutex
+    #include <utility>     // unused here
+    #include <vector>      // std::vector
 #endif
 
 // djinterp
-#include "../../../sync/atomic.hpp"
-#include "../test_common.hpp"
-#include "../test_object.hpp"
-#include "./test_thread.hpp"
-#include "./test_concurrent.hpp"
+#include "../../../sync/atomic.hpp"  // atomic_size
+#include "../test_common.hpp"        // DTestTypeId
+#include "../test_object.hpp"        // basic_test
+#include "./test_thread.hpp"         // test_thread
+#include "./test_concurrent.hpp"     // DConcurrentRunner, set_join_timeout
 
 
 NS_DJINTERP
@@ -241,9 +241,10 @@ public:
     //  configuration
     // -----------------------------------------------------------------
 
-    void set_thread_count(size_type _c)        D_NOEXCEPT { m_thread_count = _c; }
-    void set_iterations_per_thread(size_type _i) D_NOEXCEPT { m_iterations = _i; }
-    void set_runs(size_type _r)                  D_NOEXCEPT { m_runs = _r;       }
+    void set_thread_count(size_type _c)      D_NOEXCEPT { m_thread_count = _c; }
+    void set_iterations_per_thread(size_type _i) D_NOEXCEPT { m_iterations = _i;
+    }
+    void set_runs(size_type _r)                D_NOEXCEPT { m_runs = _r;       }
 
     void set_setup(
         setup_fn _setup
@@ -474,8 +475,9 @@ public:
     //  configuration
     // -----------------------------------------------------------------
 
-    void set_observer_count(size_type _c)    D_NOEXCEPT { m_observer_count = _c; }
-    void set_observation_count(size_type _o) D_NOEXCEPT { m_observations = _o;   }
+    void set_observer_count(size_type _c)    D_NOEXCEPT { m_observer_count = _c;
+    }
+    void set_observation_count(size_type _o) D_NOEXCEPT { m_observations = _o; }
 
     void set_reader(
         reader_fn _r

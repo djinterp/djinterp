@@ -22,7 +22,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_container_tests.hpp"
+#include "test_container_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -116,8 +116,10 @@ bool tests_element_guard_wellformed_without_value_type()
                         DPlainEmpty, false>::value)                 && ok;
 
     // and the whole contract stays well-formed and false for it
-    ok = D_TC_CHECK(!dt::is_test_object_container<DPlainEmpty>::value)        && ok;
-    ok = D_TC_CHECK(!dt::is_test_object_container<missing_value_type>::value) && ok;
+    ok = D_TC_CHECK(!dt::is_test_object_container<DPlainEmpty>::value)
+         && ok;
+    ok = D_TC_CHECK(!dt::is_test_object_container<missing_value_type>::value)
+         && ok;
 
     return ok;
 }

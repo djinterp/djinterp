@@ -17,7 +17,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_runner_tests.hpp"
+#include "test_runner_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -31,13 +31,19 @@ bool tests_helper_status_of()
     bool ok = true;
     typedef dt::basic_test bt;
 
-    ok = D_TR_CHECK(dt::internal::runner_status_of_helper(bt::status_passed)  == dt::test_status::passed)  && ok;
-    ok = D_TR_CHECK(dt::internal::runner_status_of_helper(bt::status_failed)  == dt::test_status::failed)  && ok;
-    ok = D_TR_CHECK(dt::internal::runner_status_of_helper(bt::status_skipped) == dt::test_status::skipped) && ok;
-    ok = D_TR_CHECK(dt::internal::runner_status_of_helper(bt::status_pending) == dt::test_status::pending) && ok;
-    ok = D_TR_CHECK(dt::internal::runner_status_of_helper(bt::status_error)   == dt::test_status::error)   && ok;
+    ok = D_TR_CHECK(dt::internal::runner_status_of_helper(bt::status_passed)
+                    == dt::test_status::passed)  && ok;
+    ok = D_TR_CHECK(dt::internal::runner_status_of_helper(bt::status_failed)
+                    == dt::test_status::failed)  && ok;
+    ok = D_TR_CHECK(dt::internal::runner_status_of_helper(bt::status_skipped)
+                    == dt::test_status::skipped) && ok;
+    ok = D_TR_CHECK(dt::internal::runner_status_of_helper(bt::status_pending)
+                    == dt::test_status::pending) && ok;
+    ok = D_TR_CHECK(dt::internal::runner_status_of_helper(bt::status_error)
+                    == dt::test_status::error) && ok;
     ok = D_TR_CHECK(dt::internal::runner_status_of_helper(
-                        static_cast<bt::status_type>(99)) == dt::test_status::pending) && ok;
+                        static_cast<bt::status_type>(99))
+                        == dt::test_status::pending) && ok;
 
     return ok;
 }
@@ -48,11 +54,16 @@ bool tests_helper_status_str()
 {
     bool ok = true;
 
-    ok = D_TR_CHECK(std::string(dt::internal::runner_status_str_helper(dt::test_status::passed))  == "PASS") && ok;
-    ok = D_TR_CHECK(std::string(dt::internal::runner_status_str_helper(dt::test_status::failed))  == "FAIL") && ok;
-    ok = D_TR_CHECK(std::string(dt::internal::runner_status_str_helper(dt::test_status::skipped)) == "SKIP") && ok;
-    ok = D_TR_CHECK(std::string(dt::internal::runner_status_str_helper(dt::test_status::pending)) == "PEND") && ok;
-    ok = D_TR_CHECK(std::string(dt::internal::runner_status_str_helper(dt::test_status::error))   == "ERR ") && ok;
+    ok = D_TR_CHECK(std::string(dt::internal::runner_status_str_helper(
+        dt::test_status::passed))  == "PASS") && ok;
+    ok = D_TR_CHECK(std::string(dt::internal::runner_status_str_helper(
+        dt::test_status::failed))  == "FAIL") && ok;
+    ok = D_TR_CHECK(std::string(dt::internal::runner_status_str_helper(
+        dt::test_status::skipped)) == "SKIP") && ok;
+    ok = D_TR_CHECK(std::string(dt::internal::runner_status_str_helper(
+        dt::test_status::pending)) == "PEND") && ok;
+    ok = D_TR_CHECK(std::string(dt::internal::runner_status_str_helper(
+        dt::test_status::error)) == "ERR ") && ok;
 
     return ok;
 }
@@ -64,11 +75,16 @@ bool tests_helper_shown_all()
     bool ok = true;
     const dt::DTestShow a = dt::DTestShow::all;
 
-    ok = D_TR_CHECK(dt::internal::runner_shown_helper(a, dt::test_status::passed))  && ok;
-    ok = D_TR_CHECK(dt::internal::runner_shown_helper(a, dt::test_status::failed))  && ok;
-    ok = D_TR_CHECK(dt::internal::runner_shown_helper(a, dt::test_status::skipped)) && ok;
-    ok = D_TR_CHECK(dt::internal::runner_shown_helper(a, dt::test_status::pending)) && ok;
-    ok = D_TR_CHECK(dt::internal::runner_shown_helper(a, dt::test_status::error))   && ok;
+    ok = D_TR_CHECK(
+        dt::internal::runner_shown_helper(a, dt::test_status::passed))  && ok;
+    ok = D_TR_CHECK(
+        dt::internal::runner_shown_helper(a, dt::test_status::failed))  && ok;
+    ok = D_TR_CHECK(
+        dt::internal::runner_shown_helper(a, dt::test_status::skipped)) && ok;
+    ok = D_TR_CHECK(
+        dt::internal::runner_shown_helper(a, dt::test_status::pending)) && ok;
+    ok = D_TR_CHECK(
+        dt::internal::runner_shown_helper(a, dt::test_status::error)) && ok;
 
     return ok;
 }
@@ -80,11 +96,16 @@ bool tests_helper_shown_failures_only()
     bool ok = true;
     const dt::DTestShow f = dt::DTestShow::failures_only;
 
-    ok = D_TR_CHECK( dt::internal::runner_shown_helper(f, dt::test_status::failed))  && ok;
-    ok = D_TR_CHECK( dt::internal::runner_shown_helper(f, dt::test_status::error))   && ok;
-    ok = D_TR_CHECK(!dt::internal::runner_shown_helper(f, dt::test_status::passed))  && ok;
-    ok = D_TR_CHECK(!dt::internal::runner_shown_helper(f, dt::test_status::skipped)) && ok;
-    ok = D_TR_CHECK(!dt::internal::runner_shown_helper(f, dt::test_status::pending)) && ok;
+    ok = D_TR_CHECK(
+        dt::internal::runner_shown_helper(f, dt::test_status::failed))  && ok;
+    ok = D_TR_CHECK(
+        dt::internal::runner_shown_helper(f, dt::test_status::error))   && ok;
+    ok = D_TR_CHECK(
+        !dt::internal::runner_shown_helper(f, dt::test_status::passed))  && ok;
+    ok = D_TR_CHECK(
+        !dt::internal::runner_shown_helper(f, dt::test_status::skipped)) && ok;
+    ok = D_TR_CHECK(
+        !dt::internal::runner_shown_helper(f, dt::test_status::pending)) && ok;
 
     return ok;
 }
@@ -96,11 +117,16 @@ bool tests_helper_shown_failures_and_skipped()
     bool ok = true;
     const dt::DTestShow f = dt::DTestShow::failures_and_skipped;
 
-    ok = D_TR_CHECK( dt::internal::runner_shown_helper(f, dt::test_status::failed))  && ok;
-    ok = D_TR_CHECK( dt::internal::runner_shown_helper(f, dt::test_status::error))   && ok;
-    ok = D_TR_CHECK( dt::internal::runner_shown_helper(f, dt::test_status::skipped)) && ok;
-    ok = D_TR_CHECK(!dt::internal::runner_shown_helper(f, dt::test_status::passed))  && ok;
-    ok = D_TR_CHECK(!dt::internal::runner_shown_helper(f, dt::test_status::pending)) && ok;
+    ok = D_TR_CHECK(
+        dt::internal::runner_shown_helper(f, dt::test_status::failed))  && ok;
+    ok = D_TR_CHECK(
+        dt::internal::runner_shown_helper(f, dt::test_status::error))   && ok;
+    ok = D_TR_CHECK(
+        dt::internal::runner_shown_helper(f, dt::test_status::skipped)) && ok;
+    ok = D_TR_CHECK(
+        !dt::internal::runner_shown_helper(f, dt::test_status::passed))  && ok;
+    ok = D_TR_CHECK(
+        !dt::internal::runner_shown_helper(f, dt::test_status::pending)) && ok;
 
     return ok;
 }
@@ -113,10 +139,14 @@ bool tests_helper_shown_summary_and_silent()
     const dt::DTestShow su = dt::DTestShow::summary_only;
     const dt::DTestShow si = dt::DTestShow::silent;
 
-    ok = D_TR_CHECK(!dt::internal::runner_shown_helper(su, dt::test_status::failed))  && ok;
-    ok = D_TR_CHECK(!dt::internal::runner_shown_helper(su, dt::test_status::passed))  && ok;
-    ok = D_TR_CHECK(!dt::internal::runner_shown_helper(si, dt::test_status::failed))  && ok;
-    ok = D_TR_CHECK(!dt::internal::runner_shown_helper(si, dt::test_status::error))   && ok;
+    ok = D_TR_CHECK(
+        !dt::internal::runner_shown_helper(su, dt::test_status::failed))  && ok;
+    ok = D_TR_CHECK(
+        !dt::internal::runner_shown_helper(su, dt::test_status::passed))  && ok;
+    ok = D_TR_CHECK(
+        !dt::internal::runner_shown_helper(si, dt::test_status::failed))  && ok;
+    ok = D_TR_CHECK(
+        !dt::internal::runner_shown_helper(si, dt::test_status::error)) && ok;
 
     return ok;
 }
@@ -143,7 +173,7 @@ bool tests_helper_subst()
 
     std::string t4 = "{k}";
     dt::internal::runner_subst_helper(t4, "{k}", "{k}{k}");
-    ok = D_TR_CHECK(t4 == "{k}{k}") && ok;            // advances past the insertion
+    ok = D_TR_CHECK(t4 == "{k}{k}") && ok;  // advances past the insertion
 
     std::string t5 = "a{d}b{d}c";
     dt::internal::runner_subst_helper(t5, "{d}", "");
@@ -159,19 +189,26 @@ bool tests_helper_split_tags()
 {
     bool ok = true;
 
-    std::vector<std::string> a = dt::internal::runner_split_tags_helper("x,y,z");
-    ok = D_TR_CHECK(a.size() == 3 && a[0] == "x" && a[1] == "y" && a[2] == "z") && ok;
+    std::vector<std::string> a = dt::internal::runner_split_tags_helper(
+        "x,y,z");
+    ok = D_TR_CHECK(a.size() == 3 && a[0] == "x" && a[1] == "y" && a[2] == "z")
+         && ok;
 
-    std::vector<std::string> b = dt::internal::runner_split_tags_helper("  a , b ,c  ");
-    ok = D_TR_CHECK(b.size() == 3 && b[0] == "a" && b[1] == "b" && b[2] == "c") && ok;
+    std::vector<std::string> b = dt::internal::runner_split_tags_helper(
+        "  a , b ,c  ");
+    ok = D_TR_CHECK(b.size() == 3 && b[0] == "a" && b[1] == "b" && b[2] == "c")
+         && ok;
 
     std::vector<std::string> c = dt::internal::runner_split_tags_helper("");
     ok = D_TR_CHECK(c.empty()) && ok;
 
-    std::vector<std::string> d = dt::internal::runner_split_tags_helper("a,,b, ,c");
-    ok = D_TR_CHECK(d.size() == 3 && d[0] == "a" && d[1] == "b" && d[2] == "c") && ok;
+    std::vector<std::string> d = dt::internal::runner_split_tags_helper(
+        "a,,b, ,c");
+    ok = D_TR_CHECK(d.size() == 3 && d[0] == "a" && d[1] == "b" && d[2] == "c")
+         && ok;
 
-    std::vector<std::string> e = dt::internal::runner_split_tags_helper("solo,");
+    std::vector<std::string> e = dt::internal::runner_split_tags_helper(
+        "solo,");
     ok = D_TR_CHECK(e.size() == 1 && e[0] == "solo") && ok;
 
     return ok;

@@ -19,7 +19,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_options_tests.hpp"
+#include "test_options_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -102,10 +102,12 @@ bool tests_opt_defaults_formats()
     bool ok = true;
     dt::test_option_set o = dt::default_test_options();
 
-    ok = D_TO_CHECK(dt::format_test(o)    == "{index}. {name} [{status}] {duration}") && ok;
-    ok = D_TO_CHECK(dt::format_module(o)  == "{name}")                                && ok;
+    ok = D_TO_CHECK(dt::format_test(o)
+                    == "{index}. {name} [{status}] {duration}") && ok;
+    ok = D_TO_CHECK(dt::format_module(o)  == "{name}")                    && ok;
     ok = D_TO_CHECK(dt::format_summary(o) ==
-                    "{passed}/{total} passed, {failed} failed, {skipped} skipped")    && ok;
+                    "{passed}/{total} passed, {failed} failed, "
+                    "{skipped} skipped") && ok;
 
     return ok;
 }
@@ -170,7 +172,7 @@ bool tests_opt_defaults_packaging()
                     D_ARCHIVE_KNOB_UNSET) && ok;
 #endif
 
-    ok = D_TO_CHECK(dt::split(o)          == dt::DTestOutputSplit::whole_run) && ok;
+    ok = D_TO_CHECK(dt::split(o)      == dt::DTestOutputSplit::whole_run) && ok;
 
     // compress_opts / archive_opts: exercise the accessors (their contents are
     // backend-specific, so assert only that each returns a stable reference).

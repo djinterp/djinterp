@@ -13,17 +13,18 @@
 *                   codecs' internal chunk boundaries), so every suite exercises
 *                   the same representative battery.
 *   - signatures    magic-byte predicates that answer "is this really a gzip /
-*                   zlib / bzip2 / xz / zstd / lz4 stream?", plus a tag-dispatched
-*                   has_expected_signature<Codec> that maps a codec tag to the
-*                   framing it is required to emit (store / raw-deflate / brotli
-*                   carry no fixed magic and always pass).
+*                   zlib / bzip2 / xz / zstd / lz4 stream?", plus a
+*                   tag-dispatched has_expected_signature<Codec> that maps a
+*                   codec tag to the framing it is required to emit (store /
+*                   raw-deflate / brotli carry no fixed magic and always pass).
 *   - verification  the core reusable checks - roundtrip<Codec> (a full
 *                   compress/decompress cycle rolled up into an inspectable
 *                   report), roundtrips<Codec> (strict: expects the codec
 *                   present), facade_roundtrip_ok<Codec> (build-agnostic: a
 *                   correct facade either round-trips or reports the codec
-*                   unavailable), decompresses_to<Codec> and is_valid_stream<Codec>
-*                   (verify another module's emitted bytes).
+*                   unavailable), decompresses_to<Codec> and
+*                   is_valid_stream<Codec> (verify another module's emitted
+*                   bytes).
 *   - availability  is_available<Codec>, a thin re-export so a suite can gate a
 *                   real-codec assertion on what this build actually compiled.
 *
@@ -77,21 +78,24 @@ IV.   AVAILABILITY
 #define DJINTERP_TEST_COMPRESS_HPP 1
 
 // djinterp
-#include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP11_OR_HIGHER: this header's floor
+#include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP11_OR_HIGHER: this
+                                  // header's floor
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 
 // std
-#include <cstddef>
-#include <string>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <string>   // unused here
+#include <vector>   // std::vector
 // djinterp
-#include "../../../djinterp.hpp"            // framework root
-#include "../../../util/compress/compress.hpp"
-#include "../../../util/compress/compress_detect.hpp"   // the framing rules       // the facade under exercise
+#include "../../../djinterp.hpp"                       // framework root
+#include "../../../util/compress/compress.hpp"         // byte_blob
+#include "../../../util/compress/compress_detect.hpp"  // the framing rules,
+                                                       // the facade under
+                                                       // exercise
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"           // re_std::uint32_t
+#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"     // re_std::uint32_t
 
 
 NS_DJINTERP
@@ -193,7 +197,8 @@ byte_blob make_incompressible(
         // Numerical Recipes LCG; the high byte is the least-correlated
         state = (state * 1664525u) + 1013904223u;
         out.push_back(
-            static_cast<char>(static_cast<unsigned char>((state >> 24) & 0xFFu)));
+            static_cast<char>(
+                static_cast<unsigned char>((state >> 24) & 0xFFu)));
     }
 
     return out;
@@ -240,13 +245,13 @@ std::vector<byte_blob> standard_corpus()
     corpus.push_back(byte_blob());                         // empty
     corpus.push_back(byte_blob("A"));                      // one byte
     corpus.push_back(byte_blob("hello, world"));           // short text
-    corpus.push_back(make_repeated('Z', 4096));              // long run
-    corpus.push_back(make_pattern(1024));                    // byte cycle
-    corpus.push_back(make_text(8192));                       // medium prose
-    corpus.push_back(make_incompressible(8192));             // medium entropy
-    corpus.push_back(make_with_nuls(1500));                  // embedded NULs
-    corpus.push_back(make_text(200000));                     // large prose (>64K)
-    corpus.push_back(make_incompressible(160000));           // large entropy(>64K)
+    corpus.push_back(make_repeated('Z', 4096));     // long run
+    corpus.push_back(make_pattern(1024));           // byte cycle
+    corpus.push_back(make_text(8192));              // medium prose
+    corpus.push_back(make_incompressible(8192));    // medium entropy
+    corpus.push_back(make_with_nuls(1500));         // embedded NULs
+    corpus.push_back(make_text(200000));            // large prose (>64K)
+    corpus.push_back(make_incompressible(160000));  // large entropy(>64K)
 
     return corpus;
 }
@@ -279,15 +284,23 @@ using ::djinterp::pack_crc32;
 // carry no fixed magic and always pass.
 NS_INTERNAL
 
-    inline bool signature_of(codecs::store,   const byte_blob&)    { return true; }
-    inline bool signature_of(codecs::deflate, const byte_blob&)    { return true; }
-    inline bool signature_of(codecs::zlib,    const byte_blob& _b) { return has_zlib_magic(_b); }
-    inline bool signature_of(codecs::gzip,    const byte_blob& _b) { return has_gzip_magic(_b); }
-    inline bool signature_of(codecs::bzip2,   const byte_blob& _b) { return has_bzip2_magic(_b); }
-    inline bool signature_of(codecs::xz,      const byte_blob& _b) { return has_xz_magic(_b); }
-    inline bool signature_of(codecs::zstd,    const byte_blob& _b) { return has_zstd_magic(_b); }
-    inline bool signature_of(codecs::lz4,     const byte_blob& _b) { return has_lz4_frame_magic(_b); }
-    inline bool signature_of(codecs::brotli,  const byte_blob&)    { return true; }
+    inline bool signature_of(codecs::store,
+                             const byte_blob&)    { return true; }
+    inline bool signature_of(codecs::deflate,
+                             const byte_blob&)    { return true; }
+    inline bool signature_of(codecs::zlib,
+                             const byte_blob& _b) { return has_zlib_magic(_b); }
+    inline bool signature_of(codecs::gzip,
+                             const byte_blob& _b) { return has_gzip_magic(_b); }
+    inline bool signature_of(codecs::bzip2,  const byte_blob& _b) {
+        return has_bzip2_magic(_b); }
+    inline bool signature_of(codecs::xz,
+                             const byte_blob& _b) { return has_xz_magic(_b); }
+    inline bool signature_of(codecs::zstd,
+                             const byte_blob& _b) { return has_zstd_magic(_b); }
+    inline bool signature_of(codecs::lz4,    const byte_blob& _b) {
+        return has_lz4_frame_magic(_b); }
+    inline bool signature_of(codecs::brotli, const byte_blob&)  { return true; }
 
 NS_END  // internal
 

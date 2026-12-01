@@ -11,7 +11,7 @@
 *                                                            revised: 2026.09.30
 *******************************************************************************/
 
-#include "../../../../../inc/djinterp/c/modules/test/test_object.h"
+#include "../../../../../inc/djinterp/c/modules/test/test_object.h"  // corresponding header
 
 D_EXTERN_C_BEGIN
 
@@ -217,7 +217,8 @@ d_test_object_result_name(
 
 /* =============================================================================
    III. CONSTRUCTION HELPERS
-   ============================================================================= */
+   =============================================================================
+   */
 
 struct dj_test_object d_test_make(
     dj_test_type_id _type_id,

@@ -96,19 +96,19 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <string>
-#include <utility>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+#include <utility>  // std::pair
+#include <vector>   // std::vector
 // djinterp
-#include "../../../djinterp.hpp"                     // framework root
-#include "../../../util/document/report_dialect.hpp" // DReportOp, the combinator
-                                                       //   surface, make_report_signature
-#include "../../../util/document/layout/layout_interpret.hpp"
-                                                       // renumber, outline, emit,
-                                                       //   DContentResolver
-#include "./test_report_content.hpp"                   // resolve_report_content + keys
-#include "./test_report.hpp"                           // test_report + the model
+#include "../../../djinterp.hpp"                      // framework root
+#include "../../../util/document/report_dialect.hpp"  // DReportOp, the
+                                                      // combinator surface,
+                                                      // make_report_signature
+#include "../../../util/document/layout/layout_interpret.hpp"  // renumber, outline, emit, DContentResolver
+#include "./test_report_content.hpp"                  // resolve_report_content
+                                                      // + keys
+#include "./test_report.hpp"                          // test_report + the model
 
 
 NS_DJINTERP
@@ -125,7 +125,8 @@ NS_TEST
 // named body_ref, resolved later.  The result is an ordinary DLayoutDoc: the
 // interpreter cannot tell it was built here rather than by the cursor, the
 // aggregate spec, or the block-form parser.
-D_NODISCARD inline ::djinterp::DLayoutDoc< ::djinterp::DReportOp> report_to_layout(
+D_NODISCARD inline ::djinterp::DLayoutDoc< ::djinterp::DReportOp>
+report_to_layout(
     const test_report& _report
 )
 {

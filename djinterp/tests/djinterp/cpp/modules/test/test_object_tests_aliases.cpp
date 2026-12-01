@@ -8,12 +8,12 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // std
-#include <cstdint>
-#include <string>
-#include <type_traits>
-#include <vector>
+#include <cstdint>      // std::uint8_t
+#include <string>       // unused here
+#include <type_traits>  // std::is_same
+#include <vector>       // std::vector
 // djinterp
-#include "test_object_tests.hpp"
+#include "test_object_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -34,11 +34,13 @@ static_assert(std::is_same<basic_test,
 
 // DTaggedTest is exactly the uint8 / vector<int32> instantiation
 static_assert(std::is_same<DTaggedTest,
-                  DTestObject<std::uint8_t, std::vector<std::int32_t> > >::value,
+                  DTestObject<std::uint8_t,
+                              std::vector<std::int32_t> > >::value,
               "");
 static_assert(std::is_same<DTaggedTest::metadata_container_type,
                            std::vector<std::int32_t> >::value, "");
-static_assert(std::is_same<DTaggedTest::metadata_type, std::int32_t>::value, "");
+static_assert(std::is_same<DTaggedTest::metadata_type, std::int32_t>::value,
+              "");
 
 
 ///////////////////////////////////////////////////////////////////////////////

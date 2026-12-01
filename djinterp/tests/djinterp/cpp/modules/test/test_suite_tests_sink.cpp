@@ -145,10 +145,13 @@ tests_suite_sink_counts()
 
     const dt::test_run two     = dt::run_test(D_TEST_CASE(sink_inner_two, ""));
     const dt::test_run bare    = dt::run_test(D_TEST_CASE(sink_inner_bare, ""));
-    const dt::test_run falsely = dt::run_test(D_TEST_CASE(sink_inner_false, ""));
-    const dt::test_run expects = dt::run_test(D_TEST_CASE(sink_inner_expects, ""));
-    const dt::test_run skips   = dt::run_test(D_TEST_CASE(sink_inner_skips, ""));
-    const dt::test_run nested  = dt::run_test(D_TEST_CASE(sink_inner_nested, ""));
+    const dt::test_run falsely = dt::run_test(
+        D_TEST_CASE(sink_inner_false, ""));
+    const dt::test_run expects = dt::run_test(
+        D_TEST_CASE(sink_inner_expects, ""));
+    const dt::test_run skips  = dt::run_test(D_TEST_CASE(sink_inner_skips, ""));
+    const dt::test_run nested = dt::run_test(
+        D_TEST_CASE(sink_inner_nested, ""));
 
     D_TEST_REQUIRE(two.status == dt::test_status::passed);
     D_TEST_REQUIRE(two.checks == 2);

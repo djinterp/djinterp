@@ -8,10 +8,10 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // std
-#include <cstdint>
-#include <type_traits>
+#include <cstdint>      // INT32_MAX
+#include <type_traits>  // std::is_convertible
 // djinterp
-#include "test_object_tests.hpp"
+#include "test_object_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -80,8 +80,10 @@ bool tests_object_bool_conversion()
     ok = D_TO_CHECK(static_cast<bool>(fail) == false) && ok;
 
     // usable directly in boolean contexts
-    if (pass) { ok = D_TO_CHECK(true)  && ok; } else { ok = D_TO_CHECK(false) && ok; }
-    if (fail) { ok = D_TO_CHECK(false) && ok; } else { ok = D_TO_CHECK(true)  && ok; }
+    if (pass) { ok = D_TO_CHECK(true)  && ok;
+    } else { ok = D_TO_CHECK(false) && ok; }
+    if (fail) { ok = D_TO_CHECK(false) && ok;
+    } else { ok = D_TO_CHECK(true)  && ok; }
     ok = D_TO_CHECK((pass && true))  && ok;
     ok = D_TO_CHECK((fail || true))  && ok;
     ok = D_TO_CHECK(!fail)           && ok;

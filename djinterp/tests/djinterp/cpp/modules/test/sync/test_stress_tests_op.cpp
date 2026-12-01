@@ -12,9 +12,9 @@
 *******************************************************************************/
 
 // std
-#include <string>
+#include <string>  // std::string
 // djinterp
-#include "test_stress_tests.hpp"
+#include "test_stress_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

@@ -57,9 +57,9 @@
 
 // djinterp
 #include "../../../cfg_common.h"  // D_CFG_* helpers, user overrides
-#include "cfg_test_object.h"
-#include "cfg_test_metadata.h"
-#include "cfg_test_event.h"
+#include "cfg_test_object.h"  // the object knobs (D_CFG_TEST_STATUS_TYPE, ...)
+#include "cfg_test_metadata.h"  // the metadata knobs (D_CFG_TEST_METADATA, ...)
+#include "cfg_test_event.h"  // the event knobs (D_CFG_TEST_EVENT_ID_TYPE, ...)
 
 //   test_common has NO knobs and no config file, so there is nothing here for
 // it.  Its only one, D_CFG_TEST_COMMON_SKIP_IS_FAILURE, was dropped in

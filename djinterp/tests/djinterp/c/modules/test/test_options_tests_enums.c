@@ -123,14 +123,32 @@ d_tests_options_enum_message_flag(
     // test 3: all counter flags fit within counter mask
     result = D_TEST_CHECK_MSG(_suite,
                               "msg_counter_flags_in_mask",
-                              ((D_TEST_MSG_FLAG_COUNT_ASSERTS_FAIL | D_TEST_MSG_FLAG_COUNT_ASSERTS_PASS | D_TEST_MSG_FLAG_COUNT_TESTS_FAIL | D_TEST_MSG_FLAG_COUNT_TESTS_PASS | D_TEST_MSG_FLAG_COUNT_BLOCKS_FAIL | D_TEST_MSG_FLAG_COUNT_BLOCKS_PASS | D_TEST_MSG_FLAG_COUNT_MODULES_FAIL | D_TEST_MSG_FLAG_COUNT_MODULES_PASS) & ~D_TEST_MASK_COUNTER_FLAGS) == 0,
-                              "All counter flags should fit within counter mask") && result;
+                              ((D_TEST_MSG_FLAG_COUNT_ASSERTS_FAIL
+                                | D_TEST_MSG_FLAG_COUNT_ASSERTS_PASS
+                                    | D_TEST_MSG_FLAG_COUNT_TESTS_FAIL
+                                    | D_TEST_MSG_FLAG_COUNT_TESTS_PASS
+                                    | D_TEST_MSG_FLAG_COUNT_BLOCKS_FAIL
+                                    | D_TEST_MSG_FLAG_COUNT_BLOCKS_PASS
+                                    | D_TEST_MSG_FLAG_COUNT_MODULES_FAIL
+                                    | D_TEST_MSG_FLAG_COUNT_MODULES_PASS)
+                                   & ~D_TEST_MASK_COUNTER_FLAGS) == 0,
+                              "All counter flags should fit within "
+                              "counter mask") && result;
 
     // test 4: all print flags fit within print mask
     result = D_TEST_CHECK_MSG(_suite,
                               "msg_print_flags_in_mask",
-                              ((D_TEST_MSG_FLAG_PRINT_ASSERTS_FAIL | D_TEST_MSG_FLAG_PRINT_ASSERTS_PASS | D_TEST_MSG_FLAG_PRINT_TESTS_FAIL | D_TEST_MSG_FLAG_PRINT_TESTS_PASS | D_TEST_MSG_FLAG_PRINT_BLOCKS_FAIL | D_TEST_MSG_FLAG_PRINT_BLOCKS_PASS | D_TEST_MSG_FLAG_PRINT_MODULES_FAIL | D_TEST_MSG_FLAG_PRINT_MODULES_PASS) & ~D_TEST_MASK_PRINT_FLAGS) == 0,
-                              "All print flags should fit within print mask") && result;
+                              ((D_TEST_MSG_FLAG_PRINT_ASSERTS_FAIL
+                                | D_TEST_MSG_FLAG_PRINT_ASSERTS_PASS
+                                    | D_TEST_MSG_FLAG_PRINT_TESTS_FAIL
+                                    | D_TEST_MSG_FLAG_PRINT_TESTS_PASS
+                                    | D_TEST_MSG_FLAG_PRINT_BLOCKS_FAIL
+                                    | D_TEST_MSG_FLAG_PRINT_BLOCKS_PASS
+                                    | D_TEST_MSG_FLAG_PRINT_MODULES_FAIL
+                                    | D_TEST_MSG_FLAG_PRINT_MODULES_PASS)
+                                   & ~D_TEST_MASK_PRINT_FLAGS) == 0,
+                              "All print flags should fit within print mask")
+             && result;
 
     return result;
 }
@@ -176,13 +194,17 @@ d_tests_options_enum_settings_flag(
     // test 2: all values are unique powers of 2
     result = D_TEST_CHECK_MSG(_suite,
                               "settings_flags_unique_fail_pass",
-                              (D_TEST_SETTINGS_FLAG_STACK_PUSH_FAIL & D_TEST_SETTINGS_FLAG_STACK_PUSH_PASS) == 0,
-                              "PUSH_FAIL and PUSH_PASS should not overlap") && result;
+                              (D_TEST_SETTINGS_FLAG_STACK_PUSH_FAIL
+                               & D_TEST_SETTINGS_FLAG_STACK_PUSH_PASS) == 0,
+                              "PUSH_FAIL and PUSH_PASS should not overlap")
+             && result;
 
     result = D_TEST_CHECK_MSG(_suite,
                               "settings_flags_unique_warn_info",
-                              (D_TEST_SETTINGS_FLAG_STACK_PUSH_WARNING & D_TEST_SETTINGS_FLAG_STACK_PUSH_INFO) == 0,
-                              "PUSH_WARNING and PUSH_INFO should not overlap") && result;
+                              (D_TEST_SETTINGS_FLAG_STACK_PUSH_WARNING
+                               & D_TEST_SETTINGS_FLAG_STACK_PUSH_INFO) == 0,
+                              "PUSH_WARNING and PUSH_INFO should not overlap")
+             && result;
 
     return result;
 }
@@ -215,23 +237,28 @@ d_tests_options_enum_config_key(
     result = D_TEST_CHECK_MSG(_suite,
                               "config_key_indent_max",
                               D_TEST_OPTIONS_INDENT_MAX_LEVEL == 1,
-                              "D_TEST_OPTIONS_INDENT_MAX_LEVEL should be 1") && result;
+                              "D_TEST_OPTIONS_INDENT_MAX_LEVEL should be 1")
+             && result;
 
     result = D_TEST_CHECK_MSG(_suite,
                               "config_key_indent_str",
                               D_TEST_OPTIONS_INDENT_STR == 2,
-                              "D_TEST_OPTIONS_INDENT_STR should be 2") && result;
+                              "D_TEST_OPTIONS_INDENT_STR should be 2")
+             && result;
 
     result = D_TEST_CHECK_MSG(_suite,
                               "config_key_timeout",
                               D_TEST_OPTIONS_TIMEOUT_MS == 8,
-                              "D_TEST_OPTIONS_TIMEOUT_MS should be 8") && result;
+                              "D_TEST_OPTIONS_TIMEOUT_MS should be 8")
+             && result;
 
     // test 3: legacy alias matches
     result = D_TEST_CHECK_MSG(_suite,
                               "config_key_indent_alias",
-                              D_TEST_OPTIONS_INDENT == D_TEST_OPTIONS_INDENT_STR,
-                              "D_TEST_OPTIONS_INDENT should equal D_TEST_OPTIONS_INDENT_STR") && result;
+                              D_TEST_OPTIONS_INDENT
+                                  == D_TEST_OPTIONS_INDENT_STR,
+                              "D_TEST_OPTIONS_INDENT should equal "
+                              "D_TEST_OPTIONS_INDENT_STR") && result;
 
     // test 4: all keys are distinct
     result = D_TEST_CHECK_MSG(_suite,
@@ -241,8 +268,10 @@ d_tests_options_enum_config_key(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "config_key_priority_ne_msg_flags",
-                              D_TEST_OPTIONS_PRIORITY != D_TEST_OPTIONS_MESSAGE_FLAGS,
-                              "PRIORITY and MESSAGE_FLAGS should be distinct") && result;
+                              D_TEST_OPTIONS_PRIORITY
+                                  != D_TEST_OPTIONS_MESSAGE_FLAGS,
+                              "PRIORITY and MESSAGE_FLAGS should be distinct")
+             && result;
 
     return result;
 }
@@ -286,13 +315,15 @@ d_tests_options_enum_metadata_flag(
     result = D_TEST_CHECK_MSG(_suite,
                               "metadata_flag_description",
                               D_TEST_METADATA_DESCRIPTION == 0x106,
-                              "D_TEST_METADATA_DESCRIPTION should be 6") && result;
+                              "D_TEST_METADATA_DESCRIPTION should be 6")
+             && result;
 
     // test 4: VERSION_STRING is 17
     result = D_TEST_CHECK_MSG(_suite,
                               "metadata_flag_version_string",
                               D_TEST_METADATA_VERSION_STRING == 0x111,
-                              "D_TEST_METADATA_VERSION_STRING should be 17") && result;
+                              "D_TEST_METADATA_VERSION_STRING should be 17")
+             && result;
 
     return result;
 }

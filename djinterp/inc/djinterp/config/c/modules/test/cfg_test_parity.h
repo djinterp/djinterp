@@ -52,7 +52,7 @@
 
 // djinterp
 // (0) root first.
-#include "../../../cfg_common.h"
+#include "../../../cfg_common.h"  // D_CFG_TESTING, D_CFG_IS_BOOL, D_CFG_NORM
 
 /*
 TABLE OF CONTENTS

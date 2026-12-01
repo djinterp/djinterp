@@ -44,7 +44,8 @@ d_tests_options_new(
     result = D_TEST_CHECK_MSG(_suite,
                               "new_returns_non_null",
                               config != NULL,
-                              "d_test_options_new should return non-NULL") && result;
+                              "d_test_options_new should return non-NULL")
+             && result;
 
     // the remaining checks need the option set
     if (config)
@@ -53,19 +54,22 @@ d_tests_options_new(
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_flags_match",
                                   config->flags == D_TEST_MODE_NORMAL,
-                                  "flags should match the input value") && result;
+                                  "flags should match the input value")
+                 && result;
 
         // test 3: settings map initialized
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_settings_init",
                                   config->settings != NULL,
-                                  "settings map should be initialized") && result;
+                                  "settings map should be initialized")
+                 && result;
 
         // test 4: stage_hooks is NULL
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_stage_hooks_null",
                                   config->stage_hooks == NULL,
-                                  "stage_hooks should be NULL by default") && result;
+                                  "stage_hooks should be NULL by default")
+                 && result;
 
         d_test_options_free(config);
     }
@@ -76,7 +80,8 @@ d_tests_options_new(
     result = D_TEST_CHECK_MSG(_suite,
                               "new_zero_flags",
                               config_zero != NULL,
-                              "d_test_options_new(0) should return non-NULL") && result;
+                              "d_test_options_new(0) should return non-NULL")
+             && result;
 
     // the remaining checks need the option set
     if (config_zero)
@@ -84,7 +89,8 @@ d_tests_options_new(
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_zero_flags_value",
                                   config_zero->flags == 0,
-                                  "Zero-flags config should have flags == 0") && result;
+                                  "Zero-flags config should have flags == 0")
+                 && result;
 
         d_test_options_free(config_zero);
     }
@@ -98,8 +104,11 @@ d_tests_options_new(
     {
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_complex_flags",
-                                  config->flags == (D_TEST_MODE_VERBOSE | D_TEST_SETTINGS_STACK_PUSH_ALL),
-                                  "Complex flags should be stored correctly") && result;
+                                  config->flags
+                                      == (D_TEST_MODE_VERBOSE
+                                          | D_TEST_SETTINGS_STACK_PUSH_ALL),
+                                  "Complex flags should be stored correctly")
+                 && result;
 
         d_test_options_free(config);
     }
@@ -147,13 +156,15 @@ d_tests_options_new_preset(
     result = D_TEST_CHECK_MSG(_suite,
                               "new_preset_silent",
                               silent->flags == D_TEST_MODE_SILENT,
-                              "Silent preset should have silent flags") && result;
+                              "Silent preset should have silent flags")
+             && result;
 
     // test 2: verbose preset
     result = D_TEST_CHECK_MSG(_suite,
                               "new_preset_verbose",
                               verbose->flags == D_TEST_MODE_VERBOSE,
-                              "Verbose preset should have verbose flags") && result;
+                              "Verbose preset should have verbose flags")
+             && result;
 
     d_test_options_free(silent);
     d_test_options_free(verbose);
@@ -197,7 +208,8 @@ d_tests_options_new_copy(
     result = D_TEST_CHECK_MSG(_suite,
                               "new_copy_non_null",
                               copy != NULL,
-                              "d_test_options_new_copy should return non-NULL") && result;
+                              "d_test_options_new_copy should return non-NULL")
+             && result;
 
     // the remaining checks need the option set
     if (copy)
@@ -206,19 +218,22 @@ d_tests_options_new_copy(
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_copy_flags_match",
                                   copy->flags == original->flags,
-                                  "Copied flags should match original") && result;
+                                  "Copied flags should match original")
+                 && result;
 
         // test 3: settings map is independently allocated
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_copy_settings_independent",
                                   copy->settings != original->settings,
-                                  "Copied settings map should be a different pointer") && result;
+                                  "Copied settings map should be a "
+                                  "different pointer") && result;
 
         // test 4: copy is a distinct object
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_copy_distinct_pointer",
                                   copy != original,
-                                  "Copy should be a distinct object from original") && result;
+                                  "Copy should be a distinct object "
+                                  "from original") && result;
 
         // test 5: modifying copy does not affect original
         copy->flags = D_TEST_MODE_SILENT;
@@ -226,7 +241,8 @@ d_tests_options_new_copy(
         result = D_TEST_CHECK_MSG(_suite,
                                   "new_copy_independent_flags",
                                   original->flags == D_TEST_MODE_VERBOSE,
-                                  "Modifying copy flags should not affect original") && result;
+                                  "Modifying copy flags should not "
+                                  "affect original") && result;
 
         d_test_options_free(copy);
     }
@@ -257,7 +273,8 @@ d_tests_options_new_copy_null(
     result = D_TEST_CHECK_MSG(_suite,
                               "new_copy_null_returns_null",
                               copy == NULL,
-                              "d_test_options_new_copy(NULL) should return NULL") && result;
+                              "d_test_options_new_copy(NULL) "
+                              "should return NULL") && result;
 
     return result;
 }
@@ -286,7 +303,8 @@ d_tests_options_free(
     result = D_TEST_CHECK_MSG(_suite,
                               "free_null_safe",
                               true,
-                              "d_test_options_free(NULL) should not crash") && result;
+                              "d_test_options_free(NULL) should not crash")
+             && result;
 
     // test 2: valid config is freed without crash
     struct dj_test_options* config = d_test_options_new(D_TEST_MODE_NORMAL);
@@ -299,7 +317,8 @@ d_tests_options_free(
         result = D_TEST_CHECK_MSG(_suite,
                                   "free_valid_config",
                                   true,
-                                  "Freeing valid config should not crash") && result;
+                                  "Freeing valid config should not crash")
+                 && result;
     }
 
     return result;

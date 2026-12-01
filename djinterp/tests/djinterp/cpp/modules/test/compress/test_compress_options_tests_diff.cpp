@@ -8,7 +8,7 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // djinterp
-#include "./test_compress_options_tests.hpp"
+#include "./test_compress_options_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING

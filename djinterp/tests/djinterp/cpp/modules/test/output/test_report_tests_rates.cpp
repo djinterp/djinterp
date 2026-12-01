@@ -3,14 +3,17 @@
 *
 *   Section VI of the test_report suite: the pass-rate helpers.
 *
-*   Two small formatters, and the only two places in the model where a number turns
-* into a string.  Both are printed on every summary page in every dialect, so their
-* exact shape is a contract, not a detail.
+*   Two small formatters, and the only two places in the model where a number
+*   turns
+* into a string.  Both are printed on every summary page in every dialect, so
+* their exact shape is a contract, not a detail.
 *
-*   report_pass_rate's one real job is to not divide by zero, and it does that.  Its
-* one real hazard is the 16-byte buffer it formats into, which is comfortable for
-* any input that respects the passed <= total contract (the longest such string is
-* "100.00%") and silently truncates for inputs that do not.  Pinned at the end.
+*   report_pass_rate's one real job is to not divide by zero, and it does that.
+*   Its
+* one real hazard is the 16-byte buffer it formats into, which is comfortable
+* for any input that respects the passed <= total contract (the longest such
+* string is "100.00%") and silently truncates for inputs that do not.  Pinned at
+* the end.
 *
 *
 * path:      /tests/djinterp/cpp/modules/test/output/test_report_tests_rates.cpp
@@ -20,10 +23,10 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <string>
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
 // djinterp
-#include "test_report_tests.hpp"
+#include "test_report_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -31,13 +34,15 @@ NS_TESTING
 
 
 // tests_report_pass_rate_of_a_zero_total_is_zero_not_a_division
-//   the guard that matters: an empty run divides 0 by 0 unless something stops it,
+//   the guard that matters: an empty run divides 0 by 0 unless something stops
+//   it,
 // and something does.  "0.00%" - not "nan%", not "-nan%", not a crash.
 bool tests_report_pass_rate_of_a_zero_total_is_zero_not_a_division()
 {
     D_RT_CHECK(dt::report_pass_rate(0, 0) == "0.00%");
 
-    //   the guard is on the TOTAL, so a nonsense passed-count with a zero total is
+    //   the guard is on the TOTAL, so a nonsense passed-count with a zero total
+    //   is
     // still caught (it never reaches the division)
     D_RT_CHECK(dt::report_pass_rate(5, 0) == "0.00%");
 
@@ -50,7 +55,8 @@ bool tests_report_pass_rate_of_a_zero_total_is_zero_not_a_division()
 
 
 // tests_report_pass_rate_formats_two_decimal_places
-//   two decimals, always, with a trailing percent sign - the shape the summaries
+//   two decimals, always, with a trailing percent sign - the shape the
+//   summaries
 // are laid out around.
 bool tests_report_pass_rate_formats_two_decimal_places()
 {
@@ -72,15 +78,17 @@ bool tests_report_pass_rate_formats_two_decimal_places()
 
 
 // tests_report_pass_rate_rounds_rather_than_truncates
-//   %.2f rounds; it does not chop.  1/3 is 33.33% and 2/3 is 66.67% - the second
+//   %.2f rounds; it does not chop.  1/3 is 33.33% and 2/3 is 66.67% - the
+//   second
 // would read 66.66% under truncation, which is the classic off-by-a-cent tell.
 bool tests_report_pass_rate_rounds_rather_than_truncates()
 {
     D_RT_CHECK(dt::report_pass_rate(1, 3) == "33.33%");
-    D_RT_CHECK(dt::report_pass_rate(2, 3) == "66.67%");     // rounded UP, not 66.66%
+    // rounded UP, not 66.66%
+    D_RT_CHECK(dt::report_pass_rate(2, 3) == "66.67%");
 
-    D_RT_CHECK(dt::report_pass_rate(1, 6) == "16.67%");     // 16.666... -> 16.67
-    D_RT_CHECK(dt::report_pass_rate(5, 6) == "83.33%");     // 83.333... -> 83.33
+    D_RT_CHECK(dt::report_pass_rate(1, 6) == "16.67%");  // 16.666... -> 16.67
+    D_RT_CHECK(dt::report_pass_rate(5, 6) == "83.33%");  // 83.333... -> 83.33
 
     // a rate that lands exactly on a half-cent still formats to two places
     D_RT_CHECK(dt::report_pass_rate(1, 16) == "6.25%");
@@ -110,9 +118,10 @@ bool tests_report_pass_rate_of_everything_is_one_hundred()
 
 
 // tests_report_pass_rate_exceeds_one_hundred_when_passed_exceeds_total
-//   the function does not clamp.  Passing more than the total is a caller error,
-// and the formatter simply reports it rather than hiding it - which is arguably the
-// right call, since a silently clamped 100% would conceal the bug.
+//   the function does not clamp.  Passing more than the total is a caller
+//   error,
+// and the formatter simply reports it rather than hiding it - which is arguably
+// the right call, since a silently clamped 100% would conceal the bug.
 bool tests_report_pass_rate_exceeds_one_hundred_when_passed_exceeds_total()
 {
     D_RT_CHECK(dt::report_pass_rate(2, 1)  == "200.00%");
@@ -129,18 +138,19 @@ bool tests_report_pass_rate_exceeds_one_hundred_when_passed_exceeds_total()
 //   A ROBUSTNESS NOTE, pinned as fact.
 //
 //   report_pass_rate formats into `char buf[16]`.  That is ample for any input
-// respecting passed <= total (max "100.00%", 7 chars), and it does not overflow -
-// snprintf truncates rather than smashing the stack.  But it TRUNCATES SILENTLY,
-// and the truncated result is not a percentage at all: it loses its decimals and
-// its '%' sign, and comes back as a bare run of digits.
+// respecting passed <= total (max "100.00%", 7 chars), and it does not overflow
+// - snprintf truncates rather than smashing the stack.  But it TRUNCATES
+// SILENTLY, and the truncated result is not a percentage at all: it loses its
+// decimals and its '%' sign, and comes back as a bare run of digits.
 //
 //       report_pass_rate(SIZE_MAX, 1)  ->  "184467440737095"
 //
 //   which is 15 characters of a number that should have read
-// "1844674407370955161600.00%".  No '%', no decimals, no indication anything went
-// wrong.  Only reachable with a wildly out-of-contract count, so this is a note
-// rather than a bug - but a caller that hands in a garbage tally gets a garbage
-// string back rather than a diagnostic, and the string still looks plausible.
+// "1844674407370955161600.00%".  No '%', no decimals, no indication anything
+// went wrong.  Only reachable with a wildly out-of-contract count, so this is a
+// note rather than a bug - but a caller that hands in a garbage tally gets a
+// garbage string back rather than a diagnostic, and the string still looks
+// plausible.
 bool tests_report_pass_rate_overflows_its_buffer_on_absurd_input()
 {
     const std::string _absurd =
@@ -155,7 +165,8 @@ bool tests_report_pass_rate_overflows_its_buffer_on_absurd_input()
     D_RT_CHECK(!contains(_absurd, "%"));
     D_RT_CHECK(!contains(_absurd, "."));            // ...and no decimal point
 
-    //   what came back is a bare digit run - a plausible-looking, meaningless string
+    //   what came back is a bare digit run - a plausible-looking, meaningless
+    //   string
     D_RT_CHECK(is_digits(_absurd));
 
     //   for contrast, every in-contract input keeps its shape
@@ -172,7 +183,8 @@ bool tests_report_pass_rate_overflows_its_buffer_on_absurd_input()
 bool tests_report_ratio_formats_the_fraction()
 {
     D_RT_CHECK(dt::report_ratio(80, 93) == "80/93");
-    D_RT_CHECK(dt::report_ratio(0, 0)   == "0/0");      // the empty run, not an error
+    // the empty run, not an error
+    D_RT_CHECK(dt::report_ratio(0, 0)   == "0/0");
     D_RT_CHECK(dt::report_ratio(0, 5)   == "0/5");
     D_RT_CHECK(dt::report_ratio(5, 5)   == "5/5");
 
@@ -188,7 +200,8 @@ bool tests_report_ratio_formats_the_fraction()
 
 
 // tests_report_ratio_survives_the_largest_counts
-//   report_ratio formats into char buf[48].  Two 20-digit values plus a slash is 41
+//   report_ratio formats into char buf[48].  Two 20-digit values plus a slash
+//   is 41
 // characters - so unlike report_pass_rate, this buffer really is sized for the
 // worst case its type can produce, and the largest possible ratio round-trips
 // intact.

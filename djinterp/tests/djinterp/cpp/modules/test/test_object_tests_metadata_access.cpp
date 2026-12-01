@@ -8,13 +8,13 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // std
-#include <cstddef>
-#include <string>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <cstddef>      // unused here
+#include <string>       // unused here
+#include <type_traits>  // std::is_same
+#include <utility>      // std::declval, std::move
+#include <vector>       // unused here
 // djinterp
-#include "test_object_tests.hpp"
+#include "test_object_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

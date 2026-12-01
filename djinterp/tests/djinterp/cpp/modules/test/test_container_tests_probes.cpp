@@ -20,7 +20,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_container_tests.hpp"
+#include "test_container_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -36,7 +36,8 @@ bool tests_probe_has_value_type()
     ok = D_TC_CHECK(dt::has_value_type<object_container_min>::value)   && ok;
     ok = D_TC_CHECK(dt::has_value_type<DBuildableContainerMin>::value)&& ok;
     ok = D_TC_CHECK(dt::has_value_type<DTcVectorOfTests>::value)     && ok;
-    ok = D_TC_CHECK(dt::has_value_type<non_evaluable_element>::value)  && ok;  // value_type=int still counts
+    // value_type=int still counts
+    ok = D_TC_CHECK(dt::has_value_type<non_evaluable_element>::value)  && ok;
 
     // absent -> false
     ok = D_TC_CHECK(!dt::has_value_type<missing_value_type>::value)    && ok;
@@ -96,7 +97,8 @@ bool tests_probe_has_begin_end()
 
     // raw probe queries _Type directly: non-const-only begin/end, probed on a
     // const lvalue, is not found.
-    ok = D_TC_CHECK(!dt::has_begin_end<const object_container_min&>::value) && ok;
+    ok = D_TC_CHECK(!dt::has_begin_end<const object_container_min&>::value)
+         && ok;
 
     return ok;
 }
@@ -127,7 +129,8 @@ bool tests_probe_has_clear_method()
     bool ok = true;
 
     ok = D_TC_CHECK(dt::has_clear_method<DClearOnly>::value)             && ok;
-    ok = D_TC_CHECK(dt::has_clear_method<DTcVectorOfTests>::value)     && ok;  // std::vector has clear()
+    // std::vector has clear()
+    ok = D_TC_CHECK(dt::has_clear_method<DTcVectorOfTests>::value)     && ok;
 
     ok = D_TC_CHECK(!dt::has_clear_method<object_container_min>::value)  && ok;
     ok = D_TC_CHECK(!dt::has_clear_method<DPlainEmpty>::value)           && ok;
@@ -144,17 +147,23 @@ bool tests_probe_has_append_child_method()
     bool ok = true;
 
     // exact shape present -> true
-    ok = D_TC_CHECK(dt::has_append_child_method<DBuildableContainerMin>::value) && ok;
-    ok = D_TC_CHECK(dt::has_append_child_method<DAppendNoRoot>::value)          && ok;
+    ok = D_TC_CHECK(dt::has_append_child_method<DBuildableContainerMin>::value)
+         && ok;
+    ok = D_TC_CHECK(dt::has_append_child_method<DAppendNoRoot>::value)    && ok;
 
     // wrong arity -> false
-    ok = D_TC_CHECK(!dt::has_append_child_method<DAppendWrongArity>::value)     && ok;
+    ok = D_TC_CHECK(!dt::has_append_child_method<DAppendWrongArity>::value)
+         && ok;
     // no node_type alias -> the probe names _Type::node_type, so SFINAE rejects
-    ok = D_TC_CHECK(!dt::has_append_child_method<append_no_node_type>::value)    && ok;
+    ok = D_TC_CHECK(!dt::has_append_child_method<append_no_node_type>::value)
+         && ok;
     // no append_child at all -> false
-    ok = D_TC_CHECK(!dt::has_append_child_method<object_container_min>::value)   && ok;
-    ok = D_TC_CHECK(!dt::has_append_child_method<DTcVectorOfTests>::value)     && ok;  // vector: no node_type
-    ok = D_TC_CHECK(!dt::has_append_child_method<DPlainEmpty>::value)           && ok;
+    ok = D_TC_CHECK(!dt::has_append_child_method<object_container_min>::value)
+         && ok;
+    // vector: no node_type
+    ok = D_TC_CHECK(!dt::has_append_child_method<DTcVectorOfTests>::value)
+         && ok;
+    ok = D_TC_CHECK(!dt::has_append_child_method<DPlainEmpty>::value)     && ok;
 
     return ok;
 }
@@ -168,12 +177,14 @@ bool tests_probe_value_type_cv_normalized()
     bool ok = true;
 
     ok = D_TC_CHECK(dt::has_value_type<object_container_min>::value ==
-                    dt::has_value_type<const object_container_min&>::value)  && ok;
-    ok = D_TC_CHECK(dt::has_value_type<object_container_min&&>::value)       && ok;
-    ok = D_TC_CHECK(dt::has_value_type<const volatile object_container_min>::value) && ok;
+                    dt::has_value_type<const object_container_min&>::value)
+         && ok;
+    ok = D_TC_CHECK(dt::has_value_type<object_container_min&&>::value)    && ok;
+    ok = D_TC_CHECK(
+        dt::has_value_type<const volatile object_container_min>::value) && ok;
 
     // absence is likewise stable under cv/ref
-    ok = D_TC_CHECK(!dt::has_value_type<const DPlainEmpty&>::value)          && ok;
+    ok = D_TC_CHECK(!dt::has_value_type<const DPlainEmpty&>::value)       && ok;
 
     return ok;
 }
@@ -187,22 +198,23 @@ bool tests_probe_v_companions()
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     ok = D_TC_CHECK(dt::has_value_type_v<object_container_min> ==
-                    dt::has_value_type<object_container_min>::value)             && ok;
+                    dt::has_value_type<object_container_min>::value)      && ok;
     ok = D_TC_CHECK(dt::has_size_accessor_v<object_container_min> ==
-                    dt::has_size_accessor<object_container_min>::value)          && ok;
+                    dt::has_size_accessor<object_container_min>::value)   && ok;
     ok = D_TC_CHECK(dt::has_empty_method_v<object_container_min> ==
-                    dt::has_empty_method<object_container_min>::value)           && ok;
+                    dt::has_empty_method<object_container_min>::value)    && ok;
     ok = D_TC_CHECK(dt::has_begin_end_v<object_container_min> ==
-                    dt::has_begin_end<object_container_min>::value)              && ok;
+                    dt::has_begin_end<object_container_min>::value)       && ok;
     ok = D_TC_CHECK(dt::has_root_method_v<rooted_container_min> ==
-                    dt::has_root_method<rooted_container_min>::value)            && ok;
+                    dt::has_root_method<rooted_container_min>::value)     && ok;
     ok = D_TC_CHECK(dt::has_clear_method_v<DClearOnly> ==
-                    dt::has_clear_method<DClearOnly>::value)                     && ok;
+                    dt::has_clear_method<DClearOnly>::value)              && ok;
     ok = D_TC_CHECK(dt::has_append_child_method_v<DBuildableContainerMin> ==
-                    dt::has_append_child_method<DBuildableContainerMin>::value) && ok;
+                    dt::has_append_child_method<DBuildableContainerMin>::value)
+         && ok;
 
     // a negative through the companion, to prove it is not stuck true
-    ok = D_TC_CHECK(!dt::has_root_method_v<object_container_min>)                && ok;
+    ok = D_TC_CHECK(!dt::has_root_method_v<object_container_min>)         && ok;
 #endif
 
     return ok;

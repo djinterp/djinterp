@@ -74,7 +74,7 @@ TABLE OF CONTENTS
 #define DJINTERP_TEST_CONTEXT_HPP 1
 
 // std
-#include <cstddef>
+#include <cstddef>  // std::size_t
 // djinterp
 #include "../../djinterp.hpp"      // framework root
 #include "./output/test_report.hpp"  // test_report, report_module, report_unit,

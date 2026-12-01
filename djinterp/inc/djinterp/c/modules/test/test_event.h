@@ -183,10 +183,10 @@ TABLE OF CONTENTS
 
 // std
 // c
-#include <stddef.h>
-#include <stdint.h>
+#include <stddef.h>  // size_t, offsetof
+#include <stdint.h>  // int32_t
 // djinterp
-#include "../../djinterp.h"
+#include "../../djinterp.h"               // framework root
 #include "../../../config/c/modules/test/cfg_test_event.h"  // D_CFG_TEST_EVENT_*
 #include "test_common.h"                  // dj_test_status, is_valid
 #include "test_event_names.h"             // D_TEST_EVENT_NAME_*
@@ -279,7 +279,7 @@ struct dj_test_event
 //   macro: an empty event - id 0, pending, no message.
 #define D_TEST_EVENT_INIT                                                      \
 {                                                                              \
-    (dj_test_event_id)0, D_TEST_STATUS_PENDING,                                 \
+    (dj_test_event_id)0, D_TEST_STATUS_PENDING,                                \
     (const char*)0, (const void*)0                                             \
 }
 
@@ -308,7 +308,8 @@ struct dj_test_event
 // or write through it.  Lifetime is the producer's problem, and a record
 // outliving what its context points at is this field's one failure mode.
 //
-//   NOTE THE UNRELATED `context` IN struct dj_test_listener (§V).  That one is a
+//   NOTE THE UNRELATED `context` IN struct dj_test_listener (§V).  That one is
+//   a
 // LISTENER's own mutable state, handed back to it at every call.  This one is
 // an EVENT's arguments.  Two different things share the word.
 //
@@ -361,18 +362,18 @@ enum dj_test_event_kind
 //
 //     kind                 arity   context points at
 //     -------------------  -----   -----------------------------------------
-//     session_start          0     null
-//     session_end            2     { size_t passed; size_t failed; }
-//     module_start           1     the node, directly
-//     module_end             1     the node, directly
-//     test_start             1     the node, directly
-//     test_end               1     the node, directly
-//     test_passed            1     the node, directly
-//     test_failed            1     the node, directly
-//     test_skipped           1     the node, directly
-//     test_error             2     { const void* node; const char* text; }
-//     status_change          3     { const void* node; int32_t before, after; }
-//     listener_threw         2     { const char* event_name; const char* what; }
+//     session_start         0     null
+//     session_end           2     { size_t passed; size_t failed; }
+//     module_start          1     the node, directly
+//     module_end            1     the node, directly
+//     test_start            1     the node, directly
+//     test_end              1     the node, directly
+//     test_passed           1     the node, directly
+//     test_failed           1     the node, directly
+//     test_skipped          1     the node, directly
+//     test_error            2     { const void* node; const char* text; }
+//     status_change         3     { const void* node; int32_t before, after; }
+//     listener_threw        2     { const char* event_name; const char* what; }
 //
 //   A `text` MAY BE NULL; the alphabet says on_test_error's message is
 // optional.  The two status values in status_change are dj_test_status values
@@ -517,7 +518,8 @@ struct dj_test_event_payload
 // documents the law: "consume is the left zero".  The VALUES are adopted; the
 // NAME is DTest's, and that is a rev13 change with a consequence worth stating.
 //
-//   IT USED TO BE `dj_verdict`, SPELLED IDENTICALLY TO THE SUBFRAMEWORK'S, under
+//   IT USED TO BE `dj_verdict`, SPELLED IDENTICALLY TO THE SUBFRAMEWORK'S,
+//   under
 // an `#if !defined(D_VERDICT_PASS)` guard so that whichever header was included
 // first won and there was never a second definition.  With a distinct name
 // there is nothing to collide with, so the guard would always be true and
@@ -525,12 +527,12 @@ struct dj_test_event_payload
 // declared unconditionally.
 //
 //   AND THE GUARD NEVER WORKED, WHICH IS WHY REMOVING IT COSTS NOTHING.
-// D_VERDICT_PASS is an ENUMERATOR, not a macro, so `#if !defined(D_VERDICT_PASS)`
-// was invisible to the preprocessor and always true: the enum was declared
-// unconditionally the whole time, and had event_common.h ever been included
-// the result would have been a redefinition error, not the orderly
-// first-one-wins the banner described.  An inert guard reading as protection,
-// which is rev08's finding in a third shape.
+// D_VERDICT_PASS is an ENUMERATOR, not a macro, so `#if
+// !defined(D_VERDICT_PASS)` was invisible to the preprocessor and always true:
+// the enum was declared unconditionally the whole time, and had event_common.h
+// ever been included the result would have been a redefinition error, not the
+// orderly first-one-wins the banner described.  An inert guard reading as
+// protection, which is rev08's finding in a third shape.
 //
 //   NO CROSS-CHECK IS WIRED HERE, AND THAT IS DELIBERATE.  Tying the two sets
 // with a static assertion needs the preprocessor to know whether
@@ -581,7 +583,7 @@ D_STATIC_ASSERT(D_TEST_VERDICT_CONSUME == 1,
 // listener consumes, nothing after it can restore propagation.  Written out
 // rather than inlined at the fold site because it is the law, and a law stated
 // once is a law that can be recorded.
-#define D_TEST_VERDICT_COMBINE(_acc, _next)                                         \
+#define D_TEST_VERDICT_COMBINE(_acc, _next)                                    \
     (D_TEST_VERDICT_CONSUMED(_acc) ? (int)D_TEST_VERDICT_CONSUME : (int)(_next))
 
 
@@ -594,7 +596,8 @@ D_STATIC_ASSERT(D_TEST_VERDICT_CONSUME == 1,
 // bound listener; `consume` halts it.  See the note above for why this is not,
 // as step D claimed, a face concern.
 //
-//   A listener that has no opinion returns D_TEST_VERDICT_PASS, which is the fold's
+//   A listener that has no opinion returns D_TEST_VERDICT_PASS, which is the
+//   fold's
 // identity, so the common case costs one `return 0`.
 typedef int (*dj_test_listener_fn)(void*                              _context,
                                   const struct dj_test_event_payload* _payload);
@@ -665,7 +668,7 @@ enum dj_test_dispatch_result
 // drift apart is a defect neither one can see alone.
 #define D_TEST_DISPATCH_INIT                                                   \
 {                                                                              \
-    (struct dj_test_listener*)0, (size_t)0, (size_t)0,                          \
+    (struct dj_test_listener*)0, (size_t)0, (size_t)0,                         \
     (size_t)0, (size_t)0, (size_t)0, (size_t)0, -1, 0                          \
 }
 
@@ -721,7 +724,8 @@ D_STATIC_ASSERT(offsetof(struct dj_test_dispatch, count) >
 // `error` rather than passing it through, so a malformed event cannot later be
 // mistaken for a passing one.
 //
-//   IT IS OUT-OF-LINE NOW, AND THAT WAS THE STATED PLAN.  It was D_STATIC_INLINE
+//   IT IS OUT-OF-LINE NOW, AND THAT WAS THE STATED PLAN.  It was
+//   D_STATIC_INLINE
 // in the extracted record with the reason written down: "this function belongs
 // to the event record and moves to DTestEvent when that module is done; it is
 // here because that module is not."  That module is this one, and it is done,

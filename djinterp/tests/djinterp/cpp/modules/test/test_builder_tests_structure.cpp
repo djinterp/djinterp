@@ -19,7 +19,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_builder_tests.hpp"
+#include "test_builder_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -42,9 +42,12 @@ bool tests_structure_module_block_test_counts()
     ok = D_TB_CHECK(s.passed == 1)   && ok;
 
     // and the forest carries one node of each kind
-    auto is_module = [](const dt::basic_test& n){ return n.type_id() == dt::k_kind_module; };
-    auto is_block  = [](const dt::basic_test& n){ return n.type_id() == dt::k_kind_block;  };
-    auto is_test   = [](const dt::basic_test& n){ return n.type_id() == dt::k_kind_test;   };
+    auto is_module = [](const dt::basic_test& n){ return n.type_id()
+                                                  == dt::k_kind_module; };
+    auto is_block  = [](const dt::basic_test& n){ return n.type_id()
+                                                  == dt::k_kind_block;  };
+    auto is_test = [](const dt::basic_test& n){ return n.type_id()
+                                                == dt::k_kind_test; };
     ok = D_TB_CHECK(b.count_if(is_module) == std::size_t(1)) && ok;
     ok = D_TB_CHECK(b.count_if(is_block)  == std::size_t(1)) && ok;
     ok = D_TB_CHECK(b.count_if(is_test)   == std::size_t(1)) && ok;
@@ -186,9 +189,11 @@ bool tests_structure_rank_rejection_leaf_block()
 
     ok = D_TB_CHECK(s.modules == 1) && ok;
     ok = D_TB_CHECK(s.blocks == 1)  && ok;
-    ok = D_TB_CHECK(s.tests == 0)   && ok;   // the test was rejected under a leaf block
+    // the test was rejected under a leaf block
+    ok = D_TB_CHECK(s.tests == 0)   && ok;
 
-    auto is_test = [](const dt::basic_test& n){ return n.type_id() == dt::k_kind_test; };
+    auto is_test = [](const dt::basic_test& n){ return n.type_id()
+                                                == dt::k_kind_test; };
     ok = D_TB_CHECK(b.count_if(is_test) == std::size_t(0)) && ok;
 
     return ok;
@@ -203,13 +208,16 @@ bool tests_structure_explicit_tree_keeps_kinds()
 {
     bool ok = true;
 
-    dt::test_builder<> b{ dt::test_tree<dt::basic_test>(std::vector<dt::test_kind>()) };
+    dt::test_builder<> b{
+        dt::test_tree<dt::basic_test>(std::vector<dt::test_kind>()) };
     b.test_module("m");    // add_root: unconstrained -> succeeds
-    b.test_block("bl");    // rank check with no kinds: 1001 <= 1000 is false -> rejected
+    // rank check with no kinds: 1001 <= 1000 is false -> rejected
+    b.test_block("bl");
     dt::DTestSummary s = b.run();
 
     ok = D_TB_CHECK(s.modules == 1) && ok;
-    ok = D_TB_CHECK(s.blocks == 0)  && ok;   // default kinds were NOT re-installed
+    // default kinds were NOT re-installed
+    ok = D_TB_CHECK(s.blocks == 0)  && ok;
 
     return ok;
 }

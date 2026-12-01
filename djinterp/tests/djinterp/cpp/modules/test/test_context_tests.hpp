@@ -49,17 +49,19 @@
 #define DJINTERP_TEST_CONTEXT_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <cstdio>
+#include <cstddef>  // unused here
+#include <cstdio>   // std::printf
 // djinterp
 // djinterp  - framework header first, then the header under test (which pulls
 // in test_report.hpp for the four focus-part node types).
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include <djinterp/cpp/modules/test/test_context.hpp>
+#include <djinterp/cpp/modules/test/test_context.hpp>  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"   // spec mode: authoring surface + run_module / run_suite
+#include "djinterp/cpp/modules/test/test_defaults.hpp"  // spec mode: authoring
+                                                        // surface + run_module
+                                                        // / run_suite
 #endif
 
 
@@ -70,7 +72,8 @@ NS_TESTING
 // tests live here in djinterp::testing.  Declared once for the whole suite.
 namespace dt = ::djinterp::test;
 
-#ifndef DTEST_SPEC_MODE  // fixture + check helper: normal (section-file) mode only
+// fixture + check helper: normal (section-file) mode only
+#ifndef DTEST_SPEC_MODE
 
 
 // =========================================================================
@@ -181,10 +184,12 @@ dt::module_spec context_spec()
                       "a default context is all-null pointers and zero indices",
                       &tests_context_default_members },
                     { "context_aggregate_init",
-                      "aggregate init fills named fields; the rest fall to their defaults",
+                      "aggregate init fills named fields; the rest fall to "
+                      "their defaults",
                       &tests_context_aggregate_init },
                     { "context_field_assignment",
-                      "each field is independently assignable with no cross-talk",
+                      "each field is independently assignable with "
+                      "no cross-talk",
                       &tests_context_field_assignment },
                     { "context_copy_semantics",
                       "a context copies by value; the copy is independent",
@@ -204,16 +209,19 @@ dt::module_spec context_spec()
                       "at_module carries run + module + index (default 0)",
                       &tests_builder_at_module },
                     { "builder_at_unit",
-                      "at_unit carries run + module + unit + indices (default 0)",
+                      "at_unit carries run + module + unit + "
+                      "indices (default 0)",
                       &tests_builder_at_unit },
                     { "builder_at_check",
                       "at_check carries every part and every index (default 0)",
                       &tests_builder_at_check },
                     { "builder_nullptr_accepted",
-                      "every builder stores a null pointer without dereferencing it",
+                      "every builder stores a null pointer without "
+                      "dereferencing it",
                       &tests_builder_nullptr_accepted },
                     { "builder_pointer_distinctness",
-                      "distinct nodes land in their own fields with no cross-wiring",
+                      "distinct nodes land in their own fields with no "
+                      "cross-wiring",
                       &tests_builder_pointer_distinctness },
                     { "builder_const_pointees",
                       "the builders accept pointers to const report nodes",
@@ -222,7 +230,8 @@ dt::module_spec context_spec()
                       "an index is stored exactly as given (no hidden offset)",
                       &tests_builder_index_verbatim },
                     { "builder_focus_depth_invariant",
-                      "each builder nulls every deeper part and zeroes every unset index",
+                      "each builder nulls every deeper part and zeroes "
+                      "every unset index",
                       &tests_builder_focus_depth_invariant },
                 }
             },

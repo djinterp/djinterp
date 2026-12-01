@@ -8,10 +8,10 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // std
-#include <cstdint>
-#include <type_traits>
+#include <cstdint>      // INT32_MAX
+#include <type_traits>  // unused here
 // djinterp
-#include "test_object_tests.hpp"
+#include "test_object_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -277,7 +277,7 @@ bool tests_object_mutation_sequence()
 {
     bool ok = true;
 
-    basic_test t;                       // pending / false / type 0 / no callable
+    basic_test t;  // pending / false / type 0 / no callable
 
     t.set_type_id(5);
     t.set_callable_id(3);

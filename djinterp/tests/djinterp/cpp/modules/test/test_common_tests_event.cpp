@@ -8,12 +8,12 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // std
-#include <cstddef>
-#include <cstring>
-#include <limits>
-#include <type_traits>
+#include <cstddef>      // std::size_t
+#include <cstring>      // std::strcmp
+#include <limits>       // std::numeric_limits
+#include <type_traits>  // std::is_same
 // djinterp
-#include "test_common_tests.hpp"
+#include "test_common_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

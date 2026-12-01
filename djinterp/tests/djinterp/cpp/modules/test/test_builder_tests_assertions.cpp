@@ -19,7 +19,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_builder_tests.hpp"
+#include "test_builder_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -77,13 +77,18 @@ bool tests_assert_conjunction_and()
 {
     bool ok = true;
 
-    ok = D_TB_CHECK(dt::make_suite().test("t").assert_(true).assert_(true).run().passed  == 1) && ok;
-    ok = D_TB_CHECK(dt::make_suite().test("t").assert_(true).assert_(false).run().failed == 1) && ok;
-    ok = D_TB_CHECK(dt::make_suite().test("t").assert_(false).assert_(true).run().failed == 1) && ok;
+    ok = D_TB_CHECK(dt::make_suite().test("t").assert_(true).assert_(true).run(
+        ).passed  == 1) && ok;
+    ok = D_TB_CHECK(dt::make_suite().test("t").assert_(true).assert_(false).run(
+        ).failed == 1) && ok;
+    ok = D_TB_CHECK(dt::make_suite().test("t").assert_(false).assert_(true).run(
+        ).failed == 1) && ok;
 
     // test_fn shares the mechanism
-    ok = D_TB_CHECK(dt::make_suite().test("t").assert_(true).test_fn([]{ return true; }).run().passed  == 1) && ok;
-    ok = D_TB_CHECK(dt::make_suite().test("t").test_fn([]{ return false; }).run().failed == 1) && ok;
+    ok = D_TB_CHECK(dt::make_suite().test("t").assert_(true).test_fn(
+        []{ return true; }).run().passed  == 1) && ok;
+    ok = D_TB_CHECK(dt::make_suite().test("t").test_fn([]{ return false; }).run(
+        ).failed == 1) && ok;
 
     return ok;
 }
@@ -95,7 +100,8 @@ bool tests_assert_all_and_semantics()
     bool ok = true;
 
     dt::DTestSummary sp = dt::make_suite().test("t")
-                              .assert_all(true, []{ return true; }, 1 == 1).run();
+                              .assert_all(true, []{ return true; },
+                                          1 == 1).run();
     ok = D_TB_CHECK(sp.passed == 1) && ok;
 
     dt::DTestSummary sf = dt::make_suite().test("t")
@@ -112,7 +118,8 @@ bool tests_assert_any_or_semantics()
     bool ok = true;
 
     dt::DTestSummary sp = dt::make_suite().test("t")
-                              .assert_any(false, []{ return false; }, true).run();
+                              .assert_any(false, []{ return false; },
+                                          true).run();
     ok = D_TB_CHECK(sp.passed == 1) && ok;
 
     dt::DTestSummary sf = dt::make_suite().test("t")

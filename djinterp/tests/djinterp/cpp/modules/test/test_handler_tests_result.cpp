@@ -18,7 +18,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_handler_tests.hpp"
+#include "test_handler_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -50,7 +50,7 @@ bool tests_result_all_passed()
 
     dt::DSessionResult r;
     r.passed = 3; r.total = 3;
-    ok = D_TH_CHECK(r.all_passed()) && ok;         // total > 0 and passed == total
+    ok = D_TH_CHECK(r.all_passed()) && ok;  // total > 0 and passed == total
 
     r.total = 4;                                   // passed < total
     ok = D_TH_CHECK(!r.all_passed()) && ok;
@@ -128,10 +128,12 @@ bool tests_result_verdict_failed_dominates()
     dt::DSessionResult r2; r2.errors = 1; r2.total = 1;
     ok = D_TH_CHECK(r2.verdict() == dt::session_verdict::failed) && ok;
 
-    dt::DSessionResult r3; r3.failed = 1; r3.pending = 3; r3.total = 4;   // failure > pending
+    // failure > pending
+    dt::DSessionResult r3; r3.failed = 1; r3.pending = 3; r3.total = 4;
     ok = D_TH_CHECK(r3.verdict() == dt::session_verdict::failed) && ok;
 
-    dt::DSessionResult r4; r4.errors = 1; r4.pending = 3; r4.total = 4;   // error   > pending
+    // error   > pending
+    dt::DSessionResult r4; r4.errors = 1; r4.pending = 3; r4.total = 4;
     ok = D_TH_CHECK(r4.verdict() == dt::session_verdict::failed) && ok;
 
     return ok;

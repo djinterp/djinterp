@@ -8,9 +8,9 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // std
-#include <type_traits>
+#include <type_traits>  // std::true_type
 // djinterp
-#include "test_traits_tests.hpp"
+#include "test_traits_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -24,7 +24,8 @@ tests_is_bool_trait_positive
   - std::true_type and std::false_type
   - anything derived from them, which is what trait_detect.hpp emits
   - a standard trait
-  - a trait with a FALSE value: is_bool_trait is about the SHAPE, not the answer,
+  - a trait with a FALSE value: is_bool_trait is about the SHAPE, not the
+    answer,
     and a well-formed trait that says no is still well-formed.  Easy to get
     backwards, and a check that only ever tried true traits would not notice
 */
@@ -62,8 +63,9 @@ tests_is_bool_trait_sink
   before any predicate is reached.
 
   Tests the following, one subject per failure, so that a false is attributable:
-  - `value_only`      : no value_type, no ::type, no conversion, no call operator.
-                        The sink fails at its first name.  This is the exact shape
+  - `value_only`    : no value_type, no ::type, no conversion, no call operator.
+                        The sink fails at its first name.  This is the exact
+                        shape
                         of is_bounded_container and is_unbounded_container in
                         bounded_container_traits.hpp - the defect this trait was
                         written to find
@@ -72,16 +74,18 @@ tests_is_bool_trait_sink
                         static_cast<bool> cannot reach the inherited conversion,
                         and THAT is what rejects it.  The sink is doing work the
                         predicates cannot
-  - `DAmbiguousBase`  : derives from bool_constant<true> twice.  is_base_of again
-                        says yes; the inherited conversion is ambiguous, and the
-                        sink again is what rejects it
+  - `DAmbiguousBase`  : derives from bool_constant<true> twice.  is_base_of
+                        again says yes; the inherited conversion is ambiguous,
+                        and the sink again is what rejects it
   - `nonstatic_value` : shadows the static `value` with a non-static member, so
                         `_Trait::value` is an id-expression naming a non-static
                         member outside a member function - ill-formed, and the
                         sink's integral_constant<bool, value> cell fails
   - `wide_valued`     : value is int 3, which does not fit in a bool.
-                        `integral_constant<bool, 3>` is a NARROWING conversion in
-                        a converted constant expression - ill-formed - so the sink
+                        `integral_constant<bool, 3>` is a NARROWING conversion
+                        in
+                        a converted constant expression - ill-formed - so the
+                        sink
                         rejects it before value_type is ever looked at
 
   Note the last two against tests_is_bool_trait_predicates: `int_valued` (value
@@ -104,8 +108,8 @@ bool tests_is_bool_trait_sink()
     D_TT_CHECK(!is_bool_trait<half_bad<char>>::value);   // the degraded spec
 
     // is_base_of ALONE would have accepted two of them - which is why the sink
-    // exists.  Stated outright, so that a "simplification" of is_bool_trait down
-    // to its predicates is caught here
+    // exists.  Stated outright, so that a "simplification" of is_bool_trait
+    // down to its predicates is caught here
     D_TT_CHECK((std::is_base_of<std::true_type, private_base<int>>::value));
     D_TT_CHECK((std::is_base_of<true_base_a, DAmbiguousBase<int>>::value));
 
@@ -130,10 +134,10 @@ tests_is_bool_trait_predicates
                     breaks exactly the code that tag-dispatches on ::type while
                     branching on ::value - which is to say, the code that never
                     gets tested, because both spellings "work"
-  - `int_valued`  : derives from integral_constant<int, 1>.  1 fits in a bool, so
-                    the sink's narrowing cell FORMS; only the value_type predicate
-                    rejects it.  The pair with wide_valued (which the sink
-                    rejects) shows both paths are live
+  - `int_valued`  : derives from integral_constant<int, 1>.  1 fits in a bool,
+                    so the sink's narrowing cell FORMS; only the value_type
+                    predicate rejects it.  The pair with wide_valued (which the
+                    sink rejects) shows both paths are live
 */
 bool tests_is_bool_trait_predicates()
 {
@@ -218,7 +222,8 @@ tests_trait_is_well_formed
     well-formed bool trait for int and a broken one for char, so
     trait_is_well_formed<half_bad, int> is true and
     trait_is_well_formed<half_bad, int, char> is false.  A shape check that
-    instantiated the trait once and generalized would get this exactly wrong, and
+    instantiated the trait once and generalized would get this exactly wrong,
+    and
     this is the subject that says so
   - the two-parameter (trait_detect.hpp style) traits bind here as well
 */
@@ -317,9 +322,11 @@ tests_shape_self_application
   The toolkit turned on itself.
 
   Every trait test_traits.hpp exports as a BOOL trait must itself be a
-  well-formed bool trait, and is_bool_trait is the thing that can say so.  If the
+  well-formed bool trait, and is_bool_trait is the thing that can say so.  If
+  the
   toolkit's own traits are mis-shaped, every suite that composes them -
-  `conjunction<is_bool_trait<X>, trait_ignores_cvref<Y, Z>>`, a concept face over
+  `conjunction<is_bool_trait<X>, trait_ignores_cvref<Y, Z>>`, a concept face
+  over
   either - breaks, and the toolkit is the last place anyone would look.
 
   Tests the following:

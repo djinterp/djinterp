@@ -8,9 +8,9 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // std
-#include <type_traits>
+#include <type_traits>  // std::is_same
 // djinterp
-#include "test_traits_tests.hpp"
+#include "test_traits_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -85,9 +85,9 @@ bool tests_count_holds_empty_pack()
     D_TT_CHECK((count_holds<always_true>::value == 0));
     D_TT_CHECK((count_holds<always_false>::value == 0));
 
-    D_TT_CHECK(holds_for_all<always_true>::value);     // vacuously TRUE
-    D_TT_CHECK(holds_for_all<always_false>::value);    // ...and for a false trait
-    D_TT_CHECK(!holds_for_any<always_true>::value);    // FALSE
+    D_TT_CHECK(holds_for_all<always_true>::value);   // vacuously TRUE
+    D_TT_CHECK(holds_for_all<always_false>::value);  // ...and for a false trait
+    D_TT_CHECK(!holds_for_any<always_true>::value);  // FALSE
     D_TT_CHECK(!holds_for_any<always_false>::value);
     D_TT_CHECK(holds_for_none<always_true>::value);    // vacuously TRUE
     D_TT_CHECK(holds_for_none<always_false>::value);
@@ -265,7 +265,8 @@ tests_no_short_circuit
   THE CENTRAL CLAIM OF SECTION III, and the reason count_holds exists at all
   rather than a fold over std::conjunction.
 
-  std::conjunction SHORT-CIRCUITS: it stops instantiating at the first false.  In
+  std::conjunction SHORT-CIRCUITS: it stops instantiating at the first false.
+  In
   production that is a feature.  In a trait test it is a hole, because the cell
   that would have failed to COMPILE is precisely the one the test needed to
   reach - a trait that hard-errors on the fourth of five types hides behind the
@@ -282,8 +283,10 @@ tests_no_short_circuit
 
   The premise is checked here, unconditionally, with a subject whose late cell
   contains a static_assert that would fire if it were ever instantiated - and
-  does not, because conjunction never gets there.  The payoff is the same subject
-  handed to count_holds, which does not compile; it lives behind D_TT_HAZARD_TESTS
+  does not, because conjunction never gets there.  The payoff is the same
+  subject
+  handed to count_holds, which does not compile; it lives behind
+  D_TT_HAZARD_TESTS
   in tests_build_time_hazards, because a suite that does not build reports
   nothing.
 
@@ -297,8 +300,8 @@ bool tests_no_short_circuit()
 {
     bool ok = true;
 
-    // the premise: conjunction short-circuits.  If it did not, the third operand
-    // below would be instantiated - and detonating is exactly what
+    // the premise: conjunction short-circuits.  If it did not, the third
+    // operand below would be instantiated - and detonating is exactly what
     // detonates_on_poison<poison> does.  This TU compiling is the assertion
     D_TT_CHECK((!std::conjunction<detonates_on_poison<int>,
                                   detonates_on_poison<char>,

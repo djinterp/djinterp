@@ -79,36 +79,36 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
+#include <cstddef>  // std::size_t, std::nullptr_t
 
 // djinterp
 #include "../../../djinterp.hpp"  // framework root
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     // std
-    #include <atomic>
-    #include <chrono>
-    #include <condition_variable>
-    #include <functional>
-    #include <mutex>
-    #include <utility>
+    #include <atomic>              // unused here
+    #include <chrono>              // std::chrono::duration
+    #include <condition_variable>  // unused here
+    #include <functional>          // std::function
+    #include <mutex>               // std::unique_lock, std::mutex
+    #include <utility>             // unused here
 #endif
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
     #if D_ENV_CPP_FEATURE_STL_LATCH
         // std
-        #include <latch>
+        #include <latch>  // unused here
     #endif
     #if D_ENV_CPP_FEATURE_STL_BARRIER
         // std
-        #include <barrier>
+        #include <barrier>  // unused here
     #endif
 #endif
 
 // djinterp
-#include "../../../sync/atomic.hpp"
-#include "../../../sync/condvar.hpp"
-#include "../test_common.hpp"
+#include "../../../sync/atomic.hpp"   // wait
+#include "../../../sync/condvar.hpp"  // portable_condvar, wait_for, wait
+#include "../test_common.hpp"         // unused here
 
 
 NS_DJINTERP

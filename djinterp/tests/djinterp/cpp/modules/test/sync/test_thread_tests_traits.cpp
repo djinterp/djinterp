@@ -20,7 +20,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_thread_tests.hpp"
+#include "test_thread_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -204,9 +204,10 @@ bool tests_traits_is_locked_testable()
 
 bool tests_traits_is_lock_free_testable()
 {
-    D_HT_CHECK(tr::is_lock_free_testable<atomic_probe>::value);   // atomic iface
-    D_HT_CHECK(tr::is_lock_free_testable<DRcuProbe>::value);      // rcu marker
-    D_HT_CHECK(tr::is_lock_free_testable<DHazardProbe>::value);   // hazard marker
+    D_HT_CHECK(tr::is_lock_free_testable<atomic_probe>::value);  // atomic iface
+    D_HT_CHECK(tr::is_lock_free_testable<DRcuProbe>::value);     // rcu marker
+    // hazard marker
+    D_HT_CHECK(tr::is_lock_free_testable<DHazardProbe>::value);
     D_HT_CHECK(!tr::is_lock_free_testable<plain_probe>::value);
     // a lock-policy type is lock-BASED, not lock-free
     D_HT_CHECK(!tr::is_lock_free_testable<DLockPolicyProbe>::value);

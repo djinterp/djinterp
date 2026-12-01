@@ -44,7 +44,8 @@ d_tests_options_struct_members(
     result = D_TEST_CHECK_MSG(_suite,
                               "struct_flags_accessible",
                               config_stack.flags == 0x12345678u,
-                              "flags member should be accessible and writable") && result;
+                              "flags member should be accessible and writable")
+             && result;
 
     // test 2: settings member is accessible
     config_stack.settings = NULL;
@@ -60,7 +61,8 @@ d_tests_options_struct_members(
     result = D_TEST_CHECK_MSG(_suite,
                               "struct_stage_hooks_accessible",
                               config_stack.stage_hooks == NULL,
-                              "stage_hooks member should be accessible") && result;
+                              "stage_hooks member should be accessible")
+             && result;
 
     return result;
 }
@@ -88,13 +90,17 @@ d_tests_options_struct_size(
     result = D_TEST_CHECK_MSG(_suite,
                               "struct_size_nonzero",
                               config_size > 0,
-                              "dj_test_config should have non-zero size") && result;
+                              "dj_test_config should have non-zero size")
+             && result;
 
     // test 2: at least sizeof(uint32_t) + 2 pointers
     result = D_TEST_CHECK_MSG(_suite,
                               "struct_size_minimum",
-                              config_size >= (sizeof(uint32_t) + sizeof(struct dj_min_enum_map*) + sizeof(struct dj_min_enum_map*)),
-                              "dj_test_config should fit flags + two pointers") && result;
+                              config_size >= (sizeof(uint32_t) + sizeof(
+                                  struct dj_min_enum_map*) + sizeof(
+                                      struct dj_min_enum_map*)),
+                              "dj_test_config should fit flags + two pointers")
+             && result;
 
     return result;
 }

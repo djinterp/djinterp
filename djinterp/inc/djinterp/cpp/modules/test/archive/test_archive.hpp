@@ -2,12 +2,13 @@
 * djinterp [cpp][test]                                          test_archive.hpp
 *
 *   Shared, dependency-light verification helpers for the archive facade
-* (core/util/archive/archive.hpp).  It exists so that any test suite whose module
-* produces or consumes an archive - not just archive.hpp's own tests - can
-* assert facts about the bytes without re-deriving container layouts each time:
-* build sample entries, round-trip a set through a format, confirm the payload
-* survived, and sniff a blob's shape (is this really a zip / gzip / ustar, how
-* many members does its directory claim, which method did each entry use).
+* (core/util/archive/archive.hpp).  It exists so that any test suite whose
+* module produces or consumes an archive - not just archive.hpp's own tests -
+* can assert facts about the bytes without re-deriving container layouts each
+* time: build sample entries, round-trip a set through a format, confirm the
+* payload survived, and sniff a blob's shape (is this really a zip / gzip /
+* ustar, how many members does its directory claim, which method did each entry
+* use).
 *
 * WHY IT LIVES HERE (not inside a single suite)
 * ---------------------------------------------
@@ -85,18 +86,20 @@ VI.   ROUND-TRIP DRIVERS
 #define DJINTERP_TEST_ARCHIVE_HPP 1
 
 // djinterp
-#include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP11_OR_HIGHER: this header's floor
+#include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP11_OR_HIGHER: this
+                                  // header's floor
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 
 // std
-#include <cstddef>
-#include <string>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+#include <vector>   // unused here
 // djinterp
-#include "../../../djinterp.hpp"
-#include "../../../util/archive/archive.hpp"   // entry, entry_list, byte_blob, formats
+#include "../../../djinterp.hpp"                      // framework root
+#include "../../../util/archive/archive.hpp"          // entry, entry_list,
+                                                      // byte_blob, formats
 #include "../../../util/archive/archive_detect.hpp"   // the recognition rules
 
 

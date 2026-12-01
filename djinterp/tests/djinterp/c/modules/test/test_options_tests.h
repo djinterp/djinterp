@@ -56,9 +56,9 @@ TABLE OF CONTENTS
 #include <stdlib.h>  // free
 // djinterp
 #include "../../../../../inc/djinterp/c/modules/test/test_options.h"  // the module under test
-#include "../../../../../inc/djinterp/c/modules/test/test_cvar.h"     // the registry it reads
-#include "../../../../../inc/djinterp/c/string_fn.h"                  // d_strcasecmp, d_strnlen
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"    // DTest's C face
+#include "../../../../../inc/djinterp/c/modules/test/test_cvar.h"  // the registry it reads
+#include "../../../../../inc/djinterp/c/string_fn.h"  // d_strcasecmp, d_strnlen
+#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest's C face
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint16_t, uint32_t
 

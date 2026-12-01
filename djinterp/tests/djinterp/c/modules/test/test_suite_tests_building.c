@@ -338,7 +338,8 @@ d_tests_test_suite_skip(void)
     D_TEST_REQUIRE(summary.tests_failed == 0);
     D_TEST_REQUIRE(code == D_TEST_SUITE_EXIT_PASSED);
     D_TEST_REQUIRE(d_tests_test_suite_contains(report,
-                                               "[SKIP] skipped: not on this platform"));
+                                               "[SKIP] skipped: not on "
+                                               "this platform"));
     free(report);
 
     return true;
@@ -378,7 +379,8 @@ d_tests_test_suite_check_msg(void)
 
     D_TEST_REQUIRE(report != NULL);
     D_TEST_REQUIRE(d_tests_test_suite_contains(report,
-                                               "size_matches - size should be 1"));
+                                               "size_matches - "
+                                               "size should be 1"));
     free(report);
 
     return true;

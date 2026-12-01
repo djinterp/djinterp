@@ -8,7 +8,7 @@
 *                                                            revised: 2026.11.10
 *******************************************************************************/
 // djinterp
-#include "test_counter_tests.hpp"
+#include "test_counter_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

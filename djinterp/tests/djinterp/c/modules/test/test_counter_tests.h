@@ -39,8 +39,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // D_TEST_*
 // tested
-#include "../../../../../inc/djinterp/c/modules/test/test_counter.h"  // tally
-#include "../../../../../inc/djinterp/c/modules/test/test_counter_event.h"
+#include "../../../../../inc/djinterp/c/modules/test/test_counter.h"    // tally
+#include "../../../../../inc/djinterp/c/modules/test/test_counter_event.h"  // dj_test_tally_event, for the suite
 #include "../../../../../inc/djinterp/c/event/event_dispatcher_common.h"  // fire
 
 

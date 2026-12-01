@@ -30,7 +30,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_container_tests.hpp"
+#include "test_container_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -43,10 +43,14 @@ bool tests_contract_object_positive()
 {
     bool ok = true;
 
-    ok = D_TC_CHECK(dt::is_test_object_container<object_container_min>::value)    && ok;
-    ok = D_TC_CHECK(dt::is_test_object_container<rooted_container_min>::value)    && ok;
-    ok = D_TC_CHECK(dt::is_test_object_container<DBuildableContainerMin>::value) && ok;
-    ok = D_TC_CHECK(dt::is_test_object_container<DTcVectorOfTests>::value)      && ok;
+    ok = D_TC_CHECK(dt::is_test_object_container<object_container_min>::value)
+         && ok;
+    ok = D_TC_CHECK(dt::is_test_object_container<rooted_container_min>::value)
+         && ok;
+    ok = D_TC_CHECK(dt::is_test_object_container<DBuildableContainerMin>::value)
+         && ok;
+    ok = D_TC_CHECK(dt::is_test_object_container<DTcVectorOfTests>::value)
+         && ok;
 
     return ok;
 }
@@ -58,11 +62,13 @@ bool tests_contract_object_missing_members()
 {
     bool ok = true;
 
-    ok = D_TC_CHECK(!dt::is_test_object_container<missing_value_type>::value) && ok;
-    ok = D_TC_CHECK(!dt::is_test_object_container<missing_begin_end>::value)  && ok;
-    ok = D_TC_CHECK(!dt::is_test_object_container<missing_size>::value)       && ok;
-    ok = D_TC_CHECK(!dt::is_test_object_container<missing_empty>::value)      && ok;
-    ok = D_TC_CHECK(!dt::is_test_object_container<DPlainEmpty>::value)        && ok;
+    ok = D_TC_CHECK(!dt::is_test_object_container<missing_value_type>::value)
+         && ok;
+    ok = D_TC_CHECK(!dt::is_test_object_container<missing_begin_end>::value)
+         && ok;
+    ok = D_TC_CHECK(!dt::is_test_object_container<missing_size>::value)   && ok;
+    ok = D_TC_CHECK(!dt::is_test_object_container<missing_empty>::value)  && ok;
+    ok = D_TC_CHECK(!dt::is_test_object_container<DPlainEmpty>::value)    && ok;
 
     return ok;
 }
@@ -74,8 +80,9 @@ bool tests_contract_object_element_gate()
 {
     bool ok = true;
 
-    ok = D_TC_CHECK(!dt::is_test_object_container<non_evaluable_element>::value) && ok;
-    ok = D_TC_CHECK(!dt::is_test_object_container<DTcVectorOfInt>::value)      && ok;
+    ok = D_TC_CHECK(!dt::is_test_object_container<non_evaluable_element>::value)
+         && ok;
+    ok = D_TC_CHECK(!dt::is_test_object_container<DTcVectorOfInt>::value) && ok;
 
     return ok;
 }
@@ -89,15 +96,19 @@ bool tests_contract_rooted_positive_negative()
     bool ok = true;
 
     // floor + root() -> true
-    ok = D_TC_CHECK(dt::is_rooted_test_container<rooted_container_min>::value)     && ok;
-    ok = D_TC_CHECK(dt::is_rooted_test_container<DBuildableContainerMin>::value)  && ok;
+    ok = D_TC_CHECK(dt::is_rooted_test_container<rooted_container_min>::value)
+         && ok;
+    ok = D_TC_CHECK(dt::is_rooted_test_container<DBuildableContainerMin>::value)
+         && ok;
 
     // floor but no root() -> false
-    ok = D_TC_CHECK(!dt::is_rooted_test_container<object_container_min>::value)    && ok;
-    ok = D_TC_CHECK(!dt::is_rooted_test_container<DTcVectorOfTests>::value)      && ok;
+    ok = D_TC_CHECK(!dt::is_rooted_test_container<object_container_min>::value)
+         && ok;
+    ok = D_TC_CHECK(!dt::is_rooted_test_container<DTcVectorOfTests>::value)
+         && ok;
 
     // root() but no floor -> false
-    ok = D_TC_CHECK(!dt::is_rooted_test_container<DRootOnly>::value)              && ok;
+    ok = D_TC_CHECK(!dt::is_rooted_test_container<DRootOnly>::value)      && ok;
 
     return ok;
 }
@@ -111,17 +122,22 @@ bool tests_contract_buildable_positive_negative()
     bool ok = true;
 
     // rooted + append_child() -> true
-    ok = D_TC_CHECK(dt::is_buildable_test_container<DBuildableContainerMin>::value) && ok;
+    ok = D_TC_CHECK(
+        dt::is_buildable_test_container<DBuildableContainerMin>::value) && ok;
 
     // rooted but no append_child() -> false
-    ok = D_TC_CHECK(!dt::is_buildable_test_container<rooted_container_min>::value)   && ok;
+    ok = D_TC_CHECK(
+        !dt::is_buildable_test_container<rooted_container_min>::value) && ok;
 
     // append_child() but not rooted (no root()) -> false
-    ok = D_TC_CHECK(!dt::is_buildable_test_container<DAppendNoRoot>::value)         && ok;
+    ok = D_TC_CHECK(!dt::is_buildable_test_container<DAppendNoRoot>::value)
+         && ok;
 
     // neither -> false
-    ok = D_TC_CHECK(!dt::is_buildable_test_container<object_container_min>::value)   && ok;
-    ok = D_TC_CHECK(!dt::is_buildable_test_container<DTcVectorOfTests>::value)     && ok;
+    ok = D_TC_CHECK(
+        !dt::is_buildable_test_container<object_container_min>::value) && ok;
+    ok = D_TC_CHECK(!dt::is_buildable_test_container<DTcVectorOfTests>::value)
+         && ok;
 
     return ok;
 }
@@ -136,24 +152,31 @@ bool tests_contract_ladder_monotonicity()
     bool ok = true;
 
     // buildable => rooted
-    ok = D_TC_CHECK(!dt::is_buildable_test_container<DBuildableContainerMin>::value ||
-                     dt::is_rooted_test_container<DBuildableContainerMin>::value)   && ok;
-    ok = D_TC_CHECK(!dt::is_buildable_test_container<rooted_container_min>::value ||
-                     dt::is_rooted_test_container<rooted_container_min>::value)      && ok;
+    ok = D_TC_CHECK(
+        !dt::is_buildable_test_container<DBuildableContainerMin>::value
+        || dt::is_rooted_test_container<DBuildableContainerMin>::value) && ok;
+    ok = D_TC_CHECK(
+        !dt::is_buildable_test_container<rooted_container_min>::value ||
+                     dt::is_rooted_test_container<rooted_container_min>::value)
+         && ok;
     ok = D_TC_CHECK(!dt::is_buildable_test_container<DAppendNoRoot>::value ||
-                     dt::is_rooted_test_container<DAppendNoRoot>::value)           && ok;
+                     dt::is_rooted_test_container<DAppendNoRoot>::value)  && ok;
     ok = D_TC_CHECK(!dt::is_buildable_test_container<DPlainEmpty>::value ||
-                     dt::is_rooted_test_container<DPlainEmpty>::value)              && ok;
+                     dt::is_rooted_test_container<DPlainEmpty>::value)    && ok;
 
     // rooted => object container
-    ok = D_TC_CHECK(!dt::is_rooted_test_container<DBuildableContainerMin>::value ||
-                     dt::is_test_object_container<DBuildableContainerMin>::value)   && ok;
-    ok = D_TC_CHECK(!dt::is_rooted_test_container<rooted_container_min>::value ||
-                     dt::is_test_object_container<rooted_container_min>::value)      && ok;
+    ok = D_TC_CHECK(
+        !dt::is_rooted_test_container<DBuildableContainerMin>::value
+        || dt::is_test_object_container<DBuildableContainerMin>::value) && ok;
+    ok = D_TC_CHECK(!dt::is_rooted_test_container<rooted_container_min>::value
+                    ||
+                     dt::is_test_object_container<rooted_container_min>::value)
+         && ok;
     ok = D_TC_CHECK(!dt::is_rooted_test_container<DRootOnly>::value ||
-                     dt::is_test_object_container<DRootOnly>::value)               && ok;
+                     dt::is_test_object_container<DRootOnly>::value)      && ok;
     ok = D_TC_CHECK(!dt::is_rooted_test_container<DTcVectorOfTests>::value ||
-                     dt::is_test_object_container<DTcVectorOfTests>::value)       && ok;
+                     dt::is_test_object_container<DTcVectorOfTests>::value)
+         && ok;
 
     return ok;
 }
@@ -167,18 +190,29 @@ bool tests_contract_cv_ref_normalization()
     bool ok = true;
 
     // object minimum
-    ok = D_TC_CHECK(dt::is_test_object_container<const object_container_min&>::value ==
-                    dt::is_test_object_container<object_container_min>::value)       && ok;
-    ok = D_TC_CHECK(dt::is_test_object_container<object_container_min&&>::value)     && ok;
-    ok = D_TC_CHECK(dt::is_test_object_container<const volatile object_container_min>::value) && ok;
+    ok = D_TC_CHECK(
+        dt::is_test_object_container<const object_container_min&>::value ==
+                    dt::is_test_object_container<object_container_min>::value)
+         && ok;
+    ok = D_TC_CHECK(dt::is_test_object_container<object_container_min&&>::value)
+         && ok;
+    ok = D_TC_CHECK(dt::is_test_object_container<
+                        const volatile object_container_min>::value)
+         && ok;
 
     // rooted rung
-    ok = D_TC_CHECK(dt::is_rooted_test_container<rooted_container_min&&>::value)     && ok;
-    ok = D_TC_CHECK(dt::is_rooted_test_container<const rooted_container_min&>::value)&& ok;
+    ok = D_TC_CHECK(dt::is_rooted_test_container<rooted_container_min&&>::value)
+         && ok;
+    ok = D_TC_CHECK(
+        dt::is_rooted_test_container<const rooted_container_min&>::value)&& ok;
 
     // buildable rung, including a stable negative under cv/ref
-    ok = D_TC_CHECK(dt::is_buildable_test_container<const DBuildableContainerMin&>::value) && ok;
-    ok = D_TC_CHECK(!dt::is_buildable_test_container<const rooted_container_min&>::value)   && ok;
+    ok = D_TC_CHECK(
+        dt::is_buildable_test_container<const DBuildableContainerMin&>::value)
+         && ok;
+    ok = D_TC_CHECK(
+        !dt::is_buildable_test_container<const rooted_container_min&>::value)
+         && ok;
 
     return ok;
 }
@@ -193,12 +227,16 @@ bool tests_contract_raw_probe_vs_contract_asymmetry()
     bool ok = true;
 
     // raw probe: not found on a const lvalue
-    ok = D_TC_CHECK(!dt::has_begin_end<const object_container_min&>::value)          && ok;
+    ok = D_TC_CHECK(!dt::has_begin_end<const object_container_min&>::value)
+         && ok;
     // contract: clean_t rescues it, so the minimum still holds
-    ok = D_TC_CHECK(dt::is_test_object_container<const object_container_min&>::value) && ok;
+    ok = D_TC_CHECK(
+        dt::is_test_object_container<const object_container_min&>::value) && ok;
     // hence the two genuinely differ on this input
-    ok = D_TC_CHECK(dt::has_begin_end<const object_container_min&>::value !=
-                    dt::is_test_object_container<const object_container_min&>::value) && ok;
+    ok = D_TC_CHECK(
+        dt::has_begin_end<const object_container_min&>::value
+        != dt::is_test_object_container<const object_container_min&>::value)
+         && ok;
 
     return ok;
 }
@@ -212,15 +250,21 @@ bool tests_contract_v_companions()
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     ok = D_TC_CHECK(dt::is_test_object_container_v<object_container_min> ==
-                    dt::is_test_object_container<object_container_min>::value)       && ok;
+                    dt::is_test_object_container<object_container_min>::value)
+         && ok;
     ok = D_TC_CHECK(dt::is_rooted_test_container_v<rooted_container_min> ==
-                    dt::is_rooted_test_container<rooted_container_min>::value)       && ok;
-    ok = D_TC_CHECK(dt::is_buildable_test_container_v<DBuildableContainerMin> ==
-                    dt::is_buildable_test_container<DBuildableContainerMin>::value) && ok;
+                    dt::is_rooted_test_container<rooted_container_min>::value)
+         && ok;
+    ok = D_TC_CHECK(
+        dt::is_buildable_test_container_v<DBuildableContainerMin>
+        == dt::is_buildable_test_container<DBuildableContainerMin>::value)
+         && ok;
 
     // negatives through the companions, to prove they are not stuck true
-    ok = D_TC_CHECK(!dt::is_rooted_test_container_v<object_container_min>)           && ok;
-    ok = D_TC_CHECK(!dt::is_buildable_test_container_v<rooted_container_min>)        && ok;
+    ok = D_TC_CHECK(!dt::is_rooted_test_container_v<object_container_min>)
+         && ok;
+    ok = D_TC_CHECK(!dt::is_buildable_test_container_v<rooted_container_min>)
+         && ok;
 #endif
 
     return ok;

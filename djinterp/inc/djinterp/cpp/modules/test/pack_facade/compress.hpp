@@ -1,7 +1,8 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                              compress.hpp
 *
-* Instrumented drop-in for core/util/compress/compress.hpp, used by the test_pack suite:
+* Instrumented drop-in for core/util/compress/compress.hpp, used by the
+* test_pack suite:
 *   This header stands in for the production compression facade when a test
 * build defines DTEST_PACK_USE_FACADE_DOUBLE: core/util/compress/compress.hpp
 * then includes this double in place of itself (the owner's ruling of
@@ -56,9 +57,9 @@
 #define DJINTERP_TEST_PACK_FACADE_COMPRESS_HPP 1
 
 // std
-#include <cstddef>
-#include <sstream>
-#include <string>
+#include <cstddef>  // std::size_t
+#include <sstream>  // std::ostringstream
+#include <string>   // std::string
 // djinterp
 // djinterp  - angle-bracket paths so the double is location-independent (a
 // relative include would resolve against this file's own directory, not the
@@ -189,19 +190,29 @@ NS_INTERNAL
     // codec_label
     //   trait: maps a codec tag to the short id string the recorder emits (one
     // trivial specialization per tag).  The primary template is left undefined
-    // so an unknown tag is a compile error, as the production codec_traits does.
+    // so an unknown tag is a compile error, as the production codec_traits
+    // does.
     template<typename Codec>
     struct codec_label;
 
-    template<> struct codec_label<codecs::store>   { static const char* name() { return "store";   } };
-    template<> struct codec_label<codecs::deflate> { static const char* name() { return "deflate"; } };
-    template<> struct codec_label<codecs::zlib>    { static const char* name() { return "zlib";    } };
-    template<> struct codec_label<codecs::gzip>    { static const char* name() { return "gzip";    } };
-    template<> struct codec_label<codecs::bzip2>   { static const char* name() { return "bzip2";   } };
-    template<> struct codec_label<codecs::xz>      { static const char* name() { return "xz";      } };
-    template<> struct codec_label<codecs::zstd>    { static const char* name() { return "zstd";    } };
-    template<> struct codec_label<codecs::lz4>     { static const char* name() { return "lz4";     } };
-    template<> struct codec_label<codecs::brotli>  { static const char* name() { return "brotli";  } };
+    template<> struct codec_label<codecs::store>   {
+        static const char* name() { return "store";   } };
+    template<> struct codec_label<codecs::deflate> {
+        static const char* name() { return "deflate"; } };
+    template<> struct codec_label<codecs::zlib>   {
+        static const char* name() { return "zlib";   } };
+    template<> struct codec_label<codecs::gzip>   {
+        static const char* name() { return "gzip";   } };
+    template<> struct codec_label<codecs::bzip2>  {
+        static const char* name() { return "bzip2";  } };
+    template<> struct codec_label<codecs::xz>     {
+        static const char* name() { return "xz";     } };
+    template<> struct codec_label<codecs::zstd>   {
+        static const char* name() { return "zstd";   } };
+    template<> struct codec_label<codecs::lz4>    {
+        static const char* name() { return "lz4";    } };
+    template<> struct codec_label<codecs::brotli> {
+        static const char* name() { return "brotli"; } };
 
 NS_END  // internal
 
@@ -357,8 +368,8 @@ NS_INTERNAL
 
     // compress_buffer
     //   function: the runtime-dispatch compression leaf.  RECORDS
-    // "C|<id>|<opt.level>|<payload>" into _out on a status_ok slot; empties _out
-    // and returns the forced status otherwise.  The signature mirrors the
+    // "C|<id>|<opt.level>|<payload>" into _out on a status_ok slot; empties
+    // _out and returns the forced status otherwise.  The signature mirrors the
     // production internal::compress_buffer exactly.
     D_INLINE
     status compress_buffer(
@@ -448,9 +459,9 @@ NS_INTERNAL
 
     // codec_available
     //   function: runtime availability of a codec id.  In the double a codec is
-    // "available" exactly when its status slot is status_ok, so reset_codec_hooks()
-    // and codec_stat<Tag>() steer availability queries and dispatch alike.
-    // Mirrors the production internal::codec_available.
+    // "available" exactly when its status slot is status_ok, so
+    // reset_codec_hooks() and codec_stat<Tag>() steer availability queries and
+    // dispatch alike. Mirrors the production internal::codec_available.
     D_INLINE
     bool codec_available(
         DCodecId _id

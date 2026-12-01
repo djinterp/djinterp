@@ -17,11 +17,11 @@
 *******************************************************************************/
 
 // std
-#include <atomic>
-#include <stdexcept>
-#include <string>
+#include <atomic>     // std::memory_order_relaxed, std::atomic
+#include <stdexcept>  // std::runtime_error
+#include <string>     // std::string
 // djinterp
-#include "test_race_tests.hpp"
+#include "test_race_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

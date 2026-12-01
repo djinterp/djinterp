@@ -151,18 +151,19 @@ IV.   factory functions
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <string>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <string>       // unused here
+#include <type_traits>  // std::is_arithmetic
+#include <utility>      // std::declval
+#include <vector>       // std::vector
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../meta/kv_pair.hpp"
+#include "../../djinterp.hpp"            // framework root
+#include "../../meta/kv_pair.hpp"        // DKvPair
 #include "../../meta/trait_detect.hpp"   // D_TYPE_TRAIT_TRUE
-#include "./test_common.hpp"
+#include "./test_common.hpp"             // DBasicMetadata, DTestMetadata
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t, int32_t
+#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t,
+                                                       // int32_t
 
 
 NS_DJINTERP
@@ -394,7 +395,8 @@ struct DTestObject
     D_CONSTEXPR DTestObject(
         DTestTypeId _type_id,
         bool         _result
-    ) D_NOEXCEPT_IF(std::is_nothrow_default_constructible<metadata_container_type>::value)
+    ) D_NOEXCEPT_IF(
+        std::is_nothrow_default_constructible<metadata_container_type>::value)
         : m_status(_result ? status_passed : status_failed),
           m_type_id(_type_id),
           m_callable_id(k_no_callable),

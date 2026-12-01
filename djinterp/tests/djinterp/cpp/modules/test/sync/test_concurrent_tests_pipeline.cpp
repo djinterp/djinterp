@@ -17,12 +17,12 @@
 *******************************************************************************/
 
 // std
-#include <atomic>
-#include <mutex>
-#include <set>
-#include <vector>
+#include <atomic>  // std::atomic, std::memory_order_acq_rel
+#include <mutex>   // std::mutex, std::lock_guard
+#include <set>     // std::set
+#include <vector>  // unused here
 // djinterp
-#include "test_concurrent_tests.hpp"
+#include "test_concurrent_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

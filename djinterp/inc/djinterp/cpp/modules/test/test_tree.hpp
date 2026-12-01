@@ -100,24 +100,25 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // djinterp
-#include "../../../env/env.h"  // D_ENV_LANG_IS_CPP11_OR_HIGHER: this header's floor
+#include "../../../env/env.h"  // D_ENV_LANG_IS_CPP11_OR_HIGHER: this header's
+                               // floor
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 
 // std
-#include <cstddef>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::integral_constant
+#include <utility>      // std::declval
+#include <vector>       // std::vector
 // djinterp
-#include "../../djinterp.hpp"
+#include "../../djinterp.hpp"           // framework root
 #include "../../meta/type_utility.hpp"  // clean_t
-#include "../../meta/type_traits.hpp"
-#include "../../container/tree/nary/nary_tree.hpp"
-#include "./test_common.hpp"
-#include "./test_kind.hpp"
-#include "./test_container.hpp"
+#include "../../meta/type_traits.hpp"   // unused here
+#include "../../container/tree/nary/nary_tree.hpp"  // nary_tree, append_child
+#include "./test_common.hpp"            // test_status, skipped, error
+#include "./test_kind.hpp"              // test_kind, find_kind, is_leaf
+#include "./test_container.hpp"         // unused here
 
 
 NS_DJINTERP

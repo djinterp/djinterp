@@ -92,10 +92,10 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <deque>
-#include <limits>
-#include <type_traits>
+#include <cstddef>      // std::size_t
+#include <deque>        // std::deque
+#include <limits>       // std::numeric_limits
+#include <type_traits>  // std::false_type
 // djinterp
 #include "../../djinterp.hpp"                                 // framework root
 #include "../../../config/c/modules/test/cfg_test_counter.h"  // the knobs

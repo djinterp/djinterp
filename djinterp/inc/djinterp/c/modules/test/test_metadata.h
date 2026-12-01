@@ -111,10 +111,10 @@ TABLE OF CONTENTS
 
 // std
 // c
-#include <stddef.h>
-#include <stdint.h>
+#include <stddef.h>  // size_t, offsetof
+#include <stdint.h>  // unused here
 // djinterp
-#include "../../djinterp.h"
+#include "../../djinterp.h"          // framework root
 #include "../../../config/c/modules/test/cfg_test_metadata.h"  // D_CFG/D_INTERNAL_TEST_METADATA_*
 #include "./test_object.h"           // enum dj_test_object_result
 
@@ -175,7 +175,8 @@ typedef D_CFG_TEST_KEY_ID_TYPE dj_test_key_id;
 D_STATIC_ASSERT(((dj_test_key_id)-1) > 0,
                 "dj_test_key_id: D_CFG_TEST_KEY_ID_TYPE must name an "
                 "unsigned integer type");
-D_STATIC_ASSERT((sizeof(dj_test_key_id) == 1) || (sizeof(dj_test_key_id) == 2) ||
+D_STATIC_ASSERT((sizeof(dj_test_key_id) == 1) || (sizeof(dj_test_key_id) == 2)
+                ||
                 (sizeof(dj_test_key_id) == 4) || (sizeof(dj_test_key_id) == 8),
                 "dj_test_key_id: width must be 1, 2, 4 or 8 bytes");
 
@@ -216,7 +217,7 @@ struct dj_test_metadata
 //   macro: an empty, unbound metadata container.
 #define D_TEST_METADATA_INIT                                                   \
 {                                                                              \
-    (struct dj_test_kv*)0, (size_t)0, (size_t)0                                 \
+    (struct dj_test_kv*)0, (size_t)0, (size_t)0                                \
 }
 
 // D_TEST_METADATA_MISS

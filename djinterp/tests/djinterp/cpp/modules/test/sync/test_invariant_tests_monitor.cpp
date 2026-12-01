@@ -17,13 +17,13 @@
 *******************************************************************************/
 
 // std
-#include <atomic>
-#include <chrono>
-#include <stdexcept>
-#include <string>
-#include <thread>
+#include <atomic>     // std::memory_order_release
+#include <chrono>     // std::chrono::milliseconds
+#include <stdexcept>  // std::runtime_error
+#include <string>     // std::string
+#include <thread>     // unused here
 // djinterp
-#include "test_invariant_tests.hpp"
+#include "test_invariant_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

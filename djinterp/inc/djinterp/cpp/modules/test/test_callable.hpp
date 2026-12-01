@@ -84,19 +84,20 @@ II.   TEST CALLABLE TABLE
 #define DJINTERP_TEST_CALLABLE_HPP 1
 
 // djinterp
-#include "../../../env/env.h"  // D_ENV_LANG_IS_CPP11_OR_HIGHER: this header's floor
+#include "../../../env/env.h"  // D_ENV_LANG_IS_CPP11_OR_HIGHER: this header's
+                               // floor
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 
 // std
-#include <cstddef>
-#include <functional>
-#include <utility>
-#include <vector>
+#include <cstddef>     // std::size_t
+#include <functional>  // std::function
+#include <utility>     // unused here
+#include <vector>      // std::vector
 // djinterp
-#include "../../djinterp.hpp"
-#include "./test_common.hpp"
+#include "../../djinterp.hpp"  // framework root
+#include "./test_common.hpp"   // DTestCallableId
 
 
 NS_DJINTERP

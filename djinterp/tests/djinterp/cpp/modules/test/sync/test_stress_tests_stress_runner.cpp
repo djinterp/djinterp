@@ -13,13 +13,13 @@
 *******************************************************************************/
 
 // std
-#include <atomic>
-#include <chrono>
-#include <mutex>
-#include <set>
-#include <vector>
+#include <atomic>  // std::memory_order_relaxed
+#include <chrono>  // std::chrono::milliseconds
+#include <mutex>   // std::mutex, std::lock_guard
+#include <set>     // std::set
+#include <vector>  // std::vector
 // djinterp
-#include "test_stress_tests.hpp"
+#include "test_stress_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

@@ -12,13 +12,13 @@
 *******************************************************************************/
 
 // std
-#include <atomic>
-#include <chrono>
-#include <mutex>
-#include <set>
-#include <thread>
+#include <atomic>  // std::atomic, std::memory_order_acq_rel
+#include <chrono>  // std::chrono::seconds
+#include <mutex>   // std::mutex, std::lock_guard
+#include <set>     // std::set
+#include <thread>  // std::this_thread::sleep_for
 // djinterp
-#include "test_concurrent_tests.hpp"
+#include "test_concurrent_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -113,7 +113,7 @@ bool tests_cpatterns_with_timeout_expires()
     const dt::concurrent_run_report rep =
         dt::run_simultaneous_with_timeout(
             2,
-            hc_short(),                       // window far shorter than the work
+            hc_short(),  // window far shorter than the work
             [sleep_ms](std::size_t /*id*/)
             {
                 std::this_thread::sleep_for(

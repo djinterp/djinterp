@@ -13,10 +13,10 @@
 *******************************************************************************/
 
 // std
-#include <chrono>
-#include <string>
+#include <chrono>  // std::chrono::duration_cast
+#include <string>  // std::string
 // djinterp
-#include "test_stress_tests.hpp"
+#include "test_stress_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

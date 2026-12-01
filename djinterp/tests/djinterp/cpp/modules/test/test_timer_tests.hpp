@@ -31,26 +31,29 @@
 #define DJINTERP_TEST_TIMER_TESTS_ 1
 
 // std
-#include <chrono>
-#include <cstdio>
-#include <cstring>
-#include <tuple>
-#include <type_traits>
+#include <chrono>       // std::chrono::milliseconds
+#include <cstdio>       // std::printf
+#include <cstring>      // unused here
+#include <tuple>        // unused here
+#include <type_traits>  // unused here
 // djinterp
 // djinterp  - framework header first, then mode-gated.
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/modules/test/test_timer.hpp"
-#include "../../../../../inc/djinterp/cpp/modules/test/test_timer_event.hpp"
-#include "../../../../../inc/djinterp/cpp/event/event_dispatcher.hpp"
+#include "../../../../../inc/djinterp/cpp/modules/test/test_timer.hpp"  // DTestTimer
+#include "../../../../../inc/djinterp/cpp/modules/test/test_timer_event.hpp"  // make_test_timer_handlers
+#include "../../../../../inc/djinterp/cpp/event/event_dispatcher.hpp"  // DEventDispatcher
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"   // spec mode: module_spec + run_module
+#include "djinterp/cpp/modules/test/test_defaults.hpp"  // spec mode:
+                                                        // module_spec +
+                                                        // run_module
 #endif
 
 
 // D_TT_CHECK
-//   macro: evaluates a boolean condition inside a DTestTimer test. on failure it
+//   macro: evaluates a boolean condition inside a DTestTimer test. on failure
+//   it
 // prints the failing expression and source location, then returns false from
 // the enclosing test (which the runner reports as a FAIL). a trailing
 // semicolon is expected at each call site.
@@ -74,11 +77,13 @@ NS_DJINTERP
 NS_TESTING
 
 // dt names the entities under test (djinterp::test); the tests live here in
-// djinterp::testing.  (Spec mode also uses it for dt::module_spec / run_module.)
+// djinterp::testing.  (Spec mode also uses it for dt::module_spec /
+// run_module.)
 namespace dt = ::djinterp::test;
 
 
-#ifndef DTEST_SPEC_MODE  // fixtures + check-macro support: normal (section-file) mode only
+// fixtures + check-macro support: normal (section-file) mode only
+#ifndef DTEST_SPEC_MODE
 
 
 // -----------------------------------------------------------------
@@ -239,47 +244,83 @@ dt::module_spec timer_spec()
                 "construction",
                 "The generic timer's constructors, as the test timer's.",
                 {
-                    { "tests_test_timer_default_ctor", "the default constructor's initial state", &tests_test_timer_default_ctor },
-                    { "tests_test_timer_max_ctor",     "the max-duration constructor", &tests_test_timer_max_ctor },
+                    { "tests_test_timer_default_ctor",
+                      "the default constructor's initial state",
+                      &tests_test_timer_default_ctor },
+                    { "tests_test_timer_max_ctor",
+                      "the max-duration constructor",
+                      &tests_test_timer_max_ctor },
                 }
             },
             dt::block_spec{
                 "operations",
                 "start / stop / reset / reset_all.",
                 {
-                    { "tests_test_timer_start_stop_accumulate",   "start/stop cycles accumulate elapsed time", &tests_test_timer_start_stop_accumulate },
-                    { "tests_test_timer_start_twice_noop",        "starting a running timer changes nothing", &tests_test_timer_start_twice_noop },
-                    { "tests_test_timer_start_when_expired_noop", "an expired timer does not start", &tests_test_timer_start_when_expired_noop },
-                    { "tests_test_timer_stop_not_running_noop",   "stopping a stopped timer changes nothing", &tests_test_timer_stop_not_running_noop },
-                    { "tests_test_timer_reset",                   "reset() stops the timer and clears its time", &tests_test_timer_reset },
-                    { "tests_test_timer_reset_all_recurses",      "reset_all() resets this timer and every owned descendant", &tests_test_timer_reset_all_recurses },
+                    { "tests_test_timer_start_stop_accumulate",
+                      "start/stop cycles accumulate elapsed time",
+                      &tests_test_timer_start_stop_accumulate },
+                    { "tests_test_timer_start_twice_noop",
+                      "starting a running timer changes nothing",
+                      &tests_test_timer_start_twice_noop },
+                    { "tests_test_timer_start_when_expired_noop",
+                      "an expired timer does not start",
+                      &tests_test_timer_start_when_expired_noop },
+                    { "tests_test_timer_stop_not_running_noop",
+                      "stopping a stopped timer changes nothing",
+                      &tests_test_timer_stop_not_running_noop },
+                    { "tests_test_timer_reset",
+                      "reset() stops the timer and clears its time",
+                      &tests_test_timer_reset },
+                    { "tests_test_timer_reset_all_recurses",
+                      "reset_all() resets this timer and every "
+                      "owned descendant",
+                      &tests_test_timer_reset_all_recurses },
                 }
             },
             dt::block_spec{
                 "accessors",
                 "elapsed / max / has_max / running / expired / remaining.",
                 {
-                    { "tests_test_timer_elapsed",   "elapsed() reflects accumulated time, including live time while running", &tests_test_timer_elapsed },
-                    { "tests_test_timer_max",       "max() returns the configured limit", &tests_test_timer_max },
-                    { "tests_test_timer_has_max",   "has_max() distinguishes limited from unlimited timers", &tests_test_timer_has_max },
-                    { "tests_test_timer_running",   "running() tracks the running state", &tests_test_timer_running },
-                    { "tests_test_timer_expired",   "expired() reflects whether accumulated time met the limit", &tests_test_timer_expired },
-                    { "tests_test_timer_remaining", "remaining() returns time left before expiry, clamped at zero", &tests_test_timer_remaining },
+                    { "tests_test_timer_elapsed",
+                      "elapsed() reflects accumulated time, including live "
+                      "time while running", &tests_test_timer_elapsed },
+                    { "tests_test_timer_max",
+                      "max() returns the configured limit",
+                      &tests_test_timer_max },
+                    { "tests_test_timer_has_max",
+                      "has_max() distinguishes limited from unlimited timers",
+                      &tests_test_timer_has_max },
+                    { "tests_test_timer_running",
+                      "running() tracks the running state",
+                      &tests_test_timer_running },
+                    { "tests_test_timer_expired",
+                      "expired() reflects whether accumulated time "
+                      "met the limit", &tests_test_timer_expired },
+                    { "tests_test_timer_remaining",
+                      "remaining() returns time left before expiry, "
+                      "clamped at zero", &tests_test_timer_remaining },
                 }
             },
             dt::block_spec{
                 "reports",
                 "DTest's addition: milliseconds for reports.",
                 {
-                    { "tests_test_timer_elapsed_ms", "elapsed_ms() is elapsed() in milliseconds", &tests_test_timer_elapsed_ms },
+                    { "tests_test_timer_elapsed_ms",
+                      "elapsed_ms() is elapsed() in milliseconds",
+                      &tests_test_timer_elapsed_ms },
                 }
             },
             dt::block_spec{
                 "event",
-                "test_timer_event.hpp: start and stop handlers timing a span between two events.",
+                "test_timer_event.hpp: start and stop handlers timing a span "
+                "between two events.",
                 {
-                    { "tests_test_timer_event_span",   "the handler pair times the span between the two events", &tests_test_timer_event_span },
-                    { "tests_test_timer_event_unbind", "the dispatcher's handler ids unbind both handlers", &tests_test_timer_event_unbind },
+                    { "tests_test_timer_event_span",
+                      "the handler pair times the span between the two events",
+                      &tests_test_timer_event_span },
+                    { "tests_test_timer_event_unbind",
+                      "the dispatcher's handler ids unbind both handlers",
+                      &tests_test_timer_event_unbind },
                 }
             },
         }

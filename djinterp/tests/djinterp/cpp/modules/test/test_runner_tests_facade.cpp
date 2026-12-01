@@ -19,7 +19,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_runner_tests.hpp"
+#include "test_runner_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -34,7 +34,8 @@ bool tests_facade_default_options()
 
     ok = D_TR_CHECK(r.options().show  == dt::DTestShow::all)     && ok;
     ok = D_TR_CHECK(r.options().sinks == dt::DTestSink::console) && ok;
-    ok = D_TR_CHECK(r.options().line_width == static_cast<std::size_t>(80)) && ok;
+    ok = D_TR_CHECK(r.options().line_width == static_cast<std::size_t>(80))
+         && ok;
     ok = D_TR_CHECK(r.options().number_tests == true)            && ok;
     ok = D_TR_CHECK(r.options().format_module == "{name}")       && ok;
 
@@ -53,8 +54,10 @@ bool tests_facade_explicit_options()
 
     dt::DTestRunner r(opts);
 
-    ok = D_TR_CHECK(r.options().show == dt::DTestShow::silent)               && ok;
-    ok = D_TR_CHECK(r.options().line_width == static_cast<std::size_t>(42))  && ok;
+    ok = D_TR_CHECK(r.options().show == dt::DTestShow::silent)
+         && ok;
+    ok = D_TR_CHECK(r.options().line_width == static_cast<std::size_t>(42))
+         && ok;
 
     return ok;
 }
@@ -69,10 +72,11 @@ bool tests_facade_options_mutable()
     r.options().show       = dt::DTestShow::summary_only;
     r.options().line_width = static_cast<std::size_t>(100);
 
-    ok = D_TR_CHECK(r.options().show == dt::DTestShow::summary_only)          && ok;
+    ok = D_TR_CHECK(r.options().show == dt::DTestShow::summary_only)      && ok;
 
     const dt::DTestRunner& cr = r;
-    ok = D_TR_CHECK(cr.options().line_width == static_cast<std::size_t>(100)) && ok;
+    ok = D_TR_CHECK(cr.options().line_width == static_cast<std::size_t>(100))
+         && ok;
 
     return ok;
 }
@@ -125,7 +129,8 @@ bool tests_facade_handler_access()
     r.set_console(oss);
 
     const dt::DTestRunner& cr = r;
-    ok = D_TR_CHECK(&r.handler() == &cr.handler()) && ok;   // one underlying handler
+    // one underlying handler
+    ok = D_TR_CHECK(&r.handler() == &cr.handler()) && ok;
 
     int hits = 0;
     r.handler().on<dt::DOnTestEnd>(

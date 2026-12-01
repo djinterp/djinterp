@@ -53,13 +53,15 @@ d_tests_cvar_table_keys_non_null(
     result = D_TEST_CHECK_MSG(_suite,
                               "table_keys_all_non_null",
                               all_non_null,
-                              "All registry rows should have non-NULL key strings") && result;
+                              "All registry rows should have "
+                              "non-NULL key strings") && result;
 
     // test 2: iteration visited at least one row
     result = D_TEST_CHECK_MSG(_suite,
                               "table_keys_iterated",
                               count > 0,
-                              "D_TEST_REGISTRY_FOREACH should iterate at least one row") && result;
+                              "D_TEST_REGISTRY_FOREACH should iterate at "
+                              "least one row") && result;
 
     return result;
 }
@@ -97,7 +99,8 @@ d_tests_cvar_table_help_non_null(
     result = D_TEST_CHECK_MSG(_suite,
                               "table_help_all_non_null",
                               all_non_null,
-                              "All registry rows should have non-NULL help text") && result;
+                              "All registry rows should have "
+                              "non-NULL help text") && result;
 
     return result;
 }
@@ -143,7 +146,8 @@ d_tests_cvar_table_config_flags(
     result = D_TEST_CHECK_MSG(_suite,
                               "table_config_flags_set",
                               all_valid,
-                              "All config rows should have valid key strings") && result;
+                              "All config rows should have valid key strings")
+             && result;
 
     // test 2: config count is 8
     result = D_TEST_CHECK_MSG(_suite,
@@ -195,7 +199,8 @@ d_tests_cvar_table_metadata_flags(
     result = D_TEST_CHECK_MSG(_suite,
                               "table_metadata_flags_set",
                               all_valid,
-                              "All metadata rows should have valid key strings") && result;
+                              "All metadata rows should have valid key strings")
+             && result;
 
     // test 2: metadata count is 17
     result = D_TEST_CHECK_MSG(_suite,
@@ -250,20 +255,23 @@ d_tests_cvar_table_row_counts(
     result = D_TEST_CHECK_MSG(_suite,
                               "table_total_count_25",
                               total_count == 25,
-                              "Total registry row count should be 25") && result;
+                              "Total registry row count should be 25")
+             && result;
 
     // test 2: config + metadata = total
     result = D_TEST_CHECK_MSG(_suite,
                               "table_config_plus_metadata",
                               config_count + metadata_count == total_count,
-                              "Config count + metadata count should equal total count") && result;
+                              "Config count + metadata count should "
+                              "equal total count") && result;
 
     // test 3: explicit breakdown
     result = D_TEST_CHECK_MSG(_suite,
                               "table_breakdown_8_17",
                               ( (config_count == 8) &&
                                 (metadata_count == 17) ),
-                              "Should have 8 config rows and 17 metadata rows") && result;
+                              "Should have 8 config rows and 17 metadata rows")
+             && result;
 
     return result;
 }

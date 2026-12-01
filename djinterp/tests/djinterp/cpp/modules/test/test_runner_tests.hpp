@@ -1,7 +1,8 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                     test_runner_tests.hpp
 *
-*   Declarations for the unit-test suite covering test_runner.hpp - the top-level
+*   Declarations for the unit-test suite covering test_runner.hpp - the
+*   top-level
 * run facade that composes a test_handler, a test_option_set, and an
 * option-driven reporter bound to the event alphabet.  Each free function
 * exercises one facet and returns true if every check inside it passed.  Tests
@@ -10,10 +11,10 @@
 *   - test_runner_tests_helpers.cpp    -> I.   the internal reporter helpers
 *                                            (status map / token, show policy,
 *                                            substitution, tag splitting)
-*   - test_runner_tests_facade.cpp     -> II.  construction, options / set_options,
+*   - test_runner_tests_facade.cpp  -> II.  construction, options / set_options,
 *                                            set_console, handler(), and the
-*                                            result / verdict / exit_code / counter
-*                                            surface driven by run()
+*                                            result / verdict / exit_code /
+*                                            counter surface driven by run()
 *   - test_runner_tests_render.cpp     -> II.  the reporter's rendered output:
 *                                            per-leaf lines, module headers, the
 *                                            summary, token interpolation, width
@@ -52,21 +53,23 @@
 #define DJINTERP_TEST_RUNNER_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <cstdio>
-#include <ctime>
-#include <fstream>
-#include <sstream>
-#include <string>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <cstdio>   // std::printf
+#include <ctime>    // std::clock
+#include <fstream>  // std::ifstream
+#include <sstream>  // std::ostringstream
+#include <string>   // std::string
+#include <vector>   // unused here
 // djinterp
 // djinterp  - framework header first, then the header under test.
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include <djinterp/cpp/modules/test/test_runner.hpp>
+#include <djinterp/cpp/modules/test/test_runner.hpp>  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"   // spec mode: authoring surface + run_module / run_suite
+#include "djinterp/cpp/modules/test/test_defaults.hpp"  // spec mode: authoring
+                                                        // surface + run_module
+                                                        // / run_suite
 #endif
 
 
@@ -121,11 +124,16 @@ dt::basic_test make_leaf(
     dt::basic_test _n(dt::DTestTypeId{0});
     switch (_status)
     {
-        case dt::test_status::passed:  _n.set_status(dt::basic_test::status_passed);  break;
-        case dt::test_status::failed:  _n.set_status(dt::basic_test::status_failed);  break;
-        case dt::test_status::skipped: _n.set_status(dt::basic_test::status_skipped); break;
-        case dt::test_status::pending: _n.set_status(dt::basic_test::status_pending); break;
-        case dt::test_status::error:   _n.set_status(dt::basic_test::status_error);   break;
+        case dt::test_status::passed:  _n.set_status(
+            dt::basic_test::status_passed);  break;
+        case dt::test_status::failed:  _n.set_status(
+            dt::basic_test::status_failed);  break;
+        case dt::test_status::skipped: _n.set_status(
+            dt::basic_test::status_skipped); break;
+        case dt::test_status::pending: _n.set_status(
+            dt::basic_test::status_pending); break;
+        case dt::test_status::error: _n.set_status(
+            dt::basic_test::status_error); break;
     }
     _n.metadata().set("name", _name);
     return _n;
@@ -323,7 +331,8 @@ dt::module_spec runner_spec()
                 "policy, substitution, and tag splitting.",
                 {
                     { "helper_status_of",
-                      "the raw-status map covers every code and defaults to pending",
+                      "the raw-status map covers every code and "
+                      "defaults to pending",
                       &tests_helper_status_of },
                     { "helper_status_str",
                       "each status has its fixed-width display token",
@@ -341,7 +350,8 @@ dt::module_spec runner_spec()
                       "summary_only and silent show nothing",
                       &tests_helper_shown_summary_and_silent },
                     { "helper_subst",
-                      "substitution replaces every occurrence; empty key is a no-op",
+                      "substitution replaces every occurrence; empty "
+                      "key is a no-op",
                       &tests_helper_subst },
                     { "helper_split_tags",
                       "tag splitting trims, drops empties, and handles edges",
@@ -350,8 +360,8 @@ dt::module_spec runner_spec()
             },
             dt::block_spec{
                 "facade",
-                "Construction, options / set_options, set_console, handler(), and "
-                "the result / verdict / exit_code / counter surface.",
+                "Construction, options / set_options, set_console, handler(), "
+                "and the result / verdict / exit_code / counter surface.",
                 {
                     { "facade_default_options",
                       "a default runner carries the framework option defaults",
@@ -369,7 +379,8 @@ dt::module_spec runner_spec()
                       "set_console redirects the console sink",
                       &tests_facade_set_console },
                     { "facade_handler_access",
-                      "handler() exposes the underlying handler for extra listeners",
+                      "handler() exposes the underlying handler for "
+                      "extra listeners",
                       &tests_facade_handler_access },
                     { "facade_run_counters",
                       "run() tallies the tree into the counters",
@@ -387,8 +398,8 @@ dt::module_spec runner_spec()
             },
             dt::block_spec{
                 "render",
-                "The reporter's rendered output: leaf lines, module headers, the "
-                "summary, token interpolation, width, and numbering.",
+                "The reporter's rendered output: leaf lines, module headers, "
+                "the summary, token interpolation, width, and numbering.",
                 {
                     { "render_leaf_line",
                       "a leaf renders its format with index/name/status filled",
@@ -403,7 +414,8 @@ dt::module_spec runner_spec()
                       "{name} and {message} come from node metadata",
                       &tests_render_name_and_message },
                     { "render_numbering_off",
-                      "with numbering off {number} is empty but {index} still fills",
+                      "with numbering off {number} is empty but "
+                      "{index} still fills",
                       &tests_render_numbering_off },
                     { "render_module_header",
                       "an interior node renders format_module",
@@ -418,14 +430,15 @@ dt::module_spec runner_spec()
                       "{duration} and {timing} resolve empty in the pure walk",
                       &tests_render_duration_timing_empty },
                     { "render_tags_metadata_path",
-                      "a node's tags metadata flows through context_of without error",
+                      "a node's tags metadata flows through context_of "
+                      "without error",
                       &tests_render_tags_metadata_path },
                 }
             },
             dt::block_spec{
                 "show_route",
-                "Show policies, sink routing (console / file / packing), and the "
-                "run_tests free functions.",
+                "Show policies, sink routing (console / file / packing), and "
+                "the run_tests free functions.",
                 {
                     { "show_all",
                       "all shows every leaf line plus the summary",
@@ -437,7 +450,8 @@ dt::module_spec runner_spec()
                       "failures_and_skipped adds skipped leaves",
                       &tests_show_failures_and_skipped },
                     { "show_summary_only",
-                      "summary_only suppresses leaves and headers, keeps the summary",
+                      "summary_only suppresses leaves and headers, "
+                      "keeps the summary",
                       &tests_show_summary_only },
                     { "show_silent",
                       "silent suppresses everything, including the summary",
@@ -458,7 +472,8 @@ dt::module_spec runner_spec()
                       "a failed pack falls back to writing the report unpacked",
                       &tests_route_pack_archive_fallback },
                     { "free_run_tests",
-                      "the run_tests free functions run a tree and return the exit code",
+                      "the run_tests free functions run a tree and return "
+                      "the exit code",
                       &tests_free_run_tests },
                 }
             },

@@ -78,19 +78,21 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <string>
-#include <vector>
+#include <string>  // std::string
+#include <vector>  // std::vector
 // djinterp
-#include "../../../djinterp.hpp"
-#include "../../../util/output/output_packaging.hpp"
-                                            // pack_mode, output_config, sinks,
-                                            // DCodecId / format_id, suffixes
-#include "../../../util/document/document_bundle.hpp"
-                                            // DDocumentBundle, write_to_disk
-#include "../../../util/document/document_format.hpp"
-                                            // DDocumentFormat, format_extension
-#include "../test_options.hpp"              // the typed test_* packaging enums
-#include "./test_report.hpp"                // test_report
+#include "../../../djinterp.hpp"                       // framework root
+#include "../../../util/output/output_packaging.hpp"   // pack_mode,
+                                                       // output_config, sinks,
+                                                       // DCodecId / format_id,
+                                                       // suffixes
+#include "../../../util/document/document_bundle.hpp"  // DDocumentBundle,
+                                                       // write_to_disk
+#include "../../../util/document/document_format.hpp"  // DDocumentFormat,
+                                                       // format_extension
+#include "../test_options.hpp"                         // the typed test_*
+                                                       // packaging enums
+#include "./test_report.hpp"                           // test_report
 
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
@@ -220,8 +222,9 @@ using DReportDocumentProducer = std::function<byte_blob()>;
 // formats.  Keeping them out of this header is what stops the packaging layer
 // depending on the PDF engine.
 D_NODISCARD inline DDocumentBundle bundle_report(
-    const std::string&                                                       _base_name,
-    const std::vector<std::pair<DDocumentFormat, DReportDocumentProducer> >& _documents
+    const std::string& _base_name,
+    const std::vector<std::pair<DDocumentFormat,
+                                DReportDocumentProducer> >& _documents
 )
 {
     DDocumentBundle _bundle;
@@ -243,12 +246,13 @@ D_NODISCARD inline DDocumentBundle bundle_report(
 // test_zip_store were doing by hand - with a naming policy, both pack modes and
 // a sink abstraction they did not have.
 D_NODISCARD inline bool emit_report_to_disk(
-    const std::string&                                                       _base_name,
-    const std::vector<std::pair<DDocumentFormat, DReportDocumentProducer> >& _documents,
-    DTestOutputPack                                                          _pack,
-    test_compressor                                                          _codec,
-    test_archive_format                                                      _format,
-    disk_output_sink::path_fn                                                _path
+    const std::string&        _base_name,
+    const std::vector<std::pair<DDocumentFormat,
+                                DReportDocumentProducer> >& _documents,
+    DTestOutputPack           _pack,
+    test_compressor           _codec,
+    test_archive_format       _format,
+    disk_output_sink::path_fn _path
 )
 {
     const DDocumentBundle _bundle = bundle_report(_base_name, _documents);
@@ -266,12 +270,13 @@ D_NODISCARD inline bool emit_report_to_disk(
 // into _out.  What a test of the emit path wants, and what an embedder that
 // ships the report somewhere other than a file wants.
 D_NODISCARD inline bool emit_report_to_buffer(
-    const std::string&                                                       _base_name,
-    const std::vector<std::pair<DDocumentFormat, DReportDocumentProducer> >& _documents,
-    DTestOutputPack                                                          _pack,
-    test_compressor                                                          _codec,
-    test_archive_format                                                      _format,
-    byte_blob&                                                               _out
+    const std::string&  _base_name,
+    const std::vector<std::pair<DDocumentFormat,
+                                DReportDocumentProducer> >& _documents,
+    DTestOutputPack     _pack,
+    test_compressor     _codec,
+    test_archive_format _format,
+    byte_blob&          _out
 )
 {
     const DDocumentBundle _bundle = bundle_report(_base_name, _documents);

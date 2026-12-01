@@ -8,10 +8,10 @@
 *                                                            revised: 2026.11.05
 *******************************************************************************/
 // std
-#include <concepts>
-#include <type_traits>
+#include <concepts>     // std::same_as
+#include <type_traits>  // std::is_same
 // djinterp
-#include "test_traits_tests.hpp"
+#include "test_traits_tests.hpp"  // corresponding header
 
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
@@ -26,7 +26,8 @@ tests_trait_concept_agree
   D_TEST_TRAIT_CONCEPT_AGREE - does a trait and its concept face still give the
   same answer?
 
-  The framework layers a concept over almost every trait and states, header after
+  The framework layers a concept over almost every trait and states, header
+  after
   header, that "the two agree by construction".  They agree by construction only
   for as long as the concept keeps FORWARDING to the trait.  The day someone
   tightens one and not the other, the trait-constrained overload and the
@@ -59,7 +60,8 @@ bool tests_trait_concept_agree()
                                           value_typed_c,
                                           fixtures::incomplete));
 
-    // DRIFTED: the concept has a clause the trait has not, and the macro says so
+    // DRIFTED: the concept has a clause the trait has not, and the macro says
+    // so
     D_TT_CHECK(!D_TEST_TRAIT_CONCEPT_AGREE(has_member_value_type,
                                            value_typed_drifted_c, sized));
 
@@ -90,7 +92,8 @@ tests_declare_subsumes_refines
 
       concept sized_refined_c = value_typed_c<_Type> && requires ...
 
-  The atomic constraints of value_typed_c literally appear in sized_refined_c, so
+  The atomic constraints of value_typed_c literally appear in sized_refined_c,
+  so
   the compiler can see the subsumption, the more-constrained overload wins
   outright, and the emitted trait reports true.
 
@@ -122,7 +125,8 @@ tests_declare_subsumes_implies_only
                                  requires(const _Type& t) { t.size(); };
 
   It IMPLIES value_typed_c - every type satisfying it satisfies that, which is
-  all a trait can say and all an implication test can check.  It does not SUBSUME
+  all a trait can say and all an implication test can check.  It does not
+  SUBSUME
   it, because the two `requires` expressions are distinct atomic constraints as
   far as the compiler is concerned, and the overload resolver therefore cannot
   order them.
@@ -133,8 +137,10 @@ tests_declare_subsumes_implies_only
   then the ladder looks perfect: it passes every implication test anyone thinks
   to write.
 
-  D_TEST_DECLARE_SUBSUMES is the only thing that catches it, and it catches it by
-  making the ambiguous call inside a detection probe, where an ambiguous overload
+  D_TEST_DECLARE_SUBSUMES is the only thing that catches it, and it catches it
+  by
+  making the ambiguous call inside a detection probe, where an ambiguous
+  overload
   set is a substitution failure rather than a diagnostic.
 
   Tests the following:
@@ -185,7 +191,8 @@ bool tests_declare_subsumes_implies_only()
 /*
 tests_declare_subsumes_partial
   The rows where the subject does not satisfy both concepts.  The emitted trait
-  guards on `CONCEPT_LESS<_Type> && CONCEPT_MORE<_Type> && (rank == 2)`, and each
+  guards on `CONCEPT_LESS<_Type> && CONCEPT_MORE<_Type> && (rank == 2)`, and
+  each
   conjunct needs a subject.
 
   Tests the following:
@@ -262,16 +269,16 @@ bool tests_declare_subsumes_shape()
     // CONCEPTS it wraps, and no more:
     //
     //   const, and references     TRANSPARENT.  has_member_value_type strips
-    //                             through clean_t, and `requires(const _Type& t)`
-    //                             collapses `const sized&` back to itself
+    //                             through clean_t, and `requires(const _Type&
+    //                             t)` collapses `const sized&` back to itself
     //   volatile                  BLIND.  `requires(const _Type& t)` on a
     //                             volatile subject binds a `const volatile
     //                             sized&`, and sized::size() is const-qualified
     //                             but not volatile-qualified, so it is not
     //                             callable and the concept is not satisfied
     //
-    // The matrix names that cell exactly, which is the whole reason it keeps its
-    // cells instead of ANDing them together.  A concept written as
+    // The matrix names that cell exactly, which is the whole reason it keeps
+    // its cells instead of ANDing them together.  A concept written as
     // `requires(const _Type& t)` is not volatile-transparent, and almost nobody
     // knows it until a report says "volatile Type"
     D_TT_CHECK(refines_correctly<sized>::value);

@@ -32,8 +32,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // D_TEST_*
 // tested
-#include "../../../../../inc/djinterp/c/modules/test/test_timer.h"  // timer
-#include "../../../../../inc/djinterp/c/modules/test/test_timer_event.h"
+#include "../../../../../inc/djinterp/c/modules/test/test_timer.h"      // timer
+#include "../../../../../inc/djinterp/c/modules/test/test_timer_event.h"  // d_test_timer_event_init, for the suite
 #include "../../../../../inc/djinterp/c/event/event_dispatcher_common.h"  // fire
 
 

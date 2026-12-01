@@ -51,17 +51,19 @@
 #define DJINTERP_TEST_CALLABLE_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <cstdio>
-#include <functional>
+#include <cstddef>     // unused here
+#include <cstdio>      // std::printf
+#include <functional>  // unused here
 // djinterp
 // djinterp  - framework header first, then the header under test.
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include <djinterp/cpp/modules/test/test_callable.hpp>
+#include <djinterp/cpp/modules/test/test_callable.hpp>  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"   // spec mode: authoring surface + run_module / run_suite
+#include "djinterp/cpp/modules/test/test_defaults.hpp"  // spec mode: authoring
+                                                        // surface + run_module
+                                                        // / run_suite
 #endif
 
 
@@ -72,7 +74,8 @@ NS_TESTING
 // the tests live here in djinterp::testing.  Declared once for the whole suite.
 namespace dt = ::djinterp::test;
 
-#ifndef DTEST_SPEC_MODE  // fixtures + check helper: normal (section-file) mode only
+// fixtures + check helper: normal (section-file) mode only
+#ifndef DTEST_SPEC_MODE
 
 
 // =========================================================================
@@ -240,14 +243,15 @@ dt::module_spec callable_spec()
             },
             dt::block_spec{
                 "invocation",
-                "Running a row: invoke returns the thunk's result, reads absent "
-                "rows as non-passing, and re-runs on each call.",
+                "Running a row: invoke returns the thunk's result, reads "
+                "absent rows as non-passing, and re-runs on each call.",
                 {
                     { "invoke_bound_returns_thunk_result",
                       "invoke returns the bound thunk's boolean",
                       &tests_invoke_bound_returns_thunk_result },
                     { "invoke_unbound_and_sentinel_false",
-                      "invoke of an unbound or sentinel id is false, never throws",
+                      "invoke of an unbound or sentinel id is false, "
+                      "never throws",
                       &tests_invoke_unbound_and_sentinel_false },
                     { "invoke_empty_row_false",
                       "invoke of an empty row is false",
@@ -263,8 +267,8 @@ dt::module_spec callable_spec()
             dt::block_spec{
                 "composition",
                 "Boolean algebra over thunks: compose_and / compose_or, their "
-                "short-circuit semantics, chaining, and the unbound / empty-row "
-                "edges.",
+                "short-circuit semantics, chaining, and the unbound / "
+                "empty-row edges.",
                 {
                     { "compose_and_truth_table",
                       "compose_and yields existing AND clause across all cases",
@@ -308,7 +312,8 @@ dt::module_spec callable_spec()
                       "the mapper receives the row's current thunk",
                       &tests_transform_receives_current_thunk },
                     { "transform_unbound_is_noop",
-                      "transform of an unbound / sentinel id does not call the mapper",
+                      "transform of an unbound / sentinel id does not "
+                      "call the mapper",
                       &tests_transform_unbound_is_noop },
                     { "transform_empty_row_is_noop",
                       "transform of an empty row is a no-op (unlike compose)",

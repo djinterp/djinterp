@@ -13,10 +13,10 @@
 *******************************************************************************/
 
 // std
-#include <atomic>
-#include <chrono>
+#include <atomic>  // std::memory_order_release
+#include <chrono>  // std::chrono::milliseconds
 // djinterp
-#include "test_invariant_tests.hpp"
+#include "test_invariant_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

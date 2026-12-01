@@ -23,7 +23,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_callable_tests.hpp"
+#include "test_callable_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -120,7 +120,8 @@ bool tests_compose_and_short_circuits()
         tbl.compose_and(id, DCountingThunk{true, &cc});
         ok = D_CALL_CHECK(!tbl.invoke(id)) && ok;
         ok = D_CALL_CHECK(ec == 1)         && ok;   // left evaluated
-        ok = D_CALL_CHECK(cc == 0)         && ok;   // clause short-circuited away
+        // clause short-circuited away
+        ok = D_CALL_CHECK(cc == 0)         && ok;
     }
     // left true -> clause evaluated
     {
@@ -150,7 +151,7 @@ bool tests_compose_or_short_circuits()
         tbl.compose_or(id, DCountingThunk{false, &cc});
         ok = D_CALL_CHECK(tbl.invoke(id)) && ok;
         ok = D_CALL_CHECK(ec == 1)        && ok;
-        ok = D_CALL_CHECK(cc == 0)        && ok;   // clause short-circuited away
+        ok = D_CALL_CHECK(cc == 0)        && ok;  // clause short-circuited away
     }
     // left false -> clause evaluated
     {
@@ -224,7 +225,8 @@ bool tests_compose_mixed_and_or()
         tbl.compose_and(id, DCountingThunk{true, &qc});
         tbl.compose_or(id,  DCountingThunk{true, &rc});
         ok = D_CALL_CHECK(tbl.invoke(id))                 && ok;   // = T
-        ok = D_CALL_CHECK(pc == 1 && qc == 0 && rc == 1)  && ok;   // q skipped, r run
+        // q skipped, r run
+        ok = D_CALL_CHECK(pc == 1 && qc == 0 && rc == 1)  && ok;
     }
     // p=T: (T AND T)=T; then (T OR r) short-circuits r -> T
     {
@@ -235,7 +237,8 @@ bool tests_compose_mixed_and_or()
         tbl.compose_or(id,  DCountingThunk{false, &rc});
         ok = D_CALL_CHECK(tbl.invoke(id))     && ok;               // = T
         ok = D_CALL_CHECK(pc == 1 && qc == 1) && ok;
-        ok = D_CALL_CHECK(rc == 0)            && ok;               // r skipped (OR left true)
+        // r skipped (OR left true)
+        ok = D_CALL_CHECK(rc == 0)            && ok;
     }
 
     return ok;
@@ -256,7 +259,8 @@ bool tests_compose_unbound_is_noop()
         ok = D_CALL_CHECK(tbl.size() == std::size_t(0))      && ok;
         ok = D_CALL_CHECK(!tbl.has(dt::k_no_callable))       && ok;
     }
-    // out-of-range id: table unchanged, that id still absent, existing row intact
+    // out-of-range id: table unchanged, that id still absent, existing row
+    // intact
     {
         dt::DTestCallableTable tbl;
         dt::DTestCallableId id = tbl.add([]{ return true; });   // id 1
@@ -293,7 +297,8 @@ bool tests_compose_empty_row_binds_clause()
         ok = D_CALL_CHECK(!tbl.has(id))    && ok;
         tbl.compose_and(id, DCountingThunk{true, &cc});
         ok = D_CALL_CHECK(tbl.has(id))     && ok;            // now live
-        ok = D_CALL_CHECK(tbl.invoke(id))  && ok;            // == clause() (no phantom AND, no throw)
+        // == clause() (no phantom AND, no throw)
+        ok = D_CALL_CHECK(tbl.invoke(id))  && ok;
         ok = D_CALL_CHECK(cc == 1)         && ok;
     }
     // compose_or onto an empty row -> clause bound alone (false proves it is
@@ -303,7 +308,7 @@ bool tests_compose_empty_row_binds_clause()
         dt::DTestCallableId id = tbl.add(thunk_type{});
         tbl.compose_or(id, []{ return false; });
         ok = D_CALL_CHECK(tbl.has(id))     && ok;
-        ok = D_CALL_CHECK(!tbl.invoke(id)) && ok;            // == clause() == false
+        ok = D_CALL_CHECK(!tbl.invoke(id)) && ok;  // == clause() == false
     }
 
     return ok;
@@ -320,14 +325,15 @@ bool tests_compose_survives_reallocation()
     dt::DTestCallableTable tbl;
     int pc = 0, qc = 0;
     dt::DTestCallableId id = tbl.add(DCountingThunk{true, &pc});
-    tbl.compose_and(id, DCountingThunk{true, &qc});          // row 1 = (p AND q)
+    tbl.compose_and(id, DCountingThunk{true, &qc});  // row 1 = (p AND q)
 
     for (int i = 0; i < 1000; ++i)
     {
-        tbl.add([]{ return true; });                         // force growth/realloc
+        tbl.add([]{ return true; });  // force growth/realloc
     }
     ok = D_CALL_CHECK(tbl.size() == std::size_t(1001))       && ok;
-    ok = D_CALL_CHECK(tbl.invoke(id))                        && ok;   // still valid
+    // still valid
+    ok = D_CALL_CHECK(tbl.invoke(id))                        && ok;
     ok = D_CALL_CHECK(pc == 1 && qc == 1)                    && ok;
 
     // short-circuit still holds across the reallocation

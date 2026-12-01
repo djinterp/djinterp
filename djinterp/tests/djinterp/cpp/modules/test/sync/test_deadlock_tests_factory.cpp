@@ -18,13 +18,13 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_deadlock_tests.hpp"
+#include "test_deadlock_tests.hpp"  // corresponding header
 
 #if D_HD_FACTORY_RETURNABLE
 
 // std
-#include <chrono>
-#include <string>
+#include <chrono>  // std::chrono::milliseconds
+#include <string>  // std::string
 
 
 NS_DJINTERP

@@ -14,10 +14,14 @@
 *
 *   Sections -> one translation unit each:
 *   - test_pack_tests_naming.cpp        the pure string helpers (base-name,
-*                                       container-extension strip, doc extension).
-*   - test_pack_tests_availability.cpp  pack_enabled + the codec / format routers.
-*   - test_pack_tests_dispatch.cpp      the internal enum -> facade-tag routing.
-*   - test_pack_tests_report.cpp        pack_report's pack-mode dispatch + status.
+*                                       container-extension strip, doc
+*                                       extension).
+*   - test_pack_tests_availability.cpp  pack_enabled + the codec / format
+*                                       routers.
+*   - test_pack_tests_dispatch.cpp      the internal enum -> facade-tag
+*                                       routing.
+*   - test_pack_tests_report.cpp        pack_report's pack-mode dispatch +
+*                                       status.
 *
 *   Tests live, flat, in djinterp::testing.
 *
@@ -32,30 +36,34 @@
 #define DJINTERP_TEST_PACK_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <cstdio>
-#include <string>
-#include <vector>
+#include <cstddef>  // unused here
+#include <cstdio>   // std::printf
+#include <string>   // std::string
+#include <vector>   // unused here
 // djinterp
 // djinterp  - framework header first, then mode-gated.
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include <djinterp/cpp/modules/test/test_pack.hpp>
+#include <djinterp/cpp/modules/test/test_pack.hpp>  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"   // spec mode: module_spec + run_module
+#include "djinterp/cpp/modules/test/test_defaults.hpp"  // spec mode:
+                                                        // module_spec +
+                                                        // run_module
 #endif
 
 
 NS_DJINTERP
 NS_TESTING
 
-// dt names the DTest surface (djinterp::test); dj the facade surface (djinterp).
+// dt names the DTest surface (djinterp::test); dj the facade surface
+// (djinterp).
 namespace dt = ::djinterp::test;
 namespace dj = ::djinterp;
 
 
-#ifndef DTEST_SPEC_MODE  // fixtures + check helper: normal (section-file) mode only
+// fixtures + check helper: normal (section-file) mode only
+#ifndef DTEST_SPEC_MODE
 
 // =========================================================================
 //  shared check helper
@@ -225,56 +233,69 @@ dt::module_spec pack_spec()
 {
     return dt::module_spec{
         "test_pack",
-        "test_pack.hpp - the bridge from a runtime packaging request (the pack / "
-        "compressor / archive_format option knobs) to the matching compile-time "
-        "compress / archive facade call: the naming helpers, the availability "
-        "routers, the internal enum->tag dispatch, and pack_report.",
+        "test_pack.hpp - the bridge from a runtime packaging request (the pack "
+        "/ compressor / archive_format option knobs) to the matching "
+        "compile-time compress / archive facade call: the naming helpers, the "
+        "availability routers, the internal enum->tag dispatch, and "
+        "pack_report.",
         {
             dt::block_spec{
                 "naming",
                 "The pure output-naming helpers: document extension, base-name "
-                "extraction across unix / windows paths, and container-extension "
-                "stripping (including the .tar.gz double strip).",
+                "extraction across unix / windows paths, and "
+                "container-extension stripping (including the .tar.gz double "
+                "strip).",
                 {
                     { "tests_naming_doc_ext",
-                      "pack_doc_ext_helper maps each document type to its file extension (txt / xml / html / pdf)",
+                      "pack_doc_ext_helper maps each document type to its file "
+                      "extension (txt / xml / html / pdf)",
                       &tests_naming_doc_ext },
                     { "tests_naming_basename_unix",
-                      "the entry name is the base name with the container extension swapped for the document's, over unix paths",
+                      "the entry name is the base name with the container "
+                      "extension swapped for the document's, over unix paths",
                       &tests_naming_basename_unix },
                     { "tests_naming_basename_windows",
-                      "backslash-separated windows paths are reduced to the base name the same way",
+                      "backslash-separated windows paths are reduced to the "
+                      "base name the same way",
                       &tests_naming_basename_windows },
                     { "tests_naming_container_strip",
-                      "a single container extension (.zip / .gz) is stripped before the document extension is applied",
+                      "a single container extension (.zip / .gz) is stripped "
+                      "before the document extension is applied",
                       &tests_naming_container_strip },
                     { "tests_naming_tar_gz_double_strip",
-                      "a .tar.gz strips both the .gz and the residual .tar, leaving just the stem",
+                      "a .tar.gz strips both the .gz and the residual .tar, "
+                      "leaving just the stem",
                       &tests_naming_tar_gz_double_strip },
                     { "tests_naming_no_extension",
-                      "a name with no extension simply gains the document extension",
+                      "a name with no extension simply gains the "
+                      "document extension",
                       &tests_naming_no_extension },
                     { "tests_naming_empty_and_dotfile",
-                      "an empty path or a trailing separator falls back to the default 'report' stem",
+                      "an empty path or a trailing separator falls back to the "
+                      "default 'report' stem",
                       &tests_naming_empty_and_dotfile },
                 }
             },
             dt::block_spec{
                 "availability",
-                "pack_enabled and the codec / format availability routers, each "
-                "checked against the facade's own per-tag answer.",
+                "pack_enabled and the codec / format availability routers, "
+                "each checked against the facade's own per-tag answer.",
                 {
                     { "tests_avail_pack_enabled",
-                      "pack_enabled reflects whether the option set actually requests packaging",
+                      "pack_enabled reflects whether the option set actually "
+                      "requests packaging",
                       &tests_avail_pack_enabled },
                     { "tests_avail_codec_routing",
-                      "report_codec_available routes each compressor to the facade's per-codec availability answer",
+                      "report_codec_available routes each compressor to the "
+                      "facade's per-codec availability answer",
                       &tests_avail_codec_routing },
                     { "tests_avail_codec_default",
-                      "an unknown compressor reports unavailable (the default arm)",
+                      "an unknown compressor reports unavailable (the "
+                      "default arm)",
                       &tests_avail_codec_default },
                     { "tests_avail_format_routing",
-                      "report_format_available routes each archive format to the facade's per-format writability answer",
+                      "report_format_available routes each archive format to "
+                      "the facade's per-format writability answer",
                       &tests_avail_format_routing },
                     { "tests_avail_format_default",
                       "an unknown archive format reports unavailable",
@@ -284,23 +305,28 @@ dt::module_spec pack_spec()
             dt::block_spec{
                 "dispatch",
                 "The internal enum -> facade-tag routing, verified by an "
-                "instrumented facade that encodes the selected tag, options, and "
-                "payload into its output.",
+                "instrumented facade that encodes the selected tag, options, "
+                "and payload into its output.",
                 {
                     { "tests_dispatch_compress_routing",
-                      "the compress dispatch routes each compressor enum to its matching facade tag",
+                      "the compress dispatch routes each compressor enum to "
+                      "its matching facade tag",
                       &tests_dispatch_compress_routing },
                     { "tests_dispatch_compress_opt_payload",
-                      "compress dispatch forwards the options (level) and payload to the selected codec intact",
+                      "compress dispatch forwards the options (level) and "
+                      "payload to the selected codec intact",
                       &tests_dispatch_compress_opt_payload },
                     { "tests_dispatch_compress_default",
-                      "an out-of-range compressor yields invalid-argument (the unreachable default)",
+                      "an out-of-range compressor yields invalid-argument (the "
+                      "unreachable default)",
                       &tests_dispatch_compress_default },
                     { "tests_dispatch_archive_routing",
-                      "the archive dispatch routes each format enum to its matching facade tag",
+                      "the archive dispatch routes each format enum to its "
+                      "matching facade tag",
                       &tests_dispatch_archive_routing },
                     { "tests_dispatch_archive_items",
-                      "archive dispatch forwards the entry items to the selected format intact",
+                      "archive dispatch forwards the entry items to the "
+                      "selected format intact",
                       &tests_dispatch_archive_items },
                     { "tests_dispatch_archive_default",
                       "an out-of-range archive format yields invalid-argument",
@@ -309,29 +335,36 @@ dt::module_spec pack_spec()
             },
             dt::block_spec{
                 "report",
-                "pack_report's pack-mode dispatch (none / compress / archive), the "
-                "entry-name integration, and status propagation.",
+                "pack_report's pack-mode dispatch (none / compress / archive), "
+                "the entry-name integration, and status propagation.",
                 {
                     { "tests_report_none",
-                      "pack mode 'none' passes the report bytes through unchanged with status ok",
+                      "pack mode 'none' passes the report bytes through "
+                      "unchanged with status ok",
                       &tests_report_none },
                     { "tests_report_clears_out",
-                      "an invalid request clears the output buffer and reports invalid-argument",
+                      "an invalid request clears the output buffer and reports "
+                      "invalid-argument",
                       &tests_report_clears_out },
                     { "tests_report_compress",
-                      "pack mode 'compress' routes the report through the selected codec with its options",
+                      "pack mode 'compress' routes the report through the "
+                      "selected codec with its options",
                       &tests_report_compress },
                     { "tests_report_archive",
-                      "pack mode 'archive' wraps the report as a single named archive entry",
+                      "pack mode 'archive' wraps the report as a single named "
+                      "archive entry",
                       &tests_report_archive },
                     { "tests_report_archive_name_variants",
-                      "the archive entry name honors the output-path / document-type naming",
+                      "the archive entry name honors the output-path / "
+                      "document-type naming",
                       &tests_report_archive_name_variants },
                     { "tests_report_compress_failure",
-                      "a compress request for an unavailable codec fails with status unavailable and clears the output",
+                      "a compress request for an unavailable codec fails with "
+                      "status unavailable and clears the output",
                       &tests_report_compress_failure },
                     { "tests_report_archive_failure",
-                      "an archive request for an unavailable format fails with status unavailable and clears the output",
+                      "an archive request for an unavailable format fails with "
+                      "status unavailable and clears the output",
                       &tests_report_archive_failure },
                 }
             },

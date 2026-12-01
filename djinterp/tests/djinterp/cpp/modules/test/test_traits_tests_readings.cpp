@@ -8,11 +8,11 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // std
-#include <memory>
-#include <type_traits>
-#include <utility>
+#include <memory>       // std::addressof
+#include <type_traits>  // std::is_nothrow_default_constructible
+#include <utility>      // std::declval
 // djinterp
-#include "test_traits_tests.hpp"
+#include "test_traits_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -30,7 +30,8 @@ tests_is_nothrow_probe
 
   The third row is what the trait is for.  It is spelled
 
-      struct is_nothrow_probe : detected_or_t<std::false_type, _Probe, _Types...>
+      struct is_nothrow_probe : detected_or_t<std::false_type, _Probe,
+      _Types...>
 
   so it derives from the probe's RESULT when the probe forms, and from
   std::false_type when it does not.  That is why the ill-formed row comes back
@@ -77,11 +78,13 @@ bool tests_is_nothrow_probe()
 
 /*
 tests_yields_lvalue
-  yields_lvalue - is the probe's result an lvalue, i.e. is decltype(EXPR) an `X&`?
+  yields_lvalue - is the probe's result an lvalue, i.e. is decltype(EXPR) an
+  `X&`?
   Tests the following:
   - an accessor returning a reference is an lvalue; one returning a copy is not
   - an accessor returning an rvalue reference is not an lvalue either
-  - an ill-formed probe is false, because detected_t yields nonesuch and nonesuch
+  - an ill-formed probe is false, because detected_t yields nonesuch and
+    nonesuch
     is not a reference
 
   The question every accessor test asks and no plain detection trait answers:
@@ -95,9 +98,9 @@ bool tests_yields_lvalue()
 
     D_TT_CHECK(yields_lvalue<p_front, sized>::value);    // int&
 
-    D_TT_CHECK(!yields_lvalue<DPSize, sized>::value);    // std::size_t (prvalue)
-    D_TT_CHECK(!yields_lvalue<p_take, sized>::value);    // int&& (xvalue)
-    D_TT_CHECK(!yields_lvalue<p_front, plain>::value);   // ill-formed
+    D_TT_CHECK(!yields_lvalue<DPSize, sized>::value);   // std::size_t (prvalue)
+    D_TT_CHECK(!yields_lvalue<p_take, sized>::value);   // int&& (xvalue)
+    D_TT_CHECK(!yields_lvalue<p_front, plain>::value);  // ill-formed
 
     // exactly one of the three categories holds for any well-formed probe
     D_TT_CHECK(yields_lvalue<p_front, sized>::value &&
@@ -251,20 +254,23 @@ bool tests_is_valid()
 
 /*
 tests_is_valid_evil
-  is_valid's dispatch runs the probed call through `void(...)` rather than a bare
+  is_valid's dispatch runs the probed call through `void(...)` rather than a
+  bare
   comma, and the trailing return type of every probe lambda is documented as
   `decltype(void( EXPR ))` for the same reason.  fixtures::evil is what that
   reason looks like.
 
   evil overloads `operator,` as a template, so a bare comma with an evil operand
-  is not the built-in comma at all - it is a call, and it changes the type of the
+  is not the built-in comma at all - it is a call, and it changes the type of
+  the
   whole expression.  It also overloads unary `operator&`, so `&x` does not yield
   a pointer to x.
 
   Tests the following:
   - a bare comma over an evil operand IS hijacked - the result type is `evil`,
     not the type of the right-hand operand
-  - `void(...)` around the left operand defeats the hijack: the built-in comma is
+  - `void(...)` around the left operand defeats the hijack: the built-in comma
+    is
     restored and the result is the right-hand operand's type
   - `&evil` yields `void*`, not `evil*`; std::addressof yields `evil*`
   - is_valid over an evil subject is not fooled: it reports FALSE for a member
@@ -297,7 +303,8 @@ bool tests_is_valid_evil()
     D_TT_CHECK(!is_valid<evil&>(
                    [](auto&& _x) -> decltype(void(_x.size())) {}));
     D_TT_CHECK(!is_valid<evil&>(
-                   [](auto&& _x) -> decltype(void(_x.value_type_that_is_not_there)) {}));
+                   [](auto&& _x) -> decltype(
+                       void(_x.value_type_that_is_not_there)) {}));
 
     // nor are the declared probes
     D_TT_CHECK(!is_detected<DPSize, evil>::value);

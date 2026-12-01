@@ -19,7 +19,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_pack_tests.hpp"
+#include "test_pack_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -44,10 +44,14 @@ bool tests_naming_doc_ext()
     bool ok = true;
     using dt::internal::pack_doc_ext_helper;
 
-    ok = D_TP_CHECK(pack_doc_ext_helper(dt::test_doc_type::text)  == "txt")  && ok;
-    ok = D_TP_CHECK(pack_doc_ext_helper(dt::test_doc_type::xml)  == "xml")  && ok;
-    ok = D_TP_CHECK(pack_doc_ext_helper(dt::test_doc_type::html) == "html") && ok;
-    ok = D_TP_CHECK(pack_doc_ext_helper(dt::test_doc_type::pdf)  == "pdf")  && ok;
+    ok = D_TP_CHECK(pack_doc_ext_helper(dt::test_doc_type::text)  == "txt")
+         && ok;
+    ok = D_TP_CHECK(pack_doc_ext_helper(dt::test_doc_type::xml)  == "xml")
+         && ok;
+    ok = D_TP_CHECK(pack_doc_ext_helper(dt::test_doc_type::html) == "html")
+         && ok;
+    ok = D_TP_CHECK(pack_doc_ext_helper(dt::test_doc_type::pdf)  == "pdf")
+         && ok;
 
     return ok;
 }
@@ -59,9 +63,12 @@ bool tests_naming_basename_unix()
 {
     bool ok = true;
 
-    ok = D_TP_CHECK(ename("out/r.zip", dt::test_doc_type::html) == "r.html") && ok;
-    ok = D_TP_CHECK(ename("a/b/c/file.zip", dt::test_doc_type::text) == "file.txt") && ok;
-    ok = D_TP_CHECK(ename("r.zip", dt::test_doc_type::html) == "r.html") && ok;   // no dir
+    ok = D_TP_CHECK(ename("out/r.zip", dt::test_doc_type::html) == "r.html")
+         && ok;
+    ok = D_TP_CHECK(ename("a/b/c/file.zip", dt::test_doc_type::text)
+                    == "file.txt") && ok;
+    // no dir
+    ok = D_TP_CHECK(ename("r.zip", dt::test_doc_type::html) == "r.html") && ok;
 
     return ok;
 }
@@ -72,8 +79,10 @@ bool tests_naming_basename_windows()
 {
     bool ok = true;
 
-    ok = D_TP_CHECK(ename("C:\\out\\r.zip", dt::test_doc_type::html) == "r.html") && ok;
-    ok = D_TP_CHECK(ename("dir\\sub\\a.7z", dt::test_doc_type::xml) == "a.xml")   && ok;
+    ok = D_TP_CHECK(ename("C:\\out\\r.zip", dt::test_doc_type::html)
+                    == "r.html") && ok;
+    ok = D_TP_CHECK(ename("dir\\sub\\a.7z", dt::test_doc_type::xml) == "a.xml")
+         && ok;
 
     return ok;
 }
@@ -85,9 +94,12 @@ bool tests_naming_container_strip()
 {
     bool ok = true;
 
-    ok = D_TP_CHECK(ename("report.zip", dt::test_doc_type::pdf)  == "report.pdf")  && ok;
-    ok = D_TP_CHECK(ename("report.gz",  dt::test_doc_type::text)  == "report.txt")  && ok;
-    ok = D_TP_CHECK(ename("data.7z",    dt::test_doc_type::html) == "data.html")   && ok;
+    ok = D_TP_CHECK(ename("report.zip", dt::test_doc_type::pdf)
+                    == "report.pdf")  && ok;
+    ok = D_TP_CHECK(ename("report.gz",  dt::test_doc_type::text)
+                    == "report.txt")  && ok;
+    ok = D_TP_CHECK(ename("data.7z", dt::test_doc_type::html) == "data.html")
+         && ok;
 
     return ok;
 }
@@ -99,11 +111,14 @@ bool tests_naming_tar_gz_double_strip()
 {
     bool ok = true;
 
-    ok = D_TP_CHECK(ename("report.tar.gz", dt::test_doc_type::text) == "report.txt") && ok;
-    ok = D_TP_CHECK(ename("a.tar.gz", dt::test_doc_type::pdf)      == "a.pdf")      && ok;
-    ok = D_TP_CHECK(ename("logs/run.tar.gz", dt::test_doc_type::html) == "run.html") && ok;
+    ok = D_TP_CHECK(ename("report.tar.gz", dt::test_doc_type::text)
+                    == "report.txt") && ok;
+    ok = D_TP_CHECK(ename("a.tar.gz", dt::test_doc_type::pdf) == "a.pdf") && ok;
+    ok = D_TP_CHECK(ename("logs/run.tar.gz", dt::test_doc_type::html)
+                    == "run.html") && ok;
     // a lone ".tar" is itself a strippable single container extension
-    ok = D_TP_CHECK(ename("bundle.tar", dt::test_doc_type::text) == "bundle.txt") && ok;
+    ok = D_TP_CHECK(ename("bundle.tar", dt::test_doc_type::text)
+                    == "bundle.txt") && ok;
 
     return ok;
 }
@@ -114,8 +129,10 @@ bool tests_naming_no_extension()
 {
     bool ok = true;
 
-    ok = D_TP_CHECK(ename("plain", dt::test_doc_type::xml) == "plain.xml") && ok;
-    ok = D_TP_CHECK(ename("out/noext", dt::test_doc_type::text) == "noext.txt") && ok;
+    ok = D_TP_CHECK(ename("plain", dt::test_doc_type::xml) == "plain.xml")
+         && ok;
+    ok = D_TP_CHECK(ename("out/noext", dt::test_doc_type::text) == "noext.txt")
+         && ok;
 
     return ok;
 }
@@ -127,10 +144,16 @@ bool tests_naming_empty_and_dotfile()
 {
     bool ok = true;
 
-    ok = D_TP_CHECK(ename("", dt::test_doc_type::pdf) == "report.pdf")     && ok;  // empty path
-    ok = D_TP_CHECK(ename("out/", dt::test_doc_type::text) == "report.txt") && ok;  // trailing sep
-    ok = D_TP_CHECK(ename(".gitignore", dt::test_doc_type::text) == ".gitignore.txt") && ok; // dot@0 kept
-    ok = D_TP_CHECK(ename("x.", dt::test_doc_type::text) == "x.txt") && ok;         // trailing dot
+    // empty path
+    ok = D_TP_CHECK(ename("", dt::test_doc_type::pdf) == "report.pdf")    && ok;
+    // trailing sep
+    ok = D_TP_CHECK(ename("out/", dt::test_doc_type::text) == "report.txt")
+         && ok;
+    // dot@0 kept
+    ok = D_TP_CHECK(ename(".gitignore", dt::test_doc_type::text)
+                    == ".gitignore.txt") && ok;
+    // trailing dot
+    ok = D_TP_CHECK(ename("x.", dt::test_doc_type::text) == "x.txt") && ok;
 
     return ok;
 }

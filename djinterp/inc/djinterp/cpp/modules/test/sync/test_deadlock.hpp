@@ -82,32 +82,32 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <string>
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // fixed-width integers
 // djinterp core first: defines the D_ENV_LANG_* gates the std block needs
-#include "../../../djinterp.hpp"
+#include "../../../djinterp.hpp"  // framework root
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     // std
-    #include <atomic>
-    #include <chrono>
-    #include <condition_variable>
-    #include <functional>
-    #include <memory>
-    #include <mutex>
-    #include <thread>
-    #include <utility>
-    #include <vector>
+    #include <atomic>              // std::atomic
+    #include <chrono>              // std::chrono::steady_clock
+    #include <condition_variable>  // unused here
+    #include <functional>          // std::function
+    #include <memory>              // std::unique_ptr
+    #include <mutex>               // std::unique_lock, std::mutex
+    #include <thread>              // std::thread
+    #include <utility>             // std::move
+    #include <vector>              // std::vector
 #else
     // std
-    #include <vector>
+    #include <vector>  // std::vector
 #endif
-#include "../../../sync/atomic.hpp"
-#include "../../../sync/condvar.hpp"
-#include "../test_common.hpp"
-#include "../test_object.hpp"
+#include "../../../sync/atomic.hpp"   // unused here
+#include "../../../sync/condvar.hpp"  // portable_condvar
+#include "../test_common.hpp"         // DTestTypeId
+#include "../test_object.hpp"         // basic_test
 
 
 NS_DJINTERP

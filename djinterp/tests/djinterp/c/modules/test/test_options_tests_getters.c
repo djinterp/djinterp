@@ -50,14 +50,16 @@ d_tests_options_get_bool(
     result = D_TEST_CHECK_MSG(_suite,
                               "get_bool_enabled_default",
                               d_test_options_get_bool(config,
-                                                      D_TEST_OPTIONS_ENABLED) == true,
+                                                      D_TEST_OPTIONS_ENABLED)
+                                  == true,
                               "ENABLED default should be true") && result;
 
     // test 2: SKIP default is false
     result = D_TEST_CHECK_MSG(_suite,
                               "get_bool_skip_default",
                               d_test_options_get_bool(config,
-                                                      D_TEST_OPTIONS_SKIP) == false,
+                                                      D_TEST_OPTIONS_SKIP)
+                                  == false,
                               "SKIP default should be false") && result;
 
     // test 3: after override, returns new value
@@ -68,8 +70,10 @@ d_tests_options_get_bool(
     result = D_TEST_CHECK_MSG(_suite,
                               "get_bool_after_set",
                               d_test_options_get_bool(config,
-                                                      D_TEST_OPTIONS_SKIP) == true,
-                              "get_bool should return overridden value") && result;
+                                                      D_TEST_OPTIONS_SKIP)
+                                  == true,
+                              "get_bool should return overridden value")
+             && result;
 
     d_test_options_free(config);
 
@@ -108,23 +112,27 @@ d_tests_options_get_size_t(
     // test 1: TIMEOUT_MS default is 1000
     result = D_TEST_CHECK_MSG(_suite,
                               "get_size_t_timeout_default",
-                              d_test_options_get_size_t(config,
-                                                        D_TEST_OPTIONS_TIMEOUT_MS) == D_TEST_DEFAULT_TIMEOUT,
+                              d_test_options_get_size_t(
+                                  config, D_TEST_OPTIONS_TIMEOUT_MS)
+                                  == D_TEST_DEFAULT_TIMEOUT,
                               "TIMEOUT_MS default should be 1000") && result;
 
     // test 2: MAX_FAILURES default is 0
     result = D_TEST_CHECK_MSG(_suite,
                               "get_size_t_max_failures_default",
-                              d_test_options_get_size_t(config,
-                                                        D_TEST_OPTIONS_MAX_FAILURES) == D_TEST_DEFAULT_MAX_FAILURES,
+                              d_test_options_get_size_t(
+                                  config, D_TEST_OPTIONS_MAX_FAILURES)
+                                  == D_TEST_DEFAULT_MAX_FAILURES,
                               "MAX_FAILURES default should be 0") && result;
 
     // test 3: INDENT_MAX_LEVEL (uint16_t schema) can be read as size_t
     result = D_TEST_CHECK_MSG(_suite,
                               "get_size_t_indent_max_level",
-                              d_test_options_get_size_t(config,
-                                                        D_TEST_OPTIONS_INDENT_MAX_LEVEL) == (size_t)D_TEST_DEFAULT_MAX_INDENT,
-                              "INDENT_MAX_LEVEL should be promotable to size_t") && result;
+                              d_test_options_get_size_t(
+                                  config, D_TEST_OPTIONS_INDENT_MAX_LEVEL)
+                                  == (size_t)D_TEST_DEFAULT_MAX_INDENT,
+                              "INDENT_MAX_LEVEL should be promotable to size_t")
+             && result;
 
     // test 4: after override
     d_test_options_set_size_t(config,
@@ -133,9 +141,10 @@ d_tests_options_get_size_t(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "get_size_t_after_set",
-                              d_test_options_get_size_t(config,
-                                                        D_TEST_OPTIONS_TIMEOUT_MS) == 5000,
-                              "get_size_t should return overridden value") && result;
+                              d_test_options_get_size_t(
+                                  config, D_TEST_OPTIONS_TIMEOUT_MS) == 5000,
+                              "get_size_t should return overridden value")
+             && result;
 
     d_test_options_free(config);
 
@@ -174,7 +183,8 @@ d_tests_options_get_int32(
     result = D_TEST_CHECK_MSG(_suite,
                               "get_int32_priority_default",
                               d_test_options_get_int32(config,
-                                                       D_TEST_OPTIONS_PRIORITY) == 0,
+                                                       D_TEST_OPTIONS_PRIORITY)
+                                  == 0,
                               "PRIORITY default should be 0") && result;
 
     // test 2: after override
@@ -185,15 +195,19 @@ d_tests_options_get_int32(
     result = D_TEST_CHECK_MSG(_suite,
                               "get_int32_after_set",
                               d_test_options_get_int32(config,
-                                                       D_TEST_OPTIONS_PRIORITY) == -42,
-                              "get_int32 should return overridden negative value") && result;
+                                                       D_TEST_OPTIONS_PRIORITY)
+                                  == -42,
+                              "get_int32 should return overridden "
+                              "negative value") && result;
 
     // test 3: returns 0 for non-int32 key (type mismatch)
     result = D_TEST_CHECK_MSG(_suite,
                               "get_int32_type_mismatch",
                               d_test_options_get_int32(config,
-                                                       D_TEST_OPTIONS_ENABLED) == 0,
-                              "get_int32 should return 0 for non-int32 key") && result;
+                                                       D_TEST_OPTIONS_ENABLED)
+                                  == 0,
+                              "get_int32 should return 0 for non-int32 key")
+             && result;
 
     d_test_options_free(config);
 
@@ -231,9 +245,11 @@ d_tests_options_get_uint32(
     // test 1: MESSAGE_FLAGS returns the config->flags value
     result = D_TEST_CHECK_MSG(_suite,
                               "get_uint32_msg_flags",
-                              d_test_options_get_uint32(config,
-                                                        D_TEST_OPTIONS_MESSAGE_FLAGS) == D_TEST_MODE_NORMAL,
-                              "MESSAGE_FLAGS should return the packed flags") && result;
+                              d_test_options_get_uint32(
+                                  config, D_TEST_OPTIONS_MESSAGE_FLAGS)
+                                  == D_TEST_MODE_NORMAL,
+                              "MESSAGE_FLAGS should return the packed flags")
+             && result;
 
     // test 2: after override via set_uint32
     d_test_options_set_uint32(config,
@@ -242,9 +258,11 @@ d_tests_options_get_uint32(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "get_uint32_after_set",
-                              d_test_options_get_uint32(config,
-                                                        D_TEST_OPTIONS_MESSAGE_FLAGS) == D_TEST_MODE_VERBOSE,
-                              "get_uint32 should return overridden value") && result;
+                              d_test_options_get_uint32(
+                                  config, D_TEST_OPTIONS_MESSAGE_FLAGS)
+                                  == D_TEST_MODE_VERBOSE,
+                              "get_uint32 should return overridden value")
+             && result;
 
     d_test_options_free(config);
 
@@ -286,7 +304,8 @@ d_tests_options_get_string(
     result = D_TEST_CHECK_MSG(_suite,
                               "get_string_indent_not_null",
                               indent != NULL,
-                              "Default indent string should not be NULL") && result;
+                              "Default indent string should not be NULL")
+             && result;
 
     // the string's value, when there is one
     if (indent)
@@ -295,7 +314,8 @@ d_tests_options_get_string(
                                   "get_string_indent_value",
                                   d_strcasecmp(indent,
                                                D_TEST_DEFAULT_INDENT) == 0,
-                                  "Default indent string should match default") && result;
+                                  "Default indent string should match default")
+                 && result;
     }
 
     // test 2: after override
@@ -314,8 +334,10 @@ d_tests_options_get_string(
     result = D_TEST_CHECK_MSG(_suite,
                               "get_string_type_mismatch",
                               d_test_options_get_string(config,
-                                                        D_TEST_OPTIONS_ENABLED) == NULL,
-                              "get_string should return NULL for non-string key") && result;
+                                                        D_TEST_OPTIONS_ENABLED)
+                                  == NULL,
+                              "get_string should return NULL for "
+                              "non-string key") && result;
 
     d_test_options_free(config);
 
@@ -357,7 +379,8 @@ d_tests_options_get_ptr(
     result = D_TEST_CHECK_MSG(_suite,
                               "get_ptr_indent_default",
                               ptr != NULL,
-                              "Default indent ptr should not be NULL") && result;
+                              "Default indent ptr should not be NULL")
+             && result;
 
     // test 2: after override with arbitrary pointer
     d_test_options_set_ptr(config,
@@ -369,7 +392,8 @@ d_tests_options_get_ptr(
     result = D_TEST_CHECK_MSG(_suite,
                               "get_ptr_after_set",
                               ptr == &dummy,
-                              "get_ptr should return overridden pointer") && result;
+                              "get_ptr should return overridden pointer")
+             && result;
 
     d_test_options_free(config);
 
@@ -399,36 +423,45 @@ d_tests_options_get_null_config(
     result = D_TEST_CHECK_MSG(_suite,
                               "get_null_bool_enabled",
                               d_test_options_get_bool(NULL,
-                                                      D_TEST_OPTIONS_ENABLED) == true,
-                              "get_bool(NULL) for ENABLED should return true") && result;
+                                                      D_TEST_OPTIONS_ENABLED)
+                                  == true,
+                              "get_bool(NULL) for ENABLED should return true")
+             && result;
 
     // test 2: get_bool NULL returns schema default for SKIP
     result = D_TEST_CHECK_MSG(_suite,
                               "get_null_bool_skip",
                               d_test_options_get_bool(NULL,
-                                                      D_TEST_OPTIONS_SKIP) == false,
-                              "get_bool(NULL) for SKIP should return false") && result;
+                                                      D_TEST_OPTIONS_SKIP)
+                                  == false,
+                              "get_bool(NULL) for SKIP should return false")
+             && result;
 
     // test 3: get_size_t NULL returns schema default
     result = D_TEST_CHECK_MSG(_suite,
                               "get_null_size_t_timeout",
-                              d_test_options_get_size_t(NULL,
-                                                        D_TEST_OPTIONS_TIMEOUT_MS) == D_TEST_DEFAULT_TIMEOUT,
-                              "get_size_t(NULL) for TIMEOUT should return default") && result;
+                              d_test_options_get_size_t(
+                                  NULL, D_TEST_OPTIONS_TIMEOUT_MS)
+                                  == D_TEST_DEFAULT_TIMEOUT,
+                              "get_size_t(NULL) for TIMEOUT should "
+                              "return default") && result;
 
     // test 4: get_int32 NULL returns schema default
     result = D_TEST_CHECK_MSG(_suite,
                               "get_null_int32_priority",
                               d_test_options_get_int32(NULL,
-                                                       D_TEST_OPTIONS_PRIORITY) == 0,
-                              "get_int32(NULL) for PRIORITY should return 0") && result;
+                                                       D_TEST_OPTIONS_PRIORITY)
+                                  == 0,
+                              "get_int32(NULL) for PRIORITY should return 0")
+             && result;
 
     // test 5: get_string NULL returns schema default
     result = D_TEST_CHECK_MSG(_suite,
                               "get_null_string_indent",
-                              d_test_options_get_string(NULL,
-                                                        D_TEST_OPTIONS_INDENT_STR) != NULL,
-                              "get_string(NULL) for INDENT_STR should return default") && result;
+                              d_test_options_get_string(
+                                  NULL, D_TEST_OPTIONS_INDENT_STR) != NULL,
+                              "get_string(NULL) for INDENT_STR should "
+                              "return default") && result;
 
     return result;
 }

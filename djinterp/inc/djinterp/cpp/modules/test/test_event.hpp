@@ -104,13 +104,17 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <tuple>
+#include <cstddef>  // std::size_t
+#include <tuple>    // unused here
 // djinterp
-#include "../../djinterp.hpp"      // framework root
-#include "../../event/event_common.hpp"   // verdict, event_traits, D_EVENT[_EMPTY]
-#include "./test_common.hpp"         // test_status (status-change payload),
-                                     // DTestMetadata alias (basic_test below)
+#include "../../djinterp.hpp"                          // framework root
+#include "../../event/event_common.hpp"                // verdict, event_traits,
+                                                       // D_EVENT[_EMPTY]
+#include "./test_common.hpp"                           // test_status
+                                                       // (status-change
+                                                       // payload),
+                                                       // DTestMetadata alias
+                                                       // (basic_test below)
 #include "../../../c/modules/test/test_event_names.h"  // the twelve names
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t

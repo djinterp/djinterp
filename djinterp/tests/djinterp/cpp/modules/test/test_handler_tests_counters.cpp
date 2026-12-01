@@ -16,7 +16,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_handler_tests.hpp"
+#include "test_handler_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING

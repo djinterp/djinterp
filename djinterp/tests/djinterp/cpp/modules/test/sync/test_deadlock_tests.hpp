@@ -35,8 +35,9 @@
 *   C++17 elides with no constructor required - and that needs a configuring
 *   constructor to exist.
 *
-*   Exact substitution, part 1, in inc/djinterp/cpp/modules/test/sync/test_deadlock.hpp,
-*   in class deadlock_watchdog, added to the public section:
+*   Exact substitution, part 1, in
+*   inc/djinterp/cpp/modules/test/sync/test_deadlock.hpp, in class
+*   deadlock_watchdog, added to the public section:
 *
 *   +   template<typename _Rep, typename _Period>
 *   +   explicit deadlock_watchdog(
@@ -93,20 +94,21 @@
 #define DJINTERP_TESTS_TEST_DEADLOCK_TESTS_ 1
 
 // std
-#include <atomic>
-#include <chrono>
-#include <cstdio>
-#include <string>
-#include <thread>
-#include <vector>
+#include <atomic>  // unused here
+#include <chrono>  // std::chrono::milliseconds
+#include <cstdio>  // std::printf
+#include <string>  // unused here
+#include <thread>  // std::this_thread::sleep_for
+#include <vector>  // unused here
 // djinterp
 // - (part 1) mode-gated includes ------------------------------------------
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../../inc/djinterp/cpp/modules/test/sync/test_deadlock.hpp"                      // the header under test (normal)
+#include "../../../../../../inc/djinterp/cpp/modules/test/sync/test_deadlock.hpp"  // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"        // module_spec + run_module (spec)
+#include "djinterp/cpp/modules/test/test_defaults.hpp"  // module_spec +
+                                                        // run_module (spec)
 #endif
 
 
@@ -344,8 +346,8 @@ dt::module_spec deadlock_spec()
                 "the fire path.",
                 {
                     { "tests_dwatchdog_default_construct",
-                      "a fresh watchdog is unarmed, unfired, and not requesting "
-                      "stop.",
+                      "a fresh watchdog is unarmed, unfired, and not "
+                      "requesting stop.",
                       &tests_dwatchdog_default_construct },
                     { "tests_dwatchdog_set_timeout_records",
                       "set_timeout is echoed into the report's configured "
@@ -380,11 +382,12 @@ dt::module_spec deadlock_spec()
                       "under test.",
                       &tests_dwatchdog_fire_sets_stop_requested },
                     { "tests_dwatchdog_fire_invokes_callback",
-                      "the on-fire callback runs exactly once when the watchdog "
-                      "fires.",
+                      "the on-fire callback runs exactly once when the "
+                      "watchdog fires.",
                       &tests_dwatchdog_fire_invokes_callback },
                     { "tests_dwatchdog_description_in_event",
-                      "a configured description is carried into the fire event.",
+                      "a configured description is carried into "
+                      "the fire event.",
                       &tests_dwatchdog_description_in_event },
                     { "tests_dwatchdog_default_description",
                       "with no description set the event carries a non-empty "
@@ -479,7 +482,8 @@ dt::module_spec deadlock_spec()
                       "watchdog unfired.",
                       &tests_dscoped_no_fire_when_prompt },
                     { "tests_dscoped_sets_timeout",
-                      "the scope's timeout argument is applied to the watchdog.",
+                      "the scope's timeout argument is applied to "
+                      "the watchdog.",
                       &tests_dscoped_sets_timeout },
                     { "tests_dscoped_fire_inside_scope",
                       "a scope that outlives its deadline records a fire.",
@@ -497,7 +501,8 @@ dt::module_spec deadlock_spec()
                       "given timeout.",
                       &tests_dfactory_make_deadlock_watchdog },
                     { "tests_dfactory_make_with_description",
-                      "the factory's description reaches a recorded fire event.",
+                      "the factory's description reaches a "
+                      "recorded fire event.",
                       &tests_dfactory_make_with_description },
                 }
             },

@@ -12,11 +12,11 @@
 *******************************************************************************/
 
 // std
-#include <atomic>
-#include <chrono>
-#include <string>
+#include <atomic>  // std::memory_order_acquire
+#include <chrono>  // std::chrono::seconds
+#include <string>  // std::string
 // djinterp
-#include "test_thread_tests.hpp"
+#include "test_thread_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

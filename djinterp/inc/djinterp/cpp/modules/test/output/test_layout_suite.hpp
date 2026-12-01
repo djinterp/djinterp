@@ -75,16 +75,18 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <string>
-#include <utility>
-#include <vector>
+#include <string>   // std::string
+#include <utility>  // std::pair
+#include <vector>   // unused here
 // djinterp
-#include "../../../djinterp.hpp"
+#include "../../../djinterp.hpp"                        // framework root
 #include "../../../util/document/report_surfaces.hpp"   // the three surfaces
-#include "../../../util/document/report_dialect.hpp"    // DReportOp + combinators
-#include "../../../util/document/layout/layout_parse.hpp"      // the block-DSL surface
-#include "./test_report_runner.hpp"                       // report_builder, D_CHECK_EQ
-#include "./test_layout.hpp"                              // render_report_layout
+#include "../../../util/document/report_dialect.hpp"    // DReportOp +
+                                                        // combinators
+#include "../../../util/document/layout/layout_parse.hpp"  // the block-DSL surface
+#include "./test_report_runner.hpp"                     // report_builder,
+                                                        // D_CHECK_EQ
+#include "./test_layout.hpp"                            // render_report_layout
 
 
 NS_DJINTERP
@@ -150,7 +152,8 @@ D_NODISCARD inline std::string report_dsl_source()
 D_NODISCARD inline DLayoutDoc<DReportOp> build_via_combinator()
 {
     return body({
-        cover({ std::pair<std::string, std::string>("subtitle", "nightly build"),
+        cover(
+            { std::pair<std::string, std::string>("subtitle", "nightly build"),
                 std::pair<std::string, std::string>("author",   "teer") }),
         clearpage(),
         toc(),
@@ -169,7 +172,8 @@ D_NODISCARD inline DLayoutDoc<DReportOp> build_via_cursor()
 {
     DReportDocument _doc;
 
-    _doc.cover({ std::pair<std::string, std::string>("subtitle", "nightly build"),
+    _doc.cover(
+        { std::pair<std::string, std::string>("subtitle", "nightly build"),
                  std::pair<std::string, std::string>("author",   "teer") })
         .clearpage()
         .toc()
@@ -195,8 +199,10 @@ D_NODISCARD inline DLayoutDoc<DReportOp> build_via_spec()
 {
     DDocumentSpec _doc = {
         {
-            DCoverSpec{ { std::pair<std::string, std::string>("subtitle", "nightly build"),
-                          std::pair<std::string, std::string>("author",   "teer") } },
+            DCoverSpec{ { std::pair<std::string, std::string>("subtitle",
+                                                              "nightly build"),
+                          std::pair<std::string, std::string>("author",
+                                                              "teer") } },
             DBreakSpec{},
             DTocSpec{},
             DBreakSpec{},
@@ -225,17 +231,20 @@ D_NODISCARD inline bool surfaces_equivalent()
             if (_ref.key == "intro.body")
             {
                 return just(DRenderAction([](DDocumentRenderer& _r)
-                    { _r.paragraph(std::string("intro prose"), DDocAttributes()); }));
+                    { _r.paragraph(std::string("intro prose"),
+                                   DDocAttributes()); }));
             }
             if (_ref.key == "intro.motivation")
             {
                 return just(DRenderAction([](DDocumentRenderer& _r)
-                    { _r.paragraph(std::string("motivation prose"), DDocAttributes()); }));
+                    { _r.paragraph(std::string("motivation prose"),
+                                   DDocAttributes()); }));
             }
             if (_ref.key == "results.table")
             {
                 return just(DRenderAction([](DDocumentRenderer& _r)
-                    { _r.paragraph(std::string("<table>"), DDocAttributes()); }));
+                    { _r.paragraph(std::string("<table>"), DDocAttributes());
+                    }));
             }
             return nothing<DRenderAction>();
         };
@@ -294,7 +303,8 @@ D_NODISCARD inline std::string demo_render()
 {
     // structure (combinator surface) - nests by value
     DLayoutDoc<DReportOp> _doc = body({
-        cover({ std::pair<std::string, std::string>("subtitle", "nightly build"),
+        cover(
+            { std::pair<std::string, std::string>("subtitle", "nightly build"),
                 std::pair<std::string, std::string>("author",   "teer") }),
         clearpage(),
         toc(),
@@ -343,8 +353,10 @@ D_NODISCARD inline std::string demo_render()
                     [](DDocumentRenderer& _r)
                     {
                         _r.begin_table(DDocAttributes());
-                        _r.table_column(std::string("Metric"), DDocAttributes());
-                        _r.table_column(std::string("Value"),  DDocAttributes());
+                        _r.table_column(std::string("Metric"),
+                                        DDocAttributes());
+                        _r.table_column(std::string("Value"),
+                                        DDocAttributes());
                         _r.begin_row(DDocAttributes());
                         _r.cell(std::string("Assertions"), DDocAttributes());
                         _r.cell(std::string("412/412"),    DDocAttributes());

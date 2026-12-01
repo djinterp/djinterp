@@ -25,8 +25,8 @@
 * delivery.  Apply the substitution below, then build with
 * -DD_HS_FACTORY_RETURNABLE=1 to enable the block.
 *
-*   Exact substitution, in inc/djinterp/cpp/modules/test/sync/test_stress.hpp, after the
-*   deleted-copy lines of each class:
+*   Exact substitution, in inc/djinterp/cpp/modules/test/sync/test_stress.hpp,
+*   after the deleted-copy lines of each class:
 *
 *       DStressRunner(const DStressRunner&)            = delete;
 *       DStressRunner& operator=(const DStressRunner&) = delete;
@@ -68,20 +68,21 @@
 #define DJINTERP_TESTS_TEST_STRESS_TESTS_ 1
 
 // std
-#include <atomic>
-#include <chrono>
-#include <cstdio>
-#include <string>
-#include <thread>
-#include <vector>
+#include <atomic>  // std::atomic, std::memory_order_relaxed
+#include <chrono>  // std::chrono::milliseconds
+#include <cstdio>  // std::printf
+#include <string>  // unused here
+#include <thread>  // unused here
+#include <vector>  // unused here
 // djinterp
 // - (part 1) mode-gated includes ------------------------------------------
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../../inc/djinterp/cpp/modules/test/sync/test_stress.hpp"                        // the header under test (normal)
+#include "../../../../../../inc/djinterp/cpp/modules/test/sync/test_stress.hpp"  // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"        // module_spec + run_module (spec)
+#include "djinterp/cpp/modules/test/test_defaults.hpp"  // module_spec +
+                                                        // run_module (spec)
 #endif
 
 
@@ -179,7 +180,8 @@ dt::DStressRunner::operation_fn hs_throw_op()
 
 // hs_timed_span
 //   fixture: a short but non-trivial wall-clock window for DTimedStress.
-inline std::chrono::milliseconds hs_timed_span() { return std::chrono::milliseconds(60); }
+inline std::chrono::milliseconds hs_timed_span() {
+    return std::chrono::milliseconds(60); }
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
@@ -305,8 +307,8 @@ dt::module_spec stress_spec()
                 "lowering into a test object.",
                 {
                     { "tests_sreport_defaults",
-                      "a default stress report has zero ops, empty vectors, and "
-                      "zero wall clock.",
+                      "a default stress report has zero ops, empty vectors, "
+                      "and zero wall clock.",
                       &tests_sreport_defaults },
                     { "tests_sreport_success_follows_underlying",
                       "success() mirrors the underlying concurrent run report.",
@@ -321,7 +323,8 @@ dt::module_spec stress_spec()
                       "a successful report lowers to a passing test object.",
                       &tests_sreport_to_test_object_success },
                     { "tests_sreport_to_test_object_failure",
-                      "a failed underlying run lowers to a failing test object.",
+                      "a failed underlying run lowers to a failing "
+                      "test object.",
                       &tests_sreport_to_test_object_failure },
                     { "tests_sreport_to_test_object_custom_name",
                       "the supplied name reaches the object's metadata.",
@@ -389,7 +392,8 @@ dt::module_spec stress_spec()
                       "running without an operation does no work.",
                       &tests_stimed_run_without_operation },
                     { "tests_stimed_run_performs_work",
-                      "the operation runs repeatedly for the configured window.",
+                      "the operation runs repeatedly for the "
+                      "configured window.",
                       &tests_stimed_run_performs_work },
                     { "tests_stimed_run_respects_duration",
                       "the run lasts at least the configured duration.",
@@ -410,7 +414,8 @@ dt::module_spec stress_spec()
                 "the stress_op descriptor: name, weight, and action.",
                 {
                     { "tests_sop_default_construct",
-                      "a default op has an empty name, weight 1, and no action.",
+                      "a default op has an empty name, weight 1, "
+                      "and no action.",
                       &tests_sop_default_construct },
                     { "tests_sop_value_construct",
                       "the value ctor records name, weight, and action.",
@@ -431,7 +436,8 @@ dt::module_spec stress_spec()
                       "a fresh chaos runner has an empty op menu.",
                       &tests_schaos_defaults },
                     { "tests_schaos_add_op_named",
-                      "the named add_op overload appends with the given weight.",
+                      "the named add_op overload appends with the "
+                      "given weight.",
                       &tests_schaos_add_op_named },
                     { "tests_schaos_add_op_anonymous",
                       "the anonymous add_op overload appends a default-named "

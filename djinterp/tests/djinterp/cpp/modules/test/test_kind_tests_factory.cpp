@@ -8,11 +8,11 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // std
-#include <cstdint>
-#include <string>
-#include <type_traits>
+#include <cstdint>      // INT32_MAX
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
 // djinterp
-#include "test_kind_tests.hpp"
+#include "test_kind_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -29,7 +29,8 @@ using namespace ::djinterp::test;
 namespace
 {
     constexpr test_kind k_made      = make_test_kind(5, "made", 1, true);
-    constexpr test_kind k_made_full = make_test_kind(6, "full", 2, false, nullptr);
+    constexpr test_kind k_made_full = make_test_kind(6, "full", 2, false,
+                                                     nullptr);
 }
 static_assert(k_made.id == 5,                  "");
 static_assert(k_made.rank == 1,                "");

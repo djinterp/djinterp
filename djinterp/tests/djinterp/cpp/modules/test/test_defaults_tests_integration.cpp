@@ -36,7 +36,7 @@
 *******************************************************************************/
 
 // djinterp
-#include "test_defaults_tests.hpp"
+#include "test_defaults_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -53,7 +53,8 @@ namespace
         bool (*_fn)()
     )
     {
-        dt::test_spec s; s.name = _name; s.descriptor = "d"; s.fn = _fn; return s;
+        dt::test_spec s; s.name = _name; s.descriptor = "d"; s.fn = _fn;
+        return s;
     }
 
     // the canonical fixture: module M, block B1 = {ok(pass), bad(fail)},
@@ -119,8 +120,8 @@ bool tests_integration_tree_shape()
     bool ok = true;
     dt::DEnrichedTree t = dt::build_enriched_tree("S", "sd", fixture_module());
 
-    // structural: 1 suite + 1 module + 2 blocks + 3 units + 3 test_fn leaves = 10
-    // typed nodes (the walk also carries a root holder, so size() == 11).
+    // structural: 1 suite + 1 module + 2 blocks + 3 units + 3 test_fn leaves =
+    // 10 typed nodes (the walk also carries a root holder, so size() == 11).
     const std::size_t logical =
         count_kind(t, dt::D_TEST_KIND_TEST_SUITE)  +
         count_kind(t, dt::D_TEST_KIND_TEST_MODULE) +
@@ -128,10 +129,12 @@ bool tests_integration_tree_shape()
         count_kind(t, dt::D_TEST_KIND_UNIT_TEST)   +
         count_kind(t, dt::D_TEST_KIND_TEST_FN);
     ok = D_TD_CHECK(logical == 10)             && ok;
-    ok = D_TD_CHECK(iterated(t) == t.size())   && ok;   // the walk spans the whole tree
+    // the walk spans the whole tree
+    ok = D_TD_CHECK(iterated(t) == t.size())   && ok;
     ok = D_TD_CHECK(t.count_passed() == 2)     && ok;   // ok, ok2
     ok = D_TD_CHECK(t.count_failed() == 1)     && ok;   // bad
-    ok = D_TD_CHECK(t.count_passed() + t.count_failed() == 3) && ok;  // all leaves
+    // all leaves
+    ok = D_TD_CHECK(t.count_passed() + t.count_failed() == 3) && ok;
 
     return ok;
 }
@@ -158,7 +161,8 @@ bool tests_integration_tree_kinds()
 bool tests_integration_tree_all_pass()
 {
     bool ok = true;
-    dt::DEnrichedTree t = dt::build_enriched_tree("S", "sd", uniform_module("M", 4, true));
+    dt::DEnrichedTree t = dt::build_enriched_tree("S", "sd",
+                                                  uniform_module("M", 4, true));
 
     ok = D_TD_CHECK(t.count_passed() == 4) && ok;
     ok = D_TD_CHECK(t.count_failed() == 0) && ok;
@@ -176,7 +180,8 @@ bool tests_integration_tree_all_pass()
 bool tests_integration_tree_all_fail()
 {
     bool ok = true;
-    dt::DEnrichedTree t = dt::build_enriched_tree("S", "sd", uniform_module("M", 3, false));
+    dt::DEnrichedTree t = dt::build_enriched_tree(
+        "S", "sd", uniform_module("M", 3, false));
 
     ok = D_TD_CHECK(t.count_passed() == 0) && ok;
     ok = D_TD_CHECK(t.count_failed() == 3) && ok;
@@ -214,7 +219,7 @@ bool tests_integration_drive_report()
     dt::module_spec m = fixture_module();        // M: B1={ok,bad}, B2={ok2}
 
     dt::report_builder rb;
-    rb.set_console(false);                        // inspect the model, not stdout
+    rb.set_console(false);  // inspect the model, not stdout
     dt::drive_report(rb, m);
 
     const dt::test_report& rep = rb.report();
@@ -223,7 +228,8 @@ bool tests_integration_drive_report()
     {
         const dt::report_module& mod = rep.modules[0];
         ok = D_TD_CHECK(mod.name == "M")          && ok;
-        ok = D_TD_CHECK(mod.units.size() == 2)    && ok;   // one unit per block, of two
+        // one unit per block, of two
+        ok = D_TD_CHECK(mod.units.size() == 2)    && ok;
         ok = D_TD_CHECK(mod.total_checks()  == 3) && ok;   // one check per test
         ok = D_TD_CHECK(mod.passed_checks() == 2) && ok;   // ok, ok2
         ok = D_TD_CHECK(mod.failed_checks() == 1) && ok;   // bad
@@ -241,7 +247,8 @@ bool tests_integration_drive_report()
 bool tests_integration_drive_report_events()
 {
     bool ok = true;
-    dt::module_spec m = uniform_module("M", 2, true);   // 1 block "blk", 2 passing tests
+    // 1 block "blk", 2 passing tests
+    dt::module_spec m = uniform_module("M", 2, true);
 
     dt::report_builder rb;
     rb.set_console(false);
@@ -253,18 +260,21 @@ bool tests_integration_drive_report_events()
     {
         const dt::report_module& mod = rep.modules[0];
         ok = D_TD_CHECK(mod.name == "M")        && ok;
-        ok = D_TD_CHECK(mod.units.size() == 1)  && ok;    // one block -> one unit
+        ok = D_TD_CHECK(mod.units.size() == 1)  && ok;  // one block -> one unit
         if (mod.units.size() == 1)
         {
             const dt::report_unit& u = mod.units[0];
             ok = D_TD_CHECK(u.name == "blk")        && ok;
-            ok = D_TD_CHECK(u.checks.size() == 2)   && ok;   // both tests under the block
+            // both tests under the block
+            ok = D_TD_CHECK(u.checks.size() == 2)   && ok;
             if (u.checks.size() == 2)
             {
                 ok = D_TD_CHECK(u.checks[0].description == "d") && ok;
                 ok = D_TD_CHECK(u.checks[1].description == "d") && ok;
-                ok = D_TD_CHECK(u.checks[0].status == dt::test_status::passed) && ok;
-                ok = D_TD_CHECK(u.checks[1].status == dt::test_status::passed) && ok;
+                ok = D_TD_CHECK(u.checks[0].status == dt::test_status::passed)
+                     && ok;
+                ok = D_TD_CHECK(u.checks[1].status == dt::test_status::passed)
+                     && ok;
             }
         }
     }
@@ -291,7 +301,8 @@ bool tests_integration_run_module_fail()
 {
     bool ok = true;
 
-    int code = dt::run_module(fixture_module(), "title", "subtitle");   // has 1 fail
+    // has 1 fail
+    int code = dt::run_module(fixture_module(), "title", "subtitle");
     ok = D_TD_CHECK(code == 1) && ok;
 
     return ok;
