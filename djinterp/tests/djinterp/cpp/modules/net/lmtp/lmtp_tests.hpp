@@ -3,15 +3,15 @@
 *
 * Tests of the LMTP C++ facade, net/lmtp/lmtp.hpp: its options and names,
 * its client and server together over loopback TCP and a unix-domain
-* socket, its guards, a scripted server that hangs up partway through the
-* final replies, and a real LMTP server where the environment names one.
+* socket, its guards, and a scripted server that hangs up partway through
+* the final replies; a real LMTP server is lmtp_live_tests.hpp's.
 * It is empty without a 64-bit integer type, as lmtp.hpp is.
 *
 *
 * path:      /tests/djinterp/cpp/modules/net/lmtp/lmtp_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_LMTP_LMTP_TESTS_HPP
@@ -36,7 +36,6 @@ bool tests_lmtp_hang_up();
 #if (D_MOVE_ENABLED == 1)
 bool tests_lmtp_moves();
 #endif  // D_MOVE_ENABLED
-bool tests_lmtp_live();
 bool tests_lmtp_run_all();
 
 NS_END  // testing

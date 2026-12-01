@@ -10,20 +10,22 @@
 * LHLO, EHLO and HELO refused, 503, a verdict for each recipient or one for
 * all (lmtp_tests_server.c); the client and the server together over
 * loopback TCP and a unix-domain socket, and an LMTP client against an SMTP
-* server (lmtp_tests_loopback.c); a real LMTP server the environment
-* names, such as Dovecot's (lmtp_tests_live.c); what they share
-* (lmtp_tests_support.c); and the section (lmtp_tests.c).
+* server (lmtp_tests_loopback.c); what they share (lmtp_tests_support.c);
+* and the section (lmtp_tests.c). A real LMTP server the environment
+* names, such as Dovecot's, is a program of its own, c_net_lmtp_live_tests,
+* with a section of its own (lmtp_tests_live.c).
 *   The loopback tests need a TCP backend, and the unix-domain one a
-* platform that has them; the live one, a server named in
-* DJINTERP_TEST_LMTP_SOCKET, or DJINTERP_TEST_LMTP_HOST and _PORT, with
-* DJINTERP_TEST_LMTP_ACCEPTS naming a mailbox that takes mail. Without them
-* they pass as skipped.
+* platform that has them; without them they pass as skipped. The live
+* program needs a server named in DJINTERP_TEST_LMTP_SOCKET, or
+* DJINTERP_TEST_LMTP_HOST and _PORT, with DJINTERP_TEST_LMTP_ACCEPTS naming
+* a mailbox that takes mail, and fails without one: it is labelled
+* needs-server, which a run without servers leaves out.
 *
 *
 * path:      /tests/djinterp/c/modules/net/lmtp/lmtp_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 
 /*
@@ -200,8 +202,12 @@ bool d_tests_lmtp_loopback_smtp_server(
 
 // 2.4    Against a real server
 //------------------------------------------------------------------------------
-// lmtp_tests_live.c
+// lmtp_tests_live.c - the test, and its program's section, which opens the
+// lmtp module and runs it: c_net_lmtp_live_tests, labelled needs-server
 bool d_tests_lmtp_live(
+    struct dj_test_suite* _suite
+);
+bool d_tests_lmtp_live_section(
     struct dj_test_suite* _suite
 );
 

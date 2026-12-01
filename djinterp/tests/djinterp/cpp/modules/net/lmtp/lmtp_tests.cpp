@@ -7,11 +7,9 @@
 * RCPT and some after the data, and recording the rest under a lock; the
 * tests connect as clients and check each recipient's final reply against
 * what the handlers did. A scripted connection hangs up partway through the
-* final replies, for last_report(). The live test speaks to a real LMTP
-* server, as the C suite's does, where DJINTERP_TEST_LMTP_SOCKET, or
-* DJINTERP_TEST_LMTP_HOST and _PORT, name one and DJINTERP_TEST_LMTP_ACCEPTS
-* a mailbox that takes mail (with _REFUSES and _FULL as the C suite takes
-* them); without them it passes, saying it skipped.
+* final replies, for last_report(). None needs a server: the test against
+* a real one is a program of its own, cpp_net_lmtp_live_tests, labelled
+* needs-server (lmtp_live_tests.cpp).
 *   The suite runs from C++98; connect() and the moves are checked from
 * C++11. Link the SMTP kernel's C sources, smtp.cpp, lmtp.cpp,
 * net_common.c, tcp.c, the TLS kernel and its OpenSSL-family engine,
@@ -21,7 +19,7 @@
 * path:      /tests/djinterp/cpp/modules/net/lmtp/lmtp_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 #include "./lmtp_tests.hpp"  // corresponding header
 
@@ -31,7 +29,7 @@
 // std
 #include <cstddef>  // std::size_t
 #include <cstdio>   // std::printf, std::snprintf
-#include <cstdlib>  // std::free, std::getenv, std::strtoul
+#include <cstdlib>  // std::free, std::getenv
 #include <cstring>  // std::memcpy
 #include <ctime>    // std::time, std::clock
 #include <string>   // std::string
@@ -952,130 +950,6 @@ bool tests_lmtp_moves()
 #endif  // D_MOVE_ENABLED
 
 /*
-tests_lmtp_live
-  Tests the following, against each server the environment names:
-  - an LMTP session to a real server: the mailbox that takes mail is
-    delivered to; one unknown is refused at RCPT; one full is refused
-    after the data, while the first is delivered
-*/
-bool tests_lmtp_live()
-{
-    const std::string accepts = internal::setting("DJINTERP_TEST_LMTP_ACCEPTS");
-    const std::string refuses = internal::setting("DJINTERP_TEST_LMTP_REFUSES");
-    const std::string full    = internal::setting("DJINTERP_TEST_LMTP_FULL");
-    const std::string path    = internal::setting("DJINTERP_TEST_LMTP_SOCKET");
-    const std::string host    = internal::setting("DJINTERP_TEST_LMTP_HOST");
-    const std::string port    = internal::setting("DJINTERP_TEST_LMTP_PORT");
-    std::vector<lmtp::client_options> servers;
-
-    // a socket, and a host and port, each a server to try
-    if (!path.empty())
-    {
-        lmtp::client_options options;
-
-        options.host  = path;
-        options.local = true;
-        servers.push_back(options);
-    }
-
-    if ( (!host.empty()) &&
-         (!port.empty()) )
-    {
-        lmtp::client_options options;
-
-        options.host = host;
-        options.port = static_cast<unsigned int>(std::strtoul(port.c_str(),
-                                                              D_NULLPTR,
-                                                              10));
-        servers.push_back(options);
-    }
-
-    // nothing named: the run says it skipped
-    if ( (accepts.empty()) ||
-         (servers.empty()) )
-    {
-        std::printf("    skipped: DJINTERP_TEST_LMTP_ACCEPTS, and a socket "
-                    "or a host and port, name no server\n");
-
-        return true;
-    }
-
-    lmtp::envelope envelope;
-
-    envelope.sender = "djinterp-tests@example.org";
-    envelope.recipients.push_back(accepts);
-
-    const std::size_t refused_at = (refuses.empty())
-                                       ? 3u
-                                       : envelope.recipients.size();
-
-    if (!refuses.empty())
-    {
-        envelope.recipients.push_back(refuses);
-    }
-
-    const std::size_t full_at = (full.empty())
-                                    ? 3u
-                                    : envelope.recipients.size();
-
-    if (!full.empty())
-    {
-        envelope.recipients.push_back(full);
-    }
-
-    bool result = true;
-
-    // one session to each server named
-    for (std::size_t i = 0u; i < servers.size(); ++i)
-    {
-        const lmtp::report_result sent =
-            lmtp::send(servers[i],
-                       lmtp::credentials(),
-                       envelope,
-                       "From: djinterp-tests@example.org\r\n"
-                       "Subject: djinterp's C++ LMTP test\r\n\r\n"
-                       "Delivered by cpp_net_lmtp_tests.\r\n");
-
-        result = internal::check( (sent.has_value())                    &&
-                                  (sent->deliveries[0].code / 100u == 2u),
-                                  "the mailbox that takes mail took it") &&
-                 result;
-
-        // the rest needs the report
-        if (!sent.has_value())
-        {
-            std::printf("    live: failure %d, reply %u\n",
-                        static_cast<int>(sent.error().code),
-                        sent.error().server_reply.code);
-
-            continue;
-        }
-
-        if (refused_at < envelope.recipients.size())
-        {
-            result = internal::check(
-                         (sent->recipients[refused_at].code / 100u == 5u) &&
-                         (sent->deliveries[refused_at].code == 0u),
-                         "the unknown mailbox is refused at RCPT") && result;
-        }
-
-        if (full_at < envelope.recipients.size())
-        {
-            const unsigned int last = sent->deliveries[full_at].code;
-
-            result = internal::check(
-                         (sent->recipients[full_at].code / 100u == 2u) &&
-                         ( (last / 100u == 4u) ||
-                           (last / 100u == 5u) ),
-                         "the full mailbox is refused after the data, "
-                         "alone") && result;
-        }
-    }
-
-    return result;
-}
-
-/*
 tests_lmtp_run_all
   Runs every test, reporting each, and the tally.
 */
@@ -1097,7 +971,6 @@ bool tests_lmtp_run_all()
 #if (D_MOVE_ENABLED == 1)
         { "moves",              tests_lmtp_moves },
 #endif  // D_MOVE_ENABLED
-        { "a real server",      tests_lmtp_live },
     };
     bool all = true;
 

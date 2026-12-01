@@ -2,13 +2,15 @@
 * djinterp [c][net]                                                 lmtp_tests.c
 *
 * The section of net's LMTP tests: one DTest module, lmtp, with a test for
-* each case, in the order they build on each other.
+* each case, in the order they build on each other. None needs a server:
+* the test against a real one is a program of its own, c_net_lmtp_live_tests,
+* labelled needs-server (lmtp_tests_live.c).
 *
 *
 * path:      /tests/djinterp/c/modules/net/lmtp/lmtp_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 #include "./lmtp_tests.h"  // the suite
 #include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
@@ -37,8 +39,7 @@ static const struct dj_tests_lmtp_case CASES[] =
     { "server, SMTP's",             d_tests_lmtp_server_smtp },
     { "loopback, TCP",              d_tests_lmtp_loopback_tcp },
     { "loopback, unix-domain",      d_tests_lmtp_loopback_unix },
-    { "loopback, an SMTP server",   d_tests_lmtp_loopback_smtp_server },
-    { "a real server",              d_tests_lmtp_live }
+    { "loopback, an SMTP server",   d_tests_lmtp_loopback_smtp_server }
 };
 
 /*
@@ -55,8 +56,7 @@ bool d_tests_lmtp(
     (void)d_test_suite_module(_suite, "lmtp");
     (void)d_test_suite_describe(_suite,
                                 "LMTP's client and server, over a scripted "
-                                "peer, loopback, and a real server where one "
-                                "is named");
+                                "peer and loopback");
 
     // each case in order, in a test of its own
     for (size_t i = 0; i < sizeof(CASES) / sizeof(CASES[0]); ++i)

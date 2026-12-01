@@ -9,14 +9,17 @@
 * DJINTERP_TEST_LMTP_HOST and _PORT a server over TCP; DJINTERP_TEST_LMTP_
 * ACCEPTS the mailbox that takes mail, _REFUSES the one refused at RCPT, and
 * _FULL the one refused after the data, each an address as RCPT gives it,
-* local-part@domain. Without a server and ACCEPTS the test is skipped, as
-* on CI.
+* local-part@domain; scripts/ci/lmtp_up.sh starts Dovecot so and prints
+* them. Without a server and ACCEPTS the test fails: it is a program of its
+* own, c_net_lmtp_live_tests, labelled needs-server, which a run without
+* servers leaves out (ctest -LE needs-server), and a run with them must
+* not pass while testing nothing.
 *
 *
 * path:      /tests/djinterp/c/modules/net/lmtp/lmtp_tests_live.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 #include "./lmtp_tests.h"  // the suite
 // std
@@ -204,9 +207,11 @@ bool d_tests_lmtp_live(
 
     if (!d_tests_lmtp_live_names(&live))
     {
-        return d_test_suite_skip(_suite,
-                                 "DJINTERP_TEST_LMTP_ACCEPTS names no "
-                                 "mailbox");
+        return D_TESTS_NET_ASSERT(false,
+                                  "live LMTP",
+                                  "DJINTERP_TEST_LMTP_ACCEPTS names a mailbox "
+                                  "that takes mail",
+                                  _suite);
     }
 
     // over a unix-domain socket
@@ -246,11 +251,32 @@ bool d_tests_lmtp_live(
 
     if (!ran)
     {
-        return d_test_suite_skip(_suite,
-                                 "neither DJINTERP_TEST_LMTP_SOCKET nor "
-                                 "DJINTERP_TEST_LMTP_HOST and _PORT names a "
-                                 "server");
+        return D_TESTS_NET_ASSERT(false,
+                                  "live LMTP",
+                                  "DJINTERP_TEST_LMTP_SOCKET, or "
+                                  "DJINTERP_TEST_LMTP_HOST and _PORT, names a "
+                                  "server",
+                                  _suite);
     }
 
     return result;
+}
+
+/*
+d_tests_lmtp_live_section
+  c_net_lmtp_live_tests' section: opens the lmtp module, then the test
+against the real server, in a test of its own. Returns whether it held.
+*/
+bool d_tests_lmtp_live_section(
+    struct dj_test_suite* _suite
+)
+{
+    (void)d_test_suite_module(_suite, "lmtp");
+    (void)d_test_suite_describe(_suite,
+                                "LMTP's client against a real LMTP server: "
+                                "the one the environment names");
+    (void)d_test_suite_test(_suite,
+                            "a real server");
+
+    return d_tests_lmtp_live(_suite);
 }
