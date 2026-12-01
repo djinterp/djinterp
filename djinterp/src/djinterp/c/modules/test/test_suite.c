@@ -1782,7 +1782,7 @@ d_internal_test_suite_print_record(
     if (_record->message)
     {
         fprintf(_out,
-                " -- %s",
+                " - %s",
                 _record->message);
     }
 
@@ -1964,7 +1964,7 @@ d_internal_test_suite_print_node(
             fprintf(_out,
                     "\nmodule %s%s%s\n",
                     node->name,
-                    (node->descriptor) ? " -- " : "",
+                    (node->descriptor) ? " - " : "",
                     (node->descriptor) ? node->descriptor : "");
         }
         else

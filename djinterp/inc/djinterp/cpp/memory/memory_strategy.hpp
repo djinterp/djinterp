@@ -580,7 +580,7 @@ D_STATIC_ASSERT((is_releasing_strategy<
                 "a free-list pool releases individually");
 D_STATIC_ASSERT((!is_releasing_strategy<DPoolMemoryStrategy<
                      DPool<double, D_POOL_POLICY_MONOTONIC> > >::value),
-                "a monotonic pool does NOT release individually -- this is "
+                "a monotonic pool does NOT release individually - this is "
                 "the projection of the policy the container relies on");
 
 D_STATIC_ASSERT((is_memory_strategy<

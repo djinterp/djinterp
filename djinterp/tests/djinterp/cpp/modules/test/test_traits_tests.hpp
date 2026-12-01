@@ -346,7 +346,7 @@ template<typename _Type>
 struct detonates_on_poison : std::is_same<_Type, int>
 {
     static_assert(!std::is_same<_Type, DPoison>::value,
-                  "count_holds instantiated this cell -- which is exactly the "
+                  "count_holds instantiated this cell - which is exactly the "
                   "point: it does not short-circuit");
 };
 

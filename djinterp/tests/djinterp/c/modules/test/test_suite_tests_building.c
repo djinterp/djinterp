@@ -284,7 +284,7 @@ d_tests_test_suite_describe(void)
 
     D_TEST_REQUIRE(report != NULL);
     D_TEST_REQUIRE(d_tests_test_suite_contains(report,
-                                               "module m -- the module"));
+                                               "module m - the module"));
     D_TEST_REQUIRE(d_tests_test_suite_contains(report,
                                                "| t    | what t verifies |"));
     free(report);
@@ -378,7 +378,7 @@ d_tests_test_suite_check_msg(void)
 
     D_TEST_REQUIRE(report != NULL);
     D_TEST_REQUIRE(d_tests_test_suite_contains(report,
-                                               "size_matches -- size should be 1"));
+                                               "size_matches - size should be 1"));
     free(report);
 
     return true;

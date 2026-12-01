@@ -562,7 +562,7 @@ enum dj_test_verdict
 };
 
 D_STATIC_ASSERT(D_TEST_VERDICT_PASS == 0,
-                "dj_test_verdict: pass must be 0 -- it is the fold's identity");
+                "dj_test_verdict: pass must be 0 - it is the fold's identity");
 D_STATIC_ASSERT(D_TEST_VERDICT_CONSUME == 1,
                 "dj_test_verdict: consume must be 1");
 
