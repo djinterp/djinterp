@@ -41,6 +41,10 @@ compile -ffp-contract=off
 # a module exports what it marks, and nothing else
 compile -fvisibility=hidden
 
+# a module has no threads, ever: C11 says so with this macro, which the
+# implementation defines, and the small library has no <threads.h>
+compile -D__STDC_NO_THREADS__=1
+
 # a library, with no main
 link --no-entry
 

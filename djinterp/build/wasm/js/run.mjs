@@ -16,6 +16,8 @@
 *                                (any number; with none, the host holds no
 *                                files)
 *            --export NAME       the export to call (default: main)
+*            --no-clock          a host with no clock: d_host_clock answers
+*                                -1, as a host may
 *   exit:    the export's result; 134 when the module stops; 2 when the
 *            run could not start (no module, an import the host lacks)
 *
@@ -37,6 +39,7 @@ function fail(message) {
 const env = {};
 let files = null;
 let exported = 'main';
+let clock;
 let path = null;
 
 const args = process.argv.slice(2);
@@ -54,6 +57,8 @@ for (let i = 0; i < args.length; i++) {
     (files ??= {})[k] = readFileSync(v);
   } else if (arg === '--export') {
     exported = args[++i] ?? fail('--export takes a name');
+  } else if (arg === '--no-clock') {
+    clock = () => -1n;
   }
   else if (arg.startsWith('--')) fail('no option ' + arg);
   else if (path === null) path = arg;
@@ -61,13 +66,14 @@ for (let i = 0; i < args.length; i++) {
 }
 if (path === null) {
   fail('usage: node run.mjs [--env N=V] [--file N=PATH] [--export NAME] '
-       + 'MODULE.wasm');
+       + '[--no-clock] MODULE.wasm');
 }
 
 // each stream's bytes straight to node's own, as they come
 const host = createHost({
   env,
   files,
+  clock,
   write: (stream, bytes) => {
     if (stream !== 1 && stream !== 2) return -1;
     let done = 0;

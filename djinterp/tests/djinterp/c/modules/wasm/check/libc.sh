@@ -3,11 +3,13 @@
 # djinterp [wasm]                                                        libc.sh
 #
 # The small C library's checks.
-#     transcript    libc_transcript.c built natively, against the platform's
+#     libc          libc_transcript.c built natively, against the platform's
 #                   C library, and for wasm32 with the kit in build/wasm,
 #                   and run: the module in node, through the kit's
 #                   js/run.mjs. Standard output, standard error and the
 #                   status must be the same, byte for byte.
+#     time          time_transcript.c, the same way, the native run with
+#                   TZ=UTC: every day from 1601 to 9999.
 #     heap          probe_heap.c, against an archive whose library is built
 #                   with D_CFG_WASM_HEAP_MAX at 4 MiB: refused with ENOMEM
 #                   before the memory passes the limit, and what is freed
@@ -18,6 +20,8 @@
 #                   where, and the module stops (134).
 #     streams       probe_stop.c's writes, to a host that takes one byte and
 #                   then refuses the stream: short with ENOSPC, then EBADF.
+#     clock         probe_clock.c, with the host's clocks, and then with a
+#                   host that has none: -1 and ENOSYS.
 # A line per check, PASS or FAIL, then the count.
 #
 #   usage:   bash tests/djinterp/c/modules/wasm/check/libc.sh [OUT]
@@ -86,32 +90,43 @@ module() {
             -o "$out/$2.wasm"
 }
 
-# the transcript
+# transcript NAME: NAME_transcript.c built natively and as a module, both
+# run, and what each wrote compared; the native compiler's warnings (it
+# knows the impossible sizes are impossible) kept for a failure
 long=$(printf 'x%.0s' $(seq 1 5000))
-# the native compiler's warnings (it knows the sizes are impossible) kept
-# for a failure
-if "$native_cc" -std=c11 -O2 -ffp-contract=off \
-       -o "$out/transcript_native" "$here/libc_transcript.c" \
-       2> "$out/transcript_native.log" &&
-   module "$here/libc_transcript.c" transcript; then
-    D_WASM_CHECK_LONG=$long "$out/transcript_native" \
-        > "$out/native.out" 2> "$out/native.err"
-    echo "status $?" >> "$out/native.err"
+transcript() {
+    local name=$1
+    local source=$here/${1}_transcript.c
+
+    if ! { "$native_cc" -std=c11 -O2 -ffp-contract=off -D_DEFAULT_SOURCE \
+               -o "$out/${name}_native" "$source" \
+               2> "$out/${name}_native.log" &&
+           module "$source" "$name"; }; then
+        result "$name: it does not build" 1
+        return
+    fi
+
+    TZ=UTC D_WASM_CHECK_LONG=$long "$out/${name}_native" \
+        > "$out/$name.native.out" 2> "$out/$name.native.err"
+    echo "status $?" >> "$out/$name.native.err"
     node "$kit/js/run.mjs" --env D_WASM_CHECK_LONG="$long" \
-        "$out/transcript.wasm" > "$out/wasm.out" 2> "$out/wasm.err"
-    echo "status $?" >> "$out/wasm.err"
-    same=0
+        "$out/$name.wasm" > "$out/$name.wasm.out" 2> "$out/$name.wasm.err"
+    echo "status $?" >> "$out/$name.wasm.err"
+
+    local same=0
     for stream in out err; do
-        if ! cmp -s "$out/native.$stream" "$out/wasm.$stream"; then
+        if ! cmp -s "$out/$name.native.$stream" "$out/$name.wasm.$stream"
+        then
             same=1
-            diff "$out/native.$stream" "$out/wasm.$stream" | head -20 |
-                sed 's/^/    /'
+            diff "$out/$name.native.$stream" "$out/$name.wasm.$stream" |
+                head -20 | sed 's/^/    /'
         fi
     done
-    result "transcript ($(wc -l < "$out/native.out") lines)" "$same"
-else
-    result "transcript: it does not build" 1
-fi
+    result "$name ($(wc -l < "$out/$name.native.out") lines)" "$same"
+}
+
+transcript libc
+transcript time
 
 # the heap, held to 4 MiB
 if module "$here/probe_heap.c" heap "$out/lib_4mib/libdjinterp_wasm_libc.a"
@@ -169,6 +184,20 @@ EOF
 else
     result "assert: it does not build" 1
     result "streams: it does not build" 1
+fi
+
+# the clocks, the host's and none
+if module "$here/probe_clock.c" clock; then
+    node "$kit/js/run.mjs" "$out/clock.wasm" > "$out/clock.out" 2>&1
+    status=$?
+    node "$kit/js/run.mjs" --export d_probe_clock_none --no-clock \
+        "$out/clock.wasm" >> "$out/clock.out" 2>&1
+    status_none=$?
+    sed 's/^/    /' "$out/clock.out"
+    [ "$status" = 0 ] && [ "$status_none" = 0 ]
+    result "clock" "$?"
+else
+    result "clock: it does not build" 1
 fi
 
 echo "libc.sh: $passed passed, $failed failed"

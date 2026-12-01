@@ -23,19 +23,20 @@ extern "C" {
 
 extern int errno;
 
-#define EBADF    8   // no such stream
-#define EDOM     18  // an argument outside a function's domain
-#define EILSEQ   25  // bytes that are not a character
-#define EINTR    27  // interrupted
-#define EINVAL   28  // an argument no call accepts
-#define EIO      29  // the device failed
-#define ENOENT   44  // no such file
-#define ENOMEM   48  // no memory left to give
-#define ENOSPC   51  // the host had nowhere to put the bytes
-#define ENOSYS   52  // the host does not offer this
-#define ENOTSUP  58  // not supported
-#define EPIPE    64  // the reader is gone
-#define ERANGE   68  // a result too large or too small to hold
+#define EBADF     8   // no such stream
+#define EDOM      18  // an argument outside a function's domain
+#define EILSEQ    25  // bytes that are not a character
+#define EINTR     27  // interrupted
+#define EINVAL    28  // an argument no call accepts
+#define EIO       29  // the device failed
+#define ENOENT    44  // no such file
+#define ENOMEM    48  // no memory left to give
+#define ENOSPC    51  // the host had nowhere to put the bytes
+#define ENOSYS    52  // the host does not offer this
+#define ENOTSUP   58  // not supported
+#define EOVERFLOW 61  // a value too large for its type
+#define EPIPE     64  // the reader is gone
+#define ERANGE    68  // a result too large or too small to hold
 
 #ifdef __cplusplus
 }

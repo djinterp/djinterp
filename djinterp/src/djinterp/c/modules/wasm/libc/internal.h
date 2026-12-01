@@ -48,6 +48,12 @@ int32_t d_host_getenv(const char* _name,
                       char*       _value,
                       uint32_t    _size);
 
+// a clock's nanoseconds: 0 the real time since 1970-01-01 00:00 UTC, 1 a
+// monotonic count from an unspecified start; -1 when the host has no such
+// clock
+D_LIBC_HOST_IMPORT(d_host_clock)
+int64_t d_host_clock(int32_t _which);
+
 // says why the module stops, just before it traps
 D_LIBC_HOST_IMPORT(d_host_abort)
 void    d_host_abort(const char* _why,
