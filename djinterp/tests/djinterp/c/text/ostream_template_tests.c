@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/c/text/ostream_template_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.11.13
+*                                                            revised: 2026.11.26
 *******************************************************************************/
 #include "ostream_template_tests.h"  // the suite's entry point, DTest's C face
 // std
@@ -27,7 +27,7 @@
 #include <math.h>     // NAN, INFINITY
 #include <stdbool.h>  // bool
 #include <stdio.h>    // printf, snprintf
-#include <string.h>   // memcmp, strlen, strcmp
+#include <string.h>   // memcmp, memset, strlen, strcmp
 // djinterp
 #include "../../../../inc/djinterp/c/util/ostream/ostream.h"   // streams
 #include "../../../../inc/djinterp/c/text/ostream_template.h"  // the engine
@@ -974,6 +974,8 @@ d_tests_template_limits(void)
     state.flag    = 0;
     state.stop_at = 0;
     state.calls   = 0u;
+    // filled first, so the text kept is terminated by the stream, not by luck
+    memset(buffer, 'X', sizeof(buffer));
     (void)d_ostream_init_fixed(&os, &fixed, buffer, sizeof(buffer), 1);
     D_TESTS_TEMPLATE_CHECK(d_ostream_template_render(&os, &compiled,
                                                      d_tests_template_resolve,

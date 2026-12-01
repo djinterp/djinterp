@@ -5,7 +5,7 @@
 * path:      /src/djinterp/c/text/text_template.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.26
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.11.26
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/text_template.h"
 // djinterp
@@ -1532,7 +1532,7 @@ d_internal_template_resolve_value
         enum dj_str_interp_error                    interp_err;
         char*                                      item_format;
         size_t                                     item_format_len;
-        char*                                      item_result;
+        char*                                      item_result = NULL;
         size_t                                     item_result_len;
         size_t                                     j;
         size_t                                     sep_len;

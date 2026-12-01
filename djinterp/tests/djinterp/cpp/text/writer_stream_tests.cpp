@@ -21,16 +21,19 @@
 * path:      /tests/djinterp/cpp/text/writer_stream_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.11.26
 *******************************************************************************/
 #include "writer_stream_tests.hpp"  // the suite's entry point, DTest's C face
 // std
-#include <cstdio>     // std::fopen, std::fread, std::remove
+#include <cstdio>     // std::fopen, std::fread, std::remove; _fsopen in MSVC
 #include <ostream>    // std::ostream
 #include <sstream>    // std::ostringstream
 #include <streambuf>  // std::streambuf
 #include <string>     // std::string
 #include <vector>     // std::vector
+#if defined(_MSC_VER)
+    #include <share.h>  // _SH_DENYNO
+#endif
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "../../../../inc/djinterp/env/env.h"         // D_ENV_LANG_*
@@ -105,6 +108,24 @@ protected:
     }
 };
 
+
+/*
+d_tests_writer_open
+  Opens a file to read back, as std::fopen does. MSVC deprecates fopen, and
+its fopen_s denies other processes the file, so there the call is _fsopen,
+sharing as fopen does; elsewhere it is std::fopen.
+*/
+static std::FILE*
+d_tests_writer_open(
+    const char* _path
+)
+{
+#if defined(_MSC_VER)
+    return _fsopen(_path, "rb", _SH_DENYNO);
+#else
+    return std::fopen(_path, "rb");
+#endif
+}
 
 /*
 d_tests_writer_check
@@ -275,7 +296,7 @@ static void d_tests_writer_file_printer()
     }
 
     std::string got;
-    std::FILE*  in = std::fopen(path, "rb");
+    std::FILE*  in = d_tests_writer_open(path);
 
     if (in != NULL)
     {
@@ -346,7 +367,7 @@ static void d_tests_writer_document()
     D_TESTS_WRITER_CHECK(doc.to_file(path));
 
     std::string got;
-    std::FILE*  in = std::fopen(path, "rb");
+    std::FILE*  in = d_tests_writer_open(path);
 
     if (in != NULL)
     {

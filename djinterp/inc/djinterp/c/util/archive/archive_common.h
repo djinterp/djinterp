@@ -48,6 +48,13 @@
 * d_archive_measure reports the size of both before the fact.  Still no
 * allocation anywhere in tier 0.
 *
+*   A MALFORMED REQUEST IS MALFORMED ON EVERY BUILD:
+*   Every call checks its request whole - the arguments, the format, the
+* options, gz's single valid member, the stage - before it asks whether this
+* build has the codec the format needs. The same bad call gets the same answer
+* everywhere, and D_PACK_STATUS_UNAVAILABLE says only that a call this build
+* would otherwise run needs a codec it was compiled without.
+*
 *   WHAT IS NOT HERE:
 *   `entry_list` (a std::vector), the format tag types, and try_archive<> are
 * C++ notation.  The archive-format ordering is NOT notation and is pinned
@@ -64,7 +71,7 @@
 * path:      /inc/djinterp/c/util/archive/archive_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.29
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.11.26
 *******************************************************************************/
 
 /*

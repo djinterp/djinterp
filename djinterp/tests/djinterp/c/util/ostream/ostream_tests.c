@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/c/util/ostream/ostream_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.26
 *******************************************************************************/
 #include "ostream_tests.h"  // the suite's entry point, DTest's C face
 // std
@@ -374,6 +374,9 @@ d_tests_ostream_failure
   - close reports the failure, and an owned context is still released
   - d_ostream_fail keeps the first failure only
   - a null write records INVALID
+  - a caller's failure delivers what the stream had accepted first: a
+    buffered transport's bytes reach the sink, and a fixed array keeps its
+    text, terminated
 */
 static bool
 d_tests_ostream_failure(void)
@@ -418,6 +421,34 @@ d_tests_ostream_failure(void)
     D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os, NULL) == 0);
     D_TESTS_OSTREAM_CHECK(d_ostream_status(&os) == D_OSTREAM_INVALID);
     free(sink.data);
+
+    // a caller's failure: what the stream had accepted goes first
+    {
+        struct dj_tests_ostream_sink kept = d_tests_ostream_sink_new();
+        struct dj_ostream_fixed      fixed;
+        char                         text[8];
+
+        (void)d_ostream_init(&os, d_tests_ostream_as_pack(&kept), NULL, 0);
+        (void)d_ostream_set_buffer(&os, buffer, sizeof(buffer));
+        D_TESTS_OSTREAM_CHECK( (d_ostream_write_cstr(&os, "abc") == 1) &&
+                               (kept.size == 0u) );
+        D_TESTS_OSTREAM_CHECK(d_ostream_fail(&os, D_OSTREAM_INVALID,
+                                             EINVAL) == 0);
+        D_TESTS_OSTREAM_CHECK( (kept.size == 3u) &&
+                               (memcmp(kept.data, "abc", 3u) == 0) &&
+                               (d_ostream_status(&os) ==
+                                D_OSTREAM_INVALID) );
+        (void)d_ostream_close(&os);
+        free(kept.data);
+
+        memset(text, 'X', sizeof(text));
+        (void)d_ostream_init_fixed(&os, &fixed, text, sizeof(text), 1);
+        D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os, "ok") == 1);
+        D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os, NULL) == 0);
+        (void)d_ostream_close(&os);
+        D_TESTS_OSTREAM_CHECK( (strcmp(text, "ok") == 0) &&
+                               (d_ostream_fixed_length(&fixed) == 2u) );
+    }
 
     return true;
 }

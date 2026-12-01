@@ -15,7 +15,7 @@
 * path:      /src/djinterp/c/util/ostream/ostream.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.11.26
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/ostream/ostream.h"
 // std
@@ -375,6 +375,38 @@ d_internal_ostream_push(
     return (d_internal_ostream_is_storage(_os) != 0)
                ? d_internal_ostream_grow(_os, 0u)
                : d_internal_ostream_drain(_os);
+}
+
+/**
+ * @brief Records a caller's failure, once what the stream had accepted is
+ *        delivered or committed.
+ *
+ * @param[in,out] _os      the stream; made.
+ * @param[in]     _status  D_OSTREAM_INVALID, D_OSTREAM_UNSUPPORTED or
+ *                         D_OSTREAM_FAILED.
+ * @param[in]     _error   the errno value to record with it; 0 when unknown.
+ * @return 0 always, so a caller can return it.
+ *
+ * Each byte written before it was accepted, so it reaches the destination as
+ * it would have without the failure, and what is kept does not depend on the
+ * window's size: a fixed array holds that text, terminated. A delivery that
+ * fails here is the first failure, and kept.
+ */
+static int32_t
+d_internal_ostream_refuse(
+    struct dj_ostream* _os,
+    int32_t            _status,
+    int32_t            _error
+)
+{
+    if ( (_os->status == D_OSTREAM_OK) &&
+         ((_os->flags & D_INTERNAL_OSTREAM_CLOSED) == 0) &&
+         (d_internal_ostream_is_made(_os) != 0) )
+    {
+        (void)d_internal_ostream_push(_os);
+    }
+
+    return d_internal_ostream_mark(_os, _status, _error);
 }
 
 /**
@@ -874,7 +906,7 @@ d_ostream_write_slow(
 
     if (_data == NULL)
     {
-        return d_internal_ostream_mark(_os, D_OSTREAM_INVALID, EINVAL);
+        return d_internal_ostream_refuse(_os, D_OSTREAM_INVALID, EINVAL);
     }
 
     const int32_t ok = (d_internal_ostream_is_storage(_os) != 0)
@@ -1076,7 +1108,8 @@ d_ostream_fill(
 /*
 d_ostream_fail
   Any status a producer may not record is recorded as FAILED, so the stream
-is marked whatever the caller passed.
+is marked whatever the caller passed; what it had accepted is delivered or
+committed first.
 */
 int32_t
 d_ostream_fail(
@@ -1095,7 +1128,7 @@ d_ostream_fail(
                                ? _status
                                : D_OSTREAM_FAILED;
 
-    return d_internal_ostream_mark(_os, status, _error);
+    return d_internal_ostream_refuse(_os, status, _error);
 }
 
 /*

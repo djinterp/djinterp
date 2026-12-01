@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/c/util/archive/archive_kernel_tests_gzip.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.11.26
 *******************************************************************************/
 #include "archive_kernel_tests.h"  // the suite's helpers
 // std
@@ -128,6 +128,8 @@ d_tests_ak_gzip_is(
 d_tests_ak_gzip_codec
   The compress kernel's gzip pair.
   Tests the following:
+  - a name holding a NUL, and an OS byte outside 0 to 255, are refused, on
+    every build; the rest needs the gzip codec
   - a null header, and one with no name or time, write exactly what the GZIP
     codec writes, OS byte included
   - a name and a time come back as written, with the codec's OS byte
@@ -135,13 +137,13 @@ d_tests_ak_gzip_codec
   - `gzip -N`'s file reads back with its name, time and OS byte
   - a name longer than the buffer is cut, NUL-terminated, and flagged; with
     no buffer the name is flagged and empty; one that just fits is whole
-  - a name holding a NUL, and an OS byte outside 0 to 255, are refused
 */
 static void
 d_tests_ak_gzip_codec(void)
 {
     struct dj_gzip_header header = D_GZIP_HEADER_NONE;
     struct dj_gzip_header read   = D_GZIP_HEADER_NONE;
+    struct dj_gzip_header bad    = D_GZIP_HEADER_NONE;
     unsigned char         plain[512];
     size_t                plain_size = 0u;
     char                  name[64];
@@ -150,6 +152,24 @@ d_tests_ak_gzip_codec(void)
     d_tests_ak_open("gzip_header_codec",
                     "the gzip pair writes and reads FNAME, MTIME and OS; with "
                     "none, the GZIP codec's bytes exactly");
+
+    // refusals: a malformed header is so whatever the build has
+    bad.name = d_pack_text_from_span("a\0b", 3u);
+    D_TESTS_AK_CHECK(d_compress_gzip_to_sink(d_tests_ak_gzip_text, n, NULL,
+                                             &bad, d_tests_ak_gzip_sink(),
+                                             NULL) ==
+                     D_PACK_STATUS_INVALID_ARGUMENT);
+    bad.name = d_pack_text_from_cstr("ok");
+    bad.os   = 256;
+    D_TESTS_AK_CHECK(d_compress_gzip_to_sink(d_tests_ak_gzip_text, n, NULL,
+                                             &bad, d_tests_ak_gzip_sink(),
+                                             NULL) ==
+                     D_PACK_STATUS_INVALID_ARGUMENT);
+
+    if (!d_tests_ak_need_gzip("the header's round trips"))
+    {
+        return;
+    }
 
     D_TESTS_AK_CHECK(d_compress_to_sink(D_CODEC_ID_GZIP, d_tests_ak_gzip_text,
                                         n, NULL, d_tests_ak_gzip_sink(),
@@ -237,19 +257,6 @@ d_tests_ak_gzip_codec(void)
     D_TESTS_AK_CHECK(d_tests_ak_gzip_is(read.name, "hello.txt") &&
                      (!read.name_truncated));
 
-    // refusals
-    header.name = d_pack_text_from_span("a\0b", 3u);
-    D_TESTS_AK_CHECK(d_compress_gzip_to_sink(d_tests_ak_gzip_text, n, NULL,
-                                             &header, d_tests_ak_gzip_sink(),
-                                             NULL) ==
-                     D_PACK_STATUS_INVALID_ARGUMENT);
-    header.name = d_pack_text_from_cstr("ok");
-    header.os   = 256;
-    D_TESTS_AK_CHECK(d_compress_gzip_to_sink(d_tests_ak_gzip_text, n, NULL,
-                                             &header, d_tests_ak_gzip_sink(),
-                                             NULL) ==
-                     D_PACK_STATUS_INVALID_ARGUMENT);
-
     return;
 }
 
@@ -281,6 +288,11 @@ d_tests_ak_gzip_gz(void)
     d_tests_ak_open("gz_names_and_times",
                     "a .gz stores its entry's name and time only when asked, "
                     "and reads back what it stores");
+
+    if (!d_tests_ak_need_gzip(NULL))
+    {
+        return;
+    }
 
     entry       = d_tests_ak_file("docs/notes.txt", d_tests_ak_gzip_text, n);
     entry.mtime = 1700000000;
@@ -380,6 +392,11 @@ d_tests_ak_gzip_tar_gz(void)
     d_tests_ak_open("tar_gz_header",
                     "a .tar.gz's stream carries gz.original_name and its "
                     "newest member's time, only when asked");
+
+    if (!d_tests_ak_need_gzip(NULL))
+    {
+        return;
+    }
 
     entries[0]       = d_tests_ak_file("a.txt", d_tests_ak_gzip_text, n);
     entries[0].mtime = 1600000000;
@@ -481,16 +498,16 @@ d_tests_ak_gzip_os_codec
   The OS byte through the compress kernel: the gzip.os knob, its default and
 its choices.
   Tests the following:
-  - by default the GZIP codec, and the gzip pair with no header or an empty
-    one, write 255 ("unknown"), so the bytes are the same on every machine
   - resolving for GZIP pins gzip.os at the build's 255; resolving for
     another codec leaves it unset
+  - gzip.os is knob 50, "gzip.os", the GZIP codec's
+  - validation refuses 256 and -3 for gzip.os, and the gzip pair refuses a
+    header os of -3; these, and the two above, on every build
+  - by default the GZIP codec, and the gzip pair with no header or an empty
+    one, write 255 ("unknown"), so the bytes are the same on every machine
   - gzip.os set to 3 is written as 3; a header's os of 7 wins over it; a
     header's D_GZIP_OS_DEFAULT takes it
   - D_GZIP_OS_ZLIB, in the option set or the header, writes zlib's own byte
-  - gzip.os is knob 50, "gzip.os", the GZIP codec's
-  - validation refuses 256 and -3 for gzip.os, and the gzip pair refuses a
-    header os of -3
 */
 static void
 d_tests_ak_gzip_os_codec(void)
@@ -498,12 +515,52 @@ d_tests_ak_gzip_os_codec(void)
     struct dj_compress_options opt;
     struct dj_compress_options res;
     struct dj_gzip_header      header = D_GZIP_HEADER_NONE;
+    struct dj_gzip_header      bad    = D_GZIP_HEADER_NONE;
     enum dj_compress_knob      knob   = D_COMPRESS_KNOB_LEVEL;
     const int                  zlib_os = d_tests_ak_gzip_zlib_os();
 
     d_tests_ak_open("gzip_os_codec",
                     "the GZIP codec's OS byte is 255 by default, and gzip.os "
                     "or a header chooses another, zlib's included");
+
+    // resolution
+    D_TESTS_AK_CHECK( (d_compress_options_resolve(D_CODEC_ID_GZIP, NULL,
+                                                  &res) == D_PACK_STATUS_OK) &&
+                      (res.gzip.os == D_GZIP_OS_UNKNOWN) );
+    D_TESTS_AK_CHECK( (d_compress_options_resolve(D_CODEC_ID_ZLIB, NULL,
+                                                  &res) == D_PACK_STATUS_OK) &&
+                      (res.gzip.os == D_COMPRESS_KNOB_UNSET) );
+
+    // the knob table
+    D_TESTS_AK_CHECK( (D_COMPRESS_KNOB_GZIP_OS == 50) &&
+                      (D_COMPRESS_KNOB_COUNT == 51) );
+    D_TESTS_AK_CHECK(strcmp(d_compress_knob_name(D_COMPRESS_KNOB_GZIP_OS),
+                            "gzip.os") == 0);
+    D_TESTS_AK_CHECK(d_compress_knob_from_name("gzip.os", &knob) &&
+                     (knob == D_COMPRESS_KNOB_GZIP_OS));
+    D_TESTS_AK_CHECK(d_compress_knob_codec(D_COMPRESS_KNOB_GZIP_OS) ==
+                     D_CODEC_ID_GZIP);
+
+    // refusals
+    d_compress_options_init(&opt);
+    opt.gzip.os = 256;
+    D_TESTS_AK_CHECK( (d_compress_options_validate(D_CODEC_ID_GZIP, &opt,
+                                                   &knob) !=
+                       D_PACK_STATUS_OK) &&
+                      (knob == D_COMPRESS_KNOB_GZIP_OS) );
+    opt.gzip.os = -3;
+    D_TESTS_AK_CHECK(d_compress_options_validate(D_CODEC_ID_GZIP, &opt,
+                                                 NULL) != D_PACK_STATUS_OK);
+    bad.os = -3;
+    D_TESTS_AK_CHECK(d_compress_gzip_to_sink(d_tests_ak_gzip_text, 1u, NULL,
+                                             &bad, d_tests_ak_gzip_sink(),
+                                             NULL) ==
+                     D_PACK_STATUS_INVALID_ARGUMENT);
+
+    if (!d_tests_ak_need_gzip("the bytes written, by default and chosen"))
+    {
+        return;
+    }
 
     // the default, every way the codec is reached
     D_TESTS_AK_CHECK( (d_compress_to_sink(D_CODEC_ID_GZIP,
@@ -514,14 +571,6 @@ d_tests_ak_gzip_os_codec(void)
                       (d_tests_ak_gzip_bytes[9] == 255u) );
     D_TESTS_AK_CHECK(d_tests_ak_gzip_os_byte(NULL, NULL) == 255);
     D_TESTS_AK_CHECK(d_tests_ak_gzip_os_byte(NULL, &header) == 255);
-
-    // resolution
-    D_TESTS_AK_CHECK( (d_compress_options_resolve(D_CODEC_ID_GZIP, NULL,
-                                                  &res) == D_PACK_STATUS_OK) &&
-                      (res.gzip.os == D_GZIP_OS_UNKNOWN) );
-    D_TESTS_AK_CHECK( (d_compress_options_resolve(D_CODEC_ID_ZLIB, NULL,
-                                                  &res) == D_PACK_STATUS_OK) &&
-                      (res.gzip.os == D_COMPRESS_KNOB_UNSET) );
 
     // the knob, and a header over it
     d_compress_options_init(&opt);
@@ -538,31 +587,6 @@ d_tests_ak_gzip_os_codec(void)
     header.os = D_GZIP_OS_ZLIB;
     D_TESTS_AK_CHECK(d_tests_ak_gzip_os_byte(&opt, &header) == zlib_os);
 
-    // the knob table
-    D_TESTS_AK_CHECK( (D_COMPRESS_KNOB_GZIP_OS == 50) &&
-                      (D_COMPRESS_KNOB_COUNT == 51) );
-    D_TESTS_AK_CHECK(strcmp(d_compress_knob_name(D_COMPRESS_KNOB_GZIP_OS),
-                            "gzip.os") == 0);
-    D_TESTS_AK_CHECK(d_compress_knob_from_name("gzip.os", &knob) &&
-                     (knob == D_COMPRESS_KNOB_GZIP_OS));
-    D_TESTS_AK_CHECK(d_compress_knob_codec(D_COMPRESS_KNOB_GZIP_OS) ==
-                     D_CODEC_ID_GZIP);
-
-    // refusals
-    opt.gzip.os = 256;
-    D_TESTS_AK_CHECK( (d_compress_options_validate(D_CODEC_ID_GZIP, &opt,
-                                                   &knob) !=
-                       D_PACK_STATUS_OK) &&
-                      (knob == D_COMPRESS_KNOB_GZIP_OS) );
-    opt.gzip.os = -3;
-    D_TESTS_AK_CHECK(d_compress_options_validate(D_CODEC_ID_GZIP, &opt,
-                                                 NULL) != D_PACK_STATUS_OK);
-    header.os = -3;
-    D_TESTS_AK_CHECK(d_compress_gzip_to_sink(d_tests_ak_gzip_text, 1u, NULL,
-                                             &header, d_tests_ak_gzip_sink(),
-                                             NULL) ==
-                     D_PACK_STATUS_INVALID_ARGUMENT);
-
     return;
 }
 
@@ -571,12 +595,13 @@ d_tests_ak_gzip_os_archive
   The OS byte through the archive kernel: gz.os over the codec block's
 gzip.os, in a .gz and a .tar.gz.
   Tests the following:
+  - d_archive_reproducible fixes gz.os at 255
+  - gz.os is "gz.os", before gz.original_name in the knob index
+  - validation refuses gz.os 300 for a .gz, naming gz.os; these three on
+    every build
   - by default a .gz and a .tar.gz carry 255
   - the codec block's gzip.os is used when gz.os is unset, and gz.os wins
     when set; D_GZIP_OS_ZLIB gives zlib's byte
-  - d_archive_reproducible fixes gz.os at 255
-  - gz.os is "gz.os", before gz.original_name in the knob index
-  - validation refuses gz.os 300 for a .gz, naming gz.os
 */
 static void
 d_tests_ak_gzip_os_archive(void)
@@ -596,7 +621,26 @@ d_tests_ak_gzip_os_archive(void)
     entry = d_tests_ak_file("a.txt", d_tests_ak_gzip_text, n);
     d_archive_options_init(&opt);
 
+    // the reproducible preset, the index, and a refusal
+    D_TESTS_AK_CHECK(d_archive_reproducible().gz.os == D_GZIP_OS_UNKNOWN);
+    D_TESTS_AK_CHECK(strcmp(d_archive_knob_name(D_ARCHIVE_KNOB_GZ_OS),
+                            "gz.os") == 0);
+    D_TESTS_AK_CHECK( (D_ARCHIVE_KNOB_GZ_OS + 1 ==
+                       D_ARCHIVE_KNOB_GZ_ORIGINAL_NAME) &&
+                      (!d_archive_knob_is_text(D_ARCHIVE_KNOB_GZ_OS)) );
+    opt.gz.os = 300;
+    D_TESTS_AK_CHECK( (d_archive_options_validate(D_FORMAT_ID_GZ, &opt,
+                                                  &offender) ==
+                       D_PACK_STATUS_INVALID_ARGUMENT) &&
+                      (offender == D_ARCHIVE_KNOB_GZ_OS) );
+
+    if (!d_tests_ak_need_gzip("the OS byte a .gz and a .tar.gz carry"))
+    {
+        return;
+    }
+
     // the defaults
+    d_archive_options_init(&opt);
     out = d_tests_ak_create(D_FORMAT_ID_GZ, &entry, 1u, &opt, &size,
                             &status);
     D_TESTS_AK_CHECK( (out != NULL) && (size > 9u) && (out[9] == 255u) );
@@ -628,19 +672,6 @@ d_tests_ak_gzip_os_archive(void)
     D_TESTS_AK_CHECK( (out != NULL) && (size > 9u) &&
                       ((int)out[9] == d_tests_ak_gzip_zlib_os()) );
     free(out);
-
-    // the reproducible preset, the index, and a refusal
-    D_TESTS_AK_CHECK(d_archive_reproducible().gz.os == D_GZIP_OS_UNKNOWN);
-    D_TESTS_AK_CHECK(strcmp(d_archive_knob_name(D_ARCHIVE_KNOB_GZ_OS),
-                            "gz.os") == 0);
-    D_TESTS_AK_CHECK( (D_ARCHIVE_KNOB_GZ_OS + 1 ==
-                       D_ARCHIVE_KNOB_GZ_ORIGINAL_NAME) &&
-                      (!d_archive_knob_is_text(D_ARCHIVE_KNOB_GZ_OS)) );
-    opt.gz.os = 300;
-    D_TESTS_AK_CHECK( (d_archive_options_validate(D_FORMAT_ID_GZ, &opt,
-                                                  &offender) ==
-                       D_PACK_STATUS_INVALID_ARGUMENT) &&
-                      (offender == D_ARCHIVE_KNOB_GZ_OS) );
 
     return;
 }

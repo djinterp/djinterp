@@ -111,7 +111,6 @@ tests/djinterp/cpp/modules/net/tcp/tcp_tests.cpp	5
 tests/djinterp/cpp/modules/net/tls/tls_tests.cpp	5
 tests/djinterp/cpp/modules/test/output/test_report_runner_tests.hpp	3
 tests/djinterp/cpp/modules/test/test_suite_tests.hpp	1
-tests/djinterp/cpp/text/writer_stream_tests.cpp	2
 tests/djinterp/tools/cli/c/cli_io_tests.c	7
 tests/djinterp/tools/cli/c/cli_program_tests.c	1
 tests/djinterp/tools/cli/c/cli_settings_tests.c	1

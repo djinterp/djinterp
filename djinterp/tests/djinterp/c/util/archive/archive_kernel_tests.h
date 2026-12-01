@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/c/util/archive/archive_kernel_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.11.26
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_UTIL_ARCHIVE_ARCHIVE_KERNEL_TESTS_H
@@ -79,6 +79,8 @@ int d_tests_ak_read(enum dj_format_id _format, const void* _in,
 int d_tests_ak_has(const struct dj_archive_entry* _entries, size_t _count,
                    const char* _name, size_t _name_len, const void* _data,
                    size_t _size);
+int d_tests_ak_has_gzip(void);
+int d_tests_ak_need_gzip(const char* _part);
 
 
 //==============================================================================

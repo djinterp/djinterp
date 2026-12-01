@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/util/archive/archive_kernel_tests_pax.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.11.26
 *******************************************************************************/
 #include "archive_kernel_tests.h"  // the suite's helpers
 // std
@@ -22,7 +22,7 @@
 d_tests_ak_pax_names
   Tests the following:
   - a 300-byte path, a single 120-byte component and a 150-byte directory
-    round-trip in full, through tar and tar.gz
+    round-trip in full, through tar and, where the build has gzip, tar.gz
   - the archive carries a pax extended header ('x') named PaxHeader/...
   - extract_entry finds a member by its long name
 */
@@ -84,6 +84,12 @@ d_tests_ak_pax_names(void)
                       (memcmp(one, "two", 3) == 0) );
     free(got);
     free(tar);
+    got = NULL;
+
+    if (!d_tests_ak_need_gzip("the same members as a tar.gz"))
+    {
+        return;
+    }
 
     tar = d_tests_ak_create(D_FORMAT_ID_TAR_GZ, e, 3u, NULL, &size,
                             &status);

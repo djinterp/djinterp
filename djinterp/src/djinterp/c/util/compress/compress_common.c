@@ -42,7 +42,7 @@
 * path:      /src/djinterp/c/util/compress/compress_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.11.26
 *******************************************************************************/
 
 /*
@@ -1843,6 +1843,13 @@ d_internal_store_compress(
       D_INTERNAL_COMPRESS_LZMA || D_INTERNAL_COMPRESS_BROTLI_ENCODE ||        \
       D_INTERNAL_COMPRESS_BROTLI_DECODE )
 
+// D_INTERNAL_COMPRESS_DECODE_LEAF
+//   resolved: 1 when a leaf that decodes is compiled, so d_decompress_to_sink
+// has a codec to count through; without one it builds no tee.
+#define D_INTERNAL_COMPRESS_DECODE_LEAF                                       \
+    ( D_INTERNAL_COMPRESS_ZLIB_LEAF || D_INTERNAL_COMPRESS_BZIP2 ||           \
+      D_INTERNAL_COMPRESS_LZMA || D_INTERNAL_COMPRESS_BROTLI_DECODE )
+
 #if D_INTERNAL_COMPRESS_ANY_LEAF
 
 /*
@@ -3038,8 +3045,10 @@ d_internal_brotli_decompress(
 /*
 d_internal_compress_prepare
   What every compress entry point checks before a transform runs: its
-arguments, that the codec can compress here, and the options resolved for it
-(and validated, under D_CFG_COMPRESS_VALIDATE).
+arguments, the options resolved for the codec (and validated, under
+D_CFG_COMPRESS_VALIDATE), and only then that the codec can compress here. A
+malformed request is so on every build; a build without the codec says so
+only of a request it could otherwise run.
 
 Parameter(s):
   _codec:    the codec.
@@ -3072,10 +3081,6 @@ d_internal_compress_prepare(
     {
         return D_PACK_STATUS_INVALID_ARGUMENT;
     }
-    if (!d_codec_can_compress(_codec))
-    {
-        return D_PACK_STATUS_UNAVAILABLE;
-    }
 
     status = d_compress_options_resolve(_codec, _options, _resolved);
 
@@ -3095,7 +3100,9 @@ d_internal_compress_prepare(
     }
 #endif
 
-    return D_PACK_STATUS_OK;
+    // the build last: the request above is answered the same everywhere
+    return d_codec_can_compress(_codec) ? D_PACK_STATUS_OK
+                                        : D_PACK_STATUS_UNAVAILABLE;
 }
 
 /*
@@ -3249,6 +3256,7 @@ d_decompress_to_sink(
         return status;
     }
 
+#if D_INTERNAL_COMPRESS_DECODE_LEAF
     // a tee, so the produced size is known whatever the caller's sink does
     struct dj_internal_tee tally;
     struct dj_pack_sink    counted = d_internal_tee_bind(&tally, _sink);
@@ -3300,6 +3308,10 @@ d_decompress_to_sink(
     }
 
     return status;
+#else
+    // no library leaf decodes: store, above, is all this build can do
+    return D_PACK_STATUS_UNAVAILABLE;
+#endif
 }
 
 /*

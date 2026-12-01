@@ -47,7 +47,7 @@
 * path:      /src/djinterp/c/util/archive/archive_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.11.26
 *******************************************************************************/
 
 /*
@@ -5137,11 +5137,13 @@ size_t d_internal_tee_write(
 
 /*
 d_internal_archive_prepare
-  The checks every create and extract call runs before doing anything.
+  The request's own checks, which every create and extract call runs before
+doing anything: the format and the options. What this build can do is
+d_internal_archive_built's, asked after every check of the request, so that a
+malformed request is so on every build.
 
 Parameter(s):
   _format:  the format requested.
-  _writing: 1 for a create call, 0 for a read call.
   _in:      the caller's options; may be null.
   _out:     receives the resolved options.
 Return:
@@ -5150,7 +5152,6 @@ Return:
 static enum dj_pack_status
 d_internal_archive_prepare(
     enum dj_format_id                _format,
-    int                             _writing,
     const struct dj_archive_options* _in,
     struct dj_archive_options*       _out
 )
@@ -5161,14 +5162,6 @@ d_internal_archive_prepare(
     {
         return D_PACK_STATUS_INVALID_ARGUMENT;
     }
-    if (_writing && !d_format_is_writable(_format))
-    {
-        return D_PACK_STATUS_UNAVAILABLE;
-    }
-    if (!_writing && !d_format_is_readable(_format))
-    {
-        return D_PACK_STATUS_UNAVAILABLE;
-    }
 
     status = d_archive_options_resolve(_format, _in, _out);
 
@@ -5178,6 +5171,59 @@ d_internal_archive_prepare(
     }
 
     return d_archive_options_validate(_format, _out, NULL);
+}
+
+/*
+d_internal_archive_built
+  Whether this build can write, or read, a valid format: the last check
+before a call does its work.
+
+Parameter(s):
+  _format:  the format, already checked valid.
+  _writing: 1 for a create call, 0 for a read call.
+Return:
+  D_PACK_STATUS_OK, or D_PACK_STATUS_UNAVAILABLE.
+*/
+static enum dj_pack_status
+d_internal_archive_built(
+    enum dj_format_id _format,
+    int              _writing
+)
+{
+    const int can = _writing ? d_format_is_writable(_format)
+                             : d_format_is_readable(_format);
+
+    return can ? D_PACK_STATUS_OK : D_PACK_STATUS_UNAVAILABLE;
+}
+
+/*
+d_internal_archive_members
+  The members a create call is given, checked as the format needs them: gz
+carries exactly one, a valid entry, and has no directory, so any other count
+is a formal error rather than a truncation.
+
+Parameter(s):
+  _format:  the format, already checked valid.
+  _entries: the members; may be null when _count is 0.
+  _count:   how many.
+Return:
+  D_PACK_STATUS_OK, or D_PACK_STATUS_INVALID_ARGUMENT.
+*/
+static enum dj_pack_status
+d_internal_archive_members(
+    enum dj_format_id              _format,
+    const struct dj_archive_entry* _entries,
+    size_t                        _count
+)
+{
+    if ( D_FORMAT_ID_IS_SINGLE_STREAM(_format) &&
+         ( (_count != 1u) ||
+           (!d_archive_entry_is_valid(&_entries[0])) ) )
+    {
+        return D_PACK_STATUS_INVALID_ARGUMENT;
+    }
+
+    return D_PACK_STATUS_OK;
 }
 
 /*
@@ -5545,15 +5591,12 @@ d_internal_create_checked(
         return D_PACK_STATUS_INVALID_ARGUMENT;
     }
 
-    status = d_internal_archive_prepare(_format, 1, _options, &resolved);
+    // the request first, all of it, then what this build can do
+    status = d_internal_archive_prepare(_format, _options, &resolved);
 
-    // gz carries exactly one member and has no directory, so anything other
-    // than a single entry is a formal error rather than a truncation.
-    if ( (status == D_PACK_STATUS_OK) &&
-         D_FORMAT_ID_IS_SINGLE_STREAM(_format) &&
-         (_count != 1u) )
+    if (status == D_PACK_STATUS_OK)
     {
-        status = D_PACK_STATUS_INVALID_ARGUMENT;
+        status = d_internal_archive_members(_format, _entries, _count);
     }
     if ( (status == D_PACK_STATUS_OK) &&
          _staged )
@@ -5570,6 +5613,19 @@ d_internal_create_checked(
     if (_stage_cap < need)
     {
         return D_PACK_STATUS_INVALID_ARGUMENT;
+    }
+    // tar.gz is written only through a stage, on every build
+    if ( (!_staged) &&
+         (_format == D_FORMAT_ID_TAR_GZ) )
+    {
+        return D_PACK_STATUS_UNSUPPORTED;
+    }
+
+    status = d_internal_archive_built(_format, 1);
+
+    if (status != D_PACK_STATUS_OK)
+    {
+        return status;
     }
 
     tally.inner     = _sink;
@@ -5687,15 +5743,22 @@ d_archive_stage_size(
         return D_PACK_STATUS_INVALID_ARGUMENT;
     }
 
-    status = d_internal_archive_prepare(_format, 1, _options, &resolved);
+    // the request first, as the create calls check it; then the build
+    status = d_internal_archive_prepare(_format, _options, &resolved);
 
-    if (status != D_PACK_STATUS_OK)
+    if (status == D_PACK_STATUS_OK)
     {
-        return status;
+        status = d_internal_archive_members(_format, _entries, _entry_count);
+    }
+    if (status == D_PACK_STATUS_OK)
+    {
+        status = d_internal_archive_stage_need(_format, _entries,
+                                               _entry_count, &resolved,
+                                               _out_stage_size);
     }
 
-    return d_internal_archive_stage_need(_format, _entries, _entry_count,
-                                         &resolved, _out_stage_size);
+    return (status == D_PACK_STATUS_OK) ? d_internal_archive_built(_format, 1)
+                                        : status;
 }
 
 /*
@@ -6078,8 +6141,12 @@ d_internal_archive_read(
         return D_PACK_STATUS_INVALID_ARGUMENT;
     }
 
-    status = d_internal_archive_prepare(_format, 0, _options, &resolved);
+    status = d_internal_archive_prepare(_format, _options, &resolved);
 
+    if (status == D_PACK_STATUS_OK)
+    {
+        status = d_internal_archive_built(_format, 0);
+    }
     if (status != D_PACK_STATUS_OK)
     {
         return status;
@@ -6226,8 +6293,12 @@ d_archive_extract_entry(
         return D_PACK_STATUS_INVALID_ARGUMENT;
     }
 
-    status = d_internal_archive_prepare(_format, 0, _options, &resolved);
+    status = d_internal_archive_prepare(_format, _options, &resolved);
 
+    if (status == D_PACK_STATUS_OK)
+    {
+        status = d_internal_archive_built(_format, 0);
+    }
     if (status != D_PACK_STATUS_OK)
     {
         return status;

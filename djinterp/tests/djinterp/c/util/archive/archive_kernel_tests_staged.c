@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/util/archive/archive_kernel_tests_staged.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.11.26
 *******************************************************************************/
 #include "archive_kernel_tests.h"  // the suite's helpers
 // std
@@ -85,6 +85,11 @@ d_tests_ak_staged_macros(void)
                     "the tar.gz macros: measure the stage, create into "
                     "arrays");
 
+    if (!d_tests_ak_need_gzip(NULL))
+    {
+        return;
+    }
+
     D_TESTS_AK_CHECK(D_ARCHIVE_MEASURE_TAR_GZ(d_tests_ak_list, &measured) ==
                      D_PACK_STATUS_OK);
     D_TESTS_AK_CHECK(D_ARCHIVE_MEASURE(D_FORMAT_ID_TAR, d_tests_ak_list, 3u,
@@ -121,6 +126,8 @@ d_tests_ak_staged_regions
     with the requirement
   - the unstaged create calls report tar.gz as D_PACK_STATUS_UNSUPPORTED
   - tar and gz need no stage: 0, and a null stage is accepted
+  - without gzip each malformed call above is malformed still, and the
+    stage's size is reported, with D_PACK_STATUS_UNAVAILABLE
 */
 static void
 d_tests_ak_staged_regions(void)
@@ -131,13 +138,22 @@ d_tests_ak_staged_regions(void)
     size_t               size = 0u;
     size_t               full = 0u;
     struct dj_pack_sink  none;
+    enum dj_pack_status  built;
 
     d_tests_ak_open("staged_regions",
                     "the stage and the output answer separately");
 
-    D_TESTS_AK_CHECK(d_archive_stage_size(D_FORMAT_ID_TAR_GZ,
-                                          d_tests_ak_list, 3u, NULL,
-                                          &need) == D_PACK_STATUS_OK);
+    // what a well-formed call answers here: gzip's absence, said last
+    built = d_tests_ak_has_gzip() ? D_PACK_STATUS_OK
+                                  : D_PACK_STATUS_UNAVAILABLE;
+
+    // the stage's size needs no codec, and the short stage and the null one
+    // are malformed on every build; a build without gzip says so after
+    D_TESTS_AK_CHECK( (d_archive_stage_size(D_FORMAT_ID_TAR_GZ,
+                                            d_tests_ak_list, 3u, NULL,
+                                            &need) == built) &&
+                      (need > 0u) &&
+                      (need <= sizeof(stage)) );
     D_TESTS_AK_CHECK(d_archive_create_staged(
                          D_FORMAT_ID_TAR_GZ, d_tests_ak_list, 3u, NULL,
                          stage, need - 1u, NULL, 0u, &size) ==
@@ -146,15 +162,21 @@ d_tests_ak_staged_regions(void)
                          D_FORMAT_ID_TAR_GZ, d_tests_ak_list, 3u, NULL,
                          NULL, 0u, NULL, 0u, &size) ==
                      D_PACK_STATUS_INVALID_ARGUMENT);
-    D_TESTS_AK_CHECK(d_archive_create_staged(
-                         D_FORMAT_ID_TAR_GZ, d_tests_ak_list, 3u, NULL,
-                         stage, need, NULL, 0u, &full) == D_PACK_STATUS_OK);
-    D_TESTS_AK_CHECK(d_archive_create_staged(
-                         D_FORMAT_ID_TAR_GZ, d_tests_ak_list, 3u, NULL,
-                         stage, need, small, sizeof(small), &size) ==
-                     D_PACK_STATUS_BUFFER_TOO_SMALL);
-    D_TESTS_AK_CHECK( (size == full) &&
-                      (full > sizeof(small)) );
+
+    if (d_tests_ak_need_gzip("a tar.gz through its stage, measured and "
+                             "short"))
+    {
+        D_TESTS_AK_CHECK(d_archive_create_staged(
+                             D_FORMAT_ID_TAR_GZ, d_tests_ak_list, 3u, NULL,
+                             stage, need, NULL, 0u, &full) ==
+                         D_PACK_STATUS_OK);
+        D_TESTS_AK_CHECK(d_archive_create_staged(
+                             D_FORMAT_ID_TAR_GZ, d_tests_ak_list, 3u, NULL,
+                             stage, need, small, sizeof(small), &size) ==
+                         D_PACK_STATUS_BUFFER_TOO_SMALL);
+        D_TESTS_AK_CHECK( (size == full) &&
+                          (full > sizeof(small)) );
+    }
 
     // no stage: the unstaged calls
     none.write   = &d_tests_ak_discard;
@@ -174,7 +196,7 @@ d_tests_ak_staged_regions(void)
                       (need == 0u) );
     D_TESTS_AK_CHECK( (d_archive_stage_size(D_FORMAT_ID_GZ,
                                             d_tests_ak_list, 1u, NULL,
-                                            &need) == D_PACK_STATUS_OK) &&
+                                            &need) == built) &&
                       (need == 0u) );
     D_TESTS_AK_CHECK(d_archive_create_staged(D_FORMAT_ID_TAR,
                                              d_tests_ak_list, 3u, NULL,
@@ -254,6 +276,11 @@ d_tests_ak_tar_gz_read(void)
 
     d_tests_ak_open("tar_gz_read",
                     "tar.gz read with nothing staged, and its failures");
+
+    if (!d_tests_ak_need_gzip(NULL))
+    {
+        return;
+    }
 
     gz = d_tests_ak_create(D_FORMAT_ID_TAR_GZ, d_tests_ak_list, 3u, NULL,
                            &size, &status);

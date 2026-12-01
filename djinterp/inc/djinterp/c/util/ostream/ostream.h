@@ -49,8 +49,11 @@
 * so the inline path never tests the status: a write that does not fit was
 * going to the slow path anyway, and the slow path is where the status lives.
 * A producer that fails part-way through its own output says so with
-* d_ostream_fail. d_ostream_close reports the first failure, as fclose
-* reports a failed buffered write.
+* d_ostream_fail. A caller's failure - d_ostream_fail, or a write of null
+* data - first delivers or commits what the stream had accepted, so what a
+* destination keeps of a failed output does not depend on the window's size,
+* and a fixed array is terminated after it. d_ostream_close reports the first
+* failure, as fclose reports a failed buffered write.
 *
 *   NOTHING HERE ALLOCATES, AND THERE IS NO <stdio.h>. Buffering is opt-in and
 * uses the caller's storage. The FILE*, console and dj_string units are
@@ -65,7 +68,7 @@
 * path:      /inc/djinterp/c/util/ostream/ostream.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.11.26
 *******************************************************************************/
 
 /*
@@ -864,7 +867,10 @@ int32_t d_ostream_write_uint64(struct dj_ostream* _os,
  * @brief Records a producer's own failure, so a stream that is missing output
  *        says so.
  *
- * @note Kept only when the stream has not already failed.
+ * @note Kept only when the stream has not already failed. What the stream had
+ *       accepted is delivered or committed first, as a flush would: the
+ *       output before the failure is kept whatever the window's size. A
+ *       delivery that fails then is the failure recorded.
  *
  * @param[in,out] _os      the stream.
  * @param[in]     _status  D_OSTREAM_INVALID, D_OSTREAM_UNSUPPORTED or

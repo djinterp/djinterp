@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/util/archive/archive_kernel_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.11.26
 *******************************************************************************/
 #include "archive_kernel_tests.h"  // the suite's entry point and helpers
 // std
@@ -280,6 +280,49 @@ d_tests_ak_has(
                    ( (_size == 0u) ||
                      (memcmp(_entries[i].data.data, _data, _size) == 0) );
         }
+    }
+
+    return 0;
+}
+
+/*
+d_tests_ak_has_gzip
+  Whether this build has the gzip codec both ways: gz and tar.gz need it.
+*/
+int
+d_tests_ak_has_gzip(void)
+{
+    return ( (d_codec_can_compress(D_CODEC_ID_GZIP) != 0) &&
+             (d_codec_can_decompress(D_CODEC_ID_GZIP) != 0) );
+}
+
+/*
+d_tests_ak_need_gzip
+  Whether the gzip codec is here for the checks that follow. Without it, a
+null _part skips the open test; a _part is noted as not run, and the test
+goes on with what needs no codec.
+*/
+int
+d_tests_ak_need_gzip(
+    const char* _part
+)
+{
+    if (d_tests_ak_has_gzip())
+    {
+        return 1;
+    }
+
+    if (_part == NULL)
+    {
+        (void)d_test_suite_skip(d_tests_ak_suite,
+                                "needs the gzip codec, which this build was "
+                                "compiled without");
+    }
+    else
+    {
+        (void)d_test_suite_note(d_tests_ak_suite,
+                                "not run, as this build was compiled without "
+                                "the gzip codec: %s", _part);
     }
 
     return 0;
