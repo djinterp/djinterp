@@ -40,7 +40,7 @@ using DFullSet = ::djinterp::option_set<
     ::djinterp::option<setting::width,  ::djinterp::field<int>>,
     ::djinterp::option<setting::height, ::djinterp::field<int>>,
     ::djinterp::DUnaryOption<setting::visible>,
-    ::djinterp::option<setting::name,   ::djinterp::field< ::djinterp::fixed_string<4> >> >;
+    ::djinterp::option<setting::name,   ::djinterp::field< ::djinterp::DFixedString<4> >> >;
 #endif
 
 
@@ -150,7 +150,7 @@ using DFullSet = ::djinterp::option_set<
         {
             constexpr bool ok = same_v<
                 DGenFull::type::values_type,
-                std::tuple<int, int, ::djinterp::unit, ::djinterp::fixed_string<4>> >;
+                std::tuple<int, int, ::djinterp::unit, ::djinterp::DFixedString<4>> >;
             static_assert(ok, "values_type == <int,int,unit,fixed_string<4>>");
             return ok;
         } });

@@ -68,7 +68,7 @@ NS_TESTING
             constexpr bool ok = same_v<
                 osi::DKvSpec<setting::name, ::djinterp::DFixedString("box")>::option_t,
                 ::djinterp::option<setting::name,
-                    ::djinterp::field< ::djinterp::fixed_string<4> >> >;
+                    ::djinterp::field< ::djinterp::DFixedString<4> >> >;
             static_assert(ok, "kv_spec<name,\"box\">::option_t");
             return ok;
         } });
@@ -106,7 +106,7 @@ NS_TESTING
                   == std::string_view("box") ) &&
                 same_v< decltype(osi::DKvSpec<setting::name,
                             ::djinterp::DFixedString("box")>::initial()),
-                        ::djinterp::fixed_string<4> >;
+                        ::djinterp::DFixedString<4> >;
             static_assert(ok, "kv_spec<name,\"box\">::initial()");
             return ok;
         } });

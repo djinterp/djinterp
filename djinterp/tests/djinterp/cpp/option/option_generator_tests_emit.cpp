@@ -78,7 +78,7 @@ NS_TESTING
                     ::djinterp::option<setting::width, ::djinterp::field<int>>,
                     ::djinterp::DUnaryOption<setting::visible>,
                     ::djinterp::option<setting::name,
-                        ::djinterp::field< ::djinterp::fixed_string<4> >> > >;
+                        ::djinterp::field< ::djinterp::DFixedString<4> >> > >;
             static_assert(ok, "emit mixed type");
             return ok;
         } });
@@ -118,7 +118,7 @@ NS_TESTING
         {
             constexpr bool ok = same_v<
                 osi::emit_set<specs_mixed>::type::values_type,
-                std::tuple<int, ::djinterp::unit, ::djinterp::fixed_string<4>> >;
+                std::tuple<int, ::djinterp::unit, ::djinterp::DFixedString<4>> >;
             static_assert(ok, "emit values_type");
             return ok;
         } });

@@ -20,7 +20,7 @@
 *     //     option<setting::width,  field<int>>,
 *     //     option<setting::height, field<int>>,
 *     //     DUnaryOption<setting::visible>,
-*     //     option<setting::name,   field<fixed_string<4>>> >
+*     //     option<setting::name,   field<DFixedString<4>>> >
 *
 *   STRUCTURAL UNARY DETECTION.  Keys are values of the (single) key enum;
 * everything else is a value, distinguished by type (decltype(arg) == KeyType).

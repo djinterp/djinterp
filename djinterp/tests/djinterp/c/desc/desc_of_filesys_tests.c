@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/desc/desc_of_filesys_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.11.30
 *******************************************************************************/
 
 #include "./desc_of_tests.h"  // the describers' tests' helpers
@@ -282,15 +282,23 @@ d_tests_desc_of_filesys_declare(
     struct dj_test_suite* _suite
 )
 {
-    (void)d_test_suite_test(_suite, "each type declares by its name");
-    D_TEST_CHECK(_suite,
-                 (d_desc_declare(D_DESC_OF(dj_stat32_t)) == 0)    &&
-                 (d_desc_declare(D_DESC_OF(dj_dirent32_t)) == 0)  &&
+    bool declared;
+
+    // the 64-bit types are chosen here, not inside D_TEST_CHECK's
+    // arguments: a directive among a macro's arguments is undefined in C,
+    // and MSVC refuses it
+    declared = (d_desc_declare(D_DESC_OF(dj_stat32_t)) == 0) &&
+               (d_desc_declare(D_DESC_OF(dj_dirent32_t)) == 0);
 #if D_FILE_64_IS_AVAILABLE
-                 (d_desc_declare(D_DESC_OF(dj_stat64_t)) == 0)    &&
-                 (d_desc_declare(D_DESC_OF(dj_dirent64_t)) == 0)  &&
+    declared = declared &&
+               (d_desc_declare(D_DESC_OF(dj_stat64_t)) == 0) &&
+               (d_desc_declare(D_DESC_OF(dj_dirent64_t)) == 0);
 #endif
-                 (d_desc_declare(D_DESC_OF(dj_file_notice)) == 0));
+    declared = declared &&
+               (d_desc_declare(D_DESC_OF(dj_file_notice)) == 0);
+
+    (void)d_test_suite_test(_suite, "each type declares by its name");
+    D_TEST_CHECK(_suite, declared);
 
     return;
 }
