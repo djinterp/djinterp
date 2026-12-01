@@ -160,6 +160,8 @@ bool tests_suite_text_in_cpp();
 
 bool tests_suite_text_no_suite();
 
+bool tests_suite_text_parity();
+
 
 //==============================================================================
 // 3.  SPEC
@@ -206,7 +208,9 @@ suite_spec()
                     D_TEST_CASE(tests_suite_text_in_cpp,
                                 "REQUIRE_TEXT on std::string's bytes"),
                     D_TEST_CASE(tests_suite_text_no_suite,
-                                "under run_module, a text check answers alone")
+                                "under run_module, a text check answers alone"),
+                    D_TEST_CASE(tests_suite_text_parity,
+                                "check_text gives the C face's verdict and note")
                 }
             }
         }
