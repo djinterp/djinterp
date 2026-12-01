@@ -30,6 +30,7 @@
 
 import { readFileSync, writeSync } from 'node:fs';
 import { createHost } from './host.mjs';
+import { lacking } from './load.mjs';
 
 function fail(message) {
   process.stderr.write('run.mjs: ' + message + '\n');
@@ -88,12 +89,8 @@ const host = createHost({
 let instance;
 try {
   const module = await WebAssembly.compile(readFileSync(path));
-  const lacking = WebAssembly.Module.imports(module)
-    .filter((i) => i.kind === 'function' &&
-                   !(i.module in host.imports &&
-                     i.name in host.imports[i.module]))
-    .map((i) => i.module + '.' + i.name);
-  if (lacking.length > 0) fail('the host lacks ' + lacking.join(', '));
+  const absent = lacking(module, host.imports);
+  if (absent.length > 0) fail('the host lacks ' + absent.join(', '));
   instance = await WebAssembly.instantiate(module, host.imports);
 } catch (error) {
   fail(String(error.message || error));

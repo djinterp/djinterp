@@ -19,7 +19,7 @@
 * path:      /inc/djinterp/config/dconfig.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                                created: TBA
-*                                                            revised: 2026.11.14
+*                                                            revised: 2026.11.30
 *******************************************************************************/
 
 /*
@@ -146,6 +146,8 @@ TABLE OF CONTENTS
 #include "djinterp/config/c/modules/math/cfg_mat.h"         // its refinement
 // cpp/modules/math: the expression language's compiled terms
 #include "djinterp/config/cpp/modules/math/expr/cfg_expr.h"  // a run's stack
+// c/modules/wasm: a wasm32 module's knobs (its C library, reals and memory)
+#include "djinterp/config/c/modules/wasm/cfg_wasm.h"  // wasm module
 // net: the foundation, then the bindings, kernels and transports
 #include "djinterp/config/c/modules/net/cfg_net.h"            // foundation
 #include "djinterp/config/c/modules/net/curl/cfg_curl.h"      // libcurl
