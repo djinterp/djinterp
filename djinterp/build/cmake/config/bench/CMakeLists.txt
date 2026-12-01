@@ -18,7 +18,7 @@
 # path:      /build/cmake/config/bench/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-#                                                            revised: 2026.11.17
+#                                                            revised: 2026.11.30
 #*******************************************************************************
 
 set(_bench "${DJINTERP_TESTS_ROOT}/bench/util/ostream")
@@ -52,6 +52,7 @@ set_target_properties(djinterp_bench_stream PROPERTIES
     C_STANDARD 11  FOLDER "djinterp/bench")
 
 add_library(djinterp_bench_env STATIC
+    "${_c}/dstdlib.c"
     "${_c}/option/option_env.c"
     "${_c}/option/option_env_registry.c"
     "${_c}/option/option_set_common.c"

@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/c/option/option_env.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.11.30
 *******************************************************************************/
 
 /*
@@ -1239,13 +1239,14 @@ struct dj_option_result d_option_env_load(struct dj_option_env* _env,
  *        name is not set.
  *
  * @note Reads each name through the frame's reader (d_option_env_set_getenv),
- *       getenv by default, which is not safe against a thread calling
- *       setenv. With D_CFG_OPTION_ENV_SCOPED_IMPORT 1 a scope's settings
- *       are read too, "DJINTERP_DESC_SHELF_RING" for "shelf.ring", and bound
- *       in that scope. A value a variable does not accept, or one longer
- *       than D_CFG_OPTION_ENV_VALUE_MAX, is skipped; the rest are still
- *       read. Each refusal goes nowhere, or to d_option_env_report_write
- *       with D_CFG_OPTION_ENV_IMPORT_REPORT 1; import_each takes a report.
+ *       the environment by default (d_option_env_getenv_c), which is not
+ *       safe against a thread calling setenv. With
+ *       D_CFG_OPTION_ENV_SCOPED_IMPORT 1 a scope's settings are read too,
+ *       "DJINTERP_DESC_SHELF_RING" for "shelf.ring", and bound in that
+ *       scope. A value a variable does not accept, or one longer than
+ *       D_CFG_OPTION_ENV_VALUE_MAX, is skipped; the rest are still read.
+ *       Each refusal goes nowhere, or to d_option_env_report_write with
+ *       D_CFG_OPTION_ENV_IMPORT_REPORT 1; import_each takes a report.
  *
  * @param[in,out] _env     the frame.
  * @param[in]     _prefix  the prefix; null or empty for none.
@@ -1271,14 +1272,19 @@ struct dj_option_result d_option_env_import_each(
                             void*                 _context);
 
 /**
- * @brief The stock reader: the C library's getenv, the value copied out, so
- *        nothing a later setenv does reaches a value being bound.
+ * @brief The stock reader: the runtime's d_getenv_copy (dstdlib.h), getenv_s
+ *        under the Microsoft runtime and getenv elsewhere, the value copied
+ *        out, so nothing a later setenv does reaches a value being bound.
+ *
+ * @note A name no variable can have (null, empty, or holding an '=') is
+ *       unset. A room too small, or a variable unset, is left as it was.
  *
  * @param[in]  _context  unused.
  * @param[in]  _name     the variable's name.
  * @param[out] _value    where its value and a NUL go.
  * @param[in]  _size     its size.
- * @param[out] _length   the value's length, or the length it needs.
+ * @param[out] _length   the value's length, or the length it needs; 0 when
+ *                       unset.
  * @return as fn_option_env_getenv: 1, 0 or -1.
  */
 int32_t d_option_env_getenv_c(void*       _context,

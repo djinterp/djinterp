@@ -4,7 +4,7 @@
 *   An abstract machine's environment (option_env.h): frames of bindings over
 * the option core, reading through scopes, sources and parents to the
 * schema's defaults, and binding by value, by text, by script and from
-* getenv.
+* the environment.
 *
 *   A BINDING IS A CELL, AND THE CORE DOES THE WORK. Adding, finding,
 * writing, removing and compacting a binding are d_option_set_add, _find,
@@ -29,18 +29,19 @@
 * path:      /src/djinterp/c/option/option_env.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.11.30
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_env.h"  // corresponding header
 // std
-#include <errno.h>   // errno, ERANGE
+#include <errno.h>   // errno, ENOENT, ERANGE
 #include <locale.h>  // localeconv, struct lconv
 #include <math.h>    // HUGE_VAL
 #include <stdio.h>   // snprintf
-#include <stdlib.h>  // getenv, strtod
+#include <stdlib.h>  // strtod
 #include <string.h>  // memchr, memcpy, memmove, strlen, strncmp
 // djinterp
 #include "../../../../inc/djinterp/c/djinterp.h"                  // framework root
+#include "../../../../inc/djinterp/c/dstdlib.h"                   // d_getenv_copy
 #include "../../../../inc/djinterp/c/meta/type_info.h"            // D_TYPE_*
 #include "../../../../inc/djinterp/c/option/option_common.h"      // d_option_*
 #include "../../../../inc/djinterp/c/option/option_set_common.h"  // the set
@@ -4298,9 +4299,12 @@ d_internal_option_env_ask(
 
 /*
 d_option_env_getenv_c
-  getenv's text copied out whole, or not at all. Under the Microsoft
-runtime, whose /sdl refuses getenv, getenv_s copies it out and gives the
-size it needs, its terminator counted: 0 when the variable is unset.
+  The runtime's d_getenv_copy, which is getenv_s under the Microsoft runtime
+and getenv elsewhere. It asks first how long the value is, with no room, and
+copies it only when it fits, so a room too small, or a variable unset, is
+left as the caller had it. ERANGE is a room too small, with the length the
+value needs; ENOENT is unset, and so is EINVAL, a name no variable can have
+(null, empty, or holding an '='), as getenv answers it.
 */
 int32_t
 d_option_env_getenv_c(
@@ -4311,59 +4315,29 @@ d_option_env_getenv_c(
     size_t*     _length
 )
 {
-#if D_ENV_COMPILER_MSVC_FAMILY
-    size_t needed = 0u;
-    int    status = -1;
+    size_t length = 0u;
+    int    status = d_getenv_copy(_name, NULL, 0u, &length);
 
     (void)_context;
 
-    if (_name != NULL)
+    if ( (status == ERANGE)  &&
+         (_value != NULL)    &&
+         (length < _size) )
     {
-        status = ( (_value != NULL) &&
-                   (_size > 0u) )
-                     ? (int)getenv_s(&needed, _value, _size, _name)
-                     : (int)getenv_s(&needed, NULL, 0u, _name);
+        status = d_getenv_copy(_name, _value, _size, &length);
     }
 
     if (_length != NULL)
     {
-        *_length = (needed > 0u) ? (needed - 1u) : 0u;
+        *_length = length;
     }
 
-    if (needed == 0u)
+    if (status == 0)
     {
-        return 0;
+        return 1;
     }
 
-    return ( (status == 0)     &&
-             (_value != NULL)  &&
-             (_size > 0u) ) ? 1 : -1;
-#else
-    const char* const text = (_name != NULL) ? getenv(_name) : NULL;
-    const size_t      size = (text != NULL) ? strlen(text) : 0u;
-
-    (void)_context;
-
-    if (_length != NULL)
-    {
-        *_length = size;
-    }
-
-    if (text == NULL)
-    {
-        return 0;
-    }
-
-    if ( (_value == NULL) ||
-         (size >= _size) )
-    {
-        return -1;
-    }
-
-    memcpy(_value, text, size + 1u);
-
-    return 1;
-#endif  // D_ENV_COMPILER_MSVC_FAMILY
+    return (status == ERANGE) ? -1 : 0;
 }
 
 /*

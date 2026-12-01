@@ -22,7 +22,7 @@
 * path:      /inc/djinterp/config/c/option/cfg_option_env.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.11.30
 *******************************************************************************/
 
 /*
@@ -119,9 +119,10 @@ TABLE OF CONTENTS
 //   configuration: the reader an import asks for each variable where no
 // frame along the chain has one of its own (d_option_env_set_getenv): a
 // function of fn_option_env_getenv's type, which this build declares.
-// d_option_env_getenv_c, which calls the C library's getenv, by default; a
-// build for a host with no environment of its own names the host's
-// (option_env's decision 83).
+// d_option_env_getenv_c by default, which reads through the runtime's
+// d_getenv_copy (dstdlib.h): getenv_s under the Microsoft runtime, getenv
+// elsewhere. A build for a host with no environment of its own names the
+// host's (option_env's decision 83).
 #ifndef D_CFG_OPTION_ENV_GETENV
     #define D_CFG_OPTION_ENV_GETENV d_option_env_getenv_c
 #endif  // D_CFG_OPTION_ENV_GETENV

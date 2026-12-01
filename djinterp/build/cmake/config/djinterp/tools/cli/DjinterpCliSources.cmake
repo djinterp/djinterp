@@ -17,7 +17,7 @@
 # path:      /build/cmake/config/djinterp/tools/cli/DjinterpCliSources.cmake
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-#                                                            revised: 2026.11.13
+#                                                            revised: 2026.11.30
 #*******************************************************************************
 include_guard(GLOBAL)
 
@@ -90,7 +90,9 @@ set(DJINTERP_CLI_SOURCES
     "${_djinterp_cli_src}/tools/cli/c/cli_settings.c"
     "${_djinterp_cli_src}/tools/cli/c/cli_system.c"
     # the option core the settings are kept in (cli_settings.h): option_env
-    # and its registry, and the option sets beneath them
+    # and its registry, and the option sets beneath them; option_env reads
+    # the environment through the runtime's dstdlib.c
+    "${_djinterp_cli_src}/c/dstdlib.c"
     "${_djinterp_cli_src}/c/option/option_common.c"
     "${_djinterp_cli_src}/c/option/option_env.c"
     "${_djinterp_cli_src}/c/option/option_env_registry.c"

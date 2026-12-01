@@ -21,15 +21,16 @@
 * path:      /tests/unintegrated/c/option/t_option_env.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.11.30
 *******************************************************************************/
 // std
 #include <locale.h>   // setlocale, LC_NUMERIC
 #include <stdbool.h>  // bool
 #include <stdio.h>    // printf, snprintf
-#include <stdlib.h>   // setenv, unsetenv
+#include <stdlib.h>   // setenv, for a value set and empty
 #include <string.h>   // memcmp, memcpy, strcmp, strlen
 // djinterp
+#include "../../../../inc/djinterp/c/dstdlib.h"            // d_setenv
 #include "../../../../inc/djinterp/c/option/option_env.h"  // the environment
 #include "../../../../inc/djinterp/c/util/ostream/ostream.h"  // the report's
                                                               // stream
@@ -739,15 +740,9 @@ d_tests_option_env_environment(void)
 
     d_tests_option_env_root(&env, &storage);
 
-#if defined(_WIN32)
-    (void)_putenv_s("DJTEST_KEY_WIDTH", "33");
-    (void)_putenv_s("DJTEST_STYLE", "markdown");
-    (void)_putenv_s("DJTEST_RATIO", "oops");
-#else
-    (void)setenv("DJTEST_KEY_WIDTH", "33", 1);
-    (void)setenv("DJTEST_STYLE", "markdown", 1);
-    (void)setenv("DJTEST_RATIO", "oops", 1);
-#endif
+    (void)d_setenv("DJTEST_KEY_WIDTH", "33");
+    (void)d_setenv("DJTEST_STYLE", "markdown");
+    (void)d_setenv("DJTEST_RATIO", "oops");
 
     const struct dj_option_result result = d_option_env_import(&env,
                                                               "DJTEST_");
@@ -759,11 +754,7 @@ d_tests_option_env_environment(void)
     D_TESTS_OPTION_ENV_CHECK(strcmp(d_option_env_text(&env, 0u, D_TESTS_STYLE),
                                     "markdown") == 0);
 
-#if defined(_WIN32)
-    (void)_putenv_s("DJTEST_RATIO", "");
-#else
-    (void)unsetenv("DJTEST_RATIO");
-#endif
+    (void)d_unsetenv("DJTEST_RATIO");
 
     const struct dj_option_result clean = d_option_env_import(&env, "DJTEST_");
 
@@ -1617,11 +1608,7 @@ d_tests_option_env_rows(void)
                              .payload.value == 1u);
     D_TESTS_OPTION_ENV_CHECK(d_option_env_put(&env, "width=100").is_ok);
     D_TESTS_OPTION_ENV_CHECK(d_option_env_int(&env, 0u, 1u) == 100);
-#if defined(_WIN32)
-    (void)_putenv_s("DJROWS_WIDTH", "120");
-#else
-    (void)setenv("DJROWS_WIDTH", "120", 1);
-#endif
+    (void)d_setenv("DJROWS_WIDTH", "120");
     D_TESTS_OPTION_ENV_CHECK(d_option_env_import(&env, "DJROWS_")
                              .payload.value == 1u);
     D_TESTS_OPTION_ENV_CHECK( (d_option_env_get(&env, 0u, 1u, &value).is_ok) &&
@@ -1794,11 +1781,7 @@ d_tests_option_env_named_rules(void)
                                                       3u).is_ok);
 
     // from the environment, over the program's binding
-#if defined(_WIN32)
-    (void)_putenv_s("DJNAMED_MAX_DEPTH", "unbounded");
-#else
-    (void)setenv("DJNAMED_MAX_DEPTH", "unbounded", 1);
-#endif
+    (void)d_setenv("DJNAMED_MAX_DEPTH", "unbounded");
     (void)d_option_env_set_int(&env, 0u, 0u, 12);
     D_TESTS_OPTION_ENV_CHECK(d_option_env_import(&env, "DJNAMED_")
                              .payload.value == 1u);
@@ -2076,13 +2059,8 @@ d_tests_option_env_refused(void)
                                                       2u).is_ok);
 
     // the environment is refused, and import says so, reading the rest
-#if defined(_WIN32)
-    (void)_putenv_s("DJREFUSE_PLUGIN_SEARCH", "/tmp/elsewhere");
-    (void)_putenv_s("DJREFUSE_STRICT", "false");
-#else
-    (void)setenv("DJREFUSE_PLUGIN_SEARCH", "/tmp/elsewhere", 1);
-    (void)setenv("DJREFUSE_STRICT", "false", 1);
-#endif
+    (void)d_setenv("DJREFUSE_PLUGIN_SEARCH", "/tmp/elsewhere");
+    (void)d_setenv("DJREFUSE_STRICT", "false");
     result = d_option_env_import(&env, "DJREFUSE_");
     D_TESTS_OPTION_ENV_CHECK( (!result.is_ok) &&
                               (result.payload.error ==
@@ -2375,15 +2353,9 @@ d_tests_option_env_import_each(void)
     (void)D_OPTION_ENV_VIEW(&env, storage);
     D_TESTS_OPTION_ENV_CHECK(d_option_env_declare_all(&env, ROWS, 3u).is_ok);
 
-#if defined(_WIN32)
-    (void)_putenv_s("DJEACH_DEPTH", "12");
-    (void)_putenv_s("DJEACH_WIDTH", "900");
-    (void)_putenv_s("DJEACH_FORMAT", "json");
-#else
-    (void)setenv("DJEACH_DEPTH", "12", 1);
-    (void)setenv("DJEACH_WIDTH", "900", 1);
-    (void)setenv("DJEACH_FORMAT", "json", 1);
-#endif
+    (void)d_setenv("DJEACH_DEPTH", "12");
+    (void)d_setenv("DJEACH_WIDTH", "900");
+    (void)d_setenv("DJEACH_FORMAT", "json");
 
     result = d_option_env_import_each(&env, "DJEACH_",
                                       d_tests_option_env_report, &heard);
@@ -2416,15 +2388,9 @@ d_tests_option_env_import_each(void)
         d_option_env_import_each(&env, "DJEACH_", NULL, NULL))
         == D_TESTS_OPTION_ENV_STATUS(d_option_env_import(&env, "DJEACH_")));
 
-#if defined(_WIN32)
-    (void)_putenv_s("DJEACH_DEPTH", "");
-    (void)_putenv_s("DJEACH_WIDTH", "");
-    (void)_putenv_s("DJEACH_FORMAT", "");
-#else
-    (void)unsetenv("DJEACH_DEPTH");
-    (void)unsetenv("DJEACH_WIDTH");
-    (void)unsetenv("DJEACH_FORMAT");
-#endif
+    (void)d_unsetenv("DJEACH_DEPTH");
+    (void)d_unsetenv("DJEACH_WIDTH");
+    (void)d_unsetenv("DJEACH_FORMAT");
     memset(&heard, 0, sizeof(heard));
     result = d_option_env_import_each(&env, "DJEACH_",
                                       d_tests_option_env_report, &heard);
@@ -2599,17 +2565,10 @@ d_tests_option_env_scoped_import(void)
     shelf = d_option_env_find_scope(&env, "shelf", 5u).payload.value;
     cart  = d_option_env_find_scope(&env, "cart", 4u).payload.value;
 
-#if defined(_WIN32)
-    (void)_putenv_s("DJSCOPED_DEPTH", "3");
-    (void)_putenv_s("DJSCOPED_SHELF_DEPTH", "7");
-    (void)_putenv_s("DJSCOPED_CART_TITLE", "trolley");
-    (void)_putenv_s("DJSCOPED_CART_DEPTH", "12");
-#else
-    (void)setenv("DJSCOPED_DEPTH", "3", 1);
-    (void)setenv("DJSCOPED_SHELF_DEPTH", "7", 1);
-    (void)setenv("DJSCOPED_CART_TITLE", "trolley", 1);
-    (void)setenv("DJSCOPED_CART_DEPTH", "12", 1);
-#endif
+    (void)d_setenv("DJSCOPED_DEPTH", "3");
+    (void)d_setenv("DJSCOPED_SHELF_DEPTH", "7");
+    (void)d_setenv("DJSCOPED_CART_TITLE", "trolley");
+    (void)d_setenv("DJSCOPED_CART_DEPTH", "12");
 
     result = d_option_env_import_each(&env, "DJSCOPED_",
                                       d_tests_option_env_report, &heard);
@@ -2641,17 +2600,10 @@ d_tests_option_env_scoped_import(void)
                                       "plain") == 0) );
 #endif  // D_CFG_OPTION_ENV_SCOPED_IMPORT
 
-#if defined(_WIN32)
-    (void)_putenv_s("DJSCOPED_DEPTH", "");
-    (void)_putenv_s("DJSCOPED_SHELF_DEPTH", "");
-    (void)_putenv_s("DJSCOPED_CART_TITLE", "");
-    (void)_putenv_s("DJSCOPED_CART_DEPTH", "");
-#else
-    (void)unsetenv("DJSCOPED_DEPTH");
-    (void)unsetenv("DJSCOPED_SHELF_DEPTH");
-    (void)unsetenv("DJSCOPED_CART_TITLE");
-    (void)unsetenv("DJSCOPED_CART_DEPTH");
-#endif
+    (void)d_unsetenv("DJSCOPED_DEPTH");
+    (void)d_unsetenv("DJSCOPED_SHELF_DEPTH");
+    (void)d_unsetenv("DJSCOPED_CART_TITLE");
+    (void)d_unsetenv("DJSCOPED_CART_DEPTH");
 
     // one name for two settings: refused, whichever is declared second
     (void)D_OPTION_ENV_VIEW(&clash, other);
@@ -2766,8 +2718,10 @@ d_tests_option_env_reader
   - a set, empty value is bound as empty; an unset one is not bound
   - a value as long as D_CFG_OPTION_ENV_VALUE_MAX, its NUL aside, is
     refused whole, for room, and reported by its length
-  - the stock reader copies getenv's text, says unset, and gives the length
-    a value needs when the room is too small
+  - the stock reader copies the environment's text, empty included, says
+    unset, and gives the length a value needs when the room is too small;
+    a name no variable can have is unset; a room too small, or a variable
+    unset, is left as it was
 */
 static void
 d_tests_option_env_reader(void)
@@ -2807,11 +2761,7 @@ d_tests_option_env_reader(void)
     fake.count = 4u;
     fake.asked = 0u;
 
-#if defined(_WIN32)
-    (void)_putenv_s("DJFAKE_DEPTH", "2");
-#else
-    (void)setenv("DJFAKE_DEPTH", "2", 1);
-#endif
+    (void)d_setenv("DJFAKE_DEPTH", "2");
 
     (void)D_OPTION_ENV_VIEW(&env, storage);
     D_TESTS_OPTION_ENV_CHECK(d_option_env_declare_all(&env, ROWS, 2u).is_ok);
@@ -2869,22 +2819,45 @@ d_tests_option_env_reader(void)
                                                      &length) == 1) &&
                               (strcmp(buffer, "2") == 0) &&
                               (length == 1u) );
+    memcpy(buffer, "kept", 5u);
     D_TESTS_OPTION_ENV_CHECK( (d_option_env_getenv_c(NULL, "DJFAKE_DEPTH",
                                                      buffer, 1u, &length)
                                == -1) &&
+                              (length == 1u) &&
+                              (strcmp(buffer, "kept") == 0) );
+    D_TESTS_OPTION_ENV_CHECK( (d_option_env_getenv_c(NULL, "DJFAKE_DEPTH",
+                                                     NULL, sizeof(buffer),
+                                                     &length) == -1) &&
                               (length == 1u) );
+    length = 9u;
     D_TESTS_OPTION_ENV_CHECK( (d_option_env_getenv_c(NULL, "DJFAKE_NONE",
                                                      buffer, sizeof(buffer),
                                                      &length) == 0) &&
+                              (length == 0u) &&
+                              (strcmp(buffer, "kept") == 0) &&
                               (d_option_env_getenv_c(NULL, NULL, buffer,
                                                      sizeof(buffer),
-                                                     &length) == 0) );
+                                                     &length) == 0) &&
+                              (d_option_env_getenv_c(NULL, "", buffer,
+                                                     sizeof(buffer),
+                                                     &length) == 0) &&
+                              (d_option_env_getenv_c(NULL, "DJFAKE=DEPTH",
+                                                     buffer, sizeof(buffer),
+                                                     &length) == 0) &&
+                              (strcmp(buffer, "kept") == 0) );
 
-#if defined(_WIN32)
-    (void)_putenv_s("DJFAKE_DEPTH", "");
-#else
-    (void)unsetenv("DJFAKE_DEPTH");
+    // set and empty is set; empty removes it on Windows, so not there
+#if !defined(_WIN32)
+    D_TESTS_OPTION_ENV_CHECK(setenv("DJFAKE_EMPTY", "", 1) == 0);
+    D_TESTS_OPTION_ENV_CHECK( (d_option_env_getenv_c(NULL, "DJFAKE_EMPTY",
+                                                     buffer, sizeof(buffer),
+                                                     &length) == 1) &&
+                              (length == 0u) &&
+                              (buffer[0] == '\0') );
+    (void)d_unsetenv("DJFAKE_EMPTY");
 #endif
+
+    (void)d_unsetenv("DJFAKE_DEPTH");
 
     return;
 }

@@ -22,14 +22,14 @@
 * path:      /tests/unintegrated/c/env/t_env_printer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.11.07
+*                                                            revised: 2026.11.30
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool
 #include <stdio.h>    // printf, fopen, fclose, FILE
-#include <stdlib.h>   // setenv
 #include <string.h>   // strcmp, strstr, strncmp, strlen
 // djinterp
+#include "../../../../inc/djinterp/c/dstdlib.h"               // d_setenv
 #include "../../../../inc/djinterp/env/env_printer.h"         // the printer
 #include "../../../../inc/djinterp/c/util/ostream/ostream.h"  // dj_ostream
 
@@ -981,11 +981,7 @@ d_tests_env_printer_djin_sources(void)
                                   d_env_printer_var_id(shared,
                                                        D_ENV_PRINTER_STYLE),
                                   D_OPTION_ENV_SOURCE_COMMAND_LINE);
-#if defined(_WIN32)
-    (void)_putenv_s("DJINTEST_ENV_PRINTER_TRUE_TEXT", "Y");
-#else
-    (void)setenv("DJINTEST_ENV_PRINTER_TRUE_TEXT", "Y", 1);
-#endif
+    (void)d_setenv("DJINTEST_ENV_PRINTER_TRUE_TEXT", "Y");
     D_TESTS_ENV_PRINTER_CHECK(d_option_env_registry_import(registry,
                                                            "DJINTEST_").is_ok);
     D_TESTS_ENV_PRINTER_CHECK( (d_tests_env_printer_run(shared) == 1) &&
@@ -1192,15 +1188,9 @@ d_tests_env_printer_environment(void)
 
     printf("  the process environment\n");
 
-#if defined(_WIN32)
-    (void)_putenv_s("DJINTERP_ENV_PRINTER_STYLE", "keyvalue");
-    (void)_putenv_s("DJINTERP_ENV_PRINTER_SECTIONS", "build");
-    (void)_putenv_s("DJINTERP_ENV_PRINTER_SHOW_TITLE", "no");
-#else
-    (void)setenv("DJINTERP_ENV_PRINTER_STYLE", "keyvalue", 1);
-    (void)setenv("DJINTERP_ENV_PRINTER_SECTIONS", "build", 1);
-    (void)setenv("DJINTERP_ENV_PRINTER_SHOW_TITLE", "no", 1);
-#endif
+    (void)d_setenv("DJINTERP_ENV_PRINTER_STYLE", "keyvalue");
+    (void)d_setenv("DJINTERP_ENV_PRINTER_SECTIONS", "build");
+    (void)d_setenv("DJINTERP_ENV_PRINTER_SHOW_TITLE", "no");
 
     (void)d_env_printer_init(&printer);
 

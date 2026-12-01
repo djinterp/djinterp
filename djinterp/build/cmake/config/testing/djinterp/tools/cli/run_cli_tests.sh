@@ -56,7 +56,7 @@
 # path:      /build/cmake/config/testing/djinterp/tools/cli/run_cli_tests.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-#                                                            revised: 2026.11.18
+#                                                            revised: 2026.11.30
 #*******************************************************************************
 set -uo pipefail
 export LC_ALL=C
@@ -156,6 +156,7 @@ LIB_SOURCES=( "${ROOT}"/src/djinterp/c/modules/parse/cli/arg_parser/*.c
               "${ROOT}/src/djinterp/c/util/sink_common.c"
               "${ROOT}/src/re_std/c/cstdint/dstdint.c"
               "${ROOT}"/src/djinterp/tools/cli/c/*.c
+              "${ROOT}/src/djinterp/c/dstdlib.c"
               "${ROOT}/src/djinterp/c/option/option_common.c"
               "${ROOT}/src/djinterp/c/option/option_env.c"
               "${ROOT}/src/djinterp/c/option/option_env_registry.c"

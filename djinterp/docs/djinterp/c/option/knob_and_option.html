@@ -364,9 +364,12 @@ would make one name are refused when the second is declared, scope or
 variable, so an import never reads a name two ways (option_env's
 decision 47). Each name is read through a reader a program may replace,
 per frame or per registry (<code>d_option_env_set_getenv</code>,
-<code>d_option_env_registry_set_getenv</code>): <code>getenv</code> by
-default, and a build for a host with no environment of its own names the
-host's in <code>D_CFG_OPTION_ENV_GETENV</code>. A value is copied into
+<code>d_option_env_registry_set_getenv</code>): by default
+<code>d_option_env_getenv_c</code>, which reads through the runtime's
+<code>d_getenv_copy</code> (<code>getenv_s</code> under the Microsoft
+runtime, <code>getenv</code> elsewhere), and a build for a host with no
+environment of its own names the host's in
+<code>D_CFG_OPTION_ENV_GETENV</code>. A value is copied into
 the import's own room, <code>D_CFG_OPTION_ENV_VALUE_MAX</code> bytes; a
 longer one is refused and reported, never cut short (option_env's
 decision 83);</li>
