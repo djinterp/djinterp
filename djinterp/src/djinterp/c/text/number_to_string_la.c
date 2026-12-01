@@ -7,7 +7,7 @@
 * path:      /src/djinterp/c/text/number_to_string_la.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.20
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.11.25
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/number_to_string_la.h"
 
@@ -231,7 +231,8 @@ void nts_la_term(
     size_t total
 )
 {
-    if (dst_cap == 0u) {
+    if ( (dst == NULL) ||
+         (dst_cap == 0u) ) {
         return;
     }
 
@@ -609,7 +610,8 @@ void nts_la_format_ordinal_recursive(
     }
 }
 
-size_t nts_la_cardinal_i64(
+static
+size_t nts_la_cardinal_i64_raw(
     char*    dst,
     size_t   dst_cap,
     int64_t  value,
@@ -628,7 +630,8 @@ size_t nts_la_cardinal_i64(
     return total;
 }
 
-size_t nts_la_ordinal_i64(
+static
+size_t nts_la_ordinal_i64_raw(
     char*    dst,
     size_t   dst_cap,
     int64_t  value,
@@ -648,6 +651,329 @@ size_t nts_la_ordinal_i64(
     return total;
 }
 
+
+
+// nts_la_program
+//   the program's flags, NTS_LA_FLAGS_PROGRAM's: the knob's until set.
+static unsigned nts_la_program = (unsigned)D_CFG_NTS_LA_FLAGS;
+
+// NTS_LA_FLAGS_OWN
+//   the flags that are the module's own.
+#define NTS_LA_FLAGS_OWN (unsigned)(NTS_LA_FLAG_COMMAS | NTS_LA_FLAG_ET)
+
+static
+unsigned nts_la_flags(
+    unsigned flags
+)
+{
+    return (flags & NTS_LA_FLAGS_PROGRAM) ? nts_la_program : flags;
+}
+
+unsigned nts_la_program_flags(void)
+{
+    return nts_la_program;
+}
+
+void nts_la_set_program_flags(
+    unsigned flags
+)
+{
+    nts_la_program = flags & NTS_LA_FLAGS_OWN;
+}
+
+size_t nts_la_cardinal_i64(
+    char*    dst,
+    size_t   dst_cap,
+    int64_t  value,
+    unsigned flags
+)
+{
+    return nts_la_cardinal_i64_raw(dst, dst_cap, value, nts_la_flags(flags));
+}
+
+size_t nts_la_ordinal_i64(
+    char*    dst,
+    size_t   dst_cap,
+    int64_t  value,
+    unsigned flags
+)
+{
+    return nts_la_ordinal_i64_raw(dst, dst_cap, value, nts_la_flags(flags));
+}
+
+// nts_la_roman
+//   the standard numerals, M for 1000 down to I.
+static const struct
+{
+    uint64_t    value;
+    const char* numerals;
+} nts_la_roman[] =
+{
+    { UINT64_C(1000), "M" },
+    { UINT64_C(900),  "CM" },
+    { UINT64_C(500),  "D" },
+    { UINT64_C(400),  "CD" },
+    { UINT64_C(100),  "C" },
+    { UINT64_C(90),   "XC" },
+    { UINT64_C(50),   "L" },
+    { UINT64_C(40),   "XL" },
+    { UINT64_C(10),   "X" },
+    { UINT64_C(9),    "IX" },
+    { UINT64_C(5),    "V" },
+    { UINT64_C(4),    "IV" },
+    { UINT64_C(1),    "I" }
+};
+
+// nts_la_apostrophus
+//   the apostrophus's signs, in thousands: U+2188 for 100, U+2187 for 50,
+// U+2182 for 10, U+2181 for 5 and U+2180 for 1, subtracting as the standard
+// numerals do.
+static const struct
+{
+    uint64_t    thousands;
+    const char* signs;
+} nts_la_apostrophus[] =
+{
+    { UINT64_C(100), "\xE2\x86\x88" },
+    { UINT64_C(90),  "\xE2\x86\x82\xE2\x86\x88" },
+    { UINT64_C(50),  "\xE2\x86\x87" },
+    { UINT64_C(40),  "\xE2\x86\x82\xE2\x86\x87" },
+    { UINT64_C(10),  "\xE2\x86\x82" },
+    { UINT64_C(9),   "\xE2\x86\x80\xE2\x86\x82" },
+    { UINT64_C(5),   "\xE2\x86\x81" },
+    { UINT64_C(4),   "\xE2\x86\x80\xE2\x86\x81" },
+    { UINT64_C(1),   "\xE2\x86\x80" }
+};
+
+// nts_la_large_program
+//   the program's forms past 3999: the knobs' until set.
+static struct dj_nts_la_large nts_la_large_program =
+{
+    D_CFG_NTS_LA_LARGE,
+    D_CFG_NTS_LA_LARGE_FALLBACK,
+    (unsigned)D_CFG_NTS_LA_M_LIMIT
+};
+
+static
+int nts_la_form_ok(
+    int form
+)
+{
+    return (form >= NTS_LA_LARGE_DIGITS) && (form <= NTS_LA_LARGE_REFUSE);
+}
+
+static
+int nts_la_fallback_ok(
+    int form
+)
+{
+    return (form == NTS_LA_LARGE_DIGITS) || (form == NTS_LA_LARGE_REFUSE);
+}
+
+static
+int nts_la_m_limit_ok(
+    unsigned m_limit
+)
+{
+    return (m_limit >= 4u) && (m_limit <= 700u);
+}
+
+/*
+nts_la_resolve
+  The forms a call writes: the program's, then each flag field given, then
+each field of _large given; a value out of range counts as not given.
+*/
+static
+void nts_la_resolve(
+    unsigned                      flags,
+    const struct dj_nts_la_large* large,
+    struct dj_nts_la_large*       out
+)
+{
+    const int form     = (int)((flags >> 4) & 7u);
+    const int fallback = (int)((flags >> 8) & 7u);
+
+    *out = nts_la_large_program;
+
+    if (nts_la_form_ok(form)) {
+        out->form = form;
+    }
+
+    if (nts_la_fallback_ok(fallback)) {
+        out->fallback = fallback;
+    }
+
+    if (large == NULL) {
+        return;
+    }
+
+    if (nts_la_form_ok(large->form)) {
+        out->form = large->form;
+    }
+
+    if (nts_la_fallback_ok(large->fallback)) {
+        out->fallback = large->fallback;
+    }
+
+    if (nts_la_m_limit_ok(large->m_limit)) {
+        out->m_limit = large->m_limit;
+    }
+}
+
+/*
+nts_la_put_roman
+  The standard numerals for mag, below 4000; with a bar, U+0305, after each
+letter when overline is set.
+*/
+static
+void nts_la_put_roman(
+    char*    dst,
+    size_t   dst_cap,
+    size_t*  total,
+    uint64_t mag,
+    int      overline
+)
+{
+    unsigned i;
+
+    for (i = 0u; i < (unsigned)(sizeof(nts_la_roman) /
+                                sizeof(nts_la_roman[0])); ++i) {
+        while (mag >= nts_la_roman[i].value) {
+            const char* c = nts_la_roman[i].numerals;
+
+            for (; *c != '\0'; ++c) {
+                nts_la_put_char(dst, dst_cap, total, *c);
+
+                if (overline) {
+                    nts_la_put_mem(dst, dst_cap, total, "\xCC\x85", 2u);
+                }
+            }
+
+            mag -= nts_la_roman[i].value;
+        }
+    }
+}
+
+/*
+nts_la_put_thousands
+  The thousands, 4 or more, in a numeral form: the vinculum's barred
+numerals, the apostrophus's signs, or one M each.
+*/
+static
+void nts_la_put_thousands(
+    char*    dst,
+    size_t   dst_cap,
+    size_t*  total,
+    uint64_t thousands,
+    int      form
+)
+{
+    unsigned i;
+
+    if (form == NTS_LA_LARGE_VINCULUM) {
+        nts_la_put_roman(dst, dst_cap, total, thousands, 1);
+        return;
+    }
+
+    if (form == NTS_LA_LARGE_APOSTROPHUS) {
+        for (i = 0u; i < (unsigned)(sizeof(nts_la_apostrophus) /
+                                    sizeof(nts_la_apostrophus[0])); ++i) {
+            while (thousands >= nts_la_apostrophus[i].thousands) {
+                nts_la_put_mem(dst, dst_cap, total,
+                               nts_la_apostrophus[i].signs,
+                               strlen(nts_la_apostrophus[i].signs));
+                thousands -= nts_la_apostrophus[i].thousands;
+            }
+        }
+
+        return;
+    }
+
+    for (; thousands != 0u; --thousands) {
+        nts_la_put_char(dst, dst_cap, total, 'M');
+    }
+}
+
+/*
+nts_la_put_digits
+  mag's decimal digits.
+*/
+static
+void nts_la_put_digits(
+    char*    dst,
+    size_t   dst_cap,
+    size_t*  total,
+    uint64_t mag
+)
+{
+    char     digits[20];
+    unsigned count = 0u;
+
+    do {
+        digits[count++] = (char)('0' + (int)(mag % 10u));
+        mag /= 10u;
+    } while (mag != 0u);
+
+    while (count != 0u) {
+        nts_la_put_char(dst, dst_cap, total, digits[--count]);
+    }
+}
+
+size_t nts_la_ordinal_abbrev_i64_with(
+    char*                         dst,
+    size_t                        dst_cap,
+    int64_t                       value,
+    unsigned                      flags,
+    const struct dj_nts_la_large* large
+)
+{
+    struct dj_nts_la_large how;
+    size_t                 total     = 0u;
+    const uint64_t         mag       = nts_la_abs_i64(value);
+    const uint64_t         thousands = mag / 1000u;
+    int                    form      = 0;  // 0: the standard numerals
+
+    nts_la_resolve(nts_la_flags(flags), large, &how);
+
+    if (mag > UINT64_C(3999)) {
+        form = how.form;
+
+        // past a numeral form's reach, the fallback
+        if ( ( (form == NTS_LA_LARGE_VINCULUM) &&
+               (thousands > UINT64_C(3999)) ) ||
+             ( (form == NTS_LA_LARGE_APOSTROPHUS) &&
+               (thousands > UINT64_C(399)) ) ||
+             ( (form == NTS_LA_LARGE_REPEAT) &&
+               (thousands > (uint64_t)how.m_limit) ) ) {
+            form = how.fallback;
+        }
+    }
+
+    if (form == NTS_LA_LARGE_REFUSE) {
+        nts_la_term(dst, dst_cap, 0u);
+        return 0u;
+    }
+
+    if (value < 0) {
+        nts_la_put_char(dst, dst_cap, &total, '-');
+    }
+
+    // 0 has no numeral: digits, as past the numerals' reach
+    if ( (mag == 0u) ||
+         (form == NTS_LA_LARGE_DIGITS) ) {
+        nts_la_put_digits(dst, dst_cap, &total, mag);
+    } else if (form == 0) {
+        nts_la_put_roman(dst, dst_cap, &total, mag, 0);
+    } else {
+        nts_la_put_thousands(dst, dst_cap, &total, thousands, form);
+        nts_la_put_roman(dst, dst_cap, &total, mag % 1000u, 0);
+    }
+
+    nts_la_put_char(dst, dst_cap, &total, '.');
+    nts_la_term(dst, dst_cap, total);
+    return total;
+}
+
 size_t nts_la_ordinal_abbrev_i64(
     char*    dst,
     size_t   dst_cap,
@@ -655,72 +981,52 @@ size_t nts_la_ordinal_abbrev_i64(
     unsigned flags
 )
 {
-    static const struct
-    {
-        uint64_t value;
-        const char* numerals;
-    } roman_map[] =
-    {
-        { UINT64_C(1000), "M" },
-        { UINT64_C(900),  "CM" },
-        { UINT64_C(500),  "D" },
-        { UINT64_C(400),  "CD" },
-        { UINT64_C(100),  "C" },
-        { UINT64_C(90),   "XC" },
-        { UINT64_C(50),   "L" },
-        { UINT64_C(40),   "XL" },
-        { UINT64_C(10),   "X" },
-        { UINT64_C(9),    "IX" },
-        { UINT64_C(5),    "V" },
-        { UINT64_C(4),    "IV" },
-        { UINT64_C(1),    "I" }
-    };
+    return nts_la_ordinal_abbrev_i64_with(dst, dst_cap, value, flags, NULL);
+}
 
-    size_t total = 0u;
-    uint64_t mag = nts_la_abs_i64(value);
-    unsigned i;
-    (void)flags;
+void nts_la_program_large(
+    struct dj_nts_la_large* out
+)
+{
+    if (out != NULL) {
+        *out = nts_la_large_program;
+    }
+}
 
-    if (value < 0) {
-        nts_la_put_char(dst, dst_cap, &total, '-');
+int nts_la_set_program_large(
+    const struct dj_nts_la_large* large
+)
+{
+    struct dj_nts_la_large next = nts_la_large_program;
+
+    if (large == NULL) {
+        return 0;
     }
 
-    if (mag == 0u) {
-        nts_la_put_char(dst, dst_cap, &total, '0');
-        nts_la_put_char(dst, dst_cap, &total, '.');
-        nts_la_term(dst, dst_cap, total);
-        return total;
-    }
-
-    // past MMMCMXCIX the standard numerals end; digits, as for 0, rather
-    // than one M for every thousand (INT64_MIN would take 9.2e15 of them)
-    if (mag > UINT64_C(3999)) {
-        char digits[20];
-        unsigned count = 0u;
-
-        while (mag != 0u) {
-            digits[count++] = (char)('0' + (int)(mag % 10u));
-            mag /= 10u;
+    if (large->form != NTS_LA_LARGE_PROGRAM) {
+        if (!nts_la_form_ok(large->form)) {
+            return 0;
         }
 
-        while (count != 0u) {
-            nts_la_put_char(dst, dst_cap, &total, digits[--count]);
-        }
-
-        nts_la_put_char(dst, dst_cap, &total, '.');
-        nts_la_term(dst, dst_cap, total);
-        return total;
+        next.form = large->form;
     }
 
-    for (i = 0u; i < (unsigned)(sizeof(roman_map) / sizeof(roman_map[0])); ++i) {
-        size_t len = strlen(roman_map[i].numerals);
-        while (mag >= roman_map[i].value) {
-            nts_la_put_mem(dst, dst_cap, &total, roman_map[i].numerals, len);
-            mag -= roman_map[i].value;
+    if (large->fallback != NTS_LA_LARGE_PROGRAM) {
+        if (!nts_la_fallback_ok(large->fallback)) {
+            return 0;
         }
+
+        next.fallback = large->fallback;
     }
 
-    nts_la_put_char(dst, dst_cap, &total, '.');
-    nts_la_term(dst, dst_cap, total);
-    return total;
+    if (large->m_limit != 0u) {
+        if (!nts_la_m_limit_ok(large->m_limit)) {
+            return 0;
+        }
+
+        next.m_limit = large->m_limit;
+    }
+
+    nts_la_large_program = next;
+    return 1;
 }

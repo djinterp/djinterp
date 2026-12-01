@@ -7,13 +7,15 @@
 * path:      /inc/djinterp/c/text/number_to_string_fr.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.04
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.11.25
 *******************************************************************************/
 #ifndef DJINTERP_C_TEXT_NUMBER_TO_STRING_FR_H
 #define DJINTERP_C_TEXT_NUMBER_TO_STRING_FR_H 1
 
 // std
 #include <stddef.h>
+// djinterp
+#include "../../config/c/text/cfg_number_to_string.h"  // the knobs
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // int64_t
 
@@ -46,8 +48,13 @@ enum
     NTS_FR_FLAG_HYPHENS = 1u << 0,
     NTS_FR_FLAG_COMMAS  = 1u << 1,
 
-    NTS_FR_FLAGS_DEFAULT = NTS_FR_FLAG_HYPHENS
+    // the knob's, D_CFG_NTS_FR_FLAGS: hyphens unless the build says otherwise
+    NTS_FR_FLAGS_DEFAULT = D_CFG_NTS_FR_FLAGS
 };
+
+// passed as flags, takes the program's flags in their place:
+// nts_fr_program_flags()
+#define NTS_FR_FLAGS_PROGRAM 0x80000000u
 
 /*
  * A comfortably safe buffer size for any signed 64-bit French cardinal,
@@ -88,6 +95,18 @@ size_t nts_fr_ordinal_abbrev_i64(
     char*    dst,
     size_t   dst_cap,
     int64_t  value,
+    unsigned flags
+);
+
+/*
+ * The program's flags: what NTS_FR_FLAGS_PROGRAM takes. They start as the
+ * knob's, D_CFG_NTS_FR_FLAGS; nts_fr_set_program_flags sets them, keeping the
+ * module's own flags (hyphens and commas) and dropping the rest, and so does
+ * d_nts_apply (number_to_string_djin.h) from the module's djin. Set them
+ * before the program starts its threads.
+ */
+unsigned nts_fr_program_flags(void);
+void     nts_fr_set_program_flags(
     unsigned flags
 );
 

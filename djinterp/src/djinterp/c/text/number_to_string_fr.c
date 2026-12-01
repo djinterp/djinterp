@@ -7,7 +7,7 @@
 * path:      /src/djinterp/c/text/number_to_string_fr.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.20
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.11.25
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/number_to_string_fr.h"
 
@@ -489,7 +489,8 @@ void nts_fr_parse_triplet_ordinal(
     nts_fr_parse_sub100_ordinal(dst, dst_cap, total, rem, flags);
 }
 
-size_t nts_fr_cardinal_i64(
+static
+size_t nts_fr_cardinal_i64_raw(
     char*    dst,
     size_t   dst_cap,
     int64_t  value,
@@ -565,7 +566,8 @@ size_t nts_fr_cardinal_i64(
     return total;
 }
 
-size_t nts_fr_ordinal_i64(
+static
+size_t nts_fr_ordinal_i64_raw(
     char*    dst,
     size_t   dst_cap,
     int64_t  value,
@@ -679,7 +681,8 @@ size_t nts_fr_ordinal_i64(
     return total;
 }
 
-size_t nts_fr_ordinal_abbrev_i64(
+static
+size_t nts_fr_ordinal_abbrev_i64_raw(
     char*    dst,
     size_t   dst_cap,
     int64_t  value,
@@ -716,4 +719,64 @@ size_t nts_fr_ordinal_abbrev_i64(
 
     nts_fr_term(dst, dst_cap, total);
     return total;
+}
+
+
+// nts_fr_program
+//   the program's flags, NTS_FR_FLAGS_PROGRAM's: the knob's until set.
+static unsigned nts_fr_program = (unsigned)D_CFG_NTS_FR_FLAGS;
+
+// NTS_FR_FLAGS_OWN
+//   the flags that are the module's own.
+#define NTS_FR_FLAGS_OWN (unsigned)(NTS_FR_FLAG_HYPHENS | NTS_FR_FLAG_COMMAS)
+
+static
+unsigned nts_fr_flags(
+    unsigned flags
+)
+{
+    return (flags & NTS_FR_FLAGS_PROGRAM) ? nts_fr_program : flags;
+}
+
+unsigned nts_fr_program_flags(void)
+{
+    return nts_fr_program;
+}
+
+void nts_fr_set_program_flags(
+    unsigned flags
+)
+{
+    nts_fr_program = flags & NTS_FR_FLAGS_OWN;
+}
+
+size_t nts_fr_cardinal_i64(
+    char*    dst,
+    size_t   dst_cap,
+    int64_t  value,
+    unsigned flags
+)
+{
+    return nts_fr_cardinal_i64_raw(dst, dst_cap, value, nts_fr_flags(flags));
+}
+
+size_t nts_fr_ordinal_i64(
+    char*    dst,
+    size_t   dst_cap,
+    int64_t  value,
+    unsigned flags
+)
+{
+    return nts_fr_ordinal_i64_raw(dst, dst_cap, value, nts_fr_flags(flags));
+}
+
+size_t nts_fr_ordinal_abbrev_i64(
+    char*    dst,
+    size_t   dst_cap,
+    int64_t  value,
+    unsigned flags
+)
+{
+    return nts_fr_ordinal_abbrev_i64_raw(dst, dst_cap, value,
+                                         nts_fr_flags(flags));
 }

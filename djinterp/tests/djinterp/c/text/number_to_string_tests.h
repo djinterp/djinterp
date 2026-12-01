@@ -3,14 +3,16 @@
 *
 * The suite for c/text's numbers in words, number_to_string_en.h to
 * number_to_string_pt.h, in DTest's C spec form: a block per language, each
-* with its cardinals, ordinals and abbreviated ordinals as tables, and a block
-* that holds every function to snprintf's way with a buffer.
+* with its cardinals, ordinals and abbreviated ordinals as tables; a block
+* that holds every function to snprintf's way with a buffer; and blocks for
+* the knobs, the program's flags, Latin past 3999, and the six djins
+* (number_to_string_djin.h).
 *
 *
 * path:      /tests/djinterp/c/text/number_to_string_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.11.25
 *******************************************************************************/
 /*
 TABLE OF CONTENTS
@@ -28,6 +30,9 @@ TABLE OF CONTENTS
     5.  Latin
     6.  Portuguese
     7.  The buffer
+    8.  The program's flags
+    9.  Latin past 3999
+    10. The djins
 3.  SPEC
     ----
     1.  The provider
@@ -82,6 +87,10 @@ bool d_tests_number_to_string_rows(
     dj_tests_number_to_string_fn                _fn,
     const struct dj_tests_number_to_string_row* _rows,
     size_t                                      _count);
+bool d_tests_number_to_string_text_is(const char* _name,
+                                      const char* _text,
+                                      size_t      _length,
+                                      const char* _expected);
 
 
 //==============================================================================
@@ -129,6 +138,21 @@ bool d_tests_number_to_string_pt_abbrev(void);
 //------------------------------------------------------------------------------
 bool d_tests_number_to_string_measure(void);
 bool d_tests_number_to_string_cut(void);
+
+// 2.8    The program's flags
+//------------------------------------------------------------------------------
+bool d_tests_number_to_string_knobs(void);
+bool d_tests_number_to_string_program_flags(void);
+
+// 2.9    Latin past 3999
+//------------------------------------------------------------------------------
+bool d_tests_number_to_string_la_large_forms(void);
+bool d_tests_number_to_string_la_large_reach(void);
+bool d_tests_number_to_string_la_large_layers(void);
+
+// 2.10   The djins
+//------------------------------------------------------------------------------
+bool d_tests_number_to_string_djin(void);
 
 
 //==============================================================================
@@ -223,6 +247,36 @@ static const struct dj_test_case_spec d_tests_number_to_string_buffer_rows[] =
                 "whole length")
 };
 
+// d_tests_number_to_string_program_rows
+//   constant: the program block's rows.
+static const struct dj_test_case_spec d_tests_number_to_string_program_rows[] =
+{
+    D_TEST_CASE(d_tests_number_to_string_knobs,
+                "each default is its knob, today's; the program starts there"),
+    D_TEST_CASE(d_tests_number_to_string_program_flags,
+                "FLAGS_PROGRAM writes as the program's flags, every set")
+};
+
+// d_tests_number_to_string_la_large_rows
+//   constant: the la_large block's rows.
+static const struct dj_test_case_spec d_tests_number_to_string_la_large_rows[] =
+{
+    D_TEST_CASE(d_tests_number_to_string_la_large_forms,
+                "digits, vinculum, apostrophus, repeat and refuse by flag"),
+    D_TEST_CASE(d_tests_number_to_string_la_large_reach,
+                "past each numeral form's reach, the fallback"),
+    D_TEST_CASE(d_tests_number_to_string_la_large_layers,
+                "the record over the flags over the program")
+};
+
+// d_tests_number_to_string_djin_rows
+//   constant: the djin block's rows.
+static const struct dj_test_case_spec d_tests_number_to_string_djin_rows[] =
+{
+    D_TEST_CASE(d_tests_number_to_string_djin,
+                "nts_en to nts_la by full name, applied to the modules")
+};
+
 // D_TESTS_NUMBER_TO_STRING_BLOCK
 //   macro: a block's spec from its name, description and rows.
 #define D_TESTS_NUMBER_TO_STRING_BLOCK(_name, _description, _rows)           \
@@ -247,7 +301,15 @@ static const struct dj_test_block_spec d_tests_number_to_string_blocks[] =
     D_TESTS_NUMBER_TO_STRING_BLOCK("buffer",
                                    "every function, as snprintf takes a "
                                    "buffer",
-                                   d_tests_number_to_string_buffer_rows)
+                                   d_tests_number_to_string_buffer_rows),
+    D_TESTS_NUMBER_TO_STRING_BLOCK("program",
+                                   "each module's knob and the program's "
+                                   "flags",
+                                   d_tests_number_to_string_program_rows),
+    D_TESTS_NUMBER_TO_STRING_BLOCK("la_large", "Latin past 3999",
+                                   d_tests_number_to_string_la_large_rows),
+    D_TESTS_NUMBER_TO_STRING_BLOCK("djin", "the six djins",
+                                   d_tests_number_to_string_djin_rows)
 };
 
 // d_tests_number_to_string_module

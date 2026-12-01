@@ -7,7 +7,7 @@
 * path:      /src/djinterp/c/text/number_to_string_es.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.20
-*                                                            revised: 2026.09.20
+*                                                            revised: 2026.11.25
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/number_to_string_es.h"
 
@@ -475,7 +475,8 @@ unsigned nts_es_split_groups(
     return count;
 }
 
-size_t nts_es_cardinal_i64(
+static
+size_t nts_es_cardinal_i64_raw(
     char*    dst,
     size_t   dst_cap,
     int64_t  value,
@@ -563,7 +564,8 @@ size_t nts_es_cardinal_i64(
     return total;
 }
 
-size_t nts_es_ordinal_i64(
+static
+size_t nts_es_ordinal_i64_raw(
     char*    dst,
     size_t   dst_cap,
     int64_t  value,
@@ -627,7 +629,8 @@ size_t nts_es_ordinal_i64(
     return total;
 }
 
-size_t nts_es_ordinal_abbrev_i64(
+static
+size_t nts_es_ordinal_abbrev_i64_raw(
     char*    dst,
     size_t   dst_cap,
     int64_t  value,
@@ -661,4 +664,64 @@ size_t nts_es_ordinal_abbrev_i64(
     nts_es_put_mem(dst, dst_cap, &total, ".º", sizeof(".º") - 1u);
     nts_es_term(dst, dst_cap, total);
     return total;
+}
+
+
+// nts_es_program
+//   the program's flags, NTS_ES_FLAGS_PROGRAM's: the knob's until set.
+static unsigned nts_es_program = (unsigned)D_CFG_NTS_ES_FLAGS;
+
+// NTS_ES_FLAGS_OWN
+//   the flags that are the module's own.
+#define NTS_ES_FLAGS_OWN (unsigned)NTS_ES_FLAG_GROUP_DOTS
+
+static
+unsigned nts_es_flags(
+    unsigned flags
+)
+{
+    return (flags & NTS_ES_FLAGS_PROGRAM) ? nts_es_program : flags;
+}
+
+unsigned nts_es_program_flags(void)
+{
+    return nts_es_program;
+}
+
+void nts_es_set_program_flags(
+    unsigned flags
+)
+{
+    nts_es_program = flags & NTS_ES_FLAGS_OWN;
+}
+
+size_t nts_es_cardinal_i64(
+    char*    dst,
+    size_t   dst_cap,
+    int64_t  value,
+    unsigned flags
+)
+{
+    return nts_es_cardinal_i64_raw(dst, dst_cap, value, nts_es_flags(flags));
+}
+
+size_t nts_es_ordinal_i64(
+    char*    dst,
+    size_t   dst_cap,
+    int64_t  value,
+    unsigned flags
+)
+{
+    return nts_es_ordinal_i64_raw(dst, dst_cap, value, nts_es_flags(flags));
+}
+
+size_t nts_es_ordinal_abbrev_i64(
+    char*    dst,
+    size_t   dst_cap,
+    int64_t  value,
+    unsigned flags
+)
+{
+    return nts_es_ordinal_abbrev_i64_raw(dst, dst_cap, value,
+                                         nts_es_flags(flags));
 }

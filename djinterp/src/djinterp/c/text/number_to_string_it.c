@@ -7,7 +7,7 @@
 * path:      /src/djinterp/c/text/number_to_string_it.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.20
-*                                                            revised: 2026.09.20
+*                                                            revised: 2026.11.25
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/number_to_string_it.h"
 
@@ -610,7 +610,8 @@ void nts_it_write_positive_ordinal_rec(
     }
 }
 
-size_t nts_it_cardinal_i64(
+static
+size_t nts_it_cardinal_i64_raw(
     char*    dst,
     size_t   dst_cap,
     int64_t  value,
@@ -633,7 +634,8 @@ size_t nts_it_cardinal_i64(
     return total;
 }
 
-size_t nts_it_ordinal_i64(
+static
+size_t nts_it_ordinal_i64_raw(
     char*    dst,
     size_t   dst_cap,
     int64_t  value,
@@ -656,7 +658,8 @@ size_t nts_it_ordinal_i64(
     return total;
 }
 
-size_t nts_it_ordinal_abbrev_i64(
+static
+size_t nts_it_ordinal_abbrev_i64_raw(
     char*    dst,
     size_t   dst_cap,
     int64_t  value,
@@ -690,4 +693,64 @@ size_t nts_it_ordinal_abbrev_i64(
     nts_it_put_mem(dst, dst_cap, &total, "°", sizeof("°") - 1u);
     nts_it_term(dst, dst_cap, total);
     return total;
+}
+
+
+// nts_it_program
+//   the program's flags, NTS_IT_FLAGS_PROGRAM's: the knob's until set.
+static unsigned nts_it_program = (unsigned)D_CFG_NTS_IT_FLAGS;
+
+// NTS_IT_FLAGS_OWN
+//   the flags that are the module's own.
+#define NTS_IT_FLAGS_OWN (unsigned)NTS_IT_FLAG_GROUP_DOTS
+
+static
+unsigned nts_it_flags(
+    unsigned flags
+)
+{
+    return (flags & NTS_IT_FLAGS_PROGRAM) ? nts_it_program : flags;
+}
+
+unsigned nts_it_program_flags(void)
+{
+    return nts_it_program;
+}
+
+void nts_it_set_program_flags(
+    unsigned flags
+)
+{
+    nts_it_program = flags & NTS_IT_FLAGS_OWN;
+}
+
+size_t nts_it_cardinal_i64(
+    char*    dst,
+    size_t   dst_cap,
+    int64_t  value,
+    unsigned flags
+)
+{
+    return nts_it_cardinal_i64_raw(dst, dst_cap, value, nts_it_flags(flags));
+}
+
+size_t nts_it_ordinal_i64(
+    char*    dst,
+    size_t   dst_cap,
+    int64_t  value,
+    unsigned flags
+)
+{
+    return nts_it_ordinal_i64_raw(dst, dst_cap, value, nts_it_flags(flags));
+}
+
+size_t nts_it_ordinal_abbrev_i64(
+    char*    dst,
+    size_t   dst_cap,
+    int64_t  value,
+    unsigned flags
+)
+{
+    return nts_it_ordinal_abbrev_i64_raw(dst, dst_cap, value,
+                                         nts_it_flags(flags));
 }
