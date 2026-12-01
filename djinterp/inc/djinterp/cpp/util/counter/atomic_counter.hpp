@@ -25,9 +25,9 @@
 *
 * SEE ALSO
 * --------
-*   counter.hpp        — unsynchronized base
-*   mutex_counter.hpp  — lock-policy-based variant (supports children)
-*   atomic.hpp         — atomic_size, atomic_version (container module)
+*   counter.hpp        - unsynchronized base
+*   mutex_counter.hpp  - lock-policy-based variant (supports children)
+*   atomic.hpp         - atomic_size, atomic_version (container module)
 *
 * PORTABILITY
 * -----------
@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/cpp/util/counter/atomic_counter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.11.24
 *******************************************************************************/
 
 #ifndef DJINTERP_UTIL_COUNTER_ATOMIC_COUNTER_HPP
@@ -174,7 +174,7 @@ public:
                    (base_type::distance(current,
                                         m_max) < _amount) ) )
             {
-                // already at max — nothing to do
+                // already at max - nothing to do
                 if (current >= m_max)
                 {
                     return false;
@@ -188,7 +188,7 @@ public:
                     return false;
                 }
 
-                // CAS failed — retry with updated current
+                // CAS failed - retry with updated current
                 continue;
             }
 
@@ -227,7 +227,7 @@ public:
                 return true;
             }
 
-            // CAS failed — current was reloaded, retry
+            // CAS failed - current was reloaded, retry
         }
     }
 
@@ -251,7 +251,7 @@ public:
                    (base_type::distance(m_min,
                                         current) < _amount) ) )
             {
-                // already at min — nothing to do
+                // already at min - nothing to do
                 if (current <= m_min)
                 {
                     return false;
@@ -510,7 +510,8 @@ public:
 
     // merge
     //   adds a plain counter's movement since its start: how a thread folds
-    // its own tally into a shared one with a single atomic step.
+    // its own tally into a shared one with a single atomic step (two or
+    // three for a movement wider than the value type holds).
     bool merge(
         const base_type& _other
     ) noexcept
@@ -542,7 +543,7 @@ public:
 
     // initial
     //   returns the initial value the counter was constructed with.
-    // immutable after construction — no synchronization needed.
+    // immutable after construction - no synchronization needed.
     constexpr value_type initial() const noexcept
     {
         return m_initial;
@@ -550,7 +551,7 @@ public:
 
     // min
     //   returns the lower bound.
-    // immutable after construction — no synchronization needed.
+    // immutable after construction - no synchronization needed.
     constexpr value_type min() const noexcept
     {
         return m_min;
@@ -558,7 +559,7 @@ public:
 
     // max
     //   returns the upper bound.
-    // immutable after construction — no synchronization needed.
+    // immutable after construction - no synchronization needed.
     constexpr value_type max() const noexcept
     {
         return m_max;
@@ -658,40 +659,20 @@ public:
 
 private:
     // add_movement
-    //   moves this counter by (`_value` - `_initial`), up or down, in one
-    // atomic step, as counter::merge moves a counter: a movement too large
-    // for the value type is held at max() or lowest(), and reported.
+    //   moves this counter by (`_value` - `_initial`), up or down, as
+    // counter::merge moves a counter: exactly, in one atomic step when the
+    // value type holds the movement, and in two or three when it does not.
     bool add_movement(
         value_type _initial,
         value_type _value
     ) noexcept
     {
-        // moved up, or not at all; a rise too large is held at max()
-        if (!(_value < _initial))
-        {
-            const bool is_exact = increment(base_type::distance(_initial,
-                                                                _value));
-
-            return ( (is_exact) &&
-                     (base_type::distance_fits(_initial,
-                                               _value)) );
-        }
-
-        // moved down, by a fall the type holds
-        if (base_type::distance_fits(_value,
-                                     _initial))
-        {
-            return decrement(base_type::distance(_value,
-                                                 _initial));
-        }
-
-        // a larger fall is held at lowest()
-        const bool is_exact =
-            increment(std::numeric_limits<value_type>::lowest());
-
-        return ( (is_exact) &&
-                 (base_type::falls_by_lowest(_value,
-                                             _initial)) );
+        // exact, as the plain counter's merge: a movement wider than the
+        // value type holds is applied in steps it does hold, each one CAS
+        return base_type::apply_movement(*this,
+                                         !(_value < _initial),
+                                         base_type::movement(_initial,
+                                                             _value));
     }
 
     std::atomic<value_type> m_value;

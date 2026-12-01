@@ -1,59 +1,64 @@
 /*******************************************************************************
 * djinterp [c][utility]                                                  timer.h
 *
-* The generic timer: elapsed nanoseconds accumulated over start/stop intervals,
-* an optional limit, and the five operations every counter and timer in
-* djinterp shares - increment, decrement, compare, merge and reset.
-*   A timer knows nothing about what it times, nor about events: every timer
-* is used by calling its functions. Its thread-safe forms are timer_atomic.h
-* (lock-free) and timer_mutex.h (locked). DTest's test_timer.h wraps it.
-*
-* ANY TIMER
-* ---------
-*   A struct dj_timer_ref is any of the three kinds: a table of the kind's
-* operations and a pointer to the timer. d_timer_ref, d_timer_atomic_ref and
-* d_timer_mutex_ref make one, and the d_timer_ref_* functions work on it
-* whatever the kind, so code written once - the handler of timer_event.h, which
-* acts on a timer when an event fires, for one - serves every timer.
+* The timers: they add up a clock's ticks over the intervals they run, and come
+* in two widths, each named by its unit. A struct dj_timer_ns64 counts
+* nanoseconds in 64 bits, to about 584 years; a struct dj_timer_us32 counts
+* microseconds in 32, to about 71.6 minutes. Elapsed time saturates at the
+* width's maximum, through counter.h's masters, the way a counter does.
+*   A timer knows nothing about events. Its thread-safe kinds are
+* timer_atomic.h (lock-free) and timer_mutex.h (locked); timer_event.h acts on
+* any timer when an event fires. DTest's test_timer.h wraps one.
 *
 * THE CLOCK IS AN ARGUMENT
 * ------------------------
-*   A timer reads whatever fn_timer_clock it is given, and the monotonic clock
-* when it is given none, so a test can drive a timer from a counter of its own
-* and get exact, repeatable times.
+*   Every function that reads the clock has an _at form that takes the reading
+* instead. A test drives a timer with readings of its own and gets exact,
+* repeatable times; a microcontroller drives it with its own tick. The plain
+* forms read the timer's default clock: d_clock_ns for ns64 and d_clock_us for
+* us32. A timer stores no clock, so it costs no bytes for one.
 *
-* THE FIVE OPERATIONS, FOR TIME
-* -----------------------------
-*   Increment and decrement add and remove time directly, as a counter's do;
-* elapsed time never goes below zero and saturates at INT64_MAX nanoseconds
-* (about 292 years), through counter.h's arithmetic. compare orders by elapsed
-* time; merge adds another timer's elapsed time; reset stops the timer and
-* returns it to zero.
+* A 32-BIT TIMER'S READINGS WRAP
+* ------------------------------
+*   A us32 timer keeps only the low 32 bits of a reading and measures an
+* interval modulo 2^32, so a microsecond clock that wraps every 71 minutes
+* still measures each interval shorter than that exactly. An ns64 timer takes
+* a reading earlier than its start as no time passing.
 *
 * ZERO IS A TIMER
 * ---------------
-*   A zero-initialized struct dj_timer, or one set from D_TIMER_INIT, is a
-* stopped timer at zero with no limit, on the monotonic clock.
+*   A zero-filled timer is stopped at zero. A zero-filled limited timer's limit
+* is the width's maximum: it stores the limit as a gap below the maximum, as a
+* bounded counter stores its bounds.
+*
+* ANY TIMER
+* ---------
+*   A struct dj_timer_ref is any timer of either width and any kind: its kind's
+* table, the timer, and its width. The d_timer_ref_* functions work on it, so
+* timer_event.h's handler serves every timer. Through a reference, times are in
+* the timer's own unit.
 *
 * HOW TO USE
 * ----------
-*   A zero-filled timer is stopped at zero on the monotonic clock.
+*   A zero-filled timer is ready to use.
 *
-*     struct dj_timer span = D_TIMER_INIT;
+*     struct dj_timer_ns64 span = { 0 };
 *
-*     d_timer_start(&span);
+*     d_timer_ns64_start(&span);
 *     // the work
-*     d_timer_stop(&span);
-*     d_timer_elapsed(&span);              // nanoseconds
+*     d_timer_ns64_stop(&span);
+*     d_timer_ns64_elapsed(&span);             // nanoseconds
 *
-*   Code that serves any kind of timer takes a struct dj_timer_ref and calls the
-* d_timer_ref_* functions.
+*   A test passes the readings itself:
+*
+*     d_timer_us32_start_at(&t, 100);
+*     d_timer_us32_stop_at(&t, 350);           // 250 microseconds
 *
 * OPTIONS
 * -------
-*   The limit (d_timer_init_limited), after which the timer reads as expired,
-* and the clock (d_timer_set_clock), which a test can drive by hand for exact
-* times.
+*   A timer's width and unit, chosen by the struct; a limited timer's limit,
+* given to its init. The clock is each call's: a plain form reads the default
+* clock, an _at form takes the reading.
 *
 * CONFIGURATION
 * -------------
@@ -63,7 +68,7 @@
 * path:      /inc/djinterp/c/util/timer/timer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.11.24
 *******************************************************************************/
 
 /*
@@ -71,28 +76,20 @@ TABLE OF CONTENTS
 =================
 1.  TYPES
     -----
-    1.  The clock
-         1.  fn_timer_clock
-    2.  The timer
-         1.  dj_timer
-         2.  D_TIMER_INIT
-    3.  Any timer
-         1.  dj_timer_vtable
-         2.  dj_timer_ref
-         3.  D_TIMER_REF_NONE
-2.  OPERATIONS
-    ----------
-    1.  Clocks
-    2.  Initialization
-    3.  Starting and stopping
-    4.  The five operations
-    5.  Queries
-3.  ANY TIMER
+    1.  D_TIMER_TYPES
+    2.  The timers
+    3.  The limited timers
+    4.  Any timer
+2.  THE DEFAULT CLOCKS
+    ------------------
+3.  THE MASTER (internal)
+    ---------------------
+4.  THE TYPED FUNCTIONS
+    -------------------
+    1.  Plain
+    2.  Limited
+5.  ANY TIMER
     ---------
-    1.  Making a reference
-    2.  Starting and stopping
-    3.  The five operations
-    4.  Queries
 */
 
 #ifndef DJINTERP_C_UTIL_TIMER_H
@@ -100,8 +97,7 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "../../djinterp.h"  // framework root
-// re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int64_t
+#include "../counter/counter.h"  // the masters, enum dj_counter_type
 
 
 D_EXTERN_C_BEGIN
@@ -112,358 +108,472 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 
 
-// 1.1    The clock
-//------------------------------------------------------------------------------
-// 1.1.1
-// fn_timer_clock
-//   function pointer: the time now, in nanoseconds, from any fixed origin. A
-// timer only subtracts two readings, so the origin never matters; a reading
-// earlier than the last is taken as no time passing.
-typedef int64_t (*fn_timer_clock)(void* _context);
+// 1.1
+// D_TIMER_TYPES
+//   X-macro: every timer type, as (suffix, tick type, the counter type of its
+// elapsed time, arithmetic class, default clock).
+#define D_TIMER_TYPES(X)                                                      \
+    X(us32, uint32_t, D_COUNTER_U32, 32, d_clock_us)                          \
+    X(ns64, uint64_t, D_COUNTER_U64, 64, d_clock_ns)
 
-// 1.2    The timer
+// 1.2    The timers
 //------------------------------------------------------------------------------
-// 1.2.1
-// dj_timer
-//   struct: the time accumulated over closed intervals, the open interval's
-// start while running, the limit, and the clock.
-struct dj_timer
+// dj_timer_us32
+//   struct: microseconds in 32 bits.
+struct dj_timer_us32
 {
-    int64_t        elapsed;    // nanoseconds over closed intervals
-    int64_t        started;    // the clock's reading when last started
-    int64_t        limit;      // nanoseconds, when has_limit
-    bool           has_limit;  // whether the timer can expire
-    bool           running;    // whether an interval is open
-    fn_timer_clock clock;      // the clock; NULL is the monotonic clock
-    void*          context;    // the clock's argument
+    uint32_t elapsed;   // ticks over closed intervals
+    uint32_t started;   // the reading when last started
+    bool     running;   // whether an interval is open
+};                      // 12 bytes
+
+// dj_timer_ns64
+//   struct: nanoseconds in 64 bits.
+struct dj_timer_ns64
+{
+    uint64_t elapsed;   // ticks over closed intervals
+    uint64_t started;   // the reading when last started
+    bool     running;   // whether an interval is open
+};                      // 24 bytes
+
+// 1.3    The limited timers
+//------------------------------------------------------------------------------
+//   A limit is not a bound: time goes on past it, and the limited forms say
+// whether it has. Every other function works on `base`. `limit_gap` is how far
+// the limit sits below the width's maximum.
+struct dj_timer_us32_limited
+{
+    struct dj_timer_us32 base;
+    uint32_t             limit_gap;
+};                      // 16 bytes
+
+struct dj_timer_ns64_limited
+{
+    struct dj_timer_ns64 base;
+    uint64_t             limit_gap;
+};                      // 32 bytes
+
+// 1.4    Any timer
+//------------------------------------------------------------------------------
+// dj_timer_ops
+//   struct: one kind's operations, for both widths. Times are in the timer's
+// own unit, widened to 64 bits; a reading is taken modulo 2^32 by a us32
+// timer.
+struct dj_timer_ops
+{
+    bool     (*start_at)(void*                _timer,
+                         enum dj_counter_type _type,
+                         uint64_t             _now);
+    bool     (*stop_at)(void*                _timer,
+                        enum dj_counter_type _type,
+                        uint64_t             _now);
+    uint64_t (*elapsed_at)(const void*          _timer,
+                           enum dj_counter_type _type,
+                           uint64_t             _now);
+    bool     (*running)(const void*          _timer,
+                        enum dj_counter_type _type);
+    bool     (*add)(void*                _timer,
+                    enum dj_counter_type _type,
+                    uint64_t             _amount);
+    bool     (*sub)(void*                _timer,
+                    enum dj_counter_type _type,
+                    uint64_t             _amount);
+    void     (*reset)(void*                _timer,
+                      enum dj_counter_type _type);
 };
 
-// 1.2.2
-// D_TIMER_INIT
-//   constant: an initializer for a stopped timer at zero with no limit, on
-// the monotonic clock: the same timer a zero-filled struct is.
-#define D_TIMER_INIT  { 0, 0, 0, false, false, NULL, NULL }
-
-// 1.3    Any timer
-//------------------------------------------------------------------------------
-// 1.3.1
-// dj_timer_vtable
-//   struct: the operations of one kind of timer - plain, atomic or guarded
-// - over an untyped pointer to it. Each kind keeps one constant table, shared
-// by every timer of that kind; every slot is set. A slot does what the kind's
-// function of the same name does.
-struct dj_timer_vtable
-{
-    // start
-    //   opens an interval; false when one is open already.
-    bool    (*start)(void* _timer);
-
-    // stop
-    //   closes the open interval; false when none is open.
-    bool    (*stop)(void* _timer);
-
-    // increment
-    //   adds _amount nanoseconds; false when cut short.
-    bool    (*increment)(void*   _timer,
-                         int64_t _amount);
-
-    // decrement
-    //   removes _amount nanoseconds; false when cut short.
-    bool    (*decrement)(void*   _timer,
-                         int64_t _amount);
-
-    // merge
-    //   adds _source's elapsed time to the timer.
-    bool    (*merge)(void*                  _destination,
-                     const struct dj_timer* _source);
-
-    // reset
-    //   stops the timer and returns it to zero.
-    void    (*reset)(void* _timer);
-
-    // elapsed
-    //   the elapsed nanoseconds, an open interval included.
-    int64_t (*elapsed)(const void* _timer);
-
-    // running
-    //   whether an interval is open.
-    bool    (*running)(const void* _timer);
-
-    // snapshot
-    //   copies the timer into a plain one; false when it cannot.
-    bool    (*snapshot)(const void*      _timer,
-                        struct dj_timer* _out);
-};
-
-// 1.3.2
 // dj_timer_ref
-//   struct: any timer: its kind's table and the timer it acts on. Two
-// pointers, copied by value; the timer stays the caller's, and must outlive
-// every reference to it. A zero-filled reference is no timer: its operations
-// do nothing and fail, and its queries answer 0 or false.
+//   struct: any timer: its kind's table, the timer, and its width as
+// D_COUNTER_U32 (us32) or D_COUNTER_U64 (ns64). A zero-filled reference is no
+// timer: its operations do nothing and fail, and its times are 0.
 struct dj_timer_ref
 {
-    const struct dj_timer_vtable* vtable;  // the kind's operations
-    void*                         timer;   // the timer they act on
+    const struct dj_timer_ops* ops;    // the kind's operations
+    void*                      timer;  // the timer they act on
+    unsigned char              type;   // D_COUNTER_U32 or D_COUNTER_U64
 };
 
-// 1.3.3
 // D_TIMER_REF_NONE
 //   constant: an initializer for a reference to no timer.
-#define D_TIMER_REF_NONE  { NULL, NULL }
+#define D_TIMER_REF_NONE  { NULL, NULL, 0 }
+
+// d_timer_plain_ops
+//   constant: the plain timers' operations; a limited timer's reference uses
+// them on its base.
+extern const struct dj_timer_ops d_timer_plain_ops;
 
 
 //==============================================================================
-// 2.  OPERATIONS
+// 2.  THE DEFAULT CLOCKS (timer.c)
 //==============================================================================
-// Every function accepts NULL: a query on NULL answers as a stopped timer at
-// zero would, and an operation on NULL does nothing and reports failure.
-
-
-// 2.1    Clocks
-//------------------------------------------------------------------------------
-/**
- * @brief The monotonic clock, as an fn_timer_clock.
- *
- * @param[in] _context  unused; may be `NULL`.
- * @return dtime.h's d_monotonic_time_ns.
- */
-int64_t
-d_timer_clock_monotonic(
-    void* _context
-);
-
-// 2.2    Initialization
-//------------------------------------------------------------------------------
-/**
- * @brief Sets a stopped timer at zero with no limit, on the monotonic clock.
- *
- * @param[out] _timer  the timer to set; `NULL` is ignored.
- * @post `_timer` equals D_TIMER_INIT.
- */
-void
-d_timer_init(
-    struct dj_timer* _timer
-);
 
 /**
- * @brief Sets a stopped timer at zero that expires at `_limit`.
+ * @brief The monotonic clock, in nanoseconds from a fixed origin.
  *
- * @param[out] _timer  the timer to set.
- * @param[in]  _limit  the limit in nanoseconds; not negative.
- * @return `true` when set; `false` when `_timer` is `NULL` or `_limit` is
- *         negative, and then nothing changes.
+ * @return the reading; 0 where no monotonic clock can be read.
  */
-bool
-d_timer_init_limited(
-    struct dj_timer* _timer,
-    int64_t          _limit
-);
+uint64_t
+d_clock_ns(void);
 
 /**
- * @brief Changes the clock a timer reads.
+ * @brief The monotonic clock, in microseconds from a fixed origin.
  *
- * @warning Change it only while the timer is stopped: the open interval's
- *          start was read from the old clock.
- *
- * @param[in,out] _timer    the timer; `NULL` is ignored.
- * @param[in]     _clock    the clock; `NULL` restores the monotonic one.
- * @param[in]     _context  the clock's argument, passed to every reading.
+ * @return d_clock_ns, in microseconds.
  */
-void
-d_timer_set_clock(
-    struct dj_timer* _timer,
-    fn_timer_clock   _clock,
-    void*            _context
-);
-
-// 2.3    Starting and stopping
-//------------------------------------------------------------------------------
-/**
- * @brief Opens an interval at the clock's reading.
- *
- * @param[in,out] _timer  the timer.
- * @return `true` when started; `false` when an interval is open already, the
- *         timer has expired, or `_timer` is `NULL`.
- */
-bool
-d_timer_start(
-    struct dj_timer* _timer
-);
-
-/**
- * @brief Closes the open interval into the elapsed time.
- *
- * @param[in,out] _timer  the timer.
- * @return `true` when stopped; `false` when no interval was open, or
- *         `_timer` is `NULL`.
- */
-bool
-d_timer_stop(
-    struct dj_timer* _timer
-);
-
-// 2.4    The five operations
-//------------------------------------------------------------------------------
-/**
- * @brief Adds `_amount` nanoseconds to the elapsed time.
- *
- * @param[in,out] _timer   the timer.
- * @param[in]     _amount  the nanoseconds; negative removes time.
- * @return `true` when the full amount applied; `false` when the result was
- *         cut at zero or at INT64_MAX, or `_timer` is `NULL`.
- */
-bool
-d_timer_increment(
-    struct dj_timer* _timer,
-    int64_t          _amount
-);
-
-/**
- * @brief Removes `_amount` nanoseconds from the elapsed time.
- *
- * @note Time comes off the closed intervals only; an open one runs on.
- *
- * @param[in,out] _timer   the timer.
- * @param[in]     _amount  the nanoseconds; negative adds time.
- * @return as d_timer_increment.
- */
-bool
-d_timer_decrement(
-    struct dj_timer* _timer,
-    int64_t          _amount
-);
-
-/**
- * @brief Orders two timers by elapsed time, an open interval included.
- *
- * @param[in] _a  the first timer; may be `NULL`.
- * @param[in] _b  the second timer; may be `NULL`.
- * @return -1, 0 or 1 as `_a` has run less than, as long as, or longer than
- *         `_b`; `NULL` orders before any timer and equal to itself.
- */
-int
-d_timer_compare(
-    const struct dj_timer* _a,
-    const struct dj_timer* _b
-);
-
-/**
- * @brief Adds `_source`'s elapsed time to `_destination`.
- *
- * @param[in,out] _destination  the timer that gains the time.
- * @param[in]     _source       the timer whose elapsed time is added, its
- *                              open interval included; it does not change.
- * @return as d_timer_increment; `false` too when `_source` is `NULL`.
- */
-bool
-d_timer_merge(
-    struct dj_timer*       _destination,
-    const struct dj_timer* _source
-);
-
-/**
- * @brief Stops a timer and returns it to zero.
- *
- * @param[in,out] _timer  the timer; `NULL` is ignored.
- * @post The timer is stopped at zero; its limit and clock are unchanged.
- */
-void
-d_timer_reset(
-    struct dj_timer* _timer
-);
-
-// 2.5    Queries
-//------------------------------------------------------------------------------
-/**
- * @brief Returns a timer's elapsed time.
- *
- * @param[in] _timer  the timer; may be `NULL`.
- * @return the nanoseconds over closed intervals, plus the open one's while
- *         running (a clock reading), or 0 for `NULL`.
- */
-int64_t
-d_timer_elapsed(
-    const struct dj_timer* _timer
-);
-
-/**
- * @brief Returns the time left before a timer's limit.
- *
- * @param[in] _timer  the timer; may be `NULL`.
- * @return the nanoseconds to the limit; 0 with no limit, past it, or for
- *         `NULL`.
- */
-int64_t
-d_timer_remaining(
-    const struct dj_timer* _timer
-);
-
-/**
- * @brief Whether a timer has an open interval.
- *
- * @param[in] _timer  the timer; may be `NULL`.
- * @return `true` while running; `false` otherwise, and for `NULL`.
- */
-bool
-d_timer_running(
-    const struct dj_timer* _timer
-);
-
-/**
- * @brief Whether a timer has reached its limit.
- *
- * @param[in] _timer  the timer; may be `NULL`.
- * @return `true` only for a limited timer whose elapsed time has reached its
- *         limit; a limit of 0 is reached at once.
- */
-bool
-d_timer_expired(
-    const struct dj_timer* _timer
-);
+uint64_t
+d_clock_us(void);
 
 
 //==============================================================================
-// 3.  ANY TIMER
+// 3.  THE MASTER (internal)
 //==============================================================================
-// The operations of section 2, on a struct dj_timer_ref of any kind. A
-// reference to no timer is accepted everywhere, as NULL is in section 2.
+
+// d_internal_timer_interval
+//   function: the ticks between two readings: modulo 2^32 for a us32 timer,
+// and none for an ns64 reading earlier than its start.
+D_STATIC_INLINE uint64_t
+d_internal_timer_interval(enum dj_counter_type _type,
+                          uint64_t             _started,
+                          uint64_t             _now)
+{
+    if (_type == D_COUNTER_U32)
+    {
+        return (uint32_t)((uint32_t)_now - (uint32_t)_started);
+    }
+
+    return (_now >= _started) ? (_now - _started) : 0u;
+}
 
 
-// 3.1    Making a reference
+//==============================================================================
+// 4.  THE TYPED FUNCTIONS
+//==============================================================================
+//   Made from D_TIMER_TYPES, for each timer <t>: us32 and ns64. Every function
+// accepts NULL, as the counters' do.
+
+
+// 4.1    Plain
 //------------------------------------------------------------------------------
-/**
- * @brief Refers to a plain timer.
- *
- * @note timer_atomic.h's d_timer_atomic_ref and timer_mutex.h's
- *       d_timer_mutex_ref refer to the other two kinds.
- *
- * @param[in] _timer  the timer; `NULL` gives a reference to no timer.
- * @return the reference.
- */
-struct dj_timer_ref
-d_timer_ref(
-    struct dj_timer* _timer
-);
+//   d_timer_<t>_start(timer), _start_at(timer, now)
+//                                     open an interval; false when running
+//   d_timer_<t>_stop(timer), _stop_at(timer, now)
+//                                     close it; false when not running
+//   d_timer_<t>_elapsed(timer), _elapsed_at(timer, now)
+//                                     the time so far, the open interval in
+//   d_timer_<t>_running(timer)        whether an interval is open
+//   d_timer_<t>_add(timer, amount)    more time; false when cut at the maximum
+//   d_timer_<t>_sub(timer, amount)    less time; false when cut at zero
+//   d_timer_<t>_merge(timer, source), _merge_at(timer, source, now)
+//                                     adds the source's time so far
+//   d_timer_<t>_reset(timer)          stopped at zero
+//   d_timer_<t>_compare(a, b), _compare_at(a, b, now)
+//                                     -1, 0 or 1, by time so far
+//   d_timer_<t>_ref(timer)            any-timer reference
+//
+//   A plain form reads the clock only when it needs a reading.
+#define D_INTERNAL_TIMER_PLAIN(SFX, U, TYPE, CLASS, CLOCK)                    \
+                                                                              \
+D_STATIC_INLINE bool                                                          \
+d_timer_##SFX##_start_at(struct dj_timer_##SFX* _timer,                       \
+                         U                      _now)                         \
+{                                                                             \
+    if ( (_timer == NULL) || (_timer->running) )                              \
+    {                                                                         \
+        return false;                                                         \
+    }                                                                         \
+                                                                              \
+    _timer->started = _now;                                                   \
+    _timer->running = true;                                                   \
+                                                                              \
+    return true;                                                              \
+}                                                                             \
+                                                                              \
+D_STATIC_INLINE bool                                                          \
+d_timer_##SFX##_start(struct dj_timer_##SFX* _timer)                          \
+{                                                                             \
+    return (_timer != NULL) && (!_timer->running)                             \
+        && d_timer_##SFX##_start_at(_timer, (U)CLOCK());                      \
+}                                                                             \
+                                                                              \
+D_STATIC_INLINE bool                                                          \
+d_timer_##SFX##_stop_at(struct dj_timer_##SFX* _timer,                        \
+                        U                      _now)                          \
+{                                                                             \
+    if ( (_timer == NULL) || (!_timer->running) )                             \
+    {                                                                         \
+        return false;                                                         \
+    }                                                                         \
+                                                                              \
+    (void)d_internal_counter_add##CLASS(                                      \
+        &_timer->elapsed, TYPE,                                               \
+        (U)d_internal_timer_interval(TYPE, _timer->started, _now), 0, 0);     \
+    _timer->running = false;                                                  \
+                                                                              \
+    return true;                                                              \
+}                                                                             \
+                                                                              \
+D_STATIC_INLINE bool                                                          \
+d_timer_##SFX##_stop(struct dj_timer_##SFX* _timer)                           \
+{                                                                             \
+    return (_timer != NULL) && (_timer->running)                              \
+        && d_timer_##SFX##_stop_at(_timer, (U)CLOCK());                       \
+}                                                                             \
+                                                                              \
+D_STATIC_INLINE U                                                             \
+d_timer_##SFX##_elapsed_at(const struct dj_timer_##SFX* _timer,               \
+                           U                            _now)                 \
+{                                                                             \
+    U total;                                                                  \
+                                                                              \
+    if (_timer == NULL)                                                       \
+    {                                                                         \
+        return 0;                                                             \
+    }                                                                         \
+                                                                              \
+    total = _timer->elapsed;                                                  \
+                                                                              \
+    if (_timer->running)                                                      \
+    {                                                                         \
+        (void)d_internal_counter_add##CLASS(                                  \
+            &total, TYPE,                                                     \
+            (U)d_internal_timer_interval(TYPE, _timer->started, _now),        \
+            0, 0);                                                            \
+    }                                                                         \
+                                                                              \
+    return total;                                                             \
+}                                                                             \
+                                                                              \
+D_STATIC_INLINE U                                                             \
+d_timer_##SFX##_elapsed(const struct dj_timer_##SFX* _timer)                  \
+{                                                                             \
+    if (_timer == NULL)                                                       \
+    {                                                                         \
+        return 0;                                                             \
+    }                                                                         \
+                                                                              \
+    return _timer->running ? d_timer_##SFX##_elapsed_at(_timer, (U)CLOCK())   \
+                           : _timer->elapsed;                                 \
+}                                                                             \
+                                                                              \
+D_STATIC_INLINE bool                                                          \
+d_timer_##SFX##_running(const struct dj_timer_##SFX* _timer)                  \
+{                                                                             \
+    return (_timer != NULL) && (_timer->running);                             \
+}                                                                             \
+                                                                              \
+D_STATIC_INLINE bool                                                          \
+d_timer_##SFX##_add(struct dj_timer_##SFX* _timer,                            \
+                    U                      _amount)                           \
+{                                                                             \
+    return (_timer != NULL)                                                   \
+        && d_internal_counter_add##CLASS(&_timer->elapsed, TYPE, _amount,     \
+                                         0, 0);                               \
+}                                                                             \
+                                                                              \
+D_STATIC_INLINE bool                                                          \
+d_timer_##SFX##_sub(struct dj_timer_##SFX* _timer,                            \
+                    U                      _amount)                           \
+{                                                                             \
+    return (_timer != NULL)                                                   \
+        && d_internal_counter_sub##CLASS(&_timer->elapsed, TYPE, _amount,     \
+                                         0, 0);                               \
+}                                                                             \
+                                                                              \
+D_STATIC_INLINE bool                                                          \
+d_timer_##SFX##_merge_at(struct dj_timer_##SFX*       _destination,           \
+                         const struct dj_timer_##SFX* _source,                \
+                         U                            _now)                   \
+{                                                                             \
+    return (_destination != NULL) && (_source != NULL)                        \
+        && d_timer_##SFX##_add(_destination,                                  \
+                               d_timer_##SFX##_elapsed_at(_source, _now));    \
+}                                                                             \
+                                                                              \
+D_STATIC_INLINE bool                                                          \
+d_timer_##SFX##_merge(struct dj_timer_##SFX*       _destination,              \
+                      const struct dj_timer_##SFX* _source)                   \
+{                                                                             \
+    return (_destination != NULL) && (_source != NULL)                        \
+        && d_timer_##SFX##_add(_destination,                                  \
+                               d_timer_##SFX##_elapsed(_source));             \
+}                                                                             \
+                                                                              \
+D_STATIC_INLINE void                                                          \
+d_timer_##SFX##_reset(struct dj_timer_##SFX* _timer)                          \
+{                                                                             \
+    if (_timer != NULL)                                                       \
+    {                                                                         \
+        _timer->elapsed = 0;                                                  \
+        _timer->started = 0;                                                  \
+        _timer->running = false;                                              \
+    }                                                                         \
+}                                                                             \
+                                                                              \
+D_STATIC_INLINE int                                                           \
+d_timer_##SFX##_compare_at(const struct dj_timer_##SFX* _a,                   \
+                           const struct dj_timer_##SFX* _b,                   \
+                           U                            _now)                 \
+{                                                                             \
+    U a = d_timer_##SFX##_elapsed_at(_a, _now);                               \
+    U b = d_timer_##SFX##_elapsed_at(_b, _now);                               \
+                                                                              \
+    return (a > b) - (a < b);                                                 \
+}                                                                             \
+                                                                              \
+D_STATIC_INLINE int                                                           \
+d_timer_##SFX##_compare(const struct dj_timer_##SFX* _a,                      \
+                        const struct dj_timer_##SFX* _b)                      \
+{                                                                             \
+    U a = d_timer_##SFX##_elapsed(_a);                                        \
+    U b = d_timer_##SFX##_elapsed(_b);                                        \
+                                                                              \
+    return (a > b) - (a < b);                                                 \
+}                                                                             \
+                                                                              \
+D_STATIC_INLINE struct dj_timer_ref                                           \
+d_timer_##SFX##_ref(struct dj_timer_##SFX* _timer)                            \
+{                                                                             \
+    struct dj_timer_ref ref;                                                  \
+                                                                              \
+    ref.ops   = (_timer != NULL) ? &d_timer_plain_ops : NULL;                 \
+    ref.timer = _timer;                                                       \
+    ref.type  = (unsigned char)TYPE;                                          \
+                                                                              \
+    return ref;                                                               \
+}
+
+// 4.2    Limited
+//------------------------------------------------------------------------------
+//   d_timer_<t>_limited_init(timer, limit)  stopped at zero, with a limit
+//   d_timer_<t>_limited_limit(timer)        the limit
+//   d_timer_<t>_limited_expired(timer), _expired_at(timer, now)
+//                                           whether the time has reached it
+//   d_timer_<t>_limited_remaining(timer), _remaining_at(timer, now)
+//                                           the time left before it, or 0
+//   d_timer_<t>_limited_ref(timer)          any-timer reference, to the base
+//
+//   Every other function works on `base`. A limit of zero is met at once.
+#define D_INTERNAL_TIMER_LIMITED(SFX, U, TYPE, CLASS, CLOCK)                  \
+                                                                              \
+D_STATIC_INLINE void                                                          \
+d_timer_##SFX##_limited_init(struct dj_timer_##SFX##_limited* _timer,         \
+                             U                                _limit)         \
+{                                                                             \
+    if (_timer != NULL)                                                       \
+    {                                                                         \
+        d_timer_##SFX##_reset(&_timer->base);                                 \
+        _timer->limit_gap = (U)(d_internal_counter_umax##CLASS(TYPE)          \
+                                - _limit);                                    \
+    }                                                                         \
+}                                                                             \
+                                                                              \
+D_STATIC_INLINE U                                                             \
+d_timer_##SFX##_limited_limit(                                                \
+    const struct dj_timer_##SFX##_limited* _timer)                            \
+{                                                                             \
+    return (U)(d_internal_counter_umax##CLASS(TYPE)                           \
+               - ((_timer != NULL) ? _timer->limit_gap : (U)0));              \
+}                                                                             \
+                                                                              \
+D_STATIC_INLINE bool                                                          \
+d_timer_##SFX##_limited_expired_at(                                           \
+    const struct dj_timer_##SFX##_limited* _timer,                            \
+    U                                      _now)                              \
+{                                                                             \
+    return (_timer != NULL)                                                   \
+        && ( d_timer_##SFX##_elapsed_at(&_timer->base, _now)                  \
+             >= d_timer_##SFX##_limited_limit(_timer) );                      \
+}                                                                             \
+                                                                              \
+D_STATIC_INLINE bool                                                          \
+d_timer_##SFX##_limited_expired(                                              \
+    const struct dj_timer_##SFX##_limited* _timer)                            \
+{                                                                             \
+    return (_timer != NULL)                                                   \
+        && ( d_timer_##SFX##_elapsed(&_timer->base)                           \
+             >= d_timer_##SFX##_limited_limit(_timer) );                      \
+}                                                                             \
+                                                                              \
+D_STATIC_INLINE U                                                             \
+d_timer_##SFX##_limited_remaining_at(                                         \
+    const struct dj_timer_##SFX##_limited* _timer,                            \
+    U                                      _now)                              \
+{                                                                             \
+    U limit   = d_timer_##SFX##_limited_limit(_timer);                        \
+    U elapsed = (_timer != NULL)                                              \
+                    ? d_timer_##SFX##_elapsed_at(&_timer->base, _now)         \
+                    : (U)0;                                                   \
+                                                                              \
+    return (elapsed < limit) ? (U)(limit - elapsed) : (U)0;                   \
+}                                                                             \
+                                                                              \
+D_STATIC_INLINE U                                                             \
+d_timer_##SFX##_limited_remaining(                                            \
+    const struct dj_timer_##SFX##_limited* _timer)                            \
+{                                                                             \
+    U limit   = d_timer_##SFX##_limited_limit(_timer);                        \
+    U elapsed = (_timer != NULL) ? d_timer_##SFX##_elapsed(&_timer->base)     \
+                                 : (U)0;                                      \
+                                                                              \
+    return (elapsed < limit) ? (U)(limit - elapsed) : (U)0;                   \
+}                                                                             \
+                                                                              \
+D_STATIC_INLINE struct dj_timer_ref                                           \
+d_timer_##SFX##_limited_ref(struct dj_timer_##SFX##_limited* _timer)          \
+{                                                                             \
+    return d_timer_##SFX##_ref((_timer != NULL) ? &_timer->base : NULL);      \
+}
+
+D_TIMER_TYPES(D_INTERNAL_TIMER_PLAIN)
+D_TIMER_TYPES(D_INTERNAL_TIMER_LIMITED)
+
+
+//==============================================================================
+// 5.  ANY TIMER
+//==============================================================================
+//   Through the kind's table. The forms without _at read the default clock of
+// the reference's width: d_clock_us for us32, d_clock_ns for ns64.
 
 /**
- * @brief Whether a reference refers to a timer.
+ * @brief Whether `_ref` refers to a timer.
  *
  * @param[in] _ref  the reference.
- * @return `true` when it has both a table and a timer.
+ * @return `true` when it has a table, a timer and a width it knows.
  */
 bool
 d_timer_ref_is_valid(
     struct dj_timer_ref _ref
 );
 
-// 3.2    Starting and stopping
-//------------------------------------------------------------------------------
 /**
- * @brief Opens an interval on any timer.
+ * @brief The reading of the referenced timer's default clock.
  *
  * @param[in] _ref  the timer.
- * @return as the kind's start; `false` for no timer.
+ * @return d_clock_us for a us32 timer, d_clock_ns otherwise.
+ */
+uint64_t
+d_timer_ref_clock(
+    struct dj_timer_ref _ref
+);
+
+/**
+ * @brief Opens an interval on the referenced timer, at `_now`.
+ *
+ * @param[in] _ref  the timer.
+ * @param[in] _now  the reading, in the timer's unit.
+ * @return `false` when it was running or `_ref` is no timer.
+ */
+bool
+d_timer_ref_start_at(
+    struct dj_timer_ref _ref,
+    uint64_t            _now
+);
+
+/**
+ * @brief d_timer_ref_start_at at the default clock's reading.
+ *
+ * @param[in] _ref  the timer.
+ * @return as d_timer_ref_start_at.
  */
 bool
 d_timer_ref_start(
@@ -471,115 +581,59 @@ d_timer_ref_start(
 );
 
 /**
- * @brief Closes any timer's open interval into its elapsed time.
+ * @brief Closes the referenced timer's open interval, at `_now`.
  *
  * @param[in] _ref  the timer.
- * @return as the kind's stop; `false` for no timer.
+ * @param[in] _now  the reading, in the timer's unit.
+ * @return `false` when it was not running or `_ref` is no timer.
+ */
+bool
+d_timer_ref_stop_at(
+    struct dj_timer_ref _ref,
+    uint64_t            _now
+);
+
+/**
+ * @brief d_timer_ref_stop_at at the default clock's reading.
+ *
+ * @param[in] _ref  the timer.
+ * @return as d_timer_ref_stop_at.
  */
 bool
 d_timer_ref_stop(
     struct dj_timer_ref _ref
 );
 
-// 3.3    The five operations
-//------------------------------------------------------------------------------
 /**
- * @brief Adds `_amount` nanoseconds to any timer, saturating.
- *
- * @param[in] _ref     the timer.
- * @param[in] _amount  the nanoseconds; negative removes time.
- * @return as the kind's increment; `false` for no timer.
- */
-bool
-d_timer_ref_increment(
-    struct dj_timer_ref _ref,
-    int64_t             _amount
-);
-
-/**
- * @brief Removes `_amount` nanoseconds from any timer, saturating at zero.
- *
- * @param[in] _ref     the timer.
- * @param[in] _amount  the nanoseconds; negative adds time.
- * @return as the kind's decrement; `false` for no timer.
- */
-bool
-d_timer_ref_decrement(
-    struct dj_timer_ref _ref,
-    int64_t             _amount
-);
-
-/**
- * @brief Orders two timers, of any kinds, by elapsed time.
- *
- * @param[in] _a  the first timer.
- * @param[in] _b  the second timer.
- * @return -1, 0 or 1 as `_a`'s elapsed time is below, equal to or above
- *         `_b`'s; no timer orders before any timer and equal to no timer.
- */
-int
-d_timer_ref_compare(
-    struct dj_timer_ref _a,
-    struct dj_timer_ref _b
-);
-
-/**
- * @brief Adds `_source`'s elapsed time to `_destination`, of any kinds.
- *
- * @note `_source` is read through a snapshot first, so the two may be the same
- *       timer, and a guarded timer's lock is never held twice.
- *
- * @param[in] _destination  the timer that gains the time.
- * @param[in] _source       the timer whose elapsed time is added.
- * @return `true` when the time applied in full; `false` when it saturated,
- *         `_source` could not be read, or either is no timer.
- */
-bool
-d_timer_ref_merge(
-    struct dj_timer_ref _destination,
-    struct dj_timer_ref _source
-);
-
-/**
- * @brief Stops any timer and returns it to zero.
- *
- * @param[in] _ref  the timer; no timer is ignored.
- */
-void
-d_timer_ref_reset(
-    struct dj_timer_ref _ref
-);
-
-// 3.4    Queries
-//------------------------------------------------------------------------------
-/**
- * @brief Returns any timer's elapsed time.
+ * @brief The referenced timer's time so far, its open interval to `_now` in.
  *
  * @param[in] _ref  the timer.
- * @return the nanoseconds, an open interval included, or 0 for no timer.
+ * @param[in] _now  the reading, in the timer's unit.
+ * @return the time, in the timer's unit; 0 for a reference to none.
  */
-int64_t
+uint64_t
+d_timer_ref_elapsed_at(
+    struct dj_timer_ref _ref,
+    uint64_t            _now
+);
+
+/**
+ * @brief d_timer_ref_elapsed_at at the default clock's reading, read only
+ *        when the timer is running.
+ *
+ * @param[in] _ref  the timer.
+ * @return as d_timer_ref_elapsed_at.
+ */
+uint64_t
 d_timer_ref_elapsed(
     struct dj_timer_ref _ref
 );
 
 /**
- * @brief Returns the time left before any timer's limit.
+ * @brief Whether the referenced timer has an open interval.
  *
  * @param[in] _ref  the timer.
- * @return as d_timer_remaining on its snapshot; 0 for no timer, or one that
- *         cannot be read.
- */
-int64_t
-d_timer_ref_remaining(
-    struct dj_timer_ref _ref
-);
-
-/**
- * @brief Whether any timer has an open interval.
- *
- * @param[in] _ref  the timer.
- * @return as the kind's running; `false` for no timer.
+ * @return `false` for a reference to none.
  */
 bool
 d_timer_ref_running(
@@ -587,29 +641,50 @@ d_timer_ref_running(
 );
 
 /**
- * @brief Whether any timer has reached its limit.
+ * @brief Adds `_amount` to the referenced timer's time.
  *
- * @param[in] _ref  the timer.
- * @return as d_timer_expired on its snapshot; `false` for no timer, or one
- *         that cannot be read.
+ * @param[in] _ref     the timer.
+ * @param[in] _amount  the time to add, in the timer's unit.
+ * @return `false` when cut at the width's maximum or `_ref` is no timer.
  */
 bool
-d_timer_ref_expired(
+d_timer_ref_add(
+    struct dj_timer_ref _ref,
+    uint64_t            _amount
+);
+
+/**
+ * @brief Removes `_amount` from the referenced timer's time.
+ *
+ * @param[in] _ref     the timer.
+ * @param[in] _amount  the time to remove, in the timer's unit.
+ * @return `false` when cut at zero or `_ref` is no timer.
+ */
+bool
+d_timer_ref_sub(
+    struct dj_timer_ref _ref,
+    uint64_t            _amount
+);
+
+/**
+ * @brief Stops the referenced timer at zero.
+ *
+ * @param[in] _ref  the timer; a reference to none is ignored.
+ */
+void
+d_timer_ref_reset(
     struct dj_timer_ref _ref
 );
 
 /**
- * @brief Copies any timer into a plain one, for section 2's queries.
+ * @brief The number of nanoseconds in one tick of the referenced timer.
  *
- * @param[in]  _ref  the timer.
- * @param[out] _out  the copy; may be `NULL`.
- * @return `true` when copied; `false` for no timer, a `NULL` `_out`, or a
- *         timer its kind cannot read (a guarded timer not set up).
+ * @param[in] _ref  the timer.
+ * @return 1000 for a us32 timer, 1 for an ns64 timer, 0 for none.
  */
-bool
-d_timer_ref_snapshot(
-    struct dj_timer_ref _ref,
-    struct dj_timer*    _out
+uint64_t
+d_timer_ref_tick_ns(
+    struct dj_timer_ref _ref
 );
 
 

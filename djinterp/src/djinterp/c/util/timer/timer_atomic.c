@@ -1,835 +1,629 @@
 /*******************************************************************************
 * djinterp [c][utility]                                           timer_atomic.c
 *
-* The atomic timer. Every change loads the state word, decodes v and the
-* running bit, computes the next state with counter.h's saturating
-* arithmetic, and publishes it by compare-and-swap, retrying when another
-* thread got there first. The clock is read once per call, before the loop,
-* so a retry never reads it again.
+* The atomic timers. Every change is a loop: load the state word, work out the
+* next one, and publish it with one compare-and-swap, retrying from whatever
+* another thread left. A change that leaves the word as it was publishes
+* nothing. The arithmetic is modulo the half range, in the timer's own
+* unsigned type, so the readings may wrap as the plain timers' do.
 *
 *
 * path:      /src/djinterp/c/util/timer/timer_atomic.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.11.24
 *******************************************************************************/
+
 #include "../../../../../inc/djinterp/c/util/timer/timer_atomic.h"  // corresponding header
-// djinterp
-#include "../../../../../inc/djinterp/c/util/counter/counter.h"  // arithmetic
 
 
-// FLOOR: the header is empty where there is no long long, and so is this file
+//==============================================================================
+// 1.  THE TYPED FUNCTIONS
+//==============================================================================
+//   In a state word `seen`, bit 0 is whether the timer runs and the bits above
+// it are v; MOST is the most v holds, and the mask that takes a sum or a
+// difference modulo the half range.
+
+
+// 1.1    Plain
+//------------------------------------------------------------------------------
+#define D_INTERNAL_TIMER_ATOMIC_DEFINE(SFX, U, TYPE, CLASS, CLOCK, MOST)      \
+                                                                              \
+void                                                                          \
+d_timer_atomic_##SFX##_init(                                                  \
+    struct dj_timer_atomic_##SFX* _timer                                      \
+)                                                                             \
+{                                                                             \
+    if (_timer)                                                               \
+    {                                                                         \
+        d_atomic_init_uint##CLASS(&_timer->state, (U)0);                      \
+    }                                                                         \
+                                                                              \
+    return;                                                                   \
+}                                                                             \
+                                                                              \
+bool                                                                          \
+d_timer_atomic_##SFX##_start_at(                                              \
+    struct dj_timer_atomic_##SFX* _timer,                                     \
+    U                             _now                                        \
+)                                                                             \
+{                                                                             \
+    U seen;                                                                   \
+    U next;                                                                   \
+                                                                              \
+    if (!_timer)                                                              \
+    {                                                                         \
+        return false;                                                         \
+    }                                                                         \
+                                                                              \
+    seen = d_atomic_load_uint##CLASS(&_timer->state);                         \
+                                                                              \
+    do                                                                        \
+    {                                                                         \
+        /* already running: a second start is a no-op, and fails */           \
+        if (seen & 1u)                                                        \
+        {                                                                     \
+            return false;                                                     \
+        }                                                                     \
+                                                                              \
+        /* v becomes the time so far less the reading */                      \
+        next = (U)((U)((U)((U)(seen >> 1) - _now) & MOST) << 1) | (U)1u;      \
+    } while (!d_atomic_compare_exchange_weak_uint##CLASS(&_timer->state,      \
+                                                        &seen, next));        \
+                                                                              \
+    return true;                                                              \
+}                                                                             \
+                                                                              \
+bool                                                                          \
+d_timer_atomic_##SFX##_start(                                                 \
+    struct dj_timer_atomic_##SFX* _timer                                      \
+)                                                                             \
+{                                                                             \
+    return (_timer)                                                           \
+        && (!d_timer_atomic_##SFX##_running(_timer))                          \
+        && d_timer_atomic_##SFX##_start_at(_timer, (U)CLOCK());               \
+}                                                                             \
+                                                                              \
+bool                                                                          \
+d_timer_atomic_##SFX##_stop_at(                                               \
+    struct dj_timer_atomic_##SFX* _timer,                                     \
+    U                             _now                                        \
+)                                                                             \
+{                                                                             \
+    U seen;                                                                   \
+    U next;                                                                   \
+                                                                              \
+    if (!_timer)                                                              \
+    {                                                                         \
+        return false;                                                         \
+    }                                                                         \
+                                                                              \
+    seen = d_atomic_load_uint##CLASS(&_timer->state);                         \
+                                                                              \
+    do                                                                        \
+    {                                                                         \
+        /* not running: nothing to close */                                   \
+        if (!(seen & 1u))                                                     \
+        {                                                                     \
+            return false;                                                     \
+        }                                                                     \
+                                                                              \
+        /* v becomes the time so far: v plus the reading */                   \
+        next = (U)((U)((U)((U)(seen >> 1) + _now) & MOST) << 1);              \
+    } while (!d_atomic_compare_exchange_weak_uint##CLASS(&_timer->state,      \
+                                                        &seen, next));        \
+                                                                              \
+    return true;                                                              \
+}                                                                             \
+                                                                              \
+bool                                                                          \
+d_timer_atomic_##SFX##_stop(                                                  \
+    struct dj_timer_atomic_##SFX* _timer                                      \
+)                                                                             \
+{                                                                             \
+    return (_timer)                                                           \
+        && d_timer_atomic_##SFX##_running(_timer)                             \
+        && d_timer_atomic_##SFX##_stop_at(_timer, (U)CLOCK());                \
+}                                                                             \
+                                                                              \
+U                                                                             \
+d_timer_atomic_##SFX##_elapsed_at(                                            \
+    const struct dj_timer_atomic_##SFX* _timer,                               \
+    U                                   _now                                  \
+)                                                                             \
+{                                                                             \
+    U seen;                                                                   \
+                                                                              \
+    if (!_timer)                                                              \
+    {                                                                         \
+        return 0;                                                             \
+    }                                                                         \
+                                                                              \
+    seen = d_atomic_load_uint##CLASS(&_timer->state);                         \
+                                                                              \
+    return (seen & 1u) ? (U)((U)((U)(seen >> 1) + _now) & MOST)               \
+                       : (U)(seen >> 1);                                      \
+}                                                                             \
+                                                                              \
+U                                                                             \
+d_timer_atomic_##SFX##_elapsed(                                               \
+    const struct dj_timer_atomic_##SFX* _timer                                \
+)                                                                             \
+{                                                                             \
+    U seen;                                                                   \
+                                                                              \
+    if (!_timer)                                                              \
+    {                                                                         \
+        return 0;                                                             \
+    }                                                                         \
+                                                                              \
+    /* one load; the clock only when an interval is open */                   \
+    seen = d_atomic_load_uint##CLASS(&_timer->state);                         \
+                                                                              \
+    return (seen & 1u) ? (U)((U)((U)(seen >> 1) + (U)CLOCK()) & MOST)         \
+                       : (U)(seen >> 1);                                      \
+}                                                                             \
+                                                                              \
+bool                                                                          \
+d_timer_atomic_##SFX##_running(                                               \
+    const struct dj_timer_atomic_##SFX* _timer                                \
+)                                                                             \
+{                                                                             \
+    return (_timer)                                                           \
+        && ( (d_atomic_load_uint##CLASS(&_timer->state) & 1u) != 0 );         \
+}                                                                             \
+                                                                              \
+bool                                                                          \
+d_timer_atomic_##SFX##_add(                                                   \
+    struct dj_timer_atomic_##SFX* _timer,                                     \
+    U                             _amount                                     \
+)                                                                             \
+{                                                                             \
+    const U amount = (_amount <= MOST) ? _amount : MOST;                      \
+    U       seen;                                                             \
+    U       next;                                                             \
+    bool    whole;                                                            \
+                                                                              \
+    if (!_timer)                                                              \
+    {                                                                         \
+        return false;                                                         \
+    }                                                                         \
+                                                                              \
+    seen = d_atomic_load_uint##CLASS(&_timer->state);                         \
+                                                                              \
+    for (;;)                                                                  \
+    {                                                                         \
+        U v = (U)(seen >> 1);                                                 \
+                                                                              \
+        whole = (_amount <= MOST);                                            \
+                                                                              \
+        if (seen & 1u)                                                        \
+        {                                                                     \
+            /* running: the whole moves, modulo the range */                  \
+            next = (U)((U)((U)(v + amount) & MOST) << 1) | (U)1u;             \
+        }                                                                     \
+        else if (amount <= (U)(MOST - v))                                     \
+        {                                                                     \
+            next = (U)((U)(v + amount) << 1);                                 \
+        }                                                                     \
+        else                                                                  \
+        {                                                                     \
+            /* stopped: held at the most it holds */                          \
+            next  = (U)((U)MOST << 1);                                        \
+            whole = false;                                                    \
+        }                                                                     \
+                                                                              \
+        if ( (next == seen) ||                                                \
+             d_atomic_compare_exchange_weak_uint##CLASS(&_timer->state,       \
+                                                        &seen, next) )        \
+        {                                                                     \
+            return whole;                                                     \
+        }                                                                     \
+    }                                                                         \
+}                                                                             \
+                                                                              \
+bool                                                                          \
+d_timer_atomic_##SFX##_sub(                                                   \
+    struct dj_timer_atomic_##SFX* _timer,                                     \
+    U                             _amount                                     \
+)                                                                             \
+{                                                                             \
+    const U amount = (_amount <= MOST) ? _amount : MOST;                      \
+    U       seen;                                                             \
+    U       next;                                                             \
+    bool    whole;                                                            \
+                                                                              \
+    if (!_timer)                                                              \
+    {                                                                         \
+        return false;                                                         \
+    }                                                                         \
+                                                                              \
+    seen = d_atomic_load_uint##CLASS(&_timer->state);                         \
+                                                                              \
+    for (;;)                                                                  \
+    {                                                                         \
+        U v = (U)(seen >> 1);                                                 \
+                                                                              \
+        whole = (_amount <= MOST);                                            \
+                                                                              \
+        if (seen & 1u)                                                        \
+        {                                                                     \
+            /* running: the whole moves, modulo the range */                  \
+            next = (U)((U)((U)(v - amount) & MOST) << 1) | (U)1u;             \
+        }                                                                     \
+        else if (amount <= v)                                                 \
+        {                                                                     \
+            next = (U)((U)(v - amount) << 1);                                 \
+        }                                                                     \
+        else                                                                  \
+        {                                                                     \
+            /* stopped: held at zero */                                       \
+            next  = 0;                                                        \
+            whole = false;                                                    \
+        }                                                                     \
+                                                                              \
+        if ( (next == seen) ||                                                \
+             d_atomic_compare_exchange_weak_uint##CLASS(&_timer->state,       \
+                                                        &seen, next) )        \
+        {                                                                     \
+            return whole;                                                     \
+        }                                                                     \
+    }                                                                         \
+}                                                                             \
+                                                                              \
+bool                                                                          \
+d_timer_atomic_##SFX##_merge(                                                 \
+    struct dj_timer_atomic_##SFX*       _destination,                         \
+    const struct dj_timer_atomic_##SFX* _source                               \
+)                                                                             \
+{                                                                             \
+    /* the source is read once, before the destination moves */               \
+    return (_destination) && (_source)                                        \
+        && d_timer_atomic_##SFX##_add(                                        \
+               _destination, d_timer_atomic_##SFX##_elapsed(_source));        \
+}                                                                             \
+                                                                              \
+bool                                                                          \
+d_timer_atomic_##SFX##_merge_timer(                                           \
+    struct dj_timer_atomic_##SFX* _destination,                               \
+    const struct dj_timer_##SFX*  _source                                     \
+)                                                                             \
+{                                                                             \
+    return (_destination) && (_source)                                        \
+        && d_timer_atomic_##SFX##_add(_destination,                           \
+                                      d_timer_##SFX##_elapsed(_source));      \
+}                                                                             \
+                                                                              \
+bool                                                                          \
+d_timer_atomic_##SFX##_merge_at(                                              \
+    struct dj_timer_atomic_##SFX*       _destination,                         \
+    const struct dj_timer_atomic_##SFX* _source,                              \
+    U                                   _now                                  \
+)                                                                             \
+{                                                                             \
+    return (_destination) && (_source)                                        \
+        && d_timer_atomic_##SFX##_add(                                        \
+               _destination,                                                  \
+               d_timer_atomic_##SFX##_elapsed_at(_source, _now));             \
+}                                                                             \
+                                                                              \
+bool                                                                          \
+d_timer_atomic_##SFX##_merge_timer_at(                                        \
+    struct dj_timer_atomic_##SFX* _destination,                               \
+    const struct dj_timer_##SFX*  _source,                                    \
+    U                             _now                                        \
+)                                                                             \
+{                                                                             \
+    return (_destination) && (_source)                                        \
+        && d_timer_atomic_##SFX##_add(                                        \
+               _destination, d_timer_##SFX##_elapsed_at(_source, _now));      \
+}                                                                             \
+                                                                              \
+int                                                                           \
+d_timer_atomic_##SFX##_compare_at(                                            \
+    const struct dj_timer_atomic_##SFX* _a,                                   \
+    const struct dj_timer_atomic_##SFX* _b,                                   \
+    U                                   _now                                  \
+)                                                                             \
+{                                                                             \
+    U a = d_timer_atomic_##SFX##_elapsed_at(_a, _now);                        \
+    U b = d_timer_atomic_##SFX##_elapsed_at(_b, _now);                        \
+                                                                              \
+    return (a > b) - (a < b);                                                 \
+}                                                                             \
+                                                                              \
+void                                                                          \
+d_timer_atomic_##SFX##_reset(                                                 \
+    struct dj_timer_atomic_##SFX* _timer                                      \
+)                                                                             \
+{                                                                             \
+    if (_timer)                                                               \
+    {                                                                         \
+        d_atomic_store_uint##CLASS(&_timer->state, (U)0);                     \
+    }                                                                         \
+                                                                              \
+    return;                                                                   \
+}                                                                             \
+                                                                              \
+int                                                                           \
+d_timer_atomic_##SFX##_compare(                                               \
+    const struct dj_timer_atomic_##SFX* _a,                                   \
+    const struct dj_timer_atomic_##SFX* _b                                    \
+)                                                                             \
+{                                                                             \
+    U a = d_timer_atomic_##SFX##_elapsed(_a);                                 \
+    U b = d_timer_atomic_##SFX##_elapsed(_b);                                 \
+                                                                              \
+    return (a > b) - (a < b);                                                 \
+}                                                                             \
+                                                                              \
+struct dj_timer_ref                                                           \
+d_timer_atomic_##SFX##_ref(                                                   \
+    struct dj_timer_atomic_##SFX* _timer                                      \
+)                                                                             \
+{                                                                             \
+    struct dj_timer_ref ref;                                                  \
+                                                                              \
+    ref.ops   = (_timer) ? &d_timer_atomic_ops : NULL;                        \
+    ref.timer = _timer;                                                       \
+    ref.type  = (unsigned char)TYPE;                                          \
+                                                                              \
+    return ref;                                                               \
+}
+
+// 1.2    Limited
+//------------------------------------------------------------------------------
+#define D_INTERNAL_TIMER_ATOMIC_DEFINE_LIMITED(SFX, U, TYPE, CLASS, CLOCK,    \
+                                               MOST)                          \
+                                                                              \
+void                                                                          \
+d_timer_atomic_##SFX##_limited_init(                                          \
+    struct dj_timer_atomic_##SFX##_limited* _timer,                           \
+    U                                       _limit                            \
+)                                                                             \
+{                                                                             \
+    if (_timer)                                                               \
+    {                                                                         \
+        d_timer_atomic_##SFX##_init(&_timer->base);                           \
+        _timer->limit_gap = (_limit <= MOST) ? (U)(MOST - _limit) : (U)0;     \
+    }                                                                         \
+                                                                              \
+    return;                                                                   \
+}                                                                             \
+                                                                              \
+U                                                                             \
+d_timer_atomic_##SFX##_limited_limit(                                         \
+    const struct dj_timer_atomic_##SFX##_limited* _timer                      \
+)                                                                             \
+{                                                                             \
+    return (U)(MOST - ((_timer) ? _timer->limit_gap : (U)0));                 \
+}                                                                             \
+                                                                              \
+bool                                                                          \
+d_timer_atomic_##SFX##_limited_expired_at(                                    \
+    const struct dj_timer_atomic_##SFX##_limited* _timer,                     \
+    U                                             _now                        \
+)                                                                             \
+{                                                                             \
+    return (_timer)                                                           \
+        && ( d_timer_atomic_##SFX##_elapsed_at(&_timer->base, _now)           \
+             >= d_timer_atomic_##SFX##_limited_limit(_timer) );               \
+}                                                                             \
+                                                                              \
+bool                                                                          \
+d_timer_atomic_##SFX##_limited_expired(                                       \
+    const struct dj_timer_atomic_##SFX##_limited* _timer                      \
+)                                                                             \
+{                                                                             \
+    return (_timer)                                                           \
+        && ( d_timer_atomic_##SFX##_elapsed(&_timer->base)                    \
+             >= d_timer_atomic_##SFX##_limited_limit(_timer) );               \
+}                                                                             \
+                                                                              \
+U                                                                             \
+d_timer_atomic_##SFX##_limited_remaining_at(                                  \
+    const struct dj_timer_atomic_##SFX##_limited* _timer,                     \
+    U                                             _now                        \
+)                                                                             \
+{                                                                             \
+    U limit   = d_timer_atomic_##SFX##_limited_limit(_timer);                 \
+    U elapsed = (_timer)                                                      \
+                    ? d_timer_atomic_##SFX##_elapsed_at(&_timer->base, _now)  \
+                    : (U)0;                                                   \
+                                                                              \
+    return (elapsed < limit) ? (U)(limit - elapsed) : (U)0;                   \
+}                                                                             \
+                                                                              \
+U                                                                             \
+d_timer_atomic_##SFX##_limited_remaining(                                     \
+    const struct dj_timer_atomic_##SFX##_limited* _timer                      \
+)                                                                             \
+{                                                                             \
+    U limit   = d_timer_atomic_##SFX##_limited_limit(_timer);                 \
+    U elapsed = (_timer) ? d_timer_atomic_##SFX##_elapsed(&_timer->base)      \
+                         : (U)0;                                              \
+                                                                              \
+    return (elapsed < limit) ? (U)(limit - elapsed) : (U)0;                   \
+}                                                                             \
+                                                                              \
+struct dj_timer_ref                                                           \
+d_timer_atomic_##SFX##_limited_ref(                                           \
+    struct dj_timer_atomic_##SFX##_limited* _timer                            \
+)                                                                             \
+{                                                                             \
+    return d_timer_atomic_##SFX##_ref((_timer) ? &_timer->base : NULL);       \
+}
+
+D_TIMER_ATOMIC_TYPES(D_INTERNAL_TIMER_ATOMIC_DEFINE)
+D_TIMER_ATOMIC_TYPES(D_INTERNAL_TIMER_ATOMIC_DEFINE_LIMITED)
+
+
+//==============================================================================
+// 2.  THE TABLE
+//==============================================================================
+//   Each slot calls the typed function of the reference's width; a width this
+// build has no atomic for does nothing and fails. A 64-bit amount is cut to
+// the width's maximum first, and the cut reported.
+
 #if D_ENV_HAS_LONG_LONG
+    #define D_INTERNAL_TIMER_ATOMIC_NS64(EXPR, NONE)  EXPR
+#else
+    #define D_INTERNAL_TIMER_ATOMIC_NS64(EXPR, NONE)  NONE
+#endif
 
-/**
- * @brief Encodes v and the running bit as a state word.
- *
- * @param[in] _v           the value; within +/-D_TIMER_ATOMIC_MAX.
- * @param[in] _is_running  whether an interval is open.
- * @return 2 * `_v` + `_is_running`.
- */
-static long long
-d_internal_timer_atomic_encode(
-    int64_t _v,
-    bool    _is_running
-)
-{
-    return ((long long)_v * 2) + ( (_is_running) ? 1 : 0 );
-}
-
-/**
- * @brief Whether a state word's interval is open.
- *
- * @param[in] _state  the word.
- * @return its running bit.
- */
 static bool
-d_internal_timer_atomic_running(
-    long long _state
+d_internal_timer_atomic_ops_start_at(
+    void*                _timer,
+    enum dj_counter_type _type,
+    uint64_t             _now
 )
 {
-    return ((_state % 2) != 0);
-}
-
-/**
- * @brief A state word's v.
- *
- * @param[in] _state  the word.
- * @return (`_state` - its running bit) / 2, exact for either sign.
- */
-static int64_t
-d_internal_timer_atomic_value(
-    long long _state
-)
-{
-    const long long bit = (d_internal_timer_atomic_running(_state)) ? 1 : 0;
-
-    return (int64_t)((_state - bit) / 2);
-}
-
-/**
- * @brief The range a stopped timer's v, its elapsed time, may take.
- *
- * @return [0, D_TIMER_ATOMIC_MAX].
- */
-static struct dj_interval_imax
-d_internal_timer_atomic_time_range(void)
-{
-    return d_interval_imax_make(0,
-                                (dj_math_imax)D_TIMER_ATOMIC_MAX,
-                                D_INTERVAL_CLOSED,
-                                0);
-}
-
-/**
- * @brief The range any v may take, so that it fits the state word.
- *
- * @return [-D_TIMER_ATOMIC_MAX, D_TIMER_ATOMIC_MAX].
- */
-static struct dj_interval_imax
-d_internal_timer_atomic_word_range(void)
-{
-    return d_interval_imax_make(-(dj_math_imax)D_TIMER_ATOMIC_MAX,
-                                (dj_math_imax)D_TIMER_ATOMIC_MAX,
-                                D_INTERVAL_CLOSED,
-                                0);
-}
-
-/**
- * @brief The range a running timer's v may take, given the clock's reading.
- *
- * @param[in] _now  the reading.
- * @return the v whose elapsed time, v + `_now`, lies in
- *         [0, D_TIMER_ATOMIC_MAX], held to the word's range.
- *
- * Each side is clamped to the word's range, and clamping keeps their order,
- * so the bounds are never inverted.
- */
-static struct dj_interval_imax
-d_internal_timer_atomic_open_range(
-    int64_t _now
-)
-{
-    const struct dj_interval_imax word = d_internal_timer_atomic_word_range();
-    const int64_t                low  = d_counter_bounds_sub(&word,
-                                                             0,
-                                                             _now,
-                                                             NULL);
-    const int64_t                high = d_counter_bounds_sub(&word,
-                                                             D_TIMER_ATOMIC_MAX,
-                                                             _now,
-                                                             NULL);
-
-    return d_interval_imax_make((dj_math_imax)low,
-                                (dj_math_imax)high,
-                                D_INTERVAL_CLOSED,
-                                0);
-}
-
-/**
- * @brief Reads a timer's clock.
- *
- * @param[in] _timer  the timer; not `NULL`.
- * @return the reading, in nanoseconds.
- */
-static int64_t
-d_internal_timer_atomic_now(
-    const struct dj_timer_atomic* _timer
-)
-{
-    return (_timer->clock)
-               ? _timer->clock(_timer->context)
-               : d_timer_clock_monotonic(NULL);
-}
-
-/**
- * @brief The elapsed time a decoded state stands for.
- *
- * @param[in] _v           the state's v.
- * @param[in] _is_running  the state's running bit.
- * @param[in] _now         the clock's reading; used only when running.
- * @return v when stopped; v + `_now` within [0, D_TIMER_ATOMIC_MAX] when
- *         running.
- */
-static int64_t
-d_internal_timer_atomic_time(
-    int64_t _v,
-    bool    _is_running,
-    int64_t _now
-)
-{
-    const struct dj_interval_imax range = d_internal_timer_atomic_time_range();
-
-    // a stopped timer's v is its time
-    if (!_is_running)
+    if (_type == D_COUNTER_U32)
     {
-        return _v;
+        return d_timer_atomic_us32_start_at(
+                   (struct dj_timer_atomic_us32*)_timer, (uint32_t)_now);
     }
 
-    return d_counter_bounds_add(&range,
-                                _v,
-                                _now,
-                                NULL);
+    return D_INTERNAL_TIMER_ATOMIC_NS64(
+               d_timer_atomic_ns64_start_at(
+                   (struct dj_timer_atomic_ns64*)_timer, _now),
+               ((void)_timer, (void)_now, false));
 }
 
-/**
- * @brief Moves the time by `_amount` with one successful CAS.
- *
- * @param[in,out] _timer         the timer; not `NULL`.
- * @param[in]     _amount        how far to move it.
- * @param[in]     _is_decrement  `true` to subtract `_amount`, `false` to add
- *                               it.
- * @return whether the published step applied in full.
- *
- * Stopped, v is the time and moves within [0, D_TIMER_ATOMIC_MAX]; running,
- * v moves within the range that keeps v + now there. The clock is read only
- * when a running state is first seen.
- */
 static bool
-d_internal_timer_atomic_step(
-    struct dj_timer_atomic* _timer,
-    int64_t                 _amount,
-    bool                    _is_decrement
+d_internal_timer_atomic_ops_stop_at(
+    void*                _timer,
+    enum dj_counter_type _type,
+    uint64_t             _now
 )
 {
-    long long state    = d_atomic_load_llong(&_timer->state);
-    int64_t   now      = 0;
-    bool      has_now  = false;
-    bool      is_exact = true;
-
-    // compute from what was loaded; retry when someone else moved it
-    for (;;)
+    if (_type == D_COUNTER_U32)
     {
-        const bool running = d_internal_timer_atomic_running(state);
-
-        // the clock, once, and only for a running timer
-        if ( (running) &&
-             (!has_now) )
-        {
-            now     = d_internal_timer_atomic_now(_timer);
-            has_now = true;
-        }
-
-        const struct dj_interval_imax range =
-            (running)
-                ? d_internal_timer_atomic_open_range(now)
-                : d_internal_timer_atomic_time_range();
-        const int64_t v    = d_internal_timer_atomic_value(state);
-        const int64_t next = (_is_decrement)
-                                 ? d_counter_bounds_sub(&range,
-                                                        v,
-                                                        _amount,
-                                                        &is_exact)
-                                 : d_counter_bounds_add(&range,
-                                                        v,
-                                                        _amount,
-                                                        &is_exact);
-
-        // publish; on failure `state` holds the newer word
-        if (d_atomic_compare_exchange_weak_llong(
-                &_timer->state,
-                &state,
-                d_internal_timer_atomic_encode(next,
-                                               running)))
-        {
-            return is_exact;
-        }
+        return d_timer_atomic_us32_stop_at(
+                   (struct dj_timer_atomic_us32*)_timer, (uint32_t)_now);
     }
+
+    return D_INTERNAL_TIMER_ATOMIC_NS64(
+               d_timer_atomic_ns64_stop_at(
+                   (struct dj_timer_atomic_ns64*)_timer, _now),
+               ((void)_timer, (void)_now, false));
 }
 
-/*
-d_timer_atomic_init
-  A stopped timer at zero, with no limit, on the monotonic clock.
-*/
-void
-d_timer_atomic_init(
-    struct dj_timer_atomic* _timer
+static uint64_t
+d_internal_timer_atomic_ops_elapsed_at(
+    const void*          _timer,
+    enum dj_counter_type _type,
+    uint64_t             _now
 )
 {
-    // parameter validation
-    if (!_timer)
+    if (_type == D_COUNTER_U32)
     {
-        return;
+        return d_timer_atomic_us32_elapsed_at(
+                   (const struct dj_timer_atomic_us32*)_timer,
+                   (uint32_t)_now);
     }
 
-    d_atomic_init_llong(&_timer->state,
-                        0);
-    _timer->limit     = 0;
-    _timer->has_limit = false;
-    _timer->clock     = NULL;
-    _timer->context   = NULL;
-
-    return;
+    return D_INTERNAL_TIMER_ATOMIC_NS64(
+               d_timer_atomic_ns64_elapsed_at(
+                   (const struct dj_timer_atomic_ns64*)_timer, _now),
+               ((void)_timer, (void)_now, 0u));
 }
 
-/*
-d_timer_atomic_init_limited
-  As timer.h's: a negative limit is refused. A limit above
-D_TIMER_ATOMIC_MAX is accepted, and is never reached.
-*/
-bool
-d_timer_atomic_init_limited(
-    struct dj_timer_atomic* _timer,
-    int64_t                 _limit
-)
-{
-    // parameter validation
-    if ( (!_timer) ||
-         (_limit < 0) )
-    {
-        return false;
-    }
-
-    d_timer_atomic_init(_timer);
-    _timer->limit     = _limit;
-    _timer->has_limit = true;
-
-    return true;
-}
-
-/*
-d_timer_atomic_set_clock
-  The clock and its argument travel together.
-*/
-void
-d_timer_atomic_set_clock(
-    struct dj_timer_atomic* _timer,
-    fn_timer_clock          _clock,
-    void*                   _context
-)
-{
-    // parameter validation
-    if (!_timer)
-    {
-        return;
-    }
-
-    _timer->clock   = _clock;
-    _timer->context = _context;
-
-    return;
-}
-
-/*
-d_timer_atomic_start
-  v becomes the time less the clock's reading. An expired timer does not
-restart, as in timer.h.
-*/
-bool
-d_timer_atomic_start(
-    struct dj_timer_atomic* _timer
-)
-{
-    // parameter validation
-    if (!_timer)
-    {
-        return false;
-    }
-
-    const struct dj_interval_imax word = d_internal_timer_atomic_word_range();
-    const int64_t                now   = d_internal_timer_atomic_now(_timer);
-    long long                    state = d_atomic_load_llong(&_timer->state);
-
-    // compute from what was loaded; retry when someone else moved it
-    for (;;)
-    {
-        const int64_t v = d_internal_timer_atomic_value(state);
-
-        // the two states that cannot start
-        if ( (d_internal_timer_atomic_running(state)) ||
-             ( (_timer->has_limit) &&
-               (v >= _timer->limit) ) )
-        {
-            return false;
-        }
-
-        const int64_t opened = d_counter_bounds_sub(&word,
-                                                    v,
-                                                    now,
-                                                    NULL);
-
-        // publish; on failure `state` holds the newer word
-        if (d_atomic_compare_exchange_weak_llong(
-                &_timer->state,
-                &state,
-                d_internal_timer_atomic_encode(opened,
-                                               true)))
-        {
-            return true;
-        }
-    }
-}
-
-/*
-d_timer_atomic_stop
-  v becomes the time it stands for at the clock's reading.
-*/
-bool
-d_timer_atomic_stop(
-    struct dj_timer_atomic* _timer
-)
-{
-    // parameter validation
-    if (!_timer)
-    {
-        return false;
-    }
-
-    const int64_t now   = d_internal_timer_atomic_now(_timer);
-    long long     state = d_atomic_load_llong(&_timer->state);
-
-    // compute from what was loaded; retry when someone else moved it
-    for (;;)
-    {
-        // nothing to stop
-        if (!d_internal_timer_atomic_running(state))
-        {
-            return false;
-        }
-
-        const int64_t closed = d_internal_timer_atomic_time(
-                                   d_internal_timer_atomic_value(state),
-                                   true,
-                                   now);
-
-        // publish; on failure `state` holds the newer word
-        if (d_atomic_compare_exchange_weak_llong(
-                &_timer->state,
-                &state,
-                d_internal_timer_atomic_encode(closed,
-                                               false)))
-        {
-            return true;
-        }
-    }
-}
-
-/*
-d_timer_atomic_increment
-  One CAS step up.
-*/
-bool
-d_timer_atomic_increment(
-    struct dj_timer_atomic* _timer,
-    int64_t                 _amount
-)
-{
-    // parameter validation
-    if (!_timer)
-    {
-        return false;
-    }
-
-    return d_internal_timer_atomic_step(_timer,
-                                        _amount,
-                                        false);
-}
-
-/*
-d_timer_atomic_decrement
-  One CAS step down; running, the open interval may be shortened.
-*/
-bool
-d_timer_atomic_decrement(
-    struct dj_timer_atomic* _timer,
-    int64_t                 _amount
-)
-{
-    // parameter validation
-    if (!_timer)
-    {
-        return false;
-    }
-
-    return d_internal_timer_atomic_step(_timer,
-                                        _amount,
-                                        true);
-}
-
-/*
-d_timer_atomic_compare
-  By elapsed time, each read once; NULL sorts first.
-*/
-int
-d_timer_atomic_compare(
-    const struct dj_timer_atomic* _a,
-    const struct dj_timer_atomic* _b
-)
-{
-    // NULL before any timer, and equal to itself
-    if ( (!_a) ||
-         (!_b) )
-    {
-        return (_a == _b) ? 0 : ( (!_a) ? -1 : 1 );
-    }
-
-    const int64_t a = d_timer_atomic_elapsed(_a);
-    const int64_t b = d_timer_atomic_elapsed(_b);
-
-    // compared, not subtracted
-    if (a < b)
-    {
-        return -1;
-    }
-
-    return (a > b) ? 1 : 0;
-}
-
-/*
-d_timer_atomic_merge
-  The source's elapsed time, read once, added in one step. A timer merged
-into itself adds its own time once.
-*/
-bool
-d_timer_atomic_merge(
-    struct dj_timer_atomic*       _destination,
-    const struct dj_timer_atomic* _source
-)
-{
-    // parameter validation
-    if ( (!_destination) ||
-         (!_source) )
-    {
-        return false;
-    }
-
-    return d_timer_atomic_increment(_destination,
-                                    d_timer_atomic_elapsed(_source));
-}
-
-/*
-d_timer_atomic_merge_timer
-  A plain timer's elapsed time, read before the step.
-*/
-bool
-d_timer_atomic_merge_timer(
-    struct dj_timer_atomic* _destination,
-    const struct dj_timer*  _source
-)
-{
-    // parameter validation
-    if ( (!_destination) ||
-         (!_source) )
-    {
-        return false;
-    }
-
-    return d_timer_atomic_increment(_destination,
-                                    d_timer_elapsed(_source));
-}
-
-/*
-d_timer_atomic_reset
-  One store: stopped and zero. The limit and the clock stay.
-*/
-void
-d_timer_atomic_reset(
-    struct dj_timer_atomic* _timer
-)
-{
-    // parameter validation
-    if (!_timer)
-    {
-        return;
-    }
-
-    d_atomic_store_llong(&_timer->state,
-                         0);
-
-    return;
-}
-
-/*
-d_timer_atomic_elapsed
-  One load, and the clock only when running.
-*/
-int64_t
-d_timer_atomic_elapsed(
-    const struct dj_timer_atomic* _timer
-)
-{
-    // parameter validation
-    if (!_timer)
-    {
-        return 0;
-    }
-
-    const long long state   = d_atomic_load_llong(&_timer->state);
-    const bool      running = d_internal_timer_atomic_running(state);
-
-    return d_internal_timer_atomic_time(
-               d_internal_timer_atomic_value(state),
-               running,
-               (running) ? d_internal_timer_atomic_now(_timer) : 0);
-}
-
-/*
-d_timer_atomic_remaining
-  The limit less the elapsed time, never below zero.
-*/
-int64_t
-d_timer_atomic_remaining(
-    const struct dj_timer_atomic* _timer
-)
-{
-    // parameter validation, and no limit to approach
-    if ( (!_timer) ||
-         (!_timer->has_limit) )
-    {
-        return 0;
-    }
-
-    const int64_t elapsed = d_timer_atomic_elapsed(_timer);
-
-    return (elapsed < _timer->limit) ? (_timer->limit - elapsed) : 0;
-}
-
-/*
-d_timer_atomic_running
-  The running bit of one load.
-*/
-bool
-d_timer_atomic_running(
-    const struct dj_timer_atomic* _timer
-)
-{
-    return ( (_timer) &&
-             (d_internal_timer_atomic_running(
-                  d_atomic_load_llong(&_timer->state))) );
-}
-
-/*
-d_timer_atomic_expired
-  A limit of zero is met at once.
-*/
-bool
-d_timer_atomic_expired(
-    const struct dj_timer_atomic* _timer
-)
-{
-    return ( (_timer)            &&
-             (_timer->has_limit) &&
-             (d_timer_atomic_elapsed(_timer) >= _timer->limit) );
-}
-
-/*
-d_timer_atomic_snapshot
-  A plain timer with the same configuration and the time of one load. A
-running snapshot holds the time so far as closed and opens its interval at
-the reading taken, so it reads on from there as the atomic timer does.
-*/
-bool
-d_timer_atomic_snapshot(
-    const struct dj_timer_atomic* _timer,
-    struct dj_timer*              _out
-)
-{
-    // parameter validation
-    if ( (!_timer) ||
-         (!_out) )
-    {
-        return false;
-    }
-
-    const long long state   = d_atomic_load_llong(&_timer->state);
-    const bool      running = d_internal_timer_atomic_running(state);
-    const int64_t   now     = (running) ? d_internal_timer_atomic_now(_timer)
-                                        : 0;
-
-    d_timer_init(_out);
-    _out->elapsed   = d_internal_timer_atomic_time(
-                          d_internal_timer_atomic_value(state),
-                          running,
-                          now);
-    _out->started   = now;
-    _out->running   = running;
-    _out->limit     = _timer->limit;
-    _out->has_limit = _timer->has_limit;
-    _out->clock     = _timer->clock;
-    _out->context   = _timer->context;
-
-    return true;
-}
-
-// the atomic kind's table: this file's functions over an untyped pointer
-
-/**
- * @brief The atomic kind's start slot.
- *
- * @param[in,out] _timer  a struct dj_timer_atomic.
- * @return as d_timer_atomic_start.
- */
 static bool
-d_internal_timer_atomic_slot_start(
-    void* _timer
+d_internal_timer_atomic_ops_running(
+    const void*          _timer,
+    enum dj_counter_type _type
 )
 {
-    return d_timer_atomic_start((struct dj_timer_atomic*)_timer);
+    if (_type == D_COUNTER_U32)
+    {
+        return d_timer_atomic_us32_running(
+                   (const struct dj_timer_atomic_us32*)_timer);
+    }
+
+    return D_INTERNAL_TIMER_ATOMIC_NS64(
+               d_timer_atomic_ns64_running(
+                   (const struct dj_timer_atomic_ns64*)_timer),
+               ((void)_timer, false));
 }
 
-/**
- * @brief The atomic kind's stop slot.
- *
- * @param[in,out] _timer  a struct dj_timer_atomic.
- * @return as d_timer_atomic_stop.
- */
 static bool
-d_internal_timer_atomic_slot_stop(
-    void* _timer
+d_internal_timer_atomic_ops_move(
+    void*                _timer,
+    enum dj_counter_type _type,
+    bool                 _is_up,
+    uint64_t             _amount
 )
 {
-    return d_timer_atomic_stop((struct dj_timer_atomic*)_timer);
+    if (_type == D_COUNTER_U32)
+    {
+        bool     whole  = (_amount <= UINT32_MAX);
+        uint32_t amount = whole ? (uint32_t)_amount : UINT32_MAX;
+
+        return ( _is_up
+                 ? d_timer_atomic_us32_add(
+                       (struct dj_timer_atomic_us32*)_timer, amount)
+                 : d_timer_atomic_us32_sub(
+                       (struct dj_timer_atomic_us32*)_timer, amount) )
+            && whole;
+    }
+
+    return D_INTERNAL_TIMER_ATOMIC_NS64(
+               ( _is_up
+                 ? d_timer_atomic_ns64_add(
+                       (struct dj_timer_atomic_ns64*)_timer, _amount)
+                 : d_timer_atomic_ns64_sub(
+                       (struct dj_timer_atomic_ns64*)_timer, _amount) ),
+               ((void)_timer, (void)_is_up, (void)_amount, false));
 }
 
-/**
- * @brief The atomic kind's increment slot.
- *
- * @param[in,out] _timer   a struct dj_timer_atomic.
- * @param[in]     _amount  as d_timer_atomic_increment's.
- * @return as d_timer_atomic_increment.
- */
 static bool
-d_internal_timer_atomic_slot_increment(
-    void*   _timer,
-    int64_t _amount
+d_internal_timer_atomic_ops_add(
+    void*                _timer,
+    enum dj_counter_type _type,
+    uint64_t             _amount
 )
 {
-    return d_timer_atomic_increment((struct dj_timer_atomic*)_timer,
-                                    _amount);
+    return d_internal_timer_atomic_ops_move(_timer, _type, true, _amount);
 }
 
-/**
- * @brief The atomic kind's decrement slot.
- *
- * @param[in,out] _timer   a struct dj_timer_atomic.
- * @param[in]     _amount  as d_timer_atomic_decrement's.
- * @return as d_timer_atomic_decrement.
- */
 static bool
-d_internal_timer_atomic_slot_decrement(
-    void*   _timer,
-    int64_t _amount
+d_internal_timer_atomic_ops_sub(
+    void*                _timer,
+    enum dj_counter_type _type,
+    uint64_t             _amount
 )
 {
-    return d_timer_atomic_decrement((struct dj_timer_atomic*)_timer,
-                                    _amount);
+    return d_internal_timer_atomic_ops_move(_timer, _type, false, _amount);
 }
 
-/**
- * @brief The atomic kind's merge slot.
- *
- * @param[in,out] _destination  a struct dj_timer_atomic.
- * @param[in]     _source       as d_timer_atomic_merge_timer's.
- * @return as d_timer_atomic_merge_timer.
- */
-static bool
-d_internal_timer_atomic_slot_merge(
-    void*                  _destination,
-    const struct dj_timer* _source
-)
-{
-    struct dj_timer_atomic* destination =
-        (struct dj_timer_atomic*)_destination;
-
-    return d_timer_atomic_merge_timer(destination,
-                                      _source);
-}
-
-/**
- * @brief The atomic kind's reset slot.
- *
- * @param[in,out] _timer  a struct dj_timer_atomic.
- */
 static void
-d_internal_timer_atomic_slot_reset(
-    void* _timer
+d_internal_timer_atomic_ops_reset(
+    void*                _timer,
+    enum dj_counter_type _type
 )
 {
-    d_timer_atomic_reset((struct dj_timer_atomic*)_timer);
+    if (_type == D_COUNTER_U32)
+    {
+        d_timer_atomic_us32_reset((struct dj_timer_atomic_us32*)_timer);
+
+        return;
+    }
+
+    D_INTERNAL_TIMER_ATOMIC_NS64(
+        d_timer_atomic_ns64_reset((struct dj_timer_atomic_ns64*)_timer),
+        (void)_timer);
 
     return;
 }
 
-/**
- * @brief The atomic kind's elapsed slot.
- *
- * @param[in] _timer  a struct dj_timer_atomic.
- * @return as d_timer_atomic_elapsed.
- */
-static int64_t
-d_internal_timer_atomic_slot_elapsed(
-    const void* _timer
-)
+const struct dj_timer_ops d_timer_atomic_ops =
 {
-    return d_timer_atomic_elapsed((const struct dj_timer_atomic*)_timer);
-}
-
-/**
- * @brief The atomic kind's running slot.
- *
- * @param[in] _timer  a struct dj_timer_atomic.
- * @return as d_timer_atomic_running.
- */
-static bool
-d_internal_timer_atomic_slot_running(
-    const void* _timer
-)
-{
-    return d_timer_atomic_running((const struct dj_timer_atomic*)_timer);
-}
-
-/**
- * @brief The atomic kind's snapshot slot.
- *
- * @param[in]  _timer  a struct dj_timer_atomic.
- * @param[out] _out    as d_timer_atomic_snapshot's.
- * @return as d_timer_atomic_snapshot.
- */
-static bool
-d_internal_timer_atomic_slot_snapshot(
-    const void*      _timer,
-    struct dj_timer* _out
-)
-{
-    return d_timer_atomic_snapshot((const struct dj_timer_atomic*)_timer,
-                                   _out);
-}
-
-// d_internal_timer_atomic_vtable
-//   constant: the atomic kind's operations.
-static const struct dj_timer_vtable d_internal_timer_atomic_vtable =
-{
-    d_internal_timer_atomic_slot_start,
-    d_internal_timer_atomic_slot_stop,
-    d_internal_timer_atomic_slot_increment,
-    d_internal_timer_atomic_slot_decrement,
-    d_internal_timer_atomic_slot_merge,
-    d_internal_timer_atomic_slot_reset,
-    d_internal_timer_atomic_slot_elapsed,
-    d_internal_timer_atomic_slot_running,
-    d_internal_timer_atomic_slot_snapshot
+    d_internal_timer_atomic_ops_start_at,
+    d_internal_timer_atomic_ops_stop_at,
+    d_internal_timer_atomic_ops_elapsed_at,
+    d_internal_timer_atomic_ops_running,
+    d_internal_timer_atomic_ops_add,
+    d_internal_timer_atomic_ops_sub,
+    d_internal_timer_atomic_ops_reset
 };
-
-/*
-d_timer_atomic_ref
-  Every slot is one of this file's lock-free functions, so a reference
-shares the timer as safely as the functions do.
-*/
-struct dj_timer_ref
-d_timer_atomic_ref(
-    struct dj_timer_atomic* _timer
-)
-{
-    struct dj_timer_ref ref = D_TIMER_REF_NONE;
-
-    // a timer to refer to
-    if (_timer)
-    {
-        ref.vtable = &d_internal_timer_atomic_vtable;
-        ref.timer  = _timer;
-    }
-
-    return ref;
-}
-
-#endif  // floor: D_ENV_HAS_LONG_LONG

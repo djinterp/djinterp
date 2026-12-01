@@ -7,7 +7,7 @@
 * either a read lock (accessors) or a write lock (mutations) through the
 * policy's RAII guards.
 *
-*   The underlying counter is accessed only through the lock — no public
+*   The underlying counter is accessed only through the lock - no public
 * method exposes an unguarded reference to the internal state.
 *
 * LOCK ORDERING
@@ -18,7 +18,7 @@
 * POLICY COMPATIBILITY
 * --------------------
 *   Any policy from lock_policy.hpp or lock_policy_c.hpp is accepted:
-*   - null_lock_policy         (compiles to nothing — useful for testing)
+*   - null_lock_policy         (compiles to nothing - useful for testing)
 *   - exclusive_lock_policy    (std::mutex)
 *   - shared_lock_policy       (std::shared_mutex, concurrent reads)
 *   - timed_lock_policy        (std::timed_mutex)
@@ -27,8 +27,8 @@
 *
 * SEE ALSO
 * --------
-*   counter.hpp         — unsynchronized base
-*   atomic_counter.hpp  — lock-free std::atomic variant
+*   counter.hpp         - unsynchronized base
+*   atomic_counter.hpp  - lock-free std::atomic variant
 *
 * PORTABILITY
 * -----------
@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/cpp/util/counter/mutex_counter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.11.24
 *******************************************************************************/
 
 #ifndef DJINTERP_UTIL_COUNTER_MUTEX_COUNTER_HPP
@@ -95,8 +95,9 @@ template<typename ValueType = re_std::int64_t,
          typename Policy    = default_lock_policy>
 class mutex_counter
 {
-    static_assert(std::is_arithmetic_v<ValueType>,
-                  "`ValueType` must be an arithmetic type.");
+    static_assert( (std::is_integral_v<ValueType>) &&
+                   (!std::is_same_v<ValueType, bool>),
+                  "`ValueType` must be an integer type, as C's counters' are.");
 
 private:
     using self_type     = mutex_counter<ValueType, Policy>;

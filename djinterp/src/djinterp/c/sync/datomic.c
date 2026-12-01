@@ -106,41 +106,53 @@
 
 #elif D_ATOMIC_USE_WINDOWS
 
+    // the 8- and 16-bit widths take the _Interlocked intrinsics of their own
+    // size (intrin.h); every branch compiles for every width, and only the
+    // one of the type's size runs
     #define D_INTERNAL_ATOMIC_DO_INIT(obj, val, vtype)                 \
         (*(obj) = (val))
 
     #define D_INTERNAL_ATOMIC_DO_LOAD(obj, order, vtype)               \
-        ( (sizeof(vtype) <= 4)                                         \
+        ( (sizeof(vtype) == 1)                                         \
+          ? (vtype)_InterlockedCompareExchange8(                       \
+                (char volatile*)(obj), 0, 0)                           \
+          : (sizeof(vtype) == 2)                                       \
+          ? (vtype)_InterlockedCompareExchange16(                      \
+                (short volatile*)(obj), 0, 0)                          \
+          : (sizeof(vtype) <= 4)                                       \
           ? (vtype)InterlockedCompareExchange(                         \
                 (long volatile*)(obj), 0, 0)                           \
           : (vtype)InterlockedCompareExchange64(                       \
                 (long long volatile*)(obj), 0, 0) )
 
-    #define D_INTERNAL_ATOMIC_DO_STORE(obj, val, order, vtype)         \
-        do {                                                           \
-            if (sizeof(vtype) <= 4)                                    \
-            {                                                          \
-                InterlockedExchange(                                    \
-                    (long volatile*)(obj), (long)(val));                \
-            }                                                          \
-            else                                                       \
-            {                                                          \
-                InterlockedExchange64(                                  \
-                    (long long volatile*)(obj),                         \
-                    (long long)(val));                                  \
-            }                                                          \
-        } while (0)
-
     #define D_INTERNAL_ATOMIC_DO_EXCHANGE(obj, val, order, vtype)      \
-        ( (sizeof(vtype) <= 4)                                         \
+        ( (sizeof(vtype) == 1)                                         \
+          ? (vtype)_InterlockedExchange8(                              \
+                (char volatile*)(obj), (char)(val))                    \
+          : (sizeof(vtype) == 2)                                       \
+          ? (vtype)_InterlockedExchange16(                             \
+                (short volatile*)(obj), (short)(val))                  \
+          : (sizeof(vtype) <= 4)                                       \
           ? (vtype)InterlockedExchange(                                \
                 (long volatile*)(obj), (long)(val))                    \
           : (vtype)InterlockedExchange64(                              \
                 (long long volatile*)(obj),                            \
                 (long long)(val)) )
 
+    #define D_INTERNAL_ATOMIC_DO_STORE(obj, val, order, vtype)         \
+        do {                                                           \
+            (void)D_INTERNAL_ATOMIC_DO_EXCHANGE(obj, val, order,       \
+                                                vtype);                \
+        } while (0)
+
     #define D_INTERNAL_ATOMIC_DO_FETCH_ADD(obj, arg, order, vtype)     \
-        ( (sizeof(vtype) <= 4)                                         \
+        ( (sizeof(vtype) == 1)                                         \
+          ? (vtype)_InterlockedExchangeAdd8(                           \
+                (char volatile*)(obj), (char)(arg))                    \
+          : (sizeof(vtype) == 2)                                       \
+          ? (vtype)_InterlockedExchangeAdd16(                          \
+                (short volatile*)(obj), (short)(arg))                  \
+          : (sizeof(vtype) <= 4)                                       \
           ? (vtype)InterlockedExchangeAdd(                             \
                 (long volatile*)(obj), (long)(arg))                    \
           : (vtype)InterlockedExchangeAdd64(                           \
@@ -148,7 +160,14 @@
                 (long long)(arg)) )
 
     #define D_INTERNAL_ATOMIC_DO_FETCH_SUB(obj, arg, order, vtype)     \
-        ( (sizeof(vtype) <= 4)                                         \
+        ( (sizeof(vtype) == 1)                                         \
+          ? (vtype)_InterlockedExchangeAdd8(                           \
+                (char volatile*)(obj), (char)(0u - (unsigned)(arg)))   \
+          : (sizeof(vtype) == 2)                                       \
+          ? (vtype)_InterlockedExchangeAdd16(                          \
+                (short volatile*)(obj),                                \
+                (short)(0u - (unsigned)(arg)))                         \
+          : (sizeof(vtype) <= 4)                                       \
           ? (vtype)InterlockedExchangeAdd(                             \
                 (long volatile*)(obj), -(long)(arg))                   \
           : (vtype)InterlockedExchangeAdd64(                           \
@@ -156,7 +175,13 @@
                 -(long long)(arg)) )
 
     #define D_INTERNAL_ATOMIC_DO_FETCH_OR(obj, arg, order, vtype)      \
-        ( (sizeof(vtype) <= 4)                                         \
+        ( (sizeof(vtype) == 1)                                         \
+          ? (vtype)_InterlockedOr8(                                    \
+                (char volatile*)(obj), (char)(arg))                    \
+          : (sizeof(vtype) == 2)                                       \
+          ? (vtype)_InterlockedOr16(                                   \
+                (short volatile*)(obj), (short)(arg))                  \
+          : (sizeof(vtype) <= 4)                                       \
           ? (vtype)InterlockedOr(                                      \
                 (long volatile*)(obj), (long)(arg))                    \
           : (vtype)InterlockedOr64(                                    \
@@ -164,7 +189,13 @@
                 (long long)(arg)) )
 
     #define D_INTERNAL_ATOMIC_DO_FETCH_XOR(obj, arg, order, vtype)     \
-        ( (sizeof(vtype) <= 4)                                         \
+        ( (sizeof(vtype) == 1)                                         \
+          ? (vtype)_InterlockedXor8(                                   \
+                (char volatile*)(obj), (char)(arg))                    \
+          : (sizeof(vtype) == 2)                                       \
+          ? (vtype)_InterlockedXor16(                                  \
+                (short volatile*)(obj), (short)(arg))                  \
+          : (sizeof(vtype) <= 4)                                       \
           ? (vtype)InterlockedXor(                                     \
                 (long volatile*)(obj), (long)(arg))                    \
           : (vtype)InterlockedXor64(                                   \
@@ -172,7 +203,13 @@
                 (long long)(arg)) )
 
     #define D_INTERNAL_ATOMIC_DO_FETCH_AND(obj, arg, order, vtype)     \
-        ( (sizeof(vtype) <= 4)                                         \
+        ( (sizeof(vtype) == 1)                                         \
+          ? (vtype)_InterlockedAnd8(                                   \
+                (char volatile*)(obj), (char)(arg))                    \
+          : (sizeof(vtype) == 2)                                       \
+          ? (vtype)_InterlockedAnd16(                                  \
+                (short volatile*)(obj), (short)(arg))                  \
+          : (sizeof(vtype) <= 4)                                       \
           ? (vtype)InterlockedAnd(                                     \
                 (long volatile*)(obj), (long)(arg))                    \
           : (vtype)InterlockedAnd64(                                   \
@@ -227,7 +264,7 @@
 //
 // Each stamp produces TWO function definitions (explicit + non-explicit)
 // for one (suffix, value_type, atomic_type, zero) tuple. Expanding via
-// D_ATOMIC_INTEGER_TYPES generates all seven type variants at once.
+// D_ATOMIC_INTEGER_TYPES generates every type variant at once.
 
 // I.    init
 #define D_INTERNAL_ATOMIC_IMPL_INIT(sfx, vtype, atype, zero)          \
@@ -503,7 +540,21 @@
     #define D_INTERNAL_ATOMIC_DO_CAS(obj, expected_ptr, desired,       \
                                       old_out, vtype, success, failure) \
         do {                                                           \
-            if (sizeof(vtype) <= 4)                                    \
+            if (sizeof(vtype) == 1)                                    \
+            {                                                          \
+                *(old_out) = (vtype)_InterlockedCompareExchange8(      \
+                                 (char volatile*)(obj),                \
+                                 (char)(desired),                      \
+                                 (char)*(expected_ptr));               \
+            }                                                          \
+            else if (sizeof(vtype) == 2)                               \
+            {                                                          \
+                *(old_out) = (vtype)_InterlockedCompareExchange16(     \
+                                 (short volatile*)(obj),               \
+                                 (short)(desired),                     \
+                                 (short)*(expected_ptr));              \
+            }                                                          \
+            else if (sizeof(vtype) <= 4)                               \
             {                                                          \
                 *(old_out) = (vtype)InterlockedCompareExchange(        \
                                  (long volatile*)(obj),                \

@@ -1,526 +1,638 @@
 /*******************************************************************************
 * djinterp [c][utility]                                         counter_atomic.c
 *
-* The atomic counter's steps. Each loads the value, computes the next one
-* with counter.h's d_counter_bounds_add, and publishes it by compare-and-swap,
-* retrying when another thread got there first. The exactness reported is the
-* one computed for the value that was published.
+* The atomic counters' masters, one compare-and-swap loop per arithmetic class,
+* and the kind's tables for struct dj_counter_ref.
+*   A master switches on the type's width to reach datomic.h's function of that
+* width; a typed wrapper passes its type as a constant, so only one branch is
+* ever taken for it. The tables call the typed functions through a switch on
+* the type, so the arithmetic is the typed functions' own.
 *
 *
 * path:      /src/djinterp/c/util/counter/counter_atomic.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.11.24
 *******************************************************************************/
+
 #include "../../../../../inc/djinterp/c/util/counter/counter_atomic.h"  // corresponding header
 
 
-// FLOOR: the header is empty where there is no long long, and so is this file
+//==============================================================================
+// 1.  THE MASTERS
+//==============================================================================
+
+// D_INTERNAL_COUNTER_ATOMIC_LOOP
+//   macro: the CAS loop for one width: load the bits, step them as counter.h
+// steps a biased value, and publish the result if no other thread moved the
+// value first; otherwise retry from what that thread left. A step that leaves
+// the value as it was publishes nothing.
+#define D_INTERNAL_COUNTER_ATOMIC_LOOP(SFX, BITS, CLASS)                      \
+    {                                                                         \
+        dj_atomic_##SFX* object = (dj_atomic_##SFX*)_value;                   \
+        BITS             seen   = d_atomic_load_##SFX(object);                \
+        BITS             moved;                                               \
+                                                                              \
+        for (;;)                                                              \
+        {                                                                     \
+            moved = (BITS)(d_internal_counter_step##CLASS(                    \
+                               _type, (uint##CLASS##_t)(seen ^ sign), _is_up, \
+                               _amount, _lower_gap, _upper_gap, &whole)       \
+                           ^ sign);                                           \
+                                                                              \
+            if ( (moved == seen) ||                                           \
+                 d_atomic_compare_exchange_weak_##SFX(object, &seen,          \
+                                                      moved) )                \
+            {                                                                 \
+                return whole;                                                 \
+            }                                                                 \
+        }                                                                     \
+    }
+
+// 1.1    The 32-bit class
+//------------------------------------------------------------------------------
+
+void
+d_internal_counter_atomic_init32(
+    volatile void*       _value,
+    enum dj_counter_type _type,
+    uint32_t             _biased
+)
+{
+    uint32_t bits = _biased ^ d_internal_counter_sign32(_type);
+
+    switch (d_internal_counter_bits(_type))
+    {
+        case 8:
+            d_atomic_init_uint8((dj_atomic_uint8*)_value, (uint8_t)bits);
+            break;
+
+        case 16:
+            d_atomic_init_uint16((dj_atomic_uint16*)_value, (uint16_t)bits);
+            break;
+
+        default:
+            d_atomic_init_uint32((dj_atomic_uint32*)_value, bits);
+            break;
+    }
+
+    return;
+}
+
+uint32_t
+d_internal_counter_atomic_load32(
+    const volatile void* _value,
+    enum dj_counter_type _type
+)
+{
+    uint32_t bits;
+
+    switch (d_internal_counter_bits(_type))
+    {
+        case 8:
+            bits = d_atomic_load_uint8((const dj_atomic_uint8*)_value);
+            break;
+
+        case 16:
+            bits = d_atomic_load_uint16((const dj_atomic_uint16*)_value);
+            break;
+
+        default:
+            bits = d_atomic_load_uint32((const dj_atomic_uint32*)_value);
+            break;
+    }
+
+    return bits ^ d_internal_counter_sign32(_type);
+}
+
+void
+d_internal_counter_atomic_store32(
+    volatile void*       _value,
+    enum dj_counter_type _type,
+    uint32_t             _biased
+)
+{
+    uint32_t bits = _biased ^ d_internal_counter_sign32(_type);
+
+    switch (d_internal_counter_bits(_type))
+    {
+        case 8:
+            d_atomic_store_uint8((dj_atomic_uint8*)_value, (uint8_t)bits);
+            break;
+
+        case 16:
+            d_atomic_store_uint16((dj_atomic_uint16*)_value, (uint16_t)bits);
+            break;
+
+        default:
+            d_atomic_store_uint32((dj_atomic_uint32*)_value, bits);
+            break;
+    }
+
+    return;
+}
+
+bool
+d_internal_counter_atomic_move32(
+    volatile void*       _value,
+    enum dj_counter_type _type,
+    bool                 _is_up,
+    uint32_t             _amount,
+    uint32_t             _lower_gap,
+    uint32_t             _upper_gap
+)
+{
+    const uint32_t sign  = d_internal_counter_sign32(_type);
+    bool           whole = false;
+
+    switch (d_internal_counter_bits(_type))
+    {
+        case 8:
+            D_INTERNAL_COUNTER_ATOMIC_LOOP(uint8, uint8_t, 32)
+
+        case 16:
+            D_INTERNAL_COUNTER_ATOMIC_LOOP(uint16, uint16_t, 32)
+
+        default:
+            D_INTERNAL_COUNTER_ATOMIC_LOOP(uint32, uint32_t, 32)
+    }
+}
+
+// 1.2    The 64-bit class
+//------------------------------------------------------------------------------
 #if D_ENV_HAS_LONG_LONG
 
-/**
- * @brief A counter's bounds, for the arithmetic.
- *
- * @param[in] _counter  the counter; not `NULL`.
- * @return its bounds, or `NULL` when it has none.
- */
-static const struct dj_interval_imax*
-d_internal_counter_atomic_bounds(
-    const struct dj_counter_atomic* _counter
+void
+d_internal_counter_atomic_init64(
+    volatile void*       _value,
+    enum dj_counter_type _type,
+    uint64_t             _biased
 )
 {
-    return (_counter->has_bounds) ? &_counter->bounds : NULL;
-}
+    uint64_t bits = _biased ^ d_internal_counter_sign64(_type);
 
-/**
- * @brief Moves the value by `_amount` with one successful CAS.
- *
- * @param[in,out] _counter       the counter; not `NULL`.
- * @param[in]     _amount        how far to move it.
- * @param[in]     _is_decrement  `true` to subtract `_amount`, `false` to add
- *                               it.
- * @return whether the published step applied in full.
- *
- * The next value is a pure function of the loaded one, so a failed CAS,
- * which reloads the value into `current`, simply computes again, with
- * counter.h's arithmetic, so the two forms saturate alike.
- */
-static bool
-d_internal_counter_atomic_step(
-    struct dj_counter_atomic* _counter,
-    int64_t                   _amount,
-    bool                      _is_decrement
-)
-{
-    const struct dj_interval_imax* bounds  =
-        d_internal_counter_atomic_bounds(_counter);
-    long long                     current  =
-        d_atomic_load_llong(&_counter->value);
-    bool                          is_exact = true;
-
-    // compute from what was loaded; retry when someone else moved it
-    for (;;)
+    switch (d_internal_counter_bits(_type))
     {
-        const int64_t next = (_is_decrement)
-                                 ? d_counter_bounds_sub(bounds,
-                                                        (int64_t)current,
-                                                        _amount,
-                                                        &is_exact)
-                                 : d_counter_bounds_add(bounds,
-                                                        (int64_t)current,
-                                                        _amount,
-                                                        &is_exact);
-
-        // publish; on failure `current` holds the newer value
-        if (d_atomic_compare_exchange_weak_llong(&_counter->value,
-                                                 &current,
-                                                 (long long)next))
-        {
+        case 8:
+            d_atomic_init_uint8((dj_atomic_uint8*)_value, (uint8_t)bits);
             break;
-        }
+
+        case 16:
+            d_atomic_init_uint16((dj_atomic_uint16*)_value, (uint16_t)bits);
+            break;
+
+        case 32:
+            d_atomic_init_uint32((dj_atomic_uint32*)_value, (uint32_t)bits);
+            break;
+
+        default:
+            d_atomic_init_uint64((dj_atomic_uint64*)_value, bits);
+            break;
     }
-
-    return is_exact;
-}
-
-/*
-d_counter_atomic_init
-  d_atomic_init_llong rather than a plain store: an atomic object is not
-initialized by assignment under C11's rules.
-*/
-void
-d_counter_atomic_init(
-    struct dj_counter_atomic* _counter,
-    int64_t                   _initial
-)
-{
-    // parameter validation
-    if (!_counter)
-    {
-        return;
-    }
-
-    const struct dj_counter none = D_COUNTER_INIT;
-
-    _counter->initial = _initial;
-    d_atomic_init_llong(&_counter->value,
-                        (long long)_initial);
-    _counter->bounds     = none.bounds;
-    _counter->has_bounds = false;
 
     return;
 }
 
-/*
-d_counter_atomic_init_bounded
-  The plain counter's validation, reused through a scratch counter, so the
-two forms refuse exactly the same arguments.
-*/
-bool
-d_counter_atomic_init_bounded(
-    struct dj_counter_atomic*     _counter,
-    int64_t                       _initial,
-    const struct dj_interval_imax* _bounds
+uint64_t
+d_internal_counter_atomic_load64(
+    const volatile void* _value,
+    enum dj_counter_type _type
 )
 {
-    struct dj_counter checked = D_COUNTER_INIT;
+    uint64_t bits;
 
-    // parameter validation, the plain counter's
-    if ( (!_counter) ||
-         (!d_counter_init_bounded(&checked,
-                                  _initial,
-                                  _bounds)) )
+    switch (d_internal_counter_bits(_type))
     {
-        return false;
+        case 8:
+            bits = d_atomic_load_uint8((const dj_atomic_uint8*)_value);
+            break;
+
+        case 16:
+            bits = d_atomic_load_uint16((const dj_atomic_uint16*)_value);
+            break;
+
+        case 32:
+            bits = d_atomic_load_uint32((const dj_atomic_uint32*)_value);
+            break;
+
+        default:
+            bits = d_atomic_load_uint64((const dj_atomic_uint64*)_value);
+            break;
     }
 
-    _counter->initial = checked.initial;
-    d_atomic_init_llong(&_counter->value,
-                        (long long)_initial);
-    _counter->bounds     = checked.bounds;
-    _counter->has_bounds = checked.has_bounds;
-
-    return true;
+    return bits ^ d_internal_counter_sign64(_type);
 }
 
-/*
-d_counter_atomic_increment
-  One CAS step up.
-*/
-bool
-d_counter_atomic_increment(
-    struct dj_counter_atomic* _counter,
-    int64_t                   _amount
-)
-{
-    // parameter validation
-    if (!_counter)
-    {
-        return false;
-    }
-
-    return d_internal_counter_atomic_step(_counter,
-                                          _amount,
-                                          false);
-}
-
-/*
-d_counter_atomic_decrement
-  One CAS step down.
-*/
-bool
-d_counter_atomic_decrement(
-    struct dj_counter_atomic* _counter,
-    int64_t                   _amount
-)
-{
-    // parameter validation
-    if (!_counter)
-    {
-        return false;
-    }
-
-    return d_internal_counter_atomic_step(_counter,
-                                          _amount,
-                                          true);
-}
-
-/*
-d_counter_atomic_compare
-  Each value is loaded once, so the answer is true of two moments that may
-differ; that is the most a lock-free comparison can say.
-*/
-int
-d_counter_atomic_compare(
-    const struct dj_counter_atomic* _a,
-    const struct dj_counter_atomic* _b
-)
-{
-    // NULL before any counter, and equal to itself
-    if ( (!_a) ||
-         (!_b) )
-    {
-        return (_a == _b) ? 0 : ( (!_a) ? -1 : 1 );
-    }
-
-    const long long a = d_atomic_load_llong(&_a->value);
-    const long long b = d_atomic_load_llong(&_b->value);
-
-    // compared, not subtracted: the difference could overflow
-    if (a < b)
-    {
-        return -1;
-    }
-
-    return (a > b) ? 1 : 0;
-}
-
-/*
-d_counter_atomic_merge
-  The source is read once, through a snapshot, and its movement added in one
-step. Merging a counter into itself adds its own movement once.
-*/
-bool
-d_counter_atomic_merge(
-    struct dj_counter_atomic*       _destination,
-    const struct dj_counter_atomic* _source
-)
-{
-    struct dj_counter source = D_COUNTER_INIT;
-
-    // parameter validation
-    if ( (!_destination) ||
-         (!d_counter_atomic_snapshot(_source,
-                                     &source)) )
-    {
-        return false;
-    }
-
-    return d_counter_atomic_merge_counter(_destination,
-                                          &source);
-}
-
-/*
-d_counter_atomic_merge_counter
-  A plain counter's movement, added as one step. The delta is taken first,
-saturating, and a saturated delta makes the merge inexact even when the step
-fits.
-*/
-bool
-d_counter_atomic_merge_counter(
-    struct dj_counter_atomic* _destination,
-    const struct dj_counter*  _source
-)
-{
-    // parameter validation
-    if ( (!_destination) ||
-         (!_source) )
-    {
-        return false;
-    }
-
-    bool          is_delta_exact = true;
-    const int64_t delta          = d_counter_bounds_sub(NULL,
-                                                        _source->value,
-                                                        _source->initial,
-                                                        &is_delta_exact);
-    const bool    is_step_exact  =
-        d_internal_counter_atomic_step(_destination,
-                                       delta,
-                                       false);
-
-    return ( (is_delta_exact) &&
-             (is_step_exact) );
-}
-
-/*
-d_counter_atomic_reset
-  A store: whatever the value was, it becomes the start.
-*/
 void
-d_counter_atomic_reset(
-    struct dj_counter_atomic* _counter
+d_internal_counter_atomic_store64(
+    volatile void*       _value,
+    enum dj_counter_type _type,
+    uint64_t             _biased
 )
 {
-    // parameter validation
-    if (!_counter)
-    {
-        return;
-    }
+    uint64_t bits = _biased ^ d_internal_counter_sign64(_type);
 
-    d_atomic_store_llong(&_counter->value,
-                         (long long)_counter->initial);
+    switch (d_internal_counter_bits(_type))
+    {
+        case 8:
+            d_atomic_store_uint8((dj_atomic_uint8*)_value, (uint8_t)bits);
+            break;
+
+        case 16:
+            d_atomic_store_uint16((dj_atomic_uint16*)_value, (uint16_t)bits);
+            break;
+
+        case 32:
+            d_atomic_store_uint32((dj_atomic_uint32*)_value, (uint32_t)bits);
+            break;
+
+        default:
+            d_atomic_store_uint64((dj_atomic_uint64*)_value, bits);
+            break;
+    }
 
     return;
 }
 
-/*
-d_counter_atomic_value
-  One load.
-*/
-int64_t
-d_counter_atomic_value(
-    const struct dj_counter_atomic* _counter
+bool
+d_internal_counter_atomic_move64(
+    volatile void*       _value,
+    enum dj_counter_type _type,
+    bool                 _is_up,
+    uint64_t             _amount,
+    uint64_t             _lower_gap,
+    uint64_t             _upper_gap
 )
 {
-    return (_counter)
-               ? (int64_t)d_atomic_load_llong(&_counter->value)
-               : 0;
+    const uint64_t sign  = d_internal_counter_sign64(_type);
+    bool           whole = false;
+
+    switch (d_internal_counter_bits(_type))
+    {
+        case 8:
+            D_INTERNAL_COUNTER_ATOMIC_LOOP(uint8, uint8_t, 64)
+
+        case 16:
+            D_INTERNAL_COUNTER_ATOMIC_LOOP(uint16, uint16_t, 64)
+
+        case 32:
+            D_INTERNAL_COUNTER_ATOMIC_LOOP(uint32, uint32_t, 64)
+
+        default:
+            D_INTERNAL_COUNTER_ATOMIC_LOOP(uint64, uint64_t, 64)
+    }
 }
 
-/*
-d_counter_atomic_delta
-  The plain counter's delta, of a snapshot.
-*/
-int64_t
-d_counter_atomic_delta(
-    const struct dj_counter_atomic* _counter
+#endif  // D_ENV_HAS_LONG_LONG
+
+
+//==============================================================================
+// 2.  THE TABLES
+//==============================================================================
+//   Each slot switches on the type to the typed function, the 64-bit amount
+// cut to the type's maximum first; a type this build has no atomic for, or
+// one outside the enum, does nothing and fails.
+
+/**
+ * @brief Cuts a 64-bit amount to the type's unsigned maximum.
+ *
+ * @param[in]  _type      the counter's type.
+ * @param[in]  _amount    the amount.
+ * @param[out] _is_whole  set to `false` when the amount was cut; not `NULL`.
+ * @return the amount, at most the type's maximum.
+ */
+static uint64_t
+d_internal_counter_atomic_amount(
+    enum dj_counter_type _type,
+    uint64_t             _amount,
+    bool*                _is_whole
 )
 {
-    struct dj_counter snapshot = D_COUNTER_INIT;
+    uint64_t most = d_internal_counter_umax64(_type);
 
-    // NULL has no movement
-    if (!d_counter_atomic_snapshot(_counter,
-                                   &snapshot))
+    *_is_whole = (_amount <= most);
+
+    return (*_is_whole) ? _amount : most;
+}
+
+/**
+ * @brief The unbounded kind's add and sub.
+ *
+ * @param[in,out] _counter  the counter; not `NULL`.
+ * @param[in]     _type     its type.
+ * @param[in]     _is_up    `true` for add, `false` for sub.
+ * @param[in]     _amount   how far.
+ * @return whether the whole amount applied.
+ */
+static bool
+d_internal_counter_atomic_ops_move(
+    void*                _counter,
+    enum dj_counter_type _type,
+    bool                 _is_up,
+    uint64_t             _amount
+)
+{
+    bool     whole;
+    uint64_t amount = d_internal_counter_atomic_amount(_type, _amount,
+                                                       &whole);
+
+#define D_INTERNAL_CASE(SFX, T, U, TYPE, CLASS)                               \
+    case TYPE:                                                                \
+        return ( _is_up                                                       \
+                 ? d_counter_atomic_##SFX##_add(                              \
+                       (struct dj_counter_atomic_##SFX*)_counter, (U)amount)  \
+                 : d_counter_atomic_##SFX##_sub(                              \
+                       (struct dj_counter_atomic_##SFX*)_counter,             \
+                       (U)amount) )                                           \
+            && whole;
+
+    switch (_type)
     {
-        return 0;
+        D_COUNTER_ATOMIC_TYPES(D_INTERNAL_CASE)
+
+        default:
+            return false;
     }
 
-    return d_counter_delta(&snapshot);
+#undef D_INTERNAL_CASE
 }
 
-/*
-d_counter_atomic_at_min
-  The plain counter's test, of a snapshot.
-*/
-bool
-d_counter_atomic_at_min(
-    const struct dj_counter_atomic* _counter
-)
-{
-    struct dj_counter snapshot = D_COUNTER_INIT;
-
-    return ( (d_counter_atomic_snapshot(_counter,
-                                        &snapshot)) &&
-             (d_counter_at_min(&snapshot)) );
-}
-
-/*
-d_counter_atomic_at_max
-  The plain counter's test, of a snapshot.
-*/
-bool
-d_counter_atomic_at_max(
-    const struct dj_counter_atomic* _counter
-)
-{
-    struct dj_counter snapshot = D_COUNTER_INIT;
-
-    return ( (d_counter_atomic_snapshot(_counter,
-                                        &snapshot)) &&
-             (d_counter_at_max(&snapshot)) );
-}
-
-/*
-d_counter_atomic_snapshot
-  The value is the one atomic field; the start and the bounds never change
-after init, so copying them needs no synchronization.
-*/
-bool
-d_counter_atomic_snapshot(
-    const struct dj_counter_atomic* _counter,
-    struct dj_counter*              _out
-)
-{
-    // parameter validation
-    if ( (!_counter) ||
-         (!_out) )
-    {
-        return false;
-    }
-
-    _out->initial    = _counter->initial;
-    _out->value      = (int64_t)d_atomic_load_llong(&_counter->value);
-    _out->bounds     = _counter->bounds;
-    _out->has_bounds = _counter->has_bounds;
-
-    return true;
-}
-
-// the atomic kind's table: this file's functions over an untyped pointer
-
-/**
- * @brief The atomic kind's increment slot.
- *
- * @param[in,out] _counter  a struct dj_counter_atomic.
- * @param[in]     _amount   as d_counter_atomic_increment's.
- * @return as d_counter_atomic_increment.
- */
 static bool
-d_internal_counter_atomic_slot_increment(
-    void*   _counter,
-    int64_t _amount
+d_internal_counter_atomic_ops_add(
+    void*                _counter,
+    enum dj_counter_type _type,
+    uint64_t             _amount
 )
 {
-    return d_counter_atomic_increment((struct dj_counter_atomic*)_counter,
-                                      _amount);
+    return d_internal_counter_atomic_ops_move(_counter, _type, true,
+                                              _amount);
 }
 
-/**
- * @brief The atomic kind's decrement slot.
- *
- * @param[in,out] _counter  a struct dj_counter_atomic.
- * @param[in]     _amount   as d_counter_atomic_decrement's.
- * @return as d_counter_atomic_decrement.
- */
 static bool
-d_internal_counter_atomic_slot_decrement(
-    void*   _counter,
-    int64_t _amount
+d_internal_counter_atomic_ops_sub(
+    void*                _counter,
+    enum dj_counter_type _type,
+    uint64_t             _amount
 )
 {
-    return d_counter_atomic_decrement((struct dj_counter_atomic*)_counter,
-                                      _amount);
+    return d_internal_counter_atomic_ops_move(_counter, _type, false,
+                                              _amount);
 }
 
-/**
- * @brief The atomic kind's merge slot.
- *
- * @param[in,out] _destination  a struct dj_counter_atomic.
- * @param[in]     _source       the counter whose movement is added.
- * @return as d_counter_atomic_merge_counter.
- */
-static bool
-d_internal_counter_atomic_slot_merge(
-    void*                    _destination,
-    const struct dj_counter* _source
-)
-{
-    struct dj_counter_atomic* destination =
-        (struct dj_counter_atomic*)_destination;
-
-    return d_counter_atomic_merge_counter(destination,
-                                          _source);
-}
-
-/**
- * @brief The atomic kind's reset slot.
- *
- * @param[in,out] _counter  a struct dj_counter_atomic.
- */
 static void
-d_internal_counter_atomic_slot_reset(
-    void* _counter
+d_internal_counter_atomic_ops_reset(
+    void*                _counter,
+    enum dj_counter_type _type
 )
 {
-    d_counter_atomic_reset((struct dj_counter_atomic*)_counter);
+#define D_INTERNAL_CASE(SFX, T, U, TYPE, CLASS)                               \
+    case TYPE:                                                                \
+        d_counter_atomic_##SFX##_reset(                                       \
+            (struct dj_counter_atomic_##SFX*)_counter);                       \
+        break;
+
+    switch (_type)
+    {
+        D_COUNTER_ATOMIC_TYPES(D_INTERNAL_CASE)
+
+        default:
+            break;
+    }
+
+#undef D_INTERNAL_CASE
 
     return;
 }
 
 /**
- * @brief The atomic kind's value slot.
+ * @brief The unbounded kind's value or start, as a struct dj_count.
  *
- * @param[in] _counter  a struct dj_counter_atomic.
- * @return as d_counter_atomic_value.
+ * @param[in] _counter     the counter; not `NULL`.
+ * @param[in] _type        its type.
+ * @param[in] _is_initial  `true` for the start, `false` for the value.
+ * @return it; 0 for a type this build has no atomic for.
  */
-static int64_t
-d_internal_counter_atomic_slot_value(
-    const void* _counter
+static struct dj_count
+d_internal_counter_atomic_ops_read(
+    const void*          _counter,
+    enum dj_counter_type _type,
+    bool                 _is_initial
 )
 {
-    return d_counter_atomic_value((const struct dj_counter_atomic*)_counter);
+    struct dj_count none = { 0u, false };
+
+#define D_INTERNAL_CASE(SFX, T, U, TYPE, CLASS)                               \
+    case TYPE:                                                                \
+    {                                                                         \
+        struct dj_counter_##SFX copy;                                         \
+                                                                              \
+        (void)d_counter_atomic_##SFX##_snapshot(                              \
+            (const struct dj_counter_atomic_##SFX*)_counter, &copy);          \
+                                                                              \
+        return d_internal_counter_count64(                                    \
+                   TYPE,                                                      \
+                   d_internal_counter_load64(                                 \
+                       _is_initial ? (const void*)&copy.initial               \
+                                   : (const void*)&copy.value,                \
+                       TYPE));                                                \
+    }
+
+    switch (_type)
+    {
+        D_COUNTER_ATOMIC_TYPES(D_INTERNAL_CASE)
+
+        default:
+            return none;
+    }
+
+#undef D_INTERNAL_CASE
 }
 
-/**
- * @brief The atomic kind's snapshot slot.
- *
- * @param[in]  _counter  a struct dj_counter_atomic.
- * @param[out] _out      the copy.
- * @return as d_counter_atomic_snapshot.
- */
-static bool
-d_internal_counter_atomic_slot_snapshot(
-    const void*        _counter,
-    struct dj_counter* _out
+static struct dj_count
+d_internal_counter_atomic_ops_value(
+    const void*          _counter,
+    enum dj_counter_type _type
 )
 {
-    return d_counter_atomic_snapshot((const struct dj_counter_atomic*)_counter,
-                                     _out);
+    return d_internal_counter_atomic_ops_read(_counter, _type, false);
 }
 
-// d_internal_counter_atomic_vtable
-//   constant: the atomic kind's operations.
-static const struct dj_counter_vtable d_internal_counter_atomic_vtable =
+static struct dj_count
+d_internal_counter_atomic_ops_initial(
+    const void*          _counter,
+    enum dj_counter_type _type
+)
 {
-    d_internal_counter_atomic_slot_increment,
-    d_internal_counter_atomic_slot_decrement,
-    d_internal_counter_atomic_slot_merge,
-    d_internal_counter_atomic_slot_reset,
-    d_internal_counter_atomic_slot_value,
-    d_internal_counter_atomic_slot_snapshot
+    return d_internal_counter_atomic_ops_read(_counter, _type, true);
+}
+
+const struct dj_counter_ops d_counter_atomic_ops =
+{
+    d_internal_counter_atomic_ops_add,
+    d_internal_counter_atomic_ops_sub,
+    d_internal_counter_atomic_ops_reset,
+    d_internal_counter_atomic_ops_value,
+    d_internal_counter_atomic_ops_initial
 };
 
-/*
-d_counter_atomic_ref
-  Every slot is one of this file's lock-free functions, so a reference
-shares the counter as safely as the functions do.
-*/
-struct dj_counter_ref
-d_counter_atomic_ref(
-    struct dj_counter_atomic* _counter
+/**
+ * @brief The bounded kind's add and sub.
+ *
+ * @param[in,out] _counter  the counter; not `NULL`.
+ * @param[in]     _type     its type.
+ * @param[in]     _is_up    `true` for add, `false` for sub.
+ * @param[in]     _amount   how far.
+ * @return whether the whole amount applied.
+ */
+static bool
+d_internal_counter_atomic_bounded_ops_move(
+    void*                _counter,
+    enum dj_counter_type _type,
+    bool                 _is_up,
+    uint64_t             _amount
 )
 {
-    struct dj_counter_ref ref = D_COUNTER_REF_NONE;
+    bool     whole;
+    uint64_t amount = d_internal_counter_atomic_amount(_type, _amount,
+                                                       &whole);
 
-    // a counter to refer to
-    if (_counter)
+#define D_INTERNAL_CASE(SFX, T, U, TYPE, CLASS)                               \
+    case TYPE:                                                                \
+        return ( _is_up                                                       \
+                 ? d_counter_atomic_##SFX##_bounded_add(                      \
+                       (struct dj_counter_atomic_##SFX##_bounded*)_counter,   \
+                       (U)amount)                                             \
+                 : d_counter_atomic_##SFX##_bounded_sub(                      \
+                       (struct dj_counter_atomic_##SFX##_bounded*)_counter,   \
+                       (U)amount) )                                           \
+            && whole;
+
+    switch (_type)
     {
-        ref.vtable  = &d_internal_counter_atomic_vtable;
-        ref.counter = _counter;
+        D_COUNTER_ATOMIC_TYPES(D_INTERNAL_CASE)
+
+        default:
+            return false;
     }
 
-    return ref;
+#undef D_INTERNAL_CASE
 }
 
-#endif  // floor: D_ENV_HAS_LONG_LONG
+static bool
+d_internal_counter_atomic_bounded_ops_add(
+    void*                _counter,
+    enum dj_counter_type _type,
+    uint64_t             _amount
+)
+{
+    return d_internal_counter_atomic_bounded_ops_move(_counter, _type, true,
+                                                      _amount);
+}
+
+static bool
+d_internal_counter_atomic_bounded_ops_sub(
+    void*                _counter,
+    enum dj_counter_type _type,
+    uint64_t             _amount
+)
+{
+    return d_internal_counter_atomic_bounded_ops_move(_counter, _type,
+                                                      false, _amount);
+}
+
+static void
+d_internal_counter_atomic_bounded_ops_reset(
+    void*                _counter,
+    enum dj_counter_type _type
+)
+{
+#define D_INTERNAL_CASE(SFX, T, U, TYPE, CLASS)                               \
+    case TYPE:                                                                \
+        d_counter_atomic_##SFX##_bounded_reset(                               \
+            (struct dj_counter_atomic_##SFX##_bounded*)_counter);             \
+        break;
+
+    switch (_type)
+    {
+        D_COUNTER_ATOMIC_TYPES(D_INTERNAL_CASE)
+
+        default:
+            break;
+    }
+
+#undef D_INTERNAL_CASE
+
+    return;
+}
+
+/**
+ * @brief The bounded kind's value or start, as a struct dj_count.
+ *
+ * @param[in] _counter     the counter; not `NULL`.
+ * @param[in] _type        its type.
+ * @param[in] _is_initial  `true` for the start, `false` for the value.
+ * @return it; 0 for a type this build has no atomic for.
+ */
+static struct dj_count
+d_internal_counter_atomic_bounded_ops_read(
+    const void*          _counter,
+    enum dj_counter_type _type,
+    bool                 _is_initial
+)
+{
+    struct dj_count none = { 0u, false };
+
+#define D_INTERNAL_CASE(SFX, T, U, TYPE, CLASS)                               \
+    case TYPE:                                                                \
+    {                                                                         \
+        struct dj_counter_##SFX##_bounded copy;                               \
+                                                                              \
+        (void)d_counter_atomic_##SFX##_bounded_snapshot(                      \
+            (const struct dj_counter_atomic_##SFX##_bounded*)_counter,        \
+            &copy);          \
+                                                                              \
+        return d_internal_counter_count64(                                    \
+                   TYPE,                                                      \
+                   d_internal_counter_load64(                                 \
+                       _is_initial ? (const void*)&copy.initial               \
+                                   : (const void*)&copy.value,                \
+                       TYPE));                                                \
+    }
+
+    switch (_type)
+    {
+        D_COUNTER_ATOMIC_TYPES(D_INTERNAL_CASE)
+
+        default:
+            return none;
+    }
+
+#undef D_INTERNAL_CASE
+}
+
+static struct dj_count
+d_internal_counter_atomic_bounded_ops_value(
+    const void*          _counter,
+    enum dj_counter_type _type
+)
+{
+    return d_internal_counter_atomic_bounded_ops_read(_counter, _type, false);
+}
+
+static struct dj_count
+d_internal_counter_atomic_bounded_ops_initial(
+    const void*          _counter,
+    enum dj_counter_type _type
+)
+{
+    return d_internal_counter_atomic_bounded_ops_read(_counter, _type, true);
+}
+
+const struct dj_counter_ops d_counter_atomic_bounded_ops =
+{
+    d_internal_counter_atomic_bounded_ops_add,
+    d_internal_counter_atomic_bounded_ops_sub,
+    d_internal_counter_atomic_bounded_ops_reset,
+    d_internal_counter_atomic_bounded_ops_value,
+    d_internal_counter_atomic_bounded_ops_initial
+};

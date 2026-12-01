@@ -1,41 +1,39 @@
 /*******************************************************************************
 * djinterp [c][utility]                                            timer_mutex.h
 *
-* The generic timer, safe to share between threads: timer.h's timer behind a
-* mutex. Every function is timer.h's, function for function, taken under the
-* lock, so the two forms cannot drift.
-*   A mutex rather than atomics, because a timer's state is several fields
-* that change together - a stop reads the clock and moves both `elapsed` and
-* `running` - and a lock is the honest way to make that one step.
-*
+* The guarded timers: timer.h's two timers, each behind a mutex. Every
+* function takes the lock, calls timer.h's function of the same name on the
+* guarded timer, and lets the lock go, so the two kinds cannot drift.
+*   This is the exact shared timer: it keeps timer.h's whole range and its
+* closed intervals apart from its open one, which timer_atomic.h's folded word
+* cannot. It costs a lock per call, and needs no atomic of the timer's width.
 *   Set up, then share; stop sharing, then destroy. init creates the mutex and
 * can fail; destroy releases it. Neither is thread-safe.
 *
 * MERGING TWO SHARED TIMERS
 * -------------------------
-*   Merge reads its source under the source's lock and adds to its destination
-* under the destination's, one lock at a time, so two threads merging two timers
-* into each other cannot deadlock.
+*   A merge reads its source's time under the source's lock and adds it to its
+* destination under the destination's, one lock at a time, so two threads
+* merging two timers into each other cannot deadlock.
 *
 * HOW TO USE
 * ----------
-*   Set it up, use it from any thread, and destroy it:
+*     struct dj_timer_mutex_ns64 busy;
 *
-*     struct dj_timer_mutex busy;
-*
-*     if (d_timer_mutex_init(&busy))
+*     if (d_timer_mutex_ns64_init(&busy))
 *     {
-*         d_timer_mutex_start(&busy);
-*         d_timer_mutex_stop(&busy);
-*         d_timer_mutex_destroy(&busy);
+*         d_timer_mutex_ns64_start(&busy);     // from any thread
+*         d_timer_mutex_ns64_stop(&busy);
+*         d_timer_mutex_ns64_destroy(&busy);
 *     }
 *
-*   d_timer_mutex_ref makes it any timer.
+*   d_timer_mutex_<t>_snapshot copies it into a plain timer under one lock;
+* d_timer_mutex_<t>_ref makes it any timer.
 *
 * OPTIONS
 * -------
-*   The limit (d_timer_mutex_init_limited) and the clock
-* (d_timer_mutex_set_clock, under the lock).
+*   A timer's width and unit, chosen by the struct; a limited timer's limit,
+* given to its init. The clock is each call's, as in timer.h.
 *
 * CONFIGURATION
 * -------------
@@ -45,7 +43,7 @@
 * path:      /inc/djinterp/c/util/timer/timer_mutex.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.11.24
 *******************************************************************************/
 
 /*
@@ -53,26 +51,24 @@ TABLE OF CONTENTS
 =================
 1.  TYPES
     -----
-    1.  The guarded timer
-         1.  dj_timer_mutex
-2.  OPERATIONS
-    ----------
-    1.  Lifetime
-    2.  Starting and stopping
-    3.  The five operations
-    4.  Queries
-    5.  Any timer
+    1.  The guarded timers
+    2.  The limited guarded timers
+    3.  The kind's table
+2.  THE TYPED FUNCTIONS
+    -------------------
+    1.  Plain
+    2.  Limited
 */
 
 #ifndef DJINTERP_C_UTIL_TIMER_MUTEX_H
 #define DJINTERP_C_UTIL_TIMER_MUTEX_H 1
 
 // djinterp
-#include "../../djinterp.h"  // framework root
-#include "../../sync/dmutex.h"   // dj_mutex_t
-#include "./timer.h"             // dj_timer, fn_timer_clock
+#include "../../djinterp.h"     // framework root
+#include "../../sync/dmutex.h"  // dj_mutex_t
+#include "./timer.h"            // the timers, D_TIMER_TYPES
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int64_t
+#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 
 
 D_EXTERN_C_BEGIN
@@ -83,269 +79,159 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 
 
-// 1.1    The guarded timer
+// 1.1    The guarded timers
 //------------------------------------------------------------------------------
-// 1.1.1
-// dj_timer_mutex
-//   struct: a timer and the mutex that guards it. Touch `timer` only through
-// the functions below once the timer is shared.
-struct dj_timer_mutex
+//   timer.h's timer, the mutex that guards it, and whether that mutex was
+// created. Touch `timer` only through the functions below once the timer is
+// shared.
+struct dj_timer_mutex_us32
 {
-    struct dj_timer timer;  // the guarded timer
-    dj_mutex_t      lock;   // held for every operation
-    bool            ready;  // whether `lock` was created
+    struct dj_timer_us32 timer;  // the guarded timer
+    dj_mutex_t           lock;   // held for every operation
+    bool                 ready;  // whether `lock` was created
 };
 
+struct dj_timer_mutex_ns64
+{
+    struct dj_timer_ns64 timer;
+    dj_mutex_t           lock;
+    bool                 ready;
+};
+
+// 1.2    The limited guarded timers
+//------------------------------------------------------------------------------
+//   As timer.h's: every other function works on `base`, and `limit_gap` is how
+// far the limit sits below the width's maximum. It is set by init and never
+// changes, so it needs no lock.
+struct dj_timer_mutex_us32_limited
+{
+    struct dj_timer_mutex_us32 base;
+    uint32_t                   limit_gap;
+};
+
+struct dj_timer_mutex_ns64_limited
+{
+    struct dj_timer_mutex_ns64 base;
+    uint64_t                   limit_gap;
+};
+
+// 1.3    The kind's table (timer_mutex.c)
+//------------------------------------------------------------------------------
+// d_timer_mutex_ops
+//   constant: the guarded timers' operations; a limited timer's reference uses
+// them on its base.
+extern const struct dj_timer_ops d_timer_mutex_ops;
+
 
 //==============================================================================
-// 2.  OPERATIONS
+// 2.  THE TYPED FUNCTIONS (timer_mutex.c)
 //==============================================================================
-// timer.h's contracts, function for function. A timer whose init failed, or
-// that was destroyed, is not ready: operations on it do nothing and report
-// failure, and queries answer as for NULL.
+//   Declared from D_TIMER_TYPES, for each timer <t>: us32 and ns64. timer.h's
+// contracts, function for function: NULL is accepted everywhere, an operation
+// on NULL does nothing and fails, and a query answers 0. A timer whose init
+// failed, or that was destroyed, is not ready, and is treated as NULL. init
+// and destroy are not thread-safe; every other function is.
 
 
-// 2.1    Lifetime
+// 2.1    Plain
 //------------------------------------------------------------------------------
-// None is thread-safe: a timer is set up before it is shared, and destroyed
-// after it no longer is.
-/**
- * @brief Sets up a guarded stopped timer at zero with no limit.
- *
- * @param[out] _timer  the timer to set up.
- * @return `true` when ready; `false` when `_timer` is `NULL` or the mutex
- *         could not be created.
- * @post On success the timer must be released with d_timer_mutex_destroy.
- */
-bool
-d_timer_mutex_init(
-    struct dj_timer_mutex* _timer
-);
+//   d_timer_mutex_<t>_init(timer)                stopped at zero, and create
+//                                                the lock; false when it
+//                                                could not be created
+//   d_timer_mutex_<t>_destroy(timer)             release the lock
+//   d_timer_mutex_<t>_start, _start_at, _stop, _stop_at, _elapsed,
+//   _elapsed_at, _running, _add, _sub, _reset, _compare
+//                                                timer.h's, under the lock
+//   d_timer_mutex_<t>_merge(timer, source), _merge_at(timer, source, now)
+//                                                a guarded source's time
+//   d_timer_mutex_<t>_merge_timer(timer, source),
+//   _merge_timer_at(timer, source, now)          a plain timer's time
+//   d_timer_mutex_<t>_compare_at(a, b, now)      compare, at one reading
+//   d_timer_mutex_<t>_snapshot(timer, out)       a plain copy, under one lock;
+//                                                false, and a stopped zero
+//                                                copy, for NULL
+//   d_timer_mutex_<t>_ref(timer)                 any-timer reference
+#define D_INTERNAL_TIMER_MUTEX_DECLARE(SFX, U, TYPE, CLASS, CLOCK)            \
+                                                                              \
+bool d_timer_mutex_##SFX##_init(struct dj_timer_mutex_##SFX* _timer);         \
+void d_timer_mutex_##SFX##_destroy(struct dj_timer_mutex_##SFX* _timer);      \
+bool d_timer_mutex_##SFX##_start_at(struct dj_timer_mutex_##SFX* _timer,      \
+                                    U _now);                                  \
+bool d_timer_mutex_##SFX##_start(struct dj_timer_mutex_##SFX* _timer);        \
+bool d_timer_mutex_##SFX##_stop_at(struct dj_timer_mutex_##SFX* _timer,       \
+                                   U _now);                                   \
+bool d_timer_mutex_##SFX##_stop(struct dj_timer_mutex_##SFX* _timer);         \
+U    d_timer_mutex_##SFX##_elapsed_at(                                        \
+         const struct dj_timer_mutex_##SFX* _timer, U _now);                  \
+U    d_timer_mutex_##SFX##_elapsed(                                           \
+         const struct dj_timer_mutex_##SFX* _timer);                          \
+bool d_timer_mutex_##SFX##_running(                                           \
+         const struct dj_timer_mutex_##SFX* _timer);                          \
+bool d_timer_mutex_##SFX##_add(struct dj_timer_mutex_##SFX* _timer,           \
+                               U _amount);                                    \
+bool d_timer_mutex_##SFX##_sub(struct dj_timer_mutex_##SFX* _timer,           \
+                               U _amount);                                    \
+bool d_timer_mutex_##SFX##_merge(                                             \
+         struct dj_timer_mutex_##SFX*       _destination,                     \
+         const struct dj_timer_mutex_##SFX* _source);                         \
+bool d_timer_mutex_##SFX##_merge_timer(                                       \
+         struct dj_timer_mutex_##SFX* _destination,                           \
+         const struct dj_timer_##SFX* _source);                               \
+bool d_timer_mutex_##SFX##_merge_at(                                          \
+         struct dj_timer_mutex_##SFX*       _destination,                     \
+         const struct dj_timer_mutex_##SFX* _source,                          \
+         U                                  _now);                            \
+bool d_timer_mutex_##SFX##_merge_timer_at(                                    \
+         struct dj_timer_mutex_##SFX* _destination,                           \
+         const struct dj_timer_##SFX* _source,                                \
+         U                            _now);                                  \
+int  d_timer_mutex_##SFX##_compare_at(                                        \
+         const struct dj_timer_mutex_##SFX* _a,                               \
+         const struct dj_timer_mutex_##SFX* _b,                               \
+         U                                  _now);                            \
+void d_timer_mutex_##SFX##_reset(struct dj_timer_mutex_##SFX* _timer);        \
+int  d_timer_mutex_##SFX##_compare(                                           \
+         const struct dj_timer_mutex_##SFX* _a,                               \
+         const struct dj_timer_mutex_##SFX* _b);                              \
+bool d_timer_mutex_##SFX##_snapshot(                                          \
+         const struct dj_timer_mutex_##SFX* _timer,                           \
+         struct dj_timer_##SFX*             _out);                            \
+struct dj_timer_ref d_timer_mutex_##SFX##_ref(                                \
+         struct dj_timer_mutex_##SFX* _timer);
 
-/**
- * @brief Sets up a guarded stopped timer at zero that expires at `_limit`.
- *
- * @param[out] _timer  the timer to set up.
- * @param[in]  _limit  the limit in nanoseconds; not negative.
- * @return `true` when ready; `false` when `_timer` is `NULL`, `_limit` is
- *         negative, or the mutex could not be created.
- * @post On success the timer must be released with d_timer_mutex_destroy.
- */
-bool
-d_timer_mutex_init_limited(
-    struct dj_timer_mutex* _timer,
-    int64_t                _limit
-);
-
-/**
- * @brief Releases a guarded timer's mutex.
- *
- * @param[in,out] _timer  the timer; `NULL`, or one not ready, is ignored.
- * @pre No thread is using the timer.
- * @post The timer is not ready.
- */
-void
-d_timer_mutex_destroy(
-    struct dj_timer_mutex* _timer
-);
-
-/**
- * @brief Changes the clock a guarded timer reads, under its lock.
- *
- * @warning As d_timer_set_clock: change it only while the timer is stopped.
- *
- * @param[in,out] _timer    the timer; `NULL`, or one not ready, is ignored.
- * @param[in]     _clock    the clock; `NULL` restores the monotonic one.
- * @param[in]     _context  the clock's argument.
- */
-void
-d_timer_mutex_set_clock(
-    struct dj_timer_mutex* _timer,
-    fn_timer_clock         _clock,
-    void*                  _context
-);
-
-// 2.2    Starting and stopping
+// 2.2    Limited
 //------------------------------------------------------------------------------
-/**
- * @brief Opens an interval, under the lock.
- *
- * @param[in,out] _timer  the timer.
- * @return as d_timer_start; `false` too for a timer not ready.
- */
-bool
-d_timer_mutex_start(
-    struct dj_timer_mutex* _timer
-);
+//   d_timer_mutex_<t>_limited_init(timer, limit)
+//                                    stopped at zero, with a limit, and create
+//                                    the base's lock; false when it could not
+//                                    be created
+//   d_timer_mutex_<t>_limited_destroy(timer)
+//                                    release the base's lock
+//   d_timer_mutex_<t>_limited_limit, _expired, _expired_at, _remaining,
+//   _remaining_at                    as timer.h's
+//   d_timer_mutex_<t>_limited_ref(timer)
+//                                    any-timer reference, to the base
+#define D_INTERNAL_TIMER_MUTEX_DECLARE_LIMITED(SFX, U, TYPE, CLASS, CLOCK)    \
+                                                                              \
+bool d_timer_mutex_##SFX##_limited_init(                                      \
+         struct dj_timer_mutex_##SFX##_limited* _timer, U _limit);            \
+void d_timer_mutex_##SFX##_limited_destroy(                                   \
+         struct dj_timer_mutex_##SFX##_limited* _timer);                      \
+U    d_timer_mutex_##SFX##_limited_limit(                                     \
+         const struct dj_timer_mutex_##SFX##_limited* _timer);                \
+bool d_timer_mutex_##SFX##_limited_expired_at(                                \
+         const struct dj_timer_mutex_##SFX##_limited* _timer, U _now);        \
+bool d_timer_mutex_##SFX##_limited_expired(                                   \
+         const struct dj_timer_mutex_##SFX##_limited* _timer);                \
+U    d_timer_mutex_##SFX##_limited_remaining_at(                              \
+         const struct dj_timer_mutex_##SFX##_limited* _timer, U _now);        \
+U    d_timer_mutex_##SFX##_limited_remaining(                                 \
+         const struct dj_timer_mutex_##SFX##_limited* _timer);                \
+struct dj_timer_ref d_timer_mutex_##SFX##_limited_ref(                        \
+         struct dj_timer_mutex_##SFX##_limited* _timer);
 
-/**
- * @brief Closes the open interval, under the lock.
- *
- * @param[in,out] _timer  the timer.
- * @return as d_timer_stop; `false` too for a timer not ready.
- */
-bool
-d_timer_mutex_stop(
-    struct dj_timer_mutex* _timer
-);
-
-// 2.3    The five operations
-//------------------------------------------------------------------------------
-/**
- * @brief Adds `_amount` nanoseconds, under the lock.
- *
- * @param[in,out] _timer   the timer.
- * @param[in]     _amount  the nanoseconds; negative removes time.
- * @return as d_timer_increment; `false` too for a timer not ready.
- */
-bool
-d_timer_mutex_increment(
-    struct dj_timer_mutex* _timer,
-    int64_t                _amount
-);
-
-/**
- * @brief Removes `_amount` nanoseconds, under the lock.
- *
- * @param[in,out] _timer   the timer.
- * @param[in]     _amount  the nanoseconds; negative adds time.
- * @return as d_timer_decrement; `false` too for a timer not ready.
- */
-bool
-d_timer_mutex_decrement(
-    struct dj_timer_mutex* _timer,
-    int64_t                _amount
-);
-
-/**
- * @brief Orders two guarded timers by elapsed time.
- *
- * @note Each timer is read under its own lock, one at a time.
- *
- * @param[in] _a  the first timer; may be `NULL`.
- * @param[in] _b  the second timer; may be `NULL`.
- * @return as d_timer_compare; a timer not ready orders as `NULL`.
- */
-int
-d_timer_mutex_compare(
-    const struct dj_timer_mutex* _a,
-    const struct dj_timer_mutex* _b
-);
-
-/**
- * @brief Adds `_source`'s elapsed time to `_destination`.
- *
- * @note One lock at a time: `_source` is read and released before
- *       `_destination` is locked.
- *
- * @param[in,out] _destination  the timer that gains the time.
- * @param[in]     _source       the timer whose elapsed time is added.
- * @return as d_timer_merge; `false` too when either is not ready.
- */
-bool
-d_timer_mutex_merge(
-    struct dj_timer_mutex*       _destination,
-    const struct dj_timer_mutex* _source
-);
-
-/**
- * @brief Adds a plain timer's elapsed time to `_destination`.
- *
- * @note This is how a thread's own timer is folded into a shared total.
- *
- * @param[in,out] _destination  the guarded timer that gains the time.
- * @param[in]     _source       the plain timer; the caller's, and not locked.
- * @return as d_timer_merge; `false` too when `_destination` is not ready.
- */
-bool
-d_timer_mutex_merge_timer(
-    struct dj_timer_mutex* _destination,
-    const struct dj_timer* _source
-);
-
-/**
- * @brief Stops a guarded timer and returns it to zero, under the lock.
- *
- * @param[in,out] _timer  the timer; `NULL`, or one not ready, is ignored.
- */
-void
-d_timer_mutex_reset(
-    struct dj_timer_mutex* _timer
-);
-
-// 2.4    Queries
-//------------------------------------------------------------------------------
-// Each reads the timer once, under its lock.
-/**
- * @brief Returns a guarded timer's elapsed time.
- *
- * @param[in] _timer  the timer; may be `NULL`.
- * @return as d_timer_elapsed; 0 for a timer not ready.
- */
-int64_t
-d_timer_mutex_elapsed(
-    const struct dj_timer_mutex* _timer
-);
-
-/**
- * @brief Returns the time left before a guarded timer's limit.
- *
- * @param[in] _timer  the timer; may be `NULL`.
- * @return as d_timer_remaining; 0 for a timer not ready.
- */
-int64_t
-d_timer_mutex_remaining(
-    const struct dj_timer_mutex* _timer
-);
-
-/**
- * @brief Whether a guarded timer has an open interval.
- *
- * @param[in] _timer  the timer; may be `NULL`.
- * @return as d_timer_running; `false` for a timer not ready.
- */
-bool
-d_timer_mutex_running(
-    const struct dj_timer_mutex* _timer
-);
-
-/**
- * @brief Whether a guarded timer has reached its limit.
- *
- * @param[in] _timer  the timer; may be `NULL`.
- * @return as d_timer_expired; `false` for a timer not ready.
- */
-bool
-d_timer_mutex_expired(
-    const struct dj_timer_mutex* _timer
-);
-
-/**
- * @brief Copies a guarded timer, under its lock, into a plain one.
- *
- * @param[in]  _timer  the timer; may be `NULL`.
- * @param[out] _out    the copy; may be `NULL`.
- * @return `true` when copied; `false` when either argument is `NULL` or the
- *         timer is not ready.
- */
-bool
-d_timer_mutex_snapshot(
-    const struct dj_timer_mutex* _timer,
-    struct dj_timer*             _out
-);
-
-// 2.5    Any timer
-//------------------------------------------------------------------------------
-/**
- * @brief Refers to a guarded timer, for timer.h's d_timer_ref_* functions.
- *
- * @param[in] _timer  the timer; `NULL` gives a reference to no timer.
- * @return the reference.
- */
-struct dj_timer_ref
-d_timer_mutex_ref(
-    struct dj_timer_mutex* _timer
-);
+D_TIMER_TYPES(D_INTERNAL_TIMER_MUTEX_DECLARE)
+D_TIMER_TYPES(D_INTERNAL_TIMER_MUTEX_DECLARE_LIMITED)
 
 
 D_EXTERN_C_END

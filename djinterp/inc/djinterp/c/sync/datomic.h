@@ -177,10 +177,11 @@ D_EXTERN_C_BEGIN
 // Windows and __sync_* fallbacks they are `volatile` scalars whose atomicity
 // is supplied by the operation functions rather than the type.
 
-// dj_atomic_uint32 / _uint64
-//   type: the atomic counterpart of re_std's uint32_t and uint64_t, for a
-// width that is stated rather than inferred. dj_atomic_uint64 exists
-// wherever `long long` does, as dj_atomic_ullong does.
+// dj_atomic_uint8 / _uint16 / _uint32 / _uint64
+//   type: the atomic counterpart of re_std's uint8_t to uint64_t, for a width
+// that is stated rather than inferred. dj_atomic_uint64 exists wherever `long
+// long` does, as dj_atomic_ullong does. The 8- and 16-bit widths serve the
+// atomic counters of those widths (util/counter/counter_atomic.h).
 
 // dj_atomic_ptr
 //   type: an atomic pointer. Declared apart from the integer widths because
@@ -204,11 +205,15 @@ D_EXTERN_C_BEGIN
     typedef atomic_size_t  dj_atomic_size_t;
     typedef atomic_flag    dj_atomic_flag;
     #ifdef __cplusplus
+        typedef std::atomic<uint8_t>  dj_atomic_uint8;
+        typedef std::atomic<uint16_t> dj_atomic_uint16;
         typedef std::atomic<uint32_t> dj_atomic_uint32;
         #if D_ENV_HAS_LONG_LONG
             typedef std::atomic<uint64_t> dj_atomic_uint64;
         #endif
     #else
+        typedef _Atomic(uint8_t)  dj_atomic_uint8;
+        typedef _Atomic(uint16_t) dj_atomic_uint16;
         typedef _Atomic(uint32_t) dj_atomic_uint32;
         #if D_ENV_HAS_LONG_LONG
             typedef _Atomic(uint64_t) dj_atomic_uint64;
@@ -250,6 +255,8 @@ D_EXTERN_C_BEGIN
     #endif  // `long long`: absent under ISO strict C++98
     typedef volatile size_t             dj_atomic_size_t;
     typedef volatile void*              dj_atomic_ptr;
+    typedef volatile uint8_t            dj_atomic_uint8;
+    typedef volatile uint16_t           dj_atomic_uint16;
     typedef volatile uint32_t           dj_atomic_uint32;
     #if D_ENV_HAS_LONG_LONG
         typedef volatile uint64_t       dj_atomic_uint64;
@@ -279,6 +286,8 @@ D_EXTERN_C_BEGIN
     #endif  // `long long`: absent under ISO strict C++98
     typedef volatile size_t             dj_atomic_size_t;
     typedef volatile void*              dj_atomic_ptr;
+    typedef volatile uint8_t            dj_atomic_uint8;
+    typedef volatile uint16_t           dj_atomic_uint16;
     typedef volatile uint32_t           dj_atomic_uint32;
     #if D_ENV_HAS_LONG_LONG
         typedef volatile uint64_t       dj_atomic_uint64;
@@ -351,6 +360,8 @@ D_EXTERN_C_BEGIN
     X(ulong,  unsigned long,      dj_atomic_ulong,  0UL)                   \
     D_INTERNAL_ATOMIC_LONG_LONG_TYPES(X)                                  \
     X(size,   size_t,             dj_atomic_size_t, (size_t)0)             \
+    X(uint8,  uint8_t,            dj_atomic_uint8,  (uint8_t)0)            \
+    X(uint16, uint16_t,           dj_atomic_uint16, (uint16_t)0)           \
     X(uint32, uint32_t,           dj_atomic_uint32, (uint32_t)0)
 
 

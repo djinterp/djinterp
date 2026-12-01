@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/cpp/util/counter/counter_tests_merge.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.11.24
 *******************************************************************************/
 // djinterp
 #include "counter_tests.hpp"
@@ -81,8 +81,8 @@ tests_counter_merge_clamps
   Tests the following:
   - a merge past the ceiling stops on it and returns false
   - a merge below the floor stops on it and returns false
-  - a movement too large for the value type saturates instead of
-    overflowing
+  - a movement wider than the value type holds is applied exactly, and
+    clamps at the destination's range instead of overflowing
 */
 bool tests_counter_merge_clamps()
 {

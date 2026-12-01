@@ -8,7 +8,7 @@
 * path:      /src/djinterp/c/util/timer/timer_event.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.11.24
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/timer/timer_event.h"  // corresponding header
 
@@ -39,8 +39,25 @@ d_timer_event_init(
 }
 
 /*
+d_internal_timer_event_move
+  A signed amount of the timer's unit: added when positive, its magnitude
+removed when negative, so that INT64_MIN needs no negation.
+*/
+static bool
+d_internal_timer_event_move(
+    struct dj_timer_ref _target,
+    int64_t             _amount
+)
+{
+    return (_amount >= 0)
+        ? d_timer_ref_add(_target, (uint64_t)_amount)
+        : d_timer_ref_sub(_target, (uint64_t)(-(_amount + 1)) + 1u);
+}
+
+/*
 d_timer_event_apply
-  ADD takes its amount from the occurrence; everything else from the binding.
+  ADD takes its amount from the occurrence, and START and STOP their reading
+when it carries one; everything else comes from the binding.
 A start on a running timer, or a stop on a stopped one, is a no-op here, as
 it is in timer.h: an event that arrives twice does not corrupt the time.
 */
@@ -64,43 +81,56 @@ d_timer_event_apply(
     {
         case D_TIMER_EVENT_START:
         {
-            (void)d_timer_ref_start(binding->target);
+            // the reading the occurrence carries, or the clock's
+            (void)( (_payload)
+                    ? d_timer_ref_start_at(binding->target,
+                                           *(const uint64_t*)_payload)
+                    : d_timer_ref_start(binding->target) );
 
             break;
         }
 
         case D_TIMER_EVENT_STOP:
         {
-            (void)d_timer_ref_stop(binding->target);
+            (void)( (_payload)
+                    ? d_timer_ref_stop_at(binding->target,
+                                          *(const uint64_t*)_payload)
+                    : d_timer_ref_stop(binding->target) );
 
             break;
         }
 
         case D_TIMER_EVENT_INCREMENT:
         {
-            (void)d_timer_ref_increment(binding->target,
-                                        binding->amount);
+            (void)d_internal_timer_event_move(binding->target,
+                                              binding->amount);
 
             break;
         }
 
         case D_TIMER_EVENT_DECREMENT:
         {
-            (void)d_timer_ref_decrement(binding->target,
-                                        binding->amount);
+            // the other way: the magnitude added, or removed
+            (void)( (binding->amount >= 0)
+                    ? d_timer_ref_sub(binding->target,
+                                      (uint64_t)binding->amount)
+                    : d_timer_ref_add(
+                          binding->target,
+                          (uint64_t)(-(binding->amount + 1)) + 1u) );
 
             break;
         }
 
         case D_TIMER_EVENT_ADD:
         {
-            // the nanoseconds the occurrence carries; none adds nothing
+            // the time the occurrence carries, in the timer's unit; none
+            // adds nothing
             const int64_t amount = (_payload)
                                        ? *(const int64_t*)_payload
                                        : 0;
 
-            (void)d_timer_ref_increment(binding->target,
-                                        amount);
+            (void)d_internal_timer_event_move(binding->target,
+                                              amount);
 
             break;
         }

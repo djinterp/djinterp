@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/cpp/util/counter/counter_tests.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.24
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.11.24
 *******************************************************************************/
 
 #ifndef DJINTERP_UTILITY_COUNTER_TESTS_
@@ -217,6 +217,8 @@ bool tests_counter_parity_steps();
 bool tests_counter_parity_merge();
 
 bool tests_counter_parity_compare_reset();
+
+bool tests_counter_parity_widths();
 
 // -----------------------------------------------------------------
 // event tags for the bindings

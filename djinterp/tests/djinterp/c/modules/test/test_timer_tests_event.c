@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/modules/test/test_timer_tests_event.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.11.24
 *******************************************************************************/
 #include "./test_timer_tests.h"  // corresponding header
 
@@ -58,7 +58,7 @@ d_tests_test_timer_event_bind(
 d_tests_test_timer_event_init
   Aiming the two bindings.
   Tests the following:
-  - both aim at the timer the test timer wraps, through a plain timer's
+  - both aim at the timer the test timer wraps, through a plain ns64 timer's
     reference
   - one starts it and one stops it
 */
@@ -66,7 +66,6 @@ bool
 d_tests_test_timer_event_init(void)
 {
     struct dj_test_timer  timer = D_TEST_TIMER_INIT;
-    struct dj_timer       plain = D_TIMER_INIT;
     struct dj_timer_event start = { 0 };
     struct dj_timer_event stop  = { 0 };
 
@@ -77,7 +76,8 @@ d_tests_test_timer_event_init(void)
 
     D_TEST_REQUIRE(start.target.timer == &timer.timer);
     D_TEST_REQUIRE(stop.target.timer == &timer.timer);
-    D_TEST_REQUIRE(start.target.vtable == d_timer_ref(&plain).vtable);
+    D_TEST_REQUIRE(start.target.ops == &d_timer_plain_ops);
+    D_TEST_REQUIRE(start.target.type == (unsigned char)D_COUNTER_U64);
     D_TEST_REQUIRE(start.op == D_TIMER_EVENT_START);
     D_TEST_REQUIRE(stop.op == D_TIMER_EVENT_STOP);
 
@@ -88,23 +88,20 @@ d_tests_test_timer_event_init(void)
 d_tests_test_timer_event_span
   Timing between two events.
   Tests the following:
-  - the start event opens an interval at the clock's reading and the stop
-    event closes it
+  - the start event opens an interval at the reading it carries and the
+    stop event closes it
   - spans accumulate; other events move nothing
 */
 bool
 d_tests_test_timer_event_span(void)
 {
-    struct dj_tests_test_timer_clock clock      = { 1000 };
-    struct dj_event_dispatcher       dispatcher = { 0 };
-    struct dj_test_timer             timer      = D_TEST_TIMER_INIT;
-    struct dj_timer_event            start      = { 0 };
-    struct dj_timer_event            stop       = { 0 };
+    struct dj_event_dispatcher dispatcher = { 0 };
+    struct dj_test_timer       timer      = D_TEST_TIMER_INIT;
+    struct dj_timer_event      start      = { 0 };
+    struct dj_timer_event      stop       = { 0 };
+    uint64_t                   now        = 1000;
 
     d_test_timer_init(&timer);
-    d_test_timer_set_clock(&timer,
-                           d_tests_test_timer_clock_read,
-                           &clock);
     d_test_timer_event_init(&start,
                             &stop,
                             &timer);
@@ -114,26 +111,26 @@ d_tests_test_timer_event_span(void)
 
     (void)d_event_dispatcher_fire(&dispatcher,
                                   D_TESTS_TEST_TIMER_EVENT_BEGIN,
-                                  NULL);
+                                  &now);
     D_TEST_REQUIRE(d_test_timer_running(&timer));
-    clock.now = 1250;
+    now = 1250;
     (void)d_event_dispatcher_fire(&dispatcher,
                                   D_TESTS_TEST_TIMER_EVENT_OTHER,
                                   NULL);
     (void)d_event_dispatcher_fire(&dispatcher,
                                   D_TESTS_TEST_TIMER_EVENT_END,
-                                  NULL);
+                                  &now);
     D_TEST_REQUIRE(!d_test_timer_running(&timer));
     D_TEST_REQUIRE(d_test_timer_elapsed(&timer) == 250);
 
-    clock.now = 2000;
+    now = 2000;
     (void)d_event_dispatcher_fire(&dispatcher,
                                   D_TESTS_TEST_TIMER_EVENT_BEGIN,
-                                  NULL);
-    clock.now = 2050;
+                                  &now);
+    now = 2050;
     (void)d_event_dispatcher_fire(&dispatcher,
                                   D_TESTS_TEST_TIMER_EVENT_END,
-                                  NULL);
+                                  &now);
     D_TEST_REQUIRE(d_test_timer_elapsed(&timer) == 300);
 
     d_event_dispatcher_dispose(&dispatcher);
@@ -151,16 +148,13 @@ d_tests_test_timer_event_twice
 bool
 d_tests_test_timer_event_twice(void)
 {
-    struct dj_tests_test_timer_clock clock      = { 0 };
-    struct dj_event_dispatcher       dispatcher = { 0 };
-    struct dj_test_timer             timer      = D_TEST_TIMER_INIT;
-    struct dj_timer_event            start      = { 0 };
-    struct dj_timer_event            stop       = { 0 };
+    struct dj_event_dispatcher dispatcher = { 0 };
+    struct dj_test_timer       timer      = D_TEST_TIMER_INIT;
+    struct dj_timer_event      start      = { 0 };
+    struct dj_timer_event      stop       = { 0 };
+    uint64_t                   now        = 0;
 
     d_test_timer_init(&timer);
-    d_test_timer_set_clock(&timer,
-                           d_tests_test_timer_clock_read,
-                           &clock);
     d_test_timer_event_init(&start,
                             &stop,
                             &timer);
@@ -168,29 +162,29 @@ d_tests_test_timer_event_twice(void)
                                                  &start,
                                                  &stop));
 
-    clock.now = 10;
+    now = 10;
     (void)d_event_dispatcher_fire(&dispatcher,
                                   D_TESTS_TEST_TIMER_EVENT_END,
-                                  NULL);
+                                  &now);
     D_TEST_REQUIRE(d_test_timer_elapsed(&timer) == 0);
 
     (void)d_event_dispatcher_fire(&dispatcher,
                                   D_TESTS_TEST_TIMER_EVENT_BEGIN,
-                                  NULL);
-    clock.now = 40;
+                                  &now);
+    now = 40;
     (void)d_event_dispatcher_fire(&dispatcher,
                                   D_TESTS_TEST_TIMER_EVENT_BEGIN,
-                                  NULL);
-    clock.now = 70;
+                                  &now);
+    now = 70;
     (void)d_event_dispatcher_fire(&dispatcher,
                                   D_TESTS_TEST_TIMER_EVENT_END,
-                                  NULL);
+                                  &now);
     D_TEST_REQUIRE(d_test_timer_elapsed(&timer) == 60);
 
-    clock.now = 90;
+    now = 90;
     (void)d_event_dispatcher_fire(&dispatcher,
                                   D_TESTS_TEST_TIMER_EVENT_END,
-                                  NULL);
+                                  &now);
     D_TEST_REQUIRE(d_test_timer_elapsed(&timer) == 60);
 
     d_event_dispatcher_dispose(&dispatcher);

@@ -12,9 +12,9 @@
 * ONE BINDING FOR EVERY COUNTER
 * -----------------------------
 *   The binding acts through the reference's table, so it works the same on a
-* plain, an atomic or a guarded counter, and on any other kind that provides a
-* struct dj_counter_vtable. Nothing here includes a counter kind, and no counter
-* includes this file.
+* counter of any type and kind - plain or bounded, atomic or locked - and on
+* any other kind that provides a struct dj_counter_ops. Nothing here includes
+* a counter kind, and no counter includes this file.
 *
 * WHAT IS COUNTED IS THE CALLER'S CHOICE
 * --------------------------------------
@@ -34,7 +34,7 @@
 *     struct dj_counter_event hits;
 *
 *     d_counter_event_init(&hits,
-*                          d_counter_atomic_ref(&shared),
+*                          d_counter_atomic_u32_ref(&shared),
 *                          D_COUNTER_EVENT_INCREMENT,
 *                          1);
 *     d_event_dispatcher_bind(&dispatcher,
@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/c/util/counter/counter_event.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.11.24
 *******************************************************************************/
 
 /*
@@ -133,10 +133,10 @@ struct dj_counter_event
  * @brief Aims a binding at a counter of any kind.
  *
  * @param[out] _binding  the binding to set; `NULL` is ignored.
- * @param[in]  _target   the counter it moves, from d_counter_ref,
- *                       d_counter_atomic_ref or d_counter_mutex_ref; a
- *                       reference to no counter makes a binding that moves
- *                       nothing.
+ * @param[in]  _target   the counter it moves, from its type's _ref
+ *                       function, such as d_counter_u32_ref or
+ *                       d_counter_atomic_i64_ref; a reference to no counter
+ *                       makes a binding that moves nothing.
  * @param[in]  _op       what firing does.
  * @param[in]  _amount   the step for D_COUNTER_EVENT_INCREMENT and
  *                       D_COUNTER_EVENT_DECREMENT; ignored by the others.

@@ -16,11 +16,14 @@
 *
 * DERIVED, THE C WAY
 * ------------------
-*   A struct dj_test_counter begins with a struct dj_counter, so a pointer to
-* one is a pointer to the other, and every counter.h function works on it
-* through d_test_counter_as_counter. The five operations are also given here
-* under DTest's names, and recording one occurrence (d_test_counter_record)
-* moves a counter by its step.
+*   A struct dj_test_counter begins with counter.h's bounded int64_t counter,
+* struct dj_counter_i64_bounded, so a pointer to one is a pointer to the
+* other, and every counter.h function of that type works on it through
+* d_test_counter_as_counter; d_counter_i64_bounded_ref makes it any counter. A
+* floor is a lower bound of zero; without one the bounds are int64_t's whole
+* range. The operations are also given here under DTest's names, with signed
+* amounts, and recording one occurrence (d_test_counter_record) moves a
+* counter by its step.
 *
 * COUNTED BY HAND
 * ---------------
@@ -77,7 +80,7 @@
 * path:      /inc/djinterp/c/modules/test/test_counter.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.11.24
 *******************************************************************************/
 
 /*
@@ -126,7 +129,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.h"  // framework root
 #include "../../../config/c/modules/test/cfg_test_counter.h"  // the knobs
-#include "../../util/counter/counter.h"  // dj_counter
+#include "../../util/counter/counter.h"  // dj_counter_i64_bounded
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int64_t, RE_STD_HAS_INT64
 
@@ -191,24 +194,26 @@ typedef uint64_t dj_test_key;
 // 1.3.1
 // dj_test_counter
 //   struct: a counter and the step one occurrence moves it by. `counter` is
-// first, so the struct is a struct dj_counter as well.
+// first, so the struct is a struct dj_counter_i64_bounded as well.
 struct dj_test_counter
 {
-    struct dj_counter counter;  // the count
-    int64_t           step;     // per occurrence; not 0
+    struct dj_counter_i64_bounded counter;  // the count; bounded below by
+                                            // zero when it has a floor
+    int64_t                       step;     // per occurrence; not 0
 };
 
 // 1.3.2
 // D_TEST_COUNTER_INIT
 //   constant: an initializer for a test counter at 0 with the knobs' step and
 // floor: what d_test_counter_init sets.
+// A floor's lower gap is how far zero sits above INT64_MIN: 2^63.
 #if D_INTERNAL_TEST_COUNTER_FLOOR
-    #define D_TEST_COUNTER_INIT                                                \
-        { { 0, 0, { 0, D_MATH_IMAX_MAX, 0, 0u }, true },                       \
+    #define D_TEST_COUNTER_INIT                                               \
+        { { 0, 0, (UINT64_MAX / 2u) + 1u, 0u },                               \
           D_INTERNAL_TEST_COUNTER_STEP }
 #else
-    #define D_TEST_COUNTER_INIT                                                \
-        { D_COUNTER_INIT,                                                      \
+    #define D_TEST_COUNTER_INIT                                               \
+        { { 0, 0, 0u, 0u },                                                   \
           D_INTERNAL_TEST_COUNTER_STEP }
 #endif  // D_INTERNAL_TEST_COUNTER_FLOOR
 
@@ -239,7 +244,7 @@ struct dj_test_tally
     size_t                       count;        // in use
     bool                         has_options;  // whether options applies
     struct dj_test_tally_options options;      // when has_options
-    struct dj_counter            overflow;     // keys past the limit, under
+    struct dj_counter_i64        overflow;     // keys past the limit, under
                                                // FULL_OVERFLOW
     struct dj_test_tally_entry   entries[D_TEST_TALLY_CAPACITY];  // by key
 };
@@ -299,7 +304,7 @@ d_test_counter_init_with(
  * @brief Records one occurrence: moves a test counter by its step.
  *
  * @param[in,out] _counter  the counter.
- * @return as d_counter_increment by the step; `false` for `NULL`.
+ * @return as d_test_counter_increment by the step; `false` for `NULL`.
  */
 bool
 d_test_counter_record(
@@ -314,7 +319,8 @@ d_test_counter_record(
  *
  * @param[in,out] _counter  the counter.
  * @param[in]     _amount   how far to move it; negative moves it down.
- * @return as d_counter_increment.
+ * @return as d_counter_i64_bounded_add, or _sub for a negative amount:
+ *         whether the whole amount applied.
  */
 bool
 d_test_counter_increment(
@@ -327,7 +333,7 @@ d_test_counter_increment(
  *
  * @param[in,out] _counter  the counter.
  * @param[in]     _amount   how far to move it; negative moves it up.
- * @return as d_counter_decrement.
+ * @return as d_test_counter_increment, the other way.
  */
 bool
 d_test_counter_decrement(
@@ -340,7 +346,8 @@ d_test_counter_decrement(
  *
  * @param[in] _a  the first counter; may be `NULL`.
  * @param[in] _b  the second counter; may be `NULL`.
- * @return as d_counter_compare.
+ * @return as d_counter_i64_bounded_compare: -1, 0 or 1, with `NULL`
+ *         compared as a counter at 0.
  */
 int
 d_test_counter_compare(
@@ -356,7 +363,7 @@ d_test_counter_compare(
  *
  * @param[in,out] _destination  the counter that gains the movement.
  * @param[in]     _source       the counter whose movement is added.
- * @return as d_counter_merge.
+ * @return as d_counter_i64_bounded_merge.
  */
 bool
 d_test_counter_merge(
@@ -406,7 +413,7 @@ d_test_counter_step(
  * @return `&_counter->counter`, for counter.h's functions, or `NULL` for
  *         `NULL`.
  */
-struct dj_counter*
+struct dj_counter_i64_bounded*
 d_test_counter_as_counter(
     struct dj_test_counter* _counter
 );

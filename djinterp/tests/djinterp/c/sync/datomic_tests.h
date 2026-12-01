@@ -384,6 +384,14 @@ bool d_tests_datomic_null_all(
 );
 
 // fixed-width rows (datomic_tests_fixed.c)
+bool d_tests_datomic_fixed_uint8(
+    struct dj_test_suite* _suite
+);
+
+bool d_tests_datomic_fixed_uint16(
+    struct dj_test_suite* _suite
+);
+
 bool d_tests_datomic_fixed_uint32(
     struct dj_test_suite* _suite
 );

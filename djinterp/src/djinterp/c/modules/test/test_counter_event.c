@@ -8,7 +8,7 @@
 * path:      /src/djinterp/c/modules/test/test_counter_event.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.11.24
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/modules/test/test_counter_event.h"  // corresponding header
 
@@ -78,7 +78,8 @@ d_test_tally_event_step(
 
 /*
 d_test_counter_event_init
-  An increment by the counter's step, through the plain counter's reference.
+  An increment by the counter's step, through the bounded counter's
+reference.
 */
 void
 d_test_counter_event_init(
@@ -87,7 +88,8 @@ d_test_counter_event_init(
 )
 {
     d_counter_event_init(_binding,
-                         d_counter_ref(d_test_counter_as_counter(_counter)),
+                         d_counter_i64_bounded_ref(
+                             d_test_counter_as_counter(_counter)),
                          D_COUNTER_EVENT_INCREMENT,
                          d_test_counter_step(_counter));
 

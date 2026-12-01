@@ -8,7 +8,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/util/counter/counter/counter_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.11.24
 *******************************************************************************/
 // djinterp
 #include "counter_tests.hpp"
@@ -102,6 +102,7 @@ int main()
     D_CTR_RUN(tests_counter_parity_steps);
     D_CTR_RUN(tests_counter_parity_merge);
     D_CTR_RUN(tests_counter_parity_compare_reset);
+    D_CTR_RUN(tests_counter_parity_widths);
 
     // event bindings
     D_CTR_RUN(tests_counter_event_counts);

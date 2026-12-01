@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/modules/test/test_counter_tests_tally.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.11.24
 *******************************************************************************/
 #include "./test_counter_tests.h"  // corresponding header
 
@@ -337,8 +337,8 @@ d_tests_test_counter_tally_merge(void)
     D_TEST_REQUIRE(d_test_tally_increment(&from,
                                           D_TESTS_TEST_COUNTER_KEY_FAILED,
                                           4));
-    D_TEST_REQUIRE(d_counter_increment(&from.overflow,
-                                       6));
+    D_TEST_REQUIRE(d_counter_i64_add(&from.overflow,
+                                     6));
 
     D_TEST_REQUIRE(d_test_tally_merge(&into,
                                       &from));

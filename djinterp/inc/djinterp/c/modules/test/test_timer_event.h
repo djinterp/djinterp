@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/c/modules/test/test_timer_event.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.11.24
 *******************************************************************************/
 
 /*
@@ -78,7 +78,9 @@ D_EXTERN_C_BEGIN
  *
  * @note Hand each off with d_timer_event_step and bind it to its own event.
  *       A start while running, or a stop while stopped, does nothing, so an
- *       event that arrives twice does not corrupt the time.
+ *       event that arrives twice does not corrupt the time. Each reads the
+ *       reading its occurrence carries, a uint64_t in nanoseconds, or the
+ *       monotonic clock when the payload is NULL (timer_event.h).
  *
  * @param[out] _start  the binding that starts the timer; `NULL` is ignored.
  * @param[out] _stop   the binding that stops it; `NULL` is ignored.

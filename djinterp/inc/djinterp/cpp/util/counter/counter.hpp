@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/util/counter/counter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.11.24
 *******************************************************************************/
 
 #ifndef DJINTERP_UTIL_COUNTER_COUNTER_HPP
@@ -76,8 +76,9 @@ NS_DJINTERP
 template<typename ValueType = re_std::int64_t>
 class counter
 {
-    static_assert(std::is_arithmetic_v<ValueType>,
-                  "`ValueType` must be an arithmetic type.");
+    static_assert( (std::is_integral_v<ValueType>) &&
+                   (!std::is_same_v<ValueType, bool>),
+                  "`ValueType` must be an integer type, as C's counters' are.");
 
 private:
     using self_type     = counter<ValueType>;
@@ -246,11 +247,11 @@ public:
     // merge
     //   adds `_other`'s movement since its start (its value less its
     // initial value) to this counter, clamping as increment and decrement
-    // do; returns false when clamped. a movement too large for the value
-    // type is held at the type's range first - a rise at max(), a fall at
-    // lowest() - and that is reported too, as the C counter's
-    // d_counter_merge reports it. children are not merged. merging a counter
-    // into itself adds its own movement once.
+    // do; returns false when clamped. the movement is exact, as C's
+    // d_counter_ref_merge has it: one wider than the value type holds - a
+    // signed type's movement can be twice its max() - is applied in steps the
+    // type does hold. children are not merged. merging a counter into itself
+    // adds its own movement once.
     //
     //   Movement, not value: two counters that start at 10 and each count 3
     // merge to 16, which is what one counter counting all 6 would hold.
@@ -262,33 +263,64 @@ public:
         const value_type value   = _other.m_value;
         const value_type initial = _other.m_initial;
 
-        // moved up, or not at all; a rise too large is held at max()
-        if (!(value < initial))
-        {
-            const bool is_exact = increment(distance(initial,
-                                                     value));
+        return apply_movement(*this,
+                              !(value < initial),
+                              movement(initial,
+                                       value));
+    }
 
-            return ( (is_exact) &&
-                     (distance_fits(initial,
-                                    value)) );
+    // unsigned_type
+    //   the unsigned type of the value type's width: it holds any movement.
+    using unsigned_type = std::make_unsigned_t<value_type>;
+
+    // movement
+    //   returns how far `_value` lies from `_initial`, either way, as an
+    // unsigned magnitude: exact for any two values, since unsigned
+    // arithmetic wraps and the true distance is below 2^N.
+    static constexpr unsigned_type movement(
+        value_type _initial,
+        value_type _value
+    ) D_NOEXCEPT
+    {
+        return (_value < _initial)
+            ? static_cast<unsigned_type>(static_cast<unsigned_type>(_initial) -
+                                         static_cast<unsigned_type>(_value))
+            : static_cast<unsigned_type>(static_cast<unsigned_type>(_value) -
+                                         static_cast<unsigned_type>(_initial));
+    }
+
+    // apply_movement
+    //   moves `_target` up (`_is_up`) or down by `_magnitude`, in steps of at
+    // most max(), so that no step overflows the value type; whether every
+    // step applied whole. `_target` is any counter with increment and
+    // decrement: this one, or an atomic counter.
+    template<typename Target>
+    static bool apply_movement(
+        Target&       _target,
+        bool          _is_up,
+        unsigned_type _magnitude
+    ) D_NOEXCEPT
+    {
+        const unsigned_type most     =
+            static_cast<unsigned_type>(std::numeric_limits<value_type>::max());
+        bool                is_exact = true;
+
+        // a signed type's movement can be twice its max(), and one more
+        while (_magnitude > most)
+        {
+            const bool step = (_is_up)
+                ? _target.increment(std::numeric_limits<value_type>::max())
+                : _target.decrement(std::numeric_limits<value_type>::max());
+
+            is_exact    = (step) && (is_exact);
+            _magnitude  = static_cast<unsigned_type>(_magnitude - most);
         }
 
-        // moved down, by a fall the type holds
-        if (distance_fits(value,
-                          initial))
-        {
-            return decrement(distance(value,
-                                      initial));
-        }
+        const bool last = (_is_up)
+            ? _target.increment(static_cast<value_type>(_magnitude))
+            : _target.decrement(static_cast<value_type>(_magnitude));
 
-        // a larger fall is held at lowest(), the largest fall a signed
-        // movement holds, and is exact only when it is that fall
-        const bool is_exact =
-            increment(std::numeric_limits<value_type>::lowest());
-
-        return ( (is_exact) &&
-                 (falls_by_lowest(value,
-                                  initial)) );
+        return (last) && (is_exact);
     }
 
     // distance
@@ -328,19 +360,6 @@ public:
         }
 
         return true;
-    }
-
-    // falls_by_lowest
-    //   whether `_value` lies exactly -lowest() below `_initial`, for a fall
-    // that distance_fits has refused: `_value` is then negative and
-    // `_initial` is not, so neither side of the comparison overflows.
-    static constexpr bool falls_by_lowest(
-        value_type _value,
-        value_type _initial
-    ) D_NOEXCEPT
-    {
-        return ( (_initial - value_type{1}) ==
-                 (_value + std::numeric_limits<value_type>::max()) );
     }
 
     // falls_below

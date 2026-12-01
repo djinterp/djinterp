@@ -8,7 +8,7 @@
 * path:      /src/djinterp/c/util/counter/counter_event.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.11.24
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/counter/counter_event.h"  // corresponding header
 
@@ -66,16 +66,27 @@ d_counter_event_apply(
     {
         case D_COUNTER_EVENT_INCREMENT:
         {
-            (void)d_counter_ref_increment(binding->target,
-                                          binding->amount);
+            (void)d_counter_ref_step(binding->target,
+                                     binding->amount);
 
             break;
         }
 
         case D_COUNTER_EVENT_DECREMENT:
         {
-            (void)d_counter_ref_decrement(binding->target,
-                                          binding->amount);
+            // down by the amount: its magnitude, the other way, so that
+            // INT64_MIN needs no negation
+            if (binding->amount >= 0)
+            {
+                (void)d_counter_ref_sub(binding->target,
+                                        (uint64_t)binding->amount);
+            }
+            else
+            {
+                (void)d_counter_ref_add(
+                    binding->target,
+                    (uint64_t)(-(binding->amount + 1)) + 1u);
+            }
 
             break;
         }
@@ -87,8 +98,8 @@ d_counter_event_apply(
                                        ? *(const int64_t*)_payload
                                        : 0;
 
-            (void)d_counter_ref_increment(binding->target,
-                                          amount);
+            (void)d_counter_ref_step(binding->target,
+                                     amount);
 
             break;
         }

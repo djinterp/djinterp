@@ -4,29 +4,24 @@
 * DTest's suite for its C timer, test_timer.h, and its event tie-in,
 * test_timer_event.h, in the C spec form: the test timer and the span
 * bindings, one block each.
-*   Every test drives its timers from a hand-wound clock, so every time it
-* checks is exact.
+*   Every test drives its timers with readings of its own - the _at forms,
+* and readings the events carry - so every time it checks is exact.
 *
 *
 * path:      /tests/djinterp/c/modules/test/test_timer_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.11.24
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  FIXTURE
-    -------
-    1.  The hand-wound clock
-         1.  dj_tests_test_timer_clock
-         2.  d_tests_test_timer_clock_read
-2.  TESTS
+1.  TESTS
     -----
     1.  The test timer
     2.  Events
-3.  SPEC
+2.  SPEC
     ----
     1.  The provider
 */
@@ -46,39 +41,11 @@ D_EXTERN_C_BEGIN
 
 
 //==============================================================================
-// 1.  FIXTURE
+// 1.  TESTS
 //==============================================================================
 
 
-// 1.1    The hand-wound clock
-//------------------------------------------------------------------------------
-// 1.1.1
-// dj_tests_test_timer_clock
-//   struct: a clock that reads whatever the test last set.
-struct dj_tests_test_timer_clock
-{
-    int64_t now;  // the reading, in nanoseconds
-};
-
-// 1.1.2
-// d_tests_test_timer_clock_read
-//   function: the fn_timer_clock over a struct dj_tests_test_timer_clock.
-D_STATIC_INLINE
-int64_t
-d_tests_test_timer_clock_read(
-    void* _clock
-)
-{
-    return ((const struct dj_tests_test_timer_clock*)_clock)->now;
-}
-
-
-//==============================================================================
-// 2.  TESTS
-//==============================================================================
-
-
-// 2.1    The test timer
+// 1.1    The test timer
 //------------------------------------------------------------------------------
 bool
 d_tests_test_timer_init(void);
@@ -96,7 +63,7 @@ bool
 d_tests_test_timer_null(void);
 
 
-// 2.2    Events
+// 1.2    Events
 //------------------------------------------------------------------------------
 bool
 d_tests_test_timer_event_init(void);
@@ -112,11 +79,11 @@ d_tests_test_timer_event_null(void);
 
 
 //==============================================================================
-// 3.  SPEC
+// 2.  SPEC
 //==============================================================================
 
 
-// 3.1    The provider
+// 2.1    The provider
 //------------------------------------------------------------------------------
 #ifdef DTEST_SPEC_MODE
 
@@ -125,10 +92,10 @@ d_tests_test_timer_event_null(void);
 static const struct dj_test_case_spec d_tests_test_timer_timer_rows[] =
 {
     { "d_tests_test_timer_init",
-      "init and D_TEST_TIMER_INIT: stopped, at zero, on the monotonic clock",
+      "init and D_TEST_TIMER_INIT: stopped, at zero",
       d_tests_test_timer_init },
     { "d_tests_test_timer_start_stop",
-      "intervals accumulate on the timer's clock; a second start is refused",
+      "intervals accumulate at the readings given; a second start refused",
       d_tests_test_timer_start_stop },
     { "d_tests_test_timer_operations",
       "the five operations are timer.h's, on the timer it wraps",

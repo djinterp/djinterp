@@ -3,25 +3,25 @@
 *
 * The counter suite's parity tests. The C++ counter is the C counter's
 * counterpart, not a face over it (the owner's ruling of 2026-11-12), so the two
-* are kept one behaviour by test: a counter<int64_t> and a struct
-* dj_counter (c/util/counter/counter.h), given the same range and the same
-* steps, must hold the same value after every step and report the same cuts.
-*   One difference is by design and is not compared: an unbounded C counter is
-* never at its minimum or maximum, while a default C++ counter, whose range is
-* the whole of int64_t, is at both ends of it. A C counter bounded by that whole
-* range is compared instead, and agrees.
+* are kept one behaviour by test: a counter<std::int64_t> and C's int64_t
+* counter (c/util/counter/counter.h), given the same range and the same steps,
+* must hold the same value after every step, sit at the same ends, and report
+* the same cuts. A default C++ counter, whose range is the whole of int64_t,
+* is compared with both C forms: the unbounded struct dj_counter_i64, held
+* only by int64_t's limits, and a struct dj_counter_i64_bounded bounded by
+* that whole range; every other range with the bounded one.
 *
 *
 * path:      /tests/djinterp/cpp/util/counter/counter_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.11.24
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t
 // djinterp
 #include "counter_tests.hpp"  // the suite's declarations
-#include "../../../../../inc/djinterp/c/util/counter/counter.h"  // dj_counter
+#include "../../../../../inc/djinterp/c/util/counter/counter.h"  // dj_counter_i64
 
 
 NS_DJINTERP
@@ -56,9 +56,9 @@ const std::size_t k_parity_value_count =
     (sizeof(k_parity_values) / sizeof(k_parity_values[0]));
 
 // parity_range
-//   struct: one range both counters are held in. `is_bounded` false is the C
-// counter with no bounds, set by d_counter_init, against a default-ranged C++
-// counter; `lower` and `upper` are then the whole of int64_t.
+//   struct: one range both counters are held in. `is_bounded` false is C's
+// unbounded counter against a default-ranged C++ counter; `lower` and `upper`
+// are then the whole of int64_t.
 struct parity_range
 {
     int64_t lower;
@@ -87,13 +87,85 @@ const parity_range k_parity_ranges[] =
 const std::size_t k_parity_range_count =
     (sizeof(k_parity_ranges) / sizeof(k_parity_ranges[0]));
 
+// parity_c
+//   struct: the C counter of a pair: unbounded or bounded, as the range has
+// it.
+struct parity_c
+{
+    struct dj_counter_i64         loose;       // when not bounded
+    struct dj_counter_i64_bounded held;        // when bounded
+    bool                          is_bounded;  // which of the two
+};
+
 // parity_pair
 //   struct: the two counters under comparison, built alike.
 struct parity_pair
 {
-    DCtr              cpp;
-    struct dj_counter c;
+    DCtr     cpp;
+    parity_c c;
 };
+
+// c_ref
+//   function: the C counter, as any counter.
+struct dj_counter_ref
+c_ref(
+    parity_c& _c
+)
+{
+    return (_c.is_bounded) ? d_counter_i64_bounded_ref(&_c.held)
+                           : d_counter_i64_ref(&_c.loose);
+}
+
+// c_value
+//   function: the C counter's value.
+std::int64_t
+c_value(
+    const parity_c& _c
+)
+{
+    return (_c.is_bounded) ? d_counter_i64_bounded_value(&_c.held)
+                           : d_counter_i64_value(&_c.loose);
+}
+
+// c_at_min / c_at_max
+//   function: whether the C counter sits at its lower or upper end.
+bool
+c_at_min(
+    const parity_c& _c
+)
+{
+    return (_c.is_bounded) ? d_counter_i64_bounded_at_min(&_c.held)
+                           : d_counter_i64_at_min(&_c.loose);
+}
+
+bool
+c_at_max(
+    const parity_c& _c
+)
+{
+    return (_c.is_bounded) ? d_counter_i64_bounded_at_max(&_c.held)
+                           : d_counter_i64_at_max(&_c.loose);
+}
+
+// c_step
+//   function: C's increment (`_is_decrement` false) or decrement by a signed
+// amount, as the C++ counter takes one: by its magnitude, the way its sign and
+// the operation give.
+bool
+c_step(
+    parity_c&    _c,
+    bool         _is_decrement,
+    std::int64_t _amount
+)
+{
+    const bool          is_up     = ( (_amount >= 0) != _is_decrement );
+    const std::uint64_t magnitude =
+        (_amount >= 0) ? static_cast<std::uint64_t>(_amount)
+                       : static_cast<std::uint64_t>(-(_amount + 1)) + 1u;
+
+    return (is_up) ? d_counter_ref_add(c_ref(_c), magnitude)
+                   : d_counter_ref_sub(c_ref(_c), magnitude);
+}
 
 // parity_make
 //   function: sets both counters at `_initial` in `_range`. Returns false
@@ -110,23 +182,20 @@ parity_make(
                      _range.lower,
                      _range.upper);
 
+    _pair.c.is_bounded = _range.is_bounded;
+
     if (!_range.is_bounded)
     {
-        d_counter_init(&_pair.c,
-                       _initial);
+        d_counter_i64_init(&_pair.c.loose,
+                           _initial);
 
         return true;
     }
 
-    const struct dj_interval_imax bounds =
-        d_interval_imax_make(static_cast<dj_math_imax>(_range.lower),
-                             static_cast<dj_math_imax>(_range.upper),
-                             D_INTERVAL_CLOSED,
-                             0);
-
-    return d_counter_init_bounded(&_pair.c,
-                                  _initial,
-                                  &bounds);
+    return d_counter_i64_bounded_init(&_pair.c.held,
+                                      _initial,
+                                      _range.lower,
+                                      _range.upper);
 }
 
 // parity_step
@@ -142,34 +211,25 @@ parity_step(
     const bool cpp_exact = (_is_decrement)
                                ? _pair.cpp.decrement(_amount)
                                : _pair.cpp.increment(_amount);
-    const bool c_exact   = (_is_decrement)
-                               ? d_counter_decrement(&_pair.c, _amount)
-                               : d_counter_increment(&_pair.c, _amount);
+    const bool c_exact   = c_step(_pair.c, _is_decrement, _amount);
 
     return (cpp_exact == c_exact);
 }
 
 // parity_same
-//   function: whether the two counters hold the same value and, where the C
-// counter is bounded, sit at the same ends.
+//   function: whether the two counters hold the same value and sit at the
+// same ends.
 bool
 parity_same(
     const parity_pair&  _pair,
     const parity_range& _range
 )
 {
-    if (_pair.cpp.value() != d_counter_value(&_pair.c))
-    {
-        return false;
-    }
+    (void)_range;
 
-    if (!_range.is_bounded)
-    {
-        return true;
-    }
-
-    return ( (_pair.cpp.at_min() == d_counter_at_min(&_pair.c)) &&
-             (_pair.cpp.at_max() == d_counter_at_max(&_pair.c)) );
+    return ( (_pair.cpp.value() == c_value(_pair.c))   &&
+             (_pair.cpp.at_min() == c_at_min(_pair.c)) &&
+             (_pair.cpp.at_max() == c_at_max(_pair.c)) );
 }
 
 // parity_report
@@ -190,7 +250,7 @@ parity_report(
                 (_range.is_bounded) ? "" : " (C unbounded)",
                 static_cast<long long>(_initial),
                 static_cast<long long>(_pair.cpp.value()),
-                static_cast<long long>(d_counter_value(&_pair.c)));
+                static_cast<long long>(c_value(_pair.c)));
 
     return;
 }
@@ -269,11 +329,12 @@ parity_merge_one(
 
     const bool shared_exact = shared.merge(source.cpp);
     const bool cpp_exact    = dest.cpp.merge(source.cpp);
-    const bool c_exact      = d_counter_merge(&dest.c, &source.c);
+    const bool c_exact      = d_counter_ref_merge(c_ref(dest.c),
+                                                  c_ref(source.c));
 
-    if ( (cpp_exact != c_exact)                        ||
-         (shared_exact != c_exact)                     ||
-         (shared.value() != d_counter_value(&dest.c))  ||
+    if ( (cpp_exact != c_exact)                 ||
+         (shared_exact != c_exact)              ||
+         (shared.value() != c_value(dest.c))    ||
          (!parity_same(dest, _range)) )
     {
         parity_report("merge", _range, _start, dest);
@@ -305,7 +366,8 @@ parity_merge_self(
     parity_step_by(self, _step);
 
     const bool cpp_exact = self.cpp.merge(self.cpp);
-    const bool c_exact   = d_counter_merge(&self.c, &self.c);
+    const bool c_exact   = d_counter_ref_merge(c_ref(self.c),
+                                               c_ref(self.c));
 
     if ( (cpp_exact != c_exact) ||
          (!parity_same(self, _range)) )
@@ -317,6 +379,125 @@ parity_merge_self(
 
     return true;
 }
+
+// parity_width
+//   function: one integer width's parity: a counter<T> and C's counter of
+// that type, each started at every value of `_starts` and stepped by every
+// amount of `_amounts` either way, hold the same value, sit at the same ends,
+// and report the same cut. `Ops` gives the C type's functions.
+template<typename T, typename Ops>
+bool
+parity_width(
+    const char* _name
+)
+{
+    const T lo = std::numeric_limits<T>::lowest();
+    const T hi = std::numeric_limits<T>::max();
+    const T values[] =
+    {
+        lo,
+        static_cast<T>(lo + 1),
+        static_cast<T>(0),
+        static_cast<T>(1),
+        static_cast<T>(7),
+        static_cast<T>(hi - 1),
+        hi
+    };
+    const std::size_t count = sizeof(values) / sizeof(values[0]);
+    std::size_t       s     = 0;
+
+    for (s = 0; s < count; ++s)
+    {
+        std::size_t a = 0;
+
+        for (a = 0; a < (2u * count); ++a)
+        {
+            const bool          is_down = (a >= count);
+            const T             amount  = values[a % count];
+            counter<T>          cpp(values[s], lo, hi);
+            typename Ops::type  c;
+            bool                cpp_exact;
+            bool                c_exact;
+
+            Ops::init(&c, values[s]);
+
+            cpp_exact = (is_down) ? cpp.decrement(amount)
+                                  : cpp.increment(amount);
+            c_exact   = Ops::step(&c, is_down, amount);
+
+            if ( (cpp_exact != c_exact)                  ||
+                 (cpp.value() != Ops::value(&c))         ||
+                 (cpp.at_min() != Ops::at_min(&c))       ||
+                 (cpp.at_max() != Ops::at_max(&c)) )
+            {
+                std::printf("    [parity] %s: start %lld, %s %lld: "
+                            "C++ %lld (%d), C %lld (%d)\n",
+                            _name,
+                            static_cast<long long>(values[s]),
+                            (is_down) ? "decrement" : "increment",
+                            static_cast<long long>(amount),
+                            static_cast<long long>(cpp.value()),
+                            static_cast<int>(cpp_exact),
+                            static_cast<long long>(Ops::value(&c)),
+                            static_cast<int>(c_exact));
+
+                return false;
+            }
+        }
+    }
+
+    return true;
+}
+
+// D_INTERNAL_PARITY_OPS
+//   macro: the Ops of one C counter type, for parity_width: a signed amount
+// moves it by its magnitude, the way its sign and the operation give.
+#define D_INTERNAL_PARITY_OPS(SFX, T, U)                                      \
+    struct parity_ops_##SFX                                                   \
+    {                                                                         \
+        using type = struct dj_counter_##SFX;                                 \
+                                                                              \
+        static void init(type* _c, T _v)                                      \
+        {                                                                     \
+            d_counter_##SFX##_init(_c, _v);                                   \
+        }                                                                     \
+                                                                              \
+        static bool step(type* _c, bool _is_down, T _amount)                  \
+        {                                                                     \
+            const bool is_negative = (_amount < T(0));                        \
+            const bool is_up       = (is_negative == _is_down);               \
+            const U    magnitude   = (is_negative)                            \
+                ? static_cast<U>(U(0) - static_cast<U>(_amount))              \
+                : static_cast<U>(_amount);                                    \
+                                                                              \
+            return (is_up) ? d_counter_##SFX##_add(_c, magnitude)             \
+                           : d_counter_##SFX##_sub(_c, magnitude);            \
+        }                                                                     \
+                                                                              \
+        static T value(const type* _c)                                        \
+        {                                                                     \
+            return d_counter_##SFX##_value(_c);                               \
+        }                                                                     \
+                                                                              \
+        static bool at_min(const type* _c)                                    \
+        {                                                                     \
+            return d_counter_##SFX##_at_min(_c);                              \
+        }                                                                     \
+                                                                              \
+        static bool at_max(const type* _c)                                    \
+        {                                                                     \
+            return d_counter_##SFX##_at_max(_c);                              \
+        }                                                                     \
+    };
+
+D_INTERNAL_PARITY_OPS(u8,  std::uint8_t,  std::uint8_t)
+D_INTERNAL_PARITY_OPS(i8,  std::int8_t,   std::uint8_t)
+D_INTERNAL_PARITY_OPS(u16, std::uint16_t, std::uint16_t)
+D_INTERNAL_PARITY_OPS(i16, std::int16_t,  std::uint16_t)
+D_INTERNAL_PARITY_OPS(u32, std::uint32_t, std::uint32_t)
+D_INTERNAL_PARITY_OPS(i32, std::int32_t,  std::uint32_t)
+D_INTERNAL_PARITY_OPS(u64, std::uint64_t, std::uint64_t)
+D_INTERNAL_PARITY_OPS(i64, std::int64_t,  std::uint64_t)
 
 }  // namespace
 
@@ -457,18 +638,45 @@ bool tests_counter_parity_compare_reset()
             D_CTR_CHECK(parity_make(right, whole, k_parity_values[b]));
 
             D_CTR_CHECK(left.cpp.compare(right.cpp) ==
-                        d_counter_compare(&left.c, &right.c));
+                        d_counter_i64_bounded_compare(&left.c.held,
+                                                      &right.c.held));
 
             // a step, then a reset
             (void)parity_step(left, false, k_parity_values[b]);
 
             left.cpp.reset();
-            d_counter_reset(&left.c);
+            d_counter_ref_reset(c_ref(left.c));
 
             D_CTR_CHECK(left.cpp.value() == k_parity_values[a]);
-            D_CTR_CHECK(d_counter_value(&left.c) == k_parity_values[a]);
+            D_CTR_CHECK(c_value(left.c) == k_parity_values[a]);
         }
     }
+
+    return true;
+}
+
+
+/*
+tests_counter_parity_widths
+  Every integer width, against C's counter of the same type.
+  Tests the following:
+  - counter<T> for each of the eight integer types C's counters count in,
+    started at each end, next to each end, and at a few values between,
+    and stepped either way by any of those amounts, holds the value C's
+    counter holds, sits at the same ends, and reports the same cut
+  - a signed type's lowest() as an amount moves either counter by its
+    magnitude without overflow
+*/
+bool tests_counter_parity_widths()
+{
+    D_CTR_CHECK((parity_width<std::uint8_t,  parity_ops_u8>("u8")));
+    D_CTR_CHECK((parity_width<std::int8_t,   parity_ops_i8>("i8")));
+    D_CTR_CHECK((parity_width<std::uint16_t, parity_ops_u16>("u16")));
+    D_CTR_CHECK((parity_width<std::int16_t,  parity_ops_i16>("i16")));
+    D_CTR_CHECK((parity_width<std::uint32_t, parity_ops_u32>("u32")));
+    D_CTR_CHECK((parity_width<std::int32_t,  parity_ops_i32>("i32")));
+    D_CTR_CHECK((parity_width<std::uint64_t, parity_ops_u64>("u64")));
+    D_CTR_CHECK((parity_width<std::int64_t,  parity_ops_i64>("i64")));
 
     return true;
 }

@@ -8,9 +8,16 @@
 * path:      /tests/djinterp/c/modules/test/test_counter_tests_counter.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.11.24
 *******************************************************************************/
 #include "./test_counter_tests.h"  // corresponding header
+
+
+// D_INTERNAL_TESTS_HAS_FLOOR
+//   macro: whether a test counter is held at or above zero: its lower bound
+// is zero rather than INT64_MIN.
+#define D_INTERNAL_TESTS_HAS_FLOOR(_counter)                                  \
+    (d_counter_i64_bounded_lower(&(_counter).counter) == 0)
 
 
 /*
@@ -53,7 +60,7 @@ d_tests_test_counter_init
   Tests the following:
   - init sets it at 0 with the knobs' step and floor, as
     D_TEST_COUNTER_INIT does
-  - init_with takes a step and a floor; the floor is [0, max]
+  - init_with takes a step and a floor; the floor is [0, INT64_MAX]
   - init_with NULL options is init
   - init_with refuses a step of 0 and leaves the counter as it was
 */
@@ -71,17 +78,18 @@ d_tests_test_counter_init(void)
     d_test_counter_init(&counter);
     D_TEST_REQUIRE(d_test_counter_value(&counter) == 0);
     D_TEST_REQUIRE(d_test_counter_step(&counter) == knobs.step);
-    D_TEST_REQUIRE(counter.counter.has_bounds == knobs.has_floor);
+    D_TEST_REQUIRE(D_INTERNAL_TESTS_HAS_FLOOR(counter) == knobs.has_floor);
     D_TEST_REQUIRE(from.step == counter.step);
     D_TEST_REQUIRE(from.counter.value == counter.counter.value);
-    D_TEST_REQUIRE(from.counter.has_bounds == counter.counter.has_bounds);
+    D_TEST_REQUIRE(D_INTERNAL_TESTS_HAS_FLOOR(from) ==
+                   D_INTERNAL_TESTS_HAS_FLOOR(counter));
 
     D_TEST_REQUIRE(d_test_counter_init_with(&counter,
                                             &custom));
     D_TEST_REQUIRE(d_test_counter_step(&counter) == 3);
-    D_TEST_REQUIRE(counter.counter.has_bounds);
-    D_TEST_REQUIRE(counter.counter.bounds.lower == 0);
-    D_TEST_REQUIRE(counter.counter.bounds.upper == D_MATH_IMAX_MAX);
+    D_TEST_REQUIRE(D_INTERNAL_TESTS_HAS_FLOOR(counter));
+    D_TEST_REQUIRE(d_counter_i64_bounded_upper(&counter.counter) ==
+                   INT64_MAX);
 
     D_TEST_REQUIRE(!d_test_counter_init_with(&counter,
                                              &zero));
@@ -90,7 +98,7 @@ d_tests_test_counter_init(void)
     D_TEST_REQUIRE(d_test_counter_init_with(&counter,
                                             NULL));
     D_TEST_REQUIRE(d_test_counter_step(&counter) == knobs.step);
-    D_TEST_REQUIRE(counter.counter.has_bounds == knobs.has_floor);
+    D_TEST_REQUIRE(D_INTERNAL_TESTS_HAS_FLOOR(counter) == knobs.has_floor);
 
     return true;
 }
@@ -182,8 +190,8 @@ d_tests_test_counter_operations(void)
     D_TEST_REQUIRE(d_test_counter_step(&a) == 5);
 
     D_TEST_REQUIRE(d_test_counter_as_counter(&a) == &a.counter);
-    D_TEST_REQUIRE(d_counter_increment(d_test_counter_as_counter(&a),
-                                       4));
+    D_TEST_REQUIRE(d_counter_i64_bounded_add(d_test_counter_as_counter(&a),
+                                             4));
     D_TEST_REQUIRE(d_test_counter_value(&a) == 4);
 
     return true;
@@ -194,7 +202,8 @@ d_tests_test_counter_null
   Every function, given NULL.
   Tests the following:
   - the operations return false, and init and reset do nothing
-  - the queries answer 0, and as_counter NULL
+  - the queries answer 0, compare takes NULL as a counter at 0, and
+    as_counter answers NULL
 */
 bool
 d_tests_test_counter_null(void)
@@ -219,8 +228,13 @@ d_tests_test_counter_null(void)
     D_TEST_REQUIRE(d_test_counter_step(NULL) == 0);
     D_TEST_REQUIRE(d_test_counter_compare(NULL,
                                           NULL) == 0);
+    // NULL compares as a counter at 0, as counter.h's compare has it
     D_TEST_REQUIRE(d_test_counter_compare(NULL,
-                                          &counter) == -1);
+                                          &counter) == 0);
+    D_TEST_REQUIRE(d_test_counter_record(&counter));
+    D_TEST_REQUIRE(d_test_counter_compare(NULL,
+                                          &counter) ==
+                   ((d_test_counter_value(&counter) > 0) ? -1 : 1));
     D_TEST_REQUIRE(d_test_counter_as_counter(NULL) == NULL);
 
     return true;

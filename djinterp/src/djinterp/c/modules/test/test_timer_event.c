@@ -7,7 +7,7 @@
 * path:      /src/djinterp/c/modules/test/test_timer_event.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.11.24
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/modules/test/test_timer_event.h"  // corresponding header
 
@@ -25,7 +25,7 @@ d_test_timer_event_init(
 )
 {
     const struct dj_timer_ref target =
-        d_timer_ref(d_test_timer_as_timer(_timer));
+        d_timer_ns64_ref(d_test_timer_as_timer(_timer));
 
     d_timer_event_init(_start,
                        target,

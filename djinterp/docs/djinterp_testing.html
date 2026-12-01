@@ -1870,12 +1870,14 @@ only through the tie-in modules below.</p>
 <code>test_timer.h</code>):</p>
 <ul>
 <li><code>struct dj_test_counter</code> is
-<code>{ counter, step }</code>: a <code>struct dj_counter</code> and
-what one occurrence moves it by. <code>d_test_counter_init</code> /
-<code>_init_with</code>, <code>_record</code> (one occurrence, one
-step), the five operations (<code>_increment</code>,
-<code>_decrement</code>, <code>_compare</code>, <code>_merge</code>,
-<code>_reset</code>), <code>_value</code>, <code>_step</code> and
+<code>{ counter, step }</code>: a
+<code>struct dj_counter_i64_bounded</code> (a floor is a lower bound of
+zero) and what one occurrence moves it by.
+<code>d_test_counter_init</code> / <code>_init_with</code>,
+<code>_record</code> (one occurrence, one step), the five operations
+(<code>_increment</code>, <code>_decrement</code>,
+<code>_compare</code>, <code>_merge</code>, <code>_reset</code>),
+<code>_value</code>, <code>_step</code> and
 <code>_as_counter</code>.</li>
 <li><code>struct dj_test_tally</code> keeps up to
 <code>D_TEST_TALLY_CAPACITY</code> test counters by
@@ -1884,8 +1886,9 @@ step), the five operations (<code>_increment</code>,
 <code>_record</code>, <code>_increment</code>, <code>_count</code>,
 <code>_overflow</code>, <code>_reset</code>, <code>_merge</code>,
 <code>_clear</code>. A zero-filled tally is usable.</li>
-<li><code>struct dj_test_timer</code> is <code>{ timer }</code> with the
-timer's operations and <code>d_test_timer_elapsed_ms</code>.</li>
+<li><code>struct dj_test_timer</code> is <code>{ timer }</code>, a
+<code>struct dj_timer_ns64</code>, with the timer's operations, their
+<code>_at</code> forms, and <code>d_test_timer_elapsed_ms</code>.</li>
 </ul>
 <p><strong>C++</strong> (<code>cpp/modules/test/test_counter.hpp</code>,
 C++17 and up; <code>test_timer.hpp</code>, C++11 and up):</p>
@@ -1952,15 +1955,20 @@ type</td>
 </tr>
 </tbody>
 </table>
-<p>The C tie-ins work on every kind of counter or timer through one
-interface: <code>counter.h</code> and <code>timer.h</code> define a
-table of operations (<code>struct dj_counter_vtable</code>,
-<code>struct dj_timer_vtable</code>) and a reference that pairs one with
-a counter or timer (<code>struct dj_counter_ref</code>,
-<code>struct dj_timer_ref</code>); <code>d_counter_ref</code>,
-<code>d_counter_atomic_ref</code>, <code>d_counter_mutex_ref</code> and
-the timer three make them, and the <code>d_counter_ref_*</code> /
-<code>d_timer_ref_*</code> functions use them.</p>
+<p>The C tie-ins work on every counter or timer, of any type and kind,
+through one interface: <code>counter.h</code> and <code>timer.h</code>
+define a table of operations per kind
+(<code>struct dj_counter_ops</code>, <code>struct dj_timer_ops</code>)
+and a reference that pairs one with a counter or timer and its type
+(<code>struct dj_counter_ref</code>, <code>struct dj_timer_ref</code>);
+each type's <code>_ref</code> function makes one
+(<code>d_counter_u32_ref</code>,
+<code>d_counter_atomic_i64_bounded_ref</code>,
+<code>d_timer_ns64_ref</code>, <code>d_timer_mutex_us32_ref</code> and
+the rest), and the <code>d_counter_ref_*</code> /
+<code>d_timer_ref_*</code> functions use them. A timer event's start and
+stop take the reading the occurrence carries, or the width's default
+clock.</p>
 <div class="sourceCode" id="cb21"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> dj_test_tally_event failures<span class="op">;</span></span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>d_test_tally_event_init<span class="op">(&amp;</span>failures<span class="op">,</span></span>

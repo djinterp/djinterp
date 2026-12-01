@@ -43,8 +43,8 @@
 *
 *   So the kernel takes the rows as caller-provided storage - the pattern
 * step C fixed for the child arrays, and which dj_pack_sink, d_archive_extract
-* and dj_counter already use - with borrowed const char* keys and values.  A
-* miss returns the empty string rather than null, which is what a
+* and counter.h's counters already use - with borrowed const char* keys and
+* values.  A miss returns the empty string rather than null, which is what a
 * value-initialised std::string is, so the two languages agree about the miss
 * case without either one special-casing it.
 *

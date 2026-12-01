@@ -104,9 +104,9 @@
 * =======================
 *   The listener array is borrowed, never owned, never grown - the pattern
 * step C made binding for this half of the relay, and which dj_pack_sink,
-* d_archive_extract and dj_counter already use.  d_test_dispatch_on returns
-* full rather than reallocating.  A suite's listener count is a property of
-* the suite, which is written down, so the bound is knowable.
+* d_archive_extract and counter.h's counters already use.  d_test_dispatch_on
+* returns full rather than reallocating.  A suite's listener count is a
+* property of the suite, which is written down, so the bound is knowable.
 *
 *
 * DISPATCH ORDER IS BIND ORDER, AND IS RECORDED

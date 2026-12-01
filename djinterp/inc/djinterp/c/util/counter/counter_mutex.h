@@ -1,43 +1,44 @@
 /*******************************************************************************
 * djinterp [c][utility]                                          counter_mutex.h
 *
-* The generic counter, safe to share between threads: counter.h's counter
-* behind a mutex. Every function is counter.h's, function for function, taken
-* under the lock, so the two forms cannot drift.
-*   counter_atomic.h is the lock-free form, and the one to reach for first. A
-* mutex costs a lock per step but needs no 64-bit atomic, so this form exists
-* wherever dmutex.h does - ISO strict C++98 included - and a caller that
-* must hold a counter still across several steps can do so with snapshot.
-*
+* The guarded counters: counter.h's counters, of every type and both forms,
+* each behind a mutex. Every function takes the lock, calls counter.h's
+* function of the same name on the guarded counter, and lets the lock go, so
+* the two kinds cannot drift.
+*   counter_atomic.h is the lock-free kind, and the one to reach for first. A
+* mutex costs a lock per step but needs no atomic of the type's width, so this
+* kind has every type wherever dmutex.h exists; and a caller that must hold a
+* counter still across several steps can take a snapshot under one lock.
 *   Set up, then share; stop sharing, then destroy. init creates the mutex and
 * can fail; destroy releases it. Neither is thread-safe.
 *
 * MERGING TWO SHARED COUNTERS
 * ---------------------------
-*   Merge reads its source under the source's lock and adds to its destination
-* under the destination's, one lock at a time, so two threads merging two
-* counters into each other cannot deadlock.
+*   A merge reads its source under the source's lock and adds to its
+* destination under the destination's, one lock at a time, so two threads
+* merging two counters into each other cannot deadlock, and a counter merged
+* into itself adds its movement once.
 *
 * HOW TO USE
 * ----------
 *   Set it up, use it from any thread, and destroy it; setting up creates the
 * lock and can fail.
 *
-*     struct dj_counter_mutex hits;
+*     struct dj_counter_mutex_i64 balance;
 *
-*     if (d_counter_mutex_init(&hits, 0))
+*     if (d_counter_mutex_i64_init(&balance, 0))
 *     {
-*         d_counter_mutex_increment(&hits, 1);
-*         d_counter_mutex_destroy(&hits);
+*         d_counter_mutex_i64_sub(&balance, 25);   // from any thread
+*         d_counter_mutex_i64_destroy(&balance);
 *     }
 *
-*   d_counter_mutex_snapshot copies it into a plain counter; d_counter_mutex_ref
-* makes it any counter.
+*   d_counter_mutex_<t>_snapshot copies it into a plain counter;
+* d_counter_mutex_<t>_ref makes it any counter.
 *
 * OPTIONS
 * -------
-*   The start and the bounds, given at init (d_counter_mutex_init,
-* d_counter_mutex_init_bounded).
+*   A counter's type, chosen by the struct; a bounded counter's range, given
+* once to its init.
 *
 * CONFIGURATION
 * -------------
@@ -47,7 +48,7 @@
 * path:      /inc/djinterp/c/util/counter/counter_mutex.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.11.24
 *******************************************************************************/
 
 /*
@@ -55,25 +56,24 @@ TABLE OF CONTENTS
 =================
 1.  TYPES
     -----
-    1.  The guarded counter
-         1.  dj_counter_mutex
-2.  OPERATIONS
-    ----------
-    1.  Lifetime
-    2.  The five operations
-    3.  Queries
-    4.  Any counter
+    1.  The unbounded guarded counters
+    2.  The bounded guarded counters
+    3.  The kind's tables
+2.  THE TYPED FUNCTIONS
+    -------------------
+    1.  Unbounded
+    2.  Bounded
 */
 
 #ifndef DJINTERP_C_UTIL_COUNTER_MUTEX_H
 #define DJINTERP_C_UTIL_COUNTER_MUTEX_H 1
 
 // djinterp
-#include "../../djinterp.h"  // framework root
+#include "../../djinterp.h"     // framework root
 #include "../../sync/dmutex.h"  // dj_mutex_t
-#include "./counter.h"          // dj_counter
+#include "./counter.h"          // the counters, D_COUNTER_TYPES
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int64_t
+#include "../../../../re_std/c/cstdint/dstdint.h"  // int8_t to uint64_t
 
 
 D_EXTERN_C_BEGIN
@@ -82,239 +82,266 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  TYPES
 //==============================================================================
+//   A guarded counter is counter.h's counter, the mutex that guards it, and
+// whether that mutex was created. Touch `counter` only through the functions
+// below once the counter is shared.
 
 
-// 1.1    The guarded counter
+// 1.1    The unbounded guarded counters
 //------------------------------------------------------------------------------
-// 1.1.1
-// dj_counter_mutex
-//   struct: a counter and the mutex that guards it. Touch `counter` only
-// through the functions below once the counter is shared.
-struct dj_counter_mutex
+struct dj_counter_mutex_u8
 {
-    struct dj_counter counter;  // the guarded counter
-    dj_mutex_t        lock;     // held for every operation
-    bool              ready;    // whether `lock` was created
+    struct dj_counter_u8  counter;  // the guarded counter
+    dj_mutex_t            lock;     // held for every operation
+    bool                  ready;    // whether `lock` was created
 };
 
+struct dj_counter_mutex_i8
+{
+    struct dj_counter_i8  counter;
+    dj_mutex_t            lock;
+    bool                  ready;
+};
+
+struct dj_counter_mutex_u16
+{
+    struct dj_counter_u16 counter;
+    dj_mutex_t            lock;
+    bool                  ready;
+};
+
+struct dj_counter_mutex_i16
+{
+    struct dj_counter_i16 counter;
+    dj_mutex_t            lock;
+    bool                  ready;
+};
+
+struct dj_counter_mutex_u32
+{
+    struct dj_counter_u32 counter;
+    dj_mutex_t            lock;
+    bool                  ready;
+};
+
+struct dj_counter_mutex_i32
+{
+    struct dj_counter_i32 counter;
+    dj_mutex_t            lock;
+    bool                  ready;
+};
+
+struct dj_counter_mutex_u64
+{
+    struct dj_counter_u64 counter;
+    dj_mutex_t            lock;
+    bool                  ready;
+};
+
+struct dj_counter_mutex_i64
+{
+    struct dj_counter_i64 counter;
+    dj_mutex_t            lock;
+    bool                  ready;
+};
+
+// 1.2    The bounded guarded counters
+//------------------------------------------------------------------------------
+struct dj_counter_mutex_u8_bounded
+{
+    struct dj_counter_u8_bounded  counter;
+    dj_mutex_t                    lock;
+    bool                          ready;
+};
+
+struct dj_counter_mutex_i8_bounded
+{
+    struct dj_counter_i8_bounded  counter;
+    dj_mutex_t                    lock;
+    bool                          ready;
+};
+
+struct dj_counter_mutex_u16_bounded
+{
+    struct dj_counter_u16_bounded counter;
+    dj_mutex_t                    lock;
+    bool                          ready;
+};
+
+struct dj_counter_mutex_i16_bounded
+{
+    struct dj_counter_i16_bounded counter;
+    dj_mutex_t                    lock;
+    bool                          ready;
+};
+
+struct dj_counter_mutex_u32_bounded
+{
+    struct dj_counter_u32_bounded counter;
+    dj_mutex_t                    lock;
+    bool                          ready;
+};
+
+struct dj_counter_mutex_i32_bounded
+{
+    struct dj_counter_i32_bounded counter;
+    dj_mutex_t                    lock;
+    bool                          ready;
+};
+
+struct dj_counter_mutex_u64_bounded
+{
+    struct dj_counter_u64_bounded counter;
+    dj_mutex_t                    lock;
+    bool                          ready;
+};
+
+struct dj_counter_mutex_i64_bounded
+{
+    struct dj_counter_i64_bounded counter;
+    dj_mutex_t                    lock;
+    bool                          ready;
+};
+
+// 1.3    The kind's tables (counter_mutex.c)
+//------------------------------------------------------------------------------
+// d_counter_mutex_ops
+//   constant: the unbounded guarded counters' operations.
+extern const struct dj_counter_ops d_counter_mutex_ops;
+
+// d_counter_mutex_bounded_ops
+//   constant: the bounded guarded counters' operations.
+extern const struct dj_counter_ops d_counter_mutex_bounded_ops;
+
 
 //==============================================================================
-// 2.  OPERATIONS
+// 2.  THE TYPED FUNCTIONS (counter_mutex.c)
 //==============================================================================
-// counter.h's contracts, function for function. A counter whose init failed,
-// or that was destroyed, is not ready: operations on it do nothing and report
-// failure, and queries answer as for NULL.
+//   Declared from D_COUNTER_TYPES, for each type <t>. counter.h's contracts,
+// function for function: NULL is accepted everywhere, an operation on NULL
+// does nothing and fails, and a query answers as a zero-filled counter would.
+// A counter whose init failed, or that was destroyed, is not ready, and is
+// treated as NULL. init and destroy are not thread-safe; every other function
+// is.
 
 
-// 2.1    Lifetime
+// 2.1    Unbounded
 //------------------------------------------------------------------------------
-// None is thread-safe: a counter is set up before it is shared, and destroyed
-// after it no longer is.
-/**
- * @brief Sets up a guarded counter at `_initial` with no bounds.
- *
- * @param[out] _counter  the counter to set up.
- * @param[in]  _initial  the start.
- * @return `true` when ready; `false` when `_counter` is `NULL` or the mutex
- *         could not be created.
- * @post On success the counter must be released with
- *       d_counter_mutex_destroy.
- */
-bool
-d_counter_mutex_init(
-    struct dj_counter_mutex* _counter,
-    int64_t                  _initial
-);
+//   d_counter_mutex_<t>_init(counter, initial)  set at `initial`, and create
+//                                               the lock; false when it could
+//                                               not be created
+//   d_counter_mutex_<t>_destroy(counter)        release the lock
+//   d_counter_mutex_<t>_add, _sub, _reset, _value, _delta, _compare, _at_min,
+//   _at_max                                     counter.h's, under the lock
+//   d_counter_mutex_<t>_merge(counter, source)  a guarded source's movement
+//   d_counter_mutex_<t>_merge_bounded(counter, source)
+//                                               a bounded guarded one's
+//   d_counter_mutex_<t>_merge_counter(counter, source)
+//                                               a plain counter's
+//   d_counter_mutex_<t>_snapshot(counter, out)  a plain copy, under one lock;
+//                                               false, and a zero-filled
+//                                               copy, for NULL
+//   d_counter_mutex_<t>_ref(counter)            any-counter reference
+#define D_INTERNAL_COUNTER_MUTEX_DECLARE_UNBOUNDED(SFX, T, U, TYPE, CLASS)    \
+                                                                              \
+bool    d_counter_mutex_##SFX##_init(struct dj_counter_mutex_##SFX* _counter, \
+                                     T _initial);                             \
+void    d_counter_mutex_##SFX##_destroy(                                      \
+            struct dj_counter_mutex_##SFX* _counter);                         \
+bool    d_counter_mutex_##SFX##_add(struct dj_counter_mutex_##SFX* _counter,  \
+                                    U _amount);                               \
+bool    d_counter_mutex_##SFX##_sub(struct dj_counter_mutex_##SFX* _counter,  \
+                                    U _amount);                               \
+bool    d_counter_mutex_##SFX##_merge(                                        \
+            struct dj_counter_mutex_##SFX*       _destination,                \
+            const struct dj_counter_mutex_##SFX* _source);                    \
+bool    d_counter_mutex_##SFX##_merge_bounded(                                \
+            struct dj_counter_mutex_##SFX*                 _destination,      \
+            const struct dj_counter_mutex_##SFX##_bounded* _source);          \
+bool    d_counter_mutex_##SFX##_merge_counter(                                \
+            struct dj_counter_mutex_##SFX* _destination,                      \
+            const struct dj_counter_##SFX* _source);                          \
+void    d_counter_mutex_##SFX##_reset(                                        \
+            struct dj_counter_mutex_##SFX* _counter);                         \
+T       d_counter_mutex_##SFX##_value(                                        \
+            const struct dj_counter_mutex_##SFX* _counter);                   \
+int64_t d_counter_mutex_##SFX##_delta(                                        \
+            const struct dj_counter_mutex_##SFX* _counter);                   \
+int     d_counter_mutex_##SFX##_compare(                                      \
+            const struct dj_counter_mutex_##SFX* _a,                          \
+            const struct dj_counter_mutex_##SFX* _b);                         \
+bool    d_counter_mutex_##SFX##_at_min(                                       \
+            const struct dj_counter_mutex_##SFX* _counter);                   \
+bool    d_counter_mutex_##SFX##_at_max(                                       \
+            const struct dj_counter_mutex_##SFX* _counter);                   \
+bool    d_counter_mutex_##SFX##_snapshot(                                     \
+            const struct dj_counter_mutex_##SFX* _counter,                    \
+            struct dj_counter_##SFX*             _out);                       \
+struct dj_counter_ref d_counter_mutex_##SFX##_ref(                            \
+            struct dj_counter_mutex_##SFX* _counter);
 
-/**
- * @brief Sets up a guarded counter at `_initial` within `_bounds`.
- *
- * @param[out] _counter  the counter to set up.
- * @param[in]  _initial  the start; must lie within `_bounds`.
- * @param[in]  _bounds   the range; `NULL` means none. Refused as
- *                       d_counter_init_bounded refuses it.
- * @return `true` when ready; `false` when `_counter` is `NULL`,
- *         d_counter_init_bounded would refuse the arguments, or the mutex
- *         could not be created.
- * @post On success the counter must be released with
- *       d_counter_mutex_destroy.
- */
-bool
-d_counter_mutex_init_bounded(
-    struct dj_counter_mutex*      _counter,
-    int64_t                       _initial,
-    const struct dj_interval_imax* _bounds
-);
-
-/**
- * @brief Releases a guarded counter's mutex.
- *
- * @param[in,out] _counter  the counter; `NULL`, or one not ready, is ignored.
- * @pre No thread is using the counter.
- * @post The counter is not ready.
- */
-void
-d_counter_mutex_destroy(
-    struct dj_counter_mutex* _counter
-);
-
-// 2.2    The five operations
+// 2.2    Bounded
 //------------------------------------------------------------------------------
-/**
- * @brief Moves a guarded counter up by `_amount`, under its lock.
- *
- * @param[in,out] _counter  the counter.
- * @param[in]     _amount   how far to move it; negative moves it down.
- * @return as d_counter_increment; `false` too for a counter not ready.
- */
-bool
-d_counter_mutex_increment(
-    struct dj_counter_mutex* _counter,
-    int64_t                  _amount
-);
+//   d_counter_mutex_<t>_bounded_init(counter, initial, lower, upper)
+//                                    set, held in [lower, upper], and create
+//                                    the lock; false when counter.h's bounded
+//                                    init refuses the range, or the lock could
+//                                    not be created
+//   d_counter_mutex_<t>_bounded_destroy, _add, _sub, _reset, _value, _delta,
+//   _compare, _at_min, _at_max, _lower, _upper, _snapshot, _ref
+//                                    as the unbounded, on counter.h's bounded
+//                                    counter
+//   d_counter_mutex_<t>_bounded_merge(counter, source)
+//                                    a bounded guarded source's movement
+//   d_counter_mutex_<t>_bounded_merge_unbounded(counter, source)
+//                                    an unbounded guarded one's
+//   d_counter_mutex_<t>_bounded_merge_counter(counter, source)
+//                                    a plain unbounded counter's
+#define D_INTERNAL_COUNTER_MUTEX_DECLARE_BOUNDED(SFX, T, U, TYPE, CLASS)      \
+                                                                              \
+bool    d_counter_mutex_##SFX##_bounded_init(                                 \
+            struct dj_counter_mutex_##SFX##_bounded* _counter,                \
+            T _initial, T _lower, T _upper);                                  \
+void    d_counter_mutex_##SFX##_bounded_destroy(                              \
+            struct dj_counter_mutex_##SFX##_bounded* _counter);               \
+bool    d_counter_mutex_##SFX##_bounded_add(                                  \
+            struct dj_counter_mutex_##SFX##_bounded* _counter, U _amount);    \
+bool    d_counter_mutex_##SFX##_bounded_sub(                                  \
+            struct dj_counter_mutex_##SFX##_bounded* _counter, U _amount);    \
+bool    d_counter_mutex_##SFX##_bounded_merge(                                \
+            struct dj_counter_mutex_##SFX##_bounded*       _destination,      \
+            const struct dj_counter_mutex_##SFX##_bounded* _source);          \
+bool    d_counter_mutex_##SFX##_bounded_merge_unbounded(                      \
+            struct dj_counter_mutex_##SFX##_bounded* _destination,            \
+            const struct dj_counter_mutex_##SFX*     _source);                \
+bool    d_counter_mutex_##SFX##_bounded_merge_counter(                        \
+            struct dj_counter_mutex_##SFX##_bounded* _destination,            \
+            const struct dj_counter_##SFX*           _source);                \
+void    d_counter_mutex_##SFX##_bounded_reset(                                \
+            struct dj_counter_mutex_##SFX##_bounded* _counter);               \
+T       d_counter_mutex_##SFX##_bounded_value(                                \
+            const struct dj_counter_mutex_##SFX##_bounded* _counter);         \
+int64_t d_counter_mutex_##SFX##_bounded_delta(                                \
+            const struct dj_counter_mutex_##SFX##_bounded* _counter);         \
+int     d_counter_mutex_##SFX##_bounded_compare(                              \
+            const struct dj_counter_mutex_##SFX##_bounded* _a,                \
+            const struct dj_counter_mutex_##SFX##_bounded* _b);               \
+bool    d_counter_mutex_##SFX##_bounded_at_min(                               \
+            const struct dj_counter_mutex_##SFX##_bounded* _counter);         \
+bool    d_counter_mutex_##SFX##_bounded_at_max(                               \
+            const struct dj_counter_mutex_##SFX##_bounded* _counter);         \
+T       d_counter_mutex_##SFX##_bounded_lower(                                \
+            const struct dj_counter_mutex_##SFX##_bounded* _counter);         \
+T       d_counter_mutex_##SFX##_bounded_upper(                                \
+            const struct dj_counter_mutex_##SFX##_bounded* _counter);         \
+bool    d_counter_mutex_##SFX##_bounded_snapshot(                             \
+            const struct dj_counter_mutex_##SFX##_bounded* _counter,          \
+            struct dj_counter_##SFX##_bounded*             _out);             \
+struct dj_counter_ref d_counter_mutex_##SFX##_bounded_ref(                    \
+            struct dj_counter_mutex_##SFX##_bounded* _counter);
 
-/**
- * @brief Moves a guarded counter down by `_amount`, under its lock.
- *
- * @param[in,out] _counter  the counter.
- * @param[in]     _amount   how far to move it; negative moves it up.
- * @return as d_counter_decrement; `false` too for a counter not ready.
- */
-bool
-d_counter_mutex_decrement(
-    struct dj_counter_mutex* _counter,
-    int64_t                  _amount
-);
-
-/**
- * @brief Orders two guarded counters by value.
- *
- * @note Each counter is read under its own lock, one at a time.
- *
- * @param[in] _a  the first counter; may be `NULL`.
- * @param[in] _b  the second counter; may be `NULL`.
- * @return as d_counter_compare; a counter not ready orders as `NULL`.
- */
-int
-d_counter_mutex_compare(
-    const struct dj_counter_mutex* _a,
-    const struct dj_counter_mutex* _b
-);
-
-/**
- * @brief Adds `_source`'s movement since its start to `_destination`.
- *
- * @note One lock at a time: `_source` is read and released before
- *       `_destination` is locked.
- *
- * @param[in,out] _destination  the counter that gains the movement.
- * @param[in]     _source       the counter whose movement is added.
- * @return as d_counter_merge; `false` too when either is not ready.
- */
-bool
-d_counter_mutex_merge(
-    struct dj_counter_mutex*       _destination,
-    const struct dj_counter_mutex* _source
-);
-
-/**
- * @brief Adds a plain counter's movement since its start to `_destination`.
- *
- * @param[in,out] _destination  the guarded counter that gains the movement.
- * @param[in]     _source       the plain counter; the caller's, and not
- *                              locked.
- * @return as d_counter_merge; `false` too when `_destination` is not ready.
- */
-bool
-d_counter_mutex_merge_counter(
-    struct dj_counter_mutex* _destination,
-    const struct dj_counter* _source
-);
-
-/**
- * @brief Returns a guarded counter to its start, under its lock.
- *
- * @param[in,out] _counter  the counter; `NULL`, or one not ready, is ignored.
- */
-void
-d_counter_mutex_reset(
-    struct dj_counter_mutex* _counter
-);
-
-// 2.3    Queries
-//------------------------------------------------------------------------------
-// Each reads the counter once, under its lock.
-/**
- * @brief Returns a guarded counter's value.
- *
- * @param[in] _counter  the counter; may be `NULL`.
- * @return the value, or 0 for `NULL` or a counter not ready.
- */
-int64_t
-d_counter_mutex_value(
-    const struct dj_counter_mutex* _counter
-);
-
-/**
- * @brief Returns a guarded counter's movement since its start.
- *
- * @param[in] _counter  the counter; may be `NULL`.
- * @return as d_counter_delta; 0 for a counter not ready.
- */
-int64_t
-d_counter_mutex_delta(
-    const struct dj_counter_mutex* _counter
-);
-
-/**
- * @brief Whether a guarded counter stands at its lower bound.
- *
- * @param[in] _counter  the counter; may be `NULL`.
- * @return as d_counter_at_min; `false` for a counter not ready.
- */
-bool
-d_counter_mutex_at_min(
-    const struct dj_counter_mutex* _counter
-);
-
-/**
- * @brief Whether a guarded counter stands at its upper bound.
- *
- * @param[in] _counter  the counter; may be `NULL`.
- * @return as d_counter_at_max; `false` for a counter not ready.
- */
-bool
-d_counter_mutex_at_max(
-    const struct dj_counter_mutex* _counter
-);
-
-/**
- * @brief Copies a guarded counter, under its lock, into a plain one.
- *
- * @param[in]  _counter  the counter; may be `NULL`.
- * @param[out] _out      the copy; may be `NULL`.
- * @return `true` when copied; `false` when either argument is `NULL` or the
- *         counter is not ready.
- */
-bool
-d_counter_mutex_snapshot(
-    const struct dj_counter_mutex* _counter,
-    struct dj_counter*             _out
-);
-
-// 2.4    Any counter
-//------------------------------------------------------------------------------
-/**
- * @brief Refers to a guarded counter, for counter.h's d_counter_ref_*
- *        functions.
- *
- * @param[in] _counter  the counter; `NULL` gives a reference to no counter.
- * @return the reference.
- */
-struct dj_counter_ref
-d_counter_mutex_ref(
-    struct dj_counter_mutex* _counter
-);
+D_COUNTER_TYPES(D_INTERNAL_COUNTER_MUTEX_DECLARE_UNBOUNDED)
+D_COUNTER_TYPES(D_INTERNAL_COUNTER_MUTEX_DECLARE_BOUNDED)
 
 
 D_EXTERN_C_END

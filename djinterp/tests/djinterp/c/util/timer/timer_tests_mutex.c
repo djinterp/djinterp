@@ -1,276 +1,409 @@
 /*******************************************************************************
 * djinterp [c][utility]                                      timer_tests_mutex.c
 *
-* The timer suite, block "mutex": timer_mutex.h's guarded timer,
-* alone and under eight threads.
+* The timer suite, block "mutex": timer_mutex.h's guarded timers, each test
+* once per width, alone and under eight threads.
 *
 *
 * path:      /tests/djinterp/c/util/timer/timer_tests_mutex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.11.24
 *******************************************************************************/
+
 #include "./timer_tests.h"  // corresponding header
 
+// djinterp
+#include "../../../../../inc/djinterp/c/util/counter/counter_atomic.h"  // tally
+// std
+#include <string.h>  // memset
 
-// D_TESTS_TIMER_THREADS / _STEPS
-//   constant: how many threads add time, and how many steps each makes.
-#define D_TESTS_TIMER_THREADS  8
-#define D_TESTS_TIMER_STEPS    5000
-
-/**
- * @brief A thread's work: D_TESTS_TIMER_STEPS increments of 3 ns.
- *
- * @param[in,out] _timer  the shared struct dj_timer_mutex.
- * @return D_THREAD_SUCCESS.
- */
-static dj_thread_result_t
-d_tests_timer_mutex_worker(
-    void* _timer
-)
-{
-    struct dj_timer_mutex* timer = (struct dj_timer_mutex*)_timer;
-
-    // add time, one step at a time
-    for (int i = 0; i < D_TESTS_TIMER_STEPS; ++i)
-    {
-        (void)d_timer_mutex_increment(timer,
-                                      3);
-    }
-
-    return D_THREAD_SUCCESS;
-}
 
 /*
 d_tests_timer_mutex_lifetime
-  init and destroy.
+  Setting up and releasing.
   Tests the following:
-  - init makes a ready timer with no limit
-  - init_limited makes a ready, limited timer
-  - destroy leaves the timer not ready, and a second destroy is harmless
+  - init stops the timer at zero and makes it ready
+  - a destroyed timer, and a zero-filled one, are not ready: operations fail
+    and queries answer 0; destroying twice is harmless
 */
+
+#define D_INTERNAL_TESTS_LIFETIME(SFX, U, TYPE, CLASS, CLOCK, MAX)            \
+static bool                                                                   \
+d_tests_timer_mutex_lifetime_##SFX(void)                                      \
+{                                                                             \
+    struct dj_timer_mutex_##SFX timer;                                        \
+                                                                              \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_init(&timer));                       \
+    D_TEST_REQUIRE(timer.ready);                                              \
+    D_TEST_REQUIRE(!d_timer_mutex_##SFX##_running(&timer));                   \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_add(&timer, (U)4));                  \
+    d_timer_mutex_##SFX##_destroy(&timer);                                    \
+    D_TEST_REQUIRE(!timer.ready);                                             \
+    D_TEST_REQUIRE(!d_timer_mutex_##SFX##_add(&timer, (U)1));                 \
+    D_TEST_REQUIRE(!d_timer_mutex_##SFX##_start_at(&timer, (U)1));            \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_elapsed(&timer) == 0u);              \
+    d_timer_mutex_##SFX##_destroy(&timer);                                    \
+                                                                              \
+    memset(&timer, 0, sizeof(timer));                                         \
+    D_TEST_REQUIRE(!d_timer_mutex_##SFX##_start(&timer));                     \
+    D_TEST_REQUIRE(!d_timer_ref_add(d_timer_mutex_##SFX##_ref(&timer), 1u));  \
+                                                                              \
+    return true;                                                              \
+}
+
+D_TESTS_TIMER_TYPES(D_INTERNAL_TESTS_LIFETIME)
+
 bool
 d_tests_timer_mutex_lifetime(void)
 {
-    struct dj_timer_mutex timer = { 0 };
+#define D_INTERNAL_CALL(SFX, U, TYPE, CLASS, CLOCK, MAX)                      \
+    D_TEST_REQUIRE(d_tests_timer_mutex_lifetime_##SFX());
 
-    D_TEST_REQUIRE(d_timer_mutex_init(&timer));
-    D_TEST_REQUIRE(timer.ready);
-    D_TEST_REQUIRE(!timer.timer.has_limit);
-    d_timer_mutex_destroy(&timer);
-    D_TEST_REQUIRE(!timer.ready);
-    d_timer_mutex_destroy(&timer);
+    D_TESTS_TIMER_TYPES(D_INTERNAL_CALL)
 
-    D_TEST_REQUIRE(d_timer_mutex_init_limited(&timer,
-                                              250));
-    D_TEST_REQUIRE(timer.timer.has_limit);
-    D_TEST_REQUIRE(timer.timer.limit == 250);
-    D_TEST_REQUIRE(d_timer_mutex_remaining(&timer) == 250);
-    d_timer_mutex_destroy(&timer);
+#undef D_INTERNAL_CALL
 
     return true;
 }
 
 /*
 d_tests_timer_mutex_operations
-  One thread, timer.h's behaviour.
+  timer.h's behaviour, exactly.
   Tests the following:
-  - start, stop, increment, decrement and reset act as timer.h's
-  - elapsed, running and expired read through the lock
-  - a snapshot copies the timer, running state included
-  - compare orders by elapsed time, NULL first
+  - start, stop, elapsed and running as timer.h's, a second start refused
+  - add and sub on a running timer move the closed time only, and saturate
+    at the width's maximum and at zero, as timer.h's do
+  - a snapshot is the plain timer; reset stops it at zero
+  - the plain forms read the default clock
 */
+
+#define D_INTERNAL_TESTS_OPERATIONS(SFX, U, TYPE, CLASS, CLOCK, MAX)          \
+static bool                                                                   \
+d_tests_timer_mutex_operations_##SFX(void)                                    \
+{                                                                             \
+    struct dj_timer_mutex_##SFX timer;                                        \
+    struct dj_timer_##SFX       copy;                                         \
+                                                                              \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_init(&timer));                       \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_add(&timer, (U)10));                 \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_start_at(&timer, (U)100));           \
+    D_TEST_REQUIRE(!d_timer_mutex_##SFX##_start_at(&timer, (U)110));          \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_running(&timer));                    \
+    D_TEST_REQUIRE(!d_timer_mutex_##SFX##_sub(&timer, (U)50));                \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_elapsed_at(&timer, (U)200)           \
+                   == 100u);                                                  \
+                                                                              \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_snapshot(&timer, &copy));            \
+    D_TEST_REQUIRE(d_timer_##SFX##_running(&copy));                           \
+    D_TEST_REQUIRE(d_timer_##SFX##_elapsed_at(&copy, (U)200) == 100u);        \
+                                                                              \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_stop_at(&timer, (U)200));            \
+    D_TEST_REQUIRE(!d_timer_mutex_##SFX##_stop_at(&timer, (U)300));           \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_elapsed(&timer) == 100u);            \
+    D_TEST_REQUIRE(!d_timer_mutex_##SFX##_add(&timer, (U)(MAX)));             \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_elapsed(&timer) == (U)(MAX));        \
+                                                                              \
+    d_timer_mutex_##SFX##_reset(&timer);                                      \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_elapsed(&timer) == 0u);              \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_start(&timer));                      \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_stop(&timer));                       \
+    D_TEST_REQUIRE(!d_timer_mutex_##SFX##_running(&timer));                   \
+                                                                              \
+    d_timer_mutex_##SFX##_destroy(&timer);                                    \
+                                                                              \
+    return true;                                                              \
+}
+
+D_TESTS_TIMER_TYPES(D_INTERNAL_TESTS_OPERATIONS)
+
 bool
 d_tests_timer_mutex_operations(void)
 {
-    struct dj_tests_timer_clock clock    = { 0 };
-    struct dj_timer             snapshot = D_TIMER_INIT;
-    struct dj_timer_mutex       a        = { 0 };
-    struct dj_timer_mutex       b        = { 0 };
+    struct dj_timer_mutex_us32 small;
 
-    D_TEST_REQUIRE(d_timer_mutex_init_limited(&a,
-                                              1000));
-    D_TEST_REQUIRE(d_timer_mutex_init(&b));
-    d_timer_mutex_set_clock(&a,
-                            d_tests_timer_clock_read,
-                            &clock);
+    // a us32 interval across the wrap, as timer.h measures it
+    D_TEST_REQUIRE(d_timer_mutex_us32_init(&small));
+    D_TEST_REQUIRE(d_timer_mutex_us32_start_at(&small, 0xFFFFFF00u));
+    D_TEST_REQUIRE(d_timer_mutex_us32_stop_at(&small, 0x100u));
+    D_TEST_REQUIRE(d_timer_mutex_us32_elapsed(&small) == 0x200u);
+    d_timer_mutex_us32_destroy(&small);
 
-    D_TEST_REQUIRE(d_timer_mutex_start(&a));
-    D_TEST_REQUIRE(!d_timer_mutex_start(&a));
-    D_TEST_REQUIRE(d_timer_mutex_running(&a));
-    clock.now = 400;
-    D_TEST_REQUIRE(d_timer_mutex_snapshot(&a,
-                                          &snapshot));
-    D_TEST_REQUIRE(snapshot.running);
-    D_TEST_REQUIRE(d_timer_elapsed(&snapshot) == 400);
-    D_TEST_REQUIRE(d_timer_mutex_stop(&a));
-    D_TEST_REQUIRE(!d_timer_mutex_stop(&a));
-    D_TEST_REQUIRE(d_timer_mutex_elapsed(&a) == 400);
+#define D_INTERNAL_CALL(SFX, U, TYPE, CLASS, CLOCK, MAX)                      \
+    D_TEST_REQUIRE(d_tests_timer_mutex_operations_##SFX());
 
-    D_TEST_REQUIRE(d_timer_mutex_increment(&a,
-                                           700));
-    D_TEST_REQUIRE(d_timer_mutex_expired(&a));
-    D_TEST_REQUIRE(d_timer_mutex_decrement(&a,
-                                           200));
-    D_TEST_REQUIRE(d_timer_mutex_elapsed(&a) == 900);
-    D_TEST_REQUIRE(!d_timer_mutex_expired(&a));
+    D_TESTS_TIMER_TYPES(D_INTERNAL_CALL)
 
-    D_TEST_REQUIRE(d_timer_mutex_increment(&b,
-                                           900));
-    D_TEST_REQUIRE(d_timer_mutex_compare(&a,
-                                         &b) == 0);
-    D_TEST_REQUIRE(d_timer_mutex_increment(&b,
-                                           1));
-    D_TEST_REQUIRE(d_timer_mutex_compare(&a,
-                                         &b) == -1);
-    D_TEST_REQUIRE(d_timer_mutex_compare(NULL,
-                                         &b) == -1);
-
-    d_timer_mutex_reset(&a);
-    D_TEST_REQUIRE(d_timer_mutex_elapsed(&a) == 0);
-
-    d_timer_mutex_destroy(&a);
-    d_timer_mutex_destroy(&b);
+#undef D_INTERNAL_CALL
 
     return true;
 }
 
 /*
 d_tests_timer_mutex_merge
-  Adding time from either form.
+  Merging.
   Tests the following:
-  - merge adds a guarded source's elapsed time
-  - merge_timer adds a plain timer's
-  - a source not ready gives nothing, and the merge reports it
+  - merge adds a guarded source's time; merge_timer a plain timer's; their
+    _at forms count a running source's open interval to the reading given
+  - a timer merged into itself doubles; two merged into each other each
+    gain the other's time
+  - compare orders by time so far, NULL as zero
 */
+
+#define D_INTERNAL_TESTS_MERGE(SFX, U, TYPE, CLASS, CLOCK, MAX)               \
+static bool                                                                   \
+d_tests_timer_mutex_merge_##SFX(void)                                         \
+{                                                                             \
+    struct dj_timer_mutex_##SFX total;                                        \
+    struct dj_timer_mutex_##SFX part;                                         \
+    struct dj_timer_##SFX       mine = { 0 };                                 \
+                                                                              \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_init(&total));                       \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_init(&part));                        \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_add(&total, (U)3));                  \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_add(&part, (U)7));                   \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_merge(&total, &part));               \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_elapsed(&total) == 10u);             \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_merge(&total, &total));              \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_elapsed(&total) == 20u);             \
+                                                                              \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_merge(&part, &total));               \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_merge(&total, &part));               \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_elapsed(&part) == 27u);              \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_elapsed(&total) == 47u);             \
+                                                                              \
+    D_TEST_REQUIRE(d_timer_##SFX##_start_at(&mine, (U)0));                    \
+    D_TEST_REQUIRE(d_timer_##SFX##_stop_at(&mine, (U)3));                     \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_merge_timer(&total, &mine));         \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_elapsed(&total) == 50u);             \
+                                                                              \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_compare(&total, &part) == 1);        \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_compare(NULL, &part) == -1);         \
+                                                                              \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_start_at(&part, (U)100));            \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_merge_at(&total, &part, (U)103));    \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_elapsed(&total) == 80u);             \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_compare_at(&total, &part, (U)153)    \
+                   == 0);                                                     \
+    D_TEST_REQUIRE(d_timer_##SFX##_start_at(&mine, (U)10));                   \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_merge_timer_at(&total, &mine,        \
+                                                        (U)13));              \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_elapsed(&total) == 86u);             \
+                                                                              \
+    d_timer_mutex_##SFX##_destroy(&total);                                    \
+    d_timer_mutex_##SFX##_destroy(&part);                                     \
+                                                                              \
+    return true;                                                              \
+}
+
+D_TESTS_TIMER_TYPES(D_INTERNAL_TESTS_MERGE)
+
 bool
 d_tests_timer_mutex_merge(void)
 {
-    struct dj_timer       local = D_TIMER_INIT;
-    struct dj_timer_mutex dest  = { 0 };
-    struct dj_timer_mutex src   = { 0 };
+#define D_INTERNAL_CALL(SFX, U, TYPE, CLASS, CLOCK, MAX)                      \
+    D_TEST_REQUIRE(d_tests_timer_mutex_merge_##SFX());
 
-    D_TEST_REQUIRE(d_timer_mutex_init(&dest));
-    D_TEST_REQUIRE(d_timer_mutex_init(&src));
-    D_TEST_REQUIRE(d_timer_mutex_increment(&dest,
-                                           10));
-    D_TEST_REQUIRE(d_timer_mutex_increment(&src,
-                                           25));
+    D_TESTS_TIMER_TYPES(D_INTERNAL_CALL)
 
-    D_TEST_REQUIRE(d_timer_mutex_merge(&dest,
-                                       &src));
-    D_TEST_REQUIRE(d_timer_mutex_elapsed(&dest) == 35);
+#undef D_INTERNAL_CALL
 
-    D_TEST_REQUIRE(d_timer_increment(&local,
-                                     5));
-    D_TEST_REQUIRE(d_timer_mutex_merge_timer(&dest,
-                                             &local));
-    D_TEST_REQUIRE(d_timer_mutex_elapsed(&dest) == 40);
+    return true;
+}
 
-    d_timer_mutex_destroy(&src);
-    D_TEST_REQUIRE(!d_timer_mutex_merge(&dest,
-                                        &src));
-    D_TEST_REQUIRE(d_timer_mutex_elapsed(&dest) == 40);
+/*
+d_tests_timer_mutex_limited
+  The limited guarded timer.
+  Tests the following:
+  - init sets the limit and sets up the base
+  - expired and remaining track the limit, open interval included
+  - destroy releases the base; its reference is the base's, on the mutex
+    table
+*/
 
-    d_timer_mutex_destroy(&dest);
+#define D_INTERNAL_TESTS_LIMITED(SFX, U, TYPE, CLASS, CLOCK, MAX)             \
+static bool                                                                   \
+d_tests_timer_mutex_limited_##SFX(void)                                       \
+{                                                                             \
+    struct dj_timer_mutex_##SFX##_limited timer;                              \
+    struct dj_timer_ref                   ref;                                \
+                                                                              \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_limited_init(&timer, (U)100));       \
+    D_TEST_REQUIRE(timer.base.ready);                                         \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_limited_limit(&timer) == 100u);      \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_start_at(&timer.base, (U)1000));     \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_limited_remaining_at(&timer,         \
+                                                              (U)1030)        \
+                   == 70u);                                                   \
+    D_TEST_REQUIRE(!d_timer_mutex_##SFX##_limited_expired_at(&timer,          \
+                                                             (U)1099));       \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_limited_expired_at(&timer,           \
+                                                            (U)1100));        \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_stop_at(&timer.base, (U)1250));      \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_limited_expired(&timer));            \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_limited_remaining(&timer) == 0u);    \
+                                                                              \
+    ref = d_timer_mutex_##SFX##_limited_ref(&timer);                          \
+    D_TEST_REQUIRE( (ref.ops == &d_timer_mutex_ops) &&                        \
+                    (ref.timer == &timer.base) );                             \
+                                                                              \
+    d_timer_mutex_##SFX##_limited_destroy(&timer);                            \
+    D_TEST_REQUIRE(!timer.base.ready);                                        \
+    D_TEST_REQUIRE(!d_timer_mutex_##SFX##_limited_init(NULL, (U)1));          \
+                                                                              \
+    return true;                                                              \
+}
+
+D_TESTS_TIMER_TYPES(D_INTERNAL_TESTS_LIMITED)
+
+bool
+d_tests_timer_mutex_limited(void)
+{
+#define D_INTERNAL_CALL(SFX, U, TYPE, CLASS, CLOCK, MAX)                      \
+    D_TEST_REQUIRE(d_tests_timer_mutex_limited_##SFX());
+
+    D_TESTS_TIMER_TYPES(D_INTERNAL_CALL)
+
+#undef D_INTERNAL_CALL
 
     return true;
 }
 
 /*
 d_tests_timer_mutex_threads
-  Contention.
+  Eight threads at once.
   Tests the following:
-  - eight threads, each adding 3 ns 5000 times, leave exactly 120000 ns
+  - adds from every thread land: the time is threads * steps
+  - threads starting and stopping one timer: every start that succeeded
+    was met by one stop that did, but for one still open
 */
+
+// d_tests_timer_mutex_shared
+//   struct: what the threads share.
+struct d_tests_timer_mutex_shared
+{
+    struct dj_timer_mutex_ns64   sum;
+    struct dj_timer_mutex_ns64   toggled;
+    struct dj_counter_atomic_u32 starts;
+    struct dj_counter_atomic_u32 stops;
+};
+
+/**
+ * @brief A thread's work: D_TESTS_TIMER_STEPS adds, and as many tries at a
+ *        start and a stop.
+ *
+ * @param[in,out] _shared  the struct d_tests_timer_mutex_shared.
+ * @return D_THREAD_SUCCESS.
+ */
+static dj_thread_result_t
+d_tests_timer_mutex_worker(
+    void* _shared
+)
+{
+    struct d_tests_timer_mutex_shared* shared =
+        (struct d_tests_timer_mutex_shared*)_shared;
+    int i;
+
+    for (i = 0; i < D_TESTS_TIMER_STEPS; ++i)
+    {
+        (void)d_timer_mutex_ns64_add(&shared->sum, 1u);
+
+        if (d_timer_mutex_ns64_start_at(&shared->toggled, (uint64_t)i))
+        {
+            (void)d_counter_atomic_u32_add(&shared->starts, 1u);
+        }
+
+        if (d_timer_mutex_ns64_stop_at(&shared->toggled, (uint64_t)i))
+        {
+            (void)d_counter_atomic_u32_add(&shared->stops, 1u);
+        }
+    }
+
+    return D_THREAD_SUCCESS;
+}
+
 bool
 d_tests_timer_mutex_threads(void)
 {
-    dj_thread_t           threads[D_TESTS_TIMER_THREADS] = { 0 };
-    struct dj_timer_mutex timer                          = { 0 };
-    int                   started                        = 0;
+    static struct d_tests_timer_mutex_shared shared;
+    uint32_t                                 starts;
+    uint32_t                                 stops;
 
-    D_TEST_REQUIRE(d_timer_mutex_init(&timer));
+    D_TEST_REQUIRE(d_timer_mutex_ns64_init(&shared.sum));
+    D_TEST_REQUIRE(d_timer_mutex_ns64_init(&shared.toggled));
+    d_counter_atomic_u32_init(&shared.starts, 0u);
+    d_counter_atomic_u32_init(&shared.stops, 0u);
 
-    // start them all
-    for (int i = 0; i < D_TESTS_TIMER_THREADS; ++i)
-    {
-        // a thread that cannot start ends the starting
-        if (d_thread_create(&threads[i],
-                            d_tests_timer_mutex_worker,
-                            &timer) != D_MUTEX_SUCCESS)
-        {
-            break;
-        }
+    D_TEST_REQUIRE(d_tests_timer_run_threads(d_tests_timer_mutex_worker,
+                                             &shared));
 
-        ++started;
-    }
+    D_TEST_REQUIRE(d_timer_mutex_ns64_elapsed(&shared.sum) ==
+                   (uint64_t)D_TESTS_TIMER_THREADS *
+                   (uint64_t)D_TESTS_TIMER_STEPS);
 
-    // and wait for every one that started
-    for (int i = 0; i < started; ++i)
-    {
-        (void)d_thread_join(threads[i],
-                            NULL);
-    }
+    starts = d_counter_atomic_u32_value(&shared.starts);
+    stops  = d_counter_atomic_u32_value(&shared.stops);
+    D_TEST_REQUIRE(starts > 0u);
+    D_TEST_REQUIRE(starts - stops ==
+                   (d_timer_mutex_ns64_running(&shared.toggled) ? 1u : 0u));
 
-    D_TEST_REQUIRE(started == D_TESTS_TIMER_THREADS);
-    D_TEST_REQUIRE(d_timer_mutex_elapsed(&timer) ==
-                   (int64_t)3 * D_TESTS_TIMER_THREADS * D_TESTS_TIMER_STEPS);
-
-    d_timer_mutex_destroy(&timer);
+    d_timer_mutex_ns64_destroy(&shared.sum);
+    d_timer_mutex_ns64_destroy(&shared.toggled);
 
     return true;
 }
 
 /*
-d_tests_timer_mutex_not_ready
-  A destroyed timer, and NULL.
+d_tests_timer_mutex_null
+  NULL everywhere.
   Tests the following:
-  - every operation on a timer not ready returns false or does nothing
-  - every query on it, or on NULL, answers as a stopped timer at zero
-  - a snapshot of it, or into NULL, is refused
+  - init refuses NULL; destroy and reset ignore it
+  - start, stop, add, sub and both merges fail
+  - queries answer 0; a snapshot of NULL is a stopped zero timer, and fails
+  - _ref of NULL is no timer
 */
+
+#define D_INTERNAL_TESTS_NULL(SFX, U, TYPE, CLASS, CLOCK, MAX)                \
+static bool                                                                   \
+d_tests_timer_mutex_null_##SFX(void)                                          \
+{                                                                             \
+    struct dj_timer_mutex_##SFX timer;                                        \
+    struct dj_timer_##SFX       copy;                                         \
+                                                                              \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_init(&timer));                       \
+    D_TEST_REQUIRE(!d_timer_mutex_##SFX##_init(NULL));                        \
+    d_timer_mutex_##SFX##_destroy(NULL);                                      \
+    d_timer_mutex_##SFX##_reset(NULL);                                        \
+    D_TEST_REQUIRE(!d_timer_mutex_##SFX##_start(NULL));                       \
+    D_TEST_REQUIRE(!d_timer_mutex_##SFX##_stop_at(NULL, (U)1));               \
+    D_TEST_REQUIRE(!d_timer_mutex_##SFX##_add(NULL, (U)1));                   \
+    D_TEST_REQUIRE(!d_timer_mutex_##SFX##_sub(NULL, (U)1));                   \
+    D_TEST_REQUIRE(!d_timer_mutex_##SFX##_merge(NULL, &timer));               \
+    D_TEST_REQUIRE(!d_timer_mutex_##SFX##_merge(&timer, NULL));               \
+    D_TEST_REQUIRE(!d_timer_mutex_##SFX##_merge_timer(&timer, NULL));         \
+    D_TEST_REQUIRE(d_timer_mutex_##SFX##_elapsed(NULL) == 0u);                \
+    D_TEST_REQUIRE(!d_timer_mutex_##SFX##_running(NULL));                     \
+    D_TEST_REQUIRE(!d_timer_mutex_##SFX##_snapshot(NULL, &copy));             \
+    D_TEST_REQUIRE( (!copy.running) && (copy.elapsed == 0u) );                \
+    D_TEST_REQUIRE(!d_timer_mutex_##SFX##_snapshot(&timer, NULL));            \
+    D_TEST_REQUIRE(!d_timer_ref_is_valid(d_timer_mutex_##SFX##_ref(NULL)));   \
+                                                                              \
+    d_timer_mutex_##SFX##_destroy(&timer);                                    \
+                                                                              \
+    return true;                                                              \
+}
+
+D_TESTS_TIMER_TYPES(D_INTERNAL_TESTS_NULL)
+
 bool
-d_tests_timer_mutex_not_ready(void)
+d_tests_timer_mutex_null(void)
 {
-    struct dj_timer       plain = D_TIMER_INIT;
-    struct dj_timer_mutex timer = { 0 };
+#define D_INTERNAL_CALL(SFX, U, TYPE, CLASS, CLOCK, MAX)                      \
+    D_TEST_REQUIRE(d_tests_timer_mutex_null_##SFX());
 
-    D_TEST_REQUIRE(d_timer_mutex_init(&timer));
-    D_TEST_REQUIRE(d_timer_mutex_increment(&timer,
-                                           7));
-    d_timer_mutex_destroy(&timer);
+    D_TESTS_TIMER_TYPES(D_INTERNAL_CALL)
 
-    D_TEST_REQUIRE(!d_timer_mutex_start(&timer));
-    D_TEST_REQUIRE(!d_timer_mutex_stop(&timer));
-    D_TEST_REQUIRE(!d_timer_mutex_increment(&timer,
-                                            1));
-    D_TEST_REQUIRE(!d_timer_mutex_decrement(&timer,
-                                            1));
-    D_TEST_REQUIRE(!d_timer_mutex_merge_timer(&timer,
-                                              &plain));
-    d_timer_mutex_reset(&timer);
-    d_timer_mutex_set_clock(&timer,
-                            NULL,
-                            NULL);
-    D_TEST_REQUIRE(timer.timer.elapsed == 7);
-
-    D_TEST_REQUIRE(d_timer_mutex_elapsed(&timer) == 0);
-    D_TEST_REQUIRE(d_timer_mutex_elapsed(NULL) == 0);
-    D_TEST_REQUIRE(d_timer_mutex_remaining(NULL) == 0);
-    D_TEST_REQUIRE(!d_timer_mutex_running(NULL));
-    D_TEST_REQUIRE(!d_timer_mutex_expired(NULL));
-    D_TEST_REQUIRE(!d_timer_mutex_snapshot(&timer,
-                                           &plain));
-    D_TEST_REQUIRE(!d_timer_mutex_snapshot(NULL,
-                                           &plain));
-    D_TEST_REQUIRE(!d_timer_mutex_init(NULL));
-    D_TEST_REQUIRE(!d_timer_mutex_init_limited(NULL,
-                                               0));
-    D_TEST_REQUIRE(!d_timer_mutex_init_limited(&timer,
-                                               -1));
-    D_TEST_REQUIRE(!timer.ready);
-    d_timer_mutex_destroy(NULL);
+#undef D_INTERNAL_CALL
 
     return true;
 }

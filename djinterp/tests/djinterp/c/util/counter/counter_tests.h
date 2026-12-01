@@ -2,15 +2,20 @@
 * djinterp [c][utility]                                          counter_tests.h
 *
 * The counter family's suite in DTest's C face (c/modules/test/test_suite.h):
-* counter.h's bounds arithmetic and counter, counter_atomic.h's lock-free
-* form, counter_event.h's bindings, counter_mutex.h's guarded form, and
-* counter.h's interface over any counter, one block each.
+* counter.h's types and their unbounded and bounded counters,
+* counter_atomic.h's lock-free kind, counter_mutex.h's guarded kind,
+* counter_event.h's bindings, and counter.h's interface over any counter, one
+* block each.
+*   Most tests run once per type: a test X-macro, D_TESTS_COUNTER_TYPES, adds
+* each type's limits to counter.h's rows, and a test made from it is a helper
+* per type that a row calls for every type in turn, so a failure names the
+* type it failed on.
 *
 *
 * path:      /tests/djinterp/c/util/counter/counter_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.11.24
 *******************************************************************************/
 
 /*
@@ -18,16 +23,21 @@ TABLE OF CONTENTS
 =================
 1.  FIXTURE
     -------
-    1.  Ranges
-         1.  d_tests_counter_range
+    1.  The types, with their limits
+         1.  D_TESTS_COUNTER_TYPES
+         2.  D_TESTS_COUNTER_ATOMIC_TYPES
+    2.  Threads
+         1.  D_TESTS_COUNTER_THREADS / _STEPS
+         2.  d_tests_counter_run_threads
 2.  TESTS
     -----
-    1.  Bounds
-    2.  The counter
-    3.  The atomic counter
-    4.  Events
-    5.  The guarded counter
-    6.  Any counter
+    1.  The types
+    2.  Unbounded
+    3.  Bounded
+    4.  The atomic kind
+    5.  The guarded kind
+    6.  Events
+    7.  Any counter
 3.  SPEC
     ----
     1.  The provider
@@ -38,6 +48,7 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // D_TEST_*
+#include "../../../../../inc/djinterp/c/sync/dmutex.h"  // d_thread_*
 // tested
 #include "../../../../../inc/djinterp/c/util/counter/counter.h"  // plain
 #include "../../../../../inc/djinterp/c/util/counter/counter_atomic.h"  // CAS
@@ -54,24 +65,61 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 
 
-// 1.1    Ranges
+// 1.1    The types, with their limits
 //------------------------------------------------------------------------------
 // 1.1.1
-// d_tests_counter_range
-//   function: the closed, continuous interval [_lower, _upper], the bounds
-// most tests use.
-D_STATIC_INLINE
-struct dj_interval_imax
-d_tests_counter_range(
-    int64_t _lower,
-    int64_t _upper
-)
-{
-    return d_interval_imax_make((dj_math_imax)_lower,
-                                (dj_math_imax)_upper,
-                                D_INTERVAL_CLOSED,
-                                0);
-}
+// D_TESTS_COUNTER_TYPES
+//   X-macro: D_COUNTER_TYPES's rows with each type's least and greatest value,
+// as (suffix, value type, unsigned type, type, arithmetic class, MIN, MAX).
+#define D_TESTS_COUNTER_TYPES(X)                                              \
+    X(u8,  uint8_t,  uint8_t,  D_COUNTER_U8,  32, 0,         UINT8_MAX)       \
+    X(i8,  int8_t,   uint8_t,  D_COUNTER_I8,  32, INT8_MIN,  INT8_MAX)        \
+    X(u16, uint16_t, uint16_t, D_COUNTER_U16, 32, 0,         UINT16_MAX)      \
+    X(i16, int16_t,  uint16_t, D_COUNTER_I16, 32, INT16_MIN, INT16_MAX)       \
+    X(u32, uint32_t, uint32_t, D_COUNTER_U32, 32, 0,         UINT32_MAX)      \
+    X(i32, int32_t,  uint32_t, D_COUNTER_I32, 32, INT32_MIN, INT32_MAX)       \
+    X(u64, uint64_t, uint64_t, D_COUNTER_U64, 64, 0,         UINT64_MAX)      \
+    X(i64, int64_t,  uint64_t, D_COUNTER_I64, 64, INT64_MIN, INT64_MAX)
+
+// 1.1.2
+// D_TESTS_COUNTER_ATOMIC_TYPES
+//   X-macro: the rows of D_TESTS_COUNTER_TYPES this build has an atomic for,
+// as D_COUNTER_ATOMIC_TYPES has them.
+#if D_ENV_HAS_LONG_LONG
+    #define D_INTERNAL_TESTS_COUNTER_ATOMIC_TYPES_64(X)                       \
+        X(u64, uint64_t, uint64_t, D_COUNTER_U64, 64, 0,         UINT64_MAX)  \
+        X(i64, int64_t,  uint64_t, D_COUNTER_I64, 64, INT64_MIN, INT64_MAX)
+#else
+    #define D_INTERNAL_TESTS_COUNTER_ATOMIC_TYPES_64(X)
+#endif
+
+#define D_TESTS_COUNTER_ATOMIC_TYPES(X)                                       \
+    X(u8,  uint8_t,  uint8_t,  D_COUNTER_U8,  32, 0,         UINT8_MAX)       \
+    X(i8,  int8_t,   uint8_t,  D_COUNTER_I8,  32, INT8_MIN,  INT8_MAX)        \
+    X(u16, uint16_t, uint16_t, D_COUNTER_U16, 32, 0,         UINT16_MAX)      \
+    X(i16, int16_t,  uint16_t, D_COUNTER_I16, 32, INT16_MIN, INT16_MAX)       \
+    X(u32, uint32_t, uint32_t, D_COUNTER_U32, 32, 0,         UINT32_MAX)      \
+    X(i32, int32_t,  uint32_t, D_COUNTER_I32, 32, INT32_MIN, INT32_MAX)       \
+    D_INTERNAL_TESTS_COUNTER_ATOMIC_TYPES_64(X)
+
+// 1.2    Threads
+//------------------------------------------------------------------------------
+// 1.2.1
+// D_TESTS_COUNTER_THREADS / _STEPS
+//   constant: how many threads the thread tests run, and how many steps each
+// makes.
+#define D_TESTS_COUNTER_THREADS  8
+#define D_TESTS_COUNTER_STEPS    5000
+
+// 1.2.2
+// d_tests_counter_run_threads (counter_tests_atomic.c)
+//   function: runs D_TESTS_COUNTER_THREADS threads of `_work` on `_shared`
+// and waits for all of them; `true` when every one started and joined.
+bool
+d_tests_counter_run_threads(
+    dj_thread_func_t _work,
+    void*            _shared
+);
 
 
 //==============================================================================
@@ -79,112 +127,65 @@ d_tests_counter_range(
 //==============================================================================
 
 
-// 2.1    Bounds
+// 2.1    The types (counter_tests_type.c)
 //------------------------------------------------------------------------------
-bool
-d_tests_counter_bounds_open(void);
+bool d_tests_counter_type_enum(void);
+bool d_tests_counter_type_layout(void);
+bool d_tests_counter_type_zero(void);
 
-bool
-d_tests_counter_bounds_add(void);
-
-bool
-d_tests_counter_bounds_sub(void);
-
-// 2.2    The counter
+// 2.2    Unbounded (counter_tests_unbounded.c)
 //------------------------------------------------------------------------------
-bool
-d_tests_counter_zero(void);
+bool d_tests_counter_unbounded_init(void);
+bool d_tests_counter_unbounded_limits(void);
+bool d_tests_counter_unbounded_delta(void);
+bool d_tests_counter_unbounded_compare(void);
+bool d_tests_counter_unbounded_merge(void);
+bool d_tests_counter_unbounded_null(void);
 
-bool
-d_tests_counter_init(void);
-
-bool
-d_tests_counter_step(void);
-
-bool
-d_tests_counter_compare(void);
-
-bool
-d_tests_counter_merge(void);
-
-bool
-d_tests_counter_reset(void);
-
-bool
-d_tests_counter_null(void);
-
-// 2.3    The atomic counter
+// 2.3    Bounded (counter_tests_bounded.c)
 //------------------------------------------------------------------------------
-bool
-d_tests_counter_atomic_init(void);
+bool d_tests_counter_bounded_zero(void);
+bool d_tests_counter_bounded_init(void);
+bool d_tests_counter_bounded_steps(void);
+bool d_tests_counter_bounded_outside(void);
+bool d_tests_counter_bounded_merge(void);
+bool d_tests_counter_bounded_null(void);
 
-bool
-d_tests_counter_atomic_step(void);
-
-bool
-d_tests_counter_atomic_merge(void);
-
-bool
-d_tests_counter_atomic_threads(void);
-
-bool
-d_tests_counter_atomic_null(void);
-
-// 2.4    Events
+// 2.4    The atomic kind (counter_tests_atomic.c)
 //------------------------------------------------------------------------------
-bool
-d_tests_counter_event_init(void);
+bool d_tests_counter_atomic_init(void);
+bool d_tests_counter_atomic_steps(void);
+bool d_tests_counter_atomic_bounded(void);
+bool d_tests_counter_atomic_merge(void);
+bool d_tests_counter_atomic_threads(void);
+bool d_tests_counter_atomic_null(void);
 
-bool
-d_tests_counter_event_counts(void);
-
-bool
-d_tests_counter_event_operations(void);
-
-bool
-d_tests_counter_event_atomic(void);
-
-bool
-d_tests_counter_event_fan(void);
-
-bool
-d_tests_counter_event_null(void);
-
-
-// 2.5    The guarded counter
+// 2.5    The guarded kind (counter_tests_mutex.c)
 //------------------------------------------------------------------------------
-bool
-d_tests_counter_mutex_lifetime(void);
+bool d_tests_counter_mutex_lifetime(void);
+bool d_tests_counter_mutex_steps(void);
+bool d_tests_counter_mutex_bounded(void);
+bool d_tests_counter_mutex_merge(void);
+bool d_tests_counter_mutex_threads(void);
+bool d_tests_counter_mutex_null(void);
 
-bool
-d_tests_counter_mutex_step(void);
-
-bool
-d_tests_counter_mutex_merge(void);
-
-bool
-d_tests_counter_mutex_threads(void);
-
-bool
-d_tests_counter_mutex_null(void);
-
-
-// 2.6    Any counter
+// 2.6    Events (counter_tests_event.c)
 //------------------------------------------------------------------------------
-bool
-d_tests_counter_ref_make(void);
+bool d_tests_counter_event_init(void);
+bool d_tests_counter_event_counts(void);
+bool d_tests_counter_event_operations(void);
+bool d_tests_counter_event_extremes(void);
+bool d_tests_counter_event_kinds(void);
+bool d_tests_counter_event_null(void);
 
-bool
-d_tests_counter_ref_operations(void);
-
-bool
-d_tests_counter_ref_compare(void);
-
-bool
-d_tests_counter_ref_merge(void);
-
-bool
-d_tests_counter_ref_none(void);
+// 2.7    Any counter (counter_tests_ref.c)
+//------------------------------------------------------------------------------
+bool d_tests_counter_ref_make(void);
+bool d_tests_counter_ref_operations(void);
+bool d_tests_counter_ref_amounts(void);
+bool d_tests_counter_ref_counts(void);
+bool d_tests_counter_ref_merge(void);
+bool d_tests_counter_ref_none(void);
 
 
 //==============================================================================
@@ -196,67 +197,115 @@ d_tests_counter_ref_none(void);
 //------------------------------------------------------------------------------
 #ifdef DTEST_SPEC_MODE
 
-// d_tests_counter_bounds_rows
-//   constant: the bounds block's rows.
-static const struct dj_test_case_spec d_tests_counter_bounds_rows[] =
+// d_tests_counter_type_rows
+//   constant: the types block's rows.
+static const struct dj_test_case_spec d_tests_counter_type_rows[] =
 {
-    { "d_tests_counter_bounds_open",
-      "an open end holds one integer inside; one side limits one side",
-      d_tests_counter_bounds_open },
-    { "d_tests_counter_bounds_add",
-      "a sum held in int64_t and then in the bounds, with the cut reported",
-      d_tests_counter_bounds_add },
-    { "d_tests_counter_bounds_sub",
-      "the mirror, INT64_MIN included, which has no negation",
-      d_tests_counter_bounds_sub }
+    { "d_tests_counter_type_enum",
+      "a type's bits give its width and sign; the X-macro has every type",
+      d_tests_counter_type_enum },
+    { "d_tests_counter_type_layout",
+      "every field is the type's width, with no padding and no flag",
+      d_tests_counter_type_layout },
+    { "d_tests_counter_type_zero",
+      "a zero-filled counter of each type and form is a counter at 0",
+      d_tests_counter_type_zero }
 };
 
-// d_tests_counter_counter_rows
-//   constant: the counter block's rows.
-static const struct dj_test_case_spec d_tests_counter_counter_rows[] =
+// d_tests_counter_unbounded_rows
+//   constant: the unbounded block's rows.
+static const struct dj_test_case_spec d_tests_counter_unbounded_rows[] =
 {
-    { "d_tests_counter_zero",
-      "a zero-filled counter is D_COUNTER_INIT's: 0, unbounded, usable",
-      d_tests_counter_zero },
-    { "d_tests_counter_init",
-      "init and init_bounded set every field; bad bounds or start refused",
-      d_tests_counter_init },
-    { "d_tests_counter_step",
-      "increment and decrement move either way and stop at the bounds",
-      d_tests_counter_step },
-    { "d_tests_counter_compare",
-      "three-way by value, NULL first, with no overflow at the extremes",
-      d_tests_counter_compare },
-    { "d_tests_counter_merge",
-      "a merge adds the source's movement since its start, not its value",
-      d_tests_counter_merge },
-    { "d_tests_counter_reset",
-      "reset returns to the start and keeps the bounds",
-      d_tests_counter_reset },
-    { "d_tests_counter_null",
+    { "d_tests_counter_unbounded_init",
+      "init sets the start and the value; reset returns to the start",
+      d_tests_counter_unbounded_init },
+    { "d_tests_counter_unbounded_limits",
+      "add and sub saturate at the type's limits and report the cut",
+      d_tests_counter_unbounded_limits },
+    { "d_tests_counter_unbounded_delta",
+      "delta is exact, and saturates at the int64_t range for 64 bits",
+      d_tests_counter_unbounded_delta },
+    { "d_tests_counter_unbounded_compare",
+      "three-way by value at the extremes, NULL as 0",
+      d_tests_counter_unbounded_compare },
+    { "d_tests_counter_unbounded_merge",
+      "a merge adds the source's movement, itself and bounded ones included",
+      d_tests_counter_unbounded_merge },
+    { "d_tests_counter_unbounded_null",
       "every function takes NULL: queries answer 0, operations fail",
-      d_tests_counter_null }
+      d_tests_counter_unbounded_null }
+};
+
+// d_tests_counter_bounded_rows
+//   constant: the bounded block's rows.
+static const struct dj_test_case_spec d_tests_counter_bounded_rows[] =
+{
+    { "d_tests_counter_bounded_zero",
+      "a zero-filled bounded counter spans its type's whole range",
+      d_tests_counter_bounded_zero },
+    { "d_tests_counter_bounded_init",
+      "init keeps a range, refuses a bad one and leaves the counter at 0",
+      d_tests_counter_bounded_init },
+    { "d_tests_counter_bounded_steps",
+      "add and sub stop at the bounds; at_min, at_max and reset follow",
+      d_tests_counter_bounded_steps },
+    { "d_tests_counter_bounded_outside",
+      "a value written outside the bounds by hand does not move",
+      d_tests_counter_bounded_outside },
+    { "d_tests_counter_bounded_merge",
+      "merges from either form are held in the destination's bounds",
+      d_tests_counter_bounded_merge },
+    { "d_tests_counter_bounded_null",
+      "every function takes NULL: queries answer as zero-filled",
+      d_tests_counter_bounded_null }
 };
 
 // d_tests_counter_atomic_rows
-//   constant: the atomic counter block's rows.
+//   constant: the atomic block's rows.
 static const struct dj_test_case_spec d_tests_counter_atomic_rows[] =
 {
     { "d_tests_counter_atomic_init",
-      "init and init_bounded refuse what the plain counter refuses",
+      "init and a snapshot reproduce the plain counter, static zero is 0",
       d_tests_counter_atomic_init },
-    { "d_tests_counter_atomic_step",
-      "steps, compare and reset behave as the plain counter's",
-      d_tests_counter_atomic_step },
+    { "d_tests_counter_atomic_steps",
+      "steps, queries and reset behave as the plain counter's, every type",
+      d_tests_counter_atomic_steps },
+    { "d_tests_counter_atomic_bounded",
+      "the bounded atomic counter keeps and refuses as the plain one",
+      d_tests_counter_atomic_bounded },
     { "d_tests_counter_atomic_merge",
-      "merge from an atomic or a plain counter adds its movement",
+      "merges from atomic, bounded and plain counters, itself included",
       d_tests_counter_atomic_merge },
     { "d_tests_counter_atomic_threads",
-      "eight threads counting at once lose no step and cross no bound",
+      "eight threads lose no step, and exactly the room left applies whole",
       d_tests_counter_atomic_threads },
     { "d_tests_counter_atomic_null",
       "every function takes NULL: queries answer 0, operations fail",
       d_tests_counter_atomic_null }
+};
+
+// d_tests_counter_mutex_rows
+//   constant: the guarded block's rows.
+static const struct dj_test_case_spec d_tests_counter_mutex_rows[] =
+{
+    { "d_tests_counter_mutex_lifetime",
+      "init makes it ready, destroy and a failed init leave it inert",
+      d_tests_counter_mutex_lifetime },
+    { "d_tests_counter_mutex_steps",
+      "steps, queries and reset are the plain counter's, every type",
+      d_tests_counter_mutex_steps },
+    { "d_tests_counter_mutex_bounded",
+      "the bounded guarded counter keeps, refuses and stops at its bounds",
+      d_tests_counter_mutex_bounded },
+    { "d_tests_counter_mutex_merge",
+      "merges from guarded and plain counters, itself included",
+      d_tests_counter_mutex_merge },
+    { "d_tests_counter_mutex_threads",
+      "eight threads lose no step, and exactly the room left applies whole",
+      d_tests_counter_mutex_threads },
+    { "d_tests_counter_mutex_null",
+      "every function takes NULL: queries answer 0, operations fail",
+      d_tests_counter_mutex_null }
 };
 
 // d_tests_counter_event_rows
@@ -264,44 +313,23 @@ static const struct dj_test_case_spec d_tests_counter_atomic_rows[] =
 static const struct dj_test_case_spec d_tests_counter_event_rows[] =
 {
     { "d_tests_counter_event_init",
-      "init aims one binding type at a counter of any kind",
+      "init aims one binding type at a counter of any type and kind",
       d_tests_counter_event_init },
     { "d_tests_counter_event_counts",
       "a bound counter counts its key's firings and no other key's",
       d_tests_counter_event_counts },
     { "d_tests_counter_event_operations",
-      "decrement, add-the-payload and reset, each on its own key",
+      "decrement, add by the payload and reset; a NULL payload adds 0",
       d_tests_counter_event_operations },
-    { "d_tests_counter_event_atomic",
-      "a binding moves an atomic counter the same way",
-      d_tests_counter_event_atomic },
-    { "d_tests_counter_event_fan",
-      "one key moves several counters; several keys move one",
-      d_tests_counter_event_fan },
+    { "d_tests_counter_event_extremes",
+      "INT64_MIN as an amount, either way, without overflow",
+      d_tests_counter_event_extremes },
+    { "d_tests_counter_event_kinds",
+      "one key fans out to a plain, an atomic and a guarded counter",
+      d_tests_counter_event_kinds },
     { "d_tests_counter_event_null",
-      "no target, or a NULL binding, passes; the step is the hand-off",
+      "a NULL binding, no counter, or an unknown operation does nothing",
       d_tests_counter_event_null }
-};
-
-// d_tests_counter_mutex_rows
-//   constant: the guarded counter block's rows.
-static const struct dj_test_case_spec d_tests_counter_mutex_rows[] =
-{
-    { "d_tests_counter_mutex_lifetime",
-      "init readies it; a refused init or destroy leaves it not ready",
-      d_tests_counter_mutex_lifetime },
-    { "d_tests_counter_mutex_step",
-      "steps, compare and reset behave as the plain counter's",
-      d_tests_counter_mutex_step },
-    { "d_tests_counter_mutex_merge",
-      "merge from a guarded or plain counter, or itself, adds its movement",
-      d_tests_counter_mutex_merge },
-    { "d_tests_counter_mutex_threads",
-      "eight threads counting at once lose no step and cross no bound",
-      d_tests_counter_mutex_threads },
-    { "d_tests_counter_mutex_null",
-      "every function takes NULL: queries answer 0, operations fail",
-      d_tests_counter_mutex_null }
 };
 
 // d_tests_counter_ref_rows
@@ -309,19 +337,22 @@ static const struct dj_test_case_spec d_tests_counter_mutex_rows[] =
 static const struct dj_test_case_spec d_tests_counter_ref_rows[] =
 {
     { "d_tests_counter_ref_make",
-      "each kind's maker refers through its own full table; NULL is none",
+      "each kind's _ref carries its table, the counter and its type",
       d_tests_counter_ref_make },
     { "d_tests_counter_ref_operations",
-      "steps, reset, value and snapshot act the same on every kind",
+      "add, sub, step and reset act the same on every kind",
       d_tests_counter_ref_operations },
-    { "d_tests_counter_ref_compare",
-      "three-way across kinds, no counter first",
-      d_tests_counter_ref_compare },
+    { "d_tests_counter_ref_amounts",
+      "an amount past the type's range is cut and reported",
+      d_tests_counter_ref_amounts },
+    { "d_tests_counter_ref_counts",
+      "value and initial are exact at every extreme; value_i64 saturates",
+      d_tests_counter_ref_counts },
     { "d_tests_counter_ref_merge",
-      "every kind merges every kind, itself included; a cut reports",
+      "any counter merges any other, of any type and kind, itself too",
       d_tests_counter_ref_merge },
     { "d_tests_counter_ref_none",
-      "no counter, or one not set up: operations fail, queries answer 0",
+      "no counter, or an unknown type: operations fail, queries answer 0",
       d_tests_counter_ref_none }
 };
 
@@ -329,31 +360,36 @@ static const struct dj_test_case_spec d_tests_counter_ref_rows[] =
 //   constant: the module's blocks.
 static const struct dj_test_block_spec d_tests_counter_blocks[] =
 {
-    { "bounds",
-      "the saturating arithmetic every counter shares",
-      d_tests_counter_bounds_rows,
-      sizeof(d_tests_counter_bounds_rows) /
-          sizeof(d_tests_counter_bounds_rows[0]) },
-    { "counter",
-      "counter.h's counter and its five operations",
-      d_tests_counter_counter_rows,
-      sizeof(d_tests_counter_counter_rows) /
-          sizeof(d_tests_counter_counter_rows[0]) },
+    { "type",
+      "counter.h's types and the layout every kind shares",
+      d_tests_counter_type_rows,
+      sizeof(d_tests_counter_type_rows) /
+          sizeof(d_tests_counter_type_rows[0]) },
+    { "unbounded",
+      "counter.h's unbounded counters",
+      d_tests_counter_unbounded_rows,
+      sizeof(d_tests_counter_unbounded_rows) /
+          sizeof(d_tests_counter_unbounded_rows[0]) },
+    { "bounded",
+      "counter.h's bounded counters",
+      d_tests_counter_bounded_rows,
+      sizeof(d_tests_counter_bounded_rows) /
+          sizeof(d_tests_counter_bounded_rows[0]) },
     { "atomic",
-      "counter_atomic.h's lock-free counter",
+      "counter_atomic.h's lock-free counters",
       d_tests_counter_atomic_rows,
       sizeof(d_tests_counter_atomic_rows) /
           sizeof(d_tests_counter_atomic_rows[0]) },
+    { "mutex",
+      "counter_mutex.h's guarded counters",
+      d_tests_counter_mutex_rows,
+      sizeof(d_tests_counter_mutex_rows) /
+          sizeof(d_tests_counter_mutex_rows[0]) },
     { "event",
       "counter_event.h's handlers, bound on the event core",
       d_tests_counter_event_rows,
       sizeof(d_tests_counter_event_rows) /
           sizeof(d_tests_counter_event_rows[0]) },
-    { "mutex",
-      "counter_mutex.h's guarded counter",
-      d_tests_counter_mutex_rows,
-      sizeof(d_tests_counter_mutex_rows) /
-          sizeof(d_tests_counter_mutex_rows[0]) },
     { "ref",
       "counter.h's interface over any counter",
       d_tests_counter_ref_rows,
@@ -366,7 +402,7 @@ static const struct dj_test_block_spec d_tests_counter_blocks[] =
 static const struct dj_test_module_spec d_tests_counter_module =
 {
     "counter",
-    "c/util/counter: the generic counter, atomic, guarded, by event and by ref",
+    "c/util/counter: the typed counters, atomic, guarded, by event and by ref",
     d_tests_counter_blocks,
     sizeof(d_tests_counter_blocks) / sizeof(d_tests_counter_blocks[0])
 };

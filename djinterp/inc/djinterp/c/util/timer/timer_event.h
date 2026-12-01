@@ -15,7 +15,7 @@
 * ---------------------------
 *   The binding acts through the reference's table, so it works the same on a
 * plain, an atomic or a guarded timer, and on any other kind that provides a
-* struct dj_timer_vtable. Nothing here includes a timer kind, and no timer
+* struct dj_timer_ops. Nothing here includes a timer kind, and no timer
 * includes this file.
 *
 * THE CALLER OWNS THE BINDING
@@ -32,11 +32,11 @@
 *     struct dj_timer_event close;
 *
 *     d_timer_event_init(&open,
-*                        d_timer_ref(&span),
+*                        d_timer_ns64_ref(&span),
 *                        D_TIMER_EVENT_START,
 *                        0);
 *     d_timer_event_init(&close,
-*                        d_timer_ref(&span),
+*                        d_timer_ns64_ref(&span),
 *                        D_TIMER_EVENT_STOP,
 *                        0);
 *     d_event_dispatcher_bind(&d, KEY_OPEN, d_timer_event_step(&open),
@@ -47,8 +47,17 @@
 * OPTIONS
 * -------
 *   What firing does, per binding: the operation (D_TIMER_EVENT_START, _STOP,
-* _INCREMENT, _DECREMENT, _ADD or _RESET) and the nanoseconds for increment and
-* decrement. ADD takes its nanoseconds from the payload.
+* _INCREMENT, _DECREMENT, _ADD or _RESET) and the time for increment and
+* decrement, in the timer's own unit: microseconds for a us32 timer,
+* nanoseconds for an ns64. ADD takes its time from the payload.
+*
+* THE READING MAY RIDE THE EVENT
+* ------------------------------
+*   As timer.h's functions have _at forms, START and STOP take the clock's
+* reading from the occurrence's payload when it carries one - a pointer to a
+* uint64_t, in the timer's unit - and read the width's default clock when the
+* payload is NULL. An event that records when it happened times its span
+* exactly, and a test drives a timer with readings of its own.
 *
 * CONFIGURATION
 * -------------
@@ -58,7 +67,7 @@
 * path:      /inc/djinterp/c/util/timer/timer_event.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.11.24
 *******************************************************************************/
 
 /*
@@ -102,11 +111,12 @@ D_EXTERN_C_BEGIN
 //   enum: what a binding does to its timer when its event fires.
 enum dj_timer_event_op
 {
-    D_TIMER_EVENT_START     = 0,  // open an interval
-    D_TIMER_EVENT_STOP      = 1,  // close the open interval
-    D_TIMER_EVENT_INCREMENT = 2,  // add the binding's amount, in ns
-    D_TIMER_EVENT_DECREMENT = 3,  // remove the binding's amount, in ns
-    D_TIMER_EVENT_ADD       = 4,  // add the int64_t ns the payload holds
+    D_TIMER_EVENT_START     = 0,  // open an interval, at the payload's
+                                  // uint64_t reading or the default clock's
+    D_TIMER_EVENT_STOP      = 1,  // close the open interval, the same way
+    D_TIMER_EVENT_INCREMENT = 2,  // add the binding's amount
+    D_TIMER_EVENT_DECREMENT = 3,  // remove the binding's amount
+    D_TIMER_EVENT_ADD       = 4,  // add the int64_t the payload holds
     D_TIMER_EVENT_RESET     = 5   // stop, and return to zero
 };
 
@@ -120,7 +130,8 @@ struct dj_timer_event
 {
     struct dj_timer_ref    target;  // the timer it acts on
     enum dj_timer_event_op op;      // what firing does
-    int64_t                amount;  // for INCREMENT and DECREMENT, in ns
+    int64_t                amount;  // for INCREMENT and DECREMENT, in the
+                                    // timer's unit
 };
 
 
@@ -136,11 +147,13 @@ struct dj_timer_event
  * @brief Aims a binding at a timer of any kind.
  *
  * @param[out] _binding  the binding to set; `NULL` is ignored.
- * @param[in]  _target   the timer it acts on, from d_timer_ref,
- *                       d_timer_atomic_ref or d_timer_mutex_ref; a reference
- *                       to no timer makes a binding that does nothing.
+ * @param[in]  _target   the timer it acts on, from its type's _ref
+ *                       function, such as d_timer_ns64_ref or
+ *                       d_timer_atomic_ns64_ref; a reference to no timer
+ *                       makes a binding that does nothing.
  * @param[in]  _op       what firing does.
- * @param[in]  _amount   the nanoseconds for D_TIMER_EVENT_INCREMENT and
+ * @param[in]  _amount   the time, in the timer's unit, for
+ *                       D_TIMER_EVENT_INCREMENT and
  *                       D_TIMER_EVENT_DECREMENT; ignored by the others.
  */
 void
@@ -156,10 +169,12 @@ d_timer_event_init(
 /**
  * @brief Applies a binding's operation once; an fn_event_step.
  *
- * @param[in]     _payload  the occurrence's payload: for D_TIMER_EVENT_ADD,
- *                          a pointer to the int64_t nanoseconds to add, and a
- *                          `NULL` payload adds nothing; ignored by the other
- *                          operations.
+ * @param[in]     _payload  the occurrence's payload: for D_TIMER_EVENT_START
+ *                          and _STOP, a pointer to the uint64_t reading, in
+ *                          the timer's unit, or `NULL` for the default
+ *                          clock's; for D_TIMER_EVENT_ADD, a pointer to the
+ *                          int64_t time to add, and a `NULL` payload adds
+ *                          nothing; ignored by the other operations.
  * @param[in,out] _binding  the struct dj_timer_event; `NULL` does nothing.
  * @return D_VERDICT_PASS always: timing an event never stops it reaching the
  *         handlers bound after this one.

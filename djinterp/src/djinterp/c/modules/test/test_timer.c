@@ -1,47 +1,60 @@
 /*******************************************************************************
 * djinterp [c][test]                                                test_timer.c
 *
-* DTest's timer: timer.h's functions, forwarded to the timer it wraps.
+* DTest's timer: timer.h's nanosecond timer functions, forwarded to the timer
+* it wraps, with DTest's signed amounts and its report in milliseconds.
 *
 *
 * path:      /src/djinterp/c/modules/test/test_timer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.11.24
 *******************************************************************************/
+
 #include "../../../../../inc/djinterp/c/modules/test/test_timer.h"  // corresponding header
 
 
+/**
+ * @brief Nanoseconds as DTest reports them: an int64_t, held at INT64_MAX.
+ *
+ * @param[in] _nanoseconds  the time.
+ * @return it, at most INT64_MAX.
+ */
+static int64_t
+d_internal_test_timer_signed(
+    uint64_t _nanoseconds
+)
+{
+    return (_nanoseconds > (uint64_t)INT64_MAX) ? INT64_MAX
+                                                : (int64_t)_nanoseconds;
+}
+
 /*
 d_test_timer_init
-  timer.h's, on the wrapped timer.
+  Stopped at zero: timer.h's reset.
 */
 void
 d_test_timer_init(
     struct dj_test_timer* _timer
 )
 {
-    d_timer_init(d_test_timer_as_timer(_timer));
+    d_timer_ns64_reset(d_test_timer_as_timer(_timer));
 
     return;
 }
 
 /*
-d_test_timer_set_clock
+d_test_timer_start_at
   timer.h's, on the wrapped timer.
 */
-void
-d_test_timer_set_clock(
+bool
+d_test_timer_start_at(
     struct dj_test_timer* _timer,
-    fn_timer_clock        _clock,
-    void*                 _context
+    uint64_t              _now
 )
 {
-    d_timer_set_clock(d_test_timer_as_timer(_timer),
-                      _clock,
-                      _context);
-
-    return;
+    return d_timer_ns64_start_at(d_test_timer_as_timer(_timer),
+                                 _now);
 }
 
 /*
@@ -53,7 +66,21 @@ d_test_timer_start(
     struct dj_test_timer* _timer
 )
 {
-    return d_timer_start(d_test_timer_as_timer(_timer));
+    return d_timer_ns64_start(d_test_timer_as_timer(_timer));
+}
+
+/*
+d_test_timer_stop_at
+  timer.h's, on the wrapped timer.
+*/
+bool
+d_test_timer_stop_at(
+    struct dj_test_timer* _timer,
+    uint64_t              _now
+)
+{
+    return d_timer_ns64_stop_at(d_test_timer_as_timer(_timer),
+                                _now);
 }
 
 /*
@@ -65,12 +92,13 @@ d_test_timer_stop(
     struct dj_test_timer* _timer
 )
 {
-    return d_timer_stop(d_test_timer_as_timer(_timer));
+    return d_timer_ns64_stop(d_test_timer_as_timer(_timer));
 }
 
 /*
 d_test_timer_increment
-  timer.h's, on the wrapped timer.
+  timer.h's add or sub, by the amount's sign; INT64_MIN's magnitude, 2^63, is
+reached without negating it.
 */
 bool
 d_test_timer_increment(
@@ -78,13 +106,16 @@ d_test_timer_increment(
     int64_t               _amount
 )
 {
-    return d_timer_increment(d_test_timer_as_timer(_timer),
-                             _amount);
+    struct dj_timer_ns64* timer = d_test_timer_as_timer(_timer);
+
+    return (_amount >= 0)
+        ? d_timer_ns64_add(timer, (uint64_t)_amount)
+        : d_timer_ns64_sub(timer, (uint64_t)(-(_amount + 1)) + 1u);
 }
 
 /*
 d_test_timer_decrement
-  timer.h's, on the wrapped timer.
+  The other way.
 */
 bool
 d_test_timer_decrement(
@@ -92,8 +123,11 @@ d_test_timer_decrement(
     int64_t               _amount
 )
 {
-    return d_timer_decrement(d_test_timer_as_timer(_timer),
-                             _amount);
+    struct dj_timer_ns64* timer = d_test_timer_as_timer(_timer);
+
+    return (_amount >= 0)
+        ? d_timer_ns64_sub(timer, (uint64_t)_amount)
+        : d_timer_ns64_add(timer, (uint64_t)(-(_amount + 1)) + 1u);
 }
 
 /*
@@ -106,8 +140,8 @@ d_test_timer_compare(
     const struct dj_test_timer* _b
 )
 {
-    return d_timer_compare( (_a) ? &_a->timer : NULL,
-                            (_b) ? &_b->timer : NULL );
+    return d_timer_ns64_compare( (_a) ? &_a->timer : NULL,
+                                 (_b) ? &_b->timer : NULL );
 }
 
 /*
@@ -120,8 +154,8 @@ d_test_timer_merge(
     const struct dj_test_timer* _source
 )
 {
-    return d_timer_merge(d_test_timer_as_timer(_destination),
-                         (_source) ? &_source->timer : NULL);
+    return d_timer_ns64_merge(d_test_timer_as_timer(_destination),
+                              (_source) ? &_source->timer : NULL);
 }
 
 /*
@@ -133,21 +167,39 @@ d_test_timer_reset(
     struct dj_test_timer* _timer
 )
 {
-    d_timer_reset(d_test_timer_as_timer(_timer));
+    d_timer_ns64_reset(d_test_timer_as_timer(_timer));
 
     return;
 }
 
 /*
+d_test_timer_elapsed_at
+  timer.h's, held to int64_t.
+*/
+int64_t
+d_test_timer_elapsed_at(
+    const struct dj_test_timer* _timer,
+    uint64_t                    _now
+)
+{
+    return (_timer)
+        ? d_internal_test_timer_signed(
+              d_timer_ns64_elapsed_at(&_timer->timer, _now))
+        : 0;
+}
+
+/*
 d_test_timer_elapsed
-  timer.h's, in nanoseconds.
+  timer.h's, held to int64_t.
 */
 int64_t
 d_test_timer_elapsed(
     const struct dj_test_timer* _timer
 )
 {
-    return (_timer) ? d_timer_elapsed(&_timer->timer) : 0;
+    return (_timer)
+        ? d_internal_test_timer_signed(d_timer_ns64_elapsed(&_timer->timer))
+        : 0;
 }
 
 /*
@@ -172,14 +224,14 @@ d_test_timer_running(
 )
 {
     return ( (_timer) &&
-             (d_timer_running(&_timer->timer)) );
+             (d_timer_ns64_running(&_timer->timer)) );
 }
 
 /*
 d_test_timer_as_timer
   The timer as timer.h sees it.
 */
-struct dj_timer*
+struct dj_timer_ns64*
 d_test_timer_as_timer(
     struct dj_test_timer* _timer
 )

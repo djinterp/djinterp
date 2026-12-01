@@ -1,715 +1,475 @@
 /*******************************************************************************
 * djinterp [c][utility]                                                counter.c
 *
-* The generic counter's arithmetic. Every step goes through
-* d_counter_bounds_add, so the int64_t range and the bounds are checked in one
-* place, and before the add, since signed overflow is undefined in C. The
-* bounds are math's intervals, read through their inclusive ends.
+* The plain and bounded kinds' tables, and the functions that work on any
+* counter through a struct dj_counter_ref.
+*   Every field of a counter is its type's width, so a field's place follows
+* from the type: the start is at the counter's address, the value one width
+* in, and a bounded counter's gaps two and three widths in. The 64-bit-class
+* masters serve every width here.
 *
 *
 * path:      /src/djinterp/c/util/counter/counter.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.11.24
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/counter/counter.h"  // corresponding header
 
 
+//==============================================================================
+// 1.  A COUNTER'S FIELDS
+//==============================================================================
+
 /**
- * @brief Whether an interval can bound a counter.
+ * @brief The unsigned type of the same width, for reading a gap as stored.
  *
- * @param[in] _bounds  the interval; not `NULL`.
- * @return `true` when it is valid, continuous and holds at least one integer.
+ * @param[in] _type  the counter's type.
+ * @return the unsigned type of its width.
  */
-static bool
-d_internal_counter_bounds_usable(
-    const struct dj_interval_imax* _bounds
+static enum dj_counter_type
+d_internal_counter_unsigned(
+    enum dj_counter_type _type
 )
 {
-    return ( (d_interval_imax_is_valid(*_bounds))     &&
-             (!d_interval_imax_is_discrete(*_bounds)) &&
-             (!d_interval_imax_is_empty(*_bounds)) );
+    return (enum dj_counter_type)((unsigned)_type & ~1u);
 }
 
 /**
- * @brief A counter's bounds, for the arithmetic.
+ * @brief The address of the field `_index` widths into a counter.
  *
  * @param[in] _counter  the counter; not `NULL`.
- * @return its bounds, or `NULL` when it has none.
+ * @param[in] _type     its type.
+ * @param[in] _index    0 for the start, 1 the value, 2 and 3 the gaps.
+ * @return the field's address.
  */
-static const struct dj_interval_imax*
-d_internal_counter_bounds(
-    const struct dj_counter* _counter
+static void*
+d_internal_counter_field(
+    void*                _counter,
+    enum dj_counter_type _type,
+    size_t               _index
 )
 {
-    return (_counter->has_bounds) ? &_counter->bounds : NULL;
+    return (char*)_counter + _index * (d_internal_counter_bits(_type) / 8u);
 }
-
-/*
-d_counter_bounds_add
-  The int64_t range is held first, by comparing against the room left before
-adding, then the bounds, taken inclusively. A bound beyond the int64_t range
-is never reached by the first test's result, so the cast back is exact.
-*/
-int64_t
-d_counter_bounds_add(
-    const struct dj_interval_imax* _bounds,
-    int64_t                       _value,
-    int64_t                       _amount,
-    bool*                         _is_exact
-)
-{
-    bool    is_cut = false;
-    int64_t sum    = 0;
-
-    // hold the sum inside int64_t, checking before adding
-    if ( (_amount > 0) &&
-         (_value > (INT64_MAX - _amount)) )
-    {
-        sum    = INT64_MAX;
-        is_cut = true;
-    }
-    else if ( (_amount < 0) &&
-              (_value < (INT64_MIN - _amount)) )
-    {
-        sum    = INT64_MIN;
-        is_cut = true;
-    }
-    else
-    {
-        sum = _value + _amount;
-    }
-
-    // then inside the bounds
-    if (_bounds)
-    {
-        const dj_math_imax upper = d_interval_imax_inclusive_upper(*_bounds);
-        const dj_math_imax lower = d_interval_imax_inclusive_lower(*_bounds);
-
-        // above the top
-        if (sum > upper)
-        {
-            sum    = (int64_t)upper;
-            is_cut = true;
-        }
-
-        // below the bottom
-        if (sum < lower)
-        {
-            sum    = (int64_t)lower;
-            is_cut = true;
-        }
-    }
-
-    // report whether anything was cut
-    if (_is_exact)
-    {
-        *_is_exact = !is_cut;
-    }
-
-    return sum;
-}
-
-/*
-d_counter_bounds_sub
-  Every amount but INT64_MIN negates and goes through d_counter_bounds_add.
-INT64_MIN is a step up by INT64_MAX and then by one: the bounds apply to
-each step, and either step's cut makes the whole move inexact.
-*/
-int64_t
-d_counter_bounds_sub(
-    const struct dj_interval_imax* _bounds,
-    int64_t                       _value,
-    int64_t                       _amount,
-    bool*                         _is_exact
-)
-{
-    // every amount but one has a negation
-    if (_amount != INT64_MIN)
-    {
-        return d_counter_bounds_add(_bounds,
-                                    _value,
-                                    -_amount,
-                                    _is_exact);
-    }
-
-    bool          is_first_exact  = true;
-    bool          is_second_exact = true;
-    const int64_t middle          = d_counter_bounds_add(_bounds,
-                                                         _value,
-                                                         INT64_MAX,
-                                                         &is_first_exact);
-    const int64_t result          = d_counter_bounds_add(_bounds,
-                                                         middle,
-                                                         1,
-                                                         &is_second_exact);
-
-    // report the two steps as one
-    if (_is_exact)
-    {
-        *_is_exact = ( (is_first_exact) &&
-                       (is_second_exact) );
-    }
-
-    return result;
-}
-
-/*
-d_counter_init
-  The same counter D_COUNTER_INIT gives, started at `_initial`.
-*/
-void
-d_counter_init(
-    struct dj_counter* _counter,
-    int64_t            _initial
-)
-{
-    // parameter validation
-    if (!_counter)
-    {
-        return;
-    }
-
-    const struct dj_counter none = D_COUNTER_INIT;
-
-    *_counter         = none;
-    _counter->initial = _initial;
-    _counter->value   = _initial;
-
-    return;
-}
-
-/*
-d_counter_init_bounded
-  Everything is checked before anything is written, so a refused call leaves
-the counter as it was. Membership is the interval's own, open ends included.
-*/
-bool
-d_counter_init_bounded(
-    struct dj_counter*            _counter,
-    int64_t                       _initial,
-    const struct dj_interval_imax* _bounds
-)
-{
-    // parameter validation
-    if (!_counter)
-    {
-        return false;
-    }
-
-    // no bounds is d_counter_init
-    if (!_bounds)
-    {
-        d_counter_init(_counter,
-                       _initial);
-
-        return true;
-    }
-
-    // the bounds must be usable, and the start must lie within them
-    if ( (!d_internal_counter_bounds_usable(_bounds)) ||
-         (!d_interval_imax_contains_in_range(*_bounds,
-                                             (dj_math_imax)_initial)) )
-    {
-        return false;
-    }
-
-    _counter->initial    = _initial;
-    _counter->value      = _initial;
-    _counter->bounds     = *_bounds;
-    _counter->has_bounds = true;
-
-    return true;
-}
-
-/*
-d_counter_increment
-  One saturating step through the shared arithmetic.
-*/
-bool
-d_counter_increment(
-    struct dj_counter* _counter,
-    int64_t            _amount
-)
-{
-    // parameter validation
-    if (!_counter)
-    {
-        return false;
-    }
-
-    bool is_exact = true;
-
-    _counter->value = d_counter_bounds_add(d_internal_counter_bounds(_counter),
-                                           _counter->value,
-                                           _amount,
-                                           &is_exact);
-
-    return is_exact;
-}
-
-/*
-d_counter_decrement
-  The mirror of increment, through d_counter_bounds_sub, which handles
-INT64_MIN.
-*/
-bool
-d_counter_decrement(
-    struct dj_counter* _counter,
-    int64_t            _amount
-)
-{
-    // parameter validation
-    if (!_counter)
-    {
-        return false;
-    }
-
-    bool is_exact = true;
-
-    _counter->value = d_counter_bounds_sub(d_internal_counter_bounds(_counter),
-                                           _counter->value,
-                                           _amount,
-                                           &is_exact);
-
-    return is_exact;
-}
-
-/*
-d_counter_compare
-  Three-way, by value alone: two counters at the same value compare equal
-whatever their starts and bounds. NULL sorts first, so a sort over pointers
-needs no guard.
-*/
-int
-d_counter_compare(
-    const struct dj_counter* _a,
-    const struct dj_counter* _b
-)
-{
-    // NULL before any counter, and equal to itself
-    if ( (!_a) ||
-         (!_b) )
-    {
-        return (_a == _b) ? 0 : ( (!_a) ? -1 : 1 );
-    }
-
-    // compared, not subtracted: the difference could overflow
-    if (_a->value < _b->value)
-    {
-        return -1;
-    }
-
-    return (_a->value > _b->value) ? 1 : 0;
-}
-
-/*
-d_counter_merge
-  Adds the source's movement since its start, which is what makes merge
-compose: tallies kept apart and merged equal one tally kept throughout,
-whatever each started from. A delta that itself saturated makes the merge
-inexact even when the add fits.
-*/
-bool
-d_counter_merge(
-    struct dj_counter*       _destination,
-    const struct dj_counter* _source
-)
-{
-    // parameter validation
-    if ( (!_destination) ||
-         (!_source) )
-    {
-        return false;
-    }
-
-    bool          is_delta_exact = true;
-    bool          is_add_exact   = true;
-    const int64_t delta          = d_counter_bounds_sub(NULL,
-                                                        _source->value,
-                                                        _source->initial,
-                                                        &is_delta_exact);
-
-    _destination->value =
-        d_counter_bounds_add(d_internal_counter_bounds(_destination),
-                             _destination->value,
-                             delta,
-                             &is_add_exact);
-
-    return ( (is_delta_exact) &&
-             (is_add_exact) );
-}
-
-/*
-d_counter_reset
-  Back to the start; the bounds stay.
-*/
-void
-d_counter_reset(
-    struct dj_counter* _counter
-)
-{
-    // parameter validation
-    if (!_counter)
-    {
-        return;
-    }
-
-    _counter->value = _counter->initial;
-
-    return;
-}
-
-/*
-d_counter_value
-  The count, or 0 for NULL.
-*/
-int64_t
-d_counter_value(
-    const struct dj_counter* _counter
-)
-{
-    return (_counter) ? _counter->value : 0;
-}
-
-/*
-d_counter_delta
-  value - initial, saturating: the movement merge adds.
-*/
-int64_t
-d_counter_delta(
-    const struct dj_counter* _counter
-)
-{
-    // parameter validation
-    if (!_counter)
-    {
-        return 0;
-    }
-
-    return d_counter_bounds_sub(NULL,
-                                _counter->value,
-                                _counter->initial,
-                                NULL);
-}
-
-/*
-d_counter_at_min
-  Only a bounded counter has a bottom to reach; an unlimited lower side is
-dj_math_imax's minimum, which a counter reaches only if int64_t does.
-*/
-bool
-d_counter_at_min(
-    const struct dj_counter* _counter
-)
-{
-    return ( (_counter)             &&
-             (_counter->has_bounds) &&
-             (_counter->value <=
-                  d_interval_imax_inclusive_lower(_counter->bounds)) );
-}
-
-/*
-d_counter_at_max
-  Only a bounded counter has a top to reach.
-*/
-bool
-d_counter_at_max(
-    const struct dj_counter* _counter
-)
-{
-    return ( (_counter)             &&
-             (_counter->has_bounds) &&
-             (_counter->value >=
-                  d_interval_imax_inclusive_upper(_counter->bounds)) );
-}
-
-// the plain kind's table: section 2's functions over an untyped pointer
 
 /**
- * @brief The plain kind's increment slot.
+ * @brief d_internal_counter_field, read-only.
  *
- * @param[in,out] _counter  a struct dj_counter.
- * @param[in]     _amount   as d_counter_increment's.
- * @return as d_counter_increment.
+ * @param[in] _counter  the counter; not `NULL`.
+ * @param[in] _type     its type.
+ * @param[in] _index    which field.
+ * @return the field's address.
+ */
+static const void*
+d_internal_counter_cfield(
+    const void*          _counter,
+    enum dj_counter_type _type,
+    size_t               _index
+)
+{
+    return (const char*)_counter
+         + _index * (d_internal_counter_bits(_type) / 8u);
+}
+
+/**
+ * @brief A bounded counter's gap, as stored.
+ *
+ * @param[in] _counter  the counter; not `NULL`.
+ * @param[in] _type     its type.
+ * @param[in] _index    2 for the lower gap, 3 for the upper.
+ * @return the gap.
+ */
+static uint64_t
+d_internal_counter_gap(
+    const void*          _counter,
+    enum dj_counter_type _type,
+    size_t               _index
+)
+{
+    return d_internal_counter_load64(
+               d_internal_counter_cfield(_counter, _type, _index),
+               d_internal_counter_unsigned(_type));
+}
+
+/**
+ * @brief Cuts a 64-bit amount to the type's unsigned maximum.
+ *
+ * @param[in]  _type      the counter's type.
+ * @param[in]  _amount    the amount.
+ * @param[out] _is_whole  set to `false` when the amount was cut; not `NULL`.
+ * @return the amount, at most the type's maximum.
+ */
+static uint64_t
+d_internal_counter_amount(
+    enum dj_counter_type _type,
+    uint64_t             _amount,
+    bool*                _is_whole
+)
+{
+    uint64_t most = d_internal_counter_umax64(_type);
+
+    *_is_whole = (_amount <= most);
+
+    return (*_is_whole) ? _amount : most;
+}
+
+
+//==============================================================================
+// 2.  THE PLAIN KIND
+//==============================================================================
+
+/**
+ * @brief The unbounded kind's add.
+ *
+ * @param[in,out] _counter  the counter; not `NULL`.
+ * @param[in]     _type     its type.
+ * @param[in]     _amount   how far up.
+ * @return whether the whole amount applied.
  */
 static bool
-d_internal_counter_slot_increment(
-    void*   _counter,
-    int64_t _amount
+d_internal_counter_plain_add(
+    void*                _counter,
+    enum dj_counter_type _type,
+    uint64_t             _amount
 )
 {
-    return d_counter_increment((struct dj_counter*)_counter,
-                               _amount);
+    bool     whole;
+    uint64_t amount = d_internal_counter_amount(_type, _amount, &whole);
+
+    return d_internal_counter_add64(
+               d_internal_counter_field(_counter, _type, 1), _type, amount,
+               0u, 0u)
+        && whole;
 }
 
 /**
- * @brief The plain kind's decrement slot.
+ * @brief The unbounded kind's sub.
  *
- * @param[in,out] _counter  a struct dj_counter.
- * @param[in]     _amount   as d_counter_decrement's.
- * @return as d_counter_decrement.
+ * @param[in,out] _counter  the counter; not `NULL`.
+ * @param[in]     _type     its type.
+ * @param[in]     _amount   how far down.
+ * @return whether the whole amount applied.
  */
 static bool
-d_internal_counter_slot_decrement(
-    void*   _counter,
-    int64_t _amount
+d_internal_counter_plain_sub(
+    void*                _counter,
+    enum dj_counter_type _type,
+    uint64_t             _amount
 )
 {
-    return d_counter_decrement((struct dj_counter*)_counter,
-                               _amount);
+    bool     whole;
+    uint64_t amount = d_internal_counter_amount(_type, _amount, &whole);
+
+    return d_internal_counter_sub64(
+               d_internal_counter_field(_counter, _type, 1), _type, amount,
+               0u, 0u)
+        && whole;
 }
 
 /**
- * @brief The plain kind's merge slot.
+ * @brief The value back to the start: the bias cancels, so the bits copy as
+ *        they are.
  *
- * @param[in,out] _destination  a struct dj_counter.
- * @param[in]     _source       the counter whose movement is added.
- * @return as d_counter_merge.
- */
-static bool
-d_internal_counter_slot_merge(
-    void*                    _destination,
-    const struct dj_counter* _source
-)
-{
-    return d_counter_merge((struct dj_counter*)_destination,
-                           _source);
-}
-
-/**
- * @brief The plain kind's reset slot.
- *
- * @param[in,out] _counter  a struct dj_counter.
+ * @param[in,out] _counter  the counter; not `NULL`.
+ * @param[in]     _type     its type.
  */
 static void
-d_internal_counter_slot_reset(
-    void* _counter
+d_internal_counter_plain_reset(
+    void*                _counter,
+    enum dj_counter_type _type
 )
 {
-    d_counter_reset((struct dj_counter*)_counter);
-
-    return;
+    d_internal_counter_store64(
+        d_internal_counter_field(_counter, _type, 1), _type,
+        d_internal_counter_load64(_counter, _type));
 }
 
 /**
- * @brief The plain kind's value slot.
+ * @brief Any kind's value: the field one width in.
  *
- * @param[in] _counter  a struct dj_counter.
- * @return as d_counter_value.
+ * @param[in] _counter  the counter; not `NULL`.
+ * @param[in] _type     its type.
+ * @return its value.
  */
-static int64_t
-d_internal_counter_slot_value(
-    const void* _counter
+static struct dj_count
+d_internal_counter_plain_value(
+    const void*          _counter,
+    enum dj_counter_type _type
 )
 {
-    return d_counter_value((const struct dj_counter*)_counter);
+    return d_internal_counter_count64(
+               _type,
+               d_internal_counter_load64(
+                   d_internal_counter_cfield(_counter, _type, 1), _type));
 }
 
 /**
- * @brief The plain kind's snapshot slot: a copy.
+ * @brief Any kind's start: the field at the counter's address.
  *
- * @param[in]  _counter  a struct dj_counter.
- * @param[out] _out      the copy.
- * @return `true` when copied; `false` when either argument is `NULL`.
+ * @param[in] _counter  the counter; not `NULL`.
+ * @param[in] _type     its type.
+ * @return its start.
  */
-static bool
-d_internal_counter_slot_snapshot(
-    const void*        _counter,
-    struct dj_counter* _out
+static struct dj_count
+d_internal_counter_plain_initial(
+    const void*          _counter,
+    enum dj_counter_type _type
 )
 {
-    // parameter validation
-    if ( (!_counter) ||
-         (!_out) )
-    {
-        return false;
-    }
-
-    *_out = *(const struct dj_counter*)_counter;
-
-    return true;
+    return d_internal_counter_count64(
+               _type, d_internal_counter_load64(_counter, _type));
 }
 
-// d_internal_counter_vtable
-//   constant: the plain kind's operations.
-static const struct dj_counter_vtable d_internal_counter_vtable =
+const struct dj_counter_ops d_counter_plain_ops =
 {
-    d_internal_counter_slot_increment,
-    d_internal_counter_slot_decrement,
-    d_internal_counter_slot_merge,
-    d_internal_counter_slot_reset,
-    d_internal_counter_slot_value,
-    d_internal_counter_slot_snapshot
+    d_internal_counter_plain_add,
+    d_internal_counter_plain_sub,
+    d_internal_counter_plain_reset,
+    d_internal_counter_plain_value,
+    d_internal_counter_plain_initial
 };
 
-/*
-d_counter_ref
-  A NULL counter makes the reference to no counter, so the table is never
-paired with nothing.
-*/
-struct dj_counter_ref
-d_counter_ref(
-    struct dj_counter* _counter
+
+//==============================================================================
+// 3.  THE BOUNDED KIND
+//==============================================================================
+//   The same, with the gaps read from the counter; reset, value and start are
+// the plain kind's, since the first two fields are laid out alike.
+
+/**
+ * @brief The bounded kind's add.
+ *
+ * @param[in,out] _counter  the counter; not `NULL`.
+ * @param[in]     _type     its type.
+ * @param[in]     _amount   how far up.
+ * @return whether the whole amount applied.
+ */
+static bool
+d_internal_counter_bounded_add(
+    void*                _counter,
+    enum dj_counter_type _type,
+    uint64_t             _amount
 )
 {
-    struct dj_counter_ref ref = D_COUNTER_REF_NONE;
+    bool     whole;
+    uint64_t amount = d_internal_counter_amount(_type, _amount, &whole);
 
-    // a counter to refer to
-    if (_counter)
-    {
-        ref.vtable  = &d_internal_counter_vtable;
-        ref.counter = _counter;
-    }
-
-    return ref;
+    return d_internal_counter_add64(
+               d_internal_counter_field(_counter, _type, 1), _type, amount,
+               d_internal_counter_gap(_counter, _type, 2),
+               d_internal_counter_gap(_counter, _type, 3))
+        && whole;
 }
 
-/*
-d_counter_ref_is_valid
-  Both halves, since a table without a counter would pass NULL to a slot.
-*/
+/**
+ * @brief The bounded kind's sub.
+ *
+ * @param[in,out] _counter  the counter; not `NULL`.
+ * @param[in]     _type     its type.
+ * @param[in]     _amount   how far down.
+ * @return whether the whole amount applied.
+ */
+static bool
+d_internal_counter_bounded_sub(
+    void*                _counter,
+    enum dj_counter_type _type,
+    uint64_t             _amount
+)
+{
+    bool     whole;
+    uint64_t amount = d_internal_counter_amount(_type, _amount, &whole);
+
+    return d_internal_counter_sub64(
+               d_internal_counter_field(_counter, _type, 1), _type, amount,
+               d_internal_counter_gap(_counter, _type, 2),
+               d_internal_counter_gap(_counter, _type, 3))
+        && whole;
+}
+
+const struct dj_counter_ops d_counter_bounded_ops =
+{
+    d_internal_counter_bounded_add,
+    d_internal_counter_bounded_sub,
+    d_internal_counter_plain_reset,
+    d_internal_counter_plain_value,
+    d_internal_counter_plain_initial
+};
+
+
+//==============================================================================
+// 4.  ANY COUNTER
+//==============================================================================
+
 bool
 d_counter_ref_is_valid(
     struct dj_counter_ref _ref
 )
 {
-    return ( (_ref.vtable  != NULL) &&
-             (_ref.counter != NULL) );
+    return ( (_ref.ops != NULL)     &&
+             (_ref.counter != NULL) &&
+             (_ref.type <= (unsigned char)D_COUNTER_I64) );
 }
 
-/*
-d_counter_ref_increment
-  The kind's slot, or failure for no counter.
-*/
 bool
-d_counter_ref_increment(
+d_counter_ref_add(
+    struct dj_counter_ref _ref,
+    uint64_t              _amount
+)
+{
+    return d_counter_ref_is_valid(_ref)
+        && _ref.ops->add(_ref.counter, (enum dj_counter_type)_ref.type,
+                         _amount);
+}
+
+bool
+d_counter_ref_sub(
+    struct dj_counter_ref _ref,
+    uint64_t              _amount
+)
+{
+    return d_counter_ref_is_valid(_ref)
+        && _ref.ops->sub(_ref.counter, (enum dj_counter_type)_ref.type,
+                         _amount);
+}
+
+bool
+d_counter_ref_step(
     struct dj_counter_ref _ref,
     int64_t               _amount
 )
 {
-    return (d_counter_ref_is_valid(_ref))
-               ? _ref.vtable->increment(_ref.counter,
-                                        _amount)
-               : false;
+    // -(_amount + 1) + 1 is INT64_MIN's magnitude without overflowing
+    return (_amount >= 0)
+        ? d_counter_ref_add(_ref, (uint64_t)_amount)
+        : d_counter_ref_sub(_ref, (uint64_t)(-(_amount + 1)) + 1u);
 }
 
-/*
-d_counter_ref_decrement
-  The kind's slot, or failure for no counter.
-*/
-bool
-d_counter_ref_decrement(
-    struct dj_counter_ref _ref,
-    int64_t               _amount
-)
-{
-    return (d_counter_ref_is_valid(_ref))
-               ? _ref.vtable->decrement(_ref.counter,
-                                        _amount)
-               : false;
-}
-
-/*
-d_counter_ref_compare
-  By value, as d_counter_compare, with no counter in NULL's place.
-*/
-int
-d_counter_ref_compare(
-    struct dj_counter_ref _a,
-    struct dj_counter_ref _b
-)
-{
-    const bool is_a = d_counter_ref_is_valid(_a);
-    const bool is_b = d_counter_ref_is_valid(_b);
-
-    // no counter orders first, and equal to itself
-    if ( (!is_a) ||
-         (!is_b) )
-    {
-        return (is_a == is_b) ? 0 : ( (is_a) ? 1 : -1 );
-    }
-
-    const int64_t a = _a.vtable->value(_a.counter);
-    const int64_t b = _b.vtable->value(_b.counter);
-
-    return (a < b) ? -1 : ( (a > b) ? 1 : 0 );
-}
-
-/*
-d_counter_ref_merge
-  The source is read once, through its snapshot, before the destination is
-touched.
-*/
 bool
 d_counter_ref_merge(
     struct dj_counter_ref _destination,
     struct dj_counter_ref _source
 )
 {
-    struct dj_counter source = D_COUNTER_INIT;
+    struct dj_count now;
+    struct dj_count start;
+    uint64_t        moved;
+    bool            up;
 
-    // both counters, and the source readable
     if ( (!d_counter_ref_is_valid(_destination)) ||
-         (!d_counter_ref_snapshot(_source,
-                                  &source)) )
+         (!d_counter_ref_is_valid(_source)) )
     {
         return false;
     }
 
-    return _destination.vtable->merge(_destination.counter,
-                                      &source);
+    now   = d_counter_ref_value(_source);
+    start = d_counter_ref_initial(_source);
+
+    // now - start, as a direction and a magnitude: two values of one type
+    // differ by at most its unsigned maximum, which 64 bits hold
+    if (now.negative == start.negative)
+    {
+        up    = (now.magnitude >= start.magnitude) != now.negative;
+        moved = (now.magnitude >= start.magnitude)
+                    ? (now.magnitude - start.magnitude)
+                    : (start.magnitude - now.magnitude);
+    }
+    else
+    {
+        up    = start.negative;
+        moved = now.magnitude + start.magnitude;
+    }
+
+    return up ? d_counter_ref_add(_destination, moved)
+              : d_counter_ref_sub(_destination, moved);
 }
 
-/*
-d_counter_ref_reset
-  The kind's slot; nothing for no counter.
-*/
 void
 d_counter_ref_reset(
     struct dj_counter_ref _ref
 )
 {
-    // a counter to reset
     if (d_counter_ref_is_valid(_ref))
     {
-        _ref.vtable->reset(_ref.counter);
+        _ref.ops->reset(_ref.counter, (enum dj_counter_type)_ref.type);
     }
-
-    return;
 }
 
-/*
-d_counter_ref_value
-  The kind's slot, or 0 for no counter.
-*/
-int64_t
+struct dj_count
 d_counter_ref_value(
     struct dj_counter_ref _ref
 )
 {
-    return (d_counter_ref_is_valid(_ref))
-               ? _ref.vtable->value(_ref.counter)
-               : 0;
+    struct dj_count none = { 0u, false };
+
+    return d_counter_ref_is_valid(_ref)
+        ? _ref.ops->value(_ref.counter, (enum dj_counter_type)_ref.type)
+        : none;
 }
 
-/*
-d_counter_ref_snapshot
-  The kind's slot, which owns the reading: a lock, an atomic load, or a copy.
-*/
-bool
-d_counter_ref_snapshot(
-    struct dj_counter_ref _ref,
-    struct dj_counter*    _out
+struct dj_count
+d_counter_ref_initial(
+    struct dj_counter_ref _ref
 )
 {
-    // parameter validation
-    if ( (!d_counter_ref_is_valid(_ref)) ||
-         (!_out) )
+    struct dj_count none = { 0u, false };
+
+    return d_counter_ref_is_valid(_ref)
+        ? _ref.ops->initial(_ref.counter, (enum dj_counter_type)_ref.type)
+        : none;
+}
+
+int64_t
+d_counter_ref_value_i64(
+    struct dj_counter_ref _ref
+)
+{
+    struct dj_count count = d_counter_ref_value(_ref);
+
+    if (count.negative)
     {
-        return false;
+        // a magnitude of 2^63 is INT64_MIN; less fits once negated
+        return (count.magnitude > (uint64_t)INT64_MAX)
+            ? INT64_MIN
+            : -(int64_t)count.magnitude;
     }
 
-    return _ref.vtable->snapshot(_ref.counter,
-                                 _out);
+    return (count.magnitude > (uint64_t)INT64_MAX)
+        ? INT64_MAX
+        : (int64_t)count.magnitude;
+}
+
+struct dj_count
+d_count_of_i64(
+    int64_t _value
+)
+{
+    struct dj_count count;
+
+    count.negative  = (_value < 0);
+    count.magnitude = count.negative ? (uint64_t)(-(_value + 1)) + 1u
+                                     : (uint64_t)_value;
+
+    return count;
+}
+
+int
+d_count_compare(
+    struct dj_count _a,
+    struct dj_count _b
+)
+{
+    // a zero magnitude is never negative, so the signs order the counts
+    if (_a.negative != _b.negative)
+    {
+        return _a.negative ? -1 : 1;
+    }
+
+    if (_a.magnitude == _b.magnitude)
+    {
+        return 0;
+    }
+
+    // both negative: the greater magnitude is the lesser count
+    return ( (_a.magnitude < _b.magnitude) != _a.negative ) ? -1 : 1;
 }

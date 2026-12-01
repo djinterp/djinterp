@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/modules/test/test_counter.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.11.24
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/modules/test/test_counter.h"  // corresponding header
 #if ( D_INTERNAL_TEST_COUNTER_MACHINE && RE_STD_HAS_INT64 )
@@ -20,17 +20,42 @@
 
 
 /**
- * @brief The interval a floored counter is held in: zero and up.
+ * @brief Moves a bounded int64_t counter by a signed amount: up by it when
+ *        it is positive, down by its magnitude when it is negative.
  *
- * @return [0, D_MATH_IMAX_MAX], closed and continuous.
+ * @param[in,out] _counter  the counter; `NULL` fails.
+ * @param[in]     _amount   the amount; INT64_MIN's magnitude, 2^63, is
+ *                          reached without negating it.
+ * @return whether the whole amount applied.
  */
-static struct dj_interval_imax
-d_internal_test_counter_floor(void)
+static bool
+d_internal_test_counter_move(
+    struct dj_counter_i64_bounded* _counter,
+    int64_t                        _amount
+)
 {
-    return d_interval_imax_make(0,
-                                D_MATH_IMAX_MAX,
-                                D_INTERVAL_CLOSED,
-                                0);
+    return (_amount >= 0)
+        ? d_counter_i64_bounded_add(_counter, (uint64_t)_amount)
+        : d_counter_i64_bounded_sub(_counter,
+                                    (uint64_t)(-(_amount + 1)) + 1u);
+}
+
+/**
+ * @brief d_internal_test_counter_move, for the tally's unbounded overflow.
+ *
+ * @param[in,out] _counter  the counter; `NULL` fails.
+ * @param[in]     _amount   the amount.
+ * @return whether the whole amount applied.
+ */
+static bool
+d_internal_test_counter_overflow_move(
+    struct dj_counter_i64* _counter,
+    int64_t                _amount
+)
+{
+    return (_amount >= 0)
+        ? d_counter_i64_add(_counter, (uint64_t)_amount)
+        : d_counter_i64_sub(_counter, (uint64_t)(-(_amount + 1)) + 1u);
 }
 
 /*
@@ -96,11 +121,11 @@ d_test_counter_init_with(
         return false;
     }
 
-    const struct dj_interval_imax floor = d_internal_test_counter_floor();
-
-    (void)d_counter_init_bounded(&_counter->counter,
-                                 0,
-                                 (options.has_floor) ? &floor : NULL);
+    // a floor is a lower bound of zero; without one, int64_t's whole range
+    (void)d_counter_i64_bounded_init(&_counter->counter,
+                                     0,
+                                     (options.has_floor) ? 0 : INT64_MIN,
+                                     INT64_MAX);
     _counter->step = options.step;
 
     return true;
@@ -121,7 +146,7 @@ d_test_counter_record(
 
 /*
 d_test_counter_increment
-  counter.h's, on the test counter's counter.
+  counter.h's add or sub, on the test counter's counter, by the amount's sign.
 */
 bool
 d_test_counter_increment(
@@ -129,13 +154,14 @@ d_test_counter_increment(
     int64_t                 _amount
 )
 {
-    return d_counter_increment(d_test_counter_as_counter(_counter),
-                               _amount);
+    return d_internal_test_counter_move(d_test_counter_as_counter(_counter),
+                                        _amount);
 }
 
 /*
 d_test_counter_decrement
-  counter.h's, on the test counter's counter.
+  The other way: down by a positive amount, up by a negative one, whose
+magnitude is reached without negating it.
 */
 bool
 d_test_counter_decrement(
@@ -143,8 +169,13 @@ d_test_counter_decrement(
     int64_t                 _amount
 )
 {
-    return d_counter_decrement(d_test_counter_as_counter(_counter),
-                               _amount);
+    struct dj_counter_i64_bounded* counter =
+        d_test_counter_as_counter(_counter);
+
+    return (_amount >= 0)
+        ? d_counter_i64_bounded_sub(counter, (uint64_t)_amount)
+        : d_counter_i64_bounded_add(counter,
+                                    (uint64_t)(-(_amount + 1)) + 1u);
 }
 
 /*
@@ -157,8 +188,8 @@ d_test_counter_compare(
     const struct dj_test_counter* _b
 )
 {
-    return d_counter_compare( (_a) ? &_a->counter : NULL,
-                              (_b) ? &_b->counter : NULL );
+    return d_counter_i64_bounded_compare( (_a) ? &_a->counter : NULL,
+                                          (_b) ? &_b->counter : NULL );
 }
 
 /*
@@ -171,8 +202,8 @@ d_test_counter_merge(
     const struct dj_test_counter* _source
 )
 {
-    return d_counter_merge(d_test_counter_as_counter(_destination),
-                           (_source) ? &_source->counter : NULL);
+    return d_counter_i64_bounded_merge(d_test_counter_as_counter(_destination),
+                                       (_source) ? &_source->counter : NULL);
 }
 
 /*
@@ -184,7 +215,7 @@ d_test_counter_reset(
     struct dj_test_counter* _counter
 )
 {
-    d_counter_reset(d_test_counter_as_counter(_counter));
+    d_counter_i64_bounded_reset(d_test_counter_as_counter(_counter));
 
     return;
 }
@@ -198,7 +229,7 @@ d_test_counter_value(
     const struct dj_test_counter* _counter
 )
 {
-    return (_counter) ? d_counter_value(&_counter->counter) : 0;
+    return (_counter) ? d_counter_i64_bounded_value(&_counter->counter) : 0;
 }
 
 /*
@@ -225,7 +256,7 @@ d_test_counter_step(
 d_test_counter_as_counter
   The counter as counter.h sees it.
 */
-struct dj_counter*
+struct dj_counter_i64_bounded*
 d_test_counter_as_counter(
     struct dj_test_counter* _counter
 )
@@ -291,8 +322,8 @@ d_test_tally_init(
     _tally->count       = 0;
     _tally->has_options = true;
     _tally->options     = options;
-    d_counter_init(&_tally->overflow,
-                   0);
+    d_counter_i64_init(&_tally->overflow,
+                       0);
 
     return true;
 }
@@ -416,8 +447,8 @@ d_test_tally_clear(
     }
 
     _tally->count = 0;
-    d_counter_init(&_tally->overflow,
-                   0);
+    d_counter_i64_init(&_tally->overflow,
+                       0);
 
     return;
 }
@@ -485,8 +516,8 @@ d_test_tally_increment(
     if ( (_tally) &&
          (options.when_full == D_TEST_TALLY_FULL_OVERFLOW) )
     {
-        return d_counter_increment(&_tally->overflow,
-                                   _amount);
+        return d_internal_test_counter_overflow_move(&_tally->overflow,
+                                                     _amount);
     }
 
     return false;
@@ -531,7 +562,7 @@ d_test_tally_overflow(
     const struct dj_test_tally* _tally
 )
 {
-    return (_tally) ? d_counter_value(&_tally->overflow) : 0;
+    return (_tally) ? d_counter_i64_value(&_tally->overflow) : 0;
 }
 
 /*
@@ -556,7 +587,7 @@ d_test_tally_reset(
         d_test_counter_reset(&_tally->entries[i].counter);
     }
 
-    d_counter_reset(&_tally->overflow);
+    d_counter_i64_reset(&_tally->overflow);
 
     return;
 }
@@ -600,8 +631,8 @@ d_test_tally_merge(
         if ( (!into) &&
              (options.when_full == D_TEST_TALLY_FULL_OVERFLOW) )
         {
-            ok = ( (d_counter_merge(&_destination->overflow,
-                                    &from->counter)) &&
+            ok = ( (d_counter_i64_merge_bounded(&_destination->overflow,
+                                                &from->counter)) &&
                    (ok) );
 
             continue;
@@ -616,8 +647,8 @@ d_test_tally_merge(
     }
 
     // what the source could not tell apart, the destination cannot either
-    if (!d_counter_merge(&_destination->overflow,
-                         &_source->overflow))
+    if (!d_counter_i64_merge(&_destination->overflow,
+                             &_source->overflow))
     {
         ok = false;
     }
