@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/option/option_generator_tests_frontend.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.11.30
 *******************************************************************************/
 
 // djinterp
@@ -32,7 +32,7 @@ using DGenFull = ::djinterp::DOptionGenerator<
     setting::width,  1024,
     setting::height, 768,
     setting::visible,
-    setting::name,   ::djinterp::fixed_string("box") >;
+    setting::name,   ::djinterp::DFixedString("box") >;
 
 // DFullSet
 //   the option_set type DGenFull produces, spelled out once for identity tests.
@@ -166,7 +166,7 @@ using DFullSet = ::djinterp::option_set<
                 setting::width,  1024,
                 setting::height, 768,
                 setting::visible,
-                setting::name,   ::djinterp::fixed_string("box") >();
+                setting::name,   ::djinterp::DFixedString("box") >();
             constexpr bool ok =
                 ( cfg.get<setting::width>()  == 1024 ) &&
                 ( cfg.get<setting::height>() == 768 )  &&
@@ -181,7 +181,7 @@ using DFullSet = ::djinterp::option_set<
         []() -> bool
         {
             constexpr auto cfg = ::djinterp::make_option_set<
-                setting::name, ::djinterp::fixed_string("box") >();
+                setting::name, ::djinterp::DFixedString("box") >();
             constexpr bool ok =
                 ( cfg.get<setting::name>().view() == std::string_view("box") );
             static_assert(ok, "make: string value");

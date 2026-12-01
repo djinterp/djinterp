@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/option/option_generator_tests_specs.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.11.30
 *******************************************************************************/
 
 // djinterp
@@ -66,7 +66,7 @@ NS_TESTING
         []() -> bool
         {
             constexpr bool ok = same_v<
-                osi::DKvSpec<setting::name, ::djinterp::fixed_string("box")>::option_t,
+                osi::DKvSpec<setting::name, ::djinterp::DFixedString("box")>::option_t,
                 ::djinterp::option<setting::name,
                     ::djinterp::field< ::djinterp::fixed_string<4> >> >;
             static_assert(ok, "kv_spec<name,\"box\">::option_t");
@@ -102,10 +102,10 @@ NS_TESTING
         []() -> bool
         {
             constexpr bool ok =
-                ( osi::DKvSpec<setting::name, ::djinterp::fixed_string("box")>::initial().view()
+                ( osi::DKvSpec<setting::name, ::djinterp::DFixedString("box")>::initial().view()
                   == std::string_view("box") ) &&
                 same_v< decltype(osi::DKvSpec<setting::name,
-                            ::djinterp::fixed_string("box")>::initial()),
+                            ::djinterp::DFixedString("box")>::initial()),
                         ::djinterp::fixed_string<4> >;
             static_assert(ok, "kv_spec<name,\"box\">::initial()");
             return ok;

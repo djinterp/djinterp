@@ -14,7 +14,7 @@
 *         setting::width,  1024,
 *         setting::height, 768,
 *         setting::visible,                       // presence-only (no value)
-*         setting::name,   fixed_string("box") >();
+*         setting::name,   DFixedString("box") >();
 *     cfg.set<setting::width>(1280);              // mutable, exact-typed
 *     // decltype(cfg) == option_set<
 *     //     option<setting::width,  field<int>>,
@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/cpp/option/option_generator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.11.30
 *******************************************************************************/
 
 /*

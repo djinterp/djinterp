@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/option/option_generator_tests_emit.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.11.30
 *******************************************************************************/
 
 // djinterp
@@ -40,7 +40,7 @@ NS_TESTING
     using specs_mixed = std::tuple<
         osi::DKvSpec<setting::width, 1024>,
         osi::DKSpec<setting::visible>,
-        osi::DKvSpec<setting::name, ::djinterp::fixed_string("box")> >;
+        osi::DKvSpec<setting::name, ::djinterp::DFixedString("box")> >;
     using specs_unary = std::tuple<
         osi::DKSpec<setting::visible>,
         osi::DKSpec<setting::mode> >;
@@ -49,7 +49,7 @@ NS_TESTING
         osi::DKSpec<setting::visible>,
         osi::DKvSpec<setting::height, 20> >;
     using specs_str = std::tuple<
-        osi::DKvSpec<setting::name, ::djinterp::fixed_string("box")> >;
+        osi::DKvSpec<setting::name, ::djinterp::DFixedString("box")> >;
 
     // ---- ::type : specs mapped to option_set< option_t... > --------------
 
