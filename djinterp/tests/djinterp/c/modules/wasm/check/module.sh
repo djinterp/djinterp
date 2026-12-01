@@ -12,6 +12,9 @@
 #                   the form, the shared exports, the console and the
 #                   environment reader; and load's refusal of a module
 #                   whose import the host lacks.
+#     transcript    transcript.mjs over the same module: its transcript is
+#                   the one a native tool would write, and a transcript
+#                   that differs is named at its first differing line.
 # A line per check, PASS or FAIL, then the count.
 #   Until env names a module whose only system is its host
 # (D_ENV_OS_FLAG_WASM_HOST), the module's build here defines that name and
@@ -121,6 +124,30 @@ then
     result "console" "$status"
 else
     result "console: it does not build" 1
+fi
+
+# the transcript kit, against the frame a native tool writes
+if [ -f "$out/console.wasm" ]; then
+    printf 'cfg' > "$out/config.txt"
+    printf 'hello\nnone\n\nagain\n' > "$out/lines.txt"
+    printf '= 0\n> hello\ncfg|hello|1\n> none\n(none)\n> \ncfg||2\n' \
+        > "$out/expected.txt"
+    printf '> again\ncfg|again|3\n' >> "$out/expected.txt"
+    sed 's/again|3/again|4/' "$out/expected.txt" > "$out/wrong.txt"
+    node "$here/transcript.mjs" --config "$out/config.txt" \
+        --lines "$out/lines.txt" --expect "$out/expected.txt" \
+        "$out/console.wasm" > "$out/transcript.out" 2>&1
+    same=$?
+    node "$here/transcript.mjs" --config "$out/config.txt" \
+        --lines "$out/lines.txt" --expect "$out/wrong.txt" \
+        "$out/console.wasm" >> "$out/transcript.out" 2>&1
+    differs=$?
+    sed 's/^/    /' "$out/transcript.out"
+    [ "$same" = 0 ] && [ "$differs" = 1 ] &&
+        grep -q "differs at line 9" "$out/transcript.out"
+    result "transcript" "$?"
+else
+    result "transcript: there is no module" 1
 fi
 
 echo "module.sh: $passed passed, $failed failed"
