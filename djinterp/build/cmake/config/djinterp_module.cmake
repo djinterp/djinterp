@@ -308,14 +308,20 @@ function(djinterp_add_test_executable _target)
     # The module's CTest label and its target djinterp_tests_<module>
     # (ruled 2026.11.17): `ctest -L '^container$'` runs a module's suites,
     # and djinterp_add_module_test_targets makes the target that builds them.
-    djinterp_test_module(_module "${CMAKE_CURRENT_SOURCE_DIR}")
-    if (_module)
+    # A suite in a declared nested module's folder takes the label of each
+    # module of its chain, outermost first (net, net.http, net.http.http3;
+    # rulings 51 and 52), and is built by each one's target.
+    djinterp_module_chain(_chain "${CMAKE_CURRENT_SOURCE_DIR}")
+    if (_chain)
         if (BUILD_TESTING)
-            set_tests_properties(${_target} PROPERTIES LABELS "${_module}")
+            set_tests_properties(${_target} PROPERTIES LABELS "${_chain}")
         endif()
-        set_property(GLOBAL APPEND PROPERTY DJINTERP_TEST_MODULES ${_module})
-        set_property(GLOBAL APPEND PROPERTY
-                     "DJINTERP_TEST_MODULE_${_module}" ${_target})
+        foreach(_module IN LISTS _chain)
+            set_property(GLOBAL APPEND PROPERTY
+                         DJINTERP_TEST_MODULES ${_module})
+            set_property(GLOBAL APPEND PROPERTY
+                         "DJINTERP_TEST_MODULE_${_module}" ${_target})
+        endforeach()
     endif()
 
     # Register in the global aggregate registry.  Stored as parallel lists
@@ -458,7 +464,8 @@ endfunction()
 # -----------------------------------------------------------------------------
 # djinterp_add_module_test_targets
 #   One target a module, djinterp_tests_<module>, that builds every suite of
-# the module, C and C++ alike. Called once, after the testing tree.
+# the module, C and C++ alike; a nested module's name takes _ for each dot
+# (djinterp_tests_net_http_http3). Called once, after the testing tree.
 # -----------------------------------------------------------------------------
 function(djinterp_add_module_test_targets)
     get_property(_modules GLOBAL PROPERTY DJINTERP_TEST_MODULES)
@@ -468,9 +475,10 @@ function(djinterp_add_module_test_targets)
     list(REMOVE_DUPLICATES _modules)
     foreach(_module IN LISTS _modules)
         get_property(_targets GLOBAL PROPERTY "DJINTERP_TEST_MODULE_${_module}")
-        add_custom_target(djinterp_tests_${_module})
-        add_dependencies(djinterp_tests_${_module} ${_targets})
-        set_target_properties(djinterp_tests_${_module} PROPERTIES
+        string(REPLACE "." "_" _name "${_module}")
+        add_custom_target(djinterp_tests_${_name})
+        add_dependencies(djinterp_tests_${_name} ${_targets})
+        set_target_properties(djinterp_tests_${_name} PROPERTIES
                               FOLDER "djinterp/modules")
     endforeach()
 endfunction()

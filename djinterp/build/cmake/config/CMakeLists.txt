@@ -134,6 +134,16 @@ include("${DJINTERP_LIBRARY_ROOT}/standards.cmake")
 include("${DJINTERP_LIBRARY_ROOT}/desc_of.cmake")
 include("${DJINTERP_LIBRARY_ROOT}/log_codes.cmake")
 
+# -----------------------------------------------------------------------------
+# 3a. the nested modules: their manifests, and their own libraries
+# -----------------------------------------------------------------------------
+#   A folder below a module is a module of its own once a manifest under
+# build/cmake/djinterp/modules/ declares it (rulings 51 and 52; 85). The
+# testing tree's labels and the libraries read them: manifest.cmake says
+# how.
+include("${DJINTERP_LIBRARY_ROOT}/manifest.cmake")
+djinterp_load_modules()
+
 
 # -----------------------------------------------------------------------------
 # 4. recurse into the testing tree

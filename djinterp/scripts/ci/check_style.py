@@ -15,7 +15,10 @@
 #        before path:; its tag, the one its path derives (ruled 2026.11.17):
 #        [<language>][<module>], the language the c or cpp folder in the path
 #        (config/c/ counts), else the extension, the module the first folder
-#        under it without modules/ or core/, util/ as utility; env, tools/
+#        under it without modules/ or core/, util/ as utility, or, in a
+#        nested module's folder, the nested module (rulings 51 and 52: a
+#        folder below modules/ declared by its manifest under
+#        build/cmake/djinterp/modules/, [c][net.http.http3]); env, tools/
 #        (every tool, and inc/ui) and config/'s own files their own module;
 #        a file directly in a language folder its language alone, and re_std
 #        [re_std]; tests and runners as their subject's path. Until the tree's
@@ -86,7 +89,7 @@
 # path:      /scripts/ci/check_style.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-#                                                            revised: 2026.11.23
+#                                                            revised: 2026.11.30
 #*******************************************************************************
 import argparse
 import collections
@@ -127,6 +130,38 @@ OPENER = re.compile(r'^\s*(namespace\b|extern\s+"C"|class\b|struct\b|'
 def rel(path):
     """A path as the tree names it: relative to its root, with slashes."""
     return os.path.relpath(path, TREE).replace(os.sep, '/')
+
+
+_NESTED = {}
+
+
+def declared_modules():
+    """The nested modules the tree declares (rulings 51 and 52): one
+    manifest each under build/cmake/djinterp/modules/, named by its path
+    (net/http/http3.cmake declares net.http.http3)."""
+    if TREE not in _NESTED:
+        names = set()
+        root = os.path.join(TREE, 'build', 'cmake', 'djinterp', 'modules')
+        for folder, _, files in os.walk(root):
+            for name in files:
+                if name.endswith('.cmake'):
+                    path = os.path.relpath(os.path.join(folder, name), root)
+                    names.add(path[:-len('.cmake')].replace(os.sep, '.'))
+        _NESTED[TREE] = names
+    return _NESTED[TREE]
+
+
+def nested_module(parts):
+    """The deepest declared module a folder below modules/ lies in, its
+    parts the folders from its top-level module down; the top-level
+    module where none is declared."""
+    name = parts[0]
+    declared = declared_modules()
+    for part in parts[1:4]:
+        if name + '.' + part not in declared:
+            break
+        name += '.' + part
+    return name
 
 
 def path_guard(path):
@@ -282,11 +317,14 @@ def derive_tag(path):
     if folders[0] not in ('c', 'cpp'):
         return None
     language, rest = folders[0], folders[1:]
+    below_modules = rest[:1] == ['modules']
     while rest and rest[0] in ('modules', 'core'):
         rest = rest[1:]
     if not rest:
         return '[%s]' % language
     module = 'utility' if rest[0] == 'util' else rest[0]
+    if below_modules:
+        module = nested_module(rest)
     return '[%s][%s]' % (language, module)
 
 

@@ -9,8 +9,9 @@
 #         SOURCES <file>...
 #         [LINKS <target or library>...])
 #
-#   Each source belongs to exactly one library. A library links what it
-# needs, publicly, so a leaf or a program links the one library it uses.
+#   Each source belongs to exactly one library: a second library that lists
+# one stops the configure, naming both. A library links what it needs,
+# publicly, so a leaf or a program links the one library it uses.
 #
 #   Export macros. A library with an API name is built static or shared as
 # BUILD_SHARED_LIBS says. Shared, it defines D_<NAME>_BUILDING privately and
@@ -23,6 +24,18 @@
 function(djinterp_add_library _target)
 
     cmake_parse_arguments(_arg "" "API" "SOURCES;LINKS" ${ARGN})
+
+    foreach(_source IN LISTS _arg_SOURCES)
+        get_filename_component(_path "${_source}" ABSOLUTE)
+        string(MD5 _key "${_path}")
+        get_property(_owner GLOBAL PROPERTY "DJINTERP_LIBRARY_OF_${_key}")
+        if (_owner)
+            message(FATAL_ERROR
+                "djinterp: ${_path} is in two libraries, ${_owner} and "
+                "${_target}; a source belongs to one")
+        endif()
+        set_property(GLOBAL PROPERTY "DJINTERP_LIBRARY_OF_${_key}" ${_target})
+    endforeach()
 
     if (_arg_API)
         add_library(${_target} ${_arg_SOURCES})
