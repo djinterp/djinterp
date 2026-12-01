@@ -1,9 +1,10 @@
 /*******************************************************************************
 * djinterp [c][wasm]                                                    stdlib.h
 *
-* Memory, number reading and the environment for a wasm32 build. strtod and
-* getenv ask the host: its number reading is exact, and its environment is
-* whatever the page gives it.
+* Memory, number reading and the environment for a wasm32 build. strtod
+* reads exactly, as glibc does, with its ERANGE (a library built with
+* D_CFG_WASM_REALS_HOST asks the host instead). getenv asks the host, whose
+* environment is whatever the page gives it.
 *   The heap grows the module's memory as it needs, up to D_CFG_WASM_HEAP_MAX
 * bytes of memory when the library is built with it set (0, the default,
 * leaves the engine's own limit). A size it cannot hold, or one that would

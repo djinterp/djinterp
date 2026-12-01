@@ -10,6 +10,12 @@
 #                   status must be the same, byte for byte.
 #     time          time_transcript.c, the same way, the native run with
 #                   TZ=UTC: every day from 1601 to 9999.
+#     real          real_transcript.c, the same way: printf's reals and
+#                   strtod, 100,000 cases of each kind (D_WASM_CHECK_REALS
+#                   sets another count), and fmod.
+#     libc_host     libc_transcript.c again, against an archive built with
+#                   D_CFG_WASM_REALS=D_CFG_WASM_REALS_HOST: reals through
+#                   the host's old imports.
 #     heap          probe_heap.c, against an archive whose library is built
 #                   with D_CFG_WASM_HEAP_MAX at 4 MiB: refused with ENOMEM
 #                   before the memory passes the limit, and what is freed
@@ -80,6 +86,8 @@ ldflags=$(bash "$kit/build.sh" --ldflags) || exit 2
 bash "$kit/build.sh" "$out/lib" > /dev/null || exit 2
 bash "$kit/build.sh" "$out/lib_4mib" -DD_CFG_WASM_HEAP_MAX=4194304 \
     > /dev/null || exit 2
+bash "$kit/build.sh" "$out/lib_host" -DD_CFG_WASM_REALS=1 \
+    > /dev/null || exit 2
 archive=$out/lib/libdjinterp_wasm_libc.a
 
 # module SOURCE NAME [ARCHIVE]: SOURCE compiled and linked as NAME.wasm
@@ -90,26 +98,30 @@ module() {
             -o "$out/$2.wasm"
 }
 
-# transcript NAME: NAME_transcript.c built natively and as a module, both
-# run, and what each wrote compared; the native compiler's warnings (it
-# knows the impossible sizes are impossible) kept for a failure
+# transcript NAME [ARCHIVE [LABEL]]: NAME_transcript.c built natively and
+# as a module, both run, and what each wrote compared; the native
+# compiler's warnings (it knows the impossible sizes are impossible) kept
+# for a failure
 long=$(printf 'x%.0s' $(seq 1 5000))
+reals=${D_WASM_CHECK_REALS:-100000}
 transcript() {
-    local name=$1
+    local name=${3:-$1}
     local source=$here/${1}_transcript.c
 
     if ! { "$native_cc" -std=c11 -O2 -ffp-contract=off -D_DEFAULT_SOURCE \
-               -o "$out/${name}_native" "$source" \
+               -o "$out/${name}_native" "$source" -lm \
                2> "$out/${name}_native.log" &&
-           module "$source" "$name"; }; then
+           module "$source" "$name" "${2:-$archive}"; }; then
         result "$name: it does not build" 1
         return
     fi
 
-    TZ=UTC D_WASM_CHECK_LONG=$long "$out/${name}_native" \
+    TZ=UTC D_WASM_CHECK_LONG=$long D_WASM_CHECK_REALS=$reals \
+        "$out/${name}_native" \
         > "$out/$name.native.out" 2> "$out/$name.native.err"
     echo "status $?" >> "$out/$name.native.err"
     node "$kit/js/run.mjs" --env D_WASM_CHECK_LONG="$long" \
+        --env D_WASM_CHECK_REALS="$reals" \
         "$out/$name.wasm" > "$out/$name.wasm.out" 2> "$out/$name.wasm.err"
     echo "status $?" >> "$out/$name.wasm.err"
 
@@ -127,6 +139,8 @@ transcript() {
 
 transcript libc
 transcript time
+transcript real
+transcript libc "$out/lib_host/libdjinterp_wasm_libc.a" libc_host
 
 # the heap, held to 4 MiB
 if module "$here/probe_heap.c" heap "$out/lib_4mib/libdjinterp_wasm_libc.a"

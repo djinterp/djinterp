@@ -1,9 +1,10 @@
 /*******************************************************************************
 * djinterp [c][wasm]                                                     stdio.h
 *
-* Formatting into a buffer, and two streams, for a wasm32 build. Integers,
-* text and characters are formatted here; reals go to the host, whose
-* formatting is exact.
+* Formatting into a buffer, and two streams, for a wasm32 build. Everything
+* is formatted here, reals exactly: every digit of %f, %e, %g and %a is the
+* double's own, at any precision, rounded half to even, as glibc writes it
+* (a library built with D_CFG_WASM_REALS_HOST asks the host instead).
 *   The streams are standard output and standard error, written through the
 * host's d_host_write. Nothing is held back: each call writes what it has,
 * so fflush has nothing to do. A write the host cannot take whole sets the

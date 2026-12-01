@@ -79,8 +79,47 @@ double  gt_host_strtod(const char* _text,
 
 
 //==============================================================================
-// 2.  BETWEEN THE LIBRARY'S SOURCES
+// 2.  THE LIBRARY'S KNOBS
 //==============================================================================
+
+// D_CFG_WASM_REALS
+//   knob: where a real becomes text, and text a real: D_CFG_WASM_REALS_C
+// (the default), in this library, exactly; or D_CFG_WASM_REALS_HOST, through
+// the host's gt_host_format_real and gt_host_strtod, as modules built before
+// did. A build sets it with -D.
+#define D_CFG_WASM_REALS_C    0
+#define D_CFG_WASM_REALS_HOST 1
+
+#ifndef D_CFG_WASM_REALS
+    #define D_CFG_WASM_REALS D_CFG_WASM_REALS_C
+#endif
+
+
+//==============================================================================
+// 3.  BETWEEN THE LIBRARY'S SOURCES
+//==============================================================================
+
+// real.c: a decimal of up to D_LIBC_DECIMAL_DIGITS digits, enough to hold
+// any double's exactly
+#define D_LIBC_DECIMAL_DIGITS 800
+
+struct dj_libc_decimal
+{
+    unsigned char d[D_LIBC_DECIMAL_DIGITS];  // the digits, 0 to 9
+    int           nd;                        // how many; none is 0
+    int           dp;     // the point: the value is 0.d[0]d[1]... * 10^dp
+    int           trunc;  // nonzero digits were dropped past the last
+};
+
+// real.c: the decimal digits of _x, finite and not negative, exactly
+void   d_libc_decimal_from_double(struct dj_libc_decimal* _a, double _x);
+
+// real.c: _a rounded to _nd digits, half to even
+void   d_libc_decimal_round(struct dj_libc_decimal* _a, int _nd);
+
+// real.c: strtod's reading, exact; _range set on overflow, and when the
+// value was below the least normal double and is not exact
+double d_libc_read_real(const char* _text, char** _end, int* _range);
 
 // stdio.c: writes _size bytes to _stream, and returns how many the host
 // took; fewer than _size sets the stream's error and errno

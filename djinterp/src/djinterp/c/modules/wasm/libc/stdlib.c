@@ -10,8 +10,9 @@
 * A size no block can hold, or one past that limit, gets NULL and ENOMEM. A
 * program that allocates in arenas, which keep their blocks, keeps the list
 * short.
-*   strtod asks the host, whose number reading is exact; the integer readers
-* are here. getenv asks the host, and holds a value of any length.
+*   strtod reads a real exactly (real.c), or through the host where
+* D_CFG_WASM_REALS says; the integer readers are here. getenv asks the host,
+* and holds a value of any length.
 *
 *
 * path:      /src/djinterp/c/modules/wasm/libc/stdlib.c
@@ -375,6 +376,9 @@ aligned_alloc(size_t _alignment, size_t _size)
 int  abs(int _value)   { return (_value < 0) ? -_value : _value; }
 long labs(long _value) { return (_value < 0) ? -_value : _value; }
 
+#if D_CFG_WASM_REALS == D_CFG_WASM_REALS_HOST
+
+// the host reads it, as modules built before had it
 double
 strtod(const char* _text, char** _end)
 {
@@ -394,6 +398,26 @@ strtod(const char* _text, char** _end)
 
     return value;
 }
+
+#else
+
+// read here, exactly (real.c); ERANGE on overflow, and when the value was
+// below the least normal double and is not exact, as glibc reports it
+double
+strtod(const char* _text, char** _end)
+{
+    int          range = 0;
+    const double value = d_libc_read_real(_text, _end, &range);
+
+    if (range)
+    {
+        errno = ERANGE;
+    }
+
+    return value;
+}
+
+#endif
 
 static int
 d_libc_digit(int _c)

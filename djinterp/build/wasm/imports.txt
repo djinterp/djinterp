@@ -9,9 +9,10 @@
 # list beside it.
 #   The five d_host_* are the host's interface, and every host supplies all
 # five, since a module that imports one its host lacks cannot start; a
-# module imports only those it calls. The two gt_host_* are the library's
-# number conversions, through the host, until the library makes them
-# itself. js/host.mjs implements all of them.
+# module imports only those it calls. The two gt_host_* are the number
+# conversions of a library built with D_CFG_WASM_REALS_HOST, which asks the
+# host for them; by default the library makes them itself, and imports
+# neither. js/host.mjs implements all of them.
 #   One name a line. A line that begins with # is a comment, and a comment is
 # a whole line: wasm-ld reads a name with anything after it as one name.
 #

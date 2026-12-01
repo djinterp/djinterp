@@ -1,10 +1,11 @@
 /*******************************************************************************
 * djinterp [c][wasm]                                                      math.h
 *
-* What IEEE 754 itself defines exactly -- sqrt, floor, ceil, trunc, fabs --
-* and the classifying macros. Nothing transcendental is declared, so a
-* build that reaches for libm's exp, log or sin fails here, by name, rather
-* than taking an approximation that differs from one platform to the next.
+* What IEEE 754 itself defines exactly (sqrt, floor, ceil, trunc, fabs,
+* and fmod, the exact remainder) and the classifying macros. Nothing
+* transcendental is declared, so a build that reaches for libm's exp, log or
+* sin fails here, by name, rather than taking an approximation that differs
+* from one platform to the next.
 *
 *
 * path:      /inc/djinterp/c/modules/wasm/libc/math.h

@@ -24,7 +24,7 @@
 #include <stdlib.h>     // malloc, free
 #include <string.h>     // strlen
 #include <sys/types.h>  // ssize_t
-#include "internal.h"   // d_host_write, gt_host_format_real, d_libc_write
+#include "internal.h"   // d_host_write, the decimal, d_libc_write
 
 
 //==============================================================================
@@ -547,12 +547,14 @@ d_libc_convert_integer(struct dj_libc_out*        _out,
     return;
 }
 
+#if D_CFG_WASM_REALS == D_CFG_WASM_REALS_HOST
+
 /*
 d_libc_convert_real
-  %f %F %e %E %g %G %a %A: the host writes the real, and its sign becomes
-the prefix, so that a '0' flag's zeros go after it. A text longer than the
-small buffer is asked for again in one that holds it; with no memory for
-one, what the small buffer holds is written.
+  %f %F %e %E %g %G %a %A, as modules built before had them: the host writes
+the real, and its sign becomes the prefix, so that a '0' flag's zeros go
+after it. A text longer than the small buffer is asked for again in one that
+holds it; with no memory for one, what the small buffer holds is written.
 */
 static void
 d_libc_convert_real(struct dj_libc_out*        _out,
@@ -609,6 +611,419 @@ d_libc_convert_real(struct dj_libc_out*        _out,
 
     return;
 }
+
+#else
+
+// the digit at _i of the decimal's, 0 outside them
+static char
+d_libc_digit_at(const struct dj_libc_decimal* _a, int _i)
+{
+    return ( (_i >= 0) &&
+             (_i < _a->nd) ) ? (char)('0' + _a->d[_i]) : '0';
+}
+
+// how a real's digits are laid out: 'f' or 'e', the digits after the point,
+// whether the point is written, and the exponent for 'e'
+struct dj_libc_shape
+{
+    char style;
+    int  fraction;
+    int  point;
+    int  exponent;
+};
+
+/*
+d_libc_shape_real
+  Rounds the decimal as %f, %e or %g at _precision asks (half to even, on
+the double's exact digits), and says how it is laid out. %g takes %e's form
+when the exponent is below -4 or not below the precision, and drops its
+trailing zeros without '#'.
+*/
+static struct dj_libc_shape
+d_libc_shape_real(struct dj_libc_decimal* _a,
+                  char                    _conv,
+                  int                     _precision,
+                  int                     _alt)
+{
+    struct dj_libc_shape shape = { 'f', _precision, 0, 0 };
+
+    if (_conv == 'f')
+    {
+        d_libc_decimal_round(_a, _a->dp + _precision);
+    }
+    else if (_conv == 'e')
+    {
+        d_libc_decimal_round(_a, _precision + 1);
+        shape.style    = 'e';
+        shape.exponent = (_a->nd == 0) ? 0 : _a->dp - 1;
+    }
+    else
+    {
+        const int p = (_precision == 0) ? 1 : _precision;
+
+        d_libc_decimal_round(_a, p);
+
+        const int x = (_a->nd == 0) ? 0 : _a->dp - 1;
+
+        if ( (p > x) &&
+             (x >= -4) )
+        {
+            const int shown = (_a->nd - _a->dp > 0) ? _a->nd - _a->dp : 0;
+
+            shape.fraction = p - 1 - x;
+            shape.fraction = ( (!_alt) &&
+                               (shown < shape.fraction) ) ? shown
+                                                          : shape.fraction;
+        }
+        else
+        {
+            const int shown = (_a->nd > 1) ? _a->nd - 1 : 0;
+
+            shape.style    = 'e';
+            shape.exponent = x;
+            shape.fraction = ( (!_alt) &&
+                               (shown < p - 1) ) ? shown : p - 1;
+        }
+    }
+
+    shape.point = (shape.fraction > 0) || _alt;
+
+    return shape;
+}
+
+// the decimal's text, as the shape lays it out
+static void
+d_libc_put_real(struct dj_libc_out*           _out,
+                const struct dj_libc_decimal* _a,
+                const struct dj_libc_shape*   _shape,
+                int                           _upper)
+{
+    const int first = (_shape->style == 'f') ? _a->dp : 1;
+
+    if (_shape->style == 'e')
+    {
+        d_libc_put(_out, d_libc_digit_at(_a, 0));
+    }
+    else if (_a->dp <= 0)
+    {
+        d_libc_put(_out, '0');
+    }
+    else
+    {
+        for (int i = 0; i < _a->dp; ++i)
+        {
+            d_libc_put(_out, d_libc_digit_at(_a, i));
+        }
+    }
+
+    if (_shape->point)
+    {
+        d_libc_put(_out, '.');
+    }
+
+    for (int i = 0; i < _shape->fraction; ++i)
+    {
+        d_libc_put(_out, d_libc_digit_at(_a, first + i));
+    }
+
+    if (_shape->style == 'e')
+    {
+        const int e = (_shape->exponent < 0) ? -_shape->exponent
+                                             : _shape->exponent;
+        char      digits[12];
+        int       n = 0;
+
+        d_libc_put(_out, _upper ? 'E' : 'e');
+        d_libc_put(_out, (_shape->exponent < 0) ? '-' : '+');
+
+        for (int rest = e; (rest > 0) || (n < 2); rest /= 10)
+        {
+            digits[n++] = (char)('0' + rest % 10);
+        }
+
+        while (n > 0)
+        {
+            d_libc_put(_out, digits[--n]);
+        }
+    }
+
+    return;
+}
+
+// the length d_libc_put_real will write
+static int
+d_libc_real_length(const struct dj_libc_decimal* _a,
+                   const struct dj_libc_shape*   _shape)
+{
+    int length = (_shape->style == 'e') ? 1
+               : (_a->dp > 0)          ? _a->dp
+                                       : 1;
+
+    length += _shape->point ? 1 + _shape->fraction : 0;
+
+    if (_shape->style == 'e')
+    {
+        int e = (_shape->exponent < 0) ? -_shape->exponent : _shape->exponent;
+        int n = 0;
+
+        for (; (e > 0) || (n < 2); e /= 10)
+        {
+            ++n;
+        }
+
+        length += 2 + n;
+    }
+
+    return length;
+}
+
+// a hexadecimal real's parts: its lead digit, the 52 bits after it, how
+// many of their digits are written, and its exponent
+struct dj_libc_hex
+{
+    unsigned lead;
+    uint64_t frac;
+    int      shown;
+    int      exp;
+};
+
+/*
+d_libc_hex_digits
+  The parts of %a's text for _bits: without a precision, the fraction's 13
+digits less their trailing zeros; with one, rounded half to even, where a
+carry may make the lead digit 2, as glibc writes it.
+*/
+static struct dj_libc_hex
+d_libc_hex_digits(uint64_t _bits, int _precision)
+{
+    const int          field = (int)((_bits >> 52) & 0x7ffu);
+    struct dj_libc_hex hex   = { (field == 0) ? 0u : 1u,
+                                 _bits & (((uint64_t)1 << 52) - 1u), 13, 0 };
+
+    hex.exp = (field != 0)      ? field - 1023
+            : (hex.frac != 0u)  ? -1022
+                                : 0;
+
+    if (_precision < 0)
+    {
+        while ( (hex.shown > 0) &&
+                (((hex.frac >> (4 * (13 - hex.shown))) & 0xfu) == 0u) )
+        {
+            --hex.shown;
+        }
+    }
+    else if (_precision < 13)
+    {
+        const int      cut  = 4 * (13 - _precision);
+        const uint64_t rest = hex.frac & (((uint64_t)1 << cut) - 1u);
+        const uint64_t half = (uint64_t)1 << (cut - 1);
+        uint64_t       kept = hex.frac >> cut;
+        const unsigned odd  = (_precision == 0) ? (hex.lead & 1u)
+                                                : (unsigned)(kept & 1u);
+
+        if ( (rest > half) ||
+             ( (rest == half) &&
+               (odd != 0u) ) )
+        {
+            ++kept;
+        }
+
+        if ((kept >> (4 * _precision)) != 0u)
+        {
+            ++hex.lead;
+            kept = 0u;
+        }
+
+        hex.frac  = kept << cut;
+        hex.shown = _precision;
+    }
+    else
+    {
+        hex.shown = _precision;
+    }
+
+    return hex;
+}
+
+/*
+d_libc_put_hex
+  %a and %A, from the bits: "0x1.8p+1", a subnormal "0x0.0000000000001p-1022",
+0 "0x0p+0". The prefix is the sign and 0x, so that a '0' flag's zeros go
+after it.
+*/
+static void
+d_libc_put_hex(struct dj_libc_out*        _out,
+               const struct dj_libc_spec* _spec,
+               uint64_t                   _bits,
+               const char*                _sign,
+               int                        _upper)
+{
+    const char*              set   = _upper ? "0123456789ABCDEF"
+                                            : "0123456789abcdef";
+    const struct dj_libc_hex hex   = d_libc_hex_digits(_bits,
+                                                       _spec->precision);
+    const uint64_t           frac  = hex.frac;
+    const unsigned           lead  = hex.lead;
+    const int                shown = hex.shown;
+    const int                exp   = hex.exp;
+    const int                point = (shown > 0) || _spec->alt;
+    const int                e     = (exp < 0) ? -exp : exp;
+    char                     exponent[12];
+    char                     prefix[4];
+    int                      n     = 0;
+
+    for (int rest = e; (rest > 0) || (n < 1); rest /= 10)
+    {
+        exponent[n++] = (char)('0' + rest % 10);
+    }
+
+    // the sign, then 0x
+    int k = 0;
+
+    if (*_sign != '\0')
+    {
+        prefix[k++] = *_sign;
+    }
+
+    prefix[k++] = '0';
+    prefix[k++] = _upper ? 'X' : 'x';
+    prefix[k]   = '\0';
+
+    const int length = (int)strlen(prefix) + 1 + (point ? 1 + shown : 0) +
+                       2 + n;
+    const int pad    = (_spec->width > length) ? _spec->width - length : 0;
+
+    if ( (!_spec->left) &&
+         (!_spec->zero) )
+    {
+        d_libc_put_n(_out, ' ', pad);
+    }
+
+    for (const char* p = prefix; *p != '\0'; ++p)
+    {
+        d_libc_put(_out, *p);
+    }
+
+    if ( (!_spec->left) &&
+         _spec->zero )
+    {
+        d_libc_put_n(_out, '0', pad);
+    }
+
+    d_libc_put(_out, set[lead & 0xfu]);
+
+    if (point)
+    {
+        d_libc_put(_out, '.');
+    }
+
+    for (int i = 0; i < shown; ++i)
+    {
+        d_libc_put(_out, (i < 13) ? set[(frac >> (48 - 4 * i)) & 0xfu] : '0');
+    }
+
+    d_libc_put(_out, _upper ? 'P' : 'p');
+    d_libc_put(_out, (exp < 0) ? '-' : '+');
+
+    while (n > 0)
+    {
+        d_libc_put(_out, exponent[--n]);
+    }
+
+    if (_spec->left)
+    {
+        d_libc_put_n(_out, ' ', pad);
+    }
+
+    return;
+}
+
+/*
+d_libc_convert_real
+  %f %F %e %E %g %G %a %A, exactly: every digit the double's own, at any
+precision, rounded half to even, as glibc writes them. Its sign is the
+prefix, so that a '0' flag's zeros go after it; infinity and NaN are padded
+with spaces, and a NaN with its sign bit set is written -nan.
+*/
+static void
+d_libc_convert_real(struct dj_libc_out*        _out,
+                    const struct dj_libc_spec* _spec,
+                    va_list*                   _args)
+{
+    const double v     = va_arg(*_args, double);
+    const char   conv  = _spec->conv;
+    const int    upper = (conv >= 'A') && (conv <= 'Z');
+    uint64_t     bits  = 0u;
+
+    __builtin_memcpy(&bits, &v, sizeof(bits));
+
+    const char* sign = ((bits >> 63) != 0u) ? "-"
+                     : _spec->plus          ? "+"
+                     : _spec->space         ? " "
+                                            : "";
+
+    bits &= ~((uint64_t)1 << 63);
+
+    if (((bits >> 52) & 0x7ffu) == 0x7ffu)
+    {
+        const char* body = ((bits << 12) != 0u) ? (upper ? "NAN" : "nan")
+                                                : (upper ? "INF" : "inf");
+
+        d_libc_emit(_out, _spec, sign, 0, body, 3, 0);
+
+        return;
+    }
+
+    if ( (conv == 'a') ||
+         (conv == 'A') )
+    {
+        d_libc_put_hex(_out, _spec, bits, sign, upper);
+
+        return;
+    }
+
+    // the magnitude's digits, laid out as the conversion asks
+    struct dj_libc_decimal a;
+    double                 magnitude = 0.0;
+
+    __builtin_memcpy(&magnitude, &bits, sizeof(magnitude));
+    d_libc_decimal_from_double(&a, magnitude);
+
+    const struct dj_libc_shape shape =
+        d_libc_shape_real(&a, (char)(upper ? conv + ('a' - 'A') : conv),
+                          (_spec->precision < 0) ? 6 : _spec->precision,
+                          _spec->alt);
+    const int length = (int)strlen(sign) + d_libc_real_length(&a, &shape);
+    const int pad    = (_spec->width > length) ? _spec->width - length : 0;
+
+    if ( (!_spec->left) &&
+         (!_spec->zero) )
+    {
+        d_libc_put_n(_out, ' ', pad);
+    }
+
+    for (const char* p = sign; *p != '\0'; ++p)
+    {
+        d_libc_put(_out, *p);
+    }
+
+    if ( (!_spec->left) &&
+         _spec->zero )
+    {
+        d_libc_put_n(_out, '0', pad);
+    }
+
+    d_libc_put_real(_out, &a, &shape, upper);
+
+    if (_spec->left)
+    {
+        d_libc_put_n(_out, ' ', pad);
+    }
+
+    return;
+}
+
+#endif
 
 // the format, conversion by conversion, into _out
 static void
