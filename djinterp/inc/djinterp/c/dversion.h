@@ -20,7 +20,7 @@
 * path:      /inc/djinterp/c/dversion.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.11.30
 *******************************************************************************/
 
 /*
@@ -73,13 +73,13 @@ TABLE OF CONTENTS
 // D_VERSION_PRERELEASE
 //   constant: the pre-release label, as a string: "dev" while the release is
 // being built, "rc.1" and so on for its candidates, and "" for the release.
-#define D_VERSION_PRERELEASE   "dev"
+#define D_VERSION_PRERELEASE   ""
 
 // 1.1.5
 // D_VERSION_IS_RELEASE
 //   constant: 1 for a release, 0 while the label is not empty, so that #if
 // can tell the two apart.
-#define D_VERSION_IS_RELEASE   0
+#define D_VERSION_IS_RELEASE   1
 
 
 // 1.2    Its forms
@@ -88,7 +88,7 @@ TABLE OF CONTENTS
 // D_VERSION_STRING
 //   constant: the version as semantic versioning spells it: the three
 // numbers, and the label after a hyphen where there is one.
-#define D_VERSION_STRING       "0.8.0-dev"
+#define D_VERSION_STRING       "0.8.0"
 
 // 1.2.2
 // D_VERSION_NUMBER
