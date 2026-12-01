@@ -14,7 +14,7 @@
 * path:      /tests/re_std/cpp/any/test_edge_cases.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.11.23
 *******************************************************************************/
 
 // std
@@ -34,8 +34,9 @@ namespace tests = restd_any_tests;
 // a peer copy, not a wrapped any.  To genuinely nest an any inside
 // another, use emplace<any>().  std::any has the same property.
 
-#if D_ENV_CPP98_HAS_NEW && D_ENV_CPP_FEATURE_LANG_VARIADIC_TEMPLATES
-TEST_CASE(edge, any_of_any)
+#if RE_STD_HAS_HEADER_NEW && RE_STD_LANG_HAS_VARIADIC_TEMPLATES
+static bool
+restd_any_edge_any_of_any()
 {
     any inner(42);
     any outer;
@@ -47,10 +48,13 @@ TEST_CASE(edge, any_of_any)
     const any& got = outer.get_ref<any>();
     EXPECT_TRUE(got.holds<int>());
     EXPECT_EQ(got.get<int>(), 42);
+
+    return true;
 }
 
 
-TEST_CASE(edge, deeply_nested_any)
+static bool
+restd_any_edge_deeply_nested_any()
 {
     any leaf(99);
 
@@ -67,6 +71,8 @@ TEST_CASE(edge, deeply_nested_any)
     const any& l1 = level_b.get_ref<any>();
     const any& l2 = l1.get_ref<any>();
     EXPECT_EQ(l2.get<int>(), 99);
+
+    return true;
 }
 #endif
 
@@ -75,7 +81,8 @@ TEST_CASE(edge, deeply_nested_any)
 // TYPE IDENTITY PRESERVATION
 // ===========================================================================
 
-TEST_CASE(edge, int_vs_long_distinct)
+static bool
+restd_any_edge_int_vs_long_distinct()
 {
     int  iv = 1;
     long lv = 1L;
@@ -87,19 +94,25 @@ TEST_CASE(edge, int_vs_long_distinct)
     EXPECT_FALSE(ai.holds<long>());
     EXPECT_TRUE(al.holds<long>());
     EXPECT_FALSE(al.holds<int>());
+
+    return true;
 }
 
 
-TEST_CASE(edge, signed_vs_unsigned_distinct)
+static bool
+restd_any_edge_signed_vs_unsigned_distinct()
 {
     any as(1);
     any au(1u);
 
     EXPECT_NE(as.type(), au.type());
+
+    return true;
 }
 
 
-TEST_CASE(edge, float_vs_double_distinct)
+static bool
+restd_any_edge_float_vs_double_distinct()
 {
     any af(1.0f);
     any ad(1.0);
@@ -108,10 +121,13 @@ TEST_CASE(edge, float_vs_double_distinct)
     EXPECT_TRUE(af.holds<float>());
     EXPECT_FALSE(af.holds<double>());
     EXPECT_TRUE(ad.holds<double>());
+
+    return true;
 }
 
 
-TEST_CASE(edge, char_vs_signed_char_vs_unsigned_char)
+static bool
+restd_any_edge_char_vs_signed_char_vs_unsigned_char()
 {
     any ac(static_cast<char>(1));
     any asc(static_cast<signed char>(1));
@@ -122,6 +138,8 @@ TEST_CASE(edge, char_vs_signed_char_vs_unsigned_char)
     EXPECT_NE(ac.type(),  asc.type());
     EXPECT_NE(ac.type(),  auc.type());
     EXPECT_NE(asc.type(), auc.type());
+
+    return true;
 }
 
 
@@ -129,8 +147,9 @@ TEST_CASE(edge, char_vs_signed_char_vs_unsigned_char)
 // POLYMORPHISM AND SLICING
 // ===========================================================================
 
-#if D_ENV_CPP98_HAS_NEW
-TEST_CASE(edge, derived_stored_as_base_slices)
+#if RE_STD_HAS_HEADER_NEW
+static bool
+restd_any_edge_derived_stored_as_base_slices()
 {
     tests::Derived d(99);
 
@@ -143,10 +162,13 @@ TEST_CASE(edge, derived_stored_as_base_slices)
 
     // kind() should report 1 (Base) due to slicing
     EXPECT_EQ(a.get_ref<tests::Base>().kind(), 1);
+
+    return true;
 }
 
 
-TEST_CASE(edge, derived_stored_as_derived_preserves_type)
+static bool
+restd_any_edge_derived_stored_as_derived_preserves_type()
 {
     tests::Derived d(42);
     any            a(d);
@@ -156,10 +178,13 @@ TEST_CASE(edge, derived_stored_as_derived_preserves_type)
 
     EXPECT_EQ(a.get_ref<tests::Derived>().kind(), 2);
     EXPECT_EQ(a.get_ref<tests::Derived>().m_extra, 42);
+
+    return true;
 }
 
 
-TEST_CASE(edge, base_pointer_to_derived)
+static bool
+restd_any_edge_base_pointer_to_derived()
 {
     tests::Derived d(7);
     tests::Base*   p = &d;
@@ -167,6 +192,8 @@ TEST_CASE(edge, base_pointer_to_derived)
 
     EXPECT_TRUE(a.holds<tests::Base*>());
     EXPECT_EQ(a.get<tests::Base*>()->kind(), 2);  // virtual dispatch works
+
+    return true;
 }
 #endif
 
@@ -175,8 +202,9 @@ TEST_CASE(edge, base_pointer_to_derived)
 // EXCEPTION SAFETY
 // ===========================================================================
 
-#if D_ENV_CPP98_HAS_EXCEPTION && D_ENV_CPP98_HAS_NEW
-TEST_CASE(edge, heap_ctor_throw_leaves_any_unaffected)
+#if RE_STD_HAS_EXCEPTIONS && RE_STD_HAS_HEADER_NEW
+static bool
+restd_any_edge_heap_ctor_throw_leaves_any_unaffected()
 {
     any a(42);   // a holds an int
 
@@ -196,6 +224,8 @@ TEST_CASE(edge, heap_ctor_throw_leaves_any_unaffected)
     // valid state check - either of these must hold
     EXPECT_TRUE( (a.has_value() && a.holds<int>()) ||
                  (!a.has_value()) );
+
+    return true;
 }
 #endif
 
@@ -204,7 +234,8 @@ TEST_CASE(edge, heap_ctor_throw_leaves_any_unaffected)
 // EMPTY ANY OPERATIONS
 // ===========================================================================
 
-TEST_CASE(edge, empty_assigned_from_empty)
+static bool
+restd_any_edge_empty_assigned_from_empty()
 {
     any a;
     any b;
@@ -213,10 +244,13 @@ TEST_CASE(edge, empty_assigned_from_empty)
 
     EXPECT_FALSE(a.has_value());
     EXPECT_FALSE(b.has_value());
+
+    return true;
 }
 
 
-TEST_CASE(edge, empty_swap_with_empty)
+static bool
+restd_any_edge_empty_swap_with_empty()
 {
     any a;
     any b;
@@ -225,20 +259,26 @@ TEST_CASE(edge, empty_swap_with_empty)
 
     EXPECT_FALSE(a.has_value());
     EXPECT_FALSE(b.has_value());
+
+    return true;
 }
 
 
-TEST_CASE(edge, empty_copy_construct)
+static bool
+restd_any_edge_empty_copy_construct()
 {
     any a;
     any b(a);
 
     EXPECT_FALSE(b.has_value());
     EXPECT_EQ(b.category(), re_std::DAnyCategory::cat_empty);
+
+    return true;
 }
 
 
-TEST_CASE(edge, reset_after_reset)
+static bool
+restd_any_edge_reset_after_reset()
 {
     any a(1);
     a.reset();
@@ -246,6 +286,8 @@ TEST_CASE(edge, reset_after_reset)
     a.reset();
 
     EXPECT_FALSE(a.has_value());
+
+    return true;
 }
 
 
@@ -253,8 +295,9 @@ TEST_CASE(edge, reset_after_reset)
 // REPEATED ASSIGNMENT - STABILITY
 // ===========================================================================
 
-#if D_ENV_CPP98_HAS_NEW
-TEST_CASE(edge, repeated_heap_assignment_no_leak)
+#if RE_STD_HAS_HEADER_NEW
+static bool
+restd_any_edge_repeated_heap_assignment_no_leak()
 {
     tests::Counted::reset_counts();
 
@@ -269,10 +312,13 @@ TEST_CASE(edge, repeated_heap_assignment_no_leak)
     }
 
     EXPECT_EQ(tests::Counted::alive(), 0);
+
+    return true;
 }
 
 
-TEST_CASE(edge, alternating_sbo_heap_assignment)
+static bool
+restd_any_edge_alternating_sbo_heap_assignment()
 {
     any a(1);
 
@@ -289,6 +335,8 @@ TEST_CASE(edge, alternating_sbo_heap_assignment)
             EXPECT_TRUE(a.holds<std::string>());
         }
     }
+
+    return true;
 }
 #endif
 
@@ -297,8 +345,9 @@ TEST_CASE(edge, alternating_sbo_heap_assignment)
 // LARGE NUMBER OF DISTINCT ANYS (stress)
 // ===========================================================================
 
-#if D_ENV_CPP98_HAS_NEW
-TEST_CASE(edge, many_anys_no_leak)
+#if RE_STD_HAS_HEADER_NEW
+static bool
+restd_any_edge_many_anys_no_leak()
 {
     tests::Counted::reset_counts();
 
@@ -318,6 +367,8 @@ TEST_CASE(edge, many_anys_no_leak)
     }
 
     EXPECT_EQ(tests::Counted::alive(), 0);
+
+    return true;
 }
 #endif
 
@@ -326,8 +377,9 @@ TEST_CASE(edge, many_anys_no_leak)
 // CONST CORRECTNESS
 // ===========================================================================
 
-#if D_ENV_CPP98_HAS_NEW
-TEST_CASE(edge, const_any_observers_compile)
+#if RE_STD_HAS_HEADER_NEW
+static bool
+restd_any_edge_const_any_observers_compile()
 {
     const any a(42);
 
@@ -336,20 +388,25 @@ TEST_CASE(edge, const_any_observers_compile)
     EXPECT_EQ(a.get<int>(), 42);
     EXPECT_EQ(a.category(), re_std::DAnyCategory::cat_signed);
 
-#if D_ENV_LANG_IS_CPP11_OR_HIGHER
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
     EXPECT_TRUE(static_cast<bool>(a));
 #else
     EXPECT_TRUE(a);
 #endif
+
+    return true;
 }
 
 
-TEST_CASE(edge, const_any_get_ref_const)
+static bool
+restd_any_edge_const_any_get_ref_const()
 {
     const any a(std::string("immutable"));
 
     const std::string& s = a.get_ref<std::string>();
     EXPECT_EQ(s, std::string("immutable"));
+
+    return true;
 }
 #endif
 
@@ -358,8 +415,9 @@ TEST_CASE(edge, const_any_get_ref_const)
 // FUNCTION POINTERS (ROUTED TO HEAP)
 // ===========================================================================
 
-#if D_ENV_CPP98_HAS_NEW
-TEST_CASE(edge, function_pointer_stored)
+#if RE_STD_HAS_HEADER_NEW
+static bool
+restd_any_edge_function_pointer_stored()
 {
     typedef int (*fn_t)();
     fn_t fp = &tests::dummy_function;
@@ -369,10 +427,13 @@ TEST_CASE(edge, function_pointer_stored)
     // function pointers route to heap (not SBO) via SFINAE
     EXPECT_TRUE(a.holds<fn_t>());
     EXPECT_EQ(a.get_ref<fn_t>()(), 42);
+
+    return true;
 }
 
 
-TEST_CASE(edge, function_pointer_with_args)
+static bool
+restd_any_edge_function_pointer_with_args()
 {
     typedef int (*fn_t)(int, int);
     fn_t fp = &tests::dummy_function_with_args;
@@ -381,6 +442,8 @@ TEST_CASE(edge, function_pointer_with_args)
 
     EXPECT_TRUE(a.holds<fn_t>());
     EXPECT_EQ(a.get_ref<fn_t>()(2, 3), 5);
+
+    return true;
 }
 #endif
 
@@ -389,7 +452,7 @@ TEST_CASE(edge, function_pointer_with_args)
 // MOVE-ONLY TYPES (C++11+)
 // ===========================================================================
 
-#if D_ENV_CPP_FEATURE_LANG_RVALUE_REFERENCES && D_ENV_CPP98_HAS_NEW
+#if RE_STD_LANG_HAS_RVALUE_REFERENCES && RE_STD_HAS_HEADER_NEW
 
 namespace
 {
@@ -399,7 +462,7 @@ struct MoveOnly
     int m_value;
 
     explicit MoveOnly(int _v) : m_value(_v) {}
-    MoveOnly(MoveOnly&& _other) D_NOEXCEPT
+    MoveOnly(MoveOnly&& _other) RE_STD_NOEXCEPT
         : m_value(_other.m_value)
     {
         _other.m_value = -1;
@@ -413,13 +476,16 @@ struct MoveOnly
 }  // namespace
 
 
-TEST_CASE(edge, move_into_any_with_copyable_type)
+static bool
+restd_any_edge_move_into_any_with_copyable_type()
 {
     MoveOnly src(42);
     any a(static_cast<MoveOnly&&>(src));
 
     EXPECT_TRUE(a.holds<MoveOnly>());
     EXPECT_EQ(a.get_ref<MoveOnly>().m_value, 42);
+
+    return true;
 }
 
 #endif
@@ -429,7 +495,8 @@ TEST_CASE(edge, move_into_any_with_copyable_type)
 // PTR-TO-POINTER (TWO-LEVEL INDIRECTION)
 // ===========================================================================
 
-TEST_CASE(edge, pointer_to_pointer)
+static bool
+restd_any_edge_pointer_to_pointer()
 {
     int   x   = 1;
     int*  p   = &x;
@@ -441,6 +508,8 @@ TEST_CASE(edge, pointer_to_pointer)
     EXPECT_EQ(a.get<int**>(), pp);
     EXPECT_EQ(*a.get<int**>(), p);
     EXPECT_EQ(**a.get<int**>(), 1);
+
+    return true;
 }
 
 
@@ -448,8 +517,9 @@ TEST_CASE(edge, pointer_to_pointer)
 // CONTAINER OF ANY
 // ===========================================================================
 
-#if D_ENV_CPP98_HAS_NEW
-TEST_CASE(edge, vector_of_any)
+#if RE_STD_HAS_HEADER_NEW
+static bool
+restd_any_edge_vector_of_any()
 {
     // build via push_back so we exercise copy/move within a container
     std::size_t const kCount = 5;
@@ -468,5 +538,136 @@ TEST_CASE(edge, vector_of_any)
     EXPECT_TRUE(arr[4].holds<long>());
 
     delete[] arr;
+
+    return true;
 }
 #endif
+
+
+// restd_any_edge_rows
+//   constant: the block's rows, under the conditions their tests are;
+// the last, which names no test, ends them.
+static const struct dj_test_case_spec restd_any_edge_rows[] =
+{
+#if (RE_STD_HAS_HEADER_NEW && RE_STD_LANG_HAS_VARIADIC_TEMPLATES)
+    { "any_of_any",
+      "any of any",
+      &restd_any_edge_any_of_any },
+#endif
+#if (RE_STD_HAS_HEADER_NEW && RE_STD_LANG_HAS_VARIADIC_TEMPLATES)
+    { "deeply_nested_any",
+      "deeply nested any",
+      &restd_any_edge_deeply_nested_any },
+#endif
+    { "int_vs_long_distinct",
+      "int vs long distinct",
+      &restd_any_edge_int_vs_long_distinct },
+    { "signed_vs_unsigned_distinct",
+      "signed vs unsigned distinct",
+      &restd_any_edge_signed_vs_unsigned_distinct },
+    { "float_vs_double_distinct",
+      "float vs double distinct",
+      &restd_any_edge_float_vs_double_distinct },
+    { "char_vs_signed_char_vs_unsigned_char",
+      "char vs signed char vs unsigned char",
+      &restd_any_edge_char_vs_signed_char_vs_unsigned_char },
+#if (RE_STD_HAS_HEADER_NEW)
+    { "derived_stored_as_base_slices",
+      "derived stored as base slices",
+      &restd_any_edge_derived_stored_as_base_slices },
+#endif
+#if (RE_STD_HAS_HEADER_NEW)
+    { "derived_stored_as_derived_preserves_type",
+      "derived stored as derived preserves type",
+      &restd_any_edge_derived_stored_as_derived_preserves_type },
+#endif
+#if (RE_STD_HAS_HEADER_NEW)
+    { "base_pointer_to_derived",
+      "base pointer to derived",
+      &restd_any_edge_base_pointer_to_derived },
+#endif
+#if (RE_STD_HAS_EXCEPTIONS && RE_STD_HAS_HEADER_NEW)
+    { "heap_ctor_throw_leaves_any_unaffected",
+      "heap ctor throw leaves any unaffected",
+      &restd_any_edge_heap_ctor_throw_leaves_any_unaffected },
+#endif
+    { "empty_assigned_from_empty",
+      "empty assigned from empty",
+      &restd_any_edge_empty_assigned_from_empty },
+    { "empty_swap_with_empty",
+      "empty swap with empty",
+      &restd_any_edge_empty_swap_with_empty },
+    { "empty_copy_construct",
+      "empty copy construct",
+      &restd_any_edge_empty_copy_construct },
+    { "reset_after_reset",
+      "reset after reset",
+      &restd_any_edge_reset_after_reset },
+#if (RE_STD_HAS_HEADER_NEW)
+    { "repeated_heap_assignment_no_leak",
+      "repeated heap assignment no leak",
+      &restd_any_edge_repeated_heap_assignment_no_leak },
+#endif
+#if (RE_STD_HAS_HEADER_NEW)
+    { "alternating_sbo_heap_assignment",
+      "alternating sbo heap assignment",
+      &restd_any_edge_alternating_sbo_heap_assignment },
+#endif
+#if (RE_STD_HAS_HEADER_NEW)
+    { "many_anys_no_leak",
+      "many anys no leak",
+      &restd_any_edge_many_anys_no_leak },
+#endif
+#if (RE_STD_HAS_HEADER_NEW)
+    { "const_any_observers_compile",
+      "const any observers compile",
+      &restd_any_edge_const_any_observers_compile },
+#endif
+#if (RE_STD_HAS_HEADER_NEW)
+    { "const_any_get_ref_const",
+      "const any get ref const",
+      &restd_any_edge_const_any_get_ref_const },
+#endif
+#if (RE_STD_HAS_HEADER_NEW)
+    { "function_pointer_stored",
+      "function pointer stored",
+      &restd_any_edge_function_pointer_stored },
+#endif
+#if (RE_STD_HAS_HEADER_NEW)
+    { "function_pointer_with_args",
+      "function pointer with args",
+      &restd_any_edge_function_pointer_with_args },
+#endif
+#if (RE_STD_LANG_HAS_RVALUE_REFERENCES && RE_STD_HAS_HEADER_NEW)
+    { "move_into_any_with_copyable_type",
+      "move into any with copyable type",
+      &restd_any_edge_move_into_any_with_copyable_type },
+#endif
+    { "pointer_to_pointer",
+      "pointer to pointer",
+      &restd_any_edge_pointer_to_pointer },
+#if (RE_STD_HAS_HEADER_NEW)
+    { "vector_of_any",
+      "vector of any",
+      &restd_any_edge_vector_of_any },
+#endif
+    { NULL, NULL, NULL }
+};
+
+/*
+restd_any_edge_block
+  The block of the edge tests, as many as this build compiles.
+*/
+struct dj_test_block_spec
+restd_any_edge_block(void)
+{
+    struct dj_test_block_spec block;
+
+    block.name       = "edge";
+    block.descriptor = "edge cases: nesting, distinct types, slicing, throws, leaks";
+    block.tests      = restd_any_edge_rows;
+    block.count      = (sizeof(restd_any_edge_rows) /
+                        sizeof(restd_any_edge_rows[0])) - 1;
+
+    return block;
+}

@@ -2,28 +2,30 @@
 * djinterp [re_std]                                          restd_any_tests.hpp
 *
 * re_std any test suite header:
-*   Declarations, helper types, and test-registration macros for the
-* re_std::any unit test suite.  Each test cpp registers its test
-* cases at static initialization time via the TEST_CASE macro; the
-* main runner walks the resulting linked list.
+*   Declarations, helper types and check macros for the re_std::any unit test
+* suite, which runs on DTest's C face. Each test file holds one block: its
+* tests, bool functions that return true, its rows, under the conditions its
+* tests are compiled, and the block's provider; restd_any_tests_spec() makes
+* the module of the nine blocks, which the runner hands to
+* d_test_run_modules.
 *
-* FRAMEWORK PHILOSOPHY
-* --------------------
-*   Deliberately framework-agnostic - uses only standard C++98
-* facilities (cstdio for output, exception-based assertions where
-* available).  Macros can be retargeted to the djinterp test
-* framework by changing EXPECT_* and TEST_CASE definitions.
+* CHECKS
+* ------
+*   EXPECT_TRUE, EXPECT_FALSE, EXPECT_EQ, EXPECT_NE, EXPECT_THROWS and
+* EXPECT_NO_THROW are D_TEST_EXPECT's: each is one check, counted and kept by
+* the suite, and a failed one fails its test whatever the test returns.
 *
 * PORTABILITY
 * -----------
 *   C++98 minimum.  C++11+ tests gated on feature macros; C++17+
-* std::any compatibility tests gated on D_ENV_CPP17_HAS_ANY.
+* std::any compatibility tests gated on <any>. Where exceptions aren't
+* built, EXPECT_THROWS and EXPECT_NO_THROW check nothing and leave a note.
 *
 *
 * path:      /tests/re_std/cpp/any/restd_any_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.11.23
 *******************************************************************************/
 
 #ifndef RESTD_ANY_TESTS_
@@ -33,6 +35,7 @@
 #include <cstddef>
 #include <cstdio>
 // djinterp
+#include "djinterp/c/modules/test/test_suite.h"  // D_TEST_EXPECT, specs
 // djinterp / re_std
 #include "re_std/cpp/any/any.hpp"
 #include "re_std/cpp/any/any_cast.hpp"
@@ -40,11 +43,11 @@
 #include "re_std/cpp/any/bad_any_cast.hpp"
 #include "re_std/cpp/type_traits/type_traits.hpp"
 
-#if D_ENV_LANG_IS_CPP11_OR_HIGHER
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
     #include "re_std/cpp/any/make_any.hpp"
 #endif
 
-#if D_ENV_LANG_IS_CPP17_OR_HIGHER && \
+#if RE_STD_LANG_IS_CPP17_OR_HIGHER && \
     defined(__has_include)
     #if __has_include(<any>)
         // std
@@ -63,67 +66,7 @@ namespace restd_any_tests
 
 
 // ===========================================================================
-// I.   REGISTRY
-// ===========================================================================
-
-// counters: populated by EXPECT_* macros, read by the runner
-extern unsigned long g_total;
-extern unsigned long g_failed;
-extern unsigned long g_skipped;
-
-// test_fn
-//   typedef: signature of a test case body.
-typedef void (*test_fn)();
-
-// test_case
-//   struct: node in the global linked list of registered tests.
-struct test_case
-{
-    const char* m_suite;
-    const char* m_name;
-    test_fn     m_fn;
-    test_case*  m_next;
-};
-
-// g_head
-//   variable: head pointer for the registered-test linked list.
-extern test_case* g_head;
-
-// test_registrar
-//   class: pushes a test_case onto the global list at static
-// initialization time.
-struct test_registrar
-{
-    explicit test_registrar(test_case* _tc);
-};
-
-
-// ===========================================================================
-// II.  RUNNER ENTRY POINTS
-// ===========================================================================
-
-// run_all
-//   function: executes every registered test.  Returns the
-// number of failed expectations.
-int run_all();
-
-// run_suite
-//   function: executes every registered test whose suite name
-// matches _suite.
-int run_suite(const char* _suite);
-
-// log_fail
-//   function: records a failed expectation to stderr.  Called
-// from the EXPECT_* macros.
-void log_fail(
-    const char* _file,
-    int         _line,
-    const char* _expr
-);
-
-
-// ===========================================================================
-// III. HELPER TYPES
+// I.   HELPER TYPES
 // ===========================================================================
 
 // Counted
@@ -141,19 +84,19 @@ public:
     ~Counted();
 
     int
-    id() const D_NOEXCEPT;
+    id() const RE_STD_NOEXCEPT;
 
     int
-    payload() const D_NOEXCEPT;
+    payload() const RE_STD_NOEXCEPT;
 
     static int
-    alive() D_NOEXCEPT;
+    alive() RE_STD_NOEXCEPT;
 
     static int
-    total_constructed() D_NOEXCEPT;
+    total_constructed() RE_STD_NOEXCEPT;
 
     static void
-    reset_counts() D_NOEXCEPT;
+    reset_counts() RE_STD_NOEXCEPT;
 
 private:
     int m_id;
@@ -213,7 +156,7 @@ enum SmallEnum
     se_two  = 2
 };
 
-#if D_ENV_CPP_FEATURE_LANG_STRONG_ENUMS
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
 enum class ScopedEnum : int
 {
     sc_zero = 0,
@@ -238,7 +181,7 @@ struct Aggregate
 
 
 // ===========================================================================
-// IV.  HELPER FUNCTIONS
+// II.  HELPER FUNCTIONS
 // ===========================================================================
 
 // dummy_function
@@ -253,161 +196,150 @@ dummy_function_with_args(int _a, int _b);
 }  // namespace restd_any_tests
 
 
+
+
 // ===========================================================================
-// V.   TEST MACROS
+// III. BLOCKS AND THE MODULE
 // ===========================================================================
 
-// TEST_CASE
-//   macro: declares a test function and registers it with the
-// global registry at static initialization time.  Usage:
-//
-//     TEST_CASE(suite_name, test_name)
-//     {
-//         EXPECT_TRUE(some_condition);
-//         EXPECT_EQ(actual, expected);
-//     }
-//
-#define TEST_CASE(suite, name)                                                \
-    static void test_fn_##suite##_##name();                                   \
-    namespace                                                                 \
-    {                                                                          \
-        ::restd_any_tests::test_case s_tc_##suite##_##name =                  \
-        {                                                                      \
-            #suite,                                                            \
-            #name,                                                             \
-            &test_fn_##suite##_##name,                                        \
-            0                                                                  \
-        };                                                                     \
-                                                                               \
-        ::restd_any_tests::test_registrar s_reg_##suite##_##name(             \
-            &s_tc_##suite##_##name );                                          \
-    }                                                                          \
-    static void test_fn_##suite##_##name()
+// the blocks' providers, one a file
+// test_any_cast.cpp
+struct dj_test_block_spec
+restd_any_any_cast_block(void);
 
+// test_constexpr.cpp
+struct dj_test_block_spec
+restd_any_constexpr_tier_block(void);
+
+// test_construction.cpp
+struct dj_test_block_spec
+restd_any_construction_block(void);
+
+// test_edge_cases.cpp
+struct dj_test_block_spec
+restd_any_edge_block(void);
+
+// test_make_any.cpp
+struct dj_test_block_spec
+restd_any_make_any_block(void);
+
+// test_modifiers.cpp
+struct dj_test_block_spec
+restd_any_modifiers_block(void);
+
+// test_observers.cpp
+struct dj_test_block_spec
+restd_any_observers_block(void);
+
+// test_retrieval.cpp
+struct dj_test_block_spec
+restd_any_retrieval_block(void);
+
+// test_std_compat.cpp
+struct dj_test_block_spec
+restd_any_std_compat_block(void);
+
+// restd_any_tests_spec
+//   function: the suite's module: the nine blocks, made on the first call.
+const struct dj_test_module_spec*
+restd_any_tests_spec(void);
+
+
+// ===========================================================================
+// IV.  CHECK MACROS
+// ===========================================================================
+//   Each is a statement, and one check of the suite's (D_TEST_EXPECT): a
+// failure is counted and kept, with its file and line, and fails the test.
 
 // EXPECT_TRUE
-//   macro: passes if _expr evaluates to true; otherwise logs and
-// increments the failure counter.
+//   macro: one check that _expr holds.
 #define EXPECT_TRUE(_expr)                                                    \
-    do                                                                         \
-    {                                                                          \
-        ++::restd_any_tests::g_total;                                          \
-        if (!(_expr))                                                          \
-        {                                                                      \
-            ++::restd_any_tests::g_failed;                                     \
-            ::restd_any_tests::log_fail(__FILE__, __LINE__, #_expr);           \
-        }                                                                      \
-    }                                                                          \
-    while (0)
-
+    ((void)D_TEST_EXPECT(_expr))
 
 // EXPECT_FALSE
+//   macro: one check that _expr doesn't hold.
 #define EXPECT_FALSE(_expr)                                                   \
-    do                                                                         \
-    {                                                                          \
-        ++::restd_any_tests::g_total;                                          \
-        if ((_expr))                                                           \
-        {                                                                      \
-            ++::restd_any_tests::g_failed;                                     \
-            ::restd_any_tests::log_fail(__FILE__, __LINE__,                    \
-                                        "expected false: " #_expr);           \
-        }                                                                      \
-    }                                                                          \
-    while (0)
-
+    ((void)D_TEST_EXPECT(!(_expr)))
 
 // EXPECT_EQ
+//   macro: one check that _a == _b.
 #define EXPECT_EQ(_a, _b)                                                     \
-    do                                                                         \
-    {                                                                          \
-        ++::restd_any_tests::g_total;                                          \
-        if (!((_a) == (_b)))                                                   \
-        {                                                                      \
-            ++::restd_any_tests::g_failed;                                     \
-            ::restd_any_tests::log_fail(__FILE__, __LINE__,                    \
-                                        #_a " == " #_b);                       \
-        }                                                                      \
-    }                                                                          \
-    while (0)
-
+    ((void)D_TEST_EXPECT((_a) == (_b)))
 
 // EXPECT_NE
+//   macro: one check that _a != _b.
 #define EXPECT_NE(_a, _b)                                                     \
-    do                                                                         \
-    {                                                                          \
-        ++::restd_any_tests::g_total;                                          \
-        if (!((_a) != (_b)))                                                   \
-        {                                                                      \
-            ++::restd_any_tests::g_failed;                                     \
-            ::restd_any_tests::log_fail(__FILE__, __LINE__,                    \
-                                        #_a " != " #_b);                       \
-        }                                                                      \
-    }                                                                          \
-    while (0)
-
+    ((void)D_TEST_EXPECT((_a) != (_b)))
 
 // EXPECT_THROWS
-//   macro: passes if _stmt throws an exception of type _exc.
-#if D_ENV_CPP98_HAS_EXCEPTION || D_ENV_CPP98_HAS_TYPEINFO
+//   macro: one check that _stmt throws an _exc; another exception, or none,
+// fails it. Where exceptions aren't built it compiles _stmt but doesn't run
+// it, checks nothing, and says so.
+#if RE_STD_HAS_EXCEPTIONS
     #define EXPECT_THROWS(_stmt, _exc)                                        \
         do                                                                     \
         {                                                                      \
-            ++::restd_any_tests::g_total;                                      \
-            bool _threw = false;                                               \
+            bool restd_any_threw = false;                                      \
+                                                                               \
             try                                                                \
             {                                                                  \
                 _stmt;                                                         \
             }                                                                  \
             catch (const _exc&)                                                \
             {                                                                  \
-                _threw = true;                                                 \
+                restd_any_threw = true;                                        \
             }                                                                  \
             catch (...)                                                        \
             {                                                                  \
-                ::restd_any_tests::log_fail(                                   \
-                    __FILE__, __LINE__,                                        \
-                    "wrong exception type from: " #_stmt);                     \
+                restd_any_threw = false;                                       \
             }                                                                  \
-            if (!_threw)                                                       \
-            {                                                                  \
-                ++::restd_any_tests::g_failed;                                 \
-                ::restd_any_tests::log_fail(                                   \
-                    __FILE__, __LINE__, "no throw from: " #_stmt);             \
-            }                                                                  \
+                                                                               \
+            (void)d_test_suite_require(restd_any_threw,                        \
+                                       "throws " #_exc ": " #_stmt,            \
+                                       __FILE__,                               \
+                                       __LINE__);                              \
         }                                                                      \
         while (0)
 #else
     #define EXPECT_THROWS(_stmt, _exc)                                        \
         do                                                                     \
         {                                                                      \
-            ++::restd_any_tests::g_skipped;                                    \
+            if (false)                                                         \
+            {                                                                  \
+                _stmt;                                                         \
+            }                                                                  \
+                                                                               \
+            (void)D_TEST_NOTE("not checked, no exceptions: %s", #_stmt);       \
         }                                                                      \
         while (0)
 #endif
 
-
 // EXPECT_NO_THROW
-#if D_ENV_CPP98_HAS_EXCEPTION || D_ENV_CPP98_HAS_TYPEINFO
+//   macro: one check that _stmt throws nothing. Where exceptions aren't
+// built it runs _stmt and checks nothing.
+#if RE_STD_HAS_EXCEPTIONS
     #define EXPECT_NO_THROW(_stmt)                                            \
         do                                                                     \
         {                                                                      \
-            ++::restd_any_tests::g_total;                                      \
+            bool restd_any_threw = false;                                      \
+                                                                               \
             try                                                                \
             {                                                                  \
                 _stmt;                                                         \
             }                                                                  \
             catch (...)                                                        \
             {                                                                  \
-                ++::restd_any_tests::g_failed;                                 \
-                ::restd_any_tests::log_fail(                                   \
-                    __FILE__, __LINE__,                                        \
-                    "unexpected throw from: " #_stmt);                         \
+                restd_any_threw = true;                                        \
             }                                                                  \
+                                                                               \
+            (void)d_test_suite_require(!restd_any_threw,                       \
+                                       "throws nothing: " #_stmt,              \
+                                       __FILE__,                               \
+                                       __LINE__);                              \
         }                                                                      \
         while (0)
 #else
     #define EXPECT_NO_THROW(_stmt) do { _stmt; } while (0)
 #endif
-
 
 #endif  // RESTD_ANY_TESTS_

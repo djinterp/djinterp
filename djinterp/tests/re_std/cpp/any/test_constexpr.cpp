@@ -33,7 +33,7 @@
 * path:      /tests/re_std/cpp/any/test_constexpr.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.11.23
 *******************************************************************************/
 
 // djinterp
@@ -48,7 +48,8 @@ using re_std::DAnyCategory;
 // TIER 0: TRAITS (WORKS ON EVERY STANDARD)
 // ===========================================================================
 
-TEST_CASE(constexpr_tier, type_id_distinct_per_type)
+static bool
+restd_any_constexpr_tier_type_id_distinct_per_type()
 {
     using re_std::any_type_id_of;
 
@@ -61,10 +62,13 @@ TEST_CASE(constexpr_tier, type_id_distinct_per_type)
     EXPECT_NE(any_type_id_of<float>::value,  any_type_id_of<double>::value);
     EXPECT_NE(any_type_id_of<int*>::value,
               any_type_id_of<const int*>::value);
+
+    return true;
 }
 
 
-TEST_CASE(constexpr_tier, category_traits_are_compile_time)
+static bool
+restd_any_constexpr_tier_category_traits_are_compile_time()
 {
     using re_std::internal::any_category_of;
 
@@ -88,10 +92,13 @@ TEST_CASE(constexpr_tier, category_traits_are_compile_time)
         default:                        x = 0; break;
     }
     EXPECT_EQ(x, 1);
+
+    return true;
 }
 
 
-TEST_CASE(constexpr_tier, is_sbo_predicate_compile_time)
+static bool
+restd_any_constexpr_tier_is_sbo_predicate_compile_time()
 {
     using re_std::internal::is_sbo_type;
 
@@ -101,12 +108,14 @@ TEST_CASE(constexpr_tier, is_sbo_predicate_compile_time)
     EXPECT_TRUE(is_sbo_type<int*>::value);
     EXPECT_FALSE(is_sbo_type<restd_any_tests::Aggregate>::value);
 
-#if D_ENV_LANG_IS_CPP11_OR_HIGHER
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
     // usable as non-type template argument (ICE)
     static_assert(is_sbo_type<int>::value,                       "");
     static_assert(is_sbo_type<double>::value,                    "");
     static_assert(!is_sbo_type<restd_any_tests::Aggregate>::value, "");
 #endif
+
+    return true;
 }
 
 
@@ -116,9 +125,10 @@ TEST_CASE(constexpr_tier, is_sbo_predicate_compile_time)
 // Only here, with a constexpr destructor, can `any` be a literal
 // type and produce real compile-time results from the SBO path.
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
-TEST_CASE(constexpr_tier, cpp20_construction)
+static bool
+restd_any_constexpr_tier_cpp20_construction()
 {
     constexpr any a_empty;
     constexpr any a_true(true);
@@ -145,7 +155,9 @@ TEST_CASE(constexpr_tier, cpp20_construction)
     static_assert(a_double.is_sbo());
 
     static_assert(a_int.holds<int>());
-    static_assert(!a_int.holds<long>());
+    // the negative at run time: GCC under -fsanitize=undefined won't fold
+    // a comparison of two different functions' addresses, the types' ids
+    EXPECT_FALSE(a_int.holds<long>());
 
     static_assert(a_int.get<int>()         == 42);
     static_assert(a_uint.get<unsigned>()   == 42u);
@@ -154,10 +166,13 @@ TEST_CASE(constexpr_tier, cpp20_construction)
     static_assert(a_double.get<double>()   == 3.14);
 
     EXPECT_TRUE(true);
+
+    return true;
 }
 
 
-TEST_CASE(constexpr_tier, cpp20_pointer_storage_runtime)
+static bool
+restd_any_constexpr_tier_cpp20_pointer_storage_runtime()
 {
     // note: SBO stores pointers as void* / const void*; the
     // round-trip static_cast<T*>(void*) is not allowed in constant
@@ -167,6 +182,8 @@ TEST_CASE(constexpr_tier, cpp20_pointer_storage_runtime)
     any  a(p);
     EXPECT_TRUE(a.holds<int*>());
     EXPECT_EQ(a.get<int*>(), p);
+
+    return true;
 }
 
 
@@ -223,7 +240,8 @@ cpp20_copy_construct_sbo()
 }  // namespace
 
 
-TEST_CASE(constexpr_tier, cpp20_relaxed_body_operations)
+static bool
+restd_any_constexpr_tier_cpp20_relaxed_body_operations()
 {
     static_assert(cpp20_make_via_move_assign() == 40);
     static_assert(cpp20_make_via_reset()       == 99);
@@ -232,10 +250,13 @@ TEST_CASE(constexpr_tier, cpp20_relaxed_body_operations)
     static_assert(cpp20_copy_construct_sbo()   == 123);
 
     EXPECT_TRUE(true);
+
+    return true;
 }
 
 
-TEST_CASE(constexpr_tier, cpp20_chained_operations)
+static bool
+restd_any_constexpr_tier_cpp20_chained_operations()
 {
     constexpr auto compute = []() constexpr
     {
@@ -253,16 +274,19 @@ TEST_CASE(constexpr_tier, cpp20_chained_operations)
 
     static_assert(compute() == 231);
     EXPECT_TRUE(true);
+
+    return true;
 }
 
-#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+#endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
 
 
 // ===========================================================================
 // RUNTIME COUNTERPART: VALUES MATCH WHAT THE CONSTEXPR FORM WOULD YIELD
 // ===========================================================================
 
-TEST_CASE(constexpr_tier, runtime_construction_matches)
+static bool
+restd_any_constexpr_tier_runtime_construction_matches()
 {
     any a_int(42);
     any a_double(3.14);
@@ -272,10 +296,13 @@ TEST_CASE(constexpr_tier, runtime_construction_matches)
     EXPECT_EQ(a_int.get<int>(),     42);
     EXPECT_EQ(a_double.get<double>(), 3.14);
     EXPECT_EQ(a_bool.get<bool>(),   true);
+
+    return true;
 }
 
 
-TEST_CASE(constexpr_tier, runtime_move_and_swap)
+static bool
+restd_any_constexpr_tier_runtime_move_and_swap()
 {
     any a(1);
     any b(2);
@@ -283,12 +310,14 @@ TEST_CASE(constexpr_tier, runtime_move_and_swap)
     EXPECT_EQ(a.get<int>(), 2);
     EXPECT_EQ(b.get<int>(), 1);
 
-#if D_ENV_CPP_FEATURE_LANG_RVALUE_REFERENCES
+#if RE_STD_LANG_HAS_RVALUE_REFERENCES
     any c(7);
     any d(static_cast<any&&>(c));
     EXPECT_EQ(d.get<int>(), 7);
     EXPECT_FALSE(c.has_value());
 #endif
+
+    return true;
 }
 
 
@@ -300,13 +329,81 @@ TEST_CASE(constexpr_tier, runtime_move_and_swap)
 // so heap-stored any can never produce a useful constexpr result.
 // We document this only at runtime.
 
-TEST_CASE(constexpr_tier, heap_runtime_only)
+static bool
+restd_any_constexpr_tier_heap_runtime_only()
 {
-#if D_ENV_CPP98_HAS_NEW
+#if RE_STD_HAS_HEADER_NEW
     any a(restd_any_tests::Aggregate(1, 2.0));
     EXPECT_TRUE(a.holds<restd_any_tests::Aggregate>());
     EXPECT_FALSE(a.is_sbo());
 #else
     EXPECT_TRUE(true);
 #endif
+
+    return true;
+}
+
+
+// restd_any_constexpr_tier_rows
+//   constant: the block's rows, under the conditions their tests are;
+// the last, which names no test, ends them.
+static const struct dj_test_case_spec restd_any_constexpr_tier_rows[] =
+{
+    { "type_id_distinct_per_type",
+      "type id distinct per type",
+      &restd_any_constexpr_tier_type_id_distinct_per_type },
+    { "category_traits_are_compile_time",
+      "category traits are compile time",
+      &restd_any_constexpr_tier_category_traits_are_compile_time },
+    { "is_sbo_predicate_compile_time",
+      "is sbo predicate compile time",
+      &restd_any_constexpr_tier_is_sbo_predicate_compile_time },
+#if (RE_STD_LANG_IS_CPP20_OR_HIGHER)
+    { "cpp20_construction",
+      "cpp20 construction",
+      &restd_any_constexpr_tier_cpp20_construction },
+#endif
+#if (RE_STD_LANG_IS_CPP20_OR_HIGHER)
+    { "cpp20_pointer_storage_runtime",
+      "cpp20 pointer storage runtime",
+      &restd_any_constexpr_tier_cpp20_pointer_storage_runtime },
+#endif
+#if (RE_STD_LANG_IS_CPP20_OR_HIGHER)
+    { "cpp20_relaxed_body_operations",
+      "cpp20 relaxed body operations",
+      &restd_any_constexpr_tier_cpp20_relaxed_body_operations },
+#endif
+#if (RE_STD_LANG_IS_CPP20_OR_HIGHER)
+    { "cpp20_chained_operations",
+      "cpp20 chained operations",
+      &restd_any_constexpr_tier_cpp20_chained_operations },
+#endif
+    { "runtime_construction_matches",
+      "runtime construction matches",
+      &restd_any_constexpr_tier_runtime_construction_matches },
+    { "runtime_move_and_swap",
+      "runtime move and swap",
+      &restd_any_constexpr_tier_runtime_move_and_swap },
+    { "heap_runtime_only",
+      "heap runtime only",
+      &restd_any_constexpr_tier_heap_runtime_only },
+    { NULL, NULL, NULL }
+};
+
+/*
+restd_any_constexpr_tier_block
+  The block of the constexpr_tier tests, as many as this build compiles.
+*/
+struct dj_test_block_spec
+restd_any_constexpr_tier_block(void)
+{
+    struct dj_test_block_spec block;
+
+    block.name       = "constexpr_tier";
+    block.descriptor = "the constexpr tier: type ids, traits, and C++20 constant use";
+    block.tests      = restd_any_constexpr_tier_rows;
+    block.count      = (sizeof(restd_any_constexpr_tier_rows) /
+                        sizeof(restd_any_constexpr_tier_rows[0])) - 1;
+
+    return block;
 }

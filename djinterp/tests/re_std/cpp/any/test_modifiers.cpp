@@ -8,7 +8,7 @@
 * path:      /tests/re_std/cpp/any/test_modifiers.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.11.23
 *******************************************************************************/
 
 // std
@@ -26,15 +26,19 @@ namespace tests = restd_any_tests;
 // RESET
 // ===========================================================================
 
-TEST_CASE(modifiers, reset_empty_is_noop)
+static bool
+restd_any_modifiers_reset_empty_is_noop()
 {
     any a;
     a.reset();
     EXPECT_FALSE(a.has_value());
+
+    return true;
 }
 
 
-TEST_CASE(modifiers, reset_sbo)
+static bool
+restd_any_modifiers_reset_sbo()
 {
     any a(42);
     EXPECT_TRUE(a.has_value());
@@ -43,11 +47,14 @@ TEST_CASE(modifiers, reset_sbo)
     EXPECT_FALSE(a.has_value());
     EXPECT_EQ(a.category(), DAnyCategory::cat_empty);
     EXPECT_EQ(a.type(), static_cast<re_std::any_type_id>(0));
+
+    return true;
 }
 
 
-#if D_ENV_CPP98_HAS_NEW
-TEST_CASE(modifiers, reset_heap_destroys)
+#if RE_STD_HAS_HEADER_NEW
+static bool
+restd_any_modifiers_reset_heap_destroys()
 {
     tests::Counted::reset_counts();
 
@@ -57,10 +64,13 @@ TEST_CASE(modifiers, reset_heap_destroys)
     a.reset();
     EXPECT_EQ(tests::Counted::alive(), 0);
     EXPECT_FALSE(a.has_value());
+
+    return true;
 }
 
 
-TEST_CASE(modifiers, reset_then_reuse)
+static bool
+restd_any_modifiers_reset_then_reuse()
 {
     any a(std::string("first"));
     a.reset();
@@ -68,6 +78,8 @@ TEST_CASE(modifiers, reset_then_reuse)
 
     EXPECT_TRUE(a.holds<int>());
     EXPECT_EQ(a.get<int>(), 42);
+
+    return true;
 }
 #endif
 
@@ -76,7 +88,8 @@ TEST_CASE(modifiers, reset_then_reuse)
 // SWAP - MEMBER
 // ===========================================================================
 
-TEST_CASE(modifiers, swap_sbo_sbo)
+static bool
+restd_any_modifiers_swap_sbo_sbo()
 {
     any a(1);
     any b(2);
@@ -85,10 +98,13 @@ TEST_CASE(modifiers, swap_sbo_sbo)
 
     EXPECT_EQ(a.get<int>(), 2);
     EXPECT_EQ(b.get<int>(), 1);
+
+    return true;
 }
 
 
-TEST_CASE(modifiers, swap_empty_sbo)
+static bool
+restd_any_modifiers_swap_empty_sbo()
 {
     any a;
     any b(7);
@@ -98,11 +114,14 @@ TEST_CASE(modifiers, swap_empty_sbo)
     EXPECT_TRUE(a.has_value());
     EXPECT_FALSE(b.has_value());
     EXPECT_EQ(a.get<int>(), 7);
+
+    return true;
 }
 
 
-#if D_ENV_CPP98_HAS_NEW
-TEST_CASE(modifiers, swap_sbo_heap)
+#if RE_STD_HAS_HEADER_NEW
+static bool
+restd_any_modifiers_swap_sbo_heap()
 {
     any a(99);
     any b(std::string("text"));
@@ -113,10 +132,13 @@ TEST_CASE(modifiers, swap_sbo_heap)
     EXPECT_TRUE(b.holds<int>());
     EXPECT_EQ(a.get_ref<std::string>(), std::string("text"));
     EXPECT_EQ(b.get<int>(), 99);
+
+    return true;
 }
 
 
-TEST_CASE(modifiers, swap_heap_heap)
+static bool
+restd_any_modifiers_swap_heap_heap()
 {
     any a(std::string("alpha"));
     any b(std::string("beta"));
@@ -125,11 +147,14 @@ TEST_CASE(modifiers, swap_heap_heap)
 
     EXPECT_EQ(a.get_ref<std::string>(), std::string("beta"));
     EXPECT_EQ(b.get_ref<std::string>(), std::string("alpha"));
+
+    return true;
 }
 #endif
 
 
-TEST_CASE(modifiers, swap_self)
+static bool
+restd_any_modifiers_swap_self()
 {
     any a(42);
 
@@ -137,6 +162,8 @@ TEST_CASE(modifiers, swap_self)
 
     EXPECT_TRUE(a.has_value());
     EXPECT_EQ(a.get<int>(), 42);
+
+    return true;
 }
 
 
@@ -144,7 +171,8 @@ TEST_CASE(modifiers, swap_self)
 // SWAP - FREE FUNCTION
 // ===========================================================================
 
-TEST_CASE(modifiers, free_swap)
+static bool
+restd_any_modifiers_free_swap()
 {
     any a(1);
     any b(2);
@@ -153,6 +181,8 @@ TEST_CASE(modifiers, free_swap)
 
     EXPECT_EQ(a.get<int>(), 2);
     EXPECT_EQ(b.get<int>(), 1);
+
+    return true;
 }
 
 
@@ -160,19 +190,23 @@ TEST_CASE(modifiers, free_swap)
 // EMPLACE (C++11+ only)
 // ===========================================================================
 
-#if D_ENV_CPP_FEATURE_LANG_VARIADIC_TEMPLATES
+#if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
 
-TEST_CASE(modifiers, emplace_sbo_int)
+static bool
+restd_any_modifiers_emplace_sbo_int()
 {
     any a;
     a.emplace<int>(123);
 
     EXPECT_TRUE(a.holds<int>());
     EXPECT_EQ(a.get<int>(), 123);
+
+    return true;
 }
 
 
-TEST_CASE(modifiers, emplace_sbo_overwrites)
+static bool
+restd_any_modifiers_emplace_sbo_overwrites()
 {
     any a(std::string("old"));
     a.emplace<int>(42);
@@ -180,30 +214,39 @@ TEST_CASE(modifiers, emplace_sbo_overwrites)
     EXPECT_TRUE(a.holds<int>());
     EXPECT_FALSE(a.holds<std::string>());
     EXPECT_EQ(a.get<int>(), 42);
+
+    return true;
 }
 
 
-#if D_ENV_CPP98_HAS_NEW
-TEST_CASE(modifiers, emplace_heap)
+#if RE_STD_HAS_HEADER_NEW
+static bool
+restd_any_modifiers_emplace_heap()
 {
     any a;
     a.emplace<std::string>("emplaced");
 
     EXPECT_TRUE(a.holds<std::string>());
     EXPECT_EQ(a.get_ref<std::string>(), std::string("emplaced"));
+
+    return true;
 }
 
 
-TEST_CASE(modifiers, emplace_heap_with_args)
+static bool
+restd_any_modifiers_emplace_heap_with_args()
 {
     any a;
     a.emplace<std::string>(5, 'x');  // string(count, char)
 
     EXPECT_EQ(a.get_ref<std::string>(), std::string("xxxxx"));
+
+    return true;
 }
 
 
-TEST_CASE(modifiers, emplace_does_not_leak_previous)
+static bool
+restd_any_modifiers_emplace_does_not_leak_previous()
 {
     tests::Counted::reset_counts();
 
@@ -216,26 +259,32 @@ TEST_CASE(modifiers, emplace_does_not_leak_previous)
     // previous Counted destroyed; new one alive
     EXPECT_EQ(tests::Counted::alive(), 1);
     EXPECT_EQ(a.get_ref<tests::Counted>().payload(), 2);
+
+    return true;
 }
 
 
-TEST_CASE(modifiers, emplace_initializer_list)
+static bool
+restd_any_modifiers_emplace_initializer_list()
 {
     any a;
     a.emplace<std::string>({'a', 'b', 'c'});
 
     EXPECT_EQ(a.get_ref<std::string>(), std::string("abc"));
-}
-#endif  // D_ENV_CPP98_HAS_NEW
 
-#endif  // D_ENV_CPP_FEATURE_LANG_VARIADIC_TEMPLATES
+    return true;
+}
+#endif  // RE_STD_HAS_HEADER_NEW
+
+#endif  // RE_STD_LANG_HAS_VARIADIC_TEMPLATES
 
 
 // ===========================================================================
 // COPY ASSIGNMENT
 // ===========================================================================
 
-TEST_CASE(modifiers, copy_assign_sbo)
+static bool
+restd_any_modifiers_copy_assign_sbo()
 {
     any a(1);
     any b;
@@ -246,11 +295,14 @@ TEST_CASE(modifiers, copy_assign_sbo)
     EXPECT_EQ(b.get<int>(), 1);
     // source unaffected
     EXPECT_EQ(a.get<int>(), 1);
+
+    return true;
 }
 
 
-#if D_ENV_CPP98_HAS_NEW
-TEST_CASE(modifiers, copy_assign_heap_deep_copy)
+#if RE_STD_HAS_HEADER_NEW
+static bool
+restd_any_modifiers_copy_assign_heap_deep_copy()
 {
     any a(std::string("source"));
     any b;
@@ -263,11 +315,14 @@ TEST_CASE(modifiers, copy_assign_heap_deep_copy)
     // independent storage
     b.get_ref<std::string>() = "modified";
     EXPECT_EQ(a.get_ref<std::string>(), std::string("source"));
+
+    return true;
 }
 #endif
 
 
-TEST_CASE(modifiers, copy_assign_overwrites_different_type)
+static bool
+restd_any_modifiers_copy_assign_overwrites_different_type()
 {
     any a(1);     // int
     any b(2.0);   // double
@@ -277,22 +332,31 @@ TEST_CASE(modifiers, copy_assign_overwrites_different_type)
     EXPECT_FALSE(a.holds<int>());
     EXPECT_TRUE(a.holds<double>());
     EXPECT_EQ(a.get<double>(), 2.0);
+
+    return true;
 }
 
 
-TEST_CASE(modifiers, self_copy_assign_is_safe)
+static bool
+restd_any_modifiers_self_copy_assign_is_safe()
 {
     any a(99);
 
-    a = a;
+    // by reference, so no compiler warns of the deliberate self-assign
+    any& self = a;
+
+    a = self;
 
     EXPECT_TRUE(a.has_value());
     EXPECT_EQ(a.get<int>(), 99);
+
+    return true;
 }
 
 
-#if D_ENV_CPP98_HAS_NEW
-TEST_CASE(modifiers, copy_assign_heap_no_leak)
+#if RE_STD_HAS_HEADER_NEW
+static bool
+restd_any_modifiers_copy_assign_heap_no_leak()
 {
     tests::Counted::reset_counts();
 
@@ -304,6 +368,8 @@ TEST_CASE(modifiers, copy_assign_heap_no_leak)
     }
 
     EXPECT_EQ(tests::Counted::alive(), 0);
+
+    return true;
 }
 #endif
 
@@ -312,9 +378,10 @@ TEST_CASE(modifiers, copy_assign_heap_no_leak)
 // MOVE ASSIGNMENT (C++11+)
 // ===========================================================================
 
-#if D_ENV_CPP_FEATURE_LANG_RVALUE_REFERENCES
+#if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
-TEST_CASE(modifiers, move_assign_sbo)
+static bool
+restd_any_modifiers_move_assign_sbo()
 {
     any a(7);
     any b;
@@ -324,11 +391,14 @@ TEST_CASE(modifiers, move_assign_sbo)
     EXPECT_TRUE(b.holds<int>());
     EXPECT_EQ(b.get<int>(), 7);
     EXPECT_FALSE(a.has_value());
+
+    return true;
 }
 
 
-#if D_ENV_CPP98_HAS_NEW
-TEST_CASE(modifiers, move_assign_heap)
+#if RE_STD_HAS_HEADER_NEW
+static bool
+restd_any_modifiers_move_assign_heap()
 {
     any a(std::string("moved"));
     any b;
@@ -338,10 +408,13 @@ TEST_CASE(modifiers, move_assign_heap)
     EXPECT_TRUE(b.holds<std::string>());
     EXPECT_EQ(b.get_ref<std::string>(), std::string("moved"));
     EXPECT_FALSE(a.has_value());
+
+    return true;
 }
 
 
-TEST_CASE(modifiers, move_assign_overwrite_heap)
+static bool
+restd_any_modifiers_move_assign_overwrite_heap()
 {
     tests::Counted::reset_counts();
 
@@ -355,11 +428,14 @@ TEST_CASE(modifiers, move_assign_overwrite_heap)
     }
 
     EXPECT_EQ(tests::Counted::alive(), 0);
+
+    return true;
 }
 #endif
 
 
-TEST_CASE(modifiers, self_move_assign_is_safe)
+static bool
+restd_any_modifiers_self_move_assign_is_safe()
 {
     any a(42);
 
@@ -367,52 +443,216 @@ TEST_CASE(modifiers, self_move_assign_is_safe)
     a = static_cast<any&&>(ref);
 
     EXPECT_TRUE(a.has_value());
+
+    return true;
 }
 
-#endif  // D_ENV_CPP_FEATURE_LANG_RVALUE_REFERENCES
+#endif  // RE_STD_LANG_HAS_RVALUE_REFERENCES
 
 
 // ===========================================================================
 // VALUE ASSIGNMENT (implicit via converting constructor + assignment)
 // ===========================================================================
 
-TEST_CASE(modifiers, assign_int_replaces_empty)
+static bool
+restd_any_modifiers_assign_int_replaces_empty()
 {
     any a;
     a = 5;
 
     EXPECT_TRUE(a.holds<int>());
     EXPECT_EQ(a.get<int>(), 5);
+
+    return true;
 }
 
 
-TEST_CASE(modifiers, assign_replaces_type)
+static bool
+restd_any_modifiers_assign_replaces_type()
 {
     any a(1);
     a = 2.5;
 
     EXPECT_TRUE(a.holds<double>());
     EXPECT_FALSE(a.holds<int>());
+
+    return true;
 }
 
 
-#if D_ENV_CPP98_HAS_NEW
-TEST_CASE(modifiers, assign_replaces_heap_with_sbo)
+#if RE_STD_HAS_HEADER_NEW
+static bool
+restd_any_modifiers_assign_replaces_heap_with_sbo()
 {
     any a(std::string("text"));
     a = 99;
 
     EXPECT_TRUE(a.holds<int>());
     EXPECT_FALSE(a.holds<std::string>());
+
+    return true;
 }
 
 
-TEST_CASE(modifiers, assign_replaces_sbo_with_heap)
+static bool
+restd_any_modifiers_assign_replaces_sbo_with_heap()
 {
     any a(42);
     a = std::string("text");
 
     EXPECT_TRUE(a.holds<std::string>());
     EXPECT_EQ(a.get_ref<std::string>(), std::string("text"));
+
+    return true;
 }
 #endif
+
+
+// restd_any_modifiers_rows
+//   constant: the block's rows, under the conditions their tests are;
+// the last, which names no test, ends them.
+static const struct dj_test_case_spec restd_any_modifiers_rows[] =
+{
+    { "reset_empty_is_noop",
+      "reset empty is noop",
+      &restd_any_modifiers_reset_empty_is_noop },
+    { "reset_sbo",
+      "reset sbo",
+      &restd_any_modifiers_reset_sbo },
+#if (RE_STD_HAS_HEADER_NEW)
+    { "reset_heap_destroys",
+      "reset heap destroys",
+      &restd_any_modifiers_reset_heap_destroys },
+#endif
+#if (RE_STD_HAS_HEADER_NEW)
+    { "reset_then_reuse",
+      "reset then reuse",
+      &restd_any_modifiers_reset_then_reuse },
+#endif
+    { "swap_sbo_sbo",
+      "swap sbo sbo",
+      &restd_any_modifiers_swap_sbo_sbo },
+    { "swap_empty_sbo",
+      "swap empty sbo",
+      &restd_any_modifiers_swap_empty_sbo },
+#if (RE_STD_HAS_HEADER_NEW)
+    { "swap_sbo_heap",
+      "swap sbo heap",
+      &restd_any_modifiers_swap_sbo_heap },
+#endif
+#if (RE_STD_HAS_HEADER_NEW)
+    { "swap_heap_heap",
+      "swap heap heap",
+      &restd_any_modifiers_swap_heap_heap },
+#endif
+    { "swap_self",
+      "swap self",
+      &restd_any_modifiers_swap_self },
+    { "free_swap",
+      "free swap",
+      &restd_any_modifiers_free_swap },
+#if (RE_STD_LANG_HAS_VARIADIC_TEMPLATES)
+    { "emplace_sbo_int",
+      "emplace sbo int",
+      &restd_any_modifiers_emplace_sbo_int },
+#endif
+#if (RE_STD_LANG_HAS_VARIADIC_TEMPLATES)
+    { "emplace_sbo_overwrites",
+      "emplace sbo overwrites",
+      &restd_any_modifiers_emplace_sbo_overwrites },
+#endif
+#if (RE_STD_LANG_HAS_VARIADIC_TEMPLATES) && (RE_STD_HAS_HEADER_NEW)
+    { "emplace_heap",
+      "emplace heap",
+      &restd_any_modifiers_emplace_heap },
+#endif
+#if (RE_STD_LANG_HAS_VARIADIC_TEMPLATES) && (RE_STD_HAS_HEADER_NEW)
+    { "emplace_heap_with_args",
+      "emplace heap with args",
+      &restd_any_modifiers_emplace_heap_with_args },
+#endif
+#if (RE_STD_LANG_HAS_VARIADIC_TEMPLATES) && (RE_STD_HAS_HEADER_NEW)
+    { "emplace_does_not_leak_previous",
+      "emplace does not leak previous",
+      &restd_any_modifiers_emplace_does_not_leak_previous },
+#endif
+#if (RE_STD_LANG_HAS_VARIADIC_TEMPLATES) && (RE_STD_HAS_HEADER_NEW)
+    { "emplace_initializer_list",
+      "emplace initializer list",
+      &restd_any_modifiers_emplace_initializer_list },
+#endif
+    { "copy_assign_sbo",
+      "copy assign sbo",
+      &restd_any_modifiers_copy_assign_sbo },
+#if (RE_STD_HAS_HEADER_NEW)
+    { "copy_assign_heap_deep_copy",
+      "copy assign heap deep copy",
+      &restd_any_modifiers_copy_assign_heap_deep_copy },
+#endif
+    { "copy_assign_overwrites_different_type",
+      "copy assign overwrites different type",
+      &restd_any_modifiers_copy_assign_overwrites_different_type },
+    { "self_copy_assign_is_safe",
+      "self copy assign is safe",
+      &restd_any_modifiers_self_copy_assign_is_safe },
+#if (RE_STD_HAS_HEADER_NEW)
+    { "copy_assign_heap_no_leak",
+      "copy assign heap no leak",
+      &restd_any_modifiers_copy_assign_heap_no_leak },
+#endif
+#if (RE_STD_LANG_HAS_RVALUE_REFERENCES)
+    { "move_assign_sbo",
+      "move assign sbo",
+      &restd_any_modifiers_move_assign_sbo },
+#endif
+#if (RE_STD_LANG_HAS_RVALUE_REFERENCES) && (RE_STD_HAS_HEADER_NEW)
+    { "move_assign_heap",
+      "move assign heap",
+      &restd_any_modifiers_move_assign_heap },
+#endif
+#if (RE_STD_LANG_HAS_RVALUE_REFERENCES) && (RE_STD_HAS_HEADER_NEW)
+    { "move_assign_overwrite_heap",
+      "move assign overwrite heap",
+      &restd_any_modifiers_move_assign_overwrite_heap },
+#endif
+#if (RE_STD_LANG_HAS_RVALUE_REFERENCES)
+    { "self_move_assign_is_safe",
+      "self move assign is safe",
+      &restd_any_modifiers_self_move_assign_is_safe },
+#endif
+    { "assign_int_replaces_empty",
+      "assign int replaces empty",
+      &restd_any_modifiers_assign_int_replaces_empty },
+    { "assign_replaces_type",
+      "assign replaces type",
+      &restd_any_modifiers_assign_replaces_type },
+#if (RE_STD_HAS_HEADER_NEW)
+    { "assign_replaces_heap_with_sbo",
+      "assign replaces heap with sbo",
+      &restd_any_modifiers_assign_replaces_heap_with_sbo },
+#endif
+#if (RE_STD_HAS_HEADER_NEW)
+    { "assign_replaces_sbo_with_heap",
+      "assign replaces sbo with heap",
+      &restd_any_modifiers_assign_replaces_sbo_with_heap },
+#endif
+    { NULL, NULL, NULL }
+};
+
+/*
+restd_any_modifiers_block
+  The block of the modifiers tests, as many as this build compiles.
+*/
+struct dj_test_block_spec
+restd_any_modifiers_block(void)
+{
+    struct dj_test_block_spec block;
+
+    block.name       = "modifiers";
+    block.descriptor = "emplace, reset, swap and assignment";
+    block.tests      = restd_any_modifiers_rows;
+    block.count      = (sizeof(restd_any_modifiers_rows) /
+                        sizeof(restd_any_modifiers_rows[0])) - 1;
+
+    return block;
+}

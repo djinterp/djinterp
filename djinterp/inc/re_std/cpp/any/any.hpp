@@ -7,7 +7,7 @@
 *
 *   TWO STORAGE PATHS:
 *
-*   1. SBO (small buffer optimization) - constexpr-capable (C++14+).
+*   1. SBO (small buffer optimization) - constexpr-capable.
 *      A union of fundamental categories stores any type whose value can
 *      be losslessly represented as one of:
 *        - bool
@@ -17,8 +17,11 @@
 *        - enum                (stored as underlying integral type)
 *        - pointer             (T* stored as void*)
 *        - const pointer       (const T* stored as const void*)
-*      Construction, copy, and typed retrieval via get<T>() are constexpr
-*      for these types on C++14 and later.
+*      Construction and typed retrieval via get<T>() are constexpr
+*      functions for these types from C++14. any is a literal type from
+*      C++20, whose constexpr destructor it needs: only then can an any
+*      be a constexpr variable or a local of a constant expression, and
+*      copy, move, swap and reset are constexpr too.
 *   2. Heap - runtime only.
 *      Types that do not fit the SBO (class types, containers, large
 *      aggregates) are stored in a heap-allocated control block with
@@ -35,24 +38,25 @@
 *     get<T>(), safe-bool idiom. No constexpr.
 *   - C++11:    SBO via SFINAE-dispatched template constructors,
 *     explicit operator bool, noexcept. Not constexpr.
-*   - C++14+:   constexpr SBO construction and retrieval.
+*   - C++14+:   constexpr SBO construction and retrieval functions.
+*   - C++20+:   a literal type: constexpr destructor, copy, move,
+*     assignment, swap and reset, so an SBO any works at compile time.
+*   - Function pointers are stored on the heap at every level.
 *   - Enum SBO gated on RE_STD_HAS_IS_ENUM / RE_STD_HAS_UNDERLYING_TYPE.
 *   - Move semantics gated on RE_STD_LANG_HAS_RVALUE_REFERENCES.
 *   - Heap path gated on RE_STD_HAS_HEADER_NEW.
 *   - Emplace gated on RE_STD_LANG_HAS_VARIADIC_TEMPLATES.
 *
 *   Uses:
-*     env.h              - language version detection
-*     env_cpp98.h        - header availability (new, utility)
-*     env_cpp_features.h - fine-grained feature detection
-*     config.hpp         - RE_STD_CONSTEXPR, RE_STD_INLINE
-*     type_traits.hpp    - re_std type traits (no <type_traits> dependency)
+*     config.hpp         - RE_STD_* configuration: language level, features,
+*                          headers, RE_STD_CONSTEXPR and its levels
+*     type_traits/       - re_std type traits (no <type_traits> dependency)
 *
 *
 * path:      /inc/re_std/cpp/any/any.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.06
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.11.23
 *******************************************************************************/
 
 /*
@@ -323,7 +327,10 @@ namespace internal
 #else  // C++98/03
 
     // primary template: heap fallback
-    template<typename Type>
+    //   The second parameter, defaulted as class templates' may be in C++98,
+    // lets the enum and pointer specializations below exclude by trait.
+    template<typename Type,
+             typename Enable = void>
     struct any_category_of
     {
         static const int value = DAnyCategory::cat_heap;
@@ -396,22 +403,43 @@ namespace internal
     template<> struct any_category_of<long double>
     { static const int value = DAnyCategory::cat_floating; };
 
-    // pointers (partial specialization - works in C++98)
+    // enum types (stored via underlying integral), as at C++11
+#if RE_STD_HAS_IS_ENUM && RE_STD_HAS_UNDERLYING_TYPE
     template<typename Type>
-    struct any_category_of<Type*>
+    struct any_category_of<Type,
+        typename enable_if<
+            is_enum<Type>::value
+        >::type>
+    {
+        static const int value =
+            ( is_signed<
+                  typename underlying_type<Type>::type
+              >::value
+              ? DAnyCategory::cat_signed
+              : DAnyCategory::cat_unsigned );
+    };
+#endif  // RE_STD_HAS_IS_ENUM && RE_STD_HAS_UNDERLYING_TYPE
+
+    // pointers (partial specialization - works in C++98), not function
+    // pointers, which are heap-stored as at C++11
+    template<typename Type>
+    struct any_category_of<Type*,
+        typename enable_if<
+            ( !is_function<Type>::value &&
+              !is_const<Type>::value )
+        >::type>
     {
         static const int value = DAnyCategory::cat_pointer;
     };
 
     template<typename Type>
-    struct any_category_of<const Type*>
+    struct any_category_of<const Type*,
+        typename enable_if<
+            !is_function<Type>::value
+        >::type>
     {
         static const int value = DAnyCategory::cat_cpointer;
     };
-
-    // note: function pointers will match Type* and attempt
-    // static_cast<void*>, which is ill-formed. This produces
-    // a compile error (not silent misbehavior).
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
@@ -795,6 +823,9 @@ public:
 
     // -----------------------------------------------------------------
     //  function: heap (everything else)
+    //  note: a function pointer is a pointer the pointer constructors
+    // above refuse, so it is taken here; without that it would convert to
+    // bool.
     // -----------------------------------------------------------------
 
 #if RE_STD_HAS_HEADER_NEW
@@ -803,7 +834,10 @@ public:
                  ( !is_integral<Type>::value        &&
                    !is_floating_point<Type>::value   &&
                    !is_enum<Type>::value             &&
-                   !is_pointer<Type>::value ),
+                   ( !is_pointer<Type>::value ||
+                     is_function<
+                         typename remove_pointer<Type>::type
+                     >::value ) ),
                  int
              >::type = 0>
     any(
@@ -1052,15 +1086,46 @@ public:
     {}
 
     // -----------------------------------------------------------------
-    //  function: non-const pointer
+    //  function: enum
+    //  note: the second, defaulted parameter admits enums only, which
+    // would otherwise reach the heap constructor below, an exact match,
+    // ahead of the integral ones.
+    // -----------------------------------------------------------------
+
+#if RE_STD_HAS_IS_ENUM && RE_STD_HAS_UNDERLYING_TYPE
+    template<typename Type>
+    any(
+        Type _v,
+        typename enable_if<is_enum<Type>::value, int>::type = 0
+    )
+        : m_category(
+              static_cast<DAnyCategory::Value>(
+                  internal::any_category_of<Type>::value)),
+          m_type_id(any_type_id_of<Type>::value),
+          m_sbo(static_cast<unsigned long long>(
+                    static_cast<
+                        typename underlying_type<Type>::type>(_v)),
+                static_cast<DAnyCategory::Value>(
+                    internal::any_category_of<Type>::value))
+#if RE_STD_HAS_HEADER_NEW
+        , m_heap(RE_STD_NULLPTR),
+          m_heap_ops(RE_STD_NULLPTR)
+#endif
+    {}
+#endif  // RE_STD_HAS_IS_ENUM && RE_STD_HAS_UNDERLYING_TYPE
+
+    // -----------------------------------------------------------------
+    //  function: non-const pointer (not function pointer)
     //  note: template deduction on Type* restricts to pointer
-    // types. Function pointers will fail at the static_cast to
-    // void* (compile error, not silent misbehavior).
+    // types. A function pointer can't become a void*, so the second,
+    // defaulted parameter takes it out of overload resolution, and it
+    // reaches the heap constructor below, as at C++11.
     // -----------------------------------------------------------------
 
     template<typename Type>
     any(
-        Type* _v
+        Type* _v,
+        typename enable_if<!is_function<Type>::value, int>::type = 0
     )
         : m_category(DAnyCategory::cat_pointer),
           m_type_id(any_type_id_of<Type*>::value),
@@ -1073,12 +1138,13 @@ public:
     {}
 
     // -----------------------------------------------------------------
-    //  function: const pointer
+    //  function: const pointer (not function pointer)
     // -----------------------------------------------------------------
 
     template<typename Type>
     any(
-        const Type* _v
+        const Type* _v,
+        typename enable_if<!is_function<Type>::value, int>::type = 0
     )
         : m_category(DAnyCategory::cat_cpointer),
           m_type_id(any_type_id_of<const Type*>::value),
@@ -1092,19 +1158,24 @@ public:
 
     // -----------------------------------------------------------------
     //  function: heap (const reference - C++98 only)
-    //  note: the template parameter is unconstrained in C++98.
+    //  note: the template parameter is unconstrained in C++98, but for
+    // enums, which the enum constructor above keeps in the small buffer.
     // Overload resolution prefers the explicit non-template
     // constructors above for SBO types; only non-SBO types
     // (class types, containers, etc.) reach this overload.
     // The pointer constructors above (taking Type* and
     // const Type*) are more specialized than this template
-    // and will always be preferred for pointer arguments.
+    // and will always be preferred for pointer arguments, except
+    // function pointers, which they refuse and this one takes.
     // -----------------------------------------------------------------
 
 #if RE_STD_HAS_HEADER_NEW
     template<typename Type>
     any(
         const Type& _v
+#if RE_STD_HAS_IS_ENUM && RE_STD_HAS_UNDERLYING_TYPE
+        , typename enable_if<!is_enum<Type>::value, int>::type = 0
+#endif
     )
         : m_category(DAnyCategory::cat_heap),
           m_type_id(any_type_id_of<Type>::value),
@@ -1122,8 +1193,11 @@ public:
 
     // -----------------------------------------------------------------
     //  copy constructor
+    //  note: constexpr from C++20, with the destructor; the heap path
+    // runs only for a heap-stored value, which no constant expression has.
     // -----------------------------------------------------------------
 
+    RE_STD_CONSTEXPR_CPP20
     any(
         const any& _other
     )
@@ -1151,6 +1225,7 @@ public:
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
+    RE_STD_CONSTEXPR_CPP20
     any(
         any&& _other
     ) RE_STD_NOEXCEPT
@@ -1176,6 +1251,7 @@ public:
     //  copy assignment
     // -----------------------------------------------------------------
 
+    RE_STD_CONSTEXPR_CPP20
     any&
     operator=(
         const any& _other
@@ -1210,6 +1286,7 @@ public:
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
+    RE_STD_CONSTEXPR_CPP20
     any&
     operator=(
         any&& _other
@@ -1241,8 +1318,10 @@ public:
 
     // -----------------------------------------------------------------
     //  destructor
+    //  note: constexpr from C++20, which makes any a literal type.
     // -----------------------------------------------------------------
 
+    RE_STD_CONSTEXPR_CPP20
     ~any()
     {
         reset();
@@ -1251,9 +1330,10 @@ public:
     // =================================================================
     // OBSERVERS
     // =================================================================
-    //   constexpr from C++14 (RE_STD_CONSTEXPR_CPP14). any is not a literal type
-    // - it has a user-provided destructor - and C++11 requires the class
-    // of a constexpr member function to be one; C++14 dropped that rule.
+    //   constexpr from C++14 (RE_STD_CONSTEXPR_CPP14). Before C++20 any is not
+    // a literal type - its destructor is user-provided and can't be
+    // constexpr - and C++11 requires the class of a constexpr member function
+    // to be one; C++14 dropped that rule.
 
     // has_value
     RE_STD_CONSTEXPR_CPP14 bool
@@ -1710,6 +1790,7 @@ public:
     //    destroys the stored value and sets to empty.
     // -----------------------------------------------------------------
 
+    RE_STD_CONSTEXPR_CPP20
     void
     reset() RE_STD_NOEXCEPT
     {
@@ -1734,6 +1815,7 @@ public:
     //  swap
     // -----------------------------------------------------------------
 
+    RE_STD_CONSTEXPR_CPP20
     void
     swap(
         any& _other

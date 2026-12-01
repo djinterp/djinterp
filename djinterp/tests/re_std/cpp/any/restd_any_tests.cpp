@@ -2,19 +2,16 @@
 * djinterp [re_std]                                          restd_any_tests.cpp
 *
 * re_std any test suite implementation:
-*   Out-of-line definitions for the registry, helper types, and
-* runner functions declared in restd_any_tests.hpp.
+*   Out-of-line definitions for the helper types declared in
+* restd_any_tests.hpp, and the suite's module of nine blocks.
 *
 *
 * path:      /tests/re_std/cpp/any/restd_any_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.11.23
 *******************************************************************************/
 
-// std
-#include <cstdio>
-#include <cstring>
 // djinterp
 #include "restd_any_tests.hpp"
 
@@ -24,152 +21,7 @@ namespace restd_any_tests
 
 
 // ===========================================================================
-// I.   REGISTRY STORAGE
-// ===========================================================================
-
-unsigned long g_total   = 0;
-unsigned long g_failed  = 0;
-unsigned long g_skipped = 0;
-
-test_case* g_head = 0;
-
-
-test_registrar::test_registrar(
-    test_case* _tc
-)
-{
-    _tc->m_next = g_head;
-    g_head      = _tc;
-}
-
-
-// ===========================================================================
-// II.  RUNNER
-// ===========================================================================
-
-void
-log_fail(
-    const char* _file,
-    int         _line,
-    const char* _expr
-)
-{
-    std::fprintf(stderr, "  FAIL: %s:%d  %s\n", _file, _line, _expr);
-}
-
-
-static int
-run_filtered(
-    const char* _suite_filter
-)
-{
-    // record baseline counters so we can compute deltas per test
-    unsigned long pre_total  = g_total;
-    unsigned long pre_failed = g_failed;
-    (void)pre_total;
-    (void)pre_failed;
-
-    unsigned long suite_count = 0;
-    unsigned long test_count  = 0;
-
-    // because tests are pushed to head, the registered order is
-    // reversed.  We walk once to count, then walk again to run
-    // (no sort - deterministic enough for development).
-    for (test_case* tc = g_head; tc; tc = tc->m_next)
-    {
-        if ( _suite_filter &&
-             (std::strcmp(tc->m_suite, _suite_filter) != 0) )
-        {
-            continue;
-        }
-
-        ++test_count;
-    }
-
-    std::printf("\n=== running %lu test(s)", test_count);
-    if (_suite_filter)
-    {
-        std::printf(" in suite '%s'", _suite_filter);
-    }
-    std::printf(" ===\n");
-
-    for (test_case* tc = g_head; tc; tc = tc->m_next)
-    {
-        if ( _suite_filter &&
-             (std::strcmp(tc->m_suite, _suite_filter) != 0) )
-        {
-            continue;
-        }
-
-        unsigned long before_fail = g_failed;
-
-        std::printf("  [%s] %s ... ", tc->m_suite, tc->m_name);
-        std::fflush(stdout);
-
-#if D_ENV_CPP98_HAS_EXCEPTION || D_ENV_CPP98_HAS_TYPEINFO
-        try
-        {
-            tc->m_fn();
-        }
-        catch (const std::exception& _e)
-        {
-            ++g_failed;
-            std::printf("EXCEPTION (%s)\n", _e.what());
-            continue;
-        }
-        catch (...)
-        {
-            ++g_failed;
-            std::printf("UNKNOWN EXCEPTION\n");
-            continue;
-        }
-#else
-        tc->m_fn();
-#endif
-
-        if (g_failed > before_fail)
-        {
-            std::printf("FAIL\n");
-        }
-        else
-        {
-            std::printf("ok\n");
-            ++suite_count;
-        }
-    }
-
-    std::printf(
-        "\n=== %lu/%lu tests passed; %lu expectations total, %lu failed,"
-        " %lu skipped ===\n",
-        suite_count,
-        test_count,
-        g_total,
-        g_failed,
-        g_skipped
-    );
-
-    return static_cast<int>(g_failed);
-}
-
-
-int
-run_all()
-{
-    return run_filtered(0);
-}
-
-
-int
-run_suite(
-    const char* _suite
-)
-{
-    return run_filtered(_suite);
-}
-
-
-// ===========================================================================
-// III. COUNTED IMPLEMENTATION
+// I.   COUNTED IMPLEMENTATION
 // ===========================================================================
 
 static int s_counted_alive = 0;
@@ -228,35 +80,35 @@ Counted::~Counted()
 
 
 int
-Counted::id() const D_NOEXCEPT
+Counted::id() const RE_STD_NOEXCEPT
 {
     return m_id;
 }
 
 
 int
-Counted::payload() const D_NOEXCEPT
+Counted::payload() const RE_STD_NOEXCEPT
 {
     return m_payload;
 }
 
 
 int
-Counted::alive() D_NOEXCEPT
+Counted::alive() RE_STD_NOEXCEPT
 {
     return s_counted_alive;
 }
 
 
 int
-Counted::total_constructed() D_NOEXCEPT
+Counted::total_constructed() RE_STD_NOEXCEPT
 {
     return s_counted_total;
 }
 
 
 void
-Counted::reset_counts() D_NOEXCEPT
+Counted::reset_counts() RE_STD_NOEXCEPT
 {
     s_counted_alive = 0;
     s_counted_total = 0;
@@ -265,7 +117,7 @@ Counted::reset_counts() D_NOEXCEPT
 
 
 // ===========================================================================
-// IV.  LARGETYPE IMPLEMENTATION
+// II.  LARGETYPE IMPLEMENTATION
 // ===========================================================================
 
 LargeType::LargeType()
@@ -323,7 +175,7 @@ LargeType::operator==(
 
 
 // ===========================================================================
-// V.   POLYMORPHIC TYPES
+// III. POLYMORPHIC TYPES
 // ===========================================================================
 
 Base::~Base()
@@ -357,7 +209,7 @@ Derived::kind() const
 
 
 // ===========================================================================
-// VI.  THROW-ON-COPY
+// IV.  THROW-ON-COPY
 // ===========================================================================
 
 ThrowOnCopy::ThrowOnCopy()
@@ -368,14 +220,14 @@ ThrowOnCopy::ThrowOnCopy(
     const ThrowOnCopy&
 )
 {
-#if D_ENV_CPP98_HAS_EXCEPTION
+#if RE_STD_HAS_EXCEPTIONS
     throw std::exception();
 #endif
 }
 
 
 // ===========================================================================
-// VII. AGGREGATE
+// V.   AGGREGATE
 // ===========================================================================
 
 Aggregate::Aggregate()
@@ -404,7 +256,7 @@ Aggregate::operator==(
 
 
 // ===========================================================================
-// VIII. FUNCTION-POINTER TARGETS
+// VI.  FUNCTION-POINTER TARGETS
 // ===========================================================================
 
 int
@@ -425,3 +277,43 @@ dummy_function_with_args(
 
 
 }  // namespace restd_any_tests
+
+
+// ===========================================================================
+// THE MODULE
+// ===========================================================================
+
+/*
+restd_any_tests_spec
+  The suite's module: the nine blocks, each from its file's provider, made
+on the first call and kept.
+*/
+const struct dj_test_module_spec*
+restd_any_tests_spec(void)
+{
+    static struct dj_test_block_spec  blocks[9];
+    static struct dj_test_module_spec module;
+    static bool                       made = false;
+
+    if (!made)
+    {
+        blocks[0] = restd_any_construction_block();
+        blocks[1] = restd_any_observers_block();
+        blocks[2] = restd_any_retrieval_block();
+        blocks[3] = restd_any_modifiers_block();
+        blocks[4] = restd_any_any_cast_block();
+        blocks[5] = restd_any_make_any_block();
+        blocks[6] = restd_any_constexpr_tier_block();
+        blocks[7] = restd_any_std_compat_block();
+        blocks[8] = restd_any_edge_block();
+
+        module.name       = "any";
+        module.descriptor = "re_std/cpp/any: re_std::any, any_cast, make_any "
+                            "and bad_any_cast";
+        module.blocks     = blocks;
+        module.count      = sizeof(blocks) / sizeof(blocks[0]);
+        made              = true;
+    }
+
+    return &module;
+}

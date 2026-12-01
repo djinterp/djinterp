@@ -11,19 +11,20 @@
 *   - any_cast<T>(any&&)       -> T          (move, checked)
 *
 *   PORTABILITY:
-*   - C++98/03: pointer overloads always available. Reference overloads
-*     throw bad_any_cast when RE_STD_HAS_RTTI or
-*     RE_STD_HAS_EXCEPTIONS is available; otherwise unchecked
-*     (undefined behaviour on mismatch).
+*   - C++98/03: pointer overloads always available. Value and reference
+*     overloads throw bad_any_cast when RE_STD_HAS_EXCEPTIONS is 1;
+*     otherwise unchecked (undefined behaviour on mismatch). RTTI decides
+*     only bad_any_cast's base.
 *   - C++11+: rvalue reference overload (any&&) additionally available.
-*   - Pointer overloads only support heap-stored types (require
-*     RE_STD_HAS_HEADER_NEW).
+*   - Pointer overloads, and reference results, only support heap-stored
+*     types (require RE_STD_HAS_HEADER_NEW): a pointer or a reference to a
+*     type kept converted in the small buffer is refused at compile time.
 *
 *
 * path:      /inc/re_std/cpp/any/any_cast.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.10
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.11.23
 *******************************************************************************/
 
 /*
@@ -245,9 +246,9 @@ any_cast(
     const any& _a
 )
 {
+#if RE_STD_HAS_EXCEPTIONS
     typedef typename internal::any_cast_value<Type>::type Value;
 
-#if RE_STD_HAS_EXCEPTIONS
     // verify type match
     if (!_a.template holds<Value>())
     {
@@ -269,9 +270,9 @@ any_cast(
     any& _a
 )
 {
+#if RE_STD_HAS_EXCEPTIONS
     typedef typename internal::any_cast_value<Type>::type Value;
 
-#if RE_STD_HAS_EXCEPTIONS
     // verify type match
     if (!_a.template holds<Value>())
     {
