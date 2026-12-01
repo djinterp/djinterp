@@ -113,8 +113,8 @@ d_internal_test_options_has_override(
         return false;
     }
 
-    return d_min_enum_map_contains(_config->settings,
-                                   (int)_flag);
+    return d_container_yes(d_min_enum_map_contains(_config->settings,
+                                                   (int)_flag));
 }
 
 /**
@@ -131,6 +131,10 @@ d_internal_test_options_get_override_ptr(
     uint32_t                      _flag
 )
 {
+    void* value;
+
+    value = NULL;
+
     // parameter validation; no map, no overrides
     if ( (!_config) ||
          (!_config->settings) )
@@ -138,8 +142,12 @@ d_internal_test_options_get_override_ptr(
         return NULL;
     }
 
-    return d_min_enum_map_get(_config->settings,
-                              (int)_flag);
+    // NULL when the key has no override: the map's "not found"
+    (void)d_min_enum_map_get(_config->settings,
+                             (int)_flag,
+                             &value);
+
+    return value;
 }
 
 /**
@@ -165,9 +173,9 @@ d_internal_test_options_set_override(
         return false;
     }
 
-    return d_min_enum_map_put(_config->settings,
-                              (int)_flag,
-                              _value);
+    return d_container_ok(d_min_enum_map_put(_config->settings,
+                                             (int)_flag,
+                                             _value));
 }
 
 /**
@@ -258,11 +266,10 @@ d_test_options_new(
         return NULL;
     }
 
-    config->flags    = _flags;
-    config->settings = d_min_enum_map_new();
+    config->flags = _flags;
 
     // without its map the option set is no use; release it
-    if (!config->settings)
+    if (d_container_failed(d_min_enum_map_new(&config->settings)))
     {
         free(config);
 
@@ -320,10 +327,9 @@ d_test_options_new_copy(
     // the source's overrides, or an empty map when it has none
     if (_other->settings)
     {
-        copy->settings = d_min_enum_map_new_copy(_other->settings);
-
         // the copy of the map failed; release the option set
-        if (!copy->settings)
+        if (d_container_failed(d_min_enum_map_new_copy(_other->settings,
+                                                       &copy->settings)))
         {
             free(copy);
 
@@ -332,10 +338,8 @@ d_test_options_new_copy(
     }
     else
     {
-        copy->settings = d_min_enum_map_new();
-
         // the new map failed; release the option set
-        if (!copy->settings)
+        if (d_container_failed(d_min_enum_map_new(&copy->settings)))
         {
             free(copy);
 
@@ -346,7 +350,9 @@ d_test_options_new_copy(
     // the stage hooks, when the source has them
     if (_other->stage_hooks)
     {
-        copy->stage_hooks = d_min_enum_map_new_copy(_other->stage_hooks);
+        // NULL when the copy fails, as before: the copy has no hooks
+        (void)d_min_enum_map_new_copy(_other->stage_hooks,
+                                      &copy->stage_hooks);
     }
     else
     {

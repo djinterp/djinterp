@@ -434,8 +434,9 @@ d_test_registry_find(
         return NULL;
     }
 
-    return (struct dj_test_registry_row*)d_registry_get(&g_test_registry,
-                                                        _key);
+    return D_REGISTRY_GET(&g_test_registry,
+                          _key,
+                          struct dj_test_registry_row);
 }
 
 /*

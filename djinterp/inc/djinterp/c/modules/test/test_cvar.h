@@ -497,29 +497,21 @@ bool d_test_registry_is_required_row(const void* _row,
 // D_TEST_REGISTRY_FOREACH_CONFIG
 //   macro: iterates over config rows only, declaring `var_name`.
 #define D_TEST_REGISTRY_FOREACH_CONFIG(var_name)                              \
-    for (struct dj_registry_iterator D_CONCAT(var_name, _iter) =              \
-             d_registry_iterator_filtered(d_test_registry_registry(),         \
-                                          d_test_registry_is_config_row,      \
-                                          NULL);                              \
-         d_registry_iterator_has_next(&D_CONCAT(var_name, _iter)); )          \
-        for (struct dj_test_registry_row* var_name =                          \
-                 d_registry_iterator_next(&D_CONCAT(var_name, _iter));        \
-             var_name != NULL;                                                \
-             var_name = NULL)
+    D_REGISTRY_FOREACH_FILTERED(d_test_registry_registry(),                   \
+                                d_test_registry_is_config_row,                \
+                                NULL,                                         \
+                                struct dj_test_registry_row,                  \
+                                var_name)
 
 // 10.1.3
 // D_TEST_REGISTRY_FOREACH_METADATA
 //   macro: iterates over metadata rows only, declaring `var_name`.
 #define D_TEST_REGISTRY_FOREACH_METADATA(var_name)                            \
-    for (struct dj_registry_iterator D_CONCAT(var_name, _iter) =              \
-             d_registry_iterator_filtered(d_test_registry_registry(),         \
-                                          d_test_registry_is_metadata_row,    \
-                                          NULL);                              \
-         d_registry_iterator_has_next(&D_CONCAT(var_name, _iter)); )          \
-        for (struct dj_test_registry_row* var_name =                          \
-                 d_registry_iterator_next(&D_CONCAT(var_name, _iter));        \
-             var_name != NULL;                                                \
-             var_name = NULL)
+    D_REGISTRY_FOREACH_FILTERED(d_test_registry_registry(),                   \
+                                d_test_registry_is_metadata_row,              \
+                                NULL,                                         \
+                                struct dj_test_registry_row,                  \
+                                var_name)
 
 
 #endif  // DJINTERP_C_TEST_CVAR_H
