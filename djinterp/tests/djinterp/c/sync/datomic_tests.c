@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/c/sync/datomic_tests.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.11.22
 *******************************************************************************/
 // djinterp
 #include "datomic_tests.h"
@@ -43,6 +43,7 @@ bool d_tests_datomic_run_all(
     result = d_tests_datomic_fetch_all(_suite)            && result;
     result = d_tests_datomic_fence_all(_suite)            && result;
     result = d_tests_datomic_null_all(_suite)             && result;
+    result = d_tests_datomic_fixed_all(_suite)            && result;
 
     return result;
 }

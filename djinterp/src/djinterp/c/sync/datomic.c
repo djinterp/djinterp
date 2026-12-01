@@ -7,7 +7,7 @@
 * path:      /src/djinterp/c/sync/datomic.c
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.20
+*                                                            revised: 2026.11.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/sync/datomic.h"
 
@@ -54,6 +54,55 @@
 
     #define D_INTERNAL_ATOMIC_DO_FETCH_AND(obj, arg, order, vtype)     \
         atomic_fetch_and_explicit((obj), (arg), (order))
+
+#elif D_ATOMIC_USE_GNU
+
+    // an order a load can't take (release, acq_rel), or a store can't
+    // (consume, acquire, acq_rel), becomes seq_cst, which is never weaker;
+    // a failed compare-exchange can't release, so its order drops to the
+    // strongest it can take. The enumerators match __ATOMIC_*'s values.
+    #define D_INTERNAL_ATOMIC_LOAD_ORDER(order)                        \
+        ( ( ((order) == D_MEMORY_ORDER_RELEASE) ||                     \
+            ((order) == D_MEMORY_ORDER_ACQ_REL) )                      \
+          ? __ATOMIC_SEQ_CST : (int)(order) )
+
+    #define D_INTERNAL_ATOMIC_STORE_ORDER(order)                       \
+        ( ( ((order) == D_MEMORY_ORDER_RELAXED) ||                     \
+            ((order) == D_MEMORY_ORDER_RELEASE) )                      \
+          ? (int)(order) : __ATOMIC_SEQ_CST )
+
+    #define D_INTERNAL_ATOMIC_FAILURE_ORDER(order)                     \
+        ( ((order) == D_MEMORY_ORDER_RELEASE) ? __ATOMIC_RELAXED       \
+        : ((order) == D_MEMORY_ORDER_ACQ_REL) ? __ATOMIC_ACQUIRE       \
+        : (int)(order) )
+
+    #define D_INTERNAL_ATOMIC_DO_INIT(obj, val, vtype)                 \
+        __atomic_store_n((obj), (val), __ATOMIC_RELAXED)
+
+    #define D_INTERNAL_ATOMIC_DO_LOAD(obj, order, vtype)               \
+        __atomic_load_n((obj), D_INTERNAL_ATOMIC_LOAD_ORDER(order))
+
+    #define D_INTERNAL_ATOMIC_DO_STORE(obj, val, order, vtype)         \
+        __atomic_store_n((obj), (val),                                 \
+                         D_INTERNAL_ATOMIC_STORE_ORDER(order))
+
+    #define D_INTERNAL_ATOMIC_DO_EXCHANGE(obj, val, order, vtype)      \
+        __atomic_exchange_n((obj), (val), (int)(order))
+
+    #define D_INTERNAL_ATOMIC_DO_FETCH_ADD(obj, arg, order, vtype)     \
+        __atomic_fetch_add((obj), (arg), (int)(order))
+
+    #define D_INTERNAL_ATOMIC_DO_FETCH_SUB(obj, arg, order, vtype)     \
+        __atomic_fetch_sub((obj), (arg), (int)(order))
+
+    #define D_INTERNAL_ATOMIC_DO_FETCH_OR(obj, arg, order, vtype)      \
+        __atomic_fetch_or((obj), (arg), (int)(order))
+
+    #define D_INTERNAL_ATOMIC_DO_FETCH_XOR(obj, arg, order, vtype)     \
+        __atomic_fetch_xor((obj), (arg), (int)(order))
+
+    #define D_INTERNAL_ATOMIC_DO_FETCH_AND(obj, arg, order, vtype)     \
+        __atomic_fetch_and((obj), (arg), (int)(order))
 
 #elif D_ATOMIC_USE_WINDOWS
 
@@ -135,32 +184,39 @@
     #define D_INTERNAL_ATOMIC_DO_INIT(obj, val, vtype)                 \
         (*(obj) = (val))
 
+    // the __sync_* builtins take no order: each is a full barrier, which
+    // is never weaker than the order asked for
     #define D_INTERNAL_ATOMIC_DO_LOAD(obj, order, vtype)               \
-        __sync_val_compare_and_swap((vtype*)(obj), 0, 0)
+        ((void)(order), __sync_val_compare_and_swap((vtype*)(obj), 0, 0))
 
+    // __sync_lock_test_and_set is an acquire barrier only, so on ARM or
+    // POWER earlier stores could become visible after it: the full barrier
+    // before it makes the store a release, and the one after, seq_cst
     #define D_INTERNAL_ATOMIC_DO_STORE(obj, val, order, vtype)         \
         do {                                                           \
+            (void)(order);                                             \
+            __sync_synchronize();                                      \
             (void)__sync_lock_test_and_set((obj), (val));              \
             __sync_synchronize();                                      \
         } while (0)
 
     #define D_INTERNAL_ATOMIC_DO_EXCHANGE(obj, val, order, vtype)      \
-        (vtype)__sync_lock_test_and_set((obj), (val))
+        ((void)(order), (vtype)__sync_lock_test_and_set((obj), (val)))
 
     #define D_INTERNAL_ATOMIC_DO_FETCH_ADD(obj, arg, order, vtype)     \
-        __sync_fetch_and_add((obj), (arg))
+        ((void)(order), __sync_fetch_and_add((obj), (arg)))
 
     #define D_INTERNAL_ATOMIC_DO_FETCH_SUB(obj, arg, order, vtype)     \
-        __sync_fetch_and_sub((obj), (arg))
+        ((void)(order), __sync_fetch_and_sub((obj), (arg)))
 
     #define D_INTERNAL_ATOMIC_DO_FETCH_OR(obj, arg, order, vtype)      \
-        __sync_fetch_and_or((obj), (arg))
+        ((void)(order), __sync_fetch_and_or((obj), (arg)))
 
     #define D_INTERNAL_ATOMIC_DO_FETCH_XOR(obj, arg, order, vtype)     \
-        __sync_fetch_and_xor((obj), (arg))
+        ((void)(order), __sync_fetch_and_xor((obj), (arg)))
 
     #define D_INTERNAL_ATOMIC_DO_FETCH_AND(obj, arg, order, vtype)     \
-        __sync_fetch_and_and((obj), (arg))
+        ((void)(order), __sync_fetch_and_and((obj), (arg)))
 
 #endif  /* backend selection */
 
@@ -318,7 +374,7 @@
     }
 
 // adapter stamps that bind D_INTERNAL_ATOMIC_IMPL_FETCH to each
-// backend helper � these are what D_ATOMIC_INTEGER_TYPES expands.
+// backend helper - these are what D_ATOMIC_INTEGER_TYPES expands.
 #define D_INTERNAL_ATOMIC_IMPL_FETCH_ADD(sfx, vtype, atype, zero)     \
     D_INTERNAL_ATOMIC_IMPL_FETCH(                                      \
         D_INTERNAL_ATOMIC_DO_FETCH_ADD, add,                           \
@@ -424,15 +480,28 @@
                    D_MEMORY_ORDER_SEQ_CST);                            \
     }
 
-#else  /* D_ATOMIC_USE_WINDOWS or D_ATOMIC_USE_SYNC � shared CAS */
+#else  /* D_ATOMIC_USE_GNU, _WINDOWS or _SYNC: a shared CAS stamp */
        /* weak == strong on these backends (no spurious failure)   */
 
 // D_INTERNAL_ATOMIC_DO_CAS
 //   helper: performs a single CAS, writes old value into *old_out.
-// Returns true on match, false otherwise. Defined per backend.
-#if D_ATOMIC_USE_WINDOWS
+// Returns true on match, false otherwise. Defined per backend; only the
+// __atomic_* backend reads the orders.
+#if D_ATOMIC_USE_GNU
     #define D_INTERNAL_ATOMIC_DO_CAS(obj, expected_ptr, desired,       \
-                                      old_out, vtype)                  \
+                                      old_out, vtype, success, failure) \
+        do {                                                           \
+            vtype d_internal_seen = *(expected_ptr);                   \
+                                                                       \
+            (void)__atomic_compare_exchange_n(                         \
+                (obj), &d_internal_seen, (desired), false,             \
+                (int)(success),                                        \
+                D_INTERNAL_ATOMIC_FAILURE_ORDER(failure));             \
+            *(old_out) = d_internal_seen;                              \
+        } while (0)
+#elif D_ATOMIC_USE_WINDOWS
+    #define D_INTERNAL_ATOMIC_DO_CAS(obj, expected_ptr, desired,       \
+                                      old_out, vtype, success, failure) \
         do {                                                           \
             if (sizeof(vtype) <= 4)                                    \
             {                                                          \
@@ -451,7 +520,7 @@
         } while (0)
 #else
     #define D_INTERNAL_ATOMIC_DO_CAS(obj, expected_ptr, desired,       \
-                                      old_out, vtype)                  \
+                                      old_out, vtype, success, failure) \
         do {                                                           \
             *(old_out) = (vtype)__sync_val_compare_and_swap(           \
                              (obj), *(expected_ptr), (desired));        \
@@ -480,7 +549,7 @@
         }                                                              \
                                                                        \
         D_INTERNAL_ATOMIC_DO_CAS(_obj, _expected, _desired,            \
-                                  &old_val, vtype);                    \
+                                  &old_val, vtype, _success, _failure); \
                                                                        \
         if (old_val == *_expected)                                     \
         {                                                              \
@@ -539,7 +608,7 @@
 
 
 ///////////////////////////////////////////////////////////////////////////////
-///             STAMP EXPANSIONS � INTEGER TYPES                            ///
+///             STAMP EXPANSIONS - INTEGER TYPES                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
 D_ATOMIC_INTEGER_TYPES(D_INTERNAL_ATOMIC_IMPL_INIT)
@@ -560,7 +629,7 @@ D_ATOMIC_INTEGER_TYPES(D_INTERNAL_ATOMIC_IMPL_FETCH_AND)
 
 /*
 d_atomic_init_ptr
-  Initializes an atomic pointer (non-atomic � call before sharing).
+  Initializes an atomic pointer (non-atomic - call before sharing).
 
 Parameter(s):
   _obj:   the atomic pointer to initialize.
@@ -609,6 +678,9 @@ void* d_atomic_load_ptr_explicit(
 
 #if D_ATOMIC_USE_STDATOMIC
     return atomic_load_explicit((dj_atomic_ptr*)_obj, _order);
+#elif D_ATOMIC_USE_GNU
+    return __atomic_load_n((void* const volatile*)_obj,
+                           D_INTERNAL_ATOMIC_LOAD_ORDER(_order));
 #elif D_ATOMIC_USE_WINDOWS
     #if (defined(_WIN64))
         return (void*)InterlockedCompareExchange64(
@@ -618,6 +690,8 @@ void* d_atomic_load_ptr_explicit(
                    (long volatile*)_obj, 0, 0);
     #endif
 #else
+    (void)_order;
+
     return (void*)__sync_val_compare_and_swap(
                (void* volatile*)_obj, NULL, NULL);
 #endif
@@ -664,6 +738,9 @@ void d_atomic_store_ptr_explicit(
 
 #if D_ATOMIC_USE_STDATOMIC
     atomic_store_explicit(_obj, _value, _order);
+#elif D_ATOMIC_USE_GNU
+    __atomic_store_n((void* volatile*)_obj, _value,
+                     D_INTERNAL_ATOMIC_STORE_ORDER(_order));
 #elif D_ATOMIC_USE_WINDOWS
     #if (defined(_WIN64))
         InterlockedExchange64(
@@ -675,6 +752,10 @@ void d_atomic_store_ptr_explicit(
             (long)(size_t)_value);
     #endif
 #else
+    // a full barrier first, so the exchange (an acquire barrier only) is a
+    // release, as D_INTERNAL_ATOMIC_DO_STORE says
+    (void)_order;
+    __sync_synchronize();
     (void)__sync_lock_test_and_set(
         (void* volatile*)_obj, _value);
     __sync_synchronize();
@@ -729,6 +810,8 @@ void* d_atomic_exchange_ptr_explicit(
 
 #if D_ATOMIC_USE_STDATOMIC
     return atomic_exchange_explicit(_obj, _value, _order);
+#elif D_ATOMIC_USE_GNU
+    return __atomic_exchange_n((void* volatile*)_obj, _value, (int)_order);
 #elif D_ATOMIC_USE_WINDOWS
     #if (defined(_WIN64))
         return (void*)InterlockedExchange64(
@@ -740,6 +823,8 @@ void* d_atomic_exchange_ptr_explicit(
                    (long)(size_t)_value);
     #endif
 #else
+    (void)_order;
+
     return (void*)__sync_lock_test_and_set(
                (void* volatile*)_obj, _value);
 #endif
@@ -800,6 +885,12 @@ bool d_atomic_compare_exchange_strong_ptr_explicit(
     return atomic_compare_exchange_strong_explicit(
                _obj, _expected, _desired,
                _success, _failure);
+#elif D_ATOMIC_USE_GNU
+    (void)old_val;
+
+    return __atomic_compare_exchange_n(
+               (void* volatile*)_obj, _expected, _desired, false,
+               (int)_success, D_INTERNAL_ATOMIC_FAILURE_ORDER(_failure));
 #elif D_ATOMIC_USE_WINDOWS
     (void)_success;
     (void)_failure;
@@ -898,6 +989,15 @@ bool d_atomic_compare_exchange_weak_ptr_explicit(
     return atomic_compare_exchange_weak_explicit(
                _obj, _expected, _desired,
                _success, _failure);
+#elif D_ATOMIC_USE_GNU
+    if ( (!_obj) || (!_expected) )
+    {
+        return false;
+    }
+
+    return __atomic_compare_exchange_n(
+               (void* volatile*)_obj, _expected, _desired, true,
+               (int)_success, D_INTERNAL_ATOMIC_FAILURE_ORDER(_failure));
 #else
     return d_atomic_compare_exchange_strong_ptr_explicit(
                _obj, _expected, _desired,
@@ -955,6 +1055,8 @@ bool d_atomic_flag_test_and_set_explicit(
 
 #if D_ATOMIC_USE_STDATOMIC
     return atomic_flag_test_and_set_explicit(_flag, _order);
+#elif D_ATOMIC_USE_GNU
+    return (__atomic_exchange_n(&_flag->value, 1, (int)_order) != 0);
 #elif D_ATOMIC_USE_WINDOWS
     (void)_order;
     return (bool)InterlockedExchange(&_flag->value, 1L);
@@ -1004,6 +1106,8 @@ void d_atomic_flag_clear_explicit(
 
 #if D_ATOMIC_USE_STDATOMIC
     atomic_flag_clear_explicit(_flag, _order);
+#elif D_ATOMIC_USE_GNU
+    __atomic_store_n(&_flag->value, 0, D_INTERNAL_ATOMIC_STORE_ORDER(_order));
 #elif D_ATOMIC_USE_WINDOWS
     (void)_order;
     InterlockedExchange(&_flag->value, 0L);
@@ -1054,6 +1158,8 @@ void d_atomic_thread_fence(
 {
 #if D_ATOMIC_USE_STDATOMIC
     atomic_thread_fence(_order);
+#elif D_ATOMIC_USE_GNU
+    __atomic_thread_fence((int)_order);
 #elif D_ATOMIC_USE_WINDOWS
     (void)_order;
     MemoryBarrier();
@@ -1080,6 +1186,8 @@ void d_atomic_signal_fence(
 {
 #if D_ATOMIC_USE_STDATOMIC
     atomic_signal_fence(_order);
+#elif D_ATOMIC_USE_GNU
+    __atomic_signal_fence((int)_order);
 #elif D_ATOMIC_USE_WINDOWS
     (void)_order;
     _ReadWriteBarrier();
@@ -1174,6 +1282,8 @@ bool d_atomic_is_lock_free_8(void)
     #else
         return false;
     #endif
+#elif D_ATOMIC_USE_GNU
+    return __atomic_always_lock_free(8, 0);
 #elif D_ATOMIC_USE_WINDOWS
     #if (defined(_WIN64))
         return true;

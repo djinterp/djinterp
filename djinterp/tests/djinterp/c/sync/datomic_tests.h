@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/sync/datomic_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.06
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.11.22
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_SYNC_DATOMIC_TESTS_H
@@ -380,6 +380,25 @@ bool d_tests_datomic_null_ptr(
 
 // IX.  aggregation function
 bool d_tests_datomic_null_all(
+    struct dj_test_suite* _suite
+);
+
+// fixed-width rows (datomic_tests_fixed.c)
+bool d_tests_datomic_fixed_uint32(
+    struct dj_test_suite* _suite
+);
+
+#if D_ENV_HAS_LONG_LONG
+bool d_tests_datomic_fixed_uint64(
+    struct dj_test_suite* _suite
+);
+#endif
+
+bool d_tests_datomic_fixed_explicit(
+    struct dj_test_suite* _suite
+);
+
+bool d_tests_datomic_fixed_all(
     struct dj_test_suite* _suite
 );
 
