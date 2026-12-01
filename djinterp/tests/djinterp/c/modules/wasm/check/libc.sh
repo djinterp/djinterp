@@ -28,6 +28,8 @@
 #                   then refuses the stream: short with ENOSPC, then EBADF.
 #     clock         probe_clock.c, with the host's clocks, and then with a
 #                   host that has none: -1 and ENOSYS.
+#     files         probe_file.c, with a host that holds a file and with one
+#                   that holds none: a stable qsort, and nothing written.
 # A line per check, PASS or FAIL, then the count.
 #
 #   usage:   bash tests/djinterp/c/modules/wasm/check/libc.sh [OUT]
@@ -104,6 +106,11 @@ module() {
 # for a failure
 long=$(printf 'x%.0s' $(seq 1 5000))
 reals=${D_WASM_CHECK_REALS:-100000}
+
+# a file to read: 160 lines, through several of a stream's buffers
+for i in $(seq 1 160); do
+    printf 'line %d of the file a module reads through its host\n' "$i"
+done > "$out/libc_input.txt"
 transcript() {
     local name=${3:-$1}
     local source=$here/${1}_transcript.c
@@ -116,12 +123,15 @@ transcript() {
         return
     fi
 
-    TZ=UTC D_WASM_CHECK_LONG=$long D_WASM_CHECK_REALS=$reals \
-        "$out/${name}_native" \
+    (cd "$out" &&
+        TZ=UTC D_WASM_CHECK_LONG=$long D_WASM_CHECK_REALS=$reals \
+        D_WASM_CHECK_FILE=libc_input.txt "./${name}_native") \
         > "$out/$name.native.out" 2> "$out/$name.native.err"
     echo "status $?" >> "$out/$name.native.err"
     node "$kit/js/run.mjs" --env D_WASM_CHECK_LONG="$long" \
         --env D_WASM_CHECK_REALS="$reals" \
+        --env D_WASM_CHECK_FILE=libc_input.txt \
+        --file libc_input.txt="$out/libc_input.txt" \
         "$out/$name.wasm" > "$out/$name.wasm.out" 2> "$out/$name.wasm.err"
     echo "status $?" >> "$out/$name.wasm.err"
 
@@ -212,6 +222,22 @@ if module "$here/probe_clock.c" clock; then
     result "clock" "$?"
 else
     result "clock: it does not build" 1
+fi
+
+# files, sorting and errors; then a host with no files
+if module "$here/probe_file.c" file; then
+    node "$kit/js/run.mjs" --env D_WASM_CHECK_FILE=libc_input.txt \
+        --file libc_input.txt="$out/libc_input.txt" "$out/file.wasm" \
+        > "$out/file.out" 2>&1
+    status=$?
+    node "$kit/js/run.mjs" --export d_probe_file_none "$out/file.wasm" \
+        >> "$out/file.out" 2>&1
+    status_none=$?
+    sed 's/^/    /' "$out/file.out"
+    [ "$status" = 0 ] && [ "$status_none" = 0 ]
+    result "files" "$?"
+else
+    result "files: it does not build" 1
 fi
 
 echo "libc.sh: $passed passed, $failed failed"

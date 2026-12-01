@@ -34,6 +34,7 @@ char*  strstr(const char* _text, const char* _part);
 size_t strspn(const char* _text, const char* _set);
 size_t strcspn(const char* _text, const char* _set);
 char*  strpbrk(const char* _text, const char* _set);
+char*  strerror(int _errno);
 char*  strcpy(char* _dst, const char* _src);
 char*  strncpy(char* _dst, const char* _src, size_t _size);
 

@@ -54,6 +54,15 @@ int32_t d_host_getenv(const char* _name,
 D_LIBC_HOST_IMPORT(d_host_clock)
 int64_t d_host_clock(int32_t _which);
 
+// copies up to _size bytes of the file the host holds under _name, from
+// byte _offset, into _bytes; returns the count (0 at the end), -1 when the
+// host has no such file, and -2 when it holds no files at all
+D_LIBC_HOST_IMPORT(d_host_read)
+int32_t d_host_read(const char* _name,
+                    uint32_t    _offset,
+                    void*       _bytes,
+                    uint32_t    _size);
+
 // says why the module stops, just before it traps
 D_LIBC_HOST_IMPORT(d_host_abort)
 void    d_host_abort(const char* _why,
@@ -120,6 +129,25 @@ void   d_libc_decimal_round(struct dj_libc_decimal* _a, int _nd);
 // real.c: strtod's reading, exact; _range set on overflow, and when the
 // value was below the least normal double and is not exact
 double d_libc_read_real(const char* _text, char** _end, int* _range);
+
+// stdio.c and file.c: a stream. Standard output and standard error are the
+// host's streams 1 and 2; a file the host holds is read through
+// d_host_read, a buffer at a time, and never written.
+#define D_LIBC_STREAM_FILE 0
+#define D_LIBC_READ_AHEAD  512u
+
+struct dj_libc_stream
+{
+    int32_t        handle;  // 1 or 2, the host's; D_LIBC_STREAM_FILE a file
+    int            error;   // set by a call that failed, until clearerr
+    int            eof;     // set by a read that met the end, until clearerr
+    char*          name;    // a file's name, as the host holds it
+    unsigned char* buffer;  // a file's bytes, read ahead
+    uint32_t       base;    // the place in the file of buffer[0]
+    uint32_t       held;    // the bytes in the buffer
+    uint32_t       at;      // the next of them to give
+    int            pushed;  // ungetc's byte, or EOF
+};
 
 // stdio.c: writes _size bytes to _stream, and returns how many the host
 // took; fewer than _size sets the stream's error and errno

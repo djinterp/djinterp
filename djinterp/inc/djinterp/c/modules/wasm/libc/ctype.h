@@ -26,6 +26,9 @@ int isupper(int _c);
 int islower(int _c);
 int isprint(int _c);
 int ispunct(int _c);
+int isgraph(int _c);
+int iscntrl(int _c);
+int isblank(int _c);
 int toupper(int _c);
 int tolower(int _c);
 

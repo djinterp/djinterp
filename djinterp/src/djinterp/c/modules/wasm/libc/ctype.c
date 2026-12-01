@@ -19,6 +19,9 @@ int islower(int _c)  { return (_c >= 'a') && (_c <= 'z'); }
 int isalpha(int _c)  { return isupper(_c) || islower(_c); }
 int isalnum(int _c)  { return isalpha(_c) || isdigit(_c); }
 int isprint(int _c)  { return (_c >= 0x20) && (_c < 0x7f); }
+int isgraph(int _c)  { return (_c > 0x20) && (_c < 0x7f); }
+int iscntrl(int _c)  { return ((_c >= 0) && (_c < 0x20)) || (_c == 0x7f); }
+int isblank(int _c)  { return (_c == ' ') || (_c == '\t'); }
 int toupper(int _c)  { return islower(_c) ? (_c - 'a' + 'A') : _c; }
 int tolower(int _c)  { return isupper(_c) ? (_c - 'A' + 'a') : _c; }
 

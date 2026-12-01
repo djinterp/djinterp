@@ -22,6 +22,12 @@ double ceil(double _x)  { return __builtin_ceil(_x); }
 double trunc(double _x) { return __builtin_trunc(_x); }
 double fabs(double _x)  { return __builtin_fabs(_x); }
 
+float sqrtf(float _x)   { return __builtin_sqrtf(_x); }
+float floorf(float _x)  { return __builtin_floorf(_x); }
+float ceilf(float _x)   { return __builtin_ceilf(_x); }
+float truncf(float _x)  { return __builtin_truncf(_x); }
+float fabsf(float _x)   { return __builtin_fabsf(_x); }
+
 /*
 fmod
   x - n*y, for the n that is x/y cut toward 0, exactly, as C asks: the

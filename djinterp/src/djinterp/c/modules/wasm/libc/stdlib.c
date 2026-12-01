@@ -590,7 +590,182 @@ strtoul(const char* _text, char** _end, int _base)
 
 
 //==============================================================================
-// 3.  THE ENVIRONMENT
+// 3.  SORTING AND SEARCHING
+//==============================================================================
+
+// the run insertion sorts before the merges begin
+#define D_LIBC_SORT_RUN 8u
+
+// swaps two elements of _size bytes, a byte at a time
+static void
+d_libc_swap(unsigned char* _a, unsigned char* _b, size_t _size)
+{
+    for (size_t i = 0; i < _size; ++i)
+    {
+        const unsigned char t = _a[i];
+
+        _a[i] = _b[i];
+        _b[i] = t;
+    }
+
+    return;
+}
+
+// sorts [_from, _to) by insertion, stably: an element moves left past those
+// greater than it, and no further
+static void
+d_libc_insertion_sort(unsigned char* _base,
+                      size_t         _from,
+                      size_t         _to,
+                      size_t         _size,
+                      int            (*_compare)(const void*, const void*))
+{
+    for (size_t i = _from + 1u; i < _to; ++i)
+    {
+        for (size_t j = i;
+             (j > _from) &&
+             (_compare(_base + (j - 1u) * _size, _base + j * _size) > 0);
+             --j)
+        {
+            d_libc_swap(_base + (j - 1u) * _size, _base + j * _size, _size);
+        }
+    }
+
+    return;
+}
+
+// merges the sorted [_lo, _mid) and [_mid, _hi) of _from into _to; on a tie
+// the left element goes first, which keeps the sort stable
+static void
+d_libc_merge(const unsigned char* _from,
+             unsigned char*       _to,
+             size_t               _lo,
+             size_t               _mid,
+             size_t               _hi,
+             size_t               _size,
+             int                  (*_compare)(const void*, const void*))
+{
+    size_t i = _lo;
+    size_t j = _mid;
+
+    for (size_t k = _lo; k < _hi; ++k)
+    {
+        const int left = (i < _mid) &&
+                         ( (j >= _hi) ||
+                           (_compare(_from + i * _size,
+                                     _from + j * _size) <= 0) );
+
+        __builtin_memcpy(_to + k * _size,
+                         _from + (left ? i++ : j++) * _size, _size);
+    }
+
+    return;
+}
+
+/*
+qsort
+  A stable merge sort: runs of D_LIBC_SORT_RUN sorted by insertion, then
+merged pairwise through a buffer as large as the array, back and forth.
+With no memory for the buffer, the whole is sorted by insertion: still
+stable, in time that grows as the square of the count.
+*/
+void
+qsort(void*  _base,
+      size_t _count,
+      size_t _size,
+      int    (*_compare)(const void*, const void*))
+{
+    unsigned char* base = (unsigned char*)_base;
+
+    if ( (_count < 2u) ||
+         (_size == 0u) )
+    {
+        return;
+    }
+
+    unsigned char* spare = (unsigned char*)malloc(_count * _size);
+
+    if (spare == NULL)
+    {
+        d_libc_insertion_sort(base, 0u, _count, _size, _compare);
+
+        return;
+    }
+
+    for (size_t from = 0u; from < _count; from += D_LIBC_SORT_RUN)
+    {
+        d_libc_insertion_sort(base, from,
+                              (_count - from > D_LIBC_SORT_RUN)
+                                  ? from + D_LIBC_SORT_RUN : _count,
+                              _size, _compare);
+    }
+
+    unsigned char* in  = base;
+    unsigned char* out = spare;
+
+    for (size_t width = D_LIBC_SORT_RUN; width < _count; width *= 2u)
+    {
+        for (size_t lo = 0u; lo < _count; lo += 2u * width)
+        {
+            const size_t mid = (_count - lo > width) ? lo + width : _count;
+            const size_t hi  = (_count - mid > width) ? mid + width : _count;
+
+            d_libc_merge(in, out, lo, mid, hi, _size, _compare);
+        }
+
+        unsigned char* const was = in;
+
+        in  = out;
+        out = was;
+    }
+
+    if (in != base)
+    {
+        __builtin_memcpy(base, in, _count * _size);
+    }
+
+    free(spare);
+
+    return;
+}
+
+void*
+bsearch(const void* _key,
+        const void* _base,
+        size_t      _count,
+        size_t      _size,
+        int         (*_compare)(const void*, const void*))
+{
+    const unsigned char* base = (const unsigned char*)_base;
+    size_t               lo   = 0u;
+    size_t               hi   = _count;
+
+    while (lo < hi)
+    {
+        const size_t mid   = lo + (hi - lo) / 2u;
+        const int    order = _compare(_key, base + mid * _size);
+
+        if (order == 0)
+        {
+            return (void*)(base + mid * _size);
+        }
+
+        if (order < 0)
+        {
+            hi = mid;
+        }
+        else
+        {
+            lo = mid + 1u;
+        }
+    }
+
+    return NULL;
+}
+
+
+//==============================================================================
+// 4.  THE ENVIRONMENT
 //==============================================================================
 
 /*
@@ -641,7 +816,7 @@ getenv(const char* _name)
 
 
 //==============================================================================
-// 4.  STOPPING
+// 5.  STOPPING
 //==============================================================================
 
 __attribute__((noreturn)) void

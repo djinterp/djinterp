@@ -18,6 +18,7 @@
 #include <stdio.h>      // corresponding header
 #include <ctype.h>      // isdigit
 #include <errno.h>      // errno, EBADF, EINVAL, ENOSPC
+#include <limits.h>     // INT_MAX
 #include <stdarg.h>     // va_list, va_arg, va_copy
 #include <stddef.h>     // size_t, NULL
 #include <stdint.h>     // int32_t, uint32_t
@@ -34,14 +35,8 @@
 // the most bytes one d_host_write is given, so its count fits its int32_t
 #define D_LIBC_WRITE_MAX 0x40000000u
 
-struct dj_libc_stream
-{
-    int32_t handle;  // the host's stream: 1 standard output, 2 standard error
-    int     error;   // set by a write the host could not take, until clearerr
-};
-
-static FILE g_stdout = { 1, 0 };
-static FILE g_stderr = { 2, 0 };
+static FILE g_stdout = { 1, 0, 0, NULL, NULL, 0u, 0u, 0u, EOF };
+static FILE g_stderr = { 2, 0, 0, NULL, NULL, 0u, 0u, 0u, EOF };
 
 FILE* const stdout = &g_stdout;
 FILE* const stderr = &g_stderr;
@@ -51,7 +46,8 @@ d_libc_write
   Writes _size bytes to _stream through the host, in parts the host's count
 can hold, and returns how many it took. When it took fewer, the stream's
 error is set, and errno says why: ENOSPC when the host had nowhere to put
-the rest, EBADF when it has no such stream (or there is none).
+the rest, EBADF when it has no such stream (or there is none, or it is a
+file, which a module reads and never writes).
 */
 size_t
 d_libc_write(FILE* _stream, const void* _bytes, size_t _size)
@@ -59,9 +55,15 @@ d_libc_write(FILE* _stream, const void* _bytes, size_t _size)
     const unsigned char* bytes = (const unsigned char*)_bytes;
     size_t               done  = 0u;
 
-    if (_stream == NULL)
+    if ( (_stream == NULL) ||
+         (_stream->handle == D_LIBC_STREAM_FILE) )
     {
         errno = EBADF;
+
+        if (_stream != NULL)
+        {
+            _stream->error = 1;
+        }
 
         return 0u;
     }
@@ -163,12 +165,19 @@ ferror(FILE* _stream)
     return (_stream != NULL) && _stream->error;
 }
 
+int
+feof(FILE* _stream)
+{
+    return (_stream != NULL) && _stream->eof;
+}
+
 void
 clearerr(FILE* _stream)
 {
     if (_stream != NULL)
     {
         _stream->error = 0;
+        _stream->eof   = 0;
     }
 
     return;
@@ -1122,6 +1131,27 @@ vsnprintf(char* _buffer, size_t _capacity, const char* _format, va_list _args)
     }
 
     return (int)out.length;
+}
+
+// as vsnprintf, with room assumed: C's own, for the code that calls it
+int
+vsprintf(char* _buffer, const char* _format, va_list _args)
+{
+    return vsnprintf(_buffer, (size_t)INT_MAX, _format, _args);
+}
+
+int
+sprintf(char* _buffer, const char* _format, ...)
+{
+    va_list args;
+
+    va_start(args, _format);
+
+    const int n = vsnprintf(_buffer, (size_t)INT_MAX, _format, args);
+
+    va_end(args);
+
+    return n;
 }
 
 int

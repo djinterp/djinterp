@@ -6,8 +6,10 @@
 * what each function gave, and libc.sh compares the two byte for byte. The
 * native library is the reference: where C leaves a result to the
 * implementation, the case is left out, and what C requires is printed.
-*   It reads one environment variable, D_WASM_CHECK_LONG, which libc.sh sets
-* to 5,000 'x's in both runs, so that getenv is held to a long value.
+*   It reads two environment variables, which libc.sh sets in both runs:
+* D_WASM_CHECK_LONG, 5,000 'x's, so that getenv is held to a long value;
+* and D_WASM_CHECK_FILE, the name of a file to read (natively in the
+* folder it runs in, and in a module the host's).
 *
 *
 * path:      /tests/djinterp/c/modules/wasm/check/libc_transcript.c
@@ -49,6 +51,7 @@ d_check_errno_name(int _value)
          : (_value == ENOENT)  ? "ENOENT"
          : (_value == ENOSPC)  ? "ENOSPC"
          : (_value == ENOSYS)  ? "ENOSYS"
+         : (_value == EROFS)   ? "EROFS"
                                : "another";
 }
 
@@ -164,7 +167,8 @@ d_check_classes(void)
                          (isalpha(c) ? 4 : 0) | (isalnum(c) ? 8 : 0) |
                          (isspace(c) ? 16 : 0) | (isupper(c) ? 32 : 0) |
                          (islower(c) ? 64 : 0) | (isprint(c) ? 128 : 0) |
-                         (ispunct(c) ? 256 : 0);
+                         (ispunct(c) ? 256 : 0) | (isgraph(c) ? 512 : 0) |
+                         (iscntrl(c) ? 1024 : 0) | (isblank(c) ? 2048 : 0);
 
         printf("%03x%c", bits, ((c % 16) == 15) ? '\n' : ' ');
     }
@@ -382,6 +386,167 @@ d_check_streams(void)
     return;
 }
 
+// by key; equal keys are not compared further, so that a stable sort's
+// order and any other's can differ only among equals
+static int
+d_check_by_key(const void* _a, const void* _b)
+{
+    const unsigned a = ((const unsigned*)_a)[0];
+    const unsigned b = ((const unsigned*)_b)[0];
+
+    return (a > b) - (a < b);
+}
+
+static void
+d_check_sorting(void)
+{
+    static unsigned records[3001][2];
+    unsigned        state  = 12345u;
+    unsigned        hash   = 0u;  // 32 bits in both builds
+    int             sorted = 1;
+
+    printf("== sorting\n");
+
+    // unique keys: a multiplier the count is prime to
+    for (unsigned i = 0; i < 3001u; ++i)
+    {
+        records[i][0] = (i * 1543u) % 3001u;
+        state         = state * 1103515245u + 12345u;
+        records[i][1] = state >> 8;
+    }
+
+    qsort(records, 3001u, sizeof(records[0]), d_check_by_key);
+
+    for (unsigned i = 0; i < 3001u; ++i)
+    {
+        sorted = sorted && (records[i][0] == i);
+        hash   = hash * 31u + records[i][1];
+    }
+
+    printf("qsort sorted %d, payloads %u\n", sorted, hash % 1000003u);
+
+    const unsigned present[2] = { 1500u, 0u };
+    const unsigned absent[2]  = { 3001u, 0u };
+    const unsigned (*found)[2] = (const unsigned (*)[2])bsearch(
+        present, records, 3001u, sizeof(records[0]), d_check_by_key);
+
+    printf("bsearch found %u, absent %d, empty %d\n",
+           (found != NULL) ? (*found)[0] : 0u,
+           bsearch(absent, records, 3001u, sizeof(records[0]),
+                   d_check_by_key) == NULL,
+           bsearch(present, records, 0u, sizeof(records[0]),
+                   d_check_by_key) == NULL);
+
+    qsort(records, 1u, sizeof(records[0]), d_check_by_key);
+    qsort(records, 0u, sizeof(records[0]), d_check_by_key);
+
+    char text[64];
+    int  n = sprintf(text, "%s-%05d-%.2f", "sprintf", 42, 2.5);
+
+    printf("sprintf [%s] %d\n", text, n);
+
+    return;
+}
+
+static void
+d_check_files(void)
+{
+    const char* name = getenv("D_WASM_CHECK_FILE");
+    FILE*       file = (name != NULL) ? fopen(name, "rb") : NULL;
+    char        line[64];
+    char        block[700];
+    long        count = 0;
+    int         c     = 0;
+
+    printf("== files\n");
+
+    if (file == NULL)
+    {
+        printf("no file to read\n");
+
+        return;
+    }
+
+    // a byte at a time, through every read-ahead buffer
+    unsigned sum = 0u;  // 32 bits in both builds
+
+    while ((c = fgetc(file)) != EOF)
+    {
+        sum = sum * 33u + (unsigned)c;
+        ++count;
+    }
+
+    printf("fgetc %ld bytes, sum %u, feof %d ferror %d\n", count,
+           sum % 1000003u, feof(file) != 0, ferror(file) != 0);
+
+    // each call its own statement: an argument list's order is the
+    // compiler's
+    long place = 0;
+    int  r1    = 0;
+    int  r2    = 0;
+
+    rewind(file);
+    place = ftell(file);
+    printf("rewound: feof %d ftell %ld\n", feof(file) != 0, place);
+
+    for (int i = 0; i < 3; ++i)
+    {
+        const char* got_line = fgets(line, sizeof(line), file);
+
+        printf("fgets [%s]", got_line);
+    }
+
+    const char* part = fgets(line, 8, file);
+
+    printf("short fgets [%s]\n", part);
+    place = ftell(file);
+    printf("ftell %ld\n", place);
+
+    const int got = fgetc(file);
+
+    r1    = ungetc(got, file) == got;
+    r2    = fgetc(file) == got;
+    place = ftell(file);
+    printf("ungetc %d, again %d, ftell %ld\n", r1, r2, place);
+    r1    = ungetc(got, file) == got;
+    place = ftell(file);
+    printf("ungetc then ftell: %d %ld\n", r1, place);
+
+    const size_t read = fread(block, 1, sizeof(block), file);
+
+    place = ftell(file);
+    printf("fread %zu, from '%c', ftell %ld\n", read, block[0], place);
+    r1    = fseek(file, 100L, SEEK_SET);
+    place = ftell(file);
+    printf("fseek set %d ftell %ld\n", r1, place);
+    r1    = fseek(file, -40L, SEEK_CUR);
+    place = ftell(file);
+    printf("fseek cur %d ftell %ld\n", r1, place);
+    r1    = fseek(file, -10L, SEEK_END);
+    place = ftell(file);
+    printf("fseek end %d ftell %ld\n", r1, place);
+    part = fgets(line, sizeof(line), file);
+    printf("the last ten [%s]\n", part);
+    r1 = fgets(line, sizeof(line), file) == NULL;
+    printf("past the end: fgets %d feof %d\n", r1, feof(file) != 0);
+    r1 = fseek(file, 100000L, SEEK_SET);
+    r2 = fgetc(file) == EOF;
+    printf("fseek past the end %d, fgetc %d\n", r1, r2);
+    r1 = fseek(file, -1L, SEEK_SET) != 0;
+    printf("fseek before the start %d\n", r1);
+    printf("fclose %d\n", fclose(file));
+
+    errno = 0;
+
+    FILE* missing = fopen("d_wasm_check_no_such_file", "r");
+    const int missing_errno = errno;
+
+    printf("missing: %d %s\n", missing == NULL,
+           d_check_errno_name(missing_errno));
+
+    return;
+}
+
 int
 main(void)
 {
@@ -392,6 +557,8 @@ main(void)
     d_check_memory();
     d_check_environment();
     d_check_streams();
+    d_check_sorting();
+    d_check_files();
     printf("== end\n");
 
     return 0;

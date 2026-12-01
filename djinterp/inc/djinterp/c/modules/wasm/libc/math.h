@@ -36,6 +36,11 @@ double ceil(double _x);
 double trunc(double _x);
 double fabs(double _x);
 double fmod(double _x, double _y);
+float  sqrtf(float _x);
+float  floorf(float _x);
+float  ceilf(float _x);
+float  truncf(float _x);
+float  fabsf(float _x);
 
 #ifdef __cplusplus
 }

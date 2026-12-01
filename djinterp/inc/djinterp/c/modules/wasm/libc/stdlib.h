@@ -9,6 +9,8 @@
 * bytes of memory when the library is built with it set (0, the default,
 * leaves the engine's own limit). A size it cannot hold, or one that would
 * pass that limit, gets NULL and ENOMEM, never a short block.
+*   qsort is a stable merge sort, so that equal elements keep their order
+* and a sort gives one answer in every build.
 *
 *
 * path:      /inc/djinterp/c/modules/wasm/libc/stdlib.h
@@ -37,6 +39,15 @@ long long          strtoll(const char* _text, char** _end, int _base);
 unsigned long      strtoul(const char* _text, char** _end, int _base);
 unsigned long long strtoull(const char* _text, char** _end, int _base);
 char*              getenv(const char* _name);
+void               qsort(void*  _base,
+                         size_t _count,
+                         size_t _size,
+                         int    (*_compare)(const void*, const void*));
+void*              bsearch(const void* _key,
+                           const void* _base,
+                           size_t      _count,
+                           size_t      _size,
+                           int         (*_compare)(const void*, const void*));
 int                abs(int _value);
 long               labs(long _value);
 __attribute__((noreturn)) void abort(void);
