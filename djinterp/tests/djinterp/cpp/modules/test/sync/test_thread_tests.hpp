@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/cpp/modules/test/sync/test_thread_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.11.22
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_TEST_THREAD_TESTS_
@@ -268,6 +268,8 @@ bool tests_thread_try_join_for_timeout();
 
 bool tests_thread_move_construct();
 
+bool tests_thread_move_while_running();
+
 // II.  THREAD GROUP                    (test_thread_tests_group.cpp)
 bool tests_group_default_empty();
 
@@ -300,6 +302,8 @@ bool tests_group_clear();
 bool tests_group_range_iteration();
 
 bool tests_group_try_join_all_for();
+
+bool tests_group_emplace_after_start();
 
 // III. FACTORY HELPERS                 (test_thread_tests_factory.cpp)
 bool tests_factory_make_test_thread();
@@ -485,6 +489,10 @@ dt::module_spec thread_spec()
                       "move transfers id/name/state and resets the source to "
                       "idle.",
                       &tests_thread_move_construct },
+                    { "tests_thread_move_while_running",
+                      "a running thread moves safely; the source is left "
+                      "empty, and starting it does nothing.",
+                      &tests_thread_move_while_running },
                 }
             },
             dt::block_spec{
@@ -546,6 +554,10 @@ dt::module_spec thread_spec()
                       "try_join_all_for reports whether every member joined in "
                       "the window.",
                       &tests_group_try_join_all_for },
+                    { "tests_group_emplace_after_start",
+                      "emplace after a start moves no thread; the first "
+                      "reference and its worker stay valid.",
+                      &tests_group_emplace_after_start },
                 }
             },
             dt::block_spec{

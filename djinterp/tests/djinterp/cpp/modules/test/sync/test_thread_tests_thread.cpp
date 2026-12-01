@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/modules/test/sync/test_thread_tests_thread.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.11.22
 *******************************************************************************/
 
 // std
@@ -453,6 +453,37 @@ bool tests_thread_move_construct()
     dst.join();
     D_HT_CHECK(dst.completed());
     D_HT_CHECK(sink.ran.load(std::memory_order_acquire));
+
+    return true;
+}
+
+bool tests_thread_move_while_running()
+{
+    // the worker writes only the shared block, so a move mid-run is safe:
+    // under ASan, a worker writing into the moved-from object would show
+    DHtWorkerRan    sink;
+    dt::test_thread src(3, std::string("runner"), ht_make_stamp(sink));
+    dt::test_thread slow(4, ht_make_sleeper(30));
+
+    slow.start();
+    src.start();
+
+    dt::test_thread moved(static_cast<dt::test_thread&&>(slow));
+
+    D_HT_CHECK(slow.is_idle());          // the source is empty
+    D_HT_CHECK(!slow.joinable());
+    slow.start();                        // and starting it does nothing
+    D_HT_CHECK(!slow.joinable());
+
+    moved.join();
+    src.join();
+
+    D_HT_CHECK(moved.completed());
+    D_HT_CHECK(moved.id() == 4u);
+    D_HT_CHECK(moved.elapsed() > dt::test_thread::duration_type::zero());
+    D_HT_CHECK(moved.stopped_at() >= moved.started_at());
+    D_HT_CHECK(src.completed());
+    D_HT_CHECK(sink.seen_id.load(std::memory_order_acquire) == 3u);
 
     return true;
 }

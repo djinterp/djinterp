@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/cpp/modules/test/sync/test_thread_tests_group.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.11.22
 *******************************************************************************/
 
 // std
@@ -317,6 +317,36 @@ bool tests_group_range_iteration()
 
     D_HT_CHECK(seen == 3u);
     D_HT_CHECK(completed == 3u);
+
+    return true;
+}
+
+bool tests_group_emplace_after_start()
+{
+    // a thread started, then 31 emplaced after it: the deque never moves
+    // the first, so its worker and the reference to it both stay valid
+    DHtWorkerRan         first_sink;
+    dt::DTestThreadGroup g;
+
+    dt::test_thread& first = g.emplace(0, ht_make_stamp(first_sink));
+
+    first.start();
+
+    std::size_t i = 0;
+    for (i = 1; i < 32u; ++i)
+    {
+        g.emplace(ht_make_sleeper(1));
+    }
+
+    D_HT_CHECK(&first == &g.at(0));
+
+    g.start_all();
+    g.join_all();
+
+    D_HT_CHECK(g.size() == 32u);
+    D_HT_CHECK(g.all_completed());
+    D_HT_CHECK(first.completed());
+    D_HT_CHECK(first_sink.seen_id.load(std::memory_order_acquire) == 0u);
 
     return true;
 }

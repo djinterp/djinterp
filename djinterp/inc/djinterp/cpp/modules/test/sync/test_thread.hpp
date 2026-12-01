@@ -24,6 +24,11 @@
 *        Each thread carries a logical id (size_type) assigned by the
 *        runner and an optional human-readable name.
 *
+*   Everything the worker reads or writes lives in a heap block that the
+* worker and the object share, so a test_thread may be moved while it runs,
+* and destroyed after detach(); DTestThreadGroup keeps its threads in a deque,
+* so a reference into the group holds across emplace.
+*
 * PORTABILITY
 * -----------
 *   Requires C++11 or later for <thread> and <chrono>.  On C++98/03
@@ -64,7 +69,7 @@
 * path:      /inc/djinterp/cpp/modules/test/sync/test_thread.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.11.22
 *******************************************************************************/
 
 /*
@@ -114,7 +119,9 @@ VI.   THREADSAFE-TESTABLE CONCEPTS    (folded: test_thread_concepts.hpp)
     // std
     #include <atomic>
     #include <chrono>
+    #include <deque>
     #include <functional>
+    #include <memory>
     #include <thread>
     #include <type_traits>
     #include <utility>
@@ -200,12 +207,8 @@ public:
     test_thread()
         : m_id(0),
           m_name(),
-          m_worker(),
           m_thread(),
-          m_state(DTestThreadState::idle),
-          m_exception(nullptr),
-          m_started_at(),
-          m_stopped_at()
+          m_shared(std::make_shared<shared_state>(0, worker_fn()))
     {}
 
     // from id, name, and worker
@@ -216,12 +219,10 @@ public:
     )
         : m_id(_id),
           m_name(static_cast<std::string&&>(_name)),
-          m_worker(static_cast<worker_fn&&>(_worker)),
           m_thread(),
-          m_state(DTestThreadState::idle),
-          m_exception(nullptr),
-          m_started_at(),
-          m_stopped_at()
+          m_shared(std::make_shared<shared_state>(
+              _id,
+              static_cast<worker_fn&&>(_worker)))
     {}
 
     // from id and worker (anonymous)
@@ -231,12 +232,10 @@ public:
     )
         : m_id(_id),
           m_name(),
-          m_worker(static_cast<worker_fn&&>(_worker)),
           m_thread(),
-          m_state(DTestThreadState::idle),
-          m_exception(nullptr),
-          m_started_at(),
-          m_stopped_at()
+          m_shared(std::make_shared<shared_state>(
+              _id,
+              static_cast<worker_fn&&>(_worker)))
     {}
 
     // non-copyable: thread is non-copyable
@@ -247,21 +246,16 @@ public:
         const test_thread&
     ) = delete;
 
-    // movable
+    // movable, while running too: the worker writes only the shared
+    // block, which the move hands over whole. The moved-from thread is
+    // empty: idle, with no worker, and start() does nothing.
     test_thread(test_thread&& _other) noexcept
         : m_id(_other.m_id),
           m_name(static_cast<std::string&&>(_other.m_name)),
-          m_worker(static_cast<worker_fn&&>(_other.m_worker)),
           m_thread(static_cast<std::thread&&>(_other.m_thread)),
-          m_state(_other.m_state.load(std::memory_order_acquire)),
-          m_exception(_other.m_exception),
-          m_started_at(_other.m_started_at),
-          m_stopped_at(_other.m_stopped_at)
-    {
-        _other.m_state.store(DTestThreadState::idle,
-                             std::memory_order_release);
-        _other.m_exception = nullptr;
-    }
+          m_shared(static_cast<std::shared_ptr<shared_state>&&>(
+              _other.m_shared))
+    {}
 
     // destructor: joins if joinable, ignores exceptions
     ~test_thread()
@@ -312,10 +306,16 @@ public:
     // -----------------------------------------------------------------
 
     // state
-    //   returns the current lifecycle state.
+    //   returns the current lifecycle state; idle for a moved-from
+    // thread.
     DTestThreadState state() const D_NOEXCEPT
     {
-        return m_state.load(std::memory_order_acquire);
+        if (!m_shared)
+        {
+            return DTestThreadState::idle;
+        }
+
+        return m_shared->state.load(std::memory_order_acquire);
     }
 
     bool is_idle() const D_NOEXCEPT
@@ -348,25 +348,28 @@ public:
     // -----------------------------------------------------------------
 
     // start
-    //   spawns the worker thread.  Has no effect if not idle
-    // or if no worker has been bound.
+    //   spawns the worker thread.  Has no effect once started (even
+    // before the worker has begun), if no worker has been bound, or on
+    // a moved-from thread.  The worker holds the shared block, so the
+    // thread object may be moved, or destroyed after detach(), while it
+    // runs.
     void start()
     {
-        if (m_state.load(std::memory_order_acquire) !=
-            DTestThreadState::idle)
+        if ( (!m_shared)                                          ||
+             (m_thread.joinable())                                ||
+             (m_shared->state.load(std::memory_order_acquire) !=
+              DTestThreadState::idle)                             ||
+             (!m_shared->worker) )
         {
             return;
         }
 
-        if (!m_worker)
-        {
-            return;
-        }
+        std::shared_ptr<shared_state> shared = m_shared;
 
         m_thread = std::thread(
-            [this]()
+            [shared]()
             {
-                this->run_worker_();
+                run_worker_(*shared);
             });
 
         return;
@@ -394,8 +397,8 @@ public:
         if (m_thread.joinable())
         {
             m_thread.detach();
-            m_state.store(DTestThreadState::detached,
-                          std::memory_order_release);
+            m_shared->state.store(DTestThreadState::detached,
+                                  std::memory_order_release);
         }
 
         return;
@@ -424,8 +427,7 @@ public:
 
         while (clock_type::now() < deadline)
         {
-            DTestThreadState s =
-                m_state.load(std::memory_order_acquire);
+            DTestThreadState s = state();
 
             if ( (s == DTestThreadState::completed) ||
                  (s == DTestThreadState::failed) )
@@ -448,11 +450,17 @@ public:
     // -----------------------------------------------------------------
 
     // exception
-    //   returns the captured exception_ptr, or nullptr if no
-    // exception was thrown by the worker.
+    //   returns the captured exception_ptr, or nullptr if the worker
+    // has not failed (it is read only once the failed state is seen,
+    // which the worker stores after it).
     std::exception_ptr exception() const D_NOEXCEPT
     {
-        return m_exception;
+        if (!failed())
+        {
+            return nullptr;
+        }
+
+        return m_shared->exception;
     }
 
     // exception_what
@@ -461,14 +469,16 @@ public:
     // reporting.
     std::string exception_what() const
     {
-        if (!m_exception)
+        const std::exception_ptr captured = exception();
+
+        if (!captured)
         {
             return std::string();
         }
 
         try
         {
-            std::rethrow_exception(m_exception);
+            std::rethrow_exception(captured);
         }
         catch (const std::exception& e)
         {
@@ -486,9 +496,11 @@ public:
     // completed normally.
     void rethrow_if_failed() const
     {
-        if (m_exception)
+        const std::exception_ptr captured = exception();
+
+        if (captured)
         {
-            std::rethrow_exception(m_exception);
+            std::rethrow_exception(captured);
         }
 
         return;
@@ -499,39 +511,56 @@ public:
     // -----------------------------------------------------------------
 
     // started_at
-    //   returns the time_point at which the worker began.
-    // Undefined if the thread has not yet started.
+    //   returns the time_point at which the worker began; the clock's
+    // epoch if it has not begun.  Safe to read while it runs.
     time_point started_at() const D_NOEXCEPT
     {
-        return m_started_at;
+        if (!m_shared)
+        {
+            return time_point();
+        }
+
+        return time_point(duration_type(
+            m_shared->started.load(std::memory_order_acquire)));
     }
 
     // stopped_at
-    //   returns the time_point at which the worker finished.
-    // Undefined if the thread is still running.
+    //   returns the time_point at which the worker finished; the
+    // clock's epoch if it has not finished.  Safe to read while it
+    // runs.
     time_point stopped_at() const D_NOEXCEPT
     {
-        return m_stopped_at;
+        if (!m_shared)
+        {
+            return time_point();
+        }
+
+        return time_point(duration_type(
+            m_shared->stopped.load(std::memory_order_acquire)));
     }
 
     // elapsed
     //   returns the total wall-clock duration from start to
     // stop.  If the thread is still running, returns the
-    // duration so far.
+    // duration so far; zero before the worker begins.
     duration_type elapsed() const D_NOEXCEPT
     {
-        if (m_state.load(std::memory_order_acquire) ==
-            DTestThreadState::idle)
+        const DTestThreadState s = state();
+
+        if (s == DTestThreadState::idle)
         {
             return duration_type::zero();
         }
 
-        if (is_running())
+        // a detached worker may not have stopped yet
+        if ( (s == DTestThreadState::running) ||
+             ( (s == DTestThreadState::detached) &&
+               (stopped_at() == time_point()) ) )
         {
-            return clock_type::now() - m_started_at;
+            return clock_type::now() - started_at();
         }
 
-        return m_stopped_at - m_started_at;
+        return stopped_at() - started_at();
     }
 
     // -----------------------------------------------------------------
@@ -539,46 +568,108 @@ public:
     // -----------------------------------------------------------------
 
     // set_worker
-    //   replaces the worker function.  Must be called before
-    // start().
+    //   replaces the worker function.  Has no effect once the thread
+    // has started, or on a moved-from thread.
     void set_worker(
         worker_fn _worker
     )
     {
-        m_worker = static_cast<worker_fn&&>(_worker);
+        if ( (m_shared)              &&
+             (!m_thread.joinable())  &&
+             (is_idle()) )
+        {
+            m_shared->worker = static_cast<worker_fn&&>(_worker);
+        }
 
         return;
     }
 
 private:
     // -----------------------------------------------------------------
+    //  shared state
+    // -----------------------------------------------------------------
+
+    // shared_state
+    //   the block the worker and the thread object share: everything
+    // the worker reads or writes. The worker holds it as long as it
+    // runs, so it outlives a move of the object, or the object itself
+    // after detach(). The times are the clock's ticks, atomic so they
+    // can be read while the worker writes them; the exception is
+    // written before the failed state is stored, and read only after.
+    struct shared_state
+    {
+        const size_type                     id;
+        worker_fn                           worker;
+        std::atomic<DTestThreadState>       state;
+        std::exception_ptr                  exception;
+        std::atomic<duration_type::rep>     started;
+        std::atomic<duration_type::rep>     stopped;
+
+        shared_state(
+            size_type _id,
+            worker_fn _worker
+        )
+            : id(_id),
+              worker(static_cast<worker_fn&&>(_worker)),
+              state(DTestThreadState::idle),
+              exception(nullptr),
+              started(0),
+              stopped(0)
+        {}
+    };
+
+    // -----------------------------------------------------------------
     //  worker entry point
     // -----------------------------------------------------------------
 
     // run_worker_
     //   internal: dispatches the worker callable, capturing
-    // any exception and recording timings.
-    void run_worker_()
+    // any exception and recording timings, all in the shared block.
+    static void run_worker_(
+        shared_state& _shared
+    )
     {
-        m_state.store(DTestThreadState::running,
-                      std::memory_order_release);
-        m_started_at = clock_type::now();
+        _shared.started.store(clock_type::now().time_since_epoch().count(),
+                              std::memory_order_release);
+        _shared.state.store(DTestThreadState::running,
+                            std::memory_order_release);
 
         try
         {
-            m_worker(m_id);
+            _shared.worker(_shared.id);
 
-            m_stopped_at = clock_type::now();
-            m_state.store(DTestThreadState::completed,
-                          std::memory_order_release);
+            _shared.stopped.store(
+                clock_type::now().time_since_epoch().count(),
+                std::memory_order_release);
+            finish_(_shared, DTestThreadState::completed);
         }
         catch (...)
         {
-            m_exception  = std::current_exception();
-            m_stopped_at = clock_type::now();
-            m_state.store(DTestThreadState::failed,
-                          std::memory_order_release);
+            _shared.exception = std::current_exception();
+            _shared.stopped.store(
+                clock_type::now().time_since_epoch().count(),
+                std::memory_order_release);
+            finish_(_shared, DTestThreadState::failed);
         }
+
+        return;
+    }
+
+    // finish_
+    //   internal: stores the worker's last state, unless the thread was
+    // detached meanwhile, which state stays.
+    static void finish_(
+        shared_state&    _shared,
+        DTestThreadState _last
+    )
+    {
+        DTestThreadState running = DTestThreadState::running;
+
+        (void)_shared.state.compare_exchange_strong(
+            running,
+            _last,
+            std::memory_order_acq_rel,
+            std::memory_order_acquire);
 
         return;
     }
@@ -587,14 +678,10 @@ private:
     //  storage
     // -----------------------------------------------------------------
 
-    size_type                       m_id;
-    std::string                     m_name;
-    worker_fn                       m_worker;
-    std::thread                     m_thread;
-    std::atomic<DTestThreadState>  m_state;
-    std::exception_ptr              m_exception;
-    time_point                      m_started_at;
-    time_point                      m_stopped_at;
+    size_type                     m_id;
+    std::string                   m_name;
+    std::thread                   m_thread;
+    std::shared_ptr<shared_state> m_shared;
 };
 
 
@@ -729,10 +816,10 @@ public:
 
     // emplace
     //   constructs a new test_thread in place at the back of
-    // the group with the given id, name, and worker.  The
-    // reference returned, like every reference into the group,
-    // holds until the next emplace or clear, which may move the
-    // threads; reach earlier ones again by at().
+    // the group with the given id, name, and worker.  The group
+    // keeps its threads in a deque, so an emplace never moves the
+    // threads before it: the reference returned, like every
+    // reference into the group, holds until clear().
     test_thread& emplace(
         size_type   _id,
         std::string _name,
@@ -949,8 +1036,8 @@ public:
     //  iteration
     // -----------------------------------------------------------------
 
-    using iterator       = std::vector<test_thread>::iterator;
-    using const_iterator = std::vector<test_thread>::const_iterator;
+    using iterator       = std::deque<test_thread>::iterator;
+    using const_iterator = std::deque<test_thread>::const_iterator;
 
     iterator       begin()        D_NOEXCEPT { return m_threads.begin();  }
     const_iterator begin()  const D_NOEXCEPT { return m_threads.begin();  }
@@ -960,7 +1047,7 @@ public:
     const_iterator cend()   const D_NOEXCEPT { return m_threads.cend();   }
 
 private:
-    std::vector<test_thread> m_threads;
+    std::deque<test_thread> m_threads;
 };
 
 #endif  // C++11
