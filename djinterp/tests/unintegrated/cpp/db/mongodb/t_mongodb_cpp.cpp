@@ -25,14 +25,17 @@
 * path:      /tests/unintegrated/cpp/db/mongodb/t_mongodb_cpp.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t
 #include <cstdio>   // std::printf
-#include <cstdlib>  // std::getenv
+#include <cstdlib>  // std::free
 #include <cstring>  // std::memcpy, std::strcmp, std::strlen, std::strstr
+#include <deque>    // std::deque
+#include <string>   // std::string
 // djinterp
+#include "../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_dup
 #include "../../../../../inc/djinterp/c/modules/db/mongodb/mongodb.h"  // under test
 // re_std
 #include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t,
@@ -71,16 +74,31 @@ void d_tests_mongodb_cpp_expect(
 
 /*
 d_tests_mongodb_cpp_setting
-  An environment variable, or a default when it is unset or empty.
+  An environment variable, or a default when it is unset or empty. The
+value is d_getenv_dup's copy, kept for the program's run in a deque, whose
+elements stay where they are as it grows.
 */
 const char* d_tests_mongodb_cpp_setting(
     const char* _name,
     const char* _default
 )
 {
-    const char* const value = std::getenv(_name);
+    static std::deque<std::string> kept;
+    char*                          value = 0;
 
-    return ( (value) && (value[0] != '\0') ) ? value : _default;
+    // a value that is set and not empty, kept
+    if ( (d_getenv_dup(_name, &value) == 0) &&
+         (value[0] != '\0') )
+    {
+        kept.push_back(std::string(value));
+        std::free(value);
+
+        return kept.back().c_str();
+    }
+
+    std::free(value);
+
+    return _default;
 }
 
 /*

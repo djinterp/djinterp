@@ -34,7 +34,7 @@
 * path:      /tests/djinterp/c/modules/db/mariadb/mariadb_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 // _WIN32_WINNT
 //   knob (Windows'): Vista's API at least, for WSAPoll, where nothing asked
@@ -68,8 +68,8 @@
 #include <limits.h>  // INT_MAX, UINT_MAX
 #include <locale.h>  // setlocale, LC_NUMERIC
 #include <stdarg.h>  // va_list, va_start, va_end
-#include <stdio.h>   // snprintf, vsnprintf
-#include <stdlib.h>  // free, getenv, malloc, strtoul
+#include <stdio.h>   // FILE, fputs, snprintf, vsnprintf
+#include <stdlib.h>  // free, malloc, strtoul
 #include <string.h>  // memcmp, memcpy, memset, strcmp, strlen, strstr
 #include <time.h>    // time
 #if defined(_WIN32)
@@ -85,6 +85,9 @@
     #include <unistd.h>        // close
 #endif
 // djinterp
+#include "../../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_dup
+#include "../../../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream, d_file_close_stream
+#include "../../../../../../inc/djinterp/c/filesys/file_ops.h"  // d_file_remove
 #include "../../../../../../inc/djinterp/c/modules/db/mariadb/mariadb.h"  // unit under test
 #include "../../../../../../inc/djinterp/env/db/mariadb/env_mariadb.h"  // mysql.h
 // re_std
@@ -106,6 +109,25 @@ static const char*           g_block = NULL;
 static struct dj_mariadb_options g_options =
 {
     "127.0.0.1", "root", NULL, NULL, 3306u, NULL
+};
+
+// dj_tests_mariadb_copies
+//   struct: the environment's values that g_options points into, each one
+// d_getenv_dup's copy, freed when the suite ends.
+struct dj_tests_mariadb_copies
+{
+    char* host;
+    char* user;
+    char* password;
+    char* unix_socket;
+    char* port;
+};
+
+// g_copies
+//   storage: the copies g_options points into while the suite runs.
+static struct dj_tests_mariadb_copies g_copies =
+{
+    NULL, NULL, NULL, NULL, NULL
 };
 
 // g_run
@@ -458,17 +480,27 @@ d_tests_mariadb_default_reads[][3] =
 
 /*
 d_tests_mariadb_setting
-  An environment variable, or a default when it is unset or empty.
+  An environment variable, or a default when it is unset or empty. A value
+is copied into `*_copy`, which the suite keeps until it ends.
 */
 static
 const char* d_tests_mariadb_setting(
     const char* _name,
+    char**      _copy,
     const char* _default
 )
 {
-    const char* const value = getenv(_name);
+    // a value that is set and not empty
+    if ( (d_getenv_dup(_name, _copy) == 0) &&
+         ((*_copy)[0] != '\0') )
+    {
+        return *_copy;
+    }
 
-    return ( (value) && (value[0] != '\0') ) ? value : _default;
+    free(*_copy);
+    *_copy = NULL;
+
+    return _default;
 }
 
 /*
@@ -479,17 +511,52 @@ static
 void d_tests_mariadb_configure(void)
 {
     g_options.host        = d_tests_mariadb_setting(
-                                "DJINTERP_TEST_MARIADB_HOST", "127.0.0.1");
+                                "DJINTERP_TEST_MARIADB_HOST",
+                                &g_copies.host,
+                                "127.0.0.1");
     g_options.user        = d_tests_mariadb_setting(
-                                "DJINTERP_TEST_MARIADB_USER", "root");
+                                "DJINTERP_TEST_MARIADB_USER",
+                                &g_copies.user,
+                                "root");
     g_options.password    = d_tests_mariadb_setting(
-                                "DJINTERP_TEST_MARIADB_PASSWORD", NULL);
+                                "DJINTERP_TEST_MARIADB_PASSWORD",
+                                &g_copies.password,
+                                NULL);
     g_options.unix_socket = d_tests_mariadb_setting(
-                                "DJINTERP_TEST_MARIADB_SOCKET", NULL);
+                                "DJINTERP_TEST_MARIADB_SOCKET",
+                                &g_copies.unix_socket,
+                                NULL);
     g_options.port        = (unsigned)strtoul(
-        d_tests_mariadb_setting("DJINTERP_TEST_MARIADB_PORT", "3306"),
+        d_tests_mariadb_setting("DJINTERP_TEST_MARIADB_PORT",
+                                &g_copies.port,
+                                "3306"),
         NULL,
         10);
+
+    return;
+}
+
+/*
+d_tests_mariadb_release
+  g_options back to its defaults, and the copies it pointed into freed.
+*/
+static
+void d_tests_mariadb_release(void)
+{
+    g_options.host        = "127.0.0.1";
+    g_options.user        = "root";
+    g_options.password    = NULL;
+    g_options.unix_socket = NULL;
+    g_options.port        = 3306u;
+
+    free(g_copies.host);
+    free(g_copies.user);
+    free(g_copies.password);
+    free(g_copies.unix_socket);
+    free(g_copies.port);
+    memset(&g_copies,
+           0,
+           sizeof(g_copies));
 
     return;
 }
@@ -2301,7 +2368,7 @@ void d_tests_mariadb_server_public_key(void)
                            key,
                            sizeof(key));
 
-    FILE* const file = fopen(path, "wb");
+    FILE* const file = d_file_open_stream(path, "wb");
 
     D_TESTS_MARIADB_CHECK( (strstr(key, "BEGIN PUBLIC KEY") != NULL) &&
                            (file != NULL)                            &&
@@ -2309,7 +2376,7 @@ void d_tests_mariadb_server_public_key(void)
 
     if (file)
     {
-        (void)fclose(file);
+        (void)d_file_close_stream(file);
     }
 
     options.user     = "d_tests_rsa";
@@ -2356,7 +2423,7 @@ void d_tests_mariadb_server_public_key(void)
     d_mariadb_close(rsa);
 
     (void)d_mariadb_exec(db, "DROP USER IF EXISTS 'd_tests_rsa'@'%'");
-    (void)remove(path);
+    (void)d_file_remove(path);
     d_mariadb_close(db);
 
     return;
@@ -9379,6 +9446,7 @@ void d_tests_mariadb(
         (void)d_test_suite_note(_suite,
                                 "no server: set DJINTERP_TEST_MARIADB_HOST, "
                                 "_PORT, _USER, _PASSWORD or _SOCKET");
+        d_tests_mariadb_release();
         g_suite = NULL;
 
         return;
@@ -9399,6 +9467,7 @@ void d_tests_mariadb(
         d_tests_mariadb_all[i]();
     }
 
+    d_tests_mariadb_release();
     g_suite = NULL;
 
     return;

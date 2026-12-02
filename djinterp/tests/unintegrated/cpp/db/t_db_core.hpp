@@ -17,7 +17,7 @@
 * path:      /tests/unintegrated/cpp/db/t_db_core.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CORE_DB_T_DB_CORE_HPP
@@ -28,7 +28,7 @@
 #include <chrono>     // std::chrono's clocks, seconds, microseconds
 #include <climits>    // LLONG_MIN
 #include <cstdio>     // std::printf
-#include <cstdlib>    // std::getenv
+#include <cstdlib>    // std::free
 #include <cstring>    // std::memset, std::strlen, std::strncmp, std::strstr
 #include <memory>     // std::unique_ptr
 #include <optional>   // std::optional
@@ -50,6 +50,7 @@
     #endif
 #endif  // D_TESTS_DB_CORE_SOCKETS
 // djinterp
+#include "../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_dup
 #include "../../../../inc/djinterp/cpp/modules/db/database.hpp"  // the vocabulary
 #include "../../../../inc/djinterp/cpp/modules/db/database_async.hpp"
                                                   // async_operation
@@ -95,7 +96,8 @@ void expect(
 
 /*
 setting
-  An environment variable, or a default where it is unset or empty.
+  An environment variable, or a default where it is unset or empty, through
+dstdlib.h's d_getenv_dup, the same on every platform.
 */
 inline
 std::string setting(
@@ -103,12 +105,20 @@ std::string setting(
     const char* _default
 )
 {
-    const char* const value = std::getenv(_name);
+    char*       value  = 0;
+    std::string result((_default) ? _default
+                                  : "");
 
-    return ( (value) &&
-             (value[0] != '\0') ) ? std::string(value)
-                                  : std::string((_default) ? _default
-                                                           : "");
+    // a value that is set and not empty
+    if ( (d_getenv_dup(_name, &value) == 0) &&
+         (value[0] != '\0') )
+    {
+        result = value;
+    }
+
+    std::free(value);
+
+    return result;
 }
 
 // dialect

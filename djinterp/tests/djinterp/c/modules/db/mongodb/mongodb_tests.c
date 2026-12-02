@@ -39,7 +39,7 @@
 * path:      /tests/djinterp/c/modules/db/mongodb/mongodb_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 // WIN32_LEAN_AND_MEAN, NOMINMAX
 //   knobs (Windows'): <windows.h>, which mongoc.h includes through
@@ -64,10 +64,13 @@
 
 #include "./mongodb_tests.h"  // corresponding header
 // std
-#include <stdio.h>   // snprintf, fopen, fwrite, fread, remove
-#include <stdlib.h>  // getenv
+#include <stdio.h>   // snprintf, fwrite, fread
+#include <stdlib.h>  // free
 #include <string.h>  // memcmp, memset, strcmp, strlen, strncmp, strstr
 // djinterp
+#include "../../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_dup
+#include "../../../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream, d_file_close_stream
+#include "../../../../../../inc/djinterp/c/filesys/file_ops.h"  // d_file_remove
 #include "../../../../../../inc/djinterp/c/modules/db/mongodb/mongodb.h"  // under test
 #include "../../../../../../inc/djinterp/env/db/mongodb/env_mongodb.h"  // mongoc.h
 #include "../../../../../../inc/djinterp/config/c/modules/db/mongodb/cfg_mongodb_connection.h"  // the defaults
@@ -85,11 +88,32 @@
 static struct dj_test_suite* g_suite = NULL;
 static const char*           g_block = NULL;
 
+// D_TESTS_MONGODB_DEFAULT_URI
+//   constant: the deployment's connection string when the environment names
+// none.
+#define D_TESTS_MONGODB_DEFAULT_URI "mongodb://127.0.0.1:27017/"
+
 // g_uri, g_standalone
 //   settings: the deployment's connection string, and a standalone server's,
 // or NULL, from the environment.
-static const char* g_uri        = "mongodb://127.0.0.1:27017/";
+static const char* g_uri        = D_TESTS_MONGODB_DEFAULT_URI;
 static const char* g_standalone = NULL;
+
+// dj_tests_mongodb_copies
+//   struct: the environment's values that g_uri and g_standalone point into,
+// each one d_getenv_dup's copy, freed when the suite ends.
+struct dj_tests_mongodb_copies
+{
+    char* uri;
+    char* standalone;
+};
+
+// g_copies
+//   storage: the copies the settings point into while the suite runs.
+static struct dj_tests_mongodb_copies g_copies =
+{
+    NULL, NULL
+};
 
 // g_run
 //   setting: the prefix of every database the run makes: "dtm" and an
@@ -203,17 +227,46 @@ void d_tests_mongodb_expect_result(
 
 /*
 d_tests_mongodb_setting
-  An environment variable, or a default when it is unset or empty.
+  An environment variable, or a default when it is unset or empty. A value
+is copied into `*_copy`, which the suite keeps until it ends.
 */
 static
 const char* d_tests_mongodb_setting(
     const char* _name,
+    char**      _copy,
     const char* _default
 )
 {
-    const char* const value = getenv(_name);
+    // a value that is set and not empty
+    if ( (d_getenv_dup(_name, _copy) == 0) &&
+         ((*_copy)[0] != '\0') )
+    {
+        return *_copy;
+    }
 
-    return ( (value) && (value[0] != '\0') ) ? value : _default;
+    free(*_copy);
+    *_copy = NULL;
+
+    return _default;
+}
+
+/*
+d_tests_mongodb_release
+  The settings back to their defaults, and the copies they pointed into
+freed.
+*/
+static
+void d_tests_mongodb_release(void)
+{
+    g_uri        = D_TESTS_MONGODB_DEFAULT_URI;
+    g_standalone = NULL;
+
+    free(g_copies.uri);
+    free(g_copies.standalone);
+    g_copies.uri        = NULL;
+    g_copies.standalone = NULL;
+
+    return;
 }
 
 /*
@@ -4793,14 +4846,14 @@ bool d_tests_mongodb_write_file(
     size_t      _size
 )
 {
-    FILE* const file = fopen(_path, "wb");
+    FILE* const file = d_file_open_stream(_path, "wb");
     bool        ok   = (file != NULL);
 
     // the bytes, then the close
     if (file)
     {
         ok = (fwrite(_data, 1u, _size, file) == _size);
-        ok = (fclose(file) == 0) && (ok);
+        ok = (d_file_close_stream(file) == 0) && (ok);
     }
 
     return ok;
@@ -4817,7 +4870,7 @@ bool d_tests_mongodb_same_file(
     size_t               _size
 )
 {
-    FILE* const   file = fopen(_path, "rb");
+    FILE* const   file = d_file_open_stream(_path, "rb");
     unsigned char piece[4096];
     size_t        done = 0u;
     bool          same = (file != NULL);
@@ -4839,7 +4892,7 @@ bool d_tests_mongodb_same_file(
 
     if (file)
     {
-        (void)fclose(file);
+        (void)d_file_close_stream(file);
     }
 
     return ( (same) &&
@@ -4967,8 +5020,8 @@ void d_tests_mongodb_gridfs(void)
     D_TESTS_MONGODB_OK(db, d_mongodb_gridfs_download_file(db, NULL, NULL,
                                                           found, into));
     D_TESTS_MONGODB_CHECK(d_tests_mongodb_same_file(into, big, sizeof(big)));
-    (void)remove(from);
-    (void)remove(into);
+    (void)d_file_remove(from);
+    (void)d_file_remove(into);
     D_TESTS_MONGODB_CHECK(d_mongodb_result_is_client(
                               d_mongodb_gridfs_upload_file(
                                   db, NULL, NULL, "x",
@@ -5279,9 +5332,12 @@ void d_tests_mongodb(
     (void)d_test_suite_describe(_suite,
                                 "c/modules/db/mongodb against a MongoDB "
                                 "deployment");
-    g_uri        = d_tests_mongodb_setting("DJINTERP_TEST_MONGODB_URI", g_uri);
+    g_uri        = d_tests_mongodb_setting("DJINTERP_TEST_MONGODB_URI",
+                                           &g_copies.uri,
+                                           D_TESTS_MONGODB_DEFAULT_URI);
     g_standalone = d_tests_mongodb_setting(
                        "DJINTERP_TEST_MONGODB_STANDALONE_URI",
+                       &g_copies.standalone,
                        NULL);
     setup        = d_tests_mongodb_connect(g_uri);
 
@@ -5291,7 +5347,7 @@ void d_tests_mongodb(
 
     if (!D_TEST_CHECK(_suite, setup != NULL))
     {
-        if (getenv("DJINTERP_TEST_MONGODB_URI"))
+        if (g_copies.uri)
         {
             (void)d_test_suite_note(_suite,
                                     "no deployment: cannot connect to "
@@ -5305,6 +5361,7 @@ void d_tests_mongodb(
                                     "DJINTERP_TEST_MONGODB_URI");
         }
 
+        d_tests_mongodb_release();
         g_suite = NULL;
 
         return;
@@ -5320,6 +5377,7 @@ void d_tests_mongodb(
         d_tests_mongodb_all[i]();
     }
 
+    d_tests_mongodb_release();
     g_suite = NULL;
 
     return;

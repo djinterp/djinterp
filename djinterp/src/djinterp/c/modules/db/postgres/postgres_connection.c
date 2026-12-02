@@ -25,7 +25,7 @@
 * path:      /src/djinterp/c/modules/db/postgres/postgres_connection.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 // D_INTERNAL_POSTGRES_SOURCE
 //   macro: this file is one of the PostgreSQL layer's own sources, for which
@@ -34,14 +34,16 @@
 
 #include "../../../../../../inc/djinterp/c/modules/db/postgres/postgres_connection.h"  // corresponding header
 // std
+#include <errno.h>   // ENOMEM, ERANGE
 #include <stddef.h>  // size_t, NULL
 #include <stdio.h>   // snprintf
-#include <stdlib.h>  // getenv, malloc, free, strtol
+#include <stdlib.h>  // malloc, free, strtol
 #include <string.h>  // memcpy, memset, strchr, strlen, strncmp,
                      // strcmp, strstr
 // djinterp
 #include "../../../../../../inc/djinterp/c/modules/db/db_common.h"  // D_DB_*
 #include "../../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add, d_ckd_mul
+#include "../../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy, d_getenv_dup
 #include "../../../../../../inc/djinterp/config/c/modules/db/postgres/cfg_postgres_common.h"  // D_INTERNAL_POSTGRES
 #include "../../../../../../inc/djinterp/config/c/modules/db/postgres/cfg_postgres_connection.h"  // the defaults
 #include "./postgres_internal.h"  // libpq-fe.h, the floor, the plumbing
@@ -129,17 +131,18 @@ void d_internal_postgres_add(
 /*
 d_internal_postgres_unset
   Whether an environment variable is unset or empty, which is how libpq
-reads it.
+reads it: asked with no buffer, a variable that is set answers ERANGE and
+its length.
 */
 static
 bool d_internal_postgres_unset(
     const char* _name
 )
 {
-    const char* const value = getenv(_name);
+    size_t length = 0u;
 
-    return ( (!value) ||
-             (value[0] == '\0') );
+    return ( (d_getenv_copy(_name, NULL, 0u, &length) != ERANGE) ||
+             (length == 0u) );
 }
 
 /*
@@ -156,20 +159,31 @@ int d_internal_postgres_startup(
     static const char  digits[] = D_INTERNAL_POSTGRES_DIGITS;
     static const char  prefix[] = " -c client_min_messages=";
     const char* const  level    = D_INTERNAL_POSTGRES_CLIENT_MIN_MESSAGES;
-    const char* const  more     = getenv("PGOPTIONS");
+    char*              more     = NULL;
     const size_t       leveled  = (level[0] != '\0')
                                       ? (sizeof(prefix) - 1u) + strlen(level)
                                       : 0u;
-    const size_t       extra    = ( (more) && (more[0] != '\0') )
-                                      ? strlen(more) + 1u
-                                      : 0u;
+    size_t             extra    = 0u;
     const size_t       length   = (sizeof(digits) - 1u) + leveled;
-    char* const        text     = (char*)malloc(length + extra + 1u);
+    char*              text     = NULL;
 
     *_startup = NULL;
 
+    // PGOPTIONS, copied: it is not set, or it is, or no copy could be made
+    if (d_getenv_dup("PGOPTIONS", &more) == ENOMEM)
+    {
+        return D_POSTGRES_SQLSTATE_OUT_OF_MEMORY;
+    }
+
+    extra = ( (more) && (more[0] != '\0') )
+                ? strlen(more) + 1u
+                : 0u;
+    text  = (char*)malloc(length + extra + 1u);
+
     if (!text)
     {
+        free(more);
+
         return D_POSTGRES_SQLSTATE_OUT_OF_MEMORY;
     }
 
@@ -191,6 +205,7 @@ int d_internal_postgres_startup(
         memcpy(text + length + 1u, more, extra - 1u);
     }
 
+    free(more);
     text[length + extra] = '\0';
     *_startup            = text;
 

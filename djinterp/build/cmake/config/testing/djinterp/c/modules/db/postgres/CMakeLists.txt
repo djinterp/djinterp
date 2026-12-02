@@ -54,7 +54,7 @@ djinterp_add_test_executable(c_postgres_tests
         "${_tests_dir}/postgres_tests.c"
         ${_layer} ${_common} "${_dtest}"
     INCLUDES  "${_tests_dir}"
-    LIBRARIES PostgreSQL::PostgreSQL)
+    LIBRARIES PostgreSQL::PostgreSQL djinterp_c_filesys)
 
 # a server to test against: CI's run on a push leaves the suite out
 if (TEST c_postgres_tests)

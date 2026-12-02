@@ -63,7 +63,7 @@ djinterp_add_test_executable(c_mariadb_tests
         "${_tests_dir}/mariadb_tests.c"
         ${_layer} ${_common} "${_dtest}"
     INCLUDES  "${_tests_dir}"
-    LIBRARIES PkgConfig::DJINTERP_MARIADB)
+    LIBRARIES PkgConfig::DJINTERP_MARIADB djinterp_c_filesys)
 
 # a server to test against: CI's run on a push leaves the suite out
 if (TEST c_mariadb_tests)

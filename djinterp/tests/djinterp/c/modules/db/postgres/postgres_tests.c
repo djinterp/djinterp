@@ -35,7 +35,7 @@
 * path:      /tests/djinterp/c/modules/db/postgres/postgres_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 // _WIN32_WINNT
 //   knob (Windows'): Vista's API at least, for WSAPoll, where nothing asked
@@ -69,8 +69,9 @@
 #include <limits.h>  // INT_MAX
 #include <locale.h>  // setlocale, LC_NUMERIC
 #include <math.h>    // INFINITY, NAN, isinf, isnan
-#include <stdio.h>   // FILE, fclose, fgetc, fopen, fread, fwrite, snprintf
-#include <stdlib.h>  // getenv, setenv, strtoul
+#include <errno.h>   // ERANGE
+#include <stdio.h>   // FILE, fgetc, fread, fwrite, snprintf
+#include <stdlib.h>  // free, strtoul
 #include <string.h>  // memcmp, memset, strcmp, strlen, strncmp, strstr
 #include <time.h>    // time
 #if defined(_WIN32)
@@ -86,6 +87,9 @@
     #include <unistd.h>        // close
 #endif
 // djinterp
+#include "../../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy, d_getenv_dup, d_setenv
+#include "../../../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream, d_file_close_stream
+#include "../../../../../../inc/djinterp/c/filesys/file_ops.h"  // d_file_remove
 #include "../../../../../../inc/djinterp/c/modules/db/postgres/postgres.h"  // under test
 #include "../../../../../../inc/djinterp/env/db/postgres/env_postgres.h"  // libpq
 // re_std
@@ -107,6 +111,25 @@ static const char*           g_block = NULL;
 static struct dj_postgres_options g_options =
 {
     "127.0.0.1", "postgres", NULL, "postgres", 5432u, NULL
+};
+
+// dj_tests_postgres_copies
+//   struct: the environment's values that g_options points into, each one
+// d_getenv_dup's copy, freed when the suite ends.
+struct dj_tests_postgres_copies
+{
+    char* host;
+    char* user;
+    char* password;
+    char* database;
+    char* port;
+};
+
+// g_copies
+//   storage: the copies g_options points into while the suite runs.
+static struct dj_tests_postgres_copies g_copies =
+{
+    NULL, NULL, NULL, NULL, NULL
 };
 
 // g_run
@@ -502,37 +525,40 @@ d_tests_postgres_default_reads[][3] =
 
 /*
 d_tests_postgres_setting
-  An environment variable, or a default when it is unset or empty.
+  An environment variable, or a default when it is unset or empty. A value
+is copied into `*_copy`, which the suite keeps until it ends.
 */
 static
 const char* d_tests_postgres_setting(
     const char* _name,
+    char**      _copy,
     const char* _default
 )
 {
-    const char* const value = getenv(_name);
+    // a value that is set and not empty
+    if ( (d_getenv_dup(_name, _copy) == 0) &&
+         ((*_copy)[0] != '\0') )
+    {
+        return *_copy;
+    }
 
-    return ( (value) && (value[0] != '\0') ) ? value : _default;
+    free(*_copy);
+    *_copy = NULL;
+
+    return _default;
 }
 
 /*
-d_tests_postgres_open
-  A file opened as fopen opens it: through fopen_s under MSVC's runtime,
-which refuses fopen under /sdl. NULL when it will not open.
+d_tests_postgres_is_set
+  Whether an environment variable is set at all: asked for its value with no
+buffer, a variable that is set answers ERANGE, one that is not ENOENT.
 */
 static
-FILE* d_tests_postgres_open(
-    const char* _path,
-    const char* _mode
+bool d_tests_postgres_is_set(
+    const char* _name
 )
 {
-#if defined(_MSC_VER)
-    FILE* file = NULL;
-
-    return (fopen_s(&file, _path, _mode) == 0) ? file : NULL;
-#else
-    return fopen(_path, _mode);
-#endif  // _MSC_VER
+    return (d_getenv_copy(_name, NULL, 0u, NULL) == ERANGE);
 }
 
 /*
@@ -543,17 +569,52 @@ static
 void d_tests_postgres_configure(void)
 {
     g_options.host     = d_tests_postgres_setting(
-                             "DJINTERP_TEST_POSTGRES_HOST", "127.0.0.1");
+                             "DJINTERP_TEST_POSTGRES_HOST",
+                             &g_copies.host,
+                             "127.0.0.1");
     g_options.user     = d_tests_postgres_setting(
-                             "DJINTERP_TEST_POSTGRES_USER", "postgres");
+                             "DJINTERP_TEST_POSTGRES_USER",
+                             &g_copies.user,
+                             "postgres");
     g_options.password = d_tests_postgres_setting(
-                             "DJINTERP_TEST_POSTGRES_PASSWORD", NULL);
+                             "DJINTERP_TEST_POSTGRES_PASSWORD",
+                             &g_copies.password,
+                             NULL);
     g_options.database = d_tests_postgres_setting(
-                             "DJINTERP_TEST_POSTGRES_DATABASE", "postgres");
+                             "DJINTERP_TEST_POSTGRES_DATABASE",
+                             &g_copies.database,
+                             "postgres");
     g_options.port     = (unsigned)strtoul(
-        d_tests_postgres_setting("DJINTERP_TEST_POSTGRES_PORT", "5432"),
+        d_tests_postgres_setting("DJINTERP_TEST_POSTGRES_PORT",
+                                 &g_copies.port,
+                                 "5432"),
         NULL,
         10);
+
+    return;
+}
+
+/*
+d_tests_postgres_release
+  g_options back to its defaults, and the copies it pointed into freed.
+*/
+static
+void d_tests_postgres_release(void)
+{
+    g_options.host     = "127.0.0.1";
+    g_options.user     = "postgres";
+    g_options.password = NULL;
+    g_options.database = "postgres";
+    g_options.port     = 5432u;
+
+    free(g_copies.host);
+    free(g_copies.user);
+    free(g_copies.password);
+    free(g_copies.database);
+    free(g_copies.port);
+    memset(&g_copies,
+           0,
+           sizeof(g_copies));
 
     return;
 }
@@ -1759,8 +1820,8 @@ layer's encoding. Both are set for one connection, and unset after it.
 static
 void d_tests_postgres_environment_wins(void)
 {
-    (void)setenv("PGOPTIONS", "-c work_mem=7MB", 1);
-    (void)setenv("PGCLIENTENCODING", "LATIN1", 1);
+    (void)d_setenv("PGOPTIONS", "-c work_mem=7MB");
+    (void)d_setenv("PGCLIENTENCODING", "LATIN1");
 
     struct pg_conn* const db = d_tests_postgres_connect(NULL);
 
@@ -1773,8 +1834,8 @@ void d_tests_postgres_environment_wins(void)
                                                     "SHOW client_encoding",
                                                     "LATIN1"));
     d_postgres_close(db);
-    (void)unsetenv("PGOPTIONS");
-    (void)unsetenv("PGCLIENTENCODING");
+    (void)d_unsetenv("PGOPTIONS");
+    (void)d_unsetenv("PGCLIENTENCODING");
 
     return;
 }
@@ -1824,7 +1885,7 @@ void d_tests_postgres_connect_defaults(void)
                                                     "UTF8"));
     D_TESTS_POSTGRES_CHECK(
         d_tests_postgres_text_is(db, "SHOW client_min_messages", "warning"));
-    D_TESTS_POSTGRES_CHECK( (getenv("PGCONNECT_TIMEOUT")) ||
+    D_TESTS_POSTGRES_CHECK( (d_tests_postgres_is_set("PGCONNECT_TIMEOUT")) ||
                             (d_tests_postgres_conninfo_is(db,
                                                           "connect_timeout",
                                                           "10")) );
@@ -2074,11 +2135,11 @@ void d_tests_postgres_connect_with(void)
                                db,
                                "SELECT current_database()",
                                g_options.database));
-    D_TESTS_POSTGRES_CHECK( (getenv("PGAPPNAME")) ||
+    D_TESTS_POSTGRES_CHECK( (d_tests_postgres_is_set("PGAPPNAME")) ||
                             (d_tests_postgres_text_is(db,
                                                       "SHOW application_name",
                                                       "")) );
-    D_TESTS_POSTGRES_CHECK( (getenv("PGCLIENTENCODING")) ||
+    D_TESTS_POSTGRES_CHECK( (d_tests_postgres_is_set("PGCLIENTENCODING")) ||
                             (d_tests_postgres_text_is(db,
                                                       "SHOW client_encoding",
                                                       "UTF8")) );
@@ -2454,7 +2515,7 @@ void d_tests_postgres_connect_nonblocking(void)
     D_TESTS_POSTGRES_CHECK(reason == NULL);
     D_TESTS_POSTGRES_CHECK(pending.socket != D_DB_SOCKET_NONE);
     D_TESTS_POSTGRES_CHECK((pending.events & D_DB_WAIT_WRITE) != 0u);
-    D_TESTS_POSTGRES_CHECK( (getenv("PGCONNECT_TIMEOUT")) ||
+    D_TESTS_POSTGRES_CHECK( (d_tests_postgres_is_set("PGCONNECT_TIMEOUT")) ||
                             ( ((pending.events & D_DB_WAIT_TIMEOUT) != 0u) &&
                               (pending.timeout_ms > 0u)                    &&
                               (pending.timeout_ms <= 10000u)               &&
@@ -5270,18 +5331,18 @@ void d_tests_postgres_large_objects(void)
         bytes[i] = (unsigned char)((i * 7u) & 0xFFu);
     }
 
-    FILE* file = d_tests_postgres_open(in, "wb");
+    FILE* file = d_file_open_stream(in, "wb");
 
     D_TESTS_POSTGRES_CHECK( (file != NULL) &&
                             (fwrite(bytes, 1u, size, file) == size) &&
-                            (fclose(file) == 0) );
+                            (d_file_close_stream(file) == 0) );
 
     // in and out again, outside a transaction
     D_TESTS_POSTGRES_OK(db, d_postgres_lo_import(db, in, &oid));
     D_TESTS_POSTGRES_CHECK( (oid != 0u) &&
                             (PQtransactionStatus(db) == PQTRANS_IDLE) );
     D_TESTS_POSTGRES_OK(db, d_postgres_lo_export(db, oid, out));
-    file = d_tests_postgres_open(out, "rb");
+    file = d_file_open_stream(out, "rb");
     D_TESTS_POSTGRES_CHECK( (file != NULL) &&
                             (fread(back, 1u, size, file) == size) &&
                             (fgetc(file) == EOF) &&
@@ -5289,20 +5350,21 @@ void d_tests_postgres_large_objects(void)
 
     if (file)
     {
-        (void)fclose(file);
+        (void)d_file_close_stream(file);
     }
 
     // an empty file
-    file = d_tests_postgres_open(in, "wb");
-    D_TESTS_POSTGRES_CHECK( (file != NULL) && (fclose(file) == 0) );
+    file = d_file_open_stream(in, "wb");
+    D_TESTS_POSTGRES_CHECK( (file != NULL) &&
+                            (d_file_close_stream(file) == 0) );
     D_TESTS_POSTGRES_OK(db, d_postgres_lo_import(db, in, &empty));
     D_TESTS_POSTGRES_OK(db, d_postgres_lo_export(db, empty, out));
-    file = d_tests_postgres_open(out, "rb");
+    file = d_file_open_stream(out, "rb");
     D_TESTS_POSTGRES_CHECK( (file != NULL) && (fgetc(file) == EOF) );
 
     if (file)
     {
-        (void)fclose(file);
+        (void)d_file_close_stream(file);
     }
 
     // inside the caller's transaction, rolled back with it
@@ -5362,8 +5424,8 @@ void d_tests_postgres_large_objects(void)
 
     (void)d_postgres_exec(db, "SELECT lo_unlink(oid) FROM "
                               "pg_catalog.pg_largeobject_metadata");
-    (void)remove(in);
-    (void)remove(out);
+    (void)d_file_remove(in);
+    (void)d_file_remove(out);
     free(bytes);
     free(back);
     d_tests_postgres_end(db, schema);
@@ -10799,6 +10861,7 @@ void d_tests_postgres(
         (void)d_test_suite_note(_suite,
                                 "no server: set DJINTERP_TEST_POSTGRES_HOST, "
                                 "_PORT, _USER, _PASSWORD or _DATABASE");
+        d_tests_postgres_release();
         g_suite = NULL;
 
         return;
@@ -10819,6 +10882,7 @@ void d_tests_postgres(
         d_tests_postgres_all[i]();
     }
 
+    d_tests_postgres_release();
     g_suite = NULL;
 
     return;

@@ -71,7 +71,7 @@ djinterp_add_test_executable(c_mongodb_tests
         ${_layer} ${_common} "${_dtest}"
         "${DJINTERP_SRC_ROOT}/djinterp/c/sync/dmutex.c"
     INCLUDES  "${_tests_dir}"
-    LIBRARIES ${_client} Threads::Threads)
+    LIBRARIES ${_client} Threads::Threads djinterp_c_filesys)
 
 # a server to test against: CI's run on a push leaves the suite out
 if (TEST c_mongodb_tests)

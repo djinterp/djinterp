@@ -36,7 +36,7 @@
 * path:      /tests/unintegrated/cpp/db/mongodb/t_mongodb_core.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.10.28
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 // djinterp
 #include "../../../../../inc/djinterp/env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER
@@ -47,7 +47,7 @@
 
 // std
 #include <chrono>       // std::chrono::system_clock
-#include <cstdio>       // std::remove, std::fopen, std::fclose
+#include <cstdio>       // std::FILE, std::fwrite
 #include <memory>       // std::unique_ptr
 #include <optional>     // std::optional
 #include <string>       // std::string, std::to_string
@@ -55,6 +55,8 @@
 #include <utility>      // std::declval, std::move
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream, d_file_close_stream
+#include "../../../../../inc/djinterp/c/filesys/file_ops.h"   // d_file_remove
 #include "../../../../../inc/djinterp/cpp/modules/db/mongodb/mongodb.hpp"  // under
                                                                      // test
 #include "../../../../../inc/djinterp/cpp/modules/db/mongodb/mongodb_table.hpp"
@@ -1222,19 +1224,19 @@ void d_tests_mongodb_core_gridfs(
     // files of the client's
     const std::string in  = "t_mongodb_core_in.bin";
     const std::string out = "t_mongodb_core_out.bin";
-    std::FILE* const  file = std::fopen(in.c_str(), "wb");
+    std::FILE* const  file = d_file_open_stream(in.c_str(), "wb");
 
     if (file)
     {
         (void)std::fwrite("file", 1u, 4u, file);
-        (void)std::fclose(file);
+        (void)d_file_close_stream(file);
 
         const std::string from = _db.gridfs_upload_file("f.txt", in);
 
         _db.gridfs_download_file(from, out);
         D_TESTS_DB_CORE_CHECK(_db.gridfs_download(from).size() == 4u);
-        (void)std::remove(in.c_str());
-        (void)std::remove(out.c_str());
+        (void)d_file_remove(in.c_str());
+        (void)d_file_remove(out.c_str());
     }
 
     // deleting

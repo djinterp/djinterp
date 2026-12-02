@@ -48,4 +48,4 @@ djinterp_add_test_executable(c_sqlite_tests
         "${_tests_dir}/sqlite_tests.c"
         ${_layer} ${_common} "${_dtest}"
     INCLUDES  "${_tests_dir}"
-    LIBRARIES SQLite::SQLite3)
+    LIBRARIES SQLite::SQLite3 djinterp_c_filesys)

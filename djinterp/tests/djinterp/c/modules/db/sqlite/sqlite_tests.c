@@ -28,19 +28,22 @@
 * path:      /tests/djinterp/c/modules/db/sqlite/sqlite_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 #include "./sqlite_tests.h"  // corresponding header
 // std
 #include <limits.h>  // INT_MAX
 #include <math.h>    // NAN
-#include <stdio.h>   // FILE, fopen, fputs, remove, snprintf
-#include <stdlib.h>  // getenv
+#include <stdio.h>   // FILE, fputs, snprintf
+#include <stdlib.h>  // free
 #include <string.h>  // memcmp, memset, strchr, strcmp, strlen, strstr
 #if !defined(_WIN32)
     #include <unistd.h>  // symlink
 #endif  // !defined(_WIN32)
 // djinterp
+#include "../../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_dup
+#include "../../../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream, d_file_close_stream
+#include "../../../../../../inc/djinterp/c/filesys/file_ops.h"  // d_file_remove
 #include "../../../../../../inc/djinterp/c/modules/db/sqlite/sqlite.h"  // unit under test
 // sqlite
 #include <sqlite3.h>  // SQLITE_* result codes, sqlite3_exec for setup
@@ -249,12 +252,12 @@ bool d_tests_sqlite_exists(
     const char* _path
 )
 {
-    FILE* const file = fopen(_path, "rb");
+    FILE* const file = d_file_open_stream(_path, "rb");
 
     // closing what was opened
     if (file)
     {
-        (void)fclose(file);
+        (void)d_file_close_stream(file);
     }
 
     return (file != NULL);
@@ -270,13 +273,13 @@ void d_tests_sqlite_write_file(
     const char* _text
 )
 {
-    FILE* const file = fopen(_path, "wb");
+    FILE* const file = d_file_open_stream(_path, "wb");
 
     // write only to a file that opened
     if (file)
     {
         (void)fputs(_text, file);
-        (void)fclose(file);
+        (void)d_file_close_stream(file);
     }
 
     return;
@@ -298,7 +301,7 @@ void d_tests_sqlite_remove_all(
     for (size_t i = 0u; i < (sizeof(suffixes) / sizeof(*suffixes)); ++i)
     {
         (void)snprintf(buffer, sizeof(buffer), "%s%s", _path, suffixes[i]);
-        (void)remove(buffer);
+        (void)d_file_remove(buffer);
     }
 
     return;
@@ -1328,7 +1331,7 @@ void d_tests_sqlite_opening_with(void)
     d_tests_sqlite_path(path, sizeof(path), "t_sqlite_with.db");
     d_tests_sqlite_path(linked, sizeof(linked), "t_sqlite_with_link.db");
     d_tests_sqlite_remove_all(path);
-    (void)remove(linked);
+    (void)d_file_remove(linked);
 
     // a missing file without CREATE, then made with it, defaults applied
     other = (sqlite3*)&timeout;
@@ -1399,7 +1402,7 @@ void d_tests_sqlite_opening_with(void)
         D_TESTS_SQLITE_CHECK(d_sqlite_open_with(linked, rwc, NULL, &db) ==
                              SQLITE_OK);
         D_TESTS_SQLITE_CHECK(d_sqlite_close(db) == SQLITE_OK);
-        (void)remove(linked);
+        (void)d_file_remove(linked);
 #endif  // !defined(_WIN32)
     }
     else
@@ -1572,11 +1575,13 @@ d_tests_sqlite_extensions
 static
 void d_tests_sqlite_extensions(void)
 {
-    const char* const extension = getenv("DJINTERP_TEST_SQLITE_EXTENSION");
+    char*             extension = NULL;
     const bool        separate  = d_tests_sqlite_at_least(3, 13, 0);
     char*             message   = NULL;
     sqlite3*          db        = NULL;
 
+    // the test extension's path, where one was built
+    (void)d_getenv_dup("DJINTERP_TEST_SQLITE_EXTENSION", &extension);
     d_tests_sqlite_start("sqlite_connection", "extensions");
     (void)d_test_suite_note(g_suite,
                             "%s",
@@ -1638,6 +1643,8 @@ void d_tests_sqlite_extensions(void)
          (extension[0] == '\0')                               ||
          (!d_sqlite_supports(D_SQLITE_FEATURE_LOAD_EXTENSION)) )
     {
+        free(extension);
+
         return;
     }
 
@@ -1707,6 +1714,7 @@ void d_tests_sqlite_extensions(void)
     }
 
     D_TESTS_SQLITE_CHECK(d_sqlite_close(db) == SQLITE_OK);
+    free(extension);
 
     return;
 }
@@ -5316,15 +5324,15 @@ void d_tests_sqlite(
     struct dj_test_suite* _suite
 )
 {
-    const size_t      count     = sizeof(d_tests_sqlite_all) /
-                                  sizeof(d_tests_sqlite_all[0]);
-    const char* const directory = getenv("DJINTERP_TEST_SQLITE_DIRECTORY");
+    const size_t count     = sizeof(d_tests_sqlite_all) /
+                             sizeof(d_tests_sqlite_all[0]);
+    char*        directory = NULL;
 
     g_suite = _suite;
     g_block = NULL;
 
-    // the directory for the files the tests make
-    if ( (directory) &&
+    // the directory for the files the tests make, copied for the run
+    if ( (d_getenv_dup("DJINTERP_TEST_SQLITE_DIRECTORY", &directory) == 0) &&
          (directory[0] != '\0') )
     {
         g_directory = directory;
@@ -5341,6 +5349,8 @@ void d_tests_sqlite(
         d_tests_sqlite_all[i]();
     }
 
+    g_directory = ".";
+    free(directory);
     g_suite = NULL;
 
     return;
