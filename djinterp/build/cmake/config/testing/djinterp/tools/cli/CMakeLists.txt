@@ -112,7 +112,11 @@ option(DJINTERP_CLI_SANITIZE
 # where the suites are, and DTest's C face, which runs them
 set(_tests "${DJINTERP_CLI_ROOT}/tests/djinterp/tools/cli")
 set(_parser_tests "${DJINTERP_CLI_ROOT}/tests/djinterp/c/modules/parse/cli/arg_parser")
-set(_dtest "${DJINTERP_CLI_ROOT}/src/djinterp/c/modules/test/test_suite.c")
+set(_dtest "${DJINTERP_CLI_ROOT}/src/djinterp/c/modules/test/test_suite.c"
+           "${DJINTERP_CLI_ROOT}/src/djinterp/c/util/ostream/ostream.c"
+           "${DJINTERP_CLI_ROOT}/src/djinterp/c/text/ostream_format.c"
+           "${DJINTERP_CLI_ROOT}/src/djinterp/c/memory/mem_source.c"
+           "${DJINTERP_CLI_ROOT}/src/djinterp/c/memory/mem_common.c")
 
 
 #------------------------------------------------------------------------------

@@ -88,6 +88,10 @@ add_library(${_c_target} OBJECT
     ${_core}
     "${_parse}/diagnostic.c"
     "${_parse}/storage.c"
+    "${_root}/src/djinterp/c/util/ostream/ostream.c"
+    "${_root}/src/djinterp/c/text/ostream_format.c"
+    "${_root}/src/djinterp/c/memory/mem_source.c"
+    "${_root}/src/djinterp/c/memory/mem_common.c"
     "${_root}/src/djinterp/c/modules/test/test_suite.c")
 set_target_properties(${_c_target} PROPERTIES
     C_STANDARD          99
