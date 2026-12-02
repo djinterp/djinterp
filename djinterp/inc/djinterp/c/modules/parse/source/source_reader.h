@@ -21,7 +21,7 @@
 * path:      /inc/djinterp/c/modules/parse/source/source_reader.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 /*
@@ -133,9 +133,10 @@ struct dj_reader
 
 // 2.1    Source lifetime
 //------------------------------------------------------------------------------
-// A source borrows; there is nothing to free.  d_source_init skips a UTF-8
-// byte-order mark if one is present, so offset zero is the first byte of
-// content rather than the first byte of the file, and reports whether it did.
+// A source borrows; there is nothing to free.  d_source_init binds the bytes
+// as they are; d_source_skip_bom then moves past a UTF-8 byte-order mark if
+// one is present, so offset zero is the first byte of content rather than
+// the first byte of the file, and reports whether it did.
 void d_source_init(
     struct dj_source* _out_source,
     const char*       _text,

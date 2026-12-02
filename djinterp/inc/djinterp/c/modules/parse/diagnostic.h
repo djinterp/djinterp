@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/c/modules/parse/diagnostic.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 /*
@@ -77,8 +77,9 @@ TABLE OF CONTENTS
               c. D_PARSE_DIAG_DOMAIN_PROGRAM
               d. D_PARSE_DIAG_DOMAIN_LEX
               e. D_PARSE_DIAG_DOMAIN_EXPR
-              f. D_PARSE_DIAG_DOMAIN_PARSEGEN
-              g. D_PARSE_DIAG_DOMAIN_USER
+              f. D_PARSE_DIAG_DOMAIN_JSON
+              g. D_PARSE_DIAG_DOMAIN_PARSEGEN
+              h. D_PARSE_DIAG_DOMAIN_USER
     3.  Core codes
          1.  dj_parse_diag_code
          2.  D_PARSE_CORE_CODES
@@ -192,6 +193,10 @@ enum dj_parse_severity
 //   constant: diagnostics emitted by expression core v2 (expr/signature.h,
 // expr/parse.h). Codes are enum dj_parse_expr_diag.
 #define D_PARSE_DIAG_DOMAIN_EXPR        4u
+// D_PARSE_DIAG_DOMAIN_JSON
+//   constant: diagnostics emitted by the JSON reader and its tree
+// (json/json.h, json/json_tree.h). Codes are enum dj_parse_json_diag.
+#define D_PARSE_DIAG_DOMAIN_JSON        5u
 // D_PARSE_DIAG_DOMAIN_PARSEGEN
 //   constant: the first domain reserved for the generator subsystem. parsegen
 // numbers its frontends, families, passes, and backends upward from here.

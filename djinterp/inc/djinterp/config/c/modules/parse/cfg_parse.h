@@ -34,6 +34,10 @@
 *                                 D_CFG_PARSE_EXPR_MAX_ERRORS /
 *                                 D_CFG_PARSE_EXPR_ERROR_ORDER
 *           parse/c/settings.h -> D_INTERNAL_PARSE_SETTINGS
+*           parse/c/json/...     -> D_INTERNAL_PARSE_JSON_HEAP /
+*                                 D_CFG_PARSE_JSON_DEPTH_MAX /
+*                                 D_PARSE_JSON_TREE_DEFAULT_NODES /
+*                                 D_PARSE_JSON_TREE_DEFAULT_TEXT
 *           the parse sources  -> D_INTERNAL_PARSE_HEAP
 *           parse/cpp/parsers/ -> D_INTERNAL_PARSE_LIBCLANG
 * requires: cfg_common.h (helpers, and the testing preset it applies);
@@ -60,7 +64,7 @@
 * path:      /inc/djinterp/config/c/modules/parse/cfg_parse.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 /*
@@ -76,6 +80,7 @@ TABLE OF CONTENTS
          3.  D_CFG_PARSE_POOL_HEAP
          4.  D_CFG_PARSE_PROGRAM_HEAP
          5.  D_CFG_PARSE_EXPR_HEAP
+         6.  D_CFG_PARSE_JSON_HEAP
     3.  Optional facilities
          1.  D_CFG_PARSE_DIAG_FORMAT
          2.  D_CFG_PARSE_MACHINE_TRACE
@@ -106,6 +111,10 @@ TABLE OF CONTENTS
          1.  D_CFG_PARSE_EXPR_MAX_DEPTH
          2.  D_CFG_PARSE_EXPR_MAX_ERRORS
          3.  D_CFG_PARSE_EXPR_ERROR_ORDER
+    5.  The JSON reader
+         1.  D_CFG_PARSE_JSON_DEPTH_MAX
+         2.  D_PARSE_JSON_TREE_DEFAULT_NODES
+         3.  D_PARSE_JSON_TREE_DEFAULT_TEXT
 3.  DERIVED VALUES
     --------------
     1.  Effective gates
@@ -124,6 +133,7 @@ TABLE OF CONTENTS
          13. D_INTERNAL_PARSE_DIAG_TEXT
          14. D_INTERNAL_PARSE_DIAG_FACTS
          15. D_INTERNAL_PARSE_LOG
+         16. D_INTERNAL_PARSE_JSON_HEAP
     2.  Aggregate consequences
          1.  D_INTERNAL_PARSE_HEAP
 */
@@ -215,6 +225,19 @@ TABLE OF CONTENTS
 #       define D_CFG_PARSE_EXPR_HEAP        D_CFG_PARSE_ALL
 #   else
 #       define D_CFG_PARSE_EXPR_HEAP        1
+#   endif
+#endif
+
+// 1.2.6
+// D_CFG_PARSE_JSON_HEAP
+//   brief: 1 compiles the JSON tree's heap form, whose storage grows as a text
+// is read into it; 0 leaves only caller-supplied fixed storage. The reader
+// itself never allocates. Default 1.
+#ifndef D_CFG_PARSE_JSON_HEAP
+#   if defined(D_CFG_PARSE_ALL)
+#       define D_CFG_PARSE_JSON_HEAP        D_CFG_PARSE_ALL
+#   else
+#       define D_CFG_PARSE_JSON_HEAP        1
 #   endif
 #endif
 
@@ -399,6 +422,9 @@ TABLE OF CONTENTS
 #if !D_CFG_IS_BOOL(D_CFG_PARSE_EXPR_HEAP)
 #   error "D_CFG_PARSE_EXPR_HEAP must be 0 or 1"
 #endif
+#if !D_CFG_IS_BOOL(D_CFG_PARSE_JSON_HEAP)
+#   error "D_CFG_PARSE_JSON_HEAP must be 0 or 1"
+#endif
 #if !D_CFG_IS_BOOL(D_CFG_PARSE_EXPR_RENDER)
 #   error "D_CFG_PARSE_EXPR_RENDER must be 0 or 1"
 #endif
@@ -556,6 +582,36 @@ TABLE OF CONTENTS
 #if ( (D_CFG_PARSE_EXPR_MAX_DEPTH > 65535) &&                                  \
       (D_CFG_PARSE_EXPR_MAX_DEPTH != 0xFFFFFFFF) )
 #   error "D_CFG_PARSE_EXPR_MAX_DEPTH must be at most 65535, or 0xFFFFFFFF"
+#endif
+
+// 2.5    The JSON reader
+//------------------------------------------------------------------------------
+// 2.5.1
+// D_CFG_PARSE_JSON_DEPTH_MAX
+//   brief: the most objects and arrays a JSON text may have open at once. A
+// reader keeps a bit for each, so the knob sizes the reader; a reader's own
+// limit, d_parse_json_reader_depth, may be lower. RFC 8259 lets a reader set
+// one. 1 to 65535; default 512.
+#ifndef D_CFG_PARSE_JSON_DEPTH_MAX
+#   define D_CFG_PARSE_JSON_DEPTH_MAX       512
+#endif
+#if ( (D_CFG_PARSE_JSON_DEPTH_MAX < 1) ||                                      \
+      (D_CFG_PARSE_JSON_DEPTH_MAX > 65535) )
+#   error "D_CFG_PARSE_JSON_DEPTH_MAX must be 1 to 65535"
+#endif
+
+// 2.5.2
+// D_PARSE_JSON_TREE_DEFAULT_NODES
+//   brief: the nodes a heap JSON tree first holds, before it grows.
+#ifndef D_PARSE_JSON_TREE_DEFAULT_NODES
+#   define D_PARSE_JSON_TREE_DEFAULT_NODES  64
+#endif
+
+// 2.5.3
+// D_PARSE_JSON_TREE_DEFAULT_TEXT
+//   brief: the bytes of text a heap JSON tree first holds, before it grows.
+#ifndef D_PARSE_JSON_TREE_DEFAULT_TEXT
+#   define D_PARSE_JSON_TREE_DEFAULT_TEXT   1024
 #endif
 
 
@@ -730,6 +786,16 @@ TABLE OF CONTENTS
 #   define D_INTERNAL_PARSE_LOG             0
 #endif
 
+// 3.1.16
+// D_INTERNAL_PARSE_JSON_HEAP
+//   brief: 1 when the JSON tree may allocate. Computed from
+// D_CFG_PARSE_JSON_HEAP; read by json/json_tree.h and json_tree.c.
+#if D_CFG_IS_ON(D_CFG_PARSE_JSON_HEAP)
+#   define D_INTERNAL_PARSE_JSON_HEAP       1
+#else
+#   define D_INTERNAL_PARSE_JSON_HEAP       0
+#endif
+
 // 3.2    Aggregate consequences
 //------------------------------------------------------------------------------
 // 3.2.1
@@ -742,7 +808,8 @@ TABLE OF CONTENTS
       (D_INTERNAL_PARSE_OP_SET_HEAP == 1)  ||                                 \
       (D_INTERNAL_PARSE_POOL_HEAP == 1)    ||                                 \
       (D_INTERNAL_PARSE_PROGRAM_HEAP == 1) ||                                 \
-      (D_INTERNAL_PARSE_EXPR_HEAP == 1) )
+      (D_INTERNAL_PARSE_EXPR_HEAP == 1)    ||                                 \
+      (D_INTERNAL_PARSE_JSON_HEAP == 1) )
 #   define D_INTERNAL_PARSE_HEAP            1
 #else
 #   define D_INTERNAL_PARSE_HEAP            0

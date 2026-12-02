@@ -1,0 +1,1191 @@
+{
+  "format": "djinterp.help/1.0",
+  "program": "djinterp",
+  "version": "0.8.0-dev",
+  "command": {
+    "name": "set",
+    "path": "djinterp set",
+    "summary": "write settings to the user's settings file",
+    "options": [
+      {
+        "names": [
+          "-h",
+          "--help"
+        ],
+        "summary": "display this help and exit",
+        "required": false,
+        "standard": true
+      }
+    ],
+    "arguments": [
+      {
+        "name": "SETTING",
+        "summary": "NAME=VALUE: a setting's full name, and its value",
+        "min": 1,
+        "max": null,
+        "required": true
+      }
+    ],
+    "commands": []
+  },
+  "settings": [
+    {
+      "name": "plugin_path",
+      "kind": "text",
+      "default": null,
+      "summary": "the directories a command's module is looked for in first, separated as PATH separates them",
+      "env": [
+        "DJINTERP_PLUGIN_PATH"
+      ]
+    },
+    {
+      "name": "parse.expr_max_depth",
+      "djin": "parse",
+      "kind": "int",
+      "default": 1000,
+      "knob": "D_CFG_PARSE_EXPR_MAX_DEPTH",
+      "summary": "the depth guard: 1 to 65535, or unbounded",
+      "names": [
+        {
+          "name": "unbounded",
+          "value": 4294967295
+        }
+      ],
+      "min": 1,
+      "max": 65535,
+      "env": [
+        "DJINTERP_PARSE_EXPR_MAX_DEPTH"
+      ]
+    },
+    {
+      "name": "parse.expr_max_errors",
+      "djin": "parse",
+      "kind": "int",
+      "default": 16,
+      "knob": "D_CFG_PARSE_EXPR_MAX_ERRORS",
+      "summary": "errors before a parse stops: 1 to 65535",
+      "min": 1,
+      "max": 65535,
+      "env": [
+        "DJINTERP_PARSE_EXPR_MAX_ERRORS"
+      ]
+    },
+    {
+      "name": "parse.expr_error_order",
+      "djin": "parse",
+      "kind": "choice",
+      "default": "leftmost",
+      "knob": "D_CFG_PARSE_EXPR_ERROR_ORDER",
+      "summary": "which error is the error: leftmost or structure_first",
+      "choices": [
+        "leftmost",
+        "structure_first"
+      ],
+      "env": [
+        "DJINTERP_PARSE_EXPR_ERROR_ORDER"
+      ]
+    },
+    {
+      "name": "desc.ring",
+      "djin": "desc",
+      "kind": "choice",
+      "default": "line",
+      "knob": "D_CFG_DESC_RING",
+      "summary": "how much a description says: name, line, sentence or detailed",
+      "choices": [
+        "name",
+        "line",
+        "sentence",
+        "detailed"
+      ],
+      "env": [
+        "DJINTERP_DESC_RING"
+      ]
+    },
+    {
+      "name": "desc.layers",
+      "djin": "desc",
+      "kind": "flags",
+      "default": [
+        "all"
+      ],
+      "knob": "D_CFG_DESC_LAYERS",
+      "summary": "the layers a description shows",
+      "choices": [
+        "none",
+        "identity",
+        "type",
+        "state",
+        "intent",
+        "policy",
+        "health",
+        "provenance",
+        "contents",
+        "cost",
+        "all"
+      ],
+      "env": [
+        "DJINTERP_DESC_LAYERS"
+      ]
+    },
+    {
+      "name": "desc.style",
+      "djin": "desc",
+      "kind": "choice",
+      "default": "units",
+      "knob": "D_CFG_DESC_STYLE",
+      "summary": "how describe writes: units (prose) or facts",
+      "choices": [
+        "units",
+        "facts"
+      ],
+      "env": [
+        "DJINTERP_DESC_STYLE"
+      ]
+    },
+    {
+      "name": "desc.form",
+      "djin": "desc",
+      "kind": "choice",
+      "default": "facts",
+      "knob": "D_CFG_DESC_FORM",
+      "summary": "the describer run when there are both: facts or text",
+      "choices": [
+        "facts",
+        "text"
+      ],
+      "env": [
+        "DJINTERP_DESC_FORM"
+      ]
+    },
+    {
+      "name": "desc.format",
+      "djin": "desc",
+      "kind": "choice",
+      "default": "text",
+      "knob": "D_CFG_DESC_FORMAT",
+      "summary": "the machine facts are written by: text or json",
+      "choices": [
+        "text",
+        "json"
+      ],
+      "env": [
+        "DJINTERP_DESC_FORMAT"
+      ]
+    },
+    {
+      "name": "desc.text",
+      "djin": "desc",
+      "kind": "choice",
+      "default": "report",
+      "knob": "D_CFG_DESC_TEXT_PRESET",
+      "summary": "the text machine's preset: report or line",
+      "choices": [
+        "report",
+        "line"
+      ],
+      "env": [
+        "DJINTERP_DESC_TEXT"
+      ]
+    },
+    {
+      "name": "desc.json_integers",
+      "djin": "desc",
+      "kind": "choice",
+      "default": "number",
+      "knob": "D_CFG_DESC_JSON_INTEGERS",
+      "summary": "integers in describe's JSON: number or string",
+      "choices": [
+        "number",
+        "string"
+      ],
+      "env": [
+        "DJINTERP_DESC_JSON_INTEGERS"
+      ]
+    },
+    {
+      "name": "desc.json_nonfinite",
+      "djin": "desc",
+      "kind": "choice",
+      "default": "null",
+      "knob": "D_CFG_DESC_JSON_NONFINITE",
+      "summary": "NaN and infinities in describe's JSON: null or string",
+      "choices": [
+        "null",
+        "string"
+      ],
+      "env": [
+        "DJINTERP_DESC_JSON_NONFINITE"
+      ]
+    },
+    {
+      "name": "env_printer.style",
+      "djin": "env_printer",
+      "kind": "choice",
+      "default": "text",
+      "knob": "D_CFG_ENV_PRINTER_STYLE",
+      "summary": "the preset a template that is not set comes from",
+      "choices": [
+        "text",
+        "json",
+        "markdown",
+        "csv",
+        "keyvalue"
+      ],
+      "env": [
+        "DJINTERP_ENV_PRINTER_STYLE"
+      ]
+    },
+    {
+      "name": "env_printer.sections",
+      "djin": "env_printer",
+      "kind": "flags",
+      "default": [
+        "core"
+      ],
+      "knob": "D_CFG_ENV_PRINTER_SECTIONS",
+      "summary": "the sections shown",
+      "choices": [
+        "none",
+        "language",
+        "compiler",
+        "os",
+        "architecture",
+        "posix",
+        "preprocessor_limits",
+        "build",
+        "c_runtime",
+        "cpp_summary",
+        "cpp_features",
+        "core",
+        "cpp",
+        "all"
+      ],
+      "env": [
+        "DJINTERP_ENV_PRINTER_SECTIONS"
+      ]
+    },
+    {
+      "name": "env_printer.select",
+      "djin": "env_printer",
+      "kind": "text",
+      "default": null,
+      "summary": "rules over section.name paths, [+|-]glob, the last that matches deciding",
+      "env": [
+        "DJINTERP_ENV_PRINTER_SELECT"
+      ]
+    },
+    {
+      "name": "env_printer.features",
+      "djin": "env_printer",
+      "kind": "choice",
+      "default": "all",
+      "summary": "the C++ features shown",
+      "choices": [
+        "all",
+        "supported",
+        "unsupported"
+      ],
+      "env": [
+        "DJINTERP_ENV_PRINTER_FEATURES"
+      ]
+    },
+    {
+      "name": "env_printer.title",
+      "djin": "env_printer",
+      "kind": "text",
+      "default": "djinterp environment",
+      "summary": "the report's title",
+      "env": [
+        "DJINTERP_ENV_PRINTER_TITLE"
+      ]
+    },
+    {
+      "name": "env_printer.show_title",
+      "djin": "env_printer",
+      "kind": "bool",
+      "default": true,
+      "summary": "whether the title is shown",
+      "env": [
+        "DJINTERP_ENV_PRINTER_SHOW_TITLE"
+      ]
+    },
+    {
+      "name": "env_printer.show_standards",
+      "djin": "env_printer",
+      "kind": "bool",
+      "default": true,
+      "summary": "whether a feature's standard is shown",
+      "env": [
+        "DJINTERP_ENV_PRINTER_SHOW_STANDARDS"
+      ]
+    },
+    {
+      "name": "env_printer.show_descriptions",
+      "djin": "env_printer",
+      "kind": "bool",
+      "default": true,
+      "summary": "whether a feature's description is shown",
+      "env": [
+        "DJINTERP_ENV_PRINTER_SHOW_DESCRIPTIONS"
+      ]
+    },
+    {
+      "name": "env_printer.key_width",
+      "djin": "env_printer",
+      "kind": "int",
+      "default": 0,
+      "summary": "an entry's label column; 0 fits the section's longest",
+      "min": 0,
+      "max": 255,
+      "env": [
+        "DJINTERP_ENV_PRINTER_KEY_WIDTH"
+      ]
+    },
+    {
+      "name": "env_printer.name_width",
+      "djin": "env_printer",
+      "kind": "int",
+      "default": 0,
+      "summary": "a feature's name column; 0 fits the longest",
+      "min": 0,
+      "max": 255,
+      "env": [
+        "DJINTERP_ENV_PRINTER_NAME_WIDTH"
+      ]
+    },
+    {
+      "name": "env_printer.prefix",
+      "djin": "env_printer",
+      "kind": "text",
+      "default": "",
+      "summary": "written at the start of every line",
+      "env": [
+        "DJINTERP_ENV_PRINTER_PREFIX"
+      ]
+    },
+    {
+      "name": "env_printer.true_text",
+      "djin": "env_printer",
+      "kind": "text",
+      "default": "yes",
+      "summary": "how the text styles write true",
+      "env": [
+        "DJINTERP_ENV_PRINTER_TRUE_TEXT"
+      ]
+    },
+    {
+      "name": "env_printer.false_text",
+      "djin": "env_printer",
+      "kind": "text",
+      "default": "no",
+      "summary": "how the text styles write false",
+      "env": [
+        "DJINTERP_ENV_PRINTER_FALSE_TEXT"
+      ]
+    },
+    {
+      "name": "env_printer.report_begin",
+      "djin": "env_printer",
+      "kind": "text",
+      "default": null,
+      "summary": "template: the report's start; unset: the style's",
+      "env": [
+        "DJINTERP_ENV_PRINTER_REPORT_BEGIN"
+      ]
+    },
+    {
+      "name": "env_printer.report_end",
+      "djin": "env_printer",
+      "kind": "text",
+      "default": null,
+      "summary": "template: the report's end; unset: the style's",
+      "env": [
+        "DJINTERP_ENV_PRINTER_REPORT_END"
+      ]
+    },
+    {
+      "name": "env_printer.section_begin",
+      "djin": "env_printer",
+      "kind": "text",
+      "default": null,
+      "summary": "template: a section's start; unset: the style's",
+      "env": [
+        "DJINTERP_ENV_PRINTER_SECTION_BEGIN"
+      ]
+    },
+    {
+      "name": "env_printer.section_end",
+      "djin": "env_printer",
+      "kind": "text",
+      "default": null,
+      "summary": "template: a section's end; unset: the style's",
+      "env": [
+        "DJINTERP_ENV_PRINTER_SECTION_END"
+      ]
+    },
+    {
+      "name": "env_printer.section_separator",
+      "djin": "env_printer",
+      "kind": "text",
+      "default": null,
+      "summary": "template: between sections; unset: the style's",
+      "env": [
+        "DJINTERP_ENV_PRINTER_SECTION_SEPARATOR"
+      ]
+    },
+    {
+      "name": "env_printer.entry",
+      "djin": "env_printer",
+      "kind": "text",
+      "default": null,
+      "summary": "template: an entry; unset: the style's",
+      "env": [
+        "DJINTERP_ENV_PRINTER_ENTRY"
+      ]
+    },
+    {
+      "name": "env_printer.feature",
+      "djin": "env_printer",
+      "kind": "text",
+      "default": null,
+      "summary": "template: a C++ feature; unset: the style's",
+      "env": [
+        "DJINTERP_ENV_PRINTER_FEATURE"
+      ]
+    },
+    {
+      "name": "env_printer.note",
+      "djin": "env_printer",
+      "kind": "text",
+      "default": null,
+      "summary": "template: a section's note; unset: the style's",
+      "env": [
+        "DJINTERP_ENV_PRINTER_NOTE"
+      ]
+    },
+    {
+      "name": "env_printer.item_separator",
+      "djin": "env_printer",
+      "kind": "text",
+      "default": null,
+      "summary": "template: between items; unset: the style's",
+      "env": [
+        "DJINTERP_ENV_PRINTER_ITEM_SEPARATOR"
+      ]
+    },
+    {
+      "name": "log.level",
+      "djin": "log",
+      "kind": "int",
+      "default": 9,
+      "knob": "D_CFG_LOG_LEVEL",
+      "summary": "the threshold: a level's name or a severity, 1 to 24",
+      "names": [
+        {
+          "name": "trace",
+          "value": 1
+        },
+        {
+          "name": "debug",
+          "value": 5
+        },
+        {
+          "name": "info",
+          "value": 9
+        },
+        {
+          "name": "notice",
+          "value": 10
+        },
+        {
+          "name": "warning",
+          "value": 13
+        },
+        {
+          "name": "error",
+          "value": 17
+        },
+        {
+          "name": "fatal",
+          "value": 21
+        }
+      ],
+      "min": 1,
+      "max": 24,
+      "env": [
+        "DJINTERP_LOG_LEVEL"
+      ]
+    },
+    {
+      "name": "log.levels",
+      "djin": "log",
+      "kind": "text",
+      "default": null,
+      "summary": "levels added, name=severity joined by ','",
+      "env": [
+        "DJINTERP_LOG_LEVELS"
+      ]
+    },
+    {
+      "name": "log.format",
+      "djin": "log",
+      "kind": "choice",
+      "default": "text",
+      "knob": "D_CFG_LOG_FORMAT",
+      "summary": "the writer: text, json or otlp",
+      "choices": [
+        "text",
+        "json",
+        "otlp"
+      ],
+      "env": [
+        "DJINTERP_LOG_FORMAT"
+      ]
+    },
+    {
+      "name": "log.destination",
+      "djin": "log",
+      "kind": "text",
+      "default": "stderr",
+      "summary": "where records go: stderr, none, or a file's path",
+      "env": [
+        "DJINTERP_LOG_DESTINATION"
+      ]
+    },
+    {
+      "name": "log.code_style",
+      "djin": "log",
+      "kind": "choice",
+      "default": "name",
+      "knob": "D_CFG_LOG_CODE_STYLE",
+      "summary": "a code in text: name, number or both",
+      "choices": [
+        "name",
+        "number",
+        "both"
+      ],
+      "env": [
+        "DJINTERP_LOG_CODE_STYLE"
+      ]
+    },
+    {
+      "name": "log.facts_max",
+      "djin": "log",
+      "kind": "int",
+      "default": 32,
+      "knob": "D_CFG_LOG_FACTS_MAX",
+      "summary": "the facts a record keeps",
+      "min": 0,
+      "max": 32,
+      "env": [
+        "DJINTERP_LOG_FACTS_MAX"
+      ]
+    },
+    {
+      "name": "log.depth_max",
+      "djin": "log",
+      "kind": "int",
+      "default": 4,
+      "knob": "D_CFG_LOG_DEPTH_MAX",
+      "summary": "the deepest a record's facts nest",
+      "min": 0,
+      "max": 4,
+      "env": [
+        "DJINTERP_LOG_DEPTH_MAX"
+      ]
+    },
+    {
+      "name": "log.nesting",
+      "djin": "log",
+      "kind": "choice",
+      "default": "nested",
+      "knob": "D_CFG_LOG_NESTING",
+      "summary": "nested facts in JSON: nested or dotted",
+      "choices": [
+        "nested",
+        "dotted"
+      ],
+      "env": [
+        "DJINTERP_LOG_NESTING"
+      ]
+    },
+    {
+      "name": "log.grade_ok",
+      "djin": "log",
+      "kind": "int",
+      "default": 5,
+      "knob": "D_CFG_LOG_GRADE_LEVEL(0)",
+      "summary": "this grade's level: a level's name or a severity",
+      "names": [
+        {
+          "name": "trace",
+          "value": 1
+        },
+        {
+          "name": "debug",
+          "value": 5
+        },
+        {
+          "name": "info",
+          "value": 9
+        },
+        {
+          "name": "notice",
+          "value": 10
+        },
+        {
+          "name": "warning",
+          "value": 13
+        },
+        {
+          "name": "error",
+          "value": 17
+        },
+        {
+          "name": "fatal",
+          "value": 21
+        }
+      ],
+      "min": 1,
+      "max": 24,
+      "env": [
+        "DJINTERP_LOG_GRADE_OK"
+      ]
+    },
+    {
+      "name": "log.grade_note",
+      "djin": "log",
+      "kind": "int",
+      "default": 9,
+      "knob": "D_CFG_LOG_GRADE_LEVEL(1)",
+      "summary": "this grade's level: a level's name or a severity",
+      "names": [
+        {
+          "name": "trace",
+          "value": 1
+        },
+        {
+          "name": "debug",
+          "value": 5
+        },
+        {
+          "name": "info",
+          "value": 9
+        },
+        {
+          "name": "notice",
+          "value": 10
+        },
+        {
+          "name": "warning",
+          "value": 13
+        },
+        {
+          "name": "error",
+          "value": 17
+        },
+        {
+          "name": "fatal",
+          "value": 21
+        }
+      ],
+      "min": 1,
+      "max": 24,
+      "env": [
+        "DJINTERP_LOG_GRADE_NOTE"
+      ]
+    },
+    {
+      "name": "log.grade_caveat",
+      "djin": "log",
+      "kind": "int",
+      "default": 10,
+      "knob": "D_CFG_LOG_GRADE_LEVEL(2)",
+      "summary": "this grade's level: a level's name or a severity",
+      "names": [
+        {
+          "name": "trace",
+          "value": 1
+        },
+        {
+          "name": "debug",
+          "value": 5
+        },
+        {
+          "name": "info",
+          "value": 9
+        },
+        {
+          "name": "notice",
+          "value": 10
+        },
+        {
+          "name": "warning",
+          "value": 13
+        },
+        {
+          "name": "error",
+          "value": 17
+        },
+        {
+          "name": "fatal",
+          "value": 21
+        }
+      ],
+      "min": 1,
+      "max": 24,
+      "env": [
+        "DJINTERP_LOG_GRADE_CAVEAT"
+      ]
+    },
+    {
+      "name": "log.grade_soft",
+      "djin": "log",
+      "kind": "int",
+      "default": 5,
+      "knob": "D_CFG_LOG_GRADE_LEVEL(3)",
+      "summary": "this grade's level: a level's name or a severity",
+      "names": [
+        {
+          "name": "trace",
+          "value": 1
+        },
+        {
+          "name": "debug",
+          "value": 5
+        },
+        {
+          "name": "info",
+          "value": 9
+        },
+        {
+          "name": "notice",
+          "value": 10
+        },
+        {
+          "name": "warning",
+          "value": 13
+        },
+        {
+          "name": "error",
+          "value": 17
+        },
+        {
+          "name": "fatal",
+          "value": 21
+        }
+      ],
+      "min": 1,
+      "max": 24,
+      "env": [
+        "DJINTERP_LOG_GRADE_SOFT"
+      ]
+    },
+    {
+      "name": "log.grade_rejected",
+      "djin": "log",
+      "kind": "int",
+      "default": 13,
+      "knob": "D_CFG_LOG_GRADE_LEVEL(4)",
+      "summary": "this grade's level: a level's name or a severity",
+      "names": [
+        {
+          "name": "trace",
+          "value": 1
+        },
+        {
+          "name": "debug",
+          "value": 5
+        },
+        {
+          "name": "info",
+          "value": 9
+        },
+        {
+          "name": "notice",
+          "value": 10
+        },
+        {
+          "name": "warning",
+          "value": 13
+        },
+        {
+          "name": "error",
+          "value": 17
+        },
+        {
+          "name": "fatal",
+          "value": 21
+        }
+      ],
+      "min": 1,
+      "max": 24,
+      "env": [
+        "DJINTERP_LOG_GRADE_REJECTED"
+      ]
+    },
+    {
+      "name": "log.grade_failed",
+      "djin": "log",
+      "kind": "int",
+      "default": 17,
+      "knob": "D_CFG_LOG_GRADE_LEVEL(5)",
+      "summary": "this grade's level: a level's name or a severity",
+      "names": [
+        {
+          "name": "trace",
+          "value": 1
+        },
+        {
+          "name": "debug",
+          "value": 5
+        },
+        {
+          "name": "info",
+          "value": 9
+        },
+        {
+          "name": "notice",
+          "value": 10
+        },
+        {
+          "name": "warning",
+          "value": 13
+        },
+        {
+          "name": "error",
+          "value": 17
+        },
+        {
+          "name": "fatal",
+          "value": 21
+        }
+      ],
+      "min": 1,
+      "max": 24,
+      "env": [
+        "DJINTERP_LOG_GRADE_FAILED"
+      ]
+    },
+    {
+      "name": "log.grade_broken",
+      "djin": "log",
+      "kind": "int",
+      "default": 21,
+      "knob": "D_CFG_LOG_GRADE_LEVEL(6)",
+      "summary": "this grade's level: a level's name or a severity",
+      "names": [
+        {
+          "name": "trace",
+          "value": 1
+        },
+        {
+          "name": "debug",
+          "value": 5
+        },
+        {
+          "name": "info",
+          "value": 9
+        },
+        {
+          "name": "notice",
+          "value": 10
+        },
+        {
+          "name": "warning",
+          "value": 13
+        },
+        {
+          "name": "error",
+          "value": 17
+        },
+        {
+          "name": "fatal",
+          "value": 21
+        }
+      ],
+      "min": 1,
+      "max": 24,
+      "env": [
+        "DJINTERP_LOG_GRADE_BROKEN"
+      ]
+    },
+    {
+      "name": "log.severity_number",
+      "djin": "log",
+      "kind": "bool",
+      "default": true,
+      "summary": "write the severity's number",
+      "env": [
+        "DJINTERP_LOG_SEVERITY_NUMBER"
+      ]
+    },
+    {
+      "name": "log.scope",
+      "djin": "log",
+      "kind": "bool",
+      "default": true,
+      "knob": "D_CFG_LOG_SCOPE",
+      "summary": "write the module as the scope",
+      "env": [
+        "DJINTERP_LOG_SCOPE"
+      ]
+    },
+    {
+      "name": "log.resource",
+      "djin": "log",
+      "kind": "bool",
+      "default": false,
+      "summary": "write the resource on every record; OTLP always does",
+      "env": [
+        "DJINTERP_LOG_RESOURCE"
+      ]
+    },
+    {
+      "name": "log.context",
+      "djin": "log",
+      "kind": "bool",
+      "default": false,
+      "knob": "D_CFG_LOG_CONTEXT",
+      "summary": "write trace and span ids, where built",
+      "env": [
+        "DJINTERP_LOG_CONTEXT"
+      ]
+    },
+    {
+      "name": "log.observed_time",
+      "djin": "log",
+      "kind": "bool",
+      "default": false,
+      "summary": "write when the log saw a record, where built",
+      "env": [
+        "DJINTERP_LOG_OBSERVED_TIME"
+      ]
+    },
+    {
+      "name": "log.dropped_count",
+      "djin": "log",
+      "kind": "bool",
+      "default": true,
+      "summary": "write the facts not kept",
+      "env": [
+        "DJINTERP_LOG_DROPPED_COUNT"
+      ]
+    },
+    {
+      "name": "log.time",
+      "djin": "log",
+      "kind": "choice",
+      "default": "utc_ms",
+      "knob": "D_CFG_LOG_TIME",
+      "summary": "UTC or local, to s, ms, us or ns",
+      "choices": [
+        "utc",
+        "utc_ms",
+        "utc_us",
+        "utc_ns",
+        "local",
+        "local_ms",
+        "local_us",
+        "local_ns"
+      ],
+      "env": [
+        "DJINTERP_LOG_TIME"
+      ]
+    },
+    {
+      "name": "log.json_integers",
+      "djin": "log",
+      "kind": "choice",
+      "default": "number",
+      "knob": "D_CFG_LOG_JSON_INTEGERS",
+      "summary": "integers in JSON lines: number or string",
+      "choices": [
+        "number",
+        "string"
+      ],
+      "env": [
+        "DJINTERP_LOG_JSON_INTEGERS"
+      ]
+    },
+    {
+      "name": "log.json_nonfinite",
+      "djin": "log",
+      "kind": "choice",
+      "default": "null",
+      "knob": "D_CFG_LOG_JSON_NONFINITE",
+      "summary": "NaN and infinities in JSON lines: null or string",
+      "choices": [
+        "null",
+        "string"
+      ],
+      "env": [
+        "DJINTERP_LOG_JSON_NONFINITE"
+      ]
+    },
+    {
+      "name": "log.service",
+      "djin": "log",
+      "kind": "text",
+      "default": null,
+      "summary": "the resource's service.name",
+      "env": [
+        "DJINTERP_LOG_SERVICE"
+      ]
+    },
+    {
+      "name": "log.real_digits",
+      "djin": "log",
+      "kind": "int",
+      "default": 0,
+      "knob": "D_CFG_LOG_REAL_DIGITS",
+      "summary": "a real's significant digits: 0 all, read back exactly; 1 to 17 rounds",
+      "min": 0,
+      "max": 17,
+      "env": [
+        "DJINTERP_LOG_REAL_DIGITS"
+      ]
+    },
+    {
+      "name": "cli.plugin_search",
+      "djin": "cli",
+      "kind": "text",
+      "default": "$ORIGIN:$ORIGIN/../lib/$PROGRAM",
+      "knob": "D_CFG_CLI_PLUGIN_SEARCH",
+      "summary": "the directories a command's module is looked for in, after the run's and plugin_path's",
+      "env": [
+        "DJINTERP_CLI_PLUGIN_SEARCH"
+      ]
+    },
+    {
+      "name": "cli.plugin_strict_version",
+      "djin": "cli",
+      "kind": "bool",
+      "default": true,
+      "knob": "D_CFG_CLI_PLUGIN_STRICT_VERSION",
+      "summary": "whether a module of another version of the program is refused, or loaded with a warning",
+      "env": [
+        "DJINTERP_CLI_PLUGIN_STRICT_VERSION"
+      ]
+    },
+    {
+      "name": "cli.unknown_settings",
+      "djin": "cli",
+      "kind": "choice",
+      "default": "typos",
+      "knob": "D_CFG_CLI_UNKNOWN_SETTINGS",
+      "summary": "what is said of a line of the user's file that names no setting here: none, typos, all or error",
+      "choices": [
+        "none",
+        "typos",
+        "all",
+        "error"
+      ],
+      "env": [
+        "DJINTERP_CLI_UNKNOWN_SETTINGS"
+      ]
+    },
+    {
+      "name": "cli.shared_refusals",
+      "djin": "cli",
+      "kind": "choice",
+      "default": "verbose",
+      "knob": "D_CFG_CLI_SHARED_REFUSALS",
+      "summary": "what is said when the user's file or DJINTERP_ sets a setting that refuses it: none, verbose, warn or error",
+      "choices": [
+        "none",
+        "verbose",
+        "warn",
+        "error"
+      ],
+      "env": [
+        "DJINTERP_CLI_SHARED_REFUSALS"
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "name": "NO_COLOR",
+      "summary": "set and not empty: no colour, unless --color=always asks for it"
+    },
+    {
+      "name": "TERM",
+      "summary": "dumb: no colour, unless --color=always asks for it"
+    },
+    {
+      "name": "COLUMNS",
+      "summary": "the width help is wrapped to where the terminal does not say, from 1 to 10000"
+    },
+    {
+      "name": "XDG_CONFIG_HOME",
+      "system": "posix",
+      "summary": "an absolute path: the settings file is djinterp/settings under it"
+    },
+    {
+      "name": "HOME",
+      "system": "posix",
+      "summary": "where XDG_CONFIG_HOME is not one: the settings file is .config/djinterp/settings under it"
+    },
+    {
+      "name": "APPDATA",
+      "system": "windows",
+      "summary": "the settings file is djinterp\\settings under it"
+    },
+    {
+      "name": "PATH",
+      "system": "posix",
+      "summary": "where the program's own file is looked for when it was run by name, so that its modules are found beside it"
+    }
+  ],
+  "prefixes": [
+    "DJINTERP_"
+  ],
+  "exit_statuses": [
+    {
+      "status": 0,
+      "meaning": "if it did what was asked, and the answer, if one was asked, is yes"
+    },
+    {
+      "status": 1,
+      "meaning": "if it did, and the answer is no"
+    },
+    {
+      "status": 2,
+      "meaning": "if there was trouble: the command line, a file, or the program"
+    }
+  ],
+  "djins": [
+    {
+      "name": "parse",
+      "settings_only": true
+    },
+    {
+      "name": "desc",
+      "settings_only": true
+    },
+    {
+      "name": "env_printer",
+      "settings_only": true
+    },
+    {
+      "name": "log",
+      "settings_only": true
+    },
+    {
+      "name": "cli",
+      "settings_only": true
+    }
+  ],
+  "reserved": [
+    "list",
+    "describe",
+    "get",
+    "set",
+    "help",
+    "completion",
+    "settings",
+    "cli",
+    "language"
+  ]
+}
