@@ -49,6 +49,10 @@ target_link_libraries(c_net_smtp_tests PRIVATE djinterp_c_sync Threads::Threads)
 target_link_libraries(c_net_smtp_tests PRIVATE djinterp_c_filesys)
 if (OpenSSL_FOUND)
     target_link_libraries(c_net_smtp_tests PRIVATE OpenSSL::SSL OpenSSL::Crypto)
+    # the engine reads Windows' certificate store (CertOpenSystemStoreW)
+    if (WIN32)
+        target_link_libraries(c_net_smtp_tests PRIVATE crypt32)
+    endif()
 else()
     # headers CMake didn't find aren't used either, so nothing goes unlinked
     target_compile_definitions(c_net_smtp_tests PRIVATE

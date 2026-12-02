@@ -5,23 +5,33 @@
 *   Definitions for net_tests_ssh_toy.h: an engine whose sessions let anyone
 * in at once, and whose channels serve a script or relay to a socket, each
 * call counted and any failure placed where a test asks.
+*   A session's socket is opened through the platform's own API, BSD sockets
+* or Winsock, and nothing crosses it. A relay is a POSIX descriptor, so under
+* Winsock there is none, and a relayed read or write fails as unsupported.
 *
 *
 * path:      /tests/djinterp/c/modules/net/net_tests_ssh_toy.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.14
+*                                                            revised: 2026.11.30
 *******************************************************************************/
 #include "./net_tests_ssh_toy.h"  // corresponding header
 // std
 #include <errno.h>   // errno, EINTR
 #include <stdio.h>   // snprintf
 #include <string.h>  // memcpy, memset
-// posix
-#include <sys/socket.h>  // send, socket
-#include <unistd.h>      // close, read
 // djinterp
+#include "../../../../../inc/djinterp/config/c/modules/net/ssh/cfg_ssh.h"  // D_INTERNAL_SSH_*
 #include "../../../../../inc/djinterp/c/modules/net/ssh/ssh_auth.h"  // d_ssh_authenticate
+
+#if (D_INTERNAL_SSH_BSD == 1)
+    // posix
+    #include <sys/socket.h>  // send, socket
+    #include <unistd.h>      // close, read
+#elif (D_INTERNAL_SSH_WINSOCK == 1)
+    // windows
+    #include <winsock2.h>    // SOCKET, WSAStartup, socket, closesocket
+#endif  // D_INTERNAL_SSH_BSD
 
 
 // D_TESTS_SSH_TOY_SEND_FLAGS
@@ -332,6 +342,8 @@ d_tests_ssh_toy_channel_request(
     return d_tests_ssh_toy_once(&channel->request_fails);
 }
 
+#if (D_INTERNAL_SSH_BSD == 1)
+
 /*
 d_tests_ssh_toy_relay_read
   What the descriptor reads, waiting for it: its end is the stream's, and
@@ -367,6 +379,30 @@ d_tests_ssh_toy_relay_read(
     return (got == 0) ? D_SSH_ERROR_CLOSED
                       : D_SSH_ERROR_TRANSPORT;
 }
+
+#else
+
+/*
+d_tests_ssh_toy_relay_read
+  A relay is a POSIX descriptor, which this platform has not.
+*/
+static enum dj_ssh_error
+d_tests_ssh_toy_relay_read(
+    int     _relay,
+    void*   _buffer,
+    size_t  _capacity,
+    size_t* _received
+)
+{
+    (void)_relay;
+    (void)_buffer;
+    (void)_capacity;
+    (void)_received;
+
+    return D_SSH_ERROR_UNSUPPORTED;
+}
+
+#endif  // D_INTERNAL_SSH_BSD
 
 /*
 d_tests_ssh_toy_script_read
@@ -460,6 +496,8 @@ d_tests_ssh_toy_channel_read(
                                              _received);
 }
 
+#if (D_INTERNAL_SSH_BSD == 1)
+
 /*
 d_tests_ssh_toy_relay_write
   As much as the descriptor takes at once; taking nothing is a failure.
@@ -494,6 +532,30 @@ d_tests_ssh_toy_relay_write(
 
     return D_SSH_ERROR_TRANSPORT;
 }
+
+#else
+
+/*
+d_tests_ssh_toy_relay_write
+  A relay is a POSIX descriptor, which this platform has not.
+*/
+static enum dj_ssh_error
+d_tests_ssh_toy_relay_write(
+    int         _relay,
+    const void* _data,
+    size_t      _size,
+    size_t*     _sent
+)
+{
+    (void)_relay;
+    (void)_data;
+    (void)_size;
+    (void)_sent;
+
+    return D_SSH_ERROR_UNSUPPORTED;
+}
+
+#endif  // D_INTERNAL_SSH_BSD
 
 /*
 d_tests_ssh_toy_script_write
@@ -694,6 +756,121 @@ const struct dj_ssh_engine_vtable* d_tests_ssh_toy_engine(void)
     return &ENGINE;
 }
 
+#if (D_INTERNAL_SSH_BSD == 1)
+
+/*
+d_tests_ssh_toy_socket_open
+  A socket for a session to own: a unix-domain one, never connected.
+*/
+static dj_ssh_socket
+d_tests_ssh_toy_socket_open(
+    void
+)
+{
+    const int made = socket(AF_UNIX,
+                            SOCK_STREAM,
+                            0);
+
+    return (made >= 0) ? (dj_ssh_socket)made
+                       : D_SSH_SOCKET_INVALID;
+}
+
+/*
+d_tests_ssh_toy_socket_close
+  Closes a socket no session took.
+*/
+static void
+d_tests_ssh_toy_socket_close(
+    dj_ssh_socket _socket
+)
+{
+    (void)close(_socket);
+
+    return;
+}
+
+#elif (D_INTERNAL_SSH_WINSOCK == 1)
+
+// Winsock, started once for the run; the process's end releases it
+static bool d_tests_ssh_toy_winsock_started = false;
+
+/*
+d_tests_ssh_toy_socket_open
+  A socket for a session to own: a TCP one, never connected, once Winsock is
+started.
+*/
+static dj_ssh_socket
+d_tests_ssh_toy_socket_open(
+    void
+)
+{
+    WSADATA data;
+    SOCKET  made;
+
+    // Winsock 2.2, before the first socket
+    if (!d_tests_ssh_toy_winsock_started)
+    {
+        d_tests_ssh_toy_winsock_started = (WSAStartup(MAKEWORD(2, 2),
+                                                      &data) == 0);
+    }
+
+    if (!d_tests_ssh_toy_winsock_started)
+    {
+        return D_SSH_SOCKET_INVALID;
+    }
+
+    made = socket(AF_INET,
+                  SOCK_STREAM,
+                  IPPROTO_TCP);
+
+    return (made != INVALID_SOCKET) ? (dj_ssh_socket)made
+                                    : D_SSH_SOCKET_INVALID;
+}
+
+/*
+d_tests_ssh_toy_socket_close
+  Closes a socket no session took.
+*/
+static void
+d_tests_ssh_toy_socket_close(
+    dj_ssh_socket _socket
+)
+{
+    (void)closesocket((SOCKET)_socket);
+
+    return;
+}
+
+#else
+
+/*
+d_tests_ssh_toy_socket_open
+  No socket API, so no socket: every connect fails.
+*/
+static dj_ssh_socket
+d_tests_ssh_toy_socket_open(
+    void
+)
+{
+    return D_SSH_SOCKET_INVALID;
+}
+
+/*
+d_tests_ssh_toy_socket_close
+  No socket API, so no socket was opened.
+*/
+static void
+d_tests_ssh_toy_socket_close(
+    dj_ssh_socket _socket
+)
+{
+    (void)_socket;
+
+    return;
+}
+
+#endif  // D_INTERNAL_SSH_BSD
+
 /*
 d_tests_ssh_toy_connect
   Runs the session's own course - init, connect, authenticate - over the
@@ -706,9 +883,7 @@ bool d_tests_ssh_toy_connect(
 {
     struct dj_ssh_options     options     = d_ssh_options_default();
     struct dj_ssh_credentials credentials = d_ssh_credentials_default();
-    const int                socket_fd   = socket(AF_UNIX,
-                                                  SOCK_STREAM,
-                                                  0);
+    const dj_ssh_socket       handle      = d_tests_ssh_toy_socket_open();
 
     options.engine          = d_tests_ssh_toy_engine();
     options.host            = HOST;
@@ -716,17 +891,17 @@ bool d_tests_ssh_toy_connect(
     credentials.user        = "toy";
     credentials.use_agent   = false;
 
-    const bool made = ( (socket_fd >= 0) &&
+    const bool made = ( (handle != D_SSH_SOCKET_INVALID) &&
                         (d_ssh_init(_session,
                                     &options,
-                                    socket_fd,
+                                    handle,
                                     true) == D_SSH_OK) );
 
     // a refused socket is still ours
     if ( (!made) &&
-         (socket_fd >= 0) )
+         (handle != D_SSH_SOCKET_INVALID) )
     {
-        (void)close(socket_fd);
+        d_tests_ssh_toy_socket_close(handle);
     }
 
     d_tests_ssh_toy_starting = _toy;

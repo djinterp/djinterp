@@ -45,3 +45,8 @@ else()
     # headers CMake didn't find aren't used either, so nothing goes unlinked
     target_compile_definitions(c_net_ssh_tests PRIVATE D_CFG_SSH_LIBSSH2=0)
 endif()
+# Windows: the toy server's sockets are Winsock's, and ssh_key.c's random
+# bytes BCryptGenRandom's
+if (WIN32)
+    target_link_libraries(c_net_ssh_tests PRIVATE ws2_32 bcrypt)
+endif()

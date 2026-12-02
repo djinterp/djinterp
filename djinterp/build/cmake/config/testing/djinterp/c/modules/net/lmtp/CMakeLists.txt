@@ -68,6 +68,10 @@ foreach(_t c_net_lmtp_tests c_net_lmtp_live_tests)
     target_link_libraries(${_t} PRIVATE djinterp_c_sync Threads::Threads)
     if (OpenSSL_FOUND)
         target_link_libraries(${_t} PRIVATE OpenSSL::SSL OpenSSL::Crypto)
+        # the engine reads Windows' certificate store (CertOpenSystemStoreW)
+        if (WIN32)
+            target_link_libraries(${_t} PRIVATE crypt32)
+        endif()
     else()
         # headers CMake didn't find aren't used either, so nothing goes
         # unlinked
