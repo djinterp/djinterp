@@ -22,14 +22,15 @@
 * path:      /tests/unintegrated/c/env/t_env_printer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.11.30
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool
-#include <stdio.h>    // printf, fopen, fclose, FILE
+#include <stdio.h>    // printf, fclose, FILE
 #include <string.h>   // strcmp, strstr, strncmp, strlen
 // djinterp
 #include "../../../../inc/djinterp/c/dstdlib.h"               // d_setenv
+#include "../../../../inc/djinterp/c/filesys/file_open.h"     // the files
 #include "../../../../inc/djinterp/env/env_printer.h"         // the printer
 #include "../../../../inc/djinterp/c/util/ostream/ostream.h"  // dj_ostream
 
@@ -1218,17 +1219,28 @@ d_tests_env_printer_files(
     const char* _csv
 )
 {
-    FILE* const json = fopen(_json, "wb");
-    FILE* const csv  = fopen(_csv, "wb");
+    FILE* const json = d_file_open_stream(_json, "wb");
+    FILE* const csv  = d_file_open_stream(_csv, "wb");
 
     printf("  files\n");
 
     D_TESTS_ENV_PRINTER_CHECK( (json != NULL) &&
                                (csv != NULL) );
 
+    // the one that opened, if one did not, is closed
     if ( (json == NULL) ||
          (csv == NULL) )
     {
+        if (json != NULL)
+        {
+            (void)fclose(json);
+        }
+
+        if (csv != NULL)
+        {
+            (void)fclose(csv);
+        }
+
         return;
     }
 

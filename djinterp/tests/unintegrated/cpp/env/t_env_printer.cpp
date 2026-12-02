@@ -18,16 +18,18 @@
 * path:      /tests/unintegrated/cpp/env/t_env_printer.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 // std
-#include <cstdio>   // std::printf, std::fopen, std::fclose, std::tmpfile
+#include <cstdio>   // std::printf, std::fclose, std::fread, std::rewind
 #include <cstring>  // std::strcmp, std::strlen
 #include <iomanip>  // std::setw
 #include <sstream>  // std::ostringstream
 #include <string>   // std::string
 // djinterp
-#include "../../../../inc/djinterp/env/env_printer.hpp"  // the C++ face
+#include "../../../../inc/djinterp/c/filesys/file_open.h"  // the files
+#include "../../../../inc/djinterp/c/filesys/file_temp.h"  // a FILE* to read
+#include "../../../../inc/djinterp/env/env_printer.hpp"    // the C++ face
 
 
 // D_TESTS_ENV_PRINTER_CHECK
@@ -276,7 +278,7 @@ void destinations()
     D_TESTS_ENV_PRINTER_CHECK(viastream == text);
 
     // a FILE*, read back
-    std::FILE* const file = std::tmpfile();
+    std::FILE* const file = d_file_temp_stream();
 
     D_TESTS_ENV_PRINTER_CHECK(file != D_NULLPTR);
 
@@ -483,17 +485,28 @@ void files(
     const char* _csv
 )
 {
-    std::FILE* const json = std::fopen(_json, "wb");
-    std::FILE* const csv  = std::fopen(_csv, "wb");
+    std::FILE* const json = d_file_open_stream(_json, "wb");
+    std::FILE* const csv  = d_file_open_stream(_csv, "wb");
 
     std::printf("  files\n");
 
     D_TESTS_ENV_PRINTER_CHECK( (json != D_NULLPTR) &&
                                (csv != D_NULLPTR) );
 
+    // the one that opened, if one did not, is closed
     if ( (json == D_NULLPTR) ||
          (csv == D_NULLPTR) )
     {
+        if (json != D_NULLPTR)
+        {
+            (void)std::fclose(json);
+        }
+
+        if (csv != D_NULLPTR)
+        {
+            (void)std::fclose(csv);
+        }
+
         return;
     }
 
