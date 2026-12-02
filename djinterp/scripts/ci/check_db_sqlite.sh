@@ -41,6 +41,10 @@
 # happens in a fresh directory, which the suite or harness fills and
 # empties: the C suite's by default, the C++ harnesses' named to them as
 # their argument, `.`.
+#   Besides the layer, every suite and harness links dstdlib.c, the
+# environment's portable form, and c/filesys's units, whose streams and
+# removals the suites make their files with: what the build's
+# djinterp_c_runtime and djinterp_c_filesys give the CMake leaves.
 #
 #   usage:   scripts/ci/check_db_sqlite.sh [<amalgamation directory> | system |
 #                                   stubs] ...  (no argument: system)
@@ -67,7 +71,7 @@
 # path:      /scripts/ci/check_db_sqlite.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-#                                                            revised: 2026.11.10
+#                                                            revised: 2026.11.27
 #*******************************************************************************
 set -u
 
@@ -97,6 +101,9 @@ core=(src/djinterp/cpp/modules/db/database.cpp
 suites=tests/djinterp/c/modules/db/sqlite
 leaf=build/cmake/config/testing/djinterp/c/modules/db/sqlite
 dtest=src/djinterp/c/modules/test/test_suite.c
+# besides the layer, what the suites and harnesses call: the environment's
+# portable form, and c/filesys (the build's runtime and filesys libraries)
+support=(src/djinterp/c/dstdlib.c src/djinterp/c/filesys/*.c)
 warnings=(-pedantic-errors -Wall -Wextra -Wshadow -Werror -Werror=undef)
 passed=0
 failed=0
@@ -343,7 +350,8 @@ for sqlite in "$@"; do
             log="$tmp/sqlite_tests-$tag-$cc-$std.log"
             if "$cc" $(std_flags "$std") "${warnings[@]}" $extra \
                     -D_XOPEN_SOURCE=700 -Iinc -I"$suites" \
-                    ${flags[@]+"${flags[@]}"} "${layer[@]}" "${suite[@]}" \
+                    ${flags[@]+"${flags[@]}"} "${layer[@]}" \
+                    "${support[@]}" "${suite[@]}" \
                     "$dtest" ${library[@]+"${library[@]}"} -o "$binary" \
                     > "$log" 2>&1 &&
                run_in_fresh_dir "$binary" "$log" --failures --no-table; then
@@ -374,7 +382,7 @@ for sqlite in "$@"; do
         objects="$tmp/layer-$tag-$cc"
         mkdir -p "$objects"
         layer_ok=1
-        for source in "${layer[@]}"; do
+        for source in "${layer[@]}" "${support[@]}"; do
             "$cc" -std=c99 "${warnings[@]}" $extra -D_XOPEN_SOURCE=700 \
                   -Iinc ${flags[@]+"${flags[@]}"} -c "$source" \
                   -o "$objects/$(basename "$source" .c).o" \

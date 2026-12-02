@@ -38,6 +38,10 @@
 # includes postgres_connection.c, which its build leaves out of the layer's
 # sources.
 #   Every compile defines _XOPEN_SOURCE=700, as the ladders do.
+#   Besides the layer, every suite and harness links dstdlib.c, the
+# environment's portable form, and c/filesys's units, whose streams and
+# removals the suites make their files with: what the build's
+# djinterp_c_runtime and djinterp_c_filesys give the CMake leaves.
 #
 #   usage:   scripts/ci/check_db_postgres.sh [libpq | custom | stubs] ...
 #            (no argument: libpq)
@@ -71,7 +75,7 @@
 # path:      /scripts/ci/check_db_postgres.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-#                                                            revised: 2026.11.10
+#                                                            revised: 2026.11.27
 #*******************************************************************************
 set -u
 
@@ -107,6 +111,9 @@ done
 suites=tests/djinterp/c/modules/db/postgres
 leaf=build/cmake/config/testing/djinterp/c/modules/db/postgres
 dtest=src/djinterp/c/modules/test/test_suite.c
+# besides the layer, what the suites and harnesses call: the environment's
+# portable form, and c/filesys (the build's runtime and filesys libraries)
+support=(src/djinterp/c/dstdlib.c src/djinterp/c/filesys/*.c)
 sizes=("$suites/postgres_sizes_tests.c" "$leaf/postgres_sizes_tests_runner.c")
 warnings=(-pedantic-errors -Wall -Wextra -Wshadow -Werror -Werror=undef)
 passed=0
@@ -334,7 +341,8 @@ for client in "$@"; do
             log="$tmp/postgres_tests-$client-$cc-$std.log"
             if "$cc" $(std_flags "$std") "${warnings[@]}" $extra \
                     -D_XOPEN_SOURCE=700 -Iinc -I"$suites" \
-                    ${flags[@]+"${flags[@]}"} "${layer[@]}" "${suite[@]}" \
+                    ${flags[@]+"${flags[@]}"} "${layer[@]}" \
+                    "${support[@]}" "${suite[@]}" \
                     "$dtest" $libs -lm -o "$binary" > "$log" 2>&1 &&
                run_harness "$binary" "$log" --failures --no-table; then
                 report PASS "$name: $(suite_counts "$log")"
@@ -351,7 +359,8 @@ for client in "$@"; do
             log="$tmp/postgres_sizes_tests-$client-$cc-$std.log"
             if "$cc" $(std_flags "$std") "${warnings[@]}" $extra \
                     -D_XOPEN_SOURCE=700 -Iinc -I"$suites" \
-                    ${flags[@]+"${flags[@]}"} "${rest[@]}" "${sizes[@]}" \
+                    ${flags[@]+"${flags[@]}"} "${rest[@]}" \
+                    "${support[@]}" "${sizes[@]}" \
                     "$dtest" $libs -lm -o "$binary" > "$log" 2>&1 &&
                run_harness "$binary" "$log" --failures --no-table; then
                 report PASS "$name: $(suite_counts "$log")"
@@ -374,7 +383,7 @@ for client in "$@"; do
         objects="$tmp/layer-$client-$cc"
         mkdir -p "$objects"
         layer_ok=1
-        for source in "${layer[@]}"; do
+        for source in "${layer[@]}" "${support[@]}"; do
             "$cc" -std=c99 "${warnings[@]}" $extra -D_XOPEN_SOURCE=700 \
                   -Iinc ${flags[@]+"${flags[@]}"} -c "$source" \
                   -o "$objects/$(basename "$source" .c).o" \
