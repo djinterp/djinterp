@@ -56,9 +56,6 @@ tests/dawk/lint.c	2
 tests/dawk/rules.c	1
 tests/dawk/test_dext.c	2
 tests/djinterp/c/dstring_tests_capacity.c	1
-tests/djinterp/c/filesys/file_tests_temp.c	1
-tests/djinterp/c/filesys/file_tests_util.c	1
-tests/djinterp/c/filesys/t_file_width.c	2
 tests/djinterp/c/modules/db/mongodb/mongodb_tests.c	1
 tests/djinterp/c/modules/math/t_decimal.c	6
 tests/djinterp/c/modules/math/t_interval.c	2
@@ -82,17 +79,7 @@ tests/djinterp/c/modules/parse/cli/arg_parser/arg_config_tests.c	1
 tests/djinterp/c/modules/parse/cli/arg_parser/arg_formatter_tests.c	1
 tests/djinterp/c/modules/parse/cli/arg_parser/arg_tests_files.c	9
 tests/djinterp/c/modules/parse/stress/stress_fuzz.c	1
-tests/djinterp/c/modules/test/test_suite_tests_fixtures.c	1
-tests/djinterp/c/modules/test/test_suite_tests_report.c	1
-tests/djinterp/c/modules/test/test_suite_tests_text.c	1
 tests/djinterp/c/util/ostream/ostream_tests.c	9
-tests/djinterp/cpp/filesys/file_dir_tests_sa.cpp	1
-tests/djinterp/cpp/filesys/file_link_tests_sa.cpp	1
-tests/djinterp/cpp/filesys/file_ops_tests_sa.cpp	3
-tests/djinterp/cpp/filesys/file_pipe_tests_sa.cpp	1
-tests/djinterp/cpp/filesys/file_recursive_tests_sa.cpp	1
-tests/djinterp/cpp/filesys/file_stat_tests_sa.cpp	1
-tests/djinterp/cpp/filesys/file_tests_util.cpp	2
 tests/djinterp/cpp/modules/math/t_numeric_compare_face.cpp	1
 tests/djinterp/cpp/modules/math/t_value_face.cpp	5
 tests/djinterp/cpp/modules/net/api/claude_tests.cpp	1
@@ -102,8 +89,6 @@ tests/djinterp/cpp/modules/net/server_tests.cpp	3
 tests/djinterp/cpp/modules/net/sftp/sftp_client_tests.cpp	7
 tests/djinterp/cpp/modules/net/tcp/tcp_tests.cpp	5
 tests/djinterp/cpp/modules/net/tls/tls_tests.cpp	5
-tests/djinterp/cpp/modules/test/output/test_report_runner_tests.hpp	3
-tests/djinterp/cpp/modules/test/test_suite_tests.hpp	1
 tests/djinterp/tools/cli/c/cli_io_tests.c	7
 tests/djinterp/tools/cli/c/cli_program_tests.c	1
 tests/djinterp/tools/cli/c/cli_settings_tests.c	1
