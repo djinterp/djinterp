@@ -144,6 +144,8 @@ struct dj_test_desc_options_record
     bool        color;
     void*       stream;
     const char* filter;
+    void*       ostream;
+    const char* output;
 };
 
 struct dj_test_desc_case_record
