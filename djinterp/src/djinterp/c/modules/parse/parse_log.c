@@ -8,7 +8,7 @@
 * path:      /src/djinterp/c/modules/parse/parse_log.c
 * link(s):   /docs/djinterp/c/log/log_design.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.11.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/modules/parse/parse_log.h"  // its header
 
@@ -155,11 +155,18 @@ d_parse_log_detach(
 // 2.2    The hook
 //------------------------------------------------------------------------------
 // d_internal_parse_log_keys
-//   constant: the keys of several notes' levels, in order.
-static const char* const d_internal_parse_log_keys[D_PARSE_DIAG_NOTES_MAX] =
+//   constant: the keys of a diagnostic's notes' levels, in order, one for
+// each note an event can carry.
+static const char* const d_internal_parse_log_keys[] =
 {
     "0", "1", "2", "3", "4", "5", "6", "7"
 };
+
+D_STATIC_ASSERT( ( sizeof(d_internal_parse_log_keys) /
+                   sizeof(d_internal_parse_log_keys[0]) ) >=
+                 D_PARSE_DIAG_NOTES_MAX,
+                 "d_internal_parse_log_keys needs a key for each note an "
+                 "event can carry (D_PARSE_DIAG_NOTES_MAX)" );
 
 /*
 d_internal_parse_log_put
@@ -349,13 +356,9 @@ d_parse_log_event(
                                            _event->text_size));
     }
 
-    // one note is a level of its own; several, a level of levels
-    if (_event->note_count == 1u)
-    {
-        d_internal_parse_log_note(sink, "note", &_event->notes[0]);
-    }
-    else if ( (_event->note_count > 1u) &&
-              (d_desc_enter(sink, "notes", NULL) != 0) )
+    // the notes, however many, as a level of levels: one shape to read
+    if ( (_event->note_count > 0u) &&
+         (d_desc_enter(sink, "notes", NULL) != 0) )
     {
         for (uint32_t i = 0u;
              ( (i < _event->note_count) && (i < D_PARSE_DIAG_NOTES_MAX) );

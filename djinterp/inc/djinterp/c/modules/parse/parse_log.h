@@ -8,8 +8,8 @@
 * nothing else of parse names the log. The unit is a streaming hook
 * (diagnostic.h's d_parse_diag_sink_stream): attached to a sink, it writes
 * each diagnostic the sink accepts as one record of its code, at its grade's
-* level, with its facts, and its notes as a level "note" (one) or "notes"
-* (several, keyed "0", "1", ...), each with its words and its span.
+* level, with its facts, and its notes as a level "notes", keyed "0", "1",
+* ... in order however many there are, each with its words and its span.
 *   It asks for facts alone, since the log writes a record's text from its
 * code's template - the template parse writes the sink's text from - so a
 * run that only logs writes no text. A diagnostic whose emitter gave words of
@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/c/modules/parse/parse_log.h
 * link(s):   /docs/djinterp/c/log/log_design.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.11.30
 *******************************************************************************/
 
 /*

@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/modules/parse/cli/arg_parser/arg_common_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.10.31
+*                                                            revised: 2026.11.30
 *******************************************************************************/
 #include "./arg_common_tests.hpp"  // corresponding header
 // std
@@ -1172,8 +1172,12 @@ void lists_iterated(
     line << " +2:" << *(at + 2);
     line << " -1:" << *(at - 1);
     line << " [1]:" << at[1];
-    line << " post++:" << *(at++) << "," << *at;
-    line << " post--:" << *(at--) << "," << *at;
+    // each step its own statement: before C++17 the operands of a chain of
+    // << are not sequenced, so *(at++) and *at in one may read either way
+    line << " post++:" << *(at++);
+    line << "," << *at;
+    line << " post--:" << *(at--);
+    line << "," << *at;
     line << " end-begin=" << (list.end() - list.begin());
     line << " <" << (list.begin() < list.end())
          << " ==" << (at == list.begin() + 1)

@@ -1419,8 +1419,9 @@ carry, and its installation returns what that is.</p>
 <code>D_CFG_PARSE_LOG</code> is on) is such a hook. It declares and
 defines both tables for the log, registers them, and writes each
 diagnostic as one record of its code at its grade's level, with its
-span, its facts, and its notes as a level <code>note</code>, or
-<code>notes</code> keyed <code>"0"</code>, <code>"1"</code>. It asks for
+span, its facts, and its notes as a level <code>notes</code>, keyed
+<code>"0"</code>, <code>"1"</code> in order however many there are, so a
+reader meets one shape. It asks for
 facts alone, since the log writes the text from the template. A
 diagnostic whose emitter gave words of its own (the machine's, the
 program's) is written with its code's template and those words as the

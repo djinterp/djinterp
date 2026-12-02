@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/modules/parse/log/parse_log_tests.c
 * link(s):   /docs/djinterp/c/log/log_design.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.11.30
 *******************************************************************************/
 #include "./parse_log_tests.h"  // corresponding header
 
@@ -331,8 +331,9 @@ d_tests_parse_log_records(void)
 d_tests_parse_log_notes
   A diagnostic's notes in its one record.
   Tests the following:
-  - one note is a level "note", with its words and its span
-  - several are a level "notes", one level each, keyed "0", "1", in order
+  - one note is a level "notes" with one level, keyed "0": its words and
+    its span
+  - several are the same level, one level each, keyed "0", "1", in order
 */
 bool
 d_tests_parse_log_notes(void)
@@ -353,8 +354,8 @@ d_tests_parse_log_notes(void)
                                             0u, 1u, open, 1u, 1u) == 0);
     D_TEST_REQUIRE(d_tests_parse_log_wrote(
         D_TESTS_PARSE_LOG_AT "warning parse.expr.unclosed: '(' is never "
-        "closed offset=0 length=1 open=( note.text=\"the innermost open "
-        "operator begins here\" note.offset=10 note.length=1\n"));
+        "closed offset=0 length=1 open=( notes.0.text=\"the innermost open "
+        "operator begins here\" notes.0.offset=10 notes.0.length=1\n"));
 
     D_TEST_REQUIRE(d_tests_parse_log_reset());
     D_TEST_REQUIRE(d_tests_parse_log_report(&sink, D_PARSE_EXPR_DIAG_UNCLOSED,

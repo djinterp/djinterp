@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/cpp/modules/parse/cli/arg_parser/arg_type.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.11.30
 *******************************************************************************/
 
 /*
@@ -2042,16 +2042,28 @@ NS_INTERNAL
                Type,
                typename enable_if<(builtin_of<Type>::value >= 0)>::type>
     {
+        // d_arg_type_builtin; the value's own address.
         static
-        const ::dj_arg_type* descriptor() D_NOEXCEPT;
+        const ::dj_arg_type* descriptor() D_NOEXCEPT
+        {
+            return d_arg_type_builtin(builtin_of<Type>::value);
+        }
+
         static
         void* target(
             Type& _value
-        ) D_NOEXCEPT;
+        ) D_NOEXCEPT
+        {
+            return &_value;
+        }
+
         static
         const void* source(
             const Type& _value
-        ) D_NOEXCEPT;
+        ) D_NOEXCEPT
+        {
+            return &_value;
+        }
     };
 
     template<>
@@ -2109,30 +2121,6 @@ NS_INTERNAL
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-    // 3.4.6
-    // Enumerations
-    //   trait: from C++11, an enumeration converts and writes as its
-    //   underlying type does - as a number when that type is a character
-    //   type, as CLI11's integral_conversion reads one - and is named
-    //   "ENUM", flagged D_ARG_TYPE_FLAG_ENUM, and D_ARG_TYPE_FLAG_SIGNED
-    //   when it holds negative values. It is not flagged an integer: CLI11
-    //   does not count an enumeration's flag, as it counts an integer's.
-    template<typename Type>
-    struct default_traits<
-               Type,
-               typename enable_if<std::is_enum<Type>::value>::type>
-    {
-        static
-        const ::dj_arg_type* descriptor() D_NOEXCEPT;
-        static
-        void* target(
-            Type& _value
-        ) D_NOEXCEPT;
-        static
-        const void* source(
-            const Type& _value
-        ) D_NOEXCEPT;
-    };
 
     // enum_integer / enum_number
     //   traits: the type an enumeration's values convert through: its
@@ -2205,6 +2193,61 @@ NS_INTERNAL
         ::dj_pack_sink       _sink
     );
 
+    // 3.4.6
+    // Enumerations
+    //   trait: from C++11, an enumeration converts and writes as its
+    //   underlying type does - as a number when that type is a character
+    //   type, as CLI11's integral_conversion reads one - and is named
+    //   "ENUM", flagged D_ARG_TYPE_FLAG_ENUM, and D_ARG_TYPE_FLAG_SIGNED
+    //   when it holds negative values. It is not flagged an integer: CLI11
+    //   does not count an enumeration's flag, as it counts an integer's.
+    template<typename Type>
+    struct default_traits<
+               Type,
+               typename enable_if<std::is_enum<Type>::value>::type>
+    {
+        // A descriptor of constants, flagged an enumeration, and signed as the
+        // number it converts through is; the value's own address.
+        static
+        const ::dj_arg_type* descriptor() D_NOEXCEPT
+        {
+            typedef typename enum_number<Type>::type number_type;
+
+            static const ::dj_arg_type DESCRIPTOR =
+            {
+                "ENUM",
+                &enum_convert<Type>,
+                &enum_format<Type>,
+                D_NULLPTR,
+                sizeof(Type),
+                1,
+                1,
+                1,
+                (std::is_signed<number_type>::value
+                 ? (D_ARG_TYPE_FLAG_ENUM | D_ARG_TYPE_FLAG_SIGNED)
+                 : D_ARG_TYPE_FLAG_ENUM)
+            };
+
+            return &DESCRIPTOR;
+        }
+
+        static
+        void* target(
+            Type& _value
+        ) D_NOEXCEPT
+        {
+            return &_value;
+        }
+
+        static
+        const void* source(
+            const Type& _value
+        ) D_NOEXCEPT
+        {
+            return &_value;
+        }
+    };
+
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
     // 3.4.7
@@ -2238,8 +2281,15 @@ NS_INTERNAL
                    (is_kind<Type, type_kind::tuple>::value)>::type>
         : public DValueAddress<Type>
     {
+        // The description, names and descriptor, made the first time it is
+        // asked for and kept for the program's life.
         static
-        const ::dj_arg_type* descriptor();
+        const ::dj_arg_type* descriptor()
+        {
+            static const DTupleDescription<Type> DESCRIPTION;
+
+            return &DESCRIPTION.descriptor;
+        }
     };
 
     // 3.4.9
@@ -2253,8 +2303,25 @@ NS_INTERNAL
                    (is_kind<Type, type_kind::complex>::value)>::type>
         : public DValueAddress<Type>
     {
+        // A descriptor of constants: one or two values, written as streamed.
         static
-        const ::dj_arg_type* descriptor() D_NOEXCEPT;
+        const ::dj_arg_type* descriptor() D_NOEXCEPT
+        {
+            static const ::dj_arg_type DESCRIPTOR =
+            {
+                "COMPLEX",
+                &complex_convert<Type>,
+                &stream_format<Type>,
+                D_NULLPTR,
+                sizeof(Type),
+                1,
+                2,
+                1,
+                0u
+            };
+
+            return &DESCRIPTOR;
+        }
     };
 
     // 3.4.10
@@ -2270,8 +2337,27 @@ NS_INTERNAL
                    (is_kind<Type, type_kind::text_like>::value)>::type>
         : public DValueAddress<Type>
     {
+        // Converted as text, written as the std::string it becomes, or not.
         static
-        const ::dj_arg_type* descriptor() D_NOEXCEPT;
+        const ::dj_arg_type* descriptor() D_NOEXCEPT
+        {
+            static const ::dj_arg_type DESCRIPTOR =
+            {
+                "TEXT",
+                &text_like_convert<Type>,
+                DTextFormatter<
+                    Type,
+                    (DTextAbilities<Type>::to != 0)>::get(),
+                D_NULLPTR,
+                sizeof(Type),
+                1,
+                1,
+                1,
+                D_ARG_TYPE_FLAG_STRING
+            };
+
+            return &DESCRIPTOR;
+        }
     };
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -2289,8 +2375,31 @@ NS_INTERNAL
                    (is_kind<Type, type_kind::number_like>::value)>::type>
         : public DValueAddress<Type>
     {
+        // Converted through the numbers it is made from, written as streamed,
+        // or not; named by them.
         static
-        const ::dj_arg_type* descriptor() D_NOEXCEPT;
+        const ::dj_arg_type* descriptor() D_NOEXCEPT
+        {
+            static const ::dj_arg_type DESCRIPTOR =
+            {
+                (static_cast<int>(number_category<Type>::value) ==
+                 static_cast<int>(number_kind::integer))
+                ? "INT"
+                : "FLOAT",
+                &number_convert<Type>,
+                DStreamFormatter<
+                    Type,
+                    (stream_abilities<Type>::writable != 0)>::get(),
+                D_NULLPTR,
+                sizeof(Type),
+                1,
+                1,
+                1,
+                0u
+            };
+
+            return &DESCRIPTOR;
+        }
     };
 
     // 3.4.12
@@ -2305,8 +2414,29 @@ NS_INTERNAL
                    (is_kind<Type, type_kind::duration>::value)>::type>
         : public DValueAddress<Type>
     {
+        // Converted and written as their counts; named as a number-like type
+        // is, by the numbers it is made from.
         static
-        const ::dj_arg_type* descriptor() D_NOEXCEPT;
+        const ::dj_arg_type* descriptor() D_NOEXCEPT
+        {
+            static const ::dj_arg_type DESCRIPTOR =
+            {
+                (static_cast<int>(number_category<Type>::value) ==
+                 static_cast<int>(number_kind::integer))
+                ? "INT"
+                : "FLOAT",
+                &duration_convert<Type>,
+                &duration_format<Type>,
+                D_NULLPTR,
+                sizeof(Type),
+                1,
+                1,
+                1,
+                0u
+            };
+
+            return &DESCRIPTOR;
+        }
     };
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -2326,8 +2456,30 @@ NS_INTERNAL
                    (is_kind<Type, type_kind::optional>::value)>::type>
         : public DValueAddress<Type>
     {
+        // The held type's descriptor, read for its name, sizes, count and
+        // flags, and kept as `data`, made the first time it is asked for.
         static
-        const ::dj_arg_type* descriptor();
+        const ::dj_arg_type* descriptor()
+        {
+            typedef typename Type::value_type held_type;
+
+            static const ::dj_arg_type* const HELD       =
+                type_traits<held_type>::descriptor();
+            static const ::dj_arg_type        DESCRIPTOR =
+            {
+                HELD->name,
+                &optional_convert<Type>,
+                &optional_format<Type>,
+                HELD,
+                sizeof(Type),
+                HELD->type_size_min,
+                HELD->type_size_max,
+                HELD->expected,
+                HELD->flags
+            };
+
+            return &DESCRIPTOR;
+        }
     };
 
     // 3.4.14
@@ -2363,8 +2515,28 @@ NS_INTERNAL
                    (is_kind<Type, type_kind::wide_text>::value)>::type>
         : public DValueAddress<Type>
     {
+        // Converted as wide text, written as the UTF-8 of the std::wstring it
+        // becomes, else as the std::string it becomes, or not.
         static
-        const ::dj_arg_type* descriptor() D_NOEXCEPT;
+        const ::dj_arg_type* descriptor() D_NOEXCEPT
+        {
+            static const ::dj_arg_type DESCRIPTOR =
+            {
+                "TEXT",
+                &wide_like_convert<Type>,
+                DWideFormatter<
+                    Type,
+                    (DWideAbilities<Type>::to != 0)>::get(),
+                D_NULLPTR,
+                sizeof(Type),
+                1,
+                1,
+                1,
+                D_ARG_TYPE_FLAG_STRING
+            };
+
+            return &DESCRIPTOR;
+        }
     };
 
 #endif  // D_INTERNAL_ARG_PARSER_WIDE_ARGV
@@ -4462,33 +4634,6 @@ const void* internal::default_traits<Type, Enable>::source(
     return &_value;
 }
 
-// internal::default_traits (built-in types)
-//   d_arg_type_builtin; the value's own address.
-template<typename Type>
-inline
-const ::dj_arg_type* internal::default_traits< Type, typename internal::enable_if<(internal::builtin_of<Type>::value >= 0)>::type >::descriptor() D_NOEXCEPT
-{
-    return d_arg_type_builtin(internal::builtin_of<Type>::value);
-}
-
-template<typename Type>
-inline
-void* internal::default_traits< Type, typename internal::enable_if<(internal::builtin_of<Type>::value >= 0)>::type >::target(
-    Type& _value
-) D_NOEXCEPT
-{
-    return &_value;
-}
-
-template<typename Type>
-inline
-const void* internal::default_traits< Type, typename internal::enable_if<(internal::builtin_of<Type>::value >= 0)>::type >::source(
-    const Type& _value
-) D_NOEXCEPT
-{
-    return &_value;
-}
-
 // internal::default_traits<text>
 //   The TEXT descriptor; the dj_pack_text the text derives from.
 inline
@@ -4551,51 +4696,6 @@ const void* internal::default_traits<std::string>::source(
 }
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-
-// internal::default_traits (enumerations)
-//   A descriptor of constants, flagged an enumeration, and signed as the
-// number it converts through is; the value's own address.
-template<typename Type>
-inline
-const ::dj_arg_type* internal::default_traits< Type, typename internal::enable_if<std::is_enum<Type>::value>::type >::descriptor() D_NOEXCEPT
-{
-    typedef typename internal::enum_number<Type>::type number_type;
-
-    static const ::dj_arg_type DESCRIPTOR =
-    {
-        "ENUM",
-        &internal::enum_convert<Type>,
-        &internal::enum_format<Type>,
-        D_NULLPTR,
-        sizeof(Type),
-        1,
-        1,
-        1,
-        (std::is_signed<number_type>::value
-         ? (D_ARG_TYPE_FLAG_ENUM | D_ARG_TYPE_FLAG_SIGNED)
-         : D_ARG_TYPE_FLAG_ENUM)
-    };
-
-    return &DESCRIPTOR;
-}
-
-template<typename Type>
-inline
-void* internal::default_traits< Type, typename internal::enable_if<std::is_enum<Type>::value>::type >::target(
-    Type& _value
-) D_NOEXCEPT
-{
-    return &_value;
-}
-
-template<typename Type>
-inline
-const void* internal::default_traits< Type, typename internal::enable_if<std::is_enum<Type>::value>::type >::source(
-    const Type& _value
-) D_NOEXCEPT
-{
-    return &_value;
-}
 
 // internal::enum_convert / enum_format
 //   Through the number: converted into one of its own, which is cast into
@@ -4673,150 +4773,8 @@ const void* internal::DValueAddress<Type>::source(
     return &_value;
 }
 
-// internal::default_traits (tuples)
-//   The description, names and descriptor, made the first time it is asked
-// for and kept for the program's life.
-template<typename Type>
-inline
-const ::dj_arg_type* internal::default_traits< Type, typename internal::enable_if< (internal::is_kind<Type, internal::type_kind::tuple>::value)>::type >::descriptor()
-{
-    static const internal::DTupleDescription<Type> DESCRIPTION;
-
-    return &DESCRIPTION.descriptor;
-}
-
-// internal::default_traits (complex numbers)
-//   A descriptor of constants: one or two values, written as streamed.
-template<typename Type>
-inline
-const ::dj_arg_type* internal::default_traits< Type, typename internal::enable_if< (internal::is_kind<Type, internal::type_kind::complex>::value)>::type >::descriptor() D_NOEXCEPT
-{
-    static const ::dj_arg_type DESCRIPTOR =
-    {
-        "COMPLEX",
-        &internal::complex_convert<Type>,
-        &internal::stream_format<Type>,
-        D_NULLPTR,
-        sizeof(Type),
-        1,
-        2,
-        1,
-        0u
-    };
-
-    return &DESCRIPTOR;
-}
-
-// internal::default_traits (text-like types)
-//   Converted as text, written as the std::string it becomes, or not.
-template<typename Type>
-inline
-const ::dj_arg_type* internal::default_traits< Type, typename internal::enable_if< (internal::is_kind<Type, internal::type_kind::text_like>::value)>::type >::descriptor() D_NOEXCEPT
-{
-    static const ::dj_arg_type DESCRIPTOR =
-    {
-        "TEXT",
-        &internal::text_like_convert<Type>,
-        internal::DTextFormatter<
-            Type,
-            (internal::DTextAbilities<Type>::to != 0)>::get(),
-        D_NULLPTR,
-        sizeof(Type),
-        1,
-        1,
-        1,
-        D_ARG_TYPE_FLAG_STRING
-    };
-
-    return &DESCRIPTOR;
-}
-
-#if D_ENV_LANG_IS_CPP11_OR_HIGHER
-
-// internal::default_traits (number-like types)
-//   Converted through the numbers it is made from, written as streamed, or
-// not; named by them.
-template<typename Type>
-inline
-const ::dj_arg_type* internal::default_traits< Type, typename internal::enable_if< (internal::is_kind<Type, internal::type_kind::number_like>::value)>::type >::descriptor() D_NOEXCEPT
-{
-    static const ::dj_arg_type DESCRIPTOR =
-    {
-        (static_cast<int>(internal::number_category<Type>::value) ==
-         static_cast<int>(internal::number_kind::integer))
-        ? "INT"
-        : "FLOAT",
-        &internal::number_convert<Type>,
-        internal::DStreamFormatter<
-            Type,
-            (internal::stream_abilities<Type>::writable != 0)>::get(),
-        D_NULLPTR,
-        sizeof(Type),
-        1,
-        1,
-        1,
-        0u
-    };
-
-    return &DESCRIPTOR;
-}
-
-// internal::default_traits (durations)
-//   Converted and written as their counts; named as a number-like type is,
-// by the numbers it is made from.
-template<typename Type>
-inline
-const ::dj_arg_type* internal::default_traits< Type, typename internal::enable_if< (internal::is_kind<Type, internal::type_kind::duration>::value)>::type >::descriptor() D_NOEXCEPT
-{
-    static const ::dj_arg_type DESCRIPTOR =
-    {
-        (static_cast<int>(internal::number_category<Type>::value) ==
-         static_cast<int>(internal::number_kind::integer))
-        ? "INT"
-        : "FLOAT",
-        &internal::duration_convert<Type>,
-        &internal::duration_format<Type>,
-        D_NULLPTR,
-        sizeof(Type),
-        1,
-        1,
-        1,
-        0u
-    };
-
-    return &DESCRIPTOR;
-}
-
-#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-
-// internal::default_traits (optional values)
-//   The held type's descriptor, read for its name, sizes, count and flags,
-// and kept as `data`, made the first time it is asked for.
-template<typename Type>
-inline
-const ::dj_arg_type* internal::default_traits< Type, typename internal::enable_if< (internal::is_kind<Type, internal::type_kind::optional>::value)>::type >::descriptor()
-{
-    typedef typename Type::value_type held_type;
-
-    static const ::dj_arg_type* const HELD       =
-        type_traits<held_type>::descriptor();
-    static const ::dj_arg_type        DESCRIPTOR =
-    {
-        HELD->name,
-        &internal::optional_convert<Type>,
-        &internal::optional_format<Type>,
-        HELD,
-        sizeof(Type),
-        HELD->type_size_min,
-        HELD->type_size_max,
-        HELD->expected,
-        HELD->flags
-    };
-
-    return &DESCRIPTOR;
-}
 
 // internal::default_traits<std::string_view>
 //   A descriptor of constants.
@@ -4841,34 +4799,6 @@ const ::dj_arg_type* internal::default_traits<std::string_view>::descriptor() D_
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-#if (D_INTERNAL_ARG_PARSER_WIDE_ARGV == 1)
-
-// internal::default_traits (wide text-like types)
-//   Converted as wide text, written as the UTF-8 of the std::wstring it
-// becomes, else as the std::string it becomes, or not.
-template<typename Type>
-inline
-const ::dj_arg_type* internal::default_traits< Type, typename internal::enable_if< (internal::is_kind<Type, internal::type_kind::wide_text>::value)>::type >::descriptor() D_NOEXCEPT
-{
-    static const ::dj_arg_type DESCRIPTOR =
-    {
-        "TEXT",
-        &internal::wide_like_convert<Type>,
-        internal::DWideFormatter<
-            Type,
-            (internal::DWideAbilities<Type>::to != 0)>::get(),
-        D_NULLPTR,
-        sizeof(Type),
-        1,
-        1,
-        1,
-        D_ARG_TYPE_FLAG_STRING
-    };
-
-    return &DESCRIPTOR;
-}
-
-#endif  // D_INTERNAL_ARG_PARSER_WIDE_ARGV
 
 }  // namespace cli
 }  // namespace parse
