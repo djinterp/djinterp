@@ -30,13 +30,13 @@
 * path:      /tests/djinterp/c/filesys/t_file_width.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.10.14
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 // std
 #include <errno.h>     // errno, ENOENT, EOVERFLOW
 #include <fcntl.h>     // O_CREAT, O_RDWR, O_TRUNC, AT_FDCWD
 #include <stdbool.h>   // bool
-#include <stdio.h>     // FILE, fputc, fputs, fread, fwrite, printf, sprintf
+#include <stdio.h>     // FILE, fputc, fputs, fread, fwrite, printf, snprintf
 #include <string.h>    // memcmp, memset
 #include <sys/stat.h>  // statx, where the build declares it
 #include <sys/time.h>  // struct timeval, utimes
@@ -121,19 +121,22 @@ void d_tests_file_report(
 
 /*
 d_tests_file_join
-  Writes _dir/_name into _out, which the caller sizes for both.
+  Writes _dir/_name into _out, which holds _size bytes and which the caller
+sizes for both.
 */
 static
 void d_tests_file_join(
     char*       _out,
+    size_t      _size,
     const char* _dir,
     const char* _name
 )
 {
-    sprintf(_out,
-            "%s/%s",
-            _dir,
-            _name);
+    snprintf(_out,
+             _size,
+             "%s/%s",
+             _dir,
+             _name);
 
     return;
 }
@@ -154,14 +157,16 @@ struct dj_tests_file_paths d_tests_file_paths_make(
     char* const outs[] = { p.small, p.big3, p.big5, p.link, p.absent, p.dir,
                            p.wdir, p.fake, p.src, p.dst };
 
-    sprintf(p.root,
-            "%s",
-            _root);
+    snprintf(p.root,
+             sizeof(p.root),
+             "%s",
+             _root);
 
-    // each fixture's name under the root
+    // each fixture's name under the root; every path is as long as the root's
     for (size_t i = 0; i < (sizeof(names) / sizeof(names[0])); ++i)
     {
         d_tests_file_join(outs[i],
+                          sizeof(p.root),
                           _root,
                           names[i]);
     }
@@ -235,11 +240,13 @@ bool d_tests_file_setup(
                                      0755) == 0,
                         "make the directory");
     d_tests_file_join(path,
+                      sizeof(path),
                       _p->dir,
                       "a");
     d_tests_file_expect(d_tests_file_touch(path),
                         "make dir/a");
     d_tests_file_join(path,
+                      sizeof(path),
                       _p->dir,
                       "b");
     d_tests_file_expect(d_tests_file_touch(path),
@@ -938,6 +945,7 @@ void d_tests_file_shim_make(
     for (size_t i = 0; i < (sizeof(names) / sizeof(names[0])); ++i)
     {
         d_tests_file_join(path,
+                          sizeof(path),
                           _p->wdir,
                           names[i]);
         d_tests_file_touch(path);
@@ -1208,6 +1216,7 @@ void d_tests_file_teardown(
     for (size_t i = 0; i < (sizeof(files) / sizeof(files[0])); ++i)
     {
         d_tests_file_join(path,
+                          sizeof(path),
                           _p->root,
                           files[i]);
         d_file_remove(path);

@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/modules/test/test_common_tests_event.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.22
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t
@@ -207,14 +207,16 @@ bool tests_test_event()
         ok = D_TC_CHECK(empty.message[0] == '\0')  && ok;
     }
 
-    // paren- and brace-initialization produce equal records
+    // paren- and brace-initialization produce equal records. The messages
+    // are compared as text: two equal literals need not share an address
+    // (MSVC's debug builds give each its own)
     {
         DTestEvent a(2, test_status::error, "boom");
         DTestEvent b{2, test_status::error, "boom"};
 
-        ok = D_TC_CHECK(a.event == b.event)     && ok;
-        ok = D_TC_CHECK(a.status == b.status)   && ok;
-        ok = D_TC_CHECK(a.message == b.message) && ok;
+        ok = D_TC_CHECK(a.event == b.event)                       && ok;
+        ok = D_TC_CHECK(a.status == b.status)                     && ok;
+        ok = D_TC_CHECK(std::strcmp(a.message, b.message) == 0)   && ok;
     }
 
     // copies are deep-enough to be independent (trivially copyable value type)

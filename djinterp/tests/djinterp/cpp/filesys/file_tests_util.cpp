@@ -28,7 +28,7 @@
 * path:      /tests/djinterp/cpp/filesys/file_tests_util.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 // std
@@ -40,6 +40,32 @@
 // d_dir_remove, d_file_remove, d_dir_get_current, d_path_join, d_file_exists, d_file_symlink) are all
 // already declared. No separate include, and no relative path to go stale.
 #include "file_tests.hpp"
+
+
+// d_tests_util_fopen
+//   function: _path opened in _mode by the C library itself, or nullptr, so
+// a fixture leans on nothing it tests. Microsoft's runtime is given fopen_s:
+// it deprecates fopen (C4996), which /sdl makes an error.
+static
+std::FILE* d_tests_util_fopen(
+    const char* _path,
+    const char* _mode
+)
+{
+#if defined(_MSC_VER)
+    std::FILE* f = nullptr;
+
+    // fopen_s answers with the reason; the stream is nullptr on failure
+    if (::fopen_s(&f, _path, _mode) != 0)
+    {
+        return nullptr;
+    }
+
+    return f;
+#else
+    return std::fopen(_path, _mode);
+#endif  // _MSC_VER
+}
 
 
 namespace djinterp
@@ -162,7 +188,7 @@ bool fs_test_write(
     }
 
     // raw stdio: this must not lean on djinterp::file, which it stages for
-    handle = std::fopen(_p.c_str(), "wb");
+    handle = d_tests_util_fopen(_p.c_str(), "wb");
 
     if (!handle)
     {
@@ -203,7 +229,7 @@ bool fs_test_contents_are(
         return false;
     }
 
-    handle = std::fopen(_p.c_str(), "rb");
+    handle = d_tests_util_fopen(_p.c_str(), "rb");
 
     if (!handle)
     {

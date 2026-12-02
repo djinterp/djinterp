@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/c/filesys/file_tests_util.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 // std
@@ -113,8 +113,16 @@ bool d_fs_test_write(
     }
 
     // raw stdio, binary: this must not depend on the whole-file write helpers
-    // it exists to test around
+    // it exists to test around. Microsoft's runtime is given fopen_s: it
+    // deprecates fopen (C4996), which /sdl makes an error
+#if defined(_MSC_VER)
+    if (fopen_s(&file, _path, "wb") != 0)
+    {
+        file = NULL;
+    }
+#else
     file = fopen(_path, "wb");
+#endif  // _MSC_VER
 
     if (!file)
     {

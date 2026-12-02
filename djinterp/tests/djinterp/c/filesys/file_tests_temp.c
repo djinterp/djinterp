@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/c/filesys/file_tests_temp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 // std
@@ -138,7 +138,7 @@ void d_fs_tests_temp_mkstemp(
     D_FS_CHECK(_suite, errno == EINVAL);
 
     d_test_suite_test(_suite, "a too-short template -> -1, EINVAL");
-    strcpy(bad, "XXXXX");
+    snprintf(bad, sizeof(bad), "%s", "XXXXX");
     errno = 0;
     D_FS_CHECK(_suite, d_file_temp_create(bad) == -1);
     D_FS_CHECK(_suite, errno == EINVAL);

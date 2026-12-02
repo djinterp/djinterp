@@ -86,7 +86,7 @@
 * path:      /inc/djinterp/cpp/modules/test/test_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 /*
@@ -122,7 +122,7 @@ TABLE OF CONTENTS
 
 // std
 #include <cstddef>      // std::size_t, std::nullptr_t
-#include <type_traits>  // std::integral_constant
+#include <type_traits>  // std::integral_constant, std::void_t
 #include <utility>      // std::declval
 // djinterp
 #include "../../djinterp.hpp"           // framework root
@@ -172,6 +172,14 @@ NS_TEST
 //   These macros sit at file scope in the preprocessor's eyes and are
 // namespace-agnostic; the probe they emit lands in whatever namespace the
 // macro is invoked in (normally the suite's own djinterp::testing).
+//
+//   An expression probe (EXPR, NOEXCEPT, CONSTEXPR) is an alias of a member
+// of a class template, d_internal_probe_<name>, whose partial specialization
+// holds the expression. The expression must sit there, not in the alias
+// itself: MSVC skips the access check on an expression reached through an
+// alias template, so a probe of a private member would be detected there
+// (the fixture private_members). In a partial specialization's argument
+// every compiler checks it. The probe is still the expression's decltype.
 
 // D_TEST_TYPE_PROBE
 //   macro: names a one-parameter TYPE probe over `Type`.  Instantiation is
@@ -212,8 +220,18 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 //   ...
 //   is_detected_convertible<std::size_t, DPSize, my_type>::value
 #define D_TEST_EXPR_PROBE(PROBE_NAME, ...)                                    \
-    template<typename Type>                                                  \
-    using PROBE_NAME = decltype(__VA_ARGS__);
+    template<typename Type,                                                   \
+             typename = void>                                                 \
+    struct d_internal_probe_##PROBE_NAME                                      \
+    {};                                                                       \
+    template<typename Type>                                                   \
+    struct d_internal_probe_##PROBE_NAME<Type,                                \
+                                         std::void_t<decltype(__VA_ARGS__)>>  \
+    {                                                                         \
+        using type = decltype(__VA_ARGS__);                                   \
+    };                                                                        \
+    template<typename Type>                                                   \
+    using PROBE_NAME = typename d_internal_probe_##PROBE_NAME<Type>::type;
 
 // D_TEST_EXPR_PROBE_2
 //   macro: the binary form of D_TEST_EXPR_PROBE, over `Type` and `Other` -
@@ -226,9 +244,23 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 //   ...
 //   is_detected<p_eq, my_type, other_type>::value
 #define D_TEST_EXPR_PROBE_2(PROBE_NAME, ...)                                  \
-    template<typename Type,                                                  \
-             typename Other>                                                 \
-    using PROBE_NAME = decltype(__VA_ARGS__);
+    template<typename Type,                                                   \
+             typename Other,                                                  \
+             typename = void>                                                 \
+    struct d_internal_probe_##PROBE_NAME                                      \
+    {};                                                                       \
+    template<typename Type,                                                   \
+             typename Other>                                                  \
+    struct d_internal_probe_##PROBE_NAME<Type,                                \
+                                         Other,                               \
+                                         std::void_t<decltype(__VA_ARGS__)>>  \
+    {                                                                         \
+        using type = decltype(__VA_ARGS__);                                   \
+    };                                                                        \
+    template<typename Type,                                                   \
+             typename Other>                                                  \
+    using PROBE_NAME =                                                        \
+        typename d_internal_probe_##PROBE_NAME<Type, Other>::type;
 
 // D_TEST_NOEXCEPT_PROBE
 //   macro: names a probe that is well-formed iff the expression is, and whose
@@ -249,9 +281,18 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 //   ...
 //   is_nothrow_probe<p_swap_nothrow, my_type>::value
 #define D_TEST_NOEXCEPT_PROBE(PROBE_NAME, ...)                                \
-    template<typename Type>                                                  \
-    using PROBE_NAME =                                                        \
-        std::integral_constant<bool, noexcept(__VA_ARGS__)>;
+    template<typename Type,                                                   \
+             typename = void>                                                 \
+    struct d_internal_probe_##PROBE_NAME                                      \
+    {};                                                                       \
+    template<typename Type>                                                   \
+    struct d_internal_probe_##PROBE_NAME<Type,                                \
+                                         std::void_t<decltype(__VA_ARGS__)>>  \
+    {                                                                         \
+        using type = std::integral_constant<bool, noexcept(__VA_ARGS__)>;     \
+    };                                                                        \
+    template<typename Type>                                                   \
+    using PROBE_NAME = typename d_internal_probe_##PROBE_NAME<Type>::type;
 
 // D_TEST_CONSTEXPR_PROBE
 //   macro: names a probe that is well-formed iff the expression is a CONSTANT
@@ -274,9 +315,19 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 //   ...
 //   is_detected<p_make_ce, my_type>::value
 #define D_TEST_CONSTEXPR_PROBE(PROBE_NAME, ...)                               \
-    template<typename Type>                                                  \
-    using PROBE_NAME =                                                        \
-        std::integral_constant<int, ((void)(__VA_ARGS__), 0)>;
+    template<typename Type,                                                   \
+             typename = void>                                                 \
+    struct d_internal_probe_##PROBE_NAME                                      \
+    {};                                                                       \
+    template<typename Type>                                                   \
+    struct d_internal_probe_##PROBE_NAME<                                     \
+        Type,                                                                 \
+        std::void_t<std::integral_constant<int, ((void)(__VA_ARGS__), 0)>>>   \
+    {                                                                         \
+        using type = std::integral_constant<int, ((void)(__VA_ARGS__), 0)>;   \
+    };                                                                        \
+    template<typename Type>                                                   \
+    using PROBE_NAME = typename d_internal_probe_##PROBE_NAME<Type>::type;
 D_ENV_PP_VARIADIC_QUIET_END
 
 

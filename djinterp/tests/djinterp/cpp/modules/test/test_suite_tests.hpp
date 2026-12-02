@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/modules/test/test_suite_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.15
-*                                                            revised: 2026.11.22
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 /*
@@ -41,7 +41,8 @@ TABLE OF CONTENTS
 
 // std
 #include <cstddef>  // std::size_t
-#include <cstdio>   // std::FILE, std::tmpfile, std::rewind, std::fread
+#include <cstdio>   // std::FILE, std::tmpfile, tmpfile_s, std::rewind,
+                    // std::fread
 #include <string>   // std::string
 // djinterp
 #include "djinterp/cpp/djinterp.hpp"                     // framework root
@@ -63,6 +64,29 @@ NS_TESTING
 
 // 1.1    Inner suites
 //------------------------------------------------------------------------------
+// suite_scratch
+//   function: the C library's own anonymous temporary file, or nullptr.
+// Microsoft's runtime is given tmpfile_s: it deprecates tmpfile (C4996),
+// which /sdl makes an error.
+inline
+std::FILE*
+suite_scratch()
+{
+#if defined(_MSC_VER)
+    std::FILE* stream = nullptr;
+
+    // tmpfile_s answers with the reason; the stream is nullptr on failure
+    if (::tmpfile_s(&stream) != 0)
+    {
+        return nullptr;
+    }
+
+    return stream;
+#else
+    return std::tmpfile();
+#endif  // _MSC_VER
+}
+
 // suite_run_row
 //   function: runs one C row as a one-block module in an inner suite that
 // reports to a temporary file, and gives back its counts, exit code and
@@ -85,7 +109,7 @@ suite_run_row(
                                                 &block,
                                                 1 };
     struct dj_test_suite_options     options = {};
-    std::FILE* const                 stream  = std::tmpfile();
+    std::FILE* const                 stream  = suite_scratch();
     struct dj_test_suite* const      suite   = d_test_suite_new();
 
     _report.clear();

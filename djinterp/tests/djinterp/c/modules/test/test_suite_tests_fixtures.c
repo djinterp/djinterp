@@ -8,14 +8,39 @@
 * path:      /tests/djinterp/c/modules/test/test_suite_tests_fixtures.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.11.08
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
 // std
+#include <stdio.h>   // FILE, tmpfile, tmpfile_s
 #include <stdlib.h>  // malloc, free
 #include <string.h>  // strstr
 
+
+/*
+d_tests_test_suite_scratch
+  The C library's own temporary file, so the suite's tests lean on nothing
+else of djinterp. Microsoft's runtime is given tmpfile_s: it deprecates
+tmpfile (C4996), which /sdl makes an error.
+*/
+FILE*
+d_tests_test_suite_scratch(void)
+{
+#if defined(_MSC_VER)
+    FILE* stream = NULL;
+
+    // tmpfile_s answers with the reason; the stream is NULL on failure
+    if (tmpfile_s(&stream) != 0)
+    {
+        return NULL;
+    }
+
+    return stream;
+#else
+    return tmpfile();
+#endif  // _MSC_VER
+}
 
 /*
 d_tests_test_suite_quiet
@@ -42,7 +67,7 @@ d_tests_test_suite_quiet(
 
     d_test_suite_options_init(&options);
     options.show   = _show;
-    options.stream = tmpfile();
+    options.stream = d_tests_test_suite_scratch();
 
     // no temporary file: the suite goes too
     if (!options.stream)

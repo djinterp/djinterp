@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/modules/test/test_suite_tests_report.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.11.08
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -337,7 +337,7 @@ d_tests_test_suite_options_parse(void)
     argv1[3] = filter;
     argv1[4] = NULL;
 
-    FILE* sink = tmpfile();
+    FILE* sink = d_tests_test_suite_scratch();
 
     D_TEST_REQUIRE(sink != NULL);
 

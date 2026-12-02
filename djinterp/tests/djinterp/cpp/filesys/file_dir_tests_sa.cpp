@@ -27,7 +27,7 @@
 * path:      /tests/djinterp/cpp/filesys/file_dir_tests_sa.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 /*
@@ -71,6 +71,32 @@ VIII. OWNERSHIP               move handoff (C++11+); non-copyable is compile-tim
 #include <cstring>
 // djinterp
 #include "../../../../inc/djinterp/cpp/filesys/file_dir.hpp"
+
+
+// d_tests_sa_fopen
+//   function: _path opened in _mode by the C library itself, or nullptr, so
+// a fixture leans on nothing it tests. Microsoft's runtime is given fopen_s:
+// it deprecates fopen (C4996), which /sdl makes an error.
+static
+std::FILE* d_tests_sa_fopen(
+    const char* _path,
+    const char* _mode
+)
+{
+#if defined(_MSC_VER)
+    std::FILE* f = nullptr;
+
+    // fopen_s answers with the reason; the stream is nullptr on failure
+    if (::fopen_s(&f, _path, _mode) != 0)
+    {
+        return nullptr;
+    }
+
+    return f;
+#else
+    return std::fopen(_path, _mode);
+#endif  // _MSC_VER
+}
 
 
 // ===========================================================================
@@ -298,7 +324,7 @@ void d_tests_dir_touch(
     const char* _path
 )
 {
-    FILE* f = fopen(_path, "wb");
+    FILE* f = d_tests_sa_fopen(_path, "wb");
 
     if (f)
     {

@@ -60,7 +60,7 @@
 * path:      /tests/djinterp/cpp/modules/test/output/test_report_runner_tests.hpp
 * link(s):   TBA
 * author(s): DTest contributors                              created: 2026.07.22
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 /*
@@ -99,7 +99,8 @@ IX.   COMPRESS         (test_report_runner_tests_compress.cpp)
 
 // std
 #include <cstddef>  // std::size_t
-#include <cstdio>   // std::printf, std::FILE, std::fopen, std::fread
+#include <cstdio>   // std::printf, std::FILE, std::fopen, fopen_s,
+                    // std::fread
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
@@ -169,6 +170,31 @@ bool report_runner_check(
 
 // - scratch-file helpers --------------------------------------------------
 
+// rr_open
+//   function: _path opened in _mode by the C library itself, or nullptr.
+// Microsoft's runtime is given fopen_s: it deprecates fopen (C4996), which
+// /sdl makes an error.
+inline
+std::FILE* rr_open(
+    const std::string& _path,
+    const char*        _mode
+)
+{
+#if defined(_MSC_VER)
+    std::FILE* f = nullptr;
+
+    // fopen_s answers with the reason; the stream is nullptr on failure
+    if (::fopen_s(&f, _path.c_str(), _mode) != 0)
+    {
+        return nullptr;
+    }
+
+    return f;
+#else
+    return std::fopen(_path.c_str(), _mode);
+#endif  // _MSC_VER
+}
+
 // rr_read_file
 //   function: the whole contents of _path, or an empty string when it
 // cannot be opened.
@@ -177,7 +203,7 @@ std::string rr_read_file(
     const std::string& _path
 )
 {
-    std::FILE* f = std::fopen(_path.c_str(), "rb");
+    std::FILE* f = rr_open(_path, "rb");
 
     if (f == nullptr)
     {
@@ -205,7 +231,7 @@ bool rr_file_exists(
     const std::string& _path
 )
 {
-    std::FILE* f = std::fopen(_path.c_str(), "rb");
+    std::FILE* f = rr_open(_path, "rb");
 
     if (f == nullptr)
     {
@@ -282,7 +308,7 @@ public:
     {
         std::remove(m_path.c_str());
 
-        m_file = std::fopen(m_path.c_str(), "w+b");
+        m_file = rr_open(m_path, "w+b");
     }
 
     ~DRrCapture()

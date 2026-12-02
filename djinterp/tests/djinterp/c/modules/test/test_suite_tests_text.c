@@ -12,12 +12,12 @@
 * path:      /tests/djinterp/c/modules/test/test_suite_tests_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.15
-*                                                            revised: 2026.11.15
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
 // std
-#include <stdio.h>   // fopen, fwrite, fclose, remove, snprintf
+#include <stdio.h>   // fopen, fopen_s, fwrite, fclose, remove, snprintf
 #include <stdlib.h>  // malloc, free
 #include <string.h>  // memset, memcpy, strcmp, strlen
 
@@ -187,8 +187,21 @@ d_tests_test_suite_text_write(
         return false;
     }
 
-    FILE* const file = fopen(_path,
-                             "wb");
+    FILE* file = NULL;
+
+    // Microsoft's runtime is given fopen_s: it deprecates fopen (C4996),
+    // which /sdl makes an error
+#if defined(_MSC_VER)
+    if (fopen_s(&file,
+                _path,
+                "wb") != 0)
+    {
+        file = NULL;
+    }
+#else
+    file = fopen(_path,
+                 "wb");
+#endif  // _MSC_VER
 
     // a file that could not be made
     if (!file)

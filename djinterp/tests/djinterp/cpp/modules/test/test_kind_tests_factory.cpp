@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/modules/test/test_kind_tests_factory.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.23
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 // std
 #include <cstdint>      // INT32_MAX
@@ -76,7 +76,9 @@ bool tests_make_test_kind_basic()
     ok = D_TK_CHECK(k.id == agg.id)             && ok;
     ok = D_TK_CHECK(k.rank == agg.rank)         && ok;
     ok = D_TK_CHECK(k.is_leaf == agg.is_leaf)   && ok;
-    ok = D_TK_CHECK(k.name == agg.name)         && ok;  // same literal address
+    // as text: two equal literals need not share an address (MSVC's debug
+    // builds give each its own)
+    ok = D_TK_CHECK(std::string(k.name) == agg.name) && ok;
     ok = D_TK_CHECK(k.default_options == agg.default_options) && ok;
 
     // extremes

@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/c/modules/test/test_suite_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.11.22
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 /*
@@ -64,12 +64,15 @@ D_EXTERN_C_BEGIN
 
 // 1.1    Inner suites
 //------------------------------------------------------------------------------
-// d_tests_test_suite_quiet makes an inner suite that reports to a temporary
-// file, handed back through _stream; d_tests_test_suite_report runs the
+// d_tests_test_suite_scratch opens an anonymous temporary file, or answers
+// NULL; d_tests_test_suite_quiet makes an inner suite that reports to one,
+// handed back through _stream; d_tests_test_suite_report runs the
 // suite, frees it, and reads that file back into a buffer the caller frees;
 // d_tests_test_suite_contains says whether a report holds a piece of text;
 // d_tests_test_suite_run_row runs one spec row as a one-block module in a
 // quiet inner suite, with an optional filter, and returns the report.
+FILE*                 d_tests_test_suite_scratch(void);
+
 struct dj_test_suite* d_tests_test_suite_quiet(int    _show,
                                                FILE** _stream);
 

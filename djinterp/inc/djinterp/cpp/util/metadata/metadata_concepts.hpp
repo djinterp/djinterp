@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/util/metadata/metadata_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 /*
@@ -76,10 +76,13 @@ TABLE OF CONTENTS
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
+// std
+#include <utility>  // std::declval
 // djinterp
 #include "../../djinterp.hpp"  // framework root
 #include "./metadata_traits.hpp"  // metadata_t, metadata_type_t,
-                                  // metadata_container_type_t
+                                  // metadata_container_type_t,
+                                  // trait_detect_pack_sink
 
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
@@ -96,15 +99,23 @@ namespace concepts {
 //   Concept-form detection of the `metadata` name across the
 // three natural class-member shapes. The unifying `has_metadata`
 // concept is satisfied if any of the shapes is well-formed.
+//   A data member is asked for as a type: the requirement is that
+// decltype of the member access can be formed. A bare `_t.metadata;`
+// would do on GCC and Clang, but MSVC takes it as well-formed when
+// `metadata` is a member function, so the concept would find a data
+// member there and disagree with the trait. A member function named
+// without a call has no decltype on any compiler. The sink is the
+// trait engine's, trait_detect_pack_sink.
 
 // has_metadata_data_member
 //   concept: satisfied when `Type` exposes `metadata` as a
 // non-static data member accessible on a const-qualified
 // instance.
 template<typename Type>
-concept has_metadata_data_member = requires(const Type& _t)
+concept has_metadata_data_member = requires
 {
-    _t.metadata;
+    typename ::djinterp::internal::trait_detect_pack_sink<
+        decltype(std::declval<const Type&>().metadata)>::type;
 };
 
 // has_metadata_method
@@ -150,9 +161,10 @@ concept has_metadata =
 //   concept: satisfied when `Type` exposes `metadata_type` as
 // a non-static data member.
 template<typename Type>
-concept has_metadata_type_data_member = requires(const Type& _t)
+concept has_metadata_type_data_member = requires
 {
-    _t.metadata_type;
+    typename ::djinterp::internal::trait_detect_pack_sink<
+        decltype(std::declval<const Type&>().metadata_type)>::type;
 };
 
 // has_metadata_type_method
@@ -193,9 +205,10 @@ concept has_metadata_type =
 //   concept: satisfied when `Type` exposes
 // `metadata_container_type` as a non-static data member.
 template<typename Type>
-concept has_metadata_container_type_data_member = requires(const Type& _t)
+concept has_metadata_container_type_data_member = requires
 {
-    _t.metadata_container_type;
+    typename ::djinterp::internal::trait_detect_pack_sink<
+        decltype(std::declval<const Type&>().metadata_container_type)>::type;
 };
 
 // has_metadata_container_type_method
