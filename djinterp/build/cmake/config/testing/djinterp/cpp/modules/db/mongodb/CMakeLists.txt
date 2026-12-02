@@ -51,7 +51,7 @@ djinterp_add_test_executable(mongodb_core_tests
         "${_core_dir}/database_statement.cpp"
         "${_core_dir}/mongodb/mongodb.cpp"
         ${_layer} ${_common} ${_lock}
-    LIBRARIES ${_client} Threads::Threads)
+    LIBRARIES ${_client} Threads::Threads djinterp_c_filesys)
 
 # it needs a deployment: labelled needs-server, which a run without one leaves
 # out (ctest -LE needs-server, as CI's build job does); CI's servers job
