@@ -71,7 +71,7 @@
 * path:      /inc/djinterp/c/util/archive/archive_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.29
-*                                                            revised: 2026.11.26
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 /*
@@ -106,6 +106,9 @@ IX.   CONTAINER SIGNATURES
 
 X.    TRANSFORM LEAVES          (create / measure / extract)
       ------------------------------------------------------
+
+XI.   LOG CODES                 (D_ARCHIVE_LOG_CODES)
+      -----------------------------------------------
 */
 
 #ifndef DJINTERP_C_UTIL_ARCHIVE_ARCHIVE_COMMON_H
@@ -870,6 +873,53 @@ enum dj_pack_status d_archive_extract_entry(
     size_t                           _out_capacity,
     size_t*                          _out_size
 );
+
+
+// =============================================================================
+// XI.  LOG CODES
+// =============================================================================
+
+// D_ARCHIVE_LOG_CODES
+//   table: archive's codes for the log, the module "archive", numbered as
+// dj_pack_status numbers them, in archive's own words; D_PACK_STATUS_OK has
+// no row. Each row is a number, a name, a class, a grade, a template and the
+// facts it names (log.h, 2.4). archive is below the log and never logs (the
+// log's decision 67): these are only the rows, which include nothing of the
+// log's, and the log declares and registers the table itself (log_codes.h).
+//   Facts: `format`, its name ("tar_gz", d_format_id_name); `member`, the entry
+// the failure is about; `needed`, the bytes a result or a stage needs;
+// `native`, the backend's own code. Grades as compress's: rejected for a
+// request refused before any byte was made; failed for one that ran and
+// could not finish.
+#define D_ARCHIVE_LOG_CODES(X, m)                                              \
+    X(m, 1, unavailable, OPERATION_UNSUPPORTED, REJECTED,                      \
+      "{?format}{format}: {/}this build was compiled without the format or "   \
+      "its codec", (format))                                                   \
+    X(m, 2, unsupported, FORMAT_UNSUPPORTED, REJECTED,                         \
+      "{?format}{format}: {/}the format cannot hold that"                      \
+      "{?member}: {member}{/}", (format, member))                              \
+    X(m, 3, invalid_argument, ARGUMENT_INVALID, REJECTED,                      \
+      "{?format}{format}: {/}the request is malformed"                         \
+      "{?member}: {member}{/}", (format, member))                              \
+    X(m, 4, corrupt_input, FORMAT_MALFORMED, FAILED,                           \
+      "{?format}{format}: {/}the input is not a valid archive"                 \
+      "{?member} at {member}{/}", (format, member))                            \
+    X(m, 5, truncated_input, FORMAT_TRUNCATED, FAILED,                         \
+      "{?format}{format}: {/}the input ends before the archive does"           \
+      "{?member} in {member}{/}", (format, member))                            \
+    X(m, 6, wrong_password, ACCESS_UNAUTHENTICATED, FAILED,                    \
+      "{?format}{format}: {/}the passphrase does not decrypt "                 \
+      "{?member}{member}{:}it{/}", (format, member))                           \
+    X(m, 256, buffer_too_small, QUANTITY_SIZE, FAILED,                         \
+      "{?format}{format}: {/}the output or its stage is smaller than the "     \
+      "result{?needed}, which needs {needed} bytes{/}", (format, needed))      \
+    X(m, 257, no_memory, RESOURCE_MEMORY, FAILED,                              \
+      "{?format}{format}: {/}the backend could not allocate", (format))        \
+    X(m, 258, sink_error, IO_FAILED, FAILED,                                   \
+      "{?format}{format}: {/}the sink refused bytes", (format))                \
+    X(m, 259, backend_error, GENERIC_CALLEE, FAILED,                           \
+      "{?format}{format}: {/}the codec's library failed"                       \
+      "{?native} (its code {native}){/}", (format, native))
 
 
 D_EXTERN_C_END

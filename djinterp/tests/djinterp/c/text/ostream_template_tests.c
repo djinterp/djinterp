@@ -13,13 +13,16 @@
 * random doubles under f, e and g. Binary and centring, which printf does not
 * have, are checked by hand.
 *   JSON's own groups - reals that read back, text as UTF-8 - are in
-* ostream_template_tests_json.c, through the helpers shared in the header.
+* ostream_template_tests_json.c, and the run's choices - invalid UTF-8 per
+* value and per stream, digit grouping, the "L" form and its record, the code
+* tables below the log - in ostream_template_tests_choices.c, through the
+* helpers shared in the header.
 *
 *
 * path:      /tests/djinterp/c/text/ostream_template_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.11.26
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 #include "ostream_template_tests.h"  // the suite's entry point, DTest's C face
 // std
@@ -1022,6 +1025,13 @@ d_tests_template_all(
     d_tests_template_json_reals();
     d_tests_template_json_random();
     d_tests_template_json_utf8();
+    d_tests_template_utf8_choices();
+    d_tests_template_grouping();
+    d_tests_template_grouping_rules();
+    d_tests_template_locale_form();
+    d_tests_template_grouping_run();
+    d_tests_template_grouping_record();
+    d_tests_template_code_tables();
     d_tests_template_templates();
     d_tests_template_errors();
     d_tests_template_limits();

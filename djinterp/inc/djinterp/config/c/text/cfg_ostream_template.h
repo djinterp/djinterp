@@ -10,18 +10,21 @@
 *                                          D_CFG_OSTREAM_TEMPLATE_UTF8
 *   requires: cfg_common.h (helpers, D_CFG_NORM, D_CFG_IS_INT_LITERAL)
 *
-*   KNOBS, NOT OPTIONS. The depth sizes the compiler's stack of open blocks,
-* an array on the C stack, so it is fixed when the engine is built. A program
-* that wants a shallower limit for one template need not rebuild: nesting is
-* checked as the template compiles, and a template that nests too deeply is
-* refused with its offset (D_OSTREAM_TEMPLATE_NESTING). The UTF-8 policy is
-* the program's, not a call's: one log or report should not mix the two.
+*   THE DEPTH IS A KNOB, NOT AN OPTION. It sizes the compiler's stack of
+* open blocks, an array on the C stack, so it is fixed when the engine is
+* built. A program that wants a shallower limit for one template need not
+* rebuild: nesting is checked as the template compiles, and a template that
+* nests too deeply is refused with its offset (D_OSTREAM_TEMPLATE_NESTING).
+*   THE UTF-8 KNOB IS ONLY THE DEFAULT. A stream chooses for everything
+* written onto it (d_ostream_set_utf8), and a value for itself
+* ("!json!refuse", "!json!replace"), the value's choice winning: a log can
+* replace on its stream and still refuse one field that must be exact.
 *
 *
 * path:      /inc/djinterp/config/c/text/cfg_ostream_template.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.11.13
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 /*
@@ -82,7 +85,8 @@ TABLE OF CONTENTS
 // written, and the reader is told something was lost.
 //   REFUSE writes nothing of the value, and fails the stream with
 // D_OSTREAM_INVALID and EILSEQ.
-//   Other conversions, and raw text, pass every byte through.
+//   Other conversions, and raw text, pass every byte through. This is the
+// default where neither the value nor its stream chooses.
 #ifndef D_CFG_OSTREAM_TEMPLATE_UTF8
     #define D_CFG_OSTREAM_TEMPLATE_UTF8 D_CFG_OSTREAM_TEMPLATE_UTF8_REPLACE
 #endif  // D_CFG_OSTREAM_TEMPLATE_UTF8

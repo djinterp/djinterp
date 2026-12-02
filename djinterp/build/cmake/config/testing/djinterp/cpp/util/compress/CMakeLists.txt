@@ -27,12 +27,14 @@ set(_prod "${_src_dir}/compress/compress.cpp")
 # ------------------------------------------------------------------------------
 # Compression backend libraries.
 #   compress.cpp includes each backend's header only when it is present and
-# calls into it only then.  On MSVC the matching import libraries are pulled in
-# automatically by env_compress_link.h (#pragma comment(lib, ...)); on every
-# other toolchain the build must supply them.  We link whatever is installed -
-# in a sane environment the set of detected headers matches the set of
-# available libraries, and any codec whose header is absent is compiled out and
-# needs no library.
+# calls into it only then.  The helper links djinterp_c_runtime, which links
+# each codec CMake found for it (runtime.cmake).  Under MSVC that is the only
+# link: the runtime turns env_compress_link.h's auto-link requests off there
+# (D_CFG_ENV_AUTOLINK=0), and this leaf looks for nothing of its own.  On
+# every other toolchain it also links whatever else is installed - in a sane
+# environment the set of detected headers matches the set of available
+# libraries, and any codec whose header is absent is compiled out and needs no
+# library.
 # ------------------------------------------------------------------------------
 set(_backend_libs "")
 

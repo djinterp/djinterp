@@ -34,11 +34,19 @@
 * the C side: C++98 has neither va_copy nor std::vsnprintf, so a C++98 caller
 * hands its va_list once to d_ostream_vprintf.
 *
+*   GROUPING IS A RECORD, NOT THE LOCALE. A number written for people in the
+* reader's convention - a template's "L" form (ostream_template.h) - takes its
+* decimal point, its separator and its groups' sizes from a
+* dj_ostream_grouping the caller made once: from the build's knobs, from its
+* own values, or from the C library's locale, read once. Nothing global is
+* read when a number is written, so the bytes are the same on every thread
+* and a test can know each of them.
+*
 *
 * path:      /inc/djinterp/c/text/ostream_format.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.11.13
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 /*
@@ -50,6 +58,10 @@ TABLE OF CONTENTS
     2.  printf
     3.  Locales
          1.  dj_ostream_locale
+    4.  Grouping
+         1.  D_OSTREAM_GROUPING_TEXT
+         2.  D_OSTREAM_GROUPING_STOP
+         3.  dj_ostream_grouping
 */
 
 #ifndef DJINTERP_C_TEXT_OSTREAM_FORMAT_H
@@ -194,6 +206,88 @@ int32_t d_ostream_write_double_l(struct dj_ostream*              _os,
                                  char                            _style,
                                  int32_t                         _precision,
                                  const struct dj_ostream_locale* _locale);
+
+// 1.4    Grouping
+//------------------------------------------------------------------------------
+// 1.4.1
+// D_OSTREAM_GROUPING_TEXT
+//   constant: the bytes of each of a grouping record's three texts, its NUL
+// included: a decimal point or a separator of up to seven bytes of UTF-8,
+// which every locale's is, and up to seven groups.
+#define D_OSTREAM_GROUPING_TEXT  8
+
+// 1.4.2
+// D_OSTREAM_GROUPING_STOP
+//   constant: a size in a record's `sizes` that ends grouping: the digits to
+// its left are not grouped, as CHAR_MAX in the C library's own.
+#define D_OSTREAM_GROUPING_STOP  127
+
+// 1.4.3
+// dj_ostream_grouping
+//   struct: how a number is written for people: its decimal point, the
+// separator between groups of its integer digits, and the groups' sizes.
+// `sizes` is the C library's grouping, in bytes: the first group's size,
+// rightmost first, then the next's; the last repeats; STOP ends grouping;
+// empty, or an empty separator, groups nothing. "\3" is threes; "\3\2" is
+// India's three, then twos. The caller holds it; the three texts are its own
+// arrays, so it can be copied and shared between threads freely.
+struct dj_ostream_grouping
+{
+    char decimal_point[D_OSTREAM_GROUPING_TEXT];  // UTF-8, never empty
+    char separator[D_OSTREAM_GROUPING_TEXT];      // UTF-8; empty groups none
+    char sizes[D_OSTREAM_GROUPING_TEXT];          // 1 to 126, or STOP
+};
+
+/**
+ * @brief Gives a record the build's default: D_CFG_OSTREAM_FORMAT_POINT,
+ *        D_CFG_OSTREAM_FORMAT_SEPARATOR and D_CFG_OSTREAM_FORMAT_SIZES,
+ *        which are ".", "," and threes unless the build says otherwise.
+ *
+ * @param[out] _grouping  the record; NULL does nothing.
+ */
+void d_ostream_grouping_init(struct dj_ostream_grouping* _grouping);
+
+/**
+ * @brief Gives a record the caller's own values, checked.
+ *
+ * @note Each text must be well-formed UTF-8 of at most seven bytes, without
+ *       a control character, a digit, a quote or a brace; the decimal point
+ *       must not be empty, and must differ from the separator. A size is 1 to
+ *       126, or D_OSTREAM_GROUPING_STOP.
+ *
+ * @param[out] _grouping   the record; unchanged on failure.
+ * @param[in]  _point      the decimal point.
+ * @param[in]  _separator  the separator; "" for none.
+ * @param[in]  _sizes      the groups' sizes; "" for none.
+ * @return 0, or EINVAL for a NULL argument or a value refused above.
+ */
+int32_t d_ostream_grouping_set(struct dj_ostream_grouping* _grouping,
+                               const char*                 _point,
+                               const char*                 _separator,
+                               const char*                 _sizes);
+
+/**
+ * @brief Fills a record from the C library's locale, once, so that numbers
+ *        written with it follow that locale's convention.
+ *
+ * @note A name is read through a locale object of its own (newlocale under
+ *       POSIX, a thread's own locale under the Microsoft CRT), so neither the
+ *       program's locale nor another thread's is read or changed. NULL reads
+ *       the program's current locale (localeconv), as setlocale left it: do
+ *       that before the program starts its threads.
+ *
+ * @param[out] _grouping  the record; unchanged on failure.
+ * @param[in]  _name      a locale's name, as setlocale takes it
+ *                        ("de_DE.UTF-8"; "" for the environment's); NULL for
+ *                        the program's current locale.
+ * @return 0, or an errno value: EINVAL for a NULL record, ENOENT for a locale
+ *         the platform does not have, ENOTSUP for a name other than "C" and
+ *         "POSIX" where the build has no locale objects
+ *         (d_ostream_locale_named), ERANGE for a locale whose texts the
+ *         record cannot hold.
+ */
+int32_t d_ostream_grouping_from_locale(struct dj_ostream_grouping* _grouping,
+                                       const char*                 _name);
 
 
 D_EXTERN_C_END

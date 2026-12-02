@@ -7,19 +7,23 @@
 *     nts_en.hyphens   nts_en.commas   nts_en.and
 *     nts_es.group_dots   nts_it.group_dots   nts_pt.group_dots
 *     nts_fr.hyphens   nts_fr.commas
-*     nts_la.commas   nts_la.et   nts_la.large   nts_la.large_fallback
+*     nts_la.commas   nts_la.and   nts_la.large   nts_la.large_fallback
 *     nts_la.m_limit
 * Each default is its knob's (config/c/text/cfg_number_to_string.h), and a
 * settings file, the environment or the command line sets them by full name,
-* as every djin's (option_env_registry.h): --nts_la.large=vinculum, say.
+* as every djin's (option_env_registry.h): --nts_la.large=vinculum, say. A
+* setting is named for what it does, not for the word it writes, so one
+* behaviour has one name in every language: nts_la.and writes "et" as
+* nts_en.and writes "and".
 *
 *   THE MODULES DO NOT READ THEIR DJINS. A number module needs no option tier;
 * it keeps the program's choice itself (nts_*_set_program_flags,
 * nts_la_set_program_large). d_nts_apply reads each djin and writes its values
 * there: call it after the settings arrive and before the program starts its
-* threads, as for every setting (docs/djinterp/option/knob_and_option.md,
-* point 4). A program that never calls it keeps the knobs' choices, or its
-* own.
+* threads, as for every setting (docs/djinterp/c/option/knob_and_option.html,
+* point 4). A program that reads its settings again calls it again: the
+* modules keep what it last wrote, not the djins. A program that never calls
+* it keeps the knobs' choices, or its own.
 *
 *   On the option core's 64-bit floor, as option_env_registry.h is.
 *
@@ -27,7 +31,7 @@
 * path:      /inc/djinterp/c/text/number_to_string_djin.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 /*
@@ -90,7 +94,9 @@ struct dj_option_result d_nts_register(
 // d_nts_apply
 //   function: writes each djin's values into its module's program choices:
 // the flags, and Latin's forms past 3999. Each value is one its djin
-// accepted, so every module takes it.
+// accepted, so every module takes it. The modules keep the values, not the
+// djins: after the settings are read again, call it again, as d_log_init
+// is.
 void d_nts_apply(void);
 
 

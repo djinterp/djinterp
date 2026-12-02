@@ -8,13 +8,14 @@
 *   WHAT THIS PINS. Text that isn't valid UTF-8, written for JSON or XML, is
 * refused whole: nothing of it reaches the stream, not even its quote or its
 * padding, and the stream fails with D_OSTREAM_INVALID and EILSEQ. Valid text
-* is written as under the default, and raw text and CSV pass every byte.
+* is written as under the default, and raw text and CSV pass every byte. A
+* stream set to replace, or a value marked "!replace", overrides the knob.
 *
 *
 * path:      /tests/djinterp/c/text/ostream_template_refuse_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.13
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 #include "ostream_template_refuse_tests.h"  // the suite's entry point
@@ -210,8 +211,53 @@ d_tests_template_refuse_kept(void)
 }
 
 /*
+d_tests_template_refuse_overridden
+  Tests the following:
+  - a value marked "!json!replace" is written with U+FFFD under the knob
+  - a stream set to D_OSTREAM_UTF8_REPLACE writes every value so, and a
+    value marked "!json!refuse" on it is still refused
+*/
+static void
+d_tests_template_refuse_overridden(void)
+{
+    struct dj_ostream             os;
+    struct dj_ostream_fixed       fixed;
+    struct dj_ostream_spec        spec;
+    const struct dj_ostream_value value = d_ostream_value_text("x\xFFy");
+    char                          out[64];
+    int32_t                       status  = 0;
+    int32_t                       error   = 0;
+    size_t                        written = 0u;
+
+    d_tests_template_refuse_open("overridden",
+                                 "the value's choice, then the stream's, win "
+                                 "over the knob");
+
+    d_tests_template_refuse_write("x\xFFy", "!json!replace", out,
+                                  sizeof(out), &status, &error, &written);
+    D_TESTS_TEMPLATE_REFUSE_CHECK(
+        (strcmp(out, "[\"x\xEF\xBF\xBDy\"") == 0) &&
+        (status == D_OSTREAM_OK));
+
+    (void)d_ostream_init_fixed(&os, &fixed, out, sizeof(out), 1);
+    (void)d_ostream_set_utf8(&os, D_OSTREAM_UTF8_REPLACE);
+    (void)d_ostream_spec_parse(&spec, "!xml", 4u);
+    (void)d_ostream_write_value(&os, &value, &spec);
+    D_TESTS_TEMPLATE_REFUSE_CHECK(d_ostream_is_ok(&os) == 1);
+    (void)d_ostream_spec_parse(&spec, "!json!refuse", 12u);
+    (void)d_ostream_write_value(&os, &value, &spec);
+    D_TESTS_TEMPLATE_REFUSE_CHECK( (d_ostream_status(&os) ==
+                                    D_OSTREAM_INVALID) &&
+                                   (d_ostream_last_errno(&os) == EILSEQ) );
+    (void)d_ostream_close(&os);
+    D_TESTS_TEMPLATE_REFUSE_CHECK(strcmp(out, "x\xEF\xBF\xBDy") == 0);
+
+    return;
+}
+
+/*
 d_tests_template_refuse_all
-  Opens the module and its block, then runs both groups, each as a test.
+  Opens the module and its block, then runs every group, each as a test.
 */
 void
 d_tests_template_refuse_all(
@@ -228,6 +274,7 @@ d_tests_template_refuse_all(
 
     d_tests_template_refuse_refused();
     d_tests_template_refuse_kept();
+    d_tests_template_refuse_overridden();
 
     d_tests_template_refuse_suite = NULL;
 

@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/util/output/output_stream_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 #include "output_stream_tests.hpp"  // the suite's entry point, DTest's C face
 // std
@@ -90,7 +90,8 @@ void open_test(
 }
 
 // group_fixed
-//   function: operator<< and the writers into a caller's array.
+//   function: operator<< and the writers into a caller's array, and the
+// stream's choice for invalid UTF-8.
 void group_fixed()
 {
     char          array[64];
@@ -119,6 +120,14 @@ void group_fixed()
     out << "counted" << 12345;
     D_TESTS_OUTPUT_CHECK(out.written() == 12);
     D_TESTS_OUTPUT_CHECK(out.is_valid());
+
+    // the stream's choice for invalid UTF-8, kept; a bad one refused
+    D_TESTS_OUTPUT_CHECK(out.utf8() == 0);
+    D_TESTS_OUTPUT_CHECK( out.set_utf8(D_OSTREAM_UTF8_REFUSE) &&
+                          (out.utf8() == D_OSTREAM_UTF8_REFUSE) );
+    D_TESTS_OUTPUT_CHECK( (!out.set_utf8(0x7)) &&
+                          (out.utf8() == D_OSTREAM_UTF8_REFUSE) );
+    D_TESTS_OUTPUT_CHECK(out.set_utf8(0) && (out.utf8() == 0));
     D_TESTS_OUTPUT_CHECK(out.close());
     D_TESTS_OUTPUT_CHECK(!out.is_valid());
     D_TESTS_OUTPUT_CHECK(!out.write("x"));

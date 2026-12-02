@@ -2,13 +2,14 @@
 * djinterp [c][text]                                            ostream_format.c
 *
 *   The locale-independent double, the double in a caller's locale, and
-* printf, onto a stream.
+* printf, onto a stream; and the grouping record a number for people is
+* written with, from the knobs, the caller's values or a locale.
 *
 *
 * path:      /src/djinterp/c/text/ostream_format.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.11.13
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 // enable POSIX.1-2008 (newlocale, uselocale, freelocale) under a strict C
 // compiler; a feature-test macro must precede every include, so it sits ahead
@@ -25,11 +26,13 @@
 #include <errno.h>   // errno, EINVAL, EILSEQ, ENOENT, ENOMEM, ERANGE
 #include <float.h>   // DBL_MAX
 #include <locale.h>  // localeconv, struct lconv; newlocale, uselocale,
-                     // freelocale or _create_locale, _free_locale
+                     // freelocale or _create_locale, _free_locale,
+                     // _configthreadlocale, setlocale
 #include <stdarg.h>  // va_list, va_copy, va_start, va_end
 #include <stdio.h>   // snprintf, vsnprintf, _snprintf_s_l
 #include <stdlib.h>  // _TRUNCATE
-#include <string.h>  // memmove, strcmp, strlen, strstr
+#include <string.h>  // memcpy, memmove, memset, strchr, strcmp, strlen,
+                     // strstr
 // djinterp
 #include "../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add
 #include "../../../../inc/djinterp/c/memory/mem_source.h"  // the heap
@@ -781,4 +784,423 @@ int32_t
 d_ostream_locale_named(void)
 {
     return (D_INTERNAL_FORMAT_OBJECTS == 1) ? 1 : 0;
+}
+
+
+//==============================================================================
+// GROUPING
+//==============================================================================
+
+// the knobs fit their arrays: a longer one is a build error, not a cut text
+D_STATIC_ASSERT(sizeof(D_CFG_OSTREAM_FORMAT_POINT) <= D_OSTREAM_GROUPING_TEXT,
+                "D_CFG_OSTREAM_FORMAT_POINT is longer than seven bytes");
+D_STATIC_ASSERT(sizeof(D_CFG_OSTREAM_FORMAT_SEPARATOR) <=
+                    D_OSTREAM_GROUPING_TEXT,
+                "D_CFG_OSTREAM_FORMAT_SEPARATOR is longer than seven bytes");
+D_STATIC_ASSERT(sizeof(D_CFG_OSTREAM_FORMAT_SIZES) <= D_OSTREAM_GROUPING_TEXT,
+                "D_CFG_OSTREAM_FORMAT_SIZES has more than seven groups");
+
+/**
+ * @brief The length of the well-formed UTF-8 sequence a text starts with.
+ *
+ * @param[in] _text  the text, not empty.
+ * @param[in] _size  its length.
+ * @return 1 to 4, or 0 for a sequence that is not well formed (RFC 3629).
+ */
+static size_t
+d_internal_grouping_utf8(
+    const unsigned char* _text,
+    size_t               _size
+)
+{
+    const unsigned char lead = _text[0];
+    unsigned char       low  = 0x80u;
+    unsigned char       high = 0xBFu;
+    size_t              need = 0u;
+
+    // the continuation bytes a lead byte needs, and its second's range
+    if (lead < 0x80u)
+    {
+        return 1u;
+    }
+
+    if ( (lead >= 0xC2u) &&
+         (lead <= 0xDFu) )
+    {
+        need = 1u;
+    }
+    else if ( (lead >= 0xE0u) &&
+              (lead <= 0xEFu) )
+    {
+        need = 2u;
+        low  = (lead == 0xE0u) ? 0xA0u : 0x80u;
+        high = (lead == 0xEDu) ? 0x9Fu : 0xBFu;
+    }
+    else if ( (lead >= 0xF0u) &&
+              (lead <= 0xF4u) )
+    {
+        need = 3u;
+        low  = (lead == 0xF0u) ? 0x90u : 0x80u;
+        high = (lead == 0xF4u) ? 0x8Fu : 0xBFu;
+    }
+    else
+    {
+        return 0u;
+    }
+
+    if (_size <= need)
+    {
+        return 0u;
+    }
+
+    for (size_t i = 1u; i <= need; ++i)
+    {
+        if ( (_text[i] < ((i == 1u) ? low : 0x80u)) ||
+             (_text[i] > ((i == 1u) ? high : 0xBFu)) )
+        {
+            return 0u;
+        }
+    }
+
+    return need + 1u;
+}
+
+/**
+ * @brief Whether a text may be a record's decimal point or separator.
+ *
+ * @param[in] _text      the text; NUL-terminated within the record's room.
+ * @param[in] _empty_ok  1 when it may be empty.
+ * @return 1 or 0.
+ *
+ * At most seven bytes of well-formed UTF-8, with no control character, and
+ * nothing a reader could take for part of a number or a template: a digit,
+ * a sign, a quote or a brace.
+ */
+static int32_t
+d_internal_grouping_text_ok(
+    const char* _text,
+    int32_t     _empty_ok
+)
+{
+    size_t size = 0u;
+    size_t i    = 0u;
+
+    while ( (size < D_OSTREAM_GROUPING_TEXT) &&
+            (_text[size] != '\0') )
+    {
+        ++size;
+    }
+
+    if ( (size >= D_OSTREAM_GROUPING_TEXT) ||
+         ( (size == 0u) &&
+           (_empty_ok == 0) ) )
+    {
+        return 0;
+    }
+
+    while (i < size)
+    {
+        const unsigned char c      = (unsigned char)_text[i];
+        const size_t        length = d_internal_grouping_utf8(
+                                         (const unsigned char*)_text + i,
+                                         size - i);
+
+        if ( (length == 0u) ||
+             (c < 0x20u)    ||
+             (c == 0x7Fu)   ||
+             ( (c >= '0') &&
+               (c <= '9') ) ||
+             (strchr("\"{}+-", (int)c) != NULL) )
+        {
+            return 0;
+        }
+
+        i += length;
+    }
+
+    return 1;
+}
+
+/**
+ * @brief Whether a text may be a record's sizes.
+ *
+ * @param[in] _sizes  the sizes; NUL-terminated within the record's room.
+ * @return 1 or 0.
+ */
+static int32_t
+d_internal_grouping_sizes_ok(
+    const char* _sizes
+)
+{
+    for (size_t i = 0u; i < D_OSTREAM_GROUPING_TEXT; ++i)
+    {
+        const unsigned char size = (unsigned char)_sizes[i];
+
+        if (size == 0u)
+        {
+            return 1;
+        }
+
+        if (size > D_OSTREAM_GROUPING_STOP)
+        {
+            return 0;
+        }
+    }
+
+    return 0;
+}
+
+/*
+d_ostream_grouping_init
+  The knobs, whose sizes the assertions above checked.
+*/
+void
+d_ostream_grouping_init(
+    struct dj_ostream_grouping* _grouping
+)
+{
+    if (_grouping == NULL)
+    {
+        return;
+    }
+
+    memset(_grouping, 0, sizeof(*_grouping));
+    memcpy(_grouping->decimal_point,
+           D_CFG_OSTREAM_FORMAT_POINT,
+           sizeof(D_CFG_OSTREAM_FORMAT_POINT));
+    memcpy(_grouping->separator,
+           D_CFG_OSTREAM_FORMAT_SEPARATOR,
+           sizeof(D_CFG_OSTREAM_FORMAT_SEPARATOR));
+    memcpy(_grouping->sizes,
+           D_CFG_OSTREAM_FORMAT_SIZES,
+           sizeof(D_CFG_OSTREAM_FORMAT_SIZES));
+
+    return;
+}
+
+/*
+d_ostream_grouping_set
+  Every text checked first, then copied whole, so a refused record is the
+caller's as it was.
+*/
+int32_t
+d_ostream_grouping_set(
+    struct dj_ostream_grouping* _grouping,
+    const char*                 _point,
+    const char*                 _separator,
+    const char*                 _sizes
+)
+{
+    struct dj_ostream_grouping made;
+
+    if ( (_grouping == NULL)  ||
+         (_point == NULL)     ||
+         (_separator == NULL) ||
+         (_sizes == NULL) )
+    {
+        return EINVAL;
+    }
+
+    if ( (d_internal_grouping_text_ok(_point, 0) == 0)     ||
+         (d_internal_grouping_text_ok(_separator, 1) == 0) ||
+         (d_internal_grouping_sizes_ok(_sizes) == 0)       ||
+         (strcmp(_point, _separator) == 0) )
+    {
+        return EINVAL;
+    }
+
+    memset(&made, 0, sizeof(made));
+    memcpy(made.decimal_point, _point, strlen(_point) + 1u);
+    memcpy(made.separator, _separator, strlen(_separator) + 1u);
+    memcpy(made.sizes, _sizes, strlen(_sizes) + 1u);
+    *_grouping = made;
+
+    return 0;
+}
+
+/**
+ * @brief Takes a record from the C library's numeric conventions.
+ *
+ * @param[out] _grouping  the record.
+ * @param[in]  _conv      the conventions; NULL gives the C locale's.
+ * @return 0, or ERANGE for texts the record cannot hold.
+ *
+ * The C library ends its grouping with CHAR_MAX, which is 127 or 255 as
+ * char is signed or not; any size from 127 up is the record's STOP, and
+ * ends the copy.
+ */
+static int32_t
+d_internal_grouping_take(
+    struct dj_ostream_grouping* _grouping,
+    const struct lconv*         _conv
+)
+{
+    const char* point     = ".";
+    const char* separator = "";
+    const char* sizes     = "";
+    char        copied[D_OSTREAM_GROUPING_TEXT];
+    size_t      count = 0u;
+
+    if (_conv != NULL)
+    {
+        point     = ( (_conv->decimal_point != NULL) &&
+                      (_conv->decimal_point[0] != '\0') )
+                        ? _conv->decimal_point
+                        : ".";
+        separator = (_conv->thousands_sep != NULL) ? _conv->thousands_sep : "";
+        sizes     = (_conv->grouping != NULL) ? _conv->grouping : "";
+    }
+
+    // the sizes to the first that stops grouping
+    while ( (sizes[count] != '\0') &&
+            (count < (D_OSTREAM_GROUPING_TEXT - 1u)) )
+    {
+        const unsigned char size = (unsigned char)sizes[count];
+
+        copied[count] = (char)( (size >= D_OSTREAM_GROUPING_STOP)
+                                    ? D_OSTREAM_GROUPING_STOP
+                                    : size );
+        ++count;
+
+        if (size >= D_OSTREAM_GROUPING_STOP)
+        {
+            break;
+        }
+    }
+
+    copied[count] = '\0';
+
+    if ( (strlen(point) >= D_OSTREAM_GROUPING_TEXT) ||
+         (strlen(separator) >= D_OSTREAM_GROUPING_TEXT) ||
+         ( (sizes[count] != '\0') &&
+           ((unsigned char)copied[(count > 0u) ? (count - 1u) : 0u] !=
+            D_OSTREAM_GROUPING_STOP) ) )
+    {
+        return ERANGE;
+    }
+
+    return (d_ostream_grouping_set(_grouping, point, separator, copied) == 0)
+               ? 0
+               : ERANGE;
+}
+
+/**
+ * @brief Takes a record from a named locale's conventions, through a locale
+ *        object of its own.
+ *
+ * @param[out] _grouping  the record.
+ * @param[in]  _name      the locale's name.
+ * @return 0, or an errno value as d_ostream_grouping_from_locale's.
+ *
+ * Under POSIX the object is this thread's locale while localeconv reads it,
+ * and the thread's own is put back. The Microsoft CRT's localeconv reads no
+ * locale object, so the thread is given a locale of its own for the read
+ * and the thread's setting is put back; the program's locale is untouched.
+ */
+static int32_t
+d_internal_grouping_named(
+    struct dj_ostream_grouping* _grouping,
+    const char*                 _name
+)
+{
+#if (D_INTERNAL_OSTREAM_FORMAT_LOCALE == D_CFG_OSTREAM_FORMAT_LOCALE_POSIX)
+    const locale_t made = newlocale(LC_NUMERIC_MASK, _name, (locale_t)0);
+    int32_t        status;
+
+    if (made == (locale_t)0)
+    {
+        return ENOENT;
+    }
+
+    const locale_t previous = uselocale(made);
+
+    if (previous == (locale_t)0)
+    {
+        status = EINVAL;
+    }
+    else
+    {
+        status = d_internal_grouping_take(_grouping, localeconv());
+        (void)uselocale(previous);
+    }
+
+    freelocale(made);
+
+    return status;
+#elif (D_INTERNAL_OSTREAM_FORMAT_LOCALE == D_CFG_OSTREAM_FORMAT_LOCALE_WINDOWS)
+    char          saved[256];
+    int32_t       status = ENOENT;
+    const int     config = _configthreadlocale(_ENABLE_PER_THREAD_LOCALE);
+    const char*   now    = (config == -1) ? NULL : setlocale(LC_NUMERIC, NULL);
+    const size_t  size   = (now != NULL) ? strlen(now) : sizeof(saved);
+
+    if (size >= sizeof(saved))
+    {
+        status = (config == -1) ? EINVAL : ERANGE;
+    }
+    else
+    {
+        memcpy(saved, now, size + 1u);
+
+        if (setlocale(LC_NUMERIC, _name) != NULL)
+        {
+            status = d_internal_grouping_take(_grouping, localeconv());
+            (void)setlocale(LC_NUMERIC, saved);
+        }
+    }
+
+    if ( (config != -1) &&
+         (config != _ENABLE_PER_THREAD_LOCALE) )
+    {
+        (void)_configthreadlocale(config);
+    }
+
+    return status;
+#else
+    (void)_grouping;
+    (void)_name;
+
+    return D_INTERNAL_FORMAT_ENOTSUP;
+#endif
+}
+
+/*
+d_ostream_grouping_from_locale
+  "C" and "POSIX" need no locale: their decimal point is '.', and they group
+nothing.
+*/
+int32_t
+d_ostream_grouping_from_locale(
+    struct dj_ostream_grouping* _grouping,
+    const char*                 _name
+)
+{
+    struct dj_ostream_grouping made;
+    int32_t                    status;
+
+    if (_grouping == NULL)
+    {
+        return EINVAL;
+    }
+
+    if (_name == NULL)
+    {
+        status = d_internal_grouping_take(&made, localeconv());
+    }
+    else if ( (strcmp(_name, "C") == 0) ||
+              (strcmp(_name, "POSIX") == 0) )
+    {
+        status = d_internal_grouping_take(&made, NULL);
+    }
+    else
+    {
+        status = d_internal_grouping_named(&made, _name);
+    }
+
+    if (status == 0)
+    {
+        *_grouping = made;
+    }
+
+    return status;
 }

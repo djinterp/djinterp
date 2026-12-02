@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/text/number_to_string_tests_djin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 #include "./number_to_string_tests.h"  // corresponding header
 // djinterp
@@ -67,7 +67,7 @@ d_tests_number_to_string_djin(void)
              d_option_env_registry_put(registry, "nts_es.group_dots=1",
                                        D_OPTION_ENV_SOURCE_COMMAND_LINE)
                  .is_ok &&
-             d_option_env_registry_put(registry, "nts_la.et=1",
+             d_option_env_registry_put(registry, "nts_la.and=1",
                                        D_OPTION_ENV_SOURCE_COMMAND_LINE)
                  .is_ok &&
              d_option_env_registry_put(registry, "nts_la.large=vinculum",
@@ -101,7 +101,7 @@ d_tests_number_to_string_djin(void)
     ok = d_tests_number_to_string_text_is("nts_es.group_dots=1", text, n,
                                           "1.234.\xC2\xBA") && ok;
     n  = nts_la_cardinal_i64(text, sizeof(text), 21, NTS_LA_FLAGS_PROGRAM);
-    ok = d_tests_number_to_string_text_is("nts_la.et=1", text, n,
+    ok = d_tests_number_to_string_text_is("nts_la.and=1", text, n,
                                           "viginti et unus") && ok;
     n  = nts_la_ordinal_abbrev_i64(text, sizeof(text), 4000, 0u);
     ok = d_tests_number_to_string_text_is("nts_la.large=vinculum", text, n,

@@ -5,7 +5,8 @@
 * how a double is formatted in a locale of the caller's choosing, without
 * touching the program's locale.
 *
-*   targets:  c/text/ostream_format.c -> D_INTERNAL_OSTREAM_FORMAT_LOCALE
+*   targets:  c/text/ostream_format.c -> D_INTERNAL_OSTREAM_FORMAT_LOCALE,
+*                                        d_ostream_grouping_init
 *   requires: cfg_common.h (helpers, D_CFG_TESTING)
 *
 *   A LOCALE PER CALL, WHERE THE PLATFORM HAS ONE. snprintf takes its decimal
@@ -32,11 +33,17 @@
 * cannot supply is a build error: a silent downgrade would ship a binary
 * without the behaviour it was pinned for.
 *
+*   GROUPING'S DEFAULT IS A RECORD'S. A template's "L" form takes its
+* separators from a dj_ostream_grouping the caller hands to the run; with
+* none, from these three knobs, which d_ostream_grouping_init copies. A
+* program that wants the reader's convention fills a record from the C
+* library's locale at run time instead (d_ostream_grouping_from_locale).
+*
 *
 * path:      /inc/djinterp/config/c/text/cfg_ostream_format.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 /*
@@ -50,6 +57,10 @@ TABLE OF CONTENTS
          3.  D_CFG_OSTREAM_FORMAT_LOCALE_POSIX
          4.  D_CFG_OSTREAM_FORMAT_LOCALE_WINDOWS
          5.  D_CFG_OSTREAM_FORMAT_LOCALE
+    2.  Grouping's default
+         1.  D_CFG_OSTREAM_FORMAT_POINT
+         2.  D_CFG_OSTREAM_FORMAT_SEPARATOR
+         3.  D_CFG_OSTREAM_FORMAT_SIZES
 2.  VALIDATION
     ----------
     1.  Literals and ranges
@@ -99,6 +110,36 @@ TABLE OF CONTENTS
 #ifndef D_CFG_OSTREAM_FORMAT_LOCALE
     #define D_CFG_OSTREAM_FORMAT_LOCALE D_CFG_OSTREAM_FORMAT_LOCALE_AUTO
 #endif  // D_CFG_OSTREAM_FORMAT_LOCALE
+
+
+// 1.2    Grouping's default
+//------------------------------------------------------------------------------
+//   Each is a string literal of at most seven bytes of UTF-8, as
+// d_ostream_grouping_set takes them; ostream_format.c refuses a longer one
+// when it compiles, and the stream's suite checks the rest of the rule.
+
+// 1.2.1
+// D_CFG_OSTREAM_FORMAT_POINT
+//   knob: the default record's decimal point. Not empty.
+#ifndef D_CFG_OSTREAM_FORMAT_POINT
+    #define D_CFG_OSTREAM_FORMAT_POINT "."
+#endif  // D_CFG_OSTREAM_FORMAT_POINT
+
+// 1.2.2
+// D_CFG_OSTREAM_FORMAT_SEPARATOR
+//   knob: the default record's separator between groups of digits; "" for
+// none.
+#ifndef D_CFG_OSTREAM_FORMAT_SEPARATOR
+    #define D_CFG_OSTREAM_FORMAT_SEPARATOR ","
+#endif  // D_CFG_OSTREAM_FORMAT_SEPARATOR
+
+// 1.2.3
+// D_CFG_OSTREAM_FORMAT_SIZES
+//   knob: the default record's groups' sizes, as the C library writes them:
+// "\3" for threes, "\3\2" for India's three, then twos; "" for none.
+#ifndef D_CFG_OSTREAM_FORMAT_SIZES
+    #define D_CFG_OSTREAM_FORMAT_SIZES "\3"
+#endif  // D_CFG_OSTREAM_FORMAT_SIZES
 
 
 //==============================================================================

@@ -9,7 +9,7 @@
 * path:      /src/djinterp/c/text/number_to_string_djin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/number_to_string_djin.h"  // header
 
@@ -101,7 +101,7 @@ static const struct dj_option_env_var SCHEMA_LA[5] =
 {
     D_INTERNAL_NTS_FLAG_ROW("commas", D_CFG_NTS_LA_FLAGS, 1,
                             "commas between thousand-segments"),
-    D_INTERNAL_NTS_FLAG_ROW("et", D_CFG_NTS_LA_FLAGS, 2,
+    D_INTERNAL_NTS_FLAG_ROW("and", D_CFG_NTS_LA_FLAGS, 2,
                             "et in two-part compounds: viginti et unus"),
     D_OPTION_ENV_CHOICE_KNOB("large", LARGE_NAMES, D_CFG_NTS_LA_LARGE,
                              "an abbreviation past 3999: digits, vinculum, "

@@ -10,11 +10,12 @@
 *   THE LANGUAGE. Text is copied as it is; braces mark everything else.
 *     {name}               the field's value
 *     {name!conv}          converted for a format: json, csv, md, xml (raw is
-*                          the default)
+*                          the default); json and xml may add !replace or
+*                          !refuse, {name!json!refuse}, for invalid UTF-8
 *     {name:spec}          formatted: [[fill]align][sign][#][0][width]
-*                          [.precision][type], as std::format and Python
-*                          have it; width and precision may be fields,
-*                          {name:<{width}}
+*                          [,|_][.precision][L][type], as Python and
+*                          std::format have it; width and precision may be
+*                          fields, {name:<{width}}
 *     {?name}...{/}        shown when the field is true (text not empty, a
 *                          number not zero, true); {:} starts the other branch
 *     {^name}...{/}        shown when it is not
@@ -53,9 +54,20 @@
 *
 *   TEXT FOR JSON AND XML IS UTF-8. A sequence that is not well formed (RFC
 * 3629) is written as U+FFFD, one for each maximal part, as Unicode's chapter
-* 3 has it; built with D_CFG_OSTREAM_TEMPLATE_UTF8_REFUSE, the value is not
-* written at all, padding included, and the stream fails with
-* D_OSTREAM_INVALID and EILSEQ. Raw text, CSV and Markdown pass every byte.
+* 3 has it; or, refused, the value is not written at all, padding included,
+* and the stream fails with D_OSTREAM_INVALID and EILSEQ. Which of the two is
+* the value's own choice, "!json!refuse" or "!json!replace", where it makes
+* one; else its stream's (d_ostream_set_utf8); else the build's,
+* D_CFG_OSTREAM_TEMPLATE_UTF8. Raw text, CSV and Markdown pass every byte.
+*
+*   DIGITS ARE GROUPED FOR PEOPLE, NEVER FOR MACHINES. "," and "_" group a
+* number's integer digits by threes, "_" a binary, octal or hexadecimal one
+* by fours, in every locale, as Python does; zero padding is grouped too.
+* "L" writes it in a reader's convention: the decimal point, separator and
+* groups of the dj_ostream_grouping a run is handed
+* (d_ostream_template_render_l), or of the build's default record. All three
+* are refused under !json, and a CSV field a separator puts a comma in is
+* quoted.
 *
 *   Values are 64-bit magnitudes with a sign, held as two 32-bit halves, so a
 * value has one layout in every language and at every level, ISO strict
@@ -65,7 +77,7 @@
 * path:      /inc/djinterp/c/text/ostream_template.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.11.13
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 /*
@@ -86,9 +98,12 @@ TABLE OF CONTENTS
          3.  dj_ostream_sign
          4.  D_OSTREAM_SPEC_ALTERNATE
          5.  D_OSTREAM_SPEC_ZERO
-         6.  D_OSTREAM_SPEC_NO_PRECISION
-         7.  D_OSTREAM_SPEC_MAX_WIDTH
-         8.  dj_ostream_spec
+         6.  D_OSTREAM_SPEC_UTF8_REPLACE, D_OSTREAM_SPEC_UTF8_REFUSE
+         7.  D_OSTREAM_SPEC_GROUP_COMMA, D_OSTREAM_SPEC_GROUP_UNDERSCORE
+         8.  D_OSTREAM_SPEC_LOCALE
+         9.  D_OSTREAM_SPEC_NO_PRECISION
+        10.  D_OSTREAM_SPEC_MAX_WIDTH
+        11.  dj_ostream_spec
     2.  Specifications and writing
 3.  TEMPLATES
     ---------
@@ -114,6 +129,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../djinterp.h"              // framework root
 #include "../util/ostream/ostream.h"  // struct dj_ostream
+#include "./ostream_format.h"         // struct dj_ostream_grouping
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t, uint16_t;
                                                 // INT64_MAX, int64_t, uint64_t
@@ -463,17 +479,40 @@ enum dj_ostream_sign
 #define D_OSTREAM_SPEC_ZERO          0x02
 
 // 2.1.6
+// D_OSTREAM_SPEC_UTF8_REPLACE, D_OSTREAM_SPEC_UTF8_REFUSE
+//   constants: flags, at most one: "!replace" or "!refuse" after json or xml:
+// this value's invalid UTF-8 is replaced, or refused, whatever its stream or
+// the build says (D_OSTREAM_UTF8_REPLACE, D_CFG_OSTREAM_TEMPLATE_UTF8).
+#define D_OSTREAM_SPEC_UTF8_REPLACE  0x04
+#define D_OSTREAM_SPEC_UTF8_REFUSE   0x08
+
+// 2.1.7
+// D_OSTREAM_SPEC_GROUP_COMMA, D_OSTREAM_SPEC_GROUP_UNDERSCORE
+//   constants: flags, at most one: ',' or '_': a number's integer digits in
+// groups of three, a binary, octal or hexadecimal one's of four with '_'
+// (',' is refused there), the same in every locale.
+#define D_OSTREAM_SPEC_GROUP_COMMA       0x10
+#define D_OSTREAM_SPEC_GROUP_UNDERSCORE  0x20
+
+// 2.1.8
+// D_OSTREAM_SPEC_LOCALE
+//   constant: flag: 'L': a decimal number in a reader's convention, from a
+// dj_ostream_grouping: its decimal point, and its integer digits in its
+// groups. Not with ',' or '_', nor with b, o, x or X.
+#define D_OSTREAM_SPEC_LOCALE        0x40
+
+// 2.1.9
 // D_OSTREAM_SPEC_NO_PRECISION
 //   constant: dj_ostream_spec's precision when none was given.
 #define D_OSTREAM_SPEC_NO_PRECISION  0xFFFFu
 
-// 2.1.7
+// 2.1.10
 // D_OSTREAM_SPEC_MAX_WIDTH
 //   constant: the largest width and precision; a field's value above it is
 // taken as it, so a stray number in a variable cannot write megabytes.
 #define D_OSTREAM_SPEC_MAX_WIDTH     4096u
 
-// 2.1.8
+// 2.1.11
 // dj_ostream_spec
 //   struct: how one value is written. d_ostream_spec_init gives the default:
 // as it is, no width.
@@ -505,7 +544,8 @@ void    d_ostream_spec_init(struct dj_ostream_spec* _spec);
 
 /**
  * @brief Reads a specification as a template writes one after a field's
- *        name: an optional "!conv", then an optional ":spec".
+ *        name: an optional "!conv" and its "!replace" or "!refuse", then an
+ *        optional ":spec".
  *
  * @note Width and precision must be numbers here; a field in their place
  *       is for templates.
@@ -536,6 +576,22 @@ int32_t d_ostream_spec_parse(struct dj_ostream_spec* _spec,
 int32_t d_ostream_write_value(struct dj_ostream*             _os,
                               const struct dj_ostream_value* _value,
                               const struct dj_ostream_spec*  _spec);
+
+/**
+ * @brief Writes one value as d_ostream_write_value does, its "L" form in a
+ *        grouping record's convention.
+ *
+ * @param[in,out] _os        the stream.
+ * @param[in]     _value     the value; null writes as NONE.
+ * @param[in]     _spec      how; null for the default.
+ * @param[in]     _grouping  the record; null for the build's default
+ *                           (d_ostream_grouping_init).
+ * @return as d_ostream_write().
+ */
+int32_t d_ostream_write_value_l(struct dj_ostream*                _os,
+                                const struct dj_ostream_value*    _value,
+                                const struct dj_ostream_spec*     _spec,
+                                const struct dj_ostream_grouping* _grouping);
 
 
 //==============================================================================
@@ -682,6 +738,29 @@ int32_t d_ostream_template_render(
             const struct dj_ostream_template* _template,
             dj_ostream_template_resolve_fn    _resolve,
             void*                             _context);
+
+/**
+ * @brief Runs a compiled template, as d_ostream_template_render does, with
+ *        the grouping record its "L" fields are written in.
+ *
+ * @note The record is read, never kept; one record may serve many runs and
+ *       threads at once. Make it once - from the knobs, the caller's values
+ *       or a locale (ostream_format.h) - not for each run.
+ *
+ * @param[in,out] _os        the stream.
+ * @param[in]     _template  the template.
+ * @param[in]     _resolve   the fields' values; may be null only for a
+ *                           template with no fields.
+ * @param[in]     _context   the resolver's.
+ * @param[in]     _grouping  the record; null for the build's default.
+ * @return as d_ostream_template_render().
+ */
+int32_t d_ostream_template_render_l(
+            struct dj_ostream*                _os,
+            const struct dj_ostream_template* _template,
+            dj_ostream_template_resolve_fn    _resolve,
+            void*                             _context,
+            const struct dj_ostream_grouping* _grouping);
 
 /**
  * @brief A template status's name, "D_OSTREAM_TEMPLATE_SYNTAX" say.

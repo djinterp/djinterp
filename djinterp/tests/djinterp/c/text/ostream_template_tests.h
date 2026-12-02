@@ -4,8 +4,8 @@
 * The template engine's suite in DTest's C face (c/modules/test/test_suite.h).
 *   One entry point builds the module "ostream_template" imperatively: a
 * block for ostream_template.h, with a test per group of checks. The groups
-* are in ostream_template_tests.c and ostream_template_tests_json.c, which
-* share the helpers below.
+* are in ostream_template_tests.c, ostream_template_tests_json.c and
+* ostream_template_tests_choices.c, which share the helpers below.
 *
 *
 * TABLE OF CONTENTS
@@ -14,12 +14,13 @@
 * 2.  SHARED
 *     a.  checks and helpers (ostream_template_tests.c)
 *     b.  JSON's groups (ostream_template_tests_json.c)
+*     c.  the run's choices (ostream_template_tests_choices.c)
 *
 *
 * path:      /tests/djinterp/c/text/ostream_template_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.13
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_TEXT_OSTREAM_TEMPLATE_TESTS_H
@@ -84,6 +85,15 @@ int         d_tests_template_is(struct dj_ostream_value _value,
 void d_tests_template_json_reals(void);
 void d_tests_template_json_random(void);
 void d_tests_template_json_utf8(void);
+
+// c.  the run's choices (ostream_template_tests_choices.c)
+void d_tests_template_utf8_choices(void);
+void d_tests_template_grouping(void);
+void d_tests_template_grouping_rules(void);
+void d_tests_template_locale_form(void);
+void d_tests_template_grouping_run(void);
+void d_tests_template_grouping_record(void);
+void d_tests_template_code_tables(void);
 
 
 D_EXTERN_C_END

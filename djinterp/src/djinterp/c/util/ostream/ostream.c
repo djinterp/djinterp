@@ -15,7 +15,7 @@
 * path:      /src/djinterp/c/util/ostream/ostream.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.11.26
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/ostream/ostream.h"
 // std
@@ -40,10 +40,16 @@
 //   constant: flags bit: d_ostream_close has run.
 #define D_INTERNAL_OSTREAM_CLOSED  0x4000
 
+// D_INTERNAL_OSTREAM_UTF8
+//   constant: the two UTF-8 flags, of which a stream holds at most one.
+#define D_INTERNAL_OSTREAM_UTF8                                                \
+    (D_OSTREAM_UTF8_REPLACE | D_OSTREAM_UTF8_REFUSE)
+
 // D_INTERNAL_OSTREAM_FLAGS
 //   constant: the flag bits a caller may pass to d_ostream_init.
 #define D_INTERNAL_OSTREAM_FLAGS                                               \
-    (D_OSTREAM_OWNS_CONTEXT | D_OSTREAM_LINE_BUFFERED | D_OSTREAM_BINARY)
+    ( D_OSTREAM_OWNS_CONTEXT | D_OSTREAM_LINE_BUFFERED | D_OSTREAM_BINARY |   \
+      D_INTERNAL_OSTREAM_UTF8 )
 
 // D_INTERNAL_OSTREAM_HAS_SLOT
 //   macro: whether a table of `_ops->size` bytes reaches the whole of `_slot`.
@@ -721,12 +727,14 @@ d_ostream_init(
                                 (_ops != NULL) &&
                                 (_ops->grow != NULL) ) ? 1 : 0;
 
-    // exactly one of a write and a grow, and a close slot for what is owned
+    // exactly one of a write and a grow, a close slot for what is owned, and
+    // one choice for invalid UTF-8 at most
     if ( (versioned == 0) ||
          ((_sink.write != NULL) == (storage != 0)) ||
          ( ((_os->flags & D_OSTREAM_OWNS_CONTEXT) != 0) &&
            ( (_ops == NULL) ||
-             (_ops->close == NULL) ) ) )
+             (_ops->close == NULL) ) ) ||
+         ((_os->flags & D_INTERNAL_OSTREAM_UTF8) == D_INTERNAL_OSTREAM_UTF8) )
     {
         _os->sink.write   = NULL;
         _os->sink.context = NULL;
@@ -1407,6 +1415,43 @@ d_ostream_query(
     }
 
     return 1;
+}
+
+/*
+d_ostream_set_utf8
+  One of the two flags, or neither; the rest of the flags word is kept. A
+stream that failed or closed still takes it: it changes no byte the stream
+holds.
+*/
+int32_t
+d_ostream_set_utf8(
+    struct dj_ostream* _os,
+    int32_t            _policy
+)
+{
+    if ( (_os == NULL) ||
+         ( (_policy != 0) &&
+           (_policy != D_OSTREAM_UTF8_REPLACE) &&
+           (_policy != D_OSTREAM_UTF8_REFUSE) ) )
+    {
+        return 0;
+    }
+
+    _os->flags = (_os->flags & ~D_INTERNAL_OSTREAM_UTF8) | _policy;
+
+    return 1;
+}
+
+/*
+d_ostream_utf8
+  Read from the flags word.
+*/
+int32_t
+d_ostream_utf8(
+    const struct dj_ostream* _os
+)
+{
+    return (_os != NULL) ? (_os->flags & D_INTERNAL_OSTREAM_UTF8) : 0;
 }
 
 

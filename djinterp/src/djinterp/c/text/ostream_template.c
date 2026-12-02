@@ -23,7 +23,7 @@
 * path:      /src/djinterp/c/text/ostream_template.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.11.13
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/ostream_template.h"
 // std
@@ -333,6 +333,87 @@ d_internal_template_convert_of(
 }
 
 /**
+ * @brief Reads a "!conv" and the "!replace" or "!refuse" that may follow
+ *        it, where the text has them.
+ *
+ * @param[in]     _text  the text after a field's name, or a specification.
+ * @param[in]     _size  its length.
+ * @param[in,out] _at    where to read; moved past what was read, or left at
+ *                       the '!' that was refused.
+ * @param[in,out] _spec  its convert and UTF-8 flags are set as read.
+ * @return D_OSTREAM_TEMPLATE_OK, nothing read included, or
+ *         D_OSTREAM_TEMPLATE_BAD_CONVERSION for a name that is no conversion,
+ *         or a UTF-8 choice that is neither, or after a conversion other
+ *         than json and xml, which write every byte as it is.
+ */
+static int32_t
+d_internal_template_read_convert(
+    const char*             _text,
+    size_t                  _size,
+    size_t*                 _at,
+    struct dj_ostream_spec* _spec
+)
+{
+    size_t at = *_at;
+
+    if ( (at >= _size) ||
+         (_text[at] != '!') )
+    {
+        return D_OSTREAM_TEMPLATE_OK;
+    }
+
+    size_t        name    = d_internal_template_name_length(_text + at + 1u,
+                                                           _size - at - 1u);
+    const int32_t convert = d_internal_template_convert_of(_text + at + 1u,
+                                                          name);
+
+    if (convert < 0)
+    {
+        return D_OSTREAM_TEMPLATE_BAD_CONVERSION;
+    }
+
+    _spec->convert = (uint8_t)convert;
+    at += 1u + name;
+
+    // !replace or !refuse, for the conversions that need UTF-8
+    if ( (at < _size) &&
+         (_text[at] == '!') )
+    {
+        const char* const word = _text + at + 1u;
+        uint8_t           flag = 0u;
+
+        name = d_internal_template_name_length(word, _size - at - 1u);
+
+        if ( (name == 7u) &&
+             (memcmp(word, "replace", 7u) == 0) )
+        {
+            flag = (uint8_t)D_OSTREAM_SPEC_UTF8_REPLACE;
+        }
+        else if ( (name == 6u) &&
+                  (memcmp(word, "refuse", 6u) == 0) )
+        {
+            flag = (uint8_t)D_OSTREAM_SPEC_UTF8_REFUSE;
+        }
+
+        if ( (flag == 0u) ||
+             ( (convert != D_OSTREAM_CONVERT_JSON) &&
+               (convert != D_OSTREAM_CONVERT_XML) ) )
+        {
+            *_at = at;
+
+            return D_OSTREAM_TEMPLATE_BAD_CONVERSION;
+        }
+
+        _spec->flags = (uint8_t)(_spec->flags | flag);
+        at += 1u + name;
+    }
+
+    *_at = at;
+
+    return D_OSTREAM_TEMPLATE_OK;
+}
+
+/**
  * @brief Reads a width or a precision: digits, or - where fields are
  *        allowed - a field's name in braces.
  *
@@ -515,11 +596,48 @@ d_internal_template_read_flags(
 }
 
 /**
+ * @brief Whether a specification's grouping fits the rest of it.
+ *
+ * @param[in] _spec  the specification, its conversion and type read.
+ * @return D_OSTREAM_TEMPLATE_OK, or D_OSTREAM_TEMPLATE_BAD_SPEC for
+ *         grouping under !json, which is for machines; ',' or 'L' on a
+ *         binary, octal or hexadecimal number; or 'L' with ',' or '_'.
+ */
+static int32_t
+d_internal_template_check_grouping(
+    const struct dj_ostream_spec* _spec
+)
+{
+    const uint32_t flags  = (uint32_t)_spec->flags;
+    const uint32_t groups = D_OSTREAM_SPEC_GROUP_COMMA |
+                            D_OSTREAM_SPEC_GROUP_UNDERSCORE;
+    const int32_t  based  = ( (_spec->type != 0u) &&
+                              (strchr("xXob", (int)_spec->type) != NULL) );
+
+    if ((flags & (groups | D_OSTREAM_SPEC_LOCALE)) == 0u)
+    {
+        return D_OSTREAM_TEMPLATE_OK;
+    }
+
+    if ( (_spec->convert == D_OSTREAM_CONVERT_JSON) ||
+         ( (based != 0) &&
+           ((flags & (D_OSTREAM_SPEC_GROUP_COMMA |
+                      D_OSTREAM_SPEC_LOCALE)) != 0u) ) ||
+         ( ((flags & groups) != 0u) &&
+           ((flags & D_OSTREAM_SPEC_LOCALE) != 0u) ) )
+    {
+        return D_OSTREAM_TEMPLATE_BAD_SPEC;
+    }
+
+    return D_OSTREAM_TEMPLATE_OK;
+}
+
+/**
  * @brief Reads the part of a specification after ':'.
  *
  * @param[in]     _text      the specification, without its ':'.
  * @param[in]     _size      its length.
- * @param[out]    _spec      filled in.
+ * @param[in,out] _spec      filled in; its conversion is already read.
  * @param[out]    _width     the width's field, or NO_FIELD; null when fields
  *                           are not allowed.
  * @param[out]    _precision the precision's field, or NO_FIELD; as _width.
@@ -527,8 +645,9 @@ d_internal_template_read_flags(
  * @param[out]    _stop      where reading stopped, for an error's offset.
  * @return D_OSTREAM_TEMPLATE_OK, or why not.
  *
- * The grammar is std::format's: [[fill]align][sign][#][0][width]
- * [.precision][type]; d_internal_template_read_flags reads up to the width.
+ * The grammar is Python's and std::format's together: [[fill]align][sign]
+ * [#][0][width][,|_][.precision][L][type]; d_internal_template_read_flags
+ * reads up to the width.
  */
 static int32_t
 d_internal_template_read_spec(
@@ -547,7 +666,7 @@ d_internal_template_read_spec(
                                                     _spec,
                                                     &at);
 
-    // [width][.precision]
+    // [width][,|_][.precision]
     if (status == D_OSTREAM_TEMPLATE_OK)
     {
         status = d_internal_template_read_count(_text,
@@ -556,6 +675,18 @@ d_internal_template_read_spec(
                                                 &_spec->width,
                                                 _width,
                                                 _compiler);
+    }
+
+    if ( (status == D_OSTREAM_TEMPLATE_OK) &&
+         (at < _size) &&
+         ( (_text[at] == ',') ||
+           (_text[at] == '_') ) )
+    {
+        _spec->flags = (uint8_t)(_spec->flags |
+                                 ( (_text[at] == ',')
+                                       ? D_OSTREAM_SPEC_GROUP_COMMA
+                                       : D_OSTREAM_SPEC_GROUP_UNDERSCORE ));
+        ++at;
     }
 
     if ( (status == D_OSTREAM_TEMPLATE_OK) &&
@@ -579,7 +710,15 @@ d_internal_template_read_spec(
         }
     }
 
-    // [type], and then nothing
+    // [L][type], and then nothing
+    if ( (status == D_OSTREAM_TEMPLATE_OK) &&
+         (at < _size) &&
+         (_text[at] == 'L') )
+    {
+        _spec->flags = (uint8_t)(_spec->flags | D_OSTREAM_SPEC_LOCALE);
+        ++at;
+    }
+
     if ( (status == D_OSTREAM_TEMPLATE_OK) &&
          (at < _size) &&
          (_text[at] != '\0') &&
@@ -593,6 +732,11 @@ d_internal_template_read_spec(
          (at != _size) )
     {
         status = D_OSTREAM_TEMPLATE_BAD_SPEC;
+    }
+
+    if (status == D_OSTREAM_TEMPLATE_OK)
+    {
+        status = d_internal_template_check_grouping(_spec);
     }
 
     *_stop = at;
@@ -626,22 +770,11 @@ d_ostream_spec_parse(
     d_ostream_spec_init(_spec);
     d_ostream_spec_init(&spec);
 
-    // !conv, a name up to ':' or the end
-    if ( (_size > 0u) &&
-         (_text[0] == '!') )
+    // !conv and its UTF-8 choice, up to ':' or the end
+    if (d_internal_template_read_convert(_text, _size, &at, &spec) !=
+        D_OSTREAM_TEMPLATE_OK)
     {
-        const size_t  length  = d_internal_template_name_length(_text + 1u,
-                                                               _size - 1u);
-        const int32_t convert = d_internal_template_convert_of(_text + 1u,
-                                                              length);
-
-        if (convert < 0)
-        {
-            return D_OSTREAM_TEMPLATE_BAD_CONVERSION;
-        }
-
-        spec.convert = (uint8_t)convert;
-        at = 1u + length;
+        return D_OSTREAM_TEMPLATE_BAD_CONVERSION;
     }
 
     // :spec, the rest
@@ -896,9 +1029,6 @@ d_internal_template_utf8_length(
     return 0u;
 }
 
-#if (D_CFG_NORM(D_CFG_OSTREAM_TEMPLATE_UTF8) ==                                \
-     D_CFG_OSTREAM_TEMPLATE_UTF8_REFUSE)
-
 /**
  * @brief Whether text is valid UTF-8.
  *
@@ -932,8 +1062,6 @@ d_internal_template_utf8_valid(
 
     return 1;
 }
-
-#endif  // REFUSE
 
 /**
  * @brief Whether a CSV field must be quoted: it holds a separator, a quote
@@ -1276,51 +1404,512 @@ d_internal_template_digits(
 }
 
 /**
- * @brief Writes an integer: sign, prefix and digits, padded.
+ * @brief A number's parts, as it is written with its digits grouped.
+ */
+struct dj_internal_template_number
+{
+    const char* head;            // sign and prefix
+    size_t      head_size;
+    const char* digits;          // the integer digits; at least one
+    size_t      count;
+    const char* point;           // the decimal point; null for none
+    size_t      point_size;
+    const char* tail;            // the fraction, or an exponent
+    size_t      tail_size;
+    const char* separator;       // between groups; empty for none
+    size_t      separator_size;
+    const char* sizes;           // the groups' sizes, as a record's
+    int32_t     quote;           // 1 to write it as a quoted CSV field
+};
+
+/**
+ * @brief Whether a separator goes left of a number's last _k digits.
+ *
+ * @param[in] _sizes  the groups' sizes, as a record's (ostream_format.h).
+ * @param[in] _k      the digits right of the place; at least 1.
+ * @return 1 or 0.
+ *
+ * Each size given, rightmost first, then the last again and again; a STOP
+ * ends grouping, and no size groups nothing.
+ */
+static int32_t
+d_internal_template_boundary(
+    const char* _sizes,
+    size_t      _k
+)
+{
+    size_t at   = 0u;
+    size_t last = 0u;
+
+    for (size_t i = 0u;
+         ( (i < D_OSTREAM_GROUPING_TEXT) &&
+           (_sizes[i] != '\0') );
+         ++i)
+    {
+        const size_t size = (size_t)(unsigned char)_sizes[i];
+
+        if (size >= D_OSTREAM_GROUPING_STOP)
+        {
+            return 0;
+        }
+
+        last = size;
+        at  += size;
+
+        if (_k <= at)
+        {
+            return (_k == at) ? 1 : 0;
+        }
+    }
+
+    return ( (last != 0u) &&
+             (((_k - at) % last) == 0u) ) ? 1 : 0;
+}
+
+/**
+ * @brief Whether a number of _n digits has a separator at all.
+ *
+ * @param[in] _number  the number: its separator and sizes.
+ * @param[in] _n       its digits.
+ * @return 1 or 0.
+ */
+static int32_t
+d_internal_template_has_group(
+    const struct dj_internal_template_number* _number,
+    size_t                                    _n
+)
+{
+    if (_number->separator_size == 0u)
+    {
+        return 0;
+    }
+
+    for (size_t k = 1u; k < _n; ++k)
+    {
+        if (d_internal_template_boundary(_number->sizes, k) != 0)
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Whether a text would make a CSV field quoted: a comma, a quote or
+ *        a line break.
+ *
+ * @param[in] _text  the text, NUL-terminated; may be null.
+ * @return 1 or 0.
+ */
+static int32_t
+d_internal_template_csv_special(
+    const char* _text
+)
+{
+    return ( (_text != NULL) &&
+             (strpbrk(_text, ",\"\r\n") != NULL) ) ? 1 : 0;
+}
+
+/**
+ * @brief Writes or counts part of a number; in a quoted field, a quote is
+ *        doubled.
+ *
+ * @param[in,out] _emitter  where it goes.
+ * @param[in]     _text     the bytes.
+ * @param[in]     _size     how many.
+ * @param[in]     _quote    1 inside a quoted field.
+ */
+static void
+d_internal_template_emit_part(
+    struct dj_internal_template_emitter* _emitter,
+    const char*                          _text,
+    size_t                               _size,
+    int32_t                              _quote
+)
+{
+    size_t run = 0u;
+
+    for (size_t i = 0u; ( (_quote != 0) && (i < _size) ); ++i)
+    {
+        if (_text[i] == '"')
+        {
+            d_internal_template_emit(_emitter, _text + run, i + 1u - run);
+            d_internal_template_emit(_emitter, "\"", 1u);
+            run = i + 1u;
+        }
+    }
+
+    d_internal_template_emit(_emitter, _text + run, _size - run);
+
+    return;
+}
+
+/**
+ * @brief Writes or counts zeros.
+ *
+ * @param[in,out] _emitter  where they go.
+ * @param[in]     _count    how many.
+ */
+static void
+d_internal_template_emit_zeros(
+    struct dj_internal_template_emitter* _emitter,
+    size_t                               _count
+)
+{
+    if (_count == 0u)
+    {
+        return;
+    }
+
+    if (_emitter->os != NULL)
+    {
+        (void)d_ostream_fill(_emitter->os, '0', _count);
+    }
+    else
+    {
+        _emitter->count += _count;
+    }
+
+    return;
+}
+
+/**
+ * @brief Writes or counts a number with its digits grouped: its head, its
+ *        zeros and digits with a separator between groups, its point and its
+ *        tail, quoted when it is a CSV field that needs it.
+ *
+ * @param[in,out] _emitter  where it goes.
+ * @param[in]     _number   the number.
+ * @param[in]     _zeros    zeros before its digits, grouped with them.
+ */
+static void
+d_internal_template_emit_number(
+    struct dj_internal_template_emitter*      _emitter,
+    const struct dj_internal_template_number* _number,
+    size_t                                    _zeros
+)
+{
+    const size_t n = _zeros + _number->count;
+    size_t       i = 0u;
+
+    if (_number->quote != 0)
+    {
+        d_internal_template_emit(_emitter, "\"", 1u);
+    }
+
+    d_internal_template_emit(_emitter, _number->head, _number->head_size);
+
+    // a run of digits from one separator to the next: zeros, then digits
+    while (i < n)
+    {
+        size_t j = i + 1u;
+
+        while ( (j < n) &&
+                ( (_number->separator_size == 0u) ||
+                  (d_internal_template_boundary(_number->sizes, n - j)
+                   == 0) ) )
+        {
+            ++j;
+        }
+
+        if (i < _zeros)
+        {
+            d_internal_template_emit_zeros(_emitter,
+                                           ((j < _zeros) ? j : _zeros) - i);
+        }
+
+        if (j > _zeros)
+        {
+            const size_t from = (i > _zeros) ? (i - _zeros) : 0u;
+
+            d_internal_template_emit(_emitter,
+                                     _number->digits + from,
+                                     (j - _zeros) - from);
+        }
+
+        if (j < n)
+        {
+            d_internal_template_emit_part(_emitter,
+                                          _number->separator,
+                                          _number->separator_size,
+                                          _number->quote);
+        }
+
+        i = j;
+    }
+
+    if (_number->point != NULL)
+    {
+        d_internal_template_emit_part(_emitter,
+                                      _number->point,
+                                      _number->point_size,
+                                      _number->quote);
+    }
+
+    d_internal_template_emit(_emitter, _number->tail, _number->tail_size);
+
+    if (_number->quote != 0)
+    {
+        d_internal_template_emit(_emitter, "\"", 1u);
+    }
+
+    return;
+}
+
+/**
+ * @brief The zeros a grouped number needs to reach its width.
+ *
+ * @param[in] _spec    the specification: '0', no alignment, a width.
+ * @param[in] _number  the number.
+ * @param[in] _width   its width in code points without zeros.
+ * @return the zeros: as few as reach the width, which the separator a zero
+ *         brings may pass, as Python's do.
+ */
+static size_t
+d_internal_template_zeros(
+    const struct dj_ostream_spec*             _spec,
+    const struct dj_internal_template_number* _number,
+    size_t                                    _width
+)
+{
+    struct dj_internal_template_emitter counter;
+    size_t                              width = _width;
+    size_t                              zeros = 0u;
+
+    if ( ((_spec->flags & D_OSTREAM_SPEC_ZERO) == 0u) ||
+         (_spec->align != D_OSTREAM_ALIGN_DEFAULT) )
+    {
+        return 0u;
+    }
+
+    // a separator's own width, a quote in it doubled
+    counter.os    = NULL;
+    counter.count = 0u;
+    d_internal_template_emit_part(&counter,
+                                  _number->separator,
+                                  _number->separator_size,
+                                  _number->quote);
+
+    // each zero goes left of the n digits there are, after a separator
+    // when a group ends there
+    while (width < (size_t)_spec->width)
+    {
+        const size_t n = _number->count + zeros;
+
+        width += 1u;
+        width += ( (_number->separator_size != 0u) &&
+                   (d_internal_template_boundary(_number->sizes, n) != 0) )
+                     ? counter.count
+                     : 0u;
+        ++zeros;
+    }
+
+    return zeros;
+}
+
+/**
+ * @brief Writes a number with its digits grouped, padded as a number is.
+ *
+ * @param[in,out] _os      the stream.
+ * @param[in]     _spec    the specification.
+ * @param[in,out] _number  the number; its quote is set when zeros bring a
+ *                         separator that a CSV field must quote.
+ */
+static void
+d_internal_template_write_number(
+    struct dj_ostream*                  _os,
+    const struct dj_ostream_spec*       _spec,
+    struct dj_internal_template_number* _number
+)
+{
+    struct dj_internal_template_emitter emitter;
+    struct dj_internal_template_emitter counter;
+    size_t                              zeros = 0u;
+    const int32_t                       align = (_spec->align ==
+                                                 D_OSTREAM_ALIGN_DEFAULT)
+                                                    ? D_OSTREAM_ALIGN_RIGHT
+                                                    : (int32_t)_spec->align;
+
+    // measured, zero-padded; measured again if the zeros made it quoted
+    for (int32_t pass = 0; pass < 2; ++pass)
+    {
+        counter.os    = NULL;
+        counter.count = 0u;
+        d_internal_template_emit_number(&counter, _number, 0u);
+        zeros = d_internal_template_zeros(_spec, _number, counter.count);
+
+        if ( (pass != 0)                                              ||
+             (_number->quote != 0)                                    ||
+             (_spec->convert != D_OSTREAM_CONVERT_CSV)                ||
+             (d_internal_template_csv_special(_number->separator) == 0) ||
+             (d_internal_template_has_group(_number,
+                                            _number->count + zeros) == 0) )
+        {
+            break;
+        }
+
+        _number->quote = 1;
+    }
+
+    emitter.os    = _os;
+    emitter.count = 0u;
+
+    // zeros fill the width; else the fill pads around it
+    if (zeros != 0u)
+    {
+        d_internal_template_emit_number(&emitter, _number, zeros);
+
+        return;
+    }
+
+    d_internal_template_pad(_os, _spec, align, counter.count, 1);
+    d_internal_template_emit_number(&emitter, _number, 0u);
+    d_internal_template_pad(_os, _spec, align, counter.count, 0);
+
+    return;
+}
+
+/**
+ * @brief Gives a number the separator, sizes and point its specification
+ *        asks for, and says whether it is written grouped.
+ *
+ * @param[in]  _spec      the specification.
+ * @param[in]  _grouping  the run's record; null for the build's default.
+ * @param[out] _scratch   room for the default record.
+ * @param[in]  _base      the number's base.
+ * @param[in,out] _number its head, digits, point and tail are given; the
+ *                        rest is set here.
+ * @return 1 for the grouped path; 0 for the plain one: no ',', '_' or 'L', a
+ *         JSON value, or ',' or 'L' on a base other than ten.
+ */
+static int32_t
+d_internal_template_grouped(
+    const struct dj_ostream_spec*       _spec,
+    const struct dj_ostream_grouping*   _grouping,
+    struct dj_ostream_grouping*         _scratch,
+    uint32_t                            _base,
+    struct dj_internal_template_number* _number
+)
+{
+    const uint32_t flags = (uint32_t)_spec->flags;
+
+    if ( (_spec->convert == D_OSTREAM_CONVERT_JSON) ||
+         ( ((flags & D_OSTREAM_SPEC_GROUP_UNDERSCORE) == 0u) &&
+           ( ((flags & (D_OSTREAM_SPEC_GROUP_COMMA |
+                        D_OSTREAM_SPEC_LOCALE)) == 0u) ||
+             (_base != 10u) ) ) )
+    {
+        return 0;
+    }
+
+    // ',' and '_' by threes, '_' by fours outside base ten; 'L' the record's
+    _number->separator = ((flags & D_OSTREAM_SPEC_GROUP_COMMA) != 0u) ? ","
+                                                                      : "_";
+    _number->sizes     = (_base == 10u) ? "\3" : "\4";
+
+    if ((flags & (D_OSTREAM_SPEC_GROUP_COMMA |
+                  D_OSTREAM_SPEC_GROUP_UNDERSCORE)) == 0u)
+    {
+        if (_grouping == NULL)
+        {
+            d_ostream_grouping_init(_scratch);
+            _grouping = _scratch;
+        }
+
+        _number->separator = _grouping->separator;
+        _number->sizes     = _grouping->sizes;
+
+        if (_number->point != NULL)
+        {
+            _number->point      = _grouping->decimal_point;
+            _number->point_size = strlen(_grouping->decimal_point);
+        }
+    }
+
+    _number->separator_size = strlen(_number->separator);
+    _number->quote          = ( (_spec->convert == D_OSTREAM_CONVERT_CSV) &&
+                                ( ( (d_internal_template_csv_special(
+                                         _number->separator) != 0) &&
+                                    (d_internal_template_has_group(
+                                         _number, _number->count) != 0) ) ||
+                                  ( (_number->point != NULL) &&
+                                    (d_internal_template_csv_special(
+                                         _number->point) != 0) ) ) ) ? 1 : 0;
+
+    return 1;
+}
+
+
+/**
+ * @brief The base a type letter names, and the prefix '#' gives it.
+ *
+ * @param[in]  _type    the letter, or 0.
+ * @param[out] _prefix  the prefix: "0x", "0X", "0o", "0b", or "".
+ * @return 2, 8, 10 or 16.
+ */
+static uint32_t
+d_internal_template_base_of(
+    int32_t      _type,
+    const char** _prefix
+)
+{
+    switch (_type)
+    {
+        case 'x':
+            *_prefix = "0x";
+
+            return 16u;
+        case 'X':
+            *_prefix = "0X";
+
+            return 16u;
+        case 'o':
+            *_prefix = "0o";
+
+            return 8u;
+        case 'b':
+            *_prefix = "0b";
+
+            return 2u;
+        default:
+            *_prefix = "";
+
+            return 10u;
+    }
+}
+
+/**
+ * @brief Writes an integer: sign, prefix and digits, grouped as the
+ *        specification asks, padded.
  *
  * @param[in,out] _os        the stream.
  * @param[in]     _value     the value: INTEGER, or BOOLEAN as 0 or 1.
  * @param[in]     _spec      the specification.
+ * @param[in]     _grouping  the run's record for 'L'; may be null.
  */
 static void
 d_internal_template_write_integer(
-    struct dj_ostream*             _os,
-    const struct dj_ostream_value* _value,
-    const struct dj_ostream_spec*  _spec
+    struct dj_ostream*                _os,
+    const struct dj_ostream_value*    _value,
+    const struct dj_ostream_spec*     _spec,
+    const struct dj_ostream_grouping* _grouping
 )
 {
-    char           buffer[D_INTERNAL_TEMPLATE_NUMBER_BUFFER];
-    char* const    end     = buffer + sizeof(buffer);
-    const int32_t  json    = (_spec->convert == D_OSTREAM_CONVERT_JSON);
-    const int32_t  type    = (json != 0) ? 'd' : (int32_t)_spec->type;
-    uint32_t       base    = 10u;
-    const char*    prefix  = "";
-    struct dj_ostream_spec spec = *_spec;
-
-    // the base, and the prefix '#' asks for
-    switch (type)
-    {
-        case 'x':
-        case 'X':
-            base   = 16u;
-            prefix = (type == 'x') ? "0x" : "0X";
-            break;
-        case 'o':
-            base   = 8u;
-            prefix = "0o";
-            break;
-        case 'b':
-            base   = 2u;
-            prefix = "0b";
-            break;
-        default:
-            break;
-    }
-
-    if ((_spec->flags & D_OSTREAM_SPEC_ALTERNATE) == 0u)
-    {
-        prefix = "";
-    }
+    char                               buffer[
+                                           D_INTERNAL_TEMPLATE_NUMBER_BUFFER];
+    char* const                        end    = buffer + sizeof(buffer);
+    const int32_t                      json   = (_spec->convert ==
+                                                 D_OSTREAM_CONVERT_JSON);
+    const int32_t                      type   = (json != 0)
+                                                    ? 'd'
+                                                    : (int32_t)_spec->type;
+    const char*                        prefix = "";
+    const uint32_t                     base   =
+        d_internal_template_base_of(type, &prefix);
+    struct dj_ostream_spec             spec   = *_spec;
+    struct dj_internal_template_number number;
+    struct dj_ostream_grouping         scratch;
 
     const size_t count = d_internal_template_digits(
                              end,
@@ -1332,12 +1921,17 @@ d_internal_template_write_integer(
                              (type == 'X') ? 1 : 0);
     char*        start = end - count;
 
-    // a JSON number has no '+', no prefix and no leading zeros
+    // a JSON number has no '+', no prefix, no leading zeros and no groups;
+    // anything else has its prefix only when '#' asks for it
     if (json != 0)
     {
-        prefix     = "";
         spec.flags = 0u;
         spec.sign  = (uint8_t)D_OSTREAM_SIGN_MINUS;
+    }
+
+    if ((spec.flags & D_OSTREAM_SPEC_ALTERNATE) == 0u)
+    {
+        prefix = "";
     }
 
     const size_t prefix_size = strlen(prefix);
@@ -1359,12 +1953,32 @@ d_internal_template_write_integer(
         *--start = ' ';
     }
 
+    number.head       = start;
+    number.head_size  = (size_t)(end - start) - count;
+    number.digits     = end - count;
+    number.count      = count;
+    number.point      = NULL;
+    number.point_size = 0u;
+    number.tail       = "";
+    number.tail_size  = 0u;
+
+    if (d_internal_template_grouped(&spec,
+                                    _grouping,
+                                    &scratch,
+                                    base,
+                                    &number) != 0)
+    {
+        d_internal_template_write_number(_os, &spec, &number);
+
+        return;
+    }
+
     d_internal_template_write_body(_os,
                                    &spec,
                                    1,
                                    start,
                                    (size_t)(end - start),
-                                   (size_t)(end - start) - count);
+                                   number.head_size);
 
     return;
 }
@@ -1660,30 +2274,29 @@ d_internal_template_json_real(
 }
 
 /**
- * @brief Writes a double: through d_ostream_write_double into a buffer, so
- *        its length is known before the padding.
+ * @brief A double's text in the C form, as a specification asks: through
+ *        d_ostream_write_double, or JSON's fewest digits that read back.
  *
- * @param[in,out] _os     the stream.
- * @param[in]     _value  the value.
- * @param[in]     _spec   the specification.
+ * @param[in]  _value     the value.
+ * @param[in]  _spec      the specification.
+ * @param[out] _text      where the text goes.
+ * @param[in]  _capacity  its room.
+ * @return the text's length; 0 when it did not fit.
  */
-static void
-d_internal_template_write_real(
-    struct dj_ostream*            _os,
+static size_t
+d_internal_template_real_body(
     double                        _value,
-    const struct dj_ostream_spec* _spec
+    const struct dj_ostream_spec* _spec,
+    char*                         _text,
+    size_t                        _capacity
 )
 {
-    char                    buffer[D_INTERNAL_TEMPLATE_REAL_BUFFER];
     struct dj_ostream       local;
     struct dj_ostream_fixed fixed;
-    struct dj_ostream_spec  spec  = *_spec;
-    const int32_t           json  = (_spec->convert == D_OSTREAM_CONVERT_JSON);
-    char                    style = 'g';
+    const int32_t           json      = (_spec->convert ==
+                                         D_OSTREAM_CONVERT_JSON);
+    char                    style     = 'g';
     int32_t                 precision = -1;
-    size_t                  lead  = 0u;
-    size_t                  size  = 0u;
-    int32_t                 truncated = 0;
 
     // printf's style, and the precision; JSON's default is below
     if ( (_spec->type == 'f') ||
@@ -1701,8 +2314,7 @@ d_internal_template_write_real(
         precision = 17;
     }
 
-    // one byte kept in front for a '+' or ' ' sign; JSON's default for a
-    // finite value is the fewest digits that read back
+    // JSON's default for a finite value is the fewest digits that read back
     if ( (json != 0) &&
          (style == 'g') &&
          (_spec->precision == D_OSTREAM_SPEC_NO_PRECISION) &&
@@ -1710,31 +2322,122 @@ d_internal_template_write_real(
          (_value <= DBL_MAX) &&
          (_value >= -DBL_MAX) )
     {
-        size = d_internal_template_json_real(_value, buffer + 1,
-                                             sizeof(buffer) - 1u);
-        truncated = (size == 0u) ? 1 : 0;
-    }
-    else
-    {
-        (void)d_ostream_init_fixed(&local, &fixed, buffer + 1,
-                                   sizeof(buffer) - 1u, 0);
-        (void)d_ostream_write_double(&local, _value, style, precision);
-        (void)d_ostream_close(&local);
-        size      = d_ostream_fixed_length(&fixed);
-        truncated = d_ostream_fixed_truncated(&fixed);
+        return d_internal_template_json_real(_value, _text, _capacity);
     }
 
+    (void)d_ostream_init_fixed(&local, &fixed, _text, _capacity, 0);
+    (void)d_ostream_write_double(&local, _value, style, precision);
+    (void)d_ostream_close(&local);
+
+    return (d_ostream_fixed_truncated(&fixed) != 0)
+               ? 0u
+               : d_ostream_fixed_length(&fixed);
+}
+
+/**
+ * @brief Writes a real's text with its integer digits grouped, as the
+ *        specification asks, when it does.
+ *
+ * @param[in,out] _os        the stream.
+ * @param[in]     _spec      the specification.
+ * @param[in]     _grouping  the run's record for 'L'; may be null.
+ * @param[in]     _body      the text: a finite value's, signed as written.
+ * @param[in]     _size      its length.
+ * @param[in]     _lead      the sign's bytes, 0 or 1.
+ * @return 1 when it was written grouped; 0 for the plain path.
+ */
+static int32_t
+d_internal_template_real_grouped(
+    struct dj_ostream*                _os,
+    const struct dj_ostream_spec*     _spec,
+    const struct dj_ostream_grouping* _grouping,
+    const char*                       _body,
+    size_t                            _size,
+    size_t                            _lead
+)
+{
+    struct dj_internal_template_number number;
+    struct dj_ostream_grouping         scratch;
+    size_t                             at = _lead;
+
+    // the integer digits, then a point and what follows it, or an exponent
+    while ( (at < _size) &&
+            (_body[at] >= '0') &&
+            (_body[at] <= '9') )
+    {
+        ++at;
+    }
+
+    number.head       = _body;
+    number.head_size  = _lead;
+    number.digits     = _body + _lead;
+    number.count      = at - _lead;
+    number.point      = NULL;
+    number.point_size = 0u;
+    number.tail       = _body + at;
+    number.tail_size  = _size - at;
+
+    if ( (at < _size) &&
+         (_body[at] == '.') )
+    {
+        number.point      = ".";
+        number.point_size = 1u;
+        number.tail       = _body + at + 1u;
+        number.tail_size  = _size - at - 1u;
+    }
+
+    if ( (number.count == 0u) ||
+         (d_internal_template_grouped(_spec,
+                                      _grouping,
+                                      &scratch,
+                                      10u,
+                                      &number) == 0) )
+    {
+        return 0;
+    }
+
+    d_internal_template_write_number(_os, _spec, &number);
+
+    return 1;
+}
+
+/**
+ * @brief Writes a double: its text into a buffer first, so its length is
+ *        known before the padding.
+ *
+ * @param[in,out] _os        the stream.
+ * @param[in]     _value     the value.
+ * @param[in]     _spec      the specification.
+ * @param[in]     _grouping  the run's record for 'L'; may be null.
+ */
+static void
+d_internal_template_write_real(
+    struct dj_ostream*                _os,
+    double                            _value,
+    const struct dj_ostream_spec*     _spec,
+    const struct dj_ostream_grouping* _grouping
+)
+{
+    char                   buffer[D_INTERNAL_TEMPLATE_REAL_BUFFER];
+    struct dj_ostream_spec spec = *_spec;
+    const int32_t          json = (_spec->convert == D_OSTREAM_CONVERT_JSON);
+    size_t                 lead = 0u;
+
+    // one byte kept in front for a '+' or ' ' sign
+    size_t      size = d_internal_template_real_body(_value,
+                                                     _spec,
+                                                     buffer + 1,
+                                                     sizeof(buffer) - 1u);
     const char* body = buffer + 1;
 
-    if ( (truncated != 0) ||
-         (size == 0u) )
+    if (size == 0u)
     {
         (void)d_ostream_fail(_os, D_OSTREAM_FAILED, 0);
 
         return;
     }
 
-    // nan and the infinities: null in JSON, and never zero-padded
+    // nan and the infinities: null in JSON, and never zero-padded or grouped
     const int32_t finite = ( (body[(body[0] == '-') ? 1 : 0] >= '0') &&
                              (body[(body[0] == '-') ? 1 : 0] <= '9') );
 
@@ -1769,9 +2472,55 @@ d_internal_template_write_real(
         spec.flags = 0u;
     }
 
+    if ( (finite != 0) &&
+         (d_internal_template_real_grouped(_os,
+                                           &spec,
+                                           _grouping,
+                                           body,
+                                           size,
+                                           lead) != 0) )
+    {
+        return;
+    }
+
     d_internal_template_write_body(_os, &spec, 1, body, size, lead);
 
     return;
+}
+
+/**
+ * @brief Whether a value's invalid UTF-8 is refused: its specification's
+ *        choice, else its stream's, else the build's.
+ *
+ * @param[in] _os    the stream.
+ * @param[in] _spec  the specification.
+ * @return 1 to refuse, 0 to replace.
+ */
+static int32_t
+d_internal_template_refuses(
+    const struct dj_ostream*      _os,
+    const struct dj_ostream_spec* _spec
+)
+{
+    const int32_t stream = d_ostream_utf8(_os);
+
+    if ((_spec->flags & D_OSTREAM_SPEC_UTF8_REFUSE) != 0u)
+    {
+        return 1;
+    }
+
+    if ((_spec->flags & D_OSTREAM_SPEC_UTF8_REPLACE) != 0u)
+    {
+        return 0;
+    }
+
+    if (stream != 0)
+    {
+        return (stream == D_OSTREAM_UTF8_REFUSE) ? 1 : 0;
+    }
+
+    return (D_CFG_NORM(D_CFG_OSTREAM_TEMPLATE_UTF8) ==
+            D_CFG_OSTREAM_TEMPLATE_UTF8_REFUSE) ? 1 : 0;
 }
 
 /**
@@ -1808,19 +2557,17 @@ d_internal_template_write_text(
         size = d_internal_template_prefix(_text, _size, _spec->precision);
     }
 
-#if (D_CFG_NORM(D_CFG_OSTREAM_TEMPLATE_UTF8) ==                                \
-     D_CFG_OSTREAM_TEMPLATE_UTF8_REFUSE)
-    // JSON and XML can't carry invalid UTF-8: refused before any of it is
-    // written, padding included
+    // JSON and XML can't carry invalid UTF-8: where it is refused, refused
+    // before any of it is written, padding included
     if ( ( (_spec->convert == D_OSTREAM_CONVERT_JSON) ||
            (_spec->convert == D_OSTREAM_CONVERT_XML) ) &&
+         (d_internal_template_refuses(_os, _spec) != 0) &&
          (d_internal_template_utf8_valid(_text, size) == 0) )
     {
         (void)d_ostream_fail(_os, D_OSTREAM_INVALID, EILSEQ);
 
         return;
     }
-#endif
 
     // raw text with no width, the commonest field of all, is one write
     if ( (_spec->width == 0u) &&
@@ -1878,18 +2625,21 @@ d_internal_template_write_text(
 /**
  * @brief Writes one value as a specification says, both given.
  *
- * @param[in,out] _os     the stream.
- * @param[in]     _value  the value.
- * @param[in]     _spec   the specification.
+ * @param[in,out] _os        the stream.
+ * @param[in]     _value     the value.
+ * @param[in]     _spec      the specification.
+ * @param[in]     _grouping  the run's record for 'L'; null for the build's
+ *                           default.
  *
  * One branch per kind. A boolean with an integer type letter is the integer
  * 0 or 1; without one it is a word, which JSON spells as JSON does.
  */
 static void
 d_internal_template_write(
-    struct dj_ostream*             _os,
-    const struct dj_ostream_value* _value,
-    const struct dj_ostream_spec*  _spec
+    struct dj_ostream*                _os,
+    const struct dj_ostream_value*    _value,
+    const struct dj_ostream_spec*     _spec,
+    const struct dj_ostream_grouping* _grouping
 )
 {
     const int32_t json = (_spec->convert == D_OSTREAM_CONVERT_JSON);
@@ -1903,10 +2653,13 @@ d_internal_template_write(
                                            _spec);
             break;
         case D_OSTREAM_VALUE_INTEGER:
-            d_internal_template_write_integer(_os, _value, _spec);
+            d_internal_template_write_integer(_os, _value, _spec, _grouping);
             break;
         case D_OSTREAM_VALUE_REAL:
-            d_internal_template_write_real(_os, _value->real, _spec);
+            d_internal_template_write_real(_os,
+                                           _value->real,
+                                           _spec,
+                                           _grouping);
             break;
         case D_OSTREAM_VALUE_BOOLEAN:
             // a number when the type asks for one, else a word
@@ -1915,7 +2668,10 @@ d_internal_template_write(
                  (_spec->type != 's') &&
                  (strchr("dxXob", (int)_spec->type) != NULL) )
             {
-                d_internal_template_write_integer(_os, _value, _spec);
+                d_internal_template_write_integer(_os,
+                                                  _value,
+                                                  _spec,
+                                                  _grouping);
             }
             else
             {
@@ -1956,6 +2712,22 @@ d_ostream_write_value(
     const struct dj_ostream_spec*  _spec
 )
 {
+    return d_ostream_write_value_l(_os, _value, _spec, NULL);
+}
+
+/*
+d_ostream_write_value_l
+  As d_ostream_write_value, the record passed down to the number writers;
+null leaves them the build's default.
+*/
+int32_t
+d_ostream_write_value_l(
+    struct dj_ostream*                _os,
+    const struct dj_ostream_value*    _value,
+    const struct dj_ostream_spec*     _spec,
+    const struct dj_ostream_grouping* _grouping
+)
+{
     struct dj_ostream_spec        defaults;
     const struct dj_ostream_value none = d_ostream_value_none();
 
@@ -1967,7 +2739,8 @@ d_ostream_write_value(
     d_ostream_spec_init(&defaults);
     d_internal_template_write(_os,
                               (_value != NULL) ? _value : &none,
-                              (_spec != NULL) ? _spec : &defaults);
+                              (_spec != NULL) ? _spec : &defaults,
+                              _grouping);
 
     return d_ostream_is_ok(_os);
 }
@@ -2339,25 +3112,14 @@ d_internal_template_field(
         return D_OSTREAM_TEMPLATE_UNKNOWN_FIELD;
     }
 
-    // !conv
-    if ( (at < _size) &&
-         (_tag[at] == '!') )
+    // !conv and its UTF-8 choice
+    if (d_internal_template_read_convert(_tag, _size, &at, &op.spec) !=
+        D_OSTREAM_TEMPLATE_OK)
     {
-        const size_t  name    = d_internal_template_name_length(_tag + at + 1u,
-                                                               _size - at - 1u);
-        const int32_t convert = d_internal_template_convert_of(_tag + at + 1u,
-                                                              name);
-
-        if (convert < 0)
-        {
-            return d_internal_template_error(
-                       _compiler,
-                       D_OSTREAM_TEMPLATE_BAD_CONVERSION,
-                       (size_t)(_tag - _compiler->source) + at);
-        }
-
-        op.spec.convert = (uint8_t)convert;
-        at += 1u + name;
+        return d_internal_template_error(
+                   _compiler,
+                   D_OSTREAM_TEMPLATE_BAD_CONVERSION,
+                   (size_t)(_tag - _compiler->source) + at);
     }
 
     // :spec, which is the rest
@@ -2671,10 +3433,11 @@ d_internal_template_count(
 /**
  * @brief Runs one FIELD operation.
  *
- * @param[in,out] _os       the stream.
- * @param[in]     _op       the operation.
- * @param[in]     _resolve  the resolver.
- * @param[in]     _context  its context.
+ * @param[in,out] _os        the stream.
+ * @param[in]     _op        the operation.
+ * @param[in]     _resolve   the resolver.
+ * @param[in]     _context   its context.
+ * @param[in]     _grouping  the run's record for 'L'; may be null.
  * @return 1, or 0 when the resolver stopped.
  */
 static int32_t
@@ -2682,7 +3445,8 @@ d_internal_template_run_field(
     struct dj_ostream*                   _os,
     const struct dj_ostream_template_op* _op,
     dj_ostream_template_resolve_fn       _resolve,
-    void*                                _context
+    void*                                _context,
+    const struct dj_ostream_grouping*    _grouping
 )
 {
     struct dj_ostream_value value;
@@ -2699,7 +3463,7 @@ d_internal_template_run_field(
     if ( (_op->width_field == D_OSTREAM_TEMPLATE_NO_FIELD) &&
          (_op->precision_field == D_OSTREAM_TEMPLATE_NO_FIELD) )
     {
-        d_internal_template_write(_os, &value, &_op->spec);
+        d_internal_template_write(_os, &value, &_op->spec, _grouping);
 
         return 1;
     }
@@ -2721,17 +3485,14 @@ d_internal_template_run_field(
         return 0;
     }
 
-    d_internal_template_write(_os, &value, &spec);
+    d_internal_template_write(_os, &value, &spec, _grouping);
 
     return 1;
 }
 
 /*
 d_ostream_template_render
-  A loop over the operations. Every jump a compiler makes is forward, and one
-that is not - from operations built some other way - stops the template
-rather than loop. A field is read once per operation that names it, so a
-resolver may compute.
+  The run with the build's default record.
 */
 int32_t
 d_ostream_template_render(
@@ -2739,6 +3500,29 @@ d_ostream_template_render(
     const struct dj_ostream_template* _template,
     dj_ostream_template_resolve_fn    _resolve,
     void*                             _context
+)
+{
+    return d_ostream_template_render_l(_os,
+                                       _template,
+                                       _resolve,
+                                       _context,
+                                       NULL);
+}
+
+/*
+d_ostream_template_render_l
+  A loop over the operations. Every jump a compiler makes is forward, and one
+that is not - from operations built some other way - stops the template
+rather than loop. A field is read once per operation that names it, so a
+resolver may compute. The record goes to every field; only 'L' reads it.
+*/
+int32_t
+d_ostream_template_render_l(
+    struct dj_ostream*                _os,
+    const struct dj_ostream_template* _template,
+    dj_ostream_template_resolve_fn    _resolve,
+    void*                             _context,
+    const struct dj_ostream_grouping* _grouping
 )
 {
     uint32_t pc = 0u;
@@ -2773,7 +3557,8 @@ d_ostream_template_render(
                      (d_internal_template_run_field(_os,
                                                     op,
                                                     _resolve,
-                                                    _context) == 0) )
+                                                    _context,
+                                                    _grouping) == 0) )
                 {
                     return d_ostream_fail(_os, D_OSTREAM_INVALID, EINVAL);
                 }

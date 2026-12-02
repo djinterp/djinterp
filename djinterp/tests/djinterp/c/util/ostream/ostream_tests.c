@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/c/util/ostream/ostream_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.11.26
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 #include "ostream_tests.h"  // the suite's entry point, DTest's C face
 // std
@@ -262,6 +262,7 @@ d_tests_ostream_init
   - OWNS_CONTEXT without a close slot is refused, and the stream owns nothing
   - a table smaller than its first version is refused
   - a refused stream's writes, flush and close are safe and fail
+  - one UTF-8 choice is kept from the flags, and both are refused
 */
 static bool
 d_tests_ostream_init(void)
@@ -296,6 +297,19 @@ d_tests_ostream_init(void)
                                          d_tests_ostream_as_pack(&sink),
                                          &small,
                                          0) == 0);
+    D_TESTS_OSTREAM_CHECK( (d_ostream_init(&os,
+                                           d_tests_ostream_as_pack(&sink),
+                                           NULL,
+                                           D_OSTREAM_UTF8_REFUSE) == 1) &&
+                           (d_ostream_utf8(&os) == D_OSTREAM_UTF8_REFUSE) );
+    D_TESTS_OSTREAM_CHECK(d_ostream_close(&os) == 1);
+    D_TESTS_OSTREAM_CHECK( (d_ostream_init(&os,
+                                           d_tests_ostream_as_pack(&sink),
+                                           NULL,
+                                           D_OSTREAM_UTF8_REPLACE |
+                                           D_OSTREAM_UTF8_REFUSE) == 0) &&
+                           (d_ostream_status(&os) == D_OSTREAM_INVALID) &&
+                           (d_ostream_utf8(&os) == 0) );
     D_TESTS_OSTREAM_CHECK(d_ostream_init(NULL,
                                          d_tests_ostream_as_pack(&sink),
                                          NULL,

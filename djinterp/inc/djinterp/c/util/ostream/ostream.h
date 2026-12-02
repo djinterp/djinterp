@@ -68,7 +68,7 @@
 * path:      /inc/djinterp/c/util/ostream/ostream.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.11.26
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 /*
@@ -78,9 +78,11 @@ TABLE OF CONTENTS
     -----
     1.  Status and flags
          1.  dj_ostream_status
-         2.  D_OSTREAM_OWNS_CONTEXT
-         3.  D_OSTREAM_LINE_BUFFERED
-         4.  D_OSTREAM_BINARY
+         2.  D_OSTREAM_LOG_CODES
+         3.  D_OSTREAM_OWNS_CONTEXT
+         4.  D_OSTREAM_LINE_BUFFERED
+         5.  D_OSTREAM_BINARY
+         6.  D_OSTREAM_UTF8_REPLACE, D_OSTREAM_UTF8_REFUSE
     2.  The destination's operations
          1.  dj_ostream_info
          2.  dj_ostream_ops
@@ -109,6 +111,7 @@ TABLE OF CONTENTS
     -----
     1.  Status
     2.  Capabilities
+    3.  Invalid UTF-8
 5.  DESTINATIONS
     ------------
     1.  Lowering to a sink
@@ -160,12 +163,38 @@ enum dj_ostream_status
 };
 
 // 1.1.2
+// D_OSTREAM_LOG_CODES
+//   table: the stream's codes for the log, the module "ostream", numbered as
+// dj_ostream_status numbers them; D_OSTREAM_OK has no row. Each row is a
+// number, a name, a class, a grade, a template and the facts it names
+// (log.h, 2.4). The stream is below the log and never logs (the log's
+// decision 67): these are only the rows, which include nothing of the log's,
+// and the log declares and registers the table itself (log_codes.h).
+//   Facts: `operation`, what the caller was doing ("write", "flush"); `errnum`,
+// the errno the stream recorded with the failure (d_ostream_last_errno), 0
+// when the destination did not say. Grades: rejected for a call refused
+// before anything reached the destination; failed for a destination that
+// refused bytes, which may have kept part of the output.
+#define D_OSTREAM_LOG_CODES(X, m)                                              \
+    X(m, 1, invalid, ARGUMENT_INVALID, REJECTED,                               \
+      "{?operation}{operation}: {/}an argument or a value the stream cannot "  \
+      "take{?errnum} (errno {errnum}){/}", (operation, errnum))                \
+    X(m, 2, unsupported, OPERATION_UNSUPPORTED, REJECTED,                      \
+      "{?operation}{operation}: {/}the destination cannot do this",            \
+      (operation))                                                             \
+    X(m, 3, failed, IO_FAILED, FAILED,                                         \
+      "{?operation}{operation}: {/}the destination refused the bytes"          \
+      "{?errnum} (errno {errnum}){/}", (operation, errnum))                    \
+    X(m, 4, closed, LIFECYCLE_CLOSED, REJECTED,                                \
+      "{?operation}{operation}: {/}the stream is closed", (operation))
+
+// 1.1.3
 // D_OSTREAM_OWNS_CONTEXT
 //   constant: flag: d_ostream_close asks the close slot to release the
 // destination's context.
 #define D_OSTREAM_OWNS_CONTEXT   0x0001
 
-// 1.1.3
+// 1.1.4
 // D_OSTREAM_LINE_BUFFERED
 //   constant: flag: a buffered transport is drained after every write that
 // holds a newline. Its window stays collapsed, so every write takes the slow
@@ -173,11 +202,24 @@ enum dj_ostream_status
 // ignores it.
 #define D_OSTREAM_LINE_BUFFERED  0x0002
 
-// 1.1.4
+// 1.1.5
 // D_OSTREAM_BINARY
 //   constant: flag: the bytes are binary. A destination that could translate
 // them - a console in text mode - delivers them unaltered or refuses.
 #define D_OSTREAM_BINARY         0x0004
+
+// 1.1.6
+// D_OSTREAM_UTF8_REPLACE, D_OSTREAM_UTF8_REFUSE
+//   constants: flags, at most one: what the stream's JSON and XML text does
+// with a sequence that isn't valid UTF-8, for everything written onto it
+// (c/text/ostream_template.h). REPLACE writes U+FFFD for each maximal invalid
+// part; REFUSE writes nothing of the value and fails the stream with
+// D_OSTREAM_INVALID and EILSEQ. With neither, the build's knob decides
+// (D_CFG_OSTREAM_TEMPLATE_UTF8); a specification's own choice, "!json!refuse"
+// or "!json!replace", wins over both for its value. Set at d_ostream_init, or
+// later with d_ostream_set_utf8.
+#define D_OSTREAM_UTF8_REPLACE   0x0008
+#define D_OSTREAM_UTF8_REFUSE    0x0010
 
 // 1.2    The destination's operations
 //------------------------------------------------------------------------------
@@ -345,11 +387,12 @@ D_STATIC_ASSERT(sizeof(unsigned char) == 1,
  *                     destination, and its context.
  * @param[in]  _ops    the destination's operations, or null for a transport
  *                     with none.
- * @param[in]  _flags  D_OSTREAM_OWNS_CONTEXT, D_OSTREAM_LINE_BUFFERED and
- *                     D_OSTREAM_BINARY, or 0; other bits are ignored.
+ * @param[in]  _flags  D_OSTREAM_OWNS_CONTEXT, D_OSTREAM_LINE_BUFFERED,
+ *                     D_OSTREAM_BINARY and one of D_OSTREAM_UTF8_REPLACE and
+ *                     D_OSTREAM_UTF8_REFUSE, or 0; other bits are ignored.
  * @return 1, or 0 for a null _os, a table smaller than its first version,
  *         neither or both of a write and a grow, D_OSTREAM_OWNS_CONTEXT
- *         without a close slot, or a failed first grow.
+ *         without a close slot, both UTF-8 flags, or a failed first grow.
  */
 int32_t d_ostream_init(struct dj_ostream*           _os,
                        struct dj_pack_sink          _sink,
@@ -926,6 +969,34 @@ uint64_t
  */
 int32_t d_ostream_query(const struct dj_ostream* _os,
                         struct dj_ostream_info*  _out);
+
+// 4.3    Invalid UTF-8
+//------------------------------------------------------------------------------
+/**
+ * @brief Sets what the stream's JSON and XML text does with invalid UTF-8,
+ *        for everything written onto it from now on.
+ *
+ * @note The stream only keeps the choice; the template engine reads it
+ *       (ostream_template.h). A value's own specification wins over it, and
+ *       it wins over the build's knob.
+ *
+ * @param[in,out] _os      the stream.
+ * @param[in]     _policy  D_OSTREAM_UTF8_REPLACE, D_OSTREAM_UTF8_REFUSE, or 0
+ *                         for the build's knob.
+ * @return 1, or 0 for a null stream or any other _policy, which changes
+ *         nothing.
+ */
+int32_t d_ostream_set_utf8(struct dj_ostream* _os,
+                           int32_t            _policy);
+
+/**
+ * @brief The stream's choice for invalid UTF-8.
+ *
+ * @param[in] _os  the stream.
+ * @return D_OSTREAM_UTF8_REPLACE, D_OSTREAM_UTF8_REFUSE, or 0 when the build's
+ *         knob decides, as it does for a null stream.
+ */
+int32_t d_ostream_utf8(const struct dj_ostream* _os);
 
 
 //==============================================================================

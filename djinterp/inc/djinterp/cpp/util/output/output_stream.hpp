@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/cpp/util/output/output_stream.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 /*
@@ -841,6 +841,25 @@ public:
     D_NODISCARD std::size_t written() const D_NOEXCEPT
     {
         return d_ostream_written(&m_stream);
+    }
+
+    /**
+     * @brief Sets what the stream's JSON and XML text does with invalid
+     *        UTF-8, for everything written onto it from now on.
+     *
+     * @param[in] _policy  D_OSTREAM_UTF8_REPLACE, D_OSTREAM_UTF8_REFUSE, or 0
+     *                     for the build's knob.
+     * @return true, or false for any other value, which changes nothing.
+     */
+    bool set_utf8(int32_t _policy) D_NOEXCEPT
+    {
+        return d_ostream_set_utf8(&m_stream, _policy) != 0;
+    }
+
+    // the stream's choice for invalid UTF-8; 0 when the build's knob decides
+    D_NODISCARD int32_t utf8() const D_NOEXCEPT
+    {
+        return d_ostream_utf8(&m_stream);
     }
 
     /**

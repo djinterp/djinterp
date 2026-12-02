@@ -345,6 +345,22 @@ stream accepted, so a producer can use it as an offset without
 seeking.</li>
 <li>Every stream lowers back to a sink (<code>d_ostream_as_sink</code>),
 for producers that take only a sink.</li>
+<li><strong>A stream keeps one choice for text that isn't
+UTF-8</strong>, for everything the template engine writes onto it:
+<code>D_OSTREAM_UTF8_REPLACE</code> or <code>D_OSTREAM_UTF8_REFUSE</code>,
+given to <code>d_ostream_init</code> or later to
+<code>d_ostream_set_utf8</code>, and read with
+<code>d_ostream_utf8</code>. With neither, the build's knob decides.
+Both at once are refused.</li>
+<li><strong>The codes for the log.</strong> <code>D_OSTREAM_LOG_CODES</code>,
+beside <code>enum dj_ostream_status</code>, holds a row for each status
+but OK: its number, name, class, grade, template and facts, in the form
+of <code>log.h</code>, section 2.4. compress's
+(<code>D_COMPRESS_LOG_CODES</code>, in <code>compress_common.h</code>) and
+archive's (<code>D_ARCHIVE_LOG_CODES</code>, in
+<code>archive_common.h</code>) do the same for
+<code>dj_pack_status</code>. The rows include nothing of the log's; the
+log declares and registers the tables (the log's decision 87).</li>
 </ul>
 <h3 id="appending-to-a-file">Appending to a file</h3>
 <p><code>d_ostream_open_file</code> with <code>_append</code> set opens
@@ -386,6 +402,17 @@ every file the file layer writes.</li>
 locale, and <code>d_ostream_write_double_l</code> writes in a locale the
 caller made (<code>d_ostream_locale_init</code>). The program's locale
 is never read or changed where the platform has locale objects.</li>
+<li><strong>Grouping for people is a record.</strong> A
+<code>dj_ostream_grouping</code> holds a decimal point, a separator and
+the groups' sizes, as the C library writes them (<code>"\3"</code> for
+threes, <code>"\3\2"</code> for India's). The caller makes it once:
+<code>d_ostream_grouping_init</code> copies the knobs
+(<code>D_CFG_OSTREAM_FORMAT_POINT</code>, <code>_SEPARATOR</code> and
+<code>_SIZES</code>: <code>"."</code>, <code>","</code> and threes);
+<code>d_ostream_grouping_set</code> takes the caller's own, checked; and
+<code>d_ostream_grouping_from_locale</code> reads a locale's, through a
+locale object of its own, or the program's current locale for a null
+name. Nothing global is read when a number is written.</li>
 <li><strong>printf is for people</strong>, and follows the locale as
 printf does. It formats into the window when the window has room,
 otherwise into a 256-byte stack buffer. It allocates only for output
@@ -398,13 +425,30 @@ and <code>ENOMEM</code>.</li>
 <li><strong>The language:</strong>
 <ul>
 <li><code>{name}</code>, <code>{name!json|csv|md|xml}</code> and
-<code>{name:[[fill]align][sign][#][0][width][.precision][type]}</code>,
-as <code>std::format</code> and Python have it;</li>
+<code>{name:[[fill]align][sign][#][0][width][,|_][.precision][L][type]}</code>,
+as Python and <code>std::format</code> have it;</li>
+<li><code>{name!json!replace}</code> and <code>{name!json!refuse}</code>,
+and the same after <code>xml</code>: this value's choice for text that
+isn't UTF-8, over its stream's and the build's;</li>
 <li><code>{?name}...{:}...{/}</code> and
 <code>{^name}...{/}</code>;</li>
 <li><code>{{</code> and <code>}}</code>.</li>
 <li>Width and precision count UTF-8 code points.</li>
 </ul></li>
+<li><strong>Digits are grouped for people, never for
+machines.</strong> <code>,</code> and <code>_</code> group a number's integer
+digits by threes, and <code>_</code> a binary, octal or hexadecimal one's
+by fours, in every locale, as Python's <code>format</code> does, zero
+padding included: <code>{n:09,}</code> writes 1234 as
+<code>0,001,234</code>. <code>L</code> writes a decimal number in a
+reader's convention, from the record handed to
+<code>d_ostream_template_render_l</code> or
+<code>d_ostream_write_value_l</code>, or the build's default record. All
+three are refused under <code>!json</code>, as are <code>,</code> and
+<code>L</code> on <code>b</code>, <code>o</code>, <code>x</code> and
+<code>X</code>, and <code>L</code> with <code>,</code> or
+<code>_</code>. Under <code>!csv</code>, a number a separator or a
+decimal point puts a comma in is quoted.</li>
 <li><strong>Every name is checked when the template is
 compiled.</strong> A misspelt field is an error with its offset. Running
 a template parses nothing and looks nothing up.</li>
@@ -450,11 +494,13 @@ value before writing it.</li>
 <li><strong>Text is UTF-8.</strong> A sequence that isn't well formed
 (RFC 3629: no overlong forms, no surrogates, nothing past U+10FFFF) is
 written as U+FFFD, one for each maximal part, as Unicode recommends:
-<code>"x\xFF\xC3y"</code> is written as x, two U+FFFD and y. Built with
-<code>D_CFG_OSTREAM_TEMPLATE_UTF8</code> set to
-<code>D_CFG_OSTREAM_TEMPLATE_UTF8_REFUSE</code>, such a value writes
-nothing, padding included, and the stream fails with
-<code>D_OSTREAM_INVALID</code> and <code>EILSEQ</code>. XML's conversion
+<code>"x\xFF\xC3y"</code> is written as x, two U+FFFD and y. Refused,
+such a value writes nothing, padding included, and the stream fails with
+<code>D_OSTREAM_INVALID</code> and <code>EILSEQ</code>. Which of the two
+is the value's choice (<code>"!json!refuse"</code>), else its stream's
+(<code>d_ostream_set_utf8</code>), else the build's,
+<code>D_CFG_OSTREAM_TEMPLATE_UTF8</code>: a log can replace on its
+stream and still refuse one field that must be exact. XML's conversion
 does the same; raw text, CSV and Markdown pass every byte.</li>
 <li><strong>Padding is outside the value.</strong> A width pads around
 it with the fill, so the output stays JSON only when the fill is
