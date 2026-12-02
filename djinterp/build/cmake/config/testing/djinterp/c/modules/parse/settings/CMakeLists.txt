@@ -29,7 +29,7 @@
 # path:      /build/cmake/config/testing/djinterp/c/modules/parse/settings/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-#                                                            revised: 2026.11.23
+#                                                            revised: 2026.12.01
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -80,6 +80,14 @@ if(TARGET djinterp_c_test)
 else()
     set(_dtest "${_root}/src/djinterp/c/modules/test/test_suite.c")
 endif()
+# the runtime's portable environment, dstdlib.c, which option_env.c reads
+# through (d_getenv_copy): the framework's runtime, which DTest's C face
+# links, where the enclosing project defines it; standing alone, its source
+if(TARGET djinterp_c_runtime)
+    set(_runtime "")
+else()
+    set(_runtime "${_root}/src/djinterp/c/dstdlib.c")
+endif()
 
 set(_sources
     "${CMAKE_CURRENT_LIST_DIR}/settings_tests_runner.c"
@@ -93,6 +101,7 @@ set(_sources
     "${_option}/option_common.c"
     "${_option}/option_set.c"
     "${_option}/option_set_common.c"
+    ${_runtime}
     ${_dtest})
 
 foreach(_level IN LISTS DJINTERP_PARSE_SETTINGS_C_LEVELS)

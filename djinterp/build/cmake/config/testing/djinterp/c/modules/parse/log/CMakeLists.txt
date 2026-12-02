@@ -31,7 +31,7 @@
 # path:      /build/cmake/config/testing/djinterp/c/modules/parse/log/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-#                                                            revised: 2026.11.28
+#                                                            revised: 2026.12.01
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -106,6 +106,8 @@ set(_sources
     "${_c}/option/option_common.c"
     "${_c}/option/option_set.c"
     "${_c}/option/option_set_common.c"
+    # the environment option_env.c reads through (d_getenv_copy)
+    "${_c}/dstdlib.c"
     "${_c}/util/ostream/ostream.c"
     "${_c}/util/ostream/ostream_console.c"
     "${_c}/util/ostream/ostream_file.c"
