@@ -736,6 +736,8 @@ bool tests_report_runner_module_banner_text();
 
 bool tests_report_runner_module_banner_description();
 
+bool tests_report_runner_console_ostream();
+
 bool tests_report_runner_unit_line_symbols();
 
 bool tests_report_runner_open_unit_banner();
@@ -1013,6 +1015,10 @@ dt::module_spec report_runner_spec()
                       "a module description adds a description line and a "
                       "further rule",
                       &tests_report_runner_module_banner_description },
+                    { "tests_report_runner_console_ostream",
+                      "an ostream on the options takes the console, over "
+                      "the file set beside it",
+                      &tests_report_runner_console_ostream },
                     { "tests_report_runner_unit_line_symbols",
                       "each unit emits one live result line carrying the "
                       "bracketed pass or fail label",

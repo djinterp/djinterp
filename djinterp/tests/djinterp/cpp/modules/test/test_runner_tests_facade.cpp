@@ -15,11 +15,14 @@
 * path:      /tests/djinterp/cpp/modules/test/test_runner_tests_facade.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 // djinterp
 #include "test_runner_tests.hpp"  // corresponding header
+// std
+#include <cstring>  // std::memset
+#include <string>   // std::string
 
 NS_DJINTERP
 NS_TESTING
@@ -113,6 +116,36 @@ bool tests_facade_set_console()
     r.run(tree);
 
     ok = D_TR_CHECK(contains(oss.str(), "alpha")) && ok;
+
+    return ok;
+}
+
+// tests_facade_console_ostream
+//   an ostream on the options takes the console's lines, over the console
+// stream set beside it.
+bool tests_facade_console_ostream()
+{
+    bool               ok = true;
+    std::ostringstream oss;
+    ::dj_ostream       os;
+    ::dj_ostream_fixed fixed;
+    char               text[4096];
+
+    std::memset(text, 0, sizeof(text));
+    ok = D_TR_CHECK(d_ostream_init_fixed(&os, &fixed, text, sizeof(text),
+                                         1) == 1) && ok;
+
+    dt::DTestRunner r;
+    r.set_console(oss);
+    r.options().set<dt::test_option::ostream>(&os);
+
+    std::vector<dt::basic_test> tree;
+    tree.push_back(make_leaf(dt::test_status::passed, "alpha"));
+    r.run(tree);
+
+    ok = D_TR_CHECK(contains(std::string(text), "alpha")) && ok;
+    ok = D_TR_CHECK(oss.str().empty())                     && ok;
+    (void)d_ostream_close(&os);
 
     return ok;
 }

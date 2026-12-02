@@ -115,7 +115,7 @@
 * path:      /inc/djinterp/cpp/modules/test/test_defaults.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.26
-*                                                            revised: 2026.11.22
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 /*
@@ -179,7 +179,7 @@ XV.   ENTRY POINTS                (run_module, run_suite)
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <algorithm>    // std::lower_bound
+#include <algorithm>    // std::lower_bound, std::max
 #include <atomic>       // std::atomic, std::memory_order_acquire
 #include <cstddef>      // std::size_t
 #include <cstdio>       // std::printf, std::fputs, stdout
@@ -189,7 +189,8 @@ XV.   ENTRY POINTS                (run_module, run_suite)
 #include <vector>       // std::vector
 // djinterp
 #include "../../djinterp.hpp"                    // framework root
-#include "../../../c/modules/test/test_suite.h"  // dj_test_check_sink
+#include "../../../c/modules/test/test_suite.h"  // dj_test_check_sink,
+                                                 // the display width
 #include "./test_common.hpp"                     // DTestTypeId, test_status,
                                                  // skipped
 #include "./test_event.hpp"                      // basic_test
@@ -1864,13 +1865,17 @@ const char* status_word(
 // rank (suite outermost, leaves deepest) with its resolved kind name and
 // status.  Interior nodes stay pending - only the test_fn leaves carry a
 // verdict, since rolling child results up into parents is the report model's
-// job, not the tree's.  The anonymous conjunctive root is skipped.
+// job, not the tree's.  The anonymous conjunctive root is skipped.  It
+// prints where _opts sends the console report: its ostream when one is set,
+// else stdout.
 inline
 void describe_tree(
-    const DEnrichedTree& _tree
+    const DEnrichedTree&   _tree,
+    const test_option_set& _opts
 )
 {
-    std::printf("  six-kind tree (%zu nodes):\n", _tree.size());
+    internal::write_reportf(_opts, stdout,
+                            "  six-kind tree (%zu nodes):\n", _tree.size());
 
     for (auto it = _tree.begin(); it != _tree.end(); ++it)
     {
@@ -1889,12 +1894,25 @@ void describe_tree(
         // indent by rank: suite(5) -> 0, ..., test_fn(1) -> 8, assert(0) -> 10.
         const int indent = (5 - static_cast<int>(rank)) * 2;
 
-        std::printf("  %*s[%-11s] %-30s (%s)\n",
-                    indent, "",
-                    kind ? kind : "?",
-                    name.c_str(),
-                    status_word(node.status()));
+        internal::write_reportf(_opts, stdout,
+                                "  %*s[%-11s] %-30s (%s)\n",
+                                indent, "",
+                                kind ? kind : "?",
+                                name.c_str(),
+                                status_word(node.status()));
     }
+
+    return;
+}
+
+// describe_tree
+//   the same, to stdout.
+inline
+void describe_tree(
+    const DEnrichedTree& _tree
+)
+{
+    describe_tree(_tree, default_test_options());
 
     return;
 }
@@ -1902,16 +1920,32 @@ void describe_tree(
 // tree_summary
 //   prints the compact roll-up for a built tree: node count and leaf
 // verdicts.  Interior nodes are pending by construction, so the health
-// signal is the leaf failure count, not all_passed().
+// signal is the leaf failure count, not all_passed().  It prints where _opts
+// sends the console report.
+inline
+void tree_summary(
+    const DEnrichedTree&   _tree,
+    const test_option_set& _opts
+)
+{
+    internal::write_reportf(_opts, stdout,
+                            "  six-kind tree: %zu nodes, leaves passed %zu, "
+                            "failed %zu\n",
+                            _tree.size(),
+                            _tree.count_passed(),
+                            _tree.count_failed());
+
+    return;
+}
+
+// tree_summary
+//   the same, to stdout.
 inline
 void tree_summary(
     const DEnrichedTree& _tree
 )
 {
-    std::printf("  six-kind tree: %zu nodes, leaves passed %zu, failed %zu\n",
-                _tree.size(),
-                _tree.count_passed(),
-                _tree.count_failed());
+    tree_summary(_tree, default_test_options());
 
     return;
 }
@@ -2037,8 +2071,23 @@ std::string pipe_escape(
 // pipe_table_row_helper
 //   internal: append one "| a | b | c | d |\n" row, each cell left-padded to a
 // common column width so the text is both human-readable and grid-parseable.
+// Widths are display columns (cell_width), as the C face's table counts them,
+// so a name in a wide script still lines its row up.
 namespace internal
 {
+    // cell_width
+    //   internal: the columns _s takes on a terminal, by the C face's rule
+    // (d_internal_test_suite_display_width): a wide character two, a
+    // combining mark none.
+    inline
+    std::size_t cell_width(
+        const std::string& _s
+    )
+    {
+        return d_internal_test_suite_display_width(_s.data(),
+                                                   _s.size());
+    }
+
     inline
     std::string pipe_table_row_helper(
         const std::string& _a,
@@ -2053,10 +2102,11 @@ namespace internal
     {
         std::string _o;
 
-        _o += "| "; _o += _a; _o.append(_wa - _a.size(), ' '); _o += ' ';
-        _o += "| "; _o += _b; _o.append(_wb - _b.size(), ' '); _o += ' ';
-        _o += "| "; _o += _c; _o.append(_wc - _c.size(), ' '); _o += ' ';
-        _o += "| "; _o += _d; _o.append(_wd - _d.size(), ' '); _o += " |\n";
+        _o += "| "; _o += _a; _o.append(_wa - cell_width(_a), ' '); _o += ' ';
+        _o += "| "; _o += _b; _o.append(_wb - cell_width(_b), ' '); _o += ' ';
+        _o += "| "; _o += _c; _o.append(_wc - cell_width(_c), ' '); _o += ' ';
+        _o += "| "; _o += _d; _o.append(_wd - cell_width(_d), ' ');
+        _o += " |\n";
 
         return _o;
     }
@@ -2137,10 +2187,10 @@ std::string render_run_pipe_table(
     std::size_t i = 0;
     for (i = 0; i < _res.size(); ++i)
     {
-        if (_res[i].size()  > _w_res)  { _w_res  = _res[i].size();  }
-        if (_num[i].size()  > _w_num)  { _w_num  = _num[i].size();  }
-        if (_name[i].size() > _w_name) { _w_name = _name[i].size(); }
-        if (_desc[i].size() > _w_desc) { _w_desc = _desc[i].size(); }
+        _w_res  = std::max(_w_res,  internal::cell_width(_res[i]));
+        _w_num  = std::max(_w_num,  internal::cell_width(_num[i]));
+        _w_name = std::max(_w_name, internal::cell_width(_name[i]));
+        _w_desc = std::max(_w_desc, internal::cell_width(_desc[i]));
     }
 
     // 3) assemble ------------------------------------------------------------
@@ -2237,10 +2287,10 @@ std::string render_report_pipe_table(
     std::size_t i = 0;
     for (i = 0; i < _res.size(); ++i)
     {
-        if (_mod[i].size()  > _w_mod)  { _w_mod  = _mod[i].size();  }
-        if (_unit[i].size() > _w_unit) { _w_unit = _unit[i].size(); }
-        if (_res[i].size()  > _w_res)  { _w_res  = _res[i].size();  }
-        if (_chk[i].size()  > _w_chk)  { _w_chk  = _chk[i].size();  }
+        _w_mod  = std::max(_w_mod,  internal::cell_width(_mod[i]));
+        _w_unit = std::max(_w_unit, internal::cell_width(_unit[i]));
+        _w_res  = std::max(_w_res,  internal::cell_width(_res[i]));
+        _w_chk  = std::max(_w_chk,  internal::cell_width(_chk[i]));
     }
 
     std::string _out;
@@ -2271,15 +2321,26 @@ namespace internal
 {
     inline
     void emit_spec_pipe_table(
-        const module_run& _run
+        const module_run&      _run,
+        const test_option_set& _opts
     )
     {
         const module_spec& _module = *_run.module;
+        const std::string  _table  = render_run_pipe_table(_run);
 
-        std::fputs("\n|-- results table (", stdout);
-        std::fputs((_module.name != nullptr) ? _module.name : "", stdout);
-        std::fputs(") --|\n", stdout);
-        std::fputs(render_run_pipe_table(_run).c_str(), stdout);
+        write_reportf(_opts, stdout, "\n|-- results table (%s) --|\n",
+                      (_module.name != nullptr) ? _module.name : "");
+        write_report(_opts, stdout, _table.data(), _table.size());
+
+        return;
+    }
+
+    inline
+    void emit_spec_pipe_table(
+        const module_run& _run
+    )
+    {
+        emit_spec_pipe_table(_run, default_test_options());
 
         return;
     }
@@ -2402,7 +2463,7 @@ int run_module(
                             (_module.descriptor != nullptr)
                                 ? _module.descriptor : "",
                             runs);
-    describe_tree(tree);
+    describe_tree(tree, _opts);
 
     // view 2: the report, configured by the option set ----------------------
     report_builder rb(_opts);                       // seed from caller options
@@ -2412,7 +2473,7 @@ int run_module(
     // no use_pdf(): _opts already decides document / output_file / split
 
     drive_report(rb, runs[0]);
-    internal::emit_spec_pipe_table(runs[0]);      // the |...| results table
+    internal::emit_spec_pipe_table(runs[0], _opts);  // the |...| table
 
     return rb.finish();
 }
@@ -2445,7 +2506,7 @@ int run_suite(
     // view 1: one tree over every module ------------------------------------
     DEnrichedTree tree =
         build_enriched_tree(_suite_name, _suite_descriptor, runs);
-    tree_summary(tree);
+    tree_summary(tree, _opts);
 
     // view 2: one report, a band per module, configured by the option set ---
     report_builder rb(_opts);
@@ -2456,7 +2517,7 @@ int run_suite(
     for (i = 0; i < runs.size(); ++i)
     {
         drive_report(rb, runs[i]);
-        internal::emit_spec_pipe_table(runs[i]);   // the |...| results table
+        internal::emit_spec_pipe_table(runs[i], _opts);  // the |...| table
     }
 
     return rb.finish();

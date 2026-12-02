@@ -5,10 +5,12 @@
 * path:      /tests/djinterp/cpp/modules/test/output/test_report_runner_tests_console.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 // djinterp
 #include "test_report_runner_tests.hpp"  // corresponding header
+// std
+#include <cstring>  // std::memset
 
 NS_DJINTERP
 NS_TESTING
@@ -47,6 +49,43 @@ bool tests_report_runner_module_banner_text()
 
     D_RR_CHECK(rr_contains(out2, "TESTING MODULE: another"));
     D_RR_CHECK(rr_count(out2, "TESTING MODULE: ") == 2u);
+
+    return true;
+}
+
+/*
+tests_report_runner_console_ostream
+  an ostream on the options takes the console.
+  Tests the following:
+  - the banner and the closing tally reach the ostream
+  - the file set beside it gets nothing: the ostream wins
+*/
+bool tests_report_runner_console_ostream()
+{
+    DRrCapture cap("dtest_rr_ostream.txt");
+
+    D_RR_CHECK(cap.valid());
+
+    ::dj_ostream       os;
+    ::dj_ostream_fixed fixed;
+    char               text[16384];
+
+    std::memset(text, 0, sizeof(text));
+    D_RR_CHECK(d_ostream_init_fixed(&os, &fixed, text, sizeof(text), 1) == 1);
+
+    dt::report_builder rb;
+
+    rb.options().set<dt::test_option::ostream>(&os);
+    rb.set_file(cap.file());
+    rb.module("streamed");
+    (void)rb.finish();
+
+    const std::string out(text);
+
+    D_RR_CHECK(rr_contains(out, "TESTING MODULE: streamed"));
+    D_RR_CHECK(rr_contains(out, "passed: 0"));
+    D_RR_CHECK(cap.text().empty());
+    (void)d_ostream_close(&os);
 
     return true;
 }

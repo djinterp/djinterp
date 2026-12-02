@@ -126,7 +126,7 @@
 * path:      /inc/djinterp/cpp/modules/test/test_printer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.11
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 /*
@@ -173,6 +173,7 @@ V.    TEST PRINTER
 #include "../../djinterp.hpp"            // framework root
 #include "../../text/text_template.hpp"  // DTextTemplate, format, render
 #include "./test_common.hpp"             // test_status, skipped
+#include "../../../c/util/ostream/ostream.h"  // dj_ostream, d_ostream_write
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
 
@@ -1141,6 +1142,12 @@ public:
         const char* d, std::size_t n) { _o.append(d, n); }; return; }
     void set_sink_file(std::FILE* _f) { m_sink = [_f](
         const char* d, std::size_t n) { std::fwrite(d, 1, n, _f); }; return; }
+    // set_sink_ostream
+    //   the printer writes to a c/util/ostream stream (a file, the console
+    // or a string), which must outlive the printer's use of it.
+    void set_sink_ostream(::dj_ostream* _os) { m_sink = [_os](
+        const char* d, std::size_t n) {
+        (void)d_ostream_write(_os, d, n); }; return; }
 
 
     // =================================================================

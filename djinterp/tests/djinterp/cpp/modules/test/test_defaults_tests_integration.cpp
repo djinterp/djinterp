@@ -32,17 +32,44 @@
 * path:      /tests/djinterp/cpp/modules/test/test_defaults_tests_integration.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 // djinterp
 #include "test_defaults_tests.hpp"  // corresponding header
+// std
+#include <cstring>  // std::memset
+#include <string>   // std::string
+#include <vector>   // std::vector
 
 NS_DJINTERP
 NS_TESTING
 
 namespace
 {
+    // ostream_held
+    //   a fixed c/util/ostream stream over a buffer, NUL-terminated, so a
+    // test reads what reached it as a string.
+    struct ostream_held
+    {
+        ::dj_ostream       os;
+        ::dj_ostream_fixed fixed;
+        char               text[65536];
+
+        ostream_held()
+        {
+            std::memset(this, 0, sizeof(*this));
+            (void)d_ostream_init_fixed(&os, &fixed, text, sizeof(text), 1);
+        }
+
+        std::string read()
+        {
+            (void)d_ostream_flush(&os);
+
+            return std::string(text);
+        }
+    };
+
     // file-scope predicates (need addresses for test_spec::fn)
     bool ig_pass() { return true; }
     bool ig_fail() { return false; }
@@ -344,6 +371,103 @@ bool tests_integration_describe_summary()
     return ok;
 }
 
+
+// tests_integration_run_module_ostream
+//   the options' ostream takes run_module's whole console: the tree, the
+// report and the |...| table, and run_suite's too.
+bool tests_integration_run_module_ostream()
+{
+    bool         ok = true;
+    ostream_held held;
+
+    dt::test_option_set opts = dt::default_test_options();
+    opts.set<dt::test_option::ostream>(&held.os);
+
+    int code = dt::run_module(uniform_module("M", 2, true), "title", nullptr,
+                              opts);
+    const std::string text = held.read();
+
+    ok = D_TD_CHECK(code == 0)                                           && ok;
+    ok = D_TD_CHECK(text.find("six-kind tree") != std::string::npos)     && ok;
+    ok = D_TD_CHECK(text.find("|-- results table (M) --|")
+                        != std::string::npos)                            && ok;
+    ok = D_TD_CHECK(text.find("ALL TESTS PASSED") != std::string::npos)  && ok;
+
+    // run_suite writes there too
+    ostream_held suite_held;
+
+    opts.set<dt::test_option::ostream>(&suite_held.os);
+
+    std::vector<dt::module_spec> mods;
+    mods.push_back(uniform_module("A", 1, true));
+    code = dt::run_suite("S", "sd", mods, "title", opts);
+
+    const std::string suite_text = suite_held.read();
+
+    ok = D_TD_CHECK(code == 0)                                           && ok;
+    ok = D_TD_CHECK(suite_text.find("six-kind tree:")
+                        != std::string::npos)                            && ok;
+    ok = D_TD_CHECK(suite_text.find("|-- results table (A) --|")
+                        != std::string::npos)                            && ok;
+
+    return ok;
+}
+
+// tests_integration_pipe_table_columns
+//   the |...| table pads by display columns, as the C face's does: a test
+// named in a wide script, or with a combining mark, ends its row where an
+// ASCII one does.
+bool tests_integration_pipe_table_columns()
+{
+    bool ok = true;
+
+    dt::module_spec m; m.name = "W"; m.descriptor = "d";
+    dt::block_spec  b; b.name = "blk"; b.descriptor = "";
+    b.tests.push_back(spec("\xE6\xB5\x8B\xE8\xAF\x95", &ig_pass));
+    b.tests.push_back(spec("caf" "e\xCC\x81", &ig_pass));
+    b.tests.push_back(spec("plain", &ig_pass));
+    m.blocks.push_back(b);
+
+    const dt::module_run run   = dt::run_module_tests(m);
+    const std::string    table = dt::render_run_pipe_table(run);
+
+    // every line takes as many columns as the header's
+    std::size_t start   = 0;
+    std::size_t lines   = 0;
+    std::size_t columns = 0;
+    bool        aligned = true;
+
+    while (start < table.size())
+    {
+        std::size_t end = table.find('\n', start);
+
+        if (end == std::string::npos)
+        {
+            end = table.size();
+        }
+
+        const std::size_t width =
+            d_internal_test_suite_display_width(table.data() + start,
+                                                end - start);
+
+        if (lines == 0)
+        {
+            columns = width;
+        }
+        else if (width != columns)
+        {
+            aligned = false;
+        }
+
+        ++lines;
+        start = end + 1;
+    }
+
+    ok = D_TD_CHECK(lines == 5u) && ok;
+    ok = D_TD_CHECK(aligned)     && ok;
+
+    return ok;
+}
 
 NS_END  // testing
 NS_END  // djinterp

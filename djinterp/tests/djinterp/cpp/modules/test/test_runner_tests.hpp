@@ -46,7 +46,7 @@
 * path:      /tests/djinterp/cpp/modules/test/test_runner_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_RUNNER_TESTS_
@@ -254,6 +254,8 @@ bool tests_facade_set_options();
 
 bool tests_facade_set_console();
 
+bool tests_facade_console_ostream();
+
 bool tests_facade_handler_access();
 
 bool tests_facade_run_counters();
@@ -378,6 +380,10 @@ dt::module_spec runner_spec()
                     { "facade_set_console",
                       "set_console redirects the console sink",
                       &tests_facade_set_console },
+                    { "facade_console_ostream",
+                      "an ostream on the options takes the console, over "
+                      "set_console's stream",
+                      &tests_facade_console_ostream },
                     { "facade_handler_access",
                       "handler() exposes the underlying handler for "
                       "extra listeners",

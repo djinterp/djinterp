@@ -15,11 +15,14 @@
 * path:      /tests/djinterp/cpp/modules/test/test_options_tests_option_set.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 // djinterp
 #include "test_options_tests.hpp"  // corresponding header
+// std
+#include <cstring>  // std::memset
+#include <string>   // std::string
 
 NS_DJINTERP
 NS_TESTING
@@ -77,6 +80,39 @@ bool tests_opt_defaults_destinations()
 
     ok = D_TO_CHECK(dt::sinks(o)       == dt::DTestSink::console) && ok;
     ok = D_TO_CHECK(dt::output_path(o) == std::string())         && ok;
+
+    return ok;
+}
+
+// tests_opt_ostream_slot
+//   the ostream slot: none by default; set, read back by key and by its
+// accessor; and write_report writes there rather than to the file given.
+bool tests_opt_ostream_slot()
+{
+    bool                ok = true;
+    dt::test_option_set o  = dt::default_test_options();
+
+    ok = D_TO_CHECK(o.ostream == nullptr)                             && ok;
+    ok = D_TO_CHECK(dt::report_ostream(o) == nullptr)                 && ok;
+
+    ::dj_ostream       os;
+    ::dj_ostream_fixed fixed;
+    char               text[64];
+
+    std::memset(text, 0, sizeof(text));
+    ok = D_TO_CHECK(d_ostream_init_fixed(&os, &fixed, text, sizeof(text),
+                                         1) == 1)                     && ok;
+
+    o.set<dt::test_option::ostream>(&os);
+    ok = D_TO_CHECK(o.get<dt::test_option::ostream>() == &os)         && ok;
+    ok = D_TO_CHECK(dt::report_ostream(o) == &os)                     && ok;
+
+    // the ostream wins over the file, which is never touched
+    dt::internal::write_report(o, nullptr, "to the stream", 13);
+    dt::internal::write_reportf(o, nullptr, " %d", 42);
+    dt::internal::flush_report(o);
+    ok = D_TO_CHECK(std::string(text) == "to the stream 42")          && ok;
+    (void)d_ostream_close(&os);
 
     return ok;
 }

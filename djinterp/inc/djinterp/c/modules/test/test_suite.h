@@ -59,10 +59,13 @@
 * OPTIONS
 * -------
 *   struct dj_test_suite_options: how much the report shows
-* (D_TEST_SUITE_SHOW_*), whether each module prints its results table, the
-* stream, and a filter on test paths. d_test_run_modules reads them from the
-* command line: --failures, --tests (the default), --checks, --no-table,
-* --filter=TEXT and --help.
+* (D_TEST_SUITE_SHOW_*), whether each module prints its results table, a
+* filter on test paths, and where the report goes: a C stream (stdout unless
+* set), a dj_ostream of c/util/ostream (a file, the console or a string),
+* which wins over the stream when set, or a path or nowhere by name.
+* d_test_run_modules reads them from the command line: --failures, --tests
+* (the default), --checks, --no-table, --filter=TEXT,
+* --output=stdout|stderr|none|PATH and --help.
 *
 * CONFIGURATION
 * -------------
@@ -72,7 +75,7 @@
 * path:      /inc/djinterp/c/modules/test/test_suite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.11.22
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 /*
@@ -88,6 +91,8 @@ TABLE OF CONTENTS
          1.  D_TEST_SUITE_EXIT_PASSED
          2.  D_TEST_SUITE_EXIT_FAILED
          3.  D_TEST_SUITE_EXIT_ERROR
+    3.  Where the report goes
+         1.  D_TEST_SUITE_OUTPUT_NONE
 2.  TYPES
     -----
     1.  The suite and its summary
@@ -112,6 +117,7 @@ TABLE OF CONTENTS
     4.  Support for the check macros
     5.  Check helpers
     6.  Comparing text
+    7.  Shared with the C++ face
 4.  CHECK MACROS
     ------------
     1.  Imperative checks
@@ -142,6 +148,12 @@ TABLE OF CONTENTS
 
 
 D_EXTERN_C_BEGIN
+
+
+// dj_ostream
+//   struct: c/util/ostream's stream, which a report may be written to; only
+// its address is held here, so its header is the caller's to include.
+struct dj_ostream;
 
 
 //==============================================================================
@@ -186,6 +198,15 @@ D_EXTERN_C_BEGIN
 // or the command line was refused, so the run proves nothing.
 #define D_TEST_SUITE_EXIT_ERROR    2
 
+// 1.3    Where the report goes
+//------------------------------------------------------------------------------
+// 1.3.1
+// D_TEST_SUITE_OUTPUT_NONE
+//   constant: the output that takes no report at all, as --output=none sets
+// it. An options' output equal to it, by its text, writes nothing; any other
+// output is a path.
+#define D_TEST_SUITE_OUTPUT_NONE   "none"
+
 
 //==============================================================================
 // 2.  TYPES
@@ -220,13 +241,19 @@ struct dj_test_summary
 // dj_test_suite_options
 //   struct: what a run reports and where. d_test_suite_options_init sets the
 // defaults: every test listed, the results table on, stdout, no filter.
+//   The report goes to the first of these that is set: output, by name (a
+// path the run opens, writes and closes, or D_TEST_SUITE_OUTPUT_NONE for no
+// report); ostream; stream; and stdout. Neither text is copied, and the
+// stream, the ostream and the texts must outlive the run.
 struct dj_test_suite_options
 {
-    int         show;    // D_TEST_SUITE_SHOW_*
-    bool        table;   // print each module's |...| results table
-    bool        color;   // reserved: the report has no color yet
-    FILE*       stream;  // where the report goes; NULL is stdout
-    const char* filter;  // run only spec tests whose path holds this text
+    int                show;     // D_TEST_SUITE_SHOW_*
+    bool               table;    // print each module's |...| results table
+    bool               color;    // reserved: the report has no color yet
+    FILE*              stream;   // where the report goes; NULL is stdout
+    const char*        filter;   // run only spec tests whose path holds it
+    struct dj_ostream* ostream;  // where the report goes, over stream
+    const char*        output;   // a path, or D_TEST_SUITE_OUTPUT_NONE
 };
 
 // 2.3    Specs
@@ -341,7 +368,7 @@ void d_test_suite_free(struct dj_test_suite* _suite);
 
 /**
  * @brief Sets options to the defaults: every test listed, the results table
- *        on, stdout, no filter.
+ *        on, stdout, no filter, no ostream and no output.
  *
  * @param[out] _options  the options to set; `NULL` is ignored.
  */
@@ -351,8 +378,11 @@ void d_test_suite_options_init(struct dj_test_suite_options* _options);
  * @brief Reads a runner's command line into options.
  *
  * @note The arguments are `--failures`, `--tests` and `--checks` (the report's
- *       detail), `--no-table`, `--filter=TEXT` and `--help`. Anything else is
- *       refused.
+ *       detail), `--no-table`, `--filter=TEXT`,
+ *       `--output=stdout|stderr|none|PATH` and `--help`. Anything else is
+ *       refused. `--output` overrides what the program set: stdout or stderr
+ *       becomes the stream, with no ostream or output; none or a path
+ *       becomes the output, which points into `_argv`.
  *
  * @param[in,out] _options  the options, already initialized.
  * @param[in]     _argc     the argument count, as main received it.
@@ -369,8 +399,9 @@ int  d_test_suite_options_parse(struct dj_test_suite_options* _options,
  * @brief Sets what a suite reports and where.
  *
  * @param[in,out] _suite    the suite.
- * @param[in]     _options  the options, copied; the filter text is not, so it
- *                          must outlive the run.
+ * @param[in]     _options  the options, copied; the filter and output texts
+ *                          are not, so they must outlive the run, as must the
+ *                          stream and the ostream.
  */
 void d_test_suite_set_options(struct dj_test_suite*               _suite,
                               const struct dj_test_suite_options* _options);
@@ -668,6 +699,25 @@ bool d_test_suite_check_text(struct dj_test_suite* _suite,
                              const char*           _name,
                              struct dj_test_text   _actual,
                              struct dj_test_text   _expected);
+
+// 3.7    Shared with the C++ face
+//------------------------------------------------------------------------------
+/**
+ * @brief The columns a text takes on a terminal, by which both faces' results
+ *        tables pad their cells.
+ *
+ * @note UTF-8 is read a code point at a time: an East Asian wide or fullwidth
+ *       character takes two columns, a combining mark, a variation selector
+ *       and a zero-width joiner none, and anything else one. A byte that
+ *       begins no valid sequence takes one column, as a terminal shows it.
+ *       A carriage return takes none, as the tables drop it.
+ *
+ * @param[in] _text    the text; `NULL` takes no columns.
+ * @param[in] _length  how many bytes of it.
+ * @return the columns.
+ */
+size_t d_internal_test_suite_display_width(const char* _text,
+                                           size_t      _length);
 
 
 //==============================================================================

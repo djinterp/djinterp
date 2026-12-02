@@ -982,6 +982,12 @@ already-populated <code>test_report</code>, so it runs
 on the table subframework), and their output is exactly what
 <code>parse_table_text&lt;&gt;()</code> reads back. Change the columns
 or spacing here and every suite's table changes.</p>
+<p>A cell is padded by the columns it takes on a terminal, not by its
+bytes, so a name in a wide script still lines its row up: a CJK
+character or a wide emoji takes two columns, a combining mark, a
+variation selector or a zero-width joiner none, and anything else one.
+Both faces count alike, through the C face's
+<code>d_internal_test_suite_display_width</code>.</p>
 <h3 id="83-the-report-model-the-data-the-pipeline-builds">8.3 The report
 model (the data the pipeline builds)</h3>
 <p><code>test_report.hpp</code> defines the tree the builder fills and
@@ -1027,37 +1033,44 @@ what it needs. The keys seen in use:</p>
 <td>output path (a <code>std::string</code>)</td>
 </tr>
 <tr class="odd">
+<td><code>test_option::ostream</code></td>
+<td><code>ostream</code></td>
+<td>where the console report goes, when set: a
+<code>dj_ostream*</code> of <code>c/util/ostream</code> (a file, the
+console or a string), over stdout</td>
+</tr>
+<tr class="even">
 <td><code>test_option::show</code></td>
 <td><code>show</code></td>
 <td>what the console lists (<code>DTestShow</code>)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>test_option::pack</code></td>
 <td><code>pack</code></td>
 <td>packaging mode (<code>DTestOutputPack</code>: none / compress /
 archive)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>test_option::compressor</code></td>
 <td><code>compressor</code></td>
 <td>codec for compress mode (<code>test_compressor</code>)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>test_option::compress_opts</code></td>
 <td><code>compress_opts</code></td>
 <td>codec options (level, ...)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>test_option::archive_format</code></td>
 <td><code>archive_format</code></td>
 <td>container for archive mode (<code>test_archive_format</code>)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>test_option::archive_opts</code></td>
 <td><code>archive_opts</code></td>
 <td>archive options</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>test_option::split</code></td>
 <td><code>split</code></td>
 <td>one document for the run, or one per module
@@ -1065,6 +1078,14 @@ archive)</td>
 </tr>
 </tbody>
 </table>
+<p>The <code>ostream</code> slot reaches every console writer the
+options drive: <code>run_module</code> and <code>run_suite</code> with
+an option set (the six-kind tree, the report and the <code>|...|</code>
+table), <code>report_builder</code> (over its <code>set_file</code>),
+and <code>DTestRunner</code> (over its <code>set_console</code>).
+<code>DTestPrinter</code> takes one as a sink of its own,
+<code>set_sink_ostream</code>. The stream must outlive the run; the run
+flushes it before it returns.</p>
 <p><code>test_option_set</code> has <strong>one shape at every
 level</strong> the C++ face compiles at: a struct with a named member
 per aspect, and keyed access to the same members. Both spellings compile
@@ -1587,11 +1608,32 @@ that way keeps the results,
 <p><code>d_test_run_modules</code> reads <code>--failures</code>,
 <code>--tests</code> (the default), <code>--checks</code>,
 <code>--no-table</code>, <code>--filter=TEXT</code> (a module/block/test
-path) and <code>--help</code>, runs every selected test once, prints the
-report and returns the exit code: <strong>0</strong> every test passed
-or was skipped, <strong>1</strong> a test failed or made no check (or no
-test ran at all), <strong>2</strong> the suite could not record a node
-or check, or the command line was refused.</p>
+path), <code>--output=WHERE</code> and <code>--help</code>, runs every
+selected test once, prints the report and returns the exit code:
+<strong>0</strong> every test passed or was skipped, <strong>1</strong>
+a test failed or made no check (or no test ran at all),
+<strong>2</strong> the suite could not record a node or check, the
+command line was refused, or the report's output could not be
+opened.</p>
+<p>The report goes to the first of these that is set in
+<code>struct dj_test_suite_options</code>:</p>
+<ul>
+<li><code>output</code>, by name: a path the run opens, writes and
+closes, or <code>D_TEST_SUITE_OUTPUT_NONE</code> (<code>"none"</code>)
+for no report at all, while the exit code still says what the tests
+did;</li>
+<li><code>ostream</code>, a <code>struct dj_ostream*</code> of
+<code>c/util/ostream</code>: a file, the console or a string, which
+wins over the stream;</li>
+<li><code>stream</code>, a C <code>FILE*</code>;</li>
+<li>stdout.</li>
+</ul>
+<p><code>--output=stdout</code> and <code>--output=stderr</code> set the
+stream; <code>--output=none</code> and <code>--output=PATH</code> set
+the output. The command line overrides what the program set: any
+<code>--output</code> clears an ostream the runner's
+<code>main</code> chose. A runner given a path writes its heading and
+its report there.</p>
 <h3 id="123-the-imperative-form">12.3 The imperative form</h3>
 <p>For a suite that builds its cases in loops, or must evaluate in an
 order the runner controls (the filesys suite stands up a scratch
@@ -1807,7 +1849,12 @@ suite. (<code>d_test_suite_require</code>,
 <code>d_test_suite_note_current</code> and
 <code>d_test_suite_check_text_at</code> exist for the macros and are not
 for direct use, but for <code>d_test_suite_note_current</code> at ISO
-C++98, where <code>D_TEST_NOTE</code> is absent.)</p>
+C++98, where <code>D_TEST_NOTE</code> is absent.) Added 2026-12-02:
+where the report goes, the options' <code>ostream</code> and
+<code>output</code> members, <code>D_TEST_SUITE_OUTPUT_NONE</code> and
+<code>--output</code> (12.2); and, for the two faces' tables,
+<code>d_internal_test_suite_display_width</code>, which is not for
+direct use.</p>
 <p><strong>C++ face</strong>
 (<code>cpp/modules/test/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>

@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/c/modules/test/test_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.10.22
-*                                                            revised: 2026.11.08
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 /*
@@ -848,7 +848,9 @@ struct dj_test_options*
  * @brief Copies an option set: its flags, its overrides and its stage hooks.
  *
  * @param[in] _other  the option set to copy; may be `NULL`.
- * @return the copy, or `NULL` if `_other` is `NULL` or allocation failed.
+ * @return the copy, or `NULL` if `_other` is `NULL` or allocation failed,
+ *         the stage hooks' copy included: a copy is never without its
+ *         source's hooks.
  * @post The copy belongs to the caller, who releases it with
  *       d_test_options_free.
  */

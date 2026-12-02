@@ -51,7 +51,7 @@
 * path:      /tests/djinterp/cpp/modules/test/test_options_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_OPTIONS_TESTS_
@@ -229,6 +229,8 @@ bool tests_opt_defaults_presentation();
 
 bool tests_opt_defaults_destinations();
 
+bool tests_opt_ostream_slot();
+
 bool tests_opt_defaults_filtering();
 
 bool tests_opt_defaults_formats();
@@ -370,6 +372,9 @@ dt::module_spec options_spec()
                       &tests_opt_defaults_presentation },
                     { "opt_defaults_destinations", "sinks / output_path",
                       &tests_opt_defaults_destinations },
+                    { "opt_ostream_slot",
+                      "the ostream slot, its accessor, and the report seam",
+                      &tests_opt_ostream_slot },
                     { "opt_defaults_filtering",
                       "show / max_failures / stop_on_failure",
                       &tests_opt_defaults_filtering },

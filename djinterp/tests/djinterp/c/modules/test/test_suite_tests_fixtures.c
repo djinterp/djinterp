@@ -13,8 +13,8 @@
 #include "./test_suite_tests.h"  // corresponding header
 
 // std
-#include <stdio.h>   // FILE, tmpfile, tmpfile_s
-#include <stdlib.h>  // malloc, free
+#include <stdio.h>   // FILE, tmpfile, tmpfile_s, fopen, fopen_s, fread
+#include <stdlib.h>  // malloc, realloc, free
 #include <string.h>  // strstr
 
 
@@ -40,6 +40,80 @@ d_tests_test_suite_scratch(void)
 #else
     return tmpfile();
 #endif  // _MSC_VER
+}
+
+/*
+d_tests_test_suite_read_file
+  The C library's own fopen, as the scratch file is the C library's own.
+Microsoft's runtime is given fopen_s: it deprecates fopen (C4996), which
+/sdl makes an error.
+*/
+char*
+d_tests_test_suite_read_file(
+    const char* _path
+)
+{
+    FILE* file = NULL;
+
+#if defined(_MSC_VER)
+    // fopen_s answers with the reason; the stream is NULL on failure
+    if (fopen_s(&file,
+                _path,
+                "rb") != 0)
+    {
+        file = NULL;
+    }
+#else
+    file = fopen(_path,
+                 "rb");
+#endif  // _MSC_VER
+
+    // a file that cannot be opened
+    if (!file)
+    {
+        return NULL;
+    }
+
+    char*  text     = NULL;
+    size_t length   = 0;
+    size_t capacity = 0;
+    size_t got      = 0;
+
+    // read until a read gives nothing, doubling the buffer as it fills
+    do
+    {
+        // a full buffer grows
+        if (length + 1 >= capacity)
+        {
+            const size_t grown_capacity = (capacity) ? (capacity * 2) : 4096;
+            char* const  grown          = (char*)realloc(text,
+                                                         grown_capacity);
+
+            // out of memory: the text is lost
+            if (!grown)
+            {
+                free(text);
+                fclose(file);
+
+                return NULL;
+            }
+
+            text     = grown;
+            capacity = grown_capacity;
+        }
+
+        got     = fread(text + length,
+                        1,
+                        capacity - length - 1,
+                        file);
+        length += got;
+    }
+    while (got > 0);
+
+    fclose(file);
+    text[length] = '\0';
+
+    return text;
 }
 
 /*

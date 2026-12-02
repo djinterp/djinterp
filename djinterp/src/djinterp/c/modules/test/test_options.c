@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/modules/test/test_options.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.19
-*                                                            revised: 2026.11.08
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/modules/test/test_options.h"  // corresponding header
 // std
@@ -297,7 +297,8 @@ d_test_options_new_preset(
 d_test_options_new_copy
   The copy always has a map: the source's, copied, or an empty one when the
 source has none. The stage hooks are copied when the source has them; a copy
-of them that fails leaves the copy without hooks rather than failing it.
+of them that fails fails the whole copy, since an option set without its
+hooks would run differently from its source.
 */
 struct dj_test_options*
 d_test_options_new_copy(
@@ -350,9 +351,15 @@ d_test_options_new_copy(
     // the stage hooks, when the source has them
     if (_other->stage_hooks)
     {
-        // NULL when the copy fails, as before: the copy has no hooks
-        (void)d_min_enum_map_new_copy(_other->stage_hooks,
-                                      &copy->stage_hooks);
+        // the copy of the hooks failed; release the map and the option set
+        if (d_container_failed(d_min_enum_map_new_copy(_other->stage_hooks,
+                                                       &copy->stage_hooks)))
+        {
+            d_min_enum_map_free(copy->settings);
+            free(copy);
+
+            return NULL;
+        }
     }
     else
     {

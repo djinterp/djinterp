@@ -89,7 +89,7 @@
 * path:      /inc/djinterp/cpp/modules/test/test_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 /*
@@ -143,7 +143,9 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
+#include <cstdarg>  // va_list, va_start, va_copy, va_end
 #include <cstddef>  // std::size_t
+#include <cstdio>   // std::FILE, std::fwrite, std::vsnprintf
 #include <regex>    // unused here
 #include <string>   // std::string
 #include <vector>   // std::vector
@@ -159,6 +161,7 @@ TABLE OF CONTENTS
 #include "../../util/compress/compress_options.hpp"  // compress_options
 #include "../../util/archive/archive_options.hpp"    // archive_options
 #include "../../../config/cpp/modules/test/cfg_test_options.h"  // D_INTERNAL_TEST_OUTPUT_*: the packaging defaults
+#include "../../../c/util/ostream/ostream.h"  // dj_ostream, d_ostream_write
 #include "./test_common.hpp"                         // DTestTypeId, test_status
 
 
@@ -862,6 +865,7 @@ enum class test_option
     // destinations
     destination,      // field<DTestSink>
     output_file,      // field<std::string>
+    ostream,          // field<dj_ostream*>    (the console report's stream)
 
     // filtering
     show,             // field<DTestShow>
@@ -891,6 +895,11 @@ enum class test_option
 ///////////////////////////////////////////////////////////////////////////////
 
 struct test_option_set;
+
+// test_ostream_ptr
+//   type: the ostream slot's value, a pointer to c/util/ostream's stream,
+// named so that a `const` read of the slot qualifies the pointer.
+typedef ::dj_ostream* test_ostream_ptr;
 
 NS_INTERNAL
 
@@ -923,6 +932,7 @@ struct test_option_set
     test_doc_type       document;
     DTestSink           sinks;
     std::string         output_path;
+    test_ostream_ptr    ostream;
     DTestShow           show;
     std::size_t         max_failures;
     bool                stop_on_failure;
@@ -941,10 +951,11 @@ struct test_option_set
 
     // test_option_set
     //   constructor: the framework defaults - numbered, ordinal, untimed,
-    // 80-column word-wrapped plain text to the console, showing all results,
-    // no failure cap, output UNPACKED.  The packaging slots take the build's
-    // defaults (cfg_test_options.h): with no knob set, unpacked, gzip and zip
-    // primed, and archive_opts left to the archive's own defaults.
+    // 80-column word-wrapped plain text to the console (stdout: no ostream),
+    // showing all results, no failure cap, output UNPACKED.  The packaging
+    // slots take the build's defaults (cfg_test_options.h): with no knob set,
+    // unpacked, gzip and zip primed, and archive_opts left to the archive's
+    // own defaults.
     test_option_set()
         : number_tests(true),
           number_style(DTestNumberStyle::ordinal),
@@ -958,6 +969,7 @@ struct test_option_set
           document(test_doc_type::text),
           sinks(DTestSink::console),
           output_path(),
+          ostream(nullptr),
           show(DTestShow::all),
           max_failures(0),
           stop_on_failure(false),
@@ -1041,6 +1053,7 @@ NS_INTERNAL
     D_INTERNAL_TEST_SLOT(document,        document,        test_doc_type)
     D_INTERNAL_TEST_SLOT(destination,     sinks,           DTestSink)
     D_INTERNAL_TEST_SLOT(output_file,     output_path,     std::string)
+    D_INTERNAL_TEST_SLOT(ostream,         ostream,         test_ostream_ptr)
     D_INTERNAL_TEST_SLOT(show,            show,            DTestShow)
     D_INTERNAL_TEST_SLOT(max_failures,    max_failures,    std::size_t)
     D_INTERNAL_TEST_SLOT(stop_on_failure, stop_on_failure, bool)
@@ -1106,6 +1119,8 @@ D_INTERNAL_TEST_RO(sinks,           test_option::destination,     sinks,
                    DTestSink)
 D_INTERNAL_TEST_RO(output_path,     test_option::output_file,     output_path,
                    std::string)
+D_INTERNAL_TEST_RO(report_ostream,  test_option::ostream,         ostream,
+                   test_ostream_ptr)
 D_INTERNAL_TEST_RO(show,            test_option::show,            show,
                    DTestShow)
 D_INTERNAL_TEST_RO(max_failures,    test_option::max_failures,    max_failures,
@@ -1133,6 +1148,107 @@ D_INTERNAL_TEST_RO(routes, test_option::routes,  routes,
                    std::vector<test_route>)
 
 #undef D_INTERNAL_TEST_RO
+
+NS_INTERNAL
+
+    // write_report
+    //   internal: writes _length bytes of _text where a run's console report
+    // goes: the option set's ostream when one is set, which wins, else _file
+    // (stdout, unless the caller chose another); with neither, nowhere.  The
+    // one seam every C++ console writer goes through, so an ostream set on
+    // the options reaches them all (the owner's ruling of 2026-11-17).
+    inline
+    void write_report(
+        const test_option_set& _o,
+        std::FILE*             _file,
+        const char*            _text,
+        std::size_t            _length
+    )
+    {
+        // nothing to write
+        if (_length == 0)
+        {
+            return;
+        }
+
+        // the ostream wins over the file
+        if (_o.ostream != nullptr)
+        {
+            (void)d_ostream_write(_o.ostream, _text, _length);
+        }
+        else if (_file != nullptr)
+        {
+            (void)std::fwrite(_text, 1, _length, _file);
+        }
+
+        return;
+    }
+
+    // write_reportf
+    //   internal: write_report of printf-formatted text, of any length: a
+    // line that outgrows the stack buffer is formatted again into one that
+    // fits.
+    inline
+    void write_reportf(
+        const test_option_set& _o,
+        std::FILE*             _file,
+        const char*            _format,
+        ...
+    )
+    {
+        char    line[256];
+        va_list args;
+        va_list again;
+
+        va_start(args, _format);
+        va_copy(again, args);
+
+        const int n = std::vsnprintf(line, sizeof(line), _format, args);
+
+        va_end(args);
+
+        // a formatting error writes nothing; a line that fit is written
+        if (n < 0)
+        {
+            va_end(again);
+
+            return;
+        }
+
+        if (static_cast<std::size_t>(n) < sizeof(line))
+        {
+            va_end(again);
+            write_report(_o, _file, line, static_cast<std::size_t>(n));
+
+            return;
+        }
+
+        std::string longer(static_cast<std::size_t>(n) + 1, '\0');
+
+        (void)std::vsnprintf(&longer[0], longer.size(), _format, again);
+        va_end(again);
+        write_report(_o, _file, longer.data(), static_cast<std::size_t>(n));
+
+        return;
+    }
+
+    // flush_report
+    //   internal: flushes the option set's ostream, when one is set, so a
+    // report written to it has reached its destination when a run returns.
+    inline
+    void flush_report(
+        const test_option_set& _o
+    )
+    {
+        if (_o.ostream != nullptr)
+        {
+            (void)d_ostream_flush(_o.ostream);
+        }
+
+        return;
+    }
+
+NS_END  // internal
 
 
 ///////////////////////////////////////////////////////////////////////////////

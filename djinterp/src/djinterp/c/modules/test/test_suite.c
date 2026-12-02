@@ -31,16 +31,20 @@
 * path:      /src/djinterp/c/modules/test/test_suite.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.11.22
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // corresponding header
 
 // std
 #include <errno.h>   // errno
+#include <stdarg.h>  // va_list, va_start, va_end
 #include <stdlib.h>  // malloc, realloc, free
 #include <string.h>  // memchr, memcpy, strerror(_s), strlen, strncmp, strstr
 // djinterp
 #include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul, d_ckd_add
+#include "../../../../../inc/djinterp/c/text/ostream_format.h"  // d_ostream_vprintf
+#include "../../../../../inc/djinterp/c/util/ostream/ostream.h"  // d_ostream_write
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
 // D_INTERNAL_TEST_SUITE_NONE
@@ -116,7 +120,7 @@ static struct dj_test_suite* g_d_test_suite_current = NULL;
 static const struct dj_test_check_sink* g_d_test_suite_sink = NULL;
 
 //==============================================================================
-// 1.  STORAGE
+// 1.  STORAGE AND OUTPUT
 //==============================================================================
 
 /**
@@ -634,6 +638,298 @@ d_internal_test_suite_put_quoted(
     return;
 }
 
+// dj_test_suite_out
+//   struct: where a report is being written: the ostream when one is set,
+// else the C stream; with neither, nowhere. A file the run opened for its
+// output is kept to be closed.
+struct dj_test_suite_out
+{
+    struct dj_ostream* ostream;  // wins when set
+    FILE*              file;     // written when there is no ostream
+    FILE*              opened;   // the output file the run opened; may be NULL
+};
+
+/**
+ * @brief Opens a file with the C library, as every platform allows it.
+ *
+ * @param[in] _path  the file.
+ * @param[in] _mode  an fopen mode.
+ * @return the stream, or `NULL` with errno set.
+ *
+ * Microsoft's runtime is given fopen_s, which returns the errno fopen would
+ * have set: it deprecates fopen (C4996), which /sdl makes an error.
+ */
+static FILE*
+d_internal_test_suite_fopen(
+    const char* _path,
+    const char* _mode
+)
+{
+#if D_ENV_COMPILER_MSVC_FAMILY
+    FILE*         file   = NULL;
+    const errno_t opened = fopen_s(&file,
+                                   _path,
+                                   _mode);
+
+    // fopen_s answers with the reason, which errno is given
+    if (opened != 0)
+    {
+        errno = opened;
+
+        return NULL;
+    }
+
+    return file;
+#else
+    return fopen(_path,
+                 _mode);
+#endif  // D_ENV_COMPILER_MSVC_FAMILY
+}
+
+/**
+ * @brief The system's text for an errno value.
+ *
+ * @param[in]  _error   the value.
+ * @param[out] _reason  receives the text, cut to its room.
+ * @param[in]  _size    the room, at least 1.
+ * @return _reason.
+ *
+ * Microsoft's runtime is given strerror_s, which writes the same text: it
+ * deprecates strerror (C4996), which /sdl makes an error.
+ */
+static const char*
+d_internal_test_suite_reason(
+    int    _error,
+    char*  _reason,
+    size_t _size
+)
+{
+#if D_ENV_COMPILER_MSVC_FAMILY
+    (void)strerror_s(_reason,
+                     _size,
+                     _error);
+#else
+    const char* const text = strerror(_error);
+
+    snprintf(_reason,
+             _size,
+             "%s",
+             (text) ? text : "");
+#endif  // D_ENV_COMPILER_MSVC_FAMILY
+
+    return _reason;
+}
+
+/**
+ * @brief Finds where a report goes, opening the output file when the options
+ *        name one.
+ *
+ * @param[out] _out      the destination.
+ * @param[in]  _options  the options.
+ * @return `true`, or `false` when the output file could not be opened, with
+ *         errno set; the destination is then nowhere.
+ *
+ * The first of these that is set wins: the output, by name; the ostream; the
+ * stream; and stdout.
+ */
+static bool
+d_internal_test_suite_out_open(
+    struct dj_test_suite_out*           _out,
+    const struct dj_test_suite_options* _options
+)
+{
+    _out->ostream = NULL;
+    _out->file    = NULL;
+    _out->opened  = NULL;
+
+    // an output by name: nowhere, or a file the run opens
+    if (_options->output)
+    {
+        // no report at all
+        if (strcmp(_options->output,
+                   D_TEST_SUITE_OUTPUT_NONE) == 0)
+        {
+            return true;
+        }
+
+        _out->opened = d_internal_test_suite_fopen(_options->output,
+                                                   "w");
+        _out->file   = _out->opened;
+
+        return (_out->opened != NULL);
+    }
+
+    // the ostream wins over the stream; the stream over stdout
+    if (_options->ostream)
+    {
+        _out->ostream = _options->ostream;
+    }
+    else
+    {
+        _out->file = (_options->stream) ? _options->stream : stdout;
+    }
+
+    return true;
+}
+
+/**
+ * @brief Flushes a report's destination, and closes the file the run opened.
+ *
+ * @param[in,out] _out  the destination; nowhere afterwards.
+ */
+static void
+d_internal_test_suite_out_close(
+    struct dj_test_suite_out* _out
+)
+{
+    // the stream's buffered bytes reach their destination
+    if (_out->ostream)
+    {
+        (void)d_ostream_flush(_out->ostream);
+    }
+
+    // a file the run opened is closed; any other is flushed and left open
+    if (_out->opened)
+    {
+        fclose(_out->opened);
+    }
+    else if (_out->file)
+    {
+        fflush(_out->file);
+    }
+
+    _out->ostream = NULL;
+    _out->file    = NULL;
+    _out->opened  = NULL;
+
+    return;
+}
+
+/**
+ * @brief Writes bytes to a report's destination.
+ *
+ * @param[in] _out     the destination.
+ * @param[in] _bytes   the bytes.
+ * @param[in] _length  how many.
+ */
+static void
+d_internal_test_suite_out_write(
+    const struct dj_test_suite_out* _out,
+    const char*                     _bytes,
+    size_t                          _length
+)
+{
+    // nothing to write
+    if (_length == 0)
+    {
+        return;
+    }
+
+    // the ostream, the file, or nowhere
+    if (_out->ostream)
+    {
+        (void)d_ostream_write(_out->ostream,
+                              _bytes,
+                              _length);
+    }
+    else if (_out->file)
+    {
+        (void)fwrite(_bytes,
+                     1,
+                     _length,
+                     _out->file);
+    }
+
+    return;
+}
+
+/**
+ * @brief Writes a string to a report's destination.
+ *
+ * @param[in] _out   the destination.
+ * @param[in] _text  the string; `NULL` writes nothing.
+ */
+static void
+d_internal_test_suite_out_puts(
+    const struct dj_test_suite_out* _out,
+    const char*                     _text
+)
+{
+    // a NULL string writes nothing
+    if (_text)
+    {
+        d_internal_test_suite_out_write(_out,
+                                        _text,
+                                        strlen(_text));
+    }
+
+    return;
+}
+
+/**
+ * @brief Writes one character to a report's destination.
+ *
+ * @param[in] _out        the destination.
+ * @param[in] _character  the character.
+ */
+static void
+d_internal_test_suite_out_putc(
+    const struct dj_test_suite_out* _out,
+    char                            _character
+)
+{
+    d_internal_test_suite_out_write(_out,
+                                    &_character,
+                                    1);
+
+    return;
+}
+
+/**
+ * @brief Writes printf-formatted text to a report's destination.
+ *
+ * @param[in] _out     the destination.
+ * @param[in] _format  a printf format.
+ * @param[in] ...      its arguments.
+ */
+static void
+d_internal_test_suite_out_printf(
+    const struct dj_test_suite_out* _out,
+    const char*                     _format,
+    ...
+) D_FORMAT_PRINTF(2, 3);
+
+static void
+d_internal_test_suite_out_printf(
+    const struct dj_test_suite_out* _out,
+    const char*                     _format,
+    ...
+)
+{
+    va_list args;
+
+    va_start(args,
+             _format);
+
+    // the ostream, the file, or nowhere
+    if (_out->ostream)
+    {
+        (void)d_ostream_vprintf(_out->ostream,
+                                _format,
+                                args);
+    }
+    else if (_out->file)
+    {
+        (void)vfprintf(_out->file,
+                       _format,
+                       args);
+    }
+
+    va_end(args);
+
+    return;
+}
+
 //==============================================================================
 // 2.  LIFETIME AND OPTIONS
 //==============================================================================
@@ -729,11 +1025,13 @@ d_test_suite_options_init(
         return;
     }
 
-    _options->show   = D_TEST_SUITE_SHOW_TESTS;
-    _options->table  = true;
-    _options->color  = false;
-    _options->stream = NULL;
-    _options->filter = NULL;
+    _options->show    = D_TEST_SUITE_SHOW_TESTS;
+    _options->table   = true;
+    _options->color   = false;
+    _options->stream  = NULL;
+    _options->filter  = NULL;
+    _options->ostream = NULL;
+    _options->output  = NULL;
 
     return;
 }
@@ -746,22 +1044,95 @@ d_test_suite_options_init(
  */
 static void
 d_internal_test_suite_usage(
-    FILE*       _out,
-    const char* _program
+    const struct dj_test_suite_out* _out,
+    const char*                     _program
 )
 {
-    fprintf(_out,
-            "usage: %s [--failures | --tests | --checks] [--no-table]\n"
-            "          [--filter=TEXT] [--help]\n"
-            "  --failures     list only failing and skipped tests\n"
-            "  --tests        list every test (the default)\n"
-            "  --checks       list every check as well\n"
-            "  --no-table     leave out each module's results table\n"
-            "  --filter=TEXT  run only tests whose module/block/test path\n"
-            "                 contains TEXT\n",
-            (_program) ? _program : "tests");
+    d_internal_test_suite_out_printf(
+        _out,
+        "usage: %s [--failures | --tests | --checks] [--no-table]\n"
+        "          [--filter=TEXT] [--output=WHERE] [--help]\n"
+        "  --failures      list only failing and skipped tests\n"
+        "  --tests         list every test (the default)\n"
+        "  --checks        list every check as well\n"
+        "  --no-table      leave out each module's results table\n"
+        "  --filter=TEXT   run only tests whose module/block/test path\n"
+        "                  contains TEXT\n"
+        "  --output=WHERE  write the report to stdout (the default),\n"
+        "                  stderr, none (no report) or a file's path\n",
+        (_program) ? _program : "tests");
 
     return;
+}
+
+/**
+ * @brief Where a runner's usage goes: where its report would, when that is a
+ *        stream; otherwise the console stream given.
+ *
+ * @param[out] _out      the destination.
+ * @param[in]  _options  the options.
+ * @param[in]  _console  stdout for the usage asked for, stderr for an error.
+ *
+ * A named output is not opened for the usage, which is not a report.
+ */
+static void
+d_internal_test_suite_usage_out(
+    struct dj_test_suite_out*           _out,
+    const struct dj_test_suite_options* _options,
+    FILE*                               _console
+)
+{
+    _out->ostream = (_options->output) ? NULL : _options->ostream;
+    _out->file    = ( (!_options->output) &&
+                      (_options->stream) ) ? _options->stream : _console;
+    _out->opened  = NULL;
+
+    return;
+}
+
+/**
+ * @brief Reads one `--output=WHERE` into options.
+ *
+ * @param[in,out] _options  the options.
+ * @param[in]     _where    the text after the '='; points into argv.
+ * @return `true`, or `false` when WHERE is empty.
+ *
+ * The command line overrides what the program set: stdout and stderr become
+ * the stream, with no ostream and no output; anything else is the output, by
+ * name.
+ */
+static bool
+d_internal_test_suite_parse_output(
+    struct dj_test_suite_options* _options,
+    const char*                   _where
+)
+{
+    // an empty destination names nothing
+    if (_where[0] == '\0')
+    {
+        return false;
+    }
+
+    _options->ostream = NULL;
+    _options->output  = NULL;
+
+    // a console stream, or a destination by name
+    if (strcmp(_where,
+               "stdout") == 0)
+    {
+        _options->stream = stdout;
+    }
+    else if (strcmp(_where,
+                    "stderr") == 0)
+    {
+        _options->stream = stderr;
+    }
+    else
+    {
+        _options->output = _where;
+    }
+
+    return true;
 }
 
 /*
@@ -826,29 +1197,44 @@ d_test_suite_options_parse(
         {
             _options->filter = (arg[9] != '\0') ? (arg + 9) : NULL;
         }
+        else if ( (strncmp(arg,
+                           "--output=",
+                           9) == 0) &&
+                  (d_internal_test_suite_parse_output(_options,
+                                                      arg + 9)) )
+        {
+            continue;
+        }
         else if ( (strcmp(arg,
                           "--help") == 0) ||
                   (strcmp(arg,
                           "-h") == 0) )
         {
-            FILE* const help = (_options->stream) ? _options->stream : stdout;
+            struct dj_test_suite_out help = {0};
 
-            d_internal_test_suite_usage(help,
+            d_internal_test_suite_usage_out(&help,
+                                            _options,
+                                            stdout);
+            d_internal_test_suite_usage(&help,
                                         _argv[0]);
+            d_internal_test_suite_out_close(&help);
 
             return 1;
         }
         else
         {
-            fprintf((_options->stream) ? _options->stream : stderr,
-                    "%s: unknown argument '%s'\n",
-                    (_argv[0]) ? _argv[0] : "tests",
-                    arg);
+            struct dj_test_suite_out usage = {0};
 
-            FILE* const usage = (_options->stream) ? _options->stream : stderr;
-
-            d_internal_test_suite_usage(usage,
+            d_internal_test_suite_usage_out(&usage,
+                                            _options,
+                                            stderr);
+            d_internal_test_suite_out_printf(&usage,
+                                             "%s: unknown argument '%s'\n",
+                                             (_argv[0]) ? _argv[0] : "tests",
+                                             arg);
+            d_internal_test_suite_usage(&usage,
                                         _argv[0]);
+            d_internal_test_suite_out_close(&usage);
 
             return -1;
         }
@@ -1752,42 +2138,42 @@ d_internal_test_suite_tally(
 /**
  * @brief Prints one kept check beneath its test.
  *
- * @param[in] _out     the stream.
+ * @param[in] _out     the destination.
  * @param[in] _record  the check.
  */
 static void
 d_internal_test_suite_print_record(
-    FILE*                              _out,
+    const struct dj_test_suite_out*    _out,
     const struct dj_test_suite_record* _record
 )
 {
-    fprintf(_out,
-            "          %s ",
-            (_record->result) ? "ok  " : "FAIL");
+    d_internal_test_suite_out_printf(_out,
+                                     "          %s ",
+                                     (_record->result) ? "ok  " : "FAIL");
 
     // where the check was made, when the macro knew
     if (_record->file)
     {
-        fprintf(_out,
-                "%s:%d: ",
-                _record->file,
-                _record->line);
+        d_internal_test_suite_out_printf(_out,
+                                         "%s:%d: ",
+                                         _record->file,
+                                         _record->line);
     }
 
-    fprintf(_out,
-            "%s",
-            (_record->text) ? _record->text : "");
+    d_internal_test_suite_out_printf(_out,
+                                     "%s",
+                                     (_record->text) ? _record->text : "");
 
     // the check's message, when it has one
     if (_record->message)
     {
-        fprintf(_out,
-                " - %s",
-                _record->message);
+        d_internal_test_suite_out_printf(_out,
+                                         " - %s",
+                                         _record->message);
     }
 
-    fputc('\n',
-          _out);
+    d_internal_test_suite_out_putc(_out,
+                                   '\n');
 
     return;
 }
@@ -1870,7 +2256,7 @@ d_internal_test_suite_heading_listed(
 /**
  * @brief Prints a note, a line of output per line of its text.
  *
- * @param[in] _out     the stream.
+ * @param[in] _out     the destination.
  * @param[in] _text    the note; may be `NULL`.
  * @param[in] _indent  the columns before "note", which the lines after the
  *                     first keep, plus the word's own width.
@@ -1879,9 +2265,9 @@ d_internal_test_suite_heading_listed(
  */
 static void
 d_internal_test_suite_print_note(
-    FILE*       _out,
-    const char* _text,
-    int         _indent
+    const struct dj_test_suite_out* _out,
+    const char*                     _text,
+    int                             _indent
 )
 {
     const char* line  = (_text) ? _text : "";
@@ -1894,13 +2280,13 @@ d_internal_test_suite_print_note(
                                           '\n');
         const size_t      length = (end) ? (size_t)(end - line) : strlen(line);
 
-        fprintf(_out,
-                "%*s%s%.*s\n",
-                _indent,
-                "",
-                (first) ? "note " : "     ",
-                (int)length,
-                line);
+        d_internal_test_suite_out_printf(_out,
+                                         "%*s%s%.*s\n",
+                                         _indent,
+                                         "",
+                                         (first) ? "note " : "     ",
+                                         (int)length,
+                                         line);
 
         first = false;
 
@@ -1922,7 +2308,7 @@ d_internal_test_suite_print_note(
  *        verdict, as the options list it.
  *
  * @param[in]  _suite  the suite.
- * @param[in]  _out    the stream.
+ * @param[in]  _out    the destination.
  * @param[in]  _index  the node.
  * @param[in]  _kept   whether the node has kept records.
  * @param[out] _notes  whether the node's notes are printed.
@@ -1933,11 +2319,11 @@ d_internal_test_suite_print_note(
  */
 static bool
 d_internal_test_suite_print_node(
-    const struct dj_test_suite* _suite,
-    FILE*                       _out,
-    size_t                      _index,
-    bool                        _kept,
-    bool*                       _notes
+    const struct dj_test_suite*     _suite,
+    const struct dj_test_suite_out* _out,
+    size_t                          _index,
+    bool                            _kept,
+    bool*                           _notes
 )
 {
     const struct dj_test_suite_node* const node  = &_suite->nodes[_index];
@@ -1961,17 +2347,18 @@ d_internal_test_suite_print_node(
         // a module's heading carries its descriptor
         if (node->kind == D_INTERNAL_TEST_SUITE_KIND_MODULE)
         {
-            fprintf(_out,
-                    "\nmodule %s%s%s\n",
-                    node->name,
-                    (node->descriptor) ? " - " : "",
-                    (node->descriptor) ? node->descriptor : "");
+            d_internal_test_suite_out_printf(
+                _out,
+                "\nmodule %s%s%s\n",
+                node->name,
+                (node->descriptor) ? " - " : "",
+                (node->descriptor) ? node->descriptor : "");
         }
         else
         {
-            fprintf(_out,
-                    "  block %s\n",
-                    node->name);
+            d_internal_test_suite_out_printf(_out,
+                                             "  block %s\n",
+                                             node->name);
         }
 
         // a heading pays for a scan of its tests only when it has notes
@@ -2001,26 +2388,27 @@ d_internal_test_suite_print_node(
         return false;
     }
 
-    fprintf(_out,
-            "    [%s] %s",
-            word,
-            node->name);
+    d_internal_test_suite_out_printf(_out,
+                                     "    [%s] %s",
+                                     word,
+                                     node->name);
 
     // a skip gives its reason; a test with no checks says so
     if (node->skipped)
     {
-        fprintf(_out,
-                ": %s",
-                (node->skip_reason) ? node->skip_reason : "skipped");
+        d_internal_test_suite_out_printf(
+            _out,
+            ": %s",
+            (node->skip_reason) ? node->skip_reason : "skipped");
     }
     else if (node->checks == 0)
     {
-        fprintf(_out,
-                ": no checks");
+        d_internal_test_suite_out_printf(_out,
+                                         ": no checks");
     }
 
-    fputc('\n',
-          _out);
+    d_internal_test_suite_out_putc(_out,
+                                   '\n');
 
     return true;
 }
@@ -2029,7 +2417,7 @@ d_internal_test_suite_print_node(
  * @brief Prints the tree: headings, tests and their kept checks.
  *
  * @param[in] _suite  the suite.
- * @param[in] _out    the stream.
+ * @param[in] _out    the destination.
  *
  * Walks the nodes and the records in step; a record belongs to the node it
  * names, and every record of a node follows that node and precedes the next
@@ -2038,8 +2426,8 @@ d_internal_test_suite_print_node(
  */
 static void
 d_internal_test_suite_print_tree(
-    const struct dj_test_suite* _suite,
-    FILE*                       _out
+    const struct dj_test_suite*     _suite,
+    const struct dj_test_suite_out* _out
 )
 {
     size_t r = 0;
@@ -2098,118 +2486,105 @@ d_internal_test_suite_print_tree(
 }
 
 /**
- * @brief The length of a table cell once escaped.
+ * @brief The columns a table cell takes once escaped.
  *
  * @param[in] _text  the cell's text; may be `NULL`.
- * @return its length without the carriage returns the escape drops.
+ * @return its display width: the escape turns a bar and a newline into one
+ *         column each, as the width counts them, and drops a carriage
+ *         return, which the width does not count.
  */
 static size_t
 d_internal_test_suite_cell_length(
     const char* _text
 )
 {
-    size_t length = 0;
-
-    // every character but a carriage return takes a column
-    while ( (_text) &&
-            (*_text) )
-    {
-        // a carriage return takes no column
-        if (*_text != '\r')
-        {
-            length++;
-        }
-
-        _text++;
-    }
-
-    return length;
+    return (_text) ? d_internal_test_suite_display_width(_text,
+                                                         strlen(_text))
+                   : 0;
 }
 
 /**
  * @brief Prints a table cell, escaped as test_defaults.hpp's pipe_escape
- *        does, and padded to a width: "| " text padding " ".
+ *        does, and padded to a width in display columns: "| " text padding
+ *        " ".
  *
- * @param[in] _out    the stream.
+ * @param[in] _out    the destination.
  * @param[in] _text   the cell's text; may be `NULL`.
  * @param[in] _width  the column's width.
  */
 static void
 d_internal_test_suite_cell(
-    FILE*       _out,
-    const char* _text,
-    size_t      _width
+    const struct dj_test_suite_out* _out,
+    const char*                     _text,
+    size_t                          _width
 )
 {
-    fputs("| ",
-          _out);
+    d_internal_test_suite_out_puts(_out,
+                                   "| ");
 
-    size_t length = 0;
+    size_t length = d_internal_test_suite_cell_length(_text);
 
-    // every character, with the table's separator replaced
+    // every byte, with the table's separator replaced
     while ( (_text) &&
             (*_text) )
     {
         // a bar would end the cell: it prints as a slash
         if (*_text == '|')
         {
-            fputc('/',
-                  _out);
-            length++;
+            d_internal_test_suite_out_putc(_out,
+                                           '/');
         }
         else if (*_text == '\n')
         {
-            fputc(' ',
-                  _out);
-            length++;
+            d_internal_test_suite_out_putc(_out,
+                                           ' ');
         }
         else if (*_text != '\r')
         {
-            fputc(*_text,
-                  _out);
-            length++;
+            d_internal_test_suite_out_putc(_out,
+                                           *_text);
         }
 
         _text++;
     }
 
-    // pad the cell to its column's width
+    // pad the cell to its column's width, in display columns
     for (; length < _width; length++)
     {
-        fputc(' ',
-              _out);
+        d_internal_test_suite_out_putc(_out,
+                                       ' ');
     }
 
-    fputc(' ',
-          _out);
+    d_internal_test_suite_out_putc(_out,
+                                   ' ');
 
     return;
 }
 
 /**
- * @brief Prints one module's results table, in test_defaults.hpp's columns:
- *        RESULT | # | TEST | DESCRIPTION.
+ * @brief The widths of a module's results table: each column as wide as its
+ *        header or its widest cell, in display columns.
  *
- * @param[in] _suite  the suite.
- * @param[in] _out    the stream.
- * @param[in] _first  the module's node.
- * @param[in] _end    the node after the module's last.
- *
- * Two passes over the module's tests: the widths, then the rows. The caption
- * and the rule are C++'s, so a reader that slices one face's table out of a
- * console stream slices the other's too.
+ * @param[in]  _suite  the suite.
+ * @param[in]  _first  the module's node.
+ * @param[in]  _end    the node after the module's last.
+ * @param[out] _width  the four columns' widths: RESULT, #, TEST, DESCRIPTION.
  */
 static void
-d_internal_test_suite_print_table(
+d_internal_test_suite_table_widths(
     const struct dj_test_suite* _suite,
-    FILE*                       _out,
     size_t                      _first,
-    size_t                      _end
+    size_t                      _end,
+    size_t                      _width[4]
 )
 {
+    size_t n = 0;
+
     // each column as wide as its header: "RESULT", "#", "TEST", "DESCRIPTION"
-    size_t width[4] = { 6, 1, 4, 11 };
-    size_t n        = 0;
+    _width[0] = 6;
+    _width[1] = 1;
+    _width[2] = 4;
+    _width[3] = 11;
 
     // the widths: each column as wide as its widest cell
     for (size_t i = _first; i < _end; i++)
@@ -2231,27 +2606,60 @@ d_internal_test_suite_print_table(
                  (unsigned long)n);
 
         // the number column
-        if (strlen(number) > width[1])
+        if (strlen(number) > _width[1])
         {
-            width[1] = strlen(number);
+            _width[1] = strlen(number);
         }
 
         // the name column
-        if (d_internal_test_suite_cell_length(node->name) > width[2])
+        if (d_internal_test_suite_cell_length(node->name) > _width[2])
         {
-            width[2] = d_internal_test_suite_cell_length(node->name);
+            _width[2] = d_internal_test_suite_cell_length(node->name);
         }
 
         // the descriptor column
-        if (d_internal_test_suite_cell_length(node->descriptor) > width[3])
+        if (d_internal_test_suite_cell_length(node->descriptor) > _width[3])
         {
-            width[3] = d_internal_test_suite_cell_length(node->descriptor);
+            _width[3] = d_internal_test_suite_cell_length(node->descriptor);
         }
     }
 
-    fprintf(_out,
-            "\n|-- results table (%s) --|\n",
-            _suite->nodes[_first].name);
+    return;
+}
+
+/**
+ * @brief Prints one module's results table, in test_defaults.hpp's columns:
+ *        RESULT | # | TEST | DESCRIPTION.
+ *
+ * @param[in] _suite  the suite.
+ * @param[in] _out    the destination.
+ * @param[in] _first  the module's node.
+ * @param[in] _end    the node after the module's last.
+ *
+ * Two passes over the module's tests: the widths (by
+ * d_internal_test_suite_table_widths), then the rows. The caption
+ * and the rule are C++'s, so a reader that slices one face's table out of a
+ * console stream slices the other's too.
+ */
+static void
+d_internal_test_suite_print_table(
+    const struct dj_test_suite*     _suite,
+    const struct dj_test_suite_out* _out,
+    size_t                          _first,
+    size_t                          _end
+)
+{
+    size_t width[4] = {0};
+    size_t n        = 0;
+
+    d_internal_test_suite_table_widths(_suite,
+                                       _first,
+                                       _end,
+                                       width);
+
+    d_internal_test_suite_out_printf(_out,
+                                     "\n|-- results table (%s) --|\n",
+                                     _suite->nodes[_first].name);
     d_internal_test_suite_cell(_out,
                                "RESULT",
                                width[0]);
@@ -2264,8 +2672,8 @@ d_internal_test_suite_print_table(
     d_internal_test_suite_cell(_out,
                                "DESCRIPTION",
                                width[3]);
-    fputs("|\n|",
-          _out);
+    d_internal_test_suite_out_puts(_out,
+                                   "|\n|");
 
     // the header row's length less "|", its final "|" and the newline
     const size_t rule = (width[0] + width[1] + width[2] + width[3]) +
@@ -2274,12 +2682,12 @@ d_internal_test_suite_print_table(
     // the rule beneath the header
     for (size_t i = 0; i < rule; i++)
     {
-        fputc('-',
-              _out);
+        d_internal_test_suite_out_putc(_out,
+                                       '-');
     }
 
-    fputs("|\n",
-          _out);
+    d_internal_test_suite_out_puts(_out,
+                                   "|\n");
 
     n = 0;
 
@@ -2313,8 +2721,8 @@ d_internal_test_suite_print_table(
         d_internal_test_suite_cell(_out,
                                    node->descriptor,
                                    width[3]);
-        fputs("|\n",
-              _out);
+        d_internal_test_suite_out_puts(_out,
+                                       "|\n");
     }
 
     return;
@@ -2324,12 +2732,12 @@ d_internal_test_suite_print_table(
  * @brief Prints every module's results table.
  *
  * @param[in] _suite  the suite.
- * @param[in] _out    the stream.
+ * @param[in] _out    the destination.
  */
 static void
 d_internal_test_suite_print_tables(
-    const struct dj_test_suite* _suite,
-    FILE*                       _out
+    const struct dj_test_suite*     _suite,
+    const struct dj_test_suite_out* _out
 )
 {
     size_t first = D_INTERNAL_TEST_SUITE_NONE;
@@ -2359,10 +2767,81 @@ d_internal_test_suite_print_tables(
     return;
 }
 
+/**
+ * @brief Writes a suite's report, the summary last, and gives its exit code.
+ *
+ * @param[in] _suite    the suite.
+ * @param[in] _out      the destination.
+ * @param[in] _summary  the suite's counts.
+ * @param[in] _opened   whether the destination could be had; when not, the
+ *                      run is an error, whatever its tests did.
+ * @return D_TEST_SUITE_EXIT_PASSED, _FAILED or _ERROR.
+ */
+static int
+d_internal_test_suite_report(
+    const struct dj_test_suite*     _suite,
+    const struct dj_test_suite_out* _out,
+    const struct dj_test_summary*   _summary,
+    bool                            _opened
+)
+{
+    d_internal_test_suite_print_tree(_suite,
+                                     _out);
+
+    // the results tables, when the options ask for them
+    if (_suite->options.table)
+    {
+        d_internal_test_suite_print_tables(_suite,
+                                           _out);
+    }
+
+    int code = 0;
+
+    // an error proves nothing; a failure or no test fails the run
+    if ( (_suite->error) ||
+         (!_opened) )
+    {
+        code = D_TEST_SUITE_EXIT_ERROR;
+    }
+    else if ( (_summary->tests_failed != 0) ||
+              (_summary->tests == 0) )
+    {
+        code = D_TEST_SUITE_EXIT_FAILED;
+    }
+    else
+    {
+        code = D_TEST_SUITE_EXIT_PASSED;
+    }
+
+    d_internal_test_suite_out_printf(
+        _out,
+        "\n-- summary --\n"
+        "  modules: %lu\n"
+        "  tests:   %lu (%lu passed, %lu failed, %lu skipped)\n"
+        "  checks:  %lu (%lu failed)\n"
+        "  result:  %s\n",
+        (unsigned long)_summary->modules,
+        (unsigned long)_summary->tests,
+        (unsigned long)(_summary->tests - _summary->tests_failed
+                                        - _summary->tests_skipped),
+        (unsigned long)_summary->tests_failed,
+        (unsigned long)_summary->tests_skipped,
+        (unsigned long)_summary->checks,
+        (unsigned long)_summary->checks_failed,
+        (code == D_TEST_SUITE_EXIT_PASSED) ? "PASSED"
+        : (code == D_TEST_SUITE_EXIT_FAILED) ? "FAILED"
+        : (_suite->error) ? "ERROR (a node or check could not be recorded)"
+        : "ERROR (the report's output could not be opened)");
+
+    return code;
+}
+
 /*
 d_test_suite_run
   A run with no test at all fails: a runner that ran nothing has proved
 nothing, and saying PASSED would hide a broken spec or an overeager filter.
+An output file that cannot be opened is an error, said on stderr, since the
+report it was to hold is lost.
 */
 int
 d_test_suite_run(
@@ -2376,58 +2855,34 @@ d_test_suite_run(
         return D_TEST_SUITE_EXIT_ERROR;
     }
 
-    FILE* const            out     = (_suite->options.stream)
-                                         ? _suite->options.stream
-                                         : stdout;
-    struct dj_test_summary summary = {0};
+    struct dj_test_suite_out out     = {0};
+    struct dj_test_summary   summary = {0};
+    const bool               opened  =
+        d_internal_test_suite_out_open(&out,
+                                       &_suite->options);
+
+    // the report is lost, but the counts are not
+    if (!opened)
+    {
+        char reason[128] = {0};
+
+        fprintf(stderr,
+                "error: could not open the report's output '%s': %s\n",
+                _suite->options.output,
+                d_internal_test_suite_reason(errno,
+                                             reason,
+                                             sizeof(reason)));
+    }
 
     d_internal_test_suite_tally(_suite,
                                 &summary);
-    d_internal_test_suite_print_tree(_suite,
-                                     out);
 
-    // the results tables, when the options ask for them
-    if (_suite->options.table)
-    {
-        d_internal_test_suite_print_tables(_suite,
-                                           out);
-    }
+    const int code = d_internal_test_suite_report(_suite,
+                                                  &out,
+                                                  &summary,
+                                                  opened);
 
-    int code = 0;
-
-    // an error proves nothing; a failure or no test fails the run
-    if (_suite->error)
-    {
-        code = D_TEST_SUITE_EXIT_ERROR;
-    }
-    else if ( (summary.tests_failed != 0) ||
-              (summary.tests == 0) )
-    {
-        code = D_TEST_SUITE_EXIT_FAILED;
-    }
-    else
-    {
-        code = D_TEST_SUITE_EXIT_PASSED;
-    }
-
-    fprintf(out,
-            "\n-- summary --\n"
-            "  modules: %lu\n"
-            "  tests:   %lu (%lu passed, %lu failed, %lu skipped)\n"
-            "  checks:  %lu (%lu failed)\n"
-            "  result:  %s\n",
-            (unsigned long)summary.modules,
-            (unsigned long)summary.tests,
-            (unsigned long)(summary.tests - summary.tests_failed
-                                          - summary.tests_skipped),
-            (unsigned long)summary.tests_failed,
-            (unsigned long)summary.tests_skipped,
-            (unsigned long)summary.checks,
-            (unsigned long)summary.checks_failed,
-            (code == D_TEST_SUITE_EXIT_PASSED) ? "PASSED"
-            : (code == D_TEST_SUITE_EXIT_FAILED) ? "FAILED"
-            : "ERROR (a node or check could not be recorded)");
-    fflush(out);
+    d_internal_test_suite_out_close(&out);
 
     // the caller's copy of the counts
     if (_summary)
@@ -2441,7 +2896,10 @@ d_test_suite_run(
 /*
 d_test_run_modules
   Every module is added even after one fails to record, so the report shows
-as much as the suite managed to hold.
+as much as the suite managed to hold. An output by name is opened here, once,
+and the suite writes to it as its stream, so the heading and the report share
+the file; one that cannot be opened ends the run before any test, with an
+error.
 */
 int
 d_test_run_modules(
@@ -2467,11 +2925,37 @@ d_test_run_modules(
                             : D_TEST_SUITE_EXIT_ERROR;
     }
 
+    struct dj_test_suite_out out = {0};
+
+    // the report's destination, opened when it is a file
+    if (!d_internal_test_suite_out_open(&out,
+                                        &options))
+    {
+        char reason[128] = {0};
+
+        fprintf(stderr,
+                "error: could not open the report's output '%s': %s\n",
+                options.output,
+                d_internal_test_suite_reason(errno,
+                                             reason,
+                                             sizeof(reason)));
+
+        return D_TEST_SUITE_EXIT_ERROR;
+    }
+
+    // the file opened is the suite's stream; no output names it again
+    if (out.opened)
+    {
+        options.stream = out.opened;
+        options.output = NULL;
+    }
+
     struct dj_test_suite* suite = d_test_suite_new();
 
     // allocation failed
     if (!suite)
     {
+        d_internal_test_suite_out_close(&out);
         fprintf(stderr,
                 "fatal: could not create the test suite\n");
 
@@ -2482,9 +2966,9 @@ d_test_run_modules(
                              &options);
 
     // the heading goes where the report goes
-    fprintf((options.stream) ? options.stream : stdout,
-            "== %s ==\n",
-            (_title) ? _title : "tests");
+    d_internal_test_suite_out_printf(&out,
+                                     "== %s ==\n",
+                                     (_title) ? _title : "tests");
 
     // every module spec, in order
     for (size_t i = 0; i < _count; i++)
@@ -2501,6 +2985,7 @@ d_test_run_modules(
                                       NULL);
 
     d_test_suite_free(suite);
+    d_internal_test_suite_out_close(&out);
 
     return code;
 }
@@ -2640,23 +3125,8 @@ d_internal_test_suite_read(
 {
     errno = 0;
 
-#if D_ENV_COMPILER_MSVC_FAMILY
-    // the Microsoft runtime deprecates fopen (an error under /sdl); fopen_s
-    // returns the errno fopen would have set
-    FILE*         file   = NULL;
-    const errno_t opened = fopen_s(&file,
-                                   _side->path,
-                                   "rb");
-
-    if (opened != 0)
-    {
-        errno = opened;
-        file  = NULL;
-    }
-#else
-    FILE* const file = fopen(_side->path,
-                             "rb");
-#endif
+    FILE* const file = d_internal_test_suite_fopen(_side->path,
+                                                   "rb");
 
     // a file that cannot be opened
     if (!file)
@@ -3176,24 +3646,58 @@ d_internal_test_suite_put_unread(
     if ( (_side->state == D_INTERNAL_TEST_SUITE_TEXT_UNREADABLE) &&
          (_side->error != 0) )
     {
+        char              reason[128] = {0};
+        const char* const text        =
+            d_internal_test_suite_reason(_side->error,
+                                         reason,
+                                         sizeof(reason));
+
         d_internal_test_suite_puts(_note,
                                    ": ");
-#if D_ENV_COMPILER_MSVC_FAMILY
-        {
-            // the Microsoft runtime deprecates strerror (an error under
-            // /sdl); strerror_s writes the same text, cut to the room
-            char reason[128] = {0};
-
-            (void)strerror_s(reason,
-                             sizeof(reason),
-                             _side->error);
-            d_internal_test_suite_puts(_note,
-                                       reason);
-        }
-#else
         d_internal_test_suite_puts(_note,
-                                   strerror(_side->error));
-#endif
+                                   text);
+    }
+
+    return;
+}
+
+/**
+ * @brief Places a failed text check's note: beneath the check, in the sink,
+ *        or after the check's line on stderr.
+ *
+ * @param[in,out] _suite  the suite the check went to; `NULL` for the sink
+ *                        installed, or stderr when there is none.
+ * @param[in,out] _note   the note; a suite that keeps it takes its text.
+ */
+static void
+d_internal_test_suite_place_note(
+    struct dj_test_suite*        _suite,
+    struct dj_test_suite_writer* _note
+)
+{
+    // no suite: the sink, or stderr; a suite: the check's test, which is
+    // open now
+    if ( (!_suite) &&
+         (g_d_test_suite_sink) )
+    {
+        // a sink that takes notes
+        if (g_d_test_suite_sink->note)
+        {
+            g_d_test_suite_sink->note(g_d_test_suite_sink->context,
+                                      _note->text);
+        }
+    }
+    else if (!_suite)
+    {
+        fprintf(stderr,
+                "%s\n",
+                _note->text);
+    }
+    else if (_suite->open_test != D_INTERNAL_TEST_SUITE_NONE)
+    {
+        d_internal_test_suite_keep_note(_suite,
+                                        _note->text);
+        _note->text = NULL;
     }
 
     return;
@@ -3286,29 +3790,8 @@ d_test_suite_check_text_at(
          (note.text)    &&
          (!note.failed) )
     {
-        // no suite: the sink, or stderr; a suite: the check's test, which
-        // is open now
-        if ( (!suite) &&
-             (g_d_test_suite_sink) )
-        {
-            if (g_d_test_suite_sink->note)
-            {
-                g_d_test_suite_sink->note(g_d_test_suite_sink->context,
-                                          note.text);
-            }
-        }
-        else if (!suite)
-        {
-            fprintf(stderr,
-                    "%s\n",
-                    note.text);
-        }
-        else if (suite->open_test != D_INTERNAL_TEST_SUITE_NONE)
-        {
-            d_internal_test_suite_keep_note(suite,
-                                            note.text);
-            note.text = NULL;
-        }
+        d_internal_test_suite_place_note(suite,
+                                         &note);
     }
 
     free(note.text);
@@ -3337,4 +3820,236 @@ d_test_suite_check_text(
                                       _expected,
                                       NULL,
                                       0);
+}
+
+//==============================================================================
+// 7.  SHARED WITH THE C++ FACE
+//==============================================================================
+
+// dj_test_suite_width_range
+//   struct: a run of code points that share a display width.
+struct dj_test_suite_width_range
+{
+    uint32_t first;
+    uint32_t last;
+};
+
+// g_d_test_suite_zero_width
+//   variable: the code points that take no column: the combining marks of the
+// Combining Diacritical Marks blocks and of Hebrew's and Arabic's points, the
+// zero-width spaces and joiners, the invisible operators, and the variation
+// selectors. In order, for the scan.
+static const struct dj_test_suite_width_range g_d_test_suite_zero_width[] =
+{
+    { 0x0300u,  0x036Fu  }, { 0x0483u,  0x0489u  }, { 0x0591u,  0x05BDu  },
+    { 0x0610u,  0x061Au  }, { 0x064Bu,  0x065Fu  }, { 0x1AB0u,  0x1AFFu  },
+    { 0x1DC0u,  0x1DFFu  }, { 0x200Bu,  0x200Fu  }, { 0x2060u,  0x2064u  },
+    { 0x20D0u,  0x20FFu  }, { 0xFE00u,  0xFE0Fu  }, { 0xFE20u,  0xFE2Fu  },
+    { 0xFEFFu,  0xFEFFu  }, { 0xE0100u, 0xE01EFu }
+};
+
+// g_d_test_suite_wide
+//   variable: the code points that take two columns: East Asian wide and
+// fullwidth characters (Hangul, the CJK blocks, the fullwidth forms) and the
+// emoji shown wide by default. In order, for the scan.
+static const struct dj_test_suite_width_range g_d_test_suite_wide[] =
+{
+    { 0x1100u,  0x115Fu  }, { 0x231Au,  0x231Bu  }, { 0x2329u,  0x232Au  },
+    { 0x23E9u,  0x23ECu  }, { 0x23F0u,  0x23F0u  }, { 0x23F3u,  0x23F3u  },
+    { 0x25FDu,  0x25FEu  }, { 0x2614u,  0x2615u  }, { 0x2648u,  0x2653u  },
+    { 0x267Fu,  0x267Fu  }, { 0x2693u,  0x2693u  }, { 0x26A1u,  0x26A1u  },
+    { 0x26AAu,  0x26ABu  }, { 0x26BDu,  0x26BEu  }, { 0x26C4u,  0x26C5u  },
+    { 0x26CEu,  0x26CEu  }, { 0x26D4u,  0x26D4u  }, { 0x26EAu,  0x26EAu  },
+    { 0x26F2u,  0x26F3u  }, { 0x26F5u,  0x26F5u  }, { 0x26FAu,  0x26FAu  },
+    { 0x26FDu,  0x26FDu  }, { 0x2705u,  0x2705u  }, { 0x270Au,  0x270Bu  },
+    { 0x2728u,  0x2728u  }, { 0x274Cu,  0x274Cu  }, { 0x274Eu,  0x274Eu  },
+    { 0x2753u,  0x2755u  }, { 0x2757u,  0x2757u  }, { 0x2795u,  0x2797u  },
+    { 0x27B0u,  0x27B0u  }, { 0x27BFu,  0x27BFu  }, { 0x2B1Bu,  0x2B1Cu  },
+    { 0x2B50u,  0x2B50u  }, { 0x2B55u,  0x2B55u  }, { 0x2E80u,  0x303Eu  },
+    { 0x3041u,  0x33FFu  }, { 0x3400u,  0x4DBFu  }, { 0x4E00u,  0x9FFFu  },
+    { 0xA000u,  0xA4CFu  }, { 0xA960u,  0xA97Fu  }, { 0xAC00u,  0xD7A3u  },
+    { 0xF900u,  0xFAFFu  }, { 0xFE10u,  0xFE19u  }, { 0xFE30u,  0xFE6Fu  },
+    { 0xFF00u,  0xFF60u  }, { 0xFFE0u,  0xFFE6u  }, { 0x1F300u, 0x1F64Fu },
+    { 0x1F680u, 0x1F6FFu }, { 0x1F900u, 0x1F9FFu }, { 0x20000u, 0x2FFFDu },
+    { 0x30000u, 0x3FFFDu }
+};
+
+/**
+ * @brief Whether a code point lies in one of a table's ranges.
+ *
+ * @param[in] _table  the ranges, in order.
+ * @param[in] _count  how many.
+ * @param[in] _code   the code point.
+ * @return `true` if it does.
+ */
+static bool
+d_internal_test_suite_in_ranges(
+    const struct dj_test_suite_width_range* _table,
+    size_t                                  _count,
+    uint32_t                                _code
+)
+{
+    // each range, until one holds the code point or lies beyond it
+    for (size_t i = 0; i < _count; i++)
+    {
+        // past the code point: no later range can hold it
+        if (_code < _table[i].first)
+        {
+            return false;
+        }
+
+        // within this range
+        if (_code <= _table[i].last)
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * @brief Decodes one UTF-8 sequence.
+ *
+ * @param[in]  _bytes   the bytes, from the sequence's first.
+ * @param[in]  _length  how many there are.
+ * @param[out] _code    receives the code point.
+ * @return the sequence's length, or 0 when the bytes begin no valid one: a
+ *         stray continuation byte, a cut or overlong sequence, a surrogate,
+ *         or a code point past U+10FFFF.
+ */
+static size_t
+d_internal_test_suite_utf8(
+    const unsigned char* _bytes,
+    size_t               _length,
+    uint32_t*            _code
+)
+{
+    const unsigned char lead  = _bytes[0];
+    size_t              count = 0;
+    uint32_t            code  = 0;
+    uint32_t            least = 0;
+
+    // the lead byte gives the length and the lowest code point it may carry
+    if (lead < 0x80u)
+    {
+        *_code = lead;
+
+        return 1;
+    }
+    else if ((lead & 0xE0u) == 0xC0u)
+    {
+        count = 2;
+        code  = lead & 0x1Fu;
+        least = 0x80u;
+    }
+    else if ((lead & 0xF0u) == 0xE0u)
+    {
+        count = 3;
+        code  = lead & 0x0Fu;
+        least = 0x800u;
+    }
+    else if ((lead & 0xF8u) == 0xF0u)
+    {
+        count = 4;
+        code  = lead & 0x07u;
+        least = 0x10000u;
+    }
+    else
+    {
+        return 0;
+    }
+
+    // a sequence cut short
+    if (count > _length)
+    {
+        return 0;
+    }
+
+    // each continuation byte adds six bits
+    for (size_t i = 1; i < count; i++)
+    {
+        // a byte that does not continue the sequence
+        if ((_bytes[i] & 0xC0u) != 0x80u)
+        {
+            return 0;
+        }
+
+        code = (code << 6) | (uint32_t)(_bytes[i] & 0x3Fu);
+    }
+
+    // overlong, a surrogate, or past Unicode
+    if ( (code < least) ||
+         ( (code >= 0xD800u) &&
+           (code <= 0xDFFFu) ) ||
+         (code > 0x10FFFFu) )
+    {
+        return 0;
+    }
+
+    *_code = code;
+
+    return count;
+}
+
+/*
+d_internal_test_suite_display_width
+  A terminal shows a byte that begins no valid sequence as one replacement
+character, so it is counted as one column and the scan goes on at the next
+byte.
+*/
+size_t
+d_internal_test_suite_display_width(
+    const char* _text,
+    size_t      _length
+)
+{
+    // no text takes no columns
+    if (!_text)
+    {
+        return 0;
+    }
+
+    const unsigned char* const bytes   = (const unsigned char*)_text;
+    size_t                     columns = 0;
+    size_t                     i       = 0;
+
+    // each sequence, or each stray byte
+    while (i < _length)
+    {
+        uint32_t     code  = 0;
+        const size_t count = d_internal_test_suite_utf8(bytes + i,
+                                                        _length - i,
+                                                        &code);
+
+        // a byte that begins no valid sequence: one column, and on
+        if (count == 0)
+        {
+            columns++;
+            i++;
+
+            continue;
+        }
+
+        i += count;
+
+        // a carriage return and a zero-width point take none; a wide one two
+        if ( (code == '\r') ||
+             (d_internal_test_suite_in_ranges(
+                  g_d_test_suite_zero_width,
+                  sizeof(g_d_test_suite_zero_width) /
+                      sizeof(g_d_test_suite_zero_width[0]),
+                  code)) )
+        {
+            continue;
+        }
+
+        columns += (d_internal_test_suite_in_ranges(
+                        g_d_test_suite_wide,
+                        sizeof(g_d_test_suite_wide) /
+                            sizeof(g_d_test_suite_wide[0]),
+                        code)) ? 2 : 1;
+    }
+
+    return columns;
 }

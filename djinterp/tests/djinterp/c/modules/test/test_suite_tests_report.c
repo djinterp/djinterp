@@ -291,6 +291,7 @@ d_tests_test_suite_options_defaults
   The defaults.
   Tests the following:
   - every test listed, the table on, no color, stdout, no filter
+  - no ostream and no output
   - init accepts NULL
 */
 bool
@@ -304,6 +305,8 @@ d_tests_test_suite_options_defaults(void)
     D_TEST_REQUIRE(!options.color);
     D_TEST_REQUIRE(options.stream == NULL);
     D_TEST_REQUIRE(options.filter == NULL);
+    D_TEST_REQUIRE(options.ostream == NULL);
+    D_TEST_REQUIRE(options.output == NULL);
     d_test_suite_options_init(NULL);
 
     return true;

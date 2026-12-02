@@ -94,7 +94,7 @@
 * path:      /inc/djinterp/cpp/modules/test/output/test_report_runner.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.26
-*                                                            revised: 2026.11.22
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 /*
@@ -215,7 +215,8 @@ public:
 
     // report_builder
     //   constructor: a builder with the framework-default options, the
-    // console enabled, and output directed at stdout.
+    // console enabled, and output directed at stdout, or at the options'
+    // ostream once one is set.
     report_builder()
         : m_report(),
           m_opts(default_test_options()),
@@ -619,6 +620,9 @@ public:
                  size_str(m_report.passed_units()) + "   failed: " +
                  size_str(m_report.failed_units()) + "\n");
         }
+
+        // an ostream's buffered bytes reach it before the run returns
+        internal::flush_report(m_opts);
 
         return m_report.exit_code();
     }
@@ -1189,15 +1193,15 @@ private:
     }
 
     // emit
-    //   writes _text to the console sink when the console is enabled.
+    //   writes _text to the console sink when the console is enabled: the
+    // options' ostream when one is set, which wins, else the file.
     void emit(
         const std::string& _text
     ) const
     {
-        if ( m_console &&
-             (m_file != nullptr) )
+        if (m_console)
         {
-            std::fwrite(_text.data(), 1, _text.size(), m_file);
+            internal::write_report(m_opts, m_file, _text.data(), _text.size());
         }
 
         return;

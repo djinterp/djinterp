@@ -18,6 +18,8 @@
 * outer test's requires still reach the outer suite after an inner spec run.
 * The text block checks the notes a text check writes word for word, as the
 * report prints them, since those notes are what a failing suite is read by.
+* The output block sends inner reports to a c/util/ostream stream, a path and
+* nowhere, and reads each back.
 *
 *
 * path:      /tests/djinterp/c/modules/test/test_suite_tests.h
@@ -39,6 +41,7 @@ TABLE OF CONTENTS
     3.  Report and options
     4.  Notes
     5.  Text
+    6.  Output
 3.  SPEC
     ----
     1.  The provider
@@ -69,6 +72,8 @@ D_EXTERN_C_BEGIN
 // handed back through _stream; d_tests_test_suite_report runs the
 // suite, frees it, and reads that file back into a buffer the caller frees;
 // d_tests_test_suite_contains says whether a report holds a piece of text;
+// d_tests_test_suite_read_file reads a file whole into a buffer the caller
+// frees, or answers NULL;
 // d_tests_test_suite_run_row runs one spec row as a one-block module in a
 // quiet inner suite, with an optional filter, and returns the report.
 FILE*                 d_tests_test_suite_scratch(void);
@@ -84,6 +89,8 @@ char*                 d_tests_test_suite_report(
 
 bool                  d_tests_test_suite_contains(const char* _report,
                                                   const char* _text);
+
+char*                 d_tests_test_suite_read_file(const char* _path);
 
 char*                 d_tests_test_suite_run_row(
                           const struct dj_test_case_spec* _row,
@@ -200,6 +207,22 @@ bool d_tests_test_suite_text_spec(void);
 bool d_tests_test_suite_text_current(void);
 
 bool d_tests_test_suite_text_local_compares(void);
+
+// 2.6    Output
+//------------------------------------------------------------------------------
+bool d_tests_test_suite_output_ostream(void);
+
+bool d_tests_test_suite_output_none(void);
+
+bool d_tests_test_suite_output_path(void);
+
+bool d_tests_test_suite_output_parse(void);
+
+bool d_tests_test_suite_output_runner(void);
+
+bool d_tests_test_suite_display_width(void);
+
+bool d_tests_test_suite_table_columns(void);
 
 
 //==============================================================================
@@ -365,6 +388,26 @@ static const struct dj_test_case_spec d_tests_test_suite_text_rows[] =
                 "two suites' local compares, through the helper")
 };
 
+// d_tests_test_suite_output_rows
+//   constant: the output block's rows.
+static const struct dj_test_case_spec d_tests_test_suite_output_rows[] =
+{
+    D_TEST_CASE(d_tests_test_suite_output_ostream,
+                "an ostream takes the report, over the stream beside it"),
+    D_TEST_CASE(d_tests_test_suite_output_none,
+                "an output of none takes no report; the exit code stands"),
+    D_TEST_CASE(d_tests_test_suite_output_path,
+                "an output by path is a file the run writes, or an error"),
+    D_TEST_CASE(d_tests_test_suite_output_parse,
+                "--output sets the stream or the output, over the program"),
+    D_TEST_CASE(d_tests_test_suite_output_runner,
+                "a runner's --output takes the heading and the report"),
+    D_TEST_CASE(d_tests_test_suite_display_width,
+                "a wide character takes two columns, a combining mark none"),
+    D_TEST_CASE(d_tests_test_suite_table_columns,
+                "the results table pads by columns, so its bars line up")
+};
+
 // d_tests_test_suite_blocks
 //   constant: the module's blocks, one per section translation unit.
 static const struct dj_test_block_spec d_tests_test_suite_blocks[] =
@@ -393,7 +436,12 @@ static const struct dj_test_block_spec d_tests_test_suite_blocks[] =
       "comparing texts: what is the same, and what a difference notes",
       d_tests_test_suite_text_rows,
       sizeof(d_tests_test_suite_text_rows) /
-          sizeof(d_tests_test_suite_text_rows[0]) }
+          sizeof(d_tests_test_suite_text_rows[0]) },
+    { "output",
+      "where the report goes, and the columns a cell takes",
+      d_tests_test_suite_output_rows,
+      sizeof(d_tests_test_suite_output_rows) /
+          sizeof(d_tests_test_suite_output_rows[0]) }
 };
 
 // d_tests_test_suite_module

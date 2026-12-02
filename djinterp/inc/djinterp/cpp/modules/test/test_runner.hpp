@@ -76,7 +76,7 @@
 * path:      /inc/djinterp/cpp/modules/test/test_runner.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 /*
@@ -350,7 +350,8 @@ public:
     }
 
     // set_console
-    //   redirects console-sink output to _os (default std::cout).
+    //   redirects console-sink output to _os (default std::cout).  An ostream
+    // set on the options wins over it.
     void set_console(
         std::ostream& _os
     ) D_NOEXCEPT
@@ -375,6 +376,9 @@ public:
         open_file_if_needed();
 
         m_handler.run(_nodes);
+
+        // the console's bytes reach it: the options' ostream, or the stream
+        internal::flush_report(m_options);
 
         if (m_console != nullptr)
         {
@@ -638,6 +642,27 @@ private:
         return line;
     }
 
+    // console_line
+    //   writes _line and a newline to the console: the options' ostream when
+    // one is set, which wins, else the console stream.
+    void console_line(
+        const std::string& _line
+    )
+    {
+        if (m_options.ostream != nullptr)
+        {
+            internal::write_report(m_options, nullptr,
+                                   _line.data(), _line.size());
+            internal::write_report(m_options, nullptr, "\n", 1);
+        }
+        else if (m_console != nullptr)
+        {
+            (*m_console) << _line << "\n";
+        }
+
+        return;
+    }
+
     // route
     //   writes _line to each destination present in _sinks.
     void route(
@@ -645,10 +670,9 @@ private:
         DTestSink          _sinks
     )
     {
-        if ( test_sink_has(_sinks, DTestSink::console) &&
-             (m_console != nullptr) )
+        if (test_sink_has(_sinks, DTestSink::console))
         {
-            (*m_console) << _line << "\n";
+            console_line(_line);
         }
 
         if ( test_sink_has(_sinks, DTestSink::file) )
@@ -755,12 +779,9 @@ private:
             out.write(m_file_buffer.data(),
                       static_cast<std::streamsize>(m_file_buffer.size()));
 
-            if (m_console != nullptr)
-            {
-                (*m_console) << "[dtest] report packing failed ("
-                             << status_message(s)
-                             << "); wrote the report unpacked.\n";
-            }
+            console_line(std::string("[dtest] report packing failed (") +
+                         status_message(s) +
+                         "); wrote the report unpacked.");
         }
 
         out.flush();

@@ -33,7 +33,7 @@
 * path:      /tests/djinterp/cpp/modules/test/test_defaults_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_DEFAULTS_TESTS_
@@ -181,6 +181,10 @@ bool tests_integration_run_module_pass();
 bool tests_integration_run_module_fail();
 
 bool tests_integration_run_suite();
+
+bool tests_integration_run_module_ostream();
+
+bool tests_integration_pipe_table_columns();
 
 bool tests_integration_describe_summary();
 
@@ -347,6 +351,14 @@ dt::module_spec defaults_spec()
                     { "tests_integration_run_suite",
                       "run_suite drives every module and returns the "
                       "aggregate exit code", &tests_integration_run_suite },
+                    { "tests_integration_run_module_ostream",
+                      "the options' ostream takes run_module's and "
+                      "run_suite's whole console",
+                      &tests_integration_run_module_ostream },
+                    { "tests_integration_pipe_table_columns",
+                      "the |...| table pads by display columns, so a wide "
+                      "name's row lines up",
+                      &tests_integration_pipe_table_columns },
                     { "tests_integration_describe_summary",
                       "describe_tree / tree_summary report the pass / "
                       "fail roll-up", &tests_integration_describe_summary },
