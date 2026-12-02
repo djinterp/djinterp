@@ -20,6 +20,7 @@
 *                 D_CFG_LOG_REAL_DIGITS,
 *                 D_CFG_LOG_SCOPE, D_CFG_LOG_RESOURCE, D_CFG_LOG_CONTEXT,
 *                 D_CFG_LOG_OBSERVED_TIME, D_CFG_LOG_TIME,
+*                 D_CFG_LOG_OTLP_NAMES,
 *                 D_CFG_LOG_OPTIONS, D_CFG_LOG_SCOPES, D_CFG_LOG_BINDINGS,
 *                 D_CFG_LOG_TEXT_ROOM, D_CFG_LOG_BUFFER,
 *                 D_CFG_LOG_THREADSAFE
@@ -29,7 +30,7 @@
 * path:      /inc/djinterp/config/c/log/cfg_log.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 /*
@@ -70,6 +71,7 @@ TABLE OF CONTENTS
          3.  D_CFG_LOG_CONTEXT
          4.  D_CFG_LOG_OBSERVED_TIME
          5.  D_CFG_LOG_TIME
+         6.  D_CFG_LOG_OTLP_NAMES
     7.  Options, room and threads
          1.  D_CFG_LOG_OPTIONS
          2.  D_CFG_LOG_SCOPES
@@ -365,6 +367,18 @@ TABLE OF CONTENTS
     #define D_CFG_LOG_TIME 1
 #endif
 
+// 1.6.6
+// D_CFG_LOG_OTLP_NAMES
+//   configuration: what the OTLP writer writes a record's facts under, and
+// log.otlp_names' default (log.h's D_LOG_OTLP_NAMES_*, the log's decision
+// 92): 0 each its own key, as text and JSON lines do; 1 OpenTelemetry's
+// name where the module's table gives one, else the key; 2 the name where
+// there is one, else the key under its module, "db.vendor.message", so no
+// key of djinterp's is read as one of OpenTelemetry's. 2 by default.
+#ifndef D_CFG_LOG_OTLP_NAMES
+    #define D_CFG_LOG_OTLP_NAMES 2
+#endif
+
 
 // 1.7    Options, room and threads
 //------------------------------------------------------------------------------
@@ -466,6 +480,10 @@ TABLE OF CONTENTS
 
 #if ( (D_CFG_LOG_REAL_DIGITS < 0) || (D_CFG_LOG_REAL_DIGITS > 17) )
     #error "D_CFG_LOG_REAL_DIGITS must be 0 (all) to 17"
+#endif
+
+#if ( (D_CFG_LOG_OTLP_NAMES < 0) || (D_CFG_LOG_OTLP_NAMES > 2) )
+    #error "D_CFG_LOG_OTLP_NAMES must be 0 (keys), 1 (otel) or 2 (scoped)"
 #endif
 
 #if ( (D_CFG_LOG_SCOPES < 1) || (D_CFG_LOG_BINDINGS < 16) ||                  \

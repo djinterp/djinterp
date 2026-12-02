@@ -15,7 +15,7 @@
 * path:      /src/djinterp/c/log/log_writers.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 #include "../../../../inc/djinterp/c/log/log.h"  // the writers' header
@@ -667,12 +667,16 @@ d_log_writer_json(void)
 #if (D_CFG_LOG_FORMATS & 0x4)
 
 // dj_internal_log_otlp
-//   struct: the OTLP attribute machine's state: a KeyValue list a level.
+//   struct: the OTLP attribute machine's state: a KeyValue list a level,
+// and what a record's own facts are written under.
 struct dj_internal_log_otlp
 {
-    struct dj_ostream* os;
-    uint32_t           depth;
-    uint64_t           empty;  // bit per level: 1 while nothing is in it
+    struct dj_ostream*          os;
+    uint32_t                    depth;
+    uint64_t                    empty;   // bit per level: 1 while nothing is
+                                         // in it
+    const struct dj_log_module* module;  // the record's
+    uint32_t                    names;   // D_LOG_OTLP_NAMES_*
 };
 
 /*
@@ -761,6 +765,51 @@ d_internal_log_otlp_key(
     return;
 }
 
+/*
+d_internal_log_otlp_named
+  A KeyValue's start for one of the record's facts, its key as
+log.otlp_names says (the log's decision 92): at the top level,
+OpenTelemetry's name where the module's table gives one; else, scoped, the
+key under the module, "db.vendor.message"; else the key. A fact within
+another keeps its key, in that one's list.
+*/
+static void
+d_internal_log_otlp_named(
+    struct dj_internal_log_otlp* _state,
+    const char*                  _key,
+    uint32_t                     _depth
+)
+{
+    const char*             name = NULL;
+    char                    key[256];
+    struct dj_ostream       os;
+    struct dj_ostream_fixed fixed;
+
+    if ( (_depth != 0u) || (_key == NULL) || (_state->module == NULL) ||
+         (_state->names == D_LOG_OTLP_NAMES_KEYS) )
+    {
+        d_internal_log_otlp_key(_state, _key);
+
+        return;
+    }
+
+    name = d_log_fact_otel_name(_state->module, _key, strlen(_key));
+
+    if ( (name == NULL) && (_state->names == D_LOG_OTLP_NAMES_SCOPED) )
+    {
+        (void)d_ostream_init_fixed(&os, &fixed, key, sizeof(key), 1);
+        (void)d_ostream_write_cstr(&os, _state->module->name);
+        (void)d_ostream_write_char(&os, '.');
+        (void)d_ostream_write_cstr(&os, _key);
+        (void)d_ostream_close(&os);
+        name = key;
+    }
+
+    d_internal_log_otlp_key(_state, (name != NULL) ? name : _key);
+
+    return;
+}
+
 static int
 d_internal_log_otlp_fact(
     void*                      _context,
@@ -770,7 +819,7 @@ d_internal_log_otlp_fact(
     struct dj_internal_log_otlp* const state =
         (struct dj_internal_log_otlp*)_context;
 
-    d_internal_log_otlp_key(state, _fact->key);
+    d_internal_log_otlp_named(state, _fact->key, _fact->depth);
     d_internal_log_otlp_any(state->os, &_fact->value);
     (void)d_ostream_write_char(state->os, '}');
 
@@ -790,7 +839,7 @@ d_internal_log_otlp_enter(
 
     (void)_label;
     state->depth = _depth;
-    d_internal_log_otlp_key(state, _key);
+    d_internal_log_otlp_named(state, _key, _depth);
     (void)d_ostream_write(state->os, "{\"kvlistValue\":{\"values\":[", 26u);
     state->depth  = _depth + 1u;
     state->empty |= (uint64_t)1u << state->depth;
@@ -851,9 +900,11 @@ d_internal_log_otlp_resource(
 {
     struct dj_internal_log_otlp list;
 
-    list.os    = _os;
-    list.depth = 0u;
-    list.empty = 1u;
+    list.os     = _os;
+    list.depth  = 0u;
+    list.empty  = 1u;
+    list.module = NULL;
+    list.names  = D_LOG_OTLP_NAMES_KEYS;
     (void)d_ostream_write(_os, "{\"resource\":{\"attributes\":[", 27u);
     d_internal_log_otlp_text(&list, "service.name",
                              (_settings->service != NULL)
@@ -970,9 +1021,11 @@ d_internal_log_otlp_record(
     // the attributes: code and module, then the facts
     d_internal_log_member(_os, "attributes", 0);
     (void)d_ostream_write_char(_os, '[');
-    list.os    = _os;
-    list.depth = 0u;
-    list.empty = 1u;
+    list.os     = _os;
+    list.depth  = 0u;
+    list.empty  = 1u;
+    list.module = _entry->code->module;
+    list.names  = settings->otlp_names;
     d_internal_log_otlp_text(&list, "code",
                              d_internal_log_code_text(_entry->code, 0u, code,
                                                       sizeof(code)));

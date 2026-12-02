@@ -18,6 +18,13 @@
 * which sets the record's level (D_CFG_LOG_GRADE_LEVEL, log.grade_<grade>).
 * Text may be reworded; a code's meaning may not.
 *
+*   A FACT KEEPS ITS KEY, AND OTLP MAY NAME IT AS OPENTELEMETRY DOES. A module
+* may give its facts OpenTelemetry's names in a second macro of rows beside
+* its codes, sqlstate as db.response.status_code (D_LOG_CODES_DEFINE_NAMED).
+* Text and JSON lines write the keys; the OTLP writer writes the names, and
+* any other key under its module, db.vendor.message (the log's decision 92,
+* log.otlp_names).
+*
 *   THE LEVEL CHECK COMES FIRST, AND COSTS A CACHED READ. A record below the
 * threshold - log.<module>.level, else log.level, else D_CFG_LOG_LEVEL -
 * builds nothing; one below D_CFG_LOG_LEVEL_MIN is not even compiled. Facts
@@ -42,7 +49,7 @@
 * path:      /inc/djinterp/c/log/log.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 /*
@@ -57,7 +64,7 @@ TABLE OF CONTENTS
     -----
     1.  dj_log_class
     2.  dj_log_grade
-    3.  dj_log_code, dj_log_module
+    3.  dj_log_code, dj_log_fact_name, dj_log_module
     4.  Code tables
     5.  Finding codes
 3.  RECORDS
@@ -68,7 +75,7 @@ TABLE OF CONTENTS
     4.  D_LOG
 4.  WRITERS
     -------
-    1.  D_LOG_FORMAT_*
+    1.  D_LOG_FORMAT_*, D_LOG_OTLP_NAMES_*
     2.  dj_log_settings
     3.  dj_log_entry
     4.  dj_log_writer
@@ -257,12 +264,13 @@ enum dj_log_grade
 };
 
 // 2.3
-// dj_log_code, dj_log_module
-//   structs: one code, and the table a module's codes are in. A code's full
-// name is "module.name"; with D_CFG_LOG_CODES 0 its name, template and facts
-// are null, and it is written "module:number". A number is the value the
-// module's own enum gives the code, sign and all (the log's decision 76):
-// "db:-6".
+// dj_log_code, dj_log_fact_name, dj_log_module
+//   structs: one code; one of a module's facts and OpenTelemetry's name for
+// it; and the table a module's codes, and its facts' names, are in. A
+// code's full name is "module.name"; with D_CFG_LOG_CODES 0 its name,
+// template and facts are null, and it is written "module:number". A number
+// is the value the module's own enum gives the code, sign and all (the
+// log's decision 76): "db:-6".
 struct dj_log_module;
 
 struct dj_log_code
@@ -278,11 +286,19 @@ struct dj_log_code
     uint16_t                    grade;     // enum dj_log_grade
 };
 
+struct dj_log_fact_name
+{
+    const char* key;   // the fact's key, as templates name it: "sqlstate"
+    const char* name;  // OpenTelemetry's: "db.response.status_code"
+};
+
 struct dj_log_module
 {
-    const char*                      name;   // "net", "parse.expr"
-    const struct dj_log_code* const* codes;  // the table, in its order
+    const char*                      name;        // "net", "parse.expr"
+    const struct dj_log_code* const* codes;       // the table, in its order
     size_t                           count;
+    const struct dj_log_fact_name*   names;       // null when it names none
+    size_t                           name_count;
 };
 
 // 2.4    Code tables
@@ -303,6 +319,16 @@ struct dj_log_module
 // and the log registers its table itself (log_codes.h).
 // The declaration gives d_log_code_<m>_<name> and d_log_module_<m>, and a
 // code's grade as a constant, d_log_grade_<m>_<name>, for D_LOG.
+//   A module whose facts OpenTelemetry has names for writes those too, as a
+// second macro whose rows are X(m, key, "name"), and defines its table with
+// D_LOG_CODES_DEFINE_NAMED in place of D_LOG_CODES_DEFINE:
+//     #define D_DB_VENDOR_LOG_NAMES(X, m)                                 ..
+//         X(m, system,   "db.system.name")                                ..
+//         X(m, sqlstate, "db.response.status_code")
+//     D_LOG_CODES_DEFINE_NAMED(db_vendor, "db.vendor",                    ..
+//                              D_DB_VENDOR_LOG_CODES, D_DB_VENDOR_LOG_NAMES)
+// Only the OTLP writer reads them (log.otlp_names); the key stays what a
+// template names and what text and JSON lines write.
 
 // D_LOG_TEXT
 //   macro: a code's text where names and templates are built
@@ -332,6 +358,16 @@ struct dj_log_module
                                    facts)                                     \
     &d_log_code_##m##_##name,
 
+#define D_INTERNAL_LOG_NAME_ROW(m, key, name)                                 \
+    { #key, (name) },
+
+#define D_INTERNAL_LOG_CODES_ROWS(m, table)                                   \
+    table(D_INTERNAL_LOG_DEFINE_ROW, m)                                       \
+    static const struct dj_log_code* const d_internal_log_codes_##m[] =       \
+    {                                                                         \
+        table(D_INTERNAL_LOG_POINTER_ROW, m)                                  \
+    };
+
 // D_LOG_CODES_DECLARE
 //   macro: a module's codes and its table, declared, in its header.
 #define D_LOG_CODES_DECLARE(m, table)                                         \
@@ -342,15 +378,31 @@ struct dj_log_module
 //   macro: a module's codes and its table, defined, in one source; `name`
 // is the module's name as text ("parse.expr" for m parse_expr).
 #define D_LOG_CODES_DEFINE(m, name, table)                                    \
-    table(D_INTERNAL_LOG_DEFINE_ROW, m)                                       \
-    static const struct dj_log_code* const d_internal_log_codes_##m[] =       \
+    D_INTERNAL_LOG_CODES_ROWS(m, table)                                       \
+    const struct dj_log_module d_log_module_##m =                             \
     {                                                                         \
-        table(D_INTERNAL_LOG_POINTER_ROW, m)                                  \
+        (name), d_internal_log_codes_##m,                                     \
+        sizeof(d_internal_log_codes_##m) / sizeof(d_internal_log_codes_##m[0]),\
+        NULL, 0u                                                              \
+    };
+
+// D_LOG_CODES_DEFINE_NAMED
+//   macro: D_LOG_CODES_DEFINE, with OpenTelemetry's names for the module's
+// facts, `names` a macro of rows X(m, key, "name") (section 2.4). Each key
+// and each name is given once; d_log_module_add refuses a table that gives
+// one twice, or one empty.
+#define D_LOG_CODES_DEFINE_NAMED(m, name, table, names)                       \
+    D_INTERNAL_LOG_CODES_ROWS(m, table)                                       \
+    static const struct dj_log_fact_name d_internal_log_names_##m[] =         \
+    {                                                                         \
+        names(D_INTERNAL_LOG_NAME_ROW, m)                                     \
     };                                                                        \
     const struct dj_log_module d_log_module_##m =                             \
     {                                                                         \
         (name), d_internal_log_codes_##m,                                     \
-        sizeof(d_internal_log_codes_##m) / sizeof(d_internal_log_codes_##m[0])\
+        sizeof(d_internal_log_codes_##m) / sizeof(d_internal_log_codes_##m[0]),\
+        d_internal_log_names_##m,                                             \
+        sizeof(d_internal_log_names_##m) / sizeof(d_internal_log_names_##m[0])\
     };
 
 // 2.5    Finding codes
@@ -363,12 +415,28 @@ struct dj_log_module
  *        settings, and before the program starts its threads.
  *
  * @param[in] _module  the module's table; borrowed.
- * @return 0 when registered, or already; -1 for a null or bad table, a
- *         collision, no room (D_CFG_LOG_MODULES_MAX, D_CFG_LOG_SCOPES), or
+ * @return 0 when registered, or already; -1 for a null or bad table (a
+ *         names table with a key or name empty or given twice among them),
+ *         a collision, no room (D_CFG_LOG_MODULES_MAX, D_CFG_LOG_SCOPES), or
  *         a module name whose scope would make two of the log's settings
  *         one environment name (option_env's decision 47).
  */
 int d_log_module_add(const struct dj_log_module* _module);
+
+/**
+ * @brief OpenTelemetry's name for one of a module's facts, as its table
+ *        gives it (D_LOG_CODES_DEFINE_NAMED): what the OTLP writer writes in
+ *        the key's place, and what a program's own writer may.
+ *
+ * @param[in] _module  the module's table; need not be registered.
+ * @param[in] _key     the fact's key; need not end in a NUL.
+ * @param[in] _size    its length.
+ * @return the name; null when the table names none for the key, or for a
+ *         null module or key.
+ */
+const char* d_log_fact_otel_name(const struct dj_log_module* _module,
+                                 const char*                 _key,
+                                 size_t                      _size);
 
 /**
  * @brief A registered module's code, by the module's name and the code's
@@ -568,6 +636,16 @@ D_ENV_PP_VARIADIC_QUIET_END
 #define D_LOG_FORMAT_JSON  1u
 #define D_LOG_FORMAT_OTLP  2u
 
+// D_LOG_OTLP_NAMES_*
+//   constants: what the OTLP writer writes a record's facts under,
+// log.otlp_names' values (the log's decision 92): each its own key; the
+// name its module's table gives it, else its key; or the name, else its key
+// under its module, "db.vendor.message". Only a record's own facts are
+// named; a fact within another keeps its key, in that one's list.
+#define D_LOG_OTLP_NAMES_KEYS    0u
+#define D_LOG_OTLP_NAMES_OTEL    1u
+#define D_LOG_OTLP_NAMES_SCOPED  2u
+
 // 4.2
 // dj_log_settings
 //   struct: what the log's options say for a record, read once for it: what
@@ -589,6 +667,7 @@ struct dj_log_settings
     uint32_t    real_digits;      // 0 all; else a real's significant
                                   // digits kept
     const char* service;          // the resource's service.name
+    uint32_t    otlp_names;       // D_LOG_OTLP_NAMES_*
 };
 
 // 4.3
@@ -698,7 +777,8 @@ void d_log_shutdown(void);
 #define D_LOG_VAR_JSON_NONFINITE  23u
 #define D_LOG_VAR_SERVICE         24u
 #define D_LOG_VAR_REAL_DIGITS     25u
-#define D_LOG_VARS                26u
+#define D_LOG_VAR_OTLP_NAMES      26u
+#define D_LOG_VARS                27u
 
 /**
  * @brief The log's djin: its frame, static, ready before the program runs;

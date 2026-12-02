@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/log/log.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 #include "../../../../inc/djinterp/c/log/log.h"  // corresponding header
@@ -21,7 +21,7 @@
 // std
 #include <stdio.h>   // stderr, snprintf
 #include <stdlib.h>  // strtod
-#include <string.h>  // memcmp, strlen
+#include <string.h>  // memcmp, strcmp, strlen
 #include <time.h>    // clock_gettime, timespec_get, time
 // djinterp
 #include "../../../../inc/djinterp/c/event/event_common.h"      // keys
@@ -552,6 +552,11 @@ static const struct dj_option_env_name NONFINITES[] =
     { "null", 0 }, { "string", 1 }
 };
 
+static const struct dj_option_env_name OTLP_NAMES[] =
+{
+    { "keys", 0 }, { "otel", 1 }, { "scoped", 2 }
+};
+
 // D_INTERNAL_LOG_FORMAT_ROW
 //   macro: log.format's row, its unbuilt names a pair given whole, so they
 // are two of D_OPTION_ENV_ROW's arguments once expanded.
@@ -624,7 +629,11 @@ static const struct dj_option_env_var SCHEMA[D_LOG_VARS] =
                       "the resource's service.name"),
     D_OPTION_ENV_INT_RANGE_KNOB("real_digits", D_CFG_LOG_REAL_DIGITS, 0, 17,
                                 "a real's significant digits: 0 all, read "
-                                "back exactly; 1 to 17 rounds")
+                                "back exactly; 1 to 17 rounds"),
+    D_OPTION_ENV_CHOICE_KNOB("otlp_names", OTLP_NAMES, D_CFG_LOG_OTLP_NAMES,
+                             "a fact in OTLP under its key, OpenTelemetry's "
+                             "name, or the name else the key under its "
+                             "module: keys, otel or scoped")
 };
 
 // dj_internal_log_djin_storage
@@ -671,6 +680,8 @@ static struct dj_internal_log_djin d_internal_log_djin =
     },
     .storage =
     {
+        // one a variable, D_LOG_VARS of them; the suite checks none is
+        // missing
         .var_block =
         {
             &SCHEMA[0],  &SCHEMA[1],  &SCHEMA[2],  &SCHEMA[3],  &SCHEMA[4],
@@ -678,7 +689,7 @@ static struct dj_internal_log_djin d_internal_log_djin =
             &SCHEMA[10], &SCHEMA[11], &SCHEMA[12], &SCHEMA[13], &SCHEMA[14],
             &SCHEMA[15], &SCHEMA[16], &SCHEMA[17], &SCHEMA[18], &SCHEMA[19],
             &SCHEMA[20], &SCHEMA[21], &SCHEMA[22], &SCHEMA[23], &SCHEMA[24],
-            &SCHEMA[25]
+            &SCHEMA[25], &SCHEMA[26]
         }
     }
 };
@@ -887,6 +898,53 @@ d_internal_log_refresh(void)
     return;
 }
 
+/*
+d_internal_log_names_bad
+  Whether a module's table of OpenTelemetry's names is bad: null with a
+count, or a key or a name null, empty, or given twice among them (the log's
+decision 92). Two keys under one name would write one attribute twice.
+*/
+static int
+d_internal_log_names_bad(
+    const struct dj_log_module* _module
+)
+{
+    size_t index;
+    size_t other;
+
+    if (_module->name_count == 0u)
+    {
+        return 0;
+    }
+
+    if (_module->names == NULL)
+    {
+        return 1;
+    }
+
+    for (index = 0u; index < _module->name_count; ++index)
+    {
+        const struct dj_log_fact_name* const row = &_module->names[index];
+
+        if ( (row->key == NULL)  || (row->key[0] == '\0') ||
+             (row->name == NULL) || (row->name[0] == '\0') )
+        {
+            return 1;
+        }
+
+        for (other = 0u; other < index; ++other)
+        {
+            if ( (strcmp(_module->names[other].key, row->key) == 0) ||
+                 (strcmp(_module->names[other].name, row->name) == 0) )
+            {
+                return 1;
+            }
+        }
+    }
+
+    return 0;
+}
+
 int
 d_log_module_add(
     const struct dj_log_module* _module
@@ -895,7 +953,8 @@ d_log_module_add(
     size_t index;
 
     if ( (_module == NULL) || (_module->name == NULL) ||
-         ( (_module->codes == NULL) && (_module->count != 0u) ) )
+         ( (_module->codes == NULL) && (_module->count != 0u) ) ||
+         (d_internal_log_names_bad(_module) != 0) )
     {
         return -1;
     }
@@ -938,6 +997,34 @@ d_log_module_add(
     d_internal_log.generation = 0u;
 
     return 0;
+}
+
+const char*
+d_log_fact_otel_name(
+    const struct dj_log_module* _module,
+    const char*                 _key,
+    size_t                      _size
+)
+{
+    size_t index;
+
+    if ( (_module == NULL) || (_key == NULL) || (_module->names == NULL) )
+    {
+        return NULL;
+    }
+
+    for (index = 0u; index < _module->name_count; ++index)
+    {
+        const char* const key = _module->names[index].key;
+
+        if ( (key != NULL) && (strlen(key) == _size) &&
+             (memcmp(key, _key, _size) == 0) )
+        {
+            return _module->names[index].name;
+        }
+    }
+
+    return NULL;
 }
 
 // d_internal_log_codes_below
@@ -1050,6 +1137,8 @@ d_log_settings(
     _settings->service         = d_internal_log_text(D_LOG_VAR_SERVICE);
     _settings->real_digits     = (uint32_t)d_internal_log_int(scope,
                                      D_LOG_VAR_REAL_DIGITS);
+    _settings->otlp_names      = (uint32_t)d_internal_log_int(scope,
+                                     D_LOG_VAR_OTLP_NAMES);
 #else
     (void)scope;
     _settings->format          = (uint32_t)D_CFG_LOG_FORMAT;
@@ -1066,6 +1155,7 @@ d_log_settings(
     _settings->observed_time   = 0u;
     _settings->dropped_count   = 1u;
     _settings->service         = NULL;
+    _settings->otlp_names      = (uint32_t)D_CFG_LOG_OTLP_NAMES;
 #endif
 
     return;

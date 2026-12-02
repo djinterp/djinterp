@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/log/log_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 #include "./log_tests.h"  // corresponding header
@@ -88,6 +88,17 @@ D_LOG_CODES_DEFINE(topen, "t.open", D_TESTS_OPEN_LOG_CODES)
 
 D_LOG_CODES_DECLARE(tdb, D_TESTS_DB_LOG_CODES)
 D_LOG_CODES_DEFINE(tdb, "t.db", D_TESTS_DB_LOG_CODES)
+
+// D_TESTS_NAMED_LOG_NAMES
+//   macro: OpenTelemetry's names for two of t.net's facts, for a twin of its
+// table, "t.named": the host, and the nested peer as a whole.
+#define D_TESTS_NAMED_LOG_NAMES(X, m)                                         \
+    X(m, host, "server.address")                                              \
+    X(m, peer, "test.peer")
+
+D_LOG_CODES_DECLARE(tnamed, D_TESTS_NET_LOG_CODES)
+D_LOG_CODES_DEFINE_NAMED(tnamed, "t.named", D_TESTS_NET_LOG_CODES,
+                         D_TESTS_NAMED_LOG_NAMES)
 
 // D_TESTS_TIME
 //   constant: the fixed clock's time: 2025-11-13T15:04:05.123456789Z.
@@ -219,15 +230,17 @@ d_tests_log_nested(
 }
 
 /*
-d_tests_log_peer_record
-  A record of connect_timeout with a host, a count, and the nested peer.
+d_tests_log_peer_of
+  A record of a code with a host, a count, and the nested peer.
 */
 static void
-d_tests_log_peer_record(void)
+d_tests_log_peer_of(
+    const struct dj_log_code* _code
+)
 {
     struct dj_log_record record;
 
-    if (d_log_open(&record, &d_log_code_tnet_connect_timeout, 0u) != 0)
+    if (d_log_open(&record, _code, 0u) != 0)
     {
         (void)d_desc_emit(d_log_sink(&record), "host", NULL,
                           d_ostream_value_text("h"), D_DESC_LAYER_STATE, 0u,
@@ -242,6 +255,63 @@ d_tests_log_peer_record(void)
     return;
 }
 
+/*
+d_tests_log_peer_record
+  t.net's connect_timeout, as d_tests_log_peer_of writes it.
+*/
+static void
+d_tests_log_peer_record(void)
+{
+    d_tests_log_peer_of(&d_log_code_tnet_connect_timeout);
+
+    return;
+}
+
+/*
+d_tests_log_has
+  Whether what the log wrote holds a text; prints both when it does not.
+*/
+static int
+d_tests_log_has(
+    const char* _part
+)
+{
+    (void)d_ostream_flush(&d_tests_log_out.os);
+
+    if (strstr(d_tests_log_out.text, _part) != NULL)
+    {
+        return 1;
+    }
+
+    printf("      wrote:   [%s]\n      lacking: [%s]\n",
+           d_tests_log_out.text, _part);
+
+    return 0;
+}
+
+/*
+d_tests_log_named_is
+  Whether a module's table names a key as expected; null expects none.
+*/
+static int
+d_tests_log_named_is(
+    const struct dj_log_module* _module,
+    const char*                 _key,
+    const char*                 _expected
+)
+{
+    const char* const name = d_log_fact_otel_name(_module, _key,
+                                                  (_key != NULL)
+                                                      ? strlen(_key) : 0u);
+
+    if ( (name == NULL) || (_expected == NULL) )
+    {
+        return (name == _expected) ? 1 : 0;
+    }
+
+    return (strcmp(name, _expected) == 0) ? 1 : 0;
+}
+
 // the default build: every format and feature, names and levels built in
 #define D_TESTS_LOG_DEFAULTS                                                  \
     ( D_CFG_LOG_ENABLED && (D_CFG_LOG_LEVELS == 1) && D_CFG_LOG_CODES &&      \
@@ -249,7 +319,7 @@ d_tests_log_peer_record(void)
       (D_CFG_LOG_LEVEL == 9) && (D_CFG_LOG_LEVEL_MIN == 0) &&                 \
       (D_CFG_LOG_TIME == 1) && (D_CFG_LOG_CODE_STYLE == 0) &&                 \
       D_CFG_LOG_SCOPE && D_CFG_LOG_OPTIONS && (D_CFG_LOG_FACTS_MAX >= 8) &&   \
-      (D_CFG_LOG_DEPTH_MAX >= 2) )
+      (D_CFG_LOG_DEPTH_MAX >= 2) && (D_CFG_LOG_OTLP_NAMES == 2) )
 
 // the default text record of connect_timeout
 #define D_TESTS_LOG_TEXT                                                      \
@@ -701,6 +771,9 @@ d_tests_log_otlp
   - one ExportLogsServiceRequest a line: the resource, the module's scope,
     the record; times and integers as decimal strings; a nested fact as a
     kvlistValue; a double as doubleValue
+  - a record's own facts under its module, as t.net names none for
+    OpenTelemetry (log.otlp_names=scoped, the default); the facts within
+    the nested one under their keys
 */
 static void
 d_tests_log_otlp(
@@ -727,17 +800,164 @@ d_tests_log_otlp(
             "\"connecting to h took over 500 ms\"},\"attributes\":[{\"key\":"
             "\"code\",\"value\":{\"stringValue\":\"t.net.connect_timeout\"}},"
             "{\"key\":\"module\",\"value\":{\"stringValue\":\"t.net\"}},"
-            "{\"key\":\"host\",\"value\":{\"stringValue\":\"h\"}},{\"key\":"
-            "\"timeout_ms\",\"value\":{\"intValue\":\"500\"}},{\"key\":"
-            "\"peer\",\"value\":{\"kvlistValue\":{\"values\":[{\"key\":"
-            "\"addr\",\"value\":{\"stringValue\":\"10.0.0.1\"}},{\"key\":"
-            "\"rtt\",\"value\":{\"doubleValue\":1.5}}]}}}]}]}]}]}\n",
+            "{\"key\":\"t.net.host\",\"value\":{\"stringValue\":\"h\"}},"
+            "{\"key\":\"t.net.timeout_ms\",\"value\":{\"intValue\":\"500\"}},"
+            "{\"key\":\"t.net.peer\",\"value\":{\"kvlistValue\":{\"values\":["
+            "{\"key\":\"addr\",\"value\":{\"stringValue\":\"10.0.0.1\"}},"
+            "{\"key\":\"rtt\",\"value\":{\"doubleValue\":1.5}}]}}}]}]}]}]}\n",
             D_TESTS_LOG_PID());
         (void)d_tests_log_put("format=otlp");
         (void)d_tests_log_put("service=probe");
         d_tests_log_peer_record();
         D_TEST_CHECK(_suite, d_tests_log_is(expected));
     }
+#endif
+
+    return;
+}
+
+/*
+d_tests_log_otlp_names
+  Checks the following:
+  - a module's table gives OpenTelemetry's name for a fact by its key, and
+    none for a key it does not name, a key's prefix, another module's table,
+    or a null
+  - d_log_module_add refuses a names table with a key or a name given twice,
+    or one empty, or none where it counts some
+  - log.otlp_names: scoped writes the name, else the key under the module;
+    otel the name, else the key; keys the key; a fact within another keeps
+    its key, in that one's list; per module, as each setting is
+  - JSON lines keep the keys
+  - the djin declares each of its D_LOG_VARS variables
+*/
+static void
+d_tests_log_otlp_names(
+    struct dj_test_suite* _suite
+)
+{
+    static const struct dj_log_fact_name key_twice[] =
+    {
+        { "a", "t.a" }, { "a", "t.b" }
+    };
+    static const struct dj_log_fact_name name_twice[] =
+    {
+        { "a", "t.a" }, { "b", "t.a" }
+    };
+    static const struct dj_log_fact_name name_empty[] =
+    {
+        { "a", "" }
+    };
+    static const struct dj_log_module refused[] =
+    {
+        { "t.names_a", NULL, 0u, key_twice, 2u },
+        { "t.names_b", NULL, 0u, name_twice, 2u },
+        { "t.names_c", NULL, 0u, name_empty, 1u },
+        { "t.names_d", NULL, 0u, NULL, 1u }
+    };
+    size_t index;
+    int    all_refused = 1;
+
+    (void)d_test_suite_test(_suite, "OpenTelemetry's names for facts");
+    d_tests_log_reset();
+
+    D_TEST_CHECK(_suite,
+        d_tests_log_named_is(&d_log_module_tnamed, "host", "server.address") &&
+        d_tests_log_named_is(&d_log_module_tnamed, "peer", "test.peer") &&
+        d_tests_log_named_is(&d_log_module_tnamed, "timeout_ms", NULL) &&
+        d_tests_log_named_is(&d_log_module_tnamed, "hos", NULL) &&
+        d_tests_log_named_is(&d_log_module_tnet, "host", NULL) &&
+        d_tests_log_named_is(NULL, "host", NULL) &&
+        d_tests_log_named_is(&d_log_module_tnamed, NULL, NULL));
+    D_TEST_CHECK(_suite, d_log_fact_otel_name(&d_log_module_tnamed, "hostname",
+                                              4u) != NULL);
+
+    for (index = 0u; index < sizeof(refused) / sizeof(refused[0]); ++index)
+    {
+        if (d_log_module_add(&refused[index]) != -1)
+        {
+            all_refused = 0;
+        }
+    }
+
+    D_TEST_CHECK(_suite, all_refused);
+    D_TEST_CHECK(_suite, d_log_module_add(&d_log_module_tnamed) == 0);
+
+    // the djin declares every variable, log.otlp_names the last
+    if (d_log_djin() != NULL)
+    {
+        const struct dj_option_env* const djin = d_log_djin();
+        int                               declared = 1;
+
+        for (index = 0u; index < (size_t)D_LOG_VARS; ++index)
+        {
+            if ( (djin->vars[index] == NULL) ||
+                 (djin->vars[index]->name == NULL) )
+            {
+                declared = 0;
+            }
+        }
+
+        D_TEST_CHECK(_suite, declared && (djin->var_count == D_LOG_VARS) &&
+                             (strcmp(djin->vars[D_LOG_VAR_OTLP_NAMES]->name,
+                                     "otlp_names") == 0));
+    }
+
+#if !D_TESTS_LOG_DEFAULTS
+    (void)d_test_suite_skip(_suite, "its output is the default knobs'");
+#else
+    // scoped, the default: the names, and t.named's other key under it
+    (void)d_tests_log_put("format=otlp");
+    d_tests_log_peer_of(&d_log_code_tnamed_connect_timeout);
+    D_TEST_CHECK(_suite,
+        d_tests_log_has("{\"key\":\"module\",\"value\":{\"stringValue\":"
+                        "\"t.named\"}},{\"key\":\"server.address\","
+                        "\"value\":{\"stringValue\":\"h\"}},{\"key\":"
+                        "\"t.named.timeout_ms\",\"value\":{\"intValue\":"
+                        "\"500\"}},{\"key\":\"test.peer\",\"value\":"
+                        "{\"kvlistValue\":{\"values\":[{\"key\":\"addr\","));
+
+    // otel: the names, and the other key as it is
+    d_tests_log_reset();
+    (void)d_tests_log_put("format=otlp");
+    D_TEST_CHECK(_suite, d_tests_log_put("otlp_names=otel"));
+    d_tests_log_peer_of(&d_log_code_tnamed_connect_timeout);
+    D_TEST_CHECK(_suite,
+        d_tests_log_has("{\"key\":\"server.address\",\"value\":"
+                        "{\"stringValue\":\"h\"}},{\"key\":\"timeout_ms\","
+                        "\"value\":{\"intValue\":\"500\"}},{\"key\":"
+                        "\"test.peer\","));
+
+    // keys: every key as it is
+    d_tests_log_reset();
+    (void)d_tests_log_put("format=otlp");
+    D_TEST_CHECK(_suite, d_tests_log_put("otlp_names=keys") &&
+                         !d_tests_log_put("otlp_names=dotted"));
+    d_tests_log_peer_of(&d_log_code_tnamed_connect_timeout);
+    D_TEST_CHECK(_suite,
+        d_tests_log_has("{\"key\":\"host\",\"value\":{\"stringValue\":"
+                        "\"h\"}},{\"key\":\"timeout_ms\",\"value\":"
+                        "{\"intValue\":\"500\"}},{\"key\":\"peer\","));
+
+    // per module: t.named's keys, t.net's still scoped
+    d_tests_log_reset();
+    (void)d_tests_log_put("format=otlp");
+    D_TEST_CHECK(_suite, d_tests_log_put("t_named.otlp_names=keys"));
+    d_tests_log_peer_of(&d_log_code_tnamed_connect_timeout);
+    d_tests_log_peer_record();
+    D_TEST_CHECK(_suite,
+        d_tests_log_has("{\"key\":\"host\",\"value\":{\"stringValue\":"
+                        "\"h\"}}") &&
+        d_tests_log_has("{\"key\":\"t.net.host\",\"value\":"
+                        "{\"stringValue\":\"h\"}}"));
+
+    // JSON lines: the keys
+    d_tests_log_reset();
+    (void)d_tests_log_put("format=json");
+    d_tests_log_peer_of(&d_log_code_tnamed_connect_timeout);
+    D_TEST_CHECK(_suite, d_tests_log_has("\"host\":\"h\",\"timeout_ms\":500,"
+                                         "\"peer\":{\"addr\":") &&
+                         (strstr(d_tests_log_out.text, "server.address")
+                          == NULL));
 #endif
 
     return;
@@ -1169,6 +1389,7 @@ d_tests_log(
     d_tests_log_text(_suite);
     d_tests_log_json(_suite);
     d_tests_log_otlp(_suite);
+    d_tests_log_otlp_names(_suite);
     d_tests_log_caps(_suite);
     d_tests_log_programs(_suite);
     d_tests_log_times(_suite);

@@ -497,6 +497,17 @@ same case: <code>timestamp</code> (RFC 3339),
 <code>severityNumber</code>, <code>body</code>, <code>attributes</code>,
 <code>droppedAttributesCount</code>, <code>scope</code>,
 <code>resource</code>.</p>
+<p>A record's facts keep their keys in text and JSON lines. In OTLP, a
+record's own facts go under OpenTelemetry's names where the module's
+table gives them (decision 92): <code>sqlstate</code> as
+<code>db.response.status_code</code>. Any other fact goes under its
+module, <code>db.vendor.message</code>, so no key of djinterp's is read
+as one of OpenTelemetry's. A fact within another keeps its key, in that
+one's <code>kvlistValue</code>. <code>log.otlp_names</code> chooses,
+module by module: <code>scoped</code>, the default
+(<code>D_CFG_LOG_OTLP_NAMES 2</code>), as above; <code>otel</code>, the
+names, else the keys as they are; <code>keys</code>, the keys, as
+before.</p>
 <p>Built but not yet a program's to fill: the resource holds
 <code>service.name</code> (<code>log.service</code>, else
 <code>unknown_service</code>) and <code>process.pid</code>;
@@ -611,6 +622,21 @@ names (<code>db.system.name</code>,
 vendor that a program may replace, and the message, which can carry a
 user's data, may be left out by a knob and an option of the module's
 (decision 75).</p></li>
+<li><p><strong>OpenTelemetry's names for a module's facts</strong> are a
+second macro of rows beside its codes, a key and a name each, given to
+<code>D_LOG_CODES_DEFINE_NAMED</code> in place of
+<code>D_LOG_CODES_DEFINE</code> (decision 92):</p>
+<pre><code>#define D_DB_VENDOR_LOG_NAMES(X, m)                     \
+    X(m, system,   &quot;db.system.name&quot;)                  \
+    X(m, sqlstate, &quot;db.response.status_code&quot;)
+D_LOG_CODES_DEFINE_NAMED(db_vendor, &quot;db.vendor&quot;,
+                         D_DB_VENDOR_LOG_CODES, D_DB_VENDOR_LOG_NAMES)</code></pre>
+<p>A key stays what a template names; only the OTLP writer reads the
+names, and <code>d_log_fact_otel_name</code> gives them to a program's
+own writer. <code>d_log_module_add</code> refuses a table that gives a
+key or a name twice, or one empty: two keys under one name would write
+one attribute twice. A name is the table's for its module's facts, not
+a code's, since one fact appears in many codes.</p></li>
 <li><p>The status codes the modules return today
 (<code>D_OPTION_STATUS_*</code>, <code>D_OSTREAM_*</code>,
 <code>errno</code>) map onto codes, so an error reported to a caller and
@@ -836,6 +862,13 @@ but lossy (decision 51)</td>
 <td>text</td>
 <td>the resource's <code>service.name</code></td>
 </tr>
+<tr class="odd">
+<td><code>otlp_names</code></td>
+<td>choice</td>
+<td>a record's facts in OTLP: scoped (the default), OpenTelemetry's
+name else the key under its module; otel, the name else the key; keys,
+the key (decision 92)</td>
+</tr>
 </tbody>
 </table>
 <p>Every row's default is its knob (<code>cfg_log.h</code>), and every
@@ -858,6 +891,9 @@ modules' code tables, each module its own.</li>
 modules below the log, <code>log/codes/</code>, and the log's
 registration of them (decision 87); each table's two lines in the window
 it lands, the stream's, compress's and archive's first.</li>
+<li><strong>Friday 12-04</strong>: OpenTelemetry's names for a module's
+facts and <code>log.otlp_names</code> (decision 92); db's names with
+db's table.</li>
 </ul>
 <h2 id="settled">Settled</h2>
 <ol type="1">
@@ -880,6 +916,9 @@ the log return codes and their callers log them; vendors' codes as kinds
 <li>A module below the log keeps its table's rows; the log declares,
 defines and registers it, two lines a module under
 <code>log/codes/</code> (decision 87), above.</li>
+<li>OpenTelemetry's names: a module's table names its facts, which OTLP
+writes under those names, and any other fact under its module (decision
+92), above.</li>
 </ol>
 </body>
 </html>
