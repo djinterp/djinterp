@@ -6,19 +6,20 @@
 # of tests/djinterp/cpp/modules/net's mains with its tests, built twice, at
 # C++98, the face's floor, and at C++20, as cpp_net_<name>_tests_cxx98 and
 # _cxx20: CTest tests whose exit status is the result. Each links net's core
-# and codec, net_common.cpp, the C sources it names, and dmutex; a library
-# it asks for is linked where CMake finds it and configured away where it
-# doesn't, as net's C leaves do. The programs use alarm and SIGPIPE, so they
-# are built on POSIX systems alone.
+# and codec, net_common.cpp, the C sources it names, dmutex, and the tree's
+# libraries it names; a library it asks for is linked where CMake finds it
+# and configured away where it doesn't, as net's C leaves do. The programs
+# use alarm and SIGPIPE, so they are built on POSIX systems alone.
 #
 # author(s): Samuel 'teer' Neal-Blim                            date: 2026.11.20
 # =============================================================================
 
 # djinterp_cpp_net_program(NAME <name> SOURCES <tests...> [C <sources...>]
-#                          [CXX <sources...>] [OPENSSL] [CURL] [LIBSSH2])
+#                          [CXX <sources...>] [LIBRARIES <targets...>]
+#                          [OPENSSL] [CURL] [LIBSSH2])
 function(djinterp_cpp_net_program)
-    cmake_parse_arguments(_p "OPENSSL;CURL;LIBSSH2" "NAME" "SOURCES;C;CXX"
-                          ${ARGN})
+    cmake_parse_arguments(_p "OPENSSL;CURL;LIBSSH2" "NAME"
+                          "SOURCES;C;CXX;LIBRARIES" ${ARGN})
 
     if (WIN32)
         return()
@@ -62,7 +63,8 @@ function(djinterp_cpp_net_program)
             target_compile_definitions(${_t} PRIVATE
                 $<$<COMPILE_LANGUAGE:CXX>:D_CFG_ENV_ISO_STRICT=1>)
         endif()
-        target_link_libraries(${_t} PRIVATE djinterp_c_sync Threads::Threads)
+        target_link_libraries(${_t} PRIVATE djinterp_c_sync Threads::Threads
+                                            ${_p_LIBRARIES})
 
         # each library where CMake finds it, and configured away where it
         # doesn't, so headers CMake didn't find aren't used either

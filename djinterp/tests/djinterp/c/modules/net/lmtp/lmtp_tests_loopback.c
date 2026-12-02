@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/modules/net/lmtp/lmtp_tests_loopback.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 // POSIX.1-2008 for dmutex.h's threads under a strict C compiler; the
 // feature-test macro must precede every include, so it sits ahead of the
@@ -29,6 +29,8 @@
 #include "../../../../../../inc/djinterp/c/modules/net/tcp/tcp.h"          // TCP
 #include "../../../../../../inc/djinterp/env/net/tcp/env_tcp.h"            // D_ENV_TCP_HAS_UNIX
 #include "../../../../../../inc/djinterp/c/sync/dmutex.h"  // threads
+#include "../../../../../../inc/djinterp/c/filesys/file_dir.h"   // d_dir_entry_path
+#include "../../../../../../inc/djinterp/c/filesys/file_temp.h"  // d_dir_temp
 
 
 // dj_tests_lmtp_server
@@ -317,8 +319,9 @@ bool d_tests_lmtp_loopback_tcp(
 
 /*
 d_tests_lmtp_socket_path
-  A path for a unix-domain socket under TMPDIR, or /tmp, made unlikely to be
-another run's by the time and the clock; false when it does not fit.
+  A path for a unix-domain socket in the directory c/filesys gives for
+temporary files, made unlikely to be another run's by the time and the
+clock; false when it does not fit, or in a socket's 100 bytes.
 */
 static
 bool d_tests_lmtp_socket_path(
@@ -326,25 +329,23 @@ bool d_tests_lmtp_socket_path(
     size_t _capacity
 )
 {
-    char       base[160] = { 0 };
-    const int  written   = (d_tests_lmtp_setting("TMPDIR",
-                                                 base,
-                                                 sizeof(base)))
-                           ? snprintf(_out,
-                                      _capacity,
-                                      "%s/d_lmtp_%lx_%lx.sock",
-                                      base,
-                                      (unsigned long)time(NULL),
-                                      (unsigned long)clock())
-                           : snprintf(_out,
-                                      _capacity,
-                                      "/tmp/d_lmtp_%lx_%lx.sock",
-                                      (unsigned long)time(NULL),
-                                      (unsigned long)clock());
+    char name[48] = { 0 };
+    char base[160] = { 0 };
 
-    return ( (written > 0) &&
-             ((size_t)written < _capacity) &&
-             ((size_t)written < 100u) );
+    (void)snprintf(name,
+                   sizeof(name),
+                   "d_lmtp_%lx_%lx.sock",
+                   (unsigned long)time(NULL),
+                   (unsigned long)clock());
+
+    // the temporary directory, then the name in it
+    return ( (d_dir_temp(base,
+                         sizeof(base)) != NULL)      &&
+             (d_dir_entry_path(_out,
+                               _capacity,
+                               base,
+                               name) != NULL)        &&
+             (strlen(_out) < 100u) );
 }
 
 /*

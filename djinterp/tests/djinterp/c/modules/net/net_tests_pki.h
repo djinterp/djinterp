@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/modules/net/net_tests_pki.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_NET_TESTS_PKI_H
@@ -45,8 +45,9 @@ struct dj_tests_net_pki
     char rogue_key[320];
 };
 
-// the PKI - made in a fresh directory under TMPDIR, and removed with it;
-// making reports false, leaving nothing behind, on any failure
+// the PKI - made in a fresh directory in the one c/filesys gives for
+// temporary files, and removed with it; making reports false, leaving
+// nothing behind, on any failure
 bool d_tests_net_pki_make(
     struct dj_tests_net_pki* _pki
 );

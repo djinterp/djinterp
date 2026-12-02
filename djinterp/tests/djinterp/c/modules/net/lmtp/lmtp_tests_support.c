@@ -9,13 +9,15 @@
 * path:      /tests/djinterp/c/modules/net/lmtp/lmtp_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 #include "./lmtp_tests.h"  // the suite
 // std
 #include <stdbool.h>  // bool
-#include <stdlib.h>   // getenv, free
+#include <stddef.h>   // size_t
 #include <string.h>   // memcpy, memset, strlen, strncmp, strstr
+// djinterp
+#include "../../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy
 
 
 /*
@@ -208,8 +210,7 @@ void d_tests_lmtp_handler(
 
 /*
 d_tests_lmtp_setting
-  Through _dupenv_s under MSVC, which deprecates getenv, and getenv
-elsewhere.
+  Through dstdlib.h's d_getenv_copy, the same on every platform.
 */
 bool d_tests_lmtp_setting(
     const char* _name,
@@ -217,43 +218,12 @@ bool d_tests_lmtp_setting(
     size_t      _capacity
 )
 {
-#if defined(_MSC_VER)
-    char*  value  = NULL;
-    size_t size   = 0u;
-    bool   stored = false;
-
-    // a copy the runtime allocates, freed after
-    if ( (_dupenv_s(&value,
-                    &size,
-                    _name) == 0) &&
-         (value != NULL)         &&
-         (value[0] != '\0')      &&
-         (strlen(value) < _capacity) )
-    {
-        memcpy(_out,
-               value,
-               strlen(value) + 1u);
-        stored = true;
-    }
-
-    free(value);
-
-    return stored;
-#else
-    const char* const value = getenv(_name);
+    size_t length = 0u;
 
     // set, not empty, and one that fits
-    if ( (!value)               ||
-         (value[0] == '\0')     ||
-         (strlen(value) >= _capacity) )
-    {
-        return false;
-    }
-
-    memcpy(_out,
-           value,
-           strlen(value) + 1u);
-
-    return true;
-#endif  // _MSC_VER
+    return ( (d_getenv_copy(_name,
+                            _out,
+                            _capacity,
+                            &length) == 0) &&
+             (length != 0u) );
 }

@@ -29,19 +29,14 @@
 // std
 #include <cstddef>  // std::size_t
 #include <cstdio>   // std::printf, std::snprintf
-#include <cstdlib>  // std::free, std::getenv
 #include <cstring>  // std::memcpy
 #include <ctime>    // std::time, std::clock
 #include <string>   // std::string
 #include <vector>   // std::vector
-#if defined(_WIN32)
-    // windows
-    #include <io.h>      // _access
-#else
-    // posix
-    #include <unistd.h>  // access
-#endif  // _WIN32
 // djinterp
+#include "../../../../../../inc/djinterp/c/filesys/file_dir.h"   // d_dir_entry_path
+#include "../../../../../../inc/djinterp/c/filesys/file_stat.h"  // d_file_exists
+#include "../../../../../../inc/djinterp/c/filesys/file_temp.h"  // d_dir_temp
 #include "../../../../../../inc/djinterp/c/sync/dmutex.h"        // d_thread_create
 #include "../../../../../../inc/djinterp/env/net/tcp/env_tcp.h"  // D_ENV_TCP_HAS_UNIX
 #if (D_MOVE_ENABLED == 1)
@@ -407,39 +402,6 @@ NS_INTERNAL
                       _message);
     }
 
-    // setting
-    //   function: an environment variable's value, or empty; MSVC's
-    // runtime is asked through _dupenv_s, which /sdl accepts.
-    static
-    std::string setting(
-        const char* _name
-    )
-    {
-#if defined(_MSC_VER)
-        char*       value  = D_NULLPTR;
-        std::size_t length = 0u;
-        std::string result;
-
-        // a copy of the value, freed here
-        if ( (::_dupenv_s(&value,
-                          &length,
-                          _name) == 0) &&
-             (value) )
-        {
-            result = value;
-        }
-
-        std::free(value);
-
-        return result;
-#else
-        const char* const value = std::getenv(_name);
-
-        return (value) ? std::string(value)
-                       : std::string();
-#endif  // _MSC_VER
-    }
-
     // exists
     //   function: whether a path names anything, a socket included.
     static
@@ -447,36 +409,33 @@ NS_INTERNAL
         const std::string& _path
     )
     {
-#if defined(_WIN32)
-        return (::_access(_path.c_str(),
-                          0) == 0);
-#else
-        return (::access(_path.c_str(),
-                         F_OK) == 0);
-#endif  // _WIN32
+        return (::d_file_exists(_path.c_str()) != 0);
     }
 
     // socket_path
-    //   function: a unix-domain socket's path under TMPDIR, or /tmp, made
-    // unlikely to be another run's; empty when it does not fit.
+    //   function: a unix-domain socket's path in the directory c/filesys
+    // gives for temporary files, made unlikely to be another run's; empty
+    // when it does not fit a socket's address.
     static
     std::string socket_path()
     {
-        const std::string base      = setting("TMPDIR");
-        char              path[104] = { 0 };
-        const int         written   = std::snprintf(
-                                          path,
-                                          sizeof(path),
-                                          "%s/d_lmtp_cpp_%lx_%lx.sock",
-                                          (!base.empty()) ? base.c_str()
-                                                          : "/tmp",
-                                          static_cast<unsigned long>(
-                                              std::time(D_NULLPTR)),
-                                          static_cast<unsigned long>(
-                                              std::clock()));
+        char base[160] = { 0 };
+        char name[48]  = { 0 };
+        char path[104] = { 0 };
 
-        return ( (written > 0) &&
-                 (static_cast<std::size_t>(written) < sizeof(path)) )
+        (void)std::snprintf(name,
+                            sizeof(name),
+                            "d_lmtp_cpp_%lx_%lx.sock",
+                            static_cast<unsigned long>(std::time(D_NULLPTR)),
+                            static_cast<unsigned long>(std::clock()));
+
+        // the temporary directory, then the name in it
+        return ( (::d_dir_temp(base,
+                               sizeof(base)) != D_NULLPTR) &&
+                 (::d_dir_entry_path(path,
+                                     sizeof(path),
+                                     base,
+                                     name) != D_NULLPTR) )
                    ? std::string(path)
                    : std::string();
     }

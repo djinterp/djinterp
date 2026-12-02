@@ -27,9 +27,11 @@
 // std
 #include <cstddef>  // std::size_t
 #include <cstdio>   // std::printf
-#include <cstdlib>  // std::free, std::getenv, std::strtoul
+#include <cstdlib>  // std::free, std::strtoul
 #include <string>   // std::string
 #include <vector>   // std::vector
+// djinterp
+#include "../../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_dup
 
 
 NS_DJINTERP
@@ -84,23 +86,19 @@ NS_INTERNAL
     }
 
     // setting
-    //   function: an environment variable's value, or empty; MSVC's
-    // runtime is asked through _dupenv_s, which /sdl accepts.
+    //   function: an environment variable's value, or empty, through
+    // dstdlib.h's d_getenv_dup, the same on every platform.
     static
     std::string setting(
         const char* _name
     )
     {
-#if defined(_MSC_VER)
-        char*       value  = D_NULLPTR;
-        std::size_t length = 0u;
+        char*       value = D_NULLPTR;
         std::string result;
 
         // a copy of the value, freed here
-        if ( (::_dupenv_s(&value,
-                          &length,
-                          _name) == 0) &&
-             (value) )
+        if (::d_getenv_dup(_name,
+                           &value) == 0)
         {
             result = value;
         }
@@ -108,12 +106,6 @@ NS_INTERNAL
         std::free(value);
 
         return result;
-#else
-        const char* const value = std::getenv(_name);
-
-        return (value) ? std::string(value)
-                       : std::string();
-#endif  // _MSC_VER
     }
 
 NS_END  // internal

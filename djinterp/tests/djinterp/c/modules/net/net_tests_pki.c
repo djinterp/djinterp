@@ -8,39 +8,28 @@
 * certificate from a second CA that the tests never trust. Each valid one is
 * good from a day ago to a week ahead, so nothing in a suite expires, and
 * nothing private is kept in the tree. The files go to a fresh directory
-* under TMPDIR, or /tmp - on Windows, under the system's temporary
-* directory - and leave with it. OpenSSL writes them itself, through a BIO,
-* so no C runtime's FILE crosses into its library. The TLS, STARTTLS and
-* SMTP suites share it; it began as STARTTLS's own.
+* in the one c/filesys gives for temporary files, and leave with it.
+* OpenSSL writes them itself, through a BIO, so no C runtime's FILE crosses
+* into its library. The TLS, STARTTLS and SMTP suites share it; it began as
+* STARTTLS's own.
 *
 *
 * path:      /tests/djinterp/c/modules/net/net_tests_pki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.11.27
 *******************************************************************************/
-// POSIX.1-2008 (mkdtemp) under a strict C compiler; a feature-test macro
-// must precede every include, so it sits ahead of the corresponding header
-#ifndef _POSIX_C_SOURCE
-    #define _POSIX_C_SOURCE 200809L
-#endif  // _POSIX_C_SOURCE
-
 #include "./net_tests_pki.h"  // corresponding header
 // std
+#include <errno.h>    // errno, EEXIST
 #include <stdbool.h>  // bool
-#include <stdio.h>    // remove, snprintf
-#include <stdlib.h>   // getenv, mkdtemp
+#include <stddef.h>   // size_t
 #include <string.h>   // memset
-#if defined(_WIN32)
-    // windows, 64-bit Windows among it: _WIN32 is defined there too
-    #ifndef WIN32_LEAN_AND_MEAN
-        #define WIN32_LEAN_AND_MEAN
-    #endif  // WIN32_LEAN_AND_MEAN
-    #include <windows.h>  // CreateDirectoryA, GetTempPathA, RemoveDirectoryA
-#else
-    // posix
-    #include <unistd.h>  // rmdir
-#endif  // _WIN32
+// djinterp
+#include "../../../../../inc/djinterp/c/filesys/file_desc.h"  // d_file_close_fd
+#include "../../../../../inc/djinterp/c/filesys/file_dir.h"   // d_dir_create, d_dir_entry_path, d_dir_remove_all
+#include "../../../../../inc/djinterp/c/filesys/file_ops.h"   // d_file_remove
+#include "../../../../../inc/djinterp/c/filesys/file_temp.h"  // d_dir_temp, d_file_temp_create
 
 
 #if (D_ENV_TLS_HAS_OPENSSL == 1)
@@ -270,7 +259,8 @@ X509* d_tests_net_pki_certificate(
 
 /*
 d_tests_net_pki_path
-  `_directory`/`_file` into `_out`; false if it does not fit.
+  `_file` in `_directory`, with the running platform's separator, into
+`_out`; false if it does not fit.
 */
 static
 bool d_tests_net_pki_path(
@@ -280,14 +270,10 @@ bool d_tests_net_pki_path(
     const char* _file
 )
 {
-    const int written = snprintf(_out,
-                                 _capacity,
-                                 "%s/%s",
-                                 _directory,
-                                 _file);
-
-    return ( (written > 0) &&
-             ((size_t)written < _capacity) );
+    return (d_dir_entry_path(_out,
+                             _capacity,
+                             _directory,
+                             _file) != NULL);
 }
 
 /*
@@ -560,10 +546,12 @@ bool d_tests_net_pki_paths(
 
 /*
 d_tests_net_pki_directory
-  A fresh directory for the files, its path into `_out`: on POSIX,
-mkdtemp's under TMPDIR, or /tmp; on Windows, one named for the process and
-a count under the system's temporary directory, the first such name not
-taken.
+  A fresh directory for the files, its path into `_out`, in the one
+c/filesys gives for temporary files. d_file_temp_create claims a name no
+file has; the file is let go, and the name made a directory at once, on
+POSIX for its owner alone. Should anything take the name in between, the
+directory's creation fails with EEXIST, since it never follows a link, and
+another name is claimed.
 */
 static
 bool d_tests_net_pki_directory(
@@ -571,71 +559,55 @@ bool d_tests_net_pki_directory(
     size_t _capacity
 )
 {
-#if defined(_WIN32)
-    char        base[MAX_PATH + 1];
-    const DWORD length = GetTempPathA((DWORD)sizeof(base),
-                                      base);
+    char base[256];
 
-    // the temporary directory, which the system gives with a separator
-    if ( (length == 0u) ||
-         (length >= sizeof(base)) )
+    // the directory temporary files go in
+    if (d_dir_temp(base,
+                   sizeof(base)) == NULL)
     {
         return false;
     }
 
-    if ( (base[length - 1u] == '\\') ||
-         (base[length - 1u] == '/') )
+    // a name no file has, made this run's directory
+    for (unsigned attempt = 0u; attempt < 100u; ++attempt)
     {
-        base[length - 1u] = '\0';
-    }
-
-    // the first name not taken
-    for (unsigned attempt = 0u; attempt < 1000u; ++attempt)
-    {
-        char name[64];
-
-        (void)snprintf(name,
-                       sizeof(name),
-                       "d_net_pki_%lu_%u",
-                       (unsigned long)GetCurrentProcessId(),
-                       attempt);
+        int descriptor = -1;
 
         if (!d_tests_net_pki_path(_out,
                                   _capacity,
                                   base,
-                                  name))
+                                  "d_net_pki_XXXXXX"))
         {
             return false;
         }
 
-        if (CreateDirectoryA(_out,
-                             NULL))
+        descriptor = d_file_temp_create(_out);
+
+        if (descriptor < 0)
+        {
+            return false;
+        }
+
+        (void)d_file_close_fd(descriptor);
+
+        if (d_file_remove(_out) != 0)
+        {
+            return false;
+        }
+
+        if (d_dir_create(_out,
+                         S_IRWXU) == 0)
         {
             return true;
         }
 
-        if (GetLastError() != ERROR_ALREADY_EXISTS)
+        if (errno != EEXIST)
         {
             return false;
         }
     }
 
     return false;
-#else
-    const char* base = getenv("TMPDIR");
-
-    if ( (!base) ||
-         (base[0] == '\0') )
-    {
-        base = "/tmp";
-    }
-
-    return ( (d_tests_net_pki_path(_out,
-                                   _capacity,
-                                   base,
-                                   "d_net_pki_XXXXXX")) &&
-             (mkdtemp(_out) != NULL) );
-#endif  // _WIN32
 }
 
 /*
@@ -726,45 +698,18 @@ bool d_tests_net_pki_make(
 
 /*
 d_tests_net_pki_remove
-  Removes each file that was named, then the directory. Files that were
-never written are simply not there to remove.
+  Removes the directory and everything in it, following no link: the files
+that were written, and nothing else, since nothing else was made there.
 */
 void d_tests_net_pki_remove(
     const struct dj_tests_net_pki* _pki
 )
 {
-    const char* const files[] =
+    // nothing made, nothing to remove
+    if (_pki->directory[0] != '\0')
     {
-        _pki->ca,
-        _pki->server_cert,
-        _pki->server_key,
-        _pki->client_cert,
-        _pki->client_key,
-        _pki->expired_cert,
-        _pki->expired_key,
-        _pki->rogue_cert,
-        _pki->rogue_key
-    };
-
-    if (_pki->directory[0] == '\0')
-    {
-        return;
+        (void)d_dir_remove_all(_pki->directory);
     }
-
-    // every file, then the directory that held them
-    for (size_t i = 0; i < (sizeof(files) / sizeof(files[0])); ++i)
-    {
-        if (files[i][0] != '\0')
-        {
-            (void)remove(files[i]);
-        }
-    }
-
-#if defined(_WIN32)
-    (void)RemoveDirectoryA(_pki->directory);
-#else
-    (void)rmdir(_pki->directory);
-#endif  // _WIN32
 
     return;
 }

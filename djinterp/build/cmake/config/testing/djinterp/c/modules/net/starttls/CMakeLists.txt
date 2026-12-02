@@ -49,6 +49,8 @@ djinterp_add_test_executable(c_net_starttls_tests
         ${_core} "${_dtest}"
     INCLUDES  "${_tests_dir}/starttls")
 target_link_libraries(c_net_starttls_tests PRIVATE Threads::Threads)
+# net_tests_pki.c makes and removes its directory through c/filesys
+target_link_libraries(c_net_starttls_tests PRIVATE djinterp_c_filesys)
 if (OpenSSL_FOUND)
     target_link_libraries(c_net_starttls_tests PRIVATE
                           OpenSSL::SSL OpenSSL::Crypto)

@@ -29,4 +29,7 @@ djinterp_cpp_net_program(NAME smtp OPENSSL
         "${_net}/tcp/tcp.c"
         "${_c_tests}/net_tests_pki.c"
     CXX
-        "${DJINTERP_SRC_ROOT}/djinterp/cpp/modules/net/smtp/smtp.cpp")
+        "${DJINTERP_SRC_ROOT}/djinterp/cpp/modules/net/smtp/smtp.cpp"
+    LIBRARIES
+        # net_tests_pki.c's directory, made and removed through c/filesys
+        djinterp_c_filesys)

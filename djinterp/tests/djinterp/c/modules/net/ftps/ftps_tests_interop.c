@@ -24,16 +24,17 @@
 * path:      /tests/djinterp/c/modules/net/ftps/ftps_tests_interop.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 #include "./ftps_tests.h"  // the suite
 // std
 #include <stdbool.h>  // bool, true, false
 #include <stddef.h>   // size_t
 #include <stdio.h>    // snprintf
-#include <stdlib.h>   // getenv, atoi, strtoul
+#include <stdlib.h>   // atoi, strtoul
 #include <string.h>   // memcpy, memcmp, strstr
 // djinterp
+#include "../../../../../../inc/djinterp/c/dstdlib.h"                      // d_getenv_copy
 #include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp.h"          // d_ftp_client_*
 #include "../../../../../../inc/djinterp/c/modules/net/ftps/ftps.h"        // d_ftps_client_*
 #include "../../../../../../inc/djinterp/c/modules/net/tls/tls.h"          // dj_tls_context
@@ -49,6 +50,12 @@ static struct dj_test_suite* g_suite = NULL;
 //   variable: how many of this file's checks have failed, so its section can
 // say whether its tests passed.
 static size_t g_failed = 0u;
+
+// g_user, g_password
+//   variable: FTP_TEST_USER's and FTP_TEST_PASSWORD's values, copied out of
+// the environment for the options that point at them.
+static char g_user[128];
+static char g_password[128];
 
 /*
 d_tests_ftps_interop_held
@@ -145,15 +152,29 @@ source_mem(
     return D_FTP_OK;
 }
 
+/*
+env
+  A variable's value, copied into `_buffer`, or `_fallback` when it is not
+set, is empty, or does not fit.
+*/
 static
 const char* env(
     const char* _name,
+    char*       _buffer,
+    size_t      _size,
     const char* _fallback
 )
 {
-    const char* value = getenv(_name);
+    size_t length = 0u;
 
-    return (value && *value) ? value : _fallback;
+    // set, not empty, and whole
+    return ( (d_getenv_copy(_name,
+                            _buffer,
+                            _size,
+                            &length) == 0) &&
+             (length != 0u) )
+               ? _buffer
+               : _fallback;
 }
 
 static void
@@ -341,8 +362,12 @@ options(
 {
     d_ftp_options_init(_o);
     _o->user               = env("FTP_TEST_USER",
+                                 g_user,
+                                 sizeof g_user,
                                  "ftpuser");
     _o->password           = env("FTP_TEST_PASSWORD",
+                                 g_password,
+                                 sizeof g_password,
                                  "");
     _o->security           = _security;
     _o->data_mode          = _mode;
@@ -597,7 +622,11 @@ bool d_tests_ftps_interop(
     struct dj_test_suite* _suite
 )
 {
-    const char*  port_text = getenv("FTP_TEST_PORT");
+    char         port_buffer[16];  // filled before it is read
+    const char*  port_text = env("FTP_TEST_PORT",
+                                 port_buffer,
+                                 sizeof port_buffer,
+                                 NULL);
     const size_t before    = g_failed;
 
     g_suite = _suite;
@@ -616,17 +645,33 @@ bool d_tests_ftps_interop(
         return true;
     }
 
+    char           implicit_buffer[16];  // filled before it is read
+    char           reuse_buffer[16];  // filled before it is read
+    char           address_buffer[64];  // filled before it is read
+    char           tls_host_buffer[256];  // filled before it is read
+    char           ca_buffer[512];  // filled before it is read
     const uint16_t port = (uint16_t)atoi(port_text);
     const uint16_t implicit =
         (uint16_t)atoi(env("FTP_TEST_IMPLICIT_PORT",
+                           implicit_buffer,
+                           sizeof implicit_buffer,
                            "0"));
     const uint16_t reuse    = (uint16_t)atoi(env("FTP_TEST_REUSE_PORT",
+                                                 reuse_buffer,
+                                                 sizeof reuse_buffer,
                                                  "0"));
     const char*    address  = env("FTP_TEST_ADDRESS",
+                                  address_buffer,
+                                  sizeof address_buffer,
                                   "127.0.0.1");
     const char*    tls_host = env("FTP_TEST_TLS_HOST",
+                                  tls_host_buffer,
+                                  sizeof tls_host_buffer,
                                   "localhost");
-    const char*    ca       = getenv("FTP_TEST_CA");
+    const char*    ca       = env("FTP_TEST_CA",
+                                  ca_buffer,
+                                  sizeof ca_buffer,
+                                  NULL);
 
     for (size_t i = 0; i < sizeof g_body; i++)
     {

@@ -21,17 +21,19 @@
 * path:      /src/djinterp/c/modules/net/tls/tls_openssl.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/c/modules/net/tls/tls_openssl.h"  // corresponding header
 // std
+#include <errno.h>    // ERANGE
 #include <limits.h>   // INT_MAX
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t, NULL
-#include <stdlib.h>   // calloc, malloc, free, getenv
+#include <stdlib.h>   // calloc, malloc, free
 #include <string.h>   // memcpy, strlen
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"              // framework root
+#include "../../../../../../inc/djinterp/c/dstdlib.h"               // d_getenv_copy
 #include "../../../../../../inc/djinterp/config/c/modules/net/tls/cfg_tls.h"  // D_INTERNAL_TLS_*
 #include "../../../../../../inc/djinterp/env/net/ssl/env_ssl.h"     // D_ENV_SSL_*
 #include "../../../../../../inc/djinterp/env/net/tls/env_tls.h"     // D_ENV_TLS_*
@@ -690,6 +692,22 @@ void d_internal_tls_openssl_load_platform(
 #endif  // D_ENV_SSL_TRUST_STORE
 
 /*
+d_internal_tls_openssl_named
+  Whether an environment variable is set and not empty: asked with no
+buffer, a variable that is set answers ERANGE and its length.
+*/
+static
+bool d_internal_tls_openssl_named(
+    const char* _name
+)
+{
+    size_t length = 0u;
+
+    return ( (d_getenv_copy(_name, NULL, 0u, &length) == ERANGE) &&
+             (length != 0u) );
+}
+
+/*
 d_internal_tls_openssl_load_system
   Loads the platform's trust anchors in the order tls_openssl.h documents.
 The library's default locations honour SSL_CERT_FILE and SSL_CERT_DIR, so
@@ -701,12 +719,9 @@ void d_internal_tls_openssl_load_system(
     SSL_CTX* _library
 )
 {
-    const char* const file       = getenv("SSL_CERT_FILE");
-    const char* const directory  = getenv("SSL_CERT_DIR");
-    const bool        overridden = ( ( (file != NULL) &&
-                                       (file[0] != '\0') )      ||
-                                     ( (directory != NULL) &&
-                                       (directory[0] != '\0') ) );
+    const bool overridden =
+        ( (d_internal_tls_openssl_named("SSL_CERT_FILE")) ||
+          (d_internal_tls_openssl_named("SSL_CERT_DIR")) );
 
     (void)SSL_CTX_set_default_verify_paths(_library);
 

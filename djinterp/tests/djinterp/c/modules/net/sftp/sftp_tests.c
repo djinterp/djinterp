@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/c/modules/net/sftp/sftp_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 #include "./sftp_tests.h"  // the suite
 // std
@@ -27,7 +27,7 @@
 #include <stdbool.h>  // bool, true, false
 #include <stddef.h>   // size_t
 #include <stdio.h>    // snprintf
-#include <stdlib.h>   // getenv, atoi, malloc, free
+#include <stdlib.h>   // atoi, malloc, free
 #include <string.h>   // memcmp, memcpy, memset, strlen
 // POSIX
 #include <arpa/inet.h>   // htonl
@@ -37,6 +37,7 @@
 #include <sys/socket.h>  // socketpair
 #include <unistd.h>      // read, write, close
 // djinterp
+#include "../../../../../../inc/djinterp/c/dstdlib.h"                   // d_getenv_copy
 #include "../../../../../../inc/djinterp/c/modules/net/net_common.h"  // dj_net_connection
 #include "../../../../../../inc/djinterp/c/modules/net/sftp/sftp.h"   // d_sftp_*
 #include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh.h"     // d_ssh_*
@@ -2618,6 +2619,27 @@ on_real_entry(
 }
 
 /*
+t_setting
+  A variable's value, copied into `_out`; false when it is not set, is
+empty, or does not fit.
+*/
+static
+bool t_setting(
+    const char* _name,
+    char*       _out,
+    size_t      _capacity
+)
+{
+    size_t length = 0u;
+
+    return ( (d_getenv_copy(_name,
+                            _out,
+                            _capacity,
+                            &length) == 0) &&
+             (length != 0u) );
+}
+
+/*
 t_real
   Checks d_sftp_attributes_is_regular, d_sftp_attributes_is_symlink,
 d_sftp_client_close, d_sftp_client_close_file, d_sftp_client_fsync,
@@ -2628,15 +2650,20 @@ check, and no cut leaves both halves whole.
 static
 void t_real(void)
 {
-    const char *port = getenv("SFTP_TEST_PORT"),
-               *user = getenv("SFTP_TEST_USER"), *key = getenv("SFTP_TEST_KEY"),
-               *dir = getenv("SFTP_TEST_DIR"),
-               *kh  = getenv("SFTP_TEST_KNOWN_HOSTS");
-    if (!port || !user || !key || !dir || !kh)
+    char port[16];  // filled before it is read
+    char user[128];  // filled before it is read
+    char key[512];  // filled before it is read
+    char dir[200];  // filled before it is read
+    char kh[512];  // filled before it is read
+    if ( (!t_setting("SFTP_TEST_PORT", port, sizeof port))         ||
+         (!t_setting("SFTP_TEST_USER", user, sizeof user))         ||
+         (!t_setting("SFTP_TEST_KEY", key, sizeof key))            ||
+         (!t_setting("SFTP_TEST_DIR", dir, sizeof dir))            ||
+         (!t_setting("SFTP_TEST_KNOWN_HOSTS", kh, sizeof kh)) )
     {
         (void)d_test_suite_skip(g_suite,
                                 "SFTP_TEST_PORT, _USER, _KEY, _DIR and "
-                                "_KNOWN_HOSTS not all set");
+                                "_KNOWN_HOSTS not all set, or one too long");
 
         return;
     }

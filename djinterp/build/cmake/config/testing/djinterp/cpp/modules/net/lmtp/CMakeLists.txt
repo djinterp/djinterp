@@ -34,7 +34,9 @@ djinterp_cpp_net_program(NAME lmtp OPENSSL
         "${_tests}/lmtp/lmtp_tests.cpp"
         "${_tests}/lmtp/lmtp_tests_main.cpp"
     C   ${_c}
-    CXX ${_cxx})
+    CXX ${_cxx}
+    # the unix-domain socket's path, and its check, through c/filesys
+    LIBRARIES djinterp_c_filesys)
 djinterp_cpp_net_program(NAME lmtp_live OPENSSL
     SOURCES
         "${_tests}/lmtp/lmtp_live_tests.cpp"

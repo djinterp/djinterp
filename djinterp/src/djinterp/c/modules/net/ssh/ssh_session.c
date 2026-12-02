@@ -8,16 +8,18 @@
 * path:      /src/djinterp/c/modules/net/ssh/ssh_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh_session.h"  // corresponding header
 // std
+#include <errno.h>    // ENOMEM
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t, NULL
-#include <stdlib.h>   // malloc, free, getenv
+#include <stdlib.h>   // malloc, free
 #include <string.h>   // memcpy, memset, strchr, strlen
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"               // framework root
+#include "../../../../../../inc/djinterp/c/dstdlib.h"                // d_getenv_dup
 #include "../../../../../../inc/djinterp/config/c/modules/net/ssh/cfg_ssh.h"   // D_INTERNAL_SSH_*
 #include "../../../../../../inc/djinterp/c/modules/net/net_common.h"    // d_net_ascii_lower
 #include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh_engine.h"       // dj_ssh_engine_vtable
@@ -146,14 +148,25 @@ d_ssh_internal_default_known_hosts(
     enum dj_ssh_error* _status
 )
 {
-    const char* const home   = getenv(D_INTERNAL_SSH_HOME_VARIABLE);
     const char* const suffix = "/.ssh/known_hosts";
+    char*             home   = NULL;
 
     *_status = D_SSH_OK;
+
+    // the home directory, copied; no copy for want of memory is an error
+    if (d_getenv_dup(D_INTERNAL_SSH_HOME_VARIABLE,
+                     &home) == ENOMEM)
+    {
+        *_status = D_SSH_ERROR_OUT_OF_MEMORY;
+
+        return NULL;
+    }
 
     if ( (!home) ||
          (home[0] == '\0') )
     {
+        free(home);
+
         return NULL;
     }
 
@@ -163,6 +176,7 @@ d_ssh_internal_default_known_hosts(
 
     if (!path)
     {
+        free(home);
         *_status = D_SSH_ERROR_OUT_OF_MEMORY;
 
         return NULL;
@@ -174,6 +188,7 @@ d_ssh_internal_default_known_hosts(
     memcpy(path + home_length,
            suffix,
            suffix_length + 1);
+    free(home);
 
     return path;
 }

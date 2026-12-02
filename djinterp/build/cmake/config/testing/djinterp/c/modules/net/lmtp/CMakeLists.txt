@@ -61,6 +61,9 @@ djinterp_add_test_executable(c_net_lmtp_live_tests
     INCLUDES  "${_tests_dir}/lmtp")
 set_property(TEST c_net_lmtp_live_tests APPEND PROPERTY LABELS needs-server)
 
+# the loopback's unix-domain socket path, through c/filesys
+target_link_libraries(c_net_lmtp_tests PRIVATE djinterp_c_filesys)
+
 foreach(_t c_net_lmtp_tests c_net_lmtp_live_tests)
     target_link_libraries(${_t} PRIVATE djinterp_c_sync Threads::Threads)
     if (OpenSSL_FOUND)

@@ -18,12 +18,13 @@
 * path:      /tests/djinterp/c/modules/net/curl/curl_tests_version.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.11.27
 *******************************************************************************/
 #include "./curl_tests.h"  // the suite
 // std
-#include <stdlib.h>  // getenv, _dupenv_s, free
-#include <string.h>  // memcmp, memcpy, strcmp, strlen
+#include <string.h>  // memcmp, memcpy, memset, strcmp
+// djinterp
+#include "../../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy
 
 
 // D_TESTS_CURL_TIMEOUT_MS
@@ -44,8 +45,8 @@ struct dj_tests_curl_take
 /*
 d_tests_curl_setting
   An environment variable's value in _out, or false when it is unset, empty
-or longer than _capacity allows: through _dupenv_s under MSVC, which
-deprecates getenv, and getenv elsewhere.
+or longer than _capacity allows: through dstdlib.h's d_getenv_copy, the
+same on every platform.
 */
 static
 bool d_tests_curl_setting(
@@ -54,45 +55,14 @@ bool d_tests_curl_setting(
     size_t      _capacity
 )
 {
-#if defined(_MSC_VER)
-    char*  value  = NULL;
-    size_t size   = 0u;
-    bool   stored = false;
-
-    // a copy the runtime allocates, freed after
-    if ( (_dupenv_s(&value,
-                    &size,
-                    _name) == 0) &&
-         (value != NULL)         &&
-         (value[0] != '\0')      &&
-         (strlen(value) < _capacity) )
-    {
-        memcpy(_out,
-               value,
-               strlen(value) + 1u);
-        stored = true;
-    }
-
-    free(value);
-
-    return stored;
-#else
-    const char* const value = getenv(_name);
+    size_t length = 0u;
 
     // set, not empty, and fitting
-    if ( (value == NULL)          ||
-         (value[0] == '\0')       ||
-         (strlen(value) >= _capacity) )
-    {
-        return false;
-    }
-
-    memcpy(_out,
-           value,
-           strlen(value) + 1u);
-
-    return true;
-#endif  // _MSC_VER
+    return ( (d_getenv_copy(_name,
+                            _out,
+                            _capacity,
+                            &length) == 0) &&
+             (length != 0u) );
 }
 
 /*
