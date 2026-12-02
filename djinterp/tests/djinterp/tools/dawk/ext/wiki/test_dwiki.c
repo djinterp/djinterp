@@ -27,7 +27,7 @@
 * path:      /tests/djinterp/tools/dawk/ext/wiki/test_dwiki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.11.30
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dwiki.h"  // corresponding header
 // std
@@ -779,6 +779,21 @@ void d_tests_markdown(void)
         d_wiki_release(&wiki);
     }
 
+    // comments naming what no marker can: c/text's rule, as the writer's
+    if (d_tests_read(&wiki,
+                     "<!-- dawk:begin a>b -->\nx\n<!-- dawk:end a>b -->\n\n"
+                     "<!-- dawk:begin a--b -->\ny\n"
+                     "<!-- dawk:end a--b -->\n\n"
+                     "<!-- dawk:begin a- -->\nz\n<!-- dawk:end a- -->\n",
+                     D_WIKI_MARKDOWN, "names no marker holds"))
+    {
+        d_tests_count_is(wiki.region_count, 0u,
+                         "`>`, `--` and a `-` last make no region");
+        d_tests_count_is(wiki.problem_count, 0u,
+                         "nor a problem: they are comments");
+        d_wiki_release(&wiki);
+    }
+
     // line endings and the byte-order mark
     if (d_tests_read(&wiki, "\xef\xbb\xbf# A\r\n\r\ntext [[B]]\r\n",
                      D_WIKI_MARKDOWN, "CRLF with a BOM"))
@@ -1422,6 +1437,9 @@ void d_tests_writing_markdown(void)
                        "a region");
     d_tests_check(!d_wiki_write_region(&out, d, "two words", "x"),
                   "a region's name is one word");
+    d_tests_check( (!d_wiki_write_region(&out, d, "a-", "x")) &&
+                   (!d_wiki_write_region(&out, d, "", "x")),
+                   "nor ends in `-`, nor is empty");
     d_wiki_buffer_free(&out);
 
     // links and escaped text read back

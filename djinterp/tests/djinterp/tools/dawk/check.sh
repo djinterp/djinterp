@@ -35,7 +35,7 @@ W="$W ${CFLAGS:-}"
 
 # the interpreter; then each extension's units, in ext/<name>/, which use
 # only the interpreter's and the shared dxml, dzip and dfs, and the library's
-# text edit and text source, c/text's
+# text edit and text source, c/text's, and the wiki c/text's regions too
 E=$S/ext
 TX="src/djinterp/c/text/text_edit.c src/djinterp/c/text/text_source.c"
 # the regular expressions are the library's, c/util/dregex, which dawk uses
@@ -53,7 +53,7 @@ DMSVS="$E/msvs/dmsvs.c $E/msvs/dmsvs_doc.c $S/dxml.c $TX"
 MSVS="$E/msvs/dmsvs.c $E/msvs/dmsvs_doc.c $E/msvs/dhost_sln.c
       $E/msvs/dhost_vcxproj.c $E/msvs/dhost_msvs.c"
 DWIKI="$E/wiki/dwiki.c $E/wiki/dwiki_markdown.c $E/wiki/dwiki_mediawiki.c
-       $E/wiki/dwiki_doc.c"
+       $E/wiki/dwiki_doc.c src/djinterp/c/text/text_region.c"
 WIKI="$DWIKI $E/wiki/dhost_wiki.c"
 DGIT="$E/git/dgit_text.c $E/git/dgit_doc.c $E/git/dgit_file.c
       $E/git/dgit_hash.c $E/git/dgit_inflate.c $E/git/dgit_object.c

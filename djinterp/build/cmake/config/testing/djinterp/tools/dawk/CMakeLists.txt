@@ -52,7 +52,7 @@
 # path:      /build/cmake/config/testing/djinterp/tools/dawk/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-#                                                            revised: 2026.11.20
+#                                                            revised: 2026.11.30
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -260,13 +260,15 @@ djinterp_dawk_flags(djinterp_dawk_checker)
 # the wiki's units - C, at C11, in a library of their own
 #------------------------------------------------------------------------------
 
-# the reader, its two dialects, and the documents over it: no unit of the
-# checker's or of another extension's is among them, nor needed by them
+# the reader, its two dialects, and the documents over it, with c/text's
+# regions, whose markers it reads and writes: no unit of the checker's or of
+# another extension's is among them, nor needed by them
 add_library(djinterp_dawk_wiki STATIC
     "${_ext}/wiki/dwiki.c"
     "${_ext}/wiki/dwiki_markdown.c"
     "${_ext}/wiki/dwiki_mediawiki.c"
-    "${_ext}/wiki/dwiki_doc.c")
+    "${_ext}/wiki/dwiki_doc.c"
+    "${_text}/text_region.c")
 
 djinterp_dawk_flags(djinterp_dawk_wiki)
 

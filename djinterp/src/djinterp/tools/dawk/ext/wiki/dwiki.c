@@ -13,7 +13,7 @@
 * path:      /src/djinterp/tools/dawk/ext/wiki/dwiki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.11.30
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dwiki.h"  // corresponding header
 // std
@@ -21,14 +21,16 @@
 #include <stdlib.h>  // malloc, realloc, free, qsort
 #include <string.h>  // memcpy, memset, strcmp, strlen, strncmp
 // djinterp
+#include "../../../../../../inc/djinterp/c/text/text_region.h"  // markers
 #include "./dwiki_driver.h"  // dj_wiki_driver
 #include "./dwiki_tables.h"  // d_internal_dwiki_entities
 
 
 // D_INTERNAL_BEGIN, D_INTERNAL_END
-//   constant: what a region's markers say, before its name.
-#define D_INTERNAL_BEGIN "dawk:begin"
-#define D_INTERNAL_END   "dawk:end"
+//   constant: what a region's markers say, before its name: c/text's words,
+// which its writer writes.
+#define D_INTERNAL_BEGIN D_TEXT_REGION_BEGIN
+#define D_INTERNAL_END   D_TEXT_REGION_END
 
 //==============================================================================
 // 1.  TEXT
@@ -1804,7 +1806,9 @@ bool d_internal_make_sections(
 d_internal_marker
   Reads a comment that is a region's marker: "dawk:begin NAME" or
 "dawk:end NAME", alone in the comment.  Gives 1 for a begin, 2 for an end,
-and 0 for a comment that is neither, with the name's place.
+and 0 for a comment that is neither, with the name's place.  The name is
+one c/text's writer could have written, d_text_region_name_ok's rule; a
+comment naming anything else is a comment.
 */
 static
 int d_internal_marker(
@@ -1907,7 +1911,9 @@ int d_internal_marker(
         at++;
     }
 
-    return ( (at == end) && (*_out_length > 0u) ) ? kind : 0;
+    return ( (at == end) &&
+             (d_text_region_name_ok(&text[*_out_name],
+                                    *_out_length)) ) ? kind : 0;
 }
 
 
@@ -2829,34 +2835,33 @@ d_wiki_write_region(
     const char*           _text
 )
 {
-    const char* const text = (_text) ? _text : "";
+    const char* const text   = (_text) ? _text : "";
+    size_t            length = 0u;
+    char*             region = NULL;
 
-    // a name is one word, with nothing a comment cannot hold
+    // a dialect, and a name: c/text's rule, which the reader keeps too
     if ( (!d_wiki_driver_of(_dialect)) ||
          (!_name) ||
-         (_name[0] == '\0') ||
-         (strpbrk(_name, " \t\r\n>") != NULL) ||
-         (strstr(_name, "--") != NULL) ||
-         (_name[strlen(_name) - 1u] == '-') )
+         (!d_text_region_name_ok(_name, strlen(_name))) )
     {
         return false;
     }
 
-    (void)d_wiki_buffer_add_text(_out, "<!-- " D_INTERNAL_BEGIN " ");
-    (void)d_wiki_buffer_add_text(_out, _name);
-    (void)d_wiki_buffer_add_text(_out, " -->\n");
-    (void)d_wiki_buffer_add_text(_out, text);
+    // the region as c/text writes it, its end marker on a line of its own
+    region = d_text_region_write(_name, strlen(_name),
+                                 text, strlen(text),
+                                 &length);
 
-    // the end marker on a line of its own
-    if ( (text[0] != '\0') &&
-         (text[strlen(text) - 1u] != '\n') )
+    // the name is good, so no region is no memory: the buffer's failure
+    if (!region)
     {
-        (void)d_wiki_buffer_add_char(_out, '\n');
+        _out->failed = true;
+
+        return false;
     }
 
-    (void)d_wiki_buffer_add_text(_out, "<!-- " D_INTERNAL_END " ");
-    (void)d_wiki_buffer_add_text(_out, _name);
-    (void)d_wiki_buffer_add_text(_out, " -->\n");
+    (void)d_wiki_buffer_add(_out, region, length);
+    free(region);
 
     return !_out->failed;
 }
