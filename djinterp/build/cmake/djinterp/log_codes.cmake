@@ -18,4 +18,7 @@ get_filename_component(_djinterp_log_codes_src
 #     "${_djinterp_log_codes_src}/<module>_codes.c"
 set(DJINTERP_LOG_CODES_SOURCES
     "${_djinterp_log_codes_src}/container_codes.c"
+    "${_djinterp_log_codes_src}/ostream_codes.c"
+    "${_djinterp_log_codes_src}/compress_codes.c"
+    "${_djinterp_log_codes_src}/archive_codes.c"
 )

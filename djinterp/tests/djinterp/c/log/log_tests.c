@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/log/log_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 #include "./log_tests.h"  // corresponding header
@@ -23,7 +23,10 @@
 // djinterp
 #include "../../../../inc/djinterp/c/log/log.h"             // the log
 #include "../../../../inc/djinterp/c/log/log_codes.h"       // below it
+#include "../../../../inc/djinterp/c/log/codes/archive_codes.h"    // a table
+#include "../../../../inc/djinterp/c/log/codes/compress_codes.h"   // a table
 #include "../../../../inc/djinterp/c/log/codes/container_codes.h"  // a table
+#include "../../../../inc/djinterp/c/log/codes/ostream_codes.h"    // a table
 #include "../../../../inc/djinterp/c/event/event_common.h"  // keys
 #include "../../../../inc/djinterp/c/filesys/file_open.h"   // the file
 #include "../../../../inc/djinterp/c/option/option_env.h"   // the reader
@@ -1328,12 +1331,39 @@ d_tests_log_checked(
 }
 
 /*
+d_tests_log_below_compiles
+  Whether a table's templates all compile against their facts.
+*/
+static int
+d_tests_log_below_compiles(
+    const struct dj_log_module* _module
+)
+{
+    const struct dj_log_code* bad = NULL;
+
+    if (d_log_module_check(_module, &bad, NULL) !=
+        (int32_t)D_OSTREAM_TEMPLATE_OK)
+    {
+        printf("      %s: %s does not compile\n", _module->name,
+               ( (bad != NULL) && (bad->name != NULL) ) ? bad->name : "?");
+
+        return 0;
+    }
+
+    return (bad == NULL) ? 1 : 0;
+}
+
+/*
 d_tests_log_below
   Checks the following:
   - the tables below the log register: d_log_codes_add
-  - each one's templates compile: c/container's
+  - each one's templates compile: c/container's, the stream's, compress's
+    and archive's
   - a code is found by its module and the number its enum gives it, sign
     and all; an answer (D_CONTAINER_STATUS_NO) and OK have no row
+  - the stream's codes are dj_ostream_status's numbers; compress's and
+    archive's are dj_pack_status's, the formal and the mechanical alike,
+    each table in its own words for the same status
 */
 static void
 d_tests_log_below(
@@ -1349,6 +1379,10 @@ d_tests_log_below(
                          (int32_t)D_OSTREAM_TEMPLATE_OK);
     D_TEST_CHECK(_suite, bad == NULL);
     D_TEST_CHECK(_suite,
+                 d_tests_log_below_compiles(&d_log_module_ostream) &&
+                 d_tests_log_below_compiles(&d_log_module_compress) &&
+                 d_tests_log_below_compiles(&d_log_module_archive));
+    D_TEST_CHECK(_suite,
                  d_log_code_find("container", 9u,
                                  (int32_t)D_CONTAINER_STATUS_INDEX_RANGE) ==
                      &d_log_code_container_index_range);
@@ -1363,6 +1397,61 @@ d_tests_log_below(
                  d_log_code_find("container", 9u,
                                  (int32_t)D_CONTAINER_STATUS_OK) == NULL);
     D_TEST_CHECK(_suite, d_log_grade_container_empty == D_LOG_GRADE_SOFT);
+
+    // the stream: dj_ostream_status's numbers, OK without a row
+    D_TEST_CHECK(_suite,
+                 (d_log_code_find("ostream", 7u,
+                                  (int32_t)D_OSTREAM_INVALID) ==
+                      &d_log_code_ostream_invalid) &&
+                 (d_log_code_find("ostream", 7u,
+                                  (int32_t)D_OSTREAM_UNSUPPORTED) ==
+                      &d_log_code_ostream_unsupported) &&
+                 (d_log_code_find("ostream", 7u,
+                                  (int32_t)D_OSTREAM_FAILED) ==
+                      &d_log_code_ostream_failed) &&
+                 (d_log_code_find("ostream", 7u,
+                                  (int32_t)D_OSTREAM_CLOSED) ==
+                      &d_log_code_ostream_closed) &&
+                 (d_log_code_find("ostream", 7u,
+                                  (int32_t)D_OSTREAM_OK) == NULL));
+    D_TEST_CHECK(_suite,
+                 (d_log_grade_ostream_failed == D_LOG_GRADE_FAILED) &&
+                 (d_log_grade_ostream_closed == D_LOG_GRADE_REJECTED));
+
+    // compress and archive: dj_pack_status's numbers, both kinds
+    D_TEST_CHECK(_suite,
+                 (d_log_code_find("compress", 8u,
+                                  (int32_t)D_PACK_STATUS_UNAVAILABLE) ==
+                      &d_log_code_compress_unavailable) &&
+                 (d_log_code_find("compress", 8u,
+                                  (int32_t)D_PACK_STATUS_WRONG_PASSWORD) ==
+                      &d_log_code_compress_wrong_password) &&
+                 (d_log_code_find("compress", 8u,
+                                  (int32_t)D_PACK_STATUS_BUFFER_TOO_SMALL) ==
+                      &d_log_code_compress_buffer_too_small) &&
+                 (d_log_code_find("compress", 8u,
+                                  (int32_t)D_PACK_STATUS_BACKEND_ERROR) ==
+                      &d_log_code_compress_backend_error) &&
+                 (d_log_code_find("compress", 8u,
+                                  (int32_t)D_PACK_STATUS_OK) == NULL));
+    D_TEST_CHECK(_suite,
+                 (d_log_code_find("archive", 7u,
+                                  (int32_t)D_PACK_STATUS_CORRUPT_INPUT) ==
+                      &d_log_code_archive_corrupt_input) &&
+                 (d_log_code_find("archive", 7u,
+                                  (int32_t)D_PACK_STATUS_SINK_ERROR) ==
+                      &d_log_code_archive_sink_error) &&
+                 (d_log_code_find("archive", 7u,
+                                  (int32_t)D_PACK_STATUS_OK) == NULL));
+#if D_CFG_LOG_CODES
+    D_TEST_CHECK(_suite, strcmp(d_log_code_archive_corrupt_input.text,
+                                d_log_code_compress_corrupt_input.text) != 0);
+#endif
+    D_TEST_CHECK(_suite,
+                 (d_log_module_compress.count == 10u) &&
+                 (d_log_module_archive.count == 10u) &&
+                 (d_log_module_ostream.count ==
+                  (size_t)D_OSTREAM_STATUS_COUNT - 1u));
 
     return;
 }
