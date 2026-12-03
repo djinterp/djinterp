@@ -137,17 +137,27 @@ struct dj_test_desc_summary_record
     size_t tests_skipped;
     size_t checks;
     size_t checks_failed;
+    size_t tests_not_run;
+    size_t checks_updated;
+    double elapsed_ns;
 };
 
 struct dj_test_desc_options_record
 {
     int         show;
     bool        table;
-    bool        color;
+    int         color;
     void*       stream;
     const char* filter;
     void*       ostream;
     const char* output;
+    bool        timing;
+    int         time_unit;
+    bool        stop_on_failure;
+    size_t      max_failures;
+    size_t      repeat;
+    int         repeat_until;
+    bool        update;
 };
 
 struct dj_test_desc_case_record
@@ -208,6 +218,9 @@ d_desc_of_test_layout_here(
         D_TEST_DESC_ROW(dj_test_summary, summary, tests_skipped),
         D_TEST_DESC_ROW(dj_test_summary, summary, checks),
         D_TEST_DESC_ROW(dj_test_summary, summary, checks_failed),
+        D_TEST_DESC_ROW(dj_test_summary, summary, tests_not_run),
+        D_TEST_DESC_ROW(dj_test_summary, summary, checks_updated),
+        D_TEST_DESC_ROW(dj_test_summary, summary, elapsed_ns),
         D_DESC_OF_LAYOUT_SIZE(dj_test_suite_options,
                               dj_test_desc_options_record),
         D_TEST_DESC_ROW(dj_test_suite_options, options, show),
@@ -217,6 +230,13 @@ d_desc_of_test_layout_here(
         D_TEST_DESC_ROW(dj_test_suite_options, options, filter),
         D_TEST_DESC_ROW(dj_test_suite_options, options, ostream),
         D_TEST_DESC_ROW(dj_test_suite_options, options, output),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, timing),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, time_unit),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, stop_on_failure),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, max_failures),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, repeat),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, repeat_until),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, update),
         D_DESC_OF_LAYOUT_SIZE(dj_test_case_spec, dj_test_desc_case_record),
         D_TEST_DESC_ROW(dj_test_case_spec, case, name),
         D_TEST_DESC_ROW(dj_test_case_spec, case, descriptor),
