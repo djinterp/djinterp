@@ -18,8 +18,10 @@
 # lowest and the highest. Each run is given the probes' directory. A level
 # the compiler cannot select is left out, and said so; so is the C++ suite
 # when there is no C++ compiler, and the sweep when the linker cannot wrap.
-#   Every suite runs on DTest's C face (modules/test/c/test_suite.h), its one
-# source compiled with each run's suites. Each run in the default
+#   Every suite runs on DTest's C face (modules/test/c/test_suite.h), its
+# source and the stream it writes its report to (ostream.c, ostream_format.c
+# and the memory sources beneath them) compiled with each run's suites, as
+# the kit's leaf lists them. Each run in the default
 # configuration must report as many tests passed as expected_sections.txt
 # gives its build, and none failed or skipped: a section that silently
 # stopped being compiled is a failure, not a smaller pass.
@@ -56,7 +58,7 @@
 # path:      /build/cmake/config/testing/djinterp/tools/cli/run_cli_tests.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-#                                                            revised: 2026.11.30
+#                                                            revised: 2026.12.02
 #*******************************************************************************
 set -uo pipefail
 export LC_ALL=C
@@ -165,7 +167,13 @@ LIB_SOURCES=( "${ROOT}"/src/djinterp/modules/parse/c/cli/arg_parser/*.c
               "${ROOT}"/src/djinterp/c/filesys/file_*.c )
 
 TESTS="${ROOT}/tests/djinterp/tools/cli"
-DTEST="${ROOT}/src/djinterp/modules/test/c/test_suite.c"
+# DTest's C face, and the stream it writes its report to, as the kit's leaf
+# lists them
+DTEST=( "${ROOT}/src/djinterp/modules/test/c/test_suite.c"
+        "${ROOT}/src/djinterp/c/util/ostream/ostream.c"
+        "${ROOT}/src/djinterp/c/text/ostream_format.c"
+        "${ROOT}/src/djinterp/c/memory/mem_source.c"
+        "${ROOT}/src/djinterp/c/memory/mem_common.c" )
 PARSER_TESTS="${ROOT}/tests/djinterp/modules/parse/c/cli/arg_parser"
 PROBE="${TESTS}/c/probe/cli_tests_probe.c"
 PROBES=( probe other old abi short idle null none kit )
@@ -178,12 +186,12 @@ C_SUITES=( "${TESTS}/c/cli_tests_support.c"
            "${TESTS}/c/cli_operand_tests.c"
            "${TESTS}/c/cli_plugin_tests.c"
            "${TESTS}/c/cli_settings_tests.c"
-           "${DTEST}"
+           "${DTEST[@]}"
            "${HERE}/cli_c_tests_runner.c" )
 SWEEP=( "${TESTS}/c/cli_sweep_tests.c"
         "${TESTS}/c/cli_tests_support.c"
         "${PARSER_TESTS}/arg_tests_files.c"
-        "${DTEST}"
+        "${DTEST[@]}"
         "${HERE}/cli_c_sweep_runner.c" )
 CXX_SUITES=( "${TESTS}/cli_tests.cpp"
              "${HERE}/cli_cpp_tests_runner.cpp" )
@@ -302,7 +310,7 @@ build_library()
 
     for source in "${TESTS}/c/cli_tests_support.c" \
                   "${PARSER_TESTS}/arg_tests_files.c" \
-                  "${DTEST}"; do
+                  "${DTEST[@]}"; do
         if ! "${CC}" ${floor} "${COMMON[@]}" -c "${source}" \
                 -o "${out}/cxx/$(basename "${source%.c}").o" \
                 2>>"${out}/log"; then
