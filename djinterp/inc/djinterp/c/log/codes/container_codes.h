@@ -14,11 +14,25 @@
 *     const struct dj_log_code* code =
 *         d_log_code_find("container", 9u, (int32_t)d_container_code(s));
 *
+* OPTIONS
+* -------
+*   log.container.level sets the threshold for the containers' codes, over
+* log.level, as for every module's (log.h). The table adds no option of its
+* own.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_LOG_CODES (cfg_log.h) builds the codes' names and templates,
+* or keeps their numbers only. D_CFG_LOG_CODES_BELOW has the log
+* register the table itself, or leaves it to the program, through
+* d_log_codes_add. D_CFG_LOG_MODULES_MAX counts it with every other
+* table.
+*
 *
 * path:      /inc/djinterp/c/log/codes/container_codes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.28
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*

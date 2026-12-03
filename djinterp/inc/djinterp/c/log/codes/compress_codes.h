@@ -13,11 +13,24 @@
 *     const struct dj_log_code* code =
 *         d_log_code_find("compress", 8u, (int32_t)status);
 *
+* OPTIONS
+* -------
+*   log.compress.level sets the threshold for compress's codes, over log.level,
+* as for every module's (log.h). The table adds no option of its own.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_LOG_CODES (cfg_log.h) builds the codes' names and templates,
+* or keeps their numbers only. D_CFG_LOG_CODES_BELOW has the log
+* register the table itself, or leaves it to the program, through
+* d_log_codes_add. D_CFG_LOG_MODULES_MAX counts it with every other
+* table.
+*
 *
 * path:      /inc/djinterp/c/log/codes/compress_codes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
