@@ -18,13 +18,14 @@
 #         API       NET_HTTP3)
 #
 #   A module's name is its place, its parts joined by dots; its manifest's
-# path is the same parts joined by slashes. The first part is a module
-# under c/modules/ or cpp/modules/ (db, net, parse, ...), which needs no
-# manifest. Each part is lower case: a letter, then letters, digits or _.
+# path is the same parts joined by slashes. The first part is a module,
+# a folder under modules/ (db, net, parse, ...), which needs no manifest.
+# Each part is lower case: a letter, then letters, digits or _.
 #
-#   Its folders follow from its name: <language>/modules/<its parts as a
-# path>, for c and cpp, under inc/djinterp, src/djinterp, tests/djinterp,
-# the testing tree (build/cmake/config/testing/djinterp) and docs/djinterp.
+#   Its folders follow from its name: modules/<its first part>/<language>/
+# <its other parts as a path>, for c and cpp, under inc/djinterp,
+# src/djinterp, tests/djinterp, the testing tree
+# (build/cmake/config/testing/djinterp) and docs/djinterp.
 # net.http.http3's are modules/net/c/http/http3 and
 # modules/net/cpp/http/http3. A folder is in the deepest module whose
 # folder holds it; at least one of a module's folders must exist.
@@ -77,27 +78,31 @@ set(_DJINTERP_MODULE_FIELDS
 
 
 # djinterp_module_is_top(<out> <name>)
-#   TRUE where <name> is a module under c/modules/ or cpp/modules/.
+#   TRUE where <name> is a module, a folder under modules/.
 function(djinterp_module_is_top _out _name)
     set(_is FALSE)
-    foreach(_language c cpp)
-        if (IS_DIRECTORY
-                "${DJINTERP_INC_ROOT}/djinterp/${_language}/modules/${_name}")
-            set(_is TRUE)
-        endif()
-    endforeach()
+    if (IS_DIRECTORY "${DJINTERP_INC_ROOT}/djinterp/modules/${_name}")
+        set(_is TRUE)
+    endif()
     set(${_out} ${_is} PARENT_SCOPE)
 endfunction()
 
 
 # djinterp_module_folders(<out> <name>)
 #   The folders of a module, relative to a root's djinterp/, that exist
-# under one of the roots: <language>/modules/<parts as a path>.
+# under one of the roots: modules/<first part>/<language>/<other parts as a
+# path>.
 function(djinterp_module_folders _out _name)
-    string(REPLACE "." "/" _path "${_name}")
+    string(REPLACE "." ";" _parts "${_name}")
+    list(GET _parts 0 _top)
+    list(REMOVE_AT _parts 0)
+    string(REPLACE ";" "/" _path "${_parts}")
     set(_folders "")
     foreach(_language c cpp)
-        set(_folder "${_language}/modules/${_path}")
+        set(_folder "modules/${_top}/${_language}")
+        if (_path)
+            set(_folder "${_folder}/${_path}")
+        endif()
         foreach(_root "${DJINTERP_INC_ROOT}/djinterp"
                       "${DJINTERP_SRC_ROOT}/djinterp"
                       "${DJINTERP_TESTS_ROOT}/djinterp"
@@ -149,8 +154,8 @@ function(djinterp_module _name)
     list(GET _parts 0 _top)
     djinterp_module_is_top(_is_top "${_top}")
     if (NOT _is_top)
-        message(FATAL_ERROR "${_say}: ${_top} is not a module under "
-                            "c/modules/ or cpp/modules/")
+        message(FATAL_ERROR "${_say}: ${_top} is not a module, a folder "
+                            "under modules/")
     endif()
 
     list(REMOVE_AT _parts -1)
@@ -187,11 +192,14 @@ function(djinterp_module _name)
 
     djinterp_module_folders(_folders "${_name}")
     if (NOT _folders)
-        string(REPLACE "." "/" _path "${_name}")
+        string(REPLACE "." ";" _parts "${_name}")
+        list(GET _parts 0 _top)
+        list(REMOVE_AT _parts 0)
+        string(REPLACE ";" "/" _path "${_parts}")
         message(FATAL_ERROR "${_say}: ${_name} has no folder: none of "
-                            "c/modules/${_path} or cpp/modules/${_path} "
-                            "is under inc/, src/, tests/ or the testing "
-                            "tree")
+                            "modules/${_top}/c/${_path} or "
+                            "modules/${_top}/cpp/${_path} is under inc/, "
+                            "src/, tests/ or the testing tree")
     endif()
 
     foreach(_file IN ITEMS ${_m_CONFIG} ${_m_DOC})
@@ -243,14 +251,14 @@ function(djinterp_module_chain _out _dir)
     get_property(_known GLOBAL PROPERTY DJINTERP_MODULES)
     file(RELATIVE_PATH _leaf "${DJINTERP_CONFIG_ROOT}/testing/djinterp"
          "${_dir}")
-    if (_top AND _known AND _leaf MATCHES "^(c|cpp)/modules/")
+    if (_top AND _known AND _leaf MATCHES "^modules/[^/]+/(c|cpp)/")
         string(REPLACE "/" ";" _parts "${_leaf}")
-        list(REMOVE_AT _parts 0 1)
+        list(REMOVE_AT _parts 0 1 2)
         list(LENGTH _parts _count)
         set(_name "${_top}")
-        if (_count GREATER 1)
+        if (_count GREATER 0)
             math(EXPR _last "${_count} - 1")
-            foreach(_i RANGE 1 ${_last})
+            foreach(_i RANGE 0 ${_last})
                 list(GET _parts ${_i} _part)
                 if (NOT "${_name}.${_part}" IN_LIST _known)
                     break()

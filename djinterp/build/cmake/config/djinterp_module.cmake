@@ -427,10 +427,10 @@ endfunction()
 # -----------------------------------------------------------------------------
 # djinterp_test_module
 #   The module a leaf's directory tests, as the banner tag names it: under
-# testing/djinterp/, the first folder below c/ or cpp/ without modules/ or
-# core/, util/ as utility; env and tools/ their own; a leaf for a file of the
-# language folder itself (dstring, dtime, ...) "root". Empty outside
-# testing/djinterp/.
+# testing/djinterp/, a module's folder below modules/ (modules/net/c/http is
+# net's); else the first folder below c/ or cpp/ without core/, util/ as
+# utility; env and tools/ their own; a leaf for a file of the language folder
+# itself (dstring, dtime, ...) "root". Empty outside testing/djinterp/.
 # -----------------------------------------------------------------------------
 function(djinterp_test_module _out_var _dir)
     set(_module "")
@@ -438,12 +438,15 @@ function(djinterp_test_module _out_var _dir)
     if (_leaf AND NOT _leaf MATCHES "^\\.\\.")
         string(REPLACE "/" ";" _parts "${_leaf}")
         list(GET _parts 0 _first)
+        list(LENGTH _parts _count)
         if (_first STREQUAL "tools")
             set(_module "tools")
+        elseif (_first STREQUAL "modules" AND _count GREATER 1)
+            list(GET _parts 1 _module)
         elseif (_first STREQUAL "c" OR _first STREQUAL "cpp")
             list(REMOVE_AT _parts 0)
             foreach(_part IN LISTS _parts)
-                if (NOT _part STREQUAL "modules" AND NOT _part STREQUAL "core")
+                if (NOT _part STREQUAL "core")
                     set(_module "${_part}")
                     break()
                 endif()
@@ -451,8 +454,7 @@ function(djinterp_test_module _out_var _dir)
             if (_module STREQUAL "util")
                 set(_module "utility")
             elseif (_module AND NOT _module STREQUAL "env" AND
-                    NOT IS_DIRECTORY "${DJINTERP_INC_ROOT}/djinterp/${_first}/${_module}" AND
-                    NOT IS_DIRECTORY "${DJINTERP_INC_ROOT}/djinterp/${_first}/modules/${_module}")
+                    NOT IS_DIRECTORY "${DJINTERP_INC_ROOT}/djinterp/${_first}/${_module}")
                 set(_module "root")
             endif()
         endif()

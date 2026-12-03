@@ -233,14 +233,16 @@
 <hr />
 <h2 id="layout">Layout</h2>
 <p>C and C++ live in two trees. Under <code>inc/</code>,
-<code>src/</code> and <code>tests/</code>, every C file
+<code>src/</code> and <code>tests/</code>, every C file of the core
 (<code>.h</code>, <code>.c</code>) is in <code>djinterp/c/</code> and
 every C++ file (<code>.hpp</code>, <code>.cpp</code>) in
-<code>djinterp/cpp/</code>, each tree split into <code>core/</code> and
-<code>modules/</code>. A file's language decides its tree; a module with
-both languages has a folder in each (<code>modules/parse/c/</code> and
-<code>modules/parse/cpp/</code>), and no language folder of its own
-(there is no <code>parse/c/</code>).</p>
+<code>djinterp/cpp/</code>. Each module is one folder,
+<code>djinterp/modules/&lt;module&gt;/</code>, with the two trees inside
+it: a module with both languages has its C in <code>c/</code> and its
+C++ in <code>cpp/</code> (<code>modules/parse/c/</code> and
+<code>modules/parse/cpp/</code>), and its <code>env/</code> and
+<code>config/</code> beside them. A file's language decides its
+tree.</p>
 <table>
 <thead>
 <tr class="header">
@@ -269,9 +271,9 @@ when the unit is C++: what a C header includes instead of C++</td>
 the rest</td>
 </tr>
 <tr class="odd">
-<td><code>c/modules/</code>, <code>cpp/modules/</code></td>
-<td>the modules: jit (C), math (C++), net, parse, parsegen, render
-(C++), test</td>
+<td><code>modules/</code></td>
+<td>the modules, one folder each: db, interp, jit (C), math, net, parse,
+parsegen, render (C++), test, wasm (C)</td>
 </tr>
 <tr class="even">
 <td><code>inc/djinterp/config/</code></td>
@@ -404,7 +406,14 @@ in the C++ tree, <code>cpp/</code>, adds nothing. One in
 <li>Skip the structural folder: the <code>core/</code> or
 <code>modules/</code> right under <code>c/</code> or <code>cpp/</code>
 (or under <code>config/c/</code> or <code>config/cpp/</code>)
-contributes nothing.</li>
+contributes nothing. A module's header derives as it did before the
+modules moved into <code>modules/</code> (2026.12.03): its language
+folder first, then the module, then the folders below its language
+folder, so that <code>modules/parse/cpp/expression/expression.hpp</code>
+is <code>DJINTERP_PARSE_EXPRESSION_HPP</code>, and its
+<code>env/</code> and <code>config/c/</code> derive as
+<code>env/parse/</code> and <code>config/c/modules/parse/</code>
+did.</li>
 <li>Append every remaining folder, in order, then the file's stem.</li>
 <li>Append <code>_H</code> for a <code>.h</code> file, <code>_HPP</code>
 for a <code>.hpp</code> file.</li>

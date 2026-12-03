@@ -34,6 +34,11 @@
 #        DJINTERP_C_TEST_TEST_COMMON_H to DJINTERP_C_TEST_COMMON_H, unless
 #        that is another header's guard, merged or not, when all are kept);
 #        its #define carrying 1, and its #endif naming it
+#     A file in a module's folder (modules/<module>/c/, cpp/, env/ or
+#     config/, under each root, since the module move of 2026.12.03)
+#     derives its tag and its guard from the place it had before the
+#     move (c/modules/<module>/, env/<module>/, ...), so that neither
+#     changed: [c][net], DJINTERP_C_NET_HTTP_HTTP_H
 #     R  an include of djinterp.h or djinterp.hpp whose comment is not
 #        "// framework root" (a source's own header says
 #        "// corresponding header")
@@ -89,7 +94,7 @@
 # path:      /scripts/ci/check_style.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-#                                                            revised: 2026.11.30
+#                                                            revised: 2026.12.02
 #*******************************************************************************
 import argparse
 import collections
@@ -164,10 +169,41 @@ def nested_module(parts):
     return name
 
 
+# the module move (2026.12.03): a module's folder under each root, now and
+# before it, so that a moved file derives the tag and guard it had
+_MODULE_ROOTS = ('inc/djinterp', 'src/djinterp', 'tests/djinterp',
+                 'docs/djinterp', 'build/cmake/config/testing/djinterp')
+_MODULE_FORMS = (('modules/%s/c/', 'c/modules/%s/'),
+                 ('modules/%s/cpp/', 'cpp/modules/%s/'),
+                 ('modules/%s/config/c/', 'config/c/modules/%s/'),
+                 ('modules/%s/config/cpp/', 'config/cpp/modules/%s/'),
+                 ('modules/%s/config/env/', 'config/env/%s/'),
+                 ('modules/%s/env/', 'env/%s/'))
+_DEFAULTS = ('inc/djinterp/modules/test/config/cpp/defaults/',
+             'inc/djinterp/config/cpp/defaults/test/')
+
+
+def unmoved(path):
+    """A path in a module's folder as it was before the module move, and
+    any other path as it is."""
+    if path.startswith(_DEFAULTS[0]):
+        return _DEFAULTS[1] + path[len(_DEFAULTS[0]):]
+    for root in _MODULE_ROOTS:
+        head = root + '/modules/'
+        if not path.startswith(head):
+            continue
+        module = path[len(head):].split('/', 1)[0]
+        for now, then in _MODULE_FORMS:
+            now = root + '/' + now % module
+            if path.startswith(now):
+                return root + '/' + then % module + path[len(now):]
+    return path
+
+
 def path_guard(path):
     """The include guard a header's path derives with every segment kept, or
     None where the path is outside the trees the guides cover."""
-    parts = path.split('/')
+    parts = unmoved(path).split('/')
     stem, extension = os.path.splitext(parts[-1])
 
     if parts[:2] == ['inc', 're_std']:
@@ -274,7 +310,7 @@ def derive_guard(path):
 def derive_tag(path):
     """The banner tag a file's path derives (ruled 2026.11.17), or None where
     the path is outside the trees the rule covers."""
-    parts = path.split('/')
+    parts = unmoved(path).split('/')
     extension = os.path.splitext(parts[-1])[1]
     if extension not in EXTENSIONS:
         return None

@@ -75,7 +75,7 @@ option(DJINTERP_PARSE_LOG_STRICT
 find_package(Threads REQUIRED)
 
 set(_c      "${_root}/src/djinterp/c")
-set(_parse  "${_c}/modules/parse")
+set(_parse  "${_root}/src/djinterp/modules/parse/c")
 set(_tests  "${_root}/tests/djinterp/modules/parse/c/log")
 file(GLOB _core CONFIGURE_DEPENDS "${_parse}/expr/*.c")
 file(GLOB _sections CONFIGURE_DEPENDS "${_tests}/parse_log_tests*.c")
@@ -84,7 +84,7 @@ file(GLOB _sections CONFIGURE_DEPENDS "${_tests}/parse_log_tests*.c")
 if(TARGET djinterp_c_test)
     set(_dtest "")
 else()
-    set(_dtest "${_c}/modules/test/test_suite.c")
+    set(_dtest "${_root}/src/djinterp/modules/test/c/test_suite.c")
 endif()
 
 set(_sources

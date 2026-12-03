@@ -8,14 +8,15 @@
 # core unit compiles at every rung with GCC and Clang, and with MSVC at its
 # levels.
 #   A unit is a library file: each .h and .c of the C tree, and each .hpp and
-# .cpp of the C++ tree, under inc/djinterp/ and src/djinterp/ (the generated
-# tables under c/util/macro/ excepted, and the wasm module's small C library
-# under modules/wasm/c/libc/, whose headers are a wasm32 build's system
-# headers and which check/libc.sh builds), as the upgrade audit counted them;
-# and, in their own groups, the headers of env/, config/ and inc/re_std/, and
-# the tools' units: each .h, .c, .hpp and .cpp under inc/djinterp/tools/ and
-# src/djinterp/tools/ (the CLI kit, dawk, the djinterp program, bitwisedom,
-# ui, vparse).
+# .cpp of the C++ tree, under inc/djinterp/ and src/djinterp/, a module's in
+# its c/ and cpp/ folders under modules/<module>/ (the generated tables under
+# c/util/macro/ excepted, and the wasm module's small C library under
+# modules/wasm/c/libc/, whose headers are a wasm32 build's system headers and
+# which check/libc.sh builds), as the upgrade audit counted them; and, in their
+# own groups, the headers of env/, config/ and inc/re_std/ (a module's env/ and
+# config/ among them), and the tools' units: each .h, .c, .hpp and .cpp under
+# inc/djinterp/tools/ and src/djinterp/tools/ (the CLI kit, dawk, the djinterp
+# program, bitwisedom, ui, vparse).
 # A C header is compiled as C and, for its C++ face, as C++ as well. A header
 # is compiled through a one-line unit that includes it, so it must stand
 # alone. Nothing is linked: each compile checks syntax and meaning only.
@@ -72,7 +73,7 @@
 # path:      /scripts/ci/ladder.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-#                                                            revised: 2026.11.30
+#                                                            revised: 2026.12.02
 #*******************************************************************************
 import argparse
 import collections
@@ -142,19 +143,38 @@ def walk(top, extensions):
     return found
 
 
+def module_files(root, kind, extensions):
+    """The files of every module's folder of one kind (c, cpp, env or
+    config) under a root (inc or src): modules/<module>/<kind>/, since the
+    module move of 2026.12.03."""
+    found = []
+    top = os.path.join(TREE, root, 'djinterp', 'modules')
+    if os.path.isdir(top):
+        for module in sorted(os.listdir(top)):
+            if os.path.isdir(os.path.join(top, module, kind)):
+                found += walk('%s/djinterp/modules/%s/%s' % (root, module,
+                                                             kind),
+                              extensions)
+    return found
+
+
 def all_units(groups):
     """Every unit, as (group, language, path); a C header comes twice."""
     units = []
 
     if 'c' in groups:
         for path in (walk('inc/djinterp/c', ('.h',)) +
-                     walk('src/djinterp/c', ('.c', '.h'))):
+                     walk('src/djinterp/c', ('.c', '.h')) +
+                     module_files('inc', 'c', ('.h',)) +
+                     module_files('src', 'c', ('.c', '.h'))):
             units.append(('c', 'c', path))
             if path.startswith('inc/') and path.endswith('.h'):
                 units.append(('c', 'cpp', path))
     if 'cpp' in groups:
         for path in (walk('inc/djinterp/cpp', ('.hpp',)) +
-                     walk('src/djinterp/cpp', ('.cpp', '.hpp'))):
+                     walk('src/djinterp/cpp', ('.cpp', '.hpp')) +
+                     module_files('inc', 'cpp', ('.hpp',)) +
+                     module_files('src', 'cpp', ('.cpp', '.hpp'))):
             units.append(('cpp', 'cpp', path))
     if 'tools' in groups:
         for path in (walk('inc/djinterp/tools', ('.h', '.hpp')) +
@@ -167,10 +187,14 @@ def all_units(groups):
                        ('config', 'inc/djinterp/config'),
                        ('re_std', 'inc/re_std')):
         if group in groups:
-            for path in walk(top, ('.h',)):
+            mine = (module_files('inc', group, ('.h', '.hpp'))
+                    if group != 're_std' else [])
+            for path in walk(top, ('.h',)) + [p for p in mine
+                                               if p.endswith('.h')]:
                 units.append((group, 'c', path))
                 units.append((group, 'cpp', path))
-            for path in walk(top, ('.hpp',)):
+            for path in walk(top, ('.hpp',)) + [p for p in mine
+                                                if p.endswith('.hpp')]:
                 units.append((group, 'cpp', path))
 
     return units
@@ -441,6 +465,8 @@ def module_of(path):
         return 're_std'
     if len(parts) > 4 and parts[2] == 'tools':
         return 'tools/' + parts[3]
+    if len(parts) > 5 and parts[2] == 'modules':
+        return parts[4] + '/' + parts[3]
     if len(parts) > 3 and parts[2] in ('c', 'cpp'):
         if parts[3] == 'modules' and len(parts) > 5:
             return parts[2] + '/' + parts[4]

@@ -579,7 +579,7 @@ def member(vendor, ret_c, cname, params):
 
 def records(vendor):
     """one record per function of the layer, in its headers' order"""
-    layer = os.path.join(ROOT, 'inc', 'djinterp', 'c', 'modules', 'db',
+    layer = os.path.join(ROOT, 'inc', 'djinterp', 'modules', 'db', 'c',
                          vendor)
     umbrella = open(os.path.join(layer, vendor + '.h'),
                     encoding='utf-8').read()
@@ -649,7 +649,7 @@ def main(argv):
         if vendor not in VENDORS:
             raise SystemExit('unknown vendor: %s' % vendor)
         text = assemble(vendor, records(vendor))
-        face = os.path.join(ROOT, 'inc', 'djinterp', 'cpp', 'modules', 'db',
+        face = os.path.join(ROOT, 'inc', 'djinterp', 'modules', 'db', 'cpp',
                             vendor, vendor + '_face.hpp')
         rel = os.path.relpath(face, ROOT)
         if check:

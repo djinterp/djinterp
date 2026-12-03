@@ -21,7 +21,7 @@ djinterp_add_test_executable(c_db_log_tests
     SOURCES
         "${CMAKE_CURRENT_SOURCE_DIR}/db_log_tests_runner.c"
         "${_tests_dir}/db_log_tests.c"
-        "${_c}/modules/db/db_log.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/db/c/db_log.c"
         "${_c}/log/log.c"
         "${_c}/log/log_writers.c"
         ${DJINTERP_LOG_CODES_SOURCES}

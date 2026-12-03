@@ -302,6 +302,13 @@ Under <code>config/</code>, append <code>CONFIG_</code>, then
 has one.</li>
 <li>Append every remaining folder, in order, without
 <code>modules/</code> and <code>core/</code>.</li>
+<li>A module's header, in its folder under <code>modules/</code>,
+derives as it did before the modules moved there (2026.12.03): its
+language folder first, then the module, then the folders below its
+language folder. <code>modules/test/c/test_common.h</code> derives as
+<code>c/modules/test/test_common.h</code> did, and a module's
+<code>env/</code> and <code>config/c/</code> as <code>env/test/</code>
+and <code>config/c/modules/test/</code> did.</li>
 <li>Append the file's stem.</li>
 <li>Append <code>_H</code> for a <code>.h</code> file, <code>_HPP</code>
 for a <code>.hpp</code> file.</li>

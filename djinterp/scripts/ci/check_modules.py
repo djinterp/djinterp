@@ -12,15 +12,15 @@
 #     and nothing else but comments;
 #   - its name is its path, its parts joined by dots (net/http/http3.cmake
 #     declares net.http.http3), each part lower case, 2 to 4 parts deep;
-#     the first part a module under c/modules/ or cpp/modules/;
+#     the first part a module, a folder under modules/;
 #   - PARENT is the name without its last part, and a nested parent is
 #     declared too; TIER is stable or preview;
 #   - LIBRARY comes with API, and only for a module that REQUIRES an outside
 #     library (ruling 52); no two manifests name one library;
 #   - DEPENDS names modules, top-level, core or declared;
-#   - one of its folders (c/modules/<path> or cpp/modules/<path>) is in
-#     inc/, src/, tests/ or the testing tree, and its CONFIG and DOC, where
-#     given, are in the tree;
+#   - one of its folders (modules/<first part>/c/<the rest as a path>, or
+#     cpp/) is in inc/, src/, tests/ or the testing tree, and its CONFIG
+#     and DOC, where given, are in the tree;
 #   - KNOBS, where given, is a prefix D_CFG_..._, and NAMESPACE is in
 #     djinterp::.
 #   With no manifest, there is nothing to check, and it passes.
@@ -33,7 +33,7 @@
 # path:      /scripts/ci/check_modules.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-#                                                            revised: 2026.11.30
+#                                                            revised: 2026.12.02
 #*******************************************************************************
 import argparse
 import os
@@ -106,10 +106,9 @@ def parse(text):
 
 
 def is_top(tree, name):
-    """Whether name is a module under c/modules/ or cpp/modules/."""
-    return any(os.path.isdir(os.path.join(tree, 'inc', 'djinterp', language,
-                                          'modules', name))
-               for language in ('c', 'cpp'))
+    """Whether name is a module, a folder under modules/."""
+    return os.path.isdir(os.path.join(tree, 'inc', 'djinterp', 'modules',
+                                      name))
 
 
 def is_core(tree, name):
@@ -121,12 +120,12 @@ def is_core(tree, name):
 
 def folders(tree, name):
     """The module's folders that are in one of the trees."""
-    path = name.replace('.', '/')
+    parts = name.split('.')
     roots = ('inc/djinterp', 'src/djinterp', 'tests/djinterp',
              'build/cmake/config/testing/djinterp', 'docs/djinterp')
     found = []
     for language in ('c', 'cpp'):
-        folder = '%s/modules/%s' % (language, path)
+        folder = '/'.join(['modules', parts[0], language] + parts[1:])
         if any(os.path.isdir(os.path.join(tree, root, folder))
                for root in roots):
             found.append(folder)
@@ -172,7 +171,7 @@ def check(tree):
             problem('%s is %d deep; a module nests to depth 4' %
                     (name, len(parts)))
         if not is_top(tree, parts[0]):
-            problem('%s is not a module under c/modules/ or cpp/modules/' %
+            problem('%s is not a module, a folder under modules/' %
                     parts[0])
         parent = '.'.join(parts[:-1])
         given = fields.get('PARENT', [''])[0]
@@ -210,10 +209,11 @@ def check(tree):
                 problem('it DEPENDS on %s, which is neither a module nor '
                         'declared' % module)
         if not folders(tree, name):
-            path = name.replace('.', '/')
-            problem('%s has no folder: none of c/modules/%s or '
-                    'cpp/modules/%s is under inc/, src/, tests/ or the '
-                    'testing tree' % (name, path, path))
+            parts = name.split('.')
+            path = '/'.join(parts[1:])
+            problem('%s has no folder: none of modules/%s/c/%s or '
+                    'modules/%s/cpp/%s is under inc/, src/, tests/ or the '
+                    'testing tree' % (name, parts[0], path, parts[0], path))
         for field in ('CONFIG', 'DOC'):
             for value in fields.get(field, []):
                 if not os.path.isfile(os.path.join(tree, value)):
