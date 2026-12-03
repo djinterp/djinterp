@@ -5,12 +5,31 @@
 *   A record source replaces RS splitting.  The interpreter's main loop asks
 * for the next record and does not care whether the bytes came from a line of
 * a file, a node of a tree, or anything else.  NR is the ordinal either way.
-*   This is the first of the six seams described in dawk.h, lowered onto
-* dj_awk_interp because that is where the record loop lives.  A source yields
+*   It is one of the interpreter's hooks for a host, with host functions
+* (dhost.h), on dj_awk_interp, where the record loop lives.  A source yields
 * bytes rather than values, so every field-splitting invariant is unchanged
 * and a host cannot regress POSIX behaviour by installing one.
 *   Under D_AWK_STRICT_POSIX installation is refused, so the conforming core
 * stays independently verifiable.
+*
+* HOW TO USE
+* ----------
+*     static bool next(void* _user, const char** _text, size_t* _length)
+*     {
+*         ... the next record's bytes, or false when there are none ...
+*     }
+*
+*     struct dj_awk_source source = { list, next, NULL };
+*
+*     d_awk_interp_set_source(run, &source);  // before d_awk_interp_run
+*
+* OPTIONS
+* -------
+*   None.
+*
+* CONFIGURATION
+* -------------
+*   D_AWK_STRICT_POSIX refuses a source, as above.
 *
 *
 * path:      /inc/djinterp/tools/dawk/dsource.h

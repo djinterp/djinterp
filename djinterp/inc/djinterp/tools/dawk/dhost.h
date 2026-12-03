@@ -6,12 +6,30 @@
 * and with parentheses, and a function the program defines itself wins over
 * one of the same name. So a program written for one extension reads as awk,
 * and one that never calls a host function cannot tell whether any is there.
-*   This is the builtin seam of the six dawk.h describes, lowered onto
-* dj_awk_interp as the record source is in dsource.h. Arguments are values and
+*   It is one of the interpreter's hooks for a host, with the record source
+* (dsource.h), on dj_awk_interp, where the calls are. Arguments are values and
 * the result is a value: a host function takes no array and cannot assign to
 * its arguments, so it cannot reach what the program has not handed it.
 *   Under D_AWK_STRICT_POSIX installation is refused, so the conforming core
 * stays independently verifiable.
+*
+* HOW TO USE
+* ----------
+*     static const struct dj_awk_host_function functions[] =
+*     {
+*         { "frob", 1u, 2u, frob }  // as dj_awk_host_function lays it out
+*     };
+*
+*     d_awk_interp_add_functions(run, functions, 1u, user);
+* and a program calls frob(x) or frob(x, y) as it calls its own.
+*
+* OPTIONS
+* -------
+*   None.
+*
+* CONFIGURATION
+* -------------
+*   D_AWK_STRICT_POSIX refuses host functions, as above.
 *
 *
 * path:      /inc/djinterp/tools/dawk/dhost.h
