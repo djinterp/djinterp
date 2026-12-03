@@ -19,9 +19,9 @@
 # the compiler cannot select is left out, and said so; so is the C++ suite
 # when there is no C++ compiler, and the sweep when the linker cannot wrap.
 #   Every suite runs on DTest's C face (modules/test/c/test_suite.h), its
-# source and the stream it writes its report to (ostream.c, ostream_format.c
-# and the memory sources beneath them) compiled with each run's suites, as
-# the kit's leaf lists them. Each run in the default
+# source, the stream it writes its report to (ostream.c, ostream_format.c
+# and the memory sources beneath them) and its timer compiled with each
+# run's suites, as the kit's leaf lists them. Each run in the default
 # configuration must report as many tests passed as expected_sections.txt
 # gives its build, and none failed or skipped: a section that silently
 # stopped being compiled is a failure, not a smaller pass.
@@ -196,13 +196,15 @@ LIB_SOURCES=( "${ROOT}"/src/djinterp/modules/parse/c/cli/arg_parser/*.c
               "${FORMS[@]}" )
 
 TESTS="${ROOT}/tests/djinterp/tools/cli"
-# DTest's C face, and the stream it writes its report to, as the kit's leaf
-# lists them
+# DTest's C face, the stream it writes its report to and the timer that
+# times a test, as the kit's leaf lists them (the forms and filesys it also
+# calls are the kit's own)
 DTEST=( "${ROOT}/src/djinterp/modules/test/c/test_suite.c"
         "${ROOT}/src/djinterp/c/util/ostream/ostream.c"
         "${ROOT}/src/djinterp/c/text/ostream_format.c"
         "${ROOT}/src/djinterp/c/memory/mem_source.c"
-        "${ROOT}/src/djinterp/c/memory/mem_common.c" )
+        "${ROOT}/src/djinterp/c/memory/mem_common.c"
+        "${ROOT}/src/djinterp/c/util/timer/timer.c" )
 PARSER_TESTS="${ROOT}/tests/djinterp/modules/parse/c/cli/arg_parser"
 PROBE="${TESTS}/c/probe/cli_tests_probe.c"
 PROBES=( probe other old abi short idle null none kit )
