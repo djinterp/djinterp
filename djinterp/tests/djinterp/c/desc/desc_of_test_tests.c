@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/desc/desc_of_test_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 #include "./desc_of_tests.h"  // the describers' tests' helpers
@@ -20,6 +20,7 @@
 #include <string.h>  // memset
 // djinterp
 #include "../../../../inc/djinterp/c/desc/of/test_desc.h"  // the describers
+#include "../../../../inc/djinterp/c/util/ostream/ostream.h"  // an ostream
 
 
 //==============================================================================
@@ -136,8 +137,12 @@ d_tests_desc_of_test_summary(
 /*
 d_tests_desc_of_test_options
   Checks the following:
-  - the defaults: every test listed, the table on, stdout, no filter
+  - the defaults: every test listed, the table on, stdout, no filter, no
+    output
   - a filter is the line's; a missing table and stderr are said
+  - where a run writes, by DTest's order: an ostream over the stream; an
+    output by name over both, a file by its path or no report for
+    D_TEST_SUITE_OUTPUT_NONE; the facts stream and output say the same
 */
 static void
 d_tests_desc_of_test_options(
@@ -147,6 +152,9 @@ d_tests_desc_of_test_options(
     struct dj_test_suite_options options;
     struct dj_tests_of_keep      keep;
     char                         text[320];
+    struct dj_ostream            os;
+    struct dj_ostream_fixed      fixed;
+    char                         room[8];
 
     (void)d_test_suite_test(_suite, "a run's options");
     d_test_suite_options_init(&options);
@@ -155,7 +163,8 @@ d_tests_desc_of_test_options(
                          d_tests_of_text(&keep, "show", "tests") &&
                          d_tests_of_flag(&keep, "table", 1u) &&
                          d_tests_of_text(&keep, "filter", NULL) &&
-                         d_tests_of_text(&keep, "stream", "stdout"));
+                         d_tests_of_text(&keep, "stream", "stdout") &&
+                         d_tests_of_text(&keep, "output", NULL));
 #if D_TESTS_OF_FULL_BUILD
     (void)d_tests_of_say(D_DESC_OF(dj_test_suite_options), &options,
                          D_DESC_RING_DETAILED, text, sizeof(text));
@@ -171,9 +180,51 @@ d_tests_desc_of_test_options(
                     D_TESTS_OF_A "test run's options for the tests whose "
                     "path holds desc. It lists every test. It prints no "
                     "results table. It writes to stderr.");
+#endif
+
+    // an ostream wins over the stream; an output by name over both
+    d_test_suite_options_init(&options);
+    (void)d_ostream_init_fixed(&os, &fixed, room, sizeof(room), 1);
+    options.stream  = stderr;
+    options.ostream = &os;
+    D_TESTS_FACT(_suite, (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
+                                           &options, &keep) == 0) &&
+                         d_tests_of_text(&keep, "stream", "ostream") &&
+                         d_tests_of_text(&keep, "output", NULL));
+#if D_TESTS_OF_FULL_BUILD
+    (void)d_tests_of_say(D_DESC_OF(dj_test_suite_options), &options,
+                         D_DESC_RING_DETAILED, text, sizeof(text));
+    D_TESTS_OF_SAYS(_suite, "an ostream", text,
+                    D_TESTS_OF_A "test run's options. It lists every test. "
+                    "It writes to an output stream of the caller's.");
+#endif
+    options.output = "report.txt";
+    D_TESTS_FACT(_suite, (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
+                                           &options, &keep) == 0) &&
+                         d_tests_of_text(&keep, "stream", "file") &&
+                         d_tests_of_text(&keep, "output", "report.txt"));
+#if D_TESTS_OF_FULL_BUILD
+    (void)d_tests_of_say(D_DESC_OF(dj_test_suite_options), &options,
+                         D_DESC_RING_DETAILED, text, sizeof(text));
+    D_TESTS_OF_SAYS(_suite, "a file by its path", text,
+                    D_TESTS_OF_A "test run's options. It lists every test. "
+                    "It writes to the file report.txt.");
+#endif
+    options.output = D_TEST_SUITE_OUTPUT_NONE;
+    D_TESTS_FACT(_suite, (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
+                                           &options, &keep) == 0) &&
+                         d_tests_of_text(&keep, "stream", "none") &&
+                         d_tests_of_text(&keep, "output", NULL));
+#if D_TESTS_OF_FULL_BUILD
+    (void)d_tests_of_say(D_DESC_OF(dj_test_suite_options), &options,
+                         D_DESC_RING_DETAILED, text, sizeof(text));
+    D_TESTS_OF_SAYS(_suite, "no report", text,
+                    D_TESTS_OF_A "test run's options. It lists every test. "
+                    "It writes no report.");
 #else
     (void)text;
 #endif
+    (void)d_ostream_close(&os);
 
     return;
 }

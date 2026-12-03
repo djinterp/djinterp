@@ -12,10 +12,13 @@
 * path:      /src/djinterp/c/desc/of/test_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/c/desc/of/test_desc.h"  // header
+
+// std
+#include <string.h>  // strcmp
 
 #if D_INTERNAL_DESC_OF_TEST
 
@@ -241,6 +244,7 @@ const struct dj_desc_type d_desc_type_dj_test_summary =
 #define D_TEST_DESC_OPT_COLOR             2u
 #define D_TEST_DESC_OPT_FILTER            3u
 #define D_TEST_DESC_OPT_STREAM            4u
+#define D_TEST_DESC_OPT_OUTPUT            5u
 
 #define D_TEST_DESC_OPT_IF_FILTER         (1u << 0)
 #define D_TEST_DESC_OPT_IF_FAILURES       (1u << 1)
@@ -249,6 +253,14 @@ const struct dj_desc_type d_desc_type_dj_test_summary =
 #define D_TEST_DESC_OPT_IF_NO_TABLE       (1u << 4)
 #define D_TEST_DESC_OPT_IF_STDERR         (1u << 5)
 #define D_TEST_DESC_OPT_IF_OTHER          (1u << 6)
+#define D_TEST_DESC_OPT_IF_OSTREAM        (1u << 7)
+#define D_TEST_DESC_OPT_IF_FILE           (1u << 8)
+#define D_TEST_DESC_OPT_IF_NONE           (1u << 9)
+#define D_TEST_DESC_OPT_IF_ELSEWHERE      (D_TEST_DESC_OPT_IF_STDERR  |      \
+                                           D_TEST_DESC_OPT_IF_OTHER   |      \
+                                           D_TEST_DESC_OPT_IF_OSTREAM |      \
+                                           D_TEST_DESC_OPT_IF_FILE    |      \
+                                           D_TEST_DESC_OPT_IF_NONE)
 
 // what a run lists, by D_TEST_SUITE_SHOW_*
 static const char* const D_TEST_DESC_SHOW_KEYS[] =
@@ -258,14 +270,27 @@ static const char* const D_TEST_DESC_SHOW_KEYS[] =
 
 /*
 d_internal_test_desc_stream
-  Where a run writes: 0 stdout (or null, which is stdout), 1 stderr, 2 a
-stream of the caller's.
+  Where a run writes, in DTest's order (test_suite.h, 2.2.1): an output by
+name first, no report for D_TEST_SUITE_OUTPUT_NONE (5) and else a file the
+run opens (4); then an ostream of the caller's (3); then the stream, 1
+stderr and 2 another of the caller's; else stdout (0).
 */
 static unsigned
 d_internal_test_desc_stream(
     const struct dj_test_suite_options* _options
 )
 {
+    if (_options->output != NULL)
+    {
+        return (strcmp(_options->output, D_TEST_SUITE_OUTPUT_NONE) == 0)
+                   ? 5u : 4u;
+    }
+
+    if (_options->ostream != NULL)
+    {
+        return 3u;
+    }
+
     if ( (_options->stream == NULL) || (_options->stream == stdout) )
     {
         return 0u;
@@ -312,6 +337,9 @@ d_internal_test_desc_options_plan(
         stream = d_internal_test_desc_stream(options);
         bits  |= (stream == 1u) ? D_TEST_DESC_OPT_IF_STDERR : 0u;
         bits  |= (stream == 2u) ? D_TEST_DESC_OPT_IF_OTHER : 0u;
+        bits  |= (stream == 3u) ? D_TEST_DESC_OPT_IF_OSTREAM : 0u;
+        bits  |= (stream == 4u) ? D_TEST_DESC_OPT_IF_FILE : 0u;
+        bits  |= (stream == 5u) ? D_TEST_DESC_OPT_IF_NONE : 0u;
     }
 
     return bits;
@@ -319,8 +347,9 @@ d_internal_test_desc_options_plan(
 
 /*
 d_internal_test_desc_options_read
-  Reads one field; a show past D_TEST_SUITE_SHOW_*'s, and an empty filter,
-are none.
+  Reads one field; a show past D_TEST_SUITE_SHOW_*'s, an empty filter, and
+an output that names no file, are none. The stream is where the run writes,
+by DTest's order.
 */
 static struct dj_ostream_value
 d_internal_test_desc_options_read(
@@ -328,7 +357,10 @@ d_internal_test_desc_options_read(
     uint32_t    _field
 )
 {
-    static const char* const streams[] = { "stdout", "stderr", "other" };
+    static const char* const streams[] =
+    {
+        "stdout", "stderr", "other", "ostream", "file", "none"
+    };
     const struct dj_test_suite_options* options =
         (const struct dj_test_suite_options*)_object;
 
@@ -351,6 +383,10 @@ d_internal_test_desc_options_read(
         case D_TEST_DESC_OPT_STREAM:
             return d_ostream_value_text(
                        streams[d_internal_test_desc_stream(options)]);
+        case D_TEST_DESC_OPT_OUTPUT:
+            return (d_internal_test_desc_stream(options) == 4u)
+                       ? d_ostream_value_text(options->output)
+                       : d_ostream_value_none();
         default:
             return d_ostream_value_none();
     }
@@ -379,6 +415,14 @@ static const struct dj_desc_op D_TEST_DESC_OPS_STDERR[] =
     { D_DESC_T("It writes to stderr."), D_DESC_END };
 static const struct dj_desc_op D_TEST_DESC_OPS_OTHER[] =
     { D_DESC_T("It writes to a stream of the caller's."), D_DESC_END };
+static const struct dj_desc_op D_TEST_DESC_OPS_OSTREAM[] =
+    { D_DESC_T("It writes to an output stream of the caller's."),
+      D_DESC_END };
+static const struct dj_desc_op D_TEST_DESC_OPS_FILE[] =
+    { D_DESC_T("It writes to the file "), D_DESC_F(D_TEST_DESC_OPT_OUTPUT),
+      D_DESC_T("."), D_DESC_END };
+static const struct dj_desc_op D_TEST_DESC_OPS_NONE[] =
+    { D_DESC_T("It writes no report."), D_DESC_END };
 #endif
 static const struct dj_desc_op D_TEST_DESC_OPS_OPTIONS[] =
     { D_DESC_T("test run's options"), D_DESC_END };
@@ -408,8 +452,7 @@ static const struct dj_desc_unit d_internal_test_desc_options_units[] =
 #endif
 #if D_DESC_BUILT(DETAILED, PROVENANCE)
     D_DESC_UNIT(D_DESC_RING_DETAILED, D_DESC_LAYER_PROVENANCE,
-                D_DESC_SLOT_REMARK, 0u,
-                D_TEST_DESC_OPT_IF_STDERR | D_TEST_DESC_OPT_IF_OTHER,
+                D_DESC_SLOT_REMARK, 0u, D_TEST_DESC_OPT_IF_ELSEWHERE,
                 D_TEST_DESC_OPS_STDOUT),
     D_DESC_UNIT(D_DESC_RING_DETAILED, D_DESC_LAYER_PROVENANCE,
                 D_DESC_SLOT_REMARK, D_TEST_DESC_OPT_IF_STDERR, 0u,
@@ -417,6 +460,15 @@ static const struct dj_desc_unit d_internal_test_desc_options_units[] =
     D_DESC_UNIT(D_DESC_RING_DETAILED, D_DESC_LAYER_PROVENANCE,
                 D_DESC_SLOT_REMARK, D_TEST_DESC_OPT_IF_OTHER, 0u,
                 D_TEST_DESC_OPS_OTHER),
+    D_DESC_UNIT(D_DESC_RING_DETAILED, D_DESC_LAYER_PROVENANCE,
+                D_DESC_SLOT_REMARK, D_TEST_DESC_OPT_IF_OSTREAM, 0u,
+                D_TEST_DESC_OPS_OSTREAM),
+    D_DESC_UNIT(D_DESC_RING_DETAILED, D_DESC_LAYER_PROVENANCE,
+                D_DESC_SLOT_REMARK, D_TEST_DESC_OPT_IF_FILE, 0u,
+                D_TEST_DESC_OPS_FILE),
+    D_DESC_UNIT(D_DESC_RING_DETAILED, D_DESC_LAYER_PROVENANCE,
+                D_DESC_SLOT_REMARK, D_TEST_DESC_OPT_IF_NONE, 0u,
+                D_TEST_DESC_OPS_NONE),
 #endif
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
@@ -433,6 +485,8 @@ static const struct dj_desc_field d_internal_test_desc_options_fields[] =
     D_DESC_FIELD("filter", "filter", D_DESC_LAYER_POLICY, 1u,
                  D_DESC_TRUTH_RUN_TIME),
     D_DESC_FIELD("stream", "writes to", D_DESC_LAYER_PROVENANCE, 2u,
+                 D_DESC_TRUTH_RUN_TIME),
+    D_DESC_FIELD("output", "output file", D_DESC_LAYER_PROVENANCE, 2u,
                  D_DESC_TRUTH_RUN_TIME)
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS

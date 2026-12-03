@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/c/desc/of/test_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 /*
@@ -90,8 +90,10 @@ extern const struct dj_desc_type d_desc_type_dj_test_summary;
 // 1.2
 // d_desc_type_dj_test_suite_options
 //   constant: a run's options: what it lists, its table, its filter and
-// where it writes. Its facts: show, table, color, filter and stream, one
-// of "stdout", "stderr" and "other".
+// where it writes, by DTest's order: an output by name, then an ostream,
+// then the stream. Its facts: show, table, color, filter; stream, one of
+// "stdout", "stderr", "other", "ostream", "file" and "none"; and output,
+// the file's path when the run writes to one.
 extern const struct dj_desc_type d_desc_type_dj_test_suite_options;
 
 // 1.3
@@ -213,6 +215,8 @@ d_desc_of_test_layout_here(
         D_TEST_DESC_ROW(dj_test_suite_options, options, color),
         D_TEST_DESC_ROW(dj_test_suite_options, options, stream),
         D_TEST_DESC_ROW(dj_test_suite_options, options, filter),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, ostream),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, output),
         D_DESC_OF_LAYOUT_SIZE(dj_test_case_spec, dj_test_desc_case_record),
         D_TEST_DESC_ROW(dj_test_case_spec, case, name),
         D_TEST_DESC_ROW(dj_test_case_spec, case, descriptor),
