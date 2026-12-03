@@ -76,7 +76,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_runner.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 /*
@@ -117,6 +117,7 @@ TABLE OF CONTENTS
 #include "./test_handler.hpp"    // test_handler, DSessionResult,
                                  // session_verdict, DHandlerId
 #include "./test_pack.hpp"       // pack_report, pack_enabled (report packaging)
+#include "../c/test_suite.h"                     // d_test_suite_color_on
 
 
 NS_DJINTERP
@@ -302,7 +303,8 @@ public:
           m_pack_buffering(false),
           m_index(0),
           m_reporter_ids(),
-          m_installed(false)
+          m_installed(false),
+          m_color(false)
     {
         install_reporters();
     }
@@ -321,7 +323,8 @@ public:
           m_pack_buffering(false),
           m_index(0),
           m_reporter_ids(),
-          m_installed(false)
+          m_installed(false),
+          m_color(false)
     {
         install_reporters();
     }
@@ -374,6 +377,14 @@ public:
     )
     {
         open_file_if_needed();
+
+        // colour, as the options ask and where the console goes
+        m_color = d_test_suite_color_on(
+            static_cast<int>(color(m_options)),
+            (m_console == &std::cout) ? stdout
+            : (m_console == &std::cerr) ? stderr
+                                        : nullptr,
+            report_ostream(m_options));
 
         m_handler.run(_nodes);
 
@@ -610,8 +621,10 @@ private:
     // render_test
     //   interpolates a leaf's line from the resolved format, then clamps it to
     // the resolved width.  Supported tokens: {index} / {number} (ordinal),
-    // {name}, {status}, {message}.  {duration} / {timing} resolve empty in the
-    // pure-walk model (no per-node timing is carried).
+    // {name}, {status}, {message}.  {status} is in its colour when the node
+    // resolves to colour and the console shows it.  {duration} / {timing}
+    // resolve empty: the walk reports nodes already run, so it has no test's
+    // time to give (run_module and run_suite time the tests they run).
     std::string render_test(
         const basic_test*    _node,
         const match_context& _ctx,
@@ -626,7 +639,7 @@ private:
         internal::runner_subst_helper(line, "{number}",   number);
         internal::runner_subst_helper(line, "{name}",     _ctx.name);
         internal::runner_subst_helper(line, "{status}",
-            internal::runner_status_str_helper(_ctx.status));
+            paint_status(_ctx.status, _r.color));
         internal::runner_subst_helper(line, "{message}",
             _node->metadata().get("message"));
         internal::runner_subst_helper(line, "{duration}", std::string());
@@ -640,6 +653,31 @@ private:
         }
 
         return line;
+    }
+
+    // paint_status
+    //   a status's token, in its colour (the C face's D_TEST_SUITE_SGR_*)
+    // when _wanted and the run's console shows colour.
+    std::string paint_status(
+        test_status _status,
+        bool        _wanted
+    ) const
+    {
+        const char* const word = internal::runner_status_str_helper(_status);
+
+        if ( (!_wanted) ||
+             (!m_color) )
+        {
+            return std::string(word);
+        }
+
+        return std::string((_status == test_status::passed)
+                               ? D_TEST_SUITE_SGR_PASS
+                           : ( (_status == test_status::skipped) ||
+                               (_status == test_status::pending) )
+                               ? D_TEST_SUITE_SGR_SKIP
+                               : D_TEST_SUITE_SGR_FAIL) +
+               word + D_TEST_SUITE_SGR_RESET;
     }
 
     // console_line
@@ -824,6 +862,7 @@ private:
     std::size_t             m_index;
     std::vector<DHandlerId> m_reporter_ids;
     bool                    m_installed;
+    bool                    m_color;      // the console shows colour
 };
 
 

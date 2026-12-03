@@ -105,17 +105,21 @@
 * -------
 *   A test_option_set (test_options.hpp), whose defaults come from
 * default_test_options(). run_module and run_suite take one, and the console and
-* PDF reports follow it.
+* PDF reports follow it: colour, timing and its unit, stopping early, the
+* filter, the results table, repeating and the update mode run as the C
+* face's do. parse_command_line reads the C face's flags into one, and the
+* argv overloads of run_module and run_suite are whole runners.
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None of its own: the options' defaults are the C face's knobs
+* (cfg_test_suite.h), read where test_options.hpp builds them.
 *
 *
 * path:      /inc/djinterp/modules/test/cpp/test_defaults.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.26
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 /*
@@ -164,6 +168,7 @@ XIV.  REPORT VIEW                 (drive_report)
       ------------------------------------------
 
 XV.   ENTRY POINTS                (run_module, run_suite)
+XVI.  COMMAND LINE                (parse_command_line, the argv runners)
       ---------------------------------------------------
 */
 
@@ -189,6 +194,7 @@ XV.   ENTRY POINTS                (run_module, run_suite)
 #include <vector>       // std::vector
 // djinterp
 #include "../../../cpp/djinterp.hpp"             // framework root
+#include "../../../c/util/timer/timer.h"        // d_clock_ns
 #include "../c/test_suite.h"                     // dj_test_check_sink,
                                                  // the display width
 #include "./test_common.hpp"                     // DTestTypeId, test_status,
@@ -764,13 +770,22 @@ struct module_spec
 // failed or skipped), the checks it made, counted as the C face counts them,
 // how many of those failed, and what it said, in order (each failed check as
 // "FAIL file:line: text", a skip's reason, its notes).  run_test makes one,
-// and every view of a run is built from these, so a test runs once.
+// and every view of a run is built from these, so a test runs once.  A timed
+// run carries its time; a test the run stopped before is not run, and stays
+// pending; a test the options' filter leaves out is not selected, and no
+// view shows it; and the checks that rewrote their expected text are
+// counted.
 struct test_run
 {
-    test_status              status        = test_status::pending;
-    std::size_t              checks        = 0;
-    std::size_t              checks_failed = 0;
+    test_status              status         = test_status::pending;
+    std::size_t              checks         = 0;
+    std::size_t              checks_failed  = 0;
     std::vector<std::string> said;
+    bool                     timed          = false;
+    double                   elapsed_ns     = 0.0;
+    bool                     not_run        = false;
+    bool                     selected       = true;
+    std::size_t              checks_updated = 0;
 
     // passed
     //   true iff the test passed.
@@ -787,6 +802,17 @@ struct module_run
 {
     const module_spec*                 module = nullptr;
     std::vector<std::vector<test_run>> blocks;
+};
+
+// test_run_control
+//   aggregate: what carries from one test of a run to the next, across every
+// module the run holds: the tests failed so far, and whether the run has
+// stopped, by the options' stop_on_failure or max_failures, or by a test's
+// d_test_suite_stop.
+struct test_run_control
+{
+    std::size_t failures = 0;
+    bool        stopped  = false;
 };
 
 namespace internal
@@ -948,10 +974,13 @@ namespace internal
 // fails, as one failed check.
 inline
 test_run run_test(
-    const test_spec& _test
+    const test_spec& _test,
+    bool             _timed = false
 )
 {
     test_run run;
+
+    run.timed = _timed;
 
     // a row with no function fails its test
     if (_test.fn == nullptr)
@@ -971,7 +1000,9 @@ test_run run_test(
                                       &internal::test_run_note,
                                       &tally };
 
-    bool returned = false;
+    bool           returned = false;
+    const size_t   updated  = d_test_suite_updated_count();
+    const uint64_t started  = (_timed) ? d_clock_ns() : 0u;
 
     {
         internal::test_run_sink_guard guard(&sink);
@@ -979,6 +1010,17 @@ test_run run_test(
         returned = _test.fn();
     }
 
+    // the test's time, and the expected texts it rewrote
+    if (_timed)
+    {
+        const uint64_t ended = d_clock_ns();
+
+        run.elapsed_ns = (ended >= started)
+                             ? static_cast<double>(ended - started)
+                             : 0.0;
+    }
+
+    run.checks_updated = d_test_suite_updated_count() - updated;
     run.checks        = tally.checks.load(std::memory_order_relaxed);
     run.checks_failed = tally.failed.load(std::memory_order_relaxed);
     run.said          = static_cast<std::vector<std::string>&&>(tally.said);
@@ -1007,19 +1049,97 @@ test_run run_test(
     return run;
 }
 
+namespace internal
+{
+    // test_selected
+    //   whether a filter selects a test: as the C face's --filter, by its
+    // "module/block/test" path.  An empty filter selects every test.
+    inline
+    bool test_selected(
+        const std::string& _filter,
+        const char*        _module,
+        const char*        _block,
+        const char*        _test
+    )
+    {
+        if (_filter.empty())
+        {
+            return true;
+        }
+
+        const std::string path = std::string((_module != nullptr) ? _module
+                                                                  : "") +
+                                 "/" + ((_block != nullptr) ? _block : "") +
+                                 "/" + ((_test != nullptr) ? _test : "");
+
+        return (path.find(_filter) != std::string::npos);
+    }
+
+    // block_selected / run_selected
+    //   whether a block of a run, or the run, holds a test the filter
+    // selected: a heading with none beneath it is left out of every view.
+    inline
+    bool block_selected(
+        const module_run& _run,
+        std::size_t       _block
+    )
+    {
+        std::size_t ti = 0;
+
+        for (ti = 0; ti < _run.blocks[_block].size(); ++ti)
+        {
+            if (_run.blocks[_block][ti].selected)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    inline
+    bool run_selected(
+        const module_run& _run
+    )
+    {
+        std::size_t bi = 0;
+
+        for (bi = 0; bi < _run.blocks.size(); ++bi)
+        {
+            if (block_selected(_run, bi))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}
+
 // run_module_tests
-//   function: runs every test of a module_spec once, in order (run_test), and
-// returns the runs.  The tree, the report and the |...| table are all built
-// from what it returns.
+//   function: runs every test of a module_spec once, in order (run_test), as
+// the options say: those the filter selects, timed when they ask, until the
+// run stops, with the update mode set for the run's length; and returns the
+// runs.  _control carries the failures and the stop from module to module.
+// The tree, the report and the |...| table are all built from what it
+// returns.
 inline
 module_run run_module_tests(
-    const module_spec& _module
+    const module_spec&     _module,
+    const test_option_set& _opts,
+    test_run_control&      _control
 )
 {
     module_run run;
 
     run.module = &_module;
     run.blocks.resize(_module.blocks.size());
+
+    const bool timed      = show_timing(_opts);
+    const bool update_was = d_test_suite_set_update_default(run_update(_opts));
+
+    // a stop left from before is not this run's
+    (void)d_test_suite_take_stop();
 
     std::size_t bi = 0;
     for (bi = 0; bi < _module.blocks.size(); ++bi)
@@ -1031,11 +1151,63 @@ module_run run_module_tests(
         std::size_t ti = 0;
         for (ti = 0; ti < b.tests.size(); ++ti)
         {
-            run.blocks[bi].push_back(run_test(b.tests[ti]));
+            test_run one;
+
+            // a test the filter leaves out; one the run stopped before
+            if (!internal::test_selected(run_filter(_opts),
+                                         _module.name,
+                                         b.name,
+                                         b.tests[ti].name))
+            {
+                one.selected = false;
+            }
+            else if (_control.stopped)
+            {
+                one.not_run = true;
+            }
+            else
+            {
+                one = run_test(b.tests[ti], timed);
+
+                // a test that asked for the stop, or enough failures
+                if (d_test_suite_take_stop())
+                {
+                    _control.stopped = true;
+                }
+
+                if (one.status == test_status::failed)
+                {
+                    ++_control.failures;
+
+                    if ( (stop_on_failure(_opts)) ||
+                         ( (max_failures(_opts) != 0) &&
+                           (_control.failures >= max_failures(_opts)) ) )
+                    {
+                        _control.stopped = true;
+                    }
+                }
+            }
+
+            run.blocks[bi].push_back(static_cast<test_run&&>(one));
         }
     }
 
+    (void)d_test_suite_set_update_default(update_was);
+
     return run;
+}
+
+// run_module_tests (one module, the default options)
+//   convenience overload: one module, run as the framework's defaults - the
+// build's knobs - say.
+inline
+module_run run_module_tests(
+    const module_spec& _module
+)
+{
+    test_run_control control;
+
+    return run_module_tests(_module, default_test_options(), control);
 }
 
 // build_module_subtree
@@ -1069,6 +1241,12 @@ DEnrichedTree::node_type* build_module_subtree(
     {
         const block_spec& b = _module.blocks[bi];
 
+        // a block the filter emptied is left out
+        if (!internal::block_selected(_run, bi))
+        {
+            continue;
+        }
+
         DEnrichedTree::node_type* blk =
             _tree.append_child(mod, make_test_block(b.name, b.descriptor));
 
@@ -1082,6 +1260,12 @@ DEnrichedTree::node_type* build_module_subtree(
         {
             const test_spec& t = b.tests[ti];
 
+            // a test the filter left out
+            if (!_run.blocks[bi][ti].selected)
+            {
+                continue;
+            }
+
             DEnrichedTree::node_type* ut =
                 _tree.append_child(blk,
                                    make_unit_test(t.name, t.descriptor));
@@ -1091,9 +1275,11 @@ DEnrichedTree::node_type* build_module_subtree(
                 continue;
             }
 
-            // the run's verdict; a skip is not a failure
+            // the run's verdict; a skip is not a failure, a test not run no
+            // pass
             const bool verdict =
-                (_run.blocks[bi][ti].status != test_status::failed);
+                ( (_run.blocks[bi][ti].status != test_status::failed) &&
+                  (!_run.blocks[bi][ti].not_run) );
 
             _tree.append_child(ut,
                                make_test_fn(verdict, t.name, t.descriptor));
@@ -1978,12 +2164,24 @@ void drive_report(
 
     const module_spec& _module = *_run.module;
 
+    // a module the filter emptied is left out
+    if (!internal::run_selected(_run))
+    {
+        return;
+    }
+
     _rb.module(_module.name, DToStr::of(_module.descriptor));
 
     std::size_t bi = 0;
     for (bi = 0; bi < _module.blocks.size(); ++bi)
     {
         const block_spec& b = _module.blocks[bi];
+
+        // a block the filter emptied is left out
+        if (!internal::block_selected(_run, bi))
+        {
+            continue;
+        }
 
         // block -> card
         _rb.open_unit(DToStr::of(b.name), DToStr::of(b.descriptor));
@@ -1994,14 +2192,24 @@ void drive_report(
             const test_spec& t = b.tests[ti];
             const test_run&  r = _run.blocks[bi][ti];
 
-            // test -> row
-            report_check row(DToStr::of(t.descriptor), r.status);
+            // a test the filter left out
+            if (!r.selected)
+            {
+                continue;
+            }
+
+            // test -> row; a test not run stays pending
+            report_check row(DToStr::of(t.descriptor),
+                             (r.not_run) ? test_status::pending : r.status);
 
             row.expression   = DToStr::of(t.name);
             row.counted      = true;
             row.count        = r.checks;
             row.count_failed = r.checks_failed;
             row.said         = r.said;
+            row.timed        = r.timed;
+            row.elapsed_ns   = r.elapsed_ns;
+            row.not_run      = r.not_run;
 
             _rb.check(row);
         }
@@ -2134,12 +2342,16 @@ namespace internal
 
 // render_run_pipe_table
 //   renders a module run's tests (run_module_tests) as a |...| table with
-// columns RESULT | # | TEST | DESCRIPTION, one row per test across every
-// block, each RESULT cell (PASS / FAIL / SKIP) from the run, which runs
-// nothing again.  The columns are the C face's, so tooling reads both.
+// columns RESULT | # | TEST | DESCRIPTION, one row per test the filter
+// selected across every block, each RESULT cell (PASS / FAIL / SKIP / NOT
+// RUN) from the run, which runs nothing again.  A timed run adds a TIME
+// column last, in _unit; with _color each result is in its colour.  The
+// columns are the C face's, so tooling reads both.
 inline
 std::string render_run_pipe_table(
-    const module_run& _run
+    const module_run& _run,
+    DTestTimeUnit     _unit  = DTestTimeUnit::automatic,
+    bool              _color = false
 )
 {
     const module_spec& _module = *_run.module;
@@ -2148,10 +2360,8 @@ std::string render_run_pipe_table(
         { return pipe_escape(_p ? std::string(_p) : std::string()); } };
 
     // 1) gather the rows -----------------------------------------------------
-    std::vector<std::string> _res;
-    std::vector<std::string> _num;
-    std::vector<std::string> _name;
-    std::vector<std::string> _desc;
+    std::vector<std::vector<std::string>> _rows;
+    bool                                  _timed = false;
 
     std::size_t _n = 0;
     std::size_t bi = 0;
@@ -2165,49 +2375,97 @@ std::string render_run_pipe_table(
             const test_spec& _t = _b.tests[ti];
             const test_run&  _r = _run.blocks[bi][ti];
 
+            // a test the filter left out has no row
+            if (!_r.selected)
+            {
+                continue;
+            }
+
+            char _time[48] = {0};
+
+            (void)d_test_suite_format_time(_r.elapsed_ns,
+                                           static_cast<int>(_unit),
+                                           _time,
+                                           sizeof(_time));
             ++_n;
-            _res.push_back((_r.status == test_status::skipped) ? "SKIP"
-                           : _r.passed()                        ? "PASS"
-                                                                : "FAIL");
-            _num.push_back(std::to_string(_n));
-            _name.push_back(cell::of(_t.name));
-            _desc.push_back(cell::of(_t.descriptor));
+            _timed = ( (_timed) ||
+                       (_r.timed) );
+            _rows.push_back(std::vector<std::string>{
+                (_r.not_run)                         ? "NOT RUN"
+                : (_r.status == test_status::skipped) ? "SKIP"
+                : _r.passed()                         ? "PASS"
+                                                      : "FAIL",
+                std::to_string(_n),
+                cell::of(_t.name),
+                cell::of(_t.descriptor),
+                std::string(_time) });
         }
     }
 
     // 2) column widths (header vs widest cell) -------------------------------
-    const std::string _h_res = "RESULT", _h_num = "#", _h_name = "TEST",
-    _h_desc = "DESCRIPTION";
-
-    std::size_t _w_res  = _h_res.size();
-    std::size_t _w_num  = _h_num.size();
-    std::size_t _w_name = _h_name.size();
-    std::size_t _w_desc = _h_desc.size();
+    const std::vector<std::string> _head{ "RESULT", "#", "TEST", "DESCRIPTION",
+                                          "TIME" };
+    const std::size_t              _cols = (_timed) ? 5u : 4u;
+    std::vector<std::size_t>       _w(5, 0);
 
     std::size_t i = 0;
-    for (i = 0; i < _res.size(); ++i)
+    std::size_t c = 0;
+    for (c = 0; c < _cols; ++c)
     {
-        _w_res  = std::max(_w_res,  internal::cell_width(_res[i]));
-        _w_num  = std::max(_w_num,  internal::cell_width(_num[i]));
-        _w_name = std::max(_w_name, internal::cell_width(_name[i]));
-        _w_desc = std::max(_w_desc, internal::cell_width(_desc[i]));
+        _w[c] = internal::cell_width(_head[c]);
+
+        for (i = 0; i < _rows.size(); ++i)
+        {
+            _w[c] = std::max(_w[c], internal::cell_width(_rows[i][c]));
+        }
     }
 
     // 3) assemble ------------------------------------------------------------
-    std::string _out;
+    struct row { static std::string of(const std::vector<std::string>& _r,
+                                       const std::vector<std::size_t>& _w,
+                                       std::size_t                     _cols,
+                                       bool                            _color)
+        {
+            std::string _o;
+            std::size_t k = 0;
 
-    const std::string _hdr =
-        internal::pipe_table_row_helper(_h_res, _w_res, _h_num, _w_num,
-                                        _h_name, _w_name, _h_desc, _w_desc);
+            for (k = 0; k < _cols; ++k)
+            {
+                _o += "| ";
+
+                // the result in its colour, padded by its plain width
+                if ( (k == 0) &&
+                     (_color) )
+                {
+                    _o += (_r[0] == "PASS") ? D_TEST_SUITE_SGR_PASS
+                        : (_r[0] == "FAIL") ? D_TEST_SUITE_SGR_FAIL
+                                            : D_TEST_SUITE_SGR_SKIP;
+                    _o += _r[0];
+                    _o += D_TEST_SUITE_SGR_RESET;
+                }
+                else
+                {
+                    _o += _r[k];
+                }
+
+                _o.append(_w[k] - internal::cell_width(_r[k]), ' ');
+                _o += ' ';
+            }
+
+            _o += "|\n";
+
+            return _o;
+        } };
+
+    std::string _out;
+    const std::string _hdr = row::of(_head, _w, _cols, false);
+
     _out += _hdr;
     _out += internal::pipe_table_rule_helper(_hdr);
 
-    for (i = 0; i < _res.size(); ++i)
+    for (i = 0; i < _rows.size(); ++i)
     {
-        _out += internal::pipe_table_row_helper(_res[i], _w_res, _num[i],
-                                                _w_num,
-                                                _name[i], _w_name, _desc[i],
-                                                _w_desc);
+        _out += row::of(_rows[i], _w, _cols, _color);
     }
 
     return _out;
@@ -2325,8 +2583,24 @@ namespace internal
         const test_option_set& _opts
     )
     {
+        // no table asked for, or no test selected to put in one
+        if ( (!show_table(_opts)) ||
+             (!run_selected(_run)) )
+        {
+            return;
+        }
+
+        std::FILE* const   _to     = (report_console(_opts) != nullptr)
+                                         ? report_console(_opts)
+                                         : stdout;
+        const bool         _color  =
+            d_test_suite_color_on(static_cast<int>(color(_opts)),
+                                  _to,
+                                  report_ostream(_opts));
         const module_spec& _module = *_run.module;
-        const std::string  _table  = render_run_pipe_table(_run);
+        const std::string  _table  = render_run_pipe_table(_run,
+                                                           time_unit(_opts),
+                                                           _color);
 
         write_reportf(_opts, stdout, "\n|-- results table (%s) --|\n",
                       (_module.name != nullptr) ? _module.name : "");
@@ -2351,9 +2625,308 @@ namespace internal
 ///                XV.   ENTRY POINTS                                       ///
 ///////////////////////////////////////////////////////////////////////////////
 
+namespace internal
+{
+    // tally_run
+    //   adds a module run's counts to a C face summary, as the C face counts
+    // its own: the tests the filter selected, by verdict, their checks, the
+    // checks that rewrote their expected text, and their time.
+    inline
+    void tally_run(
+        const module_run& _run,
+        dj_test_summary&  _summary
+    )
+    {
+        std::size_t bi = 0;
+
+        _summary.modules += (run_selected(_run)) ? 1u : 0u;
+
+        for (bi = 0; bi < _run.blocks.size(); ++bi)
+        {
+            std::size_t ti = 0;
+
+            for (ti = 0; ti < _run.blocks[bi].size(); ++ti)
+            {
+                const test_run& r = _run.blocks[bi][ti];
+
+                if (!r.selected)
+                {
+                    continue;
+                }
+
+                ++_summary.tests;
+                _summary.checks         += r.checks;
+                _summary.checks_failed  += r.checks_failed;
+                _summary.checks_updated += r.checks_updated;
+                _summary.elapsed_ns     += r.elapsed_ns;
+
+                if (r.not_run)
+                {
+                    ++_summary.tests_not_run;
+                }
+                else if (r.status == test_status::skipped)
+                {
+                    ++_summary.tests_skipped;
+                }
+                else if (r.status == test_status::failed)
+                {
+                    ++_summary.tests_failed;
+                }
+            }
+        }
+
+        return;
+    }
+
+    // colored
+    //   whether the console report is in colour, as the options ask and
+    // where it goes (d_test_suite_color_on).
+    inline
+    bool colored(
+        const test_option_set& _opts
+    )
+    {
+        return d_test_suite_color_on(
+            static_cast<int>(color(_opts)),
+            (report_console(_opts) != nullptr) ? report_console(_opts)
+                                               : stdout,
+            report_ostream(_opts));
+    }
+
+    // note_updates
+    //   the closing note of a run whose checks rewrote expected texts, as the
+    // C face writes it.
+    inline
+    void note_updates(
+        const test_option_set& _opts,
+        std::size_t            _updated
+    )
+    {
+        if (_updated == 0)
+        {
+            return;
+        }
+
+        write_reportf(_opts,
+                      stdout,
+                      "\n%lu expected %s updated: review %s (git diff), "
+                      "then run again\n",
+                      static_cast<unsigned long>(_updated),
+                      (_updated == 1) ? "text" : "texts",
+                      (_updated == 1) ? "it" : "them");
+
+        return;
+    }
+
+    // write_runs
+    //   a repeated run's totals, as the C face prints them.
+    inline
+    void write_runs(
+        const test_option_set& _opts,
+        const dj_test_summary& _total,
+        std::size_t            _runs,
+        std::size_t            _failed
+    )
+    {
+        const bool  passed = (_failed == 0);
+        const char* sgr    = (passed) ? D_TEST_SUITE_SGR_PASS
+                                      : D_TEST_SUITE_SGR_FAIL;
+        const bool  paint  = colored(_opts);
+
+        write_reportf(_opts,
+                      stdout,
+                      "\n-- runs --\n"
+                      "  runs:    %lu (%lu passed, %lu failed)\n"
+                      "  tests:   %lu (%lu failed, %lu skipped, %lu not run)\n"
+                      "  checks:  %lu (%lu failed)\n",
+                      static_cast<unsigned long>(_runs),
+                      static_cast<unsigned long>(_runs - _failed),
+                      static_cast<unsigned long>(_failed),
+                      static_cast<unsigned long>(_total.tests),
+                      static_cast<unsigned long>(_total.tests_failed),
+                      static_cast<unsigned long>(_total.tests_skipped),
+                      static_cast<unsigned long>(_total.tests_not_run),
+                      static_cast<unsigned long>(_total.checks),
+                      static_cast<unsigned long>(_total.checks_failed));
+
+        // the runs' time, when they were timed
+        if (show_timing(_opts))
+        {
+            char text[48] = {0};
+
+            (void)d_test_suite_format_time(_total.elapsed_ns,
+                                           static_cast<int>(time_unit(_opts)),
+                                           text,
+                                           sizeof(text));
+            write_reportf(_opts, stdout, "  time:    %s\n", text);
+        }
+
+        write_reportf(_opts,
+                      stdout,
+                      "  result:  %s%s%s\n",
+                      (paint) ? sgr : "",
+                      (passed) ? "PASSED" : "FAILED",
+                      (paint) ? D_TEST_SUITE_SGR_RESET : "");
+
+        return;
+    }
+
+    // run_specs
+    //   the one flow every entry point runs: each module's tests run once a
+    // run (run_module_tests), as the options say; then the six-kind tree,
+    // described (one module) or summed (a suite); the report, with an
+    // optional PDF; and each module's |...| table.  A repeated run does all
+    // of it a run at a time, each under its own heading, then prints the
+    // runs' totals.  Returns 0 when every run passed, else 1.
+    inline
+    int run_specs(
+        const std::vector<const module_spec*>& _modules,
+        bool                                   _one,
+        const char*                            _suite_name,
+        const char*                            _suite_descriptor,
+        const char*                            _title,
+        const char*                            _subtitle,
+        const char*                            _pdf,
+        const test_option_set&                 _opts
+    )
+    {
+        const std::size_t runs   = (run_repeat(_opts) != 0) ? run_repeat(_opts) : 1;
+        dj_test_summary   total  = {};
+        std::size_t       ran    = 0;
+        std::size_t       failed = 0;
+        int               code   = 0;
+
+        std::size_t n = 0;
+        for (n = 0; n < runs; ++n)
+        {
+            std::vector<module_run> each;
+            test_run_control        control;
+            dj_test_summary         summary = {};
+
+            // a repeated run's own heading
+            if (runs > 1)
+            {
+                write_reportf(_opts,
+                              stdout,
+                              "\n-- run %lu of %lu --\n",
+                              static_cast<unsigned long>(n + 1),
+                              static_cast<unsigned long>(runs));
+            }
+
+            each.reserve(_modules.size());
+
+            std::size_t m = 0;
+            for (m = 0; m < _modules.size(); ++m)
+            {
+                each.push_back(run_module_tests(*_modules[m], _opts, control));
+                tally_run(each.back(), summary);
+            }
+
+            // view 1: the six-kind tree ---------------------------------------
+            if (_one)
+            {
+                const module_spec& module = *_modules[0];
+                DEnrichedTree      tree   =
+                    build_enriched_tree(module.name,
+                                        (module.descriptor != nullptr)
+                                            ? module.descriptor : "",
+                                        each);
+
+                describe_tree(tree, _opts);
+            }
+            else
+            {
+                DEnrichedTree tree = build_enriched_tree(_suite_name,
+                                                         _suite_descriptor,
+                                                         each);
+
+                tree_summary(tree, _opts);
+            }
+
+            // view 2: the report, and its PDF when one is asked for -----------
+            report_builder rb(_opts);
+
+            rb.set_title(_title);
+
+            if (_subtitle != nullptr) { rb.set_subtitle(_subtitle); }
+
+            const char* const description = (_one) ? _modules[0]->descriptor
+                                                   : _suite_descriptor;
+
+            rb.set_description((description != nullptr) ? description : "");
+
+            if (_pdf != nullptr)      { rb.use_pdf(_pdf); }
+
+            for (m = 0; m < each.size(); ++m)
+            {
+                drive_report(rb, each[m]);
+                emit_spec_pipe_table(each[m], _opts);  // the |...| table
+            }
+
+            const int this_code = rb.finish();
+
+            note_updates(_opts, summary.checks_updated);
+
+            total.modules        += summary.modules;
+            total.tests          += summary.tests;
+            total.tests_failed   += summary.tests_failed;
+            total.tests_skipped  += summary.tests_skipped;
+            total.tests_not_run  += summary.tests_not_run;
+            total.checks         += summary.checks;
+            total.checks_failed  += summary.checks_failed;
+            total.checks_updated += summary.checks_updated;
+            total.elapsed_ns     += summary.elapsed_ns;
+            ++ran;
+
+            // a failing run; hunting a flaky test ends at the first
+            if (this_code != 0)
+            {
+                ++failed;
+                code = 1;
+
+                if (run_repeat_until(_opts) == DTestRepeatUntil::failure)
+                {
+                    break;
+                }
+            }
+        }
+
+        // a repeated run's totals
+        if (runs > 1)
+        {
+            write_runs(_opts, total, ran, failed);
+        }
+
+        flush_report(_opts);
+
+        return code;
+    }
+
+    // module_pointers
+    //   the modules of a suite, as run_specs takes them.
+    inline
+    std::vector<const module_spec*> module_pointers(
+        const std::vector<module_spec>& _modules
+    )
+    {
+        std::vector<const module_spec*> out;
+        std::size_t                     m = 0;
+
+        out.reserve(_modules.size());
+
+        for (m = 0; m < _modules.size(); ++m)
+        {
+            out.push_back(&_modules[m]);
+        }
+
+        return out;
+    }
+}
+
 // run_module
-//   the whole flow for ONE suite: run each test once (run_module_tests), its
-// checks counted through the C face's check sink, then lower the run into the
+//   the whole flow for ONE suite, as the framework's defaults - the build's
+// knobs - say: run each test once a run (run_module_tests), its checks
+// counted through the C face's check sink, then lower the run into the
 // six-kind tree and describe it, and project the same run onto a
 // report_builder feeding the console and (when _pdf is non-null) a PDF, and
 // onto the |...| table.  Returns the report's process exit code.
@@ -2365,35 +2938,23 @@ int run_module(
     const char*        _pdf = nullptr
 )
 {
-    const std::vector<module_run> runs(1, run_module_tests(_module));
-
-    // view 1: the six-kind tree ---------------------------------------------
-    DEnrichedTree tree =
-        build_enriched_tree(_module.name,
-                            (_module.descriptor != nullptr)
-                                ? _module.descriptor : "",
-                            runs);
-    describe_tree(tree);
-
-    // view 2: the report + optional PDF -------------------------------------
-    report_builder rb;
-    rb.set_title(_title);
-    if (_subtitle != nullptr) { rb.set_subtitle(_subtitle); }
-    rb.set_description(_module.descriptor);
-    if (_pdf != nullptr)      { rb.use_pdf(_pdf); }
-
-    drive_report(rb, runs[0]);
-    internal::emit_spec_pipe_table(runs[0]);      // the |...| results table
-
-    return rb.finish();
+    return internal::run_specs(std::vector<const module_spec*>(1, &_module),
+                               true,
+                               nullptr,
+                               nullptr,
+                               _title,
+                               _subtitle,
+                               _pdf,
+                               default_test_options());
 }
 
 // run_suite
-//   the whole flow for the UNION of suites: run every module's tests once,
-// then build one tree rooted at a test_suite carrying every module as a
+//   the whole flow for the UNION of suites: run every module's tests once a
+// run, then build one tree rooted at a test_suite carrying every module as a
 // subtree (compact summary), then a single report with one module band per
 // spec, to the console and (when _pdf is non-null) one PDF covering them
-// all.  Returns the report's exit code.
+// all.  A stop in one module leaves the later ones not run.  Returns the
+// report's exit code.
 inline
 int run_suite(
     const char*                     _suite_name,
@@ -2403,34 +2964,14 @@ int run_suite(
     const char*                     _pdf = nullptr
 )
 {
-    std::vector<module_run> runs;
-    runs.reserve(_modules.size());
-
-    std::size_t m = 0;
-    for (m = 0; m < _modules.size(); ++m)
-    {
-        runs.push_back(run_module_tests(_modules[m]));
-    }
-
-    // view 1: one tree over every module ------------------------------------
-    DEnrichedTree tree =
-        build_enriched_tree(_suite_name, _suite_descriptor, runs);
-    tree_summary(tree);
-
-    // view 2: one report, a band per module ---------------------------------
-    report_builder rb;
-    rb.set_title(_title);
-    rb.set_description(_suite_descriptor);
-    if (_pdf != nullptr) { rb.use_pdf(_pdf); }
-
-    std::size_t i = 0;
-    for (i = 0; i < runs.size(); ++i)
-    {
-        drive_report(rb, runs[i]);
-        internal::emit_spec_pipe_table(runs[i]);   // the |...| results table
-    }
-
-    return rb.finish();
+    return internal::run_specs(internal::module_pointers(_modules),
+                               false,
+                               _suite_name,
+                               _suite_descriptor,
+                               _title,
+                               nullptr,
+                               _pdf,
+                               default_test_options());
 }
 
 
@@ -2444,9 +2985,8 @@ int run_suite(
 //     opts.set<test_option::document>(test_doc_type::pdf);
 //     opts.set<test_option::output_file>("suite.pdf");
 // - or leave `document` at its `text` default for a console-only run.  The
-// six-kind tree view is identical to the convenience overload; only the report
-// configuration seam differs (a caller-owned option set vs the framework
-// default plus use_pdf()).  Each test runs once, as there.
+// run's settings (colour, timing, stopping, the filter, the table,
+// repeating, updating) come from the set too.  Each test runs once a run.
 inline
 int run_module(
     const module_spec&     _module,
@@ -2455,36 +2995,23 @@ int run_module(
     const test_option_set& _opts
 )
 {
-    const std::vector<module_run> runs(1, run_module_tests(_module));
-
-    // view 1: the six-kind tree ---------------------------------------------
-    DEnrichedTree tree =
-        build_enriched_tree(_module.name,
-                            (_module.descriptor != nullptr)
-                                ? _module.descriptor : "",
-                            runs);
-    describe_tree(tree, _opts);
-
-    // view 2: the report, configured by the option set ----------------------
-    report_builder rb(_opts);                       // seed from caller options
-    rb.set_title(_title);
-    if (_subtitle != nullptr) { rb.set_subtitle(_subtitle); }
-    rb.set_description(_module.descriptor);
-    // no use_pdf(): _opts already decides document / output_file / split
-
-    drive_report(rb, runs[0]);
-    internal::emit_spec_pipe_table(runs[0], _opts);  // the |...| table
-
-    return rb.finish();
+    return internal::run_specs(std::vector<const module_spec*>(1, &_module),
+                               true,
+                               nullptr,
+                               nullptr,
+                               _title,
+                               _subtitle,
+                               nullptr,
+                               _opts);
 }
 
 // run_suite  (options-driven overload)
 //   the union-of-suites flow, configured by a caller-supplied test_option_set
 // instead of the bare _pdf char*: the option set decides document /
-// output_file / split / show, so the builder is seeded from it and use_pdf()
-// is not called.  With split == per_module the run writes one document per
-// module; whole_run (the default) writes a single document covering every
-// suite.  Each test runs once, as there.
+// output_file / split / show and the run's settings, so the builder is seeded
+// from it and use_pdf() is not called.  With split == per_module the run
+// writes one document per module; whole_run (the default) writes a single
+// document covering every suite.  Each test runs once a run.
 inline
 int run_suite(
     const char*                     _suite_name,
@@ -2494,35 +3021,244 @@ int run_suite(
     const test_option_set&          _opts
 )
 {
-    std::vector<module_run> runs;
-    runs.reserve(_modules.size());
-
-    std::size_t m = 0;
-    for (m = 0; m < _modules.size(); ++m)
-    {
-        runs.push_back(run_module_tests(_modules[m]));
-    }
-
-    // view 1: one tree over every module ------------------------------------
-    DEnrichedTree tree =
-        build_enriched_tree(_suite_name, _suite_descriptor, runs);
-    tree_summary(tree, _opts);
-
-    // view 2: one report, a band per module, configured by the option set ---
-    report_builder rb(_opts);
-    rb.set_title(_title);
-    rb.set_description(_suite_descriptor);
-
-    std::size_t i = 0;
-    for (i = 0; i < runs.size(); ++i)
-    {
-        drive_report(rb, runs[i]);
-        internal::emit_spec_pipe_table(runs[i], _opts);  // the |...| table
-    }
-
-    return rb.finish();
+    return internal::run_specs(internal::module_pointers(_modules),
+                               false,
+                               _suite_name,
+                               _suite_descriptor,
+                               _title,
+                               nullptr,
+                               nullptr,
+                               _opts);
 }
 
+
+///////////////////////////////////////////////////////////////////////////////
+///                XVI.  COMMAND LINE                                       ///
+///////////////////////////////////////////////////////////////////////////////
+
+// parse_command_line
+//   reads the C face's flags (d_test_suite_options_parse) into _opts, over
+// what it holds: --failures, --tests, --checks, --no-table, --filter=TEXT,
+// --output=WHERE, --color=WHEN, --timing, --time-unit=UNIT,
+// --stop-on-failure, --max-failures=N, --repeat=N, --repeat-until=WHEN,
+// --update and --help.  --failures shows failures and skips; --tests and
+// --checks show every result, the C++ report listing no check by itself.
+// --output=stdout or stderr is the console; none turns the console off; a
+// path is given back in _output, for the caller to open, since the set
+// holds no file it owns.  Returns 0, 1 after --help, or -1 for a refused
+// argument, the usage then printed where the report goes.
+inline
+int parse_command_line(
+    int              _argc,
+    char**           _argv,
+    test_option_set& _opts,
+    std::string*     _output = nullptr
+)
+{
+    dj_test_suite_options c;
+
+    d_test_suite_options_init(&c);
+
+    const bool failures = ( (show(_opts) == DTestShow::failures_only) ||
+                            (show(_opts) == DTestShow::failures_and_skipped) );
+
+    c.show            = (failures) ? D_TEST_SUITE_SHOW_FAILURES
+                                   : D_TEST_SUITE_SHOW_TESTS;
+    c.table           = show_table(_opts);
+    c.color           = static_cast<int>(color(_opts));
+    c.stream          = report_console(_opts);
+    c.filter          = nullptr;
+    c.ostream         = report_ostream(_opts);
+    c.output          = nullptr;
+    c.timing          = show_timing(_opts);
+    c.time_unit       = static_cast<int>(time_unit(_opts));
+    c.stop_on_failure = stop_on_failure(_opts);
+    c.max_failures    = max_failures(_opts);
+    c.repeat          = run_repeat(_opts);
+    c.repeat_until    = static_cast<int>(run_repeat_until(_opts));
+    c.update          = run_update(_opts);
+
+    const int seeded_show = c.show;
+    const int parsed      = d_test_suite_options_parse(&c, _argc, _argv);
+
+    // --help, or a refused argument: the set is left as it was
+    if (parsed != 0)
+    {
+        return parsed;
+    }
+
+    // a show the command line changed; any other keeps its finer value
+    if (c.show != seeded_show)
+    {
+        _opts.show = (c.show == D_TEST_SUITE_SHOW_FAILURES)
+                         ? DTestShow::failures_and_skipped
+                         : DTestShow::all;
+    }
+
+    _opts.table           = c.table;
+    _opts.color           = static_cast<DTestColor>(c.color);
+    _opts.show_timing     = c.timing;
+    _opts.time_unit       = static_cast<DTestTimeUnit>(c.time_unit);
+    _opts.stop_on_failure = c.stop_on_failure;
+    _opts.max_failures    = c.max_failures;
+    _opts.repeat          = c.repeat;
+    _opts.repeat_until    = static_cast<DTestRepeatUntil>(c.repeat_until);
+    _opts.update          = c.update;
+
+    if (c.filter != nullptr)
+    {
+        _opts.filter = c.filter;
+    }
+
+    // the output: none, a path for the caller, or a console stream
+    if ( (c.output != nullptr) &&
+         (std::string(c.output) == D_TEST_SUITE_OUTPUT_NONE) )
+    {
+        _opts.sinks = static_cast<DTestSink>(
+            static_cast<unsigned>(_opts.sinks) &
+            ~static_cast<unsigned>(DTestSink::console));
+    }
+    else if (c.output != nullptr)
+    {
+        _opts.ostream = nullptr;
+
+        if (_output != nullptr)
+        {
+            *_output = c.output;
+        }
+    }
+    else
+    {
+        _opts.ostream = c.ostream;
+
+        if (c.stream != nullptr)
+        {
+            _opts.console = c.stream;
+        }
+    }
+
+    return 0;
+}
+
+namespace internal
+{
+    // run_argv
+    //   the argv runners' common part: the default options, the command
+    // line over them, the output file opened for the run's length, then
+    // run_specs.  --help passes; a refused argument, or an output that
+    // cannot be opened, is an error (2), as in the C face.
+    inline
+    int run_argv(
+        int                                    _argc,
+        char**                                 _argv,
+        const std::vector<const module_spec*>& _modules,
+        bool                                   _one,
+        const char*                            _suite_name,
+        const char*                            _suite_descriptor,
+        const char*                            _title,
+        const char*                            _subtitle
+    )
+    {
+        test_option_set opts = default_test_options();
+        std::string     path;
+        const int       parsed = parse_command_line(_argc, _argv, opts, &path);
+
+        if (parsed != 0)
+        {
+            return (parsed > 0) ? D_TEST_SUITE_EXIT_PASSED
+                                : D_TEST_SUITE_EXIT_ERROR;
+        }
+
+        std::FILE* file = nullptr;
+
+        // a path: the console report goes to the file, opened here
+        if (!path.empty())
+        {
+#if D_ENV_COMPILER_MSVC_FAMILY
+            if (fopen_s(&file, path.c_str(), "w") != 0)
+            {
+                file = nullptr;
+            }
+#else
+            file = std::fopen(path.c_str(), "w");
+#endif  // D_ENV_COMPILER_MSVC_FAMILY
+
+            if (file == nullptr)
+            {
+                std::fprintf(stderr,
+                             "error: could not open the report's output "
+                             "'%s'\n",
+                             path.c_str());
+
+                return D_TEST_SUITE_EXIT_ERROR;
+            }
+
+            opts.console = file;
+        }
+
+        const int code = run_specs(_modules,
+                                   _one,
+                                   _suite_name,
+                                   _suite_descriptor,
+                                   _title,
+                                   _subtitle,
+                                   nullptr,
+                                   opts);
+
+        if (file != nullptr)
+        {
+            std::fclose(file);
+        }
+
+        return code;
+    }
+}
+
+// run_module  (command line)
+//   a whole runner for one module: the framework's defaults, the command
+// line over them (parse_command_line), then the one-suite flow.  A runner's
+// main is one call:
+//     return run_module(argc, argv, my_spec(), "my tests");
+inline
+int run_module(
+    int                _argc,
+    char**             _argv,
+    const module_spec& _module,
+    const char*        _title,
+    const char*        _subtitle = nullptr
+)
+{
+    return internal::run_argv(_argc,
+                              _argv,
+                              std::vector<const module_spec*>(1, &_module),
+                              true,
+                              nullptr,
+                              nullptr,
+                              _title,
+                              _subtitle);
+}
+
+// run_suite  (command line)
+//   a whole runner for several modules, as run_module's is for one.
+inline
+int run_suite(
+    int                             _argc,
+    char**                          _argv,
+    const char*                     _suite_name,
+    const char*                     _suite_descriptor,
+    const std::vector<module_spec>& _modules,
+    const char*                     _title
+)
+{
+    return internal::run_argv(_argc,
+                              _argv,
+                              internal::module_pointers(_modules),
+                              false,
+                              _suite_name,
+                              _suite_descriptor,
+                              _title,
+                              nullptr);
+}
 
 NS_END  // test
 NS_END  // djinterp

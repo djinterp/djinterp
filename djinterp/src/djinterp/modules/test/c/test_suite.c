@@ -31,7 +31,7 @@
 * path:      /src/djinterp/modules/test/c/test_suite.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // corresponding header
 
@@ -42,9 +42,12 @@
 #include <string.h>  // memchr, memcpy, strerror(_s), strlen, strncmp, strstr
 // djinterp
 #include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul, d_ckd_add
+#include "../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy
+#include "../../../../../inc/djinterp/c/filesys/file_desc.h"  // is a terminal
 #include "../../../../../inc/djinterp/c/text/ostream_format.h"  // d_ostream_vprintf
 #include "../../../../../inc/djinterp/c/util/ostream/ostream.h"  // d_ostream_write
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include "../../../../../inc/djinterp/c/util/timer/timer.h"  // d_clock_ns
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 
 
 // D_INTERNAL_TEST_SUITE_NONE
@@ -65,13 +68,18 @@
 //   struct: a module, block or test, with a test's tallies.
 struct dj_test_suite_node
 {
-    int    kind;           // D_INTERNAL_TEST_SUITE_KIND_*
-    char*  name;           // owned
-    char*  descriptor;     // owned; may be NULL
-    char*  skip_reason;    // owned; may be NULL
-    bool   skipped;        // a test marked skipped
-    size_t checks;         // a test's checks
-    size_t checks_failed;  // a test's failed checks
+    int     kind;           // D_INTERNAL_TEST_SUITE_KIND_*
+    char*   name;           // owned
+    char*   descriptor;     // owned; may be NULL
+    char*   skip_reason;    // owned; may be NULL
+    bool    skipped;        // a test marked skipped
+    size_t  checks;         // a test's checks
+    size_t  checks_failed;  // a test's failed checks
+    bool    not_run;        // a test reached after the run stopped
+    bool    closed;         // a test that has ended, and been accounted
+    bool    timed;          // a test the run timed
+    uint64_t started_ns;    // when a timed test started
+    uint64_t elapsed_ns;    // a timed test's time, once it has ended
 };
 
 // dj_test_suite_record
@@ -85,6 +93,7 @@ struct dj_test_suite_record
     char*  message;  // owned; may be NULL
     char*  file;     // owned; may be NULL
     int    line;
+    bool   updated;  // a failed check that rewrote its expected text
 };
 
 // dj_test_suite
@@ -105,6 +114,8 @@ struct dj_test_suite
     size_t                       open_last;   // the node describe applies to
     bool                         error;       // a node or check was lost
     bool                         told_open;   // a check opened a test, noted
+    bool                         stopped;     // the run ended early
+    size_t                       failures;    // tests failed so far
 };
 
 // g_d_test_suite_current
@@ -118,6 +129,30 @@ static struct dj_test_suite* g_d_test_suite_current = NULL;
 // takes the place of any suite; NULL when none is. A spec test hides it for
 // its length.
 static const struct dj_test_check_sink* g_d_test_suite_sink = NULL;
+
+// g_d_test_suite_update
+//   variable: the update mode for checks made with no suite
+// (d_test_suite_set_update_default), as the C++ face's runs make them.
+static bool g_d_test_suite_update = (D_INTERNAL_TEST_SUITE_UPDATE != 0);
+
+// g_d_test_suite_updated
+//   variable: how many expected texts checks made with no suite rewrote
+// (d_test_suite_updated_count).
+static size_t g_d_test_suite_updated = 0;
+
+// g_d_test_suite_stop_asked
+//   variable: a stop asked with no suite while a check sink was installed,
+// for the runner that installed it (d_test_suite_take_stop).
+static bool g_d_test_suite_stop_asked = false;
+
+// D_INTERNAL_TEST_SUITE_CONSOLE
+//   constant: the console stream a report goes to when nothing else is set
+// (D_CFG_TEST_OUTPUT_STREAM).
+#if ( D_INTERNAL_TEST_SUITE_OUTPUT_STREAM == 1 )
+    #define D_INTERNAL_TEST_SUITE_CONSOLE stderr
+#else
+    #define D_INTERNAL_TEST_SUITE_CONSOLE stdout
+#endif  // D_INTERNAL_TEST_SUITE_OUTPUT_STREAM
 
 //==============================================================================
 // 1.  STORAGE AND OUTPUT
@@ -232,6 +267,65 @@ d_internal_test_suite_reserve(
 }
 
 /**
+ * @brief Ends the open test: takes its time, and counts a failure towards
+ *        the run's stop.
+ *
+ * @param[in,out] _suite  the suite.
+ *
+ * Called when another node opens and when a spec test returns, so each test
+ * is ended, and counted, once. A test still open when the suite reports is
+ * timed to that moment.
+ */
+static void
+d_internal_test_suite_close_test(
+    struct dj_test_suite* _suite
+)
+{
+    // no test open, or one already ended
+    if ( (_suite->open_test == D_INTERNAL_TEST_SUITE_NONE) ||
+         (_suite->nodes[_suite->open_test].closed) )
+    {
+        return;
+    }
+
+    struct dj_test_suite_node* const test = &_suite->nodes[_suite->open_test];
+
+    test->closed = true;
+
+    // a timed test's time
+    if (test->timed)
+    {
+        const uint64_t now = d_clock_ns();
+
+        test->elapsed_ns = (now >= test->started_ns) ? (now - test->started_ns)
+                                                     : 0u;
+    }
+
+    // a skipped or not-run test is no failure
+    if ( (test->skipped) ||
+         (test->not_run) )
+    {
+        return;
+    }
+
+    // a failed check, or none at all, is a failure; enough of them stop
+    if ( (test->checks_failed != 0) ||
+         (test->checks == 0) )
+    {
+        _suite->failures++;
+
+        if ( (_suite->options.stop_on_failure) ||
+             ( (_suite->options.max_failures != 0) &&
+               (_suite->failures >= _suite->options.max_failures) ) )
+        {
+            _suite->stopped = true;
+        }
+    }
+
+    return;
+}
+
+/**
  * @brief Appends a node and makes it the open one of its kind.
  *
  * @param[in,out] _suite  the suite.
@@ -269,6 +363,9 @@ d_internal_test_suite_open(
 
     _suite->nodes = (struct dj_test_suite_node*)nodes;
 
+    // whatever opens, the open test has ended
+    d_internal_test_suite_close_test(_suite);
+
     struct dj_test_suite_node* node = &_suite->nodes[_suite->node_count];
 
     memset(node,
@@ -299,6 +396,18 @@ d_internal_test_suite_open(
     else
     {
         _suite->open_test = _suite->node_count;
+
+        // a test after a stop is not run; any other is timed when asked
+        if (_suite->stopped)
+        {
+            node->not_run = true;
+            node->closed  = true;
+        }
+        else if (_suite->options.timing)
+        {
+            node->timed      = true;
+            node->started_ns = d_clock_ns();
+        }
     }
 
     _suite->open_last = _suite->node_count;
@@ -644,9 +753,13 @@ d_internal_test_suite_put_quoted(
 // output is kept to be closed.
 struct dj_test_suite_out
 {
-    struct dj_ostream* ostream;  // wins when set
-    FILE*              file;     // written when there is no ostream
-    FILE*              opened;   // the output file the run opened; may be NULL
+    struct dj_ostream* ostream;    // wins when set
+    FILE*              file;       // written when there is no ostream
+    FILE*              opened;     // the output file the run opened; or NULL
+    bool               color;      // verdicts and the result in colour
+    bool               timing;     // times printed
+    int                time_unit;  // D_TEST_SUITE_TIME_*
+    uint64_t           now_ns;     // the report's moment, for an open test
 };
 
 /**
@@ -730,7 +843,8 @@ d_internal_test_suite_reason(
  *         errno set; the destination is then nowhere.
  *
  * The first of these that is set wins: the output, by name; the ostream; the
- * stream; and stdout.
+ * stream; and the console stream (D_CFG_TEST_OUTPUT_STREAM). Whether the
+ * report is in colour is settled here, by the options and the destination.
  */
 static bool
 d_internal_test_suite_out_open(
@@ -738,9 +852,13 @@ d_internal_test_suite_out_open(
     const struct dj_test_suite_options* _options
 )
 {
-    _out->ostream = NULL;
-    _out->file    = NULL;
-    _out->opened  = NULL;
+    _out->ostream   = NULL;
+    _out->file      = NULL;
+    _out->opened    = NULL;
+    _out->color     = false;
+    _out->timing    = _options->timing;
+    _out->time_unit = _options->time_unit;
+    _out->now_ns    = 0;
 
     // an output by name: nowhere, or a file the run opens
     if (_options->output)
@@ -755,19 +873,28 @@ d_internal_test_suite_out_open(
         _out->opened = d_internal_test_suite_fopen(_options->output,
                                                    "w");
         _out->file   = _out->opened;
+        _out->color  = ( (_out->opened) &&
+                         (d_test_suite_color_on(_options->color,
+                                                _out->opened,
+                                                NULL)) );
 
         return (_out->opened != NULL);
     }
 
-    // the ostream wins over the stream; the stream over stdout
+    // the ostream wins over the stream; the stream over the console
     if (_options->ostream)
     {
         _out->ostream = _options->ostream;
     }
     else
     {
-        _out->file = (_options->stream) ? _options->stream : stdout;
+        _out->file = (_options->stream) ? _options->stream
+                                        : D_INTERNAL_TEST_SUITE_CONSOLE;
     }
+
+    _out->color = d_test_suite_color_on(_options->color,
+                                        _out->file,
+                                        _out->ostream);
 
     return true;
 }
@@ -801,6 +928,7 @@ d_internal_test_suite_out_close(
     _out->ostream = NULL;
     _out->file    = NULL;
     _out->opened  = NULL;
+    _out->color   = false;
 
     return;
 }
@@ -1011,8 +1139,9 @@ d_test_suite_free(
 
 /*
 d_test_suite_options_init
-  The table is on by default because the C++ entry points always print it:
-the two faces' consoles then read alike.
+  Each option is its knob (cfg_test_suite.h). The table is on by default
+because the C++ entry points print it too: the two faces' consoles then read
+alike.
 */
 void
 d_test_suite_options_init(
@@ -1025,13 +1154,20 @@ d_test_suite_options_init(
         return;
     }
 
-    _options->show    = D_TEST_SUITE_SHOW_TESTS;
-    _options->table   = true;
-    _options->color   = false;
-    _options->stream  = NULL;
-    _options->filter  = NULL;
-    _options->ostream = NULL;
-    _options->output  = NULL;
+    _options->show            = D_INTERNAL_TEST_SUITE_SHOW;
+    _options->table           = (D_INTERNAL_TEST_SUITE_TABLE != 0);
+    _options->color           = D_INTERNAL_TEST_SUITE_COLOR;
+    _options->stream          = NULL;
+    _options->filter          = NULL;
+    _options->ostream         = NULL;
+    _options->output          = NULL;
+    _options->timing          = (D_INTERNAL_TEST_SUITE_TIMING != 0);
+    _options->time_unit       = D_INTERNAL_TEST_SUITE_TIME_UNIT;
+    _options->stop_on_failure = (D_INTERNAL_TEST_SUITE_STOP_ON_FAILURE != 0);
+    _options->max_failures    = (size_t)D_INTERNAL_TEST_SUITE_MAX_FAILURES;
+    _options->repeat          = (size_t)D_INTERNAL_TEST_SUITE_REPEAT;
+    _options->repeat_until    = D_INTERNAL_TEST_SUITE_REPEAT_UNTIL;
+    _options->update          = (D_INTERNAL_TEST_SUITE_UPDATE != 0);
 
     return;
 }
@@ -1051,15 +1187,28 @@ d_internal_test_suite_usage(
     d_internal_test_suite_out_printf(
         _out,
         "usage: %s [--failures | --tests | --checks] [--no-table]\n"
-        "          [--filter=TEXT] [--output=WHERE] [--help]\n"
-        "  --failures      list only failing and skipped tests\n"
-        "  --tests         list every test (the default)\n"
-        "  --checks        list every check as well\n"
-        "  --no-table      leave out each module's results table\n"
-        "  --filter=TEXT   run only tests whose module/block/test path\n"
-        "                  contains TEXT\n"
-        "  --output=WHERE  write the report to stdout (the default),\n"
-        "                  stderr, none (no report) or a file's path\n",
+        "          [--filter=TEXT] [--output=WHERE] [--color=WHEN]\n"
+        "          [--timing] [--time-unit=UNIT] [--stop-on-failure]\n"
+        "          [--max-failures=N] [--repeat=N] [--repeat-until=WHEN]\n"
+        "          [--update] [--help]\n"
+        "  --failures          list only failing and skipped tests\n"
+        "  --tests             list every test (the default)\n"
+        "  --checks            list every check as well\n"
+        "  --no-table          leave out each module's results table\n"
+        "  --filter=TEXT       run only tests whose module/block/test path\n"
+        "                      contains TEXT\n"
+        "  --output=WHERE      write the report to stdout (the default),\n"
+        "                      stderr, none (no report) or a file's path\n"
+        "  --color=WHEN        auto (on a terminal, the default), always\n"
+        "                      or never\n"
+        "  --timing            time each test, each block and the run\n"
+        "  --time-unit=UNIT    ns, us, ms, s or auto (the default)\n"
+        "  --stop-on-failure   end the run at the first failing test\n"
+        "  --max-failures=N    end it once N tests have failed\n"
+        "  --repeat=N          run every test N times, from 1 to 1000000\n"
+        "  --repeat-until=WHEN all (the default) or failure\n"
+        "  --update            rewrite each expected text read from a file\n"
+        "                      that differs, and fail the run to say so\n",
         (_program) ? _program : "tests");
 
     return;
@@ -1135,6 +1284,187 @@ d_internal_test_suite_parse_output(
     return true;
 }
 
+/**
+ * @brief Reads a count from a command line value.
+ *
+ * @param[in]  _text  the digits.
+ * @param[in]  _low   the least count allowed.
+ * @param[in]  _high  the most.
+ * @param[out] _out   receives the count.
+ * @return `true`, or `false` for an empty value, a character that is not a
+ *         digit, or a count outside [_low, _high].
+ */
+static bool
+d_internal_test_suite_parse_count(
+    const char* _text,
+    size_t      _low,
+    size_t      _high,
+    size_t*     _out
+)
+{
+    size_t count = 0;
+
+    // an empty value is no count
+    if (_text[0] == '\0')
+    {
+        return false;
+    }
+
+    // each digit, refusing anything else and any count past the most
+    for (const char* c = _text; *c != '\0'; c++)
+    {
+        if ( (*c < '0') ||
+             (*c > '9') )
+        {
+            return false;
+        }
+
+        count = (count * 10) + (size_t)(*c - '0');
+
+        if (count > _high)
+        {
+            return false;
+        }
+    }
+
+    // a count below the least
+    if (count < _low)
+    {
+        return false;
+    }
+
+    *_out = count;
+
+    return true;
+}
+
+/**
+ * @brief Finds a word in a list, for a command line value.
+ *
+ * @param[in]  _text   the value.
+ * @param[in]  _words  the words, a `NULL` last; a word's index is its value.
+ * @param[out] _out    receives the index.
+ * @return `true` when the value is one of the words.
+ */
+static bool
+d_internal_test_suite_parse_word(
+    const char*        _text,
+    const char* const* _words,
+    int*               _out
+)
+{
+    // each word in turn
+    for (int i = 0; _words[i]; i++)
+    {
+        if (strcmp(_text,
+                   _words[i]) == 0)
+        {
+            *_out = i;
+
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * @brief Reads one of the run's settings from the command line: colour,
+ *        timing, stopping early, repeating, updating.
+ *
+ * @param[in,out] _options  the options.
+ * @param[in]     _arg      the argument.
+ * @return `true` when the argument was such a setting and its value was
+ *         good; `false` for any other argument, and for a bad value.
+ */
+static bool
+d_internal_test_suite_parse_setting(
+    struct dj_test_suite_options* _options,
+    const char*                   _arg
+)
+{
+    // the value words, each list in its constants' order
+    static const char* const colors[] = { "auto", "always", "never", NULL };
+    static const char* const units[]  = { "ns", "us", "ms", "s", "auto",
+                                          NULL };
+    static const char* const untils[] = { "all", "failure", NULL };
+
+    // the switches, which take no value
+    if (strcmp(_arg,
+               "--timing") == 0)
+    {
+        _options->timing = true;
+
+        return true;
+    }
+
+    if (strcmp(_arg,
+               "--stop-on-failure") == 0)
+    {
+        _options->stop_on_failure = true;
+
+        return true;
+    }
+
+    if (strcmp(_arg,
+               "--update") == 0)
+    {
+        _options->update = true;
+
+        return true;
+    }
+
+    // the settings with a value
+    if (strncmp(_arg,
+                "--color=",
+                8) == 0)
+    {
+        return d_internal_test_suite_parse_word(_arg + 8,
+                                                colors,
+                                                &_options->color);
+    }
+
+    if (strncmp(_arg,
+                "--time-unit=",
+                12) == 0)
+    {
+        return d_internal_test_suite_parse_word(_arg + 12,
+                                                units,
+                                                &_options->time_unit);
+    }
+
+    if (strncmp(_arg,
+                "--max-failures=",
+                15) == 0)
+    {
+        return d_internal_test_suite_parse_count(_arg + 15,
+                                                 0,
+                                                 (size_t)2147483647,
+                                                 &_options->max_failures);
+    }
+
+    if (strncmp(_arg,
+                "--repeat=",
+                9) == 0)
+    {
+        return d_internal_test_suite_parse_count(_arg + 9,
+                                                 1,
+                                                 (size_t)1000000,
+                                                 &_options->repeat);
+    }
+
+    if (strncmp(_arg,
+                "--repeat-until=",
+                15) == 0)
+    {
+        return d_internal_test_suite_parse_word(_arg + 15,
+                                                untils,
+                                                &_options->repeat_until);
+    }
+
+    return false;
+}
+
 /*
 d_test_suite_options_parse
   Strict on purpose: a misspelt option that ran every test anyway would look
@@ -1202,6 +1532,11 @@ d_test_suite_options_parse(
                            9) == 0) &&
                   (d_internal_test_suite_parse_output(_options,
                                                       arg + 9)) )
+        {
+            continue;
+        }
+        else if (d_internal_test_suite_parse_setting(_options,
+                                                     arg))
         {
             continue;
         }
@@ -1600,6 +1935,12 @@ d_internal_test_suite_count(
 
     struct dj_test_suite_node* test = &_suite->nodes[_suite->open_test];
 
+    // a test the run did not reach counts nothing
+    if (test->not_run)
+    {
+        return _result;
+    }
+
     test->checks++;
 
     // a failure counts against the test
@@ -1922,6 +2263,12 @@ d_internal_test_suite_run_case(
     const size_t               checks = test->checks;
     const size_t               failed = test->checks_failed;
 
+    // a test the run did not reach runs nothing
+    if (test->not_run)
+    {
+        return;
+    }
+
     // a row with no function fails its test
     if (!_case->fn)
     {
@@ -1974,6 +2321,9 @@ d_internal_test_suite_run_case(
                                     NULL,
                                     0);
     }
+
+    // the test ends as it returns, so its time leaves out what comes next
+    d_internal_test_suite_close_test(_suite);
 
     return;
 }
@@ -2063,13 +2413,20 @@ d_test_suite_add_module(
  * @brief A test's verdict word, as the report and the table print it.
  *
  * @param[in] _test  a test node.
- * @return "SKIP", "FAIL" (a failed check, or no check at all) or "PASS".
+ * @return "NOT RUN" (reached after the run stopped), "SKIP", "FAIL" (a
+ *         failed check, or no check at all) or "PASS".
  */
 static const char*
 d_internal_test_suite_verdict(
     const struct dj_test_suite_node* _test
 )
 {
+    // a test the run did not reach has no verdict of its own
+    if (_test->not_run)
+    {
+        return "NOT RUN";
+    }
+
     // a skipped test is neither passed nor failed
     if (_test->skipped)
     {
@@ -2087,14 +2444,145 @@ d_internal_test_suite_verdict(
 }
 
 /**
+ * @brief A test's time, in nanoseconds.
+ *
+ * @param[in] _test    a test node.
+ * @param[in] _now_ns  the report's moment, which ends a test still open.
+ * @return the time, or 0 for a test that was not timed.
+ */
+static double
+d_internal_test_suite_elapsed(
+    const struct dj_test_suite_node* _test,
+    uint64_t                         _now_ns
+)
+{
+    // an untimed test has no time
+    if (!_test->timed)
+    {
+        return 0.0;
+    }
+
+    // a test still open ends at the report's moment
+    if (!_test->closed)
+    {
+        return (_now_ns >= _test->started_ns)
+                   ? (double)(_now_ns - _test->started_ns)
+                   : 0.0;
+    }
+
+    return (double)_test->elapsed_ns;
+}
+
+/**
+ * @brief The time of the tests beneath a heading.
+ *
+ * @param[in] _suite    the suite.
+ * @param[in] _heading  a module or block node.
+ * @param[in] _now_ns   the report's moment.
+ * @return the sum of their times.
+ */
+static double
+d_internal_test_suite_span_elapsed(
+    const struct dj_test_suite* _suite,
+    size_t                      _heading,
+    uint64_t                    _now_ns
+)
+{
+    const int rank = _suite->nodes[_heading].kind;
+    double    sum  = 0.0;
+
+    // each node until the next heading of this rank or above
+    for (size_t i = _heading + 1; i < _suite->node_count; i++)
+    {
+        // a heading of this rank or above ends the span
+        if (_suite->nodes[i].kind <= rank)
+        {
+            break;
+        }
+
+        sum += d_internal_test_suite_elapsed(&_suite->nodes[i],
+                                             _now_ns);
+    }
+
+    return sum;
+}
+
+/**
+ * @brief Prints a time, " (1.234 ms)", when the report is timed.
+ *
+ * @param[in] _out  the destination.
+ * @param[in] _ns   the time.
+ */
+static void
+d_internal_test_suite_put_time(
+    const struct dj_test_suite_out* _out,
+    double                          _ns
+)
+{
+    char text[48] = {0};
+
+    // an untimed report prints no time
+    if (!_out->timing)
+    {
+        return;
+    }
+
+    (void)d_test_suite_format_time(_ns,
+                                   _out->time_unit,
+                                   text,
+                                   sizeof(text));
+    d_internal_test_suite_out_printf(_out,
+                                     " (%s)",
+                                     text);
+
+    return;
+}
+
+/**
+ * @brief Prints a verdict word, in its colour when the report has colour.
+ *
+ * @param[in] _out   the destination.
+ * @param[in] _word  "PASS", "FAIL", "SKIP", "NOT RUN", or a result.
+ */
+static void
+d_internal_test_suite_put_verdict(
+    const struct dj_test_suite_out* _out,
+    const char*                     _word
+)
+{
+    // plain, without colour
+    if (!_out->color)
+    {
+        d_internal_test_suite_out_puts(_out,
+                                       _word);
+
+        return;
+    }
+
+    d_internal_test_suite_out_puts(_out,
+                                   (_word[0] == 'P') ? D_TEST_SUITE_SGR_PASS
+                                 : (_word[0] == 'F') ? D_TEST_SUITE_SGR_FAIL
+                                 : (_word[0] == 'E') ? D_TEST_SUITE_SGR_FAIL
+                                 : D_TEST_SUITE_SGR_SKIP);
+    d_internal_test_suite_out_puts(_out,
+                                   _word);
+    d_internal_test_suite_out_puts(_out,
+                                   D_TEST_SUITE_SGR_RESET);
+
+    return;
+}
+
+/**
  * @brief Counts what a suite recorded.
  *
  * @param[in]  _suite    the suite.
+ * @param[in]  _now_ns   the report's moment, which ends a test still open.
  * @param[out] _summary  the counts.
  */
 static void
 d_internal_test_suite_tally(
     const struct dj_test_suite* _suite,
+    uint64_t                    _now_ns,
     struct dj_test_summary*     _summary
 )
 {
@@ -2119,9 +2607,15 @@ d_internal_test_suite_tally(
             _summary->tests++;
             _summary->checks        += node->checks;
             _summary->checks_failed += node->checks_failed;
+            _summary->elapsed_ns    += d_internal_test_suite_elapsed(node,
+                                                                     _now_ns);
 
-            // a skip, a failure or a pass
-            if (node->skipped)
+            // not run, a skip, a failure or a pass
+            if (node->not_run)
+            {
+                _summary->tests_not_run++;
+            }
+            else if (node->skipped)
             {
                 _summary->tests_skipped++;
             }
@@ -2129,6 +2623,15 @@ d_internal_test_suite_tally(
             {
                 _summary->tests_failed++;
             }
+        }
+    }
+
+    // each kept check that rewrote its expected text
+    for (size_t r = 0; r < _suite->record_count; r++)
+    {
+        if (_suite->records[r].updated)
+        {
+            _summary->checks_updated++;
         }
     }
 
@@ -2344,12 +2847,12 @@ d_internal_test_suite_print_node(
             return false;
         }
 
-        // a module's heading carries its descriptor
+        // a module's heading carries its descriptor; either, its time
         if (node->kind == D_INTERNAL_TEST_SUITE_KIND_MODULE)
         {
             d_internal_test_suite_out_printf(
                 _out,
-                "\nmodule %s%s%s\n",
+                "\nmodule %s%s%s",
                 node->name,
                 (node->descriptor) ? " - " : "",
                 (node->descriptor) ? node->descriptor : "");
@@ -2357,9 +2860,17 @@ d_internal_test_suite_print_node(
         else
         {
             d_internal_test_suite_out_printf(_out,
-                                             "  block %s\n",
+                                             "  block %s",
                                              node->name);
         }
+
+        d_internal_test_suite_put_time(
+            _out,
+            d_internal_test_suite_span_elapsed(_suite,
+                                               _index,
+                                               _out->now_ns));
+        d_internal_test_suite_out_putc(_out,
+                                       '\n');
 
         // a heading pays for a scan of its tests only when it has notes
         if (_kept)
@@ -2376,7 +2887,8 @@ d_internal_test_suite_print_node(
     const char* const word   = d_internal_test_suite_verdict(node);
     const bool        listed =
         ( (_suite->options.show != D_TEST_SUITE_SHOW_FAILURES) ||
-          (word[0] != 'P') );
+          (word[0] == 'F') ||
+          (word[0] == 'S') );
 
     *_notes = ( (listed) &&
                 ( (every) ||
@@ -2388,13 +2900,24 @@ d_internal_test_suite_print_node(
         return false;
     }
 
+    d_internal_test_suite_out_puts(_out,
+                                   "    [");
+    d_internal_test_suite_put_verdict(_out,
+                                      word);
     d_internal_test_suite_out_printf(_out,
-                                     "    [%s] %s",
-                                     word,
+                                     "] %s",
                                      node->name);
 
-    // a skip gives its reason; a test with no checks says so
-    if (node->skipped)
+    // a skip gives its reason; a test with no checks says so; a test the
+    // run did not reach says nothing more
+    if (node->not_run)
+    {
+        d_internal_test_suite_out_putc(_out,
+                                       '\n');
+
+        return true;
+    }
+    else if (node->skipped)
     {
         d_internal_test_suite_out_printf(
             _out,
@@ -2407,6 +2930,9 @@ d_internal_test_suite_print_node(
                                          ": no checks");
     }
 
+    d_internal_test_suite_put_time(_out,
+                                   d_internal_test_suite_elapsed(node,
+                                                                 _out->now_ns));
     d_internal_test_suite_out_putc(_out,
                                    '\n');
 
@@ -2572,19 +3098,22 @@ d_internal_test_suite_cell(
  */
 static void
 d_internal_test_suite_table_widths(
-    const struct dj_test_suite* _suite,
-    size_t                      _first,
-    size_t                      _end,
-    size_t                      _width[4]
+    const struct dj_test_suite*     _suite,
+    const struct dj_test_suite_out* _out,
+    size_t                          _first,
+    size_t                          _end,
+    size_t                          _width[5]
 )
 {
     size_t n = 0;
 
     // each column as wide as its header: "RESULT", "#", "TEST", "DESCRIPTION"
+    // and, when the report is timed, "TIME"
     _width[0] = 6;
     _width[1] = 1;
     _width[2] = 4;
     _width[3] = 11;
+    _width[4] = 4;
 
     // the widths: each column as wide as its widest cell
     for (size_t i = _first; i < _end; i++)
@@ -2622,7 +3151,64 @@ d_internal_test_suite_table_widths(
         {
             _width[3] = d_internal_test_suite_cell_length(node->descriptor);
         }
+
+        // the result column, which a test not run widens
+        if (strlen(d_internal_test_suite_verdict(node)) > _width[0])
+        {
+            _width[0] = strlen(d_internal_test_suite_verdict(node));
+        }
+
+        // the time column, when the report is timed
+        if (_out->timing)
+        {
+            char         time[48] = {0};
+            const size_t length   =
+                d_test_suite_format_time(
+                    d_internal_test_suite_elapsed(node,
+                                                  _out->now_ns),
+                    _out->time_unit,
+                    time,
+                    sizeof(time));
+
+            if (length > _width[4])
+            {
+                _width[4] = length;
+            }
+        }
     }
+
+    return;
+}
+
+/**
+ * @brief Prints a table's RESULT cell, the word in its colour when the report
+ *        has colour.
+ *
+ * @param[in] _out    the destination.
+ * @param[in] _word   the verdict.
+ * @param[in] _width  the column's width.
+ */
+static void
+d_internal_test_suite_verdict_cell(
+    const struct dj_test_suite_out* _out,
+    const char*                     _word,
+    size_t                          _width
+)
+{
+    d_internal_test_suite_out_puts(_out,
+                                   "| ");
+    d_internal_test_suite_put_verdict(_out,
+                                      _word);
+
+    // pad the cell to its column's width
+    for (size_t length = strlen(_word); length < _width; length++)
+    {
+        d_internal_test_suite_out_putc(_out,
+                                       ' ');
+    }
+
+    d_internal_test_suite_out_putc(_out,
+                                   ' ');
 
     return;
 }
@@ -2649,10 +3235,12 @@ d_internal_test_suite_print_table(
     size_t                          _end
 )
 {
-    size_t width[4] = {0};
-    size_t n        = 0;
+    size_t     width[5] = {0};
+    size_t     n        = 0;
+    const bool timed    = _out->timing;
 
     d_internal_test_suite_table_widths(_suite,
+                                       _out,
                                        _first,
                                        _end,
                                        width);
@@ -2672,11 +3260,21 @@ d_internal_test_suite_print_table(
     d_internal_test_suite_cell(_out,
                                "DESCRIPTION",
                                width[3]);
+
+    // the time column, last, so the first four read alike timed or not
+    if (timed)
+    {
+        d_internal_test_suite_cell(_out,
+                                   "TIME",
+                                   width[4]);
+    }
+
     d_internal_test_suite_out_puts(_out,
                                    "|\n|");
 
     // the header row's length less "|", its final "|" and the newline
     const size_t rule = (width[0] + width[1] + width[2] + width[3]) +
+                        ( (timed) ? (width[4] + 3) : 0 ) +
                         (4 * 3) + 1 - 2;
 
     // the rule beneath the header
@@ -2709,9 +3307,9 @@ d_internal_test_suite_print_table(
                  sizeof(number),
                  "%lu",
                  (unsigned long)n);
-        d_internal_test_suite_cell(_out,
-                                   d_internal_test_suite_verdict(node),
-                                   width[0]);
+        d_internal_test_suite_verdict_cell(_out,
+                                           d_internal_test_suite_verdict(node),
+                                           width[0]);
         d_internal_test_suite_cell(_out,
                                    number,
                                    width[1]);
@@ -2721,6 +3319,23 @@ d_internal_test_suite_print_table(
         d_internal_test_suite_cell(_out,
                                    node->descriptor,
                                    width[3]);
+
+        // the test's time, when the report is timed
+        if (timed)
+        {
+            char time[48] = {0};
+
+            (void)d_test_suite_format_time(
+                d_internal_test_suite_elapsed(node,
+                                              _out->now_ns),
+                _out->time_unit,
+                time,
+                sizeof(time));
+            d_internal_test_suite_cell(_out,
+                                       time,
+                                       width[4]);
+        }
+
         d_internal_test_suite_out_puts(_out,
                                        "|\n");
     }
@@ -2797,13 +3412,15 @@ d_internal_test_suite_report(
 
     int code = 0;
 
-    // an error proves nothing; a failure or no test fails the run
+    // an error proves nothing; a failure, a test not run, or no test at all
+    // fails the run
     if ( (_suite->error) ||
          (!_opened) )
     {
         code = D_TEST_SUITE_EXIT_ERROR;
     }
-    else if ( (_summary->tests_failed != 0) ||
+    else if ( (_summary->tests_failed != 0)  ||
+              (_summary->tests_not_run != 0) ||
               (_summary->tests == 0) )
     {
         code = D_TEST_SUITE_EXIT_FAILED;
@@ -2817,21 +3434,80 @@ d_internal_test_suite_report(
         _out,
         "\n-- summary --\n"
         "  modules: %lu\n"
-        "  tests:   %lu (%lu passed, %lu failed, %lu skipped)\n"
-        "  checks:  %lu (%lu failed)\n"
-        "  result:  %s\n",
+        "  tests:   %lu (%lu passed, %lu failed, %lu skipped",
         (unsigned long)_summary->modules,
         (unsigned long)_summary->tests,
         (unsigned long)(_summary->tests - _summary->tests_failed
-                                        - _summary->tests_skipped),
+                                        - _summary->tests_skipped
+                                        - _summary->tests_not_run),
         (unsigned long)_summary->tests_failed,
-        (unsigned long)_summary->tests_skipped,
-        (unsigned long)_summary->checks,
-        (unsigned long)_summary->checks_failed,
+        (unsigned long)_summary->tests_skipped);
+
+    // the tests a stop left, when there are any
+    if (_summary->tests_not_run != 0)
+    {
+        d_internal_test_suite_out_printf(_out,
+                                         ", %lu not run",
+                                         (unsigned long)_summary->tests_not_run);
+    }
+
+    d_internal_test_suite_out_printf(_out,
+                                     ")\n  checks:  %lu (%lu failed",
+                                     (unsigned long)_summary->checks,
+                                     (unsigned long)_summary->checks_failed);
+
+    // the checks that rewrote their expected text, when any did
+    if (_summary->checks_updated != 0)
+    {
+        d_internal_test_suite_out_printf(
+            _out,
+            ", %lu updated",
+            (unsigned long)_summary->checks_updated);
+    }
+
+    d_internal_test_suite_out_puts(_out,
+                                   ")\n");
+
+    // the tests' time, when they were timed
+    if (_out->timing)
+    {
+        char time[48] = {0};
+
+        (void)d_test_suite_format_time(_summary->elapsed_ns,
+                                       _out->time_unit,
+                                       time,
+                                       sizeof(time));
+        d_internal_test_suite_out_printf(_out,
+                                         "  time:    %s\n",
+                                         time);
+    }
+
+    d_internal_test_suite_out_puts(_out,
+                                   "  result:  ");
+    d_internal_test_suite_put_verdict(
+        _out,
         (code == D_TEST_SUITE_EXIT_PASSED) ? "PASSED"
         : (code == D_TEST_SUITE_EXIT_FAILED) ? "FAILED"
-        : (_suite->error) ? "ERROR (a node or check could not be recorded)"
-        : "ERROR (the report's output could not be opened)");
+        : "ERROR");
+    d_internal_test_suite_out_puts(
+        _out,
+        (code == D_TEST_SUITE_EXIT_PASSED) ? "\n"
+        : (code == D_TEST_SUITE_EXIT_FAILED)
+            ? ( (_summary->tests_not_run != 0) ? " (stopped early)\n" : "\n" )
+        : (_suite->error) ? " (a node or check could not be recorded)\n"
+        : " (the report's output could not be opened)\n");
+
+    // a run that rewrote expected texts says what to do next
+    if (_summary->checks_updated != 0)
+    {
+        d_internal_test_suite_out_printf(
+            _out,
+            "\n%lu expected %s updated: review %s (git diff), then run "
+            "again\n",
+            (unsigned long)_summary->checks_updated,
+            (_summary->checks_updated == 1) ? "text" : "texts",
+            (_summary->checks_updated == 1) ? "it" : "them");
+    }
 
     return code;
 }
@@ -2874,7 +3550,14 @@ d_test_suite_run(
                                              sizeof(reason)));
     }
 
+    // the report's moment ends a test still open
+    if (out.timing)
+    {
+        out.now_ns = d_clock_ns();
+    }
+
     d_internal_test_suite_tally(_suite,
+                                out.now_ns,
                                 &summary);
 
     const int code = d_internal_test_suite_report(_suite,
@@ -2894,12 +3577,147 @@ d_test_suite_run(
 }
 
 /*
+d_test_suite_stop
+  A NULL suite is the suite a spec run is in; with a check sink installed and
+no suite, it is the runner that installed the sink, which takes the stop with
+d_test_suite_take_stop.
+*/
+void
+d_test_suite_stop(
+    struct dj_test_suite* _suite
+)
+{
+    struct dj_test_suite* const suite = (_suite)              ? _suite
+                                      : (g_d_test_suite_sink) ? NULL
+                                      : g_d_test_suite_current;
+
+    // the suite stops; with none, the runner behind the sink is told
+    if (suite)
+    {
+        suite->stopped = true;
+    }
+    else if (g_d_test_suite_sink)
+    {
+        g_d_test_suite_stop_asked = true;
+    }
+
+    return;
+}
+
+/*
+d_test_suite_stopped
+  As d_test_suite_stop finds its suite.
+*/
+bool
+d_test_suite_stopped(
+    const struct dj_test_suite* _suite
+)
+{
+    const struct dj_test_suite* const suite =
+        (_suite)              ? _suite
+      : (g_d_test_suite_sink) ? NULL
+      : g_d_test_suite_current;
+
+    return ( (suite) &&
+             (suite->stopped) );
+}
+
+/**
+ * @brief Prints the totals of a repeated run.
+ *
+ * @param[in] _out     the destination.
+ * @param[in] _total   the runs' counts, summed.
+ * @param[in] _runs    how many runs ran.
+ * @param[in] _failed  how many of them failed.
+ * @param[in] _code    the runs' exit code.
+ */
+static void
+d_internal_test_suite_print_runs(
+    const struct dj_test_suite_out* _out,
+    const struct dj_test_summary*   _total,
+    size_t                          _runs,
+    size_t                          _failed,
+    int                             _code
+)
+{
+    d_internal_test_suite_out_printf(
+        _out,
+        "\n-- runs --\n"
+        "  runs:    %lu (%lu passed, %lu failed)\n"
+        "  tests:   %lu (%lu failed, %lu skipped, %lu not run)\n"
+        "  checks:  %lu (%lu failed)\n",
+        (unsigned long)_runs,
+        (unsigned long)(_runs - _failed),
+        (unsigned long)_failed,
+        (unsigned long)_total->tests,
+        (unsigned long)_total->tests_failed,
+        (unsigned long)_total->tests_skipped,
+        (unsigned long)_total->tests_not_run,
+        (unsigned long)_total->checks,
+        (unsigned long)_total->checks_failed);
+
+    // the runs' time, when they were timed
+    if (_out->timing)
+    {
+        char time[48] = {0};
+
+        (void)d_test_suite_format_time(_total->elapsed_ns,
+                                       _out->time_unit,
+                                       time,
+                                       sizeof(time));
+        d_internal_test_suite_out_printf(_out,
+                                         "  time:    %s\n",
+                                         time);
+    }
+
+    d_internal_test_suite_out_puts(_out,
+                                   "  result:  ");
+    d_internal_test_suite_put_verdict(
+        _out,
+        (_code == D_TEST_SUITE_EXIT_PASSED) ? "PASSED"
+        : (_code == D_TEST_SUITE_EXIT_FAILED) ? "FAILED"
+        : "ERROR");
+    d_internal_test_suite_out_putc(_out,
+                                   '\n');
+
+    return;
+}
+
+/**
+ * @brief Adds one run's counts to the totals.
+ *
+ * @param[in,out] _total    the totals.
+ * @param[in]     _summary  the run's counts.
+ */
+static void
+d_internal_test_suite_add_summary(
+    struct dj_test_summary*       _total,
+    const struct dj_test_summary* _summary
+)
+{
+    _total->modules        += _summary->modules;
+    _total->tests          += _summary->tests;
+    _total->tests_failed   += _summary->tests_failed;
+    _total->tests_skipped  += _summary->tests_skipped;
+    _total->checks         += _summary->checks;
+    _total->checks_failed  += _summary->checks_failed;
+    _total->tests_not_run  += _summary->tests_not_run;
+    _total->checks_updated += _summary->checks_updated;
+    _total->elapsed_ns     += _summary->elapsed_ns;
+
+    return;
+}
+
+/*
 d_test_run_modules
   Every module is added even after one fails to record, so the report shows
 as much as the suite managed to hold. An output by name is opened here, once,
 and the suite writes to it as its stream, so the heading and the report share
 the file; one that cannot be opened ends the run before any test, with an
 error.
+  A repeated run builds a suite per run, each reported in full under its own
+heading, then prints the runs' totals: it fails when any run failed, and is
+an error when any run was.
 */
 int
 d_test_run_modules(
@@ -2950,41 +3768,91 @@ d_test_run_modules(
         options.output = NULL;
     }
 
-    struct dj_test_suite* suite = d_test_suite_new();
-
-    // allocation failed
-    if (!suite)
-    {
-        d_internal_test_suite_out_close(&out);
-        fprintf(stderr,
-                "fatal: could not create the test suite\n");
-
-        return D_TEST_SUITE_EXIT_ERROR;
-    }
-
-    d_test_suite_set_options(suite,
-                             &options);
+    const size_t           runs   = (options.repeat != 0) ? options.repeat : 1;
+    struct dj_test_summary total  = {0};
+    size_t                 ran    = 0;
+    size_t                 failed = 0;
+    int                    code   = D_TEST_SUITE_EXIT_PASSED;
 
     // the heading goes where the report goes
     d_internal_test_suite_out_printf(&out,
                                      "== %s ==\n",
                                      (_title) ? _title : "tests");
 
-    // every module spec, in order
-    for (size_t i = 0; i < _count; i++)
+    // each run, a suite of its own
+    for (size_t run = 0; run < runs; run++)
     {
-        // a NULL array adds nothing
-        if (_modules)
+        struct dj_test_suite*  suite   = d_test_suite_new();
+        struct dj_test_summary summary = {0};
+
+        // allocation failed
+        if (!suite)
         {
-            d_test_suite_add_module(suite,
-                                    _modules[i]);
+            d_internal_test_suite_out_close(&out);
+            fprintf(stderr,
+                    "fatal: could not create the test suite\n");
+
+            return D_TEST_SUITE_EXIT_ERROR;
+        }
+
+        d_test_suite_set_options(suite,
+                                 &options);
+
+        // a repeated run's own heading
+        if (runs > 1)
+        {
+            d_internal_test_suite_out_printf(&out,
+                                             "\n-- run %lu of %lu --\n",
+                                             (unsigned long)(run + 1),
+                                             (unsigned long)runs);
+        }
+
+        // every module spec, in order
+        for (size_t i = 0; i < _count; i++)
+        {
+            // a NULL array adds nothing
+            if (_modules)
+            {
+                d_test_suite_add_module(suite,
+                                        _modules[i]);
+            }
+        }
+
+        const int this_code = d_test_suite_run(suite,
+                                               &summary);
+
+        d_test_suite_free(suite);
+        d_internal_test_suite_add_summary(&total,
+                                          &summary);
+        ran++;
+
+        // an error outranks a failure, which outranks a pass
+        if (this_code != D_TEST_SUITE_EXIT_PASSED)
+        {
+            failed++;
+            code = ( (code == D_TEST_SUITE_EXIT_ERROR) ||
+                     (this_code == D_TEST_SUITE_EXIT_ERROR) )
+                       ? D_TEST_SUITE_EXIT_ERROR
+                       : D_TEST_SUITE_EXIT_FAILED;
+
+            // hunting a flaky test ends at its first failing run
+            if (options.repeat_until == D_TEST_SUITE_REPEAT_UNTIL_FAILURE)
+            {
+                break;
+            }
         }
     }
 
-    const int code = d_test_suite_run(suite,
-                                      NULL);
+    // a repeated run's totals
+    if (runs > 1)
+    {
+        d_internal_test_suite_print_runs(&out,
+                                         &total,
+                                         ran,
+                                         failed,
+                                         code);
+    }
 
-    d_test_suite_free(suite);
     d_internal_test_suite_out_close(&out);
 
     return code;
@@ -3703,6 +4571,115 @@ d_internal_test_suite_place_note(
     return;
 }
 
+/**
+ * @brief Writes a file whole, as the update mode rewrites an expected text.
+ *
+ * @param[in] _path    the file.
+ * @param[in] _bytes   its new bytes.
+ * @param[in] _length  how many.
+ * @return 0, or the errno of the open, the write or the close that failed.
+ *
+ * Binary, so the bytes reach the file as the test produced them, line ends
+ * and all.
+ */
+static int
+d_internal_test_suite_write_file(
+    const char* _path,
+    const char* _bytes,
+    size_t      _length
+)
+{
+    errno = 0;
+
+    FILE* const file = d_internal_test_suite_fopen(_path,
+                                                   "wb");
+
+    // a file that cannot be opened
+    if (!file)
+    {
+        return (errno != 0) ? errno : EIO;
+    }
+
+    const size_t wrote = (_length != 0) ? fwrite(_bytes,
+                                                 1,
+                                                 _length,
+                                                 file)
+                                        : 0;
+    int          error = 0;
+
+    // a short write, then a close that could not flush
+    if (wrote != _length)
+    {
+        error = (errno != 0) ? errno : EIO;
+    }
+
+    if ( (fclose(file) != 0) &&
+         (error == 0) )
+    {
+        error = (errno != 0) ? errno : EIO;
+    }
+
+    return error;
+}
+
+/**
+ * @brief Counts a check that rewrote its expected text.
+ *
+ * @param[in,out] _suite  the suite found for the check; `NULL` for the sink
+ *                        installed, or stderr when there is none.
+ * @param[in]     _name   the check's name.
+ * @param[in]     _path   the file rewritten.
+ * @param[in]     _file   may be `NULL`.
+ * @param[in]     _line   the source line.
+ * @return `false`.
+ */
+static bool
+d_internal_test_suite_count_updated(
+    struct dj_test_suite* _suite,
+    const char*           _name,
+    const char*           _path,
+    const char*           _file,
+    int                   _line
+)
+{
+    struct dj_test_suite_writer message = { NULL, 0, 0, false };
+
+    d_internal_test_suite_puts(&message,
+                               "updated ");
+    d_internal_test_suite_puts(&message,
+                               (_path) ? _path : "");
+
+    // a message memory could not hold is the suite's error
+    if ( (_suite) &&
+         (message.failed) )
+    {
+        _suite->error = true;
+    }
+
+    const size_t kept = (_suite) ? _suite->record_count : 0;
+
+    (void)d_internal_test_suite_count(_suite,
+                                      false,
+                                      (_name) ? _name : "text",
+                                      (message.failed) ? NULL : message.text,
+                                      _file,
+                                      _line);
+
+    // the record the check kept is marked; with no suite, the count grows
+    if (!_suite)
+    {
+        g_d_test_suite_updated++;
+    }
+    else if (_suite->record_count > kept)
+    {
+        _suite->records[_suite->record_count - 1].updated = true;
+    }
+
+    free(message.text);
+
+    return false;
+}
+
 /*
 d_test_suite_check_text_at
   The note is written before the check is counted and kept after it, so the
@@ -3744,6 +4721,58 @@ d_test_suite_check_text_at(
         same = ( (diff.kind == D_INTERNAL_TEST_SUITE_DIFF_NONE) &&
                  (d_internal_test_suite_ends_clean(&got) ==
                   d_internal_test_suite_ends_clean(&want)) );
+    }
+
+    // the update mode: an expected file that differs, or is missing, is
+    // rewritten with what the test produced, and the check fails to say so
+    if ( (!same)                                            &&
+         (got.state == D_INTERNAL_TEST_SUITE_TEXT_OK)       &&
+         (!_expected.text)                                  &&
+         (_expected.path)                                   &&
+         (want.state != D_INTERNAL_TEST_SUITE_TEXT_NO_MEMORY) &&
+         (d_test_suite_updating(suite)) )
+    {
+        const int error = d_internal_test_suite_write_file(_expected.path,
+                                                           got.bytes,
+                                                           got.length);
+
+        // rewritten: counted as updated, with no diff, which git shows
+        if (error == 0)
+        {
+            free(got.owned);
+            free(want.owned);
+
+            return d_internal_test_suite_count_updated(suite,
+                                                       name,
+                                                       _expected.path,
+                                                       _file,
+                                                       _line);
+        }
+
+        // not rewritten: the check fails as it would have, and says why
+        char reason[128] = {0};
+
+        d_internal_test_suite_puts(&note,
+                                   name);
+        d_internal_test_suite_puts(&note,
+                                   ": could not update ");
+        d_internal_test_suite_puts(&note,
+                                   _expected.path);
+        d_internal_test_suite_puts(&note,
+                                   ": ");
+        d_internal_test_suite_puts(&note,
+                                   d_internal_test_suite_reason(
+                                       error,
+                                       reason,
+                                       sizeof(reason)));
+        d_internal_test_suite_puts(&note,
+                                   "\n");
+    }
+
+    // both sides had and different: the difference written up
+    if ( (got.state == D_INTERNAL_TEST_SUITE_TEXT_OK) &&
+         (want.state == D_INTERNAL_TEST_SUITE_TEXT_OK) )
+    {
 
         // a difference is written up only when there is one
         if (!same)
@@ -3799,6 +4828,63 @@ d_test_suite_check_text_at(
     free(want.owned);
 
     return result;
+}
+
+/*
+d_test_suite_updating
+  As d_test_suite_check_text finds its suite: a NULL suite is the sink
+installed, whose runner set the switch, or the suite a spec run is in.
+*/
+bool
+d_test_suite_updating(
+    const struct dj_test_suite* _suite
+)
+{
+    const struct dj_test_suite* const suite =
+        (_suite)              ? _suite
+      : (g_d_test_suite_sink) ? NULL
+      : g_d_test_suite_current;
+
+    return (suite) ? suite->options.update : g_d_test_suite_update;
+}
+
+/*
+d_test_suite_check_updated
+  As d_test_suite_check_text finds its suite.
+*/
+bool
+d_test_suite_check_updated(
+    struct dj_test_suite* _suite,
+    const char*           _name,
+    const char*           _path
+)
+{
+    struct dj_test_suite* const suite = (_suite)              ? _suite
+                                      : (g_d_test_suite_sink) ? NULL
+                                      : g_d_test_suite_current;
+
+    return d_internal_test_suite_count_updated(suite,
+                                               _name,
+                                               _path,
+                                               NULL,
+                                               0);
+}
+
+/*
+d_test_suite_set_update_default
+  Read by d_test_suite_updating when there is no suite; the mode it replaces
+is given back, as d_test_suite_set_check_sink gives back the sink.
+*/
+bool
+d_test_suite_set_update_default(
+    bool _update
+)
+{
+    const bool was = g_d_test_suite_update;
+
+    g_d_test_suite_update = _update;
+
+    return was;
 }
 
 /*
@@ -4053,3 +5139,480 @@ d_internal_test_suite_display_width(
 
     return columns;
 }
+
+
+/*
+d_test_suite_color_on
+  NO_COLOR is honoured as no-color.org asks: set to anything but the empty
+text, it turns colour off. TERM=dumb is a terminal that shows escapes as
+text. On Windows a C stream is not asked: a console shows colour only once
+its mode allows escapes, which a console ostream sets and says it has.
+*/
+bool
+d_test_suite_color_on(
+    int                      _color,
+    FILE*                    _stream,
+    const struct dj_ostream* _ostream
+)
+{
+    char   term[8] = {0};
+    size_t length  = 0;
+
+    // always and never need no asking
+    if (_color == D_TEST_SUITE_COLOR_ALWAYS)
+    {
+        return true;
+    }
+
+    if (_color != D_TEST_SUITE_COLOR_AUTO)
+    {
+        return false;
+    }
+
+    // NO_COLOR set to anything, and TERM set to dumb, turn it off
+    const int no_color = d_getenv_copy("NO_COLOR",
+                                       NULL,
+                                       0,
+                                       &length);
+
+    if ( ( (no_color == 0) ||
+           (no_color == ERANGE) ) &&
+         (length != 0) )
+    {
+        return false;
+    }
+
+    if ( (d_getenv_copy("TERM",
+                        term,
+                        sizeof(term),
+                        NULL) == 0) &&
+         (strcmp(term,
+                 "dumb") == 0) )
+    {
+        return false;
+    }
+
+    // an ostream says what it is; a C stream is asked through c/filesys
+    if (_ostream)
+    {
+        struct dj_ostream_info info = {0};
+
+        return ( (d_ostream_query(_ostream,
+                                  &info) != 0) &&
+                 (info.is_terminal != 0)        &&
+                 (info.has_vt != 0) );
+    }
+
+#if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
+    (void)_stream;
+
+    return false;
+#else
+    return ( (_stream) &&
+             (d_file_is_terminal_stream(_stream) == 1) );
+#endif  // D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
+}
+
+/*
+d_test_suite_console
+  The knob is read when the library is built, so both faces agree.
+*/
+FILE*
+d_test_suite_console(void)
+{
+    return D_INTERNAL_TEST_SUITE_CONSOLE;
+}
+
+/*
+d_test_suite_format_time
+  Nanoseconds print whole; the larger units with three decimals, so a column
+of times lines up.
+*/
+size_t
+d_test_suite_format_time(
+    double _ns,
+    int    _unit,
+    char*  _buffer,
+    size_t _size
+)
+{
+    static const char* const names[4] = { "ns", "us", "ms", "s" };
+    static const double      scale[4] = { 1.0, 1e3, 1e6, 1e9 };
+    const double             ns       = (_ns > 0.0) ? _ns : 0.0;
+    int                      unit     = _unit;
+
+    // parameter validation: a buffer must be given its room
+    if ( (!_buffer) &&
+         (_size != 0) )
+    {
+        return 0;
+    }
+
+    // automatic: the largest unit the time is at least one of
+    if ( (unit < D_TEST_SUITE_TIME_NS) ||
+         (unit > D_TEST_SUITE_TIME_S) )
+    {
+        unit = (ns >= 1e9) ? D_TEST_SUITE_TIME_S
+             : (ns >= 1e6) ? D_TEST_SUITE_TIME_MS
+             : (ns >= 1e3) ? D_TEST_SUITE_TIME_US
+             : D_TEST_SUITE_TIME_NS;
+    }
+
+    const int length = (unit == D_TEST_SUITE_TIME_NS)
+                           ? snprintf(_buffer,
+                                      _size,
+                                      "%.0f ns",
+                                      ns)
+                           : snprintf(_buffer,
+                                      _size,
+                                      "%.3f %s",
+                                      ns / scale[unit],
+                                      names[unit]);
+
+    return (length > 0) ? (size_t)length : 0;
+}
+
+/*
+d_test_suite_updated_count
+  Not reset: a runner reads it before and after what it runs.
+*/
+size_t
+d_test_suite_updated_count(void)
+{
+    return g_d_test_suite_updated;
+}
+
+/*
+d_test_suite_take_stop
+  Cleared as it is read, so each stop is taken once.
+*/
+bool
+d_test_suite_take_stop(void)
+{
+    const bool asked = g_d_test_suite_stop_asked;
+
+    g_d_test_suite_stop_asked = false;
+
+    return asked;
+}
+
+
+//==============================================================================
+// 8.  THE TEST DJIN
+//==============================================================================
+
+// the abstract machine, only when a build opts in (test_suite.h, 3.8)
+#if ( D_INTERNAL_TEST_SUITE_MACHINE && RE_STD_HAS_INT64 )
+    // the names each CHOICE variable takes, with their values
+    static const struct dj_option_env_name
+    d_internal_test_suite_show_names[] =
+    {
+        { "failures", (int64_t)D_TEST_SUITE_SHOW_FAILURES },
+        { "tests",    (int64_t)D_TEST_SUITE_SHOW_TESTS },
+        { "checks",   (int64_t)D_TEST_SUITE_SHOW_CHECKS }
+    };
+
+    static const struct dj_option_env_name
+    d_internal_test_suite_color_names[] =
+    {
+        { "auto",   (int64_t)D_TEST_SUITE_COLOR_AUTO },
+        { "always", (int64_t)D_TEST_SUITE_COLOR_ALWAYS },
+        { "never",  (int64_t)D_TEST_SUITE_COLOR_NEVER }
+    };
+
+    static const struct dj_option_env_name
+    d_internal_test_suite_unit_names[] =
+    {
+        { "ns",   (int64_t)D_TEST_SUITE_TIME_NS },
+        { "us",   (int64_t)D_TEST_SUITE_TIME_US },
+        { "ms",   (int64_t)D_TEST_SUITE_TIME_MS },
+        { "s",    (int64_t)D_TEST_SUITE_TIME_S },
+        { "auto", (int64_t)D_TEST_SUITE_TIME_AUTO }
+    };
+
+    static const struct dj_option_env_name
+    d_internal_test_suite_until_names[] =
+    {
+        { "all",     (int64_t)D_TEST_SUITE_REPEAT_ALL },
+        { "failure", (int64_t)D_TEST_SUITE_REPEAT_UNTIL_FAILURE }
+    };
+
+    // d_internal_test_suite_env_vars
+    //   constant: the schema, each default pinned to its knob, in the order
+    // of D_TEST_SUITE_ENV_VAR_COUNT's list.
+    static const struct dj_option_env_var
+    d_internal_test_suite_env_vars[D_TEST_SUITE_ENV_VAR_COUNT] =
+    {
+        D_OPTION_ENV_CHOICE_KNOB("test_show",
+                                 d_internal_test_suite_show_names,
+                                 D_CFG_TEST_SHOW,
+                                 "which tests the report lists"),
+        D_OPTION_ENV_BOOL_KNOB("test_table",
+                               D_CFG_TEST_TABLE,
+                               "print each module's results table"),
+        D_OPTION_ENV_CHOICE_KNOB("test_color",
+                                 d_internal_test_suite_color_names,
+                                 D_CFG_TEST_COLOR,
+                                 "colour the verdicts and the result"),
+        D_OPTION_ENV_BOOL_KNOB("test_timing",
+                               D_CFG_TEST_TIMING,
+                               "time each test, each block and the run"),
+        D_OPTION_ENV_CHOICE_KNOB("test_time_unit",
+                                 d_internal_test_suite_unit_names,
+                                 D_CFG_TEST_TIME_UNIT,
+                                 "the unit times print in"),
+        D_OPTION_ENV_BOOL_KNOB("test_stop_on_failure",
+                               D_CFG_TEST_STOP_ON_FAILURE,
+                               "end the run at the first failing test"),
+        D_OPTION_ENV_INT_RANGE_KNOB("test_max_failures",
+                                    D_CFG_TEST_MAX_FAILURES,
+                                    0,
+                                    2147483647,
+                                    "end the run once this many tests "
+                                    "have failed; 0 for no limit"),
+        D_OPTION_ENV_INT_RANGE_KNOB("test_repeat",
+                                    D_CFG_TEST_REPEAT,
+                                    1,
+                                    1000000,
+                                    "how many times to run every test"),
+        D_OPTION_ENV_CHOICE_KNOB("test_repeat_until",
+                                 d_internal_test_suite_until_names,
+                                 D_CFG_TEST_REPEAT_UNTIL,
+                                 "run all the times, or until a run fails"),
+        D_OPTION_ENV_BOOL_KNOB("test_update",
+                               D_CFG_TEST_UPDATE,
+                               "rewrite each expected text read from a "
+                               "file that differs"),
+        D_OPTION_ENV_TEXT("test_filter",
+                          NULL,
+                          "run only tests whose path contains this"),
+        D_OPTION_ENV_TEXT("test_output",
+                          NULL,
+                          "stdout, stderr, none, or a file's path")
+    };
+
+    /**
+     * @brief Finds one of the schema's variables in a frame.
+     *
+     * @param[in]  _env   the frame.
+     * @param[in]  _name  the variable's name.
+     * @param[out] _var   receives its index.
+     * @return `true` when the frame declares it.
+     */
+    static bool
+    d_internal_test_suite_env_find(
+        const struct dj_option_env* _env,
+        const char*                 _name,
+        uint32_t*                   _var
+    )
+    {
+        const struct dj_option_result found = d_option_env_find(_env,
+                                                                _name,
+                                                                strlen(_name));
+
+        // a frame without the schema keeps the knob's default
+        if (!found.is_ok)
+        {
+            return false;
+        }
+
+        *_var = found.payload.value;
+
+        return true;
+    }
+
+    /**
+     * @brief Reads one INT or CHOICE variable, or keeps a default.
+     *
+     * @param[in] _env      the frame.
+     * @param[in] _scope    the scope.
+     * @param[in] _name     the variable's name.
+     * @param[in] _default  what to give when the frame does not declare it.
+     * @return the value in force, or `_default`.
+     */
+    static int64_t
+    d_internal_test_suite_env_int(
+        const struct dj_option_env* _env,
+        uint32_t                    _scope,
+        const char*                 _name,
+        int64_t                     _default
+    )
+    {
+        uint32_t var = 0;
+
+        return (d_internal_test_suite_env_find(_env,
+                                               _name,
+                                               &var))
+                   ? d_option_env_int(_env,
+                                      _scope,
+                                      var)
+                   : _default;
+    }
+
+    /**
+     * @brief Reads one BOOL variable, or keeps a default.
+     *
+     * @param[in] _env      the frame.
+     * @param[in] _scope    the scope.
+     * @param[in] _name     the variable's name.
+     * @param[in] _default  what to give when the frame does not declare it.
+     * @return the value in force, or `_default`.
+     */
+    static bool
+    d_internal_test_suite_env_bool(
+        const struct dj_option_env* _env,
+        uint32_t                    _scope,
+        const char*                 _name,
+        bool                        _default
+    )
+    {
+        uint32_t var = 0;
+
+        return (d_internal_test_suite_env_find(_env,
+                                               _name,
+                                               &var))
+                   ? d_option_env_bool(_env,
+                                       _scope,
+                                       var)
+                   : _default;
+    }
+
+    /**
+     * @brief Reads one TEXT variable: `NULL` when the frame does not declare
+     *        it, or its value is empty.
+     *
+     * @param[in] _env    the frame.
+     * @param[in] _scope  the scope.
+     * @param[in] _name   the variable's name.
+     * @return the frame's text, borrowed, or `NULL`.
+     */
+    static const char*
+    d_internal_test_suite_env_text(
+        const struct dj_option_env* _env,
+        uint32_t                    _scope,
+        const char*                 _name
+    )
+    {
+        uint32_t var = 0;
+
+        // not declared
+        if (!d_internal_test_suite_env_find(_env,
+                                            _name,
+                                            &var))
+        {
+            return NULL;
+        }
+
+        const char* const text = d_option_env_text(_env,
+                                                   _scope,
+                                                   var);
+
+        return ( (text) &&
+                 (text[0] != '\0') ) ? text : NULL;
+    }
+
+    /*
+    d_test_suite_env_vars
+      The table is constant, so frames may borrow it for as long as they live.
+    */
+    const struct dj_option_env_var*
+    d_test_suite_env_vars(void)
+    {
+        return d_internal_test_suite_env_vars;
+    }
+
+    /*
+    d_test_suite_options_from_env
+      Starts from the knobs (d_test_suite_options_init) and takes each
+    variable the frame declares.
+    */
+    bool
+    d_test_suite_options_from_env(
+        const struct dj_option_env*   _env,
+        uint32_t                      _scope,
+        struct dj_test_suite_options* _out
+    )
+    {
+        // parameter validation
+        if (!_out)
+        {
+            return false;
+        }
+
+        d_test_suite_options_init(_out);
+
+        // a missing frame reads as the knobs
+        if (!_env)
+        {
+            return true;
+        }
+
+        _out->show            = (int)d_internal_test_suite_env_int(
+                                    _env,
+                                    _scope,
+                                    "test_show",
+                                    (int64_t)_out->show);
+        _out->table           = d_internal_test_suite_env_bool(
+                                    _env,
+                                    _scope,
+                                    "test_table",
+                                    _out->table);
+        _out->color           = (int)d_internal_test_suite_env_int(
+                                    _env,
+                                    _scope,
+                                    "test_color",
+                                    (int64_t)_out->color);
+        _out->timing          = d_internal_test_suite_env_bool(
+                                    _env,
+                                    _scope,
+                                    "test_timing",
+                                    _out->timing);
+        _out->time_unit       = (int)d_internal_test_suite_env_int(
+                                    _env,
+                                    _scope,
+                                    "test_time_unit",
+                                    (int64_t)_out->time_unit);
+        _out->stop_on_failure = d_internal_test_suite_env_bool(
+                                    _env,
+                                    _scope,
+                                    "test_stop_on_failure",
+                                    _out->stop_on_failure);
+        _out->max_failures    = (size_t)d_internal_test_suite_env_int(
+                                    _env,
+                                    _scope,
+                                    "test_max_failures",
+                                    (int64_t)_out->max_failures);
+        _out->repeat          = (size_t)d_internal_test_suite_env_int(
+                                    _env,
+                                    _scope,
+                                    "test_repeat",
+                                    (int64_t)_out->repeat);
+        _out->repeat_until    = (int)d_internal_test_suite_env_int(
+                                    _env,
+                                    _scope,
+                                    "test_repeat_until",
+                                    (int64_t)_out->repeat_until);
+        _out->update          = d_internal_test_suite_env_bool(
+                                    _env,
+                                    _scope,
+                                    "test_update",
+                                    _out->update);
+        _out->filter          = d_internal_test_suite_env_text(_env,
+                                                               _scope,
+                                                               "test_filter");
+
+        const char* const output = d_internal_test_suite_env_text(
+                                       _env,
+                                       _scope,
+                                       "test_output");
+
+        // the output reads as --output does
+        if (output)
+        {
+            (void)d_internal_test_suite_parse_output(_out,
+                                                     output);
+        }
+
+        return true;
+    }
+#endif  // D_INTERNAL_TEST_SUITE_MACHINE && RE_STD_HAS_INT64

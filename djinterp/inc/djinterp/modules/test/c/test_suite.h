@@ -63,19 +63,26 @@
 * filter on test paths, and where the report goes: a C stream (stdout unless
 * set), a dj_ostream of c/util/ostream (a file, the console or a string),
 * which wins over the stream when set, or a path or nowhere by name.
-* d_test_run_modules reads them from the command line: --failures, --tests
-* (the default), --checks, --no-table, --filter=TEXT,
-* --output=stdout|stderr|none|PATH and --help.
+* The run's settings, too: colour, timing and its unit, stopping early,
+* repeating, and the update mode, which rewrites an expected text read from
+* a file. d_test_run_modules reads them from the command line: --failures,
+* --tests (the default), --checks, --no-table, --filter=TEXT,
+* --output=stdout|stderr|none|PATH, --color=auto|always|never, --timing,
+* --time-unit=ns|us|ms|s|auto, --stop-on-failure, --max-failures=N,
+* --repeat=N, --repeat-until=all|failure, --update and --help.
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   modules/test/config/c/cfg_test_suite.h: each option's default is a knob
+* there (D_CFG_TEST_SHOW, _TABLE, _OUTPUT_STREAM, _COLOR, _TIMING,
+* _TIME_UNIT, _STOP_ON_FAILURE, _MAX_FAILURES, _REPEAT, _REPEAT_UNTIL,
+* _UPDATE), and D_CFG_TEST_MACHINE compiles the test djin (3.8).
 *
 *
 * path:      /inc/djinterp/modules/test/c/test_suite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 /*
@@ -93,6 +100,20 @@ TABLE OF CONTENTS
          3.  D_TEST_SUITE_EXIT_ERROR
     3.  Where the report goes
          1.  D_TEST_SUITE_OUTPUT_NONE
+    4.  Colour
+         1.  D_TEST_SUITE_COLOR_AUTO
+         2.  D_TEST_SUITE_COLOR_ALWAYS
+         3.  D_TEST_SUITE_COLOR_NEVER
+         4.  D_TEST_SUITE_SGR_PASS, _FAIL, _SKIP, _RESET
+    5.  Time units
+         1.  D_TEST_SUITE_TIME_NS
+         2.  D_TEST_SUITE_TIME_US
+         3.  D_TEST_SUITE_TIME_MS
+         4.  D_TEST_SUITE_TIME_S
+         5.  D_TEST_SUITE_TIME_AUTO
+    6.  Repeating
+         1.  D_TEST_SUITE_REPEAT_ALL
+         2.  D_TEST_SUITE_REPEAT_UNTIL_FAILURE
 2.  TYPES
     -----
     1.  The suite and its summary
@@ -118,6 +139,7 @@ TABLE OF CONTENTS
     5.  Check helpers
     6.  Comparing text
     7.  Shared with the C++ face
+    8.  The test djin (D_CFG_TEST_MACHINE)
 4.  CHECK MACROS
     ------------
     1.  Imperative checks
@@ -145,6 +167,10 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../c/djinterp.h"                   // framework root
 #include "../../../env/c/env_vendor_attributes.h"  // D_FORMAT_PRINTF
+#include "../config/c/cfg_test_suite.h"                     // the knobs
+#if D_INTERNAL_TEST_SUITE_MACHINE
+    #include "../../../c/option/option_env.h" // dj_option_env
+#endif  // D_INTERNAL_TEST_SUITE_MACHINE
 
 
 D_EXTERN_C_BEGIN
@@ -207,6 +233,79 @@ struct dj_ostream;
 // output is a path.
 #define D_TEST_SUITE_OUTPUT_NONE   "none"
 
+// 1.4    Colour
+//------------------------------------------------------------------------------
+// 1.4.1
+// D_TEST_SUITE_COLOR_AUTO
+//   constant: colour when the report goes to a terminal that shows it,
+// NO_COLOR is unset, and TERM is not "dumb". The default. A dj_ostream says
+// whether it is such a terminal; a C stream is asked through c/filesys, and
+// on Windows counts as one only through a console ostream whose escapes are
+// on (d_ostream_console_enable_vt).
+#define D_TEST_SUITE_COLOR_AUTO    0
+
+// 1.4.2
+// D_TEST_SUITE_COLOR_ALWAYS
+//   constant: colour, wherever the report goes.
+#define D_TEST_SUITE_COLOR_ALWAYS  1
+
+// 1.4.3
+// D_TEST_SUITE_COLOR_NEVER
+//   constant: no colour.
+#define D_TEST_SUITE_COLOR_NEVER   2
+
+// 1.4.4
+// D_TEST_SUITE_SGR_PASS, _FAIL, _SKIP, _RESET
+//   constants: the escapes a report in colour wraps its verdicts in: green
+// for a pass, red for a failure or an error, yellow for a skip or a test not
+// run; then the reset.
+#define D_TEST_SUITE_SGR_PASS      "\033[32m"
+#define D_TEST_SUITE_SGR_FAIL      "\033[31m"
+#define D_TEST_SUITE_SGR_SKIP      "\033[33m"
+#define D_TEST_SUITE_SGR_RESET     "\033[0m"
+
+// 1.5    Time units
+//------------------------------------------------------------------------------
+// The C++ face's DTestTimeUnit, value for value.
+// 1.5.1
+// D_TEST_SUITE_TIME_NS
+//   constant: nanoseconds.
+#define D_TEST_SUITE_TIME_NS       0
+
+// 1.5.2
+// D_TEST_SUITE_TIME_US
+//   constant: microseconds.
+#define D_TEST_SUITE_TIME_US       1
+
+// 1.5.3
+// D_TEST_SUITE_TIME_MS
+//   constant: milliseconds.
+#define D_TEST_SUITE_TIME_MS       2
+
+// 1.5.4
+// D_TEST_SUITE_TIME_S
+//   constant: seconds.
+#define D_TEST_SUITE_TIME_S        3
+
+// 1.5.5
+// D_TEST_SUITE_TIME_AUTO
+//   constant: each time in the largest unit it is at least one of. The
+// default.
+#define D_TEST_SUITE_TIME_AUTO     4
+
+// 1.6    Repeating
+//------------------------------------------------------------------------------
+// 1.6.1
+// D_TEST_SUITE_REPEAT_ALL
+//   constant: a repeated run runs all its times. The default.
+#define D_TEST_SUITE_REPEAT_ALL            0
+
+// 1.6.2
+// D_TEST_SUITE_REPEAT_UNTIL_FAILURE
+//   constant: a repeated run stops after the first run with a failure, for
+// hunting a flaky test.
+#define D_TEST_SUITE_REPEAT_UNTIL_FAILURE  1
+
 
 //==============================================================================
 // 2.  TYPES
@@ -227,33 +326,50 @@ struct dj_test_suite;
 //   struct: the counts a run ends with.
 struct dj_test_summary
 {
-    size_t modules;        // modules opened
-    size_t tests;          // tests opened
-    size_t tests_failed;   // tests with a failing check, or with none at all
-    size_t tests_skipped;  // tests skipped
-    size_t checks;         // checks made
-    size_t checks_failed;  // checks that failed
+    size_t modules;         // modules opened
+    size_t tests;           // tests opened
+    size_t tests_failed;    // tests with a failing check, or with none at all
+    size_t tests_skipped;   // tests skipped
+    size_t checks;          // checks made
+    size_t checks_failed;   // checks that failed
+    size_t tests_not_run;   // tests reached after the run stopped
+    size_t checks_updated;  // failed checks that rewrote their expected text
+    double elapsed_ns;      // the tests' time when the run is timed, else 0
 };
 
 // 2.2    Options
 //------------------------------------------------------------------------------
 // 2.2.1
 // dj_test_suite_options
-//   struct: what a run reports and where. d_test_suite_options_init sets the
-// defaults: every test listed, the results table on, stdout, no filter.
+//   struct: what a run reports and where, and how it runs.
+// d_test_suite_options_init sets each from its knob (cfg_test_suite.h); a
+// build that sets none gets every test listed, the results table on,
+// stdout, colour on a terminal, no filter, untimed, no stopping early, one
+// run, and no update.
 //   The report goes to the first of these that is set: output, by name (a
 // path the run opens, writes and closes, or D_TEST_SUITE_OUTPUT_NONE for no
-// report); ostream; stream; and stdout. Neither text is copied, and the
-// stream, the ostream and the texts must outlive the run.
+// report); ostream; stream; and the knob's console stream. Neither text is
+// copied, and the stream, the ostream and the texts must outlive the run.
+//   A run stops early after a failing test when stop_on_failure is set, or
+// once max_failures tests have failed (0 is no limit); the tests it then
+// reaches are reported as not run. repeat and repeat_until are read by
+// d_test_run_modules, which runs its specs that many times.
 struct dj_test_suite_options
 {
-    int                show;     // D_TEST_SUITE_SHOW_*
-    bool               table;    // print each module's |...| results table
-    bool               color;    // reserved: the report has no color yet
-    FILE*              stream;   // where the report goes; NULL is stdout
-    const char*        filter;   // run only spec tests whose path holds it
-    struct dj_ostream* ostream;  // where the report goes, over stream
-    const char*        output;   // a path, or D_TEST_SUITE_OUTPUT_NONE
+    int                show;             // D_TEST_SUITE_SHOW_*
+    bool               table;            // print each module's results table
+    int                color;            // D_TEST_SUITE_COLOR_*
+    FILE*              stream;           // where the report goes
+    const char*        filter;           // run only spec tests matching it
+    struct dj_ostream* ostream;          // where the report goes, over stream
+    const char*        output;           // a path, or D_TEST_SUITE_OUTPUT_NONE
+    bool               timing;           // time each test, and the sums
+    int                time_unit;        // D_TEST_SUITE_TIME_*
+    bool               stop_on_failure;  // end the run after a failing test
+    size_t             max_failures;     // end it after this many; 0 for none
+    size_t             repeat;           // how many runs, at least 1
+    int                repeat_until;     // D_TEST_SUITE_REPEAT_*
+    bool               update;           // rewrite expected texts in files
 };
 
 // 2.3    Specs
@@ -552,6 +668,27 @@ int  d_test_suite_run(const struct dj_test_suite* _suite,
                       struct dj_test_summary*     _summary);
 
 /**
+ * @brief Ends a run early: every test reached afterwards is reported as not
+ *        run, and its checks are not counted, so the totals still add up.
+ *
+ * @note A spec run checks the options' stop_on_failure and max_failures after
+ *       each test and stops itself; this is the same, called from a test or
+ *       any code with the suite. `NULL` stops the suite a spec run is in.
+ *
+ * @param[in,out] _suite  the suite.
+ */
+void d_test_suite_stop(struct dj_test_suite* _suite);
+
+/**
+ * @brief Whether a suite has stopped.
+ *
+ * @param[in] _suite  the suite; `NULL` is the suite a spec run is in.
+ * @return `true` once the suite has stopped; `false` otherwise, or with no
+ *         suite.
+ */
+bool d_test_suite_stopped(const struct dj_test_suite* _suite);
+
+/**
  * @brief The whole of a runner's main: reads the command line, adds each
  *        module spec in order, reports, and frees the suite.
  *
@@ -700,6 +837,43 @@ bool d_test_suite_check_text(struct dj_test_suite* _suite,
                              struct dj_test_text   _actual,
                              struct dj_test_text   _expected);
 
+/**
+ * @brief Whether the update mode is on: whether an expected text read from a
+ *        file is to be rewritten with what a test produced.
+ *
+ * @note For a writer of a suite's own that keeps expected texts inside
+ *       another format, which rewrites them itself under this switch and
+ *       says so with d_test_suite_check_updated. Outside a spec run, with no
+ *       suite, it is the switch d_test_suite_set_update_default sets.
+ *
+ * @param[in] _suite  the suite; `NULL` is the suite a spec run is in.
+ * @return `true` when the mode is on.
+ */
+bool d_test_suite_updating(const struct dj_test_suite* _suite);
+
+/**
+ * @brief Counts a check whose expected text was rewritten: a failed check
+ *        noted "updated" and the file's path, as a text check makes one, so
+ *        no run that updated anything passes.
+ *
+ * @param[in,out] _suite  the suite; `NULL` as for d_test_suite_check_text.
+ * @param[in]     _name   the check's name; copied.
+ * @param[in]     _path   the file rewritten; copied.
+ * @return `false`, as the check failed; `false` too if it could not be kept.
+ */
+bool d_test_suite_check_updated(struct dj_test_suite* _suite,
+                                const char*           _name,
+                                const char*           _path);
+
+/**
+ * @brief Sets the update mode for checks made with no suite, as the C++
+ *        face's runs make them through a check sink.
+ *
+ * @param[in] _update  the mode; it starts as D_CFG_TEST_UPDATE.
+ * @return the mode it replaced, for the caller to give back.
+ */
+bool d_test_suite_set_update_default(bool _update);
+
 // 3.7    Shared with the C++ face
 //------------------------------------------------------------------------------
 /**
@@ -718,6 +892,108 @@ bool d_test_suite_check_text(struct dj_test_suite* _suite,
  */
 size_t d_internal_test_suite_display_width(const char* _text,
                                            size_t      _length);
+
+/**
+ * @brief Whether a report is in colour, by the colour asked for and where the
+ *        report goes.
+ *
+ * @note D_TEST_SUITE_COLOR_AUTO is colour when the destination is a terminal
+ *       that shows it, NO_COLOR is unset or empty, and TERM is not "dumb".
+ *       An ostream says whether it is such a terminal; a C stream is asked
+ *       through c/filesys, and on Windows is never one.
+ *
+ * @param[in] _color    D_TEST_SUITE_COLOR_*; any other value is no colour.
+ * @param[in] _stream   the C stream the report goes to; may be `NULL`.
+ * @param[in] _ostream  the ostream, which wins when it is not `NULL`.
+ * @return `true` for colour.
+ */
+bool d_test_suite_color_on(int                      _color,
+                           FILE*                    _stream,
+                           const struct dj_ostream* _ostream);
+
+/**
+ * @brief The console stream a report goes to when nothing else is set:
+ *        stdout, or stderr when D_CFG_TEST_OUTPUT_STREAM is 1.
+ *
+ * @return the stream.
+ */
+FILE* d_test_suite_console(void);
+
+/**
+ * @brief Writes a time as a report prints it: "1234 ns", "1.234 us",
+ *        "1.234 ms" or "1.234 s".
+ *
+ * @param[in]  _ns      the time in nanoseconds; below 0 is 0.
+ * @param[in]  _unit    D_TEST_SUITE_TIME_*; any other value is automatic.
+ * @param[out] _buffer  receives the text, cut to its room; may be `NULL`
+ *                      when `_size` is 0.
+ * @param[in]  _size    the room, terminator included.
+ * @return the text's length, as snprintf gives it: a length of `_size` or
+ *         more says it was cut.
+ */
+size_t d_test_suite_format_time(double _ns,
+                                int    _unit,
+                                char*  _buffer,
+                                size_t _size);
+
+/**
+ * @brief How many expected texts checks made with no suite have rewritten,
+ *        for a runner that is not a C suite (the C++ face's).
+ *
+ * @return the count since the program started.
+ */
+size_t d_test_suite_updated_count(void);
+
+/**
+ * @brief Takes a stop asked with no suite while a check sink was installed:
+ *        a runner that is not a C suite reads it after each test.
+ *
+ * @return `true` when d_test_suite_stop was called so since the last take.
+ */
+bool d_test_suite_take_stop(void);
+
+// 3.8    The test djin (D_CFG_TEST_MACHINE)
+//------------------------------------------------------------------------------
+// With D_CFG_TEST_MACHINE, a run's options as variables of an option_env
+// frame, each default its knob, so text, a script, the environment or the
+// command line set them as they set any djin's. A frame that declares them
+// may declare the counters' four beside them (test_counter.h, section 4):
+// together they are DTest's settings.
+#if ( D_INTERNAL_TEST_SUITE_MACHINE && RE_STD_HAS_INT64 )
+    // 3.8.1
+    // D_TEST_SUITE_ENV_VAR_COUNT
+    //   constant: the rows of d_test_suite_env_vars: test_show, test_table,
+    // test_color, test_timing, test_time_unit, test_stop_on_failure,
+    // test_max_failures, test_repeat, test_repeat_until, test_update,
+    // test_filter and test_output.
+    #define D_TEST_SUITE_ENV_VAR_COUNT  12u
+
+    /**
+     * @brief The run's schema, for d_option_env_declare_all.
+     *
+     * @return the D_TEST_SUITE_ENV_VAR_COUNT rows; constant, and borrowed by
+     *         any frame that declares them.
+     */
+    const struct dj_option_env_var* d_test_suite_env_vars(void);
+
+    /**
+     * @brief Reads a run's options from a frame that declares the schema.
+     *
+     * @note test_filter and test_output are borrowed from the frame, which
+     *       must outlive the run; an empty text sets nothing. test_output
+     *       reads as --output does: stdout, stderr, none or a path.
+     *
+     * @param[in]  _env    the frame; any of the schema's variables it does
+     *                     not declare keeps its knob's default.
+     * @param[in]  _scope  the scope to read in; D_OPTION_ENV_GLOBAL for none.
+     * @param[out] _out    the options.
+     * @return `true` when read; `false` when `_out` is `NULL`.
+     */
+    bool d_test_suite_options_from_env(
+        const struct dj_option_env*   _env,
+        uint32_t                      _scope,
+        struct dj_test_suite_options* _out);
+#endif  // D_INTERNAL_TEST_SUITE_MACHINE && RE_STD_HAS_INT64
 
 
 //==============================================================================

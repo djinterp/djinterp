@@ -94,7 +94,7 @@
 * path:      /inc/djinterp/modules/test/cpp/output/test_report_runner.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.26
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 /*
@@ -146,6 +146,8 @@ II.   FREE-FUNCTION CONVENIENCE
 #include "./test_packaging.hpp"        // to_output_config
 #include "../test_common.hpp"          // test_status
 #include "../test_options.hpp"         // test_option_set + accessors + defaults
+#include "../../c/test_suite.h"                     // d_test_suite_color_on,
+                                                    // d_test_suite_format_time
 #include "./test_report.hpp"           // test_report model + tallies +
                                        // expand_report_file_name
 #include "./test_report_pdf.hpp"       // render_report_pdf_bytes_table - the
@@ -224,7 +226,8 @@ public:
           m_have_module(false),
           m_console(true),
           m_file(stdout),
-          m_file_name_pattern()
+          m_file_name_pattern(),
+          m_color(false)
     {}
 
     // report_builder
@@ -238,7 +241,8 @@ public:
           m_have_module(false),
           m_console(true),
           m_file(stdout),
-          m_file_name_pattern()
+          m_file_name_pattern(),
+          m_color(false)
     {}
 
     // options
@@ -362,6 +366,8 @@ public:
         m_module_index = m_report.modules.size() - 1;
         m_have_module  = true;
 
+        // the options may have changed since the last module
+        refresh_color();
         emit_module_banner(_name, _description);
 
         return m_report.modules[m_module_index];
@@ -537,8 +543,8 @@ public:
 
         if (m_console)
         {
-            std::string line = std::string("    ") + status_symbol(_row.status)
-                               +
+            std::string line = std::string("    ") +
+                               status_symbol(_row.status, _row.not_run) +
                                " " + _row.expression;
 
             if (!_row.description.empty())
@@ -547,9 +553,18 @@ public:
                 line += _row.description;
             }
 
-            if (_row.counted)
+            // a row not run has no checks and no time to give
+            if ( (_row.counted) &&
+                 (!_row.not_run) )
             {
-                line += "  (" + count_text(_row) + ")";
+                line += "  (" + count_text(_row);
+
+                if (_row.timed)
+                {
+                    line += ", " + time_text(_row.elapsed_ns);
+                }
+
+                line += ")";
             }
 
             emit(line + "\n");
@@ -579,8 +594,26 @@ public:
 
         if (m_console)
         {
-            emit(std::string("    ") + symbol(u.passed()) + " " + u.name +
-                 " unit test " + (u.passed() ? "passed" : "failed") + "\n");
+            bool        reached = u.checks.empty();
+            std::size_t i       = 0;
+
+            for (i = 0; i < u.checks.size(); ++i)
+            {
+                reached = ( (reached) ||
+                            (!u.checks[i].not_run) );
+            }
+
+            if (!reached)
+            {
+                emit(std::string("    ") + paint("[NOT RUN]", false, true) +
+                     " " + u.name + " unit test not run\n");
+            }
+            else
+            {
+                emit(std::string("    ") + symbol(u.passed()) + " " + u.name +
+                     " unit test " + (u.passed() ? "passed" : "failed") +
+                     "\n");
+            }
         }
 
         return;
@@ -600,6 +633,8 @@ public:
     {
         std::size_t i = 0;
 
+        refresh_color();
+
         // per-module results boxes
         for (i = 0; i < m_report.modules.size(); ++i)
         {
@@ -613,12 +648,32 @@ public:
         // document emission (PDF rides the C++17 pdf gate)
         emit_document();
 
-        // final tally (unit tests across the run)
+        // final tally (unit tests across the run), with the tests a stop
+        // left and the tests' time when there are any
         if (m_console)
         {
-            emit(std::string("\npassed: ") +
-                 size_str(m_report.passed_units()) + "   failed: " +
-                 size_str(m_report.failed_units()) + "\n");
+            std::size_t not_run = 0;
+            bool        timed   = false;
+            double      elapsed = 0.0;
+
+            figures(m_report.modules, not_run, timed, elapsed);
+
+            std::string line = std::string("\npassed: ") +
+                               size_str(m_report.passed_units()) +
+                               "   failed: " +
+                               size_str(m_report.failed_units());
+
+            if (not_run != 0)
+            {
+                line += "   not run: " + size_str(not_run);
+            }
+
+            if (timed)
+            {
+                line += "   time: " + time_text(elapsed);
+            }
+
+            emit(line + "\n");
         }
 
         // an ostream's buffered bytes reach it before the run returns
@@ -702,6 +757,18 @@ private:
              " passed (" + report_pass_rate(a_pass, a_tot) + ")\n");
         emit(std::string("Unit Tests: ") + report_ratio(u_pass, u_tot) +
              " passed (" + report_pass_rate(u_pass, u_tot) + ")\n");
+        std::size_t                     not_run = 0;
+        bool                            timed   = false;
+        double                          elapsed = 0.0;
+        const std::vector<report_module> one(1, _module);
+
+        figures(one, not_run, timed, elapsed);
+
+        if (timed)
+        {
+            emit(std::string("Time: ") + time_text(elapsed) + "\n");
+        }
+
         emit(std::string("Status: ") + symbol(ok) + " " + _module.name +
              " MODULE " + (ok ? "PASSED" : "FAILED") + "\n");
         emit(rule('-') + "\n");
@@ -771,14 +838,29 @@ private:
         emit(rule('=') + "\n");
         emit("OVERALL ASSESSMENT:\n");
 
+        std::size_t not_run = 0;
+        bool        timed   = false;
+        double      elapsed = 0.0;
+
+        figures(m_report.modules, not_run, timed, elapsed);
+
         if (ok)
         {
-            emit("  [PASS] ALL TESTS PASSED\n");
+            emit("  " + symbol(true) + " ALL TESTS PASSED\n");
         }
         else
         {
-            emit("  [FAIL] SOME TESTS FAILED - ATTENTION REQUIRED\n");
-            emit("  [FAIL] Review failed tests before proceeding\n");
+            emit("  " + symbol(false) +
+                 " SOME TESTS FAILED - ATTENTION REQUIRED\n");
+            emit("  " + symbol(false) +
+                 " Review failed tests before proceeding\n");
+        }
+
+        if (not_run != 0)
+        {
+            emit("  " + symbol(false) + " Stopped early: " +
+                 size_str(not_run) + ((not_run == 1) ? " test" : " tests") +
+                 " not run\n");
         }
 
         emit(rule('=') + "\n");
@@ -1209,19 +1291,114 @@ private:
 
     // status_symbol
     //   the console tag for a row's status: [PASS], [FAIL] (failed or
-    // errored), [SKIP], or [....] while pending.
-    static
-    const char* status_symbol(
-        test_status _status
-    ) D_NOEXCEPT
+    // errored), [SKIP], [NOT RUN] for a row the run stopped before, or [....]
+    // while pending; in its colour when the report has colour.
+    std::string status_symbol(
+        test_status _status,
+        bool        _not_run
+    ) const
     {
+        if (_not_run)
+        {
+            return paint("[NOT RUN]", false, true);
+        }
+
         switch (_status)
         {
-            case test_status::passed:  { return "[PASS]"; }
-            case test_status::skipped: { return "[SKIP]"; }
+            case test_status::passed:  { return paint("[PASS]", true, false); }
+            case test_status::skipped: { return paint("[SKIP]", false, true); }
             case test_status::pending: { return "[....]"; }
-            default:                   { return "[FAIL]"; }
+            default:                   { return paint("[FAIL]", false, false); }
         }
+    }
+
+    // paint
+    //   a tag in its colour (C's D_TEST_SUITE_SGR_*) when the report has
+    // colour: green for a pass, yellow for a skip or a row not run, red for
+    // the rest.
+    std::string paint(
+        const char* _tag,
+        bool        _pass,
+        bool        _skip
+    ) const
+    {
+        if (!m_color)
+        {
+            return std::string(_tag);
+        }
+
+        return std::string(_pass ? D_TEST_SUITE_SGR_PASS
+                           : _skip ? D_TEST_SUITE_SGR_SKIP
+                                   : D_TEST_SUITE_SGR_FAIL) +
+               _tag + D_TEST_SUITE_SGR_RESET;
+    }
+
+    // time_text
+    //   a time as both faces print it, in the options' unit.
+    std::string time_text(
+        double _ns
+    ) const
+    {
+        char text[48] = {0};
+
+        (void)d_test_suite_format_time(_ns,
+                                       static_cast<int>(time_unit(m_opts)),
+                                       text,
+                                       sizeof(text));
+
+        return std::string(text);
+    }
+
+    // figures
+    //   the rows a stop left, whether any row was timed, and the rows' time,
+    // across _modules.
+    static
+    void figures(
+        const std::vector<report_module>& _modules,
+        std::size_t&                      _not_run,
+        bool&                             _timed,
+        double&                           _elapsed
+    )
+    {
+        std::size_t m = 0;
+
+        for (m = 0; m < _modules.size(); ++m)
+        {
+            std::size_t u = 0;
+
+            for (u = 0; u < _modules[m].units.size(); ++u)
+            {
+                const std::vector<report_check>& rows =
+                    _modules[m].units[u].checks;
+                std::size_t                      r    = 0;
+
+                for (r = 0; r < rows.size(); ++r)
+                {
+                    _not_run += (rows[r].not_run) ? 1u : 0u;
+                    _timed    = ( (_timed) ||
+                                  (rows[r].timed) );
+                    _elapsed += rows[r].elapsed_ns;
+                }
+            }
+        }
+
+        return;
+    }
+
+    // refresh_color
+    //   settles whether the report has colour, by the options' colour and
+    // where the console report goes (d_test_suite_color_on).
+    void refresh_color()
+    {
+        std::FILE* const to = ( (report_console(m_opts) != nullptr) &&
+                                (m_file == stdout) ) ? report_console(m_opts)
+                                                     : m_file;
+
+        m_color = d_test_suite_color_on(static_cast<int>(color(m_opts)),
+                                        to,
+                                        report_ostream(m_opts));
+
+        return;
     }
 
     // count_text
@@ -1244,13 +1421,13 @@ private:
     }
 
     // symbol
-    //   the bracketed pass / fail label.
-    static
-    const char* symbol(
+    //   the bracketed pass / fail label, in its colour when the report has
+    // colour.
+    std::string symbol(
         bool _ok
-    ) D_NOEXCEPT
+    ) const
     {
-        return _ok ? "[PASS]" : "[FAIL]";
+        return paint(_ok ? "[PASS]" : "[FAIL]", _ok, false);
     }
 
     // rule
@@ -1290,6 +1467,7 @@ private:
     bool            m_console;
     std::FILE*      m_file;
     std::string     m_file_name_pattern;  // see set_file_name_pattern()
+    bool            m_color;              // see refresh_color()
 };
 
 

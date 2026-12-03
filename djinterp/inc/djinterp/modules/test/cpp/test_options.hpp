@@ -89,7 +89,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 /*
@@ -161,6 +161,7 @@ TABLE OF CONTENTS
 #include "../../../cpp/util/compress/compress_options.hpp" // compress_options
 #include "../../../cpp/util/archive/archive_options.hpp" // archive_options
 #include "../config/cpp/cfg_test_options.h"                     // D_INTERNAL_TEST_OUTPUT_*: the packaging defaults
+#include "../config/c/cfg_test_suite.h"                     // the run's knobs
 #include "../../../c/util/ostream/ostream.h"  // dj_ostream, d_ostream_write
 #include "./test_common.hpp"                         // DTestTypeId, test_status
 
@@ -331,6 +332,27 @@ enum class DTestTribool
     inherit,
     off,
     on
+};
+
+// DTestColor
+//   enum: when the report is in colour, value for value the C face's
+// D_TEST_SUITE_COLOR_*.  `automatic` is colour on a terminal that shows it,
+// with NO_COLOR unset and TERM not "dumb"; `always` and `never` need no
+// asking.
+enum class DTestColor
+{
+    automatic = 0,
+    always    = 1,
+    never     = 2
+};
+
+// DTestRepeatUntil
+//   enum: how long a repeated run goes on, value for value the C face's
+// D_TEST_SUITE_REPEAT_*: every run, or until a run fails.
+enum class DTestRepeatUntil
+{
+    all     = 0,
+    failure = 1
 };
 
 
@@ -859,18 +881,26 @@ enum class test_option
     indent_width,     // field<std::size_t>
 
     // presentation
-    color,            // field<bool>
+    color,            // field<DTestColor>
     document,         // field<test_doc_type>
+    table,            // field<bool>           (each module's results table)
 
     // destinations
     destination,      // field<DTestSink>
     output_file,      // field<std::string>
     ostream,          // field<dj_ostream*>    (the console report's stream)
+    console,          // field<std::FILE*>     (its C stream, when no ostream)
 
     // filtering
     show,             // field<DTestShow>
     max_failures,     // field<std::size_t>
     stop_on_failure,  // field<bool>
+    filter,           // field<std::string>    (run only tests matching it)
+
+    // running
+    repeat,           // field<std::size_t>    (how many runs, at least 1)
+    repeat_until,     // field<DTestRepeatUntil>
+    update,           // field<bool>           (rewrite expected text files)
 
     // formats ({key} placeholder templates)
     format_test,      // field<std::string>
@@ -901,6 +931,11 @@ struct test_option_set;
 // named so that a `const` read of the slot qualifies the pointer.
 typedef ::dj_ostream* test_ostream_ptr;
 
+// test_console_ptr
+//   type: the console slot's value, the C stream the console report goes to
+// when no ostream is set, named as test_ostream_ptr is.
+typedef std::FILE* test_console_ptr;
+
 NS_INTERNAL
 
     // test_option_slot
@@ -928,14 +963,20 @@ struct test_option_set
     bool                word_wrap;
     DTestWrapMode      wrap_mode;
     std::size_t         indent_width;
-    bool                color;
+    DTestColor          color;
     test_doc_type       document;
+    bool                table;
     DTestSink           sinks;
     std::string         output_path;
     test_ostream_ptr    ostream;
+    test_console_ptr    console;
     DTestShow           show;
     std::size_t         max_failures;
     bool                stop_on_failure;
+    std::string         filter;
+    std::size_t         repeat;
+    DTestRepeatUntil    repeat_until;
+    bool                update;
     std::string         format_test;
     std::string         format_module;
     std::string         format_summary;
@@ -950,29 +991,44 @@ struct test_option_set
     std::vector<test_route> routes;
 
     // test_option_set
-    //   constructor: the framework defaults - numbered, ordinal, untimed,
-    // 80-column word-wrapped plain text to the console (stdout: no ostream),
-    // showing all results, no failure cap, output UNPACKED.  The packaging
-    // slots take the build's defaults (cfg_test_options.h): with no knob set,
+    //   constructor: the framework defaults - numbered, ordinal, 80-column
+    // word-wrapped text to the console (no ostream), output UNPACKED.  The
+    // run's settings take the C face's knobs (cfg_test_suite.h), so both faces
+    // run alike: with none set, every result shown, the results table, colour
+    // on a terminal, untimed in the automatic unit, no stop and no failure
+    // cap, no filter, one run, no update, and stdout.  The packaging slots
+    // take the build's defaults (cfg_test_options.h): with no knob set,
     // unpacked, gzip and zip primed, and archive_opts left to the archive's
     // own defaults.
     test_option_set()
         : number_tests(true),
           number_style(DTestNumberStyle::ordinal),
-          show_timing(false),
-          time_unit(DTestTimeUnit::automatic),
+          show_timing(D_INTERNAL_TEST_SUITE_TIMING != 0),
+          time_unit(
+              static_cast<DTestTimeUnit>(D_INTERNAL_TEST_SUITE_TIME_UNIT)),
           line_width(80),
           word_wrap(true),
           wrap_mode(DTestWrapMode::word),
           indent_width(2),
-          color(true),
+          color(static_cast<DTestColor>(D_INTERNAL_TEST_SUITE_COLOR)),
           document(test_doc_type::text),
+          table(D_INTERNAL_TEST_SUITE_TABLE != 0),
           sinks(DTestSink::console),
           output_path(),
           ostream(nullptr),
-          show(DTestShow::all),
-          max_failures(0),
-          stop_on_failure(false),
+          console((D_INTERNAL_TEST_SUITE_OUTPUT_STREAM == 1) ? stderr
+                                                            : stdout),
+          show((D_INTERNAL_TEST_SUITE_SHOW == 0)
+                   ? DTestShow::failures_and_skipped
+                   : DTestShow::all),
+          max_failures(
+              static_cast<std::size_t>(D_INTERNAL_TEST_SUITE_MAX_FAILURES)),
+          stop_on_failure(D_INTERNAL_TEST_SUITE_STOP_ON_FAILURE != 0),
+          filter(),
+          repeat(static_cast<std::size_t>(D_INTERNAL_TEST_SUITE_REPEAT)),
+          repeat_until(static_cast<DTestRepeatUntil>(
+              D_INTERNAL_TEST_SUITE_REPEAT_UNTIL)),
+          update(D_INTERNAL_TEST_SUITE_UPDATE != 0),
           format_test("{index}. {name} [{status}] {duration}"),
           format_module("{name}"),
           format_summary("{passed}/{total} passed, {failed} failed, "
@@ -1049,14 +1105,20 @@ NS_INTERNAL
     D_INTERNAL_TEST_SLOT(word_wrap,       word_wrap,       bool)
     D_INTERNAL_TEST_SLOT(wrap_mode,       wrap_mode,       DTestWrapMode)
     D_INTERNAL_TEST_SLOT(indent_width,    indent_width,    std::size_t)
-    D_INTERNAL_TEST_SLOT(color,           color,           bool)
+    D_INTERNAL_TEST_SLOT(color,           color,           DTestColor)
     D_INTERNAL_TEST_SLOT(document,        document,        test_doc_type)
+    D_INTERNAL_TEST_SLOT(table,           table,           bool)
     D_INTERNAL_TEST_SLOT(destination,     sinks,           DTestSink)
     D_INTERNAL_TEST_SLOT(output_file,     output_path,     std::string)
     D_INTERNAL_TEST_SLOT(ostream,         ostream,         test_ostream_ptr)
+    D_INTERNAL_TEST_SLOT(console,         console,         test_console_ptr)
     D_INTERNAL_TEST_SLOT(show,            show,            DTestShow)
     D_INTERNAL_TEST_SLOT(max_failures,    max_failures,    std::size_t)
     D_INTERNAL_TEST_SLOT(stop_on_failure, stop_on_failure, bool)
+    D_INTERNAL_TEST_SLOT(filter,          filter,          std::string)
+    D_INTERNAL_TEST_SLOT(repeat,          repeat,          std::size_t)
+    D_INTERNAL_TEST_SLOT(repeat_until,    repeat_until,    DTestRepeatUntil)
+    D_INTERNAL_TEST_SLOT(update,          update,          bool)
     D_INTERNAL_TEST_SLOT(format_test,     format_test,     std::string)
     D_INTERNAL_TEST_SLOT(format_module,   format_module,   std::string)
     D_INTERNAL_TEST_SLOT(format_summary,  format_summary,  std::string)
@@ -1112,21 +1174,33 @@ D_INTERNAL_TEST_RO(wrap_mode,       test_option::wrap_mode,       wrap_mode,
 D_INTERNAL_TEST_RO(indent_width,    test_option::indent_width,    indent_width,
                    std::size_t)
 D_INTERNAL_TEST_RO(color,           test_option::color,           color,
-                   bool)
+                   DTestColor)
 D_INTERNAL_TEST_RO(document,        test_option::document,        document,
                    test_doc_type)
+D_INTERNAL_TEST_RO(show_table,      test_option::table,           table,
+                   bool)
 D_INTERNAL_TEST_RO(sinks,           test_option::destination,     sinks,
                    DTestSink)
 D_INTERNAL_TEST_RO(output_path,     test_option::output_file,     output_path,
                    std::string)
 D_INTERNAL_TEST_RO(report_ostream,  test_option::ostream,         ostream,
                    test_ostream_ptr)
+D_INTERNAL_TEST_RO(report_console,  test_option::console,         console,
+                   test_console_ptr)
 D_INTERNAL_TEST_RO(show,            test_option::show,            show,
                    DTestShow)
 D_INTERNAL_TEST_RO(max_failures,    test_option::max_failures,    max_failures,
                    std::size_t)
 D_INTERNAL_TEST_RO(stop_on_failure, test_option::stop_on_failure,
                    stop_on_failure, bool)
+D_INTERNAL_TEST_RO(run_filter,      test_option::filter,          filter,
+                   std::string)
+D_INTERNAL_TEST_RO(run_repeat,      test_option::repeat,          repeat,
+                   std::size_t)
+D_INTERNAL_TEST_RO(run_repeat_until, test_option::repeat_until,   repeat_until,
+                   DTestRepeatUntil)
+D_INTERNAL_TEST_RO(run_update,      test_option::update,          update,
+                   bool)
 D_INTERNAL_TEST_RO(format_test,     test_option::format_test,    format_test,
                    std::string)
 D_INTERNAL_TEST_RO(format_module,  test_option::format_module,  format_module,
@@ -1171,14 +1245,25 @@ NS_INTERNAL
             return;
         }
 
-        // the ostream wins over the file
+        // a run whose sinks leave out the console writes no console report
+        if ((static_cast<unsigned>(_o.sinks) &
+             static_cast<unsigned>(DTestSink::console)) == 0u)
+        {
+            return;
+        }
+
+        // the ostream wins over the console, the console over the file; the
+        // console is the file unless the options name another
+        std::FILE* const to = ( (_o.console != nullptr) &&
+                                (_file == stdout) ) ? _o.console : _file;
+
         if (_o.ostream != nullptr)
         {
             (void)d_ostream_write(_o.ostream, _text, _length);
         }
-        else if (_file != nullptr)
+        else if (to != nullptr)
         {
-            (void)std::fwrite(_text, 1, _length, _file);
+            (void)std::fwrite(_text, 1, _length, to);
         }
 
         return;
@@ -1300,7 +1385,7 @@ D_NODISCARD D_INLINE DTestResolved resolve(
     r.number_style = number_style(_opts);
     r.show_timing  = show_timing(_opts);
     r.time_unit    = time_unit(_opts);
-    r.color        = color(_opts);
+    r.color        = (color(_opts) != DTestColor::never);
     r.sinks        = sinks(_opts);
     r.show         = show(_opts);
     r.document     = document(_opts);

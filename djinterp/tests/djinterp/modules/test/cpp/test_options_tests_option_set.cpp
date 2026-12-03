@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_options_tests_option_set.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 // djinterp
@@ -59,13 +59,13 @@ bool tests_opt_defaults_layout()
 }
 
 // tests_opt_defaults_presentation
-//   color on, plain-text document.
+//   colour on a terminal (the knob's), plain-text document.
 bool tests_opt_defaults_presentation()
 {
     bool ok = true;
     dt::test_option_set o = dt::default_test_options();
 
-    ok = D_TO_CHECK(dt::color(o)    == true)                    && ok;
+    ok = D_TO_CHECK(dt::color(o)    == dt::DTestColor::automatic) && ok;
     ok = D_TO_CHECK(dt::document(o) == dt::test_doc_type::text)  && ok;
 
     return ok;
@@ -260,8 +260,9 @@ bool tests_opt_keyed_access()
                     dt::DTestSink::console) && ok;
 
     // a member written directly reads back through its key
-    o.color = false;
-    ok = D_TO_CHECK(!o.get<dt::test_option::color>()) && ok;
+    o.color = dt::DTestColor::never;
+    ok = D_TO_CHECK(o.get<dt::test_option::color>() ==
+                    dt::DTestColor::never) && ok;
 
     return ok;
 }

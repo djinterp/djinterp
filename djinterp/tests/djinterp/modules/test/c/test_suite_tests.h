@@ -19,13 +19,15 @@
 * The text block checks the notes a text check writes word for word, as the
 * report prints them, since those notes are what a failing suite is read by.
 * The output block sends inner reports to a c/util/ostream stream, a path and
-* nowhere, and reads each back.
+* nowhere, and reads each back. The settings block runs inner suites in
+* colour, timed, stopped early, repeated and updating expected files, and
+* reads what each did.
 *
 *
 * path:      /tests/djinterp/modules/test/c/test_suite_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 /*
@@ -42,6 +44,7 @@ TABLE OF CONTENTS
     4.  Notes
     5.  Text
     6.  Output
+    7.  Settings
 3.  SPEC
     ----
     1.  The provider
@@ -223,6 +226,24 @@ bool d_tests_test_suite_output_runner(void);
 bool d_tests_test_suite_display_width(void);
 
 bool d_tests_test_suite_table_columns(void);
+
+// 2.7    Settings
+//------------------------------------------------------------------------------
+bool d_tests_test_suite_settings_knobs(void);
+
+bool d_tests_test_suite_settings_parse(void);
+
+bool d_tests_test_suite_settings_color(void);
+
+bool d_tests_test_suite_settings_timing(void);
+
+bool d_tests_test_suite_settings_stop(void);
+
+bool d_tests_test_suite_settings_repeat(void);
+
+bool d_tests_test_suite_settings_update(void);
+
+bool d_tests_test_suite_settings_sinkless(void);
 
 
 //==============================================================================
@@ -408,6 +429,28 @@ static const struct dj_test_case_spec d_tests_test_suite_output_rows[] =
                 "the results table pads by columns, so its bars line up")
 };
 
+// d_tests_test_suite_settings_rows
+//   constant: the settings block's rows.
+static const struct dj_test_case_spec d_tests_test_suite_settings_rows[] =
+{
+    D_TEST_CASE(d_tests_test_suite_settings_knobs,
+                "each option starts from its knob"),
+    D_TEST_CASE(d_tests_test_suite_settings_parse,
+                "each setting's flag sets it; a bad value is refused"),
+    D_TEST_CASE(d_tests_test_suite_settings_color,
+                "colour wraps the verdicts and the result, or nothing"),
+    D_TEST_CASE(d_tests_test_suite_settings_timing,
+                "a timed run gives each test, block and run its time"),
+    D_TEST_CASE(d_tests_test_suite_settings_stop,
+                "a stopped run reports what it did not run; totals add up"),
+    D_TEST_CASE(d_tests_test_suite_settings_repeat,
+                "a repeated run reports each run, then the runs' totals"),
+    D_TEST_CASE(d_tests_test_suite_settings_update,
+                "the update mode rewrites a differing file, and fails"),
+    D_TEST_CASE(d_tests_test_suite_settings_sinkless,
+                "with a sink and no suite, updates and stops still count")
+};
+
 // d_tests_test_suite_blocks
 //   constant: the module's blocks, one per section translation unit.
 static const struct dj_test_block_spec d_tests_test_suite_blocks[] =
@@ -441,7 +484,12 @@ static const struct dj_test_block_spec d_tests_test_suite_blocks[] =
       "where the report goes, and the columns a cell takes",
       d_tests_test_suite_output_rows,
       sizeof(d_tests_test_suite_output_rows) /
-          sizeof(d_tests_test_suite_output_rows[0]) }
+          sizeof(d_tests_test_suite_output_rows[0]) },
+    { "settings",
+      "colour, timing, stopping early, repeating and updating",
+      d_tests_test_suite_settings_rows,
+      sizeof(d_tests_test_suite_settings_rows) /
+          sizeof(d_tests_test_suite_settings_rows[0]) }
 };
 
 // d_tests_test_suite_module

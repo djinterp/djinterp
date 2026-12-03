@@ -33,7 +33,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_defaults_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_DEFAULTS_TESTS_
@@ -187,6 +187,17 @@ bool tests_integration_run_module_ostream();
 bool tests_integration_pipe_table_columns();
 
 bool tests_integration_describe_summary();
+
+// settings
+bool tests_settings_defaults();
+bool tests_settings_parse();
+bool tests_settings_color();
+bool tests_settings_timing();
+bool tests_settings_stop();
+bool tests_settings_filter_table();
+bool tests_settings_repeat();
+bool tests_settings_update();
+bool tests_settings_argv();
 
 
 #ifdef DTEST_SPEC_MODE
@@ -362,6 +373,41 @@ dt::module_spec defaults_spec()
                     { "tests_integration_describe_summary",
                       "describe_tree / tree_summary report the pass / "
                       "fail roll-up", &tests_integration_describe_summary },
+                }
+            },
+            dt::block_spec{
+                "settings",
+                "The run's settings, as the C face runs them: the knobs, the "
+                "command line, colour, timing, stopping, the filter and the "
+                "table, repeating, updating, and the argv runners.",
+                {
+                    { "tests_settings_defaults",
+                      "the option set's defaults are the C face's knobs",
+                      &tests_settings_defaults },
+                    { "tests_settings_parse",
+                      "parse_command_line reads the C face's flags",
+                      &tests_settings_parse },
+                    { "tests_settings_color",
+                      "colour wraps the verdicts, the table and the "
+                      "assessment, or nothing", &tests_settings_color },
+                    { "tests_settings_timing",
+                      "a timed run times each row, module and run",
+                      &tests_settings_timing },
+                    { "tests_settings_stop",
+                      "a stopped run reports what it did not run",
+                      &tests_settings_stop },
+                    { "tests_settings_filter_table",
+                      "the filter selects tests; the table can be left out",
+                      &tests_settings_filter_table },
+                    { "tests_settings_repeat",
+                      "a repeated run reports each run, then the totals",
+                      &tests_settings_repeat },
+                    { "tests_settings_update",
+                      "the update mode rewrites a differing file, and fails",
+                      &tests_settings_update },
+                    { "tests_settings_argv",
+                      "the argv runners read the command line, and open "
+                      "the output", &tests_settings_argv },
                 }
             },
         }

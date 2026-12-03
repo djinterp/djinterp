@@ -70,7 +70,7 @@
 * path:      /inc/djinterp/modules/test/cpp/output/test_report.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.26
-*                                                            revised: 2026.11.22
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 /*
@@ -235,6 +235,13 @@ struct report_check
     std::size_t              count_failed;
     std::vector<std::string> said;
 
+    // A row's run, for a run that was timed or stopped early: whether it was
+    // timed and its time in nanoseconds, and whether the run stopped before
+    // it, which leaves it pending and reads NOT RUN.
+    bool                     timed;
+    double                   elapsed_ns;
+    bool                     not_run;
+
     // report_check
     //   constructor: an empty, pending check.
     report_check()
@@ -246,7 +253,10 @@ struct report_check
           counted(false),
           count(0),
           count_failed(0),
-          said()
+          said(),
+          timed(false),
+          elapsed_ns(0.0),
+          not_run(false)
     {}
 
     // report_check
@@ -263,7 +273,10 @@ struct report_check
           counted(false),
           count(0),
           count_failed(0),
-          said()
+          said(),
+          timed(false),
+          elapsed_ns(0.0),
+          not_run(false)
     {}
 
     // report_check
@@ -284,7 +297,10 @@ struct report_check
           counted(false),
           count(0),
           count_failed(0),
-          said()
+          said(),
+          timed(false),
+          elapsed_ns(0.0),
+          not_run(false)
     {}
 
     // passed

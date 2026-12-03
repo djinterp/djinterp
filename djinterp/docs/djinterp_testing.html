@@ -670,6 +670,18 @@ identical.</li>
 <p><code>run_module</code> returns <code>0</code> when the module passes
 clean and non-zero otherwise, so <code>return run_module(...)</code> is
 the whole of <code>main</code>.</p>
+<p>A runner that takes the command line passes it on:
+<code>int main(int argc, char** argv)</code> and
+<code>return dt::run_module(argc, argv, tt::something_spec(), "title",
+"subtitle");</code>. The argv runners start from the framework's
+defaults and read the C face's flags over them (12.7):
+<code>--failures</code>, <code>--no-table</code>,
+<code>--filter=TEXT</code>, <code>--output=WHERE</code>,
+<code>--color=WHEN</code>, <code>--timing</code>,
+<code>--stop-on-failure</code>, <code>--repeat=N</code>,
+<code>--update</code> and the rest. <code>--help</code> passes; a
+refused argument is an error, <strong>2</strong>, as in the C
+face.</p>
 <hr />
 <h2 id="6-the-cmakeliststxt">6. The <code>CMakeLists.txt</code></h2>
 <p>The config tree mirrors <code>inc/</code> / <code>src/</code> /
@@ -1076,8 +1088,73 @@ archive)</td>
 <td>one document for the run, or one per module
 (<code>DTestOutputSplit</code>)</td>
 </tr>
+<tr class="odd">
+<td><code>test_option::color</code></td>
+<td><code>color</code></td>
+<td>when the console report is in colour (<code>DTestColor</code>: <code>automatic</code>, on a terminal; <code>always</code>; <code>never</code>)</td>
+</tr>
+<tr class="even">
+<td><code>test_option::table</code></td>
+<td><code>table</code></td>
+<td>whether each module's <code>|...|</code> table is printed</td>
+</tr>
+<tr class="odd">
+<td><code>test_option::console</code></td>
+<td><code>console</code></td>
+<td>the C stream the console report goes to when no ostream is set (stdout, or the knob's)</td>
+</tr>
+<tr class="even">
+<td><code>test_option::filter</code></td>
+<td><code>filter</code></td>
+<td>run only the tests whose module/block/test path holds it</td>
+</tr>
+<tr class="odd">
+<td><code>test_option::timing</code></td>
+<td><code>show_timing</code></td>
+<td>time each test, each module and the run</td>
+</tr>
+<tr class="even">
+<td><code>test_option::time_unit</code></td>
+<td><code>time_unit</code></td>
+<td>the unit times print in (<code>DTestTimeUnit</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>test_option::stop_on_failure</code></td>
+<td><code>stop_on_failure</code></td>
+<td>end the run at its first failing test</td>
+</tr>
+<tr class="even">
+<td><code>test_option::max_failures</code></td>
+<td><code>max_failures</code></td>
+<td>end the run once this many tests have failed; 0 for no limit</td>
+</tr>
+<tr class="odd">
+<td><code>test_option::repeat</code></td>
+<td><code>repeat</code></td>
+<td>how many times the run runs, at least 1</td>
+</tr>
+<tr class="even">
+<td><code>test_option::repeat_until</code></td>
+<td><code>repeat_until</code></td>
+<td>every run, or until one fails (<code>DTestRepeatUntil</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>test_option::update</code></td>
+<td><code>update</code></td>
+<td>rewrite each expected text read from a file that differs, and fail the run to say so</td>
+</tr>
 </tbody>
 </table>
+<p>The run's settings, from <code>color</code> on, are the C face's
+(12.7), and their defaults are the C face's knobs
+(<code>cfg_test_suite.h</code>), so a build that sets
+<code>D_CFG_TEST_TIMING</code> times both faces' runs.
+<code>parse_command_line(argc, argv, opts)</code> reads the C face's
+flags into a set over what it holds, and gives a path named by
+<code>--output</code> back to the caller, which opens it.
+<code>run_module</code> and <code>run_suite</code> carry the settings
+out; <code>DTestRunner</code>, which reports a tree already run, takes
+the colour only.</p>
 <p>The <code>ostream</code> slot reaches every console writer the
 options drive: <code>run_module</code> and <code>run_suite</code> with
 an option set (the six-kind tree, the report and the <code>|...|</code>
@@ -1094,7 +1171,7 @@ everywhere, so no fixture needs an <code>#if</code>:</p>
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>dt<span class="op">::</span>test_option_set o <span class="op">=</span> dt<span class="op">::</span>default_test_options<span class="op">();</span></span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>o<span class="op">.</span>set<span class="op">&lt;</span>dt<span class="op">::</span>test_option<span class="op">::</span>document<span class="op">&gt;(</span>dt<span class="op">::</span><span class="dt">test_doc_type</span><span class="op">::</span>pdf<span class="op">);</span>   <span class="co">// keyed</span></span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>o<span class="op">.</span>output_path <span class="op">=</span> <span class="st">&quot;suite.pdf&quot;</span><span class="op">;</span>                                <span class="co">// named member</span></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> c <span class="op">=</span> o<span class="op">.</span>get<span class="op">&lt;</span>dt<span class="op">::</span>test_option<span class="op">::</span>color<span class="op">&gt;();</span>                   <span class="co">// keyed read</span></span></code></pre></div>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>dt<span class="op">::</span>DTestColor c <span class="op">=</span> o<span class="op">.</span>get<span class="op">&lt;</span>dt<span class="op">::</span>test_option<span class="op">::</span>color<span class="op">&gt;();</span>         <span class="co">// keyed read</span></span></code></pre></div>
 <p>Until 2026-11-05 the set was an <code>option_set&lt;&gt;</code> at
 C++20 and a plain struct below, which the C++ guide rules out ("no level
 changes what a shared type is"); fixtures carried a face-neutral setter
@@ -1608,8 +1685,9 @@ that way keeps the results,
 <p><code>d_test_run_modules</code> reads <code>--failures</code>,
 <code>--tests</code> (the default), <code>--checks</code>,
 <code>--no-table</code>, <code>--filter=TEXT</code> (a module/block/test
-path), <code>--output=WHERE</code> and <code>--help</code>, runs every
-selected test once, prints the report and returns the exit code:
+path), <code>--output=WHERE</code>, the run's settings (12.7) and
+<code>--help</code>, runs every selected test once a run, prints the
+report and returns the exit code:
 <strong>0</strong> every test passed or was skipped, <strong>1</strong>
 a test failed or made no check (or no test ran at all),
 <strong>2</strong> the suite could not record a node or check, the
@@ -1626,7 +1704,8 @@ did;</li>
 <code>c/util/ostream</code>: a file, the console or a string, which
 wins over the stream;</li>
 <li><code>stream</code>, a C <code>FILE*</code>;</li>
-<li>stdout.</li>
+<li>stdout, or stderr when the build sets
+<code>D_CFG_TEST_OUTPUT_STREAM</code> to 1.</li>
 </ul>
 <p><code>--output=stdout</code> and <code>--output=stderr</code> set the
 stream; <code>--output=none</code> and <code>--output=PATH</code> set
@@ -1807,6 +1886,145 @@ differs, or under <code>only the final newline differs</code>.</li>
 for that side, <code>no text (NULL)</code> or
 <code>cannot read "path": </code> and the system's reason.</li>
 </ul>
+<h3 id="127-the-runs-settings-added-2026-12-04">12.7 The run's settings
+(added 2026-12-04)</h3>
+<p>Beside what it lists and where it goes, a run has settings, each a
+member of <code>struct dj_test_suite_options</code>, a flag of the
+runners, and a knob of <code>modules/test/config/c/cfg_test_suite.h</code>
+that <code>d_test_suite_options_init</code> starts from. The C++ face's
+<code>test_option_set</code> takes the same knobs and its runners carry
+the same settings out (Section 9).</p>
+<table>
+<thead>
+<tr class="header">
+<th>Member</th>
+<th>Flag</th>
+<th>Knob (default)</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>color</code></td>
+<td><code>--color=auto|always|never</code></td>
+<td><code>D_CFG_TEST_COLOR</code> (0, auto)</td>
+<td>the verdicts, the table's results and the result in colour: green,
+red, yellow (<code>D_TEST_SUITE_SGR_*</code>)</td>
+</tr>
+<tr class="even">
+<td><code>timing</code></td>
+<td><code>--timing</code></td>
+<td><code>D_CFG_TEST_TIMING</code> (0)</td>
+<td>each test's time, each block's and module's sum, a
+<code>TIME</code> column last in the table, and the run's time in the
+summary</td>
+</tr>
+<tr class="odd">
+<td><code>time_unit</code></td>
+<td><code>--time-unit=ns|us|ms|s|auto</code></td>
+<td><code>D_CFG_TEST_TIME_UNIT</code> (4, auto)</td>
+<td>the unit times print in; auto is the largest unit a time is at
+least one of</td>
+</tr>
+<tr class="even">
+<td><code>stop_on_failure</code></td>
+<td><code>--stop-on-failure</code></td>
+<td><code>D_CFG_TEST_STOP_ON_FAILURE</code> (0)</td>
+<td>end the run after its first failing test</td>
+</tr>
+<tr class="odd">
+<td><code>max_failures</code></td>
+<td><code>--max-failures=N</code></td>
+<td><code>D_CFG_TEST_MAX_FAILURES</code> (0, no limit)</td>
+<td>end the run once N tests have failed</td>
+</tr>
+<tr class="even">
+<td><code>repeat</code></td>
+<td><code>--repeat=N</code></td>
+<td><code>D_CFG_TEST_REPEAT</code> (1)</td>
+<td>run every test N times, 1 to 1000000</td>
+</tr>
+<tr class="odd">
+<td><code>repeat_until</code></td>
+<td><code>--repeat-until=all|failure</code></td>
+<td><code>D_CFG_TEST_REPEAT_UNTIL</code> (0, all)</td>
+<td>every run, or until a run fails, for hunting a flaky test</td>
+</tr>
+<tr class="even">
+<td><code>update</code></td>
+<td><code>--update</code></td>
+<td><code>D_CFG_TEST_UPDATE</code> (0)</td>
+<td>rewrite each expected text read from a file that differs</td>
+</tr>
+</tbody>
+</table>
+<p>The knobs for what the report lists are
+<code>D_CFG_TEST_SHOW</code> (1, every test),
+<code>D_CFG_TEST_TABLE</code> (1) and
+<code>D_CFG_TEST_OUTPUT_STREAM</code> (0 stdout, 1 stderr). Each knob
+is checked when it is read: a value out of its range stops the build
+with an <code>#error</code> that names it.</p>
+<p><strong>Colour.</strong> <code>auto</code> is colour when the report
+goes to a terminal that shows it, <code>NO_COLOR</code> is unset or
+empty, and <code>TERM</code> is not <code>dumb</code>. An ostream says
+whether it is such a terminal; a C stream is asked through
+<code>c/filesys</code>, and on Windows counts as one only through a
+console ostream whose escapes are on
+(<code>d_ostream_console_enable_vt</code>).
+<code>d_test_suite_color_on</code> is the one judgement both faces
+use.</p>
+<p><strong>Timing.</strong> A test's time runs from its opening to the
+next node's, or, for a spec test, to its return; a test still open
+when the suite reports is timed to that moment. Times come from the
+monotonic clock (<code>d_clock_ns</code>) and print through
+<code>d_test_suite_format_time</code>: whole nanoseconds, or three
+decimals of a larger unit. The summary's <code>elapsed_ns</code> is
+their sum, 0 when the run is untimed.</p>
+<p><strong>Stopping early.</strong> After a test fails, a run with
+<code>stop_on_failure</code>, or one that has reached
+<code>max_failures</code>, stops: every test it reaches afterwards is
+reported <code>NOT RUN</code>, is not called, and counts no check, so
+<code>tests</code> is still passed + failed + skipped + not run. A test,
+or any code, ends a run by hand with <code>d_test_suite_stop</code>
+(<code>NULL</code> is the suite a spec run is in);
+<code>d_test_suite_stopped</code> asks. A run with a test not run fails,
+and its result says <code>FAILED (stopped early)</code>, since what it
+did not run it has not proved. <code>--failures</code> leaves tests not
+run out of the tree; the summary counts them.</p>
+<p><strong>Repeating.</strong> <code>d_test_run_modules</code> builds a
+suite a run, prints each run in full under
+<code>-- run 2 of 5 --</code>, then the runs' totals under
+<code>-- runs --</code>. The runs fail when any run failed, and are an
+error when any run was. <code>repeat</code> and
+<code>repeat_until</code> are read by the runners only: a suite run by
+hand with <code>d_test_suite_run</code> runs once.</p>
+<p><strong>The update mode.</strong> With <code>update</code>, a text
+check (12.6) whose expected side is a file
+(<code>d_test_text_file</code>) that differs from what the test
+produced, or is missing, has the file rewritten with those bytes, and
+the check fails, noted <code>updated</code> and the path. The summary
+counts the checks updated, and the report closes with
+<code>N expected texts updated: review them (git diff), then run
+again</code>, so no run that updated anything passes. A file that
+cannot be written leaves the check failing as it would have, with the
+reason. A writer that keeps expected texts inside a format of its own
+asks <code>d_test_suite_updating</code> and reports with
+<code>d_test_suite_check_updated</code>. For checks made with no suite,
+as the C++ face's runs make them, the mode is
+<code>d_test_suite_set_update_default</code>'s, and
+<code>d_test_suite_updated_count</code> counts them.</p>
+<p><strong>The test djin.</strong> With
+<code>D_CFG_TEST_MACHINE</code>, the settings are the variables of an
+option_env schema, <code>d_test_suite_env_vars</code>
+(<code>test_show</code>, <code>test_table</code>,
+<code>test_color</code>, <code>test_timing</code>,
+<code>test_time_unit</code>, <code>test_stop_on_failure</code>,
+<code>test_max_failures</code>, <code>test_repeat</code>,
+<code>test_repeat_until</code>, <code>test_update</code>,
+<code>test_filter</code>, <code>test_output</code>), each default its
+knob, and <code>d_test_suite_options_from_env</code> reads a frame into
+options. The counters' four (<code>test_counter.h</code>, section 4)
+may be declared beside them: together they are DTest's settings.</p>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
@@ -1854,7 +2072,23 @@ where the report goes, the options' <code>ostream</code> and
 <code>output</code> members, <code>D_TEST_SUITE_OUTPUT_NONE</code> and
 <code>--output</code> (12.2); and, for the two faces' tables,
 <code>d_internal_test_suite_display_width</code>, which is not for
-direct use.</p>
+direct use. Added 2026-12-04: the run's settings (12.7), their members
+of <code>dj_test_suite_options</code>, the summary's
+<code>tests_not_run</code>, <code>checks_updated</code> and
+<code>elapsed_ns</code>, the constants
+<code>D_TEST_SUITE_COLOR_*</code>, <code>D_TEST_SUITE_SGR_*</code>,
+<code>D_TEST_SUITE_TIME_*</code> and <code>D_TEST_SUITE_REPEAT_*</code>,
+<code>d_test_suite_stop</code>, <code>d_test_suite_stopped</code>,
+<code>d_test_suite_updating</code>,
+<code>d_test_suite_check_updated</code>,
+<code>d_test_suite_set_update_default</code>, and, shared with the C++
+face, <code>d_test_suite_color_on</code>,
+<code>d_test_suite_console</code>,
+<code>d_test_suite_format_time</code>,
+<code>d_test_suite_updated_count</code> and
+<code>d_test_suite_take_stop</code>; with
+<code>D_CFG_TEST_MACHINE</code>, <code>d_test_suite_env_vars</code> and
+<code>d_test_suite_options_from_env</code>.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>
