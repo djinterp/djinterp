@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/text/markdown_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 #include "markdown_tests.hpp"  // the suite's entry point, DTest's C face
 
@@ -63,6 +63,10 @@ d_tests_markdown_template_block(
         "CommonMark's XML as cmark writes it: elements, attributes, text "
         "kept as it is",
         D_TESTS_TEXT_AT_CPP11(d_tests_markdown_render_xml), below11);
+    d_tests_text_run(_suite, "tables",
+        "a pipe table where the flavour has tables, HTML under CommonMark, "
+        "or the form chosen; a table no pipe table holds as HTML",
+        D_TESTS_TEXT_AT_CPP11(d_tests_markdown_render_tables), below11);
 
     return;
 }

@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/text/text_region.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/text_region.h"  // corresponding
                                                           // header
@@ -21,6 +21,7 @@
 #include <string.h>   // memcpy, strlen
 // djinterp
 #include "../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../inc/djinterp/c/dckdint.h"   // d_ckd_add
 
 
 //==============================================================================
@@ -175,8 +176,9 @@ d_text_region_end(
 /*
 d_text_region_write
   Measures the two markers and the text, with the line ending the text may
-lack, allocates once, and writes the three in place. The sizes are each
-bounded by what is in memory, so their sum, plus two, cannot wrap.
+lack, allocates once, and writes the three in place. The name is in both
+markers, so the sum is checked: a region whose size, with its terminator, a
+size_t cannot hold is refused as no memory would be.
 */
 char*
 d_text_region_write(
@@ -191,6 +193,7 @@ d_text_region_write(
     const size_t end   = d_text_region_end(_name, _name_length, NULL, 0u);
     bool         eol   = false;
     size_t       total = 0u;
+    size_t       size  = 0u;
     size_t       at    = 0u;
     char*        out   = NULL;
 
@@ -211,8 +214,17 @@ d_text_region_write(
     // the end marker starts a line of its own
     eol   = ( (_text_length > 0u) &&
               (_text[_text_length - 1u] != '\n') );
-    total = begin + _text_length + ((eol) ? 1u : 0u) + end;
-    out   = (char*)malloc(total + 1u);
+
+    // the two markers, the text, its line ending and a terminator, checked
+    if ( (d_ckd_add(&total, begin, end)) ||
+         (d_ckd_add(&total, total, _text_length)) ||
+         (d_ckd_add(&total, total, (eol) ? 1u : 0u)) ||
+         (d_ckd_add(&size, total, 1u)) )
+    {
+        return NULL;
+    }
+
+    out = (char*)malloc(size);
 
     // no memory
     if (!out)
@@ -220,7 +232,7 @@ d_text_region_write(
         return NULL;
     }
 
-    at = d_text_region_begin(_name, _name_length, out, total + 1u);
+    at = d_text_region_begin(_name, _name_length, out, size);
 
     // the text as it is, and a line ending it lacks
     if (_text_length > 0u)
@@ -234,7 +246,7 @@ d_text_region_write(
         out[at++] = '\n';
     }
 
-    (void)d_text_region_end(_name, _name_length, out + at, total + 1u - at);
+    (void)d_text_region_end(_name, _name_length, out + at, size - at);
 
     if (_out_length)
     {

@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/c/text/text_region.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.11.30
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 /*
@@ -159,7 +159,7 @@ size_t d_text_region_end(
  *                          none. May be NULL.
  * @return the region, terminated, for the caller to free; NULL for a name
  *         d_text_region_name_ok refuses, NULL text with a length, or no
- *         memory.
+ *         memory, which includes a region too long for a size_t.
  */
 char* d_text_region_write(
     const char* _name,

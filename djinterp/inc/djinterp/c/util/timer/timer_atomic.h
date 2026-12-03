@@ -26,7 +26,14 @@
 *     intervals apart from its open one: add and sub on a running timer move
 *     the whole, open interval included, modulo the range;
 *   - there is no plain copy of a running atomic timer, since it no longer
-*     knows when its interval opened; elapsed is what it can say.
+*     knows when its interval opened; elapsed is what it can say;
+*   - a reading older than the interval it closes wraps the time by nearly
+*     the half range, since the word cannot tell it from a long interval.
+*     The plain forms, here and through a struct dj_timer_ref, read the
+*     clock after the word they change is loaded, so threads that start and
+*     stop one timer at once never meet this. An _at form's reading is the
+*     caller's: one taken before another thread may have reopened the timer
+*     is the plain forms' work, not an _at form's.
 *   timer_mutex.h is the exact kind, at a lock per call.
 *
 * HOW TO USE
@@ -57,7 +64,7 @@
 * path:      /inc/djinterp/c/util/timer/timer_atomic.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 /*

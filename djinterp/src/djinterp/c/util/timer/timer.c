@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/util/timer/timer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/timer/timer.h"  // corresponding header
 
@@ -195,6 +195,63 @@ d_internal_timer_plain_reset(
     }
 }
 
+/**
+ * @brief The plain kind's start: the default clock, read as the typed
+ *        function reads it.
+ *
+ * @param[in,out] _timer  the timer; not `NULL`.
+ * @param[in]     _type   its width.
+ * @return as d_timer_<t>_start.
+ */
+static bool
+d_internal_timer_plain_start(
+    void*                _timer,
+    enum dj_counter_type _type
+)
+{
+    return (_type == D_COUNTER_U32)
+        ? d_timer_us32_start((struct dj_timer_us32*)_timer)
+        : d_timer_ns64_start((struct dj_timer_ns64*)_timer);
+}
+
+/**
+ * @brief The plain kind's stop: the default clock, read as the typed
+ *        function reads it.
+ *
+ * @param[in,out] _timer  the timer; not `NULL`.
+ * @param[in]     _type   its width.
+ * @return as d_timer_<t>_stop.
+ */
+static bool
+d_internal_timer_plain_stop(
+    void*                _timer,
+    enum dj_counter_type _type
+)
+{
+    return (_type == D_COUNTER_U32)
+        ? d_timer_us32_stop((struct dj_timer_us32*)_timer)
+        : d_timer_ns64_stop((struct dj_timer_ns64*)_timer);
+}
+
+/**
+ * @brief The plain kind's elapsed: the default clock, read only when the
+ *        timer runs.
+ *
+ * @param[in] _timer  the timer; not `NULL`.
+ * @param[in] _type   its width.
+ * @return as d_timer_<t>_elapsed, widened.
+ */
+static uint64_t
+d_internal_timer_plain_elapsed(
+    const void*          _timer,
+    enum dj_counter_type _type
+)
+{
+    return (_type == D_COUNTER_U32)
+        ? d_timer_us32_elapsed((const struct dj_timer_us32*)_timer)
+        : d_timer_ns64_elapsed((const struct dj_timer_ns64*)_timer);
+}
+
 const struct dj_timer_ops d_timer_plain_ops =
 {
     d_internal_timer_plain_start_at,
@@ -203,7 +260,10 @@ const struct dj_timer_ops d_timer_plain_ops =
     d_internal_timer_plain_running,
     d_internal_timer_plain_add,
     d_internal_timer_plain_sub,
-    d_internal_timer_plain_reset
+    d_internal_timer_plain_reset,
+    d_internal_timer_plain_start,
+    d_internal_timer_plain_stop,
+    d_internal_timer_plain_elapsed
 };
 
 
@@ -247,9 +307,9 @@ d_timer_ref_start(
     struct dj_timer_ref _ref
 )
 {
+    // the kind reads the clock, after what keeps the reading current
     return d_timer_ref_is_valid(_ref)
-        && (!d_timer_ref_running(_ref))
-        && d_timer_ref_start_at(_ref, d_timer_ref_clock(_ref));
+        && _ref.ops->start(_ref.timer, (enum dj_counter_type)_ref.type);
 }
 
 bool
@@ -268,9 +328,9 @@ d_timer_ref_stop(
     struct dj_timer_ref _ref
 )
 {
+    // the kind reads the clock, after what keeps the reading current
     return d_timer_ref_is_valid(_ref)
-        && d_timer_ref_running(_ref)
-        && d_timer_ref_stop_at(_ref, d_timer_ref_clock(_ref));
+        && _ref.ops->stop(_ref.timer, (enum dj_counter_type)_ref.type);
 }
 
 uint64_t
@@ -290,16 +350,10 @@ d_timer_ref_elapsed(
     struct dj_timer_ref _ref
 )
 {
-    if (!d_timer_ref_is_valid(_ref))
-    {
-        return 0u;
-    }
-
-    // a stopped timer's time takes no reading, so any `now` gives it
-    return d_timer_ref_elapsed_at(_ref,
-                                  d_timer_ref_running(_ref)
-                                      ? d_timer_ref_clock(_ref)
-                                      : 0u);
+    // the kind reads the clock, and only for a running timer
+    return d_timer_ref_is_valid(_ref)
+        ? _ref.ops->elapsed(_ref.timer, (enum dj_counter_type)_ref.type)
+        : 0u;
 }
 
 bool

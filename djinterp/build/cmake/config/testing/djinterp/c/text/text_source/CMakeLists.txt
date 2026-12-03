@@ -4,7 +4,8 @@
 #   Test leaf for c/text/text_source.h, a text as read, by offset and by line,
 # and whole files, in the C spec form: the runner in this directory, the
 # section translation units globbed from the tests tree, the source under test,
-# and DTest's C face, from djinterp_c_test.
+# DTest's C face, from djinterp_c_test, and c/filesys's streams, which the
+# source opens and closes files through, from djinterp_c_filesys.
 #
 # author(s): Samuel 'teer' Neal-Blim                            date: 2026.11.17
 # =============================================================================
@@ -20,5 +21,6 @@ djinterp_add_test_executable(c_text_source_tests
         "${DJINTERP_SRC_ROOT}/djinterp/c/text/text_source.c"
     LIBRARIES
         djinterp_c_test
+        djinterp_c_filesys
     INCLUDES
         "${_tests_dir}")

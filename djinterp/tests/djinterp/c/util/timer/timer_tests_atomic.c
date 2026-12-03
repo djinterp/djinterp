@@ -3,13 +3,14 @@
 *
 * The timer suite, block "atomic": timer_atomic.h's lock-free timers, each
 * test once per width this build has an atomic for, alone and under eight
-* threads. The suite's thread runner lives here.
+* threads, with the mutex kind beside them where threads race to start and
+* stop one timer. The suite's thread runner lives here.
 *
 *
 * path:      /tests/djinterp/c/util/timer/timer_tests_atomic.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 #include "./timer_tests.h"  // corresponding header
@@ -418,6 +419,132 @@ d_tests_timer_atomic_threads(void)
     D_TEST_REQUIRE(starts > 0u);
     D_TEST_REQUIRE(starts - stops ==
                    (d_timer_atomic_us32_running(&shared.toggled) ? 1u : 0u));
+
+    return true;
+}
+
+/*
+d_tests_timer_atomic_wall
+  Eight threads starting and stopping shared timers with the plain forms:
+an atomic us32 timer directly, and an atomic timer of each width and a
+mutex us32 timer through references.
+  Tests the following:
+  - no timer's time passes the wall clock's since it was set up, read
+    after it: a plain form's reading is never older than the interval it
+    closes, though another thread stopped and reopened the timer between
+    the call and its reading
+*/
+
+// d_tests_timer_wall_shared
+//   struct: what the threads share: the timers, where the wall clock began,
+// and how often a timer read past it.
+struct d_tests_timer_wall_shared
+{
+    struct dj_timer_atomic_us32  atomic;
+    struct dj_timer_mutex_us32   locked;
+    struct dj_timer_ref          refs[3];
+    size_t                       ref_count;
+    uint64_t                     began_us;
+    uint64_t                     began_ns;
+    struct dj_counter_atomic_u32 past;
+#if D_ENV_HAS_LONG_LONG
+    struct dj_timer_atomic_ns64  atomic64;
+#endif
+};
+
+/**
+ * @brief Whether a time read from `_ref` is past the wall clock since the
+ *        threads began, in the timer's own unit.
+ *
+ * @param[in] _shared  the struct d_tests_timer_wall_shared.
+ * @param[in] _ref     a timer of it.
+ * @return `true` when the timer reads more time than has passed.
+ */
+static bool
+d_tests_timer_wall_past(
+    const struct d_tests_timer_wall_shared* _shared,
+    struct dj_timer_ref                     _ref
+)
+{
+    const uint64_t time = d_timer_ref_elapsed(_ref);
+
+    // the wall after the time, so a correct timer is never past it
+    return (_ref.type == D_COUNTER_U32)
+        ? (time > d_clock_us() - _shared->began_us)
+        : (time > d_clock_ns() - _shared->began_ns);
+}
+
+/**
+ * @brief A thread's work: D_TESTS_TIMER_STEPS starts and stops of every
+ *        timer, each checked against the wall clock after its stop.
+ *
+ * @param[in,out] _shared  the struct d_tests_timer_wall_shared.
+ * @return D_THREAD_SUCCESS.
+ */
+static dj_thread_result_t
+d_tests_timer_wall_worker(
+    void* _shared
+)
+{
+    struct d_tests_timer_wall_shared* shared =
+        (struct d_tests_timer_wall_shared*)_shared;
+    int    i;
+    size_t r;
+
+    for (i = 0; i < D_TESTS_TIMER_STEPS; ++i)
+    {
+        (void)d_timer_atomic_us32_start(&shared->atomic);
+        (void)d_timer_atomic_us32_stop(&shared->atomic);
+
+        if (d_timer_atomic_us32_elapsed(&shared->atomic) >
+            d_clock_us() - shared->began_us)
+        {
+            (void)d_counter_atomic_u32_add(&shared->past, 1u);
+        }
+
+        for (r = 0; r < shared->ref_count; ++r)
+        {
+            (void)d_timer_ref_start(shared->refs[r]);
+            (void)d_timer_ref_stop(shared->refs[r]);
+
+            if (d_tests_timer_wall_past(shared, shared->refs[r]))
+            {
+                (void)d_counter_atomic_u32_add(&shared->past, 1u);
+            }
+        }
+    }
+
+    return D_THREAD_SUCCESS;
+}
+
+bool
+d_tests_timer_atomic_wall(void)
+{
+    static struct d_tests_timer_wall_shared shared;
+
+    d_timer_atomic_us32_init(&shared.atomic);
+    D_TEST_REQUIRE(d_timer_mutex_us32_init(&shared.locked));
+    d_counter_atomic_u32_init(&shared.past, 0u);
+
+    shared.ref_count = 0;
+    shared.refs[shared.ref_count++] = d_timer_atomic_us32_ref(&shared.atomic);
+    shared.refs[shared.ref_count++] = d_timer_mutex_us32_ref(&shared.locked);
+#if D_ENV_HAS_LONG_LONG
+    d_timer_atomic_ns64_init(&shared.atomic64);
+    shared.refs[shared.ref_count++] =
+        d_timer_atomic_ns64_ref(&shared.atomic64);
+#endif
+
+    // the wall begins before any thread can read a clock
+    shared.began_us = d_clock_us();
+    shared.began_ns = d_clock_ns();
+
+    D_TEST_REQUIRE(d_tests_timer_run_threads(d_tests_timer_wall_worker,
+                                             &shared));
+
+    d_timer_mutex_us32_destroy(&shared.locked);
+
+    D_TEST_REQUIRE(d_counter_atomic_u32_value(&shared.past) == 0u);
 
     return true;
 }

@@ -6,12 +6,16 @@
 * another thread left. A change that leaves the word as it was publishes
 * nothing. The arithmetic is modulo the half range, in the timer's own
 * unsigned type, so the readings may wrap as the plain timers' do.
+*   A plain start or stop reads the clock inside its loop, after the load the
+* swap compares, and again after a failed swap: a reading taken before the
+* load could be older than an interval another thread opened since, and
+* closing that interval at it would wrap the time by nearly the half range.
 *
 *
 * path:      /src/djinterp/c/util/timer/timer_atomic.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/c/util/timer/timer_atomic.h"  // corresponding header
@@ -42,19 +46,17 @@ d_timer_atomic_##SFX##_init(                                                  \
     return;                                                                   \
 }                                                                             \
                                                                               \
-bool                                                                          \
-d_timer_atomic_##SFX##_start_at(                                              \
+/* opens an interval: at `_now`, or with `_read` at the clock */              \
+static bool                                                                   \
+d_internal_timer_atomic_##SFX##_open(                                         \
     struct dj_timer_atomic_##SFX* _timer,                                     \
+    bool                          _read,                                      \
     U                             _now                                        \
 )                                                                             \
 {                                                                             \
     U seen;                                                                   \
     U next;                                                                   \
-                                                                              \
-    if (!_timer)                                                              \
-    {                                                                         \
-        return false;                                                         \
-    }                                                                         \
+    U now;                                                                    \
                                                                               \
     seen = d_atomic_load_uint##CLASS(&_timer->state);                         \
                                                                               \
@@ -66,37 +68,28 @@ d_timer_atomic_##SFX##_start_at(                                              \
             return false;                                                     \
         }                                                                     \
                                                                               \
+        /* the reading, after the load; again after each failed swap */       \
+        now = (_read) ? (U)CLOCK() : _now;                                    \
+                                                                              \
         /* v becomes the time so far less the reading */                      \
-        next = (U)((U)((U)((U)(seen >> 1) - _now) & MOST) << 1) | (U)1u;      \
+        next = (U)((U)((U)((U)(seen >> 1) - now) & MOST) << 1) | (U)1u;       \
     } while (!d_atomic_compare_exchange_weak_uint##CLASS(&_timer->state,      \
                                                         &seen, next));        \
                                                                               \
     return true;                                                              \
 }                                                                             \
                                                                               \
-bool                                                                          \
-d_timer_atomic_##SFX##_start(                                                 \
-    struct dj_timer_atomic_##SFX* _timer                                      \
-)                                                                             \
-{                                                                             \
-    return (_timer)                                                           \
-        && (!d_timer_atomic_##SFX##_running(_timer))                          \
-        && d_timer_atomic_##SFX##_start_at(_timer, (U)CLOCK());               \
-}                                                                             \
-                                                                              \
-bool                                                                          \
-d_timer_atomic_##SFX##_stop_at(                                               \
+/* the interval closed, its reading taken as the opening's is */              \
+static bool                                                                   \
+d_internal_timer_atomic_##SFX##_close(                                        \
     struct dj_timer_atomic_##SFX* _timer,                                     \
+    bool                          _read,                                      \
     U                             _now                                        \
 )                                                                             \
 {                                                                             \
     U seen;                                                                   \
     U next;                                                                   \
-                                                                              \
-    if (!_timer)                                                              \
-    {                                                                         \
-        return false;                                                         \
-    }                                                                         \
+    U now;                                                                    \
                                                                               \
     seen = d_atomic_load_uint##CLASS(&_timer->state);                         \
                                                                               \
@@ -108,12 +101,44 @@ d_timer_atomic_##SFX##_stop_at(                                               \
             return false;                                                     \
         }                                                                     \
                                                                               \
+        /* the reading, after the load; again after each failed swap */       \
+        now = (_read) ? (U)CLOCK() : _now;                                    \
+                                                                              \
         /* v becomes the time so far: v plus the reading */                   \
-        next = (U)((U)((U)((U)(seen >> 1) + _now) & MOST) << 1);              \
+        next = (U)((U)((U)((U)(seen >> 1) + now) & MOST) << 1);               \
     } while (!d_atomic_compare_exchange_weak_uint##CLASS(&_timer->state,      \
                                                         &seen, next));        \
                                                                               \
     return true;                                                              \
+}                                                                             \
+                                                                              \
+bool                                                                          \
+d_timer_atomic_##SFX##_start_at(                                              \
+    struct dj_timer_atomic_##SFX* _timer,                                     \
+    U                             _now                                        \
+)                                                                             \
+{                                                                             \
+    return (_timer)                                                           \
+        && d_internal_timer_atomic_##SFX##_open(_timer, false, _now);         \
+}                                                                             \
+                                                                              \
+bool                                                                          \
+d_timer_atomic_##SFX##_start(                                                 \
+    struct dj_timer_atomic_##SFX* _timer                                      \
+)                                                                             \
+{                                                                             \
+    return (_timer)                                                           \
+        && d_internal_timer_atomic_##SFX##_open(_timer, true, (U)0);          \
+}                                                                             \
+                                                                              \
+bool                                                                          \
+d_timer_atomic_##SFX##_stop_at(                                               \
+    struct dj_timer_atomic_##SFX* _timer,                                     \
+    U                             _now                                        \
+)                                                                             \
+{                                                                             \
+    return (_timer)                                                           \
+        && d_internal_timer_atomic_##SFX##_close(_timer, false, _now);        \
 }                                                                             \
                                                                               \
 bool                                                                          \
@@ -122,8 +147,7 @@ d_timer_atomic_##SFX##_stop(                                                  \
 )                                                                             \
 {                                                                             \
     return (_timer)                                                           \
-        && d_timer_atomic_##SFX##_running(_timer)                             \
-        && d_timer_atomic_##SFX##_stop_at(_timer, (U)CLOCK());                \
+        && d_internal_timer_atomic_##SFX##_close(_timer, true, (U)0);         \
 }                                                                             \
                                                                               \
 U                                                                             \
@@ -463,7 +487,8 @@ D_TIMER_ATOMIC_TYPES(D_INTERNAL_TIMER_ATOMIC_DEFINE_LIMITED)
 //==============================================================================
 //   Each slot calls the typed function of the reference's width; a width this
 // build has no atomic for does nothing and fails. A 64-bit amount is cut to
-// the width's maximum first, and the cut reported.
+// the width's maximum first, and the cut reported. The plain forms' slots
+// read the clock inside the compare-and-swap loop, as the typed functions do.
 
 #if D_ENV_HAS_LONG_LONG
     #define D_INTERNAL_TIMER_ATOMIC_NS64(EXPR, NONE)  EXPR
@@ -617,6 +642,60 @@ d_internal_timer_atomic_ops_reset(
     return;
 }
 
+static bool
+d_internal_timer_atomic_ops_start(
+    void*                _timer,
+    enum dj_counter_type _type
+)
+{
+    if (_type == D_COUNTER_U32)
+    {
+        return d_timer_atomic_us32_start(
+                   (struct dj_timer_atomic_us32*)_timer);
+    }
+
+    return D_INTERNAL_TIMER_ATOMIC_NS64(
+               d_timer_atomic_ns64_start(
+                   (struct dj_timer_atomic_ns64*)_timer),
+               ((void)_timer, false));
+}
+
+static bool
+d_internal_timer_atomic_ops_stop(
+    void*                _timer,
+    enum dj_counter_type _type
+)
+{
+    if (_type == D_COUNTER_U32)
+    {
+        return d_timer_atomic_us32_stop(
+                   (struct dj_timer_atomic_us32*)_timer);
+    }
+
+    return D_INTERNAL_TIMER_ATOMIC_NS64(
+               d_timer_atomic_ns64_stop(
+                   (struct dj_timer_atomic_ns64*)_timer),
+               ((void)_timer, false));
+}
+
+static uint64_t
+d_internal_timer_atomic_ops_elapsed(
+    const void*          _timer,
+    enum dj_counter_type _type
+)
+{
+    if (_type == D_COUNTER_U32)
+    {
+        return d_timer_atomic_us32_elapsed(
+                   (const struct dj_timer_atomic_us32*)_timer);
+    }
+
+    return D_INTERNAL_TIMER_ATOMIC_NS64(
+               d_timer_atomic_ns64_elapsed(
+                   (const struct dj_timer_atomic_ns64*)_timer),
+               ((void)_timer, 0u));
+}
+
 const struct dj_timer_ops d_timer_atomic_ops =
 {
     d_internal_timer_atomic_ops_start_at,
@@ -625,5 +704,8 @@ const struct dj_timer_ops d_timer_atomic_ops =
     d_internal_timer_atomic_ops_running,
     d_internal_timer_atomic_ops_add,
     d_internal_timer_atomic_ops_sub,
-    d_internal_timer_atomic_ops_reset
+    d_internal_timer_atomic_ops_reset,
+    d_internal_timer_atomic_ops_start,
+    d_internal_timer_atomic_ops_stop,
+    d_internal_timer_atomic_ops_elapsed
 };

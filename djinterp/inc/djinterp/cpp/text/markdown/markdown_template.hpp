@@ -43,6 +43,13 @@
 * to its content's column; a list right after another of its kind takes
 * the other marker, so the two stay apart. Two code spans side by side
 * can't be written apart: Markdown reads their backticks as one run.
+*   A table is a pipe table where the document's flavour reads them, and an
+* HTML block under CommonMark, which has no tables; a document may choose
+* one form (set_table_form; D_CFG_MARKDOWN_TABLES its default). A table no
+* pipe table holds - no header row or two, a row longer than the header, a
+* line break in a cell - is HTML in every form. A cell's '|' is escaped
+* wherever it would end the cell; a cell's outer spaces are lost, as GFM
+* trims them.
 *   HTML follows CommonMark's and GFM's: tight items without paragraphs,
 * destinations percent-encoded, header cells as th, and a column's
 * alignment on its cells. A list is tight only where Markdown can write
@@ -53,7 +60,7 @@
 * path:      /inc/djinterp/cpp/text/markdown/markdown_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 /*
@@ -97,6 +104,7 @@ TABLE OF CONTENTS
 #include <vector>
 // djinterp
 #include "../../djinterp.hpp"  // framework root
+#include "../../../config/cpp/text/cfg_text.h"  // D_CFG_MARKDOWN_TABLES
 #include "../detached.hpp"      // DDetached, the factories' handles
 #include "./markdown.hpp"          // DMarkdownBlockKind, DMarkdownInlineKind,
                                   // the markdown vocabulary
@@ -1099,7 +1107,8 @@ NS_INTERNAL
     // markdown_emit_item_html_helper
     //   function: one list item. In a tight list a paragraph is
     // written as its inlines alone, as CommonMark has it:
-    // <li>text</li>, and a block after inlines starts a new line.
+    // <li>text</li>, and any other block starts a new line, as cmark's
+    // does: <li>\n<pre>, and a block after inlines.
     inline
     void markdown_emit_item_html_helper(
         std::ostream&                _out,
@@ -1109,7 +1118,8 @@ NS_INTERNAL
     {
         using K = ::djinterp::markdown::DMarkdownBlockKind;
 
-        bool inline_last = false;
+        // a loose item's blocks start after its tag's line break
+        bool line_start = !_tight;
 
         _out << "<li>";
         if (_item.is_task)
@@ -1132,15 +1142,15 @@ NS_INTERNAL
             if ( _tight && (child->block_kind == K::paragraph) )
             {
                 markdown_emit_inlines_html_helper(_out, *child);
-                inline_last = true;
+                line_start = false;
                 continue;
             }
-            if (inline_last)
+            if (!line_start)
             {
                 _out << '\n';
             }
             markdown_emit_block_html_helper(_out, *child);
-            inline_last = false;
+            line_start = true;
         }
         _out << "</li>\n";
     }
@@ -1612,7 +1622,8 @@ NS_INTERNAL
 
     void markdown_emit_block_md_helper(
         std::ostream&                _out,
-        const DMarkdownDefaultNode&  _node);
+        const DMarkdownDefaultNode&  _node,
+        bool                         _pipe);
 
     // markdown_emit_inlines_md_helper
     //   function: a node's inline children, as Markdown.
@@ -1655,7 +1666,8 @@ NS_INTERNAL
     void markdown_emit_list_md_helper(
         std::ostream&                _out,
         const DMarkdownDefaultNode&  _list,
-        char                         _mark);
+        char                         _mark,
+        bool                         _pipe);
 
     // markdown_render_children_md_helper
     //   function: a container's blocks as Markdown, one text each, as
@@ -1663,10 +1675,12 @@ NS_INTERNAL
     // its kind takes the other marker ('*' or '-', ')' or '.') so the
     // two stay two lists, and an indented code block after a list is
     // preceded by cmark's "<!-- end list -->", so it doesn't join the
-    // list's last item.
+    // list's last item. `_pipe` is how a table is written
+    // (markdown_emit_table_md_helper).
     inline
     std::vector<std::string> markdown_render_children_md_helper(
-        const DMarkdownDefaultNode&  _node
+        const DMarkdownDefaultNode&  _node,
+        bool                         _pipe
     )
     {
         using K = ::djinterp::markdown::DMarkdownBlockKind;
@@ -1693,12 +1707,12 @@ NS_INTERNAL
                 bullet = (after && (first == bullet))
                              ? ((first == '-') ? '*' : '-')
                              : first;
-                markdown_emit_list_md_helper(one, *child, bullet);
+                markdown_emit_list_md_helper(one, *child, bullet, _pipe);
             }
             else if (child->block_kind == K::ordered_list)
             {
                 delim = (after && (delim == '.')) ? ')' : '.';
-                markdown_emit_list_md_helper(one, *child, delim);
+                markdown_emit_list_md_helper(one, *child, delim, _pipe);
             }
             else
             {
@@ -1708,7 +1722,7 @@ NS_INTERNAL
                 {
                     out.push_back("<!-- end list -->\n\n");
                 }
-                markdown_emit_block_md_helper(one, *child);
+                markdown_emit_block_md_helper(one, *child, _pipe);
             }
             out.push_back(one.str());
             previous = child;
@@ -1728,11 +1742,12 @@ NS_INTERNAL
         std::ostream&                _out,
         const DMarkdownDefaultNode&  _item,
         const std::string&           _marker,
-        bool                         _tight
+        bool                         _tight,
+        bool                         _pipe
     )
     {
         const std::vector<std::string> blocks =
-            markdown_render_children_md_helper(_item);
+            markdown_render_children_md_helper(_item, _pipe);
         std::string                    body;
 
         for (std::size_t i = 0; i < blocks.size(); ++i)
@@ -1764,7 +1779,8 @@ NS_INTERNAL
     void markdown_emit_list_md_helper(
         std::ostream&                _out,
         const DMarkdownDefaultNode&  _list,
-        char                         _mark
+        char                         _mark,
+        bool                         _pipe
     )
     {
         using K = ::djinterp::markdown::DMarkdownBlockKind;
@@ -1790,19 +1806,206 @@ NS_INTERNAL
                 _out, *item,
                 ordered ? (std::to_string(number++) + _mark + ' ')
                         : (std::string(1, _mark) + ' '),
-                tight);
+                tight,
+                _pipe);
             first = false;
         }
         _out << '\n';
     }
 
 
+    /// tables
+
+    // markdown_table_rows_md_helper
+    //   function: a table's rows in the order a pipe table needs them:
+    // its header's one row, first, then each body's rows and each row
+    // standing in the table. False for any other shape: no header, two
+    // of them, a header of more or fewer than one row, or a row before
+    // the header.
+    inline
+    bool markdown_table_rows_md_helper(
+        const DMarkdownDefaultNode&                _table,
+        std::vector<const DMarkdownDefaultNode*>&  _rows
+    )
+    {
+        using K = ::djinterp::markdown::DMarkdownBlockKind;
+
+        _rows.clear();
+        for (std::size_t i = 0; i < _table.children.size(); ++i)
+        {
+            const DMarkdownDefaultNode* const part = _table.children[i].get();
+            const std::size_t                 had  = _rows.size();
+
+            if (part == nullptr)
+            {
+                continue;
+            }
+            if ( (part->block_kind == K::table_row) ||
+                 (part->block_kind == K::table_header) )
+            {
+                if ( (part->block_kind == K::table_header) == (had != 0u) )
+                {
+                    return false;
+                }
+            }
+            if (part->block_kind == K::table_row)
+            {
+                _rows.push_back(part);
+                continue;
+            }
+            for (std::size_t j = 0; j < part->children.size(); ++j)
+            {
+                if (part->children[j])
+                {
+                    _rows.push_back(part->children[j].get());
+                }
+            }
+            if ( (part->block_kind == K::table_header) &&
+                 (_rows.size() != 1u) )
+            {
+                return false;
+            }
+            if ( (had == 0u) &&
+                 (part->block_kind != K::table_header) )
+            {
+                return false;
+            }
+        }
+        return !_rows.empty();
+    }
+
+
+    // markdown_table_cell_md_helper
+    //   function: one cell's inlines as a pipe table writes them, on one
+    // line, every '|' that would end the cell escaped: one in a code
+    // span, a destination or HTML, which the text's escaping does not
+    // reach. A '|' after an odd run of backslashes is already escaped.
+    // False for a cell holding a line break, which a pipe table cannot.
+    inline
+    bool markdown_table_cell_md_helper(
+        const DMarkdownDefaultNode&  _cell,
+        std::string&                 _text
+    )
+    {
+        std::ostringstream one;
+        std::size_t        slashes = 0;
+
+        markdown_emit_inlines_md_helper(one, _cell);
+        const std::string written = one.str();
+
+        _text.clear();
+        for (std::size_t i = 0; i < written.size(); ++i)
+        {
+            const char c = written[i];
+
+            if ( (c == '\n') || (c == '\r') )
+            {
+                return false;
+            }
+            if ( (c == '|') && ((slashes % 2u) == 0u) )
+            {
+                _text += '\\';
+            }
+            slashes = (c == '\\') ? (slashes + 1u) : 0u;
+            _text  += c;
+        }
+        return true;
+    }
+
+
+    // markdown_emit_table_row_md_helper
+    //   function: one row of a pipe table, `_columns` cells wide: its
+    // own, then empty ones.
+    inline
+    void markdown_emit_table_row_md_helper(
+        std::ostream&                    _out,
+        const std::vector<std::string>&  _cells,
+        std::size_t                      _columns
+    )
+    {
+        _out << '|';
+        for (std::size_t i = 0; i < _columns; ++i)
+        {
+            _out << ' ' << ((i < _cells.size()) ? _cells[i] : "") << " |";
+        }
+        _out << '\n';
+    }
+
+
+    // markdown_emit_table_md_helper
+    //   function: a table. With `_pipe`, a pipe table where one can hold
+    // it: its header row, a delimiter row with each column's alignment,
+    // then its rows, a shorter one filled with empty cells. Else, and for
+    // a table a pipe table cannot hold - see the two helpers above, and a
+    // row with more cells than the header - an HTML table, which
+    // CommonMark keeps as a block. A blank line ends it.
+    inline
+    void markdown_emit_table_md_helper(
+        std::ostream&                _out,
+        const DMarkdownDefaultNode&  _table,
+        bool                         _pipe
+    )
+    {
+        using A = ::djinterp::markdown::DMarkdownTableAlignment;
+
+        std::vector<const DMarkdownDefaultNode*> rows;
+        std::vector<std::vector<std::string>>    cells;
+        bool ok = _pipe && markdown_table_rows_md_helper(_table, rows);
+
+        // every cell written first: one that can't be refuses them all
+        for (std::size_t r = 0; ok && (r < rows.size()); ++r)
+        {
+            cells.push_back(std::vector<std::string>());
+            for (std::size_t c = 0; ok && (c < rows[r]->children.size()); ++c)
+            {
+                if (rows[r]->children[c])
+                {
+                    cells[r].push_back(std::string());
+                    ok = markdown_table_cell_md_helper(*rows[r]->children[c],
+                                                       cells[r].back());
+                }
+            }
+            ok = ok && (!cells[0].empty()) &&
+                 (cells[r].size() <= cells[0].size());
+        }
+        if (!ok)
+        {
+            markdown_emit_table_html_helper(_out, _table);
+            _out << '\n';
+            return;
+        }
+
+        const std::size_t columns = cells[0].size();
+
+        markdown_emit_table_row_md_helper(_out, cells[0], columns);
+        _out << '|';
+        for (std::size_t c = 0; c < columns; ++c)
+        {
+            const A align = (c < _table.column_alignments.size())
+                                ? _table.column_alignments[c]
+                                : A::none;
+            _out << ( (align == A::left)   ? " :--- |"
+                    : (align == A::center) ? " :---: |"
+                    : (align == A::right)  ? " ---: |"
+                    :                        " --- |" );
+        }
+        _out << '\n';
+        for (std::size_t r = 1; r < cells.size(); ++r)
+        {
+            markdown_emit_table_row_md_helper(_out, cells[r], columns);
+        }
+        _out << '\n';
+    }
+
+
     // markdown_emit_block_md_helper
-    //   function: round-trip emitter for a block subtree.
+    //   function: round-trip emitter for a block subtree. `_pipe`: a
+    // table as a pipe table where it can be one, else as HTML.
     inline
     void markdown_emit_block_md_helper(
         std::ostream&                _out,
-        const DMarkdownDefaultNode&  _node
+        const DMarkdownDefaultNode&  _node,
+        bool                         _pipe
     )
     {
         using K = ::djinterp::markdown::DMarkdownBlockKind;
@@ -1837,7 +2040,7 @@ NS_INTERNAL
             {
                 std::string inner;
                 for (const std::string& block :
-                     markdown_render_children_md_helper(_node))
+                     markdown_render_children_md_helper(_node, _pipe))
                 {
                     inner += block;
                 }
@@ -1848,15 +2051,18 @@ NS_INTERNAL
                 break;
             }
             case K::ordered_list:
-                markdown_emit_list_md_helper(_out, _node, '.');
+                markdown_emit_list_md_helper(_out, _node, '.', _pipe);
                 break;
             case K::unordered_list:
                 markdown_emit_list_md_helper(
-                    _out, _node, markdown_list_bullet_helper(_node));
+                    _out, _node, markdown_list_bullet_helper(_node), _pipe);
                 break;
             case K::list_item:
             case K::task_list_item:
-                markdown_emit_item_md_helper(_out, _node, "- ", true);
+                markdown_emit_item_md_helper(_out, _node, "- ", true, _pipe);
+                break;
+            case K::table:
+                markdown_emit_table_md_helper(_out, _node, _pipe);
                 break;
             case K::html_block:
             case K::raw_block:
@@ -1869,7 +2075,7 @@ NS_INTERNAL
             default:
                 // the document, and kinds with no syntax of their own
                 for (const std::string& block :
-                     markdown_render_children_md_helper(_node))
+                     markdown_render_children_md_helper(_node, _pipe))
                 {
                     _out << block;
                 }
@@ -2238,6 +2444,37 @@ public:
     }
 
 
+    /// table form
+
+    // table_form
+    //   function: how render_to_markdown writes a table; a new document's
+    // is D_CFG_MARKDOWN_TABLES's.
+    DMarkdownTableForm table_form() const
+    {
+        return m_table_form;
+    }
+
+    // set_table_form
+    //   function: a pipe table where the flavour has them (by_flavor), or
+    // one form whatever the flavour.
+    void set_table_form(
+        DMarkdownTableForm _form
+    )
+    {
+        m_table_form = _form;
+    }
+
+    // writes_pipe_tables
+    //   function: whether render_to_markdown writes a pipe table, for a
+    // table one can hold: the form, or by_flavor's flavour.
+    bool writes_pipe_tables() const
+    {
+        return (m_table_form == DMarkdownTableForm::pipe) ||
+               ( (m_table_form == DMarkdownTableForm::by_flavor) &&
+                 markdown_flavor_has_pipe_tables(m_doc.flavor) );
+    }
+
+
     /// root access
 
     // root_block
@@ -2261,7 +2498,8 @@ public:
     //   function: emits this document as markdown source. The
     // emission targets a CommonMark-compatible round-trip; for
     // GFM / Pandoc / etc. extensions the bundled emitter falls
-    // back to CommonMark-equivalent output where possible.
+    // back to CommonMark-equivalent output where possible. A table
+    // is a pipe table or HTML, as table_form says.
     void render_to_markdown(
         std::ostream& _out
     ) const
@@ -2269,7 +2507,7 @@ public:
         if (m_doc.root)
         {
             ::djinterp::internal::markdown_emit_block_md_helper(
-                _out, *m_doc.root);
+                _out, *m_doc.root, this->writes_pipe_tables());
         }
     }
 
@@ -2355,7 +2593,11 @@ public:
 private:
     // m_doc
     //   field: backend storage document, held by value.
-    document_type   m_doc;
+    document_type       m_doc;
+    // m_table_form
+    //   field: how render_to_markdown writes a table.
+    DMarkdownTableForm  m_table_form = static_cast<DMarkdownTableForm>(
+                            D_CFG_NORM(D_CFG_MARKDOWN_TABLES));
 };
 
 

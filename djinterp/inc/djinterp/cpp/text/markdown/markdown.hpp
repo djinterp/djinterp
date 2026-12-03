@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/cpp/text/markdown/markdown.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 /*
@@ -697,6 +697,41 @@ enum class DMarkdownTableAlignment : re_std::uint8_t
     center,         // :---:
     right           // ---:
 };
+
+
+// DMarkdownTableForm
+//   enum: how render_to_markdown writes a table. CommonMark has no tables
+// and shows a pipe table as text, but passes an HTML block through; the
+// flavours with tables read a pipe table. by_flavor writes a pipe table
+// where the document's flavour has them, and HTML where it does not
+// (CommonMark, custom, unspecified). A table a pipe table cannot hold - no
+// header row, two of them, a row longer than the header, a line break in a
+// cell - is written as HTML in every form.
+enum class DMarkdownTableForm : re_std::uint8_t
+{
+    by_flavor,      // pipe where the flavour has tables, else HTML
+    pipe,           // | a | b |, always
+    html            // <table>, always
+};
+
+
+// markdown_flavor_has_pipe_tables
+//   function: whether a flavour reads pipe tables: GitHub's, GitLab's,
+// Pandoc's, MultiMarkdown, kramdown, Markdown Extra and Djot do;
+// CommonMark, a custom set and an unspecified one are not assumed to.
+D_CONSTEXPR_INLINE
+bool markdown_flavor_has_pipe_tables(
+    DMarkdownFlavor _flavor
+)
+{
+    return ( (_flavor == DMarkdownFlavor::github)         ||
+             (_flavor == DMarkdownFlavor::gitlab)         ||
+             (_flavor == DMarkdownFlavor::pandoc)         ||
+             (_flavor == DMarkdownFlavor::multimarkdown)  ||
+             (_flavor == DMarkdownFlavor::kramdown)       ||
+             (_flavor == DMarkdownFlavor::markdown_extra) ||
+             (_flavor == DMarkdownFlavor::djot) );
+}
 
 
 //==============================================================================

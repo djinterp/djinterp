@@ -10,7 +10,8 @@
 *   The groups live in the section files: markdown_tests_vocabulary.cpp
 * (markdown.hpp), markdown_tests_tree.cpp (building a tree),
 * markdown_tests_detached.cpp (the factories' handles and adoption),
-* markdown_tests_render.cpp (its four renderings), and
+* markdown_tests_render.cpp (its four renderings),
+* markdown_tests_tables.cpp (how Markdown writes a table), and
 * markdown_tests_traits.cpp (the traits and the concepts).
 *
 *
@@ -27,7 +28,7 @@
 * path:      /tests/djinterp/cpp/text/markdown_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_TEXT_MARKDOWN_TESTS_HPP
@@ -67,7 +68,8 @@ void d_tests_markdown_headings(void);
 void d_tests_markdown_inlines(void);
 void d_tests_markdown_backends(void);
 
-// b.  markdown_template.hpp (markdown_tests_tree.cpp, _render.cpp)
+// b.  markdown_template.hpp (markdown_tests_tree.cpp, _render.cpp,
+//     _tables.cpp)
 void d_tests_markdown_tree_build(void);
 void d_tests_markdown_detached_handles(void);
 void d_tests_markdown_detached_adopt(void);
@@ -77,6 +79,7 @@ void d_tests_markdown_render_lists(void);
 void d_tests_markdown_render_html(void);
 void d_tests_markdown_render_plaintext(void);
 void d_tests_markdown_render_xml(void);
+void d_tests_markdown_render_tables(void);
 
 // c.  the traits and concepts (markdown_tests_traits.cpp)
 void d_tests_markdown_traits(void);

@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/util/timer/timer_mutex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/c/util/timer/timer_mutex.h"  // corresponding header
@@ -432,7 +432,9 @@ D_TIMER_TYPES(D_INTERNAL_TIMER_MUTEX_DEFINE_LIMITED)
 // 3.  THE TABLE
 //==============================================================================
 //   Each slot calls the typed function of the reference's width. A 64-bit
-// amount is cut to a us32 timer's maximum first, and the cut reported.
+// amount is cut to a us32 timer's maximum first, and the cut reported. The
+// plain forms' slots read the clock under the lock, as the typed functions
+// do, so no reading is older than the interval it closes.
 
 static bool
 d_internal_timer_mutex_ops_start_at(
@@ -547,6 +549,41 @@ d_internal_timer_mutex_ops_reset(
     return;
 }
 
+static bool
+d_internal_timer_mutex_ops_start(
+    void*                _timer,
+    enum dj_counter_type _type
+)
+{
+    return (_type == D_COUNTER_U32)
+        ? d_timer_mutex_us32_start((struct dj_timer_mutex_us32*)_timer)
+        : d_timer_mutex_ns64_start((struct dj_timer_mutex_ns64*)_timer);
+}
+
+static bool
+d_internal_timer_mutex_ops_stop(
+    void*                _timer,
+    enum dj_counter_type _type
+)
+{
+    return (_type == D_COUNTER_U32)
+        ? d_timer_mutex_us32_stop((struct dj_timer_mutex_us32*)_timer)
+        : d_timer_mutex_ns64_stop((struct dj_timer_mutex_ns64*)_timer);
+}
+
+static uint64_t
+d_internal_timer_mutex_ops_elapsed(
+    const void*          _timer,
+    enum dj_counter_type _type
+)
+{
+    return (_type == D_COUNTER_U32)
+        ? d_timer_mutex_us32_elapsed(
+              (const struct dj_timer_mutex_us32*)_timer)
+        : d_timer_mutex_ns64_elapsed(
+              (const struct dj_timer_mutex_ns64*)_timer);
+}
+
 const struct dj_timer_ops d_timer_mutex_ops =
 {
     d_internal_timer_mutex_ops_start_at,
@@ -555,5 +592,8 @@ const struct dj_timer_ops d_timer_mutex_ops =
     d_internal_timer_mutex_ops_running,
     d_internal_timer_mutex_ops_add,
     d_internal_timer_mutex_ops_sub,
-    d_internal_timer_mutex_ops_reset
+    d_internal_timer_mutex_ops_reset,
+    d_internal_timer_mutex_ops_start,
+    d_internal_timer_mutex_ops_stop,
+    d_internal_timer_mutex_ops_elapsed
 };

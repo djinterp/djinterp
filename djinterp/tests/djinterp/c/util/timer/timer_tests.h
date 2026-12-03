@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/c/util/timer/timer_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 /*
@@ -130,6 +130,7 @@ bool d_tests_timer_atomic_fold(void);
 bool d_tests_timer_atomic_merge(void);
 bool d_tests_timer_atomic_limited(void);
 bool d_tests_timer_atomic_threads(void);
+bool d_tests_timer_atomic_wall(void);
 bool d_tests_timer_atomic_null(void);
 
 // 2.4    The guarded kind (timer_tests_mutex.c)
@@ -234,6 +235,9 @@ static const struct dj_test_case_spec d_tests_timer_atomic_rows[] =
     { "d_tests_timer_atomic_threads",
       "eight threads lose no time, and every start meets one stop",
       d_tests_timer_atomic_threads },
+    { "d_tests_timer_atomic_wall",
+      "threads that start and stop one timer never read past the wall clock",
+      d_tests_timer_atomic_wall },
     { "d_tests_timer_atomic_null",
       "every function takes NULL: queries answer 0, operations fail",
       d_tests_timer_atomic_null }

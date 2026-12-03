@@ -68,7 +68,7 @@
 * path:      /inc/djinterp/c/util/timer/timer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 /*
@@ -158,7 +158,11 @@ struct dj_timer_ns64_limited
 // dj_timer_ops
 //   struct: one kind's operations, for both widths. Times are in the timer's
 // own unit, widened to 64 bits; a reading is taken modulo 2^32 by a us32
-// timer.
+// timer. The last three are the plain forms, which read the default clock
+// themselves: a kind reads it after whatever keeps the reading from being
+// older than the interval it closes - its lock, or the load its
+// compare-and-swap compares - so a timer that threads share is never closed
+// at a reading taken before another thread reopened it.
 struct dj_timer_ops
 {
     bool     (*start_at)(void*                _timer,
@@ -180,6 +184,12 @@ struct dj_timer_ops
                     uint64_t             _amount);
     void     (*reset)(void*                _timer,
                       enum dj_counter_type _type);
+    bool     (*start)(void*                _timer,
+                      enum dj_counter_type _type);
+    bool     (*stop)(void*                _timer,
+                     enum dj_counter_type _type);
+    uint64_t (*elapsed)(const void*          _timer,
+                        enum dj_counter_type _type);
 };
 
 // dj_timer_ref
@@ -570,7 +580,8 @@ d_timer_ref_start_at(
 );
 
 /**
- * @brief d_timer_ref_start_at at the default clock's reading.
+ * @brief d_timer_ref_start_at at the default clock's reading, which the
+ *        timer's kind takes (dj_timer_ops).
  *
  * @param[in] _ref  the timer.
  * @return as d_timer_ref_start_at.
@@ -594,7 +605,8 @@ d_timer_ref_stop_at(
 );
 
 /**
- * @brief d_timer_ref_stop_at at the default clock's reading.
+ * @brief d_timer_ref_stop_at at the default clock's reading, which the
+ *        timer's kind takes (dj_timer_ops).
  *
  * @param[in] _ref  the timer.
  * @return as d_timer_ref_stop_at.
@@ -618,8 +630,8 @@ d_timer_ref_elapsed_at(
 );
 
 /**
- * @brief d_timer_ref_elapsed_at at the default clock's reading, read only
- *        when the timer is running.
+ * @brief d_timer_ref_elapsed_at at the default clock's reading, which the
+ *        timer's kind takes (dj_timer_ops), and only when it is running.
  *
  * @param[in] _ref  the timer.
  * @return as d_timer_ref_elapsed_at.

@@ -5,7 +5,7 @@
 * path:      /src/djinterp/c/text/text_template.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.26
-*                                                            revised: 2026.11.26
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/text_template.h"
 // djinterp
@@ -1399,6 +1399,522 @@ void d_internal_template_format_padded(
 // =============================================================================
 
 /*
+d_internal_template_resolve_empty
+  Gives the caller an empty, terminated heap string: what a nested
+template resolves to for now, and an empty list with no text for one.
+
+Parameter(s):
+  _result: pointer to receive the string; caller must free this.
+  _length: pointer to receive its length, 0.
+Return:
+  D_TEXT_TEMPLATE_SUCCESS on success, or
+  D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED.
+*/
+static enum dj_text_template_error
+d_internal_template_resolve_empty
+(
+    char**  _result,
+    size_t* _length
+)
+{
+    char* resolved;
+
+    resolved = malloc(1);
+
+    if (!resolved)
+    {
+        return D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED;
+    }
+
+    resolved[0] = '\0';
+    *_result    = resolved;
+    *_length    = 0;
+
+    return D_TEXT_TEMPLATE_SUCCESS;
+}
+
+/*
+d_internal_template_resolve_copy
+  Gives the caller a heap copy of the first _count bytes of _text: what a
+string binding resolves to, and an empty list with text for one.
+
+Parameter(s):
+  _text:   the text to copy.
+  _count:  how many of its bytes.
+  _result: pointer to receive the copy; caller must free this.
+  _length: pointer to receive _count.
+Return:
+  D_TEXT_TEMPLATE_SUCCESS on success, or
+  D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED.
+*/
+static enum dj_text_template_error
+d_internal_template_resolve_copy
+(
+    const char* _text,
+    size_t      _count,
+    char**      _result,
+    size_t*     _length
+)
+{
+    char* resolved;
+
+    resolved = d_strndup(_text, _count);
+
+    if (!resolved)
+    {
+        return D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED;
+    }
+
+    *_result = resolved;
+    *_length = _count;
+
+    return D_TEXT_TEMPLATE_SUCCESS;
+}
+
+/*
+d_internal_template_resolve_function
+  Resolves a function binding: its callback's text is the value.
+
+Parameter(s):
+  _binding: the function binding.
+  _result:  pointer to receive the callback's text; caller must free this.
+  _length:  pointer to receive its length.
+Return:
+  D_TEXT_TEMPLATE_SUCCESS on success, or
+  D_TEXT_TEMPLATE_ERROR_FUNCTION_FAILED if there is no callback or it
+  fails.
+*/
+static enum dj_text_template_error
+d_internal_template_resolve_function
+(
+    const struct dj_text_template_binding* _binding,
+    char**                                 _result,
+    size_t*                                _length
+)
+{
+    char*                       resolved;
+    enum dj_text_template_error err;
+
+    if (!_binding->value.function.fn)
+    {
+        return D_TEXT_TEMPLATE_ERROR_FUNCTION_FAILED;
+    }
+
+    err = _binding->value.function.fn(_binding->value.function.context,
+                                      &resolved);
+
+    if (err != D_TEXT_TEMPLATE_SUCCESS)
+    {
+        return D_TEXT_TEMPLATE_ERROR_FUNCTION_FAILED;
+    }
+
+    *_result = resolved;
+    *_length = d_strnlen(resolved, 1048576);
+
+    return D_TEXT_TEMPLATE_SUCCESS;
+}
+
+/*
+d_internal_template_list_bind_keys
+  Clears a list's item template and binds one item's automatic keys:
+_index, _number, _count, _is_first and _is_last. _number counts from 0 or
+1 as the list's options say, padded to their width with their character:
+by default, to the count's digits with '0'.
+
+Parameter(s):
+  _item:    the list's item template.
+  _index:   the item's index, from 0.
+  _count:   the number of items.
+  _options: the list's options.
+Return:
+  none.
+*/
+static void
+d_internal_template_list_bind_keys
+(
+    struct dj_text_template*                    _item,
+    size_t                                      _index,
+    size_t                                      _count,
+    const struct dj_text_template_list_options* _options
+)
+{
+    char   index_text[32];
+    char   number_text[32];
+    char   count_text[32];
+    size_t number;
+    size_t pad_width;
+    char   pad_char;
+
+    d_text_template_clear(_item);
+
+    pad_width = (_options->number_pad_width != 0)
+                    ? _options->number_pad_width
+                    : d_internal_template_digit_count(_count);
+    pad_char  = (_options->number_pad_char != '\0')
+                    ? _options->number_pad_char
+                    : '0';
+    number    = (_options->number_from_zero) ? _index : (_index + 1);
+
+    // the index and the count as they are; the number padded
+    d_internal_template_format_padded(index_text,
+                                      sizeof(index_text),
+                                      _index,
+                                      0,
+                                      '0');
+    d_internal_template_format_padded(count_text,
+                                      sizeof(count_text),
+                                      _count,
+                                      0,
+                                      '0');
+    d_internal_template_format_padded(number_text,
+                                      sizeof(number_text),
+                                      number,
+                                      pad_width,
+                                      pad_char);
+
+    d_text_template_bind_string(_item, "_index", index_text);
+    d_text_template_bind_string(_item, "_number", number_text);
+    d_text_template_bind_string(_item, "_count", count_text);
+    d_text_template_bind_string(_item,
+                                "_is_first",
+                                (_index == 0) ? "1" : "0");
+    d_text_template_bind_string(_item,
+                                "_is_last",
+                                (_index == _count - 1) ? "1" : "0");
+
+    return;
+}
+
+/*
+d_internal_template_list_item_format
+  Builds the format an item renders through: each of the item template's
+keys, wrapped in its marker, in binding order. A full implementation would
+use a format stored on the item template.
+
+Parameter(s):
+  _item: the list's item template, bound for this item.
+Return:
+  The format, heap-allocated (caller must free it), or NULL if it cannot
+  be allocated.
+*/
+static char*
+d_internal_template_list_item_format
+(
+    const struct dj_text_template* _item
+)
+{
+    char*  format;
+    size_t format_len;
+    size_t pos;
+    size_t j;
+
+    format_len = 0;
+
+    for (j = 0; j < _item->binding_count; j++)
+    {
+        format_len += _item->marker.prefix_length
+                    + _item->bindings[j].key_length
+                    + _item->marker.suffix_length;
+    }
+
+    format = malloc(format_len + 1);
+
+    if (!format)
+    {
+        return NULL;
+    }
+
+    pos = 0;
+
+    for (j = 0; j < _item->binding_count; j++)
+    {
+        d_memcpy(format + pos,
+                 _item->marker.prefix,
+                 _item->marker.prefix_length);
+        pos += _item->marker.prefix_length;
+
+        d_memcpy(format + pos,
+                 _item->bindings[j].key,
+                 _item->bindings[j].key_length);
+        pos += _item->bindings[j].key_length;
+
+        d_memcpy(format + pos,
+                 _item->marker.suffix,
+                 _item->marker.suffix_length);
+        pos += _item->marker.suffix_length;
+    }
+
+    format[pos] = '\0';
+
+    return format;
+}
+
+/*
+d_internal_template_list_render_item
+  Renders one item through an interp context of its own, built at the list
+binding's depth: d_text_template_render_alloc would restart the count at 0,
+and every level of list nesting must count against the depth limit.
+
+Parameter(s):
+  _item:   the list's item template, bound for this item.
+  _depth:  the list binding's nesting depth.
+  _result: pointer to receive the rendered item; caller must free this.
+Return:
+  D_TEXT_TEMPLATE_SUCCESS on success,
+  D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED if the format cannot be
+  allocated, or D_TEXT_TEMPLATE_ERROR_LIST_ITEM_RENDER_FAILED.
+*/
+static enum dj_text_template_error
+d_internal_template_list_render_item
+(
+    struct dj_text_template* _item,
+    size_t                   _depth,
+    char**                   _result
+)
+{
+    struct dj_str_interp_context* context;
+    enum dj_text_template_error   err;
+    char*                         format;
+
+    format = d_internal_template_list_item_format(_item);
+
+    if (!format)
+    {
+        return D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED;
+    }
+
+    context = d_str_interp_context_new();
+
+    if (!context)
+    {
+        free(format);
+
+        return D_TEXT_TEMPLATE_ERROR_LIST_ITEM_RENDER_FAILED;
+    }
+
+    err = d_internal_template_build_interp_context(_item, context, _depth);
+
+    // substitute only if every item binding resolved
+    if ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
+         (d_str_interp_alloc(context, format, _result)
+              != D_STR_INTERP_SUCCESS) )
+    {
+        err = D_TEXT_TEMPLATE_ERROR_INTERP_FAILED;
+    }
+
+    d_str_interp_context_free(context);
+    free(format);
+
+    return (err == D_TEXT_TEMPLATE_SUCCESS)
+               ? D_TEXT_TEMPLATE_SUCCESS
+               : D_TEXT_TEMPLATE_ERROR_LIST_ITEM_RENDER_FAILED;
+}
+
+/*
+d_internal_template_list_append
+  Appends one item's text to a list's output, and the separator after it
+unless it is the last item. The output doubles until it holds the text, a
+separator and a terminator.
+
+Parameter(s):
+  _output:    the output buffer; it may be replaced.
+  _used:      the bytes of it in use; advanced.
+  _capacity:  its size in bytes; grown.
+  _text:      the item's text.
+  _separator: the separator, or NULL for none.
+  _sep_len:   its length.
+  _last:      nonzero for the last item, which no separator follows.
+Return:
+  D_TEXT_TEMPLATE_SUCCESS on success, or
+  D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED, with the output unchanged and
+  still the caller's to free.
+*/
+static enum dj_text_template_error
+d_internal_template_list_append
+(
+    char**      _output,
+    size_t*     _used,
+    size_t*     _capacity,
+    const char* _text,
+    const char* _separator,
+    size_t      _sep_len,
+    int         _last
+)
+{
+    size_t text_len;
+    char*  grown;
+
+    text_len = d_strnlen(_text, 1048576);
+
+    // grow output buffer if needed
+    while (*_used + text_len + _sep_len + 1 > *_capacity)
+    {
+        grown = malloc(*_capacity * 2);
+
+        if (!grown)
+        {
+            return D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED;
+        }
+
+        d_memcpy(grown, *_output, *_used);
+        free(*_output);
+        *_output    = grown;
+        *_capacity *= 2;
+    }
+
+    d_memcpy(*_output + *_used, _text, text_len);
+    *_used += text_len;
+
+    // append separator between items
+    if ( (!_last) &&
+         (_sep_len > 0) )
+    {
+        d_memcpy(*_output + *_used, _separator, _sep_len);
+        *_used += _sep_len;
+    }
+
+    return D_TEXT_TEMPLATE_SUCCESS;
+}
+
+/*
+d_internal_template_resolve_list_empty
+  Resolves an empty list: to its text for an empty list, or to nothing.
+
+Parameter(s):
+  _options: the list's options (empty_text).
+  _result:  pointer to receive the text; caller must free this.
+  _length:  pointer to receive its length.
+Return:
+  D_TEXT_TEMPLATE_SUCCESS on success, or
+  D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED.
+*/
+static enum dj_text_template_error
+d_internal_template_resolve_list_empty
+(
+    const struct dj_text_template_list_options* _options,
+    char**                                      _result,
+    size_t*                                     _length
+)
+{
+    size_t text_len;
+
+    text_len = (_options->empty_text) ? d_strnlen(_options->empty_text, 4096)
+                                      : 0;
+
+    if (text_len > 0)
+    {
+        return d_internal_template_resolve_copy(_options->empty_text,
+                                                text_len,
+                                                _result,
+                                                _length);
+    }
+
+    return d_internal_template_resolve_empty(_result, _length);
+}
+
+/*
+d_internal_template_resolve_list
+  Resolves a list binding: for each item, binds its automatic keys, calls
+the list's callback, renders the item and appends it, with the separator
+between items. An empty list resolves to its text for one, or to nothing.
+
+Parameter(s):
+  _binding: the list binding.
+  _result:  pointer to receive the list's text; caller must free this.
+  _length:  pointer to receive its length.
+  _depth:   the binding's nesting depth.
+Return:
+  D_TEXT_TEMPLATE_SUCCESS on success, or an appropriate error code.
+*/
+static enum dj_text_template_error
+d_internal_template_resolve_list
+(
+    const struct dj_text_template_binding* _binding,
+    char**                                 _result,
+    size_t*                                _length,
+    size_t                                 _depth
+)
+{
+    const struct dj_text_template_list_options* opts;
+    struct dj_text_template*                    item;
+    size_t                                      count;
+    size_t                                      sep_len;
+    char*                                       output;
+    size_t                                      used;
+    size_t                                      capacity;
+    char*                                       text;
+    enum dj_text_template_error                 err;
+    size_t                                      i;
+
+    item  = _binding->value.list.item_template;
+    count = _binding->value.list.count;
+    opts  = &_binding->value.list.options;
+
+    if (count == 0)
+    {
+        return d_internal_template_resolve_list_empty(opts,
+                                                      _result,
+                                                      _length);
+    }
+
+    sep_len  = (opts->separator) ? d_strnlen(opts->separator, 4096) : 0;
+    capacity = 256;
+    output   = malloc(capacity);
+
+    if (!output)
+    {
+        return D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED;
+    }
+
+    used = 0;
+    err  = D_TEXT_TEMPLATE_SUCCESS;
+
+    for (i = 0; (err == D_TEXT_TEMPLATE_SUCCESS) && (i < count); i++)
+    {
+        d_internal_template_list_bind_keys(item, i, count, opts);
+
+        // invoke the per-item callback
+        if (!_binding->value.list.bind_fn(i,
+                                          count,
+                                          item,
+                                          _binding->value.list.context))
+        {
+            err = D_TEXT_TEMPLATE_ERROR_LIST_CALLBACK_FAILED;
+
+            break;
+        }
+
+        text = NULL;
+        err  = d_internal_template_list_render_item(item, _depth, &text);
+
+        if (err == D_TEXT_TEMPLATE_SUCCESS)
+        {
+            err = d_internal_template_list_append(&output,
+                                                  &used,
+                                                  &capacity,
+                                                  text,
+                                                  opts->separator,
+                                                  sep_len,
+                                                  (i == count - 1));
+            free(text);
+        }
+    }
+
+    if (err != D_TEXT_TEMPLATE_SUCCESS)
+    {
+        free(output);
+
+        return err;
+    }
+
+    output[used] = '\0';
+    *_result     = output;
+    *_length     = used;
+
+    return D_TEXT_TEMPLATE_SUCCESS;
+}
+
+/*
 d_internal_template_resolve_value
   Resolves a binding to its final string value. For string bindings,
 duplicates and returns the value. For template bindings, recursively
@@ -1422,382 +1938,52 @@ d_internal_template_resolve_value
 (
     const struct dj_text_template*         _template,
     const struct dj_text_template_binding* _binding,
-    char**                                _result,
-    size_t*                               _length,
-    size_t                                _depth
+    char**                                 _result,
+    size_t*                                _length,
+    size_t                                 _depth
 )
 {
-    char*                      resolved;
-    size_t                     resolved_len;
-    enum dj_text_template_error err;
-
     // check nesting depth
     if (_depth >= _template->max_nesting_depth)
     {
         return D_TEXT_TEMPLATE_ERROR_NESTING_TOO_DEEP;
     }
 
-    // string binding: duplicate the value
     if (_binding->type == D_TEXT_TEMPLATE_BINDING_STRING)
     {
-        resolved_len = _binding->value.string.length;
-        resolved     = d_strndup(_binding->value.string.text,
-                                  resolved_len);
-        if (!resolved)
-        {
-            return D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED;
-        }
-
-        *_result = resolved;
-        *_length = resolved_len;
-
-        return D_TEXT_TEMPLATE_SUCCESS;
+        return d_internal_template_resolve_copy(
+                   _binding->value.string.text,
+                   _binding->value.string.length,
+                   _result,
+                   _length);
     }
 
-    // template binding: recursively render the nested template
+    // nested templates resolve to empty for now; a full implementation
+    // requires a stored format string on the nested template (render is
+    // deferred to the interp context pass)
     if (_binding->type == D_TEXT_TEMPLATE_BINDING_TEMPLATE)
     {
-        if (!_binding->value.tmpl)
-        {
-            resolved = malloc(1);
-            if (!resolved)
-            {
-                return D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED;
-            }
-
-            resolved[0] = '\0';
-            *_result     = resolved;
-            *_length     = 0;
-
-            return D_TEXT_TEMPLATE_SUCCESS;
-        }
-
-        // nested templates resolve to empty for now; a full
-        // implementation requires a stored format string on the nested
-        // template (render is deferred to the interp context pass)
-        resolved = malloc(1);
-        if (!resolved)
-        {
-            return D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED;
-        }
-
-        resolved[0] = '\0';
-        *_result     = resolved;
-        *_length     = 0;
-
-        return D_TEXT_TEMPLATE_SUCCESS;
+        return d_internal_template_resolve_empty(_result, _length);
     }
 
-    // function binding: invoke the callback
     if (_binding->type == D_TEXT_TEMPLATE_BINDING_FUNCTION)
     {
-        if (!_binding->value.function.fn)
-        {
-            return D_TEXT_TEMPLATE_ERROR_FUNCTION_FAILED;
-        }
-
-        err = _binding->value.function.fn(
-                  _binding->value.function.context,
-                  &resolved);
-        if (err != D_TEXT_TEMPLATE_SUCCESS)
-        {
-            return D_TEXT_TEMPLATE_ERROR_FUNCTION_FAILED;
-        }
-
-        *_result = resolved;
-        *_length = d_strnlen(resolved, 1048576);
-
-        return D_TEXT_TEMPLATE_SUCCESS;
+        return d_internal_template_resolve_function(_binding,
+                                                    _result,
+                                                    _length);
     }
 
-    // list binding: iterate and concatenate rendered items
     if (_binding->type == D_TEXT_TEMPLATE_BINDING_LIST)
     {
-        struct dj_text_template*                    item_tmpl;
-        size_t                                     count;
-        dj_text_template_list_fn                    bind_fn;
-        void*                                      ctx;
-        const struct dj_text_template_list_options*  opts;
-        char*                                      output;
-        size_t                                     output_len;
-        size_t                                     output_cap;
-        size_t                                     i;
-        size_t                                     pad_width;
-        char                                       pad_char;
-        size_t                                     number_val;
-        char                                       num_buf[32];
-        char                                       idx_buf[32];
-        char                                       cnt_buf[32];
-        struct dj_str_interp_context*               item_ctx;
-        enum dj_str_interp_error                    interp_err;
-        char*                                      item_format;
-        size_t                                     item_format_len;
-        char*                                      item_result = NULL;
-        size_t                                     item_result_len;
-        size_t                                     j;
-        size_t                                     sep_len;
-        char*                                      new_output;
-
-        item_tmpl = _binding->value.list.item_template;
-        count     = _binding->value.list.count;
-        bind_fn   = _binding->value.list.bind_fn;
-        ctx       = _binding->value.list.context;
-        opts      = &_binding->value.list.options;
-
-        // handle empty list
-        if (count == 0)
-        {
-            if ( (opts->empty_text) &&
-                 (d_strnlen(opts->empty_text, 4096) > 0) )
-            {
-                resolved_len = d_strnlen(opts->empty_text, 4096);
-                resolved     = d_strndup(opts->empty_text,
-                                          resolved_len);
-                if (!resolved)
-                {
-                    return D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED;
-                }
-
-                *_result = resolved;
-                *_length = resolved_len;
-
-                return D_TEXT_TEMPLATE_SUCCESS;
-            }
-
-            // empty string
-            resolved = malloc(1);
-            if (!resolved)
-            {
-                return D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED;
-            }
-
-            resolved[0] = '\0';
-            *_result     = resolved;
-            *_length     = 0;
-
-            return D_TEXT_TEMPLATE_SUCCESS;
-        }
-
-        // determine number padding
-        pad_width = opts->number_pad_width;
-        if (pad_width == 0)
-        {
-            pad_width = d_internal_template_digit_count(count);
-        }
-
-        pad_char = opts->number_pad_char;
-        if (pad_char == '\0')
-        {
-            pad_char = '0';
-        }
-
-        // separator length
-        sep_len = 0;
-        if (opts->separator)
-        {
-            sep_len = d_strnlen(opts->separator, 4096);
-        }
-
-        // format count string once
-        d_internal_template_format_padded(cnt_buf,
-                                          sizeof(cnt_buf),
-                                          count,
-                                          0,
-                                          '0');
-
-        // initialize output buffer
-        output_cap = 256;
-        output     = malloc(output_cap);
-        if (!output)
-        {
-            return D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED;
-        }
-
-        output[0]  = '\0';
-        output_len = 0;
-
-        // iterate over items
-        for (i = 0; i < count; i++)
-        {
-            // clear item template bindings
-            d_text_template_clear(item_tmpl);
-
-            // format auto-key strings for this item
-            d_internal_template_format_padded(idx_buf,
-                                              sizeof(idx_buf),
-                                              i,
-                                              0,
-                                              '0');
-
-            number_val = opts->number_from_zero ? i : (i + 1);
-            d_internal_template_format_padded(num_buf,
-                                              sizeof(num_buf),
-                                              number_val,
-                                              pad_width,
-                                              pad_char);
-
-            // bind auto-keys
-            d_text_template_bind_string(item_tmpl,
-                                        "_index",
-                                        idx_buf);
-            d_text_template_bind_string(item_tmpl,
-                                        "_number",
-                                        num_buf);
-            d_text_template_bind_string(item_tmpl,
-                                        "_count",
-                                        cnt_buf);
-            d_text_template_bind_string(item_tmpl,
-                                        "_is_first",
-                                        (i == 0) ? "1" : "0");
-            d_text_template_bind_string(item_tmpl,
-                                        "_is_last",
-                                        (i == count - 1) ? "1" : "0");
-
-            // invoke the per-item callback
-            if (!bind_fn(i, count, item_tmpl, ctx))
-            {
-                free(output);
-
-                return D_TEXT_TEMPLATE_ERROR_LIST_CALLBACK_FAILED;
-            }
-
-            // build a format string from the item template's
-            // marker-wrapped keys (auto-generated format; a full
-            // implementation would use a stored format on the item
-            // template)
-            item_format_len = 0;
-            for (j = 0; j < item_tmpl->binding_count; j++)
-            {
-                item_format_len += item_tmpl->marker.prefix_length
-                                 + item_tmpl->bindings[j].key_length
-                                 + item_tmpl->marker.suffix_length;
-            }
-
-            item_format = malloc(item_format_len + 1);
-            if (!item_format)
-            {
-                free(output);
-
-                return D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED;
-            }
-
-            // assemble the auto-generated format
-            {
-                size_t fpos;
-
-                fpos = 0;
-                for (j = 0; j < item_tmpl->binding_count; j++)
-                {
-                    d_memcpy(item_format + fpos,
-                             item_tmpl->marker.prefix,
-                             item_tmpl->marker.prefix_length);
-                    fpos += item_tmpl->marker.prefix_length;
-
-                    d_memcpy(item_format + fpos,
-                             item_tmpl->bindings[j].key,
-                             item_tmpl->bindings[j].key_length);
-                    fpos += item_tmpl->bindings[j].key_length;
-
-                    d_memcpy(item_format + fpos,
-                             item_tmpl->marker.suffix,
-                             item_tmpl->marker.suffix_length);
-                    fpos += item_tmpl->marker.suffix_length;
-                }
-
-                item_format[fpos] = '\0';
-            }
-
-            // render this item through its own interp context, built at
-            // this binding's depth: d_text_template_render_alloc would
-            // restart the count at 0, and every level of list nesting must
-            // count against the depth limit
-            item_ctx = d_str_interp_context_new();
-            if (!item_ctx)
-            {
-                free(item_format);
-                free(output);
-
-                return D_TEXT_TEMPLATE_ERROR_LIST_ITEM_RENDER_FAILED;
-            }
-
-            err = d_internal_template_build_interp_context(item_tmpl,
-                                                           item_ctx,
-                                                           _depth);
-
-            // substitute only if every item binding resolved
-            if (err == D_TEXT_TEMPLATE_SUCCESS)
-            {
-                interp_err = d_str_interp_alloc(item_ctx,
-                                                item_format,
-                                                &item_result);
-
-                if (interp_err != D_STR_INTERP_SUCCESS)
-                {
-                    err = D_TEXT_TEMPLATE_ERROR_INTERP_FAILED;
-                }
-            }
-
-            d_str_interp_context_free(item_ctx);
-            free(item_format);
-
-            if (err != D_TEXT_TEMPLATE_SUCCESS)
-            {
-                free(output);
-
-                return D_TEXT_TEMPLATE_ERROR_LIST_ITEM_RENDER_FAILED;
-            }
-
-            item_result_len = d_strnlen(item_result, 1048576);
-
-            // grow output buffer if needed
-            while (output_len + item_result_len + sep_len + 1 > output_cap)
-            {
-                output_cap *= 2;
-                new_output  = malloc(output_cap);
-                if (!new_output)
-                {
-                    free(item_result);
-                    free(output);
-
-                    return D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED;
-                }
-
-                d_memcpy(new_output, output, output_len);
-                free(output);
-                output = new_output;
-            }
-
-            // append item result
-            d_memcpy(output + output_len,
-                     item_result,
-                     item_result_len);
-            output_len += item_result_len;
-            free(item_result);
-
-            // append separator between items
-            if ( (i < count - 1) &&
-                 (sep_len > 0) )
-            {
-                d_memcpy(output + output_len,
-                         opts->separator,
-                         sep_len);
-                output_len += sep_len;
-            }
-        }
-
-        // null-terminate
-        output[output_len] = '\0';
-
-        *_result = output;
-        *_length = output_len;
-
-        return D_TEXT_TEMPLATE_SUCCESS;
+        return d_internal_template_resolve_list(_binding,
+                                                _result,
+                                                _length,
+                                                _depth);
     }
 
     // unknown binding type
     return D_TEXT_TEMPLATE_ERROR_INTERP_FAILED;
 }
-
 
 // =============================================================================
 // Internal: interp context builder
