@@ -1031,6 +1031,13 @@ gains their sections (<code>c_desc_tests</code>: 42 tests, 386 checks),
 and a C++ harness,
 <code>tests/unintegrated/cpp/desc/t_desc_of.cpp</code>, runs from
 C++98.</li>
+<li><strong>Friday 12-04</strong>: <code>desc.json_utf8</code> and its
+knob, <code>D_CFG_DESC_JSON_UTF8</code>: invalid UTF-8 in describe's
+JSON as the stream says (the default), replaced with U+FFFD, or refused,
+which fails the stream (the log's decision 52). A describer's words,
+written in pieces, are refused the same way, where a piece refused had
+been left out. DTest's options say where a run writes: an output, an
+ostream or the stream, by DTest's order.</li>
 <li><strong>Still to come</strong>: the name registry (decision 33); the
 next describers in decision 34's order (db, net), in
 <code>djinterp_c_desc_of</code>; the declaring macros per family, with
@@ -1053,8 +1060,10 @@ their types: decisions 68 (c) and 82 (a), above.</li>
 <code>djinterp.describe/1.0</code> and <code>djinterp.help/1.0</code>
 (decision 74). A shape's version is MAJOR.MINOR: MAJOR moves at any
 change that is not an addition, MINOR at an addition.
-<code>desc.json_integers</code> and <code>desc.json_nonfinite</code>
-work as the log's do (the log's decisions 48 and 49).</li>
+<code>desc.json_integers</code>, <code>desc.json_nonfinite</code> and
+<code>desc.json_utf8</code> work as the log's do (the log's decisions
+48, 49 and 52); describe's refusal fails the caller's stream, where the
+log's leaves its stream whole and drops the record.</li>
 </ol>
 </body>
 </html>

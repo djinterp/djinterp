@@ -28,7 +28,7 @@
 * path:      /inc/djinterp/c/desc/desc_machines.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 /*
@@ -200,6 +200,10 @@ const struct dj_desc_machine* d_desc_text_machine(void);
 #define D_DESC_JSON_NEWLINE            0x08u  // a line break after the end
 #define D_DESC_JSON_BARE               0x10u  // members only: the caller
                                               // writes the braces around
+#define D_DESC_JSON_UTF8_REPLACE       0x20u  // invalid UTF-8 as U+FFFD
+#define D_DESC_JSON_UTF8_REFUSE        0x40u  // invalid UTF-8 fails the
+                                              // stream; with neither, as the
+                                              // stream says, else the build
 
 // 3.2
 // dj_desc_json_state
@@ -390,6 +394,8 @@ uint32_t d_desc_option_text(const struct dj_desc_type* _type);
 uint32_t d_desc_option_json_integers(const struct dj_desc_type* _type);
 // desc.json_nonfinite: 0 null, 1 strings
 uint32_t d_desc_option_json_nonfinite(const struct dj_desc_type* _type);
+// desc.json_utf8: 0 as the stream says, 1 replace, 2 refuse
+uint32_t d_desc_option_json_utf8(const struct dj_desc_type* _type);
 
 // 5.4    Describing
 //------------------------------------------------------------------------------

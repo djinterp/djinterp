@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/c/log/log.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 /*
@@ -75,7 +75,7 @@ TABLE OF CONTENTS
     4.  D_LOG
 4.  WRITERS
     -------
-    1.  D_LOG_FORMAT_*, D_LOG_OTLP_NAMES_*
+    1.  D_LOG_FORMAT_*, D_LOG_OTLP_NAMES_*, D_LOG_JSON_UTF8_*
     2.  dj_log_settings
     3.  dj_log_entry
     4.  dj_log_writer
@@ -562,9 +562,14 @@ struct dj_desc_sink* d_log_sink(struct dj_log_record* _record);
  *        facts, then the writer's record, then a flush; and closes it. Its
  *        observed time, when the log saw it, is taken here.
  *
+ * @note In JSON lines and OTLP, a text that isn't valid UTF-8 is as
+ *       log.json_utf8 says: replaced, or the record refused whole before
+ *       anything of it is written, which counts as a failure and leaves the
+ *       stream able to take the next.
+ *
  * @param[in,out] _record  the record.
- * @return 0 when written; 1 when the destination failed, counted in
- *         d_log_failures.
+ * @return 0 when written; 1 when the destination failed, or the record was
+ *         refused, counted in d_log_failures.
  */
 int d_log_close(struct dj_log_record* _record);
 
@@ -646,6 +651,16 @@ D_ENV_PP_VARIADIC_QUIET_END
 #define D_LOG_OTLP_NAMES_OTEL    1u
 #define D_LOG_OTLP_NAMES_SCOPED  2u
 
+// D_LOG_JSON_UTF8_*
+//   constants: what JSON lines and OTLP do with a text that isn't valid
+// UTF-8, log.json_utf8's values (the log's decision 52): as the stream says,
+// else the build; replace each invalid run with U+FFFD; or refuse the
+// record, which is then not written, is counted in d_log_failures, and
+// leaves the stream as it was. Text lines write the bytes as they are.
+#define D_LOG_JSON_UTF8_STREAM   0u
+#define D_LOG_JSON_UTF8_REPLACE  1u
+#define D_LOG_JSON_UTF8_REFUSE   2u
+
 // 4.2
 // dj_log_settings
 //   struct: what the log's options say for a record, read once for it: what
@@ -668,6 +683,7 @@ struct dj_log_settings
                                   // digits kept
     const char* service;          // the resource's service.name
     uint32_t    otlp_names;       // D_LOG_OTLP_NAMES_*
+    uint32_t    json_utf8;        // D_LOG_JSON_UTF8_*
 };
 
 // 4.3
@@ -778,7 +794,8 @@ void d_log_shutdown(void);
 #define D_LOG_VAR_SERVICE         24u
 #define D_LOG_VAR_REAL_DIGITS     25u
 #define D_LOG_VAR_OTLP_NAMES      26u
-#define D_LOG_VARS                27u
+#define D_LOG_VAR_JSON_UTF8       27u
+#define D_LOG_VARS                28u
 
 /**
  * @brief The log's djin: its frame, static, ready before the program runs;
@@ -819,6 +836,11 @@ void d_log_set_stream(struct dj_ostream* _os);
 /**
  * @brief Writes with a program's own writer instead of log.format's, until
  *        set back with null.
+ *
+ * @note log.json_utf8's own choice is the stream's while the writer writes
+ *       a record (d_ostream_utf8). A record is refused whole only by the
+ *       log's own writers; a program's writer that writes invalid UTF-8
+ *       under refuse fails the stream, as the stream's rule is.
  */
 void d_log_set_writer(const struct dj_log_writer* _writer,
                       void*                       _context);

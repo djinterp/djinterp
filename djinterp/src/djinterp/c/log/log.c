@@ -19,6 +19,7 @@
 #if RE_STD_HAS_INT64
 
 // std
+#include <errno.h>   // EILSEQ
 #include <stdio.h>   // stderr, snprintf
 #include <stdlib.h>  // strtod
 #include <string.h>  // memcmp, strcmp, strlen
@@ -32,6 +33,7 @@
 #include "../../../../inc/djinterp/c/log/codes/ostream_codes.h"    // the stream
 #include "../../../../inc/djinterp/c/util/ostream/ostream_console.h"  // stderr
 #include "../../../../inc/djinterp/c/util/ostream/ostream_file.h"  // files
+#include "../../../../inc/djinterp/config/c/text/cfg_ostream_template.h"  // UTF-8
 #if D_CFG_LOG_THREADSAFE
     #include "../../../../inc/djinterp/c/sync/dmutex.h"  // the lock
 #endif
@@ -560,6 +562,11 @@ static const struct dj_option_env_name OTLP_NAMES[] =
     { "keys", 0 }, { "otel", 1 }, { "scoped", 2 }
 };
 
+static const struct dj_option_env_name JSON_UTF8S[] =
+{
+    { "stream", 0 }, { "replace", 1 }, { "refuse", 2 }
+};
+
 // D_INTERNAL_LOG_FORMAT_ROW
 //   macro: log.format's row, its unbuilt names a pair given whole, so they
 // are two of D_OPTION_ENV_ROW's arguments once expanded.
@@ -636,7 +643,10 @@ static const struct dj_option_env_var SCHEMA[D_LOG_VARS] =
     D_OPTION_ENV_CHOICE_KNOB("otlp_names", OTLP_NAMES, D_CFG_LOG_OTLP_NAMES,
                              "a fact in OTLP under its key, OpenTelemetry's "
                              "name, or the name else the key under its "
-                             "module: keys, otel or scoped")
+                             "module: keys, otel or scoped"),
+    D_OPTION_ENV_CHOICE_KNOB("json_utf8", JSON_UTF8S, D_CFG_LOG_JSON_UTF8,
+                             "invalid UTF-8 in JSON lines and OTLP: as the "
+                             "stream says, replace, or refuse the record")
 };
 
 // dj_internal_log_djin_storage
@@ -692,7 +702,7 @@ static struct dj_internal_log_djin d_internal_log_djin =
             &SCHEMA[10], &SCHEMA[11], &SCHEMA[12], &SCHEMA[13], &SCHEMA[14],
             &SCHEMA[15], &SCHEMA[16], &SCHEMA[17], &SCHEMA[18], &SCHEMA[19],
             &SCHEMA[20], &SCHEMA[21], &SCHEMA[22], &SCHEMA[23], &SCHEMA[24],
-            &SCHEMA[25], &SCHEMA[26]
+            &SCHEMA[25], &SCHEMA[26], &SCHEMA[27]
         }
     }
 };
@@ -1145,6 +1155,8 @@ d_log_settings(
                                      D_LOG_VAR_REAL_DIGITS);
     _settings->otlp_names      = (uint32_t)d_internal_log_int(scope,
                                      D_LOG_VAR_OTLP_NAMES);
+    _settings->json_utf8       = (uint32_t)d_internal_log_int(scope,
+                                     D_LOG_VAR_JSON_UTF8);
 #else
     (void)scope;
     _settings->format          = (uint32_t)D_CFG_LOG_FORMAT;
@@ -1162,6 +1174,7 @@ d_log_settings(
     _settings->dropped_count   = 1u;
     _settings->service         = NULL;
     _settings->otlp_names      = (uint32_t)D_CFG_LOG_OTLP_NAMES;
+    _settings->json_utf8       = (uint32_t)D_CFG_LOG_JSON_UTF8;
 #endif
 
     return;
@@ -1946,6 +1959,114 @@ d_internal_log_round_reals(
     return;
 }
 
+/*
+d_internal_log_utf8
+  What a record's JSON does with invalid UTF-8, as D_OSTREAM_UTF8_*: the
+setting's choice; else the stream's; else the build's (the log's decision
+52).
+*/
+static int32_t
+d_internal_log_utf8(
+    const struct dj_log_settings* _settings,
+    const struct dj_ostream*      _os
+)
+{
+    int32_t stream;
+
+    if (_settings->json_utf8 == D_LOG_JSON_UTF8_REPLACE)
+    {
+        return D_OSTREAM_UTF8_REPLACE;
+    }
+
+    if (_settings->json_utf8 == D_LOG_JSON_UTF8_REFUSE)
+    {
+        return D_OSTREAM_UTF8_REFUSE;
+    }
+
+    stream = d_ostream_utf8(_os);
+
+    if (stream != 0)
+    {
+        return stream;
+    }
+
+    return (D_CFG_OSTREAM_TEMPLATE_UTF8 == D_CFG_OSTREAM_TEMPLATE_UTF8_REFUSE)
+               ? D_OSTREAM_UTF8_REFUSE
+               : D_OSTREAM_UTF8_REPLACE;
+}
+
+/*
+d_internal_log_refused
+  Whether one of the log's own writers would refuse a record for invalid
+UTF-8: it is written first to a stream that only counts and refuses, so a
+refusal fails that stream and not the log's.
+*/
+static int
+d_internal_log_refused(
+    const struct dj_log_writer* _writer,
+    const struct dj_log_entry*  _entry
+)
+{
+    struct dj_ostream       dry;
+    struct dj_ostream_fixed fixed;
+    int                     refused;
+
+    (void)d_ostream_init_fixed(&dry, &fixed, NULL, 0u, 0);
+    (void)d_ostream_set_utf8(&dry, D_OSTREAM_UTF8_REFUSE);
+    (void)_writer->record(d_internal_log.writer_context, &dry, _entry);
+    refused = ( (d_ostream_status(&dry) == (int32_t)D_OSTREAM_INVALID) &&
+                (d_ostream_last_errno(&dry) == EILSEQ) ) ? 1 : 0;
+    (void)d_ostream_close(&dry);
+
+    return refused;
+}
+
+/*
+d_internal_log_write
+  A record through its writer, and the flush. Under log.json_utf8's own
+choice the stream takes it for the record and gets its own back after. A
+record one of the log's own JSON writers would refuse is not written at all,
+so the stream can take the next; a program's writer meets the stream's rule
+(d_log_set_writer). Returns 1 for a failure, a refusal included.
+*/
+static int
+d_internal_log_write(
+    struct dj_ostream*          _os,
+    const struct dj_log_writer* _writer,
+    const struct dj_log_entry*  _entry
+)
+{
+    const int32_t policy = d_internal_log_utf8(_entry->settings, _os);
+    const int32_t kept   = d_ostream_utf8(_os);
+    const int     own    = (_entry->settings->json_utf8 !=
+                            D_LOG_JSON_UTF8_STREAM) ? 1 : 0;
+
+    if ( (policy == D_OSTREAM_UTF8_REFUSE) &&
+         (d_internal_log.writer == NULL) &&
+         (_entry->settings->format != D_LOG_FORMAT_TEXT) &&
+         (d_internal_log_refused(_writer, _entry) != 0) )
+    {
+        return 1;
+    }
+
+    if (own != 0)
+    {
+        (void)d_ostream_set_utf8(_os, policy);
+    }
+
+    (void)_writer->record(d_internal_log.writer_context, _os, _entry);
+    (void)((_writer->flush != NULL)
+               ? _writer->flush(d_internal_log.writer_context, _os)
+               : d_ostream_flush(_os));
+
+    if (own != 0)
+    {
+        (void)d_ostream_set_utf8(_os, kept);
+    }
+
+    return (d_ostream_is_ok(_os) == 0) ? 1 : 0;
+}
+
 int
 d_log_close(
     struct dj_log_record* _record
@@ -1983,18 +2104,11 @@ d_log_close(
     os     = d_internal_log_stream();
     writer = d_internal_log_writer(settings.format);
 
-    if ( (os != NULL) && (writer != NULL) && (writer->record != NULL) )
+    if ( (os != NULL) && (writer != NULL) && (writer->record != NULL) &&
+         (d_internal_log_write(os, writer, &entry) != 0) )
     {
-        (void)writer->record(d_internal_log.writer_context, os, &entry);
-        (void)((writer->flush != NULL)
-                   ? writer->flush(d_internal_log.writer_context, os)
-                   : d_ostream_flush(os));
-
-        if (d_ostream_is_ok(os) == 0)
-        {
-            ++d_internal_log.failures;
-            failed = 1;
-        }
+        ++d_internal_log.failures;
+        failed = 1;
     }
 
     d_internal_log_unlock();

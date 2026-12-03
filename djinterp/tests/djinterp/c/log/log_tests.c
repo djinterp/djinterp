@@ -322,7 +322,8 @@ d_tests_log_named_is(
       (D_CFG_LOG_LEVEL == 9) && (D_CFG_LOG_LEVEL_MIN == 0) &&                 \
       (D_CFG_LOG_TIME == 1) && (D_CFG_LOG_CODE_STYLE == 0) &&                 \
       D_CFG_LOG_SCOPE && D_CFG_LOG_OPTIONS && (D_CFG_LOG_FACTS_MAX >= 8) &&   \
-      (D_CFG_LOG_DEPTH_MAX >= 2) && (D_CFG_LOG_OTLP_NAMES == 2) )
+      (D_CFG_LOG_DEPTH_MAX >= 2) && (D_CFG_LOG_OTLP_NAMES == 2) &&          \
+      (D_CFG_LOG_JSON_UTF8 == 0) )
 
 // the default text record of connect_timeout
 #define D_TESTS_LOG_TEXT                                                      \
@@ -763,6 +764,99 @@ d_tests_log_json(
     D_TEST_CHECK(_suite, strstr(d_tests_log_out.text,
                                 ",\"resource\":{\"service.name\":\"probe\"")
                          != NULL);
+#endif
+
+    return;
+}
+
+/*
+d_tests_log_json_utf8
+  Checks the following:
+  - log.json_utf8=replace: each invalid run of a text, in a fact and in the
+    body, becomes U+FFFD in JSON lines and OTLP; text lines keep the bytes
+  - refuse: the record is not written, is counted in d_log_failures, and
+    the stream stays able to take the next record, in JSON lines and OTLP
+  - stream, the default: the stream's own choice, replace or refuse, the
+    same way; a refusal leaves the stream as it was
+*/
+static void
+d_tests_log_json_utf8(
+    struct dj_test_suite* _suite
+)
+{
+    uint64_t failures;
+
+    (void)d_test_suite_test(_suite, "invalid UTF-8 in JSON: log.json_utf8");
+    d_tests_log_reset();
+
+#if !D_TESTS_LOG_DEFAULTS
+    (void)d_test_suite_skip(_suite, "its output is the default knobs'");
+#else
+    // replace: U+FFFD, in the fact and the body
+    D_TEST_CHECK(_suite, d_tests_log_put("format=json") &&
+                         d_tests_log_put("json_utf8=replace") &&
+                         !d_tests_log_put("json_utf8=escape"));
+    D_LOG(tnet, connect_timeout, D_LOG_FACT_TEXT("host", "x\xFF\xC3y"));
+    D_TEST_CHECK(_suite,
+                 d_tests_log_has("\"host\":\"x\xEF\xBF\xBD\xEF\xBF\xBDy\"") &&
+                 (strstr(d_tests_log_out.text, "x\xFF") == NULL));
+
+    // text lines keep the bytes
+    d_tests_log_reset();
+    (void)d_tests_log_put("json_utf8=refuse");
+    D_LOG(tnet, connect_timeout, D_LOG_FACT_TEXT("host", "x\xFF\xC3y"));
+    D_TEST_CHECK(_suite, d_tests_log_has("x\xFF\xC3y"));
+
+    // refuse: nothing written, a failure counted, the next record written
+    d_tests_log_reset();
+    (void)d_tests_log_put("format=json");
+    (void)d_tests_log_put("json_utf8=refuse");
+    failures = d_log_failures();
+    D_LOG(tnet, connect_timeout, D_LOG_FACT_TEXT("host", "x\xFF\xC3y"));
+    (void)d_ostream_flush(&d_tests_log_out.os);
+    D_TEST_CHECK(_suite, (d_tests_log_out.text[0] == '\0') &&
+                         (d_log_failures() == failures + 1u) &&
+                         d_ostream_is_ok(&d_tests_log_out.os));
+    D_LOG(tnet, connect_timeout, D_LOG_FACT_TEXT("host", "fine"));
+    D_TEST_CHECK(_suite, d_tests_log_has("\"host\":\"fine\"") &&
+                         (d_log_failures() == failures + 1u));
+
+    // OTLP refuses the same way
+    d_tests_log_reset();
+    (void)d_tests_log_put("format=otlp");
+    (void)d_tests_log_put("json_utf8=refuse");
+    failures = d_log_failures();
+    D_LOG(tnet, connect_timeout, D_LOG_FACT_TEXT("host", "x\xFF"));
+    (void)d_ostream_flush(&d_tests_log_out.os);
+    D_TEST_CHECK(_suite, (d_tests_log_out.text[0] == '\0') &&
+                         (d_log_failures() == failures + 1u) &&
+                         d_ostream_is_ok(&d_tests_log_out.os));
+
+    // stream, the default: the stream's choice
+    d_tests_log_reset();
+    (void)d_tests_log_put("format=json");
+    (void)d_ostream_set_utf8(&d_tests_log_out.os, D_OSTREAM_UTF8_REFUSE);
+    failures = d_log_failures();
+    D_LOG(tnet, connect_timeout, D_LOG_FACT_TEXT("host", "x\xFF"));
+    (void)d_ostream_flush(&d_tests_log_out.os);
+    D_TEST_CHECK(_suite, (d_tests_log_out.text[0] == '\0') &&
+                         (d_log_failures() == failures + 1u) &&
+                         d_ostream_is_ok(&d_tests_log_out.os) &&
+                         (d_ostream_utf8(&d_tests_log_out.os) ==
+                          D_OSTREAM_UTF8_REFUSE));
+    (void)d_ostream_set_utf8(&d_tests_log_out.os, D_OSTREAM_UTF8_REPLACE);
+    D_LOG(tnet, connect_timeout, D_LOG_FACT_TEXT("host", "x\xFF"));
+    D_TEST_CHECK(_suite, d_tests_log_has("\"host\":\"x\xEF\xBF\xBD\""));
+
+    // the setting's own choice wins for the record; the stream's comes back
+    d_tests_log_reset();
+    (void)d_tests_log_put("format=json");
+    (void)d_tests_log_put("json_utf8=replace");
+    (void)d_ostream_set_utf8(&d_tests_log_out.os, D_OSTREAM_UTF8_REFUSE);
+    D_LOG(tnet, connect_timeout, D_LOG_FACT_TEXT("host", "x\xFF"));
+    D_TEST_CHECK(_suite, d_tests_log_has("\"host\":\"x\xEF\xBF\xBD\"") &&
+                         (d_ostream_utf8(&d_tests_log_out.os) ==
+                          D_OSTREAM_UTF8_REFUSE));
 #endif
 
     return;
@@ -1479,6 +1573,7 @@ d_tests_log(
     d_tests_log_json(_suite);
     d_tests_log_otlp(_suite);
     d_tests_log_otlp_names(_suite);
+    d_tests_log_json_utf8(_suite);
     d_tests_log_caps(_suite);
     d_tests_log_programs(_suite);
     d_tests_log_times(_suite);

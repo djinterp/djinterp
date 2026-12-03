@@ -11,13 +11,14 @@
 * path:      /src/djinterp/c/desc/desc_machines.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 #include "../../../../inc/djinterp/c/desc/desc_machines.h"  // corresponding
                                                              // header
 
 // std
+#include <errno.h>   // EILSEQ
 #include <string.h>  // strlen
 // djinterp
 #include "../../../../inc/djinterp/c/text/ostream_template.h"  // values
@@ -47,19 +48,22 @@
 #if D_INTERNAL_DESC_WRITERS
 /*
 d_internal_desc_value
-  One value, raw or converted, by the stream.
+  One value, raw or converted, by the stream; _utf8 is the value's own
+choice for invalid UTF-8, D_OSTREAM_SPEC_UTF8_*, or 0 for the stream's.
 */
 static void
 d_internal_desc_value(
     struct dj_ostream*             _os,
     const struct dj_ostream_value* _value,
-    uint32_t                       _convert
+    uint32_t                       _convert,
+    uint8_t                        _utf8
 )
 {
     struct dj_ostream_spec spec;
 
     d_ostream_spec_init(&spec);
     spec.convert = (uint8_t)_convert;
+    spec.flags   = (uint8_t)(spec.flags | _utf8);
     (void)d_ostream_write_value(_os, _value, &spec);
 
     return;
@@ -79,7 +83,8 @@ static void
 d_internal_desc_inner(
     struct dj_ostream* _os,
     const char*        _text,
-    size_t             _size
+    size_t             _size,
+    uint8_t            _utf8
 )
 {
     char                    scratch[D_INTERNAL_DESC_CHUNK * 6u + 8u];
@@ -104,14 +109,27 @@ d_internal_desc_inner(
             }
         }
 
+        // the scratch takes the stream's choice for invalid UTF-8, and a
+        // refusal there is the stream's
         (void)d_ostream_init_fixed(&os, &fixed, scratch, sizeof(scratch), 0);
+        (void)d_ostream_set_utf8(&os, d_ostream_utf8(_os));
         {
             const struct dj_ostream_value piece =
                 d_ostream_value_text_n(_text + at, take);
 
             d_internal_desc_value(&os, &piece,
-                                  (uint32_t)D_OSTREAM_CONVERT_JSON);
+                                  (uint32_t)D_OSTREAM_CONVERT_JSON, _utf8);
         }
+
+        if ( (d_ostream_status(&os) == (int32_t)D_OSTREAM_INVALID) &&
+             (d_ostream_last_errno(&os) == EILSEQ) )
+        {
+            (void)d_ostream_close(&os);
+            (void)d_ostream_fail(_os, (int32_t)D_OSTREAM_INVALID, EILSEQ);
+
+            return;
+        }
+
         (void)d_ostream_close(&os);
         used = d_ostream_fixed_length(&fixed);
 
@@ -323,14 +341,14 @@ d_internal_desc_text_fact(
                                 (d_internal_desc_text_bare(&_fact->value)
                                  == 0) )
                                   ? (uint32_t)D_OSTREAM_CONVERT_JSON
-                                  : (uint32_t)D_OSTREAM_CONVERT_RAW);
+                                  : (uint32_t)D_OSTREAM_CONVERT_RAW, 0u);
     }
     else
     {
         d_internal_desc_text_name(state, _fact->key, _fact->label,
                                   _fact->layer, 0);
         d_internal_desc_value(state->os, &_fact->value,
-                              (uint32_t)D_OSTREAM_CONVERT_RAW);
+                              (uint32_t)D_OSTREAM_CONVERT_RAW, 0u);
 
         if ( ((state->flags & D_DESC_TEXT_SHOW_TRUTH) != 0u) &&
              (_fact->truth <= (uint8_t)D_DESC_TRUTH_OBSERVED) )
@@ -419,7 +437,7 @@ d_internal_desc_text_text(
             state->open |= D_INTERNAL_DESC_QUOTED;
         }
 
-        d_internal_desc_inner(state->os, _text, _size);
+        d_internal_desc_inner(state->os, _text, _size, 0u);
     }
     else
     {
@@ -535,15 +553,35 @@ d_internal_desc_json_key
 static void
 d_internal_desc_json_key(
     struct dj_ostream* _os,
-    const char*        _key
+    const char*        _key,
+    uint8_t            _utf8
 )
 {
     const struct dj_ostream_value key =
         d_ostream_value_text((_key != NULL) ? _key : "");
 
-    d_internal_desc_value(_os, &key, (uint32_t)D_OSTREAM_CONVERT_JSON);
+    d_internal_desc_value(_os, &key, (uint32_t)D_OSTREAM_CONVERT_JSON, _utf8);
 
     return;
+}
+
+/*
+d_internal_desc_json_utf8
+  The JSON machine's own choice for invalid UTF-8, as a value's
+D_OSTREAM_SPEC_UTF8_*; 0 leaves it to the stream (the log's decision 52).
+*/
+static uint8_t
+d_internal_desc_json_utf8(
+    const struct dj_desc_json_state* _state
+)
+{
+    if ((_state->flags & D_DESC_JSON_UTF8_REFUSE) != 0u)
+    {
+        return (uint8_t)D_OSTREAM_SPEC_UTF8_REFUSE;
+    }
+
+    return ((_state->flags & D_DESC_JSON_UTF8_REPLACE) != 0u)
+               ? (uint8_t)D_OSTREAM_SPEC_UTF8_REPLACE : 0u;
 }
 
 /*
@@ -591,7 +629,8 @@ d_internal_desc_json_member(
 
     _state->empty &= ~bit;
     d_internal_desc_json_line(_state, _state->depth + 1u);
-    d_internal_desc_json_key(_state->os, _key);
+    d_internal_desc_json_key(_state->os, _key,
+                             d_internal_desc_json_utf8(_state));
     (void)d_ostream_write(_state->os, ": ",
                           ((_state->flags & D_DESC_JSON_PRETTY) != 0u) ? 2u
                                                                        : 1u);
@@ -615,7 +654,7 @@ d_internal_desc_json_value(
     {
         (void)d_ostream_write_char(_state->os, '"');
         d_internal_desc_value(_state->os, _value,
-                              (uint32_t)D_OSTREAM_CONVERT_RAW);
+                              (uint32_t)D_OSTREAM_CONVERT_RAW, 0u);
         (void)d_ostream_write_char(_state->os, '"');
 
         return;
@@ -639,7 +678,8 @@ d_internal_desc_json_value(
     }
 
     d_internal_desc_value(_state->os, _value,
-                          (uint32_t)D_OSTREAM_CONVERT_JSON);
+                          (uint32_t)D_OSTREAM_CONVERT_JSON,
+                          d_internal_desc_json_utf8(_state));
 
     return;
 }
@@ -761,7 +801,8 @@ d_internal_desc_json_text(
         state->text = 1u;
     }
 
-    d_internal_desc_inner(state->os, _text, _size);
+    d_internal_desc_inner(state->os, _text, _size,
+                          d_internal_desc_json_utf8(state));
 
     return (d_ostream_is_ok(state->os) != 0) ? 0 : 1;
 }
@@ -1061,6 +1102,24 @@ d_desc_put_ostream(
     return (d_ostream_is_ok(os) != 0) ? 0 : 1;
 }
 
+/*
+d_internal_desc_utf8_flags
+  desc.json_utf8's value as the JSON machine's switch: 0 as the stream says,
+1 replace, 2 refuse.
+*/
+static uint32_t
+d_internal_desc_utf8_flags(
+    uint32_t _option
+)
+{
+    if (_option == 2u)
+    {
+        return D_DESC_JSON_UTF8_REFUSE;
+    }
+
+    return (_option == 1u) ? D_DESC_JSON_UTF8_REPLACE : 0u;
+}
+
 int
 d_desc_output_init(
     struct dj_desc_output*     _output,
@@ -1090,14 +1149,17 @@ d_desc_output_init(
     }
     else if (format == D_DESC_FORMAT_JSON)
     {
-        // desc.json_integers and desc.json_nonfinite add their switches
+        // desc.json_integers, desc.json_nonfinite and desc.json_utf8 add
+        // their switches
         machine = d_desc_json_machine();
         d_desc_json_init(&_output->as.json, _os,
                          _flags |
                          ((d_desc_option_json_integers(_type) != 0u)
                               ? D_DESC_JSON_INTEGER_STRINGS : 0u) |
                          ((d_desc_option_json_nonfinite(_type) != 0u)
-                              ? D_DESC_JSON_NONFINITE_STRINGS : 0u));
+                              ? D_DESC_JSON_NONFINITE_STRINGS : 0u) |
+                         d_internal_desc_utf8_flags(
+                             d_desc_option_json_utf8(_type)));
         context = &_output->as.json;
     }
 

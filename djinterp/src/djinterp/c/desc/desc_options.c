@@ -8,7 +8,7 @@
 * path:      /src/djinterp/c/desc/desc_options.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 #include "../../../../inc/djinterp/c/desc/desc_options.h"  // corresponding
@@ -93,6 +93,14 @@ static const struct dj_option_env_name NONFINITES[] =
     { "null", 0 }, { "string", 1 }
 };
 
+// JSON_UTF8S
+//   constant: what describe's JSON does with invalid UTF-8 (D_DESC_JSON_UTF8_*
+// of desc_machines.h; the log's decision 52).
+static const struct dj_option_env_name JSON_UTF8S[] =
+{
+    { "stream", 0 }, { "replace", 1 }, { "refuse", 2 }
+};
+
 // D_INTERNAL_DESC_*_BUILT
 //   macros: each variable's built names and its unbuilt ones, as a row's
 // names, name_count, unbuilt, unbuilt_count.
@@ -159,7 +167,10 @@ static const struct dj_option_env_var SCHEMA[D_DESC_VARS] =
     D_OPTION_ENV_CHOICE_KNOB("json_nonfinite", NONFINITES,
                              D_CFG_DESC_JSON_NONFINITE,
                              "NaN and infinities in describe's JSON: null or "
-                             "string")
+                             "string"),
+    D_OPTION_ENV_CHOICE_KNOB("json_utf8", JSON_UTF8S, D_CFG_DESC_JSON_UTF8,
+                             "invalid UTF-8 in describe's JSON: as the stream "
+                             "says, replace, or refuse")
 };
 
 
@@ -223,7 +234,8 @@ static struct dj_internal_desc_djin d_internal_desc_djin =
             &SCHEMA[D_DESC_VAR_FORMAT],
             &SCHEMA[D_DESC_VAR_TEXT],
             &SCHEMA[D_DESC_VAR_JSON_INTEGERS],
-            &SCHEMA[D_DESC_VAR_JSON_NONFINITE]
+            &SCHEMA[D_DESC_VAR_JSON_NONFINITE],
+            &SCHEMA[D_DESC_VAR_JSON_UTF8]
         }
     }
 };
@@ -411,6 +423,15 @@ d_desc_option_json_nonfinite(
 }
 
 uint32_t
+d_desc_option_json_utf8(
+    const struct dj_desc_type* _type
+)
+{
+    return d_internal_desc_option(_type, D_DESC_VAR_JSON_UTF8, 3u,
+                                  (uint32_t)D_CFG_DESC_JSON_UTF8);
+}
+
+uint32_t
 d_desc_option_layers(void)
 {
     const struct dj_option_env* frame = &d_internal_desc_djin.frame;
@@ -505,6 +526,16 @@ d_desc_option_json_nonfinite(
     (void)_type;
 
     return (uint32_t)D_CFG_DESC_JSON_NONFINITE;
+}
+
+uint32_t
+d_desc_option_json_utf8(
+    const struct dj_desc_type* _type
+)
+{
+    (void)_type;
+
+    return (uint32_t)D_CFG_DESC_JSON_UTF8;
 }
 
 #endif  // D_DESC_OPTIONS_BUILT

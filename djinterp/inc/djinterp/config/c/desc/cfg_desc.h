@@ -19,7 +19,8 @@
 *                 D_CFG_DESC_TEXT, D_CFG_DESC_MACHINES,
 *                 D_CFG_DESC_STYLE, D_CFG_DESC_FORM,
 *                 D_CFG_DESC_FORMAT, D_CFG_DESC_TEXT_PRESET,
-*                 D_CFG_DESC_JSON_INTEGERS, D_CFG_DESC_JSON_NONFINITE
+*                 D_CFG_DESC_JSON_INTEGERS, D_CFG_DESC_JSON_NONFINITE,
+*                 D_CFG_DESC_JSON_UTF8
 *   requires: cfg_common.h
 *
 * HOW TO USE
@@ -41,7 +42,7 @@
 * path:      /inc/djinterp/config/c/desc/cfg_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 /*
@@ -76,6 +77,7 @@ TABLE OF CONTENTS
          6.  D_CFG_DESC_TEXT_PRESET
          7.  D_CFG_DESC_JSON_INTEGERS
          8.  D_CFG_DESC_JSON_NONFINITE
+         9.  D_CFG_DESC_JSON_UTF8
 2.  VALIDATION
     ----------
     1.  Ranges
@@ -304,6 +306,17 @@ TABLE OF CONTENTS
     #define D_CFG_DESC_JSON_NONFINITE 0
 #endif
 
+// 1.6.9
+// D_CFG_DESC_JSON_UTF8
+//   configuration: what describe's JSON does with a text that isn't valid
+// UTF-8, and desc.json_utf8's default (the log's decision 52): 0 as the
+// stream says (d_ostream_set_utf8), else the build
+// (D_CFG_OSTREAM_TEMPLATE_UTF8); 1 replace each invalid run with U+FFFD; 2
+// refuse: the stream fails, and the description with it. 0 by default.
+#ifndef D_CFG_DESC_JSON_UTF8
+    #define D_CFG_DESC_JSON_UTF8 0
+#endif
+
 
 //==============================================================================
 // 2.  VALIDATION
@@ -344,6 +357,10 @@ TABLE OF CONTENTS
 #if ( (D_CFG_DESC_JSON_INTEGERS < 0) || (D_CFG_DESC_JSON_INTEGERS > 1) ||   \
       (D_CFG_DESC_JSON_NONFINITE < 0) || (D_CFG_DESC_JSON_NONFINITE > 1) )
     #error "D_CFG_DESC_JSON_INTEGERS and _JSON_NONFINITE are 0 or 1"
+#endif
+
+#if ( (D_CFG_DESC_JSON_UTF8 < 0) || (D_CFG_DESC_JSON_UTF8 > 2) )
+    #error "D_CFG_DESC_JSON_UTF8 must be 0 (stream), 1 (replace) or 2 (refuse)"
 #endif
 
 #if ( (D_CFG_DESC_STYLE == 0) && (D_CFG_DESC_UNITS == 0) )

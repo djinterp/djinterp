@@ -17,6 +17,7 @@
 *                 D_CFG_LOG_FORMATS, D_CFG_LOG_FORMAT,
 *                 D_CFG_LOG_CODE_STYLE, D_CFG_LOG_NESTING,
 *                 D_CFG_LOG_JSON_INTEGERS, D_CFG_LOG_JSON_NONFINITE,
+*                 D_CFG_LOG_JSON_UTF8,
 *                 D_CFG_LOG_REAL_DIGITS,
 *                 D_CFG_LOG_SCOPE, D_CFG_LOG_RESOURCE, D_CFG_LOG_CONTEXT,
 *                 D_CFG_LOG_OBSERVED_TIME, D_CFG_LOG_TIME,
@@ -30,7 +31,7 @@
 * path:      /inc/djinterp/config/c/log/cfg_log.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 /*
@@ -64,6 +65,7 @@ TABLE OF CONTENTS
          4.  D_CFG_LOG_NESTING
          5.  D_CFG_LOG_JSON_INTEGERS
          6.  D_CFG_LOG_JSON_NONFINITE
+         7.  D_CFG_LOG_JSON_UTF8
          7.  D_CFG_LOG_REAL_DIGITS
     6.  OpenTelemetry's features
          1.  D_CFG_LOG_SCOPE
@@ -312,6 +314,18 @@ TABLE OF CONTENTS
 #endif
 
 // 1.5.7
+// D_CFG_LOG_JSON_UTF8
+//   configuration: what JSON lines and OTLP do with a text that isn't valid
+// UTF-8, and log.json_utf8's default (log.h's D_LOG_JSON_UTF8_*, the log's
+// decision 52): 0 as the stream says (d_ostream_set_utf8), else the build
+// (D_CFG_OSTREAM_TEMPLATE_UTF8); 1 replace each invalid run with U+FFFD;
+// 2 refuse: the record is not written, and is counted in d_log_failures,
+// and the stream is left as it was. 0 by default.
+#ifndef D_CFG_LOG_JSON_UTF8
+    #define D_CFG_LOG_JSON_UTF8 0
+#endif
+
+// 1.5.7
 // D_CFG_LOG_REAL_DIGITS
 //   configuration: the significant digits a record keeps of a real fact, and
 // log.real_digits' default: 0 all of them, written as the shortest text that
@@ -480,6 +494,10 @@ TABLE OF CONTENTS
 
 #if ( (D_CFG_LOG_REAL_DIGITS < 0) || (D_CFG_LOG_REAL_DIGITS > 17) )
     #error "D_CFG_LOG_REAL_DIGITS must be 0 (all) to 17"
+#endif
+
+#if ( (D_CFG_LOG_JSON_UTF8 < 0) || (D_CFG_LOG_JSON_UTF8 > 2) )
+    #error "D_CFG_LOG_JSON_UTF8 must be 0 (stream), 1 (replace) or 2 (refuse)"
 #endif
 
 #if ( (D_CFG_LOG_OTLP_NAMES < 0) || (D_CFG_LOG_OTLP_NAMES > 2) )

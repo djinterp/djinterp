@@ -11,12 +11,13 @@
 * path:      /tests/djinterp/c/desc/desc_machines_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 #include "./desc_tests.h"  // corresponding header
 
 // std
+#include <errno.h>   // EILSEQ
 #include <locale.h>  // setlocale, LC_NUMERIC
 #include <stdio.h>   // printf
 #include <string.h>  // strcmp, strstr
@@ -742,6 +743,124 @@ d_tests_desc_machines_shape(
 
 
 /*
+d_tests_desc_machines_utf8_fact
+  Writes one member, a text, through the JSON machine with these switches;
+returns its stream.
+*/
+static struct dj_ostream*
+d_tests_desc_machines_utf8_fact(
+    struct dj_tests_out*       _out,
+    struct dj_desc_json_state* _state,
+    uint32_t                   _flags,
+    int32_t                    _stream
+)
+{
+    struct dj_desc_sink sink;
+    struct dj_ostream*  os = d_tests_out_init(_out);
+
+    (void)d_ostream_set_utf8(os, _stream);
+    d_desc_json_init(_state, os, D_DESC_JSON_BARE | _flags);
+    d_desc_sink_init(&sink, d_desc_json_machine(), _state);
+    (void)d_desc_json_machine()->begin(_state);
+    (void)d_desc_emit(&sink, "a", NULL, d_ostream_value_text("x\xFFy"), 0u,
+                      0u, 0u);
+    (void)d_ostream_flush(os);
+
+    return os;
+}
+
+/*
+d_tests_desc_machines_utf8
+  Checks the following:
+  - a value's invalid UTF-8 as the JSON machine's switch says: U+FFFD for
+    D_DESC_JSON_UTF8_REPLACE; the stream failed with EILSEQ for _REFUSE;
+    with neither, as the stream says
+  - a describer's words, written in pieces, the same way: a refusal of a
+    piece fails the stream instead of leaving the piece out
+  - desc.json_utf8 adds its switch to an output (the log's decision 52)
+*/
+static void
+d_tests_desc_machines_utf8(
+    struct dj_test_suite* _suite
+)
+{
+#if D_DESC_MACHINE_BUILT(D_DESC_FORMAT_JSON)
+    struct dj_tests_out       out;
+    struct dj_desc_json_state state;
+    struct dj_ostream*        os;
+    struct dj_desc_output     output;
+
+    (void)d_test_suite_test(_suite, "invalid UTF-8 in JSON: desc.json_utf8");
+
+    // the machine's own switch wins over the stream's
+    os = d_tests_desc_machines_utf8_fact(&out, &state,
+                                         D_DESC_JSON_UTF8_REPLACE,
+                                         D_OSTREAM_UTF8_REFUSE);
+    D_TEST_CHECK(_suite, d_tests_out_is(&out, "\"a\":\"x\xEF\xBF\xBDy\"") &&
+                         d_ostream_is_ok(os));
+    os = d_tests_desc_machines_utf8_fact(&out, &state,
+                                         D_DESC_JSON_UTF8_REFUSE,
+                                         D_OSTREAM_UTF8_REPLACE);
+    D_TEST_CHECK(_suite,
+                 (d_ostream_status(os) == (int32_t)D_OSTREAM_INVALID) &&
+                 (d_ostream_last_errno(os) == EILSEQ));
+
+    // with neither, the stream's
+    os = d_tests_desc_machines_utf8_fact(&out, &state, 0u,
+                                         D_OSTREAM_UTF8_REPLACE);
+    D_TEST_CHECK(_suite, d_tests_out_is(&out, "\"a\":\"x\xEF\xBF\xBDy\"") &&
+                         d_ostream_is_ok(os));
+    os = d_tests_desc_machines_utf8_fact(&out, &state, 0u,
+                                         D_OSTREAM_UTF8_REFUSE);
+    D_TEST_CHECK(_suite, d_ostream_is_ok(os) == 0);
+
+#if D_CFG_DESC_TEXT
+    // words in pieces: replaced, or a refusal that fails the stream
+    os = d_tests_out_init(&out);
+    d_desc_json_init(&state, os, D_DESC_JSON_BARE | D_DESC_JSON_UTF8_REPLACE);
+    (void)d_desc_json_machine()->begin(&state);
+    (void)d_desc_json_machine()->text(&state, "x\xFFy", 3u);
+    D_TEST_CHECK(_suite, d_tests_out_is(&out, "\"text\":\"x\xEF\xBF\xBDy") &&
+                         d_ostream_is_ok(os));
+    os = d_tests_out_init(&out);
+    (void)d_ostream_set_utf8(os, D_OSTREAM_UTF8_REFUSE);
+    d_desc_json_init(&state, os, D_DESC_JSON_BARE);
+    (void)d_desc_json_machine()->begin(&state);
+    D_TEST_CHECK(_suite,
+                 (d_desc_json_machine()->text(&state, "x\xFFy", 3u) != 0) &&
+                 (d_ostream_last_errno(os) == EILSEQ));
+#endif
+
+#if D_TESTS_DESC_DEFAULTS && D_DESC_OPTIONS_BUILT
+    D_TEST_CHECK(_suite, d_desc_option_json_utf8(NULL) ==
+                         (uint32_t)D_CFG_DESC_JSON_UTF8);
+    D_TEST_CHECK(_suite, d_option_env_put(d_desc_djin(), "format=json").is_ok &&
+                         d_option_env_put(d_desc_djin(),
+                                          "json_utf8=refuse").is_ok &&
+                         !d_option_env_put(d_desc_djin(),
+                                           "json_utf8=escape").is_ok);
+    D_TEST_CHECK(_suite, d_desc_output_init(&output, d_tests_out_init(&out),
+                                            NULL, D_DESC_CHOICE_OPTION, 0u)
+                         == 0);
+    D_TEST_CHECK(_suite, output.as.json.flags == D_DESC_JSON_UTF8_REFUSE);
+    D_TEST_CHECK(_suite, d_option_env_put(d_desc_djin(),
+                                          "json_utf8=replace").is_ok);
+    D_TEST_CHECK(_suite, d_desc_output_init(&output, d_tests_out_init(&out),
+                                            NULL, D_DESC_CHOICE_OPTION, 0u)
+                         == 0);
+    D_TEST_CHECK(_suite, output.as.json.flags == D_DESC_JSON_UTF8_REPLACE);
+    d_option_env_clear(d_desc_djin());
+#else
+    (void)output;
+#endif
+#else
+    (void)d_test_suite_skip(_suite, "the JSON machine is not built");
+#endif
+
+    return;
+}
+
+/*
 d_tests_desc_machines_frame
   Checks the following:
   - a frame's settings as facts, a level each: the value in force, its
@@ -873,6 +992,7 @@ d_tests_desc_machines(
     d_tests_desc_machines_collect(_suite);
     d_tests_desc_machines_options(_suite);
     d_tests_desc_machines_shape(_suite);
+    d_tests_desc_machines_utf8(_suite);
     d_tests_desc_machines_frame(_suite);
 
     return;

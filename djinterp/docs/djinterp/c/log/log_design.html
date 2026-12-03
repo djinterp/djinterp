@@ -850,6 +850,14 @@ local_us, local_ns</td>
 <td>choice</td>
 <td>null (the default), string: decision 49 (c)</td>
 </tr>
+<tr class="even">
+<td><code>json_utf8</code></td>
+<td>choice</td>
+<td>invalid UTF-8 in JSON lines and OTLP: stream (the default), as the
+stream says, else the build; replace, U+FFFD for each invalid run; or
+refuse, the record not written, counted in <code>d_log_failures</code>,
+and the stream left able to take the next: decision 52</td>
+</tr>
 <tr class="odd">
 <td><code>real_digits</code></td>
 <td>int, 0 to 17</td>
@@ -898,7 +906,7 @@ with db's table.</li>
 compress's and archive's tables, the modules <code>ostream</code>,
 <code>compress</code> and <code>archive</code>, numbered as
 <code>dj_ostream_status</code> and <code>dj_pack_status</code> number
-them.</li>
+them; <code>log.json_utf8</code> (decision 52).</li>
 </ul>
 <h2 id="settled">Settled</h2>
 <ol type="1">
