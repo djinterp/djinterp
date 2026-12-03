@@ -46,6 +46,7 @@ case $HELPER in /*|[A-Za-z]:[/\\]*) ;; *) HELPER=$ROOT/$HELPER ;; esac
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY \
       GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_CEILING_DIRECTORIES \
       GIT_ATTR_SOURCE GIT_CONFIG GIT_CONFIG_PARAMETERS GIT_CONFIG_COUNT \
+      GIT_CONFIG_GLOBAL GIT_CONFIG_SYSTEM \
       GIT_NAMESPACE GIT_COMMON_DIR XDG_CONFIG_HOME
 export GIT_CONFIG_NOSYSTEM=1 GIT_ATTR_NOSYSTEM=1 HOME="$work/home"
 export GIT_AUTHOR_NAME="A U Thor" GIT_AUTHOR_EMAIL=author@example.com
@@ -57,6 +58,10 @@ git config --global protocol.file.allow always
 git config --global advice.detachedHead false
 git config --global advice.nestedTag false
 git config --global user.useConfigOnly false
+# what is committed here is stored as written: a runner's core.autocrlf, as
+# Git for Windows sets it, would turn CRLF to LF in the blobs, and so change
+# every commit id after them, where dgit reads the files as they are
+git config --global core.autocrlf false
 tick=1700000000
 
 # at_least MAJOR MINOR: whether this git is that version or later

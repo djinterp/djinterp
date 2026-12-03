@@ -65,11 +65,16 @@ mkdir -p "$OUT"
 OUT=$(cd "$OUT" && pwd)
 $CC $W -o "$OUT/dawk" $S/main.c $CORE $STORY $CMAKE $NINJA $MSVS $WIKI \
     $GIT -lm
-# dregex's suite is DTest's, its runner in its CMake leaf
+# dregex's suite is DTest's, its runner in its CMake leaf; DTest reports
+# through a dj_ostream, whose units, and the memory source theirs stand on,
+# it takes with it
 RXT=build/cmake/config/testing/djinterp/c/util/dregex
+DTEST="src/djinterp/modules/test/c/test_suite.c
+       src/djinterp/c/util/ostream/ostream.c src/djinterp/c/text/ostream_format.c
+       src/djinterp/c/memory/mem_source.c src/djinterp/c/memory/mem_common.c"
 $CC $W -Itests/djinterp/c/util/dregex -o "$OUT/dregex_tests" \
     $RXT/dregex_tests_runner.c tests/djinterp/c/util/dregex/dregex_tests.c \
-    $RX src/djinterp/modules/test/c/test_suite.c
+    $RX $DTEST
 $CC $W -o "$OUT/test_dvalue" $T/test_dvalue.c $S/dvalue.c -lm
 $CC $W -o "$OUT/test_dparse" $T/test_dparse.c $S/dparse.c $S/dlex.c $RX
 $CC $W -o "$OUT/test_dzip" $T/test_dzip.c $S/dzip.c
