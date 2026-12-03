@@ -2,8 +2,9 @@
 * djinterp [c][parse]                                                parse_log.h
 *
 * Parse's diagnostics, written to the log as its records.
-*   Parse's two tables of codes - parse.expr's (expr/parse.h) and
-* parse.core's (diagnostic.h) - are declared here and defined in
+*   Parse's three tables of codes - parse.expr's (expr/parse.h),
+* parse.core's (diagnostic.h) and parse.json's (json/json.h) - are declared
+* here and defined in
 * parse_log.c, so that only a program built with the log links them, and
 * nothing else of parse names the log. The unit is a streaming hook
 * (diagnostic.h's d_parse_diag_sink_stream): attached to a sink, it writes
@@ -41,7 +42,7 @@
 * path:      /inc/djinterp/modules/parse/c/parse_log.h
 * link(s):   /docs/djinterp/c/log/log_design.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.30
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 /*
@@ -73,6 +74,7 @@ TABLE OF CONTENTS
 #include "../../../c/log/log.h" // the tables' kit, records
 #include "./diagnostic.h"    // D_PARSE_CORE_CODES, sinks, events
 #include "./expr/parse.h"    // D_PARSE_EXPR_CODES
+#include "./json/json.h"     // D_PARSE_JSON_CODES
 
 
 D_EXTERN_C_BEGIN
@@ -87,20 +89,24 @@ D_EXTERN_C_BEGIN
 //------------------------------------------------------------------------------
 // d_log_module_parse_expr, "parse.expr", and a code apiece:
 // d_log_code_parse_expr_unexpected, ...; d_log_module_parse_core,
-// "parse.core": d_log_code_parse_core_truncated, ...
+// "parse.core": d_log_code_parse_core_truncated, ...;
+// d_log_module_parse_json, "parse.json": d_log_code_parse_json_duplicate,
+// ...
 D_LOG_CODES_DECLARE(parse_expr, D_PARSE_EXPR_CODES)
 D_LOG_CODES_DECLARE(parse_core, D_PARSE_CORE_CODES)
+D_LOG_CODES_DECLARE(parse_json, D_PARSE_JSON_CODES)
 
 // 1.2    Registering
 //------------------------------------------------------------------------------
 /**
- * @brief Registers both tables with the log, as d_log_module_add does: once,
+ * @brief Registers the three tables with the log, as d_log_module_add does:
+ *        once,
  *        before settings are read and threads start, so that
  *        log.parse_expr.level may be set and d_log_code_find finds parse's
  *        codes.
  *
- * @return 0 when both are registered, or already were; -1 when the log
- *         refuses either.
+ * @return 0 when all three are registered, or already were; -1 when the
+ *         log refuses one.
  */
 int d_parse_log_add(void);
 
@@ -109,7 +115,8 @@ int d_parse_log_add(void);
 /**
  * @brief The log's code for a diagnostic of parse's: parse.expr's for the
  *        expression domain, parse.core's for the core, machine and program
- *        domains, which report the core codes.
+ *        domains, which report the core codes, parse.json's for the JSON
+ *        domain.
  *
  * @param[in] _domain  the diagnostic's domain.
  * @param[in] _code    its code.

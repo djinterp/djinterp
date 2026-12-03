@@ -59,6 +59,7 @@ bool d_tests_parse_log_notes(void);
 bool d_tests_parse_log_left_out(void);
 bool d_tests_parse_log_agree(void);
 bool d_tests_parse_log_switch(void);
+bool d_tests_parse_log_json(void);
 
 
 //==============================================================================
@@ -90,7 +91,10 @@ static const struct dj_test_case_spec d_tests_parse_log_rows[] =
       d_tests_parse_log_agree },
     { "d_tests_parse_log_switch",
       "parse.log off attaches nothing; detaching",
-      d_tests_parse_log_switch }
+      d_tests_parse_log_switch },
+    { "d_tests_parse_log_json",
+      "parse.json's table: checked, found, each row's body, a name twice",
+      d_tests_parse_log_json }
 };
 
 // d_tests_parse_log_blocks

@@ -706,6 +706,238 @@ d_tests_parse_log_switch(void)
 }
 
 
+/*
+d_tests_parse_log_json_case
+  Reports one of parse.json's rows with the facts given, and whether the
+log's body is the text the sink stores.
+*/
+#if (D_TESTS_PARSE_LOG_LINES == 1)
+static bool
+d_tests_parse_log_json_case(
+    const struct dj_tests_parse_log_case* _case
+)
+{
+    struct dj_parse_diagnostic      items[2];
+    char                            text[512];
+    char                            body[256];
+    struct dj_parse_diag_sink       sink;
+    struct dj_parse_diag_report     report;
+    const struct dj_log_code* const code =
+        d_parse_log_code(_case->domain, _case->code);
+
+    if ( (!d_tests_parse_log_reset()) || (!code) || (!code->text) )
+    {
+        return false;
+    }
+
+    d_parse_diag_sink_init(&sink, items, 2u, text, (uint32_t)sizeof(text));
+
+    if (d_parse_log_attach(&sink) != 1)
+    {
+        return false;
+    }
+
+    memset(&report, 0, sizeof(report));
+    report.severity   = (uint8_t)D_PARSE_SEVERITY_ERROR;
+    report.domain     = _case->domain;
+    report.code       = _case->code;
+    report.fact_count = _case->count;
+    report.pattern    = code->text;
+    report.facts      = _case->facts;
+
+    if ( (d_parse_diag_report(&sink, &report, 1u) != 0) ||
+         (!d_tests_parse_log_body(body, sizeof(body))) ||
+         (strcmp(body, d_parse_diag_message(&sink, &items[0])) != 0) )
+    {
+        printf("      parse.json %u: the log wrote [%s], the sink holds "
+               "[%s]\n", (unsigned)_case->code, d_tests_parse_log_out.text,
+               d_parse_diag_message(&sink, &items[0]));
+        return false;
+    }
+
+    return true;
+}
+#endif  // D_TESTS_PARSE_LOG_LINES
+
+#if (D_TESTS_PARSE_LOG_LINES == 1)
+
+/*
+d_tests_parse_log_json_rows
+  Every row of parse.json's, in each wording its facts give it, held to
+the sink's text.
+*/
+static bool
+d_tests_parse_log_json_rows(void)
+{
+    struct dj_tests_parse_log_case cases[19];
+    size_t                         n  = 0u;
+    bool                           ok = true;
+
+    memset(cases, 0, sizeof(cases));
+
+#define D_TESTS_CASE(_code)                                                   \
+    ( cases[n].domain = (uint16_t)D_PARSE_DIAG_DOMAIN_JSON,                   \
+      cases[n].code   = (uint16_t)(_code),                                    \
+      &cases[n++] )
+#define D_TESTS_TEXT(_case, _name, _text)                                     \
+    ( (_case)->facts[(_case)->count++] =                                      \
+          d_parse_diag_fact_text((_name), (_text),                            \
+                                 (uint32_t)strlen(_text)) )
+#define D_TESTS_NONE(_case, _name)                                            \
+    ( (_case)->facts[(_case)->count++] = d_parse_diag_fact_none(_name) )
+
+    {
+        struct dj_tests_parse_log_case* c;
+
+        (void)D_TESTS_CASE(D_PARSE_JSON_DIAG_EMPTY);
+        c = D_TESTS_CASE(D_PARSE_JSON_DIAG_TRUNCATED);
+        D_TESTS_TEXT(c, "inside", "an array");
+        c = D_TESTS_CASE(D_PARSE_JSON_DIAG_TRUNCATED);
+        D_TESTS_NONE(c, "inside");
+        c = D_TESTS_CASE(D_PARSE_JSON_DIAG_UNEXPECTED);
+        D_TESTS_TEXT(c, "found", "'2'");
+        D_TESTS_TEXT(c, "expected", "',' or ']'");
+        D_TESTS_NONE(c, "why");
+        c = D_TESTS_CASE(D_PARSE_JSON_DIAG_UNEXPECTED);
+        D_TESTS_TEXT(c, "found", "'/'");
+        D_TESTS_TEXT(c, "expected", "a value");
+        D_TESTS_TEXT(c, "why", "JSON has no comments");
+        c = D_TESTS_CASE(D_PARSE_JSON_DIAG_TRAILING);
+        D_TESTS_TEXT(c, "found", "more text");
+        c = D_TESTS_CASE(D_PARSE_JSON_DIAG_LITERAL);
+        D_TESTS_TEXT(c, "word", "True");
+        c = D_TESTS_CASE(D_PARSE_JSON_DIAG_NUMBER);
+        D_TESTS_TEXT(c, "reason", "may not begin with '+'");
+        c = D_TESTS_CASE(D_PARSE_JSON_DIAG_ESCAPE);
+        D_TESTS_TEXT(c, "escape", "\\x");
+        c = D_TESTS_CASE(D_PARSE_JSON_DIAG_CONTROL);
+        D_TESTS_TEXT(c, "code", "0009");
+        (void)D_TESTS_CASE(D_PARSE_JSON_DIAG_UTF8);
+        c = D_TESTS_CASE(D_PARSE_JSON_DIAG_SURROGATE);
+        D_TESTS_TEXT(c, "escape", "\\ud800");
+        c = D_TESTS_CASE(D_PARSE_JSON_DIAG_SURROGATE_REFUSED);
+        D_TESTS_TEXT(c, "escape", "\\udc00");
+        c = D_TESTS_CASE(D_PARSE_JSON_DIAG_TOO_DEEP);
+        c->facts[c->count++] = d_parse_diag_fact_unsigned("limit", 512ul);
+        c = D_TESTS_CASE(D_PARSE_JSON_DIAG_DUPLICATE);
+        D_TESTS_TEXT(c, "name", "a");
+        c = D_TESTS_CASE(D_PARSE_JSON_DIAG_DUPLICATE_REFUSED);
+        D_TESTS_TEXT(c, "name", "a");
+        c = D_TESTS_CASE(D_PARSE_JSON_DIAG_FIRST_NAMED);
+        D_TESTS_TEXT(c, "name", "a");
+        (void)D_TESTS_CASE(D_PARSE_JSON_DIAG_TOO_LARGE);
+        c = D_TESTS_CASE(D_PARSE_JSON_DIAG_STORAGE);
+        D_TESTS_TEXT(c, "what", "nodes");
+    }
+
+#undef D_TESTS_NONE
+#undef D_TESTS_TEXT
+#undef D_TESTS_CASE
+
+    for (size_t i = 0u; i < n; ++i)
+    {
+        ok = d_tests_parse_log_json_case(&cases[i]) && ok;
+    }
+
+    return ok && (n == 19u);
+}
+
+/*
+d_tests_parse_log_json_named_twice
+  A name given twice, as the JSON tree reports it: the warning, and its note
+at the first naming, with the facts the two share.
+*/
+static bool
+d_tests_parse_log_json_named_twice(void)
+{
+    struct dj_parse_diag_sink       sink;
+    struct dj_parse_diag_report     reports[2];
+    const struct dj_parse_diag_fact name[1] =
+    {
+        d_parse_diag_fact_text("name", "a", 1u)
+    };
+
+    if (!d_tests_parse_log_reset())
+    {
+        return false;
+    }
+
+    d_parse_diag_sink_init(&sink, NULL, 0u, NULL, 0u);
+
+    if (d_parse_log_attach(&sink) != 1)
+    {
+        return false;
+    }
+
+    memset(reports, 0, sizeof(reports));
+    reports[0].severity   = (uint8_t)D_PARSE_SEVERITY_WARNING;
+    reports[0].domain     = (uint16_t)D_PARSE_DIAG_DOMAIN_JSON;
+    reports[0].code       = (uint16_t)D_PARSE_JSON_DIAG_DUPLICATE;
+    reports[0].span       = d_parse_span_located(0u, 13u, 3u, 1u, 14u);
+    reports[0].pattern    = d_log_code_parse_json_duplicate.text;
+    reports[0].facts      = name;
+    reports[0].fact_count = 1u;
+    reports[1]            = reports[0];
+    reports[1].severity   = (uint8_t)D_PARSE_SEVERITY_NOTE;
+    reports[1].flags      = (uint8_t)D_PARSE_DIAG_FLAG_CONTINUATION;
+    reports[1].code       = (uint16_t)D_PARSE_JSON_DIAG_FIRST_NAMED;
+    reports[1].span       = d_parse_span_located(0u, 1u, 3u, 1u, 2u);
+    reports[1].pattern    = d_log_code_parse_json_first_named.text;
+
+    return ( (d_parse_diag_report(&sink, reports, 2u) == 0) &&
+             d_tests_parse_log_wrote(
+                 D_TESTS_PARSE_LOG_AT "notice parse.json.duplicate: 'a' "
+                 "names a second member of one object; both are kept "
+                 "offset=13 length=3 line=1 column=14 name=a "
+                 "notes.0.text=\"'a' named its first member here\" "
+                 "notes.0.offset=1 notes.0.length=3 notes.0.line=1 "
+                 "notes.0.column=2\n") );
+}
+
+#endif  // D_TESTS_PARSE_LOG_LINES
+
+/*
+d_tests_parse_log_json
+  parse.json's table, the JSON reader's codes, in the log.
+  Tests the following:
+  - its templates compile against their facts; it is named "parse.json",
+    with seventeen codes, and registered with the other two
+  - the JSON domain's diagnostics find its rows, and none past its end
+  - for each row, with each wording, the log's body is the sink's text
+  - a name given twice: one record, at the warning's grade, its note at
+    the first naming as the level "notes"
+*/
+bool
+d_tests_parse_log_json(void)
+{
+    const struct dj_log_code*        bad = NULL;
+    struct dj_ostream_template_error error;
+
+    memset(&error, 0, sizeof(error));
+
+    D_TEST_REQUIRE(d_log_module_check(&d_log_module_parse_json, &bad,
+                                      &error) == D_OSTREAM_TEMPLATE_OK);
+    D_TEST_REQUIRE(strcmp(d_log_module_parse_json.name, "parse.json") == 0);
+    D_TEST_REQUIRE(d_log_module_parse_json.count == 17u);
+    D_TEST_REQUIRE(d_parse_log_add() == 0);
+    D_TEST_REQUIRE(d_log_code_find("parse.json", 10u, 12) ==
+                   &d_log_code_parse_json_duplicate);
+    D_TEST_REQUIRE(d_parse_log_code(D_PARSE_DIAG_DOMAIN_JSON,
+                                    D_PARSE_JSON_DIAG_DUPLICATE) ==
+                   &d_log_code_parse_json_duplicate);
+    D_TEST_REQUIRE(d_parse_log_code(D_PARSE_DIAG_DOMAIN_JSON,
+                                    D_PARSE_JSON_DIAG_STORAGE) ==
+                   &d_log_code_parse_json_storage);
+    D_TEST_REQUIRE(d_parse_log_code(D_PARSE_DIAG_DOMAIN_JSON, 17u) == NULL);
+
+#if (D_TESTS_PARSE_LOG_LINES == 1)
+    D_TEST_REQUIRE(d_tests_parse_log_json_rows());
+    D_TEST_REQUIRE(d_tests_parse_log_json_named_twice());
+#endif  // D_TESTS_PARSE_LOG_LINES
+
+    return true;
+}
+
 #else
 
 
@@ -751,6 +983,12 @@ d_tests_parse_log_agree(void)
 
 bool
 d_tests_parse_log_switch(void)
+{
+    D_TEST_SKIP(D_TESTS_PARSE_LOG_WITHOUT);
+}
+
+bool
+d_tests_parse_log_json(void)
 {
     D_TEST_SKIP(D_TESTS_PARSE_LOG_WITHOUT);
 }
