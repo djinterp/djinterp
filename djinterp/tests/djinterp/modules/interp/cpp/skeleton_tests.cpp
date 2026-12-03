@@ -3,20 +3,21 @@
 *
 * The suite of the interpreter's skeleton, declared in skeleton_tests.hpp.
 *   Each reading case is a text and the term it reads as, written as an
-* s-expression (script::sexpr); each refusal a text and the place of its
-* first error. The running cases use a table of small commands: `echo`
-* gives its words as text, `upper` its input upper-cased, `count` its
-* input's length, `no` comes to status 1, `fail` to trouble, `throws`
-* throws, and `seen` notes that it ran, so that a case can say which stages
-* a pipeline ran, and which operands a predicate did. `quiet` and `nope`
-* come to nothing, status 0 and 1, a status alone; `pair` and `reals` to
-* lists, `rec` and `cer` to records, alike by the language's rule.
+* s-expression (script::sexpr), compared as text by DTest's text check
+* (check_text), which notes where two texts part; each refusal a text and the
+* place of its first error. The running cases use a table of small commands:
+* `echo` gives its words as text, `upper` its input upper-cased, `count` its
+* input's length, `no` comes to status 1, `fail` to trouble, `throws` throws,
+* and `seen` notes that it ran, so that a case can say which stages a pipeline
+* ran, and which operands a predicate did. `quiet` and `nope` come to nothing,
+* status 0 and 1, a status alone; `pair` and `reals` to lists, `rec` and `cer`
+* to records, alike by the language's rule.
 *
 *
 * path:      /tests/djinterp/modules/interp/cpp/skeleton_tests.cpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 #include "./skeleton_tests.hpp"  // corresponding header
 
@@ -32,6 +33,7 @@
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "../../../../../inc/djinterp/modules/interp/cpp/evaluate.hpp"  // the fold
 #include "../../../../../inc/djinterp/modules/interp/cpp/language.hpp"  // the reader
+#include "../../../../../inc/djinterp/modules/test/cpp/test_text.hpp"  // check_text
 
 using djinterp::interp::commands;
 using djinterp::interp::outcome;
@@ -53,8 +55,8 @@ struct read_case
 
 /*
 reads_as
-  Whether each case reads, without an error, as its term; each that does not
-said with what it read as.
+  Whether each case reads, without an error, as its term: the term checked
+as text, named by the case's text; an error said with its message.
 */
 static bool
 reads_as(
@@ -67,19 +69,18 @@ reads_as(
     for (std::size_t i = 0u; i < _count; ++i)
     {
         const script read = djinterp::interp::parse_line(_cases[i].text);
-        const bool   same = ( (read.ok()) &&
-                              (read.sexpr() == _cases[i].term) );
 
-        if (!same)
+        if ( (!read.ok()) &&
+             (!read.errors().empty()) )
         {
-            D_TEST_NOTE("'%s' read as '%s' (%s)", _cases[i].text,
-                        read.sexpr().c_str(),
-                        (read.errors().empty())
-                        ? "no error"
-                        : read.errors().front().message.c_str());
+            D_TEST_NOTE("'%s' read with an error: %s", _cases[i].text,
+                        read.errors().front().message.c_str());
         }
 
-        held = (D_TEST_EXPECT(same)) && (held);
+        held = (D_TEST_EXPECT(read.ok())) && (held);
+        held = (djinterp::test::check_text(_cases[i].text,
+                                           read.sexpr(),
+                                           _cases[i].term)) && (held);
     }
 
     return held;
@@ -421,14 +422,20 @@ bool d_tests_interp_read_argv()
     bool         held  = true;
 
     held = (D_TEST_EXPECT( (words.ok()) &&
-                           (words.sexpr() == line.sexpr()) &&
-                           (words.text() == "ls -l | grep x ; echo done") &&
                            (words.tokens().size() == 8u) &&
                            (words.tokens()[3].offset == 8u) &&
                            (words.tokens()[3].length == 4u) )) && (held);
-    held = (D_TEST_EXPECT( (split.ok()) &&
-                           (split.sexpr() == "cmd(echo, a;b, |x, a b)") )) &&
+    held = (djinterp::test::check_text("words: the line's term",
+                                       words.sexpr(),
+                                       line.sexpr())) && (held);
+    held = (djinterp::test::check_text("words: the text",
+                                       words.text(),
+                                       "ls -l | grep x ; echo done")) &&
            (held);
+    held = (D_TEST_EXPECT(split.ok())) && (held);
+    held = (djinterp::test::check_text("words: each one token",
+                                       split.sexpr(),
+                                       "cmd(echo, a;b, |x, a b)")) && (held);
     held = (D_TEST_EXPECT( (!whole.ok()) &&
                            (!whole.errors().empty()) )) && (held);
 
@@ -454,16 +461,31 @@ bool d_tests_interp_values()
                                             { "n", value() } });
     bool        held   = true;
 
-    held = (D_TEST_EXPECT( (value().kind() == value::nothing) &&
-                           (value().show() == "nothing") &&
-                           (value::of_truth(false).show() == "false") &&
-                           (value::of_integer(-3).show() == "-3") &&
-                           (value::of_real(2.5).show() == "2.5") &&
-                           (value::of_text("t").show() == "\"t\"") &&
-                           (value::of_bytes("abc").show() == "bytes(3)") &&
-                           (list.show() == "[1, \"a\"]") &&
-                           (fields.show() == "{k: true, n: nothing}") )) &&
-           (held);
+    held = (D_TEST_EXPECT(value().kind() == value::nothing)) && (held);
+    held = (djinterp::test::check_text("shown: nothing",
+                                       value().show(),
+                                       "nothing")) && (held);
+    held = (djinterp::test::check_text("shown: a truth",
+                                       value::of_truth(false).show(),
+                                       "false")) && (held);
+    held = (djinterp::test::check_text("shown: an integer",
+                                       value::of_integer(-3).show(),
+                                       "-3")) && (held);
+    held = (djinterp::test::check_text("shown: a real",
+                                       value::of_real(2.5).show(),
+                                       "2.5")) && (held);
+    held = (djinterp::test::check_text("shown: a text",
+                                       value::of_text("t").show(),
+                                       "\"t\"")) && (held);
+    held = (djinterp::test::check_text("shown: bytes",
+                                       value::of_bytes("abc").show(),
+                                       "bytes(3)")) && (held);
+    held = (djinterp::test::check_text("shown: a list",
+                                       list.show(),
+                                       "[1, \"a\"]")) && (held);
+    held = (djinterp::test::check_text("shown: a record",
+                                       fields.show(),
+                                       "{k: true, n: nothing}")) && (held);
     held = (D_TEST_EXPECT( (value::of_integer(1) == value::of_integer(1)) &&
                            (value::of_integer(1) != value::of_real(1.0)) &&
                            (value::of_integer(1) != value::of_text("1")) &&
@@ -557,19 +579,26 @@ bool d_tests_interp_run_trouble()
                djinterp::interp::parse_line("echo x | fail | seen z"),
                table_of);
     held = (D_TEST_EXPECT( (out.status == 2) &&
-                           (out.message == "fail: failed") &&
                            (out.offset == 9u) &&
                            (out.length == 4u) )) && (held);
+    held = (djinterp::test::check_text("trouble: a stage's",
+                                       out.message,
+                                       "fail: failed")) && (held);
     out  = djinterp::interp::evaluate(
                djinterp::interp::parse_line("echo | nosuch a"), table_of);
     held = (D_TEST_EXPECT( (out.status == 2) &&
-                           (out.message == "no command is named 'nosuch'") &&
                            (out.offset == 7u) &&
                            (out.length == 8u) )) && (held);
+    held = (djinterp::test::check_text("trouble: no such command",
+                                       out.message,
+                                       "no command is named 'nosuch'")) &&
+           (held);
     out  = djinterp::interp::evaluate(
                djinterp::interp::parse_line("throws now"), table_of);
-    held = (D_TEST_EXPECT( (out.status == 2) &&
-                           (out.message == "throws: boom") )) && (held);
+    held = (D_TEST_EXPECT(out.status == 2)) && (held);
+    held = (djinterp::test::check_text("trouble: a command that throws",
+                                       out.message,
+                                       "throws: boom")) && (held);
     out  = djinterp::interp::evaluate(djinterp::interp::parse_line("a |"),
                                       table_of);
     held = (D_TEST_EXPECT( (out.status == 2) &&
