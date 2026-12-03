@@ -8,6 +8,11 @@
 # memory functions string_fn calls (ruled 2026.11.17), and dstdlib, the
 # environment's portable form (ruled 2026.11.22). Their atomic and mutex
 # kinds are djinterp_c_sync's (sync.cmake).
+#   dtime, string_fn with its memory functions, and dstdlib, the portable
+# forms of the C runtime's calls, are listed once, in
+# runtime_forms_sources.cmake, which a project outside the tree's build
+# that makes them itself includes alone (the command-line kit's programs:
+# ruled 2026.12.02).
 #   It holds memory's four units, arena and pool among them, so that no leaf
 # compiles its own. Memory's layout knobs are set here for the whole build,
 # PUBLIC: every unit that links the runtime lays memory's types out as the
@@ -18,6 +23,8 @@
 # itself, as the parse log's does; one that defines a knob that moves no
 # field, as ostream_format_null's does, may compile memory's source again.
 # =============================================================================
+
+include("${CMAKE_CURRENT_LIST_DIR}/runtime_forms_sources.cmake")
 
 add_library(djinterp_c_runtime STATIC
     # env moved from core/env/ to the top of the tree; its archive and
@@ -49,14 +56,11 @@ add_library(djinterp_c_runtime STATIC
     # file tree's nodes call: here, so that no leaf compiles them itself
     "${DJINTERP_SRC_ROOT}/djinterp/c/memory/arena.c"
     "${DJINTERP_SRC_ROOT}/djinterp/c/memory/pool.c"
-    # the language root's time and string functions, and the memory
-    # functions the string functions call (d_memcpy)
-    "${DJINTERP_SRC_ROOT}/djinterp/c/dtime.c"
-    "${DJINTERP_SRC_ROOT}/djinterp/c/string_fn.c"
-    # the environment, read and set the same on every platform (dstdlib.h),
-    # which any unit may need in place of getenv
-    "${DJINTERP_SRC_ROOT}/djinterp/c/dstdlib.c"
-    "${DJINTERP_SRC_ROOT}/djinterp/c/memory/dmemory.c"
+    # the portable forms of the C runtime's calls: the language root's time
+    # and string functions, the memory functions the string functions call
+    # (d_memcpy), and the environment, read and set the same on every
+    # platform (dstdlib.h), which any unit may need in place of getenv
+    ${DJINTERP_C_RUNTIME_FORMS_SOURCES}
     # the counter and the timer, plain and event kinds: libc only
     "${DJINTERP_SRC_ROOT}/djinterp/c/util/counter/counter.c"
     "${DJINTERP_SRC_ROOT}/djinterp/c/util/counter/counter_event.c"

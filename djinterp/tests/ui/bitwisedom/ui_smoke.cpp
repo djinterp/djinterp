@@ -57,11 +57,11 @@
 * path:      /tests/ui/bitwisedom/ui_smoke.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.13
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 // std
 #include <cmath>    // std::fabs
-#include <cstdio>   // std::printf, std::remove, std::fopen
+#include <cstdio>   // std::printf, std::remove
 #include <string>   // std::string
 #include <vector>   // std::vector
 // imgui
@@ -76,7 +76,7 @@
 #include "../../../inc/ui/bitwisedom/theme.hpp"     // ink_on, legible,
                                                     // mono_font
 #include <djinterp/tools/bitwisedom/examples.hpp>  // example_names
-#include <djinterp/tools/bitwisedom/persist.hpp>   // read_file
+#include <djinterp/tools/bitwisedom/persist.hpp>   // read_file, write_file
 // the attachment
 #include "../../djinterp/tools/bitwisedom/attachment.inc"
 
@@ -1163,16 +1163,14 @@ void code_in_and_out(
         frames(_window, 2);
     }
 
-    // a header dropped on the window
+    // a header dropped on the window, written as the model writes a file
     const char* const header = "ui_smoke_dropped.h";
-    std::FILE*        out    = std::fopen(header, "wb");
+    std::string       failed;
 
-    if (out != nullptr)
-    {
-        std::fputs("#define DROPPED_A 0x10u\n"
-                   "#define DROPPED_B (DROPPED_A << 1)\n", out);
-        std::fclose(out);
-    }
+    (void)bitwisedom::write_file(header,
+                                 "#define DROPPED_A 0x10u\n"
+                                 "#define DROPPED_B (DROPPED_A << 1)\n",
+                                 failed);
 
     post(_window, "file.drop", std::string(header));
     frames(_window, 2);

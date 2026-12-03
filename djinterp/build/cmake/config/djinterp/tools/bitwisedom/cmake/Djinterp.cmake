@@ -10,10 +10,14 @@
 #     djinterp::lex       the C/C++ scanner and literal decoder, compiled as
 #                         C at djinterp's C99 floor: bitwisedom reads macro
 #                         bodies, imported headers and environments with it
-#     djinterp::cli       the command-line kit, with the argument parser and
-#                         filesys under it, compiled as C at the same floor
+#     djinterp::cli       the command-line kit, with the argument parser,
+#                         filesys and the runtime's portable forms under
+#                         it, compiled as C at the same floor
 #                         (build/cmake/config/djinterp/tools/cli/DjinterpCli.cmake,
 #                         which also gives d_cli_add_plugin to build/cmake/config/ui)
+#     djinterp::cli_forms the runtime's portable forms of the C runtime's
+#                         calls alone (d_localtime, d_strerror_r), which
+#                         the model and the window link
 #
 #   The include directory is a SYSTEM one: djinterp is a dependency, and its
 # headers are not this project's to hold to the style guide's whole
@@ -28,7 +32,7 @@
 # path:      /build/cmake/config/djinterp/tools/bitwisedom/cmake/Djinterp.cmake
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-#                                                            revised: 2026.10.24
+#                                                            revised: 2026.12.02
 #*******************************************************************************
 include_guard(GLOBAL)
 

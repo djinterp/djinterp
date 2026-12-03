@@ -9,24 +9,15 @@
 # failed to link when ostream_file.c first called file_desc and file_io.
 #   Its own suites compile its units themselves, at each level of C they
 # test, and so link nothing of it.
+#   Its units are listed once, in filesys_sources.cmake, which a project
+# outside the tree's build that makes filesys itself includes alone (the
+# command-line kit's programs: ruled 2026.12.02).
 # =============================================================================
+
+include("${CMAKE_CURRENT_LIST_DIR}/filesys_sources.cmake")
 
 djinterp_add_library(djinterp_c_filesys
     SOURCES
-        "${DJINTERP_SRC_ROOT}/djinterp/c/filesys/file_common.c"
-        "${DJINTERP_SRC_ROOT}/djinterp/c/filesys/file_desc.c"
-        "${DJINTERP_SRC_ROOT}/djinterp/c/filesys/file_dir.c"
-        "${DJINTERP_SRC_ROOT}/djinterp/c/filesys/file_io.c"
-        "${DJINTERP_SRC_ROOT}/djinterp/c/filesys/file_link.c"
-        "${DJINTERP_SRC_ROOT}/djinterp/c/filesys/file_lock.c"
-        "${DJINTERP_SRC_ROOT}/djinterp/c/filesys/file_open.c"
-        "${DJINTERP_SRC_ROOT}/djinterp/c/filesys/file_ops.c"
-        "${DJINTERP_SRC_ROOT}/djinterp/c/filesys/file_path.c"
-        "${DJINTERP_SRC_ROOT}/djinterp/c/filesys/file_pipe.c"
-        "${DJINTERP_SRC_ROOT}/djinterp/c/filesys/file_seek.c"
-        "${DJINTERP_SRC_ROOT}/djinterp/c/filesys/file_space.c"
-        "${DJINTERP_SRC_ROOT}/djinterp/c/filesys/file_stat.c"
-        "${DJINTERP_SRC_ROOT}/djinterp/c/filesys/file_sync.c"
-        "${DJINTERP_SRC_ROOT}/djinterp/c/filesys/file_temp.c"
+        ${DJINTERP_C_FILESYS_SOURCES}
     LINKS
         djinterp_c_runtime)

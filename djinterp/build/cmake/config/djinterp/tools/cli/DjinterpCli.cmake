@@ -7,11 +7,16 @@
 #     djinterp::arg_parser   the argument parser: its C sources as C99, the
 #                            sinks it writes through, and re_std's one C
 #                            source
-#     djinterp::cli          the kit: its C sources as C99, and filesys, which
-#                            reads and writes its files; it links
-#                            djinterp::arg_parser and the dynamic loader
+#     djinterp::cli          the kit: its C sources and the option core as
+#                            C99; it links djinterp::arg_parser, the two
+#                            below and the dynamic loader
+#     djinterp::cli_filesys  filesys, which reads and writes the kit's files
+#     djinterp::cli_forms    the runtime's portable forms of the C runtime's
+#                            calls (d_getenv_copy, d_strerror_r,
+#                            d_localtime), which a program made on the kit
+#                            may link alone
 #
-# both static by default, position-independent so that a module can link
+# all static by default, position-independent so that a module can link
 # them, with `inc/` on their consumers' include path as a system directory
 # - a dependency's headers are not judged by its consumers' warnings - and,
 # under cl, /Zc:preprocessor for them and for every unit that includes the
@@ -23,7 +28,15 @@
 # the plugin interface; SHARED_CORE makes the two one shared library, the
 # core, which the program and its modules both link - one copy, and a
 # program that is no longer one file. There is no run-time choice: linking
-# is fixed when the program is built. And the
+# is fixed when the program is built.
+#   djinterp::cli_filesys and djinterp::cli_forms are the tree's own
+# libraries, djinterp_c_filesys and djinterp_c_runtime, where the tree's
+# build has made them, so a program it makes holds one copy of each; in
+# every other build they are made at the kit's floor from the lists their
+# own libraries keep, filesys_sources.cmake and runtime_forms_sources.cmake
+# (ruled 2026.12.02). DJINTERP_CLI_OWN_LIBRARIES, a cache option off by
+# default, makes them from the lists even in the tree's build. A shared core
+# holds both, compiled from the lists. And the
 # function
 #
 #     d_cli_add_plugin(<target> SOURCES <source>...)
@@ -50,13 +63,13 @@
 # defaults to the tree this file is in. A project that has made the two
 # libraries its own way - the kit's tests build them in testing mode -
 # defines djinterp::arg_parser and djinterp::cli first, from the lists
-# DjinterpCliSources.cmake gives, and this file then makes neither and
-# gives d_cli_add_plugin alone.
+# DjinterpCliSources.cmake gives, and this file then makes none of the
+# libraries and gives d_cli_add_plugin alone.
 #
 # path:      /build/cmake/config/djinterp/tools/cli/DjinterpCli.cmake
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-#                                                            revised: 2026.11.21
+#                                                            revised: 2026.12.02
 #*******************************************************************************
 include_guard(GLOBAL)
 
@@ -111,8 +124,9 @@ endif()
 #-------------------------------------------------------------------------------
 # the sources
 #-------------------------------------------------------------------------------
-# DJINTERP_ARG_PARSER_SOURCES and DJINTERP_CLI_SOURCES, which a test build
-# that compiles them its own way includes alone
+# DJINTERP_ARG_PARSER_SOURCES, DJINTERP_CLI_SOURCES, filesys's and the
+# forms' lists, and djinterp_cli_support, which a test build that compiles
+# them its own way includes alone
 include("${CMAKE_CURRENT_LIST_DIR}/DjinterpCliSources.cmake")
 
 # the script a test of a run runs, kept as a global property: a project may
@@ -164,14 +178,19 @@ if( (DJINTERP_CLI_LINKAGE STREQUAL "SHARED_CORE") AND
     # parser's and the kit's functions carry their export marks,
     # D_ARG_PARSER_API and D_CLI_API, exported where the core is built and
     # imported where it is linked. The core also holds the option core,
-    # filesys and the sinks, which carry no marks yet, so every function
-    # stays exported - on Windows by CMake's list of them - until each
-    # library in the core has its own
+    # filesys, the runtime's forms and the sinks, which carry no marks yet,
+    # so every function stays exported - on Windows by CMake's list of
+    # them - until each library in the core has its own. filesys and the
+    # forms are compiled from their lists, whatever the build has made
     add_library(djinterp_cli SHARED
         ${DJINTERP_ARG_PARSER_SOURCES}
-        ${DJINTERP_CLI_SOURCES})
+        ${DJINTERP_CLI_SOURCES}
+        ${DJINTERP_C_FILESYS_SOURCES}
+        ${DJINTERP_C_RUNTIME_FORMS_SOURCES})
     add_library(djinterp::cli ALIAS djinterp_cli)
     add_library(djinterp::arg_parser ALIAS djinterp_cli)
+    add_library(djinterp::cli_filesys ALIAS djinterp_cli)
+    add_library(djinterp::cli_forms ALIAS djinterp_cli)
     djinterp_cli_c_target(djinterp_cli)
 
     set_target_properties(djinterp_cli PROPERTIES
@@ -192,6 +211,19 @@ if(NOT TARGET djinterp::arg_parser)
 endif()
 
 if(NOT TARGET djinterp::cli)
+    # filesys and the forms: the tree's, or made here at the kit's floor
+    djinterp_cli_support(djinterp_cli
+                         _djinterp_cli_filesys
+                         _djinterp_cli_forms
+                         _djinterp_cli_made)
+
+    foreach(_djinterp_cli_library IN LISTS _djinterp_cli_made)
+        djinterp_cli_c_target(${_djinterp_cli_library})
+    endforeach()
+
+    add_library(djinterp::cli_filesys ALIAS ${_djinterp_cli_filesys})
+    add_library(djinterp::cli_forms ALIAS ${_djinterp_cli_forms})
+
     add_library(djinterp_cli STATIC ${DJINTERP_CLI_SOURCES})
     add_library(djinterp::cli ALIAS djinterp_cli)
     djinterp_cli_c_target(djinterp_cli)
@@ -199,6 +231,8 @@ if(NOT TARGET djinterp::cli)
     # the loader of the modules, where the platform keeps it apart
     target_link_libraries(djinterp_cli PUBLIC
         djinterp::arg_parser
+        djinterp::cli_filesys
+        djinterp::cli_forms
         ${CMAKE_DL_LIBS})
 endif()
 

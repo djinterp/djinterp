@@ -7,11 +7,11 @@
 # what the window is built on.
 #   The build is vparse's shape: the repository's root is a cache variable
 # (cmake/ProjectRoots.cmake), djinterp is consumed as headers, its C/C++
-# lexer and its command-line kit, compiled as C (cmake/Djinterp.cmake), and
-# this project's own sources are held to the style guide's whole baseline
-# (cmake/CompilerSetup.cmake). Each configure marks the sources that changed
-# since the last one to compile again, whatever their times say
-# (cmake/Freshness.cmake). Targets:
+# lexer, its command-line kit and the runtime's portable forms, compiled as
+# C (cmake/Djinterp.cmake), and this project's own sources are held to the
+# style guide's whole baseline (cmake/CompilerSetup.cmake). Each configure
+# marks the sources that changed since the last one to compile again,
+# whatever their times say (cmake/Freshness.cmake). Targets:
 #
 #     bitwisedom::core   the model - sheets, resolution, operations, the C/C++
 #                       generator and its self-tests, the C environment and
@@ -30,7 +30,7 @@
 # path:      /build/cmake/config/djinterp/tools/bitwisedom/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-#                                                            revised: 2026.11.09
+#                                                            revised: 2026.12.02
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.21)
 
@@ -107,13 +107,17 @@ include("${CMAKE_CURRENT_LIST_DIR}/cmake/EmbedExamples.cmake")
 bitwisedom_embed_examples("${BITWISEDOM_EXAMPLES_DIR}/large")
 
 # bitwisedom_add_core(<name> <c++ level>)
-#   The model, as a static library at one level.
+#   The model, as a static library at one level. It links the runtime's
+# portable forms, through which it asks the C runtime what MSVC refuses.
 function(bitwisedom_add_core _name _level)
     add_library(${_name} STATIC ${BITWISEDOM_CORE_SOURCES})
     bitwisedom_output(${_name})
     target_include_directories(${_name} PUBLIC "${BITWISEDOM_ROOT}/inc")
     target_include_directories(${_name} PRIVATE "${BITWISEDOM_GENERATED_DIR}")
-    target_link_libraries(${_name} PUBLIC djinterp::headers djinterp::lex)
+    target_link_libraries(${_name} PUBLIC
+        djinterp::headers
+        djinterp::lex
+        djinterp::cli_forms)
     target_compile_definitions(${_name} PUBLIC
         "BITWISEDOM_VERSION=\"${BITWISEDOM_VERSION}\"")
     bitwisedom_apply_compiler_defaults(${_name} OWN CXX_STANDARD ${_level})

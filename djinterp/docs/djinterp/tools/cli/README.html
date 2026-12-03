@@ -640,7 +640,7 @@ guarded, is the usual way to be sure.</p>
 <code>djinterp::arg_parser</code> and <code>djinterp::cli</code>, static
 and position-independent, and the function that makes a module:</p>
 <div class="sourceCode" id="cb5"><pre
-class="sourceCode cmake"><code class="sourceCode cmake"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">include</span>(&lt;djinterp root&gt;/build/cmake/djinterp/parse/cli/DjinterpCli.cmake)</span>
+class="sourceCode cmake"><code class="sourceCode cmake"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">include</span>(&lt;djinterp root&gt;/build/cmake/config/djinterp/tools/cli/DjinterpCli.cmake)</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="kw">add_executable</span>(<span class="bn">hello</span> main.cpp)</span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="kw">target_link_libraries</span>(<span class="bn">hello</span> <span class="ot">PRIVATE</span> <span class="bn">djinterp::cli</span>)</span>
@@ -657,12 +657,29 @@ into each module, so a module needs nothing beside it;
 and its modules share, each module then holding only its own code. Under
 cl the kit's libraries carry <code>/Zc:preprocessor</code>, which
 djinterp's headers need, to everything that links them (cli b).</p>
+<p><code>djinterp::cli</code> links two more libraries, which a program
+on the kit may also link alone: <code>djinterp::cli_filesys</code>,
+filesys, which reads and writes the kit's files, and
+<code>djinterp::cli_forms</code>, the runtime's portable forms of the C
+runtime's calls that MSVC refuses (<code>d_getenv_copy</code>,
+<code>d_strerror_r</code>, <code>d_localtime</code> and their kin). Where
+the tree's own build has made <code>djinterp_c_filesys</code> and
+<code>djinterp_c_runtime</code>, they are those, so a program it makes
+holds one copy of each; in every other build the module makes them at
+the kit's floor, from the lists their own libraries keep,
+<code>build/cmake/djinterp/filesys_sources.cmake</code> and
+<code>runtime_forms_sources.cmake</code>, so a unit either gains reaches
+every program. <code>DJINTERP_CLI_OWN_LIBRARIES</code>, a cache option
+off by default, makes them from the lists in the tree's build too. A
+shared core holds both.</p>
 <p>Without CMake, compile <code>DJINTERP_ARG_PARSER_SOURCES</code> and
-<code>DJINTERP_CLI_SOURCES</code> - listed in
-<code>build/cmake/djinterp/parse/cli/DjinterpCliSources.cmake</code> -
-as C99, with <code>inc/</code> on the include path, and link the dynamic
-loader where the platform keeps it apart (<code>-ldl</code> on older
-Linux).</p>
+<code>DJINTERP_CLI_SOURCES</code>, listed in
+<code>build/cmake/config/djinterp/tools/cli/DjinterpCliSources.cmake</code>,
+and <code>DJINTERP_C_FILESYS_SOURCES</code> and
+<code>DJINTERP_C_RUNTIME_FORMS_SOURCES</code>, listed in the two files
+above, as C99, with <code>inc/</code> on the include path, and link the
+dynamic loader where the platform keeps it apart (<code>-ldl</code> on
+older Linux).</p>
 <hr />
 <h2 id="knobs">Knobs</h2>
 <p><code>config/parse/cli/cfg_cli.h</code>; each is

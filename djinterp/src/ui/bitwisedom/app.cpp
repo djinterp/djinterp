@@ -20,7 +20,7 @@
 * path:      /src/ui/bitwisedom/app.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 #include "../../../inc/ui/bitwisedom/app.hpp"  // corresponding header
 
@@ -33,7 +33,7 @@
 #include <cmath>         // std::isfinite
 #include <cstdlib>       // std::getenv, std::strtod, std::strtof
 #include <cstring>       // std::strcmp, std::strlen, std::strncmp
-#include <ctime>         // std::time, std::localtime
+#include <ctime>         // std::time, std::strftime, std::tm
 #include <filesystem>    // std::filesystem::create_directories
 #include <functional>    // std::function
 #include <map>           // std::map
@@ -55,6 +55,7 @@
 // uxoxo
 #include <uxoxo/realize.hpp>  // realize
 // bitwisedom
+#include <djinterp/c/dtime.h>                     // d_localtime
 #include <djinterp/tools/bitwisedom/cimport.hpp>   // import_code, merge_rows
 #include <djinterp/tools/bitwisedom/expr.hpp>      // parse_expression, print_c
 #include <djinterp/tools/bitwisedom/examples.hpp>  // make_example
@@ -81,11 +82,13 @@ using uxoxo::event;
 using uxoxo::option_set;
 
 // today
-//   the local date, as the generator's banner wants it.
+//   the local date, as the generator's banner wants it, through dtime's
+// d_localtime.
 std::string today()
 {
     const std::time_t now   = std::time(nullptr);
-    const std::tm*    local = std::localtime(&now);
+    std::tm           held  = std::tm();
+    const std::tm*    local = d_localtime(&now, &held);
 
     if (local == nullptr)
     {
@@ -4905,7 +4908,8 @@ void app::note_action(
                                                   : std::string();
     const std::string  sheet = path.substr(path.find_last_of("/\\") + 1);
     const std::time_t  now   = std::time(nullptr);
-    const std::tm*     local = std::localtime(&now);
+    std::tm            held  = std::tm();
+    const std::tm*     local = d_localtime(&now, &held);
     char               when[16] = "";
 
     if (local != nullptr)

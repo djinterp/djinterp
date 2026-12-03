@@ -13,7 +13,7 @@
 * path:      /src/djinterp/tools/bitwisedom/persist.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.13
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 #include <djinterp/tools/bitwisedom/persist.hpp>  // corresponding header
 
@@ -24,13 +24,13 @@
 #include <cerrno>            // errno
 #include <cmath>             // std::fabs
 #include <cstddef>           // std::size_t
-#include <cstring>           // std::strerror
 #include <filesystem>        // std::filesystem::path
 #include <fstream>           // std::ifstream, std::ofstream
 #include <initializer_list>  // std::initializer_list
 #include <iterator>          // std::istreambuf_iterator
 #include <utility>           // std::move
 // bitwisedom
+#include <djinterp/c/string_fn.h>              // d_strerror_r
 #include <djinterp/tools/bitwisedom/json.hpp>  // json_value, parse_json
 
 
@@ -948,7 +948,8 @@ std::filesystem::path file_path(
 file_problem
   What could not be done with a file, in the commands' words (the kit's
 d_cli_file_error): `cannot DOING 'PATH': REASON`, REASON the system's words
-for `_errnum`, left out when the system gave none.
+for `_errnum` through string_fn's d_strerror_r, as the kit has them, left
+out when the system gave none.
 */
 std::string file_problem(
     const char*        _doing,
@@ -961,10 +962,15 @@ std::string file_problem(
 
     if (_errnum != 0)
     {
-        const char* const reason = std::strerror(_errnum);
+        // left as it is where the system's words do not fit
+        char reason[256] = "unknown error";
+
+        (void)d_strerror_r(_errnum,
+                           reason,
+                           sizeof(reason));
 
         problem += ": ";
-        problem += (reason != nullptr) ? reason : "unknown error";
+        problem += reason;
     }
 
     return problem;

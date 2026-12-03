@@ -151,23 +151,49 @@ if ! command -v "${CXX}" >/dev/null 2>&1; then
     cxx_found=0
 fi
 
+# list_units
+#   function: appends to the array named first the units the list file of
+# the tree's build named second gives: each quoted "${...}/djinterp/....c"
+# line of it, as a path under the tree. A loop, not mapfile, for the bash
+# macOS has.
+list_units() {
+    local unit
+
+    while IFS= read -r unit; do
+        eval "$1+=( \"\${unit}\" )"
+    done < <(sed -n 's#^ *"\${[A-Za-z_]*}/\(djinterp/[^"]*\.c\)".*#\1#p' "$2")
+}
+
+# filesys and the runtime's portable forms of the C runtime's calls, from
+# the lists their own libraries keep, which the kit's CMake reads too
+LISTS="${ROOT}/build/cmake/djinterp"
+FILESYS=()
+FORMS=()
+list_units FILESYS "${LISTS}/filesys_sources.cmake"
+list_units FORMS "${LISTS}/runtime_forms_sources.cmake"
+
+if (( ${#FILESYS[@]} == 0 )) || (( ${#FORMS[@]} == 0 )); then
+    echo "run_cli_tests.sh: no units read from filesys's or the forms' list" >&2
+    exit 2
+fi
+
+FILESYS=( "${FILESYS[@]/#/${ROOT}/src/}" )
+FORMS=( "${FORMS[@]/#/${ROOT}/src/}" )
+
 # the parser's sources, the sinks it writes through, re_std's one C source;
-# the kit's; the option core its settings are kept in, and the runtime's
-# portable forms of the C runtime's calls, as DjinterpCliSources.cmake lists
-# them; and filesys
+# the kit's; the option core its settings are kept in, as
+# DjinterpCliSources.cmake lists them; and filesys and the forms
 LIB_SOURCES=( "${ROOT}"/src/djinterp/modules/parse/c/cli/arg_parser/*.c
               "${ROOT}/src/djinterp/c/util/sink_common.c"
               "${ROOT}/src/re_std/c/cstdint/dstdint.c"
               "${ROOT}"/src/djinterp/tools/cli/c/*.c
-              "${ROOT}/src/djinterp/c/dstdlib.c"
-              "${ROOT}/src/djinterp/c/string_fn.c"
-              "${ROOT}/src/djinterp/c/memory/dmemory.c"
               "${ROOT}/src/djinterp/c/option/option_common.c"
               "${ROOT}/src/djinterp/c/option/option_env.c"
               "${ROOT}/src/djinterp/c/option/option_env_registry.c"
               "${ROOT}/src/djinterp/c/option/option_set.c"
               "${ROOT}/src/djinterp/c/option/option_set_common.c"
-              "${ROOT}"/src/djinterp/c/filesys/file_*.c )
+              "${FILESYS[@]}"
+              "${FORMS[@]}" )
 
 TESTS="${ROOT}/tests/djinterp/tools/cli"
 # DTest's C face, and the stream it writes its report to, as the kit's leaf

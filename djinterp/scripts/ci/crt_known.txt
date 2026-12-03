@@ -21,8 +21,6 @@ src/djinterp/c/util/ostream/ostream_console.c	3
 src/djinterp/c/util/pdf/pdf_builtin_backend.c	2
 src/djinterp/modules/net/cpp/smtp/smtp.cpp	1
 src/djinterp/env/util/archive/env_archive.c	1
-src/djinterp/tools/bitwisedom/cli/cli_common.cpp	1
-src/djinterp/tools/bitwisedom/persist.cpp	1
 src/djinterp/tools/dawk/dbanner.c	1
 src/djinterp/tools/dawk/dcheck.c	2
 src/djinterp/tools/dawk/dedit.c	10
@@ -47,7 +45,6 @@ src/djinterp/tools/dawk/main.c	2
 src/djinterp/tools/vparse/cli/common.cpp	1
 src/djinterp/tools/vparse/run.cpp	1
 src/djinterp/tools/vparse/store.cpp	1
-src/ui/bitwisedom/app.cpp	2
 src/ui/vparse/host_glfw.cpp	1
 src/ui/vparse/host_win32.cpp	1
 tests/bench/util/ostream/bench_stdio.c	1
@@ -107,4 +104,3 @@ tests/parse/diff_lex.c	1
 tests/parse/dump_items.c	1
 tests/parse/dump_lex_cpp.c	1
 tests/parse/guide_gaps.c	1
-tests/ui/bitwisedom/ui_smoke.cpp	1

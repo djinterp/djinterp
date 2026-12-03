@@ -2,11 +2,16 @@
 # djinterp [tools]                                                CMakeLists.txt
 #
 # Test leaf for the command-line kit.
-#   Builds the argument parser's C sources and the kit's - with filesys,
-# which the kit reads and writes files through - as C, at the C floor,
-# position-independent, into two static libraries in the testing
+#   Builds the argument parser's C sources and the kit's as C, at the C
+# floor, position-independent, into two static libraries in the testing
 # configuration, from the lists the kit's CMake module takes them from
-# (DjinterpCliSources.cmake). The probe modules the plugin suites load are
+# (DjinterpCliSources.cmake). Filesys, which the kit reads and writes files
+# through, and the runtime's portable forms are linked as the kit's module
+# links them (djinterp_cli_support): the tree's own libraries where the
+# tree's build has made them, and otherwise two more static libraries,
+# made from their lists, in the same configuration; with
+# DJINTERP_CLI_OWN_LIBRARIES on, those two in the tree's build too. The
+# probe modules the plugin suites load are
 # made as a program's modules are made, by d_cli_add_plugin, linking those
 # libraries: `prog-KIND` for each kind cli_tests_probe.c builds. The C
 # suites link against the libraries once per C level, from the floor (C99)
@@ -49,7 +54,7 @@
 # path:      /build/cmake/config/testing/djinterp/tools/cli/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-#                                                            revised: 2026.11.23
+#                                                            revised: 2026.12.02
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -275,7 +280,11 @@ include("${DJINTERP_CLI_ROOT}/build/cmake/config/djinterp/tools/cli/DjinterpCliS
 add_library(djinterp_cli_parser_testing STATIC ${DJINTERP_ARG_PARSER_SOURCES})
 add_library(djinterp_cli_testing STATIC ${DJINTERP_CLI_SOURCES})
 
-foreach(_library IN ITEMS djinterp_cli_parser_testing djinterp_cli_testing)
+# filesys and the forms: the tree's, or made here in testing mode
+djinterp_cli_support(djinterp_cli_testing _filesys _forms _made)
+
+foreach(_library IN ITEMS djinterp_cli_parser_testing djinterp_cli_testing
+                          ${_made})
     set_target_properties(${_library} PROPERTIES
         C_STANDARD                99
         C_STANDARD_REQUIRED       ON
@@ -295,12 +304,16 @@ endforeach()
 # the loader of the modules, where the platform keeps it apart
 target_link_libraries(djinterp_cli_testing PUBLIC
     djinterp_cli_parser_testing
+    ${_filesys}
+    ${_forms}
     ${CMAKE_DL_LIBS})
 
 # the libraries as a program's modules link them, so that the kit's own
 # function makes the probes
 add_library(djinterp::arg_parser ALIAS djinterp_cli_parser_testing)
 add_library(djinterp::cli ALIAS djinterp_cli_testing)
+add_library(djinterp::cli_filesys ALIAS ${_filesys})
+add_library(djinterp::cli_forms ALIAS ${_forms})
 
 include("${DJINTERP_CLI_ROOT}/build/cmake/config/djinterp/tools/cli/DjinterpCli.cmake")
 

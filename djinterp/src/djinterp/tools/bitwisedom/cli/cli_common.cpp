@@ -25,7 +25,7 @@
 * path:      /src/djinterp/tools/bitwisedom/cli/cli_common.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 #include "./cli_internal.hpp"  // corresponding header
 
@@ -36,7 +36,7 @@
 #include <cctype>     // std::isdigit, std::isxdigit, std::tolower
 #include <cstddef>    // std::size_t
 #include <cstdio>     // std::snprintf
-#include <ctime>      // std::time, std::localtime
+#include <ctime>      // std::time, std::time_t, std::tm
 #include <cstring>    // std::strlen
 #include <map>        // std::map
 #include <utility>    // std::move
@@ -52,6 +52,7 @@
 #include <djinterp/tools/bitwisedom/persist.hpp>   // save_sheet
 #include <djinterp/tools/bitwisedom/version.hpp>   // BITWISEDOM_PROGRAM
 // djinterp
+#include <djinterp/c/dtime.h>                       // d_localtime
 #include <djinterp/c/option/option_env.h>           // the djin's frame
 #include <djinterp/c/option/option_env_registry.h>  // the registry
 #include <djinterp/config/tools/bitwisedom/cfg_bitwisedom.h>  // the knobs
@@ -1191,13 +1192,15 @@ void report_lines(
 
 /*
 today
-  The local date; a build that must write the same bytes every day gives
-the date itself.
+  The local date, through dtime's d_localtime, which the C runtime's
+localtime is not safe to stand in for; a build that must write the same
+bytes every day gives the date itself.
 */
 std::string today()
 {
     const std::time_t now   = std::time(nullptr);
-    const std::tm*    local = std::localtime(&now);
+    std::tm           held  = std::tm();
+    const std::tm*    local = d_localtime(&now, &held);
     char              text[48];
 
     // no local time to be had
