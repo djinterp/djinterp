@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/desc/of/test_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/c/desc/of/test_desc.h"  // header
@@ -268,6 +268,19 @@ static const char* const D_TEST_DESC_SHOW_KEYS[] =
     "failures", "tests", "checks"
 };
 
+// whether the report is in color, by D_TEST_SUITE_COLOR_*: auto colors it
+// where DTest finds a terminal
+static const char* const D_TEST_DESC_COLOR_KEYS[] =
+{
+    "auto", "always", "never"
+};
+
+D_STATIC_ASSERT( (D_TEST_SUITE_COLOR_AUTO == 0)   &&
+                 (D_TEST_SUITE_COLOR_ALWAYS == 1) &&
+                 (D_TEST_SUITE_COLOR_NEVER == 2),
+                 "test_desc: D_TEST_DESC_COLOR_KEYS follows "
+                 "D_TEST_SUITE_COLOR_*'s order" );
+
 /*
 d_internal_test_desc_stream
   Where a run writes, in DTest's order (test_suite.h, 2.2.1): an output by
@@ -347,9 +360,9 @@ d_internal_test_desc_options_plan(
 
 /*
 d_internal_test_desc_options_read
-  Reads one field; a show past D_TEST_SUITE_SHOW_*'s, an empty filter, and
-an output that names no file, are none. The stream is where the run writes,
-by DTest's order.
+  Reads one field; a show or a color past D_TEST_SUITE_SHOW_*'s or
+D_TEST_SUITE_COLOR_*'s, an empty filter, and an output that names no file,
+are none. The stream is where the run writes, by DTest's order.
 */
 static struct dj_ostream_value
 d_internal_test_desc_options_read(
@@ -374,7 +387,11 @@ d_internal_test_desc_options_read(
         case D_TEST_DESC_OPT_TABLE:
             return d_ostream_value_bool(options->table ? 1 : 0);
         case D_TEST_DESC_OPT_COLOR:
-            return d_ostream_value_bool(options->color ? 1 : 0);
+            return ( ((int)options->color >= 0) &&
+                     ((int)options->color <= 2) )
+                       ? d_ostream_value_text(
+                             D_TEST_DESC_COLOR_KEYS[(int)options->color])
+                       : d_ostream_value_none();
         case D_TEST_DESC_OPT_FILTER:
             return ( (options->filter != NULL) &&
                      (options->filter[0] != '\0') )

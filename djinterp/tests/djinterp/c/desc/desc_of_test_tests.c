@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/desc/desc_of_test_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 #include "./desc_of_tests.h"  // the describers' tests' helpers
@@ -230,6 +230,43 @@ d_tests_desc_of_test_options(
 }
 
 /*
+d_tests_desc_of_test_color
+  Checks the following:
+  - color is a key, as show is: auto, always or never, by
+    D_TEST_SUITE_COLOR_*; never is not read as color, nor auto as none
+  - a color past D_TEST_SUITE_COLOR_*'s is none
+*/
+static void
+d_tests_desc_of_test_color(
+    struct dj_test_suite* _suite
+)
+{
+    struct dj_test_suite_options options;
+    struct dj_tests_of_keep      keep;
+
+    (void)d_test_suite_test(_suite, "a run's color");
+    d_test_suite_options_init(&options);
+    options.color = D_TEST_SUITE_COLOR_AUTO;
+    D_TESTS_FACT(_suite, (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
+                                           &options, &keep) == 0) &&
+                         d_tests_of_text(&keep, "color", "auto"));
+    options.color = D_TEST_SUITE_COLOR_ALWAYS;
+    D_TESTS_FACT(_suite, (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
+                                           &options, &keep) == 0) &&
+                         d_tests_of_text(&keep, "color", "always"));
+    options.color = D_TEST_SUITE_COLOR_NEVER;
+    D_TESTS_FACT(_suite, (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
+                                           &options, &keep) == 0) &&
+                         d_tests_of_text(&keep, "color", "never"));
+    options.color = 7;
+    D_TESTS_FACT(_suite, (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
+                                           &options, &keep) == 0) &&
+                         d_tests_of_text(&keep, "color", NULL));
+
+    return;
+}
+
+/*
 d_tests_desc_of_test_specs
   Checks the following:
   - a module's facts count its blocks and, across them, its tests; its
@@ -325,6 +362,7 @@ d_tests_desc_of_test(
 #if D_INTERNAL_DESC_OF_TEST
     d_tests_desc_of_test_summary(_suite);
     d_tests_desc_of_test_options(_suite);
+    d_tests_desc_of_test_color(_suite);
     d_tests_desc_of_test_specs(_suite);
     d_tests_desc_of_test_declare(_suite);
 #endif
