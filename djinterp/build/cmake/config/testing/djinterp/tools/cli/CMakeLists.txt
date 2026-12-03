@@ -109,14 +109,19 @@ option(DJINTERP_CLI_SANITIZE
        "Build with AddressSanitizer and UndefinedBehaviorSanitizer"
        OFF)
 
-# where the suites are, and DTest's C face, which runs them
+# where the suites are, and DTest's C face, which runs them, with what it
+# stands on beyond the kit (whose dstdlib.c and filesys it calls too)
 set(_tests "${DJINTERP_CLI_ROOT}/tests/djinterp/tools/cli")
 set(_parser_tests "${DJINTERP_CLI_ROOT}/tests/djinterp/modules/parse/c/cli/arg_parser")
 set(_dtest "${DJINTERP_CLI_ROOT}/src/djinterp/modules/test/c/test_suite.c"
            "${DJINTERP_CLI_ROOT}/src/djinterp/c/util/ostream/ostream.c"
            "${DJINTERP_CLI_ROOT}/src/djinterp/c/text/ostream_format.c"
            "${DJINTERP_CLI_ROOT}/src/djinterp/c/memory/mem_source.c"
-           "${DJINTERP_CLI_ROOT}/src/djinterp/c/memory/mem_common.c")
+           "${DJINTERP_CLI_ROOT}/src/djinterp/c/memory/mem_common.c"
+           "${DJINTERP_CLI_ROOT}/src/djinterp/c/util/timer/timer.c"
+           "${DJINTERP_CLI_ROOT}/src/djinterp/c/dtime.c"
+           "${DJINTERP_CLI_ROOT}/src/djinterp/c/string_fn.c"
+           "${DJINTERP_CLI_ROOT}/src/djinterp/c/memory/dmemory.c")
 
 
 #------------------------------------------------------------------------------

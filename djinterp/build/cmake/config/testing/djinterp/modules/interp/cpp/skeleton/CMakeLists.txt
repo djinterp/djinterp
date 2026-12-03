@@ -75,6 +75,13 @@ add_library(djinterp_interp_skeleton_core STATIC
     "${_root}/src/djinterp/c/text/ostream_format.c"
     "${_root}/src/djinterp/c/memory/mem_source.c"
     "${_root}/src/djinterp/c/memory/mem_common.c"
+    "${_root}/src/djinterp/c/dstdlib.c"
+    "${_root}/src/djinterp/c/dtime.c"
+    "${_root}/src/djinterp/c/string_fn.c"
+    "${_root}/src/djinterp/c/memory/dmemory.c"
+    "${_root}/src/djinterp/c/util/timer/timer.c"
+    "${_root}/src/djinterp/c/filesys/file_common.c"
+    "${_root}/src/djinterp/c/filesys/file_desc.c"
     "${_root}/src/djinterp/modules/test/c/test_suite.c")
 set_target_properties(djinterp_interp_skeleton_core PROPERTIES
     C_STANDARD          99
