@@ -18,7 +18,7 @@
 # path:      /build/cmake/config/djinterp/tools/djinterp/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-#                                                            revised: 2026.11.27
+#                                                            revised: 2026.12.03
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -145,13 +145,16 @@ endfunction()
 
 if(DJINTERP_PROGRAM_BUILD_TESTS)
     # the djin describers, on the program's own sources but its main and
-    # commands, run by DTest
+    # commands, run by DTest. DTest's C face reaches the stream, which the
+    # program's sources carry, the runtime's portable forms and filesys,
+    # which the kit links, and the timer, whose one unit is listed here
     get_target_property(_program_sources djinterp SOURCES)
     list(FILTER _program_sources EXCLUDE REGEX "tools/djinterp/djinterp_")
     add_executable(djinterp_djin_desc_tests
         ${_program_sources}
         "${DJINTERP_ROOT}/tests/djinterp/modules/interp/c/djin_desc_tests.c"
-        "${_djinterp_sources}/modules/test/c/test_suite.c")
+        "${_djinterp_sources}/modules/test/c/test_suite.c"
+        "${_djinterp_sources}/c/util/timer/timer.c")
     target_link_libraries(djinterp_djin_desc_tests PRIVATE djinterp::cli)
     if(Threads_FOUND)
         target_link_libraries(djinterp_djin_desc_tests PRIVATE Threads::Threads)

@@ -11,6 +11,14 @@
 # each C++ level from its floor, C++11, each run held to the suite's 11
 # tests, every one passed. It stands alone, or below another project that
 # enables C and C++.
+#   The suite runs on DTest's C face, test_suite.c, compiled into the core
+# with the stream it writes its report through. What the face reaches past
+# the stream - the timer, the runtime's portable forms and filesys - is the
+# tree's djinterp_c_runtime and djinterp_c_filesys where the tree's build
+# has made both, as the command-line kit links them; otherwise their units,
+# from the lists their own files keep, compiled into the core too. With
+# DJINTERP_INTERP_SKELETON_OWN_LIBRARIES on, the units in the tree's build
+# as well.
 #   Run it with
 #     cmake -S . -B out && cmake --build out && ctest --test-dir out
 #
@@ -18,7 +26,7 @@
 # path:      /build/cmake/config/testing/djinterp/modules/interp/cpp/skeleton/CMakeLists.txt
 # link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-#                                                            revised: 2026.11.25
+#                                                            revised: 2026.12.03
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -53,6 +61,11 @@ set(DJINTERP_INTERP_SKELETON_CXX_LEVELS "11;14;17;20;23" CACHE STRING
 option(DJINTERP_INTERP_SKELETON_STRICT
        "Build with the ladder's diagnostics as errors, where there are any"
        ON)
+option(DJINTERP_INTERP_SKELETON_OWN_LIBRARIES
+       "Compile the timer, the runtime's portable forms and filesys into the \
+skeleton's core from their lists, even where the tree's build has made its \
+own libraries of them"
+       OFF)
 
 set(_parse "${_root}/src/djinterp/modules/parse/c")
 set(_interp "${_root}/src/djinterp/modules/interp/cpp")
@@ -102,6 +115,24 @@ elseif(_gnu)
         target_compile_definitions(djinterp_interp_skeleton_core PUBLIC
                                    _XOPEN_SOURCE=700)
     endif()
+endif()
+
+# what DTest's C face reaches past the stream: the timer and the runtime's
+# portable forms (djinterp_c_runtime carries both) and filesys - the tree's
+# libraries where its build has made them, or else their units here
+if( (TARGET djinterp_c_runtime)                 AND
+    (TARGET djinterp_c_filesys)                 AND
+    (NOT DJINTERP_INTERP_SKELETON_OWN_LIBRARIES) )
+    target_link_libraries(djinterp_interp_skeleton_core PUBLIC
+                          djinterp_c_runtime
+                          djinterp_c_filesys)
+else()
+    include("${_root}/build/cmake/djinterp/runtime_forms_sources.cmake")
+    include("${_root}/build/cmake/djinterp/filesys_sources.cmake")
+    target_sources(djinterp_interp_skeleton_core PRIVATE
+        ${DJINTERP_C_RUNTIME_FORMS_SOURCES}
+        ${DJINTERP_C_FILESYS_SOURCES}
+        "${_root}/src/djinterp/c/util/timer/timer.c")
 endif()
 
 if(UNIX)
