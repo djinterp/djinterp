@@ -285,6 +285,9 @@ add_library(djinterp_dawk_ninja STATIC
     "${_ext}/ninja/dninja.c"
     "${_ext}/ninja/dninja_eval.c"
     "${_ext}/ninja/dninja_doc.c"
+    # c/filesys's portable streams, which text_source opens its files through
+    "${_files}/file_common.c"
+    "${_files}/file_open.c"
     "${_text}/text_edit.c"
     "${_text}/text_source.c"
     "${_tool}/dfs.c")
