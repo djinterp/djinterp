@@ -7,8 +7,10 @@
 #     DJINTERP_ARG_PARSER_SOURCES   the parser's C sources, the sinks it
 #                                   writes through, and re_std's one C source
 #     DJINTERP_CLI_SOURCES          the kit's C sources; filesys, which
-#                                   reads and writes its files; and the
-#                                   option core, which keeps its settings
+#                                   reads and writes its files; the
+#                                   option core, which keeps its settings;
+#                                   and the runtime's portable forms of
+#                                   the C runtime's calls it makes
 #
 # DjinterpCli.cmake makes the libraries a program links from them; the
 # kit's tests make their own, in testing mode. DJINTERP_ROOT, the repository
@@ -17,7 +19,7 @@
 # path:      /build/cmake/config/djinterp/tools/cli/DjinterpCliSources.cmake
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-#                                                            revised: 2026.11.30
+#                                                            revised: 2026.12.01
 #*******************************************************************************
 include_guard(GLOBAL)
 
@@ -93,6 +95,10 @@ set(DJINTERP_CLI_SOURCES
     # and its registry, and the option sets beneath them; option_env reads
     # the environment through the runtime's dstdlib.c
     "${_djinterp_cli_src}/c/dstdlib.c"
+    # the system's words for an error, string_fn's d_strerror_r, in place
+    # of the C runtime's strerror, and the memory functions it calls
+    "${_djinterp_cli_src}/c/string_fn.c"
+    "${_djinterp_cli_src}/c/memory/dmemory.c"
     "${_djinterp_cli_src}/c/option/option_common.c"
     "${_djinterp_cli_src}/c/option/option_env.c"
     "${_djinterp_cli_src}/c/option/option_env_registry.c"

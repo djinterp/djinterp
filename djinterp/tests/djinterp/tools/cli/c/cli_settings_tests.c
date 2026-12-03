@@ -17,17 +17,17 @@
 * path:      /tests/djinterp/tools/cli/c/cli_settings_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 #include "./cli_settings_tests.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t, NULL
 #include <stdio.h>    // remove, snprintf
-#include <stdlib.h>   // getenv
 #include <string.h>   // strcmp, strlen
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy
 #include "../../../../../inc/djinterp/c/filesys/file_dir.h"  // d_dir_*
 #include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // commands
 #include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // options
@@ -475,10 +475,9 @@ bool d_tests_cli_settings_file(void)
 #if !D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
     {
         static const char  WANT[] = "/home/someone/.config/djinterp/settings";
-        const char* const  home   = getenv("HOME");
         char               kept[D_TESTS_CLI_SETTINGS_ROOM];
-
-        (void)snprintf(kept, sizeof(kept), "%s", (home != NULL) ? home : "");
+        const bool         had    = (d_getenv_copy("HOME", kept, sizeof(kept),
+                                                   NULL) == 0);
 
         // not a full path: the home's
         (void)d_tests_cli_setenv("XDG_CONFIG_HOME", "relative");
@@ -490,7 +489,7 @@ bool d_tests_cli_settings_file(void)
                    "F04",
                    "the home's .config, XDG_CONFIG_HOME not a full path") &&
                (held);
-        (void)d_tests_cli_setenv("HOME", (home != NULL) ? kept : NULL);
+        (void)d_tests_cli_setenv("HOME", (had) ? kept : NULL);
         held = (d_tests_cli_settings_home(path, sizeof(path), NULL)) &&
                (held);
     }

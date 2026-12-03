@@ -14,19 +14,22 @@
 * path:      /tests/djinterp/tools/cli/c/cli_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 #include "./cli_tests_support.h"  // corresponding header
 // std
+#include <errno.h>    // ERANGE
 #include <fcntl.h>    // O_RDONLY, O_WRONLY, O_CREAT, O_TRUNC
 #include <stdarg.h>   // va_list, va_start, va_end
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
-#include <stdio.h>    // fopen, fread, ferror; printf and its kin
-#include <stdlib.h>   // getenv, setenv, unsetenv, _putenv, realloc, free
+#include <stdio.h>    // fread, fwrite, ferror; printf and its kin
+#include <stdlib.h>   // setenv, unsetenv, _putenv, realloc, free
 #include <string.h>   // memcmp, memset, strlen
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy
+#include "../../../../../inc/djinterp/c/filesys/file_open.h"  // streams
 #include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
 #include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // d_arg_command_option
 #include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // dj_arg_buffer
@@ -306,6 +309,22 @@ void d_tests_cli_print_literal(
 }
 
 /**
+ * @brief Whether D_TESTS_CLI_DUMP is set in the environment, to whatever
+ *        value.
+ *
+ * @return `true` if it is set.
+ */
+static
+bool d_tests_cli_dump_asked(void)
+{
+    // a value there, whatever its length: ERANGE, with no room for it
+    return (d_getenv_copy("D_TESTS_CLI_DUMP",
+                          NULL,
+                          0u,
+                          NULL) == ERANGE);
+}
+
+/**
  * @brief Prints what a case came to as the table entry that would hold it,
  *        when D_TESTS_CLI_DUMP is set: the output and the error output each
  *        a string literal per line.
@@ -326,7 +345,7 @@ void d_tests_cli_dump(
     const struct dj_arg_buffer* const parts[2] = { _out, _err };
 
     // asked for by the environment alone
-    if (getenv("D_TESTS_CLI_DUMP") == NULL)
+    if (!d_tests_cli_dump_asked())
     {
         return;
     }
@@ -623,7 +642,7 @@ bool d_tests_cli_same(
 
     // the whole of it, to be checked and put where it is expected
     if ( (!held) &&
-         (getenv("D_TESTS_CLI_DUMP") != NULL) )
+         (d_tests_cli_dump_asked()) )
     {
         printf("    %s, all of it:\n",
                name);
@@ -798,8 +817,8 @@ char* d_tests_cli_file_read(
     size_t*     _length
 )
 {
-    FILE* const file  = fopen(_name,
-                              "rb");
+    FILE* const file  = d_file_open_stream(_name,
+                                           "rb");
     char*       bytes = NULL;
     size_t      size  = 0u;
     bool        done  = false;
@@ -837,13 +856,13 @@ char* d_tests_cli_file_read(
 
         if (file != NULL)
         {
-            (void)fclose(file);
+            (void)d_file_close_stream(file);
         }
 
         return NULL;
     }
 
-    (void)fclose(file);
+    (void)d_file_close_stream(file);
 
     *_length = size;
 
@@ -852,7 +871,7 @@ char* d_tests_cli_file_read(
 
 /*
 d_tests_cli_file_write
-  fwrite, then fclose, which reports what the writes deferred.
+  fwrite, then filesys's close, which reports what the writes deferred.
 */
 bool d_tests_cli_file_write(
     const char* _name,
@@ -860,8 +879,8 @@ bool d_tests_cli_file_write(
     size_t      _length
 )
 {
-    FILE* const file = fopen(_name,
-                             "wb");
+    FILE* const file = d_file_open_stream(_name,
+                                          "wb");
     bool        done = (file != NULL);
 
     if (done)
@@ -870,7 +889,7 @@ bool d_tests_cli_file_write(
                        1u,
                        _length,
                        file) == _length);
-        done = (fclose(file) == 0) && done;
+        done = (d_file_close_stream(file) == 0) && done;
     }
 
     return done;

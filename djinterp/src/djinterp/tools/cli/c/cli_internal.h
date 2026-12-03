@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/cli/c/cli_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 /*
@@ -42,8 +42,9 @@ TABLE OF CONTENTS
          2.  d_cli_internal_module_entry
          3.  d_cli_internal_module_close
     6.  Errors and files
-         1.  d_cli_internal_error_text
-         2.  d_cli_internal_mode_kind
+         1.  D_INTERNAL_CLI_ERROR_TEXT
+         2.  d_cli_internal_error_text
+         3.  d_cli_internal_mode_kind
     7.  Privileges
          1.  d_cli_internal_privileged
          2.  d_cli_internal_privileged_pretend
@@ -200,13 +201,22 @@ void d_cli_internal_module_close(
 // 1.6    Errors and files
 //------------------------------------------------------------------------------
 // 1.6.1
-// d_cli_internal_error_text
-//   lookup: the system's words for an errno value.
-const char* d_cli_internal_error_text(
-    int _errnum
-);
+// D_INTERNAL_CLI_ERROR_TEXT
+//   constant: the bytes a buffer for d_cli_internal_error_text takes to hold
+// any system's words for an errno value, as string_fn's own buffer does.
+#define D_INTERNAL_CLI_ERROR_TEXT 256
 
 // 1.6.2
+// d_cli_internal_error_text
+//   lookup: the system's words for an errno value, written to `_buffer`, of
+// `_size` bytes, which is returned; "unknown error" where they do not fit.
+const char* d_cli_internal_error_text(
+    int    _errnum,
+    char*  _buffer,
+    size_t _size
+);
+
+// 1.6.3
 // d_cli_internal_mode_kind
 //   query: what a file's mode, as d_file_mode reports it, is: 1 a regular
 // file, 2 a directory, 0 anything else.

@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/cli/c/cli_settings.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 #include "../../../../../inc/djinterp/tools/cli/c/cli_settings.h"  // corresponding header
 // std
@@ -1162,6 +1162,7 @@ d_internal_cli_settings_read_file(
 )
 {
     char   path[D_INTERNAL_CLI_SETTINGS_ROOM];
+    char   reason[D_INTERNAL_CLI_ERROR_TEXT];
     char*  text   = NULL;
     size_t length = 0u;
     size_t named  = d_cli_settings_file(path, sizeof(path));
@@ -1188,7 +1189,8 @@ d_internal_cli_settings_read_file(
     {
         d_cli_report(_program, (int)D_CLI_SEVERITY_WARNING,
                      "cannot read '%s': %s", path,
-                     d_cli_internal_error_text(failed));
+                     d_cli_internal_error_text(failed, reason,
+                                               sizeof(reason)));
     }
 
     if (failed == 0)

@@ -26,7 +26,7 @@
 * path:      /tests/djinterp/tools/cli/c/cli_program_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 #include "./cli_program_tests.h"  // corresponding header
 // std
@@ -36,9 +36,10 @@
 #include <stddef.h>   // size_t, NULL
 #include <stdio.h>    // snprintf, fprintf, stderr
 #include <stdlib.h>   // __argc and __argv on Windows
-#include <string.h>   // strcmp, strerror, strstr, strlen
+#include <string.h>   // strcmp, strstr, strlen
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../inc/djinterp/c/string_fn.h"  // d_strerror_r
 #include "../../../../../inc/djinterp/env/tools/cli/env_cli.h"  // D_ENV_CLI_HELP_SLASH
 #include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // commands
 #include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // statuses, buffers
@@ -2610,13 +2611,18 @@ static
 bool d_tests_cli_unwritable_all(void)
 {
     static const int full = ENOSPC;
-    char             said[256];
+    char             reason[256] = "unknown error";
+    char             said[512];
     bool             held = true;
 
+    // the system's words, as the kit has them
+    (void)d_strerror_r(ENOSPC,
+                       reason,
+                       sizeof(reason));
     (void)snprintf(said,
                    sizeof(said),
                    "prog: error: cannot write standard output: %s\n",
-                   strerror(ENOSPC));
+                   reason);
     held = d_tests_cli_unwritable("O01",
                                   "prog --help",
                                   &full,

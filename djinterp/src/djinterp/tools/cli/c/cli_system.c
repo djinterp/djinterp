@@ -5,14 +5,18 @@
 * cli_internal.h (section 1).
 *   The one source of the kit that includes a system header. Each question
 * is answered by the implementation env_cli.h's facts select, chosen whole, a
-* function at a time: a terminal through isatty or the console API, its width
-* through TIOCGWINSZ or the console's screen buffer, the standard streams in
-* binary mode on Windows and a console written through WriteConsoleW, the
-* environment through _wgetenv on Windows and getenv elsewhere, the
-* program's file through the system's own way of saying it, modules
-* through dlopen or LoadLibraryExW, and a privileged run through AT_SECURE,
-* issetugid or the process's IDs. On Windows every text that crosses is
-* UTF-8 on the kit's side and UTF-16 on the system's.
+* function at a time: a terminal through the console API or filesys's
+* d_file_is_terminal, its width through TIOCGWINSZ or the console's screen
+* buffer, the standard streams in binary mode on Windows and a console
+* written through WriteConsoleW, the environment through _wgetenv on Windows
+* and dstdlib's d_getenv_copy elsewhere, the program's file through the
+* system's own way of saying it, modules through dlopen or LoadLibraryExW,
+* and a privileged run through AT_SECURE, issetugid or the process's IDs. On
+* Windows every text that crosses is UTF-8 on the kit's side and UTF-16 on
+* the system's.
+*   The C runtime's calls that Microsoft's runtime refuses are made through
+* the tree's portable forms: d_file_is_terminal and d_file_access for isatty
+* and access, d_getenv_copy for getenv, and d_strerror_r for strerror.
 *   Needs POSIX.1-2008 with XSI where the C library hides it in a strict ISO
 * mode, as the C guide has every build give it (`-D_XOPEN_SOURCE=700`); and,
 * on macOS and FreeBSD, the headers' own extensions, which that level hides
@@ -22,18 +26,22 @@
 * path:      /src/djinterp/tools/cli/c/cli_system.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 #include "./cli_internal.h"  // corresponding header
 // std
-#include <errno.h>   // errno, EILSEQ, EINVAL, ENOENT, ENOMEM
-#include <stdio.h>   // stdin, stdout, stderr, fwrite, fflush, fileno
-#include <stdlib.h>  // getenv, __argc and __argv on Windows, and the hooks'
-                     // malloc, realloc and free
-#include <string.h>  // memcpy, strcmp, strlen, strerror, strchr
+#include <errno.h>   // errno, EILSEQ, EINVAL, ENOENT, ENOMEM, ERANGE
+#include <stdio.h>   // stdin, stdout, stderr, fwrite, fflush
+#include <stdlib.h>  // __argc and __argv on Windows, and the hooks' malloc,
+                     // realloc and free
+#include <string.h>  // memcpy, strcmp, strlen, strchr
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy
+#include "../../../../../inc/djinterp/c/string_fn.h"  // d_strerror_r
+#include "../../../../../inc/djinterp/c/filesys/file_desc.h"  // terminals
 #include "../../../../../inc/djinterp/c/filesys/file_dir.h"  // d_path_resolve
+#include "../../../../../inc/djinterp/c/filesys/file_stat.h"  // d_file_access
 #include "../../../../../inc/djinterp/tools/cli/c/cli_io.h"  // dj_cli_stream
 #include "../../../../../inc/djinterp/env/tools/cli/env_cli.h"  // D_ENV_CLI_*
 // re_std
@@ -54,9 +62,9 @@
 #endif
 #if (D_ENV_CLI_CONSOLE == D_ENV_CLI_CONSOLE_POSIX)
     #include <sys/ioctl.h>  // ioctl, TIOCGWINSZ, struct winsize
-    #include <unistd.h>     // isatty, readlink, access, X_OK
+    #include <unistd.h>     // readlink, X_OK
 #elif !D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
-    #include <unistd.h>     // readlink, access, X_OK
+    #include <unistd.h>     // readlink, X_OK
 #endif
 #if (D_ENV_CLI_MODULES == D_ENV_CLI_MODULES_DLOPEN)
     #include <dlfcn.h>      // dlopen, dlsym, dlclose, dlerror
@@ -255,7 +263,8 @@ HANDLE d_cli_internal_console(
 
 /*
 d_cli_internal_is_terminal
-  A console on Windows, isatty's answer on POSIX, and nothing elsewhere.
+  A console on Windows, d_file_is_terminal's answer on POSIX, and nothing
+elsewhere.
 */
 bool d_cli_internal_is_terminal(
     int _stream
@@ -271,7 +280,7 @@ bool d_cli_internal_is_terminal(
 #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
     return (d_cli_internal_console(_stream) != NULL);
 #elif (D_ENV_CLI_CONSOLE == D_ENV_CLI_CONSOLE_POSIX)
-    return (isatty(_stream) != 0);
+    return (d_file_is_terminal(_stream) == 1);
 #else
     return false;
 #endif
@@ -339,7 +348,7 @@ size_t d_cli_internal_terminal_columns(void)
     struct winsize size;
 
     // no terminal, or one that will not say
-    if ( (!isatty(STDOUT_FILENO)) ||
+    if ( (d_file_is_terminal(STDOUT_FILENO) != 1) ||
          (ioctl(STDOUT_FILENO,
                 TIOCGWINSZ,
                 &size) != 0) )
@@ -699,10 +708,12 @@ size_t d_cli_internal_write_stream(
 
 /*
 d_cli_internal_getenv
-  _wgetenv on Windows, whose environment is UTF-16, converted; getenv
-elsewhere, copied, so the caller frees either the same way. The name is
-ASCII, as every variable the kit reads is named. A value there and not
-copied is the want of memory, not a variable unset.
+  _wgetenv on Windows, whose environment is UTF-16, converted; dstdlib's
+d_getenv_copy elsewhere, into a block of the kit's, so the caller frees
+either the same way. The name is ASCII, as every variable the kit reads is
+named. A value there and not copied is the want of memory, not a variable
+unset; a name the environment cannot hold is a variable unset, as getenv
+answers it.
 */
 int d_cli_internal_getenv(
     const char* _name,
@@ -737,14 +748,46 @@ int d_cli_internal_getenv(
 
     *_value = (value != NULL) ? d_cli_internal_narrow(value) : NULL;
     D_INTERNAL_CLI_FREE(name);
-#else
-    const char* const value = getenv(_name);
-
-    *_value = d_cli_internal_copy(value);
-#endif
 
     return ( (value != NULL) &&
              (*_value == NULL) ) ? ENOMEM : 0;
+#else
+    size_t length = 0u;
+    int    result = d_getenv_copy(_name,
+                                  NULL,
+                                  0u,
+                                  &length);
+
+    // set, at its length, until a copy holds it whole: the value can grow
+    // between asking its length and copying it
+    while (result == ERANGE)
+    {
+        char* const copy = (char*)D_INTERNAL_CLI_MALLOC(length + 1u);
+
+        // no room for the value
+        if (!copy)
+        {
+            return ENOMEM;
+        }
+
+        result = d_getenv_copy(_name,
+                               copy,
+                               length + 1u,
+                               &length);
+
+        if (result == 0)
+        {
+            *_value = copy;
+
+            return 0;
+        }
+
+        D_INTERNAL_CLI_FREE(copy);
+    }
+
+    // unset, or a name no variable can have
+    return 0;
+#endif
 }
 
 /*
@@ -837,8 +880,8 @@ int d_cli_internal_try_path(
            name + 1u);
 
     // there, and it runs
-    if (access(whole,
-               X_OK) == 0)
+    if (d_file_access(whole,
+                      X_OK) == 0)
     {
         *_path = d_path_resolve(whole,
                                 NULL,
@@ -1378,15 +1421,25 @@ void d_cli_internal_module_close(
 
 /*
 d_cli_internal_error_text
-  strerror: a program reporting an error is not printing from two threads.
+  string_fn's d_strerror_r, into the caller's buffer: the system's words,
+whole, or "unknown error" where they do not fit or there is no buffer.
 */
 const char* d_cli_internal_error_text(
-    int _errnum
+    int    _errnum,
+    char*  _buffer,
+    size_t _size
 )
 {
-    const char* const text = strerror(_errnum);
+    // the system's words, whole
+    if ( (_buffer != NULL) &&
+         (d_strerror_r(_errnum,
+                       _buffer,
+                       _size) == 0) )
+    {
+        return _buffer;
+    }
 
-    return (text != NULL) ? text : "unknown error";
+    return "unknown error";
 }
 
 /*

@@ -14,19 +14,22 @@
 * path:      /tests/djinterp/tools/cli/c/cli_io_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.10.24
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 #include "./cli_io_tests.h"  // corresponding header
 // std
 #include <errno.h>    // EINVAL, EISDIR, ELOOP, ENOENT
-#include <fcntl.h>    // open, O_RDWR, O_NONBLOCK
+#include <fcntl.h>    // O_RDWR, O_NONBLOCK
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t, NULL
-#include <stdio.h>    // remove, snprintf
-#include <stdlib.h>   // getenv, malloc, free
-#include <string.h>   // memcmp, strcmp, strlen
+#include <stdio.h>    // remove
+#include <stdlib.h>   // malloc, free
+#include <string.h>   // memcmp, strcmp
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy
+#include "../../../../../inc/djinterp/c/filesys/file_desc.h"  // d_file_open
+#include "../../../../../inc/djinterp/c/filesys/file_io.h"  // d_file_read_fd
 #include "../../../../../inc/djinterp/tools/cli/c/cli_io.h"  // the kit's streams and files
 #include "../../../modules/parse/c/cli/arg_parser/arg_tests_files.h"  // scratch directories
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // specs
@@ -35,7 +38,6 @@
 #if (D_TESTS_ARG_FILES_POSIX == 1)
     #include <dirent.h>     // opendir, readdir, closedir
     #include <sys/stat.h>   // stat, lstat, umask, S_IS*
-    #include <unistd.h>     // close, read
 #endif
 
 
@@ -222,17 +224,14 @@ the runner set it, and TERM put back.
 */
 bool d_tests_cli_io_colour(void)
 {
-    const char* const term  = getenv("TERM");
     char              saved[256];
-    const bool        had   = ( (term != NULL) &&
-                                (strlen(term) < sizeof(saved)) );
+    const bool        had   = (d_getenv_copy("TERM",
+                                             saved,
+                                             sizeof(saved),
+                                             NULL) == 0);
     bool              held  = true;
     const bool        on    = (D_INTERNAL_CLI_COLOUR == 1);
 
-    (void)snprintf(saved,
-                   sizeof(saved),
-                   "%s",
-                   (had) ? term : "");
     held = D_TESTS_CLI_CHECK(
                (d_tests_cli_io_wanted("1",
                                       "xterm",
@@ -304,16 +303,12 @@ back after.
 */
 bool d_tests_cli_io_columns(void)
 {
-    const char* const columns = getenv("COLUMNS");
     char              saved[64];
-    const bool        had     = ( (columns != NULL) &&
-                                  (strlen(columns) < sizeof(saved)) );
+    const bool        had     = (d_getenv_copy("COLUMNS",
+                                               saved,
+                                               sizeof(saved),
+                                               NULL) == 0);
     bool              held    = true;
-
-    (void)snprintf(saved,
-                   sizeof(saved),
-                   "%s",
-                   (had) ? columns : "");
 
     // a terminal answers for itself
     if (d_cli_is_terminal((int)D_CLI_STREAM_OUTPUT))
@@ -557,6 +552,26 @@ bool d_tests_cli_io_only(
 }
 
 /**
+ * @brief Sets the process's file mode mask: umask, which POSIX's file API
+ *        has and no other system's does, so filesys has no portable form of
+ *        it. Where filesys finds no POSIX API, the mask is left as it is.
+ *
+ * @param[in] _mask  the mask to set.
+ * @return the mask it replaced; `_mask` where none was set.
+ */
+static
+mode_t d_tests_cli_io_umask(
+    mode_t _mask
+)
+{
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
+    return umask(_mask);
+#else
+    return _mask;
+#endif
+}
+
+/**
  * @brief The permission bits a write gives: a new file's under the umask,
  *        a replaced file's own, whatever they were.
  *
@@ -568,7 +583,7 @@ bool d_tests_cli_io_modes(
     struct dj_tests_arg_files* _files
 )
 {
-    const mode_t mask = umask(022);
+    const mode_t mask = d_tests_cli_io_umask(022);
     bool         held = ( (d_tests_arg_files_file(_files,
                                                   "private.txt",
                                                   "old"))          &&
@@ -603,7 +618,7 @@ bool d_tests_cli_io_modes(
                               "replaced file's kept");
 
     (void)remove("fresh.txt");
-    (void)umask(mask);
+    (void)d_tests_cli_io_umask(mask);
 
     return held;
 }
@@ -815,21 +830,21 @@ bool d_tests_cli_io_fifo(
     char        got[16];
     const int   reader = d_tests_arg_files_fifo(_files,
                                                 "fifo")
-                         ? open("fifo",
-                                O_RDWR | O_NONBLOCK)
+                         ? d_file_open("fifo",
+                                       O_RDWR | O_NONBLOCK)
                          : -1;
     const bool  wrote  = (reader >= 0) &&
                          (d_cli_write_file("fifo",
                                            "piped",
                                            5u) == 0);
-    const long  read_  = (wrote) ? (long)read(reader,
-                                              got,
-                                              sizeof(got))
+    const long  read_  = (wrote) ? (long)d_file_read_fd(reader,
+                                                        got,
+                                                        sizeof(got))
                                  : -1L;
 
     if (reader >= 0)
     {
-        (void)close(reader);
+        (void)d_file_close_fd(reader);
     }
 
     return D_TESTS_CLI_CHECK( (read_ == 5L)                          &&

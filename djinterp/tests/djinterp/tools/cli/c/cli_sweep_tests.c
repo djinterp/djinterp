@@ -29,19 +29,21 @@
 * path:      /tests/djinterp/tools/cli/c/cli_sweep_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 #include "./cli_sweep_tests.h"  // corresponding header
 // std
-#include <errno.h>    // ENOENT, ENOMEM
+#include <errno.h>    // ENOENT, ENOMEM, ERANGE
 #include <stdbool.h>  // bool, true, false
 #include <stddef.h>   // size_t, NULL
-#include <stdio.h>    // printf, snprintf, fopen, fwrite, fread, fclose, remove
-#include <stdlib.h>   // malloc, free, getenv
+#include <stdio.h>    // printf, snprintf, fwrite, fread, remove
+#include <stdlib.h>   // malloc, free
 #include <string.h>   // memcmp, memcpy, memset, strchr, strlen, strrchr, strstr
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy
 #include "../../../../../inc/djinterp/c/filesys/file_dir.h"  // d_path_resolve
+#include "../../../../../inc/djinterp/c/filesys/file_open.h"  // streams
 #include "../../../../../inc/djinterp/modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h"  // D_INTERNAL_ARG_PARSER_COMPLETION
 #include "../../../../../inc/djinterp/env/env.h"  // D_ENV_COMPILER_CLANG
 #include "../../../../../inc/djinterp/env/tools/cli/env_cli.h"  // D_ENV_CLI_*
@@ -997,7 +999,10 @@ void d_tests_cli_sweep_describe(
     }
 
     // everything both runs wrote, asked for
-    if (getenv("D_TESTS_CLI_SWEEP_SHOW") != NULL)
+    if (d_getenv_copy("D_TESTS_CLI_SWEEP_SHOW",
+                      NULL,
+                      0u,
+                      NULL) == ERANGE)
     {
         printf("        clean out:\n%s\n        clean err:\n%s\n"
                "        clean result:\n%s\n"
@@ -2596,8 +2601,8 @@ bool d_tests_cli_sweep_put(
     size_t      _length
 )
 {
-    FILE* const file    = fopen(_name,
-                                "wb");
+    FILE* const file    = d_file_open_stream(_name,
+                                             "wb");
     bool        written = false;
 
     if (file != NULL)
@@ -2606,7 +2611,7 @@ bool d_tests_cli_sweep_put(
                           1u,
                           _length,
                           file) == _length);
-        written = (fclose(file) == 0) && written;
+        written = (d_file_close_stream(file) == 0) && written;
     }
 
     return written;
@@ -2627,8 +2632,8 @@ bool d_tests_cli_sweep_get(
 )
 {
     char        block[512];
-    FILE* const file = fopen(_name,
-                             "rb");
+    FILE* const file = d_file_open_stream(_name,
+                                          "rb");
     size_t      read = 0u;
 
     d_tests_cli_sweep_empty(_text);
@@ -2650,7 +2655,7 @@ bool d_tests_cli_sweep_get(
                                       read);
     } while (read == sizeof(block));
 
-    (void)fclose(file);
+    (void)d_file_close_stream(file);
 
     return true;
 }

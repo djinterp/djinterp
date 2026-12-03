@@ -29,7 +29,7 @@
 * path:      /src/djinterp/tools/cli/c/cli_program.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.11.21
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 #include "../../../../../inc/djinterp/tools/cli/c/cli_program.h"  // corresponding header
 // std
@@ -1211,6 +1211,7 @@ int d_cli_file_error(
 )
 {
     const char* const doing = (_doing != NULL) ? _doing : "open";
+    char              reason[D_INTERNAL_CLI_ERROR_TEXT];
 
     // no room: said as every want of memory is
     if (_errnum == ENOMEM)
@@ -1236,7 +1237,9 @@ int d_cli_file_error(
                      "cannot %s %s: %s",
                      doing,
                      (reads) ? "standard input" : "standard output",
-                     d_cli_internal_error_text(_errnum));
+                     d_cli_internal_error_text(_errnum,
+                                               reason,
+                                               sizeof(reason)));
 
         return D_CLI_EXIT_TROUBLE;
     }
@@ -1246,7 +1249,9 @@ int d_cli_file_error(
                  "cannot %s '%s': %s",
                  doing,
                  (_path != NULL) ? _path : "",
-                 d_cli_internal_error_text(_errnum));
+                 d_cli_internal_error_text(_errnum,
+                                           reason,
+                                           sizeof(reason)));
 
     return D_CLI_EXIT_TROUBLE;
 }

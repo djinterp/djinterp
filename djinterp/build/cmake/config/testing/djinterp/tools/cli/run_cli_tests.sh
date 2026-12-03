@@ -152,13 +152,16 @@ if ! command -v "${CXX}" >/dev/null 2>&1; then
 fi
 
 # the parser's sources, the sinks it writes through, re_std's one C source;
-# the kit's; the option core its settings are kept in, as
-# DjinterpCliSources.cmake lists it; and filesys
+# the kit's; the option core its settings are kept in, and the runtime's
+# portable forms of the C runtime's calls, as DjinterpCliSources.cmake lists
+# them; and filesys
 LIB_SOURCES=( "${ROOT}"/src/djinterp/modules/parse/c/cli/arg_parser/*.c
               "${ROOT}/src/djinterp/c/util/sink_common.c"
               "${ROOT}/src/re_std/c/cstdint/dstdint.c"
               "${ROOT}"/src/djinterp/tools/cli/c/*.c
               "${ROOT}/src/djinterp/c/dstdlib.c"
+              "${ROOT}/src/djinterp/c/string_fn.c"
+              "${ROOT}/src/djinterp/c/memory/dmemory.c"
               "${ROOT}/src/djinterp/c/option/option_common.c"
               "${ROOT}/src/djinterp/c/option/option_env.c"
               "${ROOT}/src/djinterp/c/option/option_env_registry.c"

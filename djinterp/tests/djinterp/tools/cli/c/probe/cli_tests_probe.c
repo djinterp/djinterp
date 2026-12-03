@@ -23,10 +23,10 @@
 * path:      /tests/djinterp/tools/cli/c/probe/cli_tests_probe.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.10.24
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 // std
-#include <stdio.h>    // fopen, fprintf, fclose
+#include <stdio.h>    // fopen, fopen_s, fprintf, fclose
 #include <stdlib.h>   // atoi
 #include <string.h>   // strrchr
 // djinterp
@@ -277,6 +277,42 @@ const char* d_tests_cli_probe_base(
 }
 
 /**
+ * @brief Opens the report for writing. Most of the probes link nothing of
+ *        the kit, so filesys's portable form is not theirs to call: the
+ *        Microsoft runtime's fopen_s where it refuses fopen, fopen elsewhere.
+ *
+ * @param[in] _name  the report's file name; may be NULL.
+ * @return the stream, or NULL for no name or no file.
+ */
+static
+FILE* d_tests_cli_probe_open(
+    const char* _name
+)
+{
+    FILE* report = NULL;
+
+    // nowhere to write
+    if (!_name)
+    {
+        return NULL;
+    }
+
+#if D_ENV_COMPILER_MSVC_FAMILY
+    if (fopen_s(&report,
+                _name,
+                "wb") != 0)
+    {
+        report = NULL;
+    }
+#else
+    report = fopen(_name,
+                   "wb");
+#endif
+
+    return report;
+}
+
+/**
  * @brief PROBE's run: what the host gave it, written to the file its first
  *        argument names.
  *
@@ -293,9 +329,8 @@ int d_tests_cli_probe_run(
     const char* const*               _argv
 )
 {
-    FILE* const report = (_argc > 1) ? fopen(_argv[1],
-                                             "wb")
-                                     : NULL;
+    FILE* const report = d_tests_cli_probe_open((_argc > 1) ? _argv[1]
+                                                            : NULL);
 
     // nowhere to write
     if (!report)
