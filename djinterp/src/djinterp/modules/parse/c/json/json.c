@@ -21,13 +21,15 @@
 * and counts no column.
 *   ERRORS. The first one stops the reader: it is reported as a fatal
 * diagnostic, since nothing after it can be read, and the state becomes
-* failed for good.
+* failed for good. Where the text's end alone stops it - no value yet, or one
+* cut short, even inside a word or a character's bytes - the error is empty
+* or truncated, and flagged D_PARSE_DIAG_FLAG_INCOMPLETE.
 *
 *
 * path:      /src/djinterp/modules/parse/c/json/json.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/json/json.h"  // corresponding header
 // std
@@ -177,6 +179,13 @@ d_internal_json_report(
     reports[0].pattern    = d_internal_json_pattern(_code);
     reports[0].facts      = _facts;
     reports[0].fact_count = _fact_count;
+
+    // the text's end alone causes these two, so more text may mend them
+    if ( (_code == (uint16_t)D_PARSE_JSON_DIAG_EMPTY) ||
+         (_code == (uint16_t)D_PARSE_JSON_DIAG_TRUNCATED) )
+    {
+        reports[0].flags = (uint8_t)D_PARSE_DIAG_FLAG_INCOMPLETE;
+    }
 
     // a note shares the facts: each note this table has names what its
     // diagnostic does
@@ -529,6 +538,94 @@ d_internal_json_scan_word(
 }
 
 /*
+d_internal_json_word_cut
+  What the text ends inside where the `_length` letters at `_text` run to its
+end and begin one of JSON's three words, or NULL.
+*/
+static const char*
+d_internal_json_word_cut(
+    const char* _text,
+    uint32_t    _length,
+    uint32_t    _left
+)
+{
+    if ( (_length == 0u) ||
+         (_length != _left) )
+    {
+        return NULL;
+    }
+
+    if ( (_length < 4u) && (memcmp(_text, "true", _length) == 0) )
+    {
+        return "the word true";
+    }
+
+    if ( (_length < 5u) && (memcmp(_text, "false", _length) == 0) )
+    {
+        return "the word false";
+    }
+
+    if ( (_length < 4u) && (memcmp(_text, "null", _length) == 0) )
+    {
+        return "the word null";
+    }
+
+    return NULL;
+}
+
+/*
+d_internal_json_utf8_cut
+  Whether the `_left` bytes at `_text`, which run to the text's end, begin a
+UTF-8 sequence the end cuts short: a lead byte and fewer continuation bytes
+than it needs, each in the range Table 3-7 gives it.
+*/
+static bool
+d_internal_json_utf8_cut(
+    const unsigned char* _text,
+    uint32_t             _left
+)
+{
+    const unsigned char lead = _text[0];
+    uint32_t            need = 4u;
+    unsigned char       low  = 0x80u;
+    unsigned char       high = 0xBFu;
+    uint32_t            i;
+
+    if ( (lead < 0xC2u) ||
+         (lead > 0xF4u) )
+    {
+        return false;
+    }
+
+    if (lead < 0xE0u)
+    {
+        need = 2u;
+    }
+    else if (lead < 0xF0u)
+    {
+        need = 3u;
+    }
+
+    // the second byte's range narrows after four leads
+    low  = (lead == 0xE0u) ? 0xA0u : (lead == 0xF0u) ? 0x90u : low;
+    high = (lead == 0xEDu) ? 0x9Fu : (lead == 0xF4u) ? 0x8Fu : high;
+
+    for (i = 1u; i < _left; i++)
+    {
+        if ( (_text[i] < low) ||
+             (_text[i] > high) )
+        {
+            return false;
+        }
+
+        low  = 0x80u;
+        high = 0xBFu;
+    }
+
+    return (_left < need);
+}
+
+/*
 d_internal_json_word
   Reads true, false or null, or reports the word that stands there.
 */
@@ -562,6 +659,14 @@ d_internal_json_word(
         const struct dj_parse_diag_fact fact =
             d_parse_diag_fact_text("word", text,
                                    (length > 32u) ? 32u : length);
+        const char* const cut =
+            d_internal_json_word_cut(text, length,
+                                     d_internal_json_left(_reader));
+
+        if (cut != NULL)
+        {
+            return d_internal_json_truncated(_reader, _event, &at, cut);
+        }
 
         return d_internal_json_fail(_reader, _event,
                                     D_PARSE_JSON_DIAG_LITERAL,
@@ -1095,6 +1200,15 @@ d_internal_json_string_body(
             {
                 const struct d_internal_json_mark at =
                     d_internal_json_mark_at(_reader);
+
+                if (d_internal_json_utf8_cut(
+                        (const unsigned char*)_reader->source->text +
+                            _reader->offset,
+                        d_internal_json_left(_reader)))
+                {
+                    return d_internal_json_truncated(_reader, _event,
+                                                     _string, "a string");
+                }
 
                 return d_internal_json_fail(
                            _reader, _event, D_PARSE_JSON_DIAG_UTF8,

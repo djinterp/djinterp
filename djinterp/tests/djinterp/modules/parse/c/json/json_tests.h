@@ -28,7 +28,7 @@
 * path:      /tests/djinterp/modules/parse/c/json/json_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_PARSE_JSON_TESTS_H
@@ -145,6 +145,7 @@ bool d_tests_json_errors_structure(void);
 bool d_tests_json_errors_slips(void);
 bool d_tests_json_errors_strings(void);
 bool d_tests_json_errors_depth(void);
+bool d_tests_json_errors_incomplete(void);
 bool d_tests_json_tree_shape(void);
 bool d_tests_json_tree_lookup(void);
 bool d_tests_json_tree_spans(void);
@@ -233,7 +234,10 @@ static const struct dj_test_case_spec d_tests_parse_json_errors_rows[] =
       d_tests_json_errors_strings },
     { "d_tests_json_errors_depth",
       "the nesting limit, the knob's and a reader's",
-      d_tests_json_errors_depth }
+      d_tests_json_errors_depth },
+    { "d_tests_json_errors_incomplete",
+      "errors the text's end alone causes, flagged so; no others",
+      d_tests_json_errors_incomplete }
 };
 
 // d_tests_parse_json_tree_rows

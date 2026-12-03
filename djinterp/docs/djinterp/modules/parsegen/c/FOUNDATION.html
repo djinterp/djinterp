@@ -867,9 +867,10 @@ emitter); wiring it into a test turns a silently-lost backend into a
 build failure.</li>
 <li><strong>Diagnostic domains</strong> partition the code space the way
 <code>op_set</code> partitions an opcode space. <code>parse</code> owns
-below 64, <code>parsegen</code> numbers its stages from 64, applications
-from 1024. Adding a frontend means claiming a domain, not touching
-anything existing.</li>
+below 64, <code>parsegen</code> numbers its stages from 64, djinterp's
+tools take theirs from 512 (dawk's scanner is 512), applications from
+1024. Adding a frontend means claiming a domain, not touching anything
+existing.</li>
 <li><strong><code>d_parse_diagnostic</code> is a 32-byte POD holding an
 arena offset</strong>, not a pointer — so a sink is memcpy-able,
 hashable and serializable whole, which is what the later

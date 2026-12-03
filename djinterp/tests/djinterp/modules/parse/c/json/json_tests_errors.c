@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/parse/c/json/json_tests_errors.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 #include "./json_tests.h"  // corresponding header
 
@@ -162,7 +162,7 @@ d_tests_json_errors_slips(void)
                                             D_PARSE_JSON_DIAG_LITERAL,
                                             1u, 2u) &&
                     (run.items[0].span.length == 5u) );
-    D_TEST_REQUIRE( d_tests_json_refused_at(&run, "nul",
+    D_TEST_REQUIRE( d_tests_json_refused_at(&run, "nulls",
                                             D_PARSE_JSON_DIAG_LITERAL,
                                             1u, 1u) );
 
@@ -297,6 +297,106 @@ d_tests_json_errors_depth(void)
     D_TEST_REQUIRE( run.reader.depth_max == deepest );
     d_parse_json_reader_depth(&run.reader, deepest + 1u);
     D_TEST_REQUIRE( run.reader.depth_max == deepest );
+
+    return true;
+}
+
+/*
+d_tests_json_incomplete
+  Whether a text is refused, and its one diagnostic flagged incomplete.
+*/
+static bool
+d_tests_json_incomplete(
+    struct dj_tests_json_run* _run,
+    const char*               _text
+)
+{
+    return ( (d_tests_json_outcome(_run, _text) ==
+              (int)D_PARSE_JSON_EVENT_ERROR) &&
+             (_run->sink.count == 1u) &&
+             ((_run->items[0].flags & D_PARSE_DIAG_FLAG_INCOMPLETE) != 0u) );
+}
+
+/*
+d_tests_json_errors_incomplete
+  Errors the text's end alone causes.
+  Tests the following:
+  - no value, and a container, a name, a string, an escape, a number, a
+    word and a character's bytes cut short, are each flagged incomplete
+  - a word and a character's bytes cut short say what the text ends inside
+  - every proper prefix of a text holding each of those is refused so, and
+    a number's prefix that is a number is read
+  - an error more text cannot mend is not flagged: a stray, a bad word, a
+    word too long, bytes out of their range, a lead byte UTF-8 lacks
+*/
+bool
+d_tests_json_errors_incomplete(void)
+{
+    static const char* const cut[] =
+    {
+        "", " \n", "[", "{\"a\"", "{\"a\":", "[1,", "\"ab", "\"\\",
+        "\"\\u00", "-", "1.", "1e+", "t", "fals", "[nu", "\"\xC3",
+        "\"\xE2\x82", "\"\xF0\x9F\x98"
+    };
+    static const char* const whole[] =
+    {
+        "[1,]", "[tru]", "nulls", "\"\xC3(", "\"\xE0\x9F", "\"\xF5",
+        "[1 2]"
+    };
+    static const char sample[] =
+        "{\"a\":[1,-2.5e+3,true,false,null],"
+        "\"b\":\"\\u00e9\xC3\xA9\xF0\x9F\x98\x80\\n\",\"c\":{}}";
+    static const char number[] = "-12.5e+3";
+    struct dj_tests_json_run run;
+    char                     text[sizeof(sample)];
+    size_t                   i;
+
+    for (i = 0u; i < sizeof(cut) / sizeof(cut[0]); ++i)
+    {
+        D_TEST_REQUIRE( d_tests_json_incomplete(&run, cut[i]) );
+    }
+
+    D_TEST_REQUIRE( d_tests_json_refused_at(&run, "nul",
+                                            D_PARSE_JSON_DIAG_TRUNCATED,
+                                            1u, 1u) &&
+                    d_tests_json_message_is(&run, 0u,
+                                            "the text ends inside the word "
+                                            "null") );
+    D_TEST_REQUIRE( d_tests_json_refused_at(&run, "[\"a\xE2\x82",
+                                            D_PARSE_JSON_DIAG_TRUNCATED,
+                                            1u, 2u) &&
+                    (run.items[0].span.length == 4u) &&
+                    d_tests_json_message_is(&run, 0u,
+                                            "the text ends inside a string") );
+
+    for (i = 0u; i + 1u < sizeof(sample); ++i)
+    {
+        memcpy(text, sample, i);
+        text[i] = '\0';
+        D_TEST_REQUIRE( d_tests_json_incomplete(&run, text) );
+    }
+
+    D_TEST_REQUIRE( d_tests_json_outcome(&run, sample) ==
+                    (int)D_PARSE_JSON_EVENT_END );
+
+    for (i = 0u; i < sizeof(number); ++i)
+    {
+        memcpy(text, number, i);
+        text[i] = '\0';
+        D_TEST_REQUIRE( d_tests_json_incomplete(&run, text) ||
+                        ( (d_tests_json_outcome(&run, text) ==
+                           (int)D_PARSE_JSON_EVENT_END) &&
+                          (strchr(".e+", text[i - 1u]) == NULL) ) );
+    }
+
+    for (i = 0u; i < sizeof(whole) / sizeof(whole[0]); ++i)
+    {
+        D_TEST_REQUIRE( (d_tests_json_outcome(&run, whole[i]) ==
+                         (int)D_PARSE_JSON_EVENT_ERROR) &&
+                        (run.sink.count == 1u) &&
+                        ((run.items[0].flags &
+                          D_PARSE_DIAG_FLAG_INCOMPLETE) == 0u) );
+    }
 
     return true;
 }

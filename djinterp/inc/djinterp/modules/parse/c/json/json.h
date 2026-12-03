@@ -29,7 +29,10 @@
 * I-JSON (RFC 7493) makes errors: an escape that is half of a surrogate pair,
 * here (its text decoded with U+FFFD in its place), and a name given twice in
 * one object, which a reader of single events cannot see and json_tree.h
-* reports.
+* reports. A text that only ends too soon - with no value, or inside one - is
+* empty or truncated, and only that error is flagged
+* D_PARSE_DIAG_FLAG_INCOMPLETE, so a caller reading a stream or a REPL's
+* lines can read on and try again.
 *   NUMBERS ARE KEPT AS WRITTEN. A number's event gives its spelling, checked
 * against the grammar, and its flags say whether it has a sign, a fraction or
 * an exponent. d_parse_json_integer gives its exact value where that value is
@@ -60,7 +63,7 @@
 * path:      /inc/djinterp/modules/parse/c/json/json.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*

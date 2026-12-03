@@ -27,8 +27,10 @@
 *   Domains partition the code space the way an op_set partitions an opcode
 * space: every emitter owns its own numbering and no two emitters can collide.
 * parse owns the domains below D_PARSE_DIAG_DOMAIN_PARSEGEN; parsegen numbers
-* its stages upward from there; anything at or above D_PARSE_DIAG_DOMAIN_USER
-* belongs to the application.
+* its stages upward from there, below D_PARSE_DIAG_DOMAIN_TOOLS; djinterp's
+* tools take theirs from D_PARSE_DIAG_DOMAIN_TOOLS, each one listed here so
+* that this header stays the one registry; anything at or above
+* D_PARSE_DIAG_DOMAIN_USER belongs to the application.
 *
 *   Requires: c/djinterp.h (qualifier kit) and config/parse/cfg_parse.h.
 *
@@ -60,7 +62,7 @@
 * path:      /inc/djinterp/modules/parse/c/diagnostic.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -79,7 +81,9 @@ TABLE OF CONTENTS
               e. D_PARSE_DIAG_DOMAIN_EXPR
               f. D_PARSE_DIAG_DOMAIN_JSON
               g. D_PARSE_DIAG_DOMAIN_PARSEGEN
-              h. D_PARSE_DIAG_DOMAIN_USER
+              h. D_PARSE_DIAG_DOMAIN_TOOLS
+              i. D_PARSE_DIAG_DOMAIN_AWK
+              j. D_PARSE_DIAG_DOMAIN_USER
     3.  Core codes
          1.  dj_parse_diag_code
          2.  D_PARSE_CORE_CODES
@@ -92,6 +96,7 @@ TABLE OF CONTENTS
          1.  dj_parse_diagnostic
          2.  Diagnostic flags
               a. D_PARSE_DIAG_FLAG_CONTINUATION
+              b. D_PARSE_DIAG_FLAG_INCOMPLETE
          3.  D_PARSE_DIAG_NO_MESSAGE
          4.  D_PARSE_DIAG_NO_FACTS
     3.  Facts
@@ -199,8 +204,18 @@ enum dj_parse_severity
 #define D_PARSE_DIAG_DOMAIN_JSON        5u
 // D_PARSE_DIAG_DOMAIN_PARSEGEN
 //   constant: the first domain reserved for the generator subsystem. parsegen
-// numbers its frontends, families, passes, and backends upward from here.
+// numbers its frontends, families, passes, and backends upward from here,
+// below D_PARSE_DIAG_DOMAIN_TOOLS.
 #define D_PARSE_DIAG_DOMAIN_PARSEGEN    64u
+// D_PARSE_DIAG_DOMAIN_TOOLS
+//   constant: the first domain reserved for djinterp's tools. A tool takes
+// the domains it needs upward from here, below D_PARSE_DIAG_DOMAIN_USER, and
+// each is listed after this one; a domain once listed is never reassigned.
+#define D_PARSE_DIAG_DOMAIN_TOOLS       512u
+// D_PARSE_DIAG_DOMAIN_AWK
+//   constant: diagnostics emitted by dawk's scanner (tools/dawk). Codes are
+// enum dj_awk_scan_diag (dscan.h).
+#define D_PARSE_DIAG_DOMAIN_AWK         512u
 // D_PARSE_DIAG_DOMAIN_USER
 //   constant: the first domain djinterp will never claim. Application code
 // numbers its own emitters upward from here.
@@ -340,6 +355,12 @@ D_STATIC_ASSERT(sizeof(struct dj_parse_diagnostic) == 36u,
 // declared here" that follows an error - rather than standing alone. A
 // renderer indents it; a caller counting problems skips it.
 #define D_PARSE_DIAG_FLAG_CONTINUATION  0x01u
+// D_PARSE_DIAG_FLAG_INCOMPLETE
+//   constant: the text ended before what this diagnostic reports could
+// close - an open bracket, string or block, or no value at all yet - so more
+// text may make it valid. A caller reading a stream or a REPL's lines reads
+// on and tries again; any other caller treats it as the error it is.
+#define D_PARSE_DIAG_FLAG_INCOMPLETE    0x02u
 
 // 2.2.3
 // D_PARSE_DIAG_NO_MESSAGE

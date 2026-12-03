@@ -19,7 +19,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_parse_option.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 #include "./arg_internal.h"  // corresponding header
 // std
@@ -1899,6 +1899,32 @@ bool d_arg_internal_parse_setting_unknown(
 }
 
 /**
+ * @brief One of the parser's strings as getopt's caller types it.
+ *
+ * @param[in] _text  the string.
+ * @return the same string, typed `char*`.
+ *
+ * A setting hook is given the arguments as getopt is, `char* const*`, and its
+ * type says it never changes them (dj_arg_setting_fn); so const comes off
+ * here, once, through a union rather than a cast at each use.
+ */
+D_STATIC
+char* d_arg_internal_parse_setting_arg(
+    const char* _text
+)
+{
+    union
+    {
+        const char* given;
+        char*       typed;
+    } text;
+
+    text.given = _text;
+
+    return text.typed;
+}
+
+/**
  * @brief Calls the setting hook with the parser's arguments.
  *
  * @param[in,out] _command  the command parsing the offered option.
@@ -1956,20 +1982,23 @@ int d_arg_internal_parse_setting_call(
     }
 
     // the strings are the parser's, given as getopt's caller sees them
-    view[0] = (char*)( (begun->count > 0u)
-                       ? begun->items[0].data
-                       : (parser->program != NULL)
-                       ? parser->program
-                       : "" );
+    view[0] = d_arg_internal_parse_setting_arg(
+                  (begun->count > 0u)
+                  ? begun->items[0].data
+                  : (parser->program != NULL)
+                  ? parser->program
+                  : "");
 
     for (size_t index = 1u; index < at; ++index)
     {
-        view[index] = (char*)begun->items[index].data;
+        view[index] = d_arg_internal_parse_setting_arg(
+                          begun->items[index].data);
     }
 
     for (size_t index = 0u; index < left->count; ++index)
     {
-        view[at + index] = (char*)left->items[left->count - 1u - index].data;
+        view[at + index] = d_arg_internal_parse_setting_arg(
+                               left->items[left->count - 1u - index].data);
     }
 
     view[count] = NULL;
