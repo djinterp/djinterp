@@ -10,7 +10,7 @@
 * is written as its escape, so that every line of a transcript is one line.
 *
 *
-* path:      /tests/djinterp/c/modules/parse/cli/arg_parser/arg_validator_tests.c
+* path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_validator_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.20
@@ -23,10 +23,10 @@
 #include <string.h>   // strcmp
 // djinterp
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
-#include "../../../../../../../inc/djinterp/config/c/modules/parse/cli/arg_parser/cfg_arg_parser.h"  // the integer rule
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_common.h"  // statuses, buffers
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_type.h"  // descriptors
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_validator.h"  // validators
+#include "../../../../../../../inc/djinterp/modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h"  // the integer rule
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // statuses, buffers
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_type.h"  // descriptors
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator.h"  // validators
 #include "../../tests_section.h"  // dj_tests_section
 #include "./arg_tests_support.h"  // d_tests_arg_holds, d_tests_arg_kind_of
 

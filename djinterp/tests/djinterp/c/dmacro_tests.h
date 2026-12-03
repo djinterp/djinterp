@@ -78,7 +78,7 @@ XVI.  Master test suite
 #include "../../../inc/djinterp/c/djinterp.h"
 #include "../../../inc/djinterp/c/dmacro.h"
 #include "../../../inc/djinterp/c/string_fn.h"
-#include "../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest's C face
+#include "../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
 // I. Configuration system test functions

@@ -30,7 +30,7 @@
 * (std::optional, std::variant) and below it compiles to nothing.
 *
 *
-* path:      /inc/djinterp/cpp/modules/db/database.hpp
+* path:      /inc/djinterp/modules/db/cpp/database.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
 *                                                            revised: 2026.10.28
@@ -134,10 +134,10 @@ TABLE OF CONTENTS
 #include <variant>      // std::variant, std::monostate
 #include <vector>       // std::vector
 // djinterp
-#include "../../djinterp.hpp"       // framework root
+#include "../../../cpp/djinterp.hpp" // framework root
 #include "db_common.hpp"            // NS_DB
-#include "../../../c/modules/db/db_common.h"   // D_DB_INVALID_ARGUMENT, the D_DB_* codes
-#include "../../meta/type_traits.hpp"  // is_detected, conjunction,
+#include "../c/db_common.h"                    // D_DB_INVALID_ARGUMENT, the D_DB_* codes
+#include "../../../cpp/meta/type_traits.hpp" // is_detected, conjunction,
                                     // disjunction
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t, int64_t,

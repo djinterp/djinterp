@@ -4,7 +4,7 @@
 *   The suite's aggregation: the set's tests, then the text's.
 *
 *
-* path:      /tests/djinterp/c/modules/interp/djin_tests.c
+* path:      /tests/djinterp/modules/interp/c/djin_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
 *                                                            revised: 2026.11.11

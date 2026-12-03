@@ -2,7 +2,7 @@
 * djinterp [cpp][test]                                 test_concurrent_tests.hpp
 *
 *   DTest suite header for
-*   inc/djinterp/cpp/modules/test/sync/test_concurrent.hpp - the
+*   inc/djinterp/modules/test/cpp/sync/test_concurrent.hpp - the
 * concurrent execution harness (run reports, the runner, execution patterns,
 * the phase pipeline, and the factory).
 *
@@ -26,7 +26,7 @@
 * -DD_HC_FACTORY_RETURNABLE=1 to enable the block.
 *
 *   Exact substitution, in
-*   inc/djinterp/cpp/modules/test/sync/test_concurrent.hpp, in class
+*   inc/djinterp/modules/test/cpp/sync/test_concurrent.hpp, in class
 *   DConcurrentRunner, immediately after the two deleted-copy lines:
 *
 *       DConcurrentRunner(const DConcurrentRunner&)            = delete;
@@ -54,7 +54,7 @@
 * command line) and the factory block compiles and runs.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/sync/test_concurrent_tests.hpp
+* path:      /tests/djinterp/modules/test/cpp/sync/test_concurrent_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
 *                                                            revised: 2026.09.21
@@ -74,10 +74,10 @@
 // - (part 1) mode-gated includes ------------------------------------------
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../../inc/djinterp/cpp/modules/test/sync/test_concurrent.hpp"  // the header under test (normal)
+#include "../../../../../../inc/djinterp/modules/test/cpp/sync/test_concurrent.hpp"  // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"  // module_spec +
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec +
                                                         // run_module (spec)
 #endif
 

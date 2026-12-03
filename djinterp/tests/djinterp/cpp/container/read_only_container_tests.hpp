@@ -108,7 +108,7 @@ V.    ADAPTIVITY    (read_only_container_tests_adaptivity.cpp)
 #include "../../../../inc/djinterp/cpp/container/write_only_container.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"
+#include "djinterp/modules/test/cpp/test_defaults.hpp"
 #endif
 
 

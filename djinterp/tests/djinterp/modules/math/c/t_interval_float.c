@@ -14,11 +14,11 @@
 *
 *   Build (from the repo root), at any language level from C99:
 *     cc -std=c99 -Wall -Wextra -Werror -pedantic-errors -Iinc                 \
-*        tests/djinterp/c/modules/math/t_interval_float.c                      \
+*        tests/djinterp/modules/math/c/t_interval_float.c                      \
 *        -o t_interval_float -lm
 *
 *
-* path:      /tests/djinterp/c/modules/math/t_interval_float.c
+* path:      /tests/djinterp/modules/math/c/t_interval_float.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
 *                                                            revised: 2026.11.28
@@ -29,7 +29,7 @@
 #include <stdio.h>   // printf, sscanf
 #include <string.h>  // strcmp
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/math/interval_float.h"  // unit under test
+#include "../../../../../inc/djinterp/modules/math/c/interval_float.h"  // unit under test
 
 
 #define D_TESTS_WINDOW 13

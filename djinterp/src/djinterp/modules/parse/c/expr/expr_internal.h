@@ -9,8 +9,8 @@
 * rendered term reading back as itself.
 *
 *
-* path:      /src/djinterp/c/modules/parse/expr/expr_internal.h
-* link(s):   /docs/djinterp/c/modules/parse/expr/expression_core_v2.html
+* path:      /src/djinterp/modules/parse/c/expr/expr_internal.h
+* link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
 *                                                            revised: 2026.11.04
 *******************************************************************************/
@@ -29,7 +29,7 @@ TABLE OF CONTENTS
 #define DJINTERP_C_PARSE_EXPR_EXPR_INTERNAL_H 1
 
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/parse/expr/signature.h"  // dj_parse_expr_op
+#include "../../../../../../inc/djinterp/modules/parse/c/expr/signature.h"  // dj_parse_expr_op
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, int32_t
 

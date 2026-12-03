@@ -254,8 +254,8 @@ for what the kit's rulings of 11-04 added, each marked <em>(added
 </tr>
 <tr class="even">
 <td><code>arg_parser/</code></td>
-<td><code>inc/djinterp/c/modules/parse/cli/arg_parser/</code>, and
-<code>cpp/modules/parse/cli/arg_parser/</code></td>
+<td><code>inc/djinterp/modules/parse/c/cli/arg_parser/</code>, and
+<code>modules/parse/cpp/cli/arg_parser/</code></td>
 </tr>
 <tr class="odd">
 <td><code>../../config/parse/cli/cfg_cli.h</code>,
@@ -853,7 +853,7 @@ trouble and saying <code>out of memory</code>. It wraps
 <code>malloc</code> and its kin at link time, so it is built where the
 linker has <code>--wrap</code>.</p>
 <p><em>(added 11-20)</em> Every suite runs on DTest's C face
-(<code>c/modules/test/test_suite.h</code>). A suite is a block of its
+(<code>modules/test/c/test_suite.h</code>). A suite is a block of its
 spec form and each section a test; the C suites run as one module,
 <code>cli</code>, the sweep as <code>cli_sweep</code> and the C++ suite
 as <code>cli_cpp</code>. A case's status, output and error output are

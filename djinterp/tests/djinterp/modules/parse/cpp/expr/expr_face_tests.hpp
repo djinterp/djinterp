@@ -1,8 +1,8 @@
 /*******************************************************************************
 * djinterp [cpp][parse]                                      expr_face_tests.hpp
 *
-* Expression core v2's C++ face (cpp/modules/parse/expr/) in DTest's C face
-* (c/modules/test/test_suite.h), at every C++ level from C++98, in three
+* Expression core v2's C++ face (modules/parse/cpp/expr/) in DTest's C face
+* (modules/test/c/test_suite.h), at every C++ level from C++98, in three
 * blocks:
 *   face    the face's own rules: terms and their storage, copies and moves,
 *           signatures, sources, the result's diagnostics, renders, folds and
@@ -32,8 +32,8 @@
 *     1.  The provider
 *
 *
-* path:      /tests/djinterp/cpp/modules/parse/expr/expr_face_tests.hpp
-* link(s):   /docs/djinterp/c/modules/parse/expr/expression_core_v2.html
+* path:      /tests/djinterp/modules/parse/cpp/expr/expr_face_tests.hpp
+* link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
 *                                                            revised: 2026.11.23
 *******************************************************************************/
@@ -42,7 +42,7 @@
 #define DJINTERP_TESTS_CPP_PARSE_EXPR_FACE_TESTS_HPP 1
 
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // D_TEST_*, specs
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*, specs
 
 #ifndef DTEST_SPEC_MODE
     // std
@@ -53,9 +53,9 @@
     #include <string>     // std::string
     #include <vector>     // std::vector
     // djinterp
-    #include "../../../../../../inc/djinterp/cpp/modules/parse/expr/expr.hpp"    // the face
-    #include "../../../../../../inc/djinterp/cpp/modules/parse/expr/bridge.hpp"  // from C++11
-    #include "../../../../../../inc/djinterp/c/modules/parse/expr/expr.h"        // the C core
+    #include "../../../../../../inc/djinterp/modules/parse/cpp/expr/expr.hpp"    // the face
+    #include "../../../../../../inc/djinterp/modules/parse/cpp/expr/bridge.hpp"  // from C++11
+    #include "../../../../../../inc/djinterp/modules/parse/c/expr/expr.h"        // the C core
 #endif  // DTEST_SPEC_MODE
 
 
@@ -332,7 +332,7 @@ static const struct dj_test_block_spec d_tests_parse_expr_face_blocks[] =
 static const struct dj_test_module_spec d_tests_parse_expr_face_module =
 {
     "parse_expr_face",
-    "cpp/modules/parse/expr/: expression core v2's C++ face",
+    "modules/parse/cpp/expr/: expression core v2's C++ face",
     d_tests_parse_expr_face_blocks,
     sizeof(d_tests_parse_expr_face_blocks) /
         sizeof(d_tests_parse_expr_face_blocks[0])

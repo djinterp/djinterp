@@ -27,10 +27,10 @@
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
 #include "../../../../../inc/djinterp/config/tools/cli/cfg_cli.h"  // D_INTERNAL_CLI_*
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_command.h"  // adding options
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_option.h"  // options
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_parser.h"  // d_arg_parser_definition_error
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_type.h"  // d_arg_parse_bool
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // adding options
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // options
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // d_arg_parser_definition_error
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_type.h"  // d_arg_parse_bool
 #include "../../../../../inc/djinterp/tools/cli/c/cli_io.h"  // d_cli_write_file
 #include "../../../../../inc/djinterp/tools/cli/c/cli_program.h"  // dj_cli_program, d_cli_file_error
 

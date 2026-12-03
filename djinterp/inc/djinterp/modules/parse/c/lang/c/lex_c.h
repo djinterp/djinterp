@@ -13,7 +13,7 @@
 * at C99 for that reason and no other.
 *
 *
-* path:      /inc/djinterp/c/modules/parse/lang/c/lex_c.h
+* path:      /inc/djinterp/modules/parse/c/lang/c/lex_c.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
 *                                                            revised: 2026.09.21

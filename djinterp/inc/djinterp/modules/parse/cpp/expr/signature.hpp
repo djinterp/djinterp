@@ -38,8 +38,8 @@
 *     1.  DSignature
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/expr/signature.hpp
-* link(s):   /docs/djinterp/c/modules/parse/expr/expression_core_v2.html
+* path:      /inc/djinterp/modules/parse/cpp/expr/signature.hpp
+* link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
 *                                                            revised: 2026.11.27
 *******************************************************************************/
@@ -60,7 +60,7 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "./term.hpp"                                    // NS_EXPR
-#include "../../../../c/modules/parse/expr/signature.h"  // the C signature
+#include "../../c/expr/signature.h"                      // the C signature
 // std
 #include <cstring>  // std::memset
 

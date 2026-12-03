@@ -9,18 +9,18 @@
 * once, so the sorts are insertion sorts: stable, and with no scratch.
 *
 *
-* path:      /src/djinterp/c/modules/parse/expr/signature.c
-* link(s):   /docs/djinterp/c/modules/parse/expr/expression_core_v2.html
+* path:      /src/djinterp/modules/parse/c/expr/signature.c
+* link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
 *                                                            revised: 2026.11.23
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/parse/expr/signature.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/parse/c/expr/signature.h"  // corresponding header
 // std
 #include <stdlib.h>  // free
 #include <string.h>  // memset, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/parse/expr/parse.h"  // the codes, the end
-#include "../../../../../../inc/djinterp/c/modules/parse/storage.h"     // d_parse_grow
+#include "../../../../../../inc/djinterp/modules/parse/c/expr/parse.h"  // the codes, the end
+#include "../../../../../../inc/djinterp/modules/parse/c/storage.h"     // d_parse_grow
 
 
 /*

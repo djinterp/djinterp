@@ -49,7 +49,7 @@
 *     varying, money, unknown, void, and any other  D_DB_TYPE_NONE
 *
 *
-* path:      /inc/djinterp/c/modules/db/postgres/postgres_query.h
+* path:      /inc/djinterp/modules/db/c/postgres/postgres_query.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.23
@@ -73,7 +73,7 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../djinterp.h"     // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "./postgres_common.h"  // pg_conn, the layer's results
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: this header's

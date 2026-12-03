@@ -49,9 +49,9 @@
 // djinterp
 #include "../../../../../inc/djinterp/cpp/util/archive/archive.hpp"
                                         // facade (pulls the options)
-#include "djinterp/cpp/modules/test/archive/test_archive_options.hpp"
+#include "djinterp/modules/test/cpp/archive/test_archive_options.hpp"
                                         // shared option comparators
-#include "djinterp/cpp/modules/test/archive/test_archive.hpp"
+#include "djinterp/modules/test/cpp/archive/test_archive.hpp"
                                         // shared archive verifiers
 
 

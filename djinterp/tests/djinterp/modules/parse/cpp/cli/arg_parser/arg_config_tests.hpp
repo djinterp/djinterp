@@ -21,7 +21,7 @@
 * build has.
 *
 *
-* path:      /tests/djinterp/cpp/modules/parse/cli/arg_parser/arg_config_tests.hpp
+* path:      /tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_config_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
 *                                                            revised: 2026.10.20
@@ -33,8 +33,8 @@
 // std
 #include <cstddef>                  // std::size_t
 // djinterp
-#include "../../../../../../../inc/djinterp/config/c/modules/parse/cli/arg_parser/cfg_arg_parser.h"  // knobs
-#include "../../../../../c/modules/parse/tests_section.h"  // dj_tests_section
+#include "../../../../../../../inc/djinterp/modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h"  // knobs
+#include "../../../c/tests_section.h"                      // dj_tests_section
 
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)

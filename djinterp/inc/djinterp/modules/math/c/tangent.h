@@ -35,7 +35,7 @@
 * (math_common.h's D_MATH_FN).
 *
 *
-* path:      /inc/djinterp/c/modules/math/tangent.h
+* path:      /inc/djinterp/modules/math/c/tangent.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
 *                                                            revised: 2026.11.29

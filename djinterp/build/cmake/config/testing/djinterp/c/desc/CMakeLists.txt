@@ -2,7 +2,7 @@
 # djinterp [test]  -  build/cmake/config/testing/djinterp/c/desc/CMakeLists.txt
 #
 #   Test leaf for c/desc's suite, in DTest's C face
-# (c/modules/test/test_suite.h), a CTest test with its runner in this
+# (modules/test/c/test_suite.h), a CTest test with its runner in this
 # directory:
 #     - c_desc_tests: desc.h's core, which is header-only; the units
 #       engine, its derived facts, its djin and its macro layer; desc's
@@ -22,7 +22,7 @@
 # =============================================================================
 
 set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/c/desc")
-set(_dtest     "${DJINTERP_SRC_ROOT}/djinterp/c/modules/test/test_suite.c")
+set(_dtest     "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c")
 set(_desc      "${DJINTERP_SRC_ROOT}/djinterp/c/desc")
 set(_option    "${DJINTERP_SRC_ROOT}/djinterp/c/option")
 

@@ -4,16 +4,16 @@
 * Definitions for `notation.hpp`.
 *
 *
-* path:      /src/djinterp/cpp/modules/parsegen/vparse/notation.cpp
+* path:      /src/djinterp/modules/parsegen/cpp/vparse/notation.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
 *                                                            revised: 2026.10.16
 *******************************************************************************/
 // djinterp
-#include "djinterp/cpp/modules/parsegen/vparse/notation.hpp"
+#include "djinterp/modules/parsegen/cpp/vparse/notation.hpp"
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
-#include "djinterp/cpp/modules/parsegen/vparse/gen.hpp"      // gen::compile
-#include "djinterp/cpp/modules/parsegen/vparse/machine.hpp"  // machine, the reader's limit
+#include "djinterp/modules/parsegen/cpp/vparse/gen.hpp"      // gen::compile
+#include "djinterp/modules/parsegen/cpp/vparse/machine.hpp"  // machine, the reader's limit
 
 // std
 #include <cstddef>  // std::size_t

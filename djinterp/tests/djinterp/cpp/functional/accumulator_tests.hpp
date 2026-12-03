@@ -88,7 +88,7 @@ IV.   SPEC PROVIDER                       (DTEST_SPEC_MODE: accumulator_spec)
     // root, the same root the runners' <djinterp/cpp/djinterp.hpp> resolves
     // against. Gated so the C++98-subset section builds - which never define
     // DTEST_SPEC_MODE - stay free of the C++11+ framework.
-#   include <djinterp/cpp/modules/test/test_defaults.hpp>
+#   include <djinterp/modules/test/cpp/test_defaults.hpp>
 #endif
 
 

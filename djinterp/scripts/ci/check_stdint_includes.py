@@ -50,9 +50,9 @@ EXEMPT = {'inc/re_std/c/cstdint/dstdint.h',
 EXEMPT_DIRS = ('tests/djinterp/tools/bitwisedom/platform/',
                # the wasm module's small C library, a wasm32 build's C
                # runtime, and its checks, built against it or the system's
-               'inc/djinterp/c/modules/wasm/libc/',
-               'src/djinterp/c/modules/wasm/libc/',
-               'tests/djinterp/c/modules/wasm/check/')
+               'inc/djinterp/modules/wasm/c/libc/',
+               'src/djinterp/modules/wasm/c/libc/',
+               'tests/djinterp/modules/wasm/c/check/')
 
 
 def main():

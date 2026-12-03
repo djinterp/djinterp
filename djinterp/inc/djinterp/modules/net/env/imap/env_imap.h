@@ -32,7 +32,7 @@
 * itself. It is an opt-in module and may be included directly.
 *
 *
-* path:      /inc/djinterp/env/net/imap/env_imap.h
+* path:      /inc/djinterp/modules/net/env/imap/env_imap.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.16
@@ -128,7 +128,7 @@ TABLE OF CONTENTS
 #include "../env_net.h"        // D_ENV_NET_HAS_INCLUDE, D_ENV_NET_CAN_TCP
 #include "../tls/env_tls.h"    // D_ENV_TLS_AVAILABLE
 #include "../curl/env_curl.h"  // D_ENV_CURL_AVAILABLE, D_ENV_CURL_VERSION_AT_LEAST
-#include "../../../config/env/net/imap/cfg_env_imap.h"  // D_CFG_ENV_IMAP_*
+#include "../../config/env/imap/cfg_env_imap.h"         // D_CFG_ENV_IMAP_*
 
 
 //==============================================================================

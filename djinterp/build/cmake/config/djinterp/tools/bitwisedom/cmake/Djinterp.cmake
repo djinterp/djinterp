@@ -47,7 +47,7 @@ endif()
 # the lexer
 #-------------------------------------------------------------------------------
 if(NOT TARGET djinterp::lex)
-    set(_djinterp_parse "${DJINTERP_ROOT}/src/djinterp/c/modules/parse")
+    set(_djinterp_parse "${DJINTERP_ROOT}/src/djinterp/modules/parse/c")
     set(_djinterp_lex_sources
         "${_djinterp_parse}/lex/lex_dialect.c"
         "${_djinterp_parse}/lex/lex_literal.c"

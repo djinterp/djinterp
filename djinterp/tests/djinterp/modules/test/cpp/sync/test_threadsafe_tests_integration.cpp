@@ -11,7 +11,7 @@
 * code cannot break.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/sync/test_threadsafe_tests_integration.cpp
+* path:      /tests/djinterp/modules/test/cpp/sync/test_threadsafe_tests_integration.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
 *                                                            revised: 2026.10.23

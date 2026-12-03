@@ -26,7 +26,7 @@
 * library's do.
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/cli/arg_parser/arg_validator.hpp
+* path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_validator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
 *                                                            revised: 2026.10.20
@@ -117,15 +117,15 @@ TABLE OF CONTENTS
 #include <utility>    // std::pair
 #include <vector>     // std::vector
 // djinterp
-#include "../../../../djinterp.hpp"          // framework root
+#include "../../../../../cpp/djinterp.hpp"   // framework root
 #include "../../../../../c/util/sink_common.h"  // dj_pack_text
-#include "../../../../../config/c/modules/parse/cli/arg_parser/cfg_arg_parser.h"  // knobs
+#include "../../../config/c/cli/arg_parser/cfg_arg_parser.h"                      // knobs
 #include "../../../../../env/env.h"             // language levels
 #include "./arg_common.hpp"               // status, text, DCString, guard
 #include "./arg_type.hpp"                 // type_traits, to_text
-#include "../../../../../c/modules/parse/cli/arg_parser/arg_validator.h"            // dj_arg_validator, dj_arg_validation
-#include "../../../../../c/modules/parse/cli/arg_parser/arg_validator_extra.h"      // CLI11's extra validators
-#include "../../../../../c/modules/parse/cli/arg_parser/arg_validator_path.h"       // CLI11's path validators
+#include "../../../c/cli/arg_parser/arg_validator.h"                                // dj_arg_validator, dj_arg_validation
+#include "../../../c/cli/arg_parser/arg_validator_extra.h"                          // CLI11's extra validators
+#include "../../../c/cli/arg_parser/arg_validator_path.h"                           // CLI11's path validators
 // re_std
 #include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t,
                                                    // re_std::uint64_t

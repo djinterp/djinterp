@@ -19,7 +19,7 @@
 * reads a program's output.
 *
 *
-* path:      /src/djinterp/c/modules/parse/cli/arg_parser/arg_completion_pwsh.c
+* path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_completion_pwsh.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.20
@@ -30,7 +30,7 @@
 // djinterp
 #include "../../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_common.h"  // buffers, statuses
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // buffers, statuses
 // re_std
 #include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 

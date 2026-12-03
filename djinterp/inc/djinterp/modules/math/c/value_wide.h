@@ -72,12 +72,12 @@
 * CONFIGURATION
 * -------------
 *   D_CFG_MATH_VALUE_WIDE_MALLOC and D_CFG_MATH_VALUE_WIDE_FREE
-* (config/c/modules/math/cfg_value_wide.h): where its boxes are allocated and
+* (modules/math/config/c/cfg_value_wide.h): where its boxes are allocated and
 * freed, malloc and free unless set before it is first included (S134). The
 * holders' count follows value.h's D_CFG_MATH_VALUE_ATOMIC_HOLDERS.
 *
 *
-* path:      /inc/djinterp/c/modules/math/value_wide.h
+* path:      /inc/djinterp/modules/math/c/value_wide.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
 *                                                            revised: 2026.11.24
@@ -129,7 +129,7 @@ TABLE OF CONTENTS
                              // _rounded, _build_ld
 #include "./value.h"         // dj_math_value, dj_math_boxed_kind, the ranks
 #include "./wide.h"          // dj_math_wide and its limb kernels
-#include "../../../config/c/modules/math/cfg_value_wide.h"  // D_CFG_MATH_VALUE_WIDE_*
+#include "../config/c/cfg_value_wide.h"                     // D_CFG_MATH_VALUE_WIDE_*
 
 
 //==============================================================================

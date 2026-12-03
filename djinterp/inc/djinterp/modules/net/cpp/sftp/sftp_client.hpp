@@ -22,7 +22,7 @@
 * (decision 101 of the register).
 *
 *
-* path:      /inc/djinterp/cpp/modules/net/sftp/sftp_client.hpp
+* path:      /inc/djinterp/modules/net/cpp/sftp/sftp_client.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.10.23
@@ -66,18 +66,18 @@ TABLE OF CONTENTS
 #include <string>     // std::string
 #include <utility>    // std::swap (C++11)
 // djinterp
-#include "../../../djinterp.hpp"     // framework root
+#include "../../../../cpp/djinterp.hpp" // framework root
 #include "../net_common.hpp"     // io_error
-#include "../../../../c/modules/net/ssh/ssh_common.h"   // dj_ssh_error
-#include "../../../../c/modules/net/ssh/ssh_session.h"  // dj_ssh_session
-#include "../../../../c/modules/net/sftp/sftp_client.h"       // the C client
-#include "../../../../c/modules/net/sftp/sftp_common.h"       // dj_sftp_error, records, flags
-#include "../../../../config/c/modules/net/cfg_net.h"  // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "../../c/ssh/ssh_common.h"                     // dj_ssh_error
+#include "../../c/ssh/ssh_session.h"                    // dj_ssh_session
+#include "../../c/sftp/sftp_client.h"                         // the C client
+#include "../../c/sftp/sftp_common.h"                         // dj_sftp_error, records, flags
+#include "../../config/c/cfg_net.h"                    // D_INTERNAL_NET_REQUIRE_BACKENDS
 
 // the value-returning forms, from C++14: re_std's expected.hpp is not valid
 // C++11 on every compiler, its expected<void, E> declaring constexpr
 // functions that return void
-#include "../../../../c/modules/net/net_common.h"  // D_INTERNAL_NET_HAS_INT64
+#include "../../c/net_common.h"                    // D_INTERNAL_NET_HAS_INT64
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"     // uint32_t, uint64_t
 #include "../../../../../re_std/cpp/expected/expected.hpp"  // re_std::expected

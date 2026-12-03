@@ -36,16 +36,16 @@
 *     (S275).
 *   Build (from the repo root), at any level from C++98:
 *     c++ -std=c++11 -Wall -Wextra -Werror -Wshadow -pedantic-errors -Iinc    \
-*         tests/djinterp/cpp/modules/math/expr/t_expr_complex_function_face.cpp\
+*         tests/djinterp/modules/math/cpp/expr/t_expr_complex_function_face.cpp\
 *         -o t_cf
 *
 *
-* path:      /tests/djinterp/cpp/modules/math/expr/t_expr_complex_function_face.cpp
+* path:      /tests/djinterp/modules/math/cpp/expr/t_expr_complex_function_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.01
 *                                                            revised: 2026.11.28
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/evaluate.hpp"
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/evaluate.hpp"
 // std
 #include <cstdio>  // std::printf
 
@@ -109,11 +109,11 @@ namespace
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/math/float_order.h"        // d_math_steps_ldbl
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/complex_kind.hpp"   // the kind
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/function_table.hpp"  // the tables
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/parse.hpp"     // expr_parse
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/token.hpp"     // the decimals
+#include "../../../../../../inc/djinterp/modules/math/c/float_order.h"        // d_math_steps_ldbl
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/complex_kind.hpp"   // the kind
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/function_table.hpp"  // the tables
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/parse.hpp"     // expr_parse
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/token.hpp"     // the decimals
 #include "./math_tests_expr_complex_refs.h"                                   // the references
 
 namespace m = djinterp::math;

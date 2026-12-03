@@ -60,10 +60,10 @@
 // djinterp
 #include <djinterp/cpp/functional/interpolate.hpp>
 // DTest framework (spec model: module_spec / block_spec / test_spec + run_module)
-#include <djinterp/cpp/modules/test/test_common.hpp>
-#include <djinterp/cpp/modules/test/test_handler.hpp>
-#include <djinterp/cpp/modules/test/test_defaults.hpp>
-#include <djinterp/cpp/modules/test/test_runner.hpp>
+#include <djinterp/modules/test/cpp/test_common.hpp>
+#include <djinterp/modules/test/cpp/test_handler.hpp>
+#include <djinterp/modules/test/cpp/test_defaults.hpp>
+#include <djinterp/modules/test/cpp/test_runner.hpp>
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below

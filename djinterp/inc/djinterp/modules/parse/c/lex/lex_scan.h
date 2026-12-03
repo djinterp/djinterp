@@ -22,7 +22,7 @@
 * does.  lex_literal.h makes that decision on request.
 *
 *
-* path:      /inc/djinterp/c/modules/parse/lex/lex_scan.h
+* path:      /inc/djinterp/modules/parse/c/lex/lex_scan.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
 *                                                            revised: 2026.09.22

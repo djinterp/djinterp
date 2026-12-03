@@ -21,7 +21,7 @@
 *   Requires: c/djinterp.h (qualifier kit) and config/parse/cfg_parse.h.
 *
 *
-* path:      /inc/djinterp/c/modules/parse/pool.h
+* path:      /inc/djinterp/modules/parse/c/pool.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
 *                                                            revised: 2026.10.23
@@ -55,8 +55,8 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>                        // size_t, NULL
 // djinterp
-#include "../../djinterp.h"              // framework root
-#include "../../../config/c/modules/parse/cfg_parse.h"  // D_INTERNAL_PARSE_POOL_* knobs
+#include "../../../c/djinterp.h"         // framework root
+#include "../config/c/cfg_parse.h"                      // D_INTERNAL_PARSE_POOL_* knobs
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint8_t, uint64_t
 

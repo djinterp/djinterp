@@ -83,7 +83,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/test_kind.hpp
+* path:      /inc/djinterp/modules/test/cpp/test_kind.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.14
 *                                                            revised: 2026.10.02
@@ -119,10 +119,10 @@ TABLE OF CONTENTS
 #include <type_traits>  // std::false_type
 #include <utility>      // std::declval, std::move
 // djinterp
-#include "../../djinterp.hpp"           // framework root
-#include "../../meta/type_utility.hpp"  // void_t, clean_t
-#include "../../meta/type_traits.hpp"   // void_t
-#include "../../container/set/set.hpp"  // is_set_like
+#include "../../../cpp/djinterp.hpp"    // framework root
+#include "../../../cpp/meta/type_utility.hpp" // void_t, clean_t
+#include "../../../cpp/meta/type_traits.hpp" // void_t
+#include "../../../cpp/container/set/set.hpp" // is_set_like
 #include "./test_common.hpp"            // DTestTypeId
 #include "./test_options.hpp"           // test_option_set
 // re_std

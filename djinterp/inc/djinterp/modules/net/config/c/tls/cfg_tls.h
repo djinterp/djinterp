@@ -11,7 +11,7 @@
 *   requires: cfg_common.h; env/net/ssl/env_ssl.h (engine defaults)
 *
 *
-* path:      /inc/djinterp/config/c/modules/net/tls/cfg_tls.h
+* path:      /inc/djinterp/modules/net/config/c/tls/cfg_tls.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.11.01
@@ -49,8 +49,8 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_NET_TLS_CFG_TLS_H 1
 
 // djinterp
-#include "../../../../cfg_common.h"              // D_CFG_IS_BOOL, D_CFG_NORM
-#include "../../../../../env/net/ssl/env_ssl.h"  // D_ENV_SSL_CAN_OPENSSL
+#include "../../../../../config/cfg_common.h"    // D_CFG_IS_BOOL, D_CFG_NORM
+#include "../../../env/ssl/env_ssl.h"            // D_ENV_SSL_CAN_OPENSSL
 
 
 //==============================================================================

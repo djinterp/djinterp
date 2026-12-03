@@ -2,7 +2,7 @@
 * djinterp [cpp][math]                                 test_constants_values.cpp
 *
 *
-* path:      /tests/djinterp/cpp/modules/math/test_constants_values.cpp
+* path:      /tests/djinterp/modules/math/cpp/test_constants_values.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
 *                                                            revised: 2026.11.20
@@ -11,7 +11,7 @@
 #include <array>
 #include <cstdio>
 // djinterp
-#include "djinterp/cpp/modules/math/math.hpp"
+#include "djinterp/modules/math/cpp/math.hpp"
 using namespace djinterp::math;
 using namespace djinterp::math::variables;  // x to phi (S403)
 

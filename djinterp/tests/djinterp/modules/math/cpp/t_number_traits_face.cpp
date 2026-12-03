@@ -37,20 +37,20 @@
 *
 *   Build (from the repo root), at any level from C++98:
 *     c++ -std=c++98 -Wall -Wextra -Werror -Wshadow -pedantic-errors -Iinc    \
-*         tests/djinterp/cpp/modules/math/t_number_traits_face.cpp             \
+*         tests/djinterp/modules/math/cpp/t_number_traits_face.cpp             \
 *         -o t_number_traits -lm
 *
 *
-* path:      /tests/djinterp/cpp/modules/math/t_number_traits_face.cpp
+* path:      /tests/djinterp/modules/math/cpp/t_number_traits_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
 *                                                            revised: 2026.11.07
 *******************************************************************************/
-#include "../../../../../inc/djinterp/cpp/modules/math/number_traits.hpp"  // tested
-#include "../../../../../inc/djinterp/cpp/modules/math/value.hpp"  // its value classes
-#include "../../../../../inc/djinterp/cpp/modules/math/linear_algebra/square.hpp"  // determinant,
+#include "../../../../../inc/djinterp/modules/math/cpp/number_traits.hpp"  // tested
+#include "../../../../../inc/djinterp/modules/math/cpp/value.hpp"  // its value classes
+#include "../../../../../inc/djinterp/modules/math/cpp/linear_algebra/square.hpp"  // determinant,
                                                                                    // inverse
-#include "../../../../../inc/djinterp/cpp/modules/math/linear_algebra/solve.hpp"  // solve
+#include "../../../../../inc/djinterp/modules/math/cpp/linear_algebra/solve.hpp"  // solve
 // std
 #include <cfloat>   // FLT_EPSILON, DBL_EPSILON, LDBL_EPSILON
 #include <climits>  // INT_MAX, INT_MIN, LONG_MAX, UINT_MAX, ...
@@ -68,7 +68,7 @@ void  d_tests_give_back(void* _box);
 #define D_CFG_MATH_VALUE_WIDE_MALLOC(_size) d_tests_allocate(_size)
 #define D_CFG_MATH_VALUE_WIDE_FREE(_ptr)    d_tests_give_back(_ptr)
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/math/value_wide.h"  // a boxed kind
+#include "../../../../../inc/djinterp/modules/math/c/value_wide.h"  // a boxed kind
 
 
 namespace

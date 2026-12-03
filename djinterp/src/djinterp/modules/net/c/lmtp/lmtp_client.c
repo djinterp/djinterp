@@ -7,19 +7,19 @@
 * kernel's (smtp_client.c), which speaks both.
 *
 *
-* path:      /src/djinterp/c/modules/net/lmtp/lmtp_client.c
+* path:      /src/djinterp/modules/net/c/lmtp/lmtp_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
 *                                                            revised: 2026.11.24
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/net/lmtp/lmtp_client.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/net/c/lmtp/lmtp_client.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t, NULL
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/net/net_common.h"         // dj_net_connection
-#include "../../../../../../inc/djinterp/c/modules/net/smtp/smtp_client.h"   // the kernel's client
-#include "../../../../../../inc/djinterp/c/modules/net/smtp/smtp_common.h"   // dj_smtp_dialect
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"         // dj_net_connection
+#include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp_client.h"   // the kernel's client
+#include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp_common.h"   // dj_smtp_dialect
 
 
 #if (D_INTERNAL_NET_HAS_INT64 == 1)

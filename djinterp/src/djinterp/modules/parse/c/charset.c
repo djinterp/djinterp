@@ -4,12 +4,12 @@
 *   Definitions for the non-inline declarations in charset.h.
 *
 *
-* path:      /src/djinterp/c/modules/parse/charset.c
+* path:      /src/djinterp/modules/parse/c/charset.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
 *                                                            revised: 2026.09.19
 *******************************************************************************/
-#include "../../../../../inc/djinterp/c/modules/parse/charset.h"  // corresponding header
+#include "../../../../../inc/djinterp/modules/parse/c/charset.h"  // corresponding header
 // std
 #include <stdio.h>   // snprintf
 #include <string.h>  // memset, memcmp

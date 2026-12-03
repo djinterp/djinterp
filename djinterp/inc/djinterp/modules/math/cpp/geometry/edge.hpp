@@ -43,7 +43,7 @@
 * LEVELS paragraph above says, which names any form that needs a later level.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/geometry/edge.hpp
+* path:      /inc/djinterp/modules/math/cpp/geometry/edge.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
 *                                                            revised: 2026.11.24
@@ -73,8 +73,8 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>                                // std::size_t
 // djinterp
-#include "../../../djinterp.hpp"                  // framework root
-#include "../../../../c/modules/math/coord.h"     // d_coord_polar_to_
+#include "../../../../cpp/djinterp.hpp"           // framework root
+#include "../../c/coord.h"                        // d_coord_polar_to_
                                                   // cartesian_auto
 #include "../coordinate/coordinate.hpp"           // the coordinate systems
 #include "../linear_algebra/vector.hpp"           // linalg::vector

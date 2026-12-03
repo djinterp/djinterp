@@ -3,7 +3,7 @@
 *
 * djinterp SQLite connection module:
 *   The SQLite connection, sqlite_connection, over the SQLite layer's C++
-* face (c/modules/db/sqlite/sqlite_face.hpp), whose connection it holds: every
+* face (modules/db/c/sqlite/sqlite_face.hpp), whose connection it holds: every
 * operation is the layer's, and core/db adds exceptions, result sets that
 * outlive their query, and prepared statements that close with the
 * connection. With it, the data types SQLite has and how they map to
@@ -26,7 +26,7 @@
 * capability-detection traits and C++20 concepts.
 *
 *
-* path:      /inc/djinterp/cpp/modules/db/sqlite/sqlite.hpp
+* path:      /inc/djinterp/modules/db/cpp/sqlite/sqlite.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
 *                                                            revised: 2026.10.23
@@ -137,10 +137,10 @@ TABLE OF CONTENTS
 #include <string>  // std::string
 #include <vector>  // std::vector
 // djinterp
-#include "../../../djinterp.hpp"                 // framework root
+#include "../../../../cpp/djinterp.hpp"          // framework root
 #include "sqlite_face.hpp"  // face::sqlite, the layer
-#include "../../../../env/db/sqlite/env_sqlite.h"   // D_ENV_SQLITE_*
-#include "../../../meta/type_utility.hpp"           // clean_t
+#include "../../env/sqlite/env_sqlite.h"            // D_ENV_SQLITE_*
+#include "../../../../cpp/meta/type_utility.hpp"    // clean_t
 #include "../database_connection.hpp"            // database_connection
 #include "../database_statement.hpp"             // prepared_statement,
                                                  // failure_kind

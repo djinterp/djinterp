@@ -26,7 +26,7 @@
 * (decision 101 of the register).
 *
 *
-* path:      /inc/djinterp/c/modules/net/codec/codec_digest.h
+* path:      /inc/djinterp/modules/net/c/codec/codec_digest.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.23
@@ -65,10 +65,10 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../djinterp.h"          // framework root
-#include "../../../util/sink_common.h"  // dj_pack_bytes
+#include "../../../../c/djinterp.h"     // framework root
+#include "../../../../c/util/sink_common.h" // dj_pack_bytes
 #include "../net_common.h"              // D_INTERNAL_NET_HAS_INT64
-#include "../../../../config/c/modules/net/cfg_net.h"  // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "../../config/c/cfg_net.h"                    // D_INTERNAL_NET_REQUIRE_BACKENDS
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t, uint64_t
 

@@ -103,9 +103,9 @@ EXEMPT_DIRS = (
     'tests/djinterp/tools/bitwisedom/platform/',
     # the wasm module's small C library, a wasm32 build's C runtime, and
     # its checks, which call that runtime; MSVC compiles neither
-    'inc/djinterp/c/modules/wasm/libc/',
-    'src/djinterp/c/modules/wasm/libc/',
-    'tests/djinterp/c/modules/wasm/check/',
+    'inc/djinterp/modules/wasm/c/libc/',
+    'src/djinterp/modules/wasm/c/libc/',
+    'tests/djinterp/modules/wasm/c/check/',
 )
 
 # a condition that holds only off MSVC: off Windows, or on a system MSVC

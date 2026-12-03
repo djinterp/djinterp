@@ -37,7 +37,7 @@
 #include "../../../../../inc/djinterp/cpp/util/color/color_rgb.hpp"  // tested
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"  // dt::module_spec
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // dt::module_spec
 #endif
 
 

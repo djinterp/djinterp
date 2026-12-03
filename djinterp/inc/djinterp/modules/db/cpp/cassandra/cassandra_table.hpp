@@ -77,7 +77,7 @@
 *   };
 *
 *
-* path:      /inc/djinterp/cpp/modules/db/cassandra/cassandra_table.hpp
+* path:      /inc/djinterp/modules/db/cpp/cassandra/cassandra_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
 *                                                            revised: 2026.10.02
@@ -102,7 +102,7 @@
 #include <variant>
 #include <vector>
 // djinterp
-#include "../../../djinterp.hpp"
+#include "../../../../cpp/djinterp.hpp"
 #include "./cassandra.hpp"
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t, int64_t,

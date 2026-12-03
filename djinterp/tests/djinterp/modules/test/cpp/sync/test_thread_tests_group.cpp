@@ -5,7 +5,7 @@
 * verdict queries, and iteration.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/sync/test_thread_tests_group.cpp
+* path:      /tests/djinterp/modules/test/cpp/sync/test_thread_tests_group.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
 *                                                            revised: 2026.11.22

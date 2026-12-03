@@ -9,13 +9,13 @@
 * the arguments it refuses.
 *
 *
-* path:      /tests/djinterp/c/modules/net/smtp/smtp_tests_reader.c
+* path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_reader.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.13
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t

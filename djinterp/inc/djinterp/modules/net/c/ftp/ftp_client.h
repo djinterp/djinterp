@@ -35,7 +35,7 @@
 * (decision 101 of the register).
 *
 *
-* path:      /inc/djinterp/c/modules/net/ftp/ftp_client.h
+* path:      /inc/djinterp/modules/net/c/ftp/ftp_client.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
 *                                                            revised: 2026.11.20
@@ -78,8 +78,8 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../djinterp.h"                // framework root
-#include "../../../../config/c/modules/net/ftp/cfg_ftp.h"  // D_INTERNAL_FTP_*
+#include "../../../../c/djinterp.h"           // framework root
+#include "../../config/c/ftp/cfg_ftp.h"                    // D_INTERNAL_FTP_*
 #include "../net_common.h"                   // dj_net_error
 #include "../tcp/tcp.h"                      // dj_tcp_connection
 #include "./ftp_command.h"                   // dj_ftp_command
@@ -88,7 +88,7 @@ TABLE OF CONTENTS
 #include "./ftp_options.h"                   // dj_ftp_options
 #include "./ftp_reply.h"                     // dj_ftp_reply_parser
 #include "./ftp_security.h"                  // dj_ftp_protection
-#include "../../../../config/c/modules/net/cfg_net.h"        // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "../../config/c/cfg_net.h"                          // D_INTERNAL_NET_REQUIRE_BACKENDS
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint16_t, uint32_t
 

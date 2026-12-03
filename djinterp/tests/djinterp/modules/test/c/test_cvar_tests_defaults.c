@@ -5,7 +5,7 @@
 * by flag and by key, after a set, and against the compile-time constants.
 *
 *
-* path:      /tests/djinterp/c/modules/test/test_cvar_tests_defaults.c
+* path:      /tests/djinterp/modules/test/c/test_cvar_tests_defaults.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
 *                                                            revised: 2026.11.08

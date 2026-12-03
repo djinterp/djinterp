@@ -14,7 +14,7 @@
 * (R01-R40, S01-S37).
 *
 *
-* path:      /tests/djinterp/c/modules/parse/cli/arg_parser/arg_process_tests.c
+* path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_process_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
 *                                                            revised: 2026.10.15
@@ -25,12 +25,12 @@
 #include <stddef.h>   // size_t, NULL
 // djinterp
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
-#include "../../../../../../../inc/djinterp/config/c/modules/parse/cli/arg_parser/cfg_arg_parser.h"  // the knobs
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_command.h"  // commands, their settings
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_common.h"  // statuses, sinks, priorities
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_option.h"  // options, their settings
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_parser.h"  // failing from a callback
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_validator.h"  // d_arg_validator_positive_number
+#include "../../../../../../../inc/djinterp/modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h"  // the knobs
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // commands, their settings
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // statuses, sinks, priorities
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // options, their settings
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // failing from a callback
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator.h"  // d_arg_validator_positive_number
 #include "../../tests_section.h"  // dj_tests_section
 #include "./arg_tests_support.h"  // case tables, notes, labels
 

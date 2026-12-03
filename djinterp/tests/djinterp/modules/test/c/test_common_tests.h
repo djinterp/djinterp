@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [c][test]                                         test_common_tests.h
 *
-* test_common.h's suite in DTest's C face (c/modules/test/test_suite.h).
+* test_common.h's suite in DTest's C face (modules/test/c/test_suite.h).
 *   test_common.h is the DTest vocabulary: the status value set, the three
 * identifier types and the five operations on a status. The first block holds
 * what a build fixes at compile time; the second, the operations, among them
@@ -9,7 +9,7 @@
 * configured width narrows a value before it is checked).
 *
 *
-* path:      /tests/djinterp/c/modules/test/test_common_tests.h
+* path:      /tests/djinterp/modules/test/c/test_common_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.06
 *                                                            revised: 2026.11.08
@@ -31,8 +31,8 @@ TABLE OF CONTENTS
 #define DJINTERP_TESTS_C_TEST_COMMON_TESTS_H 1
 
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"   // D_TEST_*
-#include "../../../../../inc/djinterp/c/modules/test/test_common.h"  // tested
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"   // D_TEST_*
+#include "../../../../../inc/djinterp/modules/test/c/test_common.h"  // tested
 
 
 D_EXTERN_C_BEGIN
@@ -125,7 +125,7 @@ static const struct dj_test_block_spec d_tests_test_common_blocks[] =
 static const struct dj_test_module_spec d_tests_test_common_module =
 {
     "test_common",
-    "c/modules/test/test_common.h: the DTest vocabulary",
+    "modules/test/c/test_common.h: the DTest vocabulary",
     d_tests_test_common_blocks,
     sizeof(d_tests_test_common_blocks) / sizeof(d_tests_test_common_blocks[0])
 };

@@ -46,8 +46,8 @@
 #include <utility>           // std::pair
 #include <vector>            // std::vector
 // djinterp
-#include "djinterp/c/modules/parse/cli/arg_parser/arg_parser.h"  // buffers, sinks
-#include "djinterp/cpp/modules/parsegen/vparse/session.hpp"          // session
+#include "djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // buffers, sinks
+#include "djinterp/modules/parsegen/cpp/vparse/session.hpp"          // session
 // vparse
 #include "./tool_tests.hpp"  // the suite's harness and grammars
 #include "../../../../inc/djinterp/tools/vparse/run.hpp"    // execute,

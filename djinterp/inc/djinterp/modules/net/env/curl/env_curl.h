@@ -23,7 +23,7 @@
 * and includes it itself. It is an opt-in module and may be included directly.
 *
 *
-* path:      /inc/djinterp/env/net/curl/env_curl.h
+* path:      /inc/djinterp/modules/net/env/curl/env_curl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.16
 *                                                            revised: 2026.10.16
@@ -66,7 +66,7 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "../env_net.h"  // D_ENV_NET_HAS_INCLUDE, D_ENV_NET_CAN_TCP
-#include "../../../config/env/net/curl/cfg_env_curl.h"  // D_CFG_ENV_CURL_*
+#include "../../config/env/curl/cfg_env_curl.h"         // D_CFG_ENV_CURL_*
 
 
 //==============================================================================

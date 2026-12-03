@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [c]                                                   dstdlib_tests.h
 *
-* dstdlib.h's suite in DTest's C face (c/modules/test/test_suite.h).
+* dstdlib.h's suite in DTest's C face (modules/test/c/test_suite.h).
 *   Each test sets and removes variables of its own, named DJINTERP_DSTDLIB_*,
 * and leaves none set.
 *
@@ -27,7 +27,7 @@
 #define DJINTERP_TESTS_C_DSTDLIB_TESTS_H 1
 
 // djinterp
-#include "../../../inc/djinterp/c/modules/test/test_suite.h"  // D_TEST_*, specs
+#include "../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*, specs
 #ifndef DTEST_SPEC_MODE
     // std
     #include <errno.h>   // EINVAL, ENOENT, ERANGE

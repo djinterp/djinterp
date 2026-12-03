@@ -14,7 +14,7 @@
 #include <stdio.h>   // fputs, stderr
 #include <string.h>  // memset
 // djinterp
-#include "../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_parser.h"  // the parser
+#include "../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // the parser
 #include "../../../../inc/djinterp/tools/cli/c/cli_program.h"  // the program
 #include "./djinterp_commands.h"  // d_djinterp_program_make
 

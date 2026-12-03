@@ -38,7 +38,7 @@
 *   None of its own: it compiles from C++11 and is empty below it (N1).
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/calculus/sequence.hpp
+* path:      /inc/djinterp/modules/math/cpp/calculus/sequence.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
 *                                                            revised: 2026.11.24
@@ -61,7 +61,7 @@ TABLE OF CONTENTS
 #define DJINTERP_MATH_CALCULUS_SEQUENCE_HPP 1
 
 // djinterp
-#include "../../../djinterp.hpp"
+#include "../../../../cpp/djinterp.hpp"
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 

@@ -9,7 +9,7 @@
 * both.
 *
 *
-* path:      /tests/djinterp/c/modules/parse/syntax/syntax_tests_labels.c
+* path:      /tests/djinterp/modules/parse/c/syntax/syntax_tests_labels.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
 *                                                            revised: 2026.11.23

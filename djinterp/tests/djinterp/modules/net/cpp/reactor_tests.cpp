@@ -9,7 +9,7 @@
 * runs from C++98. Link net_common.c, tcp.c and dmutex.c.
 *
 *
-* path:      /tests/djinterp/cpp/modules/net/reactor_tests.cpp
+* path:      /tests/djinterp/modules/net/cpp/reactor_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
 *                                                            revised: 2026.11.04

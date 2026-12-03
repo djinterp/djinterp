@@ -1,7 +1,7 @@
 /******************************************************************************
 * djinterp [tests]                                        sync_tests_runner.cpp
 *
-*   Aggregate runner for the whole djinterp/cpp/modules/test/sync subframework.
+*   Aggregate runner for the whole djinterp/modules/test/cpp/sync subframework.
 * Drives run_suite over every module spec in one process, producing a single
 * combined report.
 *
@@ -12,7 +12,7 @@
 * the per-module runners are excluded from its source list, since each of them
 * carries its own main().
 *
-* path:      /build/cmake/config/testing/djinterp/cpp/modules/test/sync/sync_tests/sync_tests_runner.cpp
+* path:      /build/cmake/config/testing/djinterp/modules/test/cpp/sync/sync_tests/sync_tests_runner.cpp
 * author(s): Samuel 'teer' Neal-Blim
 ******************************************************************************/
 

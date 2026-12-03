@@ -7,7 +7,7 @@
 * configures options and hands timer_spec() to run_module - all templating
 * lives in test_defaults.hpp.
 *
-* path:      /build/cmake/config/testing/djinterp/cpp/modules/test/test_timer/test_timer_tests_runner.cpp
+* path:      /build/cmake/config/testing/djinterp/modules/test/cpp/test_timer/test_timer_tests_runner.cpp
 * author(s): TBA
 ******************************************************************************/
 

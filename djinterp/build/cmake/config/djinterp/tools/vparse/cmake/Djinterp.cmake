@@ -127,14 +127,14 @@ set(_djinterp_src "${DJINTERP_ROOT}/src/djinterp")
 # CONFIGURE_DEPENDS so a newly added .c file re-globs on the next build rather
 # than being silently left out until someone reconfigures by hand.
 file(GLOB _djinterp_c_sources CONFIGURE_DEPENDS
-    "${_djinterp_src}/c/modules/parse/*.c"
-    "${_djinterp_src}/c/modules/parsegen/*.c")
+    "${_djinterp_src}/modules/parse/c/*.c"
+    "${_djinterp_src}/modules/parsegen/c/*.c")
 
 if(NOT _djinterp_c_sources)
     message(FATAL_ERROR
         "No C sources under:\n"
-        "    ${_djinterp_src}/c/modules/parse/\n"
-        "    ${_djinterp_src}/c/modules/parsegen/\n"
+        "    ${_djinterp_src}/modules/parse/c/\n"
+        "    ${_djinterp_src}/modules/parsegen/c/\n"
         "This does not look like a djinterp checkout that has the "
         "parse/parsegen foundation. Set -DDJINTERP_ROOT=<path> to one that "
         "does.")
@@ -241,7 +241,7 @@ set_target_properties(djinterp_parse_foundation PROPERTIES
 # a source it gains is to be built, not left out until someone reconfigures.
 # Its knobs keep their defaults (config/parse/cli/arg_parser): every one on.
 file(GLOB _djinterp_arg_parser_sources CONFIGURE_DEPENDS
-    "${_djinterp_src}/c/modules/parse/cli/arg_parser/*.c")
+    "${_djinterp_src}/modules/parse/c/cli/arg_parser/*.c")
 
 if(_djinterp_arg_parser_sources)
     add_library(djinterp_arg_parser STATIC ${_djinterp_arg_parser_sources})
@@ -266,7 +266,7 @@ endif()
 # the in-tree vparse
 #-------------------------------------------------------------------------------
 file(GLOB _djinterp_vparse_sources CONFIGURE_DEPENDS
-    "${_djinterp_src}/cpp/modules/parsegen/vparse/*.cpp")
+    "${_djinterp_src}/modules/parsegen/cpp/vparse/*.cpp")
 
 if(_djinterp_vparse_sources)
     add_library(djinterp_vparse STATIC ${_djinterp_vparse_sources})

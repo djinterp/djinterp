@@ -12,10 +12,10 @@
 *
 *   Build (from the repo root), at any language level from C99:
 *     cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic-errors -Iinc             \
-*        tests/djinterp/c/modules/math/t_isect.c -o t_isect -lm
+*        tests/djinterp/modules/math/c/t_isect.c -o t_isect -lm
 *
 *
-* path:      /tests/djinterp/c/modules/math/t_isect.c
+* path:      /tests/djinterp/modules/math/c/t_isect.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.06
 *                                                            revised: 2026.11.28
@@ -24,7 +24,7 @@
 #include <math.h>    // HUGE_VAL
 #include <stdio.h>   // printf
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/math/isect.h"  // unit under test
+#include "../../../../../inc/djinterp/modules/math/c/isect.h"  // unit under test
 
 
 static long          g_checks   = 0;

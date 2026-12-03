@@ -32,7 +32,7 @@
 #define DJINTERP_TOOLS_CLI_C_CLI_H 1
 
 // djinterp
-#include "../../../c/modules/parse/cli/arg_parser/arg_parser.h"  // the argument parser
+#include "../../../modules/parse/c/cli/arg_parser/arg_parser.h"  // the argument parser
 #include "./cli_edit.h"                                  // commands that change
                                                          // a file
 #include "./cli_format.h"                                // help's layout

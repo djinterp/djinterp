@@ -1,13 +1,13 @@
 /*******************************************************************************
 * djinterp [c][db]                                 postgres_sizes_tests_runner.c
 *
-* The runner for c/modules/db/postgres's suite of checked sizes, the white-box
+* The runner for modules/db/c/postgres's suite of checked sizes, the white-box
 * suite over postgres_connection.c: options, then the suite's one section,
 * d_tests_postgres_sizes, which opens its module and builds it call by call
 * (test_suite.h 3.2).
 *
 *
-* path:      /build/cmake/config/testing/djinterp/c/modules/db/postgres/postgres_sizes_tests_runner.c
+* path:      /build/cmake/config/testing/djinterp/modules/db/c/postgres/postgres_sizes_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
 *                                                            revised: 2026.11.10

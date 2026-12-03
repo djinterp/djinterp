@@ -9,7 +9,7 @@
 * code: they refuse only missing arguments, and say so with a bool.
 *
 *
-* path:      /inc/djinterp/c/modules/net/codec/codec_common.h
+* path:      /inc/djinterp/modules/net/c/codec/codec_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.12
@@ -29,7 +29,7 @@ TABLE OF CONTENTS
 #define DJINTERP_C_NET_CODEC_CODEC_COMMON_H 1
 
 // djinterp
-#include "../../../djinterp.h"  // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "../net_common.h"      // dj_net_error
 
 

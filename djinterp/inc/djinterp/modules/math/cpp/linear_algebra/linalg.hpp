@@ -72,7 +72,7 @@
 * its banner says.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/linear_algebra/linalg.hpp
+* path:      /inc/djinterp/modules/math/cpp/linear_algebra/linalg.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
 *                                                            revised: 2026.11.24

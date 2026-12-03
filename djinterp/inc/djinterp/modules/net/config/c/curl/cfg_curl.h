@@ -11,7 +11,7 @@
 *   requires: cfg_common.h (helpers); env_curl.h (library and version)
 *
 *
-* path:      /inc/djinterp/config/c/modules/net/curl/cfg_curl.h
+* path:      /inc/djinterp/modules/net/config/c/curl/cfg_curl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
 *                                                            revised: 2026.11.01
@@ -37,8 +37,8 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_NET_CURL_CFG_CURL_H 1
 
 // djinterp
-#include "../../../../cfg_common.h"                // D_CFG_IS_BOOL, D_CFG_NORM
-#include "../../../../../env/net/curl/env_curl.h"  // D_ENV_CURL_AVAILABLE,
+#include "../../../../../config/cfg_common.h"      // D_CFG_IS_BOOL, D_CFG_NORM
+#include "../../../env/curl/env_curl.h"            // D_ENV_CURL_AVAILABLE,
                                                    // version
 
 

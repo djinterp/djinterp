@@ -58,7 +58,7 @@
 *   None of its own: it compiles at every level from ISO strict C++98.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/linear_algebra/svd.hpp
+* path:      /inc/djinterp/modules/math/cpp/linear_algebra/svd.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.23
 *                                                            revised: 2026.11.24
@@ -82,7 +82,7 @@ TABLE OF CONTENTS
 #include <cstddef>                                // std::size_t
 #include <limits>                                 // std::numeric_limits
 // djinterp
-#include "../../../djinterp.hpp"                  // framework root
+#include "../../../../cpp/djinterp.hpp"           // framework root
 #include "./decomposition.hpp"                    // internal::decomp_roots
 #include "./linalg_common.hpp"                    // default_tolerance
 #include "./matrix.hpp"                           // matrix, multiply

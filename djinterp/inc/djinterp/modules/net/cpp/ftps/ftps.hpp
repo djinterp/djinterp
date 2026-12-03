@@ -39,7 +39,7 @@
 * register).
 *
 *
-* path:      /inc/djinterp/cpp/modules/net/ftps/ftps.hpp
+* path:      /inc/djinterp/modules/net/cpp/ftps/ftps.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
 *                                                            revised: 2026.11.20
@@ -58,13 +58,13 @@ TABLE OF CONTENTS
 #define DJINTERP_NET_FTPS_HPP 1
 
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
+#include "../../../../cpp/djinterp.hpp" // framework root
 #include "../ftp/ftp_client.hpp"  // ftp::options, ftp::internal::client_base
-#include "../../../../c/modules/net/ftp/ftp_client.h"  // dj_ftp_client
-#include "../../../../c/modules/net/ftps/ftps.h"       // the C client
-#include "../../../../c/modules/net/net_common.h"      // D_INTERNAL_NET_HAS_INT64
-#include "../../../../c/modules/net/tls/tls.h"         // dj_tls_context, dj_tls_error
-#include "../../../../config/c/modules/net/cfg_net.h"  // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "../../c/ftp/ftp_client.h"                    // dj_ftp_client
+#include "../../c/ftps/ftps.h"                         // the C client
+#include "../../c/net_common.h"                        // D_INTERNAL_NET_HAS_INT64
+#include "../../c/tls/tls.h"                           // dj_tls_context, dj_tls_error
+#include "../../config/c/cfg_net.h"                    // D_INTERNAL_NET_REQUIRE_BACKENDS
 
 // 64-bit floor: as ftp_client.hpp's.
 #if (D_INTERNAL_NET_HAS_INT64 == 1)

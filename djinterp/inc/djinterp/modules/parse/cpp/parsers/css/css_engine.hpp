@@ -28,7 +28,7 @@
 *   - parse_stylesheet              free function: text -> css_stylesheet
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/parsers/css/css_engine.hpp
+* path:      /inc/djinterp/modules/parse/cpp/parsers/css/css_engine.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
 *                                                            revised: 2026.10.02
@@ -50,7 +50,7 @@
 #include <string>
 #include <vector>
 // djinterp
-#include "../../../../djinterp.hpp"
+#include "../../../../../cpp/djinterp.hpp"
 #include "../../parse.hpp"
 #include "./css_ast.hpp"
 #include "./css_match.hpp"

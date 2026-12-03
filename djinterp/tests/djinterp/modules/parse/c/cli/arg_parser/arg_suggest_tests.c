@@ -18,7 +18,7 @@
 * within every limit, as no parse, whose limit the knob fixes, could.
 *
 *
-* path:      /tests/djinterp/c/modules/parse/cli/arg_parser/arg_suggest_tests.c
+* path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_suggest_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
 *                                                            revised: 2026.10.16
@@ -31,12 +31,12 @@
 #include <string.h>   // memcpy, memmove
 // djinterp
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
-#include "../../../../../../../inc/djinterp/config/c/modules/parse/cli/arg_parser/cfg_arg_parser.h"  // the knobs
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_command.h"  // commands, their settings
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_common.h"  // buffers, modes
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_option.h"  // options, their settings
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_parser.h"  // the parser, its suggestions
-#include "../../../../../../../src/djinterp/c/modules/parse/cli/arg_parser/arg_internal.h"  // the edit distance
+#include "../../../../../../../inc/djinterp/modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h"  // the knobs
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // commands, their settings
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // buffers, modes
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // options, their settings
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // the parser, its suggestions
+#include "../../../../../../../src/djinterp/modules/parse/c/cli/arg_parser/arg_internal.h"  // the edit distance
 #include "../../tests_section.h"  // dj_tests_section
 #include "./arg_tests_support.h"  // runs, case tables, escaping
 

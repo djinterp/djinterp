@@ -34,7 +34,7 @@
 * and free by default, for a host with an arena of its own (S134).
 *
 *
-* path:      /inc/djinterp/config/c/modules/math/cfg_value_wide.h
+* path:      /inc/djinterp/modules/math/config/c/cfg_value_wide.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
 *                                                            revised: 2026.11.24
@@ -54,7 +54,7 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_MATH_CFG_VALUE_WIDE_H 1
 
 // djinterp
-#include "../../../cfg_common.h"  // D_CFG_* helpers, user overrides
+#include "../../../../config/cfg_common.h" // D_CFG_* helpers, user overrides
 
 
 //==============================================================================

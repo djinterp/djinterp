@@ -25,7 +25,7 @@
 * includes env_db.h, for the base database detection.
 *
 *
-* path:      /inc/djinterp/env/db/oracle/env_oracle.h
+* path:      /inc/djinterp/modules/db/env/oracle/env_oracle.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
 *                                                            revised: 2026.10.04
@@ -267,7 +267,7 @@ TABLE OF CONTENTS
 #define DJINTERP_ENV_DB_ORACLE_ENV_ORACLE_H 1
 
 // djinterp
-#include "../../../config/env/db/oracle/cfg_env_oracle.h"  // config
+#include "../../config/env/oracle/cfg_env_oracle.h"        // config
 #include "../env_db.h"  // base database detection (D_ENV_DB_*)
 
 

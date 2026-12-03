@@ -4,7 +4,7 @@
 * Unit tests for render3d::camera::frame.
 *
 *
-* path:      /tests/djinterp/cpp/modules/render/render3d_tests_camera.cpp
+* path:      /tests/djinterp/modules/render/cpp/render3d_tests_camera.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
 *                                                            revised: 2026.09.23

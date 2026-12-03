@@ -5,13 +5,13 @@
 * it wraps, with DTest's signed amounts and its report in milliseconds.
 *
 *
-* path:      /src/djinterp/c/modules/test/test_timer.c
+* path:      /src/djinterp/modules/test/c/test_timer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
 *                                                            revised: 2026.11.24
 *******************************************************************************/
 
-#include "../../../../../inc/djinterp/c/modules/test/test_timer.h"  // corresponding header
+#include "../../../../../inc/djinterp/modules/test/c/test_timer.h"  // corresponding header
 
 
 /**

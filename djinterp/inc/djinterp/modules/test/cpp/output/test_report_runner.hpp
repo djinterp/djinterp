@@ -91,7 +91,7 @@
 * D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/output/test_report_runner.hpp
+* path:      /inc/djinterp/modules/test/cpp/output/test_report_runner.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.26
 *                                                            revised: 2026.12.01
@@ -136,9 +136,9 @@ II.   FREE-FUNCTION CONVENIENCE
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../djinterp.hpp"       // framework root
-#include "../../../container/buffer/byte_buffer.hpp"  // bytes
-#include "../../../util/document/document_bundle.hpp"  // DDocumentBundle,
+#include "../../../../cpp/djinterp.hpp" // framework root
+#include "../../../../cpp/container/buffer/byte_buffer.hpp" // bytes
+#include "../../../../cpp/util/document/document_bundle.hpp" // DDocumentBundle,
                                                        // output_config,
                                                        // write_to_disk - the
                                                        // packaging engine this
@@ -165,7 +165,7 @@ II.   FREE-FUNCTION CONVENIENCE
 // new work.  The direct facade calls below remain for the per-format capability
 // checks; every format, ZIP included, now goes through the facade.
 #if defined(D_TEST_REPORT_ENABLE_ARCHIVE) && D_ENV_LANG_IS_CPP17_OR_HIGHER
-    #include "../../../util/archive/archive.hpp"   // entry, entry_list,
+    #include "../../../../cpp/util/archive/archive.hpp" // entry, entry_list,
                                                    // try_archive<>,
                                              //   formats::*, archive_options,
                                              //   format_is_writable<>

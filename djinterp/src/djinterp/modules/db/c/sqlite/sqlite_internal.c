@@ -11,7 +11,7 @@
 * (db_internal.h), with SQLite's quoting, the dialect every layer reads.
 *
 *
-* path:      /src/djinterp/c/modules/db/sqlite/sqlite_internal.c
+* path:      /src/djinterp/modules/db/c/sqlite/sqlite_internal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.22

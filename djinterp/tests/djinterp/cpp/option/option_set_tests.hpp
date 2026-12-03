@@ -73,7 +73,7 @@ III.  BLOCK PROVIDERS        (one block_spec per section group)
 #include <tuple>
 #include <type_traits>
 // djinterp
-#include <djinterp/cpp/modules/test/test_defaults.hpp>      // module_spec / block_spec / test_spec, run_module
+#include <djinterp/modules/test/cpp/test_defaults.hpp>      // module_spec / block_spec / test_spec, run_module
 #ifndef DTEST_SPEC_MODE
 #include <djinterp/cpp/option/option_set.hpp>  // option_set<>, expand_option, field, queries, concepts
 #endif  // !DTEST_SPEC_MODE

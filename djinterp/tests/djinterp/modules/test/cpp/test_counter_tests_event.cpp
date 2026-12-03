@@ -5,7 +5,7 @@
 * bound on a dispatcher, moving a test counter or a tally key per occurrence.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/test_counter_tests_event.cpp
+* path:      /tests/djinterp/modules/test/cpp/test_counter_tests_event.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
 *                                                            revised: 2026.11.10

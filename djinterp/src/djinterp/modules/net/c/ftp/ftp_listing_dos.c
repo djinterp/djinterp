@@ -6,20 +6,20 @@
 * 1970, as IIS writes them.
 *
 *
-* path:      /src/djinterp/c/modules/net/ftp/ftp_listing_dos.c
+* path:      /src/djinterp/modules/net/c/ftp/ftp_listing_dos.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.10.12
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_listing.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_listing.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"             // framework root
 #include "../../../../../../inc/djinterp/c/util/sink_common.h"     // dj_pack_text
-#include "../../../../../../inc/djinterp/c/modules/net/net_common.h"  // d_net_ascii_*
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_fact.h"       // dj_ftp_time
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_*
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_fact.h"       // dj_ftp_time
 #include "./ftp_internal.h"                                  // text helpers
 #include "./ftp_listing_internal.h"                          // listing helpers
 // re_std

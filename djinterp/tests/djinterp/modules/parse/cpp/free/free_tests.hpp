@@ -27,7 +27,7 @@
 *     VII.    cross-stratum lifts ....... free_tests_crossstratum.cpp
 *
 *
-* path:      /tests/djinterp/cpp/modules/parse/free/free_tests.hpp
+* path:      /tests/djinterp/modules/parse/cpp/free/free_tests.hpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
 *                                                            revised: 2026.11.18
@@ -46,8 +46,8 @@
 //   the functional companion), plus the DTest authoring + runner surface.
 //   NOTE: include paths are rooted at the djinterp include directory; adjust to
 //   match your build tree.
-#include "djinterp/cpp/modules/parse/parser/free.hpp"     // the strata
-#include "djinterp/cpp/modules/test/test_defaults.hpp"  // DTest
+#include "djinterp/modules/parse/cpp/parser/free.hpp"     // the strata
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DTest
 
 
 NS_DJINTERP

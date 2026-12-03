@@ -74,7 +74,7 @@
 * D_CFG_MATH_VALUE_ATOMIC_HOLDERS reaches its boxes.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/value.hpp
+* path:      /inc/djinterp/modules/math/cpp/value.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
 *                                                            revised: 2026.11.24
@@ -105,8 +105,8 @@ TABLE OF CONTENTS
 #include <cfloat>                // FLT_EPSILON, DBL_EPSILON, LDBL_EPSILON
 #include <limits>                // std::numeric_limits
 // djinterp
-#include "../../djinterp.hpp"               // framework root
-#include "../../../c/modules/math/value.h"  // dj_math_value and its operations
+#include "../../../cpp/djinterp.hpp"        // framework root
+#include "../c/value.h"                     // dj_math_value and its operations
 #include "./math_common.hpp"                // NS_MATH
 #include "./number_traits.hpp"              // number_traits, common_number, number
 // std, from C++20 (the level is known only once the root is in)

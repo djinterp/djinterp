@@ -30,7 +30,7 @@
 * copyable; movable. Not thread-safe, as nothing of core/db is.
 *
 *
-* path:      /inc/djinterp/cpp/modules/db/database_async.hpp
+* path:      /inc/djinterp/modules/db/cpp/database_async.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.24
 *                                                            revised: 2026.10.27
@@ -79,9 +79,9 @@ TABLE OF CONTENTS
 #include <type_traits>  // std::is_void_v
 #include <utility>      // std::move
 // djinterp
-#include "../../djinterp.hpp"      // framework root
+#include "../../../cpp/djinterp.hpp" // framework root
 #include "db_common.hpp"           // NS_DB
-#include "../../../c/modules/db/db_common.h"  // dj_db_pending, dj_db_wait, D_DB_*
+#include "../c/db_common.h"                   // dj_db_pending, dj_db_wait, D_DB_*
 
 // 2.1.1
 // D_INTERNAL_DB_ASYNC_AWAIT

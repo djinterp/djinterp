@@ -13,12 +13,12 @@
 * standard.
 *
 *
-* path:      /src/djinterp/cpp/modules/db/database.cpp
+* path:      /src/djinterp/modules/db/cpp/database.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
 *                                                            revised: 2026.10.21
 *******************************************************************************/
-#include "../../../../../inc/djinterp/cpp/modules/db/database.hpp"  // corresponding header
+#include "../../../../../inc/djinterp/modules/db/cpp/database.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -37,7 +37,7 @@
 #include <variant>    // std::visit, std::monostate
 #include <vector>     // std::vector
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/db/db_common.h"  // d_db_value_*,
+#include "../../../../../inc/djinterp/modules/db/c/db_common.h"  // d_db_value_*,
                                                        // d_db_type_name
 // re_std
 #include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,

@@ -13,7 +13,7 @@
 * needs no thread: its reads end where its script does.
 *
 *
-* path:      /tests/djinterp/c/modules/net/net_tests_ssh_toy.h
+* path:      /tests/djinterp/modules/net/c/net_tests_ssh_toy.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.13
@@ -41,8 +41,8 @@ TABLE OF CONTENTS
 #include <stddef.h>   // size_t
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"           // framework root
-#include "../../../../../inc/djinterp/c/modules/net/ssh/ssh_engine.h"   // the engine table
-#include "../../../../../inc/djinterp/c/modules/net/ssh/ssh_session.h"  // dj_ssh_session
+#include "../../../../../inc/djinterp/modules/net/c/ssh/ssh_engine.h"   // the engine table
+#include "../../../../../inc/djinterp/modules/net/c/ssh/ssh_session.h"  // dj_ssh_session
 
 
 D_EXTERN_C_BEGIN

@@ -2,7 +2,7 @@
 # djinterp [test]  -  build/cmake/config/testing/djinterp/c/filesys/CMakeLists.txt
 #
 #   Test leaf for the fs subframework's C unit tests (c/filesys/file_*),
-# written in DTest's C face (c/modules/test/test_suite.h).
+# written in DTest's C face (modules/test/c/test_suite.h).
 #
 #   RECIPE R2 (production sources compiled into the exe). The fs implementation
 # in src/djinterp/c/filesys/*.c is compiled straight into the test executable,
@@ -46,7 +46,7 @@ djinterp_add_test_executable(c_file_tests
         "${CMAKE_CURRENT_SOURCE_DIR}/file_tests_runner.c"
         ${_sections}
         ${_prod}
-        "${DJINTERP_SRC_ROOT}/djinterp/c/modules/test/test_suite.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c"
     INCLUDES
         "${DJINTERP_INC_ROOT}/djinterp/c/filesys"
         "${_tests_dir}")
@@ -62,7 +62,7 @@ djinterp_add_test_executable(c_dfile_tests
         ${_prod}
         "${DJINTERP_SRC_ROOT}/djinterp/c/string_fn.c"
         "${DJINTERP_SRC_ROOT}/djinterp/c/memory/dmemory.c"
-        "${DJINTERP_SRC_ROOT}/djinterp/c/modules/test/test_suite.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c"
     INCLUDES
         "${DJINTERP_INC_ROOT}/djinterp/c/filesys"
         "${_tests_dir}")

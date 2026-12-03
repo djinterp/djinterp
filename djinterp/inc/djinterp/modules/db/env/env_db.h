@@ -14,7 +14,7 @@
 * D_ENV_DB_DETECTED_*, switches to manual detection.
 *
 *
-* path:      /inc/djinterp/env/db/env_db.h
+* path:      /inc/djinterp/modules/db/env/env_db.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.10
 *                                                            revised: 2026.10.04
@@ -74,7 +74,7 @@ TABLE OF CONTENTS
 #define DJINTERP_ENV_DB_ENV_DB_H 1
 
 // djinterp
-#include "../../config/env/db/cfg_env_db.h"  // D_CFG_ENV_DB_CUSTOM
+#include "../config/env/cfg_env_db.h"        // D_CFG_ENV_DB_CUSTOM
 
 
 //==============================================================================

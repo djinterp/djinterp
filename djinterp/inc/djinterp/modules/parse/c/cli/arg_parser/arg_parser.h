@@ -41,7 +41,7 @@
 * how near a suggestion must be.
 *
 *
-* path:      /inc/djinterp/c/modules/parse/cli/arg_parser/arg_parser.h
+* path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
 *                                                            revised: 2026.11.21
@@ -124,8 +124,8 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>                          // size_t, wchar_t
 // djinterp
-#include "../../../../djinterp.h"          // framework root
-#include "../../../../util/sink_common.h"  // dj_pack_text, dj_pack_sink
+#include "../../../../../c/djinterp.h"     // framework root
+#include "../../../../../c/util/sink_common.h" // dj_pack_text, dj_pack_sink
 #include "./arg_common.h"                    // statuses, lists, errors
 #include "./arg_type.h"                      // umbrella: types
 #include "./arg_validator.h"                 // umbrella: validators

@@ -11,13 +11,13 @@
 * line, and messages and batches larger than one write.
 *
 *
-* path:      /tests/djinterp/c/modules/net/smtp/smtp_tests_client.c
+* path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.13
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t

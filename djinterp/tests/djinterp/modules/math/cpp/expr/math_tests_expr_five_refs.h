@@ -11,7 +11,7 @@
 * edit the tool, not this file. Its struct is math_tests_expr_complex_refs.h's.
 *
 *
-* path:      /tests/djinterp/cpp/modules/math/expr/math_tests_expr_five_refs.h
+* path:      /tests/djinterp/modules/math/cpp/expr/math_tests_expr_five_refs.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.02
 *                                                            revised: 2026.11.28

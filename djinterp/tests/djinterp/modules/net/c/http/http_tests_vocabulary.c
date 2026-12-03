@@ -8,13 +8,13 @@
 * cases, one line each, so adding a case is adding a line.
 *
 *
-* path:      /tests/djinterp/c/modules/net/http/http_tests_vocabulary.c
+* path:      /tests/djinterp/modules/net/c/http/http_tests_vocabulary.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.10.12
 *******************************************************************************/
 #include "./http_tests.h"  // the suite
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
 #include <string.h>  // strchr, strcmp, strlen
 

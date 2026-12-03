@@ -25,7 +25,7 @@
 * detection.
 *
 *
-* path:      /inc/djinterp/env/db/redis/env_redis.h
+* path:      /inc/djinterp/modules/db/env/redis/env_redis.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
 *                                                            revised: 2026.10.04
@@ -178,7 +178,7 @@ TABLE OF CONTENTS
 #define DJINTERP_ENV_DB_REDIS_ENV_REDIS_H 1
 
 // djinterp
-#include "../../../config/env/db/redis/cfg_env_redis.h"  // D_CFG_ENV_*
+#include "../../config/env/redis/cfg_env_redis.h"        // D_CFG_ENV_*
 #include "../env_db.h"  // base database detection (D_ENV_DB_*)
 
 

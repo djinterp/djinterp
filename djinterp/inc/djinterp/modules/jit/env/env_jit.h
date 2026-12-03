@@ -33,7 +33,7 @@
 * it is an opt-in module and may be included directly.
 *
 *
-* path:      /inc/djinterp/env/jit/env_jit.h
+* path:      /inc/djinterp/modules/jit/env/env_jit.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
 *                                                            revised: 2026.11.05
@@ -101,8 +101,8 @@ TABLE OF CONTENTS
 #define DJINTERP_ENV_JIT_ENV_JIT_H 1
 
 // djinterp
-#include "../../config/env/cfg_env.h"  // D_CFG_ENV_JIT_WARN
-#include "../env.h"                     // D_ENV_ARCH_*, D_ENV_OS_*,
+#include "../../../config/env/cfg_env.h" // D_CFG_ENV_JIT_WARN
+#include "../../../env/env.h"           // D_ENV_ARCH_*, D_ENV_OS_*,
                                         // D_ENV_COMPILER_*, D_ENV_C_HAS_MMAP
 
 

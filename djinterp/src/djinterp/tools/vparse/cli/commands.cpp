@@ -41,8 +41,8 @@
 #include <utility>       // std::move
 #include <vector>        // std::vector
 // djinterp
-#include "djinterp/c/modules/parse/cli/arg_parser/arg_parser.h"  // option values
-#include "djinterp/cpp/modules/parsegen/vparse/session.hpp"          // session, frontend
+#include "djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // option values
+#include "djinterp/modules/parsegen/cpp/vparse/session.hpp"          // session, frontend
 #include "djinterp/tools/cli/c/cli_io.h"                 // d_cli_write_file
 #include "djinterp/tools/cli/c/cli_program.h"            // d_cli_file_error
 // vparse

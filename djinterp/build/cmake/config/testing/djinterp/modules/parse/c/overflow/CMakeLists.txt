@@ -4,7 +4,7 @@
 # Test leaf for the upgrade audit's allocation sites in parse and parsegen.
 #   Builds the overflow suite in DTest 2.0's C face: the runner in this
 # directory, the section translation units of
-# tests/djinterp/c/modules/parse/overflow/ (overflow_tests_*.c), which drive a
+# tests/djinterp/modules/parse/c/overflow/ (overflow_tests_*.c), which drive a
 # count too large at each site that takes one from a caller, the parse and
 # parsegen units those sites are in, the units they stand on, and DTest's C face, in testing mode, once per C level from the C floor
 # (C99) up, and runs each as a test. The runner returns 0 only when every
@@ -29,7 +29,7 @@
 #                                             them
 #
 #
-# path:      /build/cmake/config/testing/djinterp/c/modules/parse/overflow/CMakeLists.txt
+# path:      /build/cmake/config/testing/djinterp/modules/parse/c/overflow/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
 #                                                            revised: 2026.11.23
@@ -71,9 +71,9 @@ option(DJINTERP_PARSE_OVERFLOW_STRICT
        "Build with the ladder's diagnostics as errors, where there are any"
        ON)
 
-set(_parse    "${_root}/src/djinterp/c/modules/parse")
-set(_parsegen "${_root}/src/djinterp/c/modules/parsegen")
-set(_tests    "${_root}/tests/djinterp/c/modules/parse/overflow")
+set(_parse    "${_root}/src/djinterp/modules/parse/c")
+set(_parsegen "${_root}/src/djinterp/modules/parsegen/c")
+set(_tests    "${_root}/tests/djinterp/modules/parse/c/overflow")
 file(GLOB _arg_parser CONFIGURE_DEPENDS "${_parse}/cli/arg_parser/*.c")
 file(GLOB _sections CONFIGURE_DEPENDS "${_tests}/overflow_tests_*.c")
 # DTest's C face: the framework's library, linked below, where the enclosing
@@ -81,7 +81,7 @@ file(GLOB _sections CONFIGURE_DEPENDS "${_tests}/overflow_tests_*.c")
 if(TARGET djinterp_c_test)
     set(_dtest "")
 else()
-    set(_dtest "${_root}/src/djinterp/c/modules/test/test_suite.c")
+    set(_dtest "${_root}/src/djinterp/modules/test/c/test_suite.c")
 endif()
 
 set(_sources

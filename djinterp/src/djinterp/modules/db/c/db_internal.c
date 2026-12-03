@@ -17,7 +17,7 @@
 * d_internal_db_vformat reads SQL's.
 *
 *
-* path:      /src/djinterp/c/modules/db/db_internal.c
+* path:      /src/djinterp/modules/db/c/db_internal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.28

@@ -62,7 +62,7 @@
 * not constexpr: it allocates.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/linear_algebra/dynamic_matrix.hpp
+* path:      /inc/djinterp/modules/math/cpp/linear_algebra/dynamic_matrix.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.23
 *                                                            revised: 2026.11.28
@@ -87,7 +87,7 @@ TABLE OF CONTENTS
 #include <cstddef>                                // std::size_t
 #include <vector>                                 // std::vector
 // djinterp
-#include "../../../djinterp.hpp"                  // framework root
+#include "../../../../cpp/djinterp.hpp"           // framework root
 #include "../number_traits.hpp"                   // number_traits
 #include "./linalg_common.hpp"                    // linalg_kernel,
                                                   // default_tolerance

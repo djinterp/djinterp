@@ -7,7 +7,7 @@
 * smtp.hpp is.
 *
 *
-* path:      /tests/djinterp/cpp/modules/net/smtp/smtp_tests.hpp
+* path:      /tests/djinterp/modules/net/cpp/smtp/smtp_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
 *                                                            revised: 2026.10.14
@@ -18,7 +18,7 @@
 
 // djinterp
 #include "../../../../../../inc/djinterp/cpp/djinterp.hpp"       // framework root
-#include "../../../../../../inc/djinterp/cpp/modules/net/smtp/smtp.hpp"  // the layer under test
+#include "../../../../../../inc/djinterp/modules/net/cpp/smtp/smtp.hpp"  // the layer under test
 #if (D_MOVE_ENABLED == 1)
     // std
     #include <type_traits>  // std::is_same

@@ -35,7 +35,7 @@
 * -ffast-math among what it can catch.
 *
 *
-* path:      /inc/djinterp/c/modules/math/self_test.h
+* path:      /inc/djinterp/modules/math/c/self_test.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
 *                                                            revised: 2026.11.29

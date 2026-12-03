@@ -17,7 +17,7 @@
 * recipient accepted, and DATA with no recipient accepted fails with 503.
 *
 *
-* path:      /inc/djinterp/c/modules/net/smtp/smtp_common.h
+* path:      /inc/djinterp/modules/net/c/smtp/smtp_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.11.24
@@ -77,7 +77,7 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../djinterp.h"  // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "../net_common.h"     // dj_net_error
 #include "../tls/tls.h"        // dj_tls_error
 

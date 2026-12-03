@@ -40,7 +40,7 @@
 *              the codec's sources, under codec/). C++98 and later.
 *
 *
-* path:      /inc/djinterp/cpp/modules/net/server.hpp
+* path:      /inc/djinterp/modules/net/cpp/server.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
 *                                                            revised: 2026.10.16
@@ -57,9 +57,9 @@
 #include <vector>   // std::vector
 // djinterp
 #include "../../../c/sync/dmutex.h"     // d_thread_create, dj_mutex_t, dj_cond_t
-#include "../../../c/modules/net/net_common.h"  // d_net_ascii_lower
-#include "../../../c/modules/net/codec/codec_hex.h"    // d_net_hex_value
-#include "../../../c/modules/net/codec/codec_line.h"   // d_net_line_find
+#include "../c/net_common.h"                    // d_net_ascii_lower
+#include "../c/codec/codec_hex.h"                      // d_net_hex_value
+#include "../c/codec/codec_line.h"                     // d_net_line_find
 #include "./http/http.hpp"        // request, response, headers
 #include "./net_common.hpp"       // connection, open_result, write_all
 #include "./tcp/tcp.hpp"          // tcp_acceptor, the default transport

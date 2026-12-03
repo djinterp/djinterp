@@ -11,7 +11,7 @@
 * which both servers use by default - and not to MyISAM.
 *
 *
-* path:      /inc/djinterp/c/modules/db/mariadb/mariadb_transaction.h
+* path:      /inc/djinterp/modules/db/c/mariadb/mariadb_transaction.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.15
@@ -35,7 +35,7 @@ TABLE OF CONTENTS
 #define DJINTERP_C_DB_MARIADB_MARIADB_TRANSACTION_H 1
 
 // djinterp
-#include "../../../djinterp.h"    // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "./mariadb_common.h"  // dj_mariadb, the layer's results
 
 

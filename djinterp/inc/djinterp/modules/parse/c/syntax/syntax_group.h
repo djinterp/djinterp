@@ -17,7 +17,7 @@
 * allocates the two arrays and nothing else, and does not recurse.
 *
 *
-* path:      /inc/djinterp/c/modules/parse/syntax/syntax_group.h
+* path:      /inc/djinterp/modules/parse/c/syntax/syntax_group.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
 *                                                            revised: 2026.10.02

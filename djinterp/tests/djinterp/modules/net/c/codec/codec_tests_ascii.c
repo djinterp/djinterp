@@ -6,7 +6,7 @@
 * spans, refusals included.
 *
 *
-* path:      /tests/djinterp/c/modules/net/codec/codec_tests_ascii.c
+* path:      /tests/djinterp/modules/net/c/codec/codec_tests_ascii.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.12
@@ -16,7 +16,7 @@
 #include <string.h>  // memchr, memcmp, strlen
 // djinterp
 #include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 /*

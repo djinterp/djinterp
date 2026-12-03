@@ -10,19 +10,19 @@
 *
 *   Build (from the repo root), at any level from C++98:
 *     c++ -std=c++14 -Wall -Wextra -Werror -Wshadow -pedantic-errors -Iinc    \
-*         tests/djinterp/cpp/modules/math/t_values_face.cpp                    \
+*         tests/djinterp/modules/math/cpp/t_values_face.cpp                    \
 *         -o t_values -lm
 *
 *
-* path:      /tests/djinterp/cpp/modules/math/t_values_face.cpp
+* path:      /tests/djinterp/modules/math/cpp/t_values_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
 *                                                            revised: 2026.11.29
 *******************************************************************************/
-#include "../../../../../inc/djinterp/cpp/modules/math/values.hpp"  // the
+#include "../../../../../inc/djinterp/modules/math/cpp/values.hpp"  // the
                                                               // tested header
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/math/elementary.h"  // sin_c
+#include "../../../../../inc/djinterp/modules/math/c/elementary.h"  // sin_c
 // std
 #include <cstddef>  // std::size_t
 #include <cstdio>   // std::printf

@@ -8,7 +8,7 @@
 * until the other has moved, so nothing here waits on anything.
 *
 *
-* path:      /tests/djinterp/c/modules/net/tls/tls_tests_support.c
+* path:      /tests/djinterp/modules/net/c/tls/tls_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.13

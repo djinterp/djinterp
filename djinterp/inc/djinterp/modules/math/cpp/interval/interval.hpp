@@ -64,7 +64,7 @@
 * as the C core's kernels are.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/interval/interval.hpp
+* path:      /inc/djinterp/modules/math/cpp/interval/interval.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.04.23
 *                                                            revised: 2026.11.24
@@ -100,8 +100,8 @@ TABLE OF CONTENTS
 #include <cstddef>                         // std::size_t
 #include <string>                          // std::string
 // djinterp
-#include "../../../djinterp.hpp"              // framework root
-#include "../../../meta/trait_detect.hpp"  // D_TYPE_TRAIT_HAS_STATIC_MEMBER,
+#include "../../../../cpp/djinterp.hpp"       // framework root
+#include "../../../../cpp/meta/trait_detect.hpp" // D_TYPE_TRAIT_HAS_STATIC_MEMBER,
                                              // D_TYPE_TRAIT_HAS_TYPE
 #include "./interval_common.hpp"           // internal::interval_kernel,
                                            // DIntervalIterator

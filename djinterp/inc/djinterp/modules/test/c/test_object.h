@@ -92,12 +92,12 @@
 * CONFIGURATION
 * -------------
 *   Set before dconfig.h is included, or with -D; each defaults in
-* config/c/modules/test/cfg_test_object.h and cfg_test_metadata.h:
+* modules/test/config/c/cfg_test_object.h and cfg_test_metadata.h:
 * D_CFG_TEST_TYPE_ID_TYPE, D_CFG_TEST_STATUS_TYPE, D_CFG_TEST_CALLABLE_ID_TYPE,
 * D_CFG_TEST_OBJECT_VALIDATE_STATUS, D_CFG_TEST_METADATA_REPLACE.
 *
 *
-* path:      /inc/djinterp/c/modules/test/test_object.h
+* path:      /inc/djinterp/modules/test/c/test_object.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.31
 *                                                            revised: 2026.10.31
@@ -124,8 +124,8 @@ TABLE OF CONTENTS
 #include <stddef.h>  // offsetof
 #include <stdint.h>  // unused here
 // djinterp
-#include "../../djinterp.h"          // framework root
-#include "../../../config/c/modules/test/cfg_test_object.h"  // D_INTERNAL_TEST_OBJECT_*
+#include "../../../c/djinterp.h"     // framework root
+#include "../config/c/cfg_test_object.h"                     // D_INTERNAL_TEST_OBJECT_*
 #include "test_common.h"             // status, type_id, callable_id
 
 

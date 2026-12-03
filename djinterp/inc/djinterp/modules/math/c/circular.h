@@ -56,7 +56,7 @@
 * cos are the C library's (math_common.h's D_MATH_DBL_EVAL_WIDE).
 *
 *
-* path:      /inc/djinterp/c/modules/math/circular.h
+* path:      /inc/djinterp/modules/math/c/circular.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.27
 *                                                            revised: 2026.11.29

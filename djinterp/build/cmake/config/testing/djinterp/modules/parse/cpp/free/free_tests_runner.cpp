@@ -12,7 +12,7 @@
 * free_tests_selective.cpp) pending the selective.hpp monad-bridge fix.
 *
 *
-* path:      /build/cmake/config/testing/djinterp/cpp/modules/parse/free/free_tests_runner.cpp
+* path:      /build/cmake/config/testing/djinterp/modules/parse/cpp/free/free_tests_runner.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
 *                                                            revised: 2026.11.18

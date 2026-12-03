@@ -6,7 +6,7 @@
 * value.
 *
 *
-* path:      /tests/djinterp/c/modules/test/test_cvar_tests_value_union.c
+* path:      /tests/djinterp/modules/test/c/test_cvar_tests_value_union.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
 *                                                            revised: 2026.11.08

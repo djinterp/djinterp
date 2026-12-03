@@ -1,7 +1,7 @@
 // djinterp
 #include "test_traits_tests.hpp"
 // report_builder
-#include "djinterp/cpp/modules/test/output/test_report_runner.hpp"
+#include "djinterp/modules/test/cpp/output/test_report_runner.hpp"
 
 
 // D_TT_RUN

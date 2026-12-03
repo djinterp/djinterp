@@ -28,7 +28,7 @@
 * (the dynamic term is heap-backed, so this allocates per node).
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/expression/expression_ops.hpp
+* path:      /inc/djinterp/modules/parse/cpp/expression/expression_ops.hpp
 * link(s):   ch-recursion.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
 *                                                            revised: 2026.11.18
@@ -71,10 +71,10 @@ III.  TRANSFORMS
 #include <vector>
 // djinterp
 #include "./expression.hpp"
-#include "../../../functional/recursion.hpp"
-#include "../../../functional/foldable.hpp"
-#include "../../../functional/semigroup.hpp"
-#include "../../../functional/monoid.hpp"
+#include "../../../../cpp/functional/recursion.hpp"
+#include "../../../../cpp/functional/foldable.hpp"
+#include "../../../../cpp/functional/semigroup.hpp"
+#include "../../../../cpp/functional/monoid.hpp"
 
 
 NS_DJINTERP

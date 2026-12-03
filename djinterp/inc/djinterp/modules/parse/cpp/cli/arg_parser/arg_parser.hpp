@@ -22,7 +22,7 @@
 * header of the face, and so the C library's.
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/cli/arg_parser/arg_parser.hpp
+* path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_parser.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
 *                                                            revised: 2026.11.20
@@ -63,9 +63,9 @@ TABLE OF CONTENTS
 #include <string>     // std::string, std::wstring
 #include <vector>     // std::vector
 // djinterp
-#include "../../../../djinterp.hpp"                // framework root
+#include "../../../../../cpp/djinterp.hpp"         // framework root
 #include "../../../../../c/util/sink_common.h"        // dj_pack_text, dj_pack_sink
-#include "../../../../../config/c/modules/parse/cli/arg_parser/cfg_arg_parser.h"  // knobs
+#include "../../../config/c/cli/arg_parser/cfg_arg_parser.h"                      // knobs
 #include "../../../../../env/env.h"                   // language levels
 #include "./arg_argv.hpp"                       // umbrella: arguments
                                                 // from text
@@ -80,7 +80,7 @@ TABLE OF CONTENTS
 #include "./arg_option.hpp"                     // umbrella: options
 #include "./arg_type.hpp"                       // umbrella: types
 #include "./arg_validator.hpp"                  // umbrella: validators
-#include "../../../../../c/modules/parse/cli/arg_parser/arg_parser.h"                     // dj_arg_parser, the C
+#include "../../../c/cli/arg_parser/arg_parser.h"                                         // dj_arg_parser, the C
                                                 // library
 
 

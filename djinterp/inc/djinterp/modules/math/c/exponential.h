@@ -56,7 +56,7 @@
 *
 * CONFIGURATION
 * -------------
-*   Three knobs (config/c/modules/math/cfg_exponential.h): D_CFG_MATH_EXP_FAST
+*   Three knobs (modules/math/config/c/cfg_exponential.h): D_CFG_MATH_EXP_FAST
 * and D_CFG_MATH_LOG_FAST, whether d_math_exp_fast_dbl and d_math_log_fast_dbl
 * are djinterp's own formulas, the default, or the C library's exp and log, and
 * D_CFG_MATH_FAST, both at once (S505). The header compiles as C, and as C++
@@ -66,7 +66,7 @@
 * need -msse2 -mfpmath=sse (math_common.h's D_MATH_DBL_EVAL_WIDE).
 *
 *
-* path:      /inc/djinterp/c/modules/math/exponential.h
+* path:      /inc/djinterp/modules/math/c/exponential.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.08
 *                                                            revised: 2026.11.28

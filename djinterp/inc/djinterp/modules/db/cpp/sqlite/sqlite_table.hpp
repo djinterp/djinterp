@@ -14,7 +14,7 @@
 * sqlite_schema.h tabulates, and a value is read back as stored.
 *
 *
-* path:      /inc/djinterp/cpp/modules/db/sqlite/sqlite_table.hpp
+* path:      /inc/djinterp/modules/db/cpp/sqlite/sqlite_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.23
 *                                                            revised: 2026.10.21
@@ -44,7 +44,7 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 #include <utility>  // std::move
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
+#include "../../../../cpp/djinterp.hpp" // framework root
 #include "../database_table.hpp"  // database_table, table_schema, sync_config
 #include "./sqlite.hpp"           // sqlite_connection, D_SQLITE_STRICT,
                                   // D_SQLITE_WITHOUT_ROWID

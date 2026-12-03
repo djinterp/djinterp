@@ -18,7 +18,7 @@
 * Windows.
 *
 *
-* path:      /tests/djinterp/c/modules/parse/cli/arg_parser/arg_tests_files.h
+* path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_tests_files.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.19
@@ -57,7 +57,7 @@ TABLE OF CONTENTS
 #include <stddef.h>   // size_t
 // djinterp
 #include "../../../../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../../../../inc/djinterp/env/parse/cli/arg_parser/env_arg_parser.h"  // D_ENV_ARG_PARSER_STAT
+#include "../../../../../../../inc/djinterp/modules/parse/env/cli/arg_parser/env_arg_parser.h" // D_ENV_ARG_PARSER_STAT
 
 
 //==============================================================================

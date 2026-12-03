@@ -30,7 +30,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/c/modules/test/test_options.h
+* path:      /inc/djinterp/modules/test/c/test_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.10.22
 *                                                            revised: 2026.12.01
@@ -171,8 +171,8 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../djinterp.h"                    // framework root
-#include "../../container/map/min_enum_map.h"  // dj_min_enum_map
+#include "../../../c/djinterp.h"               // framework root
+#include "../../../c/container/map/min_enum_map.h" // dj_min_enum_map
 #include "./test_cvar.h"                       // DTestConfigKey, the registry
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [c][db]                                       cfg_sqlite_connection.h
 *
-* Build-time configuration for c/modules/db/sqlite/sqlite_connection.h: what a
+* Build-time configuration for modules/db/c/sqlite/sqlite_connection.h: what a
 * connection opened by d_sqlite_open, d_sqlite_open_readonly or
 * d_sqlite_open_memory is set up with before it is handed back.
 *   The defaults are the settings most programs end up adding by hand: a busy
@@ -10,12 +10,12 @@
 * compatibility with schemas written before it existed. A connection opened
 * with sqlite3_open_v2 itself gets none of this.
 *
-*   targets:  c/modules/db/sqlite/sqlite_connection.h, sqlite_connection.c ->
+*   targets:  modules/db/c/sqlite/sqlite_connection.h, sqlite_connection.c ->
 *             D_INTERNAL_SQLITE_OPEN_*
 *   requires: cfg_sqlite_common.h
 *
 *
-* path:      /inc/djinterp/config/c/modules/db/sqlite/cfg_sqlite_connection.h
+* path:      /inc/djinterp/modules/db/config/c/sqlite/cfg_sqlite_connection.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.11.01
@@ -45,7 +45,7 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_DB_SQLITE_CFG_SQLITE_CONNECTION_H 1
 
 // djinterp
-#include "../../../../cfg_common.h"  // D_CFG_* helpers, user overrides
+#include "../../../../../config/cfg_common.h" // D_CFG_* helpers, user overrides
 #include "./cfg_sqlite_common.h"  // the layer's shared configuration
 
 

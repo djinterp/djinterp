@@ -13,7 +13,7 @@
 * small.
 *
 *
-* path:      /tests/djinterp/c/modules/wasm/check/time_transcript.c
+* path:      /tests/djinterp/modules/wasm/c/check/time_transcript.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
 *                                                            revised: 2026.11.18

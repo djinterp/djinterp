@@ -14,7 +14,7 @@
 * no buffer at all measures. A refused input writes nothing.
 *
 *
-* path:      /inc/djinterp/c/modules/net/codec/codec_base64.h
+* path:      /inc/djinterp/modules/net/c/codec/codec_base64.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.12
@@ -40,8 +40,8 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../djinterp.h"          // framework root
-#include "../../../util/sink_common.h"  // dj_pack_bytes, dj_pack_text
+#include "../../../../c/djinterp.h"     // framework root
+#include "../../../../c/util/sink_common.h" // dj_pack_bytes, dj_pack_text
 #include "./codec_common.h"            // dj_net_codec_error
 
 

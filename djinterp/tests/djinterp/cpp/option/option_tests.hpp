@@ -67,7 +67,7 @@ IV.   BLOCK PROVIDERS        (one block_spec per section)
 #include <type_traits>
 // djinterp
 // djinterp (resolved via the project include path)
-#include "djinterp/cpp/modules/test/test_defaults.hpp"      // module_spec / block_spec / test_spec, run_module
+#include "djinterp/modules/test/cpp/test_defaults.hpp"      // module_spec / block_spec / test_spec, run_module
 #ifndef DTEST_SPEC_MODE
 #include "djinterp/cpp/option/option.hpp"      // the header under test
 #endif  // !DTEST_SPEC_MODE

@@ -123,7 +123,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/test_printer.hpp
+* path:      /inc/djinterp/modules/test/cpp/test_printer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.11
 *                                                            revised: 2026.12.01
@@ -170,8 +170,8 @@ V.    TEST PRINTER
 #include <utility>      // std::pair
 #include <vector>       // std::vector
 // djinterp
-#include "../../djinterp.hpp"            // framework root
-#include "../../text/text_template.hpp"  // DTextTemplate, format, render
+#include "../../../cpp/djinterp.hpp"     // framework root
+#include "../../../cpp/text/text_template.hpp" // DTextTemplate, format, render
 #include "./test_common.hpp"             // test_status, skipped
 #include "../../../c/util/ostream/ostream.h"  // dj_ostream, d_ostream_write
 // re_std

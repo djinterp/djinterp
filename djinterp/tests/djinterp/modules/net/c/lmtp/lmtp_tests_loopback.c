@@ -7,7 +7,7 @@
 * which refuses its LHLO, and to which it says nothing more.
 *
 *
-* path:      /tests/djinterp/c/modules/net/lmtp/lmtp_tests_loopback.c
+* path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests_loopback.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
 *                                                            revised: 2026.11.27
@@ -26,8 +26,8 @@
 #include <string.h>   // memcpy, strcmp, strlen
 #include <time.h>     // clock, time
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/net/tcp/tcp.h"          // TCP
-#include "../../../../../../inc/djinterp/env/net/tcp/env_tcp.h"            // D_ENV_TCP_HAS_UNIX
+#include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"          // TCP
+#include "../../../../../../inc/djinterp/modules/net/env/tcp/env_tcp.h"    // D_ENV_TCP_HAS_UNIX
 #include "../../../../../../inc/djinterp/c/sync/dmutex.h"  // threads
 #include "../../../../../../inc/djinterp/c/filesys/file_dir.h"   // d_dir_entry_path
 #include "../../../../../../inc/djinterp/c/filesys/file_temp.h"  // d_dir_temp

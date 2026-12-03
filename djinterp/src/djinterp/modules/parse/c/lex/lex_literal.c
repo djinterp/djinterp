@@ -13,12 +13,12 @@
 * literal holds one code unit, not one character.
 *
 *
-* path:      /src/djinterp/c/modules/parse/lex/lex_literal.c
+* path:      /src/djinterp/modules/parse/c/lex/lex_literal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
 *                                                            revised: 2026.11.27
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/parse/lex/lex_literal.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_literal.h"  // corresponding header
 // std
 #include <limits.h>   // CHAR_BIT
 #include <locale.h>   // localeconv
@@ -27,8 +27,8 @@
 #include <stdlib.h>   // malloc, free, strtod
 #include <string.h>   // memset, memcmp, strcmp
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/parse/lex/lex_unicode.h"      // UTF-8
-#include "../../../../../../inc/djinterp/c/modules/parse/source/source_reader.h" // decoding
+#include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_unicode.h"      // UTF-8
+#include "../../../../../../inc/djinterp/modules/parse/c/source/source_reader.h" // decoding
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint16_t,
                                                      // uint64_t, UINT64_MAX,

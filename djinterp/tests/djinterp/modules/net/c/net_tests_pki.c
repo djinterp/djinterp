@@ -14,7 +14,7 @@
 * STARTTLS's own.
 *
 *
-* path:      /tests/djinterp/c/modules/net/net_tests_pki.c
+* path:      /tests/djinterp/modules/net/c/net_tests_pki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
 *                                                            revised: 2026.11.27

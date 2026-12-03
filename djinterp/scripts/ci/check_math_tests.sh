@@ -3,8 +3,8 @@
 # djinterp [ci]                                              check_math_tests.sh
 #
 # Builds and runs the math module's tests: every C harness in
-# tests/djinterp/c/modules/math/ (t_*.c) and every face test under
-# tests/djinterp/cpp/modules/math/ (t_*_face.cpp), found afresh on each run, so
+# tests/djinterp/modules/math/c/ (t_*.c) and every face test under
+# tests/djinterp/modules/math/cpp/ (t_*_face.cpp), found afresh on each run, so
 # a new test is in the next run. Each test prints "<name>: <n> checks, <m>
 # failures" last. A build passes when it compiles (warnings are errors), exits
 # 0, and its last line ends in ", 0 failures".
@@ -115,8 +115,8 @@ fused=""
 [[ "$(uname -m)" == x86_64 ]] && fused="-march=x86-64-v3"
 
 # the tests, and the names asked for
-find tests/djinterp/c/modules/math -maxdepth 1 -name 't_*.c' | sort > "$tmp/harnesses"
-find tests/djinterp/cpp/modules/math -name 't_*_face.cpp' | sort > "$tmp/faces"
+find tests/djinterp/modules/math/c -maxdepth 1 -name 't_*.c' | sort > "$tmp/harnesses"
+find tests/djinterp/modules/math/cpp -name 't_*_face.cpp' | sort > "$tmp/faces"
 for name in ${names[@]+"${names[@]}"}; do
     if ! grep -q -E "/${name}\.(c|cpp)\$" "$tmp/harnesses" "$tmp/faces"; then
         echo "no harness or face test named $name" >&2

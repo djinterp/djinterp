@@ -5,7 +5,7 @@
 * the default, a set read back, an unknown flag, a bool round trip.
 *
 *
-* path:      /tests/djinterp/c/modules/test/test_cvar_tests_get_set.c
+* path:      /tests/djinterp/modules/test/c/test_cvar_tests_get_set.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
 *                                                            revised: 2026.11.08

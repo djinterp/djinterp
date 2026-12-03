@@ -11,7 +11,7 @@
 * try_receive probes are safe single-threaded.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/sync/test_sync_tests_rendezvous.cpp
+* path:      /tests/djinterp/modules/test/cpp/sync/test_sync_tests_rendezvous.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
 *                                                            revised: 2026.09.21

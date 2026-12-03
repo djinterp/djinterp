@@ -35,7 +35,7 @@
 * C++14; it assumes subnormals, as float_order.h does.
 *
 *
-* path:      /inc/djinterp/c/modules/math/interval_float.h
+* path:      /inc/djinterp/modules/math/c/interval_float.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
 *                                                            revised: 2026.11.29

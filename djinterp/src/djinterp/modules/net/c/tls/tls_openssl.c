@@ -18,12 +18,12 @@
 * kernel reads.
 *
 *
-* path:      /src/djinterp/c/modules/net/tls/tls_openssl.c
+* path:      /src/djinterp/modules/net/c/tls/tls_openssl.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
 *                                                            revised: 2026.11.27
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/net/tls/tls_openssl.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/net/c/tls/tls_openssl.h"  // corresponding header
 // std
 #include <errno.h>    // ERANGE
 #include <limits.h>   // INT_MAX
@@ -34,10 +34,10 @@
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"              // framework root
 #include "../../../../../../inc/djinterp/c/dstdlib.h"               // d_getenv_copy
-#include "../../../../../../inc/djinterp/config/c/modules/net/tls/cfg_tls.h"  // D_INTERNAL_TLS_*
-#include "../../../../../../inc/djinterp/env/net/ssl/env_ssl.h"     // D_ENV_SSL_*
-#include "../../../../../../inc/djinterp/env/net/tls/env_tls.h"     // D_ENV_TLS_*
-#include "../../../../../../inc/djinterp/c/modules/net/tls/tls.h"             // dj_tls_engine
+#include "../../../../../../inc/djinterp/modules/net/config/c/tls/cfg_tls.h"  // D_INTERNAL_TLS_*
+#include "../../../../../../inc/djinterp/modules/net/env/ssl/env_ssl.h" // D_ENV_SSL_*
+#include "../../../../../../inc/djinterp/modules/net/env/tls/env_tls.h" // D_ENV_TLS_*
+#include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"             // dj_tls_engine
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint16_t,
                                                      // uint32_t

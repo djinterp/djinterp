@@ -10,12 +10,12 @@
 * ends at close_notify over TLS, or at the end of a plain stream.
 *
 *
-* path:      /src/djinterp/c/modules/net/ftp/ftp_client_data.c
+* path:      /src/djinterp/modules/net/c/ftp/ftp_client_data.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.10.16
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_client.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_client.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t, NULL
@@ -23,17 +23,17 @@
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"            // framework root
 #include "../../../../../../inc/djinterp/c/util/sink_common.h"    // dj_pack_text
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_command.h"   // commands
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_common.h"    // dj_ftp_buffer
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_endpoint.h"  // dj_ftp_endpoint
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_feature.h"   // MLST feature
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_listing.h"   // listing formats
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_options.h"   // data modes
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_reply.h"     // replies
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_security.h"  // PROT levels
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_transfer.h"  // TYPE, ASCII
-#include "../../../../../../inc/djinterp/c/modules/net/net_common.h"        // dj_net_endpoint
-#include "../../../../../../inc/djinterp/c/modules/net/tcp/tcp.h"           // dj_tcp_listener
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_command.h"   // commands
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"    // dj_ftp_buffer
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_endpoint.h"  // dj_ftp_endpoint
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_feature.h"   // MLST feature
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_listing.h"   // listing formats
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_options.h"   // data modes
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_reply.h"     // replies
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_security.h"  // PROT levels
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_transfer.h"  // TYPE, ASCII
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"        // dj_net_endpoint
+#include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"           // dj_tcp_listener
 #include "./ftp_client_internal.h"                          // shared helpers
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint16_t

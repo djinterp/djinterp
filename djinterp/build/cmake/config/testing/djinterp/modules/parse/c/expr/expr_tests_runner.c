@@ -6,8 +6,8 @@
 * the tests and the spec provider (test_suite.h 3.2).
 *
 *
-* path:      /build/cmake/config/testing/djinterp/c/modules/parse/expr/expr_tests_runner.c
-* link(s):   /docs/djinterp/c/modules/parse/expr/expression_core_v2.html
+* path:      /build/cmake/config/testing/djinterp/modules/parse/c/expr/expr_tests_runner.c
+* link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
 *                                                            revised: 2026.11.10
 *******************************************************************************/

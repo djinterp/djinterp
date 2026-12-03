@@ -73,7 +73,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../cpp/djinterp.hpp"                         // framework root
 #include "../../c/util/sink_common.h"                 // dj_pack_sink
-#include "../../cpp/modules/parse/cli/arg_parser/arg_common.hpp"  // DCString, text
+#include "../../modules/parse/cpp/cli/arg_parser/arg_common.hpp"  // DCString, text
 #include "./c/cli_io.h"                               // the C calls
 
 

@@ -15,12 +15,12 @@
 * one that is not a superset of the mask before it.
 *
 *
-* path:      /src/djinterp/c/modules/parse/lang/c/lex_c.c
+* path:      /src/djinterp/modules/parse/c/lang/c/lex_c.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
 *                                                            revised: 2026.11.23
 *******************************************************************************/
-#include "../../../../../../../inc/djinterp/c/modules/parse/lang/c/lex_c.h"  // corresponding header
+#include "../../../../../../../inc/djinterp/modules/parse/c/lang/c/lex_c.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL, size_t
 
@@ -38,11 +38,11 @@ static const struct dj_lex_keyword d_internal_c_keywords[] =
 {
 #define D_TOKEN_KEYWORD(_name, _spelling, _c, _cpp) \
     { _spelling, D_TOKEN_##_name, _c },
-#include "../../../../../../../inc/djinterp/c/modules/parse/lex/token_shared.def"
+#include "../../../../../../../inc/djinterp/modules/parse/c/lex/token_shared.def"
 #undef D_TOKEN_KEYWORD
 #define D_TOKEN_KEYWORD(_name, _spelling, _c) \
     { _spelling, D_TOKEN_##_name, _c },
-#include "../../../../../../../inc/djinterp/c/modules/parse/lex/token_c.def"
+#include "../../../../../../../inc/djinterp/modules/parse/c/lex/token_c.def"
 #undef D_TOKEN_KEYWORD
 };
 
@@ -52,7 +52,7 @@ static const struct dj_lex_operator d_internal_c_operators[] =
 {
 #define D_TOKEN_PUNCT(_name, _spelling) \
     { _spelling, D_TOKEN_##_name, D_LEX_C89, D_LEX_ROW_NONE },
-#include "../../../../../../../inc/djinterp/c/modules/parse/lex/token_shared.def"
+#include "../../../../../../../inc/djinterp/modules/parse/c/lex/token_shared.def"
 #undef D_TOKEN_PUNCT
 
     // the digraphs, which are further spellings of kinds already above

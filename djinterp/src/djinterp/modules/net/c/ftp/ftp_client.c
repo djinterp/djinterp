@@ -12,12 +12,12 @@
 * can tell that nothing was left over.
 *
 *
-* path:      /src/djinterp/c/modules/net/ftp/ftp_client.c
+* path:      /src/djinterp/modules/net/c/ftp/ftp_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
 *                                                            revised: 2026.11.20
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_client.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_client.h"  // corresponding header
 // std
 #include <limits.h>   // LONG_MAX
 #include <stdbool.h>  // bool
@@ -26,14 +26,14 @@
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"            // framework root
 #include "../../../../../../inc/djinterp/c/util/sink_common.h"    // dj_pack_text
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_command.h"   // commands
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_common.h"    // dj_ftp_buffer
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_feature.h"   // dj_ftp_features
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_options.h"   // dj_ftp_options
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_reply.h"     // replies
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_security.h"  // PROT levels
-#include "../../../../../../inc/djinterp/c/modules/net/net_common.h"        // dj_net_endpoint
-#include "../../../../../../inc/djinterp/c/modules/net/tcp/tcp.h"           // d_tcp_connect
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_command.h"   // commands
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"    // dj_ftp_buffer
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_feature.h"   // dj_ftp_features
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_options.h"   // dj_ftp_options
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_reply.h"     // replies
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_security.h"  // PROT levels
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"        // dj_net_endpoint
+#include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"           // d_tcp_connect
 #include "./ftp_client_internal.h"                          // shared helpers
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint16_t, uint32_t

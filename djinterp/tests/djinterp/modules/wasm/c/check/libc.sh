@@ -32,7 +32,7 @@
 #                   that holds none: a stable qsort, and nothing written.
 # A line per check, PASS or FAIL, then the count.
 #
-#   usage:   bash tests/djinterp/c/modules/wasm/check/libc.sh [OUT]
+#   usage:   bash tests/djinterp/modules/wasm/c/check/libc.sh [OUT]
 #                                    OUT keeps what was built (default: a
 #                                    folder removed at the end)
 #   needs:   a native C compiler (cc, or CC_NATIVE), clang with the wasm32
@@ -41,7 +41,7 @@
 #            could not start
 #
 #
-# path:      /tests/djinterp/c/modules/wasm/check/libc.sh
+# path:      /tests/djinterp/modules/wasm/c/check/libc.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
 #                                                            revised: 2026.11.18

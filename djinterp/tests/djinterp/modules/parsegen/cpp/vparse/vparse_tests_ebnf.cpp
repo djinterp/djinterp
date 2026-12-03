@@ -6,7 +6,7 @@
 * malformed grammar is reported, down to the character it stopped at.
 *
 *
-* path:      /tests/djinterp/cpp/modules/parsegen/vparse/vparse_tests_ebnf.cpp
+* path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_ebnf.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
 *                                                            revised: 2026.10.17

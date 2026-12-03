@@ -18,7 +18,7 @@
 * gives one corpus on every platform and at every language level.
 *
 *
-* path:      /inc/djinterp/cpp/modules/parsegen/vparse/corpus.hpp
+* path:      /inc/djinterp/modules/parsegen/cpp/vparse/corpus.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
 *                                                            revised: 2026.10.17

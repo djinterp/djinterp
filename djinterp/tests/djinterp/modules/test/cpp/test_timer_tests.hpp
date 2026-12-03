@@ -21,7 +21,7 @@
 * test_timer.hpp itself targets C++11.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/test_timer_tests.hpp
+* path:      /tests/djinterp/modules/test/cpp/test_timer_tests.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.24
 *                                                            revised: 2026.11.10
@@ -40,12 +40,12 @@
 // djinterp  - framework header first, then mode-gated.
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/modules/test/test_timer.hpp"  // DTestTimer
-#include "../../../../../inc/djinterp/cpp/modules/test/test_timer_event.hpp"  // make_test_timer_handlers
+#include "../../../../../inc/djinterp/modules/test/cpp/test_timer.hpp"  // DTestTimer
+#include "../../../../../inc/djinterp/modules/test/cpp/test_timer_event.hpp"  // make_test_timer_handlers
 #include "../../../../../inc/djinterp/cpp/event/event_dispatcher.hpp"  // DEventDispatcher
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"  // spec mode:
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec mode:
                                                         // module_spec +
                                                         // run_module
 #endif

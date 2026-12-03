@@ -29,7 +29,7 @@
 // djinterp
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifdef DTEST_SPEC_MODE
-#include <djinterp/cpp/modules/test/test_defaults.hpp>  // module_spec (spec)
+#include <djinterp/modules/test/cpp/test_defaults.hpp>  // module_spec (spec)
 #endif
 
 

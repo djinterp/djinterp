@@ -11,12 +11,12 @@
 * C locale says.
 *
 *
-* path:      /src/djinterp/c/modules/db/db_common.c
+* path:      /src/djinterp/modules/db/c/db_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.23
 *******************************************************************************/
-#include "../../../../../inc/djinterp/c/modules/db/db_common.h"  // corresponding header
+#include "../../../../../inc/djinterp/modules/db/c/db_common.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL, size_t
 #include <stdlib.h>  // free

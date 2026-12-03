@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                  test_invariant_tests.hpp
 *
-*   DTest suite header for inc/djinterp/cpp/modules/test/sync/test_invariant.hpp
+*   DTest suite header for inc/djinterp/modules/test/cpp/sync/test_invariant.hpp
 * - the invariant monitoring toolkit (a polling background monitor, monotonic
 * and bounded value guards, and an RAII monitoring scope).
 *
@@ -35,7 +35,7 @@
 * correct, and start() resets prior state.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/sync/test_invariant_tests.hpp
+* path:      /tests/djinterp/modules/test/cpp/sync/test_invariant_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
 *                                                            revised: 2026.09.21
@@ -55,10 +55,10 @@
 // - (part 1) mode-gated includes ------------------------------------------
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../../inc/djinterp/cpp/modules/test/sync/test_invariant.hpp"  // the header under test (normal)
+#include "../../../../../../inc/djinterp/modules/test/cpp/sync/test_invariant.hpp"  // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"  // module_spec +
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec +
                                                         // run_module (spec)
 #endif
 

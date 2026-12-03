@@ -8,7 +8,7 @@
 * d_starttls_error_from_net, with its own error kept as the cause.
 *
 *
-* path:      /tests/djinterp/c/modules/net/starttls/starttls_tests_tcp.c
+* path:      /tests/djinterp/modules/net/c/starttls/starttls_tests_tcp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.13
@@ -21,7 +21,7 @@
 #endif  // _POSIX_C_SOURCE
 
 #include "./starttls_tests.h"  // the suite
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
 #include <signal.h>  // sigaction, sigemptyset, SIGPIPE, sig_atomic_t
 #include <string.h>  // memcmp, strlen

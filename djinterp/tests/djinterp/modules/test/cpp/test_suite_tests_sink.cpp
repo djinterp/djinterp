@@ -8,7 +8,7 @@
 * own checks are not affected by them.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/test_suite_tests_sink.cpp
+* path:      /tests/djinterp/modules/test/cpp/test_suite_tests_sink.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
 *                                                            revised: 2026.11.22
@@ -18,7 +18,7 @@
 // std
 #include <string>  // std::string
 // djinterp
-#include "djinterp/cpp/modules/test/test_defaults.hpp"  // run_test
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // run_test
 
 
 NS_DJINTERP

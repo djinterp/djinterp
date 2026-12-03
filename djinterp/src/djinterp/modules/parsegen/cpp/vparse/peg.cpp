@@ -12,13 +12,13 @@
 * at that depth keeps the success, and a backtrack below it the failure.
 *
 *
-* path:      /src/djinterp/cpp/modules/parsegen/vparse/peg.cpp
+* path:      /src/djinterp/modules/parsegen/cpp/vparse/peg.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
 *                                                            revised: 2026.10.17
 *******************************************************************************/
 // djinterp
-#include "djinterp/cpp/modules/parsegen/vparse/peg.hpp"
+#include "djinterp/modules/parsegen/cpp/vparse/peg.hpp"
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
 
 // std

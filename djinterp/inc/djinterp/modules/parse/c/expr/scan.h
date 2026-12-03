@@ -32,7 +32,7 @@
 * brings its own lexer.
 *
 *
-* path:      /inc/djinterp/c/modules/parse/expr/scan.h
+* path:      /inc/djinterp/modules/parse/c/expr/scan.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
 *                                                            revised: 2026.11.27
@@ -59,8 +59,8 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../djinterp.h"                              // framework root
-#include "../../../../config/c/modules/parse/cfg_parse.h"   // D_INTERNAL_PARSE_EXPR_SCAN
+#include "../../../../c/djinterp.h"                         // framework root
+#include "../../config/c/cfg_parse.h"                       // D_INTERNAL_PARSE_EXPR_SCAN
 #include "./parse.h"                                        // dj_parse_expr_source
 #include "./signature.h"                                    // dj_parse_expr_signature
 // re_std

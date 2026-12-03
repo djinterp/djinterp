@@ -12,7 +12,7 @@
 * (H01-H33), and a case that writes several helps is named by the first.
 *
 *
-* path:      /tests/djinterp/c/modules/parse/cli/arg_parser/arg_formatter_tests.c
+* path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_formatter_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
 *                                                            revised: 2026.10.14
@@ -27,14 +27,14 @@
 #include <string.h>   // memchr, memcmp, strcmp, strlen, strstr
 // djinterp
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
-#include "../../../../../../../inc/djinterp/config/c/modules/parse/cli/arg_parser/cfg_arg_parser.h"  // the knobs
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_command.h"  // commands, their settings
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_common.h"  // statuses, buffers, help modes
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_formatter.h"  // the formatter, its steps, help
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_option.h"  // options, their settings
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_parser.h"  // the parser, failure messages
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_type.h"  // d_arg_type_builtin
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_validator.h"  // CLI11's Range, PositiveNumber
+#include "../../../../../../../inc/djinterp/modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h"  // the knobs
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // commands, their settings
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // statuses, buffers, help modes
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_formatter.h"  // the formatter, its steps, help
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // options, their settings
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // the parser, failure messages
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_type.h"  // d_arg_type_builtin
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator.h"  // CLI11's Range, PositiveNumber
 #include "../../tests_section.h"  // dj_tests_section
 #include "./arg_tests_support.h"  // runs, steps, kept storage
 // re_std

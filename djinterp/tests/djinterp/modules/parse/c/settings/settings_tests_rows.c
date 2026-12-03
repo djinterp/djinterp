@@ -5,7 +5,7 @@
 * and "core"; where the group is compiled out, the same tests, skipped.
 *
 *
-* path:      /tests/djinterp/c/modules/parse/settings/settings_tests_rows.c
+* path:      /tests/djinterp/modules/parse/c/settings/settings_tests_rows.c
 * link(s):   /docs/djinterp/c/option/knob_and_option.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
 *                                                            revised: 2026.11.23

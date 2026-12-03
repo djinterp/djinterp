@@ -47,7 +47,7 @@
 * std::string_view constructor from C++17.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/numeric_compare.hpp
+* path:      /inc/djinterp/modules/math/cpp/numeric_compare.hpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
 *                                                            revised: 2026.11.24
@@ -89,8 +89,8 @@ TABLE OF CONTENTS
 #include <cstring>                  // std::strlen
 #include <string>                   // std::string
 // djinterp
-#include "../../djinterp.hpp"                 // framework root
-#include "../../../c/modules/math/literal.h"  // d_math_literal_length, and
+#include "../../../cpp/djinterp.hpp"          // framework root
+#include "../c/literal.h"                     // d_math_literal_length, and
                                               // dj_math_value_order through value.h
 #include "./math_common.hpp"                  // NS_MATH
 // std, from C++17 (the level is known only once the root is in)

@@ -37,7 +37,7 @@
 * runtime bridge (it builds the heap-backed dynamic term).
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/expression/expression_static.hpp
+* path:      /inc/djinterp/modules/parse/cpp/expression/expression_static.hpp
 * link(s):   ch-recursion.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
 *                                                            revised: 2026.11.18

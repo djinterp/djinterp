@@ -17,16 +17,16 @@
 *
 *   Build (from the repo root), at any level from C++98:
 *     c++ -std=c++11 -Wall -Wextra -Werror -Wshadow -pedantic-errors -Iinc    \
-*         tests/djinterp/cpp/modules/math/linear_algebra/t_lazy_face.cpp       \
+*         tests/djinterp/modules/math/cpp/linear_algebra/t_lazy_face.cpp       \
 *         -o t_lazy -lm
 *
 *
-* path:      /tests/djinterp/cpp/modules/math/linear_algebra/t_lazy_face.cpp
+* path:      /tests/djinterp/modules/math/cpp/linear_algebra/t_lazy_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
 *                                                            revised: 2026.11.23
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/cpp/modules/math/linear_algebra/lazy.hpp"  // tested
+#include "../../../../../../inc/djinterp/modules/math/cpp/linear_algebra/lazy.hpp"  // tested
 // std
 #include <cstddef>  // std::size_t
 #include <cstdio>   // std::printf
@@ -72,7 +72,7 @@ namespace
 // std
 #include <type_traits>  // std::is_same
 // djinterp
-#include "../../../../../../inc/djinterp/cpp/modules/math/complex.hpp"  // complex
+#include "../../../../../../inc/djinterp/modules/math/cpp/complex.hpp"  // complex
 #include "../../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::
                                                                  // uint64_t
 

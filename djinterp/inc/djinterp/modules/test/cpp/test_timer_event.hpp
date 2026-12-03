@@ -7,7 +7,7 @@
 * the caller binds the handlers wherever handlers are bound, so this file
 * includes no event header. Neither test_timer.hpp nor DTest's runners
 * include it.
-*   C's counterpart is c/modules/test/test_timer_event.h.
+*   C's counterpart is modules/test/c/test_timer_event.h.
 *
 * THE CALLER OWNS THE TIMER
 * -------------------------
@@ -36,7 +36,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/test_timer_event.hpp
+* path:      /inc/djinterp/modules/test/cpp/test_timer_event.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
 *                                                            revised: 2026.11.10
@@ -52,8 +52,8 @@
 // std
 #include <utility>  // std::pair, std::make_pair
 // djinterp
-#include "../../djinterp.hpp"                // framework root
-#include "../../util/timer/timer_event.hpp"  // timer_handler
+#include "../../../cpp/djinterp.hpp"         // framework root
+#include "../../../cpp/util/timer/timer_event.hpp" // timer_handler
 #include "./test_timer.hpp"                  // DTestTimer
 
 

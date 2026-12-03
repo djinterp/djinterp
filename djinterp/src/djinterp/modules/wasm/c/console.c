@@ -7,13 +7,13 @@
 * empty.
 *
 *
-* path:      /src/djinterp/c/modules/wasm/console.c
+* path:      /src/djinterp/modules/wasm/c/console.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
 *                                                            revised: 2026.11.18
 *******************************************************************************/
 
-#include "../../../../../inc/djinterp/c/modules/wasm/wasm.h"  // corresponding header
+#include "../../../../../inc/djinterp/modules/wasm/c/wasm.h"  // corresponding header
 
 #if D_WASM_HAS_HOST
 

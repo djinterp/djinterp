@@ -2,7 +2,7 @@
 * djinterp [cpp][text]                                   writer_stream_tests.hpp
 *
 * text's writers on the output stream, in DTest's C face
-* (c/modules/test/test_suite.h).
+* (modules/test/c/test_suite.h).
 *   One entry point builds the module "writer_stream" imperatively: a block
 * for writer.hpp, printer.hpp and document.hpp, with a test per group of
 * checks, each skipped below C++17, printer.hpp's floor.
@@ -23,7 +23,7 @@
 #define DJINTERP_TESTS_CPP_TEXT_WRITER_STREAM_TESTS_HPP 1
 
 // djinterp
-#include "../../../../inc/djinterp/c/modules/test/test_suite.h"  // D_TEST_*
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 
 
 //==============================================================================

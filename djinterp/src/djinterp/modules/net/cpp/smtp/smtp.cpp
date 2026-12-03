@@ -14,12 +14,12 @@
 * header is: without a 64-bit integer type.
 *
 *
-* path:      /src/djinterp/cpp/modules/net/smtp/smtp.cpp
+* path:      /src/djinterp/modules/net/cpp/smtp/smtp.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.11.24
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/cpp/modules/net/smtp/smtp.hpp"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/net/cpp/smtp/smtp.hpp"  // corresponding header
 
 
 // the header's 64-bit floor
@@ -36,12 +36,12 @@
 // djinterp
 #include "../../../../../../inc/djinterp/c/sync/dmutex.h"          // threads, lock
 #include "../../../../../../inc/djinterp/env/cpp/env_cpp98.h"      // exceptions
-#include "../../../../../../inc/djinterp/cpp/modules/net/net_common.hpp"       // connections
-#include "../../../../../../inc/djinterp/c/modules/net/smtp/smtp.h"          // the kernel
-#include "../../../../../../inc/djinterp/c/modules/net/tls/tls.h"            // TLS
-#include "../../../../../../inc/djinterp/c/modules/net/tls/tls_openssl.h"    // the engine
-#include "../../../../../../inc/djinterp/c/modules/net/tcp/tcp.h"            // TCP
-#include "../../../../../../inc/djinterp/env/net/tcp/env_tcp.h"            // D_ENV_TCP_HAS_UNIX
+#include "../../../../../../inc/djinterp/modules/net/cpp/net_common.hpp"       // connections
+#include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp.h"          // the kernel
+#include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"            // TLS
+#include "../../../../../../inc/djinterp/modules/net/c/tls/tls_openssl.h"    // the engine
+#include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"            // TCP
+#include "../../../../../../inc/djinterp/modules/net/env/tcp/env_tcp.h"    // D_ENV_TCP_HAS_UNIX
 
 
 NS_DJINTERP

@@ -2,7 +2,7 @@
 * djinterp [c][text]                                    ostream_template_tests.c
 *
 *   The template engine's suite (c/text/ostream_template.h), in DTest's C face
-* (c/modules/test/test_suite.h): values, one value's formatting, the four
+* (modules/test/c/test_suite.h): values, one value's formatting, the four
 * conversions, the compiler's every error, and running templates. Each group
 * below is a test of the module "ostream_template", and each of its checks is
 * recorded against that test, so a failing check does not stop its group.

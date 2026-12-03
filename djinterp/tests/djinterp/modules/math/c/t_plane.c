@@ -17,10 +17,10 @@
 *
 *   Build (from the repo root), at any language level from C99:
 *     cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic-errors -Iinc             \
-*        tests/djinterp/c/modules/math/t_plane.c -o t_plane -lm
+*        tests/djinterp/modules/math/c/t_plane.c -o t_plane -lm
 *
 *
-* path:      /tests/djinterp/c/modules/math/t_plane.c
+* path:      /tests/djinterp/modules/math/c/t_plane.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.06
 *                                                            revised: 2026.11.28
@@ -28,8 +28,8 @@
 // std
 #include <stdio.h>   // printf
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/math/plane.h"  // unit under test
-#include "../../../../../inc/djinterp/c/modules/math/self_test.h"  // d_math_formulas_fuse
+#include "../../../../../inc/djinterp/modules/math/c/plane.h"  // unit under test
+#include "../../../../../inc/djinterp/modules/math/c/self_test.h"  // d_math_formulas_fuse
 
 
 static long          g_checks   = 0;

@@ -80,7 +80,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/test_session.hpp
+* path:      /inc/djinterp/modules/test/cpp/test_session.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.04.12
 *                                                            revised: 2026.11.10
@@ -112,7 +112,7 @@ II.   Test session
 #include <cstddef>  // std::size_t
 #include <utility>  // unused here
 // djinterp
-#include "../../djinterp.hpp"  // framework root
+#include "../../../cpp/djinterp.hpp" // framework root
 #include "./test_common.hpp"   // skipped
 #include "./test_tree.hpp"     // test_tree
 #include "./test_counter.hpp"  // counter_type, test_counter, test_tally

@@ -13,7 +13,7 @@
 * canvas - write what they rendered to a stream with write_to and save_to.
 * C++17 and up, printer.hpp's floor; below it each test is skipped, and says
 * why.
-*   In DTest's C face (c/modules/test/test_suite.h): each group is a test of
+*   In DTest's C face (modules/test/c/test_suite.h): each group is a test of
 * the module "writer_stream", and each check is recorded against it. Its
 * temporary file is written in the working folder and removed.
 *

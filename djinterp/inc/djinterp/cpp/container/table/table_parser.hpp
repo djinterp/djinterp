@@ -99,7 +99,7 @@ TABLE OF CONTENTS
 #include <vector>
 // djinterp
 #include "../../djinterp.hpp"        // NS_*, D_CONSTEXPR, D_NODISCARD
-#include "../../modules/parse/parse.hpp"      // parse_state, parse_result, parse_error,
+#include "../../../modules/parse/cpp/parse.hpp" // parse_state, parse_result, parse_error,
                                       // DParseStatus + DParseStatus* codes
 #include "./table_model.hpp"          // table_model_value, render, render_options
 #include "./table_options.hpp"        // the strictness vocabulary

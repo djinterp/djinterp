@@ -61,7 +61,7 @@
 * transcendentals are the C core's _c kernels, constant expressions from C++14.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/expression.hpp
+* path:      /inc/djinterp/modules/math/cpp/expression.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                                created: TBA
 *                                                            revised: 2026.11.29
@@ -94,7 +94,7 @@ TABLE OF CONTENTS
 #define DJINTERP_MATH_EXPRESSION_HPP 1
 
 // djinterp
-#include "../../djinterp.hpp"  // framework root
+#include "../../../cpp/djinterp.hpp" // framework root
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -102,10 +102,10 @@ TABLE OF CONTENTS
 #include <cstddef>      // std::size_t
 #include <type_traits>  // std::enable_if, std::is_base_of, std::decay
 // djinterp
-#include "../../../c/modules/math/circular.h"     // ours of double's sin and cos
-#include "../../../c/modules/math/elementary.h"   // ours of sqrt, sin and cos
-#include "../../../c/modules/math/exponential.h"  // d_internal_math_exp_pure
-#include "../../../c/modules/math/tangent.h"      // d_internal_math_tan_pure
+#include "../c/circular.h"                        // ours of double's sin and cos
+#include "../c/elementary.h"                      // ours of sqrt, sin and cos
+#include "../c/exponential.h"                     // d_internal_math_exp_pure
+#include "../c/tangent.h"                         // d_internal_math_tan_pure
 
 
 // D_INLINE_VAR: `inline` for namespace-scope constexpr variables under C++17+

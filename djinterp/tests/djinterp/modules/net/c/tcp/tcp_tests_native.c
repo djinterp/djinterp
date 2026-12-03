@@ -11,7 +11,7 @@
 * detects; none is split by #if.
 *
 *
-* path:      /tests/djinterp/c/modules/net/tcp/tcp_tests_native.c
+* path:      /tests/djinterp/modules/net/c/tcp/tcp_tests_native.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
 *                                                            revised: 2026.10.18

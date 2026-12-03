@@ -34,7 +34,7 @@
 * (decision 101 of the register).
 *
 *
-* path:      /inc/djinterp/c/modules/net/tls/tls.h
+* path:      /inc/djinterp/modules/net/c/tls/tls.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.31
@@ -157,11 +157,11 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>                        // size_t
 // djinterp
-#include "../../../djinterp.h"              // framework root
-#include "../../../util/sink_common.h"      // dj_pack_text, dj_pack_bytes
-#include "../../../../config/c/modules/net/tls/cfg_tls.h"  // D_INTERNAL_TLS_*
+#include "../../../../c/djinterp.h"         // framework root
+#include "../../../../c/util/sink_common.h" // dj_pack_text, dj_pack_bytes
+#include "../../config/c/tls/cfg_tls.h"                    // D_INTERNAL_TLS_*
 #include "../net_common.h"                 // dj_net_error
-#include "../../../../config/c/modules/net/cfg_net.h"      // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "../../config/c/cfg_net.h"                        // D_INTERNAL_NET_REQUIRE_BACKENDS
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint8_t, uint16_t,
                                               // uint32_t, uint64_t

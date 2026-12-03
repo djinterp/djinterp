@@ -14,7 +14,7 @@
 #define DJINTERP_TESTS_C_UTIL_DREGEX_SIZES_TESTS_H 1
 
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 /*

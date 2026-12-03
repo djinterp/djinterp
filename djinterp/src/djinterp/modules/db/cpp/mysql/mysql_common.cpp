@@ -9,12 +9,12 @@
 * program builds only the leaves it uses, with this source beside them.
 *
 *
-* path:      /src/djinterp/cpp/modules/db/mysql/mysql_common.cpp
+* path:      /src/djinterp/modules/db/cpp/mysql/mysql_common.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
 *                                                            revised: 2026.10.24
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/cpp/modules/db/mysql/mysql_common.hpp"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/db/cpp/mysql/mysql_common.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -22,8 +22,8 @@
 #include <cstring>  // std::strcmp
 #include <string>   // std::string, std::to_string
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/db/mariadb/mariadb.h"  // d_mariadb_*
-#include "../../../../../../inc/djinterp/cpp/modules/db/database_statement.hpp"
+#include "../../../../../../inc/djinterp/modules/db/c/mariadb/mariadb.h"  // d_mariadb_*
+#include "../../../../../../inc/djinterp/modules/db/cpp/database_statement.hpp"
                                        // prepared_statement, failure_kind
 
 

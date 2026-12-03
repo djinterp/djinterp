@@ -47,7 +47,7 @@
 *   DTEST_PACK_USE_FACADE_DOUBLE, which only the test_pack suite sets.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/pack_facade/compress.hpp
+* path:      /inc/djinterp/modules/test/cpp/pack_facade/compress.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
 *                                                            revised: 2026.10.02

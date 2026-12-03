@@ -14,7 +14,7 @@
 * packaging from DTest, and one that sets these gets DTest's report packaged
 * one way and everything else another.
 *
-*   targets:  cpp/modules/test/test_options.hpp -> D_INTERNAL_TEST_OUTPUT_*
+*   targets:  modules/test/cpp/test_options.hpp -> D_INTERNAL_TEST_OUTPUT_*
 *   requires: cfg_common.h; cfg_output_packaging.h (the library's defaults,
 *             which these fall back to)
 *
@@ -37,7 +37,7 @@
 * D_CFG_ARCHIVE_LEVEL, D_CFG_ARCHIVE_STORE_ONLY).
 *
 *
-* path:      /inc/djinterp/config/cpp/modules/test/cfg_test_options.h
+* path:      /inc/djinterp/modules/test/config/cpp/cfg_test_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
 *                                                            revised: 2026.11.09
@@ -47,8 +47,8 @@
 #define DJINTERP_CONFIG_CPP_TEST_CFG_TEST_OPTIONS_H 1
 
 // djinterp
-#include "../../../cfg_common.h"                     // root first
-#include "../../util/output/cfg_output_packaging.h"  // the library's defaults
+#include "../../../../config/cfg_common.h"           // root first
+#include "../../../../config/cpp/util/output/cfg_output_packaging.h" // the library's defaults
 
 /*
 TABLE OF CONTENTS

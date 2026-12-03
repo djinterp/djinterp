@@ -25,7 +25,7 @@
 * detection.
 *
 *
-* path:      /inc/djinterp/env/db/cassandra/env_cassandra.h
+* path:      /inc/djinterp/modules/db/env/cassandra/env_cassandra.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
 *                                                            revised: 2026.10.04
@@ -184,7 +184,7 @@ TABLE OF CONTENTS
 #define DJINTERP_ENV_DB_CASSANDRA_ENV_CASSANDRA_H 1
 
 // djinterp
-#include "../../../config/env/db/cassandra/cfg_env_cassandra.h"  // D_CFG_ENV_*
+#include "../../config/env/cassandra/cfg_env_cassandra.h"        // D_CFG_ENV_*
 #include "../env_db.h"  // base database detection (D_ENV_DB_*)
 
 

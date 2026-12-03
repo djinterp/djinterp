@@ -48,7 +48,7 @@
 *   X.    operator|  /  pipe              syntactic sugar over the protocols
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/parser/parser.hpp
+* path:      /inc/djinterp/modules/parse/cpp/parser/parser.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
 *                                                            revised: 2026.10.01
@@ -69,13 +69,13 @@
 #include <type_traits>
 #include <utility>
 // djinterp
-#include "../../../djinterp.hpp"
-#include "../../../meta/type_utility.hpp"  // clean_t
-#include "../../../meta/member_traits.hpp"
-#include "../../../functional/functor.hpp"
-#include "../../../functional/applicative.hpp"
-#include "../../../functional/alternative.hpp"
-#include "../../../functional/monad.hpp"
+#include "../../../../cpp/djinterp.hpp"
+#include "../../../../cpp/meta/type_utility.hpp" // clean_t
+#include "../../../../cpp/meta/member_traits.hpp"
+#include "../../../../cpp/functional/functor.hpp"
+#include "../../../../cpp/functional/applicative.hpp"
+#include "../../../../cpp/functional/alternative.hpp"
+#include "../../../../cpp/functional/monad.hpp"
 #include "../parse.hpp"
 
 

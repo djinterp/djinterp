@@ -15,7 +15,7 @@
 * and holds a value of any length.
 *
 *
-* path:      /src/djinterp/c/modules/wasm/libc/stdlib.c
+* path:      /src/djinterp/modules/wasm/c/libc/stdlib.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
 *                                                            revised: 2026.11.18

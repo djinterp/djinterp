@@ -64,7 +64,7 @@
 #include "re_std/cpp/type_traits/is_trivially_move_assignable.hpp"
 #include "re_std/cpp/type_traits/is_trivially_move_constructible.hpp"
 // test framework
-#include "djinterp/cpp/modules/test/test_defaults.hpp"
+#include "djinterp/modules/test/cpp/test_defaults.hpp"
 
 
 NS_DJINTERP

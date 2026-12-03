@@ -32,7 +32,7 @@
 * against bcrypt.
 *
 *
-* path:      /inc/djinterp/c/modules/net/ssh/ssh.h
+* path:      /inc/djinterp/modules/net/c/ssh/ssh.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.12

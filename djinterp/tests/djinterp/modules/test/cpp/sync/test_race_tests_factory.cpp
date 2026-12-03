@@ -9,7 +9,7 @@
 * for the one-line fix, then build with -DD_HR_FACTORY_RETURNABLE=1.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/sync/test_race_tests_factory.cpp
+* path:      /tests/djinterp/modules/test/cpp/sync/test_race_tests_factory.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
 *                                                            revised: 2026.09.21

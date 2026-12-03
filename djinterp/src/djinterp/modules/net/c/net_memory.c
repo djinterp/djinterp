@@ -8,19 +8,19 @@
 * always taken or put together.
 *
 *
-* path:      /src/djinterp/c/modules/net/net_memory.c
+* path:      /src/djinterp/modules/net/c/net_memory.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.11.04
 *******************************************************************************/
-#include "../../../../../inc/djinterp/c/modules/net/net_memory.h"  // corresponding header
+#include "../../../../../inc/djinterp/modules/net/c/net_memory.h"  // corresponding header
 // std
 #include <stddef.h>  // size_t, NULL
 #include <string.h>  // memcpy, memset
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"          // framework root
 #include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_sink
-#include "../../../../../inc/djinterp/c/modules/net/net_common.h"      // dj_net_connection
+#include "../../../../../inc/djinterp/modules/net/c/net_common.h"      // dj_net_connection
 
 
 //==============================================================================

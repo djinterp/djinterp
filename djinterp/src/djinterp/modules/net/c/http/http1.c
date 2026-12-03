@@ -9,18 +9,18 @@
 * start line, each field line, the request-target's form, and the Host rule.
 *
 *
-* path:      /src/djinterp/c/modules/net/http/http1.c
+* path:      /src/djinterp/modules/net/c/http/http1.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.10.12
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/net/http/http1.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/net/c/http/http1.h"  // corresponding header
 // std
 #include <string.h>  // memchr
 // djinterp
-#include "../../../../../../inc/djinterp/config/c/modules/net/http/cfg_http.h"  // limits
-#include "../../../../../../inc/djinterp/c/modules/net/net_common.h"     // d_net_ascii_is_blank
-#include "../../../../../../inc/djinterp/c/modules/net/net_url.h"               // targets, Host
+#include "../../../../../../inc/djinterp/modules/net/config/c/http/cfg_http.h"  // limits
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"     // d_net_ascii_is_blank
+#include "../../../../../../inc/djinterp/modules/net/c/net_url.h"               // targets, Host
 
 
 /*

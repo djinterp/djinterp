@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [c]                                                  djinterp_tests.h
 *
-* djinterp.h's suite in DTest's C face (c/modules/test/test_suite.h).
+* djinterp.h's suite in DTest's C face (modules/test/c/test_suite.h).
 *   The first block holds the register's decision #21
 * (docs/djinterp_decisions.html, Part B): the index macros go through
 * d_index_is_valid.
@@ -30,7 +30,7 @@
 #define DJINTERP_TESTS_C_DJINTERP_TESTS_H 1
 
 // djinterp
-#include "../../../inc/djinterp/c/modules/test/test_suite.h"  // D_TEST_*, specs
+#include "../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*, specs
 #ifndef DTEST_SPEC_MODE
     // std
     #include <limits.h>

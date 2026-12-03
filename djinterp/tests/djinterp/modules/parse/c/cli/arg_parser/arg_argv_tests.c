@@ -13,7 +13,7 @@
 * made wide.
 *
 *
-* path:      /tests/djinterp/c/modules/parse/cli/arg_parser/arg_argv_tests.c
+* path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_argv_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
 *                                                            revised: 2026.11.18
@@ -28,12 +28,12 @@
 #include <wchar.h>    // WCHAR_MAX
 // djinterp
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
-#include "../../../../../../../inc/djinterp/config/c/modules/parse/cli/arg_parser/cfg_arg_parser.h"  // the knobs
-#include "../../../../../../../inc/djinterp/env/parse/cli/arg_parser/env_arg_parser.h"  // D_ENV_ARG_PARSER_COMMAND_LINE
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_argv.h"  // splitting, quoting, wide text
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_command.h"  // extras
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_common.h"  // statuses, buffers, lists
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_parser.h"  // the parser, response files
+#include "../../../../../../../inc/djinterp/modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h"  // the knobs
+#include "../../../../../../../inc/djinterp/modules/parse/env/cli/arg_parser/env_arg_parser.h" // D_ENV_ARG_PARSER_COMMAND_LINE
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_argv.h"  // splitting, quoting, wide text
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // extras
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // statuses, buffers, lists
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // the parser, response files
 #include "../../tests_section.h"  // dj_tests_section
 #include "./arg_tests_files.h"  // scratch directories
 #include "./arg_tests_support.h"  // runs, reports, escaping

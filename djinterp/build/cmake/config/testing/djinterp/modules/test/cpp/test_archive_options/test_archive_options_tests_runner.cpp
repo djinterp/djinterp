@@ -9,7 +9,7 @@
 *   The module under test is header-only, link-free and needs no compile
 * definitions, so this runner carries no options beyond the document request.
 *
-* path:      /build/cmake/config/testing/djinterp/cpp/modules/test/test_archive_options/test_archive_options_tests_runner.cpp
+* path:      /build/cmake/config/testing/djinterp/modules/test/cpp/test_archive_options/test_archive_options_tests_runner.cpp
 *                test_archive_options/test_archive_options_tests_runner.cpp
 * link(s):   TBA
 * author(s): DTest contributors                            created: 2026.07.23

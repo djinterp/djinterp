@@ -38,7 +38,7 @@
 * header it includes keeps its own level and knobs, as its banner says.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/calculus/calculus.hpp
+* path:      /inc/djinterp/modules/math/cpp/calculus/calculus.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
 *                                                            revised: 2026.11.24

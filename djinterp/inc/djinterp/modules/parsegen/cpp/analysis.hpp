@@ -13,7 +13,7 @@
 * caller working from first sets alone would forget.
 *
 *
-* path:      /inc/djinterp/cpp/modules/parsegen/analysis.hpp
+* path:      /inc/djinterp/modules/parsegen/cpp/analysis.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
 *                                                            revised: 2026.10.02
@@ -31,8 +31,8 @@
 // std
 #include <type_traits>           // std::is_standard_layout
 // djinterp
-#include "../parse/charset.hpp"  // parse::charset
-#include "../../../c/modules/parsegen/analysis.h"        // the C analysis this layer faces
+#include "../../parse/cpp/charset.hpp" // parse::charset
+#include "../c/analysis.h"                               // the C analysis this layer faces
 #include "./grammar.hpp"         // parsegen::grammar, NS_PARSEGEN
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t, uint32_t,

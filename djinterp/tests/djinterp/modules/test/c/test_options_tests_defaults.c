@@ -5,7 +5,7 @@
 * _MAX_INDENT, _MAX_FAILURES and _TIMEOUT.
 *
 *
-* path:      /tests/djinterp/c/modules/test/test_options_tests_defaults.c
+* path:      /tests/djinterp/modules/test/c/test_options_tests_defaults.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
 *                                                            revised: 2026.11.08

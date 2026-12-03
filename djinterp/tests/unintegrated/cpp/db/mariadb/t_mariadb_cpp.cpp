@@ -34,7 +34,7 @@
 #include <string>   // std::string
 // djinterp
 #include "../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_dup
-#include "../../../../../inc/djinterp/c/modules/db/mariadb/mariadb.h"  // unit under test
+#include "../../../../../inc/djinterp/modules/db/c/mariadb/mariadb.h"  // unit under test
 // re_std
 #include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t,
                                                          // INT64_MAX

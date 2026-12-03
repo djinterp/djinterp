@@ -25,8 +25,8 @@
 #   Its folders follow from its name: <language>/modules/<its parts as a
 # path>, for c and cpp, under inc/djinterp, src/djinterp, tests/djinterp,
 # the testing tree (build/cmake/config/testing/djinterp) and docs/djinterp.
-# net.http.http3's are c/modules/net/http/http3 and
-# cpp/modules/net/http/http3. A folder is in the deepest module whose
+# net.http.http3's are modules/net/c/http/http3 and
+# modules/net/cpp/http/http3. A folder is in the deepest module whose
 # folder holds it; at least one of a module's folders must exist.
 #
 #   The call's fields (51: the module, its parent, its dependencies, its

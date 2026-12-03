@@ -18,7 +18,7 @@
 * it cannot be confused with parsegen::grammar, the neutral grammar model.
 *
 *
-* path:      /inc/djinterp/cpp/modules/parsegen/vparse/ebnf.hpp
+* path:      /inc/djinterp/modules/parsegen/cpp/vparse/ebnf.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
 *                                                            revised: 2026.10.01

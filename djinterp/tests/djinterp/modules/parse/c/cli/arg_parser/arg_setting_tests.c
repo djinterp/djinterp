@@ -15,7 +15,7 @@
 * follows for a setting it bound.
 *
 *
-* path:      /tests/djinterp/c/modules/parse/cli/arg_parser/arg_setting_tests.c
+* path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_setting_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
 *                                                            revised: 2026.11.20
@@ -27,11 +27,11 @@
 #include <string.h>   // memchr, strchr, strcmp, strcspn, strlen, strncmp
 // djinterp
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
-#include "../../../../../../../inc/djinterp/config/c/modules/parse/cli/arg_parser/cfg_arg_parser.h"  // the knobs
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_command.h"  // commands, their settings
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_common.h"  // buffers, statuses, modes
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_option.h"  // options, their settings
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_parser.h"  // the parser, its hook
+#include "../../../../../../../inc/djinterp/modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h"  // the knobs
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // commands, their settings
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // buffers, statuses, modes
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // options, their settings
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // the parser, its hook
 #include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 #include "../../tests_section.h"  // dj_tests_section
 #include "./arg_tests_support.h"  // runs, case tables, escaping

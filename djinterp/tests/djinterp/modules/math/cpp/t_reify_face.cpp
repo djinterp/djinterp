@@ -25,16 +25,16 @@
 *
 *   Build (from the repo root), at any level from C++98:
 *     c++ -std=c++11 -Wall -Wextra -Werror -Wshadow -pedantic-errors -Iinc    \
-*         tests/djinterp/cpp/modules/math/t_reify_face.cpp                     \
+*         tests/djinterp/modules/math/cpp/t_reify_face.cpp                     \
 *         -o t_reify -lm
 *
 *
-* path:      /tests/djinterp/cpp/modules/math/t_reify_face.cpp
+* path:      /tests/djinterp/modules/math/cpp/t_reify_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
 *                                                            revised: 2026.11.29
 *******************************************************************************/
-#include "../../../../../inc/djinterp/cpp/modules/math/expr/reify.hpp"  // the
+#include "../../../../../inc/djinterp/modules/math/cpp/expr/reify.hpp"  // the
                                                                 // tested
                                                                 // header
 // std
@@ -84,12 +84,12 @@ namespace
 #include <limits>  // std::numeric_limits
 #include <string>  // std::string
 // djinterp
-#include "../../../../../inc/djinterp/cpp/modules/math/calculus/differentiation.hpp"  // derivative
-#include "../../../../../inc/djinterp/cpp/modules/math/expr/evaluate.hpp"  // expr_evaluate
-#include "../../../../../inc/djinterp/cpp/modules/math/expr/expr.hpp"      // math::expr
-#include "../../../../../inc/djinterp/cpp/modules/math/expr/parse.hpp"     // expr_parse
-#include "../../../../../inc/djinterp/cpp/modules/math/expr/render.hpp"    // expr_render
-#include "../../../../../inc/djinterp/cpp/modules/math/expr/simplify.hpp"  // expr_simplify
+#include "../../../../../inc/djinterp/modules/math/cpp/calculus/differentiation.hpp"  // derivative
+#include "../../../../../inc/djinterp/modules/math/cpp/expr/evaluate.hpp"  // expr_evaluate
+#include "../../../../../inc/djinterp/modules/math/cpp/expr/expr.hpp"      // math::expr
+#include "../../../../../inc/djinterp/modules/math/cpp/expr/parse.hpp"     // expr_parse
+#include "../../../../../inc/djinterp/modules/math/cpp/expr/render.hpp"    // expr_render
+#include "../../../../../inc/djinterp/modules/math/cpp/expr/simplify.hpp"  // expr_simplify
 
 namespace
 {

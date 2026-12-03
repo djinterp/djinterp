@@ -3,7 +3,7 @@
 # djinterp [wasm]                                                       build.sh
 #
 # The wasm32 kit without CMake. It builds the small C library, whose sources
-# are in src/djinterp/c/modules/wasm/libc, into an archive, and prints the
+# are in src/djinterp/modules/wasm/c/libc, into an archive, and prints the
 # flags a program's own objects are compiled and linked with. Every flag is
 # flags.txt's, and the only imports a link allows are imports.txt's; this
 # script holds none of its own, so it, wasm.mk and the CMake toolchain build
@@ -39,8 +39,8 @@ set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
 tree=$(cd "$here/../.." && pwd)
-libc_inc=$tree/inc/djinterp/c/modules/wasm/libc
-libc_src=$tree/src/djinterp/c/modules/wasm/libc
+libc_inc=$tree/inc/djinterp/modules/wasm/c/libc
+libc_src=$tree/src/djinterp/modules/wasm/c/libc
 
 # flags.txt's flags of one kind, one a line; a line that is neither a
 # comment nor "compile FLAG" or "link FLAG" stops the run

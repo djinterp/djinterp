@@ -36,8 +36,8 @@
 * (cfg_parse.h).
 *
 *
-* path:      /inc/djinterp/c/modules/parse/expr/signature.h
-* link(s):   /docs/djinterp/c/modules/parse/expr/expression_core_v2.html
+* path:      /inc/djinterp/modules/parse/c/expr/signature.h
+* link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
 *                                                            revised: 2026.11.27
 *******************************************************************************/
@@ -82,8 +82,8 @@ TABLE OF CONTENTS
 #define DJINTERP_C_PARSE_EXPR_SIGNATURE_H 1
 
 // djinterp
-#include "../../../djinterp.h"                              // framework root
-#include "../../../../config/c/modules/parse/cfg_parse.h"   // D_INTERNAL_PARSE_EXPR_HEAP
+#include "../../../../c/djinterp.h"                         // framework root
+#include "../../config/c/cfg_parse.h"                       // D_INTERNAL_PARSE_EXPR_HEAP
 #include "../diagnostic.h"                                  // dj_parse_diag_sink
 #include "./term.h"                                         // dj_parse_expr_term
 // re_std

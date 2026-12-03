@@ -5,7 +5,7 @@
 * access macros, also with an unknown key.
 *
 *
-* path:      /tests/djinterp/c/modules/test/test_cvar_tests_typed_macros.c
+* path:      /tests/djinterp/modules/test/c/test_cvar_tests_typed_macros.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
 *                                                            revised: 2026.11.08

@@ -10,7 +10,7 @@
 * start.
 *
 *
-* path:      /tests/djinterp/c/modules/test/test_suite_tests_output.c
+* path:      /tests/djinterp/modules/test/c/test_suite_tests_output.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
 *                                                            revised: 2026.12.01

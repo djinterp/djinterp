@@ -5,14 +5,14 @@
 * DTest's C face, and nothing else.
 *
 *
-* path:      /build/cmake/config/testing/djinterp/cpp/modules/interp/skeleton/skeleton_tests_runner.cpp
-* link(s):   /docs/djinterp/cpp/modules/interp/DESIGN.html
+* path:      /build/cmake/config/testing/djinterp/modules/interp/cpp/skeleton/skeleton_tests_runner.cpp
+* link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
 *                                                            revised: 2026.11.22
 *******************************************************************************/
 // djinterp
-#include "../../../../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
-#include "../../../../../../../../../tests/djinterp/cpp/modules/interp/skeleton_tests.hpp"  // the suite
+#include "../../../../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
+#include "../../../../../../../../../tests/djinterp/modules/interp/cpp/skeleton_tests.hpp"  // the suite
 
 
 /*

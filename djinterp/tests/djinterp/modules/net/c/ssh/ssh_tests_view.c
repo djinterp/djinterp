@@ -8,13 +8,13 @@
 * the engine or elsewhere in the session, and channels that never opened.
 *
 *
-* path:      /tests/djinterp/c/modules/net/ssh/ssh_tests_view.c
+* path:      /tests/djinterp/modules/net/c/ssh/ssh_tests_view.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.14
 *******************************************************************************/
 #include "./ssh_tests.h"  // corresponding header
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
 #include <string.h>  // memcmp, memset
 

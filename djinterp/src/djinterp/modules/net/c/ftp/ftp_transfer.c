@@ -6,19 +6,19 @@
 * conversion state machines for both directions.
 *
 *
-* path:      /src/djinterp/c/modules/net/ftp/ftp_transfer.c
+* path:      /src/djinterp/modules/net/c/ftp/ftp_transfer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.12
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_transfer.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_transfer.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
 #include "../../../../../../inc/djinterp/c/util/sink_common.h"     // dj_pack_text
-#include "../../../../../../inc/djinterp/c/modules/net/net_common.h"  // d_net_ascii_lower
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_common.h"     // dj_ftp_buffer, dj_ftp_error, D_FTP_EOL
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_lower
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"     // dj_ftp_buffer, dj_ftp_error, D_FTP_EOL
 #include "./ftp_internal.h"                                  // shared helpers
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t

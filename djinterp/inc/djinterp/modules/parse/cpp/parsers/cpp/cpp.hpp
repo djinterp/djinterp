@@ -32,7 +32,7 @@
 *   Includes common.hpp (shared symbol kinds and qualifier flags).
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/parsers/cpp/cpp.hpp
+* path:      /inc/djinterp/modules/parse/cpp/parsers/cpp/cpp.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.18
 *                                                            revised: 2026.10.02
@@ -48,7 +48,7 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // djinterp
-#include "../../../../djinterp.hpp"
+#include "../../../../../cpp/djinterp.hpp"
 #include "../../command/command.hpp"  // symbol_kind, which this header extends
 // re_std
 #include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,

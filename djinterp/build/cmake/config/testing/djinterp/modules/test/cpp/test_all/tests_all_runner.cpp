@@ -22,7 +22,7 @@
 * no editing, prefer the `all_djinterp_test` aggregate (ctest) over this exe -
 * it depends on every registered suite exe, pre-existing ones included.
 *
-* path:  /build/cmake/config/testing/djinterp/cpp/modules/test/test_all/tests_all_runner.cpp
+* path:  /build/cmake/config/testing/djinterp/modules/test/cpp/test_all/tests_all_runner.cpp
 ******************************************************************************/
 
 #define DTEST_SPEC_MODE

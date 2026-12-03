@@ -75,7 +75,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/archive/test_archive_options.hpp
+* path:      /inc/djinterp/modules/test/cpp/archive/test_archive_options.hpp
 * link(s):   archive_common.c, compress_common.c
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
 *                                                            revised: 2026.11.12
@@ -99,8 +99,8 @@ TABLE OF CONTENTS
 
 
 // djinterp
-#include "../../../djinterp.hpp"                             // framework root
-#include "../../../util/archive/archive_options.hpp"    // the real surface
+#include "../../../../cpp/djinterp.hpp"                      // framework root
+#include "../../../../cpp/util/archive/archive_options.hpp" // the real surface
 #include "../compress/test_compress_options.hpp"          // the codec surface
 
 

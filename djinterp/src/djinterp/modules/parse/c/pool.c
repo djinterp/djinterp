@@ -4,17 +4,17 @@
 *   Definitions for the non-inline declarations in pool.h.
 *
 *
-* path:      /src/djinterp/c/modules/parse/pool.c
+* path:      /src/djinterp/modules/parse/c/pool.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
 *                                                            revised: 2026.11.04
 *******************************************************************************/
-#include "../../../../../inc/djinterp/c/modules/parse/pool.h"  // corresponding header
+#include "../../../../../inc/djinterp/modules/parse/c/pool.h"  // corresponding header
 // std
 #include <string.h>  // memset, memcpy, memcmp, strlen
 // djinterp
 #include "../../../../../inc/djinterp/c/dckdint.h"                 // d_ckd_mul
-#include "../../../../../inc/djinterp/c/modules/parse/storage.h"  // d_parse_grow, the shared
+#include "../../../../../inc/djinterp/modules/parse/c/storage.h"  // d_parse_grow, the shared
                                                        // growth policy
 #if (D_INTERNAL_PARSE_POOL_HEAP == 1)
 #include <stdlib.h>  // malloc, free

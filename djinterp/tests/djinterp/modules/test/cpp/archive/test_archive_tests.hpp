@@ -59,7 +59,7 @@
 * CMake helper.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/archive/test_archive_tests.hpp
+* path:      /tests/djinterp/modules/test/cpp/archive/test_archive_tests.hpp
 * link(s):   TBA
 * author(s): DTest contributors                              created: 2026.07.23
 *                                                            revised: 2026.09.21
@@ -99,10 +99,10 @@ VI.   ROUNDTRIP    (test_archive_tests_roundtrip.cpp)
 // - (part 1) mode-gated includes ------------------------------------------
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../../inc/djinterp/cpp/modules/test/archive/test_archive.hpp"  // make_text_entry
+#include "../../../../../../inc/djinterp/modules/test/cpp/archive/test_archive.hpp"  // make_text_entry
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"  // module_spec
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec
 #endif
 
 

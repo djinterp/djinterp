@@ -11,7 +11,7 @@
 *   Columns come from PRAGMA table_xinfo, or table_info before 3.26.0.
 *
 *
-* path:      /src/djinterp/c/modules/db/sqlite/sqlite_schema.c
+* path:      /src/djinterp/modules/db/c/sqlite/sqlite_schema.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.21
@@ -21,15 +21,15 @@
 // cfg_sqlite_common.h has env include sqlite3.h; it precedes every include.
 #define D_INTERNAL_SQLITE_SOURCE 1
 
-#include "../../../../../../inc/djinterp/c/modules/db/sqlite/sqlite_schema.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/db/c/sqlite/sqlite_schema.h"  // corresponding header
 // std
 #include <stdarg.h>  // va_list, va_start, va_end
 #include <stddef.h>  // size_t, NULL
 #include <string.h>  // strlen
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/db/db_common.h"  // dj_db_column, flags
+#include "../../../../../../inc/djinterp/modules/db/c/db_common.h"  // dj_db_column, flags
 #include "../db_internal.h"     // dj_internal_db_buffer, the builders
-#include "../../../../../../inc/djinterp/config/c/modules/db/sqlite/cfg_sqlite_common.h"  // D_INTERNAL_SQLITE
+#include "../../../../../../inc/djinterp/modules/db/config/c/sqlite/cfg_sqlite_common.h"  // D_INTERNAL_SQLITE
 #include "./sqlite_internal.h"  // sqlite3.h, the floor, the plumbing
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t

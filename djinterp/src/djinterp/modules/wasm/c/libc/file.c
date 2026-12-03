@@ -12,7 +12,7 @@
 * to find its end. freopen gets NULL and ENOSYS.
 *
 *
-* path:      /src/djinterp/c/modules/wasm/libc/file.c
+* path:      /src/djinterp/modules/wasm/c/libc/file.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
 *                                                            revised: 2026.11.18

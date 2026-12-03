@@ -12,7 +12,7 @@
 * there and then, so that a connection never leaves the layer mid-COPY.
 *
 *
-* path:      /src/djinterp/c/modules/db/postgres/postgres_internal.c
+* path:      /src/djinterp/modules/db/c/postgres/postgres_internal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.24
@@ -32,7 +32,7 @@
 #include <string.h>  // memcpy, strchr, strcmp, strlen
 #include <time.h>    // time: the clock before libpq 17
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/db/db_common.h"  // D_DB_*, the lists
+#include "../../../../../../inc/djinterp/modules/db/c/db_common.h"  // D_DB_*, the lists
 #include "../../../../../../inc/djinterp/env/c/env_vendor_attributes.h"  // D_THREAD_LOCAL
 #include "../db_internal.h"  // buffers, builders, formatting, numbers
 // re_std

@@ -13,12 +13,12 @@
 * alone.
 *
 *
-* path:      /src/djinterp/c/modules/net/codec/codec_digest.c
+* path:      /src/djinterp/modules/net/c/codec/codec_digest.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.12
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/net/codec/codec_digest.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_digest.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t, NULL

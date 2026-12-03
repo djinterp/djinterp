@@ -57,7 +57,7 @@
 * sets belong to one thread at a time, as each client's own do.
 *
 *
-* path:      /inc/djinterp/cpp/modules/db/database_statement.hpp
+* path:      /inc/djinterp/modules/db/cpp/database_statement.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
 *                                                            revised: 2026.10.24
@@ -108,8 +108,8 @@ TABLE OF CONTENTS
 #include <variant>      // std::visit
 #include <vector>       // std::vector
 // djinterp
-#include "../../djinterp.hpp"       // framework root
-#include "../../meta/type_traits.hpp"  // is_detected_v
+#include "../../../cpp/djinterp.hpp" // framework root
+#include "../../../cpp/meta/type_traits.hpp" // is_detected_v
 #include "db_face.hpp"   // face::rows, face::string_arg, d_db_*
 #include "./database.hpp"           // value, result_set, statement, the
                                     // exceptions

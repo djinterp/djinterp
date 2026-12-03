@@ -2,7 +2,7 @@
 * djinterp [cpp][parse]                                              command.hpp
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/command/command.hpp
+* path:      /inc/djinterp/modules/parse/cpp/command/command.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.18
 *                                                            revised: 2026.10.02
@@ -18,7 +18,7 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // djinterp
-#include "../../../djinterp.hpp"
+#include "../../../../cpp/djinterp.hpp"
 #include "../parsers/c/preprocessor.hpp"
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t, uint64_t,

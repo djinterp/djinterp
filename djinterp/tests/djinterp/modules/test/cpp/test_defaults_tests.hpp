@@ -30,7 +30,7 @@
 * djinterp::test.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/test_defaults_tests.hpp
+* path:      /tests/djinterp/modules/test/cpp/test_defaults_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
 *                                                            revised: 2026.12.01
@@ -50,7 +50,7 @@
 // authoring surface that supplies module_spec / run_module (spec mode), so it
 // is included in both modes.
 #include <djinterp/cpp/djinterp.hpp>                    // framework root
-#include <djinterp/cpp/modules/test/test_defaults.hpp>  // the header under test
+#include <djinterp/modules/test/cpp/test_defaults.hpp>  // the header under test
 
 
 NS_DJINTERP

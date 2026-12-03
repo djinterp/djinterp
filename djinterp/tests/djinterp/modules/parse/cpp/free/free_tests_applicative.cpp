@@ -9,7 +9,7 @@
 * value-dependency between the two effects - the shape is static.
 *
 *
-* path:      /tests/djinterp/cpp/modules/parse/free/free_tests_applicative.cpp
+* path:      /tests/djinterp/modules/parse/cpp/free/free_tests_applicative.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
 *                                                            revised: 2026.11.18

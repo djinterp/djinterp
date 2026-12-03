@@ -52,10 +52,10 @@
 *
 *   Build (from the repo root), at any language level from C99:
 *     cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic-errors -Iinc             \
-*        tests/djinterp/c/modules/math/t_decomp.c -o t_decomp -lm
+*        tests/djinterp/modules/math/c/t_decomp.c -o t_decomp -lm
 *
 *
-* path:      /tests/djinterp/c/modules/math/t_decomp.c
+* path:      /tests/djinterp/modules/math/c/t_decomp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
 *                                                            revised: 2026.11.29
@@ -66,10 +66,10 @@
 #include <stdio.h>   // printf
 #include <string.h>  // memcpy, strlen
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/math/decimal.h"  // d_math_decimal_to_ld
-#include "../../../../../inc/djinterp/c/modules/math/decomp.h"   // unit under test
-#include "../../../../../inc/djinterp/c/modules/math/matrix.h"      // d_matrix_*_solve
-#include "../../../../../inc/djinterp/c/modules/math/self_test.h" // d_math_formulas_fuse
+#include "../../../../../inc/djinterp/modules/math/c/decimal.h"  // d_math_decimal_to_ld
+#include "../../../../../inc/djinterp/modules/math/c/decomp.h"   // unit under test
+#include "../../../../../inc/djinterp/modules/math/c/matrix.h"      // d_matrix_*_solve
+#include "../../../../../inc/djinterp/modules/math/c/self_test.h" // d_math_formulas_fuse
 #include "./math_tests_eig_refs.h"                               // the references
 
 

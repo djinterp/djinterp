@@ -17,7 +17,7 @@ djinterp_add_test_executable(c_dstdint_tests
     SOURCES
         "${_tests_dir}/t_dstdint.c"
         "${DJINTERP_SRC_ROOT}/re_std/c/cstdint/dstdint.c"
-        "${DJINTERP_SRC_ROOT}/djinterp/c/modules/test/test_suite.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c"
     DEFINES
         T_DSTDINT_DTEST=1
     INCLUDES

@@ -52,10 +52,10 @@
 *
 *   Build (from the repo root), at any language level from C99:
 *     cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic-errors -Iinc             \
-*        tests/djinterp/c/modules/math/t_complex.c -o t_cplx -lm
+*        tests/djinterp/modules/math/c/t_complex.c -o t_cplx -lm
 *
 *
-* path:      /tests/djinterp/c/modules/math/t_complex.c
+* path:      /tests/djinterp/modules/math/c/t_complex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.27
 *                                                            revised: 2026.11.29
@@ -65,8 +65,8 @@
 #include <stdio.h>   // printf
 #include <string.h>  // strlen, memcpy
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/math/complex_number.h"     // unit under test
-#include "../../../../../inc/djinterp/c/modules/math/decimal.h"  // d_math_decimal_to_f
+#include "../../../../../inc/djinterp/modules/math/c/complex_number.h"     // unit under test
+#include "../../../../../inc/djinterp/modules/math/c/decimal.h"  // d_math_decimal_to_f
 // tests
 #include "./math_tests_complex_refs.h"       // g_ref_exp ... g_ref_pow
 #include "./math_tests_complex_five_refs.h"  // g_ref_exp2 ... g_wide_ldbl_expm1

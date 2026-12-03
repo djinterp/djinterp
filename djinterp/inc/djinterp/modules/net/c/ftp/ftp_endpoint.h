@@ -6,7 +6,7 @@
 * for active and passive transfers, over IPv4 and IPv6.
 *
 *
-* path:      /inc/djinterp/c/modules/net/ftp/ftp_endpoint.h
+* path:      /inc/djinterp/modules/net/c/ftp/ftp_endpoint.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.04
@@ -39,7 +39,7 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../djinterp.h"  // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "./ftp_common.h"      // dj_ftp_error, dj_ftp_buffer
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint16_t

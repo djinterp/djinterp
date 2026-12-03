@@ -33,7 +33,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/c/modules/test/test_cvar.h
+* path:      /inc/djinterp/modules/test/c/test_cvar.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.16
 *                                                            revised: 2026.11.08
@@ -107,9 +107,9 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t, NULL
 // djinterp
-#include "../../djinterp.h"                     // framework root
-#include "../../container/registry/registry.h"  // dj_registry, its iterators
-#include "../../meta/type_info.h"               // D_TYPE_INFO_*
+#include "../../../c/djinterp.h"                // framework root
+#include "../../../c/container/registry/registry.h" // dj_registry, its iterators
+#include "../../../c/meta/type_info.h"          // D_TYPE_INFO_*
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint16_t,
                                                    // uint32_t

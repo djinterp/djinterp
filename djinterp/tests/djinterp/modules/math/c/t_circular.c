@@ -51,10 +51,10 @@
 *
 *   Build (from the repo root), at any language level from C99:
 *     cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic-errors -Iinc             \
-*        tests/djinterp/c/modules/math/t_circular.c -o t_circular -lm
+*        tests/djinterp/modules/math/c/t_circular.c -o t_circular -lm
 *
 *
-* path:      /tests/djinterp/c/modules/math/t_circular.c
+* path:      /tests/djinterp/modules/math/c/t_circular.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.27
 *                                                            revised: 2026.11.29
@@ -65,7 +65,7 @@
 #include <stdio.h>   // printf
 #include <string.h>  // memcmp
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/math/circular.h"  // unit under
+#include "../../../../../inc/djinterp/modules/math/c/circular.h"  // unit under
                                                                   // test
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t

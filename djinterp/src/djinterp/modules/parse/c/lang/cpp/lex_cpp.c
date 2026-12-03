@@ -14,12 +14,12 @@
 * string.
 *
 *
-* path:      /src/djinterp/c/modules/parse/lang/cpp/lex_cpp.c
+* path:      /src/djinterp/modules/parse/c/lang/cpp/lex_cpp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
 *                                                            revised: 2026.11.23
 *******************************************************************************/
-#include "../../../../../../../inc/djinterp/c/modules/parse/lang/cpp/lex_cpp.h"  // corresponding header
+#include "../../../../../../../inc/djinterp/modules/parse/c/lang/cpp/lex_cpp.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL, size_t
 
@@ -39,11 +39,11 @@ static const struct dj_lex_keyword d_internal_cpp_keywords[] =
 {
 #define D_TOKEN_KEYWORD(_name, _spelling, _c, _cpp) \
     { _spelling, D_TOKEN_##_name, _cpp },
-#include "../../../../../../../inc/djinterp/c/modules/parse/lex/token_shared.def"
+#include "../../../../../../../inc/djinterp/modules/parse/c/lex/token_shared.def"
 #undef D_TOKEN_KEYWORD
 #define D_TOKEN_KEYWORD(_name, _spelling, _cpp) \
     { _spelling, D_TOKEN_##_name, _cpp },
-#include "../../../../../../../inc/djinterp/c/modules/parse/lex/token_cpp.def"
+#include "../../../../../../../inc/djinterp/modules/parse/c/lex/token_cpp.def"
 #undef D_TOKEN_KEYWORD
 
     // the alternative tokens: keyword spellings of punctuator kinds
@@ -66,7 +66,7 @@ static const struct dj_lex_operator d_internal_cpp_operators[] =
 {
 #define D_TOKEN_PUNCT(_name, _spelling) \
     { _spelling, D_TOKEN_##_name, D_LEX_CPP98, D_LEX_ROW_NONE },
-#include "../../../../../../../inc/djinterp/c/modules/parse/lex/token_shared.def"
+#include "../../../../../../../inc/djinterp/modules/parse/c/lex/token_shared.def"
 #undef D_TOKEN_PUNCT
 
     // the four C++ has and C does not, but for `::`, which C23 has too;

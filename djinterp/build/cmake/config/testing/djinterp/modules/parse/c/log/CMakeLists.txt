@@ -1,11 +1,11 @@
 #*******************************************************************************
 # djinterp [parse]                                                CMakeLists.txt
 #
-# Test leaf for parse's log unit (c/modules/parse/parse_log.h): its two
+# Test leaf for parse's log unit (modules/parse/c/parse_log.h): its two
 # tables of codes, and the subscriber that writes parse's diagnostics as the
 # log's records.
 #   Builds the suite in DTest 2.0's C face: the runner in this directory, the
-# section translation units of tests/djinterp/c/modules/parse/log/
+# section translation units of tests/djinterp/modules/parse/c/log/
 # (parse_log_tests*.c), parse_log.c, expression core v2 and the parse units
 # it stands on, parse's settings, and the log with what it stands on (desc,
 # the option environment, the streams, the files, the formatter and the
@@ -28,7 +28,7 @@
 #                                        where the compiler has them
 #
 #
-# path:      /build/cmake/config/testing/djinterp/c/modules/parse/log/CMakeLists.txt
+# path:      /build/cmake/config/testing/djinterp/modules/parse/c/log/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
 #                                                            revised: 2026.12.01
@@ -76,7 +76,7 @@ find_package(Threads REQUIRED)
 
 set(_c      "${_root}/src/djinterp/c")
 set(_parse  "${_c}/modules/parse")
-set(_tests  "${_root}/tests/djinterp/c/modules/parse/log")
+set(_tests  "${_root}/tests/djinterp/modules/parse/c/log")
 file(GLOB _core CONFIGURE_DEPENDS "${_parse}/expr/*.c")
 file(GLOB _sections CONFIGURE_DEPENDS "${_tests}/parse_log_tests*.c")
 # DTest's C face: the framework's library, linked below, where the enclosing

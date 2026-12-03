@@ -17,7 +17,7 @@
 *   requires: cfg_common.h; env_arg_parser.h, for the platform defaults
 *
 *
-* path:      /inc/djinterp/config/c/modules/parse/cli/arg_parser/cfg_arg_parser.h
+* path:      /inc/djinterp/modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
 *                                                            revised: 2026.11.01
@@ -79,10 +79,10 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_PARSE_CLI_ARG_PARSER_CFG_ARG_PARSER_H 1
 
 // djinterp
-#include "../../../../../cfg_common.h"  // D_CFG_NORM, D_CFG_IS_BOOL,
+#include "../../../../../../config/cfg_common.h" // D_CFG_NORM, D_CFG_IS_BOOL,
                                   // D_CFG_IS_INT_LITERAL
 // D_ENV_ARG_*
-#include "../../../../../../env/parse/cli/arg_parser/env_arg_parser.h"
+#include "../../../../env/cli/arg_parser/env_arg_parser.h"
 
 
 //==============================================================================

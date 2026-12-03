@@ -167,8 +167,8 @@
 <body>
 <h1 id="tests-not-yet-in-dtest">Tests not yet in DTest</h1>
 <p>Every test here was written before it could use DTest, djinterp's
-test framework (<code>c/modules/test</code> and
-<code>cpp/modules/test</code>), and is kept as it is until it is ported.
+test framework (<code>modules/test/c</code> and
+<code>modules/test/cpp</code>), and is kept as it is until it is ported.
 Nothing here uses DTest yet. Each runs today as it did before it moved
 here: the CI scripts in <code>scripts/ci</code>, CMake's test leaves and
 the Windows kits point at this folder.</p>
@@ -178,7 +178,7 @@ module it tests. A test keeps its depth below the root, so its relative
 includes (<code>../../../../../inc/...</code>) resolve from here.</p>
 <p>The database tests moved here on 2026.10.26 (git keeps their history
 as renames), and its C harnesses left again on 2026.11.10, as DTest
-suites in <code>tests/djinterp/c/modules/db/&lt;vendor&gt;/</code>
+suites in <code>tests/djinterp/modules/db/c/&lt;vendor&gt;/</code>
 (CMake's <code>c_&lt;vendor&gt;_tests</code> and
 <code>c_&lt;vendor&gt;_stubs_tests</code>); its C++ harnesses are still
 here. The output stream's, its template engine's, the machine
@@ -228,7 +228,7 @@ the client</td>
 <td><code>cpp/db/database_tests*.{hpp,cpp}</code></td>
 <td>the older cpp/db suite, by sections</td>
 <td>CMake <code>database_tests</code> (its runner is in
-<code>build/cmake/config/testing/djinterp/cpp/modules/db/database</code>)</td>
+<code>build/cmake/config/testing/djinterp/modules/db/cpp/database</code>)</td>
 </tr>
 </tbody>
 </table>

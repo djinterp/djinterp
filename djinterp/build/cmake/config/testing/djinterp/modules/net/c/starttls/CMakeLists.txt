@@ -1,8 +1,8 @@
 # =============================================================================
 # djinterp [test] -
-# build/cmake/config/testing/djinterp/c/modules/net/starttls/CMakeLists.txt
+# build/cmake/config/testing/djinterp/modules/net/c/starttls/CMakeLists.txt
 #
-#   Test leaf for STARTTLS (c/modules/net/starttls), in DTest's C face, a
+#   Test leaf for STARTTLS (modules/net/c/starttls), in DTest's C face, a
 # CTest test with its runner in this directory:
 #     - c_net_starttls_tests: the upgrade of a plain session over the
 #       scripted peer's toy engine, over TCP on 127.0.0.1, and, with
@@ -13,16 +13,16 @@
 # author(s): Samuel 'teer' Neal-Blim                            date: 2026.11.20
 # =============================================================================
 
-set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/c/modules/net")
-set(_net       "${DJINTERP_SRC_ROOT}/djinterp/c/modules/net")
-set(_dtest     "${DJINTERP_SRC_ROOT}/djinterp/c/modules/test/test_suite.c")
+set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/modules/net/c")
+set(_net       "${DJINTERP_SRC_ROOT}/djinterp/modules/net/c")
+set(_dtest     "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c")
 
 # net's core, which every protocol links
 file(GLOB _url CONFIGURE_DEPENDS "${_net}/net_url*.c")
 set(_core "${_net}/net_common.c" "${_net}/net_memory.c" ${_url})
 
 if (WIN32)
-    message(STATUS "djinterp c/modules/net/starttls: a POSIX suite; not built "
+    message(STATUS "djinterp modules/net/c/starttls: a POSIX suite; not built "
                    "on Windows")
     return()
 endif()
@@ -58,6 +58,6 @@ else()
     # headers CMake didn't find aren't used either, so nothing goes unlinked
     target_compile_definitions(c_net_starttls_tests PRIVATE
                                D_CFG_TLS_OPENSSL=0 D_ENV_TLS_HAS_OPENSSL=0)
-    message(STATUS "djinterp c/modules/net/starttls: OpenSSL not found; its "
+    message(STATUS "djinterp modules/net/c/starttls: OpenSSL not found; its "
                    "engine's tests skip")
 endif()

@@ -8,16 +8,16 @@
 * ASCII, never locale-dependent, so HTTP text reads the same on every host.
 *
 *
-* path:      /src/djinterp/c/modules/net/http/http.c
+* path:      /src/djinterp/modules/net/c/http/http.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.10.12
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/net/http/http.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/net/c/http/http.h"  // corresponding header
 // std
 #include <string.h>  // memcmp, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/net/net_common.h"  // d_net_ascii_*
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_*
 
 
 // dj_http_reason

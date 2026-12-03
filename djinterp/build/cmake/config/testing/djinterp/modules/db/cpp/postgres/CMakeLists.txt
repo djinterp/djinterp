@@ -6,11 +6,11 @@
 # package (libpq); without it nothing is made here. The harness reads its
 # server from the environment (DJINTERP_TEST_POSTGRES_HOST, _PORT, _USER,
 # _PASSWORD). The layer's own suites, and its stub build's, are
-# c/modules/db/postgres's leaf, in DTest's C face (2026.11.10).
+# modules/db/c/postgres's leaf, in DTest's C face (2026.11.10).
 # =============================================================================
 
-set(_c_dir     "${DJINTERP_SRC_ROOT}/djinterp/c/modules/db")
-set(_core_dir  "${DJINTERP_SRC_ROOT}/djinterp/cpp/modules/db")
+set(_c_dir     "${DJINTERP_SRC_ROOT}/djinterp/modules/db/c")
+set(_core_dir  "${DJINTERP_SRC_ROOT}/djinterp/modules/db/cpp")
 set(_core_test "${DJINTERP_TESTS_ROOT}/unintegrated/cpp/db/postgres")
 
 file(GLOB _layer CONFIGURE_DEPENDS "${_c_dir}/postgres/postgres_*.c")

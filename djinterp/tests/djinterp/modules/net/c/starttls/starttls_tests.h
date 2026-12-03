@@ -16,7 +16,7 @@
 * assertion held.
 *
 *
-* path:      /tests/djinterp/c/modules/net/starttls/starttls_tests.h
+* path:      /tests/djinterp/modules/net/c/starttls/starttls_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
 *                                                            revised: 2026.10.13
@@ -53,12 +53,12 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/net/tls/tls.h"            // the kernel
-#include "../../../../../../inc/djinterp/c/modules/net/starttls/starttls.h"  // the module
-#include "../../../../../../inc/djinterp/c/modules/net/tcp/tcp.h"            // TCP
+#include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"            // the kernel
+#include "../../../../../../inc/djinterp/modules/net/c/starttls/starttls.h"  // the module
+#include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"            // TCP
 #include "../net_tests_peer.h"                               // peer, toy
 #include "../net_tests_assert.h"                          // asserts
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 D_EXTERN_C_BEGIN

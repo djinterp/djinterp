@@ -9,7 +9,7 @@
 * changing the static stratum (the result type).
 *
 *
-* path:      /tests/djinterp/cpp/modules/parse/free/free_tests_crossstratum.cpp
+* path:      /tests/djinterp/modules/parse/cpp/free/free_tests_crossstratum.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
 *                                                            revised: 2026.11.18

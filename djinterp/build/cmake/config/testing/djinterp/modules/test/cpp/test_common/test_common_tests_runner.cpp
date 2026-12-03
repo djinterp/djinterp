@@ -7,7 +7,7 @@
 * main() only configures options and hands common_spec() to run_module - all
 * templating lives in test_defaults.hpp.
 *
-* path:      /build/cmake/config/testing/djinterp/cpp/modules/test/test_common/test_common_tests_runner.cpp
+* path:      /build/cmake/config/testing/djinterp/modules/test/cpp/test_common/test_common_tests_runner.cpp
 * author(s): DTest contributors
 ******************************************************************************/
 

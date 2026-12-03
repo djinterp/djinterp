@@ -15,7 +15,7 @@
 * a skipped test.
 *
 *
-* path:      /tests/djinterp/c/modules/net/sftp/sftp_tests.c
+* path:      /tests/djinterp/modules/net/c/sftp/sftp_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
 *                                                            revised: 2026.11.27
@@ -38,10 +38,10 @@
 #include <unistd.h>      // read, write, close
 // djinterp
 #include "../../../../../../inc/djinterp/c/dstdlib.h"                   // d_getenv_copy
-#include "../../../../../../inc/djinterp/c/modules/net/net_common.h"  // dj_net_connection
-#include "../../../../../../inc/djinterp/c/modules/net/sftp/sftp.h"   // d_sftp_*
-#include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh.h"     // d_ssh_*
-#include "../../../../../../inc/djinterp/c/modules/net/tcp/tcp.h"     // dj_tcp_connection
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // dj_net_connection
+#include "../../../../../../inc/djinterp/modules/net/c/sftp/sftp.h"   // d_sftp_*
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh.h"     // d_ssh_*
+#include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"     // dj_tcp_connection
 #include "../net_tests_ssh_toy.h"                     // the toy SSH engine
 
 

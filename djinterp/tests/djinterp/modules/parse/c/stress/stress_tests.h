@@ -26,8 +26,8 @@
 *                                       draw (20000)
 *
 *
-* path:      /tests/djinterp/c/modules/parse/stress/stress_tests.h
-* link(s):   /docs/djinterp/c/modules/parse/expr/expression_core_v2.html
+* path:      /tests/djinterp/modules/parse/c/stress/stress_tests.h
+* link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
 *                                                            revised: 2026.11.18
 *******************************************************************************/
@@ -36,7 +36,7 @@
 #define DJINTERP_TESTS_C_PARSE_STRESS_TESTS_H 1
 
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // D_TEST_*, specs
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*, specs
 #ifndef DTEST_SPEC_MODE
     #include "../expr/expr_tests.h"  // the core, its languages, the generator
 #endif  // DTEST_SPEC_MODE

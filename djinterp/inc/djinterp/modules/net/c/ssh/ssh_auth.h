@@ -8,7 +8,7 @@
 * session verified, so another attempt can follow.
 *
 *
-* path:      /inc/djinterp/c/modules/net/ssh/ssh_auth.h
+* path:      /inc/djinterp/modules/net/c/ssh/ssh_auth.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.12
@@ -33,7 +33,7 @@ TABLE OF CONTENTS
 // std
 #include <stdbool.h>  // bool
 // djinterp
-#include "../../../djinterp.h"  // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "./ssh_common.h"      // dj_ssh_error
 #include "./ssh_engine.h"      // fn_ssh_prompt
 #include "./ssh_session.h"     // dj_ssh_session

@@ -51,7 +51,7 @@
 // djinterp
 #include <djinterp/cpp/djinterp.hpp>
 #include <djinterp/cpp/functional/cofree.hpp>
-#include <djinterp/cpp/modules/test/test_defaults.hpp>
+#include <djinterp/modules/test/cpp/test_defaults.hpp>
 
 
 NS_DJINTERP

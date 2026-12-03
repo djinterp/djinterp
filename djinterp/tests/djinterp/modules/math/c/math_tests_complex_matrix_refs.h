@@ -15,7 +15,7 @@
 * determinant are exact, from rationals, an integer written whole, with the
 * system's condition number |A|_F |A^-1|_F.
 *
-* path:      /tests/djinterp/c/modules/math/math_tests_complex_matrix_refs.h
+* path:      /tests/djinterp/modules/math/c/math_tests_complex_matrix_refs.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
 *                                                            revised: 2026.11.28

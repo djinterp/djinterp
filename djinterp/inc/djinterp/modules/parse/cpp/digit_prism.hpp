@@ -51,7 +51,7 @@
 *       long n = eval_digits(t);                        // cata (other algebra) -> 123
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/digit_prism.hpp
+* path:      /inc/djinterp/modules/parse/cpp/digit_prism.hpp
 * link(s):   ch-parsing.tex, ch-recursion.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
 *                                                            revised: 2026.10.01
@@ -85,13 +85,13 @@ TABLE OF CONTENTS
 #include <string>
 #include <vector>
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../functional/recursion.hpp"
+#include "../../../cpp/djinterp.hpp"
+#include "../../../cpp/functional/recursion.hpp"
 #include "parse.hpp"
 #include "parser/parser.hpp"
 #include "primitives.hpp"
 #include "parser/combinators.hpp"
-#include "../../functional/polynomial.hpp"
+#include "../../../cpp/functional/polynomial.hpp"
 #include "prism.hpp"
 
 

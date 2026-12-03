@@ -82,7 +82,7 @@
 #include "../../../../../inc/djinterp/cpp/sync/hazard_pointer.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/modules/test/test_defaults.hpp"     // module_spec + run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"     // module_spec + run_module
 #endif
 
 

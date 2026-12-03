@@ -53,7 +53,7 @@
 * and below that floor compiles to nothing.
 *
 *
-* path:      /inc/djinterp/cpp/modules/db/db_face.hpp
+* path:      /inc/djinterp/modules/db/cpp/db_face.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
 *                                                            revised: 2026.10.29
@@ -136,9 +136,9 @@ TABLE OF CONTENTS
 #include <utility>    // std::swap and std::declval, from C++11
 #include <vector>     // std::vector
 // djinterp
-#include "../../djinterp.hpp"                  // framework root
-#include "../../../config/cpp/modules/db/cfg_db_face.h"     // D_CFG_DB_FACE_FORMAT_CHECK
-#include "../../../c/modules/db/db_common.h"                       // the vocabulary, the lists
+#include "../../../cpp/djinterp.hpp"           // framework root
+#include "../config/cpp/cfg_db_face.h"                      // D_CFG_DB_FACE_FORMAT_CHECK
+#include "../c/db_common.h"                                        // the vocabulary, the lists
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // INT64_MAX: the floor
 

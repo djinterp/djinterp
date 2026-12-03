@@ -62,7 +62,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/output/test_report_content.hpp
+* path:      /inc/djinterp/modules/test/cpp/output/test_report_content.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
 *                                                            revised: 2026.10.01
@@ -95,9 +95,9 @@ TABLE OF CONTENTS
 #include <cstddef>  // std::size_t
 #include <string>   // std::string, std::to_string
 // djinterp
-#include "../../../djinterp.hpp"                  // framework root
-#include "../../../util/document/templates/document_renderer.hpp"  // DDocumentRenderer
-#include "../../../util/document/templates/document_attributes.hpp"  // DDocAttributes, doc_attr_*
+#include "../../../../cpp/djinterp.hpp"           // framework root
+#include "../../../../cpp/util/document/templates/document_renderer.hpp" // DDocumentRenderer
+#include "../../../../cpp/util/document/templates/document_attributes.hpp" // DDocAttributes, doc_attr_*
 #include "./test_report.hpp"                      // test_report + the model
 
 

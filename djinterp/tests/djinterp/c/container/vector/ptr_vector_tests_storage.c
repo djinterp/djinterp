@@ -15,7 +15,7 @@
 
 // djinterp
 #include "./ptr_vector_tests.h"
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
 // D_TESTS_PTR_VECTOR_BOTH

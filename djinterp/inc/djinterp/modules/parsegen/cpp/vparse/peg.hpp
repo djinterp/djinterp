@@ -18,7 +18,7 @@
 * not change.
 *
 *
-* path:      /inc/djinterp/cpp/modules/parsegen/vparse/peg.hpp
+* path:      /inc/djinterp/modules/parsegen/cpp/vparse/peg.hpp
 * link(s):   TBA
 * author(s): vparse                                          created: 2026.06.19
 *                                                            revised: 2026.10.17
@@ -39,7 +39,7 @@
 #include <vector>   // std::vector
 // djinterp
 #include "./machine.hpp"            // machine, op_set
-#include "../../parse/parse.hpp"    // parse_state, and the carrier's results
+#include "../../../parse/cpp/parse.hpp" // parse_state, and the carrier's results
 
 NS_DJINTERP
 NS_PARSEGEN

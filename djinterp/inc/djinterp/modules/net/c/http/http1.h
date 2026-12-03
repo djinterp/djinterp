@@ -18,7 +18,7 @@
 * smuggling lives in the gaps between parsers that would accept them.
 *
 *
-* path:      /inc/djinterp/c/modules/net/http/http1.h
+* path:      /inc/djinterp/modules/net/c/http/http1.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.10.12
@@ -55,8 +55,8 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../djinterp.h"          // framework root
-#include "../../../util/sink_common.h"  // dj_pack_text
+#include "../../../../c/djinterp.h"     // framework root
+#include "../../../../c/util/sink_common.h" // dj_pack_text
 #include "./http.h"                    // dj_http_error, methods, versions
 
 

@@ -31,7 +31,7 @@
 *   Requires:  jit.h (the dj_jit_buffer type and emit primitives).
 *
 *
-* path:      /inc/djinterp/c/modules/jit/jit_x64.h
+* path:      /inc/djinterp/modules/jit/c/jit_x64.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
 *                                                            revised: 2026.10.23

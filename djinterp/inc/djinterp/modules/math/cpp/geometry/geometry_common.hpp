@@ -57,7 +57,7 @@
 * LEVELS paragraph above says, which names any form that needs a later level.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/geometry/geometry_common.hpp
+* path:      /inc/djinterp/modules/math/cpp/geometry/geometry_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
 *                                                            revised: 2026.11.24
@@ -90,8 +90,8 @@ TABLE OF CONTENTS
 #include <cstddef>                                // std::size_t
 #include <limits>                                 // std::numeric_limits
 // djinterp
-#include "../../../djinterp.hpp"                  // framework root
-#include "../../../meta/trait_detect.hpp"         // D_TYPE_TRAIT_HAS_STATIC_
+#include "../../../../cpp/djinterp.hpp"           // framework root
+#include "../../../../cpp/meta/trait_detect.hpp"  // D_TYPE_TRAIT_HAS_STATIC_
                                                   // MEMBER
 #include "../coordinate/coordinate.hpp"           // the coordinate systems
 #include "../linear_algebra/vector.hpp"           // linalg::vector

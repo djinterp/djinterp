@@ -6,7 +6,7 @@
 * refusals, measures and buffers too small.
 *
 *
-* path:      /tests/djinterp/c/modules/net/codec/codec_tests_hex.c
+* path:      /tests/djinterp/modules/net/c/codec/codec_tests_hex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.12
@@ -18,7 +18,7 @@
 #include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_bytes
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 /*

@@ -32,7 +32,7 @@
 * (decision 101 of the register).
 *
 *
-* path:      /inc/djinterp/c/modules/net/smtp/smtp_client.h
+* path:      /inc/djinterp/modules/net/c/smtp/smtp_client.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.11.24
@@ -74,13 +74,13 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../djinterp.h"  // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "../net_common.h"     // dj_net_connection
 #include "../tls/tls.h"        // dj_tls_context, dj_tls_session
 #include "../tcp/tcp.h"        // dj_tcp_connection
 #include "./smtp_common.h"     // replies, capabilities, errors
 #include "./smtp_reader.h"     // dj_smtp_reader
-#include "../../../../config/c/modules/net/cfg_net.h"  // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "../../config/c/cfg_net.h"                    // D_INTERNAL_NET_REQUIRE_BACKENDS
 
 // 64-bit floor: this header needs a 64-bit integer type, and compiles to
 // nothing where the build has none - ISO strict C++98 wherever int64_t is

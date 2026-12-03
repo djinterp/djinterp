@@ -11,7 +11,7 @@
 *   requires: cfg_common.h
 *
 *
-* path:      /inc/djinterp/config/c/modules/net/cfg_net.h
+* path:      /inc/djinterp/modules/net/config/c/cfg_net.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
 *                                                            revised: 2026.10.16
@@ -45,7 +45,7 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_NET_CFG_NET_H 1
 
 // djinterp
-#include "../../../cfg_common.h"  // D_CFG_NORM, D_CFG_IS_BOOL
+#include "../../../../config/cfg_common.h" // D_CFG_NORM, D_CFG_IS_BOOL
 
 
 //==============================================================================

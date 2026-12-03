@@ -84,7 +84,7 @@ IV.   SPEC PROVIDER                       (DTEST_SPEC_MODE: filter_spec)
     // root, the same root the runners' <djinterp/cpp/djinterp.hpp> resolves
     // against. Gated so the plain sectional builds - which never define
     // DTEST_SPEC_MODE - do not pull in the framework.
-#   include <djinterp/cpp/modules/test/test_defaults.hpp>
+#   include <djinterp/modules/test/cpp/test_defaults.hpp>
 #endif
 
 

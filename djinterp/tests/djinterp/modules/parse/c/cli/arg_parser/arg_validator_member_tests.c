@@ -14,7 +14,7 @@
 * held to its contracts.
 *
 *
-* path:      /tests/djinterp/c/modules/parse/cli/arg_parser/arg_validator_member_tests.c
+* path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_validator_member_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.20
@@ -27,11 +27,11 @@
 #include <string.h>   // memcmp, memcpy, strcpy
 // djinterp
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
-#include "../../../../../../../inc/djinterp/config/c/modules/parse/cli/arg_parser/cfg_arg_parser.h"  // the knob
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_common.h"  // statuses, buffers, sinks
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_type.h"  // descriptors
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_validator.h"  // running, choices, composites
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_validator_extra.h"  // the sets and mappings
+#include "../../../../../../../inc/djinterp/modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h"  // the knob
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // statuses, buffers, sinks
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_type.h"  // descriptors
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator.h"  // running, choices, composites
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator_extra.h"  // the sets and mappings
 #include "../../tests_section.h"  // dj_tests_section
 #include "./arg_tests_support.h"  // transcripts, parses, kinds
 

@@ -9,7 +9,7 @@
 * thirteen in order.
 *
 *
-* path:      /tests/djinterp/c/modules/test/test_cvar_tests.h
+* path:      /tests/djinterp/modules/test/c/test_cvar_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.03
 *                                                            revised: 2026.11.08
@@ -56,9 +56,9 @@ TABLE OF CONTENTS
 #include <stdlib.h>  // free
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"            // framework root
-#include "../../../../../inc/djinterp/c/modules/test/test_cvar.h"  // the module under test
+#include "../../../../../inc/djinterp/modules/test/c/test_cvar.h"  // the module under test
 #include "../../../../../inc/djinterp/c/string_fn.h"           // d_strcasecmp
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint16_t,
                                                           // uint32_t, int32_t

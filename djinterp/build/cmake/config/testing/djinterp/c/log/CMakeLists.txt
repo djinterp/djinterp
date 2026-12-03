@@ -2,7 +2,7 @@
 # djinterp [test]  -  build/cmake/config/testing/djinterp/c/log/CMakeLists.txt
 #
 #   Test leaf for c/log's suite, in DTest's C face
-# (c/modules/test/test_suite.h), a CTest test with its runner in this
+# (modules/test/c/test_suite.h), a CTest test with its runner in this
 # directory:
 #     - c_log_tests: the log's levels, codes, settings, records, writers and
 #       times. They link the log's two units, desc's machines and units,
@@ -18,7 +18,7 @@
 # =============================================================================
 
 set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/c/log")
-set(_dtest     "${DJINTERP_SRC_ROOT}/djinterp/c/modules/test/test_suite.c")
+set(_dtest     "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c")
 set(_c         "${DJINTERP_SRC_ROOT}/djinterp/c")
 
 find_package(Threads REQUIRED)

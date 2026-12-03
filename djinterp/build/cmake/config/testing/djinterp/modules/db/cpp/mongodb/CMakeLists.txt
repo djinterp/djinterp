@@ -9,11 +9,11 @@
 # the build links. The harness reads its deployment from the environment
 # (DJINTERP_TEST_MONGODB_URI, which carries the password, and
 # DJINTERP_TEST_MONGODB_STANDALONE_URI). The layer's own suites, and its stub
-# build's, are c/modules/db/mongodb's leaf, in DTest's C face (2026.11.10).
+# build's, are modules/db/c/mongodb's leaf, in DTest's C face (2026.11.10).
 # =============================================================================
 
-set(_c_dir     "${DJINTERP_SRC_ROOT}/djinterp/c/modules/db")
-set(_core_dir  "${DJINTERP_SRC_ROOT}/djinterp/cpp/modules/db")
+set(_c_dir     "${DJINTERP_SRC_ROOT}/djinterp/modules/db/c")
+set(_core_dir  "${DJINTERP_SRC_ROOT}/djinterp/modules/db/cpp")
 set(_core_test "${DJINTERP_TESTS_ROOT}/unintegrated/cpp/db/mongodb")
 
 file(GLOB _layer CONFIGURE_DEPENDS "${_c_dir}/mongodb/mongodb_*.c")

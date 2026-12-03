@@ -30,7 +30,7 @@
 * (D_POSTGRES_CONCURRENTLY).
 *
 *
-* path:      /inc/djinterp/c/modules/db/postgres/postgres_schema.h
+* path:      /inc/djinterp/modules/db/c/postgres/postgres_schema.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.23
@@ -83,7 +83,7 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../djinterp.h"     // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "../db_common.h"       // dj_db_column, the lists, D_DB_*
 #include "./postgres_common.h"  // pg_conn, the layer's results and flags
 // re_std

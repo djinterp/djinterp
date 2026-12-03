@@ -4,7 +4,7 @@
 * Runs net/server.hpp's tests.
 *
 *
-* path:      /tests/djinterp/cpp/modules/net/server_tests_main.cpp
+* path:      /tests/djinterp/modules/net/cpp/server_tests_main.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
 *                                                            revised: 2026.10.05

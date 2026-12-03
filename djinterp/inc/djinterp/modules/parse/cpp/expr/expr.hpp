@@ -7,7 +7,7 @@
 * folds and walks, rendering and the default scanner. The bridge to v1's
 * term is bridge.hpp, from C++11, included on its own.
 *   The face is C++98, strict, up to C++26; it links against the C core
-* (c/modules/parse/expr/, with diagnostic.c and storage.c).
+* (modules/parse/c/expr/, with diagnostic.c and storage.c).
 *
 * HOW TO USE
 * ----------
@@ -26,8 +26,8 @@
 * (cfg_parse.h).
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/expr/expr.hpp
-* link(s):   /docs/djinterp/c/modules/parse/expr/expression_core_v2.html
+* path:      /inc/djinterp/modules/parse/cpp/expr/expr.hpp
+* link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
 *                                                            revised: 2026.11.27
 *******************************************************************************/

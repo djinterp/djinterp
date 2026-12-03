@@ -12,12 +12,12 @@
 * frontend, in the same words, so the check the generator lacks is made here.
 *
 *
-* path:      /src/djinterp/cpp/modules/parsegen/vparse/session.cpp
+* path:      /src/djinterp/modules/parsegen/cpp/vparse/session.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
 *                                                            revised: 2026.10.17
 *******************************************************************************/
-#include "djinterp/cpp/modules/parsegen/vparse/session.hpp"  // corresponding header
+#include "djinterp/modules/parsegen/cpp/vparse/session.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
 
 // std
@@ -27,13 +27,13 @@
 #include <utility>        // std::move
 #include <vector>         // std::vector
 // djinterp
-#include "djinterp/cpp/modules/parse/parse.hpp"               // parse_state
-#include "djinterp/cpp/modules/parsegen/vparse/ebnf.hpp"      // the EBNF frontend
-#include "djinterp/cpp/modules/parsegen/vparse/gen.hpp"       // gen::compile
-#include "djinterp/cpp/modules/parsegen/vparse/machine.hpp"   // op_set
-#include "djinterp/cpp/modules/parsegen/vparse/notation.hpp"  // the metacircular notation
-#include "djinterp/cpp/modules/parsegen/vparse/peg.hpp"       // peg::run, peg::fmt
-#include "djinterp/cpp/modules/parsegen/vparse/ruleset.hpp"   // ruleset, rule, term
+#include "djinterp/modules/parse/cpp/parse.hpp"               // parse_state
+#include "djinterp/modules/parsegen/cpp/vparse/ebnf.hpp"      // the EBNF frontend
+#include "djinterp/modules/parsegen/cpp/vparse/gen.hpp"       // gen::compile
+#include "djinterp/modules/parsegen/cpp/vparse/machine.hpp"   // op_set
+#include "djinterp/modules/parsegen/cpp/vparse/notation.hpp"  // the metacircular notation
+#include "djinterp/modules/parsegen/cpp/vparse/peg.hpp"       // peg::run, peg::fmt
+#include "djinterp/modules/parsegen/cpp/vparse/ruleset.hpp"   // ruleset, rule, term
 
 
 NS_DJINTERP

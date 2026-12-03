@@ -8,12 +8,12 @@
 * validators: Range, PositiveNumber, NonNegativeNumber and EscapedString.
 *
 *
-* path:      /src/djinterp/c/modules/parse/cli/arg_parser/arg_validator.c
+* path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_validator.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
 *                                                            revised: 2026.10.20
 *******************************************************************************/
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_validator.h"  // corresponding header
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator.h"  // corresponding header
 // std
 #include <float.h>   // DBL_MAX, DBL_MIN, DBL_EPSILON
 #include <stdarg.h>  // va_list, va_start, va_end
@@ -23,8 +23,8 @@
 // djinterp
 #include "../../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_common.h"  // buffers, statuses
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_type.h"  // dj_arg_convert_context, d_arg_type_builtin
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // buffers, statuses
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_type.h"  // dj_arg_convert_context, d_arg_type_builtin
 #include "./arg_internal.h"  // spans, copies, numbers, scratch, escapes
 
 

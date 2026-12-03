@@ -37,10 +37,10 @@
 *
 *   Build (from the repo root), at any language level from C99:
 *     cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic-errors -Iinc             \
-*        tests/djinterp/c/modules/math/t_wide.c -o t_wide -lm
+*        tests/djinterp/modules/math/c/t_wide.c -o t_wide -lm
 *
 *
-* path:      /tests/djinterp/c/modules/math/t_wide.c
+* path:      /tests/djinterp/modules/math/c/t_wide.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
 *                                                            revised: 2026.11.07
@@ -53,7 +53,7 @@
 #include <stdio.h>   // printf
 #include <string.h>  // strlen, strcmp, memcpy
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/math/wide.h"  // unit under test
+#include "../../../../../inc/djinterp/modules/math/c/wide.h"  // unit under test
 
 
 // the reference: forty limbs of 16 bits, 640 bits, past any product of two

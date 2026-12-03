@@ -22,7 +22,7 @@
 * truncated, as the server truncates an identifier, to 63 bytes.
 *
 *
-* path:      /src/djinterp/c/modules/db/postgres/postgres_internal.h
+* path:      /src/djinterp/modules/db/c/postgres/postgres_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.11.04
@@ -79,8 +79,8 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../../../inc/djinterp/c/modules/db/postgres/postgres_common.h"  // layer
-#include "../../../../../../inc/djinterp/env/db/postgres/env_postgres.h"  // libpq
+#include "../../../../../../inc/djinterp/modules/db/c/postgres/postgres_common.h"  // layer
+#include "../../../../../../inc/djinterp/modules/db/env/postgres/env_postgres.h" // libpq
 #include "../db_internal.h"  // dj_internal_db_buffer, the builders
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t

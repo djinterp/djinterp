@@ -30,7 +30,7 @@
 * an LTS release. 10.6's support ended on 2026.07.06.
 *
 *
-* path:      /inc/djinterp/env/db/mariadb/env_mariadb.h
+* path:      /inc/djinterp/modules/db/env/mariadb/env_mariadb.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
 *                                                            revised: 2026.10.21

@@ -10,7 +10,7 @@
 * answer d_mongodb_supports.
 *
 *
-* path:      /src/djinterp/c/modules/db/mongodb/mongodb_common.c
+* path:      /src/djinterp/modules/db/c/mongodb/mongodb_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
 *                                                            revised: 2026.10.28
@@ -20,13 +20,13 @@
 // cfg_mongodb_common.h has env include mongoc.h; it precedes every include.
 #define D_INTERNAL_MONGODB_SOURCE 1
 
-#include "../../../../../../inc/djinterp/c/modules/db/mongodb/mongodb_common.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/db/c/mongodb/mongodb_common.h"  // corresponding header
 // std
 #include <limits.h>  // INT_MAX
 #include <stddef.h>  // NULL
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/db/db_common.h"  // d_db_status_message
-#include "../../../../../../inc/djinterp/config/c/modules/db/mongodb/cfg_mongodb_common.h"  // D_INTERNAL_MONGODB
+#include "../../../../../../inc/djinterp/modules/db/c/db_common.h"  // d_db_status_message
+#include "../../../../../../inc/djinterp/modules/db/config/c/mongodb/cfg_mongodb_common.h"  // D_INTERNAL_MONGODB
 #include "./mongodb_internal.h"  // mongoc.h, the floor, the plumbing
 
 

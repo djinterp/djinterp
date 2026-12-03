@@ -8,7 +8,7 @@
 * tests tally theirs.
 *
 *
-* path:      /tests/djinterp/cpp/modules/net/net_tests.cpp
+* path:      /tests/djinterp/modules/net/cpp/net_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
 *                                                            revised: 2026.10.12
@@ -21,7 +21,7 @@
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../c/modules/net/net_tests_support.h"  // the scripted C connection
+#include "../c/net_tests_support.h"                    // the scripted C connection
 
 
 NS_DJINTERP

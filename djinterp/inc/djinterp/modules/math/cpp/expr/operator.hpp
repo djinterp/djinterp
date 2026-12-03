@@ -62,7 +62,7 @@
 * is empty below it.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/expr/operator.hpp
+* path:      /inc/djinterp/modules/math/cpp/expr/operator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
 *                                                            revised: 2026.11.24
@@ -86,7 +86,7 @@ TABLE OF CONTENTS
 #define DJINTERP_MATH_EXPR_OPERATOR_HPP 1
 
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
+#include "../../../../cpp/djinterp.hpp" // framework root
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -94,7 +94,7 @@ TABLE OF CONTENTS
 #include <cstddef>  // std::size_t
 #include <string>   // std::string
 // djinterp
-#include "../../parse/expression/expression.hpp"  // operator_descriptor
+#include "../../../parse/cpp/expression/expression.hpp" // operator_descriptor
 #include "../math_common.hpp"                      // NS_MATH
 
 

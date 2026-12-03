@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [c][text]                                    ostream_template_tests.h
 *
-* The template engine's suite in DTest's C face (c/modules/test/test_suite.h).
+* The template engine's suite in DTest's C face (modules/test/c/test_suite.h).
 *   One entry point builds the module "ostream_template" imperatively: a
 * block for ostream_template.h, with a test per group of checks. The groups
 * are in ostream_template_tests.c, ostream_template_tests_json.c and
@@ -30,7 +30,7 @@
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../inc/djinterp/c/modules/test/test_suite.h"  // D_TEST_*
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 #include "../../../../inc/djinterp/c/text/ostream_template.h"    // values
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t

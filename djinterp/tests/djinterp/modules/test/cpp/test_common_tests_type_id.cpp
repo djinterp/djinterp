@@ -2,7 +2,7 @@
 * djinterp [cpp][test]                             test_common_tests_type_id.cpp
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/test_common_tests_type_id.cpp
+* path:      /tests/djinterp/modules/test/cpp/test_common_tests_type_id.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.22
 *                                                            revised: 2026.09.21

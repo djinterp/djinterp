@@ -8,7 +8,7 @@
 * sections themselves, so its length is the number of sections this build has.
 *
 *
-* path:      /tests/djinterp/c/modules/parsegen/parsegen_c_tests.h
+* path:      /tests/djinterp/modules/parsegen/c/parsegen_c_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
 *                                                            revised: 2026.10.04
@@ -20,7 +20,7 @@
 // std
 #include <stddef.h>                       // size_t
 // djinterp
-#include "../parse/tests_section.h"  // dj_tests_section
+#include "../../parse/c/tests_section.h" // dj_tests_section
 
 
 // the C suite's sections, in the order they run

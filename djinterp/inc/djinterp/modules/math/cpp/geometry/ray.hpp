@@ -37,7 +37,7 @@
 *   None of its own: it compiles at every level from ISO strict C++98.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/geometry/ray.hpp
+* path:      /inc/djinterp/modules/math/cpp/geometry/ray.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
 *                                                            revised: 2026.11.24
@@ -61,8 +61,8 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>                                // std::size_t
 // djinterp
-#include "../../../djinterp.hpp"                  // framework root
-#include "../../../../c/modules/math/isect.h"     // the C core: d_isect_*
+#include "../../../../cpp/djinterp.hpp"           // framework root
+#include "../../c/isect.h"                        // the C core: d_isect_*
 #include "../linear_algebra/linalg_common.hpp"    // linalg::internal::
                                                   // linalg_family_of
 #include "../linear_algebra/vector.hpp"           // linalg::vector

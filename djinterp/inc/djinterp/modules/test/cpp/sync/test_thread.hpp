@@ -66,7 +66,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/sync/test_thread.hpp
+* path:      /inc/djinterp/modules/test/cpp/sync/test_thread.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
 *                                                            revised: 2026.11.22
@@ -110,8 +110,8 @@ VI.   THREADSAFE-TESTABLE CONCEPTS    (folded: test_thread_concepts.hpp)
 #include <string>     // std::string
 
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
-#include "../../../meta/type_utility.hpp"  // void_t
+#include "../../../../cpp/djinterp.hpp" // framework root
+#include "../../../../cpp/meta/type_utility.hpp" // void_t
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // fixed-width integers
 
@@ -129,16 +129,16 @@ VI.   THREADSAFE-TESTABLE CONCEPTS    (folded: test_thread_concepts.hpp)
 #endif
 
 // djinterp
-#include "../../../sync/condvar.hpp"  // unused here
+#include "../../../../cpp/sync/condvar.hpp" // unused here
 #include "../test_common.hpp"         // unused here
 
 // --- folded trait/concept dependencies (C++11+) ---
 //   Pulled in only for the traits/concepts sections below; the C++98
 // stub path needs none of them.
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    #include "../../../meta/type_traits.hpp"                           // void_t
-    #include "../../../container/traits/threadsafe_container_traits.hpp"  // threadsafe_container_traits
-    #include "../../../container/traits/concurrency_strategy_traits.hpp"  // atomic
+    #include "../../../../cpp/meta/type_traits.hpp"                    // void_t
+    #include "../../../../cpp/container/traits/threadsafe_container_traits.hpp" // threadsafe_container_traits
+    #include "../../../../cpp/container/traits/concurrency_strategy_traits.hpp" // atomic
 #endif
 
 

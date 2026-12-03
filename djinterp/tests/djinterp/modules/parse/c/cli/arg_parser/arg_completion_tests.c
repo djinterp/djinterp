@@ -16,7 +16,7 @@
 * string literal's 4095 characters need.
 *
 *
-* path:      /tests/djinterp/c/modules/parse/cli/arg_parser/arg_completion_tests.c
+* path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_completion_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
 *                                                            revised: 2026.10.19
@@ -30,17 +30,17 @@
 #include <string.h>   // memcmp
 // djinterp
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
-#include "../../../../../../../inc/djinterp/config/c/modules/parse/cli/arg_parser/cfg_arg_parser.h"  // the knobs
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_command.h"  // commands, their settings
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_common.h"  // buffers, statuses, modes
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_completion.h"  // the calls tested
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_option.h"  // options, their settings
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_parser.h"  // the parser, its exit
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_type.h"  // built-in types, type flags
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_validator.h"  // validators, their kinds
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_validator_extra.h"  // sets and mappings
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_validator_path.h"  // path validators
-#include "../../../../../../../src/djinterp/c/modules/parse/cli/arg_parser/arg_internal.h"  // identifiers, lines, descriptions
+#include "../../../../../../../inc/djinterp/modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h"  // the knobs
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // commands, their settings
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // buffers, statuses, modes
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_completion.h"  // the calls tested
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // options, their settings
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // the parser, its exit
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_type.h"  // built-in types, type flags
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator.h"  // validators, their kinds
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator_extra.h"  // sets and mappings
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator_path.h"  // path validators
+#include "../../../../../../../src/djinterp/modules/parse/c/cli/arg_parser/arg_internal.h"  // identifiers, lines, descriptions
 #include "../../tests_section.h"  // dj_tests_section
 #include "./arg_tests_support.h"  // runs, steps, escaping
 // re_std

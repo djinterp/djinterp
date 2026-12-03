@@ -17,7 +17,7 @@
 * restores.
 *
 *
-* path:      /src/djinterp/c/modules/db/mariadb/mariadb_connection.c
+* path:      /src/djinterp/modules/db/c/mariadb/mariadb_connection.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.25
@@ -27,7 +27,7 @@
 // cfg_mariadb_common.h has env include mysql.h; it precedes every include.
 #define D_INTERNAL_MARIADB_SOURCE 1
 
-#include "../../../../../../inc/djinterp/c/modules/db/mariadb/mariadb_connection.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/db/c/mariadb/mariadb_connection.h"  // corresponding header
 // std
 #include <limits.h>  // INT_MAX, UINT_MAX
 #include <stddef.h>  // NULL, size_t
@@ -36,8 +36,8 @@
 #include <string.h>  // memcpy, strcmp, strlen, strncmp, strstr
 #include <time.h>    // time
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/db/db_common.h"  // D_DB_*
-#include "../../../../../../inc/djinterp/config/c/modules/db/mariadb/cfg_mariadb_connection.h"  // D_INTERNAL_MARIADB, the timeout
+#include "../../../../../../inc/djinterp/modules/db/c/db_common.h"  // D_DB_*
+#include "../../../../../../inc/djinterp/modules/db/config/c/mariadb/cfg_mariadb_connection.h"  // D_INTERNAL_MARIADB, the timeout
 #include "./mariadb_internal.h"  // mysql.h, the floor, the plumbing
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t

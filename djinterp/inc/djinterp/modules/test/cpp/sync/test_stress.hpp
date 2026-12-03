@@ -53,7 +53,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/sync/test_stress.hpp
+* path:      /inc/djinterp/modules/test/cpp/sync/test_stress.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
 *                                                            revised: 2026.10.02
@@ -92,7 +92,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
 // djinterp core first: defines the D_ENV_LANG_* gates the std block needs
-#include "../../../djinterp.hpp"  // framework root
+#include "../../../../cpp/djinterp.hpp" // framework root
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     // std
@@ -103,8 +103,8 @@ TABLE OF CONTENTS
     #include <utility>     // unused here
     #include <vector>      // std::vector
 #endif
-#include "../../../sync/atomic.hpp"   // atomic_size
-#include "../../../sync/condvar.hpp"  // unused here
+#include "../../../../cpp/sync/atomic.hpp" // atomic_size
+#include "../../../../cpp/sync/condvar.hpp" // unused here
 #include "../test_common.hpp"         // DTestTypeId
 #include "../test_object.hpp"         // basic_test
 #include "./test_thread.hpp"          // test_thread, running

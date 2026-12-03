@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [c][utility]                                            timer_tests.h
 *
-* The timer family's suite in DTest's C face (c/modules/test/test_suite.h):
+* The timer family's suite in DTest's C face (modules/test/c/test_suite.h):
 * timer.h's two timers and their limited forms, timer_atomic.h's lock-free
 * kind, timer_mutex.h's guarded kind, timer_event.h's bindings, and timer.h's
 * interface over any timer, one block each.
@@ -46,7 +46,7 @@ TABLE OF CONTENTS
 #define DJINTERP_TESTS_C_UTIL_TIMER_TESTS_H 1
 
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // D_TEST_*
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 #include "../../../../../inc/djinterp/c/sync/dmutex.h"  // d_thread_*
 // tested
 #include "../../../../../inc/djinterp/c/util/timer/timer.h"         // plain

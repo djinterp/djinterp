@@ -7,7 +7,7 @@
 * negative `char` values; wire text needs exact ASCII.
 *
 *
-* path:      /src/djinterp/c/modules/net/ftp/ftp_internal.c
+* path:      /src/djinterp/modules/net/c/ftp/ftp_internal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.12
@@ -19,8 +19,8 @@
 #include <string.h>   // memcpy, strlen
 // djinterp
 #include "../../../../../../inc/djinterp/c/util/sink_common.h"     // dj_pack_text
-#include "../../../../../../inc/djinterp/c/modules/net/net_common.h"  // d_net_ascii_is_*
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_common.h"     // dj_ftp_buffer, dj_ftp_error
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_is_*
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"     // dj_ftp_buffer, dj_ftp_error
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t
 

@@ -12,13 +12,13 @@
 *   Build: CMake's c_mongodb_stubs_tests, or scripts/ci/check_db_mongodb.sh,
 * given `stubs`. By hand, from the repo root, at any language level from C99:
 * this file and its runner, mongodb_stubs_tests_runner.c in the CMake leaf
-* (build/cmake/config/testing/djinterp/c/modules/db/mongodb/), with DTest's C
-* face (src/djinterp/c/modules/test/test_suite.c), db_*.c and the layer's
-* sources, and -Iinc -Itests/djinterp/c/modules/db/mongodb -DD_CFG_MONGODB=0,
+* (build/cmake/config/testing/djinterp/modules/db/c/mongodb/), with DTest's C
+* face (src/djinterp/modules/test/c/test_suite.c), db_*.c and the layer's
+* sources, and -Iinc -Itests/djinterp/modules/db/c/mongodb -DD_CFG_MONGODB=0,
 * linking nothing else.
 *
 *
-* path:      /tests/djinterp/c/modules/db/mongodb/mongodb_stubs_tests.c
+* path:      /tests/djinterp/modules/db/c/mongodb/mongodb_stubs_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
 *                                                            revised: 2026.11.10
@@ -27,7 +27,7 @@
 // std
 #include <string.h>  // memcmp, memset, strcmp, strstr
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/db/mongodb/mongodb.h"  // under test
+#include "../../../../../../inc/djinterp/modules/db/c/mongodb/mongodb.h"  // under test
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
 
@@ -817,7 +817,7 @@ void d_tests_mongodb_stubs(
 
     (void)d_test_suite_module(_suite, "mongodb_stubs");
     (void)d_test_suite_describe(_suite,
-                                "c/modules/db/mongodb built without the "
+                                "modules/db/c/mongodb built without the "
                                 "driver");
 
     d_tests_mongodb_stubs_results();

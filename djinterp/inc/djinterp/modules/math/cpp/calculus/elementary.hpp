@@ -56,7 +56,7 @@
 * _c forms are.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/calculus/elementary.hpp
+* path:      /inc/djinterp/modules/math/cpp/calculus/elementary.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
 *                                                            revised: 2026.11.29
@@ -77,7 +77,7 @@ TABLE OF CONTENTS
 #define DJINTERP_MATH_CALCULUS_ELEMENTARY_HPP 1
 
 // djinterp
-#include "../../../djinterp.hpp"
+#include "../../../../cpp/djinterp.hpp"
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -86,8 +86,8 @@ TABLE OF CONTENTS
 #include <cstddef>
 #include <type_traits>
 // djinterp
-#include "../../../../c/modules/math/exponential.h"  // d_internal_math_log_pure
-#include "../../../../c/modules/math/tangent.h"      // d_internal_math_atan_pure
+#include "../../c/exponential.h"                     // d_internal_math_log_pure
+#include "../../c/tangent.h"                         // d_internal_math_atan_pure
 #include "../expression.hpp"
 #include "../constants.hpp"
 

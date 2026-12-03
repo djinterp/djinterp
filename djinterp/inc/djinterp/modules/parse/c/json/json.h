@@ -57,7 +57,7 @@
 * reader; d_parse_json_reader_depth lowers it for one reader. 512 by default.
 *
 *
-* path:      /inc/djinterp/c/modules/parse/json/json.h
+* path:      /inc/djinterp/modules/parse/c/json/json.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
 *                                                            revised: 2026.12.01
@@ -98,8 +98,8 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../djinterp.h"                                       // framework root
-#include "../../../../config/c/modules/parse/cfg_parse.h"            // D_CFG_PARSE_JSON_DEPTH_MAX
+#include "../../../../c/djinterp.h"                                  // framework root
+#include "../../config/c/cfg_parse.h"                                // D_CFG_PARSE_JSON_DEPTH_MAX
 #include "../diagnostic.h"                                           // dj_parse_span, the sink
 #include "../source/source_reader.h"                                 // dj_source
 // re_std

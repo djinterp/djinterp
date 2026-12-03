@@ -32,7 +32,7 @@
 * compiles at every C and C++ level.
 *
 *
-* path:      /inc/djinterp/c/modules/test/test_event_names.h
+* path:      /inc/djinterp/modules/test/c/test_event_names.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
 *                                                            revised: 2026.11.17

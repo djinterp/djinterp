@@ -7,14 +7,14 @@
 * malformed escape rather than passing it through.
 *
 *
-* path:      /src/djinterp/c/modules/net/net_url_encoding.c
+* path:      /src/djinterp/modules/net/c/net_url_encoding.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.10.12
 *******************************************************************************/
-#include "../../../../../inc/djinterp/c/modules/net/net_url.h"  // corresponding header
+#include "../../../../../inc/djinterp/modules/net/c/net_url.h"  // corresponding header
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/net/codec/codec_hex.h"  // d_net_hex_*
+#include "../../../../../inc/djinterp/modules/net/c/codec/codec_hex.h"  // d_net_hex_*
 #include "./net_url_internal.h"                         // shared helpers
 
 

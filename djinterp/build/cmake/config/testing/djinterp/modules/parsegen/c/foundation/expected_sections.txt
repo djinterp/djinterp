@@ -16,7 +16,7 @@
 # not held to these counts: see the matrix in run_foundation_tests.sh, and
 # DJINTERP_FOUNDATION_EXPECT_COUNTS in CMakeLists.txt.
 #
-# path:      /build/cmake/config/testing/djinterp/c/modules/parsegen/foundation/expected_sections.txt
+# path:      /build/cmake/config/testing/djinterp/modules/parsegen/c/foundation/expected_sections.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
 #                                                            revised: 2026.11.05

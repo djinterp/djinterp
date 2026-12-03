@@ -15,10 +15,10 @@
 *
 *   Build (from the repo root), at any language level from C99:
 *     cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic-errors -Iinc             \
-*        tests/djinterp/c/modules/math/t_coord.c -o t_coord -lm
+*        tests/djinterp/modules/math/c/t_coord.c -o t_coord -lm
 *
 *
-* path:      /tests/djinterp/c/modules/math/t_coord.c
+* path:      /tests/djinterp/modules/math/c/t_coord.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.06
 *                                                            revised: 2026.11.29
@@ -27,7 +27,7 @@
 #include <math.h>    // fmod
 #include <stdio.h>   // printf
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/math/coord.h"  // unit under test
+#include "../../../../../inc/djinterp/modules/math/c/coord.h"  // unit under test
 
 
 static long          g_checks   = 0;

@@ -5,7 +5,7 @@
 * members, the key first, then flag, command_flags, value_type, value and help.
 *
 *
-* path:      /tests/djinterp/c/modules/test/test_cvar_tests_row_struct.c
+* path:      /tests/djinterp/modules/test/c/test_cvar_tests_row_struct.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
 *                                                            revised: 2026.11.08

@@ -12,7 +12,7 @@
 * centre give per-face and per-box keys.
 *
 *
-* path:      /inc/djinterp/cpp/modules/render/box.hpp
+* path:      /inc/djinterp/modules/render/cpp/box.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
 *                                                            revised: 2026.10.01
@@ -49,9 +49,9 @@ TABLE OF CONTENTS
 #include <array>    // std::array
 #include <cstddef>  // std::size_t
 // djinterp
-#include "../../djinterp.hpp"                      // framework root
-#include "../math/geometry/geometry_common.hpp"  // math::aabb
-#include "../math/linear_algebra/vector.hpp"     // linalg::vector
+#include "../../../cpp/djinterp.hpp"               // framework root
+#include "../../math/cpp/geometry/geometry_common.hpp" // math::aabb
+#include "../../math/cpp/linear_algebra/vector.hpp" // linalg::vector
 #include "./camera.hpp"                          // camera, viewport
 
 

@@ -30,7 +30,7 @@
 *   Close every cursor and stream before the handle they read through.
 *
 *
-* path:      /inc/djinterp/c/modules/db/mongodb/mongodb_cursor.h
+* path:      /inc/djinterp/modules/db/c/mongodb/mongodb_cursor.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
 *                                                            revised: 2026.10.28
@@ -57,7 +57,7 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../djinterp.h"    // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "../db_common.h"      // dj_db_rows
 #include "./mongodb_common.h"  // dj_mongodb, dj_mongodb_cursor,
                                // dj_mongodb_change_stream

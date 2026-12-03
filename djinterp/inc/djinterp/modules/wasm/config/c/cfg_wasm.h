@@ -1,8 +1,8 @@
 /*******************************************************************************
 * djinterp [c][wasm]                                                  cfg_wasm.h
 *
-*   Build-time configuration for the wasm module (c/modules/wasm) and the
-* small C library in c/modules/wasm/libc: what a WebAssembly build of djinterp
+*   Build-time configuration for the wasm module (modules/wasm/c) and the
+* small C library in modules/wasm/c/libc: what a WebAssembly build of djinterp
 * is made of. Each knob is #ifndef-guarded, so a user's -D wins, and each is
 * checked. Natively nothing here has any effect.
 *   Two of them act in the small C library, which is built apart and reads
@@ -13,8 +13,8 @@
 * D_CFG_WASM_STACK_BYTES is flags.txt's stack line, and a build that changes
 * one changes the other.
 *
-*   targets:  c/modules/wasm (wasm.h, host.h, console.c, host.c);
-*             c/modules/wasm/libc (D_CFG_WASM_REALS, D_CFG_WASM_HEAP_MAX)
+*   targets:  modules/wasm/c (wasm.h, host.h, console.c, host.c);
+*             modules/wasm/c/libc (D_CFG_WASM_REALS, D_CFG_WASM_HEAP_MAX)
 *   requires: cfg_common.h (helpers)
 *
 * HOW TO USE
@@ -38,7 +38,7 @@
 * knobs: a result must not depend on scheduling or on the engine.
 *
 *
-* path:      /inc/djinterp/config/c/modules/wasm/cfg_wasm.h
+* path:      /inc/djinterp/modules/wasm/config/c/cfg_wasm.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
 *                                                            revised: 2026.11.18
@@ -48,12 +48,12 @@
 #define DJINTERP_CONFIG_C_WASM_CFG_WASM_H 1
 
 // djinterp
-#include "../../../cfg_common.h"  // D_CFG_* helpers, user overrides
+#include "../../../../config/cfg_common.h" // D_CFG_* helpers, user overrides
 
 
 // D_CFG_WASM_LIBC
 //   brief: the C library a module is built on. D_CFG_WASM_LIBC_OWN (0, the
-// default) is the small one in c/modules/wasm/libc, with the host as the only
+// default) is the small one in modules/wasm/c/libc, with the host as the only
 // system; D_CFG_WASM_LIBC_WASI (1) is wasi-sdk's libc and libc++, for C++
 // and for a host that speaks WASI. The kit's flags choose the library; this
 // says which, to djinterp's C.

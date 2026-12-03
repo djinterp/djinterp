@@ -7,7 +7,7 @@
 * before it.
 *
 *
-* path:      /tests/djinterp/cpp/modules/math/expr/t_expr_face_helpers.hpp
+* path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face_helpers.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
 *                                                            revised: 2026.11.21
@@ -74,10 +74,10 @@ namespace
 #include <type_traits>  // std::is_same, std::is_default_constructible
 #include <vector>       // std::vector
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/math/literal.h"        // literal_to_value
-#include "../../../../../../inc/djinterp/c/modules/math/value_wide.h"     // a boxed kind
-#include "../../../../../../inc/djinterp/cpp/modules/math/constants.hpp"  // constants::of
-#include "../../../../../../inc/djinterp/cpp/modules/parse/expression/expression_ops.hpp"
+#include "../../../../../../inc/djinterp/modules/math/c/literal.h"        // literal_to_value
+#include "../../../../../../inc/djinterp/modules/math/c/value_wide.h"     // a boxed kind
+#include "../../../../../../inc/djinterp/modules/math/cpp/constants.hpp"  // constants::of
+#include "../../../../../../inc/djinterp/modules/parse/cpp/expression/expression_ops.hpp"
 
 
 namespace

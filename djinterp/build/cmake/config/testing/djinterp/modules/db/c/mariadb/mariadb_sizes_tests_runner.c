@@ -1,13 +1,13 @@
 /*******************************************************************************
 * djinterp [c][db]                                  mariadb_sizes_tests_runner.c
 *
-* The runner for c/modules/db/mariadb's suite of checked sizes, the white-box
+* The runner for modules/db/c/mariadb's suite of checked sizes, the white-box
 * suite over mariadb_query.c: options, then the suite's one section,
 * d_tests_mariadb_sizes, which opens its module and builds it call by call
 * (test_suite.h 3.2).
 *
 *
-* path:      /build/cmake/config/testing/djinterp/c/modules/db/mariadb/mariadb_sizes_tests_runner.c
+* path:      /build/cmake/config/testing/djinterp/modules/db/c/mariadb/mariadb_sizes_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
 *                                                            revised: 2026.11.10

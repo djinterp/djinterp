@@ -29,16 +29,16 @@
 *     operands.
 *   Build (from the repo root), at any level from C++98:
 *     c++ -std=c++11 -Wall -Wextra -Werror -Wshadow -pedantic-errors -Iinc    \
-*         tests/djinterp/cpp/modules/math/expr/t_expr_complex_matrix_face.cpp  \
+*         tests/djinterp/modules/math/cpp/expr/t_expr_complex_matrix_face.cpp  \
 *         -o t_cm
 *
 *
-* path:      /tests/djinterp/cpp/modules/math/expr/t_expr_complex_matrix_face.cpp
+* path:      /tests/djinterp/modules/math/cpp/expr/t_expr_complex_matrix_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.02
 *                                                            revised: 2026.11.28
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/evaluate.hpp"
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/evaluate.hpp"
 // std
 #include <cstdio>  // std::printf
 
@@ -102,16 +102,16 @@ namespace
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/math/complex_matrix.h"             // d_complex_matrix_*
-#include "../../../../../../inc/djinterp/c/modules/math/decomp.h"           // d_decomp_eigensystem
-#include "../../../../../../inc/djinterp/c/modules/math/vector.h"              // d_vector_dot
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/matrix_function.hpp"  // det, inv, eig, solve
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/matrix_kind.hpp"      // the kind
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/parse.hpp"   // expr_parse
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/token.hpp"   // the decimals
-#include "../../../../../../inc/djinterp/cpp/modules/math/linear_algebra/matrix.hpp"
+#include "../../../../../../inc/djinterp/modules/math/c/complex_matrix.h"             // d_complex_matrix_*
+#include "../../../../../../inc/djinterp/modules/math/c/decomp.h"           // d_decomp_eigensystem
+#include "../../../../../../inc/djinterp/modules/math/c/vector.h"              // d_vector_dot
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/matrix_function.hpp"  // det, inv, eig, solve
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/matrix_kind.hpp"      // the kind
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/parse.hpp"   // expr_parse
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/token.hpp"   // the decimals
+#include "../../../../../../inc/djinterp/modules/math/cpp/linear_algebra/matrix.hpp"
                                                             // the face
-#include "../../../../../../inc/djinterp/cpp/modules/math/linear_algebra/vector.hpp"
+#include "../../../../../../inc/djinterp/modules/math/cpp/linear_algebra/vector.hpp"
                                                             // the face
 #include "./math_tests_expr_cmatrix_refs.h"                 // the references
 

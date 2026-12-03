@@ -16,7 +16,7 @@
 *       Term    := ( '[' class ']' | 'c' | name ) ('*' | '+')?
 *
 *
-* path:      /inc/djinterp/cpp/modules/parsegen/vparse/notation.hpp
+* path:      /inc/djinterp/modules/parsegen/cpp/vparse/notation.hpp
 * link(s):   TBA
 * author(s): vparse                                          created: 2026.06.19
 *                                                            revised: 2026.10.16

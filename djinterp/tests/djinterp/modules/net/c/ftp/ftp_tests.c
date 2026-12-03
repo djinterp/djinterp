@@ -9,7 +9,7 @@
 * 127.0.0.1; FTPS is module ftps's suite.
 *
 *
-* path:      /tests/djinterp/c/modules/net/ftp/ftp_tests.c
+* path:      /tests/djinterp/modules/net/c/ftp/ftp_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
 *                                                            revised: 2026.11.20
@@ -32,9 +32,9 @@
 #include <sys/socket.h>  // socket, bind, listen, getsockname
 #include <unistd.h>      // close
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp.h"  // d_ftp_*
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp.h"  // d_ftp_*
 #include "./ftp_tests_fake.h"                     // the scripted transport
-#include "../../../../../../src/djinterp/c/modules/net/ftp/ftp_client_internal.h"
+#include "../../../../../../src/djinterp/modules/net/c/ftp/ftp_client_internal.h"
                            // the client's private connection helpers
 
 

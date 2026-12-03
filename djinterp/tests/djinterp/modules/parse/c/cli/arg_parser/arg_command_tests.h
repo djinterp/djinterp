@@ -16,7 +16,7 @@
 * program, but where a section says it departs.
 *
 *
-* path:      /tests/djinterp/c/modules/parse/cli/arg_parser/arg_command_tests.h
+* path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_command_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.19

@@ -34,7 +34,7 @@
 #include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uintN_t, intN_t
 // djinterp
 #ifdef DTEST_SPEC_MODE
-#include <djinterp/cpp/modules/test/test_defaults.hpp>
+#include <djinterp/modules/test/cpp/test_defaults.hpp>
 #endif  // DTEST_SPEC_MODE
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/binary/decode.hpp"   // the module under test (bare include; -I inc/djinterp/cpp/binary)

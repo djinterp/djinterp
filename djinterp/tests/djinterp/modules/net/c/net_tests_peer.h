@@ -12,7 +12,7 @@
 * TLS library.
 *
 *
-* path:      /tests/djinterp/c/modules/net/net_tests_peer.h
+* path:      /tests/djinterp/modules/net/c/net_tests_peer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.13
@@ -51,8 +51,8 @@ TABLE OF CONTENTS
 #include <stddef.h>   // size_t
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"   // framework root
-#include "../../../../../inc/djinterp/c/modules/net/net_common.h"  // dj_net_connection
-#include "../../../../../inc/djinterp/c/modules/net/tls/tls.h"  // the TLS kernel
+#include "../../../../../inc/djinterp/modules/net/c/net_common.h"  // dj_net_connection
+#include "../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // the TLS kernel
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t
 

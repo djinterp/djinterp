@@ -24,12 +24,12 @@
 * failed for good.
 *
 *
-* path:      /src/djinterp/c/modules/parse/json/json.c
+* path:      /src/djinterp/modules/parse/c/json/json.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
 *                                                            revised: 2026.12.01
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/parse/json/json.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/parse/c/json/json.h"  // corresponding header
 // std
 #include <string.h>  // memcpy, memset
 // djinterp

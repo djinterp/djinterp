@@ -13,7 +13,7 @@
 
 // djinterp
 #include "rcu_tests.hpp"
-#include "../../../../inc/djinterp/cpp/modules/test/output/test_report_runner.hpp"
+#include "../../../../inc/djinterp/modules/test/cpp/output/test_report_runner.hpp"
 
 
 int main()

@@ -7,7 +7,7 @@
 *     - Alternative = sequence of IDENT and 'string' symbols (or empty)
 *
 *
-* path:      /inc/djinterp/c/modules/parse/parsers/bnf/parse_bnf.h
+* path:      /inc/djinterp/modules/parse/c/parsers/bnf/parse_bnf.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.09
 *                                                            revised: 2026.11.12
@@ -21,10 +21,10 @@
 #include <stdlib.h>
 #include <string.h>
 // djinterp
-#include "../../../../djinterp.h"
-#include "../../../../memory/dmemory.h"
-#include "../../../../dstring.h"
-#include "../../../../string_fn.h"
+#include "../../../../../c/djinterp.h"
+#include "../../../../../c/memory/dmemory.h"
+#include "../../../../../c/dstring.h"
+#include "../../../../../c/string_fn.h"
 #include "parse_bnf_common.h"
 
 

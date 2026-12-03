@@ -54,7 +54,7 @@
 * (math_common.h's D_MATH_FN).
 *
 *
-* path:      /inc/djinterp/c/modules/math/literal.h
+* path:      /inc/djinterp/modules/math/c/literal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
 *                                                            revised: 2026.11.24

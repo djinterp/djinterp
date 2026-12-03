@@ -56,7 +56,7 @@
 * at 1 + z; cexp's for exp2, y ln 2 for y, and for expm1, less 1.
 *
 *   The bounds, in steps (float_order.h) of each part from the part
-* correctly rounded, as tests/djinterp/c/modules/math/t_complex.c checks them at
+* correctly rounded, as tests/djinterp/modules/math/c/t_complex.c checks them at
 * the points of math_tests_complex_refs.h and, for the five,
 * math_tests_complex_five_refs.h, computed by mpmath: points exact in
 * float, each family's at the ends of its range, and double's and long
@@ -110,7 +110,7 @@
 * (D_MATH_FLT_EVAL_WIDE, D_MATH_DBL_EVAL_WIDE).
 *
 *
-* path:      /inc/djinterp/c/modules/math/complex_number.h
+* path:      /inc/djinterp/modules/math/c/complex_number.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.27
 *                                                            revised: 2026.11.28

@@ -72,7 +72,7 @@
 #include "../../../../inc/djinterp/cpp/meta/passthrough.hpp"                      // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"      // module_spec + run_module (spec)
+#include "djinterp/modules/test/cpp/test_defaults.hpp"      // module_spec + run_module (spec)
 #endif
 
 

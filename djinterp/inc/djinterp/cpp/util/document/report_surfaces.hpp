@@ -327,7 +327,7 @@ D_NODISCARD inline DLayoutGrammar<DReportOp> report_grammar()
 // that they agree, used to live here.  They are TESTS, not library code - a
 // header that ships its own assertions cannot be exercised by the harness and
 // grows a second, unrun copy of the truth.  They now live in
-// /inc/djinterp/cpp/modules/test/output/test_layout_suite.hpp, where the DTest runner
+// /inc/djinterp/modules/test/cpp/output/test_layout_suite.hpp, where the DTest runner
 // actually runs them and a failure is reported rather than merely compiled.
 //
 //   Sections I-III above are library: they are the surfaces themselves.

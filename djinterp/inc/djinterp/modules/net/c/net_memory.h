@@ -18,7 +18,7 @@
 * net_common.c.
 *
 *
-* path:      /inc/djinterp/c/modules/net/net_memory.h
+* path:      /inc/djinterp/modules/net/c/net_memory.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.11.04
@@ -51,8 +51,8 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../djinterp.h"          // framework root
-#include "../../util/sink_common.h"  // dj_pack_sink
+#include "../../../c/djinterp.h"     // framework root
+#include "../../../c/util/sink_common.h" // dj_pack_sink
 #include "./net_common.h"           // dj_net_connection, dj_net_error
 
 

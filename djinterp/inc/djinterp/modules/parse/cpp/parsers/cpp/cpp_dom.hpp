@@ -40,7 +40,7 @@
 *   dom/cpp_dom_node.hpp            — C++ payload
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/parsers/cpp/cpp_dom.hpp
+* path:      /inc/djinterp/modules/parse/cpp/parsers/cpp/cpp_dom.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.16
 *                                                            revised: 2026.10.02
@@ -61,8 +61,8 @@
 #include <string>
 #include <vector>
 // djinterp
-#include "../../../../djinterp.hpp"
-#include "../../../../container/arena/tree/arena_tree.hpp"
+#include "../../../../../cpp/djinterp.hpp"
+#include "../../../../../cpp/container/arena/tree/arena_tree.hpp"
 #include "./dom_node.hpp"
 #include "./cpp_dom_node.hpp"
 // re_std

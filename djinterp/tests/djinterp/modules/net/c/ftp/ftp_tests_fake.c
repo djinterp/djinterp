@@ -7,7 +7,7 @@
 * and ftps's the TLS layer.
 *
 *
-* path:      /tests/djinterp/c/modules/net/ftp/ftp_tests_fake.c
+* path:      /tests/djinterp/modules/net/c/ftp/ftp_tests_fake.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
 *                                                            revised: 2026.11.20
@@ -18,8 +18,8 @@
 #include <stddef.h>   // size_t
 #include <string.h>   // memcpy, memset, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/net/net_common.h"  // dj_net_connection
-#include "../../../../../../inc/djinterp/c/modules/net/tcp/tcp.h"     // d_tcp_connection_init
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // dj_net_connection
+#include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"     // d_tcp_connection_init
 
 
 // g_ftp_fake

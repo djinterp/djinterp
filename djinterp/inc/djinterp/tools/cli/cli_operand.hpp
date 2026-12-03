@@ -50,7 +50,7 @@ TABLE OF CONTENTS
 #include <string>  // std::string
 // djinterp
 #include "../../cpp/djinterp.hpp"                         // framework root
-#include "../../cpp/modules/parse/cli/arg_parser/arg_parser.hpp"  // DCString, status
+#include "../../modules/parse/cpp/cli/arg_parser/arg_parser.hpp"  // DCString, status
 #include "./c/cli_operand.h"                          // the C call
 #include "./cli_program.hpp"                          // program
 

@@ -9,13 +9,13 @@
 * errors and net.h's and the TLS kernel's.
 *
 *
-* path:      /tests/djinterp/c/modules/net/smtp/smtp_tests_common.c
+* path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.31
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t

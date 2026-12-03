@@ -10,12 +10,12 @@
 * clang's -fsanitize=fuzzer, outside the regular suites.
 *
 *
-* path:      /tests/djinterp/c/modules/net/http/http_fuzz_http1.c
+* path:      /tests/djinterp/modules/net/c/http/http_fuzz_http1.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.10.04
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/net/http/http1.h"  // the parsers
+#include "../../../../../../inc/djinterp/modules/net/c/http/http1.h"  // the parsers
 // std
 #include <stddef.h>  // size_t
 #include <stdlib.h>  // abort

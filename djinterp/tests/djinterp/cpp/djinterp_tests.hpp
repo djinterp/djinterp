@@ -31,7 +31,7 @@
 // djinterp
 #include "../../../inc/djinterp/cpp/djinterp.hpp"
 #ifdef DTEST_SPEC_MODE
-    #include "../../../inc/djinterp/c/modules/test/test_suite.h"  // the spec
+    #include "../../../inc/djinterp/modules/test/c/test_suite.h"  // the spec
 #endif  // DTEST_SPEC_MODE
 
 

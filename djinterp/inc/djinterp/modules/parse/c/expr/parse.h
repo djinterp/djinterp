@@ -43,8 +43,8 @@
 * diagnostic from its facts (diagnostic.h).
 *
 *
-* path:      /inc/djinterp/c/modules/parse/expr/parse.h
-* link(s):   /docs/djinterp/c/modules/parse/expr/expression_core_v2.html
+* path:      /inc/djinterp/modules/parse/c/expr/parse.h
+* link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
 *                                                            revised: 2026.11.27
 *******************************************************************************/
@@ -93,8 +93,8 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t, offsetof
 // djinterp
-#include "../../../djinterp.h"                              // framework root
-#include "../../../../config/c/modules/parse/cfg_parse.h"   // D_CFG_PARSE_EXPR_*
+#include "../../../../c/djinterp.h"                         // framework root
+#include "../../config/c/cfg_parse.h"                       // D_CFG_PARSE_EXPR_*
 #include "../diagnostic.h"                                  // dj_parse_diag_sink,
                                                             // dj_parse_span
 #include "./signature.h"                                    // dj_parse_expr_signature

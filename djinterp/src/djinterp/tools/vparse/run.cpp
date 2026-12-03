@@ -34,11 +34,11 @@
 #include <sstream>     // std::istringstream
 #include <utility>     // std::make_pair, std::pair
 // djinterp
-#include "djinterp/cpp/modules/parsegen/vparse/ebnf.hpp"      // ebnf::parse, compile
-#include "djinterp/cpp/modules/parsegen/vparse/machine.hpp"   // machine, op_set
-#include "djinterp/cpp/modules/parsegen/vparse/notation.hpp"  // meta_grammar, reader,
+#include "djinterp/modules/parsegen/cpp/vparse/ebnf.hpp"      // ebnf::parse, compile
+#include "djinterp/modules/parsegen/cpp/vparse/machine.hpp"   // machine, op_set
+#include "djinterp/modules/parsegen/cpp/vparse/notation.hpp"  // meta_grammar, reader,
                                                   // read_limit
-#include "djinterp/cpp/modules/parsegen/vparse/session.hpp"   // session, frontend,
+#include "djinterp/modules/parsegen/cpp/vparse/session.hpp"   // session, frontend,
                                                   // compile_result
 // vparse
 #include "../../../../inc/djinterp/tools/vparse/heat.hpp"  // build_heat,

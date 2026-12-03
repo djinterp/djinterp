@@ -47,7 +47,7 @@
 * LEVELS paragraph above says, which names any form that needs a later level.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/geometry/named_2d.hpp
+* path:      /inc/djinterp/modules/math/cpp/geometry/named_2d.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
 *                                                            revised: 2026.11.24
@@ -84,7 +84,7 @@ TABLE OF CONTENTS
                                                   // std::cos, std::atan2
 #include <cstddef>                                // std::size_t
 // djinterp
-#include "../../../djinterp.hpp"                  // framework root
+#include "../../../../cpp/djinterp.hpp"           // framework root
 #include "../coordinate/coordinate.hpp"           // the coordinate systems
 #include "../linear_algebra/vector.hpp"           // linalg::vector
 #include "./geometry_common.hpp"                  // cartesian_distance,

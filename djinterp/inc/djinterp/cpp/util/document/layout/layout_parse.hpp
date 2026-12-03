@@ -70,7 +70,7 @@ TABLE OF CONTENTS
 #include "../../../djinterp.hpp"          // framework root
 #include "./layout.hpp"                // DLayoutDoc, DLayoutAtom, apply_node,
                                        // make_leaf_node
-#include "../../../modules/parse/parse.hpp"    // parse_state, parse_result, DParseStatus, DParseStatus*
+#include "../../../../modules/parse/cpp/parse.hpp" // parse_state, parse_result, DParseStatus, DParseStatus*
 
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER

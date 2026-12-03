@@ -8,16 +8,16 @@
 * port or its scheme's default.
 *
 *
-* path:      /src/djinterp/c/modules/net/net_url_scheme.c
+* path:      /src/djinterp/modules/net/c/net_url_scheme.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.10.12
 *******************************************************************************/
-#include "../../../../../inc/djinterp/c/modules/net/net_url.h"  // corresponding header
+#include "../../../../../inc/djinterp/modules/net/c/net_url.h"  // corresponding header
 // std
 #include <string.h>  // strlen
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/net/net_common.h"         // d_net_endpoint_set, D_NET_HOST_MAX
+#include "../../../../../inc/djinterp/modules/net/c/net_common.h"         // d_net_endpoint_set, D_NET_HOST_MAX
 #include "./net_url_internal.h"                           // shared helpers
 
 

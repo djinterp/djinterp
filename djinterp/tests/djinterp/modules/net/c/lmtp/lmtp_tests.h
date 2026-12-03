@@ -22,7 +22,7 @@
 * needs-server, which a run without servers leaves out.
 *
 *
-* path:      /tests/djinterp/c/modules/net/lmtp/lmtp_tests.h
+* path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
 *                                                            revised: 2026.11.27
@@ -53,10 +53,10 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/net/lmtp/lmtp.h"  // LMTP
+#include "../../../../../../inc/djinterp/modules/net/c/lmtp/lmtp.h"  // LMTP
 #include "../net_tests_peer.h"                                      // the peer
 #include "../net_tests_assert.h"                                    // asserts
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 D_EXTERN_C_BEGIN

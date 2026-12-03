@@ -37,7 +37,7 @@
 *   Requires C++17 or later.
 *
 *
-* path:      /inc/djinterp/cpp/modules/db/arangodb/arango_table.hpp
+* path:      /inc/djinterp/modules/db/cpp/arangodb/arango_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.23
 *                                                            revised: 2026.10.02
@@ -54,7 +54,7 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // djinterp
-#include "../../../djinterp.hpp"
+#include "../../../../cpp/djinterp.hpp"
 #include "./arangodb.hpp"
 #include "../database_table.hpp"
 

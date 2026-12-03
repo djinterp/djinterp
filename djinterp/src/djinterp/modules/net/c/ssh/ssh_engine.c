@@ -5,17 +5,17 @@
 * reach every compiled engine, and the choice of default engine.
 *
 *
-* path:      /src/djinterp/c/modules/net/ssh/ssh_engine.c
+* path:      /src/djinterp/modules/net/c/ssh/ssh_engine.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.12
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh_engine.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_engine.h"  // corresponding header
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh_common.h"  // dj_ssh_error
-#include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh_libssh2.h"  // d_ssh_engine_libssh2
-#include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh_internal.h"  // d_ssh_internal_*
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_common.h"  // dj_ssh_error
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_libssh2.h"  // d_ssh_engine_libssh2
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_internal.h"  // d_ssh_internal_*
 
 
 /*

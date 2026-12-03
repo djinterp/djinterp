@@ -48,7 +48,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/test_common.hpp
+* path:      /inc/djinterp/modules/test/cpp/test_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.14
 *                                                            revised: 2026.10.02
@@ -81,8 +81,8 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../djinterp.hpp"       // framework root
-#include "../../meta/kv_pair.hpp"   // DKvPair (the metadata row type)
+#include "../../../cpp/djinterp.hpp" // framework root
+#include "../../../cpp/meta/kv_pair.hpp" // DKvPair (the metadata row type)
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
                                                        // uint32_t

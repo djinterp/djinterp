@@ -30,7 +30,7 @@
 * D_DB_UNSUPPORTED where the server or the driver cannot.
 *
 *
-* path:      /inc/djinterp/c/modules/db/mongodb/mongodb_document.h
+* path:      /inc/djinterp/modules/db/c/mongodb/mongodb_document.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
 *                                                            revised: 2026.10.28
@@ -61,7 +61,7 @@ TABLE OF CONTENTS
 #define DJINTERP_C_DB_MONGODB_MONGODB_DOCUMENT_H 1
 
 // djinterp
-#include "../../../djinterp.h"    // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "../db_common.h"      // D_DB_VENDOR_FLAGS, dj_db_rows
 #include "./mongodb_common.h"  // dj_mongodb, the layer's results
 // re_std

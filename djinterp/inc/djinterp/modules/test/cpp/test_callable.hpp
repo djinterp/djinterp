@@ -64,7 +64,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/test_callable.hpp
+* path:      /inc/djinterp/modules/test/cpp/test_callable.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.17
 *                                                            revised: 2026.09.30
@@ -96,7 +96,7 @@ II.   TEST CALLABLE TABLE
 #include <utility>     // unused here
 #include <vector>      // std::vector
 // djinterp
-#include "../../djinterp.hpp"  // framework root
+#include "../../../cpp/djinterp.hpp" // framework root
 #include "./test_common.hpp"   // DTestCallableId
 
 

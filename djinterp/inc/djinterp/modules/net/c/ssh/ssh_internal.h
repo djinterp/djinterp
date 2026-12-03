@@ -2,12 +2,12 @@
 * djinterp [c][net]                                               ssh_internal.h
 *
 * SSH module internals: what the module's source files share.
-*   No public symbols. Only the sources under src/djinterp/c/modules/net/ssh/
+*   No public symbols. Only the sources under src/djinterp/modules/net/c/ssh/
 * include this header, and ssh.h does not; its contents may change in
 * any revision.
 *
 *
-* path:      /inc/djinterp/c/modules/net/ssh/ssh_internal.h
+* path:      /inc/djinterp/modules/net/c/ssh/ssh_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.12
@@ -38,7 +38,7 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../djinterp.h"   // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "./ssh_common.h"       // dj_ssh_error
 #include "./ssh_known_hosts.h"  // dj_ssh_host_match
 #include "./ssh_session.h"      // dj_ssh_session

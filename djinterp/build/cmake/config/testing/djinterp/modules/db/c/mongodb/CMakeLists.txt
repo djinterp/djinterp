@@ -1,9 +1,9 @@
 # =============================================================================
 # djinterp [test] -
-# build/cmake/config/testing/djinterp/c/modules/db/mongodb/CMakeLists.txt
+# build/cmake/config/testing/djinterp/modules/db/c/mongodb/CMakeLists.txt
 #
-#   Test leaf for c/modules/db/mongodb's suites, in DTest's C face
-# (c/modules/test/test_suite.h), each a CTest test with its runner in this
+#   Test leaf for modules/db/c/mongodb's suites, in DTest's C face
+# (modules/test/c/test_suite.h), each a CTest test with its runner in this
 # directory:
 #     - c_mongodb_stubs_tests: the layer built without the driver
 #       (D_CFG_MONGODB=0), every call D_DB_UNSUPPORTED; it links nothing
@@ -19,14 +19,14 @@
 #       label needs-server: CI's build job leaves it out, and its servers job
 #       runs it against MongoDB.
 # The C layer is C99. core/db's harnesses over it stay in
-# cpp/modules/db/mongodb.
+# modules/db/cpp/mongodb.
 #
 # author(s): Samuel 'teer' Neal-Blim                            date: 2026.11.10
 # =============================================================================
 
-set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/c/modules/db/mongodb")
-set(_c_dir     "${DJINTERP_SRC_ROOT}/djinterp/c/modules/db")
-set(_dtest     "${DJINTERP_SRC_ROOT}/djinterp/c/modules/test/test_suite.c")
+set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/modules/db/c/mongodb")
+set(_c_dir     "${DJINTERP_SRC_ROOT}/djinterp/modules/db/c")
+set(_dtest     "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c")
 
 file(GLOB _layer CONFIGURE_DEPENDS "${_c_dir}/mongodb/mongodb_*.c")
 set(_common "${_c_dir}/db_common.c" "${_c_dir}/db_internal.c")
@@ -56,7 +56,7 @@ else()
 endif()
 
 if (NOT _client)
-    message(STATUS "djinterp c/modules/db: the MongoDB driver not found; the stub "
+    message(STATUS "djinterp modules/db/c: the MongoDB driver not found; the stub "
                    "build only")
     return()
 endif()

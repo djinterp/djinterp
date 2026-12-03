@@ -42,7 +42,7 @@
 * reached as dt::internal::.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/output/test_report_tests.hpp
+* path:      /tests/djinterp/modules/test/cpp/output/test_report_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
 *                                                            revised: 2026.09.21
@@ -59,10 +59,10 @@
 // djinterp
 #include "djinterp/cpp/djinterp.hpp"   // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../../inc/djinterp/cpp/modules/test/output/test_report.hpp"  // THE HEADER UNDER TEST
+#include "../../../../../../inc/djinterp/modules/test/cpp/output/test_report.hpp"  // THE HEADER UNDER TEST
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"  // spec mode:
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec mode:
                                                         // module_spec +
                                                         // run_module
 #endif

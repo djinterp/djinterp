@@ -3,7 +3,7 @@
 *
 *   The suite for text's Markdown headers - markdown/markdown.hpp,
 * markdown/markdown_template.hpp and its traits and concepts - in DTest's C
-* face (c/modules/test/test_suite.h).
+* face (modules/test/c/test_suite.h).
 *   One entry point builds the module "markdown" imperatively: a block per
 * header and a test per group of checks. Every header's floor is C++11, and
 * below it a group is skipped, saying why; the concepts are C++20's.

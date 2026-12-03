@@ -29,7 +29,7 @@
 *             verified and disassembled against), parse/c/diagnostic.h.
 *
 *
-* path:      /inc/djinterp/c/modules/parse/program.h
+* path:      /inc/djinterp/modules/parse/c/program.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
 *                                                            revised: 2026.10.23
@@ -74,8 +74,8 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>                        // size_t, NULL
 // djinterp
-#include "../../djinterp.h"              // framework root
-#include "../../../config/c/modules/parse/cfg_parse.h"  // D_INTERNAL_PARSE_PROGRAM_* knobs
+#include "../../../c/djinterp.h"         // framework root
+#include "../config/c/cfg_parse.h"                      // D_INTERNAL_PARSE_PROGRAM_* knobs
 #include "./charset.h"                     // dj_parse_charset, the class operand
 #include "./diagnostic.h"                  // the channel verification reports
                                            // through

@@ -1,7 +1,7 @@
 # =============================================================================
-# djinterp [test]  -  build/cmake/config/testing/djinterp/c/modules/test/test_cvar/CMakeLists.txt
+# djinterp [test]  -  build/cmake/config/testing/djinterp/modules/test/c/test_cvar/CMakeLists.txt
 #
-#   Test leaf for c/modules/test/test_cvar.h, in DTest's C face: the runner
+#   Test leaf for modules/test/c/test_cvar.h, in DTest's C face: the runner
 # in this directory, the section translation units globbed from the tests
 # tree, the sources under test, and DTest's C face, which
 # djinterp_c_runtime does not carry, so the leaf compiles it.
@@ -9,7 +9,7 @@
 # author(s): Samuel 'teer' Neal-Blim                            date: 2026.11.06
 # =============================================================================
 
-set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/c/modules/test")
+set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/modules/test/c")
 
 file(GLOB _sections CONFIGURE_DEPENDS "${_tests_dir}/test_cvar_tests*.c")
 
@@ -17,10 +17,10 @@ djinterp_add_test_executable(c_test_cvar_tests
     SOURCES
         "${CMAKE_CURRENT_SOURCE_DIR}/test_cvar_tests_runner.c"
         ${_sections}
-        "${DJINTERP_SRC_ROOT}/djinterp/c/modules/test/test_cvar.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_cvar.c"
         "${DJINTERP_SRC_ROOT}/djinterp/c/container/registry/registry.c"
         "${DJINTERP_SRC_ROOT}/djinterp/c/string_fn.c"
         "${DJINTERP_SRC_ROOT}/djinterp/c/memory/dmemory.c"
-        "${DJINTERP_SRC_ROOT}/djinterp/c/modules/test/test_suite.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c"
     INCLUDES
         "${_tests_dir}")

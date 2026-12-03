@@ -12,7 +12,7 @@
 * suites need only a name and a function until it lands.
 *
 *
-* path:      /tests/djinterp/c/modules/parse/tests_section.h
+* path:      /tests/djinterp/modules/parse/c/tests_section.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
 *                                                            revised: 2026.10.04

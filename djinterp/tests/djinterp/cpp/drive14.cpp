@@ -11,7 +11,7 @@
 #include <fstream>
 #include <iostream>
 // djinterp
-#include "djinterp/cpp/modules/test/output/test_layout.hpp"
+#include "djinterp/modules/test/cpp/output/test_layout.hpp"
 #include "djinterp/cpp/util/document/templates/document_dialect.hpp"
 #include "djinterp/cpp/util/pdf/pdf_canvas_document_renderer.hpp"
 using namespace djinterp;

@@ -16,7 +16,7 @@
 # not held to these counts: see the matrix in run_arg_parser_tests.sh, and
 # DJINTERP_ARG_PARSER_EXPECT_COUNTS in CMakeLists.txt.
 #
-# path:      /build/cmake/config/testing/djinterp/c/modules/parse/cli/arg_parser/expected_sections.txt
+# path:      /build/cmake/config/testing/djinterp/modules/parse/c/cli/arg_parser/expected_sections.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 #                                                            revised: 2026.11.20

@@ -6,7 +6,7 @@
 * files it serves.
 *
 *
-* path:      /tests/djinterp/c/modules/net/ftps/ftps_tests_support.h
+* path:      /tests/djinterp/modules/net/c/ftps/ftps_tests_support.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
 *                                                            revised: 2026.11.20
@@ -19,8 +19,8 @@
 // POSIX
 #include <pthread.h>  // pthread_t
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp.h"  // d_ftp_*, dj_tcp_listener
-#include "../../../../../../inc/djinterp/c/modules/net/tls/tls.h"  // dj_tls_context, engines
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp.h"  // d_ftp_*, dj_tcp_listener
+#include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // dj_tls_context, engines
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint16_t, uint32_t
 

@@ -18,7 +18,7 @@
 * file's name, on every system (ISSUES 26).
 *
 *
-* path:      /tests/djinterp/c/modules/parse/cli/arg_parser/arg_validator_path_tests.c
+* path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_validator_path_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.13
@@ -29,11 +29,11 @@
 #include <stddef.h>   // size_t, NULL
 // djinterp
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
-#include "../../../../../../../inc/djinterp/config/c/modules/parse/cli/arg_parser/cfg_arg_parser.h"  // the knob
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_common.h"  // statuses, buffers
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_type.h"  // D_ARG_BUILTIN_STRING
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_validator.h"  // running, copies
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_validator_path.h"  // the path validators
+#include "../../../../../../../inc/djinterp/modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h"  // the knob
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // statuses, buffers
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_type.h"  // D_ARG_BUILTIN_STRING
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator.h"  // running, copies
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator_path.h"  // the path validators
 #include "../../tests_section.h"  // dj_tests_section
 #include "./arg_tests_files.h"  // the scratch directory
 #include "./arg_tests_support.h"  // transcripts, parses, kinds

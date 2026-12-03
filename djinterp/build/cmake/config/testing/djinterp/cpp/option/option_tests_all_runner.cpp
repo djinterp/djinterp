@@ -65,7 +65,7 @@
 #include <string>
 #include <vector>
 // djinterp - the framework only (NOT the suite headers; see the note above)
-#include <djinterp/cpp/modules/test/test_defaults.hpp>   // module_spec / block_spec, run_suite, test_option_set, archive + zip-store
+#include <djinterp/modules/test/cpp/test_defaults.hpp>   // module_spec / block_spec, run_suite, test_option_set, archive + zip-store
 
 
 // ---------------------------------------------------------------------------

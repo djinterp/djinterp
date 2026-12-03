@@ -4,11 +4,11 @@
 #   core/db's harness over the SQLite layer, a CTest test. The C layer is C99,
 # core/db C++17. The client library is looked for as CMake's SQLite3 package;
 # without it nothing is made here. The layer's own suites, and its stub
-# build's, are c/modules/db/sqlite's leaf, in DTest's C face (2026.11.10).
+# build's, are modules/db/c/sqlite's leaf, in DTest's C face (2026.11.10).
 # =============================================================================
 
-set(_c_dir     "${DJINTERP_SRC_ROOT}/djinterp/c/modules/db")
-set(_core_dir  "${DJINTERP_SRC_ROOT}/djinterp/cpp/modules/db")
+set(_c_dir     "${DJINTERP_SRC_ROOT}/djinterp/modules/db/c")
+set(_core_dir  "${DJINTERP_SRC_ROOT}/djinterp/modules/db/cpp")
 set(_core_test "${DJINTERP_TESTS_ROOT}/unintegrated/cpp/db/sqlite")
 
 file(GLOB _layer CONFIGURE_DEPENDS "${_c_dir}/sqlite/sqlite_*.c")

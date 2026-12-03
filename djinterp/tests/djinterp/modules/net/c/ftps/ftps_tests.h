@@ -6,7 +6,7 @@
 * into the suite it is given, a test of its own per scenario.
 *
 *
-* path:      /tests/djinterp/c/modules/net/ftps/ftps_tests.h
+* path:      /tests/djinterp/modules/net/c/ftps/ftps_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
 *                                                            revised: 2026.11.20
@@ -28,7 +28,7 @@ TABLE OF CONTENTS
 // std
 #include <stdbool.h>  // bool
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 D_EXTERN_C_BEGIN

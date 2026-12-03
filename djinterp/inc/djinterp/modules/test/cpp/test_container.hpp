@@ -57,7 +57,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/test_container.hpp
+* path:      /inc/djinterp/modules/test/cpp/test_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.17
 *                                                            revised: 2026.10.01
@@ -91,10 +91,10 @@ TABLE OF CONTENTS
 #include <type_traits>  // unused here
 #include <utility>      // std::declval
 // djinterp
-#include "../../djinterp.hpp"           // framework root
-#include "../../meta/type_utility.hpp"  // clean_t
-#include "../../meta/type_traits.hpp"   // unused here
-#include "../../meta/trait_detect.hpp"  // D_TYPE_TRAIT_HAS_TYPE
+#include "../../../cpp/djinterp.hpp"    // framework root
+#include "../../../cpp/meta/type_utility.hpp" // clean_t
+#include "../../../cpp/meta/type_traits.hpp" // unused here
+#include "../../../cpp/meta/trait_detect.hpp" // D_TYPE_TRAIT_HAS_TYPE
 #include "./test_common.hpp"            // unused here
 #include "./test_object.hpp"            // is_test_evaluable (folded in from
                                         // test_object_traits; element protocol,

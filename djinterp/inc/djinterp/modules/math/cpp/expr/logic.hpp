@@ -51,7 +51,7 @@
 * is empty below it.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/expr/logic.hpp
+* path:      /inc/djinterp/modules/math/cpp/expr/logic.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
 *                                                            revised: 2026.11.24
@@ -79,7 +79,7 @@ TABLE OF CONTENTS
 #define DJINTERP_MATH_EXPR_LOGIC_HPP 1
 
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
+#include "../../../../cpp/djinterp.hpp" // framework root
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 

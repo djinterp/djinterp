@@ -6,13 +6,13 @@
 * loopback's setup and its teardown.
 *
 *
-* path:      /tests/djinterp/c/modules/net/smtp/smtp_tests.c
+* path:      /tests/djinterp/modules/net/c/smtp/smtp_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.11.19
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
 #include <stdbool.h>  // bool
 

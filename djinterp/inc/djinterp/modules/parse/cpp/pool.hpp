@@ -12,7 +12,7 @@
 * not allocate.
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/pool.hpp
+* path:      /inc/djinterp/modules/parse/cpp/pool.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
 *                                                            revised: 2026.10.02
@@ -30,9 +30,9 @@
 // std
 #include <type_traits>      // std::is_standard_layout
 // djinterp
-#include "../../djinterp.hpp"  // framework root
+#include "../../../cpp/djinterp.hpp" // framework root
 #include "./charset.hpp"    // parse::charset, and NS_PARSE
-#include "../../../c/modules/parse/pool.h"       // the C pool this layer faces
+#include "../c/pool.h"                           // the C pool this layer faces
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t, uint64_t
 

@@ -12,7 +12,7 @@
 * folder it runs in, and in a module the host's).
 *
 *
-* path:      /tests/djinterp/c/modules/wasm/check/libc_transcript.c
+* path:      /tests/djinterp/modules/wasm/c/check/libc_transcript.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
 *                                                            revised: 2026.11.18

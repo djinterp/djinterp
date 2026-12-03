@@ -6,7 +6,7 @@
 * suite and the server suite's https test share it.
 *
 *
-* path:      /tests/djinterp/cpp/modules/net/tls/tls_test_certificate.hpp
+* path:      /tests/djinterp/modules/net/cpp/tls/tls_test_certificate.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
 *                                                            revised: 2026.10.05

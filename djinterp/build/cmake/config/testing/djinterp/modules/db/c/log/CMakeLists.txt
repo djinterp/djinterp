@@ -1,8 +1,8 @@
 # =============================================================================
 # djinterp [test] -
-# build/cmake/config/testing/djinterp/c/modules/db/log/CMakeLists.txt
+# build/cmake/config/testing/djinterp/modules/db/c/log/CMakeLists.txt
 #
-#   Test leaf for db's codes for the log (c/modules/db/db_log.h), in DTest's C
+#   Test leaf for db's codes for the log (modules/db/c/db_log.h), in DTest's C
 # face, a CTest test with its runner in this directory:
 #     - c_db_log_tests: both tables, their registration, and the vendor's
 #       message. It links the log, as a program that logs db's failures
@@ -11,9 +11,9 @@
 # author(s): Samuel 'teer' Neal-Blim                            date: 2026.11.19
 # =============================================================================
 
-set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/c/modules/db")
+set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/modules/db/c")
 set(_c         "${DJINTERP_SRC_ROOT}/djinterp/c")
-set(_dtest     "${DJINTERP_SRC_ROOT}/djinterp/c/modules/test/test_suite.c")
+set(_dtest     "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c")
 
 find_package(Threads REQUIRED)
 

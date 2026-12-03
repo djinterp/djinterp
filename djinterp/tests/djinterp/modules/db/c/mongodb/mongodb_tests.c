@@ -2,7 +2,7 @@
 * djinterp [c][db]                                               mongodb_tests.c
 *
 *   Conformance tests for djinterp's MongoDB convenience layer: every
-* function in c/modules/db/mongodb/mongodb_*.h, its success paths, its
+* function in modules/db/c/mongodb/mongodb_*.h, its success paths, its
 * documented failures and its argument checks, against a live deployment -
 * MongoDB from 4.2, a replica set - through whichever driver it is linked with,
 * 1.21 and later of either line. Where the answer depends on the server or the
@@ -30,13 +30,13 @@
 * runs it across compilers, standards and releases. By hand, from the repo root,
 * at any language level from C99: this file and its runner,
 * mongodb_tests_runner.c in the CMake leaf
-* (build/cmake/config/testing/djinterp/c/modules/db/mongodb/), with DTest's C
-* face (src/djinterp/c/modules/test/test_suite.c), db_*.c and the layer's
-* sources, and -Iinc -Itests/djinterp/c/modules/db/mongodb, against the MongoDB
+* (build/cmake/config/testing/djinterp/modules/db/c/mongodb/), with DTest's C
+* face (src/djinterp/modules/test/c/test_suite.c), db_*.c and the layer's
+* sources, and -Iinc -Itests/djinterp/modules/db/c/mongodb, against the MongoDB
 * C driver and libbson.
 *
 *
-* path:      /tests/djinterp/c/modules/db/mongodb/mongodb_tests.c
+* path:      /tests/djinterp/modules/db/c/mongodb/mongodb_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
 *                                                            revised: 2026.11.27
@@ -71,9 +71,9 @@
 #include "../../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_dup
 #include "../../../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream, d_file_close_stream
 #include "../../../../../../inc/djinterp/c/filesys/file_ops.h"  // d_file_remove
-#include "../../../../../../inc/djinterp/c/modules/db/mongodb/mongodb.h"  // under test
-#include "../../../../../../inc/djinterp/env/db/mongodb/env_mongodb.h"  // mongoc.h
-#include "../../../../../../inc/djinterp/config/c/modules/db/mongodb/cfg_mongodb_connection.h"  // the defaults
+#include "../../../../../../inc/djinterp/modules/db/c/mongodb/mongodb.h"  // under test
+#include "../../../../../../inc/djinterp/modules/db/env/mongodb/env_mongodb.h" // mongoc.h
+#include "../../../../../../inc/djinterp/modules/db/config/c/mongodb/cfg_mongodb_connection.h"  // the defaults
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, INT64_MAX
 
@@ -5330,7 +5330,7 @@ void d_tests_mongodb(
 
     (void)d_test_suite_module(_suite, "mongodb");
     (void)d_test_suite_describe(_suite,
-                                "c/modules/db/mongodb against a MongoDB "
+                                "modules/db/c/mongodb against a MongoDB "
                                 "deployment");
     g_uri        = d_tests_mongodb_setting("DJINTERP_TEST_MONGODB_URI",
                                            &g_copies.uri,

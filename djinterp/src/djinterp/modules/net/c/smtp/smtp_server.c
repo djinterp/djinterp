@@ -14,12 +14,12 @@
 * accepted, as soon as each is decided.
 *
 *
-* path:      /src/djinterp/c/modules/net/smtp/smtp_server.c
+* path:      /src/djinterp/modules/net/c/smtp/smtp_server.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.11.24
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/net/smtp/smtp_server.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp_server.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
@@ -27,12 +27,12 @@
 #include <string.h>   // memchr, memcpy, strcmp, strlen
 // djinterp
 #include "../../../../../../inc/djinterp/c/util/sink_common.h"      // dj_pack_text
-#include "../../../../../../inc/djinterp/c/modules/net/codec/codec_digest.h"  // d_net_wipe
-#include "../../../../../../inc/djinterp/c/modules/net/codec/codec_line.h"    // d_net_line_is_clean
-#include "../../../../../../inc/djinterp/c/modules/net/net_common.h"          // connections
-#include "../../../../../../inc/djinterp/c/modules/net/smtp/smtp_common.h"    // replies
-#include "../../../../../../inc/djinterp/c/modules/net/smtp/smtp_reader.h"    // dj_smtp_reader
-#include "../../../../../../inc/djinterp/c/modules/net/tls/tls.h"             // TLS sessions
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_digest.h"  // d_net_wipe
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_line.h"    // d_net_line_is_clean
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"          // connections
+#include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp_common.h"    // replies
+#include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp_reader.h"    // dj_smtp_reader
+#include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"             // TLS sessions
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
 

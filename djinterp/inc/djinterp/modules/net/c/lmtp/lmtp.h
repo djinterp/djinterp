@@ -11,7 +11,7 @@
 *
 * HOW TO USE
 * ----------
-*     #include "djinterp/c/modules/net/lmtp/lmtp.h"
+*     #include "djinterp/modules/net/c/lmtp/lmtp.h"
 *   then the client, as lmtp_client.h shows, or the server, as
 * lmtp_server.h does.
 *
@@ -29,7 +29,7 @@
 * register).
 *
 *
-* path:      /inc/djinterp/c/modules/net/lmtp/lmtp.h
+* path:      /inc/djinterp/modules/net/c/lmtp/lmtp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
 *                                                            revised: 2026.11.27
@@ -39,8 +39,8 @@
 #define DJINTERP_C_NET_LMTP_H 1
 
 // djinterp
-#include "../../../djinterp.h"                  // framework root
-#include "../../../../env/net/smtp/env_smtp.h"  // D_ENV_SMTP_* detection
+#include "../../../../c/djinterp.h"             // framework root
+#include "../../env/smtp/env_smtp.h"            // D_ENV_SMTP_* detection
 #include "./lmtp_client.h"                     // client sessions
 #include "./lmtp_server.h"                     // server sessions
 

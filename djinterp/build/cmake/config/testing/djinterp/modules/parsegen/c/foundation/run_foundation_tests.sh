@@ -33,7 +33,7 @@
 #   exit:   0 when every run passed, with its expected count where one is
 #           expected; 1 when one did not; 2 when no run could be made
 #
-# path:      /build/cmake/config/testing/djinterp/c/modules/parsegen/foundation/run_foundation_tests.sh
+# path:      /build/cmake/config/testing/djinterp/modules/parsegen/c/foundation/run_foundation_tests.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
 #                                                            revised: 2026.11.05
@@ -78,19 +78,19 @@ COMMON=( -O1 -Wall -Wextra -pedantic-errors -Werror=undef
          -I"${ROOT}/inc" )
 
 # re_std's one C source is what the fixed-width integer header declares
-C_SOURCES=( "${ROOT}"/src/djinterp/c/modules/parse/*.c
-            "${ROOT}"/src/djinterp/c/modules/parsegen/*.c
+C_SOURCES=( "${ROOT}"/src/djinterp/modules/parse/c/*.c
+            "${ROOT}"/src/djinterp/modules/parsegen/c/*.c
             "${ROOT}/src/re_std/c/cstdint/dstdint.c" )
 
-CXX_SUITES=( "${ROOT}/tests/djinterp/cpp/modules/parse/parse_substrate_tests.cpp"
-             "${ROOT}/tests/djinterp/cpp/modules/parse/parse_program_tests.cpp"
-             "${ROOT}/tests/djinterp/cpp/modules/parsegen/parsegen_registry_tests.cpp"
-             "${ROOT}/tests/djinterp/cpp/modules/parsegen/parsegen_grammar_tests.cpp"
-             "${ROOT}/tests/djinterp/cpp/modules/parsegen/parsegen_analysis_tests.cpp"
+CXX_SUITES=( "${ROOT}/tests/djinterp/modules/parse/cpp/parse_substrate_tests.cpp"
+             "${ROOT}/tests/djinterp/modules/parse/cpp/parse_program_tests.cpp"
+             "${ROOT}/tests/djinterp/modules/parsegen/cpp/parsegen_registry_tests.cpp"
+             "${ROOT}/tests/djinterp/modules/parsegen/cpp/parsegen_grammar_tests.cpp"
+             "${ROOT}/tests/djinterp/modules/parsegen/cpp/parsegen_analysis_tests.cpp"
              "${HERE}/foundation_tests_runner.cpp" )
 
-C_SUITES=( "${ROOT}/tests/djinterp/c/modules/parse/parse_c_tests.c"
-           "${ROOT}/tests/djinterp/c/modules/parsegen/parsegen_c_tests.c"
+C_SUITES=( "${ROOT}/tests/djinterp/modules/parse/c/parse_c_tests.c"
+           "${ROOT}/tests/djinterp/modules/parsegen/c/parsegen_c_tests.c"
            "${HERE}/foundation_c_tests_runner.c" )
 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/djinterp-foundation.XXXXXX")"

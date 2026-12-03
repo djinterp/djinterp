@@ -16,7 +16,7 @@
 * PostgreSQL 12, is not a default and is left out.
 *
 *
-* path:      /src/djinterp/c/modules/db/postgres/postgres_schema.c
+* path:      /src/djinterp/modules/db/c/postgres/postgres_schema.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.21
@@ -26,14 +26,14 @@
 // cfg_postgres_common.h has env include libpq-fe.h; it precedes every include.
 #define D_INTERNAL_POSTGRES_SOURCE 1
 
-#include "../../../../../../inc/djinterp/c/modules/db/postgres/postgres_schema.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/db/c/postgres/postgres_schema.h"  // corresponding header
 // std
 #include <stddef.h>  // size_t, NULL
 #include <stdlib.h>  // free
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/db/db_common.h"  // dj_db_column, flags
+#include "../../../../../../inc/djinterp/modules/db/c/db_common.h"  // dj_db_column, flags
 #include "../db_internal.h"  // buffers, builders, formatting, numbers
-#include "../../../../../../inc/djinterp/config/c/modules/db/postgres/cfg_postgres_common.h"  // D_INTERNAL_POSTGRES
+#include "../../../../../../inc/djinterp/modules/db/config/c/postgres/cfg_postgres_common.h"  // D_INTERNAL_POSTGRES
 #include "./postgres_internal.h"  // libpq-fe.h, the floor, the plumbing
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // INT64_MAX, int64_t

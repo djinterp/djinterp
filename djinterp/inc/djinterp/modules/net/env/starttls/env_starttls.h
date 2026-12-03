@@ -21,7 +21,7 @@
 * may be included directly.
 *
 *
-* path:      /inc/djinterp/env/net/starttls/env_starttls.h
+* path:      /inc/djinterp/modules/net/env/starttls/env_starttls.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.13

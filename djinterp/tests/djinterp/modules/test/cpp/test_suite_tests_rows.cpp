@@ -6,7 +6,7 @@
 * fields in the same order.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/test_suite_tests_rows.cpp
+* path:      /tests/djinterp/modules/test/cpp/test_suite_tests_rows.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.15
 *                                                            revised: 2026.11.15
@@ -16,7 +16,7 @@
 // std
 #include <cstring>  // std::strcmp
 // djinterp
-#include "djinterp/cpp/modules/test/test_defaults.hpp"  // test_spec
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // test_spec
 
 
 NS_DJINTERP

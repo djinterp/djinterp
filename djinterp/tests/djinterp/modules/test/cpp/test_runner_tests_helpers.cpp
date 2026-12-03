@@ -10,7 +10,7 @@
 * splitter (trimming, dropped empties, edge cases).
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/test_runner_tests_helpers.cpp
+* path:      /tests/djinterp/modules/test/cpp/test_runner_tests_helpers.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
 *                                                            revised: 2026.09.21

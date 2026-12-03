@@ -39,7 +39,7 @@
 #include <vector>
 // djinterp
 #include "../../../../../../inc/djinterp/cpp/paradigm/adapter/adapter.hpp"                        // the header under test (bare form)
-#include "djinterp/cpp/modules/test/test_defaults.hpp"    // module_spec, run_module (full-from-inc)
+#include "djinterp/modules/test/cpp/test_defaults.hpp"    // module_spec, run_module (full-from-inc)
 
 
 ///////////////////////////////////////////////////////////////////////////////

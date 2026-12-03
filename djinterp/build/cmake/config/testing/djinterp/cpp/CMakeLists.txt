@@ -32,7 +32,7 @@ djinterp_add_test_executable(djinterp_header_tests
     SOURCES
         "${CMAKE_CURRENT_SOURCE_DIR}/djinterp_header_tests_runner.cpp"
         ${_sources}
-        "${DJINTERP_SRC_ROOT}/djinterp/c/modules/test/test_suite.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c"
     INCLUDES
         "${_tests_dir}")
 

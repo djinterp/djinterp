@@ -7,7 +7,7 @@
 * with no recursion; and writes it back as text that reads as the same term.
 * It is generic: it knows no language. The design, and how math, the command
 * language and awk sit on it, is
-* docs/djinterp/c/modules/parse/expr/expression_core_v2.html.
+* docs/djinterp/modules/parse/c/expr/expression_core_v2.html.
 *
 * HOW TO USE
 * ----------
@@ -31,8 +31,8 @@
 * them for a run.
 *
 *
-* path:      /inc/djinterp/c/modules/parse/expr/expr.h
-* link(s):   /docs/djinterp/c/modules/parse/expr/expression_core_v2.html
+* path:      /inc/djinterp/modules/parse/c/expr/expr.h
+* link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
 *                                                            revised: 2026.11.27
 *******************************************************************************/

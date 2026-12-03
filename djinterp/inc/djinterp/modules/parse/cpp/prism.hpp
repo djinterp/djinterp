@@ -43,7 +43,7 @@
 *   V.    round-trip law helpers     compile- and run-time checks
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/prism.hpp
+* path:      /inc/djinterp/modules/parse/cpp/prism.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
 *                                                            revised: 2026.10.01
@@ -65,10 +65,10 @@
 #include <type_traits>
 #include <utility>
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../meta/type_utility.hpp"  // void_t
-#include "../../functional/profunctor.hpp"
-#include "../../functional/recursion.hpp"
+#include "../../../cpp/djinterp.hpp"
+#include "../../../cpp/meta/type_utility.hpp" // void_t
+#include "../../../cpp/functional/profunctor.hpp"
+#include "../../../cpp/functional/recursion.hpp"
 #include "./parse.hpp"
 #include "./parser/parser.hpp"
 

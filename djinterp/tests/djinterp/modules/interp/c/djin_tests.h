@@ -8,7 +8,7 @@
 * sees another's djins.
 *
 *
-* path:      /tests/djinterp/c/modules/interp/djin_tests.h
+* path:      /tests/djinterp/modules/interp/c/djin_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
 *                                                            revised: 2026.11.11
@@ -19,8 +19,8 @@
 
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"                // framework root
-#include "../../../../../inc/djinterp/c/modules/interp/djin.h"     // under test
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h" // DTest's C face
+#include "../../../../../inc/djinterp/modules/interp/c/djin.h"     // under test
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h" // DTest's C face
 
 
 /******************************************************************************

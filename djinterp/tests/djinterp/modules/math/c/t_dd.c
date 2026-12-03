@@ -26,10 +26,10 @@
 *
 *   Build (from the repo root), at any language level from C99:
 *     cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic-errors -Iinc             \
-*        tests/djinterp/c/modules/math/t_dd.c -o t_dd -lm
+*        tests/djinterp/modules/math/c/t_dd.c -o t_dd -lm
 *
 *
-* path:      /tests/djinterp/c/modules/math/t_dd.c
+* path:      /tests/djinterp/modules/math/c/t_dd.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
 *                                                            revised: 2026.11.16
@@ -39,8 +39,8 @@
 #include <math.h>    // frexp, ldexp, ldexpl, floor
 #include <stdio.h>   // printf
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/math/dd.h"         // unit under test
-#include "../../../../../inc/djinterp/c/modules/math/self_test.h"  // d_math_formulas_fuse
+#include "../../../../../inc/djinterp/modules/math/c/dd.h"         // unit under test
+#include "../../../../../inc/djinterp/modules/math/c/self_test.h"  // d_math_formulas_fuse
 // tests: 768 bits, room for a product of pairs shifted by 2^146
 #define D_TESTS_EXACT_LIMBS  48
 #include "./math_tests_exact.h"   // dj_tests_big, d_tests_big_*

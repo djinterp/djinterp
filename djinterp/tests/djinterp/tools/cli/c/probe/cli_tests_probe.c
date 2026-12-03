@@ -57,9 +57,9 @@
 // std
 #include <stdbool.h>  // bool
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_command.h"  // commands
-#include "../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_option.h"  // options
-#include "../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_parser.h"  // the parser
+#include "../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // commands
+#include "../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // options
+#include "../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // the parser
 #include "../../../../../../inc/djinterp/tools/cli/c/cli_program.h"  // the program
 
 /**

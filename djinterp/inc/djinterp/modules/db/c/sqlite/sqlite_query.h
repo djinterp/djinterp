@@ -50,7 +50,7 @@
 * the affinity rules.
 *
 *
-* path:      /inc/djinterp/c/modules/db/sqlite/sqlite_query.h
+* path:      /inc/djinterp/modules/db/c/sqlite/sqlite_query.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.23
@@ -72,7 +72,7 @@ TABLE OF CONTENTS
 #define DJINTERP_C_DB_SQLITE_SQLITE_QUERY_H 1
 
 // djinterp
-#include "../../../djinterp.h"   // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "./sqlite_common.h"  // sqlite3, the layer's results
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: this header's

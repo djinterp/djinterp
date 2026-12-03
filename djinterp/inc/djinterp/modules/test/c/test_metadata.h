@@ -85,11 +85,11 @@
 * CONFIGURATION
 * -------------
 *   Set before dconfig.h is included, or with -D; each defaults in
-* config/c/modules/test/cfg_test_metadata.h: D_CFG_TEST_METADATA,
+* modules/test/config/c/cfg_test_metadata.h: D_CFG_TEST_METADATA,
 * D_CFG_TEST_METADATA_REPLACE, D_CFG_TEST_METADATA_MAX, D_CFG_TEST_KEY_ID_TYPE.
 *
 *
-* path:      /inc/djinterp/c/modules/test/test_metadata.h
+* path:      /inc/djinterp/modules/test/c/test_metadata.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.10
 *                                                            revised: 2026.09.20
@@ -114,8 +114,8 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t, offsetof
 #include <stdint.h>  // unused here
 // djinterp
-#include "../../djinterp.h"          // framework root
-#include "../../../config/c/modules/test/cfg_test_metadata.h"  // D_CFG/D_INTERNAL_TEST_METADATA_*
+#include "../../../c/djinterp.h"     // framework root
+#include "../config/c/cfg_test_metadata.h"                     // D_CFG/D_INTERNAL_TEST_METADATA_*
 #include "./test_object.h"           // enum dj_test_object_result
 
 

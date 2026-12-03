@@ -53,7 +53,7 @@
 * register).
 *
 *
-* path:      /inc/djinterp/c/modules/net/ftps/ftps.h
+* path:      /inc/djinterp/modules/net/c/ftps/ftps.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
 *                                                            revised: 2026.11.20
@@ -76,8 +76,8 @@ TABLE OF CONTENTS
 #define DJINTERP_C_NET_FTPS_H 1
 
 // djinterp
-#include "../../../djinterp.h"  // framework root
-#include "../../../../config/c/modules/net/cfg_net.h"  // D_INTERNAL_NET_*
+#include "../../../../c/djinterp.h" // framework root
+#include "../../config/c/cfg_net.h"                    // D_INTERNAL_NET_*
 #include "../ftp/ftp_client.h"   // dj_ftp_client
 #include "../ftp/ftp_options.h"  // dj_ftp_options
 #include "../net_common.h"       // D_INTERNAL_NET_HAS_INT64

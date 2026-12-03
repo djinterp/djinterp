@@ -18,7 +18,7 @@
 * keeps a void*.
 *
 *
-* path:      /inc/djinterp/cpp/modules/db/database_connection_template.hpp
+* path:      /inc/djinterp/modules/db/cpp/database_connection_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
 *                                                            revised: 2026.10.28
@@ -56,7 +56,7 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // djinterp
-#include "../../djinterp.hpp"  // framework root
+#include "../../../cpp/djinterp.hpp" // framework root
 #include "./database.hpp"      // vendor_traits, connection, connection_config
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t

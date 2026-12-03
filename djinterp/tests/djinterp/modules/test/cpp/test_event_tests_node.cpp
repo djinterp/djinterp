@@ -18,7 +18,7 @@
 *       all, which is the strongest form of the claim.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/test_event_tests_node.cpp
+* path:      /tests/djinterp/modules/test/cpp/test_event_tests_node.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
 *                                                            revised: 2026.09.21

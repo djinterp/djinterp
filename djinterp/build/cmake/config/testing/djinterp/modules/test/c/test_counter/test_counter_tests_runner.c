@@ -5,7 +5,7 @@
 * own.
 *
 *
-* path:      /build/cmake/config/testing/djinterp/c/modules/test/test_counter/test_counter_tests_runner.c
+* path:      /build/cmake/config/testing/djinterp/modules/test/c/test_counter/test_counter_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
 *                                                            revised: 2026.11.11

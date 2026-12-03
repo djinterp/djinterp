@@ -82,10 +82,10 @@
 *
 *   Build (from the repo root), at any language level from C99:
 *     cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic-errors -Iinc             \
-*        tests/djinterp/c/modules/math/t_exponential.c -o t_exponential -lm
+*        tests/djinterp/modules/math/c/t_exponential.c -o t_exponential -lm
 *
 *
-* path:      /tests/djinterp/c/modules/math/t_exponential.c
+* path:      /tests/djinterp/modules/math/c/t_exponential.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.08
 *                                                            revised: 2026.11.29
@@ -96,9 +96,9 @@
 #include <stdio.h>   // printf
 #include <string.h>  // memcpy, strcmp
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/math/decimal.h"      // d_math_decimal_to_f
-#include "../../../../../inc/djinterp/c/modules/math/exponential.h"  // unit under test
-#include "../../../../../inc/djinterp/c/modules/math/self_test.h"    // d_math_self_test
+#include "../../../../../inc/djinterp/modules/math/c/decimal.h"      // d_math_decimal_to_f
+#include "../../../../../inc/djinterp/modules/math/c/exponential.h"  // unit under test
+#include "../../../../../inc/djinterp/modules/math/c/self_test.h"    // d_math_self_test
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 // tests

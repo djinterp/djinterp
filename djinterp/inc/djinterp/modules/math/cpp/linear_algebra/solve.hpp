@@ -69,7 +69,7 @@
 * steps are D_CFG_MATH_MATRIX_REFINE_STEPS (cfg_mat.h).
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/linear_algebra/solve.hpp
+* path:      /inc/djinterp/modules/math/cpp/linear_algebra/solve.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
 *                                                            revised: 2026.11.28
@@ -92,8 +92,8 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>                                // std::size_t
 // djinterp
-#include "../../../djinterp.hpp"                  // framework root
-#include "../../../../c/modules/math/decomp.h"    // the C core: d_decomp_*
+#include "../../../../cpp/djinterp.hpp"           // framework root
+#include "../../c/decomp.h"                       // the C core: d_decomp_*
 #include "./decomposition.hpp"                    // lu, qr, cholesky
 #include "./linalg_common.hpp"                    // linalg_family_of
 #include "./matrix.hpp"                           // matrix

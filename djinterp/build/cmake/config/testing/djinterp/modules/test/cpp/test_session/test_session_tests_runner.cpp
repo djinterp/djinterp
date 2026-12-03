@@ -7,7 +7,7 @@
 * main() only configures options and hands session_spec() to run_module - all
 * templating lives in test_defaults.hpp.
 *
-* path:      /build/cmake/config/testing/djinterp/cpp/modules/test/test_session/test_session_tests_runner.cpp
+* path:      /build/cmake/config/testing/djinterp/modules/test/cpp/test_session/test_session_tests_runner.cpp
 * author(s): djinterp test-suite
 ******************************************************************************/
 

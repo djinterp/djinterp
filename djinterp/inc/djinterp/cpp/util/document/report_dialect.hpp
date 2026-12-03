@@ -385,7 +385,7 @@ D_NODISCARD inline DLayoutSignature<DReportOp> make_report_signature()
 ///             V.    DEMO  (moved)                                         ///
 ///////////////////////////////////////////////////////////////////////////////
 //   demo_render() - assemble a document with the combinators above and render
-// it to plain text - moved to /inc/djinterp/cpp/modules/test/output/test_layout_suite.hpp.
+// it to plain text - moved to /inc/djinterp/modules/test/cpp/output/test_layout_suite.hpp.
 // It is a worked example AND an end-to-end check of the four interpreter
 // passes; as a test it is run, as a header function it was only compiled.
 

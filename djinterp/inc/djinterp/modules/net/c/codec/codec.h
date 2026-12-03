@@ -22,7 +22,7 @@
 * net_common.h, so the headers serve C++ translation units too.
 *
 *
-* path:      /inc/djinterp/c/modules/net/codec/codec.h
+* path:      /inc/djinterp/modules/net/c/codec/codec.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.16

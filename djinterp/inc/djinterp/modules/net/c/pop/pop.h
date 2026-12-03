@@ -30,7 +30,7 @@
 * (decision 101 of the register).
 *
 *
-* path:      /inc/djinterp/c/modules/net/pop/pop.h
+* path:      /inc/djinterp/modules/net/c/pop/pop.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.25
 *                                                            revised: 2026.10.23
@@ -127,12 +127,12 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>                          // size_t
 // djinterp
-#include "../../../djinterp.h"                // framework root
-#include "../../../util/sink_common.h"        // dj_pack_text, dj_pack_sink
-#include "../../../../config/c/modules/net/pop/cfg_pop.h"    // D_INTERNAL_POP_*
+#include "../../../../c/djinterp.h"           // framework root
+#include "../../../../c/util/sink_common.h"   // dj_pack_text, dj_pack_sink
+#include "../../config/c/pop/cfg_pop.h"                      // D_INTERNAL_POP_*
 #include "../codec/codec_line.h"             // dj_net_line_buffer
 #include "../net_common.h"                   // dj_net_connection, dj_net_error
-#include "../../../../config/c/modules/net/cfg_net.h"        // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "../../config/c/cfg_net.h"                          // D_INTERNAL_NET_REQUIRE_BACKENDS
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint8_t, uint32_t,
                                               // uint64_t

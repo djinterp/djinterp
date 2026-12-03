@@ -6,7 +6,7 @@
 * ends a run that hangs.
 *
 *
-* path:      /tests/djinterp/c/modules/net/starttls/starttls_tests.c
+* path:      /tests/djinterp/modules/net/c/starttls/starttls_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
 *                                                            revised: 2026.11.20
@@ -18,7 +18,7 @@
 #endif  // _POSIX_C_SOURCE
 
 #include "./starttls_tests.h"  // the suite
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // posix
 #include <unistd.h>  // alarm
 

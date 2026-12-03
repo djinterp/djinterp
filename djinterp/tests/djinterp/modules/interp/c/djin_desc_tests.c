@@ -10,7 +10,7 @@
 * take this file.
 *
 *
-* path:      /tests/djinterp/c/modules/interp/djin_desc_tests.c
+* path:      /tests/djinterp/modules/interp/c/djin_desc_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
 *                                                            revised: 2026.11.19
@@ -21,8 +21,8 @@
 #include <string.h>  // strcmp, strlen, strncmp, strstr
 // djinterp
 #include "../../../../../inc/djinterp/c/desc/desc_machines.h"  // JSON
-#include "../../../../../inc/djinterp/c/modules/interp/djin_desc.h"  // under test
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../inc/djinterp/modules/interp/c/djin_desc.h"  // under test
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 #include "../../../../../inc/djinterp/tools/cli/c/cli_settings.h"  // a frame
 
 

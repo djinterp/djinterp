@@ -5,12 +5,12 @@
 * test_counter.h, and a test counter's binding is counter_event.h's.
 *
 *
-* path:      /src/djinterp/c/modules/test/test_counter_event.c
+* path:      /src/djinterp/modules/test/c/test_counter_event.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
 *                                                            revised: 2026.11.24
 *******************************************************************************/
-#include "../../../../../inc/djinterp/c/modules/test/test_counter_event.h"  // corresponding header
+#include "../../../../../inc/djinterp/modules/test/c/test_counter_event.h"  // corresponding header
 
 
 /*

@@ -11,12 +11,12 @@
 * cannot act on.
 *
 *
-* path:      /src/djinterp/cpp/modules/parsegen/vparse/lr.cpp
+* path:      /src/djinterp/modules/parsegen/cpp/vparse/lr.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
 *                                                            revised: 2026.10.01
 *******************************************************************************/
-#include "djinterp/cpp/modules/parsegen/vparse/lr.hpp"  // corresponding header
+#include "djinterp/modules/parsegen/cpp/vparse/lr.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
 // std
 #include <cstddef>                          // std::size_t

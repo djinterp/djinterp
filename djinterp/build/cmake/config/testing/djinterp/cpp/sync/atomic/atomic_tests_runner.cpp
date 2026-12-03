@@ -1,6 +1,6 @@
 // djinterp
 #include "atomic_tests.hpp"                                // the suite decls
-#include <djinterp/cpp/modules/test/output/test_report_runner.hpp>     // report_builder + model
+#include <djinterp/modules/test/cpp/output/test_report_runner.hpp>     // report_builder + model
 
 
 // D_AT_RUN

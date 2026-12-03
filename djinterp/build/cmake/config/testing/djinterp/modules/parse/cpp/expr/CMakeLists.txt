@@ -1,9 +1,9 @@
 #*******************************************************************************
 # djinterp [parse]                                                CMakeLists.txt
 #
-# Test leaf for expression core v2's C++ face (cpp/modules/parse/expr/).
+# Test leaf for expression core v2's C++ face (modules/parse/cpp/expr/).
 #   Builds the suite in DTest 2.0's C face: the runner in this directory and
-# the section translation units of tests/djinterp/cpp/modules/parse/expr/
+# the section translation units of tests/djinterp/modules/parse/cpp/expr/
 # (expr_face_tests_*.cpp), as C++, once per C++ level from C++98 up, over
 # one C99 build of what they stand on: expression core v2, the two parse
 # units under it, and DTest's one source, test_suite.c, in testing mode. Each
@@ -28,8 +28,8 @@
 #                                                has them
 #
 #
-# path:      /build/cmake/config/testing/djinterp/cpp/modules/parse/expr/CMakeLists.txt
-# link(s):   /docs/djinterp/c/modules/parse/expr/expression_core_v2.html
+# path:      /build/cmake/config/testing/djinterp/modules/parse/cpp/expr/CMakeLists.txt
+# link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
 #                                                            revised: 2026.11.23
 #*******************************************************************************
@@ -70,8 +70,8 @@ option(DJINTERP_PARSE_EXPR_FACE_STRICT
        "Build with the ladder's diagnostics as errors, where there are any"
        ON)
 
-set(_parse "${_root}/src/djinterp/c/modules/parse")
-set(_tests "${_root}/tests/djinterp/cpp/modules/parse/expr")
+set(_parse "${_root}/src/djinterp/modules/parse/c")
+set(_tests "${_root}/tests/djinterp/modules/parse/cpp/expr")
 file(GLOB _core CONFIGURE_DEPENDS "${_parse}/expr/*.c")
 file(GLOB _sections CONFIGURE_DEPENDS "${_tests}/expr_face_tests_*.cpp")
 
@@ -92,7 +92,7 @@ add_library(${_c_target} OBJECT
     "${_root}/src/djinterp/c/text/ostream_format.c"
     "${_root}/src/djinterp/c/memory/mem_source.c"
     "${_root}/src/djinterp/c/memory/mem_common.c"
-    "${_root}/src/djinterp/c/modules/test/test_suite.c")
+    "${_root}/src/djinterp/modules/test/c/test_suite.c")
 set_target_properties(${_c_target} PROPERTIES
     C_STANDARD          99
     C_STANDARD_REQUIRED ON

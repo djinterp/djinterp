@@ -7,20 +7,20 @@
 * prefixes of its own continuation lines, and chunks may split anywhere.
 *
 *
-* path:      /src/djinterp/c/modules/net/ftp/ftp_reply.c
+* path:      /src/djinterp/modules/net/c/ftp/ftp_reply.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.12
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_reply.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_reply.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t, NULL
 #include <string.h>   // memcmp, memcpy, memset, strlen
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"             // framework root
-#include "../../../../../../inc/djinterp/c/modules/net/net_common.h"  // d_net_ascii_is_digit
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_common.h"     // dj_ftp_error
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_is_digit
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"     // dj_ftp_error
 #include "./ftp_internal.h"                                  // shared helpers
 
 

@@ -12,7 +12,7 @@
 * for the same reason `instr` is: a registry is an array of them.
 *
 *
-* path:      /inc/djinterp/cpp/modules/parsegen/registry.hpp
+* path:      /inc/djinterp/modules/parsegen/cpp/registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
 *                                                            revised: 2026.10.02
@@ -31,9 +31,9 @@
 #include <cstddef>                  // std::size_t
 #include <type_traits>              // std::is_standard_layout
 // djinterp
-#include "../parse/diagnostic.hpp"  // parse::diagnostics
+#include "../../parse/cpp/diagnostic.hpp" // parse::diagnostics
 #include "./parsegen.hpp"           // framework root, NS_PARSEGEN
-#include "../../../c/modules/parsegen/registry.h"           // the C registry this layer faces
+#include "../c/registry.h"                                  // the C registry this layer faces
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t, uint32_t
 

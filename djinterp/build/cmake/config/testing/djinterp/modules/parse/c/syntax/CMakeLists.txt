@@ -1,9 +1,9 @@
 #*******************************************************************************
 # djinterp [parse]                                                CMakeLists.txt
 #
-# Test leaf for the syntax items (c/modules/parse/syntax/).
+# Test leaf for the syntax items (modules/parse/c/syntax/).
 #   Builds the suite in DTest 2.0's C face: the runner in this directory, the
-# section translation units of tests/djinterp/c/modules/parse/syntax/
+# section translation units of tests/djinterp/modules/parse/c/syntax/
 # (syntax_tests_*.c), the syntax units, the C and C++ lexers and the units
 # they stand on, and DTest's C face, in testing mode, once
 # per C level from the C floor (C99) up, and runs each as a test. The runner
@@ -26,7 +26,7 @@
 #                                           them
 #
 #
-# path:      /build/cmake/config/testing/djinterp/c/modules/parse/syntax/CMakeLists.txt
+# path:      /build/cmake/config/testing/djinterp/modules/parse/c/syntax/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
 #                                                            revised: 2026.11.23
@@ -68,8 +68,8 @@ option(DJINTERP_PARSE_SYNTAX_STRICT
        "Build with the ladder's diagnostics as errors, where there are any"
        ON)
 
-set(_parse "${_root}/src/djinterp/c/modules/parse")
-set(_tests "${_root}/tests/djinterp/c/modules/parse/syntax")
+set(_parse "${_root}/src/djinterp/modules/parse/c")
+set(_tests "${_root}/tests/djinterp/modules/parse/c/syntax")
 file(GLOB _lex CONFIGURE_DEPENDS "${_parse}/lex/*.c")
 file(GLOB _syntax CONFIGURE_DEPENDS "${_parse}/syntax/*.c")
 file(GLOB _sections CONFIGURE_DEPENDS "${_tests}/syntax_tests_*.c")
@@ -78,7 +78,7 @@ file(GLOB _sections CONFIGURE_DEPENDS "${_tests}/syntax_tests_*.c")
 if(TARGET djinterp_c_test)
     set(_dtest "")
 else()
-    set(_dtest "${_root}/src/djinterp/c/modules/test/test_suite.c")
+    set(_dtest "${_root}/src/djinterp/modules/test/c/test_suite.c")
 endif()
 
 set(_sources

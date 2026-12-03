@@ -349,7 +349,7 @@ asked</td>
 <td>the table above: roles by position, calls, indexing, transpose and
 factorial, bars, matrix literals with rows, chains, implied
 multiplication, errors at characters, a depth guard</td>
-<td><code>cpp/modules/math/expr/parse.hpp</code>; S190, S196, S201,
+<td><code>modules/math/cpp/expr/parse.hpp</code>; S190, S196, S201,
 S207, S209, S213 to S215, S243, S250, S252</td>
 </tr>
 <tr class="even">
@@ -404,7 +404,7 @@ pattern; nothing printed by the core</td>
 table of operators and roles, a token source, and, where it needs one, a
 hook; the core parses, reports, folds and renders.</p>
 <h2 id="2-what-v1-cannot-do">2. What v1 cannot do</h2>
-<p>v1 is <code>cpp/modules/parse/expression/</code>: a term
+<p>v1 is <code>modules/parse/cpp/expression/</code>: a term
 (<code>expression&lt;OpId, Atom&gt;</code>, the fixed point of one
 functor, over <code>shared_ptr</code>), its folds (<code>cata</code>), a
 renderer, a compile-time mirror, and a precedence climber
@@ -439,15 +439,15 @@ core and no C++98 face, so the parity law has nothing to test.</li>
 <p>v1's term and folds are good and stay (section 15). What v2 replaces
 is the climber, and it adds the C core.</p>
 <h2 id="3-the-shape">3. The shape</h2>
-<pre><code>  C99 core       c/modules/parse/expr/          terms, signatures, parse,
+<pre><code>  C99 core       modules/parse/c/expr/          terms, signatures, parse,
                                                 diagnostics, folds, walks,
                                                 rendering, a default scanner
      |
-  C++98 face     cpp/modules/parse/expr/        classes over the C core,
+  C++98 face     modules/parse/cpp/expr/        classes over the C core,
                                                 nothing computed twice;
                                                 the levels&#39; extras above 98
      |
-  C++11 bridge   cpp/modules/parse/expr/        a v2 term to v1&#39;s
+  C++11 bridge   modules/parse/cpp/expr/        a v2 term to v1&#39;s
                  bridge.hpp                     expression&lt;OpId, Atom&gt; and
                                                 back, so v1&#39;s folds keep
                                                 working</code></pre>
@@ -1761,7 +1761,7 @@ lead it. Each of the face's classes that is its C structure
 <code>DRenderOptions</code>) is asserted to add nothing to it.</p>
 <h2 id="13-the-c98-face">13. The C++98 face</h2>
 <p><code>djinterp::parse::expr</code>
-(<code>inc/djinterp/cpp/modules/parse/expr/</code>, built 11-12), at
+(<code>inc/djinterp/modules/parse/cpp/expr/</code>, built 11-12), at
 every level from ISO strict C++98 to C++26. Each class holds its C
 structure and calls the C functions, so nothing is computed twice and
 the parity tests compare like with like. The names are the C++ style
@@ -1871,8 +1871,8 @@ caller's scratch, each fixed-storage form</td>
 </tr>
 <tr class="even">
 <td><code>parse_expr_face</code> (DTest's C face from C++:
-<code>tests/.../cpp/modules/parse/expr/expr_face_tests*</code>, leaf
-<code>build/.../cpp/modules/parse/expr/</code>)</td>
+<code>tests/.../modules/parse/cpp/expr/expr_face_tests*</code>, leaf
+<code>build/.../modules/parse/cpp/expr/</code>)</td>
 <td>ISO strict C++98, C++98 to C++26</td>
 <td>three blocks (F40). <code>face</code>: the face's own rules
 (storage, copies and moves, the builder's refusals, C++ sources, the
@@ -1889,7 +1889,7 @@ parsed by</td>
 </tr>
 <tr class="odd">
 <td><code>parse_settings</code> (DTest's C face:
-<code>tests/.../c/modules/parse/settings/</code>)</td>
+<code>tests/.../modules/parse/c/settings/</code>)</td>
 <td>C99 to C23</td>
 <td>the <code>parse</code> group: the knobs as defaults, each source (a
 file, the environment, the command line), the standing, a forced value
@@ -1913,7 +1913,7 @@ character, but where 7.3's difference is the reason</td>
 <tr class="even">
 <td>the command grammar's</td>
 <td>C++, lane G's, in
-<code>tests/djinterp/cpp/modules/interp/</code></td>
+<code>tests/djinterp/modules/interp/cpp/</code></td>
 <td>the command grammar's examples, on the interpreter's table</td>
 </tr>
 <tr class="odd">
@@ -1932,24 +1932,24 @@ the steps, counted, not timed.</p>
 <h2 id="15-files-names-and-what-happens-to-v1">15. Files, names, and
 what happens to v1</h2>
 <p><strong>C core</strong>,
-<code>inc/djinterp/c/modules/parse/expr/</code> and
-<code>src/djinterp/c/modules/parse/expr/</code>: <code>term.h</code>,
+<code>inc/djinterp/modules/parse/c/expr/</code> and
+<code>src/djinterp/modules/parse/c/expr/</code>: <code>term.h</code>,
 <code>signature.h</code>, <code>parse.h</code>, <code>fold.h</code>,
 <code>render.h</code>, <code>scan.h</code>, and <code>expr.h</code>, the
 umbrella; the sources share one header of their own,
 <code>expr_internal.h</code>, which holds the decision the parser and
 the renderer both make. <strong>Settings</strong>,
-<code>inc/djinterp/c/modules/parse/settings.h</code> and
-<code>src/djinterp/c/modules/parse/settings.c</code>, beside the core,
+<code>inc/djinterp/modules/parse/c/settings.h</code> and
+<code>src/djinterp/modules/parse/c/settings.c</code>, beside the core,
 not in it. <strong>C++ face</strong>,
-<code>inc/djinterp/cpp/modules/parse/expr/</code>: the same stems in
+<code>inc/djinterp/modules/parse/cpp/expr/</code>: the same stems in
 <code>.hpp</code>, and <code>bridge.hpp</code>, which the umbrella
 leaves out, being C++11's. <strong>Config</strong>: the knobs join
 <code>cfg_parse.h</code>, one file for the subframework as the config
 readme asks. <strong>Tests</strong>:
-<code>tests/djinterp/c/modules/parse/expr/</code>,
+<code>tests/djinterp/modules/parse/c/expr/</code>,
 <code>.../parse/settings/</code> and
-<code>tests/djinterp/cpp/modules/parse/expr/</code>, each with its leaf
+<code>tests/djinterp/modules/parse/cpp/expr/</code>, each with its leaf
 at the same path under <code>build/cmake/config/testing/</code>.</p>
 <p><strong>Names</strong>: functions <code>d_parse_expr_*</code>, types
 <code>dj_parse_expr_*</code>, macros <code>D_PARSE_EXPR_*</code>, the
@@ -1972,16 +1972,16 @@ preview in 0.8; reached from v2 by the bridge.</li>
 <li><code>expression_parse.hpp</code>, the climber: deprecated in 0.8
 (its banner says so, and points at v2); retired when math has moved, in
 0.9 at the latest.</li>
-<li><code>cpp/modules/parse/expression_ops.hpp</code>,
+<li><code>modules/parse/cpp/expression_ops.hpp</code>,
 <code>expression_parse.hpp</code>, <code>expression_render.hpp</code>
 and <code>expression_static.hpp</code>, one directory up: stale copies
 of 09.21 that include <code>../math/expression.hpp</code>, which does
 not exist, and fail at every level; nothing includes them. Retired.</li>
 <li>Parse's other stale copies retire on 11-13:
-<code>cpp/modules/parse/vparse/</code> (17 files,
+<code>modules/parse/cpp/vparse/</code> (17 files,
 <code>parsegen/vparse/</code> from before the restructure),
-<code>cpp/modules/parsegen/peg.cpp</code>, which included it, and
-<code>cpp/modules/parse/parsers/cpp/c.hpp</code>, an older copy of
+<code>modules/parsegen/cpp/peg.cpp</code>, which included it, and
+<code>modules/parse/cpp/parsers/cpp/c.hpp</code>, an older copy of
 <code>parsers/c/c.hpp</code>. Nothing builds or includes any of
 them.</li>
 </ul>
@@ -2025,8 +2025,8 @@ the lexer reports into it too)</td>
 </tr>
 <tr class="odd">
 <td>an older vparse</td>
-<td><code>cpp/modules/parse/vparse/</code> and its sources</td>
-<td><code>cpp/modules/parsegen/vparse/</code>, the consolidated one</td>
+<td><code>modules/parse/cpp/vparse/</code> and its sources</td>
+<td><code>modules/parsegen/cpp/vparse/</code>, the consolidated one</td>
 </tr>
 </tbody>
 </table>
@@ -2282,7 +2282,7 @@ their own parser in 0.8 and 0.9.</p>
 column, which the interpreter gets from
 <code>d_parse_expr_locate</code>; a command's arguments are leaves of
 its node. The command language's table and its suite live in the
-interpreter's module (<code>tests/djinterp/cpp/modules/interp/</code>),
+interpreter's module (<code>tests/djinterp/modules/interp/cpp/</code>),
 the table being the interpreter's; this suite keeps its own CLI-like
 cases.</p>
 <h3 id="173-lane-h-dawk">17.3 Lane H: dawk</h3>
@@ -2708,7 +2708,7 @@ renderer share</td>
 three rows, register, unregister, the reader</td>
 </tr>
 <tr class="odd">
-<td><code>inc/djinterp/cpp/modules/parse/expr/*.hpp</code></td>
+<td><code>inc/djinterp/modules/parse/cpp/expr/*.hpp</code></td>
 <td>the C++98 face of section 13: <code>term.hpp</code>,
 <code>signature.hpp</code>, <code>parse.hpp</code>,
 <code>fold.hpp</code>, <code>render.hpp</code>, <code>scan.hpp</code>,
@@ -2738,14 +2738,14 @@ expression suite's</td>
 to F24) and the allocation sites' refusals</td>
 </tr>
 <tr class="odd">
-<td><code>tests/.../c/modules/parse/settings/settings_tests*</code>, its
+<td><code>tests/.../modules/parse/c/settings/settings_tests*</code>, its
 leaf</td>
 <td><code>parse_settings</code>: two blocks, seven tests (section
 14)</td>
 </tr>
 <tr class="even">
-<td><code>tests/.../cpp/modules/parse/expr/expr_face_tests*</code>, leaf
-<code>build/.../cpp/modules/parse/expr/</code></td>
+<td><code>tests/.../modules/parse/cpp/expr/expr_face_tests*</code>, leaf
+<code>build/.../modules/parse/cpp/expr/</code></td>
 <td><code>parse_expr_face</code>: three blocks, nineteen tests (section
 14), at ISO strict C++98 and C++98 to C++26</td>
 </tr>

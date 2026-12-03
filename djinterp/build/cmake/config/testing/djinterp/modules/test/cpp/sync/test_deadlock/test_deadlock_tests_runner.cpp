@@ -3,7 +3,7 @@
 *
 *   Thin runner for the test_deadlock suite: options only, then run_module.
 *
-* path:      /build/cmake/config/testing/djinterp/cpp/modules/test/sync/test_deadlock/test_deadlock_tests_runner.cpp
+* path:      /build/cmake/config/testing/djinterp/modules/test/cpp/sync/test_deadlock/test_deadlock_tests_runner.cpp
 * author(s): Samuel 'teer' Neal-Blim
 ******************************************************************************/
 

@@ -74,8 +74,8 @@ TABLE OF CONTENTS
 #include <stddef.h>   // size_t
 // djinterp
 #include "../../../c/djinterp.h"                           // framework root
-#include "../../../c/modules/parse/cli/arg_parser/arg_command.h"   // dj_arg_command
-#include "../../../c/modules/parse/cli/arg_parser/arg_option.h"    // dj_arg_option
+#include "../../../modules/parse/c/cli/arg_parser/arg_command.h"   // dj_arg_command
+#include "../../../modules/parse/c/cli/arg_parser/arg_option.h"    // dj_arg_option
 #include "./cli_program.h"                                 // dj_cli_program
 
 

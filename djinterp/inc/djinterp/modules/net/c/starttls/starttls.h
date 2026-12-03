@@ -34,7 +34,7 @@
 * buffer, and the engine the caller's context is made with.
 *
 *
-* path:      /inc/djinterp/c/modules/net/starttls/starttls.h
+* path:      /inc/djinterp/modules/net/c/starttls/starttls.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.11.04
@@ -86,8 +86,8 @@ TABLE OF CONTENTS
 #include <stdbool.h>                                  // bool
 #include <stddef.h>                                   // size_t
 // djinterp
-#include "../../../djinterp.h"                         // framework root
-#include "../../../../config/c/modules/net/starttls/cfg_starttls.h"  // D_INTERNAL_STARTTLS_*
+#include "../../../../c/djinterp.h"                    // framework root
+#include "../../config/c/starttls/cfg_starttls.h"                    // D_INTERNAL_STARTTLS_*
 #include "../../../../env/c/env_vendor_attributes.h"       // D_FORMAT_PRINTF
 #include "../codec/codec_line.h"                     // dj_net_line_buffer
 #include "../net_common.h"                           // dj_net_connection

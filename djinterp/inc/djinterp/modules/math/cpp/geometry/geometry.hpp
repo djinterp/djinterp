@@ -51,7 +51,7 @@
 * its banner says.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/geometry/geometry.hpp
+* path:      /inc/djinterp/modules/math/cpp/geometry/geometry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
 *                                                            revised: 2026.11.24

@@ -8,7 +8,7 @@
 * type, as tls.hpp is.
 *
 *
-* path:      /tests/djinterp/cpp/modules/net/tls/tls_tests.hpp
+* path:      /tests/djinterp/modules/net/cpp/tls/tls_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
 *                                                            revised: 2026.10.14
@@ -19,7 +19,7 @@
 
 // djinterp
 #include "../../../../../../inc/djinterp/cpp/djinterp.hpp"     // framework root
-#include "../../../../../../inc/djinterp/cpp/modules/net/tls/tls.hpp"  // the layer under test
+#include "../../../../../../inc/djinterp/modules/net/cpp/tls/tls.hpp"  // the layer under test
 
 
 #if (D_INTERNAL_NET_HAS_INT64 == 1)

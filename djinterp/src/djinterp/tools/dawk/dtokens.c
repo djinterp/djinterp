@@ -23,9 +23,9 @@
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 // djinterp
-#include "../../../../inc/djinterp/c/modules/parse/lang/c/lex_c.h"      // C
-#include "../../../../inc/djinterp/c/modules/parse/lang/cpp/lex_cpp.h"  // C++
-#include "../../../../inc/djinterp/c/modules/parse/lex/lex_scan.h"     // lexer
+#include "../../../../inc/djinterp/modules/parse/c/lang/c/lex_c.h"      // C
+#include "../../../../inc/djinterp/modules/parse/c/lang/cpp/lex_cpp.h"  // C++
+#include "../../../../inc/djinterp/modules/parse/c/lex/lex_scan.h"     // lexer
 #include "../../../../inc/djinterp/tools/dawk/ext/check/dext_cpp.h"     // C++?
 
 

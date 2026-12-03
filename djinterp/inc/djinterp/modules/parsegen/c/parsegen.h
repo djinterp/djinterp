@@ -32,7 +32,7 @@
 *              numbers from).
 *
 *
-* path:      /inc/djinterp/c/modules/parsegen/parsegen.h
+* path:      /inc/djinterp/modules/parsegen/c/parsegen.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.13
 *                                                            revised: 2026.09.19
@@ -55,9 +55,9 @@ TABLE OF CONTENTS
 #define DJINTERP_C_PARSEGEN_H 1
 
 // djinterp
-#include "../../djinterp.h"                    // framework root
-#include "../../../config/c/modules/parsegen/cfg_parsegen.h"  // D_INTERNAL_PARSEGEN_* knobs
-#include "../parse/diagnostic.h"            // D_PARSE_DIAG_DOMAIN_PARSEGEN,
+#include "../../../c/djinterp.h"               // framework root
+#include "../config/c/cfg_parsegen.h"                         // D_INTERNAL_PARSEGEN_* knobs
+#include "../../parse/c/diagnostic.h"       // D_PARSE_DIAG_DOMAIN_PARSEGEN,
                                                  // the base this subsystem
                                                  // numbers its domains from
 

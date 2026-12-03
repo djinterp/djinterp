@@ -17,7 +17,7 @@
 * HTTP will hold a native implementation as well, beside it.
 *
 *
-* path:      /inc/djinterp/c/modules/net/http/http.h
+* path:      /inc/djinterp/modules/net/c/http/http.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.11.24
@@ -101,8 +101,8 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../djinterp.h"          // framework root
-#include "../../../util/sink_common.h"  // dj_pack_text
+#include "../../../../c/djinterp.h"     // framework root
+#include "../../../../c/util/sink_common.h" // dj_pack_text
 #include "../net_common.h"             // dj_net_error
 
 

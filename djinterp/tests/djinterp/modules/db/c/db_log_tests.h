@@ -5,7 +5,7 @@
 * and the vendor's message, in DTest's C face.
 *
 *
-* path:      /tests/djinterp/c/modules/db/db_log_tests.h
+* path:      /tests/djinterp/modules/db/c/db_log_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
 *                                                            revised: 2026.11.19
@@ -15,7 +15,7 @@
 #define DJINTERP_TESTS_C_DB_LOG_TESTS_H 1
 
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 /*

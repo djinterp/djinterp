@@ -20,12 +20,12 @@
 * unsupported protocol, as libcurl fails one it lacks.
 *
 *
-* path:      /src/djinterp/c/modules/net/curl/curl.c
+* path:      /src/djinterp/modules/net/c/curl/curl.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
 *                                                            revised: 2026.11.23
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/net/curl/curl.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/net/c/curl/curl.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t, NULL
@@ -34,9 +34,9 @@
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"                // framework root
 #include "../../../../../../inc/djinterp/c/util/sink_common.h"        // dj_pack_text
-#include "../../../../../../inc/djinterp/config/c/modules/net/curl/cfg_curl.h"  // D_INTERNAL_CURL
-#include "../../../../../../inc/djinterp/c/modules/net/net_common.h"     // d_net_ascii_trim
-#include "../../../../../../inc/djinterp/c/modules/net/codec/codec_line.h"      // d_net_line_chomp
+#include "../../../../../../inc/djinterp/modules/net/config/c/curl/cfg_curl.h"  // D_INTERNAL_CURL
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"     // d_net_ascii_trim
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_line.h"      // d_net_line_chomp
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, SIZE_MAX
 

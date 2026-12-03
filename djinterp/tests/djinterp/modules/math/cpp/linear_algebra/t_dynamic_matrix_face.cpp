@@ -15,19 +15,19 @@
 *
 *   Build (from the repo root), at any level from C++98:
 *     c++ -std=c++98 -Wall -Wextra -Werror -pedantic-errors -Iinc              \
-*     tests/djinterp/cpp/modules/math/linear_algebra/t_dynamic_matrix_face.cpp \
+*     tests/djinterp/modules/math/cpp/linear_algebra/t_dynamic_matrix_face.cpp \
 *     -o t -lm
 *
 *
-* path:      /tests/djinterp/cpp/modules/math/linear_algebra/t_dynamic_matrix_face.cpp
+* path:      /tests/djinterp/modules/math/cpp/linear_algebra/t_dynamic_matrix_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
 *                                                            revised: 2026.11.14
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/cpp/modules/math/linear_algebra/dynamic_matrix.hpp"
+#include "../../../../../../inc/djinterp/modules/math/cpp/linear_algebra/dynamic_matrix.hpp"
 // djinterp
-#include "../../../../../../inc/djinterp/cpp/modules/math/complex.hpp"  // complex<T>
-#include "../../../../../../inc/djinterp/cpp/modules/math/value.hpp"    // value
+#include "../../../../../../inc/djinterp/modules/math/cpp/complex.hpp"  // complex<T>
+#include "../../../../../../inc/djinterp/modules/math/cpp/value.hpp"    // value
 // std
 #include <cstdio>   // std::printf
 #include <vector>   // std::vector

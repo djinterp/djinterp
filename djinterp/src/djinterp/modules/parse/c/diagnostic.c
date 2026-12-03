@@ -4,12 +4,12 @@
 *   Definitions for the non-inline declarations in diagnostic.h.
 *
 *
-* path:      /src/djinterp/c/modules/parse/diagnostic.c
+* path:      /src/djinterp/modules/parse/c/diagnostic.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
 *                                                            revised: 2026.11.04
 *******************************************************************************/
-#include "../../../../../inc/djinterp/c/modules/parse/diagnostic.h"  // corresponding header
+#include "../../../../../inc/djinterp/modules/parse/c/diagnostic.h"  // corresponding header
 // std
 #include <stdio.h>   // printf, snprintf, vsnprintf
 #include <string.h>  // memset, memcpy, strlen, strcspn, strncmp

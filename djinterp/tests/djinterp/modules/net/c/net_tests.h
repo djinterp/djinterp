@@ -6,7 +6,7 @@
 * are declared in net_tests_support.h.
 *
 *
-* path:      /tests/djinterp/c/modules/net/net_tests.h
+* path:      /tests/djinterp/modules/net/c/net_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
 *                                                            revised: 2026.10.13
@@ -21,7 +21,7 @@
 // djinterp
 #include "./net_tests_assert.h"   // asserts
 #include "./net_tests_support.h"  // doubles
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 D_EXTERN_C_BEGIN

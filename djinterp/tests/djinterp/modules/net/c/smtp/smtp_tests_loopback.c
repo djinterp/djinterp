@@ -13,7 +13,7 @@
 * or the certificates, the tests that need them pass as skipped.
 *
 *
-* path:      /tests/djinterp/c/modules/net/smtp/smtp_tests_loopback.c
+* path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_loopback.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.13
@@ -30,9 +30,9 @@
 #include <stdio.h>    // snprintf
 #include <string.h>   // memcpy, strchr, strcmp, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/net/tls/tls_openssl.h"  // the engine
-#include "../../../../../../inc/djinterp/c/modules/net/tcp/tcp.h"          // TCP
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/net/c/tls/tls_openssl.h"  // the engine
+#include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"          // TCP
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 #include "../../../../../../inc/djinterp/c/sync/dmutex.h"  // threads
 #include "../net_tests_pki.h"      // certificates
 #include "../net_tests_support.h"  // dj_tests_net_mock

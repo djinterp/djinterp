@@ -21,7 +21,7 @@
 #include <stdlib.h>   // realloc, free
 #include <string.h>   // memcpy, memcmp, memset, strrchr, strcmp
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/parse/source/source_reader.h"     // dj_source
+#include "../../../../../../inc/djinterp/modules/parse/c/source/source_reader.h"     // dj_source
 #include "../../../../../../inc/djinterp/tools/dawk/dss.h"                 // D_DSS_NO_INDEX
 #include "../../../../../../inc/djinterp/tools/dawk/ext/check/dext_c.h"    // d_ext_c_build
 #include "../../../../../../inc/djinterp/tools/dawk/ext/check/dext_cpp.h"  // d_ext_cpp_build

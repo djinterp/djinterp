@@ -3170,7 +3170,7 @@ TABLE OF CONTENTS
 #include "./math_common.h"     // D_MATH_FN, D_MATH_FN_KERNEL
 #include "./vector.h"          // d_internal_vector_acc_*: the compensated
                                // sums
-#include "../../../config/c/modules/math/cfg_mat.h"  // D_CFG_MATH_MAT_*
+#include "../../../modules/math/config/c/cfg_mat.h"  // D_CFG_MATH_MAT_*
 """
 
 CMAT_TAIL = r"""

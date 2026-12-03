@@ -51,7 +51,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/sync/test_deadlock.hpp
+* path:      /inc/djinterp/modules/test/cpp/sync/test_deadlock.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
 *                                                            revised: 2026.10.02
@@ -87,7 +87,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // fixed-width integers
 // djinterp core first: defines the D_ENV_LANG_* gates the std block needs
-#include "../../../djinterp.hpp"  // framework root
+#include "../../../../cpp/djinterp.hpp" // framework root
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     // std
@@ -104,8 +104,8 @@ TABLE OF CONTENTS
     // std
     #include <vector>  // std::vector
 #endif
-#include "../../../sync/atomic.hpp"   // unused here
-#include "../../../sync/condvar.hpp"  // portable_condvar
+#include "../../../../cpp/sync/atomic.hpp" // unused here
+#include "../../../../cpp/sync/condvar.hpp" // portable_condvar
 #include "../test_common.hpp"         // DTestTypeId
 #include "../test_object.hpp"         // basic_test
 

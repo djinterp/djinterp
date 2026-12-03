@@ -9,7 +9,7 @@
 * engine are here; each built-in engine has its own header.
 *
 *
-* path:      /inc/djinterp/c/modules/net/ssh/ssh_engine.h
+* path:      /inc/djinterp/modules/net/c/ssh/ssh_engine.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.12
@@ -45,7 +45,7 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../djinterp.h"  // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "./ssh_common.h"      // dj_ssh_error, dj_ssh_socket
 
 

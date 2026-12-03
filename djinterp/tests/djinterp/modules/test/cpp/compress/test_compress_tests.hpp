@@ -48,7 +48,7 @@
 * DTest CMake helper.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/compress/test_compress_tests.hpp
+* path:      /tests/djinterp/modules/test/cpp/compress/test_compress_tests.hpp
 * link(s):   TBA
 * author(s): DTest contributors                              created: 2026.07.23
 *                                                            revised: 2026.11.09
@@ -82,10 +82,10 @@ IV.   VERIFICATION  (test_compress_tests_verification.cpp)
 // - (part 1) mode-gated includes ------------------------------------------
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../../inc/djinterp/cpp/modules/test/compress/test_compress.hpp"  // byte_blob
+#include "../../../../../../inc/djinterp/modules/test/cpp/compress/test_compress.hpp"  // byte_blob
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"  // module_spec
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec
 #endif
 
 

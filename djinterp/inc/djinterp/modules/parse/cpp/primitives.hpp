@@ -31,7 +31,7 @@
 *           plus inline factories: digit(), alpha(), alnum(), space()
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/primitives.hpp
+* path:      /inc/djinterp/modules/parse/cpp/primitives.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
 *                                                            revised: 2026.10.01
@@ -67,7 +67,7 @@ TABLE OF CONTENTS
 #include <utility>
 #include <vector>
 // djinterp
-#include "../../djinterp.hpp"
+#include "../../../cpp/djinterp.hpp"
 #include "parse.hpp"
 #include "parser/parser.hpp"
 

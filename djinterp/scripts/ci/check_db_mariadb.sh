@@ -2,7 +2,7 @@
 #*******************************************************************************
 # djinterp [ci]                                              check_db_mariadb.sh
 #
-# Builds djinterp's MariaDB/MySQL layer (c/modules/db/mariadb/, over db_common.c
+# Builds djinterp's MariaDB/MySQL layer (modules/db/c/mariadb/, over db_common.c
 # and db_internal.c) and runs its harnesses through every client given, with
 # every compiler, at every language level, against the server the environment
 # names, and fails if any build or run fails:
@@ -30,9 +30,9 @@
 # Each test asks the server its flavor and version for every check whose
 # answer depends on them, so one suite covers MariaDB from 10.3 and MySQL
 # from 5.7.
-# The C suites are DTest's: tests/djinterp/c/modules/db/mariadb/mariadb_tests.c
+# The C suites are DTest's: tests/djinterp/modules/db/c/mariadb/mariadb_tests.c
 # and mariadb_stubs_tests.c, each built with its runner, in the CMake leaf
-# (build/cmake/config/testing/djinterp/c/modules/db/mariadb/), and DTest's C
+# (build/cmake/config/testing/djinterp/modules/db/c/mariadb/), and DTest's C
 # face, and run with --failures --no-table, so that a failure's log ends with
 # what failed.
 #   Over a client, the white-box suite of checked sizes,
@@ -98,22 +98,22 @@ if [[ $# -eq 0 ]]; then
     set -- mariadb
 fi
 
-layer=(src/djinterp/c/modules/db/db_common.c
-       src/djinterp/c/modules/db/db_internal.c
-       src/djinterp/c/modules/db/mariadb/mariadb_*.c)
-core=(src/djinterp/cpp/modules/db/database.cpp
-      src/djinterp/cpp/modules/db/database_statement.cpp
-      src/djinterp/cpp/modules/db/mysql/mysql_common.cpp
-      src/djinterp/cpp/modules/db/mariadb/mariadb.cpp
-      src/djinterp/cpp/modules/db/mysql/mysql.cpp)
+layer=(src/djinterp/modules/db/c/db_common.c
+       src/djinterp/modules/db/c/db_internal.c
+       src/djinterp/modules/db/c/mariadb/mariadb_*.c)
+core=(src/djinterp/modules/db/cpp/database.cpp
+      src/djinterp/modules/db/cpp/database_statement.cpp
+      src/djinterp/modules/db/cpp/mysql/mysql_common.cpp
+      src/djinterp/modules/db/cpp/mariadb/mariadb.cpp
+      src/djinterp/modules/db/cpp/mysql/mysql.cpp)
 # the layer but mariadb_query.c, which the sizes suite includes
 rest=()
 for source in "${layer[@]}"; do
     [[ "$source" == */mariadb_query.c ]] || rest+=("$source")
 done
-suites=tests/djinterp/c/modules/db/mariadb
-leaf=build/cmake/config/testing/djinterp/c/modules/db/mariadb
-dtest=src/djinterp/c/modules/test/test_suite.c
+suites=tests/djinterp/modules/db/c/mariadb
+leaf=build/cmake/config/testing/djinterp/modules/db/c/mariadb
+dtest=src/djinterp/modules/test/c/test_suite.c
 # besides the layer, what the suites and harnesses call: the environment's
 # portable form, and c/filesys (the build's runtime and filesys libraries)
 support=(src/djinterp/c/dstdlib.c src/djinterp/c/filesys/*.c)
@@ -180,7 +180,7 @@ supports_std() {
 # standard (db_face.hpp's D_INTERNAL_DB_FACE_FORMAT_CHECK): C++20, with
 # consteval and concepts.
 format_check_on() {
-    printf '%s\n' '#include "djinterp/cpp/modules/db/db_face.hpp"' \
+    printf '%s\n' '#include "djinterp/modules/db/cpp/db_face.hpp"' \
            '#if !D_INTERNAL_DB_FACE_FORMAT_CHECK' '#error off' '#endif' |
         "$1" $(std_flags "$2") -D_XOPEN_SOURCE=700 -Iinc -x c++ \
              -fsyntax-only - > /dev/null 2>&1
@@ -440,7 +440,7 @@ for client in "$@"; do
                              "${core[@]}")
                 else
                     sources=(tests/unintegrated/cpp/db/t_database.cpp
-                             src/djinterp/cpp/modules/db/database.cpp)
+                             src/djinterp/modules/db/cpp/database.cpp)
                 fi
                 if "$cxx" $(std_flags "$std") "${warnings[@]}" $extra \
                         -D_XOPEN_SOURCE=700 -Iinc \

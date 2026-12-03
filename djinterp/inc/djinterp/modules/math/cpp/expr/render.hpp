@@ -84,7 +84,7 @@
 * is empty below it.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/expr/render.hpp
+* path:      /inc/djinterp/modules/math/cpp/expr/render.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
 *                                                            revised: 2026.11.24
@@ -112,7 +112,7 @@ TABLE OF CONTENTS
 #define DJINTERP_MATH_EXPR_RENDER_HPP 1
 
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
+#include "../../../../cpp/djinterp.hpp" // framework root
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -127,8 +127,8 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../parse/expression/expression_ops.hpp"     // evaluate
-#include "../../parse/expression/expression_render.hpp"  // render
+#include "../../../parse/cpp/expression/expression_ops.hpp" // evaluate
+#include "../../../parse/cpp/expression/expression_render.hpp" // render
 #include "../math_common.hpp"                             // NS_MATH
 #include "../value.hpp"                                   // value
 #include "./complex_kind.hpp"                             // expr_is_complex

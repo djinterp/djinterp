@@ -6,13 +6,13 @@
 * an engine and certificates - is open.
 *
 *
-* path:      /tests/djinterp/c/modules/net/tls/tls_tests.c
+* path:      /tests/djinterp/modules/net/c/tls/tls_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.11.20
 *******************************************************************************/
 #include "./tls_tests.h"  // the suite
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 /*

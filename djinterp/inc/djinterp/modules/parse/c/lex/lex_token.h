@@ -21,7 +21,7 @@
 * so; the byte range is then its extent, not its spelling.
 *
 *
-* path:      /inc/djinterp/c/modules/parse/lex/lex_token.h
+* path:      /inc/djinterp/modules/parse/c/lex/lex_token.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
 *                                                            revised: 2026.11.30

@@ -19,12 +19,12 @@
 * string makes, NUL among them, are kept as CLI11's std::string keeps them.
 *
 *
-* path:      /src/djinterp/c/modules/parse/cli/arg_parser/arg_config_read.c
+* path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_config_read.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.20
 *******************************************************************************/
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_config.h"  // corresponding header
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_config.h"  // corresponding header
 // std
 #include <limits.h>  // INT_MAX
 #include <stddef.h>  // size_t, NULL
@@ -32,7 +32,7 @@
 // djinterp
 #include "../../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_common.h"  // buffers, lists, statuses
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // buffers, lists, statuses
 #include "./arg_internal.h"  // spans, splitting, escapes, lists
 
 

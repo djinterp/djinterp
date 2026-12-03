@@ -2,7 +2,7 @@
 * djinterp [cpp][db]                                               cfg_db_face.h
 *
 * Build-time configuration for the database layers' C++ faces,
-* c/modules/db/db_face.hpp and each layer's <vendor>_face.hpp.
+* modules/db/c/db_face.hpp and each layer's <vendor>_face.hpp.
 *   From C++20 a face reads a literal format before the layer does: each
 * conversion is matched against the argument it consumes, and a mismatch, a
 * missing argument or one too many stops the compile. A format built at run
@@ -12,12 +12,12 @@
 * format, as they do below C++20. A std::string goes through runtime_format
 * either way, at every level.
 *
-*   targets:  c/modules/db/db_face.hpp -> D_INTERNAL_DB_FACE_FORMAT_CHECK
+*   targets:  modules/db/c/db_face.hpp -> D_INTERNAL_DB_FACE_FORMAT_CHECK
 *   requires: cfg_common.h (user overrides, which must be seen before the
 *             default); the knob is read only by C++, from C++20
 *
 *
-* path:      /inc/djinterp/config/cpp/modules/db/cfg_db_face.h
+* path:      /inc/djinterp/modules/db/config/cpp/cfg_db_face.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
 *                                                            revised: 2026.11.01
@@ -39,7 +39,7 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_CPP_DB_CFG_DB_FACE_H 1
 
 // djinterp
-#include "../../../cfg_common.h"  // D_CFG_* helpers, user overrides
+#include "../../../../config/cfg_common.h" // D_CFG_* helpers, user overrides
 
 
 //==============================================================================

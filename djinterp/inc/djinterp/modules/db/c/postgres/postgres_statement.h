@@ -44,7 +44,7 @@
 * ends such a call first, waiting for what is left of it, as it ends a run.
 *
 *
-* path:      /inc/djinterp/c/modules/db/postgres/postgres_statement.h
+* path:      /inc/djinterp/modules/db/c/postgres/postgres_statement.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
 *                                                            revised: 2026.10.24
@@ -77,7 +77,7 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../djinterp.h"     // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "./postgres_common.h"  // pg_conn, dj_postgres_statement, the results
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: this header's

@@ -9,12 +9,12 @@
 * that record.
 *
 *
-* path:      /src/djinterp/c/modules/test/test_cvar.c
+* path:      /src/djinterp/modules/test/c/test_cvar.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.19
 *                                                            revised: 2026.11.08
 *******************************************************************************/
-#include "../../../../../inc/djinterp/c/modules/test/test_cvar.h"  // corresponding header
+#include "../../../../../inc/djinterp/modules/test/c/test_cvar.h"  // corresponding header
 // djinterp
 #include "../../../../../inc/djinterp/c/container/registry/registry.h"  // d_registry_*
 #include "../../../../../inc/djinterp/c/meta/type_info.h"       // D_TYPE_INFO_*

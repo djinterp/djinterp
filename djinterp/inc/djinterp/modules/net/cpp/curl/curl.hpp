@@ -30,7 +30,7 @@
 * ensure_global() before it starts threads.
 *
 *
-* path:      /inc/djinterp/cpp/modules/net/curl/curl.hpp
+* path:      /inc/djinterp/modules/net/cpp/curl/curl.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.16
 *                                                            revised: 2026.11.24
@@ -73,10 +73,10 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../djinterp.hpp"         // framework root
+#include "../../../../cpp/djinterp.hpp"  // framework root
 #include "../../../../env/cpp/env_cpp98.h"  // D_ENV_CPP98_HAS_EXCEPTION
 #include "../http/http.hpp"           // request, response, transport_error
-#include "../../../../c/modules/net/curl/curl.h"                   // the C binding
+#include "../../c/curl/curl.h"                                     // the C binding
 #if (D_ENV_CPP98_HAS_EXCEPTION == 1)
     // std
     #if D_ENV_LANG_IS_CPP11_OR_HIGHER

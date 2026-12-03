@@ -46,7 +46,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/sync/test_invariant.hpp
+* path:      /inc/djinterp/modules/test/cpp/sync/test_invariant.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
 *                                                            revised: 2026.10.02
@@ -84,7 +84,7 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
+#include "../../../../cpp/djinterp.hpp" // framework root
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t, int64_t
 
@@ -101,7 +101,7 @@ TABLE OF CONTENTS
 #endif
 
 // djinterp
-#include "../../../sync/atomic.hpp"  // atomic_size
+#include "../../../../cpp/sync/atomic.hpp" // atomic_size
 #include "../test_common.hpp"        // DTestTypeId
 #include "../test_object.hpp"        // basic_test
 #include "./test_thread.hpp"         // test_thread, running

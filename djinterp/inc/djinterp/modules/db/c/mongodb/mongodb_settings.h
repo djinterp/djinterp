@@ -27,7 +27,7 @@
 * d_db_free.
 *
 *
-* path:      /inc/djinterp/c/modules/db/mongodb/mongodb_settings.h
+* path:      /inc/djinterp/modules/db/c/mongodb/mongodb_settings.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
 *                                                            revised: 2026.10.28
@@ -49,7 +49,7 @@ TABLE OF CONTENTS
 #define DJINTERP_C_DB_MONGODB_MONGODB_SETTINGS_H 1
 
 // djinterp
-#include "../../../djinterp.h"    // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "./mongodb_common.h"  // dj_mongodb, dj_mongodb_document_format
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: section 1.5's

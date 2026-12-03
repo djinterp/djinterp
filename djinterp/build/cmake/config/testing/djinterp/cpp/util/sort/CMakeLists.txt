@@ -18,7 +18,7 @@
 #
 # The helper already adds the inc/ root, which is what the runners' spec face
 # needs for <djinterp/cpp/djinterp.hpp> and
-# "djinterp/cpp/modules/test/test_defaults.hpp".
+# "djinterp/modules/test/cpp/test_defaults.hpp".
 #
 #
 # path:      /build/cmake/config/testing/djinterp/cpp/util/sort/CMakeLists.txt

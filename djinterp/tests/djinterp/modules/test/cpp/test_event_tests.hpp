@@ -42,7 +42,7 @@
 * gain the namespace and these tests move with it.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/test_event_tests.hpp
+* path:      /tests/djinterp/modules/test/cpp/test_event_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
 *                                                            revised: 2026.11.17
@@ -71,11 +71,11 @@
 #include "djinterp/cpp/event/event_dispatcher.hpp"     // DEventDispatcher: bind
                                                        // / fire - the substrate
                                                        // the tags plug into
-#include "../../../../../inc/djinterp/cpp/modules/test/test_event.hpp"  // THE HEADER UNDER TEST: basic_test + the 12 tags + the macros
-#include "../../../../../inc/djinterp/cpp/modules/test/test_object.hpp"  // completes basic_test, so fixtures can build real nodes
+#include "../../../../../inc/djinterp/modules/test/cpp/test_event.hpp"  // THE HEADER UNDER TEST: basic_test + the 12 tags + the macros
+#include "../../../../../inc/djinterp/modules/test/cpp/test_object.hpp"  // completes basic_test, so fixtures can build real nodes
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"  // spec mode:
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec mode:
                                                         // module_spec +
                                                         // run_module
 #endif

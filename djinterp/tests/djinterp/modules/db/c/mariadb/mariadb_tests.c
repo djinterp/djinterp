@@ -2,7 +2,7 @@
 * djinterp [c][db]                                               mariadb_tests.c
 *
 *   Conformance tests for djinterp's MariaDB/MySQL convenience layer: every
-* function in c/modules/db/mariadb/mariadb_*.h, its success paths, its
+* function in modules/db/c/mariadb/mariadb_*.h, its success paths, its
 * documented failures and its argument checks, against a live server - MariaDB
 * from 10.3 or MySQL from 5.7 - through whichever client it is linked with.
 * Where the answer depends on the server, the check asks the server's flavor and
@@ -25,13 +25,13 @@
 * runs it across compilers, standards and releases. By hand, from the repo root,
 * at any language level from C99: this file and its runner,
 * mariadb_tests_runner.c in the CMake leaf
-* (build/cmake/config/testing/djinterp/c/modules/db/mariadb/), with DTest's C
-* face (src/djinterp/c/modules/test/test_suite.c), db_*.c and the layer's
-* sources, and -Iinc -Itests/djinterp/c/modules/db/mariadb, against Connector/C
+* (build/cmake/config/testing/djinterp/modules/db/c/mariadb/), with DTest's C
+* face (src/djinterp/modules/test/c/test_suite.c), db_*.c and the layer's
+* sources, and -Iinc -Itests/djinterp/modules/db/c/mariadb, against Connector/C
 * or libmysqlclient.
 *
 *
-* path:      /tests/djinterp/c/modules/db/mariadb/mariadb_tests.c
+* path:      /tests/djinterp/modules/db/c/mariadb/mariadb_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.11.27
@@ -88,8 +88,8 @@
 #include "../../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_dup
 #include "../../../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream, d_file_close_stream
 #include "../../../../../../inc/djinterp/c/filesys/file_ops.h"  // d_file_remove
-#include "../../../../../../inc/djinterp/c/modules/db/mariadb/mariadb.h"  // unit under test
-#include "../../../../../../inc/djinterp/env/db/mariadb/env_mariadb.h"  // mysql.h
+#include "../../../../../../inc/djinterp/modules/db/c/mariadb/mariadb.h"  // unit under test
+#include "../../../../../../inc/djinterp/modules/db/env/mariadb/env_mariadb.h" // mysql.h
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, INT64_MAX
 
@@ -9433,7 +9433,7 @@ void d_tests_mariadb(
 
     (void)d_test_suite_module(_suite, "mariadb");
     (void)d_test_suite_describe(_suite,
-                                "c/modules/db/mariadb against a MariaDB or "
+                                "modules/db/c/mariadb against a MariaDB or "
                                 "MySQL server");
     d_tests_mariadb_configure();
     setup = d_tests_mariadb_connect(NULL);

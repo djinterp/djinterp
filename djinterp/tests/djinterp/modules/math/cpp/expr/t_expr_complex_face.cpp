@@ -46,15 +46,15 @@
 *     never asks them.
 *   Build (from the repo root), at any level from C++98:
 *     c++ -std=c++11 -Wall -Wextra -Werror -Wshadow -pedantic-errors -Iinc    \
-*         tests/djinterp/cpp/modules/math/expr/t_expr_complex_face.cpp -o t_cplx
+*         tests/djinterp/modules/math/cpp/expr/t_expr_complex_face.cpp -o t_cplx
 *
 *
-* path:      /tests/djinterp/cpp/modules/math/expr/t_expr_complex_face.cpp
+* path:      /tests/djinterp/modules/math/cpp/expr/t_expr_complex_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.31
 *                                                            revised: 2026.11.28
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/complex_kind.hpp"
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/complex_kind.hpp"
 // std
 #include <cstdio>  // std::printf
 
@@ -119,14 +119,14 @@ namespace
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/math/value_wide.h"         // a boxed kind
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/evaluate.hpp"  // the folds
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/function_table.hpp"  // the tables
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/matrix_kind.hpp"    // matrices
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/parse.hpp"     // expr_parse
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/render.hpp"    // expr_render
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/simplify.hpp"  // expr_simplify
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/substitute.hpp"
+#include "../../../../../../inc/djinterp/modules/math/c/value_wide.h"         // a boxed kind
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/evaluate.hpp"  // the folds
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/function_table.hpp"  // the tables
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/matrix_kind.hpp"    // matrices
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/parse.hpp"     // expr_parse
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/render.hpp"    // expr_render
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/simplify.hpp"  // expr_simplify
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/substitute.hpp"
 
 
 namespace

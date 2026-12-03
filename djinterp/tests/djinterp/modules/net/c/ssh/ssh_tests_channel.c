@@ -8,13 +8,13 @@
 * make is refused before the engine is asked.
 *
 *
-* path:      /tests/djinterp/c/modules/net/ssh/ssh_tests_channel.c
+* path:      /tests/djinterp/modules/net/c/ssh/ssh_tests_channel.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.14
 *******************************************************************************/
 #include "./ssh_tests.h"  // corresponding header
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 /*

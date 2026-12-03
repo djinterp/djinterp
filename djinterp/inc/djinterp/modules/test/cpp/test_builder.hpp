@@ -112,7 +112,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/test_builder.hpp
+* path:      /inc/djinterp/modules/test/cpp/test_builder.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.17
 *                                                            revised: 2026.10.03
@@ -167,10 +167,10 @@ VI.   FACTORY FUNCTIONS
 #include <utility>      // std::declval, std::forward
 #include <vector>       // std::vector
 // djinterp
-#include "../../djinterp.hpp"           // framework root
-#include "../../meta/type_utility.hpp"  // void_t
-#include "../../event/event_common.hpp"  // verdict
-#include "../../event/event_dispatcher.hpp"  // DEventDispatcher, events, fire
+#include "../../../cpp/djinterp.hpp"    // framework root
+#include "../../../cpp/meta/type_utility.hpp" // void_t
+#include "../../../cpp/event/event_common.hpp" // verdict
+#include "../../../cpp/event/event_dispatcher.hpp" // DEventDispatcher, events, fire
 #include "./test_common.hpp"            // DTestTypeId, DTestCallableId
 #include "./test_object.hpp"            // basic_test
 #include "./test_kind.hpp"              // test_kind

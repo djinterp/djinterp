@@ -80,7 +80,7 @@ TABLE OF CONTENTS
 #include <utility>  // std::move
 #include <vector>   // std::vector
 // djinterp
-#include "djinterp/c/modules/parse/cli/arg_parser/arg_parser.h"  // dj_arg_option,
+#include "djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // dj_arg_option,
                                                          // dj_arg_command
 // vparse
 #include "./cli.hpp"       // context, exit_status

@@ -11,7 +11,7 @@
 * this suite includes text_template.c itself and calls the static function on
 * a template whose counts say so; it never touches the bindings it claims.
 * Built with -fsanitize=address it also proves nothing is written out of
-* bounds. In DTest's C face (c/modules/test/test_suite.h): the module
+* bounds. In DTest's C face (modules/test/c/test_suite.h): the module
 * "text_template_overflow", whose one test records every check.
 *
 *

@@ -26,19 +26,19 @@
 *
 *   Build (from the repo root), at any level from C++98:
 *     c++ -std=c++98 -Wall -Wextra -Werror -Wshadow -pedantic-errors -Iinc    \
-*         tests/djinterp/cpp/modules/math/t_complex_face.cpp -o t_complex -lm
+*         tests/djinterp/modules/math/cpp/t_complex_face.cpp -o t_complex -lm
 *
 *
-* path:      /tests/djinterp/cpp/modules/math/t_complex_face.cpp
+* path:      /tests/djinterp/modules/math/cpp/t_complex_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
 *                                                            revised: 2026.11.29
 *******************************************************************************/
-#include "../../../../../inc/djinterp/cpp/modules/math/complex.hpp"  // tested
+#include "../../../../../inc/djinterp/modules/math/cpp/complex.hpp"  // tested
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/math/complex_matrix.h"  // d_complex_matrix_*: the references
-#include "../../../../../inc/djinterp/cpp/modules/math/linear_algebra/solve.hpp"  // solve
-#include "../../../../../inc/djinterp/cpp/modules/math/linear_algebra/square.hpp"  // det, inv
+#include "../../../../../inc/djinterp/modules/math/c/complex_matrix.h"  // d_complex_matrix_*: the references
+#include "../../../../../inc/djinterp/modules/math/cpp/linear_algebra/solve.hpp"  // solve
+#include "../../../../../inc/djinterp/modules/math/cpp/linear_algebra/square.hpp"  // det, inv
 // std
 #include <complex>  // std::complex
 #include <cstddef>  // std::size_t

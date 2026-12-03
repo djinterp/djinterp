@@ -24,10 +24,10 @@
 #include <string.h>   // memcpy, strcmp, strlen
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_command.h"  // commands
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_option.h"  // options
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_parser.h"  // dj_arg_parser
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_validator.h"  // choices
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // commands
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // options
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // dj_arg_parser
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator.h"  // choices
 #include "./cli_internal.h"  // d_cli_internal_exit_meanings
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64

@@ -2,7 +2,7 @@
 * djinterp [cpp][math]                                             test_calc.cpp
 *
 *
-* path:      /tests/djinterp/cpp/modules/math/test_calc.cpp
+* path:      /tests/djinterp/modules/math/cpp/test_calc.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
 *                                                            revised: 2026.11.20
@@ -13,7 +13,7 @@
 // test_calc.cpp - exercises the math/calculus subframework.
 #include <cstdio>
 // djinterp
-#include "djinterp/cpp/modules/math/calculus/calculus.hpp"
+#include "djinterp/modules/math/cpp/calculus/calculus.hpp"
 
 using namespace djinterp::math;
 using namespace djinterp::math::variables;  // x to phi (S403)

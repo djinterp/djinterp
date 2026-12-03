@@ -15,18 +15,18 @@
 *
 *   Build (from the repo root), at any level from C++98:
 *     c++ -std=c++11 -Wall -Wextra -Werror -Wshadow -pedantic-errors -Iinc    \
-*         tests/djinterp/cpp/modules/math/t_function_face.cpp                  \
+*         tests/djinterp/modules/math/cpp/t_function_face.cpp                  \
 *         -o t_function -lm
 *
 *
-* path:      /tests/djinterp/cpp/modules/math/t_function_face.cpp
+* path:      /tests/djinterp/modules/math/cpp/t_function_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
 *                                                            revised: 2026.11.29
 *******************************************************************************/
-#include "../../../../../inc/djinterp/cpp/modules/math/function/function.hpp"  // the tested header
+#include "../../../../../inc/djinterp/modules/math/cpp/function/function.hpp"  // the tested header
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/math/elementary.h"  // cos_c
+#include "../../../../../inc/djinterp/modules/math/c/elementary.h"  // cos_c
 // std
 #include <cstddef>  // std::size_t
 #include <cstdio>   // std::printf

@@ -8,7 +8,7 @@
 * digits, case and hex are net's codec's (codec_ascii.h, codec_hex.h).
 *
 *
-* path:      /src/djinterp/c/modules/net/net_url_internal.h
+* path:      /src/djinterp/modules/net/c/net_url_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.10.12
@@ -42,9 +42,9 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"             // framework root
 #include "../../../../../inc/djinterp/c/util/sink_common.h"     // dj_pack_text
-#include "../../../../../inc/djinterp/c/modules/net/net_common.h"  // d_net_ascii_is_*
-#include "../../../../../inc/djinterp/c/modules/net/codec/codec_hex.h"    // d_net_hex_digit
-#include "../../../../../inc/djinterp/c/modules/net/net_url.h"            // dj_net_url
+#include "../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_is_*
+#include "../../../../../inc/djinterp/modules/net/c/codec/codec_hex.h"    // d_net_hex_digit
+#include "../../../../../inc/djinterp/modules/net/c/net_url.h"            // dj_net_url
 
 
 //==============================================================================

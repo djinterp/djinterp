@@ -17,7 +17,7 @@
 * this build has.
 *
 *
-* path:      /tests/djinterp/cpp/modules/parse/cli/arg_parser/arg_common_tests.hpp
+* path:      /tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_common_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
 *                                                            revised: 2026.10.19
@@ -30,7 +30,7 @@
 #include <cstddef>                  // std::size_t
 // djinterp
 #include "../../../../../../../inc/djinterp/env/env.h"  // language levels
-#include "../../../../../c/modules/parse/tests_section.h"  // dj_tests_section
+#include "../../../c/tests_section.h"                      // dj_tests_section
 
 
 // 1.  CLI11'S VOCABULARY

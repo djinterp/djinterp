@@ -13,7 +13,7 @@
 * the one after the last result shown.
 *
 *
-* path:      /build/cmake/config/testing/djinterp/c/modules/parse/cli/arg_parser/arg_parser_cpp_tests_runner.cpp
+* path:      /build/cmake/config/testing/djinterp/modules/parse/c/cli/arg_parser/arg_parser_cpp_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
 *                                                            revised: 2026.10.20
@@ -22,18 +22,18 @@
 #include <cstddef>  // std::size_t
 #include <cstdio>   // std::printf, std::fflush
 // djinterp
-#include "../../../../../../../../../../tests/djinterp/cpp/modules/parse/cli/arg_parser/arg_argv_tests.hpp"  // arguments from text
-#include "../../../../../../../../../../tests/djinterp/cpp/modules/parse/cli/arg_parser/arg_boundary_tests.hpp"  // the C boundary
-#include "../../../../../../../../../../tests/djinterp/cpp/modules/parse/cli/arg_parser/arg_command_tests.hpp"  // commands
-#include "../../../../../../../../../../tests/djinterp/cpp/modules/parse/cli/arg_parser/arg_common_tests.hpp"  // the vocabulary
-#include "../../../../../../../../../../tests/djinterp/cpp/modules/parse/cli/arg_parser/arg_completion_tests.hpp"  // shell completion
-#include "../../../../../../../../../../tests/djinterp/cpp/modules/parse/cli/arg_parser/arg_config_tests.hpp"  // configuration files
-#include "../../../../../../../../../../tests/djinterp/cpp/modules/parse/cli/arg_parser/arg_examples_tests.hpp"  // CLI11's examples
-#include "../../../../../../../../../../tests/djinterp/cpp/modules/parse/cli/arg_parser/arg_formatter_tests.hpp"  // help
-#include "../../../../../../../../../../tests/djinterp/cpp/modules/parse/cli/arg_parser/arg_option_tests.hpp"  // options
-#include "../../../../../../../../../../tests/djinterp/cpp/modules/parse/cli/arg_parser/arg_parser_tests.hpp"  // the parser itself
-#include "../../../../../../../../../../tests/djinterp/cpp/modules/parse/cli/arg_parser/arg_type_tests.hpp"  // value types
-#include "../../../../../../../../../../tests/djinterp/cpp/modules/parse/cli/arg_parser/arg_validator_tests.hpp"  // validators
+#include "../../../../../../../../../../tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_argv_tests.hpp"  // arguments from text
+#include "../../../../../../../../../../tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_boundary_tests.hpp"  // the C boundary
+#include "../../../../../../../../../../tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_command_tests.hpp"  // commands
+#include "../../../../../../../../../../tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_common_tests.hpp"  // the vocabulary
+#include "../../../../../../../../../../tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_completion_tests.hpp"  // shell completion
+#include "../../../../../../../../../../tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_config_tests.hpp"  // configuration files
+#include "../../../../../../../../../../tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_examples_tests.hpp"  // CLI11's examples
+#include "../../../../../../../../../../tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_formatter_tests.hpp"  // help
+#include "../../../../../../../../../../tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_option_tests.hpp"  // options
+#include "../../../../../../../../../../tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_parser_tests.hpp"  // the parser itself
+#include "../../../../../../../../../../tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_type_tests.hpp"  // value types
+#include "../../../../../../../../../../tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_validator_tests.hpp"  // validators
 
 
 namespace

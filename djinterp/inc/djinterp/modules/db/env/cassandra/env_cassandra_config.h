@@ -14,7 +14,7 @@
 * D_ENV_CASS_DETECTED_ASTRA.
 *
 *
-* path:      /inc/djinterp/env/db/cassandra/env_cassandra_config.h
+* path:      /inc/djinterp/modules/db/env/cassandra/env_cassandra_config.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
 *                                                            revised: 2026.09.27

@@ -5,12 +5,12 @@
 * lines, the checks for line breaks, and the line buffer.
 *
 *
-* path:      /src/djinterp/c/modules/net/codec/codec_line.c
+* path:      /src/djinterp/modules/net/c/codec/codec_line.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.12
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/net/codec/codec_line.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_line.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t, NULL

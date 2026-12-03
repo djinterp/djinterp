@@ -19,6 +19,6 @@ djinterp_add_test_executable(re_std_function_tests
     SOURCES
         "${CMAKE_CURRENT_SOURCE_DIR}/function_tests_runner.cpp"
         ${_sections}
-        "${DJINTERP_SRC_ROOT}/djinterp/c/modules/test/test_suite.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c"
     INCLUDES
         "${_tests_dir}")

@@ -89,7 +89,7 @@ TABLE OF CONTENTS
 // never holds both (the owner's ruling of 2026.10.02, lane 4's Q4). The
 // double keeps its own path-derived guard: the guard rule has no exceptions.
 #ifdef DTEST_PACK_USE_FACADE_DOUBLE
-    #include "../../modules/test/pack_facade/archive.hpp"  // the double
+    #include "../../../modules/test/cpp/pack_facade/archive.hpp" // the double
 #else
 
 // std

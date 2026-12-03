@@ -8,7 +8,7 @@
 * with no include directory beyond the one the ladder gives every unit.
 *
 *
-* path:      /tests/djinterp/cpp/modules/parsegen/vparse/vparse_tests.hpp
+* path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests.hpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
 *                                                            revised: 2026.10.17
@@ -28,14 +28,14 @@
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../../../inc/djinterp/cpp/modules/parsegen/vparse/adapter.hpp"   // as_parser
-#include "../../../../../../inc/djinterp/cpp/modules/parsegen/vparse/ebnf.hpp"      // ebnf::parse, compile
-#include "../../../../../../inc/djinterp/cpp/modules/parsegen/vparse/gen.hpp"       // gen::compile
-#include "../../../../../../inc/djinterp/cpp/modules/parsegen/vparse/lr.hpp"        // the LR family
-#include "../../../../../../inc/djinterp/cpp/modules/parsegen/vparse/notation.hpp"  // parse_grammar
-#include "../../../../../../inc/djinterp/cpp/modules/parsegen/vparse/peg.hpp"       // the PEG family
-#include "../../../../../../inc/djinterp/cpp/modules/parsegen/vparse/ruleset.hpp"   // ruleset, rule, term
-#include "../../../../../../inc/djinterp/cpp/modules/parsegen/vparse/session.hpp"   // session, frontend
+#include "../../../../../../inc/djinterp/modules/parsegen/cpp/vparse/adapter.hpp"   // as_parser
+#include "../../../../../../inc/djinterp/modules/parsegen/cpp/vparse/ebnf.hpp"      // ebnf::parse, compile
+#include "../../../../../../inc/djinterp/modules/parsegen/cpp/vparse/gen.hpp"       // gen::compile
+#include "../../../../../../inc/djinterp/modules/parsegen/cpp/vparse/lr.hpp"        // the LR family
+#include "../../../../../../inc/djinterp/modules/parsegen/cpp/vparse/notation.hpp"  // parse_grammar
+#include "../../../../../../inc/djinterp/modules/parsegen/cpp/vparse/peg.hpp"       // the PEG family
+#include "../../../../../../inc/djinterp/modules/parsegen/cpp/vparse/ruleset.hpp"   // ruleset, rule, term
+#include "../../../../../../inc/djinterp/modules/parsegen/cpp/vparse/session.hpp"   // session, frontend
 
 namespace djinterp
 {

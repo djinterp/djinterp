@@ -9,7 +9,7 @@
 * setting of cfg_test_counter.h.
 *
 *
-* path:      /tests/djinterp/c/modules/test/test_counter_tests.h
+* path:      /tests/djinterp/modules/test/c/test_counter_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
 *                                                            revised: 2026.11.11
@@ -37,10 +37,10 @@ TABLE OF CONTENTS
 #define DJINTERP_TESTS_C_TEST_COUNTER_TESTS_H 1
 
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // D_TEST_*
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 // tested
-#include "../../../../../inc/djinterp/c/modules/test/test_counter.h"    // tally
-#include "../../../../../inc/djinterp/c/modules/test/test_counter_event.h"  // dj_test_tally_event, for the suite
+#include "../../../../../inc/djinterp/modules/test/c/test_counter.h"    // tally
+#include "../../../../../inc/djinterp/modules/test/c/test_counter_event.h"  // dj_test_tally_event, for the suite
 #include "../../../../../inc/djinterp/c/event/event_dispatcher_common.h"  // fire
 
 
@@ -250,7 +250,7 @@ static const struct dj_test_block_spec d_tests_test_counter_blocks[] =
 static const struct dj_test_module_spec d_tests_test_counter_module =
 {
     "test_counter",
-    "c/modules/test: DTest's test counter, its tally, and their events",
+    "modules/test/c: DTest's test counter, its tally, and their events",
     d_tests_test_counter_blocks,
     sizeof(d_tests_test_counter_blocks) /
         sizeof(d_tests_test_counter_blocks[0])

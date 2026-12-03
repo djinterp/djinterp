@@ -29,7 +29,7 @@
 #include "../../../../../inc/djinterp/c/djinterp.h"
 #include "../../../../../inc/djinterp/c/container/buffer/text_buffer.h"
 #include "../../../../../inc/djinterp/c/string_fn.h"
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
 // I. creation function tests

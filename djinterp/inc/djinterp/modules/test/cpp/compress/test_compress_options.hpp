@@ -56,7 +56,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/compress/test_compress_options.hpp
+* path:      /inc/djinterp/modules/test/cpp/compress/test_compress_options.hpp
 * link(s):   compress_common.c
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
 *                                                            revised: 2026.09.30
@@ -80,8 +80,8 @@ TABLE OF CONTENTS
 
 
 // djinterp
-#include "../../../djinterp.hpp"                               // framework root
-#include "../../../util/compress/compress_options.hpp"    // the real surface
+#include "../../../../cpp/djinterp.hpp"                        // framework root
+#include "../../../../cpp/util/compress/compress_options.hpp" // the real surface
 
 
 NS_DJINTERP

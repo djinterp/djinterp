@@ -11,12 +11,12 @@
 * silently overwritten instead of reported.
 *
 *
-* path:      /src/djinterp/cpp/modules/parsegen/vparse/ebnf.cpp
+* path:      /src/djinterp/modules/parsegen/cpp/vparse/ebnf.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
 *                                                            revised: 2026.10.17
 *******************************************************************************/
-#include "djinterp/cpp/modules/parsegen/vparse/ebnf.hpp"  // corresponding header
+#include "djinterp/modules/parsegen/cpp/vparse/ebnf.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
 // std
 #include <cctype>                             // std::isalpha, std::isalnum

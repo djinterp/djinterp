@@ -48,7 +48,7 @@
 * detection now lives with the connection. Concepts gated on concept support.
 *
 *
-* path:      /inc/djinterp/cpp/modules/db/oracle/oracle.hpp
+* path:      /inc/djinterp/modules/db/cpp/oracle/oracle.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.26
 *                                                            revised: 2026.10.02
@@ -68,8 +68,8 @@
 
 // djinterp
 #include "../database_connection.hpp"
-#include "../../../../env/db/oracle/env_oracle.h"
-#include "../../../meta/type_utility.hpp"  // clean_t, self
+#include "../../env/oracle/env_oracle.h"
+#include "../../../../cpp/meta/type_utility.hpp" // clean_t, self
 
 
 NS_DJINTERP

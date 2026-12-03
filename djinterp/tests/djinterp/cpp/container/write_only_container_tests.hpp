@@ -96,7 +96,7 @@ V.    SEAL          (write_only_container_tests_seal.cpp)
 #include "../../../../inc/djinterp/cpp/container/read_write_container.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"
+#include "djinterp/modules/test/cpp/test_defaults.hpp"
 #endif
 
 

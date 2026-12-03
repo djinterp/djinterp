@@ -1,13 +1,13 @@
 /*******************************************************************************
 * djinterp [c][test]                                          cfg_test_counter.h
 *
-*   Build-time configuration for DTest's counters (c/modules/test/
+*   Build-time configuration for DTest's counters (modules/test/c/
 * test_counter.h, and the C++ face's test_counter.hpp): the defaults every
 * test counter and tally starts from.
 *
-*   targets:  c/modules/test/test_counter.h  -> D_INTERNAL_TEST_TALLY_*,
+*   targets:  modules/test/c/test_counter.h  -> D_INTERNAL_TEST_TALLY_*,
 *                                               D_INTERNAL_TEST_COUNTER_*
-*             cpp/modules/test/test_counter.hpp (the counter defaults)
+*             modules/test/cpp/test_counter.hpp (the counter defaults)
 *   requires: cfg_common.h (helpers)
 *
 * THREE LAYERS, EACH OPTIONAL
@@ -43,7 +43,7 @@
 * checked, and resolved as D_INTERNAL_TEST_*.
 *
 *
-* path:      /inc/djinterp/config/c/modules/test/cfg_test_counter.h
+* path:      /inc/djinterp/modules/test/config/c/cfg_test_counter.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
 *                                                            revised: 2026.11.10
@@ -53,7 +53,7 @@
 #define DJINTERP_CONFIG_C_TEST_CFG_TEST_COUNTER_H 1
 
 // djinterp
-#include "../../../cfg_common.h"  // D_CFG_* helpers, user overrides
+#include "../../../../config/cfg_common.h" // D_CFG_* helpers, user overrides
 
 
 // D_CFG_TEST_TALLY_CAPACITY

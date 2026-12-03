@@ -47,7 +47,7 @@
 #include <djinterp/cpp/event/event_common.hpp>
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"   // spec mode: enriched authoring surface + run_module / run_suite
+#include "djinterp/modules/test/cpp/test_defaults.hpp"   // spec mode: enriched authoring surface + run_module / run_suite
 #endif
 
 

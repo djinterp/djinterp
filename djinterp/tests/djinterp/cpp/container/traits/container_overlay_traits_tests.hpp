@@ -60,10 +60,10 @@
 #ifndef DTEST_SPEC_MODE
 #include <djinterp/cpp/container/buffer/byte_buffer.hpp>
 #include <djinterp/cpp/container/traits/container_overlay_traits.hpp>
-#include <djinterp/cpp/modules/test/test_defaults.hpp>
+#include <djinterp/modules/test/cpp/test_defaults.hpp>
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/modules/test/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
 #endif
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only

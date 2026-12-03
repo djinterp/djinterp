@@ -233,8 +233,8 @@
 <p>The math subframework: scalar kernels, intervals, linear algebra,
 coordinate systems, geometry, and (in progress) expressions, functions
 and calculus. Everything is header-only. The numeric work is written
-once in C, under <code>inc/djinterp/c/modules/math/</code>; the C++
-headers under <code>inc/djinterp/cpp/modules/math/</code> are faces over
+once in C, under <code>inc/djinterp/modules/math/c/</code>; the C++
+headers under <code>inc/djinterp/modules/math/cpp/</code> are faces over
 it that add what each language level allows.</p>
 <p>This file says what is here and how to build and check it.
 <code>roadmap.html</code>, beside it, says what comes next and in what
@@ -251,10 +251,10 @@ level, each part from the level it begins at: the compile-time core, the
 forms on it, the calculus headers and <code>reify</code> from C++11
 (chunks 53, 56, 58 and 59), empty below it.</p>
 <div class="sourceCode" id="cb1"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;djinterp/cpp/modules/math/expr/expr.hpp&quot;</span><span class="pp">              </span><span class="co">// the language</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;djinterp/cpp/modules/math/complex.hpp&quot;</span><span class="pp">                </span><span class="co">// complex&lt;T&gt;</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;djinterp/cpp/modules/math/quaternion.hpp&quot;</span><span class="pp">             </span><span class="co">// quaternion&lt;T&gt;</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;djinterp/cpp/modules/math/linear_algebra/linalg.hpp&quot;</span><span class="pp">  </span><span class="co">// linalg</span></span>
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;djinterp/modules/math/cpp/expr/expr.hpp&quot;</span><span class="pp">              </span><span class="co">// the language</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;djinterp/modules/math/cpp/complex.hpp&quot;</span><span class="pp">                </span><span class="co">// complex&lt;T&gt;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;djinterp/modules/math/cpp/quaternion.hpp&quot;</span><span class="pp">             </span><span class="co">// quaternion&lt;T&gt;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;djinterp/modules/math/cpp/linear_algebra/linalg.hpp&quot;</span><span class="pp">  </span><span class="co">// linalg</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="kw">namespace</span> m  <span class="op">=</span> djinterp<span class="op">::</span>math<span class="op">;</span></span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="kw">namespace</span> la <span class="op">=</span> djinterp<span class="op">::</span>math<span class="op">::</span>linalg<span class="op">;</span></span>
@@ -347,7 +347,7 @@ bits</td>
 <td><code>d_math_*</code>, <code>dj_math_value</code>,
 <code>complex_number.h</code>, <code>quaternion.h</code>,
 <code>matrix.h</code>, ...</td>
-<td><code>inc/djinterp/c/modules/math/</code> (section 3)</td>
+<td><code>inc/djinterp/modules/math/c/</code> (section 3)</td>
 </tr>
 <tr class="even">
 <td>take all of it</td>
@@ -369,7 +369,7 @@ bits</td>
 </thead>
 <tbody>
 <tr class="odd">
-<td>C core (<code>c/modules/math/</code>)</td>
+<td>C core (<code>modules/math/c/</code>)</td>
 <td>28</td>
 <td>C99; ISO strict C++98 as C++</td>
 <td><code>_c</code> forms, the rational kernels, the value layer,
@@ -636,12 +636,12 @@ stubs</td>
 </tbody>
 </table>
 <p>From chunk 45b the lane works in the restructured tree: the C core in
-<code>inc/djinterp/c/modules/math/</code>, its configuration in
-<code>inc/djinterp/config/c/modules/math/</code>, the faces in
-<code>inc/djinterp/cpp/modules/math/</code> and the expression core in
-<code>inc/djinterp/cpp/modules/parse/expression/</code>, the tests
-likewise under <code>tests/djinterp/c/modules/math/</code> and
-<code>tests/djinterp/cpp/modules/math/</code>; and every C type is named
+<code>inc/djinterp/modules/math/c/</code>, its configuration in
+<code>inc/djinterp/modules/math/config/c/</code>, the faces in
+<code>inc/djinterp/modules/math/cpp/</code> and the expression core in
+<code>inc/djinterp/modules/parse/cpp/expression/</code>, the tests
+likewise under <code>tests/djinterp/modules/math/c/</code> and
+<code>tests/djinterp/modules/math/cpp/</code>; and every C type is named
 with <code>dj_</code>, the restructure's prefix
 (<code>struct dj_complex_dbl</code>, <code>dj_math_umax</code>), its
 functions keeping <code>d_</code>.</p>
@@ -650,8 +650,8 @@ functions keeping <code>d_</code>.</p>
 clang++, plain and testing, at every rung from that one to C++26. Every
 header not on the ladder's known list
 (<code>scripts/ci/ladder_known.txt</code>) passes all of them.</p>
-<p>Tests: 29 C harnesses (<code>tests/djinterp/c/modules/math/</code>)
-and 46 face tests (<code>tests/djinterp/cpp/modules/math/</code>), one
+<p>Tests: 29 C harnesses (<code>tests/djinterp/modules/math/c/</code>)
+and 46 face tests (<code>tests/djinterp/modules/math/cpp/</code>), one
 of them for <code>parse/expression/</code>, one for the lazy type (chunk
 60), five for the compile-time core (chunks 53, 56 and 58), one for the
 bridge from it to the language, <code>reify</code> (chunk 59), and eight
@@ -668,7 +668,7 @@ to it instead of restating it. Element types the C core does not cover
 rulings of 2026.10.04.</p>
 <p><strong>Kernels.</strong> A kernel is a function defined in a header,
 marked with one of five qualifiers from
-<code>c/modules/math/math_common.h</code>:</p>
+<code>modules/math/c/math_common.h</code>:</p>
 <ul>
 <li><code>D_MATH_FN</code>: pure arithmetic. A
 <code>static inline</code> function in C, and an <code>inline</code> one
@@ -846,7 +846,7 @@ to 512 bits, by <code>wide.h</code>'s division.</li>
 an inline number meet any boxed kind: converted to the nearest value of
 its type, so a comparison stays exact too. Each value is a box of its
 own, allocated through two knobs in
-<code>config/c/modules/math/cfg_value_wide.h</code> (<code>malloc</code>
+<code>modules/math/config/c/cfg_value_wide.h</code> (<code>malloc</code>
 and <code>free</code> unless set otherwise); where no storage is given,
 the result is a memory error.</p>
 <p><strong>The value in C++.</strong> <code>math/value.hpp</code> is the
@@ -1149,7 +1149,7 @@ types, as a 32-bit x87 does, their exact steps are taken in long double
 are the core's too, in every family and both forms, their long double
 kernels and exp's within 0.53 of an ulp (S286). Each function's bound in
 steps is in the header's banner, and
-<code>tests/djinterp/c/modules/math/t_complex.c</code> checks them
+<code>tests/djinterp/modules/math/c/t_complex.c</code> checks them
 against references made by mpmath, kept beside it (S288). Chunk 42 adds
 the five C99 has only for real arguments, <code>exp2</code>,
 <code>log2</code>, <code>log10</code>, <code>log1p</code> and
@@ -1266,7 +1266,7 @@ integer's and the matrix's too, are counted by <code>value.h</code>'s
 <code>d_math_boxed_hold</code> and <code>d_math_boxed_unhold</code>,
 atomically by default wherever the compiler can, behind the knob
 <code>D_CFG_MATH_VALUE_ATOMIC_HOLDERS</code> of the new
-<code>config/c/modules/math/cfg_value.h</code>, so that values may be
+<code>modules/math/config/c/cfg_value.h</code>, so that values may be
 shared between threads (S326, closing S134's flag).</p>
 <p><strong>Complex functions in the language.</strong> Step 23's second
 part comes in two chunks (S335), of which chunk 41 is the first. Each
@@ -1888,7 +1888,7 @@ twice; <code>log</code> switched after its speed step, in chunk 66
 (S496).</p>
 <p><strong>The scalar helpers.</strong> Chunk 64 (S483 to S488), as the
 owner's ruling 13 has them, step 52 of 62.
-<code>c/modules/math/scalar.h</code>, generated, gives each family
+<code>modules/math/c/scalar.h</code>, generated, gives each family
 <code>abs</code>, <code>copysign</code> and <code>is_finite</code>;
 <code>min</code> and <code>max</code>, IEEE 754-2019's minimum and
 maximum, a NaN in either giving that NaN and -0 below +0, as the
@@ -1988,7 +1988,7 @@ hands over (S503).</p>
 the owner's note on his ruling of <code>log_fast</code> asked: ours or
 the C library's, by a knob of the build or an option at run time, for
 the most a user can configure. A new
-<code>config/c/modules/math/cfg_exponential.h</code> holds three knobs:
+<code>modules/math/config/c/cfg_exponential.h</code> holds three knobs:
 <code>D_CFG_MATH_EXP_FAST</code> and <code>D_CFG_MATH_LOG_FAST</code>,
 whether <code>d_math_exp_fast_dbl</code> and
 <code>d_math_log_fast_dbl</code> are djinterp's own formulas, the
@@ -2014,7 +2014,7 @@ again (S509), and writes this module's documents as HTML in
 <p><strong>The reduction by pi/2 and the wraps.</strong> Chunk 69 (S511
 to S517), step 55 begun, the first of its three chunks, as ruling 15
 places the angle's wrapping with the sine and cosine.
-<code>c/modules/math/circular.h</code>, new and generated, the double
+<code>modules/math/c/circular.h</code>, new and generated, the double
 family alone, in double arithmetic and integers - no long double and no
 C library - and constant expressions from C++14.
 <code>d_math_reduce_half_pi_dbl(x, &amp;q)</code> gives x = (4 j + q)
@@ -2169,7 +2169,7 @@ precision of its own. A text that is not a number, or a fraction over 0,
 is unordered with everything, as a NaN is.</p>
 <hr />
 <h2 id="3-layout">3. Layout</h2>
-<pre><code>inc/djinterp/c/modules/math/            the C core
+<pre><code>inc/djinterp/modules/math/c/            the C core
   math_common.h        kernel qualifiers, widest integers, evaluation width
   float_order.h        next_up, next_down, advance, steps between values
   interval.h           integer intervals (hand-written)
@@ -2222,7 +2222,7 @@ is unordered with everything, as a NaN is.</p>
   decomp_*.h, cmat_*.h, cplx_*.h, quat_*.h, vec_*.h, coord_*.h, mat_*.h,
   exponential_*.h      the eight headers&#39; parts, each standing alone
 
-inc/djinterp/cpp/modules/math/          the C++ faces
+inc/djinterp/modules/math/cpp/          the C++ faces
   math_common.hpp      NS_MATH and the environment
   constants.hpp        constants::of&lt;T&gt;::pi() and kin; number bases
   quaternion.hpp       the one quaternion: math::quaternion&lt;T&gt;, quaternion.h&#39;s face
@@ -2261,27 +2261,27 @@ inc/djinterp/cpp/modules/math/          the C++ faces
                        them all
   math.hpp             umbrella: every header of the module
 
-docs/djinterp/cpp/modules/math/     the module&#39;s documents, HTML (S510)
+docs/djinterp/modules/math/cpp/     the module&#39;s documents, HTML (S510)
   README.html, roadmap.html, decisions.html, comparison.html
 
-inc/djinterp/config/c/modules/math/     the C core&#39;s knobs
+inc/djinterp/modules/math/config/c/     the C core&#39;s knobs
   cfg_value.h          how every box counts its holders
   cfg_value_wide.h     where the wide integer&#39;s boxes are stored
   cfg_mat.h            how far the matrices&#39; solve refines (chunk 49)
   cfg_exponential.h    the fast exp and log: djinterp&#39;s or the C
                        library&#39;s (chunk 68)
 
-inc/djinterp/config/cpp/modules/math/expr/
+inc/djinterp/modules/math/config/cpp/expr/
   cfg_expr.h           the language&#39;s knobs: a compiled term&#39;s stack
 
-inc/djinterp/cpp/modules/parse/expression/
+inc/djinterp/modules/parse/cpp/expression/
                        the expression core the language is built on
 
-tests/djinterp/c/modules/math/t_*.c     C harnesses, one per core header
-tests/djinterp/c/modules/math/math_tests_*.h
+tests/djinterp/modules/math/c/t_*.c     C harnesses, one per core header
+tests/djinterp/modules/math/c/math_tests_*.h
                        their shared random numbers, exact reference and
                        mpmath&#39;s references
-tests/djinterp/cpp/modules/math/**/t_*_face.cpp
+tests/djinterp/modules/math/cpp/**/t_*_face.cpp
                        face tests (t_expr_face.cpp in eight parts,
                        t_expr_face_*.hpp, one program: S438)
 scripts/gen_c_math_float.py             the generator, which runs
@@ -2295,14 +2295,14 @@ _handoffs/math98_*                      one record per delivered step,
                                         kept with the lane&#39;s deliveries,
                                         not in the tree (from 2026.11.21)</code></pre>
 <p>The run-time expression language, <code>math/expr/</code>, is built
-on <code>inc/djinterp/cpp/modules/parse/expression/</code>, the
+on <code>inc/djinterp/modules/parse/cpp/expression/</code>, the
 framework's shared expression core: a term type, folds, a
 precedence-climbing parser, a renderer and a compile-time term. Its
 floor is C++11. Chunk 27 fixed what stopped each part compiling once
 used, and
-<code>tests/djinterp/cpp/modules/math/t_parse_expression_face.cpp</code>
+<code>tests/djinterp/modules/math/cpp/t_parse_expression_face.cpp</code>
 runs all of it, over a small language of its own;
-<code>tests/djinterp/cpp/modules/math/expr/t_expr_face.cpp</code> runs
+<code>tests/djinterp/modules/math/cpp/expr/t_expr_face.cpp</code> runs
 <code>math/expr/</code>, and <code>t_expr_complex_face.cpp</code> beside
 it its complex numbers, and
 <code>t_expr_complex_function_face.cpp</code> their functions, with the
@@ -2373,14 +2373,14 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/ci/check_math_tests.sh fused         <span class="co"># as compilers that fuse</span></span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/gen_c_math_float.py <span class="at">--check</span>       <span class="co"># generated headers in step</span></span>
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/ci/ladder.py <span class="at">--known</span> scripts/ci/ladder_known.txt <span class="dt">\</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    inc/djinterp/c/modules/math inc/djinterp/cpp/modules/math</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    inc/djinterp/modules/math/c inc/djinterp/modules/math/cpp</span>
 <span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>                                                  <span class="co"># the ladders, the module</span></span>
 <span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/ci/check_style.py <span class="at">--known</span> scripts/ci/style_known.txt <span class="dt">\</span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    inc/djinterp/c/modules/math inc/djinterp/cpp/modules/math</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    inc/djinterp/modules/math/c inc/djinterp/modules/math/cpp</span>
 <span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>                                                  <span class="co"># the guides&#39; rules</span></span></code></pre></div>
 <p><code>scripts/ci/check_math_tests.sh</code> finds every C harness
-(<code>tests/djinterp/c/modules/math/t_*.c</code>) and every face test
-(<code>tests/djinterp/cpp/modules/math/**/t_*_face.cpp</code>) on each
+(<code>tests/djinterp/modules/math/c/t_*.c</code>) and every face test
+(<code>tests/djinterp/modules/math/cpp/**/t_*_face.cpp</code>) on each
 run, then builds and runs them in one of three tiers. A build passes
 when it compiles with warnings as errors, exits 0, and reports 0
 failures.</p>
@@ -2794,12 +2794,12 @@ his main of 2026.11.26, <code>527a9661</code>, alone (S508), and chunk
 2026.11.27, each as cut; chunk 70's goes over that main (S522), and
 chunk 71's after chunk 70's (S530). From 2026.11.18 the lane's notes and
 deliveries go out once a day. From 2026.11.26 the module's documents are
-HTML pages in <code>docs/djinterp/cpp/modules/math/</code>, as the
+HTML pages in <code>docs/djinterp/modules/math/cpp/</code>, as the
 owner's rule on file kinds has them; the lane keeps their Markdown with
 its records and writes each page from it by pandoc and the tree's hyphen
 pass, as his conversion did, the pages of his main coming out byte for
 byte (S510).</p>
-<p>Outside <code>cpp/modules/math/</code>, <code>c/modules/math/</code>
+<p>Outside <code>modules/math/cpp/</code>, <code>modules/math/c/</code>
 and their tests, this lane changed:</p>
 <ul>
 <li><code>re_std</code>'s <code>array</code> (5 files), and
@@ -2810,17 +2810,17 @@ owner's tree of 2026.10.23 has his own form of it, which stands);</li>
 <li>the ladders' known lists and the stdint lint's, then in
 <code>ci/</code> (lane A's <code>scripts/ci/</code> holds their
 successors), and <code>scripts/ci/check_math_tests.sh</code> (new);</li>
-<li><code>src/djinterp/cpp/modules/math/numeric_compare.cpp</code>, now
+<li><code>src/djinterp/modules/math/cpp/numeric_compare.cpp</code>, now
 a translation unit that only includes its header, as its neighbours
 there do;</li>
 <li><code>scripts/gen_c_math_float.py</code> (new), and its modules,
 <code>scripts/gen_c_math/</code> (new, S439);</li>
-<li><code>config/c/modules/math/cfg_value_wide.h</code> (new), the wide
+<li><code>modules/math/config/c/cfg_value_wide.h</code> (new), the wide
 integer's allocation hooks, and its neighbours <code>cfg_value.h</code>,
 <code>cfg_mat.h</code> and <code>cfg_exponential.h</code> (new, chunk
-68), with <code>config/cpp/modules/math/expr/cfg_expr.h</code>, math's
+68), with <code>modules/math/config/cpp/expr/cfg_expr.h</code>, math's
 other knobs;</li>
-<li><code>cpp/modules/parse/expression/</code>'s four headers
+<li><code>modules/parse/cpp/expression/</code>'s four headers
 <code>expression_ops.hpp</code>, <code>expression_parse.hpp</code>,
 <code>expression_render.hpp</code> and
 <code>expression_static.hpp</code> (chunk 27, P0): their defects fixed,

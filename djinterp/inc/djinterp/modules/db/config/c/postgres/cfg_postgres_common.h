@@ -2,7 +2,7 @@
 * djinterp [c][db]                                         cfg_postgres_common.h
 *
 * Build-time configuration shared by every module of djinterp's PostgreSQL
-* layer (c/modules/db/postgres/postgres_*.h).
+* layer (modules/db/c/postgres/postgres_*.h).
 *   One knob decides what the layer is built over: libpq, PostgreSQL's own
 * client library, or stubs that report D_DB_UNSUPPORTED, so that code using
 * the layer compiles and links where libpq is not installed and decides at
@@ -17,7 +17,7 @@
 * libpq but sets that knob to 0, or includes dconfig.h first, stops at the
 * layer's sources with an #error; it sets D_CFG_ENV_USING_POSTGRESQL=1
 * itself.
-*   Nothing else that includes the layer, cpp/modules/db's pg_connection among
+*   Nothing else that includes the layer, modules/db/cpp's pg_connection among
 * it, has libpq-fe.h in scope, unless the program asks for env's detection
 * itself. The public headers never include it: on Windows it spells `long long`,
 * which ISO C++98 refuses. They name libpq's connection by its struct tag,
@@ -27,12 +27,12 @@
 * (D_ENV_PG_DETECTED_VERSION); d_postgres_client_version_number reports the
 * library a program actually loads.
 *
-*   targets:  c/modules/db/postgres/postgres_*.h and their sources ->
+*   targets:  modules/db/c/postgres/postgres_*.h and their sources ->
 *             D_INTERNAL_POSTGRES, D_POSTGRES_FLOOR_*
 *   requires: cfg_common.h, cfg_env_postgres.h
 *
 *
-* path:      /inc/djinterp/config/c/modules/db/postgres/cfg_postgres_common.h
+* path:      /inc/djinterp/modules/db/config/c/postgres/cfg_postgres_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.16
@@ -67,7 +67,7 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_DB_POSTGRES_CFG_POSTGRES_COMMON_H 1
 
 // djinterp
-#include "../../../../cfg_common.h"  // D_CFG_IS_ON, D_CFG_IS_BOOL, user overrides
+#include "../../../../../config/cfg_common.h" // D_CFG_IS_ON, D_CFG_IS_BOOL, user overrides
 
 
 //==============================================================================
@@ -131,7 +131,7 @@ TABLE OF CONTENTS
 #endif
 
 // djinterp
-#include "../../../../env/db/postgres/cfg_env_postgres.h"  // env's knobs
+#include "../../env/postgres/cfg_env_postgres.h"           // env's knobs
 
 
 //==============================================================================

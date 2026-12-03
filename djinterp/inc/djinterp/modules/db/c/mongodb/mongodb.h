@@ -15,7 +15,7 @@
 * as stubs that report D_DB_UNSUPPORTED (D_CFG_MONGODB).
 *
 *
-* path:      /inc/djinterp/c/modules/db/mongodb/mongodb.h
+* path:      /inc/djinterp/modules/db/c/mongodb/mongodb.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
 *                                                            revised: 2026.10.28

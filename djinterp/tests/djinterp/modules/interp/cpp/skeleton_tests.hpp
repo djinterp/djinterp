@@ -24,8 +24,8 @@
 *   C++11, the skeleton's floor: below it the module has no blocks.
 *
 *
-* path:      /tests/djinterp/cpp/modules/interp/skeleton_tests.hpp
-* link(s):   /docs/djinterp/cpp/modules/interp/DESIGN.html
+* path:      /tests/djinterp/modules/interp/cpp/skeleton_tests.hpp
+* link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
 *                                                            revised: 2026.11.25
 *******************************************************************************/
@@ -44,7 +44,7 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "../../../../../inc/djinterp/env/env.h"  // language levels
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // specs
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // specs
 
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER

@@ -3,7 +3,7 @@
 *
 *   printf's heap fallback (c/text/ostream_format.h) on a build whose default
 * memory source is the null source, in DTest's C face
-* (c/modules/test/test_suite.h). The leaf compiles the memory source with
+* (modules/test/c/test_suite.h). The leaf compiles the memory source with
 * D_CFG_MEM_SOURCE_DEFAULT_NULL, and the runtime's ostream_format.c resolves
 * its source through it, so every request for the heap is refused.
 *

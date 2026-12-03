@@ -8,7 +8,7 @@
 * belong to the SSH module (net/ssh/ssh.h), which this builds on.
 *
 *
-* path:      /inc/djinterp/c/modules/net/sftp/sftp.h
+* path:      /inc/djinterp/modules/net/c/sftp/sftp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
 *                                                            revised: 2026.09.27

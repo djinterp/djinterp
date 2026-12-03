@@ -7,7 +7,7 @@
 * sees transactions begun natively too.
 *
 *
-* path:      /src/djinterp/c/modules/db/sqlite/sqlite_transaction.c
+* path:      /src/djinterp/modules/db/c/sqlite/sqlite_transaction.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.16
@@ -17,11 +17,11 @@
 // cfg_sqlite_common.h has env include sqlite3.h; it precedes every include.
 #define D_INTERNAL_SQLITE_SOURCE 1
 
-#include "../../../../../../inc/djinterp/c/modules/db/sqlite/sqlite_transaction.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/db/c/sqlite/sqlite_transaction.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL
 // djinterp
-#include "../../../../../../inc/djinterp/config/c/modules/db/sqlite/cfg_sqlite_common.h"  // D_INTERNAL_SQLITE
+#include "../../../../../../inc/djinterp/modules/db/config/c/sqlite/cfg_sqlite_common.h"  // D_INTERNAL_SQLITE
 #include "./sqlite_internal.h"  // sqlite3.h, the floor, the plumbing
 
 

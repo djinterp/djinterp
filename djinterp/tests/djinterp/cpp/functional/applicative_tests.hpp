@@ -64,7 +64,7 @@
 //   are rooted at the djinterp include directory (e.g. -I.../inc); adjust them
 //   to match your build tree.
 #include "djinterp/cpp/functional/applicative.hpp"
-#include "djinterp/cpp/modules/test/test_defaults.hpp"
+#include "djinterp/modules/test/cpp/test_defaults.hpp"
 
 
 NS_DJINTERP

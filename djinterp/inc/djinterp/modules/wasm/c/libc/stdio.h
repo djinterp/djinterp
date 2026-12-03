@@ -33,7 +33,7 @@
 * default, writes reals in C; D_CFG_WASM_REALS_HOST asks the host.
 *
 *
-* path:      /inc/djinterp/c/modules/wasm/libc/stdio.h
+* path:      /inc/djinterp/modules/wasm/c/libc/stdio.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
 *                                                            revised: 2026.11.30

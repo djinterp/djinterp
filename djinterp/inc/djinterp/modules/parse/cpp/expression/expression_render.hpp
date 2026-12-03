@@ -32,7 +32,7 @@
 * term and does not depend on the static face.
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/expression/expression_render.hpp
+* path:      /inc/djinterp/modules/parse/cpp/expression/expression_render.hpp
 * link(s):   ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
 *                                                            revised: 2026.11.18

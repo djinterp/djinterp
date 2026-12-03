@@ -34,8 +34,8 @@
 *     1.  DScanner
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/expr/scan.hpp
-* link(s):   /docs/djinterp/c/modules/parse/expr/expression_core_v2.html
+* path:      /inc/djinterp/modules/parse/cpp/expr/scan.hpp
+* link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
 *                                                            revised: 2026.11.27
 *******************************************************************************/
@@ -57,7 +57,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "./term.hpp"                               // NS_EXPR
 #include "./signature.hpp"                          // DSignature
-#include "../../../../c/modules/parse/expr/scan.h"  // the C scanner
+#include "../../c/expr/scan.h"                      // the C scanner
 // std
 #include <cstddef>  // std::size_t
 #include <cstring>  // std::memset, std::strlen

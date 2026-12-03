@@ -15,7 +15,7 @@
 * cleanly. Registration is the config owner's edit.
 *
 *
-* path:      /inc/djinterp/config/c/modules/net/ftp/cfg_ftp.h
+* path:      /inc/djinterp/modules/net/config/c/ftp/cfg_ftp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.09.29
@@ -45,7 +45,7 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_NET_FTP_CFG_FTP_H 1
 
 // djinterp
-#include "../../../../cfg_common.h"  // D_CFG_NORM
+#include "../../../../../config/cfg_common.h" // D_CFG_NORM
 
 
 //==============================================================================

@@ -48,7 +48,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/sync/test_sync.hpp
+* path:      /inc/djinterp/modules/test/cpp/sync/test_sync.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
 *                                                            revised: 2026.10.01
@@ -82,7 +82,7 @@ TABLE OF CONTENTS
 #include <cstddef>  // std::size_t, std::nullptr_t
 
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
+#include "../../../../cpp/djinterp.hpp" // framework root
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     // std
@@ -106,8 +106,8 @@ TABLE OF CONTENTS
 #endif
 
 // djinterp
-#include "../../../sync/atomic.hpp"   // wait
-#include "../../../sync/condvar.hpp"  // portable_condvar, wait_for, wait
+#include "../../../../cpp/sync/atomic.hpp" // wait
+#include "../../../../cpp/sync/condvar.hpp" // portable_condvar, wait_for, wait
 #include "../test_common.hpp"         // unused here
 
 

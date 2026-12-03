@@ -40,10 +40,10 @@
 *
 *   Build (from the repo root), at any language level from C99:
 *     cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic-errors -Iinc             \
-*        tests/djinterp/c/modules/math/t_value.c -o t_value -lm
+*        tests/djinterp/modules/math/c/t_value.c -o t_value -lm
 *
 *
-* path:      /tests/djinterp/c/modules/math/t_value.c
+* path:      /tests/djinterp/modules/math/c/t_value.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
 *                                                            revised: 2026.11.28
@@ -53,7 +53,7 @@
 #include <stdio.h>   // printf, sprintf
 #include <string.h>  // strlen
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/math/value.h"  // unit under test
+#include "../../../../../inc/djinterp/modules/math/c/value.h"  // unit under test
 // tests
 #include "./math_tests_exact.h"  // the exact reference
 

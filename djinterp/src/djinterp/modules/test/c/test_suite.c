@@ -28,12 +28,12 @@
 * counted or kept. A spec test this file runs hides it, and gives it back.
 *
 *
-* path:      /src/djinterp/c/modules/test/test_suite.c
+* path:      /src/djinterp/modules/test/c/test_suite.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
 *                                                            revised: 2026.12.01
 *******************************************************************************/
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // corresponding header
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // corresponding header
 
 // std
 #include <errno.h>   // errno

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                       test_race_tests.hpp
 *
-*   DTest suite header for inc/djinterp/cpp/modules/test/sync/test_race.hpp -
+*   DTest suite header for inc/djinterp/modules/test/cpp/sync/test_race.hpp -
 * the data-race detection toolkit (repeated-run race probe, atomicity observer,
 * linearization log, and the sequential-consistency checker).
 *
@@ -24,7 +24,7 @@
 * delivery.  Apply the substitution below, then build with
 * -DD_HR_FACTORY_RETURNABLE=1 to enable the block.
 *
-*   Exact substitution, in inc/djinterp/cpp/modules/test/sync/test_race.hpp, in
+*   Exact substitution, in inc/djinterp/modules/test/cpp/sync/test_race.hpp, in
 *   class DRaceProbe, immediately after the two deleted-copy lines:
 *
 *       DRaceProbe(const DRaceProbe&)            = delete;
@@ -60,7 +60,7 @@
 *   hand-built event sequences exactly.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/sync/test_race_tests.hpp
+* path:      /tests/djinterp/modules/test/cpp/sync/test_race_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
 *                                                            revised: 2026.09.21
@@ -80,10 +80,10 @@
 // - (part 1) mode-gated includes ------------------------------------------
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../../inc/djinterp/cpp/modules/test/sync/test_race.hpp"  // the header under test (normal)
+#include "../../../../../../inc/djinterp/modules/test/cpp/sync/test_race.hpp"  // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"  // module_spec +
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec +
                                                         // run_module (spec)
 #endif
 

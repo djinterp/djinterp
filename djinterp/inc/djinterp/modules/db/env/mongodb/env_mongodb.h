@@ -27,7 +27,7 @@
 * whatever the build.
 *
 *
-* path:      /inc/djinterp/env/db/mongodb/env_mongodb.h
+* path:      /inc/djinterp/modules/db/env/mongodb/env_mongodb.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
 *                                                            revised: 2026.10.28
@@ -251,7 +251,7 @@ TABLE OF CONTENTS
 #define DJINTERP_ENV_DB_MONGODB_ENV_MONGODB_H 1
 
 // djinterp
-#include "../../../config/env/db/mongodb/cfg_env_mongodb.h"  // config
+#include "../../config/env/mongodb/cfg_env_mongodb.h"        // config
 #include "../env_db.h"  // base database detection (D_ENV_DB_*)
 
 

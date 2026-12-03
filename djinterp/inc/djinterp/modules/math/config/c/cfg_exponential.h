@@ -45,7 +45,7 @@
 * (S491, S501).
 *
 *
-* path:      /inc/djinterp/config/c/modules/math/cfg_exponential.h
+* path:      /inc/djinterp/modules/math/config/c/cfg_exponential.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
 *                                                            revised: 2026.11.28
@@ -69,7 +69,7 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_MATH_CFG_EXPONENTIAL_H 1
 
 // djinterp
-#include "../../../cfg_common.h"  // D_CFG_* helpers, user overrides
+#include "../../../../config/cfg_common.h" // D_CFG_* helpers, user overrides
 
 
 //==============================================================================

@@ -3,7 +3,7 @@
 *
 *   The template engine (c/text/ostream_template.h) built with the refusing
 * UTF-8 knob, D_CFG_OSTREAM_TEMPLATE_UTF8_REFUSE, in DTest's C face
-* (c/modules/test/test_suite.h). The leaf compiles the engine with the knob.
+* (modules/test/c/test_suite.h). The leaf compiles the engine with the knob.
 *
 *   WHAT THIS PINS. Text that isn't valid UTF-8, written for JSON or XML, is
 * refused whole: nothing of it reaches the stream, not even its quote or its

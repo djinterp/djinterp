@@ -9,7 +9,7 @@
 * answer it, so there is no native run to compare with.
 *
 *
-* path:      /tests/djinterp/c/modules/wasm/check/probe_heap.c
+* path:      /tests/djinterp/modules/wasm/c/check/probe_heap.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
 *                                                            revised: 2026.11.18

@@ -6,7 +6,7 @@
 * helpers more than one of them calls. Not part of parse's interface.
 *
 *
-* path:      /src/djinterp/c/modules/parse/json/json_internal.h
+* path:      /src/djinterp/modules/parse/c/json/json_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
 *                                                            revised: 2026.12.01
@@ -16,7 +16,7 @@
 #define DJINTERP_C_PARSE_JSON_INTERNAL_H 1
 
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/parse/json/json.h"  // the reader
+#include "../../../../../../inc/djinterp/modules/parse/c/json/json.h"  // the reader
 
 
 D_EXTERN_C_BEGIN

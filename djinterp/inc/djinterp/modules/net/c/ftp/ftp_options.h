@@ -7,7 +7,7 @@
 * with defaults that favor safety.
 *
 *
-* path:      /inc/djinterp/c/modules/net/ftp/ftp_options.h
+* path:      /inc/djinterp/modules/net/c/ftp/ftp_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.04
@@ -29,7 +29,7 @@ TABLE OF CONTENTS
 #define DJINTERP_C_NET_FTP_FTP_OPTIONS_H 1
 
 // djinterp
-#include "../../../djinterp.h"  // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "./ftp_transfer.h"    // dj_ftp_type
 #include "./ftp_endpoint.h"    // dj_ftp_data_mode
 #include "./ftp_security.h"    // dj_ftp_security, dj_ftp_protection

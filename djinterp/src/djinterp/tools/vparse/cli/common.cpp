@@ -27,7 +27,7 @@
 #include <utility>    // std::move
 #include <vector>     // std::vector
 // djinterp
-#include "djinterp/c/modules/parse/cli/arg_parser/arg_parser.h"  // option values,
+#include "djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // option values,
                                                          // sinks
 #include "djinterp/tools/cli/c/cli_program.h"  // d_cli_report,
                                                // d_cli_usage_error,

@@ -14,7 +14,7 @@
 * the certificates net_tests_pki.c makes; without them they pass as skipped.
 *
 *
-* path:      /tests/djinterp/c/modules/net/smtp/smtp_tests.h
+* path:      /tests/djinterp/modules/net/c/smtp/smtp_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.13
@@ -47,10 +47,10 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/net/smtp/smtp.h"  // the kernel
+#include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp.h"  // the kernel
 #include "../net_tests_peer.h"                       // peer, toy engine
 #include "../net_tests_assert.h"                  // asserts
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 D_EXTERN_C_BEGIN

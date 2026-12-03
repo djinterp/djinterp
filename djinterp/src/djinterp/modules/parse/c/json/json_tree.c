@@ -15,19 +15,19 @@
 * hold is reported once and fails the tree.
 *
 *
-* path:      /src/djinterp/c/modules/parse/json/json_tree.c
+* path:      /src/djinterp/modules/parse/c/json/json_tree.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
 *                                                            revised: 2026.12.01
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/parse/json/json_tree.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/parse/c/json/json_tree.h"  // corresponding header
 // std
 #include <string.h>  // memcmp, memcpy, memset
 #if (D_INTERNAL_PARSE_JSON_HEAP == 1)
     #include <stdlib.h>  // free
 #endif
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/parse/storage.h"  // d_parse_grow
+#include "../../../../../../inc/djinterp/modules/parse/c/storage.h"  // d_parse_grow
 #include "./json_internal.h"                                          // reports
 
 

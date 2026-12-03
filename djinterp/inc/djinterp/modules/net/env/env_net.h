@@ -33,7 +33,7 @@
 * module and may be included directly.
 *
 *
-* path:      /inc/djinterp/env/net/env_net.h
+* path:      /inc/djinterp/modules/net/env/env_net.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
 *                                                            revised: 2026.09.26
@@ -116,7 +116,7 @@ TABLE OF CONTENTS
 #define DJINTERP_ENV_NET_ENV_NET_H 1
 
 // djinterp
-#include "../env.h"  // D_ENV_ARCH_ENDIAN, D_ENV_C_HAS_*
+#include "../../../env/env.h" // D_ENV_ARCH_ENDIAN, D_ENV_C_HAS_*
 
 
 //==============================================================================

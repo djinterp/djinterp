@@ -4,7 +4,7 @@
 *   The suite's fixtures (djin_tests_fixtures.h).
 *
 *
-* path:      /tests/djinterp/c/modules/interp/djin_tests_fixtures.c
+* path:      /tests/djinterp/modules/interp/c/djin_tests_fixtures.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
 *                                                            revised: 2026.11.11

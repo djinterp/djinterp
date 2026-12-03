@@ -9,7 +9,7 @@
 * timespec_get fail, with ENOSYS. A line per check, then 0 when all held.
 *
 *
-* path:      /tests/djinterp/c/modules/wasm/check/probe_clock.c
+* path:      /tests/djinterp/modules/wasm/c/check/probe_clock.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
 *                                                            revised: 2026.11.18

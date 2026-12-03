@@ -8,7 +8,7 @@
 * with semantic actions that sum.
 *
 *
-* path:      /tests/djinterp/cpp/modules/parsegen/vparse/vparse_tests_lr.cpp
+* path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_lr.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
 *                                                            revised: 2026.10.04

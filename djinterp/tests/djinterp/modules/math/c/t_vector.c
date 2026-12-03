@@ -27,10 +27,10 @@
 *
 *   Build (from the repo root), at any language level from C99:
 *     cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic-errors -Iinc             \
-*        tests/djinterp/c/modules/math/t_vector.c -o t_vec -lm
+*        tests/djinterp/modules/math/c/t_vector.c -o t_vec -lm
 *
 *
-* path:      /tests/djinterp/c/modules/math/t_vector.c
+* path:      /tests/djinterp/modules/math/c/t_vector.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
 *                                                            revised: 2026.11.29
@@ -41,8 +41,8 @@
 #include <stdio.h>   // printf
 #include <string.h>  // memcpy
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/math/vector.h"  // unit under test
-#include "../../../../../inc/djinterp/c/modules/math/self_test.h"  // d_math_formulas_fuse
+#include "../../../../../inc/djinterp/modules/math/c/vector.h"  // unit under test
+#include "../../../../../inc/djinterp/modules/math/c/self_test.h"  // d_math_formulas_fuse
 
 
 static long          g_checks   = 0;

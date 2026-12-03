@@ -11,7 +11,7 @@
 * part to 45 significant digits.
 *
 *
-* path:      /tests/djinterp/cpp/modules/math/expr/math_tests_expr_qmatrix_refs.h
+* path:      /tests/djinterp/modules/math/cpp/expr/math_tests_expr_qmatrix_refs.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.08
 *                                                            revised: 2026.11.08

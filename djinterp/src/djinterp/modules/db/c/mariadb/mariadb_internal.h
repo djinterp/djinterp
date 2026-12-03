@@ -24,7 +24,7 @@
 * MySQL 5.7 and MariaDB 10.3.
 *
 *
-* path:      /src/djinterp/c/modules/db/mariadb/mariadb_internal.h
+* path:      /src/djinterp/modules/db/c/mariadb/mariadb_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.11.04
@@ -112,8 +112,8 @@ TABLE OF CONTENTS
 #include <time.h>    // time_t
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../../../inc/djinterp/c/modules/db/mariadb/mariadb_common.h"  // layer
-#include "../../../../../../inc/djinterp/env/db/mariadb/env_mariadb.h"  // mysql.h
+#include "../../../../../../inc/djinterp/modules/db/c/mariadb/mariadb_common.h"  // layer
+#include "../../../../../../inc/djinterp/modules/db/env/mariadb/env_mariadb.h" // mysql.h
 #include "../db_internal.h"  // dj_internal_db_buffer, the builders
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t

@@ -9,13 +9,13 @@
 * slot after every branch and jump; nothing is inserted here.
 *
 *
-* path:      /src/djinterp/c/modules/jit/jit_mips.c
+* path:      /src/djinterp/modules/jit/c/jit_mips.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
 *                                                            revised: 2026.09.20
 *******************************************************************************/
 
-#include "../../../../../inc/djinterp/c/modules/jit/jit_mips.h"
+#include "../../../../../inc/djinterp/modules/jit/c/jit_mips.h"
 
 
 //==============================================================================

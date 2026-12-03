@@ -10,7 +10,7 @@
 * net_common.c, tcp.c and dmutex.c, and -lcurl.
 *
 *
-* path:      /tests/djinterp/cpp/modules/net/curl/curl_tests.cpp
+* path:      /tests/djinterp/modules/net/cpp/curl/curl_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
 *                                                            revised: 2026.11.23
@@ -23,7 +23,7 @@
 #include <string>     // std::string
 // djinterp
 #include "../../../../../../inc/djinterp/c/sync/dmutex.h"  // d_thread_create
-#include "../../../../../../inc/djinterp/cpp/modules/net/tcp/tcp.hpp"  // tcp_acceptor
+#include "../../../../../../inc/djinterp/modules/net/cpp/tcp/tcp.hpp"  // tcp_acceptor
 
 
 NS_DJINTERP
@@ -641,7 +641,7 @@ tests_curl_versions
   - asking for HTTP/1.1 gets the 200 over HTTP/1.1, which the response says
   - libcurl's choice, in the clear, is HTTP/1.1 too
   - where libcurl has HTTP/2, prior knowledge to this HTTP/1.1 server fails,
-    with no version; c/modules/net/curl's suite tests HTTP/2 itself
+    with no version; modules/net/c/curl's suite tests HTTP/2 itself
   - where libcurl has HTTP/3, http_3 in the clear is HTTP/1.1; where it
     hasn't, http_3_only is an unsupported protocol
 */

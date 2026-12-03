@@ -4,18 +4,18 @@
 *   Definitions for the non-inline declarations in grammar.h.
 *
 *
-* path:      /src/djinterp/c/modules/parsegen/grammar.c
+* path:      /src/djinterp/modules/parsegen/c/grammar.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
 *                                                            revised: 2026.11.04
 *******************************************************************************/
-#include "../../../../../inc/djinterp/c/modules/parsegen/grammar.h"  // corresponding header
+#include "../../../../../inc/djinterp/modules/parsegen/c/grammar.h"  // corresponding header
 // std
 #include <stdio.h>   // snprintf
 #include <string.h>  // memset, strcmp
 // djinterp
 #include "../../../../../inc/djinterp/c/dckdint.h"                 // d_ckd_mul
-#include "../../../../../inc/djinterp/c/modules/parse/storage.h"  // d_parse_grow, the shared
+#include "../../../../../inc/djinterp/modules/parse/c/storage.h"  // d_parse_grow, the shared
                                                        // growth policy
 #if (D_INTERNAL_PARSEGEN_GRAMMAR_HEAP == 1)
 #include <stdlib.h>  // malloc, free

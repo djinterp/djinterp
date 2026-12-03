@@ -41,7 +41,7 @@
 * μF is the parsable carrier live in grammar/.
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/parse.hpp
+* path:      /inc/djinterp/modules/parse/cpp/parse.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.11
 *                                                            revised: 2026.10.02
@@ -77,10 +77,10 @@ TABLE OF CONTENTS
 #include <type_traits>
 #include <utility>
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../meta/type_utility.hpp"  // void_t
+#include "../../../cpp/djinterp.hpp"
+#include "../../../cpp/meta/type_utility.hpp" // void_t
 #include "./substrate.hpp"  // NS_PARSE
-#include "../../functional/result.hpp"
+#include "../../../cpp/functional/result.hpp"
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t
 

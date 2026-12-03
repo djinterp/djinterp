@@ -9,7 +9,7 @@
 * sink of the test's choosing.
 *
 *
-* path:      /tests/djinterp/c/modules/net/net_tests_memory.c
+* path:      /tests/djinterp/modules/net/c/net_tests_memory.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.14
@@ -18,8 +18,8 @@
 // std
 #include <string.h>  // memcmp, memset
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/net/net_memory.h"  // pipes, memory streams
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../inc/djinterp/modules/net/c/net_memory.h"  // pipes, memory streams
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 /*

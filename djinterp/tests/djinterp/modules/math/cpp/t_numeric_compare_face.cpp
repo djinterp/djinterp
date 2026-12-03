@@ -20,18 +20,18 @@
 *
 *   Build (from the repo root), at any level from C++98:
 *     c++ -std=c++98 -Wall -Wextra -Werror -Wshadow -pedantic-errors -Iinc   \
-*         tests/djinterp/cpp/modules/math/t_numeric_compare_face.cpp           \
+*         tests/djinterp/modules/math/cpp/t_numeric_compare_face.cpp           \
 *         -o t_compare -lm
 *
 *
-* path:      /tests/djinterp/cpp/modules/math/t_numeric_compare_face.cpp
+* path:      /tests/djinterp/modules/math/cpp/t_numeric_compare_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
 *                                                            revised: 2026.11.07
 *******************************************************************************/
-#include "../../../../../inc/djinterp/cpp/modules/math/numeric_compare.hpp"  // tested
+#include "../../../../../inc/djinterp/modules/math/cpp/numeric_compare.hpp"  // tested
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/math/literal.h"  // the C core's exact
+#include "../../../../../inc/djinterp/modules/math/c/literal.h"  // the C core's exact
                                                     // reading, a reference
 // std
 #include <cstdio>   // std::printf, std::sprintf

@@ -9,7 +9,7 @@
 * places.
 *
 *
-* path:      /tests/djinterp/c/modules/net/smtp/smtp_tests_server.c
+* path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_server.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.13
@@ -21,7 +21,7 @@
 #include <string.h>   // memcpy, memset, strcmp, strstr
 // djinterp
 #include "../net_tests_support.h"  // dj_tests_net_mock
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 // SCRIPTED_COMMANDS, SCRIPTED_REPLIES

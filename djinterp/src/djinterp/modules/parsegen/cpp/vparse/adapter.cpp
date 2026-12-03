@@ -4,13 +4,13 @@
 * Definitions for `adapter.hpp`.
 *
 *
-* path:      /src/djinterp/cpp/modules/parsegen/vparse/adapter.cpp
+* path:      /src/djinterp/modules/parsegen/cpp/vparse/adapter.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
 *                                                            revised: 2026.10.01
 *******************************************************************************/
 // djinterp
-#include "djinterp/cpp/modules/parsegen/vparse/adapter.hpp"
+#include "djinterp/modules/parsegen/cpp/vparse/adapter.hpp"
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
 
 // std

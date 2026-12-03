@@ -14,7 +14,7 @@
 * each scenario as a test of its own.
 *
 *
-* path:      /tests/djinterp/c/modules/net/ftps/ftps_tests_loopback.c
+* path:      /tests/djinterp/modules/net/c/ftps/ftps_tests_loopback.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
 *                                                            revised: 2026.11.20
@@ -26,9 +26,9 @@
 #include <stddef.h>   // size_t
 #include <string.h>   // memcpy, memcmp
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp.h"    // d_ftp_client_*
-#include "../../../../../../inc/djinterp/c/modules/net/ftps/ftps.h"  // d_ftps_client_*
-#include "../../../../../../inc/djinterp/c/modules/net/tls/tls.h"  // d_tls_session_info
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp.h"    // d_ftp_client_*
+#include "../../../../../../inc/djinterp/modules/net/c/ftps/ftps.h"  // d_ftps_client_*
+#include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // d_tls_session_info
 
 
 // g_suite

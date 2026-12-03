@@ -2,13 +2,13 @@
 * djinterp [cpp][test]                     write_only_container_tests_append.cpp
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/write_only_container_tests_append.cpp
+* path:      /tests/djinterp/modules/test/cpp/write_only_container_tests_append.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // djinterp
-#include "../../container/write_only_container_tests.hpp"  // corresponding header
+#include "../../../cpp/container/write_only_container_tests.hpp" // corresponding header
 
 NS_DJINTERP
 NS_TESTING

@@ -54,7 +54,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/archive/test_archive.hpp
+* path:      /inc/djinterp/modules/test/cpp/archive/test_archive.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
 *                                                            revised: 2026.09.30
@@ -97,10 +97,10 @@ VI.   ROUND-TRIP DRIVERS
 #include <string>   // std::string
 #include <vector>   // unused here
 // djinterp
-#include "../../../djinterp.hpp"                      // framework root
-#include "../../../util/archive/archive.hpp"          // entry, entry_list,
+#include "../../../../cpp/djinterp.hpp"               // framework root
+#include "../../../../cpp/util/archive/archive.hpp"   // entry, entry_list,
                                                       // byte_blob, formats
-#include "../../../util/archive/archive_detect.hpp"   // the recognition rules
+#include "../../../../cpp/util/archive/archive_detect.hpp" // the recognition rules
 
 
 NS_DJINTERP

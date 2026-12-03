@@ -83,7 +83,7 @@
 * by default). No D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/test_traits.hpp
+* path:      /inc/djinterp/modules/test/cpp/test_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
 *                                                            revised: 2026.12.01
@@ -125,9 +125,9 @@ TABLE OF CONTENTS
 #include <type_traits>  // std::integral_constant, std::void_t
 #include <utility>      // std::declval
 // djinterp
-#include "../../djinterp.hpp"           // framework root
-#include "../../meta/trait_detect.hpp"  // D_VOID_T + the D_TYPE_TRAIT_* family
-#include "../../meta/type_traits.hpp"   // the detection idiom this header reads
+#include "../../../cpp/djinterp.hpp"    // framework root
+#include "../../../cpp/meta/trait_detect.hpp" // D_VOID_T + the D_TYPE_TRAIT_* family
+#include "../../../cpp/meta/type_traits.hpp" // the detection idiom this header reads
 #include "./test_common.hpp"            // unused here
 
 

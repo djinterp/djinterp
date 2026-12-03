@@ -16,7 +16,7 @@
 * client this path held, which is retired to _retired/relay94_net_http.
 *
 *
-* path:      /inc/djinterp/cpp/modules/net/http/http.hpp
+* path:      /inc/djinterp/modules/net/cpp/http/http.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.11.24
@@ -88,9 +88,9 @@ TABLE OF CONTENTS
 #include <utility>  // std::pair
 #include <vector>   // std::vector
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
+#include "../../../../cpp/djinterp.hpp" // framework root
 #include "../net_common.hpp"   // NS_NET, the net C++ layer
-#include "../../../../c/modules/net/http/http.h"            // the C vocabulary
+#include "../../c/http/http.h"                              // the C vocabulary
 
 
 NS_DJINTERP

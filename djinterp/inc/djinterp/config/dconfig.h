@@ -45,28 +45,28 @@ TABLE OF CONTENTS
 #include "djinterp/config/env/os/cfg_env_apple.h"  // env: Apple
 #include "djinterp/config/env/os/cfg_env_linux.h"  // env: Linux
 #include "djinterp/config/env/ui/cfg_env_qt.h"     // env: Qt
-#include "djinterp/config/env/net/tls/cfg_env_tls.h"    // env: TLS
-#include "djinterp/config/env/net/curl/cfg_env_curl.h"  // env: curl
-#include "djinterp/config/env/net/ssh/cfg_env_ssh.h"    // env: SSH
-#include "djinterp/config/env/net/imap/cfg_env_imap.h"  // env: IMAP
+#include "djinterp/modules/net/config/env/tls/cfg_env_tls.h" // env: TLS
+#include "djinterp/modules/net/config/env/curl/cfg_env_curl.h" // env: curl
+#include "djinterp/modules/net/config/env/ssh/cfg_env_ssh.h" // env: SSH
+#include "djinterp/modules/net/config/env/imap/cfg_env_imap.h" // env: IMAP
 #include "djinterp/config/env/cfg_env_printer.h"  // env: the printer
 // env/util: the compression codecs, their link pragmas, the archive formats
 #include "djinterp/config/env/util/compress/cfg_env_compress.h"
 #include "djinterp/config/env/util/compress/cfg_env_compress_link.h"
 #include "djinterp/config/env/util/archive/cfg_env_archive.h"
 // env/db: the database family's switches, then each database's
-#include "djinterp/config/env/db/cfg_env_db.h"
-#include "djinterp/config/env/db/arangodb/cfg_env_arangodb.h"
-#include "djinterp/config/env/db/cassandra/cfg_env_cassandra.h"
-#include "djinterp/config/env/db/db2/cfg_env_db2.h"
-#include "djinterp/config/env/db/dynamodb/cfg_env_dynamodb.h"
-#include "djinterp/config/env/db/mariadb/cfg_env_mariadb.h"
-#include "djinterp/config/env/db/mongodb/cfg_env_mongodb.h"
-#include "djinterp/config/env/db/mysql/cfg_env_mysql.h"
-#include "djinterp/config/env/db/oracle/cfg_env_oracle.h"
-#include "djinterp/config/env/db/postgres/cfg_env_postgres.h"
-#include "djinterp/config/env/db/redis/cfg_env_redis.h"
-#include "djinterp/config/env/db/sqlite/cfg_env_sqlite.h"
+#include "djinterp/modules/db/config/env/cfg_env_db.h"
+#include "djinterp/modules/db/config/env/arangodb/cfg_env_arangodb.h"
+#include "djinterp/modules/db/config/env/cassandra/cfg_env_cassandra.h"
+#include "djinterp/modules/db/config/env/db2/cfg_env_db2.h"
+#include "djinterp/modules/db/config/env/dynamodb/cfg_env_dynamodb.h"
+#include "djinterp/modules/db/config/env/mariadb/cfg_env_mariadb.h"
+#include "djinterp/modules/db/config/env/mongodb/cfg_env_mongodb.h"
+#include "djinterp/modules/db/config/env/mysql/cfg_env_mysql.h"
+#include "djinterp/modules/db/config/env/oracle/cfg_env_oracle.h"
+#include "djinterp/modules/db/config/env/postgres/cfg_env_postgres.h"
+#include "djinterp/modules/db/config/env/redis/cfg_env_redis.h"
+#include "djinterp/modules/db/config/env/sqlite/cfg_env_sqlite.h"
 #include "cfg_qualifiers.h"      // storage / linkage qualifiers
 // c/util: the variadic macro limits (compression and archives come later)
 #include "djinterp/config/c/util/cfg_dmacro.h"
@@ -123,42 +123,42 @@ TABLE OF CONTENTS
 #include "djinterp/config/cpp/option/cfg_option.h"
 // output packaging: the library's, then DTest's over it
 #include "djinterp/config/cpp/util/output/cfg_output_packaging.h"
-#include "djinterp/config/cpp/modules/test/cfg_test_options.h"
-// c/modules/test: the object and its parts (the printer comes later)
-#include "djinterp/config/c/modules/test/cfg_test_object.h"
-#include "djinterp/config/c/modules/test/cfg_test_metadata.h"
-#include "djinterp/config/c/modules/test/cfg_test_event.h"
-#include "djinterp/config/c/modules/test/cfg_test_counter.h"
-#include "djinterp/config/c/modules/test/cfg_test_parity.h"
-#include "djinterp/config/c/modules/test/cfg_test.h"
+#include "djinterp/modules/test/config/cpp/cfg_test_options.h"
+// modules/test/c: the object and its parts (the printer comes later)
+#include "djinterp/modules/test/config/c/cfg_test_object.h"
+#include "djinterp/modules/test/config/c/cfg_test_metadata.h"
+#include "djinterp/modules/test/config/c/cfg_test_event.h"
+#include "djinterp/modules/test/config/c/cfg_test_counter.h"
+#include "djinterp/modules/test/config/c/cfg_test_parity.h"
+#include "djinterp/modules/test/config/c/cfg_test.h"
 // parse: the substrate, the argument parser, the command-line kit, then
 // parser generation, after parse
-#include "djinterp/config/c/modules/parse/cfg_parse.h"
-#include "djinterp/config/c/modules/parse/cli/arg_parser/cfg_arg_parser.h"
+#include "djinterp/modules/parse/config/c/cfg_parse.h"
+#include "djinterp/modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h"
 #include "djinterp/config/tools/cli/cfg_cli.h"
-#include "djinterp/config/c/modules/parsegen/cfg_parsegen.h"
+#include "djinterp/modules/parsegen/config/c/cfg_parsegen.h"
 // tools: bitwisedom
 #include "djinterp/config/tools/bitwisedom/cfg_bitwisedom.h"
-// c/modules/math: the generic value's boxes, then the wide integer's
-#include "djinterp/config/c/modules/math/cfg_value.h"       // boxed holders
-#include "djinterp/config/c/modules/math/cfg_value_wide.h"  // wide integer
-// c/modules/math: the fixed-size matrices' solve
-#include "djinterp/config/c/modules/math/cfg_mat.h"         // its refinement
-// cpp/modules/math: the expression language's compiled terms
-#include "djinterp/config/cpp/modules/math/expr/cfg_expr.h"  // a run's stack
-// c/modules/wasm: a wasm32 module's knobs (its C library, reals and memory)
-#include "djinterp/config/c/modules/wasm/cfg_wasm.h"  // wasm module
+// modules/math/c: the generic value's boxes, then the wide integer's
+#include "djinterp/modules/math/config/c/cfg_value.h"       // boxed holders
+#include "djinterp/modules/math/config/c/cfg_value_wide.h"  // wide integer
+// modules/math/c: the fixed-size matrices' solve
+#include "djinterp/modules/math/config/c/cfg_mat.h"         // its refinement
+// modules/math/cpp: the expression language's compiled terms
+#include "djinterp/modules/math/config/cpp/expr/cfg_expr.h"  // a run's stack
+// modules/wasm/c: a wasm32 module's knobs (its C library, reals and memory)
+#include "djinterp/modules/wasm/config/c/cfg_wasm.h"  // wasm module
 // net: the foundation, then the bindings, kernels and transports
-#include "djinterp/config/c/modules/net/cfg_net.h"            // foundation
-#include "djinterp/config/c/modules/net/curl/cfg_curl.h"      // libcurl
-#include "djinterp/config/c/modules/net/pop/cfg_pop.h"        // POP3
-#include "djinterp/config/c/modules/net/ssh/cfg_ssh.h"        // SSH
-#include "djinterp/config/c/modules/net/tls/cfg_tls.h"        // TLS
-#include "djinterp/config/c/modules/net/starttls/cfg_starttls.h"  // STARTTLS
-#include "djinterp/config/c/modules/net/tcp/cfg_tcp.h"        // TCP transport
-#include "djinterp/config/c/modules/net/http/cfg_http.h"      // HTTP
-#include "djinterp/config/c/modules/net/ftp/cfg_ftp.h"        // FTP
-#include "djinterp/config/c/modules/net/sftp/cfg_sftp.h"      // SFTP
+#include "djinterp/modules/net/config/c/cfg_net.h"            // foundation
+#include "djinterp/modules/net/config/c/curl/cfg_curl.h"      // libcurl
+#include "djinterp/modules/net/config/c/pop/cfg_pop.h"        // POP3
+#include "djinterp/modules/net/config/c/ssh/cfg_ssh.h"        // SSH
+#include "djinterp/modules/net/config/c/tls/cfg_tls.h"        // TLS
+#include "djinterp/modules/net/config/c/starttls/cfg_starttls.h"  // STARTTLS
+#include "djinterp/modules/net/config/c/tcp/cfg_tcp.h"        // TCP transport
+#include "djinterp/modules/net/config/c/http/cfg_http.h"      // HTTP
+#include "djinterp/modules/net/config/c/ftp/cfg_ftp.h"        // FTP
+#include "djinterp/modules/net/config/c/sftp/cfg_sftp.h"      // SFTP
 // compression and archives include the platform's headers,
 // so they come after every config whose answer turns on what a unit included
 // first (cfg_file_common.h's path limits, cfg_mem_source.h's aligned API):
@@ -167,24 +167,24 @@ TABLE OF CONTENTS
 #include "djinterp/config/c/util/archive/cfg_archive.h"
 // the SQLite layer, after env's SQLite config: resolving everything leaves
 // D_CFG_ENV_USING_SQLITE as env's config decided it, off unless set
-#include "djinterp/config/c/modules/db/sqlite/cfg_sqlite_common.h"  // SQLite layer
-#include "djinterp/config/c/modules/db/sqlite/cfg_sqlite_connection.h"  // its opens
+#include "djinterp/modules/db/config/c/sqlite/cfg_sqlite_common.h"  // SQLite layer
+#include "djinterp/modules/db/config/c/sqlite/cfg_sqlite_connection.h"  // its opens
 // the MariaDB/MySQL layer, likewise after env's MariaDB config, which leaves
 // D_CFG_ENV_USING_MARIADB off unless set
-#include "djinterp/config/c/modules/db/mariadb/cfg_mariadb_common.h"  // MariaDB layer
-#include "djinterp/config/c/modules/db/mariadb/cfg_mariadb_connection.h"  // connects
+#include "djinterp/modules/db/config/c/mariadb/cfg_mariadb_common.h"  // MariaDB layer
+#include "djinterp/modules/db/config/c/mariadb/cfg_mariadb_connection.h"  // connects
 // the PostgreSQL layer, likewise after env's PostgreSQL config, which leaves
 // D_CFG_ENV_USING_POSTGRESQL off unless set
-#include "djinterp/config/c/modules/db/postgres/cfg_postgres_common.h"  // PostgreSQL
-#include "djinterp/config/c/modules/db/postgres/cfg_postgres_connection.h"  // connects
+#include "djinterp/modules/db/config/c/postgres/cfg_postgres_common.h"  // PostgreSQL
+#include "djinterp/modules/db/config/c/postgres/cfg_postgres_connection.h"  // connects
 // the MongoDB layer, likewise after env's MongoDB config, which leaves
 // D_CFG_ENV_USING_MONGODB off unless set
-#include "djinterp/config/c/modules/db/mongodb/cfg_mongodb_common.h"  // MongoDB layer
-#include "djinterp/config/c/modules/db/mongodb/cfg_mongodb_connection.h"  // connects
+#include "djinterp/modules/db/config/c/mongodb/cfg_mongodb_common.h"  // MongoDB layer
+#include "djinterp/modules/db/config/c/mongodb/cfg_mongodb_connection.h"  // connects
 // what db gives the log: a vendor's message, or none
-#include "djinterp/config/c/modules/db/cfg_db_log.h"  // db's records
+#include "djinterp/modules/db/config/c/cfg_db_log.h"  // db's records
 // the layers' C++ faces, which read nothing above
-#include "djinterp/config/cpp/modules/db/cfg_db_face.h"  // the faces' format check
+#include "djinterp/modules/db/config/cpp/cfg_db_face.h"  // the faces' format check
 // #include "<path>/cfg_<sub>.h"  // <- add future subframeworks here
 
 

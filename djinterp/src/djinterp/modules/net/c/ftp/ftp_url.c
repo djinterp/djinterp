@@ -6,12 +6,12 @@
 * bytes a decoded path may not hold and the slashes a path keeps.
 *
 *
-* path:      /src/djinterp/c/modules/net/ftp/ftp_url.c
+* path:      /src/djinterp/modules/net/c/ftp/ftp_url.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.12
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_url.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_url.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
@@ -19,11 +19,11 @@
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"             // framework root
 #include "../../../../../../inc/djinterp/c/util/sink_common.h"     // dj_pack_text
-#include "../../../../../../inc/djinterp/c/modules/net/net_common.h"  // d_net_ascii_*
-#include "../../../../../../inc/djinterp/c/modules/net/codec/codec_line.h"   // d_net_line_is_clean
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_common.h"     // dj_ftp_error
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_security.h"   // dj_ftp_security
-#include "../../../../../../inc/djinterp/c/modules/net/net_url.h"            // d_net_url_decode, d_net_url_encode
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_*
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_line.h"   // d_net_line_is_clean
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"     // dj_ftp_error
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_security.h"   // dj_ftp_security
+#include "../../../../../../inc/djinterp/modules/net/c/net_url.h"            // d_net_url_decode, d_net_url_encode
 #include "./ftp_internal.h"                                  // shared helpers
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint16_t

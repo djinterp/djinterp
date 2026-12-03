@@ -12,7 +12,7 @@
 *   identifier_annexes.txt         115790ba347d7b88d0ae86d423b7f7bb
 *
 *
-* path:      /src/djinterp/c/modules/parse/lex/lex_unicode_data.h
+* path:      /src/djinterp/modules/parse/c/lex/lex_unicode_data.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
 *                                                            revised: 2026.10.02

@@ -24,7 +24,7 @@
 * (parse_tests.hpp).  This runner needs no change under either repair.
 *
 *
-* path:      /build/cmake/config/testing/djinterp/cpp/modules/parse/parse/parse_tests_runner.cpp
+* path:      /build/cmake/config/testing/djinterp/modules/parse/cpp/parse/parse_tests_runner.cpp
 *            parse_tests_runner.cpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                       created: 2026.07.23

@@ -50,7 +50,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/c/modules/test/test_counter_event.h
+* path:      /inc/djinterp/modules/test/c/test_counter_event.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
 *                                                            revised: 2026.11.10
@@ -73,9 +73,9 @@ TABLE OF CONTENTS
 #define DJINTERP_C_TEST_COUNTER_EVENT_H 1
 
 // djinterp
-#include "../../djinterp.h"                       // framework root
-#include "../../event/event_handler_common.h"     // dj_event_step
-#include "../../util/counter/counter_event.h"     // dj_counter_event
+#include "../../../c/djinterp.h"                  // framework root
+#include "../../../c/event/event_handler_common.h" // dj_event_step
+#include "../../../c/util/counter/counter_event.h" // dj_counter_event
 #include "./test_counter.h"                       // dj_test_tally
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t

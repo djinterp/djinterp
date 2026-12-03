@@ -12,12 +12,12 @@
 * back, as CLI11's widen converts a value.
 *
 *
-* path:      /src/djinterp/c/modules/parse/cli/arg_parser/arg_argv_source.c
+* path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_argv_source.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.31
 *******************************************************************************/
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_argv.h"  // corresponding header
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_argv.h"  // corresponding header
 // std
 #include <stddef.h>  // size_t, NULL
 #include <string.h>  // memchr
@@ -25,8 +25,8 @@
 // djinterp
 #include "../../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_common.h"  // buffers, lists, statuses
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_parser.h"  // dj_arg_parser
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // buffers, lists, statuses
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // dj_arg_parser
 #include "./arg_internal.h"  // spans, the system layer, encodings, the stack
 // re_std
 #include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t

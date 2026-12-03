@@ -2,7 +2,7 @@
 * djinterp [c][db]                                              postgres_tests.c
 *
 *   Conformance tests for djinterp's PostgreSQL convenience layer: every
-* function in c/modules/db/postgres/postgres_*.h, its success paths, its
+* function in modules/db/c/postgres/postgres_*.h, its success paths, its
 * documented failures and its argument checks, against a live server -
 * PostgreSQL from 10 - through whichever libpq it is linked with. Where the
 * answer depends on the server, the check asks the server's version and expects
@@ -27,12 +27,12 @@
 * runs it across compilers, standards and releases. By hand, from the repo root,
 * at any language level from C99: this file and its runner,
 * postgres_tests_runner.c in the CMake leaf
-* (build/cmake/config/testing/djinterp/c/modules/db/postgres/), with DTest's C
-* face (src/djinterp/c/modules/test/test_suite.c), db_*.c and the layer's
-* sources, and -Iinc -Itests/djinterp/c/modules/db/postgres, against libpq.
+* (build/cmake/config/testing/djinterp/modules/db/c/postgres/), with DTest's C
+* face (src/djinterp/modules/test/c/test_suite.c), db_*.c and the layer's
+* sources, and -Iinc -Itests/djinterp/modules/db/c/postgres, against libpq.
 *
 *
-* path:      /tests/djinterp/c/modules/db/postgres/postgres_tests.c
+* path:      /tests/djinterp/modules/db/c/postgres/postgres_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.11.27
@@ -90,8 +90,8 @@
 #include "../../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy, d_getenv_dup, d_setenv
 #include "../../../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream, d_file_close_stream
 #include "../../../../../../inc/djinterp/c/filesys/file_ops.h"  // d_file_remove
-#include "../../../../../../inc/djinterp/c/modules/db/postgres/postgres.h"  // under test
-#include "../../../../../../inc/djinterp/env/db/postgres/env_postgres.h"  // libpq
+#include "../../../../../../inc/djinterp/modules/db/c/postgres/postgres.h"  // under test
+#include "../../../../../../inc/djinterp/modules/db/env/postgres/env_postgres.h" // libpq
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, INT64_MAX
 
@@ -10848,7 +10848,7 @@ void d_tests_postgres(
 
     (void)d_test_suite_module(_suite, "postgres");
     (void)d_test_suite_describe(_suite,
-                                "c/modules/db/postgres against a PostgreSQL "
+                                "modules/db/c/postgres against a PostgreSQL "
                                 "server");
     d_tests_postgres_configure();
     setup = d_tests_postgres_connect(NULL);

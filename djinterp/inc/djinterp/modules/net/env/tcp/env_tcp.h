@@ -12,7 +12,7 @@
 * rather than disable TCP silently.
 *
 *
-* path:      /inc/djinterp/env/net/tcp/env_tcp.h
+* path:      /inc/djinterp/modules/net/env/tcp/env_tcp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.10.13

@@ -105,7 +105,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/test_handler.hpp
+* path:      /inc/djinterp/modules/test/cpp/test_handler.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.17
 *                                                            revised: 2026.10.01
@@ -153,9 +153,9 @@ V.    CONVENIENCE MACROS
 #include <utility>  // std::forward
 #include <vector>   // std::vector
 // djinterp
-#include "../../djinterp.hpp"                // framework root
-#include "../../event/event_handler.hpp"     // DHandlerId
-#include "../../event/event_dispatcher.hpp"  // DEventDispatcher, process_all
+#include "../../../cpp/djinterp.hpp"         // framework root
+#include "../../../cpp/event/event_handler.hpp" // DHandlerId
+#include "../../../cpp/event/event_dispatcher.hpp" // DEventDispatcher, process_all
 #include "./test_common.hpp"                 // DTestTypeId, test_status
 #include "./test_event.hpp"                  // basic_test
 #include "./test_object.hpp"                 // basic_test, status_type

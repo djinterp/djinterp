@@ -12,12 +12,12 @@
 *   targets:  env/db/postgres/env_postgres.h
 *             -> D_CFG_ENV_USING_POSTGRESQL, D_CFG_ENV_POSTGRESQL_C_PATH,
 *                _CPP_PATH, D_CFG_ENV_PG_CUSTOM
-*             c/modules/db/postgres/cfg_postgres_common.h
+*             modules/db/c/postgres/cfg_postgres_common.h
 *             -> D_CFG_ENV_USING_POSTGRESQL, D_CFG_ENV_POSTGRESQL_C_PATH
 *   requires: cfg_common.h (D_CFG_IS_BOOL, D_CFG_CUSTOM, user overrides)
 *
 *
-* path:      /inc/djinterp/config/env/db/postgres/cfg_env_postgres.h
+* path:      /inc/djinterp/modules/db/config/env/postgres/cfg_env_postgres.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.22
 *                                                            revised: 2026.11.01
@@ -44,7 +44,7 @@ TABLE OF CONTENTS
 // cfg_common.h, never the dconfig.h umbrella: it picks up user overrides
 // itself, and the umbrella, reached from here, re-entered env detection
 // before it had finished
-#include "../../../cfg_common.h"  // D_CFG_* helpers, user overrides
+#include "../../../../../config/cfg_common.h" // D_CFG_* helpers, user overrides
 
 
 //==============================================================================

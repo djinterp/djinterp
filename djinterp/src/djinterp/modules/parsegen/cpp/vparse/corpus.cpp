@@ -14,12 +14,12 @@
 * on every platform, as std::uniform_int_distribution's results are not.
 *
 *
-* path:      /src/djinterp/cpp/modules/parsegen/vparse/corpus.cpp
+* path:      /src/djinterp/modules/parsegen/cpp/vparse/corpus.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
 *                                                            revised: 2026.10.17
 *******************************************************************************/
-#include "djinterp/cpp/modules/parsegen/vparse/corpus.hpp"  // corresponding header
+#include "djinterp/modules/parsegen/cpp/vparse/corpus.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
 
 // std
@@ -32,7 +32,7 @@
 #include <utility>    // std::make_pair
 #include <vector>     // std::vector
 // djinterp
-#include "djinterp/cpp/modules/parse/parse.hpp"  // parse_state
+#include "djinterp/modules/parse/cpp/parse.hpp"  // parse_state
 
 
 NS_DJINTERP

@@ -35,8 +35,8 @@
 #include "../../../../../inc/djinterp/c/filesys/file_stat.h"  // d_file_mode
 #include "../../../../../inc/djinterp/config/tools/cli/cfg_cli.h"  // D_INTERNAL_CLI_*
 #include "../../../../../inc/djinterp/env/tools/cli/env_cli.h"  // D_ENV_CLI_*
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_command.h"  // commands
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_common.h"  // dj_arg_buffer
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // commands
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // dj_arg_buffer
 #include "../../../../../inc/djinterp/tools/cli/c/cli_io.h"  // d_cli_colour_wanted, d_cli_free
 #include "../../../../../inc/djinterp/tools/cli/c/cli_program.h"  // dj_cli_program, d_cli_report
 #include "../../../../../inc/djinterp/tools/cli/c/cli_settings.h"  // what the run set

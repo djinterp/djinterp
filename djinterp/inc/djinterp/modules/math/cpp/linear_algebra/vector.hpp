@@ -59,7 +59,7 @@
 *   None of its own: it compiles at every level from ISO strict C++98.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/linear_algebra/vector.hpp
+* path:      /inc/djinterp/modules/math/cpp/linear_algebra/vector.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
 *                                                            revised: 2026.11.28
@@ -86,7 +86,7 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>                     // std::size_t
 // djinterp
-#include "../../../djinterp.hpp"       // framework root
+#include "../../../../cpp/djinterp.hpp" // framework root
 #include "./linalg_common.hpp"         // internal::linalg_kernel,
                                        // default_tolerance
 #include "../number_traits.hpp"        // number_traits

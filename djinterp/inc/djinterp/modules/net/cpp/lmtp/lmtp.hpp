@@ -52,7 +52,7 @@
 * (decision 101 of the register).
 *
 *
-* path:      /inc/djinterp/cpp/modules/net/lmtp/lmtp.hpp
+* path:      /inc/djinterp/modules/net/cpp/lmtp/lmtp.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
 *                                                            revised: 2026.11.27
@@ -87,7 +87,7 @@ TABLE OF CONTENTS
 #include <cstddef>  // std::size_t
 #include <string>   // std::string
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
+#include "../../../../cpp/djinterp.hpp" // framework root
 #include "../net_common.hpp"   // net::connection
 #include "../smtp/smtp.hpp"    // the SMTP face, which this holds to LMTP
 #if (D_MOVE_ENABLED == 1)

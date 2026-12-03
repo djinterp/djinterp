@@ -7,7 +7,7 @@
 * less than it is given.
 *
 *
-* path:      /tests/djinterp/c/modules/interp/djin_tests_text.c
+* path:      /tests/djinterp/modules/interp/c/djin_tests_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
 *                                                            revised: 2026.11.17

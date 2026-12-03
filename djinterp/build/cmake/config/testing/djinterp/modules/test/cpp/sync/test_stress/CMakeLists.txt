@@ -7,10 +7,10 @@
 #   Cache roots published by the root config are used verbatim - never
 # hand-rolled paths.
 #
-# path:  /build/cmake/config/testing/djinterp/cpp/modules/test/sync/test_stress/CMakeLists.txt
+# path:  /build/cmake/config/testing/djinterp/modules/test/cpp/sync/test_stress/CMakeLists.txt
 #*****************************************************************************
 
-set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/cpp/modules/test/sync")
+set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/modules/test/cpp/sync")
 
 # the section TUs for THIS component only - the stem is what tells sibling
 # suites in the (flat) tests directory apart
@@ -22,5 +22,5 @@ djinterp_add_test_executable(test_stress_tests
         "${CMAKE_CURRENT_SOURCE_DIR}/test_stress_tests_runner.cpp"
         ${_sources}
     INCLUDES
-        "${DJINTERP_INC_ROOT}/djinterp/cpp/modules/test/sync"   # bare header-under-test include
+        "${DJINTERP_INC_ROOT}/djinterp/modules/test/cpp/sync"   # bare header-under-test include
         "${_tests_dir}")                            # bare suite-header include

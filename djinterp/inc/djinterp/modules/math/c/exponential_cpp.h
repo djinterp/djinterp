@@ -22,7 +22,7 @@
 *   As exponential.h's, whose banner says.
 *
 *
-* path:      /inc/djinterp/c/modules/math/exponential_cpp.h
+* path:      /inc/djinterp/modules/math/c/exponential_cpp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
 *                                                            revised: 2026.11.28
@@ -50,7 +50,7 @@ TABLE OF CONTENTS
                              // _round_pair_*
 #include "./float_order.h"   // d_internal_math_pow2_*, _binade_of_*
 #include "./math_common.h"   // D_MATH_FN
-#include "../../../config/c/modules/math/cfg_exponential.h"  // D_CFG_MATH_*_FAST
+#include "../config/c/cfg_exponential.h"                     // D_CFG_MATH_*_FAST
 // the parts before this one whose names it uses
 #include "./exponential_f.h"
 #include "./exponential_d.h"

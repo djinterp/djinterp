@@ -8,7 +8,7 @@
 * one written in C++ includes this and opens its scope with NS_PARSEGEN.
 *
 *
-* path:      /inc/djinterp/cpp/modules/parsegen/parsegen.hpp
+* path:      /inc/djinterp/modules/parsegen/cpp/parsegen.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.13
 *                                                            revised: 2026.10.04
@@ -18,8 +18,8 @@
 #define DJINTERP_PARSEGEN_HPP 1
 
 // djinterp
-#include "../../djinterp.hpp"  // framework root
-#include "../../../c/modules/parsegen/parsegen.h"   // the subsystem umbrella this layer faces
+#include "../../../cpp/djinterp.hpp" // framework root
+#include "../c/parsegen.h"                          // the subsystem umbrella this layer faces
 
 
 // NS_PARSEGEN

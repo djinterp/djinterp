@@ -2,7 +2,7 @@
 #*******************************************************************************
 # djinterp [wasm]                                                      module.sh
 #
-# The wasm module's checks (c/modules/wasm and build/wasm/js/load.mjs).
+# The wasm module's checks (modules/wasm/c and build/wasm/js/load.mjs).
 #     native        console.c and host.c compile natively, as C99 and C11
 #                   with -pedantic-errors -Werror, and as C++98, to units
 #                   with nothing in them; wasm.h, host.h and cfg_wasm.h
@@ -20,7 +20,7 @@
 # (D_ENV_OS_FLAG_WASM_HOST), the module's build here defines that name and
 # D_ENV_OS_ID itself; once env has it, nothing is defined.
 #
-#   usage:   bash tests/djinterp/c/modules/wasm/check/module.sh [OUT]
+#   usage:   bash tests/djinterp/modules/wasm/c/check/module.sh [OUT]
 #                                    OUT keeps what was built (default: a
 #                                    folder removed at the end)
 #   needs:   cc and c++ (CC_NATIVE and CXX_NATIVE name others), clang with
@@ -29,7 +29,7 @@
 #            could not start
 #
 #
-# path:      /tests/djinterp/c/modules/wasm/check/module.sh
+# path:      /tests/djinterp/modules/wasm/c/check/module.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
 #                                                            revised: 2026.11.18
@@ -43,8 +43,8 @@ native_cc=${CC_NATIVE:-cc}
 native_cxx=${CXX_NATIVE:-c++}
 cc=${CC:-clang}
 ld=${LD:-wasm-ld}
-module_dir=$tree/src/djinterp/c/modules/wasm
-header_dir=$tree/inc/djinterp/c/modules/wasm
+module_dir=$tree/src/djinterp/modules/wasm/c
+header_dir=$tree/inc/djinterp/modules/wasm/c
 
 for tool in "$native_cc" "$native_cxx" "$cc" "$ld" node; do
     if ! command -v "$tool" > /dev/null; then
@@ -91,7 +91,7 @@ for source in "$module_dir"/console.c "$module_dir"/host.c; do
         -c "$source" -o "$out/native.o" 2>> "$out/native.log" || status=1
 done
 for header in "$header_dir"/wasm.h "$header_dir"/host.h \
-              "$tree/inc/djinterp/config/c/modules/wasm/cfg_wasm.h"; do
+              "$tree/inc/djinterp/modules/wasm/config/c/cfg_wasm.h"; do
     printf '#include "%s"\ntypedef int d_check_unit;\n' "$header" \
         > "$out/include.c"
     "$native_cc" -std=c99 -pedantic-errors -Werror -c "$out/include.c" \

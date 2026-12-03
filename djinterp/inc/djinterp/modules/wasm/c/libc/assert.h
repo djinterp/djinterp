@@ -22,7 +22,7 @@
 *   None.
 *
 *
-* path:      /inc/djinterp/c/modules/wasm/libc/assert.h
+* path:      /inc/djinterp/modules/wasm/c/libc/assert.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
 *                                                            revised: 2026.11.30

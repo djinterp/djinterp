@@ -2,7 +2,7 @@
 * djinterp [c][filesys]                                             file_tests.h
 *
 *   Unit tests for the djinterp fs subframework (c/filesys/file_*), written in
-* DTest's C face (c/modules/test/test_suite.h). The C modules are exercised
+* DTest's C face (modules/test/c/test_suite.h). The C modules are exercised
 * here; the C++ facade (dfile.hpp and friends) is out of scope.
 *
 * AUTHORING MODEL
@@ -45,7 +45,7 @@
 #include "../../../../inc/djinterp/c/filesys/dfile.h"
 // DTest's C face: the suite, its builders and D_TEST_CHECK. This is the C ABI
 // the suite was first written against as dtest_*, under the C guide's names.
-#include "../../../../inc/djinterp/c/modules/test/test_suite.h"
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"
 
 // T_PRINT, T_SINK, T_COPY_TO, T_FALSE, T_MISSING_STATUS_OK
 //   the shell commands the pipe tests run, in the shell d_pipe_open uses:

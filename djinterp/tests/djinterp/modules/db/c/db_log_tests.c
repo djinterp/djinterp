@@ -7,7 +7,7 @@
 * their registration, and the vendor's message as the knob allows it.
 *
 *
-* path:      /tests/djinterp/c/modules/db/db_log_tests.c
+* path:      /tests/djinterp/modules/db/c/db_log_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
 *                                                            revised: 2026.11.19
@@ -17,7 +17,7 @@
 #include <stddef.h>  // size_t, NULL
 #include <string.h>  // strcmp
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/db/db_log.h"  // under test
+#include "../../../../../inc/djinterp/modules/db/c/db_log.h"  // under test
 
 
 //==============================================================================

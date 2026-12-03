@@ -13,7 +13,7 @@
 *******************************************************************************/
 // enable POSIX.1-2008 (newlocale, uselocale, freelocale) under a strict C
 // compiler; a feature-test macro must precede every include, so it sits ahead
-// of the corresponding header, as in c/modules/net/tcp/tcp.c
+// of the corresponding header, as in modules/net/c/tcp/tcp.c
 #if ( (!defined(_WIN32)) &&                                                    \
       (!defined(_WIN64)) )
     #ifndef _POSIX_C_SOURCE

@@ -7,13 +7,13 @@
 * buffer of its own. Elsewhere this unit is empty.
 *
 *
-* path:      /src/djinterp/c/modules/wasm/host.c
+* path:      /src/djinterp/modules/wasm/c/host.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
 *                                                            revised: 2026.11.18
 *******************************************************************************/
 
-#include "../../../../../inc/djinterp/c/modules/wasm/host.h"  // corresponding header
+#include "../../../../../inc/djinterp/modules/wasm/c/host.h"  // corresponding header
 
 #if D_WASM_HAS_HOST
 

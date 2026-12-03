@@ -19,7 +19,7 @@
 * current database where the database is NULL.
 *
 *
-* path:      /inc/djinterp/c/modules/db/mongodb/mongodb_gridfs.h
+* path:      /inc/djinterp/modules/db/c/mongodb/mongodb_gridfs.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
 *                                                            revised: 2026.10.28
@@ -42,7 +42,7 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../djinterp.h"    // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "../db_common.h"      // dj_db_rows
 #include "./mongodb_common.h"  // dj_mongodb, the layer's results
 // re_std

@@ -22,7 +22,7 @@
 * nowhere, and reads each back.
 *
 *
-* path:      /tests/djinterp/c/modules/test/test_suite_tests.h
+* path:      /tests/djinterp/modules/test/c/test_suite_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
 *                                                            revised: 2026.12.01
@@ -54,7 +54,7 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t
 #include <stdio.h>   // FILE
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // under test
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // under test
 
 
 D_EXTERN_C_BEGIN

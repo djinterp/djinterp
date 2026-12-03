@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [c][parse]                                           settings_tests.h
 *
-* Parse's settings group (settings.h) in DTest's C face (c/modules/test/
+* Parse's settings group (settings.h) in DTest's C face (modules/test/c/
 * test_suite.h), by lane E's checklist (knob_and_option.html): the defaults
 * from the knobs, each source, the standing, a forced value, the named depth,
 * a misspelling's suggestion, and the parse that reads the rows.
@@ -24,7 +24,7 @@
 *     1.  The provider
 *
 *
-* path:      /tests/djinterp/c/modules/parse/settings/settings_tests.h
+* path:      /tests/djinterp/modules/parse/c/settings/settings_tests.h
 * link(s):   /docs/djinterp/c/option/knob_and_option.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
 *                                                            revised: 2026.11.23
@@ -34,7 +34,7 @@
 #define DJINTERP_TESTS_C_PARSE_SETTINGS_TESTS_H 1
 
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // D_TEST_*, specs
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*, specs
 #ifndef DTEST_SPEC_MODE
     // std
     #include <stdbool.h>  // bool, true, false
@@ -42,8 +42,8 @@
     #include <stdlib.h>   // setenv, _putenv
     #include <string.h>   // memset, strcmp, strlen
     // djinterp
-    #include "../../../../../../inc/djinterp/c/modules/parse/settings.h"     // the group
-    #include "../../../../../../inc/djinterp/c/modules/parse/expr/expr.h"    // the core
+    #include "../../../../../../inc/djinterp/modules/parse/c/settings.h"     // the group
+    #include "../../../../../../inc/djinterp/modules/parse/c/expr/expr.h"    // the core
     #include "../../../../../../inc/djinterp/c/option/option_env_registry.h" // registries
     // re_std
     #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t

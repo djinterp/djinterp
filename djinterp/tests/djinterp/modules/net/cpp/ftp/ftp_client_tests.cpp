@@ -9,7 +9,7 @@
 * structs at every level (decision 3.4): an error is an ftp::error::value.
 *
 *
-* path:      /tests/djinterp/cpp/modules/net/ftp/ftp_client_tests.cpp
+* path:      /tests/djinterp/modules/net/cpp/ftp/ftp_client_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
 *                                                            revised: 2026.11.20
@@ -20,14 +20,14 @@
 #include <cstring>  // std::memcmp, std::memcpy, std::memset, std::strcmp
 #include <string>   // std::string
 // djinterp
-#include "../../../../../../inc/djinterp/cpp/modules/net/ftp/ftp.hpp"    // ftp::client
-#include "../../../../../../inc/djinterp/cpp/modules/net/ftps/ftps.hpp"  // ftps::client
+#include "../../../../../../inc/djinterp/modules/net/cpp/ftp/ftp.hpp"    // ftp::client
+#include "../../../../../../inc/djinterp/modules/net/cpp/ftps/ftps.hpp"  // ftps::client
 
 // the clients need a 64-bit integer type; where there is none (ISO strict C++98
 // wherever int64_t is `long long`: a 32-bit target, 64-bit Windows or macOS)
 // they compile to nothing, and the tests with them
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
-#include "../../../../c/modules/net/ftps/ftps_tests_support.h"  // the server, the toy engine
+#include "../../c/ftps/ftps_tests_support.h"                    // the server, the toy engine
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 #include <algorithm>    // std::find, std::min
 #include <type_traits>  // std::is_same, std::is_enum, ...

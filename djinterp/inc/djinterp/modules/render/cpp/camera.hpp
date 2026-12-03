@@ -16,7 +16,7 @@
 * directly to what the camera produces.
 *
 *
-* path:      /inc/djinterp/cpp/modules/render/camera.hpp
+* path:      /inc/djinterp/modules/render/cpp/camera.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
 *                                                            revised: 2026.10.01
@@ -44,12 +44,12 @@ TABLE OF CONTENTS
 // std
 #include <cmath>
 // djinterp
-#include "../../djinterp.hpp"
-#include "../math/linear_algebra/vector.hpp"
-#include "../math/linear_algebra/matrix.hpp"
-#include "../math/linear_algebra/transform.hpp"   // to_array (vector -> point_type)
-#include "../math/geometry/geometry_common.hpp"   // math::aabb (frame)
-#include "../math/geometry/ray.hpp"               // math::ray
+#include "../../../cpp/djinterp.hpp"
+#include "../../math/cpp/linear_algebra/vector.hpp"
+#include "../../math/cpp/linear_algebra/matrix.hpp"
+#include "../../math/cpp/linear_algebra/transform.hpp" // to_array (vector -> point_type)
+#include "../../math/cpp/geometry/geometry_common.hpp" // math::aabb (frame)
+#include "../../math/cpp/geometry/ray.hpp"        // math::ray
 #include "./projections.hpp"                       // look_at, perspective
 
 

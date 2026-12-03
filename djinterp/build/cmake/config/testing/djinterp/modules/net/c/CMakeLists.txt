@@ -1,8 +1,8 @@
 # =============================================================================
 # djinterp [test] -
-# build/cmake/config/testing/djinterp/c/modules/net/CMakeLists.txt
+# build/cmake/config/testing/djinterp/modules/net/c/CMakeLists.txt
 #
-#   Aggregate for c/modules/net's suites: recurses into each leaf, every one
+#   Aggregate for modules/net/c's suites: recurses into each leaf, every one
 # in DTest's C face.
 #
 #     - all_djinterp_c_modules_net : the subtree group target.

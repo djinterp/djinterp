@@ -32,7 +32,7 @@
 * non-idle session - no handler walk involved.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/test_session_tests.hpp
+* path:      /tests/djinterp/modules/test/cpp/test_session_tests.hpp
 * link(s):   TBA
 * author(s): djinterp test-suite                             created: 2026.06.26
 *                                                            revised: 2026.09.21
@@ -51,14 +51,14 @@
 // djinterp  - framework header first, then mode-gated.
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/modules/test/test_session.hpp"  // DSessionState
-#include "../../../../../inc/djinterp/cpp/modules/test/test_handler.hpp"  // session_verdict
-#include "../../../../../inc/djinterp/cpp/modules/test/test_object.hpp"  // basic_test
-#include "../../../../../inc/djinterp/cpp/modules/test/test_common.hpp"  // DTestTypeId
-#include "../../../../../inc/djinterp/cpp/modules/test/test_kind.hpp"  // test_kind
+#include "../../../../../inc/djinterp/modules/test/cpp/test_session.hpp"  // DSessionState
+#include "../../../../../inc/djinterp/modules/test/cpp/test_handler.hpp"  // session_verdict
+#include "../../../../../inc/djinterp/modules/test/cpp/test_object.hpp"  // basic_test
+#include "../../../../../inc/djinterp/modules/test/cpp/test_common.hpp"  // DTestTypeId
+#include "../../../../../inc/djinterp/modules/test/cpp/test_kind.hpp"  // test_kind
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"  // spec mode:
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec mode:
                                                         // module_spec +
                                                         // run_module
 #endif

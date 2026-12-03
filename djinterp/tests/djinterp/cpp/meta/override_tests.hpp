@@ -81,10 +81,10 @@ VI.   test declarations
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/meta/override.hpp"                    // the module under test
-#include "djinterp/cpp/modules/test/test_traits.hpp"   // hostile type zoo + quantifiers
+#include "djinterp/modules/test/cpp/test_traits.hpp"   // hostile type zoo + quantifiers
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/modules/test/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
 #endif
 
 

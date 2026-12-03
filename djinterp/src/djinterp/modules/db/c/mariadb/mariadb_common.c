@@ -8,7 +8,7 @@
 * from the library loaded at run time.
 *
 *
-* path:      /src/djinterp/c/modules/db/mariadb/mariadb_common.c
+* path:      /src/djinterp/modules/db/c/mariadb/mariadb_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.25
@@ -18,13 +18,13 @@
 // cfg_mariadb_common.h has env include mysql.h; it precedes every include.
 #define D_INTERNAL_MARIADB_SOURCE 1
 
-#include "../../../../../../inc/djinterp/c/modules/db/mariadb/mariadb_common.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/db/c/mariadb/mariadb_common.h"  // corresponding header
 // std
 #include <stddef.h>  // size_t, NULL
 #include <string.h>  // strcmp, strncmp
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/db/db_common.h"  // d_db_status_message
-#include "../../../../../../inc/djinterp/config/c/modules/db/mariadb/cfg_mariadb_common.h"  // D_INTERNAL_MARIADB
+#include "../../../../../../inc/djinterp/modules/db/c/db_common.h"  // d_db_status_message
+#include "../../../../../../inc/djinterp/modules/db/config/c/mariadb/cfg_mariadb_common.h"  // D_INTERNAL_MARIADB
 #include "./mariadb_internal.h"  // mysql.h, the floor, the plumbing
 
 

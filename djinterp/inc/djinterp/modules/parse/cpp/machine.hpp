@@ -27,7 +27,7 @@
 * single place the conversion happens.
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/machine.hpp
+* path:      /inc/djinterp/modules/parse/cpp/machine.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
 *                                                            revised: 2026.10.04
@@ -77,9 +77,9 @@ TABLE OF CONTENTS
 #include <type_traits>       // std::is_standard_layout, std::is_empty,
                              // std::is_invocable_v
 // djinterp
-#include "../../djinterp.hpp"   // framework root
+#include "../../../cpp/djinterp.hpp" // framework root
 #include "./diagnostic.hpp"  // parse::diagnostics, parse::span, NS_PARSE
-#include "../../../c/modules/parse/machine.h"     // the C substrate this layer faces
+#include "../c/machine.h"                         // the C substrate this layer faces
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t, uint32_t
 

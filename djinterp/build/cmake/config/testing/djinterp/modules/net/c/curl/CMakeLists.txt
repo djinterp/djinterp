@@ -1,8 +1,8 @@
 # =============================================================================
 # djinterp [test] -
-# build/cmake/config/testing/djinterp/c/modules/net/curl/CMakeLists.txt
+# build/cmake/config/testing/djinterp/modules/net/c/curl/CMakeLists.txt
 #
-#   Test leaf for the libcurl binding (c/modules/net/curl), in DTest's C
+#   Test leaf for the libcurl binding (modules/net/c/curl), in DTest's C
 # face, a CTest test with its runner in this directory:
 #     - c_net_curl_tests: the HTTP version a transfer asks for, and the one
 #       its response came in, against a loopback peer that speaks HTTP/1.1
@@ -15,9 +15,9 @@
 # author(s): Samuel 'teer' Neal-Blim                            date: 2026.11.23
 # =============================================================================
 
-set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/c/modules/net")
-set(_net       "${DJINTERP_SRC_ROOT}/djinterp/c/modules/net")
-set(_dtest     "${DJINTERP_SRC_ROOT}/djinterp/c/modules/test/test_suite.c")
+set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/modules/net/c")
+set(_net       "${DJINTERP_SRC_ROOT}/djinterp/modules/net/c")
+set(_dtest     "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c")
 
 # net's core, which every protocol links
 file(GLOB _url CONFIGURE_DEPENDS "${_net}/net_url*.c")
@@ -49,6 +49,6 @@ if (CURL_FOUND)
 else()
     # headers CMake didn't find aren't used either, so nothing goes unlinked
     target_compile_definitions(c_net_curl_tests PRIVATE D_CFG_CURL=0)
-    message(STATUS "djinterp c/modules/net/curl: libcurl not found; the "
+    message(STATUS "djinterp modules/net/c/curl: libcurl not found; the "
                    "suite checks the stubs")
 endif()

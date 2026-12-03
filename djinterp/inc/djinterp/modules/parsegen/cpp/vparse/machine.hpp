@@ -11,7 +11,7 @@
 * VM core.
 *
 *
-* path:      /inc/djinterp/cpp/modules/parsegen/vparse/machine.hpp
+* path:      /inc/djinterp/modules/parsegen/cpp/vparse/machine.hpp
 * link(s):   TBA
 * author(s): vparse                                          created: 2026.06.19
 *                                                            revised: 2026.10.01
@@ -33,7 +33,7 @@
 #include <utility>
 #include <vector>
 // djinterp
-#include "../../../djinterp.hpp"
+#include "../../../../cpp/djinterp.hpp"
 #include "../parsegen.hpp"  // NS_PARSEGEN
 
 #ifndef D_KEYWORD_VPARSE

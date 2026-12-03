@@ -9,12 +9,12 @@
 * through value_to_string (database.cpp), the same under every locale.
 *
 *
-* path:      /src/djinterp/cpp/modules/db/database_statement.cpp
+* path:      /src/djinterp/modules/db/cpp/database_statement.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
 *                                                            revised: 2026.10.16
 *******************************************************************************/
-#include "../../../../../inc/djinterp/cpp/modules/db/database_statement.hpp"  // corresponding header
+#include "../../../../../inc/djinterp/modules/db/cpp/database_statement.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -27,9 +27,9 @@
 #include <utility>    // std::move
 #include <vector>     // std::vector
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/db/db_common.h"  // d_db_value_*,
+#include "../../../../../inc/djinterp/modules/db/c/db_common.h"  // d_db_value_*,
                                                        // dj_db_rows
-#include "../../../../../inc/djinterp/cpp/modules/db/database.hpp"  // value_to_string,
+#include "../../../../../inc/djinterp/modules/db/cpp/database.hpp"  // value_to_string,
                                                            // the exceptions
 // re_std
 #include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,

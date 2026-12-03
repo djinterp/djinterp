@@ -41,7 +41,7 @@
 // djinterp
 #include "../../../../../inc/djinterp/cpp/util/archive/archive.hpp"
                                         // the module under test (+ internal)
-#include "djinterp/cpp/modules/test/archive/test_archive.hpp"
+#include "djinterp/modules/test/cpp/archive/test_archive.hpp"
                                         // shared archive verifiers
 
 

@@ -37,7 +37,7 @@
 * LEVELS paragraph above says, which names any form that needs a later level.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/geometry/solid.hpp
+* path:      /inc/djinterp/modules/math/cpp/geometry/solid.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
 *                                                            revised: 2026.11.24
@@ -66,7 +66,7 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>                                // std::size_t
 // djinterp
-#include "../../../djinterp.hpp"                  // framework root
+#include "../../../../cpp/djinterp.hpp"           // framework root
 #include "../coordinate/coordinate.hpp"           // the coordinate systems
 #include "../linear_algebra/vector.hpp"           // linalg::vector
 #include "./geometry_common.hpp"                  // is_surface

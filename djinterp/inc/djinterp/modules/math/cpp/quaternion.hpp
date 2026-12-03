@@ -63,7 +63,7 @@
 *   None of its own: it compiles at every level from ISO strict C++98.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/quaternion.hpp
+* path:      /inc/djinterp/modules/math/cpp/quaternion.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
 *                                                            revised: 2026.11.28
@@ -92,7 +92,7 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>                                 // std::size_t
 // djinterp
-#include "../../djinterp.hpp"                      // framework root
+#include "../../../cpp/djinterp.hpp"               // framework root
 #include "./linear_algebra/linalg_common.hpp"      // internal::linalg_kernel
 #include "./linear_algebra/matrix.hpp"             // linalg::matrix
 #include "./linear_algebra/vector.hpp"             // linalg::vector

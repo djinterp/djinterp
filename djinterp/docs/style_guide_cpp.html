@@ -238,8 +238,8 @@
 every C++ file (<code>.hpp</code>, <code>.cpp</code>) in
 <code>djinterp/cpp/</code>, each tree split into <code>core/</code> and
 <code>modules/</code>. A file's language decides its tree; a module with
-both languages has a folder in each (<code>c/modules/parse/</code> and
-<code>cpp/modules/parse/</code>), and no language folder of its own
+both languages has a folder in each (<code>modules/parse/c/</code> and
+<code>modules/parse/cpp/</code>), and no language folder of its own
 (there is no <code>parse/c/</code>).</p>
 <table>
 <thead>
@@ -417,7 +417,7 @@ repeats the run before it into one:
 <code>DJINTERP_TEST_ARCHIVE_TEST_ARCHIVE_HPP</code> is
 <code>DJINTERP_TEST_ARCHIVE_HPP</code>. Where the merged guard would be
 another header's guard, merged or not, keep every segment:
-<code>cpp/modules/parse/parsers/cpp/cpp_dom_node.hpp</code> keeps
+<code>modules/parse/cpp/parsers/cpp/cpp_dom_node.hpp</code> keeps
 <code>DJINTERP_PARSE_PARSERS_CPP_CPP_DOM_NODE_HPP</code>, because
 <code>dom_node.hpp</code> in the same folder is
 <code>DJINTERP_PARSE_PARSERS_CPP_DOM_NODE_HPP</code>. Do not drop
@@ -443,15 +443,15 @@ segments otherwise, and do not abbreviate.</p>
 <td><code>DJINTERP_C_MEMORY_DMEMORY_H</code></td>
 </tr>
 <tr class="even">
-<td><code>c/modules/parse/charset.h</code></td>
+<td><code>modules/parse/c/charset.h</code></td>
 <td><code>DJINTERP_C_PARSE_CHARSET_H</code></td>
 </tr>
 <tr class="odd">
-<td><code>cpp/modules/db/sqlite/sqlite_face.hpp</code></td>
+<td><code>modules/db/cpp/sqlite/sqlite_face.hpp</code></td>
 <td><code>DJINTERP_DB_SQLITE_FACE_HPP</code></td>
 </tr>
 <tr class="even">
-<td><code>cpp/modules/net/net.hpp</code></td>
+<td><code>modules/net/cpp/net.hpp</code></td>
 <td><code>DJINTERP_NET_HPP</code></td>
 </tr>
 <tr class="odd">
@@ -627,7 +627,7 @@ rather than <code>G</code>.</li>
 <li><code>core/</code> and <code>modules/</code> contributing nothing
 means no folder in a tree's <code>core/</code> may share a name with a
 module of the same tree: <code>c/core/net/</code> would collide with
-<code>c/modules/net/</code>.</li>
+<code>modules/net/c/</code>.</li>
 <li>The <code>#define</code> carries the value <code>1</code>.</li>
 <li>The closing <code>#endif</code> names the guard in a trailing
 comment.</li>
@@ -1069,7 +1069,7 @@ benchmarks take the tag of the path they mirror under
 <td><code>[c][container]</code></td>
 </tr>
 <tr class="odd">
-<td><code>inc/djinterp/cpp/modules/parse/expression/expression.hpp</code></td>
+<td><code>inc/djinterp/modules/parse/cpp/expression/expression.hpp</code></td>
 <td><code>[cpp][parse]</code></td>
 </tr>
 <tr class="even">

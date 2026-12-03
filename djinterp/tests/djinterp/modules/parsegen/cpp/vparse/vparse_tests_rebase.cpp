@@ -5,7 +5,7 @@
 * and two of them threading one parse_state.
 *
 *
-* path:      /tests/djinterp/cpp/modules/parsegen/vparse/vparse_tests_rebase.cpp
+* path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_rebase.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
 *                                                            revised: 2026.10.04

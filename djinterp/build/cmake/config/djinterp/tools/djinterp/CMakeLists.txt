@@ -2,9 +2,9 @@
 # djinterp [tools]                                              CMakeLists.txt
 #
 # The djinterp program's leaf: its 0.8 preview, on the command-line kit, and
-# the runs that test it (docs/djinterp/cpp/modules/interp/DESIGN.html, 6.4).
+# the runs that test it (docs/djinterp/modules/interp/cpp/DESIGN.html, 6.4).
 #   The program is its two sources under src/djinterp/tools/djinterp/ and
-# the djin records (c/modules/interp/djin.c), linked to the kit as
+# the djin records (modules/interp/c/djin.c), linked to the kit as
 # DjinterpCli.cmake makes it - the argument parser, the kit, filesys and
 # the option core the run's settings are kept in. Each test runs the program
 # as a user would, through d_cli_add_test, with a home of its own, so that
@@ -53,12 +53,12 @@ set(_djinterp_sources "${DJINTERP_ROOT}/src/djinterp")
 add_executable(djinterp
     "${_djinterp_sources}/tools/djinterp/djinterp_main.c"
     "${_djinterp_sources}/tools/djinterp/djinterp_commands.c"
-    "${_djinterp_sources}/c/modules/interp/djin.c"
-    "${_djinterp_sources}/c/modules/interp/djin_desc.c"
+    "${_djinterp_sources}/modules/interp/c/djin.c"
+    "${_djinterp_sources}/modules/interp/c/djin_desc.c"
     # every core djin, by path, until each is a library of its own: parse's,
     # desc's, the environment printer's and the log's, and what they write
     # through - the option core's describer, desc's machines, the streams
-    "${_djinterp_sources}/c/modules/parse/settings.c"
+    "${_djinterp_sources}/modules/parse/c/settings.c"
     "${_djinterp_sources}/c/desc/desc_machines.c"
     "${_djinterp_sources}/c/desc/desc_options.c"
     "${_djinterp_sources}/c/desc/desc_units.c"
@@ -75,16 +75,16 @@ add_executable(djinterp
     "${_djinterp_sources}/c/sync/dmutex.c"
     # parse's djin configures the expression core, which it hooks, and the
     # core's diagnostics and storage
-    "${_djinterp_sources}/c/modules/parse/diagnostic.c"
-    "${_djinterp_sources}/c/modules/parse/storage.c"
+    "${_djinterp_sources}/modules/parse/c/diagnostic.c"
+    "${_djinterp_sources}/modules/parse/c/storage.c"
     "${_djinterp_sources}/c/memory/mem_source.c"
     "${_djinterp_sources}/c/memory/mem_common.c"
-    "${_djinterp_sources}/c/modules/parse/expr/fold.c"
-    "${_djinterp_sources}/c/modules/parse/expr/parse.c"
-    "${_djinterp_sources}/c/modules/parse/expr/render.c"
-    "${_djinterp_sources}/c/modules/parse/expr/scan.c"
-    "${_djinterp_sources}/c/modules/parse/expr/signature.c"
-    "${_djinterp_sources}/c/modules/parse/expr/term.c")
+    "${_djinterp_sources}/modules/parse/c/expr/fold.c"
+    "${_djinterp_sources}/modules/parse/c/expr/parse.c"
+    "${_djinterp_sources}/modules/parse/c/expr/render.c"
+    "${_djinterp_sources}/modules/parse/c/expr/scan.c"
+    "${_djinterp_sources}/modules/parse/c/expr/signature.c"
+    "${_djinterp_sources}/modules/parse/c/expr/term.c")
 find_package(Threads)
 target_link_libraries(djinterp PRIVATE djinterp::cli)
 
@@ -150,8 +150,8 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
     list(FILTER _program_sources EXCLUDE REGEX "tools/djinterp/djinterp_")
     add_executable(djinterp_djin_desc_tests
         ${_program_sources}
-        "${DJINTERP_ROOT}/tests/djinterp/c/modules/interp/djin_desc_tests.c"
-        "${_djinterp_sources}/c/modules/test/test_suite.c")
+        "${DJINTERP_ROOT}/tests/djinterp/modules/interp/c/djin_desc_tests.c"
+        "${_djinterp_sources}/modules/test/c/test_suite.c")
     target_link_libraries(djinterp_djin_desc_tests PRIVATE djinterp::cli)
     if(Threads_FOUND)
         target_link_libraries(djinterp_djin_desc_tests PRIVATE Threads::Threads)

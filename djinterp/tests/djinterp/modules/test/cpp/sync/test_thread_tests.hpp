@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                     test_thread_tests.hpp
 *
-*   DTest suite header for inc/djinterp/cpp/modules/test/sync/test_thread.hpp.
+*   DTest suite header for inc/djinterp/modules/test/cpp/sync/test_thread.hpp.
 *
 *   Two-faced per the DTest authoring guide:
 *     - normal mode (section TUs): pulls in the header under test, exposes the
@@ -20,7 +20,7 @@
 *     concepts  - folded C++20 concept layer (gated on concepts support)
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/sync/test_thread_tests.hpp
+* path:      /tests/djinterp/modules/test/cpp/sync/test_thread_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
 *                                                            revised: 2026.11.22
@@ -43,10 +43,10 @@
 // language gates), so both faces have it.
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../../inc/djinterp/cpp/modules/test/sync/test_thread.hpp"  // the header under test (normal)
+#include "../../../../../../inc/djinterp/modules/test/cpp/sync/test_thread.hpp"  // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"  // module_spec +
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec +
                                                         // run_module (spec)
 #endif
 

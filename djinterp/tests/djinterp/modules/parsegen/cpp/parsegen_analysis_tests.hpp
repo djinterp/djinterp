@@ -9,7 +9,7 @@
 * sections this build has and a runner reads it rather than assuming one.
 *
 *
-* path:      /tests/djinterp/cpp/modules/parsegen/parsegen_analysis_tests.hpp
+* path:      /tests/djinterp/modules/parsegen/cpp/parsegen_analysis_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
 *                                                            revised: 2026.10.04
@@ -27,7 +27,7 @@
 // std
 #include <cstddef>                     // std::size_t
 // djinterp
-#include "../../../c/modules/parse/tests_section.h"  // dj_tests_section
+#include "../../parse/c/tests_section.h"             // dj_tests_section
 
 
 // the suite's sections, in the order they run

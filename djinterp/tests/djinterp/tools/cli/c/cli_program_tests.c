@@ -40,14 +40,14 @@
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/env/tools/cli/env_cli.h"  // D_ENV_CLI_HELP_SLASH
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_command.h"  // commands
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_common.h"  // statuses, buffers
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_option.h"  // options
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_parser.h"  // the parser
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // commands
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // statuses, buffers
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // options
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // the parser
 #include "../../../../../inc/djinterp/tools/cli/c/cli_io.h"  // dj_cli_colour, d_cli_free
 #include "../../../../../inc/djinterp/tools/cli/c/cli_plugin.h"  // d_cli_executable_path
 #include "../../../../../inc/djinterp/tools/cli/c/cli_program.h"  // the program
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // specs
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // specs
 #include "./cli_tests_support.h"  // cases, checks
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t

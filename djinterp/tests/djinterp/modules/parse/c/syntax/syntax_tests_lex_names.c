@@ -8,7 +8,7 @@
 * which expands it, fails to build here.
 *
 *
-* path:      /tests/djinterp/c/modules/parse/syntax/syntax_tests_lex_names.c
+* path:      /tests/djinterp/modules/parse/c/syntax/syntax_tests_lex_names.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
 *                                                            revised: 2026.11.30
@@ -34,7 +34,7 @@
 #define KW_DELETE    0
 
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/parse/lex/lex_token.h"  // dj_token_kind_tagged
+#include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_token.h"  // dj_token_kind_tagged
 
 #undef ERROR
 #undef DELETE

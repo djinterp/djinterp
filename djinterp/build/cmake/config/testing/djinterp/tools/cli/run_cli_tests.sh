@@ -18,7 +18,7 @@
 # lowest and the highest. Each run is given the probes' directory. A level
 # the compiler cannot select is left out, and said so; so is the C++ suite
 # when there is no C++ compiler, and the sweep when the linker cannot wrap.
-#   Every suite runs on DTest's C face (c/modules/test/test_suite.h), its one
+#   Every suite runs on DTest's C face (modules/test/c/test_suite.h), its one
 # source compiled with each run's suites. Each run in the default
 # configuration must report as many tests passed as expected_sections.txt
 # gives its build, and none failed or skipped: a section that silently
@@ -152,7 +152,7 @@ fi
 # the parser's sources, the sinks it writes through, re_std's one C source;
 # the kit's; the option core its settings are kept in, as
 # DjinterpCliSources.cmake lists it; and filesys
-LIB_SOURCES=( "${ROOT}"/src/djinterp/c/modules/parse/cli/arg_parser/*.c
+LIB_SOURCES=( "${ROOT}"/src/djinterp/modules/parse/c/cli/arg_parser/*.c
               "${ROOT}/src/djinterp/c/util/sink_common.c"
               "${ROOT}/src/re_std/c/cstdint/dstdint.c"
               "${ROOT}"/src/djinterp/tools/cli/c/*.c
@@ -165,8 +165,8 @@ LIB_SOURCES=( "${ROOT}"/src/djinterp/c/modules/parse/cli/arg_parser/*.c
               "${ROOT}"/src/djinterp/c/filesys/file_*.c )
 
 TESTS="${ROOT}/tests/djinterp/tools/cli"
-DTEST="${ROOT}/src/djinterp/c/modules/test/test_suite.c"
-PARSER_TESTS="${ROOT}/tests/djinterp/c/modules/parse/cli/arg_parser"
+DTEST="${ROOT}/src/djinterp/modules/test/c/test_suite.c"
+PARSER_TESTS="${ROOT}/tests/djinterp/modules/parse/c/cli/arg_parser"
 PROBE="${TESTS}/c/probe/cli_tests_probe.c"
 PROBES=( probe other old abi short idle null none kit )
 C_SUITES=( "${TESTS}/c/cli_tests_support.c"

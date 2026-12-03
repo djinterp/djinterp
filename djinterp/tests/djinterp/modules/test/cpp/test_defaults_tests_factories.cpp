@@ -11,7 +11,7 @@
 * stamped with the right kind id and identity.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/test_defaults_tests_factories.cpp
+* path:      /tests/djinterp/modules/test/cpp/test_defaults_tests_factories.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
 *                                                            revised: 2026.09.21

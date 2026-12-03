@@ -40,7 +40,7 @@
 * constant expression from C++11 and a variable template from C++14.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/constants.hpp
+* path:      /inc/djinterp/modules/math/cpp/constants.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.04
 *                                                            revised: 2026.11.24
@@ -75,8 +75,8 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>                       // std::size_t
 // djinterp
-#include "../../djinterp.hpp"            // framework root
-#include "../../meta/trait_detect.hpp"    // D_TYPE_TRAIT_HAS_STATIC_MEMBER
+#include "../../../cpp/djinterp.hpp"     // framework root
+#include "../../../cpp/meta/trait_detect.hpp" // D_TYPE_TRAIT_HAS_STATIC_MEMBER
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
     #include "./expression.hpp"          // expression_base
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER

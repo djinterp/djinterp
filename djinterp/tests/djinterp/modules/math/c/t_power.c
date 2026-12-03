@@ -63,10 +63,10 @@
 *
 *   Build (from the repo root), at any language level from C99:
 *     cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic-errors -Iinc             \
-*        tests/djinterp/c/modules/math/t_power.c -o t_power -lm
+*        tests/djinterp/modules/math/c/t_power.c -o t_power -lm
 *
 *
-* path:      /tests/djinterp/c/modules/math/t_power.c
+* path:      /tests/djinterp/modules/math/c/t_power.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
 *                                                            revised: 2026.11.29
@@ -77,7 +77,7 @@
 #include <stdio.h>   // printf
 #include <string.h>  // memcpy, strcmp
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/math/power.h"  // unit under test
+#include "../../../../../inc/djinterp/modules/math/c/power.h"  // unit under test
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 // tests

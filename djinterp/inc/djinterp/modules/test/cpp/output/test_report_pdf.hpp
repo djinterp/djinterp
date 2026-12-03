@@ -51,7 +51,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/output/test_report_pdf.hpp
+* path:      /inc/djinterp/modules/test/cpp/output/test_report_pdf.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.24
 *                                                            revised: 2026.10.01
@@ -80,8 +80,8 @@ II.   render_report_pdf_bytes_table (the entry point the runner calls)
 // std
 #include <string>  // std::string
 // djinterp
-#include "../../../djinterp.hpp"            // framework root
-#include "../../../util/pdf/pdf_canvas_document_renderer.hpp"  // DPdfCanvasDocumentRenderer
+#include "../../../../cpp/djinterp.hpp"     // framework root
+#include "../../../../cpp/util/pdf/pdf_canvas_document_renderer.hpp" // DPdfCanvasDocumentRenderer
 #include "./test_report_document.hpp"       // render_report_document
 #include "./test_report.hpp"                // test_report
 

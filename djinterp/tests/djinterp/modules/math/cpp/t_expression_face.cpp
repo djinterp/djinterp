@@ -16,22 +16,22 @@
 *
 *   Build (from the repo root), at any level from C++98:
 *     c++ -std=c++11 -Wall -Wextra -Werror -Wshadow -pedantic-errors -Iinc    \
-*         tests/djinterp/cpp/modules/math/t_expression_face.cpp                \
+*         tests/djinterp/modules/math/cpp/t_expression_face.cpp                \
 *         -o t_expression -lm
 *
 *
-* path:      /tests/djinterp/cpp/modules/math/t_expression_face.cpp
+* path:      /tests/djinterp/modules/math/cpp/t_expression_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
 *                                                            revised: 2026.11.29
 *******************************************************************************/
-#include "../../../../../inc/djinterp/cpp/modules/math/expression.hpp"  // the
+#include "../../../../../inc/djinterp/modules/math/cpp/expression.hpp"  // the
                                                           // tested header
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/math/elementary.h"   // sqrt_c,
+#include "../../../../../inc/djinterp/modules/math/c/elementary.h"   // sqrt_c,
                                                        // sin_c, cos_c
-#include "../../../../../inc/djinterp/c/modules/math/exponential.h"  // exp_c
-#include "../../../../../inc/djinterp/c/modules/math/tangent.h"      // tan_c
+#include "../../../../../inc/djinterp/modules/math/c/exponential.h"  // exp_c
+#include "../../../../../inc/djinterp/modules/math/c/tangent.h"      // tan_c
 // std
 #include <cfloat>   // DBL_EPSILON
 #include <cmath>    // std::ldexp

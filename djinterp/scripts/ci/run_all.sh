@@ -119,12 +119,12 @@ else
     step ostream "^  (FAIL|skip)|passed, " bash scripts/ci/check_ostream.sh
 fi
 
-foundation=build/cmake/config/testing/djinterp/c/modules/parsegen/foundation
+foundation=build/cmake/config/testing/djinterp/modules/parsegen/c/foundation
 step foundation "$totals" bash "$foundation/run_foundation_tests.sh" --matrix
 
 if command -v cmake > /dev/null 2>&1; then
-    for leaf in c/modules/parse/expr c/modules/parse/overflow \
-                c/modules/parsegen/foundation; do
+    for leaf in modules/parse/c/expr modules/parse/c/overflow \
+                modules/parsegen/c/foundation; do
         name="leaf-${leaf##*/}"
         build="$logs/build-${leaf##*/}"
         step "$name" "$totals|Failed|Error" bash -c \

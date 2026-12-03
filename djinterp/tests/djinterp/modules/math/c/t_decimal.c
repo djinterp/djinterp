@@ -29,10 +29,10 @@
 *
 *   Build (from the repo root), at any language level from C99:
 *     cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic-errors -Iinc             \
-*        tests/djinterp/c/modules/math/t_decimal.c -o t_decimal -lm
+*        tests/djinterp/modules/math/c/t_decimal.c -o t_decimal -lm
 *
 *
-* path:      /tests/djinterp/c/modules/math/t_decimal.c
+* path:      /tests/djinterp/modules/math/c/t_decimal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
 *                                                            revised: 2026.11.07
@@ -44,7 +44,7 @@
 #include <stdlib.h>  // labs
 #include <string.h>  // strlen, memcpy, memset
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/math/decimal.h"  // unit under test
+#include "../../../../../inc/djinterp/modules/math/c/decimal.h"  // unit under test
 
 
 #define D_TESTS_HUGE_LIMBS  3400L     // 54,400 bits

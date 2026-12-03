@@ -62,7 +62,7 @@ TABLE OF CONTENTS
 #include <string>  // std::string
 // djinterp
 #include "../../cpp/djinterp.hpp"                         // framework root
-#include "../../cpp/modules/parse/cli/arg_parser/arg_parser.hpp"  // command, option,
+#include "../../modules/parse/cpp/cli/arg_parser/arg_parser.hpp"  // command, option,
                                                       // DCString, text,
                                                       // status
 #include "./c/cli_edit.h"                             // dj_cli_edit, the C

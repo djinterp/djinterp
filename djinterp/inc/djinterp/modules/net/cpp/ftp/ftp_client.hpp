@@ -22,7 +22,7 @@
 * (decision 101 of the register).
 *
 *
-* path:      /inc/djinterp/cpp/modules/net/ftp/ftp_client.hpp
+* path:      /inc/djinterp/modules/net/cpp/ftp/ftp_client.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.11.20
@@ -68,18 +68,18 @@ TABLE OF CONTENTS
 #include <cstring>  // std::memcpy
 #include <string>   // std::string
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
+#include "../../../../cpp/djinterp.hpp" // framework root
 #include "../net_common.hpp"   // io_error; dj_net_error, through it
-#include "../../../../c/modules/net/ftp/ftp_client.h"      // the C client
-#include "../../../../c/modules/net/ftp/ftp_command.h"     // dj_ftp_command
-#include "../../../../c/modules/net/ftp/ftp_common.h"      // dj_ftp_error, d_ftp_error_string
-#include "../../../../c/modules/net/ftp/ftp_listing.h"     // dj_ftp_listing_format
-#include "../../../../c/modules/net/ftp/ftp_options.h"     // dj_ftp_options, dj_ftp_data_mode
-#include "../../../../c/modules/net/ftp/ftp_reply.h"       // dj_ftp_reply
-#include "../../../../c/modules/net/ftp/ftp_security.h"    // dj_ftp_security, dj_ftp_protection
-#include "../../../../c/modules/net/ftp/ftp_transfer.h"    // dj_ftp_data_type
-#include "../../../../c/modules/net/net_common.h"      // D_INTERNAL_NET_HAS_INT64
-#include "../../../../config/c/modules/net/cfg_net.h"  // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "../../c/ftp/ftp_client.h"                        // the C client
+#include "../../c/ftp/ftp_command.h"                       // dj_ftp_command
+#include "../../c/ftp/ftp_common.h"                        // dj_ftp_error, d_ftp_error_string
+#include "../../c/ftp/ftp_listing.h"                       // dj_ftp_listing_format
+#include "../../c/ftp/ftp_options.h"                       // dj_ftp_options, dj_ftp_data_mode
+#include "../../c/ftp/ftp_reply.h"                         // dj_ftp_reply
+#include "../../c/ftp/ftp_security.h"                      // dj_ftp_security, dj_ftp_protection
+#include "../../c/ftp/ftp_transfer.h"                      // dj_ftp_data_type
+#include "../../c/net_common.h"                        // D_INTERNAL_NET_HAS_INT64
+#include "../../config/c/cfg_net.h"                    // D_INTERNAL_NET_REQUIRE_BACKENDS
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // uint16_t, uint32_t
 

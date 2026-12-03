@@ -5,7 +5,7 @@
 * how it reads.
 *
 *
-* path:      /tests/djinterp/c/modules/test/test_suite_tests_notes.c
+* path:      /tests/djinterp/modules/test/c/test_suite_tests_notes.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.07
 *                                                            revised: 2026.11.08

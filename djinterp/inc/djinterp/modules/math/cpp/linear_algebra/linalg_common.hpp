@@ -74,7 +74,7 @@
 * forms are from C++14 and its concepts from C++20.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/linear_algebra/linalg_common.hpp
+* path:      /inc/djinterp/modules/math/cpp/linear_algebra/linalg_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
 *                                                            revised: 2026.11.29
@@ -106,10 +106,10 @@ TABLE OF CONTENTS
 #include <cstddef>                       // std::size_t
 #include <limits>                        // std::numeric_limits
 // djinterp
-#include "../../../djinterp.hpp"              // framework root
-#include "../../../../c/modules/math/matrix.h"   // the C core: d_matrix_*
-#include "../../../../c/modules/math/quaternion.h"  // the C core: d_quaternion_*
-#include "../../../../c/modules/math/vector.h"   // the C core: d_vector_*, d_math_*
+#include "../../../../cpp/djinterp.hpp"       // framework root
+#include "../../c/matrix.h"                      // the C core: d_matrix_*
+#include "../../c/quaternion.h"                     // the C core: d_quaternion_*
+#include "../../c/vector.h"                      // the C core: d_vector_*, d_math_*
 #include "../number_traits.hpp"               // number_traits
 // re_std
 #include "../../../../../re_std/cpp/type_traits/decay.hpp"              // decay

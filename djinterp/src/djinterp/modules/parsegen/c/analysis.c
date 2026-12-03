@@ -4,12 +4,12 @@
 *   Definitions for the non-inline declarations in analysis.h.
 *
 *
-* path:      /src/djinterp/c/modules/parsegen/analysis.c
+* path:      /src/djinterp/modules/parsegen/c/analysis.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
 *                                                            revised: 2026.11.04
 *******************************************************************************/
-#include "../../../../../inc/djinterp/c/modules/parsegen/analysis.h"  // corresponding header
+#include "../../../../../inc/djinterp/modules/parsegen/c/analysis.h"  // corresponding header
 // std
 #include <stdio.h>   // snprintf
 #include <string.h>  // memset

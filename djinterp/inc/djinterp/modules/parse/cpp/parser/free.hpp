@@ -57,7 +57,7 @@
 *           ap_to_sel / sel_to_monad / ap_to_monad
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/parser/free.hpp
+* path:      /inc/djinterp/modules/parse/cpp/parser/free.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
 *                                                            revised: 2026.11.18
@@ -99,11 +99,11 @@ TABLE OF CONTENTS
 #include <type_traits>
 #include <utility>
 // djinterp
-#include "../../../djinterp.hpp"
-#include "../../../meta/type_utility.hpp"  // clean_t
-#include "../../../functional/result.hpp"
-#include "../../../functional/monad.hpp"
-#include "../../../functional/free.hpp"
+#include "../../../../cpp/djinterp.hpp"
+#include "../../../../cpp/meta/type_utility.hpp" // clean_t
+#include "../../../../cpp/functional/result.hpp"
+#include "../../../../cpp/functional/monad.hpp"
+#include "../../../../cpp/functional/free.hpp"
 #include "../selective.hpp"
 #include "../parse.hpp"
 #include "parser.hpp"

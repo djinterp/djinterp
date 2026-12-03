@@ -57,7 +57,7 @@
 * ride the header's own C++17 gate.  Built at C++20 by the DTest CMake helper.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/output/test_report_runner_tests.hpp
+* path:      /tests/djinterp/modules/test/cpp/output/test_report_runner_tests.hpp
 * link(s):   TBA
 * author(s): DTest contributors                              created: 2026.07.22
 *                                                            revised: 2026.12.01
@@ -107,10 +107,10 @@ IX.   COMPRESS         (test_report_runner_tests_compress.cpp)
 // - (part 1) mode-gated includes ------------------------------------------
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../../inc/djinterp/cpp/modules/test/output/test_report_runner.hpp"  // report_builder
+#include "../../../../../../inc/djinterp/modules/test/cpp/output/test_report_runner.hpp"  // report_builder
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"  // module_spec
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec
 #endif
 
 

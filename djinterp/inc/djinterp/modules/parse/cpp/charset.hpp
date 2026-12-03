@@ -12,7 +12,7 @@
 * compile-time-parser door that the POD instruction opens the rest of.
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/charset.hpp
+* path:      /inc/djinterp/modules/parse/cpp/charset.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
 *                                                            revised: 2026.10.04
@@ -31,8 +31,8 @@
 #include <cstddef>          // std::size_t
 #include <type_traits>      // std::is_standard_layout
 // djinterp
-#include "../../djinterp.hpp"  // framework root
-#include "../../../c/modules/parse/charset.h"    // the C type this layer faces
+#include "../../../cpp/djinterp.hpp" // framework root
+#include "../c/charset.h"                        // the C type this layer faces
 #include "./substrate.hpp"  // NS_PARSE, without parse.hpp
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t, uint32_t

@@ -42,21 +42,21 @@
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/c/filesys/file_dir.h"  // d_path_resolve
-#include "../../../../../inc/djinterp/config/c/modules/parse/cli/arg_parser/cfg_arg_parser.h"  // D_INTERNAL_ARG_PARSER_COMPLETION
+#include "../../../../../inc/djinterp/modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h"  // D_INTERNAL_ARG_PARSER_COMPLETION
 #include "../../../../../inc/djinterp/env/env.h"  // D_ENV_COMPILER_CLANG
 #include "../../../../../inc/djinterp/env/tools/cli/env_cli.h"  // D_ENV_CLI_*
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_command.h"  // commands
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_common.h"  // statuses, buffers
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_formatter.h"  // the line width
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_option.h"  // options
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_parser.h"  // the parser
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // commands
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // statuses, buffers
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_formatter.h"  // the line width
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // options
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // the parser
 #include "../../../../../inc/djinterp/tools/cli/c/cli_edit.h"  // commands that change a file
 #include "../../../../../inc/djinterp/tools/cli/c/cli_io.h"  // files
 #include "../../../../../inc/djinterp/tools/cli/c/cli_operand.h"  // named operands
 #include "../../../../../inc/djinterp/tools/cli/c/cli_plugin.h"  // modules
 #include "../../../../../inc/djinterp/tools/cli/c/cli_program.h"  // the program
-#include "../../../c/modules/parse/cli/arg_parser/arg_tests_files.h"  // scratch directories
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // specs
+#include "../../../modules/parse/c/cli/arg_parser/arg_tests_files.h"  // scratch directories
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // specs
 #include "./cli_tests_support.h"  // words, printing, values, the environment
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uintptr_t

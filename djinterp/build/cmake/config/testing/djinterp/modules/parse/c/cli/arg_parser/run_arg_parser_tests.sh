@@ -56,7 +56,7 @@
 #   exit:   0 when every run passed, with its expected count where one is
 #           expected; 1 when one did not; 2 when no run could be made
 #
-# path:      /build/cmake/config/testing/djinterp/c/modules/parse/cli/arg_parser/run_arg_parser_tests.sh
+# path:      /build/cmake/config/testing/djinterp/modules/parse/c/cli/arg_parser/run_arg_parser_tests.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 #                                                            revised: 2026.11.20
@@ -141,11 +141,11 @@ esac
 
 # the parser's sources, the sinks it writes through, and re_std's one C
 # source, which is what the fixed-width integer header declares
-C_SOURCES=( "${ROOT}"/src/djinterp/c/modules/parse/cli/arg_parser/*.c
+C_SOURCES=( "${ROOT}"/src/djinterp/modules/parse/c/cli/arg_parser/*.c
             "${ROOT}/src/djinterp/c/util/sink_common.c"
             "${ROOT}/src/re_std/c/cstdint/dstdint.c" )
 
-SUITES_DIR="${ROOT}/tests/djinterp/c/modules/parse/cli/arg_parser"
+SUITES_DIR="${ROOT}/tests/djinterp/modules/parse/c/cli/arg_parser"
 C_SUITES=( "${SUITES_DIR}/arg_tests_support.c"
            "${SUITES_DIR}/arg_tests_files.c"
            "${SUITES_DIR}/arg_common_tests.c"
@@ -171,7 +171,7 @@ C_SUITES=( "${SUITES_DIR}/arg_tests_support.c"
 
 # the C++ suites; the scratch directories their cases make files in are C,
 # compiled with the library
-CXX_DIR="${ROOT}/tests/djinterp/cpp/modules/parse/cli/arg_parser"
+CXX_DIR="${ROOT}/tests/djinterp/modules/parse/cpp/cli/arg_parser"
 CXX_SUITES=( "${CXX_DIR}/arg_tests_support.cpp"
              "${CXX_DIR}/arg_common_tests.cpp"
              "${CXX_DIR}/arg_type_tests.cpp"

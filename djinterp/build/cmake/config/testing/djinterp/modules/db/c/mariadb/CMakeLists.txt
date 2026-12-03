@@ -1,9 +1,9 @@
 # =============================================================================
 # djinterp [test] -
-# build/cmake/config/testing/djinterp/c/modules/db/mariadb/CMakeLists.txt
+# build/cmake/config/testing/djinterp/modules/db/c/mariadb/CMakeLists.txt
 #
-#   Test leaf for c/modules/db/mariadb's suites, in DTest's C face
-# (c/modules/test/test_suite.h), each a CTest test with its runner in this
+#   Test leaf for modules/db/c/mariadb's suites, in DTest's C face
+# (modules/test/c/test_suite.h), each a CTest test with its runner in this
 # directory:
 #     - c_mariadb_stubs_tests: the layer built without a client
 #       (D_CFG_MARIADB=0), every call D_DB_UNSUPPORTED; it links nothing else.
@@ -19,14 +19,14 @@
 #       includes the unit, which no other source here then compiles, and
 #       needs no server.
 # The C layer is C99. core/db's harnesses over it stay in
-# cpp/modules/db/mariadb.
+# modules/db/cpp/mariadb.
 #
 # author(s): Samuel 'teer' Neal-Blim                            date: 2026.11.10
 # =============================================================================
 
-set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/c/modules/db/mariadb")
-set(_c_dir     "${DJINTERP_SRC_ROOT}/djinterp/c/modules/db")
-set(_dtest     "${DJINTERP_SRC_ROOT}/djinterp/c/modules/test/test_suite.c")
+set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/modules/db/c/mariadb")
+set(_c_dir     "${DJINTERP_SRC_ROOT}/djinterp/modules/db/c")
+set(_dtest     "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c")
 
 file(GLOB _layer CONFIGURE_DEPENDS "${_c_dir}/mariadb/mariadb_*.c")
 set(_common "${_c_dir}/db_common.c" "${_c_dir}/db_internal.c")
@@ -51,7 +51,7 @@ if (PkgConfig_FOUND)
 endif()
 
 if (NOT DJINTERP_MARIADB_FOUND)
-    message(STATUS "djinterp c/modules/db: no MariaDB or MySQL client; the stub "
+    message(STATUS "djinterp modules/db/c: no MariaDB or MySQL client; the stub "
                    "build only")
     return()
 endif()

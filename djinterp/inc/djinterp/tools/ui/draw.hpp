@@ -72,7 +72,7 @@
 #include <utility>     // std::move
 #include <vector>      // std::vector
 // djinterp
-#include "../../cpp/modules/render/box.hpp"  // render3d::project_box, box_edges, box_faces
+#include "../../modules/render/cpp/box.hpp"  // render3d::project_box, box_edges, box_faces
 // re_std
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 // djinterp [ui]

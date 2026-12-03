@@ -9,7 +9,7 @@
 *   requires: cfg_common.h; env_tcp.h, for the environment-detected default
 *
 *
-* path:      /inc/djinterp/config/c/modules/net/tcp/cfg_tcp.h
+* path:      /inc/djinterp/modules/net/config/c/tcp/cfg_tcp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.10.31
@@ -36,8 +36,8 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_NET_TCP_CFG_TCP_H 1
 
 // djinterp
-#include "../../../../cfg_common.h"                // D_CFG_NORM, D_CFG_IS_ON
-#include "../../../../../env/net/tcp/env_tcp.h"  // D_ENV_TCP_*
+#include "../../../../../config/cfg_common.h"      // D_CFG_NORM, D_CFG_IS_ON
+#include "../../../env/tcp/env_tcp.h"            // D_ENV_TCP_*
 
 
 //==============================================================================

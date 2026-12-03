@@ -5,7 +5,7 @@
 * in the order run, each a test of its own in module curl.
 *
 *
-* path:      /tests/djinterp/c/modules/net/curl/curl_tests.c
+* path:      /tests/djinterp/modules/net/c/curl/curl_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
 *                                                            revised: 2026.11.23

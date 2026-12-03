@@ -22,7 +22,7 @@
 *   A command borrows its format, which must outlive it.
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/cli/arg_parser/arg_config.hpp
+* path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_config.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
 *                                                            revised: 2026.10.17
@@ -71,15 +71,15 @@ TABLE OF CONTENTS
 #include <cstddef>    // std::size_t
 #include <string>     // std::string
 // djinterp
-#include "../../../../djinterp.hpp"          // framework root
+#include "../../../../../cpp/djinterp.hpp"   // framework root
 #include "../../../../../c/util/sink_common.h"  // dj_pack_text
-#include "../../../../../config/c/modules/parse/cli/arg_parser/cfg_arg_parser.h"  // knobs
+#include "../../../config/c/cli/arg_parser/cfg_arg_parser.h"                      // knobs
 #include "../../../../../env/env.h"             // language levels
 #include "./arg_command.hpp"              // command, raise_out_of_memory
 #include "./arg_common.hpp"               // status, text, lists, buffer,
                                           // guard, scratch
 #include "./arg_type.hpp"                 // conversion_failure
-#include "../../../../../c/modules/parse/cli/arg_parser/arg_config.h"               // dj_arg_config_format,
+#include "../../../c/cli/arg_parser/arg_config.h"                                   // dj_arg_config_format,
                                           // dj_arg_config_item
 // re_std
 #include "../../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t

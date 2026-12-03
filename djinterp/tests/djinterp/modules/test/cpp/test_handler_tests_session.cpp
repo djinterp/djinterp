@@ -15,7 +15,7 @@
 * clear_sink empties it without touching the counters.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/test_handler_tests_session.cpp
+* path:      /tests/djinterp/modules/test/cpp/test_handler_tests_session.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
 *                                                            revised: 2026.09.21

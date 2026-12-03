@@ -12,7 +12,7 @@
 * transport.
 *
 *
-* path:      /inc/djinterp/c/modules/net/tls/tls_openssl.h
+* path:      /inc/djinterp/modules/net/c/tls/tls_openssl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
 *                                                            revised: 2026.10.12
@@ -30,7 +30,7 @@ TABLE OF CONTENTS
 #define DJINTERP_C_NET_TLS_TLS_OPENSSL_H 1
 
 // djinterp
-#include "../../../djinterp.h"  // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "./tls.h"             // dj_tls_engine
 
 

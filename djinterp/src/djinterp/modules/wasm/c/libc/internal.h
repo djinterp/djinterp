@@ -11,7 +11,7 @@
 * exported call.
 *
 *
-* path:      /src/djinterp/c/modules/wasm/libc/internal.h
+* path:      /src/djinterp/modules/wasm/c/libc/internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
 *                                                            revised: 2026.11.18

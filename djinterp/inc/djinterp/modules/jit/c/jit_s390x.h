@@ -36,7 +36,7 @@
 *   Requires:  jit.h (dj_jit_buffer, the emit primitives, the label facility).
 *
 *
-* path:      /inc/djinterp/c/modules/jit/jit_s390x.h
+* path:      /inc/djinterp/modules/jit/c/jit_s390x.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
 *                                                            revised: 2026.10.23

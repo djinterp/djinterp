@@ -10,7 +10,7 @@
 #   A unit is a library file: each .h and .c of the C tree, and each .hpp and
 # .cpp of the C++ tree, under inc/djinterp/ and src/djinterp/ (the generated
 # tables under c/util/macro/ excepted, and the wasm module's small C library
-# under c/modules/wasm/libc/, whose headers are a wasm32 build's system
+# under modules/wasm/c/libc/, whose headers are a wasm32 build's system
 # headers and which check/libc.sh builds), as the upgrade audit counted them;
 # and, in their own groups, the headers of env/, config/ and inc/re_std/, and
 # the tools' units: each .h, .c, .hpp and .cpp under inc/djinterp/tools/ and
@@ -111,8 +111,8 @@ MSVC_FLAGS = ['/nologo', '/Zs', '/permissive-', '/Zc:preprocessor',
 GENERATED = re.compile(r'/c/util/macro/\w*\d+\.h$')
 # the wasm module's small C library: a wasm32 build's system headers and
 # their sources, compiled for wasm32 alone
-WASM_LIBC = ('inc/djinterp/c/modules/wasm/libc/',
-             'src/djinterp/c/modules/wasm/libc/')
+WASM_LIBC = ('inc/djinterp/modules/wasm/c/libc/',
+             'src/djinterp/modules/wasm/c/libc/')
 INCLUDE = re.compile(r'^\s*#\s*include\s*"([^"]+)"', re.M)
 GNU_DIAG = re.compile(r'^(.*?):(\d+):(?:\d+:)? (warning|error|fatal error): '
                       r'(.*)$')

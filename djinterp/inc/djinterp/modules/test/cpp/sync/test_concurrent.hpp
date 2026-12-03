@@ -69,7 +69,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/sync/test_concurrent.hpp
+* path:      /inc/djinterp/modules/test/cpp/sync/test_concurrent.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
 *                                                            revised: 2026.10.01
@@ -104,7 +104,7 @@ TABLE OF CONTENTS
 #include <string>     // std::string
 
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
+#include "../../../../cpp/djinterp.hpp" // framework root
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     // std
@@ -116,7 +116,7 @@ TABLE OF CONTENTS
 #endif
 
 // djinterp
-#include "../../../sync/condvar.hpp"  // unused here
+#include "../../../../cpp/sync/condvar.hpp" // unused here
 #include "../test_common.hpp"         // DTestTypeId
 #include "../test_object.hpp"         // basic_test
 #include "./test_thread.hpp"          // DTestThreadState, DTestThreadGroup

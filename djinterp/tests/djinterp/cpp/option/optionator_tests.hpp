@@ -58,7 +58,7 @@
 #include "../../../../inc/djinterp/cpp/functional/transducer.hpp"
 // djinterp [option] - option_set (field<> slots + queries) and the header under test
 #include "../../../../inc/djinterp/cpp/option/option_set.hpp"
-#include <djinterp/cpp/modules/test/test_defaults.hpp>
+#include <djinterp/modules/test/cpp/test_defaults.hpp>
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/option/optionator.hpp"
 #endif  // !DTEST_SPEC_MODE

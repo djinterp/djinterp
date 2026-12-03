@@ -29,15 +29,15 @@
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/c/filesys/file_dir.h"  // d_dir_*
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_command.h"  // commands
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_option.h"  // options
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_parser.h"  // the parser
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // commands
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // options
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // the parser
 #include "../../../../../inc/djinterp/c/option/option_env_registry.h"  // a djin
 #include "../../../../../inc/djinterp/config/tools/cli/cfg_cli.h"  // the knobs
 #include "../../../../../inc/djinterp/tools/cli/c/cli_plugin.h"  // dj_cli_plugin_versions
 #include "../../../../../inc/djinterp/tools/cli/c/cli_program.h"  // the program
 #include "../../../../../inc/djinterp/tools/cli/c/cli_settings.h"  // settings
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // specs
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // specs
 #include "./cli_tests_support.h"  // cases, checks
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64

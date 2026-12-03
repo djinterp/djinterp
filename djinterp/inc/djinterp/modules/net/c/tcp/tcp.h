@@ -20,7 +20,7 @@
 *   C99 or later; declarations have C linkage. Link tcp.c and net_common.c.
 *
 *
-* path:      /inc/djinterp/c/modules/net/tcp/tcp.h
+* path:      /inc/djinterp/modules/net/c/tcp/tcp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.11.04
@@ -68,8 +68,8 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../djinterp.h"              // framework root
-#include "../../../../config/c/modules/net/tcp/cfg_tcp.h"  // D_INTERNAL_TCP_*
+#include "../../../../c/djinterp.h"         // framework root
+#include "../../config/c/tcp/cfg_tcp.h"                    // D_INTERNAL_TCP_*
 #include "../net_common.h"                 // dj_net_connection, dj_net_endpoint
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // intptr_t

@@ -34,12 +34,12 @@
 #include <string>   // std::string, std::to_string
 #include <vector>   // std::vector
 // djinterp
-#include "djinterp/c/modules/parse/cli/arg_parser/arg_parser.h"  // the parser
+#include "djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // the parser
 #include "djinterp/tools/cli/c/cli_program.h"            // D_CLI_PROGRAM_*
 #include "djinterp/tools/cli/cli_program.hpp"            // kit::program
 // vparse
 #include "./commands.hpp"  // command_line, the records, subcommand::*
-#include "../../../../../inc/djinterp/cpp/modules/parsegen/vparse/corpus.hpp"  // settings
+#include "../../../../../inc/djinterp/modules/parsegen/cpp/vparse/corpus.hpp"  // settings
 #include "../../../../../inc/djinterp/tools/vparse/run.hpp"  // part_names,
                                                              // run_request
 

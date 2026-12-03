@@ -5,7 +5,7 @@
 * at its line and column, with the words its row gives.
 *
 *
-* path:      /tests/djinterp/c/modules/parse/json/json_tests_errors.c
+* path:      /tests/djinterp/modules/parse/c/json/json_tests_errors.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
 *                                                            revised: 2026.12.01

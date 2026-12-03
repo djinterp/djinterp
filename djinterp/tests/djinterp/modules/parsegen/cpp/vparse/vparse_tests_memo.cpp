@@ -13,7 +13,7 @@
 * up runs all of them.
 *
 *
-* path:      /tests/djinterp/cpp/modules/parsegen/vparse/vparse_tests_memo.cpp
+* path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_memo.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
 *                                                            revised: 2026.11.27

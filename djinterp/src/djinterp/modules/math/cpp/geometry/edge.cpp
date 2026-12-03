@@ -2,7 +2,7 @@
 * djinterp [cpp][math]                                                  edge.cpp
 *
 *
-* path:      /src/djinterp/cpp/modules/math/geometry/edge.cpp
+* path:      /src/djinterp/modules/math/cpp/geometry/edge.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
 *                                                            revised: 2026.10.01
@@ -12,6 +12,6 @@
 // where something needs it.
 #include "../../../../../../inc/djinterp/env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-#include "../../../../../../inc/djinterp/cpp/modules/math/geometry/edge.hpp"
+#include "../../../../../../inc/djinterp/modules/math/cpp/geometry/edge.hpp"
 
 #endif  // floor, for now

@@ -9,7 +9,7 @@
 * rejects, and a table pointer the registry stores without looking inside.
 *
 *
-* path:      /tests/djinterp/cpp/modules/parsegen/parsegen_registry_tests.cpp
+* path:      /tests/djinterp/modules/parsegen/cpp/parsegen_registry_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
 *                                                            revised: 2026.10.04
@@ -20,9 +20,9 @@
 // std
 #include <cstring>  // std::strcmp, std::strstr
 // djinterp
-#include "../../../../../inc/djinterp/cpp/modules/parse/diagnostic.hpp"   // fixed_diagnostics
-#include "../../../../../inc/djinterp/cpp/modules/parse/machine.hpp"      // op_set, machine
-#include "../../../../../inc/djinterp/cpp/modules/parsegen/registry.hpp"  // the registry's face
+#include "../../../../../inc/djinterp/modules/parse/cpp/diagnostic.hpp"   // fixed_diagnostics
+#include "../../../../../inc/djinterp/modules/parse/cpp/machine.hpp"      // op_set, machine
+#include "../../../../../inc/djinterp/modules/parsegen/cpp/registry.hpp"  // the registry's face
 // re_std
 #include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 

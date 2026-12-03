@@ -20,7 +20,7 @@
 * frame is undefined.
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/cli/arg_parser/arg_common.hpp
+* path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
 *                                                            revised: 2026.10.31
@@ -116,11 +116,11 @@ TABLE OF CONTENTS
 #include <string>     // std::string
 #include <vector>     // std::vector
 // djinterp
-#include "../../../../djinterp.hpp"          // framework root
+#include "../../../../../cpp/djinterp.hpp"   // framework root
 #include "../../../../../c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
-#include "../../../../../config/c/modules/parse/cli/arg_parser/cfg_arg_parser.h"  // knobs
+#include "../../../config/c/cli/arg_parser/cfg_arg_parser.h"                      // knobs
 #include "../../../../../env/env.h"             // language levels
-#include "../../../../../c/modules/parse/cli/arg_parser/arg_common.h"               // statuses, enumerations,
+#include "../../../c/cli/arg_parser/arg_common.h"                                   // statuses, enumerations,
                                           // dj_arg_error
 // std, from C++17
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER

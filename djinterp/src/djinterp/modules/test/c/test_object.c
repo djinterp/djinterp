@@ -5,13 +5,13 @@
 * this one source.
 *
 *
-* path:      /src/djinterp/c/modules/test/test_object.c
+* path:      /src/djinterp/modules/test/c/test_object.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.31
 *                                                            revised: 2026.09.30
 *******************************************************************************/
 
-#include "../../../../../inc/djinterp/c/modules/test/test_object.h"  // corresponding header
+#include "../../../../../inc/djinterp/modules/test/c/test_object.h"  // corresponding header
 
 D_EXTERN_C_BEGIN
 

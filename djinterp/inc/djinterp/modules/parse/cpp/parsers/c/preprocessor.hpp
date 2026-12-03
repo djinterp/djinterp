@@ -21,7 +21,7 @@
 * the codebase convention and allow free implicit conversions.
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/parsers/c/preprocessor.hpp
+* path:      /inc/djinterp/modules/parse/cpp/parsers/c/preprocessor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.18
 *                                                            revised: 2026.10.02
@@ -37,7 +37,7 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // djinterp
-#include "../../../../djinterp.hpp"
+#include "../../../../../cpp/djinterp.hpp"
 // re_std
 #include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t
 

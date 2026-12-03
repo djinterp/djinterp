@@ -9,7 +9,7 @@
 * one.
 *
 *
-* path:      /tests/djinterp/c/modules/net/tls/tls_tests_session.c
+* path:      /tests/djinterp/modules/net/c/tls/tls_tests_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.14
@@ -19,7 +19,7 @@
 #include <string.h>  // memcmp, memset, strcmp, strlen
 // djinterp
 #include "../net_tests_support.h"  // d_tests_net_pattern
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 /*

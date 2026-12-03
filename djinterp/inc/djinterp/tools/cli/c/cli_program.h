@@ -148,7 +148,7 @@ TABLE OF CONTENTS
 #include "../../../c/util/sink_common.h"                 // dj_pack_sink
 #include "../../../config/tools/cli/cfg_cli.h"           // D_INTERNAL_CLI_*
 #include "../../../env/c/env_vendor_attributes.h"        // D_FORMAT_PRINTF
-#include "../../../c/modules/parse/cli/arg_parser/arg_parser.h"  // dj_arg_parser,
+#include "../../../modules/parse/c/cli/arg_parser/arg_parser.h"  // dj_arg_parser,
                                                          // dj_arg_command
 #include "./cli_io.h"                                    // dj_cli_stream,
                                                          // dj_cli_colour

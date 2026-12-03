@@ -12,12 +12,12 @@
 * because the width is returned rather than assumed.
 *
 *
-* path:      /src/djinterp/c/modules/parse/source/source_reader.c
+* path:      /src/djinterp/modules/parse/c/source/source_reader.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
 *                                                            revised: 2026.10.02
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/parse/source/source_reader.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t

@@ -63,7 +63,7 @@
 * pack_facade/'s instrumented doubles. No D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/test_pack.hpp
+* path:      /inc/djinterp/modules/test/cpp/test_pack.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
 *                                                            revised: 2026.11.05
@@ -93,7 +93,7 @@ TABLE OF CONTENTS
 #include <cstddef>  // unused here
 #include <string>   // std::string
 // djinterp
-#include "../../djinterp.hpp"       // framework root
+#include "../../../cpp/djinterp.hpp" // framework root
 // ---- swappable compress/archive facade (test seam) -------------------------
 //   The facades are included by their in-tree paths. A test build that
 // defines DTEST_PACK_USE_FACADE_DOUBLE gets the instrumented doubles in
@@ -104,8 +104,8 @@ TABLE OF CONTENTS
 // status_invalid_argument}, compress_options, archive_options, entry,
 // entry_list, codecs::/formats:: tags, and try_compress<>/try_archive<>/
 // codec_is_available<>/format_is_writable<>.
-#include "../../util/archive/archive.hpp"    // entry_list, formats::
-#include "../../util/compress/compress.hpp"  // byte_blob, codecs::
+#include "../../../cpp/util/archive/archive.hpp" // entry_list, formats::
+#include "../../../cpp/util/compress/compress.hpp" // byte_blob, codecs::
 #include "./test_options.hpp"                // test_option_set + the packaging
                                              // enums + accessors
 

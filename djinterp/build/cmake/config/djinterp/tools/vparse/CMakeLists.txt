@@ -8,7 +8,7 @@
 # which builds this one within it and makes the module `vparse gui` loads
 # (GRAMMAR.html, section 7) - so nothing here needs uxoxo.
 #   vparse lives in djinterp's tree. The library is inc/, src/ and
-# tests/djinterp/cpp/modules/parsegen/vparse: the PEG machine, the generator,
+# tests/djinterp/modules/parsegen/cpp/vparse: the PEG machine, the generator,
 # both frontends and the session. The tool is tools/vparse: its model's headers
 # in inc/djinterp/tools/vparse, its sources in src/djinterp/tools/vparse with
 # the command line under cli/, its suites in tests/djinterp/tools/vparse.

@@ -5,7 +5,7 @@
 * indent-max and indent-level, timeout-ms, framework, module and submodule.
 *
 *
-* path:      /tests/djinterp/c/modules/test/test_cvar_tests_aliases.c
+* path:      /tests/djinterp/modules/test/c/test_cvar_tests_aliases.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
 *                                                            revised: 2026.11.08

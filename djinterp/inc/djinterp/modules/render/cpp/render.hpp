@@ -14,7 +14,7 @@
 * that consumes a camera lives above this, in the UI framework.
 *
 *
-* path:      /inc/djinterp/cpp/modules/render/render.hpp
+* path:      /inc/djinterp/modules/render/cpp/render.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
 *                                                            revised: 2026.10.04
@@ -31,12 +31,12 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // math foundations this subframework builds on (re-exported for convenience)
-#include "../math/linear_algebra/vector.hpp"
-#include "../math/linear_algebra/matrix.hpp"
-#include "../math/linear_algebra/transform.hpp"
-#include "../math/linear_algebra/quaternion.hpp"
-#include "../math/geometry/geometry_common.hpp"   // aabb
-#include "../math/geometry/ray.hpp"
+#include "../../math/cpp/linear_algebra/vector.hpp"
+#include "../../math/cpp/linear_algebra/matrix.hpp"
+#include "../../math/cpp/linear_algebra/transform.hpp"
+#include "../../math/cpp/linear_algebra/quaternion.hpp"
+#include "../../math/cpp/geometry/geometry_common.hpp" // aabb
+#include "../../math/cpp/geometry/ray.hpp"
 
 // render3d
 #include "./projections.hpp"

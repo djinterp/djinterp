@@ -7,8 +7,8 @@
 * the tests and the spec provider (test_suite.h 3.2).
 *
 *
-* path:      /build/cmake/config/testing/djinterp/cpp/modules/parse/expr/expr_face_tests_runner.cpp
-* link(s):   /docs/djinterp/c/modules/parse/expr/expression_core_v2.html
+* path:      /build/cmake/config/testing/djinterp/modules/parse/cpp/expr/expr_face_tests_runner.cpp
+* link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
 *                                                            revised: 2026.11.12
 *******************************************************************************/
@@ -33,6 +33,6 @@ main(
     modules[0] = d_tests_parse_expr_face_spec();
 
     return d_test_run_modules(_argc, _argv,
-                              "cpp/modules/parse/expr/: the C++ face",
+                              "modules/parse/cpp/expr/: the C++ face",
                               modules, 1u);
 }

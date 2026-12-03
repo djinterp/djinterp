@@ -10,7 +10,7 @@
 * cannot be left-recursive is its own section, so a failure names the case.
 *
 *
-* path:      /tests/djinterp/cpp/modules/parsegen/parsegen_analysis_tests.cpp
+* path:      /tests/djinterp/modules/parsegen/cpp/parsegen_analysis_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
 *                                                            revised: 2026.10.04
@@ -21,11 +21,11 @@
 // std
 #include <cstring>  // std::strcmp, std::strstr
 // djinterp
-#include "../../../../../inc/djinterp/cpp/modules/parse/charset.hpp"      // charset
-#include "../../../../../inc/djinterp/cpp/modules/parse/diagnostic.hpp"   // fixed_diagnostics
-#include "../../../../../inc/djinterp/cpp/modules/parsegen/analysis.hpp"  // facts, DFixedFacts
-#include "../../../../../inc/djinterp/cpp/modules/parsegen/grammar.hpp"   // the grammar's face
-#include "../../../../../inc/djinterp/cpp/modules/parsegen/registry.hpp"  // fixed_registry
+#include "../../../../../inc/djinterp/modules/parse/cpp/charset.hpp"      // charset
+#include "../../../../../inc/djinterp/modules/parse/cpp/diagnostic.hpp"   // fixed_diagnostics
+#include "../../../../../inc/djinterp/modules/parsegen/cpp/analysis.hpp"  // facts, DFixedFacts
+#include "../../../../../inc/djinterp/modules/parsegen/cpp/grammar.hpp"   // the grammar's face
+#include "../../../../../inc/djinterp/modules/parsegen/cpp/registry.hpp"  // fixed_registry
 // re_std
 #include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t, uint32_t
 

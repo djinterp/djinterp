@@ -9,7 +9,7 @@
 * that knob, and no section carries a conditional inside its body.
 *
 *
-* path:      /tests/djinterp/c/modules/parse/parse_c_tests.c
+* path:      /tests/djinterp/modules/parse/c/parse_c_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
 *                                                            revised: 2026.10.04
@@ -20,10 +20,10 @@
 #include <stddef.h>   // size_t, NULL
 #include <string.h>   // strcmp
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/parse/charset.h"     // dj_parse_charset
-#include "../../../../../inc/djinterp/c/modules/parse/diagnostic.h"  // the sink
-#include "../../../../../inc/djinterp/c/modules/parse/machine.h"     // machine, op_set
-#include "../../../../../inc/djinterp/c/modules/parse/program.h"     // program, verify
+#include "../../../../../inc/djinterp/modules/parse/c/charset.h"     // dj_parse_charset
+#include "../../../../../inc/djinterp/modules/parse/c/diagnostic.h"  // the sink
+#include "../../../../../inc/djinterp/modules/parse/c/machine.h"     // machine, op_set
+#include "../../../../../inc/djinterp/modules/parse/c/program.h"     // program, verify
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint16_t,
                                                      // uint32_t, uint64_t

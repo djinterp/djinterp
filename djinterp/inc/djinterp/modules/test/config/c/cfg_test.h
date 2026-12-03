@@ -46,7 +46,7 @@
 * cfg_test_event.h.
 *
 *
-* path:      /inc/djinterp/config/c/modules/test/cfg_test.h
+* path:      /inc/djinterp/modules/test/config/c/cfg_test.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.10
 *                                                            revised: 2026.11.01
@@ -56,7 +56,7 @@
 #define DJINTERP_CONFIG_C_TEST_CFG_TEST_H 1
 
 // djinterp
-#include "../../../cfg_common.h"  // D_CFG_* helpers, user overrides
+#include "../../../../config/cfg_common.h" // D_CFG_* helpers, user overrides
 #include "cfg_test_object.h"  // the object knobs (D_CFG_TEST_STATUS_TYPE, ...)
 #include "cfg_test_metadata.h"  // the metadata knobs (D_CFG_TEST_METADATA, ...)
 #include "cfg_test_event.h"  // the event knobs (D_CFG_TEST_EVENT_ID_TYPE, ...)

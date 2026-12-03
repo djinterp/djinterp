@@ -4,7 +4,7 @@
 * test_suite.h's suite, section 1: building a suite imperatively.
 *
 *
-* path:      /tests/djinterp/c/modules/test/test_suite_tests_building.c
+* path:      /tests/djinterp/modules/test/c/test_suite_tests_building.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
 *                                                            revised: 2026.11.15

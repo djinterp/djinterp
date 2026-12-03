@@ -23,7 +23,7 @@
 * libcurl's own <curl/curl.h>.
 *
 *
-* path:      /inc/djinterp/c/modules/net/curl/curl.h
+* path:      /inc/djinterp/modules/net/c/curl/curl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
 *                                                            revised: 2026.11.24
@@ -73,8 +73,8 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../djinterp.h"          // framework root
-#include "../../../util/sink_common.h"  // dj_pack_text, dj_pack_bytes
+#include "../../../../c/djinterp.h"     // framework root
+#include "../../../../c/util/sink_common.h" // dj_pack_text, dj_pack_bytes
 #include "../net_common.h"             // dj_net_error
 #include "../http/http.h"              // dj_http_version
 // re_std

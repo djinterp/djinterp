@@ -47,10 +47,10 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "../../dnode.h"                             // dj_node_tree
-#include "../../../../c/modules/parse/lex/lex_dialect.h"       // dj_lex_dialect
-#include "../../../../c/modules/parse/diagnostic.h"          // dj_parse_diag_sink
-#include "../../../../c/modules/parse/lex/lex_scan.h"          // dj_lexer
-#include "../../../../c/modules/parse/source/source_reader.h"  // dj_source
+#include "../../../../modules/parse/c/lex/lex_dialect.h"       // dj_lex_dialect
+#include "../../../../modules/parse/c/diagnostic.h"          // dj_parse_diag_sink
+#include "../../../../modules/parse/c/lex/lex_scan.h"          // dj_lexer
+#include "../../../../modules/parse/c/source/source_reader.h"  // dj_source
 
 
 //==============================================================================

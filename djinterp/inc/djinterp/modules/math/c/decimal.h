@@ -53,7 +53,7 @@
 * (math_common.h's D_MATH_FN).
 *
 *
-* path:      /inc/djinterp/c/modules/math/decimal.h
+* path:      /inc/djinterp/modules/math/c/decimal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
 *                                                            revised: 2026.11.28

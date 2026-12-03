@@ -13,7 +13,7 @@
 // djinterp
 #include "djinterp/cpp/util/pdf/pdf_canvas_document_renderer.hpp"
 #include "djinterp/cpp/util/document/templates/document_dialect.hpp"
-#include "djinterp/cpp/modules/test/output/test_report_document.hpp"
+#include "djinterp/modules/test/cpp/output/test_report_document.hpp"
 
 using namespace djinterp;
 using namespace djinterp::test;

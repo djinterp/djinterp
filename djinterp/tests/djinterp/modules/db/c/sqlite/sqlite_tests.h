@@ -1,12 +1,12 @@
 /*******************************************************************************
 * djinterp [c][db]                                                sqlite_tests.h
 *
-*   The suite of c/modules/db/sqlite: the layer against SQLite, in DTest's C
+*   The suite of modules/db/c/sqlite: the layer against SQLite, in DTest's C
 * face. It has one section, its entry point, and the runner in its CMake leaf
 * makes the suite and runs it.
 *
 *
-* path:      /tests/djinterp/c/modules/db/sqlite/sqlite_tests.h
+* path:      /tests/djinterp/modules/db/c/sqlite/sqlite_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
 *                                                            revised: 2026.11.10
@@ -16,7 +16,7 @@
 #define DJINTERP_TESTS_C_DB_SQLITE_TESTS_H 1
 
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 /*

@@ -6,7 +6,7 @@
 * under a machine's default step limit.
 *
 *
-* path:      /tests/djinterp/cpp/modules/parsegen/vparse/vparse_tests_notation.cpp
+* path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_notation.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
 *                                                            revised: 2026.10.16

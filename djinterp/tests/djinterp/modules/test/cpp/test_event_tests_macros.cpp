@@ -26,7 +26,7 @@
 * supplies it), which is why each declaration below ends in `;`.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/test_event_tests_macros.cpp
+* path:      /tests/djinterp/modules/test/cpp/test_event_tests_macros.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
 *                                                            revised: 2026.09.21

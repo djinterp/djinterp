@@ -11,7 +11,7 @@
 * code falling to "error".
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/test_defaults_tests_authoring.cpp
+* path:      /tests/djinterp/modules/test/cpp/test_defaults_tests_authoring.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
 *                                                            revised: 2026.09.21

@@ -7,7 +7,7 @@
 * d_ssh_engine_libssh2 returns NULL.
 *
 *
-* path:      /inc/djinterp/c/modules/net/ssh/ssh_libssh2.h
+* path:      /inc/djinterp/modules/net/c/ssh/ssh_libssh2.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.09.26
@@ -25,7 +25,7 @@ TABLE OF CONTENTS
 #define DJINTERP_C_NET_SSH_SSH_LIBSSH2_H 1
 
 // djinterp
-#include "../../../djinterp.h"  // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "./ssh_engine.h"      // dj_ssh_engine_vtable
 
 

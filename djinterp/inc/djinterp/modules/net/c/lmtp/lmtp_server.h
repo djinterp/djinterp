@@ -49,7 +49,7 @@
 * register).
 *
 *
-* path:      /inc/djinterp/c/modules/net/lmtp/lmtp_server.h
+* path:      /inc/djinterp/modules/net/c/lmtp/lmtp_server.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
 *                                                            revised: 2026.11.27
@@ -68,7 +68,7 @@ TABLE OF CONTENTS
 #define DJINTERP_C_NET_LMTP_SERVER_H 1
 
 // djinterp
-#include "../../../djinterp.h"  // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "../net_common.h"          // dj_net_connection
 #include "../smtp/smtp_common.h"    // dj_smtp_error, dj_smtp_dialect
 #include "../smtp/smtp_server.h"    // the kernel's session engine

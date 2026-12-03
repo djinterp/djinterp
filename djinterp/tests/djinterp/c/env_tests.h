@@ -21,7 +21,7 @@
 #include <stdlib.h>
 // djinterp
 #include "../../../inc/djinterp/c/djinterp.h"
-#include "../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest's C face
+#include "../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
 // =============================================================================

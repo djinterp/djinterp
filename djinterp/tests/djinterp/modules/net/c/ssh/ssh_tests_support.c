@@ -4,7 +4,7 @@
 * The SSH suite's fixture: a session over the toy engine with one channel.
 *
 *
-* path:      /tests/djinterp/c/modules/net/ssh/ssh_tests_support.c
+* path:      /tests/djinterp/modules/net/c/ssh/ssh_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.14

@@ -26,7 +26,7 @@
 * traits and C++20 concepts.
 *
 *
-* path:      /inc/djinterp/cpp/modules/db/mariadb/mariadb.hpp
+* path:      /inc/djinterp/modules/db/cpp/mariadb/mariadb.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
 *                                                            revised: 2026.10.25
@@ -107,10 +107,10 @@ TABLE OF CONTENTS
 // std
 #include <string>  // std::string
 // djinterp
-#include "../../../djinterp.hpp"                   // framework root
+#include "../../../../cpp/djinterp.hpp"            // framework root
 #include "mariadb_face.hpp"  // face::mariadb
-#include "../../../../env/db/mariadb/env_mariadb.h"   // D_ENV_MARIADB_*
-#include "../../../meta/type_utility.hpp"             // clean_t
+#include "../../env/mariadb/env_mariadb.h"            // D_ENV_MARIADB_*
+#include "../../../../cpp/meta/type_utility.hpp"      // clean_t
 #include "../database.hpp"                         // the vocabulary
 #include "../mysql/mysql_common.hpp"               // mysql_common_connection
 

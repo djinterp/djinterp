@@ -2,7 +2,7 @@
 * djinterp [c][text]                              text_template_overflow_tests.h
 *
 * text_template.c's overflow suite in DTest's C face
-* (c/modules/test/test_suite.h).
+* (modules/test/c/test_suite.h).
 *   One entry point builds the module "text_template_overflow". Its section
 * includes text_template.c whole, to reach the static growth, so the leaf
 * builds it alone and does not link text_template.c again.
@@ -23,7 +23,7 @@
 #define DJINTERP_TESTS_C_TEXT_TEXT_TEMPLATE_OVERFLOW_TESTS_H 1
 
 // djinterp
-#include "../../../../inc/djinterp/c/modules/test/test_suite.h"  // D_TEST_*
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 
 
 D_EXTERN_C_BEGIN

@@ -8,13 +8,13 @@
 * path, and an Apple MAP_JIT path, selected by D_ENV_JIT_BACKEND.
 *
 *
-* path:      /src/djinterp/c/modules/jit/jit.c
+* path:      /src/djinterp/modules/jit/c/jit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
 *                                                            revised: 2026.10.04
 *******************************************************************************/
 
-#include "../../../../../inc/djinterp/c/modules/jit/jit.h"
+#include "../../../../../inc/djinterp/modules/jit/c/jit.h"
 
 // std / platform - the backend headers for the selected memory API
 #include <stdio.h>

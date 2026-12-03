@@ -12,7 +12,7 @@
 * D_CFG_MARIADB_CHARSET (utf8mb4 unless the build says otherwise).
 *
 *
-* path:      /inc/djinterp/c/modules/db/mariadb/mariadb_database.h
+* path:      /inc/djinterp/modules/db/c/mariadb/mariadb_database.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.15
@@ -35,7 +35,7 @@ TABLE OF CONTENTS
 #define DJINTERP_C_DB_MARIADB_MARIADB_DATABASE_H 1
 
 // djinterp
-#include "../../../djinterp.h"    // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "../db_common.h"      // dj_db_name_list, D_DB_IF_*
 #include "./mariadb_common.h"  // dj_mariadb, the layer's results
 

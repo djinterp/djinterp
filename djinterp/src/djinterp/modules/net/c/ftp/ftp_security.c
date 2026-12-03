@@ -4,16 +4,16 @@
 * Implementation of the security settings declared in ftp_security.h.
 *
 *
-* path:      /src/djinterp/c/modules/net/ftp/ftp_security.c
+* path:      /src/djinterp/modules/net/c/ftp/ftp_security.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.12
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_security.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_security.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/net/net_common.h"  // d_net_ascii_lower
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_lower
 
 
 //==============================================================================

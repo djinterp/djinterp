@@ -52,7 +52,7 @@
 * #error (decision 101 of the register).
 *
 *
-* path:      /inc/djinterp/c/modules/net/lmtp/lmtp_client.h
+* path:      /inc/djinterp/modules/net/c/lmtp/lmtp_client.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
 *                                                            revised: 2026.11.27
@@ -81,8 +81,8 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../djinterp.h"  // framework root
-#include "../../../../config/c/modules/net/cfg_net.h"  // D_INTERNAL_NET_*
+#include "../../../../c/djinterp.h" // framework root
+#include "../../config/c/cfg_net.h"                    // D_INTERNAL_NET_*
 #include "../net_common.h"          // dj_net_connection
 #include "../smtp/smtp_client.h"    // the kernel's client
 #include "../smtp/smtp_common.h"    // dj_smtp_error, dj_smtp_dialect

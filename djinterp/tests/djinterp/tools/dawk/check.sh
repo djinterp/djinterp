@@ -69,7 +69,7 @@ $CC $W -o "$OUT/dawk" $S/main.c $CORE $STORY $CMAKE $NINJA $MSVS $WIKI \
 RXT=build/cmake/config/testing/djinterp/c/util/dregex
 $CC $W -Itests/djinterp/c/util/dregex -o "$OUT/dregex_tests" \
     $RXT/dregex_tests_runner.c tests/djinterp/c/util/dregex/dregex_tests.c \
-    $RX src/djinterp/c/modules/test/test_suite.c
+    $RX src/djinterp/modules/test/c/test_suite.c
 $CC $W -o "$OUT/test_dvalue" $T/test_dvalue.c $S/dvalue.c -lm
 $CC $W -o "$OUT/test_dparse" $T/test_dparse.c $S/dparse.c $S/dlex.c $RX
 $CC $W -o "$OUT/test_dzip" $T/test_dzip.c $S/dzip.c

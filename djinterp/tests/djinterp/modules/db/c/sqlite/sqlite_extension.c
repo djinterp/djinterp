@@ -2,7 +2,7 @@
 * djinterp [c][db]                                            sqlite_extension.c
 *
 *   A loadable SQLite extension, for the checks of extension loading in
-* c/modules/db/sqlite's suite and in the C++ harnesses over the layer: it adds
+* modules/db/c/sqlite's suite and in the C++ harnesses over the layer: it adds
 * one SQL function, d_tests_answer(), which returns 42. It has two entry points:
 * SQLite's default, sqlite3_extension_init, which a load that names none finds,
 * and d_tests_sqlite_extension_init, which also adds d_tests_named(), returning
@@ -13,7 +13,7 @@
 * checks what fails without one.
 *
 *
-* path:      /tests/djinterp/c/modules/db/sqlite/sqlite_extension.c
+* path:      /tests/djinterp/modules/db/c/sqlite/sqlite_extension.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.21
 *                                                            revised: 2026.11.10

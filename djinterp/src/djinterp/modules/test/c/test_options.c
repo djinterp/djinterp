@@ -9,12 +9,12 @@
 * the message flags are not an override at all, but the option set's `flags`.
 *
 *
-* path:      /src/djinterp/c/modules/test/test_options.c
+* path:      /src/djinterp/modules/test/c/test_options.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.19
 *                                                            revised: 2026.12.01
 *******************************************************************************/
-#include "../../../../../inc/djinterp/c/modules/test/test_options.h"  // corresponding header
+#include "../../../../../inc/djinterp/modules/test/c/test_options.h"  // corresponding header
 // std
 #include <stdlib.h>  // calloc, free
 // djinterp

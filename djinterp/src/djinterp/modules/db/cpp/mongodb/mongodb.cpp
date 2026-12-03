@@ -18,12 +18,12 @@
 * layer's to refuse.
 *
 *
-* path:      /src/djinterp/cpp/modules/db/mongodb/mongodb.cpp
+* path:      /src/djinterp/modules/db/cpp/mongodb/mongodb.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
 *                                                            revised: 2026.10.28
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/cpp/modules/db/mongodb/mongodb.hpp"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/db/cpp/mongodb/mongodb.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -37,8 +37,8 @@
 #include <utility>    // std::move
 #include <vector>     // std::vector
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/db/mongodb/mongodb.h"  // the layer
-#include "../../../../../../inc/djinterp/cpp/modules/db/database_statement.hpp"
+#include "../../../../../../inc/djinterp/modules/db/c/mongodb/mongodb.h"  // the layer
+#include "../../../../../../inc/djinterp/modules/db/cpp/database_statement.hpp"
                                        // failure_kind, buffered_result_set
 // re_std
 #include "../../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t

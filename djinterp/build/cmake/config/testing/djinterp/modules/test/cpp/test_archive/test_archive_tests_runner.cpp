@@ -11,7 +11,7 @@
 * assertion is gated on format_is_writable - see the FINDING in the suite
 * header explaining why that query and try_archive answer different questions.
 *
-* path:      /build/cmake/config/testing/djinterp/cpp/modules/test/test_archive/test_archive_tests_runner.cpp
+* path:      /build/cmake/config/testing/djinterp/modules/test/cpp/test_archive/test_archive_tests_runner.cpp
 *                test_archive/test_archive_tests_runner.cpp
 * link(s):   TBA
 * author(s): DTest contributors                            created: 2026.07.23

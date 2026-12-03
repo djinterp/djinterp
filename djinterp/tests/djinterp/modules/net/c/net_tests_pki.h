@@ -9,7 +9,7 @@
 * env_tls.h finds one; without it, making reports false.
 *
 *
-* path:      /tests/djinterp/c/modules/net/net_tests_pki.h
+* path:      /tests/djinterp/modules/net/c/net_tests_pki.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.11.27
@@ -22,7 +22,7 @@
 #include <stdbool.h>  // bool
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"          // framework root
-#include "../../../../../inc/djinterp/env/net/tls/env_tls.h"  // D_ENV_TLS_HAS_OPENSSL
+#include "../../../../../inc/djinterp/modules/net/env/tls/env_tls.h" // D_ENV_TLS_HAS_OPENSSL
 
 
 D_EXTERN_C_BEGIN

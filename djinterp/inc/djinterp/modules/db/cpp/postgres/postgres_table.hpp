@@ -10,7 +10,7 @@
 * the table.
 *
 *
-* path:      /inc/djinterp/cpp/modules/db/postgres/postgres_table.hpp
+* path:      /inc/djinterp/modules/db/cpp/postgres/postgres_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.23
 *                                                            revised: 2026.10.21
@@ -45,7 +45,7 @@ TABLE OF CONTENTS
 #include <variant>      // std::visit, std::monostate
 #include <vector>       // std::vector
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
+#include "../../../../cpp/djinterp.hpp" // framework root
 #include "../database_table.hpp"  // database_table, table_schema, sync_config
 #include "./postgres.hpp"         // pg_connection, D_POSTGRES_FULL,
                                   // D_POSTGRES_CONCURRENTLY

@@ -14,7 +14,7 @@
 * consumer counting `&&` finds `and` without knowing the spelling exists.
 *
 *
-* path:      /inc/djinterp/c/modules/parse/lang/cpp/lex_cpp.h
+* path:      /inc/djinterp/modules/parse/c/lang/cpp/lex_cpp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
 *                                                            revised: 2026.09.21

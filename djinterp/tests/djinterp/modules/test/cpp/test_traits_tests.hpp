@@ -41,7 +41,7 @@
 * is the reproduction.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/test_traits_tests.hpp
+* path:      /tests/djinterp/modules/test/cpp/test_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.13
 *                                                            revised: 2026.11.05
@@ -87,10 +87,10 @@ IV.   TEST DECLARATIONS
 // once never compiles this suite's fixtures.
 #include <djinterp/cpp/djinterp.hpp>              // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/modules/test/test_traits.hpp"  // the header under test (section-file mode)
+#include "../../../../../inc/djinterp/modules/test/cpp/test_traits.hpp"  // the header under test (section-file mode)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"  // spec mode:
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec mode:
                                                         // module_spec +
                                                         // run_suite
 #endif

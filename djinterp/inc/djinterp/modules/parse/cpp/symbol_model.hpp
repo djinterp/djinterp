@@ -38,7 +38,7 @@
 *   Compiles from C++17; below it this file is empty.
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/symbol_model.hpp
+* path:      /inc/djinterp/modules/parse/cpp/symbol_model.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
 *                                                            revised: 2026.11.27
@@ -57,10 +57,10 @@
 // std
 #include <cstddef>
 // djinterp
-#include "../../djinterp.hpp"
+#include "../../../cpp/djinterp.hpp"
 #include "./substrate.hpp"  // NS_PARSE
 #include "parsers/cpp/cpp.hpp"
-#include "../../container/arena/arena.hpp"
+#include "../../../cpp/container/arena/arena.hpp"
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t, uint16_t,
                                              // uint8_t, uint64_t

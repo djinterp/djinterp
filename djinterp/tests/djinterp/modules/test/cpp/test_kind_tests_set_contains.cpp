@@ -2,7 +2,7 @@
 * djinterp [cpp][test]                          test_kind_tests_set_contains.cpp
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/test_kind_tests_set_contains.cpp
+* path:      /tests/djinterp/modules/test/cpp/test_kind_tests_set_contains.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.23
 *                                                            revised: 2026.09.21

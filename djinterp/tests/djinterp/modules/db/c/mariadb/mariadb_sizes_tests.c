@@ -17,20 +17,20 @@
 *   Build: CMake's c_mariadb_sizes_tests, or scripts/ci/check_db_mariadb.sh,
 * which runs it at every C standard. By hand, from the repo root: this file
 * and its runner, mariadb_sizes_tests_runner.c in the CMake leaf
-* (build/cmake/config/testing/djinterp/c/modules/db/mariadb/), with DTest's C
-* face (src/djinterp/c/modules/test/test_suite.c), db_*.c and the layer's
+* (build/cmake/config/testing/djinterp/modules/db/c/mariadb/), with DTest's C
+* face (src/djinterp/modules/test/c/test_suite.c), db_*.c and the layer's
 * sources but mariadb_query.c, which this file includes, and -Iinc
-* -Itests/djinterp/c/modules/db/mariadb, against the client.
+* -Itests/djinterp/modules/db/c/mariadb, against the client.
 *
 *
-* path:      /tests/djinterp/c/modules/db/mariadb/mariadb_sizes_tests.c
+* path:      /tests/djinterp/modules/db/c/mariadb/mariadb_sizes_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
 *                                                            revised: 2026.11.10
 *******************************************************************************/
 // the unit first, whole: it defines D_INTERNAL_MARIADB_SOURCE before any
 // include, as the layer's own sources must
-#include "../../../../../../src/djinterp/c/modules/db/mariadb/mariadb_query.c"  // under test
+#include "../../../../../../src/djinterp/modules/db/c/mariadb/mariadb_query.c"  // under test
 #include "./mariadb_sizes_tests.h"  // corresponding header
 // std
 #include <string.h>  // memset
@@ -85,7 +85,7 @@ void d_tests_mariadb_sizes(
 {
     (void)d_test_suite_module(_suite, "mariadb_sizes");
     (void)d_test_suite_describe(_suite,
-                                "c/modules/db/mariadb: sizes that would wrap");
+                                "modules/db/c/mariadb: sizes that would wrap");
     (void)d_test_suite_block(_suite, "mariadb_query");
     d_tests_mariadb_sizes_attributes(_suite);
 

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                   test_deadlock_tests.hpp
 *
-*   DTest suite header for inc/djinterp/cpp/modules/test/sync/test_deadlock.hpp
+*   DTest suite header for inc/djinterp/modules/test/cpp/sync/test_deadlock.hpp
 * - the deadlock detection toolkit (a one-shot watchdog timer, a lock-order
 * graph tracker with cycle detection, and an RAII watchdog scope).
 *
@@ -36,7 +36,7 @@
 *   constructor to exist.
 *
 *   Exact substitution, part 1, in
-*   inc/djinterp/cpp/modules/test/sync/test_deadlock.hpp, in class
+*   inc/djinterp/modules/test/cpp/sync/test_deadlock.hpp, in class
 *   deadlock_watchdog, added to the public section:
 *
 *   +   template<typename _Rep, typename _Period>
@@ -84,7 +84,7 @@
 * process down.  Only the setter's acceptance of the flag is covered.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/sync/test_deadlock_tests.hpp
+* path:      /tests/djinterp/modules/test/cpp/sync/test_deadlock_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
 *                                                            revised: 2026.09.21
@@ -104,10 +104,10 @@
 // - (part 1) mode-gated includes ------------------------------------------
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../../inc/djinterp/cpp/modules/test/sync/test_deadlock.hpp"  // the header under test (normal)
+#include "../../../../../../inc/djinterp/modules/test/cpp/sync/test_deadlock.hpp"  // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"  // module_spec +
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec +
                                                         // run_module (spec)
 #endif
 

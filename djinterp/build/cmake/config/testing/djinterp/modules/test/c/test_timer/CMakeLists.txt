@@ -1,7 +1,7 @@
 # =============================================================================
-# djinterp [test]  -  build/cmake/config/testing/djinterp/c/modules/test/test_timer/CMakeLists.txt
+# djinterp [test]  -  build/cmake/config/testing/djinterp/modules/test/c/test_timer/CMakeLists.txt
 #
-#   Test leaf for DTest's C timer, c/modules/test/test_timer.h and its tie-in
+#   Test leaf for DTest's C timer, modules/test/c/test_timer.h and its tie-in
 # test_timer_event.h, in the C spec form: the runner in this directory, the
 # section translation units globbed from the tests tree, the two sources
 # under test, the timer family's timer and event binding (and the counter's
@@ -12,7 +12,7 @@
 # author(s): Samuel 'teer' Neal-Blim                            date: 2026.11.11
 # =============================================================================
 
-set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/c/modules/test")
+set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/modules/test/c")
 
 file(GLOB _sections CONFIGURE_DEPENDS "${_tests_dir}/test_timer_tests_*.c")
 
@@ -20,8 +20,8 @@ djinterp_add_test_executable(c_test_timer_tests
     SOURCES
         "${CMAKE_CURRENT_SOURCE_DIR}/test_timer_tests_runner.c"
         ${_sections}
-        "${DJINTERP_SRC_ROOT}/djinterp/c/modules/test/test_timer.c"
-        "${DJINTERP_SRC_ROOT}/djinterp/c/modules/test/test_timer_event.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_timer.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_timer_event.c"
         "${DJINTERP_SRC_ROOT}/djinterp/c/util/timer/timer.c"
         "${DJINTERP_SRC_ROOT}/djinterp/c/util/timer/timer_event.c"
         "${DJINTERP_SRC_ROOT}/djinterp/c/util/counter/counter.c"
@@ -33,6 +33,6 @@ djinterp_add_test_executable(c_test_timer_tests
         "${DJINTERP_SRC_ROOT}/djinterp/c/dtime.c"
         "${DJINTERP_SRC_ROOT}/djinterp/c/string_fn.c"
         "${DJINTERP_SRC_ROOT}/djinterp/c/memory/dmemory.c"
-        "${DJINTERP_SRC_ROOT}/djinterp/c/modules/test/test_suite.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c"
     INCLUDES
         "${_tests_dir}")

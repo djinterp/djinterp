@@ -40,7 +40,7 @@
 *             parse/c/diagnostic.h.
 *
 *
-* path:      /inc/djinterp/c/modules/parsegen/grammar.h
+* path:      /inc/djinterp/modules/parsegen/c/grammar.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
 *                                                            revised: 2026.10.23
@@ -88,10 +88,10 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>                    // size_t, NULL
 // djinterp
-#include "../parse/charset.h"     // dj_parse_charset, the class terminal
-#include "../parse/diagnostic.h"  // the channel resolution and
+#include "../../parse/c/charset.h" // dj_parse_charset, the class terminal
+#include "../../parse/c/diagnostic.h" // the channel resolution and
                                        // verification report through
-#include "../parse/pool.h"        // dj_parse_pool, names and literals
+#include "../../parse/c/pool.h"   // dj_parse_pool, names and literals
 #include "./feature.h"                 // dj_parsegen_features, and the
                                        // subsystem umbrella
 // re_std

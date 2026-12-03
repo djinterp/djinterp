@@ -7,7 +7,7 @@
 * configures options and hands counter_spec() to run_module - all templating
 * lives in test_defaults.hpp.
 *
-* path:      /build/cmake/config/testing/djinterp/cpp/modules/test/test_counter/test_counter_tests_runner.cpp
+* path:      /build/cmake/config/testing/djinterp/modules/test/cpp/test_counter/test_counter_tests_runner.cpp
 * author(s): TBA
 ******************************************************************************/
 

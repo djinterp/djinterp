@@ -2,7 +2,7 @@
 * djinterp [c][db]                                                   db_common.h
 *
 * The vocabulary every djinterp database layer shares.
-*   Each vendor's convenience layer (c/modules/db/sqlite, and those to come)
+*   Each vendor's convenience layer (modules/db/c/sqlite, and those to come)
 * speaks in the terms defined here, so code that creates a table, lists what a
 * database holds or frees what a call returned reads the same whatever is
 * underneath:
@@ -30,7 +30,7 @@
 * 5 compiles to nothing, as the vendor layers do.
 *
 *
-* path:      /inc/djinterp/c/modules/db/db_common.h
+* path:      /inc/djinterp/modules/db/c/db_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.11.19
@@ -98,7 +98,7 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../djinterp.h"  // framework root
+#include "../../../c/djinterp.h" // framework root
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: section 5's floor;
                                               // int64_t

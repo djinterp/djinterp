@@ -94,7 +94,7 @@ text_src="$text_runner tests/djinterp/c/text/text_template_overflow_tests.c"
 text_srcs="src/djinterp/c/text/str_interp.c src/djinterp/c/string_fn.c"
 text_srcs="$text_srcs src/djinterp/c/memory/dmemory.c"
 text_srcs="$text_srcs src/djinterp/c/djinterp.c"
-text_srcs="$text_srcs src/djinterp/c/modules/test/test_suite.c"
+text_srcs="$text_srcs src/djinterp/modules/test/c/test_suite.c"
 
 # std_ok COMPILER LANG STD: whether the compiler accepts the level
 std_ok()

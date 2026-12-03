@@ -25,7 +25,7 @@
 *              (backend, policy, and cache-coherency detection).
 *
 *
-* path:      /inc/djinterp/c/modules/jit/jit.h
+* path:      /inc/djinterp/modules/jit/c/jit.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
 *                                                            revised: 2026.10.23
@@ -50,8 +50,8 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>      // for size_t
 // djinterp
-#include "../../djinterp.h"
-#include "../../../env/jit/env_jit.h"
+#include "../../../c/djinterp.h"
+#include "../env/env_jit.h"
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint16_t, uint32_t,
                                            // uint64_t

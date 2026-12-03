@@ -7,7 +7,7 @@
 * inject a second command; and server-side parsing of received lines.
 *
 *
-* path:      /inc/djinterp/c/modules/net/ftp/ftp_command.h
+* path:      /inc/djinterp/modules/net/c/ftp/ftp_command.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.12
@@ -40,8 +40,8 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../djinterp.h"          // framework root
-#include "../../../util/sink_common.h"  // dj_pack_text
+#include "../../../../c/djinterp.h"     // framework root
+#include "../../../../c/util/sink_common.h" // dj_pack_text
 #include "./ftp_common.h"              // dj_ftp_error, dj_ftp_buffer
 
 

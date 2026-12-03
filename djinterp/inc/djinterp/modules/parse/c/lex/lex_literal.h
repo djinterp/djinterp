@@ -17,7 +17,7 @@
 * taken to be UTF-8, the one both major compilers default to.
 *
 *
-* path:      /inc/djinterp/c/modules/parse/lex/lex_literal.h
+* path:      /inc/djinterp/modules/parse/c/lex/lex_literal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
 *                                                            revised: 2026.10.23

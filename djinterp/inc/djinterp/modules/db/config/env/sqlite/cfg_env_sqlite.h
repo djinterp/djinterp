@@ -14,12 +14,12 @@
 *
 *   targets:  env/db/sqlite/env_sqlite.h -> D_CFG_ENV_USING_SQLITE,
 *             D_CFG_ENV_SQLITE_C_PATH, D_CFG_ENV_SQLITE_CUSTOM
-*             c/modules/db/sqlite/cfg_sqlite_common.h -> D_CFG_ENV_USING_SQLITE,
+*             modules/db/c/sqlite/cfg_sqlite_common.h -> D_CFG_ENV_USING_SQLITE,
 *             D_CFG_ENV_SQLITE_C_PATH
 *   requires: cfg_common.h (D_CFG_IS_BOOL, D_CFG_CUSTOM, user overrides)
 *
 *
-* path:      /inc/djinterp/config/env/db/sqlite/cfg_env_sqlite.h
+* path:      /inc/djinterp/modules/db/config/env/sqlite/cfg_env_sqlite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.22
 *                                                            revised: 2026.11.01
@@ -45,7 +45,7 @@ TABLE OF CONTENTS
 // cfg_common.h, never the dconfig.h umbrella: it picks up user overrides
 // itself, and the umbrella, reached from here, re-entered env detection
 // before it had finished
-#include "../../../cfg_common.h"  // D_CFG_* helpers, user overrides
+#include "../../../../../config/cfg_common.h" // D_CFG_* helpers, user overrides
 
 
 //==============================================================================

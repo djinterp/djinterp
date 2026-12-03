@@ -9,7 +9,7 @@
 * an #error.
 *
 *
-* path:      /inc/djinterp/c/modules/net/net.h
+* path:      /inc/djinterp/modules/net/c/net.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
 *                                                            revised: 2026.11.24

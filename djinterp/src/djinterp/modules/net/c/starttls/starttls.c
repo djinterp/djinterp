@@ -7,12 +7,12 @@
 * to a session of the TLS kernel.
 *
 *
-* path:      /src/djinterp/c/modules/net/starttls/starttls.c
+* path:      /src/djinterp/modules/net/c/starttls/starttls.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.31
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/net/starttls/starttls.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/net/c/starttls/starttls.h"  // corresponding header
 // std
 #include <stdarg.h>   // va_list, va_start, va_copy, va_end
 #include <stdbool.h>  // bool
@@ -22,10 +22,10 @@
 #include <string.h>   // memcpy, memset, strlen
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../../../inc/djinterp/config/c/modules/net/starttls/cfg_starttls.h"  // knobs
-#include "../../../../../../inc/djinterp/c/modules/net/codec/codec_line.h"  // d_net_line_*
-#include "../../../../../../inc/djinterp/c/modules/net/net_common.h"        // connections
-#include "../../../../../../inc/djinterp/c/modules/net/tls/tls.h"           // TLS sessions
+#include "../../../../../../inc/djinterp/modules/net/config/c/starttls/cfg_starttls.h"  // knobs
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_line.h"  // d_net_line_*
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"        // connections
+#include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"           // TLS sessions
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 

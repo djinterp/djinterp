@@ -10,13 +10,13 @@
 *   Build: CMake's c_mariadb_stubs_tests, or scripts/ci/check_db_mariadb.sh,
 * given `stubs`. By hand, from the repo root, at any language level from C99:
 * this file and its runner, mariadb_stubs_tests_runner.c in the CMake leaf
-* (build/cmake/config/testing/djinterp/c/modules/db/mariadb/), with DTest's C
-* face (src/djinterp/c/modules/test/test_suite.c), db_*.c and the layer's
-* sources, and -Iinc -Itests/djinterp/c/modules/db/mariadb -DD_CFG_MARIADB=0,
+* (build/cmake/config/testing/djinterp/modules/db/c/mariadb/), with DTest's C
+* face (src/djinterp/modules/test/c/test_suite.c), db_*.c and the layer's
+* sources, and -Iinc -Itests/djinterp/modules/db/c/mariadb -DD_CFG_MARIADB=0,
 * linking nothing else.
 *
 *
-* path:      /tests/djinterp/c/modules/db/mariadb/mariadb_stubs_tests.c
+* path:      /tests/djinterp/modules/db/c/mariadb/mariadb_stubs_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.11.24
@@ -25,7 +25,7 @@
 // std
 #include <string.h>  // memcpy, memset, strcmp, strlen, strstr
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/db/mariadb/mariadb.h"  // unit under test
+#include "../../../../../../inc/djinterp/modules/db/c/mariadb/mariadb.h"  // unit under test
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t
 
@@ -949,7 +949,7 @@ void d_tests_mariadb_stubs(
 
     (void)d_test_suite_module(_suite, "mariadb_stubs");
     (void)d_test_suite_describe(_suite,
-                                "c/modules/db/mariadb built without a client");
+                                "modules/db/c/mariadb built without a client");
 
     d_tests_mariadb_stubs_common();
     d_tests_mariadb_stubs_connection();

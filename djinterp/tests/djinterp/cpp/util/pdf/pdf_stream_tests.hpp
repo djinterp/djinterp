@@ -2,7 +2,7 @@
 * djinterp [cpp][utility]                                   pdf_stream_tests.hpp
 *
 * The C++ PDF writer's stream suite, in DTest's C face
-* (c/modules/test/test_suite.h).
+* (modules/test/c/test_suite.h).
 *   One entry point builds the module "pdf_stream_cpp" imperatively: a block
 * for pdf_document.hpp, with a test per group of checks, each skipped below
 * C++17, the PDF module's floor.
@@ -24,7 +24,7 @@
 #define DJINTERP_TESTS_CPP_UTIL_PDF_PDF_STREAM_TESTS_HPP 1
 
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // D_TEST_*
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 
 
 //==============================================================================

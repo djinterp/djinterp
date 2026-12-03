@@ -7,11 +7,11 @@
 * imports what no host supplies, which load must refuse by name. A line per
 * check, then exit 0 when all held.
 *
-*   usage:   node tests/djinterp/c/modules/wasm/check/console.mjs
+*   usage:   node tests/djinterp/modules/wasm/c/check/console.mjs
 *                 CONSOLE.wasm UNKNOWN.wasm
 *
 *
-* path:      /tests/djinterp/c/modules/wasm/check/console.mjs
+* path:      /tests/djinterp/modules/wasm/c/check/console.mjs
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
 *                                                            revised: 2026.11.18

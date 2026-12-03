@@ -2,7 +2,7 @@
 * djinterp [c][db]                                          cfg_mariadb_common.h
 *
 * Build-time configuration shared by every module of djinterp's MariaDB/MySQL
-* layer (c/modules/db/mariadb/mariadb_*.h).
+* layer (modules/db/c/mariadb/mariadb_*.h).
 *   One knob decides what the layer is built over: a MySQL-protocol client
 * library - MariaDB Connector/C or Oracle's libmysqlclient, which share the
 * C API - or stubs that report D_DB_UNSUPPORTED, so that code using the
@@ -21,7 +21,7 @@
 *   Nothing else that includes the layer has mysql.h in scope, unless the
 * program asks for env's detection itself. Not the public headers: it spells
 * `long long`, which ISO C++98 refuses, and the two clients disagree on its
-* struct's tag. Not cpp/modules/db: its mariadb_connection would meet
+* struct's tag. Not modules/db/cpp: its mariadb_connection would meet
 * Connector/C's function of that name under `using namespace djinterp`, its
 * mysql_ssl_mode libmysqlclient's enum, and on Windows libmysqlclient's mysql.h
 * brings <windows.h>, and its min and max macros, with it.
@@ -32,13 +32,13 @@
 * find in its own directory; a build that compiles with them needs nothing
 * more.
 *
-*   targets:  c/modules/db/mariadb/mariadb_*.h and their sources ->
+*   targets:  modules/db/c/mariadb/mariadb_*.h and their sources ->
 *             D_INTERNAL_MARIADB, D_INTERNAL_MARIADB_CHARSET,
 *             D_MARIADB_FLOOR_*
 *   requires: cfg_common.h, cfg_env_mariadb.h
 *
 *
-* path:      /inc/djinterp/config/c/modules/db/mariadb/cfg_mariadb_common.h
+* path:      /inc/djinterp/modules/db/config/c/mariadb/cfg_mariadb_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.20
@@ -79,7 +79,7 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_DB_MARIADB_CFG_MARIADB_COMMON_H 1
 
 // djinterp
-#include "../../../../cfg_common.h"  // D_CFG_IS_ON, D_CFG_IS_BOOL, user overrides
+#include "../../../../../config/cfg_common.h" // D_CFG_IS_ON, D_CFG_IS_BOOL, user overrides
 
 
 //==============================================================================
@@ -165,7 +165,7 @@ TABLE OF CONTENTS
 #endif
 
 // djinterp
-#include "../../../../env/db/mariadb/cfg_env_mariadb.h"  // env's knobs
+#include "../../env/mariadb/cfg_env_mariadb.h"           // env's knobs
 
 
 //==============================================================================

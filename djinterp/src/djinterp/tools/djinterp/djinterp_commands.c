@@ -7,7 +7,7 @@
 * the run's settings at the program's first parse, so a command's work finds
 * the registry whole: those djins, the kit's, the root's variables, and every
 * binding from the user's file, the environment and the command line. `list`
-* and `describe` are the djin records' text writers (c/modules/interp/djin.h);
+* and `describe` are the djin records' text writers (modules/interp/c/djin.h);
 * `describe --format=json` runs their fact describers (djin_desc.h) through
 * desc's JSON machine, and `describe DJIN COMMAND` describes one command.
 * `get` writes each setting as a statement d_option_env_load reads back, with
@@ -55,11 +55,11 @@
 #include "../../../../inc/djinterp/c/dversion.h"  // D_VERSION_STRING
 #include "../../../../inc/djinterp/c/filesys/file_dir.h"  // d_dir_create_parents
 #include "../../../../inc/djinterp/c/log/log.h"  // the log's djin
-#include "../../../../inc/djinterp/c/modules/interp/djin.h"  // the records
-#include "../../../../inc/djinterp/c/modules/interp/djin_desc.h"  // as facts
-#include "../../../../inc/djinterp/c/modules/parse/settings.h"  // parse's djin
-#include "../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_command.h"  // commands
-#include "../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_option.h"  // options
+#include "../../../../inc/djinterp/modules/interp/c/djin.h"  // the records
+#include "../../../../inc/djinterp/modules/interp/c/djin_desc.h"  // as facts
+#include "../../../../inc/djinterp/modules/parse/c/settings.h"  // parse's djin
+#include "../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // commands
+#include "../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // options
 #include "../../../../inc/djinterp/c/option/option_env.h"  // frames
 #include "../../../../inc/djinterp/c/option/option_env_registry.h"  // registry
 #include "../../../../inc/djinterp/c/util/sink_common.h"  // d_sink_emit

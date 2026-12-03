@@ -17,22 +17,22 @@
 * parse before it.
 *
 *
-* path:      /src/djinterp/c/modules/parse/cli/arg_parser/arg_parse_text.c
+* path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_parse_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.20
 *******************************************************************************/
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_parser.h"  // corresponding header
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // corresponding header
 // std
 #include <stddef.h>  // size_t, NULL
 #include <wchar.h>   // wchar_t, wcslen
 // djinterp
 #include "../../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_argv.h"  // splitting, wide text
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_command.h"  // d_arg_command_has_flag
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_common.h"  // buffers, lists, statuses
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_config.h"  // reading configuration text
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_argv.h"  // splitting, wide text
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // d_arg_command_has_flag
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // buffers, lists, statuses
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_config.h"  // reading configuration text
 #include "./arg_internal.h"  // the parse's entry steps, lists, failures
 
 

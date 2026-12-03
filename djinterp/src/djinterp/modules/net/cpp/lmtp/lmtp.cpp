@@ -8,12 +8,12 @@
 * without a 64-bit integer type.
 *
 *
-* path:      /src/djinterp/cpp/modules/net/lmtp/lmtp.cpp
+* path:      /src/djinterp/modules/net/cpp/lmtp/lmtp.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
 *                                                            revised: 2026.11.24
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/cpp/modules/net/lmtp/lmtp.hpp"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/net/cpp/lmtp/lmtp.hpp"  // corresponding header
 
 
 // the header's 64-bit floor

@@ -8,12 +8,12 @@
 * of the sum policy.
 *
 *
-* path:      /src/djinterp/c/modules/parse/cli/arg_parser/arg_type.c
+* path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_type.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
 *                                                            revised: 2026.10.21
 *******************************************************************************/
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_type.h"  // corresponding header
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_type.h"  // corresponding header
 // std
 #include <limits.h>  // CHAR_MIN, LONG_MIN, LONG_MAX, ULONG_MAX, LLONG_MIN,
                      // LLONG_MAX
@@ -23,7 +23,7 @@
 #include "../../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text,
                                                                 // dj_pack_sink
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_common.h"  // dj_arg_buffer, sinks
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // dj_arg_buffer, sinks
 #include "./arg_internal.h"  // numbers, spans
 // re_std
 #include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // intN_t, uintN_t, intmax_t, uintmax_t

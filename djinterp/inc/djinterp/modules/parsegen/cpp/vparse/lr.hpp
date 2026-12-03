@@ -14,7 +14,7 @@
 *   Consolidated from the standalone prototype's lr module.
 *
 *
-* path:      /inc/djinterp/cpp/modules/parsegen/vparse/lr.hpp
+* path:      /inc/djinterp/modules/parsegen/cpp/vparse/lr.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
 *                                                            revised: 2026.10.01

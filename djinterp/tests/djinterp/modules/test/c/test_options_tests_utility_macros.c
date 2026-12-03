@@ -6,7 +6,7 @@
 * _IS_VERBOSE and _IS_MODE.
 *
 *
-* path:      /tests/djinterp/c/modules/test/test_options_tests_utility_macros.c
+* path:      /tests/djinterp/modules/test/c/test_options_tests_utility_macros.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
 *                                                            revised: 2026.11.08

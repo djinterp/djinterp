@@ -28,7 +28,7 @@
 *   Below C++17 core/db compiles to nothing, and so does this test.
 *
 *   Build: compile the layer's C sources and src/djinterp/c/sync/dmutex.c as
-* C, src/djinterp/cpp/modules/db/database.cpp, database_statement.cpp and
+* C, src/djinterp/modules/db/cpp/database.cpp, database_statement.cpp and
 * mongodb/mongodb.cpp and this file as C++17 or later, and link them with
 * the driver and -lpthread - scripts/ci/check_db_mongodb.sh does.
 *
@@ -57,9 +57,9 @@
 // djinterp
 #include "../../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream, d_file_close_stream
 #include "../../../../../inc/djinterp/c/filesys/file_ops.h"   // d_file_remove
-#include "../../../../../inc/djinterp/cpp/modules/db/mongodb/mongodb.hpp"  // under
+#include "../../../../../inc/djinterp/modules/db/cpp/mongodb/mongodb.hpp"  // under
                                                                      // test
-#include "../../../../../inc/djinterp/cpp/modules/db/mongodb/mongodb_table.hpp"
+#include "../../../../../inc/djinterp/modules/db/cpp/mongodb/mongodb_table.hpp"
 #include "../t_db_core.hpp"  // the counts and the check macros
 
 

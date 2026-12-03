@@ -35,7 +35,7 @@
 #include <cstddef>
 #include <cstdio>
 // djinterp
-#include "djinterp/c/modules/test/test_suite.h"  // D_TEST_EXPECT, specs
+#include "djinterp/modules/test/c/test_suite.h"  // D_TEST_EXPECT, specs
 // djinterp / re_std
 #include "re_std/cpp/any/any.hpp"
 #include "re_std/cpp/any/any_cast.hpp"

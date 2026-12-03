@@ -19,7 +19,7 @@
 *           derive from)
 *
 *
-* path:      /inc/djinterp/config/c/modules/parsegen/cfg_parsegen.h
+* path:      /inc/djinterp/modules/parsegen/config/c/cfg_parsegen.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
 *                                                            revised: 2026.09.19
@@ -52,9 +52,9 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_PARSEGEN_CFG_PARSEGEN_H 1
 
 // (0) root first: helpers, user overrides, testing flag/preset.
-#include "../../../cfg_common.h"
+#include "../../../../config/cfg_common.h"
 // (0b) the dependency whose gates these derive from.
-#include "../parse/cfg_parse.h"
+#include "../../../parse/config/c/cfg_parse.h"
 
 
 //==============================================================================

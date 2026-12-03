@@ -20,7 +20,7 @@
 *   A command borrows its formatter, which must outlive it.
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/cli/arg_parser/arg_formatter.hpp
+* path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_formatter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
 *                                                            revised: 2026.10.17
@@ -57,14 +57,14 @@ TABLE OF CONTENTS
 #include <cstddef>    // std::size_t
 #include <string>     // std::string
 // djinterp
-#include "../../../../djinterp.hpp"          // framework root
+#include "../../../../../cpp/djinterp.hpp"   // framework root
 #include "../../../../../c/util/sink_common.h"  // dj_pack_text
 #include "../../../../../env/env.h"             // language levels
 #include "./arg_command.hpp"              // command, raise_out_of_memory
 #include "./arg_common.hpp"               // status, text, buffer, guard
 #include "./arg_option.hpp"               // option, option_list
 #include "./arg_type.hpp"                 // conversion_failure
-#include "../../../../../c/modules/parse/cli/arg_parser/arg_formatter.h"            // dj_arg_formatter
+#include "../../../c/cli/arg_parser/arg_formatter.h"                                // dj_arg_formatter
 // re_std
 #include "../../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 

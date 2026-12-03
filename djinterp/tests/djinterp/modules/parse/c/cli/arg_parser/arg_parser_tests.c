@@ -14,7 +14,7 @@
 * vector (Q13, Q14).
 *
 *
-* path:      /tests/djinterp/c/modules/parse/cli/arg_parser/arg_parser_tests.c
+* path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_parser_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
 *                                                            revised: 2026.10.24
@@ -27,10 +27,10 @@
 #include <string.h>   // memset, strcmp, strlen
 // djinterp
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_command.h"  // commands, their settings
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_common.h"  // statuses, errors, buffers, sinks
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_option.h"  // options, their settings
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_parser.h"  // the parser, its endings
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // commands, their settings
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // statuses, errors, buffers, sinks
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // options, their settings
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // the parser, its endings
 #include "../../tests_section.h"  // dj_tests_section
 #include "./arg_tests_support.h"  // runs, steps, notes, labels
 // re_std

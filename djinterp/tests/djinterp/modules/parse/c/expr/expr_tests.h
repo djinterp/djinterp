@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [c][parse]                                               expr_tests.h
 *
-* Expression core v2's C suite in DTest's C face (c/modules/test/
+* Expression core v2's C suite in DTest's C face (modules/test/c/
 * test_suite.h): the term, the signature, the parser, the renderer, folds
 * and walks, the scanner and the scratch, and the diagnostics parse reports,
 * each through the C API alone.
@@ -31,8 +31,8 @@
 *     1.  The provider
 *
 *
-* path:      /tests/djinterp/c/modules/parse/expr/expr_tests.h
-* link(s):   /docs/djinterp/c/modules/parse/expr/expression_core_v2.html
+* path:      /tests/djinterp/modules/parse/c/expr/expr_tests.h
+* link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
 *                                                            revised: 2026.11.23
 *******************************************************************************/
@@ -41,7 +41,7 @@
 #define DJINTERP_TESTS_C_PARSE_EXPR_TESTS_H 1
 
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // D_TEST_*, specs
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*, specs
 #ifndef DTEST_SPEC_MODE
     // std
     #include <stdbool.h>  // bool, true, false
@@ -49,7 +49,7 @@
     #include <stdio.h>    // snprintf
     #include <string.h>   // memset, strcmp, strlen, strncmp
     // djinterp
-    #include "../../../../../../inc/djinterp/c/modules/parse/expr/expr.h"  // the core
+    #include "../../../../../../inc/djinterp/modules/parse/c/expr/expr.h"  // the core
     // re_std
     #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 #endif  // DTEST_SPEC_MODE

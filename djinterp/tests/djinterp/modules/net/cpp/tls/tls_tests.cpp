@@ -16,7 +16,7 @@
 * codec, and -lssl -lcrypto.
 *
 *
-* path:      /tests/djinterp/cpp/modules/net/tls/tls_tests.cpp
+* path:      /tests/djinterp/modules/net/cpp/tls/tls_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
 *                                                            revised: 2026.11.04

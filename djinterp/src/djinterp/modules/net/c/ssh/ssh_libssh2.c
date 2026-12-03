@@ -11,12 +11,12 @@
 * pseudo-algorithms libssh2 appends to it, so they are appended again.
 *
 *
-* path:      /src/djinterp/c/modules/net/ssh/ssh_libssh2.c
+* path:      /src/djinterp/modules/net/c/ssh/ssh_libssh2.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.12
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh_libssh2.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_libssh2.h"  // corresponding header
 // std
 #include <limits.h>   // INT_MAX, UINT_MAX
 #include <stdbool.h>  // bool
@@ -25,11 +25,11 @@
 #include <string.h>   // memcpy, strlen
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"              // framework root
-#include "../../../../../../inc/djinterp/config/c/modules/net/ssh/cfg_ssh.h"  // D_INTERNAL_SSH_LIBSSH2
-#include "../../../../../../inc/djinterp/c/modules/net/codec/codec_digest.h"  // d_net_wipe
-#include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh_engine.h"      // dj_ssh_engine_vtable
-#include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh_wire.h"        // d_ssh_name_list_contains
-#include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh_internal.h"    // d_ssh_internal_*
+#include "../../../../../../inc/djinterp/modules/net/config/c/ssh/cfg_ssh.h"  // D_INTERNAL_SSH_LIBSSH2
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_digest.h"  // d_net_wipe
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_engine.h"      // dj_ssh_engine_vtable
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_wire.h"        // d_ssh_name_list_contains
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_internal.h"    // d_ssh_internal_*
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t
 

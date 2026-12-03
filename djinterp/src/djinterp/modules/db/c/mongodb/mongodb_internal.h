@@ -20,7 +20,7 @@
 * what libbson writes - JSON text - is copied there and bson_free'd.
 *
 *
-* path:      /src/djinterp/c/modules/db/mongodb/mongodb_internal.h
+* path:      /src/djinterp/modules/db/c/mongodb/mongodb_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
 *                                                            revised: 2026.10.28
@@ -78,10 +78,10 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../../../inc/djinterp/c/modules/db/db_common.h"  // the vocabulary
-#include "../../../../../../inc/djinterp/config/c/modules/db/mongodb/cfg_mongodb_common.h"  // D_INTERNAL_MONGODB
-#include "../../../../../../inc/djinterp/c/modules/db/mongodb/mongodb_common.h"  // results
-#include "../../../../../../inc/djinterp/c/modules/db/mongodb/mongodb_document.h"  // counts
+#include "../../../../../../inc/djinterp/modules/db/c/db_common.h"  // the vocabulary
+#include "../../../../../../inc/djinterp/modules/db/config/c/mongodb/cfg_mongodb_common.h"  // D_INTERNAL_MONGODB
+#include "../../../../../../inc/djinterp/modules/db/c/mongodb/mongodb_common.h"  // results
+#include "../../../../../../inc/djinterp/modules/db/c/mongodb/mongodb_document.h"  // counts
 #include "../db_internal.h"  // builders, the formatter
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, int32_t,
@@ -90,7 +90,7 @@ TABLE OF CONTENTS
 #if (D_INTERNAL_MONGODB == 1)
 
 // djinterp
-#include "../../../../../../inc/djinterp/env/db/mongodb/env_mongodb.h"  // mongoc.h
+#include "../../../../../../inc/djinterp/modules/db/env/mongodb/env_mongodb.h" // mongoc.h
 
 
 //==============================================================================

@@ -10,7 +10,7 @@
 * copies (SQLITE_TRANSIENT), so a caller's buffer need not outlive the call.
 *
 *
-* path:      /src/djinterp/c/modules/db/sqlite/sqlite_statement.c
+* path:      /src/djinterp/modules/db/c/sqlite/sqlite_statement.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
 *                                                            revised: 2026.10.22
@@ -20,14 +20,14 @@
 // cfg_sqlite_common.h has env include sqlite3.h; it precedes every include.
 #define D_INTERNAL_SQLITE_SOURCE 1
 
-#include "../../../../../../inc/djinterp/c/modules/db/sqlite/sqlite_statement.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/db/c/sqlite/sqlite_statement.h"  // corresponding header
 // std
 #include <limits.h>  // INT_MAX
 #include <stdarg.h>  // va_list, va_start, va_end
 #include <stddef.h>  // size_t, NULL
 #include <string.h>  // strlen
 // djinterp
-#include "../../../../../../inc/djinterp/config/c/modules/db/sqlite/cfg_sqlite_common.h"  // D_INTERNAL_SQLITE
+#include "../../../../../../inc/djinterp/modules/db/config/c/sqlite/cfg_sqlite_common.h"  // D_INTERNAL_SQLITE
 #include "./sqlite_internal.h"  // sqlite3.h, the floor, the plumbing
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t

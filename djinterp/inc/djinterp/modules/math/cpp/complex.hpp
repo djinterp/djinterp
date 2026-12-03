@@ -70,7 +70,7 @@
 * _c forms in a constant expression from C++20.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/complex.hpp
+* path:      /inc/djinterp/modules/math/cpp/complex.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
 *                                                            revised: 2026.11.29
@@ -93,7 +93,7 @@ TABLE OF CONTENTS
 #define DJINTERP_MATH_COMPLEX_HPP 1
 
 // djinterp
-#include "../../djinterp.hpp"              // framework root
+#include "../../../cpp/djinterp.hpp"       // framework root
 // std
 #include <complex>                         // std::complex
 // std, from C++20 (the level is known only once the root is in)
@@ -101,7 +101,7 @@ TABLE OF CONTENTS
     #include <type_traits>                 // std::is_constant_evaluated
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 // djinterp
-#include "../../../c/modules/math/complex_number.h"  // struct dj_complex_*, d_complex_make and
+#include "../c/complex_number.h"                     // struct dj_complex_*, d_complex_make and
                                            // the one name of every function
 #include "./math_common.hpp"               // NS_MATH
 #include "./number_traits.hpp"             // number_traits, common_number

@@ -14,7 +14,7 @@
 * D_ENV_REDIS_DETECTED_VALKEY, _ENTERPRISE, _CLOUD and _STACK.
 *
 *
-* path:      /inc/djinterp/env/db/redis/env_redis_config.h
+* path:      /inc/djinterp/modules/db/env/redis/env_redis_config.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
 *                                                            revised: 2026.09.27

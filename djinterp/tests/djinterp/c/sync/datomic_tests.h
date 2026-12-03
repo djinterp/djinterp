@@ -28,7 +28,7 @@
 #include "../../../../inc/djinterp/c/string_fn.h"
 #include "../../../../inc/djinterp/c/dtime.h"
 #include "../../../../inc/djinterp/c/sync/datomic.h"
-#include "../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest's C face
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
 /******************************************************************************

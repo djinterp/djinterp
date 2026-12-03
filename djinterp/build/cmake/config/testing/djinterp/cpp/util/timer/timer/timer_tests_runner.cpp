@@ -12,7 +12,7 @@
 *******************************************************************************/
 // djinterp
 #include "timer_tests.hpp"
-#include "djinterp/cpp/modules/test/output/test_report_runner.hpp"
+#include "djinterp/modules/test/cpp/output/test_report_runner.hpp"
 
 
 // D_TM_RUN

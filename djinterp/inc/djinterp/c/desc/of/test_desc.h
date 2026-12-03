@@ -67,7 +67,7 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "./desc_of.h"                       // the layout row, the knobs
-#include "../../modules/test/test_suite.h"   // DTest's C types
+#include "../../../modules/test/c/test_suite.h" // DTest's C types
 
 
 D_EXTERN_C_BEGIN

@@ -5,9 +5,9 @@
 # R2, approach A). Since chunk 4.2 (db_audit 9.6) database.hpp is no longer
 # header-only: its out-of-line definitions - the exceptions, the
 # configurations' defaults, the utilities - are in
-# src/djinterp/cpp/modules/db/database.cpp, which reads values through the C
-# layers' common code, c/modules/db/db_common.c, and its private helpers,
-# c/modules/db/db_internal.c. The three are named explicitly rather than
+# src/djinterp/modules/db/cpp/database.cpp, which reads values through the C
+# layers' common code, modules/db/c/db_common.c, and its private helpers,
+# modules/db/c/db_internal.c. The three are named explicitly rather than
 # globbed: core/db's other sources are the vendors', and need their client
 # libraries, which these tests do not. The executable links the runner (which
 # owns main()) against every `database_tests_*.cpp` section translation unit and
@@ -18,7 +18,7 @@
 #     - runner (main)       : database_tests_runner.cpp  (this config dir)
 #     - section TUs         : tests/unintegrated/core/db/database_tests_*.cpp
 #
-#   Include dirs for a test leaf = inc/djinterp/cpp/modules/db (so the bare
+#   Include dirs for a test leaf = inc/djinterp/modules/db/cpp (so the bare
 # `#include "database.hpp"` resolves) + tests/unintegrated/cpp/db (so the bare
 # `#include "database_tests.hpp"` resolves). Only inc/ is added automatically;
 # the rest is declared here.
@@ -40,9 +40,9 @@ list(FILTER _sources EXCLUDE REGEX "_main\\.cpp$")
 
 # production sources compiled into this exe (recipe R2, approach A)
 set(_prod
-    "${_src_dir}/cpp/modules/db/database.cpp"
-    "${_src_dir}/c/modules/db/db_common.c"
-    "${_src_dir}/c/modules/db/db_internal.c")
+    "${_src_dir}/modules/db/cpp/database.cpp"
+    "${_src_dir}/modules/db/c/db_common.c"
+    "${_src_dir}/modules/db/c/db_internal.c")
 
 djinterp_add_test_executable(database_tests
     SOURCES
@@ -50,5 +50,5 @@ djinterp_add_test_executable(database_tests
         ${_sources}
         ${_prod}
     INCLUDES
-        "${DJINTERP_INC_ROOT}/djinterp/cpp/modules/db"
+        "${DJINTERP_INC_ROOT}/djinterp/modules/db/cpp"
         "${_tests_dir}")

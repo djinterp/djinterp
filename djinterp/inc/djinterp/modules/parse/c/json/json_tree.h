@@ -43,7 +43,7 @@
 * is read; 0 leaves only caller storage, and a tree that fills reports it.
 *
 *
-* path:      /inc/djinterp/c/modules/parse/json/json_tree.h
+* path:      /inc/djinterp/modules/parse/c/json/json_tree.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
 *                                                            revised: 2026.12.01
@@ -75,8 +75,8 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../djinterp.h"                             // framework root
-#include "../../../../config/c/modules/parse/cfg_parse.h"  // D_INTERNAL_PARSE_JSON_HEAP
+#include "../../../../c/djinterp.h"                        // framework root
+#include "../../config/c/cfg_parse.h"                      // D_INTERNAL_PARSE_JSON_HEAP
 #include "./json.h"                                        // the reader, its events
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t

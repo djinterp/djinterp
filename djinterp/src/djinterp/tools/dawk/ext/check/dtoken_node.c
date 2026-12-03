@@ -29,9 +29,9 @@
 #include <string.h>   // memcpy, memset, strlen
 
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/parse/syntax/syntax_group.h"  // grouping
-#include "../../../../../../inc/djinterp/c/modules/parse/syntax/syntax_item.h"   // items
-#include "../../../../../../inc/djinterp/c/modules/parse/storage.h"            // d_parse_grow
+#include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_group.h"  // grouping
+#include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_item.h"   // items
+#include "../../../../../../inc/djinterp/modules/parse/c/storage.h"            // d_parse_grow
 
 // the recognizer grows its arrays and has no fixed-storage mode
 #if (D_INTERNAL_PARSE_HEAP != 1)

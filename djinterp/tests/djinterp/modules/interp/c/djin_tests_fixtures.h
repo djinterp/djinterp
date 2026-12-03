@@ -6,7 +6,7 @@
 * room. They are defined in djin_tests_fixtures.c.
 *
 *
-* path:      /tests/djinterp/c/modules/interp/djin_tests_fixtures.h
+* path:      /tests/djinterp/modules/interp/c/djin_tests_fixtures.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
 *                                                            revised: 2026.11.11

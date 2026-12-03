@@ -5,7 +5,7 @@
 * _new_preset, _new_copy (of NULL too) and _free.
 *
 *
-* path:      /tests/djinterp/c/modules/test/test_options_tests_lifecycle.c
+* path:      /tests/djinterp/modules/test/c/test_options_tests_lifecycle.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
 *                                                            revised: 2026.11.08

@@ -9,7 +9,7 @@
 * count printed here differs by configuration, by design.
 *
 *
-* path:      /build/cmake/config/testing/djinterp/c/modules/parsegen/foundation/foundation_c_tests_runner.c
+* path:      /build/cmake/config/testing/djinterp/modules/parsegen/c/foundation/foundation_c_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
 *                                                            revised: 2026.10.04
@@ -19,8 +19,8 @@
 #include <stddef.h>   // size_t
 #include <stdio.h>    // printf
 // djinterp
-#include "../../../../../../../../../tests/djinterp/c/modules/parse/parse_c_tests.h"        // the substrate, from C
-#include "../../../../../../../../../tests/djinterp/c/modules/parsegen/parsegen_c_tests.h"  // parsegen, from C
+#include "../../../../../../../../../tests/djinterp/modules/parse/c/parse_c_tests.h"        // the substrate, from C
+#include "../../../../../../../../../tests/djinterp/modules/parsegen/c/parsegen_c_tests.h"  // parsegen, from C
 
 
 // dj_tests_c_suite

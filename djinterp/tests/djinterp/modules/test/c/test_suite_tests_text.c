@@ -9,7 +9,7 @@
 * two spaces of their own; D_TESTS_TEST_SUITE_MORE spells the two together.
 *
 *
-* path:      /tests/djinterp/c/modules/test/test_suite_tests_text.c
+* path:      /tests/djinterp/modules/test/c/test_suite_tests_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.15
 *                                                            revised: 2026.12.01

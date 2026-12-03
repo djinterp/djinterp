@@ -8,7 +8,7 @@
 * branches on the resolved knobs, so both sides always compile.
 *
 *
-* path:      /src/djinterp/c/modules/db/sqlite/sqlite_connection.c
+* path:      /src/djinterp/modules/db/c/sqlite/sqlite_connection.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.21
@@ -18,14 +18,14 @@
 // cfg_sqlite_common.h has env include sqlite3.h; it precedes every include.
 #define D_INTERNAL_SQLITE_SOURCE 1
 
-#include "../../../../../../inc/djinterp/c/modules/db/sqlite/sqlite_connection.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/db/c/sqlite/sqlite_connection.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL, size_t
 #include <stdlib.h>  // malloc
 #include <string.h>  // memcpy, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/config/c/modules/db/sqlite/cfg_sqlite_common.h"  // D_INTERNAL_SQLITE
-#include "../../../../../../inc/djinterp/config/c/modules/db/sqlite/cfg_sqlite_connection.h"  // defaults
+#include "../../../../../../inc/djinterp/modules/db/config/c/sqlite/cfg_sqlite_common.h"  // D_INTERNAL_SQLITE
+#include "../../../../../../inc/djinterp/modules/db/config/c/sqlite/cfg_sqlite_connection.h"  // defaults
 #include "./sqlite_internal.h"  // sqlite3.h, the floor, the plumbing
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t

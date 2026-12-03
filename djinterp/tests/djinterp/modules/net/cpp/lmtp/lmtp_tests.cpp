@@ -16,7 +16,7 @@
 * dmutex.c, sink_common.c and net's codec; and -lssl -lcrypto.
 *
 *
-* path:      /tests/djinterp/cpp/modules/net/lmtp/lmtp_tests.cpp
+* path:      /tests/djinterp/modules/net/cpp/lmtp/lmtp_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
 *                                                            revised: 2026.11.27
@@ -38,7 +38,7 @@
 #include "../../../../../../inc/djinterp/c/filesys/file_stat.h"  // d_file_exists
 #include "../../../../../../inc/djinterp/c/filesys/file_temp.h"  // d_dir_temp
 #include "../../../../../../inc/djinterp/c/sync/dmutex.h"        // d_thread_create
-#include "../../../../../../inc/djinterp/env/net/tcp/env_tcp.h"  // D_ENV_TCP_HAS_UNIX
+#include "../../../../../../inc/djinterp/modules/net/env/tcp/env_tcp.h" // D_ENV_TCP_HAS_UNIX
 #if (D_MOVE_ENABLED == 1)
     // std
     #include <type_traits>  // std::is_same

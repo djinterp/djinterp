@@ -5,7 +5,7 @@
 * getter, and the getters on a NULL config, which read the registry's defaults.
 *
 *
-* path:      /tests/djinterp/c/modules/test/test_options_tests_getters.c
+* path:      /tests/djinterp/modules/test/c/test_options_tests_getters.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
 *                                                            revised: 2026.11.08

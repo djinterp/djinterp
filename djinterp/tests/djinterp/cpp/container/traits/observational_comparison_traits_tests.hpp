@@ -80,7 +80,7 @@ VII.  Test declarations
 #include "../../../../../inc/djinterp/cpp/container/traits/observational_comparison_traits.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/modules/test/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
 #endif
 
 

@@ -7,7 +7,7 @@
 * loopback (ftps_tests_loopback.c) and interop (ftps_tests_interop.c).
 *
 *
-* path:      /tests/djinterp/c/modules/net/ftps/ftps_tests.c
+* path:      /tests/djinterp/modules/net/c/ftps/ftps_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
 *                                                            revised: 2026.11.20
@@ -19,10 +19,10 @@
 #include <string.h>   // strcpy
 // djinterp
 #include "../../../../../../inc/djinterp/c/util/sink_common.h"                // dj_pack_text
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp.h"            // d_ftp_*
-#include "../../../../../../inc/djinterp/c/modules/net/ftps/ftps.h"          // d_ftps_*
-#include "../../../../../../inc/djinterp/c/modules/net/tls/tls_openssl.h"    // the OpenSSL engine
-#include "../../../../../../src/djinterp/c/modules/net/ftp/ftp_client_internal.h"  // the client's helpers
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp.h"            // d_ftp_*
+#include "../../../../../../inc/djinterp/modules/net/c/ftps/ftps.h"          // d_ftps_*
+#include "../../../../../../inc/djinterp/modules/net/c/tls/tls_openssl.h"    // the OpenSSL engine
+#include "../../../../../../src/djinterp/modules/net/c/ftp/ftp_client_internal.h"  // the client's helpers
 #include "../ftp/ftp_tests_fake.h"  // the scripted transport
 
 

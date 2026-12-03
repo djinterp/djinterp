@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [re_std]                                           function_tests.hpp
 *
-* re_std::function's suite in DTest's C face (c/modules/test/test_suite.h):
+* re_std::function's suite in DTest's C face (modules/test/c/test_suite.h):
 * the sixteen cases of the smoke test it replaces, a test each, in one block.
 *   The C face runs a C++ suite's bool (void) tests as they are, so the suite
 * needs none of the C++ framework.
@@ -29,7 +29,7 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "djinterp/cpp/djinterp.hpp"                    // framework root
-#include "djinterp/c/modules/test/test_suite.h"         // D_TEST_*
+#include "djinterp/modules/test/c/test_suite.h"         // D_TEST_*
 // re_std
 #ifndef DTEST_SPEC_MODE
     #include "re_std/cpp/functional/function.hpp"           // under test

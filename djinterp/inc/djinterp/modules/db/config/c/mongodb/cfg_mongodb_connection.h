@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [c][db]                                      cfg_mongodb_connection.h
 *
-* Build-time configuration for c/modules/db/mongodb/mongodb_connection.h: what a
+* Build-time configuration for modules/db/c/mongodb/mongodb_connection.h: what a
 * connection d_mongodb_connect makes is set up with before it is handed back.
 *   A bounded wait for a server, so that one that does not answer is
 * reported rather than waited on for the driver's 30 seconds, and the name
@@ -13,13 +13,13 @@
 * which a failure the server reports comes with the server's own code
 * (mongodb_common.h).
 *
-*   targets:  c/modules/db/mongodb/mongodb_connection.h, mongodb_connection.c ->
+*   targets:  modules/db/c/mongodb/mongodb_connection.h, mongodb_connection.c ->
 *             D_INTERNAL_MONGODB_SERVER_SELECTION_TIMEOUT_MS,
 *             D_INTERNAL_MONGODB_APP_NAME
 *   requires: cfg_mongodb_common.h
 *
 *
-* path:      /inc/djinterp/config/c/modules/db/mongodb/cfg_mongodb_connection.h
+* path:      /inc/djinterp/modules/db/config/c/mongodb/cfg_mongodb_connection.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
 *                                                            revised: 2026.10.28

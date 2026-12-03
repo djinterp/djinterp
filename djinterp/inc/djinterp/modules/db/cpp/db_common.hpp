@@ -27,7 +27,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/db/db_common.hpp
+* path:      /inc/djinterp/modules/db/cpp/db_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
 *                                                            revised: 2026.11.19
@@ -47,7 +47,7 @@ TABLE OF CONTENTS
 #define DJINTERP_DB_COMMON_HPP 1
 
 // djinterp
-#include "../../djinterp.hpp"  // framework root
+#include "../../../cpp/djinterp.hpp" // framework root
 
 
 //==============================================================================

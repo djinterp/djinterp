@@ -12,7 +12,7 @@
 * d_net_write_all and judge what it reports with d_smtp_error_from_net.
 *
 *
-* path:      /inc/djinterp/c/modules/net/smtp/smtp_reader.h
+* path:      /inc/djinterp/modules/net/c/smtp/smtp_reader.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.13
@@ -36,7 +36,7 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../djinterp.h"     // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "../codec/codec_line.h"  // dj_net_line_buffer
 #include "../net_common.h"        // dj_net_connection, dj_net_error
 #include "./smtp_common.h"        // dj_smtp_error

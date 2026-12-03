@@ -23,7 +23,7 @@
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 #include "../../../../../../../tests/djinterp/tools/cli/c/cli_edit_tests.h"  // commands that change a file
 #include "../../../../../../../tests/djinterp/tools/cli/c/cli_format_tests.h"  // help
 #include "../../../../../../../tests/djinterp/tools/cli/c/cli_io_tests.h"  // streams and files

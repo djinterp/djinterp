@@ -31,7 +31,7 @@
 * not (db_audit.md, 12).
 *
 *
-* path:      /inc/djinterp/cpp/modules/db/mongodb/mongodb_table.hpp
+* path:      /inc/djinterp/modules/db/cpp/mongodb/mongodb_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.23
 *                                                            revised: 2026.10.28
@@ -69,7 +69,7 @@ TABLE OF CONTENTS
 #include <utility>    // std::move, std::exchange
 #include <vector>     // std::vector
 // djinterp
-#include "../../../djinterp.hpp"    // framework root
+#include "../../../../cpp/djinterp.hpp" // framework root
 #include "../database.hpp"          // query_exception, transaction
 #include "../database_statement.hpp" // buffered_result_set
 #include "./mongodb.hpp"            // mongo_connection

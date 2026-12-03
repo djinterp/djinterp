@@ -5,20 +5,20 @@
 * connection, framed by net's line buffer.
 *
 *
-* path:      /src/djinterp/c/modules/net/smtp/smtp_reader.c
+* path:      /src/djinterp/modules/net/c/smtp/smtp_reader.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.13
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/net/smtp/smtp_reader.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp_reader.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 #include <string.h>   // memcpy
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/net/codec/codec_line.h"  // d_net_line_*
-#include "../../../../../../inc/djinterp/c/modules/net/net_common.h"        // connections
-#include "../../../../../../inc/djinterp/c/modules/net/smtp/smtp_common.h"  // errors
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_line.h"  // d_net_line_*
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"        // connections
+#include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp_common.h"  // errors
 
 
 /*

@@ -2,7 +2,7 @@
 # djinterp [test]                                                 CMakeLists.txt
 #
 # Test leaf for the interpreter's module, interp/: the spine's suite,
-# tests/djinterp/cpp/modules/interp/spine_tests.cpp, one source with its own
+# tests/djinterp/modules/interp/cpp/spine_tests.cpp, one source with its own
 # main.
 #   The spine is header-only, so the suite needs nothing past the inc/ root
 # the helper adds, and links nothing past djinterp_c_runtime. It runs from
@@ -14,13 +14,13 @@
 #   Run them with
 #     ctest -R "interp_spine_tests|interp_skeleton"
 #
-# path:      /build/cmake/config/testing/djinterp/cpp/modules/interp/CMakeLists.txt
+# path:      /build/cmake/config/testing/djinterp/modules/interp/cpp/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
 #                                                            revised: 2026.11.22
 #*******************************************************************************
 
-set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/cpp/modules/interp")
+set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/modules/interp/cpp")
 
 djinterp_add_test_executable(interp_spine_tests
     SOURCES

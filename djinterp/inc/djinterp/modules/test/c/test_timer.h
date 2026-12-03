@@ -48,7 +48,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/c/modules/test/test_timer.h
+* path:      /inc/djinterp/modules/test/c/test_timer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
 *                                                            revised: 2026.11.24
@@ -74,8 +74,8 @@ TABLE OF CONTENTS
 #define DJINTERP_C_TEST_TIMER_H 1
 
 // djinterp
-#include "../../djinterp.h"          // framework root
-#include "../../util/timer/timer.h"  // dj_timer_ns64
+#include "../../../c/djinterp.h"     // framework root
+#include "../../../c/util/timer/timer.h" // dj_timer_ns64
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t
 

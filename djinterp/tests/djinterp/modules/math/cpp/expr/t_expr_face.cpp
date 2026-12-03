@@ -88,42 +88,42 @@
 * matrices and the handle; this file holds the module's driver and main.
 *   Build (from the repo root), at any level from C++98:
 *     c++ -std=c++11 -Wall -Wextra -Werror -Wshadow -pedantic-errors -Iinc    \
-*         tests/djinterp/cpp/modules/math/expr/t_expr_face.cpp -o t_expr_face
+*         tests/djinterp/modules/math/cpp/expr/t_expr_face.cpp -o t_expr_face
 *
 *
-* path:      /tests/djinterp/cpp/modules/math/expr/t_expr_face.cpp
+* path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
 *                                                            revised: 2026.11.21
 *******************************************************************************/
 
 
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/antiderivative.hpp"   // expr_antiderivative
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/arithmetic.hpp"       // ^, mod, the functions' evaluators
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/complex_kind.hpp"     // the complex kind
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/derivative.hpp"       // expr_derivative
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/evaluate.hpp"         // expr_evaluate, expr_bindings
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/expr.hpp"             // math::expr, parse
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/expr_common.hpp"      // expr_error, expr_result, expr_context
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/function_table.hpp"   // the function and constant tables
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/logic.hpp"            // the relations, logic, piecewise
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/matrix_function.hpp"  // det, inv, trace, norm, eig, dot, ...
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/matrix_kind.hpp"      // the matrix kind, expr_matrix
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/matrix_kind_storage.hpp"    // its part: storage, entries, table
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/matrix_kind_arithmetic.hpp" // its part: arithmetic
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/matrix_kind_transpose.hpp"  // its part: transposes, blocks
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/numeric.hpp"          // expr_integrate, expr_derivative_at
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/operator.hpp"         // expr_op, expr_signature
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/parse.hpp"            // expr_parse
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/program.hpp"          // expr_compile, expr_program
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/quaternion_kind.hpp"  // the quaternion kind
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/render.hpp"           // expr_render
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/rotation.hpp"         // parts, rotate, rotmat, rotquat, slerp
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/simplify.hpp"         // expr_simplify
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/substitute.hpp"       // expr_substitute
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/summation.hpp"        // expr_sum, expr_limit, expr_taylor
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/term.hpp"             // expr_term, expr_number
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/token.hpp"            // expr_tokenize, expr_read_decimal
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/antiderivative.hpp"   // expr_antiderivative
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/arithmetic.hpp"       // ^, mod, the functions' evaluators
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/complex_kind.hpp"     // the complex kind
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/derivative.hpp"       // expr_derivative
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/evaluate.hpp"         // expr_evaluate, expr_bindings
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/expr.hpp"             // math::expr, parse
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/expr_common.hpp"      // expr_error, expr_result, expr_context
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/function_table.hpp"   // the function and constant tables
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/logic.hpp"            // the relations, logic, piecewise
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/matrix_function.hpp"  // det, inv, trace, norm, eig, dot, ...
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/matrix_kind.hpp"      // the matrix kind, expr_matrix
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/matrix_kind_storage.hpp"    // its part: storage, entries, table
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/matrix_kind_arithmetic.hpp" // its part: arithmetic
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/matrix_kind_transpose.hpp"  // its part: transposes, blocks
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/numeric.hpp"          // expr_integrate, expr_derivative_at
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/operator.hpp"         // expr_op, expr_signature
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/parse.hpp"            // expr_parse
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/program.hpp"          // expr_compile, expr_program
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/quaternion_kind.hpp"  // the quaternion kind
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/render.hpp"           // expr_render
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/rotation.hpp"         // parts, rotate, rotmat, rotquat, slerp
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/simplify.hpp"         // expr_simplify
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/substitute.hpp"       // expr_substitute
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/summation.hpp"        // expr_sum, expr_limit, expr_taylor
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/term.hpp"             // expr_term, expr_number
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/token.hpp"            // expr_tokenize, expr_read_decimal
 
 #include "./t_expr_face_helpers.hpp"          // sections 1 and 2
 #include "./t_expr_face_types.hpp"            // sections 3 to 7

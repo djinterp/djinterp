@@ -14,7 +14,7 @@
 * then refuses with D_DB_INVALID_ARGUMENT.
 *
 *
-* path:      /inc/djinterp/c/modules/db/mongodb/mongodb_database.h
+* path:      /inc/djinterp/modules/db/c/mongodb/mongodb_database.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
 *                                                            revised: 2026.10.28
@@ -35,7 +35,7 @@ TABLE OF CONTENTS
 #define DJINTERP_C_DB_MONGODB_MONGODB_DATABASE_H 1
 
 // djinterp
-#include "../../../djinterp.h"    // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "../db_common.h"      // D_DB_IF_EXISTS, dj_db_name_list
 #include "./mongodb_common.h"  // dj_mongodb, the layer's results
 

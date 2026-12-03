@@ -31,7 +31,7 @@
 * does not know.
 *
 *
-* path:      /inc/djinterp/c/modules/math/float_order.h
+* path:      /inc/djinterp/modules/math/c/float_order.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
 *                                                            revised: 2026.11.28

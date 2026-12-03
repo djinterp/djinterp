@@ -9,7 +9,7 @@
 *******************************************************************************/
 // djinterp
 #include "./functional_common_tests.h"
-#include "../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest's C face
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
 // --- local helper: consumer that increments each int element by 1 ---

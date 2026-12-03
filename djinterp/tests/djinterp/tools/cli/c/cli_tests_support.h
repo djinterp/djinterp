@@ -18,7 +18,7 @@
 * however wide. The runner sets NO_COLOR before the first section, so that
 * `--color`'s `auto` colours nothing even on a terminal; a case that wants
 * colour asks for it with `--color=always`.
-*   Each section is a test of DTest's C face (c/modules/test/test_suite.h),
+*   Each section is a test of DTest's C face (modules/test/c/test_suite.h),
 * and every check here is one of its checks, recorded against the test
 * running: what failed is a note on it, under the case's tag. A check also
 * returns whether it held, so that a section can make every check and look
@@ -112,12 +112,12 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/env/c/env_vendor_attributes.h"  // D_FORMAT_PRINTF
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // checks
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_command.h"  // dj_arg_command
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_common.h"  // dj_arg_buffer
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_parser.h"  // dj_arg_parser
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // checks
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // dj_arg_command
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // dj_arg_buffer
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // dj_arg_parser
 #include "../../../../../inc/djinterp/config/tools/cli/cfg_cli.h"  // D_INTERNAL_CLI_FORMATTER
-#include "../../../../../inc/djinterp/config/c/modules/parse/cli/arg_parser/cfg_arg_parser.h"  // D_INTERNAL_ARG_PARSER_COMPLETION
+#include "../../../../../inc/djinterp/modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h"  // D_INTERNAL_ARG_PARSER_COMPLETION
 #include "../../../../../inc/djinterp/tools/cli/c/cli_program.h"  // dj_cli_program
 
 

@@ -9,7 +9,7 @@
 * known_hosts entries.
 *
 *
-* path:      /inc/djinterp/c/modules/net/ssh/ssh_key.h
+* path:      /inc/djinterp/modules/net/c/ssh/ssh_key.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.12
@@ -35,7 +35,7 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../djinterp.h"  // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "./ssh_common.h"      // dj_ssh_error
 
 

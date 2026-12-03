@@ -38,10 +38,10 @@
 #include <system_error>  // std::error_code
 #include <vector>        // std::vector
 // djinterp
-#include "djinterp/c/modules/parse/cli/arg_parser/arg_parser.h"  // dj_arg_option
-#include "djinterp/cpp/modules/parsegen/vparse/corpus.hpp"           // generate, compare
-#include "djinterp/cpp/modules/parsegen/vparse/ebnf.hpp"             // ebnf::parse
-#include "djinterp/cpp/modules/parsegen/vparse/peg.hpp"              // run, profile,
+#include "djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // dj_arg_option
+#include "djinterp/modules/parsegen/cpp/vparse/corpus.hpp"           // generate, compare
+#include "djinterp/modules/parsegen/cpp/vparse/ebnf.hpp"             // ebnf::parse
+#include "djinterp/modules/parsegen/cpp/vparse/peg.hpp"              // run, profile,
                                                          // memoized
 #include "djinterp/tools/cli/c/cli_io.h"                 // d_cli_write_file
 #include "djinterp/tools/cli/c/cli_program.h"            // d_cli_file_error

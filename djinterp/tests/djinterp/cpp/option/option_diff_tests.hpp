@@ -71,9 +71,9 @@ namespace djinterp
 #include <vector>
 // djinterp
 // djinterp [test] - framework runner + report options surface
-#include "../../../../inc/djinterp/cpp/modules/test/test_options.hpp"
+#include "../../../../inc/djinterp/modules/test/cpp/test_options.hpp"
 // djinterp [option] - the header under test (extract_actual shim above)
-#include <djinterp/cpp/modules/test/test_defaults.hpp>
+#include <djinterp/modules/test/cpp/test_defaults.hpp>
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/option/option_diff.hpp"
 #endif  // !DTEST_SPEC_MODE

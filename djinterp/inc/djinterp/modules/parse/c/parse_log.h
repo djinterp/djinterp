@@ -38,7 +38,7 @@
 *   On the log's 64-bit floor, as log.h is.
 *
 *
-* path:      /inc/djinterp/c/modules/parse/parse_log.h
+* path:      /inc/djinterp/modules/parse/c/parse_log.h
 * link(s):   /docs/djinterp/c/log/log_design.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
 *                                                            revised: 2026.11.30
@@ -62,15 +62,15 @@ TABLE OF CONTENTS
 #define DJINTERP_C_PARSE_LOG_H 1
 
 // djinterp
-#include "../../djinterp.h"                              // framework root
-#include "../../../config/c/modules/parse/cfg_parse.h"   // D_INTERNAL_PARSE_LOG
+#include "../../../c/djinterp.h"                         // framework root
+#include "../config/c/cfg_parse.h"                       // D_INTERNAL_PARSE_LOG
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64, uint16_t
 
 #if ( (D_INTERNAL_PARSE_LOG == 1) && RE_STD_HAS_INT64 )
 
 // djinterp
-#include "../../log/log.h"   // the tables' kit, records
+#include "../../../c/log/log.h" // the tables' kit, records
 #include "./diagnostic.h"    // D_PARSE_CORE_CODES, sinks, events
 #include "./expr/parse.h"    // D_PARSE_EXPR_CODES
 

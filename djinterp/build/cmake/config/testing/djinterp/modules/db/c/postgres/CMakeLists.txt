@@ -1,9 +1,9 @@
 # =============================================================================
 # djinterp [test] -
-# build/cmake/config/testing/djinterp/c/modules/db/postgres/CMakeLists.txt
+# build/cmake/config/testing/djinterp/modules/db/c/postgres/CMakeLists.txt
 #
-#   Test leaf for c/modules/db/postgres's suites, in DTest's C face
-# (c/modules/test/test_suite.h), each a CTest test with its runner in this
+#   Test leaf for modules/db/c/postgres's suites, in DTest's C face
+# (modules/test/c/test_suite.h), each a CTest test with its runner in this
 # directory:
 #     - c_postgres_stubs_tests: the layer built without libpq
 #       (D_CFG_POSTGRES=0), every call D_DB_UNSUPPORTED; it links nothing
@@ -19,14 +19,14 @@
 #       c_postgres_tests. It includes the unit, which no other source here
 #       then compiles, and needs no server.
 # The C layer is C99. core/db's harnesses over it stay in
-# cpp/modules/db/postgres.
+# modules/db/cpp/postgres.
 #
 # author(s): Samuel 'teer' Neal-Blim                            date: 2026.11.10
 # =============================================================================
 
-set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/c/modules/db/postgres")
-set(_c_dir     "${DJINTERP_SRC_ROOT}/djinterp/c/modules/db")
-set(_dtest     "${DJINTERP_SRC_ROOT}/djinterp/c/modules/test/test_suite.c")
+set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/modules/db/c/postgres")
+set(_c_dir     "${DJINTERP_SRC_ROOT}/djinterp/modules/db/c")
+set(_dtest     "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c")
 
 file(GLOB _layer CONFIGURE_DEPENDS "${_c_dir}/postgres/postgres_*.c")
 set(_common "${_c_dir}/db_common.c" "${_c_dir}/db_internal.c")
@@ -43,7 +43,7 @@ djinterp_add_test_executable(c_postgres_stubs_tests
 find_package(PostgreSQL QUIET)
 
 if (NOT PostgreSQL_FOUND)
-    message(STATUS "djinterp c/modules/db: libpq not found; the stub build only")
+    message(STATUS "djinterp modules/db/c: libpq not found; the stub build only")
     return()
 endif()
 

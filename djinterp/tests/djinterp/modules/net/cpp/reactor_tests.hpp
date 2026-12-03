@@ -5,7 +5,7 @@
 * loopback.
 *
 *
-* path:      /tests/djinterp/cpp/modules/net/reactor_tests.hpp
+* path:      /tests/djinterp/modules/net/cpp/reactor_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
 *                                                            revised: 2026.10.04
@@ -16,7 +16,7 @@
 
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"     // framework root
-#include "../../../../../inc/djinterp/cpp/modules/net/reactor.hpp"  // the layer under test
+#include "../../../../../inc/djinterp/modules/net/cpp/reactor.hpp"  // the layer under test
 
 
 #if D_ENV_NET_HAS_EPOLL

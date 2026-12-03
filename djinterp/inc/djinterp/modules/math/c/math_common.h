@@ -5,7 +5,7 @@
 *   The math module is a C core with C++ faces, as memory, color and
 * functional are. Every algorithm is written once, here in the C layer, and
 * compiled by both languages: a C program calls it, and the C++ faces under
-* inc/djinterp/cpp/modules/math/ forward to it rather than restating it.
+* inc/djinterp/modules/math/cpp/ forward to it rather than restating it.
 *
 *   A kernel is a header-defined function. Six qualifiers say what kind:
 *
@@ -89,7 +89,7 @@
 * compiler's fused multiply-add macros; djinterp's D_ENV_ detection gives each.
 *
 *
-* path:      /inc/djinterp/c/modules/math/math_common.h
+* path:      /inc/djinterp/modules/math/c/math_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
 *                                                            revised: 2026.11.29
@@ -158,7 +158,7 @@ TABLE OF CONTENTS
 #ifdef __cplusplus
     #include "../../../cpp/djinterp.hpp"  // framework root
 #else
-    #include "../../djinterp.h"    // framework root
+    #include "../../../c/djinterp.h" // framework root
 #endif  // __cplusplus
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // intmax_t, uintmax_t, INTMAX_MAX

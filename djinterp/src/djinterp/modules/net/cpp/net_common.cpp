@@ -8,12 +8,12 @@
 * there.
 *
 *
-* path:      /src/djinterp/cpp/modules/net/net_common.cpp
+* path:      /src/djinterp/modules/net/cpp/net_common.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
 *                                                            revised: 2026.10.16
 *******************************************************************************/
-#include "../../../../../inc/djinterp/cpp/modules/net/net_common.hpp"  // corresponding header
+#include "../../../../../inc/djinterp/modules/net/cpp/net_common.hpp"  // corresponding header
 // std
 #include <cstddef>  // std::size_t
 

@@ -40,7 +40,7 @@
 * definition, before section 1).
 *
 *
-* path:      /inc/djinterp/c/modules/parse/cli/arg_parser/arg_common.h
+* path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
 *                                                            revised: 2026.11.21
@@ -134,9 +134,9 @@ TABLE OF CONTENTS
 #include <stddef.h>                          // size_t
 #include <stdio.h>                           // FILE
 // djinterp
-#include "../../../../djinterp.h"          // framework root
-#include "../../../../util/sink_common.h"  // dj_pack_text, dj_pack_sink
-#include "../../../../../config/c/modules/parse/cli/arg_parser/cfg_arg_parser.h"  // knobs
+#include "../../../../../c/djinterp.h"     // framework root
+#include "../../../../../c/util/sink_common.h" // dj_pack_text, dj_pack_sink
+#include "../../../config/c/cli/arg_parser/cfg_arg_parser.h"                      // knobs
 #include "../../../../../env/c/env_vendor_attributes.h"  // D_FORMAT_PRINTF
 // re_std
 #include "../../../../../../re_std/c/cstdint/dstdint.h"  // int32_t

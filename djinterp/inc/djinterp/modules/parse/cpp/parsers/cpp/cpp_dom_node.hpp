@@ -17,7 +17,7 @@
 *   lang/cpp.hpp   — C++-specific symbol_kind and qualifier extensions
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/parsers/cpp/cpp_dom_node.hpp
+* path:      /inc/djinterp/modules/parse/cpp/parsers/cpp/cpp_dom_node.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.16
 *                                                            revised: 2026.10.02
@@ -33,7 +33,7 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // djinterp
-#include "../../../../djinterp.hpp"
+#include "../../../../../cpp/djinterp.hpp"
 #include "cpp.hpp"
 #include "./dom_node.hpp"
 // re_std

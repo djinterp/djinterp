@@ -44,7 +44,7 @@
 * D_DB_UNSUPPORTED (cfg_mariadb_common.h, D_CFG_MARIADB).
 *
 *
-* path:      /inc/djinterp/c/modules/db/mariadb/mariadb_common.h
+* path:      /inc/djinterp/modules/db/c/mariadb/mariadb_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.25
@@ -81,9 +81,9 @@ TABLE OF CONTENTS
 #define DJINTERP_C_DB_MARIADB_MARIADB_COMMON_H 1
 
 // djinterp
-#include "../../../djinterp.h"                                  // framework root
+#include "../../../../c/djinterp.h"                             // framework root
 #include "../db_common.h"                                    // the vocabulary
-#include "../../../../config/c/modules/db/mariadb/cfg_mariadb_common.h"  // layer config
+#include "../../config/c/mariadb/cfg_mariadb_common.h"                   // layer config
 
 
 D_EXTERN_C_BEGIN

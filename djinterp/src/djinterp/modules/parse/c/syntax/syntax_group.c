@@ -7,12 +7,12 @@
 * is a read: the stack lives in the output and costs nothing to keep.
 *
 *
-* path:      /src/djinterp/c/modules/parse/syntax/syntax_group.c
+* path:      /src/djinterp/modules/parse/c/syntax/syntax_group.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
 *                                                            revised: 2026.11.04
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/parse/syntax/syntax_group.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_group.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t, NULL

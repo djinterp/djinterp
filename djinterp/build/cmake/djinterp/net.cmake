@@ -1,7 +1,7 @@
 # =============================================================================
 # djinterp - build/cmake/djinterp/net.cmake
 #
-#   net's outside libraries, found once for every leaf of c/modules/net:
+#   net's outside libraries, found once for every leaf of modules/net/c:
 # OpenSSL (TLS and STARTTLS), libcurl, and libssh2 (SSH and SFTP), through
 # its CMake package or, failing that, pkg-config. A library that isn't found
 # defines nothing; a leaf asks for what it needs with

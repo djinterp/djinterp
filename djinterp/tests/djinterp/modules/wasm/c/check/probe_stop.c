@@ -10,7 +10,7 @@
 * stream's error and ENOSPC, then EBADF.
 *
 *
-* path:      /tests/djinterp/c/modules/wasm/check/probe_stop.c
+* path:      /tests/djinterp/modules/wasm/c/check/probe_stop.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
 *                                                            revised: 2026.11.18

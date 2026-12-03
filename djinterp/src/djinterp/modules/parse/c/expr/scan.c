@@ -11,12 +11,12 @@
 * and this scanner is for small languages and for builds without the heap.
 *
 *
-* path:      /src/djinterp/c/modules/parse/expr/scan.c
-* link(s):   /docs/djinterp/c/modules/parse/expr/expression_core_v2.html
+* path:      /src/djinterp/modules/parse/c/expr/scan.c
+* link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
 *                                                            revised: 2026.11.10
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/parse/expr/scan.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/parse/c/expr/scan.h"  // corresponding header
 
 #if (D_INTERNAL_PARSE_EXPR_SCAN == 1)
 

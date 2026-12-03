@@ -84,7 +84,7 @@ TABLE OF CONTENTS
 #include "./layout.hpp"                       // DLayoutDoc, DLayoutAtom, builders, observers
 #include "../templates/document_attributes.hpp"          // DDocAttributes, attr_or, doc_attr_*
 #include "../templates/document_renderer.hpp"            // DDocumentRenderer
-#include "../../../modules/parse/expression/expression.hpp"    // expr_layer, operator_signature
+#include "../../../../modules/parse/cpp/expression/expression.hpp" // expr_layer, operator_signature
 #include "../../../functional/maybe.hpp"         // maybe, just, nothing
 #include "../../../functional/semigroup.hpp"     // mappend
 #include "../../../functional/monoid.hpp"        // mconcat

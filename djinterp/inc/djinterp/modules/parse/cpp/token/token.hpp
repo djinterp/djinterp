@@ -37,7 +37,7 @@
 *   VII.  C++20 concepts mirroring the traits
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/token/token.hpp
+* path:      /inc/djinterp/modules/parse/cpp/token/token.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
 *                                                            revised: 2026.10.01
@@ -75,9 +75,9 @@ TABLE OF CONTENTS
 #include <cstddef>
 #include <type_traits>
 // djinterp
-#include "../../../djinterp.hpp"
-#include "../../../meta/type_utility.hpp"  // void_t, clean_t
-#include "../../../meta/member_traits.hpp"
+#include "../../../../cpp/djinterp.hpp"
+#include "../../../../cpp/meta/type_utility.hpp" // void_t, clean_t
+#include "../../../../cpp/meta/member_traits.hpp"
 #include "../parse.hpp"
 
 

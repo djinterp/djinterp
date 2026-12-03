@@ -14,7 +14,7 @@
 * value bare, which the layer quotes so that both read alike.
 *
 *
-* path:      /src/djinterp/c/modules/db/mariadb/mariadb_schema.c
+* path:      /src/djinterp/modules/db/c/mariadb/mariadb_schema.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.21
@@ -24,14 +24,14 @@
 // cfg_mariadb_common.h has env include mysql.h; it precedes every include.
 #define D_INTERNAL_MARIADB_SOURCE 1
 
-#include "../../../../../../inc/djinterp/c/modules/db/mariadb/mariadb_schema.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/db/c/mariadb/mariadb_schema.h"  // corresponding header
 // std
 #include <stddef.h>  // size_t, NULL
 #include <string.h>  // strcmp, strncmp, strstr
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/db/db_common.h"  // dj_db_column, flags
+#include "../../../../../../inc/djinterp/modules/db/c/db_common.h"  // dj_db_column, flags
 #include "../db_internal.h"  // buffers, builders, formatting, numbers
-#include "../../../../../../inc/djinterp/config/c/modules/db/mariadb/cfg_mariadb_common.h"  // D_INTERNAL_MARIADB
+#include "../../../../../../inc/djinterp/modules/db/config/c/mariadb/cfg_mariadb_common.h"  // D_INTERNAL_MARIADB
 #include "./mariadb_internal.h"  // mysql.h, the floor, the plumbing
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t

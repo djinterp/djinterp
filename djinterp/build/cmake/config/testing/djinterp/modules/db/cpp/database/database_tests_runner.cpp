@@ -7,7 +7,7 @@
 * run.
 *
 *
-* path:      /build/cmake/config/testing/djinterp/cpp/modules/db/database/database_tests_runner.cpp
+* path:      /build/cmake/config/testing/djinterp/modules/db/cpp/database/database_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.21
 *                                                            revised: 2026.11.19

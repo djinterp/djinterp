@@ -43,10 +43,10 @@
 *
 *   Build (from the repo root), at any language level from C99:
 *     cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic-errors -Iinc             \
-*        tests/djinterp/c/modules/math/t_complex_matrix.c -o t_cmat -lm
+*        tests/djinterp/modules/math/c/t_complex_matrix.c -o t_cmat -lm
 *
 *
-* path:      /tests/djinterp/c/modules/math/t_complex_matrix.c
+* path:      /tests/djinterp/modules/math/c/t_complex_matrix.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
 *                                                            revised: 2026.11.29
@@ -57,10 +57,10 @@
 #include <stdio.h>   // printf
 #include <string.h>  // memcpy, strlen
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/math/complex_matrix.h"     // unit under test
-#include "../../../../../inc/djinterp/c/modules/math/decimal.h"  // d_math_decimal_to_ld
-#include "../../../../../inc/djinterp/c/modules/math/decomp.h"   // d_decomp_*_sym_eigen
-#include "../../../../../inc/djinterp/c/modules/math/self_test.h" // d_math_formulas_fuse
+#include "../../../../../inc/djinterp/modules/math/c/complex_matrix.h"     // unit under test
+#include "../../../../../inc/djinterp/modules/math/c/decimal.h"  // d_math_decimal_to_ld
+#include "../../../../../inc/djinterp/modules/math/c/decomp.h"   // d_decomp_*_sym_eigen
+#include "../../../../../inc/djinterp/modules/math/c/self_test.h" // d_math_formulas_fuse
 // tests
 #include "./math_tests_complex_matrix_refs.h"  // g_cmat_cases, g_cmat_systems
 

@@ -23,7 +23,7 @@
 * statement to be finalized before it closes the connection.
 *
 *
-* path:      /inc/djinterp/c/modules/db/sqlite/sqlite_statement.h
+* path:      /inc/djinterp/modules/db/c/sqlite/sqlite_statement.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
 *                                                            revised: 2026.10.23
@@ -54,7 +54,7 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../djinterp.h"   // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "./sqlite_common.h"  // sqlite3, sqlite3_stmt, the layer's results
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: this header's

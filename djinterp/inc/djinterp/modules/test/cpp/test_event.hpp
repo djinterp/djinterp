@@ -77,7 +77,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/test_event.hpp
+* path:      /inc/djinterp/modules/test/cpp/test_event.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.17
 *                                                            revised: 2026.11.17
@@ -107,15 +107,15 @@ TABLE OF CONTENTS
 #include <cstddef>  // std::size_t
 #include <tuple>    // unused here
 // djinterp
-#include "../../djinterp.hpp"                          // framework root
-#include "../../event/event_common.hpp"                // verdict, event_traits,
+#include "../../../cpp/djinterp.hpp"                   // framework root
+#include "../../../cpp/event/event_common.hpp"         // verdict, event_traits,
                                                        // D_EVENT[_EMPTY]
 #include "./test_common.hpp"                           // test_status
                                                        // (status-change
                                                        // payload),
                                                        // DTestMetadata alias
                                                        // (basic_test below)
-#include "../../../c/modules/test/test_event_names.h"  // the twelve names
+#include "../c/test_event_names.h"                     // the twelve names
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
 

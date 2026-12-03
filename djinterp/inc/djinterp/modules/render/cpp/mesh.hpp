@@ -13,7 +13,7 @@
 * geometry subframework - only on linalg for positions and transforms.
 *
 *
-* path:      /inc/djinterp/cpp/modules/render/mesh.hpp
+* path:      /inc/djinterp/modules/render/cpp/mesh.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
 *                                                            revised: 2026.10.02
@@ -37,10 +37,10 @@
 #include <set>
 #include <utility>
 // djinterp
-#include "../../djinterp.hpp"
-#include "../math/linear_algebra/vector.hpp"
-#include "../math/linear_algebra/matrix.hpp"
-#include "../math/linear_algebra/transform.hpp"   // transform_point, transform_direction
+#include "../../../cpp/djinterp.hpp"
+#include "../../math/cpp/linear_algebra/vector.hpp"
+#include "../../math/cpp/linear_algebra/matrix.hpp"
+#include "../../math/cpp/linear_algebra/transform.hpp" // transform_point, transform_direction
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 

@@ -7,12 +7,12 @@
 * overrun, and a failure leaves nothing half-done.
 *
 *
-* path:      /src/djinterp/c/modules/net/ssh/ssh_wire.c
+* path:      /src/djinterp/modules/net/c/ssh/ssh_wire.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.08
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh_wire.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_wire.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t, NULL
@@ -20,7 +20,7 @@
 #include <string.h>   // memcmp, memcpy, strlen
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"            // framework root
-#include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh_internal.h"  // d_ssh_internal_*
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_internal.h"  // d_ssh_internal_*
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t,
                                                      // uint64_t, UINT32_MAX,

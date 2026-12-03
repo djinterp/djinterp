@@ -22,7 +22,7 @@
 *   As coord.h's, whose banner says.
 *
 *
-* path:      /inc/djinterp/c/modules/math/coord_ld.h
+* path:      /inc/djinterp/modules/math/c/coord_ld.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
 *                                                            revised: 2026.11.28

@@ -11,7 +11,7 @@
 * its caller report it.
 *
 *
-* path:      /tests/djinterp/c/modules/net/net_tests_assert.h
+* path:      /tests/djinterp/modules/net/c/net_tests_assert.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
 *                                                            revised: 2026.11.19
@@ -24,7 +24,7 @@
 #include <stdbool.h>  // bool
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 D_EXTERN_C_BEGIN

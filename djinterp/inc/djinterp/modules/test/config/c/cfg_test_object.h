@@ -47,7 +47,7 @@
 * (1).
 *
 *
-* path:      /inc/djinterp/config/c/modules/test/cfg_test_object.h
+* path:      /inc/djinterp/modules/test/config/c/cfg_test_object.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.11
 *                                                            revised: 2026.10.31
@@ -68,7 +68,7 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_TEST_CFG_TEST_OBJECT_H 1
 
 // djinterp
-#include "../../../cfg_common.h"  // D_CFG_IS_BOOL, D_CFG_IS_ON, D_CFG_TESTING
+#include "../../../../config/cfg_common.h" // D_CFG_IS_BOOL, D_CFG_IS_ON, D_CFG_TESTING
 
 
 //==============================================================================

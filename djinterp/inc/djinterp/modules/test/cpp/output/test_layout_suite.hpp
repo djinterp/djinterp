@@ -47,7 +47,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/output/test_layout_suite.hpp
+* path:      /inc/djinterp/modules/test/cpp/output/test_layout_suite.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.24
 *                                                            revised: 2026.10.01
@@ -79,11 +79,11 @@ TABLE OF CONTENTS
 #include <utility>  // std::pair
 #include <vector>   // unused here
 // djinterp
-#include "../../../djinterp.hpp"                        // framework root
-#include "../../../util/document/report_surfaces.hpp"   // the three surfaces
-#include "../../../util/document/report_dialect.hpp"    // DReportOp +
+#include "../../../../cpp/djinterp.hpp"                 // framework root
+#include "../../../../cpp/util/document/report_surfaces.hpp" // the three surfaces
+#include "../../../../cpp/util/document/report_dialect.hpp" // DReportOp +
                                                         // combinators
-#include "../../../util/document/layout/layout_parse.hpp"  // the block-DSL surface
+#include "../../../../cpp/util/document/layout/layout_parse.hpp" // the block-DSL surface
 #include "./test_report_runner.hpp"                     // report_builder,
                                                         // D_CHECK_EQ
 #include "./test_layout.hpp"                            // render_report_layout

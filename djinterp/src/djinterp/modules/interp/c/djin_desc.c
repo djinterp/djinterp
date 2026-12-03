@@ -7,13 +7,13 @@
 * disagree; this unit adds only what a djin record holds.
 *
 *
-* path:      /src/djinterp/c/modules/interp/djin_desc.c
+* path:      /src/djinterp/modules/interp/c/djin_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
 *                                                            revised: 2026.11.19
 *******************************************************************************/
 
-#include "../../../../../inc/djinterp/c/modules/interp/djin_desc.h"  // corresponding header
+#include "../../../../../inc/djinterp/modules/interp/c/djin_desc.h"  // corresponding header
 // djinterp
 #include "../../../../../inc/djinterp/c/option/option_env_desc.h"  // d_option_env_describe
 

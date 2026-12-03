@@ -15,7 +15,7 @@
 * D_ENV_DB2_DETECTED_ZOS and D_ENV_DB2_DETECTED_ISERIES.
 *
 *
-* path:      /inc/djinterp/env/db/db2/env_db2_config.h
+* path:      /inc/djinterp/modules/db/env/db2/env_db2_config.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
 *                                                            revised: 2026.09.27

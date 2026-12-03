@@ -73,7 +73,7 @@
 #include "../../../../inc/djinterp/cpp/meta/member_traits.hpp"                    // the deprecated shim under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"      // module_spec + run_module (spec)
+#include "djinterp/modules/test/cpp/test_defaults.hpp"      // module_spec + run_module (spec)
 #endif
 
 

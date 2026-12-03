@@ -5,7 +5,7 @@
 * out, the same tests, skipped.
 *
 *
-* path:      /tests/djinterp/c/modules/parse/log/parse_log_tests.c
+* path:      /tests/djinterp/modules/parse/c/log/parse_log_tests.c
 * link(s):   /docs/djinterp/c/log/log_design.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
 *                                                            revised: 2026.11.30

@@ -33,7 +33,7 @@
 #                                             errors, where the compiler has
 #                                             them
 #
-# path:      /build/cmake/config/testing/djinterp/c/modules/parsegen/foundation/CMakeLists.txt
+# path:      /build/cmake/config/testing/djinterp/modules/parsegen/c/foundation/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
 #                                                            revised: 2026.11.23
@@ -166,16 +166,16 @@ endfunction()
 # the foundation library - C sources, compiled as C at the C floor
 #------------------------------------------------------------------------------
 add_library(djinterp_foundation_testing STATIC
-    "${_src}/c/modules/parse/charset.c"
-    "${_src}/c/modules/parse/diagnostic.c"
-    "${_src}/c/modules/parse/machine.c"
-    "${_src}/c/modules/parse/pool.c"
-    "${_src}/c/modules/parse/program.c"
-    "${_src}/c/modules/parse/storage.c"
-    "${_src}/c/modules/parsegen/analysis.c"
-    "${_src}/c/modules/parsegen/feature.c"
-    "${_src}/c/modules/parsegen/grammar.c"
-    "${_src}/c/modules/parsegen/registry.c"
+    "${_src}/modules/parse/c/charset.c"
+    "${_src}/modules/parse/c/diagnostic.c"
+    "${_src}/modules/parse/c/machine.c"
+    "${_src}/modules/parse/c/pool.c"
+    "${_src}/modules/parse/c/program.c"
+    "${_src}/modules/parse/c/storage.c"
+    "${_src}/modules/parsegen/c/analysis.c"
+    "${_src}/modules/parsegen/c/feature.c"
+    "${_src}/modules/parsegen/c/grammar.c"
+    "${_src}/modules/parsegen/c/registry.c"
     # re_std's one C source: what the fixed-width integer header declares
     "${DJINTERP_FOUNDATION_ROOT}/src/re_std/c/cstdint/dstdint.c")
 
@@ -213,11 +213,11 @@ foreach(_level IN LISTS DJINTERP_FOUNDATION_CXX_LEVELS)
     set(_target djinterp_foundation_tests_cxx${_level})
 
     add_executable(${_target}
-        "${_tests}/cpp/modules/parse/parse_substrate_tests.cpp"
-        "${_tests}/cpp/modules/parse/parse_program_tests.cpp"
-        "${_tests}/cpp/modules/parsegen/parsegen_registry_tests.cpp"
-        "${_tests}/cpp/modules/parsegen/parsegen_grammar_tests.cpp"
-        "${_tests}/cpp/modules/parsegen/parsegen_analysis_tests.cpp"
+        "${_tests}/modules/parse/cpp/parse_substrate_tests.cpp"
+        "${_tests}/modules/parse/cpp/parse_program_tests.cpp"
+        "${_tests}/modules/parsegen/cpp/parsegen_registry_tests.cpp"
+        "${_tests}/modules/parsegen/cpp/parsegen_grammar_tests.cpp"
+        "${_tests}/modules/parsegen/cpp/parsegen_analysis_tests.cpp"
         "${CMAKE_CURRENT_LIST_DIR}/foundation_tests_runner.cpp")
 
     set_target_properties(${_target} PROPERTIES
@@ -255,8 +255,8 @@ foreach(_level IN LISTS DJINTERP_FOUNDATION_C_LEVELS)
     set(_target djinterp_foundation_c_tests_c${_level})
 
     add_executable(${_target}
-        "${_tests}/c/modules/parse/parse_c_tests.c"
-        "${_tests}/c/modules/parsegen/parsegen_c_tests.c"
+        "${_tests}/modules/parse/c/parse_c_tests.c"
+        "${_tests}/modules/parsegen/c/parsegen_c_tests.c"
         "${CMAKE_CURRENT_LIST_DIR}/foundation_c_tests_runner.c")
 
     set_target_properties(${_target} PROPERTIES

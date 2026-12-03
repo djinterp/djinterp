@@ -63,7 +63,7 @@
 * calls that do not block, so the layer has none (ruling 11.26.6).
 *
 *
-* path:      /inc/djinterp/c/modules/db/mongodb/mongodb_common.h
+* path:      /inc/djinterp/modules/db/c/mongodb/mongodb_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
 *                                                            revised: 2026.10.28
@@ -118,9 +118,9 @@ TABLE OF CONTENTS
 #define DJINTERP_C_DB_MONGODB_MONGODB_COMMON_H 1
 
 // djinterp
-#include "../../../djinterp.h"                                  // framework root
+#include "../../../../c/djinterp.h"                             // framework root
 #include "../db_common.h"                                    // the vocabulary
-#include "../../../../config/c/modules/db/mongodb/cfg_mongodb_common.h"  // layer config
+#include "../../config/c/mongodb/cfg_mongodb_common.h"                   // layer config
 
 
 D_EXTERN_C_BEGIN

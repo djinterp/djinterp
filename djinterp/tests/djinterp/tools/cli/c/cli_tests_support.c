@@ -28,11 +28,11 @@
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_command.h"  // d_arg_command_option
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_common.h"  // dj_arg_buffer
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_formatter.h"  // d_arg_formatter_set_line_width
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_option.h"  // d_arg_option_values
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_parser.h"  // dj_arg_parser
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // d_arg_command_option
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // dj_arg_buffer
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_formatter.h"  // d_arg_formatter_set_line_width
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // d_arg_option_values
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // dj_arg_parser
 #include "../../../../../inc/djinterp/tools/cli/c/cli_program.h"  // dj_cli_program, d_cli_kit_build
 
 #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)

@@ -6,12 +6,12 @@
 * are decided here, the same for every engine.
 *
 *
-* path:      /src/djinterp/c/modules/net/ssh/ssh_auth.c
+* path:      /src/djinterp/modules/net/c/ssh/ssh_auth.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.12
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh_auth.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_auth.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t, NULL
@@ -19,11 +19,11 @@
 #include <string.h>   // memcpy, strlen
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../../../inc/djinterp/config/c/modules/net/ssh/cfg_ssh.h"  // D_INTERNAL_SSH_AUTH_AGENT
-#include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh_engine.h"  // dj_ssh_engine_vtable
-#include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh_session.h"  // dj_ssh_session
-#include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh_wire.h"  // d_ssh_name_list_contains
-#include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh_internal.h"  // d_ssh_internal_*
+#include "../../../../../../inc/djinterp/modules/net/config/c/ssh/cfg_ssh.h"  // D_INTERNAL_SSH_AUTH_AGENT
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_engine.h"  // dj_ssh_engine_vtable
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_session.h"  // dj_ssh_session
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_wire.h"  // d_ssh_name_list_contains
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_internal.h"  // d_ssh_internal_*
 
 
 // dj_ssh_internal_password

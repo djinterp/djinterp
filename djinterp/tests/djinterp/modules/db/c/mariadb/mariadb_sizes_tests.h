@@ -1,13 +1,13 @@
 /*******************************************************************************
 * djinterp [c][db]                                         mariadb_sizes_tests.h
 *
-*   The suite of c/modules/db/mariadb's checked sizes, in DTest's C face: every
+*   The suite of modules/db/c/mariadb's checked sizes, in DTest's C face: every
 * size the layer computes for an allocation from a count it keeps, given a count
 * too large. It has one section, its entry point, and the runner in its CMake
 * leaf makes the suite and runs it.
 *
 *
-* path:      /tests/djinterp/c/modules/db/mariadb/mariadb_sizes_tests.h
+* path:      /tests/djinterp/modules/db/c/mariadb/mariadb_sizes_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
 *                                                            revised: 2026.11.10
@@ -17,7 +17,7 @@
 #define DJINTERP_TESTS_C_DB_MARIADB_SIZES_TESTS_H 1
 
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 /*

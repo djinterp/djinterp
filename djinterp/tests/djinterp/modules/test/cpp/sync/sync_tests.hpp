@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                            sync_tests.hpp
 *
-*   Aggregate suite header for the whole djinterp/cpp/modules/test/sync
+*   Aggregate suite header for the whole djinterp/modules/test/cpp/sync
 *   subframework.
 *
 *   Unlike a per-module suite header this one declares no tests of its own and
@@ -30,7 +30,7 @@
 * provider functions, which exist unconditionally.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/sync/sync_tests.hpp
+* path:      /tests/djinterp/modules/test/cpp/sync/sync_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
 *                                                            revised: 2026.09.21
@@ -47,7 +47,7 @@
 #include <vector>  // std::vector
 // djinterp
 #include <djinterp/cpp/djinterp.hpp>                    // framework root
-#include "djinterp/cpp/modules/test/test_defaults.hpp"  // module_spec
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec
 // the eight module suites, each contributing its provider face
 #include "test_thread_tests.hpp"      // thread_spec
 #include "test_sync_tests.hpp"        // sync_spec

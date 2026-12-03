@@ -11,7 +11,7 @@
 * an unused argument.
 *
 *
-* path:      /src/djinterp/c/modules/parse/cli/arg_parser/arg_parse_positional.c
+* path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_parse_positional.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
 *                                                            revised: 2026.10.20
@@ -22,11 +22,11 @@
 // djinterp
 #include "../../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_command.h"  // dj_arg_command
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_common.h"  // lists, statuses
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_config.h"  // dj_arg_config_item
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_option.h"  // dj_arg_option
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_parser.h"  // dj_arg_parser
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // dj_arg_command
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // lists, statuses
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_config.h"  // dj_arg_config_item
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // dj_arg_option
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // dj_arg_parser
 
 
 //==============================================================================

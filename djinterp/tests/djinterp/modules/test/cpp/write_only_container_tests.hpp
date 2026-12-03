@@ -68,7 +68,7 @@
 * ---------------------------------------------------------
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/write_only_container_tests.hpp
+* path:      /tests/djinterp/modules/test/cpp/write_only_container_tests.hpp
 *                write_only_container_tests.hpp
 * link(s):   TBA
 * author(s): DTest contributors                              created: 2026.07.23
@@ -97,7 +97,7 @@
 #include "../../../../../inc/djinterp/cpp/container/read_write_container.hpp"  // push_back
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"  // module_spec
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec
 #endif
 
 

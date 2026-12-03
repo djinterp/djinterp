@@ -47,7 +47,7 @@
 * expression_static.hpp.
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/expression/expression.hpp
+* path:      /inc/djinterp/modules/parse/cpp/expression/expression.hpp
 * link(s):   ch-recursion.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
 *                                                            revised: 2026.11.23
@@ -96,14 +96,14 @@ V.    STRUCTURAL DETECTION                  (is_expr_layer / is_expression)
 #include <utility>
 #include <vector>
 // djinterp
-#include "../../../djinterp.hpp"
-#include "../../../meta/type_utility.hpp"  // void_t
-#include "../../../meta/kv_pair.hpp"
-#include "../../../util/lookup/lookup_sentinels.hpp"
-#include "../../../functional/functor.hpp"
-#include "../../../functional/comonad.hpp"
-#include "../../../functional/recursion.hpp"
-#include "../../../functional/cofree.hpp"
+#include "../../../../cpp/djinterp.hpp"
+#include "../../../../cpp/meta/type_utility.hpp" // void_t
+#include "../../../../cpp/meta/kv_pair.hpp"
+#include "../../../../cpp/util/lookup/lookup_sentinels.hpp"
+#include "../../../../cpp/functional/functor.hpp"
+#include "../../../../cpp/functional/comonad.hpp"
+#include "../../../../cpp/functional/recursion.hpp"
+#include "../../../../cpp/functional/cofree.hpp"
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t
 

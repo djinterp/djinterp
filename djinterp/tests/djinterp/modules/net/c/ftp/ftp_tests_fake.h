@@ -7,7 +7,7 @@
 * nothing - with `write_error`, or, when `stalls`, with no error at all.
 *
 *
-* path:      /tests/djinterp/c/modules/net/ftp/ftp_tests_fake.h
+* path:      /tests/djinterp/modules/net/c/ftp/ftp_tests_fake.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
 *                                                            revised: 2026.11.20
@@ -31,8 +31,8 @@ TABLE OF CONTENTS
 #include <stddef.h>   // size_t
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"                       // framework root
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_client.h"   // dj_ftp_connection
-#include "../../../../../../inc/djinterp/c/modules/net/net_common.h"       // dj_net_error
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_client.h"   // dj_ftp_connection
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"       // dj_net_error
 
 
 D_EXTERN_C_BEGIN

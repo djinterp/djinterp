@@ -26,7 +26,7 @@
 #include "../../../../inc/djinterp/c/string_fn.h"
 #include "../../../../inc/djinterp/c/functional/predicate.h"
 #include "./predicate_tests_helpers.h"
-#include "../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest's C face
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
 // constructor function tests

@@ -53,10 +53,10 @@
 #ifndef DTEST_SPEC_MODE
 #include <djinterp/cpp/meta/type_traits.hpp>
 #include <djinterp/cpp/functional/monad.hpp>
-#include <djinterp/cpp/modules/test/test_traits.hpp>  // D_TEST_STATIC
+#include <djinterp/modules/test/cpp/test_traits.hpp>  // D_TEST_STATIC
 #endif
 #ifdef DTEST_SPEC_MODE
-#include <djinterp/cpp/modules/test/test_defaults.hpp>  // module_spec, run_module
+#include <djinterp/modules/test/cpp/test_defaults.hpp>  // module_spec, run_module
 #endif
 
 

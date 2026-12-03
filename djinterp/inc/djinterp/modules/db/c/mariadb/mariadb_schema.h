@@ -25,7 +25,7 @@
 * the schema; nothing here can be rolled back.
 *
 *
-* path:      /inc/djinterp/c/modules/db/mariadb/mariadb_schema.h
+* path:      /inc/djinterp/modules/db/c/mariadb/mariadb_schema.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.23
@@ -72,7 +72,7 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../djinterp.h"    // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "../db_common.h"      // dj_db_column, the lists, D_DB_*
 #include "./mariadb_common.h"  // dj_mariadb, the layer's results
 // re_std

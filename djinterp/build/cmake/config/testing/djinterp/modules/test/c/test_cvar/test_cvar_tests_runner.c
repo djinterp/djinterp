@@ -5,7 +5,7 @@
 * entry points build call by call (test_suite.h 3.2).
 *
 *
-* path:      /build/cmake/config/testing/djinterp/c/modules/test/test_cvar/test_cvar_tests_runner.c
+* path:      /build/cmake/config/testing/djinterp/modules/test/c/test_cvar/test_cvar_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.06
 *                                                            revised: 2026.11.08
@@ -58,7 +58,7 @@ main(
     (void)d_test_suite_module(suite,
                               "test_cvar");
     (void)d_test_suite_describe(suite,
-                                "c/modules/test/test_cvar.h: the DTest variable table");
+                                "modules/test/c/test_cvar.h: the DTest variable table");
     (void)d_tests_cvar_run_all(suite);
 
     rc = d_test_suite_run(suite,

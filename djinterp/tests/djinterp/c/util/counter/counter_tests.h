@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [c][utility]                                          counter_tests.h
 *
-* The counter family's suite in DTest's C face (c/modules/test/test_suite.h):
+* The counter family's suite in DTest's C face (modules/test/c/test_suite.h):
 * counter.h's types and their unbounded and bounded counters,
 * counter_atomic.h's lock-free kind, counter_mutex.h's guarded kind,
 * counter_event.h's bindings, and counter.h's interface over any counter, one
@@ -47,7 +47,7 @@ TABLE OF CONTENTS
 #define DJINTERP_TESTS_C_UTIL_COUNTER_TESTS_H 1
 
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // D_TEST_*
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 #include "../../../../../inc/djinterp/c/sync/dmutex.h"  // d_thread_*
 // tested
 #include "../../../../../inc/djinterp/c/util/counter/counter.h"  // plain

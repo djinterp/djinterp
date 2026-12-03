@@ -16,7 +16,7 @@
 * holding its operands by value, does not dangle on the vector's slot.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/test_callable_tests_composition.cpp
+* path:      /tests/djinterp/modules/test/cpp/test_callable_tests_composition.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
 *                                                            revised: 2026.09.21

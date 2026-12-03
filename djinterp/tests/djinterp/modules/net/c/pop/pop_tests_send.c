@@ -8,13 +8,13 @@
 * a write can fail arrives through d_pop_error_from_net.
 *
 *
-* path:      /tests/djinterp/c/modules/net/pop/pop_tests_send.c
+* path:      /tests/djinterp/modules/net/c/pop/pop_tests_send.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.31
 *******************************************************************************/
 #include "./pop_tests.h"  // the suite
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
 #include <string.h>  // memcmp
 

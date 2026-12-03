@@ -18,7 +18,7 @@
 # the directory the probes are in. A level the compiler cannot select is
 # left out, and the configure step says so; so is the C++ suite when there
 # is no C++ compiler, and the sweep when the linker cannot wrap.
-#   Every suite runs on DTest's C face (c/modules/test/test_suite.h), whose
+#   Every suite runs on DTest's C face (modules/test/c/test_suite.h), whose
 # one source each executable compiles at its own level, as the parse
 # settings leaf does: this leaf stands alone, in the testing configuration.
 # A suite is a block of DTest's spec form, and each of its sections a test,
@@ -111,8 +111,8 @@ option(DJINTERP_CLI_SANITIZE
 
 # where the suites are, and DTest's C face, which runs them
 set(_tests "${DJINTERP_CLI_ROOT}/tests/djinterp/tools/cli")
-set(_parser_tests "${DJINTERP_CLI_ROOT}/tests/djinterp/c/modules/parse/cli/arg_parser")
-set(_dtest "${DJINTERP_CLI_ROOT}/src/djinterp/c/modules/test/test_suite.c"
+set(_parser_tests "${DJINTERP_CLI_ROOT}/tests/djinterp/modules/parse/c/cli/arg_parser")
+set(_dtest "${DJINTERP_CLI_ROOT}/src/djinterp/modules/test/c/test_suite.c"
            "${DJINTERP_CLI_ROOT}/src/djinterp/c/util/ostream/ostream.c"
            "${DJINTERP_CLI_ROOT}/src/djinterp/c/text/ostream_format.c"
            "${DJINTERP_CLI_ROOT}/src/djinterp/c/memory/mem_source.c"

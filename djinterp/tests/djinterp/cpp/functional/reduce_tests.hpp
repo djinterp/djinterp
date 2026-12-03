@@ -94,7 +94,7 @@ IV.   THE STEP/DRIVER SPLIT  (one reducer, three domains; the tier)
 #include "../../../../inc/djinterp/cpp/functional/structural_traits.hpp"   // Reducer (C++20 face)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/modules/test/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
 #endif
 
 

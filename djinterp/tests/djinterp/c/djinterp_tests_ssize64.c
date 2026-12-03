@@ -25,7 +25,7 @@
 #include "../../../inc/djinterp/c/djinterp.h"
 #include "../../../inc/djinterp/c/memory/dmemory.h"
 #include "../../../inc/djinterp/c/dmacro.h"  // D_ARRAY_COUNT
-#include "../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest's C face
+#include "../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
 // `dj_index` function tests (in header order)

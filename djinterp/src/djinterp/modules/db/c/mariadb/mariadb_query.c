@@ -14,7 +14,7 @@
 * mysql_bind_param replaces what it bound before.
 *
 *
-* path:      /src/djinterp/c/modules/db/mariadb/mariadb_query.c
+* path:      /src/djinterp/modules/db/c/mariadb/mariadb_query.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.11.04
@@ -24,7 +24,7 @@
 // cfg_mariadb_common.h has env include mysql.h; it precedes every include.
 #define D_INTERNAL_MARIADB_SOURCE 1
 
-#include "../../../../../../inc/djinterp/c/modules/db/mariadb/mariadb_query.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/db/c/mariadb/mariadb_query.h"  // corresponding header
 // std
 #include <limits.h>  // UINT_MAX
 #include <stdarg.h>  // va_list, va_start, va_end
@@ -32,10 +32,10 @@
 #include <stdlib.h>  // malloc, calloc, realloc, free
 #include <string.h>  // memcpy, strcmp, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/db/db_common.h"  // D_DB_*
+#include "../../../../../../inc/djinterp/modules/db/c/db_common.h"  // D_DB_*
 #include "../../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul
 #include "../db_internal.h"  // dj_internal_db_buffer
-#include "../../../../../../inc/djinterp/config/c/modules/db/mariadb/cfg_mariadb_common.h"  // D_INTERNAL_MARIADB
+#include "../../../../../../inc/djinterp/modules/db/config/c/mariadb/cfg_mariadb_common.h"  // D_INTERNAL_MARIADB
 #include "./mariadb_internal.h"  // mysql.h, the floor, the plumbing
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t

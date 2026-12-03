@@ -11,12 +11,12 @@
 * in its chain has moved the generation.
 *
 *
-* path:      /src/djinterp/c/modules/parse/settings.c
-* link(s):   /docs/djinterp/c/modules/parse/expr/expression_core_v2.html
+* path:      /src/djinterp/modules/parse/c/settings.c
+* link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
 *                                                            revised: 2026.11.23
 *******************************************************************************/
-#include "../../../../../inc/djinterp/c/modules/parse/settings.h"  // corresponding header
+#include "../../../../../inc/djinterp/modules/parse/c/settings.h"  // corresponding header
 
 
 #if (D_INTERNAL_PARSE_SETTINGS == 1)
@@ -25,8 +25,8 @@
 #include <stddef.h>  // NULL
 #include <string.h>  // memset
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/parse/diagnostic.h"  // the switches
-#include "../../../../../inc/djinterp/c/modules/parse/expr/parse.h"  // the core's settings
+#include "../../../../../inc/djinterp/modules/parse/c/diagnostic.h"  // the switches
+#include "../../../../../inc/djinterp/modules/parse/c/expr/parse.h"  // the core's settings
 
 
 //==============================================================================

@@ -18,7 +18,7 @@
 * tcp.c and net_common.c.
 *
 *
-* path:      /inc/djinterp/cpp/modules/net/tcp/tcp.hpp
+* path:      /inc/djinterp/modules/net/cpp/tcp/tcp.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
 *                                                            revised: 2026.11.04
@@ -58,9 +58,9 @@ TABLE OF CONTENTS
 #include <cstddef>  // std::size_t
 #include <new>      // std::nothrow
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
+#include "../../../../cpp/djinterp.hpp" // framework root
 #include "../net_common.hpp"   // connection, endpoint, open_result, to_c
-#include "../../../../c/modules/net/tcp/tcp.h"             // the C transport
+#include "../../c/tcp/tcp.h"                               // the C transport
 
 
 NS_DJINTERP

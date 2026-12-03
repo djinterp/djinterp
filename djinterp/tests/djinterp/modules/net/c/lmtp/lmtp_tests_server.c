@@ -8,7 +8,7 @@
 * knows no LHLO and keeps its 554.
 *
 *
-* path:      /tests/djinterp/c/modules/net/lmtp/lmtp_tests_server.c
+* path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests_server.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
 *                                                            revised: 2026.11.24

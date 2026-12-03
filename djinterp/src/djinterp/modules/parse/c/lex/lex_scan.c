@@ -16,19 +16,19 @@
 * a caller that needs one should buffer.
 *
 *
-* path:      /src/djinterp/c/modules/parse/lex/lex_scan.c
+* path:      /src/djinterp/modules/parse/c/lex/lex_scan.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
 *                                                            revised: 2026.11.23
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/parse/lex/lex_scan.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_scan.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t, NULL
 #include <stdlib.h>   // calloc, free
 #include <string.h>   // memcmp, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/parse/lex/lex_unicode.h"  // identifier sets
+#include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_unicode.h"  // identifier sets
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint16_t,
                                                      // UINT32_MAX

@@ -8,18 +8,18 @@
 * here recurses, so a term of any depth is read in the same stack space.
 *
 *
-* path:      /src/djinterp/c/modules/parse/expr/term.c
-* link(s):   /docs/djinterp/c/modules/parse/expr/expression_core_v2.html
+* path:      /src/djinterp/modules/parse/c/expr/term.c
+* link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
 *                                                            revised: 2026.11.12
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/parse/expr/term.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/parse/c/expr/term.h"  // corresponding header
 // std
 #include <stdlib.h>  // malloc, free
 #include <string.h>  // memcpy, memset
 // djinterp
 #include "../../../../../../inc/djinterp/c/dckdint.h"                 // d_ckd_add, d_ckd_mul
-#include "../../../../../../inc/djinterp/c/modules/parse/storage.h"  // d_parse_grow
+#include "../../../../../../inc/djinterp/modules/parse/c/storage.h"  // d_parse_grow
 
 
 // D_INTERNAL_EXPR_LOCAL_PAIRS

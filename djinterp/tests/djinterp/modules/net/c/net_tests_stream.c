@@ -7,13 +7,13 @@
 * and edges are exercised without a socket.
 *
 *
-* path:      /tests/djinterp/c/modules/net/net_tests_stream.c
+* path:      /tests/djinterp/modules/net/c/net_tests_stream.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
 *                                                            revised: 2026.10.14
 *******************************************************************************/
 #include "./net_tests.h"  // corresponding header
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
 #include <string.h>  // memcmp, strcmp
 

@@ -34,7 +34,7 @@
 * is empty below it.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/expr/summation.hpp
+* path:      /inc/djinterp/modules/math/cpp/expr/summation.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
 *                                                            revised: 2026.11.24
@@ -59,14 +59,14 @@ TABLE OF CONTENTS
 #define DJINTERP_MATH_EXPR_SUMMATION_HPP 1
 
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
+#include "../../../../cpp/djinterp.hpp" // framework root
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
 #include <string>  // std::string
 // djinterp
-#include "../../../../c/modules/math/math_common.h"  // dj_math_imax
+#include "../../c/math_common.h"                     // dj_math_imax
 #include "../math_common.hpp"           // NS_MATH
 #include "./evaluate.hpp"               // expr_bindings
 #include "./expr_common.hpp"            // expr_result, expr_floating

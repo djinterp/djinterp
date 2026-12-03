@@ -24,7 +24,7 @@
 *   tests_report_expand_is_vulnerable_to_placeholder_injection demonstrates it.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/output/test_report_tests_filename.cpp
+* path:      /tests/djinterp/modules/test/cpp/output/test_report_tests_filename.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
 *                                                            revised: 2026.09.21

@@ -11,7 +11,7 @@
 * by passing under both.
 *
 *
-* path:      /tests/djinterp/cpp/modules/parsegen/parsegen_grammar_tests.cpp
+* path:      /tests/djinterp/modules/parsegen/cpp/parsegen_grammar_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
 *                                                            revised: 2026.10.04
@@ -23,10 +23,10 @@
 #include <cstddef>  // std::size_t
 #include <cstring>  // std::strcmp, std::strstr
 // djinterp
-#include "../../../../../inc/djinterp/cpp/modules/parse/charset.hpp"      // charset
-#include "../../../../../inc/djinterp/cpp/modules/parse/diagnostic.hpp"   // fixed_diagnostics
-#include "../../../../../inc/djinterp/cpp/modules/parsegen/grammar.hpp"   // the grammar's face
-#include "../../../../../inc/djinterp/cpp/modules/parsegen/registry.hpp"  // fixed_registry
+#include "../../../../../inc/djinterp/modules/parse/cpp/charset.hpp"      // charset
+#include "../../../../../inc/djinterp/modules/parse/cpp/diagnostic.hpp"   // fixed_diagnostics
+#include "../../../../../inc/djinterp/modules/parsegen/cpp/grammar.hpp"   // the grammar's face
+#include "../../../../../inc/djinterp/modules/parsegen/cpp/registry.hpp"  // fixed_registry
 // re_std
 #include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
                                                     // uint16_t, uint32_t

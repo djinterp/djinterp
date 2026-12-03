@@ -44,7 +44,7 @@
 * djinterp::testing.  The alias `dt` below binds the former.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/test_container_tests.hpp
+* path:      /tests/djinterp/modules/test/cpp/test_container_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
 *                                                            revised: 2026.09.21
@@ -63,11 +63,11 @@
 // or the enriched authoring surface (spec mode).
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include <djinterp/cpp/modules/test/test_container.hpp>  // the contract
+#include <djinterp/modules/test/cpp/test_container.hpp>  // the contract
                                                          // under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include <djinterp/cpp/modules/test/test_defaults.hpp>  // spec mode:
+#include <djinterp/modules/test/cpp/test_defaults.hpp>  // spec mode:
                                                         // module_spec +
                                                         // run_module /
                                                         // run_suite

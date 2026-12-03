@@ -14,7 +14,7 @@
 * library does not offer, and are not here.
 *
 *
-* path:      /inc/djinterp/c/modules/db/mariadb/mariadb_maintenance.h
+* path:      /inc/djinterp/modules/db/c/mariadb/mariadb_maintenance.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.23
@@ -33,7 +33,7 @@ TABLE OF CONTENTS
 #define DJINTERP_C_DB_MARIADB_MARIADB_MAINTENANCE_H 1
 
 // djinterp
-#include "../../../djinterp.h"    // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "./mariadb_common.h"  // dj_mariadb, the layer's results
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: this header's

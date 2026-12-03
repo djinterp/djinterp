@@ -72,12 +72,12 @@
 * CONFIGURATION
 * -------------
 *   Set before dconfig.h is included, or with -D; each defaults in
-* config/c/modules/test/cfg_test_counter.h: D_CFG_TEST_TALLY_CAPACITY (16),
+* modules/test/config/c/cfg_test_counter.h: D_CFG_TEST_TALLY_CAPACITY (16),
 * D_CFG_TEST_TALLY_WHEN_FULL (0), D_CFG_TEST_COUNTER_STEP (1),
 * D_CFG_TEST_COUNTER_FLOOR (0), D_CFG_TEST_COUNTER_MACHINE (0).
 *
 *
-* path:      /inc/djinterp/c/modules/test/test_counter.h
+* path:      /inc/djinterp/modules/test/c/test_counter.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
 *                                                            revised: 2026.11.24
@@ -127,15 +127,15 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../djinterp.h"  // framework root
-#include "../../../config/c/modules/test/cfg_test_counter.h"  // the knobs
-#include "../../util/counter/counter.h"  // dj_counter_i64_bounded
+#include "../../../c/djinterp.h" // framework root
+#include "../config/c/cfg_test_counter.h"                     // the knobs
+#include "../../../c/util/counter/counter.h" // dj_counter_i64_bounded
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int64_t, RE_STD_HAS_INT64
 
 // the abstract machine, only when a build opts in (section 4)
 #if D_INTERNAL_TEST_COUNTER_MACHINE
-    #include "../../option/option_env.h"  // dj_option_env
+    #include "../../../c/option/option_env.h" // dj_option_env
 #endif  // D_INTERNAL_TEST_COUNTER_MACHINE
 
 

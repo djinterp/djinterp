@@ -34,7 +34,7 @@
 *     from causing stack growth without bound.
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/parsers/css/css_parser.hpp
+* path:      /inc/djinterp/modules/parse/cpp/parsers/css/css_parser.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
 *                                                            revised: 2026.10.02

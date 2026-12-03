@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [c]                                                   dstring_tests.h
 *
-* dstring.h's suite in DTest's C face (c/modules/test/test_suite.h).
+* dstring.h's suite in DTest's C face (modules/test/c/test_suite.h).
 *   Two faces, chosen by DTEST_SPEC_MODE as in every C suite: the section
 * translation units see the header under test and the test declarations; the
 * runner, which defines DTEST_SPEC_MODE first, sees the declarations and the
@@ -37,7 +37,7 @@
 #define DJINTERP_TESTS_C_DSTRING_TESTS_H 1
 
 // djinterp
-#include "../../../inc/djinterp/c/modules/test/test_suite.h"  // D_TEST_*, specs
+#include "../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*, specs
 #ifndef DTEST_SPEC_MODE
     // std
     #include <errno.h>

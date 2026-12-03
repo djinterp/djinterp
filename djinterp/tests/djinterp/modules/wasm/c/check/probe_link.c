@@ -6,7 +6,7 @@
 * libc.sh links this file and passes only when the link fails so.
 *
 *
-* path:      /tests/djinterp/c/modules/wasm/check/probe_link.c
+* path:      /tests/djinterp/modules/wasm/c/check/probe_link.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
 *                                                            revised: 2026.11.18

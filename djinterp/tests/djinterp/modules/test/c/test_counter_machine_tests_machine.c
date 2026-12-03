@@ -6,7 +6,7 @@
 * storage of the test's own.
 *
 *
-* path:      /tests/djinterp/c/modules/test/test_counter_machine_tests_machine.c
+* path:      /tests/djinterp/modules/test/c/test_counter_machine_tests_machine.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
 *                                                            revised: 2026.11.11

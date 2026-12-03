@@ -1,5 +1,5 @@
 # =============================================================================
-# djinterp [test]  -  build/cmake/config/testing/djinterp/c/modules/interp/CMakeLists.txt
+# djinterp [test]  -  build/cmake/config/testing/djinterp/modules/interp/c/CMakeLists.txt
 #
 #    Test leaf for modules/interp/djin.h, in DTest's C face: the runner in this
 # directory, the suite's units globbed from the tests tree, the source under
@@ -12,7 +12,7 @@
 # author(s): Samuel 'teer' Neal-Blim                            date: 2026.11.11
 # =============================================================================
 
-set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/c/modules/interp")
+set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/modules/interp/c")
 set(_option    "${DJINTERP_SRC_ROOT}/djinterp/c/option")
 file(GLOB _sections CONFIGURE_DEPENDS "${_tests_dir}/djin_tests*.c")
 
@@ -20,12 +20,12 @@ djinterp_add_test_executable(c_djin_tests
     SOURCES
         "${CMAKE_CURRENT_SOURCE_DIR}/djin_tests_runner.c"
         ${_sections}
-        "${DJINTERP_SRC_ROOT}/djinterp/c/modules/interp/djin.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/interp/c/djin.c"
         "${_option}/option_common.c"
         "${_option}/option_env.c"
         "${_option}/option_env_registry.c"
         "${_option}/option_set.c"
         "${_option}/option_set_common.c"
-        "${DJINTERP_SRC_ROOT}/djinterp/c/modules/test/test_suite.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c"
     INCLUDES
         "${_tests_dir}")

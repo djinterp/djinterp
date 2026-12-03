@@ -10,12 +10,12 @@
 * every build, which is what lets every backend share them.
 *
 *
-* path:      /src/djinterp/c/modules/net/imap/imap.c
+* path:      /src/djinterp/modules/net/c/imap/imap.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.18
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/net/imap/imap.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/net/c/imap/imap.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool, true, false
 #include <stddef.h>   // size_t, NULL, offsetof
@@ -23,9 +23,9 @@
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"               // framework root
 #include "../../../../../../inc/djinterp/c/util/sink_common.h"       // d_sink_emit
-#include "../../../../../../inc/djinterp/env/net/imap/env_imap.h"    // D_ENV_IMAP_*
-#include "../../../../../../inc/djinterp/c/modules/net/net_common.h"   // d_net_ascii_*
-#include "../../../../../../inc/djinterp/c/modules/net/codec/codec_base64.h"  // d_net_base64_*
+#include "../../../../../../inc/djinterp/modules/net/env/imap/env_imap.h" // D_ENV_IMAP_*
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"   // d_net_ascii_*
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_base64.h"  // d_net_base64_*
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, int64_t,
                                                      // uint16_t, uint32_t,

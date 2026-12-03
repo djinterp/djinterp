@@ -32,10 +32,10 @@
 *
 *   Build (from the repo root), at any language level from C99:
 *     cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic-errors -Iinc             \
-*        tests/djinterp/c/modules/math/t_rational.c -o t_rational
+*        tests/djinterp/modules/math/c/t_rational.c -o t_rational
 *
 *
-* path:      /tests/djinterp/c/modules/math/t_rational.c
+* path:      /tests/djinterp/modules/math/c/t_rational.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
 *                                                            revised: 2026.11.28
@@ -45,7 +45,7 @@
                      // nextafterl, ldexpl, floorl
 #include <stdio.h>   // printf
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/math/rational.h"  // unit under test
+#include "../../../../../inc/djinterp/modules/math/c/rational.h"  // unit under test
 // tests
 #include "./math_tests_exact.h"  // the exact reference
 

@@ -10,7 +10,7 @@
 // std
 #include <iostream>
 // djinterp
-#include "djinterp/cpp/modules/test/output/test_layout.hpp"
+#include "djinterp/modules/test/cpp/output/test_layout.hpp"
 #include "djinterp/cpp/util/document/templates/document_dialect.hpp"
 using namespace djinterp;
 using namespace djinterp::test;

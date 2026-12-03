@@ -112,7 +112,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/test_defaults.hpp
+* path:      /inc/djinterp/modules/test/cpp/test_defaults.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.26
 *                                                            revised: 2026.12.01
@@ -188,8 +188,8 @@ XV.   ENTRY POINTS                (run_module, run_suite)
 #include <utility>      // unused here
 #include <vector>       // std::vector
 // djinterp
-#include "../../djinterp.hpp"                    // framework root
-#include "../../../c/modules/test/test_suite.h"  // dj_test_check_sink,
+#include "../../../cpp/djinterp.hpp"             // framework root
+#include "../c/test_suite.h"                     // dj_test_check_sink,
                                                  // the display width
 #include "./test_common.hpp"                     // DTestTypeId, test_status,
                                                  // skipped

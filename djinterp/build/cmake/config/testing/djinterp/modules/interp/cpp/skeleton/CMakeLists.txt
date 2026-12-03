@@ -15,8 +15,8 @@
 #     cmake -S . -B out && cmake --build out && ctest --test-dir out
 #
 #
-# path:      /build/cmake/config/testing/djinterp/cpp/modules/interp/skeleton/CMakeLists.txt
-# link(s):   /docs/djinterp/cpp/modules/interp/DESIGN.html
+# path:      /build/cmake/config/testing/djinterp/modules/interp/cpp/skeleton/CMakeLists.txt
+# link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
 #                                                            revised: 2026.11.25
 #*******************************************************************************
@@ -54,9 +54,9 @@ option(DJINTERP_INTERP_SKELETON_STRICT
        "Build with the ladder's diagnostics as errors, where there are any"
        ON)
 
-set(_parse "${_root}/src/djinterp/c/modules/parse")
-set(_interp "${_root}/src/djinterp/cpp/modules/interp")
-set(_tests "${_root}/tests/djinterp/cpp/modules/interp")
+set(_parse "${_root}/src/djinterp/modules/parse/c")
+set(_interp "${_root}/src/djinterp/modules/interp/cpp")
+set(_tests "${_root}/tests/djinterp/modules/interp/cpp")
 file(GLOB _core CONFIGURE_DEPENDS "${_parse}/expr/*.c")
 
 set(_gnu OFF)
@@ -75,7 +75,7 @@ add_library(djinterp_interp_skeleton_core STATIC
     "${_root}/src/djinterp/c/text/ostream_format.c"
     "${_root}/src/djinterp/c/memory/mem_source.c"
     "${_root}/src/djinterp/c/memory/mem_common.c"
-    "${_root}/src/djinterp/c/modules/test/test_suite.c")
+    "${_root}/src/djinterp/modules/test/c/test_suite.c")
 set_target_properties(djinterp_interp_skeleton_core PROPERTIES
     C_STANDARD          99
     C_STANDARD_REQUIRED ON

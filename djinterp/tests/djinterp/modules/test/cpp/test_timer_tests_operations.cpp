@@ -5,7 +5,7 @@
 * reset and reset_all, as the test timer's own.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/test_timer_tests_operations.cpp
+* path:      /tests/djinterp/modules/test/cpp/test_timer_tests_operations.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.26
 *                                                            revised: 2026.11.10

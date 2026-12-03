@@ -54,6 +54,6 @@ function(vparse_require_root _variable _path _witness _what)
 endfunction()
 
 vparse_require_root(DJINTERP_ROOT "${DJINTERP_ROOT}"
-                    "inc/djinterp/cpp/modules/parsegen/vparse/session.hpp"
+                    "inc/djinterp/modules/parsegen/cpp/vparse/session.hpp"
                     "djinterp's repository root, with vparse in it")
 

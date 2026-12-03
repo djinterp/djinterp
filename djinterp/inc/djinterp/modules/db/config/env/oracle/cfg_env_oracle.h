@@ -14,7 +14,7 @@
 *   requires: cfg_common.h (D_CFG_IS_BOOL, D_CFG_CUSTOM, user overrides)
 *
 *
-* path:      /inc/djinterp/config/env/db/oracle/cfg_env_oracle.h
+* path:      /inc/djinterp/modules/db/config/env/oracle/cfg_env_oracle.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.22
 *                                                            revised: 2026.11.01
@@ -41,7 +41,7 @@ TABLE OF CONTENTS
 // cfg_common.h, never the dconfig.h umbrella: it picks up user overrides
 // itself, and the umbrella, reached from here, re-entered env detection
 // before it had finished
-#include "../../../cfg_common.h"  // D_CFG_* helpers, user overrides
+#include "../../../../../config/cfg_common.h" // D_CFG_* helpers, user overrides
 
 
 //==============================================================================

@@ -2,7 +2,7 @@
 * djinterp [cpp][test]                 test_compress_options_tests_aggregate.cpp
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/compress/test_compress_options_tests_aggregate.cpp
+* path:      /tests/djinterp/modules/test/cpp/compress/test_compress_options_tests_aggregate.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
 *                                                            revised: 2026.09.21

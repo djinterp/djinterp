@@ -7,7 +7,7 @@
 * the length its whole parse does: the resumable scan's promise.
 *
 *
-* path:      /tests/djinterp/c/modules/net/http/http_tests_http1.c
+* path:      /tests/djinterp/modules/net/c/http/http_tests_http1.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.10.12
@@ -16,8 +16,8 @@
 // std
 #include <string.h>  // memcmp, memset, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/net/http/http1.h"  // the module
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/net/c/http/http1.h"  // the module
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 // dj_tests_http1_case

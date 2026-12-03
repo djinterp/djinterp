@@ -6,7 +6,7 @@
 * was recognized, each that fails noted on the test.
 *
 *
-* path:      /tests/djinterp/c/modules/parse/syntax/syntax_tests_fixtures.c
+* path:      /tests/djinterp/modules/parse/c/syntax/syntax_tests_fixtures.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
 *                                                            revised: 2026.11.23

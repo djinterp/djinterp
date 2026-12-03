@@ -11,16 +11,16 @@
 *
 *   Build (from the repo root), at any level from C++98:
 *     c++ -std=c++11 -Wall -Wextra -Werror -Wshadow -pedantic-errors -Iinc    \
-*         tests/djinterp/cpp/modules/math/t_functional_face.cpp                \
+*         tests/djinterp/modules/math/cpp/t_functional_face.cpp                \
 *         -o t_functional -lm
 *
 *
-* path:      /tests/djinterp/cpp/modules/math/t_functional_face.cpp
+* path:      /tests/djinterp/modules/math/cpp/t_functional_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
 *                                                            revised: 2026.11.22
 *******************************************************************************/
-#include "../../../../../inc/djinterp/cpp/modules/math/functional.hpp"  // the
+#include "../../../../../inc/djinterp/modules/math/cpp/functional.hpp"  // the
                                                               // tested header
 // std
 #include <cstdio>  // std::printf

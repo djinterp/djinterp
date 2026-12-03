@@ -44,7 +44,7 @@
 #include <djinterp/cpp/meta/memory_discipline.hpp>  // the module under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include <djinterp/cpp/modules/test/test_defaults.hpp>  // module_spec (spec)
+#include <djinterp/modules/test/cpp/test_defaults.hpp>  // module_spec (spec)
 #endif
 
 

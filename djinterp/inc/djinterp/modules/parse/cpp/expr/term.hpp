@@ -43,8 +43,8 @@
 *     2.  Comparison
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/expr/term.hpp
-* link(s):   /docs/djinterp/c/modules/parse/expr/expression_core_v2.html
+* path:      /inc/djinterp/modules/parse/cpp/expr/term.hpp
+* link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
 *                                                            revised: 2026.11.27
 *******************************************************************************/
@@ -68,10 +68,10 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "../../../../env/env.h"                       // D_ENV_LANG_*
-#include "../../../djinterp.hpp"                       // framework root
+#include "../../../../cpp/djinterp.hpp"                // framework root
 #include "../substrate.hpp"                            // NS_PARSE
-#include "../../../../c/modules/parse/expr/term.h"     // the C term
-#include "../../../../c/modules/parse/expr/fold.h"     // the digest
+#include "../../c/expr/term.h"                         // the C term
+#include "../../c/expr/fold.h"                         // the digest
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t,
                                                           // uint16_t, uint32_t

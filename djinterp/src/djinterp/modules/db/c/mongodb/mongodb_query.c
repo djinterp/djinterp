@@ -14,7 +14,7 @@
 * transaction, the session takes them where it is pinned.
 *
 *
-* path:      /src/djinterp/c/modules/db/mongodb/mongodb_query.c
+* path:      /src/djinterp/modules/db/c/mongodb/mongodb_query.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
 *                                                            revised: 2026.10.28
@@ -24,17 +24,17 @@
 // cfg_mongodb_common.h has env include mongoc.h; it precedes every include.
 #define D_INTERNAL_MONGODB_SOURCE 1
 
-#include "../../../../../../inc/djinterp/c/modules/db/mongodb/mongodb_query.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/db/c/mongodb/mongodb_query.h"  // corresponding header
 // std
 #include <stdarg.h>  // va_list, va_start, va_end
 #include <stddef.h>  // size_t, NULL
 #include <stdlib.h>  // free
 #include <string.h>  // strcmp
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/db/db_common.h"  // D_DB_*, dj_db_rows
-#include "../../../../../../inc/djinterp/c/modules/db/mongodb/mongodb_common.h"  // results
-#include "../../../../../../inc/djinterp/c/modules/db/mongodb/mongodb_document.h"  // counts
-#include "../../../../../../inc/djinterp/config/c/modules/db/mongodb/cfg_mongodb_common.h"  // D_INTERNAL_MONGODB
+#include "../../../../../../inc/djinterp/modules/db/c/db_common.h"  // D_DB_*, dj_db_rows
+#include "../../../../../../inc/djinterp/modules/db/c/mongodb/mongodb_common.h"  // results
+#include "../../../../../../inc/djinterp/modules/db/c/mongodb/mongodb_document.h"  // counts
+#include "../../../../../../inc/djinterp/modules/db/config/c/mongodb/cfg_mongodb_common.h"  // D_INTERNAL_MONGODB
 #include "../db_internal.h"       // the rows builder
 #include "./mongodb_internal.h"  // mongoc.h, the floor, the plumbing
 // re_std

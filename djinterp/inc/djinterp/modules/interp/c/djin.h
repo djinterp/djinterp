@@ -2,7 +2,7 @@
 * djinterp [c][interp]                                                    djin.h
 *
 *   Djins: the named, versioned units of djinterp a program can list,
-* describe, configure and run (docs/djinterp/cpp/modules/interp/DESIGN.html,
+* describe, configure and run (docs/djinterp/modules/interp/cpp/DESIGN.html,
 * section 6). A djin is a record of constant data - its name, version and summary, the
 * commands it registers, and its settings, which are its frame in the
 * program's option_env registry - so that a djin can be written in C or C++
@@ -42,7 +42,7 @@
 * core's 64-bit floor decides whether the set is built.
 *
 *
-* path:      /inc/djinterp/c/modules/interp/djin.h
+* path:      /inc/djinterp/modules/interp/c/djin.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
 *                                                            revised: 2026.11.21
@@ -74,10 +74,10 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../djinterp.h"                     // framework root
-#include "../../option/option_env.h"            // struct dj_option_env
-#include "../../option/option_env_registry.h"   // the program's registry
-#include "../../util/sink_common.h"             // struct dj_pack_sink
+#include "../../../c/djinterp.h"                // framework root
+#include "../../../c/option/option_env.h"       // struct dj_option_env
+#include "../../../c/option/option_env_registry.h" // the program's registry
+#include "../../../c/util/sink_common.h"        // struct dj_pack_sink
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64
 

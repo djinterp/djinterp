@@ -20,7 +20,7 @@
 * here.
 *
 *
-* path:      /inc/djinterp/cpp/modules/parsegen/vparse/session.hpp
+* path:      /inc/djinterp/modules/parsegen/cpp/vparse/session.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
 *                                                            revised: 2026.10.15
@@ -38,7 +38,7 @@
 #include <cstddef>  // std::size_t
 #include <string>   // std::string
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
+#include "../../../../cpp/djinterp.hpp" // framework root
 #include "./peg.hpp"           // peg::program
 
 

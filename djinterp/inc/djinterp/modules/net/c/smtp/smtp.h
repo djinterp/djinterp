@@ -7,7 +7,7 @@
 * individual headers instead to take less.
 *
 *
-* path:      /inc/djinterp/c/modules/net/smtp/smtp.h
+* path:      /inc/djinterp/modules/net/c/smtp/smtp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.13
@@ -17,8 +17,8 @@
 #define DJINTERP_C_NET_SMTP_SMTP_H 1
 
 // djinterp
-#include "../../../djinterp.h"             // framework root
-#include "../../../../env/net/smtp/env_smtp.h"  // D_ENV_SMTP_* detection
+#include "../../../../c/djinterp.h"        // framework root
+#include "../../env/smtp/env_smtp.h"            // D_ENV_SMTP_* detection
 #include "./smtp_common.h"                // protocol vocabulary
 #include "./smtp_reader.h"                // the line reader
 #include "./smtp_client.h"                // client sessions

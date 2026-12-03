@@ -16,7 +16,7 @@
 * (3.25.0) and DROP COLUMN (3.35.0).
 *
 *
-* path:      /inc/djinterp/c/modules/db/sqlite/sqlite_schema.h
+* path:      /inc/djinterp/modules/db/c/sqlite/sqlite_schema.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.23
@@ -66,7 +66,7 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../djinterp.h"   // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "../db_common.h"     // dj_db_column, the lists, D_DB_IF_*
 #include "./sqlite_common.h"  // sqlite3, the layer's results
 // re_std

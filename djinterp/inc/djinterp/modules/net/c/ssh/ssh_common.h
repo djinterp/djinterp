@@ -7,7 +7,7 @@
 * session runs over; and the port SSH is served on by default.
 *
 *
-* path:      /inc/djinterp/c/modules/net/ssh/ssh_common.h
+* path:      /inc/djinterp/modules/net/c/ssh/ssh_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.12
@@ -35,8 +35,8 @@ TABLE OF CONTENTS
 #define DJINTERP_C_NET_SSH_SSH_COMMON_H 1
 
 // djinterp
-#include "../../../djinterp.h"              // framework root
-#include "../../../../config/c/modules/net/ssh/cfg_ssh.h"  // D_INTERNAL_SSH_*
+#include "../../../../c/djinterp.h"         // framework root
+#include "../../config/c/ssh/cfg_ssh.h"                    // D_INTERNAL_SSH_*
 #include "../net_common.h"                 // dj_net_error
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uintptr_t

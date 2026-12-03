@@ -18,7 +18,7 @@
 *   requires: cfg_common.h (D_CFG_IS_BOOL, user overrides, testing preset)
 *
 *
-* path:      /inc/djinterp/config/env/db/dynamodb/cfg_env_dynamodb.h
+* path:      /inc/djinterp/modules/db/config/env/dynamodb/cfg_env_dynamodb.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
 *                                                            revised: 2026.10.04
@@ -47,7 +47,7 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_ENV_DB_DYNAMODB_CFG_ENV_DYNAMODB_H 1
 
 // djinterp
-#include "../../../cfg_common.h"  // D_CFG_IS_BOOL, overrides, testing preset
+#include "../../../../../config/cfg_common.h" // D_CFG_IS_BOOL, overrides, testing preset
 
 
 //==============================================================================

@@ -3,7 +3,7 @@
 *
 * djinterp MySQL-family common connection module:
 *   The connection MariaDB and Oracle's MySQL share, mysql_common_connection,
-* over the MariaDB layer's C++ face (c/modules/db/mariadb/mariadb_face.hpp),
+* over the MariaDB layer's C++ face (modules/db/c/mariadb/mariadb_face.hpp),
 * whose connection it holds: the layer serves both servers through either
 * client, MariaDB Connector/C or libmysqlclient. Every operation is the layer's,
 * and core/db adds exceptions, result sets that outlive their query, and
@@ -27,7 +27,7 @@
 * concepts.
 *
 *
-* path:      /inc/djinterp/cpp/modules/db/mysql/mysql_common.hpp
+* path:      /inc/djinterp/modules/db/cpp/mysql/mysql_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
 *                                                            revised: 2026.10.27
@@ -123,11 +123,11 @@ TABLE OF CONTENTS
 #include <utility>  // std::pair
 #include <vector>   // std::vector
 // djinterp
-#include "../../../djinterp.hpp"                   // framework root
+#include "../../../../cpp/djinterp.hpp"            // framework root
 #include "../mariadb/mariadb_face.hpp"  // face::mariadb, the layer
-#include "../../../../config/c/modules/db/mariadb/cfg_mariadb_common.h"  // the charset
-#include "../../../../env/db/mysql/env_mysql_common.h"  // D_ENV_MYSQL_*
-#include "../../../meta/type_utility.hpp"             // clean_t
+#include "../../config/c/mariadb/cfg_mariadb_common.h"                   // the charset
+#include "../../env/mysql/env_mysql_common.h"           // D_ENV_MYSQL_*
+#include "../../../../cpp/meta/type_utility.hpp"      // clean_t
 #include "../database_connection.hpp"              // database_connection
 #include "../database_statement.hpp"               // prepared_statement,
                                                    // failure_kind

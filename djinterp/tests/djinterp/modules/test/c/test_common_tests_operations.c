@@ -7,7 +7,7 @@
 * "failed".
 *
 *
-* path:      /tests/djinterp/c/modules/test/test_common_tests_operations.c
+* path:      /tests/djinterp/modules/test/c/test_common_tests_operations.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.06
 *                                                            revised: 2026.11.08

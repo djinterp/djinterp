@@ -23,7 +23,7 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_TESTS_C_TEXT_SYMBOL_ASCII_TESTS_H
 #define DJINTERP_TESTS_C_TEXT_SYMBOL_ASCII_TESTS_H 1
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // D_TEST_*
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 // tested
 #include "../../../../../inc/djinterp/c/text/symbol/ascii.h"  // d_ascii_*
 D_EXTERN_C_BEGIN

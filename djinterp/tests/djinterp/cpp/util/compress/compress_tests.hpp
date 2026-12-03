@@ -56,7 +56,7 @@
 // djinterp
 #include "../../../../../inc/djinterp/cpp/util/compress/compress.hpp"
                                         // the facade under test
-#include "djinterp/cpp/modules/test/compress/test_compress.hpp"
+#include "djinterp/modules/test/cpp/compress/test_compress.hpp"
                                         // shared compression-testing helpers
 
 

@@ -1,9 +1,9 @@
 #*******************************************************************************
 # djinterp [parse]                                                CMakeLists.txt
 #
-# Test leaf for the JSON reader and its tree (c/modules/parse/json/).
+# Test leaf for the JSON reader and its tree (modules/parse/c/json/).
 #   Builds the suite in DTest 2.0's C face: the runner in this directory, the
-# section translation units of tests/djinterp/c/modules/parse/json/
+# section translation units of tests/djinterp/modules/parse/c/json/
 # (json_tests_*.c), the reader's units and the three parse units they stand
 # on, and DTest's C face, in testing mode, once per C level from the C floor
 # (C99) up, and runs each as a test. The runner returns 0 only when every
@@ -29,7 +29,7 @@
 #                                         them
 #
 #
-# path:      /build/cmake/config/testing/djinterp/c/modules/parse/json/CMakeLists.txt
+# path:      /build/cmake/config/testing/djinterp/modules/parse/c/json/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
 #                                                            revised: 2026.12.01
@@ -71,8 +71,8 @@ option(DJINTERP_PARSE_JSON_STRICT
        "Build with the ladder's diagnostics as errors, where there are any"
        ON)
 
-set(_parse "${_root}/src/djinterp/c/modules/parse")
-set(_tests "${_root}/tests/djinterp/c/modules/parse/json")
+set(_parse "${_root}/src/djinterp/modules/parse/c")
+set(_tests "${_root}/tests/djinterp/modules/parse/c/json")
 file(GLOB _json CONFIGURE_DEPENDS "${_parse}/json/*.c")
 file(GLOB _sections CONFIGURE_DEPENDS "${_tests}/json_tests_*.c")
 # DTest's C face: the framework's library, linked below, where the enclosing
@@ -80,7 +80,7 @@ file(GLOB _sections CONFIGURE_DEPENDS "${_tests}/json_tests_*.c")
 if(TARGET djinterp_c_test)
     set(_dtest "")
 else()
-    set(_dtest "${_root}/src/djinterp/c/modules/test/test_suite.c")
+    set(_dtest "${_root}/src/djinterp/modules/test/c/test_suite.c")
 endif()
 
 # the samples, each an array of its bytes and a NUL, and its size; the unit

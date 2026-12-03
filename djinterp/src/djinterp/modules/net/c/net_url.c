@@ -11,17 +11,17 @@
 * empty ones included.
 *
 *
-* path:      /src/djinterp/c/modules/net/net_url.c
+* path:      /src/djinterp/modules/net/c/net_url.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.10.12
 *******************************************************************************/
-#include "../../../../../inc/djinterp/c/modules/net/net_url.h"  // corresponding header
+#include "../../../../../inc/djinterp/modules/net/c/net_url.h"  // corresponding header
 // std
 #include <string.h>  // memcmp, memset, strchr
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/net/net_common.h"  // d_net_ascii_is_*
-#include "../../../../../inc/djinterp/c/modules/net/codec/codec_hex.h"    // d_net_hex_is_digit
+#include "../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_is_*
+#include "../../../../../inc/djinterp/modules/net/c/codec/codec_hex.h"    // d_net_hex_is_digit
 #include "./net_url_internal.h"                           // shared helpers
 
 

@@ -14,7 +14,7 @@
 * and nothing else.
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/substrate.hpp
+* path:      /inc/djinterp/modules/parse/cpp/substrate.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
 *                                                            revised: 2026.09.21
@@ -24,7 +24,7 @@
 #define DJINTERP_PARSE_SUBSTRATE_HPP 1
 
 // djinterp
-#include "../../djinterp.hpp"  // framework root
+#include "../../../cpp/djinterp.hpp" // framework root
 
 
 // D_KEYWORD_PARSE

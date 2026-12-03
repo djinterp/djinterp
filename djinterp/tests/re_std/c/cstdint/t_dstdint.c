@@ -39,7 +39,7 @@
 *           tests/re_std/c/cstdint/t_dstdint.c
 *   ci/check_dstdint.sh runs the whole matrix.
 *   Built with -DT_DSTDINT_DTEST and DTest's C face
-* (src/djinterp/c/modules/test/test_suite.c), as the leaf
+* (src/djinterp/modules/test/c/test_suite.c), as the leaf
 * build/cmake/config/testing/re_std/c/cstdint builds it, the harness is a
 * DTest suite: the same checks, recorded in the suite and reported in its
 * table, with the build's profile as the module's note.
@@ -66,7 +66,7 @@
 // the header under test, so the header is read as a standalone build reads it
 #if ( (defined(T_DSTDINT_DTEST)) &&                                           \
       (!defined(T_DSTDINT_FREESTANDING)) )
-    #include "../../../../inc/djinterp/c/modules/test/test_suite.h"  // C face
+    #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // C face
 #endif
 
 

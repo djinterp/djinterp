@@ -14,7 +14,7 @@
 * code.
 *
 *
-* path:      /src/djinterp/c/modules/db/mongodb/mongodb_transaction.c
+* path:      /src/djinterp/modules/db/c/mongodb/mongodb_transaction.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
 *                                                            revised: 2026.10.28
@@ -24,14 +24,14 @@
 // cfg_mongodb_common.h has env include mongoc.h; it precedes every include.
 #define D_INTERNAL_MONGODB_SOURCE 1
 
-#include "../../../../../../inc/djinterp/c/modules/db/mongodb/mongodb_transaction.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/db/c/mongodb/mongodb_transaction.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL
 #include <string.h>  // memset, strcmp
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/db/db_common.h"  // D_DB_*
-#include "../../../../../../inc/djinterp/c/modules/db/mongodb/mongodb_common.h"  // results
-#include "../../../../../../inc/djinterp/config/c/modules/db/mongodb/cfg_mongodb_common.h"  // D_INTERNAL_MONGODB
+#include "../../../../../../inc/djinterp/modules/db/c/db_common.h"  // D_DB_*
+#include "../../../../../../inc/djinterp/modules/db/c/mongodb/mongodb_common.h"  // results
+#include "../../../../../../inc/djinterp/modules/db/config/c/mongodb/cfg_mongodb_common.h"  // D_INTERNAL_MONGODB
 #include "./mongodb_internal.h"  // mongoc.h, the floor, the plumbing
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t

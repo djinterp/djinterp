@@ -39,7 +39,7 @@
 *   Requires C++17 or later.
 *
 *
-* path:      /inc/djinterp/cpp/modules/db/dynamodb/dynamodb_table.hpp
+* path:      /inc/djinterp/modules/db/cpp/dynamodb/dynamodb_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
 *                                                            revised: 2026.10.02
@@ -65,7 +65,7 @@
 #include <variant>
 #include <vector>
 // djinterp
-#include "../../../djinterp.hpp"
+#include "../../../../cpp/djinterp.hpp"
 #include "../database.hpp"
 #include "./dynamodb.hpp"
 

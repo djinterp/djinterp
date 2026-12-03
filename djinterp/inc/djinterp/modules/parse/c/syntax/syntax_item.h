@@ -29,7 +29,7 @@
 * functions are always there.
 *
 *
-* path:      /inc/djinterp/c/modules/parse/syntax/syntax_item.h
+* path:      /inc/djinterp/modules/parse/c/syntax/syntax_item.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
 *                                                            revised: 2026.11.23
@@ -62,7 +62,7 @@ TABLE OF CONTENTS
 #include <stddef.h>   // size_t
 
 // djinterp
-#include "../../../../config/c/modules/parse/cfg_parse.h"  // D_INTERNAL_PARSE_HEAP
+#include "../../config/c/cfg_parse.h"                      // D_INTERNAL_PARSE_HEAP
 #include "../lex/lex_token.h"   // dj_token
 #include "./syntax_group.h"     // dj_syntax_groups
 // re_std

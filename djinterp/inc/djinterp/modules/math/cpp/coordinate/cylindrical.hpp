@@ -51,7 +51,7 @@
 * C++14.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/coordinate/cylindrical.hpp
+* path:      /inc/djinterp/modules/math/cpp/coordinate/cylindrical.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.06
 *                                                            revised: 2026.11.24
@@ -73,8 +73,8 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>                                // std::size_t
 // djinterp
-#include "../../../djinterp.hpp"                  // framework root
-#include "../../../../c/modules/math/coord.h"     // the C core: d_coord_*
+#include "../../../../cpp/djinterp.hpp"           // framework root
+#include "../../c/coord.h"                        // the C core: d_coord_*
 #include "../linear_algebra/vector.hpp"           // linalg::vector
 
 

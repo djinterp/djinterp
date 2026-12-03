@@ -63,7 +63,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/output/test_layout.hpp
+* path:      /inc/djinterp/modules/test/cpp/output/test_layout.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
 *                                                            revised: 2026.10.03
@@ -101,11 +101,11 @@ TABLE OF CONTENTS
 #include <utility>  // std::pair
 #include <vector>   // std::vector
 // djinterp
-#include "../../../djinterp.hpp"                      // framework root
-#include "../../../util/document/report_dialect.hpp"  // DReportOp, the
+#include "../../../../cpp/djinterp.hpp"               // framework root
+#include "../../../../cpp/util/document/report_dialect.hpp" // DReportOp, the
                                                       // combinator surface,
                                                       // make_report_signature
-#include "../../../util/document/layout/layout_interpret.hpp"  // renumber, outline, emit, DContentResolver
+#include "../../../../cpp/util/document/layout/layout_interpret.hpp" // renumber, outline, emit, DContentResolver
 #include "./test_report_content.hpp"                  // resolve_report_content
                                                       // + keys
 #include "./test_report.hpp"                          // test_report + the model

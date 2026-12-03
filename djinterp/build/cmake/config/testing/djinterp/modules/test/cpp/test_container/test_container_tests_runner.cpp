@@ -32,7 +32,7 @@
 * another emit target, change document / output_file the documented way; no
 * other change is needed.
 *
-* path:      /build/cmake/config/testing/djinterp/cpp/modules/test/test_container/test_container_tests_runner.cpp
+* path:      /build/cmake/config/testing/djinterp/modules/test/cpp/test_container/test_container_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                       created: 2026.07.06
 ******************************************************************************/

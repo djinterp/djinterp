@@ -18,20 +18,20 @@
 *   Build: CMake's c_postgres_sizes_tests, or scripts/ci/check_db_postgres.sh,
 * which runs it at every C standard. By hand, from the repo root: this file
 * and its runner, postgres_sizes_tests_runner.c in the CMake leaf
-* (build/cmake/config/testing/djinterp/c/modules/db/postgres/), with DTest's C
-* face (src/djinterp/c/modules/test/test_suite.c), db_*.c and the layer's
+* (build/cmake/config/testing/djinterp/modules/db/c/postgres/), with DTest's C
+* face (src/djinterp/modules/test/c/test_suite.c), db_*.c and the layer's
 * sources but postgres_connection.c, which this file includes, and -Iinc
-* -Itests/djinterp/c/modules/db/postgres, against libpq.
+* -Itests/djinterp/modules/db/c/postgres, against libpq.
 *
 *
-* path:      /tests/djinterp/c/modules/db/postgres/postgres_sizes_tests.c
+* path:      /tests/djinterp/modules/db/c/postgres/postgres_sizes_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
 *                                                            revised: 2026.11.10
 *******************************************************************************/
 // the unit first, whole: it defines D_INTERNAL_POSTGRES_SOURCE before any
 // include, as the layer's own sources must
-#include "../../../../../../src/djinterp/c/modules/db/postgres/postgres_connection.c"  // under test
+#include "../../../../../../src/djinterp/modules/db/c/postgres/postgres_connection.c"  // under test
 #include "./postgres_sizes_tests.h"  // corresponding header
 // std
 #include <string.h>  // memset
@@ -174,7 +174,7 @@ void d_tests_postgres_sizes(
 
     (void)d_test_suite_module(_suite, "postgres_sizes");
     (void)d_test_suite_describe(_suite,
-                                "c/modules/db/postgres: sizes that would wrap");
+                                "modules/db/c/postgres: sizes that would wrap");
     (void)d_test_suite_block(_suite, "postgres_connection");
     d_tests_postgres_sizes_fits(_suite);
 

@@ -7,7 +7,7 @@
 * configures options and hands event_spec() to run_module - all templating
 * lives in test_defaults.hpp.
 *
-* path:      /build/cmake/config/testing/djinterp/cpp/modules/test/test_event/test_event_tests_runner.cpp
+* path:      /build/cmake/config/testing/djinterp/modules/test/cpp/test_event/test_event_tests_runner.cpp
 * author(s): Samuel 'teer' Neal-Blim
 ******************************************************************************/
 

@@ -17,7 +17,7 @@
 *     - Prose values:        <descriptive text>
 *
 *
-* path:      /inc/djinterp/c/modules/parse/parsers/abnf/parse_abnf.h
+* path:      /inc/djinterp/modules/parse/c/parsers/abnf/parse_abnf.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.09
 *                                                            revised: 2026.09.20

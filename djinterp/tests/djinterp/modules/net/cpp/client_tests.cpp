@@ -9,7 +9,7 @@
 * concept from C++20. Link net_common.c, tcp.c and dmutex.c.
 *
 *
-* path:      /tests/djinterp/cpp/modules/net/client_tests.cpp
+* path:      /tests/djinterp/modules/net/cpp/client_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
 *                                                            revised: 2026.11.04
@@ -20,7 +20,7 @@
 #include <cstdio>   // std::printf
 #include <ctime>    // std::time
 // djinterp
-#include "../../../../../inc/djinterp/cpp/modules/net/tcp/tcp.hpp"  // tcp_connector, acceptor
+#include "../../../../../inc/djinterp/modules/net/cpp/tcp/tcp.hpp"  // tcp_connector, acceptor
 
 
 NS_DJINTERP

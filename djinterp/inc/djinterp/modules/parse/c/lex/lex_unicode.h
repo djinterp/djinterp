@@ -16,7 +16,7 @@
 * names the release they came from.
 *
 *
-* path:      /inc/djinterp/c/modules/parse/lex/lex_unicode.h
+* path:      /inc/djinterp/modules/parse/c/lex/lex_unicode.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
 *                                                            revised: 2026.10.02

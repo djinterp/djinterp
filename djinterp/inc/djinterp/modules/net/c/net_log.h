@@ -26,7 +26,7 @@
 * templates are built.
 *
 *
-* path:      /inc/djinterp/c/modules/net/net_log.h
+* path:      /inc/djinterp/modules/net/c/net_log.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
 *                                                            revised: 2026.11.19
@@ -45,8 +45,8 @@ TABLE OF CONTENTS
 #define DJINTERP_C_NET_LOG_H 1
 
 // djinterp
-#include "../../djinterp.h"   // framework root
-#include "../../log/log.h"    // the table's kit
+#include "../../../c/djinterp.h" // framework root
+#include "../../../c/log/log.h" // the table's kit
 #include "net_common.h"       // the table
 
 

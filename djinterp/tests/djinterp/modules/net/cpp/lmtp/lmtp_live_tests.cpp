@@ -14,7 +14,7 @@
 *   C++98 and later. Link what lmtp_tests.cpp links.
 *
 *
-* path:      /tests/djinterp/cpp/modules/net/lmtp/lmtp_live_tests.cpp
+* path:      /tests/djinterp/modules/net/cpp/lmtp/lmtp_live_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.27
 *                                                            revised: 2026.11.27

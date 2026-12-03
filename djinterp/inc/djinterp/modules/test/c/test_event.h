@@ -146,12 +146,12 @@
 * CONFIGURATION
 * -------------
 *   Set before dconfig.h is included, or with -D; each defaults in
-* config/c/modules/test/cfg_test_event.h: D_CFG_TEST_EVENT_ID_TYPE,
+* modules/test/config/c/cfg_test_event.h: D_CFG_TEST_EVENT_ID_TYPE,
 * D_CFG_TEST_EVENT_MAX_LISTENERS, D_CFG_TEST_EVENT_STABLE_ORDER,
 * D_CFG_TEST_EVENT_VALIDATE_PAYLOAD.
 *
 *
-* path:      /inc/djinterp/c/modules/test/test_event.h
+* path:      /inc/djinterp/modules/test/c/test_event.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.31
 *                                                            revised: 2026.11.17
@@ -186,8 +186,8 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t, offsetof
 #include <stdint.h>  // int32_t
 // djinterp
-#include "../../djinterp.h"               // framework root
-#include "../../../config/c/modules/test/cfg_test_event.h"  // D_CFG_TEST_EVENT_*
+#include "../../../c/djinterp.h"          // framework root
+#include "../config/c/cfg_test_event.h"                     // D_CFG_TEST_EVENT_*
 #include "test_common.h"                  // dj_test_status, is_valid
 #include "test_event_names.h"             // D_TEST_EVENT_NAME_*
 

@@ -19,7 +19,7 @@
 * math::value, value.hpp; complex numbers and quaternions: math::complex<T>,
 * complex.hpp, and math::quaternion<T>, quaternion.hpp; vectors, matrices and
 * their algebra: linalg::vector, linalg::matrix and linalg::dynamic_matrix,
-* linear_algebra/linalg.hpp; and the C core under them all, c/modules/math/
+* linear_algebra/linalg.hpp; and the C core under them all, modules/math/c/
 * (README.html, section 1).
 *
 * DIRECTORY MAP:
@@ -73,7 +73,7 @@
 * says.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/math.hpp
+* path:      /inc/djinterp/modules/math/cpp/math.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.04.24
 *                                                            revised: 2026.11.28

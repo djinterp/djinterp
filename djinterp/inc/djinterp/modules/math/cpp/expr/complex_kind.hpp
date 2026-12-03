@@ -99,7 +99,7 @@
 * is empty below it.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/expr/complex_kind.hpp
+* path:      /inc/djinterp/modules/math/cpp/expr/complex_kind.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.31
 *                                                            revised: 2026.11.29
@@ -148,7 +148,7 @@ TABLE OF CONTENTS
 #define DJINTERP_MATH_EXPR_COMPLEX_KIND_HPP 1
 
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
+#include "../../../../cpp/djinterp.hpp" // framework root
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -162,8 +162,8 @@ TABLE OF CONTENTS
 #include <sstream>    // std::ostringstream
 #include <string>     // std::string
 // djinterp
-#include "../../../../c/modules/math/complex_number.h"   // struct dj_complex_*, ours of abs and arg
-#include "../../../../c/modules/math/value.h"  // dj_math_boxed_kind, holders
+#include "../../c/complex_number.h"                      // struct dj_complex_*, ours of abs and arg
+#include "../../c/value.h"                     // dj_math_boxed_kind, holders
 #include "../complex.hpp"                      // math::complex<T>, complex_number.h's face
 #include "../math_common.hpp"                  // NS_MATH
 #include "../value.hpp"                        // value, value_root_of

@@ -89,15 +89,15 @@ if(NOT VPARSE_BUILD_DJINTERP_TESTS)
 endif()
 
 set(_dj_testing "${DJINTERP_ROOT}/build/cmake/config/testing/djinterp")
-set(_dj_leaf    "${_dj_testing}/c/modules/parsegen/foundation")
-set(_dj_args    "${_dj_testing}/c/modules/parse/cli/arg_parser")
+set(_dj_leaf    "${_dj_testing}/modules/parsegen/c/foundation")
+set(_dj_args    "${_dj_testing}/modules/parse/c/cli/arg_parser")
 
 # The leaves this build adds are the ones that came with the suites'
 # down-port: each stands on plain CMake, and the foundation's carries the
 # counts file both it and its script read.
 if( (NOT EXISTS "${_dj_leaf}/expected_sections.txt")  OR
     (NOT EXISTS "${_dj_leaf}/CMakeLists.txt")         OR
-    (NOT EXISTS "${DJINTERP_ROOT}/build/cmake/config/testing/djinterp/cpp/modules/parsegen/vparse/CMakeLists.txt") )
+    (NOT EXISTS "${DJINTERP_ROOT}/build/cmake/config/testing/djinterp/modules/parsegen/cpp/vparse/CMakeLists.txt") )
     message(FATAL_ERROR
         "djinterp's test leaves were not found under:\n    ${_dj_leaf}\n"
         "They came with the parse/parsegen suites. Restore them, or "
@@ -122,9 +122,9 @@ endif()
 
 set(CMAKE_FOLDER "djinterp/tests")
 
-add_subdirectory("${DJINTERP_ROOT}/build/cmake/config/testing/djinterp/c/modules/parsegen/foundation"
+add_subdirectory("${DJINTERP_ROOT}/build/cmake/config/testing/djinterp/modules/parsegen/c/foundation"
                  "${CMAKE_BINARY_DIR}/_tests/djinterp/foundation")
-add_subdirectory("${DJINTERP_ROOT}/build/cmake/config/testing/djinterp/cpp/modules/parsegen/vparse"
+add_subdirectory("${DJINTERP_ROOT}/build/cmake/config/testing/djinterp/modules/parsegen/cpp/vparse"
                  "${CMAKE_BINARY_DIR}/_tests/djinterp/vparse")
 
 # The argument parser's leaf, where the programs are built: they read their

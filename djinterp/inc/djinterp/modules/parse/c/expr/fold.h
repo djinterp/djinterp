@@ -31,8 +31,8 @@
 *   None: both run on the caller's storage, at every level.
 *
 *
-* path:      /inc/djinterp/c/modules/parse/expr/fold.h
-* link(s):   /docs/djinterp/c/modules/parse/expr/expression_core_v2.html
+* path:      /inc/djinterp/modules/parse/c/expr/fold.h
+* link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
 *                                                            revised: 2026.11.27
 *******************************************************************************/
@@ -62,7 +62,7 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../djinterp.h"  // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "./term.h"             // dj_parse_expr_term
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t

@@ -45,7 +45,7 @@
 * -mfpmath=sse (math_common.h's D_MATH_DBL_EVAL_WIDE).
 *
 *
-* path:      /inc/djinterp/c/modules/math/vector.h
+* path:      /inc/djinterp/modules/math/c/vector.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
 *                                                            revised: 2026.11.28

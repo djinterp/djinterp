@@ -5,7 +5,7 @@
 * timer, elapsed_ms().
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/test_timer_tests_reports.cpp
+* path:      /tests/djinterp/modules/test/cpp/test_timer_tests_reports.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
 *                                                            revised: 2026.11.10

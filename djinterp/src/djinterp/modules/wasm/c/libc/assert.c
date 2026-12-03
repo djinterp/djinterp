@@ -4,7 +4,7 @@
 * A failed assert: what failed, and where, said to the host before the trap.
 *
 *
-* path:      /src/djinterp/c/modules/wasm/libc/assert.c
+* path:      /src/djinterp/modules/wasm/c/libc/assert.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
 *                                                            revised: 2026.11.18

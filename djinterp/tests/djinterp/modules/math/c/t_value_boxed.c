@@ -46,10 +46,10 @@
 *
 *   Build (from the repo root), at any language level from C99:
 *     cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic-errors -Iinc             \
-*        tests/djinterp/c/modules/math/t_value_boxed.c -o t_value_boxed -lm
+*        tests/djinterp/modules/math/c/t_value_boxed.c -o t_value_boxed -lm
 *
 *
-* path:      /tests/djinterp/c/modules/math/t_value_boxed.c
+* path:      /tests/djinterp/modules/math/c/t_value_boxed.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
 *                                                            revised: 2026.11.07
@@ -61,7 +61,7 @@
 #include <stdlib.h>  // malloc, free
 #include <string.h>  // memcpy, strcmp, strlen
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/math/value.h"  // unit under test
+#include "../../../../../inc/djinterp/modules/math/c/value.h"  // unit under test
 // tests
 #include "./math_tests_exact.h"  // the exact reference
 

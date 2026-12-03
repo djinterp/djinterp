@@ -6,7 +6,7 @@
 * arguments whole.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/test_suite_tests_checks.cpp
+* path:      /tests/djinterp/modules/test/cpp/test_suite_tests_checks.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.15
 *                                                            revised: 2026.11.15

@@ -19,7 +19,7 @@
 *   Requires: c/djinterp.h (qualifier kit).
 *
 *
-* path:      /inc/djinterp/c/modules/parse/charset.h
+* path:      /inc/djinterp/modules/parse/c/charset.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
 *                                                            revised: 2026.10.02
@@ -50,7 +50,7 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>            // size_t
 // djinterp
-#include "../../djinterp.h"  // framework root
+#include "../../../c/djinterp.h" // framework root
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t
 

@@ -7,13 +7,13 @@
 * labelled needs-server (lmtp_tests_live.c).
 *
 *
-* path:      /tests/djinterp/c/modules/net/lmtp/lmtp_tests.c
+* path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
 *                                                            revised: 2026.11.27
 *******************************************************************************/
 #include "./lmtp_tests.h"  // the suite
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t

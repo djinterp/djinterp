@@ -23,7 +23,7 @@
 *   None.
 *
 *
-* path:      /inc/djinterp/c/modules/wasm/libc/errno.h
+* path:      /inc/djinterp/modules/wasm/c/libc/errno.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
 *                                                            revised: 2026.11.30

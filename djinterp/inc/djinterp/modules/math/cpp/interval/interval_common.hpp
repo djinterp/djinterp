@@ -48,7 +48,7 @@
 * as the C core's kernels are.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/interval/interval_common.hpp
+* path:      /inc/djinterp/modules/math/cpp/interval/interval_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
 *                                                            revised: 2026.11.28
@@ -92,8 +92,8 @@ TABLE OF CONTENTS
 #include <iterator>  // std::forward_iterator_tag
 #include <string>    // std::string
 // djinterp
-#include "../../../djinterp.hpp"         // framework root
-#include "../../../../c/modules/math/interval_float.h"  // the C core: dj_interval_imax,
+#include "../../../../cpp/djinterp.hpp"  // framework root
+#include "../../c/interval_float.h"                     // the C core: dj_interval_imax,
 #if (defined(__cplusplus))
     #include "../../../../../re_std/cpp/cfloat/cfloat.hpp"
 #endif

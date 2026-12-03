@@ -5,7 +5,7 @@
 * grammar with back-patched cross-references.
 *
 *
-* path:      /tests/djinterp/cpp/modules/parsegen/vparse/vparse_tests_generate.cpp
+* path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_generate.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
 *                                                            revised: 2026.10.04

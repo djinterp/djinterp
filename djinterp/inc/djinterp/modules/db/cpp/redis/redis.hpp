@@ -44,7 +44,7 @@
 * detection now lives with the connection. Concepts gated on concept support.
 *
 *
-* path:      /inc/djinterp/cpp/modules/db/redis/redis.hpp
+* path:      /inc/djinterp/modules/db/cpp/redis/redis.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.27
 *                                                            revised: 2026.10.02
@@ -66,9 +66,9 @@
 #include <string>
 #include <vector>
 // djinterp
-#include "../../../djinterp.hpp"
-#include "../../../meta/type_utility.hpp"  // clean_t, self
-#include "../../../../env/db/redis/env_redis.h"
+#include "../../../../cpp/djinterp.hpp"
+#include "../../../../cpp/meta/type_utility.hpp" // clean_t, self
+#include "../../env/redis/env_redis.h"
 #include "../database_connection.hpp"
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,

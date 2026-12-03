@@ -38,7 +38,7 @@
 *   Compiles from C++17; below it this file is empty.
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/parsers/cpp/cross_ref.hpp
+* path:      /inc/djinterp/modules/parse/cpp/parsers/cpp/cross_ref.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.18
 *                                                            revised: 2026.11.27
@@ -59,8 +59,8 @@
 #include <unordered_map>
 #include <vector>
 // djinterp
-#include "../../../../djinterp.hpp"
-#include "../../../../container/arena/arena.hpp"  // node_id
+#include "../../../../../cpp/djinterp.hpp"
+#include "../../../../../cpp/container/arena/arena.hpp" // node_id
 // re_std
 #include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t, uint64_t
 

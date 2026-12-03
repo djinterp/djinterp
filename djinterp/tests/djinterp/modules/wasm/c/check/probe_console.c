@@ -10,7 +10,7 @@
 * length.
 *
 *
-* path:      /tests/djinterp/c/modules/wasm/check/probe_console.c
+* path:      /tests/djinterp/modules/wasm/c/check/probe_console.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
 *                                                            revised: 2026.11.18
@@ -19,8 +19,8 @@
 #include <stddef.h>  // size_t, NULL
 #include <stdio.h>   // snprintf
 #include <string.h>  // memcpy
-#include <djinterp/c/modules/wasm/host.h>  // d_wasm_getenv
-#include <djinterp/c/modules/wasm/wasm.h>  // the console
+#include <djinterp/modules/wasm/c/host.h>  // d_wasm_getenv
+#include <djinterp/modules/wasm/c/wasm.h>  // the console
 
 
 struct dj_probe_console

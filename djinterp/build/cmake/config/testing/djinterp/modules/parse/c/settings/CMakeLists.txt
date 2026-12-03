@@ -1,9 +1,9 @@
 #*******************************************************************************
 # djinterp [parse]                                                CMakeLists.txt
 #
-# Test leaf for parse's settings group (c/modules/parse/settings.h).
+# Test leaf for parse's settings group (modules/parse/c/settings.h).
 #   Builds the suite in DTest 2.0's C face: the runner in this directory, the
-# section translation units of tests/djinterp/c/modules/parse/settings/
+# section translation units of tests/djinterp/modules/parse/c/settings/
 # (settings_tests_*.c), settings.c, expression core v2 and the two parse
 # units it stands on, the option environment it registers in, and DTest's C face, in testing mode, once per C level from the C
 # floor (C99) up, and runs each as a test. The runner returns 0 only when
@@ -26,7 +26,7 @@
 #                                             them
 #
 #
-# path:      /build/cmake/config/testing/djinterp/c/modules/parse/settings/CMakeLists.txt
+# path:      /build/cmake/config/testing/djinterp/modules/parse/c/settings/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
 #                                                            revised: 2026.12.01
@@ -68,9 +68,9 @@ option(DJINTERP_PARSE_SETTINGS_STRICT
        "Build with the ladder's diagnostics as errors, where there are any"
        ON)
 
-set(_parse  "${_root}/src/djinterp/c/modules/parse")
+set(_parse  "${_root}/src/djinterp/modules/parse/c")
 set(_option "${_root}/src/djinterp/c/option")
-set(_tests  "${_root}/tests/djinterp/c/modules/parse/settings")
+set(_tests  "${_root}/tests/djinterp/modules/parse/c/settings")
 file(GLOB _core CONFIGURE_DEPENDS "${_parse}/expr/*.c")
 file(GLOB _sections CONFIGURE_DEPENDS "${_tests}/settings_tests_*.c")
 # DTest's C face: the framework's library, linked below, where the enclosing
@@ -78,7 +78,7 @@ file(GLOB _sections CONFIGURE_DEPENDS "${_tests}/settings_tests_*.c")
 if(TARGET djinterp_c_test)
     set(_dtest "")
 else()
-    set(_dtest "${_root}/src/djinterp/c/modules/test/test_suite.c")
+    set(_dtest "${_root}/src/djinterp/modules/test/c/test_suite.c")
 endif()
 # the runtime's portable environment, dstdlib.c, which option_env.c reads
 # through (d_getenv_copy): the framework's runtime, which DTest's C face

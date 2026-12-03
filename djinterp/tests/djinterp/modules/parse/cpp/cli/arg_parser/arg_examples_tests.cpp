@@ -37,7 +37,7 @@
 * (the type suite's CALLER_TRAITS).
 *
 *
-* path:      /tests/djinterp/cpp/modules/parse/cli/arg_parser/arg_examples_tests.cpp
+* path:      /tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_examples_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
 *                                                            revised: 2026.10.20
@@ -64,9 +64,9 @@
 #include <vector>     // std::vector
 // djinterp
 #include "../../../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
-#include "../../../../../../../inc/djinterp/cpp/modules/parse/cli/arg_parser/arg_parser.hpp"  // the face
+#include "../../../../../../../inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_parser.hpp"  // the face
 #include "./arg_tests_support.hpp"  // run, steps, transcripts
-#include "../../../../../c/modules/parse/tests_section.h"  // dj_tests_section
+#include "../../../c/tests_section.h"                      // dj_tests_section
 
 
 namespace

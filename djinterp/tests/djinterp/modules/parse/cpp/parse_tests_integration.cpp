@@ -2,7 +2,7 @@
 * djinterp [cpp][parse]                              parse_tests_integration.cpp
 *
 *
-* path:      /tests/djinterp/cpp/modules/parse/parse_tests_integration.cpp
+* path:      /tests/djinterp/modules/parse/cpp/parse_tests_integration.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
 *                                                            revised: 2026.09.21

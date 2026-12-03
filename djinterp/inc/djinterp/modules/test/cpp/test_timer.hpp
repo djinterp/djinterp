@@ -4,7 +4,7 @@
 *   DTest's timer for the C++ face: the generic timer
 * (cpp/util/timer/timer.hpp), and nothing DTest-specific beyond the
 * milliseconds DTest reports in. C's counterpart is
-* c/modules/test/test_timer.h, also a wrapper.
+* modules/test/c/test_timer.h, also a wrapper.
 *
 * DERIVED
 * -------
@@ -43,7 +43,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/test_timer.hpp
+* path:      /inc/djinterp/modules/test/cpp/test_timer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.08
 *                                                            revised: 2026.11.10
@@ -61,8 +61,8 @@
 // std
 #include <chrono>  // std::chrono::steady_clock
 // djinterp
-#include "../../djinterp.hpp"          // framework root
-#include "../../util/timer/timer.hpp"  // timer
+#include "../../../cpp/djinterp.hpp"   // framework root
+#include "../../../cpp/util/timer/timer.hpp" // timer
 
 
 NS_DJINTERP

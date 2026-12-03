@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [c][utility]                                          ostream_tests.c
 *
-*   The output stream's suite, in DTest's C face (c/modules/test/test_suite.h):
+*   The output stream's suite, in DTest's C face (modules/test/c/test_suite.h):
 * the kernel (c/util/ostream/ostream.h), its destinations - a sink, a fixed
 * array, a dj_string, a fan-out, a FILE*, the console - the cursors, and the
 * formatting unit (c/text/ostream_format.h). Each group below is a test of

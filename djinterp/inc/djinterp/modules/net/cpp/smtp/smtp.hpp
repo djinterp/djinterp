@@ -41,7 +41,7 @@
 * (decision 101 of the register).
 *
 *
-* path:      /inc/djinterp/cpp/modules/net/smtp/smtp.hpp
+* path:      /inc/djinterp/modules/net/cpp/smtp/smtp.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.11.24
@@ -97,15 +97,15 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
+#include "../../../../cpp/djinterp.hpp" // framework root
 #include "../net_common.hpp"   // net::connection
-#include "../../../../config/c/modules/net/cfg_net.h"  // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "../../config/c/cfg_net.h"                    // D_INTERNAL_NET_REQUIRE_BACKENDS
 // the C kernel comes after net.hpp: in C++, GCC's <stdbool.h> defines _Bool
 // as a macro, which breaks the `_Bool` template parameter of
 // core/binary/decode.hpp (reached through net.hpp) if it is seen first
-#include "../../../../c/modules/net/smtp/smtp.h"              // the C SMTP kernel
-#include "../../../../c/modules/net/net_common.h"      // D_INTERNAL_NET_HAS_INT64
-#include "../../../../c/modules/net/tls/tls.h"        // dj_tls_context
+#include "../../c/smtp/smtp.h"                                // the C SMTP kernel
+#include "../../c/net_common.h"                        // D_INTERNAL_NET_HAS_INT64
+#include "../../c/tls/tls.h"                          // dj_tls_context
 #include "../tls/tls.hpp"      // tls_lease
 #if (D_MOVE_ENABLED == 1)
     // std

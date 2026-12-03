@@ -5,7 +5,7 @@
 * from a caller, driven past what it can allocate.
 *
 *
-* path:      /tests/djinterp/c/modules/parse/overflow/overflow_tests_sites.c
+* path:      /tests/djinterp/modules/parse/c/overflow/overflow_tests_sites.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
 *                                                            revised: 2026.11.23

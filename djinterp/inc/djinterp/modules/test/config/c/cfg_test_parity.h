@@ -41,7 +41,7 @@
 * D_CFG_TEST_PARITY_STRICT (1).
 *
 *
-* path:      /inc/djinterp/config/c/modules/test/cfg_test_parity.h
+* path:      /inc/djinterp/modules/test/config/c/cfg_test_parity.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
 *                                                            revised: 2026.11.01
@@ -52,7 +52,7 @@
 
 // djinterp
 // (0) root first.
-#include "../../../cfg_common.h"  // D_CFG_TESTING, D_CFG_IS_BOOL, D_CFG_NORM
+#include "../../../../config/cfg_common.h" // D_CFG_TESTING, D_CFG_IS_BOOL, D_CFG_NORM
 
 /*
 TABLE OF CONTENTS

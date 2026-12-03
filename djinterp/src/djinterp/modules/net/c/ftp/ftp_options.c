@@ -4,18 +4,18 @@
 * Implementation of the client options declared in ftp_options.h.
 *
 *
-* path:      /src/djinterp/c/modules/net/ftp/ftp_options.c
+* path:      /src/djinterp/modules/net/c/ftp/ftp_options.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.09.26
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_options.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_options.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_transfer.h"  // D_FTP_TYPE_IMAGE
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_endpoint.h"  // data connections
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_security.h"  // protection
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_transfer.h"  // D_FTP_TYPE_IMAGE
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_endpoint.h"  // data connections
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_security.h"  // protection
 
 
 //==============================================================================

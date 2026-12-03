@@ -5,13 +5,13 @@
 * onto net.h's dj_net_error.
 *
 *
-* path:      /tests/djinterp/c/modules/net/codec/codec_tests_common.c
+* path:      /tests/djinterp/modules/net/c/codec/codec_tests_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.12
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 // dj_tests_codec_mapping

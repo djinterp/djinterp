@@ -9,13 +9,13 @@
 * apart.
 *
 *
-* path:      /tests/djinterp/c/modules/net/tls/tls_tests_context.c
+* path:      /tests/djinterp/modules/net/c/tls/tls_tests_context.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.31
 *******************************************************************************/
 #include "./tls_tests.h"  // corresponding header
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
 #include <stdio.h>  // snprintf
 

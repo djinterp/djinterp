@@ -6,7 +6,7 @@
 * C strings.
 *
 *
-* path:      /tests/djinterp/c/modules/net/imap/imap_tests_support.c
+* path:      /tests/djinterp/modules/net/c/imap/imap_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
 *                                                            revised: 2026.10.18

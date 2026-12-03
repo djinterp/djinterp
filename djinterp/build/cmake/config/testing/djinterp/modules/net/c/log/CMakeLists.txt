@@ -1,8 +1,8 @@
 # =============================================================================
 # djinterp [test] -
-# build/cmake/config/testing/djinterp/c/modules/net/log/CMakeLists.txt
+# build/cmake/config/testing/djinterp/modules/net/c/log/CMakeLists.txt
 #
-#   Test leaf for net's codes for the log (c/modules/net/net_log.h), in
+#   Test leaf for net's codes for the log (modules/net/c/net_log.h), in
 # DTest's C face, a CTest test with its runner in this directory:
 #     - c_net_log_tests: the table and its registration. It links the log,
 #       as a program that logs net's failures does, and no socket backend.
@@ -10,9 +10,9 @@
 # author(s): Samuel 'teer' Neal-Blim                            date: 2026.11.19
 # =============================================================================
 
-set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/c/modules/net")
+set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/modules/net/c")
 set(_c         "${DJINTERP_SRC_ROOT}/djinterp/c")
-set(_dtest     "${DJINTERP_SRC_ROOT}/djinterp/c/modules/test/test_suite.c")
+set(_dtest     "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c")
 
 find_package(Threads REQUIRED)
 

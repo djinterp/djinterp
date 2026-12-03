@@ -51,7 +51,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/output/test_packaging.hpp
+* path:      /inc/djinterp/modules/test/cpp/output/test_packaging.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.24
 *                                                            revised: 2026.10.01
@@ -81,14 +81,14 @@ TABLE OF CONTENTS
 #include <string>  // std::string
 #include <vector>  // std::vector
 // djinterp
-#include "../../../djinterp.hpp"                       // framework root
-#include "../../../util/output/output_packaging.hpp"   // pack_mode,
+#include "../../../../cpp/djinterp.hpp"                // framework root
+#include "../../../../cpp/util/output/output_packaging.hpp" // pack_mode,
                                                        // output_config, sinks,
                                                        // DCodecId / format_id,
                                                        // suffixes
-#include "../../../util/document/document_bundle.hpp"  // DDocumentBundle,
+#include "../../../../cpp/util/document/document_bundle.hpp" // DDocumentBundle,
                                                        // write_to_disk
-#include "../../../util/document/document_format.hpp"  // DDocumentFormat,
+#include "../../../../cpp/util/document/document_format.hpp" // DDocumentFormat,
                                                        // format_extension
 #include "../test_options.hpp"                         // the typed test_*
                                                        // packaging enums

@@ -15,7 +15,7 @@
 * asking it costs no round trip.
 *
 *
-* path:      /inc/djinterp/c/modules/db/postgres/postgres_transaction.h
+* path:      /inc/djinterp/modules/db/c/postgres/postgres_transaction.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.16
@@ -40,7 +40,7 @@ TABLE OF CONTENTS
 #define DJINTERP_C_DB_POSTGRES_POSTGRES_TRANSACTION_H 1
 
 // djinterp
-#include "../../../djinterp.h"     // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "./postgres_common.h"  // pg_conn, the layer's results
 
 

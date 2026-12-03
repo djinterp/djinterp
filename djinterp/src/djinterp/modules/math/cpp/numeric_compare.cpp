@@ -6,10 +6,10 @@
 * translation unit that shows the header stands alone.
 *
 *
-* path:      /src/djinterp/cpp/modules/math/numeric_compare.cpp
+* path:      /src/djinterp/modules/math/cpp/numeric_compare.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
 *                                                            revised: 2026.10.15
 *******************************************************************************/
-#include "../../../../../inc/djinterp/cpp/modules/math/numeric_compare.hpp"  // corresponding
+#include "../../../../../inc/djinterp/modules/math/cpp/numeric_compare.hpp"  // corresponding
                                                                              // header

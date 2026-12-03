@@ -4,7 +4,7 @@
 * ASCII character classes, as the C locale has them.
 *
 *
-* path:      /src/djinterp/c/modules/wasm/libc/ctype.c
+* path:      /src/djinterp/modules/wasm/c/libc/ctype.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
 *                                                            revised: 2026.11.18

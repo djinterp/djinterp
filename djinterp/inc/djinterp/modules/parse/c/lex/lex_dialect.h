@@ -19,7 +19,7 @@
 * would be the point at which to introduce a hook instead.
 *
 *
-* path:      /inc/djinterp/c/modules/parse/lex/lex_dialect.h
+* path:      /inc/djinterp/modules/parse/c/lex/lex_dialect.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
 *                                                            revised: 2026.11.23

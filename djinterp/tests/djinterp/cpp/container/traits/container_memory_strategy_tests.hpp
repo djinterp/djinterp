@@ -44,7 +44,7 @@
 // djinterp core is always first and unconditional (NS_*, D_* qualifiers), so
 // both faces have it.
 #include <djinterp/cpp/djinterp.hpp>
-#include <djinterp/cpp/modules/test/test_defaults.hpp>
+#include <djinterp/modules/test/cpp/test_defaults.hpp>
 #ifndef DTEST_SPEC_MODE
 // normal mode (the section TUs): the header under test + the fixtures.
 #include <djinterp/cpp/container/traits/container_memory_strategy.hpp>

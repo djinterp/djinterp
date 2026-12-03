@@ -53,10 +53,10 @@
 *
 *   Build (from the repo root), at any language level from C99:
 *     cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic-errors -Iinc             \
-*        tests/djinterp/c/modules/math/t_value_wide.c -o t_value_wide -lm
+*        tests/djinterp/modules/math/c/t_value_wide.c -o t_value_wide -lm
 *
 *
-* path:      /tests/djinterp/c/modules/math/t_value_wide.c
+* path:      /tests/djinterp/modules/math/c/t_value_wide.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
 *                                                            revised: 2026.11.28
@@ -83,7 +83,7 @@ d_tests_give_back(void* _block);
 #define D_TESTS_EXACT_LIMBS  48
 
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/math/value_wide.h"  // unit under test
+#include "../../../../../inc/djinterp/modules/math/c/value_wide.h"  // unit under test
 // tests
 #include "./math_tests_exact.h"  // the exact reference
 

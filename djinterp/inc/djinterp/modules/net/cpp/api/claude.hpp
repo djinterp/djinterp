@@ -30,7 +30,7 @@
 *              struct (decision 3.4): role_type::value.
 *
 *
-* path:      /inc/djinterp/cpp/modules/net/api/claude.hpp
+* path:      /inc/djinterp/modules/net/cpp/api/claude.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.16
 *                                                            revised: 2026.10.23
@@ -60,9 +60,9 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp - libcurl transport (pulls http.hpp: neutral vocabulary and types)
-#include "../../../../c/modules/net/net_common.h"  // d_net_ascii_is_space
-#include "../../../../c/modules/net/codec/codec_hex.h"    // d_net_hex_digit, d_net_hex_value
-#include "../../../../c/modules/net/codec/codec_line.h"   // d_net_line_find
+#include "../../c/net_common.h"                    // d_net_ascii_is_space
+#include "../../c/codec/codec_hex.h"                      // d_net_hex_digit, d_net_hex_value
+#include "../../c/codec/codec_line.h"                     // d_net_line_find
 #include "../curl/curl.hpp"        // curl::perform, perform_stream, body_sink
 // re_std
 #include "../../../../../re_std/cpp/functional/function.hpp"  // re_std::function

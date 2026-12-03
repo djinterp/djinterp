@@ -6,7 +6,7 @@
 * its line and byte I/O, each against a scripted peer.
 *
 *
-* path:      /tests/djinterp/c/modules/net/starttls/starttls_tests_session.c
+* path:      /tests/djinterp/modules/net/c/starttls/starttls_tests_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
 *                                                            revised: 2026.11.04
@@ -16,7 +16,7 @@
 #include <string.h>  // memcmp, memcpy, memset, strcmp, strlen
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 /*

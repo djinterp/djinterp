@@ -5,7 +5,7 @@
 * limit and a policy for the keys past it.
 *
 *
-* path:      /tests/djinterp/c/modules/test/test_counter_tests_tally.c
+* path:      /tests/djinterp/modules/test/c/test_counter_tests_tally.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
 *                                                            revised: 2026.11.24

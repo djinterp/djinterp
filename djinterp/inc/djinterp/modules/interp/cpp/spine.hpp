@@ -8,7 +8,7 @@
 * term into an effect - threading a value through a `|` pipeline and
 * short-circuiting on the first failure.
 *   It was parse's functional_cli.hpp, and moved here, to the interpreter's
-* module (docs/djinterp/cpp/modules/interp/DESIGN.html, decision 1). It runs the subset of
+* module (docs/djinterp/modules/interp/cpp/DESIGN.html, decision 1). It runs the subset of
 * djinterp.peg it always ran - commands joined by `|` - until its legs are
 * joined to expression core v2 (DESIGN.html, section 3); its namespace is the
 * interpreter's, djinterp::interp.
@@ -66,7 +66,7 @@
 *   Nothing at build time; the spine is header-only C++ and needs no library.
 *
 *
-* path:      /inc/djinterp/cpp/modules/interp/spine.hpp
+* path:      /inc/djinterp/modules/interp/cpp/spine.hpp
 * link(s):   ch-command.tex, ch-behavior.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
 *                                                            revised: 2026.11.21
@@ -125,18 +125,18 @@ IX.   STRUCTURAL TRAITS
 #include <utility>      // std::move, std::pair, std::declval
 #include <vector>       // std::vector
 // djinterp
-#include "../../djinterp.hpp"  // framework root
+#include "../../../cpp/djinterp.hpp" // framework root
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t
 
 
-#include "../../meta/type_utility.hpp"            // void_t
-#include "../../functional/maybe.hpp"             // maybe
-#include "../../functional/result.hpp"            // result
-#include "../parse/parse.hpp"                     // parse_state, parse_result
-#include "../parse/parser/parser.hpp"             // parser, bind
-#include "../parse/primitives.hpp"                // satisfy, eof
-#include "../parse/parser/combinators.hpp"        // or_, many, sep_by1
+#include "../../../cpp/meta/type_utility.hpp"     // void_t
+#include "../../../cpp/functional/maybe.hpp"      // maybe
+#include "../../../cpp/functional/result.hpp"     // result
+#include "../../parse/cpp/parse.hpp"              // parse_state, parse_result
+#include "../../parse/cpp/parser/parser.hpp"      // parser, bind
+#include "../../parse/cpp/primitives.hpp"         // satisfy, eof
+#include "../../parse/cpp/parser/combinators.hpp" // or_, many, sep_by1
 
 
 // the interpreter's namespace, djinterp::interp, is the root's

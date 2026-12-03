@@ -55,7 +55,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/test_context.hpp
+* path:      /inc/djinterp/modules/test/cpp/test_context.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.27
 *                                                            revised: 2026.09.21
@@ -76,7 +76,7 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>  // std::size_t
 // djinterp
-#include "../../djinterp.hpp"      // framework root
+#include "../../../cpp/djinterp.hpp" // framework root
 #include "./output/test_report.hpp"  // test_report, report_module, report_unit,
                                      //   report_check (the focus pointees)
 

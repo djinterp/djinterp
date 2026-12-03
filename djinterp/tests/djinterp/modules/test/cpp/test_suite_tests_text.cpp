@@ -6,7 +6,7 @@
 * sink takes the check.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/test_suite_tests_text.cpp
+* path:      /tests/djinterp/modules/test/cpp/test_suite_tests_text.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.15
 *                                                            revised: 2026.11.22
@@ -16,7 +16,7 @@
 // std
 #include <string>  // std::string
 // djinterp
-#include "../../../../../inc/djinterp/cpp/modules/test/test_text.hpp"  // d_test_suite_check_text
+#include "../../../../../inc/djinterp/modules/test/cpp/test_text.hpp"  // d_test_suite_check_text
 
 
 NS_DJINTERP

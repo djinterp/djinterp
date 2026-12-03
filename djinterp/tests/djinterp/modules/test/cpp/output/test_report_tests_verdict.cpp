@@ -14,7 +14,7 @@
 *   The answer has one surprise in it, and it is the last test in this file.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/output/test_report_tests_verdict.cpp
+* path:      /tests/djinterp/modules/test/cpp/output/test_report_tests_verdict.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
 *                                                            revised: 2026.09.21

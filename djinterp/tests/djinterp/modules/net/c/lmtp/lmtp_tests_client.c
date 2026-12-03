@@ -8,7 +8,7 @@
 * arguments refused; and SMTP's deliveries, which the same report carries.
 *
 *
-* path:      /tests/djinterp/c/modules/net/lmtp/lmtp_tests_client.c
+* path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
 *                                                            revised: 2026.11.24

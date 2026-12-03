@@ -25,7 +25,7 @@
 *              dmutex.h's d_thread_sleep: link dmutex.c.
 *
 *
-* path:      /inc/djinterp/cpp/modules/net/client.hpp
+* path:      /inc/djinterp/modules/net/cpp/client.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
 *                                                            revised: 2026.10.08

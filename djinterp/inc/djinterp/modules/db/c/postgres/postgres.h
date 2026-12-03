@@ -15,7 +15,7 @@
 * (D_CFG_POSTGRES).
 *
 *
-* path:      /inc/djinterp/c/modules/db/postgres/postgres.h
+* path:      /inc/djinterp/modules/db/c/postgres/postgres.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.15

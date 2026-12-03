@@ -72,7 +72,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/c/modules/test/test_suite.h
+* path:      /inc/djinterp/modules/test/c/test_suite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
 *                                                            revised: 2026.12.01
@@ -143,7 +143,7 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t
 #include <stdio.h>   // FILE
 // djinterp
-#include "../../djinterp.h"                        // framework root
+#include "../../../c/djinterp.h"                   // framework root
 #include "../../../env/c/env_vendor_attributes.h"  // D_FORMAT_PRINTF
 
 

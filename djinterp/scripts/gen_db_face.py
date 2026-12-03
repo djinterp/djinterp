@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """gen_db_face.py -- write the C++ faces of the database layers.
 
-Each layer's face, inc/djinterp/c/modules/db/<vendor>/<vendor>_face.hpp, is a
+Each layer's face, inc/djinterp/modules/db/c/<vendor>/<vendor>_face.hpp, is a
 class with a member for every function of the layer, the connection argument
 dropped and every other argument in the C order, and a class for each object
 the layer hands out -- the SQL layers' prepared statement, MongoDB's cursor

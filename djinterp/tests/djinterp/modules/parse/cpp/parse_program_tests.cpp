@@ -10,7 +10,7 @@
 * build cannot do, it does not claim to have checked.
 *
 *
-* path:      /tests/djinterp/cpp/modules/parse/parse_program_tests.cpp
+* path:      /tests/djinterp/modules/parse/cpp/parse_program_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
 *                                                            revised: 2026.10.04
@@ -22,11 +22,11 @@
 #include <cstddef>  // std::size_t
 #include <cstring>  // std::strcmp, std::memcmp, std::strstr
 // djinterp
-#include "../../../../../inc/djinterp/cpp/modules/parse/charset.hpp"     // charset
-#include "../../../../../inc/djinterp/cpp/modules/parse/diagnostic.hpp"  // fixed_diagnostics
-#include "../../../../../inc/djinterp/cpp/modules/parse/machine.hpp"     // DFixedOpSet, machine
-#include "../../../../../inc/djinterp/cpp/modules/parse/pool.hpp"        // pool, DFixedPool
-#include "../../../../../inc/djinterp/cpp/modules/parse/program.hpp"     // program, instr, shape
+#include "../../../../../inc/djinterp/modules/parse/cpp/charset.hpp"     // charset
+#include "../../../../../inc/djinterp/modules/parse/cpp/diagnostic.hpp"  // fixed_diagnostics
+#include "../../../../../inc/djinterp/modules/parse/cpp/machine.hpp"     // DFixedOpSet, machine
+#include "../../../../../inc/djinterp/modules/parse/cpp/pool.hpp"        // pool, DFixedPool
+#include "../../../../../inc/djinterp/modules/parse/cpp/program.hpp"     // program, instr, shape
 // re_std
 #include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
                                                     // uint32_t, uint64_t

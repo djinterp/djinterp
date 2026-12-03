@@ -10,7 +10,7 @@
 * number with nothing run after it.
 *
 *
-* path:      /src/djinterp/c/modules/db/mariadb/mariadb_internal.c
+* path:      /src/djinterp/modules/db/c/mariadb/mariadb_internal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.25
@@ -34,7 +34,7 @@
     #endif  // D_INTERNAL_MARIADB_ASYNC
 #endif
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/db/db_common.h"  // D_DB_*, the lists
+#include "../../../../../../inc/djinterp/modules/db/c/db_common.h"  // D_DB_*, the lists
 #include "../db_internal.h"  // buffers, builders, formatting, numbers
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX, int64_t

@@ -10,7 +10,7 @@
 * that a setting documented there means the same here.
 *
 *
-* path:      /tests/djinterp/c/modules/parse/cli/arg_parser/arg_common_tests.c
+* path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_common_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.31
@@ -24,7 +24,7 @@
 #include <string.h>   // memcmp, memset, strcmp, strlen
 // djinterp
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_common.h"  // the vocabulary
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // the vocabulary
 #include "../../tests_section.h"  // dj_tests_section
 #include "./arg_tests_support.h"  // d_tests_arg_same
 

@@ -57,7 +57,7 @@
 * read from the build; S464).
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/linear_algebra/lazy.hpp
+* path:      /inc/djinterp/modules/math/cpp/linear_algebra/lazy.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
 *                                                            revised: 2026.11.24
@@ -87,7 +87,7 @@ TABLE OF CONTENTS
 #define DJINTERP_MATH_LINEAR_ALGEBRA_LAZY_HPP 1
 
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
+#include "../../../../cpp/djinterp.hpp" // framework root
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 

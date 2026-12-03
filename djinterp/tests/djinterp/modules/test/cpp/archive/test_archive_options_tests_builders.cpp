@@ -2,7 +2,7 @@
 * djinterp [cpp][test]                   test_archive_options_tests_builders.cpp
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/archive/test_archive_options_tests_builders.cpp
+* path:      /tests/djinterp/modules/test/cpp/archive/test_archive_options_tests_builders.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
 *                                                            revised: 2026.11.09

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [c][parse]                                          parse_log_tests.h
 *
-* Parse's log unit (parse_log.h) in DTest's C face (c/modules/test/
+* Parse's log unit (parse_log.h) in DTest's C face (modules/test/c/
 * test_suite.h): its two tables, checked as the log checks a module's; the
 * records the subscriber writes, each line as the log's text writer writes
 * it at a fixed time; its notes, its own words and what it leaves out; the
@@ -24,7 +24,7 @@
 *     1.  The provider
 *
 *
-* path:      /tests/djinterp/c/modules/parse/log/parse_log_tests.h
+* path:      /tests/djinterp/modules/parse/c/log/parse_log_tests.h
 * link(s):   /docs/djinterp/c/log/log_design.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
 *                                                            revised: 2026.11.23
@@ -34,7 +34,7 @@
 #define DJINTERP_TESTS_C_PARSE_LOG_TESTS_H 1
 
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // D_TEST_*, specs
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*, specs
 #ifndef DTEST_SPEC_MODE
     // std
     #include <stdbool.h>  // bool, true, false
@@ -42,8 +42,8 @@
     #include <stdio.h>    // printf
     #include <string.h>   // memset, strcmp, strstr
     // djinterp
-    #include "../../../../../../inc/djinterp/c/modules/parse/parse_log.h"  // the unit
-    #include "../../../../../../inc/djinterp/c/modules/parse/settings.h"   // parse.log
+    #include "../../../../../../inc/djinterp/modules/parse/c/parse_log.h"  // the unit
+    #include "../../../../../../inc/djinterp/modules/parse/c/settings.h"   // parse.log
 #endif  // DTEST_SPEC_MODE
 
 

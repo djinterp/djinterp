@@ -1,12 +1,12 @@
 # djinterp/test/test_all — the single-process umbrella exe (djinterp_tests_all).
 #   Links the umbrella runner (this dir) + the 12 migrated suites' section TUs
-# (tests/djinterp/cpp/modules/test and .../output) + the two util TUs the
+# (tests/djinterp/modules/test/cpp and .../output) + the two util TUs the
 # report's packaging needs at link (internal::compress_buffer /
 # archive_create), with DTest's C library for C's event alphabet, which
 # test_event's parity section holds to C++'s.  Emits one combined PDF.
 # ctest -R djinterp_tests_all, or build the target.
-set(_tests_dir     "${DJINTERP_TESTS_ROOT}/djinterp/cpp/modules/test")
-set(_out_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/cpp/modules/test/output")
+set(_tests_dir     "${DJINTERP_TESTS_ROOT}/djinterp/modules/test/cpp")
+set(_out_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/modules/test/cpp/output")
 set(_util_dir      "${DJINTERP_SRC_ROOT}/djinterp/cpp/util")
 
 set(_all_src "")
@@ -30,7 +30,7 @@ djinterp_add_test_executable(djinterp_tests_all
     LIBRARIES
         djinterp_c_test                       # C's event alphabet
     INCLUDES
-        "${DJINTERP_INC_ROOT}/djinterp/cpp/modules/test"
-        "${DJINTERP_INC_ROOT}/djinterp/cpp/modules/test/output"
+        "${DJINTERP_INC_ROOT}/djinterp/modules/test/cpp"
+        "${DJINTERP_INC_ROOT}/djinterp/modules/test/cpp/output"
         "${_tests_dir}"
         "${_out_tests_dir}")

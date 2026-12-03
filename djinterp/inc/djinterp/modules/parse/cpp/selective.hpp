@@ -48,7 +48,7 @@
 *                                            derived combinators
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/selective.hpp
+* path:      /inc/djinterp/modules/parse/cpp/selective.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
 *                                                            revised: 2026.10.01
@@ -85,10 +85,10 @@ TABLE OF CONTENTS
 #include <type_traits>
 #include <utility>
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../functional/functor.hpp"
-#include "../../functional/applicative.hpp"
-#include "../../functional/monad.hpp"
+#include "../../../cpp/djinterp.hpp"
+#include "../../../cpp/functional/functor.hpp"
+#include "../../../cpp/functional/applicative.hpp"
+#include "../../../cpp/functional/monad.hpp"
 
 
 NS_DJINTERP

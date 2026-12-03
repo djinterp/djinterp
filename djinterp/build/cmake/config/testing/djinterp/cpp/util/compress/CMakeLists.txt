@@ -69,7 +69,7 @@ endif()
 # The test executable.
 #   INCLUDES carries the bare-include roots this suite reaches for:
 #   - inc/djinterp/cpp/util/compress -> "compress.hpp"      (the facade)
-#   - inc/djinterp/cpp/modules/test  -> "test_compress.hpp" (shared helpers)
+#   - inc/djinterp/modules/test/cpp  -> "test_compress.hpp" (shared helpers)
 #   - tests/djinterp/cpp/util/compress -> "compress_tests.hpp" (this suite)
 # The helper additionally puts ${DJINTERP_INC_ROOT} on the path and links
 # djinterp_c_runtime, defines D_TESTING=1, and registers the CTest entry.
@@ -82,7 +82,7 @@ djinterp_add_test_executable(compress_tests
     INCLUDES
         "${DJINTERP_INC_ROOT}/djinterp/cpp/util"
         "${DJINTERP_INC_ROOT}/djinterp/cpp/util/compress"
-        "${DJINTERP_INC_ROOT}/djinterp/cpp/modules/test"
+        "${DJINTERP_INC_ROOT}/djinterp/modules/test/cpp"
         "${_tests_dir}"
     LIBRARIES
         ${_backend_libs})

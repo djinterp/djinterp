@@ -52,7 +52,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/compress/test_compress.hpp
+* path:      /inc/djinterp/modules/test/cpp/compress/test_compress.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
 *                                                            revised: 2026.10.02
@@ -89,9 +89,9 @@ IV.   AVAILABILITY
 #include <string>   // unused here
 #include <vector>   // std::vector
 // djinterp
-#include "../../../djinterp.hpp"                       // framework root
-#include "../../../util/compress/compress.hpp"         // byte_blob
-#include "../../../util/compress/compress_detect.hpp"  // the framing rules,
+#include "../../../../cpp/djinterp.hpp"                // framework root
+#include "../../../../cpp/util/compress/compress.hpp"  // byte_blob
+#include "../../../../cpp/util/compress/compress_detect.hpp" // the framing rules,
                                                        // the facade under
                                                        // exercise
 // re_std

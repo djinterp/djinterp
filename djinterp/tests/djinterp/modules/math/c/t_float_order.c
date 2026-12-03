@@ -11,10 +11,10 @@
 *
 *   Build (from the repo root), at any language level from C99:
 *     cc -std=c99 -Wall -Wextra -Werror -pedantic-errors -Iinc                 \
-*        tests/djinterp/c/modules/math/t_float_order.c -o t_float_order -lm
+*        tests/djinterp/modules/math/c/t_float_order.c -o t_float_order -lm
 *
 *
-* path:      /tests/djinterp/c/modules/math/t_float_order.c
+* path:      /tests/djinterp/modules/math/c/t_float_order.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
 *                                                            revised: 2026.11.28
@@ -25,7 +25,7 @@
 #include <stdio.h>   // printf
 #include <string.h>  // memcpy
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/math/float_order.h"  // unit under test
+#include "../../../../../inc/djinterp/modules/math/c/float_order.h"  // unit under test
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
                                                           // where they exist

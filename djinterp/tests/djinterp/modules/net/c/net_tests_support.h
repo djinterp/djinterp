@@ -8,7 +8,7 @@
 * the bridges of net/net.hpp.
 *
 *
-* path:      /tests/djinterp/c/modules/net/net_tests_support.h
+* path:      /tests/djinterp/modules/net/c/net_tests_support.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
 *                                                            revised: 2026.10.14
@@ -20,7 +20,7 @@
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/net/net_common.h"  // foundation
+#include "../../../../../inc/djinterp/modules/net/c/net_common.h"  // foundation
 
 
 D_EXTERN_C_BEGIN

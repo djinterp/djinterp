@@ -8,7 +8,7 @@
 *     - Grammar data structures and helpers
 *
 *
-* path:      /inc/djinterp/c/modules/parse/parsers/bnf/parse_bnf_common.h
+* path:      /inc/djinterp/modules/parse/c/parsers/bnf/parse_bnf_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.09
 *                                                            revised: 2026.09.21
@@ -24,7 +24,7 @@
 #include <stdlib.h>
 #include <string.h>
 // djinterp
-#include "../../../../djinterp.h"
+#include "../../../../../c/djinterp.h"
 
 
 // ============================================================================

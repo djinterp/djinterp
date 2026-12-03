@@ -5,13 +5,13 @@
 * this one source.  Extracted from test_object.c (revision.md §6).
 *
 *
-* path:      /src/djinterp/c/modules/test/test_metadata.c
+* path:      /src/djinterp/modules/test/c/test_metadata.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.10
 *                                                            revised: 2026.09.20
 *******************************************************************************/
 
-#include "../../../../../inc/djinterp/c/modules/test/test_metadata.h"  // corresponding header
+#include "../../../../../inc/djinterp/modules/test/c/test_metadata.h"  // corresponding header
 
 //   Nothing to compile when the module is off. The translation unit stays in
 // every KERNELS line rather than being dropped per-knob: a build system that

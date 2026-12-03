@@ -21,7 +21,7 @@
 * family's subnormals and near its largest finite value.
 *
 *
-* path:      /tests/djinterp/c/modules/math/math_tests_complex_pow_refs.h
+* path:      /tests/djinterp/modules/math/c/math_tests_complex_pow_refs.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.06
 *                                                            revised: 2026.11.28

@@ -50,7 +50,7 @@
 * blocking (db_common.h 1.3), as PostgreSQL's layer's do.
 *
 *
-* path:      /inc/djinterp/c/modules/db/mariadb/mariadb_query.h
+* path:      /inc/djinterp/modules/db/c/mariadb/mariadb_query.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.25
@@ -78,7 +78,7 @@ TABLE OF CONTENTS
 #define DJINTERP_C_DB_MARIADB_MARIADB_QUERY_H 1
 
 // djinterp
-#include "../../../djinterp.h"    // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "./mariadb_common.h"  // dj_mariadb, the layer's results
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: this header's

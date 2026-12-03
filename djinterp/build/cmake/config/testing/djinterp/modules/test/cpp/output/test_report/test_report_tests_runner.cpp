@@ -7,7 +7,7 @@
 * configures options and hands report_spec() to run_module - all templating
 * lives in test_defaults.hpp.
 *
-* path:      /build/cmake/config/testing/djinterp/cpp/modules/test/output/test_report/test_report_tests_runner.cpp
+* path:      /build/cmake/config/testing/djinterp/modules/test/cpp/output/test_report/test_report_tests_runner.cpp
 * author(s): Samuel 'teer' Neal-Blim
 ******************************************************************************/
 
@@ -15,7 +15,7 @@
 
 // std
 #include <string>
-// djinterp   (suite header lives under tests/djinterp/cpp/modules/test/output/)
+// djinterp   (suite header lives under tests/djinterp/modules/test/cpp/output/)
 #include "test_report_tests.hpp"
 
 

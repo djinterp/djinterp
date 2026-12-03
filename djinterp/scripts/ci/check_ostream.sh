@@ -7,7 +7,7 @@
 # machine environment and the djin registry (c/option/option_env*.c over the
 # option core, and the runtime's environment calls, c/dstdlib.c) and the
 # environment printer (env/env_printer.c), with DTest's C face
-# (c/modules/test/test_suite.c) and the units they call: memory's source,
+# (modules/test/c/test_suite.c) and the units they call: memory's source,
 # filesys's files and the compress kernel, DEFLATE alone, through zlib where
 # the compiler finds <zlib.h>. Runs their suites and harnesses with every
 # compiler, at every language level, and fails if any build, run, JSON or
@@ -117,7 +117,7 @@ sources="src/djinterp/c/util/sink_common.c
          src/djinterp/c/filesys/file_stat.c
          src/djinterp/c/util/compress/compress_common.c
          src/djinterp/env/util/compress/env_compress.c
-         src/djinterp/c/modules/test/test_suite.c"
+         src/djinterp/modules/test/c/test_suite.c"
 # lane E's: the machine environment, the registry and the printer
 env_sources="src/djinterp/c/option/option_env.c
              src/djinterp/c/option/option_env_registry.c

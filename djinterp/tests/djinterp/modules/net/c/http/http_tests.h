@@ -6,7 +6,7 @@
 * case. Nothing here blocks or touches a socket.
 *
 *
-* path:      /tests/djinterp/c/modules/net/http/http_tests.h
+* path:      /tests/djinterp/modules/net/c/http/http_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.10.12
@@ -30,9 +30,9 @@ TABLE OF CONTENTS
 #define DJINTERP_NET_HTTP_HTTP_TESTS_H 1
 
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/net/http/http.h"  // the module
+#include "../../../../../../inc/djinterp/modules/net/c/http/http.h"  // the module
 #include "../net_tests_assert.h"                  // asserts
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 D_EXTERN_C_BEGIN

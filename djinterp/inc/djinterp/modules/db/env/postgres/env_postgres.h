@@ -29,7 +29,7 @@
 * unless it names its version (D_ENV_PG_DETECTED_VERSION).
 *
 *
-* path:      /inc/djinterp/env/db/postgres/env_postgres.h
+* path:      /inc/djinterp/modules/db/env/postgres/env_postgres.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
 *                                                            revised: 2026.10.20
@@ -259,8 +259,8 @@ TABLE OF CONTENTS
 #define DJINTERP_ENV_DB_POSTGRES_ENV_POSTGRES_H 1
 
 // djinterp
-#include "../../../config/env/db/postgres/cfg_env_postgres.h"  // config
-#include "../../env_os.h"  // D_ENV_OS_ID, D_ENV_IS_OS_POSIX_LIKE
+#include "../../config/env/postgres/cfg_env_postgres.h"        // config
+#include "../../../../env/env_os.h" // D_ENV_OS_ID, D_ENV_IS_OS_POSIX_LIKE
 #include "../env_db.h"     // base database detection (D_ENV_DB_*)
 
 

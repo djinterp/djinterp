@@ -1,19 +1,19 @@
 /*******************************************************************************
 * djinterp [c][db]                                      cfg_mariadb_connection.h
 *
-* Build-time configuration for c/modules/db/mariadb/mariadb_connection.h: what a
+* Build-time configuration for modules/db/c/mariadb/mariadb_connection.h: what a
 * connection d_mariadb_connect makes is set up with before it is handed back.
 *   The character set is the layer's, D_CFG_MARIADB_CHARSET. Beyond it, a
 * bounded connect timeout, so that a server that does not answer is reported
 * rather than waited on for as long as TCP is willing to wait. A connection
 * made with the client's own mysql_real_connect and adopted gets none of it.
 *
-*   targets:  c/modules/db/mariadb/mariadb_connection.h, mariadb_connection.c ->
+*   targets:  modules/db/c/mariadb/mariadb_connection.h, mariadb_connection.c ->
 *             D_INTERNAL_MARIADB_CONNECT_*
 *   requires: cfg_mariadb_common.h
 *
 *
-* path:      /inc/djinterp/config/c/modules/db/mariadb/cfg_mariadb_connection.h
+* path:      /inc/djinterp/modules/db/config/c/mariadb/cfg_mariadb_connection.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.11.01
@@ -39,7 +39,7 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_DB_MARIADB_CFG_MARIADB_CONNECTION_H 1
 
 // djinterp
-#include "../../../../cfg_common.h"  // D_CFG_* helpers, user overrides
+#include "../../../../../config/cfg_common.h" // D_CFG_* helpers, user overrides
 #include "./cfg_mariadb_common.h"  // the layer's shared configuration
 
 

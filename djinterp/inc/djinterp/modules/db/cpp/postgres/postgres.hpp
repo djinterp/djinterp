@@ -3,7 +3,7 @@
 *
 * djinterp PostgreSQL connection module:
 *   The PostgreSQL connection, pg_connection, over the PostgreSQL layer's C++
-* face (c/modules/db/postgres/postgres_face.hpp), whose libpq connection it
+* face (modules/db/c/postgres/postgres_face.hpp), whose libpq connection it
 * holds: every operation is the layer's, and core/db adds exceptions, result
 * sets that outlive their query, and prepared statements that close with the
 * connection. Beside the operations every connection has, it sends SQL without
@@ -25,7 +25,7 @@
 * PostgreSQL's capability-detection traits and C++20 concepts.
 *
 *
-* path:      /inc/djinterp/cpp/modules/db/postgres/postgres.hpp
+* path:      /inc/djinterp/modules/db/cpp/postgres/postgres.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.26
 *                                                            revised: 2026.10.25
@@ -132,11 +132,11 @@ TABLE OF CONTENTS
 #include <string>    // std::string
 #include <vector>    // std::vector
 // djinterp
-#include "../../../djinterp.hpp"                     // framework root
+#include "../../../../cpp/djinterp.hpp"              // framework root
 #include "postgres_face.hpp"  // face::postgres, the
                                                      // layer
-#include "../../../../env/db/postgres/env_postgres.h"   // D_ENV_PG_*
-#include "../../../meta/type_utility.hpp"               // clean_t
+#include "../../env/postgres/env_postgres.h"            // D_ENV_PG_*
+#include "../../../../cpp/meta/type_utility.hpp"        // clean_t
 #include "../database_connection.hpp"                // database_connection
 #include "../database_statement.hpp"                 // prepared_statement,
                                                      // failure_kind,

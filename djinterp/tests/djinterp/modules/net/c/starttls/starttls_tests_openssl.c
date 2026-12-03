@@ -10,7 +10,7 @@
 * engine, or without them, the section skips these tests.
 *
 *
-* path:      /tests/djinterp/c/modules/net/starttls/starttls_tests_openssl.c
+* path:      /tests/djinterp/modules/net/c/starttls/starttls_tests_openssl.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
 *                                                            revised: 2026.10.13
@@ -28,9 +28,9 @@
 #include <stdio.h>   // snprintf
 #include <string.h>  // strcmp, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/net/tls/tls_openssl.h"  // the engine
+#include "../../../../../../inc/djinterp/modules/net/c/tls/tls_openssl.h"  // the engine
 #include "../net_tests_pki.h"                              // certificates
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // posix
 #include <pthread.h>  // pthread_create, pthread_join, pthread_t
 #include <unistd.h>   // close, read, write

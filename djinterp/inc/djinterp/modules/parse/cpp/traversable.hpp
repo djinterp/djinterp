@@ -47,7 +47,7 @@
 *   maybe<std::vector<int> > s = sequence(v);     // just({1,2,3})
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/traversable.hpp
+* path:      /inc/djinterp/modules/parse/cpp/traversable.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.11
 *                                                            revised: 2026.11.12
@@ -82,10 +82,10 @@ II.   GENERIC TRAVERSABLE OPERATIONS
 #include <utility>
 #include <vector>
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../functional/functor.hpp"
-#include "../../functional/applicative.hpp"
-#include "../../functional/foldable.hpp"
+#include "../../../cpp/djinterp.hpp"
+#include "../../../cpp/functional/functor.hpp"
+#include "../../../cpp/functional/applicative.hpp"
+#include "../../../cpp/functional/foldable.hpp"
 
 
 NS_DJINTERP

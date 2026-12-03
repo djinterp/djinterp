@@ -11,13 +11,13 @@
 * count of halfwords from the branch, with a big-endian read-modify-write.
 *
 *
-* path:      /src/djinterp/c/modules/jit/jit_s390x.c
+* path:      /src/djinterp/modules/jit/c/jit_s390x.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
 *                                                            revised: 2026.09.20
 *******************************************************************************/
 
-#include "../../../../../inc/djinterp/c/modules/jit/jit_s390x.h"
+#include "../../../../../inc/djinterp/modules/jit/c/jit_s390x.h"
 
 
 //==============================================================================

@@ -22,7 +22,7 @@
 *   As complex_matrix.h's, whose banner says.
 *
 *
-* path:      /inc/djinterp/c/modules/math/complex_matrix_cpp.h
+* path:      /inc/djinterp/modules/math/c/complex_matrix_cpp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
 *                                                            revised: 2026.11.28
@@ -52,7 +52,7 @@ TABLE OF CONTENTS
 #include "./math_common.h"     // D_MATH_FN, D_MATH_FN_KERNEL
 #include "./vector.h"          // d_internal_vector_acc_*: the compensated
                                // sums
-#include "../../../config/c/modules/math/cfg_mat.h"  // D_CFG_MATH_MATRIX_*
+#include "../config/c/cfg_mat.h"                     // D_CFG_MATH_MATRIX_*
 // the parts before this one whose names it uses
 #include "./complex_matrix_f.h"
 #include "./complex_matrix_f_eigensystem.h"

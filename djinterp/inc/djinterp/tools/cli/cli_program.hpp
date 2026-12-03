@@ -106,7 +106,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../cpp/djinterp.hpp"                         // framework root
 #include "../../c/util/sink_common.h"                 // dj_pack_sink
-#include "../../cpp/modules/parse/cli/arg_parser/arg_parser.hpp"  // DArgParser, command,
+#include "../../modules/parse/cpp/cli/arg_parser/arg_parser.hpp"  // DArgParser, command,
                                                       // DCString, text, guard
 #include "./c/cli_plugin.h"                           // dj_cli_plugin_host,
                                                       // the plugin calls

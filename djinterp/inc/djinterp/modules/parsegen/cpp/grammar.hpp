@@ -18,7 +18,7 @@
 * the grammar denotes and a default would let a frontend get it wrong silently.
 *
 *
-* path:      /inc/djinterp/cpp/modules/parsegen/grammar.hpp
+* path:      /inc/djinterp/modules/parsegen/cpp/grammar.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
 *                                                            revised: 2026.10.02
@@ -38,9 +38,9 @@
 #include <initializer_list>         // std::initializer_list
 #include <type_traits>              // std::is_standard_layout
 // djinterp
-#include "../parse/charset.hpp"     // parse::charset
-#include "../parse/diagnostic.hpp"  // parse::diagnostics
-#include "../../../c/modules/parsegen/grammar.h"            // the C grammar this layer faces
+#include "../../parse/cpp/charset.hpp" // parse::charset
+#include "../../parse/cpp/diagnostic.hpp" // parse::diagnostics
+#include "../c/grammar.h"                                   // the C grammar this layer faces
 #include "./registry.hpp"           // parsegen::DFeatureSet, NS_PARSEGEN
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t, uint32_t,

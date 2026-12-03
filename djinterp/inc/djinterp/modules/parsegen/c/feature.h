@@ -26,7 +26,7 @@
 *   Requires: parsegen/c/parsegen.h (subsystem umbrella).
 *
 *
-* path:      /inc/djinterp/c/modules/parsegen/feature.h
+* path:      /inc/djinterp/modules/parsegen/c/feature.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
 *                                                            revised: 2026.10.23

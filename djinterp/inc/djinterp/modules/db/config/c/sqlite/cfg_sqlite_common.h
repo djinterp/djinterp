@@ -2,7 +2,7 @@
 * djinterp [c][db]                                           cfg_sqlite_common.h
 *
 * Build-time configuration shared by every module of djinterp's SQLite layer
-* (c/modules/db/sqlite/sqlite_*.h).
+* (modules/db/c/sqlite/sqlite_*.h).
 *   One knob decides what the layer is built over: SQLite, or stubs that
 * report D_DB_UNSUPPORTED, so that code using the layer compiles and links
 * where SQLite is absent and decides at run time, as the libcurl binding does.
@@ -17,7 +17,7 @@
 * includes dconfig.h first (which resolves env's config before this one),
 * stops at the layer's sources with an #error; it sets
 * D_CFG_ENV_USING_SQLITE=1 itself.
-*   Nothing else that includes the layer, cpp/modules/db's sqlite_connection
+*   Nothing else that includes the layer, modules/db/cpp's sqlite_connection
 * among it, has sqlite3.h in scope, unless the program asks for env's detection
 * itself. The public headers never include it: it spells `long long`, which ISO
 * C++98 refuses, and the headers are meant to be consumable from C++98 on.
@@ -26,14 +26,14 @@
 * which a library may leave out: Apple's system SQLite has neither its
 * functions nor their declarations.
 *
-*   targets:  c/modules/db/sqlite/sqlite_*.h and their sources ->
+*   targets:  modules/db/c/sqlite/sqlite_*.h and their sources ->
 *             D_INTERNAL_SQLITE, D_SQLITE_FLOOR_VERSION_NUMBER;
-*             src/djinterp/c/modules/db/sqlite/sqlite_internal.h ->
+*             src/djinterp/modules/db/c/sqlite/sqlite_internal.h ->
 *             D_INTERNAL_SQLITE_LOAD_EXTENSION
 *   requires: cfg_common.h, cfg_env_sqlite.h
 *
 *
-* path:      /inc/djinterp/config/c/modules/db/sqlite/cfg_sqlite_common.h
+* path:      /inc/djinterp/modules/db/config/c/sqlite/cfg_sqlite_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.21
@@ -69,7 +69,7 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_DB_SQLITE_CFG_SQLITE_COMMON_H 1
 
 // djinterp
-#include "../../../../cfg_common.h"  // D_CFG_IS_ON, D_CFG_IS_BOOL, user overrides
+#include "../../../../../config/cfg_common.h" // D_CFG_IS_ON, D_CFG_IS_BOOL, user overrides
 
 
 //==============================================================================
@@ -150,7 +150,7 @@ TABLE OF CONTENTS
 #endif
 
 // djinterp
-#include "../../../../env/db/sqlite/cfg_env_sqlite.h"  // env's SQLite knobs
+#include "../../env/sqlite/cfg_env_sqlite.h"           // env's SQLite knobs
 
 
 //==============================================================================

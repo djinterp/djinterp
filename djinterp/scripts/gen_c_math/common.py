@@ -9,7 +9,7 @@ import sys
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 
 # the folder every header is written to, from the root
-CORE = "inc/djinterp/c/modules/math"
+CORE = "inc/djinterp/modules/math/c"
 
 FAMILIES = [
     # suffix, type, <float.h> prefix, name in prose

@@ -21,7 +21,7 @@
 *   None of its own: it compiles at every level from ISO strict C++98.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/math_common.hpp
+* path:      /inc/djinterp/modules/math/cpp/math_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.04
 *                                                            revised: 2026.11.24
@@ -31,7 +31,7 @@
 #define DJINTERP_MATH_MATH_COMMON_HPP 1
 
 // djinterp
-#include "../../djinterp.hpp"
+#include "../../../cpp/djinterp.hpp"
 
 
 // D_KEYWORD_MATH

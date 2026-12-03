@@ -71,7 +71,7 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // djinterp
-#include "djinterp/c/modules/parse/cli/arg_parser/arg_parser.h"  // dj_arg_command,
+#include "djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // dj_arg_command,
                                                          // dj_arg_option
 // vparse
 #include "./cli.hpp"  // context

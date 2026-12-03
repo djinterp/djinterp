@@ -249,44 +249,44 @@ in <code>docs/djinterp/&lt;module&gt;/</code>, so it lives here now.</p>
 <tr class="odd">
 <td><code>inc/djinterp/parse/c/X.h</code>,
 <code>src/djinterp/parse/c/X.c</code></td>
-<td><code>inc/djinterp/c/modules/parse/X.h</code>,
-<code>src/djinterp/c/modules/parse/X.c</code></td>
+<td><code>inc/djinterp/modules/parse/c/X.h</code>,
+<code>src/djinterp/modules/parse/c/X.c</code></td>
 </tr>
 <tr class="even">
 <td><code>inc/djinterp/parse/X.hpp</code></td>
-<td><code>inc/djinterp/cpp/modules/parse/X.hpp</code></td>
+<td><code>inc/djinterp/modules/parse/cpp/X.hpp</code></td>
 </tr>
 <tr class="odd">
 <td><code>inc/djinterp/parsegen/c/X.h</code>,
 <code>src/djinterp/parsegen/c/X.c</code></td>
-<td><code>inc/djinterp/c/modules/parsegen/X.h</code>,
-<code>src/djinterp/c/modules/parsegen/X.c</code></td>
+<td><code>inc/djinterp/modules/parsegen/c/X.h</code>,
+<code>src/djinterp/modules/parsegen/c/X.c</code></td>
 </tr>
 <tr class="even">
 <td><code>inc/djinterp/parsegen/X.hpp</code>,
 <code>.../parsegen/vparse/</code></td>
-<td><code>inc/djinterp/cpp/modules/parsegen/X.hpp</code>,
-<code>.../cpp/modules/parsegen/vparse/</code></td>
+<td><code>inc/djinterp/modules/parsegen/cpp/X.hpp</code>,
+<code>.../modules/parsegen/cpp/vparse/</code></td>
 </tr>
 <tr class="odd">
 <td><code>inc/djinterp/config/parse/cfg_parse.h</code></td>
-<td><code>inc/djinterp/config/c/modules/parse/cfg_parse.h</code></td>
+<td><code>inc/djinterp/modules/parse/config/c/cfg_parse.h</code></td>
 </tr>
 <tr class="even">
 <td><code>tests/djinterp/parse/c/</code>,
 <code>tests/djinterp/parsegen/c/</code></td>
-<td><code>tests/djinterp/c/modules/parse/</code>,
-<code>tests/djinterp/c/modules/parsegen/</code></td>
+<td><code>tests/djinterp/modules/parse/c/</code>,
+<code>tests/djinterp/modules/parsegen/c/</code></td>
 </tr>
 <tr class="odd">
 <td><code>tests/djinterp/parse/</code>,
 <code>tests/djinterp/parsegen/</code></td>
-<td><code>tests/djinterp/cpp/modules/parse/</code>,
-<code>tests/djinterp/cpp/modules/parsegen/</code></td>
+<td><code>tests/djinterp/modules/parse/cpp/</code>,
+<code>tests/djinterp/modules/parsegen/cpp/</code></td>
 </tr>
 <tr class="even">
 <td><code>build/cmake/config/testing/djinterp/parsegen/foundation/</code></td>
-<td><code>build/cmake/config/testing/djinterp/c/modules/parsegen/foundation/</code></td>
+<td><code>build/cmake/config/testing/djinterp/modules/parsegen/c/foundation/</code></td>
 </tr>
 <tr class="odd">
 <td><code>re_std/cstdint/dstdint.h</code>,
@@ -309,7 +309,7 @@ its body shows, with the paths above.</p>
 the old layout's and is superseded by the restructure's <code>c/</code>
 and <code>cpp/</code> trees; the rest of the record - the substrate, the
 steps, the decisions - stands. Expression core v2 is built on it:
-<code>docs/djinterp/c/modules/parse/expr/expression_core_v2.html</code>.</p>
+<code>docs/djinterp/modules/parse/c/expr/expression_core_v2.html</code>.</p>
 </blockquote>
 <h2 id="build-and-test">Build and test</h2>
 <p>The foundation's C sources build as C, at the C floor, into one

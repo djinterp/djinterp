@@ -56,7 +56,7 @@
 // djinterp - the layer under test (bare: the leaf adds inc/djinterp/core/fs)
 #include "../../../../inc/djinterp/cpp/filesys/dfile.hpp"
 // djinterp - the test framework's native C++ builder (full-from-inc)
-#include "djinterp/cpp/modules/test/test_builder.hpp"
+#include "djinterp/modules/test/cpp/test_builder.hpp"
 
 // T_PRINT, T_SINK, T_COPY_TO, T_FALSE, T_MISSING_STATUS_OK
 //   the shell commands the pipe tests run, in the shell d_pipe_open uses:

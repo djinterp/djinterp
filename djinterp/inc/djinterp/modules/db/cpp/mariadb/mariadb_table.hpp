@@ -14,7 +14,7 @@
 * when the connection opens: the has_ members ask it, never the headers.
 *
 *
-* path:      /inc/djinterp/cpp/modules/db/mariadb/mariadb_table.hpp
+* path:      /inc/djinterp/modules/db/cpp/mariadb/mariadb_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.20
 *                                                            revised: 2026.10.21
@@ -45,7 +45,7 @@ TABLE OF CONTENTS
 #include <utility>   // std::move
 #include <vector>    // std::vector
 // djinterp
-#include "../../../djinterp.hpp"             // framework root
+#include "../../../../cpp/djinterp.hpp"      // framework root
 #include "../mysql/mysql_common_table.hpp"  // mysql_common_table
 #include "./mariadb.hpp"                    // mariadb_connection
 

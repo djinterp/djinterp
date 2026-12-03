@@ -32,7 +32,7 @@
 * BLOB holding its BSON.
 *
 *
-* path:      /inc/djinterp/c/modules/db/mongodb/mongodb_query.h
+* path:      /inc/djinterp/modules/db/c/mongodb/mongodb_query.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
 *                                                            revised: 2026.10.28
@@ -53,7 +53,7 @@ TABLE OF CONTENTS
 #define DJINTERP_C_DB_MONGODB_MONGODB_QUERY_H 1
 
 // djinterp
-#include "../../../djinterp.h"    // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "./mongodb_common.h"  // dj_mongodb, the layer's results
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: this header's

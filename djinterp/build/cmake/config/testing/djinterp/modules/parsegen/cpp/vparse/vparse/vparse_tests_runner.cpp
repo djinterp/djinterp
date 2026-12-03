@@ -5,8 +5,8 @@
 #include <string>
 #include <vector>
 // djinterp
-#include <djinterp/cpp/modules/parsegen/vparse/machine.hpp>
-#include <djinterp/cpp/modules/parsegen/vparse/peg.hpp>
+#include <djinterp/modules/parsegen/cpp/vparse/machine.hpp>
+#include <djinterp/modules/parsegen/cpp/vparse/peg.hpp>
 
 
 

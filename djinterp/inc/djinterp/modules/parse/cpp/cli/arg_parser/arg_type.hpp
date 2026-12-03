@@ -37,7 +37,7 @@
 * deriving from container_traits.
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/cli/arg_parser/arg_type.hpp
+* path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_type.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
 *                                                            revised: 2026.11.30
@@ -135,16 +135,16 @@ TABLE OF CONTENTS
 #include <utility>    // std::pair
 #include <vector>     // std::vector
 // djinterp
-#include "../../../../djinterp.hpp"          // framework root
+#include "../../../../../cpp/djinterp.hpp"   // framework root
 #include "../../../../../c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
-#include "../../../../../config/c/modules/parse/cli/arg_parser/cfg_arg_parser.h"  // knobs
+#include "../../../config/c/cli/arg_parser/cfg_arg_parser.h"                      // knobs
 #include "../../../../../env/env.h"             // language levels,
                                           // D_ENV_HAS_LONG_LONG
-#include "../../../../../env/parse/cli/arg_parser/env_arg_parser.h"  // D_ENV_ARG_PARSER_WIDE_NATIVE
+#include "../../../env/cli/arg_parser/env_arg_parser.h"              // D_ENV_ARG_PARSER_WIDE_NATIVE
 #include "./arg_common.hpp"               // status, text, guard, scratch
-#include "../../../../../c/modules/parse/cli/arg_parser/arg_argv.h"                 // d_arg_wide_from_utf8,
+#include "../../../c/cli/arg_parser/arg_argv.h"                                     // d_arg_wide_from_utf8,
                                           // d_arg_utf8_from_wide
-#include "../../../../../c/modules/parse/cli/arg_parser/arg_type.h"                 // dj_arg_type, dj_arg_builtin,
+#include "../../../c/cli/arg_parser/arg_type.h"                                     // dj_arg_type, dj_arg_builtin,
                                           // d_arg_convert, d_arg_format
 // std, from C++11
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER

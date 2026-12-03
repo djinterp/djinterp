@@ -153,7 +153,7 @@
 * is empty below it.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/expr/arithmetic.hpp
+* path:      /inc/djinterp/modules/math/cpp/expr/arithmetic.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
 *                                                            revised: 2026.11.29
@@ -185,7 +185,7 @@ TABLE OF CONTENTS
 #define DJINTERP_MATH_EXPR_ARITHMETIC_HPP 1
 
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
+#include "../../../../cpp/djinterp.hpp" // framework root
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -195,21 +195,21 @@ TABLE OF CONTENTS
 #include <limits>   // std::numeric_limits
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../c/modules/math/circular.h"         // d_math_sin, _cos,
+#include "../../c/circular.h"                            // d_math_sin, _cos,
                                                          // double's
-#include "../../../../c/modules/math/elementary.h"       // d_math_sqrt,
+#include "../../c/elementary.h"                          // d_math_sqrt,
                                                          // _sin, _cos, ...
-#include "../../../../c/modules/math/exponential.h"      // d_math_exp,
+#include "../../c/exponential.h"                         // d_math_exp,
                                                          // _exp2, _log, ...
-#include "../../../../c/modules/math/hyperbolic.h"       // d_math_sinh,
+#include "../../c/hyperbolic.h"                          // d_math_sinh,
                                                          // _cosh, _tanh
-#include "../../../../c/modules/math/nearest_integer.h"  // d_math_floor,
+#include "../../c/nearest_integer.h"                     // d_math_floor,
                                                          // _ceil, ...
-#include "../../../../c/modules/math/power.h"            // d_math_pow,
+#include "../../c/power.h"                               // d_math_pow,
                                                          // _cbrt, _hypot
-#include "../../../../c/modules/math/remainder.h"        // d_math_fmod,
+#include "../../c/remainder.h"                           // d_math_fmod,
                                                          // _remainder
-#include "../../../../c/modules/math/tangent.h"          // d_math_tan,
+#include "../../c/tangent.h"                             // d_math_tan,
                                                          // _atan, _atan2
 #include "../math_common.hpp"                            // NS_MATH
 #include "../value.hpp"                                  // value

@@ -1,9 +1,9 @@
 # =============================================================================
 # djinterp [test] -
-# build/cmake/config/testing/djinterp/cpp/modules/net/cpp_net_tests.cmake
+# build/cmake/config/testing/djinterp/modules/net/cpp/cpp_net_tests.cmake
 #
 #  The function net's C++ leaves make their programs with. A program is one
-# of tests/djinterp/cpp/modules/net's mains with its tests, built twice, at
+# of tests/djinterp/modules/net/cpp's mains with its tests, built twice, at
 # C++98, the face's floor, and at C++20, as cpp_net_<name>_tests_cxx98 and
 # _cxx20: CTest tests whose exit status is the result. Each links net's core
 # and codec, net_common.cpp, the C sources it names, dmutex, and the tree's
@@ -25,7 +25,7 @@ function(djinterp_cpp_net_program)
         return()
     endif()
 
-    set(_root "${DJINTERP_SRC_ROOT}/djinterp/c/modules/net")
+    set(_root "${DJINTERP_SRC_ROOT}/djinterp/modules/net/c")
     file(GLOB _url   CONFIGURE_DEPENDS "${_root}/net_url*.c")
     file(GLOB _codec CONFIGURE_DEPENDS "${_root}/codec/codec_*.c")
     set(_core "${_root}/net_common.c" "${_root}/net_memory.c"
@@ -49,7 +49,7 @@ function(djinterp_cpp_net_program)
             SOURCES
                 ${_p_SOURCES}
                 ${_p_CXX}
-                "${DJINTERP_SRC_ROOT}/djinterp/cpp/modules/net/net_common.cpp"
+                "${DJINTERP_SRC_ROOT}/djinterp/modules/net/cpp/net_common.cpp"
                 ${_p_C}
                 ${_core})
         # the level asked, not the C++20 every target is given: C++98 drops

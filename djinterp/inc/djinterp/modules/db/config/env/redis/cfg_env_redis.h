@@ -17,7 +17,7 @@
 *   requires: cfg_common.h (D_CFG_IS_BOOL, user overrides, testing preset)
 *
 *
-* path:      /inc/djinterp/config/env/db/redis/cfg_env_redis.h
+* path:      /inc/djinterp/modules/db/config/env/redis/cfg_env_redis.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
 *                                                            revised: 2026.10.04
@@ -45,7 +45,7 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_ENV_DB_REDIS_CFG_ENV_REDIS_H 1
 
 // djinterp
-#include "../../../cfg_common.h"  // D_CFG_IS_BOOL, overrides, testing preset
+#include "../../../../../config/cfg_common.h" // D_CFG_IS_BOOL, overrides, testing preset
 
 
 //==============================================================================

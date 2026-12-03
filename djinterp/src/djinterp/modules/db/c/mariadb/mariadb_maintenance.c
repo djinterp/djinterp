@@ -12,7 +12,7 @@
 * MySQL would also say so of a view.
 *
 *
-* path:      /src/djinterp/c/modules/db/mariadb/mariadb_maintenance.c
+* path:      /src/djinterp/modules/db/c/mariadb/mariadb_maintenance.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.16
@@ -22,14 +22,14 @@
 // cfg_mariadb_common.h has env include mysql.h; it precedes every include.
 #define D_INTERNAL_MARIADB_SOURCE 1
 
-#include "../../../../../../inc/djinterp/c/modules/db/mariadb/mariadb_maintenance.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/db/c/mariadb/mariadb_maintenance.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL
 #include <string.h>  // strcmp
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/db/db_common.h"  // D_DB_*
+#include "../../../../../../inc/djinterp/modules/db/c/db_common.h"  // D_DB_*
 #include "../db_internal.h"  // d_internal_db_parse_integer
-#include "../../../../../../inc/djinterp/config/c/modules/db/mariadb/cfg_mariadb_common.h"  // D_INTERNAL_MARIADB
+#include "../../../../../../inc/djinterp/modules/db/config/c/mariadb/cfg_mariadb_common.h"  // D_INTERNAL_MARIADB
 #include "./mariadb_internal.h"  // mysql.h, the floor, the plumbing
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t

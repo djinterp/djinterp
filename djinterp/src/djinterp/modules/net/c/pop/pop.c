@@ -8,21 +8,21 @@
 * dj_pack_sink the caller passes in.
 *
 *
-* path:      /src/djinterp/c/modules/net/pop/pop.c
+* path:      /src/djinterp/modules/net/c/pop/pop.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.25
 *                                                            revised: 2026.10.31
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/net/pop/pop.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/net/c/pop/pop.h"  // corresponding header
 // std
 #include <stdio.h>   // snprintf
 #include <string.h>  // memchr, memcpy, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/env/net/pop/env_pop.h"     // D_ENV_POP_CAN_PLAIN
-#include "../../../../../../inc/djinterp/c/modules/net/codec/codec_digest.h"  // d_net_digest_*
-#include "../../../../../../inc/djinterp/c/modules/net/codec/codec_hex.h"     // d_net_hex_*
-#include "../../../../../../inc/djinterp/c/modules/net/codec/codec_line.h"    // d_net_line_*
-#include "../../../../../../inc/djinterp/c/modules/net/net_common.h"          // connections
+#include "../../../../../../inc/djinterp/modules/net/env/pop/env_pop.h" // D_ENV_POP_CAN_PLAIN
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_digest.h"  // d_net_digest_*
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_hex.h"     // d_net_hex_*
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_line.h"    // d_net_line_*
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"          // connections
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, PRIu32, PRIu64
 

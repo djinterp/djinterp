@@ -2,7 +2,7 @@
 * djinterp [cpp][test]                                test_traits_tests_pins.cpp
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/test_traits_tests_pins.cpp
+* path:      /tests/djinterp/modules/test/cpp/test_traits_tests_pins.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.14
 *                                                            revised: 2026.09.21

@@ -9,7 +9,7 @@
 #              test_report_runner/CMakeLists.txt
 # ============================================================================
 
-set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/cpp/modules/test/output")
+set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/modules/test/cpp/output")
 
 # the glob keys on the component stem, so a sibling suite's translation units
 # in the same flat tests directory are never pulled into this executable
@@ -26,7 +26,7 @@ djinterp_add_test_executable(test_report_runner_tests
         "${DJINTERP_SRC_ROOT}/djinterp/cpp/util/compress/compress.cpp"
         "${DJINTERP_SRC_ROOT}/djinterp/cpp/util/archive/archive.cpp"
     INCLUDES
-        "${DJINTERP_INC_ROOT}/djinterp/cpp/modules/test/output"  # bare header-under-test
+        "${DJINTERP_INC_ROOT}/djinterp/modules/test/cpp/output"  # bare header-under-test
         "${_tests_dir}")                             # bare suite-header
 
 # D_TEST_REPORT_ENABLE_ARCHIVE is REQUIRED, not optional - see the BUILD

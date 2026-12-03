@@ -51,7 +51,7 @@
 * from C++20.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/number_traits.hpp
+* path:      /inc/djinterp/modules/math/cpp/number_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
 *                                                            revised: 2026.11.29
@@ -82,8 +82,8 @@ TABLE OF CONTENTS
 #include <float.h>                    // FLT_EPSILON, DBL_EPSILON,
                                       // LDBL_EPSILON
 // djinterp
-#include "../../djinterp.hpp"                    // framework root
-#include "../../../c/modules/math/elementary.h"  // d_math_sqrt, d_internal_math_sqrt_pure
+#include "../../../cpp/djinterp.hpp"             // framework root
+#include "../c/elementary.h"                     // d_math_sqrt, d_internal_math_sqrt_pure
 #include "./math_common.hpp"                     // NS_MATH
 // re_std
 #include "../../../../re_std/cpp/type_traits/is_arithmetic.hpp"  // is_arithmetic

@@ -5,7 +5,7 @@
 * handlers, bound on a dispatcher, timing the span between two events.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/test_timer_tests_event.cpp
+* path:      /tests/djinterp/modules/test/cpp/test_timer_tests_event.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
 *                                                            revised: 2026.11.10

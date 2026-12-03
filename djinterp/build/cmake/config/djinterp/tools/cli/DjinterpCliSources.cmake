@@ -28,7 +28,7 @@ if(NOT DJINTERP_ROOT)
 endif()
 
 set(_djinterp_cli_src "${DJINTERP_ROOT}/src/djinterp")
-set(_djinterp_cli_parser "${_djinterp_cli_src}/c/modules/parse/cli/arg_parser")
+set(_djinterp_cli_parser "${_djinterp_cli_src}/modules/parse/c/cli/arg_parser")
 
 # DJINTERP_ARG_PARSER_SOURCES / DJINTERP_CLI_SOURCES
 #   the argument parser's sources, with what it writes through; the kit's,

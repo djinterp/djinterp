@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [c][utility]                                          ostream_tests.h
 *
-* The output stream's suite in DTest's C face (c/modules/test/test_suite.h).
+* The output stream's suite in DTest's C face (modules/test/c/test_suite.h).
 *   One entry point builds the module "ostream" imperatively: a block per
 * header - ostream.h, ostream_file.h, ostream_console.h and ostream_format.h
 * - then the differential test, with a test per group of checks.
@@ -22,7 +22,7 @@
 #define DJINTERP_TESTS_C_UTIL_OSTREAM_OSTREAM_TESTS_H 1
 
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // D_TEST_*
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 
 
 D_EXTERN_C_BEGIN

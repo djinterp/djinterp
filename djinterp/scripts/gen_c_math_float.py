@@ -9,7 +9,7 @@ floating-point kernel exists three times, for float, double and long double
 text, a template below in which @T@ is the type, @S@ the family's suffix and
 @P@, @EMIN@, @EMAX@, @MIN@, @MAX@, @EPS@, @DIG@ its <float.h> properties.
 
-It writes, each into inc/djinterp/c/modules/math/:
+It writes, each into inc/djinterp/modules/math/c/:
 
   float_order.h      the order of a floating-point type's values: successor,
                      predecessor, ordinal distance and advance - in pure

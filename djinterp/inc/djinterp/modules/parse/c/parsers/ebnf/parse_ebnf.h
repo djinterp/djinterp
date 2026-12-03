@@ -13,7 +13,7 @@
 *   synthetic nonterminals (e.g., __synth_0_rep__).
 *
 *
-* path:      /inc/djinterp/c/modules/parse/parsers/ebnf/parse_ebnf.h
+* path:      /inc/djinterp/modules/parse/c/parsers/ebnf/parse_ebnf.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.09
 *                                                            revised: 2026.11.04
@@ -23,7 +23,7 @@
 #define DJINTERP_C_PARSE_PARSERS_EBNF_PARSE_EBNF_H 1
 
 // djinterp
-#include "../../../../dckdint.h"         // d_ckd_mul
+#include "../../../../../c/dckdint.h"    // d_ckd_mul
 #include "../bnf/parse_bnf_common.h"     // the parser, the grammar
 
 /* ============================================================================

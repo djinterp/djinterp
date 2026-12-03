@@ -8,4 +8,4 @@
 # test inputs that are bytes, not text: no line ending is converted in any
 # checkout, so each case reads exactly as it was written (the parse stress
 # suite's fuzz corpus)
-tests/djinterp/c/modules/parse/stress/corpus/** -text
+tests/djinterp/modules/parse/c/stress/corpus/** -text

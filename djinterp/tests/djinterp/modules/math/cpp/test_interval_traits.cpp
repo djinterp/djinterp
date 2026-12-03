@@ -2,7 +2,7 @@
 * djinterp [cpp][math]                                  test_interval_traits.cpp
 *
 *
-* path:      /tests/djinterp/cpp/modules/math/test_interval_traits.cpp
+* path:      /tests/djinterp/modules/math/cpp/test_interval_traits.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
 *                                                            revised: 2026.09.21
@@ -10,10 +10,10 @@
 // djinterp
 // test_interval_traits.cpp - verifies the discreteness traits discriminate
 // correctly. All checks are static_asserts: if this compiles, it passes.
-#include "djinterp/cpp/modules/math/interval/closed_interval.hpp"
-#include "djinterp/cpp/modules/math/interval/open_interval.hpp"
-#include "djinterp/cpp/modules/math/interval/discrete_interval.hpp"
-#include "djinterp/cpp/modules/math/interval/interval.hpp"
+#include "djinterp/modules/math/cpp/interval/closed_interval.hpp"
+#include "djinterp/modules/math/cpp/interval/open_interval.hpp"
+#include "djinterp/modules/math/cpp/interval/discrete_interval.hpp"
+#include "djinterp/modules/math/cpp/interval/interval.hpp"
 
 using namespace djinterp::math;
 

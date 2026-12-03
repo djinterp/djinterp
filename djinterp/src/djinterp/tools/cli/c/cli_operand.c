@@ -24,7 +24,7 @@
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/c/filesys/file_stat.h"  // d_file_mode
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_common.h"  // statuses
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // statuses
 #include "../../../../../inc/djinterp/tools/cli/c/cli_program.h"  // d_cli_report
 #include "./cli_internal.h"  // d_cli_internal_mode_kind
 // re_std

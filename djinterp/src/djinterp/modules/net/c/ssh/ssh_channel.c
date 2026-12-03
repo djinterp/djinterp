@@ -6,22 +6,22 @@
 * both. The last functions make a channel a net.h connection.
 *
 *
-* path:      /src/djinterp/c/modules/net/ssh/ssh_channel.c
+* path:      /src/djinterp/modules/net/c/ssh/ssh_channel.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.13
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh_channel.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_channel.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t, NULL
 #include <string.h>   // memset
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../../../inc/djinterp/c/modules/net/net_common.h"  // dj_net_connection
-#include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh_engine.h"  // dj_ssh_engine_vtable
-#include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh_session.h"  // dj_ssh_session
-#include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh_internal.h"  // d_ssh_internal_*
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // dj_net_connection
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_engine.h"  // dj_ssh_engine_vtable
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_session.h"  // dj_ssh_session
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_internal.h"  // d_ssh_internal_*
 
 
 // the table of a channel's connection view, which the last functions define

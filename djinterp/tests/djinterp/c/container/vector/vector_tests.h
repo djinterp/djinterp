@@ -25,7 +25,7 @@
 // djinterp
 #include "../../../../../inc/djinterp/c/container/vector/vector.h"
 #include "../../../../../inc/djinterp/c/string_fn.h"
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
 /******************************************************************************

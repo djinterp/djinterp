@@ -10,7 +10,7 @@
 * d_parsegen_grammar_init_fixed, that function is one call.
 *
 *
-* path:      /tests/djinterp/c/modules/parsegen/parsegen_c_tests.c
+* path:      /tests/djinterp/modules/parsegen/c/parsegen_c_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
 *                                                            revised: 2026.10.04
@@ -21,11 +21,11 @@
 #include <stddef.h>   // size_t, NULL
 #include <string.h>   // strcmp
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/parse/charset.h"      // dj_parse_charset
-#include "../../../../../inc/djinterp/c/modules/parse/diagnostic.h"   // the sink
-#include "../../../../../inc/djinterp/c/modules/parsegen/analysis.h"  // facts, analyze
-#include "../../../../../inc/djinterp/c/modules/parsegen/grammar.h"   // the grammar
-#include "../../../../../inc/djinterp/c/modules/parsegen/registry.h"  // stage selection
+#include "../../../../../inc/djinterp/modules/parse/c/charset.h"      // dj_parse_charset
+#include "../../../../../inc/djinterp/modules/parse/c/diagnostic.h"   // the sink
+#include "../../../../../inc/djinterp/modules/parsegen/c/analysis.h"  // facts, analyze
+#include "../../../../../inc/djinterp/modules/parsegen/c/grammar.h"   // the grammar
+#include "../../../../../inc/djinterp/modules/parsegen/c/registry.h"  // stage selection
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint8_t,
                                                      // uint16_t, uint32_t

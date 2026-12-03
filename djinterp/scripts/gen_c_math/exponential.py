@@ -1080,7 +1080,7 @@ TABLE OF CONTENTS
                              // _round_pair_*
 #include "./float_order.h"   // d_internal_math_pow2_*, _binade_of_*
 #include "./math_common.h"   // D_MATH_FN
-#include "../../../config/c/modules/math/cfg_exponential.h"  // D_CFG_MATH_*_FAST
+#include "../../../modules/math/config/c/cfg_exponential.h"  // D_CFG_MATH_*_FAST
 """
 
 EXPONENTIAL_TAIL = r"""

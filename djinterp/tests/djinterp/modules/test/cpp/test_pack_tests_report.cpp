@@ -12,7 +12,7 @@
 * emptied), and facade-failure propagation (a non-ok status leaves _out empty).
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/test_pack_tests_report.cpp
+* path:      /tests/djinterp/modules/test/cpp/test_pack_tests_report.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
 *                                                            revised: 2026.11.05

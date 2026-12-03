@@ -3,7 +3,7 @@
 *
 * DTest's C face, test_suite.h, as C++ suites use it: its check macros in C++
 * test functions, and D_TEST_CASE writing rows of C++'s tables as well as C's.
-*   The C face's own suite (tests/djinterp/c/modules/test) holds its behaviour;
+*   The C face's own suite (tests/djinterp/modules/test/c) holds its behaviour;
 * this one holds what only C++ can show: a template's comma inside a check, a
 * row of C++'s test_spec, a text check made under C++'s run_module, where no
 * C suite is running, and run_module's check sink, which counts its tests'
@@ -13,7 +13,7 @@
 * them to run_module, so the suite runs only if those rows are right.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/test_suite_tests.hpp
+* path:      /tests/djinterp/modules/test/cpp/test_suite_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.15
 *                                                            revised: 2026.12.01
@@ -46,9 +46,9 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 // djinterp
 #include "djinterp/cpp/djinterp.hpp"                     // framework root
-#include "djinterp/c/modules/test/test_suite.h"          // under test
+#include "djinterp/modules/test/c/test_suite.h"          // under test
 #ifdef DTEST_SPEC_MODE
-    #include "djinterp/cpp/modules/test/test_defaults.hpp"  // module_spec
+    #include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec
 #endif  // DTEST_SPEC_MODE
 
 

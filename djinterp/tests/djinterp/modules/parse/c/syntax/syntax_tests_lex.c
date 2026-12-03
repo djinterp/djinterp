@@ -6,7 +6,7 @@
 * comment that a line splice comes before.
 *
 *
-* path:      /tests/djinterp/c/modules/parse/syntax/syntax_tests_lex.c
+* path:      /tests/djinterp/modules/parse/c/syntax/syntax_tests_lex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
 *                                                            revised: 2026.11.23

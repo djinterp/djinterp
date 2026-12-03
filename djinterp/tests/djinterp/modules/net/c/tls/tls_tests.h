@@ -15,7 +15,7 @@
 * it. Each test returns true when every assertion held.
 *
 *
-* path:      /tests/djinterp/c/modules/net/tls/tls_tests.h
+* path:      /tests/djinterp/modules/net/c/tls/tls_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.14
@@ -47,12 +47,12 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/net/net_memory.h"       // dj_net_pipe
-#include "../../../../../../inc/djinterp/c/modules/net/tls/tls.h"          // the kernel
-#include "../../../../../../inc/djinterp/c/modules/net/tls/tls_openssl.h"  // the engine
+#include "../../../../../../inc/djinterp/modules/net/c/net_memory.h"       // dj_net_pipe
+#include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"          // the kernel
+#include "../../../../../../inc/djinterp/modules/net/c/tls/tls_openssl.h"  // the engine
 #include "../net_tests_pki.h"                              // certificates
 #include "../net_tests_assert.h"                        // asserts
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 D_EXTERN_C_BEGIN

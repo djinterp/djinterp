@@ -20,7 +20,7 @@
 * off around their declarations alone.
 *
 *
-* path:      /tests/djinterp/c/modules/parse/cli/arg_parser/arg_sweep_tests.c
+* path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_sweep_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
 *                                                            revised: 2026.11.20
@@ -34,9 +34,9 @@
 #include <string.h>   // memcmp, memcpy, strcmp, strncmp
 // djinterp
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
-#include "../../../../../../../inc/djinterp/config/c/modules/parse/cli/arg_parser/cfg_arg_parser.h"  // the knobs
+#include "../../../../../../../inc/djinterp/modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h"  // the knobs
 #include "../../../../../../../inc/djinterp/env/env.h"  // D_ENV_COMPILER_CLANG
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_parser.h"  // the parser
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // the parser
 #include "../../tests_section.h"  // dj_tests_section
 // re_std
 #include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // intmax_t

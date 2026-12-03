@@ -29,9 +29,9 @@
 #     ctest -R parse_tests
 # and it lands at bin/<arch>-<Config>/testing/djinterp/parse/parse_tests.
 #
-# path: /build/cmake/config/testing/djinterp/cpp/modules/parse/parse/CMakeLists.txt
+# path: /build/cmake/config/testing/djinterp/modules/parse/cpp/parse/CMakeLists.txt
 
-set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/cpp/modules/parse")
+set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/modules/parse/cpp")
 
 # The section TUs, globbed from tests/.  The _main.cpp filter drops any stale
 # tests/...\_main.cpp so a scratch main() can never collide with the runner's
@@ -45,7 +45,7 @@ djinterp_add_test_executable(parse_tests
         "${CMAKE_CURRENT_SOURCE_DIR}/parse_tests_runner.cpp"
         ${_sources}
     INCLUDES
-        "${DJINTERP_INC_ROOT}/djinterp/cpp/modules/parse"      # bare header-under-test include
+        "${DJINTERP_INC_ROOT}/djinterp/modules/parse/cpp"      # bare header-under-test include
         "${_tests_dir}")                           # bare suite-header include
 
 # BUILD NOTE (aggregate): this delivery ships no parent CMakeLists, because a

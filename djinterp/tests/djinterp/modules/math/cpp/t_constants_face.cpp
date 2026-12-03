@@ -18,18 +18,18 @@
 *
 *   Build (from the repo root), at any level from C++98:
 *     c++ -std=c++98 -Wall -Wextra -Werror -pedantic-errors -Iinc              \
-*         tests/djinterp/cpp/modules/math/t_constants_face.cpp                 \
+*         tests/djinterp/modules/math/cpp/t_constants_face.cpp                 \
 *         -o t_constants -lm
 *
 *
-* path:      /tests/djinterp/cpp/modules/math/t_constants_face.cpp
+* path:      /tests/djinterp/modules/math/cpp/t_constants_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.08
 *                                                            revised: 2026.11.29
 *******************************************************************************/
-#include "../../../../../inc/djinterp/cpp/modules/math/constants.hpp"  // tested
+#include "../../../../../inc/djinterp/modules/math/cpp/constants.hpp"  // tested
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/math/exponential.h"  // d_math_*_exp_c,
+#include "../../../../../inc/djinterp/modules/math/c/exponential.h"  // d_math_*_exp_c,
                                                         // _log_c, _sqrt_c
 // std
 #include <cfloat>   // LDBL_MANT_DIG

@@ -36,8 +36,8 @@
 #include <utility>       // std::pair
 #include <vector>        // std::vector
 // djinterp
-#include "djinterp/cpp/modules/parsegen/vparse/peg.hpp"      // peg::CALL, peg::MEMO
-#include "djinterp/cpp/modules/parsegen/vparse/session.hpp"  // session, for the programs
+#include "djinterp/modules/parsegen/cpp/vparse/peg.hpp"      // peg::CALL, peg::MEMO
+#include "djinterp/modules/parsegen/cpp/vparse/session.hpp"  // session, for the programs
                                                  // it builds
 // vparse
 #include "../../../../inc/djinterp/tools/vparse/heat.hpp"   // build_heat,

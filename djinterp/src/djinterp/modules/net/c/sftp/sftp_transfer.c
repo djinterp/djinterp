@@ -11,12 +11,12 @@
 * is read, so the stream stays in step for the next request.
 *
 *
-* path:      /src/djinterp/c/modules/net/sftp/sftp_transfer.c
+* path:      /src/djinterp/modules/net/c/sftp/sftp_transfer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.10.12
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/net/sftp/sftp_client.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/net/c/sftp/sftp_client.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t, NULL
@@ -25,7 +25,7 @@
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"            // framework root
 #include "../../../../../../inc/djinterp/c/util/sink_common.h"    // dj_pack_bytes
-#include "../../../../../../inc/djinterp/c/modules/net/sftp/sftp_common.h"  // codec
+#include "../../../../../../inc/djinterp/modules/net/c/sftp/sftp_common.h"  // codec
 #include "./sftp_client_internal.h"                         // shared helpers
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t

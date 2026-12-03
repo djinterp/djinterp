@@ -39,7 +39,7 @@
 * D_CFG_TEST_EVENT_STABLE_ORDER and D_CFG_TEST_EVENT_VALIDATE_PAYLOAD.
 *
 *
-* path:      /inc/djinterp/config/c/modules/test/cfg_test_event.h
+* path:      /inc/djinterp/modules/test/config/c/cfg_test_event.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.11
 *                                                            revised: 2026.11.01
@@ -60,7 +60,7 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_TEST_CFG_TEST_EVENT_H 1
 
 // djinterp
-#include "../../../cfg_common.h"  // D_CFG_NORM
+#include "../../../../config/cfg_common.h" // D_CFG_NORM
 
 
 //==============================================================================

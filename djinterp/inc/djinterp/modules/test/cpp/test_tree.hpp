@@ -71,7 +71,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/test_tree.hpp
+* path:      /inc/djinterp/modules/test/cpp/test_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.17
 *                                                            revised: 2026.10.03
@@ -112,10 +112,10 @@ TABLE OF CONTENTS
 #include <utility>      // std::declval
 #include <vector>       // std::vector
 // djinterp
-#include "../../djinterp.hpp"           // framework root
-#include "../../meta/type_utility.hpp"  // clean_t
-#include "../../meta/type_traits.hpp"   // unused here
-#include "../../container/tree/nary/nary_tree.hpp"  // nary_tree, append_child
+#include "../../../cpp/djinterp.hpp"    // framework root
+#include "../../../cpp/meta/type_utility.hpp" // clean_t
+#include "../../../cpp/meta/type_traits.hpp" // unused here
+#include "../../../cpp/container/tree/nary/nary_tree.hpp" // nary_tree, append_child
 #include "./test_common.hpp"            // test_status, skipped, error
 #include "./test_kind.hpp"              // test_kind, find_kind, is_leaf
 #include "./test_container.hpp"         // unused here

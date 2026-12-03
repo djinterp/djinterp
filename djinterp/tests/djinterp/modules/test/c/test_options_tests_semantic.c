@@ -5,7 +5,7 @@
 * D_TEST_SHOULD_COUNT_*, D_TEST_SHOULD_PRINT_* and D_TEST_SHOULD_PUSH_* checks.
 *
 *
-* path:      /tests/djinterp/c/modules/test/test_options_tests_semantic.c
+* path:      /tests/djinterp/modules/test/c/test_options_tests_semantic.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
 *                                                            revised: 2026.11.08

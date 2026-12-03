@@ -26,7 +26,7 @@
 *   D_CFG_DB_LOG_VENDOR_MESSAGE, below: 1 by default.
 *
 *
-* path:      /inc/djinterp/config/c/modules/db/cfg_db_log.h
+* path:      /inc/djinterp/modules/db/config/c/cfg_db_log.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
 *                                                            revised: 2026.11.19
@@ -49,7 +49,7 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_DB_CFG_DB_LOG_H 1
 
 // djinterp
-#include "../../../cfg_common.h"  // D_CFG_NORM, D_CFG_IS_BOOL
+#include "../../../../config/cfg_common.h" // D_CFG_NORM, D_CFG_IS_BOOL
 
 
 //==============================================================================

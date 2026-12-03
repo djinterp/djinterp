@@ -9,7 +9,7 @@
 * queries, and the dj_net_connection table - is common to every build.
 *
 *
-* path:      /src/djinterp/c/modules/net/tcp/tcp.c
+* path:      /src/djinterp/modules/net/c/tcp/tcp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.11.24
@@ -28,7 +28,7 @@
     #endif  // _POSIX_C_SOURCE
 #endif
 
-#include "../../../../../../inc/djinterp/c/modules/net/tcp/tcp.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"  // corresponding header
 // std
 #include <errno.h>   // errno, EINTR, EAGAIN, and the codes mapped below
 #include <limits.h>  // INT_MAX

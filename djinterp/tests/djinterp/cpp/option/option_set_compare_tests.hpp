@@ -68,7 +68,7 @@ III.  BLOCK PROVIDERS        (one block_spec per section group)
 #include <type_traits>
 // djinterp
 // djinterp (resolved via the project include path)
-#include "djinterp/cpp/modules/test/test_defaults.hpp"             // module_spec / block_spec / test_spec, run_module
+#include "djinterp/modules/test/cpp/test_defaults.hpp"             // module_spec / block_spec / test_spec, run_module
 #ifndef DTEST_SPEC_MODE
 #include "djinterp/cpp/option/option_set_compare.hpp" // DKeyList, congruity, value carriers, value_eq
 #endif  // !DTEST_SPEC_MODE

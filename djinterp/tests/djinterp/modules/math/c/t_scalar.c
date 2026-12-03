@@ -30,10 +30,10 @@
 *
 *   Build (from the repo root), at any language level from C99:
 *     cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic-errors -Iinc             \
-*        tests/djinterp/c/modules/math/t_scalar.c -o t_scalar -lm
+*        tests/djinterp/modules/math/c/t_scalar.c -o t_scalar -lm
 *
 *
-* path:      /tests/djinterp/c/modules/math/t_scalar.c
+* path:      /tests/djinterp/modules/math/c/t_scalar.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
 *                                                            revised: 2026.11.29
@@ -54,7 +54,7 @@
     #include <cmath>  // std::lerp
 #endif
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/math/scalar.h"  // unit under
+#include "../../../../../inc/djinterp/modules/math/c/scalar.h"  // unit under
                                                                 // test
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t

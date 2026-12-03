@@ -21,7 +21,7 @@
 *   Requires linking against libclang (-lclang).
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/parsers/cpp/clang_util.hpp
+* path:      /inc/djinterp/modules/parse/cpp/parsers/cpp/clang_util.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.18
 *                                                            revised: 2026.11.23
@@ -34,7 +34,7 @@
 //   switch: 1 when D_CFG_PARSE_LIBCLANG is on and libclang's C API,
 // <clang-c/Index.h>, is found. Off by default, so this header compiles to
 // nothing until the LLVM adapter ports the parser to today's arena.
-#include "../../../../../config/c/modules/parse/cfg_parse.h"  // D_INTERNAL_PARSE_LIBCLANG
+#include "../../../config/c/cfg_parse.h"                      // D_INTERNAL_PARSE_LIBCLANG
 
 #if (D_INTERNAL_PARSE_LIBCLANG == 1)
 
@@ -46,8 +46,8 @@
 // clang
 #include <clang-c/Index.h>
 // djinterp
-#include "../../../../djinterp.hpp"
-#include "../../../../container/arena/arena.hpp"
+#include "../../../../../cpp/djinterp.hpp"
+#include "../../../../../cpp/container/arena/arena.hpp"
 #include "cross_ref.hpp"
 #include "../../parse_context.hpp"
 // re_std

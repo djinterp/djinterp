@@ -88,7 +88,7 @@ IV.   SPEC PROVIDER                       (DTEST_SPEC_MODE: comparator_spec)
     // keeps the C++98-subset section builds - which never define
     // DTEST_SPEC_MODE - free of the framework, preserving the dual-standard
     // contract above.
-#   include <djinterp/cpp/modules/test/test_defaults.hpp>
+#   include <djinterp/modules/test/cpp/test_defaults.hpp>
 #endif
 
 

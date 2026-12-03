@@ -37,7 +37,7 @@
 * (RE_STD_HAS_INT64), as djin.h and option_env_desc.h are.
 *
 *
-* path:      /inc/djinterp/c/modules/interp/djin_desc.h
+* path:      /inc/djinterp/modules/interp/c/djin_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
 *                                                            revised: 2026.11.19
@@ -59,9 +59,9 @@ TABLE OF CONTENTS
 #define DJINTERP_C_INTERP_DJIN_DESC_H 1
 
 // djinterp
-#include "../../djinterp.h"           // framework root
-#include "../../desc/desc.h"          // struct dj_desc_sink
-#include "../../option/option_env.h"  // struct dj_option_env
+#include "../../../c/djinterp.h"      // framework root
+#include "../../../c/desc/desc.h"     // struct dj_desc_sink
+#include "../../../c/option/option_env.h" // struct dj_option_env
 #include "./djin.h"                   // struct dj_djin
 
 

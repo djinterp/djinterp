@@ -13,7 +13,7 @@
 * seeds the generator before its first draw.
 *
 *
-* path:      /tests/djinterp/c/modules/math/math_tests_random.h
+* path:      /tests/djinterp/modules/math/c/math_tests_random.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
 *                                                            revised: 2026.11.07

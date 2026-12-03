@@ -80,13 +80,13 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_MATH_VALUE_ATOMIC_HOLDERS (config/c/modules/math/cfg_value.h):
+*   D_CFG_MATH_VALUE_ATOMIC_HOLDERS (modules/math/config/c/cfg_value.h):
 * whether a box counts its holders atomically, on by default where the compiler
 * gives atomic operations (S326). It compiles as C and as C++ from C++98; its
 * pure kernels are constant expressions from C++14.
 *
 *
-* path:      /inc/djinterp/c/modules/math/value.h
+* path:      /inc/djinterp/modules/math/c/value.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
 *                                                            revised: 2026.11.24
@@ -146,7 +146,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "./math_common.h"   // D_MATH_FN, dj_math_imax, dj_math_umax
 #include "./rational.h"      // dj_rational, its kernels and conversions
-#include "../../../config/c/modules/math/cfg_value.h"  // D_INTERNAL_MATH_VALUE_HOLDERS
+#include "../config/c/cfg_value.h"                     // D_INTERNAL_MATH_VALUE_HOLDERS
 // MSVC's interlocked functions, where they count the holders
 #if (D_INTERNAL_MATH_VALUE_HOLDERS >= 2)
     #include <intrin.h>      // _InterlockedIncrement, _InterlockedDecrement

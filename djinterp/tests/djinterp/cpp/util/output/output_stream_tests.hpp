@@ -2,7 +2,7 @@
 * djinterp [cpp][utility]                                output_stream_tests.hpp
 *
 * The output stream's C++ suite, in DTest's C face
-* (c/modules/test/test_suite.h), which compiles at every C++ level from C++98.
+* (modules/test/c/test_suite.h), which compiles at every C++ level from C++98.
 *   One entry point builds the module "output_stream" imperatively: a block
 * per header, with a test per group of checks.
 *
@@ -22,7 +22,7 @@
 #define DJINTERP_TESTS_CPP_UTIL_OUTPUT_OUTPUT_STREAM_TESTS_HPP 1
 
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // D_TEST_*
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 
 
 //==============================================================================

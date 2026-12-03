@@ -2,7 +2,7 @@
 * djinterp [c][utility]                                       pdf_stream_tests.c
 *
 *   The PDF writer on the output stream, from C, in DTest's C face
-* (c/modules/test/test_suite.h): the decimal-point ruling and save_to
+* (modules/test/c/test_suite.h): the decimal-point ruling and save_to
 * (stream 1). d_pdf_num and d_pdf_set_color write numbers through
 * d_ostream_write_double, so they give "%g"'s bytes in the C locale whatever
 * the program's locale: checked against snprintf under the C locale, at

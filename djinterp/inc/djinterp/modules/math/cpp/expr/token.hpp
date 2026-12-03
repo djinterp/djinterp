@@ -38,7 +38,7 @@
 * is empty below it.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/expr/token.hpp
+* path:      /inc/djinterp/modules/math/cpp/expr/token.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
 *                                                            revised: 2026.11.24
@@ -64,7 +64,7 @@ TABLE OF CONTENTS
 #define DJINTERP_MATH_EXPR_TOKEN_HPP 1
 
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
+#include "../../../../cpp/djinterp.hpp" // framework root
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -73,7 +73,7 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../c/modules/math/decimal.h"  // d_math_decimal_length, _to_*
+#include "../../c/decimal.h"                     // d_math_decimal_length, _to_*
 #include "../math_common.hpp"                    // NS_MATH
 #include "./expr_common.hpp"                     // expr_result, expr_syntax
 

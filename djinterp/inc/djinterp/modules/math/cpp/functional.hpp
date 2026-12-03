@@ -45,7 +45,7 @@
 *   None of its own: it compiles from C++11 and is empty below it (N1).
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/functional.hpp
+* path:      /inc/djinterp/modules/math/cpp/functional.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
 *                                                            revised: 2026.11.24
@@ -64,7 +64,7 @@ TABLE OF CONTENTS
 #define DJINTERP_MATH_FUNCTIONAL_HPP 1
 
 // djinterp
-#include "../../djinterp.hpp"  // framework root
+#include "../../../cpp/djinterp.hpp" // framework root
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -74,9 +74,9 @@ TABLE OF CONTENTS
 
 // djinterp - functional subframework (see LAYOUT NOTE)
 #ifndef DJINTERP_MATH_FUNCTIONAL_NO_DEPS
-    #include "../../functional/compose.hpp"   // compose / pipe / pipe_all
-    #include "../../functional/curry.hpp"     // curry / flip / uncurry
-    #include "../../functional/pipeline.hpp"  // DFunctionPipeline
+    #include "../../../cpp/functional/compose.hpp" // compose / pipe / pipe_all
+    #include "../../../cpp/functional/curry.hpp" // curry / flip / uncurry
+    #include "../../../cpp/functional/pipeline.hpp" // DFunctionPipeline
 #endif
 
 

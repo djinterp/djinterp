@@ -2,7 +2,7 @@
 * djinterp [c][db]                                                sqlite_tests.c
 *
 *   Conformance tests for djinterp's SQLite convenience layer: every
-* function in c/modules/db/sqlite/sqlite_*.h and c/modules/db/db_common.h, its
+* function in modules/db/c/sqlite/sqlite_*.h and modules/db/c/db_common.h, its
 * success paths, its documented failures and its argument checks, against
 * whatever SQLite it is linked with. Where the answer depends on the library -
 * a feature 3.25.0 added, a refusal before 3.15.0 - the check asks the
@@ -19,13 +19,13 @@
 *   Build: CMake's c_sqlite_tests, or scripts/ci/check_db_sqlite.sh, which runs
 * it across compilers, standards and releases. By hand, from the repo root, at
 * any language level from C99: this file and its runner, sqlite_tests_runner.c
-* in the CMake leaf (build/cmake/config/testing/djinterp/c/modules/db/sqlite/),
-* with DTest's C face (src/djinterp/c/modules/test/test_suite.c), db_*.c and the
-* layer's sources, and -Iinc -Itests/djinterp/c/modules/db/sqlite, against an
+* in the CMake leaf (build/cmake/config/testing/djinterp/modules/db/c/sqlite/),
+* with DTest's C face (src/djinterp/modules/test/c/test_suite.c), db_*.c and the
+* layer's sources, and -Iinc -Itests/djinterp/modules/db/c/sqlite, against an
 * SQLite amalgamation or a system library.
 *
 *
-* path:      /tests/djinterp/c/modules/db/sqlite/sqlite_tests.c
+* path:      /tests/djinterp/modules/db/c/sqlite/sqlite_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.11.27
@@ -44,7 +44,7 @@
 #include "../../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_dup
 #include "../../../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream, d_file_close_stream
 #include "../../../../../../inc/djinterp/c/filesys/file_ops.h"  // d_file_remove
-#include "../../../../../../inc/djinterp/c/modules/db/sqlite/sqlite.h"  // unit under test
+#include "../../../../../../inc/djinterp/modules/db/c/sqlite/sqlite.h"  // unit under test
 // sqlite
 #include <sqlite3.h>  // SQLITE_* result codes, sqlite3_exec for setup
 // re_std
@@ -5339,7 +5339,7 @@ void d_tests_sqlite(
     }
 
     (void)d_test_suite_module(_suite, "sqlite");
-    (void)d_test_suite_describe(_suite, "c/modules/db/sqlite against SQLite");
+    (void)d_test_suite_describe(_suite, "modules/db/c/sqlite against SQLite");
     (void)d_test_suite_note(_suite,
                             "SQLite %s",
                             sqlite3_libversion());

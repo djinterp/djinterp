@@ -5,7 +5,7 @@
 * entry points build call by call (test_suite.h 3.2).
 *
 *
-* path:      /build/cmake/config/testing/djinterp/c/modules/test/test_options/test_options_tests_runner.c
+* path:      /build/cmake/config/testing/djinterp/modules/test/c/test_options/test_options_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.06
 *                                                            revised: 2026.11.08
@@ -58,7 +58,7 @@ main(
     (void)d_test_suite_module(suite,
                               "test_options");
     (void)d_test_suite_describe(suite,
-                                "c/modules/test/test_options.h: DTest's option set");
+                                "modules/test/c/test_options.h: DTest's option set");
     (void)d_tests_options_run_all(suite);
 
     rc = d_test_suite_run(suite,

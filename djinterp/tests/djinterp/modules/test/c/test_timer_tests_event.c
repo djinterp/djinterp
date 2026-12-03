@@ -5,7 +5,7 @@
 * a stop binding on one test timer, bound on the event core.
 *
 *
-* path:      /tests/djinterp/c/modules/test/test_timer_tests_event.c
+* path:      /tests/djinterp/modules/test/c/test_timer_tests_event.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
 *                                                            revised: 2026.11.24

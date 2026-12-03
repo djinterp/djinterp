@@ -18,7 +18,7 @@
 * library, all of them read 0.
 *
 *
-* path:      /inc/djinterp/env/db/mysql/env_mysql_common.h
+* path:      /inc/djinterp/modules/db/env/mysql/env_mysql_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
 *                                                            revised: 2026.10.20
@@ -146,9 +146,9 @@ TABLE OF CONTENTS
 #define DJINTERP_ENV_DB_MYSQL_ENV_MYSQL_COMMON_H 1
 
 // djinterp
-#include "../../env.h"                                            // D_ENV_OS_ID
-#include "../../../config/env/db/mariadb/cfg_env_mariadb.h"  // settings
-#include "../../../config/env/db/mysql/cfg_env_mysql.h"      // settings
+#include "../../../../env/env.h"                                  // D_ENV_OS_ID
+#include "../../config/env/mariadb/cfg_env_mariadb.h"        // settings
+#include "../../config/env/mysql/cfg_env_mysql.h"            // settings
 
 
 //==============================================================================

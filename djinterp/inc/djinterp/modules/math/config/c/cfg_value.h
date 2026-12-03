@@ -45,7 +45,7 @@
 * single-threaded build (S326).
 *
 *
-* path:      /inc/djinterp/config/c/modules/math/cfg_value.h
+* path:      /inc/djinterp/modules/math/config/c/cfg_value.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.31
 *                                                            revised: 2026.11.24
@@ -68,7 +68,7 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_MATH_CFG_VALUE_H 1
 
 // djinterp
-#include "../../../cfg_common.h"           // D_CFG_* helpers, user overrides
+#include "../../../../config/cfg_common.h" // D_CFG_* helpers, user overrides
 #include "../../../../env/env_compiler.h"  // D_ENV_COMPILER_HAS_ATOMIC_BUILTINS,
                                            // D_ENV_COMPILER_MSVC_FAMILY
 

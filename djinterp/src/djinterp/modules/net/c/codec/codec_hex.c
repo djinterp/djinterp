@@ -8,19 +8,19 @@
 * refused text writes nothing.
 *
 *
-* path:      /src/djinterp/c/modules/net/codec/codec_hex.c
+* path:      /src/djinterp/modules/net/c/codec/codec_hex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.12
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/net/codec/codec_hex.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_hex.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t, NULL
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"             // framework root
 #include "../../../../../../inc/djinterp/c/util/sink_common.h"     // dj_pack_bytes
-#include "../../../../../../inc/djinterp/c/modules/net/codec/codec_common.h"  // error codes
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_common.h"  // error codes
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, SIZE_MAX
 

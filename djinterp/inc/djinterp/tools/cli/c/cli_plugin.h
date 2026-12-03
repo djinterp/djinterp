@@ -134,7 +134,7 @@ TABLE OF CONTENTS
 #include "../../../c/djinterp.h"                         // framework root
 #include "../../../config/tools/cli/cfg_cli.h"           // D_INTERNAL_CLI_*
 #include "../../../env/c/env_vendor_attributes.h"        // D_EXPORT
-#include "../../../c/modules/parse/cli/arg_parser/arg_parser.h"  // dj_arg_parser,
+#include "../../../modules/parse/c/cli/arg_parser/arg_parser.h"  // dj_arg_parser,
                                                          // dj_arg_command,
                                                          // dj_arg_buffer
 #include "./cli_program.h"                               // dj_cli_program

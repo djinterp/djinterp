@@ -13,7 +13,7 @@
 * held.
 *
 *
-* path:      /tests/djinterp/c/modules/net/imap/imap_tests.h
+* path:      /tests/djinterp/modules/net/c/imap/imap_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
 *                                                            revised: 2026.10.18
@@ -47,9 +47,9 @@ TABLE OF CONTENTS
 #include <stddef.h>   // size_t
 // djinterp
 #include "../../../../../../inc/djinterp/c/util/sink_common.h"  // sinks, spans
-#include "../../../../../../inc/djinterp/c/modules/net/imap/imap.h"       // the kernel
+#include "../../../../../../inc/djinterp/modules/net/c/imap/imap.h"       // the kernel
 #include "../net_tests_assert.h"                       // asserts
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 D_EXTERN_C_BEGIN

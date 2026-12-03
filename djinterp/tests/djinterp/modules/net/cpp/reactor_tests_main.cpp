@@ -4,7 +4,7 @@
 * Runs net/reactor.hpp's tests; without epoll there are none.
 *
 *
-* path:      /tests/djinterp/cpp/modules/net/reactor_tests_main.cpp
+* path:      /tests/djinterp/modules/net/cpp/reactor_tests_main.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
 *                                                            revised: 2026.10.04

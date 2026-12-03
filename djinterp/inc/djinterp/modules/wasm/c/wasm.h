@@ -45,7 +45,7 @@
 *   cfg_wasm.h's knobs (D_CFG_WASM_*). This header has none of its own.
 *
 *
-* path:      /inc/djinterp/c/modules/wasm/wasm.h
+* path:      /inc/djinterp/modules/wasm/c/wasm.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
 *                                                            revised: 2026.11.18
@@ -57,7 +57,7 @@
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../djinterp.h"  // framework root
+#include "../../../c/djinterp.h" // framework root
 
 
 // D_WASM_HAS_HOST

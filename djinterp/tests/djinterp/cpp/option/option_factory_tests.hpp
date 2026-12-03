@@ -42,7 +42,7 @@
 // djinterp
 // djinterp [test] - framework runner
 // djinterp [option] - the header under test
-#include <djinterp/cpp/modules/test/test_defaults.hpp>
+#include <djinterp/modules/test/cpp/test_defaults.hpp>
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/option/option_factory.hpp"
 #endif  // !DTEST_SPEC_MODE

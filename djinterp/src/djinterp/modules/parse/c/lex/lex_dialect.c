@@ -12,12 +12,12 @@
 * acquire a role without losing the one it had.
 *
 *
-* path:      /src/djinterp/c/modules/parse/lex/lex_dialect.c
+* path:      /src/djinterp/modules/parse/c/lex/lex_dialect.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
 *                                                            revised: 2026.09.22
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/parse/lex/lex_dialect.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_dialect.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t, NULL

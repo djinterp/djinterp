@@ -6,7 +6,7 @@
 * the tests and the spec provider (test_suite.h 3.2).
 *
 *
-* path:      /build/cmake/config/testing/djinterp/c/modules/parse/json/json_tests_runner.c
+* path:      /build/cmake/config/testing/djinterp/modules/parse/c/json/json_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
 *                                                            revised: 2026.12.01

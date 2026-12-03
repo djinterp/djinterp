@@ -9,7 +9,7 @@
 * Not installed, and not part of the public interface.
 *
 *
-* path:      /src/djinterp/c/modules/net/ftp/ftp_client_internal.h
+* path:      /src/djinterp/modules/net/c/ftp/ftp_client_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.11.20
@@ -34,9 +34,9 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"             // framework root
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_client.h"     // dj_ftp_client
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_command.h"    // dj_ftp_command
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_common.h"     // dj_ftp_error
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_client.h"     // dj_ftp_client
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_command.h"    // dj_ftp_command
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"     // dj_ftp_error
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint16_t
 

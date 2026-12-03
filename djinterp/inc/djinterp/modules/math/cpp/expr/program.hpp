@@ -68,12 +68,12 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_MATH_EXPR_PROGRAM_STACK (config/cpp/modules/math/expr/cfg_expr.h):
+*   D_CFG_MATH_EXPR_PROGRAM_STACK (modules/math/config/cpp/expr/cfg_expr.h):
 * operands kept in the caller's frame before the heap, 32 by default. It
 * compiles from C++11, as the language does.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/expr/program.hpp
+* path:      /inc/djinterp/modules/math/cpp/expr/program.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
 *                                                            revised: 2026.11.24
@@ -104,7 +104,7 @@ TABLE OF CONTENTS
 #define DJINTERP_MATH_EXPR_PROGRAM_HPP 1
 
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
+#include "../../../../cpp/djinterp.hpp" // framework root
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -113,8 +113,8 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../config/cpp/modules/math/expr/cfg_expr.h"  // D_CFG_MATH_EXPR_PROGRAM_STACK
-#include "../../parse/expression/expression_ops.hpp"    // evaluate
+#include "../../config/cpp/expr/cfg_expr.h"                     // D_CFG_MATH_EXPR_PROGRAM_STACK
+#include "../../../parse/cpp/expression/expression_ops.hpp" // evaluate
 #include "../math_common.hpp"                           // NS_MATH
 #include "../value.hpp"                                 // value
 #include "./evaluate.hpp"                               // the fold's steps

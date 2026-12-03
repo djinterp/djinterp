@@ -21,16 +21,16 @@
 *   - the handle: expr's compile, and the error it holds passed on.
 *   Build (from the repo root), at any level from C++98:
 *     c++ -std=c++11 -Wall -Wextra -Werror -Wshadow -pedantic-errors -Iinc    \
-*         tests/djinterp/cpp/modules/math/expr/t_expr_program_face.cpp         \
+*         tests/djinterp/modules/math/cpp/expr/t_expr_program_face.cpp         \
 *         -o t_program
 *
 *
-* path:      /tests/djinterp/cpp/modules/math/expr/t_expr_program_face.cpp
+* path:      /tests/djinterp/modules/math/cpp/expr/t_expr_program_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
 *                                                            revised: 2026.11.14
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/program.hpp"  // unit under test
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/program.hpp"  // unit under test
 // std
 #include <cstdio>  // std::printf
 
@@ -94,9 +94,9 @@ namespace
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/complex_kind.hpp"  // the kind
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/expr.hpp"     // the handle
-#include "../../../../../../inc/djinterp/cpp/modules/math/expr/parse.hpp"    // expr_parse
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/complex_kind.hpp"  // the kind
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/expr.hpp"     // the handle
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/parse.hpp"    // expr_parse
 
 namespace m = djinterp::math;
 

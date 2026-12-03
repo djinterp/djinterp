@@ -12,7 +12,7 @@
 * a runner prints is the count of things that were checked.
 *
 *
-* path:      /tests/djinterp/cpp/modules/parse/parse_substrate_tests.cpp
+* path:      /tests/djinterp/modules/parse/cpp/parse_substrate_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
 *                                                            revised: 2026.10.04
@@ -23,8 +23,8 @@
 // std
 #include <cstring>  // std::strcmp
 // djinterp
-#include "../../../../../inc/djinterp/cpp/modules/parse/diagnostic.hpp"  // the sink's C++ face
-#include "../../../../../inc/djinterp/cpp/modules/parse/machine.hpp"     // machine, op_set
+#include "../../../../../inc/djinterp/modules/parse/cpp/diagnostic.hpp"  // the sink's C++ face
+#include "../../../../../inc/djinterp/modules/parse/cpp/machine.hpp"     // machine, op_set
 
 
 namespace

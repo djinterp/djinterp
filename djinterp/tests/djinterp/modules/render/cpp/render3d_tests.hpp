@@ -6,7 +6,7 @@
 * quaternion its umbrella re-exports, camera framing, and box projection.
 *
 *
-* path:      /tests/djinterp/cpp/modules/render/render3d_tests.hpp
+* path:      /tests/djinterp/modules/render/cpp/render3d_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
 *                                                            revised: 2026.09.23
@@ -18,7 +18,7 @@
 // std
 #include <cmath>  // std::fabs
 // djinterp
-#include <djinterp/cpp/modules/render/render3d.hpp>  // camera, box, quaternion, aabb
+#include <djinterp/modules/render/cpp/render3d.hpp>  // camera, box, quaternion, aabb
 
 
 namespace djinterp

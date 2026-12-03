@@ -5,13 +5,13 @@
 * the dispatch kernel.  Compiled by both languages from this one source.
 *
 *
-* path:      /src/djinterp/c/modules/test/test_event.c
+* path:      /src/djinterp/modules/test/c/test_event.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.31
 *                                                            revised: 2026.11.17
 *******************************************************************************/
 
-#include "../../../../../inc/djinterp/c/modules/test/test_event.h"  // corresponding header
+#include "../../../../../inc/djinterp/modules/test/c/test_event.h"  // corresponding header
 
 D_EXTERN_C_BEGIN
 

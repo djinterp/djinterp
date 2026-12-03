@@ -22,7 +22,7 @@
 // std
 #include <cstddef>  // std::size_t
 // djinterp
-#include "../../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 #include "../../../../../../../tests/djinterp/tools/cli/c/cli_tests_support.h"  // d_tests_cli_setenv
 #include "../../../../../../../tests/djinterp/tools/cli/cli_tests.hpp"  // the C++ face
 

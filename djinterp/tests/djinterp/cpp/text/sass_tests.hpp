@@ -3,7 +3,7 @@
 *
 *   The suite for text's Sass headers - css/sass/sass.hpp,
 * css/sass/sass_template.hpp and css/sass/sass_printer.hpp - in DTest's C
-* face (c/modules/test/test_suite.h).
+* face (modules/test/c/test_suite.h).
 *   One entry point builds the module "sass" imperatively: a block per header
 * and a test per group of checks. The headers' floor is C++17, and below it a
 * group is skipped, saying why. The groups live in sass_tests_sheet.cpp

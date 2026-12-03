@@ -47,7 +47,7 @@
 * stays with the connection, which nothing can use again but d_mariadb_close.
 *
 *
-* path:      /inc/djinterp/c/modules/db/mariadb/mariadb_statement.h
+* path:      /inc/djinterp/modules/db/c/mariadb/mariadb_statement.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
 *                                                            revised: 2026.10.25
@@ -80,7 +80,7 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../djinterp.h"    // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "./mariadb_common.h"  // dj_mariadb, dj_mariadb_statement, the results
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: this header's

@@ -84,8 +84,8 @@ TABLE OF CONTENTS
 #include <stddef.h>   // size_t
 #include <stdio.h>    // FILE
 // djinterp
-#include "../../c/modules/parse/lex/lex_token.h"          // dj_token
-#include "../../c/modules/parse/source/source_reader.h"  // dj_source
+#include "../../modules/parse/c/lex/lex_token.h"          // dj_token
+#include "../../modules/parse/c/source/source_reader.h"  // dj_source
 
 
 //==============================================================================

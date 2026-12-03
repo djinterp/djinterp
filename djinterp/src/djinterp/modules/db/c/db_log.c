@@ -4,12 +4,12 @@
 * db's two tables of codes, defined, and their registration.
 *
 *
-* path:      /src/djinterp/c/modules/db/db_log.c
+* path:      /src/djinterp/modules/db/c/db_log.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
 *                                                            revised: 2026.11.19
 *******************************************************************************/
-#include "../../../../../inc/djinterp/c/modules/db/db_log.h"  // its header
+#include "../../../../../inc/djinterp/modules/db/c/db_log.h"  // its header
 
 
 //==============================================================================

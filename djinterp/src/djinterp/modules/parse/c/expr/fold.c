@@ -8,18 +8,18 @@
 * their next child, its first 64 places in its frame and the rest on the heap.
 *
 *
-* path:      /src/djinterp/c/modules/parse/expr/fold.c
-* link(s):   /docs/djinterp/c/modules/parse/expr/expression_core_v2.html
+* path:      /src/djinterp/modules/parse/c/expr/fold.c
+* link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
 *                                                            revised: 2026.11.21
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/parse/expr/fold.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/parse/c/expr/fold.h"  // corresponding header
 // std
 #include <stdlib.h>  // malloc, realloc, free
 #include <string.h>  // memcpy, memset
 // djinterp
 #include "../../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add, d_ckd_mul
-#include "../../../../../../inc/djinterp/config/c/modules/parse/cfg_parse.h"  // D_INTERNAL_PARSE_EXPR_HEAP
+#include "../../../../../../inc/djinterp/modules/parse/config/c/cfg_parse.h"  // D_INTERNAL_PARSE_EXPR_HEAP
 
 
 // D_INTERNAL_FOLD_LOCAL_FRAMES

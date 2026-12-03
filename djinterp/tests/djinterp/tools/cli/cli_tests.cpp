@@ -32,7 +32,7 @@
 #include "../../../../inc/djinterp/env/tools/cli/env_cli.h"  // D_ENV_CLI_*
 #include "../../../../inc/djinterp/tools/cli/cli.hpp"  // the kit's C++ face
 #include "../../../../inc/djinterp/tools/cli/c/cli_settings.h"  // d_cli_settings_reset
-#include "../../c/modules/parse/cli/arg_parser/arg_tests_files.h"  // scratch directories
+#include "../../modules/parse/c/cli/arg_parser/arg_tests_files.h"  // scratch directories
 #include "./c/cli_tests_support.h"  // checks, the environment, files
 // re_std
 #include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t

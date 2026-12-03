@@ -11,13 +11,13 @@
 * each, so no engine can keep a session waiting or pass for its transport.
 *
 *
-* path:      /tests/djinterp/c/modules/net/tls/tls_tests_engine.c
+* path:      /tests/djinterp/modules/net/c/tls/tls_tests_engine.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
 *                                                            revised: 2026.10.14
 *******************************************************************************/
 #include "./tls_tests.h"  // corresponding header
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
 #include <stdio.h>   // snprintf
 #include <string.h>  // memset, strcmp, strlen

@@ -17,7 +17,7 @@
 * out as its file would hold it, and bytes put in a database's place.
 *
 *
-* path:      /inc/djinterp/c/modules/db/sqlite/sqlite_database.h
+* path:      /inc/djinterp/modules/db/c/sqlite/sqlite_database.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.21
@@ -45,7 +45,7 @@ TABLE OF CONTENTS
 #define DJINTERP_C_DB_SQLITE_SQLITE_DATABASE_H 1
 
 // djinterp
-#include "../../../djinterp.h"   // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "../db_common.h"     // dj_db_name_list, D_DB_IF_*
 #include "./sqlite_common.h"  // sqlite3, the layer's results
 

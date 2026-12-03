@@ -80,7 +80,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/sync/test_threadsafe.hpp
+* path:      /inc/djinterp/modules/test/cpp/sync/test_threadsafe.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
 *                                                            revised: 2026.10.01
@@ -104,8 +104,8 @@
 // include <djinterp/cpp/sync/threadsafe.hpp> separately.  The
 // individual test submodules also include the specific sync
 // headers they consume.
-#include "../../../djinterp.hpp"         // framework root
-#include "../../../sync/threadsafe.hpp"  // djinterp's sync primitives,
+#include "../../../../cpp/djinterp.hpp"  // framework root
+#include "../../../../cpp/sync/threadsafe.hpp" // djinterp's sync primitives,
                                          // re-exported
 // foundational thread wrapper and group
 #include "./test_thread.hpp"  // test_thread, DTestThreadGroup (re-exported)

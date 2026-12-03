@@ -12,7 +12,7 @@
 * against the same members.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/test_options_tests_option_set.cpp
+* path:      /tests/djinterp/modules/test/cpp/test_options_tests_option_set.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
 *                                                            revised: 2026.12.01

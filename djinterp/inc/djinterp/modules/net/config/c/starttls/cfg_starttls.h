@@ -14,7 +14,7 @@
 *   requires: cfg_common.h (knob helpers)
 *
 *
-* path:      /inc/djinterp/config/c/modules/net/starttls/cfg_starttls.h
+* path:      /inc/djinterp/modules/net/config/c/starttls/cfg_starttls.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.13
@@ -51,7 +51,7 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_NET_STARTTLS_CFG_STARTTLS_H 1
 
 // djinterp
-#include "../../../../cfg_common.h"  // D_CFG_IS_ON, D_CFG_NORM
+#include "../../../../../config/cfg_common.h" // D_CFG_IS_ON, D_CFG_NORM
 
 
 //==============================================================================

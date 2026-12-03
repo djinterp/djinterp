@@ -10,20 +10,20 @@
 * Galera's causal reads, and the session's default storage engine.
 *
 *
-* path:      /src/djinterp/cpp/modules/db/mariadb/mariadb.cpp
+* path:      /src/djinterp/modules/db/cpp/mariadb/mariadb.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
 *                                                            revised: 2026.10.25
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/cpp/modules/db/mariadb/mariadb.hpp"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/db/cpp/mariadb/mariadb.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
 #include <string>  // std::string
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/db/mariadb/mariadb.h"  // d_mariadb_*
-#include "../../../../../../inc/djinterp/cpp/modules/db/mysql/mysql_common.hpp"
+#include "../../../../../../inc/djinterp/modules/db/c/mariadb/mariadb.h"  // d_mariadb_*
+#include "../../../../../../inc/djinterp/modules/db/cpp/mysql/mysql_common.hpp"
                                        // mysql_common_connection's members
 
 

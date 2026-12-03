@@ -19,6 +19,6 @@ djinterp_add_test_executable(c_text_region_tests
         "${CMAKE_CURRENT_SOURCE_DIR}/text_region_tests_runner.c"
         ${_sections}
         "${DJINTERP_SRC_ROOT}/djinterp/c/text/text_region.c"
-        "${DJINTERP_SRC_ROOT}/djinterp/c/modules/test/test_suite.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c"
     INCLUDES
         "${_tests_dir}")

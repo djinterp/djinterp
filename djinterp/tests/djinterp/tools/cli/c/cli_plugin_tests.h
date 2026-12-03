@@ -30,7 +30,7 @@
 #include <stdbool.h>                   // bool
 #include <stddef.h>                    // size_t
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // specs
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // specs
 
 
 // d_tests_cli_plugin_modules

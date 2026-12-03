@@ -2170,7 +2170,7 @@ def complex_number():
         "at 1 + z; cexp's for exp2, y ln 2 for y, and for expm1, less 1.",
         "",
         "  The bounds, in steps (float_order.h) of each part from the part",
-        "correctly rounded, as tests/djinterp/c/modules/math/t_complex.c checks them at",
+        "correctly rounded, as tests/djinterp/modules/math/c/t_complex.c checks them at",
         "the points of math_tests_complex_refs.h and, for the five,",
         "math_tests_complex_five_refs.h, computed by mpmath: points exact in",
         "float, each family's at the ends of its range, and double's and long",

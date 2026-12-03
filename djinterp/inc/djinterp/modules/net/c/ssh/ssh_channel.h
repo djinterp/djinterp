@@ -12,7 +12,7 @@
 * connection - SFTP among them - runs over a channel unchanged.
 *
 *
-* path:      /inc/djinterp/c/modules/net/ssh/ssh_channel.h
+* path:      /inc/djinterp/modules/net/c/ssh/ssh_channel.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.14
@@ -42,7 +42,7 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../djinterp.h"  // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "../net_common.h"     // dj_net_connection
 #include "./ssh_common.h"      // dj_ssh_error
 #include "./ssh_engine.h"      // dj_ssh_stream

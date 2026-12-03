@@ -85,7 +85,7 @@
 *   None of its own: it compiles at every level from ISO strict C++98.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/linear_algebra/eigen.hpp
+* path:      /inc/djinterp/modules/math/cpp/linear_algebra/eigen.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
 *                                                            revised: 2026.11.28
@@ -116,7 +116,7 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>                                // std::size_t
 // djinterp
-#include "../../../djinterp.hpp"                  // framework root
+#include "../../../../cpp/djinterp.hpp"           // framework root
 #include "../complex.hpp"                          // complex
 #include "./decomposition.hpp"                    // decomp_roots,
                                                   // decomp_requires_float

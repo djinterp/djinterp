@@ -2,7 +2,7 @@
 * djinterp [cpp][math]                                                  test.cpp
 *
 *
-* path:      /tests/djinterp/cpp/modules/math/test.cpp
+* path:      /tests/djinterp/modules/math/cpp/test.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
 *                                                            revised: 2026.11.20
@@ -20,7 +20,7 @@
 #include <tuple>
 #include <type_traits>
 // djinterp
-#include "djinterp/cpp/modules/math/function/function.hpp"
+#include "djinterp/modules/math/cpp/function/function.hpp"
 
 using namespace djinterp::math;
 using namespace djinterp::math::variables;  // x to phi (S403)

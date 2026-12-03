@@ -42,7 +42,7 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../inc/djinterp/c/modules/test/test_suite.h"  // D_TEST_*
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 // tested
 #include "../../../../inc/djinterp/c/text/number_to_string_en.h"  // nts_*
 #include "../../../../inc/djinterp/c/text/number_to_string_es.h"  // nts_es_*

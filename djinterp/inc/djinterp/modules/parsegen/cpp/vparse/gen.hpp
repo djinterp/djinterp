@@ -11,7 +11,7 @@
 * resolution happen in the voperators.
 *
 *
-* path:      /inc/djinterp/cpp/modules/parsegen/vparse/gen.hpp
+* path:      /inc/djinterp/modules/parsegen/cpp/vparse/gen.hpp
 * link(s):   TBA
 * author(s): vparse                                          created: 2026.06.19
 *                                                            revised: 2026.10.01

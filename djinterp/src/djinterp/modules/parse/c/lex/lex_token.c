@@ -9,12 +9,12 @@
 * the base of the C range.
 *
 *
-* path:      /src/djinterp/c/modules/parse/lex/lex_token.c
+* path:      /src/djinterp/modules/parse/c/lex/lex_token.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
 *                                                            revised: 2026.09.29
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/parse/lex/lex_token.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_token.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // NULL, size_t
@@ -59,7 +59,7 @@ static const struct dj_internal_row d_internal_shared[] =
     { "D_TOKEN_" #_name, _spelling, NULL, D_INTERNAL_GROUP_PUNCT },
 #define D_TOKEN_KEYWORD(_name, _spelling, _c, _cpp) \
     { "D_TOKEN_" #_name, _spelling, NULL, D_INTERNAL_GROUP_KEYWORD },
-#include "../../../../../../inc/djinterp/c/modules/parse/lex/token_shared.def"
+#include "../../../../../../inc/djinterp/modules/parse/c/lex/token_shared.def"
 #undef D_TOKEN_CLASS
 #undef D_TOKEN_PUNCT
 #undef D_TOKEN_KEYWORD
@@ -73,7 +73,7 @@ static const struct dj_internal_row d_internal_c_only[] =
     { "D_TOKEN_" #_name, _spelling, NULL, D_INTERNAL_GROUP_PUNCT },
 #define D_TOKEN_KEYWORD(_name, _spelling, _c) \
     { "D_TOKEN_" #_name, _spelling, NULL, D_INTERNAL_GROUP_KEYWORD },
-#include "../../../../../../inc/djinterp/c/modules/parse/lex/token_c.def"
+#include "../../../../../../inc/djinterp/modules/parse/c/lex/token_c.def"
 #undef D_TOKEN_CLASS
 #undef D_TOKEN_PUNCT
 #undef D_TOKEN_KEYWORD
@@ -87,7 +87,7 @@ static const struct dj_internal_row d_internal_cpp_only[] =
     { "D_TOKEN_" #_name, _spelling, NULL, D_INTERNAL_GROUP_PUNCT },
 #define D_TOKEN_KEYWORD(_name, _spelling, _cpp) \
     { "D_TOKEN_" #_name, _spelling, NULL, D_INTERNAL_GROUP_KEYWORD },
-#include "../../../../../../inc/djinterp/c/modules/parse/lex/token_cpp.def"
+#include "../../../../../../inc/djinterp/modules/parse/c/lex/token_cpp.def"
 #undef D_TOKEN_CLASS
 #undef D_TOKEN_PUNCT
 #undef D_TOKEN_KEYWORD

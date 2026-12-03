@@ -1,8 +1,8 @@
 # =============================================================================
 # djinterp [test] -
-# build/cmake/config/testing/djinterp/cpp/modules/net/CMakeLists.txt
+# build/cmake/config/testing/djinterp/modules/net/cpp/CMakeLists.txt
 #
-#  Aggregate for cpp/modules/net's programs: recurses into each leaf. The
+#  Aggregate for modules/net/cpp's programs: recurses into each leaf. The
 # programs are net's C++ tests as they stand, mains over checks of their own,
 # each built at C++98 and C++20 and run by CTest on its exit status.
 #

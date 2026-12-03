@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [c][parse]                                               json_tests.h
 *
-* The JSON reader's suite in DTest's C face (c/modules/test/test_suite.h):
+* The JSON reader's suite in DTest's C face (modules/test/c/test_suite.h):
 * the events a text is read as, with their spans; strings and their escapes;
 * numbers, their grammar and their exact integers; every error at its line
 * and column; the tree built over the events; RFC 8259's grammar, case by
@@ -25,7 +25,7 @@
 *     1.  The provider
 *
 *
-* path:      /tests/djinterp/c/modules/parse/json/json_tests.h
+* path:      /tests/djinterp/modules/parse/c/json/json_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
 *                                                            revised: 2026.12.01
@@ -35,16 +35,16 @@
 #define DJINTERP_TESTS_C_PARSE_JSON_TESTS_H 1
 
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // D_TEST_*, specs
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*, specs
 #ifndef DTEST_SPEC_MODE
     // std
     #include <stdbool.h>  // bool, true, false
     #include <stddef.h>   // size_t, NULL
     #include <string.h>   // memcmp, memset, strlen
     // djinterp
-    #include "../../../../../../inc/djinterp/c/modules/parse/json/json.h"            // the reader
-    #include "../../../../../../inc/djinterp/c/modules/parse/json/json_tree.h"       // the tree
-    #include "../../../../../../inc/djinterp/c/modules/parse/source/source_reader.h"  // d_source_init
+    #include "../../../../../../inc/djinterp/modules/parse/c/json/json.h"            // the reader
+    #include "../../../../../../inc/djinterp/modules/parse/c/json/json_tree.h"       // the tree
+    #include "../../../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // d_source_init
     // re_std
     #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 #endif  // DTEST_SPEC_MODE

@@ -4,7 +4,7 @@
 * The C locale, and only it: localeconv's decimal point is always '.'.
 *
 *
-* path:      /src/djinterp/c/modules/wasm/libc/locale.c
+* path:      /src/djinterp/modules/wasm/c/libc/locale.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
 *                                                            revised: 2026.11.18

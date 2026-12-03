@@ -9,12 +9,12 @@
 * only the widths it measures first.
 *
 *
-* path:      /src/djinterp/c/modules/interp/djin.c
+* path:      /src/djinterp/modules/interp/c/djin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
 *                                                            revised: 2026.11.11
 *******************************************************************************/
-#include "../../../../../inc/djinterp/c/modules/interp/djin.h"  // corresponding header
+#include "../../../../../inc/djinterp/modules/interp/c/djin.h"  // corresponding header
 // std
 #include <stdio.h>   // snprintf
 #include <string.h>  // memcmp, memcpy, strchr, strcmp, strlen

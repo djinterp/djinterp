@@ -7,12 +7,12 @@
 * given, else the knobs'.
 *
 *
-* path:      /src/djinterp/c/modules/test/test_counter.c
+* path:      /src/djinterp/modules/test/c/test_counter.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
 *                                                            revised: 2026.11.24
 *******************************************************************************/
-#include "../../../../../inc/djinterp/c/modules/test/test_counter.h"  // corresponding header
+#include "../../../../../inc/djinterp/modules/test/c/test_counter.h"  // corresponding header
 #if ( D_INTERNAL_TEST_COUNTER_MACHINE && RE_STD_HAS_INT64 )
     // std
     #include <string.h>  // strlen

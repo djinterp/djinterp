@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [c][utility]                                            color_tests.h
 *
-* The color module's C suite in DTest's C face (c/modules/test/test_suite.h):
+* The color module's C suite in DTest's C face (modules/test/c/test_suite.h):
 * color.h's CIEDE2000 difference, d_color_delta_e and d_color_rgb_delta_e,
 * checked against the published reference pairs.
 *
@@ -34,7 +34,7 @@ TABLE OF CONTENTS
 #include <float.h>  // FLT_EPSILON
 #include <math.h>   // fabs
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // D_TEST_*
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 // tested
 #include "../../../../../inc/djinterp/c/util/color/color.h"  // d_color_delta_e
 

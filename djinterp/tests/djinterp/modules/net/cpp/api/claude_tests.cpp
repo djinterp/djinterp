@@ -10,7 +10,7 @@
 * C++98. Link curl.c, net_common.c, tcp.c and dmutex.c, and -lcurl.
 *
 *
-* path:      /tests/djinterp/cpp/modules/net/api/claude_tests.cpp
+* path:      /tests/djinterp/modules/net/cpp/api/claude_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
 *                                                            revised: 2026.11.04
@@ -24,7 +24,7 @@
 #include <vector>   // std::vector
 // djinterp
 #include "../../../../../../inc/djinterp/c/sync/dmutex.h"  // d_thread_create
-#include "../../../../../../inc/djinterp/cpp/modules/net/tcp/tcp.hpp"  // tcp_acceptor
+#include "../../../../../../inc/djinterp/modules/net/cpp/tcp/tcp.hpp"  // tcp_acceptor
 
 
 NS_DJINTERP

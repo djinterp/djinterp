@@ -34,17 +34,17 @@
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_command.h"  // commands
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_common.h"  // buffers
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_formatter.h"  // d_arg_format_help
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_option.h"  // options
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_parser.h"  // the parser
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_validator.h"  // choices
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // commands
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // buffers
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_formatter.h"  // d_arg_format_help
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // options
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // the parser
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator.h"  // choices
 #include "../../../../../inc/djinterp/tools/cli/c/cli_format.h"  // the kit's formatter
 #include "../../../../../inc/djinterp/tools/cli/c/cli_help.h"  // the description
 #include "../../../../../inc/djinterp/tools/cli/c/cli_io.h"  // d_cli_is_terminal
 #include "../../../../../inc/djinterp/tools/cli/c/cli_program.h"  // the program
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // specs
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // specs
 #include "./cli_tests_support.h"  // cases, checks
 
 

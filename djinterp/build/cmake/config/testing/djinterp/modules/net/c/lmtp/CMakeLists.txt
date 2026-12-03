@@ -1,8 +1,8 @@
 # =============================================================================
 # djinterp [test] -
-# build/cmake/config/testing/djinterp/c/modules/net/lmtp/CMakeLists.txt
+# build/cmake/config/testing/djinterp/modules/net/c/lmtp/CMakeLists.txt
 #
-#   Test leaf for LMTP (c/modules/net/lmtp), in DTest's C face: two CTest
+#   Test leaf for LMTP (modules/net/c/lmtp), in DTest's C face: two CTest
 # tests, each with its runner in this directory.
 #     - c_net_lmtp_tests: the client and the server, each over a scripted
 #       peer, and both together over loopback TCP and a unix-domain socket.
@@ -17,9 +17,9 @@
 # author(s): Samuel 'teer' Neal-Blim                            date: 2026.11.27
 # =============================================================================
 
-set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/c/modules/net")
-set(_net       "${DJINTERP_SRC_ROOT}/djinterp/c/modules/net")
-set(_dtest     "${DJINTERP_SRC_ROOT}/djinterp/c/modules/test/test_suite.c")
+set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/modules/net/c")
+set(_net       "${DJINTERP_SRC_ROOT}/djinterp/modules/net/c")
+set(_dtest     "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c")
 
 # net's core, which every protocol links
 file(GLOB _url CONFIGURE_DEPENDS "${_net}/net_url*.c")

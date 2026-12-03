@@ -76,9 +76,9 @@ TABLE OF CONTENTS
 #include <utility>  // std::pair
 #include <vector>   // std::vector
 // djinterp
-#include "djinterp/cpp/modules/parsegen/vparse/gen.hpp"      // gen_program, plan
-#include "djinterp/cpp/modules/parsegen/vparse/peg.hpp"      // program, capture
-#include "djinterp/cpp/modules/parsegen/vparse/ruleset.hpp"  // ruleset
+#include "djinterp/modules/parsegen/cpp/vparse/gen.hpp"      // gen_program, plan
+#include "djinterp/modules/parsegen/cpp/vparse/peg.hpp"      // program, capture
+#include "djinterp/modules/parsegen/cpp/vparse/ruleset.hpp"  // ruleset
 
 
 namespace vparse

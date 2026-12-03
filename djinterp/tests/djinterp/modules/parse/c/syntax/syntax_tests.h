@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [c][parse]                                             syntax_tests.h
 *
-* The syntax items' suite in DTest's C face (c/modules/test/test_suite.h):
+* The syntax items' suite in DTest's C face (modules/test/c/test_suite.h):
 * what dawk's checker, dcheck, reads beside each token (lane H): `pp_of`, the
 * preprocessor conditionals open around a token (F20, F21), and the items of
 * C++ heads, template arguments and heads, class heads with base lists,
@@ -31,7 +31,7 @@
 *     1.  The provider
 *
 *
-* path:      /tests/djinterp/c/modules/parse/syntax/syntax_tests.h
+* path:      /tests/djinterp/modules/parse/c/syntax/syntax_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
 *                                                            revised: 2026.11.30
@@ -41,19 +41,19 @@
 #define DJINTERP_TESTS_C_PARSE_SYNTAX_TESTS_H 1
 
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // D_TEST_*, specs
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*, specs
 #ifndef DTEST_SPEC_MODE
     // std
     #include <stdbool.h>  // bool, true, false
     #include <stddef.h>   // size_t, NULL
     #include <string.h>   // memset, strlen, strncmp
     // djinterp
-    #include "../../../../../../inc/djinterp/c/modules/parse/lang/c/lex_c.h"          // d_lex_c_create
-    #include "../../../../../../inc/djinterp/c/modules/parse/lang/cpp/lex_cpp.h"      // d_lex_cpp_create
-    #include "../../../../../../inc/djinterp/c/modules/parse/lex/lex_scan.h"          // d_lex_tokenize
-    #include "../../../../../../inc/djinterp/c/modules/parse/source/source_reader.h"  // d_source_init
-    #include "../../../../../../inc/djinterp/c/modules/parse/syntax/syntax_group.h"   // d_syntax_group
-    #include "../../../../../../inc/djinterp/c/modules/parse/syntax/syntax_item.h"    // d_syntax_items_build_with
+    #include "../../../../../../inc/djinterp/modules/parse/c/lang/c/lex_c.h"          // d_lex_c_create
+    #include "../../../../../../inc/djinterp/modules/parse/c/lang/cpp/lex_cpp.h"      // d_lex_cpp_create
+    #include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_scan.h"          // d_lex_tokenize
+    #include "../../../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // d_source_init
+    #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_group.h"   // d_syntax_group
+    #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_item.h"    // d_syntax_items_build_with
     // re_std
     #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint16_t, uint8_t
 #endif  // DTEST_SPEC_MODE

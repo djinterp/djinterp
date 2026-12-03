@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [c][db]                                     cfg_postgres_connection.h
 *
-* Build-time configuration for c/modules/db/postgres/postgres_connection.h: what
+* Build-time configuration for modules/db/c/postgres/postgres_connection.h: what
 * a connection d_postgres_connect makes is set up with before it is handed back.
 *   A bounded connect timeout, so that a server that does not answer is
 * reported rather than waited on for as long as TCP is willing to wait; UTF-8
@@ -20,14 +20,14 @@
 * the caller's replace the layer's and do not name it, the layer sets it on
 * the connection before handing it back.
 *
-*   targets:  c/modules/db/postgres/postgres_connection.h,
+*   targets:  modules/db/c/postgres/postgres_connection.h,
 *             postgres_connection.c ->
 *             D_INTERNAL_POSTGRES_CONNECT_TIMEOUT, _CLIENT_ENCODING,
 *             _CLIENT_MIN_MESSAGES
 *   requires: cfg_postgres_common.h
 *
 *
-* path:      /inc/djinterp/config/c/modules/db/postgres/cfg_postgres_connection.h
+* path:      /inc/djinterp/modules/db/config/c/postgres/cfg_postgres_connection.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.11.01
@@ -57,7 +57,7 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_DB_POSTGRES_CFG_POSTGRES_CONNECTION_H 1
 
 // djinterp
-#include "../../../../cfg_common.h"  // D_CFG_* helpers, user overrides
+#include "../../../../../config/cfg_common.h" // D_CFG_* helpers, user overrides
 #include "./cfg_postgres_common.h"  // the layer's shared configuration
 
 

@@ -9,7 +9,7 @@
 * buffers, leaving them unchanged on failure.
 *
 *
-* path:      /inc/djinterp/c/modules/net/ftp/ftp_common.h
+* path:      /inc/djinterp/modules/net/c/ftp/ftp_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.31
@@ -45,8 +45,8 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../djinterp.h"          // framework root
-#include "../../../util/sink_common.h"  // dj_pack_text
+#include "../../../../c/djinterp.h"     // framework root
+#include "../../../../c/util/sink_common.h" // dj_pack_text
 #include "../codec/codec_line.h"       // d_net_line_next, for listings
 #include "../net_common.h"             // dj_net_error
 

@@ -5,7 +5,7 @@
 * event type.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/test_counter_tests_tally.cpp
+* path:      /tests/djinterp/modules/test/cpp/test_counter_tests_tally.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
 *                                                            revised: 2026.11.10

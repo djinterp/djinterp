@@ -15,7 +15,7 @@
 * assertion held.
 *
 *
-* path:      /tests/djinterp/c/modules/net/codec/codec_tests.h
+* path:      /tests/djinterp/modules/net/c/codec/codec_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.12
@@ -55,13 +55,13 @@ TABLE OF CONTENTS
 #include <stddef.h>   // size_t
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"              // framework root
-#include "../../../../../../inc/djinterp/c/modules/net/net_common.h"   // ASCII
-#include "../../../../../../inc/djinterp/c/modules/net/codec/codec_base64.h"  // base64
-#include "../../../../../../inc/djinterp/c/modules/net/codec/codec_common.h"  // errors
-#include "../../../../../../inc/djinterp/c/modules/net/codec/codec_digest.h"  // the digests
-#include "../../../../../../inc/djinterp/c/modules/net/codec/codec_hex.h"     // hex
-#include "../../../../../../inc/djinterp/c/modules/net/codec/codec_line.h"    // lines
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"   // ASCII
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_base64.h"  // base64
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_common.h"  // errors
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_digest.h"  // the digests
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_hex.h"     // hex
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_line.h"    // lines
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 #include "../net_tests_assert.h"                           // asserts
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t

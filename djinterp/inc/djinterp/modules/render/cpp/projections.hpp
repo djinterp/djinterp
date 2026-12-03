@@ -21,7 +21,7 @@
 * need a square root / tangent and so are ordinary runtime functions.
 *
 *
-* path:      /inc/djinterp/cpp/modules/render/projections.hpp
+* path:      /inc/djinterp/modules/render/cpp/projections.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
 *                                                            revised: 2026.10.01
@@ -51,9 +51,9 @@ TABLE OF CONTENTS
 #include <cstddef>
 #include <cmath>
 // djinterp
-#include "../../djinterp.hpp"
-#include "../math/linear_algebra/vector.hpp"
-#include "../math/linear_algebra/matrix.hpp"
+#include "../../../cpp/djinterp.hpp"
+#include "../../math/cpp/linear_algebra/vector.hpp"
+#include "../../math/cpp/linear_algebra/matrix.hpp"
 
 
 NS_DJINTERP

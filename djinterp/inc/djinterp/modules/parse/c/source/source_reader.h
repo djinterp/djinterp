@@ -18,7 +18,7 @@
 * here rewrites the source.
 *
 *
-* path:      /inc/djinterp/c/modules/parse/source/source_reader.h
+* path:      /inc/djinterp/modules/parse/c/source/source_reader.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
 *                                                            revised: 2026.12.01

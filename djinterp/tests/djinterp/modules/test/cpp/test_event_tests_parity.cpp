@@ -12,7 +12,7 @@
 * each key against its tag's key, and the table against the enumerators.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/test_event_tests_parity.cpp
+* path:      /tests/djinterp/modules/test/cpp/test_event_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
 *                                                            revised: 2026.11.17
@@ -24,7 +24,7 @@
 // djinterp
 #include "test_event_tests.hpp"                  // corresponding header
 #include "djinterp/c/event/event_common.h"       // d_event_key_of_name
-#include "djinterp/c/modules/test/test_event.h"  // C's alphabet and its names
+#include "djinterp/modules/test/c/test_event.h"  // C's alphabet and its names
 
 
 NS_DJINTERP

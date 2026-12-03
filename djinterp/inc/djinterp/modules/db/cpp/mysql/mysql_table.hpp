@@ -11,7 +11,7 @@
 * TABLE.
 *
 *
-* path:      /inc/djinterp/cpp/modules/db/mysql/mysql_table.hpp
+* path:      /inc/djinterp/modules/db/cpp/mysql/mysql_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.20
 *                                                            revised: 2026.10.20
@@ -39,7 +39,7 @@ TABLE OF CONTENTS
 #include <string_view>  // std::string_view
 #include <utility>      // std::move
 // djinterp
-#include "../../../djinterp.hpp"     // framework root
+#include "../../../../cpp/djinterp.hpp" // framework root
 #include "./mysql_common_table.hpp"  // mysql_common_table
 #include "./mysql.hpp"               // mysql_connection
 

@@ -34,7 +34,7 @@
 *   collect_occurrences(p,buf) eager convenience -> vector<positioned_match<R>>
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/pattern_occurrence.hpp
+* path:      /inc/djinterp/modules/parse/cpp/pattern_occurrence.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
 *                                                            revised: 2026.10.01
@@ -54,9 +54,9 @@
 #include <string>
 #include <vector>
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../functional/producer.hpp"
-#include "../../functional/structural_traits.hpp"
+#include "../../../cpp/djinterp.hpp"
+#include "../../../cpp/functional/producer.hpp"
+#include "../../../cpp/functional/structural_traits.hpp"
 
 
 NS_DJINTERP

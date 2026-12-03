@@ -20,7 +20,7 @@
 * opt-in module and may be included directly.
 *
 *
-* path:      /inc/djinterp/env/net/ssl/env_ssl.h
+* path:      /inc/djinterp/modules/net/env/ssl/env_ssl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.16

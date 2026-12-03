@@ -5,12 +5,12 @@
 * host-key ordering and verification, and teardown.
 *
 *
-* path:      /src/djinterp/c/modules/net/ssh/ssh_session.c
+* path:      /src/djinterp/modules/net/c/ssh/ssh_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.11.27
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh_session.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_session.h"  // corresponding header
 // std
 #include <errno.h>    // ENOMEM
 #include <stdbool.h>  // bool
@@ -20,13 +20,13 @@
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"               // framework root
 #include "../../../../../../inc/djinterp/c/dstdlib.h"                // d_getenv_dup
-#include "../../../../../../inc/djinterp/config/c/modules/net/ssh/cfg_ssh.h"   // D_INTERNAL_SSH_*
-#include "../../../../../../inc/djinterp/c/modules/net/net_common.h"    // d_net_ascii_lower
-#include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh_engine.h"       // dj_ssh_engine_vtable
-#include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh_key.h"          // d_ssh_key_type, d_ssh_fingerprint
-#include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh_known_hosts.h"  // d_ssh_known_hosts_add
-#include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh_wire.h"         // d_ssh_name_list_contains
-#include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh_internal.h"     // d_ssh_internal_*
+#include "../../../../../../inc/djinterp/modules/net/config/c/ssh/cfg_ssh.h"   // D_INTERNAL_SSH_*
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"    // d_net_ascii_lower
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_engine.h"       // dj_ssh_engine_vtable
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_key.h"          // d_ssh_key_type, d_ssh_fingerprint
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_known_hosts.h"  // d_ssh_known_hosts_add
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_wire.h"         // d_ssh_name_list_contains
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_internal.h"     // d_ssh_internal_*
 
 #if (D_INTERNAL_SSH_WINSOCK == 1)
     #include <winsock2.h>    // SOCKET, closesocket

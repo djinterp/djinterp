@@ -77,12 +77,12 @@
 * CONFIGURATION
 * -------------
 *   Set before dconfig.h is included, or with -D; each defaults in
-* config/c/modules/test/cfg_test_object.h and cfg_test_event.h:
+* modules/test/config/c/cfg_test_object.h and cfg_test_event.h:
 * D_CFG_TEST_STATUS_TYPE, D_CFG_TEST_TYPE_ID_TYPE, D_CFG_TEST_CALLABLE_ID_TYPE,
 * D_CFG_TEST_EVENT_ID_TYPE.
 *
 *
-* path:      /inc/djinterp/c/modules/test/test_common.h
+* path:      /inc/djinterp/modules/test/c/test_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
 *                                                            revised: 2026.11.08
@@ -123,8 +123,8 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../djinterp.h"                                  // framework root
-#include "../../../config/c/modules/test/cfg_test_object.h"  // D_CFG_TEST_*
+#include "../../../c/djinterp.h"                             // framework root
+#include "../config/c/cfg_test_object.h"                     // D_CFG_TEST_*
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, int64_t, uint32_t
 

@@ -1,8 +1,8 @@
 # =============================================================================
 # djinterp [test] -
-# build/cmake/config/testing/djinterp/cpp/modules/net/curl/CMakeLists.txt
+# build/cmake/config/testing/djinterp/modules/net/cpp/curl/CMakeLists.txt
 #
-#  Leaf for the libcurl binding's C++ face (cpp/modules/net/curl), at
+#  Leaf for the libcurl binding's C++ face (modules/net/cpp/curl), at
 # C++98 and C++20 (cpp_net_tests.cmake):
 #    - cpp_net_curl_tests: transfers over a loopback HTTP server, and
 #      the errors' names and mapping; without libcurl the program says
@@ -13,9 +13,9 @@
 
 include("${CMAKE_CURRENT_LIST_DIR}/../cpp_net_tests.cmake")
 
-set(_tests   "${DJINTERP_TESTS_ROOT}/djinterp/cpp/modules/net")
-set(_c_tests "${DJINTERP_TESTS_ROOT}/djinterp/c/modules/net")
-set(_net     "${DJINTERP_SRC_ROOT}/djinterp/c/modules/net")
+set(_tests   "${DJINTERP_TESTS_ROOT}/djinterp/modules/net/cpp")
+set(_c_tests "${DJINTERP_TESTS_ROOT}/djinterp/modules/net/c")
+set(_net     "${DJINTERP_SRC_ROOT}/djinterp/modules/net/c")
 
 djinterp_cpp_net_program(NAME curl CURL
     SOURCES

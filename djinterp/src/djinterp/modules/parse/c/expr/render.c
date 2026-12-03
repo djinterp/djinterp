@@ -16,12 +16,12 @@
 * (`- -x`, not `--x`) is separated by a space, so two tokens stay two.
 *
 *
-* path:      /src/djinterp/c/modules/parse/expr/render.c
-* link(s):   /docs/djinterp/c/modules/parse/expr/expression_core_v2.html
+* path:      /src/djinterp/modules/parse/c/expr/render.c
+* link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
 *                                                            revised: 2026.11.05
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/parse/expr/render.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/parse/c/expr/render.h"  // corresponding header
 
 #if (D_INTERNAL_PARSE_EXPR_RENDER == 1)
 

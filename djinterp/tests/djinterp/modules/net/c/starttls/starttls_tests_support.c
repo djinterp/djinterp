@@ -8,7 +8,7 @@
 * net_tests_pki.c's.
 *
 *
-* path:      /tests/djinterp/c/modules/net/starttls/starttls_tests_support.c
+* path:      /tests/djinterp/modules/net/c/starttls/starttls_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
 *                                                            revised: 2026.10.13

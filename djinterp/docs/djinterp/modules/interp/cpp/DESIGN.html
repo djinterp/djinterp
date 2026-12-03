@@ -246,9 +246,9 @@ language.</li>
 <ul>
 <li><code>res/grammar/djinterp.peg</code>,
 the normative grammar;</li>
-<li><code>inc/djinterp/cpp/modules/interp/spine.hpp</code>, the spine
+<li><code>inc/djinterp/modules/interp/cpp/spine.hpp</code>, the spine
 that runs a subset of the grammar today;</li>
-<li><code>docs/djinterp/c/modules/parse/expr/expression_core_v2.html</code>, core v2's
+<li><code>docs/djinterp/modules/parse/c/expr/expression_core_v2.html</code>, core v2's
 design, whose section 17.2 is this note's other half;</li>
 <li><code>docs/djinterp/c/option/knob_and_option.html</code>, the pattern
 every setting follows;</li>
@@ -328,7 +328,7 @@ between two predicates, and <code>if ... then ... else</code>. Core v2's
 design said both, and is corrected.</p></li>
 <li><p><strong>The command language's table and suites</strong> live in
 the interpreter's module
-(<code>tests/djinterp/cpp/modules/interp/</code>). Core v2's suite keeps
+(<code>tests/djinterp/modules/interp/cpp/</code>). Core v2's suite keeps
 its own command-line-like cases.</p></li>
 </ul>
 <h3 id="the-options-and-the-registry">The options and the registry</h3>
@@ -374,15 +374,15 @@ can be written in C or C++ (section 6.2).</li>
 <tbody>
 <tr class="odd">
 <td>headers</td>
-<td><code>inc/djinterp/cpp/modules/interp/</code></td>
+<td><code>inc/djinterp/modules/interp/cpp/</code></td>
 </tr>
 <tr class="even">
 <td>sources</td>
-<td><code>src/djinterp/cpp/modules/interp/</code></td>
+<td><code>src/djinterp/modules/interp/cpp/</code></td>
 </tr>
 <tr class="odd">
 <td>suites</td>
-<td><code>tests/djinterp/cpp/modules/interp/</code></td>
+<td><code>tests/djinterp/modules/interp/cpp/</code></td>
 </tr>
 <tr class="even">
 <td>namespace</td>
@@ -394,7 +394,7 @@ can be written in C or C++ (section 6.2).</li>
 </tr>
 </tbody>
 </table>
-<p>Later its C core goes in <code>c/modules/interp/</code>, as parse has
+<p>Later its C core goes in <code>modules/interp/c/</code>, as parse has
 both.</p>
 <ul>
 <li><p><strong>The spine moved there on 11-10</strong>, as
@@ -410,9 +410,9 @@ both.</p>
 as the old <code>cpp/cli</code> headers did before they retired
 (11-25).</li>
 <li>Its suite,
-<code>tests/djinterp/cpp/modules/interp/spine_tests.cpp</code>, holds
+<code>tests/djinterp/modules/interp/cpp/spine_tests.cpp</code>, holds
 what it does, with its leaf in
-<code>build/cmake/config/testing/djinterp/cpp/modules/interp/</code>.</li>
+<code>build/cmake/config/testing/djinterp/modules/interp/cpp/</code>.</li>
 </ul></li>
 <li><p><strong>The program, <code>djinterp</code>, is a tool on the
 kit</strong>, like bitwisedom and vparse:</p>
@@ -854,7 +854,7 @@ threads.</li>
 </ul>
 <p>Its exact shape follows the tagged value's header (12-04).</p></li>
 </ul>
-<p><strong>The set</strong> (<code>c/modules/interp/djin.h</code>, in
+<p><strong>The set</strong> (<code>modules/interp/c/djin.h</code>, in
 the tree since 11-11). A program keeps its djins in a
 <code>dj_djin_set</code> over its registry, in room it gives, with the
 names it keeps for its own commands. <code>d_djin_register</code>
@@ -978,7 +978,7 @@ no djin or frame has is a usage error,
 <code>no djin is named 'net'</code>. <code>--format=json</code> writes
 an object of the shape <code>"djinterp.describe/1.0"</code>, named first
 as <code>"format"</code>, through desc's JSON machine
-(<code>c/modules/interp/djin_desc.h</code>). The settings in it are the
+(<code>modules/interp/c/djin_desc.h</code>). The settings in it are the
 option core's own reading of them (<code>option_env_desc.h</code>), so
 <code>describe</code>, <code>help</code> and
 <code>get --show-origin</code> cannot disagree.</li>
@@ -1324,7 +1324,7 @@ command line, sequences and pipelines, into core v2's term through its C
 API, and <code>evaluate.hpp</code> walks it, a pipeline ended by its
 first stage in trouble. Its suite runs at each C++ level from C++11, in
 its own leaf
-(<code>build/cmake/config/testing/djinterp/cpp/modules/interp/skeleton/</code>);
+(<code>build/cmake/config/testing/djinterp/modules/interp/cpp/skeleton/</code>);
 nothing of it is installed.</td>
 </tr>
 <tr class="even">

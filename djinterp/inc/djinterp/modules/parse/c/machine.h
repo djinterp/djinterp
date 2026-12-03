@@ -27,7 +27,7 @@
 *             parse/c/diagnostic.h (the channel a halted run reports through).
 *
 *
-* path:      /inc/djinterp/c/modules/parse/machine.h
+* path:      /inc/djinterp/modules/parse/c/machine.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
 *                                                            revised: 2026.10.02
@@ -65,8 +65,8 @@ TABLE OF CONTENTS
 #define DJINTERP_C_PARSE_MACHINE_H 1
 
 // djinterp
-#include "../../djinterp.h"              // framework root
-#include "../../../config/c/modules/parse/cfg_parse.h"  // D_INTERNAL_PARSE_* knobs
+#include "../../../c/djinterp.h"         // framework root
+#include "../config/c/cfg_parse.h"                      // D_INTERNAL_PARSE_* knobs
 #include "./diagnostic.h"                  // the channel a halted run reports
                                            // through, and dj_parse_span
 // re_std

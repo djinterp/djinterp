@@ -104,7 +104,7 @@
 * is empty below it.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/expr/matrix_kind.hpp
+* path:      /inc/djinterp/modules/math/cpp/expr/matrix_kind.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
 *                                                            revised: 2026.11.28

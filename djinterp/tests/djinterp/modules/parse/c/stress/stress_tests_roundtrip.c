@@ -6,8 +6,8 @@
 * between them hold every form the core has.
 *
 *
-* path:      /tests/djinterp/c/modules/parse/stress/stress_tests_roundtrip.c
-* link(s):   /docs/djinterp/c/modules/parse/expr/expression_core_v2.html
+* path:      /tests/djinterp/modules/parse/c/stress/stress_tests_roundtrip.c
+* link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
 *                                                            revised: 2026.11.18
 *******************************************************************************/

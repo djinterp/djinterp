@@ -57,7 +57,7 @@
 * _FACTS size a heap sink (cfg_parse.h).
 *
 *
-* path:      /inc/djinterp/c/modules/parse/diagnostic.h
+* path:      /inc/djinterp/modules/parse/c/diagnostic.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
 *                                                            revised: 2026.12.01
@@ -139,8 +139,8 @@ TABLE OF CONTENTS
 #include <stddef.h>                        // size_t
 #include <string.h>                        // memset
 // djinterp
-#include "../../djinterp.h"              // framework root
-#include "../../../config/c/modules/parse/cfg_parse.h"  // D_INTERNAL_PARSE_DIAG_* knobs
+#include "../../../c/djinterp.h"         // framework root
+#include "../config/c/cfg_parse.h"                      // D_INTERNAL_PARSE_DIAG_* knobs
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint8_t, uint16_t,
                                               // int32_t

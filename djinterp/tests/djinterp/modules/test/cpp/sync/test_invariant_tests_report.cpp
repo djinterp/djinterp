@@ -5,7 +5,7 @@
 * aggregates the monitoring machinery fills in.  Single-threaded throughout.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/sync/test_invariant_tests_report.cpp
+* path:      /tests/djinterp/modules/test/cpp/sync/test_invariant_tests_report.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
 *                                                            revised: 2026.09.21

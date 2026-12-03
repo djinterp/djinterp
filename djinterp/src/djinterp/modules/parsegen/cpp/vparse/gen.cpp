@@ -4,13 +4,13 @@
 * Definitions for `gen.hpp`.
 *
 *
-* path:      /src/djinterp/cpp/modules/parsegen/vparse/gen.cpp
+* path:      /src/djinterp/modules/parsegen/cpp/vparse/gen.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
 *                                                            revised: 2026.10.01
 *******************************************************************************/
 // djinterp
-#include "djinterp/cpp/modules/parsegen/vparse/gen.hpp"
+#include "djinterp/modules/parsegen/cpp/vparse/gen.hpp"
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
 
 // std

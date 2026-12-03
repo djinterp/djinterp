@@ -39,7 +39,7 @@
 *           connection<vendor class>             the interface
 *
 *
-* path:      /inc/djinterp/cpp/modules/db/database_connection.hpp
+* path:      /inc/djinterp/modules/db/cpp/database_connection.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
 *                                                            revised: 2026.10.28
@@ -86,8 +86,8 @@ TABLE OF CONTENTS
 #include <type_traits>  // std::is_void_v
 #include <utility>      // std::move, std::pair
 // djinterp
-#include "../../djinterp.hpp"                  // framework root
-#include "../../meta/type_traits.hpp"             // is_detected
+#include "../../../cpp/djinterp.hpp"           // framework root
+#include "../../../cpp/meta/type_traits.hpp"      // is_detected
 #include "./database.hpp"                      // the vocabulary, connection
 #include "./database_connection_template.hpp"  // connection_template
 #include "./database_async.hpp"                // async_operation

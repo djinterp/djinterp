@@ -4,12 +4,12 @@
 *   Definitions for the non-inline declarations in feature.h.
 *
 *
-* path:      /src/djinterp/c/modules/parsegen/feature.c
+* path:      /src/djinterp/modules/parsegen/c/feature.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
 *                                                            revised: 2026.09.19
 *******************************************************************************/
-#include "../../../../../inc/djinterp/c/modules/parsegen/feature.h"  // corresponding header
+#include "../../../../../inc/djinterp/modules/parsegen/c/feature.h"  // corresponding header
 // std
 #include <stdio.h>  // snprintf
 

@@ -9,7 +9,7 @@
 * runners include it.
 *   The tally key and the event are separate choices; a suite that likes may
 * use the event's tag as the key.
-*   C's counterpart is c/modules/test/test_counter_event.h.
+*   C's counterpart is modules/test/c/test_counter_event.h.
 *
 * ONE TEST COUNTER
 * ----------------
@@ -49,7 +49,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/test_counter_event.hpp
+* path:      /inc/djinterp/modules/test/cpp/test_counter_event.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
 *                                                            revised: 2026.11.10
@@ -75,8 +75,8 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // djinterp
-#include "../../djinterp.hpp"                    // framework root
-#include "../../util/counter/counter_event.hpp"  // counter_handler
+#include "../../../cpp/djinterp.hpp"             // framework root
+#include "../../../cpp/util/counter/counter_event.hpp" // counter_handler
 #include "./test_counter.hpp"                    // test_tally, test_counter
 
 

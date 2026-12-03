@@ -8,7 +8,7 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // djinterp
-#include "djinterp/cpp/modules/test/output/test_layout_suite.hpp"
+#include "djinterp/modules/test/cpp/output/test_layout_suite.hpp"
 int main()
 {
     djinterp::test::report_builder rb;

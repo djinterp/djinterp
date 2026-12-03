@@ -6,7 +6,7 @@
 * are named and written: stored, deflated, or as the build's knobs say.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/output/test_report_runner_tests_archive.cpp
+* path:      /tests/djinterp/modules/test/cpp/output/test_report_runner_tests_archive.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
 *                                                            revised: 2026.11.09

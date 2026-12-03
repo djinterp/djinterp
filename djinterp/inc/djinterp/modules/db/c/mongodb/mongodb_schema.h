@@ -37,7 +37,7 @@
 * none of them, and so do not see what the open one has made.
 *
 *
-* path:      /inc/djinterp/c/modules/db/mongodb/mongodb_schema.h
+* path:      /inc/djinterp/modules/db/c/mongodb/mongodb_schema.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
 *                                                            revised: 2026.10.28
@@ -73,7 +73,7 @@ TABLE OF CONTENTS
 #define DJINTERP_C_DB_MONGODB_MONGODB_SCHEMA_H 1
 
 // djinterp
-#include "../../../djinterp.h"    // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "../db_common.h"      // D_DB_IF_*, D_DB_UNIQUE, D_DB_VENDOR_FLAGS,
                                // dj_db_name_list, dj_db_rows
 #include "./mongodb_common.h"  // dj_mongodb, the layer's results

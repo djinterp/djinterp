@@ -8,7 +8,7 @@
 * and readings the events carry - so every time it checks is exact.
 *
 *
-* path:      /tests/djinterp/c/modules/test/test_timer_tests.h
+* path:      /tests/djinterp/modules/test/c/test_timer_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
 *                                                            revised: 2026.11.24
@@ -30,10 +30,10 @@ TABLE OF CONTENTS
 #define DJINTERP_TESTS_C_TEST_TIMER_TESTS_H 1
 
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // D_TEST_*
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 // tested
-#include "../../../../../inc/djinterp/c/modules/test/test_timer.h"      // timer
-#include "../../../../../inc/djinterp/c/modules/test/test_timer_event.h"  // d_test_timer_event_init, for the suite
+#include "../../../../../inc/djinterp/modules/test/c/test_timer.h"      // timer
+#include "../../../../../inc/djinterp/modules/test/c/test_timer_event.h"  // d_test_timer_event_init, for the suite
 #include "../../../../../inc/djinterp/c/event/event_dispatcher_common.h"  // fire
 
 
@@ -147,7 +147,7 @@ static const struct dj_test_block_spec d_tests_test_timer_blocks[] =
 static const struct dj_test_module_spec d_tests_test_timer_module =
 {
     "test_timer",
-    "c/modules/test: DTest's test timer and its events",
+    "modules/test/c: DTest's test timer and its events",
     d_tests_test_timer_blocks,
     sizeof(d_tests_test_timer_blocks) / sizeof(d_tests_test_timer_blocks[0])
 };

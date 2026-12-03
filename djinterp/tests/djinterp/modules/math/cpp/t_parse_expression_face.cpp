@@ -29,20 +29,20 @@
 *
 *   Build (from the repo root), at any level from C++98:
 *     c++ -std=c++11 -Wall -Wextra -Werror -Wshadow -pedantic-errors -Iinc    \
-*         tests/djinterp/cpp/modules/math/t_parse_expression_face.cpp          \
+*         tests/djinterp/modules/math/cpp/t_parse_expression_face.cpp          \
 *         -o t_parse_expression
 *
 *
-* path:      /tests/djinterp/cpp/modules/math/t_parse_expression_face.cpp
+* path:      /tests/djinterp/modules/math/cpp/t_parse_expression_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
 *                                                            revised: 2026.11.07
 *******************************************************************************/
-#include "../../../../../inc/djinterp/cpp/modules/parse/expression/expression.hpp"
-#include "../../../../../inc/djinterp/cpp/modules/parse/expression/expression_ops.hpp"
-#include "../../../../../inc/djinterp/cpp/modules/parse/expression/expression_parse.hpp"
-#include "../../../../../inc/djinterp/cpp/modules/parse/expression/expression_render.hpp"
-#include "../../../../../inc/djinterp/cpp/modules/parse/expression/expression_static.hpp"
+#include "../../../../../inc/djinterp/modules/parse/cpp/expression/expression.hpp"
+#include "../../../../../inc/djinterp/modules/parse/cpp/expression/expression_ops.hpp"
+#include "../../../../../inc/djinterp/modules/parse/cpp/expression/expression_parse.hpp"
+#include "../../../../../inc/djinterp/modules/parse/cpp/expression/expression_render.hpp"
+#include "../../../../../inc/djinterp/modules/parse/cpp/expression/expression_static.hpp"
 // std
 #include <cstddef>  // std::size_t
 #include <cstdio>   // std::printf

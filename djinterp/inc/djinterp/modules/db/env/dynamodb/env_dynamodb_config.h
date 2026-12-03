@@ -15,7 +15,7 @@
 * env_dynamodb.h's D_ENV_DYNAMODB_NO_* opt-outs, not by version.
 *
 *
-* path:      /inc/djinterp/env/db/dynamodb/env_dynamodb_config.h
+* path:      /inc/djinterp/modules/db/env/dynamodb/env_dynamodb_config.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
 *                                                            revised: 2026.09.27

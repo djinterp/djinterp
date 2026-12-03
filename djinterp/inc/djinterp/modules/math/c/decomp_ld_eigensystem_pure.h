@@ -23,7 +23,7 @@
 *   As decomp.h's, whose banner says.
 *
 *
-* path:      /inc/djinterp/c/modules/math/decomp_ld_eigensystem_pure.h
+* path:      /inc/djinterp/modules/math/c/decomp_ld_eigensystem_pure.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
 *                                                            revised: 2026.11.28

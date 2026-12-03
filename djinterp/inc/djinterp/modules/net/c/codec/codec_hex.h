@@ -9,7 +9,7 @@
 * are net_common.h's, which most of net's modules read.
 *
 *
-* path:      /inc/djinterp/c/modules/net/codec/codec_hex.h
+* path:      /inc/djinterp/modules/net/c/codec/codec_hex.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.12
@@ -29,8 +29,8 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../djinterp.h"          // framework root
-#include "../../../util/sink_common.h"  // dj_pack_bytes, dj_pack_text
+#include "../../../../c/djinterp.h"     // framework root
+#include "../../../../c/util/sink_common.h" // dj_pack_bytes, dj_pack_text
 #include "./codec_common.h"            // dj_net_codec_error
 #include "../net_common.h"             // dj_net_hex_flag, the single digits
 

@@ -24,9 +24,9 @@
 // djinterp - C headers, without guards of their own
 extern "C"
 {
-#include "djinterp/c/modules/parse/lang/c/lex_c.h"      // d_lex_c_create
-#include "djinterp/c/modules/parse/lang/cpp/lex_cpp.h"  // d_lex_cpp_create
-#include "djinterp/c/modules/parse/lex/lex_literal.h"   // d_lex_literal_decode
+#include "djinterp/modules/parse/c/lang/c/lex_c.h"      // d_lex_c_create
+#include "djinterp/modules/parse/c/lang/cpp/lex_cpp.h"  // d_lex_cpp_create
+#include "djinterp/modules/parse/c/lex/lex_literal.h"   // d_lex_literal_decode
 }
 
 

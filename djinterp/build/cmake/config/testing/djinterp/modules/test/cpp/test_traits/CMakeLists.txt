@@ -1,10 +1,10 @@
 # djinterp - test_traits test leaf
 #
 #   Recipe R1: a header-only module with no production sources.  The header under
-# test is inc/djinterp/cpp/modules/test/test_traits.hpp, so the slug is
+# test is inc/djinterp/modules/test/cpp/test_traits.hpp, so the slug is
 # `djinterp/test` and this file lives at
 #
-#     build/cmake/config/testing/djinterp/cpp/modules/test/CMakeLists.txt
+#     build/cmake/config/testing/djinterp/modules/test/cpp/CMakeLists.txt
 #
 # with the runner (main) beside it.  The section TUs live under tests/ and are
 # globbed; the exe lands in
@@ -21,8 +21,8 @@
 # already has) and add the single call.  That is recipe R5, the single-folder
 # cluster, and the helper is written to make the merge a one-liner.
 
-set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/cpp/modules/test")
-set(_inc_dir   "${DJINTERP_INC_ROOT}/djinterp/cpp/modules/test")
+set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/modules/test/cpp")
+set(_inc_dir   "${DJINTERP_INC_ROOT}/djinterp/modules/test/cpp")
 
 # test_suite
 #   function: defines one header-only test leaf named <component>_tests.  Globs

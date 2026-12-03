@@ -12,7 +12,7 @@
 * up runs all of them.
 *
 *
-* path:      /tests/djinterp/cpp/modules/parsegen/vparse/vparse_tests_corpus.cpp
+* path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_corpus.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
 *                                                            revised: 2026.10.17
@@ -26,7 +26,7 @@
 #include <string>     // std::string
 #include <vector>     // std::vector
 // djinterp
-#include "../../../../../../inc/djinterp/cpp/modules/parsegen/vparse/corpus.hpp"  // generate,
+#include "../../../../../../inc/djinterp/modules/parsegen/cpp/vparse/corpus.hpp"  // generate,
                                                                 // compare
 
 

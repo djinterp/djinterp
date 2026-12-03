@@ -11,12 +11,12 @@
 * open with every setting applied or not open at all.
 *
 *
-* path:      /src/djinterp/cpp/modules/db/sqlite/sqlite.cpp
+* path:      /src/djinterp/modules/db/cpp/sqlite/sqlite.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
 *                                                            revised: 2026.10.23
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/cpp/modules/db/sqlite/sqlite.hpp"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/db/cpp/sqlite/sqlite.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -29,9 +29,9 @@
 #include <utility>      // std::pair
 #include <vector>       // std::vector
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/db/sqlite/sqlite.h"  // d_sqlite_*,
+#include "../../../../../../inc/djinterp/modules/db/c/sqlite/sqlite.h"  // d_sqlite_*,
                                                               // D_SQLITE_*
-#include "../../../../../../inc/djinterp/cpp/modules/db/database_statement.hpp"
+#include "../../../../../../inc/djinterp/modules/db/cpp/database_statement.hpp"
                                        // prepared_statement, failure_kind
 // re_std
 #include "../../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t

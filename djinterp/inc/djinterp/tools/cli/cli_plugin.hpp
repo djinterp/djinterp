@@ -69,7 +69,7 @@ TABLE OF CONTENTS
 #include <string>  // std::string
 // djinterp
 #include "../../cpp/djinterp.hpp"                         // framework root
-#include "../../cpp/modules/parse/cli/arg_parser/arg_common.hpp"  // DCString, status,
+#include "../../modules/parse/cpp/cli/arg_parser/arg_common.hpp"  // DCString, status,
                                                       // scratch
 #include "./c/cli_io.h"                               // d_cli_free
 #include "./c/cli_plugin.h"                           // the C calls,

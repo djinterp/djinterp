@@ -4,7 +4,7 @@
 # Test leaf for djinterp/parsegen/vparse: parsegen_vparse_tests, a name of
 # its own beside parse/vparse's vparse_tests, the older module's.
 #   Recipe R2: the module has production sources under
-# src/djinterp/cpp/modules/parsegen/vparse consumed only by this test exe, so
+# src/djinterp/modules/parsegen/cpp/vparse consumed only by this test exe, so
 # they are compiled straight into it. The helper adds inc/ and defines
 # D_TESTING=1, and that is every include directory there is: the tests and the
 # runner reach each header by a path relative to themselves, so the module
@@ -24,7 +24,7 @@
 #           DJINTERP_VPARSE_STRICT      the ladder's own diagnostics, as
 #                                       errors, where the compiler has them
 #
-# path:      /build/cmake/config/testing/djinterp/cpp/modules/parsegen/vparse/CMakeLists.txt
+# path:      /build/cmake/config/testing/djinterp/modules/parsegen/cpp/vparse/CMakeLists.txt
 # link(s):   TBA
 # author(s): TBA                                                    created: TBA
 #                                                            revised: 2026.11.23
@@ -67,8 +67,8 @@ if(NOT DEFINED DJINTERP_TESTS_ROOT)
     set(DJINTERP_TESTS_ROOT "${_root}/tests")
 endif()
 
-set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/cpp/modules/parsegen/vparse")
-set(_src_dir   "${DJINTERP_SRC_ROOT}/djinterp/cpp/modules/parsegen/vparse")
+set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/modules/parsegen/cpp/vparse")
+set(_src_dir   "${DJINTERP_SRC_ROOT}/djinterp/modules/parsegen/cpp/vparse")
 
 file(GLOB _sources CONFIGURE_DEPENDS "${_tests_dir}/vparse_tests_*.cpp")
 list(FILTER _sources EXCLUDE REGEX "_main\\.cpp$")

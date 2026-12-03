@@ -15,7 +15,7 @@
 * diagnostic's message is an arena offset and means nothing without it.
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/diagnostic.hpp
+* path:      /inc/djinterp/modules/parse/cpp/diagnostic.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
 *                                                            revised: 2026.10.02
@@ -59,8 +59,8 @@ TABLE OF CONTENTS
 #include <iterator>          // std::forward_iterator_tag
 #include <type_traits>       // std::is_standard_layout
 // djinterp
-#include "../../djinterp.hpp"   // framework root
-#include "../../../c/modules/parse/diagnostic.h"  // the C facility this layer faces
+#include "../../../cpp/djinterp.hpp" // framework root
+#include "../c/diagnostic.h"                      // the C facility this layer faces
 #include "./substrate.hpp"   // NS_PARSE, without parse.hpp
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t, uint32_t,

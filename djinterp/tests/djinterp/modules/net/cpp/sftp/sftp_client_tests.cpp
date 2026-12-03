@@ -12,7 +12,7 @@
 * lambdas. The error is scoped in a struct at every level (decision 3.4).
 *
 *
-* path:      /tests/djinterp/cpp/modules/net/sftp/sftp_client_tests.cpp
+* path:      /tests/djinterp/modules/net/cpp/sftp/sftp_client_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
 *                                                            revised: 2026.10.23
@@ -32,9 +32,9 @@
 #include <sys/wait.h>    // waitpid
 #include <unistd.h>      // fork, dup2, execl, close
 // djinterp
-#include "../../../../../../inc/djinterp/cpp/modules/net/net_common.hpp"  // net::connection
-#include "../../../../../../inc/djinterp/cpp/modules/net/sftp/sftp.hpp"   // sftp::client
-#include "../../../../../../inc/djinterp/cpp/modules/net/tcp/tcp.hpp"     // socket_connection
+#include "../../../../../../inc/djinterp/modules/net/cpp/net_common.hpp"  // net::connection
+#include "../../../../../../inc/djinterp/modules/net/cpp/sftp/sftp.hpp"   // sftp::client
+#include "../../../../../../inc/djinterp/modules/net/cpp/tcp/tcp.hpp"     // socket_connection
 
 // the clients need a 64-bit integer type; where there is none (ISO strict C++98
 // wherever int64_t is `long long`: a 32-bit target, 64-bit Windows or macOS)

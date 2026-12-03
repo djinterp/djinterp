@@ -7,7 +7,7 @@
 * root so that ".." can never climb out of it.
 *
 *
-* path:      /inc/djinterp/c/modules/net/ftp/ftp_path.h
+* path:      /inc/djinterp/modules/net/c/ftp/ftp_path.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.09.26
@@ -28,7 +28,7 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../djinterp.h"  // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "./ftp_common.h"      // dj_ftp_error, dj_ftp_buffer
 
 

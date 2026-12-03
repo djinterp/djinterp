@@ -40,7 +40,7 @@
 * subnormals, as float_order.h does.
 *
 *
-* path:      /inc/djinterp/c/modules/math/scalar.h
+* path:      /inc/djinterp/modules/math/c/scalar.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
 *                                                            revised: 2026.11.29

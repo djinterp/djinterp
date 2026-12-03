@@ -3,7 +3,7 @@
 *
 * djinterp MongoDB connection module:
 *   The MongoDB connection, mongo_connection, over the MongoDB layer's C++
-* face (c/modules/db/mongodb/mongodb_face.hpp), whose handle - the layer's
+* face (modules/db/c/mongodb/mongodb_face.hpp), whose handle - the layer's
 * struct dj_mongodb, around the driver's client - it holds: every operation is
 * the layer's, and core/db adds exceptions, result sets that outlive their
 * query, and cursors and change streams that close with the connection.
@@ -36,7 +36,7 @@
 * MongoDB's capability-detection traits and C++20 concepts.
 *
 *
-* path:      /inc/djinterp/cpp/modules/db/mongodb/mongodb.hpp
+* path:      /inc/djinterp/modules/db/cpp/mongodb/mongodb.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.26
 *                                                            revised: 2026.10.28
@@ -148,10 +148,10 @@ TABLE OF CONTENTS
 #include <utility>      // std::declval
 #include <vector>       // std::vector
 // djinterp
-#include "../../../djinterp.hpp"                   // framework root
+#include "../../../../cpp/djinterp.hpp"            // framework root
 #include "mongodb_face.hpp"  // face::mongodb, the layer
-#include "../../../../env/db/mongodb/env_mongodb.h"   // D_ENV_MONGO_*
-#include "../../../meta/type_utility.hpp"             // clean_t
+#include "../../env/mongodb/env_mongodb.h"            // D_ENV_MONGO_*
+#include "../../../../cpp/meta/type_utility.hpp"      // clean_t
 #include "../database_connection.hpp"              // database_connection;
                                                    // through database.hpp,
                                                    // has_connect, can_connect

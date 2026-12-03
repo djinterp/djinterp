@@ -5,7 +5,7 @@
 *   Runs the suite and reports its tally. Exits 0 only if every test passed.
 *
 *
-* path:      /tests/djinterp/cpp/modules/net/net_tests_main.cpp
+* path:      /tests/djinterp/modules/net/cpp/net_tests_main.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
 *                                                            revised: 2026.09.27

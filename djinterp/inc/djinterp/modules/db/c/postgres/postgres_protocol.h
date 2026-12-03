@@ -59,7 +59,7 @@
 * what is asked.
 *
 *
-* path:      /inc/djinterp/c/modules/db/postgres/postgres_protocol.h
+* path:      /inc/djinterp/modules/db/c/postgres/postgres_protocol.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
 *                                                            revised: 2026.10.24
@@ -98,7 +98,7 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../djinterp.h"     // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "./postgres_common.h"  // pg_conn, the layer's results
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: this header's

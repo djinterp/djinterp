@@ -11,7 +11,7 @@
 * gives "(none)". Lines are the lines file's, one a line, without their
 * newline.
 *
-*   usage:   node tests/djinterp/c/modules/wasm/check/transcript.mjs
+*   usage:   node tests/djinterp/modules/wasm/c/check/transcript.mjs
 *                 [options] MODULE.wasm
 *   options: --config FILE      the configuration's text (default: empty)
 *            --lines FILE       the lines (default: none)
@@ -26,7 +26,7 @@
 *            start
 *
 *
-* path:      /tests/djinterp/c/modules/wasm/check/transcript.mjs
+* path:      /tests/djinterp/modules/wasm/c/check/transcript.mjs
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
 *                                                            revised: 2026.11.18

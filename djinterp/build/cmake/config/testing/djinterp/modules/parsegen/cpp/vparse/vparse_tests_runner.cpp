@@ -9,7 +9,7 @@
 * needs no include directory for it.
 *
 *
-* path:      /build/cmake/config/testing/djinterp/cpp/modules/parsegen/vparse/vparse_tests_runner.cpp
+* path:      /build/cmake/config/testing/djinterp/modules/parsegen/cpp/vparse/vparse_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.08
 *                                                            revised: 2026.11.23
@@ -17,7 +17,7 @@
 // std
 #include <cstdio>  // std::printf
 // djinterp
-#include "../../../../../../../../../tests/djinterp/cpp/modules/parsegen/vparse/vparse_tests.hpp"  // the sections
+#include "../../../../../../../../../tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests.hpp"  // the sections
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor the suite has
 
 

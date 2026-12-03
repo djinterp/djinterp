@@ -7,7 +7,7 @@
 * command line, runs every test and returns the exit code.
 *
 *
-* path:      /build/cmake/config/testing/djinterp/c/modules/test/test_suite/test_suite_tests_runner.c
+* path:      /build/cmake/config/testing/djinterp/modules/test/c/test_suite/test_suite_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
 *                                                            revised: 2026.11.08

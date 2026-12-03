@@ -33,7 +33,7 @@
 * that layer defines DJINTERP_HAVE_CONTAINER_TABLE_RENDER.
 *
 *
-* path:      /inc/djinterp/cpp/modules/db/database_table_render.hpp
+* path:      /inc/djinterp/modules/db/cpp/database_table_render.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
 *                                                            revised: 2026.10.20
@@ -81,7 +81,7 @@ TABLE OF CONTENTS
 #include <utility>      // std::declval
 #include <vector>       // std::vector
 // djinterp
-#include "../../djinterp.hpp"     // framework root
+#include "../../../cpp/djinterp.hpp" // framework root
 #include "./database.hpp"         // field_type, query_exception, store_table,
                                   // load_table
 #include "./database_table.hpp"   // database_table, table_schema,

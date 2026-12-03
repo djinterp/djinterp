@@ -58,7 +58,7 @@
 * arithmetic is, and its C++20 parts are concept constraints.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/linear_algebra/decomposition.hpp
+* path:      /inc/djinterp/modules/math/cpp/linear_algebra/decomposition.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
 *                                                            revised: 2026.11.29
@@ -87,8 +87,8 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>                                // std::size_t
 // djinterp
-#include "../../../djinterp.hpp"                  // framework root
-#include "../../../../c/modules/math/decomp.h"    // the C core: d_decomp_*,
+#include "../../../../cpp/djinterp.hpp"           // framework root
+#include "../../c/decomp.h"                       // the C core: d_decomp_*,
                                                   // struct dj_complex_* through
                                                   // complex_number.h
 #include "./linalg_common.hpp"                    // linalg_family_of

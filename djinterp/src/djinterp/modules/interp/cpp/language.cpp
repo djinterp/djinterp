@@ -10,12 +10,12 @@
 * a command could stand; core v2 does the rest.
 *
 *
-* path:      /src/djinterp/cpp/modules/interp/language.cpp
-* link(s):   /docs/djinterp/cpp/modules/interp/DESIGN.html
+* path:      /src/djinterp/modules/interp/cpp/language.cpp
+* link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
 *                                                            revised: 2026.11.25
 *******************************************************************************/
-#include "../../../../../inc/djinterp/cpp/modules/interp/language.hpp"  // corresponding header
+#include "../../../../../inc/djinterp/modules/interp/cpp/language.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -25,8 +25,8 @@
 #include <utility>  // std::move
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/parse/diagnostic.h"  // the sink
-#include "../../../../../inc/djinterp/c/modules/parse/expr/expr.h"  // core v2
+#include "../../../../../inc/djinterp/modules/parse/c/diagnostic.h"  // the sink
+#include "../../../../../inc/djinterp/modules/parse/c/expr/expr.h"  // core v2
 
 
 NS_DJINTERP

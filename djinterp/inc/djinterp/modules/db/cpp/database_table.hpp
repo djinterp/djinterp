@@ -31,7 +31,7 @@
 * it, adds what its vendor has, and is used through its own type.
 *
 *
-* path:      /inc/djinterp/cpp/modules/db/database_table.hpp
+* path:      /inc/djinterp/modules/db/cpp/database_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.18
 *                                                            revised: 2026.10.25
@@ -97,10 +97,10 @@ TABLE OF CONTENTS
 #include <variant>           // std::visit, std::monostate
 #include <vector>            // std::vector
 // djinterp
-#include "../../djinterp.hpp"       // framework root
+#include "../../../cpp/djinterp.hpp" // framework root
 #include "db_face.hpp"   // face::string_arg, face::column_list,
                                     // dj_db_column, the D_DB_* codes
-#include "../../meta/type_traits.hpp"  // is_detected
+#include "../../../cpp/meta/type_traits.hpp" // is_detected
 #include "./database.hpp"           // value, field_type, database_type,
                                     // quote_identifier, transaction
 #include "./database_statement.hpp" // buffered_result_set

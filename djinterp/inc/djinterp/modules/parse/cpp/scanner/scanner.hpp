@@ -53,7 +53,7 @@
 *   IX.   C++20 concepts mirroring the traits
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/scanner/scanner.hpp
+* path:      /inc/djinterp/modules/parse/cpp/scanner/scanner.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
 *                                                            revised: 2026.10.02
@@ -98,9 +98,9 @@ TABLE OF CONTENTS
 #include <utility>
 #include <vector>
 // djinterp
-#include "../../../djinterp.hpp"
-#include "../../../meta/type_utility.hpp"  // void_t, clean_t
-#include "../../../meta/member_traits.hpp"
+#include "../../../../cpp/djinterp.hpp"
+#include "../../../../cpp/meta/type_utility.hpp" // void_t, clean_t
+#include "../../../../cpp/meta/member_traits.hpp"
 #include "../parse.hpp"
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t

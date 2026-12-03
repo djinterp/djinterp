@@ -26,10 +26,10 @@
 *
 *   Build (from the repo root), at any language level from C99:
 *     cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic-errors -Iinc             \
-*        tests/djinterp/c/modules/math/t_quaternion.c -o t_quat -lm
+*        tests/djinterp/modules/math/c/t_quaternion.c -o t_quat -lm
 *
 *
-* path:      /tests/djinterp/c/modules/math/t_quaternion.c
+* path:      /tests/djinterp/modules/math/c/t_quaternion.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
 *                                                            revised: 2026.11.29
@@ -40,8 +40,8 @@
 #include <stdio.h>   // printf, sprintf
 #include <string.h>  // strlen
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/math/decimal.h"  // d_math_decimal_to_f
-#include "../../../../../inc/djinterp/c/modules/math/quaternion.h"  // unit under test
+#include "../../../../../inc/djinterp/modules/math/c/decimal.h"  // d_math_decimal_to_f
+#include "../../../../../inc/djinterp/modules/math/c/quaternion.h"  // unit under test
 // tests
 #include "./math_tests_quaternion_refs.h"  // g_quat_ref_multiply ... g_quat_ref_pow
 

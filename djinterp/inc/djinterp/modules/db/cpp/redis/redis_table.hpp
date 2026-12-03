@@ -35,7 +35,7 @@
 *   Requires C++17 or later.
 *
 *
-* path:      /inc/djinterp/cpp/modules/db/redis/redis_table.hpp
+* path:      /inc/djinterp/modules/db/cpp/redis/redis_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.27
 *                                                            revised: 2026.10.02
@@ -59,7 +59,7 @@
 #include <utility>
 #include <vector>
 // djinterp
-#include "../../../djinterp.hpp"
+#include "../../../../cpp/djinterp.hpp"
 #include "../database.hpp"
 #include "./redis.hpp"
 // re_std

@@ -8,13 +8,13 @@
 * bytes, so each line and the body cross in pieces.
 *
 *
-* path:      /tests/djinterp/c/modules/net/pop/pop_tests_session.c
+* path:      /tests/djinterp/modules/net/c/pop/pop_tests_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.13
 *******************************************************************************/
 #include "./pop_tests.h"  // the suite
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 // dj_tests_pop_ends

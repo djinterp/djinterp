@@ -10,7 +10,7 @@
 *   The owner's rulings of 2026-11-09 and 11-10 made DTest default-agnostic: a
 * tally counts under whichever tag types its caller names - a test passing, an
 * assertion, a retry, any type at all - and holds whichever counters its caller
-* tracks. C's counterpart is c/modules/test/test_counter.h, which has the same
+* tracks. C's counterpart is modules/test/c/test_counter.h, which has the same
 * two types.
 *
 * DERIVED
@@ -60,10 +60,10 @@
 * CONFIGURATION
 * -------------
 *   D_CFG_TEST_COUNTER_STEP and D_CFG_TEST_COUNTER_FLOOR, in
-* config/c/modules/test/cfg_test_counter.h, the same knobs as C's.
+* modules/test/config/c/cfg_test_counter.h, the same knobs as C's.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/test_counter.hpp
+* path:      /inc/djinterp/modules/test/cpp/test_counter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.08
 *                                                            revised: 2026.11.10
@@ -97,9 +97,9 @@ TABLE OF CONTENTS
 #include <limits>       // std::numeric_limits
 #include <type_traits>  // std::false_type
 // djinterp
-#include "../../djinterp.hpp"                                 // framework root
-#include "../../../config/c/modules/test/cfg_test_counter.h"  // the knobs
-#include "../../util/counter/counter.hpp"                     // counter
+#include "../../../cpp/djinterp.hpp"                          // framework root
+#include "../config/c/cfg_test_counter.h"                     // the knobs
+#include "../../../cpp/util/counter/counter.hpp"              // counter
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
 

@@ -8,12 +8,12 @@
 * left unused; and the usage, footer and version it writes on demand.
 *
 *
-* path:      /src/djinterp/c/modules/parse/cli/arg_parser/arg_command_query.c
+* path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_command_query.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
 *                                                            revised: 2026.10.20
 *******************************************************************************/
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_command.h"  // corresponding header
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // corresponding header
 // std
 #include <stddef.h>  // size_t, NULL
 #include <string.h>  // strcmp
@@ -21,8 +21,8 @@
 #include "../../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text,
                                                                 // dj_pack_sink
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_common.h"  // buffers, lists, sinks
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_option.h"  // dj_arg_option
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // buffers, lists, sinks
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // dj_arg_option
 #include "./arg_internal.h"  // lists, spans, commands
 
 

@@ -93,7 +93,7 @@ option(DJINTERP_DAWK_WARNINGS
 # where the sources, the suites and the sheets are
 set(_tool  "${DJINTERP_DAWK_ROOT}/src/djinterp/tools/dawk")
 set(_ext   "${_tool}/ext")
-set(_parse "${DJINTERP_DAWK_ROOT}/src/djinterp/c/modules/parse")
+set(_parse "${DJINTERP_DAWK_ROOT}/src/djinterp/modules/parse/c")
 set(_text  "${DJINTERP_DAWK_ROOT}/src/djinterp/c/text")
 set(_files "${DJINTERP_DAWK_ROOT}/src/djinterp/c/filesys")
 set(_mine  "${DJINTERP_DAWK_ROOT}/tests/dawk")

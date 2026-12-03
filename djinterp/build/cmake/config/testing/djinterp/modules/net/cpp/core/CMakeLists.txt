@@ -1,8 +1,8 @@
 # =============================================================================
 # djinterp [test] -
-# build/cmake/config/testing/djinterp/cpp/modules/net/core/CMakeLists.txt
+# build/cmake/config/testing/djinterp/modules/net/cpp/core/CMakeLists.txt
 #
-#  Leaf for net's C++ core (cpp/modules/net): four programs, each at C++98
+#  Leaf for net's C++ core (modules/net/cpp): four programs, each at C++98
 # and C++20 (cpp_net_tests.cmake):
 #    - cpp_net_core_tests: net_common.hpp and net_url.hpp;
 #    - cpp_net_client_tests: client.hpp, over loopback TCP;
@@ -15,9 +15,9 @@
 
 include("${CMAKE_CURRENT_LIST_DIR}/../cpp_net_tests.cmake")
 
-set(_tests   "${DJINTERP_TESTS_ROOT}/djinterp/cpp/modules/net")
-set(_c_tests "${DJINTERP_TESTS_ROOT}/djinterp/c/modules/net")
-set(_net     "${DJINTERP_SRC_ROOT}/djinterp/c/modules/net")
+set(_tests   "${DJINTERP_TESTS_ROOT}/djinterp/modules/net/cpp")
+set(_c_tests "${DJINTERP_TESTS_ROOT}/djinterp/modules/net/c")
+set(_net     "${DJINTERP_SRC_ROOT}/djinterp/modules/net/c")
 
 djinterp_cpp_net_program(NAME core
     SOURCES

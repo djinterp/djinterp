@@ -18,7 +18,7 @@
 * arg_formatter.c, and 11 in the arg_completion*.c sources.
 *
 *
-* path:      /src/djinterp/c/modules/parse/cli/arg_parser/arg_internal.h
+* path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
 *                                                            revised: 2026.11.20
@@ -236,10 +236,10 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_common.h"  // dj_arg_buffer, lists
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_config.h"  // dj_arg_config_item
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_type.h"  // dj_arg_type
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_validator.h"  // dj_arg_validator
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // dj_arg_buffer, lists
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_config.h"  // dj_arg_config_item
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_type.h"  // dj_arg_type
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator.h"  // dj_arg_validator
 #include "../../../../../../../inc/djinterp/env/c/env_vendor_attributes.h"  // D_FORMAT_PRINTF
 // re_std
 #include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // intmax_t,

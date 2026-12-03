@@ -58,7 +58,7 @@
 * NaNs, a part of v that is 0 staying 0.
 *
 *   The bounds, in steps (float_order.h) of each part from the part
-* correctly rounded, as tests/djinterp/c/modules/math/t_quaternion.c
+* correctly rounded, as tests/djinterp/modules/math/c/t_quaternion.c
 * checks them at the points of math_tests_quaternion_refs.h, computed by
 * mpmath: points exact in float, which every family takes, at the ends of
 * each family's range, and at double's and long double's full width. The
@@ -104,7 +104,7 @@
 * -mfpmath=sse (math_common.h's D_MATH_DBL_EVAL_WIDE).
 *
 *
-* path:      /inc/djinterp/c/modules/math/quaternion.h
+* path:      /inc/djinterp/modules/math/c/quaternion.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
 *                                                            revised: 2026.11.28

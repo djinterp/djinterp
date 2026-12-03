@@ -16,7 +16,7 @@
 * edit the tool, not this file.
 *
 *
-* path:      /tests/djinterp/c/modules/math/math_tests_log_refs.h
+* path:      /tests/djinterp/modules/math/c/math_tests_log_refs.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
 *                                                            revised: 2026.11.20

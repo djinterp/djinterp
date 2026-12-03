@@ -12,12 +12,12 @@
 *   targets:  env/db/mariadb/env_mariadb.h, through
 *             env/db/mysql/env_mysql_common.h -> D_CFG_ENV_USING_MARIADB,
 *             D_CFG_ENV_MARIADB_C_PATH, _CPP_PATH, _CUSTOM
-*             c/modules/db/mariadb/cfg_mariadb_common.h ->
+*             modules/db/c/mariadb/cfg_mariadb_common.h ->
 *             D_CFG_ENV_USING_MARIADB, D_CFG_ENV_MARIADB_C_PATH
 *   requires: cfg_common.h (D_CFG_IS_BOOL, D_CFG_CUSTOM, user overrides)
 *
 *
-* path:      /inc/djinterp/config/env/db/mariadb/cfg_env_mariadb.h
+* path:      /inc/djinterp/modules/db/config/env/mariadb/cfg_env_mariadb.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.22
 *                                                            revised: 2026.11.01
@@ -44,7 +44,7 @@ TABLE OF CONTENTS
 // cfg_common.h, never the dconfig.h umbrella: it picks up user overrides
 // itself, and the umbrella, reached from here, re-entered env detection
 // before it had finished
-#include "../../../cfg_common.h"  // D_CFG_* helpers, user overrides
+#include "../../../../../config/cfg_common.h" // D_CFG_* helpers, user overrides
 
 
 //==============================================================================

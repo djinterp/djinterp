@@ -5,7 +5,7 @@
 * header's provider face; the runner does nothing but build the option set and
 * hand the spec to run_module.
 *
-* path:      /build/cmake/config/testing/djinterp/cpp/modules/test/sync/test_thread/test_thread_tests_runner.cpp
+* path:      /build/cmake/config/testing/djinterp/modules/test/cpp/sync/test_thread/test_thread_tests_runner.cpp
 * author(s): Samuel 'teer' Neal-Blim
 ******************************************************************************/
 

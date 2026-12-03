@@ -48,7 +48,7 @@
 * djinterp::testing.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/test_options_tests.hpp
+* path:      /tests/djinterp/modules/test/cpp/test_options_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
 *                                                            revised: 2026.12.01
@@ -66,10 +66,10 @@
 // djinterp  - framework header first, then the header under test.
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include <djinterp/cpp/modules/test/test_options.hpp>  // the header under test
+#include <djinterp/modules/test/cpp/test_options.hpp>  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"  // spec mode: authoring
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec mode: authoring
                                                         // surface + run_module
 #endif
 

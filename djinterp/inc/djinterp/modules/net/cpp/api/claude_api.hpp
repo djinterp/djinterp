@@ -34,7 +34,7 @@
 *              scoped in structs (decision 3.4): result_type::value.
 *
 *
-* path:      /inc/djinterp/cpp/modules/net/api/claude_api.hpp
+* path:      /inc/djinterp/modules/net/cpp/api/claude_api.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
 *                                                            revised: 2026.10.16
@@ -74,8 +74,8 @@ TABLE OF CONTENTS
 #include <vector>   // std::vector
 // djinterp - typed synchronous Claude surface (pulls curl.hpp and http.hpp)
 #include "../../../../c/sync/dmutex.h"   // d_thread_sleep, for the polling wait
-#include "../../../../c/modules/net/net_common.h"  // d_net_ascii_is_*
-#include "../../../../c/modules/net/codec/codec_line.h"   // d_net_line_next, d_net_line_chomp
+#include "../../c/net_common.h"                    // d_net_ascii_is_*
+#include "../../c/codec/codec_line.h"                     // d_net_line_next, d_net_line_chomp
 #include "./claude.hpp"            // client, message_request, json helpers
 
 

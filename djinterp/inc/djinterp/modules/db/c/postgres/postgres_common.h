@@ -54,7 +54,7 @@
 * D_DB_UNSUPPORTED (cfg_postgres_common.h, D_CFG_POSTGRES).
 *
 *
-* path:      /inc/djinterp/c/modules/db/postgres/postgres_common.h
+* path:      /inc/djinterp/modules/db/c/postgres/postgres_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.24
@@ -106,9 +106,9 @@ TABLE OF CONTENTS
 #define DJINTERP_C_DB_POSTGRES_POSTGRES_COMMON_H 1
 
 // djinterp
-#include "../../../djinterp.h"  // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "../db_common.h"    // the vocabulary
-#include "../../../../config/c/modules/db/postgres/cfg_postgres_common.h"  // layer config
+#include "../../config/c/postgres/cfg_postgres_common.h"                   // layer config
 
 
 D_EXTERN_C_BEGIN

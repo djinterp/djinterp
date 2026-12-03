@@ -5,7 +5,7 @@
 * and comparisons the tests check their results with.
 *
 *
-* path:      /tests/djinterp/c/modules/net/pop/pop_tests_support.c
+* path:      /tests/djinterp/modules/net/c/pop/pop_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.13

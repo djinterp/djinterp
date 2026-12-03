@@ -3,7 +3,7 @@
 *
 *   The template engine's refusing UTF-8 knob (D_CFG_OSTREAM_TEMPLATE_UTF8 =
 * D_CFG_OSTREAM_TEMPLATE_UTF8_REFUSE), in DTest's C face
-* (c/modules/test/test_suite.h). One entry point builds the module
+* (modules/test/c/test_suite.h). One entry point builds the module
 * "ostream_template_refuse".
 *
 *
@@ -22,7 +22,7 @@
 #define DJINTERP_TESTS_C_TEXT_OSTREAM_TEMPLATE_REFUSE_TESTS_H 1
 
 // djinterp
-#include "../../../../inc/djinterp/c/modules/test/test_suite.h"  // D_TEST_*
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 
 
 D_EXTERN_C_BEGIN

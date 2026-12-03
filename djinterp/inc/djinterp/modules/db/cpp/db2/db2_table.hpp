@@ -38,7 +38,7 @@
 *   Requires C++17 or later.
 *
 *
-* path:      /inc/djinterp/cpp/modules/db/db2/db2_table.hpp
+* path:      /inc/djinterp/modules/db/cpp/db2/db2_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
 *                                                            revised: 2026.10.02
@@ -58,7 +58,7 @@
 #include <string>
 #include <vector>
 // djinterp
-#include "../../../djinterp.hpp"
+#include "../../../../cpp/djinterp.hpp"
 #include "./db2.hpp"
 #include "../database_table.hpp"
 

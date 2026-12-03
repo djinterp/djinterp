@@ -4,7 +4,7 @@
 *   The output stream's C++ suite: DOutputStream, DOutputCursor,
 * DBufferedOutputStream and the standard-library adapters
 * (output_stream_std.hpp), at every level from C++98, in DTest's C face
-* (c/modules/test/test_suite.h), which C++98 compiles. Each group below is a
+* (modules/test/c/test_suite.h), which C++98 compiles. Each group below is a
 * test of the module "output_stream", and each of its checks is recorded
 * against that test, so a failing check does not stop its group.
 *   The moves are checked from C++11, std::format_to from C++20, and the

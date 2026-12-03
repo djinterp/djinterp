@@ -23,7 +23,7 @@
 * 9.7 is not classified here.
 *
 *
-* path:      /inc/djinterp/env/db/mysql/env_mysql.h
+* path:      /inc/djinterp/modules/db/env/mysql/env_mysql.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
 *                                                            revised: 2026.10.21

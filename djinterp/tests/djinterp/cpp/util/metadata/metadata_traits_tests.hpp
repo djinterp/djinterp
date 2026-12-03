@@ -90,10 +90,10 @@ V.    spec provider         (metadata_traits_spec)
 #include <djinterp/cpp/djinterp.hpp>
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/util/metadata/metadata_traits.hpp"              // the module under test
-#include "djinterp/cpp/modules/test/test_traits.hpp"    // hostile type zoo, quantifiers
+#include "djinterp/modules/test/cpp/test_traits.hpp"    // hostile type zoo, quantifiers
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"  // module_spec + run_module
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec + run_module
 #endif
 
 

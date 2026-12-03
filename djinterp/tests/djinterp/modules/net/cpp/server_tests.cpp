@@ -12,7 +12,7 @@
 * -lcrypto.
 *
 *
-* path:      /tests/djinterp/cpp/modules/net/server_tests.cpp
+* path:      /tests/djinterp/modules/net/cpp/server_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
 *                                                            revised: 2026.11.04
@@ -31,7 +31,7 @@
     // posix
     #include <unistd.h>  // getpid
     // djinterp
-    #include "../../../../../inc/djinterp/cpp/modules/net/tls/tls.hpp"  // tls_acceptor
+    #include "../../../../../inc/djinterp/modules/net/cpp/tls/tls.hpp"  // tls_acceptor
     #include "./tls/tls_test_certificate.hpp"          // the certificate
 #endif  // D_INTERNAL_NET_HAS_INT64
 

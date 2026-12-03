@@ -5,7 +5,7 @@
 * counter and the step one occurrence moves it by.
 *
 *
-* path:      /tests/djinterp/c/modules/test/test_counter_tests_counter.c
+* path:      /tests/djinterp/modules/test/c/test_counter_tests_counter.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
 *                                                            revised: 2026.11.24

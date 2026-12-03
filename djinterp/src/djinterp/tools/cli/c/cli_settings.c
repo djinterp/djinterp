@@ -30,7 +30,7 @@
                       // strncmp
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_parser.h"  // dj_arg_parser
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // dj_arg_parser
 #include "../../../../../inc/djinterp/config/tools/cli/cfg_cli.h"  // the knobs
 #include "../../../../../inc/djinterp/tools/cli/c/cli_io.h"  // d_cli_read_file
 #include "../../../../../inc/djinterp/tools/cli/c/cli_plugin.h"  // dj_cli_plugin_versions

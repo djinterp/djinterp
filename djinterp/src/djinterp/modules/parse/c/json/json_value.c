@@ -17,12 +17,12 @@
 * nothing more; the scale is summed in a double, exact below 2^53.
 *
 *
-* path:      /src/djinterp/c/modules/parse/json/json_value.c
+* path:      /src/djinterp/modules/parse/c/json/json_value.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
 *                                                            revised: 2026.12.01
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/parse/json/json.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/parse/c/json/json.h"  // corresponding header
 // std
 #include <string.h>  // memset
 // djinterp

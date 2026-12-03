@@ -25,7 +25,7 @@
 * connection runs.
 *
 *
-* path:      /inc/djinterp/c/modules/db/mariadb/mariadb_connection.h
+* path:      /inc/djinterp/modules/db/c/mariadb/mariadb_connection.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.27
@@ -57,7 +57,7 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../djinterp.h"    // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "./mariadb_common.h"  // dj_mariadb, the layer's results
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: this header's

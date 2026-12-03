@@ -34,7 +34,7 @@
 *   Requires: parsegen/c/grammar.h, parse/c/charset.h, parse/c/diagnostic.h.
 *
 *
-* path:      /inc/djinterp/c/modules/parsegen/analysis.h
+* path:      /inc/djinterp/modules/parsegen/c/analysis.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
 *                                                            revised: 2026.10.23
@@ -72,8 +72,8 @@ TABLE OF CONTENTS
 #define DJINTERP_C_PARSEGEN_ANALYSIS_H 1
 
 // djinterp
-#include "../parse/charset.h"     // dj_parse_charset, the first-set domain
-#include "../parse/diagnostic.h"  // the channel analysis reports through
+#include "../../parse/c/charset.h" // dj_parse_charset, the first-set domain
+#include "../../parse/c/diagnostic.h" // the channel analysis reports through
 #include "./grammar.h"                 // the grammar analysis reads
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint16_t, int32_t, uint32_t,

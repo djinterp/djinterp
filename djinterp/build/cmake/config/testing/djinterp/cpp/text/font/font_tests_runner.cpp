@@ -13,7 +13,7 @@
 *******************************************************************************/
 // djinterp
 #include "font_tests.hpp"  // through the leaf's INCLUDES
-#include "djinterp/cpp/modules/test/output/test_report_runner.hpp"
+#include "djinterp/modules/test/cpp/output/test_report_runner.hpp"
 
 
 // register_feature_flags

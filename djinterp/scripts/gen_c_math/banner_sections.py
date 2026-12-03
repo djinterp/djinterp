@@ -27,7 +27,7 @@ WIDE = (" Where double is evaluated wider than double, a 32-bit x87, the "
         "double family's correctly rounded forms need -msse2 -mfpmath=sse "
         "(math_common.h's D_MATH_DBL_EVAL_WIDE).")
 REFINE = ("One knob, D_CFG_MATH_MAT_REFINE_STEPS "
-          "(config/c/modules/math/cfg_mat.h): how many steps the solve "
+          "(modules/math/config/c/cfg_mat.h): how many steps the solve "
           "refines a solution, 10 by default, at least 1 (S407). The header "
           + BUILD[len("it "):])
 
@@ -98,7 +98,7 @@ SECTIONS = {
         "the C library's, as their argument, D_CFG_MATH_FAST_OWN or "
         "D_CFG_MATH_FAST_LIBRARY, names it at run time (S506); nothing "
         "else is chosen at run time.",
-        "Three knobs (config/c/modules/math/cfg_exponential.h): "
+        "Three knobs (modules/math/config/c/cfg_exponential.h): "
         "D_CFG_MATH_EXP_FAST and D_CFG_MATH_LOG_FAST, whether "
         "d_math_exp_fast_dbl and d_math_log_fast_dbl are djinterp's own "
         "formulas, the default, or the C library's exp and log, and "

@@ -5,7 +5,7 @@
 * around a block.  The ctor sets the timeout and arms; the dtor disarms.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/sync/test_deadlock_tests_scoped.cpp
+* path:      /tests/djinterp/modules/test/cpp/sync/test_deadlock_tests_scoped.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
 *                                                            revised: 2026.09.21

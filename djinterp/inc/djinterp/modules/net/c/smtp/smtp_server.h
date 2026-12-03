@@ -25,7 +25,7 @@
 * erring is dropped.
 *
 *
-* path:      /inc/djinterp/c/modules/net/smtp/smtp_server.h
+* path:      /inc/djinterp/modules/net/c/smtp/smtp_server.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.11.24
@@ -59,7 +59,7 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../djinterp.h"  // framework root
+#include "../../../../c/djinterp.h" // framework root
 #include "../net_common.h"     // dj_net_connection
 #include "../tls/tls.h"        // dj_tls_context
 #include "./smtp_common.h"     // dj_smtp_error

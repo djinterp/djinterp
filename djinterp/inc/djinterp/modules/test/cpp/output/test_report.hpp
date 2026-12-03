@@ -67,7 +67,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/output/test_report.hpp
+* path:      /inc/djinterp/modules/test/cpp/output/test_report.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.26
 *                                                            revised: 2026.11.22
@@ -110,7 +110,7 @@ TABLE OF CONTENTS
 #include <utility>  // unused here
 #include <vector>   // std::vector
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
+#include "../../../../cpp/djinterp.hpp" // framework root
 #include "../test_common.hpp"   // test_status
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t

@@ -29,7 +29,7 @@
 * it: in C++ that header defines a _Bool macro.
 *
 *
-* path:      /inc/djinterp/c/modules/net/net_common.h
+* path:      /inc/djinterp/modules/net/c/net_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
 *                                                            revised: 2026.10.31
@@ -132,9 +132,9 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../djinterp.h"          // framework root
-#include "../../util/sink_common.h"  // dj_pack_text, dj_pack_sink
-#include "../../../config/c/modules/net/cfg_net.h"  // D_INTERNAL_NET_*
+#include "../../../c/djinterp.h"     // framework root
+#include "../../../c/util/sink_common.h" // dj_pack_text, dj_pack_sink
+#include "../config/c/cfg_net.h"                    // D_INTERNAL_NET_*
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint16_t, uint32_t,
                                            // RE_STD_HAS_INT64

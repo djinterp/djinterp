@@ -38,7 +38,7 @@
 * nothing (cfg_arg_parser.h).
 *
 *
-* path:      /inc/djinterp/c/modules/parse/cli/arg_parser/arg_validator_path.h
+* path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator_path.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
 *                                                            revised: 2026.11.21
@@ -67,7 +67,7 @@ TABLE OF CONTENTS
 #define DJINTERP_C_PARSE_CLI_ARG_PARSER_ARG_VALIDATOR_PATH_H 1
 
 // djinterp
-#include "../../../../djinterp.h"          // framework root
+#include "../../../../../c/djinterp.h"     // framework root
 #include "./arg_common.h"                    // config knobs
 #include "./arg_validator.h"                 // dj_arg_validator
 // re_std

@@ -85,9 +85,9 @@ TABLE OF CONTENTS
 #include <vector>
 // djinterp
 #include "../../../djinterp.hpp"                       // framework root
-#include "../../../modules/parse/expression/expression.hpp"          // expression, expr_layer,
+#include "../../../../modules/parse/cpp/expression/expression.hpp"   // expression, expr_layer,
                                                     // expr_leaf/apply, annotated_expression
-#include "../../../modules/parse/expression/expression_ops.hpp"      // evaluate (for annotate)
+#include "../../../../modules/parse/cpp/expression/expression_ops.hpp" // evaluate (for annotate)
 #include "../../../functional/cofree.hpp"              // annotated_cata + env-pair wiring
 #include "../templates/document_attributes.hpp"                // DDocAttributes
 

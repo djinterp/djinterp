@@ -7,8 +7,8 @@
 * folds and walks that run C++ callbacks, which may throw.
 *
 *
-* path:      /tests/djinterp/cpp/modules/parse/expr/expr_face_tests_face.cpp
-* link(s):   /docs/djinterp/c/modules/parse/expr/expression_core_v2.html
+* path:      /tests/djinterp/modules/parse/cpp/expr/expr_face_tests_face.cpp
+* link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
 *                                                            revised: 2026.11.23
 *******************************************************************************/

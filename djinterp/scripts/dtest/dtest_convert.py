@@ -3,7 +3,7 @@
 # djinterp [test]  -  scripts/dtest/dtest_convert.py
 #
 #   Converts C test sources in DTest's old forms to its frozen C face,
-# c/modules/test/test_suite.h (docs/djinterp_testing.html, the migration
+# modules/test/c/test_suite.h (docs/djinterp_testing.html, the migration
 # guide). Three old forms:
 #
 #   bridge   the dtest_* C ABI the filesys suite was written against
@@ -29,7 +29,7 @@
 #            does not resolve is pointed at the file the restructure moved it
 #            to, found by the longest tail of its path that names exactly one
 #            file under inc/ or tests/ (c/dmemory.h -> c/memory/dmemory.h,
-#            test/c/X -> c/modules/test/X, core/X -> cpp/X, ...). An include
+#            test/c/X -> modules/test/c/X, core/X -> cpp/X, ...). An include
 #            with no single match is marked.
 #
 #   What the converter cannot decide it leaves in place and marks with a
@@ -58,7 +58,7 @@ import re
 import sys
 
 MARK = 'DTEST-CONVERT:'
-SUITE_H = 'djinterp/c/modules/test/test_suite.h'
+SUITE_H = 'djinterp/modules/test/c/test_suite.h'
 
 
 # -----------------------------------------------------------------------------
@@ -1051,12 +1051,12 @@ def print_section_runner():
 # the renames whose new tail is not the old one's (applied before the search)
 MOVED = [
     ('djinterp/c/dmemory.h', 'djinterp/c/memory/dmemory.h'),
-    ('djinterp/test/c/default/', 'djinterp/c/modules/test/default/'),
-    ('djinterp/test/c/', 'djinterp/c/modules/test/'),
-    ('djinterp/c/test/', 'djinterp/c/modules/test/'),
-    ('djinterp/test/', 'djinterp/cpp/modules/test/'),
+    ('djinterp/test/c/default/', 'djinterp/modules/test/c/default/'),
+    ('djinterp/test/c/', 'djinterp/modules/test/c/'),
+    ('djinterp/c/test/', 'djinterp/modules/test/c/'),
+    ('djinterp/test/', 'djinterp/modules/test/cpp/'),
     ('djinterp/core/', 'djinterp/cpp/'),
-    ('tests/djinterp/test/', 'tests/djinterp/cpp/modules/test/'),
+    ('tests/djinterp/test/', 'tests/djinterp/modules/test/cpp/'),
 ]
 _INDEX = None
 

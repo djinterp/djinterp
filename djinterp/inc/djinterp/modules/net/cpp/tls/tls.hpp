@@ -37,7 +37,7 @@
 * (decision 101 of the register).
 *
 *
-* path:      /inc/djinterp/cpp/modules/net/tls/tls.hpp
+* path:      /inc/djinterp/modules/net/cpp/tls/tls.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
 *                                                            revised: 2026.11.04
@@ -81,13 +81,13 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 // djinterp
 #include "../../../../c/sync/dmutex.h"  // dj_mutex_t
-#include "../../../djinterp.hpp"     // framework root
+#include "../../../../cpp/djinterp.hpp" // framework root
 #include "../net_common.hpp"      // connection, open_result, io_error
-#include "../../../../c/modules/net/net_common.h"         // D_INTERNAL_NET_HAS_INT64
-#include "../../../../c/modules/net/tls/tls.h"           // dj_tls_context, dj_tls_session
-#include "../../../../c/modules/net/tls/tls_openssl.h"   // d_tls_engine_openssl
+#include "../../c/net_common.h"                           // D_INTERNAL_NET_HAS_INT64
+#include "../../c/tls/tls.h"                             // dj_tls_context, dj_tls_session
+#include "../../c/tls/tls_openssl.h"                     // d_tls_engine_openssl
 #include "../tcp/tcp.hpp"         // tcp_connector, tcp_acceptor
-#include "../../../../config/c/modules/net/cfg_net.h"  // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "../../config/c/cfg_net.h"                    // D_INTERNAL_NET_REQUIRE_BACKENDS
 
 
 // the kernel needs a 64-bit integer type; where there is none (ISO strict C++98

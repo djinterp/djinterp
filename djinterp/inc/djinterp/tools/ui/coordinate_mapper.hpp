@@ -54,7 +54,7 @@
 // djinterp
 //   the maths coordinate systems live in djinterp::math after the maths->math
 //   namespace unification; adjust this path to your tree.
-#include "../../cpp/modules/math/coordinate/coordinate.hpp"  // cylindrical, spherical
+#include "../../modules/math/cpp/coordinate/coordinate.hpp"  // cylindrical, spherical
 #include "./types.hpp"               // coordinate_system, scalar
 
 

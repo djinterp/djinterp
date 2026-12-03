@@ -25,7 +25,7 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_TESTS_C_TEXT_SYMBOL_EMOJI_TESTS_H
 #define DJINTERP_TESTS_C_TEXT_SYMBOL_EMOJI_TESTS_H 1
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // tested
 #include "../../../../../../inc/djinterp/c/text/symbol/emoji/emoji.h"  // emoji
 D_EXTERN_C_BEGIN

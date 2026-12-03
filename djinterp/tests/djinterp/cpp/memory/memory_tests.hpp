@@ -43,7 +43,7 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "djinterp/cpp/djinterp.hpp"                 // framework root
-#include "djinterp/c/modules/test/test_suite.h"      // D_TEST_*
+#include "djinterp/modules/test/c/test_suite.h"      // D_TEST_*
 #ifndef DTEST_SPEC_MODE
     #include "djinterp/cpp/memory/memory.hpp"        // under test: every face
 #endif  // !DTEST_SPEC_MODE

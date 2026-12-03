@@ -17,7 +17,7 @@
 * indexed, with no Huffman coding (RFC 7541, sections 6.1 and 6.2.3).
 *
 *
-* path:      /tests/djinterp/c/modules/net/curl/curl_tests_peer.c
+* path:      /tests/djinterp/modules/net/c/curl/curl_tests_peer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
 *                                                            revised: 2026.11.23

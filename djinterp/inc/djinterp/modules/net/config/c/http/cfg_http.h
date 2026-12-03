@@ -10,7 +10,7 @@
 *   requires: cfg_common.h
 *
 *
-* path:      /inc/djinterp/config/c/modules/net/http/cfg_http.h
+* path:      /inc/djinterp/modules/net/config/c/http/cfg_http.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.09.28
@@ -35,7 +35,7 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_NET_HTTP_CFG_HTTP_H 1
 
 // djinterp
-#include "../../../../cfg_common.h"  // D_CFG_NORM
+#include "../../../../../config/cfg_common.h" // D_CFG_NORM
 
 
 //==============================================================================

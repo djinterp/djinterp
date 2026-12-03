@@ -2,7 +2,7 @@
 * djinterp [c][db]                                          cfg_mongodb_common.h
 *
 * Build-time configuration shared by every module of djinterp's MongoDB layer
-* (c/modules/db/mongodb/mongodb_*.h).
+* (modules/db/c/mongodb/mongodb_*.h).
 *   One knob decides what the layer is built over: MongoDB's C driver,
 * libmongoc with libbson - either of its lines, 1.x from 1.21 or 2.x, whose
 * headers are both reached as <mongoc/mongoc.h> through the directory each
@@ -22,13 +22,13 @@
 * in a strict ISO mode only with POSIX asked for: a build at -std=c99 defines
 * _XOPEN_SOURCE=700, as the style guide has every build do.
 *
-*   targets:  c/modules/db/mongodb/mongodb_*.h and their sources ->
+*   targets:  modules/db/c/mongodb/mongodb_*.h and their sources ->
 *             D_INTERNAL_MONGODB, D_INTERNAL_MONGODB_DOCUMENT_FORMAT,
 *             D_INTERNAL_MONGODB_LOG_LEVEL, D_MONGODB_FLOOR_*
 *   requires: cfg_common.h, cfg_env_mongodb.h
 *
 *
-* path:      /inc/djinterp/config/c/modules/db/mongodb/cfg_mongodb_common.h
+* path:      /inc/djinterp/modules/db/config/c/mongodb/cfg_mongodb_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
 *                                                            revised: 2026.10.28
@@ -71,7 +71,7 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_DB_MONGODB_CFG_MONGODB_COMMON_H 1
 
 // djinterp
-#include "../../../../cfg_common.h"  // D_CFG_IS_ON, D_CFG_IS_BOOL, user overrides
+#include "../../../../../config/cfg_common.h" // D_CFG_IS_ON, D_CFG_IS_BOOL, user overrides
 
 
 //==============================================================================
@@ -177,7 +177,7 @@ TABLE OF CONTENTS
 #endif
 
 // djinterp
-#include "../../../../env/db/mongodb/cfg_env_mongodb.h"  // env's knobs
+#include "../../env/mongodb/cfg_env_mongodb.h"           // env's knobs
 
 
 //==============================================================================

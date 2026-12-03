@@ -34,8 +34,8 @@
 #include <cstddef>                  // std::size_t
 // djinterp
 #include "../../../../inc/djinterp/env/env.h"  // language levels
-#include "../../../../inc/djinterp/config/c/modules/parse/cli/arg_parser/cfg_arg_parser.h"  // D_INTERNAL_ARG_PARSER_CPP_CATCH
-#include "../../../../inc/djinterp/c/modules/test/test_suite.h"  // specs
+#include "../../../../inc/djinterp/modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h"  // D_INTERNAL_ARG_PARSER_CPP_CATCH
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // specs
 
 
 // the directory the probe modules were built in; NULL for the runner's own

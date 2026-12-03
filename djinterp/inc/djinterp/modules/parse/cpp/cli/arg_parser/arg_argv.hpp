@@ -17,7 +17,7 @@
 * leaves it as it was.
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/cli/arg_parser/arg_argv.hpp
+* path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_argv.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
 *                                                            revised: 2026.10.17
@@ -66,14 +66,14 @@ TABLE OF CONTENTS
 #include <utility>    // std::pair
 #include <vector>     // std::vector
 // djinterp
-#include "../../../../djinterp.hpp"          // framework root
+#include "../../../../../cpp/djinterp.hpp"   // framework root
 #include "../../../../../c/util/sink_common.h"  // dj_pack_text
-#include "../../../../../config/c/modules/parse/cli/arg_parser/cfg_arg_parser.h"  // knobs
+#include "../../../config/c/cli/arg_parser/cfg_arg_parser.h"                      // knobs
 #include "../../../../../env/env.h"             // language levels
 #include "./arg_command.hpp"              // raise_out_of_memory
 #include "./arg_common.hpp"               // status, text, quoting, scratch
 #include "./arg_type.hpp"                 // widen_text
-#include "../../../../../c/modules/parse/cli/arg_parser/arg_argv.h"                 // d_arg_split_line and kin
+#include "../../../c/cli/arg_parser/arg_argv.h"                                     // d_arg_split_line and kin
 // re_std
 #include "../../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 

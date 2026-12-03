@@ -18,7 +18,7 @@
 * a second call, at the exact length the first one reported.
 *
 *
-* path:      /inc/djinterp/cpp/modules/net/net_url.hpp
+* path:      /inc/djinterp/modules/net/cpp/net_url.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.10.16
@@ -78,9 +78,9 @@ TABLE OF CONTENTS
 #include <utility>  // std::pair
 #include <vector>   // std::vector
 // djinterp
-#include "../../djinterp.hpp"  // framework root
+#include "../../../cpp/djinterp.hpp" // framework root
 #include "./net_common.hpp"  // endpoint, io_error
-#include "../../../c/modules/net/net_url.h"      // the C URL API
+#include "../c/net_url.h"                        // the C URL API
 // re_std
 #include "../../../../re_std/cpp/string_view/string_view_typedefs.hpp"  // string_view
 

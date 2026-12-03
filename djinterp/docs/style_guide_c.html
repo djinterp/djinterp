@@ -314,7 +314,7 @@ repeats the run before it into one:
 <code>DJINTERP_TEST_ARCHIVE_TEST_ARCHIVE_HPP</code> is
 <code>DJINTERP_TEST_ARCHIVE_HPP</code>. Where the merged guard would be
 another header's guard, merged or not, keep every segment:
-<code>cpp/modules/parse/parsers/cpp/cpp_dom_node.hpp</code> keeps
+<code>modules/parse/cpp/parsers/cpp/cpp_dom_node.hpp</code> keeps
 <code>DJINTERP_PARSE_PARSERS_CPP_CPP_DOM_NODE_HPP</code>, because
 <code>dom_node.hpp</code> in the same folder is
 <code>DJINTERP_PARSE_PARSERS_CPP_DOM_NODE_HPP</code>. Do not drop
@@ -342,7 +342,7 @@ and <code>DJINTERP_CPP</code> (<code>cpp/djinterp.hpp</code>).</p>
 <td><code>DJINTERP_C_CONTAINER_MAP_HASH_MAP_INT_H</code></td>
 </tr>
 <tr class="even">
-<td><code>inc/djinterp/c/modules/test/test_common.h</code></td>
+<td><code>inc/djinterp/modules/test/c/test_common.h</code></td>
 <td><code>DJINTERP_C_TEST_COMMON_H</code></td>
 </tr>
 <tr class="odd">
@@ -350,7 +350,7 @@ and <code>DJINTERP_CPP</code> (<code>cpp/djinterp.hpp</code>).</p>
 <td><code>DJINTERP_META_TRAIT_DETECT_HPP</code></td>
 </tr>
 <tr class="even">
-<td><code>inc/djinterp/cpp/modules/parse/expression/expression.hpp</code></td>
+<td><code>inc/djinterp/modules/parse/cpp/expression/expression.hpp</code></td>
 <td><code>DJINTERP_PARSE_EXPRESSION_HPP</code></td>
 </tr>
 <tr class="odd">
@@ -416,7 +416,7 @@ accepted while the tree's headers move to the merged form;
 rather than <code>G</code>.</li>
 <li>Since <code>modules/</code> adds nothing (nor <code>core/</code>,
 where an older path still has one), no folder under it may share a name
-with a folder beside it: <code>cpp/modules/parse/</code> and a
+with a folder beside it: <code>modules/parse/cpp/</code> and a
 <code>cpp/parse/</code> would derive the same guards.</li>
 <li>The <code>#define</code> carries the value <code>1</code>.</li>
 <li>The closing <code>#endif</code> names the guard in a trailing
@@ -830,7 +830,7 @@ benchmarks take the tag of the path they mirror under
 <td><code>[c][container]</code></td>
 </tr>
 <tr class="odd">
-<td><code>inc/djinterp/cpp/modules/parse/expression/expression.hpp</code></td>
+<td><code>inc/djinterp/modules/parse/cpp/expression/expression.hpp</code></td>
 <td><code>[cpp][parse]</code></td>
 </tr>
 <tr class="even">

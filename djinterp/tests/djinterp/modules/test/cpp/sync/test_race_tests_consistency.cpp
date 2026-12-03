@@ -10,7 +10,7 @@
 * constructed here deterministically rather than raced into existence.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/sync/test_race_tests_consistency.cpp
+* path:      /tests/djinterp/modules/test/cpp/sync/test_race_tests_consistency.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
 *                                                            revised: 2026.09.21

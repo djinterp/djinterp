@@ -9,17 +9,17 @@
 * caller's buffer, by the table of the RFC's steps below.
 *
 *
-* path:      /src/djinterp/c/modules/net/net_url_resolve.c
+* path:      /src/djinterp/modules/net/c/net_url_resolve.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.10.12
 *******************************************************************************/
-#include "../../../../../inc/djinterp/c/modules/net/net_url.h"  // corresponding header
+#include "../../../../../inc/djinterp/modules/net/c/net_url.h"  // corresponding header
 // std
 #include <string.h>  // memcmp, memmove
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/net/codec/codec_hex.h"    // d_net_hex_*
-#include "../../../../../inc/djinterp/c/modules/net/net_common.h"         // d_net_port_format, D_NET_PORT_TEXT_MAX
+#include "../../../../../inc/djinterp/modules/net/c/codec/codec_hex.h"    // d_net_hex_*
+#include "../../../../../inc/djinterp/modules/net/c/net_common.h"         // d_net_port_format, D_NET_PORT_TEXT_MAX
 #include "./net_url_internal.h"                           // shared helpers
 
 

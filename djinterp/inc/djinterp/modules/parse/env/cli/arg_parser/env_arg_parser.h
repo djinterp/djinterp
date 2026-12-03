@@ -18,7 +18,7 @@
 * headers.
 *
 *
-* path:      /inc/djinterp/env/parse/cli/arg_parser/env_arg_parser.h
+* path:      /inc/djinterp/modules/parse/env/cli/arg_parser/env_arg_parser.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
 *                                                            revised: 2026.10.17
@@ -85,11 +85,11 @@ TABLE OF CONTENTS
 #define DJINTERP_ENV_PARSE_CLI_ARG_PARSER_ENV_ARG_PARSER_H 1
 
 // djinterp
-#include "../../../env.h"  // D_ENV_OS_ID, D_ENV_IS_OS_*, D_ENV_LANG_USING_CPP,
+#include "../../../../../env/env.h" // D_ENV_OS_ID, D_ENV_IS_OS_*, D_ENV_LANG_USING_CPP,
                            // D_ENV_COMPILER_MSVC_FAMILY, D_ENV_C_HAS_UNISTD_H,
                            // D_ENV_C_HAS_SYS_STAT_H
 #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
-#include "../../../os/env_windows.h"  // D_ENV_WIN_IS_MINGW
+#include "../../../../../env/os/env_windows.h" // D_ENV_WIN_IS_MINGW
 #endif
 
 

@@ -7,7 +7,7 @@
 * `item_of` and `level_of` (lane H, 11-05).
 *
 *
-* path:      /tests/djinterp/c/modules/parse/syntax/syntax_tests_pp.c
+* path:      /tests/djinterp/modules/parse/c/syntax/syntax_tests_pp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
 *                                                            revised: 2026.11.23

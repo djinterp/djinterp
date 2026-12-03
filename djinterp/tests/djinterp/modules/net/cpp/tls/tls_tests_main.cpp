@@ -5,7 +5,7 @@
 * there are none, and it says so.
 *
 *
-* path:      /tests/djinterp/cpp/modules/net/tls/tls_tests_main.cpp
+* path:      /tests/djinterp/modules/net/cpp/tls/tls_tests_main.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
 *                                                            revised: 2026.10.14

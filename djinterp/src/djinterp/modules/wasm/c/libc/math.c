@@ -5,7 +5,7 @@
 * fmod, which is exact too.
 *
 *
-* path:      /src/djinterp/c/modules/wasm/libc/math.c
+* path:      /src/djinterp/modules/wasm/c/libc/math.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
 *                                                            revised: 2026.11.18

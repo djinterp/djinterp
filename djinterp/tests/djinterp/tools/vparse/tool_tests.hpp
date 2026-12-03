@@ -54,7 +54,7 @@ TABLE OF CONTENTS
 #include <cstdio>   // std::printf
 #include <string>   // std::string, std::to_string
 // djinterp
-#include "djinterp/cpp/modules/parsegen/vparse/peg.hpp"  // peg::program, peg::fmt
+#include "djinterp/modules/parsegen/cpp/vparse/peg.hpp"  // peg::program, peg::fmt
 // vparse
 #include "../../../../inc/djinterp/tools/vparse/run.hpp"  // run_request
 

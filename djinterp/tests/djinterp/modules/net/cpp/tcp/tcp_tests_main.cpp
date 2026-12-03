@@ -6,7 +6,7 @@
 * rather than letting it wait forever.
 *
 *
-* path:      /tests/djinterp/cpp/modules/net/tcp/tcp_tests_main.cpp
+* path:      /tests/djinterp/modules/net/cpp/tcp/tcp_tests_main.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.09.28

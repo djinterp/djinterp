@@ -44,7 +44,7 @@
 #                                              UndefinedBehaviorSanitizer,
 #                                              where the compiler has them
 #
-# path:      /build/cmake/config/testing/djinterp/c/modules/parse/cli/arg_parser/CMakeLists.txt
+# path:      /build/cmake/config/testing/djinterp/modules/parse/c/cli/arg_parser/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 #                                                            revised: 2026.11.23
@@ -109,7 +109,7 @@ option(DJINTERP_ARG_PARSER_SANITIZE
 
 # where the sources and the suites are
 set(_src   "${DJINTERP_ARG_PARSER_ROOT}/src/djinterp")
-set(_tests "${DJINTERP_ARG_PARSER_ROOT}/tests/djinterp/c/modules/parse/cli/arg_parser")
+set(_tests "${DJINTERP_ARG_PARSER_ROOT}/tests/djinterp/modules/parse/c/cli/arg_parser")
 
 
 #------------------------------------------------------------------------------
@@ -254,7 +254,7 @@ endfunction()
 #------------------------------------------------------------------------------
 # the parser's library - C sources, compiled as C at the C floor
 #------------------------------------------------------------------------------
-set(_parser "${_src}/c/modules/parse/cli/arg_parser")
+set(_parser "${_src}/modules/parse/c/cli/arg_parser")
 
 add_library(djinterp_arg_parser_testing STATIC
     "${_parser}/arg_argv.c"
@@ -436,19 +436,19 @@ if(NOT "CXX" IN_LIST _languages)
 endif()
 
 set(_cpp_sources
-    "${DJINTERP_ARG_PARSER_ROOT}/tests/djinterp/cpp/modules/parse/cli/arg_parser/arg_tests_support.cpp"
-    "${DJINTERP_ARG_PARSER_ROOT}/tests/djinterp/cpp/modules/parse/cli/arg_parser/arg_common_tests.cpp"
-    "${DJINTERP_ARG_PARSER_ROOT}/tests/djinterp/cpp/modules/parse/cli/arg_parser/arg_type_tests.cpp"
-    "${DJINTERP_ARG_PARSER_ROOT}/tests/djinterp/cpp/modules/parse/cli/arg_parser/arg_validator_tests.cpp"
-    "${DJINTERP_ARG_PARSER_ROOT}/tests/djinterp/cpp/modules/parse/cli/arg_parser/arg_option_tests.cpp"
-    "${DJINTERP_ARG_PARSER_ROOT}/tests/djinterp/cpp/modules/parse/cli/arg_parser/arg_command_tests.cpp"
-    "${DJINTERP_ARG_PARSER_ROOT}/tests/djinterp/cpp/modules/parse/cli/arg_parser/arg_formatter_tests.cpp"
-    "${DJINTERP_ARG_PARSER_ROOT}/tests/djinterp/cpp/modules/parse/cli/arg_parser/arg_config_tests.cpp"
-    "${DJINTERP_ARG_PARSER_ROOT}/tests/djinterp/cpp/modules/parse/cli/arg_parser/arg_argv_tests.cpp"
-    "${DJINTERP_ARG_PARSER_ROOT}/tests/djinterp/cpp/modules/parse/cli/arg_parser/arg_parser_tests.cpp"
-    "${DJINTERP_ARG_PARSER_ROOT}/tests/djinterp/cpp/modules/parse/cli/arg_parser/arg_completion_tests.cpp"
-    "${DJINTERP_ARG_PARSER_ROOT}/tests/djinterp/cpp/modules/parse/cli/arg_parser/arg_boundary_tests.cpp"
-    "${DJINTERP_ARG_PARSER_ROOT}/tests/djinterp/cpp/modules/parse/cli/arg_parser/arg_examples_tests.cpp"
+    "${DJINTERP_ARG_PARSER_ROOT}/tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_tests_support.cpp"
+    "${DJINTERP_ARG_PARSER_ROOT}/tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_common_tests.cpp"
+    "${DJINTERP_ARG_PARSER_ROOT}/tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_type_tests.cpp"
+    "${DJINTERP_ARG_PARSER_ROOT}/tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_validator_tests.cpp"
+    "${DJINTERP_ARG_PARSER_ROOT}/tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_option_tests.cpp"
+    "${DJINTERP_ARG_PARSER_ROOT}/tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_command_tests.cpp"
+    "${DJINTERP_ARG_PARSER_ROOT}/tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_formatter_tests.cpp"
+    "${DJINTERP_ARG_PARSER_ROOT}/tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_config_tests.cpp"
+    "${DJINTERP_ARG_PARSER_ROOT}/tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_argv_tests.cpp"
+    "${DJINTERP_ARG_PARSER_ROOT}/tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_parser_tests.cpp"
+    "${DJINTERP_ARG_PARSER_ROOT}/tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_completion_tests.cpp"
+    "${DJINTERP_ARG_PARSER_ROOT}/tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_boundary_tests.cpp"
+    "${DJINTERP_ARG_PARSER_ROOT}/tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_examples_tests.cpp"
     # the scratch directories the suites' cases make files in
     "${_tests}/arg_tests_files.c"
     "${CMAKE_CURRENT_LIST_DIR}/arg_parser_cpp_tests_runner.cpp")

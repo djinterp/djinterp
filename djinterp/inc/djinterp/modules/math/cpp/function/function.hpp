@@ -56,7 +56,7 @@
 * forms over std::tuple are from C++14.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/function/function.hpp
+* path:      /inc/djinterp/modules/math/cpp/function/function.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.06
 *                                                            revised: 2026.11.24
@@ -95,7 +95,7 @@ TABLE OF CONTENTS
 #define DJINTERP_MATH_FUNCTION_FUNCTION_HPP 1
 
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
+#include "../../../../cpp/djinterp.hpp" // framework root
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 

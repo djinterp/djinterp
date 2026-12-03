@@ -2,7 +2,7 @@
 * djinterp [cpp][text]                                     text_tests_common.hpp
 *
 *   What every suite of text's C++ headers shares, in DTest's C face
-* (c/modules/test/test_suite.h): the check its groups record through, a
+* (modules/test/c/test_suite.h): the check its groups record through, a
 * comparison of texts that notes the two when they differ, the run that opens
 * a test and runs its group or skips it below its header's floor, and the
 * macros that name a group only at its floor and up.
@@ -30,7 +30,7 @@
 // std
 #include <cstddef>  // NULL
 // djinterp
-#include "../../../../inc/djinterp/c/modules/test/test_suite.h"  // D_TEST_*
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 #include "../../../../inc/djinterp/env/env.h"  // D_ENV_LANG_*
 
 

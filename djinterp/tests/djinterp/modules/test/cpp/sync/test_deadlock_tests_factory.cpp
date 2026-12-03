@@ -11,7 +11,7 @@
 * rewrite the factory body to return a prvalue.  See the suite header banner.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/sync/test_deadlock_tests_factory.cpp
+* path:      /tests/djinterp/modules/test/cpp/sync/test_deadlock_tests_factory.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
 *                                                            revised: 2026.09.21

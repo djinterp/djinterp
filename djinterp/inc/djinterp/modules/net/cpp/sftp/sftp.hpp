@@ -7,7 +7,7 @@
 * copies, and noexcept from C++11.
 *
 *
-* path:      /inc/djinterp/cpp/modules/net/sftp/sftp.hpp
+* path:      /inc/djinterp/modules/net/cpp/sftp/sftp.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.09.28
@@ -17,7 +17,7 @@
 #define DJINTERP_NET_SFTP_SFTP_HPP 1
 
 // djinterp
-#include "../../../../c/modules/net/sftp/sftp.h"           // the C codec and client
+#include "../../c/sftp/sftp.h"                             // the C codec and client
 #include "./sftp_client.hpp"  // the C++ client
 
 

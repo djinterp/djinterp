@@ -29,7 +29,7 @@
 * net_common.c, which defines what net_common.h declares.
 *
 *
-* path:      /inc/djinterp/cpp/modules/net/net_common.hpp
+* path:      /inc/djinterp/modules/net/cpp/net_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
 *                                                            revised: 2026.11.04
@@ -95,8 +95,8 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../djinterp.hpp"  // framework root
-#include "../../../c/modules/net/net_common.h"   // the C foundation
+#include "../../../cpp/djinterp.hpp" // framework root
+#include "../c/net_common.h"                     // the C foundation
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     // std
     #include <type_traits>  // std::integral_constant, std::is_same
@@ -104,7 +104,7 @@ TABLE OF CONTENTS
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // djinterp
-    #include "../../container/buffer/byte_buffer.hpp"  // byte_buffer
+    #include "../../../cpp/container/buffer/byte_buffer.hpp" // byte_buffer
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t

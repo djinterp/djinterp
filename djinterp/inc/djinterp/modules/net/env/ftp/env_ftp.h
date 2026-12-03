@@ -9,7 +9,7 @@
 *   Include it after the framework root, as env_tcp.h requires.
 *
 *
-* path:      /inc/djinterp/env/net/ftp/env_ftp.h
+* path:      /inc/djinterp/modules/net/env/ftp/env_ftp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.09.29

@@ -67,7 +67,7 @@ IV.   spec provider         (container_metadata_spec)
 #include "../../../../inc/djinterp/cpp/util/metadata/metadata_traits.hpp"    // the protocol
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/modules/test/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
 #endif
 
 

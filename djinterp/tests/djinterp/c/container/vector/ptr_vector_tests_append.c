@@ -12,7 +12,7 @@
 
 // djinterp
 #include "./ptr_vector_tests.h"
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 static int g_append_test_values[] = {10, 20, 30, 40, 50, 60, 70, 80, 90, 100};
 

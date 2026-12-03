@@ -15,7 +15,7 @@
 * d_decomp_<S>_eigen gives them; every case's are apart, and each condition
 * number at most 2^16.
 *
-* path:      /tests/djinterp/c/modules/math/math_tests_eig_refs.h
+* path:      /tests/djinterp/modules/math/c/math_tests_eig_refs.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
 *                                                            revised: 2026.11.07

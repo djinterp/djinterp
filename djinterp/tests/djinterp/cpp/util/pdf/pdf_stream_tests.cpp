@@ -9,7 +9,7 @@
 * "1,5"; and DPdfDocument::save_to, to a std::string through a DOutputStream,
 * writes the bytes to_bytes() gives. C++17 and up, the PDF module's floor;
 * below it each test is skipped, and says why.
-*   In DTest's C face (c/modules/test/test_suite.h): each group is a test of
+*   In DTest's C face (modules/test/c/test_suite.h): each group is a test of
 * the module "pdf_stream_cpp", and each check is recorded against it.
 *
 *

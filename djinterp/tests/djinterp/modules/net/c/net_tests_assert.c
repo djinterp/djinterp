@@ -5,7 +5,7 @@
 * net_tests_assert.h.
 *
 *
-* path:      /tests/djinterp/c/modules/net/net_tests_assert.c
+* path:      /tests/djinterp/modules/net/c/net_tests_assert.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
 *                                                            revised: 2026.11.19

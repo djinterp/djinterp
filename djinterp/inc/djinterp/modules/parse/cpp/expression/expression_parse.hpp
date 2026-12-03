@@ -33,7 +33,7 @@
 * The whole token sequence must be consumed; trailing tokens are an error.
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/expression/expression_parse.hpp
+* path:      /inc/djinterp/modules/parse/cpp/expression/expression_parse.hpp
 * link(s):   ch-parsing.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
 *                                                            revised: 2026.11.18
@@ -66,7 +66,7 @@ TABLE OF CONTENTS
 #include <vector>
 // djinterp
 #include "./expression.hpp"
-#include "../../../functional/maybe.hpp"
+#include "../../../../cpp/functional/maybe.hpp"
 #include "../parser/parser.hpp"
 
 

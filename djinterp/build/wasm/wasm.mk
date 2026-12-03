@@ -38,9 +38,9 @@ DJINTERP_WASM_DIR  := $(patsubst %/,%, \
                       $(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
 DJINTERP_WASM_TREE := $(abspath $(DJINTERP_WASM_DIR)/../..)
 DJINTERP_WASM_LIBC_INC := \
-    $(DJINTERP_WASM_TREE)/inc/djinterp/c/modules/wasm/libc
+    $(DJINTERP_WASM_TREE)/inc/djinterp/modules/wasm/c/libc
 DJINTERP_WASM_LIBC_SRC := \
-    $(DJINTERP_WASM_TREE)/src/djinterp/c/modules/wasm/libc
+    $(DJINTERP_WASM_TREE)/src/djinterp/modules/wasm/c/libc
 
 DJINTERP_WASM_OUT  ?= out/wasm
 DJINTERP_WASM_CC   ?= clang

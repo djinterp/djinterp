@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [c][utility]                                   archive_kernel_tests.h
 *
-* The archive kernel's suite in DTest's C face (c/modules/test/test_suite.h).
+* The archive kernel's suite in DTest's C face (modules/test/c/test_suite.h).
 *   One entry point builds the module "archive_kernel": the staged create
 * (tar.gz and ZIP through a caller's stage), tar.gz read with nothing staged,
 * the pax extended headers, the tar reader's extensions and damage, the ZIP
@@ -28,7 +28,7 @@
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // D_TEST_*
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 #include "../../../../../inc/djinterp/c/util/archive/archive.h"
                                             // the kernel and its macros
 

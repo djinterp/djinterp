@@ -42,7 +42,7 @@
 * -mfpmath=sse.
 *
 *
-* path:      /inc/djinterp/c/modules/math/dd.h
+* path:      /inc/djinterp/modules/math/c/dd.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
 *                                                            revised: 2026.11.29

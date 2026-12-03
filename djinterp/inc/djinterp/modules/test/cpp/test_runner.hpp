@@ -73,7 +73,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/test_runner.hpp
+* path:      /inc/djinterp/modules/test/cpp/test_runner.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
 *                                                            revised: 2026.12.01
@@ -108,7 +108,7 @@ TABLE OF CONTENTS
 #include <utility>   // unused here
 #include <vector>    // std::vector
 // djinterp
-#include "../../djinterp.hpp"    // framework root
+#include "../../../cpp/djinterp.hpp" // framework root
 #include "./test_common.hpp"     // test_status
 #include "./test_event.hpp"      // alphabet
 #include "./test_object.hpp"     // basic_test

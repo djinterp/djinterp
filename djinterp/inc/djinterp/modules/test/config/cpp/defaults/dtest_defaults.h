@@ -18,7 +18,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/config/cpp/defaults/test/dtest_defaults.h
+* path:      /inc/djinterp/modules/test/config/cpp/defaults/dtest_defaults.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.08
 *                                                            revised: 2026.10.23
@@ -30,14 +30,14 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include "../../../../c/djinterp.h"
-#include "../../../../c/memory/dmemory.h"
-#include "../../../../c/filesys/dfile.h"
-#include "../../../../c/dstring.h"
-#include "../../../../c/dtime.h"
-#include "../../../../c/modules/test/test_common.h"
+#include "../../../../../c/djinterp.h"
+#include "../../../../../c/memory/dmemory.h"
+#include "../../../../../c/filesys/dfile.h"
+#include "../../../../../c/dstring.h"
+#include "../../../../../c/dtime.h"
+#include "../../../c/test_common.h"
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its
+#include "../../../../../../re_std/c/cstdint/dstdint.h" // RE_STD_HAS_INT64: its
                                                     // floor
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h

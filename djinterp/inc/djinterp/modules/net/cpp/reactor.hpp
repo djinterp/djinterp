@@ -44,7 +44,7 @@
 * register).
 *
 *
-* path:      /inc/djinterp/cpp/modules/net/reactor.hpp
+* path:      /inc/djinterp/modules/net/cpp/reactor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
 *                                                            revised: 2026.10.16
@@ -54,10 +54,10 @@
 #define DJINTERP_NET_REACTOR_HPP 1
 
 // djinterp
-#include "../../../env/net/env_net.h"  // D_ENV_NET_HAS_EPOLL
+#include "../env/env_net.h"            // D_ENV_NET_HAS_EPOLL
 #include "./net_common.hpp"      // connection, io_error, endpoint
 #include "./tcp/tcp.hpp"         // socket_connection, tcp_acceptor
-#include "../../../config/c/modules/net/cfg_net.h"  // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "../config/c/cfg_net.h"                    // D_INTERNAL_NET_REQUIRE_BACKENDS
 
 
 // epoll is the readiness mechanism; without it there is nothing

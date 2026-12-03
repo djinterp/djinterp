@@ -1,9 +1,9 @@
 #*******************************************************************************
 # djinterp [parse]                                                CMakeLists.txt
 #
-# Test leaf for expression core v2's C core (c/modules/parse/expr/).
+# Test leaf for expression core v2's C core (modules/parse/c/expr/).
 #   Builds the suite in DTest 2.0's C face: the runner in this directory, the
-# section translation units of tests/djinterp/c/modules/parse/expr/
+# section translation units of tests/djinterp/modules/parse/c/expr/
 # (expr_tests_*.c), the core's sources, the two parse units it stands on,
 # diagnostic.c and storage.c, and DTest's C face, in testing
 # mode, once per C level from the C floor (C99) up, and runs each as a test.
@@ -25,7 +25,7 @@
 #                                         where the compiler has them
 #
 #
-# path:      /build/cmake/config/testing/djinterp/c/modules/parse/expr/CMakeLists.txt
+# path:      /build/cmake/config/testing/djinterp/modules/parse/c/expr/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
 #                                                            revised: 2026.11.23
@@ -67,8 +67,8 @@ option(DJINTERP_PARSE_EXPR_STRICT
        "Build with the ladder's diagnostics as errors, where there are any"
        ON)
 
-set(_parse "${_root}/src/djinterp/c/modules/parse")
-set(_tests "${_root}/tests/djinterp/c/modules/parse/expr")
+set(_parse "${_root}/src/djinterp/modules/parse/c")
+set(_tests "${_root}/tests/djinterp/modules/parse/c/expr")
 file(GLOB _core CONFIGURE_DEPENDS "${_parse}/expr/*.c")
 file(GLOB _sections CONFIGURE_DEPENDS "${_tests}/expr_tests_*.c")
 # DTest's C face: the framework's library, linked below, where the enclosing
@@ -76,7 +76,7 @@ file(GLOB _sections CONFIGURE_DEPENDS "${_tests}/expr_tests_*.c")
 if(TARGET djinterp_c_test)
     set(_dtest "")
 else()
-    set(_dtest "${_root}/src/djinterp/c/modules/test/test_suite.c")
+    set(_dtest "${_root}/src/djinterp/modules/test/c/test_suite.c")
 endif()
 
 set(_sources

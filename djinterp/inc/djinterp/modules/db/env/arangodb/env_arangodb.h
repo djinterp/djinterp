@@ -24,7 +24,7 @@
 * header also includes env_db.h, for the base database detection.
 *
 *
-* path:      /inc/djinterp/env/db/arangodb/env_arangodb.h
+* path:      /inc/djinterp/modules/db/env/arangodb/env_arangodb.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
 *                                                            revised: 2026.10.04
@@ -223,7 +223,7 @@ TABLE OF CONTENTS
 #define DJINTERP_ENV_DB_ARANGODB_ENV_ARANGODB_H 1
 
 // djinterp
-#include "../../../config/env/db/arangodb/cfg_env_arangodb.h"  // config
+#include "../../config/env/arangodb/cfg_env_arangodb.h"        // config
 #include "../env_db.h"  // base database detection (D_ENV_DB_*)
 
 

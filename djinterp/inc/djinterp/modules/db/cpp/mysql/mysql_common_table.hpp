@@ -14,7 +14,7 @@
 * members and the engine's setting cannot be rolled back.
 *
 *
-* path:      /inc/djinterp/cpp/modules/db/mysql/mysql_common_table.hpp
+* path:      /inc/djinterp/modules/db/cpp/mysql/mysql_common_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.20
 *                                                            revised: 2026.10.20
@@ -46,7 +46,7 @@ TABLE OF CONTENTS
 #include <utility>    // std::move
 #include <vector>     // std::vector
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
+#include "../../../../cpp/djinterp.hpp" // framework root
 #include "../database_table.hpp"  // database_table, table_schema, sync_config
 #include "./mysql_common.hpp"     // mysql_common_connection, face::mariadb
 

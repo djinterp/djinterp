@@ -5,7 +5,7 @@
 * bound on the event core as any handler is.
 *
 *
-* path:      /tests/djinterp/c/modules/test/test_counter_tests_event.c
+* path:      /tests/djinterp/modules/test/c/test_counter_tests_event.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
 *                                                            revised: 2026.11.11

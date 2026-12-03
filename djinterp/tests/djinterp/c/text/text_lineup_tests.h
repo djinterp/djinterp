@@ -27,7 +27,7 @@
 #ifndef DJINTERP_TEXT_LINEUP_TESTS_STANDALONE_
 #define DJINTERP_TEXT_LINEUP_TESTS_STANDALONE_ 1
 
-#include "../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest's
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's
                                                                 // C face
 
 // djinterp

@@ -54,7 +54,7 @@
 * to avoid the class clash; concepts gated on concept support.
 *
 *
-* path:      /inc/djinterp/cpp/modules/db/arangodb/arangodb.hpp
+* path:      /inc/djinterp/modules/db/cpp/arangodb/arangodb.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.06
 *                                                            revised: 2026.10.02
@@ -72,9 +72,9 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // djinterp
-#include "../../../djinterp.hpp"
-#include "../../../meta/type_utility.hpp"  // clean_t, self
-#include "../../../../env/db/arangodb/env_arangodb.h"
+#include "../../../../cpp/djinterp.hpp"
+#include "../../../../cpp/meta/type_utility.hpp" // clean_t, self
+#include "../../env/arangodb/env_arangodb.h"
 #include "../database_connection.hpp"
 
 

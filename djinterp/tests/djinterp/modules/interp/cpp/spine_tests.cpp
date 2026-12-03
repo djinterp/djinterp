@@ -15,7 +15,7 @@
 * where the spine is empty, it has no sections.
 *
 *
-* path:      /tests/djinterp/cpp/modules/interp/spine_tests.cpp
+* path:      /tests/djinterp/modules/interp/cpp/spine_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
 *                                                            revised: 2026.11.11
@@ -25,7 +25,7 @@
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include <djinterp/cpp/modules/interp/spine.hpp>  // the spine
+#include <djinterp/modules/interp/cpp/spine.hpp>  // the spine
 
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER

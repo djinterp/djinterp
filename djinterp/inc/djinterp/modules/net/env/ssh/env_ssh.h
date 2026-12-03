@@ -30,7 +30,7 @@
 * and may be included directly.
 *
 *
-* path:      /inc/djinterp/env/net/ssh/env_ssh.h
+* path:      /inc/djinterp/modules/net/env/ssh/env_ssh.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.16
@@ -100,9 +100,9 @@ TABLE OF CONTENTS
 #define DJINTERP_ENV_NET_SSH_ENV_SSH_H 1
 
 // djinterp
-#include "../../env.h"     // D_ENV_OS_ID, D_ENV_IS_OS_*, D_ENV_OS_FLAG_*
-#include "../../../config/cfg_common.h"  // D_CFG_IS_ON
-#include "../../../config/env/net/ssh/cfg_env_ssh.h"  // D_CFG_ENV_SSH_*
+#include "../../../../env/env.h" // D_ENV_OS_ID, D_ENV_IS_OS_*, D_ENV_OS_FLAG_*
+#include "../../../../config/cfg_common.h" // D_CFG_IS_ON
+#include "../../config/env/ssh/cfg_env_ssh.h"         // D_CFG_ENV_SSH_*
 #include "../env_net.h"   // D_ENV_NET_HAS_INCLUDE, D_ENV_NET_CAN_TCP
 
 

@@ -15,7 +15,7 @@
 * test returns true when every check held.
 *
 *
-* path:      /tests/djinterp/c/modules/net/curl/curl_tests.h
+* path:      /tests/djinterp/modules/net/c/curl/curl_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
 *                                                            revised: 2026.11.23
@@ -44,10 +44,10 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/net/curl/curl.h"  // module
-#include "../../../../../../inc/djinterp/c/modules/net/tcp/tcp.h"  // peer
+#include "../../../../../../inc/djinterp/modules/net/c/curl/curl.h"  // module
+#include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"  // peer
 #include "../net_tests_assert.h"  // asserts
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 D_EXTERN_C_BEGIN

@@ -12,7 +12,7 @@
 
 // djinterp
 #include "./ptr_vector_tests.h"
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 static int g_elem_test_values[] = {111, 222, 333, 444, 555, 666, 777, 888};
 

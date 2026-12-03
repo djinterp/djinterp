@@ -23,7 +23,7 @@
 * own are, so that what is refused, and how, is the same on every release.
 *
 *
-* path:      /src/djinterp/c/modules/db/mongodb/mongodb_internal.c
+* path:      /src/djinterp/modules/db/c/mongodb/mongodb_internal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
 *                                                            revised: 2026.10.29
@@ -42,10 +42,10 @@
 #include <string.h>  // memchr, memcmp, memcpy, memset, strchr, strcmp,
                      // strlen
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/db/db_common.h"  // D_DB_*, the lists
-#include "../../../../../../inc/djinterp/c/modules/db/mongodb/mongodb_common.h"  // results
-#include "../../../../../../inc/djinterp/c/modules/db/mongodb/mongodb_document.h"  // counts
-#include "../../../../../../inc/djinterp/config/c/modules/db/mongodb/cfg_mongodb_common.h"  // D_INTERNAL_MONGODB
+#include "../../../../../../inc/djinterp/modules/db/c/db_common.h"  // D_DB_*, the lists
+#include "../../../../../../inc/djinterp/modules/db/c/mongodb/mongodb_common.h"  // results
+#include "../../../../../../inc/djinterp/modules/db/c/mongodb/mongodb_document.h"  // counts
+#include "../../../../../../inc/djinterp/modules/db/config/c/mongodb/cfg_mongodb_common.h"  // D_INTERNAL_MONGODB
 #include "../db_internal.h"  // buffers, builders, the formatter
 // over the driver only: the lock the driver's log handler is guarded with,
 // which the stubs have no use for, and which dmutex.h cannot give from C11

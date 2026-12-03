@@ -34,7 +34,7 @@
 * flat, in djinterp::testing.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/test_kind_tests.hpp
+* path:      /tests/djinterp/modules/test/cpp/test_kind_tests.hpp
 * link(s):   TBA
 * author(s): DTest contributors                              created: 2026.06.22
 *                                                            revised: 2026.09.21
@@ -52,10 +52,10 @@
 // djinterp  - framework header first, then mode-gated.
 #include <djinterp/cpp/djinterp.hpp>            // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/modules/test/test_kind.hpp"  // the header under test (normal mode)
+#include "../../../../../inc/djinterp/modules/test/cpp/test_kind.hpp"  // the header under test (normal mode)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"  // spec mode:
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec mode:
                                                         // module_spec +
                                                         // run_module
 #endif

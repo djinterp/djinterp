@@ -61,7 +61,7 @@
 * an error that names it.
 *
 *
-* path:      /inc/djinterp/config/c/modules/parse/cfg_parse.h
+* path:      /inc/djinterp/modules/parse/config/c/cfg_parse.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
 *                                                            revised: 2026.12.01
@@ -142,9 +142,9 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_PARSE_CFG_PARSE_H 1
 
 // (0) root first: helpers, user overrides, testing flag/preset.
-#include "../../../cfg_common.h"  // D_CFG_ helpers, overrides, testing
+#include "../../../../config/cfg_common.h" // D_CFG_ helpers, overrides, testing
 // (1) the log's knobs, which two of parse's default to; no code
-#include "../../log/cfg_log.h"    // D_CFG_LOG_ENABLED, D_CFG_LOG_CODES
+#include "../../../../config/c/log/cfg_log.h" // D_CFG_LOG_ENABLED, D_CFG_LOG_CODES
 
 
 //==============================================================================

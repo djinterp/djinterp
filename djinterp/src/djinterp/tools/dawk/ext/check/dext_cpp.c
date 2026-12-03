@@ -17,8 +17,8 @@
 #include <string.h>   // strlen, strrchr, strcmp
 
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/parse/lang/cpp/lex_cpp.h"
-#include "../../../../../../inc/djinterp/c/modules/parse/source/source_reader.h"
+#include "../../../../../../inc/djinterp/modules/parse/c/lang/cpp/lex_cpp.h"
+#include "../../../../../../inc/djinterp/modules/parse/c/source/source_reader.h"
 
 
 /*

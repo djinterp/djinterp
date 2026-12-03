@@ -6,7 +6,7 @@
 * scope closes covers the whole guarded region.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/sync/test_invariant_tests_scope.cpp
+* path:      /tests/djinterp/modules/test/cpp/sync/test_invariant_tests_scope.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
 *                                                            revised: 2026.09.21

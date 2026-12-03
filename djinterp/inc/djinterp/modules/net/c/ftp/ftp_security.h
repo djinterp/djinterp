@@ -7,7 +7,7 @@
 * protect the data connection.
 *
 *
-* path:      /inc/djinterp/c/modules/net/ftp/ftp_security.h
+* path:      /inc/djinterp/modules/net/c/ftp/ftp_security.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.09.28
@@ -31,7 +31,7 @@ TABLE OF CONTENTS
 
 // std
 // djinterp
-#include "../../../djinterp.h"  // framework root
+#include "../../../../c/djinterp.h" // framework root
 
 
 // Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++

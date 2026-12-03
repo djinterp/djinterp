@@ -97,7 +97,7 @@ TABLE OF CONTENTS
 // std
 #include <string_view>
 // djinterp
-#include "../../modules/parse/parse.hpp"             // parse_result / parse_error
+#include "../../../modules/parse/cpp/parse.hpp"      // parse_result / parse_error
 #include "../../functional/interpolate.hpp"      // DBraceScanner, DInterpStringSink,
                                                  // interpolate_into (flat in
                                                  // djinterp)

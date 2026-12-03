@@ -9,16 +9,16 @@
 *
 *   Build (from the repo root), at any level from C++98:
 *     c++ -std=c++98 -Wall -Wextra -Werror -pedantic-errors -Iinc              \
-*         tests/djinterp/cpp/modules/math/geometry/t_measure_2d_face.cpp       \
+*         tests/djinterp/modules/math/cpp/geometry/t_measure_2d_face.cpp       \
 *         -o t -lm
 *
 *
-* path:      /tests/djinterp/cpp/modules/math/geometry/t_measure_2d_face.cpp
+* path:      /tests/djinterp/modules/math/cpp/geometry/t_measure_2d_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.06
 *                                                            revised: 2026.11.07
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/cpp/modules/math/geometry/measure_2d.hpp"  // tested
+#include "../../../../../../inc/djinterp/modules/math/cpp/geometry/measure_2d.hpp"  // tested
 // std
 #include <cstdio>   // std::printf
 

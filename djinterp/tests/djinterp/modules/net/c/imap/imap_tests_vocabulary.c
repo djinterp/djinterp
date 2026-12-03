@@ -9,7 +9,7 @@
 * name outside each enumeration read as the header says they do.
 *
 *
-* path:      /tests/djinterp/c/modules/net/imap/imap_tests_vocabulary.c
+* path:      /tests/djinterp/modules/net/c/imap/imap_tests_vocabulary.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
 *                                                            revised: 2026.10.18
@@ -18,8 +18,8 @@
 // std
 #include <string.h>  // strcmp
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/net/net_common.h"  // dj_net_error
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // dj_net_error
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 // dj_tests_imap_error_case

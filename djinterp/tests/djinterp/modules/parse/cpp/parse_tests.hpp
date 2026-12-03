@@ -10,7 +10,7 @@
 *   This header presents two faces, selected by DTEST_SPEC_MODE:
 *     - normal mode (the section TUs): pulls in parse.hpp and exposes the
 *       fixtures plus the D_PA_CHECK macro the bodies need.
-*     - spec  mode (the runner): pulls in djinterp/cpp/modules/test/test_defaults.hpp
+*     - spec  mode (the runner): pulls in djinterp/modules/test/cpp/test_defaults.hpp
 *       and exposes parse_spec(), the module -> block -> test tree.
 *
 *   The bool tests_*() declarations are visible in BOTH faces: the section
@@ -85,7 +85,7 @@
 * apart from what result.hpp itself demands of the dialect.
 *
 *
-* path:      /tests/djinterp/cpp/modules/parse/parse_tests.hpp
+* path:      /tests/djinterp/modules/parse/cpp/parse_tests.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
 *                                                            revised: 2026.09.21
@@ -106,10 +106,10 @@
 // language gates), so both faces have it.
 #include <djinterp/cpp/djinterp.hpp>
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/modules/parse/parse.hpp"                        // the header under test (normal)
+#include "../../../../../inc/djinterp/modules/parse/cpp/parse.hpp"                        // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"  // module_spec + run_module (spec)
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec + run_module (spec)
 #endif
 
 

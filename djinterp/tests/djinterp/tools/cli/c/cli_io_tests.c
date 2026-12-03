@@ -28,8 +28,8 @@
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/tools/cli/c/cli_io.h"  // the kit's streams and files
-#include "../../../c/modules/parse/cli/arg_parser/arg_tests_files.h"  // scratch directories
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // specs
+#include "../../../modules/parse/c/cli/arg_parser/arg_tests_files.h"  // scratch directories
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // specs
 #include "./cli_tests_support.h"  // checks, the environment
 
 #if (D_TESTS_ARG_FILES_POSIX == 1)

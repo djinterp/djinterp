@@ -18,7 +18,7 @@
 *   requires: cfg_common.h (D_CFG_IS_BOOL, user overrides, testing preset)
 *
 *
-* path:      /inc/djinterp/config/env/db/db2/cfg_env_db2.h
+* path:      /inc/djinterp/modules/db/config/env/db2/cfg_env_db2.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
 *                                                            revised: 2026.10.04
@@ -51,7 +51,7 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_ENV_DB_DB2_CFG_ENV_DB2_H 1
 
 // djinterp
-#include "../../../cfg_common.h"  // D_CFG_IS_BOOL, overrides, testing preset
+#include "../../../../../config/cfg_common.h" // D_CFG_IS_BOOL, overrides, testing preset
 
 
 //==============================================================================

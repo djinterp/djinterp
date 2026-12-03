@@ -44,10 +44,10 @@
 *
 *   Build (from the repo root), at any language level from C99:
 *     cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic-errors -Iinc             \
-*        tests/djinterp/c/modules/math/t_compensated.c -o t_compensated -lm
+*        tests/djinterp/modules/math/c/t_compensated.c -o t_compensated -lm
 *
 *
-* path:      /tests/djinterp/c/modules/math/t_compensated.c
+* path:      /tests/djinterp/modules/math/c/t_compensated.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
 *                                                            revised: 2026.11.28
@@ -67,9 +67,9 @@
 #include "./math_tests_csolve_refs.h"  // g_csystems_*
 #include "./math_tests_exact.h"        // d_tests_big_*, d_tests_nearest_*
 #include "./math_tests_solve_refs.h"   // g_systems_*
-#include "../../../../../inc/djinterp/c/modules/math/complex_matrix.h"  // under test
-#include "../../../../../inc/djinterp/c/modules/math/matrix.h"   // under test
-#include "../../../../../inc/djinterp/c/modules/math/self_test.h"  // d_math_formulas_fuse
+#include "../../../../../inc/djinterp/modules/math/c/complex_matrix.h"  // under test
+#include "../../../../../inc/djinterp/modules/math/c/matrix.h"   // under test
+#include "../../../../../inc/djinterp/modules/math/c/self_test.h"  // d_math_formulas_fuse
 
 
 static long          g_checks   = 0;

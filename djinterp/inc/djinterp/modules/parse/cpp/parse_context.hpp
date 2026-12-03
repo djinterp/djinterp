@@ -50,7 +50,7 @@
 *   V.    is_parse_context + concept
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/parse_context.hpp
+* path:      /inc/djinterp/modules/parse/cpp/parse_context.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
 *                                                            revised: 2026.10.02
@@ -85,8 +85,8 @@ TABLE OF CONTENTS
 #include <unordered_map>
 #include <vector>
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../meta/type_utility.hpp"  // void_t, clean_t
+#include "../../../cpp/djinterp.hpp"
+#include "../../../cpp/meta/type_utility.hpp" // void_t, clean_t
 #include "./parse.hpp"
 #include "./symbol_model.hpp"
 // re_std

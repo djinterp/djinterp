@@ -9,7 +9,7 @@
 * given the suite back.
 *
 *
-* path:      /tests/djinterp/c/modules/test/test_suite_tests_specs.c
+* path:      /tests/djinterp/modules/test/c/test_suite_tests_specs.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
 *                                                            revised: 2026.11.22

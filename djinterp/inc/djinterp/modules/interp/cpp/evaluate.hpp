@@ -2,7 +2,7 @@
 * djinterp [cpp][interp]                                            evaluate.hpp
 *
 * The command language run: a script's term folded into what it comes to
-* (docs/djinterp/cpp/modules/interp/DESIGN.html, sections 3.3 and 5). The
+* (docs/djinterp/modules/interp/cpp/DESIGN.html, sections 3.3 and 5). The
 * interpreter's skeleton, its second step: sequences, pipelines, `and`, `or`, `not`, the
 * comparisons and literals.
 *   A value is a tagged value (decision 4). Until the tagged value's header
@@ -57,8 +57,8 @@
 *   C++11, the spine's floor: below it the header is empty.
 *
 *
-* path:      /inc/djinterp/cpp/modules/interp/evaluate.hpp
-* link(s):   /docs/djinterp/cpp/modules/interp/DESIGN.html
+* path:      /inc/djinterp/modules/interp/cpp/evaluate.hpp
+* link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
 *                                                            revised: 2026.11.25
 *******************************************************************************/
@@ -97,7 +97,7 @@ TABLE OF CONTENTS
 #include <utility>     // std::pair
 #include <vector>      // std::vector
 // djinterp
-#include "../../djinterp.hpp"  // framework root
+#include "../../../cpp/djinterp.hpp" // framework root
 #include "./language.hpp"      // script
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t

@@ -20,7 +20,7 @@
 * includes env_db.h, for the base database detection.
 *
 *
-* path:      /inc/djinterp/env/db/sqlite/env_sqlite.h
+* path:      /inc/djinterp/modules/db/env/sqlite/env_sqlite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
 *                                                            revised: 2026.10.20
@@ -207,8 +207,8 @@ TABLE OF CONTENTS
 #define DJINTERP_ENV_DB_SQLITE_ENV_SQLITE_H 1
 
 // djinterp
-#include "../../../config/env/db/sqlite/cfg_env_sqlite.h"  // config
-#include "../../env_os.h"  // D_ENV_OS_ID, D_ENV_IS_OS_POSIX_LIKE
+#include "../../config/env/sqlite/cfg_env_sqlite.h"        // config
+#include "../../../../env/env_os.h" // D_ENV_OS_ID, D_ENV_IS_OS_POSIX_LIKE
 #include "../env_db.h"     // base database detection (D_ENV_DB_*)
 
 

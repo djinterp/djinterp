@@ -1,8 +1,8 @@
 # =============================================================================
 # djinterp [test] -
-# build/cmake/config/testing/djinterp/c/modules/net/tcp/CMakeLists.txt
+# build/cmake/config/testing/djinterp/modules/net/c/tcp/CMakeLists.txt
 #
-#   Test leaf for TCP (c/modules/net/tcp), in DTest's C face, a CTest test
+#   Test leaf for TCP (modules/net/c/tcp), in DTest's C face, a CTest test
 # with its runner in this directory:
 #     - c_net_tcp_tests: options, loopback connections and listeners, their
 #       limits and errors, unix-domain sockets, and transfers between
@@ -12,9 +12,9 @@
 # author(s): Samuel 'teer' Neal-Blim                            date: 2026.11.19
 # =============================================================================
 
-set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/c/modules/net")
-set(_net       "${DJINTERP_SRC_ROOT}/djinterp/c/modules/net")
-set(_dtest     "${DJINTERP_SRC_ROOT}/djinterp/c/modules/test/test_suite.c")
+set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/modules/net/c")
+set(_net       "${DJINTERP_SRC_ROOT}/djinterp/modules/net/c")
+set(_dtest     "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c")
 
 # net's core, which every protocol links
 file(GLOB _url CONFIGURE_DEPENDS "${_net}/net_url*.c")

@@ -30,7 +30,7 @@ djinterp_add_test_executable(memory_machine_tests
         "${DJINTERP_SRC_ROOT}/djinterp/c/option/option_set_common.c"
         "${DJINTERP_SRC_ROOT}/djinterp/c/string_fn.c"
         "${DJINTERP_SRC_ROOT}/djinterp/c/memory/dmemory.c"
-        "${DJINTERP_SRC_ROOT}/djinterp/c/modules/test/test_suite.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c"
     DEFINES
         D_CFG_POOL_MACHINE=1
         D_CFG_MEM_REDZONE=0

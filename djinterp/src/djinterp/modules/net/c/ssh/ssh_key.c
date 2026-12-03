@@ -8,12 +8,12 @@
 * - or none - is compiled.
 *
 *
-* path:      /src/djinterp/c/modules/net/ssh/ssh_key.c
+* path:      /src/djinterp/modules/net/c/ssh/ssh_key.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.12
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh_key.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_key.h"  // corresponding header
 // std
 #include <errno.h>    // errno, EINTR
 #include <limits.h>   // ULONG_MAX
@@ -24,11 +24,11 @@
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"              // framework root
 #include "../../../../../../inc/djinterp/c/util/sink_common.h"      // dj_pack_bytes
-#include "../../../../../../inc/djinterp/env/net/ssh/env_ssh.h"     // D_ENV_SSH_RANDOM_*
-#include "../../../../../../inc/djinterp/c/modules/net/codec/codec_base64.h"  // d_net_base64_encode
-#include "../../../../../../inc/djinterp/c/modules/net/codec/codec_digest.h"  // d_net_digest_compute
-#include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh_wire.h"        // dj_ssh_reader
-#include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh_internal.h"    // d_ssh_internal_*
+#include "../../../../../../inc/djinterp/modules/net/env/ssh/env_ssh.h" // D_ENV_SSH_RANDOM_*
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_base64.h"  // d_net_base64_encode
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_digest.h"  // d_net_digest_compute
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_wire.h"        // dj_ssh_reader
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_internal.h"    // d_ssh_internal_*
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t
 

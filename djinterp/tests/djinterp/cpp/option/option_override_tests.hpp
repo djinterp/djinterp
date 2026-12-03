@@ -70,7 +70,7 @@ IV.   BLOCK PROVIDERS        (one block_spec per section)
 #include <tuple>
 #include <type_traits>
 // djinterp
-#include <djinterp/cpp/modules/test/test_defaults.hpp>   // module_spec / block_spec / test_spec, run_module
+#include <djinterp/modules/test/cpp/test_defaults.hpp>   // module_spec / block_spec / test_spec, run_module
 
 // The header under test is C++20-only (OverridePolicy concept); include it -
 // and everything that names its types - only where concepts are available.

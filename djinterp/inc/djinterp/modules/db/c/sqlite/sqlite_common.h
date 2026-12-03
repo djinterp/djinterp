@@ -35,7 +35,7 @@
 * include it yourself to call SQLite directly.
 *
 *
-* path:      /inc/djinterp/c/modules/db/sqlite/sqlite_common.h
+* path:      /inc/djinterp/modules/db/c/sqlite/sqlite_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.21
@@ -66,9 +66,9 @@ TABLE OF CONTENTS
 #define DJINTERP_C_DB_SQLITE_SQLITE_COMMON_H 1
 
 // djinterp
-#include "../../../djinterp.h"                                // framework root
+#include "../../../../c/djinterp.h"                           // framework root
 #include "../db_common.h"                                  // the vocabulary
-#include "../../../../config/c/modules/db/sqlite/cfg_sqlite_common.h"  // layer config
+#include "../../config/c/sqlite/cfg_sqlite_common.h"                   // layer config
 
 
 D_EXTERN_C_BEGIN

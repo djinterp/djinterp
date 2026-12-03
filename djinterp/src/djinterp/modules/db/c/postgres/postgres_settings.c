@@ -13,7 +13,7 @@
 * and libpq quotes values for the encoding the server last reported.
 *
 *
-* path:      /src/djinterp/c/modules/db/postgres/postgres_settings.c
+* path:      /src/djinterp/modules/db/c/postgres/postgres_settings.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.16
@@ -23,15 +23,15 @@
 // cfg_postgres_common.h has env include libpq-fe.h; it precedes every include.
 #define D_INTERNAL_POSTGRES_SOURCE 1
 
-#include "../../../../../../inc/djinterp/c/modules/db/postgres/postgres_settings.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/db/c/postgres/postgres_settings.h"  // corresponding header
 // std
 #include <limits.h>  // INT_MAX
 #include <stddef.h>  // size_t, NULL
 #include <stdlib.h>  // malloc, free
 #include <string.h>  // memcpy, strcmp, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/db/db_common.h"  // D_DB_*
-#include "../../../../../../inc/djinterp/config/c/modules/db/postgres/cfg_postgres_common.h"  // D_INTERNAL_POSTGRES
+#include "../../../../../../inc/djinterp/modules/db/c/db_common.h"  // D_DB_*
+#include "../../../../../../inc/djinterp/modules/db/config/c/postgres/cfg_postgres_common.h"  // D_INTERNAL_POSTGRES
 #include "./postgres_internal.h"  // libpq-fe.h, the floor, the plumbing
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t

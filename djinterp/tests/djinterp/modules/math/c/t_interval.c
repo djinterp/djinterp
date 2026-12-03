@@ -12,10 +12,10 @@
 *
 *   Build (from the repo root), at any language level from C99:
 *     cc -std=c99 -Wall -Wextra -Werror -pedantic-errors -Iinc                 \
-*        tests/djinterp/c/modules/math/t_interval.c -o t_interval
+*        tests/djinterp/modules/math/c/t_interval.c -o t_interval
 *
 *
-* path:      /tests/djinterp/c/modules/math/t_interval.c
+* path:      /tests/djinterp/modules/math/c/t_interval.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
 *                                                            revised: 2026.11.07
@@ -26,7 +26,7 @@
 #include <stdlib.h>  // rand
 #include <string.h>  // strcmp, strlen
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/math/interval.h"  // unit under test
+#include "../../../../../inc/djinterp/modules/math/c/interval.h"  // unit under test
 
 
 // the window every reference interval and value is drawn from

@@ -55,11 +55,11 @@
 // djinterp
 #include "../../cpp/djinterp.hpp"                       // framework root
 #include "../../cpp/util/color/color_rgb.hpp"      // rgb, rgba, lerp, channel_t
-#include "../../cpp/modules/math/linear_algebra/vector.hpp"     // linalg::vector
-#include "../../cpp/modules/math/linear_algebra/transform.hpp"  // linalg::to_array
-#include "../../cpp/modules/math/geometry/geometry_common.hpp"  // math::aabb
-#include "../../cpp/modules/math/geometry/ray.hpp"              // math::ray, intersect_aabb
-#include "../../cpp/modules/render/camera.hpp"                      // render3d::camera, viewport
+#include "../../modules/math/cpp/linear_algebra/vector.hpp"     // linalg::vector
+#include "../../modules/math/cpp/linear_algebra/transform.hpp"  // linalg::to_array
+#include "../../modules/math/cpp/geometry/geometry_common.hpp"  // math::aabb
+#include "../../modules/math/cpp/geometry/ray.hpp"              // math::ray, intersect_aabb
+#include "../../modules/render/cpp/camera.hpp"                      // render3d::camera, viewport
 
 
 NS_DJINTERP

@@ -3,7 +3,7 @@
 *
 * The djinterp program's 0.8 preview: a program on the command-line kit
 * whose commands read the djins and the settings of the program's registry
-* (docs/djinterp/cpp/modules/interp/DESIGN.html, 6.4).
+* (docs/djinterp/modules/interp/cpp/DESIGN.html, 6.4).
 *
 *     djinterp list                        the djins, a line each, then the
 *                                          settings no djin names
@@ -38,7 +38,7 @@
 #include <stdbool.h>  // bool
 // djinterp
 #include "../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_parser.h"  // dj_arg_parser
+#include "../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // dj_arg_parser
 #include "../../../../inc/djinterp/tools/cli/c/cli_program.h"  // dj_cli_program
 
 

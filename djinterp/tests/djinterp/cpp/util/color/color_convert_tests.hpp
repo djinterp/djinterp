@@ -38,7 +38,7 @@
 #include "../../../../../inc/djinterp/cpp/util/color/color_convert.hpp"                    // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/cpp/modules/test/test_defaults.hpp"      // module_spec + run_module
+#include "djinterp/modules/test/cpp/test_defaults.hpp"      // module_spec + run_module
 #endif
 
 

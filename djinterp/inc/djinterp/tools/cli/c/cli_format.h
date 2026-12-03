@@ -78,7 +78,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../c/djinterp.h"                            // framework root
 #include "../../../config/tools/cli/cfg_cli.h"              // D_INTERNAL_CLI_*
-#include "../../../c/modules/parse/cli/arg_parser/arg_formatter.h"  // dj_arg_formatter,
+#include "../../../modules/parse/c/cli/arg_parser/arg_formatter.h"  // dj_arg_formatter,
                                                             // its vtable
 
 

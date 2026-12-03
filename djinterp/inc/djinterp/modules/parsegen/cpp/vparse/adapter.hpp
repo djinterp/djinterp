@@ -9,7 +9,7 @@
 * the functional protocols the real parser.hpp specialises on parser<R, E>.
 *
 *
-* path:      /inc/djinterp/cpp/modules/parsegen/vparse/adapter.hpp
+* path:      /inc/djinterp/modules/parsegen/cpp/vparse/adapter.hpp
 * link(s):   TBA
 * author(s): vparse                                          created: 2026.06.19
 *                                                            revised: 2026.10.01
@@ -27,7 +27,7 @@
 // std
 #include <string>
 // djinterp
-#include "../../parse/parser/parser.hpp"
+#include "../../../parse/cpp/parser/parser.hpp"
 #include "./peg.hpp"
 
 NS_DJINTERP

@@ -22,7 +22,7 @@
 *   As complex_number.h's, whose banner says.
 *
 *
-* path:      /inc/djinterp/c/modules/math/complex_cpp.h
+* path:      /inc/djinterp/modules/math/c/complex_cpp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
 *                                                            revised: 2026.11.28

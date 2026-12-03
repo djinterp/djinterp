@@ -11,12 +11,12 @@
 * arg_parse.c.
 *
 *
-* path:      /src/djinterp/c/modules/parse/cli/arg_parser/arg_parser.c
+* path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_parser.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
 *                                                            revised: 2026.11.20
 *******************************************************************************/
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_parser.h"  // corresponding header
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // corresponding header
 // std
 #include <stdarg.h>  // va_list, va_start, va_end
 #include <stddef.h>  // size_t, NULL
@@ -26,9 +26,9 @@
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text,
                                                                 // dj_pack_sink
 #include "../../../../../../../inc/djinterp/env/c/env_vendor_attributes.h"  // D_FORMAT_PRINTF
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_common.h"  // errors, buffers, sinks
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_config.h"  // dj_arg_config_format
-#include "../../../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_formatter.h"  // dj_arg_formatter, d_arg_help
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // errors, buffers, sinks
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_config.h"  // dj_arg_config_format
+#include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_formatter.h"  // dj_arg_formatter, d_arg_help
 #include "./arg_internal.h"  // failures, commands, copies
 
 

@@ -10,7 +10,7 @@
 *   requires: cfg_common.h (D_CFG_IS_BOOL)
 *
 *
-* path:      /inc/djinterp/config/env/net/imap/cfg_env_imap.h
+* path:      /inc/djinterp/modules/net/config/env/imap/cfg_env_imap.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
 *                                                            revised: 2026.11.23
@@ -19,7 +19,7 @@
 #define DJINTERP_CONFIG_ENV_NET_IMAP_CFG_ENV_IMAP_H 1
 
 // djinterp
-#include "../../../cfg_common.h"  // D_CFG_IS_BOOL, overrides, testing preset
+#include "../../../../../config/cfg_common.h" // D_CFG_IS_BOOL, overrides, testing preset
 
 
 // D_CFG_ENV_IMAP_PROBE_VERSION

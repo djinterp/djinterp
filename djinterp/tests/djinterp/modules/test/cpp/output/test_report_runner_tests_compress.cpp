@@ -6,7 +6,7 @@
 * file would have gone, with the codec's suffix appended.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/output/test_report_runner_tests_compress.cpp
+* path:      /tests/djinterp/modules/test/cpp/output/test_report_runner_tests_compress.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
 *                                                            revised: 2026.11.09

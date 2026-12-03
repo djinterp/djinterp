@@ -2,14 +2,14 @@
 * djinterp [cpp][math]                                                cfg_expr.h
 *
 *   Build-time configuration of the run-time expression language
-* (cpp/modules/math/expr/): how many operands a compiled term keeps in the
+* (modules/math/cpp/expr/): how many operands a compiled term keeps in the
 * caller's frame before it asks the heap for them (expr/program.hpp, S395).
 *   The knob is of the value model: it expands to a number, not to 0 or 1, and
 * is validated as one. It is #ifndef-guarded, so a definition made before the
 * language is first included - with -D, in cfg_custom.h, or in the including
 * file - wins over the default here.
 *
-*   targets:  cpp/modules/math/expr/program.hpp -> D_CFG_MATH_EXPR_PROGRAM_STACK
+*   targets:  modules/math/cpp/expr/program.hpp -> D_CFG_MATH_EXPR_PROGRAM_STACK
 *   requires: cfg_common.h (user overrides, the testing preset)
 *
 * HOW TO USE
@@ -28,7 +28,7 @@
 * the caller's frame before it asks the heap, from 1, 32 by default (S395).
 *
 *
-* path:      /inc/djinterp/config/cpp/modules/math/expr/cfg_expr.h
+* path:      /inc/djinterp/modules/math/config/cpp/expr/cfg_expr.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
 *                                                            revised: 2026.11.24
@@ -47,7 +47,7 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_CPP_MATH_EXPR_CFG_EXPR_H 1
 
 // djinterp
-#include "../../../../cfg_common.h"  // D_CFG_* helpers, user overrides
+#include "../../../../../config/cfg_common.h" // D_CFG_* helpers, user overrides
 
 
 //==============================================================================

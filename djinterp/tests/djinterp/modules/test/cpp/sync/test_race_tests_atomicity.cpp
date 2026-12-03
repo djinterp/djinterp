@@ -8,7 +8,7 @@
 * the counts are exact rather than probabilistic.
 *
 *
-* path:      /tests/djinterp/cpp/modules/test/sync/test_race_tests_atomicity.cpp
+* path:      /tests/djinterp/modules/test/cpp/sync/test_race_tests_atomicity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
 *                                                            revised: 2026.09.21

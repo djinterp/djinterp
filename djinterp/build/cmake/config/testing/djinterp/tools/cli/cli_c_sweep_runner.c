@@ -24,7 +24,7 @@
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 #include "../../../../../../../tests/djinterp/tools/cli/c/cli_sweep_tests.h"  // the sweep
 #include "../../../../../../../tests/djinterp/tools/cli/c/cli_tests_support.h"  // d_tests_cli_setenv
 

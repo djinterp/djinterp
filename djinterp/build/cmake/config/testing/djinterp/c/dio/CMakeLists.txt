@@ -21,7 +21,7 @@ djinterp_add_test_executable(c_dio_tests
         "${DJINTERP_SRC_ROOT}/djinterp/c/dio.c"
         "${DJINTERP_SRC_ROOT}/djinterp/c/string_fn.c"
         "${DJINTERP_SRC_ROOT}/djinterp/c/memory/dmemory.c"
-        "${DJINTERP_SRC_ROOT}/djinterp/c/modules/test/test_suite.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c"
     INCLUDES
         "${_tests_dir}"
     LIBRARIES

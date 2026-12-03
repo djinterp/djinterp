@@ -7,13 +7,13 @@
 * smaller than a socket buffer.
 *
 *
-* path:      /tests/djinterp/c/modules/net/tcp/tcp_tests_transport.c
+* path:      /tests/djinterp/modules/net/c/tcp/tcp_tests_transport.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.11.24
 *******************************************************************************/
 #include "./tcp_tests.h"  // the suite
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
 #include <stdio.h>   // fopen, fclose
 #include <string.h>  // memset, strcmp, strlen

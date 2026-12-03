@@ -5,7 +5,7 @@
 * generator emits, and the traced run on a caller's machine.
 *
 *
-* path:      /tests/djinterp/cpp/modules/parsegen/vparse/vparse_tests_captures.cpp
+* path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_captures.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
 *                                                            revised: 2026.10.06

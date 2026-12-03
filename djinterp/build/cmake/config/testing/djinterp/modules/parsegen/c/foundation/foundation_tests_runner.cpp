@@ -12,7 +12,7 @@
 * fundamental one.
 *
 *
-* path:      /build/cmake/config/testing/djinterp/c/modules/parsegen/foundation/foundation_tests_runner.cpp
+* path:      /build/cmake/config/testing/djinterp/modules/parsegen/c/foundation/foundation_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
 *                                                            revised: 2026.10.04
@@ -21,11 +21,11 @@
 #include <cstddef>  // std::size_t
 #include <cstdio>   // std::printf
 // djinterp
-#include "../../../../../../../../../tests/djinterp/cpp/modules/parse/parse_substrate_tests.hpp"       // diagnostics, machine, interop
-#include "../../../../../../../../../tests/djinterp/cpp/modules/parse/parse_program_tests.hpp"         // charset, pool, program
-#include "../../../../../../../../../tests/djinterp/cpp/modules/parsegen/parsegen_registry_tests.hpp"  // features, registry, storage
-#include "../../../../../../../../../tests/djinterp/cpp/modules/parsegen/parsegen_grammar_tests.hpp"   // the neutral grammar
-#include "../../../../../../../../../tests/djinterp/cpp/modules/parsegen/parsegen_analysis_tests.hpp"  // analysis and routing
+#include "../../../../../../../../../tests/djinterp/modules/parse/cpp/parse_substrate_tests.hpp"       // diagnostics, machine, interop
+#include "../../../../../../../../../tests/djinterp/modules/parse/cpp/parse_program_tests.hpp"         // charset, pool, program
+#include "../../../../../../../../../tests/djinterp/modules/parsegen/cpp/parsegen_registry_tests.hpp"  // features, registry, storage
+#include "../../../../../../../../../tests/djinterp/modules/parsegen/cpp/parsegen_grammar_tests.hpp"   // the neutral grammar
+#include "../../../../../../../../../tests/djinterp/modules/parsegen/cpp/parsegen_analysis_tests.hpp"  // analysis and routing
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor the suites have
 
 

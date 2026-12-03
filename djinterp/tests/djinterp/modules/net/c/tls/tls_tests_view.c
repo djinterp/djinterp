@@ -8,7 +8,7 @@
 * running over another session's view.
 *
 *
-* path:      /tests/djinterp/c/modules/net/tls/tls_tests_view.c
+* path:      /tests/djinterp/modules/net/c/tls/tls_tests_view.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.14
@@ -18,7 +18,7 @@
 #include <string.h>  // memcmp, strcmp
 // djinterp
 #include "../net_tests_support.h"  // dj_tests_net_mock
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 /*

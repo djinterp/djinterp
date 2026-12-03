@@ -66,8 +66,8 @@ bitwisedom_freshen("${CMAKE_BINARY_DIR}/bitwisedom_sources.sha1"
                    "${BITWISEDOM_SOURCE_DIR}"
                    "${BITWISEDOM_ROOT}/inc/djinterp/tools/bitwisedom"
                    "${BITWISEDOM_TESTS_DIR}"
-                   "${BITWISEDOM_ROOT}/inc/djinterp/cpp/modules/parse/cli"
-                   "${BITWISEDOM_ROOT}/src/djinterp/c/modules/parse/cli"
+                   "${BITWISEDOM_ROOT}/inc/djinterp/modules/parse/cpp/cli"
+                   "${BITWISEDOM_ROOT}/src/djinterp/modules/parse/c/cli"
                    "${BITWISEDOM_ROOT}/inc/djinterp/tools/cli"
                    "${BITWISEDOM_ROOT}/src/djinterp/tools/cli")
 

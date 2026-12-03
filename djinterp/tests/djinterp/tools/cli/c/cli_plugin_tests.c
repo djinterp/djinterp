@@ -32,13 +32,13 @@
 #include "../../../../../inc/djinterp/c/filesys/file_dir.h"  // d_path_resolve
 #include "../../../../../inc/djinterp/c/filesys/file_stat.h"  // d_file_is_regular
 #include "../../../../../inc/djinterp/env/tools/cli/env_cli.h"  // D_ENV_CLI_*
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_common.h"  // buffers
-#include "../../../../../inc/djinterp/c/modules/parse/cli/arg_parser/arg_parser.h"  // the parser
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // buffers
+#include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // the parser
 #include "../../../../../inc/djinterp/tools/cli/c/cli_io.h"  // d_cli_free
 #include "../../../../../inc/djinterp/tools/cli/c/cli_plugin.h"  // the plugin interface
 #include "../../../../../inc/djinterp/tools/cli/c/cli_program.h"  // the program
-#include "../../../c/modules/parse/cli/arg_parser/arg_tests_files.h"  // scratch directories
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // specs
+#include "../../../modules/parse/c/cli/arg_parser/arg_tests_files.h"  // scratch directories
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // specs
 #include "./cli_tests_support.h"  // checks, the environment, the streams
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t

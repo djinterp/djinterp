@@ -13,8 +13,8 @@
 * lists, `rec` and `cer` to records, alike by the language's rule.
 *
 *
-* path:      /tests/djinterp/cpp/modules/interp/skeleton_tests.cpp
-* link(s):   /docs/djinterp/cpp/modules/interp/DESIGN.html
+* path:      /tests/djinterp/modules/interp/cpp/skeleton_tests.cpp
+* link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
 *                                                            revised: 2026.11.25
 *******************************************************************************/
@@ -30,8 +30,8 @@
 #include <vector>     // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
-#include "../../../../../inc/djinterp/cpp/modules/interp/evaluate.hpp"  // the fold
-#include "../../../../../inc/djinterp/cpp/modules/interp/language.hpp"  // the reader
+#include "../../../../../inc/djinterp/modules/interp/cpp/evaluate.hpp"  // the fold
+#include "../../../../../inc/djinterp/modules/interp/cpp/language.hpp"  // the reader
 
 using djinterp::interp::commands;
 using djinterp::interp::outcome;

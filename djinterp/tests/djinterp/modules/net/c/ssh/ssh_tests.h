@@ -12,7 +12,7 @@
 * assertion held.
 *
 *
-* path:      /tests/djinterp/c/modules/net/ssh/ssh_tests.h
+* path:      /tests/djinterp/modules/net/c/ssh/ssh_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.10.14
@@ -41,12 +41,12 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/net/net_common.h"       // dj_net_connection
-#include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh_channel.h"  // dj_ssh_channel
-#include "../../../../../../inc/djinterp/c/modules/net/ssh/ssh_session.h"  // dj_ssh_session
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"       // dj_net_connection
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_channel.h"  // dj_ssh_channel
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_session.h"  // dj_ssh_session
 #include "../net_tests_assert.h"                        // asserts
 #include "../net_tests_ssh_toy.h"                          // the toy engine
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 D_EXTERN_C_BEGIN

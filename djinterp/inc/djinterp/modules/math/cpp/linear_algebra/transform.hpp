@@ -67,7 +67,7 @@
 * and what takes no angle is a constant expression from C++14.
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/linear_algebra/transform.hpp
+* path:      /inc/djinterp/modules/math/cpp/linear_algebra/transform.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
 *                                                            revised: 2026.11.28
@@ -94,7 +94,7 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>                 // std::size_t
 // djinterp
-#include "../../../djinterp.hpp"   // framework root
+#include "../../../../cpp/djinterp.hpp" // framework root
 #include "./linalg_common.hpp"     // internal::linalg_kernel,
                                    // internal::linalg_elementary
 #include "./matrix.hpp"            // matrix

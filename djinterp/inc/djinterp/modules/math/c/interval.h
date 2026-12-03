@@ -31,7 +31,7 @@
 * HOW TO USE
 * ----------
 *   Include it from C or C++, or through the C++ interval templates
-* (cpp/modules/math/interval/), which forward to it. Make an interval with
+* (modules/math/cpp/interval/), which forward to it. Make an interval with
 * d_interval_imax_make or _umax_make, its bounds, their openness and its
 * stride, then ask it what it contains (_contains, _count, _at, _index_of) and
 * how it meets another (_intersects, _overlaps, _clamp).
@@ -48,7 +48,7 @@
 * (math_common.h's D_MATH_FN).
 *
 *
-* path:      /inc/djinterp/c/modules/math/interval.h
+* path:      /inc/djinterp/modules/math/c/interval.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
 *                                                            revised: 2026.11.24

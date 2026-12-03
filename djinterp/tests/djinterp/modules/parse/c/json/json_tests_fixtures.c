@@ -6,7 +6,7 @@
 * diagnostics held to what they must be.
 *
 *
-* path:      /tests/djinterp/c/modules/parse/json/json_tests_fixtures.c
+* path:      /tests/djinterp/modules/parse/c/json/json_tests_fixtures.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
 *                                                            revised: 2026.12.01

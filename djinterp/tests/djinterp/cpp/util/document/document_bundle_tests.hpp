@@ -30,7 +30,7 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_TESTS_CPP_UTIL_DOCUMENT_BUNDLE_TESTS_HPP
 #define DJINTERP_TESTS_CPP_UTIL_DOCUMENT_BUNDLE_TESTS_HPP 1
 // djinterp
-#include "../../../../../inc/djinterp/c/modules/test/test_suite.h"  // D_TEST_*
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 
 
 //==============================================================================

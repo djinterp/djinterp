@@ -5,13 +5,13 @@
 # trips and seeded random bytes, in DTest 2.0's C face, with the libFuzzer
 # harness beside it.
 #   Builds the suite from the runner in this directory, the section
-# translation units of tests/djinterp/c/modules/parse/stress/, and the
+# translation units of tests/djinterp/modules/parse/c/stress/, and the
 # expression core's suite fixtures (the languages and the term generator),
 # over expression core v2, the two parse units under it and DTest's C face, in testing mode, once per C level. Each level runs as
 # a test.
 #   Beside it, two programs from the harness, stress_fuzz.c: its corpus
 # replay, built on every compiler and run as a test over every file of
-# tests/djinterp/c/modules/parse/stress/corpus/; and the harness itself,
+# tests/djinterp/modules/parse/c/stress/corpus/; and the harness itself,
 # built only where the compiler links -fsanitize=fuzzer, and never run as a
 # test: a fuzzer runs on a budget of its own, nightly.
 #   Plain CMake, as the other parse leaves are, so that the leaf works both
@@ -32,8 +32,8 @@
 #                                           compiler offers libFuzzer
 #
 #
-# path:      /build/cmake/config/testing/djinterp/c/modules/parse/stress/CMakeLists.txt
-# link(s):   /docs/djinterp/c/modules/parse/expr/expression_core_v2.html
+# path:      /build/cmake/config/testing/djinterp/modules/parse/c/stress/CMakeLists.txt
+# link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
 #                                                            revised: 2026.11.23
 #*******************************************************************************
@@ -76,9 +76,9 @@ option(DJINTERP_PARSE_STRESS_STRICT
 option(DJINTERP_PARSE_STRESS_FUZZER
        "Build the libFuzzer harness where the compiler offers it" ON)
 
-set(_parse "${_root}/src/djinterp/c/modules/parse")
-set(_tests "${_root}/tests/djinterp/c/modules/parse/stress")
-set(_expr  "${_root}/tests/djinterp/c/modules/parse/expr")
+set(_parse "${_root}/src/djinterp/modules/parse/c")
+set(_tests "${_root}/tests/djinterp/modules/parse/c/stress")
+set(_expr  "${_root}/tests/djinterp/modules/parse/c/expr")
 file(GLOB _core CONFIGURE_DEPENDS "${_parse}/expr/*.c")
 file(GLOB _sections CONFIGURE_DEPENDS "${_tests}/stress_tests_*.c")
 file(GLOB _corpus CONFIGURE_DEPENDS "${_tests}/corpus/*")
@@ -87,7 +87,7 @@ file(GLOB _corpus CONFIGURE_DEPENDS "${_tests}/corpus/*")
 if(TARGET djinterp_c_test)
     set(_dtest "")
 else()
-    set(_dtest "${_root}/src/djinterp/c/modules/test/test_suite.c")
+    set(_dtest "${_root}/src/djinterp/modules/test/c/test_suite.c")
 endif()
 
 set(_common

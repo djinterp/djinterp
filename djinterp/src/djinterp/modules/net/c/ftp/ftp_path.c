@@ -6,12 +6,12 @@
 * property a server relies on.
 *
 *
-* path:      /src/djinterp/c/modules/net/ftp/ftp_path.c
+* path:      /src/djinterp/modules/net/c/ftp/ftp_path.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.10.12
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_path.h"  // corresponding header
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_path.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
@@ -19,8 +19,8 @@
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"            // framework root
 #include "../../../../../../inc/djinterp/c/util/sink_common.h"    // dj_pack_text
-#include "../../../../../../inc/djinterp/c/modules/net/codec/codec_line.h"  // d_net_line_has_break
-#include "../../../../../../inc/djinterp/c/modules/net/ftp/ftp_common.h"    // dj_ftp_error
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_line.h"  // d_net_line_has_break
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"    // dj_ftp_error
 #include "./ftp_internal.h"                                 // shared helpers
 
 

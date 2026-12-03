@@ -289,8 +289,8 @@ jobs:
           echo /usr/lib/llvm-18/bin >> "$GITHUB_PATH"
 
       - name: the small C library's checks
-        run: bash tests/djinterp/c/modules/wasm/check/libc.sh
+        run: bash tests/djinterp/modules/wasm/c/check/libc.sh
 
       - name: the module's checks
         if: ${{ !cancelled() }}
-        run: bash tests/djinterp/c/modules/wasm/check/module.sh
+        run: bash tests/djinterp/modules/wasm/c/check/module.sh

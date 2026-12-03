@@ -12,7 +12,7 @@
 * go-ahead, LOGOUT's BYE - and the stream keeps what the client sent.
 *
 *
-* path:      /tests/djinterp/c/modules/net/imap/imap_tests_session.c
+* path:      /tests/djinterp/modules/net/c/imap/imap_tests_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
 *                                                            revised: 2026.10.18
@@ -21,9 +21,9 @@
 // std
 #include <string.h>  // memchr, memmove, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/net/net_common.h"  // connections
-#include "../../../../../../inc/djinterp/c/modules/net/net_memory.h"  // memory streams
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // DTest
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // connections
+#include "../../../../../../inc/djinterp/modules/net/c/net_memory.h"  // memory streams
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
 // dj_tests_imap_session

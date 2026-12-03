@@ -18,6 +18,6 @@ djinterp_add_test_executable(c_datomic_tests
         "${CMAKE_CURRENT_SOURCE_DIR}/datomic_tests_runner.c"
         ${_sections}
         "${DJINTERP_SRC_ROOT}/djinterp/c/sync/datomic.c"
-        "${DJINTERP_SRC_ROOT}/djinterp/c/modules/test/test_suite.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c"
     INCLUDES
         "${_tests_dir}")

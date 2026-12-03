@@ -21,16 +21,16 @@
 *
 *   Build (from the repo root), at any level from C++98:
 *     c++ -std=c++98 -Wall -Wextra -Werror -pedantic-errors -Iinc              \
-*         tests/djinterp/cpp/modules/math/linear_algebra/t_vector_face.cpp     \
+*         tests/djinterp/modules/math/cpp/linear_algebra/t_vector_face.cpp     \
 *         -o t_vector -lm
 *
 *
-* path:      /tests/djinterp/cpp/modules/math/linear_algebra/t_vector_face.cpp
+* path:      /tests/djinterp/modules/math/cpp/linear_algebra/t_vector_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
 *                                                            revised: 2026.11.28
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/cpp/modules/math/linear_algebra/vector.hpp"  // tested
+#include "../../../../../../inc/djinterp/modules/math/cpp/linear_algebra/vector.hpp"  // tested
 // std
 #include <cmath>    // std::sqrt, std::acos
 #include <cstdio>   // std::printf

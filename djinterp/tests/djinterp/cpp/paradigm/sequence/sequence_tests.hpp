@@ -50,7 +50,7 @@
 #include <vector>
 // djinterp
 #include "../../../../../inc/djinterp/cpp/paradigm/sequence/sequence.hpp"                       // the header under test (bare form)
-#include "djinterp/cpp/modules/test/test_defaults.hpp"    // module_spec, run_module
+#include "djinterp/modules/test/cpp/test_defaults.hpp"    // module_spec, run_module
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below

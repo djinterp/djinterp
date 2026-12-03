@@ -36,7 +36,7 @@
 #include <string>   // std::string
 // djinterp
 #include "../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_dup
-#include "../../../../../inc/djinterp/c/modules/db/mongodb/mongodb.h"  // under test
+#include "../../../../../inc/djinterp/modules/db/c/mongodb/mongodb.h"  // under test
 // re_std
 #include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t,
                                                          // INT64_MAX

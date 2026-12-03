@@ -60,7 +60,7 @@ III.  BLOCK PROVIDERS        (one block_spec per section)
 // std
 #include <type_traits>
 // djinterp
-#include "djinterp/cpp/modules/test/test_defaults.hpp"   // module_spec / block_spec / test_spec, run_module
+#include "djinterp/modules/test/cpp/test_defaults.hpp"   // module_spec / block_spec / test_spec, run_module
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 #  include "djinterp/cpp/option/option_compose.hpp" // defopt, with_option(s), compose_options
 #endif

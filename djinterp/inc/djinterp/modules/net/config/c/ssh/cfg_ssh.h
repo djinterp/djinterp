@@ -10,7 +10,7 @@
 *   The defaults are the secure ones. Each knob that relaxes one says what it
 * gives up, and every default can still be changed per session at run time.
 *
-*   targets:  c/modules/net/ssh/ssh_common.h -> D_INTERNAL_SSH_SOCKET_HANDLE
+*   targets:  modules/net/c/ssh/ssh_common.h -> D_INTERNAL_SSH_SOCKET_HANDLE
 *             ssh_session.c, ssh_auth.c, ssh_libssh2.c -> D_CFG_SSH_LIBSSH2,
 *                 D_CFG_SSH_HOST_KEY_*, D_INTERNAL_SSH_*
 *   requires: cfg_common.h (D_CFG_IS_BOOL, user overrides); env/env.h,
@@ -18,7 +18,7 @@
 *             and libssh2 facts the engine selection reads)
 *
 *
-* path:      /inc/djinterp/config/c/modules/net/ssh/cfg_ssh.h
+* path:      /inc/djinterp/modules/net/config/c/ssh/cfg_ssh.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
 *                                                            revised: 2026.11.01
@@ -76,11 +76,11 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_NET_SSH_CFG_SSH_H 1
 
 // djinterp
-#include "../../../../cfg_common.h"               // D_CFG_IS_ON, D_CFG_NORM
+#include "../../../../../config/cfg_common.h"     // D_CFG_IS_ON, D_CFG_NORM
 #include "../../../../../env/env.h"               // D_ENV_OS_ID, D_ENV_IS_OS_*
-#include "../../../../../env/net/env_net.h"       // D_ENV_NET_CAN_SOCKET,
+#include "../../../env/env_net.h"                 // D_ENV_NET_CAN_SOCKET,
                                             // D_ENV_NET_SOCKET_BACKEND_*
-#include "../../../../../env/net/ssh/env_ssh.h"   // D_ENV_SSH_*
+#include "../../../env/ssh/env_ssh.h"             // D_ENV_SSH_*
 
 
 //==============================================================================

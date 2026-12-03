@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [c]                                                       dio_tests.h
 *
-* dio.h's suite in DTest's C face (c/modules/test/test_suite.h).
+* dio.h's suite in DTest's C face (modules/test/c/test_suite.h).
 *   The first block tests the framework's own checked scanf engine (style #38,
 * ruled again on 2026.11.04: keep the engine, test it): correct calls, sizes 0
 * and 1, %[ sets, a size too small, and the size_t size on 32- and 64-bit.
@@ -30,7 +30,7 @@
 #define DJINTERP_TESTS_C_DIO_TESTS_H 1
 
 // djinterp
-#include "../../../inc/djinterp/c/modules/test/test_suite.h"  // D_TEST_*, specs
+#include "../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*, specs
 #ifndef DTEST_SPEC_MODE
     // std
     #include <stddef.h>

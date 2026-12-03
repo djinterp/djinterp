@@ -26,7 +26,7 @@
 * env_db.h, for the base database detection.
 *
 *
-* path:      /inc/djinterp/env/db/db2/env_db2.h
+* path:      /inc/djinterp/modules/db/env/db2/env_db2.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
 *                                                            revised: 2026.10.04
@@ -163,7 +163,7 @@ TABLE OF CONTENTS
 #define DJINTERP_ENV_DB_DB2_ENV_DB2_H 1
 
 // djinterp
-#include "../../../config/env/db/db2/cfg_env_db2.h"  // D_CFG_ENV_*
+#include "../../config/env/db2/cfg_env_db2.h"        // D_CFG_ENV_*
 #include "../env_db.h"  // base database detection (D_ENV_DB_*)
 
 

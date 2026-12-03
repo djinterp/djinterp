@@ -13,7 +13,7 @@
 * is none, as stubs that report D_DB_UNSUPPORTED (D_CFG_SQLITE).
 *
 *
-* path:      /inc/djinterp/c/modules/db/sqlite/sqlite.h
+* path:      /inc/djinterp/modules/db/c/sqlite/sqlite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
 *                                                            revised: 2026.10.15

@@ -119,7 +119,7 @@
 *   None: no D_CFG_* knob reaches this header.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/test_object.hpp
+* path:      /inc/djinterp/modules/test/cpp/test_object.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.14
 *                                                            revised: 2026.10.02
@@ -157,9 +157,9 @@ IV.   factory functions
 #include <utility>      // std::declval
 #include <vector>       // std::vector
 // djinterp
-#include "../../djinterp.hpp"            // framework root
-#include "../../meta/kv_pair.hpp"        // DKvPair
-#include "../../meta/trait_detect.hpp"   // D_TYPE_TRAIT_TRUE
+#include "../../../cpp/djinterp.hpp"     // framework root
+#include "../../../cpp/meta/kv_pair.hpp" // DKvPair
+#include "../../../cpp/meta/trait_detect.hpp" // D_TYPE_TRAIT_TRUE
 #include "./test_common.hpp"             // DBasicMetadata, DTestMetadata
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t,

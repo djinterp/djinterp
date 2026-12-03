@@ -6,7 +6,7 @@
 * and the tally.
 *
 *
-* path:      /tests/djinterp/cpp/modules/net/http/http_tests.hpp
+* path:      /tests/djinterp/modules/net/cpp/http/http_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.09.28
@@ -17,7 +17,7 @@
 
 // djinterp
 #include "../../../../../../inc/djinterp/cpp/djinterp.hpp"       // framework root
-#include "../../../../../../inc/djinterp/cpp/modules/net/http/http.hpp"  // the layer under test
+#include "../../../../../../inc/djinterp/modules/net/cpp/http/http.hpp"  // the layer under test
 
 
 NS_DJINTERP

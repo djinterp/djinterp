@@ -10,7 +10,7 @@
 *   Include it after the framework root.
 *
 *
-* path:      /inc/djinterp/env/net/sftp/env_sftp.h
+* path:      /inc/djinterp/modules/net/env/sftp/env_sftp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.10.14

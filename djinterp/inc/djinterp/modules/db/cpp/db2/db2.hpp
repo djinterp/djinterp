@@ -48,7 +48,7 @@
 * detection now lives with the connection. Concepts gated on concept support.
 *
 *
-* path:      /inc/djinterp/cpp/modules/db/db2/db2.hpp
+* path:      /inc/djinterp/modules/db/cpp/db2/db2.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
 *                                                            revised: 2026.10.02
@@ -69,9 +69,9 @@
 #include <string>
 #include <vector>
 // djinterp
-#include "../../../djinterp.hpp"
-#include "../../../meta/type_utility.hpp"  // clean_t, self
-#include "../../../../env/db/db2/env_db2.h"
+#include "../../../../cpp/djinterp.hpp"
+#include "../../../../cpp/meta/type_utility.hpp" // clean_t, self
+#include "../../env/db2/env_db2.h"
 #include "../database_connection.hpp"
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,

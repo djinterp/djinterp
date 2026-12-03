@@ -20,7 +20,7 @@
 *   None of its own: from C++11, as the language is (S237).
 *
 *
-* path:      /inc/djinterp/cpp/modules/math/expr/matrix_kind_transpose.hpp
+* path:      /inc/djinterp/modules/math/cpp/expr/matrix_kind_transpose.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
 *                                                            revised: 2026.11.28
@@ -43,7 +43,7 @@ TABLE OF CONTENTS
 #define DJINTERP_MATH_EXPR_MATRIX_KIND_TRANSPOSE_HPP 1
 
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
+#include "../../../../cpp/djinterp.hpp" // framework root
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -58,9 +58,9 @@ TABLE OF CONTENTS
 #include <string>   // std::string, std::to_string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../c/modules/math/complex_matrix.h"    // d_complex_matrix_determinant,
+#include "../../c/complex_matrix.h"                       // d_complex_matrix_determinant,
                                                 // _inverse, _solve
-#include "../../../../c/modules/math/value.h"   // dj_math_boxed_kind,
+#include "../../c/value.h"                      // dj_math_boxed_kind,
                                                 // d_math_value_cmp
 #include "../linear_algebra/linalg_common.hpp"  // linalg_kernel
 #include "../math_common.hpp"                   // NS_MATH

@@ -76,7 +76,7 @@ III.  SECTION RUNNERS + TOP-LEVEL AGGREGATE
     // plain sectional builds - which never define DTEST_SPEC_MODE - do not pull
     // in the framework. (The runner is C++14+, so DJINTERP_TEST_TRANSDUCER_ENABLED
     // is always true wherever the spec is compiled.)
-#   include <djinterp/cpp/modules/test/test_defaults.hpp>
+#   include <djinterp/modules/test/cpp/test_defaults.hpp>
 #endif
 
 

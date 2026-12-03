@@ -82,11 +82,11 @@
 * CONFIGURATION
 * -------------
 *   D_CFG_TEST_OUTPUT_PACK, D_CFG_TEST_OUTPUT_CODEC and
-* D_CFG_TEST_OUTPUT_FORMAT, in config/cpp/modules/test/cfg_test_options.h,
+* D_CFG_TEST_OUTPUT_FORMAT, in modules/test/config/cpp/cfg_test_options.h,
 * choose what default_test_options() packs the report with.
 *
 *
-* path:      /inc/djinterp/cpp/modules/test/test_options.hpp
+* path:      /inc/djinterp/modules/test/cpp/test_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
 *                                                            revised: 2026.12.01
@@ -150,17 +150,17 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../djinterp.hpp"                       // framework root
-#include "../../meta/fixed_string.hpp"              // fixed_string<> (authoring
+#include "../../../cpp/djinterp.hpp"                // framework root
+#include "../../../cpp/meta/fixed_string.hpp"       // fixed_string<> (authoring
                                                     // NTTP)
-#include "../../meta/carrier.hpp"                   // val_t<>
-#include "../../option/option.hpp"                  // option<>
-#include "../../util/document/document_format.hpp"  // DDocumentFormat (the
+#include "../../../cpp/meta/carrier.hpp"            // val_t<>
+#include "../../../cpp/option/option.hpp"           // option<>
+#include "../../../cpp/util/document/document_format.hpp" // DDocumentFormat (the
                                                     // single
                                               //   document-format selector)
-#include "../../util/compress/compress_options.hpp"  // compress_options
-#include "../../util/archive/archive_options.hpp"    // archive_options
-#include "../../../config/cpp/modules/test/cfg_test_options.h"  // D_INTERNAL_TEST_OUTPUT_*: the packaging defaults
+#include "../../../cpp/util/compress/compress_options.hpp" // compress_options
+#include "../../../cpp/util/archive/archive_options.hpp" // archive_options
+#include "../config/cpp/cfg_test_options.h"                     // D_INTERNAL_TEST_OUTPUT_*: the packaging defaults
 #include "../../../c/util/ostream/ostream.h"  // dj_ostream, d_ostream_write
 #include "./test_common.hpp"                         // DTestTypeId, test_status
 

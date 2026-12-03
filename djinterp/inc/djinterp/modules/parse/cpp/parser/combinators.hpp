@@ -55,7 +55,7 @@
 *           label_parser          / label(p, msg)
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/parser/combinators.hpp
+* path:      /inc/djinterp/modules/parse/cpp/parser/combinators.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
 *                                                            revised: 2026.10.01
@@ -78,9 +78,9 @@
 #include <utility>
 #include <vector>
 // djinterp
-#include "../../../djinterp.hpp"
-#include "../../../meta/type_utility.hpp"  // clean_t
-#include "../../../functional/maybe.hpp"
+#include "../../../../cpp/djinterp.hpp"
+#include "../../../../cpp/meta/type_utility.hpp" // clean_t
+#include "../../../../cpp/functional/maybe.hpp"
 #include "../parse.hpp"
 #include "./parser.hpp"
 #include "../primitives.hpp"

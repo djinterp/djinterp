@@ -19,7 +19,7 @@
 * built at compile time and its pool left empty.
 *
 *
-* path:      /inc/djinterp/cpp/modules/parse/program.hpp
+* path:      /inc/djinterp/modules/parse/cpp/program.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
 *                                                            revised: 2026.10.02
@@ -58,12 +58,12 @@ TABLE OF CONTENTS
 #include <cstddef>           // std::size_t
 #include <type_traits>       // std::is_standard_layout, std::is_trivial
 // djinterp
-#include "../../djinterp.hpp"   // framework root
+#include "../../../cpp/djinterp.hpp" // framework root
 #include "./charset.hpp"     // parse::charset, and NS_PARSE
 #include "./diagnostic.hpp"  // parse::diagnostics
 #include "./machine.hpp"     // parse::op_set
 #include "./pool.hpp"        // parse::pool
-#include "../../../c/modules/parse/program.h"     // the C IR this layer faces
+#include "../c/program.h"                         // the C IR this layer faces
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t, int32_t,
                                              // uint16_t, uint32_t, ...

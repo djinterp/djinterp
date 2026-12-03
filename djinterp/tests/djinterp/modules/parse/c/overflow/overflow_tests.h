@@ -2,7 +2,7 @@
 * djinterp [c][parse]                                           overflow_tests.h
 *
 * The upgrade audit's allocation sites in parse and parsegen (lane A's
-* addendum of 2026.11.04, 22 sites) in DTest's C face (c/modules/test/
+* addendum of 2026.11.04, 22 sites) in DTest's C face (modules/test/c/
 * test_suite.h): each site computes its size with d_ckd_mul before the call,
 * and refuses a count too large cleanly.
 *   A site whose count is a size_t (the syntax module's, the argument
@@ -27,7 +27,7 @@
 *     1.  The provider
 *
 *
-* path:      /tests/djinterp/c/modules/parse/overflow/overflow_tests.h
+* path:      /tests/djinterp/modules/parse/c/overflow/overflow_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
 *                                                            revised: 2026.11.10
@@ -37,7 +37,7 @@
 #define DJINTERP_TESTS_C_PARSE_OVERFLOW_TESTS_H 1
 
 // djinterp
-#include "../../../../../../inc/djinterp/c/modules/test/test_suite.h"  // D_TEST_*, specs
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*, specs
 #ifndef DTEST_SPEC_MODE
     // std
     #include <stdbool.h>  // bool, true, false
@@ -45,15 +45,15 @@
     #include <stdlib.h>   // free
     #include <string.h>   // memset
     // djinterp
-    #include "../../../../../../inc/djinterp/c/modules/parse/diagnostic.h"           // the sink
-    #include "../../../../../../inc/djinterp/c/modules/parse/machine.h"              // the op set
-    #include "../../../../../../inc/djinterp/c/modules/parse/pool.h"                 // the pool
-    #include "../../../../../../inc/djinterp/c/modules/parse/program.h"              // the program
-    #include "../../../../../../inc/djinterp/c/modules/parse/syntax/syntax_group.h"  // d_syntax_group
-    #include "../../../../../../inc/djinterp/c/modules/parse/syntax/syntax_item.h"   // d_syntax_items_build
-    #include "../../../../../../inc/djinterp/c/modules/parsegen/grammar.h"           // the grammar
-    #include "../../../../../../inc/djinterp/c/modules/parsegen/registry.h"          // the registry
-    #include "../../../../../../src/djinterp/c/modules/parse/cli/arg_parser/arg_internal.h"  // d_arg_internal_grow
+    #include "../../../../../../inc/djinterp/modules/parse/c/diagnostic.h"           // the sink
+    #include "../../../../../../inc/djinterp/modules/parse/c/machine.h"              // the op set
+    #include "../../../../../../inc/djinterp/modules/parse/c/pool.h"                 // the pool
+    #include "../../../../../../inc/djinterp/modules/parse/c/program.h"              // the program
+    #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_group.h"  // d_syntax_group
+    #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_item.h"   // d_syntax_items_build
+    #include "../../../../../../inc/djinterp/modules/parsegen/c/grammar.h"           // the grammar
+    #include "../../../../../../inc/djinterp/modules/parsegen/c/registry.h"          // the registry
+    #include "../../../../../../src/djinterp/modules/parse/c/cli/arg_parser/arg_internal.h"  // d_arg_internal_grow
     // re_std
     #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 #endif  // DTEST_SPEC_MODE

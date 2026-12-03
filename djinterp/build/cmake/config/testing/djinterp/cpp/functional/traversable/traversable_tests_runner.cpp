@@ -36,7 +36,7 @@
 //   full-from-inc, and the suite header (bare, via the CMakeLists INCLUDES) for
 //   the tests_* declarations.  The suite header does not itself pull in
 //   test_defaults.hpp, so the runner includes it explicitly.
-#include "djinterp/cpp/modules/test/test_defaults.hpp"
+#include "djinterp/modules/test/cpp/test_defaults.hpp"
 #include "traversable_tests.hpp"
 
 

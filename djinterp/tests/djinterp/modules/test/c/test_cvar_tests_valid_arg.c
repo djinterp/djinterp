@@ -5,7 +5,7 @@
 * with config and metadata keys, the wrong flag, NULL and an unknown key.
 *
 *
-* path:      /tests/djinterp/c/modules/test/test_cvar_tests_valid_arg.c
+* path:      /tests/djinterp/modules/test/c/test_cvar_tests_valid_arg.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
 *                                                            revised: 2026.11.08

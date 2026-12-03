@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [c]                                                     dtime_tests.h
 *
-* dtime.h's suite in DTest's C face (c/modules/test/test_suite.h).
+* dtime.h's suite in DTest's C face (modules/test/c/test_suite.h).
 *   The first block holds the register's decisions on dtime (#14, #15, #25 to
 * #29 of docs/djinterp_decisions.html, Part B), each with a regression test.
 * The standalone suite (dtime_tests_sa*.c) moves in as further blocks.
@@ -30,7 +30,7 @@
 #define DJINTERP_TESTS_C_DTIME_TESTS_H 1
 
 // djinterp
-#include "../../../inc/djinterp/c/modules/test/test_suite.h"  // D_TEST_*, specs
+#include "../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*, specs
 #ifndef DTEST_SPEC_MODE
     // std
     #include <string.h>  // memset, strcmp, strlen, strstr
