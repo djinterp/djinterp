@@ -17,7 +17,7 @@
 * path:      /inc/djinterp/tools/dawk/dhost.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 /*
@@ -39,6 +39,10 @@ TABLE OF CONTENTS
 #include <stddef.h>    // size_t
 // djinterp
 #include "./dvalue.h"  // dj_awk_value
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 
 //==============================================================================
@@ -80,6 +84,11 @@ struct dj_awk_host_function
     size_t        most;   // the most arguments it takes
     dj_awk_fn_host call;   // the implementation
 };
+
+
+#ifdef __cplusplus
+}
+#endif
 
 
 #endif  // DJINTERP_TOOLS_DAWK_DHOST_H

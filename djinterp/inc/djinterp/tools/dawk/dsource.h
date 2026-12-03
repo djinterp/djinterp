@@ -16,7 +16,7 @@
 * path:      /inc/djinterp/tools/dawk/dsource.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.09.20
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 /*
@@ -37,6 +37,10 @@ TABLE OF CONTENTS
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 
 //==============================================================================
@@ -80,6 +84,11 @@ struct dj_awk_source
     dj_awk_fn_next_record    next_record;  // yields the next record
     dj_awk_fn_release_source release;      // releases `user`; may be NULL
 };
+
+
+#ifdef __cplusplus
+}
+#endif
 
 
 #endif  // DJINTERP_TOOLS_DAWK_DSOURCE_H

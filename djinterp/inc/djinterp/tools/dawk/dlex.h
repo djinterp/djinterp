@@ -13,7 +13,7 @@
 * path:      /inc/djinterp/tools/dawk/dlex.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 /*
@@ -39,6 +39,10 @@ TABLE OF CONTENTS
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 
 //==============================================================================
@@ -204,6 +208,11 @@ size_t d_awk_unescape(
     size_t      _length,
     char*       _out
 );
+
+
+#ifdef __cplusplus
+}
+#endif
 
 
 #endif  // DJINTERP_TOOLS_DAWK_DLEX_H

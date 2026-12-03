@@ -1,0 +1,289 @@
+/*******************************************************************************
+* djinterp [c][tools]                                          dawk_host_tests.h
+*
+* The suite for dawk's host face, in DTest's C spec form: what a program that
+* runs awk inside itself - awk's djin - uses of the interpreter. The output
+* sink, which takes what print and printf write; text input, read as a file
+* operand is; a variable given as it stands; and the awk frame, dframe.h,
+* whose rows give a run FS, OFS, RS and ORS.
+*   The frame is static, as a djin's is, so each of its tests leaves it as it
+* found it: unbound, a root, in no registry.
+*
+*
+* path:      /tests/djinterp/tools/dawk/host/dawk_host_tests.h
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
+*                                                            revised: 2026.12.02
+*******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  FIXTURES
+    --------
+    1.  d_tests_dawk_sink
+    2.  d_tests_dawk_run
+2.  TESTS
+    -----
+    1.  Output
+    2.  Input
+    3.  Variables
+    4.  The frame
+3.  SPEC
+    ----
+    1.  The provider
+*/
+
+#ifndef DJINTERP_TESTS_TOOLS_DAWK_HOST_TESTS_H
+#define DJINTERP_TESTS_TOOLS_DAWK_HOST_TESTS_H 1
+
+// std
+#include <stdbool.h>  // bool
+#include <stddef.h>   // size_t
+// djinterp
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
+// tested
+#include "../../../../../inc/djinterp/tools/dawk/dframe.h"   // d_awk_frame
+#include "../../../../../inc/djinterp/tools/dawk/dinterp.h"  // d_awk_interp_*
+
+
+D_EXTERN_C_BEGIN
+
+
+//==============================================================================
+// 1.  FIXTURES
+//==============================================================================
+
+// 1.1
+// d_tests_dawk_sink
+//   struct: a sink that keeps what it is given, counts writes and flushes,
+// and refuses as a test asks.
+struct d_tests_dawk_sink
+{
+    char     bytes[2048];
+    size_t   length;
+    unsigned writes;
+    unsigned flushes;
+    unsigned refuse_from;  // the first write refused, from 1; 0 for none
+    bool     flush_fails;
+    bool     overflowed;
+};
+
+// the sink's write and flush, its user a struct d_tests_dawk_sink
+bool d_tests_dawk_sink_write(void*       _user,
+                             const char* _text,
+                             size_t      _length);
+bool d_tests_dawk_sink_flush(void* _user);
+
+// 1.2
+// d_tests_dawk_run
+//   struct: a program, its run, and the sink the run writes to.
+struct d_tests_dawk_run
+{
+    struct dj_awk_program*   program;
+    struct dj_awk_interp*    interp;
+    struct d_tests_dawk_sink out;
+};
+
+// parses _source and makes its run, writing to the run's own sink
+bool d_tests_dawk_open(struct d_tests_dawk_run* _run,
+                       const char*              _source);
+// frees what d_tests_dawk_open made
+void d_tests_dawk_close(struct d_tests_dawk_run* _run);
+// whether the sink holds exactly _expected
+bool d_tests_dawk_wrote(const struct d_tests_dawk_run* _run,
+                        const char*                    _expected);
+// whether the run's error names _part
+bool d_tests_dawk_error_has(const struct d_tests_dawk_run* _run,
+                            const char*                    _part);
+
+
+//==============================================================================
+// 2.  TESTS
+//==============================================================================
+
+// 2.1    Output
+//------------------------------------------------------------------------------
+bool d_tests_dawk_output_print(void);
+bool d_tests_dawk_output_unredirected(void);
+bool d_tests_dawk_output_redirected(void);
+bool d_tests_dawk_output_flush(void);
+bool d_tests_dawk_output_refused(void);
+bool d_tests_dawk_output_flush_fails(void);
+bool d_tests_dawk_output_reset(void);
+
+// 2.2    Input
+//------------------------------------------------------------------------------
+bool d_tests_dawk_input_texts(void);
+bool d_tests_dawk_input_rs(void);
+bool d_tests_dawk_input_argv(void);
+bool d_tests_dawk_input_operands(void);
+bool d_tests_dawk_input_getline(void);
+bool d_tests_dawk_input_refused(void);
+
+// 2.3    Variables
+//------------------------------------------------------------------------------
+bool d_tests_dawk_variable_as_given(void);
+bool d_tests_dawk_variable_numeric(void);
+bool d_tests_dawk_variable_refused(void);
+
+// 2.4    The frame
+//------------------------------------------------------------------------------
+bool d_tests_dawk_frame_declared(void);
+bool d_tests_dawk_frame_defaults(void);
+bool d_tests_dawk_frame_bound(void);
+bool d_tests_dawk_frame_as_given(void);
+bool d_tests_dawk_frame_once(void);
+bool d_tests_dawk_frame_child(void);
+bool d_tests_dawk_frame_registry(void);
+bool d_tests_dawk_frame_refused(void);
+
+
+//==============================================================================
+// 3.  SPEC
+//==============================================================================
+
+// 3.1    The provider
+//------------------------------------------------------------------------------
+#ifdef DTEST_SPEC_MODE
+
+// d_tests_dawk_output_rows
+//   constant: the output block's rows.
+static const struct dj_test_case_spec d_tests_dawk_output_rows[] =
+{
+    D_TEST_CASE(d_tests_dawk_output_print,
+                "print and printf write to the sink, OFS and ORS with them"),
+    D_TEST_CASE(d_tests_dawk_output_unredirected,
+                "a rule with no action, and a redirection to /dev/stdout, "
+                "write to the sink"),
+    D_TEST_CASE(d_tests_dawk_output_redirected,
+                "a redirection to a file goes to the file, not the sink"),
+    D_TEST_CASE(d_tests_dawk_output_flush,
+                "fflush() and fflush(\"/dev/stdout\") flush the sink, and "
+                "so does the run's end; /dev/stderr's does not"),
+    D_TEST_CASE(d_tests_dawk_output_refused,
+                "a write the sink refuses stops the run as an error, which "
+                "names the sink"),
+    D_TEST_CASE(d_tests_dawk_output_flush_fails,
+                "a flush that fails is fflush()'s -1, and an error at the "
+                "run's end"),
+    D_TEST_CASE(d_tests_dawk_output_reset,
+                "no sink gives standard output back; a sink with no write "
+                "is refused, the sink in place kept")
+};
+
+// d_tests_dawk_input_rows
+//   constant: the input block's rows.
+static const struct dj_test_case_spec d_tests_dawk_input_rows[] =
+{
+    D_TEST_CASE(d_tests_dawk_input_texts,
+                "texts read in turn, each its FILENAME, FNR counting within "
+                "it and NR across"),
+    D_TEST_CASE(d_tests_dawk_input_rs,
+                "a text split by RS as a file is: a character, paragraphs, "
+                "a last record with no separator, an empty text"),
+    D_TEST_CASE(d_tests_dawk_input_argv,
+                "a text is an ARGV entry: deleted in BEGIN, it is not read; "
+                "named like an assignment, it is still a text"),
+    D_TEST_CASE(d_tests_dawk_input_operands,
+                "texts among assignment operands and files, in order"),
+    D_TEST_CASE(d_tests_dawk_input_getline,
+                "getline and nextfile on the main input read texts"),
+    D_TEST_CASE(d_tests_dawk_input_refused,
+                "no name, an empty one, or no bytes for a length, is "
+                "refused, ARGC as it was")
+};
+
+// d_tests_dawk_variable_rows
+//   constant: the variables block's rows.
+static const struct dj_test_case_spec d_tests_dawk_variable_rows[] =
+{
+    D_TEST_CASE(d_tests_dawk_variable_as_given,
+                "a value given as it stands, escapes and NUL bytes kept, "
+                "where an assignment decodes"),
+    D_TEST_CASE(d_tests_dawk_variable_numeric,
+                "a value shaped like a number compares as one, as input "
+                "does"),
+    D_TEST_CASE(d_tests_dawk_variable_refused,
+                "what is not a name, whole, is refused")
+};
+
+// d_tests_dawk_frame_rows
+//   constant: the frame block's rows.
+static const struct dj_test_case_spec d_tests_dawk_frame_rows[] =
+{
+    D_TEST_CASE(d_tests_dawk_frame_declared,
+                "the frame awk: fs, ofs, rs and ors, text, awk's defaults, "
+                "no knob"),
+    D_TEST_CASE(d_tests_dawk_frame_defaults,
+                "an unbound frame gives a run awk's own separators"),
+    D_TEST_CASE(d_tests_dawk_frame_bound,
+                "bound rows split, join and end a run's records"),
+    D_TEST_CASE(d_tests_dawk_frame_as_given,
+                "a row's text reaches the run with no escape decoded"),
+    D_TEST_CASE(d_tests_dawk_frame_once,
+                "a row changed after the run is given its values, and a "
+                "program's FS, change nothing in the other"),
+    D_TEST_CASE(d_tests_dawk_frame_child,
+                "a frame under awk gives its own bindings, awk's left as "
+                "they were"),
+    D_TEST_CASE(d_tests_dawk_frame_registry,
+                "registered, the rows are set by full name, awk.fs"),
+    D_TEST_CASE(d_tests_dawk_frame_refused,
+                "no run, a frame not under awk, or a scope it lacks, is "
+                "refused")
+};
+
+// d_tests_dawk_host_blocks
+//   constant: the module's blocks.
+static const struct dj_test_block_spec d_tests_dawk_host_blocks[] =
+{
+    { "output",
+      "the sink: what print and printf write",
+      d_tests_dawk_output_rows,
+      sizeof(d_tests_dawk_output_rows) /
+          sizeof(d_tests_dawk_output_rows[0]) },
+    { "input",
+      "texts, read as file operands are",
+      d_tests_dawk_input_rows,
+      sizeof(d_tests_dawk_input_rows) /
+          sizeof(d_tests_dawk_input_rows[0]) },
+    { "variables",
+      "d_awk_interp_set_variable",
+      d_tests_dawk_variable_rows,
+      sizeof(d_tests_dawk_variable_rows) /
+          sizeof(d_tests_dawk_variable_rows[0]) },
+    { "frame",
+      "the awk frame, and d_awk_frame_apply",
+      d_tests_dawk_frame_rows,
+      sizeof(d_tests_dawk_frame_rows) /
+          sizeof(d_tests_dawk_frame_rows[0]) }
+};
+
+// d_tests_dawk_host_module
+//   constant: the module spec.
+static const struct dj_test_module_spec d_tests_dawk_host_module =
+{
+    "dawk_host",
+    "tools/dawk: the face a host runs awk through",
+    d_tests_dawk_host_blocks,
+    sizeof(d_tests_dawk_host_blocks) /
+        sizeof(d_tests_dawk_host_blocks[0])
+};
+
+// d_tests_dawk_host_spec
+//   function: the suite's provider.
+D_STATIC_INLINE
+const struct dj_test_module_spec*
+d_tests_dawk_host_spec(void)
+{
+    return &d_tests_dawk_host_module;
+}
+
+#endif  // DTEST_SPEC_MODE
+
+
+D_EXTERN_C_END
+
+
+#endif  // DJINTERP_TESTS_TOOLS_DAWK_HOST_TESTS_H

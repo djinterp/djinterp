@@ -10,12 +10,16 @@
 *     Evaluation writes into a caller-supplied cell rather than returning one,
 * so ownership never leaves the caller. Temporaries come from a free list to
 * keep the allocator out of the inner loop.
+*     Input and output have each a second road, for a host: a text read where
+* a file would be, and a sink where standard output would be. Each meets the
+* first at one place, d_internal_read_byte and d_internal_put, so that a text
+* splits and a sink receives exactly as a file and standard output would.
 *
 *
 * path:      /src/djinterp/tools/dawk/dinterp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dinterp.h"  // corresponding header
 #include "../../../../inc/djinterp/tools/dawk/dhost.h"    // dj_awk_host_function
@@ -101,6 +105,18 @@ struct dj_internal_stream
     bool                           eof;
 };
 
+// 1.3.3
+// dj_internal_text
+//   struct: a text a host handed in as input.  `argv` is the ARGV entry it
+//   was given, which must still hold `name` when the walk reaches it.
+struct dj_internal_text
+{
+    char*       name;
+    const char* bytes;
+    size_t      length;
+    size_t      argv;
+};
+
 // 1.4    Interpreter
 //------------------------------------------------------------------------------
 // 1.4.1
@@ -151,6 +167,17 @@ struct dj_awk_interp
 
     // host record source; NULL keeps POSIX RS splitting
     struct dj_awk_source*  source;
+
+    // texts handed in as operands, and the one the main input is reading:
+    // `text` is NULL while a stream, or nothing, is current
+    struct dj_internal_text*       texts;
+    size_t                         text_count;
+    size_t                         text_capacity;
+    const struct dj_internal_text* text;
+    size_t                         text_at;
+
+    // where unredirected output goes; a NULL write is standard output
+    struct dj_awk_sink    output;
 
     // host functions, each with the user pointer its extension gave
     struct dj_internal_host* hosts;
@@ -4226,6 +4253,78 @@ int d_internal_stream_close(
 
 
 /*
+d_internal_put
+  Writes bytes to an output: to a file or a command as it stands, and to
+standard output through the host's sink when one is set.  Every byte print and
+printf write passes here, so a sink receives exactly what standard output
+would have.
+
+Parameter(s):
+  _in:     the interpreter.
+  _file:   the output; stdout is the main output, the sink's when one is set.
+  _bytes:  the bytes.
+  _length: how many there are.
+Return:
+  A boolean value corresponding to either:
+  - true, if the bytes were written or handed over, or
+  - false, if the sink refused them, a runtime error.
+*/
+static
+bool d_internal_put(
+    struct dj_awk_interp* _in,
+    FILE*                 _file,
+    const char*           _bytes,
+    size_t                _length
+)
+{
+    // nothing written is nothing to hand over
+    if (_length == 0)
+    {
+        return true;
+    }
+
+    // the main output goes to the sink when a host set one
+    if ( (_file == stdout) &&
+         (_in->output.write) )
+    {
+        return (_in->output.write(_in->output.user, _bytes, _length))
+             ? true
+             : d_internal_fail(_in, "output refused by the host's sink");
+    }
+
+    (void)fwrite(_bytes, 1u, _length, _file);
+
+    return true;
+}
+
+
+/*
+d_internal_flush_main
+  Flushes the main output: standard output, or the host's sink, which may
+have no flush and then holds nothing to deliver.
+
+Parameter(s):
+  _in: the interpreter.
+Return:
+  0 when the output was flushed, or -1 when it could not be.
+*/
+static
+int d_internal_flush_main(
+    struct dj_awk_interp* _in
+)
+{
+    // a sink delivers what it holds, when it holds anything
+    if (_in->output.write)
+    {
+        return ( (!_in->output.flush) ||
+                 (_in->output.flush(_in->output.user)) ) ? 0 : -1;
+    }
+
+    return (fflush(stdout) == 0) ? 0 : -1;
+}
+
+
+/*
 d_internal_stream_flush
   Flushes the output open under a name, or, for no name, standard output,
 standard error and every output open, as POSIX's fflush has it.
@@ -4249,17 +4348,18 @@ int d_internal_stream_flush(
     // with no name, the standard streams first
     if (!_name)
     {
-        status = ( (fflush(stdout) == 0) &&
+        status = ( (d_internal_flush_main(_in) == 0) &&
                    (fflush(stderr) == 0) ) ? 0 : -1;
     }
-    else if ( (strcmp(_name, "/dev/stdout") == 0) ||
-              (strcmp(_name, "/dev/stderr") == 0) )
+    else if (strcmp(_name, "/dev/stdout") == 0)
     {
-        FILE* const standard = (strcmp(_name, "/dev/stdout") == 0) ? stdout
-                                                                   : stderr;
-
         found  = true;
-        status = (fflush(standard) == 0) ? 0 : -1;
+        status = d_internal_flush_main(_in);
+    }
+    else if (strcmp(_name, "/dev/stderr") == 0)
+    {
+        found  = true;
+        status = (fflush(stderr) == 0) ? 0 : -1;
     }
 
     // each output stream, of the name or of any
@@ -4353,7 +4453,7 @@ bool d_internal_output(
             size_t            length = 0;
             const char* const bytes  = d_awk_value_text(text, NULL, &length);
 
-            (void)fwrite(bytes, 1u, length, sink);
+            ok = d_internal_put(_in, sink, bytes, length);
         }
 
         d_internal_release(_in, text);
@@ -4373,10 +4473,11 @@ bool d_internal_output(
             return false;
         }
 
-        (void)fwrite(_in->record, 1u, _in->record_length, sink);
-        (void)fputs(ors, sink);
-
-        return true;
+        return ( (d_internal_put(_in,
+                                 sink,
+                                 _in->record,
+                                 _in->record_length)) &&
+                 (d_internal_put(_in, sink, ors, strlen(ors))) );
     }
 
     // OFMT rather than CONVFMT governs a number printed by print
@@ -4394,21 +4495,23 @@ bool d_internal_output(
         }
 
         // the separator joins arguments rather than leading them
-        if (at > 0)
-        {
-            (void)fputs(ofs, sink);
-        }
+        bool written = ( (at == 0) ||
+                         (d_internal_put(_in, sink, ofs, strlen(ofs))) );
 
         size_t            length = 0;
         const char* const text   = d_awk_value_text(cell, ofmt, &length);
 
-        (void)fwrite(text, 1u, length, sink);
+        written = (written) && (d_internal_put(_in, sink, text, length));
         d_internal_release(_in, cell);
+
+        // a write the sink refused ends the statement
+        if (!written)
+        {
+            return false;
+        }
     }
 
-    (void)fputs(ors, sink);
-
-    return true;
+    return d_internal_put(_in, sink, ors, strlen(ors));
 }
 
 
@@ -4705,6 +4808,7 @@ bool d_internal_exec(
 
             _in->stream       = NULL;
             _in->stream_owned = false;
+            _in->text         = NULL;
             _in->flow         = D_INTERNAL_FLOW_NEXT;
 
             return true;
@@ -4828,6 +4932,116 @@ bool d_internal_exec(
 
 
 /*
+d_internal_text_of
+  Finds the text a host handed in as an ARGV entry, when the entry still
+holds the name the text was given.
+
+Parameter(s):
+  _in:     the interpreter.
+  _index:  the entry's index in ARGV.
+  _name:   what the entry holds.
+  _length: its length.
+Return:
+  The text, or NULL when the entry is no text's.
+*/
+static
+const struct dj_internal_text* d_internal_text_of(
+    const struct dj_awk_interp* _in,
+    size_t                      _index,
+    const char*                 _name,
+    size_t                      _length
+)
+{
+    for (size_t at = 0; at < _in->text_count; ++at)
+    {
+        const struct dj_internal_text* const text = &_in->texts[at];
+
+        // the entry must be the one the text was given, and unchanged
+        if ( (text->argv == _index)                      &&
+             (strlen(text->name) == _length)             &&
+             (memcmp(text->name, _name, _length) == 0) )
+        {
+            return text;
+        }
+    }
+
+    return NULL;
+}
+
+
+/*
+d_internal_read_byte
+  Reads the next byte of an input: a stream's, or, for no stream, that of the
+text the main input is reading.
+
+Parameter(s):
+  _in:     the interpreter.
+  _stream: the stream, or NULL for the current text.
+Return:
+  The byte, as an unsigned char, or EOF at the end.
+*/
+static
+int d_internal_read_byte(
+    struct dj_awk_interp* _in,
+    FILE*                 _stream
+)
+{
+    // a stream reads as C reads one
+    if (_stream)
+    {
+        return fgetc(_stream);
+    }
+
+    // a text ends where its bytes do
+    if ( (!_in->text) ||
+         (_in->text_at >= _in->text->length) )
+    {
+        return EOF;
+    }
+
+    return (unsigned char)_in->text->bytes[_in->text_at++];
+}
+
+
+/*
+d_internal_unread_byte
+  Gives back the byte d_internal_read_byte last read, so the next read
+yields it again.
+
+Parameter(s):
+  _in:     the interpreter.
+  _stream: the stream, or NULL for the current text.
+  _byte:   the byte, or EOF, which gives nothing back.
+Return:
+  None.
+*/
+static
+void d_internal_unread_byte(
+    struct dj_awk_interp* _in,
+    FILE*                 _stream,
+    int                   _byte
+)
+{
+    // the end of an input is not a byte
+    if (_byte == EOF)
+    {
+        return;
+    }
+
+    if (_stream)
+    {
+        (void)ungetc(_byte, _stream);
+    }
+    else
+    {
+        _in->text_at--;
+    }
+
+    return;
+}
+
+
+/*
 d_internal_next_stream
   Opens the next input named by ARGV, applying any assignment operands.
 NOTE:
@@ -4856,6 +5070,8 @@ bool d_internal_next_stream(
 
     _in->stream       = NULL;
     _in->stream_owned = false;
+    _in->text         = NULL;
+    _in->text_at      = 0;
 
     struct dj_awk_array* const argv = d_internal_array(_in, "ARGV");
     const double              argc = d_awk_value_number(
@@ -4863,8 +5079,9 @@ bool d_internal_next_stream(
 
     while ((argv) && ((double)_in->argv_at < argc))
     {
-        char   key[32];
-        const int written = snprintf(key, sizeof(key), "%zu", _in->argv_at++);
+        const size_t index = _in->argv_at++;
+        char         key[32];
+        const int    written = snprintf(key, sizeof(key), "%zu", index);
 
         struct dj_awk_value* const slot = d_awk_array_find(argv,
                                                           key,
@@ -4882,6 +5099,22 @@ bool d_internal_next_stream(
         if (length == 0)
         {
             continue;
+        }
+
+        // a text a host handed in is read where its entry stands, before the
+        // entry could be taken for an assignment
+        _in->text = d_internal_text_of(_in, index, text, length);
+
+        if (_in->text)
+        {
+            _in->opened_any = true;
+
+            (void)d_awk_value_set_input(d_internal_cell(_in, "FILENAME"),
+                                        text,
+                                        length);
+            d_awk_value_set_number(d_internal_cell(_in, "FNR"), 0.0);
+
+            return true;
         }
 
         // an assignment operand takes effect here rather than opening a file
@@ -4927,7 +5160,8 @@ d_internal_read_one
 
 Parameter(s):
   _in:         the interpreter, which owns the shared read buffer.
-  _stream:     the stream to read.
+  _stream:     the stream to read, or NULL for the text the main input is
+               reading.
   _out_length: receives the record length.
 Return:
   A boolean value corresponding to either:
@@ -4953,19 +5187,16 @@ bool d_internal_read_one(
     // paragraph mode skips the blank lines before a record
     if (paragraph)
     {
-        while ((byte = fgetc(_stream)) == '\n')
+        while ((byte = d_internal_read_byte(_in, _stream)) == '\n')
         {
             continue;
         }
 
         // a stream holding only blank lines yields no record
-        if (byte != EOF)
-        {
-            (void)ungetc(byte, _stream);
-        }
+        d_internal_unread_byte(_in, _stream, byte);
     }
 
-    while ((byte = fgetc(_stream)) != EOF)
+    while ((byte = d_internal_read_byte(_in, _stream)) != EOF)
     {
         any = true;
 
@@ -5131,8 +5362,10 @@ bool d_internal_next_main_record(
 {
     while (true)
     {
-        // open the next operand when no stream is current
-        if ((!_in->stream) && (!d_internal_next_stream(_in)))
+        // open the next operand when no stream or text is current
+        if ( (!_in->stream)                  &&
+             (!_in->text)                    &&
+             (!d_internal_next_stream(_in)) )
         {
             return false;
         }
@@ -5157,6 +5390,7 @@ bool d_internal_next_main_record(
 
         _in->stream       = NULL;
         _in->stream_owned = false;
+        _in->text         = NULL;
     }
 }
 
@@ -5368,8 +5602,17 @@ bool d_internal_run_rules(
                 return false;
             }
 
-            (void)fwrite(_in->record, 1u, _in->record_length, stdout);
-            (void)fputs(d_internal_special(_in, "ORS", "\n"), stdout);
+            const char* const ors = d_internal_special(_in, "ORS", "\n");
+
+            // abandon the record when the sink refused it
+            if ( (!d_internal_put(_in,
+                                  stdout,
+                                  _in->record,
+                                  _in->record_length)) ||
+                 (!d_internal_put(_in, stdout, ors, strlen(ors))) )
+            {
+                return false;
+            }
 
             continue;
         }
@@ -5526,6 +5769,14 @@ void d_awk_interp_free(
             free(_interp->inputs[at]);
         }
 
+        // a text's bytes are the host's; only its name is ours
+        for (size_t at = 0; at < _interp->text_count; ++at)
+        {
+            free(_interp->texts[at].name);
+        }
+
+        free(_interp->texts);
+
         // a stream the program left open is closed at teardown
         while (_interp->stream_count > 0)
         {
@@ -5657,6 +5908,48 @@ bool d_awk_interp_assign(
 
 
 /*
+d_awk_interp_set_variable
+  The name is checked as d_awk_interp_assign checks one, but whole: every byte
+of it must stand in a name, since nothing follows it.  The value is not
+decoded; it passes the numeric string test as it stands.
+*/
+bool d_awk_interp_set_variable(
+    struct dj_awk_interp* _interp,
+    const char*           _name,
+    const char*           _value,
+    size_t                _length
+)
+{
+    // parameter validation first
+    if ( (!_interp) ||
+         (!_name)   ||
+         ( (!_value) && (_length > 0) ) )
+    {
+        return false;
+    }
+
+    size_t name_length = 0;
+
+    while (d_internal_is_name_byte(_name[name_length], (name_length == 0)))
+    {
+        name_length++;
+    }
+
+    // a name is name bytes to its end, and at least one
+    if ( (name_length == 0) ||
+         (_name[name_length] != '\0') )
+    {
+        return false;
+    }
+
+    struct dj_awk_value* const cell = d_internal_cell(_interp, _name);
+
+    return (cell) &&
+           (d_awk_value_set_input(cell, (_value) ? _value : "", _length));
+}
+
+
+/*
 d_awk_interp_add_input
   Appends a file operand to the input list.
 
@@ -5711,6 +6004,114 @@ bool d_awk_interp_add_input(
     }
 
     d_awk_value_set_number(argc, d_awk_value_number(argc) + 1.0);
+
+    return true;
+}
+
+
+/*
+d_awk_interp_add_text
+  The text's entry is an ordinary ARGV operand holding its name, so a program
+sees it as it sees a file; the table beside ARGV is what makes it a text when
+the walk reaches it.  The table grows before the entry is added, so a failure
+of either leaves neither.
+*/
+bool d_awk_interp_add_text(
+    struct dj_awk_interp* _interp,
+    const char*           _name,
+    const char*           _text,
+    size_t                _length
+)
+{
+    // parameter validation first
+    if ( (!_interp)            ||
+         (!_name)              ||
+         (_name[0] == '\0')    ||
+         ( (!_text) && (_length > 0) ) )
+    {
+        return false;
+    }
+
+    // grow the table when it is full
+    if (_interp->text_count == _interp->text_capacity)
+    {
+        const size_t capacity = (_interp->text_capacity == 0)
+                              ? 4u
+                              : (_interp->text_capacity * 2u);
+
+        struct dj_internal_text* const grown =
+            realloc(_interp->texts, capacity * sizeof(*grown));
+
+        // report the failure with nothing added
+        if (!grown)
+        {
+            return false;
+        }
+
+        _interp->texts         = grown;
+        _interp->text_capacity = capacity;
+    }
+
+    const size_t size = strlen(_name) + 1u;
+    char* const  name = malloc(size);
+
+    // report the failure with nothing added
+    if (!name)
+    {
+        return false;
+    }
+
+    memcpy(name, _name, size);
+
+    // the entry is ARGV's next, which ARGC counts once it is added
+    if (!d_awk_interp_add_input(_interp, _name))
+    {
+        free(name);
+        return false;
+    }
+
+    const double             argc = d_awk_value_number(
+                                        d_internal_cell(_interp, "ARGC"));
+    struct dj_internal_text* const text =
+        &_interp->texts[_interp->text_count++];
+
+    text->name   = name;
+    text->bytes  = (_text) ? _text : "";
+    text->length = _length;
+    text->argv   = (size_t)argc - 1u;
+
+    return true;
+}
+
+
+/*
+d_awk_interp_set_output
+  The sink is copied, so the caller's descriptor need not outlive the call;
+its user pointer must outlive the run.
+*/
+bool d_awk_interp_set_output(
+    struct dj_awk_interp*     _interp,
+    const struct dj_awk_sink* _sink
+)
+{
+    // parameter validation first
+    if ( (!_interp) ||
+         ( (_sink) && (!_sink->write) ) )
+    {
+        return false;
+    }
+
+    // no sink gives standard output back
+    if (!_sink)
+    {
+        _interp->output.user  = NULL;
+        _interp->output.write = NULL;
+        _interp->output.flush = NULL;
+
+        return true;
+    }
+
+    _interp->output = *_sink;
 
     return true;
 }
@@ -6059,11 +6460,18 @@ int d_awk_interp_run(
 
     // output that could not be written is an error, whatever the program
     // asked to exit with: a status of 0 would tell a pipeline it succeeded
-    if ( ( (fflush(stdout) != 0) ||
-           (ferror(stdout)) )                        &&
+    const bool sunk      = (_interp->output.write != NULL);
+    const bool unwritten = (sunk)
+                         ? (d_internal_flush_main(_interp) != 0)
+                         : ( (fflush(stdout) != 0) ||
+                             (ferror(stdout)) );
+
+    if ( (unwritten) &&
          (_interp->flow != D_INTERNAL_FLOW_ERROR) )
     {
-        (void)d_internal_fail(_interp, "write error on standard output");
+        (void)d_internal_fail(_interp,
+                              (sunk) ? "the host's sink could not flush"
+                                     : "write error on standard output");
     }
 
     // a runtime error reports a status of its own

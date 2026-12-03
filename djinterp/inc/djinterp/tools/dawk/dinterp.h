@@ -8,12 +8,46 @@
 *     Values are owned by their container and copied on assignment, which is
 * what awk's scalar semantics already are. Arrays pass by reference, and only
 * through function parameters.
+*     A host that runs awk inside a program of its own - a djin - can keep the
+* run off the process's own streams: d_awk_interp_add_text hands it input as
+* text, read as a file operand is, and d_awk_interp_set_output takes what
+* print and printf write, through a sink.
+*
+* HOW TO USE
+* ----------
+*     struct dj_awk_program* program = d_awk_parse(source, length, "prog");
+*     struct dj_awk_interp*  run     = d_awk_interp_new(program);
+*     int                    status  = 2;
+*
+*     if ( (run) &&
+*          (d_awk_interp_assign(run, "FS=:")) &&
+*          (d_awk_interp_add_input(run, "/etc/passwd")) )
+*     {
+*         status = d_awk_interp_run(run);  // 2 and d_awk_interp_error on error
+*     }
+*
+*     d_awk_interp_free(run);
+*     d_awk_program_free(program);
+* A host adds texts with d_awk_interp_add_text in place of files, and takes
+* the output with d_awk_interp_set_output, before the run.
+*
+* OPTIONS
+* -------
+*   None at run time: a run's settings are awk's variables, which -v and the
+* operands assign. A djin's come from its frame (dframe.h).
+*
+* CONFIGURATION
+* -------------
+*   D_AWK_STRICT_POSIX, defined, refuses what POSIX does not have: a record
+* source (d_awk_interp_set_source) and host functions
+* (d_awk_interp_add_functions). The sink and text input change nothing in
+* the language, so it allows them.
 *
 *
 * path:      /inc/djinterp/tools/dawk/dinterp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 /*
@@ -21,7 +55,12 @@ TABLE OF CONTENTS
 =================
 1.  TYPES
     -----
-    1.  dj_awk_interp
+    1.  Interpreter
+         1.  dj_awk_interp
+    2.  Output
+         1.  dj_awk_fn_write
+         2.  dj_awk_fn_flush
+         3.  dj_awk_sink
 2.  OPERATIONS
     ----------
     1.  Lifecycle
@@ -38,6 +77,10 @@ TABLE OF CONTENTS
 #include <stddef.h>    // size_t
 // djinterp
 #include "./dparse.h"  // dj_awk_program
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 
 //==============================================================================
@@ -72,6 +115,34 @@ struct dj_awk_interp;
 
 struct dj_awk_source;
 struct dj_awk_host_function;
+
+// 1.2    Output
+//------------------------------------------------------------------------------
+// 1.2.1
+// dj_awk_fn_write
+//   type: takes bytes print or printf wrote, never none. Returns false to
+// refuse them, which stops the run as an output error.
+typedef bool
+(*dj_awk_fn_write)(void*       _user,
+                   const char* _text,
+                   size_t      _length);
+
+// 1.2.2
+// dj_awk_fn_flush
+//   type: delivers what the sink holds, as fflush() asks and as the run ends.
+// Returns false when it could not, which fflush() reports as -1.
+typedef bool
+(*dj_awk_fn_flush)(void* _user);
+
+// 1.2.3
+// dj_awk_sink
+//   struct: where print and printf write when they name no file or command.
+struct dj_awk_sink
+{
+    void*           user;   // handed to both
+    dj_awk_fn_write write;  // takes each print's and printf's bytes
+    dj_awk_fn_flush flush;  // fflush()'s; may be NULL
+};
 
 
 //==============================================================================
@@ -109,9 +180,75 @@ bool d_awk_interp_assign(
     struct dj_awk_interp* _interp,
     const char*           _text
 );
+/**
+ * @brief Assigns a global variable a value as it is given: no escape is
+ *        decoded, where d_awk_interp_assign decodes them.
+ *
+ * @note The value is input-derived text, as an assignment's is, so it obeys
+ *       the numeric string rule: "10" compares as a number.
+ *
+ * @param[in,out] _interp  the interpreter.
+ * @param[in]     _name    a name, as d_awk_interp_assign takes one.
+ * @param[in]     _value   the value's bytes; may hold a NUL.
+ * @param[in]     _length  how many there are.
+ * @return `true` if the variable was assigned; `false` if `_name` is not a
+ *         name, `_value` is NULL with a length, or memory ran out.
+ */
+bool d_awk_interp_set_variable(
+    struct dj_awk_interp* _interp,
+    const char*           _name,
+    const char*           _value,
+    size_t                _length
+);
 bool d_awk_interp_add_input(
     struct dj_awk_interp* _interp,
     const char*           _path
+);
+/**
+ * @brief Adds a text to the input, read as a file operand is.
+ *
+ * @note The text takes its turn among the operands d_awk_interp_add_input
+ *       adds, as the next ARGV entry, which holds `_name`; it is read there,
+ *       split by RS as a file is, with FILENAME `_name` and FNR counting
+ *       within it. A program that deletes or changes that entry before it is
+ *       reached deletes or changes the operand, as for a file. getline reads
+ *       it only as the main input: `getline < name` opens a file.
+ * @note A record source (d_awk_interp_set_source) replaces the main input,
+ *       texts included.
+ *
+ * @param[in,out] _interp  the interpreter.
+ * @param[in]     _name    its name, not empty; copied.
+ * @param[in]     _text    its bytes, borrowed: they must stay valid until the
+ *                         run ends; may be NULL when `_length` is 0.
+ * @param[in]     _length  how many there are.
+ * @return `true` if the text was added; `false` if a name or the text is
+ *         missing, or memory ran out, with nothing added.
+ */
+bool d_awk_interp_add_text(
+    struct dj_awk_interp* _interp,
+    const char*           _name,
+    const char*           _text,
+    size_t                _length
+);
+/**
+ * @brief Sends what print and printf write to a sink, in place of standard
+ *        output.
+ *
+ * @note To the sink go: print and printf with no redirection, and with one
+ *       to "/dev/stdout"; and the action of a rule that has none. fflush()
+ *       and fflush("/dev/stdout") call its flush, and so does the run's end,
+ *       as it flushes standard output. A redirection to a file, to a command
+ *       or to "/dev/stderr" goes where it says.
+ * @note It changes nothing in the language, so D_AWK_STRICT_POSIX allows it.
+ *
+ * @param[in,out] _interp  the interpreter.
+ * @param[in]     _sink    the sink, copied; NULL gives standard output back.
+ * @return `true` if the sink was set; `false` for no interpreter, or a sink
+ *         with no write.
+ */
+bool d_awk_interp_set_output(
+    struct dj_awk_interp*     _interp,
+    const struct dj_awk_sink* _sink
 );
 bool d_awk_interp_set_environ(
     struct dj_awk_interp* _interp,
@@ -161,6 +298,11 @@ int d_awk_interp_run(
 const char* d_awk_interp_error(
     const struct dj_awk_interp* _interp
 );
+
+
+#ifdef __cplusplus
+}
+#endif
 
 
 #endif  // DJINTERP_TOOLS_DAWK_DINTERP_H

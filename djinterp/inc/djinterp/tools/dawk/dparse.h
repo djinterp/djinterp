@@ -11,7 +11,7 @@
 * path:      /inc/djinterp/tools/dawk/dparse.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.09.19
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 /*
@@ -41,6 +41,10 @@ TABLE OF CONTENTS
 #include <stddef.h>   // size_t
 // djinterp
 #include "./dlex.h"   // dj_awk_token_kind, used as the operator tag
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 
 //==============================================================================
@@ -189,6 +193,11 @@ void d_awk_program_free(
 // 2.2    Diagnostics
 //------------------------------------------------------------------------------
 const char* d_awk_parse_error(void);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 
 #endif  // DJINTERP_TOOLS_DAWK_DPARSE_H
