@@ -20,8 +20,10 @@
 #     add_subdirectory(<this directory> <binary directory>)
 #
 #   DTest's C face is the framework's library, djinterp_c_test, where the
-# enclosing project defines it; standing alone, the leaf compiles its one
-# source, test_suite.c, at each level itself.
+# enclosing project defines it; standing alone, the leaf compiles its
+# source, test_suite.c, at each level itself, with the stream DTest writes
+# its report to (ostream.c, ostream_format.c) and the memory source that
+# stream's formatter falls back on (mem_source.c, mem_common.c).
 #
 #   cache:  DJINTERP_PARSE_JSON_C_LEVELS  C levels to build the suite at
 #           DJINTERP_PARSE_JSON_STRICT    the ladder's diagnostics, as
@@ -32,7 +34,7 @@
 # path:      /build/cmake/config/testing/djinterp/modules/parse/c/json/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
-#                                                            revised: 2026.12.01
+#                                                            revised: 2026.12.02
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -76,11 +78,17 @@ set(_tests "${_root}/tests/djinterp/modules/parse/c/json")
 file(GLOB _json CONFIGURE_DEPENDS "${_parse}/json/*.c")
 file(GLOB _sections CONFIGURE_DEPENDS "${_tests}/json_tests_*.c")
 # DTest's C face: the framework's library, linked below, where the enclosing
-# project defines it; standing alone, its one source
+# project defines it; standing alone, its source, the stream it writes its
+# report to, and the memory source that stream's formatter falls back on
 if(TARGET djinterp_c_test)
     set(_dtest "")
 else()
-    set(_dtest "${_root}/src/djinterp/modules/test/c/test_suite.c")
+    set(_dtest
+        "${_root}/src/djinterp/modules/test/c/test_suite.c"
+        "${_root}/src/djinterp/c/util/ostream/ostream.c"
+        "${_root}/src/djinterp/c/text/ostream_format.c"
+        "${_root}/src/djinterp/c/memory/mem_source.c"
+        "${_root}/src/djinterp/c/memory/mem_common.c")
 endif()
 
 # the samples, each an array of its bytes and a NUL, and its size; the unit
