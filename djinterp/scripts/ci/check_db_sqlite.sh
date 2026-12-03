@@ -44,7 +44,10 @@
 #   Besides the layer, every suite and harness links dstdlib.c, the
 # environment's portable form, and c/filesys's units, whose streams and
 # removals the suites make their files with: what the build's
-# djinterp_c_runtime and djinterp_c_filesys give the CMake leaves.
+# djinterp_c_runtime and djinterp_c_filesys give the CMake leaves. Each C
+# suite links DTest's C face, test_suite.c, with the units it calls: the
+# stream's four (ostream.c, ostream_format.c, mem_source.c, mem_common.c),
+# timer.c, dtime.c, string_fn.c and dmemory.c, what djinterp_c_test gives.
 #
 #   usage:   scripts/ci/check_db_sqlite.sh [<amalgamation directory> | system |
 #                                   stubs] ...  (no argument: system)
@@ -100,7 +103,19 @@ core=(src/djinterp/modules/db/cpp/database.cpp
       src/djinterp/modules/db/cpp/sqlite/sqlite.cpp)
 suites=tests/djinterp/modules/db/c/sqlite
 leaf=build/cmake/config/testing/djinterp/modules/db/c/sqlite
-dtest=src/djinterp/modules/test/c/test_suite.c
+# DTest's C face and the units it calls: the stream it writes through
+# (ostream, its formatter and the memory sources it rests on), the timer,
+# the time, string and memory forms; dstdlib.c and c/filesys's are in
+# support (the build's test, runtime and filesys libraries)
+dtest=(src/djinterp/modules/test/c/test_suite.c
+       src/djinterp/c/util/ostream/ostream.c
+       src/djinterp/c/text/ostream_format.c
+       src/djinterp/c/memory/mem_source.c
+       src/djinterp/c/memory/mem_common.c
+       src/djinterp/c/util/timer/timer.c
+       src/djinterp/c/dtime.c
+       src/djinterp/c/string_fn.c
+       src/djinterp/c/memory/dmemory.c)
 # besides the layer, what the suites and harnesses call: the environment's
 # portable form, and c/filesys (the build's runtime and filesys libraries)
 support=(src/djinterp/c/dstdlib.c src/djinterp/c/filesys/*.c)
@@ -352,7 +367,7 @@ for sqlite in "$@"; do
                     -D_XOPEN_SOURCE=700 -Iinc -I"$suites" \
                     ${flags[@]+"${flags[@]}"} "${layer[@]}" \
                     "${support[@]}" "${suite[@]}" \
-                    "$dtest" ${library[@]+"${library[@]}"} -o "$binary" \
+                    "${dtest[@]}" ${library[@]+"${library[@]}"} -o "$binary" \
                     > "$log" 2>&1 &&
                run_in_fresh_dir "$binary" "$log" --failures --no-table; then
                 report PASS "$name: $(suite_counts "$log")"
