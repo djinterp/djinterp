@@ -370,6 +370,8 @@ bool test_predicate_traits();
 // behavioral is_predicate trait + C++20 concepts (C++11+)
 bool test_predicate_behavioral();
 
+bool test_parity_c_kernel();
+
 
 // predicate_module_info / predicate_module_run_all
 //   The run_session wiring: module_info carries the module identity and
@@ -443,6 +445,15 @@ predicate_spec()
                       "Tests the behavioral is_predicate trait and the C++20 "
                       "concepts",
                       &test_predicate_behavioral },
+                }
+            },
+            dt::block_spec{
+                "parity",
+                "Parity with the C kernel (c/functional/predicate.h)",
+                {
+                    { "test_parity_c_kernel",
+                      "the same elements get the same answers on both faces",
+                      &test_parity_c_kernel },
                 }
             },
         }

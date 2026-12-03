@@ -366,6 +366,8 @@ bool test_traits();
 
 bool test_factory();
 
+bool test_parity_c_kernel();
+
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. MODULE ENTRY POINTS                                  ///
@@ -499,6 +501,15 @@ pipeline_spec()
                     { "test_factory",
                       "factory",
                       &test_factory },
+                }
+            },
+            dt::block_spec{
+                "parity",
+                "Parity with the C kernel (c/functional/pipeline.h)",
+                {
+                    { "test_parity_c_kernel",
+                      "the same chains give the same elements on both faces",
+                      &test_parity_c_kernel },
                 }
             },
         }

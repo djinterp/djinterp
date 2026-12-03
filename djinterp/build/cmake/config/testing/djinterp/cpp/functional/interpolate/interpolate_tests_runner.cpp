@@ -68,6 +68,7 @@ int main()
     mod.blocks.push_back(tt::builder_block());      // VII.
     mod.blocks.push_back(tt::prepared_block());     // VIII.
     mod.blocks.push_back(tt::concepts_block());     // IX.
+    mod.blocks.push_back(tt::parity_block());       // X.
 
     return dt::run_module(
         mod,

@@ -16,6 +16,11 @@ djinterp_add_test_executable(semigroup_tests
     SOURCES
         "${CMAKE_CURRENT_SOURCE_DIR}/semigroup_tests_runner.cpp"
         ${_sources}
+        # the C kernel, for the parity section
+        "${DJINTERP_SRC_ROOT}/djinterp/c/functional/semigroup.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/c/functional/monoid.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/c/functional/reducer.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/c/functional/producer.c"
     INCLUDES
         "${DJINTERP_INC_ROOT}/djinterp/cpp/functional"
         "${_tests_dir}")

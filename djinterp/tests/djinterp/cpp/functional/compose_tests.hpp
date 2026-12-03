@@ -304,6 +304,8 @@ bool compose_tests_tap();
 bool compose_tests_memoize();
 bool compose_tests_fix();
 
+bool test_parity_c_kernel();
+
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. MODULE WIRING                                        ///
@@ -396,6 +398,15 @@ compose_spec()
                     { "compose_tests_fix",
                       "Exercises compose.hpp Section VII (fix)",
                       &compose_tests_fix },
+                }
+            },
+            dt::block_spec{
+                "parity",
+                "Parity with the C kernel (c/functional/compose.h)",
+                {
+                    { "test_parity_c_kernel",
+                      "the same inputs compose alike on both faces",
+                      &test_parity_c_kernel },
                 }
             },
         }

@@ -355,6 +355,8 @@ bool test_producer_terminals();
 // is_producer_step / is_producer / producer_value_type + concepts
 bool test_producer_traits();
 
+bool test_parity_c_kernel();
+
 
 // producer_module_info / producer_module_run_all
 //   The run_session wiring: module_info carries the module identity and
@@ -420,6 +422,15 @@ producer_spec()
                       "mirror of the compile-time static_asserts above, so "
                       "the harness registry reflects this section)",
                       &test_producer_traits },
+                }
+            },
+            dt::block_spec{
+                "parity",
+                "Parity with the C kernel (c/functional/producer.h)",
+                {
+                    { "test_parity_c_kernel",
+                      "the same producers yield the same values on both faces",
+                      &test_parity_c_kernel },
                 }
             },
         }

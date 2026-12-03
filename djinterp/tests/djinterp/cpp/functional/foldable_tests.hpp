@@ -134,6 +134,7 @@ struct has_traits_value_type<
 ::djinterp::test::block_spec foldable_fold_map_block();
 ::djinterp::test::block_spec foldable_collect_block();
 ::djinterp::test::block_spec foldable_predicate_block();
+::djinterp::test::block_spec foldable_parity_block();
 
 
 NS_END  // testing

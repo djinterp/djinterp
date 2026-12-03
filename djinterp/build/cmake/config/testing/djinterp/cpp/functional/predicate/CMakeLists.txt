@@ -16,6 +16,8 @@ djinterp_add_test_executable(predicate_tests
     SOURCES
         "${CMAKE_CURRENT_SOURCE_DIR}/predicate_tests_runner.cpp"
         ${_sources}
+        # the C kernel, for the parity section
+        "${DJINTERP_SRC_ROOT}/djinterp/c/functional/predicate.c"
     INCLUDES
         "${DJINTERP_INC_ROOT}/djinterp/cpp/functional"
         "${_tests_dir}")

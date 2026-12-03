@@ -1,0 +1,152 @@
+/*******************************************************************************
+* djinterp [cpp][functional]                           producer_tests_parity.cpp
+*
+* Parity tests: the C++ face against the C kernel.
+*   test_parity_c_kernel - one table of producers, built through
+*                           c/functional/producer.h and through producer.hpp's
+*                           factories and adaptors, drained and compared value
+*                           for value. Only the producers both faces have:
+*                           range, iota, repeat_n, from_array (C++'s
+*                           from_container), take_n and drop_n.
+*
+*
+* path:      /tests/djinterp/cpp/functional/producer_tests_parity.cpp
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
+*                                                            revised: 2026.12.03
+*******************************************************************************/
+
+// std
+#include <cstddef>
+#include <vector>
+// djinterp
+#include "./producer_tests.hpp"
+
+extern "C"
+{
+    #include "../../../../inc/djinterp/c/functional/producer.h"  // the C kernel
+}
+
+
+NS_DJINTERP
+NS_TESTING
+
+
+namespace
+{
+
+    // c_drain
+    //   helper: every value a C producer of intmax_t yields, up to a bound
+    // far above any case here.
+    std::vector<intmax_t>
+    c_drain(
+        struct dj_producer& _producer
+    )
+    {
+        intmax_t    buffer[64];
+        std::size_t n = d_producer_collect(&_producer, buffer, 64);
+
+        return std::vector<intmax_t>(buffer, buffer + n);
+    }
+
+    struct producer_parity_range
+    {
+        intmax_t start;
+        intmax_t end;
+        intmax_t step;
+    };
+
+    // ranges: ascending, descending, a step that overshoots, an empty one,
+    // and a step pointed away from the end
+    const producer_parity_range k_producer_ranges[] =
+    {
+        {   0,   5,  1 },
+        {   5,   0, -1 },
+        {   0,  10,  3 },
+        {   3,   3,  1 },
+        {   0,  -7, -2 },
+        {  10,   0,  3 },
+    };
+
+}   // namespace
+
+
+/*
+test_parity_c_kernel
+  Each producer built and drained on both faces.
+  Tests the following:
+  - range: every row (ascending, descending, overshooting, empty, pointed
+    away) yields the same values
+  - iota: the same as range with a step of 1
+  - repeat_n: the value n times, n = 0 included
+  - from_array against from_container: the same elements in order
+  - take_n and drop_n over a range: the same prefix and suffix, past the
+    end included
+*/
+bool test_parity_c_kernel()
+{
+    bool verdict = true;
+
+    for (std::size_t i = 0;
+         i < sizeof(k_producer_ranges) / sizeof(k_producer_ranges[0]);
+         ++i)
+    {
+        const producer_parity_range& r = k_producer_ranges[i];
+        struct dj_producer_range_state st;
+        struct dj_producer             p =
+            d_producer_range(&st, r.start, r.end, r.step);
+
+        D_PRODUCER_CHECK(c_drain(p) == range(r.start, r.end, r.step).collect());
+
+        p = d_producer_iota(&st, r.start, r.end);
+        D_PRODUCER_CHECK(c_drain(p) == iota(r.start, r.end).collect());
+    }
+
+    // repeat_n
+    for (std::size_t n = 0; n < 4; ++n)
+    {
+        const intmax_t                  v = 7;
+        struct dj_producer_repeat_state st;
+        struct dj_producer              p =
+            d_producer_repeat_n(&st, &v, sizeof(v), n);
+
+        D_PRODUCER_CHECK(c_drain(p) == repeat_n(v, n).collect());
+    }
+
+    // from_array against from_container
+    {
+        const intmax_t                 a[] = { 4, -1, 9, 0, 2 };
+        std::vector<intmax_t>          v(a, a + 5);
+        struct dj_producer_array_state st;
+        struct dj_producer             p =
+            d_producer_from_array(&st, a, 5, sizeof(a[0]));
+
+        D_PRODUCER_CHECK(c_drain(p) == from_container(v).collect());
+    }
+
+    // take_n and drop_n over range(0, 6)
+    for (std::size_t n = 0; n <= 8; n += 2)
+    {
+        struct dj_producer_range_state inner_state;
+        struct dj_producer             inner;
+        struct dj_producer_take_state  take_state;
+        struct dj_producer_drop_state  drop_state;
+        struct dj_producer             p;
+
+        inner = d_producer_range(&inner_state, 0, 6, 1);
+        p     = d_producer_take_n(&take_state, &inner, n);
+        D_PRODUCER_CHECK(c_drain(p) ==
+                         take_n(range<intmax_t>(0, 6), n).collect());
+
+        inner = d_producer_range(&inner_state, 0, 6, 1);
+        p     = d_producer_drop_n(&drop_state, &inner, n);
+        D_PRODUCER_CHECK(c_drain(p) ==
+                         drop_n(range<intmax_t>(0, 6), n).collect());
+    }
+
+    return verdict;
+}
+
+
+NS_END  // testing
+NS_END  // djinterp

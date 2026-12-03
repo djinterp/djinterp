@@ -322,6 +322,8 @@ bool run_pipeline_tests();
 bool run_drivers_tests();
 bool run_traits_tests();
 
+bool test_parity_c_kernel();
+
 
 // run_all_extractor_tests
 //   function: drives every section runner. Returns true only when all
@@ -423,6 +425,12 @@ dt::module_spec extractor_spec()
                     { "traits_is_maybe_extractor", "Exercises the is_maybe_extractor trait at run time.",     &test_traits_is_maybe_extractor },
                     { "traits_value_aliases",      "Exercises the C++14 *_v variable-template shorthands.",   &test_traits_value_aliases },
                     { "traits_concepts",           "Exercises the C++20 extractor concepts.",                &test_traits_concepts }
+                }
+            },
+            dt::block_spec{ "parity",
+                "Parity with the C kernel (c/functional/extractor.h)",
+                {
+                    { "test_parity_c_kernel", "the same projections read the same values on both faces", &test_parity_c_kernel }
                 }
             }
         }

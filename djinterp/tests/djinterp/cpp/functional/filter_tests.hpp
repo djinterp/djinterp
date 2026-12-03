@@ -334,6 +334,8 @@ bool run_typed_tests();
 bool run_filterable_tests();
 bool run_traits_tests();
 
+bool test_parity_c_kernel();
+
 
 // run_all_filter_tests
 //   function: drives every section runner. Returns true only when all
@@ -464,6 +466,12 @@ dt::module_spec filter_spec()
                     { "traits_is_filter_result",     "Exercises is_filter_result at run time.",                    &test_traits_is_filter_result },
                     { "traits_value_aliases",        "Exercises the C++14 *_v variable-template shorthands (new and folded).", &test_traits_value_aliases },
                     { "traits_concepts",             "Exercises the C++20 concepts (new and folded).",            &test_traits_concepts }
+                }
+            },
+            dt::block_spec{ "parity",
+                "Parity with the C kernel (c/functional/filter.h)",
+                {
+                    { "test_parity_c_kernel", "the same operations keep the same elements on both faces", &test_parity_c_kernel }
                 }
             }
         }

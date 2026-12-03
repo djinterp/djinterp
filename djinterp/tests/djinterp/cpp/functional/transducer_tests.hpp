@@ -391,6 +391,8 @@ bool run_composition_tests();
 bool run_drivers_tests();
 bool run_traits_tests();
 
+bool test_parity_c_kernel();
+
 
 // run_all_transducer_tests
 //   function: drives every section runner. Returns true only when all
@@ -501,6 +503,12 @@ dt::module_spec transducer_spec()
                     { "traits_result_type",         "Verifies transducer_result_t yields a concrete reducer type.",           &test_traits_result_type },
                     { "traits_value_aliases",       "Verifies the variable-template _v shorthands agree with their traits.",  &test_traits_value_aliases },
                     { "traits_concepts",            "Verifies the C++20 concepts accept the right shapes and reject wrong ones.", &test_traits_concepts }
+                }
+            },
+            dt::block_spec{ "parity",
+                "Parity with the C kernel (c/functional/transducer.h)",
+                {
+                    { "test_parity_c_kernel",       "the same pipelines collect the same values on both faces", &test_parity_c_kernel }
                 }
             }
         }

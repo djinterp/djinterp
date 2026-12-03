@@ -168,6 +168,8 @@ bool tests_fold_monoid_empty();
 bool tests_fold_monoid_type_deduction();
 bool tests_fold_monoid_string_concat();
 
+bool test_parity_c_kernel();
+
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -329,6 +331,15 @@ monoid_spec()
                       "Exercises fold_monoid with a string-producing mapping "
                       "function",
                       &tests_fold_monoid_string_concat },
+                }
+            },
+            dt::block_spec{
+                "parity",
+                "Parity with the C kernel (c/functional/monoid.h)",
+                {
+                    { "test_parity_c_kernel",
+                      "the same arrays fold alike on both faces, the empty one included",
+                      &test_parity_c_kernel },
                 }
             },
         }

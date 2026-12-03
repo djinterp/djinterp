@@ -260,6 +260,7 @@ dt::block_spec recursive_block();    // VI.   recursive expansion
 dt::block_spec builder_block();      // VII.  the lazy interpolation functor
 dt::block_spec prepared_block();     // VIII. DPreparedInterpolation
 dt::block_spec concepts_block();     // IX.   concepts (C++20)
+dt::block_spec parity_block();       // X.    parity with the C kernel
 
 
 NS_END  // testing

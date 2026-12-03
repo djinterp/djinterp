@@ -355,6 +355,8 @@ bool tests_concept_overload_gating();
 bool tests_concept_callable_but_not_predicate();
 bool tests_concepts_gating();
 
+bool tests_parity_c_kernel();
+
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -550,6 +552,15 @@ functional_common_spec()
                       "allows them: gated on concepts (C++20), with the "
                       "traits as the always-present floor beneath",
                       &tests_concepts_gating },
+                }
+            },
+            dt::block_spec{
+                "parity",
+                "Parity with the C kernel (c/functional/functional_common.h)",
+                {
+                    { "tests_parity_c_kernel",
+                      "the C callback types read as what they are through the C++ vocabulary",
+                      &tests_parity_c_kernel },
                 }
             },
         }

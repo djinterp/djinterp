@@ -412,6 +412,8 @@ bool tests_functor_map_forwarding();
 bool tests_functor_map_constexpr();
 bool tests_functor_map_generic_over_any_functor();
 
+bool test_parity_c_kernel();
+
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -607,6 +609,15 @@ functor_spec()
                       "second unrelated monad, and a view with its own "
                       "specialization",
                       &tests_functor_map_generic_over_any_functor },
+                }
+            },
+            dt::block_spec{
+                "parity",
+                "Parity with the C kernel (c/functional/functor.h)",
+                {
+                    { "test_parity_c_kernel",
+                      "the same carriers map alike on both faces",
+                      &test_parity_c_kernel },
                 }
             },
         }

@@ -291,6 +291,8 @@ bool tests_mappend_return_type();
 bool tests_mappend_requires_same_type();
 bool tests_mappend_runtime_domain();
 
+bool test_parity_c_kernel();
+
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -390,6 +392,15 @@ semigroup_spec()
                       "dual domain - over operands whose values are not "
                       "known at compile time",
                       &tests_mappend_runtime_domain },
+                }
+            },
+            dt::block_spec{
+                "parity",
+                "Parity with the C kernel (c/functional/semigroup.h)",
+                {
+                    { "test_parity_c_kernel",
+                      "the same pairs combine alike on both faces",
+                      &test_parity_c_kernel },
                 }
             },
         }

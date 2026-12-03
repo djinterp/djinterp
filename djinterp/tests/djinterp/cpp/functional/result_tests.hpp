@@ -407,6 +407,8 @@ bool test_monad_traits();
 bool test_collect();
 bool test_combine();
 
+bool test_parity_c_kernel();
+
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. MODULE ENTRY POINTS                                  ///
@@ -528,6 +530,15 @@ result_spec()
                     { "test_combine",
                       "combine",
                       &test_combine },
+                }
+            },
+            dt::block_spec{
+                "parity",
+                "Parity with the C kernel (c/functional/result.h)",
+                {
+                    { "test_parity_c_kernel",
+                      "the same cases give the same cells on both faces",
+                      &test_parity_c_kernel },
                 }
             },
         }

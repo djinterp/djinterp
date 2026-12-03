@@ -50,6 +50,7 @@ int main()
     mod.blocks.push_back(tt::foldable_fold_map_block());     // II.3
     mod.blocks.push_back(tt::foldable_collect_block());      // II.4-6
     mod.blocks.push_back(tt::foldable_predicate_block());    // II.7
+    mod.blocks.push_back(tt::foldable_parity_block());       // III.
 
     // configure the report through the option set: one PDF for the whole run,
     // written loose (the stored path needs no external library).
