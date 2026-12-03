@@ -54,7 +54,7 @@
 # path:      /scripts/ci/check_ckd.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-#                                                            revised: 2026.11.09
+#                                                            revised: 2026.12.03
 #*******************************************************************************
 set -u
 
@@ -95,6 +95,17 @@ text_srcs="src/djinterp/c/text/str_interp.c src/djinterp/c/string_fn.c"
 text_srcs="$text_srcs src/djinterp/c/memory/dmemory.c"
 text_srcs="$text_srcs src/djinterp/c/djinterp.c"
 text_srcs="$text_srcs src/djinterp/modules/test/c/test_suite.c"
+# what DTest's C face writes its report through and calls beside it: the
+# stream, the timer, the environment's portable form and filesys (as
+# djinterp_c_test and the libraries it links have them)
+text_srcs="$text_srcs src/djinterp/c/util/ostream/ostream.c"
+text_srcs="$text_srcs src/djinterp/c/text/ostream_format.c"
+text_srcs="$text_srcs src/djinterp/c/memory/mem_source.c"
+text_srcs="$text_srcs src/djinterp/c/memory/mem_common.c"
+text_srcs="$text_srcs src/djinterp/c/util/timer/timer.c"
+text_srcs="$text_srcs src/djinterp/c/dtime.c src/djinterp/c/dstdlib.c"
+text_srcs="$text_srcs src/djinterp/c/filesys/file_common.c"
+text_srcs="$text_srcs src/djinterp/c/filesys/file_desc.c"
 
 # std_ok COMPILER LANG STD: whether the compiler accepts the level
 std_ok()
