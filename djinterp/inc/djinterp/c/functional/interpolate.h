@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/c/functional/interpolate.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 #ifndef DJINTERP_C_FUNCTIONAL_INTERPOLATE_H
@@ -76,19 +76,31 @@ enum dj_interp_piece_kind
 
 // dj_interp_piece
 //   struct: one scanner step - a literal run or a key.
-// `begin` points into the caller's own text; nothing is copied at scan time.
+// Every pointer is into the caller's own text; nothing is copied at scan time.
+// For a key, `begin` and `length` give the name to resolve (trimmed, in brace
+// syntax) and `raw` and `raw_length` the whole placeholder as written,
+// delimiters included, which is what a miss puts back. For a literal, `raw` and
+// `raw_length` repeat `begin` and `length`. A scanner of the caller's own that
+// leaves `raw` NULL has a missed key written back as its name alone.
 struct dj_interp_piece
 {
-    enum dj_interp_piece_kind kind;    // literal or key
-    const char*              begin;   // start of the run, in the source text
-    size_t                   length;  // its length in bytes
+    enum dj_interp_piece_kind kind;        // literal or key
+    const char*              begin;       // the run, or the key's name
+    size_t                   length;      // its length in bytes
+    const char*              raw;         // the placeholder as written
+    size_t                   raw_length;  // its length in bytes
 };
 
 // dj_interp_scanner
 //   struct: the scanner's pull state.
-// `open` and `close` give brace syntax (`{key}`); setting `sigil` to a non-zero
-// byte selects sigil syntax (`$key`), where a key runs to the first byte that
-// is not alphanumeric or underscore.
+// `open` and `close` give brace syntax (`{key}`): the first `close` after an
+// `open` ends the key (no nesting), spaces, tabs and line ends around the name
+// are trimmed, a doubled `open` or `close` is one literal delimiter, and an
+// `open` never closed or a lone `close` is literal text. Setting `sigil` to a
+// non-zero byte selects sigil syntax (`$key`), where a key runs to the first
+// byte that is not alphanumeric or underscore, a doubled sigil is one literal
+// sigil, and a sigil with no key byte after it is literal text. The C++ face's
+// scanners read both syntaxes the same way.
 struct dj_interp_scanner
 {
     const char* cursor;     // next byte to examine

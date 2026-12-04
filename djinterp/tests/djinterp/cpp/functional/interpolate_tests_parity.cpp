@@ -5,12 +5,11 @@
 *   test_parity_c_kernel - c/functional/interpolate.h against interpolate.hpp
 *                           over the same templates and the same two frames of
 *                           bindings: the keys each brace and sigil scanner
-*                           finds, in order, and the text each engine writes,
-*                           hits, misses and malformed placeholders included;
-*                           the C report's counts against the C++ resolver's
-*                           answers. Not compared until the faces agree on
-*                           them: doubled-delimiter escapes and keys padded
-*                           with spaces, which only the C++ scanners read.
+*                           finds, in order, with each key's placeholder as
+*                           written, and the text each engine writes; hits,
+*                           misses, doubled delimiters, padded keys and
+*                           malformed placeholders included; the C report's
+*                           counts against the C++ resolver's answers.
 *
 *
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_parity.cpp
@@ -115,6 +114,48 @@ namespace
         return keys;
     }
 
+    // c_raws
+    //   helper: each key's placeholder as written, as a C scanner yields it.
+    std::vector<sv>
+    c_raws(
+        struct dj_producer _scanner
+    )
+    {
+        std::vector<sv>        raws;
+        struct dj_interp_piece piece;
+
+        while (_scanner.next(_scanner.state, &piece))
+        {
+            if (piece.kind == D_INTERP_KEY)
+            {
+                raws.push_back(sv(piece.raw, piece.raw_length));
+            }
+        }
+
+        return raws;
+    }
+
+    // cpp_raws
+    //   helper: each key's placeholder as written, as a C++ scanner yields it.
+    template<typename _Scanner>
+    std::vector<sv>
+    cpp_raws(
+        _Scanner _scanner
+    )
+    {
+        std::vector<sv> raws;
+
+        for (const ::djinterp::DPiece<char>& piece : scan_all(_scanner))
+        {
+            if (piece.is_key())
+            {
+                raws.push_back(piece.m_raw);
+            }
+        }
+
+        return raws;
+    }
+
     // c_render
     //   helper: the C engine over a scanner, into a buffer that cannot
     // overflow for these templates; the report is handed back.
@@ -179,10 +220,12 @@ test_parity_c_kernel
   Each template through both faces with the same two frames.
   Tests the following:
   - brace syntax: hits, a miss left standing, adjacent keys, an empty key, an
-    unterminated opener, lone closers, a key holding an opener, no keys, and
-    the empty template; d_interpolate_text as well as d_interpolate
-  - sigil syntax with '$' and with '%': hits, misses, bare and trailing
-    sigils, and keys ending at a byte that is not a name byte
+    unterminated opener, lone closers, a key holding an opener, doubled
+    delimiters, padded keys, no keys, and the empty template;
+    d_interpolate_text as well as d_interpolate
+  - each key's placeholder as written, against the C++ piece's raw text
+  - sigil syntax with '$' and with '%': hits, misses, doubled, bare and
+    trailing sigils, and keys ending at a byte that is not a name byte
   - the chain: a key in both frames takes the first frame's value, a key in
     the second frame alone is found there
   - the C report: resolved and missed agree with the C++ resolver
@@ -203,6 +246,12 @@ bool test_parity_c_kernel()
                          "a } b {name} }",
                          "{a {b}",
                          "{both}, {only_b}",
+                         "{{name}} is {name}",
+                         "a }} b {{ c }",
+                         "{ name } and {\tname\r\n}",
+                         "{ missing } {  }",
+                         "{{{name}",
+                         "}}}",
                          "no keys at all",
                          "" };
     const sv sigil[] = { "$name is $age years",
@@ -210,6 +259,9 @@ bool test_parity_c_kernel()
                          "cost: 5 $ each",
                          "trailing $",
                          "$name_2x. $both/$only_b",
+                         "$$name costs $$5, $name$",
+                         "$$$name",
+                         "$$",
                          "$",
                          "" };
     const sv percent[] = { "%name%", "%% %age", "50%" };
@@ -235,6 +287,8 @@ bool test_parity_c_kernel()
         char buffer[256];
 
         D_INTERP_CHECK(c_keys(d_interp_brace_scanner(&state, t.data(), t.size())) == keys);
+        D_INTERP_CHECK(c_raws(d_interp_brace_scanner(&state, t.data(), t.size())) ==
+                       cpp_raws(::djinterp::DBraceScanner<char>(t)));
         D_INTERP_CHECK(c_render(d_interp_brace_scanner(&state, t.data(), t.size()),
                                 &c_chain,
                                 &report) == expect);
@@ -253,6 +307,8 @@ bool test_parity_c_kernel()
             cpp_keys(::djinterp::DSigilScanner<char>(t, '$'));
 
         D_INTERP_CHECK(c_keys(d_interp_sigil_scanner(&state, t.data(), t.size(), '$')) == keys);
+        D_INTERP_CHECK(c_raws(d_interp_sigil_scanner(&state, t.data(), t.size(), '$')) ==
+                       cpp_raws(::djinterp::DSigilScanner<char>(t, '$')));
         D_INTERP_CHECK(c_render(d_interp_sigil_scanner(&state, t.data(), t.size(), '$'),
                                 &c_chain,
                                 &report) ==
@@ -262,11 +318,6 @@ bool test_parity_c_kernel()
 
     for (sv t : percent)
     {
-        if (t.find("%%") != sv::npos)
-        {
-            continue;   // a doubled sigil is an escape only to the C++ face
-        }
-
         D_INTERP_CHECK(c_keys(d_interp_sigil_scanner(&state, t.data(), t.size(), '%')) ==
                        cpp_keys(::djinterp::DSigilScanner<char>(t, '%')));
         D_INTERP_CHECK(c_render(d_interp_sigil_scanner(&state, t.data(), t.size(), '%'),

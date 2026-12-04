@@ -7,7 +7,7 @@
 * path:      /src/djinterp/c/functional/interpolate.c
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.20
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/functional/interpolate.h"
 
@@ -42,10 +42,60 @@ bool d_internal_interp_is_key_byte(
 }
 
 /*
+d_internal_interp_is_space
+  Reports whether a byte is trimmed from around a brace-syntax key: a space, a
+tab, a line feed or a carriage return, the bytes the C++ face's scanner trims.
+
+Parameter(s):
+  _byte: the byte to classify.
+Return:
+  A boolean value corresponding to whether the byte is trimmed.
+*/
+static
+bool d_internal_interp_is_space(
+    char _byte
+)
+{
+    return ( (_byte == ' ')  ||
+             (_byte == '\t') ||
+             (_byte == '\n') ||
+             (_byte == '\r') );
+}
+
+/*
+d_internal_interp_literal
+  Fills a piece as a literal run; its placeholder text is the run itself.
+
+Parameter(s):
+  _piece:  the piece to fill.
+  _begin:  start of the run, in the source text.
+  _length: its length in bytes.
+Return:
+  none.
+*/
+static
+void d_internal_interp_literal(
+    struct dj_interp_piece* _piece,
+    const char*             _begin,
+    size_t                  _length
+)
+{
+    _piece->kind       = D_INTERP_LITERAL;
+    _piece->begin      = _begin;
+    _piece->length     = _length;
+    _piece->raw        = _begin;
+    _piece->raw_length = _length;
+
+    return;
+}
+
+/*
 d_internal_interp_next_brace
   The brace scanner's pull step: yields one literal run or one key per call.
-An unterminated opening delimiter is emitted as literal text rather than
-treated as an error, so a malformed template degrades to its own source.
+A doubled delimiter is one literal delimiter, the name inside a placeholder is
+trimmed of spaces, and an opening delimiter never closed, or a lone closing
+one, is literal text rather than an error, so a malformed template degrades to
+its own source.
 
 Parameter(s):
   _state: the `dj_interp_scanner` to advance.
@@ -63,6 +113,8 @@ bool d_internal_interp_next_brace(
     struct dj_interp_piece*   piece;
     const char*              run;
     const char*              close;
+    const char*              name;
+    const char*              name_end;
 
     // a NULL state or destination is a caller error
     if ( (!_state) ||
@@ -80,6 +132,19 @@ bool d_internal_interp_next_brace(
         return false;
     }
 
+    // a doubled delimiter is one literal delimiter
+    if ( ((state->cursor + 1) < state->end)               &&
+         ( (*(state->cursor) == state->open)  ||
+           (*(state->cursor) == state->close) )            &&
+         (state->cursor[1] == *(state->cursor))            )
+    {
+        d_internal_interp_literal(piece, state->cursor, 1);
+
+        state->cursor = state->cursor + 2;
+
+        return true;
+    }
+
     // a key begins here only if the delimiter is closed somewhere ahead
     if (*(state->cursor) == state->open)
     {
@@ -93,9 +158,27 @@ bool d_internal_interp_next_brace(
 
         if (close < state->end)
         {
-            piece->kind   = D_INTERP_KEY;
-            piece->begin  = state->cursor + 1;
-            piece->length = (size_t)(close - (state->cursor + 1));
+            name     = state->cursor + 1;
+            name_end = close;
+
+            // spaces around the name are not part of it
+            while ( (name < name_end)                     &&
+                    (d_internal_interp_is_space(*name))   )
+            {
+                name = name + 1;
+            }
+
+            while ( (name_end > name)                             &&
+                    (d_internal_interp_is_space(*(name_end - 1))) )
+            {
+                name_end = name_end - 1;
+            }
+
+            piece->kind       = D_INTERP_KEY;
+            piece->begin      = name;
+            piece->length     = (size_t)(name_end - name);
+            piece->raw        = state->cursor;
+            piece->raw_length = (size_t)((close + 1) - state->cursor);
 
             state->cursor = close + 1;
 
@@ -103,23 +186,23 @@ bool d_internal_interp_next_brace(
         }
     }
 
-    // otherwise this is a literal run up to the next opening delimiter
-    run = state->cursor;
+    // otherwise this is a literal run up to the next opening delimiter or
+    // doubled closing one; its first byte is taken whatever it is, being an
+    // opening delimiter never closed, a lone closing one, or plain text
+    run = state->cursor + 1;
 
-    if (*run == state->open)
+    while ( (run < state->end)                         &&
+            (*run != state->open)                      &&
+            (!( (*run == state->close)         &&
+                ((run + 1) < state->end)       &&
+                (run[1] == state->close)       ))      )
     {
         run = run + 1;
     }
 
-    while ( (run < state->end)          &&
-            (*run != state->open)       )
-    {
-        run = run + 1;
-    }
-
-    piece->kind   = D_INTERP_LITERAL;
-    piece->begin  = state->cursor;
-    piece->length = (size_t)(run - state->cursor);
+    d_internal_interp_literal(piece,
+                              state->cursor,
+                              (size_t)(run - state->cursor));
 
     state->cursor = run;
 
@@ -128,8 +211,8 @@ bool d_internal_interp_next_brace(
 
 /*
 d_internal_interp_next_sigil
-  The sigil scanner's pull step. A sigil not followed by a key byte is emitted
-as literal text, which is how an escaped or bare sigil survives a pass.
+  The sigil scanner's pull step. A doubled sigil is one literal sigil, and a
+sigil not followed by a key byte is literal text.
 
 Parameter(s):
   _state: the `dj_interp_scanner` to advance.
@@ -163,9 +246,20 @@ bool d_internal_interp_next_sigil(
         return false;
     }
 
-    // a key begins at a sigil only when at least one key byte follows it
     if (*(state->cursor) == state->sigil)
     {
+        // a doubled sigil is one literal sigil
+        if ( ((state->cursor + 1) < state->end)    &&
+             (state->cursor[1] == state->sigil)     )
+        {
+            d_internal_interp_literal(piece, state->cursor, 1);
+
+            state->cursor = state->cursor + 2;
+
+            return true;
+        }
+
+        // a key begins at a sigil only when at least one key byte follows it
         run = state->cursor + 1;
 
         while ( (run < state->end)                          &&
@@ -176,9 +270,11 @@ bool d_internal_interp_next_sigil(
 
         if (run > (state->cursor + 1))
         {
-            piece->kind   = D_INTERP_KEY;
-            piece->begin  = state->cursor + 1;
-            piece->length = (size_t)(run - (state->cursor + 1));
+            piece->kind       = D_INTERP_KEY;
+            piece->begin      = state->cursor + 1;
+            piece->length     = (size_t)(run - (state->cursor + 1));
+            piece->raw        = state->cursor;
+            piece->raw_length = (size_t)(run - state->cursor);
 
             state->cursor = run;
 
@@ -186,13 +282,9 @@ bool d_internal_interp_next_sigil(
         }
     }
 
-    // otherwise this is a literal run up to the next sigil
-    run = state->cursor;
-
-    if (*run == state->sigil)
-    {
-        run = run + 1;
-    }
+    // otherwise this is a literal run up to the next sigil; its first byte is
+    // taken whatever it is, being a bare sigil or plain text
+    run = state->cursor + 1;
 
     while ( (run < state->end)          &&
             (*run != state->sigil)      )
@@ -200,15 +292,14 @@ bool d_internal_interp_next_sigil(
         run = run + 1;
     }
 
-    piece->kind   = D_INTERP_LITERAL;
-    piece->begin  = state->cursor;
-    piece->length = (size_t)(run - state->cursor);
+    d_internal_interp_literal(piece,
+                              state->cursor,
+                              (size_t)(run - state->cursor));
 
     state->cursor = run;
 
     return true;
 }
-
 
 /*
 d_interp_brace_scanner
@@ -489,7 +580,8 @@ d_interpolate
   The engine: one left-to-right pass, pulling pieces from the scanner, putting
 each key through the chain, and appending to the sink.
   A key that no frame answers is written back exactly as it was scanned,
-delimiters included, so the output remains a valid template. That is what makes
+delimiters and spaces included (the piece's `raw` text), so the output remains
+a valid template. That is what makes
 PARTIAL interpolation well-defined, and it is a reported outcome rather than a
 failure.
 
@@ -534,8 +626,17 @@ bool d_interpolate(
     }
 
     // one pass, one piece at a time, with no intermediate structure
-    while (_scanner->next(_scanner->state, &piece))
+    for (;;)
     {
+        // a scanner of the caller's own may leave the placeholder text unset
+        piece.raw        = NULL;
+        piece.raw_length = 0;
+
+        if (!_scanner->next(_scanner->state, &piece))
+        {
+            break;
+        }
+
         report.pieces = report.pieces + 1;
 
         // a literal run is copied through untouched
@@ -564,13 +665,14 @@ bool d_interpolate(
         {
             report.missed = report.missed + 1;
 
-            d_interp_sink_append(_sink, piece.begin - 1, 1);
-            d_interp_sink_append(_sink, piece.begin, piece.length);
-
-            // sigil syntax has no closing delimiter to restore
-            if (piece.begin[-1] == '{')
+            // the placeholder as written; without it, the name alone
+            if (piece.raw)
             {
-                d_interp_sink_append(_sink, "}", 1);
+                d_interp_sink_append(_sink, piece.raw, piece.raw_length);
+            }
+            else
+            {
+                d_interp_sink_append(_sink, piece.begin, piece.length);
             }
         }
     }
