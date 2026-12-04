@@ -127,7 +127,7 @@ extern const struct dj_desc_type d_desc_type_dj_test_case_spec;
 //==============================================================================
 //   Each described type as its describer knows it, as memory's are
 // (mem_desc.h). A pointer the describer does not follow is a void*, and
-// a function pointer is fn_test_case, the type's own.
+// a function pointer is fn_test_case or fn_test_hook, the type's own.
 
 struct dj_test_desc_summary_record
 {
@@ -144,43 +144,57 @@ struct dj_test_desc_summary_record
 
 struct dj_test_desc_options_record
 {
-    int         show;
-    bool        table;
-    int         color;
-    void*       stream;
-    const char* filter;
-    void*       ostream;
-    const char* output;
-    bool        timing;
-    int         time_unit;
-    bool        stop_on_failure;
-    size_t      max_failures;
-    size_t      repeat;
-    int         repeat_until;
-    bool        update;
+    int           show;
+    bool          table;
+    int           color;
+    void*         stream;
+    const char*   filter;
+    void*         ostream;
+    const char*   output;
+    bool          timing;
+    int           time_unit;
+    bool          stop_on_failure;
+    size_t        max_failures;
+    size_t        repeat;
+    int           repeat_until;
+    bool          update;
+    unsigned long timeout_ms;
+    int           timeout_mode;
+    bool          listeners;
+    int           hook_failure;
+    int           paused_tests;
+    size_t        array_diffs;
+    const char*   report_junit;
 };
 
 struct dj_test_desc_case_record
 {
-    const char*  name;
-    const char*  descriptor;
-    fn_test_case fn;
+    const char*   name;
+    const char*   descriptor;
+    fn_test_case  fn;
+    unsigned long timeout_ms;
 };
 
 struct dj_test_desc_block_record
 {
-    const char* name;
-    const char* descriptor;
-    const void* tests;
-    size_t      count;
+    const char*  name;
+    const char*  descriptor;
+    const void*  tests;
+    size_t       count;
+    fn_test_hook setup;
+    fn_test_hook teardown;
+    fn_test_hook before_each;
+    fn_test_hook after_each;
 };
 
 struct dj_test_desc_module_record
 {
-    const char* name;
-    const char* descriptor;
-    const void* blocks;
-    size_t      count;
+    const char*  name;
+    const char*  descriptor;
+    const void*  blocks;
+    size_t       count;
+    fn_test_hook setup;
+    fn_test_hook teardown;
 };
 
 #endif  // D_INTERNAL_DESC_OF_TEST
@@ -237,21 +251,35 @@ d_desc_of_test_layout_here(
         D_TEST_DESC_ROW(dj_test_suite_options, options, repeat),
         D_TEST_DESC_ROW(dj_test_suite_options, options, repeat_until),
         D_TEST_DESC_ROW(dj_test_suite_options, options, update),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, timeout_ms),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, timeout_mode),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, listeners),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, hook_failure),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, paused_tests),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, array_diffs),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, report_junit),
         D_DESC_OF_LAYOUT_SIZE(dj_test_case_spec, dj_test_desc_case_record),
         D_TEST_DESC_ROW(dj_test_case_spec, case, name),
         D_TEST_DESC_ROW(dj_test_case_spec, case, descriptor),
         D_TEST_DESC_ROW(dj_test_case_spec, case, fn),
+        D_TEST_DESC_ROW(dj_test_case_spec, case, timeout_ms),
         D_DESC_OF_LAYOUT_SIZE(dj_test_block_spec, dj_test_desc_block_record),
         D_TEST_DESC_ROW(dj_test_block_spec, block, name),
         D_TEST_DESC_ROW(dj_test_block_spec, block, descriptor),
         D_TEST_DESC_ROW(dj_test_block_spec, block, tests),
         D_TEST_DESC_ROW(dj_test_block_spec, block, count),
+        D_TEST_DESC_ROW(dj_test_block_spec, block, setup),
+        D_TEST_DESC_ROW(dj_test_block_spec, block, teardown),
+        D_TEST_DESC_ROW(dj_test_block_spec, block, before_each),
+        D_TEST_DESC_ROW(dj_test_block_spec, block, after_each),
         D_DESC_OF_LAYOUT_SIZE(dj_test_module_spec,
                               dj_test_desc_module_record),
         D_TEST_DESC_ROW(dj_test_module_spec, module, name),
         D_TEST_DESC_ROW(dj_test_module_spec, module, descriptor),
         D_TEST_DESC_ROW(dj_test_module_spec, module, blocks),
-        D_TEST_DESC_ROW(dj_test_module_spec, module, count)
+        D_TEST_DESC_ROW(dj_test_module_spec, module, count),
+        D_TEST_DESC_ROW(dj_test_module_spec, module, setup),
+        D_TEST_DESC_ROW(dj_test_module_spec, module, teardown)
     };
 
     if (_rows != NULL)
