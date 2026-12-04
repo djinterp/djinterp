@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/modules/test/c/test_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.10.22
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -171,9 +171,9 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../c/djinterp.h"               // framework root
-#include "../../../c/container/map/min_enum_map.h" // dj_min_enum_map
-#include "./test_cvar.h"                       // DTestConfigKey, the registry
+#include "../../../c/djinterp.h"                    // framework root
+#include "../../../c/container/map/min_enum_map.h"  // dj_min_enum_map
+#include "./test_cvar.h"                            // DTestConfigKey, registry
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t
 
@@ -181,7 +181,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  FLAG MANIPULATION MACROS
 //==============================================================================
-// Settings flags are declared from bit 0 and stored from bit 16.
+// settings flags are declared from bit 0 and stored from bit 16.
 
 
 // 1.1    Settings shift
@@ -208,7 +208,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  MASK DEFINITIONS
 //==============================================================================
-// Each mask extracts one bit range of the packed flags.
+// each mask extracts one bit range of the packed flags.
 
 
 // 2.1    Bit-range masks
@@ -388,7 +388,7 @@ enum DTestEvent
 //==============================================================================
 // 5.  CATEGORY-SPECIFIC MESSAGE COMBINATIONS
 //==============================================================================
-// Each category's failures, passes or both, counted and printed.
+// each category's failures, passes or both, counted and printed.
 
 
 // 5.1    Assertions
@@ -505,7 +505,7 @@ enum DTestEvent
 //==============================================================================
 // 7.  MODE DEFINITIONS
 //==============================================================================
-// Predefined combinations of the message flags.
+// predefined combinations of the message flags.
 
 
 // 7.1    Modes
@@ -541,7 +541,7 @@ enum DTestEvent
 //==============================================================================
 // 8.  CONFIGURATION PRESETS
 //==============================================================================
-// The presets d_test_options_new_preset takes: the modes, by another name.
+// the presets d_test_options_new_preset takes: the modes, by another name.
 
 
 // 8.1    Presets
@@ -570,7 +570,7 @@ enum DTestEvent
 //==============================================================================
 // 9.  UTILITY MACROS
 //==============================================================================
-// Flag manipulation and checking, on a pointer to a dj_test_options.
+// flag manipulation and checking, on a pointer to a dj_test_options.
 
 
 // 9.1    Flag checks
@@ -626,7 +626,7 @@ enum DTestEvent
 //==============================================================================
 // 10. SEMANTIC CHECKS - MESSAGE FLAGS
 //==============================================================================
-// What a set of options counts and prints, by name rather than by flag.
+// what a set of options counts and prints, by name rather than by flag.
 
 
 // 10.1   Counting
@@ -757,7 +757,7 @@ enum DTestEvent
 //==============================================================================
 // 11. SEMANTIC CHECKS - SETTINGS FLAGS
 //==============================================================================
-// What a set of options pushes onto the stack, by name rather than by flag.
+// what a set of options pushes onto the stack, by name rather than by flag.
 
 
 // 11.1   Stack push
@@ -825,37 +825,43 @@ struct dj_test_options
  * @brief Creates an option set with the flags given and no overrides.
  *
  * @param[in] _flags  the packed message and settings flags.
- * @return the option set, or `NULL` if allocation failed.
  * @post The option set belongs to the caller, who releases it with
  *       d_test_options_free.
+ * @return the option set, or `NULL` if allocation failed.
  */
 struct dj_test_options*
-     d_test_options_new(uint32_t _flags);
+d_test_options_new(
+    uint32_t _flags
+);
 
 /**
  * @brief Creates an option set from a preset; d_test_options_new by another
  *        name.
  *
  * @param[in] _preset  a D_TEST_OPTIONS_PRESET_*, or any packed flags.
- * @return the option set, or `NULL` if allocation failed.
  * @post The option set belongs to the caller, who releases it with
  *       d_test_options_free.
+ * @return the option set, or `NULL` if allocation failed.
  */
 struct dj_test_options*
-     d_test_options_new_preset(uint32_t _preset);
+d_test_options_new_preset(
+    uint32_t _preset
+);
 
 /**
  * @brief Copies an option set: its flags, its overrides and its stage hooks.
  *
  * @param[in] _other  the option set to copy; may be `NULL`.
+ * @post The copy belongs to the caller, who releases it with
+ *       d_test_options_free.
  * @return the copy, or `NULL` if `_other` is `NULL` or allocation failed,
  *         the stage hooks' copy included: a copy is never without its
  *         source's hooks.
- * @post The copy belongs to the caller, who releases it with
- *       d_test_options_free.
  */
 struct dj_test_options*
-     d_test_options_new_copy(const struct dj_test_options* _other);
+d_test_options_new_copy(
+    const struct dj_test_options* _other
+);
 
 /**
  * @brief Releases an option set, its overrides and its stage hooks.
@@ -863,7 +869,10 @@ struct dj_test_options*
  * @param[in] _config  the option set; may be `NULL`.
  * @post `_config` is invalid.
  */
-void d_test_options_free(struct dj_test_options* _config);
+void
+d_test_options_free(
+    struct dj_test_options* _config
+);
 
 // 13.2   Getters
 //------------------------------------------------------------------------------
@@ -872,23 +881,90 @@ void d_test_options_free(struct dj_test_options* _config);
 // false or NULL, as does one of a type the getter does not take: get_size_t
 // and get_uint32 take size_t, uint16_t and uint32_t keys, get_int32 and
 // get_string their own type's only, and get_bool and get_ptr any key.
-bool        d_test_options_get_bool(const struct dj_test_options* _config,
-                                    uint32_t                      _key);
 
-size_t      d_test_options_get_size_t(const struct dj_test_options* _config,
-                                      uint32_t                      _key);
+/**
+ * @brief Reads a config key as a bool.
+ *
+ * @param[in] _config  the option set; `NULL` reads the defaults.
+ * @param[in] _key     the config key, a DTestConfigKey.
+ * @return the value's bool member, whatever the key's type; `false` for a
+ *         key that is not a config key.
+ */
+bool
+d_test_options_get_bool(
+    const struct dj_test_options* _config,
+    uint32_t                      _key
+);
 
-int32_t     d_test_options_get_int32(const struct dj_test_options* _config,
-                                     uint32_t                      _key);
+/**
+ * @brief Reads a size_t, uint16_t or uint32_t config key as a size_t.
+ *
+ * @param[in] _config  the option set; `NULL` reads the defaults.
+ * @param[in] _key     the config key, a DTestConfigKey.
+ * @return the value, widened; 0 for a key that is not a config key or is of
+ *         another type.
+ */
+size_t
+d_test_options_get_size_t(
+    const struct dj_test_options* _config,
+    uint32_t                      _key
+);
 
-uint32_t    d_test_options_get_uint32(const struct dj_test_options* _config,
-                                      uint32_t                      _key);
+/**
+ * @brief Reads an int32_t config key.
+ *
+ * @param[in] _config  the option set; `NULL` reads the defaults.
+ * @param[in] _key     the config key, a DTestConfigKey.
+ * @return the value; 0 for a key that is not a config key or is of another
+ *         type.
+ */
+int32_t
+d_test_options_get_int32(
+    const struct dj_test_options* _config,
+    uint32_t                      _key
+);
 
-const char* d_test_options_get_string(const struct dj_test_options* _config,
-                                      uint32_t                      _key);
+/**
+ * @brief Reads a size_t, uint16_t or uint32_t config key as a uint32_t.
+ *
+ * @param[in] _config  the option set; `NULL` reads the defaults.
+ * @param[in] _key     the config key, a DTestConfigKey.
+ * @return the value, a uint16_t widened and a size_t narrowed; 0 for a key
+ *         that is not a config key or is of another type.
+ */
+uint32_t
+d_test_options_get_uint32(
+    const struct dj_test_options* _config,
+    uint32_t                      _key
+);
 
-void*       d_test_options_get_ptr(const struct dj_test_options* _config,
-                                   uint32_t                      _key);
+/**
+ * @brief Reads a string config key.
+ *
+ * @param[in] _config  the option set; `NULL` reads the defaults.
+ * @param[in] _key     the config key, a DTestConfigKey.
+ * @return the string, borrowed; `NULL` for a key that is not a config key or
+ *         is of another type.
+ */
+const char*
+d_test_options_get_string(
+    const struct dj_test_options* _config,
+    uint32_t                      _key
+);
+
+/**
+ * @brief Reads a config key as a raw pointer.
+ *
+ * @param[in] _config  the option set; `NULL` reads the defaults.
+ * @param[in] _key     the config key, a DTestConfigKey.
+ * @return the value's pointer member, whatever the key's type; `NULL` for a
+ *         key that is not a config key.
+ */
+void*
+d_test_options_get_ptr(
+    const struct dj_test_options* _config,
+    uint32_t                      _key
+);
 
 // 13.3   Setters
 //------------------------------------------------------------------------------
@@ -901,9 +977,12 @@ void*       d_test_options_get_ptr(const struct dj_test_options* _config,
  * @return `true` if set; `false` if `_config` is `NULL` or `_key` is not a
  *         config key of type bool.
  */
-bool d_test_options_set_bool(struct dj_test_options* _config,
-                             uint32_t                _key,
-                             bool                    _value);
+bool
+d_test_options_set_bool(
+    struct dj_test_options* _config,
+    uint32_t                _key,
+    bool                    _value
+);
 
 /**
  * @brief Overrides a size_t, uint16_t or uint32_t config key.
@@ -914,9 +993,12 @@ bool d_test_options_set_bool(struct dj_test_options* _config,
  * @return `true` if set; `false` if `_config` is `NULL` or `_key` is not a
  *         config key of one of those types.
  */
-bool d_test_options_set_size_t(struct dj_test_options* _config,
-                               uint32_t                _key,
-                               size_t                  _value);
+bool
+d_test_options_set_size_t(
+    struct dj_test_options* _config,
+    uint32_t                _key,
+    size_t                  _value
+);
 
 /**
  * @brief Overrides an int32_t config key.
@@ -927,9 +1009,12 @@ bool d_test_options_set_size_t(struct dj_test_options* _config,
  * @return `true` if set; `false` if `_config` is `NULL` or `_key` is not a
  *         config key of type int32_t.
  */
-bool d_test_options_set_int32(struct dj_test_options* _config,
-                              uint32_t                _key,
-                              int32_t                 _value);
+bool
+d_test_options_set_int32(
+    struct dj_test_options* _config,
+    uint32_t                _key,
+    int32_t                 _value
+);
 
 /**
  * @brief Overrides a uint32_t, uint16_t or size_t config key.
@@ -943,9 +1028,12 @@ bool d_test_options_set_int32(struct dj_test_options* _config,
  * @return `true` if set; `false` if `_config` is `NULL` or `_key` is not a
  *         config key of one of those types.
  */
-bool d_test_options_set_uint32(struct dj_test_options* _config,
-                               uint32_t                _key,
-                               uint32_t                _value);
+bool
+d_test_options_set_uint32(
+    struct dj_test_options* _config,
+    uint32_t                _key,
+    uint32_t                _value
+);
 
 /**
  * @brief Overrides a string config key.
@@ -956,9 +1044,12 @@ bool d_test_options_set_uint32(struct dj_test_options* _config,
  * @return `true` if set; `false` if `_config` is `NULL` or `_key` is not a
  *         config key of type string.
  */
-bool d_test_options_set_string(struct dj_test_options* _config,
-                               uint32_t                _key,
-                               const char*             _value);
+bool
+d_test_options_set_string(
+    struct dj_test_options* _config,
+    uint32_t                _key,
+    const char*             _value
+);
 
 /**
  * @brief Overrides any config key with a pointer, whatever the key's type.
@@ -969,9 +1060,12 @@ bool d_test_options_set_string(struct dj_test_options* _config,
  * @return `true` if set; `false` if `_config` is `NULL` or `_key` is not a
  *         config key.
  */
-bool d_test_options_set_ptr(struct dj_test_options* _config,
-                            uint32_t                _key,
-                            void*                   _value);
+bool
+d_test_options_set_ptr(
+    struct dj_test_options* _config,
+    uint32_t                _key,
+    void*                   _value
+);
 
 // 13.4   Key lookup
 //------------------------------------------------------------------------------
@@ -982,7 +1076,10 @@ bool d_test_options_set_ptr(struct dj_test_options* _config,
  * @return the key, or UINT32_MAX, cast to the enum, if `_key` is `NULL`,
  *         unknown, or names a metadata entry.
  */
-enum DTestConfigKey d_test_options_key_from_string(const char* _key);
+enum DTestConfigKey
+d_test_options_key_from_string(
+    const char* _key
+);
 
 
 #endif  // DJINTERP_C_TEST_OPTIONS_H

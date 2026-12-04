@@ -8,10 +8,9 @@
 * handlers wherever handlers are bound. Neither test_timer.h nor DTest's
 * runners include this file.
 *
-* THE CALLER OWNS THE BINDINGS
-* ----------------------------
-*   A step keeps a pointer to its binding, and the binding to the timer, so both
-* must outlive every place the step is bound, or it is unbound first.
+*   The caller owns the bindings. A step keeps a pointer to its binding, and the
+* binding to the timer, so both must outlive every place the step is bound, or
+* it is unbound first.
 *
 * HOW TO USE
 * ----------
@@ -57,9 +56,9 @@ TABLE OF CONTENTS
 #define DJINTERP_C_TEST_TIMER_EVENT_H 1
 
 // djinterp
-#include "../../../c/djinterp.h"             // framework root
-#include "../../../c/util/timer/timer_event.h" // dj_timer_event
-#include "./test_timer.h"                    // dj_test_timer
+#include "../../../c/djinterp.h"                // framework root
+#include "../../../c/util/timer/timer_event.h"  // dj_timer_event
+#include "./test_timer.h"                       // dj_test_timer
 
 
 D_EXTERN_C_BEGIN

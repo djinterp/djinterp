@@ -10,13 +10,17 @@
 * path:      /src/djinterp/modules/test/c/test_counter.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_counter.h"  // corresponding header
+// std
+#include <stddef.h>  // size_t, NULL
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t
 #if ( D_INTERNAL_TEST_COUNTER_MACHINE && RE_STD_HAS_INT64 )
     // std
     #include <string.h>  // strlen
-#endif  // D_INTERNAL_TEST_COUNTER_MACHINE && RE_STD_HAS_INT64
+#endif
 
 
 /**
@@ -28,14 +32,16 @@
  *                          reached without negating it.
  * @return whether the whole amount applied.
  */
-static bool
+static
+bool
 d_internal_test_counter_move(
     struct dj_counter_i64_bounded* _counter,
     int64_t                        _amount
 )
 {
     return (_amount >= 0)
-        ? d_counter_i64_bounded_add(_counter, (uint64_t)_amount)
+        ? d_counter_i64_bounded_add(_counter,
+                                    (uint64_t)_amount)
         : d_counter_i64_bounded_sub(_counter,
                                     (uint64_t)(-(_amount + 1)) + 1u);
 }
@@ -47,15 +53,18 @@ d_internal_test_counter_move(
  * @param[in]     _amount   the amount.
  * @return whether the whole amount applied.
  */
-static bool
+static
+bool
 d_internal_test_counter_overflow_move(
     struct dj_counter_i64* _counter,
     int64_t                _amount
 )
 {
     return (_amount >= 0)
-        ? d_counter_i64_add(_counter, (uint64_t)_amount)
-        : d_counter_i64_sub(_counter, (uint64_t)(-(_amount + 1)) + 1u);
+        ? d_counter_i64_add(_counter,
+                            (uint64_t)_amount)
+        : d_counter_i64_sub(_counter,
+                            (uint64_t)(-(_amount + 1)) + 1u);
 }
 
 /*
@@ -173,7 +182,8 @@ d_test_counter_decrement(
         d_test_counter_as_counter(_counter);
 
     return (_amount >= 0)
-        ? d_counter_i64_bounded_sub(counter, (uint64_t)_amount)
+        ? d_counter_i64_bounded_sub(counter,
+                                    (uint64_t)_amount)
         : d_counter_i64_bounded_add(counter,
                                     (uint64_t)(-(_amount + 1)) + 1u);
 }
@@ -658,19 +668,19 @@ d_test_tally_merge(
 
 // the abstract machine, only when a build opts in (test_counter.h, section 4)
 #if ( D_INTERNAL_TEST_COUNTER_MACHINE && RE_STD_HAS_INT64 )
-    // d_internal_test_tally_when_full_names
+    // WHEN_FULL_NAMES
     //   constant: the names tally_when_full takes, with their values.
     static const struct dj_option_env_name
-    d_internal_test_tally_when_full_names[] =
+    WHEN_FULL_NAMES[] =
     {
         { "refuse",   (int64_t)D_TEST_TALLY_FULL_REFUSE },
         { "overflow", (int64_t)D_TEST_TALLY_FULL_OVERFLOW }
     };
 
-    // d_internal_test_counter_env_vars
+    // COUNTER_ENV_VARS
     //   constant: the schema, each default pinned to its knob.
     static const struct dj_option_env_var
-    d_internal_test_counter_env_vars[D_TEST_COUNTER_ENV_VAR_COUNT] =
+    COUNTER_ENV_VARS[D_TEST_COUNTER_ENV_VAR_COUNT] =
     {
         D_OPTION_ENV_INT_RANGE_KNOB("tally_limit",
                                     D_CFG_TEST_TALLY_CAPACITY,
@@ -678,7 +688,7 @@ d_test_tally_merge(
                                     D_CFG_TEST_TALLY_CAPACITY,
                                     "keys one tally tracks at most"),
         D_OPTION_ENV_CHOICE_KNOB("tally_when_full",
-                                 d_internal_test_tally_when_full_names,
+                                 WHEN_FULL_NAMES,
                                  D_CFG_TEST_TALLY_WHEN_FULL,
                                  "a full tally refuses another key, or "
                                  "counts it in its overflow"),
@@ -700,7 +710,8 @@ d_test_tally_merge(
      * @param[in] _default  what to give when the frame does not declare it.
      * @return the value in force, or `_default`.
      */
-    static int64_t
+    static
+    int64_t
     d_internal_test_counter_env_int(
         const struct dj_option_env* _env,
         uint32_t                    _scope,
@@ -732,7 +743,8 @@ d_test_tally_merge(
      * @param[in] _default  what to give when the frame does not declare it.
      * @return the value in force, or `_default`.
      */
-    static bool
+    static
+    bool
     d_internal_test_counter_env_bool(
         const struct dj_option_env* _env,
         uint32_t                    _scope,
@@ -762,7 +774,7 @@ d_test_tally_merge(
     const struct dj_option_env_var*
     d_test_counter_env_vars(void)
     {
-        return d_internal_test_counter_env_vars;
+        return COUNTER_ENV_VARS;
     }
 
     /*

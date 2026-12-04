@@ -12,14 +12,19 @@
 * path:      /src/djinterp/modules/test/c/test_options.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.19
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_options.h"  // corresponding header
 // std
+#include <stddef.h>  // size_t, NULL
 #include <stdlib.h>  // calloc, free
 // djinterp
+#include "../../../../../inc/djinterp/c/container/map/min_enum_map.h"  // d_min_enum_map_*
 #include "../../../../../inc/djinterp/c/container/registry/registry.h"  // dj_registry
-#include "../../../../../inc/djinterp/c/meta/type_info.h"       // D_TYPE_INFO_*
+#include "../../../../../inc/djinterp/c/meta/type_info.h"  // D_TYPE_INFO_*
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t,
+                                                          // uint16_t
 
 
 //==============================================================================
@@ -40,7 +45,7 @@
 // dj_min_enum_map.
 struct dj_test_options_override_row
 {
-    const char*         key;         // MUST BE FIRST
+    const char*         key;         // must be first
     uint32_t            flag;        // DTestConfigKey
     uint32_t            value_type;  // d_type_info
     union dj_test_value value;       // override value
@@ -56,7 +61,8 @@ struct dj_test_options_override_row
  * d_test_registry_init does the work, once; every public function here that
  * reads the registry calls this first.
  */
-static void
+static
+void
 d_internal_test_registry_init_once(void)
 {
     d_test_registry_init();
@@ -75,7 +81,8 @@ d_internal_test_registry_init_once(void)
  * reads as a config key. D_TEST_REGISTRY_FOREACH declares `row` itself, in its
  * loop.
  */
-static const struct dj_test_registry_row*
+static
+const struct dj_test_registry_row*
 d_internal_test_registry_config_row_from_flag(
     uint32_t _flag
 )
@@ -100,7 +107,8 @@ d_internal_test_registry_config_row_from_flag(
  * @param[in] _flag    the config key.
  * @return `true` if `_config` has an override for `_flag`.
  */
-static bool
+static
+bool
 d_internal_test_options_has_override(
     const struct dj_test_options* _config,
     uint32_t                      _flag
@@ -125,16 +133,13 @@ d_internal_test_options_has_override(
  * @return the override, the value itself cast to a pointer; `NULL` if there
  *         is none.
  */
-static void*
+static
+void*
 d_internal_test_options_get_override_ptr(
     const struct dj_test_options* _config,
     uint32_t                      _flag
 )
 {
-    void* value;
-
-    value = NULL;
-
     // parameter validation; no map, no overrides
     if ( (!_config) ||
          (!_config->settings) )
@@ -143,6 +148,8 @@ d_internal_test_options_get_override_ptr(
     }
 
     // NULL when the key has no override: the map's "not found"
+    void* value = NULL;
+
     (void)d_min_enum_map_get(_config->settings,
                              (int)_flag,
                              &value);
@@ -159,7 +166,8 @@ d_internal_test_options_get_override_ptr(
  * @return `true` if stored; `false` if `_config` or its map is `NULL`, or the
  *         map could not store it.
  */
-static bool
+static
+bool
 d_internal_test_options_set_override(
     struct dj_test_options* _config,
     uint32_t                _flag,
@@ -191,7 +199,8 @@ d_internal_test_options_set_override(
  * member their type needs from it: the low bytes of the pointer, so this
  * assumes a little-endian target for anything narrower than a pointer.
  */
-static union dj_test_value
+static
+union dj_test_value
 d_internal_test_options_get_value(
     const struct dj_test_options* _config,
     uint32_t                      _key

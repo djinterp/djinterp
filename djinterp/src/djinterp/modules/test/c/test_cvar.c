@@ -15,9 +15,14 @@
 *                                                            revised: 2026.11.08
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_cvar.h"  // corresponding header
+// std
+#include <stddef.h>  // size_t, NULL
 // djinterp
 #include "../../../../../inc/djinterp/c/container/registry/registry.h"  // d_registry_*
-#include "../../../../../inc/djinterp/c/meta/type_info.h"       // D_TYPE_INFO_*
+#include "../../../../../inc/djinterp/c/meta/type_info.h"  // D_TYPE_INFO_*
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t,
+                                                          // uint16_t
 
 
 //==============================================================================
@@ -297,7 +302,8 @@ static bool g_test_registry_initialized = false;
  * so they are the table's own values. Not thread-safe: the first call must not
  * race another.
  */
-static void
+static
+void
 d_internal_test_registry_init_once(void)
 {
     // already initialized
@@ -357,7 +363,8 @@ d_internal_test_registry_init_once(void)
  * A linear scan of the table: the lookup is sorted by key, not by flag. The
  * index is the defaults' index too.
  */
-static struct dj_test_registry_row*
+static
+struct dj_test_registry_row*
 d_internal_test_registry_find_by_flag_ex(
     uint32_t _flag,
     size_t*  _out_index

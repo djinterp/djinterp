@@ -8,10 +8,14 @@
 * path:      /src/djinterp/modules/test/c/test_timer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.04
 *******************************************************************************/
-
 #include "../../../../../inc/djinterp/modules/test/c/test_timer.h"  // corresponding header
+// std
+#include <stddef.h>  // NULL
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t,
+                                                          // INT64_MAX
 
 
 /**
@@ -20,7 +24,8 @@
  * @param[in] _nanoseconds  the time.
  * @return it, at most INT64_MAX.
  */
-static int64_t
+static
+int64_t
 d_internal_test_timer_signed(
     uint64_t _nanoseconds
 )
@@ -109,8 +114,10 @@ d_test_timer_increment(
     struct dj_timer_ns64* timer = d_test_timer_as_timer(_timer);
 
     return (_amount >= 0)
-        ? d_timer_ns64_add(timer, (uint64_t)_amount)
-        : d_timer_ns64_sub(timer, (uint64_t)(-(_amount + 1)) + 1u);
+        ? d_timer_ns64_add(timer,
+                           (uint64_t)_amount)
+        : d_timer_ns64_sub(timer,
+                           (uint64_t)(-(_amount + 1)) + 1u);
 }
 
 /*
@@ -126,8 +133,10 @@ d_test_timer_decrement(
     struct dj_timer_ns64* timer = d_test_timer_as_timer(_timer);
 
     return (_amount >= 0)
-        ? d_timer_ns64_sub(timer, (uint64_t)_amount)
-        : d_timer_ns64_add(timer, (uint64_t)(-(_amount + 1)) + 1u);
+        ? d_timer_ns64_sub(timer,
+                           (uint64_t)_amount)
+        : d_timer_ns64_add(timer,
+                           (uint64_t)(-(_amount + 1)) + 1u);
 }
 
 /*
@@ -184,7 +193,8 @@ d_test_timer_elapsed_at(
 {
     return (_timer)
         ? d_internal_test_timer_signed(
-              d_timer_ns64_elapsed_at(&_timer->timer, _now))
+              d_timer_ns64_elapsed_at(&_timer->timer,
+                                      _now))
         : 0;
 }
 

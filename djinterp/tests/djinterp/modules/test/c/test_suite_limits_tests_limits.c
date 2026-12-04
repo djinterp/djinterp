@@ -9,20 +9,9 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_limits_tests_limits.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.04
 *******************************************************************************/
-// fork, pipe, poll, dup2 and waitpid are POSIX's, which a strict C build
-// hides unless the unit asks for them; a feature-test macro must precede
-// every include
-#if ( (!defined(_WIN32))          &&                                           \
-      (!defined(_POSIX_C_SOURCE)) &&                                           \
-      (!defined(_XOPEN_SOURCE))   &&                                           \
-      (!defined(_GNU_SOURCE)) )
-    #define _POSIX_C_SOURCE 200809L
-#endif
-
 #include "./test_suite_limits_tests.h"  // corresponding header
-
 // std
 #include <signal.h>  // SIGABRT
 #include <stdio.h>   // FILE, tmpfile, snprintf

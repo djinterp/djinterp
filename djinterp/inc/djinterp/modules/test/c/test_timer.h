@@ -12,16 +12,12 @@
 *   Nothing here knows about events: a suite starts and stops a test timer by
 * hand, or binds the handlers of test_timer_event.h, the tie-in.
 *
-* THE CLOCK IS AN ARGUMENT
-* ------------------------
-*   As in timer.h, a timer stores no clock. The plain forms read the monotonic
-* clock, d_clock_ns; the _at forms take the reading, so a test drives a test
-* timer with readings of its own and gets exact times.
+*   The clock is an argument. As in timer.h, a timer stores no clock. The plain
+* forms read the monotonic clock, d_clock_ns; the _at forms take the reading, so
+* a test drives a test timer with readings of its own and gets exact times.
 *
-* ZERO IS A TIMER
-* ---------------
-*   A zero-filled struct dj_test_timer, or one set from D_TEST_TIMER_INIT, is a
-* stopped timer at zero.
+*   Zero is a timer. A zero-filled struct dj_test_timer, or one set from
+* D_TEST_TIMER_INIT, is a stopped timer at zero.
 *
 * HOW TO USE
 * ----------
@@ -74,8 +70,8 @@ TABLE OF CONTENTS
 #define DJINTERP_C_TEST_TIMER_H 1
 
 // djinterp
-#include "../../../c/djinterp.h"     // framework root
-#include "../../../c/util/timer/timer.h" // dj_timer_ns64
+#include "../../../c/djinterp.h"          // framework root
+#include "../../../c/util/timer/timer.h"  // dj_timer_ns64
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t
 

@@ -10,8 +10,6 @@
 *             modules/test/cpp/test_counter.hpp (the counter defaults)
 *   requires: cfg_common.h (helpers)
 *
-* THREE LAYERS, EACH OPTIONAL
-* ---------------------------
 *   A knob here is the build's default. The run time can override it per tally
 * or per counter through the options structs (struct dj_test_tally_options,
 * struct dj_test_counter_options), whose init functions read these knobs. And a
@@ -46,15 +44,15 @@
 * path:      /inc/djinterp/modules/test/config/c/cfg_test_counter.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_C_TEST_CFG_TEST_COUNTER_H
 #define DJINTERP_CONFIG_C_TEST_CFG_TEST_COUNTER_H 1
 
 // djinterp
-#include "../../../../config/cfg_common.h" // D_CFG_* helpers, user overrides
-#include "./cfg_test_suite.h"                 // D_INTERNAL_TEST_SUITE_MACHINE
+#include "../../../../config/cfg_common.h"  // D_CFG_* helpers, user overrides
+#include "./cfg_test_suite.h"               // D_INTERNAL_TEST_SUITE_MACHINE
 
 
 // D_CFG_TEST_TALLY_CAPACITY
@@ -63,12 +61,12 @@
 // the default costs under two kilobytes a tally. It is storage, fixed at
 // build time; a run may track fewer (dj_test_tally_options.limit), never more.
 #ifndef D_CFG_TEST_TALLY_CAPACITY
-#   define D_CFG_TEST_TALLY_CAPACITY 16
-#endif
+    #define D_CFG_TEST_TALLY_CAPACITY 16
+#endif  // D_CFG_TEST_TALLY_CAPACITY
 
 #if ( (D_CFG_NORM(D_CFG_TEST_TALLY_CAPACITY) < 1) ||                          \
       (D_CFG_NORM(D_CFG_TEST_TALLY_CAPACITY) > 4096) )
-#   error "D_CFG_TEST_TALLY_CAPACITY must be between 1 and 4096"
+    #error "D_CFG_TEST_TALLY_CAPACITY must be between 1 and 4096"
 #endif
 
 // D_CFG_TEST_TALLY_WHEN_FULL
@@ -77,23 +75,23 @@
 // visible. 1 counts it in the tally's overflow counter instead, so totals
 // stay whole and the overflow says how much was not told apart.
 #ifndef D_CFG_TEST_TALLY_WHEN_FULL
-#   define D_CFG_TEST_TALLY_WHEN_FULL 0
-#endif
+    #define D_CFG_TEST_TALLY_WHEN_FULL 0
+#endif  // D_CFG_TEST_TALLY_WHEN_FULL
 
 #if ( (D_CFG_NORM(D_CFG_TEST_TALLY_WHEN_FULL) < 0) ||                         \
       (D_CFG_NORM(D_CFG_TEST_TALLY_WHEN_FULL) > 1) )
-#   error "D_CFG_TEST_TALLY_WHEN_FULL must be 0 (refuse) or 1 (overflow)"
+    #error "D_CFG_TEST_TALLY_WHEN_FULL must be 0 (refuse) or 1 (overflow)"
 #endif
 
 // D_CFG_TEST_COUNTER_STEP
 //   brief: how far one recorded occurrence moves a test counter.
 // Default 1. Not 0, which would count nothing; negative counts down.
 #ifndef D_CFG_TEST_COUNTER_STEP
-#   define D_CFG_TEST_COUNTER_STEP 1
-#endif
+    #define D_CFG_TEST_COUNTER_STEP 1
+#endif  // D_CFG_TEST_COUNTER_STEP
 
 #if (D_CFG_NORM(D_CFG_TEST_COUNTER_STEP) == 0)
-#   error "D_CFG_TEST_COUNTER_STEP must not be 0"
+    #error "D_CFG_TEST_COUNTER_STEP must not be 0"
 #endif
 
 // D_CFG_TEST_COUNTER_FLOOR
@@ -102,12 +100,12 @@
 // negative, so a build that only counts may want 1; one that also counts
 // down to a balance wants 0.
 #ifndef D_CFG_TEST_COUNTER_FLOOR
-#   define D_CFG_TEST_COUNTER_FLOOR 0
-#endif
+    #define D_CFG_TEST_COUNTER_FLOOR 0
+#endif  // D_CFG_TEST_COUNTER_FLOOR
 
 #if ( (D_CFG_NORM(D_CFG_TEST_COUNTER_FLOOR) < 0) ||                           \
       (D_CFG_NORM(D_CFG_TEST_COUNTER_FLOOR) > 1) )
-#   error "D_CFG_TEST_COUNTER_FLOOR must be 0 or 1"
+    #error "D_CFG_TEST_COUNTER_FLOOR must be 0 or 1"
 #endif
 
 // D_CFG_TEST_COUNTER_MACHINE
@@ -116,12 +114,12 @@
 // 64-bit integer, and a program that does not run DTest as a machine has no
 // use for it.
 #ifndef D_CFG_TEST_COUNTER_MACHINE
-#   define D_CFG_TEST_COUNTER_MACHINE 0
-#endif
+    #define D_CFG_TEST_COUNTER_MACHINE 0
+#endif  // D_CFG_TEST_COUNTER_MACHINE
 
 #if ( (D_CFG_NORM(D_CFG_TEST_COUNTER_MACHINE) < 0) ||                         \
       (D_CFG_NORM(D_CFG_TEST_COUNTER_MACHINE) > 1) )
-#   error "D_CFG_TEST_COUNTER_MACHINE must be 0 or 1"
+    #error "D_CFG_TEST_COUNTER_MACHINE must be 0 or 1"
 #endif
 
 // D_INTERNAL_TEST_TALLY_CAPACITY

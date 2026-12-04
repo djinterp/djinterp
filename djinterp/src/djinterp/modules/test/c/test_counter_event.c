@@ -11,6 +11,8 @@
 *                                                            revised: 2026.11.24
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_counter_event.h"  // corresponding header
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 
 
 /*

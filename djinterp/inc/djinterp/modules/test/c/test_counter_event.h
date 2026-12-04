@@ -10,17 +10,13 @@
 *   The tally key and the event key are separate choices; a suite that likes
 * may use the one as the other.
 *
-* ONE TEST COUNTER
-* ----------------
-*   A test counter is a counter, so its handler is
+*   One test counter. A test counter is a counter, so its handler is
 * c/util/counter/counter_event.h's, aimed at it by d_test_counter_event_init
 * with the counter's step.
 *
-* THE CALLER OWNS THE BINDING
-* ---------------------------
-*   A step keeps a pointer to its binding, and the binding to its tally or
-* counter, so both must outlive every place the step is bound, or it is unbound
-* first.
+*   The caller owns the binding. A step keeps a pointer to its binding, and the
+* binding to its tally or counter, so both must outlive every place the step is
+* bound, or it is unbound first.
 *
 * HOW TO USE
 * ----------
@@ -73,10 +69,10 @@ TABLE OF CONTENTS
 #define DJINTERP_C_TEST_COUNTER_EVENT_H 1
 
 // djinterp
-#include "../../../c/djinterp.h"                  // framework root
-#include "../../../c/event/event_handler_common.h" // dj_event_step
-#include "../../../c/util/counter/counter_event.h" // dj_counter_event
-#include "./test_counter.h"                       // dj_test_tally
+#include "../../../c/djinterp.h"                    // framework root
+#include "../../../c/event/event_handler_common.h"  // dj_event_step
+#include "../../../c/util/counter/counter_event.h"  // dj_counter_event
+#include "./test_counter.h"                         // dj_test_tally
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
 

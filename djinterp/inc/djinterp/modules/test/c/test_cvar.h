@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/modules/test/c/test_cvar.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.16
-*                                                            revised: 2026.11.08
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -107,9 +107,9 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t, NULL
 // djinterp
-#include "../../../c/djinterp.h"                // framework root
-#include "../../../c/container/registry/registry.h" // dj_registry, its iterators
-#include "../../../c/meta/type_info.h"          // D_TYPE_INFO_*
+#include "../../../c/djinterp.h"                     // framework root
+#include "../../../c/container/registry/registry.h"  // dj_registry, iterators
+#include "../../../c/meta/type_info.h"               // D_TYPE_INFO_*
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint16_t,
                                                    // uint32_t
@@ -229,7 +229,7 @@ union dj_test_value
 // as dj_registry's lookup reads it there.
 struct dj_test_registry_row
 {
-    const char*         key;           // primary lookup key (MUST BE FIRST)
+    const char*         key;           // primary lookup key (must be first)
     uint32_t            flag;          // DTestConfigKey or DTestMetadataFlag
     uint16_t            command_flags; // row flags (DTestRegistryRowFlag)
     uint32_t            value_type;    // d_type_info: how to read the value
@@ -241,7 +241,7 @@ struct dj_test_registry_row
 //==============================================================================
 // 5.  PUBLIC API
 //==============================================================================
-// Every function makes d_test_registry_init's call first, so none needs it.
+// every function makes d_test_registry_init's call first, so none needs it.
 
 
 // 5.1    Initialization
@@ -250,14 +250,16 @@ struct dj_test_registry_row
  * @brief Builds the registry's lookup and its aliases, and records every row's
  *        default; the first call only.
  */
-void                d_test_registry_init(void);
+void
+d_test_registry_init(void);
 
 /**
  * @brief The registry itself, initialized, for dj_registry's own calls.
  *
  * @return the registry; never `NULL`.
  */
-struct dj_registry* d_test_registry_registry(void);
+struct dj_registry*
+d_test_registry_registry(void);
 
 // 5.2    Row access
 //------------------------------------------------------------------------------
@@ -267,7 +269,10 @@ struct dj_registry* d_test_registry_registry(void);
  * @param[in] _key  the key; may be `NULL`.
  * @return the row, or `NULL` if `_key` is `NULL` or unknown.
  */
-struct dj_test_registry_row* d_test_registry_find(const char* _key);
+struct dj_test_registry_row*
+d_test_registry_find(
+    const char* _key
+);
 
 /**
  * @brief Finds a row by its flag.
@@ -275,7 +280,10 @@ struct dj_test_registry_row* d_test_registry_find(const char* _key);
  * @param[in] _flag  a DTestConfigKey or a DTestMetadataFlag.
  * @return the row, or `NULL` if no row has `_flag`.
  */
-struct dj_test_registry_row* d_test_registry_find_by_flag(uint32_t _flag);
+struct dj_test_registry_row*
+d_test_registry_find_by_flag(
+    uint32_t _flag
+);
 
 // 5.3    Value access
 //------------------------------------------------------------------------------
@@ -287,8 +295,11 @@ struct dj_test_registry_row* d_test_registry_find_by_flag(uint32_t _flag);
  * @return `true` if set; `false` if the registry is frozen or no row has
  *         `_flag`.
  */
-bool                d_test_registry_set(uint32_t            _flag,
-                                        union dj_test_value _value);
+bool
+d_test_registry_set(
+    uint32_t            _flag,
+    union dj_test_value _value
+);
 
 /**
  * @brief Reads a row's value.
@@ -296,7 +307,10 @@ bool                d_test_registry_set(uint32_t            _flag,
  * @param[in] _flag  the row's flag.
  * @return the value, or a `NULL` pointer value if no row has `_flag`.
  */
-union dj_test_value d_test_registry_get(uint32_t _flag);
+union dj_test_value
+d_test_registry_get(
+    uint32_t _flag
+);
 
 /**
  * @brief Restores a row's value to its default.
@@ -304,14 +318,18 @@ union dj_test_value d_test_registry_get(uint32_t _flag);
  * @param[in] _flag  the row's flag; a flag no row has does nothing.
  * @post Nothing changes while the registry is frozen.
  */
-void                d_test_registry_reset(uint32_t _flag);
+void
+d_test_registry_reset(
+    uint32_t _flag
+);
 
 /**
  * @brief Restores every row's value to its default.
  *
  * @post Nothing changes while the registry is frozen.
  */
-void                d_test_registry_reset_all(void);
+void
+d_test_registry_reset_all(void);
 
 // 5.4    Argument validation
 //------------------------------------------------------------------------------
@@ -323,14 +341,17 @@ void                d_test_registry_reset_all(void);
  *                                    which will do.
  * @return `true` if `_key` names a row with any of those bits set.
  */
-bool d_test_registry_is_valid_arg(const char* _key,
-                                  uint16_t    _required_command_flag);
+bool
+d_test_registry_is_valid_arg(
+    const char* _key,
+    uint16_t    _required_command_flag
+);
 
 
 //==============================================================================
 // 6.  DEFAULT VALUE HELPERS
 //==============================================================================
-// Declared but never defined: commented out until implemented (2026.09.30).
+// declared but never defined: commented out until implemented (2026.09.30).
 // union dj_test_value d_test_registry_get_default(uint32_t _flag);
 // union dj_test_value d_test_registry_get_default_by_key(const char* _key);
 
@@ -367,7 +388,7 @@ bool d_test_registry_is_valid_arg(const char* _key,
 //==============================================================================
 // 8.  TYPED ACCESS MACROS
 //==============================================================================
-// Each looks a row up by key and reads one field; an unknown key reads NULL,
+// each looks a row up by key and reads one field; an unknown key reads NULL,
 // false or 0.
 
 
@@ -465,17 +486,53 @@ bool d_test_registry_is_valid_arg(const char* _key,
 
 // 9.1    Row predicates
 //------------------------------------------------------------------------------
-// filters for d_registry_iterator_filtered: whether `_row`, a
-// dj_test_registry_row, is a config, a metadata or a required row; `_context`
-// is unused
-bool d_test_registry_is_config_row(const void* _row,
-                                   const void* _context);
+// filters for d_registry_iterator_filtered, one for each command flag a row
+// can carry.
 
-bool d_test_registry_is_metadata_row(const void* _row,
-                                     const void* _context);
+/**
+ * @brief Says whether a row is a config row, for
+ *        d_registry_iterator_filtered.
+ *
+ * @param[in] _row      the row, a struct dj_test_registry_row.
+ * @param[in] _context  not used; may be `NULL`.
+ * @pre `_row` is not `NULL`.
+ * @return `true` when the row carries D_TEST_REGISTRY_FLAG_IS_CONFIG.
+ */
+bool
+d_test_registry_is_config_row(
+    const void* _row,
+    const void* _context
+);
 
-bool d_test_registry_is_required_row(const void* _row,
-                                     const void* _context);
+/**
+ * @brief Says whether a row is a metadata row, for
+ *        d_registry_iterator_filtered.
+ *
+ * @param[in] _row      the row, a struct dj_test_registry_row.
+ * @param[in] _context  not used; may be `NULL`.
+ * @pre `_row` is not `NULL`.
+ * @return `true` when the row carries D_TEST_REGISTRY_FLAG_IS_METADATA.
+ */
+bool
+d_test_registry_is_metadata_row(
+    const void* _row,
+    const void* _context
+);
+
+/**
+ * @brief Says whether a row is a required row, for
+ *        d_registry_iterator_filtered.
+ *
+ * @param[in] _row      the row, a struct dj_test_registry_row.
+ * @param[in] _context  not used; may be `NULL`.
+ * @pre `_row` is not `NULL`.
+ * @return `true` when the row carries D_TEST_REGISTRY_FLAG_IS_REQUIRED.
+ */
+bool
+d_test_registry_is_required_row(
+    const void* _row,
+    const void* _context
+);
 
 
 //==============================================================================

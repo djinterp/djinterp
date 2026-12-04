@@ -5,46 +5,36 @@
 * (c/util/counter/counter.h) plus the step one occurrence moves it by, and a
 * tally is a set of test counters kept by key.
 *
-* NOTHING HERE KNOWS WHAT IS COUNTED
-* ----------------------------------
-*   The owner's ruling of 2026-11-09 made DTest default-agnostic: a tally counts
-* under whichever keys its caller chooses - assertions, tests, retries, bytes,
-* anything - and holds whichever counters its caller tracks. The fixed fields
-* that came before (assertions_passed, assertions_total, tests_passed,
-* tests_total; ruling #79's field form) are gone; a caller who wants those four
-* tracks four keys of its own.
+*   Nothing here knows what is counted. The owner's ruling of 2026-11-09 made
+* DTest default-agnostic: a tally counts under whichever keys its caller chooses
+* - assertions, tests, retries, bytes, anything - and holds whichever counters
+* its caller tracks. The fixed fields that came before (assertions_passed,
+* assertions_total, tests_passed, tests_total; ruling #79's field form) are
+* gone; a caller who wants those four tracks four keys of its own.
 *
-* DERIVED, THE C WAY
-* ------------------
-*   A struct dj_test_counter begins with counter.h's bounded int64_t counter,
-* struct dj_counter_i64_bounded, so a pointer to one is a pointer to the
-* other, and every counter.h function of that type works on it through
-* d_test_counter_as_counter; d_counter_i64_bounded_ref makes it any counter. A
-* floor is a lower bound of zero; without one the bounds are int64_t's whole
-* range. The operations are also given here under DTest's names, with signed
-* amounts, and recording one occurrence (d_test_counter_record) moves a
-* counter by its step.
+*   Derived, the C way. A struct dj_test_counter begins with counter.h's bounded
+* int64_t counter, struct dj_counter_i64_bounded, so a pointer to one is a
+* pointer to the other, and every counter.h function of that type works on it
+* through d_test_counter_as_counter; d_counter_i64_bounded_ref makes it any
+* counter. A floor is a lower bound of zero; without one the bounds are
+* int64_t's whole range. The operations are also given here under DTest's names,
+* with signed amounts, and recording one occurrence (d_test_counter_record)
+* moves a counter by its step.
 *
-* COUNTED BY HAND
-* ---------------
-*   Nothing here knows about events. A suite records and increments as it goes;
-* one that wants events to count for it binds the handlers of
-* test_counter_event.h, the tie-in, which hands a tally key or a test counter
-* off to the event core.
+*   Counted by hand. Nothing here knows about events. A suite records and
+* increments as it goes; one that wants events to count for it binds the
+* handlers of test_counter_event.h, the tie-in, which hands a tally key or a
+* test counter off to the event core.
 *
-* CONFIGURED IN THREE LAYERS
-* --------------------------
-*   Every setting - a counter's step and floor, a tally's limit and what it
-* does when full - has a D_CFG_* knob with a sensible default
-* (cfg_test_counter.h); a run overrides it per counter or per tally through the
-* options structs below; and, opt-in with D_CFG_TEST_COUNTER_MACHINE, a program
-* that runs DTest as an abstract machine gets the same settings as an option_env
-* schema (section 4).
+*   Configured in three layers. Every setting - a counter's step and floor, a
+* tally's limit and what it does when full - has a D_CFG_* knob with a sensible
+* default (cfg_test_counter.h); a run overrides it per counter or per tally
+* through the options structs below; and, opt-in with
+* D_CFG_TEST_COUNTER_MACHINE, a program that runs DTest as an abstract machine
+* gets the same settings as an option_env schema (section 4).
 *
-* ZERO IS A TALLY
-* ---------------
-*   A zero-filled struct dj_test_tally is an empty one that uses the knobs'
-* defaults, and its storage is D_CFG_TEST_TALLY_CAPACITY.
+*   Zero is a tally. A zero-filled struct dj_test_tally is an empty one that
+* uses the knobs' defaults, and its storage is D_CFG_TEST_TALLY_CAPACITY.
 *
 * HOW TO USE
 * ----------
@@ -127,9 +117,9 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../c/djinterp.h" // framework root
-#include "../config/c/cfg_test_counter.h"                     // the knobs
-#include "../../../c/util/counter/counter.h" // dj_counter_i64_bounded
+#include "../../../c/djinterp.h"              // framework root
+#include "../config/c/cfg_test_counter.h"     // the knobs
+#include "../../../c/util/counter/counter.h"  // dj_counter_i64_bounded
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int64_t, RE_STD_HAS_INT64
 
@@ -445,10 +435,10 @@ d_test_tally_options_init(
  *
  * @param[out] _tally    the tally to set.
  * @param[in]  _options  the options; `NULL` means the knobs' defaults.
+ * @pre No handler is bound to count into the tally.
  * @return `true` when set; `false` when `_tally` is `NULL`, the limit is 0
  *         or above D_TEST_TALLY_CAPACITY, the full-tally policy is unknown,
  *         or the counter step is 0, and then nothing changes.
- * @pre No handler is bound to count into the tally.
  */
 bool
 d_test_tally_init(
@@ -476,10 +466,10 @@ d_test_tally_options_of(
  *
  * @param[in,out] _tally  the tally.
  * @param[in]     _key    the key.
+ * @post A returned counter stays at its address until the tally is cleared.
  * @return the key's counter, a new one at 0 with the tally's counter options
  *         when the key was not tracked; `NULL` when the tally has reached its
  *         limit, or is `NULL`.
- * @post A returned counter stays at its address until the tally is cleared.
  */
 struct dj_test_counter*
 d_test_tally_track(
@@ -609,7 +599,7 @@ d_test_tally_merge(
 //==============================================================================
 // 4.  THE ABSTRACT MACHINE (OPT-IN)
 //==============================================================================
-// With D_CFG_TEST_COUNTER_MACHINE, the settings above as variables of an
+// with D_CFG_TEST_COUNTER_MACHINE, the settings above as variables of an
 // option_env frame (c/option/option_env.h): a program declares the schema in
 // its machine's frame, binds what it likes - "tally_limit=8" by text, a
 // script, the environment, the command line - and reads the result into a

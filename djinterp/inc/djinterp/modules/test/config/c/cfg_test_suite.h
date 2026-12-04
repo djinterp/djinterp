@@ -13,8 +13,6 @@
 *             modules/test/cpp/test_options.hpp (the option set's defaults)
 *   requires: cfg_common.h (helpers)
 *
-* THREE LAYERS, EACH OPTIONAL
-* ---------------------------
 *   A knob here is the build's default. A run overrides it through struct
 * dj_test_suite_options, whose init reads these knobs, or a runner's flag. And
 * a program that runs DTest as an abstract machine can opt in, with
@@ -60,14 +58,14 @@
 * path:      /inc/djinterp/modules/test/config/c/cfg_test_suite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_C_TEST_CFG_TEST_SUITE_H
 #define DJINTERP_CONFIG_C_TEST_CFG_TEST_SUITE_H 1
 
 // djinterp
-#include "../../../../config/cfg_common.h" // D_CFG_* helpers, user overrides
+#include "../../../../config/cfg_common.h"  // D_CFG_* helpers, user overrides
 
 
 // D_CFG_TEST_SHOW
@@ -75,35 +73,35 @@
 //   0 lists failing and skipped tests only; 1 every test; 2 every check as
 // well. The summary and the results table are printed whatever it is.
 #ifndef D_CFG_TEST_SHOW
-#   define D_CFG_TEST_SHOW 1
-#endif
+    #define D_CFG_TEST_SHOW 1
+#endif  // D_CFG_TEST_SHOW
 
 #if ( (D_CFG_NORM(D_CFG_TEST_SHOW) < 0) ||                                    \
       (D_CFG_NORM(D_CFG_TEST_SHOW) > 2) )
-#   error "D_CFG_TEST_SHOW must be 0 (failures), 1 (tests) or 2 (checks)"
+    #error "D_CFG_TEST_SHOW must be 0 (failures), 1 (tests) or 2 (checks)"
 #endif
 
 // D_CFG_TEST_TABLE
 //   brief: print each module's |...| results table (1, the default), or not.
 #ifndef D_CFG_TEST_TABLE
-#   define D_CFG_TEST_TABLE 1
-#endif
+    #define D_CFG_TEST_TABLE 1
+#endif  // D_CFG_TEST_TABLE
 
 #if ( (D_CFG_NORM(D_CFG_TEST_TABLE) < 0) ||                                   \
       (D_CFG_NORM(D_CFG_TEST_TABLE) > 1) )
-#   error "D_CFG_TEST_TABLE must be 0 or 1"
+    #error "D_CFG_TEST_TABLE must be 0 or 1"
 #endif
 
 // D_CFG_TEST_OUTPUT_STREAM
 //   brief: the console stream a report goes to when nothing else is set: 0
 // stdout (the default), 1 stderr.
 #ifndef D_CFG_TEST_OUTPUT_STREAM
-#   define D_CFG_TEST_OUTPUT_STREAM 0
-#endif
+    #define D_CFG_TEST_OUTPUT_STREAM 0
+#endif  // D_CFG_TEST_OUTPUT_STREAM
 
 #if ( (D_CFG_NORM(D_CFG_TEST_OUTPUT_STREAM) < 0) ||                           \
       (D_CFG_NORM(D_CFG_TEST_OUTPUT_STREAM) > 1) )
-#   error "D_CFG_TEST_OUTPUT_STREAM must be 0 (stdout) or 1 (stderr)"
+    #error "D_CFG_TEST_OUTPUT_STREAM must be 0 (stdout) or 1 (stderr)"
 #endif
 
 // D_CFG_TEST_COLOR
@@ -114,24 +112,24 @@
 // only the verdicts (PASS, FAIL, SKIP) and the summary's result, so a report
 // read without it loses nothing.
 #ifndef D_CFG_TEST_COLOR
-#   define D_CFG_TEST_COLOR 0
-#endif
+    #define D_CFG_TEST_COLOR 0
+#endif  // D_CFG_TEST_COLOR
 
 #if ( (D_CFG_NORM(D_CFG_TEST_COLOR) < 0) ||                                   \
       (D_CFG_NORM(D_CFG_TEST_COLOR) > 2) )
-#   error "D_CFG_TEST_COLOR must be 0 (auto), 1 (always) or 2 (never)"
+    #error "D_CFG_TEST_COLOR must be 0 (auto), 1 (always) or 2 (never)"
 #endif
 
 // D_CFG_TEST_TIMING
 //   brief: time each test, and give the sums of its block, its module and the
 // run (1), or not (0, the default).
 #ifndef D_CFG_TEST_TIMING
-#   define D_CFG_TEST_TIMING 0
-#endif
+    #define D_CFG_TEST_TIMING 0
+#endif  // D_CFG_TEST_TIMING
 
 #if ( (D_CFG_NORM(D_CFG_TEST_TIMING) < 0) ||                                  \
       (D_CFG_NORM(D_CFG_TEST_TIMING) > 1) )
-#   error "D_CFG_TEST_TIMING must be 0 or 1"
+    #error "D_CFG_TEST_TIMING must be 0 or 1"
 #endif
 
 // D_CFG_TEST_TIME_UNIT
@@ -139,12 +137,12 @@
 // default) auto, which picks for each time the largest unit it is at least
 // one of. The values are the C++ face's DTestTimeUnit's.
 #ifndef D_CFG_TEST_TIME_UNIT
-#   define D_CFG_TEST_TIME_UNIT 4
-#endif
+    #define D_CFG_TEST_TIME_UNIT 4
+#endif  // D_CFG_TEST_TIME_UNIT
 
 #if ( (D_CFG_NORM(D_CFG_TEST_TIME_UNIT) < 0) ||                               \
       (D_CFG_NORM(D_CFG_TEST_TIME_UNIT) > 4) )
-#   error "D_CFG_TEST_TIME_UNIT must be 0 ns, 1 us, 2 ms, 3 s or 4 auto"
+    #error "D_CFG_TEST_TIME_UNIT must be 0 ns, 1 us, 2 ms, 3 s or 4 auto"
 #endif
 
 // D_CFG_TEST_STOP_ON_FAILURE
@@ -152,24 +150,24 @@
 // (0, the default). The tests not reached are reported as not run, so the
 // totals still add up.
 #ifndef D_CFG_TEST_STOP_ON_FAILURE
-#   define D_CFG_TEST_STOP_ON_FAILURE 0
-#endif
+    #define D_CFG_TEST_STOP_ON_FAILURE 0
+#endif  // D_CFG_TEST_STOP_ON_FAILURE
 
 #if ( (D_CFG_NORM(D_CFG_TEST_STOP_ON_FAILURE) < 0) ||                         \
       (D_CFG_NORM(D_CFG_TEST_STOP_ON_FAILURE) > 1) )
-#   error "D_CFG_TEST_STOP_ON_FAILURE must be 0 or 1"
+    #error "D_CFG_TEST_STOP_ON_FAILURE must be 0 or 1"
 #endif
 
 // D_CFG_TEST_MAX_FAILURES
 //   brief: end the run once this many tests have failed. Default 0, no
 // limit; up to 2147483647. A limit of 1 is D_CFG_TEST_STOP_ON_FAILURE.
 #ifndef D_CFG_TEST_MAX_FAILURES
-#   define D_CFG_TEST_MAX_FAILURES 0
-#endif
+    #define D_CFG_TEST_MAX_FAILURES 0
+#endif  // D_CFG_TEST_MAX_FAILURES
 
 #if ( (D_CFG_NORM(D_CFG_TEST_MAX_FAILURES) < 0) ||                            \
       (D_CFG_NORM(D_CFG_TEST_MAX_FAILURES) > 2147483647) )
-#   error "D_CFG_TEST_MAX_FAILURES must be between 0 and 2147483647"
+    #error "D_CFG_TEST_MAX_FAILURES must be between 0 and 2147483647"
 #endif
 
 // D_CFG_TEST_REPEAT
@@ -177,24 +175,24 @@
 // Each run's summary is printed, then the totals across them; a runner fails
 // if any run failed.
 #ifndef D_CFG_TEST_REPEAT
-#   define D_CFG_TEST_REPEAT 1
-#endif
+    #define D_CFG_TEST_REPEAT 1
+#endif  // D_CFG_TEST_REPEAT
 
 #if ( (D_CFG_NORM(D_CFG_TEST_REPEAT) < 1) ||                                  \
       (D_CFG_NORM(D_CFG_TEST_REPEAT) > 1000000) )
-#   error "D_CFG_TEST_REPEAT must be between 1 and 1000000"
+    #error "D_CFG_TEST_REPEAT must be between 1 and 1000000"
 #endif
 
 // D_CFG_TEST_REPEAT_UNTIL
 //   brief: whether repeating runs all its times (0, the default), or stops
 // after the first run with a failure (1), for hunting a flaky test.
 #ifndef D_CFG_TEST_REPEAT_UNTIL
-#   define D_CFG_TEST_REPEAT_UNTIL 0
-#endif
+    #define D_CFG_TEST_REPEAT_UNTIL 0
+#endif  // D_CFG_TEST_REPEAT_UNTIL
 
 #if ( (D_CFG_NORM(D_CFG_TEST_REPEAT_UNTIL) < 0) ||                            \
       (D_CFG_NORM(D_CFG_TEST_REPEAT_UNTIL) > 1) )
-#   error "D_CFG_TEST_REPEAT_UNTIL must be 0 (all) or 1 (failure)"
+    #error "D_CFG_TEST_REPEAT_UNTIL must be 0 (all) or 1 (failure)"
 #endif
 
 // D_CFG_TEST_UPDATE
@@ -204,12 +202,12 @@
 // run that updated anything passes: review the change (git diff), then run
 // again.
 #ifndef D_CFG_TEST_UPDATE
-#   define D_CFG_TEST_UPDATE 0
-#endif
+    #define D_CFG_TEST_UPDATE 0
+#endif  // D_CFG_TEST_UPDATE
 
 #if ( (D_CFG_NORM(D_CFG_TEST_UPDATE) < 0) ||                                  \
       (D_CFG_NORM(D_CFG_TEST_UPDATE) > 1) )
-#   error "D_CFG_TEST_UPDATE must be 0 or 1"
+    #error "D_CFG_TEST_UPDATE must be 0 or 1"
 #endif
 
 // D_CFG_TEST_TIMEOUT_MS
@@ -217,36 +215,36 @@
 // most 86400000, a day. A spec row's own timeout_ms, when it is not 0, is
 // that test's limit instead.
 #ifndef D_CFG_TEST_TIMEOUT_MS
-#   define D_CFG_TEST_TIMEOUT_MS 0
-#endif
+    #define D_CFG_TEST_TIMEOUT_MS 0
+#endif  // D_CFG_TEST_TIMEOUT_MS
 
 #if ( (D_CFG_NORM(D_CFG_TEST_TIMEOUT_MS) < 0) ||                              \
       (D_CFG_NORM(D_CFG_TEST_TIMEOUT_MS) > 86400000) )
-#   error "D_CFG_TEST_TIMEOUT_MS must be 0 (none) to 86400000"
+    #error "D_CFG_TEST_TIMEOUT_MS must be 0 (none) to 86400000"
 #endif
 
 // D_CFG_TEST_TIMEOUT_WATCHDOG
 //   brief: build the watchdog (1), a thread that ends a run whose test hangs,
 // or leave it out (0, the default). It needs c/sync's threads.
 #ifndef D_CFG_TEST_TIMEOUT_WATCHDOG
-#   define D_CFG_TEST_TIMEOUT_WATCHDOG 0
-#endif
+    #define D_CFG_TEST_TIMEOUT_WATCHDOG 0
+#endif  // D_CFG_TEST_TIMEOUT_WATCHDOG
 
 #if ( (D_CFG_NORM(D_CFG_TEST_TIMEOUT_WATCHDOG) < 0) ||                        \
       (D_CFG_NORM(D_CFG_TEST_TIMEOUT_WATCHDOG) > 1) )
-#   error "D_CFG_TEST_TIMEOUT_WATCHDOG must be 0 or 1"
+    #error "D_CFG_TEST_TIMEOUT_WATCHDOG must be 0 or 1"
 #endif
 
 // D_CFG_TEST_ISOLATE
 //   brief: build isolation (1), each test in a child process, or leave it out
 // (0, the default). Only where fork exists: on Windows it is never built.
 #ifndef D_CFG_TEST_ISOLATE
-#   define D_CFG_TEST_ISOLATE 0
-#endif
+    #define D_CFG_TEST_ISOLATE 0
+#endif  // D_CFG_TEST_ISOLATE
 
 #if ( (D_CFG_NORM(D_CFG_TEST_ISOLATE) < 0) ||                                 \
       (D_CFG_NORM(D_CFG_TEST_ISOLATE) > 1) )
-#   error "D_CFG_TEST_ISOLATE must be 0 or 1"
+    #error "D_CFG_TEST_ISOLATE must be 0 or 1"
 #endif
 
 // D_CFG_TEST_TIMEOUT_MODE
@@ -255,46 +253,46 @@
 // with D_TEST_SUITE_EXIT_TIMEOUT. 2, isolate: a test past it is killed in its
 // child process and fails, and the run goes on. A mode must be built.
 #ifndef D_CFG_TEST_TIMEOUT_MODE
-#   define D_CFG_TEST_TIMEOUT_MODE 0
-#endif
+    #define D_CFG_TEST_TIMEOUT_MODE 0
+#endif  // D_CFG_TEST_TIMEOUT_MODE
 
 #if ( (D_CFG_NORM(D_CFG_TEST_TIMEOUT_MODE) < 0) ||                            \
       (D_CFG_NORM(D_CFG_TEST_TIMEOUT_MODE) > 2) )
-#   error "D_CFG_TEST_TIMEOUT_MODE must be 0 after, 1 watchdog or 2 isolate"
+    #error "D_CFG_TEST_TIMEOUT_MODE must be 0 after, 1 watchdog or 2 isolate"
 #endif
 
 #if ( (D_CFG_NORM(D_CFG_TEST_TIMEOUT_MODE) == 1) &&                           \
       (D_CFG_NORM(D_CFG_TEST_TIMEOUT_WATCHDOG) == 0) )
-#   error "D_CFG_TEST_TIMEOUT_MODE 1 needs D_CFG_TEST_TIMEOUT_WATCHDOG 1"
+    #error "D_CFG_TEST_TIMEOUT_MODE 1 needs D_CFG_TEST_TIMEOUT_WATCHDOG 1"
 #endif
 
 #if ( (D_CFG_NORM(D_CFG_TEST_TIMEOUT_MODE) == 2) &&                           \
       (D_CFG_NORM(D_CFG_TEST_ISOLATE) == 0) )
-#   error "D_CFG_TEST_TIMEOUT_MODE 2 needs D_CFG_TEST_ISOLATE 1"
+    #error "D_CFG_TEST_TIMEOUT_MODE 2 needs D_CFG_TEST_ISOLATE 1"
 #endif
 
 // D_CFG_TEST_LISTENERS
 //   brief: build the lifecycle listeners (1, the default), or leave them out
 // (0). Built, a run's listeners option can still keep them quiet.
 #ifndef D_CFG_TEST_LISTENERS
-#   define D_CFG_TEST_LISTENERS 1
-#endif
+    #define D_CFG_TEST_LISTENERS 1
+#endif  // D_CFG_TEST_LISTENERS
 
 #if ( (D_CFG_NORM(D_CFG_TEST_LISTENERS) < 0) ||                               \
       (D_CFG_NORM(D_CFG_TEST_LISTENERS) > 1) )
-#   error "D_CFG_TEST_LISTENERS must be 0 or 1"
+    #error "D_CFG_TEST_LISTENERS must be 0 or 1"
 #endif
 
 // D_CFG_TEST_HOOKS
 //   brief: build the setup and teardown hooks (1, the default), or leave
 // them out (0): a spec's hooks are then never called.
 #ifndef D_CFG_TEST_HOOKS
-#   define D_CFG_TEST_HOOKS 1
-#endif
+    #define D_CFG_TEST_HOOKS 1
+#endif  // D_CFG_TEST_HOOKS
 
 #if ( (D_CFG_NORM(D_CFG_TEST_HOOKS) < 0) ||                                   \
       (D_CFG_NORM(D_CFG_TEST_HOOKS) > 1) )
-#   error "D_CFG_TEST_HOOKS must be 0 or 1"
+    #error "D_CFG_TEST_HOOKS must be 0 or 1"
 #endif
 
 // D_CFG_TEST_HOOK_FAILURE
@@ -302,36 +300,36 @@
 // they are reported skipped, naming the hook; 1, fail: they fail; 2, stop:
 // the run ends.
 #ifndef D_CFG_TEST_HOOK_FAILURE
-#   define D_CFG_TEST_HOOK_FAILURE 0
-#endif
+    #define D_CFG_TEST_HOOK_FAILURE 0
+#endif  // D_CFG_TEST_HOOK_FAILURE
 
 #if ( (D_CFG_NORM(D_CFG_TEST_HOOK_FAILURE) < 0) ||                            \
       (D_CFG_NORM(D_CFG_TEST_HOOK_FAILURE) > 2) )
-#   error "D_CFG_TEST_HOOK_FAILURE must be 0 skip, 1 fail or 2 stop"
+    #error "D_CFG_TEST_HOOK_FAILURE must be 0 skip, 1 fail or 2 stop"
 #endif
 
 // D_CFG_TEST_PAUSED_TESTS
 //   brief: how a paused run reports the tests it reaches. Default 0, report:
 // each is skipped, "paused"; 1, omit: they are left out.
 #ifndef D_CFG_TEST_PAUSED_TESTS
-#   define D_CFG_TEST_PAUSED_TESTS 0
-#endif
+    #define D_CFG_TEST_PAUSED_TESTS 0
+#endif  // D_CFG_TEST_PAUSED_TESTS
 
 #if ( (D_CFG_NORM(D_CFG_TEST_PAUSED_TESTS) < 0) ||                            \
       (D_CFG_NORM(D_CFG_TEST_PAUSED_TESTS) > 1) )
-#   error "D_CFG_TEST_PAUSED_TESTS must be 0 report or 1 omit"
+    #error "D_CFG_TEST_PAUSED_TESTS must be 0 report or 1 omit"
 #endif
 
 // D_CFG_TEST_ARRAY_DIFFS
 //   brief: how many differing elements a failed arrays-equal check lists.
 // Default 1; 1 to 64.
 #ifndef D_CFG_TEST_ARRAY_DIFFS
-#   define D_CFG_TEST_ARRAY_DIFFS 1
-#endif
+    #define D_CFG_TEST_ARRAY_DIFFS 1
+#endif  // D_CFG_TEST_ARRAY_DIFFS
 
 #if ( (D_CFG_NORM(D_CFG_TEST_ARRAY_DIFFS) < 1) ||                             \
       (D_CFG_NORM(D_CFG_TEST_ARRAY_DIFFS) > 64) )
-#   error "D_CFG_TEST_ARRAY_DIFFS must be 1 to 64"
+    #error "D_CFG_TEST_ARRAY_DIFFS must be 1 to 64"
 #endif
 
 // D_CFG_TEST_MACHINE
@@ -340,12 +338,12 @@
 // which needs a 64-bit integer, and a program that does not run DTest as a
 // machine has no use for it.
 #ifndef D_CFG_TEST_MACHINE
-#   define D_CFG_TEST_MACHINE 0
-#endif
+    #define D_CFG_TEST_MACHINE 0
+#endif  // D_CFG_TEST_MACHINE
 
 #if ( (D_CFG_NORM(D_CFG_TEST_MACHINE) < 0) ||                                 \
       (D_CFG_NORM(D_CFG_TEST_MACHINE) > 1) )
-#   error "D_CFG_TEST_MACHINE must be 0 or 1"
+    #error "D_CFG_TEST_MACHINE must be 0 or 1"
 #endif
 
 // D_INTERNAL_TEST_SUITE_SHOW

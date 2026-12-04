@@ -24,12 +24,10 @@
 * `dtest_*`; the names here follow the C guide. It is plain C99 with no
 * dependency on the C++ framework, so a C-only build runs its suites.
 *
-* NOT THREAD-SAFE
-* ---------------
-*   A suite is built and run by one thread, and D_TEST_REQUIRE reaches the suite
-* being run, or the check sink installed, through a file-scope pointer, so one
-* suite runs at a time in a process. Tests that start threads join them before
-* they return.
+*   Not thread-safe. A suite is built and run by one thread, and D_TEST_REQUIRE
+* reaches the suite being run, or the check sink installed, through a file-scope
+* pointer, so one suite runs at a time in a process. Tests that start threads
+* join them before they return.
 *
 * HOW TO USE
 * ----------
@@ -115,7 +113,10 @@ TABLE OF CONTENTS
          1.  D_TEST_SUITE_COLOR_AUTO
          2.  D_TEST_SUITE_COLOR_ALWAYS
          3.  D_TEST_SUITE_COLOR_NEVER
-         4.  D_TEST_SUITE_SGR_PASS, _FAIL, _SKIP, _RESET
+         4.  D_TEST_SUITE_SGR_PASS
+         5.  D_TEST_SUITE_SGR_FAIL
+         6.  D_TEST_SUITE_SGR_SKIP
+         7.  D_TEST_SUITE_SGR_RESET
     5.  Time units
          1.  D_TEST_SUITE_TIME_NS
          2.  D_TEST_SUITE_TIME_US
@@ -139,7 +140,9 @@ TABLE OF CONTENTS
          1.  D_TEST_SUITE_PAUSED_REPORT
          2.  D_TEST_SUITE_PAUSED_OMIT
     10. Listeners
-         1.  D_TEST_SUITE_NODE_MODULE, _BLOCK, _TEST
+         1.  D_TEST_SUITE_NODE_MODULE
+         2.  D_TEST_SUITE_NODE_BLOCK
+         3.  D_TEST_SUITE_NODE_TEST
 2.  TYPES
     -----
     1.  The suite and its summary
@@ -182,7 +185,8 @@ TABLE OF CONTENTS
          1.  D_TEST_CHECK
          2.  D_TEST_CHECK_MSG
          3.  D_TEST_CHECK_TEXT
-         4.  D_TEST_CHECK_ARRAY_EQ, _CMP
+         4.  D_TEST_CHECK_ARRAY_EQ
+         5.  D_TEST_CHECK_ARRAY_EQ_CMP
     2.  Spec checks
          1.  D_TEST_REQUIRE
          2.  D_TEST_SKIP
@@ -190,8 +194,10 @@ TABLE OF CONTENTS
          4.  D_TEST_EXPECT
          5.  D_TEST_REQUIRE_TEXT
          6.  D_TEST_EXPECT_TEXT
-         7.  D_TEST_REQUIRE_ARRAY_EQ, _CMP
-         8.  D_TEST_EXPECT_ARRAY_EQ, _CMP
+         7.  D_TEST_REQUIRE_ARRAY_EQ
+         8.  D_TEST_REQUIRE_ARRAY_EQ_CMP
+         9.  D_TEST_EXPECT_ARRAY_EQ
+         10. D_TEST_EXPECT_ARRAY_EQ_CMP
     3.  Spec rows
          1.  D_TEST_CASE
          2.  D_TEST_CASE_TIMEOUT
@@ -207,8 +213,9 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../c/djinterp.h"                   // framework root
 #include "../../../env/c/env_vendor_attributes.h"  // D_FORMAT_PRINTF
-#include "../config/c/cfg_test_suite.h"                     // the knobs
-#include "./test_event.h"  // dj_test_listener_fn, D_TEST_EVENT_*
+#include "../config/c/cfg_test_suite.h"            // the knobs
+#include "./test_event.h"                          // dj_test_listener_fn,
+                                                   // D_TEST_EVENT_*
 #if D_INTERNAL_TEST_SUITE_MACHINE
     #include "../../../c/option/option_env.h"           // dj_option_env
     #include "../../../c/option/option_env_registry.h"  // the registry
@@ -303,18 +310,30 @@ struct dj_ostream;
 #define D_TEST_SUITE_COLOR_NEVER   2
 
 // 1.4.4
-// D_TEST_SUITE_SGR_PASS, _FAIL, _SKIP, _RESET
-//   constants: the escapes a report in colour wraps its verdicts in: green
-// for a pass, red for a failure or an error, yellow for a skip or a test not
-// run; then the reset.
+// D_TEST_SUITE_SGR_PASS
+//   constant: the escape a report in colour wraps a pass in: green.
 #define D_TEST_SUITE_SGR_PASS      "\033[32m"
+
+// 1.4.5
+// D_TEST_SUITE_SGR_FAIL
+//   constant: the escape a report in colour wraps a failure or an error in:
+// red.
 #define D_TEST_SUITE_SGR_FAIL      "\033[31m"
+
+// 1.4.6
+// D_TEST_SUITE_SGR_SKIP
+//   constant: the escape a report in colour wraps a skip or a test not run
+// in: yellow.
 #define D_TEST_SUITE_SGR_SKIP      "\033[33m"
+
+// 1.4.7
+// D_TEST_SUITE_SGR_RESET
+//   constant: the escape that ends a coloured verdict.
 #define D_TEST_SUITE_SGR_RESET     "\033[0m"
 
 // 1.5    Time units
 //------------------------------------------------------------------------------
-// The C++ face's DTestTimeUnit, value for value.
+// the C++ face's DTestTimeUnit, value for value.
 // 1.5.1
 // D_TEST_SUITE_TIME_NS
 //   constant: nanoseconds.
@@ -425,10 +444,19 @@ struct dj_ostream;
 // 1.10   Listeners
 //------------------------------------------------------------------------------
 // 1.10.1
-// D_TEST_SUITE_NODE_MODULE, _BLOCK, _TEST
-//   constants: what a listener's node is (dj_test_suite_event_node's kind).
+// D_TEST_SUITE_NODE_MODULE
+//   constant: a listener's node is a module (dj_test_suite_event_node's
+// kind).
 #define D_TEST_SUITE_NODE_MODULE  0
+
+// 1.10.2
+// D_TEST_SUITE_NODE_BLOCK
+//   constant: a listener's node is a block.
 #define D_TEST_SUITE_NODE_BLOCK   1
+
+// 1.10.3
+// D_TEST_SUITE_NODE_TEST
+//   constant: a listener's node is a test.
 #define D_TEST_SUITE_NODE_TEST    2
 
 
@@ -694,12 +722,12 @@ struct dj_test_watchdog;
 /**
  * @brief Creates an empty suite, with the default options.
  *
- * @return the suite, or `NULL` if allocation failed.
  * @post The suite belongs to the caller, who releases it with
  *       d_test_suite_free.
+ * @return the suite, or `NULL` if allocation failed.
  */
 struct dj_test_suite*
-     d_test_suite_new(void);
+d_test_suite_new(void);
 
 /**
  * @brief Releases a suite and everything it recorded.
@@ -707,7 +735,10 @@ struct dj_test_suite*
  * @param[in] _suite  the suite; may be `NULL`.
  * @post `_suite` is invalid.
  */
-void d_test_suite_free(struct dj_test_suite* _suite);
+void
+d_test_suite_free(
+    struct dj_test_suite* _suite
+);
 
 /**
  * @brief Sets options to the defaults: every test listed, the results table
@@ -715,7 +746,10 @@ void d_test_suite_free(struct dj_test_suite* _suite);
  *
  * @param[out] _options  the options to set; `NULL` is ignored.
  */
-void d_test_suite_options_init(struct dj_test_suite_options* _options);
+void
+d_test_suite_options_init(
+    struct dj_test_suite_options* _options
+);
 
 /**
  * @brief The options a runner starts from, before its command line: the
@@ -732,8 +766,11 @@ void d_test_suite_options_init(struct dj_test_suite_options* _options);
  *         stderr: the run should end with D_TEST_SUITE_EXIT_ERROR) or
  *         `_options` is `NULL`.
  */
-int  d_test_suite_options_load(struct dj_test_suite_options* _options,
-                               const char*                   _program);
+int
+d_test_suite_options_load(
+    struct dj_test_suite_options* _options,
+    const char*                   _program
+);
 
 /**
  * @brief Reads a runner's command line into options.
@@ -752,9 +789,12 @@ int  d_test_suite_options_load(struct dj_test_suite_options* _options,
  *         (the runner should exit with 0), or -1 when an argument was refused
  *         (the usage is printed to stderr).
  */
-int  d_test_suite_options_parse(struct dj_test_suite_options* _options,
-                                int                           _argc,
-                                char**                        _argv);
+int
+d_test_suite_options_parse(
+    struct dj_test_suite_options* _options,
+    int                           _argc,
+    char**                        _argv
+);
 
 /**
  * @brief Sets what a suite reports and where.
@@ -764,24 +804,63 @@ int  d_test_suite_options_parse(struct dj_test_suite_options* _options,
  *                          are not, so they must outlive the run, as must the
  *                          stream and the ostream.
  */
-void d_test_suite_set_options(struct dj_test_suite*               _suite,
-                              const struct dj_test_suite_options* _options);
+void
+d_test_suite_set_options(
+    struct dj_test_suite*               _suite,
+    const struct dj_test_suite_options* _options
+);
 
 // 3.2    Building a suite
 //------------------------------------------------------------------------------
-// Each open call starts a node beneath the one before it: a block belongs to
+// each open call starts a node beneath the one before it: a block belongs to
 // the module open last, a test to the block open last (or to the module, when
 // it has none). The names are copied. A call returns false when the suite is
 // NULL or could not grow, and the suite then reports
 // D_TEST_SUITE_EXIT_ERROR.
-bool d_test_suite_module(struct dj_test_suite* _suite,
-                         const char*           _name);
 
-bool d_test_suite_block(struct dj_test_suite* _suite,
-                        const char*           _name);
+/**
+ * @brief Opens a module, closing whatever block and test were open.
+ *
+ * @param[in,out] _suite  the suite.
+ * @param[in]     _name   the module's name; copied.
+ * @return `true` if opened; `false` when `_suite` is `NULL` or out of memory,
+ *         which makes the run D_TEST_SUITE_EXIT_ERROR.
+ */
+bool
+d_test_suite_module(
+    struct dj_test_suite* _suite,
+    const char*           _name
+);
 
-bool d_test_suite_test(struct dj_test_suite* _suite,
-                       const char*           _name);
+/**
+ * @brief Opens a block beneath the module open last, closing whatever block
+ *        and test were open; before any module, at the top level.
+ *
+ * @param[in,out] _suite  the suite.
+ * @param[in]     _name   the block's name; copied.
+ * @return `true` if opened; `false` when `_suite` is `NULL` or out of memory,
+ *         which makes the run D_TEST_SUITE_EXIT_ERROR.
+ */
+bool
+d_test_suite_block(
+    struct dj_test_suite* _suite,
+    const char*           _name
+);
+
+/**
+ * @brief Opens a test beneath the block open last, or the module when it has
+ *        none, closing the test that was open.
+ *
+ * @param[in,out] _suite  the suite.
+ * @param[in]     _name   the test's name; copied.
+ * @return `true` if opened; `false` when `_suite` is `NULL` or out of memory,
+ *         which makes the run D_TEST_SUITE_EXIT_ERROR.
+ */
+bool
+d_test_suite_test(
+    struct dj_test_suite* _suite,
+    const char*           _name
+);
 
 /**
  * @brief Gives the node opened last its descriptor: one clause saying what it
@@ -791,8 +870,11 @@ bool d_test_suite_test(struct dj_test_suite* _suite,
  * @param[in]     _descriptor  the text, copied; `NULL` clears it.
  * @return `true` if recorded, `false` when nothing is open or out of memory.
  */
-bool d_test_suite_describe(struct dj_test_suite* _suite,
-                           const char*           _descriptor);
+bool
+d_test_suite_describe(
+    struct dj_test_suite* _suite,
+    const char*           _descriptor
+);
 
 /**
  * @brief Attaches a note to the node opened last: what a check cannot carry,
@@ -803,7 +885,6 @@ bool d_test_suite_describe(struct dj_test_suite* _suite,
  *       printed; otherwise a test's notes are printed when the test fails, and
  *       a module's or block's when a test beneath it fails. A note's text may
  *       run to several lines; a final newline is dropped.
- *
  * @note Every note is kept until the suite is freed, whatever the options, so
  *       a note belongs beside a check, not in a loop of thousands.
  *
@@ -814,9 +895,12 @@ bool d_test_suite_describe(struct dj_test_suite* _suite,
  *         `NULL` or cannot be formatted, or out of memory (which, as for a
  *         check, makes the run D_TEST_SUITE_EXIT_ERROR).
  */
-bool d_test_suite_note(struct dj_test_suite* _suite,
-                       const char*           _format,
-                       ...) D_FORMAT_PRINTF(2, 3);
+bool
+d_test_suite_note(
+    struct dj_test_suite* _suite,
+    const char*           _format,
+    ...
+) D_FORMAT_PRINTF(2, 3);
 
 /**
  * @brief d_test_suite_note with its arguments as a `va_list`, for a helper
@@ -827,9 +911,12 @@ bool d_test_suite_note(struct dj_test_suite* _suite,
  * @param[in]     _args    its arguments; read as vsnprintf reads them.
  * @return as d_test_suite_note.
  */
-bool d_test_suite_vnote(struct dj_test_suite* _suite,
-                        const char*           _format,
-                        va_list               _args) D_FORMAT_PRINTF(2, 0);
+bool
+d_test_suite_vnote(
+    struct dj_test_suite* _suite,
+    const char*           _format,
+    va_list               _args
+) D_FORMAT_PRINTF(2, 0);
 
 /**
  * @brief Records a check against the test opened last.
@@ -846,11 +933,14 @@ bool d_test_suite_vnote(struct dj_test_suite* _suite,
  * @param[in]     _line    the source line.
  * @return `_result`, so a caller can stop on a failed check.
  */
-bool d_test_suite_check(struct dj_test_suite* _suite,
-                        bool                  _result,
-                        const char*           _expr,
-                        const char*           _file,
-                        int                   _line);
+bool
+d_test_suite_check(
+    struct dj_test_suite* _suite,
+    bool                  _result,
+    const char*           _expr,
+    const char*           _file,
+    int                   _line
+);
 
 /**
  * @brief Records a named check with a message, the form a standalone
@@ -864,12 +954,15 @@ bool d_test_suite_check(struct dj_test_suite* _suite,
  * @param[in]     _line     the source line.
  * @return `_result`.
  */
-bool d_test_suite_check_msg(struct dj_test_suite* _suite,
-                            bool                  _result,
-                            const char*           _name,
-                            const char*           _message,
-                            const char*           _file,
-                            int                   _line);
+bool
+d_test_suite_check_msg(
+    struct dj_test_suite* _suite,
+    bool                  _result,
+    const char*           _name,
+    const char*           _message,
+    const char*           _file,
+    int                   _line
+);
 
 /**
  * @brief Marks the test opened last as skipped: neither passed nor failed,
@@ -879,8 +972,11 @@ bool d_test_suite_check_msg(struct dj_test_suite* _suite,
  * @param[in]     _reason  why, for the report; copied; may be `NULL`.
  * @return `true` if recorded, `false` when no test is open or out of memory.
  */
-bool d_test_suite_skip(struct dj_test_suite* _suite,
-                       const char*           _reason);
+bool
+d_test_suite_skip(
+    struct dj_test_suite* _suite,
+    const char*           _reason
+);
 
 /**
  * @brief Adds a module spec: opens its module, blocks and tests in order and
@@ -893,8 +989,11 @@ bool d_test_suite_skip(struct dj_test_suite* _suite,
  * @param[in]     _module  the spec; it and its strings must outlive the call.
  * @return `true` if every node was recorded, `false` otherwise.
  */
-bool d_test_suite_add_module(struct dj_test_suite*             _suite,
-                             const struct dj_test_module_spec* _module);
+bool
+d_test_suite_add_module(
+    struct dj_test_suite*             _suite,
+    const struct dj_test_module_spec* _module
+);
 
 // 3.3    Running a suite
 //------------------------------------------------------------------------------
@@ -909,8 +1008,11 @@ bool d_test_suite_add_module(struct dj_test_suite*             _suite,
  * @param[out] _summary  receives the counts; may be `NULL`.
  * @return D_TEST_SUITE_EXIT_PASSED, _FAILED or _ERROR.
  */
-int  d_test_suite_run(const struct dj_test_suite* _suite,
-                      struct dj_test_summary*     _summary);
+int
+d_test_suite_run(
+    const struct dj_test_suite* _suite,
+    struct dj_test_summary*     _summary
+);
 
 /**
  * @brief Ends a run early: every test reached afterwards is reported as not
@@ -922,7 +1024,10 @@ int  d_test_suite_run(const struct dj_test_suite* _suite,
  *
  * @param[in,out] _suite  the suite.
  */
-void d_test_suite_stop(struct dj_test_suite* _suite);
+void
+d_test_suite_stop(
+    struct dj_test_suite* _suite
+);
 
 /**
  * @brief Whether a suite has stopped.
@@ -931,7 +1036,10 @@ void d_test_suite_stop(struct dj_test_suite* _suite);
  * @return `true` once the suite has stopped; `false` otherwise, or with no
  *         suite.
  */
-bool d_test_suite_stopped(const struct dj_test_suite* _suite);
+bool
+d_test_suite_stopped(
+    const struct dj_test_suite* _suite
+);
 
 /**
  * @brief The whole of a runner's main: reads the command line, adds each
@@ -944,15 +1052,18 @@ bool d_test_suite_stopped(const struct dj_test_suite* _suite);
  * @param[in] _count    how many there are.
  * @return the process's exit code: D_TEST_SUITE_EXIT_*, or 0 after `--help`.
  */
-int  d_test_run_modules(int                                      _argc,
-                        char**                                   _argv,
-                        const char*                              _title,
-                        const struct dj_test_module_spec* const* _modules,
-                        size_t                                   _count);
+int
+d_test_run_modules(
+    int                                      _argc,
+    char**                                   _argv,
+    const char*                              _title,
+    const struct dj_test_module_spec* const* _modules,
+    size_t                                   _count
+);
 
 // 3.4    Support for the check macros
 //------------------------------------------------------------------------------
-// The spec macros below reach the suite being run, which
+// the spec macros below reach the suite being run, which
 // d_test_suite_add_module sets for the length of each test function, through
 // these; or, while one is installed, a check sink (2.5.1), which takes the
 // place of any suite. With neither, a failure is written to stderr (a text
@@ -960,42 +1071,97 @@ int  d_test_run_modules(int                                      _argc,
 // test; a note is dropped. d_test_suite_check_text_at is
 // d_test_suite_check_text with the place the check was made, which the text
 // macros pass.
-bool d_test_suite_require(bool        _result,
-                          const char* _expr,
-                          const char* _file,
-                          int         _line);
 
-void d_test_suite_skip_current(const char* _reason);
+/**
+ * @brief Records a check made by a spec macro, against the suite being run,
+ *        or the check sink installed.
+ *
+ * @param[in] _result  whether the check held.
+ * @param[in] _expr    what was checked, as source text.
+ * @param[in] _file    the source file, as __FILE__ gives it.
+ * @param[in] _line    the source line, as __LINE__ gives it.
+ * @return `_result`, as recorded; a failure with neither a suite nor a sink
+ *         is written to stderr.
+ */
+bool
+d_test_suite_require(
+    bool        _result,
+    const char* _expr,
+    const char* _file,
+    int         _line
+);
 
-bool d_test_suite_note_current(const char* _format,
-                               ...) D_FORMAT_PRINTF(1, 2);
+/**
+ * @brief Skips the test being run, or hands the skip to the check sink
+ *        installed; outside a spec run, with no sink, does nothing.
+ *
+ * @param[in] _reason  why, copied; may be `NULL`.
+ */
+void
+d_test_suite_skip_current(
+    const char* _reason
+);
 
-bool d_test_suite_check_text_at(struct dj_test_suite* _suite,
-                                const char*           _name,
-                                struct dj_test_text   _actual,
-                                struct dj_test_text   _expected,
-                                const char*           _file,
-                                int                   _line);
+/**
+ * @brief Attaches a note to the node being run, as d_test_suite_note does, or
+ *        hands it, formatted, to the check sink installed.
+ *
+ * @param[in] _format  a printf format.
+ * @param[in] ...      its arguments.
+ * @return `true` if recorded or handed on; `false` when there is no suite
+ *         and no sink that takes notes, `_format` is `NULL` or cannot be
+ *         formatted, or out of memory.
+ */
+bool
+d_test_suite_note_current(
+    const char* _format,
+    ...
+) D_FORMAT_PRINTF(1, 2);
+
+/**
+ * @brief d_test_suite_check_text, with the place the check was made, which
+ *        the text macros pass.
+ *
+ * @param[in,out] _suite     the suite; `NULL` is the check sink installed, or
+ *                           the suite being run, or, with neither, stderr.
+ * @param[in]     _name      the check's name; `NULL` is "text".
+ * @param[in]     _actual    the text the test produced.
+ * @param[in]     _expected  the text it should have.
+ * @param[in]     _file      the check's file; may be `NULL`.
+ * @param[in]     _line      its line.
+ * @return `true` when the texts are equal.
+ */
+bool
+d_test_suite_check_text_at(
+    struct dj_test_suite* _suite,
+    const char*           _name,
+    struct dj_test_text   _actual,
+    struct dj_test_text   _expected,
+    const char*           _file,
+    int                   _line
+);
 
 /**
  * @brief Installs a check sink, until the call that gives back the one it
  *        returns.
+ *
+ * @note While a sink is installed, the spec macros' checks, skips and notes go
+ *       to it and to no suite, as does a check made with a `NULL` suite. A spec
+ *       test that d_test_suite_add_module runs meanwhile hides it for its
+ *       length, so a C suite run from inside a sink's test keeps its own
+ *       checks. Calls nest: a runner installs its sink, runs the test, and
+ *       installs again what it was given back.
  *
  * @param[in] _sink  the sink, which must outlive its installation; `NULL`
  *                   installs none, so the spec macros reach the suite being
  *                   run, or stderr.
  * @return the sink installed before, to install again when this one is done;
  *         `NULL` if there was none.
- *
- * While a sink is installed, the spec macros' checks, skips and notes go to
- * it and to no suite, as does a check made with a `NULL` suite. A spec test
- * that d_test_suite_add_module runs meanwhile hides it for its length, so a
- * C suite run from inside a sink's test keeps its own checks. Calls nest: a
- * runner installs its sink, runs the test, and installs again what it was
- * given back.
  */
 const struct dj_test_check_sink*
-d_test_suite_set_check_sink(const struct dj_test_check_sink* _sink);
+d_test_suite_set_check_sink(
+    const struct dj_test_check_sink* _sink
+);
 
 // 3.5    Check helpers
 //------------------------------------------------------------------------------
@@ -1009,8 +1175,11 @@ d_test_suite_set_check_sink(const struct dj_test_check_sink* _sink);
  * @param[in] _b  the second string; may be `NULL`.
  * @return `true` if both are `NULL`, or both are non-`NULL` and equal.
  */
-bool d_test_suite_str_equal(const char* _a,
-                            const char* _b);
+bool
+d_test_suite_str_equal(
+    const char* _a,
+    const char* _b
+);
 
 // 3.6    Comparing text
 //------------------------------------------------------------------------------
@@ -1038,8 +1207,11 @@ bool d_test_suite_str_equal(const char* _a,
  *                     like any other.
  * @return the text.
  */
-struct dj_test_text d_test_text_buffer(const char* _text,
-                                       size_t      _length);
+struct dj_test_text
+d_test_text_buffer(
+    const char* _text,
+    size_t      _length
+);
 
 /**
  * @brief A text in memory, up to its terminating NUL.
@@ -1047,7 +1219,10 @@ struct dj_test_text d_test_text_buffer(const char* _text,
  * @param[in] _text  the string; `NULL` is no text, which fails a comparison.
  * @return the text.
  */
-struct dj_test_text d_test_text_cstr(const char* _text);
+struct dj_test_text
+d_test_text_cstr(
+    const char* _text
+);
 
 /**
  * @brief A text in a file, read whole, in binary, when it is compared.
@@ -1057,7 +1232,10 @@ struct dj_test_text d_test_text_cstr(const char* _text);
  *                   the note names the path and why.
  * @return the text.
  */
-struct dj_test_text d_test_text_file(const char* _path);
+struct dj_test_text
+d_test_text_file(
+    const char* _path
+);
 
 /**
  * @brief Records one check, named _name, that two texts are the same; when
@@ -1077,10 +1255,13 @@ struct dj_test_text d_test_text_file(const char* _path);
  * @return `true` if the texts are the same; `false` if they differ, or a side
  *         is no text or cannot be read.
  */
-bool d_test_suite_check_text(struct dj_test_suite* _suite,
-                             const char*           _name,
-                             struct dj_test_text   _actual,
-                             struct dj_test_text   _expected);
+bool
+d_test_suite_check_text(
+    struct dj_test_suite* _suite,
+    const char*           _name,
+    struct dj_test_text   _actual,
+    struct dj_test_text   _expected
+);
 
 /**
  * @brief Whether the update mode is on: whether an expected text read from a
@@ -1094,7 +1275,10 @@ bool d_test_suite_check_text(struct dj_test_suite* _suite,
  * @param[in] _suite  the suite; `NULL` is the suite a spec run is in.
  * @return `true` when the mode is on.
  */
-bool d_test_suite_updating(const struct dj_test_suite* _suite);
+bool
+d_test_suite_updating(
+    const struct dj_test_suite* _suite
+);
 
 /**
  * @brief Counts a check whose expected text was rewritten: a failed check
@@ -1106,9 +1290,12 @@ bool d_test_suite_updating(const struct dj_test_suite* _suite);
  * @param[in]     _path   the file rewritten; copied.
  * @return `false`, as the check failed; `false` too if it could not be kept.
  */
-bool d_test_suite_check_updated(struct dj_test_suite* _suite,
-                                const char*           _name,
-                                const char*           _path);
+bool
+d_test_suite_check_updated(
+    struct dj_test_suite* _suite,
+    const char*           _name,
+    const char*           _path
+);
 
 /**
  * @brief Sets the update mode for checks made with no suite, as the C++
@@ -1117,7 +1304,10 @@ bool d_test_suite_check_updated(struct dj_test_suite* _suite,
  * @param[in] _update  the mode; it starts as D_CFG_TEST_UPDATE.
  * @return the mode it replaced, for the caller to give back.
  */
-bool d_test_suite_set_update_default(bool _update);
+bool
+d_test_suite_set_update_default(
+    bool _update
+);
 
 /**
  * @brief Sets how many differences an arrays-equal check made with no suite
@@ -1127,7 +1317,10 @@ bool d_test_suite_set_update_default(bool _update);
  *                    D_CFG_TEST_ARRAY_DIFFS.
  * @return the count it replaced, for the caller to give back.
  */
-size_t d_test_suite_set_array_diffs_default(size_t _count);
+size_t
+d_test_suite_set_array_diffs_default(
+    size_t _count
+);
 
 // 3.7    Shared with the C++ face
 //------------------------------------------------------------------------------
@@ -1145,8 +1338,11 @@ size_t d_test_suite_set_array_diffs_default(size_t _count);
  * @param[in] _length  how many bytes of it.
  * @return the columns.
  */
-size_t d_internal_test_suite_display_width(const char* _text,
-                                           size_t      _length);
+size_t
+d_internal_test_suite_display_width(
+    const char* _text,
+    size_t      _length
+);
 
 /**
  * @brief Whether a report is in colour, by the colour asked for and where the
@@ -1162,9 +1358,12 @@ size_t d_internal_test_suite_display_width(const char* _text,
  * @param[in] _ostream  the ostream, which wins when it is not `NULL`.
  * @return `true` for colour.
  */
-bool d_test_suite_color_on(int                      _color,
-                           FILE*                    _stream,
-                           const struct dj_ostream* _ostream);
+bool
+d_test_suite_color_on(
+    int                      _color,
+    FILE*                    _stream,
+    const struct dj_ostream* _ostream
+);
 
 /**
  * @brief The console stream a report goes to when nothing else is set:
@@ -1172,7 +1371,8 @@ bool d_test_suite_color_on(int                      _color,
  *
  * @return the stream.
  */
-FILE* d_test_suite_console(void);
+FILE*
+d_test_suite_console(void);
 
 /**
  * @brief Writes a time as a report prints it: "1234 ns", "1.234 us",
@@ -1186,10 +1386,13 @@ FILE* d_test_suite_console(void);
  * @return the text's length, as snprintf gives it: a length of `_size` or
  *         more says it was cut.
  */
-size_t d_test_suite_format_time(double _ns,
-                                int    _unit,
-                                char*  _buffer,
-                                size_t _size);
+size_t
+d_test_suite_format_time(
+    double _ns,
+    int    _unit,
+    char*  _buffer,
+    size_t _size
+);
 
 /**
  * @brief How many expected texts checks made with no suite have rewritten,
@@ -1197,7 +1400,8 @@ size_t d_test_suite_format_time(double _ns,
  *
  * @return the count since the program started.
  */
-size_t d_test_suite_updated_count(void);
+size_t
+d_test_suite_updated_count(void);
 
 /**
  * @brief Takes a stop asked with no suite while a check sink was installed:
@@ -1205,11 +1409,12 @@ size_t d_test_suite_updated_count(void);
  *
  * @return `true` when d_test_suite_stop was called so since the last take.
  */
-bool d_test_suite_take_stop(void);
+bool
+d_test_suite_take_stop(void);
 
 // 3.8    The test djin (D_CFG_TEST_MACHINE)
 //------------------------------------------------------------------------------
-// With D_CFG_TEST_MACHINE, the djin `test`: a run's settings as the variables
+// with D_CFG_TEST_MACHINE, the djin `test`: a run's settings as the variables
 // of a static option_env frame, each default its knob, so a file, the
 // environment, the command line, a script or a test sets them by their full
 // names: test.color = never in a file, DJINTERP_TEST_COLOR=never in the
@@ -1235,7 +1440,8 @@ bool d_test_suite_take_stop(void);
      * @return the D_TEST_SUITE_ENV_VAR_COUNT rows; constant, and borrowed by
      *         any frame that declares them.
      */
-    const struct dj_option_env_var* d_test_suite_env_vars(void);
+    const struct dj_option_env_var*
+    d_test_suite_env_vars(void);
 
     /**
      * @brief The djin `test`: a frame over static storage, named "test",
@@ -1244,7 +1450,8 @@ bool d_test_suite_take_stop(void);
      *
      * @return the djin, or `NULL` if it could not be made.
      */
-    struct dj_option_env* d_test_suite_djin(void);
+    struct dj_option_env*
+    d_test_suite_djin(void);
 
     /**
      * @brief Adds the djin to a registry, under its name. Call it once,
@@ -1255,15 +1462,18 @@ bool d_test_suite_take_stop(void);
      * @return the registry's result: KEY_DUPLICATE when a djin of the name
      *         is in it; INVALID_ARGUMENT when the djin could not be made.
      */
-    struct dj_option_result d_test_suite_register(
-        struct dj_option_env_registry* _registry);
+    struct dj_option_result
+    d_test_suite_register(
+        struct dj_option_env_registry* _registry
+    );
 
     /**
      * @brief Takes the djin out of the registry it was added to.
      *
      * @return the registry's result; KEY_ABSENT when it was in none.
      */
-    struct dj_option_result d_test_suite_unregister(void);
+    struct dj_option_result
+    d_test_suite_unregister(void);
 
     /**
      * @brief Reads a run's options from a frame that declares the schema.
@@ -1278,10 +1488,12 @@ bool d_test_suite_take_stop(void);
      * @param[out] _out    the options.
      * @return `true` when read; `false` when `_out` is `NULL`.
      */
-    bool d_test_suite_options_from_env(
+    bool
+    d_test_suite_options_from_env(
         const struct dj_option_env*   _env,
         uint32_t                      _scope,
-        struct dj_test_suite_options* _out);
+        struct dj_test_suite_options* _out
+    );
 #endif  // D_INTERNAL_TEST_SUITE_MACHINE && RE_STD_HAS_INT64
 
 // 3.9    Listeners, hooks and pausing
@@ -1306,10 +1518,13 @@ bool d_test_suite_take_stop(void);
  *         (a bad kind, no room for D_CFG_TEST_EVENT_MAX_LISTENERS more, or
  *         listeners not built).
  */
-size_t d_test_suite_on(struct dj_test_suite* _suite,
-                       int                   _kind,
-                       dj_test_listener_fn   _fn,
-                       void*                 _context);
+size_t
+d_test_suite_on(
+    struct dj_test_suite* _suite,
+    int                   _kind,
+    dj_test_listener_fn   _fn,
+    void*                 _context
+);
 
 /**
  * @brief Unbinds a listener.
@@ -1318,8 +1533,11 @@ size_t d_test_suite_on(struct dj_test_suite* _suite,
  * @param[in]     _handle  what d_test_suite_on returned.
  * @return `true` when it was bound.
  */
-bool d_test_suite_off(struct dj_test_suite* _suite,
-                      size_t                _handle);
+bool
+d_test_suite_off(
+    struct dj_test_suite* _suite,
+    size_t                _handle
+);
 
 /**
  * @brief Binds the JUnit report: a listener that writes the suite's tests as
@@ -1329,8 +1547,11 @@ bool d_test_suite_off(struct dj_test_suite* _suite,
  * @param[in]     _path   the report's path, copied, or "-" for stdout.
  * @return `true` when bound.
  */
-bool d_test_suite_report_junit(struct dj_test_suite* _suite,
-                               const char*           _path);
+bool
+d_test_suite_report_junit(
+    struct dj_test_suite* _suite,
+    const char*           _path
+);
 
 /**
  * @brief Makes a JUnit report that any run's events can feed: bound to the
@@ -1340,12 +1561,14 @@ bool d_test_suite_report_junit(struct dj_test_suite* _suite,
  *        binds one.
  *
  * @param[in] _path  the report's path, copied, or "-" for stdout.
- * @return the report, or `NULL` for no path or no memory.
  * @post The report belongs to the caller, who frees it with
  *       d_test_junit_free once nothing will tell it more.
+ * @return the report, or `NULL` for no path or no memory.
  */
 struct dj_test_junit*
-     d_test_junit_new(const char* _path);
+d_test_junit_new(
+    const char* _path
+);
 
 /**
  * @brief The JUnit report's listener, a dj_test_listener_fn: a test's end
@@ -1359,15 +1582,21 @@ struct dj_test_junit*
  *                          dj_test_suite_event_check.
  * @return D_TEST_VERDICT_PASS: the report consumes nothing.
  */
-int  d_test_junit_listen(void*                               _context,
-                         const struct dj_test_event_payload* _payload);
+int
+d_test_junit_listen(
+    void*                               _context,
+    const struct dj_test_event_payload* _payload
+);
 
 /**
  * @brief Frees a JUnit report.
  *
  * @param[in] _junit  the report; may be `NULL`.
  */
-void d_test_junit_free(struct dj_test_junit* _junit);
+void
+d_test_junit_free(
+    struct dj_test_junit* _junit
+);
 
 /**
  * @brief Gives an imperative suite's next block its hooks: its setup runs as
@@ -1378,8 +1607,11 @@ void d_test_junit_free(struct dj_test_junit* _junit);
  * @param[in]     _hooks  the hooks, copied; `NULL` for none.
  * @return `true`, or `false` with no suite.
  */
-bool d_test_suite_hooks(struct dj_test_suite*       _suite,
-                        const struct dj_test_hooks* _hooks);
+bool
+d_test_suite_hooks(
+    struct dj_test_suite*       _suite,
+    const struct dj_test_hooks* _hooks
+);
 
 /**
  * @brief Pauses a run: the tests it reaches until d_test_suite_resume do not
@@ -1390,14 +1622,20 @@ bool d_test_suite_hooks(struct dj_test_suite*       _suite,
  *                        or, in a run that is not a C suite (the C++
  *                        face's), that run.
  */
-void d_test_suite_pause(struct dj_test_suite* _suite);
+void
+d_test_suite_pause(
+    struct dj_test_suite* _suite
+);
 
 /**
  * @brief Resumes a paused run.
  *
  * @param[in,out] _suite  the suite; `NULL` as for d_test_suite_pause.
  */
-void d_test_suite_resume(struct dj_test_suite* _suite);
+void
+d_test_suite_resume(
+    struct dj_test_suite* _suite
+);
 
 /**
  * @brief Whether a run is paused.
@@ -1405,7 +1643,10 @@ void d_test_suite_resume(struct dj_test_suite* _suite);
  * @param[in] _suite  the suite; `NULL` as for d_test_suite_pause.
  * @return `true` while paused.
  */
-bool d_test_suite_paused(const struct dj_test_suite* _suite);
+bool
+d_test_suite_paused(
+    const struct dj_test_suite* _suite
+);
 
 #if D_TEST_SUITE_HAS_WATCHDOG
     /**
@@ -1415,13 +1656,13 @@ bool d_test_suite_paused(const struct dj_test_suite* _suite);
      *        faces' watchdog runs use one. Built with
      *        D_CFG_TEST_TIMEOUT_WATCHDOG.
      *
-     * @return the watchdog, watching nothing, or `NULL` when it could not be
-     *         started.
      * @post It belongs to the caller, who frees it with
      *       d_test_watchdog_free.
+     * @return the watchdog, watching nothing, or `NULL` when it could not be
+     *         started.
      */
     struct dj_test_watchdog*
-         d_test_watchdog_new(void);
+    d_test_watchdog_new(void);
 
     /**
      * @brief Points the watchdog at a test, whose clock starts now.
@@ -1430,23 +1671,32 @@ bool d_test_suite_paused(const struct dj_test_suite* _suite);
      * @param[in]     _path      the test's module/block/test, copied.
      * @param[in]     _limit_ms  its limit.
      */
-    void d_test_watchdog_arm(struct dj_test_watchdog* _dog,
-                             const char*              _path,
-                             unsigned long            _limit_ms);
+    void
+    d_test_watchdog_arm(
+        struct dj_test_watchdog* _dog,
+        const char*              _path,
+        unsigned long            _limit_ms
+    );
 
     /**
      * @brief Points the watchdog away from any test.
      *
      * @param[in,out] _dog  the watchdog; `NULL` is ignored.
      */
-    void d_test_watchdog_disarm(struct dj_test_watchdog* _dog);
+    void
+    d_test_watchdog_disarm(
+        struct dj_test_watchdog* _dog
+    );
 
     /**
      * @brief Stops the watchdog's thread and frees it.
      *
      * @param[in] _dog  the watchdog; `NULL` is ignored.
      */
-    void d_test_watchdog_free(struct dj_test_watchdog* _dog);
+    void
+    d_test_watchdog_free(
+        struct dj_test_watchdog* _dog
+    );
 #endif  // D_TEST_SUITE_HAS_WATCHDOG
 
 // 3.10   Comparing arrays
@@ -1471,15 +1721,18 @@ bool d_test_suite_paused(const struct dj_test_suite* _suite);
  * @param[in]     _line   its line.
  * @return `true` when equal.
  */
-bool d_test_suite_check_array_at(struct dj_test_suite* _suite,
-                                 const char*           _name,
-                                 const void*           _a,
-                                 const void*           _b,
-                                 size_t                _count,
-                                 size_t                _size,
-                                 int (*_cmp)(const void*, const void*),
-                                 const char*           _file,
-                                 int                   _line);
+bool
+d_test_suite_check_array_at(
+    struct dj_test_suite* _suite,
+    const char*           _name,
+    const void*           _a,
+    const void*           _b,
+    size_t                _count,
+    size_t                _size,
+    int                 (*_cmp)(const void*, const void*),
+    const char*           _file,
+    int                   _line
+);
 
 
 
@@ -1530,10 +1783,10 @@ bool d_test_suite_check_array_at(struct dj_test_suite* _suite,
                                __LINE__)
 
 // 4.1.4
-// D_TEST_CHECK_ARRAY_EQ, D_TEST_CHECK_ARRAY_EQ_CMP
-//   macros: record in a suite whether `_count` elements of two arrays are
-// equal, each `sizeof *(_a)` bytes, by their bytes or by a comparator
-// (3.10). Their value is the check's result.
+// D_TEST_CHECK_ARRAY_EQ
+//   macro: records in a suite whether `_count` elements of two arrays are
+// equal, each `sizeof *(_a)` bytes, by their bytes (3.10). Its value is the
+// check's result.
 #define D_TEST_CHECK_ARRAY_EQ(_suite, _a, _b, _count)                         \
     d_test_suite_check_array_at((_suite),                                     \
                                 #_a " == " #_b,                               \
@@ -1545,6 +1798,10 @@ bool d_test_suite_check_array_at(struct dj_test_suite* _suite,
                                 __FILE__,                                     \
                                 __LINE__)
 
+// 4.1.5
+// D_TEST_CHECK_ARRAY_EQ_CMP
+//   macro: D_TEST_CHECK_ARRAY_EQ by a comparator, `_cmp`, in place of the
+// elements' bytes (3.10).
 #define D_TEST_CHECK_ARRAY_EQ_CMP(_suite, _a, _b, _count, _cmp)               \
     d_test_suite_check_array_at((_suite),                                     \
                                 #_a " == " #_b,                               \
@@ -1679,8 +1936,8 @@ bool d_test_suite_check_array_at(struct dj_test_suite* _suite,
                                __LINE__)
 
 // 4.2.7
-// D_TEST_REQUIRE_ARRAY_EQ, D_TEST_REQUIRE_ARRAY_EQ_CMP
-//   macros: inside a spec test, D_TEST_CHECK_ARRAY_EQ for the test, returning
+// D_TEST_REQUIRE_ARRAY_EQ
+//   macro: inside a spec test, D_TEST_CHECK_ARRAY_EQ for the test, returning
 // false from it when the arrays differ.
 #define D_TEST_REQUIRE_ARRAY_EQ(_a, _b, _count)                               \
     do                                                                        \
@@ -1691,6 +1948,10 @@ bool d_test_suite_check_array_at(struct dj_test_suite* _suite,
         }                                                                     \
     } while (0)
 
+// 4.2.8
+// D_TEST_REQUIRE_ARRAY_EQ_CMP
+//   macro: D_TEST_REQUIRE_ARRAY_EQ by a comparator, as
+// D_TEST_CHECK_ARRAY_EQ_CMP compares.
 #define D_TEST_REQUIRE_ARRAY_EQ_CMP(_a, _b, _count, _cmp)                     \
     do                                                                        \
     {                                                                         \
@@ -1700,13 +1961,17 @@ bool d_test_suite_check_array_at(struct dj_test_suite* _suite,
         }                                                                     \
     } while (0)
 
-// 4.2.8
-// D_TEST_EXPECT_ARRAY_EQ, D_TEST_EXPECT_ARRAY_EQ_CMP
-//   macros: D_TEST_REQUIRE_ARRAY_EQ that goes on after a failure, as
-// D_TEST_EXPECT does. Their value is the check's result.
+// 4.2.9
+// D_TEST_EXPECT_ARRAY_EQ
+//   macro: D_TEST_REQUIRE_ARRAY_EQ that goes on after a failure, as
+// D_TEST_EXPECT does. Its value is the check's result.
 #define D_TEST_EXPECT_ARRAY_EQ(_a, _b, _count)                                \
     D_TEST_CHECK_ARRAY_EQ(NULL, _a, _b, _count)
 
+// 4.2.10
+// D_TEST_EXPECT_ARRAY_EQ_CMP
+//   macro: D_TEST_EXPECT_ARRAY_EQ by a comparator, as
+// D_TEST_CHECK_ARRAY_EQ_CMP compares. Its value is the check's result.
 #define D_TEST_EXPECT_ARRAY_EQ_CMP(_a, _b, _count, _cmp)                      \
     D_TEST_CHECK_ARRAY_EQ_CMP(NULL, _a, _b, _count, _cmp)
 
