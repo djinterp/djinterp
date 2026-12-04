@@ -8,6 +8,35 @@
 * supplied by the parser. And a newline terminates a statement except after the
 * tokens that cannot end one, which the scanner swallows so the parser never
 * sees them.
+*     A scan that stops says what stopped it, and whether the text ran out
+* first (d_awk_lexer_fault): a string or a regular expression the text ends
+* inside is one more text could finish, and one a newline ends is not.
+*
+* HOW TO USE
+* ----------
+*     struct dj_awk_lexer* lexer = d_awk_lexer_new(source, length, "prog");
+*     struct dj_awk_token  token;
+*
+*     while (d_awk_lexer_next(lexer, &token))
+*     {
+*         ... token.kind, token.text and token.length, at token.line and
+*             token.column ...
+*     }
+*
+*     if (d_awk_lexer_error(lexer))
+*     {
+*         ... at d_awk_lexer_line and d_awk_lexer_column ...
+*     }
+*
+*     d_awk_lexer_free(lexer);
+*
+* OPTIONS
+* -------
+*   None.
+*
+* CONFIGURATION
+* -------------
+*   None. It needs only the C library.
 *
 *
 * path:      /inc/djinterp/tools/dawk/dlex.h
@@ -26,6 +55,8 @@ TABLE OF CONTENTS
     2.  Token and scanner
          1.  dj_awk_token
          2.  dj_awk_lexer
+    3.  Errors
+         1.  dj_awk_lex_error
 2.  OPERATIONS
     ----------
     1.  Scanning
@@ -152,6 +183,21 @@ struct dj_awk_token
 //   struct: scanner state.  Layout is private.
 struct dj_awk_lexer;
 
+// 1.3    Errors
+//------------------------------------------------------------------------------
+// 1.3.1
+// dj_awk_lex_error
+//   enum: what stopped a scan, as d_awk_lexer_fault gives it.
+enum dj_awk_lex_error
+{
+    D_AWK_LEX_OK = 0,  // nothing: no diagnostic was recorded
+    D_AWK_LEX_STRING,  // a string literal not closed
+    D_AWK_LEX_REGEX,   // a regular expression not closed
+    D_AWK_LEX_ESCAPE,  // a backslash with nothing after it, in either
+    D_AWK_LEX_BYTE,    // a byte that begins no token
+    D_AWK_LEX_MEMORY   // memory ran out
+};
+
 
 //==============================================================================
 // 2.  OPERATIONS
@@ -177,6 +223,25 @@ bool d_awk_lexer_next(
 //------------------------------------------------------------------------------
 const char* d_awk_lexer_error(
     const struct dj_awk_lexer* _lexer
+);
+/**
+ * @brief What stopped the scan, and whether the text ran out first.
+ *
+ * @note The text ran out first when it ends inside a string, a regular
+ *       expression or an escape, or with a backslash that a newline after it
+ *       would make a continuation: more text could let the scan go on. A
+ *       string or a regular expression a newline ends is no such error, as
+ *       awk has it, whatever follows; nor is any other.
+ *
+ * @param[in]  _lexer           the scanner.
+ * @param[out] _out_incomplete  receives whether the text ran out first;
+ *                              false when nothing was recorded. May be NULL.
+ * @return what stopped the scan; D_AWK_LEX_OK when no diagnostic was
+ *         recorded, the end of the text included.
+ */
+enum dj_awk_lex_error d_awk_lexer_fault(
+    const struct dj_awk_lexer* _lexer,
+    bool*                      _out_incomplete
 );
 size_t d_awk_lexer_line(
     const struct dj_awk_lexer* _lexer

@@ -6,12 +6,17 @@
 * an expression. That bit decides whether a slash opens a regular expression or
 * divides, and it is the whole of awk's notorious lexical ambiguity. It also
 * decides nothing else, so the parser needs no feedback channel.
+*     A scan that stops records what stopped it, and whether the text ran out
+* first: a string, a regular expression or an escape the text ended inside
+* is one more text could finish, where one a newline ended is not, as awk
+* has it. The block-end scanner (dscan.h) waits on the first and reports the
+* second.
 *
 *
 * path:      /src/djinterp/tools/dawk/dlex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dlex.h"  // corresponding header
 // std
@@ -45,6 +50,8 @@ struct dj_awk_lexer
     bool        suppress_nl;    // a newline here cannot terminate a statement
     size_t      error_line;
     size_t      error_column;
+    int         error_kind;        // enum dj_awk_lex_error
+    bool        error_incomplete;  // the text ran out first
     char        error[192];
 };
 
@@ -148,14 +155,19 @@ d_internal_fail
   Records a diagnostic and stops the scan.
 
 Parameter(s):
-  _lexer:   the scanner.
-  _message: the text of the diagnostic.
+  _lexer:      the scanner.
+  _kind:       what stopped it, an enum dj_awk_lex_error.
+  _incomplete: whether the text ran out first, so that more text could
+               have let the scan go on.
+  _message:    the text of the diagnostic.
 Return:
   none.
 */
 static
 void d_internal_fail(
     struct dj_awk_lexer* _lexer,
+    int                  _kind,
+    bool                 _incomplete,
     const char*          _message
 )
 {
@@ -166,8 +178,10 @@ void d_internal_fail(
     if (_lexer->error[0] == '\0')
     {
         snprintf(_lexer->error, sizeof(_lexer->error), "%s", _message);
-        _lexer->error_line   = _lexer->line;
-        _lexer->error_column = _lexer->column;
+        _lexer->error_line       = _lexer->line;
+        _lexer->error_column     = _lexer->column;
+        _lexer->error_kind       = _kind;
+        _lexer->error_incomplete = _incomplete;
     }
 
     return;
@@ -304,10 +318,14 @@ bool d_internal_scan_string(
     {
         const int byte = d_internal_peek(_lexer, 0);
 
-        // an unterminated literal is an error
+        // an unterminated literal is an error: one the text ended inside
+        // more text could close, and one a newline ended nothing can
         if ((byte < 0) || (byte == '\n'))
         {
-            d_internal_fail(_lexer, "unterminated string literal");
+            d_internal_fail(_lexer,
+                            D_AWK_LEX_STRING,
+                            (byte < 0),
+                            "unterminated string literal");
 
             return false;
         }
@@ -328,7 +346,10 @@ bool d_internal_scan_string(
 
             if (d_internal_advance(_lexer) < 0)
             {
-                d_internal_fail(_lexer, "unterminated escape");
+                d_internal_fail(_lexer,
+                                D_AWK_LEX_ESCAPE,
+                                true,
+                                "unterminated escape");
 
                 return false;
             }
@@ -348,7 +369,7 @@ bool d_internal_scan_string(
     // bounds the decoded one
     if (!d_internal_reserve(_lexer, raw_length))
     {
-        d_internal_fail(_lexer, "out of memory");
+        d_internal_fail(_lexer, D_AWK_LEX_MEMORY, false, "out of memory");
 
         return false;
     }
@@ -397,10 +418,13 @@ bool d_internal_scan_ere(
     {
         const int byte = d_internal_peek(_lexer, 0);
 
-        // an unterminated literal is an error
+        // an unterminated literal is an error, as a string's is
         if ((byte < 0) || (byte == '\n'))
         {
-            d_internal_fail(_lexer, "unterminated regular expression");
+            d_internal_fail(_lexer,
+                            D_AWK_LEX_REGEX,
+                            (byte < 0),
+                            "unterminated regular expression");
             return false;
         }
 
@@ -415,7 +439,7 @@ bool d_internal_scan_ere(
         // report the failure rather than truncating the literal
         if (!d_internal_reserve(_lexer, used + 2u))
         {
-            d_internal_fail(_lexer, "out of memory");
+            d_internal_fail(_lexer, D_AWK_LEX_MEMORY, false, "out of memory");
             return false;
         }
 
@@ -439,7 +463,10 @@ bool d_internal_scan_ere(
             // a trailing backslash is an error
             if (next < 0)
             {
-                d_internal_fail(_lexer, "unterminated escape");
+                d_internal_fail(_lexer,
+                                D_AWK_LEX_ESCAPE,
+                                true,
+                                "unterminated escape");
                 return false;
             }
 
@@ -498,7 +525,7 @@ bool d_internal_scan_word(
     // report the failure rather than truncating the name
     if (!d_internal_reserve(_lexer, span))
     {
-        d_internal_fail(_lexer, "out of memory");
+        d_internal_fail(_lexer, D_AWK_LEX_MEMORY, false, "out of memory");
         return false;
     }
 
@@ -613,7 +640,7 @@ bool d_internal_scan_number(
     // report the failure rather than truncating the literal
     if (!d_internal_reserve(_lexer, span))
     {
-        d_internal_fail(_lexer, "out of memory");
+        d_internal_fail(_lexer, D_AWK_LEX_MEMORY, false, "out of memory");
         return false;
     }
 
@@ -913,17 +940,22 @@ bool d_awk_lexer_next(
         // a lone ampersand is not an operator in awk
         if ((byte == '&') && (next != '&'))
         {
-            d_internal_fail(_lexer, "unexpected '&'");
+            d_internal_fail(_lexer, D_AWK_LEX_BYTE, false, "unexpected '&'");
             return false;
         }
 
-        // an unrecognised byte ends the scan
+        // an unrecognised byte ends the scan; a backslash the text ends
+        // after, or after a carriage return, may yet continue a line
         if (_out_token->kind == D_AWK_TOK_EOF)
         {
-            char message[64];
+            const bool trailing = ( (byte == '\\') &&
+                                    ( (next < 0) ||
+                                      ( (next == '\r') &&
+                                        (d_internal_peek(_lexer, 1) < 0) ) ) );
+            char       message[64];
 
             snprintf(message, sizeof(message), "unexpected byte '%c'", byte);
-            d_internal_fail(_lexer, message);
+            d_internal_fail(_lexer, D_AWK_LEX_BYTE, trailing, message);
 
             return false;
         }
@@ -1024,6 +1056,28 @@ const char* d_awk_lexer_error(
     }
 
     return _lexer->error;
+}
+
+
+/*
+d_awk_lexer_fault
+  The kind and the flag d_internal_fail recorded with the first diagnostic.
+*/
+enum dj_awk_lex_error d_awk_lexer_fault(
+    const struct dj_awk_lexer* _lexer,
+    bool*                      _out_incomplete
+)
+{
+    const bool failed = ( (_lexer) &&
+                          (_lexer->error[0] != '\0') );
+
+    if (_out_incomplete)
+    {
+        *_out_incomplete = (failed) && (_lexer->error_incomplete);
+    }
+
+    return (failed) ? (enum dj_awk_lex_error)_lexer->error_kind
+                    : D_AWK_LEX_OK;
 }
 
 

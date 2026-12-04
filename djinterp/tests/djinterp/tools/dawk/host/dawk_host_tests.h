@@ -4,8 +4,9 @@
 * The suite for dawk's host face, in DTest's C spec form: what a program that
 * runs awk inside itself - awk's djin - uses of the interpreter. The output
 * sink, which takes what print and printf write; text input, read as a file
-* operand is; a variable given as it stands; and the awk frame, dframe.h,
-* whose rows give a run FS, OFS, RS and ORS.
+* operand is; a variable given as it stands; the awk frame, dframe.h, whose
+* rows give a run FS, OFS, RS and ORS; and the block-end scanner, dscan.h,
+* which finds where an awk block in another language's text ends.
 *   The frame is static, as a djin's is, so each of its tests leaves it as it
 * found it: unbound, a root, in no registry.
 *
@@ -29,6 +30,7 @@ TABLE OF CONTENTS
     2.  Input
     3.  Variables
     4.  The frame
+    5.  The block-end scanner
 3.  SPEC
     ----
     1.  The provider
@@ -45,6 +47,7 @@ TABLE OF CONTENTS
 // tested
 #include "../../../../../inc/djinterp/tools/dawk/dframe.h"   // d_awk_frame
 #include "../../../../../inc/djinterp/tools/dawk/dinterp.h"  // d_awk_interp_*
+#include "../../../../../inc/djinterp/tools/dawk/dscan.h"    // d_awk_scan_block
 
 
 D_EXTERN_C_BEGIN
@@ -137,6 +140,15 @@ bool d_tests_dawk_frame_once(void);
 bool d_tests_dawk_frame_child(void);
 bool d_tests_dawk_frame_registry(void);
 bool d_tests_dawk_frame_refused(void);
+
+// 2.5    The block-end scanner
+//------------------------------------------------------------------------------
+bool d_tests_dawk_scan_closed(void);
+bool d_tests_dawk_scan_unclosed(void);
+bool d_tests_dawk_scan_lexical(void);
+bool d_tests_dawk_scan_span(void);
+bool d_tests_dawk_scan_parser(void);
+bool d_tests_dawk_scan_refused(void);
 
 
 //==============================================================================
@@ -234,6 +246,29 @@ static const struct dj_test_case_spec d_tests_dawk_frame_rows[] =
                 "refused")
 };
 
+// d_tests_dawk_scan_rows
+//   constant: the scanner block's rows.
+static const struct dj_test_case_spec d_tests_dawk_scan_rows[] =
+{
+    D_TEST_CASE(d_tests_dawk_scan_closed,
+                "the brace at depth 0 closes; one in a string, a regular "
+                "expression or a comment does not"),
+    D_TEST_CASE(d_tests_dawk_scan_unclosed,
+                "text ending before the block closes is UNCLOSED, flagged "
+                "incomplete, inside a token or not"),
+    D_TEST_CASE(d_tests_dawk_scan_lexical,
+                "a newline ending a string or a regular expression, or a "
+                "byte that begins no token, is LEXICAL"),
+    D_TEST_CASE(d_tests_dawk_scan_span,
+                "the sink's span is the end's position plus where the text "
+                "starts"),
+    D_TEST_CASE(d_tests_dawk_scan_parser,
+                "each error's position is the one dawk's parser reports"),
+    D_TEST_CASE(d_tests_dawk_scan_refused,
+                "no text with a length is refused; no sink and no end are "
+                "allowed")
+};
+
 // d_tests_dawk_host_blocks
 //   constant: the module's blocks.
 static const struct dj_test_block_spec d_tests_dawk_host_blocks[] =
@@ -257,7 +292,12 @@ static const struct dj_test_block_spec d_tests_dawk_host_blocks[] =
       "the awk frame, and d_awk_frame_apply",
       d_tests_dawk_frame_rows,
       sizeof(d_tests_dawk_frame_rows) /
-          sizeof(d_tests_dawk_frame_rows[0]) }
+          sizeof(d_tests_dawk_frame_rows[0]) },
+    { "scanner",
+      "the block-end scanner, d_awk_scan_block",
+      d_tests_dawk_scan_rows,
+      sizeof(d_tests_dawk_scan_rows) /
+          sizeof(d_tests_dawk_scan_rows[0]) }
 };
 
 // d_tests_dawk_host_module
