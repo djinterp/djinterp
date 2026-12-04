@@ -20,8 +20,10 @@
 #     add_subdirectory(<this directory> <binary directory>)
 #
 #   DTest's C face is the framework's library, djinterp_c_test, where the
-# enclosing project defines it; standing alone, the leaf compiles its one
-# source, test_suite.c, at each level itself.
+# enclosing project defines it; standing alone, the leaf compiles its
+# source, test_suite.c, at each level itself, with what its run settings
+# call that the leaf's own list lacks: the rest of the runtime's portable
+# forms (dtime.c, string_fn.c, dmemory.c) and the timer (timer.c).
 #
 #   cache:  DJINTERP_PARSE_LOG_C_LEVELS  C levels to build the suite at
 #           DJINTERP_PARSE_LOG_STRICT    the ladder's diagnostics, as errors,
@@ -31,7 +33,7 @@
 # path:      /build/cmake/config/testing/djinterp/modules/parse/c/log/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-#                                                            revised: 2026.12.01
+#                                                            revised: 2026.12.04
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -80,11 +82,18 @@ set(_tests  "${_root}/tests/djinterp/modules/parse/c/log")
 file(GLOB _core CONFIGURE_DEPENDS "${_parse}/expr/*.c")
 file(GLOB _sections CONFIGURE_DEPENDS "${_tests}/parse_log_tests*.c")
 # DTest's C face: the framework's library, linked below, where the enclosing
-# project defines it; standing alone, its one source
+# project defines it; standing alone, its source and what its run settings
+# call that the list below lacks: the rest of the runtime's portable forms
+# and the timer
 if(TARGET djinterp_c_test)
     set(_dtest "")
 else()
-    set(_dtest "${_root}/src/djinterp/modules/test/c/test_suite.c")
+    set(_dtest
+        "${_root}/src/djinterp/modules/test/c/test_suite.c"
+        "${_root}/src/djinterp/c/dtime.c"
+        "${_root}/src/djinterp/c/string_fn.c"
+        "${_root}/src/djinterp/c/memory/dmemory.c"
+        "${_root}/src/djinterp/c/util/timer/timer.c")
 endif()
 
 set(_sources

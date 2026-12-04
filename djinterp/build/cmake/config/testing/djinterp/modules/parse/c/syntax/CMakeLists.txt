@@ -19,8 +19,11 @@
 #   DTest's C face is the framework's library, djinterp_c_test, where the
 # enclosing project defines it; standing alone, the leaf compiles its
 # source, test_suite.c, at each level itself, with the stream DTest writes
-# its report to (ostream.c, ostream_format.c) and the memory source that
-# stream's formatter falls back on (mem_source.c, mem_common.c).
+# its report to (ostream.c, ostream_format.c), the memory source that
+# stream's formatter falls back on (mem_source.c, mem_common.c), and what
+# its run settings call: the runtime's portable forms (dstdlib.c, dtime.c,
+# string_fn.c, dmemory.c), the timer (timer.c) and filesys's terminal test
+# (file_common.c, file_desc.c).
 #
 #   cache:  DJINTERP_PARSE_SYNTAX_C_LEVELS  C levels to build the suite at
 #           DJINTERP_PARSE_SYNTAX_STRICT    the ladder's diagnostics, as
@@ -31,7 +34,7 @@
 # path:      /build/cmake/config/testing/djinterp/modules/parse/c/syntax/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-#                                                            revised: 2026.12.02
+#                                                            revised: 2026.12.04
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -77,7 +80,9 @@ file(GLOB _syntax CONFIGURE_DEPENDS "${_parse}/syntax/*.c")
 file(GLOB _sections CONFIGURE_DEPENDS "${_tests}/syntax_tests_*.c")
 # DTest's C face: the framework's library, linked below, where the enclosing
 # project defines it; standing alone, its source, the stream it writes its
-# report to, and the memory source that stream's formatter falls back on
+# report to, the memory source that stream's formatter falls back on, and
+# what its run settings call: the runtime's portable forms, the timer and
+# filesys's terminal test
 if(TARGET djinterp_c_test)
     set(_dtest "")
 else()
@@ -86,7 +91,14 @@ else()
         "${_root}/src/djinterp/c/util/ostream/ostream.c"
         "${_root}/src/djinterp/c/text/ostream_format.c"
         "${_root}/src/djinterp/c/memory/mem_source.c"
-        "${_root}/src/djinterp/c/memory/mem_common.c")
+        "${_root}/src/djinterp/c/memory/mem_common.c"
+        "${_root}/src/djinterp/c/dstdlib.c"
+        "${_root}/src/djinterp/c/dtime.c"
+        "${_root}/src/djinterp/c/string_fn.c"
+        "${_root}/src/djinterp/c/memory/dmemory.c"
+        "${_root}/src/djinterp/c/util/timer/timer.c"
+        "${_root}/src/djinterp/c/filesys/file_common.c"
+        "${_root}/src/djinterp/c/filesys/file_desc.c")
 endif()
 
 set(_sources
