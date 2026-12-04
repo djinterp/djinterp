@@ -35,9 +35,12 @@ W="$W ${CFLAGS:-}"
 
 # the interpreter; then each extension's units, in ext/<name>/, which use
 # only the interpreter's and the shared dxml, dzip and dfs, and the library's
-# text edit and text source, c/text's, and the wiki c/text's regions too
+# text edit and text source, c/text's, and the wiki c/text's regions too;
+# the source opens its files through c/filesys's portable streams, whose two
+# units go with it, as in dawk's CMake libraries
 E=$S/ext
-TX="src/djinterp/c/text/text_edit.c src/djinterp/c/text/text_source.c"
+TX="src/djinterp/c/text/text_edit.c src/djinterp/c/text/text_source.c
+    src/djinterp/c/filesys/file_common.c src/djinterp/c/filesys/file_open.c"
 # the regular expressions are the library's, c/util/dregex, which dawk uses
 RX=src/djinterp/c/util/dregex.c
 CORE="$S/dinterp.c $S/dparse.c $S/dlex.c $RX $S/dvalue.c $S/dtree.c
@@ -67,11 +70,19 @@ $CC $W -o "$OUT/dawk" $S/main.c $CORE $STORY $CMAKE $NINJA $MSVS $WIKI \
     $GIT -lm
 # dregex's suite is DTest's, its runner in its CMake leaf; DTest reports
 # through a dj_ostream, whose units, and the memory source theirs stand on,
-# it takes with it
+# it takes with it; it times its tests, reads its settings from the
+# environment and asks whether its stream is a terminal through the core's
+# timer, dstdlib and c/filesys, whose units, and those they stand on, it
+# takes too
 RXT=build/cmake/config/testing/djinterp/c/util/dregex
 DTEST="src/djinterp/modules/test/c/test_suite.c
-       src/djinterp/c/util/ostream/ostream.c src/djinterp/c/text/ostream_format.c
-       src/djinterp/c/memory/mem_source.c src/djinterp/c/memory/mem_common.c"
+       src/djinterp/c/util/ostream/ostream.c
+       src/djinterp/c/text/ostream_format.c
+       src/djinterp/c/memory/mem_source.c src/djinterp/c/memory/mem_common.c
+       src/djinterp/c/util/timer/timer.c src/djinterp/c/dtime.c
+       src/djinterp/c/string_fn.c src/djinterp/c/memory/dmemory.c
+       src/djinterp/c/dstdlib.c src/djinterp/c/filesys/file_common.c
+       src/djinterp/c/filesys/file_desc.c"
 $CC $W -Itests/djinterp/c/util/dregex -o "$OUT/dregex_tests" \
     $RXT/dregex_tests_runner.c tests/djinterp/c/util/dregex/dregex_tests.c \
     $RX $DTEST
