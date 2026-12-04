@@ -8,7 +8,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/util/timer/timer/timer_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 // djinterp
 #include "timer_tests.hpp"
@@ -103,6 +103,8 @@ int main()
     D_TM_RUN(tests_timer_compare);
     D_TM_RUN(tests_timer_merge);
     D_TM_RUN(tests_mutex_timer_operations);
+    D_TM_RUN(tests_atomic_timer_operations);
+    D_TM_RUN(tests_atomic_timer_clock_order);
     // parity with the C timer
     D_TM_RUN(tests_timer_parity_scripts);
 

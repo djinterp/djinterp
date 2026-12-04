@@ -673,15 +673,18 @@ the whole of <code>main</code>.</p>
 <p>A runner that takes the command line passes it on:
 <code>int main(int argc, char** argv)</code> and
 <code>return dt::run_module(argc, argv, tt::something_spec(), "title",
-"subtitle");</code>. The argv runners start from the framework's
-defaults and read the C face's flags over them (12.7):
+"subtitle");</code>. The argv runners start where the C face's do
+(<code>d_test_suite_options_load</code>) and read the C face's flags
+over them (12.7 and 12.8):
 <code>--failures</code>, <code>--no-table</code>,
 <code>--filter=TEXT</code>, <code>--output=WHERE</code>,
 <code>--color=WHEN</code>, <code>--timing</code>,
 <code>--stop-on-failure</code>, <code>--repeat=N</code>,
-<code>--update</code> and the rest. <code>--help</code> passes; a
-refused argument is an error, <strong>2</strong>, as in the C
-face.</p>
+<code>--update</code>, <code>--timeout-ms=N</code>,
+<code>--report-junit=PATH</code> and the rest. <code>--help</code>
+passes; a refused argument is an error, <strong>2</strong>, as in the C
+face. An overload of each takes a <code>test_listeners</code> as its
+last argument (12.8).</p>
 <hr />
 <h2 id="6-the-cmakeliststxt">6. The <code>CMakeLists.txt</code></h2>
 <p>The config tree mirrors <code>inc/</code> / <code>src/</code> /
@@ -1143,6 +1146,49 @@ archive)</td>
 <td><code>update</code></td>
 <td>rewrite each expected text read from a file that differs, and fail the run to say so</td>
 </tr>
+<tr class="even">
+<td><code>test_option::timeout_ms</code></td>
+<td><code>timeout_ms</code></td>
+<td>a test's time limit in milliseconds, for a row with none of its
+own (<code>test_spec::timeout_ms</code>); 0 for none</td>
+</tr>
+<tr class="odd">
+<td><code>test_option::timeout_mode</code></td>
+<td><code>timeout_mode</code></td>
+<td>what a limit does (<code>DTestTimeoutMode</code>: <code>after</code>,
+<code>watchdog</code>, <code>isolate</code>)</td>
+</tr>
+<tr class="even">
+<td><code>test_option::listeners</code></td>
+<td><code>listeners</code></td>
+<td>tell the run's listeners; off, only the run's own (its JUnit
+report) are told</td>
+</tr>
+<tr class="odd">
+<td><code>test_option::hook_failure</code></td>
+<td><code>hook_failure</code></td>
+<td>what a failed setup or <code>before_each</code> does to the tests
+it guards (<code>DTestHookFailure</code>: <code>skip</code>,
+<code>fail</code>, <code>stop</code>)</td>
+</tr>
+<tr class="even">
+<td><code>test_option::paused_tests</code></td>
+<td><code>paused_tests</code></td>
+<td>a paused run's tests, reported skipped or left out
+(<code>DTestPausedTests</code>: <code>report</code>,
+<code>omit</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>test_option::array_diffs</code></td>
+<td><code>array_diffs</code></td>
+<td>the differences an arrays-equal failure lists, 1 to 64</td>
+</tr>
+<tr class="even">
+<td><code>test_option::report_junit</code></td>
+<td><code>report_junit</code></td>
+<td>a JUnit report's path, or <code>-</code> for stdout; empty for
+none</td>
+</tr>
 </tbody>
 </table>
 <p>The run's settings, from <code>color</code> on, are the C face's
@@ -1154,7 +1200,14 @@ flags into a set over what it holds, and gives a path named by
 <code>--output</code> back to the caller, which opens it.
 <code>run_module</code> and <code>run_suite</code> carry the settings
 out; <code>DTestRunner</code>, which reports a tree already run, takes
-the colour only.</p>
+the colour only. The command-line runners start, as the C face's do,
+from <code>d_test_suite_options_load</code>: the knobs, or with
+<code>D_CFG_TEST_MACHINE</code> the djin <code>test</code> (12.7). Their
+accessors are <code>run_timeout_ms</code>,
+<code>run_timeout_mode</code>, <code>run_listeners</code>,
+<code>run_hook_failure</code>, <code>run_paused_tests</code>,
+<code>run_array_diffs</code> and <code>report_junit</code>; 12.8 says
+what each does in both faces.</p>
 <p>The <code>ostream</code> slot reaches every console writer the
 options drive: <code>run_module</code> and <code>run_suite</code> with
 an option set (the six-kind tree, the report and the <code>|...|</code>
@@ -1685,14 +1738,15 @@ that way keeps the results,
 <p><code>d_test_run_modules</code> reads <code>--failures</code>,
 <code>--tests</code> (the default), <code>--checks</code>,
 <code>--no-table</code>, <code>--filter=TEXT</code> (a module/block/test
-path), <code>--output=WHERE</code>, the run's settings (12.7) and
-<code>--help</code>, runs every selected test once a run, prints the
+path), <code>--output=WHERE</code>, the run's settings (12.7 and 12.8)
+and <code>--help</code>, runs every selected test once a run, prints the
 report and returns the exit code:
 <strong>0</strong> every test passed or was skipped, <strong>1</strong>
 a test failed or made no check (or no test ran at all),
 <strong>2</strong> the suite could not record a node or check, the
-command line was refused, or the report's output could not be
-opened.</p>
+command line or an environment value was refused, or the report's
+output could not be opened, and <strong>3</strong> the watchdog ended
+a run whose test passed its time limit (12.8).</p>
 <p>The report goes to the first of these that is set in
 <code>struct dj_test_suite_options</code>:</p>
 <ul>
@@ -2014,17 +2068,190 @@ as the C++ face's runs make them, the mode is
 <code>d_test_suite_set_update_default</code>'s, and
 <code>d_test_suite_updated_count</code> counts them.</p>
 <p><strong>The test djin.</strong> With
-<code>D_CFG_TEST_MACHINE</code>, the settings are the variables of an
-option_env schema, <code>d_test_suite_env_vars</code>
-(<code>test_show</code>, <code>test_table</code>,
-<code>test_color</code>, <code>test_timing</code>,
-<code>test_time_unit</code>, <code>test_stop_on_failure</code>,
-<code>test_max_failures</code>, <code>test_repeat</code>,
-<code>test_repeat_until</code>, <code>test_update</code>,
-<code>test_filter</code>, <code>test_output</code>), each default its
-knob, and <code>d_test_suite_options_from_env</code> reads a frame into
-options. The counters' four (<code>test_counter.h</code>, section 4)
-may be declared beside them: together they are DTest's settings.</p>
+<code>D_CFG_TEST_MACHINE</code>, the settings are the djin
+<code>test</code>: a static option_env frame whose variables are named
+as the options' members, <code>show</code>, <code>table</code>,
+<code>filter</code>, <code>output</code>, <code>color</code>,
+<code>timing</code>, <code>time_unit</code>,
+<code>stop_on_failure</code>, <code>max_failures</code>,
+<code>repeat</code>, <code>repeat_until</code>, <code>update</code>,
+<code>timeout_ms</code>, <code>timeout_mode</code>,
+<code>listeners</code>, <code>hook_failure</code>,
+<code>paused_tests</code> and <code>array_diffs</code>
+(<code>d_test_suite_env_vars</code>), with the counters' four
+(<code>test_counter.h</code>, section 4) beside them, each default its
+knob. A file, a script, the environment or the command line sets them
+by their full names: <code>test.color = never</code>,
+<code>DJINTERP_TEST_COLOR=never</code>. A time limit's mode the build
+has not got is refused by name. <code>d_test_suite_djin</code> is the
+frame, <code>d_test_suite_register</code> and
+<code>d_test_suite_unregister</code> add it to a registry and take it
+off, and <code>d_test_suite_options_from_env</code> reads a frame into
+options. Both faces' runners start from
+<code>d_test_suite_options_load</code>: when the program has not
+registered the djin, the run does, with the process's registry, and
+reads <code>DJINTERP_TEST_*</code> into it; a value it refuses ends the
+run with an error, as a refused flag does. The flags go over it.</p>
+<h3 id="128-around-the-tests-added-2026-12-07">12.8 Around the tests
+(added 2026-12-07)</h3>
+<p>What a run does around its tests is the same in both faces: a time
+limit for each test, hooks around a module, a block and each test, a
+pause, listeners told of every step, an arrays-equal check, and a JUnit
+report. The settings join 12.7's:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Member</th>
+<th>Flag</th>
+<th>Knob (default)</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>timeout_ms</code></td>
+<td><code>--timeout-ms=N</code></td>
+<td><code>D_CFG_TEST_TIMEOUT_MS</code> (0, none)</td>
+<td>a test's time limit, for a row with none of its own; 0 to
+86400000</td>
+</tr>
+<tr class="even">
+<td><code>timeout_mode</code></td>
+<td><code>--timeout-mode=after|watchdog|isolate</code></td>
+<td><code>D_CFG_TEST_TIMEOUT_MODE</code> (0, after)</td>
+<td>what a limit does; a mode the build has not got is refused by
+name</td>
+</tr>
+<tr class="odd">
+<td><code>listeners</code></td>
+<td><code>--no-listeners</code></td>
+<td>none (on)</td>
+<td>tell the run's listeners; a quiet run still writes its JUnit
+report</td>
+</tr>
+<tr class="even">
+<td><code>hook_failure</code></td>
+<td><code>--hook-failure=skip|fail|stop</code></td>
+<td><code>D_CFG_TEST_HOOK_FAILURE</code> (0, skip)</td>
+<td>what a failed setup or <code>before_each</code> does to the tests
+it guards</td>
+</tr>
+<tr class="odd">
+<td><code>paused_tests</code></td>
+<td><code>--paused-tests=report|omit</code></td>
+<td><code>D_CFG_TEST_PAUSED_TESTS</code> (0, report)</td>
+<td>a paused run's tests: skipped, <code>paused</code>, or left out</td>
+</tr>
+<tr class="even">
+<td><code>array_diffs</code></td>
+<td><code>--array-diffs=N</code></td>
+<td><code>D_CFG_TEST_ARRAY_DIFFS</code> (1)</td>
+<td>the differences an arrays-equal failure lists, 1 to 64</td>
+</tr>
+<tr class="odd">
+<td><code>report_junit</code></td>
+<td><code>--report-junit=PATH</code></td>
+<td>none</td>
+<td>write a JUnit report there, or to stdout for <code>-</code></td>
+</tr>
+</tbody>
+</table>
+<p>Three knobs decide what is built: <code>D_CFG_TEST_TIMEOUT_WATCHDOG</code>
+(0) and <code>D_CFG_TEST_ISOLATE</code> (0) build the two modes beyond
+<code>after</code>, and <code>D_CFG_TEST_LISTENERS</code> (1) and
+<code>D_CFG_TEST_HOOKS</code> (1) can leave the listeners and the hooks
+out of a build that wants none.</p>
+<p><strong>Time limits.</strong> A row's own limit,
+<code>D_TEST_CASE_TIMEOUT(fn, "descriptor", ms)</code> in C or
+<code>test_spec::timeout_ms</code> in C++, wins over the run's
+<code>timeout_ms</code>. In the <code>after</code> mode a test that
+returns past its limit fails, <code>ran 31 ms, over its 5 ms
+limit</code>; a test that never returns hangs the run. The
+<code>watchdog</code> mode (built with
+<code>D_CFG_TEST_TIMEOUT_WATCHDOG</code>, which needs DTest's thread,
+<code>c/sync/dmutex.c</code>) adds a thread that, the moment a test
+passes its limit, names it on stderr, <code>[TIMEOUT]
+module/block/test ran 55 ms, over its 50 ms limit: the run ends</code>,
+and ends the process with <code>D_TEST_SUITE_EXIT_TIMEOUT</code>
+(3), so a CI job that hangs fails in time and says where. The
+<code>isolate</code> mode (built with <code>D_CFG_TEST_ISOLATE</code>,
+where <code>fork</code> exists) runs each test in a child process: its
+checks, notes, skips and a stop it asks for come back as if it had run
+in the parent; past its limit it is killed and fails, <code>timed out:
+killed at its 50 ms limit</code>; a crash fails it, <code>crashed:
+signal 6</code>; and the run goes on. Hooks run in the parent. Both
+faces share the watchdog, <code>dj_test_watchdog</code>, and the
+messages.</p>
+<p><strong>Hooks.</strong> A block spec's <code>setup</code> runs as
+the block opens, <code>before_each</code> and <code>after_each</code>
+around each of its tests, and <code>teardown</code> as it closes; a
+module spec's <code>setup</code> and <code>teardown</code> run around
+its blocks. Each is a <code>bool (void)</code> that returns false when
+it failed (<code>fn_test_hook</code>; in C++, any callable,
+<code>test_hook</code>, so a lambda can hold a fixture). A failed setup
+skips the tests it guards, naming it (<code>setup of block basics
+failed</code>), fails them, or, with <code>stop</code>, ends the run;
+a block in a module whose setup failed runs nothing of its own. A
+failed <code>before_each</code> does the same to its test, and with
+<code>stop</code> fails it and ends the run. A failed
+<code>after_each</code> fails its test; a failed teardown fails the
+last test of its block or module that ran. A teardown runs only when
+its setup ran and held; a run that has stopped sets up nothing more. An
+imperative C suite gives its next block hooks with
+<code>d_test_suite_hooks</code>. A hook's checks count toward the test
+it runs around; a setup's and a teardown's, toward none: its return
+decides. A C spec that is not static, filled member by member, starts
+from an initializer, <code>struct dj_test_block_spec block = {0};</code>
+(<code>= {}</code> in C++), so the hooks, and any member added later,
+start empty rather than holding whatever the stack held.</p>
+<p><strong>Pausing.</strong> <code>d_test_suite_pause</code> stops the
+tests a run reaches from running until
+<code>d_test_suite_resume</code>: they are reported skipped,
+<code>paused</code>, their clock not running, or left out of the
+report and its counts with <code>paused_tests</code> <code>omit</code>.
+<code>NULL</code> is the suite a spec run is in, or, in a run that is
+not a C suite, the C++ face's, that run; a listener, a hook or a test
+can pause and resume.</p>
+<p><strong>Listeners.</strong> <code>d_test_suite_on(suite, kind, fn,
+context)</code> binds a <code>dj_test_listener_fn</code> to one kind of
+the event alphabet (<code>test_event.h</code>) and returns a handle for
+<code>d_test_suite_off</code>; the C++ face's runs take a
+<code>test_listeners</code>, whose <code>on</code> binds a C listener
+or any callable, through <code>run_module</code> and
+<code>run_suite</code>'s overloads that take one. Both faces tell the
+same events with the same contexts: the session's start, and its end
+with a <code>dj_test_suite_event_session</code> of the tests passed and
+failed; each module's and block's start and end, and each test's start,
+verdict (passed, failed or skipped) and end, with a
+<code>dj_test_suite_event_node</code>, whose <code>kind</code> says
+module, block or test and whose <code>id</code> is the same at each of
+its events; and each failed check, with a
+<code>dj_test_suite_event_check</code>, inside its test. A listener
+that returns <code>D_TEST_VERDICT_CONSUME</code> keeps the event from
+those bound after it. Every context is borrowed for the call alone. The
+typed <code>D_EVENT</code> tags of <code>test_event.hpp</code> are the
+tree walkers', told of a tree already run.</p>
+<p><strong>Arrays.</strong> <code>D_TEST_REQUIRE_ARRAY_EQ(a, b,
+count)</code> and <code>D_TEST_EXPECT_ARRAY_EQ</code> in a spec test,
+<code>D_TEST_CHECK_ARRAY_EQ(suite, a, b, count)</code> in an imperative
+one, compare two arrays element by element, by their bytes, or with
+the <code>_CMP</code> forms by a comparator that answers 0 for equal.
+A failure lists how many differ and the first
+<code>array_diffs</code>, each element's bytes in hex: <code>3 of 5
+elements differ: [1] 02000000 != 09000000; [3] 04000000 != 09000000;
+...</code>. <code>NULL</code> arrays are equal only to each other, or
+when there are no elements.</p>
+<p><strong>The JUnit report.</strong> <code>--report-junit=PATH</code>
+(<code>-</code> for stdout) writes, as the session ends, one
+<code>testsuite</code> per module and one <code>testcase</code> per
+test, classed <code>module.block</code>, with its time, a failure's
+first check as its message and every failed check in its text, and a
+skip's reason. It is the run's own listener, so a quiet run writes it
+too. <code>d_test_suite_report_junit</code> binds one to an imperative
+suite; <code>d_test_junit_new</code>,
+<code>d_test_junit_listen</code> and <code>d_test_junit_free</code>
+make one that any source of the events can feed. It needs the
+listeners built (<code>D_CFG_TEST_LISTENERS</code> 1).</p>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
@@ -2088,7 +2315,38 @@ face, <code>d_test_suite_color_on</code>,
 <code>d_test_suite_updated_count</code> and
 <code>d_test_suite_take_stop</code>; with
 <code>D_CFG_TEST_MACHINE</code>, <code>d_test_suite_env_vars</code> and
-<code>d_test_suite_options_from_env</code>.</p>
+<code>d_test_suite_options_from_env</code>. Added 2026-12-07: what a run
+does around its tests (12.8), the options' members
+<code>timeout_ms</code> to <code>report_junit</code>, the rows'
+<code>timeout_ms</code> and the specs' hooks, <code>fn_test_hook</code>,
+<code>dj_test_hooks</code>, <code>D_TEST_CASE_TIMEOUT</code>, the
+constants <code>D_TEST_SUITE_TIMEOUT_*</code>,
+<code>D_TEST_SUITE_HAS_WATCHDOG</code>,
+<code>D_TEST_SUITE_HAS_ISOLATE</code>,
+<code>D_TEST_SUITE_EXIT_TIMEOUT</code>,
+<code>D_TEST_SUITE_HOOK_*</code>, <code>D_TEST_SUITE_PAUSED_*</code>
+and <code>D_TEST_SUITE_NODE_*</code>, the listeners'
+<code>d_test_suite_on</code> and <code>_off</code> with
+<code>dj_test_suite_event_node</code>, <code>_check</code> and
+<code>_session</code>, <code>d_test_suite_hooks</code>,
+<code>d_test_suite_pause</code>, <code>_resume</code> and
+<code>_paused</code>, the arrays-equal check
+<code>d_test_suite_check_array_at</code> with
+<code>D_TEST_CHECK_ARRAY_EQ</code>, <code>D_TEST_REQUIRE_ARRAY_EQ</code>
+and <code>D_TEST_EXPECT_ARRAY_EQ</code> and their <code>_CMP</code>
+forms, the JUnit report <code>d_test_suite_report_junit</code>,
+<code>dj_test_junit</code>, <code>d_test_junit_new</code>,
+<code>_listen</code> and <code>_free</code>, and
+<code>d_test_suite_options_load</code>; shared with the C++ face,
+<code>d_test_suite_set_array_diffs_default</code> and, with
+<code>D_CFG_TEST_TIMEOUT_WATCHDOG</code>, <code>dj_test_watchdog</code>
+with <code>d_test_watchdog_new</code>, <code>_arm</code>,
+<code>_disarm</code> and <code>_free</code>; and, with
+<code>D_CFG_TEST_MACHINE</code>, the djin's rows under the options'
+names (which replace the <code>test_</code>-prefixed names of
+2026-12-04), <code>d_test_suite_djin</code>,
+<code>d_test_suite_register</code> and
+<code>d_test_suite_unregister</code>.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>
@@ -2102,7 +2360,15 @@ shape, the <code>test_option</code> keys,
 <code>get&lt;&gt;</code>/<code>set&lt;&gt;</code>, the members of
 Section 9 and <code>default_test_options()</code>; the two
 <code>|...|</code> tables of 8.2; and the exit code
-<code>run_module</code> returns.</p>
+<code>run_module</code> returns. Added 2026-12-07 (12.8):
+<code>test_spec::timeout_ms</code>, the specs' hooks and
+<code>test_hook</code>, <code>test_run::skip_reason</code>,
+<code>test_listeners</code>, <code>test_run_control</code>'s
+<code>listeners</code>, <code>quiet</code> and <code>next_id</code>, the
+overloads of <code>run_module</code> and <code>run_suite</code> that
+take listeners, <code>DTestTimeoutMode</code>,
+<code>DTestHookFailure</code>, <code>DTestPausedTests</code>, and
+Section 9's new keys with their accessors.</p>
 <p><strong>Shared</strong>: the status values of
 <code>modules/test/c/test_common.h</code> (<code>D_TEST_STATUS_*</code>,
 with C++'s <code>test_status</code> over the same values), and the

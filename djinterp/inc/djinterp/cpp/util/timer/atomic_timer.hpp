@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/cpp/util/timer/atomic_timer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 #ifndef DJINTERP_UTIL_TIMER_ATOMIC_TIMER_HPP
@@ -185,8 +185,7 @@ public:
      */
     bool try_start() noexcept
     {
-        const rep now   = now_ticks();
-        rep       state = m_state.load(std::memory_order_acquire);
+        rep state = m_state.load(std::memory_order_acquire);
 
         // compute from what was loaded; retry when someone else moved it
         for (;;)
@@ -201,6 +200,10 @@ public:
                 return false;
             }
 
+            // the clock, read after the word it is set against: a reading
+            // from before another thread moved the word would open the
+            // interval at a time before that thread's
+            const rep now      = now_ticks();
             bool      is_exact = true;
             const rep opened   = held_difference(v,
                                                  now,
@@ -228,8 +231,7 @@ public:
      */
     bool try_stop() noexcept
     {
-        const rep now   = now_ticks();
-        rep       state = m_state.load(std::memory_order_acquire);
+        rep state = m_state.load(std::memory_order_acquire);
 
         // compute from what was loaded; retry when someone else moved it
         for (;;)
@@ -240,6 +242,11 @@ public:
                 return false;
             }
 
+            // the clock, read after the word it closes: a reading from
+            // before another thread restarted the timer would close the
+            // new interval at a time before it opened, and the time so far,
+            // held at zero, would be lost, as the C form reads it too
+            const rep now    = now_ticks();
             const rep closed = time_of(state,
                                        now);
 

@@ -1,0 +1,824 @@
+/*******************************************************************************
+* djinterp [cpp][test]                         test_defaults_tests_lifecycle.cpp
+*
+*   The lifecycle tier - what the C++ face's runs do around their tests, as
+* the C face's suites do: the listeners and what they are told, the hooks
+* of a module and a block and what their failures do, pausing, a test's time
+* limit after it returns, the arrays-equal check's count, the JUnit report,
+* and the flags that set them.  Each case runs run_module_tests, whose runs
+* it reads, or run_module, with an option set whose ostream is a fixed
+* buffer.
+*
+*
+* path:      /tests/djinterp/modules/test/cpp/test_defaults_tests_lifecycle.cpp
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
+*                                                            revised: 2026.12.03
+*******************************************************************************/
+// djinterp
+#include "test_defaults_tests.hpp"  // corresponding header
+
+// std
+#include <cstdio>   // std::remove
+#include <cstring>  // std::memset
+#include <fstream>  // std::ifstream
+#include <iterator> // std::istreambuf_iterator
+#include <string>   // std::string
+#include <vector>   // std::vector
+
+
+NS_DJINTERP
+NS_TESTING
+
+
+// the C++ face's enums are the C face's constants, value for value
+static_assert(static_cast<int>(dt::DTestTimeoutMode::isolate) ==
+                  D_TEST_SUITE_TIMEOUT_ISOLATE,
+              "DTestTimeoutMode follows D_TEST_SUITE_TIMEOUT_*");
+static_assert(static_cast<int>(dt::DTestHookFailure::stop) ==
+                  D_TEST_SUITE_HOOK_STOP,
+              "DTestHookFailure follows D_TEST_SUITE_HOOK_*");
+static_assert(static_cast<int>(dt::DTestPausedTests::omit) ==
+                  D_TEST_SUITE_PAUSED_OMIT,
+              "DTestPausedTests follows D_TEST_SUITE_PAUSED_*");
+
+namespace
+{
+    // held
+    //   a fixed c/util/ostream stream over a buffer, NUL-terminated, so a
+    // test reads what reached it as a string.
+    struct held
+    {
+        ::dj_ostream       os;
+        ::dj_ostream_fixed fixed;
+        char               text[65536];
+
+        held()
+        {
+            std::memset(this, 0, sizeof(*this));
+            (void)d_ostream_init_fixed(&os, &fixed, text, sizeof(text), 1);
+        }
+
+        std::string read()
+        {
+            (void)d_ostream_flush(&os);
+
+            return std::string(text);
+        }
+    };
+
+    bool has(
+        const std::string& _text,
+        const char*        _piece
+    )
+    {
+        return (_text.find(_piece) != std::string::npos);
+    }
+
+    // what the hooks and tests did, and what the hooks answer
+    struct life
+    {
+        int  setups;
+        int  teardowns;
+        int  befores;
+        int  afters;
+        int  ran;
+        bool setup_ok;
+        bool teardown_ok;
+        bool before_ok;
+        bool after_ok;
+    };
+
+    life g_life;
+
+    void life_reset()
+    {
+        std::memset(&g_life, 0, sizeof(g_life));
+        g_life.setup_ok    = true;
+        g_life.teardown_ok = true;
+        g_life.before_ok   = true;
+        g_life.after_ok    = true;
+    }
+
+    bool lf_setup()    { ++g_life.setups;    return g_life.setup_ok; }
+    bool lf_teardown() { ++g_life.teardowns; return g_life.teardown_ok; }
+    bool lf_before()   { ++g_life.befores;   return g_life.before_ok; }
+    bool lf_after()    { ++g_life.afters;    return g_life.after_ok; }
+
+    bool lf_pass()
+    {
+        ++g_life.ran;
+        D_TEST_REQUIRE(1 + 1 == 2);
+
+        return true;
+    }
+
+    bool lf_fail()
+    {
+        ++g_life.ran;
+        D_TEST_EXPECT(1 + 1 == 3);
+
+        return true;
+    }
+
+    bool lf_skip()
+    {
+        ++g_life.ran;
+        D_TEST_SKIP("not today");
+
+        return true;
+    }
+
+    bool lf_pause()
+    {
+        ++g_life.ran;
+        d_test_suite_pause(nullptr);
+        D_TEST_REQUIRE(d_test_suite_paused(nullptr));
+
+        return true;
+    }
+
+    bool lf_slow()
+    {
+        const uint64_t started = d_clock_ns();
+
+        ++g_life.ran;
+
+        // thirty milliseconds, by the clock
+        while (d_clock_ns() - started < 30000000u)
+        {
+        }
+
+        D_TEST_REQUIRE(true);
+
+        return true;
+    }
+
+    bool lf_arrays()
+    {
+        const int a[4] = { 1, 2, 3, 4 };
+        const int b[4] = { 1, 9, 9, 4 };
+
+        D_TEST_EXPECT_ARRAY_EQ(a, b, 4);
+
+        return true;
+    }
+
+    dt::test_spec spec(
+        const char*   _name,
+        bool        (*_fn)(),
+        unsigned long _timeout_ms = 0
+    )
+    {
+        dt::test_spec s;
+
+        s.name       = _name;
+        s.descriptor = "d";
+        s.fn         = _fn;
+        s.timeout_ms = _timeout_ms;
+
+        return s;
+    }
+
+    // a one-block module of the given tests, with the block's hooks
+    dt::module_spec of(
+        const char*                       _name,
+        const std::vector<dt::test_spec>& _tests
+    )
+    {
+        dt::module_spec m; m.name = _name; m.descriptor = "d";
+        dt::block_spec  b; b.name = "blk"; b.descriptor = "";
+
+        b.tests = _tests;
+        m.blocks.push_back(b);
+
+        return m;
+    }
+
+    // a module of three passing tests in a block with every hook
+    dt::module_spec hooked()
+    {
+        dt::module_spec m = of("hooks", { spec("one",   &lf_pass),
+                                          spec("two",   &lf_pass),
+                                          spec("three", &lf_pass) });
+
+        m.blocks[0].setup       = &lf_setup;
+        m.blocks[0].teardown    = &lf_teardown;
+        m.blocks[0].before_each = &lf_before;
+        m.blocks[0].after_each  = &lf_after;
+
+        return m;
+    }
+
+    // a run's counts, as the C face's summary keeps them
+    struct counts
+    {
+        std::size_t passed  = 0;
+        std::size_t failed  = 0;
+        std::size_t skipped = 0;
+        std::size_t not_run = 0;
+        std::size_t shown   = 0;
+        std::string said;
+    };
+
+    counts tally_of(
+        const dt::module_run& _run
+    )
+    {
+        counts c;
+
+        for (const auto& block : _run.blocks)
+        {
+            for (const auto& r : block)
+            {
+                if (!r.selected)
+                {
+                    continue;
+                }
+
+                ++c.shown;
+
+                if (r.not_run)
+                {
+                    ++c.not_run;
+                }
+                else if (r.status == dt::test_status::skipped)
+                {
+                    ++c.skipped;
+                }
+                else if (r.status == dt::test_status::failed)
+                {
+                    ++c.failed;
+                }
+                else
+                {
+                    ++c.passed;
+                }
+
+                for (const auto& line : r.said)
+                {
+                    c.said += line;
+                    c.said += '\n';
+                }
+            }
+        }
+
+        return c;
+    }
+
+    // run one module's tests under options, told to listeners
+    counts run_of(
+        const dt::module_spec&     _module,
+        const dt::test_option_set& _opts,
+        const dt::test_listeners*  _listeners = nullptr
+    )
+    {
+        dt::test_run_control control;
+
+        control.listeners = _listeners;
+        control.quiet     = !dt::run_listeners(_opts);
+        d_test_suite_resume(nullptr);
+
+        return tally_of(dt::run_module_tests(_module, _opts, control));
+    }
+
+    // what a listener heard
+    struct heard
+    {
+        std::vector<int>         kinds;
+        std::vector<int>         nodes;
+        std::vector<std::size_t> ids;
+        std::vector<std::string> names;
+        std::size_t              passed  = 0;
+        std::size_t              failed  = 0;
+        std::string              check;
+        int                      verdict = D_TEST_VERDICT_PASS;
+    };
+
+    int hear(
+        heard&                         _h,
+        const dj_test_event_payload&   _p
+    )
+    {
+        int         node = -1;
+        std::size_t id   = 0;
+        std::string name;
+
+        if ( (_p.kind == D_TEST_EVENT_CHECK_FAILED) &&
+             (_p.context != nullptr) )
+        {
+            const auto* check =
+                static_cast<const dj_test_suite_event_check*>(_p.context);
+
+            node     = check->node->kind;
+            id       = check->node->id;
+            name     = check->node->name;
+            _h.check = check->text;
+        }
+        else if (_p.kind == D_TEST_EVENT_SESSION_END)
+        {
+            const auto* session =
+                static_cast<const dj_test_suite_event_session*>(_p.context);
+
+            _h.passed = session->passed;
+            _h.failed = session->failed;
+        }
+        else if (_p.context != nullptr)
+        {
+            const auto* n =
+                static_cast<const dj_test_suite_event_node*>(_p.context);
+
+            node = n->kind;
+            id   = n->id;
+            name = n->name;
+        }
+
+        _h.kinds.push_back(static_cast<int>(_p.kind));
+        _h.nodes.push_back(node);
+        _h.ids.push_back(id);
+        _h.names.push_back(name);
+
+        return _h.verdict;
+    }
+
+    // a C listener, as d_test_suite_on binds one
+    int hear_c(
+        void*                        _context,
+        const dj_test_event_payload* _payload
+    )
+    {
+        return hear(*static_cast<heard*>(_context), *_payload);
+    }
+
+    void listen_all(
+        dt::test_listeners& _ls,
+        heard&              _h
+    )
+    {
+        for (int kind = 0;
+             kind < static_cast<int>(D_TEST_EVENT_KIND_COUNT);
+             ++kind)
+        {
+            (void)_ls.on(kind,
+                         [&_h](const dj_test_event_payload& _p)
+                         {
+                             return hear(_h, _p);
+                         });
+        }
+    }
+
+    // options that print to a held buffer, uncoloured
+    dt::test_option_set quiet_options(
+        held& _out
+    )
+    {
+        dt::test_option_set o = dt::default_test_options();
+
+        o.ostream = &_out.os;
+        o.color   = dt::DTestColor::never;
+        o.table   = false;
+
+        return o;
+    }
+
+    std::string out_path(
+        const char* _name
+    )
+    {
+#ifdef D_TEST_OUTPUT_DIR
+        return std::string(D_TEST_OUTPUT_DIR) + "/" + _name;
+#else
+        return std::string("./") + _name;
+#endif  // D_TEST_OUTPUT_DIR
+    }
+
+    std::string read_file(
+        const std::string& _path
+    )
+    {
+        std::ifstream in(_path.c_str(), std::ios::binary);
+
+        return std::string(std::istreambuf_iterator<char>(in),
+                           std::istreambuf_iterator<char>());
+    }
+}
+
+
+// tests_life_listeners
+//   a run's listeners hear the C face's alphabet.
+bool tests_life_listeners()
+{
+    bool                ok = true;
+    held                out;
+    dt::test_option_set o  = quiet_options(out);
+    heard               h;
+    dt::test_listeners  ls;
+    dt::module_spec     m  = of("life", { spec("pass", &lf_pass),
+                                          spec("fail", &lf_fail) });
+    dt::block_spec      second;
+
+    second.name = "second";
+    second.tests.push_back(spec("skip", &lf_skip));
+    m.blocks.push_back(second);
+    listen_all(ls, h);
+    life_reset();
+
+    ok = D_TD_CHECK(ls.on(static_cast<int>(D_TEST_EVENT_KIND_COUNT),
+                          [](const dj_test_event_payload&)
+                          {
+                              return D_TEST_VERDICT_PASS;
+                          }) == 0)                                     && ok;
+    ok = D_TD_CHECK(ls.on(-1, &hear_c, &h) == 0)                      && ok;
+    ok = D_TD_CHECK(ls.size() ==
+                    static_cast<std::size_t>(D_TEST_EVENT_KIND_COUNT)) && ok;
+    ok = D_TD_CHECK(dt::run_module(m, "life", nullptr, o, ls) == 1)   && ok;
+
+    // the session brackets the run, with its passed and failed
+    ok = D_TD_CHECK(h.kinds.size() == 18u)                             && ok;
+
+    if (h.kinds.size() != 18u)
+    {
+        return false;
+    }
+
+    ok = D_TD_CHECK(h.kinds.front() == D_TEST_EVENT_SESSION_START)    && ok;
+    ok = D_TD_CHECK(h.kinds.back() == D_TEST_EVENT_SESSION_END)       && ok;
+    ok = D_TD_CHECK( (h.passed == 1) && (h.failed == 1) )             && ok;
+
+    // the module and its first block, by their nodes
+    ok = D_TD_CHECK( (h.kinds[1] == D_TEST_EVENT_MODULE_START) &&
+                     (h.nodes[1] == D_TEST_SUITE_NODE_MODULE) &&
+                     (h.names[1] == "life") )                          && ok;
+    ok = D_TD_CHECK( (h.kinds[2] == D_TEST_EVENT_MODULE_START) &&
+                     (h.nodes[2] == D_TEST_SUITE_NODE_BLOCK) &&
+                     (h.names[2] == "blk") )                           && ok;
+
+    // a test: start, verdict, end, one id; a failed check inside its test
+    ok = D_TD_CHECK( (h.kinds[3] == D_TEST_EVENT_TEST_START) &&
+                     (h.kinds[4] == D_TEST_EVENT_TEST_PASSED) &&
+                     (h.kinds[5] == D_TEST_EVENT_TEST_END) &&
+                     (h.ids[3] == h.ids[5]) )                          && ok;
+    ok = D_TD_CHECK( (h.kinds[6] == D_TEST_EVENT_TEST_START) &&
+                     (h.kinds[7] == D_TEST_EVENT_CHECK_FAILED) &&
+                     (h.kinds[8] == D_TEST_EVENT_TEST_FAILED) &&
+                     (h.ids[7] == h.ids[6]) )                          && ok;
+    ok = D_TD_CHECK(has(h.check, "1 + 1 == 3"))                        && ok;
+
+    // the blocks end and start; the skipped test; the module ends last
+    ok = D_TD_CHECK( (h.kinds[10] == D_TEST_EVENT_MODULE_END) &&
+                     (h.ids[10] == h.ids[2]) )                         && ok;
+    ok = D_TD_CHECK(h.kinds[13] == D_TEST_EVENT_TEST_SKIPPED)          && ok;
+    ok = D_TD_CHECK( (h.kinds[16] == D_TEST_EVENT_MODULE_END) &&
+                     (h.nodes[16] == D_TEST_SUITE_NODE_MODULE) )       && ok;
+
+    // a consuming listener keeps the event from the next; off unbinds
+    {
+        heard              first;
+        heard              second_h;
+        dt::test_listeners two;
+
+        first.verdict = D_TEST_VERDICT_CONSUME;
+
+        const std::size_t handle = two.on(D_TEST_EVENT_TEST_START,
+                                          &hear_c, &first);
+
+        (void)two.on(D_TEST_EVENT_TEST_START, &hear_c, &second_h);
+        (void)run_of(m, o, &two);
+        ok = D_TD_CHECK( (first.kinds.size() == 3) &&
+                         (second_h.kinds.empty()) )                    && ok;
+        ok = D_TD_CHECK(two.off(handle))                               && ok;
+        ok = D_TD_CHECK(!two.off(handle))                              && ok;
+        (void)run_of(m, o, &two);
+        ok = D_TD_CHECK(second_h.kinds.size() == 3)                    && ok;
+    }
+
+    // a quiet run tells no one
+    {
+        heard              none;
+        dt::test_listeners quiet;
+
+        listen_all(quiet, none);
+        o.listeners = false;
+        (void)run_of(m, o, &quiet);
+        ok = D_TD_CHECK(none.kinds.empty())                            && ok;
+    }
+
+    return ok;
+}
+
+// tests_life_hooks
+//   a block's hooks run around it, and each failure acts as the options
+// say.
+bool tests_life_hooks()
+{
+    bool                ok = true;
+    held                out;
+    dt::test_option_set o  = quiet_options(out);
+    counts              c;
+
+    // every hook, each holding
+    life_reset();
+    c  = run_of(hooked(), o);
+    ok = D_TD_CHECK( (g_life.setups == 1) && (g_life.teardowns == 1) &&
+                     (g_life.befores == 3) && (g_life.afters == 3) &&
+                     (g_life.ran == 3) && (c.passed == 3) )            && ok;
+
+    // a failed setup: skipped, naming it, and no teardown; failed; not run
+    life_reset();
+    g_life.setup_ok = false;
+    c  = run_of(hooked(), o);
+    ok = D_TD_CHECK( (g_life.ran == 0) && (g_life.teardowns == 0) &&
+                     (c.skipped == 3) )                                && ok;
+    ok = D_TD_CHECK(has(c.said, "setup of block blk failed"))          && ok;
+
+    life_reset();
+    g_life.setup_ok = false;
+    o.hook_failure  = dt::DTestHookFailure::fail;
+    c  = run_of(hooked(), o);
+    ok = D_TD_CHECK( (g_life.ran == 0) && (c.failed == 3) )            && ok;
+
+    life_reset();
+    g_life.setup_ok = false;
+    o.hook_failure  = dt::DTestHookFailure::stop;
+    c  = run_of(hooked(), o);
+    ok = D_TD_CHECK( (g_life.ran == 0) && (c.not_run == 3) )           && ok;
+
+    // a failed before_each: skipped; failed; failed, and the run ends
+    life_reset();
+    g_life.before_ok = false;
+    o.hook_failure   = dt::DTestHookFailure::skip;
+    c  = run_of(hooked(), o);
+    ok = D_TD_CHECK( (g_life.ran == 0) && (g_life.afters == 0) &&
+                     (c.skipped == 3) )                                && ok;
+    ok = D_TD_CHECK(has(c.said, "before_each of block blk failed"))    && ok;
+
+    life_reset();
+    g_life.before_ok = false;
+    o.hook_failure   = dt::DTestHookFailure::fail;
+    c  = run_of(hooked(), o);
+    ok = D_TD_CHECK(c.failed == 3)                                     && ok;
+
+    life_reset();
+    g_life.before_ok = false;
+    o.hook_failure   = dt::DTestHookFailure::stop;
+    c  = run_of(hooked(), o);
+    ok = D_TD_CHECK( (c.failed == 1) && (c.not_run == 2) )             && ok;
+
+    // a failed after_each fails its test; a failed teardown, the last
+    life_reset();
+    g_life.after_ok = false;
+    o.hook_failure  = dt::DTestHookFailure::skip;
+    c  = run_of(hooked(), o);
+    ok = D_TD_CHECK( (g_life.ran == 3) && (c.failed == 3) )            && ok;
+    ok = D_TD_CHECK(has(c.said, "after_each of block blk failed"))     && ok;
+
+    life_reset();
+    g_life.teardown_ok = false;
+    c  = run_of(hooked(), o);
+    ok = D_TD_CHECK(c.failed == 1)                                     && ok;
+    ok = D_TD_CHECK(has(c.said, "teardown of block blk failed"))       && ok;
+
+    return ok;
+}
+
+// tests_life_module_hooks
+//   a module's hooks; a lambda's fixture; none after a stop.
+bool tests_life_module_hooks()
+{
+    bool                ok = true;
+    held                out;
+    dt::test_option_set o  = quiet_options(out);
+    counts              c;
+    dt::module_spec     m  = of("set", { spec("one", &lf_pass) });
+    dt::block_spec      two;
+    int                 fixture = 0;
+
+    two.name = "two";
+    two.tests.push_back(spec("two", &lf_pass));
+    m.blocks.push_back(two);
+    m.setup             = &lf_setup;
+    m.teardown          = &lf_teardown;
+    m.blocks[0].setup   = [&fixture]() { fixture = 42; return true; };
+    m.blocks[1].setup   = &lf_before;
+
+    // the module's, once each; each block's own
+    life_reset();
+    c  = run_of(m, o);
+    ok = D_TD_CHECK( (g_life.setups == 1) && (g_life.teardowns == 1) &&
+                     (g_life.befores == 1) && (fixture == 42) &&
+                     (c.passed == 2) )                                 && ok;
+
+    // a failed module setup guards every block; theirs do not run
+    life_reset();
+    fixture         = 0;
+    g_life.setup_ok = false;
+    c  = run_of(m, o);
+    ok = D_TD_CHECK( (g_life.ran == 0) && (g_life.befores == 0) &&
+                     (fixture == 0) && (g_life.teardowns == 0) &&
+                     (c.skipped == 2) )                                && ok;
+    ok = D_TD_CHECK(has(c.said, "setup of module set failed"))         && ok;
+
+    // a run stopped before a block does not set it up
+    dt::module_spec stopping = of("stopping", { spec("fails", &lf_fail) });
+    dt::block_spec  later;
+
+    later.name     = "later";
+    later.setup    = &lf_setup;
+    later.teardown = &lf_teardown;
+    later.tests.push_back(spec("later", &lf_pass));
+    stopping.blocks.push_back(later);
+    o.stop_on_failure = true;
+    life_reset();
+    c  = run_of(stopping, o);
+    ok = D_TD_CHECK( (g_life.setups == 0) && (g_life.teardowns == 0) &&
+                     (c.not_run == 1) )                                && ok;
+
+    return ok;
+}
+
+// tests_life_pausing
+//   a paused run's tests are skipped, "paused", or left out, until resumed.
+bool tests_life_pausing()
+{
+    bool                ok = true;
+    held                out;
+    dt::test_option_set o  = quiet_options(out);
+    dt::test_listeners  ls;
+    counts              c;
+    dt::module_spec     m  = of("pause", { spec("pauses", &lf_pause),
+                                           spec("paused", &lf_pass) });
+    dt::block_spec      resuming;
+
+    resuming.name = "resuming";
+    resuming.tests.push_back(spec("resumed", &lf_pass));
+    m.blocks.push_back(resuming);
+
+    // a block's start resumes the run
+    (void)ls.on(D_TEST_EVENT_MODULE_START,
+                [](const dj_test_event_payload& _p)
+                {
+                    const auto* n =
+                        static_cast<const dj_test_suite_event_node*>(
+                            _p.context);
+
+                    if (n->kind == D_TEST_SUITE_NODE_BLOCK)
+                    {
+                        d_test_suite_resume(nullptr);
+                    }
+
+                    return D_TEST_VERDICT_PASS;
+                });
+
+    life_reset();
+    c  = run_of(m, o, &ls);
+    ok = D_TD_CHECK( (g_life.ran == 2) && (c.shown == 3) &&
+                     (c.skipped == 1) )                                && ok;
+    ok = D_TD_CHECK(has(c.said, "skipped: paused"))                    && ok;
+
+    // left out: neither listed nor counted
+    life_reset();
+    o.paused_tests = dt::DTestPausedTests::omit;
+    c  = run_of(m, o, &ls);
+    ok = D_TD_CHECK( (g_life.ran == 2) && (c.shown == 2) &&
+                     (c.skipped == 0) )                                && ok;
+    ok = D_TD_CHECK(!d_test_suite_paused(nullptr))                     && ok;
+
+    return ok;
+}
+
+// tests_life_limit
+//   a test returning past its limit fails; a row's own limit wins.
+bool tests_life_limit()
+{
+    bool                ok = true;
+    held                out;
+    dt::test_option_set o  = quiet_options(out);
+    counts              c;
+    dt::module_spec     m  = of("limits", { spec("over",   &lf_slow, 5),
+                                            spec("within", &lf_slow, 60000),
+                                            spec("none",   &lf_slow) });
+
+    o.timeout_mode = dt::DTestTimeoutMode::after;
+    o.timeout_ms   = 0;
+    c  = run_of(m, o);
+    ok = D_TD_CHECK(c.failed == 1)                                     && ok;
+    ok = D_TD_CHECK(has(c.said, "over its 5 ms limit"))                && ok;
+
+    o.timeout_ms = 10;
+    c  = run_of(m, o);
+    ok = D_TD_CHECK(c.failed == 2)                                     && ok;
+    ok = D_TD_CHECK(has(c.said, "over its 10 ms limit"))               && ok;
+
+    // run_test holds a row to its own limit
+    const dt::test_run one = dt::run_test(spec("alone", &lf_slow, 5));
+
+    ok = D_TD_CHECK(one.status == dt::test_status::failed)             && ok;
+
+    return ok;
+}
+
+// tests_life_arrays
+//   a run's array_diffs reaches the arrays-equal check.
+bool tests_life_arrays()
+{
+    bool                ok = true;
+    held                out;
+    dt::test_option_set o  = quiet_options(out);
+    counts              c;
+
+    o.array_diffs = 1;
+    c  = run_of(of("arrays", { spec("arrays", &lf_arrays) }), o);
+    ok = D_TD_CHECK(c.failed == 1)                                     && ok;
+    ok = D_TD_CHECK(has(c.said, "2 of 4 elements differ: [1] "))       && ok;
+    ok = D_TD_CHECK(has(c.said, "; ..."))                              && ok;
+
+    o.array_diffs = 8;
+    c  = run_of(of("arrays", { spec("arrays", &lf_arrays) }), o);
+    ok = D_TD_CHECK(!has(c.said, "; ..."))                             && ok;
+
+    return ok;
+}
+
+// tests_life_junit
+//   the JUnit report, written by a quiet run too.
+bool tests_life_junit()
+{
+    bool                ok   = true;
+    held                out;
+    dt::test_option_set o    = quiet_options(out);
+    const std::string   path = out_path("dtest_junit_cpp.xml");
+    dt::module_spec     m    = of("junit", { spec("pass", &lf_pass),
+                                             spec("fail", &lf_fail),
+                                             spec("skip", &lf_skip),
+                                             spec("a<b & \"c\"", &lf_pass) });
+
+    (void)std::remove(path.c_str());
+    o.report_junit = path;
+    o.listeners    = false;
+    life_reset();
+    ok = D_TD_CHECK(dt::run_module(m, "junit", nullptr, o) == 1)       && ok;
+
+    const std::string xml = read_file(path);
+
+    ok = D_TD_CHECK(has(xml, "<testsuite name=\"junit\""))             && ok;
+    ok = D_TD_CHECK(has(xml, "<testcase classname=\"junit.blk\" "
+                             "name=\"pass\" time=\""))                  && ok;
+    ok = D_TD_CHECK(has(xml, "<failure message=\"1 + 1 == 3"))         && ok;
+    ok = D_TD_CHECK(has(xml, "<skipped message=\"not today\"/>"))      && ok;
+    ok = D_TD_CHECK(has(xml, "name=\"a&lt;b &amp; &quot;c&quot;\""))  && ok;
+    (void)std::remove(path.c_str());
+
+    return ok;
+}
+
+// tests_life_parse
+//   the lifecycle's flags reach the set; an unbuilt mode is refused.
+bool tests_life_parse()
+{
+    bool                ok = true;
+    held                out;
+    dt::test_option_set o  = quiet_options(out);
+    char                a0[] = "tests";
+    char                a1[] = "--timeout-ms=250";
+    char                a2[] = "--timeout-mode=after";
+    char                a3[] = "--no-listeners";
+    char                a4[] = "--hook-failure=stop";
+    char                a5[] = "--paused-tests=omit";
+    char                a6[] = "--array-diffs=3";
+    char                a7[] = "--report-junit=out.xml";
+    char*               argv[] = { a0, a1, a2, a3, a4, a5, a6, a7 };
+
+    ok = D_TD_CHECK(dt::run_timeout_ms(o) ==
+                    static_cast<unsigned long>(
+                        D_INTERNAL_TEST_SUITE_TIMEOUT_MS))              && ok;
+    ok = D_TD_CHECK(dt::run_listeners(o))                              && ok;
+    ok = D_TD_CHECK(dt::report_junit(o).empty())                       && ok;
+    ok = D_TD_CHECK(dt::parse_command_line(8, argv, o) == 0)           && ok;
+    ok = D_TD_CHECK(dt::run_timeout_ms(o) == 250u)                     && ok;
+    ok = D_TD_CHECK(dt::run_timeout_mode(o) ==
+                    dt::DTestTimeoutMode::after)                        && ok;
+    ok = D_TD_CHECK(!dt::run_listeners(o))                             && ok;
+    ok = D_TD_CHECK(dt::run_hook_failure(o) ==
+                    dt::DTestHookFailure::stop)                         && ok;
+    ok = D_TD_CHECK(dt::run_paused_tests(o) ==
+                    dt::DTestPausedTests::omit)                         && ok;
+    ok = D_TD_CHECK(dt::run_array_diffs(o) == 3u)                      && ok;
+    ok = D_TD_CHECK(dt::report_junit(o) == "out.xml")                  && ok;
+
+#if !D_TEST_SUITE_HAS_WATCHDOG
+    {
+        // the usage goes to the held buffer, as the report does
+        char  w[]  = "--timeout-mode=watchdog";
+        char* wv[] = { a0, w };
+
+        ok = D_TD_CHECK(dt::parse_command_line(2, wv, o) == -1)        && ok;
+        ok = D_TD_CHECK(has(out.read(), "watchdog"))                   && ok;
+    }
+#endif  // !D_TEST_SUITE_HAS_WATCHDOG
+
+    return ok;
+}
+
+
+NS_END  // testing
+NS_END  // djinterp

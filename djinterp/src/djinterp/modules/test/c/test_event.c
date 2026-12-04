@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/test/c/test_event.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.31
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/modules/test/c/test_event.h"  // corresponding header
@@ -85,7 +85,7 @@ d_test_event_table_[D_TEST_EVENT_KIND_COUNT] =
    order and a renumbering that forgot the table would shift every name.  The
    assertions below catch that. */
 
-D_STATIC_ASSERT(D_TEST_EVENT_LISTENER_THREW + 1 == D_TEST_EVENT_KIND_COUNT,
+D_STATIC_ASSERT(D_TEST_EVENT_CHECK_FAILED + 1 == D_TEST_EVENT_KIND_COUNT,
                 "test_event: the alphabet is not dense");
 D_STATIC_ASSERT(D_TEST_EVENT_ARITY_STATUS_CHANGE == 3,
                 "test_event: status_change's arity has drifted");

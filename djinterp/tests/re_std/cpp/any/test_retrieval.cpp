@@ -9,7 +9,7 @@
 * path:      /tests/re_std/cpp/any/test_retrieval.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 // std
@@ -331,7 +331,7 @@ restd_any_retrieval_block
 struct dj_test_block_spec
 restd_any_retrieval_block(void)
 {
-    struct dj_test_block_spec block;
+    struct dj_test_block_spec block = {};
 
     block.name       = "retrieval";
     block.descriptor = "get and try_get, by reference and by pointer";

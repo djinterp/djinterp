@@ -69,20 +69,30 @@
 * --tests (the default), --checks, --no-table, --filter=TEXT,
 * --output=stdout|stderr|none|PATH, --color=auto|always|never, --timing,
 * --time-unit=ns|us|ms|s|auto, --stop-on-failure, --max-failures=N,
-* --repeat=N, --repeat-until=all|failure, --update and --help.
+* --repeat=N, --repeat-until=all|failure, --update, --timeout-ms=N,
+* --timeout-mode=after|watchdog|isolate, --no-listeners,
+* --hook-failure=skip|fail|stop, --paused-tests=report|omit,
+* --array-diffs=N, --report-junit=PATH and --help.
+*   A run tells its listeners what happens in it, as the event alphabet's
+* kinds (test_event.h); runs the hooks a spec gives its modules and blocks;
+* can be paused and resumed; holds each test to a time limit; and compares
+* arrays element by element. Its JUnit report is one listener.
 *
 * CONFIGURATION
 * -------------
 *   modules/test/config/c/cfg_test_suite.h: each option's default is a knob
 * there (D_CFG_TEST_SHOW, _TABLE, _OUTPUT_STREAM, _COLOR, _TIMING,
 * _TIME_UNIT, _STOP_ON_FAILURE, _MAX_FAILURES, _REPEAT, _REPEAT_UNTIL,
-* _UPDATE), and D_CFG_TEST_MACHINE compiles the test djin (3.8).
+* _UPDATE, _TIMEOUT_MS, _TIMEOUT_MODE, _LISTENERS, _HOOKS, _HOOK_FAILURE,
+* _PAUSED_TESTS, _ARRAY_DIFFS); D_CFG_TEST_TIMEOUT_WATCHDOG and
+* D_CFG_TEST_ISOLATE build those modes; and D_CFG_TEST_MACHINE compiles the
+* test djin (3.8).
 *
 *
 * path:      /inc/djinterp/modules/test/c/test_suite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -98,6 +108,7 @@ TABLE OF CONTENTS
          1.  D_TEST_SUITE_EXIT_PASSED
          2.  D_TEST_SUITE_EXIT_FAILED
          3.  D_TEST_SUITE_EXIT_ERROR
+         4.  D_TEST_SUITE_EXIT_TIMEOUT
     3.  Where the report goes
          1.  D_TEST_SUITE_OUTPUT_NONE
     4.  Colour
@@ -114,6 +125,21 @@ TABLE OF CONTENTS
     6.  Repeating
          1.  D_TEST_SUITE_REPEAT_ALL
          2.  D_TEST_SUITE_REPEAT_UNTIL_FAILURE
+    7.  Time limits
+         1.  D_TEST_SUITE_TIMEOUT_AFTER
+         2.  D_TEST_SUITE_TIMEOUT_WATCHDOG
+         3.  D_TEST_SUITE_TIMEOUT_ISOLATE
+         4.  D_TEST_SUITE_HAS_WATCHDOG
+         5.  D_TEST_SUITE_HAS_ISOLATE
+    8.  Hooks
+         1.  D_TEST_SUITE_HOOK_SKIP
+         2.  D_TEST_SUITE_HOOK_FAIL
+         3.  D_TEST_SUITE_HOOK_STOP
+    9.  Pausing
+         1.  D_TEST_SUITE_PAUSED_REPORT
+         2.  D_TEST_SUITE_PAUSED_OMIT
+    10. Listeners
+         1.  D_TEST_SUITE_NODE_MODULE, _BLOCK, _TEST
 2.  TYPES
     -----
     1.  The suite and its summary
@@ -126,10 +152,18 @@ TABLE OF CONTENTS
          2.  dj_test_case_spec
          3.  dj_test_block_spec
          4.  dj_test_module_spec
+         5.  fn_test_hook
+         6.  dj_test_hooks
     4.  Text
          1.  dj_test_text
     5.  Sinks
          1.  dj_test_check_sink
+    6.  Listeners
+         1.  dj_test_suite_event_node
+         2.  dj_test_suite_event_check
+         3.  dj_test_suite_event_session
+         4.  dj_test_junit
+         5.  dj_test_watchdog
 3.  FUNCTIONS
     ---------
     1.  Lifetime and options
@@ -140,12 +174,15 @@ TABLE OF CONTENTS
     6.  Comparing text
     7.  Shared with the C++ face
     8.  The test djin (D_CFG_TEST_MACHINE)
+    9.  Listeners, hooks and pausing
+    10. Comparing arrays
 4.  CHECK MACROS
     ------------
     1.  Imperative checks
          1.  D_TEST_CHECK
          2.  D_TEST_CHECK_MSG
          3.  D_TEST_CHECK_TEXT
+         4.  D_TEST_CHECK_ARRAY_EQ, _CMP
     2.  Spec checks
          1.  D_TEST_REQUIRE
          2.  D_TEST_SKIP
@@ -153,8 +190,11 @@ TABLE OF CONTENTS
          4.  D_TEST_EXPECT
          5.  D_TEST_REQUIRE_TEXT
          6.  D_TEST_EXPECT_TEXT
+         7.  D_TEST_REQUIRE_ARRAY_EQ, _CMP
+         8.  D_TEST_EXPECT_ARRAY_EQ, _CMP
     3.  Spec rows
          1.  D_TEST_CASE
+         2.  D_TEST_CASE_TIMEOUT
 */
 
 #ifndef DJINTERP_C_TEST_SUITE_H
@@ -168,8 +208,10 @@ TABLE OF CONTENTS
 #include "../../../c/djinterp.h"                   // framework root
 #include "../../../env/c/env_vendor_attributes.h"  // D_FORMAT_PRINTF
 #include "../config/c/cfg_test_suite.h"                     // the knobs
+#include "./test_event.h"  // dj_test_listener_fn, D_TEST_EVENT_*
 #if D_INTERNAL_TEST_SUITE_MACHINE
-    #include "../../../c/option/option_env.h" // dj_option_env
+    #include "../../../c/option/option_env.h"           // dj_option_env
+    #include "../../../c/option/option_env_registry.h"  // the registry
 #endif  // D_INTERNAL_TEST_SUITE_MACHINE
 
 
@@ -223,6 +265,12 @@ struct dj_ostream;
 //   constant: the suite could not record a node or a check (out of memory),
 // or the command line was refused, so the run proves nothing.
 #define D_TEST_SUITE_EXIT_ERROR    2
+
+// 1.2.4
+// D_TEST_SUITE_EXIT_TIMEOUT
+//   constant: the exit code of a run the watchdog ended: a test ran past its
+// time limit and was named, and the run could not go on.
+#define D_TEST_SUITE_EXIT_TIMEOUT  3
 
 // 1.3    Where the report goes
 //------------------------------------------------------------------------------
@@ -306,6 +354,83 @@ struct dj_ostream;
 // hunting a flaky test.
 #define D_TEST_SUITE_REPEAT_UNTIL_FAILURE  1
 
+// 1.7    Time limits
+//------------------------------------------------------------------------------
+// 1.7.1
+// D_TEST_SUITE_TIMEOUT_AFTER
+//   constant: a test that returns past its limit fails. Needs no thread, and
+// catches a slow test, not a hung one. The default.
+#define D_TEST_SUITE_TIMEOUT_AFTER     0
+
+// 1.7.2
+// D_TEST_SUITE_TIMEOUT_WATCHDOG
+//   constant: a thread watches the running test; at its limit it names the
+// test on stderr and ends the run with D_TEST_SUITE_EXIT_TIMEOUT. Built with
+// D_CFG_TEST_TIMEOUT_WATCHDOG.
+#define D_TEST_SUITE_TIMEOUT_WATCHDOG  1
+
+// 1.7.3
+// D_TEST_SUITE_TIMEOUT_ISOLATE
+//   constant: each spec test runs in a child process; at its limit the child
+// is killed and the test fails as timed out, and a test that crashes fails,
+// while the run goes on. Built with D_CFG_TEST_ISOLATE, where fork exists.
+#define D_TEST_SUITE_TIMEOUT_ISOLATE   2
+
+// 1.7.4
+// D_TEST_SUITE_HAS_WATCHDOG
+//   constant: 1 when the watchdog is built.
+#define D_TEST_SUITE_HAS_WATCHDOG  (D_INTERNAL_TEST_SUITE_WATCHDOG != 0)
+
+// 1.7.5
+// D_TEST_SUITE_HAS_ISOLATE
+//   constant: 1 when isolation is built: asked for, and not on Windows.
+#if ( (D_INTERNAL_TEST_SUITE_ISOLATE != 0) &&                                 \
+      (!D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)) )
+    #define D_TEST_SUITE_HAS_ISOLATE  1
+#else
+    #define D_TEST_SUITE_HAS_ISOLATE  0
+#endif
+
+// 1.8    Hooks
+//------------------------------------------------------------------------------
+// 1.8.1
+// D_TEST_SUITE_HOOK_SKIP
+//   constant: the tests a failed setup guards are skipped, naming the hook.
+// The default.
+#define D_TEST_SUITE_HOOK_SKIP  0
+
+// 1.8.2
+// D_TEST_SUITE_HOOK_FAIL
+//   constant: the tests a failed setup guards fail.
+#define D_TEST_SUITE_HOOK_FAIL  1
+
+// 1.8.3
+// D_TEST_SUITE_HOOK_STOP
+//   constant: a failed setup ends the run.
+#define D_TEST_SUITE_HOOK_STOP  2
+
+// 1.9    Pausing
+//------------------------------------------------------------------------------
+// 1.9.1
+// D_TEST_SUITE_PAUSED_REPORT
+//   constant: the tests a paused run reaches are reported skipped, "paused".
+// The default.
+#define D_TEST_SUITE_PAUSED_REPORT  0
+
+// 1.9.2
+// D_TEST_SUITE_PAUSED_OMIT
+//   constant: the tests a paused run reaches are left out.
+#define D_TEST_SUITE_PAUSED_OMIT    1
+
+// 1.10   Listeners
+//------------------------------------------------------------------------------
+// 1.10.1
+// D_TEST_SUITE_NODE_MODULE, _BLOCK, _TEST
+//   constants: what a listener's node is (dj_test_suite_event_node's kind).
+#define D_TEST_SUITE_NODE_MODULE  0
+#define D_TEST_SUITE_NODE_BLOCK   1
+#define D_TEST_SUITE_NODE_TEST    2
+
 
 //==============================================================================
 // 2.  TYPES
@@ -354,6 +479,12 @@ struct dj_test_summary
 // once max_failures tests have failed (0 is no limit); the tests it then
 // reaches are reported as not run. repeat and repeat_until are read by
 // d_test_run_modules, which runs its specs that many times.
+//   A test may run timeout_ms (0 is no limit), or its row's own limit, and
+// timeout_mode says what happens past it. listeners off keeps a run's
+// listeners quiet; hook_failure says what a failed setup does; paused_tests
+// how a paused run reports; array_diffs how many differences an
+// arrays-equal failure lists. report_junit, a path or "-" for stdout, is
+// read by d_test_run_modules, which writes the run's JUnit report there.
 struct dj_test_suite_options
 {
     int                show;             // D_TEST_SUITE_SHOW_*
@@ -370,6 +501,13 @@ struct dj_test_suite_options
     size_t             repeat;           // how many runs, at least 1
     int                repeat_until;     // D_TEST_SUITE_REPEAT_*
     bool               update;           // rewrite expected texts in files
+    unsigned long      timeout_ms;       // a test's time limit; 0 for none
+    int                timeout_mode;     // D_TEST_SUITE_TIMEOUT_*
+    bool               listeners;        // tell the listeners
+    int                hook_failure;     // D_TEST_SUITE_HOOK_*
+    int                paused_tests;     // D_TEST_SUITE_PAUSED_*
+    size_t             array_diffs;      // differences listed, 1 to 64
+    const char*        report_junit;     // a JUnit report's path, or "-"
 };
 
 // 2.3    Specs
@@ -383,12 +521,16 @@ typedef bool (*fn_test_case)(void);
 // 2.3.2
 // dj_test_case_spec
 //   struct: one test of a spec, a row of C++'s test_spec: its name (the
-// function's), a one-clause descriptor of what it verifies, and the function.
+// function's), a one-clause descriptor of what it verifies, the function,
+// and its own time limit, a trailing member that a row leaves 0, the run's.
+// A block and a module take trailing hooks the same way: every table
+// written before them still compiles, with none.
 struct dj_test_case_spec
 {
-    const char*  name;
-    const char*  descriptor;
-    fn_test_case fn;
+    const char*   name;
+    const char*   descriptor;
+    fn_test_case  fn;
+    unsigned long timeout_ms;  // its own time limit; 0 is the run's
 };
 
 // 2.3.3
@@ -400,6 +542,10 @@ struct dj_test_block_spec
     const char*                     descriptor;
     const struct dj_test_case_spec* tests;
     size_t                          count;
+    bool (*setup)(void);        // before the block's tests; may be NULL
+    bool (*teardown)(void);     // after them; may be NULL
+    bool (*before_each)(void);  // before each test; may be NULL
+    bool (*after_each)(void);   // after each test; may be NULL
 };
 
 // 2.3.4
@@ -412,6 +558,28 @@ struct dj_test_module_spec
     const char*                      descriptor;
     const struct dj_test_block_spec* blocks;
     size_t                           count;
+    bool (*setup)(void);     // before the module's blocks; may be NULL
+    bool (*teardown)(void);  // after them; may be NULL
+};
+
+// 2.3.5
+// fn_test_hook
+//   function pointer: a setup, teardown, before_each or after_each hook. It
+// returns false when it failed: a failed setup or before_each acts on the
+// tests it guards as the options' hook_failure says, and a failed teardown
+// or after_each fails the test it closes (a block's or module's last).
+typedef bool (*fn_test_hook)(void);
+
+// 2.3.6
+// dj_test_hooks
+//   struct: the hooks d_test_suite_hooks gives an imperative suite's next
+// block, as a block spec's own; any may be NULL.
+struct dj_test_hooks
+{
+    fn_test_hook setup;
+    fn_test_hook teardown;
+    fn_test_hook before_each;
+    fn_test_hook after_each;
 };
 
 // 2.4    Text
@@ -457,6 +625,65 @@ struct dj_test_check_sink
 };
 
 
+// 2.6    Listeners
+//------------------------------------------------------------------------------
+// 2.6.1
+// dj_test_suite_event_node
+//   struct: what a listener is told of a node: the node a module, block or
+// test event's context points at directly (test_event.h, 2). Every text is
+// borrowed from the suite, for the call's length.
+struct dj_test_suite_event_node
+{
+    int         kind;           // D_TEST_SUITE_NODE_*
+    size_t      id;             // the node's, the same at each of its events
+    const char* name;
+    const char* descriptor;     // may be NULL
+    const char* module;         // the module it is in, or is
+    const char* block;          // the block it is in, or is; NULL for a module
+    size_t      checks;         // a test's checks so far
+    size_t      checks_failed;  // and failed
+    bool        skipped;        // a skipped test
+    const char* skip_reason;    // may be NULL
+    double      elapsed_ns;     // a timed test's time, at its end
+};
+
+// 2.6.2
+// dj_test_suite_event_check
+//   struct: what the check_failed event's context points at: the test, and
+// the check's text, message, file and line.
+struct dj_test_suite_event_check
+{
+    const struct dj_test_suite_event_node* node;
+    const char*                            text;
+    const char*                            message;  // may be NULL
+    const char*                            file;     // may be NULL
+    int                                    line;
+};
+
+// 2.6.3
+// dj_test_suite_event_session
+//   struct: what the session_end event's context points at: the tests that
+// passed and failed, a skipped test and one not run being neither, as
+// test_event.h's shape says. session_start carries none.
+struct dj_test_suite_event_session
+{
+    size_t passed;
+    size_t failed;
+};
+
+// 2.6.4
+// dj_test_junit
+//   struct: an opaque JUnit report, a listener's state: made by
+// d_test_junit_new and freed by d_test_junit_free.
+struct dj_test_junit;
+
+// 2.6.5
+// dj_test_watchdog
+//   struct: an opaque watchdog, with D_CFG_TEST_TIMEOUT_WATCHDOG: made by
+// d_test_watchdog_new and freed by d_test_watchdog_free.
+struct dj_test_watchdog;
+
+
 //==============================================================================
 // 3.  FUNCTIONS
 //==============================================================================
@@ -489,6 +716,24 @@ void d_test_suite_free(struct dj_test_suite* _suite);
  * @param[out] _options  the options to set; `NULL` is ignored.
  */
 void d_test_suite_options_init(struct dj_test_suite_options* _options);
+
+/**
+ * @brief The options a runner starts from, before its command line: the
+ *        knobs (d_test_suite_options_init); with D_CFG_TEST_MACHINE, the
+ *        djin `test` (section 3.8), which, when the program has not
+ *        registered it, is registered with the process's registry and has
+ *        the environment's DJINTERP_TEST_* read into it. Both faces' runners
+ *        call it.
+ *
+ * @param[out] _options  the options.
+ * @param[in]  _program  the program's name, for a refusal's message; may be
+ *                       `NULL`.
+ * @return 0, or -1 when an environment value was refused (each said on
+ *         stderr: the run should end with D_TEST_SUITE_EXIT_ERROR) or
+ *         `_options` is `NULL`.
+ */
+int  d_test_suite_options_load(struct dj_test_suite_options* _options,
+                               const char*                   _program);
 
 /**
  * @brief Reads a runner's command line into options.
@@ -874,6 +1119,16 @@ bool d_test_suite_check_updated(struct dj_test_suite* _suite,
  */
 bool d_test_suite_set_update_default(bool _update);
 
+/**
+ * @brief Sets how many differences an arrays-equal check made with no suite
+ *        lists, as the C++ face's runs make them through a check sink.
+ *
+ * @param[in] _count  the count, held to 1 to 64; it starts as
+ *                    D_CFG_TEST_ARRAY_DIFFS.
+ * @return the count it replaced, for the caller to give back.
+ */
+size_t d_test_suite_set_array_diffs_default(size_t _count);
+
 // 3.7    Shared with the C++ face
 //------------------------------------------------------------------------------
 /**
@@ -954,19 +1209,25 @@ bool d_test_suite_take_stop(void);
 
 // 3.8    The test djin (D_CFG_TEST_MACHINE)
 //------------------------------------------------------------------------------
-// With D_CFG_TEST_MACHINE, a run's options as variables of an option_env
-// frame, each default its knob, so text, a script, the environment or the
-// command line set them as they set any djin's. A frame that declares them
-// may declare the counters' four beside them (test_counter.h, section 4):
-// together they are DTest's settings.
+// With D_CFG_TEST_MACHINE, the djin `test`: a run's settings as the variables
+// of a static option_env frame, each default its knob, so a file, the
+// environment, the command line, a script or a test sets them by their full
+// names: test.color = never in a file, DJINTERP_TEST_COLOR=never in the
+// environment. The counters' four rows (test_counter.h, section 4) join it
+// under their own names. Both faces' runners start a run's options from it
+// (d_test_suite_options_load): when the program has not registered it, the
+// run does, with the process's registry, and reads DJINTERP_TEST_* into it.
+// The run's flags go over it.
 #if ( D_INTERNAL_TEST_SUITE_MACHINE && RE_STD_HAS_INT64 )
     // 3.8.1
     // D_TEST_SUITE_ENV_VAR_COUNT
-    //   constant: the rows of d_test_suite_env_vars: test_show, test_table,
-    // test_color, test_timing, test_time_unit, test_stop_on_failure,
-    // test_max_failures, test_repeat, test_repeat_until, test_update,
-    // test_filter and test_output.
-    #define D_TEST_SUITE_ENV_VAR_COUNT  12u
+    //   constant: the rows of d_test_suite_env_vars, named as the options'
+    // members: show, table, filter, output, color, timing, time_unit,
+    // stop_on_failure, max_failures, repeat, repeat_until, update,
+    // timeout_ms, timeout_mode, listeners, hook_failure, paused_tests and
+    // array_diffs. A time limit's mode the build has not got is an unbuilt
+    // value: binding it is refused by name.
+    #define D_TEST_SUITE_ENV_VAR_COUNT  18u
 
     /**
      * @brief The run's schema, for d_option_env_declare_all.
@@ -977,10 +1238,38 @@ bool d_test_suite_take_stop(void);
     const struct dj_option_env_var* d_test_suite_env_vars(void);
 
     /**
+     * @brief The djin `test`: a frame over static storage, named "test",
+     *        that declares the run's schema and the counters', made at the
+     *        first call.
+     *
+     * @return the djin, or `NULL` if it could not be made.
+     */
+    struct dj_option_env* d_test_suite_djin(void);
+
+    /**
+     * @brief Adds the djin to a registry, under its name. Call it once,
+     *        before threads start.
+     *
+     * @param[in,out] _registry  the registry; NULL for the process's
+     *                           (d_option_env_registry).
+     * @return the registry's result: KEY_DUPLICATE when a djin of the name
+     *         is in it; INVALID_ARGUMENT when the djin could not be made.
+     */
+    struct dj_option_result d_test_suite_register(
+        struct dj_option_env_registry* _registry);
+
+    /**
+     * @brief Takes the djin out of the registry it was added to.
+     *
+     * @return the registry's result; KEY_ABSENT when it was in none.
+     */
+    struct dj_option_result d_test_suite_unregister(void);
+
+    /**
      * @brief Reads a run's options from a frame that declares the schema.
      *
-     * @note test_filter and test_output are borrowed from the frame, which
-     *       must outlive the run; an empty text sets nothing. test_output
+     * @note filter, output and report texts are borrowed from the frame,
+     *       which must outlive the run; an empty text sets nothing. output
      *       reads as --output does: stdout, stderr, none or a path.
      *
      * @param[in]  _env    the frame; any of the schema's variables it does
@@ -994,6 +1283,206 @@ bool d_test_suite_take_stop(void);
         uint32_t                      _scope,
         struct dj_test_suite_options* _out);
 #endif  // D_INTERNAL_TEST_SUITE_MACHINE && RE_STD_HAS_INT64
+
+// 3.9    Listeners, hooks and pausing
+//------------------------------------------------------------------------------
+
+/**
+ * @brief Binds a listener to one kind of event.
+ *
+ * @note The kinds are the event alphabet's (test_event.h): session, module
+ *       and test start and end, a test passing, failing, being skipped or
+ *       raising an error, and a check failing. A block starts and ends as a
+ *       module does, with a node whose kind says which. A listener that
+ *       returns D_TEST_VERDICT_CONSUME keeps the event from the listeners
+ *       bound after it. Built with D_CFG_TEST_LISTENERS; without, it binds
+ *       nothing.
+ *
+ * @param[in,out] _suite    the suite.
+ * @param[in]     _kind     a D_TEST_EVENT_* kind.
+ * @param[in]     _fn       the listener.
+ * @param[in]     _context  handed back to it at each call; may be NULL.
+ * @return a handle for d_test_suite_off, or 0 when it could not be bound
+ *         (a bad kind, no room for D_CFG_TEST_EVENT_MAX_LISTENERS more, or
+ *         listeners not built).
+ */
+size_t d_test_suite_on(struct dj_test_suite* _suite,
+                       int                   _kind,
+                       dj_test_listener_fn   _fn,
+                       void*                 _context);
+
+/**
+ * @brief Unbinds a listener.
+ *
+ * @param[in,out] _suite   the suite.
+ * @param[in]     _handle  what d_test_suite_on returned.
+ * @return `true` when it was bound.
+ */
+bool d_test_suite_off(struct dj_test_suite* _suite,
+                      size_t                _handle);
+
+/**
+ * @brief Binds the JUnit report: a listener that writes the suite's tests as
+ *        JUnit XML when the session ends (at d_test_suite_run).
+ *
+ * @param[in,out] _suite  the suite.
+ * @param[in]     _path   the report's path, copied, or "-" for stdout.
+ * @return `true` when bound.
+ */
+bool d_test_suite_report_junit(struct dj_test_suite* _suite,
+                               const char*           _path);
+
+/**
+ * @brief Makes a JUnit report that any run's events can feed: bound to the
+ *        test_end, check_failed and session_end events of a C suite or of
+ *        the C++ face's runs, through d_test_junit_listen, it writes their
+ *        tests as JUnit XML when the session ends. d_test_suite_report_junit
+ *        binds one.
+ *
+ * @param[in] _path  the report's path, copied, or "-" for stdout.
+ * @return the report, or `NULL` for no path or no memory.
+ * @post The report belongs to the caller, who frees it with
+ *       d_test_junit_free once nothing will tell it more.
+ */
+struct dj_test_junit*
+     d_test_junit_new(const char* _path);
+
+/**
+ * @brief The JUnit report's listener, a dj_test_listener_fn: a test's end
+ *        keeps its state and time, a failed check a line of its test's
+ *        failure, and the session's end writes the file, one testsuite per
+ *        module, one testcase per test, classed module.block.
+ *
+ * @param[in,out] _context  the report (d_test_junit_new).
+ * @param[in]     _payload  the event; its context is a
+ *                          dj_test_suite_event_node, or for check_failed a
+ *                          dj_test_suite_event_check.
+ * @return D_TEST_VERDICT_PASS: the report consumes nothing.
+ */
+int  d_test_junit_listen(void*                               _context,
+                         const struct dj_test_event_payload* _payload);
+
+/**
+ * @brief Frees a JUnit report.
+ *
+ * @param[in] _junit  the report; may be `NULL`.
+ */
+void d_test_junit_free(struct dj_test_junit* _junit);
+
+/**
+ * @brief Gives an imperative suite's next block its hooks: its setup runs as
+ *        it opens, before_each and after_each around each of its tests, and
+ *        its teardown as it closes.
+ *
+ * @param[in,out] _suite  the suite.
+ * @param[in]     _hooks  the hooks, copied; `NULL` for none.
+ * @return `true`, or `false` with no suite.
+ */
+bool d_test_suite_hooks(struct dj_test_suite*       _suite,
+                        const struct dj_test_hooks* _hooks);
+
+/**
+ * @brief Pauses a run: the tests it reaches until d_test_suite_resume do not
+ *        run, and their clock does not count; they are reported skipped,
+ *        "paused", or left out, as the options' paused_tests says.
+ *
+ * @param[in,out] _suite  the suite; `NULL` is the suite a spec run is in,
+ *                        or, in a run that is not a C suite (the C++
+ *                        face's), that run.
+ */
+void d_test_suite_pause(struct dj_test_suite* _suite);
+
+/**
+ * @brief Resumes a paused run.
+ *
+ * @param[in,out] _suite  the suite; `NULL` as for d_test_suite_pause.
+ */
+void d_test_suite_resume(struct dj_test_suite* _suite);
+
+/**
+ * @brief Whether a run is paused.
+ *
+ * @param[in] _suite  the suite; `NULL` as for d_test_suite_pause.
+ * @return `true` while paused.
+ */
+bool d_test_suite_paused(const struct dj_test_suite* _suite);
+
+#if D_TEST_SUITE_HAS_WATCHDOG
+    /**
+     * @brief Starts a watchdog: a thread that, armed with a test's path and
+     *        limit, names the test on stderr and ends the process with
+     *        D_TEST_SUITE_EXIT_TIMEOUT once the test has run past it. Both
+     *        faces' watchdog runs use one. Built with
+     *        D_CFG_TEST_TIMEOUT_WATCHDOG.
+     *
+     * @return the watchdog, watching nothing, or `NULL` when it could not be
+     *         started.
+     * @post It belongs to the caller, who frees it with
+     *       d_test_watchdog_free.
+     */
+    struct dj_test_watchdog*
+         d_test_watchdog_new(void);
+
+    /**
+     * @brief Points the watchdog at a test, whose clock starts now.
+     *
+     * @param[in,out] _dog       the watchdog; `NULL` is ignored.
+     * @param[in]     _path      the test's module/block/test, copied.
+     * @param[in]     _limit_ms  its limit.
+     */
+    void d_test_watchdog_arm(struct dj_test_watchdog* _dog,
+                             const char*              _path,
+                             unsigned long            _limit_ms);
+
+    /**
+     * @brief Points the watchdog away from any test.
+     *
+     * @param[in,out] _dog  the watchdog; `NULL` is ignored.
+     */
+    void d_test_watchdog_disarm(struct dj_test_watchdog* _dog);
+
+    /**
+     * @brief Stops the watchdog's thread and frees it.
+     *
+     * @param[in] _dog  the watchdog; `NULL` is ignored.
+     */
+    void d_test_watchdog_free(struct dj_test_watchdog* _dog);
+#endif  // D_TEST_SUITE_HAS_WATCHDOG
+
+// 3.10   Comparing arrays
+//------------------------------------------------------------------------------
+
+/**
+ * @brief Records a check that two arrays are equal, element by element.
+ *
+ * @note Elements are `_size` bytes each, compared by `_cmp` when given (0 is
+ *       equal, as memcmp says), else by their bytes. A failure lists the
+ *       first array_diffs differing indexes, each element's bytes in hex.
+ *       `NULL` arrays are equal only to each other, or when `_count` is 0.
+ *
+ * @param[in,out] _suite  the suite; `NULL` as for d_test_suite_check_text.
+ * @param[in]     _name   the check's name; copied.
+ * @param[in]     _a      one array.
+ * @param[in]     _b      the other.
+ * @param[in]     _count  how many elements each has.
+ * @param[in]     _size   each element's size in bytes.
+ * @param[in]     _cmp    the comparator, or `NULL` for the bytes.
+ * @param[in]     _file   the check's file; may be `NULL`.
+ * @param[in]     _line   its line.
+ * @return `true` when equal.
+ */
+bool d_test_suite_check_array_at(struct dj_test_suite* _suite,
+                                 const char*           _name,
+                                 const void*           _a,
+                                 const void*           _b,
+                                 size_t                _count,
+                                 size_t                _size,
+                                 int (*_cmp)(const void*, const void*),
+                                 const char*           _file,
+                                 int                   _line);
+
+
+
 
 
 //==============================================================================
@@ -1039,6 +1528,33 @@ bool d_test_suite_take_stop(void);
                                (_expected),                                   \
                                __FILE__,                                      \
                                __LINE__)
+
+// 4.1.4
+// D_TEST_CHECK_ARRAY_EQ, D_TEST_CHECK_ARRAY_EQ_CMP
+//   macros: record in a suite whether `_count` elements of two arrays are
+// equal, each `sizeof *(_a)` bytes, by their bytes or by a comparator
+// (3.10). Their value is the check's result.
+#define D_TEST_CHECK_ARRAY_EQ(_suite, _a, _b, _count)                         \
+    d_test_suite_check_array_at((_suite),                                     \
+                                #_a " == " #_b,                               \
+                                (_a),                                         \
+                                (_b),                                         \
+                                (_count),                                     \
+                                sizeof(*(_a)),                                \
+                                NULL,                                         \
+                                __FILE__,                                     \
+                                __LINE__)
+
+#define D_TEST_CHECK_ARRAY_EQ_CMP(_suite, _a, _b, _count, _cmp)               \
+    d_test_suite_check_array_at((_suite),                                     \
+                                #_a " == " #_b,                               \
+                                (_a),                                         \
+                                (_b),                                         \
+                                (_count),                                     \
+                                sizeof(*(_a)),                                \
+                                (_cmp),                                       \
+                                __FILE__,                                     \
+                                __LINE__)
 
 // 4.2    Spec checks
 //------------------------------------------------------------------------------
@@ -1162,16 +1678,55 @@ bool d_test_suite_take_stop(void);
                                __FILE__,                                      \
                                __LINE__)
 
+// 4.2.7
+// D_TEST_REQUIRE_ARRAY_EQ, D_TEST_REQUIRE_ARRAY_EQ_CMP
+//   macros: inside a spec test, D_TEST_CHECK_ARRAY_EQ for the test, returning
+// false from it when the arrays differ.
+#define D_TEST_REQUIRE_ARRAY_EQ(_a, _b, _count)                               \
+    do                                                                        \
+    {                                                                         \
+        if (!D_TEST_CHECK_ARRAY_EQ(NULL, _a, _b, _count))                     \
+        {                                                                     \
+            return false;                                                     \
+        }                                                                     \
+    } while (0)
+
+#define D_TEST_REQUIRE_ARRAY_EQ_CMP(_a, _b, _count, _cmp)                     \
+    do                                                                        \
+    {                                                                         \
+        if (!D_TEST_CHECK_ARRAY_EQ_CMP(NULL, _a, _b, _count, _cmp))           \
+        {                                                                     \
+            return false;                                                     \
+        }                                                                     \
+    } while (0)
+
+// 4.2.8
+// D_TEST_EXPECT_ARRAY_EQ, D_TEST_EXPECT_ARRAY_EQ_CMP
+//   macros: D_TEST_REQUIRE_ARRAY_EQ that goes on after a failure, as
+// D_TEST_EXPECT does. Their value is the check's result.
+#define D_TEST_EXPECT_ARRAY_EQ(_a, _b, _count)                                \
+    D_TEST_CHECK_ARRAY_EQ(NULL, _a, _b, _count)
+
+#define D_TEST_EXPECT_ARRAY_EQ_CMP(_a, _b, _count, _cmp)                      \
+    D_TEST_CHECK_ARRAY_EQ_CMP(NULL, _a, _b, _count, _cmp)
+
 // 4.3    Spec rows
 //------------------------------------------------------------------------------
 // 4.3.1
 // D_TEST_CASE
-//   macro: one row of a spec table, { "_fn", _descriptor, &_fn }, so a row's
-// name is always its function's. C's dj_test_case_spec and C++'s test_spec
-// (test_defaults.hpp) have the same three fields in the same order, so it
-// writes a row of either; a C++ table reaches it by including this header.
+//   macro: one row of a spec table, { "_fn", _descriptor, &_fn, 0 }, so a
+// row's name is always its function's and its time limit the run's. C's
+// dj_test_case_spec and C++'s test_spec (test_defaults.hpp) have the same
+// four fields in the same order, so it writes a row of either; a C++ table
+// reaches it by including this header.
 #define D_TEST_CASE(_fn, _descriptor)                                         \
-    { #_fn, (_descriptor), &_fn }
+    { #_fn, (_descriptor), &_fn, 0u }
+
+// 4.3.2
+// D_TEST_CASE_TIMEOUT
+//   macro: D_TEST_CASE with the test's own time limit, in milliseconds.
+#define D_TEST_CASE_TIMEOUT(_fn, _descriptor, _timeout_ms)                    \
+    { #_fn, (_descriptor), &_fn, (unsigned long)(_timeout_ms) }
 
 
 D_EXTERN_C_END

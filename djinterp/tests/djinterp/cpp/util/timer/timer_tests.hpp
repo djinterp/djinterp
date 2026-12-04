@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/util/timer/timer_tests.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.23
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 #ifndef DJINTERP_UTILITY_TIMER_TESTS_
@@ -322,6 +322,11 @@ bool tests_timer_compare();
 bool tests_timer_merge();
 
 bool tests_mutex_timer_operations();
+
+// atomic_timer (timer_tests_atomic.cpp)
+bool tests_atomic_timer_operations();
+
+bool tests_atomic_timer_clock_order();
 
 // parity with the C timer (timer_tests_parity.cpp)
 bool tests_timer_parity_scripts();

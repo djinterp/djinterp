@@ -4,8 +4,10 @@
 *   Build-time configuration for a DTest run (modules/test/c/test_suite.h,
 * and the C++ face's test_options.hpp, which takes its defaults from the same
 * knobs, so one -D sets both faces): what a run reports, where, in what
-* colour, whether it is timed, when it stops, how often it repeats, and
-* whether it rewrites the expected texts it compares against.
+* colour, whether it is timed, when it stops, how often it repeats, whether
+* it rewrites the expected texts it compares against, how long a test may
+* run, whether listeners and hooks are built and what a failed hook does,
+* how a paused run reports, and how much an arrays-equal failure says.
 *
 *   targets:  modules/test/c/test_suite.h    -> D_INTERNAL_TEST_SUITE_*
 *             modules/test/cpp/test_options.hpp (the option set's defaults)
@@ -45,14 +47,20 @@
 * 1 us, 2 ms, 3 s, 4 auto), D_CFG_TEST_STOP_ON_FAILURE (0),
 * D_CFG_TEST_MAX_FAILURES (0, none; up to 2147483647), D_CFG_TEST_REPEAT (1,
 * up to 1000000), D_CFG_TEST_REPEAT_UNTIL (0 all, 1 failure),
-* D_CFG_TEST_UPDATE (0) and D_CFG_TEST_MACHINE (0); each is checked, and
-* resolved as D_INTERNAL_TEST_SUITE_*.
+* D_CFG_TEST_UPDATE (0), D_CFG_TEST_TIMEOUT_MS (0, none; up to 86400000),
+* D_CFG_TEST_TIMEOUT_MODE (0 after, 1 watchdog, 2 isolate),
+* D_CFG_TEST_TIMEOUT_WATCHDOG (0) and D_CFG_TEST_ISOLATE (0), which decide
+* whether the watchdog and isolation are built, D_CFG_TEST_LISTENERS (1),
+* D_CFG_TEST_HOOKS (1), D_CFG_TEST_HOOK_FAILURE (0 skip, 1 fail, 2 stop),
+* D_CFG_TEST_PAUSED_TESTS (0 report, 1 omit), D_CFG_TEST_ARRAY_DIFFS (1, up
+* to 64) and D_CFG_TEST_MACHINE (0); each is checked, and resolved as
+* D_INTERNAL_TEST_SUITE_*.
 *
 *
 * path:      /inc/djinterp/modules/test/config/c/cfg_test_suite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_C_TEST_CFG_TEST_SUITE_H
@@ -204,6 +212,128 @@
 #   error "D_CFG_TEST_UPDATE must be 0 or 1"
 #endif
 
+// D_CFG_TEST_TIMEOUT_MS
+//   brief: how long a test may run, in milliseconds. Default 0, no limit; at
+// most 86400000, a day. A spec row's own timeout_ms, when it is not 0, is
+// that test's limit instead.
+#ifndef D_CFG_TEST_TIMEOUT_MS
+#   define D_CFG_TEST_TIMEOUT_MS 0
+#endif
+
+#if ( (D_CFG_NORM(D_CFG_TEST_TIMEOUT_MS) < 0) ||                              \
+      (D_CFG_NORM(D_CFG_TEST_TIMEOUT_MS) > 86400000) )
+#   error "D_CFG_TEST_TIMEOUT_MS must be 0 (none) to 86400000"
+#endif
+
+// D_CFG_TEST_TIMEOUT_WATCHDOG
+//   brief: build the watchdog (1), a thread that ends a run whose test hangs,
+// or leave it out (0, the default). It needs c/sync's threads.
+#ifndef D_CFG_TEST_TIMEOUT_WATCHDOG
+#   define D_CFG_TEST_TIMEOUT_WATCHDOG 0
+#endif
+
+#if ( (D_CFG_NORM(D_CFG_TEST_TIMEOUT_WATCHDOG) < 0) ||                        \
+      (D_CFG_NORM(D_CFG_TEST_TIMEOUT_WATCHDOG) > 1) )
+#   error "D_CFG_TEST_TIMEOUT_WATCHDOG must be 0 or 1"
+#endif
+
+// D_CFG_TEST_ISOLATE
+//   brief: build isolation (1), each test in a child process, or leave it out
+// (0, the default). Only where fork exists: on Windows it is never built.
+#ifndef D_CFG_TEST_ISOLATE
+#   define D_CFG_TEST_ISOLATE 0
+#endif
+
+#if ( (D_CFG_NORM(D_CFG_TEST_ISOLATE) < 0) ||                                 \
+      (D_CFG_NORM(D_CFG_TEST_ISOLATE) > 1) )
+#   error "D_CFG_TEST_ISOLATE must be 0 or 1"
+#endif
+
+// D_CFG_TEST_TIMEOUT_MODE
+//   brief: what a time limit does. Default 0, after: a test that returns past
+// its limit fails. 1, watchdog: a test that hangs past it ends the run, named,
+// with D_TEST_SUITE_EXIT_TIMEOUT. 2, isolate: a test past it is killed in its
+// child process and fails, and the run goes on. A mode must be built.
+#ifndef D_CFG_TEST_TIMEOUT_MODE
+#   define D_CFG_TEST_TIMEOUT_MODE 0
+#endif
+
+#if ( (D_CFG_NORM(D_CFG_TEST_TIMEOUT_MODE) < 0) ||                            \
+      (D_CFG_NORM(D_CFG_TEST_TIMEOUT_MODE) > 2) )
+#   error "D_CFG_TEST_TIMEOUT_MODE must be 0 after, 1 watchdog or 2 isolate"
+#endif
+
+#if ( (D_CFG_NORM(D_CFG_TEST_TIMEOUT_MODE) == 1) &&                           \
+      (D_CFG_NORM(D_CFG_TEST_TIMEOUT_WATCHDOG) == 0) )
+#   error "D_CFG_TEST_TIMEOUT_MODE 1 needs D_CFG_TEST_TIMEOUT_WATCHDOG 1"
+#endif
+
+#if ( (D_CFG_NORM(D_CFG_TEST_TIMEOUT_MODE) == 2) &&                           \
+      (D_CFG_NORM(D_CFG_TEST_ISOLATE) == 0) )
+#   error "D_CFG_TEST_TIMEOUT_MODE 2 needs D_CFG_TEST_ISOLATE 1"
+#endif
+
+// D_CFG_TEST_LISTENERS
+//   brief: build the lifecycle listeners (1, the default), or leave them out
+// (0). Built, a run's listeners option can still keep them quiet.
+#ifndef D_CFG_TEST_LISTENERS
+#   define D_CFG_TEST_LISTENERS 1
+#endif
+
+#if ( (D_CFG_NORM(D_CFG_TEST_LISTENERS) < 0) ||                               \
+      (D_CFG_NORM(D_CFG_TEST_LISTENERS) > 1) )
+#   error "D_CFG_TEST_LISTENERS must be 0 or 1"
+#endif
+
+// D_CFG_TEST_HOOKS
+//   brief: build the setup and teardown hooks (1, the default), or leave
+// them out (0): a spec's hooks are then never called.
+#ifndef D_CFG_TEST_HOOKS
+#   define D_CFG_TEST_HOOKS 1
+#endif
+
+#if ( (D_CFG_NORM(D_CFG_TEST_HOOKS) < 0) ||                                   \
+      (D_CFG_NORM(D_CFG_TEST_HOOKS) > 1) )
+#   error "D_CFG_TEST_HOOKS must be 0 or 1"
+#endif
+
+// D_CFG_TEST_HOOK_FAILURE
+//   brief: what a failed setup does to the tests it guards. Default 0, skip:
+// they are reported skipped, naming the hook; 1, fail: they fail; 2, stop:
+// the run ends.
+#ifndef D_CFG_TEST_HOOK_FAILURE
+#   define D_CFG_TEST_HOOK_FAILURE 0
+#endif
+
+#if ( (D_CFG_NORM(D_CFG_TEST_HOOK_FAILURE) < 0) ||                            \
+      (D_CFG_NORM(D_CFG_TEST_HOOK_FAILURE) > 2) )
+#   error "D_CFG_TEST_HOOK_FAILURE must be 0 skip, 1 fail or 2 stop"
+#endif
+
+// D_CFG_TEST_PAUSED_TESTS
+//   brief: how a paused run reports the tests it reaches. Default 0, report:
+// each is skipped, "paused"; 1, omit: they are left out.
+#ifndef D_CFG_TEST_PAUSED_TESTS
+#   define D_CFG_TEST_PAUSED_TESTS 0
+#endif
+
+#if ( (D_CFG_NORM(D_CFG_TEST_PAUSED_TESTS) < 0) ||                            \
+      (D_CFG_NORM(D_CFG_TEST_PAUSED_TESTS) > 1) )
+#   error "D_CFG_TEST_PAUSED_TESTS must be 0 report or 1 omit"
+#endif
+
+// D_CFG_TEST_ARRAY_DIFFS
+//   brief: how many differing elements a failed arrays-equal check lists.
+// Default 1; 1 to 64.
+#ifndef D_CFG_TEST_ARRAY_DIFFS
+#   define D_CFG_TEST_ARRAY_DIFFS 1
+#endif
+
+#if ( (D_CFG_NORM(D_CFG_TEST_ARRAY_DIFFS) < 1) ||                             \
+      (D_CFG_NORM(D_CFG_TEST_ARRAY_DIFFS) > 64) )
+#   error "D_CFG_TEST_ARRAY_DIFFS must be 1 to 64"
+#endif
+
 // D_CFG_TEST_MACHINE
 //   brief: compile the test djin, the run's settings as option_env rows (1),
 // or leave it out (0, the default). Opt-in: it pulls in c/option/option_env.h,
@@ -265,6 +395,49 @@
 // D_INTERNAL_TEST_SUITE_UPDATE
 //   brief: the resolved update switch.
 #define D_INTERNAL_TEST_SUITE_UPDATE          D_CFG_NORM(D_CFG_TEST_UPDATE)
+
+// D_INTERNAL_TEST_SUITE_TIMEOUT_MS
+//   brief: the resolved time limit; 0 for none.
+#define D_INTERNAL_TEST_SUITE_TIMEOUT_MS                                       \
+    D_CFG_NORM(D_CFG_TEST_TIMEOUT_MS)
+
+// D_INTERNAL_TEST_SUITE_TIMEOUT_MODE
+//   brief: the resolved time limit's mode.
+#define D_INTERNAL_TEST_SUITE_TIMEOUT_MODE                                     \
+    D_CFG_NORM(D_CFG_TEST_TIMEOUT_MODE)
+
+// D_INTERNAL_TEST_SUITE_WATCHDOG
+//   brief: whether the watchdog is built.
+#define D_INTERNAL_TEST_SUITE_WATCHDOG                                         \
+    D_CFG_NORM(D_CFG_TEST_TIMEOUT_WATCHDOG)
+
+// D_INTERNAL_TEST_SUITE_ISOLATE
+//   brief: whether isolation is asked for; test_suite.h builds it only where
+// fork exists.
+#define D_INTERNAL_TEST_SUITE_ISOLATE         D_CFG_NORM(D_CFG_TEST_ISOLATE)
+
+// D_INTERNAL_TEST_SUITE_LISTENERS
+//   brief: whether listeners are built.
+#define D_INTERNAL_TEST_SUITE_LISTENERS       D_CFG_NORM(D_CFG_TEST_LISTENERS)
+
+// D_INTERNAL_TEST_SUITE_HOOKS
+//   brief: whether hooks are built.
+#define D_INTERNAL_TEST_SUITE_HOOKS           D_CFG_NORM(D_CFG_TEST_HOOKS)
+
+// D_INTERNAL_TEST_SUITE_HOOK_FAILURE
+//   brief: the resolved failed-setup policy.
+#define D_INTERNAL_TEST_SUITE_HOOK_FAILURE                                     \
+    D_CFG_NORM(D_CFG_TEST_HOOK_FAILURE)
+
+// D_INTERNAL_TEST_SUITE_PAUSED_TESTS
+//   brief: the resolved report of a paused run's tests.
+#define D_INTERNAL_TEST_SUITE_PAUSED_TESTS                                     \
+    D_CFG_NORM(D_CFG_TEST_PAUSED_TESTS)
+
+// D_INTERNAL_TEST_SUITE_ARRAY_DIFFS
+//   brief: the resolved number of differences an arrays-equal failure lists.
+#define D_INTERNAL_TEST_SUITE_ARRAY_DIFFS                                      \
+    D_CFG_NORM(D_CFG_TEST_ARRAY_DIFFS)
 
 // D_INTERNAL_TEST_SUITE_MACHINE
 //   brief: the resolved machine switch.

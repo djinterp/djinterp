@@ -33,7 +33,7 @@
 * path:      /tests/re_std/cpp/any/test_constexpr.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 // djinterp
@@ -397,7 +397,7 @@ restd_any_constexpr_tier_block
 struct dj_test_block_spec
 restd_any_constexpr_tier_block(void)
 {
-    struct dj_test_block_spec block;
+    struct dj_test_block_spec block = {};
 
     block.name       = "constexpr_tier";
     block.descriptor = "the constexpr tier: type ids, traits, and C++20 constant use";

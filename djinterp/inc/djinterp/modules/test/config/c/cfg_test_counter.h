@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/modules/test/config/c/cfg_test_counter.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_C_TEST_CFG_TEST_COUNTER_H
@@ -54,6 +54,7 @@
 
 // djinterp
 #include "../../../../config/cfg_common.h" // D_CFG_* helpers, user overrides
+#include "./cfg_test_suite.h"                 // D_INTERNAL_TEST_SUITE_MACHINE
 
 
 // D_CFG_TEST_TALLY_CAPACITY
@@ -140,8 +141,11 @@
 #define D_INTERNAL_TEST_COUNTER_FLOOR     D_CFG_NORM(D_CFG_TEST_COUNTER_FLOOR)
 
 // D_INTERNAL_TEST_COUNTER_MACHINE
-//   brief: the resolved machine switch.
-#define D_INTERNAL_TEST_COUNTER_MACHINE   D_CFG_NORM(D_CFG_TEST_COUNTER_MACHINE)
+//   brief: the resolved machine switch: on with D_CFG_TEST_COUNTER_MACHINE,
+// and with D_CFG_TEST_MACHINE, whose djin the counter's rows join.
+#define D_INTERNAL_TEST_COUNTER_MACHINE                                        \
+    ( (D_CFG_NORM(D_CFG_TEST_COUNTER_MACHINE) != 0) ||                         \
+      (D_INTERNAL_TEST_SUITE_MACHINE != 0) )
 
 
 #endif  // DJINTERP_CONFIG_C_TEST_CFG_TEST_COUNTER_H

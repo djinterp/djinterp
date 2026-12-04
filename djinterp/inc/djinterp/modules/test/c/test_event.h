@@ -18,7 +18,7 @@
 *     from test_common.h so that module could be event-agnostic, then had no
 *     home for two revisions.  This is the home.
 *
-*     The alphabet (§II onward) is the twelve lifecycle summands, their
+*     The alphabet (§II onward) is the thirteen lifecycle summands, their
 *     payload signatures, and the dispatch table that fires them.  It was
 *     test_event_common.h.
 *
@@ -31,7 +31,7 @@
 *
 * WHAT WAS COALESCED, AND WHAT WAS DELIBERATELY NOT
 * =================================================
-*   test_event.hpp declares twelve lifecycle tags through the D_EVENT family
+*   test_event.hpp declares thirteen lifecycle tags through the D_EVENT family
 * from core/event/event_common.hpp.  In that subsystem an event is not an
 * instance but a type - a tag carrying a nested `payload_type` (a std::tuple
 * of value domains) and a `name()` - and, in its own words, "the type is the
@@ -40,7 +40,7 @@
 *   Two different things are wrapped up in that sentence and they coalesce
 * differently:
 *
-*     The alphabet is data.  Twelve summands, each with a name, an arity, and
+*     The alphabet is data.  Thirteen summands, each with a name, an arity, and
 *     an ordered list of payload domains.  That is a signature - the F of
 *     F_test - and it is the thing every walker, handler and reporter in the
 *     framework agrees about.  It lives here.
@@ -76,7 +76,7 @@
 *   This module is that bridge's kernel half, and it is written so that the
 * absence stays a gap rather than becoming a guess.  Nothing here reconstructs
 * D_EVENT, event_traits, or verdict.  When event_common.hpp surfaces, the C++
-* face's twelve tags re-derive from D_EVENT and gain a `kind` constant; every
+* face's thirteen tags re-derive from D_EVENT and gain a `kind` constant; every
 * declaration in this file is untouched.  If instead the real subframework
 * turns out to disagree with the signature table below, that is a divergence
 * to report, and the parity body is what will find it.
@@ -154,7 +154,7 @@
 * path:      /inc/djinterp/modules/test/c/test_event.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.31
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -325,7 +325,7 @@ struct dj_test_event
 //==============================================================================
 // 2.  THE ALPHABET
 //==============================================================================
-//   The twelve built-in lifecycle summands, in the order test_event.hpp
+//   The thirteen built-in lifecycle summands, in the order test_event.hpp
 // declares them.  Values are pinned: a kind is recorded in a parity stream and
 // crosses the DTest bridge, so a renumbering is a wire change.
 //
@@ -349,7 +349,8 @@ enum dj_test_event_kind
     D_TEST_EVENT_TEST_SKIPPED   = 8,
     D_TEST_EVENT_TEST_ERROR     = 9,
     D_TEST_EVENT_STATUS_CHANGE  = 10,
-    D_TEST_EVENT_LISTENER_THREW = 11
+    D_TEST_EVENT_LISTENER_THREW = 11,
+    D_TEST_EVENT_CHECK_FAILED   = 12
 };
 
 //   WHAT EACH KIND'S `context` POINTS AT.  This table IS the contract of §III:
@@ -374,6 +375,10 @@ enum dj_test_event_kind
 //     test_error            2     { const void* node; const char* text; }
 //     status_change         3     { const void* node; int32_t before, after; }
 //     listener_threw        2     { const char* event_name; const char* what; }
+//     check_failed          5     { const void* node; const char* text;
+//                                   const char* message; const char* file;
+//                                   int line; } (the C face's
+//                                   dj_test_suite_event_check)
 //
 //   A `text` MAY BE NULL; the alphabet says on_test_error's message is
 // optional.  The two status values in status_change are dj_test_status values
@@ -385,14 +390,14 @@ enum dj_test_event_kind
 //   constant: the number of BUILT-IN summands.  Also the first kind id
 // available to a user tag: the alphabet is open, so this is a boundary rather
 // than a maximum.
-#define D_TEST_EVENT_KIND_COUNT     12
+#define D_TEST_EVENT_KIND_COUNT     13
 
 //   NOTE the two summands that are not node-scoped.  DOnSessionStart and
 // on_session_end bracket the run and carry no node, and DOnListenerThrew
 // carries two strings and no node at all - it reports a failure IN the
 // dispatch machinery, so binding it to a node would suggest the node was at
 // fault.  A signature table that assumed "every event carries a node" would
-// be wrong about three of twelve, which is why the table is explicit.
+// be wrong about three of thirteen, which is why the table is explicit.
 
 
 //==============================================================================
@@ -504,6 +509,7 @@ struct dj_test_event_payload
 #define D_TEST_EVENT_ARITY_TEST_ERROR       2
 #define D_TEST_EVENT_ARITY_STATUS_CHANGE    3
 #define D_TEST_EVENT_ARITY_LISTENER_THREW   2
+#define D_TEST_EVENT_ARITY_CHECK_FAILED     5
 
 
 //==============================================================================

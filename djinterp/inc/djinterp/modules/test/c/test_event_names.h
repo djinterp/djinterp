@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [c][test]                                          test_event_names.h
 *
-*   The names of DTest's twelve built-in events, in the one table both faces
+*   The names of DTest's thirteen built-in events, in the one table both faces
 * read.  C's alphabet (test_event.c) returns them from d_test_event_kind_name,
 * and C++'s tags (test_event.hpp) give them to D_EVENT, which hashes each into
 * the event's key.  So an event prints, binds and hashes the same in C and in
@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/modules/test/c/test_event_names.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 #ifndef DJINTERP_C_TEST_EVENT_NAMES_H
@@ -56,6 +56,7 @@
 #define D_TEST_EVENT_NAME_TEST_ERROR        "test.test_error"
 #define D_TEST_EVENT_NAME_STATUS_CHANGE     "test.status_change"
 #define D_TEST_EVENT_NAME_LISTENER_THREW    "test.listener_threw"
+#define D_TEST_EVENT_NAME_CHECK_FAILED      "test.check_failed"
 
 // D_TEST_EVENT_NAMES
 //   macro: expands _x(KIND, NAME) for each built-in event, in kind order.
@@ -71,7 +72,8 @@
     _x(TEST_SKIPPED,   D_TEST_EVENT_NAME_TEST_SKIPPED)                        \
     _x(TEST_ERROR,     D_TEST_EVENT_NAME_TEST_ERROR)                          \
     _x(STATUS_CHANGE,  D_TEST_EVENT_NAME_STATUS_CHANGE)                       \
-    _x(LISTENER_THREW, D_TEST_EVENT_NAME_LISTENER_THREW)
+    _x(LISTENER_THREW, D_TEST_EVENT_NAME_LISTENER_THREW)                      \
+    _x(CHECK_FAILED,   D_TEST_EVENT_NAME_CHECK_FAILED)
 
 
 #endif  // DJINTERP_C_TEST_EVENT_NAMES_H

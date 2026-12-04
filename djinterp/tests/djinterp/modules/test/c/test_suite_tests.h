@@ -27,7 +27,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -45,6 +45,7 @@ TABLE OF CONTENTS
     5.  Text
     6.  Output
     7.  Settings
+    8.  Lifecycle
 3.  SPEC
     ----
     1.  The provider
@@ -244,6 +245,23 @@ bool d_tests_test_suite_settings_repeat(void);
 bool d_tests_test_suite_settings_update(void);
 
 bool d_tests_test_suite_settings_sinkless(void);
+
+
+// 2.8    Lifecycle
+//------------------------------------------------------------------------------
+bool d_tests_test_suite_life_events(void);
+
+bool d_tests_test_suite_life_hooks(void);
+
+bool d_tests_test_suite_life_module_hooks(void);
+
+bool d_tests_test_suite_life_pausing(void);
+
+bool d_tests_test_suite_life_limit(void);
+
+bool d_tests_test_suite_life_arrays(void);
+
+bool d_tests_test_suite_life_junit(void);
 
 
 //==============================================================================
@@ -451,6 +469,26 @@ static const struct dj_test_case_spec d_tests_test_suite_settings_rows[] =
                 "with a sink and no suite, updates and stops still count")
 };
 
+// d_tests_test_suite_life_rows
+//   constant: the lifecycle block's rows.
+static const struct dj_test_case_spec d_tests_test_suite_life_rows[] =
+{
+    D_TEST_CASE(d_tests_test_suite_life_events,
+                "listeners hear the session, modules, blocks, tests, checks"),
+    D_TEST_CASE(d_tests_test_suite_life_hooks,
+                "a block's hooks run around it; each failure acts as set"),
+    D_TEST_CASE(d_tests_test_suite_life_module_hooks,
+                "a module's hooks, an imperative block's, none after a stop"),
+    D_TEST_CASE(d_tests_test_suite_life_pausing,
+                "a paused run's tests are skipped, or left out, until resumed"),
+    D_TEST_CASE(d_tests_test_suite_life_limit,
+                "a test returning past its limit fails; a row's limit wins"),
+    D_TEST_CASE(d_tests_test_suite_life_arrays,
+                "arrays-equal lists the first differences, by bytes or cmp"),
+    D_TEST_CASE(d_tests_test_suite_life_junit,
+                "the JUnit report: a case per test, failures, skips, escapes")
+};
+
 // d_tests_test_suite_blocks
 //   constant: the module's blocks, one per section translation unit.
 static const struct dj_test_block_spec d_tests_test_suite_blocks[] =
@@ -489,7 +527,12 @@ static const struct dj_test_block_spec d_tests_test_suite_blocks[] =
       "colour, timing, stopping early, repeating and updating",
       d_tests_test_suite_settings_rows,
       sizeof(d_tests_test_suite_settings_rows) /
-          sizeof(d_tests_test_suite_settings_rows[0]) }
+          sizeof(d_tests_test_suite_settings_rows[0]) },
+    { "lifecycle",
+      "listeners, hooks, pausing, time limits, arrays and JUnit",
+      d_tests_test_suite_life_rows,
+      sizeof(d_tests_test_suite_life_rows) /
+          sizeof(d_tests_test_suite_life_rows[0]) }
 };
 
 // d_tests_test_suite_module

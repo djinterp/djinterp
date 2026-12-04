@@ -20,7 +20,7 @@
 * path:      /tests/re_std/cpp/any/test_construction.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 // std
@@ -841,7 +841,7 @@ restd_any_construction_block
 struct dj_test_block_spec
 restd_any_construction_block(void)
 {
-    struct dj_test_block_spec block;
+    struct dj_test_block_spec block = {};
 
     block.name       = "construction";
     block.descriptor = "construction from every scalar, pointers, enums, heap types";

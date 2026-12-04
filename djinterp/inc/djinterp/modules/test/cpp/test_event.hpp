@@ -80,7 +80,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_event.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.17
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -242,6 +242,14 @@ D_EVENT(DOnStatusChange, D_TEST_EVENT_NAME_STATUS_CHANGE,
 // event must not itself throw.
 D_EVENT(DOnListenerThrew, D_TEST_EVENT_NAME_LISTENER_THREW,
         const char*, const char*);
+
+// DOnCheckFailed
+//   a check failed in a test.  Payload: (node, text, message, file, line);
+// the message and the file may be null.  The C face's suite fires it to its
+// listeners; the C++ face's walkers report a tree already run, whose checks
+// are gone, and do not fire it.
+D_EVENT(DOnCheckFailed, D_TEST_EVENT_NAME_CHECK_FAILED,
+        const basic_test*, const char*, const char*, const char*, int);
 
 
 

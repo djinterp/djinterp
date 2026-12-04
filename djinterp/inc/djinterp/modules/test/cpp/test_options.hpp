@@ -89,7 +89,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -353,6 +353,40 @@ enum class DTestRepeatUntil
 {
     all     = 0,
     failure = 1
+};
+
+// DTestTimeoutMode
+//   enum: what a test's time limit does, value for value the C face's
+// D_TEST_SUITE_TIMEOUT_*: fail a test that ran past it, once it returns
+// (`after`); end the run, naming the test, the moment it passes (`watchdog`,
+// built with D_CFG_TEST_TIMEOUT_WATCHDOG); or run each test in a child
+// process, killed at its limit (`isolate`, built with D_CFG_TEST_ISOLATE
+// where fork exists).
+enum class DTestTimeoutMode
+{
+    after    = 0,
+    watchdog = 1,
+    isolate  = 2
+};
+
+// DTestHookFailure
+//   enum: what a failed setup or before_each does to the tests it guards,
+// value for value the C face's D_TEST_SUITE_HOOK_*: skips them, fails them,
+// or stops the run.
+enum class DTestHookFailure
+{
+    skip = 0,
+    fail = 1,
+    stop = 2
+};
+
+// DTestPausedTests
+//   enum: how a paused run's tests are reported, value for value the C
+// face's D_TEST_SUITE_PAUSED_*: skipped, "paused", or left out.
+enum class DTestPausedTests
+{
+    report = 0,
+    omit   = 1
 };
 
 
@@ -890,6 +924,7 @@ enum class test_option
     output_file,      // field<std::string>
     ostream,          // field<dj_ostream*>    (the console report's stream)
     console,          // field<std::FILE*>     (its C stream, when no ostream)
+    report_junit,     // field<std::string>    (a JUnit report's path, or -)
 
     // filtering
     show,             // field<DTestShow>
@@ -901,6 +936,12 @@ enum class test_option
     repeat,           // field<std::size_t>    (how many runs, at least 1)
     repeat_until,     // field<DTestRepeatUntil>
     update,           // field<bool>           (rewrite expected text files)
+    timeout_ms,       // field<unsigned long>  (a test's limit; 0 for none)
+    timeout_mode,     // field<DTestTimeoutMode>
+    listeners,        // field<bool>           (tell the run's listeners)
+    hook_failure,     // field<DTestHookFailure>
+    paused_tests,     // field<DTestPausedTests>
+    array_diffs,      // field<std::size_t>    (differences listed, 1 to 64)
 
     // formats ({key} placeholder templates)
     format_test,      // field<std::string>
@@ -977,6 +1018,13 @@ struct test_option_set
     std::size_t         repeat;
     DTestRepeatUntil    repeat_until;
     bool                update;
+    unsigned long       timeout_ms;
+    DTestTimeoutMode    timeout_mode;
+    bool                listeners;
+    DTestHookFailure    hook_failure;
+    DTestPausedTests    paused_tests;
+    std::size_t         array_diffs;
+    std::string         report_junit;
     std::string         format_test;
     std::string         format_module;
     std::string         format_summary;
@@ -992,14 +1040,16 @@ struct test_option_set
 
     // test_option_set
     //   constructor: the framework defaults - numbered, ordinal, 80-column
-    // word-wrapped text to the console (no ostream), output UNPACKED.  The
-    // run's settings take the C face's knobs (cfg_test_suite.h), so both faces
-    // run alike: with none set, every result shown, the results table, colour
-    // on a terminal, untimed in the automatic unit, no stop and no failure
-    // cap, no filter, one run, no update, and stdout.  The packaging slots
-    // take the build's defaults (cfg_test_options.h): with no knob set,
-    // unpacked, gzip and zip primed, and archive_opts left to the archive's
-    // own defaults.
+    // word-wrapped text to the console (no ostream), output UNPACKED. The run's
+    // settings take the C face's knobs (cfg_test_suite.h), so both faces run
+    // alike: with none set, every result shown, the results table, colour on a
+    // terminal, untimed in the automatic unit, no stop and no failure cap, no
+    // filter, one run, no update, no time limit (checked after the test when
+    // one is set), listeners told, a failed setup skipping what it guards, a
+    // paused run's tests reported, the first difference listed, no JUnit
+    // report, and stdout. The packaging slots take the build's defaults
+    // (cfg_test_options.h): with no knob set, unpacked, gzip and zip primed,
+    // and archive_opts left to the archive's own defaults.
     test_option_set()
         : number_tests(true),
           number_style(DTestNumberStyle::ordinal),
@@ -1029,6 +1079,18 @@ struct test_option_set
           repeat_until(static_cast<DTestRepeatUntil>(
               D_INTERNAL_TEST_SUITE_REPEAT_UNTIL)),
           update(D_INTERNAL_TEST_SUITE_UPDATE != 0),
+          timeout_ms(
+              static_cast<unsigned long>(D_INTERNAL_TEST_SUITE_TIMEOUT_MS)),
+          timeout_mode(static_cast<DTestTimeoutMode>(
+              D_INTERNAL_TEST_SUITE_TIMEOUT_MODE)),
+          listeners(true),
+          hook_failure(static_cast<DTestHookFailure>(
+              D_INTERNAL_TEST_SUITE_HOOK_FAILURE)),
+          paused_tests(static_cast<DTestPausedTests>(
+              D_INTERNAL_TEST_SUITE_PAUSED_TESTS)),
+          array_diffs(
+              static_cast<std::size_t>(D_INTERNAL_TEST_SUITE_ARRAY_DIFFS)),
+          report_junit(),
           format_test("{index}. {name} [{status}] {duration}"),
           format_module("{name}"),
           format_summary("{passed}/{total} passed, {failed} failed, "
@@ -1112,6 +1174,7 @@ NS_INTERNAL
     D_INTERNAL_TEST_SLOT(output_file,     output_path,     std::string)
     D_INTERNAL_TEST_SLOT(ostream,         ostream,         test_ostream_ptr)
     D_INTERNAL_TEST_SLOT(console,         console,         test_console_ptr)
+    D_INTERNAL_TEST_SLOT(report_junit,    report_junit,    std::string)
     D_INTERNAL_TEST_SLOT(show,            show,            DTestShow)
     D_INTERNAL_TEST_SLOT(max_failures,    max_failures,    std::size_t)
     D_INTERNAL_TEST_SLOT(stop_on_failure, stop_on_failure, bool)
@@ -1119,6 +1182,12 @@ NS_INTERNAL
     D_INTERNAL_TEST_SLOT(repeat,          repeat,          std::size_t)
     D_INTERNAL_TEST_SLOT(repeat_until,    repeat_until,    DTestRepeatUntil)
     D_INTERNAL_TEST_SLOT(update,          update,          bool)
+    D_INTERNAL_TEST_SLOT(timeout_ms,      timeout_ms,      unsigned long)
+    D_INTERNAL_TEST_SLOT(timeout_mode,    timeout_mode,    DTestTimeoutMode)
+    D_INTERNAL_TEST_SLOT(listeners,       listeners,       bool)
+    D_INTERNAL_TEST_SLOT(hook_failure,    hook_failure,    DTestHookFailure)
+    D_INTERNAL_TEST_SLOT(paused_tests,    paused_tests,    DTestPausedTests)
+    D_INTERNAL_TEST_SLOT(array_diffs,     array_diffs,     std::size_t)
     D_INTERNAL_TEST_SLOT(format_test,     format_test,     std::string)
     D_INTERNAL_TEST_SLOT(format_module,   format_module,   std::string)
     D_INTERNAL_TEST_SLOT(format_summary,  format_summary,  std::string)
@@ -1187,6 +1256,8 @@ D_INTERNAL_TEST_RO(report_ostream,  test_option::ostream,         ostream,
                    test_ostream_ptr)
 D_INTERNAL_TEST_RO(report_console,  test_option::console,         console,
                    test_console_ptr)
+D_INTERNAL_TEST_RO(report_junit,    test_option::report_junit,    report_junit,
+                   std::string)
 D_INTERNAL_TEST_RO(show,            test_option::show,            show,
                    DTestShow)
 D_INTERNAL_TEST_RO(max_failures,    test_option::max_failures,    max_failures,
@@ -1201,6 +1272,18 @@ D_INTERNAL_TEST_RO(run_repeat_until, test_option::repeat_until,   repeat_until,
                    DTestRepeatUntil)
 D_INTERNAL_TEST_RO(run_update,      test_option::update,          update,
                    bool)
+D_INTERNAL_TEST_RO(run_timeout_ms,  test_option::timeout_ms,      timeout_ms,
+                   unsigned long)
+D_INTERNAL_TEST_RO(run_timeout_mode, test_option::timeout_mode,   timeout_mode,
+                   DTestTimeoutMode)
+D_INTERNAL_TEST_RO(run_listeners,   test_option::listeners,       listeners,
+                   bool)
+D_INTERNAL_TEST_RO(run_hook_failure, test_option::hook_failure,   hook_failure,
+                   DTestHookFailure)
+D_INTERNAL_TEST_RO(run_paused_tests, test_option::paused_tests,   paused_tests,
+                   DTestPausedTests)
+D_INTERNAL_TEST_RO(run_array_diffs, test_option::array_diffs,     array_diffs,
+                   std::size_t)
 D_INTERNAL_TEST_RO(format_test,     test_option::format_test,    format_test,
                    std::string)
 D_INTERNAL_TEST_RO(format_module,  test_option::format_module,  format_module,

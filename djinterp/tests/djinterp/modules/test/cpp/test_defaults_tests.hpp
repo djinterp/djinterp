@@ -33,7 +33,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_defaults_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_DEFAULTS_TESTS_
@@ -198,6 +198,15 @@ bool tests_settings_filter_table();
 bool tests_settings_repeat();
 bool tests_settings_update();
 bool tests_settings_argv();
+// lifecycle
+bool tests_life_listeners();
+bool tests_life_hooks();
+bool tests_life_module_hooks();
+bool tests_life_pausing();
+bool tests_life_limit();
+bool tests_life_arrays();
+bool tests_life_junit();
+bool tests_life_parse();
 
 
 #ifdef DTEST_SPEC_MODE
@@ -408,6 +417,39 @@ dt::module_spec defaults_spec()
                     { "tests_settings_argv",
                       "the argv runners read the command line, and open "
                       "the output", &tests_settings_argv },
+                }
+            },
+            dt::block_spec{
+                "lifecycle",
+                "What a run does around its tests, as the C face's suites "
+                "do: listeners, hooks, pausing, time limits, the "
+                "arrays-equal check's count, the JUnit report and their "
+                "flags.",
+                {
+                    { "tests_life_listeners",
+                      "listeners hear the session, modules, blocks, tests "
+                      "and failed checks", &tests_life_listeners },
+                    { "tests_life_hooks",
+                      "a block's hooks run around it; each failure acts as "
+                      "set", &tests_life_hooks },
+                    { "tests_life_module_hooks",
+                      "a module's hooks, a lambda's fixture, none after a "
+                      "stop", &tests_life_module_hooks },
+                    { "tests_life_pausing",
+                      "a paused run's tests are skipped, or left out, until "
+                      "resumed", &tests_life_pausing },
+                    { "tests_life_limit",
+                      "a test returning past its limit fails; a row's "
+                      "limit wins", &tests_life_limit },
+                    { "tests_life_arrays",
+                      "the run's array_diffs reaches the arrays-equal "
+                      "check", &tests_life_arrays },
+                    { "tests_life_junit",
+                      "the JUnit report, written by a quiet run too",
+                      &tests_life_junit },
+                    { "tests_life_parse",
+                      "the lifecycle's flags reach the set; an unbuilt mode "
+                      "is refused", &tests_life_parse },
                 }
             },
         }

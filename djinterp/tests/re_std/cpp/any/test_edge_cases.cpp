@@ -14,7 +14,7 @@
 * path:      /tests/re_std/cpp/any/test_edge_cases.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 // std
@@ -661,7 +661,7 @@ restd_any_edge_block
 struct dj_test_block_spec
 restd_any_edge_block(void)
 {
-    struct dj_test_block_spec block;
+    struct dj_test_block_spec block = {};
 
     block.name       = "edge";
     block.descriptor = "edge cases: nesting, distinct types, slicing, throws, leaks";
