@@ -1,14 +1,15 @@
 /*******************************************************************************
 * djinterp [c][parse]                                       expr_tests_sources.c
 *
-* Expression core v2's C suite, block "sources": the default scanner and
-* the caller's scratch for the parser's stacks.
+* Expression core v2's C suite, block "sources": the default scanner, the
+* parse that waits at the end of its input, and the caller's scratch for the
+* parser's stacks.
 *
 *
 * path:      /tests/djinterp/modules/parse/c/expr/expr_tests_sources.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./expr_tests.h"  // corresponding header
 
@@ -169,7 +170,8 @@ d_tests_expr_scan_tokens(void)
         { C_COMMA, 28u, 1u, 0u },   { C_STRING, 30u, 6u, 1u },
         { C_RP, 36u, 1u, 0u },      { C_MINUS, 38u, 1u, 1u },
         { C_SEMI, 39u, 1u, 0u },    { C_GETLINE, 41u, 7u, 3u },
-        { C_QUOTE, 49u, 7u, 1u },   { D_PARSE_EXPR_CLASS_END, 56u, 0u, 0u }
+        { C_QUOTE, 49u, 7u, 1u | D_PARSE_EXPR_TOKEN_UNFINISHED },
+        { D_PARSE_EXPR_CLASS_END, 56u, 0u, 0u }
     };
     struct dj_parse_expr_signature   s;
     struct dj_parse_expr_mixfix      group;
@@ -313,6 +315,166 @@ d_tests_expr_scan(void)
     return ( (ok) && (tokens) );
 }
 
+/*
+d_tests_expr_waits
+  Scans and parses a text by the scanner's small signature, with a string
+never closed a stray, and counts its errors flagged incomplete and those
+not; a note flagged counts as one not. Returns the parse's status.
+*/
+static int
+d_tests_expr_waits(
+    const struct dj_parse_expr_signature* _s,
+    const char*                           _text,
+    uint8_t                               _flags,
+    uint32_t*                             _waiting,
+    uint32_t*                             _not
+)
+{
+    static struct dj_tests_expr_run  run;
+    struct dj_parse_expr_scan_config config;
+    struct dj_parse_expr_scanner     scanner;
+    struct dj_parse_expr_source      source;
+    int                              status = D_PARSE_EXPR_FATAL;
+
+    memset(&config, 0, sizeof(config));
+    config.name_class   = C_NAME;
+    config.number_class = C_NUM;
+    config.string_class = C_STRING;
+    config.stray_class  = C_QUOTE;
+    memset(&run, 0, sizeof(run));
+    d_parse_diag_sink_init(&run.sink, run.items, 32u, run.text,
+                           (uint32_t)sizeof(run.text));
+    d_parse_expr_term_init_heap(&run.term);
+    run.options.flags = _flags;
+    *_waiting         = 0u;
+    *_not             = 0u;
+
+    if (d_parse_expr_scan(&source, &scanner, _s, &config, _text,
+                          strlen(_text)))
+    {
+        status = d_parse_expr_parse(_s, &source, &run.options, &run.term,
+                                    &run.sink, &run.result);
+    }
+
+    for (uint32_t i = 0u; i < run.sink.count; ++i)
+    {
+        const bool flagged =
+            ((run.items[i].flags & D_PARSE_DIAG_FLAG_INCOMPLETE) != 0u);
+        const bool note    =
+            (run.items[i].severity == (uint8_t)D_PARSE_SEVERITY_NOTE);
+
+        *_waiting += ( (flagged) && (!note) ) ? 1u : 0u;
+        *_not     += ( (!flagged) && (!note) ) || ( (flagged) && (note) )
+                     ? 1u
+                     : 0u;
+    }
+
+    d_parse_expr_term_release(&run.term);
+
+    return status;
+}
+
+/*
+d_tests_expr_incomplete
+  The parse that ends at the end of its input, waiting: each error it reports
+there is flagged D_PARSE_DIAG_FLAG_INCOMPLETE, as ruled on 11-16.
+  Tests the following:
+  - an empty text, a missing operand at the end, a bracket the end leaves
+    open (its error at the bracket, its note at the end, the note not
+    flagged), and a string the end cuts short, each flagged
+  - every proper prefix of a whole text is read, or refused with each of
+    its errors flagged, and the whole text is read
+  - an error the end did not cause is not flagged: a stray, an operand
+    after an operand, a close nothing opened, a refused pair; nor a stray
+    before a bracket the end leaves open, whose error is
+  - a bracket a stopping token leaves open is not flagged: the parse
+    stopped there, not at the end
+*/
+bool
+d_tests_expr_incomplete(void)
+{
+    static const char* const WAIT[] =
+    {
+        "", "-", "a <", "(a", "(a,", "(a <= (b", "a < \"x y", "('q",
+        "-(a, \"b"
+    };
+    static const char* const NOT[] =
+    {
+        "a # b", "a b", "a )", "a < b < c", "(a b)"
+    };
+    static const char WHOLE[] = "-(a <= \"x y\", 'q', (b < 2))";
+    struct dj_parse_expr_signature s;
+    struct dj_parse_expr_mixfix    group;
+    char                           text[sizeof(WHOLE)];
+    uint32_t                       waiting;
+    uint32_t                       other;
+    bool                           ok;
+
+    ok = d_tests_expr_scan_signature(&s, &group);
+
+    for (size_t i = 0u; i < sizeof(WAIT) / sizeof(WAIT[0]); ++i)
+    {
+        const bool held =
+            ( (d_tests_expr_waits(&s, WAIT[i], 0u, &waiting, &other) ==
+               D_PARSE_EXPR_ERROR)                                        &&
+              (waiting > 0u) && (other == 0u) );
+
+        ok = d_tests_expr_expect((ok) && (held), WAIT[i], __LINE__);
+    }
+
+    for (size_t i = 0u; i < sizeof(NOT) / sizeof(NOT[0]); ++i)
+    {
+        const bool held =
+            ( (d_tests_expr_waits(&s, NOT[i], 0u, &waiting, &other) ==
+               D_PARSE_EXPR_ERROR)                                        &&
+              (waiting == 0u) && (other > 0u) );
+
+        ok = d_tests_expr_expect((ok) && (held), NOT[i], __LINE__);
+    }
+
+    // every proper prefix waits, or is read; the whole is read
+    for (size_t i = 0u; i < sizeof(WHOLE); ++i)
+    {
+        int status;
+
+        memcpy(text, WHOLE, i);
+        text[i] = '\0';
+        status  = d_tests_expr_waits(&s, text, 0u, &waiting, &other);
+        ok      = d_tests_expr_expect(
+                      (ok) &&
+                      ( ( (status == D_PARSE_EXPR_OK) && (waiting == 0u) ) ||
+                        ( (status == D_PARSE_EXPR_ERROR) &&
+                          (waiting > 0u) && (other == 0u) ) ),
+                      text, __LINE__);
+    }
+
+    ok = d_tests_expr_expect(
+             (ok) &&
+             (d_tests_expr_waits(&s, WHOLE, 0u, &waiting, &other) ==
+              D_PARSE_EXPR_OK),
+             "the whole text is read", __LINE__);
+
+    // a stray, then a bracket the end leaves open: one of each
+    ok = d_tests_expr_expect(
+             (ok) &&
+             (d_tests_expr_waits(&s, "a < # (b", 0u, &waiting, &other) ==
+              D_PARSE_EXPR_ERROR) &&
+             (waiting == 1u) && (other == 1u),
+             "a stray before a bracket the end leaves open", __LINE__);
+
+    // a stopping token inside an open bracket: unclosed, and not waiting
+    ok = d_tests_expr_expect(
+             (ok) &&
+             (d_tests_expr_waits(&s, "(a < b #", D_PARSE_EXPR_OPTION_STOP,
+                                 &waiting, &other) == D_PARSE_EXPR_ERROR) &&
+             (waiting == 0u) && (other > 0u),
+             "a bracket a stopping token leaves open", __LINE__);
+
+    d_parse_expr_signature_release(&s);
+
+    return ok;
+}
+
 #else
 
 /*
@@ -321,6 +483,17 @@ d_tests_expr_scan
 */
 bool
 d_tests_expr_scan(void)
+{
+    D_TEST_SKIP("the scanner is compiled out (D_CFG_PARSE_EXPR_SCAN is 0)");
+}
+
+/*
+d_tests_expr_incomplete
+  The parse that waits at the end of its input, read through the scanner,
+compiled out (D_CFG_PARSE_EXPR_SCAN 0): skipped.
+*/
+bool
+d_tests_expr_incomplete(void)
 {
     D_TEST_SKIP("the scanner is compiled out (D_CFG_PARSE_EXPR_SCAN is 0)");
 }
@@ -413,6 +586,16 @@ d_tests_expr_scan
 */
 bool
 d_tests_expr_scan(void)
+{
+    D_TEST_SKIP(D_TESTS_EXPR_NO_HEAP);
+}
+
+/*
+d_tests_expr_incomplete
+  The heap compiled out: skipped.
+*/
+bool
+d_tests_expr_incomplete(void)
 {
     D_TEST_SKIP(D_TESTS_EXPR_NO_HEAP);
 }

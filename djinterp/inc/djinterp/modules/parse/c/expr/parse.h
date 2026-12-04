@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/modules/parse/c/expr/parse.h
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -210,9 +210,13 @@ enum dj_parse_expr_diag
 // 1.2.2
 // Token flags
 //   constant: SPACE_BEFORE: blank space precedes the token; LINE_BEFORE: a
-// line break does.
+// line break does; UNFINISHED: the token runs to the end of the text before
+// it closes, a string never closed. An error the parser reports at the end
+// of the input, or at a token so cut short, is flagged
+// D_PARSE_DIAG_FLAG_INCOMPLETE: more text may mend it.
 #define D_PARSE_EXPR_TOKEN_SPACE_BEFORE 0x01u
 #define D_PARSE_EXPR_TOKEN_LINE_BEFORE  0x02u
+#define D_PARSE_EXPR_TOKEN_UNFINISHED   0x04u
 
 
 // 1.3    Settings

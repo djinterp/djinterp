@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/modules/parse/c/expr/scan.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -96,8 +96,9 @@ struct dj_parse_expr_scan_word
 // string is in `"` or `'`, a backslash keeping the byte after it. A class of
 // 0 reads nothing of its kind. `newline_class` 0 makes a newline a blank;
 // either way the next token carries D_PARSE_EXPR_TOKEN_LINE_BEFORE.
-// `stray_class` is a byte that begins nothing, and a string never closed;
-// with 0 the source fails there. `words` are more spellings, `word_count` of
+// `stray_class` is a byte that begins nothing, and a string never closed,
+// which carries D_PARSE_EXPR_TOKEN_UNFINISHED; with 0 the source fails
+// there. `words` are more spellings, `word_count` of
 // them; they are matched as the signature's are, and come first where two
 // spell alike.
 struct dj_parse_expr_scan_config
@@ -146,7 +147,8 @@ D_EXTERN_C_BEGIN
  * ended; the position and the mode it is told are not consulted, so a
  * language whose tokens differ by either brings its own source. Every token
  * carries D_PARSE_EXPR_TOKEN_SPACE_BEFORE after a blank and
- * D_PARSE_EXPR_TOKEN_LINE_BEFORE after a newline, and a value of 0.
+ * D_PARSE_EXPR_TOKEN_LINE_BEFORE after a newline, and a value of 0; a string
+ * never closed carries D_PARSE_EXPR_TOKEN_UNFINISHED.
  *
  * @param[out] _source     the source, bound to the scanner.
  * @param[out] _scanner    the scan's state.

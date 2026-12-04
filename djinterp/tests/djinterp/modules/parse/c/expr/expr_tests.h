@@ -34,7 +34,7 @@
 * path:      /tests/djinterp/modules/parse/c/expr/expr_tests.h
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_PARSE_EXPR_TESTS_H
@@ -299,6 +299,7 @@ bool d_tests_expr_roundtrip(void);
 bool d_tests_expr_fold_walk(void);
 bool d_tests_expr_locate(void);
 bool d_tests_expr_scan(void);
+bool d_tests_expr_incomplete(void);
 bool d_tests_expr_scratch(void);
 bool d_tests_expr_core_table(void);
 bool d_tests_expr_diag_write(void);
@@ -393,6 +394,9 @@ static const struct dj_test_case_spec d_tests_parse_expr_sources_rows[] =
     { "d_tests_expr_scan",
       "the default scanner, and parses through it",
       d_tests_expr_scan },
+    { "d_tests_expr_incomplete",
+      "a parse waiting at the end of its input flags its errors so",
+      d_tests_expr_incomplete },
     { "d_tests_expr_scratch",
       "the caller's scratch for the parser's stacks",
       d_tests_expr_scratch }

@@ -26,7 +26,7 @@
 * path:      /src/djinterp/modules/parse/c/expr/parse.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/expr/parse.h"  // corresponding header
 // std
@@ -563,13 +563,31 @@ d_internal_expr_count_error(
 }
 
 /**
+ * @brief Whether the parse stands at the end of its input, waiting: at the
+ *        end itself, or at a token the end cut short.
+ *
+ * @param[in] _token  the token the parse stands at.
+ * @return true where more text may mend an error reported there.
+ */
+static bool
+d_internal_expr_waits(
+    const struct dj_parse_expr_token* _token
+)
+{
+    return ( (_token->cls == D_PARSE_EXPR_CLASS_END) ||
+             ((_token->flags & D_PARSE_EXPR_TOKEN_UNFINISHED) != 0u) );
+}
+
+/**
  * @brief Reports an error of the EXPR domain at a span, written from its
  *        row's template and its facts, with the note that continues it where
  *        there is one.
  *
  *   The note is reported with the error, so that a streaming hook is given
  * them together, flagged a continuation under the error's code, so that a
- * reader keyed on domain and code finds the note's text.
+ * reader keyed on domain and code finds the note's text. An error the parse
+ * reports waiting at the end of its input is flagged incomplete, wherever
+ * its span stands (an unclosed bracket's is the bracket); its note is not.
  *
  * @param[in,out] _p            the parser.
  * @param[in]     _code         its code.
@@ -580,6 +598,8 @@ d_internal_expr_count_error(
  * @param[in]     _note         the note's words, or NULL for none.
  * @param[in]     _note_offset  the note's span's first byte.
  * @param[in]     _note_length  its length.
+ * @param[in]     _waiting      whether the parse stands at the end of its
+ *                              input, waiting (d_internal_expr_waits).
  */
 static void
 d_internal_expr_error(
@@ -591,7 +611,8 @@ d_internal_expr_error(
     uint16_t                         _count,
     const char*                      _note,
     uint32_t                         _note_offset,
-    uint32_t                         _note_length
+    uint32_t                         _note_length,
+    bool                             _waiting
 )
 {
     const uint32_t              before = (_p->sink) ? _p->sink->count : 0u;
@@ -607,6 +628,9 @@ d_internal_expr_error(
                                                  _length, 0u, 0u);
     reports[0].pattern    = d_internal_expr_pattern(_code);
     reports[0].facts      = _facts;
+    reports[0].flags      = (_waiting)
+                            ? (uint8_t)D_PARSE_DIAG_FLAG_INCOMPLETE
+                            : 0u;
 
     reports[1].severity   = (uint8_t)D_PARSE_SEVERITY_NOTE;
     reports[1].flags      = (uint8_t)D_PARSE_DIAG_FLAG_CONTINUATION;
@@ -1135,7 +1159,8 @@ d_internal_expr_run_check(
                           0u,
                           NULL,
                           0u,
-                          0u);
+                          0u,
+                          false);
 
     return;
 }
@@ -1501,7 +1526,7 @@ d_internal_expr_nonassoc(
     d_internal_expr_error(_p, (uint16_t)D_PARSE_EXPR_DIAG_NON_ASSOCIATIVE,
                           _token->offset, _token->length, facts, 2u,
                           "the first operator is here",
-                          _f->token_offset, _f->token_length);
+                          _f->token_offset, _f->token_length, false);
 
     return;
 }
@@ -1672,7 +1697,8 @@ d_internal_expr_check_items(
                           count,
                           NULL,
                           0u,
-                          0u);
+                          0u,
+                          false);
 
     return;
 }
@@ -2371,7 +2397,7 @@ d_internal_expr_step_operand(
                        (_token->cls == D_PARSE_EXPR_CLASS_END) ? 1 : 0);
         d_internal_expr_error(_p, (uint16_t)D_PARSE_EXPR_DIAG_MISSING_OPERAND,
                               _token->offset, _token->length, facts, 2u,
-                              NULL, 0u, 0u);
+                              NULL, 0u, 0u, d_internal_expr_waits(_token));
 
         if (d_internal_expr_hole(_p, _token->offset))
         {
@@ -2385,7 +2411,7 @@ d_internal_expr_step_operand(
     facts[1] = d_parse_diag_fact_flag("after_operand", 0);
     d_internal_expr_error(_p, (uint16_t)D_PARSE_EXPR_DIAG_UNEXPECTED,
                           _token->offset, _token->length, facts, 2u,
-                          NULL, 0u, 0u);
+                          NULL, 0u, 0u, d_internal_expr_waits(_token));
     d_internal_expr_advance(_p);
 
     return;
@@ -2741,7 +2767,7 @@ d_internal_expr_mismatched(
                           : 3u,
                           "the innermost open operator begins here",
                           _p->frames[_m].token_offset,
-                          _p->frames[_m].token_length);
+                          _p->frames[_m].token_length, false);
 
     // close everything inside the operator the token closes
     while ( (!_p->stopped) &&
@@ -2832,7 +2858,8 @@ d_internal_expr_finish(
                                   _p->frames[m].token_offset,
                                   _p->frames[m].token_length, open, 1u,
                                   "the expression ends here",
-                                  _token->offset, 0u);
+                                  _token->offset, 0u,
+                                  d_internal_expr_waits(_token));
             reported = true;
         }
 
@@ -2879,7 +2906,7 @@ d_internal_expr_wrong_close(
                           _token->offset, _token->length, facts, 2u,
                           "the innermost open operator begins here",
                           _p->frames[_m].token_offset,
-                          _p->frames[_m].token_length);
+                          _p->frames[_m].token_length, false);
     d_internal_expr_reduce_above(_p, _m);
 
     // the slip is read as the close it should have been
@@ -2950,14 +2977,14 @@ d_internal_expr_no_role(
     {
         d_internal_expr_error(_p, (uint16_t)D_PARSE_EXPR_DIAG_UNOPENED,
                               _token->offset, _token->length, facts, 1u,
-                              NULL, 0u, 0u);
+                              NULL, 0u, 0u, false);
     }
     else
     {
         facts[1] = d_parse_diag_fact_flag("after_operand", 1);
         d_internal_expr_error(_p, (uint16_t)D_PARSE_EXPR_DIAG_UNEXPECTED,
                               _token->offset, _token->length, facts, 2u,
-                              NULL, 0u, 0u);
+                              NULL, 0u, 0u, d_internal_expr_waits(_token));
     }
 
     d_internal_expr_advance(_p);

@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/parse/c/expr/scan.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/expr/scan.h"  // corresponding header
 
@@ -434,15 +434,18 @@ d_internal_scan_word(
 /**
  * @brief Reads the token at the scanner's place, past its blanks.
  *
- * @param[in]  _s      the scanner, at the token's first byte.
- * @param[out] _class  the token's class; 0 where it is a stray and the
- *                     configuration names no class for one.
+ * @param[in]     _s      the scanner, at the token's first byte.
+ * @param[out]    _class  the token's class; 0 where it is a stray and the
+ *                        configuration names no class for one.
+ * @param[in,out] _flags  the token's flags, given D_PARSE_EXPR_TOKEN_
+ *                        UNFINISHED where the text ends before it closes.
  * @return the token's length.
  */
 static uint32_t
 d_internal_scan_one(
     const struct dj_parse_expr_scanner* _s,
-    uint32_t*                           _class
+    uint32_t*                           _class,
+    uint32_t*                           _flags
 )
 {
     const unsigned char c = (unsigned char)_s->text[_s->at];
@@ -474,9 +477,15 @@ d_internal_scan_one(
     {
         const uint32_t end = d_internal_scan_string(_s, _s->at);
 
-        // a string never closed is a stray, to the end of the text
+        // a string never closed is a stray, to the end of the text, which
+        // more text may finish
         *_class = (end != 0u) ? _s->config.string_class
                               : _s->config.stray_class;
+
+        if (end == 0u)
+        {
+            *_flags |= D_PARSE_EXPR_TOKEN_UNFINISHED;
+        }
 
         return (end != 0u) ? (end - _s->at) : (_s->length - _s->at);
     }
@@ -538,7 +547,7 @@ d_internal_scan_next(
     }
     else
     {
-        length = d_internal_scan_one(s, &cls);
+        length = d_internal_scan_one(s, &cls, &flags);
     }
 
     // a stray with no class for it fails the source

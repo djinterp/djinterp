@@ -2373,10 +2373,14 @@ adapters' design note</td>
 </tr>
 <tr class="odd">
 <td>December</td>
-<td>the DSL's hooks for lane G by 12-04; v1's climber retired once math
-has moved; a result flag saying every error could be mended by more
-input (a missing operand at the end, an unclosed bracket), for the
-interpreter's continuation prompt (lane G)</td>
+<td>the DSL's hooks for the interpreter by 12-04; v1's climber retired
+once math has moved; the incomplete flag (ruled 11-16):
+<code>D_PARSE_DIAG_FLAG_INCOMPLETE</code> on each error the parse
+reports waiting at the end of its input (a missing operand at the end,
+a bracket the end leaves open, a string the end cuts short, which the
+scanner marks <code>D_PARSE_EXPR_TOKEN_UNFINISHED</code>), so that the
+interpreter's continuation prompt and dawk's block-end scanner read one
+bit whoever reported</td>
 </tr>
 </tbody>
 </table>
