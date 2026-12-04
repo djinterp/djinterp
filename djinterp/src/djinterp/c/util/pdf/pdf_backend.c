@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/util/pdf/pdf_backend.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.10.03
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_backend.h"  // corresponding header
 // std
@@ -42,8 +42,10 @@ struct dj_pdf_capabilities d_pdf_capabilities_init(void)
 
 /*
 d_pdf_capabilities_builtin
-  What the C++ builtin backend reports: text, vector graphics, metadata and
-images.
+  What the built-in backend reports, in both tiers (pdf_builtin_writer.h and
+DBuiltinPdfBackend): text, vector graphics, metadata and images. Compression
+is left out: it depends on the build's zlib and the document's setting, and a
+backend's own capabilities report it.
 */
 struct dj_pdf_capabilities d_pdf_capabilities_builtin(void)
 {

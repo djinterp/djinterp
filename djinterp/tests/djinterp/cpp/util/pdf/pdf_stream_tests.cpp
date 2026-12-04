@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/util/pdf/pdf_stream_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 #include "pdf_stream_tests.hpp"  // the suite's entry point, DTest's C face
 // std
@@ -207,6 +207,7 @@ d_tests_pdf_cpp_all(
 #endif
 
     d_tests_pdf_compress_block(_suite);
+    d_tests_pdf_parity_block(_suite);
 
     g_suite = NULL;
 

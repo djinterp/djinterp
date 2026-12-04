@@ -4,31 +4,34 @@
 #
 # Builds the output stream (c/util/ostream/*.c, sink_common.c), its doubles,
 # printf and templates (c/text/ostream_format.c, ostream_template.c), the
+# PDF writer's C tier (c/util/pdf, the built-in writer among it), the
 # machine environment and the djin registry (c/option/option_env*.c over the
-# option core, and the runtime's environment calls, c/dstdlib.c) and the
-# environment printer (env/env_printer.c), with DTest's C face
-# (modules/test/c/test_suite.c) and the units they call: memory's source,
-# filesys's files and the compress kernel, DEFLATE alone, through zlib where
-# the compiler finds <zlib.h>. Runs their suites and harnesses with every
-# compiler, at every language level, and fails if any build, run, JSON or
-# CSV check fails. Each DTest suite is its runner (under
-# build/cmake/config/testing/djinterp) and its sections (under
+# option core) and the environment printer (env/env_printer.c), with DTest's
+# C face (modules/test/c/test_suite.c) and the units they call: memory's
+# source, filesys's files, the runtime's environment calls (c/dstdlib.c),
+# the clocks (c/dtime.c, c/util/timer/timer.c) and the compress kernel,
+# DEFLATE alone, through zlib where the compiler finds <zlib.h>. Runs their
+# suites and harnesses with every compiler, at every language level, and
+# fails if any build, run, JSON or CSV check fails. Each DTest suite is its
+# runner (under build/cmake/config/testing/djinterp) and its sections (under
 # tests/djinterp):
 #     ostream              the stream's C suite (c/util/ostream), at each C
 #                          standard, plain and in testing mode
 #                          (-DD_TESTING=1)
 #     ostream_template     the template engine (c/text), likewise
-#     pdf_stream           the PDF writer's numbers and save_to on the stream
-#                          (c/util/pdf), likewise
+#     pdf_stream           the PDF writer's numbers, save_to on the stream
+#                          and the built-in writer's files (c/util/pdf),
+#                          likewise
 #     t_option_env.c,      the machine environment and the registry
 #     t_option_env_registry.c  (tests/unintegrated/c/option), likewise
 #     output_stream        the C++ face and the std adapters
 #                          (cpp/util/output), at each C++ standard, ISO
 #                          strict C++98 included, linked against the units
 #                          built as C
-#     pdf_stream (C++)     the C++ PDF writer against the C one, and
-#                          DPdfDocument::save_to (cpp/util/pdf), at each C++
-#                          standard (C++17 and up run it; below, skipped)
+#     pdf_stream (C++)     the C++ PDF writer against the C one, byte for
+#                          byte, and DPdfDocument::save_to (cpp/util/pdf),
+#                          at each C++ standard (C++17 and up run it;
+#                          below, skipped)
 #     writer_stream        writer.hpp's sinks and printer.hpp's file printer
 #                          on the stream (cpp/text), at each C++ standard
 #                          (C++17 and up run it; below, skipped)
@@ -45,8 +48,9 @@
 # C++ standard a compiler does not have - C++26 before GCC 14 and Clang 17
 # - is skipped, and said to be. Each run happens in a fresh directory.
 #
-#   usage:   scripts/ci/check_ostream.sh   (lane E's harnesses run when they
-#            are in the tree; ONLY=stream runs the stream's three alone)
+#   usage:   scripts/ci/check_ostream.sh   (the environment's harnesses run
+#            when they are in the tree; ONLY=stream runs the stream's three
+#            alone)
 #   env:     CC_LIST       C compilers               (default: "gcc clang")
 #            C_STD_LIST    C standards            (default: "c99 c11 c17 c2x")
 #            CXX_LIST      C++ compilers, each paired with the C compiler
@@ -67,7 +71,7 @@
 # path:      /scripts/ci/check_ostream.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-#                                                            revised: 2026.12.01
+#                                                            revised: 2026.12.03
 #*******************************************************************************
 set -u
 
@@ -105,26 +109,26 @@ sources="src/djinterp/c/util/sink_common.c
          src/djinterp/c/util/pdf/pdf_document.c
          src/djinterp/c/util/pdf/pdf_backend.c
          src/djinterp/c/util/pdf/pdf_primitives.c
+         src/djinterp/c/util/pdf/pdf_builtin_writer.c
          src/djinterp/c/dstring.c src/djinterp/c/string_fn.c
          src/djinterp/c/djinterp.c src/djinterp/c/memory/dmemory.c
+         src/djinterp/c/dstdlib.c src/djinterp/c/dtime.c
+         src/djinterp/c/util/timer/timer.c
          src/djinterp/c/memory/mem_common.c
          src/djinterp/c/memory/mem_source.c
-         src/djinterp/c/filesys/file_open.c
-         src/djinterp/c/filesys/file_common.c
-         src/djinterp/c/filesys/file_desc.c
-         src/djinterp/c/filesys/file_io.c
-         src/djinterp/c/filesys/file_seek.c
-         src/djinterp/c/filesys/file_stat.c
          src/djinterp/c/util/compress/compress_common.c
          src/djinterp/env/util/compress/env_compress.c
          src/djinterp/modules/test/c/test_suite.c"
-# lane E's: the machine environment, the registry and the printer
+# every unit of c/filesys, as djinterp_c_filesys has them
+# (build/cmake/djinterp/filesys.cmake), so that a call one of them gains into
+# another links here too
+sources="$sources $(ls src/djinterp/c/filesys/*.c)"
+# the machine environment, the registry and the printer
 env_sources="src/djinterp/c/option/option_env.c
              src/djinterp/c/option/option_env_registry.c
              src/djinterp/c/option/option_env_report.c
              src/djinterp/c/option/option_set_common.c
              src/djinterp/c/option/option_common.c
-             src/djinterp/c/dstdlib.c
              src/djinterp/env/env_printer.c"
 with_env=0
 if [[ "${ONLY:-}" != stream && -f src/djinterp/env/env_printer.c &&

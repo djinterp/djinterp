@@ -28,18 +28,20 @@
 * reproducible build wants the caller to supply the timestamp instead, which is
 * why `d_pdf_format_date` is exposed separately from `d_pdf_creation_date`.
 *
-*   THE BACKEND CLASS IS NOT HERE. `DBuiltinPdfBackend` implements nine pure
+*   THE BACKEND IS NOT HERE. `DBuiltinPdfBackend` implements nine pure
 * virtuals, and its C form is a struct of function pointers plus a context -
 * who owns the context, what a null slot means, whether the table is versioned.
-* Those are decisions, not translations, and they belong with the module that
-* first dispatches through the table. This header carries the primitives that
-* class is built out of, which need no dispatch at all.
+* Those were decisions, not translations, and pdf_document.h, which dispatches
+* through the table, took them. The backend that fills the table is
+* pdf_builtin_writer.h, which writes what DBuiltinPdfBackend writes, byte for
+* byte. This header carries the primitives both are built out of, which need
+* no dispatch at all.
 *
 *
 * path:      /inc/djinterp/c/util/pdf/pdf_builtin_backend.h
 * link(s):   ch-pdf.tex
 * author(s): TBA                                             created: 2026.08.09
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 #ifndef DJINTERP_C_UTIL_PDF_PDF_BUILTIN_BACKEND_H

@@ -19,6 +19,7 @@ djinterp_add_test_executable(pdf_stream_tests
         "${CMAKE_CURRENT_SOURCE_DIR}/pdf_stream_tests_runner.cpp"
         ${_sections}
         "${DJINTERP_SRC_ROOT}/djinterp/c/util/pdf/pdf_builtin_backend.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/c/util/pdf/pdf_builtin_writer.c"
         "${DJINTERP_SRC_ROOT}/djinterp/c/util/pdf/pdf_document.c"
         "${DJINTERP_SRC_ROOT}/djinterp/c/util/pdf/pdf_backend.c"
         "${DJINTERP_SRC_ROOT}/djinterp/c/util/pdf/pdf_primitives.c"

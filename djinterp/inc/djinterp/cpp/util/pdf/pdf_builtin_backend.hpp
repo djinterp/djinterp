@@ -5,7 +5,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_builtin_backend.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.25
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 #ifndef DJINTERP_UTIL_PDF_PDF_BUILTIN_BACKEND_HPP
 #define DJINTERP_UTIL_PDF_PDF_BUILTIN_BACKEND_HPP 1
@@ -347,7 +347,9 @@ NS_END  // internal
 // Its streams are FlateDecode, an image's after PNG's predictors,
 // unless the build's knob (D_CFG_PDF_COMPRESS) or set_compression
 // says raw, or the build has no zlib; it reports no font embedding,
-// outline, annotation, or encryption support.
+// outline, annotation, or encryption support. Its C twin,
+// c/util/pdf/pdf_builtin_writer.h, writes the same file, byte for byte, and
+// reads the same knob.
 class DBuiltinPdfBackend : public DPdfBackend
 {
 private:
@@ -441,7 +443,8 @@ public:
           m_images(),
           m_open(false),
           m_page_open(false),
-          m_compression(DPdfCompression::by_default)
+          m_compression(DPdfCompression::by_default),
+          m_level(0)
     {}
 
 
@@ -667,14 +670,22 @@ public:
     //  metadata
     // =================================================================
 
+    // set_metadata
+    //   sets a key's value. A recognized key is kept by its PDF name,
+    // whichever of its two names it was given ("title" or "Title"), so
+    // either replaces the other in its place; any other key is kept as
+    // given, and left out of the file.
     void set_metadata(
         const std::string& _key,
         const std::string& _value
     ) D_OVERRIDE
     {
+        const std::string pdfkey = info_key_name(_key);
+        const std::string key    = pdfkey.empty() ? _key : pdfkey;
+
         for (std::size_t i = 0; i < m_meta.size(); ++i)
         {
-            if (m_meta[i].key == _key)
+            if (m_meta[i].key == key)
             {
                 m_meta[i].value = _value;
 
@@ -683,7 +694,7 @@ public:
         }
 
         DMetaEntry e;
-        e.key   = _key;
+        e.key   = key;
         e.value = _value;
 
         m_meta.push_back(static_cast<DMetaEntry&&>(e));
@@ -725,6 +736,34 @@ public:
         m_compression = _compression;
 
         return;
+    }
+
+    // set_compression_level
+    //   function: Flate's level for the next document's streams, 1 to 9, or
+    // 0 for the build's knob (D_CFG_PDF_COMPRESS_LEVEL). False, changing
+    // nothing, for any other level.
+    bool set_compression_level(
+        int _level
+    ) D_OVERRIDE
+    {
+        if ( (_level < 0) ||
+             (_level > 9) )
+        {
+            return false;
+        }
+
+        m_level = _level;
+
+        return true;
+    }
+
+    // compression_level
+    //   function: the level the streams are written at: the set one, or the
+    // knob's where it is 0.
+    int compression_level() const D_NOEXCEPT
+    {
+        return (m_level > 0) ? m_level
+                             : static_cast<int>(D_INTERNAL_PDF_COMPRESS_LEVEL);
     }
 
 
@@ -1174,7 +1213,8 @@ private:
         std::vector<std::size_t>& _offsets,
         int                       _obj_num,
         const DPdfImage&          _img,
-        bool                      _flate
+        bool                      _flate,
+        int                       _level
     )
     {
         char        buf[160];
@@ -1187,7 +1227,7 @@ private:
                  internal::pdf_deflate(
                      internal::pdf_png_predict(data, _img.width,
                                                _img.height, colors),
-                     D_INTERNAL_PDF_COMPRESS_LEVEL, packed);
+                     _level, packed);
 
         internal::pdf_begin_object(_out, _offsets, _obj_num);
         _out += "<< /Type /XObject /Subtype /Image";
@@ -1232,15 +1272,15 @@ private:
         std::vector<std::size_t>& _offsets,
         int                       _obj_num,
         const std::string&        _content,
-        bool                      _flate
+        bool                      _flate,
+        int                       _level
     )
     {
         char        buf[64];
         std::string packed;
 
         _flate = _flate &&
-                 internal::pdf_deflate(_content,
-                                       D_INTERNAL_PDF_COMPRESS_LEVEL, packed);
+                 internal::pdf_deflate(_content, _level, packed);
 
         internal::pdf_begin_object(_out, _offsets, _obj_num);
         _out += "<< /Length ";
@@ -1459,7 +1499,8 @@ private:
         _out += " >>\n";
         _out += "endobj\n";
 
-        emit_content_object(_out, _offsets, content_obj, content, _flate);
+        emit_content_object(_out, _offsets, content_obj, content, _flate,
+                            compression_level());
 
         return;
     }
@@ -1526,7 +1567,7 @@ private:
         {
             emit_image_object(out, offsets,
                               layout.first_image_obj + static_cast<int>(im),
-                              m_images[im], flate);
+                              m_images[im], flate, compression_level());
         }
 
         for (std::size_t p = 0; p < layout.page_count; ++p)
@@ -1540,18 +1581,30 @@ private:
     }
 
     // info_key_name
-    //   maps a friendly metadata key to its PDF Info dictionary
-    // name, or "" if the key is not a recognized Info field.
+    //   maps a metadata key, by its friendly name ("title") or its PDF Info
+    // dictionary name ("Title"), to the PDF name, or "" if the key is not a
+    // recognized Info field. pdf_options and pdf_template pass the PDF
+    // names; DPdfDocument's callers mostly the friendly ones.
     static
     std::string info_key_name(
         const std::string& _key
     )
     {
-        if (_key == "title")    { return "Title"; }
-        if (_key == "author")   { return "Author"; }
-        if (_key == "subject")  { return "Subject"; }
-        if (_key == "keywords") { return "Keywords"; }
-        if (_key == "creator")  { return "Creator"; }
+        static const char* const names[5][2] =
+        {
+            { "title",    "Title"    }, { "author",   "Author"   },
+            { "subject",  "Subject"  }, { "keywords", "Keywords" },
+            { "creator",  "Creator"  }
+        };
+
+        for (std::size_t k = 0; k < 5u; ++k)
+        {
+            if ( (_key == names[k][0]) ||
+                 (_key == names[k][1]) )
+            {
+                return names[k][1];
+            }
+        }
 
         return "";
     }
@@ -1567,6 +1620,7 @@ private:
     bool                     m_open;
     bool                     m_page_open;
     DPdfCompression          m_compression;
+    int                      m_level;
 };
 
 

@@ -31,7 +31,13 @@
 *   alternative is that adding a tenth operation silently reads past the end
 *   of every existing caller's struct. `size` is checked, never trusted to
 *   match sizeof. `save_to`, the first slot added since, is the proof: it sits
-*   after `destroy`, and an older table simply does not reach it.
+*   after `destroy`, and an older table simply does not reach it. `draw_path`
+*   and `draw_image` followed it, so that a C document draws what a C++ one
+*   does: paths, graphics state, and images.
+*
+*   THE BUILT-IN BACKEND IS pdf_builtin_writer.h. It fills every slot and
+* writes the C++ DBuiltinPdfBackend's file, byte for byte; any other backend
+* is a table of the caller's.
 *
 *   A DOCUMENT GOES TO A FILE, OR TO ANY STREAM. `save` writes a path;
 * `save_to` writes the same bytes to a struct dj_ostream (c/util/ostream), and
@@ -53,7 +59,7 @@
 * path:      /inc/djinterp/c/util/pdf/pdf_document.h
 * link(s):   ch-pdf.tex
 * author(s): TBA                                             created: 2026.08.09
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 #ifndef DJINTERP_C_UTIL_PDF_PDF_DOCUMENT_H
@@ -138,6 +144,16 @@ struct dj_pdf_backend
     // optional, appended 2026.11.05: writes the document to a stream, and
     // returns 1 only when the stream took every byte (the stream keeps why)
     int32_t (*save_to)(void* _context, struct dj_ostream* _os);
+
+    // optional, appended 2026.12.02: a path, painted; an image, scaled into
+    // a rectangle. Each borrows what it is given for the call only: a
+    // backend that keeps the segments or the samples copies them.
+    int32_t (*draw_path)(void*                      _context,
+                         const struct dj_pdf_path*  _path,
+                         const struct dj_pdf_paint* _paint);
+    int32_t (*draw_image)(void*                      _context,
+                          const struct dj_pdf_image* _image,
+                          struct dj_pdf_rect          _dest);
 };
 
 // dj_pdf_document
@@ -211,6 +227,49 @@ int32_t d_pdf_document_rect(
     struct dj_pdf_document*    _doc,
     struct dj_pdf_rect         _rect,
     const struct dj_pdf_paint* _paint
+);
+
+/**
+ * @brief Draws a path with a paint, through the appended draw_path slot.
+ * @param[in,out] _doc    the facade, with a page open.
+ * @param[in]     _path   the path; borrowed for the call.
+ * @param[in]     _paint  the paint; NULL for d_pdf_paint_init's.
+ * @return 1 on success; 0 with last_status D_PDF_DOC_UNSUPPORTED for a table
+ *         without the slot, or as the other drawing calls fail.
+ */
+int32_t d_pdf_document_path(
+    struct dj_pdf_document*    _doc,
+    const struct dj_pdf_path*  _path,
+    const struct dj_pdf_paint* _paint
+);
+
+/**
+ * @brief Draws an image scaled into a rectangle, through the appended
+ *        draw_image slot.
+ * @param[in,out] _doc    the facade, with a page open.
+ * @param[in]     _image  the image; borrowed for the call.
+ * @param[in]     _dest   where it goes, in points.
+ * @return 1 on success; 0 with last_status D_PDF_DOC_UNSUPPORTED for a table
+ *         without the slot, or as the other drawing calls fail.
+ */
+int32_t d_pdf_document_image(
+    struct dj_pdf_document*    _doc,
+    const struct dj_pdf_image* _image,
+    struct dj_pdf_rect         _dest
+);
+
+/**
+ * @brief Saves the graphics state (q), or restores the last saved (Q),
+ *        through the table's save_state and restore_state slots.
+ * @param[in,out] _doc  the facade, with a page open.
+ * @return 1 on success; 0 with last_status D_PDF_DOC_UNSUPPORTED where the
+ *         slot is null, or as the other drawing calls fail.
+ */
+int32_t d_pdf_document_save_state(
+    struct dj_pdf_document* _doc
+);
+int32_t d_pdf_document_restore_state(
+    struct dj_pdf_document* _doc
 );
 
 // V.   metadata, capabilities, output

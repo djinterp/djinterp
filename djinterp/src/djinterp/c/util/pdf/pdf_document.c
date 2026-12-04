@@ -16,7 +16,7 @@
 * path:      /src/djinterp/c/util/pdf/pdf_document.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_document.h"  // corresponding header
 // std
@@ -370,6 +370,142 @@ int32_t d_pdf_document_rect(
         d_internal_pdf_ran(_doc->backend->draw_rect(_doc->backend->context,
                                                     _rect,
                                                     _paint)));
+}
+
+/*
+d_pdf_document_path
+  As d_pdf_document_line, but the slot is the appended draw_path, so the
+table must reach it before it is read.
+*/
+int32_t d_pdf_document_path(
+    struct dj_pdf_document*    _doc,
+    const struct dj_pdf_path*  _path,
+    const struct dj_pdf_paint* _paint
+)
+{
+    // no document
+    if (!_doc)
+    {
+        return 0;
+    }
+
+    const int32_t status = d_internal_pdf_drawable(_doc);
+
+    if (status != (int32_t)D_PDF_DOC_OK)
+    {
+        return d_internal_pdf_result(_doc, status);
+    }
+
+    // an older table does not reach the slot; a newer one may leave it null
+    if ( (!D_INTERNAL_PDF_HAS_SLOT(_doc->backend, draw_path)) ||
+         (!_doc->backend->draw_path) )
+    {
+        return d_internal_pdf_result(_doc, (int32_t)D_PDF_DOC_UNSUPPORTED);
+    }
+
+    return d_internal_pdf_result(
+        _doc,
+        d_internal_pdf_ran(_doc->backend->draw_path(_doc->backend->context,
+                                                    _path,
+                                                    _paint)));
+}
+
+/*
+d_pdf_document_image
+  As d_pdf_document_path, for the appended draw_image slot.
+*/
+int32_t d_pdf_document_image(
+    struct dj_pdf_document*    _doc,
+    const struct dj_pdf_image* _image,
+    struct dj_pdf_rect         _dest
+)
+{
+    // no document
+    if (!_doc)
+    {
+        return 0;
+    }
+
+    const int32_t status = d_internal_pdf_drawable(_doc);
+
+    if (status != (int32_t)D_PDF_DOC_OK)
+    {
+        return d_internal_pdf_result(_doc, status);
+    }
+
+    // an older table does not reach the slot; a newer one may leave it null
+    if ( (!D_INTERNAL_PDF_HAS_SLOT(_doc->backend, draw_image)) ||
+         (!_doc->backend->draw_image) )
+    {
+        return d_internal_pdf_result(_doc, (int32_t)D_PDF_DOC_UNSUPPORTED);
+    }
+
+    return d_internal_pdf_result(
+        _doc,
+        d_internal_pdf_ran(_doc->backend->draw_image(_doc->backend->context,
+                                                     _image,
+                                                     _dest)));
+}
+
+/*
+d_internal_pdf_state
+  Saves or restores the graphics state through _slot, which is one of the
+table's original slots: the drawing state first, then the slot, which may be
+null.
+*/
+static
+int32_t d_internal_pdf_state(
+    struct dj_pdf_document* _doc,
+    int32_t                 (*_slot)(void* _context)
+)
+{
+    const int32_t status = d_internal_pdf_drawable(_doc);
+
+    if (status != (int32_t)D_PDF_DOC_OK)
+    {
+        return d_internal_pdf_result(_doc, status);
+    }
+
+    if (!_slot)
+    {
+        return d_internal_pdf_result(_doc, (int32_t)D_PDF_DOC_UNSUPPORTED);
+    }
+
+    return d_internal_pdf_result(
+        _doc,
+        d_internal_pdf_ran(_slot(_doc->backend->context)));
+}
+
+int32_t d_pdf_document_save_state(
+    struct dj_pdf_document* _doc
+)
+{
+    // no document; no table, which d_internal_pdf_state reports
+    if (!_doc)
+    {
+        return 0;
+    }
+
+    return d_internal_pdf_state(_doc,
+                                (d_pdf_backend_is_valid(_doc->backend))
+                                    ? _doc->backend->save_state
+                                    : NULL);
+}
+
+int32_t d_pdf_document_restore_state(
+    struct dj_pdf_document* _doc
+)
+{
+    // no document; no table, which d_internal_pdf_state reports
+    if (!_doc)
+    {
+        return 0;
+    }
+
+    return d_internal_pdf_state(_doc,
+                                (d_pdf_backend_is_valid(_doc->backend))
+                                    ? _doc->backend->restore_state
+                                    : NULL);
 }
 
 int32_t d_pdf_document_set_metadata(

@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/cpp/util/pdf/pdf_stream_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_UTIL_PDF_PDF_STREAM_TESTS_HPP
@@ -50,6 +50,14 @@ void d_tests_pdf_cpp_all(dj_test_suite* _suite);
  * @param[in,out] _suite  the suite; its tests and checks are added to it.
  */
 void d_tests_pdf_compress_block(dj_test_suite* _suite);
+
+/**
+ * @brief Adds the block comparing the C and C++ built-in writers
+ *        (pdf_stream_tests_parity.cpp) to the open module.
+ *
+ * @param[in,out] _suite  the suite; its tests and checks are added to it.
+ */
+void d_tests_pdf_parity_block(dj_test_suite* _suite);
 
 
 #endif  // DJINTERP_TESTS_CPP_UTIL_PDF_PDF_STREAM_TESTS_HPP

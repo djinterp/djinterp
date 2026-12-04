@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 #ifndef DJINTERP_UTIL_PDF_PDF_TEMPLATE_HPP
@@ -114,7 +114,8 @@ public:
           m_have_body(false),
           m_styles(),
           m_meta(),
-          m_compression(DPdfCompression::by_default)
+          m_compression(DPdfCompression::by_default),
+          m_compression_level(0)
     {}
 
     explicit pdf_template(
@@ -131,7 +132,8 @@ public:
           m_have_body(false),
           m_styles(),
           m_meta(),
-          m_compression(DPdfCompression::by_default)
+          m_compression(DPdfCompression::by_default),
+          m_compression_level(0)
     {}
 
     // ------------------------------------------------------------------
@@ -233,6 +235,19 @@ public:
         return (*this);
     }
 
+    // compression_level
+    //   Flate's level for the rendered document's streams, 1 (fastest) to 9
+    // (smallest). Left at 0, the template changes nothing, and the document
+    // follows its own level or the build's knob (D_CFG_PDF_COMPRESS_LEVEL).
+    pdf_template& compression_level(
+        int _level
+    )
+    {
+        m_compression_level = _level;
+
+        return (*this);
+    }
+
     D_NODISCARD const style_map& styles() const D_NOEXCEPT
     {
         return m_styles;
@@ -241,6 +256,11 @@ public:
     D_NODISCARD DPdfCompression compression() const D_NOEXCEPT
     {
         return m_compression;
+    }
+
+    D_NODISCARD int compression_level() const D_NOEXCEPT
+    {
+        return m_compression_level;
     }
 
     // ------------------------------------------------------------------
@@ -328,6 +348,12 @@ private:
             _renderer.canvas().document().set_compression(m_compression);
         }
 
+        if (m_compression_level != 0)
+        {
+            (void)_renderer.canvas().document().set_compression_level(
+                      m_compression_level);
+        }
+
         if (m_have_body)
         {
             _renderer.set_body_style(m_body);
@@ -354,6 +380,7 @@ private:
     style_map     m_styles;
     meta_map      m_meta;
     DPdfCompression m_compression;
+    int           m_compression_level;
 };
 
 

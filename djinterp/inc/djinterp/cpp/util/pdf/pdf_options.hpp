@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 #ifndef DJINTERP_UTIL_PDF_PDF_OPTIONS_HPP
@@ -189,6 +189,8 @@ struct pdf_options
     // - output --------------------------------------------------------------
     DPdfCompression compression;   // streams: by_default (the build's knob,
                                    // D_CFG_PDF_COMPRESS), flate, or none
+    int             compression_level;  // Flate's, 1 to 9; 0 the knob's
+                                        // (D_CFG_PDF_COMPRESS_LEVEL)
 
     pdf_options()
         : page(DPdfPageSize::letter()),
@@ -202,7 +204,8 @@ struct pdf_options
           align(DPdfTextAlign::left),
           leading(14.0),
           indent_cells(0),
-          compression(DPdfCompression::by_default)
+          compression(DPdfCompression::by_default),
+          compression_level(0)
     {}
 
     // - fluent setters (return *this so calls chain) ------------------------
@@ -285,6 +288,19 @@ struct pdf_options
         return *this;
     }
 
+    // set_compression_level
+    //   Flate's level for the streams: 1 (fastest) to 9 (smallest), or 0 for
+    // the build's knob. A level the backend does not take is ignored, as
+    // DPdfDocument::set_compression_level ignores it.
+    pdf_options& set_compression_level(
+        int _level
+    )
+    {
+        compression_level = _level;
+
+        return *this;
+    }
+
     // - projections (the views the targets consume) -------------------------
 
     // font
@@ -354,6 +370,11 @@ struct pdf_options
             _tpl.compression(compression);
         }
 
+        if (compression_level != 0)
+        {
+            _tpl.compression_level(compression_level);
+        }
+
         return;
     }
 
@@ -374,6 +395,11 @@ struct pdf_options
         if (compression != DPdfCompression::by_default)
         {
             _doc.set_compression(compression);
+        }
+
+        if (compression_level != 0)
+        {
+            (void)_doc.set_compression_level(compression_level);
         }
 
         return;

@@ -5,7 +5,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_document.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.25
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 #ifndef DJINTERP_UTIL_PDF_PDF_DOCUMENT_HPP
 #define DJINTERP_UTIL_PDF_PDF_DOCUMENT_HPP 1
@@ -307,6 +307,17 @@ public:
         m_backend->set_compression(_compression);
 
         return;
+    }
+
+    // set_compression_level
+    //   Flate's level for the document's streams, 1 (fastest) to 9
+    // (smallest), or 0 for the build's knob (D_CFG_PDF_COMPRESS_LEVEL). True
+    // when the backend takes it; the built-in backend takes 0 to 9.
+    bool set_compression_level(
+        int _level
+    )
+    {
+        return m_backend->set_compression_level(_level);
     }
 
 

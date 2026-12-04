@@ -11,14 +11,15 @@
 * path:      /src/djinterp/c/util/pdf/pdf_primitives.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.10.03
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_primitives.h"  // corresponding header
 // std
 #include <stddef.h>  // size_t, NULL
 #include <string.h>  // strstr
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint8_t,
+                                                          // SIZE_MAX
 
 
 double d_pdf_inches(
@@ -436,4 +437,124 @@ struct dj_pdf_paint d_pdf_paint_init(void)
     paint.do_fill    = 0;
 
     return paint;
+}
+
+/*
+d_pdf_make_path
+  A path over the caller's segments; nothing is copied.
+*/
+struct dj_pdf_path d_pdf_make_path(
+    const struct dj_pdf_path_segment* _segments,
+    size_t                            _count
+)
+{
+    struct dj_pdf_path path;
+
+    path.segments = _segments;
+    path.count    = (_segments) ? _count : 0u;
+
+    return path;
+}
+
+/*
+d_pdf_make_image
+  An image over the caller's samples; nothing is copied.
+*/
+struct dj_pdf_image d_pdf_make_image(
+    size_t         _width,
+    size_t         _height,
+    int32_t        _format,
+    const uint8_t* _samples,
+    size_t         _length
+)
+{
+    struct dj_pdf_image image;
+
+    image.width    = _width;
+    image.height   = _height;
+    image.format   = _format;
+    image.reserved = 0;
+    image.samples  = _samples;
+    image.length   = (_samples) ? _length : 0u;
+
+    return image;
+}
+
+/*
+d_pdf_image_component_count
+  Samples a pixel: 1 gray, 3 RGB, 4 RGBA; 0 for a format that is none of
+them, which no image is valid in.
+*/
+int32_t d_pdf_image_component_count(
+    int32_t _format
+)
+{
+    switch (_format)
+    {
+        case D_PDF_IMAGE_GRAY: return 1;
+        case D_PDF_IMAGE_RGB:  return 3;
+        case D_PDF_IMAGE_RGBA: return 4;
+        default:               return 0;
+    }
+}
+
+/*
+d_pdf_image_expected_size
+  The bytes the image's samples take, width * height * samples a pixel,
+into *_out. 0 when the format is unknown or the product does not fit a
+size_t, which a valid image never has.
+*/
+int32_t d_pdf_image_expected_size(
+    const struct dj_pdf_image* _image,
+    size_t*                    _out
+)
+{
+    size_t  pixels;
+    int32_t components;
+
+    if ( (!_image) ||
+         (!_out) )
+    {
+        return 0;
+    }
+
+    components = d_pdf_image_component_count(_image->format);
+
+    // no format, or a product a size_t cannot hold
+    if ( (components == 0) ||
+         ( (_image->height != 0u) &&
+           (_image->width > SIZE_MAX / _image->height) ) )
+    {
+        return 0;
+    }
+
+    pixels = _image->width * _image->height;
+
+    if (pixels > SIZE_MAX / (size_t)components)
+    {
+        return 0;
+    }
+
+    *_out = pixels * (size_t)components;
+
+    return 1;
+}
+
+/*
+d_pdf_image_is_valid
+  1 when the image has pixels, a known format, and samples for every one of
+them: the C++ DPdfImage::valid.
+*/
+int32_t d_pdf_image_is_valid(
+    const struct dj_pdf_image* _image
+)
+{
+    size_t expected = 0u;
+
+    return ( (_image) &&
+             (_image->width > 0u) &&
+             (_image->height > 0u) &&
+             (_image->samples) &&
+             (d_pdf_image_expected_size(_image, &expected)) &&
+             (_image->length >= expected) ) ? 1 : 0;
 }
