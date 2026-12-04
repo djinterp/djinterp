@@ -22,7 +22,11 @@
 # no dawk - "none" in its place, as CMake's suite runs it - only dgit is.
 # dgit reads @{n} as git 2.45 and later do; before 2.45, git read it
 # otherwise past a gap or a line that made the ref, and those two are not
-# compared.
+# compared. dgit counts a multi-pack index's objects once, for the length
+# a short name begins at, as git 2.53 and later do; before 2.53, git
+# counted a pack the index covers again once it had opened it, so with an
+# index git's own --short is not compared, and the length is checked
+# against git's count of the objects instead.
 #
 #   sh tests/djinterp/tools/dawk/ext/git/git.sh [build/dawk] [build/test_dgit]
 DAWK=${1:-build/dawk}
@@ -104,7 +108,7 @@ oracle() {
 }
 
 # revs REPOSITORY REVISION...: each named as rev-parse names it, and made
-# short as rev-parse --short makes it
+# short as rev-parse --short makes it, unless noshort is set
 revs() {
     repo=$1
     shift
@@ -112,7 +116,7 @@ revs() {
         want=$(git -C "$repo" rev-parse --verify -q "$rev" 2>/dev/null ||
                echo FAIL)
         same "rev-parse $rev in $repo" "$want" "$(oracle "$repo" rev "$rev")"
-        if [ "$want" != FAIL ]; then
+        if [ "$want" != FAIL ] && [ -z "${noshort:-}" ]; then
             same "rev-parse --short $rev in $repo" \
                 "$(git -C "$repo" rev-parse --short "$rev" 2>/dev/null)" \
                 "$(oracle "$repo" short "$rev")"
@@ -443,11 +447,68 @@ else
     echo "note: this git makes no SHA-256 repositories"
 fi
 
+# --- a multi-pack index -----------------------------------------------------
+# 9,000 blobs and a commit in one pack, and all of them again with one more
+# in a second, an index over both: the packs hold 18,007 objects and the
+# index 9,004, so a short name begins at 7 where a count of the packs
+# alone makes it 8
+M=$work/m
+git init -q "$M"
+awk -v tick="$tick" 'BEGIN {
+    for (i = 0; i < 9000; ++i) {
+        printf "blob\ndata %d\n%d\n", length(i "") + 1, i
+    }
+    printf "commit refs/heads/main\n"
+    printf "committer C O Mitter <c@example.com> %d +0000\n", tick
+    printf "data 4\none\nM 100644 inline a.txt\ndata 4\none\n\n"
+}' | git -C "$M" fast-import --quiet
+printf 'extra\n' | git -C "$M" hash-object -w --stdin > /dev/null
+git -C "$M" cat-file --batch-all-objects --batch-check='%(objectname)' |
+    git -C "$M" pack-objects -q \
+        "$(git -C "$M" rev-parse --git-path objects/pack)/pack" > /dev/null
+git -C "$M" prune-packed
+git -C "$M" multi-pack-index write
+same "the packs of a multi-pack index" 18007 \
+    "$(git -C "$M" count-objects -v | sed -n 's/^in-pack: //p')"
+# the length git's count of the objects makes: half the bits of the count,
+# rounded up, but no fewer than 7
+count=$(git -C "$M" cat-file --batch-all-objects --batch-check | wc -l)
+same "the length a multi-pack index begins a short name at" \
+    "$(awk -v n="$count" 'BEGIN {
+           for (b = 0; n >= 2; ++b) n = int(n / 2)
+           l = int((b + 2) / 2); print (l < 7) ? 7 : l }')" \
+    "$(oracle "$M" short HEAD | awk '{ print length($0) }')"
+if at_least 2 53; then
+    revs "$M" HEAD
+else
+    echo "note: git before 2.53 counts a multi-pack index's packs twice;" \
+         "its --short is not compared"
+fi
+
 # --- the repository this runs in ---------------------------------------------
+# objects/pack, and each alternate's, holds a multi-pack index
+indexed() {
+    store=$(git -C "$1" rev-parse --git-path objects)
+    case $store in /*|[A-Za-z]:[/\\]*) ;; *) store=$1/$store ;; esac
+    for dir in "$store" $(cat "$store/info/alternates" 2>/dev/null); do
+        case $dir in /*|[A-Za-z]:[/\\]*) ;; *) dir=$store/$dir ;; esac
+        if [ -e "$dir/pack/multi-pack-index" ] ||
+           [ -d "$dir/pack/multi-pack-index.d" ]; then
+            return 0
+        fi
+    done
+    return 1
+}
 if git -C "$ROOT" rev-parse --git-dir > /dev/null 2>&1 &&
    [ -z "${GIT_SKIP_SELF:-}" ]; then
     objects "$ROOT"
+    if indexed "$ROOT" && ! at_least 2 53; then
+        echo "note: git before 2.53 counts a multi-pack index's packs twice;" \
+             "--short is not compared in the repository this runs in"
+        noshort=1
+    fi
     revs "$ROOT" HEAD HEAD~1 HEAD~10
+    noshort=
     walks "$ROOT" "-n 200 HEAD" "--first-parent -n 50 HEAD"
     same "status of the repository this runs in" \
         "$(git -C "$ROOT" status --porcelain --no-renames)" \

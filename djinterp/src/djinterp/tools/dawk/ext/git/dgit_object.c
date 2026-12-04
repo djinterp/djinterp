@@ -21,7 +21,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_object.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 #include "./dgit_internal.h"  // corresponding header: dj_git_repo layout
 // std
@@ -2696,10 +2696,265 @@ bool d_git_repo_prefix_find(
 
 
 /*
+d_internal_midx_layer
+  One file of a multi-pack index: how many objects it names, added to
+_objects, and the names of the packs it covers, each ended by its NUL,
+added to _names. False for a file that is not one, or not of this
+repository's hash, which git sets aside as if it were not there.
+*/
+static
+bool d_internal_midx_layer(
+    struct dj_git_repo*   _repo,
+    const char*           _path,
+    uint64_t*             _objects,
+    struct dj_git_buffer* _names
+)
+{
+    size_t         length = 0u;
+    uint8_t* const data   = (uint8_t*)d_git_file_read(_path, &length);
+    const uint8_t* fanout = NULL;
+    const uint8_t* names  = NULL;
+    size_t         size   = 0u;
+    const unsigned hash   = (d_git_repo_hash_size(_repo) == 32u) ? 2u : 1u;
+
+    // the header: its signature, a version git reads, the repository's hash
+    if ( (data) &&
+         (length >= 12u) &&
+         (memcmp(data, "MIDX", 4u) == 0) &&
+         ( (data[4] == 1u) || (data[4] == 2u) ) &&
+         (data[5] == hash) )
+    {
+        const size_t chunks = data[6];
+
+        // the table of chunks: an id and a place each, then one past the
+        // last, whose place ends the chunk before it
+        for (size_t at = 0u;
+             ( (at < chunks) &&
+               ((12u + ((at + 2u) * 12u)) <= length) );
+             ++at)
+        {
+            const uint8_t* const entry = &data[12u + (at * 12u)];
+            const uint64_t       place = d_internal_be64(&entry[4]);
+            const uint64_t       end   = d_internal_be64(&entry[16]);
+
+            // a chunk within the file
+            if ( (place > end) ||
+                 (end > length) )
+            {
+                break;
+            }
+
+            // the fanout, whose last count is every object's
+            if ( (memcmp(entry, "OIDF", 4u) == 0) &&
+                 ((end - place) == 1024u) )
+            {
+                fanout = &data[place];
+            }
+            else if (memcmp(entry, "PNAM", 4u) == 0)
+            {
+                names = &data[place];
+                size  = (size_t)(end - place);
+            }
+        }
+    }
+
+    const bool read = ( (fanout) &&
+                        (names) );
+
+    // what it names, and the packs it covers
+    if (read)
+    {
+        *_objects += d_internal_be32(&fanout[255u * 4u]);
+        (void)d_git_buffer_add(_names, (const char*)names, size);
+        (void)d_git_buffer_add_char(_names, '\0');
+    }
+
+    free(data);
+
+    return read;
+}
+
+
+/*
+d_internal_midx_chain
+  The layers of an incremental multi-pack index, read in the order its
+chain names them, oldest first; as git, the layers that read before the
+first that does not. False for no chain, or no layer read.
+*/
+static
+bool d_internal_midx_chain(
+    struct dj_git_repo*   _repo,
+    const char*           _pack_dir,
+    uint64_t*             _objects,
+    struct dj_git_buffer* _names
+)
+{
+    char* const directory = d_git_path_join(_pack_dir, "multi-pack-index.d");
+    char* const chain     = (directory)
+                            ? d_git_path_join(directory,
+                                              "multi-pack-index-chain")
+                            : NULL;
+    size_t      length    = 0u;
+    char* const text      = (chain) ? d_git_file_read(chain, &length) : NULL;
+    size_t      layers    = 0u;
+
+    // each layer's name, a line each
+    for (char* line = text; ( (line) && (*line != '\0') ); )
+    {
+        char* const end  = strchr(line, '\n');
+        char* const next = (end) ? (end + 1) : (line + strlen(line));
+
+        // the line alone
+        if (end)
+        {
+            *end = '\0';
+        }
+
+        struct dj_git_buffer name;
+
+        memset(&name, 0, sizeof(name));
+        (void)d_git_buffer_add_text(&name, "multi-pack-index-");
+        (void)d_git_buffer_add_text(&name, line);
+        (void)d_git_buffer_add_text(&name, ".midx");
+
+        char* const leaf = d_git_buffer_take(&name);
+        char* const path = (leaf) ? d_git_path_join(directory, leaf) : NULL;
+        const bool  read = ( (path) &&
+                             (d_internal_midx_layer(_repo,
+                                                    path,
+                                                    _objects,
+                                                    _names)) );
+
+        free(path);
+        free(leaf);
+
+        // the layers before one that does not read
+        if (!read)
+        {
+            break;
+        }
+
+        ++layers;
+        line = next;
+    }
+
+    free(text);
+    free(chain);
+    free(directory);
+
+    return (layers > 0u);
+}
+
+
+/*
+d_internal_midx
+  A store's multi-pack index, as git loads it: pack/multi-pack-index, or,
+without one, the chain in pack/multi-pack-index.d; how many objects it
+names, and the packs it covers. False for none, or with
+core.multiPackIndex false.
+*/
+static
+bool d_internal_midx(
+    struct dj_git_repo*         _repo,
+    const struct dj_git_store*  _store,
+    uint64_t*                   _objects,
+    struct dj_git_buffer*       _names
+)
+{
+    bool              set   = false;
+    bool              use   = true;
+    const char* const value = d_git_repo_config(_repo,
+                                                "core.multiPackIndex",
+                                                &set);
+
+    // set aside
+    if ( (set) &&
+         (d_git_text_bool(value, &use)) &&
+         (!use) )
+    {
+        return false;
+    }
+
+    char* const pack_dir = d_git_path_join(_store->path, "pack");
+    char* const single   = (pack_dir)
+                           ? d_git_path_join(pack_dir, "multi-pack-index")
+                           : NULL;
+    bool        found    = ( (single) &&
+                             (d_internal_midx_layer(_repo,
+                                                    single,
+                                                    _objects,
+                                                    _names)) );
+
+    // the chain, where there is no single file
+    if ( (!found) &&
+         (pack_dir) )
+    {
+        found = d_internal_midx_chain(_repo, pack_dir, _objects, _names);
+    }
+
+    free(single);
+    free(pack_dir);
+
+    return found;
+}
+
+
+/*
+d_internal_midx_covers
+  Whether a pack is among those a multi-pack index covers: its index's name,
+pack-<name>.idx, among the index's names.
+*/
+static
+bool d_internal_midx_covers(
+    const struct dj_git_buffer* _names,
+    const struct dj_git_pack*   _pack
+)
+{
+    const char*       base = _pack->path;
+
+    // the path's last name, after either separator
+    for (const char* at = _pack->path; *at != '\0'; ++at)
+    {
+        if ( (*at == '/') ||
+             (*at == '\\') )
+        {
+            base = at + 1;
+        }
+    }
+
+    const size_t      whole = strlen(base);
+    const size_t      stem  = (whole > 5u) ? (whole - 5u) : 0u;  // no ".pack"
+
+    // each name the index holds
+    for (size_t at = 0u; at < _names->length; )
+    {
+        const char* const name   = &_names->text[at];
+        const size_t      length = strlen(name);
+
+        // pack-<name>.idx
+        if ( (stem > 0u) &&
+             (length == stem + 4u) &&
+             (memcmp(name, base, stem) == 0) &&
+             (strcmp(&name[stem], ".idx") == 0) )
+        {
+            return true;
+        }
+
+        at += length + 1u;
+    }
+
+    return false;
+}
+
+
+/*
 d_internal_auto_abbrev
   The length core.abbrev's auto gives, as git's find_unique_abbrev counts
 it: half the bits of how many objects the packs hold, rounded up, but no
-fewer than 7.
+fewer than 7. A store's multi-pack index counts for the packs it covers,
+each object once, and the packs it does not cover count as they are, as
+git 2.53 and later count them; git before 2.53 counted a covered pack
+again once it had opened it.
 */
 static
 size_t d_internal_auto_abbrev(
@@ -2719,11 +2974,30 @@ size_t d_internal_auto_abbrev(
             break;
         }
 
-        // each pack's count
+        struct dj_git_buffer covered;
+        uint64_t             named = 0u;
+
+        memset(&covered, 0, sizeof(covered));
+
+        const bool midx = d_internal_midx(_repo,
+                                          &_repo->stores[store],
+                                          &named,
+                                          &covered);
+
+        count += (midx) ? named : 0u;
+
+        // each pack's count, but those the index covers
         for (size_t pack = 0u; pack < _repo->stores[store].pack_count; ++pack)
         {
-            count += _repo->stores[store].packs[pack].count;
+            if ( (!midx) ||
+                 (!d_internal_midx_covers(&covered,
+                                          &_repo->stores[store].packs[pack])) )
+            {
+                count += _repo->stores[store].packs[pack].count;
+            }
         }
+
+        d_git_buffer_free(&covered);
     }
 
     unsigned bits = 0u;
