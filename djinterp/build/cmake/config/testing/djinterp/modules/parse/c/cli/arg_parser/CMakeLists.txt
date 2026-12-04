@@ -47,9 +47,12 @@
 # path:      /build/cmake/config/testing/djinterp/modules/parse/c/cli/arg_parser/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-#                                                            revised: 2026.11.23
+#                                                            revised: 2026.12.04
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
+
+# the module labels and test targets its suites take in the tree's build
+include("${CMAKE_CURRENT_LIST_DIR}/../../../parse_suite.cmake")
 
 # standing alone, this leaf is the project; added from another, it is not.
 # C++ is enabled when there is a compiler for it: without one the C suites
@@ -247,6 +250,7 @@ function(djinterp_arg_parser_cpp_test _target _level _key)
     djinterp_arg_parser_sanitize(${_target})
 
     add_test(NAME ${_target} COMMAND ${_target})
+    djinterp_parse_suite(${_target} ${_target})
     djinterp_arg_parser_expect(${_target} "${_key}")
 endfunction()
 
@@ -371,6 +375,7 @@ foreach(_level IN LISTS DJINTERP_ARG_PARSER_C_LEVELS)
     djinterp_arg_parser_sanitize(${_target})
 
     add_test(NAME ${_target} COMMAND ${_target})
+    djinterp_parse_suite(${_target} ${_target})
     djinterp_arg_parser_expect(${_target} "c${_level}")
 endforeach()
 
@@ -414,6 +419,7 @@ if(DJINTERP_ARG_PARSER_LINKER_WRAPS)
     djinterp_arg_parser_sanitize(${_target})
 
     add_test(NAME ${_target} COMMAND ${_target})
+    djinterp_parse_suite(${_target} ${_target})
     djinterp_arg_parser_expect(${_target} "c99-sweep")
 else()
     message(STATUS "djinterp arg_parser: the allocation sweep left out -- "

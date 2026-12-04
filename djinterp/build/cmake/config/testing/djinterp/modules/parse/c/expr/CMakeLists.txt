@@ -37,6 +37,9 @@
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
+# the module labels and test targets its suites take in the tree's build
+include("${CMAKE_CURRENT_LIST_DIR}/../../parse_suite.cmake")
+
 # standing alone, this leaf is the project; added from another, it is not
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     project(djinterp_parse_expr_tests LANGUAGES C)
@@ -152,6 +155,7 @@ foreach(_level IN LISTS DJINTERP_PARSE_EXPR_C_LEVELS)
     endif()
 
     add_test(NAME ${_target} COMMAND ${_target})
+    djinterp_parse_suite(${_target} ${_target})
 
     # join the framework's aggregates (djinterp_add_test_subtree), which build
     # the test targets registered below them; standing alone, nothing reads

@@ -31,9 +31,12 @@
 # path:      /build/cmake/config/testing/djinterp/modules/parse/cpp/expr/CMakeLists.txt
 # link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-#                                                            revised: 2026.11.23
+#                                                            revised: 2026.12.04
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
+
+# the module labels and test targets its suites take in the tree's build
+include("${CMAKE_CURRENT_LIST_DIR}/../../parse_suite.cmake")
 
 # standing alone, this leaf is the project; added from another, it is not
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
@@ -175,6 +178,7 @@ foreach(_rung IN LISTS DJINTERP_PARSE_EXPR_FACE_CXX_LEVELS)
     endif()
 
     add_test(NAME ${_target} COMMAND ${_target})
+    djinterp_parse_suite(${_target} ${_target})
 
     # join the framework's aggregates (djinterp_add_test_subtree), which build
     # the test targets registered below them; standing alone, nothing reads

@@ -44,6 +44,9 @@
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
+# the module labels and test targets its suites take in the tree's build
+include("${CMAKE_CURRENT_LIST_DIR}/../../parse_suite.cmake")
+
 # standing alone, this leaf is the project; added from another, it is not
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     project(djinterp_parse_stress_tests LANGUAGES C)
@@ -184,6 +187,7 @@ foreach(_level IN LISTS DJINTERP_PARSE_STRESS_C_LEVELS)
         "${CMAKE_CURRENT_LIST_DIR}/stress_tests_runner.c" ${_common})
     djinterp_parse_stress_target(${_target} ${_level})
     add_test(NAME ${_target} COMMAND ${_target})
+    djinterp_parse_suite(${_target} ${_target})
 endforeach()
 
 if(_first_level STREQUAL "")
@@ -197,6 +201,7 @@ add_executable(${_replay} "${_tests}/stress_fuzz.c" ${_common})
 djinterp_parse_stress_target(${_replay} ${_first_level})
 target_compile_definitions(${_replay} PRIVATE D_TESTS_PARSE_STRESS_REPLAY=1)
 add_test(NAME ${_replay} COMMAND ${_replay} ${_corpus})
+djinterp_parse_suite(${_replay} ${_replay})
 
 # the harness itself, where the compiler links libFuzzer
 if( (DJINTERP_PARSE_STRESS_FUZZER) AND
