@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_text.h"  // corresponding header
 // std
@@ -72,15 +72,26 @@ bool d_internal_room(
         return false;
     }
 
+    // more than a buffer could hold, with its terminator, fails it
+    if (_more > ((size_t)-1 - _buffer->length - 1u))
+    {
+        _buffer->failed = true;
+
+        return false;
+    }
+
+    const size_t needed = _buffer->length + _more + 1u;
+
     // the room grows by doubling
-    if ((_buffer->length + _more + 1u) > _buffer->capacity)
+    if (needed > _buffer->capacity)
     {
         size_t wanted = (_buffer->capacity > 0u) ? _buffer->capacity : 64u;
 
-        // doubled until the text and its terminator fit
-        while (wanted < (_buffer->length + _more + 1u))
+        // doubled until the text and its terminator fit; past half, the
+        // need is taken, so that it does not wrap
+        while (wanted < needed)
         {
-            wanted *= 2u;
+            wanted = (wanted > ((size_t)-1 / 2u)) ? needed : (wanted * 2u);
         }
 
         char* const grown = realloc(_buffer->text, wanted);
