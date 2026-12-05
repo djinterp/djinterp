@@ -1,120 +1,152 @@
 /*******************************************************************************
 * djinterp [cpp][memory]                                               arena.hpp
 *
-* C++ face of the monotonic bump arena.
-*   `DArena` DERIVES from dj_arena and adds no data members, so it IS one: it
-* may be passed to any C entry point, its layout is the C layout, and its size
-* is asserted equal below. What it adds is lifetime - construction initializes,
-* destruction releases - and the two ergonomics that a C caller has to write
-* by hand every time: a scope guard over mark/rewind, and typed allocation.
+* The C++ face of the monotonic bump arena (c/memory/arena.h). DArena derives
+* from struct dj_arena and adds no data member, so it is one: it may be passed
+* to any C entry point, its layout is the C layout, and its size is asserted
+* equal below. What it adds is lifetime, construction preparing the arena and
+* destruction releasing it, and the two conveniences a C caller writes by
+* hand each time: typed allocation, and DArenaScope, a guard over mark and
+* rewind.
+*   Nothing here reimplements the arena: every member forwards to arena.c.
+* An offset computed in this file would be a sign that the kernel lacks
+* something, not that the wrapper should grow a second implementation. So
+* the kernel's reuse of the regions a reset or a rewind keeps is this face's
+* too: a DArenaScope in a loop asks the source for nothing after the loop's
+* first pass.
 *
-*   NOTHING HERE REIMPLEMENTS THE ALGORITHM. Every member forwards to arena.c.
-* If a future edit finds itself computing an offset in this file, that is the
-* signal that the kernel is missing something, not that the wrapper should
-* grow a second implementation (AGENT_README.md section 10).
-*
-* THE SCOPE GUARD IS THE REASON TO PREFER THIS FACE:
+* HOW TO USE
+* ----------
+*   Make a DArena, allocate from it, and let a DArenaScope give back what a
+* piece of work allocated, on every path out of it:
 *
 *     void render_frame(DArena& _scratch)
 *     {
-*         DArenaScope guard(_scratch);      // mark
-*         auto* verts = _scratch.create_array<vertex>(count);
+*         DArenaScope guard(_scratch);          // a mark
+*         vertex*     verts = _scratch.create_array<vertex>(count);
 *         ...
-*     }                                     // rewind, on every path
+*     }                                         // the rewind
 *
-* The C form is the same two calls, and the difference is that the rewind
-* cannot be skipped by an early return or an exception.
+*   The C form is the same two calls; the guard's rewind cannot be skipped
+* by an early return or an exception.
 *
-* PORTABLE ACROSS:
-*   C++11, C++14, C++17, C++20, C++23, C++26
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time. A DArena's source,
+* first region and budget are its constructor's arguments.
+*
+* CONFIGURATION
+* -------------
+*   cfg_arena.h's knobs, through the kernel: D_CFG_ARENA_MARKS builds mark,
+* rewind and DArenaScope; D_CFG_ARENA_OWNS builds owns; D_CFG_ARENA_AS_SOURCE
+* builds as_source. Below C++11 this header is empty.
 *
 *
 * path:      /inc/djinterp/cpp/memory/arena.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    arena
-      -----
-      a. construction / move / destruction
-      b. allocate / allocate_array / create / create_array / duplicate
-      c. mark / rewind / reset / trim / release
-      d. queries
-II.   DArenaScope
-      -----------
-      a. RAII mark and rewind
+1.  THE ARENA
+    ---------
+    1.  DArena
+2.  THE SCOPE GUARD
+    ---------------
+    1.  DArenaScope
+3.  THE COST LAW
+    ------------
+    1.  Layout
 */
 
 #ifndef DJINTERP_MEMORY_ARENA_HPP
 #define DJINTERP_MEMORY_ARENA_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
-// 2's rule). The owner's ruling: compile at every level first; port down only
-// where something needs it.
-#include "../../env/env.h"  // D_ENV_LANG_*
+// the floor, for now: below C++11 this file is empty rather than an error
+// (round 2's rule); the owner's ruling is to compile at every level first,
+// and port down only where something needs it
+#include "../../env/env.h"  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <new>
-#include <utility>
+#include <new>          // placement new
+#include <type_traits>  // std::is_base_of, std::is_standard_layout
+#include <utility>      // std::forward
 // djinterp
-#include "../djinterp.hpp"
-#include "./mem_common.hpp"
-#include "./mem_source.hpp"
-#include "../../c/memory/arena.h"
+#include "../djinterp.hpp"         // framework root
+#include "./mem_common.hpp"        // DMemSize, DMemStatus, DMemBlock,
+                                   // DMemStats, size_of, align_of
+#include "./mem_source.hpp"        // DMemorySource
+#include "../../c/memory/arena.h"  // the kernel
 
 
 NS_DJINTERP
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                          I.   arena                                     ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 1.  THE ARENA
+//==============================================================================
 
+
+// 1.1    DArena
+//------------------------------------------------------------------------------
 // DArena
-//   class: a monotonic bump allocator. Derives from dj_arena and adds no
-// state; every operation forwards to the C kernel.
-//   NOT THREAD-SAFE, exactly as the kernel is not - the wrapper does not
-// silently add a lock, because a caller who needs one should be able to see
-// where it is.
+//   class: a monotonic bump allocator: a struct dj_arena with a lifetime.
+// Not thread-safe, as the kernel is not: the wrapper adds no lock, so that a
+// caller who needs one can see where it is.
 class DArena : public ::dj_arena
 {
 public:
-
+    // size_type
+    //   type: the arena's byte count, the kernel's dj_mem_size.
     using size_type = DMemSize;
 
-    // arena (default)
-    //   constructor: an arena over the configured default source. Obtains no
-    // memory - the first region is taken on the first allocation.
-    D_INLINE
+    /**
+     * @brief Makes an arena over the configured default source; obtains no
+     *        memory until the first allocation.
+     */
     DArena()
     {
-        ::d_arena_init(this, nullptr);
+        ::d_arena_init(this,
+                       D_NULLPTR);
     }
 
-    // arena (configured)
-    //   constructor: an arena differing from the defaults as the config says.
-    explicit D_INLINE
+    /**
+     * @brief Makes an arena that differs from the defaults as a
+     *        configuration says.
+     *
+     * @note A configuration the kernel refuses leaves an arena that
+     *       allocates nothing, which d_arena_is_valid reports.
+     *
+     * @param[in] _config  the configuration.
+     */
+    explicit
     DArena(
         const ::dj_arena_config& _config
     )
     {
-        ::d_arena_init(this, &_config);
+        ::d_arena_init(this,
+                       &_config);
     }
 
-    // arena (sourced)
-    //   constructor: an arena over a named source, with optional first-region
-    // size and total budget. The common case that would otherwise need a
-    // config struct at every call site.
-    explicit D_INLINE
+    /**
+     * @brief Makes an arena over a source, with a first region's size and a
+     *        budget: the common case, without a configuration at each call.
+     *
+     * @param[in] _source         the source regions come from.
+     * @param[in] _initial_bytes  the first region's payload; 0 for the
+     *                            configured default.
+     * @param[in] _max_bytes      the budget on every region's payload
+     *                            together; 0 for none.
+     */
+    explicit
     DArena(
         const ::dj_mem_source& _source,
         size_type              _initial_bytes = 0,
-        size_type              _max_bytes = 0
+        size_type              _max_bytes     = 0
     )
     {
         ::dj_arena_config config = ::d_arena_config_default();
@@ -123,86 +155,124 @@ public:
         config.initial_bytes = _initial_bytes;
         config.max_bytes     = _max_bytes;
 
-        ::d_arena_init(this, &config);
+        ::d_arena_init(this,
+                       &config);
     }
 
-    // arena (over a caller's buffer)
-    //   constructor: an arena over memory the caller owns, with NO upstream
-    // source at all. The buffer must outlive the arena; nothing here can
-    // check that, and nothing here will free it.
-    D_INLINE
+    /**
+     * @brief Makes an arena over memory the caller owns, with no source at
+     *        all.
+     *
+     * @note A buffer too small for a region leaves an arena that allocates
+     *       nothing, which d_arena_is_valid reports.
+     *
+     * @param[in] _buffer  the memory; it outlives the arena, which never
+     *                     frees it.
+     * @param[in] _bytes   its length.
+     */
     DArena(
         void*     _buffer,
         size_type _bytes
     )
     {
-        ::d_arena_init_buffer(this, _buffer, _bytes);
+        ::d_arena_init_buffer(this,
+                              _buffer,
+                              _bytes);
     }
 
-    // ~arena
-    //   destructor: returns every region to the source. Runs NO destructors
-    // on anything allocated from the arena - the kernel deals in raw
-    // storage, and so does this.
-    D_INLINE
+    /**
+     * @brief Gives every region back to the source.
+     *
+     * @note No destructor runs on anything allocated from the arena: the
+     *       kernel deals in storage, and so does this.
+     */
     ~DArena()
     {
         ::d_arena_release(this);
     }
 
-    DArena(
-        const DArena&
-    ) = delete;
-    DArena& operator=(
-        const DArena&
-    ) = delete;
+    // not copyable: two arenas would give the same regions back
+    D_DELETED_FN(DArena(const DArena& _other))
 
-    // arena (move)
-    //   constructor: takes over another arena's regions, leaving it empty but
-    // usable. A byte-wise steal, which is correct because the kernel struct
-    // holds no self-pointers - its regions point at each other, never back
-    // at the arena.
-    D_INLINE
+    D_DELETED_FN(DArena& operator=(const DArena& _other))
+
+    /**
+     * @brief Takes another arena's regions, leaving it empty and usable.
+     *
+     * @note A byte-wise steal, which is sound because the kernel's struct
+     *       holds no pointer to itself: its regions point at each other,
+     *       never back at the arena.
+     *
+     * @param[in,out] _other  the arena taken from.
+     * @pre no allocator draws from `_other` through as_source: that source
+     *      names `_other`, not this arena.
+     * @post `_other` holds no region; what it handed out is this arena's.
+     */
     DArena(
         DArena&& _other
-    ) noexcept
+    ) D_NOEXCEPT
     {
         static_cast< ::dj_arena& >(*this) = static_cast< ::dj_arena& >(_other);
-        ::d_arena_init(&_other, nullptr);
+
+        ::d_arena_init(&_other,
+                       D_NULLPTR);
     }
 
-    D_INLINE DArena&
-    operator=(
+    /**
+     * @brief Gives this arena's regions back, then takes another's.
+     *
+     * @param[in,out] _other  the arena taken from.
+     * @pre as for the move constructor.
+     * @post every pointer this arena handed out is invalid; `_other` holds no
+     *       region, and what it handed out is this arena's.
+     * @return this arena.
+     */
+    D_INLINE
+    DArena& operator=(
         DArena&& _other
-    ) noexcept
+    ) D_NOEXCEPT
     {
+        // a self-move changes nothing
         if (this != &_other)
         {
             ::d_arena_release(this);
+
             static_cast< ::dj_arena& >(*this) =
                 static_cast< ::dj_arena& >(_other);
-            ::d_arena_init(&_other, nullptr);
+
+            ::d_arena_init(&_other,
+                           D_NULLPTR);
         }
 
         return *this;
     }
 
-    // ---------------------------------------------------------------
-    //  allocation
-    // ---------------------------------------------------------------
-
-    // allocate
-    //   operation: obtains _bytes raw bytes at _align, or returns null.
+    /**
+     * @brief Allocates raw bytes.
+     *
+     * @param[in] _bytes  the size; 0 gives `D_NULLPTR`.
+     * @param[in] _align  the alignment, a power of two; 0 for the default.
+     * @return the bytes, or `D_NULLPTR` when the arena cannot serve them.
+     */
     D_INLINE
     void* allocate(
         size_type _bytes,
         size_type _align = 0
     )
     {
-        return ::d_arena_allocate(this, _bytes, _align);
+        return ::d_arena_allocate(this,
+                                  _bytes,
+                                  _align);
     }
 
-    // allocate_ex
-    //   operation: obtains bytes and reports why a failure failed.
+    /**
+     * @brief Allocates raw bytes, and says why when it cannot.
+     *
+     * @param[in]  _bytes  the size; not 0.
+     * @param[in]  _align  the alignment, a power of two; 0 for the default.
+     * @param[out] _out    the block, or the empty block on failure.
+     * @return the kernel's status: as d_arena_allocate_ex.
+     */
     D_INLINE
     DMemStatus allocate_ex(
         size_type  _bytes,
@@ -210,26 +280,35 @@ public:
         DMemBlock& _out
     )
     {
-        return ::d_arena_allocate_ex(this, _bytes, _align, &_out);
+        return ::d_arena_allocate_ex(this,
+                                     _bytes,
+                                     _align,
+                                     &_out);
     }
 
-    // allocate_object
-    //   operation: raw storage for one Type, correctly sized and aligned.
-    // NO CONSTRUCTOR RUNS - use create for that.
+    /**
+     * @brief Allocates storage for one Type, sized and aligned for it; no
+     *        constructor runs (create runs one).
+     *
+     * @return the storage, or `D_NULLPTR` when the arena cannot serve it.
+     */
     template<typename Type>
     D_INLINE
     Type* allocate_object()
     {
-        return static_cast<Type*>(
-            ::d_arena_allocate(this,
-                               size_of<Type>::value,
-                               align_of<Type>::value));
+        return static_cast<Type*>(::d_arena_allocate(this,
+                                                     size_of<Type>::value,
+                                                     align_of<Type>::value));
     }
 
-    // allocate_array
-    //   operation: raw storage for _count objects of Type. The product is
-    // guarded against overflow by the kernel, which is the reason to route
-    // through it rather than multiply here.
+    /**
+     * @brief Allocates storage for `_count` objects of Type; the product is
+     *        checked by the kernel, which is the reason to route through it.
+     *
+     * @param[in] _count  the objects.
+     * @return the storage, or `D_NULLPTR` when the product overflows or the
+     *         arena cannot serve it.
+     */
     template<typename Type>
     D_INLINE
     Type* allocate_array(
@@ -243,52 +322,62 @@ public:
                                      align_of<Type>::value));
     }
 
-    // create
-    //   operation: allocates and CONSTRUCTS one Type from _args.
-    //   THE OBJECT IS NEVER DESTROYED BY THE ARENA. An arena has no record of
-    // what it handed out, so it cannot run destructors, and reset simply
-    // forgets. Use it for types whose destruction is a no-op, or destroy them
-    // yourself before rewinding. This is the arena's central trade and the
-    // wrapper does not paper over it.
-    template<typename Type,
+    /**
+     * @brief Allocates and constructs one Type from `_args`.
+     *
+     * @warning The arena never destroys the object: it keeps no record of
+     *          what it handed out, and a reset forgets. Make here a type
+     *          whose destruction does nothing, or destroy it before the
+     *          rewind; that is the arena's central trade, and this does not
+     *          paper over it.
+     *
+     * @param[in] _args  the constructor's arguments.
+     * @return the object, or `D_NULLPTR` when the arena cannot serve it.
+     */
+    template<typename    Type,
              typename... Args>
     D_INLINE
     Type* create(
         Args&&... _args
     )
     {
-        void* storage = ::d_arena_allocate(this,
-                                           size_of<Type>::value,
-                                           align_of<Type>::value);
+        void* const storage = ::d_arena_allocate(this,
+                                                 size_of<Type>::value,
+                                                 align_of<Type>::value);
 
+        // nothing to construct in
         if (!storage)
         {
-            return nullptr;
+            return D_NULLPTR;
         }
 
         return new (storage) Type(std::forward<Args>(_args)...);
     }
 
-    // create_array
-    //   operation: allocates and default-constructs _count objects of Type.
-    // Subject to the same no-destruction caveat as create.
+    /**
+     * @brief Allocates `_count` objects of Type and value-initializes each.
+     *
+     * @warning As create: the arena never destroys them.
+     *
+     * @param[in] _count  the objects.
+     * @return the array, or `D_NULLPTR` when the arena cannot serve it.
+     */
     template<typename Type>
     D_INLINE
     Type* create_array(
         size_type _count
     )
     {
-        Type*    array;
-        size_type index;
+        Type* const array = allocate_array<Type>(_count);
 
-        array = allocate_array<Type>(_count);
-
+        // nothing to construct in
         if (!array)
         {
-            return nullptr;
+            return D_NULLPTR;
         }
 
-        for (index = 0; index < _count; ++index)
+        // each object in turn
+        for (size_type index = 0; index < _count; ++index)
         {
             new (static_cast<void*>(array + index)) Type();
         }
@@ -296,8 +385,14 @@ public:
         return array;
     }
 
-    // duplicate
-    //   operation: copies a byte range into the arena.
+    /**
+     * @brief Copies a range of bytes into the arena.
+     *
+     * @param[in] _source  the bytes; `D_NULLPTR` gives `D_NULLPTR`.
+     * @param[in] _bytes   how many; 0 gives `D_NULLPTR`.
+     * @param[in] _align   the alignment, a power of two; 0 for the default.
+     * @return the copy, or `D_NULLPTR` when the arena cannot serve it.
+     */
     D_INLINE
     void* duplicate(
         const void* _source,
@@ -305,26 +400,35 @@ public:
         size_type   _align = 0
     )
     {
-        return ::d_arena_duplicate(this, _source, _bytes, _align);
+        return ::d_arena_duplicate(this,
+                                   _source,
+                                   _bytes,
+                                   _align);
     }
 
-    // duplicate_string
-    //   operation: copies a null-terminated string into the arena,
-    // terminator included.
+    /**
+     * @brief Copies a null-terminated string into the arena, terminator and
+     *        all.
+     *
+     * @param[in] _text  the string; `D_NULLPTR` gives `D_NULLPTR`.
+     * @return the copy, or `D_NULLPTR` when the arena cannot serve it.
+     */
     D_INLINE
     char* duplicate_string(
         const char* _text
     )
     {
-        return ::d_arena_duplicate_string(this, _text);
+        return ::d_arena_duplicate_string(this,
+                                          _text);
     }
 
-    // ---------------------------------------------------------------
-    //  bulk reclamation
-    // ---------------------------------------------------------------
-
-    // reset
-    //   operation: reclaims every byte, keeping the regions for reuse.
+    /**
+     * @brief Takes back every byte and keeps the regions, which serve the
+     *        allocations that follow before the source is asked again.
+     *
+     * @post every pointer the arena handed out, and every mark taken from
+     *       it, is invalid.
+     */
     D_INLINE
     void reset()
     {
@@ -333,9 +437,12 @@ public:
         return;
     }
 
-    // trim
-    //   operation: releases every region after the first, then rewinds. The
-    // middle ground for an arena that spiked once and will not again.
+    /**
+     * @brief Gives every region but the first back to the source, then
+     *        resets: for an arena that spiked once and will not again.
+     *
+     * @post as reset; the arena holds one region at most.
+     */
     D_INLINE
     void trim()
     {
@@ -344,8 +451,11 @@ public:
         return;
     }
 
-    // release
-    //   operation: returns every region to the source.
+    /**
+     * @brief Gives every region back to the source.
+     *
+     * @post as reset; the arena holds no region.
+     */
     D_INLINE
     void release()
     {
@@ -355,34 +465,78 @@ public:
     }
 
 #if (D_INTERNAL_ARENA_MARKS == 1)
-    // mark
-    //   query: the arena's current position, for a later rewind.
+    /**
+     * @brief The arena's position, to rewind to later.
+     *
+     * @return the mark.
+     */
     D_INLINE
     ::dj_arena_mark mark() const
     {
         return ::d_arena_mark_get(this);
     }
 
-    // rewind
-    //   operation: restores a previously marked position.
+    /**
+     * @brief Returns the arena to a mark; the regions filled since are kept,
+     *        empty, for the allocations that follow.
+     *
+     * @param[in] _mark  a mark taken from this arena since its last reset,
+     *                   and not invalidated by a rewind to an earlier mark.
+     * @post every pointer allocated since the mark, and every mark taken
+     *       since it, is invalid.
+     * @return the kernel's status: as d_arena_rewind.
+     */
     D_INLINE
     DMemStatus rewind(
         ::dj_arena_mark _mark
     )
     {
-        return ::d_arena_rewind(this, _mark);
+        return ::d_arena_rewind(this,
+                                _mark);
     }
-#endif
+#endif  // D_INTERNAL_ARENA_MARKS
 
-    // ---------------------------------------------------------------
-    //  queries
-    // ---------------------------------------------------------------
+    /**
+     * @brief The bytes handed out, guard bands and padding included.
+     *
+     * @return the bytes.
+     */
+    D_INLINE
+    size_type used() const
+    {
+        return ::d_arena_used(this);
+    }
 
-    // used / capacity / remaining / region_count
-    //   query: the arena's population, forwarded to the kernel.
-    D_INLINE size_type used()         const { return ::d_arena_used(this); }
-    D_INLINE size_type capacity()     const { return ::d_arena_capacity(this); }
-    D_INLINE size_type remaining()    const { return ::d_arena_remaining(this); }
+    /**
+     * @brief The payload bytes of every region held, the kept ones included.
+     *
+     * @return the bytes.
+     */
+    D_INLINE
+    size_type capacity() const
+    {
+        return ::d_arena_capacity(this);
+    }
+
+    /**
+     * @brief The largest request served without asking the source for more:
+     *        the larger of the bytes left in the cursor's region and the
+     *        largest region kept ahead of it.
+     *
+     * @return the bytes, an upper bound: padding and guard bands are not
+     *         deducted.
+     */
+    D_INLINE
+    size_type remaining() const
+    {
+        return ::d_arena_remaining(this);
+    }
+
+    /**
+     * @brief The regions held, the kept ones included.
+     *
+     * @return the count.
+     */
     D_INLINE
     size_type region_count() const
     {
@@ -390,63 +544,80 @@ public:
     }
 
 #if (D_INTERNAL_ARENA_OWNS == 1)
-    // owns
-    //   query: whether a pointer came from this arena. O(regions) - a
-    // diagnostic, not something a hot path should call.
+    /**
+     * @brief Whether a pointer lies in memory this arena hands out: a walk
+     *        of the regions, a diagnostic and not a hot-path call.
+     *
+     * @param[in] _ptr  the pointer.
+     * @return `true` when it lies in a region's payload.
+     */
     D_INLINE
     bool owns(
         const void* _ptr
     ) const
     {
-        return ::d_arena_owns(this, _ptr);
+        return ::d_arena_owns(this,
+                              _ptr);
     }
-#endif
+#endif  // D_INTERNAL_ARENA_OWNS
 
-    // stats
-    //   query: the accounting block, or a zeroed one where accounting is not
-    // compiled.
+    /**
+     * @brief The accounting, or a zeroed block where the build keeps none.
+     *
+     * @return the copy.
+     */
     D_INLINE
     DMemStats stats() const
     {
-        DMemStats out;
+        DMemStats out = DMemStats();
 
-        ::d_arena_stats(this, &out);
+        ::d_arena_stats(this,
+                        &out);
 
         return out;
     }
 
 #if (D_INTERNAL_ARENA_AS_SOURCE == 1)
-    // as_source
-    //   query: this arena presented AS a byte source, so a pool or another
-    // arena can draw its blocks from it. The composition point.
+    /**
+     * @brief This arena presented as a byte source, for a pool or another
+     *        arena to draw its blocks from.
+     *
+     * @pre this arena outlives every allocator that draws from it, and is
+     *      not moved while one does.
+     * @return the source.
+     */
     D_INLINE
     DMemorySource as_source()
     {
         return DMemorySource(::d_arena_as_source(this));
     }
-#endif
+#endif  // D_INTERNAL_ARENA_AS_SOURCE
 };
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                       II.   DArenaScope                                 ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 2.  THE SCOPE GUARD
+//==============================================================================
+
 
 #if (D_INTERNAL_ARENA_MARKS == 1)
 
+// 2.1    DArenaScope
+//------------------------------------------------------------------------------
 // DArenaScope
-//   class: takes a mark on construction and rewinds to it on destruction, so
-// an arena becomes a stack allocator whose unwinding cannot be skipped by an
-// early return, a break, or an exception.
-//   Scopes NEST, because marks do: the inner one rewinds to where the outer
-// one already was, and neither knows about the other.
+//   class: takes a mark when made and rewinds to it when destroyed, so that an
+// arena is a stack whose unwinding no early return, break or exception can
+// skip. Scopes nest, as marks do. A scope in a loop gives back each pass's
+// bytes, and the regions they filled serve the next pass.
 class DArenaScope
 {
 public:
-
-    // DArenaScope (parameterized)
-    //   constructor: marks _arena's current position.
-    explicit D_INLINE
+    /**
+     * @brief Marks an arena's position.
+     *
+     * @param[in,out] _arena  the arena; it outlives the scope.
+     */
+    explicit
     DArenaScope(
         DArena& _arena
     )
@@ -454,53 +625,57 @@ public:
           m_mark(_arena.mark())
     {}
 
-    // ~DArenaScope
-    //   destructor: rewinds to the marked position, unless released.
-    //   RUNS NO DESTRUCTORS on anything allocated inside the scope, for the
-    // same reason DArena::create does not: the arena has no record of what it
-    // handed out. A scope over non-trivially-destructible objects is a
-    // deliberate choice, not an oversight the guard will cover for.
-    D_INLINE
+    /**
+     * @brief Rewinds to the mark, unless dismissed.
+     *
+     * @note No destructor runs on anything allocated inside the scope, for
+     *       the reason DArena::create gives. A rewind the kernel refuses, a
+     *       foreign mark where marks are validated, changes nothing, and a
+     *       destructor has no one to tell.
+     */
     ~DArenaScope()
     {
+        // a dismissed scope keeps what it allocated
         if (m_arena)
         {
-            m_arena->rewind(m_mark);
+            (void)m_arena->rewind(m_mark);
         }
     }
 
-    DArenaScope(
-        const DArenaScope&
-    ) = delete;
-    DArenaScope& operator=(
-        const DArenaScope&
-    ) = delete;
+    // not copyable: two guards would rewind the one mark
+    D_DELETED_FN(DArenaScope(const DArenaScope& _other))
 
-    // dismiss
-    //   operation: abandons the rewind, so everything allocated in the scope
-    // survives it. For the case where a scope turns out to have produced the
-    // result rather than scratch.
+    D_DELETED_FN(DArenaScope& operator=(const DArenaScope& _other))
+
+    /**
+     * @brief Abandons the rewind, so what the scope allocated outlives it:
+     *        for a scope that produced the result rather than scratch.
+     */
     D_INLINE
     void dismiss()
     {
-        m_arena = nullptr;
+        m_arena = D_NULLPTR;
 
         return;
     }
 
 private:
-
-    DArena*         m_arena;
-    ::dj_arena_mark m_mark;
+    DArena*         m_arena;  // the arena; null once dismissed
+    ::dj_arena_mark m_mark;   // the position to rewind to
 };
 
 #endif  // D_INTERNAL_ARENA_MARKS
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                      III.   THE COST LAW                                ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 3.  THE COST LAW
+//==============================================================================
 
+
+// 3.1    Layout
+//------------------------------------------------------------------------------
+//   The face adds nothing to the kernel's struct and is laid out as it is, so
+// a DArena is a dj_arena wherever the C API takes one.
 D_STATIC_ASSERT(sizeof(DArena) == sizeof(::dj_arena),
                 "arena must add nothing to dj_arena");
 
@@ -514,6 +689,6 @@ D_STATIC_ASSERT(std::is_standard_layout< ::dj_arena>::value,
 
 NS_END  // djinterp
 
-#endif  // floor, for now
+#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 #endif  // DJINTERP_MEMORY_ARENA_HPP

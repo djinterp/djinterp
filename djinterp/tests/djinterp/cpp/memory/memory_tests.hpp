@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/memory/memory_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -177,6 +177,12 @@ tests_memory_arena_scope();
 bool
 tests_memory_arena_lifetime();
 
+bool
+tests_memory_arena_reuse();
+
+bool
+tests_memory_arena_refused();
+
 
 // 2.4    The pool
 //------------------------------------------------------------------------------
@@ -317,7 +323,15 @@ static const struct dj_test_case_spec memory_tests_arena_rows[] =
       &tests_memory_arena_scope },
     { "tests_memory_arena_lifetime",
       "a move takes the regions and leaves the source empty",
-      &tests_memory_arena_lifetime }
+      &tests_memory_arena_lifetime },
+    { "tests_memory_arena_reuse",
+      "the regions a scope or a reset gives back serve the next pass, "
+      "with nothing asked of the source",
+      &tests_memory_arena_reuse },
+    { "tests_memory_arena_refused",
+      "a refused configuration makes an arena that allocates nothing and "
+      "destroys safely",
+      &tests_memory_arena_refused }
 };
 
 // memory_tests_pool_rows

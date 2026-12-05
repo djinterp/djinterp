@@ -1,38 +1,47 @@
 /*******************************************************************************
 * djinterp [cpp][container]                                 arena_tests_tree.cpp
 *
-*   tree/arena_tree.hpp: root tracking, the allocate-and-link helpers, single
-* and subtree removal (on a parented and an unparented policy), clear, swap and
-* equality, and the four aliases.
+* tree/arena_tree.hpp: root tracking, the allocate-and-link helpers, single
+* and subtree removal (on a parented and an unparented policy), clear, swap,
+* equality and equivalence, and the four aliases.
 *
 *
 * path:      /tests/djinterp/cpp/container/arena/arena_tests_tree.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.11.16
+*                                                            revised: 2026.12.05
 *******************************************************************************/
+#include "./arena_tests.hpp"  // corresponding header
+
 // std
 #include <type_traits>  // std::is_same
 #include <vector>       // std::vector
 // djinterp
-#include "arena_tests.hpp"  // D_AN_CHECK, fixtures, the declarations
-#include <djinterp/cpp/container/arena/tree/arena_tree.hpp>  // the header under test
+#include <djinterp/cpp/container/arena/tree/arena_tree.hpp>  // under test
 
 
 NS_DJINTERP
 NS_TESTING
 
-// an_kids
-//   helper: the children of _parent, in order.
+/**
+ * @brief The children of a node, in order.
+ *
+ * @param[in] _tree    the tree.
+ * @param[in] _parent  the node.
+ * @return the children's ids.
+ */
 template<typename Tree>
-static std::vector<node_id> an_kids(
-    const Tree& _t,
-    node_id     _parent
+static
+std::vector<DNodeId>
+an_kids(
+    const Tree& _tree,
+    DNodeId     _parent
 )
 {
-    std::vector<node_id> out;
+    std::vector<DNodeId> out;
 
-    _t.collect_children(_parent, out);
+    _tree.collect_children(_parent,
+                           out);
 
     return out;
 }
@@ -46,30 +55,39 @@ tests_arena_tree_root
   - create_root with a stable id keeps that id
   - set_root moves the root to another node
 */
-bool tests_arena_tree_root()
+bool
+tests_arena_tree_root()
 {
     DArenaNaryTree<int> t;
-    DArenaNaryTree<int> u;
 
     D_AN_CHECK(!t.has_root());
     D_AN_CHECK(t.root() == null_node);
 
-    node_id r = t.create_root(5);
+    const DNodeId r = t.create_root(5);
+
     D_AN_CHECK(t.has_root());
-    D_AN_CHECK(t.root() == r);
+    D_AN_CHECK(t.root()  == r);
     D_AN_CHECK(t.is_root(r));
     D_AN_CHECK(t.data(r) == 5);
-    D_AN_CHECK(t.size() == 1);
+    D_AN_CHECK(t.size()  == 1);
 
-    node_id c = t.add_child(r, 6);
+    const DNodeId c = t.add_child(r,
+                                  6);
+
     D_AN_CHECK(!t.is_root(c));
+
     t.set_root(c);
+
     D_AN_CHECK(t.root() == c);
     D_AN_CHECK(t.is_root(c));
     D_AN_CHECK(!t.is_root(r));
 
-    node_id s = u.create_root(77, 3);
-    D_AN_CHECK(u.stable_id(s) == 77);
+    DArenaNaryTree<int> u;
+
+    const DNodeId s = u.create_root(77,
+                                    3);
+
+    D_AN_CHECK(u.stable_id(s)     == 77);
     D_AN_CHECK(u.next_stable_id() == 78);
 
     return true;
@@ -84,22 +102,31 @@ tests_arena_tree_add
   - each new node's parent is the right one
   - add_child with a stable id keeps the id
 */
-bool tests_arena_tree_add()
+bool
+tests_arena_tree_add()
 {
     DArenaNaryTree<int> t;
-    node_id r = t.create_root(0);
-    node_id a = t.add_child(r, 1);
-    node_id b = t.add_child(r, 2);
-    node_id f = t.add_child_first(r, 3);
-    node_id s = t.add_sibling_after(a, 4);
-    node_id k = t.add_child(r, 50, 5);
 
-    D_AN_CHECK(an_kids(t, r) == std::vector<node_id>({ f, a, s, b, k }));
-    D_AN_CHECK(t[s].parent() == r);
-    D_AN_CHECK(t[f].parent() == r);
-    D_AN_CHECK(t.data(s) == 4);
+    const DNodeId r = t.create_root(0);
+    const DNodeId a = t.add_child(r,
+                                  1);
+    const DNodeId b = t.add_child(r,
+                                  2);
+    const DNodeId f = t.add_child_first(r,
+                                        3);
+    const DNodeId s = t.add_sibling_after(a,
+                                          4);
+    const DNodeId k = t.add_child(r,
+                                  50,
+                                  5);
+
+    D_AN_CHECK(an_kids(t,
+                       r) == std::vector<DNodeId>({ f, a, s, b, k }));
+    D_AN_CHECK(t[s].parent()  == r);
+    D_AN_CHECK(t[f].parent()  == r);
+    D_AN_CHECK(t.data(s)      == 4);
     D_AN_CHECK(t.stable_id(k) == 50);
-    D_AN_CHECK(t.size() == 6);
+    D_AN_CHECK(t.size()       == 6);
 
     return true;
 }
@@ -114,35 +141,48 @@ tests_arena_tree_remove
   - when the freed slot is reused, the orphans are still roots
   - removing the root clears it
 */
-bool tests_arena_tree_remove()
+bool
+tests_arena_tree_remove()
 {
     DArenaNaryTree<int> t;
-    node_id r  = t.create_root(0);
-    node_id a  = t.add_child(r, 1);
-    node_id b  = t.add_child(r, 2);
-    node_id c1 = t.add_child(a, 3);
-    node_id c2 = t.add_child(a, 4);
+
+    const DNodeId r  = t.create_root(0);
+    const DNodeId a  = t.add_child(r,
+                                   1);
+    const DNodeId b  = t.add_child(r,
+                                   2);
+    const DNodeId c1 = t.add_child(a,
+                                   3);
+    const DNodeId c2 = t.add_child(a,
+                                   4);
 
     t.remove(b);
+
     D_AN_CHECK(!t.valid(b));
-    D_AN_CHECK(an_kids(t, r) == std::vector<node_id>({ a }));
+    D_AN_CHECK(an_kids(t,
+                       r) == std::vector<DNodeId>({ a }));
 
     t.remove(a);
+
     D_AN_CHECK(!t.valid(a));
     D_AN_CHECK(t.valid(c1));
     D_AN_CHECK(t.valid(c2));
     D_AN_CHECK(t[c1].parent()       == null_node);
     D_AN_CHECK(t[c1].next_sibling() == null_node);
     D_AN_CHECK(t[c2].prev_sibling() == null_node);
-    D_AN_CHECK(t.depth(c2) == 0);
-    D_AN_CHECK(t.child_count(r) == 0);
-    D_AN_CHECK(t.size() == 3);
+    D_AN_CHECK(t.depth(c2)          == 0);
+    D_AN_CHECK(t.child_count(r)     == 0);
+    D_AN_CHECK(t.size()             == 3);
 
-    t.add_child(r, 9);                  // reuses a freed slot
+    // a new child reuses a freed slot
+    t.add_child(r,
+                9);
+
     D_AN_CHECK(t.depth(c1) == 0);
     D_AN_CHECK(t.depth(c2) == 0);
 
     t.remove(r);
+
     D_AN_CHECK(!t.has_root());
 
     return true;
@@ -159,35 +199,57 @@ tests_arena_tree_remove_subtree
     neighbours
   - removing null_node does nothing
 */
-bool tests_arena_tree_remove_subtree()
+bool
+tests_arena_tree_remove_subtree()
 {
     DArenaNaryTree<int> t;
-    node_id r = t.create_root(0);
-    node_id a = t.add_child(r, 1);
-    node_id b = t.add_child(r, 2);
-    node_id c = t.add_child(r, 3);
 
-    t.add_child(t.add_child(b, 4), 5);
+    const DNodeId r = t.create_root(0);
+    const DNodeId a = t.add_child(r,
+                                  1);
+    const DNodeId b = t.add_child(r,
+                                  2);
+    const DNodeId c = t.add_child(r,
+                                  3);
+
+    // two levels below b
+    const DNodeId below = t.add_child(b,
+                                      4);
+
+    t.add_child(below,
+                5);
     t.remove_subtree(b);
+
     D_AN_CHECK(t.size() == 3);
-    D_AN_CHECK(an_kids(t, r) == std::vector<node_id>({ a, c }));
+    D_AN_CHECK(an_kids(t,
+                       r) == std::vector<DNodeId>({ a, c }));
 
     t.remove_subtree(null_node);
+
     D_AN_CHECK(t.size() == 3);
 
     t.remove_subtree(r);
+
     D_AN_CHECK(t.empty());
     D_AN_CHECK(!t.has_root());
 
     DArenaLcrsTree<int> l;
-    node_id lr = l.create_root(0);
-    node_id la = l.add_child(lr, 1);
-    node_id lb = l.add_child(lr, 2);
-    node_id lc = l.add_child(lr, 3);
-    l.add_child(lb, 4);
+
+    const DNodeId lr = l.create_root(0);
+    const DNodeId la = l.add_child(lr,
+                                   1);
+    const DNodeId lb = l.add_child(lr,
+                                   2);
+    const DNodeId lc = l.add_child(lr,
+                                   3);
+
+    l.add_child(lb,
+                4);
     l.remove_subtree(lb);
+
     D_AN_CHECK(l.size() == 3);
-    D_AN_CHECK(an_kids(l, lr) == std::vector<node_id>({ la, lc }));
+    D_AN_CHECK(an_kids(l,
+                       lr) == std::vector<DNodeId>({ la, lc }));
 
     return true;
 }
@@ -201,30 +263,42 @@ tests_arena_tree_clear_swap_equality
   - two trees built the same way are equal; moving one's root makes them
     unequal
 */
-bool tests_arena_tree_clear_swap_equality()
+bool
+tests_arena_tree_clear_swap_equality()
 {
     DArenaNaryTree<int> t;
+
+    const DNodeId r = t.create_root(1);
+
+    t.add_child(r,
+                2);
+
     DArenaNaryTree<int> u;
 
-    node_id r = t.create_root(1);
-    t.add_child(r, 2);
     u.create_root(1);
-    u.add_child(u.root(), 2);
+    u.add_child(u.root(),
+                2);
+
     D_AN_CHECK(t == u);
     D_AN_CHECK(!(t != u));
 
     t.set_root(1);
+
     D_AN_CHECK(t != u);
+
     t.set_root(r);
 
     DArenaNaryTree<int> v;
+
     v.swap(t);
+
     D_AN_CHECK(!t.has_root());
     D_AN_CHECK(t.empty());
     D_AN_CHECK(v.root() == r);
     D_AN_CHECK(v.size() == 2);
 
     v.clear();
+
     D_AN_CHECK(!v.has_root());
     D_AN_CHECK(v.empty());
 
@@ -235,14 +309,13 @@ bool tests_arena_tree_clear_swap_equality()
 tests_arena_tree_aliases
   the four aliases name the four policies
   Tests the following:
-  - arena_nary_tree is full n-ary, arena_lcrs_tree LCRS, arena_parented_tree
-    parented LCRS, and arena_binary_tree parented binary
-  - each is an arena_tree of its payload, and a binary tree can hold a root
+  - DArenaNaryTree is full n-ary, DArenaLcrsTree LCRS, DArenaParentedTree
+    parented LCRS, and DArenaBinaryTree parented binary
+  - each is a DArenaTree of its payload, and a binary tree can hold a root
 */
-bool tests_arena_tree_aliases()
+bool
+tests_arena_tree_aliases()
 {
-    DArenaBinaryTree<int> b;
-
     D_AN_CHECK(std::is_same<DArenaNaryTree<int>::link_policy,
                             DFullNaryLinkPolicy>::value);
     D_AN_CHECK(std::is_same<DArenaLcrsTree<int>::link_policy,
@@ -253,9 +326,13 @@ bool tests_arena_tree_aliases()
                             DParentedBinaryLinkPolicy>::value);
     D_AN_CHECK(std::is_same<DArenaLcrsTree<char>,
                             DArenaTree<char, DLcrsLinkPolicy>>::value);
-    D_AN_CHECK(std::is_same<DArenaNaryTree<int>::payload_type, int>::value);
+    D_AN_CHECK(std::is_same<DArenaNaryTree<int>::payload_type,
+                            int>::value);
 
-    node_id r = b.create_root(7);
+    DArenaBinaryTree<int> b;
+
+    const DNodeId r = b.create_root(7);
+
     D_AN_CHECK(b.is_root(r));
     D_AN_CHECK(b.data(r) == 7);
 
@@ -271,38 +348,55 @@ tests_arena_tree_equivalence
   - the same forest rooted at another of its trees is not, though the two
     arenas are
 */
-bool tests_arena_tree_equivalence()
+bool
+tests_arena_tree_equivalence()
 {
-    using tree_type  = DArenaTree<an_payload>;
-    using arena_type = DNodeArena<an_payload, tree_type::link_policy>;
+    using tree_type  = DArenaTree<DAnPayload>;
+    using arena_type = DNodeArena<DAnPayload, tree_type::link_policy>;
 
-    tree_type none_a;
-    tree_type none_b;
-    D_AN_CHECK(equivalent(none_a, none_b));
+    const tree_type none_a;
+    const tree_type none_b;
+
+    D_AN_CHECK(equivalent(none_a,
+                          none_b));
 
     // t: root 1 -> {2}, and a second tree 5
     tree_type t;
-    const node_id t_root = t.create_root(an_payload{ 1 });
-    t.add_child(t_root, an_payload{ 2 });
-    t.allocate(an_payload{ 5 });
+
+    const DNodeId t_root = t.create_root(DAnPayload{ 1 });
+
+    t.add_child(t_root,
+                DAnPayload{ 2 });
+    t.allocate(DAnPayload{ 5 });
 
     // u: the same, allocated in another order
     tree_type u;
-    u.allocate(an_payload{ 5 });
-    const node_id u_root = u.create_root(an_payload{ 1 });
-    u.add_child(u_root, an_payload{ 2 });
+
+    u.allocate(DAnPayload{ 5 });
+
+    const DNodeId u_root = u.create_root(DAnPayload{ 1 });
+
+    u.add_child(u_root,
+                DAnPayload{ 2 });
 
     D_AN_CHECK(t != u);
-    D_AN_CHECK(equivalent(t, u));
-    D_AN_CHECK(!equivalent(t, none_a));
+    D_AN_CHECK(equivalent(t,
+                          u));
+    D_AN_CHECK(!equivalent(t,
+                           none_a));
 
     // v: the same forest, rooted at 5
     tree_type v;
-    v.create_root(an_payload{ 5 });
-    const node_id other = v.allocate(an_payload{ 1 });
-    v.append_child(other, v.allocate(an_payload{ 2 }));
 
-    D_AN_CHECK(!equivalent(t, v));
+    v.create_root(DAnPayload{ 5 });
+
+    const DNodeId other = v.allocate(DAnPayload{ 1 });
+
+    v.append_child(other,
+                   v.allocate(DAnPayload{ 2 }));
+
+    D_AN_CHECK(!equivalent(t,
+                           v));
     D_AN_CHECK(equivalent(static_cast<const arena_type&>(t),
                           static_cast<const arena_type&>(v)));
 

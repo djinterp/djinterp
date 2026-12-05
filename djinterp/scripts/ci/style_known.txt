@@ -184,11 +184,9 @@ inc/djinterp/c/functional/semigroup.h	H	1
 inc/djinterp/c/functional/sequence.h	H	1
 inc/djinterp/c/functional/transducer.h	H	1
 inc/djinterp/c/log/log.h	H	1
-inc/djinterp/c/memory/arena.h	H	1
 inc/djinterp/c/memory/dmemory.h	H	1
 inc/djinterp/c/memory/dmemory.h	R	1
 inc/djinterp/c/memory/mem_common.h	H	1
-inc/djinterp/c/memory/mem_common.h	V	2
 inc/djinterp/c/memory/mem_source.h	H	1
 inc/djinterp/c/memory/memory.h	H	1
 inc/djinterp/c/memory/pool.h	H	1
@@ -443,7 +441,6 @@ inc/djinterp/config/c/filesys/cfg_file_stat.h	H	1
 inc/djinterp/config/c/filesys/cfg_file_sync.h	H	1
 inc/djinterp/config/c/filesys/cfg_file_temp.h	H	1
 inc/djinterp/config/c/log/cfg_log.h	H	1
-inc/djinterp/config/c/memory/cfg_arena.h	H	1
 inc/djinterp/config/c/memory/cfg_mem_common.h	H	1
 inc/djinterp/config/c/memory/cfg_mem_source.h	H	1
 inc/djinterp/config/c/memory/cfg_pool.h	H	1
@@ -537,12 +534,6 @@ inc/djinterp/cpp/binary/encode.hpp	H	1
 inc/djinterp/cpp/binary/encode.hpp	R	1
 inc/djinterp/cpp/binary/encode_options.hpp	H	1
 inc/djinterp/cpp/binary/encode_options.hpp	R	1
-inc/djinterp/cpp/container/arena/arena.hpp	H	1
-inc/djinterp/cpp/container/arena/arena_concepts.hpp	H	1
-inc/djinterp/cpp/container/arena/arena_traits.hpp	H	1
-inc/djinterp/cpp/container/arena/tree/arena_tree.hpp	H	1
-inc/djinterp/cpp/container/arena/tree/arena_tree_concepts.hpp	H	1
-inc/djinterp/cpp/container/arena/tree/arena_tree_traits.hpp	H	1
 inc/djinterp/cpp/container/array/array.hpp	H	1
 inc/djinterp/cpp/container/array/array_concepts.hpp	H	1
 inc/djinterp/cpp/container/array/array_iterator.hpp	H	1
@@ -818,7 +809,6 @@ inc/djinterp/cpp/functional/structural_traits.hpp	H	1
 inc/djinterp/cpp/functional/transducer.hpp	H	1
 inc/djinterp/cpp/functional/traversable.hpp	H	1
 inc/djinterp/cpp/functional/view.hpp	H	1
-inc/djinterp/cpp/memory/arena.hpp	H	1
 inc/djinterp/cpp/memory/mem_common.hpp	H	1
 inc/djinterp/cpp/memory/mem_source.hpp	H	1
 inc/djinterp/cpp/memory/memory.hpp	H	1

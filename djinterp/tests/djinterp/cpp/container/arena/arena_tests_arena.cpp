@@ -1,66 +1,93 @@
 /*******************************************************************************
 * djinterp [cpp][container]                                arena_tests_arena.cpp
 *
-*   arena.hpp section VI: the arena container's construction, allocation and
-* free list, topology (append, prepend, insert, detach with and without a
-* parent link, move), collection, depth, traversal, identity, clear, swap and
-* equality.
+* arena.hpp's section 4: DNodeArena's construction, allocation and free list,
+* its topology (append, prepend, insert, detach with and without a parent
+* link, move), collection, depth, traversal, identity, clear, swap, equality
+* and equivalence.
 *
 *
 * path:      /tests/djinterp/cpp/container/arena/arena_tests_arena.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.11.16
+*                                                            revised: 2026.12.05
 *******************************************************************************/
+#include "./arena_tests.hpp"  // corresponding header
+
 // std
-#include <utility>  // std::pair
-#include <vector>   // std::vector
+#include <cstddef>           // std::size_t
+#include <initializer_list>  // std::initializer_list
+#include <utility>           // std::pair
+#include <vector>            // std::vector
 // djinterp
-#include "arena_tests.hpp"  // D_AN_CHECK, fixtures, the declarations
-#include <djinterp/cpp/container/arena/arena.hpp>  // the header under test
+#include <djinterp/cpp/container/arena/arena.hpp>  // under test
 
 
 NS_DJINTERP
 NS_TESTING
 
-// an_children
-//   helper: the children of _parent, in order.
+/**
+ * @brief The children of a node, in order.
+ *
+ * @param[in] _arena   the arena.
+ * @param[in] _parent  the node.
+ * @return the children's ids.
+ */
 template<typename Arena>
-static std::vector<node_id> an_children(
-    const Arena& _a,
-    node_id      _parent
+static
+std::vector<DNodeId>
+an_children(
+    const Arena& _arena,
+    DNodeId      _parent
 )
 {
-    std::vector<node_id> out;
+    std::vector<DNodeId> out;
 
-    _a.collect_children(_parent, out);
+    _arena.collect_children(_parent,
+                            out);
 
     return out;
 }
 
-// an_ids
-//   helper: a vector of node ids, for comparisons.
-static std::vector<node_id> an_ids(
-    std::initializer_list<node_id> _ids
+/**
+ * @brief A vector of node ids, to compare a collection with.
+ *
+ * @param[in] _ids  the ids.
+ * @return the ids, as a vector.
+ */
+static
+std::vector<DNodeId>
+an_ids(
+    std::initializer_list<DNodeId> _ids
 )
 {
-    return std::vector<node_id>(_ids);
+    return std::vector<DNodeId>(_ids);
 }
 
-// an_fan
-//   helper: allocates a root and appends _count children to it (payloads 1
-// to _count), returning the root.  The children are slots 1 to _count.
+/**
+ * @brief Allocates a root, with payload 0, and appends `_count` children to
+ *        it, with payloads 1 to `_count`.
+ *
+ * @param[in,out] _arena  the arena; empty, the children take its slots 1 to
+ *                        `_count`.
+ * @param[in]     _count  how many children.
+ * @return the root's id.
+ */
 template<typename Arena>
-static node_id an_fan(
-    Arena&      _a,
+static
+DNodeId
+an_fan(
+    Arena&      _arena,
     std::size_t _count
 )
 {
-    node_id root = _a.allocate(0);
+    const DNodeId root = _arena.allocate(0);
 
-    for (std::size_t i = 1; i <= _count; ++i)
+    // each child, appended after the ones before it
+    for (std::size_t payload = 1; payload <= _count; ++payload)
     {
-        _a.append_child(root, _a.allocate(static_cast<int>(i)));
+        _arena.append_child(root,
+                            _arena.allocate(static_cast<int>(payload)));
     }
 
     return root;
@@ -75,21 +102,23 @@ tests_arena_construction
   - the reserve constructor reserves without allocating nodes
   - nothing is valid in an empty arena
 */
-bool tests_arena_construction()
+bool
+tests_arena_construction()
 {
-    DNodeArena<int> a;
-    DNodeArena<int> r(16);
+    const DNodeArena<int> fresh;
 
-    D_AN_CHECK(a.size()       == 0);
-    D_AN_CHECK(a.arena_size() == 0);
-    D_AN_CHECK(a.empty());
-    D_AN_CHECK(a.next_stable_id() == 1);
-    D_AN_CHECK(!a.valid(0));
-    D_AN_CHECK(!a.valid(null_node));
+    D_AN_CHECK(fresh.size()           == 0);
+    D_AN_CHECK(fresh.arena_size()     == 0);
+    D_AN_CHECK(fresh.empty());
+    D_AN_CHECK(fresh.next_stable_id() == 1);
+    D_AN_CHECK(!fresh.valid(0));
+    D_AN_CHECK(!fresh.valid(null_node));
 
-    D_AN_CHECK(r.size()     == 0);
-    D_AN_CHECK(r.empty());
-    D_AN_CHECK(r.capacity() >= 16);
+    const DNodeArena<int> reserved(16);
+
+    D_AN_CHECK(reserved.size()     == 0);
+    D_AN_CHECK(reserved.empty());
+    D_AN_CHECK(reserved.capacity() >= 16);
 
     return true;
 }
@@ -103,12 +132,14 @@ tests_arena_allocation
   - an explicit stable id is kept, and moves the counter past it
   - an explicit stable id below the counter leaves the counter alone
 */
-bool tests_arena_allocation()
+bool
+tests_arena_allocation()
 {
     DNodeArena<int> a;
-    node_id    x = a.allocate(10);
-    node_id    y = a.allocate(20);
-    node_id    z = a.allocate(30);
+
+    const DNodeId x = a.allocate(10);
+    const DNodeId y = a.allocate(20);
+    const DNodeId z = a.allocate(30);
 
     D_AN_CHECK(x == 0);
     D_AN_CHECK(y == 1);
@@ -119,14 +150,18 @@ bool tests_arena_allocation()
     D_AN_CHECK(a.data(y)      == 20);
     D_AN_CHECK(a.valid(y));
     D_AN_CHECK(a[y].parent()  == null_node);
-    D_AN_CHECK(a.size() == 3);
+    D_AN_CHECK(a.size()       == 3);
     D_AN_CHECK(!a.empty());
 
-    node_id w = a.allocate(100, 40);
+    const DNodeId w = a.allocate(100,
+                                 40);
+
     D_AN_CHECK(a.stable_id(w)     == 100);
     D_AN_CHECK(a.next_stable_id() == 101);
 
-    node_id v = a.allocate(50, 50);
+    const DNodeId v = a.allocate(50,
+                                 50);
+
     D_AN_CHECK(a.stable_id(v)     == 50);
     D_AN_CHECK(a.next_stable_id() == 101);
     D_AN_CHECK(a.node_at(v).data  == 50);
@@ -142,31 +177,39 @@ tests_arena_free_list
   - the most recently freed slot is reused first (a LIFO free list)
   - the reused node gets the next stable id, version 1 and no links
 */
-bool tests_arena_free_list()
+bool
+tests_arena_free_list()
 {
     DNodeArena<int> a;
-    node_id    root = an_fan(a, 2);    // 0, with children 1 and 2
+
+    // the root, slot 0, with children 1 and 2
+    const DNodeId root = an_fan(a,
+                                2);
 
     a.detach(1);
     a.deallocate(1);
+
     D_AN_CHECK(!a.valid(1));
     D_AN_CHECK(a.size()       == 2);
     D_AN_CHECK(a.arena_size() == 3);
 
     a.detach(2);
     a.deallocate(2);
+
     D_AN_CHECK(a.size() == 1);
 
-    node_id p = a.allocate(7);
-    node_id q = a.allocate(8);
-    D_AN_CHECK(p == 2);                 // freed last, reused first
+    const DNodeId p = a.allocate(7);
+    const DNodeId q = a.allocate(8);
+
+    // freed last, reused first
+    D_AN_CHECK(p == 2);
     D_AN_CHECK(q == 1);
-    D_AN_CHECK(a.arena_size() == 3);
-    D_AN_CHECK(a.stable_id(p) == 4);
-    D_AN_CHECK(a.stable_id(q) == 5);
-    D_AN_CHECK(a.version(p)   == 1);
-    D_AN_CHECK(a.data(p)      == 7);
-    D_AN_CHECK(a[p].parent()  == null_node);
+    D_AN_CHECK(a.arena_size()      == 3);
+    D_AN_CHECK(a.stable_id(p)      == 4);
+    D_AN_CHECK(a.stable_id(q)      == 5);
+    D_AN_CHECK(a.version(p)        == 1);
+    D_AN_CHECK(a.data(p)           == 7);
+    D_AN_CHECK(a[p].parent()       == null_node);
     D_AN_CHECK(a[p].next_sibling() == null_node);
     D_AN_CHECK(a.child_count(root) == 0);
 
@@ -181,12 +224,17 @@ tests_arena_append_prepend
     last_child, next_sibling and prev_sibling all consistent
   - prepending puts a child first and keeps last_child
 */
-bool tests_arena_append_prepend()
+bool
+tests_arena_append_prepend()
 {
     DNodeArena<int> a;
-    node_id    root = an_fan(a, 3);    // children 1, 2, 3
 
-    D_AN_CHECK(an_children(a, root) == an_ids({ 1, 2, 3 }));
+    // children 1, 2 and 3
+    const DNodeId root = an_fan(a,
+                                3);
+
+    D_AN_CHECK(an_children(a,
+                           root) == an_ids({ 1, 2, 3 }));
     D_AN_CHECK(a[root].first_child() == 1);
     D_AN_CHECK(a[root].last_child()  == 3);
     D_AN_CHECK(a[2].parent()         == root);
@@ -195,9 +243,13 @@ bool tests_arena_append_prepend()
     D_AN_CHECK(a[1].prev_sibling()   == null_node);
     D_AN_CHECK(a[3].next_sibling()   == null_node);
 
-    node_id p = a.allocate(9);
-    a.prepend_child(root, p);
-    D_AN_CHECK(an_children(a, root) == an_ids({ p, 1, 2, 3 }));
+    const DNodeId p = a.allocate(9);
+
+    a.prepend_child(root,
+                    p);
+
+    D_AN_CHECK(an_children(a,
+                           root) == an_ids({ p, 1, 2, 3 }));
     D_AN_CHECK(a[root].first_child() == p);
     D_AN_CHECK(a[root].last_child()  == 3);
     D_AN_CHECK(a[1].prev_sibling()   == p);
@@ -215,28 +267,115 @@ tests_arena_insert
   - inserting after the last child makes it the parent's last child
   - inserting before the first child makes it the parent's first child
 */
-bool tests_arena_insert()
+bool
+tests_arena_insert()
 {
     DNodeArena<int> a;
-    node_id    root = an_fan(a, 2);    // children 1, 2
 
-    node_id m = a.allocate(5);
-    a.insert_after(1, m);
-    D_AN_CHECK(an_children(a, root) == an_ids({ 1, m, 2 }));
+    // children 1 and 2
+    const DNodeId root = an_fan(a,
+                                2);
+    const DNodeId m    = a.allocate(5);
+
+    a.insert_after(1,
+                   m);
+
+    D_AN_CHECK(an_children(a,
+                           root) == an_ids({ 1, m, 2 }));
     D_AN_CHECK(a[m].parent()       == root);
     D_AN_CHECK(a[m].prev_sibling() == 1);
     D_AN_CHECK(a[2].prev_sibling() == m);
 
-    node_id t = a.allocate(6);
-    a.insert_after(2, t);
-    D_AN_CHECK(a[root].last_child() == t);
-    D_AN_CHECK(an_children(a, root) == an_ids({ 1, m, 2, t }));
+    const DNodeId t = a.allocate(6);
 
-    node_id h = a.allocate(7);
-    a.insert_before(1, h);
+    a.insert_after(2,
+                   t);
+
+    D_AN_CHECK(a[root].last_child() == t);
+    D_AN_CHECK(an_children(a,
+                           root) == an_ids({ 1, m, 2, t }));
+
+    const DNodeId h = a.allocate(7);
+
+    a.insert_before(1,
+                    h);
+
     D_AN_CHECK(a[root].first_child() == h);
     D_AN_CHECK(a[1].prev_sibling()   == h);
-    D_AN_CHECK(an_children(a, root) == an_ids({ h, 1, m, 2, t }));
+    D_AN_CHECK(an_children(a,
+                           root) == an_ids({ h, 1, m, 2, t }));
+
+    return true;
+}
+
+/*
+tests_arena_insert_unparented
+  insert_before and insert_after keep the parent's end links without a parent
+  link
+  Tests the following:
+  - first_child, next_sibling and prev_sibling, no parent: a node inserted
+    before the first child becomes the parent's first child (it fell out of
+    the children before 2026.12.05)
+  - first_child, next_sibling and last_child, no parent: a node inserted
+    after the last child becomes the parent's last child, so a later append
+    goes after it (the append cut it out of the chain before 2026.12.05)
+  - a node inserted beside a root changes no other node's links
+*/
+bool
+tests_arena_insert_unparented()
+{
+    using fnp = DTreeLinkPolicy<DTreeLink::first_child  |
+                                DTreeLink::next_sibling |
+                                DTreeLink::prev_sibling>;
+    using fnl = DTreeLinkPolicy<DTreeLink::first_child  |
+                                DTreeLink::next_sibling |
+                                DTreeLink::last_child>;
+
+    DNodeArena<int, fnp> p;
+
+    // children 1 and 2
+    const DNodeId pr = an_fan(p,
+                              2);
+    const DNodeId ph = p.allocate(7);
+
+    p.insert_before(1,
+                    ph);
+
+    D_AN_CHECK(an_children(p,
+                           pr) == an_ids({ ph, 1, 2 }));
+    D_AN_CHECK(p[pr].first_child() == ph);
+    D_AN_CHECK(p[1].prev_sibling()  == ph);
+
+    DNodeArena<int, fnl> l;
+
+    // children 1 and 2
+    const DNodeId lr = an_fan(l,
+                              2);
+    const DNodeId lt = l.allocate(8);
+
+    l.insert_after(2,
+                   lt);
+
+    D_AN_CHECK(l[lr].last_child() == lt);
+
+    const DNodeId la = l.allocate(9);
+
+    l.append_child(lr,
+                   la);
+
+    D_AN_CHECK(an_children(l,
+                           lr) == an_ids({ 1, 2, lt, la }));
+
+    // a root: no node links to it, so only it and the new node change
+    const DNodeId solo = l.allocate(10);
+
+    l.insert_after(lr,
+                   solo);
+
+    D_AN_CHECK(l[lr].next_sibling() == solo);
+    D_AN_CHECK(l[lr].last_child()   == la);
+    D_AN_CHECK(an_children(l,
+                           lr) == an_ids({ 1, 2, lt, la }));
 
     return true;
 }
@@ -251,34 +390,53 @@ tests_arena_detach_linked
     middle and the first child
   - the detached node's own links outward are cleared, and its children stay
 */
-bool tests_arena_detach_linked()
+bool
+tests_arena_detach_linked()
 {
     DNodeArena<int> a;
-    node_id    root = an_fan(a, 3);    // children 1, 2, 3
-    node_id    g    = a.allocate(9);
 
-    a.append_child(2, g);
+    // children 1, 2 and 3, and a grandchild under 2
+    const DNodeId root = an_fan(a,
+                                3);
+    const DNodeId g    = a.allocate(9);
+
+    a.append_child(2,
+                   g);
     a.detach(2);
-    D_AN_CHECK(an_children(a, root) == an_ids({ 1, 3 }));
+
+    D_AN_CHECK(an_children(a,
+                           root) == an_ids({ 1, 3 }));
     D_AN_CHECK(a[1].next_sibling() == 3);
     D_AN_CHECK(a[3].prev_sibling() == 1);
     D_AN_CHECK(a[2].parent()       == null_node);
     D_AN_CHECK(a[2].next_sibling() == null_node);
     D_AN_CHECK(a[2].prev_sibling() == null_node);
-    D_AN_CHECK(an_children(a, 2)   == an_ids({ g }));
+    D_AN_CHECK(an_children(a,
+                           2) == an_ids({ g }));
 
     a.detach(1);
+
     D_AN_CHECK(a[root].first_child() == 3);
+
     a.detach(3);
+
     D_AN_CHECK(a[root].first_child() == null_node);
     D_AN_CHECK(a[root].last_child()  == null_node);
 
     DNodeArena<int, DParentedLcrsLinkPolicy> p;
-    node_id pr = an_fan(p, 3);
+
+    const DNodeId pr = an_fan(p,
+                              3);
+
     p.detach(2);
-    D_AN_CHECK(an_children(p, pr) == an_ids({ 1, 3 }));
+
+    D_AN_CHECK(an_children(p,
+                           pr) == an_ids({ 1, 3 }));
+
     p.detach(1);
-    D_AN_CHECK(an_children(p, pr) == an_ids({ 3 }));
+
+    D_AN_CHECK(an_children(p,
+                           pr) == an_ids({ 3 }));
     D_AN_CHECK(p[3].parent() == pr);
 
     return true;
@@ -296,38 +454,63 @@ tests_arena_detach_unparented
     whose parent's last_child moves back
   - detaching a node nothing links to changes nothing
 */
-bool tests_arena_detach_unparented()
+bool
+tests_arena_detach_unparented()
 {
     using fnp = DTreeLinkPolicy<DTreeLink::first_child  |
-                                 DTreeLink::next_sibling |
-                                 DTreeLink::prev_sibling>;
+                                DTreeLink::next_sibling |
+                                DTreeLink::prev_sibling>;
     using fnl = DTreeLinkPolicy<DTreeLink::first_child  |
-                                 DTreeLink::next_sibling |
-                                 DTreeLink::last_child>;
+                                DTreeLink::next_sibling |
+                                DTreeLink::last_child>;
 
     DNodeArena<int, DLcrsLinkPolicy> l;
-    node_id lr = an_fan(l, 3);
+
+    const DNodeId lr = an_fan(l,
+                              3);
+
     l.detach(2);
-    D_AN_CHECK(an_children(l, lr) == an_ids({ 1, 3 }));
+
+    D_AN_CHECK(an_children(l,
+                           lr) == an_ids({ 1, 3 }));
     D_AN_CHECK(l[2].next_sibling() == null_node);
+
     l.detach(1);
-    D_AN_CHECK(an_children(l, lr) == an_ids({ 3 }));
-    l.detach(lr);                       // a root: nothing links to it
-    D_AN_CHECK(an_children(l, lr) == an_ids({ 3 }));
+
+    D_AN_CHECK(an_children(l,
+                           lr) == an_ids({ 3 }));
+
+    // a root: nothing links to it
+    l.detach(lr);
+
+    D_AN_CHECK(an_children(l,
+                           lr) == an_ids({ 3 }));
 
     DNodeArena<int, fnp> p;
-    node_id pr = an_fan(p, 3);
+
+    const DNodeId pr = an_fan(p,
+                              3);
+
     p.detach(1);
-    D_AN_CHECK(an_children(p, pr) == an_ids({ 2, 3 }));
+
+    D_AN_CHECK(an_children(p,
+                           pr) == an_ids({ 2, 3 }));
     D_AN_CHECK(p[2].prev_sibling() == null_node);
 
     DNodeArena<int, fnl> t;
-    node_id tr = an_fan(t, 3);
+
+    const DNodeId tr = an_fan(t,
+                              3);
+
     t.detach(3);
-    D_AN_CHECK(an_children(t, tr) == an_ids({ 1, 2 }));
+
+    D_AN_CHECK(an_children(t,
+                           tr) == an_ids({ 1, 2 }));
     D_AN_CHECK(t[tr].last_child() == 2);
+
     t.detach(1);
     t.detach(2);
+
     D_AN_CHECK(t[tr].first_child() == null_node);
     D_AN_CHECK(t[tr].last_child()  == null_node);
 
@@ -342,21 +525,32 @@ tests_arena_move_subtree
   - it leaves its old parent's children
   - its own children come with it, one level deeper
 */
-bool tests_arena_move_subtree()
+bool
+tests_arena_move_subtree()
 {
     DNodeArena<int> a;
-    node_id    root = an_fan(a, 2);    // children 1, 2
-    node_id    g    = a.allocate(9);
 
-    a.append_child(1, g);
+    // children 1 and 2, and a grandchild under 1
+    const DNodeId root = an_fan(a,
+                                2);
+    const DNodeId g    = a.allocate(9);
+
+    a.append_child(1,
+                   g);
+
     D_AN_CHECK(a.depth(g) == 2);
 
-    a.move_subtree(1, 2);
-    D_AN_CHECK(an_children(a, root) == an_ids({ 2 }));
-    D_AN_CHECK(an_children(a, 2)    == an_ids({ 1 }));
-    D_AN_CHECK(an_children(a, 1)    == an_ids({ g }));
-    D_AN_CHECK(a[1].parent()  == 2);
-    D_AN_CHECK(a.depth(g)     == 3);
+    a.move_subtree(1,
+                   2);
+
+    D_AN_CHECK(an_children(a,
+                           root) == an_ids({ 2 }));
+    D_AN_CHECK(an_children(a,
+                           2) == an_ids({ 1 }));
+    D_AN_CHECK(an_children(a,
+                           1) == an_ids({ g }));
+    D_AN_CHECK(a[1].parent() == 2);
+    D_AN_CHECK(a.depth(g)    == 3);
 
     return true;
 }
@@ -371,24 +565,35 @@ tests_arena_collection_and_depth
   - depth counts the links to the root (the root is 0)
   - child_count counts immediate children only
 */
-bool tests_arena_collection_and_depth()
+bool
+tests_arena_collection_and_depth()
 {
     DNodeArena<int> a;
-    node_id    root = an_fan(a, 2);    // children 1, 2
-    node_id    g    = a.allocate(9);   // slot 3, under 1
-    std::vector<node_id> sub;
-    std::vector<node_id> up;
 
-    a.append_child(1, g);
-    a.collect_subtree(root, sub);
+    // children 1 and 2, and a grandchild, slot 3, under 1
+    const DNodeId root = an_fan(a,
+                                2);
+    const DNodeId g    = a.allocate(9);
+
+    a.append_child(1,
+                   g);
+
+    std::vector<DNodeId> sub;
+
+    a.collect_subtree(root,
+                      sub);
+
     D_AN_CHECK(sub == an_ids({ root, 1, 2, g }));
 
-    a.collect_ancestors(g, up);
-    D_AN_CHECK(up == an_ids({ 1, root }));
+    std::vector<DNodeId> up;
 
-    D_AN_CHECK(a.depth(root) == 0);
-    D_AN_CHECK(a.depth(2)    == 1);
-    D_AN_CHECK(a.depth(g)    == 2);
+    a.collect_ancestors(g,
+                        up);
+
+    D_AN_CHECK(up == an_ids({ 1, root }));
+    D_AN_CHECK(a.depth(root)       == 0);
+    D_AN_CHECK(a.depth(2)          == 1);
+    D_AN_CHECK(a.depth(g)          == 2);
     D_AN_CHECK(a.child_count(root) == 2);
     D_AN_CHECK(a.child_count(1)    == 1);
     D_AN_CHECK(a.child_count(g)    == 0);
@@ -404,35 +609,50 @@ tests_arena_traversal
   - visit_breadth_first: the root, then level 1, then level 2
   - the depth handed to the visitor matches depth()
 */
-bool tests_arena_traversal()
+bool
+tests_arena_traversal()
 {
-    DNodeArena<int> a;
-    node_id    root = an_fan(a, 2);    // children 1, 2
-    node_id    g    = a.allocate(9);   // slot 3, under 1
-    std::vector<std::pair<node_id, std::size_t>> dfs;
-    std::vector<std::pair<node_id, std::size_t>> bfs;
+    using an_visit = std::pair<DNodeId, std::size_t>;
 
-    a.append_child(1, g);
-    a.visit_depth_first(root, [&dfs](node_id _id, std::size_t _d)
-    {
-        dfs.push_back(std::make_pair(_id, _d));
-    });
-    a.visit_breadth_first(root, [&bfs](node_id _id, std::size_t _d)
-    {
-        bfs.push_back(std::make_pair(_id, _d));
-    });
+    DNodeArena<int> a;
+
+    // children 1 and 2, and a grandchild, slot 3, under 1
+    const DNodeId root = an_fan(a,
+                                2);
+    const DNodeId g    = a.allocate(9);
+
+    a.append_child(1,
+                   g);
+
+    std::vector<an_visit> dfs;
+
+    a.visit_depth_first(root,
+                        [&dfs](DNodeId     _id,
+                               std::size_t _depth)
+                        {
+                            dfs.push_back(an_visit{ _id, _depth });
+                        });
+
+    std::vector<an_visit> bfs;
+
+    a.visit_breadth_first(root,
+                          [&bfs](DNodeId     _id,
+                                 std::size_t _depth)
+                          {
+                              bfs.push_back(an_visit{ _id, _depth });
+                          });
 
     D_AN_CHECK(dfs.size() == 4);
-    D_AN_CHECK(dfs[0] == std::make_pair(root, std::size_t(0)));
-    D_AN_CHECK(dfs[1] == std::make_pair(node_id(1), std::size_t(1)));
-    D_AN_CHECK(dfs[2] == std::make_pair(g, std::size_t(2)));
-    D_AN_CHECK(dfs[3] == std::make_pair(node_id(2), std::size_t(1)));
+    D_AN_CHECK(dfs[0] == an_visit{ root, 0 });
+    D_AN_CHECK(dfs[1] == an_visit{ 1, 1 });
+    D_AN_CHECK(dfs[2] == an_visit{ g, 2 });
+    D_AN_CHECK(dfs[3] == an_visit{ 2, 1 });
 
     D_AN_CHECK(bfs.size() == 4);
-    D_AN_CHECK(bfs[0] == std::make_pair(root, std::size_t(0)));
-    D_AN_CHECK(bfs[1] == std::make_pair(node_id(1), std::size_t(1)));
-    D_AN_CHECK(bfs[2] == std::make_pair(node_id(2), std::size_t(1)));
-    D_AN_CHECK(bfs[3] == std::make_pair(g, std::size_t(2)));
+    D_AN_CHECK(bfs[0] == an_visit{ root, 0 });
+    D_AN_CHECK(bfs[1] == an_visit{ 1, 1 });
+    D_AN_CHECK(bfs[2] == an_visit{ 2, 1 });
+    D_AN_CHECK(bfs[3] == an_visit{ g, 2 });
 
     return true;
 }
@@ -444,21 +664,25 @@ tests_arena_identity
   - bump_version raises a node's version by one, and only its own
   - set_next_stable_id sets the id the next allocation takes
 */
-bool tests_arena_identity()
+bool
+tests_arena_identity()
 {
     DNodeArena<int> a;
-    node_id    x = a.allocate(1);
-    node_id    y = a.allocate(2);
+
+    const DNodeId x = a.allocate(1);
+    const DNodeId y = a.allocate(2);
 
     a.bump_version(x);
     a.bump_version(x);
+
     D_AN_CHECK(a.version(x) == 3);
     D_AN_CHECK(a.version(y) == 1);
 
     a.set_next_stable_id(500);
-    D_AN_CHECK(a.next_stable_id() == 500);
+
+    D_AN_CHECK(a.next_stable_id()         == 500);
     D_AN_CHECK(a.stable_id(a.allocate(3)) == 500);
-    D_AN_CHECK(a.next_stable_id() == 501);
+    D_AN_CHECK(a.next_stable_id()         == 501);
 
     return true;
 }
@@ -472,30 +696,37 @@ tests_arena_clear_and_swap
   - swap exchanges the nodes, the live counts, the free lists and the
     next stable ids
 */
-bool tests_arena_clear_and_swap()
+bool
+tests_arena_clear_and_swap()
 {
     DNodeArena<int> a;
-    DNodeArena<int> b;
 
-    an_fan(a, 3);
+    an_fan(a,
+           3);
     a.detach(3);
     a.deallocate(3);
-    b.allocate(7);
 
+    DNodeArena<int> b;
+
+    b.allocate(7);
     a.swap(b);
-    D_AN_CHECK(a.size() == 1);
-    D_AN_CHECK(b.size() == 3);
-    D_AN_CHECK(a.data(0) == 7);
+
+    D_AN_CHECK(a.size()           == 1);
+    D_AN_CHECK(b.size()           == 3);
+    D_AN_CHECK(a.data(0)          == 7);
     D_AN_CHECK(a.next_stable_id() == 2);
     D_AN_CHECK(b.next_stable_id() == 5);
-    D_AN_CHECK(b.allocate(8) == 3);     // b kept a's free list
+
+    // b kept a's free list
+    D_AN_CHECK(b.allocate(8) == 3);
 
     b.clear();
+
     D_AN_CHECK(b.empty());
-    D_AN_CHECK(b.arena_size() == 0);
+    D_AN_CHECK(b.arena_size()     == 0);
     D_AN_CHECK(b.next_stable_id() == 1);
-    D_AN_CHECK(b.allocate(9) == 0);
-    D_AN_CHECK(b.stable_id(0) == 1);
+    D_AN_CHECK(b.allocate(9)      == 0);
+    D_AN_CHECK(b.stable_id(0)     == 1);
 
     return true;
 }
@@ -509,40 +740,56 @@ tests_arena_equality
   - the same live nodes with a different free-list head are unequal (the
     next allocate would differ)
 */
-bool tests_arena_equality()
+bool
+tests_arena_equality()
 {
-    DNodeArena<an_payload> a;
-    DNodeArena<an_payload> b;
+    DNodeArena<DAnPayload> a;
+    DNodeArena<DAnPayload> b;
 
     D_AN_CHECK(a == b);
 
-    a.allocate(an_payload{ 1 });
-    b.allocate(an_payload{ 1 });
+    a.allocate(DAnPayload{ 1 });
+    b.allocate(DAnPayload{ 1 });
+
     D_AN_CHECK(a == b);
     D_AN_CHECK(!(a != b));
 
-    a.data(0).value = 2;
-    D_AN_CHECK(a != b);
-    a.data(0).value = 1;
+    a.data(0).m_value = 2;
 
-    a.allocate(an_payload{ 3 });
     D_AN_CHECK(a != b);
-    b.allocate(an_payload{ 3 });
-    a.append_child(0, 1);
+
+    a.data(0).m_value = 1;
+    a.allocate(DAnPayload{ 3 });
+
     D_AN_CHECK(a != b);
-    b.append_child(0, 1);
+
+    b.allocate(DAnPayload{ 3 });
+    a.append_child(0,
+                   1);
+
+    D_AN_CHECK(a != b);
+
+    b.append_child(0,
+                   1);
+
     D_AN_CHECK(a == b);
 
-    DNodeArena<an_payload> c;
-    DNodeArena<an_payload> d;
-    c.allocate(an_payload{ 1 });
-    c.allocate(an_payload{ 2 });
-    d.allocate(an_payload{ 1 });
-    d.allocate(an_payload{ 2 });
+    DNodeArena<DAnPayload> c;
+    DNodeArena<DAnPayload> d;
+
+    c.allocate(DAnPayload{ 1 });
+    c.allocate(DAnPayload{ 2 });
+    d.allocate(DAnPayload{ 1 });
+    d.allocate(DAnPayload{ 2 });
+
+    // c's free list: 1, then 0
     c.deallocate(0);
-    c.deallocate(1);                    // c's free list: 1, then 0
+    c.deallocate(1);
+
+    // d's free list: 0, then 1
     d.deallocate(1);
-    d.deallocate(0);                    // d's free list: 0, then 1
+    d.deallocate(0);
+
     D_AN_CHECK(c.size() == d.size());
     D_AN_CHECK(c != d);
 
@@ -551,7 +798,7 @@ bool tests_arena_equality()
 
 /*
 tests_arena_equivalence
-  equivalent(): the same forest of payloads, wherever it sits (both kinds of equality)
+  equivalent(): the same forest of payloads, wherever it sits
   Tests the following:
   - the same tree built in another slot order is unequal but equivalent
   - stable ids, versions and freed slots don't count; a payload does
@@ -559,82 +806,127 @@ tests_arena_equivalence
   - a forest's trees match in any order; an extra node breaks the match
   - an LCRS arena, without parent links, finds its trees the same way
 */
-bool tests_arena_equivalence()
+bool
+tests_arena_equivalence()
 {
     // a: 1 -> {2, 3}, the root allocated first
-    DNodeArena<an_payload> a;
-    a.allocate(an_payload{ 1 });
-    a.allocate(an_payload{ 2 });
-    a.allocate(an_payload{ 3 });
-    a.append_child(0, 1);
-    a.append_child(0, 2);
+    DNodeArena<DAnPayload> a;
+
+    a.allocate(DAnPayload{ 1 });
+    a.allocate(DAnPayload{ 2 });
+    a.allocate(DAnPayload{ 3 });
+    a.append_child(0,
+                   1);
+    a.append_child(0,
+                   2);
 
     // b: the same tree, the root allocated last
-    DNodeArena<an_payload> b;
-    b.allocate(an_payload{ 2 });
-    b.allocate(an_payload{ 3 });
-    b.allocate(an_payload{ 1 });
-    b.append_child(2, 0);
-    b.append_child(2, 1);
+    DNodeArena<DAnPayload> b;
+
+    b.allocate(DAnPayload{ 2 });
+    b.allocate(DAnPayload{ 3 });
+    b.allocate(DAnPayload{ 1 });
+    b.append_child(2,
+                   0);
+    b.append_child(2,
+                   1);
 
     D_AN_CHECK(a != b);
-    D_AN_CHECK(equivalent(a, b));
-    D_AN_CHECK(equivalent(b, a));
-    D_AN_CHECK(equivalent(a, a));
+    D_AN_CHECK(equivalent(a,
+                          b));
+    D_AN_CHECK(equivalent(b,
+                          a));
+    D_AN_CHECK(equivalent(a,
+                          a));
 
     // other stable ids: unequal, still equivalent; a payload matters
-    DNodeArena<an_payload> c;
-    c.allocate(100, an_payload{ 1 });
-    c.allocate(200, an_payload{ 2 });
-    c.allocate(300, an_payload{ 3 });
-    c.append_child(0, 1);
-    c.append_child(0, 2);
+    DNodeArena<DAnPayload> c;
+
+    c.allocate(100,
+               DAnPayload{ 1 });
+    c.allocate(200,
+               DAnPayload{ 2 });
+    c.allocate(300,
+               DAnPayload{ 3 });
+    c.append_child(0,
+                   1);
+    c.append_child(0,
+                   2);
+
     D_AN_CHECK(c != a);
-    D_AN_CHECK(equivalent(a, c));
-    c.data(2).value = 4;
-    D_AN_CHECK(!equivalent(a, c));
+    D_AN_CHECK(equivalent(a,
+                          c));
+
+    c.data(2).m_value = 4;
+
+    D_AN_CHECK(!equivalent(a,
+                           c));
 
     // the children in the other order
-    DNodeArena<an_payload> d;
-    d.allocate(an_payload{ 1 });
-    d.allocate(an_payload{ 3 });
-    d.allocate(an_payload{ 2 });
-    d.append_child(0, 1);
-    d.append_child(0, 2);
-    D_AN_CHECK(!equivalent(a, d));
+    DNodeArena<DAnPayload> d;
+
+    d.allocate(DAnPayload{ 1 });
+    d.allocate(DAnPayload{ 3 });
+    d.allocate(DAnPayload{ 2 });
+    d.append_child(0,
+                   1);
+    d.append_child(0,
+                   2);
+
+    D_AN_CHECK(!equivalent(a,
+                           d));
 
     // a forest of two single-node trees, in either slot order
-    DNodeArena<an_payload> e;
-    DNodeArena<an_payload> f;
-    e.allocate(an_payload{ 7 });
-    e.allocate(an_payload{ 8 });
-    f.allocate(an_payload{ 8 });
-    f.allocate(an_payload{ 7 });
-    D_AN_CHECK(equivalent(e, f));
-    f.allocate(an_payload{ 9 });
-    D_AN_CHECK(!equivalent(e, f));
-    e.allocate(an_payload{ 9 });
-    D_AN_CHECK(equivalent(e, f));
+    DNodeArena<DAnPayload> e;
+    DNodeArena<DAnPayload> f;
+
+    e.allocate(DAnPayload{ 7 });
+    e.allocate(DAnPayload{ 8 });
+    f.allocate(DAnPayload{ 8 });
+    f.allocate(DAnPayload{ 7 });
+
+    D_AN_CHECK(equivalent(e,
+                          f));
+
+    f.allocate(DAnPayload{ 9 });
+
+    D_AN_CHECK(!equivalent(e,
+                           f));
+
+    e.allocate(DAnPayload{ 9 });
+
+    D_AN_CHECK(equivalent(e,
+                          f));
 
     // a slot freed and reused bumps its version: unequal, equivalent
     e.deallocate(2);
-    e.allocate(an_payload{ 9 });
+    e.allocate(DAnPayload{ 9 });
+
     D_AN_CHECK(e != f);
-    D_AN_CHECK(equivalent(e, f));
+    D_AN_CHECK(equivalent(e,
+                          f));
 
     // LCRS, no parent links: the same tree in two slot orders
-    DNodeArena<an_payload, DLcrsLinkPolicy> g;
-    DNodeArena<an_payload, DLcrsLinkPolicy> h;
-    g.allocate(an_payload{ 1 });
-    g.allocate(an_payload{ 2 });
-    g.append_child(0, 1);
-    h.allocate(an_payload{ 2 });
-    h.allocate(an_payload{ 1 });
-    h.append_child(1, 0);
+    DNodeArena<DAnPayload, DLcrsLinkPolicy> g;
+    DNodeArena<DAnPayload, DLcrsLinkPolicy> h;
+
+    g.allocate(DAnPayload{ 1 });
+    g.allocate(DAnPayload{ 2 });
+    g.append_child(0,
+                   1);
+    h.allocate(DAnPayload{ 2 });
+    h.allocate(DAnPayload{ 1 });
+    h.append_child(1,
+                   0);
+
     D_AN_CHECK(g != h);
-    D_AN_CHECK(equivalent(g, h));
-    h.data(0).value = 5;
-    D_AN_CHECK(!equivalent(g, h));
+    D_AN_CHECK(equivalent(g,
+                          h));
+
+    h.data(0).m_value = 5;
+
+    D_AN_CHECK(!equivalent(g,
+                           h));
 
     return true;
 }

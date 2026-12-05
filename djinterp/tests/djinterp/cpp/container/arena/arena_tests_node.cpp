@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][container]                                 arena_tests_node.cpp
 *
-*   arena.hpp section V: arena_node's default and constructed state, its links
+* arena.hpp's section 3: DArenaNode's default and constructed state, its links
 * by index and by name, has_children and is_leaf, reset_links, and its
 * equality.
 *
@@ -9,11 +9,15 @@
 * path:      /tests/djinterp/cpp/container/arena/arena_tests_node.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.11.16
+*                                                            revised: 2026.12.05
 *******************************************************************************/
+#include "./arena_tests.hpp"  // corresponding header
+
+// std
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::is_same
 // djinterp
-#include "arena_tests.hpp"  // D_AN_CHECK, fixtures, the declarations
-#include <djinterp/cpp/container/arena/arena.hpp>  // the header under test
+#include <djinterp/cpp/container/arena/arena.hpp>  // under test
 
 
 NS_DJINTERP
@@ -27,10 +31,12 @@ tests_arena_node_default_state
   - every link is null_node, so it has no children and is a leaf
   - num_links and the two member types follow the policy
 */
-bool tests_arena_node_default_state()
+bool
+tests_arena_node_default_state()
 {
     using node = DArenaNode<int, DFullNaryLinkPolicy>;
-    node n;
+
+    const node fresh;
 
     D_AN_CHECK(node::num_links == 5);
     D_AN_CHECK(std::is_same<node::payload_type, int>::value);
@@ -38,18 +44,19 @@ bool tests_arena_node_default_state()
     D_AN_CHECK(std::is_same<DArenaNode<int>::link_policy,
                             DFullNaryLinkPolicy>::value);
 
-    D_AN_CHECK(n.stable_id == 0);
-    D_AN_CHECK(n.version   == 0);
-    D_AN_CHECK(!n.alive);
-    D_AN_CHECK(n.free_next == null_node);
+    D_AN_CHECK(fresh.stable_id == 0);
+    D_AN_CHECK(fresh.version   == 0);
+    D_AN_CHECK(!fresh.alive);
+    D_AN_CHECK(fresh.free_next == null_node);
 
-    for (std::size_t i = 0; i < node::num_links; ++i)
+    // every link of the policy is unset
+    for (std::size_t index = 0; index < node::num_links; ++index)
     {
-        D_AN_CHECK(n.links[i] == null_node);
+        D_AN_CHECK(fresh.links[index] == null_node);
     }
 
-    D_AN_CHECK(!n.has_children());
-    D_AN_CHECK(n.is_leaf());
+    D_AN_CHECK(!fresh.has_children());
+    D_AN_CHECK(fresh.is_leaf());
 
     return true;
 }
@@ -58,29 +65,33 @@ bool tests_arena_node_default_state()
 tests_arena_node_constructed_state
   a node built from a stable id and a payload is live, version 1, unlinked
   Tests the following:
-  - the copy and the move constructors both set stable_id, version 1, alive
-    and the payload
+  - the copying and the moving constructors both set stable_id, version 1,
+    alive and the payload
   - its links are all null_node and free_next is null_node
 */
-bool tests_arena_node_constructed_state()
+bool
+tests_arena_node_constructed_state()
 {
     using node = DArenaNode<int, DLcrsLinkPolicy>;
-    const int seven = 7;
-    node a(42, seven);
-    node b(43, 8);
 
-    D_AN_CHECK(a.stable_id == 42);
-    D_AN_CHECK(a.version   == 1);
-    D_AN_CHECK(a.alive);
-    D_AN_CHECK(a.data      == 7);
-    D_AN_CHECK(a.free_next == null_node);
-    D_AN_CHECK(a.links[0] == null_node);
-    D_AN_CHECK(a.links[1] == null_node);
+    const int  seven = 7;
+    const node copied(42,
+                      seven);
+    const node moved(43,
+                     8);
 
-    D_AN_CHECK(b.stable_id == 43);
-    D_AN_CHECK(b.version   == 1);
-    D_AN_CHECK(b.alive);
-    D_AN_CHECK(b.data      == 8);
+    D_AN_CHECK(copied.stable_id == 42);
+    D_AN_CHECK(copied.version   == 1);
+    D_AN_CHECK(copied.alive);
+    D_AN_CHECK(copied.data      == 7);
+    D_AN_CHECK(copied.free_next == null_node);
+    D_AN_CHECK(copied.links[0]  == null_node);
+    D_AN_CHECK(copied.links[1]  == null_node);
+
+    D_AN_CHECK(moved.stable_id == 43);
+    D_AN_CHECK(moved.version   == 1);
+    D_AN_CHECK(moved.alive);
+    D_AN_CHECK(moved.data      == 8);
 
     return true;
 }
@@ -95,44 +106,53 @@ tests_arena_node_links
   - a binary node has children when either left or right is set
   - reset_links sets every link back to null_node
 */
-bool tests_arena_node_links()
+bool
+tests_arena_node_links()
 {
-    DArenaNode<int, DFullNaryLinkPolicy>       n;
-    DArenaNode<int, DParentedBinaryLinkPolicy> b;
+    DArenaNode<int, DFullNaryLinkPolicy> nary;
 
-    n.set_link<DFullNaryLinkPolicy::first_child_idx>(1);
-    n.set_link<DFullNaryLinkPolicy::next_sibling_idx>(2);
-    n.set_link<DFullNaryLinkPolicy::parent_idx>(3);
-    n.set_link<DFullNaryLinkPolicy::prev_sibling_idx>(4);
-    n.set_link<DFullNaryLinkPolicy::last_child_idx>(5);
+    nary.set_link<DFullNaryLinkPolicy::first_child_idx>(1);
+    nary.set_link<DFullNaryLinkPolicy::next_sibling_idx>(2);
+    nary.set_link<DFullNaryLinkPolicy::parent_idx>(3);
+    nary.set_link<DFullNaryLinkPolicy::prev_sibling_idx>(4);
+    nary.set_link<DFullNaryLinkPolicy::last_child_idx>(5);
 
-    D_AN_CHECK(n.first_child()  == 1);
-    D_AN_CHECK(n.next_sibling() == 2);
-    D_AN_CHECK(n.parent()       == 3);
-    D_AN_CHECK(n.prev_sibling() == 4);
-    D_AN_CHECK(n.last_child()   == 5);
-    D_AN_CHECK(n.get_link<0>()  == 1);
-    D_AN_CHECK(n.get_link<4>()  == 5);
-    D_AN_CHECK(n.has_children());
-    D_AN_CHECK(!n.is_leaf());
+    D_AN_CHECK(nary.first_child()  == 1);
+    D_AN_CHECK(nary.next_sibling() == 2);
+    D_AN_CHECK(nary.parent()       == 3);
+    D_AN_CHECK(nary.prev_sibling() == 4);
+    D_AN_CHECK(nary.last_child()   == 5);
+    D_AN_CHECK(nary.get_link<0>()  == 1);
+    D_AN_CHECK(nary.get_link<4>()  == 5);
+    D_AN_CHECK(nary.has_children());
+    D_AN_CHECK(!nary.is_leaf());
 
-    n.reset_links();
-    D_AN_CHECK(n.first_child() == null_node);
-    D_AN_CHECK(n.last_child()  == null_node);
-    D_AN_CHECK(n.parent()      == null_node);
-    D_AN_CHECK(n.is_leaf());
+    nary.reset_links();
 
-    D_AN_CHECK(b.is_leaf());
-    b.set_link<DParentedBinaryLinkPolicy::right_idx>(9);
-    D_AN_CHECK(b.right() == 9);
-    D_AN_CHECK(b.left()  == null_node);
-    D_AN_CHECK(b.has_children());
-    b.reset_links();
-    b.set_link<DParentedBinaryLinkPolicy::left_idx>(8);
-    D_AN_CHECK(b.left() == 8);
-    D_AN_CHECK(b.has_children());
-    b.set_link<DParentedBinaryLinkPolicy::parent_idx>(7);
-    D_AN_CHECK(b.parent() == 7);
+    D_AN_CHECK(nary.first_child() == null_node);
+    D_AN_CHECK(nary.last_child()  == null_node);
+    D_AN_CHECK(nary.parent()      == null_node);
+    D_AN_CHECK(nary.is_leaf());
+
+    DArenaNode<int, DParentedBinaryLinkPolicy> binary;
+
+    D_AN_CHECK(binary.is_leaf());
+
+    binary.set_link<DParentedBinaryLinkPolicy::right_idx>(9);
+
+    D_AN_CHECK(binary.right() == 9);
+    D_AN_CHECK(binary.left()  == null_node);
+    D_AN_CHECK(binary.has_children());
+
+    binary.reset_links();
+    binary.set_link<DParentedBinaryLinkPolicy::left_idx>(8);
+
+    D_AN_CHECK(binary.left() == 8);
+    D_AN_CHECK(binary.has_children());
+
+    binary.set_link<DParentedBinaryLinkPolicy::parent_idx>(7);
+
+    D_AN_CHECK(binary.parent() == 7);
 
     return true;
 }
@@ -147,38 +167,55 @@ tests_arena_node_equality
   - two dead slots are equal when their free-list links are, whatever
     payload each still holds
 */
-bool tests_arena_node_equality()
+bool
+tests_arena_node_equality()
 {
-    using node = DArenaNode<an_payload, DLcrsLinkPolicy>;
-    node a(1, an_payload{ 5 });
-    node b(1, an_payload{ 5 });
+    using node = DArenaNode<DAnPayload, DLcrsLinkPolicy>;
 
-    D_AN_CHECK(a == b);
-    D_AN_CHECK(!(a != b));
+    node first(1,
+               DAnPayload{ 5 });
+    node second(1,
+                DAnPayload{ 5 });
 
-    b.set_link<0>(3);
-    D_AN_CHECK(a != b);
-    b.reset_links();
-    D_AN_CHECK(a == b);
+    D_AN_CHECK(first == second);
+    D_AN_CHECK(!(first != second));
 
-    b.stable_id = 2;
-    D_AN_CHECK(a != b);
-    b.stable_id = 1;
-    b.version   = 2;
-    D_AN_CHECK(a != b);
-    b.version   = 1;
-    b.data      = an_payload{ 6 };
-    D_AN_CHECK(a != b);
+    second.set_link<0>(3);
 
-    b.alive = false;
-    D_AN_CHECK(a != b);
+    D_AN_CHECK(first != second);
 
-    a.alive     = false;
-    a.free_next = 4;
-    b.free_next = 4;
-    D_AN_CHECK(a == b);     // payloads 5 and 6, but both slots are dead
-    b.free_next = 9;
-    D_AN_CHECK(a != b);
+    second.reset_links();
+
+    D_AN_CHECK(first == second);
+
+    second.stable_id = 2;
+
+    D_AN_CHECK(first != second);
+
+    second.stable_id = 1;
+    second.version   = 2;
+
+    D_AN_CHECK(first != second);
+
+    second.version = 1;
+    second.data    = DAnPayload{ 6 };
+
+    D_AN_CHECK(first != second);
+
+    second.alive = false;
+
+    D_AN_CHECK(first != second);
+
+    first.alive      = false;
+    first.free_next  = 4;
+    second.free_next = 4;
+
+    // payloads 5 and 6, but both slots are dead
+    D_AN_CHECK(first == second);
+
+    second.free_next = 9;
+
+    D_AN_CHECK(first != second);
 
     return true;
 }

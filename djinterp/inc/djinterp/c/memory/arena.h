@@ -1,100 +1,139 @@
 /*******************************************************************************
 * djinterp [c][memory]                                                   arena.h
 *
-* Monotonic bump arena - the shared C core (tier 0):
-*   The simplest allocator that is still general: a pointer that moves
-* forward. allocate() aligns the cursor, returns it, and advances; there is no
-* per-allocation header, no free list, and no size class, so an allocation
-* costs an add and a compare and an arena's overhead per object is exactly the
-* alignment padding the object itself demanded.
+* The monotonic bump arena, the shared C core of the memory subframework: a
+* pointer that moves forward. An allocation aligns the cursor, returns it and
+* advances it, so it costs an add and a compare, and an arena carries no
+* per-allocation header, free list or size class: its overhead on an object is
+* the alignment padding the object asked for.
+*   An arena gives nothing back one object at a time. Everything comes back at
+* once: d_arena_reset takes back every byte and keeps the regions,
+* d_arena_rewind takes back what was allocated since a mark, and
+* d_arena_release gives every region to the source. That is the trade an
+* arena makes, and it fits a phase with a known end: a parse, a frame, a
+* request, a compilation unit.
+*   A chained arena never moves a byte it handed out. It grows by adding a
+* region, so a tree, a graph or any structure of interior pointers can be
+* built in one. The regions a reset or a rewind keeps are used again, in
+* chain order, before the arena asks its source for another, so a workload
+* that repeats asks the source for nothing after its first pass.
+*   d_arena_as_source presents an arena as a struct dj_mem_source, so a pool,
+* a slab or another arena can draw its blocks from it: one upstream request,
+* and every allocator of a program carved from it.
+*   An arena is not thread-safe: a lock in the allocation path would cost every
+* single-threaded caller, so a caller that shares one locks it.
 *
-*   Individual release is NOT SUPPORTED, and that is the trade being made
-* rather than a limitation being tolerated. Everything comes back at once, by
-* one of three routes:
-*     reset()   - rewind every region, keep the memory for reuse
-*     rewind()  - rewind to a mark, so the arena is a stack allocator
-*     release() - give every region back to the upstream source
+* HOW TO USE
+* ----------
+*   Prepare an arena with d_arena_init (over a source) or d_arena_init_buffer
+* (over memory of your own), allocate from it, and give everything back at
+* the end of the phase:
 *
-*   WHEN THE ARENA IS THE RIGHT ANSWER: a phase with a known end. A parse, a
-* frame, a request, a compilation unit. The allocations within it have wildly
-* varying lifetimes on paper and exactly one lifetime in practice - the
-* phase's - so tracking them individually is bookkeeping that buys nothing.
+*     struct dj_arena arena;
 *
-* POINTER STABILITY:
-*   Chained arenas NEVER move a byte they have handed out. Growth adds a
-* region; it does not reallocate an existing one. So a tree, a graph, or any
-* structure holding interior pointers can be built directly in an arena, which
-* is the property that distinguishes this from a growable buffer and is why
-* D_CFG_ARENA_CHAIN defaults on.
+*     d_arena_init(&arena, NULL);
+*     node = d_arena_allocate(&arena, sizeof(*node), 0);
+*     ...
+*     d_arena_reset(&arena);    // the next phase reuses the regions
+*     ...
+*     d_arena_release(&arena);  // the regions go back to the source
 *
-* COMPOSITION:
-*   d_arena_as_source presents an arena as a dj_mem_source, so a pool or a slab
-* can draw its blocks from one. One upstream call at startup, an arena over
-* it, and every other allocator in the program carved out of that - with no
-* allocator in the chain aware of the arrangement.
+*   A mark makes the arena a stack: d_arena_mark_get, allocate, then
+* d_arena_rewind to the mark.
 *
-* PORTABLE ACROSS:
-*   C99, C11, C17, C23  /  C++11, C++14, C++17, C++20, C++23, C++26
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time. Each arena's source,
+* first region, budget, region alignment and growth policy are the arguments
+* of its init (struct dj_arena_config).
+*
+* CONFIGURATION
+* -------------
+*   cfg_arena.h: D_CFG_ARENA_CHAIN (whether an arena may hold more than one
+* region), D_CFG_ARENA_GROWTH and D_CFG_ARENA_GROWTH_RUNTIME (how the next
+* region is sized), D_CFG_ARENA_REGION_BYTES, D_CFG_ARENA_MAX_REGION_BYTES and
+* D_CFG_ARENA_REGION_ALIGN (the regions' geometry), D_CFG_ARENA_MARKS and
+* D_CFG_ARENA_VALIDATE_MARKS (mark and rewind), D_CFG_ARENA_LAST_ALLOC
+* (d_arena_extend and d_arena_pop_last), D_CFG_ARENA_OWNS (d_arena_owns) and
+* D_CFG_ARENA_AS_SOURCE (d_arena_as_source). cfg_mem_common.h's knobs, the
+* counter width, accounting, poisoning and guard bands among them, reach the
+* arena too.
 *
 *
 * path:      /inc/djinterp/c/memory/arena.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    TYPES
-      -----
-      a. enum dj_arena_growth
-      b. struct dj_arena_region
-      c. struct dj_arena
-      d. struct dj_arena_config
-      e. struct dj_arena_mark
-II.   LIFECYCLE
-      ---------
-      a. d_arena_config_default / d_arena_init / _init_buffer
-      b. d_arena_reset / _trim / _release
-III.  ALLOCATION
-      ----------
-      a. d_arena_allocate / _allocate_ex
-      b. d_arena_allocate_array
-      c. d_arena_duplicate / _duplicate_string
-      d. d_arena_extend / _pop_last
-IV.   MARK AND REWIND
-      ---------------
-      a. d_arena_mark_get / _rewind
-V.    QUERIES
-      -------
-      a. d_arena_owns / _used / _capacity / _remaining / _region_count
-      b. d_arena_stats
-VI.   COMPOSITION
-      -----------
-      a. d_arena_as_source
+1.  TYPES
+    -----
+    1.  The growth policy
+         1.  dj_arena_growth
+    2.  Regions and the arena
+         1.  dj_arena_region
+         2.  dj_arena
+         3.  D_ARENA_FLAG_FOREIGN_HEAD
+         4.  D_ARENA_FLAG_FIXED
+    3.  Configuration and marks
+         1.  dj_arena_config
+         2.  dj_arena_mark
+2.  LIFECYCLE
+    ---------
+    1.  Initialization
+    2.  Bulk reclamation
+3.  ALLOCATION
+    ----------
+    1.  Allocation
+    2.  The last allocation
+4.  MARK AND REWIND
+    ---------------
+    1.  Marks
+5.  QUERIES
+    -------
+    1.  Population
+    2.  Accounting and ownership
+6.  COMPOSITION
+    -----------
+    1.  The arena as a source
+7.  LAYOUT ASSERTIONS
+    -----------------
+    1.  The headers' budget
 */
 
 #ifndef DJINTERP_C_MEMORY_ARENA_H
 #define DJINTERP_C_MEMORY_ARENA_H 1
 
+// std
+#include <stddef.h>                           // offsetof
 // djinterp
-#include "./mem_common.h"
-#include "./mem_source.h"
-#include "../../config/c/memory/cfg_arena.h"
+#include "../djinterp.h"                      // framework root
+#include "./mem_common.h"                     // dj_mem_size, dj_mem_status,
+                                              // dj_mem_block, dj_mem_stats
+#include "./mem_source.h"                     // struct dj_mem_source
+#include "../../config/c/memory/cfg_arena.h"  // D_INTERNAL_ARENA_*
+// re_std
+#include "../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
 D_EXTERN_C_BEGIN
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                          I.   TYPES                                     ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 1.  TYPES
+//==============================================================================
 
+
+// 1.1    The growth policy
+//------------------------------------------------------------------------------
+// 1.1.1
 // dj_arena_growth
 //   enum: how a chained arena sizes each next region. Declared whatever
-// D_CFG_ARENA_CHAIN says, so that code naming a policy still compiles on a
-// build that cannot chain - it simply never grows. Degrade, never error.
+// D_CFG_ARENA_CHAIN says, so that code naming a policy compiles on a build
+// that cannot chain; such an arena never grows, so the policy goes unread.
 enum dj_arena_growth
 {
     // every region is the same size: bounded waste, linear upstream calls
@@ -107,260 +146,628 @@ enum dj_arena_growth
     D_ARENA_GROWTH_EXPONENTIAL = 2
 };
 
+// 1.2    Regions and the arena
+//------------------------------------------------------------------------------
+// 1.2.1
 // dj_arena_region
-//   struct: the header of one contiguous region, placed at the front of the
-// block obtained from the upstream source. The payload follows it, aligned to
-// the arena's region alignment.
-//   The header is deliberately three fields (two without chaining). It is
-// paid once per REGION, not once per allocation, which is the whole reason an
-// arena is cheap - so the temptation to record more here should be weighed
-// against the fact that nothing in the header is ever read on the hot path
-// except `used`.
+//   struct: the header of one contiguous region, at the front of the block
+// obtained from the source; the payload follows it, aligned to the arena's
+// region alignment. It is paid once per region, never per allocation, and
+// only `used` is read on the hot path, so a field added here is weighed
+// against every region of every arena of a program.
 struct dj_arena_region
 {
 #if (D_INTERNAL_ARENA_CHAIN == 1)
     struct dj_arena_region* next;      // the next region, or NULL
-#endif
+#endif  // D_INTERNAL_ARENA_CHAIN
     dj_mem_size             capacity;  // payload bytes in this region
     dj_mem_size             used;      // payload bytes handed out
 };
 
+// 1.2.2
 // dj_arena
-//   struct: a monotonic bump allocator over one or more regions.
-//   NOT THREAD-SAFE, and deliberately so: a lock inside the allocate path
-// would cost every single-threaded caller an atomic, and a caller that needs
-// one knows where to put it. Give each thread its own arena, or wrap this one.
+//   struct: a monotonic bump allocator over one or more regions. The regions
+// form a chain in cursor order: those before the cursor's region are spent
+// until the next reset or rewind, and every region after it is empty, kept
+// by a reset or a rewind for the allocations that follow.
 struct dj_arena
 {
-    // where regions come from. Resolved at init, so the "is it set" question
-    // is asked once per arena rather than once per allocation
+    // where regions come from, resolved once at init rather than on every
+    // allocation
     struct dj_mem_source    source;
 
-    // the first region. When chaining is off this is the ONLY region, and
-    // every traversal below collapses to it
+    // the first region; without chaining, the only one
     struct dj_arena_region* head;
 
-    // the payload size of the next region to request. Present in BOTH shapes:
-    // an unchained arena requests exactly one region, and a caller asking for
-    // a one-megabyte fixed arena must get one rather than the default size
+    // the payload size of the next region to request. An unchained arena
+    // requests one region, and an arena configured with a first-region size
+    // must get that size, so the field is kept in both shapes
     dj_mem_size             next_bytes;
 
 #if (D_INTERNAL_ARENA_CHAIN == 1)
-    struct dj_arena_region* current;      // the region the bump cursor is in
-    struct dj_arena_region* tail;         // the last region, for O(1) append
-    dj_mem_size             region_count;
-#endif
+    struct dj_arena_region* current;       // the region the cursor is in
+    struct dj_arena_region* tail;          // the last region of the chain
+    dj_mem_size             region_count;  // the regions in the chain
+#endif  // D_INTERNAL_ARENA_CHAIN
 
 #if (D_INTERNAL_ARENA_LAST_ALLOC == 1)
-    void*                  last_ptr;     // the most recent allocation
-    dj_mem_size             last_size;    // its size, or 0 if none is popable
-#endif
+    void*                   last_ptr;      // the most recent allocation
+    dj_mem_size             last_size;     // its size; 0 when none is popable
+#endif  // D_INTERNAL_ARENA_LAST_ALLOC
 
-    dj_mem_size             capacity;     // total payload bytes across regions
-    dj_mem_size             max_bytes;    // hard ceiling; 0 means unbounded
-    dj_mem_size             align;        // alignment regions are requested at
-    uint32_t               flags;
+    dj_mem_size             capacity;      // payload bytes across the regions
+    dj_mem_size             max_bytes;     // ceiling on capacity; 0 for none
+    dj_mem_size             align;         // the regions' alignment
+    uint32_t                flags;         // D_ARENA_FLAG_*
 
 #if (D_INTERNAL_ARENA_GROWTH_RUNTIME == 1)
-    enum dj_arena_growth    growth;
-#endif
+    enum dj_arena_growth    growth;        // how the next region is sized
+#endif  // D_INTERNAL_ARENA_GROWTH_RUNTIME
 
 #if (D_INTERNAL_MEM_STATS == 1)
-    struct dj_mem_stats     stats;
-#endif
+    struct dj_mem_stats     stats;         // the accounting
+#endif  // D_INTERNAL_MEM_STATS
 };
 
+// 1.2.3
 // D_ARENA_FLAG_FOREIGN_HEAD
-//   constant: set when the first region lives inside memory the caller
-// supplied, so release must not hand it to the source. This is what makes
-// d_arena_init_buffer possible without a second arena type.
-#define D_ARENA_FLAG_FOREIGN_HEAD   ((uint32_t)0x00000001u)
+//   constant: the first region lies in memory the caller supplied, so
+// d_arena_release does not give it to the source. This is what lets
+// d_arena_init_buffer make an ordinary arena.
+#define D_ARENA_FLAG_FOREIGN_HEAD ((uint32_t)0x00000001u)
 
+// 1.2.4
 // D_ARENA_FLAG_FIXED
-//   constant: set when this arena must never obtain another region, whatever
-// the build supports. The per-instance form of D_CFG_ARENA_CHAIN=0.
-#define D_ARENA_FLAG_FIXED          ((uint32_t)0x00000002u)
+//   constant: the arena never obtains another region, whatever the build
+// supports; the per-arena form of D_CFG_ARENA_CHAIN 0.
+#define D_ARENA_FLAG_FIXED ((uint32_t)0x00000002u)
 
+// 1.3    Configuration and marks
+//------------------------------------------------------------------------------
+// 1.3.1
 // dj_arena_config
-//   struct: how one arena differs from the configured defaults. EVERY FIELD
-// MAY BE ZERO, and a zeroed config is exactly "the defaults" - so a caller
-// that wants an ordinary arena passes NULL and one that wants to change a
-// single thing changes a single field.
+//   struct: how one arena differs from the configured defaults. A zero field
+// means its default, except `growth`, whose zero is D_ARENA_GROWTH_FIXED: a
+// caller starts from d_arena_config_default, which names the configured
+// policy, and changes the fields it cares about.
 struct dj_arena_config
 {
-    // where regions come from. Unset (zeroed) means the configured default
+    // where regions come from; unset (zeroed) for the configured default
     struct dj_mem_source source;
 
-    // the payload size of the first region; 0 means D_CFG_ARENA_REGION_BYTES
+    // the payload size of the first region; 0 for D_CFG_ARENA_REGION_BYTES
     dj_mem_size          initial_bytes;
 
-    // a ceiling on TOTAL payload across every region; 0 means unbounded.
-    // This is the knob that turns an arena into a budget: exceed it and
-    // allocation reports D_MEM_ERR_EXHAUSTED rather than asking upstream
+    // a ceiling on the payload of every region together; 0 for none. Past
+    // it, allocation reports D_MEM_ERR_EXHAUSTED rather than asking the
+    // source, which turns an arena into a budget
     dj_mem_size          max_bytes;
 
-    // the alignment regions are requested at; 0 means the configured default
+    // the alignment regions are requested at; 0 for the configured default
     dj_mem_size          align;
 
-    // how the next region is sized. Ignored when the growth policy is pinned
-    // at compile time
+    // how the next region is sized; read only where the policy is a field
+    // (D_CFG_ARENA_GROWTH_RUNTIME)
     enum dj_arena_growth growth;
 };
 
 #if (D_INTERNAL_ARENA_MARKS == 1)
 
+// 1.3.2
 // dj_arena_mark
-//   struct: a position in an arena, taken by d_arena_mark_get and restored by
-// d_arena_rewind. A VALUE THE CALLER HOLDS - the arena carries no field for
-// it - which is why marks nest naturally and cost the arena nothing.
-//   A mark is invalidated by reset, release, and by rewinding to an EARLIER
-// mark. Using an invalidated mark is undefined unless
-// D_CFG_ARENA_VALIDATE_MARKS is on, in which case rewind reports
-// D_MEM_ERR_FOREIGN instead.
+//   struct: a position in an arena, taken by d_arena_mark_get and returned
+// to by d_arena_rewind. The caller holds it and the arena keeps no record of
+// it, so marks nest and cost the arena nothing. A reset, a release and a
+// rewind to an earlier mark invalidate it.
 struct dj_arena_mark
 {
-    struct dj_arena_region* region;
-    dj_mem_size             used;
+    struct dj_arena_region* region;  // the cursor's region when taken
+    dj_mem_size             used;    // that region's used bytes when taken
 };
 
 #endif  // D_INTERNAL_ARENA_MARKS
 
 
-// I.    lifecycle
-struct dj_arena_config d_arena_config_default(void);
-enum dj_mem_status d_arena_init(
+//==============================================================================
+// 2.  LIFECYCLE
+//==============================================================================
+
+
+// 2.1    Initialization
+//------------------------------------------------------------------------------
+/**
+ * @brief Builds the configuration an arena takes when it is given none.
+ *
+ * @note Every field is the zero d_arena_init reads as its default, and
+ *       `growth` names the configured policy, so changing one field of the
+ *       result changes one thing.
+ *
+ * @return the configuration of the configured defaults.
+ */
+struct dj_arena_config
+d_arena_config_default(void);
+
+/**
+ * @brief Prepares an arena over a source; obtains no memory.
+ *
+ * @note The first region is taken on the first allocation, so an arena that
+ *       is made and never used costs its struct alone.
+ *
+ * @param[out] _arena   the arena to prepare; not `NULL`.
+ * @param[in]  _config  how it differs from the defaults; `NULL` for no
+ *                      difference.
+ * @pre `_arena` holds no region: one in use is released first, or its
+ *      regions are lost to it.
+ * @return `D_MEM_OK`; `D_MEM_ERR_NULL` when `_arena` is `NULL`; or
+ *         `D_MEM_ERR_INVALID` when the configuration names an inadmissible
+ *         alignment, which leaves the arena empty and with no source: it
+ *         allocates nothing, d_arena_is_valid says it is not valid, and
+ *         releasing it is safe.
+ */
+enum dj_mem_status
+d_arena_init(
     struct dj_arena*              _arena,
     const struct dj_arena_config* _config
 );
-enum dj_mem_status d_arena_init_buffer(
+
+/**
+ * @brief Prepares an arena over memory the caller owns, with no source.
+ *
+ * @note The arena puts its one region's header at the first suitably aligned
+ *       address of the buffer and hands out the rest. It never obtains a
+ *       second region, and d_arena_release gives the buffer to no one.
+ *
+ * @param[out] _arena   the arena to prepare; not `NULL`.
+ * @param[in]  _buffer  the memory; not `NULL`, and it outlives the arena.
+ * @param[in]  _bytes   its length: room for the alignment padding, a region
+ *                      header and at least one byte.
+ * @return `D_MEM_OK`; `D_MEM_ERR_NULL` when a pointer is `NULL`; or
+ *         `D_MEM_ERR_INVALID` when the buffer is too small to hold a region,
+ *         which leaves the arena empty and with no source: it allocates
+ *         nothing, leaves the buffer alone, and releasing it is safe.
+ */
+enum dj_mem_status
+d_arena_init_buffer(
     struct dj_arena* _arena,
     void*            _buffer,
     dj_mem_size      _bytes
 );
-void d_arena_reset(
-    struct dj_arena* _arena
-);
-void d_arena_trim(
-    struct dj_arena* _arena
-);
-void d_arena_release(
+
+// 2.2    Bulk reclamation
+//------------------------------------------------------------------------------
+/**
+ * @brief Takes back every byte the arena handed out, and keeps its regions.
+ *
+ * @note No destructor runs: the arena deals in storage, and the caller
+ *       finishes anything with a lifetime first. The allocations that follow
+ *       are served from the kept regions, in chain order, before the arena
+ *       asks its source for another.
+ *
+ * @param[in,out] _arena  the arena; `NULL` does nothing.
+ * @post every pointer the arena handed out, and every mark taken from it, is
+ *       invalid; the arena holds the same regions, all of them empty.
+ */
+void
+d_arena_reset(
     struct dj_arena* _arena
 );
 
-// II.   allocation
-void* d_arena_allocate(
+/**
+ * @brief Gives every region but the first back to the source, then resets.
+ *
+ * @note The middle ground between reset and release: an arena that spiked
+ *       once gives the spike back and keeps the region it always uses.
+ *
+ * @param[in,out] _arena  the arena; `NULL` does nothing.
+ * @post as d_arena_reset; the arena holds one region at most.
+ */
+void
+d_arena_trim(
+    struct dj_arena* _arena
+);
+
+/**
+ * @brief Gives every region back to the source, and leaves the arena empty
+ *        and ready for use.
+ *
+ * @note A region the caller supplied (d_arena_init_buffer) is given to no
+ *       one.
+ *
+ * @param[in,out] _arena  the arena; `NULL` does nothing.
+ * @post as d_arena_reset; the arena holds no region. An arena that was over
+ *       the caller's buffer has no source left, and allocates nothing more.
+ */
+void
+d_arena_release(
+    struct dj_arena* _arena
+);
+
+
+//==============================================================================
+// 3.  ALLOCATION
+//==============================================================================
+
+
+// 3.1    Allocation
+//------------------------------------------------------------------------------
+/**
+ * @brief Allocates bytes from the arena.
+ *
+ * @note A request is served from the cursor's region; failing that, from the
+ *       first region kept ahead of the cursor that can hold it, which moves
+ *       up to just after the cursor; failing that, from a new region the
+ *       source supplies, linked just after the cursor.
+ *
+ * @param[in,out] _arena  the arena; not `NULL`.
+ * @param[in]     _bytes  the size; 0 returns `NULL`, and is no error.
+ * @param[in]     _align  the alignment, a power of two; 0 for the configured
+ *                        default.
+ * @return the bytes, uninitialized (poisoned or zeroed where the build says
+ *         so), or `NULL` when the arena can neither serve the request nor
+ *         grow to.
+ */
+void*
+d_arena_allocate(
     struct dj_arena* _arena,
     dj_mem_size      _bytes,
     dj_mem_size      _align
 );
-enum dj_mem_status d_arena_allocate_ex(
+
+/**
+ * @brief Allocates bytes from the arena, and says why when it cannot.
+ *
+ * @note Served as d_arena_allocate serves a request.
+ *
+ * @param[in,out] _arena  the arena; not `NULL`.
+ * @param[in]     _bytes  the size; not 0.
+ * @param[in]     _align  the alignment, a power of two; 0 for the configured
+ *                        default.
+ * @param[out]    _out    the block, or the empty block on failure; not
+ *                        `NULL`.
+ * @return `D_MEM_OK`; `D_MEM_ERR_NULL` when a pointer is `NULL`;
+ *         `D_MEM_ERR_INVALID` for a zero size or an inadmissible alignment;
+ *         `D_MEM_ERR_OVERFLOW` when the size, with its guard bands and its
+ *         padding, cannot be counted; or `D_MEM_ERR_EXHAUSTED` when no
+ *         region can hold it and the arena may not, or could not, grow.
+ */
+enum dj_mem_status
+d_arena_allocate_ex(
     struct dj_arena*     _arena,
     dj_mem_size          _bytes,
     dj_mem_size          _align,
     struct dj_mem_block* _out
 );
-void* d_arena_allocate_array(
+
+/**
+ * @brief Allocates storage for `_count` elements of `_element_size` bytes.
+ *
+ * @note The product is checked: a count that overflowed it would give an
+ *       allocation smaller than the caller believes it has.
+ *
+ * @param[in,out] _arena         the arena; not `NULL`.
+ * @param[in]     _count         the element count.
+ * @param[in]     _element_size  the size of one element.
+ * @param[in]     _align         the alignment, a power of two; 0 for the
+ *                               configured default.
+ * @return the storage, or `NULL` when the product overflows or the arena
+ *         cannot serve it.
+ */
+void*
+d_arena_allocate_array(
     struct dj_arena* _arena,
     dj_mem_size      _count,
     dj_mem_size      _element_size,
     dj_mem_size      _align
 );
-void* d_arena_duplicate(
+
+/**
+ * @brief Copies a range of bytes into the arena.
+ *
+ * @param[in,out] _arena   the arena; not `NULL`.
+ * @param[in]     _source  the bytes; `NULL` returns `NULL`.
+ * @param[in]     _bytes   how many; 0 returns `NULL`.
+ * @param[in]     _align   the alignment, a power of two; 0 for the
+ *                         configured default.
+ * @return the copy, or `NULL` when the arena cannot serve it.
+ */
+void*
+d_arena_duplicate(
     struct dj_arena* _arena,
     const void*      _source,
     dj_mem_size      _bytes,
     dj_mem_size      _align
 );
-char* d_arena_duplicate_string(
+
+/**
+ * @brief Copies a null-terminated string into the arena, terminator and all.
+ *
+ * @note The copy is aligned to 1: a string needs no more, and a stricter
+ *       alignment would pad the commonest allocation an arena makes.
+ *
+ * @param[in,out] _arena  the arena; not `NULL`.
+ * @param[in]     _text   the string; `NULL` returns `NULL`.
+ * @return the copy, or `NULL` when the arena cannot serve it.
+ */
+char*
+d_arena_duplicate_string(
     struct dj_arena* _arena,
     const char*      _text
 );
 
-// III.  last-allocation operations
 #if (D_INTERNAL_ARENA_LAST_ALLOC == 1)
-void* d_arena_extend(
+
+// 3.2    The last allocation
+//------------------------------------------------------------------------------
+/**
+ * @brief Grows an allocation: in place when it is the arena's most recent
+ *        and its region has room, by a copy otherwise.
+ *
+ * @note A buffer appended to in a loop grows in place each time nothing
+ *       else was allocated between, which makes a growable buffer on an
+ *       arena cost a compare and an add per growth.
+ *
+ * @param[in,out] _arena      the arena; not `NULL`.
+ * @param[in]     _ptr        the allocation; not `NULL`.
+ * @param[in]     _old_bytes  its size.
+ * @param[in]     _new_bytes  the size wanted; at least `_old_bytes`.
+ * @param[in]     _align      the alignment it was allocated at.
+ * @return the grown allocation, which is `_ptr` when it grew in place, or
+ *         `NULL` on failure, which leaves `_ptr` as it was.
+ * @post when the result is not `_ptr`, the bytes at `_ptr` stay allocated,
+ *       and unused, until the next reset or rewind.
+ */
+void*
+d_arena_extend(
     struct dj_arena* _arena,
     void*            _ptr,
     dj_mem_size      _old_bytes,
     dj_mem_size      _new_bytes,
     dj_mem_size      _align
 );
-bool d_arena_pop_last(
+
+/**
+ * @brief Gives the arena's most recent allocation back.
+ *
+ * @note The one release an arena can make: an allocation that is not the
+ *       most recent is refused, not ignored. The alignment padding before
+ *       it is not recovered, nor is the part of its leading guard wider than
+ *       one band.
+ *
+ * @param[in,out] _arena  the arena; not `NULL`.
+ * @param[in]     _ptr    the allocation; not `NULL`.
+ * @param[in]     _bytes  its size.
+ * @return `true` when it was the most recent allocation and is given back;
+ *         `false`, with nothing changed, otherwise.
+ * @post on `true`, `_ptr` is invalid.
+ */
+bool
+d_arena_pop_last(
     struct dj_arena* _arena,
     void*            _ptr,
     dj_mem_size      _bytes
 );
-#endif
 
-// IV.   mark and rewind
+#endif  // D_INTERNAL_ARENA_LAST_ALLOC
+
+
+//==============================================================================
+// 4.  MARK AND REWIND
+//==============================================================================
+
+
 #if (D_INTERNAL_ARENA_MARKS == 1)
-struct dj_arena_mark d_arena_mark_get(
+
+// 4.1    Marks
+//------------------------------------------------------------------------------
+/**
+ * @brief Takes a mark: the arena's position, to rewind to later.
+ *
+ * @note Marks nest: taking several and rewinding to them in reverse order is
+ *       a stack, with no record kept per allocation.
+ *
+ * @param[in] _arena  the arena; `NULL` gives an empty mark.
+ * @return the mark. A mark from an arena with no region yet is empty, and
+ *         rewinding to it empties the arena.
+ */
+struct dj_arena_mark
+d_arena_mark_get(
     const struct dj_arena* _arena
 );
-enum dj_mem_status d_arena_rewind(
+
+/**
+ * @brief Returns the arena to a mark.
+ *
+ * @note Everything allocated since the mark comes back. The regions it
+ *       filled are kept, empty, ahead of the cursor, so a burst after the
+ *       rewind asks the source for nothing a burst before it obtained.
+ *
+ * @param[in,out] _arena  the arena; not `NULL`.
+ * @param[in]     _mark   a mark taken from this arena since its last reset,
+ *                        and not invalidated by a rewind to an earlier mark.
+ * @return `D_MEM_OK`; `D_MEM_ERR_NULL` when `_arena` is `NULL`; or, where
+ *         D_CFG_ARENA_VALIDATE_MARKS is on, `D_MEM_ERR_FOREIGN` for a mark
+ *         that names no region of this arena, which changes nothing. Any
+ *         other misused mark is undefined.
+ * @post every pointer allocated since the mark, and every mark taken since
+ *       it, is invalid.
+ */
+enum dj_mem_status
+d_arena_rewind(
     struct dj_arena*     _arena,
     struct dj_arena_mark _mark
 );
-#endif
 
-// V.    queries
-bool d_arena_is_valid(
+#endif  // D_INTERNAL_ARENA_MARKS
+
+
+//==============================================================================
+// 5.  QUERIES
+//==============================================================================
+
+
+// 5.1    Population
+//------------------------------------------------------------------------------
+/**
+ * @brief Whether an arena has been prepared.
+ *
+ * @param[in] _arena  the arena; may be `NULL`.
+ * @return `true` when the arena has a usable source or a region already;
+ *         `false` for `NULL` or an arena with neither. A prepared arena
+ *         that has allocated nothing yet is valid.
+ */
+bool
+d_arena_is_valid(
     const struct dj_arena* _arena
 );
-dj_mem_size d_arena_used(
+
+/**
+ * @brief The bytes the arena has handed out, guard bands and alignment
+ *        padding included.
+ *
+ * @param[in] _arena  the arena; may be `NULL`.
+ * @return the bytes, or 0 for `NULL`.
+ */
+dj_mem_size
+d_arena_used(
     const struct dj_arena* _arena
 );
-dj_mem_size d_arena_capacity(
+
+/**
+ * @brief The payload bytes of every region the arena holds, the kept ones
+ *        included; region headers are overhead, not capacity.
+ *
+ * @param[in] _arena  the arena; may be `NULL`.
+ * @return the bytes, or 0 for `NULL`.
+ */
+dj_mem_size
+d_arena_capacity(
     const struct dj_arena* _arena
 );
-dj_mem_size d_arena_remaining(
+
+/**
+ * @brief The largest request the arena can serve without asking its source
+ *        for more.
+ *
+ * @note It is the larger of the bytes left in the cursor's region and the
+ *       size of the largest region kept ahead of it, each of which is
+ *       empty. Alignment padding and guard bands are not deducted, so it is
+ *       an upper bound, exact when they are zero.
+ *
+ * @param[in] _arena  the arena; may be `NULL`.
+ * @return the bytes, or 0 for `NULL` or an arena with no region.
+ */
+dj_mem_size
+d_arena_remaining(
     const struct dj_arena* _arena
 );
-dj_mem_size d_arena_region_count(
+
+/**
+ * @brief The regions the arena holds, the kept ones included.
+ *
+ * @param[in] _arena  the arena; may be `NULL`.
+ * @return the count: 0 or 1 in a build without chaining, and 0 for `NULL`.
+ */
+dj_mem_size
+d_arena_region_count(
     const struct dj_arena* _arena
 );
-enum dj_mem_status d_arena_stats(
+
+// 5.2    Accounting and ownership
+//------------------------------------------------------------------------------
+/**
+ * @brief Copies out the arena's accounting.
+ *
+ * @param[in]  _arena  the arena; not `NULL`.
+ * @param[out] _out    the copy; not `NULL`.
+ * @return `D_MEM_OK`; `D_MEM_ERR_NULL` when a pointer is `NULL`; or
+ *         `D_MEM_ERR_UNSUPPORTED` in a build that keeps no accounting, with
+ *         `*_out` zeroed.
+ */
+enum dj_mem_status
+d_arena_stats(
     const struct dj_arena* _arena,
     struct dj_mem_stats*   _out
 );
+
 #if (D_INTERNAL_ARENA_OWNS == 1)
-bool d_arena_owns(
+
+/**
+ * @brief Whether a pointer lies in memory the arena hands out.
+ *
+ * @note A walk of the regions, so a diagnostic, not a hot-path call. A
+ *       pointer into a region's payload counts; one into its header does
+ *       not.
+ *
+ * @param[in] _arena  the arena; may be `NULL`.
+ * @param[in] _ptr    the pointer; may be `NULL`.
+ * @return `true` when `_ptr` lies in the payload of a region of the arena;
+ *         `false` otherwise, and for `NULL`.
+ */
+bool
+d_arena_owns(
     const struct dj_arena* _arena,
     const void*            _ptr
 );
-#endif
 
-// VI.   composition
+#endif  // D_INTERNAL_ARENA_OWNS
+
+
+//==============================================================================
+// 6.  COMPOSITION
+//==============================================================================
+
+
 #if (D_INTERNAL_ARENA_AS_SOURCE == 1)
-struct dj_mem_source d_arena_as_source(
+
+// 6.1    The arena as a source
+//------------------------------------------------------------------------------
+/**
+ * @brief Presents the arena as a byte source, for a pool, a slab or another
+ *        arena to draw its blocks from.
+ *
+ * @note The source's release gives a block back only when it is the arena's
+ *       most recent allocation and last-allocation tracking is built, and
+ *       does nothing otherwise. Its max_size is an upper bound on the next
+ *       request it can serve: the larger of d_arena_remaining and what the
+ *       arena could still obtain from its own source within its budget.
+ *
+ * @param[in] _arena  the arena; `NULL` gives the unset source.
+ * @pre the arena outlives every allocator that draws from it.
+ * @return the source.
+ */
+struct dj_mem_source
+d_arena_as_source(
     struct dj_arena* _arena
 );
-#endif
+
+#endif  // D_INTERNAL_ARENA_AS_SOURCE
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                     VII.   LAYOUT ASSERTIONS                            ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 7.  LAYOUT ASSERTIONS
+//==============================================================================
+
 
 #if (D_INTERNAL_MEM_ASSERT_LAYOUT == 1)
 
+// 7.1    The headers' budget
+//------------------------------------------------------------------------------
+//   The region header is the arena's only per-region cost, so its size is
+// asserted rather than assumed: a field added to it is paid by every region
+// of every arena of a program, and this is what makes adding one deliberate.
 D_STATIC_ASSERT(offsetof(struct dj_arena, source) == 0,
                 "dj_arena.source must lead the struct");
 
-#   if (D_INTERNAL_ARENA_CHAIN == 1)
+#if (D_INTERNAL_ARENA_CHAIN == 1)
 D_STATIC_ASSERT(offsetof(struct dj_arena_region, next) == 0,
                 "dj_arena_region.next must lead the header");
-#   else
+#else
 D_STATIC_ASSERT(offsetof(struct dj_arena_region, capacity) == 0,
                 "dj_arena_region.capacity must lead the unchained header");
-#   endif
+#endif  // D_INTERNAL_ARENA_CHAIN
 
-//   The region header is the arena's only per-region cost, so its size is
-// asserted rather than assumed: an added field here is paid on every region
-// in every arena in the program, and this is the line that makes such an
-// addition a deliberate act.
 D_STATIC_ASSERT(sizeof(struct dj_arena_region) <=
-                    (3 * sizeof(dj_mem_size)) + sizeof(void*),
+                    ((3 * sizeof(dj_mem_size)) + sizeof(void*)),
                 "dj_arena_region header has grown beyond its budget");
 
 #endif  // D_INTERNAL_MEM_ASSERT_LAYOUT

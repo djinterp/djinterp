@@ -148,8 +148,10 @@ VIII. ARGUMENT POLICY
 #   define D_MEM_EXTERN_INLINE      inline
 
 #if D_ENV_PP_HAS_VARIADIC_MACROS
+D_ENV_PP_VARIADIC_QUIET_BEGIN
     // aggregate construction: T{ ... }
 #   define D_MEM_LITERAL(T, ...)    T{ __VA_ARGS__ }
+D_ENV_PP_VARIADIC_QUIET_END
 #endif  // D_ENV_PP_HAS_VARIADIC_MACROS
 #else
 #   if (D_INTERNAL_MEM_HEADER_ONLY == 1)
@@ -163,8 +165,10 @@ VIII. ARGUMENT POLICY
 #   endif
 
 #if D_ENV_PP_HAS_VARIADIC_MACROS
+D_ENV_PP_VARIADIC_QUIET_BEGIN
     // aggregate construction: (struct T){ ... }  (C99 compound literal)
 #   define D_MEM_LITERAL(T, ...)    (struct T){ __VA_ARGS__ }
+D_ENV_PP_VARIADIC_QUIET_END
 #endif  // D_ENV_PP_HAS_VARIADIC_MACROS
 #endif
 

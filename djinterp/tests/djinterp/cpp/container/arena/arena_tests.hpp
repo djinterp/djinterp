@@ -1,18 +1,17 @@
 /*******************************************************************************
 * djinterp [cpp][container]                                      arena_tests.hpp
 *
-*   Declarations, fixtures, the per-suite assertion macro and the spec for the
-* container/arena/ unit tests (the floor suite): arena.hpp, arena_traits.hpp,
-* arena_concepts.hpp, and tree/'s arena_tree.hpp, arena_tree_traits.hpp and
-* arena_tree_concepts.hpp.  Two faces, selected by DTEST_SPEC_MODE: normal mode
-* (the section TUs) pulls in the fixtures; spec mode (the runner) pulls in
-* test_defaults.hpp and exposes arena_spec().  Each section includes its own
-* header and nothing else of the arena, so every header is compiled alone.
-*
-*   The section .cpp files that DEFINE these predicates:
-*     arena_tests_links.cpp        - arena.hpp I to IV: flags, policies, presets
-*     arena_tests_node.cpp         - arena.hpp V: arena_node
-*     arena_tests_arena.cpp        - arena.hpp VI: the arena container
+* The container arena's suite, the floor suite: arena.hpp, arena_traits.hpp
+* and arena_concepts.hpp, and tree/'s arena_tree.hpp, arena_tree_traits.hpp
+* and arena_tree_concepts.hpp, a block each, tree/'s traits and concepts
+* sharing one. Two faces, chosen by DTEST_SPEC_MODE: normal mode, the section
+* files', has the fixtures; spec mode, the runner's, has arena_spec(). Each
+* section includes its own header and nothing else of the arena, so every
+* header is compiled alone.
+*   The section files that define the tests:
+*     arena_tests_links.cpp        - arena.hpp 1 and 2: ids and policies
+*     arena_tests_node.cpp         - arena.hpp 3: DArenaNode
+*     arena_tests_arena.cpp        - arena.hpp 4: DNodeArena
 *     arena_tests_traits.cpp       - arena_traits.hpp
 *     arena_tests_concepts.cpp     - arena_concepts.hpp (C++20)
 *     arena_tests_tree.cpp         - tree/arena_tree.hpp
@@ -23,135 +22,214 @@
 * path:      /tests/djinterp/cpp/container/arena/arena_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.11.16
+*                                                            revised: 2026.12.05
 *******************************************************************************/
-#ifndef DJINTERP_CONTAINER_ARENA_TESTS_
-#define DJINTERP_CONTAINER_ARENA_TESTS_ 1
+
+/*
+TABLE OF CONTENTS
+=================
+1.  CHECKS
+    ------
+2.  FIXTURES
+    --------
+    1.  Payloads
+    2.  Structural look-alikes
+3.  TESTS
+    -----
+    1.  The links
+    2.  The node
+    3.  The arena
+    4.  The traits
+    5.  The concepts
+    6.  The tree
+    7.  The tree's traits and concepts
+4.  SPEC
+    ----
+    1.  The provider
+*/
+
+#ifndef DJINTERP_TESTS_CPP_CONTAINER_ARENA_TESTS_HPP
+#define DJINTERP_TESTS_CPP_CONTAINER_ARENA_TESTS_HPP 1
 
 // std
-#include <cstdio>   // std::printf
-#include <memory>   // std::unique_ptr
-#include <vector>   // std::vector
+#include <cstdio>  // std::printf
+#ifndef DTEST_SPEC_MODE
+    #include <memory>  // std::unique_ptr
+#endif  // DTEST_SPEC_MODE
 // djinterp
 #include <djinterp/cpp/djinterp.hpp>  // framework root
+#include <djinterp/env/env.h>         // D_ENV_PP_VARIADIC_QUIET_BEGIN, _END
 #ifdef DTEST_SPEC_MODE
-#include <djinterp/modules/test/cpp/test_defaults.hpp>  // module_spec (spec)
-#endif
+    #include <djinterp/modules/test/cpp/test_defaults.hpp>  // module_spec
+#endif  // DTEST_SPEC_MODE
 
 
-// the name ::djinterp::test exists in both faces for the dt alias below
-namespace djinterp { namespace test {} }
+// the name ::djinterp::test exists in both faces, for the dt alias below
+NS_DJINTERP
+NS_TEST
+NS_END  // test
+NS_END  // djinterp
+
 
 NS_DJINTERP
 NS_TESTING
 
-// dt names DTest's entities (djinterp::test).
+
+//==============================================================================
+// 1.  CHECKS
+//==============================================================================
+
+
+// dt
+//   namespace: DTest's entities, djinterp::test.
 namespace dt = ::djinterp::test;
 
-
-// arena_check
-//   function: routes one D_AN_CHECK evaluation.  Prints the failing
-// expression and its location and hands the condition back.
+/**
+ * @brief Routes one D_AN_CHECK: prints the expression that failed and where
+ *        it is, and hands the condition back.
+ *
+ * @param[in] _condition   the condition's value.
+ * @param[in] _expression  the condition's text.
+ * @param[in] _file        the file the check is in.
+ * @param[in] _line        the line the check is on.
+ * @return `_condition`.
+ */
 inline
-bool arena_check(
+bool
+arena_check(
     bool        _condition,
     const char* _expression,
     const char* _file,
     int         _line
 )
 {
+    // a failure is printed
     if (!_condition)
     {
-        std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expression);
+        std::printf("    [FAIL] %s:%d: %s\n",
+                    _file,
+                    _line,
+                    _expression);
     }
 
     return _condition;
 }
 
+D_ENV_PP_VARIADIC_QUIET_BEGIN
+
 // D_AN_CHECK
-//   macro: fail the current test - return false from the enclosing predicate -
-// unless the condition holds, printing the expression that failed.  Variadic
-// so a condition may contain top-level commas.  Unique letters (AN) so
-// co-compiled suites never collide on the macro name.
+//   macro: fails the current test, returning false from the predicate it is
+// in, unless the condition holds, and prints the expression that failed. A
+// macro, so the text and the place are the caller's; variadic, so a
+// condition may hold top-level commas. AN, the suite's letters, keeps the
+// name apart from the other suites' checks.
 #define D_AN_CHECK(...)                                                       \
     do                                                                        \
     {                                                                         \
-        if (!::djinterp::testing::arena_check(                                \
-                 (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__))            \
+        if (!::djinterp::testing::arena_check((__VA_ARGS__),                  \
+                                              #__VA_ARGS__,                   \
+                                              __FILE__,                       \
+                                              __LINE__))                      \
         {                                                                     \
             return false;                                                     \
         }                                                                     \
     }                                                                         \
     while (0)
 
+D_ENV_PP_VARIADIC_QUIET_END
 
-#ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-// ===========================================================================
-// Fixtures - payloads
-// ===========================================================================
+//==============================================================================
+// 2.  FIXTURES
+//==============================================================================
+#ifndef DTEST_SPEC_MODE
 
-// an_payload
-//   type: a small payload with equality, for the node and arena tests.
-struct an_payload
+
+// 2.1    Payloads
+//------------------------------------------------------------------------------
+// DAnPayload
+//   struct: a small payload with equality, for the node and arena tests.
+struct DAnPayload
 {
-    int value;
-
-    friend bool
-    operator==(const an_payload& _a,
-               const an_payload& _b)
+    /**
+     * @brief Whether two payloads hold the same value.
+     *
+     * @param[in] _a  a payload.
+     * @param[in] _b  another.
+     * @return `true` when they do.
+     */
+    friend
+    bool operator==(
+        const DAnPayload& _a,
+        const DAnPayload& _b
+    )
     {
-        return (_a.value == _b.value);
+        return (_a.m_value == _b.m_value);
     }
+
+    int m_value;  // the value
 };
 
-// an_move_only
-//   type: movable but not copyable - still a valid payload.
-struct an_move_only
+// DAnMoveOnly
+//   struct: movable but not copyable: still a payload.
+struct DAnMoveOnly
 {
-    std::unique_ptr<int> p;
+    std::unique_ptr<int> m_pointer;  // what makes it move-only
 };
 
-// an_immovable
-//   type: neither copyable nor movable - not a valid payload.
-struct an_immovable
+// DAnImmovable
+//   struct: neither copyable nor movable: not a payload.
+struct DAnImmovable
 {
-    an_immovable() = default;
-    an_immovable(const an_immovable&) = delete;
-    an_immovable(an_immovable&&)      = delete;
+    DAnImmovable() = default;
+
+private:
+    D_DELETED_FN(DAnImmovable(const DAnImmovable& _other))
+
+    D_DELETED_FN(DAnImmovable(DAnImmovable&& _other))
 };
 
-// an_indestructible
-//   type: its destructor is deleted - not a valid payload.
-struct an_indestructible
+// DAnIndestructible
+//   struct: its destructor is deleted: not a payload.
+struct DAnIndestructible
 {
-    ~an_indestructible() = delete;
+private:
+    D_DELETED_FN(~DAnIndestructible())
 };
 
-
-// ===========================================================================
-// Fixtures - structural look-alikes
-// ===========================================================================
-
-// an_arena_like
-//   type: the three things is_arena looks for (payload_type, link_policy and
-// operator[](node_id)), and nothing of arena<>'s.
-struct an_arena_like
+// 2.2    Structural look-alikes
+//------------------------------------------------------------------------------
+// DAnArenaLike
+//   struct: the three things is_arena asks for, payload_type, link_policy and
+// an index operator, and nothing else of DNodeArena's.
+struct DAnArenaLike
 {
     using payload_type = int;
     using link_policy  = int;
 
-    int operator[](unsigned) const
+    /**
+     * @brief Indexes nothing: the operator's existence is what is_arena asks
+     *        for.
+     *
+     * @param[in] _id  a node; unused.
+     * @return 0.
+     */
+    int operator[](
+        unsigned _id
+    ) const
     {
+        static_cast<void>(_id);
+
         return 0;
     }
 };
 
-// an_rooted_like
-//   type: an_arena_like with root() and has_root(): the arena tree
-// protocol, structurally.
-struct an_rooted_like : an_arena_like
+// DAnRootedLike
+//   struct: DAnArenaLike with root() and has_root(): the arena tree
+// protocol, by structure alone.
+struct DAnRootedLike : public DAnArenaLike
 {
+    // the root: always the first slot, and never there
     unsigned root() const
     {
         return 0;
@@ -163,117 +241,226 @@ struct an_rooted_like : an_arena_like
     }
 };
 
-// an_node_like
-//   type: the five members is_arena_node looks for.
-struct an_node_like
+// DAnNodeLike
+//   struct: the five members is_arena_node asks for. Its fields keep the
+// protocol's names, stable_id and alive, since those are what is asked.
+struct DAnNodeLike
 {
     using payload_type = int;
     using link_policy  = int;
 
-    static constexpr unsigned num_links = 0;
+    static D_CONSTEXPR_VAR unsigned num_links = 0;
 
-    unsigned long long stable_id;
-    bool               alive;
+    unsigned long long stable_id;  // the protocol's identity field
+    bool               alive;      // the protocol's liveness field
 };
 
-#endif  // !DTEST_SPEC_MODE  (fixtures)
+
+#endif  // DTEST_SPEC_MODE
 
 
-// ===========================================================================
-// Declarations  (grouped by section file)
-// ===========================================================================
-
-// links: arena.hpp I to IV
-bool tests_arena_link_flags();
-bool tests_arena_link_policy_presets();
-bool tests_arena_link_policy_indices();
-
-// node: arena.hpp V
-bool tests_arena_node_default_state();
-bool tests_arena_node_constructed_state();
-bool tests_arena_node_links();
-bool tests_arena_node_equality();
-
-// arena: arena.hpp VI
-bool tests_arena_construction();
-bool tests_arena_allocation();
-bool tests_arena_free_list();
-bool tests_arena_append_prepend();
-bool tests_arena_insert();
-bool tests_arena_detach_linked();
-bool tests_arena_detach_unparented();
-bool tests_arena_move_subtree();
-bool tests_arena_collection_and_depth();
-bool tests_arena_traversal();
-bool tests_arena_identity();
-bool tests_arena_clear_and_swap();
-bool tests_arena_equality();
-bool tests_arena_equivalence();
-
-// traits: arena_traits.hpp
-bool tests_arena_traits_payload();
-bool tests_arena_traits_link_policy();
-bool tests_arena_traits_node();
-bool tests_arena_traits_arena();
-bool tests_arena_traits_class();
-
-// concepts: arena_concepts.hpp
-bool tests_arena_concepts_payload_and_policy();
-bool tests_arena_concepts_node_and_arena();
-
-// tree: tree/arena_tree.hpp
-bool tests_arena_tree_root();
-bool tests_arena_tree_add();
-bool tests_arena_tree_remove();
-bool tests_arena_tree_remove_subtree();
-bool tests_arena_tree_clear_swap_equality();
-bool tests_arena_tree_equivalence();
-bool tests_arena_tree_aliases();
-
-// tree traits: tree/arena_tree_traits.hpp, tree/arena_tree_concepts.hpp
-bool tests_arena_tree_traits_identity();
-bool tests_arena_tree_traits_methods();
-bool tests_arena_tree_traits_navigation();
-bool tests_arena_tree_traits_class();
-bool tests_arena_tree_concepts();
+//==============================================================================
+// 3.  TESTS
+//==============================================================================
 
 
-// ===========================================================================
-// The spec  (spec mode only)
-// ===========================================================================
+// 3.1    The links
+//------------------------------------------------------------------------------
+// arena.hpp 1 and 2: the node ids, the link flags and the link policies
+bool
+tests_arena_node_id();
+
+bool
+tests_arena_link_flags();
+
+bool
+tests_arena_link_policy_presets();
+
+bool
+tests_arena_link_policy_indices();
+
+// 3.2    The node
+//------------------------------------------------------------------------------
+// arena.hpp 3: DArenaNode
+bool
+tests_arena_node_default_state();
+
+bool
+tests_arena_node_constructed_state();
+
+bool
+tests_arena_node_links();
+
+bool
+tests_arena_node_equality();
+
+// 3.3    The arena
+//------------------------------------------------------------------------------
+// arena.hpp 4: DNodeArena
+bool
+tests_arena_construction();
+
+bool
+tests_arena_allocation();
+
+bool
+tests_arena_free_list();
+
+bool
+tests_arena_append_prepend();
+
+bool
+tests_arena_insert();
+
+bool
+tests_arena_insert_unparented();
+
+bool
+tests_arena_detach_linked();
+
+bool
+tests_arena_detach_unparented();
+
+bool
+tests_arena_move_subtree();
+
+bool
+tests_arena_collection_and_depth();
+
+bool
+tests_arena_traversal();
+
+bool
+tests_arena_identity();
+
+bool
+tests_arena_clear_and_swap();
+
+bool
+tests_arena_equality();
+
+bool
+tests_arena_equivalence();
+
+// 3.4    The traits
+//------------------------------------------------------------------------------
+// arena_traits.hpp
+bool
+tests_arena_traits_payload();
+
+bool
+tests_arena_traits_link_policy();
+
+bool
+tests_arena_traits_node();
+
+bool
+tests_arena_traits_arena();
+
+bool
+tests_arena_traits_class();
+
+// 3.5    The concepts
+//------------------------------------------------------------------------------
+// arena_concepts.hpp
+bool
+tests_arena_concepts_payload_and_policy();
+
+bool
+tests_arena_concepts_node_and_arena();
+
+// 3.6    The tree
+//------------------------------------------------------------------------------
+// tree/arena_tree.hpp
+bool
+tests_arena_tree_root();
+
+bool
+tests_arena_tree_add();
+
+bool
+tests_arena_tree_remove();
+
+bool
+tests_arena_tree_remove_subtree();
+
+bool
+tests_arena_tree_clear_swap_equality();
+
+bool
+tests_arena_tree_equivalence();
+
+bool
+tests_arena_tree_aliases();
+
+// 3.7    The tree's traits and concepts
+//------------------------------------------------------------------------------
+// tree/arena_tree_traits.hpp and tree/arena_tree_concepts.hpp
+bool
+tests_arena_tree_traits_identity();
+
+bool
+tests_arena_tree_traits_methods();
+
+bool
+tests_arena_tree_traits_navigation();
+
+bool
+tests_arena_tree_traits_class();
+
+bool
+tests_arena_tree_concepts();
+
+
+//==============================================================================
+// 4.  SPEC
+//==============================================================================
 #ifdef DTEST_SPEC_MODE
 
-// arena_spec
-//   function: the authoritative description of this suite, one block per
-// section file.
+
+// 4.1    The provider
+//------------------------------------------------------------------------------
+/**
+ * @brief The suite's description, which the runner hands to DTest: a block
+ *        per section file, a row per test.
+ *
+ * @return the spec.
+ */
 inline
-dt::module_spec arena_spec()
+dt::module_spec
+arena_spec()
 {
     return dt::module_spec{
         "arena",
-        "container/arena/: the link flags and policies, arena_node, the arena "
-        "container, its traits and concepts, and the arena tree with its "
-        "traits and concepts.",
+        "container/arena/: the node ids, the link flags and policies, "
+        "DArenaNode, DNodeArena, their traits and concepts, and the arena "
+        "tree with its traits and concepts.",
         {
             dt::block_spec{
                 "links",
-                "arena.hpp I to IV: the flags, the policy generator, the presets.",
+                "arena.hpp 1 and 2: the node ids, the flags, the policy "
+                "generator and the presets.",
                 {
+                    { "tests_arena_node_id",
+                      "DNodeId is 32 bits, null_node is no node, and node_id "
+                      "is DNodeId's old name.",
+                      &tests_arena_node_id },
                     { "tests_arena_link_flags",
                       "The seven link flags are distinct single bits.",
                       &tests_arena_link_flags },
                     { "tests_arena_link_policy_presets",
-                      "Each preset has the links its name says, and only those.",
+                      "Each preset has the links its name says, and only "
+                      "those.",
                       &tests_arena_link_policy_presets },
                     { "tests_arena_link_policy_indices",
-                      "Enabled links take sequential indices in flag order; "
-                      "disabled ones read std::size_t(-1).",
+                      "Present links take sequential indices in flag order; "
+                      "absent ones read std::size_t(-1).",
                       &tests_arena_link_policy_indices },
                 }
             },
             dt::block_spec{
                 "node",
-                "arena.hpp V: arena_node.",
+                "arena.hpp 3: DArenaNode.",
                 {
                     { "tests_arena_node_default_state",
                       "A default node is dead, unlinked and anonymous.",
@@ -292,7 +479,7 @@ dt::module_spec arena_spec()
             },
             dt::block_spec{
                 "arena",
-                "arena.hpp VI: the arena container.",
+                "arena.hpp 4: DNodeArena.",
                 {
                     { "tests_arena_construction",
                       "A new arena is empty, with stable ids from 1.",
@@ -309,8 +496,13 @@ dt::module_spec arena_spec()
                     { "tests_arena_insert",
                       "insert_after and insert_before keep every link.",
                       &tests_arena_insert },
+                    { "tests_arena_insert_unparented",
+                      "Without a parent link, an insertion at either end "
+                      "still moves the parent's end links.",
+                      &tests_arena_insert_unparented },
                     { "tests_arena_detach_linked",
-                      "detach with a parent link unlinks and keeps the subtree.",
+                      "detach with a parent link unlinks and keeps the "
+                      "subtree.",
                       &tests_arena_detach_linked },
                     { "tests_arena_detach_unparented",
                       "detach without a parent link unlinks correctly.",
@@ -355,7 +547,7 @@ dt::module_spec arena_spec()
                       "Arena detection, extraction, cross-referencing.",
                       &tests_arena_traits_arena },
                     { "tests_arena_traits_class",
-                      "arena_class reports each preset's capabilities.",
+                      "DArenaClass reports each preset's capabilities.",
                       &tests_arena_traits_class },
                 }
             },
@@ -385,7 +577,8 @@ dt::module_spec arena_spec()
                       "remove takes one node and orphans its children.",
                       &tests_arena_tree_remove },
                     { "tests_arena_tree_remove_subtree",
-                      "remove_subtree frees the whole subtree, on any policy.",
+                      "remove_subtree frees the whole subtree, on any "
+                      "policy.",
                       &tests_arena_tree_remove_subtree },
                     { "tests_arena_tree_clear_swap_equality",
                       "clear, swap and equality include the root.",
@@ -409,10 +602,11 @@ dt::module_spec arena_spec()
                       "set_root and create_root are detected.",
                       &tests_arena_tree_traits_methods },
                     { "tests_arena_tree_traits_navigation",
-                      "Navigation follows the policy, and a non-arena has none.",
+                      "Navigation follows the policy, and a non-arena has "
+                      "none.",
                       &tests_arena_tree_traits_navigation },
                     { "tests_arena_tree_traits_class",
-                      "arena_tree_class reports each alias's capabilities.",
+                      "DArenaTreeClass reports each alias's capabilities.",
                       &tests_arena_tree_traits_class },
                     { "tests_arena_tree_concepts",
                       "The arena tree concepts.",
@@ -423,10 +617,12 @@ dt::module_spec arena_spec()
     };
 }
 
+
 #endif  // DTEST_SPEC_MODE
+
 
 NS_END  // testing
 NS_END  // djinterp
 
 
-#endif  // DJINTERP_CONTAINER_ARENA_TESTS_
+#endif  // DJINTERP_TESTS_CPP_CONTAINER_ARENA_TESTS_HPP

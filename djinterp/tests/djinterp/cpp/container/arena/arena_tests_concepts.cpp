@@ -1,19 +1,21 @@
 /*******************************************************************************
 * djinterp [cpp][container]                             arena_tests_concepts.cpp
 *
-*   arena_concepts.hpp: the payload and link-policy concepts, and the node,
-* arena and cross-arena concepts.  Each forwards to arena_traits.hpp, so these
+* arena_concepts.hpp: the payload and link-policy concepts, and the node,
+* arena and cross-arena concepts. Each forwards to arena_traits.hpp, so these
 * check that each concept and its trait agree, through cv and references.
+* Below C++20 concepts there is nothing to check, and each test passes.
 *
 *
 * path:      /tests/djinterp/cpp/container/arena/arena_tests_concepts.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.11.16
+*                                                            revised: 2026.12.05
 *******************************************************************************/
+#include "./arena_tests.hpp"  // corresponding header
+
 // djinterp
-#include "arena_tests.hpp"  // D_AN_CHECK, fixtures, the declarations
-#include <djinterp/cpp/container/arena/arena_concepts.hpp>  // the header under test
+#include <djinterp/cpp/container/arena/arena_concepts.hpp>  // under test
 #include <djinterp/cpp/container/arena/arena.hpp>           // its subjects
 
 
@@ -29,13 +31,15 @@ tests_arena_concepts_payload_and_policy
   - each single-link concept follows its flag
   - binary, n-ary, O(1)-detach and O(1)-append policies, by preset
 */
-bool tests_arena_concepts_payload_and_policy()
+bool
+tests_arena_concepts_payload_and_policy()
 {
+    // the concepts exist from C++20
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS_CPP20
     D_AN_CHECK(arena_payload<int>);
-    D_AN_CHECK(arena_payload<const an_move_only&>);
-    D_AN_CHECK(non_arena_payload<an_immovable>);
-    D_AN_CHECK(non_arena_payload<an_indestructible>);
+    D_AN_CHECK(arena_payload<const DAnMoveOnly&>);
+    D_AN_CHECK(non_arena_payload<DAnImmovable>);
+    D_AN_CHECK(non_arena_payload<DAnIndestructible>);
 
     D_AN_CHECK(link_policy<DFullNaryLinkPolicy>);
     D_AN_CHECK(!link_policy<int>);
@@ -57,7 +61,7 @@ bool tests_arena_concepts_payload_and_policy()
     D_AN_CHECK(!o1_detach_link_policy<DParentedLcrsLinkPolicy>);
     D_AN_CHECK(o1_append_link_policy<DFullNaryLinkPolicy>);
     D_AN_CHECK(!o1_append_link_policy<DLcrsLinkPolicy>);
-#endif
+#endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS_CPP20
 
     return true;
 }
@@ -73,11 +77,14 @@ tests_arena_concepts_node_and_arena
   - parent-traversable, binary, n-ary, O(1)-detachable and appendable arenas
   - cross_referenceable_arenas holds for any two arenas
 */
-bool tests_arena_concepts_node_and_arena()
+bool
+tests_arena_concepts_node_and_arena()
 {
+    // the concepts exist from C++20
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS_CPP20
     using node = DArenaNode<int, DLcrsLinkPolicy>;
     using full = DNodeArena<int>;
+    using lcrs = DNodeArena<int, DLcrsLinkPolicy>;
     using bin  = DNodeArena<int, DParentedBinaryLinkPolicy>;
 
     D_AN_CHECK(arena_node_type<node>);
@@ -90,7 +97,7 @@ bool tests_arena_concepts_node_and_arena()
     D_AN_CHECK(!classified_arena_node<int>);
 
     D_AN_CHECK(arena_like<full>);
-    D_AN_CHECK(arena_like<an_arena_like>);
+    D_AN_CHECK(arena_like<DAnArenaLike>);
     D_AN_CHECK(non_arena_like<int>);
     D_AN_CHECK(typed_arena<full>);
     D_AN_CHECK(policy_aware_arena<bin>);
@@ -98,7 +105,7 @@ bool tests_arena_concepts_node_and_arena()
     D_AN_CHECK(!typed_arena<int>);
 
     D_AN_CHECK(parent_traversable_arena<full>);
-    D_AN_CHECK(!parent_traversable_arena<DNodeArena<int, DLcrsLinkPolicy>>);
+    D_AN_CHECK(!parent_traversable_arena<lcrs>);
     D_AN_CHECK(binary_arena<bin>);
     D_AN_CHECK(!binary_arena<full>);
     D_AN_CHECK(nary_arena<full>);
@@ -108,9 +115,11 @@ bool tests_arena_concepts_node_and_arena()
     D_AN_CHECK(classified_arena<bin>);
     D_AN_CHECK(!classified_arena<int>);
 
-    D_AN_CHECK((cross_referenceable_arenas<full, bin>));
-    D_AN_CHECK(!(cross_referenceable_arenas<full, int>));
-#endif
+    D_AN_CHECK(cross_referenceable_arenas<full,
+                                          bin>);
+    D_AN_CHECK(!cross_referenceable_arenas<full,
+                                           int>);
+#endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS_CPP20
 
     return true;
 }

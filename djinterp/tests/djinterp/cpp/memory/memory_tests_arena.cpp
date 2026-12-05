@@ -2,55 +2,59 @@
 * djinterp [cpp][memory]                                  memory_tests_arena.cpp
 *
 * The memory suite, block "arena": arena.hpp's arena, over a buffer and over
-* a source, its typed allocation, its marks, and DArenaScope.
+* a source, its typed allocation, its marks, DArenaScope, the reuse of the
+* regions a scope or a reset gives back, and an arena whose configuration the
+* kernel refused.
 *
 *
 * path:      /tests/djinterp/cpp/memory/memory_tests_arena.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./memory_tests.hpp"  // corresponding header
 
 // std
-#include <cstring>
-#include <utility>
+#include <cstring>  // std::memcmp, std::memset, std::strcmp
+#include <utility>  // std::move
 
 
 NS_DJINTERP
 NS_TESTING
 
-
-namespace
-{
 #if (D_INTERNAL_ARENA_MARKS == 1)
-    // memory_tests_scoped_work
-    //   function: allocates inside a scope and leaves it early or late, as
-    // _is_early says; either way the scope must rewind.
-    bool
-    memory_tests_scoped_work(
-        DArena& _arena,
-        bool   _is_early
-    )
+/**
+ * @brief Allocates inside a scope and leaves it early or late; either
+ *        way the scope must rewind.
+ *
+ * @param[in,out] _arena     the arena.
+ * @param[in]     _is_early  whether to leave after the first allocation.
+ * @return `true` when every allocation was served.
+ */
+static
+bool
+memory_tests_scoped_work(
+    DArena& _arena,
+    bool    _is_early
+)
+{
+    DArenaScope scope(_arena);
+
+    // the first allocation was refused
+    if (!_arena.allocate(64))
     {
-        DArenaScope scope(_arena);
-
-        if (!_arena.allocate(64))
-        {
-            return false;
-        }
-
-        // the early exit
-        if (_is_early)
-        {
-            return true;
-        }
-
-        return (_arena.allocate(64) != nullptr);
+        return false;
     }
-#endif  // D_INTERNAL_ARENA_MARKS
-}  // anonymous namespace
 
+    // the early exit
+    if (_is_early)
+    {
+        return true;
+    }
+
+    return (_arena.allocate(64) != D_NULLPTR);
+}
+#endif  // D_INTERNAL_ARENA_MARKS
 
 /*
 tests_memory_arena_buffer
@@ -64,10 +68,10 @@ tests_memory_arena_buffer
 bool
 tests_memory_arena_buffer()
 {
-    alignas(16) static unsigned char storage[1024];
+    alignas(16) static unsigned char storage[1024] = { 0 };
     DArena                            a(storage,
                                        static_cast<DMemSize>(sizeof(storage)));
-    unsigned char*                   bytes = nullptr;
+    unsigned char*                   bytes = D_NULLPTR;
     DMemBlock                        block = {};
 
     D_TEST_REQUIRE(a.capacity() > 0);
@@ -75,7 +79,7 @@ tests_memory_arena_buffer()
 
     bytes = static_cast<unsigned char*>(a.allocate(10,
                                                    16));
-    D_TEST_REQUIRE(bytes != nullptr);
+    D_TEST_REQUIRE(bytes != D_NULLPTR);
     D_TEST_REQUIRE( (bytes >= storage) && (bytes < storage + sizeof(storage)) );
     D_TEST_REQUIRE(is_aligned(bytes,
                               16));
@@ -87,14 +91,14 @@ tests_memory_arena_buffer()
     D_TEST_REQUIRE(!a.owns(&block));
 #endif  // D_INTERNAL_ARENA_OWNS
 
-    D_TEST_REQUIRE(a.allocate(a.capacity() + 1) == nullptr);
+    D_TEST_REQUIRE(a.allocate(a.capacity() + 1) == D_NULLPTR);
     D_TEST_REQUIRE(a.allocate_ex(sizeof(storage) * 2,
                                  8,
                                  block) == D_MEM_ERR_EXHAUSTED);
 
     a.reset();
     D_TEST_REQUIRE(a.used() == 0);
-    D_TEST_REQUIRE(a.allocate(a.capacity() / 2) != nullptr);
+    D_TEST_REQUIRE(a.allocate(a.capacity() / 2) != D_NULLPTR);
 
     return true;
 }
@@ -126,7 +130,7 @@ tests_memory_arena_growth()
     {
         blocks[i] = static_cast<unsigned char*>(a.allocate(200,
                                                            8));
-        D_TEST_REQUIRE(blocks[i] != nullptr);
+        D_TEST_REQUIRE(blocks[i] != D_NULLPTR);
         std::memset(blocks[i],
                     i,
                     200);
@@ -152,10 +156,10 @@ tests_memory_arena_growth()
 
     a.release();
     D_TEST_REQUIRE(a.region_count() == 0);
-    D_TEST_REQUIRE(a.allocate(16) != nullptr);
+    D_TEST_REQUIRE(a.allocate(16) != D_NULLPTR);
 
-    D_TEST_REQUIRE(capped.allocate(4096) == nullptr);
-    D_TEST_REQUIRE(capped.allocate(100) != nullptr);
+    D_TEST_REQUIRE(capped.allocate(4096) == D_NULLPTR);
+    D_TEST_REQUIRE(capped.allocate(100) != D_NULLPTR);
 
     return true;
 }
@@ -173,37 +177,37 @@ bool
 tests_memory_arena_objects()
 {
     DArena              a;
-    DMemoryTestsThing* thing  = nullptr;
-    int*               ints   = nullptr;
-    DMemoryTestsThing* made   = nullptr;
-    int*               zeros  = nullptr;
+    DMemoryTestsThing* thing  = D_NULLPTR;
+    int*               ints   = D_NULLPTR;
+    DMemoryTestsThing* made   = D_NULLPTR;
+    int*               zeros  = D_NULLPTR;
     const int          before = DMemoryTestsCounted::live();
     const char         text[] = "hello arena";
-    char*              copy   = nullptr;
-    void*              bytes  = nullptr;
+    char*              copy   = D_NULLPTR;
+    void*              bytes  = D_NULLPTR;
 
     thing = a.allocate_object<DMemoryTestsThing>();
     ints  = a.allocate_array<int>(10);
-    D_TEST_REQUIRE( (thing != nullptr) && (ints != nullptr) );
+    D_TEST_REQUIRE( (thing != D_NULLPTR) && (ints != D_NULLPTR) );
     D_TEST_REQUIRE(is_aligned(thing,
                               align_of<DMemoryTestsThing>::value));
     D_TEST_REQUIRE(is_aligned(ints,
                               align_of<int>::value));
-    D_TEST_REQUIRE(a.allocate_array<int>(D_MEM_SIZE_MAX / 2) == nullptr);
+    D_TEST_REQUIRE(a.allocate_array<int>(D_MEM_SIZE_MAX / 2) == D_NULLPTR);
 
     made = a.create<DMemoryTestsThing>(7u);
-    D_TEST_REQUIRE(made != nullptr);
+    D_TEST_REQUIRE(made != D_NULLPTR);
     D_TEST_REQUIRE( (made->m_tag == 7u) && (made->m_value == 7.0) );
 
     zeros = a.create_array<int>(5);
-    D_TEST_REQUIRE(zeros != nullptr);
+    D_TEST_REQUIRE(zeros != D_NULLPTR);
     D_TEST_REQUIRE( (zeros[0] == 0) && (zeros[4] == 0) );
 
     {
         DMemoryTestsCounted* counted =
             a.create_array<DMemoryTestsCounted>(3);
 
-        D_TEST_REQUIRE(counted != nullptr);
+        D_TEST_REQUIRE(counted != D_NULLPTR);
         D_TEST_REQUIRE(DMemoryTestsCounted::live() == before + 3);
 
         // an arena frees bytes, not objects: the caller runs destructors
@@ -218,11 +222,11 @@ tests_memory_arena_objects()
     bytes = a.duplicate(text,
                         sizeof(text));
     copy  = a.duplicate_string(text);
-    D_TEST_REQUIRE( (bytes != nullptr) && (bytes != text) );
+    D_TEST_REQUIRE( (bytes != D_NULLPTR) && (bytes != text) );
     D_TEST_REQUIRE(std::memcmp(bytes,
                                text,
                                sizeof(text)) == 0);
-    D_TEST_REQUIRE(copy != nullptr);
+    D_TEST_REQUIRE(copy != D_NULLPTR);
     D_TEST_REQUIRE(std::strcmp(copy,
                                text) == 0);
 
@@ -244,17 +248,17 @@ tests_memory_arena_marks()
 #if (D_INTERNAL_ARENA_MARKS == 1)
     DArena          a(DMemorySource::default_source(),
                      256);
-    ::dj_arena_mark mark;
-    void*          first  = nullptr;
-    void*          second = nullptr;
-    DMemSize       used   = 0;
+    void*          first  = D_NULLPTR;
+    void*          second = D_NULLPTR;
 
-    D_TEST_REQUIRE(a.allocate(32) != nullptr);
-    mark  = a.mark();
-    used  = a.used();
+    D_TEST_REQUIRE(a.allocate(32) != D_NULLPTR);
+
+    const ::dj_arena_mark mark = a.mark();
+    const DMemSize        used = a.used();
+
     first = a.allocate(128,
                        8);
-    D_TEST_REQUIRE(first != nullptr);
+    D_TEST_REQUIRE(first != D_NULLPTR);
     D_TEST_REQUIRE(a.rewind(mark) == D_MEM_OK);
     D_TEST_REQUIRE(a.used() == used);
     second = a.allocate(128,
@@ -266,7 +270,7 @@ tests_memory_arena_marks()
     // past one region and back
     for (int i = 0; i < 20; ++i)
     {
-        D_TEST_REQUIRE(a.allocate(200) != nullptr);
+        D_TEST_REQUIRE(a.allocate(200) != D_NULLPTR);
     }
 
     D_TEST_REQUIRE(a.rewind(mark) == D_MEM_OK);
@@ -305,7 +309,7 @@ tests_memory_arena_scope()
     DArena    a;
     DMemSize used = 0;
 
-    D_TEST_REQUIRE(a.allocate(16) != nullptr);
+    D_TEST_REQUIRE(a.allocate(16) != D_NULLPTR);
     used = a.used();
 
     D_TEST_REQUIRE(memory_tests_scoped_work(a,
@@ -318,7 +322,7 @@ tests_memory_arena_scope()
     {
         DArenaScope scope(a);
 
-        D_TEST_REQUIRE(a.allocate(64) != nullptr);
+        D_TEST_REQUIRE(a.allocate(64) != D_NULLPTR);
         scope.dismiss();
     }
 
@@ -342,10 +346,10 @@ bool
 tests_memory_arena_lifetime()
 {
     DArena a;
-    char* text = nullptr;
+    char* text = D_NULLPTR;
 
     text = a.duplicate_string("moved");
-    D_TEST_REQUIRE(text != nullptr);
+    D_TEST_REQUIRE(text != D_NULLPTR);
 
     {
         DArena b(std::move(a));
@@ -358,7 +362,7 @@ tests_memory_arena_lifetime()
 #endif  // D_INTERNAL_ARENA_OWNS
         D_TEST_REQUIRE(a.region_count() == 0);
         D_TEST_REQUIRE(a.used() == 0);
-        D_TEST_REQUIRE(a.allocate(8) != nullptr);
+        D_TEST_REQUIRE(a.allocate(8) != D_NULLPTR);
 
         a = std::move(b);
         D_TEST_REQUIRE(b.region_count() == 0);
@@ -371,6 +375,115 @@ tests_memory_arena_lifetime()
     return true;
 }
 
+/*
+tests_memory_arena_reuse
+  The regions a scope or a reset gives back serve what follows, through the
+face. Every request to the source adds a region, so a pass that asks the
+source for nothing leaves the region count and the capacity as they were.
+  Tests the following:
+  - a DArenaScope in a loop adds no region after the first pass
+  - a reset loop after it adds none either
+  - a request of half of what remaining reports after a reset is served
+    without adding one
+*/
+bool
+tests_memory_arena_reuse()
+{
+#if ( (D_INTERNAL_ARENA_CHAIN == 1) && \
+      (D_INTERNAL_ARENA_MARKS == 1) )
+    DArena   a(DMemorySource::default_source(),
+               4096);
+    DMemSize regions  = 0;
+    DMemSize capacity = 0;
+
+    // the same work in each pass, given back by the scope
+    for (int pass = 0; pass < 8; ++pass)
+    {
+        DArenaScope scope(a);
+
+        // the pass's blocks, enough for several regions
+        for (int i = 0; i < 64; ++i)
+        {
+            D_TEST_REQUIRE(a.allocate(4096) != D_NULLPTR);
+        }
+
+        // the first pass sets what every later one must match
+        if (pass == 0)
+        {
+            regions  = a.region_count();
+            capacity = a.capacity();
+        }
+    }
+
+    D_TEST_REQUIRE(regions > 1);
+    D_TEST_REQUIRE( (a.region_count() == regions) &&
+                    (a.capacity() == capacity) );
+
+    // the same work in each cycle, given back by a reset
+    for (int cycle = 0; cycle < 8; ++cycle)
+    {
+        // the cycle's blocks
+        for (int i = 0; i < 64; ++i)
+        {
+            D_TEST_REQUIRE(a.allocate(4096) != D_NULLPTR);
+        }
+
+        a.reset();
+    }
+
+    D_TEST_REQUIRE( (a.region_count() == regions) &&
+                    (a.capacity() == capacity) );
+    D_TEST_REQUIRE(a.allocate(a.remaining() / 2) != D_NULLPTR);
+    D_TEST_REQUIRE(a.capacity() == capacity);
+#else
+    D_TEST_SKIP("built without chaining or marks");
+#endif  // D_INTERNAL_ARENA_CHAIN, D_INTERNAL_ARENA_MARKS
+
+    return true;
+}
+
+/*
+tests_memory_arena_refused
+  An arena whose configuration the kernel refuses: a constructor cannot
+return the status, so the arena it makes must be safe.
+  Tests the following:
+  - an alignment that is no power of two makes an arena that is not valid,
+    allocates nothing, and is destroyed safely
+  - a buffer too small for a region does the same, and the buffer is left
+    alone
+*/
+bool
+tests_memory_arena_refused()
+{
+    ::dj_arena_config    config  = ::d_arena_config_default();
+    static unsigned char tiny[8] = { 0 };
+
+    config.align = 3;
+
+    {
+        DArena a(config);
+
+        D_TEST_REQUIRE(!::d_arena_is_valid(&a));
+        D_TEST_REQUIRE(a.allocate(16) == D_NULLPTR);
+    }
+
+    std::memset(tiny,
+                0x6B,
+                sizeof(tiny));
+
+    {
+        DArena b(tiny,
+                 static_cast<DMemSize>(sizeof(tiny)));
+
+        D_TEST_REQUIRE(!::d_arena_is_valid(&b));
+        D_TEST_REQUIRE(b.allocate(1) == D_NULLPTR);
+    }
+
+    D_TEST_REQUIRE( (tiny[0] == 0x6B) &&
+                    (tiny[7] == 0x6B) );
+
+    return true;
+}
 
 NS_END  // testing
 NS_END  // djinterp
