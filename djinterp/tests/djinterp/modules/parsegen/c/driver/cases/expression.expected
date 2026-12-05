@@ -1,0 +1,272 @@
+spec ok
+terminal 0 $end
+terminal 1 [(]
+terminal 2 [)]
+terminal 3 [*]
+terminal 4 [+]
+terminal 5 [Nn]
+nonterminal 6 $accept
+nonterminal 7 e
+nonterminal 8 f
+nonterminal 9 t
+production 0 $accept -> e
+production 1 e -> e [+] t
+production 2 e -> t
+production 3 f -> [(] e [)]
+production 4 f -> [Nn]
+production 5 t -> f
+production 6 t -> t [*] f
+start 0 e
+kind lr0 states 12 conflicts 2 own 0 tables 2
+entry 0 0
+state 0 core 0 kernel 0.0
+action 0 [(] shift:1
+action 0 [Nn] shift:2
+goto 0 e 3
+goto 0 f 4
+goto 0 t 5
+state 1 core 1 kernel 3.1
+action 1 [(] shift:1
+action 1 [Nn] shift:2
+goto 1 e 6
+goto 1 f 4
+goto 1 t 5
+state 2 core 2 kernel 4.1
+action 2 $end reduce:4:1
+action 2 [(] reduce:4:1
+action 2 [)] reduce:4:1
+action 2 [*] reduce:4:1
+action 2 [+] reduce:4:1
+action 2 [Nn] reduce:4:1
+state 3 core 3 kernel 0.1 1.1
+action 3 $end accept:0
+action 3 [+] shift:7
+state 4 core 4 kernel 5.1
+action 4 $end reduce:5:1
+action 4 [(] reduce:5:1
+action 4 [)] reduce:5:1
+action 4 [*] reduce:5:1
+action 4 [+] reduce:5:1
+action 4 [Nn] reduce:5:1
+state 5 core 5 kernel 2.1 6.1
+action 5 $end reduce:2:1
+action 5 [(] reduce:2:1
+action 5 [)] reduce:2:1
+action 5 [*] shift:8
+action 5 [*] reduce:2:1
+action 5 [+] reduce:2:1
+action 5 [Nn] reduce:2:1
+state 6 core 6 kernel 1.1 3.2
+action 6 [)] shift:9
+action 6 [+] shift:7
+state 7 core 7 kernel 1.2
+action 7 [(] shift:1
+action 7 [Nn] shift:2
+goto 7 f 4
+goto 7 t 10
+state 8 core 8 kernel 6.2
+action 8 [(] shift:1
+action 8 [Nn] shift:2
+goto 8 f 11
+state 9 core 9 kernel 3.3
+action 9 $end reduce:3:3
+action 9 [(] reduce:3:3
+action 9 [)] reduce:3:3
+action 9 [*] reduce:3:3
+action 9 [+] reduce:3:3
+action 9 [Nn] reduce:3:3
+state 10 core 10 kernel 1.3 6.1
+action 10 $end reduce:1:3
+action 10 [(] reduce:1:3
+action 10 [)] reduce:1:3
+action 10 [*] shift:8
+action 10 [*] reduce:1:3
+action 10 [+] reduce:1:3
+action 10 [Nn] reduce:1:3
+state 11 core 11 kernel 6.3
+action 11 $end reduce:6:3
+action 11 [(] reduce:6:3
+action 11 [)] reduce:6:3
+action 11 [*] reduce:6:3
+action 11 [+] reduce:6:3
+action 11 [Nn] reduce:6:3
+conflict 5 core 5 [*] reduce:2 shift tables
+conflict 10 core 10 [*] reduce:1 shift tables
+kind slr states 12 conflicts 0 own 0 tables 0
+entry 0 0
+state 0 core 0 kernel 0.0
+action 0 [(] shift:1
+action 0 [Nn] shift:2
+goto 0 e 3
+goto 0 f 4
+goto 0 t 5
+state 1 core 1 kernel 3.1
+action 1 [(] shift:1
+action 1 [Nn] shift:2
+goto 1 e 6
+goto 1 f 4
+goto 1 t 5
+state 2 core 2 kernel 4.1
+action 2 $end reduce:4:1
+action 2 [)] reduce:4:1
+action 2 [*] reduce:4:1
+action 2 [+] reduce:4:1
+state 3 core 3 kernel 0.1 1.1
+action 3 $end accept:0
+action 3 [+] shift:7
+state 4 core 4 kernel 5.1
+action 4 $end reduce:5:1
+action 4 [)] reduce:5:1
+action 4 [*] reduce:5:1
+action 4 [+] reduce:5:1
+state 5 core 5 kernel 2.1 6.1
+action 5 $end reduce:2:1
+action 5 [)] reduce:2:1
+action 5 [*] shift:8
+action 5 [+] reduce:2:1
+state 6 core 6 kernel 1.1 3.2
+action 6 [)] shift:9
+action 6 [+] shift:7
+state 7 core 7 kernel 1.2
+action 7 [(] shift:1
+action 7 [Nn] shift:2
+goto 7 f 4
+goto 7 t 10
+state 8 core 8 kernel 6.2
+action 8 [(] shift:1
+action 8 [Nn] shift:2
+goto 8 f 11
+state 9 core 9 kernel 3.3
+action 9 $end reduce:3:3
+action 9 [)] reduce:3:3
+action 9 [*] reduce:3:3
+action 9 [+] reduce:3:3
+state 10 core 10 kernel 1.3 6.1
+action 10 $end reduce:1:3
+action 10 [)] reduce:1:3
+action 10 [*] shift:8
+action 10 [+] reduce:1:3
+state 11 core 11 kernel 6.3
+action 11 $end reduce:6:3
+action 11 [)] reduce:6:3
+action 11 [*] reduce:6:3
+action 11 [+] reduce:6:3
+kind lalr states 12 conflicts 0 own 0 tables 0
+entry 0 0
+state 0 core 0 kernel 0.0
+action 0 [(] shift:1
+action 0 [Nn] shift:2
+goto 0 e 3
+goto 0 f 4
+goto 0 t 5
+state 1 core 1 kernel 3.1
+action 1 [(] shift:1
+action 1 [Nn] shift:2
+goto 1 e 6
+goto 1 f 4
+goto 1 t 5
+state 2 core 2 kernel 4.1
+action 2 $end reduce:4:1
+action 2 [)] reduce:4:1
+action 2 [*] reduce:4:1
+action 2 [+] reduce:4:1
+state 3 core 3 kernel 0.1 1.1
+action 3 $end accept:0
+action 3 [+] shift:7
+state 4 core 4 kernel 5.1
+action 4 $end reduce:5:1
+action 4 [)] reduce:5:1
+action 4 [*] reduce:5:1
+action 4 [+] reduce:5:1
+state 5 core 5 kernel 2.1 6.1
+action 5 $end reduce:2:1
+action 5 [)] reduce:2:1
+action 5 [*] shift:8
+action 5 [+] reduce:2:1
+state 6 core 6 kernel 1.1 3.2
+action 6 [)] shift:9
+action 6 [+] shift:7
+state 7 core 7 kernel 1.2
+action 7 [(] shift:1
+action 7 [Nn] shift:2
+goto 7 f 4
+goto 7 t 10
+state 8 core 8 kernel 6.2
+action 8 [(] shift:1
+action 8 [Nn] shift:2
+goto 8 f 11
+state 9 core 9 kernel 3.3
+action 9 $end reduce:3:3
+action 9 [)] reduce:3:3
+action 9 [*] reduce:3:3
+action 9 [+] reduce:3:3
+state 10 core 10 kernel 1.3 6.1
+action 10 $end reduce:1:3
+action 10 [)] reduce:1:3
+action 10 [*] shift:8
+action 10 [+] reduce:1:3
+state 11 core 11 kernel 6.3
+action 11 $end reduce:6:3
+action 11 [)] reduce:6:3
+action 11 [*] reduce:6:3
+action 11 [+] reduce:6:3
+kind ielr states 12 conflicts 0 own 0 tables 0
+entry 0 0
+state 0 core 0 kernel 0.0
+action 0 [(] shift:1
+action 0 [Nn] shift:2
+goto 0 e 3
+goto 0 f 4
+goto 0 t 5
+state 1 core 1 kernel 3.1
+action 1 [(] shift:1
+action 1 [Nn] shift:2
+goto 1 e 6
+goto 1 f 4
+goto 1 t 5
+state 2 core 2 kernel 4.1
+action 2 $end reduce:4:1
+action 2 [)] reduce:4:1
+action 2 [*] reduce:4:1
+action 2 [+] reduce:4:1
+state 3 core 3 kernel 0.1 1.1
+action 3 $end accept:0
+action 3 [+] shift:7
+state 4 core 4 kernel 5.1
+action 4 $end reduce:5:1
+action 4 [)] reduce:5:1
+action 4 [*] reduce:5:1
+action 4 [+] reduce:5:1
+state 5 core 5 kernel 2.1 6.1
+action 5 $end reduce:2:1
+action 5 [)] reduce:2:1
+action 5 [*] shift:8
+action 5 [+] reduce:2:1
+state 6 core 6 kernel 1.1 3.2
+action 6 [)] shift:9
+action 6 [+] shift:7
+state 7 core 7 kernel 1.2
+action 7 [(] shift:1
+action 7 [Nn] shift:2
+goto 7 f 4
+goto 7 t 10
+state 8 core 8 kernel 6.2
+action 8 [(] shift:1
+action 8 [Nn] shift:2
+goto 8 f 11
+state 9 core 9 kernel 3.3
+action 9 $end reduce:3:3
+action 9 [)] reduce:3:3
+action 9 [*] reduce:3:3
+action 9 [+] reduce:3:3
+state 10 core 10 kernel 1.3 6.1
+action 10 $end reduce:1:3
+action 10 [)] reduce:1:3
+action 10 [*] shift:8
+action 10 [+] reduce:1:3
+state 11 core 11 kernel 6.3
+action 11 $end reduce:6:3
+action 11 [)] reduce:6:3
+action 11 [*] reduce:6:3
+action 11 [+] reduce:6:3
+exit 0

@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>parsegen — the general products</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+</head>
+<body>
+<h1>parsegen — the general products</h1>
+
+<p>This records what was built for the 38 items of README 3's list of
+parsegen's general products, where each one lives, how it is tested, and
+what is left for the owner. An item is cited here by its number in that
+list. Everything here is in parsegen's own folders, in C99, at the paths
+the module move gave them. Nothing else in the tree changed.</p>
+
+<p>It lands as one change, on <code>c9e56576</code>, in one commit of its
+own outside the windows, as the owner said on 12-04. It was first cut as
+three, on <code>2bc2ba44</code>, and none of them landed: the general
+products; a follow-up that changes no behaviour; and the LR cut, which
+finished item 11 and made the conflict reports exact. All three are in this
+one, with what was made on 12-04: the LR driver, a program that writes each
+kind of table a spec makes as text, and a bound on the counterexample
+search's memory. "What the later cuts added", below, says what each brought.
+The 40 commits between the two bases change none of parsegen's files but
+<code>FOUNDATION.html</code>, which this change leaves as they made it.</p>
+
+<h2>Build and test</h2>
+
+<p><code>build/cmake/config/testing/djinterp/modules/parsegen/c/foundation/run_foundation_tests.sh</code>
+builds the library and runs every suite. The new suite,
+<code>parsegen_general_tests.c</code>, has 25 sections: 20 from the first
+cut and 5 from the LR cut. It runs as C in the C runner and, through
+<code>tests/djinterp/modules/parsegen/cpp/parsegen_general_tests.cpp</code>,
+as C++ in the C++ runner. <code>expected_sections.txt</code> now gives 37
+sections for C99 to C23, and 81 to 83 for C++11 to C++26. The script then
+builds the LR driver at each C level against the library and runs it on its
+six cases, each output and exit status held to the one the case expects.
+The checks below were run on <code>c9e56576</code> with this change on it,
+where a row does not say otherwise.</p>
+
+<table>
+<thead><tr><th>check</th><th>result</th></tr></thead>
+<tbody>
+<tr><td>script, gcc 13 and clang 18</td><td>every level passes with the expected count, 0 warnings; the driver's six cases as expected at C99 to C23</td></tr>
+<tr><td>script <code>--matrix</code>, clang</td><td>every knob passes but <code>D_CFG_PARSE_ALL=0</code> (with and without <code>D_CFG_PARSEGEN_ALL=0</code>). Those two fail the same way in the tree as delivered, in <code>parse_c_diagnostics_identity</code>.</td></tr>
+<tr><td>each parsegen header alone</td><td>clean at C99, C11, C17, C2x (gcc, clang) and C++98 to C++23 (g++, clang++), with <code>-Wall -Wextra -Wshadow -pedantic-errors -Werror=undef</code>, plain and in testing mode</td></tr>
+<tr><td>each parsegen source</td><td>clean at C99 to C2x with gcc and clang, adding <code>-Wconversion</code>; clang also with <code>-Wdocumentation -Wdocumentation-unknown-command -Wreserved-identifier</code>, which checks every new contract's parameters</td></tr>
+<tr><td>the new suite under ASan and UBSan</td><td>every section passes; no leaks</td></tr>
+<tr><td>IELR against canonical LR(1)</td><td>a Python reference over random grammars: the conflicts match, 600 grammars, rerun on the LR cut</td></tr>
+<tr><td>LR(0), SLR(1) and LALR(1) tables against a reference</td><td>an independent Python build of each table, LALR(1) by merging canonical LR(1): every state's every action, right-nulled reductions included, over 900 random grammars with empty rules: no mismatch</td></tr>
+<tr><td>which conflicts are the grammar's own</td><td>each conflict of LR(0), SLR(1) and LALR(1) tables against canonical LR(1)'s, about 6,700 conflicts over 1,800 builds: no mismatch</td></tr>
+<tr><td>the generalized parser on every kind</td><td>status, number of parses, furthest position and expected set, the same on all four kinds over 1,750 inputs</td></tr>
+<tr><td>analysis in reference order</td><td>every fact the same as the plain rounds give, over 1,861 random specs</td></tr>
+<tr><td>the faster counterexample search</td><td>every line of five reports, 599 counterexamples, the same as before (the LR cut)</td></tr>
+<tr><td>the bounded counterexample search</td><td>the reports of the LR cut's search and this one's, through the LR driver with <code>--report</code>, over 2,100 random specs at budgets of 300 and 500: every line the same on the 2,074 the LR cut's search finished; it ran out of memory or time on the other 26, which this one finished</td></tr>
+<tr><td>the LR driver over random specs</td><td>3,000 random ABNF specs, one in ten a little corrupted: 894 refused, 2,106 built. On every one built, LR(0), SLR(1) and LALR(1) have one count of states and IELR(1) at least as many (500 split); LALR(1)'s conflicts are among SLR(1)'s and SLR(1)'s among LR(0)'s; each kind's own conflicts, by the state of the LR(0) automaton, are IELR(1)'s; and a spec with no LR(0) conflict has none on any kind: no exception</td></tr>
+<tr><td>the LR driver under ASan and UBSan</td><td>1,500 random specs, every option, counterexamples at a budget of 2,000: clean, and the same checks hold</td></tr>
+<tr><td>the generalized parser against brute force</td><td>number of parses, furthest position and expected set, over 530 random grammars and every input of up to 4 symbols: no mismatch. Rerun on the LR cut with a new reference, on all four kinds: 2,382 random inputs of up to 5 symbols, infinite forests among them, 9,528 runs: no mismatch</td></tr>
+<tr><td>UTF-8 ranges against <code>d_source_utf8_decode</code></td><td>13 ranges, every 1-, 2- and 3-byte sequence and every 4-byte sequence led by F0 to F7: no mismatch</td></tr>
+</tbody>
+</table>
+
+<h2>Files</h2>
+
+<table>
+<thead><tr><th>header</th><th>what it holds</th></tr></thead>
+<tbody>
+<tr><td><code>grammar.h</code> (changed)</td><td>token terminals and handles (items 1 and 7); sources, open and sealed rules, <code>=/</code>, declared conflicts (items 9 and 14); the canonical hash (item 10)</td></tr>
+<tr><td><code>termset.h</code></td><td>sets of terminals of any width (item 2)</td></tr>
+<tr><td><code>rulesets.h</code></td><td>FIRST, FOLLOW and nullable, by rule and by node, over tokens or bytes (items 3 and 4)</td></tr>
+<tr><td><code>stage.h</code></td><td>operations tables for FRONTEND, PASS, FAMILY and BACKEND, and their invokers (item 5)</td></tr>
+<tr><td><code>lower.h</code></td><td>EBNF to BNF as a pass, the BNF normal form and its accessors (items 6 and 8)</td></tr>
+<tr><td><code>lr.h</code></td><td>LR(0), SLR(1), LALR(1) and IELR(1) tables, conflicts and which of them are the grammar's own, counterexamples, declarations, the carried form and its check against a grammar, the dump (items 11 to 19)</td></tr>
+<tr><td><code>glr.h</code></td><td>the RNGLR parser over lattices, its forest, semirings and lazy k-best (items 20 to 30)</td></tr>
+<tr><td><code>abnf.h</code></td><td>the ABNF frontend, code points to UTF-8, the checks, readers and the conflict report over a spec (items 31 to 36)</td></tr>
+</tbody>
+</table>
+
+<p>Sources: <code>compose.c</code>, <code>identity.c</code>, <code>termset.c</code>,
+<code>rulesets.c</code>, <code>stage.c</code>, <code>lower.c</code>,
+<code>lr_grammar.c</code>, <code>lr_automaton.c</code>, <code>lr_ielr.c</code>,
+<code>lr_tables.c</code>, <code>lr_io.c</code>, <code>lr_example.c</code>,
+<code>glr.c</code>, <code>forest.c</code>, <code>kbest.c</code>,
+<code>abnf.c</code>, <code>abnf_utf8.c</code>, <code>abnf_check.c</code>,
+<code>abnf_reader.c</code>, with three private headers. <code>grammar.c</code>
+and <code>analysis.c</code> changed; so did the test runners, the CMake leaf
+and the script, which now list every source, the arena and parse's UTF-8
+decoder. A benchmark is in <code>tests/djinterp/modules/parsegen/c/bench/glr_bench.c</code>.
+The LR driver is <code>tests/djinterp/modules/parsegen/c/driver/lr_driver.c</code>,
+its cases beside it in <code>cases/</code>.</p>
+
+<h2>The LR driver</h2>
+
+<p>A program, in parsegen's tests, for checking the tables from outside
+parsegen, as rezylanya's decision RZ9 asks (ruled 12-04): an ABNF spec in on
+standard input, and out, for each kind of table asked for, its count of
+states and its conflicts, each with its state, the state of the LR(0)
+automaton it was made from, its terminal, its two actions, and whether the
+grammar has it or only the kind's lookaheads make it. Options add the
+grammar the tables were built from, every state's kernel, actions and gotos,
+and each conflict as parsegen reports it, with its counterexample. With
+<code>--batch</code> it reads specs ended by NUL bytes and writes each one's
+output ended by one, so a fuzz can give it thousands in one run. Its banner
+gives the whole format. It reports and checks nothing: whatever reads its
+output decides. It reads specs from standard input alone, so it makes no
+call MSVC refuses.</p>
+
+<h2>The items, and where each is tested</h2>
+
+<table>
+<thead><tr><th>items</th><th>what</th><th>section of <code>parsegen_general_tests.c</code></th></tr></thead>
+<tbody>
+<tr><td>1, 3, 4, 7</td><td>tokens, FIRST and FOLLOW, handles</td><td><code>tokens</code></td></tr>
+<tr><td>2</td><td>sets of terminals</td><td><code>termset</code></td></tr>
+<tr><td>5</td><td>stages, selected by capability</td><td><code>stages</code></td></tr>
+<tr><td>6, 8</td><td>lowering, BNF, origins</td><td><code>lower</code></td></tr>
+<tr><td>9, 10</td><td>composition, the hash</td><td><code>compose</code></td></tr>
+<tr><td>9, 10, 14, 27</td><td>a core and a pack: namespaced names, open and sealed rules, a pack's declared conflict, ties by priority whatever the order</td><td><code>packs</code></td></tr>
+<tr><td>11, 12</td><td>LALR and IELR</td><td><code>lr_ielr</code></td></tr>
+<tr><td>13, 14, 19</td><td>conflicts, counterexamples, declarations, the dump</td><td><code>lr_conflicts</code></td></tr>
+<tr><td>3, 11</td><td>the textbook's FIRST and FOLLOW sets and tables: grammars 4.1, 4.28, 4.49 and 4.55 of Aho, Lam, Sethi and Ullman</td><td><code>textbook</code></td></tr>
+<tr><td>11, 13, 14, 15</td><td>the four kinds, run alike; exact reports on each; the kind in the key, dump and carried form</td><td><code>lr_kinds</code></td></tr>
+<tr><td>13, 17</td><td>a non-unifying counterexample through a caller's hook; caps on states, items and bytes</td><td><code>lr_reports</code></td></tr>
+<tr><td>2, 10, 18</td><td>301 terminals end to end; the same tables, byte for byte, from rules in another order</td><td><code>wide</code></td></tr>
+<tr><td>15, 16, 18, 37</td><td>the carried form, read as hostile</td><td><code>carried</code></td></tr>
+<tr><td>20, 25, 26, 27</td><td>forests, counting, semirings, k-best</td><td><code>ambiguity</code></td></tr>
+<tr><td>21</td><td>empty derivations, hidden left recursion, cycles</td><td><code>empty</code></td></tr>
+<tr><td>21, 22, 23</td><td>lattices, costs, skips, several starts</td><td><code>lattice</code></td></tr>
+<tr><td>24</td><td>the reduce hook: values, costs, rejection</td><td><code>hook</code></td></tr>
+<tr><td>28, 35</td><td>the furthest position and the exact expected set</td><td><code>failure</code></td></tr>
+<tr><td>29, 37</td><td>caps, and LIMIT as a status</td><td><code>limits</code></td></tr>
+<tr><td>30</td><td>linear work</td><td><code>linear</code>, and the benchmark</td></tr>
+<tr><td>31</td><td>the ABNF frontend</td><td><code>abnf_read</code></td></tr>
+<tr><td>32</td><td>code points to UTF-8</td><td><code>utf8</code></td></tr>
+<tr><td>33</td><td>checks of a spec</td><td><code>abnf_checks</code></td></tr>
+<tr><td>34, 35</td><td>readers and their trees</td><td><code>abnf_reader</code></td></tr>
+<tr><td>36</td><td>conflicts over a spec</td><td><code>abnf_conflicts</code></td></tr>
+<tr><td>38</td><td>diagnostics and tests</td><td>every section; the codes are below</td></tr>
+</tbody>
+</table>
+
+<h2>Choices, as ruled</h2>
+
+<p>The owner ruled on these on 2026-12-03, as parsegen's decisions 8 to 22
+and 33 to 40, and on 2026-12-04 as 42 to 44, each as recommended. The ones
+the code shows:</p>
+
+<ul>
+<li><strong>LR families plan tables, run by a driver in C</strong>
+(decision 8). The family and backend split stands: a backend that emits a
+program can be added later as another row.</li>
+<li><strong>What a matching key proves</strong> (decision 15). A key names
+a grammar and cannot prove one: whoever chooses grammars can make two share
+a key. <code>d_parsegen_tables_check</code> compares tables with the grammar
+they are said to be for, field by field: symbols, productions, start rules
+and byte map. Tables from a cache that holds grammars from outside the
+program are checked before they run. The check does not re-derive the
+states, so tables from a writer not trusted to generate them are
+regenerated, not checked.</li>
+<li><strong>The carried form ends with a digest</strong> (decision 16). The
+last 8 bytes are the 64-bit FNV-1a digest of every byte before them.
+Damaged tables are refused before a field is read. The digest finds damage,
+not forgery.</li>
+<li><strong>ABNF rule names are lower case</strong> (decision 17). ABNF
+names are case-insensitive, so <code>Greeting</code> and
+<code>GREETING</code> are one rule, named <code>greeting</code> in the
+grammar, the trees and the reports.</li>
+<li><strong>ABNF values are code points by default</strong> (decision 18).
+<code>D_PARSEGEN_ABNF_BYTES</code> reads them as bytes, for specs whose
+values are octets. The core rules are always bytes, so <code>OCTET</code>
+is one byte.</li>
+<li><strong>Rules are closed to other specs by default</strong> (decision
+19). <code>D_PARSEGEN_ABNF_OPEN</code> lets a later spec extend them with
+<code>=/</code>.</li>
+<li><strong>Readers run LALR tables</strong> (decision 20). The generalized
+parser is exact on any tables built from the LR(0) automaton; LALR is the
+smallest. The conflict report (item 36) uses IELR.</li>
+<li><strong>A reading refuses two readings by default</strong> (decision
+21). An input the spec allows two ways comes back AMBIGUOUS, with the span
+where the readings part. <code>D_PARSEGEN_ABNF_BEST</code> takes the best
+derivation instead: ties go by priority, then production order (item 27);
+in a cyclic forest each node takes its first family whose children were
+made before it, which is never on a cycle.</li>
+<li><strong>Cyclic forests</strong> (decision 22). Counting reports them as
+infinite; <code>d_parsegen_forest_evaluate</code> and k-best refuse
+them.</li>
+<li><strong>Empty derivations are evaluated once per parse.</strong> They
+are shared by every position, keyed by value, and their spans are
+<code>D_PARSEGEN_NO_POSITION</code>; a tree places them where the walk is.</li>
+<li><strong>Headers name the arena only by pointer.</strong> Parsegen's
+headers declare <code>struct dj_arena;</code> rather than include
+<code>memory/arena.h</code>. That is why they compile at C++98: the memory
+module's <code>mem_common.h</code> uses an anonymous variadic macro, which
+C++98 refuses.</li>
+<li><strong>Function contracts</strong> (decision 36). Each function's
+contract is a <code>/** */</code> block on its declaration, which
+<code>-Wdocumentation</code> checks, and its definition says how it works.
+File-local and inline functions carry one block with both. The new files
+came in this form; the older files, <code>grammar.c</code>,
+<code>analysis.c</code>, <code>registry.c</code> and <code>feature.c</code>
+and their headers, were moved to it in a change of their own, after this
+one. A CAUTION became <code>@warning</code>, and pre- and post-conditions
+became <code>@pre</code> and <code>@post</code>.</li>
+<li><strong>Line endings are CRLF.</strong> The files are cut the way
+lane zips are: CRLF, and the shell script LF. The style guide asks for
+LF throughout.</li>
+</ul>
+
+<h2>Provisional interfaces</h2>
+
+<p>These are new in 0.9 and provisional through it (decision 39): they may
+change before 1.0, which holds them. Each header's banner says so.</p>
+
+<ul>
+<li><code>termset.h</code>, <code>rulesets.h</code>, <code>stage.h</code>,
+<code>lower.h</code>, <code>lr.h</code>, <code>glr.h</code> and
+<code>abnf.h</code>, whole.</li>
+<li>What <code>grammar.h</code> gained: token terminals and handles,
+sources, their priorities and the open and sealed marks on rules, the
+expected-conflict declarations, bound tables, and
+<code>d_parsegen_expr_hash</code>. The rest of it is held as before.</li>
+</ul>
+
+<h2>Speed (item 30)</h2>
+
+<p>The benchmark parses each test grammar's input at doubling lengths. On
+the grammars with no conflicts, steps per byte stay flat, so the work is
+linear. Time per byte, best of five, gcc 13 <code>-O2</code>:</p>
+
+<table>
+<thead><tr><th>grammar</th><th>steps per byte</th><th>ns per byte, small input</th><th>ns per byte, about 500 KB</th></tr></thead>
+<tbody>
+<tr><td>expression</td><td>7.3</td><td>about 700</td><td>about 2500</td></tr>
+<tr><td>nesting</td><td>6.0</td><td>about 450</td><td>about 1900</td></tr>
+<tr><td>URI path</td><td>9.9</td><td>about 900</td><td>about 3100</td></tr>
+<tr><td>ambiguous <code>e = e "+" e / "n"</code></td><td>grows with the input, as it must</td><td>—</td><td>—</td></tr>
+</tbody>
+</table>
+
+<p>Time per byte grows about threefold as the input grows 8000-fold, while
+the work does not: that is memory, the parse's hash maps outgrowing the
+cache. The deterministic fast path waits until desc's time gate asks for
+it, with these numbers (decision 37).</p>
+
+<p>Generation, measured on random grammars of desc's size and ten times
+it, three of each, gcc 13 <code>-O2</code>, each kind of table, with the
+search as this change leaves it:</p>
+
+<table>
+<thead><tr><th>grammar</th><th>states</th><th>tables, no examples</th><th>tables and every counterexample</th></tr></thead>
+<tbody>
+<tr><td>300 rules, 400 terminals</td><td>1,800 to 2,000</td><td>10 to 40 ms</td><td>15 ms to 0.6 s</td></tr>
+<tr><td>1,000 rules, 1,000 terminals</td><td>3,900 to 6,500</td><td>0.1 to 0.3 s</td><td>0.6 to 5.3 s</td></tr>
+<tr><td>3,000 rules, 2,000 terminals</td><td>3,900 to 19,400</td><td>0.4 to 1.4 s</td><td>1.6 to 23 s</td></tr>
+</tbody>
+</table>
+
+<p>The slower end of each range is LR(0), whose tables reduce on every
+terminal and so have tens of thousands of conflicts that are the tables'
+alone, or a grammar whose conflicts are ambiguities the search spends its
+whole budget on. On the same grammars the LR cut's search took up to three
+and a half times as long.</p>
+
+<h2>Open, and not done</h2>
+
+<ul>
+<li><strong>C++98.</strong> Every parsegen header compiles at C++98 and
+C++03. The suites do not run there: the runner's C++ floor is C++11, and
+<code>arena.h</code>, which the tests include, does not compile below
+C++11. The memory module's keeper is asked to make
+<code>mem_common.h</code> compile at C++98; the rung follows (decision
+33).</li>
+<li><strong><code>source_reader.h</code> has no C linkage.</strong> C++
+code cannot link to <code>d_source_utf8_decode</code> in the C library. The
+C run checks the compiled UTF-8 against the decoder itself; the C++ run uses
+a copy of Table 3-7 in the test. Parse's keeper is asked for the linkage;
+the copy goes once it lands (decision 34).</li>
+<li><strong>Parse's retired parser headers.</strong>
+<code>parse/c/parsers/{abnf,bnf,ebnf}</code> are still in the tree, though
+the foundation retired them; parse's keeper is asked to take them out
+(decision 40).</li>
+<li><strong><code>D_PARSEGEN_DIAG_FAMILY_AMBIGUOUS</code></strong> is
+reserved. A forest of several parses is a result, and a reader reports an
+ambiguity it refuses under its own code.</li>
+<li><strong>Names are found by scanning.</strong> A rule is found by name
+by comparing it with every rule, and parse's string pool interns a name the
+same way, as its header says it does. Reading, checking and lowering a spec
+therefore grow with the square of its rules past a few thousand: 5,000
+rules take about a tenth of a second each, 20,000 about 1.5 seconds, and
+65,000, near the default cap, 16 to 20 seconds. desc's specs have 242
+rules. Parse's keeper is asked for the pool's hash index,
+which its header foresees; a rule index of parsegen's own needs a field in
+<code>dj_parsegen_grammar</code>, whose layout is held (decision
+43).</li>
+<li><strong>The arena keeps what a reset or a rewind frees, and never uses
+it again.</strong> <code>d_arena_reset</code> and <code>d_arena_rewind</code>
+keep their later regions for reuse, but an allocation the current region
+cannot hold always makes a new region at the end of the chain, past the kept
+ones. So the same work, reset after each round, grows the arena each round:
+4 MB a round in 64 KB pieces holds 8 MB after the first round, 17 MB after
+the second and 84 MB after the sixth, in 12 regions. Parsegen rewinds its
+scratch after each counterexample, so its memory grows with the number of
+conflicts it reports, not with the largest; a program that resets an arena
+per parse grows with the number of parses. Trying the kept regions before
+making one, a few lines in <code>d_arena_allocate_ex</code>, holds that loop
+at 7 regions and 8 MB. The memory module's keeper is asked for it (decision
+44). The LR driver releases its scratch arena and makes it again after each
+build and each example, rather than reset it.</li>
+</ul>
+
+<h2>What the later cuts added</h2>
+
+<p>The follow-up changes no behaviour:</p>
+
+<ul>
+<li><strong>Long functions</strong> (decision 35). <code>analysis.c</code>
+and <code>grammar.c</code> had five functions over the 100 lines the rules
+allow, and <code>registry.c</code> one more, which the style check's
+measure misses. Each is split into helpers of the same file:
+<code>d_parsegen_analyze</code>, <code>d_parsegen_grammar_verify</code>,
+the renderer, the analysis transfer function, the left-call search and
+<code>d_parsegen_registry_select</code>. Every C function in parsegen is
+now within 100 lines.</li>
+<li><strong>The older files' contracts</strong> (decision 36), as above.
+Writing them out found two contracts that had fallen behind the code:
+<code>d_parsegen_grammar_verify</code> now also checks terminals and depth,
+and <code>d_parsegen_repeat</code> leaves {1,1} out of BOUNDED_REPEAT. Both
+now say so.</li>
+</ul>
+
+<p>The LR cut adds what item 11 asked for and the first cut left out,
+makes the conflict reports exact on every kind of table, and fixes what
+checking it found:</p>
+
+<ul>
+<li><strong>SLR(1) and LR(0) tables</strong> (item 11). The first cut
+built the LR(0) automaton and LALR(1) and IELR(1) lookaheads, and named LR(0)
+and SLR(1) without building them; it also had no test of the textbook's
+tables.
+<code>D_PARSEGEN_LR_SLR</code> reduces on each rule's FOLLOW set and
+<code>D_PARSEGEN_LR_LR0</code> on every terminal, both over the same
+automaton, right-nulled reductions included. Any other kind is refused with
+BAD_OPTION, where before it was read as IELR(1). The suite now matches
+figure 4.37's SLR(1) table and figure 4.43's LALR(1) table, and the FIRST
+and FOLLOW sets of grammar 4.28 over tokens and over bytes (decision
+41).</li>
+<li><strong>Exact reports on every kind</strong> (decision 42). Each
+conflict of LR(0), SLR(1) or LALR(1) tables is checked against IELR(1)'s,
+which are canonical LR(1)'s, and carries <code>own</code>. One the grammar
+has is reported as before. One only the kind's lookaheads make is a warning,
+TABLE_CONFLICT, needs and takes no declaration, and gets no counterexample,
+since no input reaches both its actions. So the same declarations serve
+every kind, and LALR(1) tables come with the exact report desc asks for. The
+carried form keeps <code>own</code> and is now <code>"DJPGLR02"</code>, so
+tables written before it are refused and made again.</li>
+<li><strong>A conflict between a reduction and an accept</strong> was
+recorded as a reduction of <code>$accept</code>, because an accept sorts
+after a reduction and the code assumed it sorted first. It now records the
+accept as the other action, as a shift is.</li>
+<li><strong>Analysis in reference order.</strong> Each round of the fixed
+point now visits rules after the rules they refer to, and each body bottom
+up, before the plain pass. A chain of N references settled in N rounds and
+now settles in two or three: checking a spec of 20,000 rules took 32
+seconds and takes 1.5. The facts are the same.</li>
+<li><strong>Counterexamples, faster and smaller.</strong> The search tried
+every symbol of the grammar at each step; it now tries the state's own
+shifts and gotos, in the same order, so it finds the same examples about ten
+times faster. Each search's storage is rewound once its example is
+written. A grammar of 3,000 rules, 2,000 terminals and 18,000 states, which
+the arena could not hold before, now reports its 400 to 500 conflicts with
+examples in about ten seconds a kind. A rewind does not, in fact, let the
+next example use that storage again: see the arena, under "Open, and not
+done".</li>
+<li><strong>Twelve comments in the wrong place.</strong> The first cut's
+comment conversion put a function's note at twelve of its call sites, inside
+other functions' bodies. They are gone; each function keeps its note where
+it is defined.</li>
+<li><strong>Five more sections</strong>: <code>textbook</code>,
+<code>lr_kinds</code>, <code>lr_reports</code>, <code>wide</code> and
+<code>packs</code>, above. Items 2, 9, 13, 14, 17 and 27 each had a part
+nothing tested: more than 256 terminals end to end, namespaced names, a
+non-unifying example, the example hook, a declaration gone, the caps on
+generation, and ties by priority.</li>
+</ul>
+
+<p>And on 12-04, on <code>c9e56576</code>:</p>
+
+<ul>
+<li><strong>The LR driver</strong>, above, with its six cases in the
+foundation's script.</li>
+<li><strong>The counterexample search's memory, bounded.</strong> The
+unifying search takes at most its budget of pairs, but it queued every pair
+it met, and made both of a pair's stacks before asking whether it had met
+the pair before. On a spec of three rules whose conflicts are ambiguities
+with cycles, the report took more than 6 GB and could not finish. The
+search now works out a pair's key from the states a shift would reach,
+makes the stacks only for a pair it has not met, and queues none once the
+queue holds as many as the budget lets it take; and it tells stacks apart
+by their digests before walking them. Which pair it takes, and so every
+example, is as before. That report now takes 93 MB at the default budget
+of 20,000, and a spec of four rules with 586 such conflicts over the four
+kinds takes 177 MB and half a minute.</li>
+</ul>
+
+<h2>Diagnostic codes added</h2>
+
+<table>
+<thead><tr><th>domain</th><th>codes</th></tr></thead>
+<tbody>
+<tr><td>FRONTEND (ABNF)</td><td>0 SYNTAX, 1 PROSE, 2 VALUE, 3 UNDEFINED, 4 CYCLE, 5 LIMIT, 6 NO_MATCH, 7 AMBIGUOUS, 8 NO_MEMORY, 9 BAD_RULE</td></tr>
+<tr><td>GRAMMAR</td><td>7 BAD_TERMINAL, 8 MIXED_TERMINALS, 9 TOO_DEEP, 10 REDEFINED, 11 NOT_OPEN, 12 SEALED, 13 UNDEFINED, 14 OPEN_AND_SEALED, 15 NO_STORAGE</td></tr>
+<tr><td>ANALYSIS</td><td>6 NO_MEMORY</td></tr>
+<tr><td>PASS</td><td>0 UNSUPPORTED, 1 UNRESOLVED, 2 PENDING, 3 NO_STORAGE, 4 TOO_LARGE, 5 NOT_LOWERED</td></tr>
+<tr><td>FAMILY</td><td>0 NOT_LOWERED, 1 BAD_START, 2 NO_MEMORY, 3 LIMIT, 4 CONFLICT, 5 DECLARED, 6 EXPECTED_GONE, 7 EXAMPLE, 8 BAD_TABLES, 9 STALE_TABLES, 10 SPLIT_CAPPED, 11 PARSE_FAILED, 12 PARSE_LIMIT, 13 AMBIGUOUS (reserved), 14 CYCLIC, 15 BAD_INPUT; in the LR cut, 16 BAD_OPTION and 17 TABLE_CONFLICT</td></tr>
+<tr><td>REGISTRY</td><td>3 NO_OPERATIONS, 4 WRONG_KIND</td></tr>
+</tbody>
+</table>
+</body>
+</html>

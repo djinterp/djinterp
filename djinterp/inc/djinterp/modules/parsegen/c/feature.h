@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/modules/parsegen/c/feature.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -172,18 +172,13 @@ D_EXTERN_C_BEGIN
 
 // 2.1    Set arithmetic
 //------------------------------------------------------------------------------
-/*
-d_parsegen_features_has
-  Whether a set contains every bit of another.
-
-Parameter(s):
-  _set:      the set to query.
-  _required: the bits to look for; the empty set is always present.
-Return:
-  A boolean value corresponding to either:
-  - 1, if every required bit is set, or
-  - 0, otherwise.
-*/
+/**
+ * @brief Whether a set contains every bit of another.
+ *
+ * @param[in] _set       the set to query.
+ * @param[in] _required  the bits to look for; the empty set is always present.
+ * @return 1 if every required bit is set; 0 otherwise.
+ */
 D_INLINE
 int d_parsegen_features_has(
     dj_parsegen_features _set,
@@ -193,21 +188,16 @@ int d_parsegen_features_has(
     return ((_set & _required) == _required) ? 1 : 0;
 }
 
-/*
-d_parsegen_features_any
-  Whether a set shares any bit with another.
-NOTE:
-  This is the rejection test: a stage cannot run a grammar when the grammar
-uses anything the stage rejects.
-
-Parameter(s):
-  _set:   the set to query.
-  _probe: the bits to look for.
-Return:
-  A boolean value corresponding to either:
-  - 1, if any probed bit is set, or
-  - 0, otherwise.
-*/
+/**
+ * @brief Whether a set shares any bit with another.
+ *
+ * @note This is the rejection test: a stage cannot run a grammar when the
+ *       grammar uses anything the stage rejects.
+ *
+ * @param[in] _set    the set to query.
+ * @param[in] _probe  the bits to look for.
+ * @return 1 if any probed bit is set; 0 otherwise.
+ */
 D_INLINE
 int d_parsegen_features_any(
     dj_parsegen_features _set,
@@ -217,20 +207,17 @@ int d_parsegen_features_any(
     return ((_set & _probe) != 0u) ? 1 : 0;
 }
 
-/*
-d_parsegen_features_missing
-  The bits a set requires that another does not supply.
-NOTE:
-  Not merely a predicate: this is what a diagnostic prints when a stage cannot
-be used, so the reader is told which capability is absent rather than that
-something, somewhere, did not line up.
-
-Parameter(s):
-  _available: the bits that are present.
-  _required:  the bits that are needed.
-Return:
-  The required bits that are absent; the empty set when none are.
-*/
+/**
+ * @brief The bits a set requires that another does not supply.
+ *
+ * @note Not merely a predicate: this is what a diagnostic prints when a stage
+ *       cannot be used, so the reader is told which capability is absent rather
+ *       than that something, somewhere, did not line up.
+ *
+ * @param[in] _available  the bits that are present.
+ * @param[in] _required   the bits that are needed.
+ * @return The required bits that are absent; the empty set when none are.
+ */
 D_INLINE
 dj_parsegen_features d_parsegen_features_missing(
     dj_parsegen_features _available,
@@ -244,9 +231,29 @@ dj_parsegen_features d_parsegen_features_missing(
 //------------------------------------------------------------------------------
 //   Every diagnostic about capability has to name one, so the names live here
 // beside the bits rather than in whatever reported the problem.
+/**
+ * @brief The name of one capability bit.
+ *
+ * @note Indexed by bit position rather than by mask, so the table is a flat
+ *       array and a gap in the numbering reads as the empty string rather than
+ *       as a wrong name.
+ *
+ * @param[in] _bit  the bit position, from 0 to 63.
+ * @return The name, or "" for a position this level does not name. Never NULL.
+ */
 const char* d_parsegen_feature_name(
     unsigned _bit
 );
+/**
+ * @brief Writes a capability set as its named bits, separated by `|`.
+ *
+ * @param[in]  _set   the set to render.
+ * @param[out] _out   the buffer to write into; may be NULL when _size is 0.
+ * @param[in]  _size  the size of _out in bytes, including the terminator.
+ * @return The number of characters the full rendering would occupy, excluding
+ *         the terminator - so a return of _size or more means the output was
+ *         truncated.
+ */
 size_t d_parsegen_features_render(
     dj_parsegen_features _set,
     char*                _out,

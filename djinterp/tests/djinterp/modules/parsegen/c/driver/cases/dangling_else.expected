@@ -1,0 +1,26 @@
+spec ok
+kind lr0 states 7 conflicts 1 own 1 tables 0
+conflict 4 core 4 [Ee] reduce:1 shift own
+  on `[Ee]` in state 4, reduce by 's = `[Ii]` s' (at 67+6 in spec) or shift; the state's items: [s = `[Ii]` s .] [s = `[Ii]` s . `[Ee]` s]
+  ambiguous: [Ii] [Ii] [Xx] • [Ee] [Xx]
+    one derivation: s -> [ [Ii] s -> [ [Ii] s -> [ [Xx] ] ] • [Ee] s -> [ [Xx] ] ]
+    another: s -> [ [Ii] s -> [ [Ii] s -> [ [Xx] ] • [Ee] s -> [ [Xx] ] ] ]
+kind slr states 7 conflicts 1 own 1 tables 0
+conflict 4 core 4 [Ee] reduce:1 shift own
+  on `[Ee]` in state 4, reduce by 's = `[Ii]` s' (at 67+6 in spec) or shift; the state's items: [s = `[Ii]` s .] [s = `[Ii]` s . `[Ee]` s]
+  ambiguous: [Ii] [Ii] [Xx] • [Ee] [Xx]
+    one derivation: s -> [ [Ii] s -> [ [Ii] s -> [ [Xx] ] ] • [Ee] s -> [ [Xx] ] ]
+    another: s -> [ [Ii] s -> [ [Ii] s -> [ [Xx] ] • [Ee] s -> [ [Xx] ] ] ]
+kind lalr states 7 conflicts 1 own 1 tables 0
+conflict 4 core 4 [Ee] reduce:1 shift own
+  on `[Ee]` in state 4, reduce by 's = `[Ii]` s' (at 67+6 in spec) or shift; the state's items: [s = `[Ii]` s .] [s = `[Ii]` s . `[Ee]` s]
+  ambiguous: [Ii] [Ii] [Xx] • [Ee] [Xx]
+    one derivation: s -> [ [Ii] s -> [ [Ii] s -> [ [Xx] ] ] • [Ee] s -> [ [Xx] ] ]
+    another: s -> [ [Ii] s -> [ [Ii] s -> [ [Xx] ] • [Ee] s -> [ [Xx] ] ] ]
+kind ielr states 10 conflicts 1 own 1 tables 0
+conflict 6 core 4 [Ee] reduce:1 shift own
+  on `[Ee]` in state 6, reduce by 's = `[Ii]` s' (at 67+6 in spec) or shift; the state's items: [s = `[Ii]` s .] [s = `[Ii]` s . `[Ee]` s]
+  ambiguous: [Ii] [Ii] [Xx] • [Ee] [Xx]
+    one derivation: s -> [ [Ii] s -> [ [Ii] s -> [ [Xx] ] ] • [Ee] s -> [ [Xx] ] ]
+    another: s -> [ [Ii] s -> [ [Ii] s -> [ [Xx] ] • [Ee] s -> [ [Xx] ] ] ]
+exit 0

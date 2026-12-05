@@ -36,7 +36,7 @@
 # path:      /build/cmake/config/testing/djinterp/modules/parsegen/c/foundation/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-#                                                            revised: 2026.11.23
+#                                                            revised: 2026.12.02
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -172,10 +172,37 @@ add_library(djinterp_foundation_testing STATIC
     "${_src}/modules/parse/c/pool.c"
     "${_src}/modules/parse/c/program.c"
     "${_src}/modules/parse/c/storage.c"
+    # parse's UTF-8 decoder, against which the general suite checks the
+    # UTF-8 the ABNF frontend compiles code points to
+    "${_src}/modules/parse/c/source/source_reader.c"
+    "${_src}/modules/parsegen/c/abnf.c"
+    "${_src}/modules/parsegen/c/abnf_check.c"
+    "${_src}/modules/parsegen/c/abnf_reader.c"
+    "${_src}/modules/parsegen/c/abnf_utf8.c"
     "${_src}/modules/parsegen/c/analysis.c"
+    "${_src}/modules/parsegen/c/compose.c"
     "${_src}/modules/parsegen/c/feature.c"
+    "${_src}/modules/parsegen/c/forest.c"
+    "${_src}/modules/parsegen/c/glr.c"
     "${_src}/modules/parsegen/c/grammar.c"
+    "${_src}/modules/parsegen/c/identity.c"
+    "${_src}/modules/parsegen/c/kbest.c"
+    "${_src}/modules/parsegen/c/lower.c"
+    "${_src}/modules/parsegen/c/lr_automaton.c"
+    "${_src}/modules/parsegen/c/lr_example.c"
+    "${_src}/modules/parsegen/c/lr_grammar.c"
+    "${_src}/modules/parsegen/c/lr_ielr.c"
+    "${_src}/modules/parsegen/c/lr_io.c"
+    "${_src}/modules/parsegen/c/lr_tables.c"
     "${_src}/modules/parsegen/c/registry.c"
+    "${_src}/modules/parsegen/c/rulesets.c"
+    "${_src}/modules/parsegen/c/stage.c"
+    "${_src}/modules/parsegen/c/termset.c"
+    # the arena, and the memory sources it draws on: what parsegen's tables
+    # and parses allocate from
+    "${_src}/c/memory/arena.c"
+    "${_src}/c/memory/mem_common.c"
+    "${_src}/c/memory/mem_source.c"
     # re_std's one C source: what the fixed-width integer header declares
     "${DJINTERP_FOUNDATION_ROOT}/src/re_std/c/cstdint/dstdint.c")
 
@@ -218,6 +245,7 @@ foreach(_level IN LISTS DJINTERP_FOUNDATION_CXX_LEVELS)
         "${_tests}/modules/parsegen/cpp/parsegen_registry_tests.cpp"
         "${_tests}/modules/parsegen/cpp/parsegen_grammar_tests.cpp"
         "${_tests}/modules/parsegen/cpp/parsegen_analysis_tests.cpp"
+        "${_tests}/modules/parsegen/cpp/parsegen_general_tests.cpp"
         "${CMAKE_CURRENT_LIST_DIR}/foundation_tests_runner.cpp")
 
     set_target_properties(${_target} PROPERTIES
@@ -257,6 +285,7 @@ foreach(_level IN LISTS DJINTERP_FOUNDATION_C_LEVELS)
     add_executable(${_target}
         "${_tests}/modules/parse/c/parse_c_tests.c"
         "${_tests}/modules/parsegen/c/parsegen_c_tests.c"
+        "${_tests}/modules/parsegen/c/parsegen_general_tests.c"
         "${CMAKE_CURRENT_LIST_DIR}/foundation_c_tests_runner.c")
 
     set_target_properties(${_target} PROPERTIES

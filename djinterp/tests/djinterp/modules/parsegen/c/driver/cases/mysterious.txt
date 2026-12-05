@@ -1,0 +1,5 @@
+; Denny and Malloy's mysterious conflict: LALR(1) merges the states
+; after "a" c and "b" c, and makes a conflict canonical LR(1) does not have
+s = "a" a "d" / "a" b "e" / "b" a "e" / "b" b "d"
+a = "c"
+b = "c"

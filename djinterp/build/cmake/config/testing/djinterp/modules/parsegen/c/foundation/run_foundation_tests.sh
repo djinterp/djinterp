@@ -18,6 +18,10 @@
 # -D_XOPEN_SOURCE=700) with -Wall -Wextra beside them, in testing mode, with
 # re_std's knob set beside djinterp's. Warnings are counted and shown; they
 # do not fail a run.
+#   The LR driver, a program in parsegen's tests that writes each kind of
+# table a spec makes as text, is then built at each C level against the
+# library and run on its cases (tests/.../parsegen/c/driver/cases/), each
+# output and exit status held to the one its case expects.
 #   --matrix then rebuilds everything under each configuration knob, at the
 # lowest and the highest C++ level and at the C floor. A knob removes
 # sections, by design, so a matrix run is held to "built, ran, nothing
@@ -36,7 +40,7 @@
 # path:      /build/cmake/config/testing/djinterp/modules/parsegen/c/foundation/run_foundation_tests.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-#                                                            revised: 2026.11.05
+#                                                            revised: 2026.12.04
 #*******************************************************************************
 set -uo pipefail
 export LC_ALL=C
@@ -77,9 +81,16 @@ COMMON=( -O1 -Wall -Wextra -pedantic-errors -Werror=undef
          -D_XOPEN_SOURCE=700 -DD_TESTING=1 -DRE_STD_CFG_TESTING=1
          -I"${ROOT}/inc" )
 
-# re_std's one C source is what the fixed-width integer header declares
+# re_std's one C source is what the fixed-width integer header declares;
+# the arena and the memory sources it draws on are what parsegen's tables and
+# parses allocate from; parse's UTF-8 decoder is what the general
+# suite holds the UTF-8 the ABNF frontend compiles to
 C_SOURCES=( "${ROOT}"/src/djinterp/modules/parse/c/*.c
+            "${ROOT}/src/djinterp/modules/parse/c/source/source_reader.c"
             "${ROOT}"/src/djinterp/modules/parsegen/c/*.c
+            "${ROOT}/src/djinterp/c/memory/arena.c"
+            "${ROOT}/src/djinterp/c/memory/mem_common.c"
+            "${ROOT}/src/djinterp/c/memory/mem_source.c"
             "${ROOT}/src/re_std/c/cstdint/dstdint.c" )
 
 CXX_SUITES=( "${ROOT}/tests/djinterp/modules/parse/cpp/parse_substrate_tests.cpp"
@@ -87,10 +98,15 @@ CXX_SUITES=( "${ROOT}/tests/djinterp/modules/parse/cpp/parse_substrate_tests.cpp
              "${ROOT}/tests/djinterp/modules/parsegen/cpp/parsegen_registry_tests.cpp"
              "${ROOT}/tests/djinterp/modules/parsegen/cpp/parsegen_grammar_tests.cpp"
              "${ROOT}/tests/djinterp/modules/parsegen/cpp/parsegen_analysis_tests.cpp"
+             "${ROOT}/tests/djinterp/modules/parsegen/cpp/parsegen_general_tests.cpp"
              "${HERE}/foundation_tests_runner.cpp" )
+
+# the LR driver, and the folder of its cases
+DRIVER="${ROOT}/tests/djinterp/modules/parsegen/c/driver"
 
 C_SUITES=( "${ROOT}/tests/djinterp/modules/parse/c/parse_c_tests.c"
            "${ROOT}/tests/djinterp/modules/parsegen/c/parsegen_c_tests.c"
+           "${ROOT}/tests/djinterp/modules/parsegen/c/parsegen_general_tests.c"
            "${HERE}/foundation_c_tests_runner.c" )
 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/djinterp-foundation.XXXXXX")"
@@ -281,6 +297,92 @@ knob_level()
     printf "  %s %s" "${level}" "${ran}"
 }
 
+# run_driver <binary>
+#   Runs the LR driver on each of its cases: the specs named, line endings
+# aside and each ended by a NUL byte under --batch, with the options named.
+# Its output, each NUL byte as @, and then "exit" and its status, must be the
+# file the case names. Leaves the count of cases in `totals`, and each case
+# that differs, with the start of the difference, in `details`. Returns 0
+# when every case matched; 1 otherwise.
+run_driver()
+{
+    local binary="$1" expected="" specs="" options="" spec="" count=0
+    local status=0 failed=0
+    local -a parts=()
+
+    totals=""
+    details=""
+
+    while read -r expected specs options; do
+        if [[ -z "${expected}" || "${expected}" == \#* ]]; then
+            continue
+        fi
+
+        count=$((count + 1))
+        IFS='+' read -r -a parts <<<"${specs}"
+
+        # the options word-split deliberately: a case gives several
+        # shellcheck disable=SC2086
+        {
+            for spec in "${parts[@]}"; do
+                tr -d '\r' <"${DRIVER}/cases/${spec}"
+
+                if [[ " ${options} " == *" --batch "* ]]; then
+                    printf '\0'
+                fi
+            done
+        } | "${binary}" ${options} 2>&1 | tr '\0' '@' >"${binary}.out"
+        status="${PIPESTATUS[1]}"
+        echo "exit ${status}" >>"${binary}.out"
+
+        if ! diff <(tr -d '\r' <"${DRIVER}/cases/${expected}") \
+                  "${binary}.out" >"${binary}.diff"; then
+            details+="    ${expected} differs:"$'\n'
+            details+="$(head -n 6 "${binary}.diff" | sed 's/^/      /')"$'\n'
+            failed=1
+        fi
+    done < <(tr -d '\r' <"${DRIVER}/cases/cases.txt")
+
+    totals="${count} cases"
+
+    return ${failed}
+}
+
+# check_driver <level>
+#   Builds the LR driver at one C level against the default library, and
+# runs its cases.
+check_driver()
+{
+    local level="$1" flag="" binary="${WORK}/default/lr_driver-$1"
+
+    flag="$(std_flag "${CC}" c "${level}")"
+
+    if [[ -z "${flag}" ]]; then
+        printf "  %-7s left out -- %s cannot select it\n" "${level}" "${CC}"
+        return 0
+    fi
+
+    if ! "${CC}" ${flag} "${COMMON[@]}" "${DRIVER}/lr_driver.c" \
+            "${WORK}/default/foundation.a" -o "${binary}" \
+            2>"${binary}.log"; then
+        printf "  %-7s BUILD FAILED\n" "${level}"
+        grep -m 5 'error' "${binary}.log" | sed 's/^/      /'
+        failures=$((failures + 1))
+        return 0
+    fi
+
+    note_warnings "${binary}.log"
+
+    if run_driver "${binary}"; then
+        printf "  %-7s %s, every one as expected\n" "${level}" "${totals}"
+    else
+        printf "  %-7s %s, not all as expected\n" "${level}" "${totals}"
+        failures=$((failures + 1))
+    fi
+
+    printf "%s" "${details}"
+}
+
 echo "djinterp parse/parsegen foundation"
 echo "  $("${CC}" --version | head -n 1)"
 echo "  $("${CXX}" --version | head -n 1)"
@@ -301,6 +403,13 @@ done
 
 for level in ${C_LEVELS}; do
     check_level "${CC}" c "${level}" "${WORK}/default"
+done
+
+echo
+echo "== the LR driver: built at each C level, run on its cases =="
+
+for level in ${C_LEVELS}; do
+    check_driver "${level}"
 done
 
 if [[ "${matrix}" -eq 1 ]]; then

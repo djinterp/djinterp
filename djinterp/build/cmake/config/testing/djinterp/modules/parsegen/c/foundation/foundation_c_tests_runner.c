@@ -12,7 +12,7 @@
 * path:      /build/cmake/config/testing/djinterp/modules/parsegen/c/foundation/foundation_c_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool
@@ -21,6 +21,7 @@
 // djinterp
 #include "../../../../../../../../../tests/djinterp/modules/parse/c/parse_c_tests.h"        // the substrate, from C
 #include "../../../../../../../../../tests/djinterp/modules/parsegen/c/parsegen_c_tests.h"  // parsegen, from C
+#include "../../../../../../../../../tests/djinterp/modules/parsegen/c/parsegen_general_tests.h"  // general products
 
 
 // dj_tests_c_suite
@@ -36,8 +37,9 @@ struct dj_tests_c_suite
 //   constant: every C suite, the substrate before the generator built on it.
 static const struct dj_tests_c_suite SUITES[] =
 {
-    { d_tests_parse_c,    &d_tests_parse_c_count    },
-    { d_tests_parsegen_c, &d_tests_parsegen_c_count }
+    { d_tests_parse_c,           &d_tests_parse_c_count           },
+    { d_tests_parsegen_c,        &d_tests_parsegen_c_count        },
+    { d_tests_parsegen_general,  &d_tests_parsegen_general_count  }
 };
 
 /*

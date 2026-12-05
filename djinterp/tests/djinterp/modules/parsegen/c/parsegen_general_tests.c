@@ -1,0 +1,3627 @@
+/*******************************************************************************
+* djinterp [c][parsegen]                                parsegen_general_tests.c
+*
+* Parsegen's suite for the general products: one section or more for
+* each, through the C API alone.
+*   The file keeps to what C99 and C++98 share - no designated initializers,
+* every conversion from void* spelled out - because the C++ runner compiles
+* it too, so each section runs at every level of both ladders.
+*   Grammars are built by the builders where a section is about them, and
+* written in ABNF where a section only needs a grammar: the frontend is the
+* shortest way to say one, and every such section tests it again.
+*
+*
+* path:      /tests/djinterp/modules/parsegen/c/parsegen_general_tests.c
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
+*                                                            revised: 2026.12.03
+*******************************************************************************/
+#include "./parsegen_general_tests.h"  // corresponding header
+// std
+#include <stdbool.h>  // bool, true, false
+#include <stddef.h>   // size_t, NULL
+#include <string.h>   // memset, strcmp, strlen, strstr
+// djinterp
+#include "../../../../../inc/djinterp/c/memory/arena.h"                // dj_arena
+#include "../../../../../inc/djinterp/modules/parse/c/charset.h"       // dj_parse_charset
+#include "../../../../../inc/djinterp/modules/parse/c/diagnostic.h"    // the sink
+#ifndef __cplusplus
+#include "../../../../../inc/djinterp/modules/parse/c/source/source_reader.h"
+                                       // d_source_utf8_decode, the reference
+#endif  // __cplusplus
+#include "../../../../../inc/djinterp/modules/parsegen/c/abnf.h"       // ABNF frontend, readers
+#include "../../../../../inc/djinterp/modules/parsegen/c/analysis.h"   // analysis's codes
+#include "../../../../../inc/djinterp/modules/parsegen/c/glr.h"        // generalized parser
+#include "../../../../../inc/djinterp/modules/parsegen/c/grammar.h"    // tokens, handles, sources
+#include "../../../../../inc/djinterp/modules/parsegen/c/lower.h"      // lowering
+#include "../../../../../inc/djinterp/modules/parsegen/c/lr.h"         // LR tables
+#include "../../../../../inc/djinterp/modules/parsegen/c/parsegen.h"   // the domains
+#include "../../../../../inc/djinterp/modules/parsegen/c/registry.h"   // the registry
+#include "../../../../../inc/djinterp/modules/parsegen/c/rulesets.h"   // FIRST, FOLLOW
+#include "../../../../../inc/djinterp/modules/parsegen/c/stage.h"      // operations tables
+#include "../../../../../inc/djinterp/modules/parsegen/c/termset.h"    // terminal sets
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
+
+
+#if (D_INTERNAL_PARSEGEN_GRAMMAR_HEAP == 1)
+
+// D_INTERNAL_TESTS_GENERAL_ITEMS
+//   macro: how many diagnostics a section's sink holds.
+#define D_INTERNAL_TESTS_GENERAL_ITEMS  256u
+
+// D_INTERNAL_TESTS_GENERAL_TEXT
+//   macro: the bytes of message text a section's sink holds.
+#define D_INTERNAL_TESTS_GENERAL_TEXT   32768u
+
+// D_INTERNAL_TESTS_GENERAL_WORD
+//   macro: the longest word d_tests_general_words reads, terminator included.
+#define D_INTERNAL_TESTS_GENERAL_WORD   32u
+
+// D_INTERNAL_TESTS_GENERAL_PARTS
+//   macro: the most symbols in an alternative, and the most alternatives in a
+// rule, that d_tests_general_words reads.
+#define D_INTERNAL_TESTS_GENERAL_PARTS  16u
+
+// D_INTERNAL_TESTS_GENERAL_WIDE
+//   macro: how many terminals the wide grammar's choice has: past 256.
+#define D_INTERNAL_TESTS_GENERAL_WIDE   300u
+
+
+// dj_tests_general_kit
+//   struct: what every section needs: an arena, and a sink over storage of
+// its own.
+struct dj_tests_general_kit
+{
+    struct dj_arena            arena;
+    struct dj_parse_diag_sink  sink;
+    struct dj_parse_diagnostic items[D_INTERNAL_TESTS_GENERAL_ITEMS];
+    char                       text[D_INTERNAL_TESTS_GENERAL_TEXT];
+};
+
+// dj_tests_general_spec
+//   struct: an ABNF spec made into a reader: the spec's grammar, the one it
+// is lowered into, and the reader.
+struct dj_tests_general_spec
+{
+    struct dj_parsegen_grammar     grammar;
+    struct dj_parsegen_grammar     lowered;
+    struct dj_parsegen_abnf_reader reader;
+};
+
+
+/*
+d_tests_general_kit_open
+  Gives a kit its arena and its sink.
+*/
+static
+bool d_tests_general_kit_open(
+    struct dj_tests_general_kit* _kit
+)
+{
+    const struct dj_arena_config config = d_arena_config_default();
+
+    d_parse_diag_sink_init(&_kit->sink, _kit->items,
+                           D_INTERNAL_TESTS_GENERAL_ITEMS, _kit->text,
+                           D_INTERNAL_TESTS_GENERAL_TEXT);
+
+    return (d_arena_init(&_kit->arena, &config) == D_MEM_OK);
+}
+
+
+/*
+d_tests_general_kit_close
+  Releases a kit's arena.
+*/
+static
+void d_tests_general_kit_close(
+    struct dj_tests_general_kit* _kit
+)
+{
+    d_arena_release(&_kit->arena);
+
+    return;
+}
+
+
+/*
+d_tests_general_has
+  Whether a kit's sink holds a diagnostic of a domain and code.
+*/
+static
+bool d_tests_general_has(
+    const struct dj_tests_general_kit* _kit,
+    int                                _domain,
+    int                                _code
+)
+{
+    for (uint32_t at = 0u; at < _kit->sink.count; at++)
+    {
+        if ( (_kit->items[at].domain == (uint16_t)_domain) &&
+             (_kit->items[at].code == (uint16_t)_code)     )
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+
+/*
+d_tests_general_spec_open
+  Reads an ABNF spec, checks it, and makes a reader of it with the given
+starts and reported rules.
+*/
+static
+bool d_tests_general_spec_open(
+    struct dj_tests_general_kit*  _kit,
+    struct dj_tests_general_spec* _spec,
+    const char*                   _text,
+    const char* const*            _starts,
+    uint32_t                      _start_count,
+    const char* const*            _rules,
+    uint32_t                      _rule_count
+)
+{
+    memset(_spec, 0, sizeof(*_spec));
+
+    if ( (d_parsegen_grammar_init_heap(&_spec->grammar, 0u, 0u) != 0) ||
+         (d_parsegen_grammar_init_heap(&_spec->lowered, 0u, 0u) != 0) )
+    {
+        return false;
+    }
+
+    return ( (d_parsegen_abnf_read(&_spec->grammar, _text, strlen(_text),
+                                   "spec", NULL, &_kit->sink) == 0)        &&
+             (d_parsegen_abnf_finish(&_spec->grammar, NULL, &_kit->arena,
+                                     &_kit->sink) == 0)                    &&
+             (d_parsegen_abnf_reader_build(&_spec->grammar, &_spec->lowered,
+                                           _starts, _start_count, _rules,
+                                           _rule_count, &_kit->arena,
+                                           &_spec->reader,
+                                           &_kit->sink) == 0)              );
+}
+
+
+/*
+d_tests_general_spec_close
+  Releases a spec's grammars.
+*/
+static
+void d_tests_general_spec_close(
+    struct dj_tests_general_spec* _spec
+)
+{
+    d_parsegen_grammar_release(&_spec->grammar);
+    d_parsegen_grammar_release(&_spec->lowered);
+
+    return;
+}
+
+
+/*
+d_tests_general_read
+  Reads text with a spec's reader.
+*/
+static
+bool d_tests_general_read(
+    struct dj_tests_general_kit*    _kit,
+    struct dj_tests_general_spec*   _spec,
+    const char*                     _text,
+    uint32_t                        _flags,
+    struct dj_parsegen_abnf_result* _result
+)
+{
+    return (d_parsegen_abnf_parse(&_spec->reader, _text, strlen(_text),
+                                  _flags, NULL, &_kit->arena, _result,
+                                  &_kit->sink) == 0);
+}
+
+
+/*
+d_tests_general_count
+  How many parses a reading holds, or 0 when it did not match.
+*/
+static
+uint64_t d_tests_general_count(
+    struct dj_tests_general_kit*          _kit,
+    const struct dj_parsegen_abnf_result* _result
+)
+{
+    uint64_t count    = 0u;
+    int      infinite = 0;
+
+    if (d_parsegen_forest_count(&_result->forest, &_kit->arena, &count,
+                                &infinite) != 0)
+    {
+        return 0u;
+    }
+
+    return (infinite) ? UINT64_MAX : count;
+}
+
+
+/*
+d_tests_general_parses
+  How many parses a spec gives a text, or 0 when it does not match.
+*/
+static
+uint64_t d_tests_general_parses(
+    struct dj_tests_general_kit*  _kit,
+    struct dj_tests_general_spec* _spec,
+    const char*                   _text
+)
+{
+    struct dj_parsegen_abnf_result result;
+
+    if (!d_tests_general_read(_kit, _spec, _text, D_PARSEGEN_ABNF_BEST,
+                              &result))
+    {
+        return 0u;
+    }
+
+    return d_tests_general_count(_kit, &result);
+}
+
+
+/*
+d_tests_general_word
+  Reads the next word of a grammar in words, the characters up to a space,
+into `_word`. False at the end of the text, or for a word too long.
+*/
+static
+bool d_tests_general_word(
+    const char** _at,
+    char*        _word
+)
+{
+    size_t length = 0u;
+
+    while (**_at == ' ')
+    {
+        (*_at)++;
+    }
+
+    while ( (**_at != '\0') &&
+            (**_at != ' ')  )
+    {
+        if (length + 1u >= D_INTERNAL_TESTS_GENERAL_WORD)
+        {
+            return false;
+        }
+
+        _word[length++] = *(*_at)++;
+    }
+
+    _word[length] = '\0';
+
+    return (length > 0u);
+}
+
+
+/*
+d_tests_general_symbol
+  One word of a body as a node: a rule when it begins with an upper-case
+letter; otherwise a terminal - a token, or with `_bytes` a literal of its text.
+*/
+static
+int32_t d_tests_general_symbol(
+    struct dj_parsegen_grammar* _grammar,
+    const char*                 _word,
+    bool                        _bytes
+)
+{
+    if ( (_word[0] >= 'A') &&
+         (_word[0] <= 'Z') )
+    {
+        return d_parsegen_ref(_grammar, _word);
+    }
+
+    return _bytes ? d_parsegen_literal(_grammar, _word)
+                  : d_parsegen_token_named(_grammar, _word);
+}
+
+
+/*
+d_tests_general_rule
+  Reads one rule's body, after its name and `=`: alternatives split by `|` and
+ended by `;`, with `()` for the empty one. The body, or -1.
+*/
+static
+int32_t d_tests_general_rule(
+    struct dj_parsegen_grammar* _grammar,
+    const char**                _at,
+    bool                        _bytes
+)
+{
+    char     word[D_INTERNAL_TESTS_GENERAL_WORD];
+    int32_t  parts[D_INTERNAL_TESTS_GENERAL_PARTS];
+    int32_t  alternatives[D_INTERNAL_TESTS_GENERAL_PARTS];
+    uint32_t count = 0u;
+    uint32_t taken = 0u;
+
+    while (d_tests_general_word(_at, word))
+    {
+        const bool bar  = (strcmp(word, "|") == 0);
+        const bool stop = (strcmp(word, ";") == 0);
+
+        if ( (!bar) && (!stop) )
+        {
+            if (count >= D_INTERNAL_TESTS_GENERAL_PARTS)
+            {
+                return -1;
+            }
+
+            if (strcmp(word, "()") != 0)
+            {
+                parts[count++] = d_tests_general_symbol(_grammar, word,
+                                                        _bytes);
+            }
+
+            continue;
+        }
+
+        if (taken >= D_INTERNAL_TESTS_GENERAL_PARTS)
+        {
+            return -1;
+        }
+
+        alternatives[taken++] = (count == 0u)
+                                ? d_parsegen_empty(_grammar)
+                                : d_parsegen_sequence(_grammar, parts, count);
+        count                 = 0u;
+
+        if (stop)
+        {
+            return (taken == 1u)
+                   ? alternatives[0]
+                   : d_parsegen_unordered(_grammar, alternatives, taken);
+        }
+    }
+
+    return -1;
+}
+
+
+/*
+d_tests_general_words
+  Builds a grammar from words: rules `Name = alternative | ... ;`, the first
+the start, each word split from the next by a space.
+*/
+static
+bool d_tests_general_words(
+    struct dj_parsegen_grammar* _grammar,
+    const char*                 _text,
+    bool                        _bytes
+)
+{
+    const char* at = _text;
+    char        name[D_INTERNAL_TESTS_GENERAL_WORD];
+    char        equals[D_INTERNAL_TESTS_GENERAL_WORD];
+
+    while (d_tests_general_word(&at, name))
+    {
+        if ( (!d_tests_general_word(&at, equals)) ||
+             (strcmp(equals, "=") != 0)           )
+        {
+            return false;
+        }
+
+        const int32_t body = d_tests_general_rule(_grammar, &at, _bytes);
+
+        if ( (body < 0)                                             ||
+             (d_parsegen_rule_add(_grammar, name, body, 0u) != 0)   )
+        {
+            return false;
+        }
+    }
+
+    return (d_parsegen_grammar_resolve(_grammar, NULL) == 0);
+}
+
+
+/*
+d_tests_general_put
+  Appends text to a buffer at `_at`, as far as it fits; the new end.
+*/
+static
+size_t d_tests_general_put(
+    char*       _out,
+    size_t      _size,
+    size_t      _at,
+    const char* _text
+)
+{
+    while ( (*_text != '\0') &&
+            (_at + 1u < _size) )
+    {
+        _out[_at++] = *_text++;
+    }
+
+    _out[_at] = '\0';
+
+    return _at;
+}
+
+
+/*
+d_tests_general_item
+  Appends an item, `lhs->a,b,.c`; a dot past the end writes the production
+alone.
+*/
+static
+size_t d_tests_general_item(
+    const struct dj_parsegen_tables* _t,
+    uint32_t                         _production,
+    uint32_t                         _dot,
+    char*                            _out,
+    size_t                           _size,
+    size_t                           _at
+)
+{
+    const uint32_t length = d_parsegen_tables_rhs_length(_t, _production);
+
+    _at = d_tests_general_put(_out, _size, _at,
+                              d_parsegen_tables_symbol_name(
+                                  _t, _t->production_lhs[_production]));
+    _at = d_tests_general_put(_out, _size, _at, "->");
+
+    for (uint32_t at = 0u; at <= length; at++)
+    {
+        if (at == _dot)
+        {
+            _at = d_tests_general_put(_out, _size, _at, ".");
+        }
+
+        if (at < length)
+        {
+            _at = d_tests_general_put(
+                      _out, _size, _at,
+                      d_parsegen_tables_symbol_name(
+                          _t, _t->rhs[_t->production_rhs[_production] + at]));
+            _at = d_tests_general_put(_out, _size, _at,
+                                      (at + 1u < length) ? "," : "");
+        }
+    }
+
+    return _at;
+}
+
+
+/*
+d_tests_general_state
+  Renders a state as its kernel items, then ` ;` and each action as
+`terminal:s`, `terminal:acc` or `terminal:r(production)` - a right-nulled
+reduction with its dot - in the tables' order.
+*/
+static
+void d_tests_general_state(
+    const struct dj_parsegen_tables* _t,
+    uint32_t                         _state,
+    char*                            _out,
+    size_t                           _size
+)
+{
+    size_t at = d_tests_general_put(_out, _size, 0u, "");
+
+    for (uint32_t k = _t->kernel_index[_state];
+         k < _t->kernel_index[_state + 1u];
+         k++)
+    {
+        at = d_tests_general_put(_out, _size, at,
+                                 (k > _t->kernel_index[_state]) ? "|" : "");
+        at = d_tests_general_item(_t, _t->kernels[k].production,
+                                  _t->kernels[k].dot, _out, _size, at);
+    }
+
+    at = d_tests_general_put(_out, _size, at, " ;");
+
+    for (uint32_t a = _t->action_index[_state];
+         a < _t->action_index[_state + 1u];
+         a++)
+    {
+        const struct dj_parsegen_action* const x = &_t->actions[a];
+        const uint32_t full = d_parsegen_tables_rhs_length(_t, x->value);
+
+        at = d_tests_general_put(_out, _size, at, " ");
+        at = d_tests_general_put(_out, _size, at,
+                                 d_parsegen_tables_symbol_name(_t,
+                                                               x->terminal));
+
+        if (x->kind == (uint16_t)D_PARSEGEN_ACTION_SHIFT)
+        {
+            at = d_tests_general_put(_out, _size, at, ":s");
+        }
+        else if (x->kind == (uint16_t)D_PARSEGEN_ACTION_ACCEPT)
+        {
+            at = d_tests_general_put(_out, _size, at, ":acc");
+        }
+        else
+        {
+            at = d_tests_general_put(_out, _size, at, ":r(");
+            at = d_tests_general_item(_t, x->value,
+                                      (x->length == full) ? full + 1u
+                                                          : x->length,
+                                      _out, _size, at);
+            at = d_tests_general_put(_out, _size, at, ")");
+        }
+    }
+
+    return;
+}
+
+
+/*
+d_tests_general_table
+  Whether the tables have exactly the states given, each as
+d_tests_general_state renders it, in any numbering.
+*/
+static
+bool d_tests_general_table(
+    const struct dj_parsegen_tables* _t,
+    const char* const*               _states,
+    uint32_t                         _count
+)
+{
+    char text[512];
+
+    if ( (!_t)                          ||
+         (_t->state_count != _count)    )
+    {
+        return false;
+    }
+
+    for (uint32_t state = 0u; state < _t->state_count; state++)
+    {
+        uint32_t at = 0u;
+
+        d_tests_general_state(_t, state, text, sizeof(text));
+
+        while ( (at < _count) &&
+                (strcmp(_states[at], text) != 0) )
+        {
+            at++;
+        }
+
+        if (at == _count)
+        {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+
+/*
+d_tests_general_set_is
+  Whether a set holds exactly the members given.
+*/
+static
+bool d_tests_general_set_is(
+    const struct dj_parsegen_termset* _set,
+    const uint32_t*                   _ids,
+    uint32_t                          _count
+)
+{
+    if ( (!_set)                                         ||
+         (d_parsegen_termset_count(_set) != _count)      )
+    {
+        return false;
+    }
+
+    for (uint32_t at = 0u; at < _count; at++)
+    {
+        if (!d_parsegen_termset_test(_set, _ids[at]))
+        {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+
+/*
+d_tests_general_expression
+  Builds the token grammar the LR and rule-set sections share:
+    e = e `+` t @1 | t @2 ;  t = `(` e `)` @3 | `id` @4
+*/
+static
+bool d_tests_general_expression(
+    struct dj_parsegen_grammar* _grammar
+)
+{
+    int32_t parts[3];
+    int32_t alternatives[2];
+
+    parts[0]        = d_parsegen_ref(_grammar, "e");
+    parts[1]        = d_parsegen_token_named(_grammar, "+");
+    parts[2]        = d_parsegen_ref(_grammar, "t");
+    alternatives[0] = d_parsegen_handle(_grammar,
+                                        d_parsegen_sequence(_grammar, parts,
+                                                            3u), 1u);
+    alternatives[1] = d_parsegen_handle(_grammar,
+                                        d_parsegen_ref(_grammar, "t"), 2u);
+
+    if (d_parsegen_rule_add(_grammar, "e",
+                            d_parsegen_unordered(_grammar, alternatives, 2u),
+                            0u) != 0)
+    {
+        return false;
+    }
+
+    parts[0]        = d_parsegen_token_named(_grammar, "(");
+    parts[1]        = d_parsegen_ref(_grammar, "e");
+    parts[2]        = d_parsegen_token_named(_grammar, ")");
+    alternatives[0] = d_parsegen_handle(_grammar,
+                                        d_parsegen_sequence(_grammar, parts,
+                                                            3u), 3u);
+    alternatives[1] = d_parsegen_handle(_grammar,
+                                        d_parsegen_token_named(_grammar,
+                                                               "id"), 4u);
+
+    return ( (d_parsegen_rule_add(_grammar, "t",
+                                  d_parsegen_unordered(_grammar,
+                                                       alternatives, 2u),
+                                  0u) == 0)                            &&
+             (d_parsegen_grammar_resolve(_grammar, NULL) == 0)         );
+}
+
+
+/*
+d_tests_general_tokens
+  A grammar over tokens, its FIRST and FOLLOW sets by rule.
+  Tests the following:
+  - token terminals are their own node kind, declared once by name
+  - FIRST(e) is { `(`, `id` }, and holds neither `+` nor the end
+  - FOLLOW(t) holds `+`, `)` and the end, and not `(`
+  - handles ride on the alternatives they tag
+*/
+static
+bool d_tests_general_tokens(void)
+{
+    struct dj_tests_general_kit  kit;
+    struct dj_parsegen_grammar   grammar;
+    struct dj_parsegen_rule_sets sets;
+    bool                         ok = false;
+
+    if (!d_tests_general_kit_open(&kit))
+    {
+        return false;
+    }
+
+    if ( (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) == 0)          &&
+         (d_tests_general_expression(&grammar))                         &&
+         (d_parsegen_rule_sets_compute(&grammar, NULL, 0u, &kit.arena,
+                                       &sets, &kit.sink) == 0)          )
+    {
+        const int32_t plus  = d_parsegen_terminal_find(&grammar, "+");
+        const int32_t open  = d_parsegen_terminal_find(&grammar, "(");
+        const int32_t close = d_parsegen_terminal_find(&grammar, ")");
+        const int32_t id    = d_parsegen_terminal_find(&grammar, "id");
+        const struct dj_parsegen_termset* const first =
+            d_parsegen_rule_first(&sets, 0u);
+        const struct dj_parsegen_termset* const follow =
+            d_parsegen_rule_follow(&sets, 1u);
+
+        ok = ( (grammar.terminal_count == 4u)                              &&
+               (plus >= 0) && (open >= 0) && (close >= 0) && (id >= 0)     &&
+               (sets.tokens != 0u)                                         &&
+               (d_parsegen_termset_test(first, (uint32_t)open))            &&
+               (d_parsegen_termset_test(first, (uint32_t)id))              &&
+               (d_parsegen_termset_count(first) == 2u)                     &&
+               (d_parsegen_termset_test(follow, (uint32_t)plus))           &&
+               (d_parsegen_termset_test(follow, (uint32_t)close))          &&
+               (d_parsegen_termset_test(follow, sets.end))                 &&
+               (!d_parsegen_termset_test(follow, (uint32_t)open))          &&
+               (!d_parsegen_rule_nullable(&sets, 0u))                      );
+    }
+
+    d_parsegen_grammar_release(&grammar);
+    d_tests_general_kit_close(&kit);
+
+    return ok;
+}
+
+
+/*
+d_tests_general_termset
+  Sets of terminals of any width.
+  Tests the following:
+  - a set of 300 holds members across its words, and iterates them in order
+  - union, difference, subset, disjointness and equality
+  - sets of different widths are refused, with no change
+*/
+static
+bool d_tests_general_termset(void)
+{
+    struct dj_tests_general_kit kit;
+    struct dj_parsegen_termset  a;
+    struct dj_parsegen_termset  b;
+    struct dj_parsegen_termset  narrow;
+    bool                        ok = false;
+
+    if (!d_tests_general_kit_open(&kit))
+    {
+        return false;
+    }
+
+    if ( (d_parsegen_termset_alloc(&a, &kit.arena, 300u) == 0)     &&
+         (d_parsegen_termset_alloc(&b, &kit.arena, 300u) == 0)     &&
+         (d_parsegen_termset_alloc(&narrow, &kit.arena, 10u) == 0) )
+    {
+        (void)d_parsegen_termset_add(&a, 0u);
+        (void)d_parsegen_termset_add(&a, 63u);
+        (void)d_parsegen_termset_add(&a, 64u);
+        (void)d_parsegen_termset_add(&a, 299u);
+        (void)d_parsegen_termset_add(&b, 64u);
+
+        const uint32_t first  = d_parsegen_termset_next(&a, 0u);
+        const uint32_t second = d_parsegen_termset_next(&a, first + 1u);
+        const uint32_t third  = d_parsegen_termset_next(&a, second + 1u);
+        const uint32_t fourth = d_parsegen_termset_next(&a, third + 1u);
+        const uint32_t none   = d_parsegen_termset_next(&a, fourth + 1u);
+
+        ok = ( (d_parsegen_termset_count(&a) == 4u)                    &&
+               (first == 0u) && (second == 63u) && (third == 64u)      &&
+               (fourth == 299u) && (none == D_PARSEGEN_TERMSET_NONE)   &&
+               (d_parsegen_termset_subset(&b, &a))                     &&
+               (!d_parsegen_termset_disjoint(&a, &b))                  &&
+               (d_parsegen_termset_unite(&a, &narrow) == 0)            &&
+               (d_parsegen_termset_count(&a) == 4u)                    );
+
+        ok = ( ok                                                      &&
+               (d_parsegen_termset_subtract(&a, &b) == 1)              &&
+               (d_parsegen_termset_disjoint(&a, &b))                   &&
+               (d_parsegen_termset_unite(&a, &b) == 1)                 &&
+               (d_parsegen_termset_count(&a) == 4u)                    &&
+               (!d_parsegen_termset_equal(&a, &b))                     );
+    }
+
+    d_tests_general_kit_close(&kit);
+
+    return ok;
+}
+
+
+/*
+d_tests_general_outside_read
+  A frontend written outside parsegen: every text is the one-rule grammar
+`s = "x"`.
+*/
+static
+int d_tests_general_outside_read(
+    void*                       _ctx,
+    const char*                 _text,
+    size_t                      _length,
+    const char*                 _source,
+    struct dj_parsegen_grammar* _grammar,
+    struct dj_parse_diag_sink*  _diag
+)
+{
+    (void)_ctx;
+    (void)_text;
+    (void)_length;
+    (void)_source;
+    (void)_diag;
+
+    return d_parsegen_rule_add(_grammar, "s",
+                               d_parsegen_literal(_grammar, "x"), 0u);
+}
+
+
+/*
+d_tests_general_outside_apply
+  A pass written outside parsegen: whatever it is given, it writes the
+one-rule grammar `t = "y"`.
+*/
+static
+int d_tests_general_outside_apply(
+    void*                             _ctx,
+    const struct dj_parsegen_grammar* _in,
+    struct dj_parsegen_grammar*       _out,
+    struct dj_parse_diag_sink*        _diag
+)
+{
+    (void)_ctx;
+    (void)_in;
+    (void)_diag;
+
+    return d_parsegen_rule_add(_out, "t",
+                               d_parsegen_literal(_out, "y"), 0u);
+}
+
+
+/*
+d_tests_general_stages
+  Stages by operations table, selected by capability.
+  Tests the following:
+  - a frontend written here and the ABNF frontend register side by side
+  - a grammar using case-insensitive matching, which the one written here
+    rejects, selects ABNF, which then reads
+  - the lowering pass runs through its table
+  - a pass written here is selected for an ordered choice, which lowering
+    rejects, and runs through its table
+  - a table too small for its kind is refused
+*/
+static
+bool d_tests_general_stages(void)
+{
+    static const struct dj_parsegen_frontend_ops outside_ops =
+    {
+        (uint32_t)sizeof(struct dj_parsegen_frontend_ops),
+        d_tests_general_outside_read
+    };
+    static const struct dj_parsegen_frontend_ops short_ops =
+    {
+        (uint32_t)sizeof(uint32_t),
+        d_tests_general_outside_read
+    };
+    static const struct dj_parsegen_pass_ops pass_ops =
+    {
+        (uint32_t)sizeof(struct dj_parsegen_pass_ops),
+        d_tests_general_outside_apply
+    };
+    struct dj_parsegen_stage       stages[5];
+    struct dj_parsegen_stage       outside = d_parsegen_abnf_stage();
+    struct dj_parsegen_stage       pass    = d_parsegen_lower_stage();
+    const struct dj_parsegen_stage abnf    = d_parsegen_abnf_stage();
+    const struct dj_parsegen_stage lower   = d_parsegen_lower_stage();
+    struct dj_parsegen_registry    registry;
+    struct dj_parsegen_grammar     grammar;
+    struct dj_parsegen_grammar     lowered;
+    struct dj_parsegen_grammar     other;
+    bool                           ok = false;
+
+    outside.name     = "outside";
+    outside.provides = D_PARSEGEN_LITERAL_STRING;
+    outside.rejects  = D_PARSEGEN_CASE_INSENSITIVE;
+    outside.table    = &outside_ops;
+    pass.name        = "outside-pass";
+    pass.rejects     = 0u;
+    pass.table       = &pass_ops;
+    d_parsegen_registry_init(&registry, stages, 5u);
+
+    if ( (d_parsegen_registry_add(&registry, &outside) != 0)          ||
+         (d_parsegen_registry_add(&registry, &pass) != 0)             ||
+         (d_parsegen_registry_add(&registry, &abnf) != 0)             ||
+         (d_parsegen_registry_add(&registry, &lower) != 0)            ||
+         (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) != 0)        ||
+         (d_parsegen_grammar_init_heap(&lowered, 0u, 0u) != 0)        ||
+         (d_parsegen_grammar_init_heap(&other, 0u, 0u) != 0)          )
+    {
+        return false;
+    }
+
+    const struct dj_parsegen_stage* const chosen =
+        d_parsegen_registry_select(&registry,
+                                   (uint32_t)D_PARSEGEN_STAGE_FRONTEND,
+                                   D_PARSEGEN_CASE_INSENSITIVE, NULL);
+    const char* const text = "s = \"ab\" / %x30-39\n";
+
+    ok = ( (chosen != NULL)                                            &&
+           (strcmp(chosen->name, "abnf") == 0)                         &&
+           (d_parsegen_frontend_read(chosen, text, strlen(text), "t",
+                                     &grammar, NULL) == 0)             &&
+           (d_parsegen_pass_apply(&lower, &grammar, &lowered,
+                                  NULL) == 0)                          &&
+           ((lowered.flags & D_PARSEGEN_GRAMMAR_LOWERED) != 0u)        &&
+           (d_parsegen_frontend_read(&outside, "", 0u, "t", &other,
+                                     NULL) == 0)                       &&
+           (d_parsegen_rule_index(&other, "s") == 0)                   );
+
+    // a pass for an ordered choice, which lowering cannot mean
+    const struct dj_parsegen_stage* const ordered =
+        d_parsegen_registry_select(&registry,
+                                   (uint32_t)D_PARSEGEN_STAGE_PASS,
+                                   D_PARSEGEN_ORDERED_CHOICE, NULL);
+
+    d_parsegen_grammar_reset(&other);
+    ok = ( ok                                                          &&
+           (ordered != NULL)                                           &&
+           (strcmp(ordered->name, "outside-pass") == 0)                &&
+           (d_parsegen_pass_apply(ordered, &grammar, &other,
+                                  NULL) == 0)                          &&
+           (d_parsegen_rule_index(&other, "t") == 0)                   );
+
+    // a table that claims less than its kind's size is never called
+    outside.table = &short_ops;
+    ok = ( ok                                                          &&
+           (d_parsegen_frontend_read(&outside, "", 0u, "t", &other,
+                                     NULL) != 0)                       &&
+           (other.rule_count == 1u)                                    );
+
+    d_parsegen_grammar_release(&other);
+    d_parsegen_grammar_release(&grammar);
+    d_parsegen_grammar_release(&lowered);
+
+    return ok;
+}
+
+
+/*
+d_tests_general_lower
+  EBNF lowered to BNF, the language kept, each production's origin.
+  Tests the following:
+  - every production is a handle node whose symbols are references and tokens
+  - generated helpers are marked, and their names carry their kind
+  - a bounded repeat keeps its bounds: aa and aaa match, a and aaaa do not
+  - an optional and a group are kept: b is optional, c or d required
+  - the rendering names each production's origin
+*/
+static
+bool d_tests_general_lower(void)
+{
+    struct dj_tests_general_kit  kit;
+    struct dj_tests_general_spec spec;
+    char                         rendered[4096];
+    int32_t                      symbols[8];
+    bool                         ok       = false;
+    uint32_t                     helpers  = 0u;
+    uint32_t                     produced = 0u;
+
+    if (!d_tests_general_kit_open(&kit))
+    {
+        return false;
+    }
+
+    if (d_tests_general_spec_open(&kit, &spec,
+                                  "s = 2*3\"a\" [\"b\"] (\"c\" / \"d\")\n",
+                                  NULL, 0u, NULL, 0u))
+    {
+        const struct dj_parsegen_grammar* const low = &spec.lowered;
+
+        for (uint32_t rule = 0u; rule < low->rule_count; rule++)
+        {
+            int32_t production = d_parsegen_bnf_production(low, rule, 0u);
+
+            helpers += ((low->rules[rule].flags &
+                         D_PARSEGEN_RULE_GENERATED) != 0u) ? 1u : 0u;
+
+            for (uint32_t index = 1u; production != D_PARSEGEN_NO_NODE;
+                 index++)
+            {
+                const uint32_t count = d_parsegen_bnf_symbols(low,
+                                                              production,
+                                                              symbols, 8u);
+
+                for (uint32_t at = 0u; (at < count) && (at < 8u); at++)
+                {
+                    const uint16_t kind = low->nodes[symbols[at]].kind;
+
+                    produced += ( (kind == (uint16_t)D_PARSEGEN_NODE_REF)   ||
+                                  (kind == (uint16_t)D_PARSEGEN_NODE_TOKEN) )
+                                ? 0u : 1000u;
+                }
+
+                produced  += (low->nodes[production].kind ==
+                              (uint16_t)D_PARSEGEN_NODE_HANDLE) ? 1u : 1000u;
+                production = d_parsegen_bnf_production(low, rule, index);
+            }
+        }
+
+        (void)d_parsegen_bnf_render(low, &spec.grammar, rendered,
+                                    sizeof(rendered));
+
+        ok = ( (helpers > 0u) && (produced > 0u) && (produced < 1000u)  &&
+               (strstr(rendered, "rng.") != NULL)                       &&
+               (strstr(rendered, "opt.") != NULL)                       &&
+               (strstr(rendered, "<- repeat") != NULL)                  &&
+               (d_tests_general_parses(&kit, &spec, "aac") == 1u)       &&
+               (d_tests_general_parses(&kit, &spec, "aaabd") == 1u)     &&
+               (d_tests_general_parses(&kit, &spec, "ac") == 0u)        &&
+               (d_tests_general_parses(&kit, &spec, "aaaac") == 0u)     &&
+               (d_tests_general_parses(&kit, &spec, "aab") == 0u)       );
+    }
+
+    d_tests_general_spec_close(&spec);
+    d_tests_general_kit_close(&kit);
+
+    return ok;
+}
+
+
+/*
+d_tests_general_compose
+  Specs composed by name, and a hash blind to their order.
+  Tests the following:
+  - the same rules from the same source, read in another order and with the
+    same start, hash the same
+  - a rule two sources define the same way is one rule
+  - a rule two sources define differently is an error
+  - another source may extend a rule only when it is open
+*/
+static
+bool d_tests_general_compose(void)
+{
+    static const char* const one   = "a = \"x\" / b\nb = \"y\"\n";
+    static const char* const two   = "b = \"y\"\na = b / \"x\"\n";
+    static const char* const same  = "b = \"y\"\n";
+    static const char* const other = "b = \"z\"\n";
+    static const char* const more  = "a =/ \"w\"\n";
+    struct dj_tests_general_kit     kit;
+    struct dj_parsegen_grammar      first;
+    struct dj_parsegen_grammar      second;
+    struct dj_parsegen_abnf_options open;
+    bool                            ok = false;
+
+    memset(&open, 0, sizeof(open));
+    open.flags = D_PARSEGEN_ABNF_OPEN;
+
+    if ( (!d_tests_general_kit_open(&kit))                          ||
+         (d_parsegen_grammar_init_heap(&first, 0u, 0u) != 0)        ||
+         (d_parsegen_grammar_init_heap(&second, 0u, 0u) != 0)       )
+    {
+        return false;
+    }
+
+    ok = ( (d_parsegen_abnf_read(&first, one, strlen(one), "one", NULL,
+                                 &kit.sink) == 0)                         &&
+           (d_parsegen_abnf_read(&second, two, strlen(two), "one", NULL,
+                                 &kit.sink) == 0)                         &&
+           (d_parsegen_grammar_set_start(&second, "a") == 0)              &&
+           (d_parsegen_grammar_hash(&first) ==
+            d_parsegen_grammar_hash(&second))                             &&
+           (d_parsegen_abnf_read(&first, same, strlen(same), "three",
+                                 NULL, &kit.sink) == 0)                   &&
+           (first.rule_count == 2u)                                       &&
+           (d_parsegen_abnf_read(&first, other, strlen(other), "four",
+                                 NULL, &kit.sink) != 0)                   &&
+           (d_tests_general_has(&kit, D_PARSEGEN_DIAG_DOMAIN_GRAMMAR,
+                                D_PARSEGEN_DIAG_GRAMMAR_REDEFINED))       &&
+           (d_parsegen_abnf_read(&first, more, strlen(more), "five", NULL,
+                                 &kit.sink) != 0)                         &&
+           (d_tests_general_has(&kit, D_PARSEGEN_DIAG_DOMAIN_GRAMMAR,
+                                D_PARSEGEN_DIAG_GRAMMAR_NOT_OPEN))        );
+
+    // the same, with the rules open to every source
+    d_parsegen_grammar_release(&second);
+    ok = ( ok                                                             &&
+           (d_parsegen_grammar_init_heap(&second, 0u, 0u) == 0)           &&
+           (d_parsegen_abnf_read(&second, one, strlen(one), "one", &open,
+                                 &kit.sink) == 0)                         &&
+           (d_parsegen_abnf_read(&second, more, strlen(more), "five",
+                                 NULL, &kit.sink) == 0)                   &&
+           (d_parsegen_abnf_finish(&second, NULL, &kit.arena,
+                                   &kit.sink) == 0)                       );
+
+    d_parsegen_grammar_release(&first);
+    d_parsegen_grammar_release(&second);
+    d_tests_general_kit_close(&kit);
+
+    return ok;
+}
+
+
+/*
+d_tests_general_dangling
+  Builds the dangling-else grammar over tokens:
+    s = `if` `c` `then` s @1 | `if` `c` `then` s `else` s @2 | `x` @3
+*/
+static
+bool d_tests_general_dangling(
+    struct dj_parsegen_grammar* _grammar
+)
+{
+    int32_t short_form[4];
+    int32_t long_form[6];
+    int32_t alternatives[3];
+
+    short_form[0] = d_parsegen_token_named(_grammar, "if");
+    short_form[1] = d_parsegen_token_named(_grammar, "c");
+    short_form[2] = d_parsegen_token_named(_grammar, "then");
+    short_form[3] = d_parsegen_ref(_grammar, "s");
+    long_form[0]  = d_parsegen_token_named(_grammar, "if");
+    long_form[1]  = d_parsegen_token_named(_grammar, "c");
+    long_form[2]  = d_parsegen_token_named(_grammar, "then");
+    long_form[3]  = d_parsegen_ref(_grammar, "s");
+    long_form[4]  = d_parsegen_token_named(_grammar, "else");
+    long_form[5]  = d_parsegen_ref(_grammar, "s");
+    alternatives[0] = d_parsegen_handle(
+                          _grammar, d_parsegen_sequence(_grammar, short_form,
+                                                        4u), 1u);
+    alternatives[1] = d_parsegen_handle(
+                          _grammar, d_parsegen_sequence(_grammar, long_form,
+                                                        6u), 2u);
+    alternatives[2] = d_parsegen_handle(
+                          _grammar, d_parsegen_token_named(_grammar, "x"),
+                          3u);
+
+    return ( (d_parsegen_rule_add(_grammar, "s",
+                                  d_parsegen_unordered(_grammar,
+                                                       alternatives, 3u),
+                                  0u) == 0)                            &&
+             (d_parsegen_grammar_resolve(_grammar, NULL) == 0)         );
+}
+
+
+/*
+d_tests_general_build
+  Lowers a grammar and builds its tables.
+*/
+static
+int d_tests_general_build(
+    struct dj_tests_general_kit*       _kit,
+    const struct dj_parsegen_grammar*  _grammar,
+    struct dj_parsegen_grammar*        _lowered,
+    uint32_t                           _kind,
+    uint32_t                           _flags,
+    const struct dj_parsegen_tables**  _tables
+)
+{
+    struct dj_parsegen_lr_options options;
+
+    memset(&options, 0, sizeof(options));
+    options.kind  = _kind;
+    options.flags = _flags;
+    *_tables      = NULL;
+
+    if (d_parsegen_lower(_grammar, _lowered, NULL, &_kit->sink) != 0)
+    {
+        return -2;
+    }
+
+    return d_parsegen_lr_build(_lowered, &options, &_kit->arena, NULL,
+                               _tables, &_kit->sink);
+}
+
+
+/*
+d_tests_general_mysterious
+  Builds the grammar LALR merges into a conflict that LR(1) does not have:
+    s = `a` p `d` | `a` q `e` | `b` p `e` | `b` q `d` ;  p = `c` ;  q = `c`
+*/
+static
+bool d_tests_general_mysterious(
+    struct dj_parsegen_grammar* _grammar
+)
+{
+    static const char* const firsts[4] = { "a", "a", "b", "b" };
+    static const char* const middle[4] = { "p", "q", "p", "q" };
+    static const char* const lasts[4]  = { "d", "e", "e", "d" };
+    int32_t alternatives[4];
+
+    for (uint32_t at = 0u; at < 4u; at++)
+    {
+        int32_t parts[3];
+
+        parts[0]         = d_parsegen_token_named(_grammar, firsts[at]);
+        parts[1]         = d_parsegen_ref(_grammar, middle[at]);
+        parts[2]         = d_parsegen_token_named(_grammar, lasts[at]);
+        alternatives[at] = d_parsegen_sequence(_grammar, parts, 3u);
+    }
+
+    return ( (d_parsegen_rule_add(_grammar, "s",
+                                  d_parsegen_unordered(_grammar,
+                                                       alternatives, 4u),
+                                  0u) == 0)                              &&
+             (d_parsegen_rule_add(_grammar, "p",
+                                  d_parsegen_token_named(_grammar, "c"),
+                                  0u) == 0)                              &&
+             (d_parsegen_rule_add(_grammar, "q",
+                                  d_parsegen_token_named(_grammar, "c"),
+                                  0u) == 0)                              &&
+             (d_parsegen_grammar_resolve(_grammar, NULL) == 0)           );
+}
+
+
+/*
+d_tests_general_lr_ielr
+  LALR's merged conflict, which IELR's split states do not have.
+  Tests the following:
+  - LALR reports a conflict on the grammar
+  - IELR reports none, with more states than LALR
+*/
+static
+bool d_tests_general_lr_ielr(void)
+{
+    struct dj_tests_general_kit      kit;
+    struct dj_parsegen_grammar       grammar;
+    struct dj_parsegen_grammar       lowered;
+    const struct dj_parsegen_tables* lalr = NULL;
+    const struct dj_parsegen_tables* ielr = NULL;
+    bool                             ok   = false;
+
+    if (!d_tests_general_kit_open(&kit))
+    {
+        return false;
+    }
+
+    if ( (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) == 0)          &&
+         (d_parsegen_grammar_init_heap(&lowered, 0u, 0u) == 0)          &&
+         (d_tests_general_mysterious(&grammar))                         )
+    {
+        (void)d_tests_general_build(&kit, &grammar, &lowered,
+                                    D_PARSEGEN_LR_LALR,
+                                    D_PARSEGEN_LR_NO_EXAMPLES, &lalr);
+        (void)d_tests_general_build(&kit, &grammar, &lowered,
+                                    D_PARSEGEN_LR_IELR,
+                                    D_PARSEGEN_LR_NO_EXAMPLES, &ielr);
+
+        ok = ( (lalr != NULL) && (ielr != NULL)                    &&
+               (lalr->conflict_count > 0u)                         &&
+               (ielr->conflict_count == 0u)                        &&
+               (ielr->state_count > lalr->state_count)             );
+    }
+
+    d_parsegen_grammar_release(&grammar);
+    d_parsegen_grammar_release(&lowered);
+    d_tests_general_kit_close(&kit);
+
+    return ok;
+}
+
+
+/*
+d_tests_general_lr_conflicts
+  A conflict reported with a counterexample, declared, and
+dumped.
+  Tests the following:
+  - the dangling else is one shift-reduce conflict on `else`, undeclared
+  - its counterexample unifies, and renders with the dot
+  - declared by its handle, it is no longer an error
+  - the dump names the states
+*/
+static
+bool d_tests_general_lr_conflicts(void)
+{
+    struct dj_tests_general_kit       kit;
+    struct dj_parsegen_grammar        grammar;
+    struct dj_parsegen_grammar        lowered;
+    struct dj_parsegen_counterexample example;
+    const struct dj_parsegen_tables*  tables = NULL;
+    char                              text[2048];
+    bool                              ok     = false;
+
+    if (!d_tests_general_kit_open(&kit))
+    {
+        return false;
+    }
+
+    if ( (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) == 0)          &&
+         (d_parsegen_grammar_init_heap(&lowered, 0u, 0u) == 0)          &&
+         (d_tests_general_dangling(&grammar))                           &&
+         (d_tests_general_build(&kit, &grammar, &lowered,
+                                D_PARSEGEN_LR_IELR, 0u, &tables) != 0)  &&
+         (tables != NULL)                                               )
+    {
+        ok = ( (tables->conflict_count == 1u)                           &&
+               (tables->undeclared_count == 1u)                         &&
+               (tables->conflicts[0].second == D_PARSEGEN_LR_NONE)      &&
+               (strcmp(d_parsegen_tables_symbol_name(
+                           tables, tables->conflicts[0].terminal),
+                       "else") == 0)                                    &&
+               (d_parsegen_lr_counterexample(tables, 0u, 0u, &kit.arena,
+                                             &example) == 0)            &&
+               (example.unifying != 0u)                                 &&
+               (d_parsegen_counterexample_render(tables, &example, NULL,
+                                                 NULL, text,
+                                                 sizeof(text)) > 0u)    &&
+               (strstr(text, "\xe2\x80\xa2") != NULL)                   &&
+               (d_parsegen_tables_dump(tables, text, sizeof(text)) > 0u) &&
+               (strstr(text, "state") != NULL)                          );
+
+        ok = ( ok                                                       &&
+               (d_parsegen_grammar_expect(&grammar, "@1", NULL,
+                                          "else") == 0)                 &&
+               (d_tests_general_build(&kit, &grammar, &lowered,
+                                      D_PARSEGEN_LR_IELR,
+                                      D_PARSEGEN_LR_NO_EXAMPLES,
+                                      &tables) == 0)                    &&
+               (tables != NULL)                                         &&
+               (tables->conflict_count == 1u)                           &&
+               (tables->undeclared_count == 0u)                         );
+    }
+
+    d_parsegen_grammar_release(&grammar);
+    d_parsegen_grammar_release(&lowered);
+    d_tests_general_kit_close(&kit);
+
+    return ok;
+}
+
+
+/*
+d_tests_general_sets_428
+  Whether grammar 4.28's nullable flags, FIRST and FOLLOW sets are the
+textbook's, given the ids of `+`, `*`, `(`, `)` and `x`, in that order, in the
+sets' domain.
+*/
+static
+bool d_tests_general_sets_428(
+    const struct dj_parsegen_grammar*   _grammar,
+    const struct dj_parsegen_rule_sets* _sets,
+    const uint32_t*                     _id
+)
+{
+    static const char* const names[5] = { "E", "E2", "T", "T2", "F" };
+    static const uint32_t    first_count[5]  = { 2u, 1u, 2u, 1u, 2u };
+    static const uint32_t    follow_count[5] = { 2u, 2u, 3u, 3u, 4u };
+    static const bool        nullable[5] = { false, true, false, true, false };
+    const uint32_t end = _sets->end;
+    const uint32_t first[5][2] = { { _id[2], _id[4] }, { _id[0], 0u },
+                                   { _id[2], _id[4] }, { _id[1], 0u },
+                                   { _id[2], _id[4] } };
+    const uint32_t follow[5][4] = { { _id[3], end, 0u, 0u },
+                                    { _id[3], end, 0u, 0u },
+                                    { _id[0], _id[3], end, 0u },
+                                    { _id[0], _id[3], end, 0u },
+                                    { _id[0], _id[1], _id[3], end } };
+
+    for (uint32_t at = 0u; at < 5u; at++)
+    {
+        const int32_t rule = d_parsegen_rule_index(_grammar, names[at]);
+
+        if ( (rule < 0)                                                     ||
+             ((d_parsegen_rule_nullable(_sets, (uint32_t)rule) != 0) !=
+              nullable[at])                                                 ||
+             (!d_tests_general_set_is(
+                  d_parsegen_rule_first(_sets, (uint32_t)rule),
+                  first[at], first_count[at]))                              ||
+             (!d_tests_general_set_is(
+                  d_parsegen_rule_follow(_sets, (uint32_t)rule),
+                  follow[at], follow_count[at]))                            )
+        {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+
+/*
+d_tests_general_follow_428
+  Grammar 4.28's sets, over tokens and over bytes.
+*/
+static
+bool d_tests_general_follow_428(
+    struct dj_tests_general_kit* _kit
+)
+{
+    static const char* const text =
+        "E = T E2 ; E2 = + T E2 | () ; T = F T2 ; T2 = * F T2 | () ; "
+        "F = ( E ) | x ;";
+    static const char* const marks[5] = { "+", "*", "(", ")", "x" };
+    struct dj_parsegen_grammar   tokens;
+    struct dj_parsegen_grammar   bytes;
+    struct dj_parsegen_rule_sets token_sets;
+    struct dj_parsegen_rule_sets byte_sets;
+    uint32_t                     token_ids[5];
+    uint32_t                     byte_ids[5];
+    bool                         ok = false;
+
+    for (uint32_t at = 0u; at < 5u; at++)
+    {
+        byte_ids[at] = (uint32_t)(unsigned char)marks[at][0];
+    }
+
+    if ( (d_parsegen_grammar_init_heap(&tokens, 0u, 0u) == 0)          &&
+         (d_parsegen_grammar_init_heap(&bytes, 0u, 0u) == 0)           &&
+         (d_tests_general_words(&tokens, text, false))                 &&
+         (d_tests_general_words(&bytes, text, true))                   &&
+         (d_parsegen_rule_sets_compute(&tokens, NULL, 0u, &_kit->arena,
+                                       &token_sets, &_kit->sink) == 0) &&
+         (d_parsegen_rule_sets_compute(&bytes, NULL, 0u, &_kit->arena,
+                                       &byte_sets, &_kit->sink) == 0)  )
+    {
+        ok = true;
+
+        for (uint32_t at = 0u; at < 5u; at++)
+        {
+            const int32_t id = d_parsegen_terminal_find(&tokens, marks[at]);
+
+            ok          = ok && (id >= 0);
+            token_ids[at] = (uint32_t)id;
+        }
+
+        ok = ( ok                                                      &&
+               (token_sets.tokens != 0u)                               &&
+               (byte_sets.tokens == 0u)                                &&
+               (byte_sets.end == 256u)                                 &&
+               (d_tests_general_sets_428(&tokens, &token_sets,
+                                         token_ids))                   &&
+               (d_tests_general_sets_428(&bytes, &byte_sets,
+                                         byte_ids))                    );
+    }
+
+    d_parsegen_grammar_release(&tokens);
+    d_parsegen_grammar_release(&bytes);
+
+    return ok;
+}
+
+
+/*
+d_tests_general_tables_of
+  Lowers a grammar in words, of tokens, and builds its tables of a kind, with no
+counterexamples; the tables, or NULL.
+*/
+static
+const struct dj_parsegen_tables* d_tests_general_tables_of(
+    struct dj_tests_general_kit* _kit,
+    const char*                  _text,
+    uint32_t                     _kind
+)
+{
+    struct dj_parsegen_grammar       grammar;
+    struct dj_parsegen_grammar       lowered;
+    const struct dj_parsegen_tables* tables = NULL;
+
+    if ( (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) == 0)          &&
+         (d_parsegen_grammar_init_heap(&lowered, 0u, 0u) == 0)          &&
+         (d_tests_general_words(&grammar, _text, false))                )
+    {
+        (void)d_tests_general_build(_kit, &grammar, &lowered, _kind,
+                                    D_PARSEGEN_LR_NO_EXAMPLES, &tables);
+    }
+
+    d_parsegen_grammar_release(&grammar);
+    d_parsegen_grammar_release(&lowered);
+
+    return tables;
+}
+
+
+/*
+d_tests_general_textbook
+  The textbook grammars' sets and tables - Aho, Lam, Sethi and Ullman, second
+edition - in any numbering of states.
+  Tests the following:
+  - FIRST and FOLLOW of grammar 4.28, over tokens and over bytes
+  - the SLR(1) table of grammar 4.1, figure 4.37
+  - the LALR(1) table of grammar 4.55, figure 4.43, and IELR(1) splitting none
+    of its 7 states
+  - grammar 4.49's 10 states: LALR(1)'s lookaheads, and the conflict on `=`
+    that SLR(1) and LR(0) have and the grammar does not
+*/
+static
+bool d_tests_general_textbook(void)
+{
+    static const char* const slr_41[12] = {
+        "$accept->.E ; (:s id:s",
+        "F->(,.E,) ; (:s id:s",
+        "F->id. ; $end:r(F->id) ):r(F->id) *:r(F->id) +:r(F->id)",
+        "$accept->E.|E->E,.+,T ; $end:acc +:s",
+        "T->F. ; $end:r(T->F) ):r(T->F) *:r(T->F) +:r(T->F)",
+        "E->T.|T->T,.*,F ; $end:r(E->T) ):r(E->T) *:s +:r(E->T)",
+        "E->E,.+,T|F->(,E,.) ; ):s +:s",
+        "E->E,+,.T ; (:s id:s",
+        "T->T,*,.F ; (:s id:s",
+        "F->(,E,). ; $end:r(F->(,E,)) ):r(F->(,E,)) *:r(F->(,E,)) "
+            "+:r(F->(,E,))",
+        "E->E,+,T.|T->T,.*,F ; $end:r(E->E,+,T) ):r(E->E,+,T) *:s "
+            "+:r(E->E,+,T)",
+        "T->T,*,F. ; $end:r(T->T,*,F) ):r(T->T,*,F) *:r(T->T,*,F) "
+            "+:r(T->T,*,F)" };
+    static const char* const lalr_455[7] = {
+        "$accept->.S ; c:s d:s",
+        "C->c,.C ; c:s d:s",
+        "C->d. ; $end:r(C->d) c:r(C->d) d:r(C->d)",
+        "S->C,.C ; c:s d:s",
+        "$accept->S. ; $end:acc",
+        "C->c,C. ; $end:r(C->c,C) c:r(C->c,C) d:r(C->c,C)",
+        "S->C,C. ; $end:r(S->C,C)" };
+    static const char* const lalr_449[10] = {
+        "$accept->.S ; *:s id:s",
+        "L->*,.R ; *:s id:s",
+        "L->id. ; $end:r(L->id) =:r(L->id)",
+        "R->L.|S->L,.=,R ; $end:r(R->L) =:s",
+        "S->R. ; $end:r(S->R)",
+        "$accept->S. ; $end:acc",
+        "R->L. ; $end:r(R->L) =:r(R->L)",
+        "L->*,R. ; $end:r(L->*,R) =:r(L->*,R)",
+        "S->L,=,.R ; *:s id:s",
+        "S->L,=,R. ; $end:r(S->L,=,R)" };
+    static const char* const g41  =
+        "E = E + T | T ; T = T * F | F ; F = ( E ) | id ;";
+    static const char* const g449 = "S = L = R | R ; L = * R | id ; R = L ;";
+    static const char* const g455 = "S = C C ; C = c C | d ;";
+    struct dj_tests_general_kit kit;
+    bool                        ok;
+
+    if (!d_tests_general_kit_open(&kit))
+    {
+        return false;
+    }
+
+    const struct dj_parsegen_tables* const slr41 =
+        d_tests_general_tables_of(&kit, g41, D_PARSEGEN_LR_SLR);
+    const struct dj_parsegen_tables* const lalr455 =
+        d_tests_general_tables_of(&kit, g455, D_PARSEGEN_LR_LALR);
+    const struct dj_parsegen_tables* const ielr455 =
+        d_tests_general_tables_of(&kit, g455, D_PARSEGEN_LR_IELR);
+    const struct dj_parsegen_tables* const lalr449 =
+        d_tests_general_tables_of(&kit, g449, D_PARSEGEN_LR_LALR);
+    const struct dj_parsegen_tables* const ielr449 =
+        d_tests_general_tables_of(&kit, g449, D_PARSEGEN_LR_IELR);
+    const struct dj_parsegen_tables* const slr449 =
+        d_tests_general_tables_of(&kit, g449, D_PARSEGEN_LR_SLR);
+    const struct dj_parsegen_tables* const lr0449 =
+        d_tests_general_tables_of(&kit, g449, D_PARSEGEN_LR_LR0);
+
+    ok = ( (d_tests_general_follow_428(&kit))                          &&
+           (d_tests_general_table(slr41, slr_41, 12u))                 &&
+           (slr41->conflict_count == 0u)                               &&
+           (d_tests_general_table(lalr455, lalr_455, 7u))              &&
+           (ielr455 != NULL) && (ielr455->state_count == 7u)           &&
+           (d_tests_general_table(lalr449, lalr_449, 10u))             &&
+           (lalr449->conflict_count == 0u)                             &&
+           (ielr449 != NULL) && (ielr449->conflict_count == 0u)        );
+
+    // SLR(1) and LR(0) reduce R = L on `=` too, where the shift is
+    for (uint32_t at = 0u; ok && (at < 2u); at++)
+    {
+        const struct dj_parsegen_tables* const weak = (at == 0u) ? slr449
+                                                                 : lr0449;
+
+        ok = ( (weak != NULL)                                           &&
+               (weak->state_count == 10u)                               &&
+               (weak->conflict_count == 1u)                             &&
+               (weak->undeclared_count == 0u)                           &&
+               (weak->conflicts[0].own == 0u)                           &&
+               (weak->conflicts[0].second == D_PARSEGEN_LR_NONE)        &&
+               (strcmp(d_parsegen_tables_symbol_name(
+                           weak, weak->conflicts[0].terminal),
+                       "=") == 0)                                       );
+    }
+
+    d_tests_general_kit_close(&kit);
+
+    return ok;
+}
+
+
+/*
+d_tests_general_example
+  An example hook: each terminal as its name in angle brackets, in the
+64-byte buffer `_ctx` points to.
+*/
+static
+const char* d_tests_general_example(
+    void*       _ctx,
+    uint32_t    _terminal,
+    const char* _name
+)
+{
+    char* const out = (char*)_ctx;
+    size_t      at  = d_tests_general_put(out, 64u, 0u, "<");
+
+    (void)_terminal;
+    at = d_tests_general_put(out, 64u, at, _name);
+    (void)d_tests_general_put(out, 64u, at, ">");
+
+    return out;
+}
+
+
+/*
+d_tests_general_capped
+  Whether generation under a cap - the options', or an arena's of `_bytes`
+when that is not 0 - fails cleanly: no tables, and `_code` reported.
+*/
+static
+bool d_tests_general_capped(
+    struct dj_tests_general_kit*         _kit,
+    const struct dj_parsegen_grammar*    _lowered,
+    const struct dj_parsegen_lr_options* _options,
+    size_t                               _bytes,
+    int                                  _code
+)
+{
+    struct dj_arena                  arena;
+    struct dj_arena_config           config = d_arena_config_default();
+    const struct dj_parsegen_tables* t      = NULL;
+
+    config.max_bytes = (dj_mem_size)_bytes;
+    d_parse_diag_sink_reset(&_kit->sink);
+
+    if (d_arena_init(&arena, &config) != D_MEM_OK)
+    {
+        return false;
+    }
+
+    const int result = d_parsegen_lr_build(_lowered, _options,
+                                           (_bytes > 0u) ? &arena
+                                                         : &_kit->arena,
+                                           NULL, &t, &_kit->sink);
+
+    d_arena_release(&arena);
+
+    return ( (result == -1)                                             &&
+             (t == NULL)                                                &&
+             (d_tests_general_has(_kit, D_PARSEGEN_DIAG_DOMAIN_FAMILY,
+                                  _code))                               );
+}
+
+
+/*
+d_tests_general_lr_reports
+  A non-unifying counterexample, read through a caller's hook, and generation
+under its caps.
+  Tests the following:
+  - an LR(2) grammar's conflict is the grammar's own, and its counterexample
+    is non-unifying: two strings agreeing up to the dot and the terminal
+  - the generation report's example renders each terminal through the hook
+  - caps on states, on items and on the arena's bytes each stop generation
+    cleanly, with no tables and a diagnostic
+*/
+static
+bool d_tests_general_lr_reports(void)
+{
+    struct dj_tests_general_kit       kit;
+    struct dj_parsegen_grammar        grammar;
+    struct dj_parsegen_grammar        lowered;
+    struct dj_parsegen_lr_options     options;
+    struct dj_parsegen_counterexample example;
+    const struct dj_parsegen_tables*  t = NULL;
+    char                              buffer[64];
+    bool                              ok;
+    bool                              shown = false;
+
+    if (!d_tests_general_kit_open(&kit))
+    {
+        return false;
+    }
+
+    memset(&options, 0, sizeof(options));
+    options.example     = d_tests_general_example;
+    options.example_ctx = buffer;
+    ok = ( (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) == 0)        &&
+           (d_parsegen_grammar_init_heap(&lowered, 0u, 0u) == 0)        &&
+           (d_tests_general_words(&grammar, "S = A b c | B b d ; A = a ; "
+                                            "B = a ;", false))          &&
+           (d_parsegen_lower(&grammar, &lowered, NULL, &kit.sink) == 0) &&
+           (d_parsegen_lr_build(&lowered, &options, &kit.arena, NULL, &t,
+                                &kit.sink) == -1)                       &&
+           (t != NULL) && (t->conflict_count == 1u)                     &&
+           (t->conflicts[0].own == 1u)                                  &&
+           (d_parsegen_lr_counterexample(t, 0u, 0u, &kit.arena,
+                                         &example) == 0)                &&
+           (example.found != 0u) && (example.unifying == 0u)            );
+
+    for (uint32_t at = 0u; ok && (at < kit.sink.count); at++)
+    {
+        const char* const text = d_parse_diag_message(&kit.sink,
+                                                      &kit.items[at]);
+
+        if (kit.items[at].code == (uint16_t)D_PARSEGEN_DIAG_FAMILY_EXAMPLE)
+        {
+            shown = ( (strstr(text, "would decide") != NULL)            &&
+                      (strstr(text, "<b> <c>") != NULL)                 &&
+                      (strstr(text, "<b> <d>") != NULL)                 );
+        }
+    }
+
+    ok = ok && shown;
+
+    memset(&options, 0, sizeof(options));
+    options.max_states = 2u;
+    ok = ok && d_tests_general_capped(&kit, &lowered, &options, 0u,
+                                      D_PARSEGEN_DIAG_FAMILY_LIMIT);
+
+    memset(&options, 0, sizeof(options));
+    options.max_items = 4u;
+    ok = ok && d_tests_general_capped(&kit, &lowered, &options, 0u,
+                                      D_PARSEGEN_DIAG_FAMILY_LIMIT);
+
+    memset(&options, 0, sizeof(options));
+    ok = ok && d_tests_general_capped(&kit, &lowered, &options, 4096u,
+                                      D_PARSEGEN_DIAG_FAMILY_NO_MEMORY);
+
+    d_parsegen_grammar_release(&grammar);
+    d_parsegen_grammar_release(&lowered);
+    d_tests_general_kit_close(&kit);
+
+    return ok;
+}
+
+
+/*
+d_tests_general_carried
+  The tables carried as bytes, read back as hostile.
+  Tests the following:
+  - written and read back, the tables keep their key, and a parse runs on them
+  - a stale key is refused
+  - every truncation is refused, and so is a flipped byte past the header
+  - the tables, built or read back, check against their grammar, and not
+    against another grammar's
+*/
+static
+bool d_tests_general_carried(void)
+{
+    struct dj_tests_general_kit      kit;
+    struct dj_parsegen_grammar       grammar;
+    struct dj_parsegen_grammar       lowered;
+    struct dj_parsegen_grammar       other;
+    struct dj_parsegen_grammar       other_lowered;
+    const struct dj_parsegen_tables* tables = NULL;
+    const struct dj_parsegen_tables* others = NULL;
+    const struct dj_parsegen_tables* back   = NULL;
+    const void*                      bytes  = NULL;
+    size_t                           size   = 0u;
+    bool                             ok     = false;
+
+    if (!d_tests_general_kit_open(&kit))
+    {
+        return false;
+    }
+
+    if ( (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) == 0)          &&
+         (d_parsegen_grammar_init_heap(&lowered, 0u, 0u) == 0)          &&
+         (d_parsegen_grammar_init_heap(&other, 0u, 0u) == 0)            &&
+         (d_parsegen_grammar_init_heap(&other_lowered, 0u, 0u) == 0)    &&
+         (d_tests_general_expression(&grammar))                         &&
+         (d_tests_general_mysterious(&other))                           &&
+         (d_tests_general_build(&kit, &grammar, &lowered,
+                                D_PARSEGEN_LR_IELR, 0u, &tables) == 0)  &&
+         (d_tests_general_build(&kit, &other, &other_lowered,
+                                D_PARSEGEN_LR_IELR, 0u, &others) == 0)  &&
+         (d_parsegen_tables_write(tables, &kit.arena, &bytes,
+                                  &size) == 0)                          )
+    {
+        unsigned char* const copy =
+            (unsigned char*)d_arena_allocate_array(&kit.arena, size, 1u, 8u);
+
+        ok = ( (copy != NULL)                                            &&
+               (d_parsegen_tables_read(bytes, size, tables->key,
+                                       &kit.arena, &back, NULL) == 0)    &&
+               (back->key == tables->key)                                &&
+               (back->state_count == tables->state_count)                &&
+               (d_parsegen_tables_check(back, &lowered, &kit.arena,
+                                        NULL) == 1)                      &&
+               (d_parsegen_tables_check(tables, &lowered, &kit.arena,
+                                        NULL) == 1)                      &&
+               (d_parsegen_tables_check(others, &lowered, &kit.arena,
+                                        NULL) == 0)                      &&
+               (d_parsegen_tables_check(tables, &other_lowered,
+                                        &kit.arena, NULL) == 0)          &&
+               (d_parsegen_tables_check(NULL, &lowered, &kit.arena,
+                                        NULL) == -1)                     &&
+               (d_parsegen_tables_read(bytes, size, tables->key + 1u,
+                                       &kit.arena, &back, NULL) != 0)    );
+
+        for (size_t cut = 0u; ok && (cut < size); cut += 7u)
+        {
+            ok = (d_parsegen_tables_read(bytes, cut, 0u, &kit.arena, &back,
+                                         NULL) != 0);
+        }
+
+        if (ok)
+        {
+            memcpy(copy, bytes, size);
+            copy[size / 2u] ^= 0x5Au;
+            copy[size - 1u] ^= 0xFFu;
+            ok = (d_parsegen_tables_read(copy, size, tables->key,
+                                         &kit.arena, &back, NULL) != 0);
+        }
+    }
+
+    d_parsegen_grammar_release(&grammar);
+    d_parsegen_grammar_release(&lowered);
+    d_parsegen_grammar_release(&other);
+    d_parsegen_grammar_release(&other_lowered);
+    d_tests_general_kit_close(&kit);
+
+    return ok;
+}
+
+
+// COUNTING_ZERO, COUNTING_ONE
+//   constant: the counting semiring's zero and one, 8-byte values.
+static const uint64_t COUNTING_ZERO = 0u;
+static const uint64_t COUNTING_ONE  = 1u;
+
+
+/*
+d_tests_general_add
+  The counting semiring's sum.
+*/
+static
+void d_tests_general_add(
+    void*       _ctx,
+    const void* _a,
+    const void* _b,
+    void*       _out
+)
+{
+    uint64_t a = 0u;
+    uint64_t b = 0u;
+
+    (void)_ctx;
+    memcpy(&a, _a, 8u);
+    memcpy(&b, _b, 8u);
+    a += b;
+    memcpy(_out, &a, 8u);
+
+    return;
+}
+
+
+/*
+d_tests_general_multiply
+  The counting semiring's product.
+*/
+static
+void d_tests_general_multiply(
+    void*       _ctx,
+    const void* _a,
+    const void* _b,
+    void*       _out
+)
+{
+    uint64_t a = 0u;
+    uint64_t b = 0u;
+
+    (void)_ctx;
+    memcpy(&a, _a, 8u);
+    memcpy(&b, _b, 8u);
+    a *= b;
+    memcpy(_out, &a, 8u);
+
+    return;
+}
+
+
+/*
+d_tests_general_ambiguity
+  An ambiguous grammar's forest, counted three ways.
+  Tests the following:
+  - n+n+n+n has the Catalan number of parses, 5, packed in one forest
+  - a caller's counting semiring agrees with the built-in count
+  - lazy k-best finds exactly 5 readings, in order, and no sixth
+  - a reading refuses the input by default, where the readings part, and
+    takes the best derivation when asked
+*/
+static
+bool d_tests_general_ambiguity(void)
+{
+    struct dj_tests_general_kit    kit;
+    struct dj_tests_general_spec   spec;
+    struct dj_parsegen_abnf_result result;
+    struct dj_parsegen_semiring    counting;
+    struct dj_parsegen_kbest       kbest;
+    uint64_t                       counted = 0u;
+    bool                           ok      = false;
+
+    memset(&counting, 0, sizeof(counting));
+    counting.size    = 8u;
+    counting.zero    = &COUNTING_ZERO;
+    counting.one     = &COUNTING_ONE;
+    counting.sum     = d_tests_general_add;
+    counting.product = d_tests_general_multiply;
+
+    if (!d_tests_general_kit_open(&kit))
+    {
+        return false;
+    }
+
+    if ( (d_tests_general_spec_open(&kit, &spec,
+                                    "e = e \"+\" e / \"n\"\n", NULL, 0u,
+                                    NULL, 0u))                          &&
+         (d_tests_general_read(&kit, &spec, "n+n+n+n",
+                               D_PARSEGEN_ABNF_BEST, &result))          &&
+         (d_parsegen_forest_recognized(&result.forest))                 &&
+         (d_parsegen_kbest_init(&kbest, &result.forest,
+                                &kit.arena) == 0)                       )
+    {
+        uint64_t last  = 0u;
+        uint32_t ranks = 0u;
+        uint64_t cost  = 0u;
+
+        while (d_parsegen_kbest_get(&kbest, result.forest.top, ranks,
+                                    &cost) == 1)
+        {
+            ok    = (ranks == 0u) || (cost >= last);
+            last  = cost;
+            ranks++;
+        }
+
+        ok = ( (ranks == 5u)                                            &&
+               (d_tests_general_count(&kit, &result) == 5u)             &&
+               (d_parsegen_forest_evaluate(&result.forest, &counting,
+                                           &kit.arena, &counted) == 0)  &&
+               (counted == 5u)                                          &&
+               (!d_parsegen_forest_cyclic(&result.forest))              &&
+               (d_tests_general_read(&kit, &spec, "n+n+n", 0u,
+                                     &result))                          &&
+               (result.status ==
+                (uint32_t)D_PARSEGEN_ABNF_AMBIGUOUS)                    &&
+               (result.at == 0u) && (result.length == 5u)               &&
+               (d_tests_general_read(&kit, &spec, "n+n+n",
+                                     D_PARSEGEN_ABNF_BEST, &result))    &&
+               (result.status == (uint32_t)D_PARSEGEN_ABNF_MATCHED)     &&
+               (result.match_count > 0u)                                );
+    }
+
+    d_tests_general_spec_close(&spec);
+    d_tests_general_kit_close(&kit);
+
+    return ok;
+}
+
+
+/*
+d_tests_general_empty
+  Empty derivations, hidden left recursion and right-nulled reductions.
+  Tests the following:
+  - a rule left-recursive through an empty one parses xbb once
+  - two nullable symbols before x give a x two parses, and x and aax one
+  - a start that derives only the empty string matches the empty input
+  - a rule that derives itself has infinitely many parses, said so
+*/
+static
+bool d_tests_general_empty(void)
+{
+    struct dj_tests_general_kit  kit;
+    struct dj_tests_general_spec hidden;
+    struct dj_tests_general_spec pair;
+    struct dj_tests_general_spec nothing;
+    struct dj_tests_general_spec cycle;
+    bool                         ok = false;
+
+    if (!d_tests_general_kit_open(&kit))
+    {
+        return false;
+    }
+
+    ok = ( (d_tests_general_spec_open(&kit, &hidden,
+                                      "s = a s \"b\" / \"x\"\na = \"\"\n",
+                                      NULL, 0u, NULL, 0u))               &&
+           (d_tests_general_parses(&kit, &hidden, "xbb") == 1u)          &&
+           (d_tests_general_parses(&kit, &hidden, "bx") == 0u)           &&
+           (d_tests_general_spec_open(&kit, &pair,
+                                      "s = a a \"x\"\na = \"\" / \"a\"\n",
+                                      NULL, 0u, NULL, 0u))               &&
+           (d_tests_general_parses(&kit, &pair, "ax") == 2u)             &&
+           (d_tests_general_parses(&kit, &pair, "x") == 1u)              &&
+           (d_tests_general_parses(&kit, &pair, "aax") == 1u)            &&
+           (d_tests_general_spec_open(&kit, &nothing,
+                                      "s = *a\na = \"\"\n", NULL, 0u,
+                                      NULL, 0u))                         &&
+           (d_tests_general_parses(&kit, &nothing, "") > 0u)             &&
+           (d_tests_general_spec_open(&kit, &cycle,
+                                      "s = t / \"x\"\nt = s\n", NULL, 0u,
+                                      NULL, 0u))                         &&
+           (d_tests_general_parses(&kit, &cycle, "x") == UINT64_MAX)     );
+
+    d_tests_general_spec_close(&hidden);
+    d_tests_general_spec_close(&pair);
+    d_tests_general_spec_close(&nothing);
+    d_tests_general_spec_close(&cycle);
+    d_tests_general_kit_close(&kit);
+
+    return ok;
+}
+
+
+/*
+d_tests_general_edge
+  Sets a lattice edge.
+*/
+static
+void d_tests_general_edge(
+    struct dj_parsegen_edge* _edge,
+    uint32_t                 _from,
+    uint32_t                 _to,
+    uint32_t                 _terminal,
+    uint64_t                 _cost
+)
+{
+    memset(_edge, 0, sizeof(*_edge));
+    _edge->from     = _from;
+    _edge->to       = _to;
+    _edge->terminal = _terminal;
+    _edge->cost     = _cost;
+
+    return;
+}
+
+
+/*
+d_tests_general_lattice
+  A lattice with alternatives, costs and skips, under two
+starts.
+  Tests the following:
+  - two terminals at one position, each a start's reading, both parsed
+  - the cheaper reading is the best, and belongs to its own start
+  - a skip edge is crossed at its cost, charged to the next terminal
+*/
+static
+bool d_tests_general_lattice(void)
+{
+    static const char* const starts[2] = { "s", "t" };
+    struct dj_tests_general_kit  kit;
+    struct dj_tests_general_spec spec;
+    struct dj_parsegen_edge      edges[4];
+    struct dj_parsegen_lattice   lattice;
+    struct dj_parsegen_forest    forest;
+    struct dj_parsegen_kbest     kbest;
+    uint64_t                     cost = 0u;
+    bool                         ok   = false;
+
+    if (!d_tests_general_kit_open(&kit))
+    {
+        return false;
+    }
+
+    if (d_tests_general_spec_open(&kit, &spec,
+                                  "s = \"a\" \"b\"\nt = \"a\" \"c\"\n",
+                                  starts, 2u, NULL, 0u))
+    {
+        const struct dj_parsegen_tables* const t = spec.reader.tables;
+        const uint32_t a = d_parsegen_tables_terminal_of_byte(t, 'a');
+        const uint32_t b = d_parsegen_tables_terminal_of_byte(t, 'b');
+        const uint32_t c = d_parsegen_tables_terminal_of_byte(t, 'c');
+
+        d_tests_general_edge(&edges[0], 0u, 1u, a, 0u);
+        d_tests_general_edge(&edges[1], 1u, 2u, b, 2u);
+        d_tests_general_edge(&edges[2], 1u, 2u, c, 1u);
+        lattice.edges      = edges;
+        lattice.edge_count = 3u;
+        lattice.positions  = 3u;
+
+        ok = ( (d_parsegen_parse(t, &lattice, NULL, &kit.arena, &forest,
+                                 &kit.sink) == 0)                       &&
+               (forest.nodes[forest.top].family_count == 2u)            &&
+               (d_parsegen_kbest_init(&kbest, &forest, &kit.arena) == 0) &&
+               (d_parsegen_kbest_get(&kbest, forest.top, 0u, &cost) == 1) &&
+               (cost == 1u)                                             &&
+               (forest.families[d_parsegen_kbest_family(
+                    &kbest, forest.top, 0u)].production == 1u)          );
+
+        // a, then a skip worth 4, then b: s alone, at the skip's cost
+        d_tests_general_edge(&edges[0], 0u, 1u, a, 0u);
+        d_tests_general_edge(&edges[1], 1u, 2u, D_PARSEGEN_SKIP, 4u);
+        d_tests_general_edge(&edges[2], 2u, 3u, b, 0u);
+        lattice.positions = 4u;
+
+        ok = ( ok                                                       &&
+               (d_parsegen_parse(t, &lattice, NULL, &kit.arena, &forest,
+                                 &kit.sink) == 0)                       &&
+               (d_parsegen_forest_recognized(&forest))                  &&
+               (d_parsegen_kbest_init(&kbest, &forest, &kit.arena) == 0) &&
+               (d_parsegen_kbest_get(&kbest, forest.top, 0u, &cost) == 1) &&
+               (cost == 4u)                                             );
+    }
+
+    d_tests_general_spec_close(&spec);
+    d_tests_general_kit_close(&kit);
+
+    return ok;
+}
+
+
+// dj_tests_general_arithmetic
+//   struct: what the subtraction hook reads: the tables, the input, and a
+// value it refuses to make.
+struct dj_tests_general_arithmetic
+{
+    const struct dj_parsegen_tables* tables;
+    const char*                      input;
+    int64_t                          refused;
+};
+
+
+/*
+d_tests_general_subtract
+  A reduce hook over `e = e "-" e / d`: digits are their values, and a
+subtraction its difference, costing its right operand; a value equal to the
+refused one is rejected.
+*/
+static
+int d_tests_general_subtract(
+    void*              _ctx,
+    uint32_t           _production,
+    uint32_t           _handle,
+    const void* const* _children,
+    uint32_t           _count,
+    uint32_t           _start,
+    uint32_t           _end,
+    void*              _value,
+    uint64_t*          _cost
+)
+{
+    const struct dj_tests_general_arithmetic* const arithmetic =
+        (const struct dj_tests_general_arithmetic*)_ctx;
+    const char* const lhs = d_parsegen_tables_symbol_name(
+                                arithmetic->tables,
+                                arithmetic->tables->production_lhs[
+                                    _production]);
+    int64_t           value = 0;
+
+    (void)_handle;
+    (void)_end;
+
+    if (strcmp(lhs, "d") == 0)
+    {
+        value = (int64_t)(arithmetic->input[_start] - '0');
+    }
+    else if (_count == 3u)
+    {
+        int64_t left  = 0;
+        int64_t right = 0;
+
+        memcpy(&left, _children[0], 8u);
+        memcpy(&right, _children[2], 8u);
+        value = left - right;
+        *_cost = (uint64_t)right;
+    }
+    else
+    {
+        memcpy(&value, _children[0], 8u);
+    }
+
+    memcpy(_value, &value, 8u);
+
+    return (value != arithmetic->refused) ? 1 : 0;
+}
+
+
+/*
+d_tests_general_hook
+  Values computed at each reduction, keying the forest, with costs and
+rejection.
+  Tests the following:
+  - 5-2-1 reads as 2 and as 4, two nodes for two values
+  - the cheaper reading, by the hook's costs, is 5-(2-1)
+  - a hook that refuses 4 leaves one reading, 2
+*/
+static
+bool d_tests_general_hook(void)
+{
+    struct dj_tests_general_kit        kit;
+    struct dj_tests_general_spec       spec;
+    struct dj_tests_general_arithmetic arithmetic;
+    struct dj_parsegen_parse_options   options;
+    struct dj_parsegen_forest          forest;
+    struct dj_parsegen_kbest           kbest;
+    int64_t                            value = 0;
+    bool                               ok    = false;
+
+    if (!d_tests_general_kit_open(&kit))
+    {
+        return false;
+    }
+
+    if (d_tests_general_spec_open(&kit, &spec,
+                                  "e = e \"-\" e / d\nd = %x30-39\n", NULL,
+                                  0u, NULL, 0u))
+    {
+        arithmetic.tables  = spec.reader.tables;
+        arithmetic.input   = "5-2-1";
+        arithmetic.refused = 1000;
+        memset(&options, 0, sizeof(options));
+        options.value_size = 8u;
+        options.reduce     = d_tests_general_subtract;
+        options.reduce_ctx = &arithmetic;
+
+        ok = ( (d_parsegen_parse_bytes(arithmetic.tables, "5-2-1", 5u,
+                                       &options, &kit.arena, &forest,
+                                       &kit.sink) == 0)                 &&
+               (forest.nodes[forest.top].family_count == 2u)            &&
+               (d_parsegen_kbest_init(&kbest, &forest, &kit.arena) == 0) &&
+               (d_parsegen_kbest_get(&kbest, forest.top, 0u, NULL) == 1) );
+
+        if (ok)
+        {
+            const uint32_t family = d_parsegen_kbest_family(&kbest,
+                                                            forest.top, 0u);
+
+            memcpy(&value,
+                   d_parsegen_forest_value(
+                       &forest, d_parsegen_forest_child(&forest, family,
+                                                        0u)),
+                   8u);
+            ok = (value == 4);
+        }
+
+        arithmetic.refused = 4;
+        ok = ( ok                                                       &&
+               (d_parsegen_parse_bytes(arithmetic.tables, "5-2-1", 5u,
+                                       &options, &kit.arena, &forest,
+                                       &kit.sink) == 0)                 &&
+               (forest.nodes[forest.top].family_count == 1u)            );
+    }
+
+    d_tests_general_spec_close(&spec);
+    d_tests_general_kit_close(&kit);
+
+    return ok;
+}
+
+
+/*
+d_tests_general_expects
+  Whether a failed reading expects exactly the bytes given, and the end of
+the input when `_end` says so.
+*/
+static
+bool d_tests_general_expects(
+    const struct dj_tests_general_spec*   _spec,
+    const struct dj_parsegen_abnf_result* _result,
+    const char*                           _bytes,
+    bool                                  _end
+)
+{
+    const struct dj_parsegen_tables* const t = _spec->reader.tables;
+    bool ok = (d_parsegen_termset_test(&_result->expected,
+                                       D_PARSEGEN_LR_END) != 0) == _end;
+
+    for (uint32_t byte = 1u; ok && (byte < 256u); byte++)
+    {
+        const uint32_t terminal = d_parsegen_tables_terminal_of_byte(
+                                      t, (unsigned char)byte);
+        const bool     want     = (strchr(_bytes, (int)byte) != NULL);
+        const bool     got      = (terminal != D_PARSEGEN_LR_NONE)      &&
+                                  (d_parsegen_termset_test(
+                                       &_result->expected, terminal) != 0);
+
+        ok = (want == got);
+    }
+
+    return ok;
+}
+
+
+/*
+d_tests_general_failure
+  A failure's furthest position and exactly what was expected
+there, with its line and column.
+  Tests the following:
+  - after "a", b or c and nothing else; after "ab", d alone
+  - after the whole match, only the end of the input
+  - the line and column of a failure on a later line
+*/
+static
+bool d_tests_general_failure(void)
+{
+    struct dj_tests_general_kit    kit;
+    struct dj_tests_general_spec   spec;
+    struct dj_tests_general_spec   lines;
+    struct dj_parsegen_abnf_result result;
+    bool                           ok = false;
+
+    if (!d_tests_general_kit_open(&kit))
+    {
+        return false;
+    }
+
+    ok = ( (d_tests_general_spec_open(&kit, &spec,
+                                      "s = \"a\" (\"b\" / \"c\") \"d\"\n",
+                                      NULL, 0u, NULL, 0u))               &&
+           (d_tests_general_read(&kit, &spec, "ax", 0u, &result))        &&
+           (result.status == (uint32_t)D_PARSEGEN_ABNF_NO_MATCH)         &&
+           (result.at == 1u)                                             &&
+           (d_tests_general_expects(&spec, &result, "bcBC", false))      &&
+           (d_tests_general_read(&kit, &spec, "ab", 0u, &result))        &&
+           (result.at == 2u)                                             &&
+           (d_tests_general_expects(&spec, &result, "dD", false))        &&
+           (d_tests_general_read(&kit, &spec, "abdx", 0u, &result))      &&
+           (result.at == 3u)                                             &&
+           (d_tests_general_expects(&spec, &result, "", true))           &&
+           (d_tests_general_has(&kit, D_PARSEGEN_DIAG_DOMAIN_FRONTEND,
+                                D_PARSEGEN_DIAG_ABNF_NO_MATCH))          );
+
+    ok = ( ok                                                            &&
+           (d_tests_general_spec_open(&kit, &lines,
+                                      "doc = *line\nline = *ALPHA LF\n",
+                                      NULL, 0u, NULL, 0u))               &&
+           (d_tests_general_read(&kit, &lines, "abc\nde1f\n", 0u,
+                                 &result))                               &&
+           (result.status == (uint32_t)D_PARSEGEN_ABNF_NO_MATCH)         &&
+           (result.at == 6u) && (result.line == 2u)                      &&
+           (result.column == 3u)                                         );
+
+    d_tests_general_spec_close(&spec);
+    d_tests_general_spec_close(&lines);
+    d_tests_general_kit_close(&kit);
+
+    return ok;
+}
+
+
+/*
+d_tests_general_limits
+  Every cap a parameter, and reaching one a status of its own.
+  Tests the following:
+  - a stack cap reached is LIMIT, neither a failure nor a partial result
+  - so is a forest cap
+  - the same input parses with the default caps
+*/
+static
+bool d_tests_general_limits(void)
+{
+    static const char* const input = "n+n+n+n+n+n+n+n+n+n+n+n";
+    struct dj_tests_general_kit      kit;
+    struct dj_tests_general_spec     spec;
+    struct dj_parsegen_parse_options options;
+    struct dj_parsegen_forest        forest;
+    bool                             ok = false;
+
+    if (!d_tests_general_kit_open(&kit))
+    {
+        return false;
+    }
+
+    if (d_tests_general_spec_open(&kit, &spec, "e = e \"+\" e / \"n\"\n",
+                                  NULL, 0u, NULL, 0u))
+    {
+        const struct dj_parsegen_tables* const t = spec.reader.tables;
+
+        memset(&options, 0, sizeof(options));
+        options.max_stack_nodes = 8u;
+        ok = ( (d_parsegen_parse_bytes(t, input, strlen(input), &options,
+                                       &kit.arena, &forest, NULL) == 0)   &&
+               (forest.status == (uint32_t)D_PARSEGEN_PARSE_LIMIT)        &&
+               (!d_parsegen_forest_recognized(&forest))                   );
+
+        options.max_stack_nodes  = 0u;
+        options.max_forest_nodes = 16u;
+        ok = ( ok                                                         &&
+               (d_parsegen_parse_bytes(t, input, strlen(input), &options,
+                                       &kit.arena, &forest, NULL) == 0)   &&
+               (forest.status == (uint32_t)D_PARSEGEN_PARSE_LIMIT)        &&
+               (d_parsegen_parse_bytes(t, input, strlen(input), NULL,
+                                       &kit.arena, &forest, NULL) == 0)   &&
+               (forest.status == (uint32_t)D_PARSEGEN_PARSE_OK)           );
+    }
+
+    d_tests_general_spec_close(&spec);
+    d_tests_general_kit_close(&kit);
+
+    return ok;
+}
+
+
+/*
+d_tests_general_steps
+  The work a parse of `_count` repetitions of a pattern takes, or 0.
+*/
+static
+uint64_t d_tests_general_steps(
+    const struct dj_tests_general_spec* _spec,
+    struct dj_arena*                    _arena,
+    const char*                         _pattern,
+    uint32_t                            _count
+)
+{
+    const size_t   width  = strlen(_pattern);
+    char* const    input  = (char*)d_arena_allocate_array(
+                                _arena, (width * _count) + 1u, 1u, 1u);
+    struct dj_parsegen_forest forest;
+
+    if (!input)
+    {
+        return 0u;
+    }
+
+    for (uint32_t at = 0u; at < _count; at++)
+    {
+        memcpy(input + (at * width), _pattern, width);
+    }
+
+    if ( (d_parsegen_parse_bytes(_spec->reader.tables, input,
+                                 width * _count, NULL, _arena, &forest,
+                                 NULL) != 0)                             ||
+         (forest.status != (uint32_t)D_PARSEGEN_PARSE_OK)                )
+    {
+        return 0u;
+    }
+
+    return forest.steps;
+}
+
+
+/*
+d_tests_general_linear
+  On a grammar with no conflicts, the work grows linearly.
+  Tests the following:
+  - eight times the input takes eight times the steps, to within a few
+*/
+static
+bool d_tests_general_linear(void)
+{
+    struct dj_tests_general_kit  kit;
+    struct dj_tests_general_spec spec;
+    bool                         ok = false;
+
+    if (!d_tests_general_kit_open(&kit))
+    {
+        return false;
+    }
+
+    if (d_tests_general_spec_open(&kit, &spec,
+                                  "s = *item\nitem = \"(\" *item \")\" / "
+                                  "\"x\"\n", NULL, 0u, NULL, 0u))
+    {
+        const uint64_t small = d_tests_general_steps(&spec, &kit.arena,
+                                                     "x(x(x)x)", 500u);
+        const uint64_t large = d_tests_general_steps(&spec, &kit.arena,
+                                                     "x(x(x)x)", 4000u);
+
+        ok = ( (small > 0u) && (large > 0u)                 &&
+               (large <= (small * 8u) + 64u)                &&
+               (large + 64u >= small * 8u)                  );
+    }
+
+    d_tests_general_spec_close(&spec);
+    d_tests_general_kit_close(&kit);
+
+    return ok;
+}
+
+
+/*
+d_tests_general_sentence
+  Parses words, each a terminal's name, with tables. `_edges` holds the
+lattice, which outlives the forest. False when a word names no terminal or the
+parse is refused.
+*/
+static
+bool d_tests_general_sentence(
+    struct dj_tests_general_kit*     _kit,
+    const struct dj_parsegen_tables* _t,
+    const char* const*               _words,
+    uint32_t                         _count,
+    struct dj_parsegen_edge*         _edges,
+    struct dj_parsegen_lattice*      _lattice,
+    struct dj_parsegen_forest*       _forest
+)
+{
+    for (uint32_t at = 0u; at < _count; at++)
+    {
+        const uint32_t terminal = d_parsegen_tables_symbol(_t, _words[at]);
+
+        if ( (terminal == D_PARSEGEN_LR_NONE)   ||
+             (terminal >= _t->terminal_count)   )
+        {
+            return false;
+        }
+
+        d_tests_general_edge(&_edges[at], at, at + 1u, terminal, 0u);
+    }
+
+    _lattice->edges      = _edges;
+    _lattice->edge_count = _count;
+    _lattice->positions  = _count + 1u;
+
+    return (d_parsegen_parse(_t, _lattice, NULL, &_kit->arena, _forest,
+                             &_kit->sink) == 0);
+}
+
+
+/*
+d_tests_general_kinds_parse
+  The same parses on every kind of table, for an ambiguous grammar: n+n+n read
+twice, and n++n failing after its second token, expecting n alone.
+*/
+static
+bool d_tests_general_kinds_parse(
+    struct dj_tests_general_kit* _kit
+)
+{
+    static const char* const both[5]  = { "n", "+", "n", "+", "n" };
+    static const char* const wrong[4] = { "n", "+", "+", "n" };
+    struct dj_parsegen_edge    edges[5];
+    struct dj_parsegen_lattice lattice;
+    struct dj_parsegen_forest  forest;
+    bool                       ok = true;
+
+    for (uint32_t kind = D_PARSEGEN_LR_IELR;
+         ok && (kind <= D_PARSEGEN_LR_LR0);
+         kind++)
+    {
+        const struct dj_parsegen_tables* const t =
+            d_tests_general_tables_of(_kit, "E = E + E | n ;", kind);
+        uint64_t count    = 0u;
+        int      infinite = 0;
+
+        ok = ( (t != NULL)                                              &&
+               (t->kind == kind)                                        &&
+               (d_tests_general_sentence(_kit, t, both, 5u, edges,
+                                         &lattice, &forest))            &&
+               (forest.status == (uint32_t)D_PARSEGEN_PARSE_OK)         &&
+               (d_parsegen_forest_count(&forest, &_kit->arena, &count,
+                                        &infinite) == 0)                &&
+               (count == 2u) && (!infinite)                             &&
+               (d_tests_general_sentence(_kit, t, wrong, 4u, edges,
+                                         &lattice, &forest))            &&
+               (forest.status == (uint32_t)D_PARSEGEN_PARSE_FAILED)     &&
+               (forest.furthest == 2u)                                  &&
+               (d_parsegen_termset_count(&forest.expected) == 1u)       &&
+               (d_parsegen_termset_test(&forest.expected,
+                                        d_parsegen_tables_symbol(t,
+                                                                 "n")))  );
+    }
+
+    return ok;
+}
+
+
+/*
+d_tests_general_kinds_exact
+  The mysterious grammar's two LALR(1) conflicts on each weaker kind: the
+tables' alone, so warnings that need no declaration, and a declaration of one
+is gone as it is for IELR(1). The dangling else's conflict, the grammar's own,
+is declared the same way on every kind.
+*/
+static
+bool d_tests_general_kinds_exact(
+    struct dj_tests_general_kit* _kit
+)
+{
+    static const uint32_t            conflicts[4] = { 0u, 2u, 2u, 6u };
+    struct dj_parsegen_grammar       grammar;
+    struct dj_parsegen_grammar       lowered;
+    const struct dj_parsegen_tables* t  = NULL;
+    char                             text[1024];
+    bool                             ok = true;
+
+    for (uint32_t kind = D_PARSEGEN_LR_IELR;
+         ok && (kind <= D_PARSEGEN_LR_LR0);
+         kind++)
+    {
+        uint32_t declared = 0u;
+
+        d_parse_diag_sink_reset(&_kit->sink);
+        ok = ( (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) == 0)    &&
+               (d_parsegen_grammar_init_heap(&lowered, 0u, 0u) == 0)    &&
+               (d_tests_general_mysterious(&grammar))                   &&
+               (d_parsegen_grammar_expect(&grammar, "p = `c`", "q = `c`",
+                                          "d") == 0)                    &&
+               (d_tests_general_build(_kit, &grammar, &lowered, kind, 0u,
+                                      &t) == 0)                         &&
+               (t != NULL)                                              &&
+               (t->undeclared_count == 0u)                              &&
+               (t->conflict_count == conflicts[kind])                   &&
+               (d_tests_general_has(_kit, D_PARSEGEN_DIAG_DOMAIN_FAMILY,
+                    D_PARSEGEN_DIAG_FAMILY_EXPECTED_GONE))              &&
+               (!d_tests_general_has(_kit, D_PARSEGEN_DIAG_DOMAIN_FAMILY,
+                    D_PARSEGEN_DIAG_FAMILY_CONFLICT))                   &&
+               (d_tests_general_has(_kit, D_PARSEGEN_DIAG_DOMAIN_FAMILY,
+                    D_PARSEGEN_DIAG_FAMILY_TABLE_CONFLICT) ==
+                (kind != D_PARSEGEN_LR_IELR))                           );
+
+        for (uint32_t c = 0u; ok && (c < t->conflict_count); c++)
+        {
+            ok = (t->conflicts[c].own == 0u)                         &&
+                 (t->conflicts[c].declared == D_PARSEGEN_LR_NONE)    &&
+                 (d_parsegen_conflict_render(t, c, text,
+                                             sizeof(text)) > 0u)     &&
+                 (strstr(text, "'p = `c`'") != NULL)                 &&
+                 (strstr(text, "does not have this conflict") != NULL);
+        }
+
+        d_parsegen_grammar_release(&grammar);
+        d_parsegen_grammar_release(&lowered);
+
+        ok = ( ok                                                       &&
+               (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) == 0)    &&
+               (d_parsegen_grammar_init_heap(&lowered, 0u, 0u) == 0)    &&
+               (d_tests_general_dangling(&grammar))                     &&
+               (d_parsegen_grammar_expect(&grammar, "@1", NULL,
+                                          "else") == 0)                 &&
+               (d_tests_general_build(_kit, &grammar, &lowered, kind,
+                                      D_PARSEGEN_LR_NO_EXAMPLES,
+                                      &t) == 0)                         &&
+               (t != NULL) && (t->undeclared_count == 0u)               );
+
+        // every conflict of the grammar's own is the one declared
+        for (uint32_t c = 0u; ok && (c < t->conflict_count); c++)
+        {
+            ok        = ( (t->conflicts[c].own == 0u) ||
+                          (t->conflicts[c].declared != D_PARSEGEN_LR_NONE) );
+            declared += (t->conflicts[c].own != 0u) ? 1u : 0u;
+        }
+
+        ok = ok && (declared == 1u);
+
+        d_parsegen_grammar_release(&grammar);
+        d_parsegen_grammar_release(&lowered);
+    }
+
+    return ok;
+}
+
+
+/*
+d_tests_general_lr_kinds
+  The four kinds of table, run alike, their conflict reports exact.
+  Tests the following:
+  - each kind parses an ambiguous grammar the same: the same count, the same
+    furthest position and the same expected set
+  - LALR(1), SLR(1) and LR(0) conflicts the grammar does not have are the
+    tables' alone: warnings, needing and taking no declaration
+  - a conflict of the grammar's own is declared the same way on every kind
+  - the kind is in the key, the dump and the carried form
+  - a kind that is none of the four is refused
+*/
+static
+bool d_tests_general_lr_kinds(void)
+{
+    struct dj_tests_general_kit      kit;
+    struct dj_parsegen_lr_options    options;
+    struct dj_parsegen_grammar       grammar;
+    struct dj_parsegen_grammar       lowered;
+    const struct dj_parsegen_tables* t      = NULL;
+    const struct dj_parsegen_tables* back   = NULL;
+    const void*                      bytes  = NULL;
+    size_t                           size   = 0u;
+    char                             text[256];
+    bool                             ok;
+
+    if (!d_tests_general_kit_open(&kit))
+    {
+        return false;
+    }
+
+    memset(&options, 0, sizeof(options));
+    t  = d_tests_general_tables_of(&kit, "S = L = R | R ; L = * R | id ; "
+                                         "R = L ;", D_PARSEGEN_LR_SLR);
+    ok = ( (d_tests_general_kinds_parse(&kit))                          &&
+           (d_tests_general_kinds_exact(&kit))                          &&
+           (t != NULL)                                                  &&
+           (d_parsegen_tables_dump(t, text, sizeof(text)) > 0u)         &&
+           (strncmp(text, "SLR(1) tables", 13u) == 0)                   &&
+           (d_parsegen_tables_write(t, &kit.arena, &bytes, &size) == 0) &&
+           (d_parsegen_tables_read(bytes, size, t->key, &kit.arena, &back,
+                                   &kit.sink) == 0)                     &&
+           (back->kind == D_PARSEGEN_LR_SLR)                            &&
+           (back->conflicts[0].own == 0u)                               );
+
+    for (uint32_t kind = D_PARSEGEN_LR_LALR;
+         ok && (kind <= D_PARSEGEN_LR_LR0);
+         kind++)
+    {
+        struct dj_parsegen_lr_options other;
+
+        memset(&other, 0, sizeof(other));
+        other.kind = kind;
+        ok         = (d_parsegen_tables_key(t->grammar_hash, &options) !=
+                      d_parsegen_tables_key(t->grammar_hash, &other));
+        options    = other;
+    }
+
+    d_parse_diag_sink_reset(&kit.sink);
+    options.kind   = D_PARSEGEN_LR_LR0 + 1u;
+    ok = ( ok                                                           &&
+           (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) == 0)        &&
+           (d_parsegen_grammar_init_heap(&lowered, 0u, 0u) == 0)        &&
+           (d_tests_general_dangling(&grammar))                         &&
+           (d_parsegen_lower(&grammar, &lowered, NULL, &kit.sink) == 0) &&
+           (d_parsegen_lr_build(&lowered, &options, &kit.arena, NULL,
+                                &back, &kit.sink) == -1)                &&
+           (back == NULL)                                               &&
+           (d_tests_general_has(&kit, D_PARSEGEN_DIAG_DOMAIN_FAMILY,
+                                D_PARSEGEN_DIAG_FAMILY_BAD_OPTION))     );
+
+    d_parsegen_grammar_release(&grammar);
+    d_parsegen_grammar_release(&lowered);
+    d_tests_general_kit_close(&kit);
+
+    return ok;
+}
+
+
+/*
+d_tests_general_wide_grammar
+  Builds `s = x stop ; x = t000 | ... | t299`, its rules and alternatives in
+the order given or reversed.
+*/
+static
+bool d_tests_general_wide_grammar(
+    struct dj_parsegen_grammar* _grammar,
+    bool                        _reversed
+)
+{
+    int32_t alternatives[D_INTERNAL_TESTS_GENERAL_WIDE];
+    int32_t parts[2];
+    char    name[8];
+
+    for (uint32_t at = 0u; at < D_INTERNAL_TESTS_GENERAL_WIDE; at++)
+    {
+        const uint32_t n = _reversed ? D_INTERNAL_TESTS_GENERAL_WIDE - 1u - at
+                                     : at;
+
+        name[0]          = 't';
+        name[1]          = (char)('0' + (n / 100u));
+        name[2]          = (char)('0' + ((n / 10u) % 10u));
+        name[3]          = (char)('0' + (n % 10u));
+        name[4]          = '\0';
+        alternatives[at] = d_parsegen_token_named(_grammar, name);
+    }
+
+    parts[0] = d_parsegen_ref(_grammar, "x");
+    parts[1] = d_parsegen_token_named(_grammar, "stop");
+
+    const int32_t s = d_parsegen_sequence(_grammar, parts, 2u);
+    const int32_t x = d_parsegen_unordered(_grammar, alternatives,
+                                           D_INTERNAL_TESTS_GENERAL_WIDE);
+
+    if (_reversed)
+    {
+        return ( (d_parsegen_rule_add(_grammar, "x", x, 0u) == 0)       &&
+                 (d_parsegen_rule_add(_grammar, "s", s, 0u) == 0)       &&
+                 (d_parsegen_grammar_set_start(_grammar, "s") == 0)     &&
+                 (d_parsegen_grammar_resolve(_grammar, NULL) == 0)      );
+    }
+
+    return ( (d_parsegen_rule_add(_grammar, "s", s, 0u) == 0)           &&
+             (d_parsegen_rule_add(_grammar, "x", x, 0u) == 0)           &&
+             (d_parsegen_grammar_resolve(_grammar, NULL) == 0)          );
+}
+
+
+/*
+d_tests_general_wide_sets
+  The wide grammar's sets, checked by hand: FIRST(s) is the 300 terminals of
+the choice, FOLLOW(x) is stop alone, FOLLOW(s) the end alone.
+*/
+static
+bool d_tests_general_wide_sets(
+    struct dj_tests_general_kit*      _kit,
+    const struct dj_parsegen_grammar* _grammar
+)
+{
+    struct dj_parsegen_rule_sets sets;
+    const int32_t stop = d_parsegen_terminal_find(_grammar, "stop");
+
+    if ( (stop < 0)                                                     ||
+         (d_parsegen_rule_sets_compute(_grammar, NULL, 0u, &_kit->arena,
+                                       &sets, &_kit->sink) != 0)        )
+    {
+        return false;
+    }
+
+    const struct dj_parsegen_termset* const first =
+        d_parsegen_rule_first(&sets, 0u);
+    const uint32_t only_stop[1] = { (uint32_t)stop };
+    const uint32_t only_end[1]  = { sets.end };
+    bool           ok           = ( (sets.width > 256u)                    &&
+                                    (d_parsegen_termset_count(first) ==
+                                     D_INTERNAL_TESTS_GENERAL_WIDE)        &&
+                                    (!d_parsegen_termset_test(
+                                         first, (uint32_t)stop))           );
+
+    for (uint32_t at = 0u; ok && (at < _grammar->terminal_count); at++)
+    {
+        ok = ( (at == (uint32_t)stop) ||
+               (d_parsegen_termset_test(first, at)) );
+    }
+
+    return ( ok                                                         &&
+             (d_tests_general_set_is(d_parsegen_rule_follow(&sets, 1u),
+                                     only_stop, 1u))                    &&
+             (d_tests_general_set_is(d_parsegen_rule_follow(&sets, 0u),
+                                     only_end, 1u))                     );
+}
+
+
+/*
+d_tests_general_wide
+  A grammar of more than 256 terminals, end to end.
+  Tests the following:
+  - 301 token terminals build, and its sets agree with a hand check
+  - its tables parse a sentence ending in the 300th terminal
+  - a failure at the start expects all 300 terminals of the choice
+  - the same rules in the other order, with the alternatives reversed, give
+    the same hash and the same tables, byte for byte
+*/
+static
+bool d_tests_general_wide(void)
+{
+    static const char* const last[2]  = { "t299", "stop" };
+    static const char* const early[1] = { "stop" };
+    struct dj_tests_general_kit      kit;
+    struct dj_parsegen_grammar       grammar[2];
+    struct dj_parsegen_grammar       lowered[2];
+    const struct dj_parsegen_tables* t[2]     = { NULL, NULL };
+    const void*                      bytes[2] = { NULL, NULL };
+    size_t                           size[2]  = { 0u, 0u };
+    struct dj_parsegen_edge          edges[2];
+    struct dj_parsegen_lattice       lattice;
+    struct dj_parsegen_forest        forest;
+    bool                             ok = true;
+
+    if (!d_tests_general_kit_open(&kit))
+    {
+        return false;
+    }
+
+    for (uint32_t at = 0u; ok && (at < 2u); at++)
+    {
+        ok = ( (d_parsegen_grammar_init_heap(&grammar[at], 0u, 0u) == 0) &&
+               (d_parsegen_grammar_init_heap(&lowered[at], 0u, 0u) == 0) &&
+               (d_tests_general_wide_grammar(&grammar[at], at == 1u))    &&
+               (d_tests_general_build(&kit, &grammar[at], &lowered[at],
+                                      D_PARSEGEN_LR_IELR, 0u,
+                                      &t[at]) == 0)                      &&
+               (d_parsegen_tables_write(t[at], &kit.arena, &bytes[at],
+                                        &size[at]) == 0)                 );
+    }
+
+    ok = ( ok                                                           &&
+           (grammar[0].terminal_count == D_INTERNAL_TESTS_GENERAL_WIDE + 1u) &&
+           (d_tests_general_wide_sets(&kit, &grammar[0]))               &&
+           (d_parsegen_grammar_hash(&grammar[0]) ==
+            d_parsegen_grammar_hash(&grammar[1]))                       &&
+           (size[0] == size[1])                                         &&
+           (memcmp(bytes[0], bytes[1], size[0]) == 0)                   &&
+           (d_tests_general_sentence(&kit, t[0], last, 2u, edges,
+                                     &lattice, &forest))                &&
+           (forest.status == (uint32_t)D_PARSEGEN_PARSE_OK)             &&
+           (d_tests_general_sentence(&kit, t[0], early, 1u, edges,
+                                     &lattice, &forest))                &&
+           (forest.status == (uint32_t)D_PARSEGEN_PARSE_FAILED)         &&
+           (forest.furthest == 0u)                                      &&
+           (d_parsegen_termset_count(&forest.expected) ==
+            D_INTERNAL_TESTS_GENERAL_WIDE)                              );
+
+    for (uint32_t at = 0u; at < 2u; at++)
+    {
+        d_parsegen_grammar_release(&grammar[at]);
+        d_parsegen_grammar_release(&lowered[at]);
+    }
+
+    d_tests_general_kit_close(&kit);
+
+    return ok;
+}
+
+
+/*
+d_tests_general_pack_core
+  The core source of the packs section: `core:sentence = core:cmd`, the
+start; `core:cmd = go`, open; and `core:num = n`, sealed.
+*/
+static
+bool d_tests_general_pack_core(
+    struct dj_parsegen_grammar* _grammar,
+    struct dj_parse_diag_sink*  _diag
+)
+{
+    return ( (d_parsegen_grammar_source(_grammar, "core", 0) > 0)       &&
+             (d_parsegen_rule_define(_grammar, "core:sentence",
+                                     d_parsegen_ref(_grammar, "core:cmd"),
+                                     0u, _diag) == 0)                   &&
+             (d_parsegen_rule_define(_grammar, "core:cmd",
+                                     d_parsegen_token_named(_grammar,
+                                                            "go"),
+                                     (uint16_t)D_PARSEGEN_RULE_OPEN,
+                                     _diag) == 0)                       &&
+             (d_parsegen_rule_define(_grammar, "core:num",
+                                     d_parsegen_token_named(_grammar, "n"),
+                                     (uint16_t)D_PARSEGEN_RULE_SEALED,
+                                     _diag) == 0)                       );
+}
+
+
+/*
+d_tests_general_pack_extra
+  The pack of the packs section, at a priority: `core:cmd =/ pack:word`, with
+`pack:word = go`, which reads `go` a second way, and that conflict declared.
+*/
+static
+bool d_tests_general_pack_extra(
+    struct dj_parsegen_grammar* _grammar,
+    int32_t                     _priority,
+    struct dj_parse_diag_sink*  _diag
+)
+{
+    return ( (d_parsegen_grammar_source(_grammar, "pack", _priority) > 0) &&
+             (d_parsegen_rule_extend(_grammar, "core:cmd",
+                                     d_parsegen_ref(_grammar, "pack:word"),
+                                     _diag) == 0)                         &&
+             (d_parsegen_rule_define(_grammar, "pack:word",
+                                     d_parsegen_token_named(_grammar,
+                                                            "go"),
+                                     0u, _diag) == 0)                     &&
+             (d_parsegen_grammar_expect(_grammar, "core:cmd = `go`",
+                                        "pack:word = `go`",
+                                        "$end") == 0)                     );
+}
+
+
+/*
+d_tests_general_pack_reading
+  Builds the packs section's grammar, the pack read first or last, and
+reports which source's production the best reading of `go` takes, and the
+grammar's hash. False on any failure.
+*/
+static
+bool d_tests_general_pack_reading(
+    struct dj_tests_general_kit* _kit,
+    bool                         _pack_first,
+    int32_t                      _priority,
+    const char**                 _winner,
+    uint64_t*                    _hash
+)
+{
+    static const char* const words[1] = { "go" };
+    struct dj_parsegen_grammar       grammar;
+    struct dj_parsegen_grammar       lowered;
+    const struct dj_parsegen_tables* t = NULL;
+    struct dj_parsegen_edge          edges[1];
+    struct dj_parsegen_lattice       lattice;
+    struct dj_parsegen_forest        forest;
+    struct dj_parsegen_kbest         kbest;
+    bool                             ok;
+
+    ok = ( (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) == 0)        &&
+           (d_parsegen_grammar_init_heap(&lowered, 0u, 0u) == 0)        &&
+           ( (!_pack_first) ||
+             (d_tests_general_pack_extra(&grammar, _priority,
+                                         &_kit->sink)) )                &&
+           (d_tests_general_pack_core(&grammar, &_kit->sink))           &&
+           ( (_pack_first) ||
+             (d_tests_general_pack_extra(&grammar, _priority,
+                                         &_kit->sink)) )                &&
+           (d_parsegen_grammar_compose_check(&grammar, &_kit->sink) == 0) &&
+           (d_parsegen_grammar_set_start(&grammar, "core:sentence") == 0) &&
+           (d_parsegen_grammar_resolve(&grammar, &_kit->sink) == 0)     &&
+           (d_tests_general_build(_kit, &grammar, &lowered,
+                                  D_PARSEGEN_LR_IELR, 0u, &t) == 0)     &&
+           (t->conflict_count == 1u) && (t->undeclared_count == 0u)     &&
+           (d_tests_general_sentence(_kit, t, words, 1u, edges, &lattice,
+                                     &forest))                          &&
+           (forest.status == (uint32_t)D_PARSEGEN_PARSE_OK)             &&
+           (d_parsegen_kbest_init(&kbest, &forest, &_kit->arena) == 0)  );
+
+    *_hash = d_parsegen_grammar_hash(&grammar);
+
+    // the node of core:cmd, read two ways: the best family's source
+    for (uint32_t node = 0u; ok && (node < forest.node_count); node++)
+    {
+        if ( (forest.nodes[node].family_count == 2u)                    &&
+             (strcmp(d_parsegen_tables_symbol_name(
+                         t, forest.nodes[node].symbol),
+                     "core:cmd") == 0)                                  )
+        {
+            ok = (d_parsegen_kbest_get(&kbest, node, 0u, NULL) == 1);
+
+            const uint32_t family = d_parsegen_kbest_family(&kbest, node,
+                                                            0u);
+
+            *_winner = ok ? t->names + t->production_source[
+                                forest.families[family].production]
+                          : "";
+        }
+    }
+
+    d_parsegen_grammar_release(&grammar);
+    d_parsegen_grammar_release(&lowered);
+
+    return ok;
+}
+
+
+/*
+d_tests_general_packs
+  Sources composed as a core and a pack are: names with namespaces, open and
+sealed rules, the pack's own declared conflict, and ties broken by declared
+priority, never by the order sources were read.
+  Tests the following:
+  - names like core:cmd and pack:word build, lower, and name the tables'
+    symbols
+  - a pack extends the core's open rule, and the conflict it brings is its
+    declaration's, so generation succeeds
+  - a pack may not extend the core's sealed rule
+  - the best of two readings of equal cost is the higher priority source's:
+    the pack's at 5, the core's at -5, whichever was read first
+  - the hash is the same whichever source was read first
+*/
+static
+bool d_tests_general_packs(void)
+{
+    struct dj_tests_general_kit kit;
+    struct dj_parsegen_grammar  grammar;
+    const char*                 winner[4] = { "", "", "", "" };
+    uint64_t                    hash[4]   = { 0u, 0u, 0u, 0u };
+    bool                        ok        = true;
+
+    if (!d_tests_general_kit_open(&kit))
+    {
+        return false;
+    }
+
+    for (uint32_t at = 0u; ok && (at < 4u); at++)
+    {
+        ok = d_tests_general_pack_reading(&kit, (at % 2u) == 1u,
+                                          (at < 2u) ? 5 : -5,
+                                          &winner[at], &hash[at]);
+    }
+
+    ok = ( ok                                                           &&
+           (strcmp(winner[0], "pack") == 0)                             &&
+           (strcmp(winner[1], "pack") == 0)                             &&
+           (strcmp(winner[2], "core") == 0)                             &&
+           (strcmp(winner[3], "core") == 0)                             &&
+           (hash[0] == hash[1]) && (hash[2] == hash[3])                 );
+
+    d_parse_diag_sink_reset(&kit.sink);
+    ok = ( ok                                                           &&
+           (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) == 0)        &&
+           (d_tests_general_pack_core(&grammar, &kit.sink))             &&
+           (d_parsegen_grammar_source(&grammar, "pack", 0) > 0)         &&
+           (d_parsegen_rule_extend(&grammar, "core:num",
+                                   d_parsegen_token_named(&grammar, "m"),
+                                   &kit.sink) != 0)                     &&
+           (d_tests_general_has(&kit, D_PARSEGEN_DIAG_DOMAIN_GRAMMAR,
+                                D_PARSEGEN_DIAG_GRAMMAR_SEALED))        );
+
+    d_parsegen_grammar_release(&grammar);
+    d_tests_general_kit_close(&kit);
+
+    return ok;
+}
+
+
+/*
+d_tests_general_abnf_read
+  What the frontend reads, and what it sets.
+  Tests the following:
+  - every construct: =/, alternation, concatenation, bounded and optional
+    repetition, groups, strings either way, values, ranges, dotted values,
+    comments and continuation lines
+  - rule names without regard to case; the core rules predefined
+  - alternation unordered: ABC is both of Name's alternatives
+  - the capabilities the spec uses are set on the grammar
+  - a prose value is refused where it is written
+*/
+static
+bool d_tests_general_abnf_read(void)
+{
+    static const char* const text =
+        "Greeting = %s\"Hi\" SP Name [ \"!\" ]   ; a comment\n"
+        "Name     = 1*8ALPHA\n"
+        "         / %x41.42.43\n"
+        "greeting =/ \"hey\" *2( %x30-39 ) %xE9\n"
+        "\n"
+        "; a line with a comment alone\n";
+    static const char* const prose = "a = <anything at all>\n";
+    struct dj_tests_general_kit  kit;
+    struct dj_tests_general_spec spec;
+    struct dj_parsegen_grammar   refused;
+    bool                         ok = false;
+
+    if ( (!d_tests_general_kit_open(&kit))                         ||
+         (d_parsegen_grammar_init_heap(&refused, 0u, 0u) != 0)     )
+    {
+        return false;
+    }
+
+    if (d_tests_general_spec_open(&kit, &spec, text, NULL, 0u, NULL, 0u))
+    {
+        const uint64_t features = (uint64_t)spec.grammar.features;
+        const uint64_t wanted   = (uint64_t)(D_PARSEGEN_UNORDERED_CHOICE |
+                                             D_PARSEGEN_BOUNDED_REPEAT   |
+                                             D_PARSEGEN_CASE_INSENSITIVE |
+                                             D_PARSEGEN_LITERAL_STRING   |
+                                             D_PARSEGEN_CHARACTER_CLASS  |
+                                             D_PARSEGEN_UNICODE);
+
+        ok = ( ((features & wanted) == wanted)                            &&
+               (d_parsegen_rule_index(&spec.grammar, "greeting") == 0)   &&
+               (d_parsegen_rule_index(&spec.grammar, "alpha") >= 0)      &&
+               (d_tests_general_parses(&kit, &spec, "Hi Bob!") == 1u)     &&
+               (d_tests_general_parses(&kit, &spec, "hi Bob") == 0u)      &&
+               (d_tests_general_parses(&kit, &spec, "Hi ABC") == 2u)      &&
+               (d_tests_general_parses(&kit, &spec, "HEY12\xc3\xa9") == 1u) &&
+               (d_tests_general_parses(&kit, &spec, "hey123\xc3\xa9") == 0u) );
+    }
+
+    ok = ( ok                                                             &&
+           (d_parsegen_abnf_read(&refused, prose, strlen(prose), "p", NULL,
+                                 &kit.sink) != 0)                         &&
+           (d_tests_general_has(&kit, D_PARSEGEN_DIAG_DOMAIN_FRONTEND,
+                                D_PARSEGEN_DIAG_ABNF_PROSE))              );
+
+    d_parsegen_grammar_release(&refused);
+    d_tests_general_spec_close(&spec);
+    d_tests_general_kit_close(&kit);
+
+    return ok;
+}
+
+
+#ifdef __cplusplus
+
+/*
+d_tests_general_decode
+  Table 3-7 of the Unicode Standard, for the C++ run alone: source_reader.h
+declares d_source_utf8_decode without C linkage, so a C++ unit cannot link
+to the C library's. The C run holds the reader to the decoder itself.
+*/
+static
+size_t d_tests_general_decode(
+    const char* _text,
+    size_t      _length,
+    uint32_t*   _code_point
+)
+{
+    const unsigned char* const bytes = (const unsigned char*)_text;
+    const unsigned char        lead  = bytes[0];
+    size_t                     need  = 0u;
+    unsigned char              low   = 0x80u;
+    unsigned char              high  = 0xBFu;
+    uint32_t                   value = 0u;
+
+    if (lead < 0x80u)
+    {
+        *_code_point = lead;
+
+        return 1u;
+    }
+
+    if ( (lead >= 0xC2u) && (lead <= 0xDFu) )
+    {
+        need  = 2u;
+        value = lead & 0x1Fu;
+    }
+    else if ( (lead >= 0xE0u) && (lead <= 0xEFu) )
+    {
+        need  = 3u;
+        value = lead & 0x0Fu;
+        low   = (lead == 0xE0u) ? 0xA0u : 0x80u;
+        high  = (lead == 0xEDu) ? 0x9Fu : 0xBFu;
+    }
+    else if ( (lead >= 0xF0u) && (lead <= 0xF4u) )
+    {
+        need  = 4u;
+        value = lead & 0x07u;
+        low   = (lead == 0xF0u) ? 0x90u : 0x80u;
+        high  = (lead == 0xF4u) ? 0x8Fu : 0xBFu;
+    }
+
+    if ( (need == 0u) || (_length < need)              ||
+         (bytes[1] < low) || (bytes[1] > high)         )
+    {
+        return 0u;
+    }
+
+    for (size_t at = 1u; at < need; at++)
+    {
+        if ( (bytes[at] < 0x80u) || (bytes[at] > 0xBFu) )
+        {
+            return 0u;
+        }
+
+        value = (value << 6) | (uint32_t)(bytes[at] & 0x3Fu);
+    }
+
+    *_code_point = value;
+
+    return need;
+}
+
+#else
+
+/*
+d_tests_general_decode
+  parse's UTF-8 decoder, the reference compiled UTF-8 is checked against.
+*/
+static
+size_t d_tests_general_decode(
+    const char* _text,
+    size_t      _length,
+    uint32_t*   _code_point
+)
+{
+    return d_source_utf8_decode(_text, _length, _code_point);
+}
+
+#endif  // __cplusplus
+
+
+/*
+d_tests_general_utf8_one
+  Whether a reader of the non-ASCII scalar values matches a byte sequence
+exactly when the reference decoder reads it as one such value.
+*/
+static
+bool d_tests_general_utf8_one(
+    const struct dj_tests_general_spec* _spec,
+    struct dj_arena*                    _scratch,
+    const unsigned char*                _bytes,
+    size_t                              _length
+)
+{
+    struct dj_parsegen_forest forest;
+    uint32_t                  code_point = 0u;
+    const size_t              width      = d_tests_general_decode(
+                                               (const char*)_bytes, _length,
+                                               &code_point);
+    const bool                want       = (width == _length)          &&
+                                           (code_point >= 0x80u);
+    bool                      got        = false;
+
+    if (d_parsegen_parse_bytes(_spec->reader.tables, _bytes, _length, NULL,
+                               _scratch, &forest, NULL) == 0)
+    {
+        got = (d_parsegen_forest_recognized(&forest) != 0);
+    }
+
+    d_arena_reset(_scratch);
+
+    return (want == got);
+}
+
+
+/*
+d_tests_general_utf8
+  Code point ranges compiled to well-formed UTF-8, and nothing else.
+  Tests the following:
+  - every two-byte sequence matches exactly when it is a scalar value's
+  - every three-byte sequence led by E0, ED or EF, where overlong forms and
+    surrogates lie, the same
+  - four-byte sequences across F0 to F4 and past, the same
+  - every code point at an edge of a range or an encoded length
+*/
+static
+bool d_tests_general_utf8(void)
+{
+    static const unsigned char leads[3] = { 0xE0u, 0xEDu, 0xEFu };
+    struct dj_tests_general_kit  kit;
+    struct dj_tests_general_spec spec;
+    struct dj_arena              scratch;
+    const struct dj_arena_config config = d_arena_config_default();
+    unsigned char                bytes[4];
+    bool                         ok = false;
+
+    if ( (!d_tests_general_kit_open(&kit))                         ||
+         (d_arena_init(&scratch, &config) != D_MEM_OK)             )
+    {
+        return false;
+    }
+
+    ok = d_tests_general_spec_open(&kit, &spec,
+                                   "s = %x80-D7FF / %xE000-10FFFF\n", NULL,
+                                   0u, NULL, 0u);
+
+    for (uint32_t pair = 0u; ok && (pair < 0x10000u); pair++)
+    {
+        bytes[0] = (unsigned char)(pair >> 8);
+        bytes[1] = (unsigned char)pair;
+        ok       = d_tests_general_utf8_one(&spec, &scratch, bytes, 2u);
+    }
+
+    for (uint32_t at = 0u; ok && (at < 3u * 0x10000u); at++)
+    {
+        bytes[0] = leads[at >> 16];
+        bytes[1] = (unsigned char)(at >> 8);
+        bytes[2] = (unsigned char)at;
+        ok       = d_tests_general_utf8_one(&spec, &scratch, bytes, 3u);
+    }
+
+    // four bytes: every lead from F0 to F7 against every second byte, and
+    // continuation bytes at their edges
+    for (uint32_t at = 0u; ok && (at < 8u * 256u * 4u); at++)
+    {
+        static const unsigned char tails[4] = { 0x7Fu, 0x80u, 0xBFu, 0xC0u };
+
+        bytes[0] = (unsigned char)(0xF0u + (at >> 10));
+        bytes[1] = (unsigned char)(at >> 2);
+        bytes[2] = tails[at & 3u];
+        bytes[3] = 0x80u;
+        ok       = d_tests_general_utf8_one(&spec, &scratch, bytes, 4u);
+    }
+
+    // the edges, each encoded: the ASCII one must not match
+    for (uint32_t at = 0u; ok && (at < 9u); at++)
+    {
+        static const uint32_t edges[9] =
+        {
+            0x7Fu, 0x80u, 0x7FFu, 0x800u, 0xD7FFu, 0xE000u, 0xFFFFu,
+            0x10000u, 0x10FFFFu
+        };
+        const uint32_t length = d_parsegen_utf8_encode(edges[at], bytes);
+
+        ok = (length > 0u)                                              &&
+             (d_tests_general_utf8_one(&spec, &scratch, bytes, length));
+    }
+
+    d_arena_release(&scratch);
+    d_tests_general_spec_close(&spec);
+    d_tests_general_kit_close(&kit);
+
+    return ok;
+}
+
+
+/*
+d_tests_general_abnf_checks
+  A spec's checks.
+  Tests the following:
+  - a rule named and never defined is an error, where it is named
+  - a rule the first does not reach is a warning
+  - a rule that reaches itself before reading anything is reported
+  - a rule that derives itself outright is a warning
+  - a rule two specs define differently is an error
+*/
+static
+bool d_tests_general_abnf_checks(void)
+{
+    static const char* const missing = "a = b \"x\"\n";
+    static const char* const loose   = "a = \"x\" / a \"y\"\nc = \"z\"\n"
+                                       "d = e / \"w\"\ne = d\n";
+    static const char* const left    = "a = \"q\"\n";
+    struct dj_tests_general_kit kit;
+    struct dj_parsegen_grammar  first;
+    struct dj_parsegen_grammar  second;
+    bool                        ok = false;
+
+    if ( (!d_tests_general_kit_open(&kit))                         ||
+         (d_parsegen_grammar_init_heap(&first, 0u, 0u) != 0)       ||
+         (d_parsegen_grammar_init_heap(&second, 0u, 0u) != 0)      )
+    {
+        return false;
+    }
+
+    ok = ( (d_parsegen_abnf_read(&first, missing, strlen(missing), "m",
+                                 NULL, &kit.sink) == 0)                  &&
+           (d_parsegen_abnf_finish(&first, NULL, &kit.arena,
+                                   &kit.sink) != 0)                      &&
+           (d_tests_general_has(&kit, D_PARSEGEN_DIAG_DOMAIN_FRONTEND,
+                                D_PARSEGEN_DIAG_ABNF_UNDEFINED))         &&
+           (kit.items[kit.sink.count - 1u].span.offset == 4u)            );
+
+    d_parse_diag_sink_reset(&kit.sink);
+    ok = ( ok                                                            &&
+           (d_parsegen_abnf_read(&second, loose, strlen(loose), "l", NULL,
+                                 &kit.sink) == 0)                        &&
+           (d_parsegen_abnf_finish(&second, NULL, &kit.arena,
+                                   &kit.sink) == 0)                      &&
+           (d_tests_general_has(&kit, D_PARSEGEN_DIAG_DOMAIN_ANALYSIS,
+                                D_PARSEGEN_DIAG_ANALYSIS_UNREACHABLE))   &&
+           (d_tests_general_has(&kit, D_PARSEGEN_DIAG_DOMAIN_ANALYSIS,
+                                D_PARSEGEN_DIAG_ANALYSIS_LEFT_RECURSIVE)) &&
+           (d_tests_general_has(&kit, D_PARSEGEN_DIAG_DOMAIN_FRONTEND,
+                                D_PARSEGEN_DIAG_ABNF_CYCLE))             &&
+           (d_parsegen_abnf_read(&second, left, strlen(left), "r", NULL,
+                                 &kit.sink) != 0)                        &&
+           (d_tests_general_has(&kit, D_PARSEGEN_DIAG_DOMAIN_GRAMMAR,
+                                D_PARSEGEN_DIAG_GRAMMAR_REDEFINED))      );
+
+    d_parsegen_grammar_release(&first);
+    d_parsegen_grammar_release(&second);
+    d_tests_general_kit_close(&kit);
+
+    return ok;
+}
+
+
+// URI
+//   constant: RFC 3986's grammar, the part a URI with an authority needs.
+static const char* const URI =
+    "URI          = scheme \":\" hier-part [ \"?\" query ] [ \"#\" fragment ]\n"
+    "hier-part    = \"//\" authority path-abempty / path-rootless\n"
+    "scheme       = ALPHA *( ALPHA / DIGIT / \"+\" / \"-\" / \".\" )\n"
+    "authority    = [ userinfo \"@\" ] host [ \":\" port ]\n"
+    "userinfo     = *( unreserved / pct-encoded / sub-delims / \":\" )\n"
+    "host         = IPv4address / reg-name\n"
+    "port         = *DIGIT\n"
+    "IPv4address  = dec-octet \".\" dec-octet \".\" dec-octet \".\" dec-octet\n"
+    "dec-octet    = DIGIT / %x31-39 DIGIT / \"1\" 2DIGIT\n"
+    "             / \"2\" %x30-34 DIGIT / \"25\" %x30-35\n"
+    "reg-name     = *( unreserved / pct-encoded / sub-delims )\n"
+    "path-abempty = *( \"/\" segment )\n"
+    "path-rootless = segment-nz *( \"/\" segment )\n"
+    "segment      = *pchar\n"
+    "segment-nz   = 1*pchar\n"
+    "pchar        = unreserved / pct-encoded / sub-delims / \":\" / \"@\"\n"
+    "query        = *( pchar / \"/\" / \"?\" )\n"
+    "fragment     = *( pchar / \"/\" / \"?\" )\n"
+    "pct-encoded  = \"%\" HEXDIG HEXDIG\n"
+    "unreserved   = ALPHA / DIGIT / \"-\" / \".\" / \"_\" / \"~\"\n"
+    "sub-delims   = \"!\" / \"$\" / \"&\" / \"'\" / \"(\" / \")\"\n"
+    "             / \"*\" / \"+\" / \",\" / \";\" / \"=\"\n";
+
+
+/*
+d_tests_general_match
+  Whether a reading has a match of a rule over a span.
+*/
+static
+bool d_tests_general_match(
+    const struct dj_tests_general_spec*   _spec,
+    const struct dj_parsegen_abnf_result* _result,
+    const char*                           _rule,
+    uint32_t                              _start,
+    uint32_t                              _end
+)
+{
+    for (uint32_t at = 0u; at < _result->match_count; at++)
+    {
+        const struct dj_parsegen_abnf_match* const match =
+            &_result->matches[at];
+
+        if ( (strcmp(d_parsegen_abnf_match_name(&_spec->reader, match),
+                     _rule) == 0)                                       &&
+             (match->start == _start) && (match->end == _end)          )
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+
+/*
+d_tests_general_abnf_reader
+  A real spec run over bytes, and what its readings give.
+  Tests the following:
+  - a URI read, every part of it a match over its span
+  - only the rules asked for are reported, under the root
+  - an IPv4 address is also a registered name, so a reading refuses it,
+    over the host's span, unless asked for the best derivation
+  - a URI with a bad escape fails at the escape, expecting a hex digit
+*/
+static
+bool d_tests_general_abnf_reader(void)
+{
+    static const char* const rules[6] =
+    {
+        "URI", "scheme", "host", "port", "path-abempty", "query"
+    };
+    static const char* const uri = "http://user@example.com:8080/a/b?x=1";
+    struct dj_tests_general_kit    kit;
+    struct dj_tests_general_spec   spec;
+    struct dj_parsegen_abnf_result result;
+    bool                           ok = false;
+
+    if (!d_tests_general_kit_open(&kit))
+    {
+        return false;
+    }
+
+    if ( (d_tests_general_spec_open(&kit, &spec, URI, NULL, 0u, rules,
+                                    6u))                                &&
+         (d_tests_general_read(&kit, &spec, uri, 0u, &result))         )
+    {
+        ok = ( (result.status == (uint32_t)D_PARSEGEN_ABNF_MATCHED)      &&
+               (result.match_count == 6u)                                &&
+               (result.matches[0].parent == D_PARSEGEN_LR_NONE)          &&
+               (result.matches[1].parent == 0u)                          &&
+               (d_tests_general_match(&spec, &result, "uri", 0u, 36u))   &&
+               (d_tests_general_match(&spec, &result, "scheme", 0u, 4u)) &&
+               (d_tests_general_match(&spec, &result, "host", 12u, 23u)) &&
+               (d_tests_general_match(&spec, &result, "port", 24u, 28u)) &&
+               (d_tests_general_match(&spec, &result, "path-abempty", 28u,
+                                      32u))                              &&
+               (d_tests_general_match(&spec, &result, "query", 33u,
+                                      36u))                              );
+
+        ok = ( ok                                                        &&
+               (d_tests_general_read(&kit, &spec, "http://1.2.3.4/", 0u,
+                                     &result))                           &&
+               (result.status == (uint32_t)D_PARSEGEN_ABNF_AMBIGUOUS)    &&
+               (result.at == 7u) && (result.length == 7u)                &&
+               (d_tests_general_read(&kit, &spec, "http://1.2.3.4/",
+                                     D_PARSEGEN_ABNF_BEST, &result))     &&
+               (result.status == (uint32_t)D_PARSEGEN_ABNF_MATCHED)      &&
+               (d_tests_general_read(&kit, &spec, "http://a/%zz", 0u,
+                                     &result))                           &&
+               (result.status == (uint32_t)D_PARSEGEN_ABNF_NO_MATCH)     &&
+               (result.at == 10u)                                        &&
+               (d_tests_general_expects(&spec, &result,
+                                        "0123456789abcdefABCDEF",
+                                        false))                          );
+    }
+
+    d_tests_general_spec_close(&spec);
+    d_tests_general_kit_close(&kit);
+
+    return ok;
+}
+
+
+/*
+d_tests_general_abnf_conflicts
+  Ambiguity found when a spec is written.
+  Tests the following:
+  - an ambiguous spec reports its conflicts, with counterexamples
+  - a spec read one way reports none
+*/
+static
+bool d_tests_general_abnf_conflicts(void)
+{
+    static const char* const ambiguous = "e = e \"+\" e / \"n\"\n";
+    static const char* const single    = "e = e \"+\" t / t\nt = \"n\"\n";
+    struct dj_tests_general_kit kit;
+    struct dj_parsegen_grammar  first;
+    struct dj_parsegen_grammar  second;
+    struct dj_parsegen_grammar  scratch;
+    bool                        ok = false;
+
+    if ( (!d_tests_general_kit_open(&kit))                         ||
+         (d_parsegen_grammar_init_heap(&first, 0u, 0u) != 0)       ||
+         (d_parsegen_grammar_init_heap(&second, 0u, 0u) != 0)      ||
+         (d_parsegen_grammar_init_heap(&scratch, 0u, 0u) != 0)     )
+    {
+        return false;
+    }
+
+    ok = ( (d_parsegen_abnf_read(&first, ambiguous, strlen(ambiguous), "a",
+                                 NULL, &kit.sink) == 0)                  &&
+           (d_parsegen_abnf_finish(&first, NULL, &kit.arena,
+                                   &kit.sink) == 0)                      &&
+           (d_parsegen_abnf_conflicts(&first, &scratch, NULL, 0u,
+                                      &kit.arena, &kit.sink) > 0)        &&
+           (d_tests_general_has(&kit, D_PARSEGEN_DIAG_DOMAIN_FAMILY,
+                                D_PARSEGEN_DIAG_FAMILY_CONFLICT))        &&
+           (d_parsegen_abnf_read(&second, single, strlen(single), "s",
+                                 NULL, &kit.sink) == 0)                  &&
+           (d_parsegen_abnf_finish(&second, NULL, &kit.arena,
+                                   &kit.sink) == 0)                      &&
+           (d_parsegen_abnf_conflicts(&second, &scratch, NULL, 0u,
+                                      &kit.arena, &kit.sink) == 0)       );
+
+    d_parsegen_grammar_release(&first);
+    d_parsegen_grammar_release(&second);
+    d_parsegen_grammar_release(&scratch);
+    d_tests_general_kit_close(&kit);
+
+    return ok;
+}
+
+#else
+
+
+/*
+d_tests_general_nothing
+  Stands in for the suite in a build without a heap, whose grammars cannot
+grow: it holds, and runs nothing.
+*/
+static
+bool d_tests_general_nothing(void)
+{
+    return true;
+}
+
+#endif  // D_INTERNAL_PARSEGEN_GRAMMAR_HEAP
+
+
+// d_tests_parsegen_general
+//   constant: the suite - each item's sections, in the order the items are
+// numbered.
+const struct dj_tests_section d_tests_parsegen_general[] =
+{
+#if (D_INTERNAL_PARSEGEN_GRAMMAR_HEAP == 1)
+    { "parsegen_general_tokens",         d_tests_general_tokens         },
+    { "parsegen_general_termset",        d_tests_general_termset        },
+    { "parsegen_general_stages",         d_tests_general_stages         },
+    { "parsegen_general_lower",          d_tests_general_lower          },
+    { "parsegen_general_compose",        d_tests_general_compose        },
+    { "parsegen_general_packs",          d_tests_general_packs          },
+    { "parsegen_general_lr_ielr",        d_tests_general_lr_ielr        },
+    { "parsegen_general_lr_conflicts",   d_tests_general_lr_conflicts   },
+    { "parsegen_general_textbook",       d_tests_general_textbook       },
+    { "parsegen_general_lr_kinds",       d_tests_general_lr_kinds       },
+    { "parsegen_general_lr_reports",     d_tests_general_lr_reports     },
+    { "parsegen_general_wide",           d_tests_general_wide           },
+    { "parsegen_general_carried",        d_tests_general_carried        },
+    { "parsegen_general_ambiguity",      d_tests_general_ambiguity      },
+    { "parsegen_general_empty",          d_tests_general_empty          },
+    { "parsegen_general_lattice",        d_tests_general_lattice        },
+    { "parsegen_general_hook",           d_tests_general_hook           },
+    { "parsegen_general_failure",        d_tests_general_failure        },
+    { "parsegen_general_limits",         d_tests_general_limits         },
+    { "parsegen_general_linear",         d_tests_general_linear         },
+    { "parsegen_general_abnf_read",      d_tests_general_abnf_read      },
+    { "parsegen_general_utf8",           d_tests_general_utf8           },
+    { "parsegen_general_abnf_checks",    d_tests_general_abnf_checks    },
+    { "parsegen_general_abnf_reader",    d_tests_general_abnf_reader    },
+    { "parsegen_general_abnf_conflicts", d_tests_general_abnf_conflicts }
+#else
+    { "parsegen_general_nothing",        d_tests_general_nothing        }
+#endif  // D_INTERNAL_PARSEGEN_GRAMMAR_HEAP
+};
+
+// d_tests_parsegen_general_count
+//   constant: how many sections the table above holds in this build.
+const size_t d_tests_parsegen_general_count =
+    sizeof(d_tests_parsegen_general) / sizeof(d_tests_parsegen_general[0]);

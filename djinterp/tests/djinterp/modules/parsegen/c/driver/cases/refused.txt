@@ -1,0 +1,3 @@
+; a group never closed
+s = "x" ( "y" / "z"
+t = "w"

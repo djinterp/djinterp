@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/modules/parsegen/c/analysis.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -206,7 +206,8 @@ enum dj_parsegen_analysis_diag
     D_PARSEGEN_DIAG_ANALYSIS_NOT_SETTLED    = 2,
     D_PARSEGEN_DIAG_ANALYSIS_LEFT_RECURSIVE = 3,
     D_PARSEGEN_DIAG_ANALYSIS_UNPRODUCTIVE   = 4,
-    D_PARSEGEN_DIAG_ANALYSIS_UNREACHABLE    = 5
+    D_PARSEGEN_DIAG_ANALYSIS_UNREACHABLE    = 5,
+    D_PARSEGEN_DIAG_ANALYSIS_NO_MEMORY      = 6
 };
 
 
@@ -219,6 +220,22 @@ D_EXTERN_C_BEGIN
 
 // 2.1    Lifetime
 //------------------------------------------------------------------------------
+/**
+ * @brief Initialises facts over caller-supplied storage.
+ *
+ * @note The scratch arrays are not optional when the grammar has rules: left
+ *       recursion is found by searching the left-call relation, and that search
+ *       needs somewhere to keep its worklist.
+ *
+ * @param[out] _facts          the facts to initialise; ignored if NULL.
+ * @param[in]  _nodes          storage for per-node facts; may be NULL.
+ * @param[in]  _node_capacity  how many nodes _nodes holds.
+ * @param[in]  _rules          storage for per-rule facts; may be NULL.
+ * @param[in]  _rule_capacity  how many rules _rules holds.
+ * @param[in]  _work           scratch, 2 entries per rule; may be NULL.
+ * @param[in]  _mark           scratch, 1 entry per rule; may be NULL.
+ * @param[in]  _stack          scratch, 1 entry per node; may be NULL.
+ */
 void d_parsegen_facts_init(
     struct dj_parsegen_facts*      _facts,
     struct dj_parsegen_node_facts* _nodes,
@@ -230,11 +247,24 @@ void d_parsegen_facts_init(
     int32_t*                       _stack
 );
 #if (D_INTERNAL_PARSEGEN_GRAMMAR_HEAP == 1)
+/**
+ * @brief Initialises facts sized for one grammar, over storage it allocates and
+ *        owns.
+ *
+ * @param[out] _facts    the facts to initialise; ignored if NULL.
+ * @param[in]  _grammar  the grammar the facts will describe; ignored if NULL.
+ * @return 0 on success; -1 on an invalid argument or a refused allocation.
+ */
 D_NODISCARD int d_parsegen_facts_init_heap(
     struct dj_parsegen_facts*         _facts,
     const struct dj_parsegen_grammar* _grammar
 );
 #endif  // D_INTERNAL_PARSEGEN_GRAMMAR_HEAP
+/**
+ * @brief Releases any storage the facts own and leaves them empty.
+ *
+ * @param[in,out] _facts  the facts to release; ignored if NULL.
+ */
 void d_parsegen_facts_release(
     struct dj_parsegen_facts* _facts
 );
@@ -245,6 +275,29 @@ void d_parsegen_facts_release(
 // grammar's capability set - which is why the grammar is not const. A grammar
 // that has not been analysed under-reports what it uses, and a family selected
 // against that under-report would be the wrong family.
+/**
+ * @brief Derives what a grammar means and folds it into what the grammar
+ *        reports.
+ *
+ * @note Left recursion is reported as a NOTE, never an error. Whether it is a
+ *       problem depends on which family will run the grammar, and that is a
+ *       registry query - so analysis sets LEFT_RECURSION and lets selection
+ *       decide. A rule that can never match, by contrast, makes the grammar
+ *       unusable under any family, and is an error.
+ *
+ * @param[in,out] _grammar  the grammar to analyse; its capability set is
+ *                          updated. May be NULL.
+ * @param[in,out] _facts    the facts to fill; must be sized for the grammar.
+ *                          May be NULL.
+ * @param[in,out] _diag     the sink to report through; may be NULL.
+ * @pre    the grammar has been resolved, or references contribute nothing and
+ *         the first sets come back smaller than the truth.
+ * @post   on success D_PARSEGEN_FACTS_COMPLETE is set and the grammar's feature
+ *         set includes everything analysis derived.
+ * @return 0 if the grammar is analysable and usable; -1 on a missing argument,
+ *         facts too small for the grammar, facts that did not settle, or a rule
+ *         that can never match.
+ */
 D_NODISCARD int d_parsegen_analyze(
     struct dj_parsegen_grammar* _grammar,
     struct dj_parsegen_facts*   _facts,
@@ -253,16 +306,13 @@ D_NODISCARD int d_parsegen_analyze(
 
 // 2.3    Access
 //------------------------------------------------------------------------------
-/*
-d_parsegen_node_facts_at
-  What was derived about one expression.
-
-Parameter(s):
-  _facts: the facts to read; may be NULL.
-  _node:  the node index.
-Return:
-  A pointer to the node's facts, or NULL when the index names none.
-*/
+/**
+ * @brief What was derived about one expression.
+ *
+ * @param[in] _facts  the facts to read; may be NULL.
+ * @param[in] _node   the node index.
+ * @return A pointer to the node's facts, or NULL when the index names none.
+ */
 D_INLINE
 const struct dj_parsegen_node_facts* d_parsegen_node_facts_at(
     const struct dj_parsegen_facts* _facts,
@@ -280,16 +330,13 @@ const struct dj_parsegen_node_facts* d_parsegen_node_facts_at(
     return &_facts->nodes[_node];
 }
 
-/*
-d_parsegen_rule_facts_at
-  What was derived about one rule.
-
-Parameter(s):
-  _facts: the facts to read; may be NULL.
-  _rule:  the rule index.
-Return:
-  A pointer to the rule's facts, or NULL when the index names none.
-*/
+/**
+ * @brief What was derived about one rule.
+ *
+ * @param[in] _facts  the facts to read; may be NULL.
+ * @param[in] _rule   the rule index.
+ * @return A pointer to the rule's facts, or NULL when the index names none.
+ */
 D_INLINE
 const struct dj_parsegen_rule_facts* d_parsegen_rule_facts_at(
     const struct dj_parsegen_facts* _facts,
@@ -307,18 +354,14 @@ const struct dj_parsegen_rule_facts* d_parsegen_rule_facts_at(
     return &_facts->rules[_rule];
 }
 
-/*
-d_parsegen_nullable
-  Whether an expression can match the empty input.
-
-Parameter(s):
-  _facts: the facts to read; may be NULL.
-  _node:  the node index.
-Return:
-  A boolean value corresponding to either:
-  - 1, if the expression can match nothing at all, or
-  - 0, if it cannot, or the index names no node.
-*/
+/**
+ * @brief Whether an expression can match the empty input.
+ *
+ * @param[in] _facts  the facts to read; may be NULL.
+ * @param[in] _node   the node index.
+ * @return 1 if the expression can match nothing at all; 0 if it cannot, or the
+ *         index names no node.
+ */
 D_INLINE
 int d_parsegen_nullable(
     const struct dj_parsegen_facts* _facts,
@@ -336,19 +379,17 @@ int d_parsegen_nullable(
     return ((node->flags & D_PARSEGEN_FACT_NULLABLE) != 0u) ? 1 : 0;
 }
 
-/*
-d_parsegen_first
-  The symbols that can begin a match of an expression.
-NOTE:
-  A sound over-approximation: never smaller than the truth, so a test against
-it can rule an alternative OUT but must not be read as ruling one in.
-
-Parameter(s):
-  _facts: the facts to read; may be NULL.
-  _node:  the node index.
-Return:
-  A pointer to the set, or NULL when the index names no node.
-*/
+/**
+ * @brief The symbols that can begin a match of an expression.
+ *
+ * @note A sound over-approximation: never smaller than the truth, so a test
+ *       against it can rule an alternative OUT but must not be read as ruling
+ *       one in.
+ *
+ * @param[in] _facts  the facts to read; may be NULL.
+ * @param[in] _node   the node index.
+ * @return A pointer to the set, or NULL when the index names no node.
+ */
 D_INLINE
 const struct dj_parse_charset* d_parsegen_first(
     const struct dj_parsegen_facts* _facts,
@@ -366,18 +407,13 @@ const struct dj_parse_charset* d_parsegen_first(
     return &node->first;
 }
 
-/*
-d_parsegen_left_recursive
-  Whether a rule can reach itself without consuming anything first.
-
-Parameter(s):
-  _facts: the facts to read; may be NULL.
-  _rule:  the rule index.
-Return:
-  A boolean value corresponding to either:
-  - 1, if the rule is left-recursive, or
-  - 0, otherwise.
-*/
+/**
+ * @brief Whether a rule can reach itself without consuming anything first.
+ *
+ * @param[in] _facts  the facts to read; may be NULL.
+ * @param[in] _rule   the rule index.
+ * @return 1 if the rule is left-recursive; 0 otherwise.
+ */
 D_INLINE
 int d_parsegen_left_recursive(
     const struct dj_parsegen_facts* _facts,
@@ -401,12 +437,43 @@ int d_parsegen_left_recursive(
 // rather than leaving each caller to re-derive them from first sets is what
 // keeps one subtle rule - that a nullable alternative can never be dispatched
 // past - in one place instead of in every optimiser that forgets it.
+/**
+ * @brief Whether the alternatives of a choice can be told apart by one symbol.
+ *
+ * @note This is the precondition for two separate transforms: lowering an
+ *       unordered choice to an ordered one without changing the language, and
+ *       compiling either into a jump table instead of a cascade of attempts.
+ *       Both need the same two things, and the second is the one that gets
+ *       forgotten - a NULLABLE alternative matches whatever comes next, so no
+ *       amount of first-set inspection can dispatch past it.
+ *
+ * @param[in]  _grammar   the grammar holding the node; may be NULL.
+ * @param[in]  _facts     its analysed facts; may be NULL.
+ * @param[in]  _choice    the choice node to test.
+ * @param[out] _conflict  receives an alternative that overlaps an earlier one,
+ *                        or is nullable; optional.
+ * @return 1 if every alternative begins with a distinct symbol set and none is
+ *         nullable; 0 otherwise, including when the node is not a choice.
+ */
 D_NODISCARD int d_parsegen_choice_disjoint(
     const struct dj_parsegen_grammar* _grammar,
     const struct dj_parsegen_facts*   _facts,
     int32_t                           _choice,
     int32_t*                          _conflict
 );
+/**
+ * @brief The symbols any alternative of a choice can begin with.
+ *
+ * @note What a head-fail test compares against: if the next symbol is outside
+ *       this set and the choice is not nullable, the whole choice can be
+ *       skipped without attempting any alternative.
+ *
+ * @param[in]  _grammar  the grammar holding the node; may be NULL.
+ * @param[in]  _facts    its analysed facts; may be NULL.
+ * @param[in]  _choice   the node to summarise.
+ * @param[out] _out      receives the union of the alternatives' first sets.
+ * @return 0 on success; -1 on an invalid argument.
+ */
 D_NODISCARD int d_parsegen_choice_head_set(
     const struct dj_parsegen_grammar* _grammar,
     const struct dj_parsegen_facts*   _facts,

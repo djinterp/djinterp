@@ -7,7 +7,7 @@
 * path:      /src/djinterp/modules/parsegen/c/grammar.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/grammar.h"  // corresponding header
 // std
@@ -36,17 +36,11 @@
 
 /*
 d_parsegen_kind_info
-  Everything this level knows about a node kind.
-NOTE:
-  One table, three readers: the builders take `implies` from it, verification
-takes `arity`, and rendering takes `name` and `precedence`. Adding a node kind
-is adding a row here and a builder beside it - nothing switches on kind.
-
-Parameter(s):
-  _kind: a dj_parsegen_node_kind value.
-Return:
-  A pointer to the descriptor, or NULL for a kind this level does not name -
-including the range reserved for out-of-tree kinds.
+  One table indexed by kind, with three readers: the builders take `implies`
+from it, verification takes `arity`, and rendering takes `name` and
+`precedence`. A new kind needs a row here as well as its builder and its cases
+in rendering and analysis. A kind outside the table, the range kept for
+out-of-tree kinds included, gives NULL.
 */
 const struct dj_parsegen_node_info* d_parsegen_kind_info(
     int _kind
@@ -80,7 +74,11 @@ const struct dj_parsegen_node_info* d_parsegen_kind_info(
         { "not",       D_PARSEGEN_ARITY_ONE,  3u, { 0u, 0u },
           D_PARSEGEN_SYNTACTIC_PREDICATE },
         { "action",    D_PARSEGEN_ARITY_ONE,  4u, { 0u, 0u },
-          D_PARSEGEN_HOST_ACTION }
+          D_PARSEGEN_HOST_ACTION },
+        { "token",     D_PARSEGEN_ARITY_NONE, 4u, { 0u, 0u },
+          D_PARSEGEN_TOKEN_STREAM },
+        { "handle",    D_PARSEGEN_ARITY_ONE,  1u, { 0u, 0u },
+          D_PARSEGEN_FEATURE_NONE }
     };
 
     if ( (_kind < 0) ||
@@ -95,12 +93,8 @@ const struct dj_parsegen_node_info* d_parsegen_kind_info(
 
 /*
 d_parsegen_grammar_init
-  Initialises an empty grammar owning nothing.
-
-Parameter(s):
-  _grammar: the grammar to initialise; ignored if NULL.
-Return:
-  none.
+  Zeroes the grammar and marks the notation and the byte map as absent; the pool
+starts with no storage.
 */
 void d_parsegen_grammar_init(
     struct dj_parsegen_grammar* _grammar
@@ -114,6 +108,7 @@ void d_parsegen_grammar_init(
     memset(_grammar, 0, sizeof(*_grammar));
 
     _grammar->notation = D_PARSE_POOL_NONE;
+    _grammar->bytemap  = D_PARSE_POOL_NONE;
 
     d_parse_pool_init(&_grammar->pool, NULL, 0u, NULL, 0u);
 
@@ -125,15 +120,9 @@ void d_parsegen_grammar_init(
 
 /*
 d_parsegen_grammar_init_heap
-  Initialises a grammar over storage it allocates and owns - nodes, rules, and
-the pool their names and terminals live in - all of which grow on demand.
-
-Parameter(s):
-  _grammar: the grammar to initialise; ignored if NULL.
-  _nodes:   expression nodes to reserve; 0 selects a default.
-  _rules:   rules to reserve; 0 selects a default.
-Return:
-  0 on success; -1 if _grammar is NULL or an allocation was refused.
+  Starts from d_parsegen_grammar_init and reserves 64 nodes and 16 rules when
+asked for 0. Both sizes are checked against size_t before anything is allocated,
+and a refusal part way frees what was already taken, so a failure leaks nothing.
 */
 int d_parsegen_grammar_init_heap(
     struct dj_parsegen_grammar* _grammar,
@@ -210,12 +199,10 @@ int d_parsegen_grammar_init_heap(
 
 /*
 d_parsegen_grammar_reset
-  Empties a grammar for reuse, keeping its storage.
-
-Parameter(s):
-  _grammar: the grammar to empty; ignored if NULL.
-Return:
-  none.
+  Zeroes the counts, the features, the start, the notation, the provenance
+cursor, the terminals, the sources, the declared conflicts and the byte map, and
+clears RESOLVED, VERIFIED and LOWERED. The ownership flags stay, and the pool is
+reset rather than released.
 */
 void d_parsegen_grammar_reset(
     struct dj_parsegen_grammar* _grammar
@@ -233,9 +220,15 @@ void d_parsegen_grammar_reset(
     _grammar->notation      = D_PARSE_POOL_NONE;
     _grammar->origin_offset = 0u;
     _grammar->origin_length = 0u;
+    _grammar->terminal_count = 0u;
+    _grammar->source_count   = 0u;
+    _grammar->source         = 0u;
+    _grammar->expect_count   = 0u;
+    _grammar->bytemap        = D_PARSE_POOL_NONE;
     _grammar->flags         = (uint8_t)(_grammar->flags &
                                         ~(D_PARSEGEN_GRAMMAR_RESOLVED |
-                                          D_PARSEGEN_GRAMMAR_VERIFIED));
+                                          D_PARSEGEN_GRAMMAR_VERIFIED |
+                                          D_PARSEGEN_GRAMMAR_LOWERED));
 
     d_parse_pool_reset(&_grammar->pool);
 
@@ -245,13 +238,9 @@ void d_parsegen_grammar_reset(
 
 /*
 d_parsegen_grammar_release
-  Releases any storage the grammar owns, its pool included, and leaves it
-empty.
-
-Parameter(s):
-  _grammar: the grammar to release; ignored if NULL.
-Return:
-  none.
+  On a heap build, frees the nodes and the rules the grammar owns, and the
+terminal, source and conflict tables, which are owned together; storage the
+caller bound is never freed. The pool is released and the grammar zeroed.
 */
 void d_parsegen_grammar_release(
     struct dj_parsegen_grammar* _grammar
@@ -275,6 +264,14 @@ void d_parsegen_grammar_release(
     {
         free(_grammar->rules);
     }
+
+    // the side tables are owned together or not at all
+    if ((_grammar->flags & D_PARSEGEN_GRAMMAR_OWNS_TABLES) != 0u)
+    {
+        free(_grammar->terminals);
+        free(_grammar->sources);
+        free(_grammar->expects);
+    }
 #endif  // D_INTERNAL_PARSEGEN_GRAMMAR_HEAP
 
     d_parse_pool_release(&_grammar->pool);
@@ -287,18 +284,7 @@ void d_parsegen_grammar_release(
 
 /*
 d_parsegen_grammar_at
-  Sets the source range every node built afterwards is attributed to.
-NOTE:
-  A cursor rather than a parameter on every builder, because a frontend already
-holds a current token position and threading a span through twelve construction
-calls would be noise at every one of them.
-
-Parameter(s):
-  _grammar: the grammar to configure; ignored if NULL.
-  _offset:  byte offset in the grammar's source text.
-  _length:  byte length of the range.
-Return:
-  none.
+  Stores the range; each builder copies it onto the node or rule it makes.
 */
 void d_parsegen_grammar_at(
     struct dj_parsegen_grammar* _grammar,
@@ -320,16 +306,7 @@ void d_parsegen_grammar_at(
 
 /*
 d_parsegen_grammar_notation
-  Records which notation this grammar was read from.
-NOTE:
-  Informational: it names the frontend for a diagnostic, and does not change
-how anything reads the grammar. What a family needs to know is in `features`.
-
-Parameter(s):
-  _grammar: the grammar to label; ignored if NULL.
-  _name:    the notation's name; may be NULL to clear.
-Return:
-  none.
+  Interns the name in the pool; NULL stores no name.
 */
 void d_parsegen_grammar_notation(
     struct dj_parsegen_grammar* _grammar,
@@ -349,20 +326,19 @@ void d_parsegen_grammar_notation(
 }
 
 
-/*
-d_parsegen_grammar_internal_node
-  Appends a node, attributes it to the current origin, and folds the
-capabilities its kind implies into the grammar's set.
-
-Parameter(s):
-  _grammar: the grammar to append to.
-  _kind:    the node kind.
-  _child:   the first child index, or D_PARSEGEN_NO_NODE.
-  _a:       the first operand, as the kind's descriptor defines it.
-  _b:       the second operand.
-Return:
-  The node's index, or D_PARSEGEN_NO_NODE when the arena could not grow.
-*/
+/**
+ * @brief Appends a node, attributes it to the current origin, and folds the
+ *        capabilities its kind implies into the grammar's set.
+ *
+ * @param[in,out] _grammar  the grammar to append to.
+ * @param[in]     _kind     the node kind.
+ * @param[in]     _child    the first child index, or D_PARSEGEN_NO_NODE.
+ * @param[in]     _a        the first operand, as the kind's descriptor defines
+ *                          it.
+ * @param[in]     _b        the second operand.
+ * @return The node's index, or D_PARSEGEN_NO_NODE when the arena could not
+ *         grow.
+ */
 static
 int32_t d_parsegen_grammar_internal_node(
     struct dj_parsegen_grammar* _grammar,
@@ -411,6 +387,7 @@ int32_t d_parsegen_grammar_internal_node(
     _grammar->nodes[index].b      = _b;
     _grammar->nodes[index].offset = _grammar->origin_offset;
     _grammar->nodes[index].length = _grammar->origin_length;
+    _grammar->nodes[index].source = _grammar->source;
 
     _grammar->node_count++;
 
@@ -424,29 +401,26 @@ int32_t d_parsegen_grammar_internal_node(
         _grammar->features |= info->implies;
     }
 
-    // any construction invalidates the last resolution and verification
+    // any construction invalidates the last resolution and verification, and
+    // the normal form a lowering left
     _grammar->flags = (uint8_t)(_grammar->flags &
                                 ~(D_PARSEGEN_GRAMMAR_RESOLVED |
-                                  D_PARSEGEN_GRAMMAR_VERIFIED));
+                                  D_PARSEGEN_GRAMMAR_VERIFIED |
+                                  D_PARSEGEN_GRAMMAR_LOWERED));
 
     return (int32_t)index;
 }
 
 
-/*
-d_parsegen_grammar_internal_link
-  Chains a list of children onto a node.
-
-Parameter(s):
-  _grammar:  the grammar holding the nodes.
-  _parent:   the node to attach to.
-  _children: the child indices, in order.
-  _count:    how many.
-Return:
-  A boolean value corresponding to either:
-  - 1, if every child was valid and the chain was built, or
-  - 0, otherwise.
-*/
+/**
+ * @brief Chains a list of children onto a node.
+ *
+ * @param[in,out] _grammar   the grammar holding the nodes.
+ * @param[in]     _parent    the node to attach to.
+ * @param[in]     _children  the child indices, in order.
+ * @param[in]     _count     how many.
+ * @return 1 if every child was valid and the chain was built; 0 otherwise.
+ */
 static
 int d_parsegen_grammar_internal_link(
     struct dj_parsegen_grammar* _grammar,
@@ -486,12 +460,8 @@ int d_parsegen_grammar_internal_link(
 
 /*
 d_parsegen_empty
-  The expression matching nothing at all.
-
-Parameter(s):
-  _grammar: the grammar to build into; may be NULL.
-Return:
-  The node's index, or D_PARSEGEN_NO_NODE on failure.
+  A node of kind EMPTY with no children and no operands; its table row adds
+EMPTY_PRODUCTION to the grammar's features.
 */
 int32_t d_parsegen_empty(
     struct dj_parsegen_grammar* _grammar
@@ -507,12 +477,7 @@ int32_t d_parsegen_empty(
 
 /*
 d_parsegen_any
-  The expression matching any one symbol.
-
-Parameter(s):
-  _grammar: the grammar to build into; may be NULL.
-Return:
-  The node's index, or D_PARSEGEN_NO_NODE on failure.
+  A node of kind ANY with no children and no operands.
 */
 int32_t d_parsegen_any(
     struct dj_parsegen_grammar* _grammar
@@ -528,16 +493,9 @@ int32_t d_parsegen_any(
 
 /*
 d_parsegen_class
-  The expression matching one symbol from a set.
-NOTE:
-  The class is interned, so two rules writing the same set share one entry and
-a later pass comparing two first sets compares two integers.
-
-Parameter(s):
-  _grammar: the grammar to build into; may be NULL.
-  _set:     the set of acceptable symbols; may be NULL.
-Return:
-  The node's index, or D_PARSEGEN_NO_NODE on failure.
+  The set is interned in the pool, so two rules writing the same set share one
+entry and comparing two classes is comparing two integers. The node's first
+operand is the set's pool id.
 */
 int32_t d_parsegen_class(
     struct dj_parsegen_grammar*    _grammar,
@@ -569,17 +527,9 @@ int32_t d_parsegen_class(
 
 /*
 d_parsegen_literal
-  The expression matching an exact sequence of symbols.
-NOTE:
-  A literal of more than one symbol sets LITERAL_STRING, since a family that
-only handles single symbols can express one and not the other - which is a
-distinction a capability query has to be able to make.
-
-Parameter(s):
-  _grammar: the grammar to build into; may be NULL.
-  _text:    the text to match; may be NULL.
-Return:
-  The node's index, or D_PARSEGEN_NO_NODE on failure.
+  The text is interned, and the node's first operand is its pool id. A text of
+two or more bytes also adds LITERAL_STRING; the empty text and a single byte do
+not.
 */
 int32_t d_parsegen_literal(
     struct dj_parsegen_grammar* _grammar,
@@ -621,17 +571,8 @@ int32_t d_parsegen_literal(
 
 /*
 d_parsegen_ref
-  A reference to a rule by name.
-NOTE:
-  The second operand holds the rule this resolves to, or D_PARSEGEN_NO_NODE
-until d_parsegen_grammar_resolve fills it. Keeping the name and the binding in
-one node means a grammar can be built in any order and bound afterwards.
-
-Parameter(s):
-  _grammar: the grammar to build into; may be NULL.
-  _name:    the rule's name; may be NULL.
-Return:
-  The node's index, or D_PARSEGEN_NO_NODE on failure.
+  The name is interned into the first operand; the second stays
+D_PARSEGEN_NO_NODE until d_parsegen_grammar_resolve binds it.
 */
 int32_t d_parsegen_ref(
     struct dj_parsegen_grammar* _grammar,
@@ -660,18 +601,15 @@ int32_t d_parsegen_ref(
 }
 
 
-/*
-d_parsegen_grammar_internal_list
-  Builds a node of a many-child kind over a list of children.
-
-Parameter(s):
-  _grammar:  the grammar to build into.
-  _kind:     the node kind.
-  _children: the child indices, in order.
-  _count:    how many; must be at least 1.
-Return:
-  The node's index, or D_PARSEGEN_NO_NODE on failure.
-*/
+/**
+ * @brief Builds a node of a many-child kind over a list of children.
+ *
+ * @param[in,out] _grammar   the grammar to build into.
+ * @param[in]     _kind      the node kind.
+ * @param[in]     _children  the child indices, in order.
+ * @param[in]     _count     how many; must be at least 1.
+ * @return The node's index, or D_PARSEGEN_NO_NODE on failure.
+ */
 static
 int32_t d_parsegen_grammar_internal_list(
     struct dj_parsegen_grammar* _grammar,
@@ -718,14 +656,9 @@ int32_t d_parsegen_grammar_internal_list(
 
 /*
 d_parsegen_sequence
-  The expression matching each of its children in order.
-
-Parameter(s):
-  _grammar:  the grammar to build into; may be NULL.
-  _children: the child indices, in order.
-  _count:    how many; 1 returns that child unwrapped.
-Return:
-  The node's index, or D_PARSEGEN_NO_NODE on failure.
+  The list builder the two choices share: a list of one returns that child,
+checked; a longer one makes the node and links the children in order through
+their `next` fields.
 */
 int32_t d_parsegen_sequence(
     struct dj_parsegen_grammar* _grammar,
@@ -742,19 +675,7 @@ int32_t d_parsegen_sequence(
 
 /*
 d_parsegen_ordered
-  The expression matching the FIRST of its children that matches, committing to
-it.
-NOTE:
-  PEG's `/`. Once an alternative matches, the ones after it are never tried,
-even if the overall parse later fails - which is what makes a PEG
-unambiguous, and what makes this a different operator from the one below.
-
-Parameter(s):
-  _grammar:  the grammar to build into; may be NULL.
-  _children: the alternatives, in priority order.
-  _count:    how many; 1 returns that child unwrapped.
-Return:
-  The node's index, or D_PARSEGEN_NO_NODE on failure.
+  The list builder sequences use, with ORDERED_CHOICE as the kind.
 */
 int32_t d_parsegen_ordered(
     struct dj_parsegen_grammar* _grammar,
@@ -772,19 +693,7 @@ int32_t d_parsegen_ordered(
 
 /*
 d_parsegen_unordered
-  The expression matching ANY of its children, with no priority between them.
-NOTE:
-  BNF's `|`. The alternatives are a set, so a grammar using this may be
-ambiguous and the order it was written in carries no meaning. A pass may lower
-this to an ordered choice only where the alternatives' first sets are disjoint,
-which is a proof obligation and not a default.
-
-Parameter(s):
-  _grammar:  the grammar to build into; may be NULL.
-  _children: the alternatives, in no meaningful order.
-  _count:    how many; 1 returns that child unwrapped.
-Return:
-  The node's index, or D_PARSEGEN_NO_NODE on failure.
+  The list builder sequences use, with UNORDERED_CHOICE as the kind.
 */
 int32_t d_parsegen_unordered(
     struct dj_parsegen_grammar* _grammar,
@@ -802,21 +711,9 @@ int32_t d_parsegen_unordered(
 
 /*
 d_parsegen_repeat
-  The expression matching its child between a minimum and a maximum number of
-times.
-NOTE:
-  The three classic forms are bounds rather than kinds: `?` is {0,1}, `*` is
-{0, unbounded}, `+` is {1, unbounded}. Anything else sets BOUNDED_REPEAT, since
-a family that can only loop needs to know it has been handed a count.
-
-Parameter(s):
-  _grammar: the grammar to build into; may be NULL.
-  _child:   the expression to repeat.
-  _minimum: the fewest acceptable repetitions.
-  _maximum: the most, or D_PARSEGEN_UNBOUNDED.
-Return:
-  The node's index, or D_PARSEGEN_NO_NODE on failure, including when the
-bounds are reversed.
+  The bounds go in the two operands. Any minimum above 1, or a finite maximum
+other than 1, adds BOUNDED_REPEAT, which leaves {0,1}, {1,1}, {0, unbounded} and
+{1, unbounded} without it.
 */
 int32_t d_parsegen_repeat(
     struct dj_parsegen_grammar* _grammar,
@@ -859,15 +756,8 @@ int32_t d_parsegen_repeat(
 
 /*
 d_parsegen_capture
-  Tags a subexpression so what it matched can be recovered.
-
-Parameter(s):
-  _grammar: the grammar to build into; may be NULL.
-  _child:   the expression to tag.
-  _tag:     a numeric tag the family will carry through to a capture record.
-  _name:    an optional readable name; may be NULL.
-Return:
-  The node's index, or D_PARSEGEN_NO_NODE on failure.
+  The tag is the first operand; a name, when given, is interned into the second,
+which is otherwise D_PARSEGEN_NO_NODE.
 */
 int32_t d_parsegen_capture(
     struct dj_parsegen_grammar* _grammar,
@@ -907,15 +797,8 @@ int32_t d_parsegen_capture(
 
 /*
 d_parsegen_predicate
-  Asserts that its child does or does not match here, consuming nothing either
-way.
-
-Parameter(s):
-  _grammar:  the grammar to build into; may be NULL.
-  _child:    the expression to test.
-  _negated:  non-zero for `!`, zero for `&`.
-Return:
-  The node's index, or D_PARSEGEN_NO_NODE on failure.
+  One builder for both: `_negated` picks NOT_PREDICATE or AND_PREDICATE as the
+kind.
 */
 int32_t d_parsegen_predicate(
     struct dj_parsegen_grammar* _grammar,
@@ -942,18 +825,7 @@ int32_t d_parsegen_predicate(
 
 /*
 d_parsegen_action
-  Attaches host-language code to a subexpression.
-NOTE:
-  The code is stored verbatim and never interpreted here. What language it is
-in, and whether any backend can emit it, is the backend's business - this
-level only records that the grammar has one, so a capability query can answer.
-
-Parameter(s):
-  _grammar: the grammar to build into; may be NULL.
-  _child:   the expression the action belongs to.
-  _code:    the host code; may be NULL.
-Return:
-  The node's index, or D_PARSEGEN_NO_NODE on failure.
+  The code is interned into the first operand and never read here.
 */
 int32_t d_parsegen_action(
     struct dj_parsegen_grammar* _grammar,
@@ -984,14 +856,57 @@ int32_t d_parsegen_action(
 
 
 /*
-d_parsegen_rule_index
-  The index of a rule by name.
+d_parsegen_token
+  A TOKEN node whose value is the id; an id past the table, or past what a
+node's 32-bit value holds, is refused.
+*/
+int32_t d_parsegen_token(
+    struct dj_parsegen_grammar* _grammar,
+    uint32_t                    _terminal
+)
+{
+    if ( (!_grammar)                                  ||
+         (_terminal >= _grammar->terminal_count)      ||
+         (_terminal > 0x7FFFFFFFu)                    )
+    {
+        return D_PARSEGEN_NO_NODE;
+    }
 
-Parameter(s):
-  _grammar: the grammar to search; may be NULL.
-  _name:    the name to match exactly; may be NULL.
-Return:
-  The rule's index, or -1 when there is no such rule.
+    return d_parsegen_grammar_internal_node(_grammar,
+                                            (int)D_PARSEGEN_NODE_TOKEN,
+                                            D_PARSEGEN_NO_NODE,
+                                            (int32_t)_terminal,
+                                            D_PARSEGEN_NO_NODE);
+}
+
+
+/*
+d_parsegen_handle
+  A HANDLE node over the alternative, its value the handle, so the handle
+rides on the alternative through lowering onto each production made from it.
+*/
+int32_t d_parsegen_handle(
+    struct dj_parsegen_grammar* _grammar,
+    int32_t                     _child,
+    uint32_t                    _handle
+)
+{
+    if (!d_parsegen_node_at(_grammar, _child))
+    {
+        return D_PARSEGEN_NO_NODE;
+    }
+
+    return d_parsegen_grammar_internal_node(_grammar,
+                                            (int)D_PARSEGEN_NODE_HANDLE,
+                                            _child,
+                                            (int32_t)_handle,
+                                            D_PARSEGEN_NO_NODE);
+}
+
+
+/*
+d_parsegen_rule_index
+  A linear search, in declaration order, comparing names as strings.
 */
 int32_t d_parsegen_rule_index(
     const struct dj_parsegen_grammar* _grammar,
@@ -1018,19 +933,10 @@ int32_t d_parsegen_rule_index(
 
 /*
 d_parsegen_rule_add
-  Declares a named production.
-NOTE:
-  The first rule added is the start symbol unless the grammar says otherwise,
-which is the convention every notation here shares.
-
-Parameter(s):
-  _grammar: the grammar to add to; may be NULL.
-  _name:    the rule's name; may be NULL, which is rejected.
-  _body:    the rule's expression.
-  _flags:   D_PARSEGEN_RULE_* bits.
-Return:
-  0 on success; -1 on an invalid argument, a duplicate name, or when the rule
-array could not grow.
+  Refuses a name already declared, interns the name, and grows the rule array on
+a heap build or refuses on a fixed one. The rule takes its body, its flags, the
+current source and the provenance cursor; adding it clears RESOLVED, VERIFIED
+and LOWERED.
 */
 int d_parsegen_rule_add(
     struct dj_parsegen_grammar* _grammar,
@@ -1091,7 +997,7 @@ int d_parsegen_rule_add(
     _grammar->rules[index].name     = interned;
     _grammar->rules[index].body     = _body;
     _grammar->rules[index].flags    = _flags;
-    _grammar->rules[index].reserved = 0u;
+    _grammar->rules[index].source   = (uint16_t)_grammar->source;
     _grammar->rules[index].offset   = _grammar->origin_offset;
     _grammar->rules[index].length   = _grammar->origin_length;
 
@@ -1099,7 +1005,8 @@ int d_parsegen_rule_add(
 
     _grammar->flags = (uint8_t)(_grammar->flags &
                                 ~(D_PARSEGEN_GRAMMAR_RESOLVED |
-                                  D_PARSEGEN_GRAMMAR_VERIFIED));
+                                  D_PARSEGEN_GRAMMAR_VERIFIED |
+                                  D_PARSEGEN_GRAMMAR_LOWERED));
 
     return 0;
 }
@@ -1107,21 +1014,9 @@ int d_parsegen_rule_add(
 
 /*
 d_parsegen_grammar_resolve
-  Binds every reference to the rule it names.
-NOTE:
-  Name binding only. LEFT_RECURSION is not computed here: the indirect case
-needs nullability to get right, so it belongs to analysis, and a grammar's
-capability set is therefore complete only after that runs.
-
-Parameter(s):
-  _grammar: the grammar to resolve; may be NULL.
-  _diag:    the sink to report unknown references through; may be NULL.
-Post-condition(s):
-  - on success every reference node's second operand names a rule, and
-    D_PARSEGEN_GRAMMAR_RESOLVED is set.
-Return:
-  0 if every reference bound; -1 otherwise, with every unbound reference
-reported rather than only the first.
+  Walks every REF node, looks its name up and writes the rule's index into the
+second operand. An unknown name is reported and the walk goes on, so one pass
+reports them all; RESOLVED is set only when none was unknown.
 */
 int d_parsegen_grammar_resolve(
     struct dj_parsegen_grammar* _grammar,
@@ -1184,19 +1079,386 @@ int d_parsegen_grammar_resolve(
 }
 
 
+/**
+ * @brief Checks that every token names a declared terminal, and that the
+ *        grammar does not write both bytes and tokens.
+ *
+ * @param[in]     _grammar  the grammar to check.
+ * @param[in,out] _diag     the sink to report through; may be NULL.
+ * @return 1 if the terminals are sound; 0 otherwise, with every problem
+ *         reported.
+ */
+static
+int d_parsegen_grammar_internal_terminals(
+    const struct dj_parsegen_grammar* _grammar,
+    struct dj_parse_diag_sink*        _diag
+)
+{
+    int32_t byte_node  = D_PARSEGEN_NO_NODE;
+    int32_t token_node = D_PARSEGEN_NO_NODE;
+    int     ok         = 1;
+
+    for (uint32_t index = 0u; index < _grammar->node_count; index++)
+    {
+        const struct dj_parsegen_node* const node = &_grammar->nodes[index];
+
+        if (node->kind == (uint16_t)D_PARSEGEN_NODE_TOKEN)
+        {
+            token_node = (int32_t)index;
+
+            // a token whose id is outside the table names nothing
+            if ( (node->a < 0) ||
+                 ((uint32_t)node->a >= _grammar->terminal_count) )
+            {
+                (void)d_parse_diag_emit(
+                    _diag,
+                    (int)D_PARSE_SEVERITY_ERROR,
+                    (uint16_t)D_PARSEGEN_DIAG_DOMAIN_GRAMMAR,
+                    (uint16_t)D_PARSEGEN_DIAG_GRAMMAR_BAD_TERMINAL,
+                    d_parse_span_make(node->offset, node->length),
+                    "a token names a terminal the table does not declare");
+
+                ok = 0;
+            }
+        }
+        else if ( (node->kind == (uint16_t)D_PARSEGEN_NODE_CLASS)   ||
+                  (node->kind == (uint16_t)D_PARSEGEN_NODE_LITERAL) ||
+                  (node->kind == (uint16_t)D_PARSEGEN_NODE_ANY)     )
+        {
+            byte_node = (int32_t)index;
+        }
+    }
+
+    // one alphabet or the other, since no family runs both at once
+    if ( (byte_node != D_PARSEGEN_NO_NODE)  &&
+         (token_node != D_PARSEGEN_NO_NODE) )
+    {
+        (void)d_parse_diag_emit(
+            _diag,
+            (int)D_PARSE_SEVERITY_ERROR,
+            (uint16_t)D_PARSEGEN_DIAG_DOMAIN_GRAMMAR,
+            (uint16_t)D_PARSEGEN_DIAG_GRAMMAR_MIXED_TERMINALS,
+            d_parse_span_make(_grammar->nodes[token_node].offset,
+                              _grammar->nodes[token_node].length),
+            "the grammar writes both bytes and tokens");
+
+        ok = 0;
+    }
+
+    return ok;
+}
+
+
+/**
+ * @brief The depth of an expression, counted up to one past
+ *        D_PARSEGEN_MAX_DEPTH.
+ *
+ * @note Recursive, and bounded by the cap it enforces, so the walk that refuses
+ *       a grammar too deep for the other walkers cannot itself be one of them.
+ *
+ * @param[in] _grammar  the grammar holding the node.
+ * @param[in] _node     the node to measure.
+ * @param[in] _level    the depth of _node itself.
+ * @return The deepest level reached, at most D_PARSEGEN_MAX_DEPTH + 1.
+ */
+static
+uint32_t d_parsegen_grammar_internal_depth(
+    const struct dj_parsegen_grammar* _grammar,
+    int32_t                           _node,
+    uint32_t                          _level
+)
+{
+    const struct dj_parsegen_node* const node =
+        d_parsegen_node_at(_grammar, _node);
+
+    if ( (!node)                                         ||
+         (_level > (uint32_t)D_PARSEGEN_MAX_DEPTH)       )
+    {
+        return _level;
+    }
+
+    uint32_t deepest = _level;
+    int32_t  cursor  = node->child;
+    uint32_t steps   = 0u;
+
+    // a sibling chain longer than the arena is a cycle verify reports itself
+    while ( (cursor != D_PARSEGEN_NO_NODE)      &&
+            (steps <= _grammar->node_count)     )
+    {
+        const uint32_t reached =
+            d_parsegen_grammar_internal_depth(_grammar, cursor, _level + 1u);
+
+        if (reached > deepest)
+        {
+            deepest = reached;
+        }
+
+        if (deepest > (uint32_t)D_PARSEGEN_MAX_DEPTH)
+        {
+            break;
+        }
+
+        const struct dj_parsegen_node* const child =
+            d_parsegen_node_at(_grammar, cursor);
+
+        cursor = (child != NULL) ? child->next : D_PARSEGEN_NO_NODE;
+        steps++;
+    }
+
+    return deepest;
+}
+
+
+/**
+ * @brief Checks that no rule's body nests deeper than D_PARSEGEN_MAX_DEPTH.
+ *
+ * @param[in]     _grammar  the grammar to check.
+ * @param[in,out] _diag     the sink to report through; may be NULL.
+ * @return 1 if every body is shallow enough; 0 otherwise, with each offending
+ *         rule reported.
+ */
+static
+int d_parsegen_grammar_internal_depths(
+    const struct dj_parsegen_grammar* _grammar,
+    struct dj_parse_diag_sink*        _diag
+)
+{
+    int ok = 1;
+
+    for (uint32_t index = 0u; index < _grammar->rule_count; index++)
+    {
+        if (d_parsegen_grammar_internal_depth(_grammar,
+                                              _grammar->rules[index].body,
+                                              1u) <=
+            (uint32_t)D_PARSEGEN_MAX_DEPTH)
+        {
+            continue;
+        }
+
+        char message[D_INTERNAL_GRAMMAR_MESSAGE];
+
+        (void)snprintf(message,
+                       sizeof(message),
+                       "rule '%s' nests deeper than %u levels",
+                       d_parsegen_rule_name(_grammar, index),
+                       (unsigned)D_PARSEGEN_MAX_DEPTH);
+
+        (void)d_parse_diag_emit(_diag,
+                                (int)D_PARSE_SEVERITY_ERROR,
+                                (uint16_t)D_PARSEGEN_DIAG_DOMAIN_GRAMMAR,
+                                (uint16_t)D_PARSEGEN_DIAG_GRAMMAR_TOO_DEEP,
+                                d_parse_span_make(
+                                    _grammar->rules[index].offset,
+                                    _grammar->rules[index].length),
+                                message);
+
+        ok = 0;
+    }
+
+    return ok;
+}
+
+
+/**
+ * @brief Counts a node's children, checking each child's index and that the
+ *        chain ends.
+ *
+ * @note A chain longer than the node arena is a cycle, which would otherwise
+ *       hang every walker in the system, so the count stops there.
+ *
+ * @param[in]     _grammar   the grammar; not NULL.
+ * @param[in]     _node      the node whose children are counted; not NULL.
+ * @param[out]    _children  receives the count, as far as it got; not NULL.
+ * @param[in,out] _diag      the sink to report through; may be NULL.
+ * @return 1 when every child is in range and the chain ends; 0 otherwise,
+ *         reported.
+ */
+static
+int d_parsegen_grammar_internal_count(
+    const struct dj_parsegen_grammar* _grammar,
+    const struct dj_parsegen_node*    _node,
+    uint32_t*                         _children,
+    struct dj_parse_diag_sink*        _diag
+)
+{
+    int32_t cursor = _node->child;
+
+    *_children = 0u;
+
+    while (cursor != D_PARSEGEN_NO_NODE)
+    {
+        if (!d_parsegen_node_at(_grammar, cursor))
+        {
+            (void)d_parse_diag_emit(
+                _diag,
+                (int)D_PARSE_SEVERITY_ERROR,
+                (uint16_t)D_PARSEGEN_DIAG_DOMAIN_GRAMMAR,
+                (uint16_t)D_PARSEGEN_DIAG_GRAMMAR_BAD_CHILD,
+                d_parse_span_make(_node->offset, _node->length),
+                "a child index points outside the grammar");
+
+            return 0;
+        }
+
+        (*_children)++;
+        cursor = _grammar->nodes[cursor].next;
+
+        // a chain longer than the arena is a cycle, which would otherwise
+        // hang every walker in the system
+        if (*_children > _grammar->node_count)
+        {
+            (void)d_parse_diag_emit(
+                _diag,
+                (int)D_PARSE_SEVERITY_ERROR,
+                (uint16_t)D_PARSEGEN_DIAG_DOMAIN_GRAMMAR,
+                (uint16_t)D_PARSEGEN_DIAG_GRAMMAR_SIBLING_CYCLE,
+                d_parse_span_make(_node->offset, _node->length),
+                "a sibling chain loops back on itself");
+
+            return 0;
+        }
+    }
+
+    return 1;
+}
+
+
+/**
+ * @brief Checks one node: that its kind is known, that its children's indices
+ *        are in range and their chain ends, and that their count is one its
+ *        kind allows.
+ *
+ * @param[in]     _grammar  the grammar; not NULL.
+ * @param[in]     _index    the node's index, below the node count.
+ * @param[in,out] _diag     the sink to report through; may be NULL.
+ * @return 1 when the node is well formed; 0 otherwise, with each problem
+ *         reported.
+ */
+static
+int d_parsegen_grammar_internal_verify_node(
+    const struct dj_parsegen_grammar* _grammar,
+    uint32_t                          _index,
+    struct dj_parse_diag_sink*        _diag
+)
+{
+    int ok = 1;
+
+    const struct dj_parsegen_node* const node = &_grammar->nodes[_index];
+
+    const struct dj_parsegen_node_info* const info =
+        d_parsegen_kind_info((int)node->kind);
+
+    if (!info)
+    {
+        char message[D_INTERNAL_GRAMMAR_MESSAGE];
+
+        (void)snprintf(message,
+                       sizeof(message),
+                       "node %u has kind %u, which is not a known "
+                       "expression",
+                       (unsigned)_index,
+                       (unsigned)node->kind);
+
+        (void)d_parse_diag_emit(
+            _diag,
+            (int)D_PARSE_SEVERITY_ERROR,
+            (uint16_t)D_PARSEGEN_DIAG_DOMAIN_GRAMMAR,
+            (uint16_t)D_PARSEGEN_DIAG_GRAMMAR_UNKNOWN_KIND,
+            d_parse_span_make(node->offset, node->length),
+            message);
+
+        return 0;
+    }
+
+    // count the children, checking each index as we go
+    uint32_t children = 0u;
+
+    ok &= d_parsegen_grammar_internal_count(_grammar, node, &children, _diag);
+
+    // arity: a terminal takes none, a modifier takes one, a list takes at
+    // least two, since a list of one is returned unwrapped
+    const int arity_ok =
+        (info->arity == (uint8_t)D_PARSEGEN_ARITY_NONE)
+        ? (children == 0u)
+        : ((info->arity == (uint8_t)D_PARSEGEN_ARITY_ONE)
+           ? (children == 1u)
+           : (children >= 2u));
+
+    if (!arity_ok)
+    {
+        char message[D_INTERNAL_GRAMMAR_MESSAGE];
+
+        (void)snprintf(message,
+                       sizeof(message),
+                       "a '%s' node has %u children, which its kind does "
+                       "not allow",
+                       info->name,
+                       (unsigned)children);
+
+        (void)d_parse_diag_emit(
+            _diag,
+            (int)D_PARSE_SEVERITY_ERROR,
+            (uint16_t)D_PARSEGEN_DIAG_DOMAIN_GRAMMAR,
+            (uint16_t)D_PARSEGEN_DIAG_GRAMMAR_BAD_ARITY,
+            d_parse_span_make(node->offset, node->length),
+            message);
+
+        ok = 0;
+    }
+
+    return ok;
+}
+
+
+/**
+ * @brief Checks that every rule has a body that is a node of the grammar.
+ *
+ * @param[in]     _grammar  the grammar; not NULL.
+ * @param[in,out] _diag     the sink to report through; may be NULL.
+ * @return 1 when every rule has a body; 0 otherwise, with each reported.
+ */
+static
+int d_parsegen_grammar_internal_verify_rules(
+    const struct dj_parsegen_grammar* _grammar,
+    struct dj_parse_diag_sink*        _diag
+)
+{
+    int ok = 1;
+
+    for (uint32_t index = 0u; index < _grammar->rule_count; index++)
+    {
+        if (!d_parsegen_node_at(_grammar, _grammar->rules[index].body))
+        {
+            char message[D_INTERNAL_GRAMMAR_MESSAGE];
+
+            (void)snprintf(message,
+                           sizeof(message),
+                           "rule '%s' has no body",
+                           d_parsegen_rule_name(_grammar, index));
+
+            (void)d_parse_diag_emit(
+                _diag,
+                (int)D_PARSE_SEVERITY_ERROR,
+                (uint16_t)D_PARSEGEN_DIAG_DOMAIN_GRAMMAR,
+                (uint16_t)D_PARSEGEN_DIAG_GRAMMAR_NO_BODY,
+                d_parse_span_make(_grammar->rules[index].offset,
+                                  _grammar->rules[index].length),
+                message);
+
+            ok = 0;
+        }
+    }
+
+    return ok;
+}
+
+
 /*
 d_parsegen_grammar_verify
-  Checks that the arena is well formed.
-NOTE:
-  Structure only: that every kind is known, every child and sibling index is in
-range, arity matches the kind's descriptor, every rule has a body, and the start
-rule exists. What the grammar MEANS is analysis's business.
-
-Parameter(s):
-  _grammar: the grammar to verify; may be NULL.
-  _diag:    the sink to report through; may be NULL.
-Return:
-  0 if the grammar is well formed; -1 otherwise, with every problem reported.
+  Checks the start rule, then each node, each rule's body, the terminals and
+each body's depth, through the helpers above. Every check runs whatever the
+earlier ones found, so one pass reports everything; VERIFIED is set only when
+all of them passed.
 */
 int d_parsegen_grammar_verify(
     struct dj_parsegen_grammar* _grammar,
@@ -1224,135 +1486,18 @@ int d_parsegen_grammar_verify(
         ok = 0;
     }
 
+    // every node: a known kind, children in range, a count its kind allows
     for (uint32_t index = 0u; index < _grammar->node_count; index++)
     {
-        const struct dj_parsegen_node* const node = &_grammar->nodes[index];
-
-        const struct dj_parsegen_node_info* const info =
-            d_parsegen_kind_info((int)node->kind);
-
-        if (!info)
-        {
-            char message[D_INTERNAL_GRAMMAR_MESSAGE];
-
-            (void)snprintf(message,
-                           sizeof(message),
-                           "node %u has kind %u, which is not a known "
-                           "expression",
-                           (unsigned)index,
-                           (unsigned)node->kind);
-
-            (void)d_parse_diag_emit(
-                _diag,
-                (int)D_PARSE_SEVERITY_ERROR,
-                (uint16_t)D_PARSEGEN_DIAG_DOMAIN_GRAMMAR,
-                (uint16_t)D_PARSEGEN_DIAG_GRAMMAR_UNKNOWN_KIND,
-                d_parse_span_make(node->offset, node->length),
-                message);
-
-            ok = 0;
-
-            continue;
-        }
-
-        // count the children, checking each index as we go
-        uint32_t children = 0u;
-        int32_t  cursor   = node->child;
-
-        while (cursor != D_PARSEGEN_NO_NODE)
-        {
-            if (!d_parsegen_node_at(_grammar, cursor))
-            {
-                (void)d_parse_diag_emit(
-                    _diag,
-                    (int)D_PARSE_SEVERITY_ERROR,
-                    (uint16_t)D_PARSEGEN_DIAG_DOMAIN_GRAMMAR,
-                    (uint16_t)D_PARSEGEN_DIAG_GRAMMAR_BAD_CHILD,
-                    d_parse_span_make(node->offset, node->length),
-                    "a child index points outside the grammar");
-
-                ok = 0;
-
-                break;
-            }
-
-            children++;
-            cursor = _grammar->nodes[cursor].next;
-
-            // a chain longer than the arena is a cycle, which would otherwise
-            // hang every walker in the system
-            if (children > _grammar->node_count)
-            {
-                (void)d_parse_diag_emit(
-                    _diag,
-                    (int)D_PARSE_SEVERITY_ERROR,
-                    (uint16_t)D_PARSEGEN_DIAG_DOMAIN_GRAMMAR,
-                    (uint16_t)D_PARSEGEN_DIAG_GRAMMAR_SIBLING_CYCLE,
-                    d_parse_span_make(node->offset, node->length),
-                    "a sibling chain loops back on itself");
-
-                ok = 0;
-
-                break;
-            }
-        }
-
-        // arity: a terminal takes none, a modifier takes one, a list takes at
-        // least two, since a list of one is returned unwrapped
-        const int arity_ok =
-            (info->arity == (uint8_t)D_PARSEGEN_ARITY_NONE)
-            ? (children == 0u)
-            : ((info->arity == (uint8_t)D_PARSEGEN_ARITY_ONE)
-               ? (children == 1u)
-               : (children >= 2u));
-
-        if (!arity_ok)
-        {
-            char message[D_INTERNAL_GRAMMAR_MESSAGE];
-
-            (void)snprintf(message,
-                           sizeof(message),
-                           "a '%s' node has %u children, which its kind does "
-                           "not allow",
-                           info->name,
-                           (unsigned)children);
-
-            (void)d_parse_diag_emit(
-                _diag,
-                (int)D_PARSE_SEVERITY_ERROR,
-                (uint16_t)D_PARSEGEN_DIAG_DOMAIN_GRAMMAR,
-                (uint16_t)D_PARSEGEN_DIAG_GRAMMAR_BAD_ARITY,
-                d_parse_span_make(node->offset, node->length),
-                message);
-
-            ok = 0;
-        }
+        ok &= d_parsegen_grammar_internal_verify_node(_grammar, index, _diag);
     }
 
     // every rule must have a body that is a node
-    for (uint32_t index = 0u; index < _grammar->rule_count; index++)
-    {
-        if (!d_parsegen_node_at(_grammar, _grammar->rules[index].body))
-        {
-            char message[D_INTERNAL_GRAMMAR_MESSAGE];
+    ok &= d_parsegen_grammar_internal_verify_rules(_grammar, _diag);
 
-            (void)snprintf(message,
-                           sizeof(message),
-                           "rule '%s' has no body",
-                           d_parsegen_rule_name(_grammar, index));
-
-            (void)d_parse_diag_emit(
-                _diag,
-                (int)D_PARSE_SEVERITY_ERROR,
-                (uint16_t)D_PARSEGEN_DIAG_DOMAIN_GRAMMAR,
-                (uint16_t)D_PARSEGEN_DIAG_GRAMMAR_NO_BODY,
-                d_parse_span_make(_grammar->rules[index].offset,
-                                  _grammar->rules[index].length),
-                message);
-
-            ok = 0;
-        }
-    }
+    // tokens name declared terminals, one alphabet, and a bounded depth
+    ok &= d_parsegen_grammar_internal_terminals(_grammar, _diag);
+    ok &= d_parsegen_grammar_internal_depths(_grammar, _diag);
 
     if (ok)
     {
@@ -1360,70 +1505,6 @@ int d_parsegen_grammar_verify(
     }
 
     return ok ? 0 : -1;
-}
-
-
-/*
-d_parsegen_grammar_hash
-  A 64-bit digest of a whole grammar.
-NOTE:
-  Over the structure, the rules, and the pool - not over the memory image, and
-not over the source offsets. Two grammars that mean the same thing digest the
-same even when they were read from differently formatted text, which is what
-makes this usable as the key of a compiled-parser cache.
-
-Parameter(s):
-  _grammar: the grammar to digest; may be NULL.
-Return:
-  The digest.
-*/
-uint64_t d_parsegen_grammar_hash(
-    const struct dj_parsegen_grammar* _grammar
-)
-{
-    uint64_t digest = 1469598103934665603ULL;
-
-    if (!_grammar)
-    {
-        return digest;
-    }
-
-    #define D_INTERNAL_GRAMMAR_FOLD(value)                                    \
-        do                                                                    \
-        {                                                                     \
-            digest ^= (uint64_t)(value);                                      \
-            digest *= 1099511628211ULL;                                       \
-        } while (0)
-
-    D_INTERNAL_GRAMMAR_FOLD(_grammar->features);
-    D_INTERNAL_GRAMMAR_FOLD(_grammar->start);
-    D_INTERNAL_GRAMMAR_FOLD(_grammar->node_count);
-    D_INTERNAL_GRAMMAR_FOLD(_grammar->rule_count);
-
-    // the shape of every node, but not where it came from: two spellings of
-    // one grammar must agree
-    for (uint32_t index = 0u; index < _grammar->node_count; index++)
-    {
-        D_INTERNAL_GRAMMAR_FOLD(_grammar->nodes[index].kind);
-        D_INTERNAL_GRAMMAR_FOLD((uint32_t)_grammar->nodes[index].child);
-        D_INTERNAL_GRAMMAR_FOLD((uint32_t)_grammar->nodes[index].next);
-        D_INTERNAL_GRAMMAR_FOLD((uint32_t)_grammar->nodes[index].a);
-        D_INTERNAL_GRAMMAR_FOLD((uint32_t)_grammar->nodes[index].b);
-    }
-
-    for (uint32_t index = 0u; index < _grammar->rule_count; index++)
-    {
-        D_INTERNAL_GRAMMAR_FOLD(_grammar->rules[index].name);
-        D_INTERNAL_GRAMMAR_FOLD((uint32_t)_grammar->rules[index].body);
-        D_INTERNAL_GRAMMAR_FOLD(_grammar->rules[index].flags);
-    }
-
-    #undef D_INTERNAL_GRAMMAR_FOLD
-
-    digest ^= d_parse_pool_hash(&_grammar->pool);
-    digest *= 1099511628211ULL;
-
-    return digest;
 }
 
 
@@ -1438,16 +1519,12 @@ struct dj_parsegen_internal_writer
 };
 
 
-/*
-d_parsegen_internal_put
-  Appends text to a bounded writer.
-
-Parameter(s):
-  _writer: the writer to append to.
-  _text:   the text to append.
-Return:
-  none.
-*/
+/**
+ * @brief Appends text to a bounded writer.
+ *
+ * @param[in,out] _writer  the writer to append to.
+ * @param[in]     _text    the text to append.
+ */
 static
 void d_parsegen_internal_put(
     struct dj_parsegen_internal_writer* _writer,
@@ -1478,18 +1555,313 @@ void d_parsegen_internal_put(
 }
 
 
+/**
+ * @brief Writes one expression, parenthesising a child that binds more
+ *        loosely than its parent.
+ *
+ * @param[in]     _grammar  the grammar holding the node.
+ * @param[in]     _node     the node to render.
+ * @param[in]     _outer    the binding strength of the context.
+ * @param[in,out] _writer   the writer to append to.
+ */
+static
+void d_parsegen_internal_render(
+    const struct dj_parsegen_grammar*   _grammar,
+    int32_t                             _node,
+    uint8_t                             _outer,
+    struct dj_parsegen_internal_writer* _writer);
+
+
+/**
+ * @brief Writes a character class as parse renders it, or a literal between
+ *        single quotes.
+ *
+ * @param[in]     _grammar  the grammar whose pool holds the class or text.
+ * @param[in]     _node     the node, a CLASS or a LITERAL.
+ * @param[in,out] _writer   the writer to append to.
+ */
+static
+void d_parsegen_internal_render_text(
+    const struct dj_parsegen_grammar*   _grammar,
+    const struct dj_parsegen_node*      _node,
+    struct dj_parsegen_internal_writer* _writer
+)
+{
+    // a class: its members, as parse's charset writes them
+    if (_node->kind == (uint16_t)D_PARSEGEN_NODE_CLASS)
+    {
+        const struct dj_parse_charset* const set =
+            (const struct dj_parse_charset*)
+            d_parse_pool_data(&_grammar->pool, (uint32_t)_node->a);
+
+        char rendered[96];
+
+        rendered[0] = '\0';
+
+        if (set)
+        {
+            (void)d_parse_charset_render(set, rendered, sizeof(rendered));
+        }
+
+        d_parsegen_internal_put(_writer, rendered);
+
+        return;
+    }
+
+    char quoted[128];
+
+    (void)snprintf(quoted,
+                   sizeof(quoted),
+                   "'%s'",
+                   d_parse_pool_string(&_grammar->pool,
+                                       (uint32_t)_node->a));
+
+    d_parsegen_internal_put(_writer, quoted);
+
+    return;
+}
+
+
+/**
+ * @brief Writes a sequence or a choice: its children in order, between
+ *        their separator.
+ *
+ * @param[in]     _grammar  the grammar holding the node.
+ * @param[in]     _node     the node, a SEQUENCE or either kind of choice.
+ * @param[in]     _inner    the binding strength of the node's kind, the
+ *                          context its children are written in.
+ * @param[in,out] _writer   the writer to append to.
+ */
+static
+void d_parsegen_internal_render_list(
+    const struct dj_parsegen_grammar*   _grammar,
+    const struct dj_parsegen_node*      _node,
+    uint8_t                             _inner,
+    struct dj_parsegen_internal_writer* _writer
+)
+{
+    // `/` for ordered and `|` for unordered, so the distinction the model
+    // refuses to blur is visible in the text as well
+    const char* const separator =
+        (_node->kind == (uint16_t)D_PARSEGEN_NODE_SEQUENCE)
+        ? " "
+        : ((_node->kind == (uint16_t)D_PARSEGEN_NODE_ORDERED_CHOICE)
+           ? " / "
+           : " | ");
+
+    int32_t cursor = _node->child;
+    int     first  = 1;
+
+    // each child in turn, a separator before every one but the first
+    while (cursor != D_PARSEGEN_NO_NODE)
+    {
+        if (!first)
+        {
+            d_parsegen_internal_put(_writer, separator);
+        }
+
+        first = 0;
+
+        const struct dj_parsegen_node* const child =
+            d_parsegen_node_at(_grammar, cursor);
+
+        d_parsegen_internal_render(_grammar, cursor, _inner, _writer);
+
+        cursor = child ? child->next : D_PARSEGEN_NO_NODE;
+    }
+
+    return;
+}
+
+
+/**
+ * @brief Writes a repetition: its child, then `*`, `+` or `?` for the three
+ *        classic bounds, or the bounds themselves.
+ *
+ * @param[in]     _grammar  the grammar holding the node.
+ * @param[in]     _node     the node, a REPEAT.
+ * @param[in]     _inner    the binding strength of a REPEAT, the context its
+ *                          child is written in.
+ * @param[in,out] _writer   the writer to append to.
+ */
+static
+void d_parsegen_internal_render_repeat(
+    const struct dj_parsegen_grammar*   _grammar,
+    const struct dj_parsegen_node*      _node,
+    uint8_t                             _inner,
+    struct dj_parsegen_internal_writer* _writer
+)
+{
+    d_parsegen_internal_render(_grammar, _node->child, _inner, _writer);
+
+    const uint32_t minimum = (uint32_t)_node->a;
+    const uint32_t maximum = (uint32_t)_node->b;
+
+    // the three bounds with a mark of their own
+    if ( (minimum == 0u) &&
+         (maximum == D_PARSEGEN_UNBOUNDED) )
+    {
+        d_parsegen_internal_put(_writer, "*");
+
+        return;
+    }
+
+    if ( (minimum == 1u) &&
+         (maximum == D_PARSEGEN_UNBOUNDED) )
+    {
+        d_parsegen_internal_put(_writer, "+");
+
+        return;
+    }
+
+    if ( (minimum == 0u) &&
+         (maximum == 1u) )
+    {
+        d_parsegen_internal_put(_writer, "?");
+
+        return;
+    }
+
+    char bounds[32];
+
+    // any other bounds, written out, an open maximum left empty
+    if (maximum == D_PARSEGEN_UNBOUNDED)
+    {
+        (void)snprintf(bounds,
+                       sizeof(bounds),
+                       "{%u,}",
+                       (unsigned)minimum);
+    }
+    else
+    {
+        (void)snprintf(bounds,
+                       sizeof(bounds),
+                       "{%u,%u}",
+                       (unsigned)minimum,
+                       (unsigned)maximum);
+    }
+
+    d_parsegen_internal_put(_writer, bounds);
+
+    return;
+}
+
+
+/**
+ * @brief Writes a node that modifies one child: a capture between angle
+ *        brackets, with its name; a predicate after its `&` or `!`; an
+ *        action after its child, between `%{` and `}%`.
+ *
+ * @param[in]     _grammar  the grammar holding the node.
+ * @param[in]     _node     the node, a CAPTURE, a predicate or an ACTION.
+ * @param[in]     _inner    the binding strength of the node's kind, the
+ *                          context its child is written in.
+ * @param[in,out] _writer   the writer to append to.
+ */
+static
+void d_parsegen_internal_render_modifier(
+    const struct dj_parsegen_grammar*   _grammar,
+    const struct dj_parsegen_node*      _node,
+    uint8_t                             _inner,
+    struct dj_parsegen_internal_writer* _writer
+)
+{
+    // a capture: its name if it has one, then its child, which the brackets
+    // already enclose
+    if (_node->kind == (uint16_t)D_PARSEGEN_NODE_CAPTURE)
+    {
+        d_parsegen_internal_put(_writer, "<");
+
+        if (_node->b != D_PARSEGEN_NO_NODE)
+        {
+            d_parsegen_internal_put(_writer,
+                                    d_parse_pool_string(&_grammar->pool,
+                                                        (uint32_t)_node->b));
+            d_parsegen_internal_put(_writer, ": ");
+        }
+
+        d_parsegen_internal_render(_grammar, _node->child, 0u, _writer);
+        d_parsegen_internal_put(_writer, ">");
+
+        return;
+    }
+
+    // a predicate: its mark, then its child
+    if (_node->kind != (uint16_t)D_PARSEGEN_NODE_ACTION)
+    {
+        d_parsegen_internal_put(
+            _writer,
+            (_node->kind == (uint16_t)D_PARSEGEN_NODE_AND_PREDICATE)
+            ? "&"
+            : "!");
+        d_parsegen_internal_render(_grammar, _node->child, _inner, _writer);
+
+        return;
+    }
+
+    d_parsegen_internal_render(_grammar, _node->child, _inner, _writer);
+    d_parsegen_internal_put(_writer, " %{");
+    d_parsegen_internal_put(_writer,
+                            d_parse_pool_string(&_grammar->pool,
+                                                (uint32_t)_node->a));
+    d_parsegen_internal_put(_writer, "}%");
+
+    return;
+}
+
+
+/**
+ * @brief Writes the two kinds a lowering and a token grammar add: a token, as
+ *        its terminal's name between backquotes, and a handle, as the
+ *        alternative it wraps followed by ` \@n`.
+ *
+ * @param[in]     _grammar  the grammar.
+ * @param[in]     _node     the node, a TOKEN or a HANDLE.
+ * @param[in,out] _writer   the writer.
+ */
+static
+void d_parsegen_internal_render_marked(
+    const struct dj_parsegen_grammar*   _grammar,
+    const struct dj_parsegen_node*      _node,
+    struct dj_parsegen_internal_writer* _writer
+)
+{
+    char number[24];
+
+    // a token: its terminal's name
+    if (_node->kind == (uint16_t)D_PARSEGEN_NODE_TOKEN)
+    {
+        d_parsegen_internal_put(_writer, "`");
+        d_parsegen_internal_put(_writer,
+                                d_parsegen_terminal_name(_grammar,
+                                                         (uint32_t)_node->a));
+        d_parsegen_internal_put(_writer, "`");
+
+        return;
+    }
+
+    // a handle annotates the alternative it wraps, which binds as tightly as
+    // a sequence does
+    d_parsegen_internal_render(_grammar, _node->child, 2u, _writer);
+
+    if ((uint32_t)_node->a != D_PARSEGEN_NO_HANDLE)
+    {
+        (void)snprintf(number, sizeof(number), " @%lu",
+                       (unsigned long)(uint32_t)_node->a);
+        d_parsegen_internal_put(_writer, number);
+    }
+
+    return;
+}
+
+
 /*
 d_parsegen_internal_render
-  Writes one expression, parenthesising a child that binds more loosely than
-its parent.
-
-Parameter(s):
-  _grammar: the grammar holding the node.
-  _node:    the node to render.
-  _outer:   the binding strength of the context.
-  _writer:  the writer to append to.
-Return:
-  none.
+  A switch on the node's kind: the empty expression, any symbol and a
+reference are written here, and each kind with more to it goes to a helper,
+which writes its children through this function again. A node whose kind
+binds more loosely than `_outer` is wrapped in parentheses, so the text
+reads back as the same tree.
 */
 static
 void d_parsegen_internal_render(
@@ -1536,176 +1908,46 @@ void d_parsegen_internal_render(
             d_parsegen_internal_put(_writer, ".");
             break;
 
-        case D_PARSEGEN_NODE_CLASS:
-        {
-            const struct dj_parse_charset* const set =
-                (const struct dj_parse_charset*)
-                d_parse_pool_data(&_grammar->pool, (uint32_t)node->a);
-
-            char rendered[96];
-
-            rendered[0] = '\0';
-
-            if (set)
-            {
-                (void)d_parse_charset_render(set, rendered, sizeof(rendered));
-            }
-
-            d_parsegen_internal_put(_writer, rendered);
-            break;
-        }
-
-        case D_PARSEGEN_NODE_LITERAL:
-        {
-            char quoted[128];
-
-            (void)snprintf(quoted,
-                           sizeof(quoted),
-                           "'%s'",
-                           d_parse_pool_string(&_grammar->pool,
-                                               (uint32_t)node->a));
-
-            d_parsegen_internal_put(_writer, quoted);
-            break;
-        }
-
         case D_PARSEGEN_NODE_REF:
             d_parsegen_internal_put(_writer,
                                     d_parse_pool_string(&_grammar->pool,
                                                         (uint32_t)node->a));
             break;
 
+        case D_PARSEGEN_NODE_CLASS:
+        case D_PARSEGEN_NODE_LITERAL:
+            d_parsegen_internal_render_text(_grammar, node, _writer);
+            break;
+
         case D_PARSEGEN_NODE_SEQUENCE:
         case D_PARSEGEN_NODE_ORDERED_CHOICE:
         case D_PARSEGEN_NODE_UNORDERED_CHOICE:
-        {
-            // `/` for ordered and `|` for unordered, so the distinction the
-            // model refuses to blur is visible in the text as well
-            const char* const separator =
-                (node->kind == (uint16_t)D_PARSEGEN_NODE_SEQUENCE)
-                ? " "
-                : ((node->kind == (uint16_t)D_PARSEGEN_NODE_ORDERED_CHOICE)
-                   ? " / "
-                   : " | ");
-
-            int32_t cursor = node->child;
-            int     first  = 1;
-
-            while (cursor != D_PARSEGEN_NO_NODE)
-            {
-                if (!first)
-                {
-                    d_parsegen_internal_put(_writer, separator);
-                }
-
-                first = 0;
-
-                const struct dj_parsegen_node* const child =
-                    d_parsegen_node_at(_grammar, cursor);
-
-                d_parsegen_internal_render(_grammar,
-                                           cursor,
-                                           info->precedence,
-                                           _writer);
-
-                cursor = child ? child->next : D_PARSEGEN_NO_NODE;
-            }
+            d_parsegen_internal_render_list(_grammar,
+                                            node,
+                                            info->precedence,
+                                            _writer);
             break;
-        }
 
         case D_PARSEGEN_NODE_REPEAT:
-        {
-            d_parsegen_internal_render(_grammar,
-                                       node->child,
-                                       info->precedence,
-                                       _writer);
-
-            const uint32_t minimum = (uint32_t)node->a;
-            const uint32_t maximum = (uint32_t)node->b;
-
-            if ( (minimum == 0u) &&
-                 (maximum == D_PARSEGEN_UNBOUNDED) )
-            {
-                d_parsegen_internal_put(_writer, "*");
-            }
-            else if ( (minimum == 1u) &&
-                      (maximum == D_PARSEGEN_UNBOUNDED) )
-            {
-                d_parsegen_internal_put(_writer, "+");
-            }
-            else if ( (minimum == 0u) &&
-                      (maximum == 1u) )
-            {
-                d_parsegen_internal_put(_writer, "?");
-            }
-            else
-            {
-                char bounds[32];
-
-                if (maximum == D_PARSEGEN_UNBOUNDED)
-                {
-                    (void)snprintf(bounds,
-                                   sizeof(bounds),
-                                   "{%u,}",
-                                   (unsigned)minimum);
-                }
-                else
-                {
-                    (void)snprintf(bounds,
-                                   sizeof(bounds),
-                                   "{%u,%u}",
-                                   (unsigned)minimum,
-                                   (unsigned)maximum);
-                }
-
-                d_parsegen_internal_put(_writer, bounds);
-            }
+            d_parsegen_internal_render_repeat(_grammar,
+                                              node,
+                                              info->precedence,
+                                              _writer);
             break;
-        }
 
         case D_PARSEGEN_NODE_CAPTURE:
-        {
-            d_parsegen_internal_put(_writer, "<");
-
-            if (node->b != D_PARSEGEN_NO_NODE)
-            {
-                d_parsegen_internal_put(_writer,
-                                        d_parse_pool_string(&_grammar->pool,
-                                                            (uint32_t)node->b));
-                d_parsegen_internal_put(_writer, ": ");
-            }
-
-            d_parsegen_internal_render(_grammar, node->child, 0u, _writer);
-            d_parsegen_internal_put(_writer, ">");
-            break;
-        }
-
         case D_PARSEGEN_NODE_AND_PREDICATE:
-            d_parsegen_internal_put(_writer, "&");
-            d_parsegen_internal_render(_grammar,
-                                       node->child,
-                                       info->precedence,
-                                       _writer);
-            break;
-
         case D_PARSEGEN_NODE_NOT_PREDICATE:
-            d_parsegen_internal_put(_writer, "!");
-            d_parsegen_internal_render(_grammar,
-                                       node->child,
-                                       info->precedence,
-                                       _writer);
+        case D_PARSEGEN_NODE_ACTION:
+            d_parsegen_internal_render_modifier(_grammar,
+                                                node,
+                                                info->precedence,
+                                                _writer);
             break;
 
-        case D_PARSEGEN_NODE_ACTION:
-            d_parsegen_internal_render(_grammar,
-                                       node->child,
-                                       info->precedence,
-                                       _writer);
-            d_parsegen_internal_put(_writer, " %{");
-            d_parsegen_internal_put(_writer,
-                                    d_parse_pool_string(&_grammar->pool,
-                                                        (uint32_t)node->a));
-            d_parsegen_internal_put(_writer, "}%");
+        case D_PARSEGEN_NODE_TOKEN:
+        case D_PARSEGEN_NODE_HANDLE:
+            d_parsegen_internal_render_marked(_grammar, node, _writer);
             break;
 
         default:
@@ -1724,16 +1966,9 @@ void d_parsegen_internal_render(
 
 /*
 d_parsegen_expr_render
-  Writes one expression in the canonical notation.
-
-Parameter(s):
-  _grammar: the grammar holding the node; may be NULL.
-  _node:    the node to render.
-  _out:     the buffer to write into; may be NULL when _size is 0.
-  _size:    the size of _out in bytes, including the terminator.
-Return:
-  The number of characters the full rendering would occupy, excluding the
-terminator.
+  Sets up a writer over the buffer, empties the buffer, and renders the node at
+the outermost precedence. The writer keeps counting once the buffer is full, so
+the return is the full length.
 */
 size_t d_parsegen_expr_render(
     const struct dj_parsegen_grammar* _grammar,
@@ -1764,20 +1999,8 @@ size_t d_parsegen_expr_render(
 
 /*
 d_parsegen_grammar_render
-  Writes a whole grammar in the canonical notation, one rule per line.
-NOTE:
-  What the grammar MEANS rather than the spelling it arrived in, so a round
-trip through any frontend produces the same text - which makes this the
-natural oracle for a frontend test as well as the readable form of a grammar
-that was built in code.
-
-Parameter(s):
-  _grammar: the grammar to render; may be NULL.
-  _out:     the buffer to write into; may be NULL when _size is 0.
-  _size:    the size of _out in bytes, including the terminator.
-Return:
-  The number of characters the full rendering would occupy, excluding the
-terminator.
+  Each rule as `name = body ;` and a newline, through the same writer as
+d_parsegen_expr_render, so a short buffer still yields the full length.
 */
 size_t d_parsegen_grammar_render(
     const struct dj_parsegen_grammar* _grammar,

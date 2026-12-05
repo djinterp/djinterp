@@ -1,0 +1,3 @@
+spec refused
+error 64:0 2:9 a group is not closed with `)`
+exit 1

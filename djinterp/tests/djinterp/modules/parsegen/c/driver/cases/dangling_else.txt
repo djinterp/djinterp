@@ -1,0 +1,2 @@
+; the dangling else: the grammar's own conflict, on every kind
+s = "i" s / "i" s "e" s / "x"

@@ -1,0 +1,2836 @@
+/*******************************************************************************
+* djinterp [c][parsegen]                                                   glr.c
+*
+*   RNGLR over a lattice, as Scott and Johnstone give
+* it, with these extensions, each kept to the place it changes:
+*   - POSITIONS ARE A LATTICE'S. A shift goes from position i to the edge's
+*     end, which may be any later position, so each position keeps its own
+*     pending reductions; positions are processed in order, and every edge
+*     goes forward, so all shifts into a position are done before it is.
+*   - LOOKAHEAD IS A SET. A position's lookahead is every terminal an edge
+*     leaving it - or leaving where a skip from it lands - carries, and $end
+*     where the last position is reachable. A reduction is scheduled once
+*     for any of them.
+*   - FOREST NODES ARE KEYED BY VALUE. The reduce hook runs before a family's
+*     node is chosen, since the node depends on the value; a GSS edge whose
+*     label differs is a different edge, and reductions through it are
+*     scheduled as through any new edge.
+*   - EMPTY DERIVATIONS ARE PER SYMBOL AND VALUE. Each nullable nonterminal's
+*     empty derivations are evaluated once per parse, through the hook, into
+*     shared nodes; a right-nulled reduction's empty tail is each
+*     combination of its symbols' empty nodes.
+*
+*
+* path:      /src/djinterp/modules/parsegen/c/glr.c
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
+*                                                            revised: 2026.12.03
+*******************************************************************************/
+#include "../../../../../inc/djinterp/modules/parsegen/c/glr.h"  // corresponding header
+// std
+#include <string.h>  // memcmp, memcpy, memset
+// djinterp
+#include "./forest_internal.h"  // the walk that finds a cycle
+#include "../../../../../inc/djinterp/c/memory/arena.h"  // d_arena_allocate_array
+
+
+// D_INTERNAL_GLR_NONE
+//   macro: "no node", "no edge", "no entry".
+#define D_INTERNAL_GLR_NONE     0xFFFFFFFFu
+
+
+// dj_parsegen_internal_glr_vec
+//   struct: a growing array drawn from the parse's arena.
+struct dj_parsegen_internal_glr_vec
+{
+    void*    data;
+    uint32_t count;
+    uint32_t capacity;
+    uint32_t stride;
+    uint32_t reserved;
+};
+
+// dj_parsegen_internal_glr_map
+//   struct: an open-addressed map from 64-bit digests to ids; ids that share
+// a digest are told apart by the caller's comparison.
+struct dj_parsegen_internal_glr_map
+{
+    uint64_t* keys;
+    uint32_t* ids;
+    uint32_t  capacity;
+    uint32_t  count;
+};
+
+// dj_parsegen_internal_glr_node
+//   struct: a GSS node: a state at a position, its edges, and the next node
+// of its position.
+struct dj_parsegen_internal_glr_node
+{
+    uint32_t state;
+    uint32_t position;
+    uint32_t edges;
+    uint32_t next;
+};
+
+// dj_parsegen_internal_glr_edge
+//   struct: a GSS edge, to an older node, labelled with a forest node.
+struct dj_parsegen_internal_glr_edge
+{
+    uint32_t target;
+    uint32_t label;
+    uint32_t next;
+    uint32_t reserved;
+};
+
+// dj_parsegen_internal_glr_family
+//   struct: a family while the forest grows: its owner, and the next family
+// of the same owner.
+struct dj_parsegen_internal_glr_family
+{
+    struct dj_parsegen_forest_family family;
+    uint32_t                         owner;
+    uint32_t                         next;
+};
+
+// dj_parsegen_internal_glr_reduction
+//   struct: a pending reduction (RNGLR's (v, X, m, f, y)): by `production`
+// of `length` symbols, the first edge already taken - labelled `label` - to
+// `node`; for a length of 0, `node` is where it starts.
+struct dj_parsegen_internal_glr_reduction
+{
+    uint32_t node;
+    uint32_t production;
+    uint32_t length;
+    uint32_t label;
+    uint32_t next;
+    uint32_t reserved;
+};
+
+// dj_parsegen_internal_glr_skip
+//   struct: a position a run of skip edges reaches, and the least it costs.
+struct dj_parsegen_internal_glr_skip
+{
+    uint32_t position;
+    uint32_t reserved;
+    uint64_t cost;
+};
+
+// dj_parsegen_internal_glr
+//   struct: one parse's working state.
+struct dj_parsegen_internal_glr
+{
+    const struct dj_parsegen_tables*        t;
+    const struct dj_parsegen_lattice*       lattice;
+    struct dj_arena*                        arena;
+    struct dj_parse_diag_sink*              diag;
+    dj_parsegen_reduce_fn                   reduce;
+    void*                                   reduce_ctx;
+    uint32_t                                value_size;
+    uint32_t                                max_nodes;
+    uint32_t                                max_forest;
+    uint32_t                                max_empty;
+    uint32_t                                positions;
+    int                                     limited;
+    int                                     failed;
+    uint32_t*                               edge_index;
+    uint32_t*                               edge_order;
+    uint32_t*                               skip_index;
+    struct dj_parsegen_internal_glr_vec     skips;
+    struct dj_parsegen_termset*             lookahead;
+    uint32_t*                               head;
+    uint32_t*                               pending;
+    uint32_t*                               start_node;
+    uint32_t*                               empty_index;
+    struct dj_parsegen_internal_glr_vec     empty;
+    struct dj_parsegen_internal_glr_vec     gnodes;
+    struct dj_parsegen_internal_glr_vec     gedges;
+    struct dj_parsegen_internal_glr_vec     fnodes;
+    struct dj_parsegen_internal_glr_vec     families;
+    struct dj_parsegen_internal_glr_vec     children;
+    struct dj_parsegen_internal_glr_vec     values;
+    struct dj_parsegen_internal_glr_vec     reductions;
+    struct dj_parsegen_internal_glr_vec     scratch;
+    struct dj_parsegen_internal_glr_vec     pointers;
+    struct dj_parsegen_internal_glr_map     gnode_map;
+    struct dj_parsegen_internal_glr_map     fnode_map;
+    struct dj_parsegen_internal_glr_map     family_map;
+    struct dj_parsegen_internal_glr_map     leaf_map;
+    struct dj_parsegen_internal_glr_map     reduction_map;
+    unsigned char*                          value;
+    uint32_t                                top;
+    uint64_t                                steps;
+};
+
+
+/**
+ * @brief Folds a 32-bit value into a 64-bit digest.
+ *
+ * @param[in] _digest  the digest.
+ * @param[in] _value   the value.
+ * @return The digest afterwards.
+ */
+static
+uint64_t d_parsegen_glr_internal_mix(
+    uint64_t _digest,
+    uint32_t _value
+)
+{
+    _digest ^= (uint64_t)_value + 0x9E3779B97F4A7C15ULL +
+               (_digest << 6) + (_digest >> 2);
+
+    return _digest * 0xBF58476D1CE4E5B9ULL;
+}
+
+
+/**
+ * @brief Zeroed storage from the parse's arena; a refusal is the byte cap
+ *        reached.
+ *
+ * @param[in,out] _glr     the parse.
+ * @param[in]     _count   the entries.
+ * @param[in]     _stride  the size of one.
+ * @return The storage, or NULL - the parse is then limited.
+ */
+static
+void* d_parsegen_glr_internal_alloc(
+    struct dj_parsegen_internal_glr* _glr,
+    uint32_t                         _count,
+    uint32_t                         _stride
+)
+{
+    const uint32_t count = (_count > 0u) ? _count : 1u;
+    void* const    data  = d_arena_allocate_array(_glr->arena, count,
+                                                  _stride, 8u);
+
+    if (!data)
+    {
+        _glr->limited = 1;
+
+        return NULL;
+    }
+
+    memset(data, 0, (size_t)count * (size_t)_stride);
+
+    return data;
+}
+
+
+/**
+ * @brief Appends a zeroed entry to a growing array.
+ *
+ * @param[in,out] _glr  the parse.
+ * @param[in,out] _vec  the array.
+ * @return The entry's index, or D_INTERNAL_GLR_NONE when the arena refused.
+ */
+static
+uint32_t d_parsegen_glr_internal_push(
+    struct dj_parsegen_internal_glr*     _glr,
+    struct dj_parsegen_internal_glr_vec* _vec
+)
+{
+    if (_vec->count >= _vec->capacity)
+    {
+        const uint32_t capacity = (_vec->capacity > 0u)
+                                  ? _vec->capacity * 2u : 64u;
+        void* const    grown    = d_parsegen_glr_internal_alloc(
+                                      _glr, capacity, _vec->stride);
+
+        if (!grown)
+        {
+            return D_INTERNAL_GLR_NONE;
+        }
+
+        if (_vec->count > 0u)
+        {
+            memcpy(grown, _vec->data,
+                   (size_t)_vec->count * (size_t)_vec->stride);
+        }
+
+        _vec->data     = grown;
+        _vec->capacity = capacity;
+    }
+
+    memset((char*)_vec->data + ((size_t)_vec->count * _vec->stride), 0,
+           _vec->stride);
+
+    return _vec->count++;
+}
+
+
+/**
+ * @brief Doubles a map, re-placing every entry.
+ *
+ * @param[in,out] _glr  the parse.
+ * @param[in,out] _map  the map.
+ * @return 0 on success; -1 when the arena refused.
+ */
+static
+int d_parsegen_glr_internal_map_grow(
+    struct dj_parsegen_internal_glr*     _glr,
+    struct dj_parsegen_internal_glr_map* _map
+)
+{
+    const uint32_t capacity = (_map->capacity > 0u) ? _map->capacity * 2u
+                                                    : 256u;
+    uint64_t* const keys = (uint64_t*)d_parsegen_glr_internal_alloc(
+                               _glr, capacity, 8u);
+    uint32_t* const ids  = (uint32_t*)d_parsegen_glr_internal_alloc(
+                               _glr, capacity, 4u);
+
+    if ( (!keys) || (!ids) )
+    {
+        return -1;
+    }
+
+    memset(ids, 0xFF, (size_t)capacity * 4u);
+
+    for (uint32_t at = 0u; at < _map->capacity; at++)
+    {
+        uint32_t slot = (uint32_t)(_map->keys[at] >> 32) & (capacity - 1u);
+
+        if (_map->ids[at] == D_INTERNAL_GLR_NONE)
+        {
+            continue;
+        }
+
+        while (ids[slot] != D_INTERNAL_GLR_NONE)
+        {
+            slot = (slot + 1u) & (capacity - 1u);
+        }
+
+        keys[slot] = _map->keys[at];
+        ids[slot]  = _map->ids[at];
+    }
+
+    _map->keys     = keys;
+    _map->ids      = ids;
+    _map->capacity = capacity;
+
+    return 0;
+}
+
+
+/**
+ * @brief Records an id under a digest.
+ *
+ * @param[in,out] _glr  the parse.
+ * @param[in,out] _map  the map.
+ * @param[in]     _key  the digest.
+ * @param[in]     _id   the id.
+ * @return 0 on success; -1 when the arena refused.
+ */
+static
+int d_parsegen_glr_internal_map_insert(
+    struct dj_parsegen_internal_glr*     _glr,
+    struct dj_parsegen_internal_glr_map* _map,
+    uint64_t                             _key,
+    uint32_t                             _id
+)
+{
+    if ( ((_map->count + 1u) * 2u > _map->capacity)                  &&
+         (d_parsegen_glr_internal_map_grow(_glr, _map) != 0)         )
+    {
+        return -1;
+    }
+
+    uint32_t slot = (uint32_t)(_key >> 32) & (_map->capacity - 1u);
+
+    while (_map->ids[slot] != D_INTERNAL_GLR_NONE)
+    {
+        slot = (slot + 1u) & (_map->capacity - 1u);
+    }
+
+    _map->keys[slot] = _key;
+    _map->ids[slot]  = _id;
+    _map->count++;
+
+    return 0;
+}
+
+
+/**
+ * @brief Walks the ids recorded under a digest.
+ *
+ * @param[in]     _map     the map.
+ * @param[in]     _key     the digest.
+ * @param[in,out] _cursor  in, 0 to start or the last result's cursor; out, the
+ *                         next.
+ * @return The next id under the digest, or D_INTERNAL_GLR_NONE when there is
+ *         none.
+ */
+static
+uint32_t d_parsegen_glr_internal_map_next(
+    const struct dj_parsegen_internal_glr_map* _map,
+    uint64_t                                   _key,
+    uint32_t*                                  _cursor
+)
+{
+    if (_map->capacity == 0u)
+    {
+        return D_INTERNAL_GLR_NONE;
+    }
+
+    uint32_t slot = (((uint32_t)(_key >> 32)) + *_cursor) &
+                    (_map->capacity - 1u);
+
+    while (_map->ids[slot] != D_INTERNAL_GLR_NONE)
+    {
+        (*_cursor)++;
+
+        if (_map->keys[slot] == _key)
+        {
+            return _map->ids[slot];
+        }
+
+        slot = (slot + 1u) & (_map->capacity - 1u);
+    }
+
+    return D_INTERNAL_GLR_NONE;
+}
+
+
+// accessors: entries of the parse's growing arrays, by index
+#define D_INTERNAL_GLR_GNODE(glr, at)                                          \
+    (((struct dj_parsegen_internal_glr_node*)(glr)->gnodes.data)[(at)])
+#define D_INTERNAL_GLR_GEDGE(glr, at)                                          \
+    (((struct dj_parsegen_internal_glr_edge*)(glr)->gedges.data)[(at)])
+#define D_INTERNAL_GLR_FNODE(glr, at)                                          \
+    (((struct dj_parsegen_forest_node*)(glr)->fnodes.data)[(at)])
+#define D_INTERNAL_GLR_FAMILY(glr, at)                                         \
+    (((struct dj_parsegen_internal_glr_family*)(glr)->families.data)[(at)])
+#define D_INTERNAL_GLR_CHILD(glr, at)                                          \
+    (((uint32_t*)(glr)->children.data)[(at)])
+#define D_INTERNAL_GLR_REDUCTION(glr, at)                                      \
+    (((struct dj_parsegen_internal_glr_reduction*)                             \
+      (glr)->reductions.data)[(at)])
+
+
+/**
+ * @brief A forest node's value, by its offset.
+ *
+ * @param[in] _glr     the parse.
+ * @param[in] _offset  the offset.
+ * @return The value's bytes.
+ */
+static
+const unsigned char* d_parsegen_glr_internal_value(
+    const struct dj_parsegen_internal_glr* _glr,
+    uint32_t                               _offset
+)
+{
+    return (const unsigned char*)_glr->values.data + _offset;
+}
+
+
+/**
+ * @brief Stores a value, returning its offset; with no values, every value is
+ *        the one at offset 0.
+ *
+ * @param[in,out] _glr    the parse.
+ * @param[in]     _value  the bytes; NULL stores zeros.
+ * @return The offset, or D_INTERNAL_GLR_NONE when the arena refused.
+ */
+static
+uint32_t d_parsegen_glr_internal_store(
+    struct dj_parsegen_internal_glr* _glr,
+    const void*                      _value
+)
+{
+    if (_glr->value_size == 0u)
+    {
+        return 0u;
+    }
+
+    const uint32_t at = d_parsegen_glr_internal_push(_glr, &_glr->values);
+
+    if (at == D_INTERNAL_GLR_NONE)
+    {
+        return D_INTERNAL_GLR_NONE;
+    }
+
+    // offsets are 32 bits; a forest past them is past every cap
+    if ((uint64_t)at * _glr->value_size >= (uint64_t)D_INTERNAL_GLR_NONE)
+    {
+        _glr->limited = 1;
+
+        return D_INTERNAL_GLR_NONE;
+    }
+
+    if (_value != NULL)
+    {
+        memcpy((unsigned char*)_glr->values.data +
+               ((size_t)at * _glr->value_size), _value, _glr->value_size);
+    }
+
+    return at * _glr->value_size;
+}
+
+
+/**
+ * @brief A digest of value bytes.
+ *
+ * @param[in] _glr    the parse.
+ * @param[in] _value  the bytes; may be NULL with no values.
+ * @return The digest.
+ */
+static
+uint64_t d_parsegen_glr_internal_value_digest(
+    const struct dj_parsegen_internal_glr* _glr,
+    const unsigned char*                   _value
+)
+{
+    uint64_t digest = 0x84222325CBF29CE4ULL;
+
+    for (uint32_t at = 0u; (_value != NULL) && (at < _glr->value_size); at++)
+    {
+        digest = (digest ^ _value[at]) * 1099511628211ULL;
+    }
+
+    return digest;
+}
+
+
+/**
+ * @brief Whether a stored value equals given bytes.
+ *
+ * @param[in] _glr     the parse.
+ * @param[in] _offset  the stored value's offset.
+ * @param[in] _value   the bytes.
+ * @return 1 if they are equal; 0 otherwise.
+ */
+static
+int d_parsegen_glr_internal_same_value(
+    const struct dj_parsegen_internal_glr* _glr,
+    uint32_t                               _offset,
+    const unsigned char*                   _value
+)
+{
+    if (_glr->value_size == 0u)
+    {
+        return 1;
+    }
+
+    return (memcmp(d_parsegen_glr_internal_value(_glr, _offset), _value,
+                   _glr->value_size) == 0) ? 1 : 0;
+}
+
+
+/**
+ * @brief Whether the forest or the stack has reached its cap; reaching it
+ *        limits the parse.
+ *
+ * @param[in,out] _glr  the parse.
+ * @return 1 if a cap is reached; 0 otherwise.
+ */
+static
+int d_parsegen_glr_internal_counted(
+    struct dj_parsegen_internal_glr* _glr
+)
+{
+    if ( (_glr->gnodes.count >= _glr->max_nodes)                        ||
+         (_glr->fnodes.count + _glr->families.count >= _glr->max_forest) )
+    {
+        _glr->limited = 1;
+    }
+
+    return _glr->limited;
+}
+
+
+/**
+ * @brief The GSS node with a state at a position, made if there is none.
+ *
+ * @param[in,out] _glr       the parse.
+ * @param[in]     _state     the state.
+ * @param[in]     _position  the position.
+ * @param[out]    _made      receives 1 when the node is new; may be NULL.
+ * @return The node, or D_INTERNAL_GLR_NONE when the parse is limited.
+ */
+static
+uint32_t d_parsegen_glr_internal_gnode(
+    struct dj_parsegen_internal_glr* _glr,
+    uint32_t                         _state,
+    uint32_t                         _position,
+    int*                             _made
+)
+{
+    const uint64_t key = d_parsegen_glr_internal_mix(
+                             d_parsegen_glr_internal_mix(1u, _state),
+                             _position);
+    uint32_t       cursor = 0u;
+    uint32_t       found  = 0u;
+
+    while ((found = d_parsegen_glr_internal_map_next(&_glr->gnode_map, key,
+                                                     &cursor)) !=
+           D_INTERNAL_GLR_NONE)
+    {
+        if ( (D_INTERNAL_GLR_GNODE(_glr, found).state == _state)       &&
+             (D_INTERNAL_GLR_GNODE(_glr, found).position == _position) )
+        {
+            if (_made != NULL) { *_made = 0; }
+
+            return found;
+        }
+    }
+
+    if (d_parsegen_glr_internal_counted(_glr))
+    {
+        return D_INTERNAL_GLR_NONE;
+    }
+
+    const uint32_t made = d_parsegen_glr_internal_push(_glr, &_glr->gnodes);
+
+    if ( (made == D_INTERNAL_GLR_NONE)                                   ||
+         (d_parsegen_glr_internal_map_insert(_glr, &_glr->gnode_map, key,
+                                             made) != 0)                 )
+    {
+        return D_INTERNAL_GLR_NONE;
+    }
+
+    D_INTERNAL_GLR_GNODE(_glr, made).state    = _state;
+    D_INTERNAL_GLR_GNODE(_glr, made).position = _position;
+    D_INTERNAL_GLR_GNODE(_glr, made).edges    = D_INTERNAL_GLR_NONE;
+    D_INTERNAL_GLR_GNODE(_glr, made).next     = _glr->head[_position];
+    _glr->head[_position]                     = made;
+
+    if (_made != NULL) { *_made = 1; }
+
+    return made;
+}
+
+
+/**
+ * @brief Adds a labelled edge between two GSS nodes, unless it is there.
+ *
+ * @param[in,out] _glr    the parse.
+ * @param[in]     _from   the newer node.
+ * @param[in]     _to     the older node.
+ * @param[in]     _label  the forest node it is labelled with.
+ * @return 1 if the edge is new; 0 if it was there; -1 when the parse is
+ *         limited.
+ */
+static
+int d_parsegen_glr_internal_gedge(
+    struct dj_parsegen_internal_glr* _glr,
+    uint32_t                         _from,
+    uint32_t                         _to,
+    uint32_t                         _label
+)
+{
+    for (uint32_t at = D_INTERNAL_GLR_GNODE(_glr, _from).edges;
+         at != D_INTERNAL_GLR_NONE;
+         at = D_INTERNAL_GLR_GEDGE(_glr, at).next)
+    {
+        if ( (D_INTERNAL_GLR_GEDGE(_glr, at).target == _to)    &&
+             (D_INTERNAL_GLR_GEDGE(_glr, at).label == _label)  )
+        {
+            return 0;
+        }
+    }
+
+    const uint32_t edge = d_parsegen_glr_internal_push(_glr, &_glr->gedges);
+
+    if (edge == D_INTERNAL_GLR_NONE)
+    {
+        return -1;
+    }
+
+    D_INTERNAL_GLR_GEDGE(_glr, edge).target = _to;
+    D_INTERNAL_GLR_GEDGE(_glr, edge).label  = _label;
+    D_INTERNAL_GLR_GEDGE(_glr, edge).next   =
+        D_INTERNAL_GLR_GNODE(_glr, _from).edges;
+    D_INTERNAL_GLR_GNODE(_glr, _from).edges = edge;
+    _glr->steps++;
+
+    return 1;
+}
+
+
+/**
+ * @brief The forest node for a symbol over a span with a value, made if there
+ *        is none.
+ *
+ * @param[in,out] _glr     the parse.
+ * @param[in]     _symbol  the symbol.
+ * @param[in]     _start   the span's start, or D_PARSEGEN_NO_POSITION.
+ * @param[in]     _end     its end, or D_PARSEGEN_NO_POSITION.
+ * @param[in]     _value   the value's bytes; may be NULL with no values.
+ * @param[in]     _flags   the node's flags, when it is made.
+ * @return The node, or D_INTERNAL_GLR_NONE when the parse is limited.
+ */
+static
+uint32_t d_parsegen_glr_internal_fnode(
+    struct dj_parsegen_internal_glr* _glr,
+    uint32_t                         _symbol,
+    uint32_t                         _start,
+    uint32_t                         _end,
+    const unsigned char*             _value,
+    uint32_t                         _flags
+)
+{
+    const uint64_t key = d_parsegen_glr_internal_mix(
+        d_parsegen_glr_internal_mix(
+            d_parsegen_glr_internal_mix(
+                d_parsegen_glr_internal_value_digest(_glr, _value),
+                _symbol),
+            _start),
+        _end);
+    uint32_t cursor = 0u;
+    uint32_t found  = 0u;
+
+    while ((found = d_parsegen_glr_internal_map_next(&_glr->fnode_map, key,
+                                                     &cursor)) !=
+           D_INTERNAL_GLR_NONE)
+    {
+        const struct dj_parsegen_forest_node* const node =
+            &D_INTERNAL_GLR_FNODE(_glr, found);
+
+        if ( (node->symbol == _symbol) && (node->start == _start)     &&
+             (node->end == _end)                                      &&
+             (d_parsegen_glr_internal_same_value(_glr, node->value,
+                                                 _value))             )
+        {
+            return found;
+        }
+    }
+
+    if (d_parsegen_glr_internal_counted(_glr))
+    {
+        return D_INTERNAL_GLR_NONE;
+    }
+
+    const uint32_t value = d_parsegen_glr_internal_store(_glr, _value);
+    const uint32_t made  = (value != D_INTERNAL_GLR_NONE)
+                           ? d_parsegen_glr_internal_push(_glr, &_glr->fnodes)
+                           : D_INTERNAL_GLR_NONE;
+
+    if ( (made == D_INTERNAL_GLR_NONE)                                   ||
+         (d_parsegen_glr_internal_map_insert(_glr, &_glr->fnode_map, key,
+                                             made) != 0)                 )
+    {
+        return D_INTERNAL_GLR_NONE;
+    }
+
+    struct dj_parsegen_forest_node* const node = &D_INTERNAL_GLR_FNODE(_glr,
+                                                                       made);
+
+    node->symbol       = _symbol;
+    node->start        = _start;
+    node->end          = _end;
+    node->flags        = _flags;
+    node->value        = value;
+    node->edge         = D_INTERNAL_GLR_NONE;
+    node->first_family = D_INTERNAL_GLR_NONE;
+
+    return made;
+}
+
+
+/**
+ * @brief Adds a family to a forest node, unless the node has it already.
+ *
+ * @param[in,out] _glr         the parse.
+ * @param[in]     _owner       the node.
+ * @param[in]     _production  the production, or the start's index for the top
+ *                             node.
+ * @param[in]     _children    the children, in order.
+ * @param[in]     _count       how many.
+ * @param[in]     _cost        the cost the reduction added.
+ * @return 0 on success, added or not; -1 when the parse is limited.
+ */
+static
+int d_parsegen_glr_internal_family(
+    struct dj_parsegen_internal_glr* _glr,
+    uint32_t                         _owner,
+    uint32_t                         _production,
+    const uint32_t*                  _children,
+    uint32_t                         _count,
+    uint64_t                         _cost
+)
+{
+    uint64_t key = d_parsegen_glr_internal_mix(
+                       d_parsegen_glr_internal_mix(7u, _owner), _production);
+    uint32_t cursor = 0u;
+    uint32_t found  = 0u;
+
+    for (uint32_t at = 0u; at < _count; at++)
+    {
+        key = d_parsegen_glr_internal_mix(key, _children[at]);
+    }
+
+    while ((found = d_parsegen_glr_internal_map_next(&_glr->family_map, key,
+                                                     &cursor)) !=
+           D_INTERNAL_GLR_NONE)
+    {
+        const struct dj_parsegen_internal_glr_family* const family =
+            &D_INTERNAL_GLR_FAMILY(_glr, found);
+
+        if ( (family->owner == _owner)                                  &&
+             (family->family.production == _production)                 &&
+             (family->family.child_count == _count)                     &&
+             ( (_count == 0u) ||
+               (memcmp(&D_INTERNAL_GLR_CHILD(_glr,
+                                             family->family.first_child),
+                       _children, (size_t)_count * 4u) == 0) )          )
+        {
+            return 0;
+        }
+    }
+
+    if (d_parsegen_glr_internal_counted(_glr))
+    {
+        return -1;
+    }
+
+    const uint32_t made  = d_parsegen_glr_internal_push(_glr,
+                                                        &_glr->families);
+    const uint32_t first = _glr->children.count;
+
+    for (uint32_t at = 0u; (made != D_INTERNAL_GLR_NONE) && (at < _count);
+         at++)
+    {
+        const uint32_t slot = d_parsegen_glr_internal_push(_glr,
+                                                           &_glr->children);
+
+        if (slot == D_INTERNAL_GLR_NONE)
+        {
+            return -1;
+        }
+
+        D_INTERNAL_GLR_CHILD(_glr, slot) = _children[at];
+    }
+
+    if ( (made == D_INTERNAL_GLR_NONE)                                   ||
+         (d_parsegen_glr_internal_map_insert(_glr, &_glr->family_map, key,
+                                             made) != 0)                 )
+    {
+        return -1;
+    }
+
+    struct dj_parsegen_internal_glr_family* const family =
+        &D_INTERNAL_GLR_FAMILY(_glr, made);
+
+    family->family.production  = _production;
+    family->family.first_child = first;
+    family->family.child_count = _count;
+    family->family.cost        = _cost;
+    family->owner              = _owner;
+    family->next               = D_INTERNAL_GLR_FNODE(_glr,
+                                                      _owner).first_family;
+    D_INTERNAL_GLR_FNODE(_glr, _owner).first_family = made;
+    _glr->steps++;
+
+    return 0;
+}
+
+
+/**
+ * @brief The leaf for a lattice edge entered from a position - the edge's own
+ *        start, or a position a run of skips before it began at.
+ *
+ * @param[in,out] _glr    the parse.
+ * @param[in]     _edge   the edge's index.
+ * @param[in]     _start  the position the leaf spans from.
+ * @param[in]     _skip   what the skips before it cost.
+ * @return The leaf, or D_INTERNAL_GLR_NONE when the parse is limited.
+ */
+static
+uint32_t d_parsegen_glr_internal_leaf(
+    struct dj_parsegen_internal_glr* _glr,
+    uint32_t                         _edge,
+    uint32_t                         _start,
+    uint64_t                         _skip
+)
+{
+    const struct dj_parsegen_edge* const edge = &_glr->lattice->edges[_edge];
+    const uint64_t key    = d_parsegen_glr_internal_mix(
+                                d_parsegen_glr_internal_mix(3u, _edge),
+                                _start);
+    uint32_t       cursor = 0u;
+    uint32_t       found  = d_parsegen_glr_internal_map_next(&_glr->leaf_map,
+                                                             key, &cursor);
+
+    while (found != D_INTERNAL_GLR_NONE)
+    {
+        if ( (D_INTERNAL_GLR_FNODE(_glr, found).edge == _edge)    &&
+             (D_INTERNAL_GLR_FNODE(_glr, found).start == _start)  )
+        {
+            return found;
+        }
+
+        found = d_parsegen_glr_internal_map_next(&_glr->leaf_map, key,
+                                                 &cursor);
+    }
+
+    if (d_parsegen_glr_internal_counted(_glr))
+    {
+        return D_INTERNAL_GLR_NONE;
+    }
+
+    const uint32_t value = d_parsegen_glr_internal_store(_glr, edge->value);
+    const uint32_t made  = (value != D_INTERNAL_GLR_NONE)
+                           ? d_parsegen_glr_internal_push(_glr, &_glr->fnodes)
+                           : D_INTERNAL_GLR_NONE;
+
+    if ( (made == D_INTERNAL_GLR_NONE)                                    ||
+         (d_parsegen_glr_internal_map_insert(_glr, &_glr->leaf_map, key,
+                                             made) != 0)                  )
+    {
+        return D_INTERNAL_GLR_NONE;
+    }
+
+    struct dj_parsegen_forest_node* const node = &D_INTERNAL_GLR_FNODE(_glr,
+                                                                       made);
+
+    node->symbol       = edge->terminal;
+    node->start        = _start;
+    node->end          = edge->to;
+    node->flags        = D_PARSEGEN_FOREST_LEAF;
+    node->value        = value;
+    node->edge         = _edge;
+    node->first_family = D_INTERNAL_GLR_NONE;
+    node->cost         = edge->cost + _skip;
+
+    return made;
+}
+
+
+/**
+ * @brief Queues a reduction at a position, unless it is queued already.
+ *
+ * @param[in,out] _glr         the parse.
+ * @param[in]     _position    the position.
+ * @param[in]     _node        where it continues from (see the reduction
+ *                             struct).
+ * @param[in]     _production  the production.
+ * @param[in]     _length      how many symbols it pops.
+ * @param[in]     _label       the first edge's label, or D_INTERNAL_GLR_NONE.
+ * @return 0 on success; -1 when the parse is limited.
+ */
+static
+int d_parsegen_glr_internal_schedule(
+    struct dj_parsegen_internal_glr* _glr,
+    uint32_t                         _position,
+    uint32_t                         _node,
+    uint32_t                         _production,
+    uint32_t                         _length,
+    uint32_t                         _label
+)
+{
+    const uint64_t key = d_parsegen_glr_internal_mix(
+        d_parsegen_glr_internal_mix(
+            d_parsegen_glr_internal_mix(
+                d_parsegen_glr_internal_mix(11u, _node), _production),
+            _length),
+        _label);
+    uint32_t cursor = 0u;
+    uint32_t found  = 0u;
+
+    while ((found = d_parsegen_glr_internal_map_next(&_glr->reduction_map,
+                                                     key, &cursor)) !=
+           D_INTERNAL_GLR_NONE)
+    {
+        const struct dj_parsegen_internal_glr_reduction* const r =
+            &D_INTERNAL_GLR_REDUCTION(_glr, found);
+
+        if ( (r->node == _node) && (r->production == _production) &&
+             (r->length == _length) && (r->label == _label) )
+        {
+            return 0;
+        }
+    }
+
+    const uint32_t made = d_parsegen_glr_internal_push(_glr,
+                                                       &_glr->reductions);
+
+    if ( (made == D_INTERNAL_GLR_NONE)                                     ||
+         (d_parsegen_glr_internal_map_insert(_glr, &_glr->reduction_map,
+                                             key, made) != 0)              )
+    {
+        return -1;
+    }
+
+    struct dj_parsegen_internal_glr_reduction* const r =
+        &D_INTERNAL_GLR_REDUCTION(_glr, made);
+
+    r->node                  = _node;
+    r->production            = _production;
+    r->length                = _length;
+    r->label                 = _label;
+    r->next                  = _glr->pending[_position];
+    _glr->pending[_position] = made;
+
+    return 0;
+}
+
+
+/**
+ * @brief Queues the reductions a GSS node's state has on its position's
+ *        lookahead: those of length 0 from the node itself, or those longer
+ *        through one edge.
+ *
+ * @param[in,out] _glr      the parse.
+ * @param[in]     _node     the node.
+ * @param[in]     _empty    1 for the reductions of length 0; 0 for the longer
+ *                          ones.
+ * @param[in]     _through  for longer ones, the node the edge leads to.
+ * @param[in]     _label    for longer ones, the edge's label.
+ * @return 0 on success; -1 when the parse is limited.
+ */
+static
+int d_parsegen_glr_internal_reductions_of(
+    struct dj_parsegen_internal_glr* _glr,
+    uint32_t                         _node,
+    int                              _empty,
+    uint32_t                         _through,
+    uint32_t                         _label
+)
+{
+    const uint32_t state    = D_INTERNAL_GLR_GNODE(_glr, _node).state;
+    const uint32_t position = D_INTERNAL_GLR_GNODE(_glr, _node).position;
+    const struct dj_parsegen_termset* const la = &_glr->lookahead[position];
+
+    for (uint32_t t = d_parsegen_termset_next(la, 0u);
+         t != D_PARSEGEN_TERMSET_NONE;
+         t = d_parsegen_termset_next(la, t + 1u))
+    {
+        const struct dj_parsegen_action* action = NULL;
+        const uint32_t count = d_parsegen_tables_actions(_glr->t, state, t,
+                                                         &action);
+
+        for (uint32_t at = 0u; at < count; at++)
+        {
+            if ( (action[at].kind != (uint16_t)D_PARSEGEN_ACTION_REDUCE) ||
+                 ((action[at].length == 0u) != (_empty != 0))           )
+            {
+                continue;
+            }
+
+            if (d_parsegen_glr_internal_schedule(
+                    _glr, position, _empty ? _node : _through,
+                    action[at].value, action[at].length,
+                    _empty ? D_INTERNAL_GLR_NONE : _label) != 0)
+            {
+                return -1;
+            }
+        }
+    }
+
+    return 0;
+}
+
+
+// dj_parsegen_internal_glr_delivery
+//   struct: what a reduction delivers its families to: the production and
+// how many symbols the stack gave it, the GSS node it reduces to (none for
+// an empty derivation being evaluated) and the position it ends at.
+struct dj_parsegen_internal_glr_delivery
+{
+    uint32_t production;
+    uint32_t length;
+    uint32_t to;
+    uint32_t position;
+};
+
+// dj_parsegen_internal_glr_empty
+//   struct: one empty derivation of a nullable symbol, with a value.
+struct dj_parsegen_internal_glr_empty
+{
+    uint32_t symbol;
+    uint32_t node;
+    uint32_t next;
+    uint32_t reserved;
+};
+
+
+/**
+ * @brief The first of a nullable symbol's empty derivations.
+ *
+ * @param[in] _glr     the parse.
+ * @param[in] _symbol  the symbol.
+ * @return Its entry in the parse's empty list, or D_INTERNAL_GLR_NONE.
+ */
+static
+uint32_t d_parsegen_glr_internal_empty_head(
+    const struct dj_parsegen_internal_glr* _glr,
+    uint32_t                               _symbol
+)
+{
+    return (_symbol < _glr->t->terminal_count)
+           ? D_INTERNAL_GLR_NONE
+           : _glr->empty_index[_symbol - _glr->t->terminal_count];
+}
+
+
+/**
+ * @brief An entry of the parse's empty list.
+ *
+ * @param[in] _glr    the parse.
+ * @param[in] _entry  the entry.
+ * @return The entry.
+ */
+static
+struct dj_parsegen_internal_glr_empty d_parsegen_glr_internal_empty_entry(
+    const struct dj_parsegen_internal_glr* _glr,
+    uint32_t                               _entry
+)
+{
+    return ((const struct dj_parsegen_internal_glr_empty*)
+            _glr->empty.data)[_entry];
+}
+
+
+/**
+ * @brief Adds a forest node to its symbol's empty derivations, at the end,
+ *        unless it is there or the symbol has as many as the cap allows.
+ *
+ * @param[in,out] _glr     the parse.
+ * @param[in]     _symbol  the symbol.
+ * @param[in]     _node    the empty node.
+ * @return 0 on success; -1 when the parse is limited.
+ */
+static
+int d_parsegen_glr_internal_note_empty(
+    struct dj_parsegen_internal_glr* _glr,
+    uint32_t                         _symbol,
+    uint32_t                         _node
+)
+{
+    uint32_t* link  = &_glr->empty_index[_symbol - _glr->t->terminal_count];
+    uint32_t  count = 0u;
+
+    while (*link != D_INTERNAL_GLR_NONE)
+    {
+        struct dj_parsegen_internal_glr_empty* const entry =
+            &((struct dj_parsegen_internal_glr_empty*)_glr->empty.data)
+            [*link];
+
+        if (entry->node == _node)
+        {
+            return 0;
+        }
+
+        count++;
+        link = &entry->next;
+    }
+
+    // a symbol with more empty values than the cap has, here, as many as
+    // the parse can hold: the forest would miss some, so the parse is limited
+    if (count >= _glr->max_empty)
+    {
+        _glr->limited = 1;
+
+        return -1;
+    }
+
+    const uint32_t made = d_parsegen_glr_internal_push(_glr, &_glr->empty);
+
+    if (made == D_INTERNAL_GLR_NONE)
+    {
+        return -1;
+    }
+
+    // the push may have moved the list, so the link is found again
+    link = &_glr->empty_index[_symbol - _glr->t->terminal_count];
+
+    while (*link != D_INTERNAL_GLR_NONE)
+    {
+        link = &((struct dj_parsegen_internal_glr_empty*)_glr->empty.data)
+               [*link].next;
+    }
+
+    ((struct dj_parsegen_internal_glr_empty*)_glr->empty.data)[made].symbol =
+        _symbol;
+    ((struct dj_parsegen_internal_glr_empty*)_glr->empty.data)[made].node =
+        _node;
+    ((struct dj_parsegen_internal_glr_empty*)_glr->empty.data)[made].next =
+        D_INTERNAL_GLR_NONE;
+    *link = made;
+
+    return 0;
+}
+
+
+/**
+ * @brief Runs the reduce hook over a family's children, when there is one.
+ *
+ * @param[in,out] _glr         the parse.
+ * @param[in]     _production  the production.
+ * @param[in]     _children    the children.
+ * @param[in]     _count       how many.
+ * @param[in]     _start       the span's start.
+ * @param[in]     _end         its end.
+ * @param[out]    _cost        receives the reduction's cost.
+ * @return 1 if the reduction stands, its value in the parse's value buffer; 0
+ *         if the hook rejected it.
+ */
+static
+int d_parsegen_glr_internal_hook(
+    struct dj_parsegen_internal_glr* _glr,
+    uint32_t                         _production,
+    const uint32_t*                  _children,
+    uint32_t                         _count,
+    uint32_t                         _start,
+    uint32_t                         _end,
+    uint64_t*                        _cost
+)
+{
+    const void** const pointers = (const void**)_glr->pointers.data;
+
+    *_cost = 0u;
+
+    if (!_glr->reduce)
+    {
+        return 1;
+    }
+
+    for (uint32_t at = 0u; at < _count; at++)
+    {
+        pointers[at] = d_parsegen_glr_internal_value(
+                           _glr, D_INTERNAL_GLR_FNODE(_glr,
+                                                      _children[at]).value);
+    }
+
+    memset(_glr->value, 0, _glr->value_size);
+    _glr->steps++;
+
+    return (_glr->reduce(_glr->reduce_ctx, _production,
+                         _glr->t->production_handle[_production],
+                         pointers, _count, _start, _end, _glr->value,
+                         _cost) != 0) ? 1 : 0;
+}
+
+
+/**
+ * @brief RNGLR's step after a reduction finds its node z: the GSS node for the
+ *        goto at the reduction's position gets an edge to `_to` labelled z, and
+ *        every reduction that new edge makes possible is queued.
+ *
+ * @param[in,out] _glr       the parse.
+ * @param[in]     _to        the GSS node the reduction reduced to.
+ * @param[in]     _symbol    the reduced nonterminal.
+ * @param[in]     _label     z.
+ * @param[in]     _position  the reduction's position.
+ * @param[in]     _length    how many symbols it popped.
+ * @return 0 on success; -1 when the parse is limited.
+ */
+static
+int d_parsegen_glr_internal_link(
+    struct dj_parsegen_internal_glr* _glr,
+    uint32_t                         _to,
+    uint32_t                         _symbol,
+    uint32_t                         _label,
+    uint32_t                         _position,
+    uint32_t                         _length
+)
+{
+    const uint32_t state = d_parsegen_tables_goto(
+                               _glr->t, D_INTERNAL_GLR_GNODE(_glr, _to).state,
+                               _symbol);
+    int            made  = 0;
+
+    if (state == D_PARSEGEN_LR_NONE)
+    {
+        return 0;
+    }
+
+    const uint32_t from = d_parsegen_glr_internal_gnode(_glr, state,
+                                                        _position, &made);
+
+    if (from == D_INTERNAL_GLR_NONE)
+    {
+        return -1;
+    }
+
+    const int fresh = d_parsegen_glr_internal_gedge(_glr, from, _to, _label);
+
+    if (fresh < 0)
+    {
+        return -1;
+    }
+
+    // a new node has its empty reductions; a new edge through a reduction
+    // of some length, the longer ones that start through it
+    if ( made &&
+         (d_parsegen_glr_internal_reductions_of(_glr, from, 1,
+                                                D_INTERNAL_GLR_NONE,
+                                                D_INTERNAL_GLR_NONE) != 0) )
+    {
+        return -1;
+    }
+
+    if ( (fresh == 1) && (_length != 0u) &&
+         (d_parsegen_glr_internal_reductions_of(_glr, from, 0, _to,
+                                                _label) != 0) )
+    {
+        return -1;
+    }
+
+    return 0;
+}
+
+
+/**
+ * @brief Delivers one family: through the hook, to its node - an empty
+ *        derivation's, or the forest node over the span that the reduction's
+ *        goto edge is labelled with.
+ *
+ * @param[in,out] _glr       the parse.
+ * @param[in]     _delivery  where the family goes.
+ * @param[in]     _children  its children, the production's length of them.
+ * @return 0 on success; -1 when the parse is limited.
+ */
+static
+int d_parsegen_glr_internal_apply(
+    struct dj_parsegen_internal_glr*                _glr,
+    const struct dj_parsegen_internal_glr_delivery* _delivery,
+    const uint32_t*                                 _children
+)
+{
+    const uint32_t p     = _delivery->production;
+    const uint32_t lhs   = _glr->t->production_lhs[p];
+    const uint32_t count = d_parsegen_tables_rhs_length(_glr->t, p);
+    const uint32_t start = (_delivery->to != D_INTERNAL_GLR_NONE)
+                           ? D_INTERNAL_GLR_GNODE(_glr, _delivery->to).position
+                           : D_PARSEGEN_NO_POSITION;
+    const uint32_t end   = (_delivery->to != D_INTERNAL_GLR_NONE)
+                           ? _delivery->position : D_PARSEGEN_NO_POSITION;
+    uint64_t       cost  = 0u;
+
+    if (!d_parsegen_glr_internal_hook(_glr, p, _children, count, start, end,
+                                      &cost))
+    {
+        return 0;
+    }
+
+    const uint32_t node = d_parsegen_glr_internal_fnode(
+        _glr, lhs, start, end, _glr->value,
+        (_delivery->to == D_INTERNAL_GLR_NONE) ? D_PARSEGEN_FOREST_EMPTY : 0u);
+
+    if ( (node == D_INTERNAL_GLR_NONE)                                    ||
+         (d_parsegen_glr_internal_family(_glr, node, p, _children, count,
+                                         cost) != 0)                      )
+    {
+        return -1;
+    }
+
+    if (_delivery->to == D_INTERNAL_GLR_NONE)
+    {
+        return d_parsegen_glr_internal_note_empty(_glr, lhs, node);
+    }
+
+    return d_parsegen_glr_internal_link(_glr, _delivery->to, lhs, node,
+                                        _delivery->position,
+                                        _delivery->length);
+}
+
+
+/**
+ * @brief Delivers a reduction once for every combination of empty derivations
+ *        of the production's symbols after the stack's part.
+ *
+ * @param[in,out] _glr       the parse.
+ * @param[in]     _delivery  where the families go.
+ * @param[in,out] _children  the children buffer, its first `length` set.
+ * @param[in,out] _cursors   scratch, one entry per symbol of the production.
+ * @return 0 on success; -1 when the parse is limited.
+ */
+static
+int d_parsegen_glr_internal_tails(
+    struct dj_parsegen_internal_glr*                _glr,
+    const struct dj_parsegen_internal_glr_delivery* _delivery,
+    uint32_t*                                       _children,
+    uint32_t*                                       _cursors
+)
+{
+    const struct dj_parsegen_tables* const t = _glr->t;
+    const uint32_t p     = _delivery->production;
+    const uint32_t count = d_parsegen_tables_rhs_length(t, p);
+
+    for (uint32_t at = _delivery->length; at < count; at++)
+    {
+        _cursors[at] = d_parsegen_glr_internal_empty_head(
+                           _glr, t->rhs[t->production_rhs[p] + at]);
+
+        if (_cursors[at] == D_INTERNAL_GLR_NONE)
+        {
+            return 0;
+        }
+    }
+
+    for (;;)
+    {
+        uint32_t at = count;
+
+        for (uint32_t c = _delivery->length; c < count; c++)
+        {
+            _children[c] =
+                d_parsegen_glr_internal_empty_entry(_glr, _cursors[c]).node;
+        }
+
+        if (d_parsegen_glr_internal_apply(_glr, _delivery, _children) != 0)
+        {
+            return -1;
+        }
+
+        // the next combination, the last symbol turning fastest
+        while (at > _delivery->length)
+        {
+            at--;
+            _cursors[at] =
+                d_parsegen_glr_internal_empty_entry(_glr, _cursors[at]).next;
+
+            if (_cursors[at] != D_INTERNAL_GLR_NONE)
+            {
+                break;
+            }
+
+            _cursors[at] = d_parsegen_glr_internal_empty_head(
+                               _glr, t->rhs[t->production_rhs[p] + at]);
+
+            if (at == _delivery->length)
+            {
+                return 0;
+            }
+        }
+
+        if (at == count)
+        {
+            return 0;
+        }
+    }
+}
+
+
+/**
+ * @brief RNGLR's reducer, for one pending reduction at a position.
+ *
+ * @param[in,out] _glr       the parse.
+ * @param[in]     _position  the position.
+ * @param[in]     _entry     the reduction.
+ * @return 0 on success; -1 when the parse is limited.
+ *
+ * A reduction of length 0 links its symbol's empty nodes; a longer one walks
+ * every path of its length less one from where its first edge led, and delivers
+ * a family for each - with each combination of empty nodes for what the stack
+ * did not hold.
+ */
+static
+int d_parsegen_glr_internal_reduce(
+    struct dj_parsegen_internal_glr* _glr,
+    uint32_t                         _position,
+    uint32_t                         _entry
+)
+{
+    const struct dj_parsegen_internal_glr_reduction r =
+        D_INTERNAL_GLR_REDUCTION(_glr, _entry);
+    const uint32_t lhs      = _glr->t->production_lhs[r.production];
+    uint32_t* const children = (uint32_t*)_glr->scratch.data;
+    uint32_t* const cursors  = children + _glr->scratch.reserved;
+    uint32_t* const path     = cursors + _glr->scratch.reserved;
+    struct dj_parsegen_internal_glr_delivery delivery;
+    uint32_t level = 0u;
+    uint32_t e     = 0u;
+
+    _glr->steps++;
+
+    // $accept is never reduced: reaching it is the accept
+    if (lhs == _glr->t->terminal_count)
+    {
+        return 0;
+    }
+
+    if (r.length == 0u)
+    {
+        for (e = d_parsegen_glr_internal_empty_head(_glr, lhs);
+             e != D_INTERNAL_GLR_NONE;
+             e = d_parsegen_glr_internal_empty_entry(_glr, e).next)
+        {
+            if (d_parsegen_glr_internal_link(
+                    _glr, r.node, lhs,
+                    d_parsegen_glr_internal_empty_entry(_glr, e).node,
+                    _position, 0u) != 0)
+            {
+                return -1;
+            }
+        }
+
+        return 0;
+    }
+
+    delivery.production   = r.production;
+    delivery.length       = r.length;
+    delivery.to           = r.node;
+    delivery.position     = _position;
+    children[r.length - 1u] = r.label;
+
+    if (r.length == 1u)
+    {
+        return d_parsegen_glr_internal_tails(_glr, &delivery, children,
+                                             cursors);
+    }
+
+    // every path of r.length - 1 edges; path[level] is the edge taken at
+    // each depth, and the labels fill the children from the right
+    e = D_INTERNAL_GLR_GNODE(_glr, r.node).edges;
+
+    for (;;)
+    {
+        if (e == D_INTERNAL_GLR_NONE)
+        {
+            if (level == 0u)
+            {
+                return 0;
+            }
+
+            level--;
+            e = D_INTERNAL_GLR_GEDGE(_glr, path[level]).next;
+
+            continue;
+        }
+
+        path[level]                       = e;
+        children[r.length - 2u - level]   = D_INTERNAL_GLR_GEDGE(_glr,
+                                                                 e).label;
+
+        if (level + 2u == r.length)
+        {
+            delivery.to = D_INTERNAL_GLR_GEDGE(_glr, e).target;
+
+            if (d_parsegen_glr_internal_tails(_glr, &delivery, children,
+                                              cursors) != 0)
+            {
+                return -1;
+            }
+
+            e = D_INTERNAL_GLR_GEDGE(_glr, e).next;
+        }
+        else
+        {
+            level++;
+            e = D_INTERNAL_GLR_GNODE(
+                    _glr, D_INTERNAL_GLR_GEDGE(_glr, e).target).edges;
+        }
+    }
+}
+
+
+/**
+ * @brief Runs a position's pending reductions until there are none.
+ *
+ * @param[in,out] _glr       the parse.
+ * @param[in]     _position  the position.
+ * @return 0 on success; -1 when the parse is limited.
+ */
+static
+int d_parsegen_glr_internal_reduce_all(
+    struct dj_parsegen_internal_glr* _glr,
+    uint32_t                         _position
+)
+{
+    while (_glr->pending[_position] != D_INTERNAL_GLR_NONE)
+    {
+        const uint32_t entry = _glr->pending[_position];
+
+        _glr->pending[_position] = D_INTERNAL_GLR_REDUCTION(_glr, entry).next;
+
+        if (d_parsegen_glr_internal_reduce(_glr, _position, entry) != 0)
+        {
+            return -1;
+        }
+    }
+
+    return 0;
+}
+
+
+/**
+ * @brief Shifts one lattice edge from a GSS node, entered from the node's
+ *        position after skips costing `_skip`.
+ *
+ * @param[in,out] _glr   the parse.
+ * @param[in]     _node  the GSS node.
+ * @param[in]     _edge  the lattice edge.
+ * @param[in]     _skip  the skips' cost.
+ * @return 0 on success; -1 when the parse is limited.
+ */
+static
+int d_parsegen_glr_internal_shift_edge(
+    struct dj_parsegen_internal_glr* _glr,
+    uint32_t                         _node,
+    uint32_t                         _edge,
+    uint64_t                         _skip
+)
+{
+    const struct dj_parsegen_edge* const edge = &_glr->lattice->edges[_edge];
+    const struct dj_parsegen_action*     action = NULL;
+    const uint32_t count = d_parsegen_tables_actions(
+                               _glr->t, D_INTERNAL_GLR_GNODE(_glr,
+                                                             _node).state,
+                               edge->terminal, &action);
+
+    for (uint32_t at = 0u; at < count; at++)
+    {
+        if (action[at].kind != (uint16_t)D_PARSEGEN_ACTION_SHIFT)
+        {
+            continue;
+        }
+
+        const uint32_t leaf = d_parsegen_glr_internal_leaf(
+                                  _glr, _edge,
+                                  D_INTERNAL_GLR_GNODE(_glr, _node).position,
+                                  _skip);
+        int            made = 0;
+        const uint32_t to   = (leaf != D_INTERNAL_GLR_NONE)
+                              ? d_parsegen_glr_internal_gnode(
+                                    _glr, action[at].value, edge->to, &made)
+                              : D_INTERNAL_GLR_NONE;
+
+        if (to == D_INTERNAL_GLR_NONE)
+        {
+            return -1;
+        }
+
+        const int fresh = d_parsegen_glr_internal_gedge(_glr, to, _node,
+                                                        leaf);
+
+        if ( (fresh < 0)                                                  ||
+             ( made &&
+               (d_parsegen_glr_internal_reductions_of(
+                    _glr, to, 1, D_INTERNAL_GLR_NONE,
+                    D_INTERNAL_GLR_NONE) != 0) )                          ||
+             ( (fresh == 1) &&
+               (d_parsegen_glr_internal_reductions_of(_glr, to, 0, _node,
+                                                      leaf) != 0) )       )
+        {
+            return -1;
+        }
+    }
+
+    return 0;
+}
+
+
+/**
+ * @brief RNGLR's shifter, for a position: every node there shifts every edge
+ *        that leaves the position, or leaves where a run of skips from it
+ *        lands.
+ *
+ * @param[in,out] _glr       the parse.
+ * @param[in]     _position  the position.
+ * @return 0 on success; -1 when the parse is limited.
+ */
+static
+int d_parsegen_glr_internal_shift(
+    struct dj_parsegen_internal_glr* _glr,
+    uint32_t                         _position
+)
+{
+    const struct dj_parsegen_internal_glr_skip* const skips =
+        (const struct dj_parsegen_internal_glr_skip*)_glr->skips.data;
+
+    for (uint32_t node = _glr->head[_position];
+         node != D_INTERNAL_GLR_NONE;
+         node = D_INTERNAL_GLR_GNODE(_glr, node).next)
+    {
+        for (uint32_t s = _glr->skip_index[_position * 2u];
+             s < _glr->skip_index[(_position * 2u) + 1u];
+             s++)
+        {
+            const uint32_t from = skips[s].position;
+
+            for (uint32_t x = _glr->edge_index[from];
+                 x < _glr->edge_index[from + 1u];
+                 x++)
+            {
+                const uint32_t e = _glr->edge_order[x];
+
+                if ( (_glr->lattice->edges[e].terminal != D_PARSEGEN_SKIP) &&
+                     (d_parsegen_glr_internal_shift_edge(
+                          _glr, node, e, skips[s].cost) != 0)              )
+                {
+                    return -1;
+                }
+            }
+        }
+    }
+
+    return 0;
+}
+
+
+/**
+ * @brief Reports input the parse cannot read.
+ *
+ * @param[in,out] _glr      the parse.
+ * @param[in]     _message  what is wrong.
+ * @return -1.
+ */
+static
+int d_parsegen_glr_internal_bad_input(
+    struct dj_parsegen_internal_glr* _glr,
+    const char*                      _message
+)
+{
+    (void)d_parse_diag_emit(_glr->diag,
+                            (int)D_PARSE_SEVERITY_ERROR,
+                            (uint16_t)D_PARSEGEN_DIAG_DOMAIN_FAMILY,
+                            (uint16_t)D_PARSEGEN_DIAG_FAMILY_BAD_INPUT,
+                            d_parse_span_unknown(), _message);
+
+    return -1;
+}
+
+
+/**
+ * @brief Checks the lattice's edges and indexes them by the position they
+ *        leave.
+ *
+ * @param[in,out] _glr  the parse.
+ * @return 0 on success; -1 on a bad edge (reported) or when the arena refused.
+ */
+static
+int d_parsegen_glr_internal_edges(
+    struct dj_parsegen_internal_glr* _glr
+)
+{
+    const struct dj_parsegen_lattice* const lattice = _glr->lattice;
+    const uint32_t n = _glr->positions;
+
+    _glr->edge_index = (uint32_t*)d_parsegen_glr_internal_alloc(_glr, n + 1u,
+                                                                 4u);
+    _glr->edge_order = (uint32_t*)d_parsegen_glr_internal_alloc(
+                           _glr, lattice->edge_count, 4u);
+
+    if ( (!_glr->edge_index) || (!_glr->edge_order) )
+    {
+        return -1;
+    }
+
+    for (uint32_t e = 0u; e < lattice->edge_count; e++)
+    {
+        const struct dj_parsegen_edge* const edge = &lattice->edges[e];
+
+        if ( (edge->from >= edge->to) || (edge->to >= n) )
+        {
+            return d_parsegen_glr_internal_bad_input(
+                       _glr, "a lattice edge does not go forward within "
+                             "the lattice");
+        }
+
+        if ( (edge->terminal != D_PARSEGEN_SKIP)                     &&
+             ( (edge->terminal == D_PARSEGEN_LR_END)               ||
+               (edge->terminal >= _glr->t->terminal_count) )        )
+        {
+            return d_parsegen_glr_internal_bad_input(
+                       _glr, "a lattice edge carries no terminal of the "
+                             "tables");
+        }
+
+        _glr->edge_index[edge->from + 1u]++;
+    }
+
+    for (uint32_t p = 0u; p < n; p++)
+    {
+        _glr->edge_index[p + 1u] += _glr->edge_index[p];
+    }
+
+    // placed in order, through a cursor per position kept in the head array
+    for (uint32_t p = 0u; p < n; p++)
+    {
+        _glr->head[p] = _glr->edge_index[p];
+    }
+
+    for (uint32_t e = 0u; e < lattice->edge_count; e++)
+    {
+        _glr->edge_order[_glr->head[lattice->edges[e].from]++] = e;
+    }
+
+    memset(_glr->head, 0xFF, (size_t)n * 4u);
+
+    return 0;
+}
+
+
+/**
+ * @brief The positions runs of skips reach from one position, with the least
+ *        each costs, from the closures of the positions after it: its own
+ *        first, at no cost.
+ *
+ * @param[in,out] _glr       the parse.
+ * @param[in]     _position  the position; every later one's closure is made.
+ * @param[in,out] _best      scratch, a cost per position, all UINT64_MAX on
+ *                           entry and on return.
+ * @param[in,out] _reached   scratch, a position per position.
+ * @return 0 on success; -1 when the arena refused.
+ */
+static
+int d_parsegen_glr_internal_closure(
+    struct dj_parsegen_internal_glr* _glr,
+    uint32_t                         _position,
+    uint64_t*                        _best,
+    uint32_t*                        _reached
+)
+{
+    const struct dj_parsegen_lattice* const lattice = _glr->lattice;
+    uint32_t count = 1u;
+
+    _best[_position] = 0u;
+    _reached[0]      = _position;
+
+    for (uint32_t x = _glr->edge_index[_position];
+         x < _glr->edge_index[_position + 1u];
+         x++)
+    {
+        const struct dj_parsegen_edge* const edge =
+            &lattice->edges[_glr->edge_order[x]];
+
+        if (edge->terminal != D_PARSEGEN_SKIP)
+        {
+            continue;
+        }
+
+        for (uint32_t s = _glr->skip_index[edge->to * 2u];
+             s < _glr->skip_index[(edge->to * 2u) + 1u];
+             s++)
+        {
+            const struct dj_parsegen_internal_glr_skip skip =
+                ((const struct dj_parsegen_internal_glr_skip*)
+                 _glr->skips.data)[s];
+            const uint64_t cost = (skip.cost > UINT64_MAX - edge->cost)
+                                  ? UINT64_MAX - 1u : skip.cost + edge->cost;
+
+            if (_best[skip.position] == UINT64_MAX)
+            {
+                _reached[count++] = skip.position;
+            }
+
+            if (cost < _best[skip.position])
+            {
+                _best[skip.position] = cost;
+            }
+        }
+    }
+
+    _glr->skip_index[_position * 2u] = _glr->skips.count;
+
+    for (uint32_t at = 0u; at < count; at++)
+    {
+        const uint32_t made = d_parsegen_glr_internal_push(_glr,
+                                                           &_glr->skips);
+
+        if (made == D_INTERNAL_GLR_NONE)
+        {
+            return -1;
+        }
+
+        ((struct dj_parsegen_internal_glr_skip*)_glr->skips.data)[made]
+            .position = _reached[at];
+        ((struct dj_parsegen_internal_glr_skip*)_glr->skips.data)[made]
+            .cost = _best[_reached[at]];
+        _best[_reached[at]] = UINT64_MAX;
+    }
+
+    _glr->skip_index[(_position * 2u) + 1u] = _glr->skips.count;
+
+    return 0;
+}
+
+
+/**
+ * @brief Every position's skip closure and lookahead: the terminals of the
+ *        edges leaving any position its closure has, and $end where that is the
+ *        last.
+ *
+ * @param[in,out] _glr  the parse.
+ * @return 0 on success; -1 when the arena refused.
+ */
+static
+int d_parsegen_glr_internal_lookahead(
+    struct dj_parsegen_internal_glr* _glr
+)
+{
+    const uint32_t n       = _glr->positions;
+    const uint32_t width   = _glr->t->terminal_count;
+    const uint32_t words   = (width + 63u) / 64u;
+    uint64_t* const best   = (uint64_t*)d_parsegen_glr_internal_alloc(
+                                 _glr, n, 8u);
+    uint32_t* const reached = (uint32_t*)d_parsegen_glr_internal_alloc(
+                                  _glr, n, 4u);
+    uint64_t* const bits   = (uint64_t*)d_parsegen_glr_internal_alloc(
+                                 _glr, n * words, 8u);
+
+    _glr->skip_index = (uint32_t*)d_parsegen_glr_internal_alloc(_glr, n * 2u,
+                                                                 4u);
+    _glr->lookahead  = (struct dj_parsegen_termset*)
+                       d_parsegen_glr_internal_alloc(
+                           _glr, n,
+                           (uint32_t)sizeof(struct dj_parsegen_termset));
+
+    if ( (!best) || (!reached) || (!bits) || (!_glr->skip_index) ||
+         (!_glr->lookahead) )
+    {
+        return -1;
+    }
+
+    for (uint32_t p = 0u; p < n; p++)
+    {
+        best[p] = UINT64_MAX;
+    }
+
+    for (uint32_t p = n; p-- > 0u; )
+    {
+        struct dj_parsegen_termset* const la = &_glr->lookahead[p];
+
+        if (d_parsegen_glr_internal_closure(_glr, p, best, reached) != 0)
+        {
+            return -1;
+        }
+
+        d_parsegen_termset_bind(la, bits + ((size_t)p * words), width);
+
+        for (uint32_t s = _glr->skip_index[p * 2u];
+             s < _glr->skip_index[(p * 2u) + 1u];
+             s++)
+        {
+            const uint32_t from = ((const struct dj_parsegen_internal_glr_skip*)
+                                   _glr->skips.data)[s].position;
+
+            if (from == n - 1u)
+            {
+                (void)d_parsegen_termset_add(la, D_PARSEGEN_LR_END);
+            }
+
+            for (uint32_t x = _glr->edge_index[from];
+                 x < _glr->edge_index[from + 1u];
+                 x++)
+            {
+                const uint32_t terminal =
+                    _glr->lattice->edges[_glr->edge_order[x]].terminal;
+
+                if (terminal != D_PARSEGEN_SKIP)
+                {
+                    (void)d_parsegen_termset_add(la, terminal);
+                }
+            }
+        }
+    }
+
+    return 0;
+}
+
+
+/**
+ * @brief Evaluates every nullable nonterminal's empty derivations, once per
+ *        parse: each production whose symbols are all nullable nonterminals is
+ *        delivered with every combination of its symbols' empty nodes, until a
+ *        round adds nothing.
+ *
+ * @param[in,out] _glr  the parse.
+ * @return 0 on success; -1 when the parse is limited.
+ *
+ * A cycle of empty derivations becomes a cycle in the forest.
+ */
+static
+int d_parsegen_glr_internal_empties(
+    struct dj_parsegen_internal_glr* _glr
+)
+{
+    const struct dj_parsegen_tables* const t = _glr->t;
+    uint32_t* const children = (uint32_t*)_glr->scratch.data;
+    uint32_t* const cursors  = children + _glr->scratch.reserved;
+    uint32_t        before   = 0u;
+
+    do
+    {
+        before = _glr->fnodes.count + _glr->families.count;
+
+        for (uint32_t p = t->start_count; p < t->production_count; p++)
+        {
+            const uint32_t count = d_parsegen_tables_rhs_length(t, p);
+            struct dj_parsegen_internal_glr_delivery delivery;
+            uint32_t at = 0u;
+
+            if (!(t->symbol_flags[t->production_lhs[p]] &
+                  D_PARSEGEN_SYMBOL_NULLABLE))
+            {
+                continue;
+            }
+
+            while ( (at < count)                                        &&
+                    (t->rhs[t->production_rhs[p] + at] >=
+                     t->terminal_count)                                 &&
+                    (t->symbol_flags[t->rhs[t->production_rhs[p] + at]] &
+                     D_PARSEGEN_SYMBOL_NULLABLE)                        )
+            {
+                at++;
+            }
+
+            if (at < count)
+            {
+                continue;
+            }
+
+            delivery.production = p;
+            delivery.length     = 0u;
+            delivery.to         = D_INTERNAL_GLR_NONE;
+            delivery.position   = D_PARSEGEN_NO_POSITION;
+
+            if (d_parsegen_glr_internal_tails(_glr, &delivery, children,
+                                              cursors) != 0)
+            {
+                return -1;
+            }
+        }
+    }
+    while (_glr->fnodes.count + _glr->families.count != before);
+
+    return 0;
+}
+
+
+/**
+ * @brief The forest's top node, made the first time a start is accepted.
+ *
+ * @param[in,out] _glr  the parse.
+ * @return The node, or D_INTERNAL_GLR_NONE when the parse is limited.
+ */
+static
+uint32_t d_parsegen_glr_internal_top(
+    struct dj_parsegen_internal_glr* _glr
+)
+{
+    if (_glr->top == D_INTERNAL_GLR_NONE)
+    {
+        memset(_glr->value, 0, (_glr->value_size > 0u) ? _glr->value_size
+                                                       : 1u);
+        _glr->top = d_parsegen_glr_internal_fnode(
+                        _glr, _glr->t->terminal_count, 0u,
+                        _glr->positions - 1u, _glr->value,
+                        D_PARSEGEN_FOREST_TOP);
+    }
+
+    return _glr->top;
+}
+
+
+/**
+ * @brief At a position from which skips reach the end, every start's accepting
+ *        node there gives the top node a family: the start's index, with the
+ *        node's edge to the start's first node as its child, and the skips'
+ *        cost.
+ *
+ * @param[in,out] _glr       the parse.
+ * @param[in]     _position  the position.
+ * @return 0 on success; -1 when the parse is limited.
+ */
+static
+int d_parsegen_glr_internal_accept(
+    struct dj_parsegen_internal_glr* _glr,
+    uint32_t                         _position
+)
+{
+    const struct dj_parsegen_internal_glr_skip* const skips =
+        (const struct dj_parsegen_internal_glr_skip*)_glr->skips.data;
+    uint32_t last = _glr->skip_index[_position * 2u];
+
+    while ( (last < _glr->skip_index[(_position * 2u) + 1u])  &&
+            (skips[last].position != _glr->positions - 1u)    )
+    {
+        last++;
+    }
+
+    if (last == _glr->skip_index[(_position * 2u) + 1u])
+    {
+        return 0;
+    }
+
+    for (uint32_t k = 0u; k < _glr->t->start_count; k++)
+    {
+        for (uint32_t node = _glr->head[_position];
+             node != D_INTERNAL_GLR_NONE;
+             node = D_INTERNAL_GLR_GNODE(_glr, node).next)
+        {
+            if (D_INTERNAL_GLR_GNODE(_glr, node).state !=
+                _glr->t->accept_state[k])
+            {
+                continue;
+            }
+
+            for (uint32_t e = D_INTERNAL_GLR_GNODE(_glr, node).edges;
+                 e != D_INTERNAL_GLR_NONE;
+                 e = D_INTERNAL_GLR_GEDGE(_glr, e).next)
+            {
+                const uint32_t label = D_INTERNAL_GLR_GEDGE(_glr, e).label;
+
+                if ( (D_INTERNAL_GLR_GEDGE(_glr, e).target !=
+                      _glr->start_node[k])                                 ||
+                     (d_parsegen_glr_internal_top(_glr) ==
+                      D_INTERNAL_GLR_NONE)                                 ||
+                     (d_parsegen_glr_internal_family(
+                          _glr, _glr->top, k, &label, 1u,
+                          skips[last].cost) != 0)                          )
+                {
+                    if (_glr->limited)
+                    {
+                        return -1;
+                    }
+                }
+            }
+        }
+    }
+
+    return 0;
+}
+
+
+/**
+ * @brief After a failure: the furthest position the parse was alive at, and
+ *        what could have come there.
+ *
+ * @param[in,out] _glr       the parse.
+ * @param[out]    _expected  receives the terminals.
+ * @return The position, or D_INTERNAL_GLR_NONE when the parse is limited.
+ *
+ * The position's reductions are run again on every terminal, so a reduction the
+ * real lookahead did not call for still shows what would have followed it; then
+ * each terminal a node there shifts is expected, and $end where a start could
+ * be accepted.
+ */
+static
+uint32_t d_parsegen_glr_internal_expected(
+    struct dj_parsegen_internal_glr* _glr,
+    struct dj_parsegen_termset*      _expected
+)
+{
+    const struct dj_parsegen_tables* const t = _glr->t;
+    uint32_t furthest = _glr->positions;
+
+    while ( (furthest > 0u) &&
+            (_glr->head[furthest - 1u] == D_INTERNAL_GLR_NONE) )
+    {
+        furthest--;
+    }
+
+    furthest = (furthest > 0u) ? furthest - 1u : 0u;
+
+    for (uint32_t terminal = 0u; terminal < t->terminal_count; terminal++)
+    {
+        (void)d_parsegen_termset_add(&_glr->lookahead[furthest], terminal);
+    }
+
+    for (uint32_t node = _glr->head[furthest];
+         node != D_INTERNAL_GLR_NONE;
+         node = D_INTERNAL_GLR_GNODE(_glr, node).next)
+    {
+        if (d_parsegen_glr_internal_reductions_of(_glr, node, 1,
+                                                  D_INTERNAL_GLR_NONE,
+                                                  D_INTERNAL_GLR_NONE) != 0)
+        {
+            return D_INTERNAL_GLR_NONE;
+        }
+
+        // an edge an empty reduction made is covered by its node's
+        // right-nulled reductions, as in RNGLR
+        for (uint32_t e = D_INTERNAL_GLR_GNODE(_glr, node).edges;
+             e != D_INTERNAL_GLR_NONE;
+             e = D_INTERNAL_GLR_GEDGE(_glr, e).next)
+        {
+            const uint32_t label = D_INTERNAL_GLR_GEDGE(_glr, e).label;
+
+            if ( (!(D_INTERNAL_GLR_FNODE(_glr, label).flags &
+                    D_PARSEGEN_FOREST_EMPTY))                            &&
+                 (d_parsegen_glr_internal_reductions_of(
+                      _glr, node, 0, D_INTERNAL_GLR_GEDGE(_glr, e).target,
+                      label) != 0)                                       )
+            {
+                return D_INTERNAL_GLR_NONE;
+            }
+        }
+    }
+
+    if (d_parsegen_glr_internal_reduce_all(_glr, furthest) != 0)
+    {
+        return D_INTERNAL_GLR_NONE;
+    }
+
+    for (uint32_t node = _glr->head[furthest];
+         node != D_INTERNAL_GLR_NONE;
+         node = D_INTERNAL_GLR_GNODE(_glr, node).next)
+    {
+        const uint32_t state = D_INTERNAL_GLR_GNODE(_glr, node).state;
+
+        for (uint32_t at = t->action_index[state];
+             at < t->action_index[state + 1u];
+             at++)
+        {
+            if (t->actions[at].kind != (uint16_t)D_PARSEGEN_ACTION_REDUCE)
+            {
+                (void)d_parsegen_termset_add(_expected,
+                                             t->actions[at].terminal);
+            }
+        }
+    }
+
+    return furthest;
+}
+
+
+/**
+ * @brief Whether one family comes before another of the same node: by
+ *        production, then by its children's spans, then by the children
+ *        themselves - all of it fixed by the tables and the input, never by how
+ *        the grammar was assembled.
+ *
+ * @param[in] _glr  the parse.
+ * @param[in] _a    a family.
+ * @param[in] _b    another.
+ * @return 1 if `_a` comes first; 0 otherwise.
+ */
+static
+int d_parsegen_glr_internal_family_order(
+    const struct dj_parsegen_internal_glr* _glr,
+    uint32_t                               _a,
+    uint32_t                               _b
+)
+{
+    const struct dj_parsegen_forest_family* const a =
+        &D_INTERNAL_GLR_FAMILY(_glr, _a).family;
+    const struct dj_parsegen_forest_family* const b =
+        &D_INTERNAL_GLR_FAMILY(_glr, _b).family;
+
+    if (a->production != b->production)
+    {
+        return (a->production < b->production) ? 1 : 0;
+    }
+
+    if (a->child_count != b->child_count)
+    {
+        return (a->child_count < b->child_count) ? 1 : 0;
+    }
+
+    for (uint32_t at = 0u; at < a->child_count; at++)
+    {
+        const uint32_t x = D_INTERNAL_GLR_CHILD(_glr, a->first_child + at);
+        const uint32_t y = D_INTERNAL_GLR_CHILD(_glr, b->first_child + at);
+        const struct dj_parsegen_forest_node* const nx =
+            &D_INTERNAL_GLR_FNODE(_glr, x);
+        const struct dj_parsegen_forest_node* const ny =
+            &D_INTERNAL_GLR_FNODE(_glr, y);
+
+        if (nx->end != ny->end)
+        {
+            return (nx->end < ny->end) ? 1 : 0;
+        }
+
+        if (x != y)
+        {
+            return (x < y) ? 1 : 0;
+        }
+    }
+
+    return (_a < _b) ? 1 : 0;
+}
+
+
+/**
+ * @brief Sorts families by d_parsegen_glr_internal_family_order: a merge sort
+ *        from the bottom up, stable and in O(n log n).
+ *
+ * @param[in]     _glr    the parse.
+ * @param[in,out] _items  the families.
+ * @param[in,out] _temp   scratch of the same size.
+ * @param[in]     _count  how many.
+ */
+static
+void d_parsegen_glr_internal_sort(
+    const struct dj_parsegen_internal_glr* _glr,
+    uint32_t*                              _items,
+    uint32_t*                              _temp,
+    uint32_t                               _count
+)
+{
+    uint32_t* from = _items;
+    uint32_t* to   = _temp;
+
+    for (uint32_t width = 1u; width < _count; width *= 2u)
+    {
+        for (uint32_t low = 0u; low < _count; low += 2u * width)
+        {
+            const uint32_t mid  = (low + width < _count) ? low + width
+                                                         : _count;
+            const uint32_t high = (mid + width < _count) ? mid + width
+                                                         : _count;
+            uint32_t a = low;
+            uint32_t b = mid;
+
+            for (uint32_t out = low; out < high; out++)
+            {
+                if ( (a < mid)                                      &&
+                     ( (b >= high) ||
+                       (!d_parsegen_glr_internal_family_order(
+                            _glr, from[b], from[a])) )              )
+                {
+                    to[out] = from[a++];
+                }
+                else
+                {
+                    to[out] = from[b++];
+                }
+            }
+        }
+
+        {
+            uint32_t* const swap = from;
+
+            from = to;
+            to   = swap;
+        }
+    }
+
+    if (from != _items)
+    {
+        memcpy(_items, from, (size_t)_count * 4u);
+    }
+
+    return;
+}
+
+
+/**
+ * @brief Lays every node's families out together and in order, and fills the
+ *        forest from the parse.
+ *
+ * @param[in,out] _glr     the parse.
+ * @param[in,out] _forest  the forest.
+ * @return 0 on success; -1 when the arena refused.
+ */
+static
+int d_parsegen_glr_internal_seal(
+    struct dj_parsegen_internal_glr* _glr,
+    struct dj_parsegen_forest*       _forest
+)
+{
+    const uint32_t count = _glr->families.count;
+    struct dj_parsegen_forest_family* const sealed =
+        (struct dj_parsegen_forest_family*)d_parsegen_glr_internal_alloc(
+            _glr, count, (uint32_t)sizeof(struct dj_parsegen_forest_family));
+    uint32_t* const items = (uint32_t*)d_parsegen_glr_internal_alloc(
+                                _glr, count, 4u);
+    uint32_t* const temp  = (uint32_t*)d_parsegen_glr_internal_alloc(
+                                _glr, count, 4u);
+    uint32_t        next  = 0u;
+
+    if ( (!sealed) || (!items) || (!temp) )
+    {
+        return -1;
+    }
+
+    for (uint32_t node = 0u; node < _glr->fnodes.count; node++)
+    {
+        struct dj_parsegen_forest_node* const n = &D_INTERNAL_GLR_FNODE(_glr,
+                                                                        node);
+        uint32_t found = 0u;
+
+        for (uint32_t f = n->first_family; f != D_INTERNAL_GLR_NONE;
+             f = D_INTERNAL_GLR_FAMILY(_glr, f).next)
+        {
+            items[found++] = f;
+        }
+
+        d_parsegen_glr_internal_sort(_glr, items, temp, found);
+
+        for (uint32_t at = 0u; at < found; at++)
+        {
+            sealed[next + at] = D_INTERNAL_GLR_FAMILY(_glr, items[at]).family;
+        }
+
+        n->first_family = (found > 0u) ? next : D_INTERNAL_GLR_NONE;
+        n->family_count = found;
+        next           += found;
+    }
+
+    _forest->nodes        = (const struct dj_parsegen_forest_node*)
+                            _glr->fnodes.data;
+    _forest->node_count   = _glr->fnodes.count;
+    _forest->families     = sealed;
+    _forest->family_count = count;
+    _forest->children     = (const uint32_t*)_glr->children.data;
+    _forest->values       = (const unsigned char*)_glr->values.data;
+    _forest->value_size   = _glr->value_size;
+    _forest->stack_nodes  = _glr->gnodes.count;
+    _forest->stack_edges  = _glr->gedges.count;
+    _forest->steps        = _glr->steps;
+
+    return 0;
+}
+
+
+/**
+ * @brief Sets up a parse: its caps, arrays and scratch.
+ *
+ * @param[in,out] _glr      the parse, zeroed, its tables, lattice, arena and
+ *                          sink set.
+ * @param[in]     _options  the options; may be NULL.
+ * @return 0 on success; -1 on a bad option (reported) or when the arena
+ *         refused.
+ */
+static
+int d_parsegen_glr_internal_init(
+    struct dj_parsegen_internal_glr*        _glr,
+    const struct dj_parsegen_parse_options* _options
+)
+{
+    const struct dj_parsegen_tables* const t = _glr->t;
+    const uint32_t n        = _glr->positions;
+    const uint32_t inner    = t->symbol_count - t->terminal_count;
+    uint32_t       longest  = 1u;
+
+    if (_options != NULL)
+    {
+        _glr->reduce          = _options->reduce;
+        _glr->reduce_ctx      = _options->reduce_ctx;
+        _glr->value_size      = (_options->reduce) ? _options->value_size : 0u;
+        _glr->max_nodes       = _options->max_stack_nodes;
+        _glr->max_forest      = _options->max_forest_nodes;
+        _glr->max_empty       = _options->max_empty_values;
+    }
+
+    if ( (_glr->reduce) && (_glr->value_size < 8u) )
+    {
+        return d_parsegen_glr_internal_bad_input(
+                   _glr, "a parse with a reduce hook needs values of at "
+                         "least 64 bits");
+    }
+
+    _glr->max_nodes  = (_glr->max_nodes) ? _glr->max_nodes
+                                         : D_PARSEGEN_PARSE_DEFAULT_NODES;
+    _glr->max_forest = (_glr->max_forest) ? _glr->max_forest
+                                          : D_PARSEGEN_PARSE_DEFAULT_FOREST;
+    _glr->max_empty  = (_glr->max_empty)
+                       ? _glr->max_empty
+                       : D_PARSEGEN_PARSE_DEFAULT_EMPTY_VALUES;
+    _glr->top        = D_INTERNAL_GLR_NONE;
+
+    for (uint32_t p = 0u; p < t->production_count; p++)
+    {
+        const uint32_t length = d_parsegen_tables_rhs_length(t, p);
+
+        longest = (length > longest) ? length : longest;
+    }
+
+    _glr->gnodes.stride     = (uint32_t)sizeof(
+                                  struct dj_parsegen_internal_glr_node);
+    _glr->gedges.stride     = (uint32_t)sizeof(
+                                  struct dj_parsegen_internal_glr_edge);
+    _glr->fnodes.stride     = (uint32_t)sizeof(struct dj_parsegen_forest_node);
+    _glr->families.stride   = (uint32_t)sizeof(
+                                  struct dj_parsegen_internal_glr_family);
+    _glr->children.stride   = 4u;
+    _glr->values.stride     = (_glr->value_size > 0u) ? _glr->value_size : 1u;
+    _glr->reductions.stride = (uint32_t)sizeof(
+                                  struct dj_parsegen_internal_glr_reduction);
+    _glr->empty.stride      = (uint32_t)sizeof(
+                                  struct dj_parsegen_internal_glr_empty);
+    _glr->skips.stride      = (uint32_t)sizeof(
+                                  struct dj_parsegen_internal_glr_skip);
+    _glr->scratch.reserved  = longest;
+    _glr->scratch.data      = d_parsegen_glr_internal_alloc(_glr,
+                                                            longest * 3u, 4u);
+    _glr->pointers.data     = d_parsegen_glr_internal_alloc(
+                                  _glr, longest,
+                                  (uint32_t)sizeof(const void*));
+    _glr->value             = (unsigned char*)d_parsegen_glr_internal_alloc(
+                                  _glr, 1u, (_glr->value_size > 8u)
+                                            ? _glr->value_size : 8u);
+    _glr->head              = (uint32_t*)d_parsegen_glr_internal_alloc(
+                                  _glr, n, 4u);
+    _glr->pending           = (uint32_t*)d_parsegen_glr_internal_alloc(
+                                  _glr, n, 4u);
+    _glr->start_node        = (uint32_t*)d_parsegen_glr_internal_alloc(
+                                  _glr, t->start_count, 4u);
+    _glr->empty_index       = (uint32_t*)d_parsegen_glr_internal_alloc(
+                                  _glr, inner, 4u);
+
+    if ( (!_glr->scratch.data) || (!_glr->pointers.data) || (!_glr->value) ||
+         (!_glr->head) || (!_glr->pending) || (!_glr->start_node)          ||
+         (!_glr->empty_index) )
+    {
+        return -1;
+    }
+
+    memset(_glr->head, 0xFF, (size_t)n * 4u);
+    memset(_glr->pending, 0xFF, (size_t)n * 4u);
+    memset(_glr->empty_index, 0xFF, (size_t)((inner > 0u) ? inner : 1u) * 4u);
+
+    return 0;
+}
+
+
+/**
+ * @brief The parse proper: the starts' first nodes, then each live position's
+ *        reductions, accepts and shifts, in order.
+ *
+ * @param[in,out] _glr  the parse, set up.
+ * @return 0 when it ran to the end; -1 when it is limited.
+ */
+static
+int d_parsegen_glr_internal_run(
+    struct dj_parsegen_internal_glr* _glr
+)
+{
+    if (d_parsegen_glr_internal_empties(_glr) != 0)
+    {
+        return -1;
+    }
+
+    for (uint32_t k = 0u; k < _glr->t->start_count; k++)
+    {
+        _glr->start_node[k] = d_parsegen_glr_internal_gnode(
+                                  _glr, _glr->t->start_state[k], 0u, NULL);
+
+        if ( (_glr->start_node[k] == D_INTERNAL_GLR_NONE)              ||
+             (d_parsegen_glr_internal_reductions_of(
+                  _glr, _glr->start_node[k], 1, D_INTERNAL_GLR_NONE,
+                  D_INTERNAL_GLR_NONE) != 0)                           )
+        {
+            return -1;
+        }
+    }
+
+    for (uint32_t position = 0u; position < _glr->positions; position++)
+    {
+        if (_glr->head[position] == D_INTERNAL_GLR_NONE)
+        {
+            continue;
+        }
+
+        if ( (d_parsegen_glr_internal_reduce_all(_glr, position) != 0) ||
+             (d_parsegen_glr_internal_accept(_glr, position) != 0)     ||
+             (d_parsegen_glr_internal_shift(_glr, position) != 0)      )
+        {
+            return -1;
+        }
+    }
+
+    return 0;
+}
+
+
+/**
+ * @brief Marks a parsed forest cyclic when a derivation from its top reaches a
+ *        node again, and says so: the input then has infinitely many parses.
+ *
+ * @param[in,out] _glr     the parse.
+ * @param[in,out] _forest  the sealed forest.
+ * @return 0; a cap reached on the way is the forest's status.
+ */
+static
+int d_parsegen_glr_internal_cycles(
+    struct dj_parsegen_internal_glr* _glr,
+    struct dj_parsegen_forest*       _forest
+)
+{
+    uint32_t* order  = NULL;
+    uint32_t  count  = 0u;
+    int       cyclic = 0;
+
+    if (_forest->status != (uint32_t)D_PARSEGEN_PARSE_OK)
+    {
+        return 0;
+    }
+
+    if (d_parsegen_forest_internal_order(_forest, _glr->arena, &order,
+                                         &count, &cyclic) != 0)
+    {
+        _forest->status = (uint32_t)D_PARSEGEN_PARSE_LIMIT;
+        _forest->top    = D_INTERNAL_GLR_NONE;
+
+        return 0;
+    }
+
+    _forest->cyclic = (cyclic != 0) ? 1u : 0u;
+
+    if (cyclic)
+    {
+        (void)d_parse_diag_emit(_glr->diag, (int)D_PARSE_SEVERITY_WARNING,
+                                (uint16_t)D_PARSEGEN_DIAG_DOMAIN_FAMILY,
+                                (uint16_t)D_PARSEGEN_DIAG_FAMILY_CYCLIC,
+                                d_parse_span_unknown(),
+                                "the input has infinitely many parses: a "
+                                "symbol derives itself");
+    }
+
+    return 0;
+}
+
+
+/**
+ * @brief Fills the forest's status, failure and counts once the parse has run.
+ *
+ * @param[in,out] _glr     the parse.
+ * @param[in,out] _forest  the forest.
+ * @return 0 on success; -1 when the arena refused even the result.
+ */
+static
+int d_parsegen_glr_internal_finish(
+    struct dj_parsegen_internal_glr* _glr,
+    struct dj_parsegen_forest*       _forest
+)
+{
+    if (d_parsegen_termset_alloc(&_forest->expected, _glr->arena,
+                                 _glr->t->terminal_count) != 0)
+    {
+        return -1;
+    }
+
+    _forest->top      = D_INTERNAL_GLR_NONE;
+    _forest->furthest = _glr->positions - 1u;
+
+    if (_glr->limited)
+    {
+        _forest->status = (uint32_t)D_PARSEGEN_PARSE_LIMIT;
+    }
+    else if ( (_glr->top != D_INTERNAL_GLR_NONE)                      &&
+              (D_INTERNAL_GLR_FNODE(_glr, _glr->top).first_family !=
+               D_INTERNAL_GLR_NONE)                                   )
+    {
+        _forest->status = (uint32_t)D_PARSEGEN_PARSE_OK;
+        _forest->top    = _glr->top;
+    }
+    else
+    {
+        _forest->status   = (uint32_t)D_PARSEGEN_PARSE_FAILED;
+        _forest->furthest = d_parsegen_glr_internal_expected(
+                                _glr, &_forest->expected);
+
+        if (_forest->furthest == D_INTERNAL_GLR_NONE)
+        {
+            // even the failure's report reached a cap
+            _forest->status   = (uint32_t)D_PARSEGEN_PARSE_LIMIT;
+            _forest->furthest = 0u;
+            d_parsegen_termset_clear(&_forest->expected);
+        }
+    }
+
+    if (_forest->status != (uint32_t)D_PARSEGEN_PARSE_OK)
+    {
+        (void)d_parse_diag_emit(
+            _glr->diag, (int)D_PARSE_SEVERITY_ERROR,
+            (uint16_t)D_PARSEGEN_DIAG_DOMAIN_FAMILY,
+            (_forest->status == (uint32_t)D_PARSEGEN_PARSE_LIMIT)
+                ? (uint16_t)D_PARSEGEN_DIAG_FAMILY_PARSE_LIMIT
+                : (uint16_t)D_PARSEGEN_DIAG_FAMILY_PARSE_FAILED,
+            d_parse_span_unknown(),
+            (_forest->status == (uint32_t)D_PARSEGEN_PARSE_LIMIT)
+                ? "the parse reached a cap"
+                : "the input does not parse");
+    }
+
+    // a limited parse may not even seal; its forest is then empty
+    if (d_parsegen_glr_internal_seal(_glr, _forest) != 0)
+    {
+        _forest->status     = (uint32_t)D_PARSEGEN_PARSE_LIMIT;
+        _forest->node_count = 0u;
+        _forest->top        = D_INTERNAL_GLR_NONE;
+
+        return 0;
+    }
+
+    return d_parsegen_glr_internal_cycles(_glr, _forest);
+}
+
+
+/*
+d_parsegen_parse
+  RNGLR over the lattice's positions in order, as this file's banner gives it:
+the state set up, the edges by position, each position's lookahead set, then the
+run. A cap reached still finishes the forest, so what was found is there, with
+the status saying why it stopped.
+*/
+int d_parsegen_parse(
+    const struct dj_parsegen_tables*        _tables,
+    const struct dj_parsegen_lattice*       _lattice,
+    const struct dj_parsegen_parse_options* _options,
+    struct dj_arena*                        _arena,
+    struct dj_parsegen_forest*              _forest,
+    struct dj_parse_diag_sink*              _diag
+)
+{
+    struct dj_parsegen_internal_glr glr;
+
+    if ( (!_tables) || (!_lattice) || (!_arena) || (!_forest) )
+    {
+        return -1;
+    }
+
+    memset(&glr, 0, sizeof(glr));
+    memset(_forest, 0, sizeof(*_forest));
+    glr.t          = _tables;
+    glr.lattice    = _lattice;
+    glr.arena      = _arena;
+    glr.diag       = _diag;
+    glr.positions  = _lattice->positions;
+    _forest->tables  = _tables;
+    _forest->lattice = _lattice;
+
+    if ( (_lattice->positions == 0u)                                 ||
+         ( (_lattice->edge_count > 0u) && (!_lattice->edges) )       ||
+         (_tables->start_count == 0u)                                )
+    {
+        return d_parsegen_glr_internal_bad_input(
+                   &glr, "the lattice has no positions, or the tables no "
+                         "start");
+    }
+
+    if ( (d_parsegen_glr_internal_init(&glr, _options) != 0)  ||
+         (d_parsegen_glr_internal_edges(&glr) != 0)           ||
+         (d_parsegen_glr_internal_lookahead(&glr) != 0)       )
+    {
+        if (!glr.limited)
+        {
+            return -1;
+        }
+    }
+    else
+    {
+        (void)d_parsegen_glr_internal_run(&glr);
+    }
+
+    return d_parsegen_glr_internal_finish(&glr, _forest);
+}
+
+
+/*
+d_parsegen_parse_bytes
+  Builds the lattice in the arena, one edge for each byte some class has; a byte
+no class has gets no edge, so the parse stops at it. Then d_parsegen_parse.
+*/
+int d_parsegen_parse_bytes(
+    const struct dj_parsegen_tables*        _tables,
+    const void*                             _bytes,
+    size_t                                  _length,
+    const struct dj_parsegen_parse_options* _options,
+    struct dj_arena*                        _arena,
+    struct dj_parsegen_forest*              _forest,
+    struct dj_parse_diag_sink*              _diag
+)
+{
+    const unsigned char* const bytes = (const unsigned char*)_bytes;
+    struct dj_parsegen_lattice* lattice = NULL;
+    struct dj_parsegen_edge*    edges   = NULL;
+    uint32_t                    count   = 0u;
+
+    if ( (!_tables) || (!_arena) || (!_forest)              ||
+         ( (_length > 0u) && (!_bytes) )                    ||
+         (_length >= (size_t)D_PARSEGEN_SKIP)               )
+    {
+        return -1;
+    }
+
+    if (!_tables->bytemap)
+    {
+        (void)d_parse_diag_emit(_diag, (int)D_PARSE_SEVERITY_ERROR,
+                                (uint16_t)D_PARSEGEN_DIAG_DOMAIN_FAMILY,
+                                (uint16_t)D_PARSEGEN_DIAG_FAMILY_BAD_INPUT,
+                                d_parse_span_unknown(),
+                                "the tables were not made from a byte "
+                                "grammar");
+
+        return -1;
+    }
+
+    lattice = (struct dj_parsegen_lattice*)d_arena_allocate_array(
+                  _arena, 1u, sizeof(struct dj_parsegen_lattice), 8u);
+    edges   = (struct dj_parsegen_edge*)d_arena_allocate_array(
+                  _arena, (_length > 0u) ? _length : 1u,
+                  sizeof(struct dj_parsegen_edge), 8u);
+
+    if ( (!lattice) || (!edges) )
+    {
+        return -1;
+    }
+
+    for (size_t at = 0u; at < _length; at++)
+    {
+        const uint16_t terminal = _tables->bytemap[bytes[at]];
+
+        if (terminal == 0xFFFFu)
+        {
+            continue;
+        }
+
+        memset(&edges[count], 0, sizeof(edges[count]));
+        edges[count].from     = (uint32_t)at;
+        edges[count].to       = (uint32_t)at + 1u;
+        edges[count].terminal = terminal;
+        count++;
+    }
+
+    lattice->edges      = edges;
+    lattice->edge_count = count;
+    lattice->positions  = (uint32_t)_length + 1u;
+
+    return d_parsegen_parse(_tables, lattice, _options, _arena, _forest,
+                            _diag);
+}
+
+
+/*
+d_parsegen_forest_value
+  An offset into the forest's values.
+*/
+const void* d_parsegen_forest_value(
+    const struct dj_parsegen_forest* _forest,
+    uint32_t                         _node
+)
+{
+    if ( (!_forest) || (_forest->value_size == 0u)  ||
+         (_node >= _forest->node_count)             )
+    {
+        return NULL;
+    }
+
+    return _forest->values + _forest->nodes[_node].value;
+}
+
+
+/*
+d_parsegen_forest_child
+  An index into the forest's children, through the family's first child.
+*/
+uint32_t d_parsegen_forest_child(
+    const struct dj_parsegen_forest* _forest,
+    uint32_t                         _family,
+    uint32_t                         _index
+)
+{
+    if ( (!_forest) || (_family >= _forest->family_count)        ||
+         (_index >= _forest->families[_family].child_count)      )
+    {
+        return D_PARSEGEN_LR_NONE;
+    }
+
+    return _forest->children[_forest->families[_family].first_child + _index];
+}
+
+
+/*
+d_parsegen_forest_handle
+  The handle of the family's production, read from the tables.
+*/
+uint32_t d_parsegen_forest_handle(
+    const struct dj_parsegen_forest* _forest,
+    uint32_t                         _family
+)
+{
+    if ( (!_forest) || (_family >= _forest->family_count) )
+    {
+        return D_PARSEGEN_NO_HANDLE;
+    }
+
+    // a top family's start index is also its production, $accept -> S,
+    // which has no handle
+    return _forest->tables->production_handle[
+               _forest->families[_family].production];
+}

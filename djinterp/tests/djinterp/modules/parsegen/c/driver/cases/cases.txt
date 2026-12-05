@@ -1,0 +1,11 @@
+# The LR driver's cases. Each line: the output expected, the spec (several,
+# joined by +, for --batch), and the driver's options. Each spec is an ABNF
+# spec. The foundation's script runs each case, line endings aside, and
+# holds its output and its exit status to the file named; with --batch, a
+# NUL byte is written as @.
+expression.expected        expression.txt              --grammar --tables
+expression_start.expected  expression.txt              --kind ielr --kind lr0 --start T
+mysterious.expected        mysterious.txt
+dangling_else.expected     dangling_else.txt           --report
+refused.expected           refused.txt                 --diagnostics
+batch.expected             mysterious.txt+refused.txt  --batch --kind lalr

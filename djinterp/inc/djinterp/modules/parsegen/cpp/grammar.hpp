@@ -595,9 +595,9 @@ private:
 
 
 //   The claim this type costs nothing over the C one, checked.
-static_assert(sizeof(node) == 28u,
-              "an expression node is twenty-eight bytes: kind, flags, two "
-              "links, two operands, and a source range");
+static_assert(sizeof(node) == 32u,
+              "an expression node is thirty-two bytes: kind, flags, two "
+              "links, two operands, a source range, and its source");
 static_assert(std::is_trivial<node>::value,
               "an expression node must remain trivial, or a grammar stops "
               "being memcpy-able");

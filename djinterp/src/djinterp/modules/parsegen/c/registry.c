@@ -7,7 +7,7 @@
 * path:      /src/djinterp/modules/parsegen/c/registry.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/registry.h"  // corresponding header
 // std
@@ -35,17 +35,8 @@
 
 /*
 d_parsegen_registry_init
-  Initialises a registry over a caller-supplied table.
-NOTE:
-  A static array is the usual shape: a build links in the stages it wants and
-registers them once, so nothing here need allocate at all.
-
-Parameter(s):
-  _registry: the registry to initialise; ignored if NULL.
-  _stages:   storage for the stage table; may be NULL for an empty registry.
-  _capacity: how many stages _stages holds.
-Return:
-  none.
+  Zeroes the registry and keeps the table, which is zeroed too; a NULL table
+counts as capacity 0.
 */
 void d_parsegen_registry_init(
     struct dj_parsegen_registry* _registry,
@@ -78,15 +69,8 @@ void d_parsegen_registry_init(
 
 /*
 d_parsegen_registry_init_heap
-  Initialises a registry over a table it allocates and owns, which then grows
-on demand.
-
-Parameter(s):
-  _registry: the registry to initialise; ignored if NULL.
-  _capacity: stages to reserve room for; 0 reserves nothing and defers the
-             first allocation to the first registration.
-Return:
-  0 on success; -1 if _registry is NULL or the allocation was refused.
+  Starts empty and owning. A capacity of 0 allocates nothing; any other is
+checked against size_t before the zeroed table is allocated.
 */
 int d_parsegen_registry_init_heap(
     struct dj_parsegen_registry* _registry,
@@ -140,16 +124,8 @@ int d_parsegen_registry_init_heap(
 
 /*
 d_parsegen_registry_release
-  Releases any table the registry owns and leaves it empty.
-CAUTION:
-  A registry holds stages by value but their names, summaries, and function
-tables by pointer. Those belong to whoever registered them and must outlive the
-registry; releasing it frees nothing of theirs.
-
-Parameter(s):
-  _registry: the registry to release; ignored if NULL.
-Return:
-  none.
+  On a heap build, frees the table when the registry owns it; the registry is
+then zeroed.
 */
 void d_parsegen_registry_release(
     struct dj_parsegen_registry* _registry
@@ -177,19 +153,8 @@ void d_parsegen_registry_release(
 
 /*
 d_parsegen_registry_add
-  Registers a stage.
-NOTE:
-  A stage is copied by value, so the caller may register from a temporary; the
-pointers inside it are not, so the name, summary, and function table must
-outlive the registry. Registering the same kind and name twice replaces the
-earlier entry, which is what lets a build override a framework stage with its
-own without unregistering anything.
-
-Parameter(s):
-  _registry: the registry to register into; may be NULL.
-  _stage:    the stage to register; may be NULL. Must carry a name and a kind.
-Return:
-  0 on success; -1 on an invalid argument or when the table cannot grow.
+  Looks for the same kind and name first and overwrites that entry; otherwise
+appends, growing the table on a heap build and refusing on a fixed one.
 */
 int d_parsegen_registry_add(
     struct dj_parsegen_registry*    _registry,
@@ -252,13 +217,7 @@ int d_parsegen_registry_add(
 
 /*
 d_parsegen_registry_count_of
-  How many stages of one kind are registered.
-
-Parameter(s):
-  _registry: the registry to read; may be NULL.
-  _kind:     the stage kind to count.
-Return:
-  The count, which is 0 for a missing registry.
+  A count over the table.
 */
 uint32_t d_parsegen_registry_count_of(
     const struct dj_parsegen_registry* _registry,
@@ -286,20 +245,9 @@ uint32_t d_parsegen_registry_count_of(
 
 /*
 d_parsegen_registry_render
-  Writes the names of every stage of one kind, separated by ", ".
-NOTE:
-  This is the second half of a useful "no such stage" diagnostic: telling a
-caller that `abnf` is not registered is only half an answer, and the other half
-is which frontends are.
-
-Parameter(s):
-  _registry: the registry to read; may be NULL.
-  _kind:     the stage kind to list.
-  _out:      the buffer to write into; may be NULL when _size is 0.
-  _size:     the size of _out in bytes, including the terminator.
-Return:
-  The number of characters the full listing would occupy, excluding the
-terminator.
+  snprintf over a moving cursor; once the buffer is full the cursor is dropped
+and the count goes on, so the return is the full length. A missing registry, or
+a kind with no stages, writes `none`.
 */
 size_t d_parsegen_registry_render(
     const struct dj_parsegen_registry* _registry,
@@ -366,19 +314,8 @@ size_t d_parsegen_registry_render(
 
 /*
 d_parsegen_registry_find
-  The stage of one kind registered under a name.
-NOTE:
-  This is the caller saying which stage it wants. When there is no such stage
-the diagnostic lists the ones there are, because the next thing the caller
-needs is the spelling it should have used.
-
-Parameter(s):
-  _registry: the registry to search; may be NULL.
-  _kind:     the stage kind to search.
-  _name:     the name to match exactly; may be NULL.
-  _diag:     the sink to explain a failure through; may be NULL.
-Return:
-  The stage, or NULL when none matches.
+  A linear search; on a miss, the listing comes from d_parsegen_registry_render
+and goes into one error.
 */
 const struct dj_parsegen_stage* d_parsegen_registry_find(
     const struct dj_parsegen_registry* _registry,
@@ -430,25 +367,78 @@ const struct dj_parsegen_stage* d_parsegen_registry_find(
 }
 
 
+/**
+ * @brief Reports, as a continuation note, the capability that ruled one
+ *        candidate stage out.
+ *
+ * @param[in]     _stage     the candidate; never NULL.
+ * @param[in]     _features  what the grammar uses.
+ * @param[in,out] _diag      the sink to report through; may be NULL.
+ *
+ * The note names what the stage rejects, else what it needs, else that it is
+ * experimental, because the capability is what the caller has to act on.
+ */
+static
+void d_parsegen_registry_internal_explain(
+    const struct dj_parsegen_stage* _stage,
+    dj_parsegen_features            _features,
+    struct dj_parse_diag_sink*      _diag
+)
+{
+    char reason[D_INTERNAL_REGISTRY_CAUSE];
+
+    const dj_parsegen_features blocked = _features & _stage->rejects;
+    const dj_parsegen_features absent  =
+        d_parsegen_features_missing(_features, _stage->needs);
+
+    // name the specific capability that ruled this candidate out, since
+    // that is what the caller has to act on
+    if (blocked != D_PARSEGEN_FEATURE_NONE)
+    {
+        (void)d_parsegen_features_render(blocked, reason, sizeof(reason));
+    }
+    else if (absent != D_PARSEGEN_FEATURE_NONE)
+    {
+        (void)d_parsegen_features_render(absent, reason, sizeof(reason));
+    }
+    else
+    {
+        (void)snprintf(reason, sizeof(reason), "experimental");
+    }
+
+    char note[D_INTERNAL_REGISTRY_REASON];
+
+    (void)snprintf(note,
+                   sizeof(note),
+                   "%s: %s %s",
+                   _stage->name,
+                   (blocked != D_PARSEGEN_FEATURE_NONE)
+                   ? "rejects"
+                   : ((absent != D_PARSEGEN_FEATURE_NONE)
+                      ? "needs"
+                      : "is"),
+                   reason);
+
+    // a continuation, so a renderer shows it under the error it explains
+    // rather than as a problem of its own
+    (void)d_parse_diag_emit_flagged(
+        _diag,
+        (int)D_PARSE_SEVERITY_NOTE,
+        (uint16_t)D_PARSEGEN_DIAG_DOMAIN_REGISTRY,
+        (uint16_t)D_PARSEGEN_DIAG_REGISTRY_REJECTED,
+        (uint8_t)D_PARSE_DIAG_FLAG_CONTINUATION,
+        d_parse_span_unknown(),
+        note);
+
+    return;
+}
+
+
 /*
 d_parsegen_registry_select
-  The stage of one kind best suited to a capability profile.
-NOTE:
-  Registration order decides between stages that all accept, unless one is
-marked default - so a build's choice is a declaration rather than an accident
-of link order. An experimental stage is never selected; it must be named.
-  When nothing accepts, every candidate is reported with the reason it was
-ruled out. That listing is the actual product of this function: "no family
-accepts this grammar" is not an answer, and "peg rejects LEFT_RECURSION; lr
-needs TOKEN_STREAM" is.
-
-Parameter(s):
-  _registry: the registry to search; may be NULL.
-  _kind:     the stage kind to select from.
-  _features: what the grammar uses.
-  _diag:     the sink to explain a failure through; may be NULL.
-Return:
-  The selected stage, or NULL when none accepts.
+  One pass: a default stage that accepts returns at once, and otherwise the
+first that accepts is kept. On failure an error names the features wanted, and
+each candidate of the kind gets a continuation note from the helper above.
 */
 const struct dj_parsegen_stage* d_parsegen_registry_select(
     const struct dj_parsegen_registry* _registry,
@@ -520,57 +510,10 @@ const struct dj_parsegen_stage* d_parsegen_registry_select(
     {
         const struct dj_parsegen_stage* const stage = &_registry->stages[index];
 
-        if (stage->kind != _kind)
+        if (stage->kind == _kind)
         {
-            continue;
+            d_parsegen_registry_internal_explain(stage, _features, _diag);
         }
-
-        char reason[D_INTERNAL_REGISTRY_CAUSE];
-
-        const dj_parsegen_features blocked = _features & stage->rejects;
-        const dj_parsegen_features absent  =
-            d_parsegen_features_missing(_features, stage->needs);
-
-        // name the specific capability that ruled this candidate out, since
-        // that is what the caller has to act on
-        if (blocked != D_PARSEGEN_FEATURE_NONE)
-        {
-            (void)d_parsegen_features_render(blocked,
-                                             reason,
-                                             sizeof(reason));
-        }
-        else if (absent != D_PARSEGEN_FEATURE_NONE)
-        {
-            (void)d_parsegen_features_render(absent, reason, sizeof(reason));
-        }
-        else
-        {
-            (void)snprintf(reason, sizeof(reason), "experimental");
-        }
-
-        char note[D_INTERNAL_REGISTRY_REASON];
-
-        (void)snprintf(note,
-                       sizeof(note),
-                       "%s: %s %s",
-                       stage->name,
-                       (blocked != D_PARSEGEN_FEATURE_NONE)
-                       ? "rejects"
-                       : ((absent != D_PARSEGEN_FEATURE_NONE)
-                          ? "needs"
-                          : "is"),
-                       reason);
-
-        // a continuation, so a renderer shows it under the error it explains
-        // rather than as a problem of its own
-        (void)d_parse_diag_emit_flagged(
-            _diag,
-            (int)D_PARSE_SEVERITY_NOTE,
-            (uint16_t)D_PARSEGEN_DIAG_DOMAIN_REGISTRY,
-            (uint16_t)D_PARSEGEN_DIAG_REGISTRY_REJECTED,
-            (uint8_t)D_PARSE_DIAG_FLAG_CONTINUATION,
-            d_parse_span_unknown(),
-            note);
     }
 
     return NULL;

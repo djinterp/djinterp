@@ -7,7 +7,7 @@
 * path:      /src/djinterp/modules/parsegen/c/feature.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.09.19
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/feature.h"  // corresponding header
 // std
@@ -16,15 +16,8 @@
 
 /*
 d_parsegen_feature_name
-  The name of one capability bit.
-NOTE:
-  Indexed by bit position rather than by mask, so the table is a flat array and
-a gap in the numbering reads as the empty string rather than as a wrong name.
-
-Parameter(s):
-  _bit: the bit position, from 0 to 63.
-Return:
-  The name, or "" for a position this level does not name. Never NULL.
+  A flat table of 64 names by bit position; the unnamed positions hold the empty
+string, and the user range is USER+0 to USER+15.
 */
 const char* d_parsegen_feature_name(
     unsigned _bit
@@ -60,18 +53,10 @@ const char* d_parsegen_feature_name(
 
 /*
 d_parsegen_features_render
-  Writes a capability set as its named bits, separated by `|`.
-NOTE:
   This is what every capability diagnostic prints, which is why it lives beside
-the bits rather than in whichever stage reported the problem.
-
-Parameter(s):
-  _set:  the set to render.
-  _out:  the buffer to write into; may be NULL when _size is 0.
-  _size: the size of _out in bytes, including the terminator.
-Return:
-  The number of characters the full rendering would occupy, excluding the
-terminator - so a return of _size or more means the output was truncated.
+the bits rather than in whichever stage reported the problem. Each set bit is
+written by name, or as `bitN` when its position is unnamed, joined by `|`; the
+empty set writes `none`. The count goes on once the buffer is full.
 */
 size_t d_parsegen_features_render(
     dj_parsegen_features _set,

@@ -1,0 +1,16 @@
+spec ok
+kind lr0 states 13 conflicts 6 own 0 tables 6
+conflict 4 core 4 $end reduce:1 reduce:2 tables
+conflict 4 core 4 [Aa] reduce:1 reduce:2 tables
+conflict 4 core 4 [Bb] reduce:1 reduce:2 tables
+conflict 4 core 4 [Cc] reduce:1 reduce:2 tables
+conflict 4 core 4 [Dd] reduce:1 reduce:2 tables
+conflict 4 core 4 [Ee] reduce:1 reduce:2 tables
+kind slr states 13 conflicts 2 own 0 tables 2
+conflict 4 core 4 [Dd] reduce:1 reduce:2 tables
+conflict 4 core 4 [Ee] reduce:1 reduce:2 tables
+kind lalr states 13 conflicts 2 own 0 tables 2
+conflict 4 core 4 [Dd] reduce:1 reduce:2 tables
+conflict 4 core 4 [Ee] reduce:1 reduce:2 tables
+kind ielr states 14 conflicts 0 own 0 tables 0
+exit 0

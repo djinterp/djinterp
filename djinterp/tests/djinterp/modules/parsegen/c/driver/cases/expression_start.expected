@@ -1,0 +1,6 @@
+spec ok
+kind ielr states 12 conflicts 0 own 0 tables 0
+kind lr0 states 12 conflicts 2 own 0 tables 2
+conflict 6 core 6 [*] reduce:2 shift tables
+conflict 11 core 11 [*] reduce:1 shift tables
+exit 0

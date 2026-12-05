@@ -1,0 +1,7 @@
+spec ok
+kind lalr states 13 conflicts 2 own 0 tables 2
+conflict 4 core 4 [Dd] reduce:1 reduce:2 tables
+conflict 4 core 4 [Ee] reduce:1 reduce:2 tables
+@spec refused
+error 64:0 2:9 a group is not closed with `)`
+@exit 0

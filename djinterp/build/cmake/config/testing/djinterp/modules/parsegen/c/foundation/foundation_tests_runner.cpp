@@ -15,7 +15,7 @@
 * path:      /build/cmake/config/testing/djinterp/modules/parsegen/c/foundation/foundation_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t
@@ -26,6 +26,7 @@
 #include "../../../../../../../../../tests/djinterp/modules/parsegen/cpp/parsegen_registry_tests.hpp"  // features, registry, storage
 #include "../../../../../../../../../tests/djinterp/modules/parsegen/cpp/parsegen_grammar_tests.hpp"   // the neutral grammar
 #include "../../../../../../../../../tests/djinterp/modules/parsegen/cpp/parsegen_analysis_tests.hpp"  // analysis and routing
+#include "../../../../../../../../../tests/djinterp/modules/parsegen/c/parsegen_general_tests.h"      // general products
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor the suites have
 
 
@@ -49,7 +50,8 @@ const suite SUITES[] =
     { d_tests_parse_program,     &d_tests_parse_program_count     },
     { d_tests_parsegen_registry, &d_tests_parsegen_registry_count },
     { d_tests_parsegen_grammar,  &d_tests_parsegen_grammar_count  },
-    { d_tests_parsegen_analysis, &d_tests_parsegen_analysis_count }
+    { d_tests_parsegen_analysis, &d_tests_parsegen_analysis_count },
+    { d_tests_parsegen_general,  &d_tests_parsegen_general_count  }
 };
 
 }  // namespace
