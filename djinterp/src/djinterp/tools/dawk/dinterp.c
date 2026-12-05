@@ -11,15 +11,19 @@
 * so ownership never leaves the caller. Temporaries come from a free list to
 * keep the allocator out of the inner loop.
 *     Input and output have each a second road, for a host: a text read where
-* a file would be, and a sink where standard output would be. Each meets the
-* first at one place, d_internal_read_byte and d_internal_put, so that a text
-* splits and a sink receives exactly as a file and standard output would.
+* a file would be, and a sink where standard output would be, and another
+* where standard error would be. Each meets the first at one place,
+* d_internal_read_byte and d_internal_put, so that a text splits and a sink
+* receives exactly as a file and the standard outputs would.
+*     A host may also stop a run: every D_AWK_POLL_EVERY statements it is
+* asked whether to go on, so that a front end's Stop button or a time limit is
+* felt inside a loop that never ends.
 *
 *
 * path:      /src/djinterp/tools/dawk/dinterp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dinterp.h"  // corresponding header
 #include "../../../../inc/djinterp/tools/dawk/dhost.h"    // dj_awk_host_function
@@ -178,6 +182,15 @@ struct dj_awk_interp
 
     // where unredirected output goes; a NULL write is standard output
     struct dj_awk_sink    output;
+
+    // where "/dev/stderr" goes; a NULL write is standard error
+    struct dj_awk_sink    error_output;
+
+    // asked every D_AWK_POLL_EVERY statements whether the run goes on;
+    // NULL asks nothing
+    dj_awk_fn_poll        poll;
+    void*                 poll_user;
+    size_t                poll_count;
 
     // host functions, each with the user pointer its extension gave
     struct dj_internal_host* hosts;
@@ -4254,20 +4267,22 @@ int d_internal_stream_close(
 
 /*
 d_internal_put
-  Writes bytes to an output: to a file or a command as it stands, and to
-standard output through the host's sink when one is set.  Every byte print and
-printf write passes here, so a sink receives exactly what standard output
-would have.
+  Writes bytes to an output: to a file or a command as it stands, to standard
+output through the host's sink when one is set, and to standard error through
+the host's error sink when one is set.  Every byte print and printf write
+passes here, so a sink receives exactly what the standard output it stands in
+for would have.
 
 Parameter(s):
   _in:     the interpreter.
-  _file:   the output; stdout is the main output, the sink's when one is set.
+  _file:   the output; stdout is the main output, the sink's when one is set,
+           and stderr is "/dev/stderr", the error sink's when one is set.
   _bytes:  the bytes.
   _length: how many there are.
 Return:
   A boolean value corresponding to either:
   - true, if the bytes were written or handed over, or
-  - false, if the sink refused them, a runtime error.
+  - false, if a sink refused them, a runtime error.
 */
 static
 bool d_internal_put(
@@ -4290,6 +4305,18 @@ bool d_internal_put(
         return (_in->output.write(_in->output.user, _bytes, _length))
              ? true
              : d_internal_fail(_in, "output refused by the host's sink");
+    }
+
+    // standard error goes to the error sink when a host set one
+    if ( (_file == stderr) &&
+         (_in->error_output.write) )
+    {
+        return (_in->error_output.write(_in->error_output.user,
+                                        _bytes,
+                                        _length))
+             ? true
+             : d_internal_fail(_in, "output refused by the host's error "
+                                    "sink");
     }
 
     (void)fwrite(_bytes, 1u, _length, _file);
@@ -4325,6 +4352,33 @@ int d_internal_flush_main(
 
 
 /*
+d_internal_flush_error
+  Flushes standard error, or the host's error sink, which may have no flush
+and then holds nothing to deliver.
+
+Parameter(s):
+  _in: the interpreter.
+Return:
+  0 when the output was flushed, or -1 when it could not be.
+*/
+static
+int d_internal_flush_error(
+    struct dj_awk_interp* _in
+)
+{
+    // a sink delivers what it holds, when it holds anything
+    if (_in->error_output.write)
+    {
+        return ( (!_in->error_output.flush) ||
+                 (_in->error_output.flush(_in->error_output.user)) ) ? 0
+                                                                      : -1;
+    }
+
+    return (fflush(stderr) == 0) ? 0 : -1;
+}
+
+
+/*
 d_internal_stream_flush
   Flushes the output open under a name, or, for no name, standard output,
 standard error and every output open, as POSIX's fflush has it.
@@ -4349,7 +4403,7 @@ int d_internal_stream_flush(
     if (!_name)
     {
         status = ( (d_internal_flush_main(_in) == 0) &&
-                   (fflush(stderr) == 0) ) ? 0 : -1;
+                   (d_internal_flush_error(_in) == 0) ) ? 0 : -1;
     }
     else if (strcmp(_name, "/dev/stdout") == 0)
     {
@@ -4359,7 +4413,7 @@ int d_internal_stream_flush(
     else if (strcmp(_name, "/dev/stderr") == 0)
     {
         found  = true;
-        status = (fflush(stderr) == 0) ? 0 : -1;
+        status = d_internal_flush_error(_in);
     }
 
     // each output stream, of the name or of any
@@ -4525,6 +4579,15 @@ bool d_internal_exec(
     if ((!_node) || (_in->flow != D_INTERNAL_FLOW_NONE))
     {
         return (_in->flow != D_INTERNAL_FLOW_ERROR);
+    }
+
+    // every so many statements the host is asked whether to go on; a loop
+    // runs a statement each time round, so none runs on unasked
+    if ( (_in->poll)                                     &&
+         ((++_in->poll_count % D_AWK_POLL_EVERY) == 0u)  &&
+         (!_in->poll(_in->poll_user)) )
+    {
+        return d_internal_fail(_in, "the run was stopped");
     }
 
     switch (_node->kind)
@@ -6118,6 +6181,65 @@ bool d_awk_interp_set_output(
 
 
 /*
+d_awk_interp_set_error_output
+  As d_awk_interp_set_output, for standard error: the sink is copied, and its
+user pointer must outlive the run.
+*/
+bool d_awk_interp_set_error_output(
+    struct dj_awk_interp*     _interp,
+    const struct dj_awk_sink* _sink
+)
+{
+    // parameter validation first
+    if ( (!_interp) ||
+         ( (_sink) && (!_sink->write) ) )
+    {
+        return false;
+    }
+
+    // no sink gives standard error back
+    if (!_sink)
+    {
+        _interp->error_output.user  = NULL;
+        _interp->error_output.write = NULL;
+        _interp->error_output.flush = NULL;
+
+        return true;
+    }
+
+    _interp->error_output = *_sink;
+
+    return true;
+}
+
+
+/*
+d_awk_interp_set_poll
+  Gives the run a function to ask, every D_AWK_POLL_EVERY statements, whether
+it goes on: false stops it as a runtime error, "the run was stopped", and END
+does not run.  NULL asks nothing, the default.
+*/
+bool d_awk_interp_set_poll(
+    struct dj_awk_interp* _interp,
+    dj_awk_fn_poll        _poll,
+    void*                 _user
+)
+{
+    // parameter validation first
+    if (!_interp)
+    {
+        return false;
+    }
+
+    _interp->poll       = _poll;
+    _interp->poll_user  = _user;
+    _interp->poll_count = 0u;
+
+    return true;
+}
+
+
+/*
 d_awk_interp_set_limits
   Sets the call limits.  Zero for either means "keep the current value", so
 a host can change one without knowing the other.
@@ -6279,8 +6401,9 @@ d_awk_interp_set_environ
   Fills ENVIRON from a `name=value` vector.
 
 Parameter(s):
-  _interp:  the interpreter.
-  _environ: the vector, terminated by a NULL entry.
+  _interp: the interpreter.
+  _vars:   the vector, terminated by a NULL entry; not named _environ, which
+           MinGW-w64's <stdlib.h> defines as a macro.
 Return:
   A boolean value corresponding to either:
   - true, if ENVIRON was filled, or
@@ -6288,11 +6411,11 @@ Return:
 */
 bool d_awk_interp_set_environ(
     struct dj_awk_interp* _interp,
-    char* const*          _environ
+    char* const*          _vars
 )
 {
     // parameter validation first
-    if ((!_interp) || (!_environ))
+    if ((!_interp) || (!_vars))
     {
         return false;
     }
@@ -6305,9 +6428,9 @@ bool d_awk_interp_set_environ(
         return false;
     }
 
-    for (size_t at = 0; _environ[at]; ++at)
+    for (size_t at = 0; _vars[at]; ++at)
     {
-        const char* const split = strchr(_environ[at], '=');
+        const char* const split = strchr(_vars[at], '=');
 
         // an entry without an equals sign is not a binding
         if (!split)
@@ -6317,8 +6440,8 @@ bool d_awk_interp_set_environ(
 
         struct dj_awk_value* const slot = d_awk_array_lookup(
                                              array,
-                                             _environ[at],
-                                             (size_t)(split - _environ[at]));
+                                             _vars[at],
+                                             (size_t)(split - _vars[at]));
 
         // an entry that cannot be stored is skipped rather than fatal
         if (slot)
@@ -6472,6 +6595,13 @@ int d_awk_interp_run(
         (void)d_internal_fail(_interp,
                               (sunk) ? "the host's sink could not flush"
                                      : "write error on standard output");
+    }
+
+    // the error sink delivers what it holds too; what it could not deliver
+    // is not the run's error, as a write to standard error never is
+    if (_interp->error_output.write)
+    {
+        (void)d_internal_flush_error(_interp);
     }
 
     // a runtime error reports a status of its own

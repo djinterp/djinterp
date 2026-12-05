@@ -11,7 +11,11 @@
 *     A host that runs awk inside a program of its own - a djin - can keep the
 * run off the process's own streams: d_awk_interp_add_text hands it input as
 * text, read as a file operand is, and d_awk_interp_set_output takes what
-* print and printf write, through a sink.
+* print and printf write, through a sink; d_awk_interp_set_error_output takes
+* what they write to "/dev/stderr", through another.
+*     A host can also stop a run it no longer wants: d_awk_interp_set_poll
+* gives it a function the run asks, every D_AWK_POLL_EVERY statements, whether
+* to go on.
 *
 * HOW TO USE
 * ----------
@@ -28,8 +32,9 @@
 *
 *     d_awk_interp_free(run);
 *     d_awk_program_free(program);
-* A host adds texts with d_awk_interp_add_text in place of files, and takes
-* the output with d_awk_interp_set_output, before the run.
+* A host adds texts with d_awk_interp_add_text in place of files, takes the
+* output with d_awk_interp_set_output and d_awk_interp_set_error_output, and
+* sets a poll with d_awk_interp_set_poll, before the run.
 *
 * OPTIONS
 * -------
@@ -40,14 +45,14 @@
 * -------------
 *   D_AWK_STRICT_POSIX, defined, refuses what POSIX does not have: a record
 * source (d_awk_interp_set_source) and host functions
-* (d_awk_interp_add_functions). The sink and text input change nothing in
-* the language, so it allows them.
+* (d_awk_interp_add_functions). The sinks, text input and the poll change
+* nothing in the language, so it allows them.
 *
 *
 * path:      /inc/djinterp/tools/dawk/dinterp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -57,6 +62,7 @@ TABLE OF CONTENTS
     -----
     1.  Interpreter
          1.  dj_awk_interp
+         2.  dj_awk_fn_poll
     2.  Output
          1.  dj_awk_fn_write
          2.  dj_awk_fn_flush
@@ -113,6 +119,19 @@ struct dj_awk_interp;
     #define D_AWK_STACK_BUDGET_DEFAULT 6291456u
 #endif
 
+// D_AWK_POLL_EVERY
+//   constant: how many statements a run executes between one question to its
+// host's poll and the next.  Often enough that a stop is felt at once, seldom
+// enough that asking costs nothing measurable.
+#define D_AWK_POLL_EVERY 4096u
+
+// 1.1.2
+// dj_awk_fn_poll
+//   type: what a run asks, every D_AWK_POLL_EVERY statements, whether to go
+// on; it returns false to stop the run.
+typedef bool
+(*dj_awk_fn_poll)(void* _user);
+
 struct dj_awk_source;
 struct dj_awk_host_function;
 
@@ -136,7 +155,8 @@ typedef bool
 
 // 1.2.3
 // dj_awk_sink
-//   struct: where print and printf write when they name no file or command.
+//   struct: where print and printf write when they name no file or command,
+// or, for the error sink, when they name "/dev/stderr".
 struct dj_awk_sink
 {
     void*           user;   // handed to both
@@ -250,9 +270,31 @@ bool d_awk_interp_set_output(
     struct dj_awk_interp*     _interp,
     const struct dj_awk_sink* _sink
 );
+/**
+ * @brief Sends what print and printf write to "/dev/stderr" to a sink, in
+ *        place of standard error.
+ *
+ * @note To the sink go print and printf with a redirection to "/dev/stderr";
+ *       fflush() and fflush("/dev/stderr") call its flush, and so does the
+ *       run's end. A sink that refuses a write stops the run as an error, as
+ *       the output sink's does; a flush that fails at the run's end does not,
+ *       since nothing written to standard error decides a run's status.
+ * @note A command the program runs, with system() or through a pipe, is
+ *       another program, and writes to the process's own standard error.
+ * @note It changes nothing in the language, so D_AWK_STRICT_POSIX allows it.
+ *
+ * @param[in,out] _interp  the interpreter.
+ * @param[in]     _sink    the sink, copied; NULL gives standard error back.
+ * @return `true` if the sink was set; `false` for no interpreter, or a sink
+ *         with no write.
+ */
+bool d_awk_interp_set_error_output(
+    struct dj_awk_interp*     _interp,
+    const struct dj_awk_sink* _sink
+);
 bool d_awk_interp_set_environ(
     struct dj_awk_interp* _interp,
-    char* const*          _environ
+    char* const*          _vars
 );
 
 bool d_awk_interp_set_source(
@@ -263,6 +305,24 @@ bool d_awk_interp_set_limits(
     struct dj_awk_interp* _interp,
     size_t                _call_depth,
     size_t                _stack_budget
+);
+/**
+ * @brief Gives a run a function to ask, every D_AWK_POLL_EVERY statements,
+ *        whether it goes on.
+ *
+ * @note A front end's Stop button, a time limit: false stops the run as a
+ *       runtime error, "the run was stopped", and END does not run.
+ * @note It changes nothing in the language, so D_AWK_STRICT_POSIX allows it.
+ *
+ * @param[in,out] _interp  the interpreter.
+ * @param[in]     _poll    the function; NULL asks nothing, the default.
+ * @param[in]     _user    handed to it each time.
+ * @return `true`, or `false` when `_interp` is NULL.
+ */
+bool d_awk_interp_set_poll(
+    struct dj_awk_interp* _interp,
+    dj_awk_fn_poll        _poll,
+    void*                 _user
 );
 /**
  * @brief Adds an extension's host functions, which a program then calls by

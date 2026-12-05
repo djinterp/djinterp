@@ -2,11 +2,13 @@
 * djinterp [c][tools]                                          dawk_host_tests.h
 *
 * The suite for dawk's host face, in DTest's C spec form: what a program that
-* runs awk inside itself - awk's djin - uses of the interpreter. The output
-* sink, which takes what print and printf write; text input, read as a file
-* operand is; a variable given as it stands; the awk frame, dframe.h, whose
-* rows give a run FS, OFS, RS and ORS; and the block-end scanner, dscan.h,
-* which finds where an awk block in another language's text ends.
+* runs awk inside itself - awk's djin, or a front end - uses of the
+* interpreter. The output sink, which takes what print and printf write, and
+* the error sink, which takes what they write to "/dev/stderr"; text input,
+* read as a file operand is; a variable given as it stands; the poll, which
+* a run asks whether to go on; the awk frame, dframe.h, whose rows give a
+* run FS, OFS, RS and ORS; and the block-end scanner, dscan.h, which finds
+* where an awk block in another language's text ends.
 *   The frame is static, as a djin's is, so each of its tests leaves it as it
 * found it: unbound, a root, in no registry.
 *
@@ -14,7 +16,7 @@
 * path:      /tests/djinterp/tools/dawk/host/dawk_host_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -31,6 +33,8 @@ TABLE OF CONTENTS
     3.  Variables
     4.  The frame
     5.  The block-end scanner
+    6.  The error sink
+    7.  The poll
 3.  SPEC
     ----
     1.  The provider
@@ -149,6 +153,21 @@ bool d_tests_dawk_scan_lexical(void);
 bool d_tests_dawk_scan_span(void);
 bool d_tests_dawk_scan_parser(void);
 bool d_tests_dawk_scan_refused(void);
+
+// 2.6    The error sink
+//------------------------------------------------------------------------------
+bool d_tests_dawk_errors_print(void);
+bool d_tests_dawk_errors_flush(void);
+bool d_tests_dawk_errors_refused(void);
+bool d_tests_dawk_errors_flush_fails(void);
+bool d_tests_dawk_errors_reset(void);
+
+// 2.7    The poll
+//------------------------------------------------------------------------------
+bool d_tests_dawk_poll_every(void);
+bool d_tests_dawk_poll_stops(void);
+bool d_tests_dawk_poll_records(void);
+bool d_tests_dawk_poll_none(void);
 
 
 //==============================================================================
@@ -269,6 +288,44 @@ static const struct dj_test_case_spec d_tests_dawk_scan_rows[] =
                 "allowed")
 };
 
+// d_tests_dawk_errors_rows
+//   constant: the error sink block's rows.
+static const struct dj_test_case_spec d_tests_dawk_errors_rows[] =
+{
+    D_TEST_CASE(d_tests_dawk_errors_print,
+                "print and printf to /dev/stderr write to the error sink, "
+                "the rest to the output sink"),
+    D_TEST_CASE(d_tests_dawk_errors_flush,
+                "fflush(\"/dev/stderr\") flushes the error sink, fflush() "
+                "both, and so does the run's end"),
+    D_TEST_CASE(d_tests_dawk_errors_refused,
+                "a write the error sink refuses stops the run as an error, "
+                "which names it"),
+    D_TEST_CASE(d_tests_dawk_errors_flush_fails,
+                "a flush that fails is fflush()'s -1, and no error at the "
+                "run's end"),
+    D_TEST_CASE(d_tests_dawk_errors_reset,
+                "no error sink gives standard error back; a sink with no "
+                "write is refused, the sink in place kept")
+};
+
+// d_tests_dawk_poll_rows
+//   constant: the poll block's rows.
+static const struct dj_test_case_spec d_tests_dawk_poll_rows[] =
+{
+    D_TEST_CASE(d_tests_dawk_poll_every,
+                "a run is asked every D_AWK_POLL_EVERY statements, and a "
+                "short one never"),
+    D_TEST_CASE(d_tests_dawk_poll_stops,
+                "a run told to stop stops there: status 2, its error, no "
+                "END, even in an empty loop"),
+    D_TEST_CASE(d_tests_dawk_poll_records,
+                "a run over its input is asked as it goes, and stops between "
+                "records"),
+    D_TEST_CASE(d_tests_dawk_poll_none,
+                "no poll asks nothing; no interpreter is refused")
+};
+
 // d_tests_dawk_host_blocks
 //   constant: the module's blocks.
 static const struct dj_test_block_spec d_tests_dawk_host_blocks[] =
@@ -297,7 +354,17 @@ static const struct dj_test_block_spec d_tests_dawk_host_blocks[] =
       "the block-end scanner, d_awk_scan_block",
       d_tests_dawk_scan_rows,
       sizeof(d_tests_dawk_scan_rows) /
-          sizeof(d_tests_dawk_scan_rows[0]) }
+          sizeof(d_tests_dawk_scan_rows[0]) },
+    { "errors",
+      "the error sink: what print and printf write to /dev/stderr",
+      d_tests_dawk_errors_rows,
+      sizeof(d_tests_dawk_errors_rows) /
+          sizeof(d_tests_dawk_errors_rows[0]) },
+    { "poll",
+      "d_awk_interp_set_poll: a run asks whether to go on",
+      d_tests_dawk_poll_rows,
+      sizeof(d_tests_dawk_poll_rows) /
+          sizeof(d_tests_dawk_poll_rows[0]) }
 };
 
 // d_tests_dawk_host_module
