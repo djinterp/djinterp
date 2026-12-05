@@ -8,6 +8,11 @@
 * Articulate driver is one such. A program sees the model through host
 * functions named story_*, and a rule for which file belongs to which slide is
 * the program's own, with story_match to read a key out of a file's name.
+*   A slide has layers: its base layer, 0, and the layers over it, from 1,
+* each with a timeline as long as it plays. A sound is audio placed on a
+* layer: where it starts, how long it plays, its captions. A sound can be
+* given another file's audio, and a layer a new sound, the driver making the
+* timeline long enough to hold it.
 *   What the model guards, whatever the format: a story is never saved over
 * the file it was read from, a media file used by two slides is not replaced
 * through one of them, and audio is replaced only by a file of the same kind
@@ -17,7 +22,7 @@
 * path:      /inc/djinterp/tools/dawk/ext/story/dhost_story.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -41,8 +46,9 @@ TABLE OF CONTENTS
     2.  Opening and saving
     3.  Slides
     4.  Media
-    5.  Rules
-    6.  The extension
+    5.  Layers and sounds
+    6.  Rules
+    7.  The extension
 */
 
 #ifndef DJINTERP_TOOLS_DAWK_EXT_STORY_DHOST_STORY_H
@@ -91,10 +97,15 @@ enum dj_story_media_kind
 //   struct: one format.  `claims` says whether a file is the format's, from
 //   its name; `open` reads it into the story through the builders below and
 //   keeps whatever it needs in `*_out_state`; `replace` takes a media file's
-//   new bytes; `save` writes the story with every change; `close` releases
-//   the state.  The three that can fail write why into `_problem`.  Slides
-//   are numbered from 1 in story order, and media are named as the format
-//   names them, which for a package is the path within it.
+//   new bytes, and the file they came from, for the record; `add_audio`
+//   places a new file's audio on a slide's layer, `_start` milliseconds
+//   into its timeline, and records it in the story with the builders - a
+//   driver that cannot add audio leaves it NULL; `save` writes the story
+//   with every change; `close` releases the state.  Those that can fail
+//   write why into `_problem`.  Slides are numbered from 1 in story order
+//   and layers from 0, the base layer, as the accessors number them; media
+//   are named as the format names them, which for a package is the path
+//   within it.
 struct dj_story_driver
 {
     const char* name;
@@ -108,8 +119,18 @@ struct dj_story_driver
                            const char*          _media,
                            const unsigned char* _bytes,
                            size_t               _length,
+                           const char*          _source,
                            char*                _problem,
                            size_t               _capacity);
+    bool        (*add_audio)(void*                _state,
+                             size_t               _slide,
+                             size_t               _layer,
+                             const char*          _source,
+                             const unsigned char* _bytes,
+                             size_t               _length,
+                             long                 _start,
+                             char*                _problem,
+                             size_t               _capacity);
     bool        (*save)(void*       _state,
                         const char* _path,
                         char*       _problem,
@@ -170,6 +191,50 @@ size_t d_story_add_media(
 bool d_story_note(
     struct dj_story* _story,
     const char*      _note
+);
+// A slide's layers are added after its media, its base layer first, each
+// with its timeline's length in milliseconds (-1 when the format does not
+// say), and each layer's sounds after it: the media it plays, one the slide
+// holds; the name a reader knows it by; its captions' name, or "" for none;
+// where it starts and how long it plays, in milliseconds.  Slides, layers
+// and sounds are given here from 0, in the order they were added.  The
+// setters are for a driver that changed a length, or replaced a sound's
+// audio with a file of another name.
+size_t d_story_add_layer(
+    struct dj_story* _story,
+    size_t           _slide,
+    const char*      _name,
+    long             _length
+);
+size_t d_story_add_sound(
+    struct dj_story* _story,
+    size_t           _slide,
+    size_t           _layer,
+    const char*      _media,
+    const char*      _label,
+    const char*      _captions,
+    long             _start,
+    long             _length
+);
+bool d_story_set_layer_length(
+    struct dj_story* _story,
+    size_t           _slide,
+    size_t           _layer,
+    long             _length
+);
+bool d_story_set_sound_length(
+    struct dj_story* _story,
+    size_t           _slide,
+    size_t           _layer,
+    size_t           _sound,
+    long             _length
+);
+bool d_story_set_sound_label(
+    struct dj_story* _story,
+    size_t           _slide,
+    size_t           _layer,
+    size_t           _sound,
+    const char*      _label
 );
 
 // 2.2    Opening and saving
@@ -289,7 +354,118 @@ enum dj_story_result d_story_replace_audio(
     size_t           _capacity
 );
 
-// 2.5    Rules
+// 2.5    Layers and sounds
+//------------------------------------------------------------------------------
+// A slide's base layer is layer 0 and the layers over it are numbered from
+// 1; a layer's sounds from 1, in the order the slide lists them.
+// d_story_resolve_layer reads a key as a layer: "" and "base", in any case,
+// are the base layer; a layer's name, in any case, is that layer; digits
+// that name no layer are the layer that many over the base, 0 the base
+// itself; anything else is the first layer whose name is the key's, compared
+// loosely - case, the accents of Latin-1 and oe, and blanks, '-', '_', '.'
+// and apostrophes, which all count as one blank, set aside - so a file can
+// name "Bonnes pratiques" bonnes-pratiques.  It gives D_STORY_NONE for a key
+// that names no layer, and each accessor gives "" or -1 for a layer or a
+// sound that is not there.
+size_t d_story_layer_count(
+    const struct dj_story* _story,
+    size_t                 _slide
+);
+const char* d_story_layer_name(
+    const struct dj_story* _story,
+    size_t                 _slide,
+    size_t                 _layer
+);
+long d_story_layer_length(
+    const struct dj_story* _story,
+    size_t                 _slide,
+    size_t                 _layer
+);
+size_t d_story_resolve_layer(
+    const struct dj_story* _story,
+    size_t                 _slide,
+    const char*            _key
+);
+size_t d_story_sound_count(
+    const struct dj_story* _story,
+    size_t                 _slide,
+    size_t                 _layer
+);
+const char* d_story_sound_label(
+    const struct dj_story* _story,
+    size_t                 _slide,
+    size_t                 _layer,
+    size_t                 _sound
+);
+const char* d_story_sound_media(
+    const struct dj_story* _story,
+    size_t                 _slide,
+    size_t                 _layer,
+    size_t                 _sound
+);
+const char* d_story_sound_captions(
+    const struct dj_story* _story,
+    size_t                 _slide,
+    size_t                 _layer,
+    size_t                 _sound
+);
+long d_story_sound_start(
+    const struct dj_story* _story,
+    size_t                 _slide,
+    size_t                 _layer,
+    size_t                 _sound
+);
+long d_story_sound_length(
+    const struct dj_story* _story,
+    size_t                 _slide,
+    size_t                 _layer,
+    size_t                 _sound
+);
+/**
+ * @brief Gives a sound another file's audio: the media it plays replaced,
+ *        as d_story_replace_audio replaces it.
+ *
+ * @return D_STORY_REPLACED; D_STORY_ABSENT when the slide, the layer or the
+ *         sound is not there; D_STORY_FAILED otherwise.
+ */
+enum dj_story_result d_story_replace_sound(
+    struct dj_story* _story,
+    size_t           _slide,
+    size_t           _layer,
+    size_t           _sound,
+    const char*      _source,
+    char*            _problem,
+    size_t           _capacity
+);
+/**
+ * @brief Adds a file's audio to a slide's layer, as a new sound.
+ *
+ * @note Refused, as D_STORY_FAILED: a file that is not audio, one that
+ *       cannot be read, one the driver cannot measure or place, and any
+ *       file when the driver cannot add audio.
+ *
+ * @param[in,out] _story     the story.
+ * @param[in]     _slide     the slide, from 1.
+ * @param[in]     _layer     the layer, 0 for the base layer.
+ * @param[in]     _source    the audio file.
+ * @param[in]     _start     where on the layer's timeline it starts, in
+ *                           milliseconds; below 0 is 0.
+ * @param[out]    _problem   receives why it was refused or failed.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return D_STORY_REPLACED when it was added; D_STORY_ABSENT when the slide
+ *         or the layer is not there; D_STORY_FAILED otherwise.
+ */
+enum dj_story_result d_story_add_audio(
+    struct dj_story* _story,
+    size_t           _slide,
+    size_t           _layer,
+    const char*      _source,
+    long             _start,
+    char*            _problem,
+    size_t           _capacity
+);
+
+// 2.6    Rules
 //------------------------------------------------------------------------------
 /**
  * @brief Reads a key out of a file's name with an extended regular
@@ -323,7 +499,7 @@ bool d_story_match(
     size_t      _capacity
 );
 
-// 2.6    The extension
+// 2.7    The extension
 //------------------------------------------------------------------------------
 // d_host_story_install adds the story_* functions to an interpreter, which
 // then calls into the extension until it is freed; the extension outlives the

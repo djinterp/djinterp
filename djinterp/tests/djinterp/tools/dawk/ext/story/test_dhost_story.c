@@ -1,7 +1,8 @@
 /*******************************************************************************
 * djinterp [c][tools]                                         test_dhost_story.c
 *
-* Exercises `ext/story/dhost_story.h` and the Articulate driver behind it.
+* Exercises `ext/story/dhost_story.h`, the Articulate driver behind it, and
+* the audio it measures with (daudio.h).
 *   The story tested is built here, to the layout dhost_articulate.h assumes,
 * and every assumption has a trap in it: the scene list orders the slides
 * differently from their part names, a question bank's scene lists a slide
@@ -9,24 +10,35 @@
 * with a layout, and the three spellings of a checksum each appear once. A
 * synthetic story tests the code against the assumptions; only a real .story
 * tests the assumptions.
+*   A second course has the form of a Storyline 3 course's slides: their
+* timelines, base layers and layers, and sounds on them, each tied to its
+* asset and so to its media part; its clips are MPEG frames of silence, so
+* each has a true length. Its sounds are read, replaced and added to, and
+* what is saved is read back.
 *
 *   test_dhost_story                     run the checks
 *   test_dhost_story --fixture <path>    write the story, for story.sh
+*   test_dhost_story --course <path>     write the course with layers
+*   test_dhost_story --silence <path> <frames> <title>
+*                                        write an MP3 of silence: so many
+*                                        frames, an ID3v1 tag naming it
 *   test_dhost_story --part <zip> <name> write one part's bytes to stdout
 *
 *
 * path:      /tests/djinterp/tools/dawk/ext/story/test_dhost_story.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/story/dhost_story.h"  // corresponding header
 // std
-#include <stdio.h>   // printf, fwrite, remove
-#include <stdlib.h>  // free
-#include <string.h>  // strcmp, strlen, strstr, memcmp
+#include <stdarg.h>  // va_list, va_start, va_end
+#include <stdio.h>   // printf, fwrite, remove, snprintf, vsnprintf
+#include <stdlib.h>  // free, malloc, strtoul
+#include <string.h>  // strcmp, strlen, strstr, memcmp, memcpy, memset
 // djinterp
 #include "../../../../../../inc/djinterp/tools/dawk/dzip.h"                        // d_zip_new
+#include "../../../../../../inc/djinterp/tools/dawk/ext/story/daudio.h"            // d_audio_facts
 #include "../../../../../../inc/djinterp/tools/dawk/ext/story/dhost_articulate.h"  // d_articulate_driver
 
 
@@ -220,19 +232,20 @@ bool d_tests_make_story(
 
 
 /*
-d_tests_write
-  Writes a small file, for a replacement's source.
+d_tests_write_bytes
+  Writes a file of the bytes given, for a replacement's source.
 */
 static
-bool d_tests_write(
+bool d_tests_write_bytes(
     const char* _path,
-    const char* _text
+    const void* _bytes,
+    size_t      _length
 )
 {
     FILE* const out = fopen(_path, "wb");
     bool        ok  = (out != NULL);
 
-    ok = ok && (fwrite(_text, 1u, strlen(_text), out) == strlen(_text));
+    ok = ok && (fwrite(_bytes, 1u, _length, out) == _length);
 
     // a stream that fails to close has not written what it held
     if ( (out) &&
@@ -242,6 +255,20 @@ bool d_tests_write(
     }
 
     return ok;
+}
+
+
+/*
+d_tests_write
+  Writes a small file of text, for a replacement's source.
+*/
+static
+bool d_tests_write(
+    const char* _path,
+    const char* _text
+)
+{
+    return d_tests_write_bytes(_path, _text, strlen(_text));
 }
 
 
@@ -507,6 +534,987 @@ void d_tests_fallback(
 }
 
 
+//==============================================================================
+// AUDIO: what daudio.c measures
+//==============================================================================
+
+// the frame most tests are made of: MPEG-1 layer III, 128 kbit/s, 44.1 kHz,
+// mono, no CRC - 417 bytes, 1152 samples, its side information 17 bytes
+#define D_TESTS_FRAME_SIZE 417u
+
+/*
+d_tests_frames
+  Writes `_count` frames whose header is `_header` (each `_size` bytes, the
+rest zero, which layer III decodes as silence) at `_out`, and returns how many
+bytes that is.
+*/
+static
+size_t d_tests_frames(
+    unsigned char*       _out,
+    const unsigned char* _header,
+    size_t               _size,
+    size_t               _count
+)
+{
+    for (size_t at = 0; at < _count; ++at)
+    {
+        memset(&_out[at * _size], 0, _size);
+        memcpy(&_out[at * _size], _header, 4u);
+    }
+
+    return _count * _size;
+}
+
+/*
+d_tests_lame
+  Writes a LAME tag at `_out`: its encoder's name, then the encoder's delay
+and padding where the tag keeps them, 21 bytes in, 12 bits each.
+*/
+static
+void d_tests_lame(
+    unsigned char* _out,
+    unsigned       _delay,
+    unsigned       _padding
+)
+{
+    memcpy(_out, "LAME3.100", 9u);
+    _out[21] = (unsigned char)(_delay >> 4);
+    _out[22] = (unsigned char)( ((_delay & 15u) << 4) | (_padding >> 8) );
+    _out[23] = (unsigned char)(_padding & 255u);
+
+    return;
+}
+
+/*
+d_tests_little
+  Writes a little-endian word of `_size` bytes.
+*/
+static
+void d_tests_little(
+    unsigned char* _out,
+    unsigned long  _value,
+    size_t         _size
+)
+{
+    for (size_t k = 0; k < _size; ++k)
+    {
+        _out[k] = (unsigned char)((_value >> (8u * k)) & 255u);
+    }
+
+    return;
+}
+
+/*
+d_tests_audio
+  Tests the following:
+  - MPEG-1 layer III frames: their count, samples, rate, channels and length,
+    the length truncated to the millisecond
+  - an ID3v2 tag in front, junk between frames, and an ID3v1 tag after them
+    are not frames; nor is a sync by chance, which no frame follows
+  - a frame cut short at the end is not counted
+  - an Info frame, and a VBRI frame, are not audio; a LAME tag's delay and
+    padding are not the clip's, wherever the Xing fields put the tag
+  - MPEG-2 layer III: 576 samples a frame, at 22.05 kHz, in stereo
+  - RIFF WAVE: the data chunk over the block size, past a chunk of odd size
+  - what is neither has no facts, and they are all zero
+*/
+static
+void d_tests_audio(void)
+{
+    static const unsigned char mono[4]    = { 0xFF, 0xFB, 0x90, 0xC0 };
+    static const unsigned char stereo2[4] = { 0xFF, 0xF3, 0x80, 0x00 };
+    static unsigned char       bytes[96u * 1024u];  // a WAV second fits
+    struct dj_audio_facts      facts;
+    size_t                     length = 0;
+
+    printf("audio\n");
+
+    // 100 frames: 115200 samples, 2612.24 ms
+    length = d_tests_frames(bytes, mono, D_TESTS_FRAME_SIZE, 100u);
+    d_tests_check(d_audio_facts(bytes, length, &facts) &&
+                  (facts.format == D_AUDIO_MP3) &&
+                  (facts.frames == 100u) &&
+                  (facts.samples == 115200u) &&
+                  (facts.rate == 44100u) &&
+                  (facts.channels == 1u) &&
+                  (facts.milliseconds == 2612u),
+                  "100 frames of MPEG-1 layer III play 2612 ms");
+    d_tests_check(strcmp(d_audio_format_name(facts.format), "mp3") == 0,
+                  "the format is named mp3");
+
+    // an ID3v2 tag of 20 bytes in front
+    memcpy(bytes, "ID3\x03\x00\x00\x00\x00\x00\x14", 10u);
+    memset(&bytes[10], 'x', 20u);
+    length = 30u + d_tests_frames(&bytes[30], mono, D_TESTS_FRAME_SIZE, 100u);
+    d_tests_check(d_audio_facts(bytes, length, &facts) &&
+                  (facts.frames == 100u) &&
+                  (facts.milliseconds == 2612u),
+                  "an ID3v2 tag in front is not audio");
+
+    // junk between frames, and an ID3v1 tag after the last
+    length  = d_tests_frames(bytes, mono, D_TESTS_FRAME_SIZE, 50u);
+    memcpy(&bytes[length], "abc", 3u);
+    length += 3u;
+    length += d_tests_frames(&bytes[length], mono, D_TESTS_FRAME_SIZE, 50u);
+    memset(&bytes[length], 0, 128u);
+    memcpy(&bytes[length], "TAGtitle", 8u);
+    length += 128u;
+    d_tests_check(d_audio_facts(bytes, length, &facts) &&
+                  (facts.frames == 100u),
+                  "junk between frames and an ID3v1 tag are skipped");
+
+    // a sync by chance first: a header no frame follows
+    memcpy(bytes, mono, 4u);
+    memcpy(&bytes[4], "xyz", 3u);
+    length = 7u + d_tests_frames(&bytes[7], mono, D_TESTS_FRAME_SIZE, 10u);
+    d_tests_check(d_audio_facts(bytes, length, &facts) &&
+                  (facts.frames == 10u),
+                  "a sync by chance is not the first frame");
+
+    // the last frame cut short
+    length = d_tests_frames(bytes, mono, D_TESTS_FRAME_SIZE, 100u) - 100u;
+    d_tests_check(d_audio_facts(bytes, length, &facts) &&
+                  (facts.frames == 99u),
+                  "a frame cut short at the end is not counted");
+
+    // an Info frame first, no Xing fields, a LAME tag: 576 and 1000
+    length = d_tests_frames(bytes, mono, D_TESTS_FRAME_SIZE, 101u);
+    memcpy(&bytes[21], "Info", 4u);
+    d_tests_lame(&bytes[29], 576u, 1000u);
+    d_tests_check(d_audio_facts(bytes, length, &facts) &&
+                  (facts.frames == 100u) &&
+                  (facts.delay == 576u) &&
+                  (facts.padding == 1000u) &&
+                  (facts.samples == 115200u - 1576u) &&
+                  (facts.milliseconds == 2576u),
+                  "an Info frame is not audio, nor LAME's delay and padding");
+
+    // a Xing frame with every field: frames, bytes, a table and a quality
+    length = d_tests_frames(bytes, mono, D_TESTS_FRAME_SIZE, 101u);
+    memcpy(&bytes[21], "Xing\x00\x00\x00\x0F", 8u);
+    d_tests_lame(&bytes[29u + 4u + 4u + 100u + 4u], 576u, 576u);
+    d_tests_check(d_audio_facts(bytes, length, &facts) &&
+                  (facts.frames == 100u) &&
+                  (facts.delay == 576u) &&
+                  (facts.padding == 576u) &&
+                  (facts.samples == 115200u - 1152u),
+                  "the LAME tag is found past every Xing field");
+
+    // a VBRI frame first
+    length = d_tests_frames(bytes, mono, D_TESTS_FRAME_SIZE, 51u);
+    memcpy(&bytes[36], "VBRI", 4u);
+    d_tests_check(d_audio_facts(bytes, length, &facts) &&
+                  (facts.frames == 50u) &&
+                  (facts.milliseconds == 1306u),
+                  "a VBRI frame is not audio");
+
+    // MPEG-2 layer III at 64 kbit/s, 22.05 kHz, stereo: 208 bytes a frame
+    length = d_tests_frames(bytes, stereo2, 208u, 50u);
+    d_tests_check(d_audio_facts(bytes, length, &facts) &&
+                  (facts.frames == 50u) &&
+                  (facts.samples == 28800u) &&
+                  (facts.rate == 22050u) &&
+                  (facts.channels == 2u) &&
+                  (facts.milliseconds == 1306u),
+                  "MPEG-2 layer III: 576 samples a frame, at 22.05 kHz");
+
+    // RIFF WAVE: a LIST chunk of odd size, fmt, a second of 22.05 kHz stereo
+    memset(bytes, 0, 128u);
+    memcpy(bytes, "RIFF", 4u);
+    memcpy(&bytes[8], "WAVE", 4u);
+    memcpy(&bytes[12], "LIST", 4u);
+    d_tests_little(&bytes[16], 3u, 4u);
+    memcpy(&bytes[24], "fmt ", 4u);
+    d_tests_little(&bytes[28], 16u, 4u);
+    d_tests_little(&bytes[32], 1u, 2u);        // PCM
+    d_tests_little(&bytes[34], 2u, 2u);        // channels
+    d_tests_little(&bytes[36], 22050u, 4u);    // rate
+    d_tests_little(&bytes[40], 88200u, 4u);    // bytes a second
+    d_tests_little(&bytes[44], 4u, 2u);        // block
+    d_tests_little(&bytes[46], 16u, 2u);       // bits
+    memcpy(&bytes[48], "data", 4u);
+    d_tests_little(&bytes[52], 88200u, 4u);
+    d_tests_little(&bytes[4], 44u + 88200u, 4u);
+    memset(&bytes[56], 0, 88200u);
+    length = 56u + 88200u;
+    d_tests_check(d_audio_facts(bytes, length, &facts) &&
+                  (facts.format == D_AUDIO_WAV) &&
+                  (facts.samples == 22050u) &&
+                  (facts.channels == 2u) &&
+                  (facts.milliseconds == 1000u) &&
+                  (strcmp(d_audio_format_name(facts.format), "wav") == 0),
+                  "a WAV file's data over its block size, past an odd chunk");
+
+    // no fmt chunk: not a WAV file it can measure
+    memcpy(&bytes[24], "junk", 4u);
+    d_tests_check(!d_audio_facts(bytes, length, &facts),
+                  "a WAV file with no fmt chunk has no facts");
+
+    // neither
+    d_tests_check( (!d_audio_facts((const unsigned char*)"hello", 5u,
+                                   &facts)) &&
+                   (facts.format == D_AUDIO_UNKNOWN) &&
+                   (facts.milliseconds == 0u) &&
+                   (d_audio_format_name(facts.format)[0] == '\0'),
+                   "text has no facts, and they are zero");
+    d_tests_check(!d_audio_facts(NULL, 0u, &facts),
+                  "no bytes have no facts");
+
+    return;
+}
+
+
+//==============================================================================
+// A COURSE WITH LAYERS: the form a Storyline 3 course has
+//==============================================================================
+
+// The course below is the dawkboard sample's form (tools/dawkboard/examples/
+// courses/make_sample.py in uxoxo), made smaller: two scenes, five slides.
+//   1.1 Welcome     one clip, at 1 s, in a 6 s timeline
+//   1.2 Two clips   at 1 s and 3.5 s, in 7 s
+//   1.3 No audio    none, in 5 s
+//   2.1 Layers      one clip; the layers "Correct" and "Try again", a clip each
+//   2.2 Music       a music bed a slide layout plays too, so it is shared
+// Each clip is silence, MPEG-1 layer III frames, with an ID3v1 tag naming it
+// so that no two hold the same bytes; its checksum is Python's hashlib.md5
+// of those bytes.
+
+// d_tests_clip
+//   struct: a clip: its file's name, its frames, its checksum; and where on
+//   its layer it starts, in milliseconds.
+struct d_tests_clip
+{
+    const char* name;
+    unsigned    frames;
+    const char* md5;
+    long        start;
+};
+
+static const struct d_tests_clip CLIPS[] =
+{
+    { "NARR_welcome.mp3", 161u, "beb93339b94365296e1d2aff8d659888", 1000L },
+    { "NARR_two_1.mp3",    96u, "85a4eac150ee4c60ddd57316fb2a583a", 1000L },
+    { "NARR_two_2.mp3",   119u, "5795501010314910e144dcca4c66b5bf", 3500L },
+    { "NARR_layers.mp3",  230u, "6e39818039ee69cc6374390da7f1eb31", 1000L },
+    { "NARR_correct.mp3",  92u, "e3ded3ce5fb83b7e3d4d10576914213d",  500L },
+    { "NARR_again.mp3",   112u, "bd541131bf2234b4af932858c27f923a",  500L },
+    { "MUSIC_bed.mp3",    460u, "236d06decf7be07a1b1f115c3eca0904",    0L }
+};
+
+#define D_TESTS_CLIP_COUNT (sizeof(CLIPS) / sizeof(CLIPS[0]))
+
+// d_tests_slide_def
+//   struct: a slide: its scene and number, its name, its timeline's length,
+//   its base layer's clips and its layers', by index into CLIPS (-1 none).
+struct d_tests_slide_def
+{
+    unsigned    scene;
+    const char* name;
+    long        length;
+    int         base[2];
+    const char* layer[2];
+    int         layer_clip[2];
+};
+
+static const struct d_tests_slide_def SLIDES[] =
+{
+    { 1u, "Welcome",   6000L,  { 0, -1 }, { NULL, NULL },
+      { -1, -1 } },
+    { 1u, "Two clips", 7000L,  { 1, 2 },  { NULL, NULL },
+      { -1, -1 } },
+    { 1u, "No audio",  5000L,  { -1, -1 }, { NULL, NULL },
+      { -1, -1 } },
+    { 2u, "Layers",    8000L,  { 3, -1 }, { "Correct", "Try again" },
+      { 4, 5 } },
+    { 2u, "Music",     12000L, { 6, -1 }, { NULL, NULL },
+      { -1, -1 } }
+};
+
+#define D_TESTS_SLIDE_COUNT (sizeof(SLIDES) / sizeof(SLIDES[0]))
+
+static const char XML_HEAD[] =
+    "\xEF\xBB\xBF<?xml version=\"1.0\" encoding=\"utf-8\"?>";
+static const char RELS_OPEN[] =
+    "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/"
+    "relationships\">";
+
+// d_tests_text
+//   struct: a text being built in a buffer of the caller's; `ok` is false
+//   once it did not fit.
+struct d_tests_text
+{
+    char*  at;
+    size_t size;
+    size_t used;
+    bool   ok;
+};
+
+/*
+d_tests_say
+  Adds to a text being built, as printf formats it.
+*/
+static
+void d_tests_say(
+    struct d_tests_text* _text,
+    const char*          _format,
+    ...
+)
+{
+    va_list args;
+
+    // a text that did not fit is not written to again
+    if (!_text->ok)
+    {
+        return;
+    }
+
+    va_start(args, _format);
+
+    const int wrote = vsnprintf(&_text->at[_text->used],
+                                _text->size - _text->used, _format, args);
+
+    va_end(args);
+
+    if ( (wrote < 0) ||
+         ((size_t)wrote >= (_text->size - _text->used)) )
+    {
+        _text->ok = false;
+
+        return;
+    }
+
+    _text->used += (size_t)wrote;
+
+    return;
+}
+
+/*
+d_tests_guid
+  A GUID of the fixture's: made from a kind and an index, so the story is the
+same each time it is written.
+*/
+static
+void d_tests_guid(
+    char     _out[40],
+    unsigned _kind,
+    unsigned _index
+)
+{
+    (void)snprintf(_out, 40u, "%08x-%04x-4000-8000-%012x",
+                   0xd0a3c000u + _kind, _index & 0xFFFFu, _index);
+
+    return;
+}
+
+/*
+d_tests_silence
+  A clip's bytes: `_frames` frames of silence and an ID3v1 tag naming
+`_title`, into a buffer the caller frees; NULL when memory runs out.
+*/
+static
+unsigned char* d_tests_silence(
+    unsigned    _frames,
+    const char* _title,
+    size_t*     _out_length
+)
+{
+    static const unsigned char mono[4] = { 0xFF, 0xFB, 0x90, 0xC0 };
+    const size_t               length  = (_frames * D_TESTS_FRAME_SIZE) +
+                                         128u;
+    unsigned char* const       bytes   = malloc(length);
+
+    if (!bytes)
+    {
+        return NULL;
+    }
+
+    (void)d_tests_frames(bytes, mono, D_TESTS_FRAME_SIZE, _frames);
+    memset(&bytes[length - 128u], 0, 128u);
+    memcpy(&bytes[length - 128u], "TAG", 3u);
+    memcpy(&bytes[length - 125u], _title,
+           (strlen(_title) < 30u) ? strlen(_title) : 30u);
+    *_out_length = length;
+
+    return bytes;
+}
+
+/*
+d_tests_write_silence
+  Writes a clip of silence to a file, for a replacement's or an addition's
+source.
+*/
+static
+bool d_tests_write_silence(
+    const char* _path,
+    unsigned    _frames,
+    const char* _title
+)
+{
+    size_t               length = 0;
+    unsigned char* const bytes  = d_tests_silence(_frames, _title, &length);
+    const bool           ok     = (bytes) &&
+                                  (d_tests_write_bytes(_path, bytes, length));
+
+    free(bytes);
+
+    return ok;
+}
+
+/*
+d_tests_clip_ms
+  How long a clip of silence plays, as Storyline measures it: whole frames of
+1152 samples at 44.1 kHz, in milliseconds, truncated.
+*/
+static
+long d_tests_clip_ms(
+    unsigned _frames
+)
+{
+    return (long)(((unsigned long)_frames * 1152ul * 1000ul) / 44100ul);
+}
+
+/*
+d_tests_sound_xml
+  A <sound> on a layer, as Storyline writes one.
+*/
+static
+void d_tests_sound_xml(
+    struct d_tests_text* _xml,
+    size_t               _clip,
+    unsigned             _z
+)
+{
+    char g[5][40];
+
+    for (unsigned k = 0; k < 5u; ++k)
+    {
+        d_tests_guid(g[k], 10u + k, (unsigned)_clip);
+    }
+
+    char asset[40];
+
+    d_tests_guid(asset, 1u, (unsigned)_clip);
+    d_tests_say(_xml,
+                "<sound g=\"%s\" verG=\"%s\" typeName=\"\" id=\"-1\" "
+                "name=\"%s\" state=\"106503\" zOrder=\"%u\" assetG=\"%s\">"
+                "<tmProps g=\"%s\" verG=\"%s\" cur=\"0\" min=\"5000\" "
+                "visible=\"true\" hideAll=\"false\" /><tmCtxLst version=\"1\">"
+                "<sndTmCtx g=\"%s\" verG=\"%s\" start=\"%ld\" dur=\"%ld\" "
+                "min=\"250\" max=\"0\" hasMax=\"false\" alwysShw=\"false\" "
+                "untilEnd=\"false\" assetStart=\"0\" name=\"\" "
+                "audioStart=\"0\" /></tmCtxLst><childLst /><trigLst />"
+                "<stateLst /><sldSz w=\"1280\" h=\"720\" /><loc l=\"-38\" "
+                "t=\"662\" r=\"-8\" b=\"691\" /><sndProps volume=\"50\" "
+                "mute=\"false\" loop=\"false\" playAll=\"false\" "
+                "advMode=\"auto\" /></sound>",
+                g[0], g[1], CLIPS[_clip].name, _z, asset, g[2], g[3], g[4],
+                g[0], CLIPS[_clip].start,
+                d_tests_clip_ms(CLIPS[_clip].frames));
+
+    return;
+}
+
+/*
+d_tests_media_xml
+  The course's audio assets, each tied to its media part by its checksum, as
+story.xml lists them and theme.xml lists them again.
+*/
+static
+void d_tests_media_xml(
+    struct d_tests_text* _xml
+)
+{
+    d_tests_say(_xml, "<mediaLst><mediaLst>");
+
+    for (size_t at = 0; at < D_TESTS_CLIP_COUNT; ++at)
+    {
+        const unsigned long samples = (unsigned long)CLIPS[at].frames * 1152ul;
+        const unsigned long bytes   = ((unsigned long)CLIPS[at].frames *
+                                       D_TESTS_FRAME_SIZE) + 128ul;
+        char                g[3][40];
+
+        d_tests_guid(g[0], 1u, (unsigned)at);
+        d_tests_guid(g[1], 2u, (unsigned)at);
+        d_tests_guid(g[2], 3u, (unsigned)at);
+        d_tests_say(_xml,
+                    "<audio g=\"%s\" verG=\"%s\" type=\"Mp3\" "
+                    "displayName=\"%s\" origFile=\"C:\\Audio\\%s\" "
+                    "source=\"C:\\Audio\\%s\" useCnt=\"0\" bytes=\"%lu\" "
+                    "modDT=\"2026-12-03T09:00:00.0000000+00:00\" "
+                    "addDT=\"2026-12-03T09:00:00.0000000+00:00\" "
+                    "hasClosedCaptions=\"false\" origBytes=\"%lu\" "
+                    "origModDT=\"2026-12-03T09:00:00.0000000+00:00\">"
+                    "<langAltText /><md5Checksum><stream>%s</stream>"
+                    "<source>%s</source></md5Checksum><props valid=\"true\" "
+                    "file=\"C:\\Temp\\Articulate\\Storyline\\sample\\%s.wav\" "
+                    "bytes=\"%lu\" channels=\"1\" samples=\"44100\" "
+                    "bits=\"%lu\" sampleCnt=\"%lu\" startPt=\"78\" "
+                    "mp3=\"false\" origFile=\"C:\\Audio\\%s\" /></audio>",
+                    g[0], g[1], CLIPS[at].name, CLIPS[at].name,
+                    CLIPS[at].name, bytes, bytes, CLIPS[at].md5,
+                    CLIPS[at].md5, g[2], (samples * 2ul) + 78ul,
+                    samples * 2ul, samples, CLIPS[at].name);
+    }
+
+    d_tests_say(_xml, "</mediaLst></mediaLst>");
+
+    return;
+}
+
+/*
+d_tests_slide_xml
+  A slide's part: its timeline, a title shown to its end, its base layer's
+sounds, and its layers, each its own timeline and sound.
+*/
+static
+void d_tests_slide_xml(
+    struct d_tests_text* _xml,
+    size_t               _slide
+)
+{
+    const struct d_tests_slide_def* const slide = &SLIDES[_slide];
+    char                                  g[6][40];
+
+    for (unsigned k = 0; k < 6u; ++k)
+    {
+        d_tests_guid(g[k], 20u + k, (unsigned)_slide);
+    }
+
+    d_tests_say(_xml,
+                "%s<sld g=\"%s\" name=\"%s\"><tmProps g=\"%s\" cur=\"0\" "
+                "min=\"%ld\" visible=\"true\" hideAll=\"false\" /><shapeLst>"
+                "<textBox g=\"%s\" verG=\"%s\" id=\"1\" name=\"t%zu\" "
+                "zOrder=\"0\"><tmProps g=\"%s\" verG=\"%s\" cur=\"0\" "
+                "min=\"5000\" visible=\"true\" hideAll=\"false\" />"
+                "<tmCtxLst version=\"1\"><txtTmCtx g=\"%s\" verG=\"%s\" "
+                "start=\"0\" dur=\"%ld\" min=\"250\" max=\"0\" "
+                "hasMax=\"false\" alwysShw=\"false\" untilEnd=\"true\" "
+                "assetStart=\"0\" name=\"\" /></tmCtxLst><childLst />"
+                "<trigLst /><stateLst /><sldSz w=\"1280\" h=\"720\" />"
+                "<loc l=\"80\" t=\"60\" r=\"1200\" b=\"160\" />"
+                "<plain>%s</plain></textBox>",
+                XML_HEAD, g[0], slide->name, g[1], slide->length, g[2], g[3],
+                _slide + 1u, g[4], g[5], g[2], g[3], slide->length,
+                slide->name);
+
+    for (unsigned k = 0; k < 2u; ++k)
+    {
+        if (slide->base[k] >= 0)
+        {
+            d_tests_sound_xml(_xml, (size_t)slide->base[k], k + 1u);
+        }
+    }
+
+    d_tests_say(_xml, "</shapeLst>");
+
+    // the layers over the base, each long enough for its clip, and 5 s
+    if (slide->layer[0])
+    {
+        d_tests_say(_xml, "<sldLayerLst>");
+
+        for (unsigned k = 0; (k < 2u) && (slide->layer[k]); ++k)
+        {
+            const struct d_tests_clip* const clip =
+                &CLIPS[slide->layer_clip[k]];
+            const long ends = clip->start + d_tests_clip_ms(clip->frames);
+            const long grid = ((ends + 249L) / 250L) * 250L;
+            char       layer[2][40];
+
+            d_tests_guid(layer[0], 30u + k, (unsigned)_slide);
+            d_tests_guid(layer[1], 32u + k, (unsigned)_slide);
+            d_tests_say(_xml,
+                        "<sldLayer g=\"%s\" id=\"%u\" name=\"%s\">"
+                        "<tmProps g=\"%s\" cur=\"0\" min=\"%ld\" "
+                        "visible=\"false\" /><shapeLst>",
+                        layer[0], k + 1u, slide->layer[k], layer[1],
+                        (grid > 5000L) ? grid : 5000L);
+            d_tests_sound_xml(_xml, (size_t)slide->layer_clip[k], 1u);
+            d_tests_say(_xml, "</shapeLst></sldLayer>");
+        }
+
+        d_tests_say(_xml, "</sldLayerLst>");
+    }
+
+    d_tests_say(_xml, "</sld>");
+
+    return;
+}
+
+/*
+d_tests_make_course
+  Builds the course with layers and writes it to `_path`.
+*/
+static
+bool d_tests_make_course(
+    const char* _path
+)
+{
+    static char          buffer[65536];
+    struct d_tests_text  xml = { buffer, sizeof(buffer), 0u, true };
+    struct dj_zip* const zip = d_zip_new();
+    bool                 ok  = (zip != NULL);
+    char                 name[64];
+
+    d_tests_say(&xml, "%s<Types xmlns=\"http://schemas.openxmlformats.org/"
+                "package/2006/content-types\"><Default Extension=\"xml\" "
+                "ContentType=\"application/story+xml\" /><Default "
+                "Extension=\"mp3\" ContentType=\"audio/mp3\" /></Types>",
+                XML_HEAD);
+    ok = ok && xml.ok && d_tests_add_text(zip, "[Content_Types].xml", buffer);
+
+    // the story: its assets, then its scenes and their slides
+    xml.used = 0u;
+    d_tests_say(&xml, "%s<story name=\"Safety\">", XML_HEAD);
+    d_tests_media_xml(&xml);
+    d_tests_say(&xml, "<sceneLst>");
+
+    for (unsigned scene = 1u; scene <= 2u; ++scene)
+    {
+        char g[40];
+
+        d_tests_guid(g, 40u, scene);
+        d_tests_say(&xml, "<scene g=\"%s\" name=\"Scene %u\"><sldIdLst>", g,
+                    scene);
+
+        for (size_t at = 0; at < D_TESTS_SLIDE_COUNT; ++at)
+        {
+            if (SLIDES[at].scene == scene)
+            {
+                d_tests_say(&xml, "<sldId>S%zu</sldId>", at + 1u);
+            }
+        }
+
+        d_tests_say(&xml, "</sldIdLst></scene>");
+    }
+
+    d_tests_say(&xml, "</sceneLst></story>");
+    ok = ok && xml.ok && d_tests_add_text(zip, "story/story.xml", buffer);
+
+    xml.used = 0u;
+    d_tests_say(&xml, "%s%s", XML_HEAD, RELS_OPEN);
+
+    for (size_t at = 0; at < D_TESTS_SLIDE_COUNT; ++at)
+    {
+        d_tests_say(&xml, "<Relationship Type=\"slide\" Target=\"/story/"
+                    "slides/slide%zu.xml\" Id=\"S%zu\" />", at + 1u,
+                    at + 1u);
+    }
+
+    d_tests_say(&xml, "</Relationships>");
+    ok = ok && xml.ok && d_tests_add_text(zip, "story/_rels/story.xml.rels",
+                                          buffer);
+
+    xml.used = 0u;
+    d_tests_say(&xml, "%s<theme name=\"Fixture\">", XML_HEAD);
+    d_tests_media_xml(&xml);
+    d_tests_say(&xml, "</theme>");
+    ok = ok && xml.ok && d_tests_add_text(zip, "story/theme/theme.xml",
+                                          buffer);
+
+    // each slide, and the media it relates
+    for (size_t at = 0; at < D_TESTS_SLIDE_COUNT; ++at)
+    {
+        const struct d_tests_slide_def* const slide   = &SLIDES[at];
+        const int                             held[4] =
+            { slide->base[0], slide->base[1], slide->layer_clip[0],
+              slide->layer_clip[1] };
+
+        xml.used = 0u;
+        d_tests_slide_xml(&xml, at);
+        (void)snprintf(name, sizeof(name), "story/slides/slide%zu.xml",
+                       at + 1u);
+        ok = ok && xml.ok && d_tests_add_text(zip, name, buffer);
+
+        xml.used = 0u;
+        d_tests_say(&xml, "%s%s", XML_HEAD, RELS_OPEN);
+
+        for (unsigned k = 0; k < 4u; ++k)
+        {
+            if (held[k] >= 0)
+            {
+                d_tests_say(&xml, "<Relationship Type=\"media\" "
+                            "Target=\"/story/media/%s\" Id=\"M%u\" />",
+                            CLIPS[held[k]].name, k);
+            }
+        }
+
+        d_tests_say(&xml, "</Relationships>");
+        (void)snprintf(name, sizeof(name),
+                       "story/slides/_rels/slide%zu.xml.rels", at + 1u);
+        ok = ok && xml.ok && d_tests_add_text(zip, name, buffer);
+    }
+
+    // the music bed is a layout's too
+    xml.used = 0u;
+    d_tests_say(&xml, "%s%s<Relationship Type=\"media\" Target=\"/story/"
+                "media/MUSIC_bed.mp3\" Id=\"M0\" /></Relationships>",
+                XML_HEAD, RELS_OPEN);
+    ok = ok && xml.ok &&
+         d_tests_add_text(zip, "story/slideLayouts/_rels/slideLayout1.xml.rels",
+                          buffer);
+
+    for (size_t at = 0; (ok) && (at < D_TESTS_CLIP_COUNT); ++at)
+    {
+        size_t               length = 0;
+        unsigned char* const bytes  = d_tests_silence(CLIPS[at].frames,
+                                                      CLIPS[at].name,
+                                                      &length);
+
+        (void)snprintf(name, sizeof(name), "story/media/%s", CLIPS[at].name);
+        ok = (bytes) && d_zip_add(zip, name, bytes, length);
+        free(bytes);
+    }
+
+    ok = ok && d_zip_save(zip, _path, NULL, 0);
+    d_zip_free(zip);
+
+    return ok;
+}
+
+/*
+d_tests_layers
+  Tests the following:
+  - each slide's layers: the base and those over it, named, each its
+    timeline's length, a layer's own computed as Storyline would
+  - each layer's sounds: the name a reader knows each by, its media part,
+    where it starts and how long it plays, as the slide says
+  - a layer named loosely: case, blanks and marks between words set aside;
+    "" and "base" are the base, digits a layer's number
+  - a slide, layer or sound that is not there is "" or -1
+*/
+static
+void d_tests_layers(
+    const struct dj_story* _story
+)
+{
+    printf("layers and sounds\n");
+
+    d_tests_check(d_story_slide_count(_story) == 5u, "five slides");
+    d_tests_check((d_story_slide_scene(_story, 4) == 2u) &&
+                  (d_story_slide_number(_story, 4) == 1u),
+                  "slide 4 is 2.1");
+    d_tests_check((d_story_layer_count(_story, 1) == 0u) &&
+                  (d_story_layer_count(_story, 4) == 2u),
+                  "1.1 has no layer over its base; 2.1 has two");
+    d_tests_check((d_story_layer_length(_story, 1, 0) == 6000L) &&
+                  (d_story_layer_length(_story, 3, 0) == 5000L),
+                  "a base layer's timeline is its slide's");
+    d_tests_check((strcmp(d_story_layer_name(_story, 4, 1), "Correct") == 0) &&
+                  (strcmp(d_story_layer_name(_story, 4, 2), "Try again") == 0) &&
+                  (d_story_layer_length(_story, 4, 1) == 5000L),
+                  "2.1's layers, named, each its own timeline");
+    d_tests_check((d_story_sound_count(_story, 2, 0) == 2u) &&
+                  (d_story_sound_count(_story, 3, 0) == 0u) &&
+                  (d_story_sound_count(_story, 4, 2) == 1u),
+                  "each layer's sounds are counted");
+    d_tests_check((strcmp(d_story_sound_label(_story, 2, 0, 2),
+                          "NARR_two_2.mp3") == 0) &&
+                  (strcmp(d_story_sound_media(_story, 2, 0, 2),
+                          "story/media/NARR_two_2.mp3") == 0) &&
+                  (d_story_sound_start(_story, 2, 0, 2) == 3500L) &&
+                  (d_story_sound_length(_story, 2, 0, 2) == 3108L),
+                  "a sound's name, media part, start and length");
+    d_tests_check((strcmp(d_story_sound_label(_story, 4, 1, 1),
+                          "NARR_correct.mp3") == 0) &&
+                  (d_story_sound_start(_story, 4, 1, 1) == 500L),
+                  "a layer's sound");
+    d_tests_check((d_story_resolve_layer(_story, 4, "") == 0u) &&
+                  (d_story_resolve_layer(_story, 4, "BASE") == 0u) &&
+                  (d_story_resolve_layer(_story, 4, "correct") == 1u) &&
+                  (d_story_resolve_layer(_story, 4, "try-again") == 2u) &&
+                  (d_story_resolve_layer(_story, 4, "TRY_AGAIN") == 2u) &&
+                  (d_story_resolve_layer(_story, 4, "2") == 2u),
+                  "a layer by its name, loosely, or by its number");
+    d_tests_check((d_story_resolve_layer(_story, 4, "Wrong") ==
+                   D_STORY_NONE) &&
+                  (d_story_resolve_layer(_story, 1, "1") == D_STORY_NONE) &&
+                  (d_story_resolve_layer(_story, 9, "") == D_STORY_NONE),
+                  "a layer that is not there is none");
+    d_tests_check((d_story_layer_length(_story, 1, 1) == -1L) &&
+                  (d_story_sound_length(_story, 1, 0, 2) == -1L) &&
+                  (d_story_sound_label(_story, 9, 0, 1)[0] == '\0'),
+                  "a layer or a sound that is not there is -1 or \"\"");
+
+    return;
+}
+
+/*
+d_tests_placing
+  Tests the following:
+  - a sound replaced plays its new audio's length, and a timeline it now
+    runs past grows to Storyline's 250 ms grid
+  - audio added to a layer is a new sound, where it was asked, its length
+    measured; on a layer with none too
+  - refused: audio the course holds already, a clip a layout shares, a file
+    that is not audio, audio whose length cannot be read added; absent: a
+    slide, a layer or a sound not there
+  - a clip replaced by audio whose length cannot be read keeps its length,
+    and the story notes it
+  - the course saved and read back holds every change: lengths, sounds,
+    a new asset in story.xml and theme.xml, a title shown to the end of a
+    timeline that grew shown to its new end; the course read is unchanged
+*/
+static
+void d_tests_placing(
+    struct dj_story* _story,
+    const char*      _path,
+    const char*      _work
+)
+{
+    char why[512];
+    char welcome[512];
+    char added[512];
+    char first[512];
+    char twin[512];
+    char music[512];
+    char text[512];
+    char garbage[512];
+    char out[512];
+
+    printf("placing audio\n");
+
+    (void)snprintf(welcome, sizeof(welcome), "%s/new_welcome.mp3", _work);
+    (void)snprintf(added, sizeof(added), "%s/new_add.mp3", _work);
+    (void)snprintf(first, sizeof(first), "%s/new_first.mp3", _work);
+    (void)snprintf(twin, sizeof(twin), "%s/twin.mp3", _work);
+    (void)snprintf(music, sizeof(music), "%s/new_music.mp3", _work);
+    (void)snprintf(text, sizeof(text), "%s/notes.txt", _work);
+    (void)snprintf(garbage, sizeof(garbage), "%s/garbage.mp3", _work);
+    (void)snprintf(out, sizeof(out), "%s/layers.relinked.story", _work);
+    d_tests_check(d_tests_write_silence(welcome, 200u, "new_welcome.mp3") &&
+                  d_tests_write_silence(added, 77u, "new_add.mp3") &&
+                  d_tests_write_silence(first, 115u, "new_first.mp3") &&
+                  d_tests_write_silence(twin, CLIPS[1].frames,
+                                        CLIPS[1].name) &&
+                  d_tests_write_silence(music, 300u, "new_music.mp3") &&
+                  d_tests_write(text, "not audio at all\n") &&
+                  d_tests_write(garbage, "not audio at all\n"),
+                  "the sources are written");
+
+    // a clip replaced: 5224 ms from 1 s runs past 6 s, so 6.25 s
+    d_tests_check(d_story_replace_sound(_story, 1, 0, 1, welcome, why,
+                                        sizeof(why)) == D_STORY_REPLACED,
+                  "1.1's clip is replaced");
+    d_tests_check((d_story_sound_length(_story, 1, 0, 1) == 5224L) &&
+                  (d_story_sound_start(_story, 1, 0, 1) == 1000L),
+                  "it plays as long as its new audio, where it was");
+    d_tests_check(d_story_layer_length(_story, 1, 0) == 6250L,
+                  "the timeline grows to the 250 ms grid");
+
+    // a clip added after 1.2's last: 2011 ms from 6608 ms ends at 8619 ms
+    d_tests_check(d_story_add_audio(_story, 2, 0, added, 6608L, why,
+                                    sizeof(why)) == D_STORY_REPLACED,
+                  "a clip is added to 1.2");
+    d_tests_check((d_story_sound_count(_story, 2, 0) == 3u) &&
+                  (d_story_sound_start(_story, 2, 0, 3) == 6608L) &&
+                  (d_story_sound_length(_story, 2, 0, 3) == 2011L) &&
+                  (d_story_layer_length(_story, 2, 0) == 8750L),
+                  "it is the third sound, where asked, its timeline grown");
+
+    // a clip added to a slide with none, inside its timeline
+    d_tests_check(d_story_add_audio(_story, 3, 0, first, 0L, why,
+                                    sizeof(why)) == D_STORY_REPLACED,
+                  "a clip is added to 1.3, which had none");
+    d_tests_check((d_story_sound_count(_story, 3, 0) == 1u) &&
+                  (d_story_sound_length(_story, 3, 0, 1) == 3004L) &&
+                  (d_story_layer_length(_story, 3, 0) == 5000L),
+                  "it fits its timeline, which keeps its length");
+
+    // refusals, and what is not there
+    d_tests_check((d_story_add_audio(_story, 4, 2, twin, 3500L, why,
+                                     sizeof(why)) == D_STORY_FAILED) &&
+                  (strstr(why, "holds this audio already") != NULL),
+                  "audio the course holds already is refused");
+    d_tests_check((d_story_replace_sound(_story, 5, 0, 1, music, why,
+                                         sizeof(why)) == D_STORY_FAILED) &&
+                  (strstr(why, "used 2 times") != NULL),
+                  "a clip a layout shares is refused");
+    d_tests_check((d_story_replace_sound(_story, 4, 1, 1, text, why,
+                                         sizeof(why)) == D_STORY_FAILED) &&
+                  (d_story_add_audio(_story, 4, 2, text, 3500L, why,
+                                     sizeof(why)) == D_STORY_FAILED) &&
+                  (strstr(why, "not an audio file") != NULL),
+                  "a file that is not audio is refused");
+    d_tests_check(d_story_add_audio(_story, 4, 2, garbage, 3500L, why,
+                                    sizeof(why)) == D_STORY_FAILED,
+                  "audio whose length cannot be read is not added");
+    d_tests_check((d_story_replace_sound(_story, 4, 1, 1, garbage, why,
+                                         sizeof(why)) == D_STORY_REPLACED) &&
+                  (d_story_sound_length(_story, 4, 1, 1) == 2403L) &&
+                  (strstr(d_story_notes(_story), "could not be read")
+                   != NULL),
+                  "a clip replaced by it keeps its length, noted");
+    d_tests_check((d_story_replace_sound(_story, 9, 0, 1, welcome, why,
+                                         sizeof(why)) == D_STORY_ABSENT) &&
+                  (d_story_replace_sound(_story, 1, 1, 1, welcome, why,
+                                         sizeof(why)) == D_STORY_ABSENT) &&
+                  (d_story_replace_sound(_story, 1, 0, 2, welcome, why,
+                                         sizeof(why)) == D_STORY_ABSENT) &&
+                  (d_story_add_audio(_story, 1, 3, added, 0L, why,
+                                     sizeof(why)) == D_STORY_ABSENT),
+                  "a slide, a layer or a sound not there is absent");
+
+    d_tests_check(d_story_save(_story, out, why, sizeof(why)),
+                  "the course is saved beside itself");
+
+    // the course written, read back
+    const struct dj_story_driver* const drivers[1] = { d_articulate_driver() };
+    struct dj_story* const              back       =
+        d_story_open(out, drivers, 1u, why, sizeof(why));
+
+    d_tests_check(back != NULL, "the course written opens");
+
+    if (back)
+    {
+        d_tests_check((d_story_sound_length(back, 1, 0, 1) == 5224L) &&
+                      (d_story_layer_length(back, 1, 0) == 6250L),
+                      "it holds the clip replaced and its timeline");
+        d_tests_check((d_story_sound_count(back, 2, 0) == 3u) &&
+                      (d_story_sound_start(back, 2, 0, 3) == 6608L) &&
+                      (d_story_sound_length(back, 2, 0, 3) == 2011L) &&
+                      (d_story_layer_length(back, 2, 0) == 8750L),
+                      "and the clip added, where it was added");
+        d_tests_check((d_story_sound_count(back, 3, 0) == 1u) &&
+                      (d_story_sound_length(back, 3, 0, 1) == 3004L),
+                      "and the clip added to a slide that had none");
+        d_tests_check(d_story_notes(back)[0] == '\0',
+                      "every sound's asset and part are found");
+        d_story_free(back);
+    }
+
+    char* const story = d_tests_part(out, "story/story.xml");
+    char* const theme = d_tests_part(out, "story/theme/theme.xml");
+    char* const one   = d_tests_part(out, "story/slides/slide1.xml");
+
+    d_tests_check((story) && (strstr(story, "new_add.mp3")) &&
+                  (theme) && (strstr(theme, "new_add.mp3")),
+                  "the new asset is in story.xml and theme.xml");
+    d_tests_check((one) && (strstr(one, "min=\"6250\"")) &&
+                  (strstr(one, "dur=\"6250\"")),
+                  "a title shown to the timeline's end is shown to the new "
+                  "end");
+    free(story);
+    free(theme);
+    free(one);
+
+    // the course read is never written
+    struct dj_story* const again = d_story_open(_path, drivers, 1u, why,
+                                               sizeof(why));
+
+    d_tests_check( (again) &&
+                   (d_story_sound_length(again, 1, 0, 1) == 4205L) &&
+                   (d_story_sound_count(again, 2, 0) == 2u),
+                   "the course read is as it was");
+
+    if (again)
+    {
+        d_story_free(again);
+    }
+
+    return;
+}
+
+
 /*
 main
   Runs the checks in a directory of the caller's, or serves story.sh.
@@ -521,6 +1529,25 @@ int main(
          (strcmp(argv[1], "--fixture") == 0) )
     {
         return d_tests_make_story(argv[2], true) ? 0 : 1;
+    }
+
+    // --course writes the course with layers
+    if ( (argc == 3) &&
+         (strcmp(argv[1], "--course") == 0) )
+    {
+        return d_tests_make_course(argv[2]) ? 0 : 1;
+    }
+
+    // --silence writes an MP3 of silence
+    if ( (argc == 5) &&
+         (strcmp(argv[1], "--silence") == 0) )
+    {
+        const unsigned long frames = strtoul(argv[3], NULL, 10);
+
+        return ( (frames > 0u) &&
+                 (frames <= 100000u) &&
+                 (d_tests_write_silence(argv[2], (unsigned)frames,
+                                        argv[4])) ) ? 0 : 1;
     }
 
     // --part writes one part's bytes to stdout
@@ -569,6 +1596,24 @@ int main(
     }
 
     d_tests_fallback(work);
+    d_tests_audio();
+
+    // the course with layers: read, then changed, saved and read back
+    char                   layers[512];
+    struct dj_story*       course = NULL;
+
+    (void)snprintf(layers, sizeof(layers), "%s/layers.story", work);
+    d_tests_check(d_tests_make_course(layers), "the course is written");
+    course = d_story_open(layers, drivers, 1u, why, sizeof(why));
+    d_tests_check(course != NULL, "the course opens");
+
+    // the checks that read the course need the course
+    if (course)
+    {
+        d_tests_layers(course);
+        d_tests_placing(course, layers, work);
+        d_story_free(course);
+    }
 
     printf("\n%d checks, %d failed\n", g_checks, g_failed);
 
